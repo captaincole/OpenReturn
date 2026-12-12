@@ -130,15 +130,17 @@ export const line5QualifyingChildName: Form540Line<
 /*
  * Line 6: "Check the box on line 6 if someone else can claim you or your
  * spouse/RDP as a dependent on their tax return, even if they chose not to"
- * (line-6-can-be-claimed-as-dependent::b01). The stated answers
- * (facts/kinds/caDependentOfAnother.ts); the spouse's counts on a joint return.
- * Blank when no answer is stated: lines 7 to 9 and 18 then take the full
- * amounts (QUESTIONS.md).
+ * (line-6-can-be-claimed-as-dependent::b01). The answer every form shares
+ * (claimable/claimableAsDependent.ts); the spouse's counts on a joint return.
+ * Checked on a yes; blank otherwise, as Form 1040 line 12a, so a stated no and
+ * no answer print the same unchecked box. It is asked only when the return
+ * shows a sign that someone could claim a person on it (claimable-1): then
+ * lines 7 to 9 and 18 wait for it; with no sign they take the full amounts
+ * (QUESTIONS.md).
  */
 export const line6ClaimedAsDependent: Form540Line<"header.claimed_as_dependent"> = (_, info) => {
   const found = info.form540Answers;
-  if (found?.claimableTaxpayer === undefined && found?.claimableSpouse === undefined) {
-    return undefined;
-  }
-  return found.claimableTaxpayer === true || (joint(info) && found.claimableSpouse === true);
+  const claimed =
+    found?.claimableTaxpayer === true || (joint(info) && found?.claimableSpouse === true);
+  return claimed ? true : undefined;
 };

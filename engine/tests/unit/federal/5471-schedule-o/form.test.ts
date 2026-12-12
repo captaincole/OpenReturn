@@ -252,39 +252,37 @@ describe("Section F item (b)", () => {
   });
 });
 
-describe("required Part II attachments (irs-5471-scho-face-2025::sec::face-part-ii::b01, ::b03)", () => {
-  it("becameUsPerson reports a gap on Part II Section A row 1 (Part II Note)", () => {
-    const { field } = evaluate(factsWith({}, { becameUsPerson: true }));
-    expect(isGap(field("0.part2_section_a.row_1_col_a"))).toBe(true);
-    // Also fires even if shareholdersFiling is empty.
-    const empty = evaluate(factsWith({}, { becameUsPerson: true, shareholdersFiling: [] }));
-    expect(isGap(empty.field("0.part2_section_a.row_1_col_a"))).toBe(true);
-    // Category 2 only (Part I) does not trigger Part II attachment gaps.
+describe("required Part II attachments (irs-5471-scho-face-2025::sec::face-part-ii::b01, ::b03; 5471-schedule-o-F1)", () => {
+  const attachmentKey = (id: string) => `attachment.form-5471-schedule-o.${id}.${SLUG}`;
+  const supplied = (id: string): TaxFactRow => row(attachmentKey(id), { documentId: `doc-${id}` });
+
+  it("shareholders who became U.S. persons: the return waits for their list, and the lines still print", () => {
+    const outcome = evaluate(factsWith({}, { becameUsPerson: true }));
+    expect(outcome.missing).toContain(attachmentKey("became-us-persons"));
+    expect(isGap(outcome.field("0.part2_section_a.row_1_col_a"))).toBe(false);
+    const listed = evaluate([
+      ...factsWith({}, { becameUsPerson: true }),
+      supplied("became-us-persons"),
+    ]);
+    expect(listed.missing).not.toContain(attachmentKey("became-us-persons"));
+    // Category 2 only (Part I) needs no Part II attachment.
     const cat2Only = evaluate(factsWith({ categories: ["2"] }, { becameUsPerson: true }));
-    expect(isGap(cat2Only.field("0.part2_section_a.row_1_col_a"))).toBe(false);
+    expect(cat2Only.missing).not.toContain(attachmentKey("became-us-persons"));
   });
 
-  it("Section F(a) 3-year U.S. return statement reports a gap via filedUsReturnLast3Years or foreign_corporation.usIncomeTaxReturn", () => {
+  it("Section F(a): a U.S. return in the last 3 years, by the answer or by Form 5471 line 2b, needs the statement", () => {
     const byFlag = evaluate(factsWith({}, { filedUsReturnLast3Years: true }));
-    expect(isGap(byFlag.field("1.part2_section_f.b_reorganization_date"))).toBe(true);
-
+    expect(byFlag.missing).toContain(attachmentKey("us-income-tax-returns"));
+    expect(isGap(byFlag.field("1.part2_section_f.b_reorganization_date"))).toBe(false);
     const byMainFact = evaluate(
-      factsWith(
-        {
-          usIncomeTaxReturn: {
-            taxableIncomeOrLoss: 12000,
-            incomeTaxPaid: 2520,
-          },
-        },
-        {},
-      ),
+      factsWith({ usIncomeTaxReturn: { taxableIncomeOrLoss: 12000, incomeTaxPaid: 2520 } }, {}),
     );
-    expect(isGap(byMainFact.field("1.part2_section_f.b_reorganization_date"))).toBe(true);
+    expect(byMainFact.missing).toContain(attachmentKey("us-income-tax-returns"));
   });
 
-  it("Section F(c) chain-of-ownership chart reports a gap via memberOfOwnershipChain", () => {
-    const { field } = evaluate(factsWith({}, { memberOfOwnershipChain: true }));
-    expect(isGap(field("1.part2_section_f.b_reorganization_date"))).toBe(true);
+  it("Section F(c): a member of a chain of ownership needs the chart", () => {
+    const { missing } = evaluate(factsWith({}, { memberOfOwnershipChain: true }));
+    expect(missing).toContain(attachmentKey("ownership-chain-chart"));
   });
 });
 

@@ -1,9 +1,9 @@
 /*
  * The falion, laras and marillin scenarios with the boycott income they had
  * before their Form 1040 had to compute: a controlled foreign corporation with
- * subpart F income and IC-DISC stock. The tests of the rules that guard a line
- * against that income (Schedule 1 line 8n, Form 1040 line 3b, Form 5471
- * Schedule I line 1h, Form 5713 lines 6b and 6c) state it here.
+ * subpart F income and IC-DISC stock. The tests of the rules that carry that
+ * income (Schedule 1 line 8n, Form 1040 line 3b, Form 5471 Schedule I line
+ * 1h, Form 5713 lines 6b and 6c) state it here.
  */
 
 import {

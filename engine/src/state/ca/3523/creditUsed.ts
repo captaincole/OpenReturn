@@ -16,7 +16,6 @@ import { isGap } from "../../../federal/3800/cells.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
 import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
-import { SEPARATE_RETURN_GAP } from "./figures.js";
 import { limitCanBind } from "./lines.js";
 
 type ReadField = (fieldId: string) => unknown;
@@ -34,12 +33,11 @@ export const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
 const NONRESIDENT_RETURN = unsupported(
   "The research credit on a Form 540NR return needs the credit limits of Form 540NR and Schedule P (540NR), which the engine does not fill for this credit.",
 );
-const SEPARATE_RETURN = unsupported(SEPARATE_RETURN_GAP);
 
 /*
  * Line 38, the research credit to offset tax; null with no FTB 3523; a gap
- * (a Form 540NR return, a separate return, or a tax above the $5,000,000
- * limit); undefined while it waits.
+ * (a Form 540NR return, or a tax above the $5,000,000 limit); undefined while
+ * it waits. A separate return's line 38 holds its part (separateReturn.ts).
  */
 export function researchCreditTotal(
   read: ReadField,
@@ -47,7 +45,6 @@ export function researchCreditTotal(
 ): number | null | Unsupported | undefined {
   if (!files3523(info)) return null;
   if (files540NR(info)) return NONRESIDENT_RETURN;
-  if (info.californiaFilingStatus === "married_filing_separately") return SEPARATE_RETURN;
   const value = read(LINE_38);
   if (isGap(value)) return value;
   const total = numberOrBlank(value);

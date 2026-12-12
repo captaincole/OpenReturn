@@ -14,6 +14,7 @@ import { incomeInDollars } from "./incomeInDollars.js";
 import { catalog as bundledCatalog, getFormSpec, registerAllForms } from "./registry.js";
 import { type RenderedWidget } from "./render/fillFromCatalog.js";
 import { renderFormCopies } from "./render/renderCopies.js";
+import type { RequiredAttachment } from "./requiredAttachments.js";
 import type { AnyFormField, DerivationContext, EvaluatedForm } from "./types.js";
 import { resolvePriorYearFacts } from "./worksheets/priorYear/index.js";
 
@@ -28,6 +29,7 @@ export type { DeductionsSummary } from "./deductions/evaluate.js";
 export type { ItemState, ItemStatus } from "./deductions/items.js";
 export { pendingInputs, readyToFile, type PendingInputs } from "./pendingInputs.js";
 export { FORMS, getFormSpec, type FormSpec } from "./registry.js";
+export type { AttachmentKind, RequiredAttachment } from "./requiredAttachments.js";
 export type { AnyFormField, BaseFormField, EngineDerivation, EvaluatedForm } from "./types.js";
 export { ssnOf } from "./values.js";
 export {
@@ -84,6 +86,8 @@ export interface EvaluatedScenario {
   filingInfo: FilingInfo;
   authEmail: string | null;
   forms: Map<string, EvaluatedForm<AnyFormField>>;
+  /* The documents the return must include that are not a form; one with no documentId is a pending fact. */
+  attachments: RequiredAttachment[];
   ctx: DerivationContext;
   /** The deductions catalog's item states and the itemized-or-standard comparison (#92). */
   deductions: DeductionsSummary;
@@ -122,7 +126,11 @@ export function evaluateScenario(inputs: ScenarioInputs): EvaluatedScenario {
   // The forms read foreign-currency income in dollars; a fact that lacks a date waits (incomeInDollars.ts).
   const { waitingForRate } = incomeInDollars(filled.facts);
 
-  const { filingInfo, ctx, forms } = evaluateForms(filing.taxYear, filled.facts, decisions);
+  const { filingInfo, ctx, forms, attachments } = evaluateForms(
+    filing.taxYear,
+    filled.facts,
+    decisions,
+  );
   const deductions = evaluateDeductions({
     taxYear: filing.taxYear,
     facts: filled.facts,
@@ -140,6 +148,7 @@ export function evaluateScenario(inputs: ScenarioInputs): EvaluatedScenario {
     filingInfo,
     authEmail,
     forms,
+    attachments,
     ctx,
     deductions,
   };

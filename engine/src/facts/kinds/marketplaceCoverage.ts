@@ -108,4 +108,10 @@ export const PREMIUM_TAX_CREDIT_KEYS = {
    * 1.36B-3(c)(1), (2)). Asked only when such a month has premiums.
    */
   enrolledOnEventDate: "health_coverage.ptc.enrolled_on_event_date",
+  /*
+   * Lines 11–23, column (e): the months a qualified small employer health
+   * reimbursement arrangement (W-2 box 12 code FF) was provided, each with its
+   * amounts (QsehraMonth in qsehra.ts). Asked when a W-2 reports code FF.
+   */
+  qsehra: "health_coverage.ptc.qsehra",
 } as const;

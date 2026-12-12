@@ -35,7 +35,7 @@ export const SCHEDULE_M_COLUMNS: ReadonlyArray<{
   { column: "f", amount: "controllingCorporationShareholders" },
 ];
 
-type Entry = keyof ForeignCorporationTransactionsFactValue;
+type Entry = Exclude<keyof ForeignCorporationTransactionsFactValue, "includesOwnedEntities">;
 
 /* The lines the filer states, in form order (irs-5471-schm-face-2025::sec::face-page-1::b02, face-page-2::b01). */
 export const SCHEDULE_M_ROWS: ReadonlyArray<{ line: number; entry: Entry }> = [

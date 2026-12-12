@@ -19,9 +19,6 @@ import { lambraCreditUsed } from "./creditUsed.js";
 import {
   carryoversOf,
   hasLambraCredit,
-  HIRING_CREDIT_EXPIRES_AFTER_2025,
-  hiringOriginationYearWaits,
-  lambraCreditInputGap,
   lambraReturnGap,
   partIIOf,
   partIOf,
@@ -30,7 +27,7 @@ import {
 } from "./figures.js";
 import type { LambraBusiness } from "./filingInfo.js";
 import type { ScheduleZPartI, ScheduleZPartII, WorksheetII } from "./lines.js";
-import { BUSINESS_CREDIT_LIMIT, FIRST_UNEXPIRED_HIRING_YEAR, line1c } from "./lines.js";
+import { BUSINESS_CREDIT_LIMIT, line1c } from "./lines.js";
 import type { Form3807 } from "./types.js";
 
 type Form = FormAccessor<Form3807>;
@@ -140,9 +137,7 @@ function line1d(form: Form, info: Info): Value {
   const skip = withCredit(info);
   if (skip !== undefined) return skip === "none" ? undefined : skip;
   const carryovers = carryoversOf(info);
-  if (carryovers === undefined || hiringOriginationYearWaits(info)) return undefined;
-  const inputGap = lambraCreditInputGap(info);
-  if (inputGap !== undefined) return inputGap;
+  if (carryovers === undefined) return undefined;
   const figures = partIOf(readOf(form), info);
   if (figures === undefined || isGap(figures)) return figures;
   return figures.line6b > BUSINESS_CREDIT_LIMIT ? OVER_LIMIT : 0;
@@ -209,22 +204,7 @@ const scheduleZPartII: Bindings = {
   "1.line.8b_hiring_credit_carryover_col_c": () => undefined,
   "1.line.8b_hiring_credit_carryover_col_d": partIILine((figures) => figures.line8Bd),
   "1.line.8b_hiring_credit_carryover_col_e": partIILine((figures) => figures.line8Be),
-  "1.line.8b_hiring_credit_carryover_col_g": (form, info) => {
-    const skip = withCredit(info);
-    if (skip !== undefined) return skip === "none" ? undefined : skip;
-    const read = readOf(form);
-    const used = lambraCreditUsed(read, info);
-    if (used === undefined || isGap(used)) return used;
-    const figures = partIIOf(read, info, used);
-    if (figures === undefined || isGap(figures)) return figures;
-    if (
-      figures.line8Bg > 0 &&
-      info.lambraHiringCreditOriginationYear === FIRST_UNEXPIRED_HIRING_YEAR
-    ) {
-      return HIRING_CREDIT_EXPIRES_AFTER_2025;
-    }
-    return figures.line8Bg;
-  },
+  "1.line.8b_hiring_credit_carryover_col_g": partIILine((figures) => figures.line8Bg),
   "1.line.9a_sales_use_tax_credit_carryover_col_e": partIILine((figures) => figures.line9Ae),
   "1.line.9a_sales_use_tax_credit_carryover_col_f": partIILine((figures) => figures.line9Af),
   "1.line.9b_sales_use_tax_credit_carryover_col_b": partIILine((figures) => figures.line9Bb),

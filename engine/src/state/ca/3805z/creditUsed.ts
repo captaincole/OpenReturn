@@ -19,6 +19,7 @@ import {
 } from "../3541/creditUsed.js";
 import type { Form3541FilingInfo } from "../3541/filingInfo.js";
 import { taxBeforeSectionB2 } from "../540/creditBalance.js";
+import { disallowedOnRow } from "../schedule-p/businessCreditLimit.js";
 import { enterpriseZoneReturnGap, fieldsOf, partIOf, type Info as FiguresInfo } from "./figures.js";
 import type { Form3805ZFilingInfo } from "./filingInfo.js";
 import {
@@ -26,7 +27,6 @@ import {
   creditAvailable,
   ENTERPRISE_ZONE_CREDIT_CODE,
   ENTERPRISE_ZONE_CREDIT_NAME,
-  FIRST_UNEXPIRED_HIRING_YEAR,
 } from "./lines.js";
 
 type ReadField = (fieldId: string) => unknown;
@@ -41,51 +41,13 @@ export const files3805Z = (info: BaseFilingInfo) => files(info, "form-3805z");
 const DISREGARDED_ENTITY = unsupported(
   "A credit carryover of a disregarded entity is limited to the regular tax with its income less the regular tax without it (ca-3805z-booklet-2025::sec::other-limitations::b01), which needs the tax figured twice; the engine does not figure it.",
 );
-const OVER_BUSINESS_CREDIT_LIMIT = unsupported(
-  "Form 540 line 35 is above $5,000,000, so the business credit limitation and the FTB 3870 election (ca-3805z-booklet-2025::sec::general-information::b02, ::line-1d-credit-limitation::b01) can apply to the enterprise zone credit; the engine does not figure them.",
-);
-/*
- * All EZs were repealed as of January 1, 2014 and no sales or use tax credit
- * could be generated after 2013 (ca-3805z-booklet-2025::sec::line-1b-sales-or-use-tax-credit-carryover::b01);
- * the remaining carryover runs only 10 taxable years from 2014
- * (::ez-credits-carryover-period::b01). The resolver reads it as 0 when the
- * taxpayer states that no business credit limitation extended its period
- * (zoneCarryoverPeriods.ts), so a carryover above 0 here is one whose period
- * was extended, by a number of years the engine does not know.
- */
-const SALES_CREDIT_PAST_ITS_PERIOD = unsupported(
-  "An enterprise zone sales or use tax credit carries over only 10 years from 2014 (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01), and the taxpayer states that a business credit limitation extended that period by the years it did not allow the credit (::general-information::b03; R&TC §§ 17039.2(e), 17039.3(f), 17039.4(i)); the engine does not know those years, so it cannot tell whether the credit reaches 2025.",
-);
-const HIRING_CREDIT_PAST_ITS_PERIOD = unsupported(
-  "An enterprise zone hiring credit generated before 2015 carries over only 10 taxable years (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01), so that part ran out before 2025 unless a business credit limitation extended its period (::general-information::b03; R&TC §§ 17039.3(f), 17039.4(i)). The carryover is one total with only its earliest year, so the engine cannot tell how much of it was generated before 2015.",
-);
-export const HIRING_CREDIT_EXPIRES_AFTER_2025 = unsupported(
-  "An enterprise zone hiring credit generated in 2015 reaches the end of its 10-year carryover period in 2025 (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01), so unused credit carries past 2025 only when an earlier year's $5,000,000 business credit limitation extended its carryover period (::general-information::b02); the engine does not track that extension.",
-);
 const NO_SECTION_B2_LINE = unsupported(
   "The motion picture credits (FTB 3541) fill Schedule P (540) lines 16 to 19, so the enterprise zone credit needs a continuation statement, which the engine does not write.",
 );
 
 /* A case of the credit inputs the credit columns do not figure, else undefined. */
 export function enterpriseZoneCreditInputGap(info: Form3805ZFilingInfo): Unsupported | undefined {
-  if (info.enterpriseZone?.business?.throughDisregardedEntity) return DISREGARDED_ENTITY;
-  if ((info.enterpriseZone?.salesTaxCarryover ?? 0) > 0) return SALES_CREDIT_PAST_ITS_PERIOD;
-  const hiring = info.enterpriseZone?.hiringCarryover ?? 0;
-  const originYear = info.enterpriseZone?.hiringCreditOriginationYear;
-  if (hiring > 0 && originYear !== undefined && originYear < FIRST_UNEXPIRED_HIRING_YEAR) {
-    return HIRING_CREDIT_PAST_ITS_PERIOD;
-  }
-  return undefined;
-}
-
-/* A case the credit columns do not figure, else undefined. */
-export function enterpriseZoneCreditGap(
-  info: Form3805ZFilingInfo,
-  form540Line35: number,
-): Unsupported | undefined {
-  const inputGap = enterpriseZoneCreditInputGap(info);
-  if (inputGap !== undefined) return inputGap;
-  return form540Line35 > BUSINESS_CREDIT_LIMIT ? OVER_BUSINESS_CREDIT_LIMIT : undefined;
+  return info.enterpriseZone?.business?.throughDisregardedEntity ? DISREGARDED_ENTITY : undefined;
 }
 
 /*
@@ -121,15 +83,11 @@ export function enterpriseZoneCreditAvailable(
   const salesOrUse = info.enterpriseZone?.salesTaxCarryover;
   if (hiring === undefined || salesOrUse === undefined) return undefined;
   if (hiring + salesOrUse <= 0) return 0;
-  if (hiring > 0 && info.enterpriseZone?.hiringCreditOriginationYear === undefined)
-    return undefined;
   const inputGap = enterpriseZoneCreditInputGap(info);
   if (inputGap !== undefined) return inputGap;
   const partI = partIOf(fieldsOf(read), info);
   if (partI === undefined || isGap(partI)) return partI;
-  const available = creditAvailable(partI.line7, hiring, salesOrUse);
-  if (available <= 0) return 0;
-  return enterpriseZoneCreditGap(info, partI.line6b) ?? available;
+  return creditAvailable(partI.line7, hiring, salesOrUse);
 }
 
 export interface EnterpriseZoneSectionB2Credit {
@@ -191,13 +149,41 @@ export function enterpriseZoneSectionB2Credits(
  * booklet's sentence sits in its paragraph on the $5,000,000 business credit
  * limit, and FTB 3507 reads it the same way (3507/QUESTIONS.md, item 3).
  *
- * The credit taken. With Schedule P (540), column (b) of its line
- * (ca-540-sched-p-inst-2025::sec::how-to-claim-your-credits::b01). Without
- * it, the credit up to the tax left after the credits before Section B2 and
- * the motion picture credits before it: the same column (b) rule
- * (::column-a-through-column-d-instructions::b01). 0 with none; a gap;
- * undefined while it waits.
+ * The credit taken and the part the $5,000,000 limitation disallowed. With
+ * Schedule P (540), its line: column (b), and the shared rule on the row
+ * (../schedule-p/businessCreditLimit.ts, disallowedOnRow). Without it, the
+ * same column rules on Form 540: the credit up to the tax left after the
+ * credits before Section B2 and the motion picture credits before it
+ * (::column-a-through-column-d-instructions::b01), and up to what the
+ * limitation leaves after those business credits: "The total of all business
+ * credits including the carryover of any business credit for the taxable year
+ * may not reduce the 'net tax' ... by more than $5,000,000"
+ * (ca-3805z-booklet-2025::sec::general-information::b02). Undefined while it
+ * waits.
  */
+function creditTaken(
+  read: ReadField,
+  info: Info,
+  credit: EnterpriseZoneSectionB2Credit,
+): { used: number; disallowed: number } | Unsupported | undefined {
+  if (files(info, "schedule-p")) {
+    const column = (suffix: string) =>
+      numberOrBlank(read(`schedule-p.3.part3.${credit.line}_${suffix}`));
+    const used = column("credit_used_col_b");
+    const balance = column("tax_balance_col_c");
+    if (used === undefined || balance === undefined) return undefined;
+    return { used, disallowed: disallowedOnRow(credit.allowed, used, balance) };
+  }
+  const film = filmCreditsUsedTotal(read, info);
+  if (typeof film !== "number") return film;
+  const before = taxBeforeSectionB2(read, info);
+  if (before === undefined) return undefined;
+  const byTax = Math.min(credit.allowed, atLeast(0, before - film));
+  const used = Math.min(byTax, atLeast(0, BUSINESS_CREDIT_LIMIT - film));
+  return { used, disallowed: byTax - used };
+}
+
+/* The credit taken: Schedule P (540) column (b), or the same rule on Form 540. 0 with none; a gap; undefined while it waits. */
 export function enterpriseZoneCreditUsed(
   read: ReadField,
   info: Info,
@@ -205,16 +191,51 @@ export function enterpriseZoneCreditUsed(
   const credits = enterpriseZoneSectionB2Credits(read, info);
   if (credits === undefined || isGap(credits)) return credits;
   if (credits.length === 0) return 0;
-  const [credit] = credits;
-  if (files(info, "schedule-p")) {
-    return numberOrBlank(read(`schedule-p.3.part3.${credit.line}_credit_used_col_b`));
-  }
-  const film = filmCreditsUsedTotal(read, info);
-  if (typeof film !== "number") return film;
-  const before = taxBeforeSectionB2(read, info);
-  if (before === undefined) return undefined;
-  const room = atLeast(0, BUSINESS_CREDIT_LIMIT - film);
-  return Math.min(credit.allowed, atLeast(0, before - film), room);
+  const taken = creditTaken(read, info, credits[0]);
+  return taken === undefined || isGap(taken) ? taken : taken.used;
+}
+
+/*
+ * The part of the credit the $5,000,000 limitation disallowed (FTB 3805Z line
+ * 1d with the FTB 3870 election, ca-3805z-booklet-2025::sec::line-1d-credit-limitation::b01):
+ * 0 at a Form 540 line 35 of $5,000,000 or less, where the limit takes
+ * nothing. 0 with no credit; a gap; undefined while it waits.
+ */
+export function enterpriseZoneDisallowedByLimit(
+  read: ReadField,
+  info: Info,
+): number | Unsupported | undefined {
+  const credits = enterpriseZoneSectionB2Credits(read, info);
+  if (credits === undefined || isGap(credits)) return credits;
+  if (credits.length === 0) return 0;
+  const taken = creditTaken(read, info, credits[0]);
+  return taken === undefined || isGap(taken) ? taken : taken.disallowed;
+}
+
+const AMENDED_REFUNDABLE_ELECTION = unsupported(
+  "An amended Form 540 (Schedule X filing): the irrevocable FTB 3870 refundable credit election must be made on an original, timely filed return (ca-3805z-booklet-2025::sec::general-information::b02; R&TC § 17039.5(d)(2)), and the engine lacks the original return's election.",
+);
+
+/*
+ * Line 1d: the part the $5,000,000 limitation disallowed, all of it with the
+ * FTB 3870 election and 0 without: "You may not elect to have a partial
+ * amount of your disallowed credit to be refundable"
+ * (ca-3805z-booklet-2025::sec::line-1d-credit-limitation::b01). The election
+ * is made "using form FTB 3870"; with no election stated the return has no
+ * FTB 3870 (3870/resolveInfo.ts), so the line is 0 and the disallowed part
+ * carries over ("If a taxpayer does not choose to make the election ...
+ * business credits disallowed due to the limitation may be carried over",
+ * ::general-information::b03). Schedule P (540) column (d) leaves it out too.
+ * A gap; undefined while it waits.
+ */
+export function enterpriseZoneRefundable(
+  read: ReadField,
+  info: Info,
+): number | Unsupported | undefined {
+  const disallowed = enterpriseZoneDisallowedByLimit(read, info);
+  if (disallowed === undefined || isGap(disallowed)) return disallowed;
+  if (disallowed <= 0 || info.enterpriseZone?.refundableElection !== true) return 0;
+  return files(info, "schedule-x") ? AMENDED_REFUNDABLE_ELECTION : disallowed;
 }
 
 /* The count of Section B2 lines the credit takes (0 or 1); a gap; undefined while it waits. */

@@ -1,7 +1,6 @@
 /* Part II, Timber Depletion (irs-t-timber-face-2025::sec::face-part-ii::b01, b02). */
 
 import { roundDollars } from "../../money.js";
-import { unsupported } from "../../types.js";
 import { isoDate, ISODate } from "../../values.js";
 import { cellOf, each, lineAt, quantityOrBlank, type Binding, type Bindings } from "./cells.js";
 import type { AccountLines } from "./figures.js";
@@ -16,11 +15,9 @@ const withQuantity = (
   amount: (lines: AccountLines) => number | undefined,
 ) => account((lines) => (quantity(lines) === undefined ? undefined : amount(lines)));
 
-/* Line 18a, 18b: the Yes box or the No box, or unsupported when accounts disagree. */
+/* Line 18a, 18b: the Yes box or the No box; blank while accounts disagree and the return's answer waits (figures.ts section631aOf). */
 const line18 = (read: (lines: AccountLines) => unknown): Binding =>
-  account((lines) =>
-    lines.section631aGap !== undefined ? unsupported(lines.section631aGap) : read(lines),
-  );
+  account((lines) => (lines.section631aWaits ? undefined : read(lines)));
 
 const yes = (answer: (lines: AccountLines) => boolean | undefined, want: boolean) =>
   line18((lines) => (answer(lines) === want ? true : undefined));

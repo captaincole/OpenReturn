@@ -11,6 +11,7 @@
 import { describe, expect, it } from "vitest";
 import type { FormAccessor } from "../../../../src/defineForm.js";
 import {
+  makeBusinessFactKey,
   makeRentalFactKey,
   makeW2FactKey,
   type K1HoldingFactValue,
@@ -101,6 +102,66 @@ describe("Form 8960 with a trading business on the whole return (8960-F9)", () =
   it("leaves a trading business's Form 4797 gain in NII on line 5b", () => {
     expect(line([...base.facts, bigW2], "0.line.5b")).toBe(-126360);
     expect(line([...base.facts.map(asTrader), bigW2], "0.line.5b")).toBeUndefined();
+  });
+
+  /* A passive cafe (line G "No", no prior year loss): its $20,000 profit is on line 31 (schedule-c-F2). */
+  const cafe: TaxFactRow = {
+    ...base.facts.find((fact) => fact.category === "self_employment")!,
+    id: "f-cafe",
+    key: makeBusinessFactKey("cafe"),
+    value: {
+      owner: "taxpayer",
+      activity: "Cafe",
+      code: "722511",
+      name: "Hub City Cafe",
+      accountingMethod: "cash",
+      materiallyParticipated: false,
+      priorYearUnallowedLoss: 0,
+      startedThisYear: false,
+      paymentsRequire1099: false,
+      sellsGoods: false,
+      grossReceipts: 30000,
+      expenses: { supplies: 10000 },
+      specifiedService: false,
+      w2WagesPaid: 0,
+      qualifiedPropertyUbia: 0,
+    },
+  };
+
+  // 10 December re-check: line 4b takes out each nonpassive business, not all or none.
+  it("takes out the active shop's profit beside a passive cafe, and keeps the cafe's in NII", () => {
+    const facts = [...base.facts, bigW2, cafe];
+    expect(line(facts, "0.line.4a")).toBe(69152);
+    expect(line(facts, "0.line.4b")).toBe(-49152);
+    expect(line(facts, "0.line.4c")).toBe(20000);
+  });
+
+  it("a trading loss beside a passive cafe comes out on line 4b, so line 4a and line 10 do not both take it", () => {
+    /*
+     * The shop trades financial instruments with no receipts: its line 31 is a
+     * $10,848 loss, so line 3 is $9,152 with the cafe's $20,000.
+     */
+    const losing = (fact: TaxFactRow): TaxFactRow =>
+      fact.key === makeBusinessFactKey("caprock-print")
+        ? {
+            ...fact,
+            value: {
+              ...(fact.value as object),
+              tradesFinancialInstruments: true,
+              grossReceipts: 0,
+              allInvestmentAtRisk: true,
+            },
+          }
+        : fact;
+    const facts = [...base.facts.map(losing), bigW2, cafe];
+    expect(line(facts, "0.line.4a")).toBe(9152);
+    expect(line(facts, "0.line.4b")).toBe(10848);
+    /*
+     * Line 4c is the cafe's profit; line 10 deducts what the traders' worksheet
+     * allows: nothing, as the cafe's profit used the expenses on Schedule SE.
+     */
+    expect(line(facts, "0.line.4c")).toBe(20000);
+    expect(line(facts, "0.line.10")).toBeUndefined();
   });
 
   it("leaves a trading business's Schedule C profit in NII on line 4b", () => {

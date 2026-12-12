@@ -210,19 +210,24 @@ describe("Part V, clean electricity investment", () => {
     expect(full.total).toBe(63_000);
   });
 
-  it("qualified fuel cell property: guarded when construction began <= 2026-12-31, 30% only after 2026 (3468-F22)", () => {
+  it("qualified fuel cell property: 0% and $0 when construction began before 2027, 30% only after 2026 (3468-F22)", () => {
+    // DECISION 3468-1: a $100,000 fuel cell begun in 2025 gets 0% on line 1b and $0, with no bonuses.
     const pre2027 = copyOf(credit({ facilityBasis: 100_000, fuelCell: true }), {
       constructionBegan: "2025-06-01",
       domesticContent: "ten_percent",
     });
-    expect(pre2027.total).toMatchObject({ unsupported: true });
-    expect(pre2027.cell("part5.11")).toMatchObject({ unsupported: true });
-    expect(pre2027.cell("part5.1b")).not.toBe("30");
+    expect(pre2027.cell("part5.1a")).toBe(100_000);
+    expect(pre2027.cell("part5.1b")).toBe("0");
+    expect(pre2027.cell("part5.1c")).toBe(0);
+    expect(pre2027.cell("part5.1d")).toBeUndefined();
+    expect(pre2027.cell("part5.2")).toBe(0);
+    expect(pre2027.cell("part5.11")).toBe(0);
+    expect(pre2027.total).toBe(0);
 
     const onCutoff = copyOf(credit({ facilityBasis: 100_000, fuelCell: true }), {
       constructionBegan: "2026-12-31",
     });
-    expect(onCutoff.total).toMatchObject({ unsupported: true });
+    expect(onCutoff.total).toBe(0);
 
     const after2026 = partResult(
       propertyFact(credit({ facilityBasis: 100_000, fuelCell: true }), {
@@ -316,7 +321,7 @@ describe("Part V, clean electricity investment", () => {
   });
 });
 
-describe("Form 7220 PWA guard (3468-F1) and interconnection property guards (3468-F25, 3468-F26)", () => {
+describe("Form 7220 PWA guard (3468-F1) and interconnection property (3468-F25, 3468-F26)", () => {
   it("3468-F1: PWA increased credit on Parts III, V, VI triggers Form 7220 gap when construction began >= 2023-01-29", () => {
     const partVPwa = copyOf(
       { part: "clean_electricity", investment: { facilityBasis: 100_000 } },
@@ -356,57 +361,90 @@ describe("Form 7220 PWA guard (3468-F1) and interconnection property guards (346
     expect(under1MwOnly.total).toBe(30_000);
   });
 
-  it("3468-F25: interconnectionProperty > 5,000 kW AC is guarded on Parts V and VI; 5,000 kW AC is allowed", () => {
-    const overPartV = copyOf(
-      { part: "clean_electricity", investment: { facilityBasis: 100_000 } },
-      {
-        interconnectionProperty: true,
-        capacity: { solar: { dcKw: 6_500, acKw: 6_000 } },
-      },
-    );
-    expect(overPartV.total).toMatchObject({ unsupported: true });
+  it("3468-F25: above 5,000 kW AC the interconnection cost leaves the basis; 5,000 kW AC keeps it", () => {
+    const sixMw = {
+      interconnectionProperty: true,
+      capacity: { solar: { dcKw: 6_500, acKw: 6_000 } },
+    };
+    const partV = { part: "clean_electricity" as const, investment: { facilityBasis: 100_000 } };
+    // The cost is asked first: the property fact waits.
+    expect(copyOf(partV, sixMw).waiting).toBe(true);
+
+    // $100,000 with $20,000 of interconnection property: 6% of $80,000 = $4,800, box 3e unchecked.
+    const overPartV = copyOf(partV, { ...sixMw, interconnectionCost: 20_000 });
+    expect(overPartV.waiting).toBe(false);
+    expect(overPartV.cell("part5.1a")).toBe(80_000);
+    expect(overPartV.cell("part1.3e_qualified_interconnection_property")).toBeUndefined();
+    expect(overPartV.total).toBe(4_800);
 
     const overHybridPartVI = copyOf(
       energy({ section: "solar", basis: 100_000, kind: "electricity_or_heat" }),
       {
         interconnectionProperty: true,
+        interconnectionCost: 10_000,
         capacity: { solar: { dcKw: 3_500, acKw: 3_000 }, windAcKw: 2_001 },
       },
     );
-    expect(overHybridPartVI.total).toMatchObject({ unsupported: true });
+    expect(overHybridPartVI.total).toBe(5_400);
+
+    // A cost above the basis it is part of is a gap.
+    const tooMuch = copyOf(partV, { ...sixMw, interconnectionCost: 120_000 });
+    expect(tooMuch.total).toMatchObject({ unsupported: true });
 
     const atLimit = copyOf(
       energy({ section: "solar", basis: 100_000, kind: "electricity_or_heat" }),
       {
         interconnectionProperty: true,
+        interconnectionCost: 10_000,
         capacity: { solar: { dcKw: 5_500, acKw: 5_000 } },
       },
     );
     expect(atLimit.total).toBe(6_000);
   });
 
-  it("3468-F26: interconnectionProperty is guarded on excluded Part VI property types and allowed on eligible ones", () => {
+  it("3468-F26: excluded Part VI types take the interconnection cost out of the basis; eligible ones keep it", () => {
     const excludedCases = [
-      energy({
-        section: "fuel_cell",
-        before2008: { basis: 10_000, capacityKw: 2 },
-      }),
       energy({ section: "geothermal_heat_pump", basis: 10_000 }),
       energy({ section: "biogas", basis: 10_000 }),
       energy({ section: "microgrid_controller", basis: 10_000 }),
-      energy({ section: "clean_hydrogen", basis: 10_000, tier: "a" }),
       energy({ section: "solar", basis: 10_000, kind: "illumination" }),
     ];
     for (const part of excludedCases) {
-      expect(copyOf(part, { interconnectionProperty: true }).total).toMatchObject({
-        unsupported: true,
-      });
+      expect(copyOf(part, { interconnectionProperty: true }).waiting).toBe(true);
+      // $10,000 with $2,000 of interconnection property: 6% of $8,000 = $480.
+      const copy = copyOf(part, { interconnectionProperty: true, interconnectionCost: 2_000 });
+      expect(copy.total).toBe(480);
+      expect(copy.cell("part1.3e_qualified_interconnection_property")).toBeUndefined();
     }
+    const hydrogen = copyOf(energy({ section: "clean_hydrogen", basis: 10_000, tier: "d" }), {
+      interconnectionProperty: true,
+      interconnectionCost: 2_000,
+    });
+    expect(hydrogen.total).toBe(480);
+
     const thermalStorage = copyOf(energy({ section: "energy_storage", basis: 10_000 }), {
       interconnectionProperty: true,
+      interconnectionCost: 2_000,
       capacity: { storage: { powerKw: 10, storageKwh: 50, thermal: true } },
     });
-    expect(thermalStorage.total).toMatchObject({ unsupported: true });
+    expect(thermalStorage.total).toBe(480);
+
+    // Line 5a alone cannot take it; with line 5f the cost is on line 5f (part-vi-energy-credit-under-section::b05).
+    const before2008 = copyOf(
+      energy({ section: "fuel_cell", before2008: { basis: 10_000, capacityKw: 2 } }),
+      { interconnectionProperty: true },
+    );
+    expect(before2008.waiting).toBe(true);
+    const both = copyOf(
+      energy({
+        section: "fuel_cell",
+        before2008: { basis: 10_000, capacityKw: 2 },
+        after2008: { basis: 10_000, capacityKw: 2 },
+      }),
+      { interconnectionProperty: true },
+    );
+    expect(both.waiting).toBe(false);
+    expect(both.cell("part1.3e_qualified_interconnection_property")).toBe(true);
 
     const electricalStorage = copyOf(energy({ section: "energy_storage", basis: 10_000 }), {
       interconnectionProperty: true,

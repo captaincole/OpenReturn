@@ -76,6 +76,8 @@ function evaluate(extra: TaxFactRow[], decisions: AIDecisionRow[] = kereneDecisi
   return {
     files,
     field,
+    value,
+    missing: result.forms.get("form-3805p")?.missingInputs ?? [],
     part1: [
       value("form-3805p", "0.part1.line_1_early_distributions_in_income"),
       value("form-3805p", "0.part1.line_2_distributions_not_subject_to_tax"),
@@ -186,22 +188,40 @@ describe("3805p-F7: a designated Roth distribution with box 10", () => {
   });
 });
 
-describe("3805p-F8: an Archer MSA rolled over in full", () => {
-  it("files the form, and line 9 names what it cannot figure", () => {
-    const run = evaluate([
-      fact("hsa", makeHsaDistributionFactKey("trust", "sa1"), {
-        payerName: "Trust",
-        box1: 5000,
-        box3: "1",
-        box5: "Archer MSA",
-        owner: "taxpayer",
-      }),
-      fact("hsa", ARCHER_MSA_KEYS.rolledOverOrExcessWithdrawn, 5000),
-    ]);
+describe("3805p-F8: an Archer MSA rolled over", () => {
+  const sa = fact("hsa", makeHsaDistributionFactKey("trust", "sa1"), {
+    payerName: "Trust",
+    box1: 5000,
+    box3: "1",
+    box5: "Archer MSA",
+    owner: "taxpayer",
+  });
+  const rolled = fact("hsa", ARCHER_MSA_KEYS.rolledOverOrExcessWithdrawn, 5000);
+
+  it("files the form and asks how much of line 6b was rolled over; line 9 waits", () => {
+    const run = evaluate([sa, rolled]);
     expect(run.files("form-3805p")).toBe(true);
-    expect(run.field("form-3805p", "0.part3.line_9_taxable_archer_msa_distribution")).toMatchObject(
-      UNSUPPORTED,
+    expect(run.missing).toEqual([ARCHER_MSA_KEYS.californiaRolloverPart]);
+    expect(isBlank(run.field("form-3805p", "0.part3.line_9_taxable_archer_msa_distribution"))).toBe(
+      true,
     );
+    expect(isBlank(run.line63)).toBe(true);
+  });
+
+  it("$5,000 rolled over to an HSA: line 9 $5,000, line 10b $625, Schedule CA line 8e column C $5,000", () => {
+    const run = evaluate([sa, rolled, fact("hsa", ARCHER_MSA_KEYS.californiaRolloverPart, 5000)]);
+    expect(run.missing).toEqual([]);
+    expect(run.value("form-3805p", "0.part3.line_9_taxable_archer_msa_distribution")).toBe(5000);
+    expect(run.value("form-3805p", "0.part3.line_10b_archer_msa_tax_due")).toBe(625);
+    expect(run.value("schedule-ca", "1.line.b8e_additions")).toBe(5000);
+    expect(run.value("form-540", "line.63_other_taxes_credit_recapture")).toBe(625);
+  });
+
+  it("$3,000 rolled over and $2,000 of excess contributions withdrawn: line 9 $3,000, line 10b $375", () => {
+    const run = evaluate([sa, rolled, fact("hsa", ARCHER_MSA_KEYS.californiaRolloverPart, 3000)]);
+    expect(run.value("form-3805p", "0.part3.line_9_taxable_archer_msa_distribution")).toBe(3000);
+    expect(run.value("form-3805p", "0.part3.line_10b_archer_msa_tax_due")).toBe(375);
+    expect(run.value("schedule-ca", "1.line.b8e_additions")).toBe(3000);
   });
 });
 

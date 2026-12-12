@@ -6,6 +6,7 @@
 import {
   AMT_KEYS,
   CAPITAL_LOSS_CARRYOVER_KEYS,
+  CA_HSA_EARNINGS_KEYS,
   CA_MISC_DEDUCTION_KEYS,
   FILER_ITIN_KEYS,
   HSA_COVERAGE_KEYS,
@@ -261,6 +262,12 @@ export const tcbCa009Facts: TaxFactRow[] = [
     HSA_COVERAGE_KEYS.qualifiedMedicalExpensesPaid,
     0,
     `${ANSWERS}: hsa_dist.unreimbQualMedExpORTP 0.`,
+  ),
+  fact(
+    "state_local_tax",
+    CA_HSA_EARNINGS_KEYS.taxpayer,
+    { interest: 0, dividends: 0 },
+    "Past the answers: they give no HSA earnings, and the answer key's California return adds none (Schedule CA lines 2 and 3 column C).",
   ),
   fact(
     "hsa",

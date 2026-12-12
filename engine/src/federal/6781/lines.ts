@@ -34,6 +34,8 @@ export function aggregateProfitOrLoss(boxes: Section1256StatementFactValue): num
 export interface Line1Row {
   account: string;
   amount: number;
+  /* The row is a Form 1099-B (boxes 8–11): box B or E of Form 8949 when every row is (plan.ts). */
+  fromForm1099B?: boolean;
 }
 
 /* Column (a): "Form 1099-B" and the broker's name; else the contract's description. */
@@ -42,6 +44,7 @@ export function line1Row(fact: Section1256Fact): Line1Row {
     return {
       account: `Form 1099-B, ${fact.value.brokerName}`,
       amount: aggregateProfitOrLoss(fact.value),
+      fromForm1099B: true,
     };
   }
   return { account: fact.value.description, amount: fact.value.gainOrLoss };

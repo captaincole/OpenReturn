@@ -5,18 +5,9 @@
  * imports no module that reads the return's facts.
  */
 
-import type {
-  InvestmentCreditFacility,
-  InvestmentCreditPart,
-  InvestmentCreditPropertyFact,
-} from "../../facts/index.js";
+import type { InvestmentCreditPropertyFact } from "../../facts/index.js";
 import { energyLines } from "./energy.js";
-import {
-  INTERCONNECTION_CAPACITY_LIMIT_KW,
-  placedIn2025,
-  PWA_START,
-  totalAcCapacityKw,
-} from "./lines.js";
+import { placedIn2025, PWA_START, WAITING, type Waiting } from "./lines.js";
 import {
   advancedEnergyLines,
   advancedManufacturingLines,
@@ -24,6 +15,7 @@ import {
   coalGasificationLines,
   type PartResult,
 } from "./parts.js";
+import { qualifiedCreditFact } from "./qualifiedBasis.js";
 import { rehabilitationLines } from "./rehabilitation.js";
 
 const NOT_THIS_YEAR =
@@ -36,34 +28,6 @@ const ELECTIVE_GAP =
   "An individual makes the elective payment election only for the advanced manufacturing investment credit, Part IV (irs-3468-inst-2025::sec::elective-payment-under-section::b01); sections 48C, 48E and 48 allow it for applicable entities (applicable-entities::b01).";
 const FORM_7220_GAP =
   "Claiming the prevailing wage and apprenticeship (PWA) increased credit on Form 3468 Part III (line 8a) or Parts V/VI (line 8b, construction beginning on or after January 29, 2023) requires filing Form 7220 (irs-3468-inst-2025::sec::what-s-new::b01; 26 CFR § 1.45-12(a)), which the engine does not implement.";
-const INTERCONNECTION_CAPACITY_GAP =
-  "Qualified interconnection property (Part I line 3e) is allowed only for facilities with maximum net output of not greater than 5 MW ac (5,000 kW) (IRC §§ 48(a)(8)(A), 48E(b)(1)(B)).";
-const INTERCONNECTION_EXCLUDED_GAP =
-  "Qualified interconnection property (Part I line 3e) does not apply to this Part VI energy property type (IRC § 48(a)(8)(B); irs-3468-inst-2025::sec::part-vi-energy-credit-under-section::b06).";
-
-/* Part VI property types excluded from qualified interconnection property (part-vi-energy-credit-under-section::b06). */
-function interconnectionExcludedProperty(
-  credit: InvestmentCreditPart,
-  facility: InvestmentCreditFacility,
-): boolean {
-  if (credit.part !== "energy") return false;
-  const property = credit.investment.property;
-  switch (property.section) {
-    case "fuel_cell":
-      return property.before2008 !== undefined;
-    case "geothermal_heat_pump":
-    case "biogas":
-    case "microgrid_controller":
-    case "clean_hydrogen":
-      return true;
-    case "solar":
-      return property.kind === "illumination";
-    case "energy_storage":
-      return facility.capacity?.storage?.thermal === true;
-    default:
-      return false;
-  }
-}
 
 /* The part that figures the property's credit: its lines and total, or waiting for an answer. */
 export function partResult(fact: InvestmentCreditPropertyFact): PartResult {
@@ -99,15 +63,30 @@ export function electionGap(fact: InvestmentCreditPropertyFact): string | undefi
       facility.prevailingWage === "yes_48_48e" &&
       facility.constructionBegan >= PWA_START);
   if (pwaRequires7220) return FORM_7220_GAP;
-  if (
-    (credit.part === "clean_electricity" || credit.part === "energy") &&
-    facility.interconnectionProperty === true
-  ) {
-    if (interconnectionExcludedProperty(credit, facility)) return INTERCONNECTION_EXCLUDED_GAP;
-    const acKw = totalAcCapacityKw(facility.capacity);
-    if (acKw !== undefined && acKw > INTERCONNECTION_CAPACITY_LIMIT_KW) {
-      return INTERCONNECTION_CAPACITY_GAP;
-    }
-  }
   return undefined;
+}
+
+/* A property as Form 3468 figures it: the fact on its qualified basis, its part's lines, and why its total cannot reach Form 3800. */
+export interface FiguredProperty {
+  fact: InvestmentCreditPropertyFact;
+  result: Exclude<PartResult, Waiting>;
+  reason?: string;
+}
+
+/*
+ * The property's part on its qualified basis (qualifiedBasis.ts):
+ * `basisAfterSection179` is the business basis of its linked Form 4562 asset
+ * after a section 179 deduction, undefined without one.
+ */
+export function figuredProperty(
+  fact: InvestmentCreditPropertyFact,
+  basisAfterSection179: number | undefined,
+): FiguredProperty | Waiting {
+  const qualified = qualifiedCreditFact(fact, basisAfterSection179);
+  if (qualified === WAITING) return WAITING;
+  const figured = "gap" in qualified ? fact : qualified;
+  const result = partResult(figured);
+  if (result === WAITING) return WAITING;
+  const qualifiedGap = "gap" in qualified ? qualified.gap : undefined;
+  return { fact: figured, result, reason: electionGap(figured) ?? qualifiedGap ?? result.gap };
 }

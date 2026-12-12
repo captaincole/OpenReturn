@@ -7,8 +7,10 @@
 
 import type { FormAccessor } from "../../defineForm.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
+import { communityWagesInLine1a } from "../1040/communityProperty.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { form4797Files } from "../4797/receivers.js";
+import type { Form8958FilingInfo } from "../8958/filingInfo.js";
 import type { ScheduleEFilingInfo } from "../schedule-e/filingInfo.js";
 import { filersOf, withLaterCopies } from "../schedule-se/copies.js";
 import type { ScheduleSEFilingInfo, SelfEmployedPerson } from "../schedule-se/filingInfo.js";
@@ -57,7 +59,9 @@ export type EicOutcomeInfo = Pick<
     | "scheduleSEPeople"
   > &
   // Pub. 596 Worksheet 1 reads Forms 4797 and 4835 (worksheet1OtherForms.ts).
-  Worksheet1Info;
+  Worksheet1Info &
+  // Earned income leaves out a partner's community wages (ownLine1z).
+  Pick<Form8958FilingInfo, "form8958Shares">;
 
 /* Schedule SE line 5a of every copy: each spouse's church employee income on a joint return. */
 const churchWages = (form: Lines, info: EicOutcomeInfo): number =>
@@ -79,8 +83,19 @@ const medicaidWaiver = (form: Lines): number => sum(form["schedule-1.0.line.8s"]
  */
 function step5EarnedIncome(form: Lines, info: EicOutcomeInfo): number | undefined {
   if (info.w2NontaxableCombatPay !== undefined || medicaidWaiver(form) > 0) return undefined;
-  const line1z = numberOrBlank(form["form-1040.line.1z"]);
+  const line1z = ownLine1z(form, info);
   return line1z === undefined ? undefined : line1z - churchWages(form, info);
+}
+
+/*
+ * Line 1z with the filer's own wages in full in place of Form 8958 column B
+ * (1040/communityProperty.ts): earned income leaves out a partner's or a
+ * spouse's community wages (irs-pub-596-2025::sec::income-that-is-not-earned-income::b02).
+ * AGI (line 11b) keeps them.
+ */
+export function ownLine1z(form: Lines, info: EicOutcomeInfo): number | undefined {
+  const line1z = numberOrBlank(form["form-1040.line.1z"]);
+  return line1z === undefined ? undefined : line1z - communityWagesInLine1a(info);
 }
 
 type PartTwoPerson = Partial<
@@ -198,7 +213,7 @@ export function eicOutcome(form: Lines, info: EicOutcomeInfo): EicOutcome {
     info.mustFile?.["schedule-se"]?.value !== false;
   const earned = (step5: number | undefined) =>
     worksheetB ? worksheetBEarnedIncome(form, info, step5) : step5;
-  const line1z = numberOrBlank(form["form-1040.line.1z"]);
+  const line1z = ownLine1z(form, info);
   // MANUAL EDIT: less Schedule SE line 5a, as in step5EarnedIncome, so Worksheet B line 1b does not add it twice; less line 8s (Step 5 line 2).
   const lowestStep5 =
     line1z === undefined ? undefined : line1z - churchWages(form, info) - medicaidWaiver(form);

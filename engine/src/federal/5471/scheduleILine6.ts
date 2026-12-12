@@ -20,6 +20,7 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import type { Unsupported } from "../../types.js";
 import { schedulePTotals } from "../5471-schedule-p/copies.js";
 import type { Form5471Totals } from "./corporations.js";
+import { itemHSpouses, spousesOfInputs } from "./itemHSpouse.js";
 
 const SCHEDULE_P_DECISION = "decisions.scope.must_file_5471_schedule_p";
 
@@ -30,12 +31,13 @@ export interface ScheduleILine6 {
   waits: boolean;
 }
 
-/* Line 6 of each Form 5471 copy, by the corporation's slug. */
+/* Line 6 of each Form 5471 copy, and of each item H spouse's interest (itemHSpouse.ts), by the fact's slug. */
 export function scheduleILine6ByCorporation(
   inputs: ResolverInputs,
   totals: Form5471Totals | undefined,
 ): Record<string, ScheduleILine6> {
-  const copies = totals?.copies ?? [];
+  const spouses = itemHSpouses(totals, spousesOfInputs(inputs));
+  const copies = [...(totals?.copies ?? []), ...spouses.covered.map((each) => each.interest)];
   const declined = inputs.decisionByKey.get(SCHEDULE_P_DECISION) === false;
   const accounts =
     declined || copies.length === 0 ? [] : (schedulePTotals(inputs)?.corporations ?? []);

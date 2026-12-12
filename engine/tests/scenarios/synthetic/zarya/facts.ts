@@ -223,6 +223,12 @@ export const zaryaFacts: TaxFactRow[] = [
     `${LAST_3809}: no sales or use tax credit.`,
   ),
   fact("other", CA_TTA_KEYS.nolCarryovers, nol, `${LAST_3809}, Worksheet II column (e).`),
+  fact(
+    "other",
+    CA_TTA_KEYS.worksheetIIItemizedDeductions,
+    0,
+    `${VERBAL}: no casualty loss, disaster loss or Schedule A business deduction of the bakery.`,
+  ),
   ...PAYMENTS.map(([slug, value]) =>
     fact(
       "estimated_payments",

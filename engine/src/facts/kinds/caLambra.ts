@@ -127,6 +127,17 @@ export interface CaLambraNolCarryover {
   yearOfLoss: number;
   /* Column (b), "Carryover from prior year": last year's column (e), a positive amount. */
   carryover: number;
+  /*
+   * Asked only when another FTB 3805V, 3805Z or 3809 NOL carryover comes from
+   * the same year of loss. True: on the original return for that year the
+   * taxpayer designated this loss a LAMBRA NOL ("If you elected and designated
+   * the carryover category (general or specific, EZ, or LAMBRA NOL) on the
+   * original tax return for the year of a loss ... The election is
+   * irrevocable", ca-3807-booklet-2025::sec::part-iii-net-operating-loss-nol-carryover-and-deduction::b06).
+   * False: the loss was designated another category, so it is no LAMBRA NOL
+   * carryover and Worksheet II leaves it out.
+   */
+  designatedLambraNol?: boolean;
 }
 
 export const CA_LAMBRA_KEYS = {
@@ -165,6 +176,27 @@ export const CA_LAMBRA_KEYS = {
   salesUseTaxCreditCarryover: "prior_year.ca_lambra_sales_use_tax_credit_carryover",
   /* A list of CaLambraNolCarryover; an empty list is an answer (no LAMBRA NOL carryover). */
   nolCarryovers: "prior_year.ca_lambra_nol_carryovers",
+  /*
+   * A CaCreditCarryoverPeriodParts of hiringCreditCarryover: asked when its
+   * earliest origination year is 2015 or before.
+   */
+  hiringCreditPeriodParts: "prior_year.ca_lambra_hiring_credit_period_parts",
+  /*
+   * A CaCreditCarryoverPeriodParts of salesUseTaxCreditCarryover: asked when
+   * the taxpayer states that a business credit limitation extended a period
+   * (CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn is true).
+   */
+  salesUseTaxCreditPeriodParts: "prior_year.ca_lambra_sales_use_tax_credit_period_parts",
+  /*
+   * A whole number, asked when the taxpayer has more than one LAMBRA business:
+   * how many of them carry a LAMBRA credit or NOL into 2025. A form FTB 3807 is
+   * attached "To claim any LAMBRA NOL carryover deduction or credit carryover",
+   * one "for each LAMBRA business"
+   * (ca-3807-booklet-2025::sec::how-to-claim-deductions-and-credit-carryovers::b01),
+   * so a business with no carryover needs none. 1: the stated business and
+   * carryovers are that one business's.
+   */
+  businessesWithCarryover: "ca_lambra.businesses_with_carryover",
 } as const;
 
 export const CA_LAMBRA_CATEGORY = "other";

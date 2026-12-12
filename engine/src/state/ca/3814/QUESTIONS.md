@@ -92,7 +92,7 @@ points. Each says "Done" or why not now.
 - The items qualify (fruits, vegetables, nuts and the listed foods, `::b-description::b01`); stated.
 - A shared donation, or spouses filing separately ("the credit may be taken by either spouse/RDP or divided equally", `::d-limitations::b02`): the facts hold the share on this return.
 - A timely filed original return (`::a-purpose::b01`): assumed.
-- The carryover: last year's line 7 as stated. The engine does not track the seven years (`::f-carryover::b01`) or the years added by the $5,000,000 limit (`::credit-limitation::b02`); an optional guard fact (`ca_fresh_fruit.carryover_pre_2019`) marks carryovers that include credits from before January 1, 2019. Such a carryover asks `ca_fresh_fruit.carryover_includes_2017` (2026-12-10). No: the credit is from 2018, whose seven years run through 2025 (R&TC 17053.88.5(f)), so line 4 takes it in full and line 7 keeps the form's arithmetic (decision 3814-1). Yes: line 4 and the credit lines after it stay a gap, because 2017 credit ended in 2024 unless the $5,000,000 limitation of 2020, 2021 or 2024 denied it, and no fact holds the 2017 part.
+- The carryover: last year's line 7 as stated. The engine does not track the seven years (`::f-carryover::b01`) or the years added by the $5,000,000 limit (`::credit-limitation::b02`); an optional guard fact (`ca_fresh_fruit.carryover_pre_2019`) marks carryovers that include credits from before January 1, 2019. Such a carryover asks `ca_fresh_fruit.carryover_includes_2017` (2026-12-10). No: the credit is from 2018, whose seven years run through 2025 (R&TC 17053.88.5(f)), so line 4 takes it in full and line 7 keeps the form's arithmetic (decision 3814-1). Yes (2026-12-11): the form asks the 2017 part (`ca_fresh_fruit.carryover_2017_part`) and the shared limitation answer; after a yes, the part a limitation extended into 2025 (`ca_fresh_fruit.carryover_2017_extended`). Line 4 leaves out the expired 2017 part (`../expiredCarryoverPart.ts`).
 
 ### 11. The name on Form 540 line 43 and Schedule P (540)
 
@@ -107,7 +107,6 @@ Each is an `unsupported` reason.
 - Form 541, 100, 100S, 565, 568: entity returns are not in the engine (out of scope).
 - Form 540 line 35 above $5,000,000 (item 8).
 - A fifth Section A2 credit: Schedule P (540) has four coded Section A2 rows (lines 6 to 9), which the engine fills. When four preceding Section A2 credits fill lines 6 to 9, code 238 needs a continuation statement, which the engine does not write.
-- A pre-2019 prior-year carryover (`ca_fresh_fruit.carryover_pre_2019`): 2017 credits expired after 2024 and 2018 credits expire after 2025 unless extended by prior $5,000,000 limitation years (R&TC 17053.88.5(f), 17039.4(i)); the engine does not track carryover origination years or extensions, blocking line 4 and downstream credit lines while keeping Part I, Part II lines 1 to 3, and Schedule CA lines 3 and 6 computable.
 - A charitable deduction for the food (item 4).
 - Not a gap: the repealed Donated Fresh Fruits or Vegetables credit (code 224, FTB 3540) is a different credit.
 

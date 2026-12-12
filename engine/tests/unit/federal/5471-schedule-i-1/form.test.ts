@@ -246,30 +246,8 @@ describe("answers and gaps", () => {
     expect(isGap("0.line.10c_tested_interest_income_col_us_dollars")).toBe(true);
   });
 
-  it("section 986(a) spot-rate exception on line 7 tested foreign income taxes emits unsupported() on line 7 and testedItems (5471-schedule-i-1-F4)", () => {
-    // Trigger 1: explicit testedTaxesSpotRateException flag on Schedule I-1 fact.
-    const withFlag = base.facts.map((fact) =>
-      fact.key === KESTREL_PART
-        ? {
-            ...fact,
-            value: {
-              ...(fact.value as ForeignCorporationTestedIncomeValue),
-              testedTaxesSpotRateException: true,
-            },
-          }
-        : fact,
-    );
-    const flagged = evaluate(withFlag);
-    expect(flagged.isGap("0.line.6_tested_income_loss_col_us_dollars")).toBe(false);
-    expect(flagged.isGap("0.line.7_tested_foreign_income_taxes_col_conversion_rate")).toBe(true);
-    expect(flagged.isGap("0.line.7_tested_foreign_income_taxes_col_us_dollars")).toBe(true);
-    const itemsFlagged = cfcTestedItemsInDollars(
-      makeResolverInputs({ facts: withFlag, decisions: base.decisions }),
-    );
-    expect(itemsFlagged[0]).toMatchObject({ ok: false, slug: "kestrel-instruments" });
-
-    // Trigger 2: Schedule E fact has a tested-group direct tax with a rateException or nonfunctional exchangeRateElection.
-    const scheduleEFact: TaxFactRow = {
+  describe("line 7 taxes at a payment-date rate (section 986(a)(1)(B) to (D); 5471-schedule-i-1-F4)", () => {
+    const scheduleE = (taxInLocalCurrency: number, paidOn?: string): TaxFactRow => ({
       ...base.facts[0]!,
       id: "f-kestrel-sched-e",
       category: "foreign",
@@ -287,24 +265,64 @@ describe("answers and gaps", () => {
                 foreignTaxYearEnd: "2025-12-31",
                 incomeSubjectToTax: 470000,
                 localCurrency: "SGD",
-                taxInLocalCurrency: 79900,
+                taxInLocalCurrency,
                 rateException: "paid_before_year",
-                paidOn: "2024-12-16",
+                paidOn,
                 group: "tested",
               },
             ],
           },
         ],
       } satisfies ForeignCorporationScheduleEValue,
-    };
-    const withScheduleE = [...base.facts, scheduleEFact];
-    const fromE = evaluate(withScheduleE);
-    expect(fromE.isGap("0.line.7_tested_foreign_income_taxes_col_conversion_rate")).toBe(true);
-    expect(fromE.isGap("0.line.7_tested_foreign_income_taxes_col_us_dollars")).toBe(true);
-    const itemsFromE = cfcTestedItemsInDollars(
-      makeResolverInputs({ facts: withScheduleE, decisions: base.decisions }),
-    );
-    expect(itemsFromE[0]).toMatchObject({ ok: false, slug: "kestrel-instruments" });
+    });
+
+    it("all of line 7 prepaid in December 2024: the dollars are at that day's H.10 rate", () => {
+      const facts = [...base.facts, scheduleE(79900, "2024-12-16")];
+      const { value } = evaluate(facts);
+      expect(value("0.line.7_tested_foreign_income_taxes_col_functional_currency")).toBe(79900);
+      // SGD 79,900 / 1.3493 (H.10, 2024-12-16) = 59,215.89 -> 59,216; at the average rate it was 61,156.
+      expect(value("0.line.7_tested_foreign_income_taxes_col_us_dollars")).toBe(59216);
+      expect(value("0.line.7_tested_foreign_income_taxes_col_conversion_rate")).toBe("1.3493");
+      // Line 6 still converts at the average rate.
+      expect(value("0.line.6_tested_income_loss_col_us_dollars")).toBe(359740);
+      const items = cfcTestedItemsInDollars(
+        makeResolverInputs({ facts, decisions: base.decisions }),
+      );
+      expect(items[0]).toMatchObject({ ok: true, testedForeignIncomeTaxes: 59216 });
+    });
+
+    it("part of line 7 at the payment-date rate, the rest at the average rate", () => {
+      const { value } = evaluate([...base.facts, scheduleE(30000, "2024-12-16")]);
+      // SGD 49,900 / 1.3065 (2025 average) = 38,194, plus SGD 30,000 / 1.3493 = 22,234: 60,428.
+      expect(value("0.line.7_tested_foreign_income_taxes_col_us_dollars")).toBe(60428);
+      // The rate the dollars imply: 79,900 / 60,428 = 1.3222.
+      expect(value("0.line.7_tested_foreign_income_taxes_col_conversion_rate")).toBe("1.3222");
+    });
+
+    it("the payment date not stated: line 7 waits for the Schedule E answer", () => {
+      const { value, missing } = evaluate([...base.facts, scheduleE(79900)]);
+      expect(value("0.line.7_tested_foreign_income_taxes_col_us_dollars")).toBeUndefined();
+      expect(missing).toContain(
+        makeForeignCorporationPartFactKey("kestrel-instruments", SCHEDULE_E_PART),
+      );
+    });
+
+    it("the answers' flag with no such tax on Schedule E is a named gap", () => {
+      const withFlag = base.facts.map((fact) =>
+        fact.key === KESTREL_PART
+          ? {
+              ...fact,
+              value: {
+                ...(fact.value as ForeignCorporationTestedIncomeValue),
+                testedTaxesSpotRateException: true,
+              },
+            }
+          : fact,
+      );
+      const flagged = evaluate(withFlag);
+      expect(flagged.isGap("0.line.6_tested_income_loss_col_us_dollars")).toBe(false);
+      expect(flagged.isGap("0.line.7_tested_foreign_income_taxes_col_us_dollars")).toBe(true);
+    });
   });
 
   it("a U.S. dollar corporation: rate 1.0000 and the dollars equal the functional currency", () => {

@@ -57,6 +57,12 @@ export type StatementColumn = "excessExpense" | "excessTaxableIncome" | "excessI
 export interface PartnershipRow extends PartnershipInputs {
   /* The partner's basis and column (c): waits for an answer, or a gap (basisLimit.ts, 8990-F30). */
   basisHold?: BasisHold;
+  /*
+   * Negative section 163(j) expense (basisLimit.ts, 8990-F30): the part of
+   * this year's amount that column (c) leaves out, the carried part column (d)
+   * adds, and what stays suspended. The statement part-i::b02 asks for names them.
+   */
+  negativeExpense?: { thisYear: number; freed: number; suspended: number };
   /* Column (d) waits on the answer whether the partnership is exempt this year (8990-F7). */
   exemptUnknown?: boolean;
   /* The columns the K-1 prints as STMT (law audit 8990-F19); absent with none. */

@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  CA_CREDIT_LIMITATION_KEYS,
   CA_DISREGARDED_ENTITY_CREDIT_KEYS,
   CA_NATURAL_HERITAGE_KEYS,
   isCaNaturalHeritageContributionFactKey,
@@ -270,23 +271,42 @@ describe("FTB 3503 gaps", () => {
     );
   });
 
-  it("a pre-2015 prior-year carryover makes lines 5 to 8 gaps (3503-F3)", () => {
-    const pre2015Run = evaluate([
+  it("a pre-2015 carryover: line 5 leaves out the expired part, except what a limitation extended (3503-F3)", () => {
+    const carryover = [
       ...facts({ drop: isHeritageKey }),
       row("other", CA_NATURAL_HERITAGE_KEYS.carryover, 5_000),
       row("other", CA_NATURAL_HERITAGE_KEYS.carryoverPre2015, true),
+    ];
+    const waits = evaluate(carryover);
+    expect(waits.missing).toEqual([
+      CA_NATURAL_HERITAGE_KEYS.carryoverPre2015Part,
+      CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn,
     ]);
-    expect(isGap(pre2015Run.field("form-3503", "0.line.5_credit_carryover_prior_year"))).toBe(true);
-    expect(
-      reasonOf(pre2015Run.field("form-3503", "0.line.5_credit_carryover_prior_year")),
-    ).toContain("s17053.30::d");
-    expect(isGap(pre2015Run.field("form-3503", "0.line.6_total_available_credit"))).toBe(true);
-    expect(isGap(pre2015Run.field("form-3503", "0.line.7a_credit_claimed"))).toBe(true);
-    expect(isGap(pre2015Run.field("form-3503", "0.line.7c_credit_elected_refundable"))).toBe(true);
-    expect(isGap(pre2015Run.field("form-3503", "0.line.8_credit_carryover_future_years"))).toBe(
-      true,
-    );
-    expect(isGap(pre2015Run.field("form-540", "line.43_credit_amount"))).toBe(true);
+    expect(waits.line("5_credit_carryover_prior_year")).toBeUndefined();
+    expect(isGap(waits.field("form-3503", "0.line.5_credit_carryover_prior_year"))).toBe(false);
+
+    // $2,000 of the $5,000 is from 2014; no limitation denied credit, so its eight years ended in 2022.
+    const expired = evaluate([
+      ...carryover,
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverPre2015Part, 2_000),
+      row("other", CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn, false),
+    ]);
+    expect(expired.missing).toEqual([]);
+    expect(expired.line("5_credit_carryover_prior_year")).toBe(3_000);
+    expect(expired.line("7a_credit_claimed")).toBe(3_000);
+
+    // A limitation denied it in 2020, 2021 and 2024: $500 of it runs into 2025.
+    const denied = [
+      ...carryover,
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverPre2015Part, 2_000),
+      row("other", CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn, true),
+    ];
+    expect(evaluate(denied).missing).toEqual([CA_NATURAL_HERITAGE_KEYS.carryoverPre2015Extended]);
+    const extended = evaluate([
+      ...denied,
+      row("other", CA_NATURAL_HERITAGE_KEYS.carryoverPre2015Extended, 500),
+    ]);
+    expect(extended.line("5_credit_carryover_prior_year")).toBe(3_500);
 
     const post2015Run = evaluate([
       ...facts({ drop: isHeritageKey }),
@@ -423,12 +443,19 @@ describe("schedule-ca-F44: a conservation easement next to the FTB 3503 land", (
     expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBe(67500);
   });
 
-  it("$40,000: $107,500 is over $96,000, so California's 30% limit may bind: column B is a gap", () => {
+  it("$40,000: $107,500 is over $96,000, but the land leaves California's worksheet: the $40,000 easement fits under 30%, so column B stays $67,500", () => {
     const run = evaluate(facts({ add: [easement(40000)] }));
     expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(107500);
-    expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toMatch(
-      /30% of federal AGI/,
-    );
+    expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBe(67500);
+  });
+
+  it("$120,000: federal allows $157,000, California $96,000 (30%): column B is $61,000", () => {
+    const run = evaluate(facts({ add: [easement(120000)] }));
+    // Federal: the land $67,500 at 30%, the easement up to 50% less the $3,000 cash and the land, $89,500.
+    expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(157000);
+    // California: the land is out (the credit), the easement at 30% of $320,000.
+    expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBe(61000);
+    expect(run.value("schedule-ca", "5.page2.charity_14_subtractions")).toBe(61000);
   });
 });
 
@@ -440,7 +467,7 @@ describe("Schedule CA (540) and the federal deduction", () => {
     expect(run.value("schedule-ca", "5.page2.charity_14_subtractions")).toBe(67500);
   });
 
-  it("federal 30% limit capping Schedule A line 12 with other noncash gifts makes Schedule CA lines 12 and 14 column B a gap (3503-F1)", () => {
+  it("federal 30% limit capping Schedule A line 12 with other noncash gifts: California allows the stock, so column B is only $10,000 (3503-F1)", () => {
     const w2 = base.facts.find((fact) => fact.category === "wages") as TaxFactRow;
     const w2100k = {
       ...w2,
@@ -479,12 +506,9 @@ describe("Schedule CA (540) and the federal deduction", () => {
     );
     expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(30_000);
     expect(run.value("schedule-a", "0.line.14_total_gifts")).toBe(30_000);
-    const line12ColB = run.field("schedule-ca", "5.page2.charity_12_subtractions");
-    const line14ColB = run.field("schedule-ca", "5.page2.charity_14_subtractions");
-    expect(isGap(line12ColB)).toBe(true);
-    expect(reasonOf(line12ColB)).not.toBe(LINE_12_SUBTRACTIONS_GAP);
-    expect(isGap(line14ColB)).toBe(true);
-    expect(reasonOf(line14ColB)).toBe(reasonOf(line12ColB));
+    // California: the land is out, the $20,000 stock fits under 30% of $100,000: $30,000 less $20,000.
+    expect(run.value("schedule-ca", "5.page2.charity_12_subtractions")).toBe(10_000);
+    expect(run.value("schedule-ca", "5.page2.charity_14_subtractions")).toBe(10_000);
 
     // With no other noncash gifts, capping Schedule A line 12 at $30,000 still leaves $0 for CA.
     const wcbOnly = evaluate(
@@ -508,7 +532,7 @@ describe("Schedule CA (540) and the federal deduction", () => {
     // The land at its full $150,000 is capital gain property: 30% of $320,000 AGI (Pub. 526 Worksheet 2).
     expect(run.value("schedule-a", "0.line.12_gifts_other_than_cash")).toBe(96000);
     expect(reasonOf(run.field("schedule-ca", "5.page2.charity_12_subtractions"))).toBe(
-      "Line 12 col B (the CA 50%-of-AGI contribution limit, conservation easements at 30%) needs the contribution limitation worksheet with CA percentages; not modeled.",
+      LINE_12_SUBTRACTIONS_GAP,
     );
     expect(reasonOf(run.field("schedule-ca", "5.page2.charity_14_subtractions"))).toBe(
       "Line 14 col B totals lines 11–13 col B; every upstream row is unsupported.",

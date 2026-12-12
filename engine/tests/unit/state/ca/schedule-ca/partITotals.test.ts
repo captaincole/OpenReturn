@@ -65,6 +65,10 @@ describe("Schedule CA Part I totals while a line they add waits", () => {
     expect(value("form-540.line.15_ca_agi_before_additions")).toBeUndefined();
     expect(value("form-540.line.16_ca_adjustments_additions")).toBeUndefined();
     expect(value("form-540.line.17_ca_agi")).toBeUndefined();
+    // 10 December re-check: line 19 and the tax under it wait too, not $0.
+    expect(value("form-540.line.18_deductions")).toBeGreaterThan(0);
+    expect(value("form-540.line.19_taxable_income")).toBeUndefined();
+    expect(value("form-540.line.64_total_tax")).toBeUndefined();
   });
 
   it("Form 540 lines 14 and 16 keep their amounts when nothing waits", () => {

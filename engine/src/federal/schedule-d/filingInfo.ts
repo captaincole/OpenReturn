@@ -35,7 +35,7 @@ export interface ScheduleDFilingInfo
       | "qofColumnG"
       | "qofCollectiblesGain"
       | "qofSection1231Gap"
-      | "qofSection1256Gap"
+      | "qofSection1256Deferred"
       | "form8997Gap"
     >,
     Pick<

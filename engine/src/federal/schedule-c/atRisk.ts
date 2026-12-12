@@ -18,10 +18,37 @@ import {
   type AtRiskActivity,
   type Form6198Outcome,
 } from "../6198/figure.js";
+import type { PartIEntry } from "../6198/lines.js";
 
 /* The one Part I item of a business: its loss on line 1, which line 31 takes the allowed part of. */
 export const SCHEDULE_C_LOSS = "schedule_c_line_31";
-type Source = typeof SCHEDULE_C_LOSS;
+/* Line 2b from the business's Form 4797 sales, which Form 4797 takes the allowed part of (4797/atRiskLimit.ts). */
+export const FORM_4797_SALES = "form_4797_sales";
+type Source = typeof SCHEDULE_C_LOSS | typeof FORM_4797_SALES;
+
+/*
+ * Line 2b from the sale facts that name the business: their gains and losses
+ * combined, "without regard to the at-risk limitations"
+ * (irs-6198-inst-2025::sec::lines-2a-2b-and-2c::b01). A reason when a sale
+ * cannot be figured, or when the business also states a line 2b, which could
+ * hold the same sales twice.
+ */
+function salesEntry(business: BusinessFactValue): PartIEntry<Source> | string | undefined {
+  const sales = business.form4797Sales;
+  if (sales === undefined) return undefined;
+  if (sales.net === undefined) {
+    return "a Form 4797 sale of the business cannot be figured, and Form 6198 line 2b takes its gain or loss";
+  }
+  if (sales.net === 0) return undefined;
+  if (business.atRisk?.dispositions?.form4797 !== undefined) {
+    return "the business states a Form 6198 line 2b amount and has Form 4797 sales, which line 2b takes; the engine does not know whether the stated amount holds the same sales";
+  }
+  return { line: "2b", amount: sales.net, source: FORM_4797_SALES };
+}
+
+/* The line 2b loss of the business's Form 4797 sales, a negative amount; 0 with none. */
+const salesLoss = (business: BusinessFactValue): number =>
+  Math.min(0, business.form4797Sales?.net ?? 0);
 
 /*
  * Form 6198 files for the business: box 32b with a loss on line 29 less line
@@ -34,7 +61,7 @@ export function businessNeedsForm6198(
   beforeAtRisk: number | undefined,
 ): boolean {
   if (business.allInvestmentAtRisk !== false || beforeAtRisk === undefined) return false;
-  return beforeAtRisk < 0 || hasDispositionLoss(business.atRisk);
+  return beforeAtRisk < 0 || hasDispositionLoss(business.atRisk) || salesLoss(business) < 0;
 }
 
 /* The business's activity for Form 6198; factKey is the business fact, which holds atRisk. */
@@ -44,6 +71,7 @@ export function businessAtRiskActivity(
   factKey = "business",
 ): AtRiskActivity<Source> {
   const amounts = business.atRisk;
+  const sales = salesEntry(business);
   return {
     factKey,
     title: `${business.name ?? business.activity} (Schedule C)`,
@@ -51,6 +79,7 @@ export function businessAtRiskActivity(
     entries: [
       { line: "1", amount: beforeAtRisk, source: SCHEDULE_C_LOSS },
       ...dispositionEntries<Source>(amounts),
+      ...(typeof sales === "object" ? [sales] : []),
     ],
     amounts,
     owner: business.owner ?? "taxpayer",
@@ -62,7 +91,11 @@ export function figureBusinessForm6198(
   beforeAtRisk: number,
   factKey?: string,
 ): Form6198Outcome<Source> {
-  return figureForm6198(businessAtRiskActivity(business, beforeAtRisk, factKey));
+  const activity = businessAtRiskActivity(business, beforeAtRisk, factKey);
+  const sales = salesEntry(business);
+  if (typeof sales === "string")
+    return { kind: "unsupported", reason: `${activity.title}: ${sales}.` };
+  return figureForm6198(activity);
 }
 
 /*

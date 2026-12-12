@@ -161,6 +161,28 @@ export const CA_TTA_KEYS = {
   hiringCreditOriginationYear: "prior_year.ca_tta_hiring_credit_origination_year",
   /* Schedule Z line 9B column (b): last year's line 9B column (g) (::b03). A number; 0 when none. */
   salesUseTaxCreditCarryover: "prior_year.ca_tta_sales_use_tax_credit_carryover",
+  /*
+   * A CaCreditCarryoverPeriodParts of hiringCreditCarryover: asked when its
+   * earliest origination year is 2015 or before.
+   */
+  hiringCreditPeriodParts: "prior_year.ca_tta_hiring_credit_period_parts",
+  /*
+   * A CaCreditCarryoverPeriodParts of salesUseTaxCreditCarryover: asked when
+   * the taxpayer states that a business credit limitation extended a period
+   * (CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn is true).
+   */
+  salesUseTaxCreditPeriodParts: "prior_year.ca_tta_sales_use_tax_credit_period_parts",
+  /*
+   * A number: the casualty losses, disaster losses and business deductions
+   * on Schedule A (Form 1040) or Schedule CA (540) Part II this year that
+   * belong to the TTA business and are not in Worksheet I, Section B. Worksheet
+   * II line 1 takes them off line 14 ("Be sure to include casualty losses,
+   * disaster losses, and any business deductions reported on federal Schedule
+   * A (Form 1040), as itemized deductions",
+   * ca-3809-booklet-2025::sec::instructions-for-worksheet-ii-computation-of-nol-carryover-and-carryover-limitations-targeted-tax-area::b01).
+   * Asked with a TTA NOL carryover above 0; 0 when none.
+   */
+  worksheetIIItemizedDeductions: "ca_tta.worksheet_ii_itemized_deductions",
   /* A CaTtaNolCarryoversFactValue: Worksheet II column (b). */
   nolCarryovers: "prior_year.ca_tta_nol_carryovers",
 } as const;

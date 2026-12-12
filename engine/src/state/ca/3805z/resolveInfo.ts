@@ -1,8 +1,10 @@
 import {
+  CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY,
   CA_CREDIT_LIMITATION_KEYS,
   CA_ENTERPRISE_ZONE_KEYS,
   ENTERPRISE_ZONE_FIRST_LOSS_YEAR,
   ENTERPRISE_ZONE_LAST_LOSS_YEAR,
+  readCaCreditCarryoverPeriodParts,
   readCaEnterpriseZoneNolCarryovers,
   type CaEnterpriseZoneApportionment,
   type CaEnterpriseZoneBusinessFactValue,
@@ -11,7 +13,14 @@ import {
   type CaEnterpriseZoneNolCarryover,
 } from "../../../facts/index.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
-import { answerOf, asksSalesCreditPeriod, salesCreditInPeriod } from "../zoneCarryoverPeriods.js";
+import {
+  answerOf,
+  asksHiringPeriodParts,
+  asksSalesCreditPeriod,
+  asksSalesPeriodParts,
+  hiringCreditInPeriod,
+  salesCreditPeriod,
+} from "../zoneCarryoverPeriods.js";
 import type {
   EnterpriseZoneBusiness,
   EnterpriseZoneInputs,
@@ -137,9 +146,12 @@ const salesPeriodExtended = (inputs: ResolverInputs) =>
   answerOf(inputs.factByKey.get(CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn));
 
 /*
- * DECISION (2026-12-10, by the author, 3805z-1): a sales or use tax credit
- * carryover whose 10-year period has run out is 0 on Schedule Z line 9B
- * column (b), not last year's line 9B column (g).
+ * DECISION (2026-12-10, by the author, 3805z-1): a credit carryover whose
+ * 10-year period has run out is left out of Schedule Z column (b), not copied
+ * from last year's column (g): a sales or use tax credit with no extension is
+ * 0 on line 9B, and the part of a carryover the taxpayer states ran out (the
+ * hiring credit from 2014 or earlier, or a sales or use tax credit past an
+ * extension) is off line 8B or 9B.
  * - Line 9B column (b): "Enter the amount of the total prior year credit
  *   carryover from prior year's Schedule Z, Part II, line 9B, column (g)"
  *   (ca-3805z-booklet-2025::sec::part-ii-limitation-of-credits-for-corporations-individuals-estates-and-trusts::b03).
@@ -148,22 +160,44 @@ const salesPeriodExtended = (inputs: ResolverInputs) =>
  *   years" (::ez-credits-carryover-period::b01), and no line of the form takes
  *   an expired credit off.
  * The engine follows the period: a credit that ran out is no carryover, so
- * column (b) is 0, nothing is claimed, and column (g) carries nothing on. The
- * stated amount and the "no" answer stay in the facts.
+ * column (b) leaves it out, nothing is claimed from it, and column (g)
+ * carries none of it on. The stated amounts and answers stay in the facts
+ * (zoneCarryoverPeriods.ts).
  *
- * The sales or use tax credit carryover the form reads (salesCreditInPeriod).
+ * The two carryovers the form reads (hiringCreditInPeriod, salesCreditPeriod);
+ * undefined while an amount or an answer waits.
  */
+const salesStated = (inputs: ResolverInputs) =>
+  countOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover));
 const salesCarryoverOf = (inputs: ResolverInputs) =>
-  salesCreditInPeriod(
-    countOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover)),
+  salesCreditPeriod(
+    salesStated(inputs),
     salesPeriodExtended(inputs),
+    readCaCreditCarryoverPeriodParts(
+      inputs.factByKey.get(CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditPeriodParts),
+    ),
   );
+const hiringStated = (inputs: ResolverInputs) =>
+  countOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover));
+const hiringOriginOf = (inputs: ResolverInputs) =>
+  originationYearOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear));
+const hiringCarryoverOf = (inputs: ResolverInputs) =>
+  hiringCreditInPeriod(
+    hiringStated(inputs),
+    hiringOriginOf(inputs),
+    readCaCreditCarryoverPeriodParts(
+      inputs.factByKey.get(CA_ENTERPRISE_ZONE_KEYS.hiringCreditPeriodParts),
+    ),
+  );
+
+/* Above 0, or not settled yet: a carryover still to claim or to ask about. */
+const mayBeAboveZero = (stated: number | undefined, inPeriod: number | undefined) =>
+  (stated ?? 0) > 0 && (inPeriod === undefined || inPeriod > 0);
 
 /* The carryover facts above 0: each puts a carryover on the return to claim. */
 export function enterpriseZoneCarryoverKeys(inputs: ResolverInputs): string[] {
-  const hiring = (num(inputs, CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover) ?? 0) > 0;
-  const stated = (num(inputs, CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover) ?? 0) > 0;
-  const sales = stated && salesPeriodExtended(inputs) !== false;
+  const hiring = mayBeAboveZero(hiringStated(inputs), hiringCarryoverOf(inputs)?.amount);
+  const sales = mayBeAboveZero(salesStated(inputs), salesCarryoverOf(inputs)?.amount);
   const nol = (nolCarryoversOf(inputs) ?? []).some((row) => row.amount > 0);
   return [
     ...(hiring ? [CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover] : []),
@@ -179,31 +213,38 @@ export function enterpriseZoneCreditKeys(inputs: ResolverInputs): string[] {
   );
 }
 
-/* The answers the form reads that are missing: each stated amount as stated, then the period answer. */
+/*
+ * The answers the form reads that are missing: each stated amount, the
+ * earliest year and the parts of a hiring credit, the period answer and the
+ * parts of a sales or use tax credit, each only when it is asked.
+ */
 function missingOf(inputs: ResolverInputs, inputsOfForm: EnterpriseZoneInputs): string[] {
-  const hasHiringCarryover = (inputsOfForm.hiringCarryover ?? 0) > 0;
-  const statedSales = countOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover));
-  const asksSalesPeriod = asksSalesCreditPeriod(statedSales);
+  const hiring = hiringStated(inputs);
+  const origin = hiringOriginOf(inputs);
+  const sales = salesStated(inputs);
+  const extended = salesPeriodExtended(inputs);
+  const asked = (asks: boolean, value: unknown, key: string): Array<[unknown, string]> =>
+    asks ? [[value, key]] : [];
   const missing: Array<[unknown, string]> = [
     [inputsOfForm.business, CA_ENTERPRISE_ZONE_KEYS.business],
-    [inputsOfForm.hiringCarryover, CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover],
-    ...(hasHiringCarryover
-      ? [
-          [
-            inputsOfForm.hiringCreditOriginationYear,
-            CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear,
-          ] as [unknown, string],
-        ]
-      : []),
-    [statedSales, CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover],
-    ...(asksSalesPeriod
-      ? [
-          [salesPeriodExtended(inputs), CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn] as [
-            unknown,
-            string,
-          ],
-        ]
-      : []),
+    [hiring, CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover],
+    ...asked((hiring ?? 0) > 0, origin, CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear),
+    ...asked(
+      asksHiringPeriodParts(hiring, origin),
+      inputsOfForm.hiringCarryover,
+      CA_ENTERPRISE_ZONE_KEYS.hiringCreditPeriodParts,
+    ),
+    [sales, CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditCarryover],
+    ...asked(
+      asksSalesCreditPeriod(sales),
+      extended,
+      CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn,
+    ),
+    ...asked(
+      asksSalesPeriodParts(sales, extended),
+      inputsOfForm.salesTaxCarryover,
+      CA_ENTERPRISE_ZONE_KEYS.salesTaxCreditPeriodParts,
+    ),
     [inputsOfForm.nolCarryovers, CA_ENTERPRISE_ZONE_KEYS.nolCarryovers],
   ];
   return missing.filter(([value]) => value === undefined).map(([, key]) => key);
@@ -237,17 +278,18 @@ export function resolve3805ZInfo(inputs: ResolverInputs): Form3805ZFilingInfo {
   if (resolution.value !== true) {
     return { mustFile: { "form-3805z": resolution }, missingInputs: { "form-3805z": [] } };
   }
-  const hiringCarryover = countOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.hiringCreditCarryover));
-  const hasHiringCarryover = hiringCarryover !== undefined && hiringCarryover > 0;
-  const hiringCreditOriginationYear = hasHiringCarryover
-    ? originationYearOf(num(inputs, CA_ENTERPRISE_ZONE_KEYS.hiringCreditOriginationYear))
-    : undefined;
-  const inputsOfForm = {
+  const hiring = hiringCarryoverOf(inputs);
+  const sales = salesCarryoverOf(inputs);
+  const election = inputs.factByKey.get(CA_BUSINESS_CREDIT_REFUNDABLE_ELECTION_KEY);
+  const inputsOfForm: EnterpriseZoneInputs = {
     business: businessOf(inputs.factByKey.get(CA_ENTERPRISE_ZONE_KEYS.business)),
-    hiringCarryover,
-    hiringCreditOriginationYear,
-    salesTaxCarryover: salesCarryoverOf(inputs),
+    hiringCarryover: hiring?.amount,
+    hiringEndsIn2025: hiring?.endsIn2025,
+    hiringCreditOriginationYear: hiringOriginOf(inputs),
+    salesTaxCarryover: sales?.amount,
+    salesEndsIn2025: sales?.endsIn2025,
     nolCarryovers: nolCarryoversOf(inputs),
+    refundableElection: typeof election === "boolean" ? election : undefined,
   };
   return {
     mustFile: { "form-3805z": resolution },

@@ -30,7 +30,11 @@ import type { Form8949FilingInfo } from "./federal/8949/filingInfo.js";
 import { resolve8960Info } from "./federal/8960/resolveInfo.js";
 import { resolve8962Info } from "./federal/8962/resolveInfo.js";
 import { form965AReachesSchedule2 } from "./federal/965-a/receivers.js";
-import { k1KeysWithRoute, receivedAt, routedOnReturn } from "./federal/passThrough/receipts.js";
+import {
+  k1KeysWithRoute,
+  receivedOnReturnAt,
+  routedOnReturn,
+} from "./federal/passThrough/receipts.js";
 import type { Route } from "./federal/passThrough/routing.js";
 import type { Schedule2FilingInfo } from "./federal/schedule-2/filingInfo.js";
 import { schedule2OwnLines } from "./federal/schedule-2/resolveInfo.js";
@@ -177,10 +181,11 @@ export function resolveScheduleDInfo(inputs: ResolverInputs): ScheduleDFilingInf
     capitalGainDistributions: positive(sumInvestmentBox(inputs, "box2a", isDividendFactKey)),
     shortTermLossCarryover: positive(num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.shortTerm)),
     longTermLossCarryover: positive(num(inputs, CAPITAL_LOSS_CARRYOVER_KEYS.longTerm)),
-    passThroughShortTermGain: receivedAt(routed, "schedule_d_line_5"),
-    passThroughLongTermGain: receivedAt(routed, "schedule_d_line_12"),
-    passThrough28RateGain: receivedAt(routed, "schedule_d_line_18"),
-    passThroughUnrecaptured1250Gain: receivedAt(routed, "schedule_d_line_19"),
+    // A foreign partnership's gains wait while a Form 1099-B may repeat them (passThrough/foreign1099Overlap.ts).
+    passThroughShortTermGain: receivedOnReturnAt(inputs, routed, "schedule_d_line_5"),
+    passThroughLongTermGain: receivedOnReturnAt(inputs, routed, "schedule_d_line_12"),
+    passThrough28RateGain: receivedOnReturnAt(inputs, routed, "schedule_d_line_18"),
+    passThroughUnrecaptured1250Gain: receivedOnReturnAt(inputs, routed, "schedule_d_line_19"),
     dividendUnrecaptured1250Gain: positive(sumInvestmentBox(inputs, "box2b", isDividendFactKey)),
     dividendCollectiblesGain: positive(sumInvestmentBox(inputs, "box2d", isDividendFactKey)),
     ...scheduleDSalesInfo(inputs),

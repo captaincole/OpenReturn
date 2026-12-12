@@ -7,6 +7,7 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
   DATE_OF_DEATH_KEYS,
   EDUCATION_CREDIT_KEYS,
   EIC_KEYS,
@@ -497,6 +498,8 @@ describe("Form 8862 and the AOTC", () => {
       earnedIncomeLessThanHalfOfSupport: true,
       parentAlive: true,
     });
+    // At 21 Form 1040 asks whether someone can claim the filer (claimable-1); no one can.
+    const notClaimable = row(lini, "other", CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer, false);
 
     // $15,000 wages < HOH standard deduction -> $0 tax -> Form 8863 line 7 > 0, line 8 blank, line 19 = 0.
     const zeroTax = evaluate(
@@ -509,7 +512,7 @@ describe("Form 8862 and the AOTC", () => {
           [EIC_KEYS.deniedInEarlierYear]: false,
           [FORM_8862_KEYS.ctcDeniedInEarlierYear]: false,
         },
-        [refundAnswers],
+        [refundAnswers, notClaimable],
       ),
     );
     expect(
@@ -534,7 +537,7 @@ describe("Form 8862 and the AOTC", () => {
           [w2Key]: { ...w2, box1: 15_000, box3: 15_000, box5: 15_000 },
           [EIC_KEYS.deniedInEarlierYear]: false,
         },
-        [refundAnswers],
+        [refundAnswers, notClaimable],
       ),
     );
     expect(zeroTaxWithCtc.files("form-8862")).toBe(true);
@@ -551,7 +554,7 @@ describe("Form 8862 and the AOTC", () => {
           [EIC_KEYS.deniedInEarlierYear]: false,
           [FORM_8862_KEYS.ctcDeniedInEarlierYear]: false,
         },
-        [refundAnswers],
+        [refundAnswers, notClaimable],
       ),
     );
     expect(positiveTax.line("0.line.2_claiming_aotc")).toBe(true);

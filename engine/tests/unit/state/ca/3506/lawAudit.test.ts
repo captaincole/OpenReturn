@@ -16,6 +16,8 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_DEPENDENT_CARE_KEYS,
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
+  CA_HSA_EARNINGS_KEYS,
   CA_MILITARY_PAY_KEY,
   CA_RESIDENCY_DECISION_KEY,
   CA_RESIDENCY_FACT_KEYS,
@@ -359,6 +361,8 @@ describe("3506-F3: California-taxable earned income on lines 4, 5, 19, and 20", 
         added(HSA_COVERAGE_KEYS.employerPriorYearInCodeW, 0, "hsa"),
         added(HSA_COVERAGE_KEYS.employerPaidNextYear, 0, "hsa"),
         added(HSA_COVERAGE_KEYS.excessEmployerInWages, true, "hsa"),
+        // $1,000 of wages is a sign that someone could claim the filer: the HSA lines wait for the answer.
+        added(CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer, false, "other"),
       ],
     });
     // Self-only limit is $4,300 -> $700 excess is already in W-2 box 1 -> CA adds $4,300 (not $5,000).
@@ -816,6 +820,8 @@ describe("3506-F20: Schedule CA line 1e wires FTB 3506 line 27 vs Form 1040 line
         added("hsa.spouse.own_contributions", 0, "hsa"),
         added("hsa.spouse.employer_prior_year_in_code_w", 0, "hsa"),
         added("hsa.spouse.employer_paid_next_year", 0, "hsa"),
+        // Schedule CA lines 2b and 3b column C: the spouse's HSA earned nothing.
+        added(CA_HSA_EARNINGS_KEYS.spouse, { interest: 0, dividends: 0 }, "state_local_tax"),
       ],
     );
     const run = evaluate(facts);

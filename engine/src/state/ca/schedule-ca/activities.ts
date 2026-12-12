@@ -197,7 +197,9 @@ function employeeDepreciation(
  * Line 5: the California adjustment of each K-1 whose federal items go on
  * Schedule E, column (c) of its California Schedule K-1 (k1California.ts).
  * With FTB 3801 filed, line 5 takes FTB 3801's worksheet instead, so the
- * answer is not asked. "waits" while a K-1 does not state it.
+ * answer is not asked and nothing waits on it: undefined, so Part I's totals
+ * (partIWaits.ts) do not wait with nothing to ask. "waits" while a K-1 does
+ * not state it and FTB 3801 does not file.
  */
 function k1ScheduleEAdjustment(inputs: ResolverInputs) {
   const k1 = californiaK1Amount(
@@ -207,7 +209,8 @@ function k1ScheduleEAdjustment(inputs: ResolverInputs) {
   );
   if (k1.waitingKeys.length === 0) return { amount: k1.amount, waitingKeys: [] };
   const files3801 = resolve3801Info(inputs).mustFile?.["form-3801"]?.value === true;
-  return { amount: "waits" as const, waitingKeys: files3801 ? [] : k1.waitingKeys };
+  if (files3801) return { amount: undefined, waitingKeys: [] };
+  return { amount: "waits" as const, waitingKeys: k1.waitingKeys };
 }
 
 /*

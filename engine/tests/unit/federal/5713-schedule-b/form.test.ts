@@ -272,12 +272,25 @@ describe("Schedule B (Form 5713) more operations than its 14 rows", () => {
 });
 
 describe("Schedule B (Form 5713) leaves the rest of the return as it was", () => {
-  it("changes no line of Form 5713 or Form 1040 when its two facts are added", () => {
+  /*
+   * The CFC and IC-DISC income of columns (5) and (6) reach Form 1040 (Schedule
+   * C (Form 5713) lines 3b and 4b; federal/5713-schedule-c/income.ts). With
+   * the foreign taxes alone, and no foreign tax credit, nothing reaches it.
+   */
+  it("changes no line of Form 5713 but line 1, and no line of Form 1040, with foreign taxes alone", () => {
+    const taxesOnly = mellarAttributed.operations.map(
+      ({ subpartFIncome: _income, icDisc: _icDisc, ...rest }) => rest,
+    );
     const without = evaluate([reportFact()]);
-    const withSchedule = evaluate(allFacts());
-    for (const formId of ["form-5713", "form-1040"]) {
-      expect(fieldValues(withSchedule, formId)).toEqual(fieldValues(without, formId));
-    }
+    const withSchedule = evaluate([reportFact(), methodFact(), amountsFact(taxesOnly)]);
+    const exceptLine1 = (values: Map<string, unknown>) => {
+      values.delete("form-5713.0.line.1_individual_agi");
+      return values;
+    };
+    expect(exceptLine1(fieldValues(withSchedule, "form-5713"))).toEqual(
+      exceptLine1(fieldValues(without, "form-5713")),
+    );
+    expect(fieldValues(withSchedule, "form-1040")).toEqual(fieldValues(evaluate([]), "form-1040"));
   });
 
   it("does not file with no boycott fact at all", () => {

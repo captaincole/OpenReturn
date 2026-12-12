@@ -144,7 +144,10 @@ export function resolveScheduleFInfo(inputs: ResolverInputs): ScheduleFFilingInf
                 ),
             )
             .map((farm) => [farm.key, undefined]),
-          ...(farms.some(({ value }) => value.interestLimitHold?.kind === "waits")
+          ...(farms.some(
+            ({ value }) =>
+              value.interestLimitHold?.kind === "waits" && value.interestLimitHold.answer,
+          )
             ? [[BUSINESS_INTEREST_LIMIT_KEY, undefined]]
             : []),
         ]),

@@ -16,13 +16,10 @@ import {
 } from "../../../facts/index.js";
 import { isFigureGap } from "../../../federal/6765/lines.js";
 import { sumOrBlank } from "../../../money.js";
-import {
-  californiaFilingStatusOf,
-  filingStatusOf,
-  type ResolverInputs,
-} from "../../../resolverInputs.js";
+import { filingStatusOf, type ResolverInputs } from "../../../resolverInputs.js";
 import type { CaOwnResearchCredit } from "./filingInfo.js";
 import { regularCreditLines, simplifiedCreditLines, type ResearchPaid } from "./lines.js";
+import { separateReturnShareOf, shareOf } from "./separateReturn.js";
 
 /*
  * "Use Part I, Section A or Section B to compute the credit for the entire
@@ -36,9 +33,6 @@ export const BUSINESS_GAP =
   "The research is in an activity that is not a Schedule C business of this return; the engine needs the business for the deduction the credit lowers and for the passive activity rules.";
 export const PASSIVE_BUSINESS_GAP =
   "The research is in a business the taxpayer does not materially participate in, so its credit is a passive credit for FTB 3801-CR (ca-3523-inst-2025::sec::line-36::b01), which reads only stated passive credits; the engine does not move a figured credit there.";
-export const SEPARATE_RETURN_GAP =
-  "Spouses or RDPs filing separate California returns may claim only one research credit, taken by either or divided equally between them (R&TC section 17039(e)(3); ca-3523-inst-2025::sec::c-limitations::b01); the engine does not hold the other spouse's return or divide the credit.";
-
 /* What the federal fact paid for research: Section G's rows, or Section F's totals. */
 function federalPaid(value: ResearchCreditFactValue): ResearchPaid {
   const components: ResearchBusinessComponent[] | undefined = value.businessComponents;
@@ -143,9 +137,6 @@ export function ownResearchCreditOf(
   const sections = sectionsOf(ca, federal, known.paid);
   if (sections === undefined) return "waits";
   const base = { method: ca.method, reduced: ca.reducedCreditElection, ...sections };
-  if (californiaFilingStatusOf(inputs) === "married_filing_separately") {
-    return { ...base, creditGap: SEPARATE_RETURN_GAP };
-  }
   if (known.controlledGroup) return { ...base, creditGap: CONTROLLED_GROUP_GAP };
   const business = businessesOnReturn(inputs.facts, jointOf(inputs)).businesses.find(
     (each) => each.key === known.businessKey,
@@ -190,5 +181,9 @@ export function caResearchDeductionReduction(
   if (own === undefined) return undefined;
   if (own === "waits") return { waits: true };
   if (own.reduced) return 0;
-  return ownCreditBeforeReduction(own);
+  const credit = ownCreditBeforeReduction(own);
+  if (typeof credit !== "number") return credit;
+  // A separate return lowers the deduction by the part of the credit it takes (separateReturn.ts).
+  const share = separateReturnShareOf(inputs);
+  return share === undefined ? { waits: true } : shareOf(credit, share);
 }

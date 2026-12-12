@@ -63,7 +63,7 @@ export type RoyaltyActivityKind = "portfolio" | "passive" | "nonpassive";
 export interface RentalFactValue {
   /* Never stated: a Form 3115 change holds this activity's receiving lines (federal/3115/placement.ts). */
   methodChangeHold?: MethodChangeHold;
-  /* Never stated: the business interest limit holds lines 12 and 13 (federal/rentals/interestLimit.ts). */
+  /* Never stated: the business interest limit holds lines 12 and 13 (federal/8990/reduction.ts). */
   interestLimitHold?: BusinessInterestHold;
   /* On a joint return, whose property it is. */
   owner?: "taxpayer" | "spouse" | "joint";

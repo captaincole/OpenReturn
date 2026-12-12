@@ -283,8 +283,11 @@ export function resolveScheduleEInfo(inputs: ResolverInputs): ScheduleEFilingInf
         ...(properties.some(({ value }) => deductionChoiceNeeded(value))
           ? { [ITEMIZE_KEY]: inputs.decisionByKey.get(ITEMIZE_KEY) }
           : {}),
-        // Lines 12 and 13 of a rental business wait on the Form 8990 answers (rentals/interestLimit.ts).
-        ...(properties.some(({ value }) => value.interestLimitHold?.kind === "waits")
+        // Lines 12 and 13 of a rental business wait on the Form 8990 answers (federal/8990/reduction.ts).
+        ...(properties.some(
+          ({ value }) =>
+            value.interestLimitHold?.kind === "waits" && value.interestLimitHold.answer,
+        )
           ? { [BUSINESS_INTEREST_LIMIT_KEY]: undefined }
           : {}),
       }),

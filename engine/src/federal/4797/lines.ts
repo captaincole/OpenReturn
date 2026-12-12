@@ -110,6 +110,11 @@ export interface Form4797Inputs {
    * waits, lines 3, 7–12, 14, 17 and 18b wait too.
    */
   casualty?: CasualtyAmounts;
+  /*
+   * Form 6198 waits on a business's amounts at risk (atRiskLimit.ts): lines 4,
+   * 7–12, 15, 17 and 18b wait, as for a Form 6252 amount.
+   */
+  atRiskWaits?: boolean;
 }
 
 export interface CasualtyAmounts {
@@ -258,7 +263,7 @@ export function form4797Lines(inputs: Form4797Inputs): Form4797Lines {
   const summary = partIIISummary(partIIIColumns);
   const line6 = positiveOrBlank(summary.line32);
   const casualty = casualtyLines(inputs.casualty);
-  const waits = installment?.waits === true || casualty.waits;
+  const waits = installment?.waits === true || casualty.waits || inputs.atRiskWaits === true;
   const line4 = waits ? undefined : totalOrBlank(installment?.line4);
   const { line5, line16 } = inputs.likeKindExchanges ?? {};
   const { line3, line14 } = casualty;

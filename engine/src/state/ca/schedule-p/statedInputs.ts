@@ -7,10 +7,10 @@
  * exemption limit (facts/kinds/childUnearnedIncome.ts).
  */
 
+import { statedClaimable } from "../../../claimable/claimableAsDependent.js";
 import {
   CA_AMT_ADJUSTMENT_KEYS,
   CA_AMT_KEYS,
-  CA_DEPENDENT_OF_ANOTHER_KEYS,
   CA_ENTERPRISE_ZONE_KEYS,
   CA_HOUSEHOLD_CREDITS_KEY,
   CA_LAMBRA_KEYS,
@@ -99,11 +99,11 @@ function rentersRecord(inputs: ResolverInputs): CaRentersCreditFactValue | undef
     : undefined;
 }
 
+/* Line 6's answer, read from every form that asks it (claimable/claimableAsDependent.ts). */
 function rentersClaimable(inputs: ResolverInputs): boolean {
   const joint = filingStatusOf(inputs) === "married_filing_jointly";
-  const taxpayer = inputs.factByKey.get(CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer) === true;
-  const spouse = inputs.factByKey.get(CA_DEPENDENT_OF_ANOTHER_KEYS.spouse) === true;
-  return taxpayer || (joint && spouse);
+  const { taxpayer, spouse } = statedClaimable(inputs, joint);
+  return taxpayer === true || (joint && spouse === true);
 }
 
 /* The slots the stated answers fill. */

@@ -3,6 +3,7 @@ import {
   businessesOnReturn,
   type BusinessFactValue,
   type HomeOfficeSimplified,
+  simplifiedHomeAnswerOpen,
   unlinkedMiscIncomeKeys,
   unlinkedNonemployeeCompensationKeys,
   unlinkedPaymentTransactionsKeys,
@@ -26,6 +27,7 @@ import { withDeclinedRefuelingGap } from "../8911/declined.js";
 import { businessNeedsForm6198, figureBusinessForm6198 } from "./atRisk.js";
 import { costOfGoodsSoldOpen } from "./costOfGoodsSold.js";
 import type { ScheduleCFilingInfo } from "./filingInfo.js";
+import { partOfHomeAnswersOpen } from "./homeOfficeSales.js";
 import { profitBeforeLossRules, tentativeProfit } from "./lines.js";
 import { vehicleAnswersOpen } from "./vehicles.js";
 
@@ -110,6 +112,10 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 vehicleAnswersOpen(business.value) ||
                 (business.value.homeOfficeActual !== undefined &&
                   homeOfficeActualOpen(business.value.homeOfficeActual)) ||
+                simplifiedHomeAnswerOpen(
+                  business.value,
+                  businesses.map((entry) => entry.value),
+                ) ||
                 atRiskOpen(
                   business.value,
                   businesses.map((entry) => entry.value),
@@ -123,6 +129,10 @@ export function resolveScheduleCInfo(inputs: ResolverInputs): ScheduleCFilingInf
                 value.interestLimitHold?.kind === "waits" && value.interestLimitHold.answer,
             )
             .map(() => [BUSINESS_INTEREST_LIMIT_KEY, undefined]),
+          // Line 30 waits on whether a real property sale of the business is the home's (homeOfficeSales.ts).
+          ...businesses.flatMap((business) =>
+            partOfHomeAnswersOpen(business.value).map((key) => [key, undefined]),
+          ),
           // MANUAL EDIT: an owned home office's line 30 waits on the deduction choice (8829/deductionChoice.ts).
           ...(waitsOnDeductionChoice(businesses) ? [[ITEMIZE_KEY, undefined]] : []),
         ]),

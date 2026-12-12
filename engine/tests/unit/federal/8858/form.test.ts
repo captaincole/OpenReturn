@@ -213,69 +213,85 @@ describe("DASTM (schedule-h-current-earnings-and::b01; line-7::b01)", () => {
     expect(outcome.line("1.sched_c.1_col_functional_currency")).toBe(9000000);
   });
 
-  it("hyperinflationary FDE of a non-USD CFC is guarded with unsupported gaps and does not wait for usDollars (26 CFR 1.985-1(b)(2)(ii)(B)(1))", () => {
-    const eurCfcParty: ForeignEntityParty = { ...cfcParty, functionalCurrency: "EUR" };
-    const nonUsdDastm = with8858({
+  const eurCfcOwner = (form5471Category: 4 | 5) => ({
+    kind: "cfc" as const,
+    party: { ...cfcParty, functionalCurrency: "EUR" },
+    accountingPeriod: { begin: "2025-01-01", end: "2025-12-31" },
+    form5471Category,
+  });
+  const noBaseErosion = {
+    ...nordlys.otherInformation!,
+    baseErosionReceived: { any: false },
+    baseErosionPaid: { any: false },
+    intracompanyTransactions: false,
+  };
+
+  it("an FDE of a euro CFC on DASTM figures in euros and line 7 translates them (26 CFR 1.985-1(b)(2)(ii)(B)(1))", () => {
+    const euroDastm = with8858({
       functionalCurrency: "EUR",
       usesDastm: true,
-      taxOwner: {
-        kind: "cfc",
-        party: eurCfcParty,
-        accountingPeriod: { begin: "2025-01-01", end: "2025-12-31" },
-        form5471Category: 4,
-      },
+      section987: undefined,
+      taxOwner: eurCfcOwner(4),
       incomeStatement: {
         functionalCurrency: { grossReceipts: 9000000, deductions: 6000000 },
         translation: "gaap",
+        usDollars: { grossReceipts: 90000, deductions: 60000 },
       },
-      otherInformation: {
-        ...nordlys.otherInformation!,
-        baseErosionReceived: { any: false },
-        baseErosionPaid: { any: false },
-        intracompanyTransactions: false,
+      otherInformation: noBaseErosion,
+      earnings: {
+        booksInUsGaap: false,
+        dastmIncomeInFunctionalCurrency: 100000,
+        dastmGainLoss: -1500,
       },
+    });
+    expect(euroDastm.missing).toEqual([]);
+    expect(euroDastm.line("1.sched_c.1_col_functional_currency")).toBe(9000000);
+    expect(euroDastm.line("1.sched_c.14_col_us_dollars")).toBe(30000);
+    expect(euroDastm.line("3.sched_h.1_net_income_loss_foreign_books")).toBe(100000);
+    expect(euroDastm.line("3.sched_h.5_dastm_gain_loss")).toBe(-1500);
+    expect(euroDastm.line("3.sched_h.6_combine_lines_4_and_5")).toBe(98500);
+    // EUR 98,500 / 0.8862 (the 2025 H.10 business-day average) = 111,148.72 -> 111,149.
+    expect(euroDastm.line("3.sched_h.8_exchange_rate_line_7")).toBe("0.8862");
+    expect(euroDastm.line("3.sched_h.7_earnings_profits_us_dollars")).toBe(111149);
+  });
+
+  it("without the euro GAAP income, Schedule H line 1 waits", () => {
+    const waiting = with8858({
+      functionalCurrency: "EUR",
+      usesDastm: true,
+      section987: undefined,
+      taxOwner: eurCfcOwner(4),
+      otherInformation: noBaseErosion,
       earnings: { booksInUsGaap: false, dastmGainLoss: -1500 },
     });
-    expect(nonUsdDastm.missing).toEqual([]);
-    expect(nonUsdDastm.line("1.sched_c.1_col_functional_currency")).toBe(9000000);
-    expect(nonUsdDastm.isGap("1.sched_c.1_col_us_dollars")).toBe(true);
-    expect(nonUsdDastm.isGap("1.sched_c.14_col_us_dollars")).toBe(true);
+    expect(waiting.missing).toContain(ENTITY_KEY);
+  });
+
+  it("line 1j other than the CFC's currency, or a non-dollar DASTM under another owner, is a named gap", () => {
+    const usdUnderEuroCfc = with8858({
+      functionalCurrency: "USD",
+      usesDastm: true,
+      section987: undefined,
+      taxOwner: eurCfcOwner(5),
+      incomeStatement: undefined,
+      otherInformation: noBaseErosion,
+      earnings: { booksInUsGaap: false, dastmGainLoss: -500 },
+    });
+    expect(usdUnderEuroCfc.missing).toEqual([]);
     for (const id of [
       "3.sched_h.1_net_income_loss_foreign_books",
-      "3.sched_h.2_total_net_additions",
-      "3.sched_h.3_total_net_subtractions",
-      "3.sched_h.4_current_earnings_and_profits",
-      "3.sched_h.5_dastm_gain_loss",
-      "3.sched_h.6_combine_lines_4_and_5",
       "3.sched_h.7_earnings_profits_us_dollars",
       "3.sched_h.8_exchange_rate_line_7",
     ]) {
-      expect(nonUsdDastm.isGap(id)).toBe(true);
+      expect(usdUnderEuroCfc.isGap(id)).toBe(true);
     }
-
-    // Even if functionalCurrency is set to USD under a non-USD CFC tax owner, DASTM is guarded.
-    const usdUnderNonUsdCfc = with8858({
-      functionalCurrency: "USD",
+    const euroUnderFiler = with8858({
+      functionalCurrency: "EUR",
       usesDastm: true,
-      taxOwner: {
-        kind: "cfc",
-        party: eurCfcParty,
-        accountingPeriod: { begin: "2025-01-01", end: "2025-12-31" },
-        form5471Category: 5,
-      },
-      incomeStatement: undefined,
-      otherInformation: {
-        ...nordlys.otherInformation!,
-        baseErosionReceived: { any: false },
-        baseErosionPaid: { any: false },
-        intracompanyTransactions: false,
-      },
-      earnings: { booksInUsGaap: false, dastmGainLoss: -500 },
+      section987: undefined,
+      earnings: { booksInUsGaap: false, dastmIncomeInFunctionalCurrency: 100000 },
     });
-    expect(usdUnderNonUsdCfc.missing).toEqual([]);
-    expect(usdUnderNonUsdCfc.isGap("3.sched_h.1_net_income_loss_foreign_books")).toBe(true);
-    expect(usdUnderNonUsdCfc.isGap("3.sched_h.7_earnings_profits_us_dollars")).toBe(true);
-    expect(usdUnderNonUsdCfc.isGap("3.sched_h.8_exchange_rate_line_7")).toBe(true);
+    expect(euroUnderFiler.isGap("3.sched_h.7_earnings_profits_us_dollars")).toBe(true);
   });
 });
 

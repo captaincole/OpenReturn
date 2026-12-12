@@ -4,9 +4,9 @@
  */
 
 import { birthMonthIn } from "../../../birthDate.js";
+import { statedClaimable } from "../../../claimable/claimableAsDependent.js";
 import {
   ageAtYearEnd,
-  CA_DEPENDENT_OF_ANOTHER_KEYS,
   claimantOf,
   dependentStatus,
   form8332ReleaseApplies,
@@ -309,7 +309,8 @@ export function qualifyingPersonGap(
   }
   const claimant = claimantOf(inputs);
   const isQualifyingChild = isTaxpayersQualifyingChild(dependent, TAX_YEAR, claimant);
-  const claimableAsDependent = inputs.factByKey.get(CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer) === true;
+  // Line 6's answer, read from every form that asks it (claimable/claimableAsDependent.ts).
+  const claimableAsDependent = statedClaimable(inputs, false).taxpayer === true;
   if (
     claimableAsDependent &&
     (isConsideredUnmarried(maritalStatus) || isQualifyingChild === false)

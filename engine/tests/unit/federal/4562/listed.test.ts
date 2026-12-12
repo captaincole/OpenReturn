@@ -277,3 +277,18 @@ describe("Part V totals and Sections A to C", () => {
     expect(row27.depreciation).toBe(1700);
   });
 });
+
+describe("4562-F18 re-check (10 December): listed property gone in its first year", () => {
+  it("a $40,000 truck disposed of in 2025 has no column (h) and adds nothing to line 21 (Reg. 1.168(d)-1(b)(3)(ii))", () => {
+    const truck = car({
+      description: "Truck",
+      cost: 40000,
+      listedPropertyType: "other_vehicle",
+      sameYearExit: "disposed",
+    });
+    expect(listedFigures(truck).depreciation).toBe(0);
+    // The same truck still in use deducts $8,000 (20% of $40,000).
+    expect(listedFigures({ ...truck, sameYearExit: undefined }).depreciation).toBe(8000);
+    expect(form4562Figures({ assets: [truck] }).line22 ?? 0).toBe(0);
+  });
+});

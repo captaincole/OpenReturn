@@ -6,9 +6,10 @@
  */
 
 import {
-  MORTGAGE_KEYS,
+  attachmentFactKey,
   makeNoncashGiftFactKey,
   makeW2FactKey,
+  MORTGAGE_KEYS,
   type NoncashGiftAppraiser,
   type NoncashGiftDonee,
   type NoncashGiftDoneeAcknowledgment,
@@ -314,4 +315,16 @@ export const beoninFacts: TaxFactRow[] = [
   ),
   gift("spring-field", springField, "Appraisal, the bill of sale and signed Form 8283 Part V."),
   gift("river-stones", riverStones, "Appraisal and signed Form 8283 Part V."),
+  /*
+   * The paintings are art deducted at $20,000 or more, so a copy of the signed
+   * appraisal goes with the return (federal/8283/requiredAttachments.ts). The
+   * fact names the stored document; the three paintings are one group, so one
+   * appraisal covers them.
+   */
+  fact(
+    "charitable",
+    attachmentFactKey("form-8283.qualified-appraisal", "harbor-at-dusk"),
+    { documentId: "beonin-appraisal-paintings" },
+    "Uploaded: the signed appraisal of the three paintings.",
+  ),
 ];

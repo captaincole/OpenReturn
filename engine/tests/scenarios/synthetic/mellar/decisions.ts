@@ -16,6 +16,12 @@ export const mellarDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_ca_540", false, "Full-year Texas resident."),
   dec("decisions.scope.ca_residency", "non_resident", "Lived in Austin, TX all of 2025."),
   dec(
+    "decisions.scope.has_foreign_financial_account",
+    false,
+    "No foreign bank or securities account of his own (Schedule B, Part III).",
+  ),
+  dec("decisions.scope.has_foreign_trust", false, "No foreign trust (Schedule B, Part III)."),
+  dec(
     "decisions.refund.refund_full_overpayment_federal",
     true,
     "Refund the whole overpayment; none applied to 2026.",

@@ -5,6 +5,7 @@
 import { useAppShell, type MobilePane } from "@/components/AppShell";
 import { cn } from "@/lib/cn";
 import { ActivityTicker } from "./components/ActivityRail";
+import { AttachmentsCard } from "./components/AttachmentsCard";
 import { DeductionsCard } from "./components/DeductionsCard";
 import { DocumentsSection } from "./components/DocumentsSection";
 import { FormsSection } from "./components/FormsSection";
@@ -26,6 +27,7 @@ export default function ReturnWorkspace() {
         <ActivityTicker refreshKey={turnTick + resetTick * 10000} />
         <RequestedActionsCard />
         <PriorYearCard />
+        <AttachmentsCard />
         <DeductionsCard />
       </Pane>
       <Pane id="forms">

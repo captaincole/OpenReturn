@@ -5,6 +5,7 @@ import {
   CA_TTA_KEYS,
   CA_TTA_LAST_LOSS_YEAR,
   CA_TTA_OWN_BUSINESS_LINES,
+  readCaCreditCarryoverPeriodParts,
   type CaTtaApportionmentFactValue,
   type CaTtaBusinessFactValue,
   type CaTtaBusinessIncomeFactValue,
@@ -14,10 +15,13 @@ import {
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
 import {
   answerOf,
+  asksHiringPeriodParts,
   asksPre2008NolPeriod,
   asksSalesCreditPeriod,
+  asksSalesPeriodParts,
+  hiringCreditInPeriod,
   nolRowsInPeriod,
-  salesCreditInPeriod,
+  salesCreditPeriod,
   type ZoneNolRowShape,
 } from "../zoneCarryoverPeriods.js";
 import type { Form3809FilingInfo, TtaInputs } from "./filingInfo.js";
@@ -136,11 +140,17 @@ const nolPeriodExtended = (inputs: ResolverInputs) =>
 const statedSales = (inputs: ResolverInputs) =>
   amountOf(num(inputs, CA_TTA_KEYS.salesUseTaxCreditCarryover));
 
+const statedHiring = (inputs: ResolverInputs) =>
+  amountOf(num(inputs, CA_TTA_KEYS.hiringCreditCarryover));
+const hiringOriginOf = (inputs: ResolverInputs) =>
+  originationYearOf(num(inputs, CA_TTA_KEYS.hiringCreditOriginationYear));
+
 /*
- * DECISION (2026-12-10, by the author, 3809-1): a sales or use tax credit
- * carryover, or a TTA NOL from before 2008, whose period has run out is 0 on
- * Schedule Z line 9B column (b) and is left out of Worksheet II column (b),
- * not copied from last year's form.
+ * DECISION (2026-12-10, by the author, 3809-1): a credit carryover, or a TTA
+ * NOL from before 2008, whose period has run out is left out of Schedule Z
+ * column (b) and of Worksheet II column (b), not copied from last year's
+ * form: a sales or use tax credit with no extension is 0, and the part of a
+ * credit carryover the taxpayer states ran out (decision ca-1) is off its line.
  * - Line 9B column (b) is "the total prior year credit carryover from prior
  *   year's Schedule Z, Part II, line 9B, column (g)"
  *   (ca-3809-booklet-2025::sec::part-ii-limitation-of-credits-for-corporations-individuals-estates-and-trusts::b03),
@@ -152,30 +162,58 @@ const statedSales = (inputs: ResolverInputs) =>
  *   of the form takes an expired amount off.
  * The engine follows the periods: an amount that ran out is no carryover, so
  * nothing is claimed or deducted and nothing carries on. The stated amounts
- * and the "no" answers stay in the facts (zoneCarryoverPeriods.ts).
+ * and the answers stay in the facts (zoneCarryoverPeriods.ts).
  *
- * The carryovers the form reads. `asked` is how an answer not stated yet
- * reads: undefined (the form waits) or true (the carryover keeps the form on
- * the return, so it is asked).
+ * The carryovers the form reads; undefined while an amount or an answer waits.
  */
-const salesCarryoverOf = (inputs: ResolverInputs, asked?: true) =>
-  salesCreditInPeriod(statedSales(inputs), salesPeriodExtended(inputs) ?? asked);
+const salesCarryoverOf = (inputs: ResolverInputs) =>
+  salesCreditPeriod(
+    statedSales(inputs),
+    salesPeriodExtended(inputs),
+    readCaCreditCarryoverPeriodParts(
+      inputs.factByKey.get(CA_TTA_KEYS.salesUseTaxCreditPeriodParts),
+    ),
+  );
+const hiringCarryoverOf = (inputs: ResolverInputs) =>
+  hiringCreditInPeriod(
+    statedHiring(inputs),
+    hiringOriginOf(inputs),
+    readCaCreditCarryoverPeriodParts(inputs.factByKey.get(CA_TTA_KEYS.hiringCreditPeriodParts)),
+  );
+/* `asked`: how an extension answer not stated yet reads, undefined (wait) or true (keep the row so it is asked). */
 const nolCarryoversOf = (inputs: ResolverInputs, asked?: true) =>
   nolRowsInPeriod(nolRowsOf(inputs), NOL_ROW, nolPeriodExtended(inputs) ?? asked);
 
-/* The period answers asked and not stated: each only with an old carryover above 0. */
+/* The period answers and parts asked and not stated: each only with a carryover it settles. */
 function periodAnswersMissing(inputs: ResolverInputs): string[] {
-  const asksSales = asksSalesCreditPeriod(statedSales(inputs));
+  const sales = statedSales(inputs);
+  const extended = salesPeriodExtended(inputs);
   const asksNol = asksPre2008NolPeriod(nolRowsOf(inputs), NOL_ROW);
-  return [
-    ...(asksSales && salesPeriodExtended(inputs) === undefined
-      ? [CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn]
-      : []),
-    ...(asksNol && nolPeriodExtended(inputs) === undefined
-      ? [CA_NOL_SUSPENSION_KEYS.deniedOnEarlierReturn]
-      : []),
+  const asked: Array<[boolean, string]> = [
+    [
+      asksSalesCreditPeriod(sales) && extended === undefined,
+      CA_CREDIT_LIMITATION_KEYS.deniedOnEarlierReturn,
+    ],
+    [
+      asksSalesPeriodParts(sales, extended) && salesCarryoverOf(inputs) === undefined,
+      CA_TTA_KEYS.salesUseTaxCreditPeriodParts,
+    ],
+    [
+      asksHiringPeriodParts(statedHiring(inputs), hiringOriginOf(inputs)) &&
+        hiringCarryoverOf(inputs) === undefined,
+      CA_TTA_KEYS.hiringCreditPeriodParts,
+    ],
+    [
+      asksNol && nolPeriodExtended(inputs) === undefined,
+      CA_NOL_SUSPENSION_KEYS.deniedOnEarlierReturn,
+    ],
   ];
+  return asked.filter(([asks]) => asks).map(([, key]) => key);
 }
+
+/* Above 0, or not settled yet: a carryover still to claim or to ask about. */
+const mayBeAboveZero = (stated: number | undefined, inPeriod: number | undefined) =>
+  (stated ?? 0) > 0 && (inPeriod === undefined || inPeriod > 0);
 
 /*
  * The fact keys that put a TTA carryover on the return: a credit carryover or
@@ -184,11 +222,11 @@ function periodAnswersMissing(inputs: ResolverInputs): string[] {
  */
 export function ttaCarryoverFactKeys(inputs: ResolverInputs): string[] {
   const nol = nolCarryoversOf(inputs, true) ?? [];
+  const hiring = mayBeAboveZero(statedHiring(inputs), hiringCarryoverOf(inputs)?.amount);
+  const sales = mayBeAboveZero(statedSales(inputs), salesCarryoverOf(inputs)?.amount);
   return [
-    ...((num(inputs, CA_TTA_KEYS.hiringCreditCarryover) ?? 0) > 0
-      ? [CA_TTA_KEYS.hiringCreditCarryover]
-      : []),
-    ...((salesCarryoverOf(inputs, true) ?? 0) > 0 ? [CA_TTA_KEYS.salesUseTaxCreditCarryover] : []),
+    ...(hiring ? [CA_TTA_KEYS.hiringCreditCarryover] : []),
+    ...(sales ? [CA_TTA_KEYS.salesUseTaxCreditCarryover] : []),
     ...(nol.length > 0 ? [CA_TTA_KEYS.nolCarryovers] : []),
   ];
 }
@@ -204,6 +242,7 @@ function missingOf(tta: TtaInputs): string[] {
   const needsSectionA =
     tta.business?.role === "operator" ||
     (items ?? []).some((item) => item.ttaPercentage === undefined);
+  const hasNol = (tta.nolRows ?? []).some((row) => row.carryover > 0);
   return [
     ...(tta.business === undefined ? [CA_TTA_KEYS.business] : []),
     ...(needsSectionA && tta.apportionment === undefined ? [CA_TTA_KEYS.apportionment] : []),
@@ -214,12 +253,20 @@ function missingOf(tta: TtaInputs): string[] {
       : []),
     ...(tta.salesCarryover === undefined ? [CA_TTA_KEYS.salesUseTaxCreditCarryover] : []),
     ...(tta.nolRows === undefined ? [CA_TTA_KEYS.nolCarryovers] : []),
+    ...(hasNol && tta.worksheetIIItemizedDeductions === undefined
+      ? [CA_TTA_KEYS.worksheetIIItemizedDeductions]
+      : []),
   ];
 }
 
-/* The form's missing answers: the stated amounts as stated, then the period answers. */
+/* The form's missing answers: the stated amounts as stated, then the period answers and parts. */
 function missingOfForm(inputs: ResolverInputs, tta: TtaInputs): string[] {
-  const stated = { ...tta, salesCarryover: statedSales(inputs), nolRows: nolRowsOf(inputs) };
+  const stated = {
+    ...tta,
+    hiringCarryover: statedHiring(inputs),
+    salesCarryover: statedSales(inputs),
+    nolRows: nolCarryoversOf(inputs, true) ?? nolRowsOf(inputs),
+  };
   return [...missingOf(stated), ...periodAnswersMissing(inputs)];
 }
 
@@ -251,19 +298,19 @@ export function resolve3809Info(inputs: ResolverInputs): Form3809FilingInfo {
   if (resolution.value !== true) {
     return { mustFile: { "form-3809": resolution }, missingInputs: { "form-3809": [] } };
   }
-  const hiringCarryover = amountOf(num(inputs, CA_TTA_KEYS.hiringCreditCarryover));
-  const hasHiringCarryover = hiringCarryover !== undefined && hiringCarryover > 0;
-  const hiringCreditOriginationYear = hasHiringCarryover
-    ? originationYearOf(num(inputs, CA_TTA_KEYS.hiringCreditOriginationYear))
-    : undefined;
+  const hiring = hiringCarryoverOf(inputs);
+  const sales = salesCarryoverOf(inputs);
   const tta: TtaInputs = {
     business: businessOf(inputs),
     apportionment: apportionmentOf(inputs),
     incomeItems: incomeItemsOf(inputs),
-    hiringCarryover,
-    hiringCreditOriginationYear,
-    salesCarryover: salesCarryoverOf(inputs),
+    hiringCarryover: hiring?.amount,
+    hiringEndsIn2025: hiring?.endsIn2025,
+    hiringCreditOriginationYear: hiringOriginOf(inputs),
+    salesCarryover: sales?.amount,
+    salesEndsIn2025: sales?.endsIn2025,
     nolRows: nolCarryoversOf(inputs),
+    worksheetIIItemizedDeductions: amountOf(num(inputs, CA_TTA_KEYS.worksheetIIItemizedDeductions)),
   };
   return {
     mustFile: { "form-3809": resolution },

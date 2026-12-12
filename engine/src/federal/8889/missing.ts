@@ -39,6 +39,8 @@ function oneHolder(
     [keys.coverageType]: holder.coverageType,
     [keys.coverageMonths]: holder.coverageMonths,
     [keys.ownContributions]: holder.ownContributions,
+    /* Line 3: a dependent has no eligible month; asked only with a sign (claimable-1). */
+    ...holder.claimableQuestion,
     ...(needsAge ? { [dobKey]: inputs.factByKey.get(dobKey) } : {}),
     ...(holder.distributionsTotal !== undefined
       ? { [keys.distributionsAllQualified]: holder.distributionsAllQualified }

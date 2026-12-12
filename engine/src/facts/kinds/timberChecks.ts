@@ -150,6 +150,11 @@ function isElection(value: Shape): boolean {
     : value.revocationEffectiveDate === undefined;
 }
 
+/* The return's one section 631(a) answer (TIMBER_SECTION_631A_KEY): the election fields alone. */
+export function isTimberElection(value: unknown): boolean {
+  return isRecord(value) && isElection(value);
+}
+
 export function isTimberAccount(value: unknown): boolean {
   if (!isRecord(value)) return false;
   return (

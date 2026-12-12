@@ -56,10 +56,6 @@ const amountBox =
     const copy = copyOf(info);
     if (copy?.transactions === undefined || copy.lines === undefined) return undefined;
     const value = copy.lines[line]?.[column];
-    if (copy.passThroughGap !== undefined) {
-      const isTotal = line === RECEIPTS_TOTAL_LINE || line === PAYMENTS_TOTAL_LINE;
-      return value !== undefined || isTotal ? unsupported(copy.passThroughGap) : undefined;
-    }
     if (!copy.rate.ok) {
       return value === undefined ? undefined : unsupported(copy.rate.gap);
     }

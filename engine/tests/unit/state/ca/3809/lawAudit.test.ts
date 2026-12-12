@@ -1,15 +1,15 @@
 /*
  * Law-audit regression tests for FTB 3809:
- * - 3809-F1: 10-year post-2014 TTA hiring credit carryover expiration guards
- *   (origination-year requirement, pre-2015 guard, 2015 col. (g) guard).
+ * - 3809-F1: the 10-year period of a TTA hiring credit: its earliest year, and for 2015 or
+ *   earlier the stated parts that ran out and that end with 2025 (decision ca-1).
  * - 3809-F3: Side 1 operator statutory reporting items E through H required
  *   in resolveInfo when role === "operator".
  * - 3809-F4: FTB 3809 and FTB 3805V compute together on Schedule CA (540).
  * - 3809-F5: locking test for Schedule P (540) Section B2 line 19 cap.
  * - 3809-F12: a pre-2008 TTA NOL with no suspension extension is left out (decision 3809-1)
  *   and one with an extension is a gap.
- * - 3809-F13: Worksheet II line 1 guard for Schedule A / Schedule CA Part II
- *   casualty losses, disaster losses, and uncaptured itemized business deductions.
+ * - 3809-F13: Worksheet II line 1 is Section B line 14 less the stated casualty losses,
+ *   disaster losses and Schedule A business deductions of the TTA business (decision 3809-3).
  * - 3809-F21: qualifying 1987 SIC code requirement (including NOL-only filings); a code
  *   outside the ranges takes no credit and no NOL deduction (decision 3809-2).
  */
@@ -17,12 +17,9 @@
 import { describe, expect, it } from "vitest";
 import {
   CA_CREDIT_LIMITATION_KEYS,
-  CA_MISC_DEDUCTION_KEYS,
   CA_NOL_KEYS,
   CA_NOL_SUSPENSION_KEYS,
   CA_TTA_KEYS,
-  ITEMIZED_OTHER_KEYS,
-  caScheduleCaAdditionKey,
   makeCasualtyEventFactKey,
   type CaTtaBusinessFactValue,
   type CaTtaBusinessIncomeFactValue,
@@ -180,23 +177,32 @@ describe("3809-F1: 10-year post-2014 TTA hiring credit carryover expiration guar
     expect(run.value(f3809("0.line.3b_nol_deduction_current_year"))).toBe(23_000);
   });
 
-  it("guards a pre-2015 hiring credit carryover (2014) on Side 1, Schedule Z Part II, and Form 540", () => {
-    const run = evaluate(
+  it("asks the parts of a hiring credit from 2014 and leaves out the part that ran out", () => {
+    const waits = evaluate(
       zaryaWithOriginYear({ [HIRING_ORIGINATION_YEAR_KEY]: 2014 }),
+      base.decisions,
+      "3809-f1-hiring-2014-asks",
+    );
+    expect(waits.missing).toContain(CA_TTA_KEYS.hiringCreditPeriodParts);
+    expect(waits.value("form-540.line.43_credit_amount")).toBeUndefined();
+    // The NOL deduction does not depend on the hiring credit.
+    expect(waits.value(f3809("0.line.3b_nol_deduction_current_year"))).toBe(23_000);
+    const run = evaluate(
+      zaryaWithOriginYear({
+        [HIRING_ORIGINATION_YEAR_KEY]: 2014,
+        [CA_TTA_KEYS.hiringCreditPeriodParts]: { expired: 1_500, endsIn2025: 0 },
+      }),
       base.decisions,
       "3809-f1-hiring-2014",
     );
-    expect(run.isGap(f3809("0.line.1a_hiring_credit_carryover"))).toBe(true);
-    expect(run.reason(f3809("0.line.1a_hiring_credit_carryover"))).toMatch(/10/);
-    expect(run.isGap(f3809("0.line.1d_credit_elected_refundable"))).toBe(true);
-    expect(run.isGap(f3809("1.line.8b_hiring_credit_carryover_col_b"))).toBe(true);
-    expect(run.isGap(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toBe(true);
-    expect(run.isGap("form-540.line.43_credit_amount")).toBe(true);
-    // The NOL deduction does not depend on the hiring credit origination year.
-    expect(run.value(f3809("0.line.3b_nol_deduction_current_year"))).toBe(23_000);
+    // $2,500 less the $1,500 that ran out.
+    expect(run.value(f3809("1.line.8b_hiring_credit_carryover_col_b"))).toBe(1_000);
+    expect(run.value(f3809("0.line.1a_hiring_credit_carryover"))).toBe(1_000);
+    expect(run.value("form-540.line.43_credit_amount")).toBe(1_000);
+    expect(run.value(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toBe(0);
   });
 
-  it("guards a pre-2015 hiring credit carryover even when TTA income is a loss (line 7 = 0)", () => {
+  it("a 2013 hiring credit that all ran out claims nothing, even when TTA income is a loss", () => {
     const loss: CaTtaBusinessIncomeFactValue = {
       items: [{ line: "schedule_c", description: "Loss", amount: -8_000 }],
     };
@@ -204,40 +210,30 @@ describe("3809-F1: 10-year post-2014 TTA hiring credit carryover expiration guar
       zaryaWithOriginYear({
         [CA_TTA_KEYS.businessIncome]: loss,
         [HIRING_ORIGINATION_YEAR_KEY]: 2013,
+        [CA_TTA_KEYS.hiringCreditPeriodParts]: { expired: 2_500, endsIn2025: 0 },
       }),
       base.decisions,
       "3809-f1-hiring-2013-loss",
     );
-    expect(run.isGap(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toBe(true);
-    expect(run.reason(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toMatch(/10/);
+    expect(run.value(f3809("0.line.1a_hiring_credit_carryover"))).toBeUndefined();
+    expect(run.value(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toBeUndefined();
+    expect(run.value(f3809("0.line.3c_nol_carryover_future_years"))).toBe(23_000);
   });
 
-  it("allows a 2015 hiring credit in 2025 but guards unused balance past 2025 on line 8B col. (g)", () => {
+  it("a 2015 hiring credit: the part ending with 2025 that 2025 does not use leaves column (g)", () => {
     const run = evaluate(
       zaryaWithOriginYear({
         [CA_TTA_KEYS.hiringCreditCarryover]: 20_000,
         [HIRING_ORIGINATION_YEAR_KEY]: 2015,
+        [CA_TTA_KEYS.hiringCreditPeriodParts]: { expired: 0, endsIn2025: 15_000 },
       }),
       base.decisions,
       "3809-f1-hiring-2015-partial",
     );
     expect(run.value(f3809("0.line.1a_hiring_credit_carryover"))).toBe(12_435);
     expect(run.value("form-540.line.43_credit_amount")).toBe(12_435);
-    expect(run.isGap(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toBe(true);
-    expect(run.reason(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toMatch(/2025/);
-  });
-
-  it("allows a 2015 hiring credit used in full with $0 on line 8B col. (g)", () => {
-    const run = evaluate(
-      zaryaWithOriginYear({
-        [CA_TTA_KEYS.hiringCreditCarryover]: 2_500,
-        [HIRING_ORIGINATION_YEAR_KEY]: 2015,
-      }),
-      base.decisions,
-      "3809-f1-hiring-2015-full",
-    );
-    expect(run.value(f3809("0.line.1a_hiring_credit_carryover"))).toBe(2_500);
-    expect(run.value(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toBe(0);
+    // $20,000 less $12,435 used less the $2,565 of 2015 credit left unused.
+    expect(run.value(f3809("1.line.8b_hiring_credit_carryover_col_g"))).toBe(5_000);
   });
 });
 
@@ -454,10 +450,42 @@ describe("3809-F12: pre-2008 15-year TTA NOL carryover period (decision 3809-1)"
   });
 });
 
-describe("3809-F13: Worksheet II line 1 casualty, disaster, and itemized business deduction guard", () => {
-  const itemizeDecisions = withDecision("decisions.itemize_vs_standard", "itemized");
+describe("3809-F13: Worksheet II line 1 less the TTA business's itemized deductions (decision 3809-3)", () => {
+  it("asks the amount with a TTA NOL carryover, and line 3b waits", () => {
+    const run = evaluate(
+      withFacts({ [CA_TTA_KEYS.worksheetIIItemizedDeductions]: null }),
+      base.decisions,
+      "3809-f13-asks",
+    );
+    expect(run.missing).toContain(CA_TTA_KEYS.worksheetIIItemizedDeductions);
+    expect(run.value(f3809("0.line.3b_nol_deduction_current_year"))).toBeUndefined();
+  });
 
-  it("guards Worksheet II when Schedule A line 15 reports a casualty loss and TTA income > 0", () => {
+  it("does not ask without a TTA NOL carryover", () => {
+    const run = evaluate(
+      withFacts({
+        [CA_TTA_KEYS.worksheetIIItemizedDeductions]: null,
+        [CA_TTA_KEYS.nolCarryovers]: { rows: [] },
+      }),
+      base.decisions,
+      "3809-f13-no-nol",
+    );
+    expect(run.missing).not.toContain(CA_TTA_KEYS.worksheetIIItemizedDeductions);
+  });
+
+  it("$195,000 of TTA income less $180,000 of stated deductions limits line 3b to $15,000", () => {
+    const run = evaluate(
+      withFacts({ [CA_TTA_KEYS.worksheetIIItemizedDeductions]: 180_000 }),
+      base.decisions,
+      "3809-f13-limits",
+    );
+    expect(run.value(f3809("0.line.3a_nol_carryover_prior_years"))).toBe(23_000);
+    expect(run.value(f3809("0.line.3b_nol_deduction_current_year"))).toBe(15_000);
+    expect(run.value(f3809("0.line.3c_nol_carryover_future_years"))).toBe(8_000);
+    expect(run.value("schedule-ca.2.line.b9b3_subtractions")).toBe(15_000);
+  });
+
+  it("an itemizer with a casualty loss: the stated part decides, not Schedule A line 15", () => {
     const casualty: CasualtyEventFactValue = {
       description: "Wildfire",
       date: "08/10/2025",
@@ -483,120 +511,11 @@ describe("3809-F13: Worksheet II line 1 casualty, disaster, and itemized busines
       base,
       SCHEDULE_A_CATEGORIES,
     );
-    const run = evaluate(facts, itemizeDecisions, "3809-f13-casualty-line15");
+    const itemize = withDecision("decisions.itemize_vs_standard", "itemized");
+    const run = evaluate(facts, itemize, "3809-f13-casualty-home");
+    // The loss is on the home, not the TTA business: zarya states 0, so line 3b is $23,000.
     expect(run.value("schedule-a.0.line.15_casualty_theft_loss")).toBeGreaterThan(0);
-    expect(run.isGap(f3809("0.line.3b_nol_deduction_current_year"))).toBe(true);
-    expect(run.reason(f3809("0.line.3b_nol_deduction_current_year"))).toMatch(
-      /casualty|disaster|Schedule A/i,
-    );
-    expect(run.isGap("schedule-ca.2.line.b9b3_subtractions")).toBe(true);
-  });
-
-  it("guards Worksheet II when Schedule CA Part II line 15 column C reports a California-only casualty loss", () => {
-    const p215Key = caScheduleCaAdditionKey("p2_15");
-    const facts = withFacts(
-      {
-        [HIRING_ORIGINATION_YEAR_KEY]: 2016,
-        ...scheduleABaselineFacts(),
-        [p215Key]: 20_000,
-      },
-      base,
-      { ...SCHEDULE_A_CATEGORIES, [p215Key]: "state_local_tax" },
-    );
-    const run = evaluate(facts, itemizeDecisions, "3809-f13-ca-casualty-col-c");
-    expect(run.value("schedule-ca.5.page2.casualty_15_additions")).toBe(20_000);
-    expect(run.isGap(f3809("0.line.3b_nol_deduction_current_year"))).toBe(true);
-    expect(run.isGap("schedule-ca.2.line.b9b3_subtractions")).toBe(true);
-  });
-
-  it("guards Worksheet II when Form 4684 reports a net qualified disaster loss (even with standard deduction)", () => {
-    const disaster: CasualtyEventFactValue = {
-      description: "Earthquake",
-      date: "05/01/2025",
-      federallyDeclaredDisaster: true,
-      femaDeclarationNumber: "DR-4801-CA",
-      qualifiedDisasterLoss: true,
-      properties: [
-        {
-          type: "House",
-          costBasis: 300_000,
-          reimbursement: 0,
-          fairMarketValueBefore: 300_000,
-          fairMarketValueAfter: 270_000,
-        },
-      ],
-    };
-    const facts = zaryaWithOriginYear({
-      [makeCasualtyEventFactKey("quake")]: disaster,
-    });
-    const run = evaluate(facts, base.decisions, "3809-f13-qualified-disaster");
-    expect(run.isGap(f3809("0.line.3b_nol_deduction_current_year"))).toBe(true);
-    expect(run.isGap("schedule-ca.2.line.b9b3_subtractions")).toBe(true);
-  });
-
-  it("guards Worksheet II when Schedule A / Schedule CA Part II reports itemized business deductions", () => {
-    const impairmentFacts = withFacts(
-      {
-        [HIRING_ORIGINATION_YEAR_KEY]: 2016,
-        ...scheduleABaselineFacts(),
-        [ITEMIZED_OTHER_KEYS.impairmentRelatedWorkExpenses]: 4_000,
-      },
-      base,
-      SCHEDULE_A_CATEGORIES,
-    );
-    const impairmentRun = evaluate(impairmentFacts, itemizeDecisions, "3809-f13-impairment");
-    expect(impairmentRun.isGap(f3809("0.line.3b_nol_deduction_current_year"))).toBe(true);
-
-    const jobExpenseFacts = withFacts(
-      {
-        [HIRING_ORIGINATION_YEAR_KEY]: 2016,
-        ...scheduleABaselineFacts(),
-        [CA_MISC_DEDUCTION_KEYS.unreimbursedEmployeeExpenses]: 6_000,
-      },
-      base,
-      SCHEDULE_A_CATEGORIES,
-    );
-    const jobExpenseRun = evaluate(jobExpenseFacts, itemizeDecisions, "3809-f13-job-expenses");
-    expect(jobExpenseRun.value("schedule-ca.5.page2.job_expenses_19")).toBe(6_000);
-    expect(jobExpenseRun.isGap(f3809("0.line.3b_nol_deduction_current_year"))).toBe(true);
-  });
-
-  it("does not guard an ordinary itemizer without casualty, disaster, or itemized business deductions, nor when TTA income <= 0", () => {
-    const ordinaryItemizer = evaluate(
-      withFacts(
-        {
-          [HIRING_ORIGINATION_YEAR_KEY]: 2016,
-          ...scheduleABaselineFacts(),
-        },
-        base,
-        SCHEDULE_A_CATEGORIES,
-      ),
-      itemizeDecisions,
-      "3809-f13-ordinary-itemizer",
-    );
-    expect(ordinaryItemizer.isGap(f3809("0.line.3b_nol_deduction_current_year"))).toBe(false);
-    expect(ordinaryItemizer.value(f3809("0.line.3b_nol_deduction_current_year"))).toBe(23_000);
-
-    const p215Key = caScheduleCaAdditionKey("p2_15");
-    const lossWithCasualty = evaluate(
-      withFacts(
-        {
-          [HIRING_ORIGINATION_YEAR_KEY]: 2016,
-          ...scheduleABaselineFacts(),
-          [p215Key]: 20_000,
-          [CA_TTA_KEYS.businessIncome]: {
-            items: [{ line: "schedule_c", description: "Loss", amount: -8_000 }],
-          },
-        },
-        base,
-        { ...SCHEDULE_A_CATEGORIES, [p215Key]: "state_local_tax" },
-      ),
-      itemizeDecisions,
-      "3809-f13-loss-with-casualty",
-    );
-    expect(lossWithCasualty.isGap(f3809("0.line.3b_nol_deduction_current_year"))).toBe(false);
-    expect(lossWithCasualty.value(f3809("0.line.3b_nol_deduction_current_year"))).toBe(0);
-    expect(lossWithCasualty.value(f3809("0.line.3c_nol_carryover_future_years"))).toBe(23_000);
+    expect(run.value(f3809("0.line.3b_nol_deduction_current_year"))).toBe(23_000);
   });
 });
 

@@ -1,4 +1,5 @@
 import { agentUrl } from "@/lib/agentBase";
+import { type ReturnAttachment } from "@/lib/attachments";
 import { authHeaders } from "@/lib/auth";
 import { type DeductionsView } from "@/lib/deductions";
 import { type PriorYearState } from "@/lib/priorYear";
@@ -70,6 +71,8 @@ export interface CaseState {
   deductions: DeductionsView;
   /** Prior-year (2024) return workpaper and background ingest runs. */
   priorYear?: PriorYearState;
+  /** Documents the return must include that are not forms. Optional: an older Cade sends none. */
+  attachments?: ReturnAttachment[];
   documents: {
     form1040Url: string | null;
     form540Url: string | null;

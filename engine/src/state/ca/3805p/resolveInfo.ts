@@ -17,6 +17,7 @@ import {
 } from "../../../resolverInputs.js";
 import { earlyDistributionPart, earlyFactsOf, type EarlyDistributionPart } from "./earlyRows.js";
 import type { EarlyDistributionOwner, Form3805pFilingInfo } from "./filingInfo.js";
+import { msaRolloverOf } from "./msaRollover.js";
 import { educationAbleOwners } from "./partII.js";
 
 const OWNERS: EarlyDistributionOwner[] = ["taxpayer", "spouse"];
@@ -122,13 +123,19 @@ export function resolve3805pInfo(inputs: ResolverInputs): Form3805pFilingInfo {
     explicitKey: "decisions.scope.must_file_3805p",
     fallbacks: mustFileFallbacks(inputs, earlyByOwner.flat(), part, educationOwners),
   });
+  const line6b = resolve8853Info(inputs).form8853Lines?.["0.line.6b_rollovers_excess_withdrawn"];
+  const msa =
+    resolution.value === true && typeof line6b === "number"
+      ? msaRolloverOf(inputs, line6b)
+      : { missing: [] };
   return {
     mustFile: { "form-3805p": resolution },
     missingInputs: {
       "form-3805p": missingInputs(
-        Object.fromEntries(partIMissing(part).map((key) => [key, undefined])),
+        Object.fromEntries([...partIMissing(part), ...msa.missing].map((key) => [key, undefined])),
       ),
     },
+    msaRollover: msa.rollover,
     earlyDistributionPart: part,
     earlyDistributionOwner: owner,
     earlyDistributionOwners: people,

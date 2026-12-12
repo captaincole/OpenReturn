@@ -320,29 +320,51 @@ describe("Schedule O lines on the return", () => {
     expect(supplemental).toContain("row 10; the gain deferral method is not applied");
   });
 
-  it("Part II emits unsupported on cols (a)-(b) for substituted basis property and col (h) for section 1254 recapture (8865-schedule-o-F19, F21)", () => {
-    const run = evaluate(
-      withTransfer({
-        dispositions: [
-          {
-            propertyDescription: "Mineral tract",
-            dispositionDate: "2025-09-15",
-            manner: "Sale",
-            partnershipGain: 26580,
-            partnershipRecapture: 0,
-            gainAllocated: 26580,
-            substitutedBasisProperty: true,
-            section1254Recapture: true,
-          },
-        ],
-      }),
-    );
-    expect(run.pending).toEqual([]);
-    expect(run.field("0.part2.row_1_col_a")).toMatchObject({ ok: false, unsupported: true });
-    expect(run.field("0.part2.row_1_col_b")).toMatchObject({ ok: false, unsupported: true });
+  it('Part II prints "See Attached" for substituted basis property and section 1254 recapture, and needs both statements (8865-schedule-o-F19, F21)', () => {
+    const substituted = "attachment.8865-schedule-o.substituted-basis-statement.aldenmoor-row-1";
+    const recapture = "attachment.8865-schedule-o.section-1254-recapture-statement.aldenmoor-row-1";
+    const facts = withTransfer({
+      dispositions: [
+        {
+          propertyDescription: "Mineral tract",
+          dispositionDate: "2025-09-15",
+          manner: "Sale",
+          partnershipGain: 26580,
+          partnershipRecapture: 0,
+          gainAllocated: 26580,
+          substitutedBasisProperty: true,
+          section1254Recapture: true,
+        },
+      ],
+    });
+    const run = evaluate(facts);
+    expect(run.value("0.part2.row_1_col_a")).toBe("See Attached");
+    expect(run.value("0.part2.row_1_col_b")).toBe("See Attached");
     expect(run.value("0.part2.row_1_col_c")).toBe("09/15/2025");
     expect(run.value("0.part2.row_1_col_g")).toBe(30000);
-    expect(run.field("0.part2.row_1_col_h")).toMatchObject({ ok: false, unsupported: true });
+    expect(run.value("0.part2.row_1_col_h")).toBe("See Attached");
+    expect(run.form?.missingInputs).toEqual(expect.arrayContaining([substituted, recapture]));
+    expect(run.result.attachments.map((each) => [each.key, each.about])).toEqual(
+      expect.arrayContaining([
+        [substituted, "Mineral tract"],
+        [recapture, "Mineral tract"],
+      ]),
+    );
+
+    // With both statements stored, the schedule waits on nothing.
+    const stored = (key: string, documentId: string): TaxFactRow => ({
+      ...transferRow,
+      id: `f-${documentId}`,
+      key,
+      value: { documentId },
+    });
+    const attached = evaluate([
+      ...facts,
+      stored(substituted, "aldenmoor-substituted-basis"),
+      stored(recapture, "aldenmoor-1254-recapture"),
+    ]);
+    expect(attached.pending).toEqual([]);
+    expect(attached.value("0.part2.row_1_col_h")).toBe("See Attached");
   });
 });
 
@@ -399,8 +421,12 @@ describe("Schedule O fields and copies", () => {
   });
 });
 
-describe("Schedule O recognized gain guard on Form 1040 (8865-schedule-o-F11)", () => {
-  it("unlinked positive col (g) gain guards Form 1040 line 9 and propagates behindGap", () => {
+describe("Schedule O recognized gain reaches Form 1040 through its sale (8865-schedule-o-F11)", () => {
+  const line9Of = (run: ReturnType<typeof evaluate>) =>
+    run.result.forms.get("form-1040")?.fields.find((each) => each.fieldId === "form-1040.line.9")
+      ?.result;
+
+  it("a col (g) gain that names no sale makes Schedule O ask for the link and line 9 wait", () => {
     /* temaile names her sale on the row; this taxpayer names none. */
     const unlinked = withTransfer({
       transfers: transferValue.transfers!.map((each) => ({
@@ -409,17 +435,28 @@ describe("Schedule O recognized gain guard on Form 1040 (8865-schedule-o-F11)", 
       })),
     });
     const run = evaluate(unlinked);
-    const line9 = run.result.forms
-      .get("form-1040")
-      ?.fields.find((each) => each.fieldId === "form-1040.line.9")?.result;
-    expect(line9).toMatchObject({ ok: false, unsupported: true });
-    const line11a = run.result.forms
-      .get("form-1040")
-      ?.fields.find((each) => each.fieldId === "form-1040.line.11a")?.result;
-    expect(line11a).toMatchObject({ ok: false, behindGap: { fieldId: "form-1040.line.9" } });
+    expect(run.form?.missingInputs).toContain(TRANSFER_KEY);
+    const line9 = line9Of(run);
+    expect(line9?.ok).toBe(false);
+    expect(line9).not.toMatchObject({ unsupported: true });
   });
 
-  it("linking every positive col (g) transfer to a recorded sale fact clears the Form 1040 guard", () => {
+  it("a col (g) gain that names a sale not on the return waits on that sale's fact", () => {
+    const saleKey = makeBusinessPropertySaleFactKey("aldenmoor-not-recorded");
+    const run = evaluate(
+      withTransfer({
+        transfers: transferValue.transfers!.map((each) => ({
+          ...each,
+          reportedOnSaleKey: saleKey,
+        })),
+      }),
+    );
+    expect(run.form?.missingInputs).toContain(saleKey);
+    expect(run.form?.missingInputs).not.toContain(TRANSFER_KEY);
+    expect(line9Of(run)?.ok).toBe(false);
+  });
+
+  it("linking every positive col (g) transfer to a recorded sale fact lets line 9 compute", () => {
     const saleKey = makeBusinessPropertySaleFactKey("aldenmoor-904f3-gain");
     const saleFact: TaxFactRow = {
       ...transferRow,

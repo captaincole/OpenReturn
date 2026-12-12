@@ -14,6 +14,7 @@
  */
 
 import { isIsoDate } from "./depreciation.js";
+import { isK1Section163jAnswers, type K1Section163jAnswers } from "./k1Section163j.js";
 import type { PartnerLiabilities } from "./scheduleK1.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -308,6 +309,8 @@ export interface K1HoldingFactValue {
    * item and FTB 3801 does not file.
    */
   californiaScheduleEAdjustment?: number;
+  /* Form 8990: the entity's statement amounts that no K-1 box prints (k1Section163j.ts). */
+  section163j?: K1Section163jAnswers;
 }
 
 const HOLDING_PREFIX = "k1.holding.";
@@ -434,7 +437,8 @@ function isHolding(value: unknown): value is K1HoldingFactValue {
     isLiabilities(value.foreignLiabilitiesAtStart) &&
     isLiabilities(value.foreignLiabilitiesAtEnd) &&
     isCarriedLossYears(value.carriedLossYears) &&
-    isPartialDisposal(value.partialDisposal)
+    isPartialDisposal(value.partialDisposal) &&
+    isK1Section163jAnswers(value.section163j)
   );
 }
 

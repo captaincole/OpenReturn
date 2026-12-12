@@ -239,9 +239,11 @@ function form4797Fallback(inputs: ResolverInputs) {
   const line18b = info.form4797?.line18b ?? 0;
   const gap = info.form4797Gap ?? info.form4797SummaryGap;
   const files = info.mustFile?.["form-4797"]?.value === true;
+  // Line 8z: line 35 of an employee's car (federal/4797/employeeVehicle.ts).
+  const employeeRecapture = info.form4797EmployeeRecapture ?? 0;
   return {
-    rule: `fallback: Form 4797 line 18b $${line18b} on line 4 (or a Form 4797 the engine cannot figure)`,
-    value: files && (line18b !== 0 || gap !== undefined),
+    rule: `fallback: Form 4797 line 18b $${line18b} on line 4, or line 35 of an employee's car $${employeeRecapture} on line 8z (or a Form 4797 the engine cannot figure)`,
+    value: files && (line18b !== 0 || employeeRecapture !== 0 || gap !== undefined),
     triggeredByFactKeys: files
       ? (info.mustFile?.["form-4797"]?.derivation?.triggeredByFactKeys ?? [])
       : [],

@@ -28,10 +28,10 @@ function losingActivities(placed: PlacedProperty[], activities: Array<string | u
  * in whole or in part, see the Instructions for Form 6198"
  * (irs-4797-inst-2025::sec::special-rules::b01), and "any loss from such
  * activity ... shall be allowed only to the extent of the aggregate amount with
- * respect to which the taxpayer is at risk" (usc-26-2025::sec::s465::a). Form
- * 6198 reads a Form 4797 amount only as a stated line 2b, and files for a
- * business only with a Schedule C loss; for a rental it is not modeled
- * (schedule-e/lines.ts rentalAtRiskGap). So such a loss is a gap.
+ * respect to which the taxpayer is at risk" (usc-26-2025::sec::s465::a). A
+ * Schedule C business's loss goes through Form 6198 (atRiskLimit.ts). For a
+ * rental Form 6198 is not modeled (schedule-e/lines.ts rentalAtRiskGap), so a
+ * rental's such loss is a gap.
  */
 export function atRiskGap(
   inputs: ResolverInputs,
@@ -41,24 +41,25 @@ export function atRiskGap(
 ): string | undefined {
   const losing = losingActivities(placed, activities);
   if (losing.size === 0) return undefined;
-  const notAtRisk = [
-    ...businessesOnReturn(inputs.facts, joint).businesses,
-    ...rentalsOnReturn(inputs.facts, joint).properties,
-  ].filter((each) => losing.has(each.key) && each.value.allInvestmentAtRisk === false);
+  const notAtRisk = rentalsOnReturn(inputs.facts, joint).properties.filter(
+    (each) => losing.has(each.key) && each.value.allInvestmentAtRisk === false,
+  );
   if (notAtRisk.length === 0) return undefined;
-  return `${notAtRisk.map((each) => each.key).join(", ")}: a loss on line 2 or 10 from an activity with some investment not at risk. Form 6198 decides how much of it is allowed (irs-4797-inst-2025::sec::special-rules::b01), and the engine does not carry a Form 4797 loss through Form 6198.`;
+  return `${notAtRisk.map((each) => each.key).join(", ")}: a loss on line 2 or 10 from a rental with some investment not at risk. Form 6198 decides how much of it is allowed (irs-4797-inst-2025::sec::special-rules::b01), and the engine does not figure Form 6198 for a rental.`;
 }
 
 const PASSIVE_BUSINESS_GAP =
   "A Schedule C business the owner did not materially participate in sold property at a loss: its loss goes through Form 8582 first (irs-4797-inst-2025::sec::passive-loss-limitations::b01), and the engine does not put a passive business on Form 8582 (8582/QUESTIONS.md, Proposal C).";
 
 const PASSIVE_RENTAL_GAP =
-  "A passive rental sold property at a loss while Form 8582 does not file. A passive activity's loss goes through Form 8582 first (irs-4797-inst-2025::sec::passive-loss-limitations::b01), and anyone with a passive activity deduction files it (irs-8582-inst-2025::sec::who-must-file::b01); the engine files Form 8582 only for a passive rental with Schedule E expenses or a prior-year unallowed loss, so the loss's limit is not figured.";
+  "A passive rental sold property at a loss while Form 8582 does not file. A passive activity's loss goes through Form 8582 first (irs-4797-inst-2025::sec::passive-loss-limitations::b01), and anyone with a passive activity deduction files it (irs-8582-inst-2025::sec::who-must-file::b01). The engine files Form 8582 for such a loss (8582/resolveInfo.ts), so here a decision keeps it off the return or its answers are still open, and the loss's limit is not figured.";
 
 /*
  * A loss on an asset of a passive activity that Form 8582 cannot take: a
  * Schedule C business the owner did not materially participate in (whether or
- * not Form 8582 files), or a passive rental while Form 8582 does not file.
+ * not Form 8582 files: Form 8582 has no row for a Schedule C business, whose
+ * own loss is a gap on Schedule C line 31 too), or a passive rental while Form
+ * 8582 does not file (a decision against it, or its answers still open).
  * "neither (A) the passive activity loss, nor (B) the passive activity credit
  * ... shall be allowed" (usc-26-2025::sec::s469::a). With Form 8582 filing, a
  * passive rental's loss takes its allowed part (passiveLimit.ts).

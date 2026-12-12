@@ -1,4 +1,6 @@
+import type { GiftsByLimit } from "../../../federal/schedule-a/giftLimits.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import type { OldCarryoverPart } from "../expiredCarryoverPart.js";
 
 /* One contribution of Part I. A field is undefined while its answer waits. */
 export interface NaturalHeritageContribution {
@@ -19,6 +21,13 @@ export interface NaturalHeritageContribution {
    * takes out. 0 when the property is not deducted; undefined while it waits.
    */
   federalGiftDeduction?: number;
+  /*
+   * The line of Pub. 526 Worksheet 2 that gift's deduction is on (federal
+   * Schedule A's sorting, giftCategories.ts): California's worksheet takes it
+   * off that line (schedule-ca/californiaGiftLimits.ts). Undefined with no
+   * linked gift, or while the sorting waits.
+   */
+  federalGiftLimitLine?: keyof GiftsByLimit;
   throughDisregardedEntity: boolean;
 }
 
@@ -42,6 +51,8 @@ export interface NaturalHeritageInputs {
   carryoverThroughDisregardedEntity: boolean;
   /* The prior-year carryover includes a credit generated before January 1, 2015 (R&TC 17053.30(d)). */
   carryoverPre2015: boolean;
+  /* With credit before 2015: its part of line 5, the limitation answer and the extended part (../expiredCarryoverPart.ts). */
+  carryoverPre2015Answers?: OldCarryoverPart;
   /*
    * The tax on each disregarded LLC's income (ca_disregarded_entity.tax_on_income,
    * ../disregardedEntityCredit.ts); undefined while it waits, or when no

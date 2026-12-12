@@ -6,6 +6,7 @@
  */
 
 import { atLeast, roundDollars, roundToPlaces, sum, wholePart } from "../../../money.js";
+import { lostAfter2025 } from "../zoneCarryoverPeriods.js";
 
 /* "Rented property is valued at eight times the net annual rental rate" (ca-3805z-booklet-2025::sec::apportionment::b02). */
 export const RENT_MULTIPLIER = 8;
@@ -29,16 +30,6 @@ const FLOAT_TOLERANCE = 1e-9;
  * (ca-3805z-booklet-2025::sec::credit-carryover-limitations::b02).
  */
 export const BUSINESS_CREDIT_LIMIT = 5_000_000;
-
-/*
- * 10-year carryover period for EZ credits remaining on or after January 1,
- * 2014 (ca-3805z-booklet-2025::sec::ez-credits-carryover-period::b01). For tax
- * year 2025, credits generated before 2015 have expired absent prior
- * $5,000,000-limit extensions, and 2015 credits reach their final year in 2025.
- */
-export const TAX_YEAR = 2025;
-export const CREDIT_CARRYOVER_YEARS = 10;
-export const FIRST_UNEXPIRED_HIRING_YEAR = TAX_YEAR - CREDIT_CARRYOVER_YEARS;
 
 /* "Use credit code 176 to claim the EZ hiring credit carryover and sales or use tax credit carryover" (ca-3805z-booklet-2025::sec::credit-code::b01). */
 export const ENTERPRISE_ZONE_CREDIT_CODE = "176";
@@ -188,29 +179,90 @@ export interface PartII {
   line9: { aE: number; aF: number; bB: number; bD: number; bE: number; bG: number };
 }
 
+/* What column (g) leaves out beyond the credit used: the 2025 limitation and the periods ending with 2025. */
+export interface CarryoverLimits {
+  /* The part of the credit the $5,000,000 limitation disallowed this year (creditUsed.ts). */
+  disallowed: number;
+  /* The FTB 3870 election: the disallowed part is refundable (line 1d), not carried over. */
+  electsRefundable: boolean;
+  /* The parts of the two carryovers whose period ends with 2025 (resolveInfo.ts). */
+  hiringEndsIn2025: number;
+  salesEndsIn2025: number;
+}
+
+export const NO_LIMITS: CarryoverLimits = {
+  disallowed: 0,
+  electsRefundable: false,
+  hiringEndsIn2025: 0,
+  salesEndsIn2025: 0,
+};
+
+/*
+ * Column (g) of one line: column (d) less column (e) ("This is the amount of
+ * credit that can be carried over to future years"), less the part elected
+ * refundable ("Do not include any amount you will be electing as a refundable
+ * credit on form FTB 3870"), less the part whose period ends with 2025 and
+ * that this year neither used nor had disallowed (lostAfter2025)
+ * (ca-3805z-booklet-2025::sec::part-ii-limitation-of-credits-for-corporations-individuals-estates-and-trusts::b02, ::b04).
+ */
+const columnG = (
+  dE: { d: number; e: number },
+  disallowed: number,
+  refundable: number,
+  ends: number,
+) => dE.d - dE.e - refundable - lostAfter2025(ends, dE.e, disallowed);
+
 /*
  * Part II from line 7, the two carryovers and `used`, the credit Schedule P
  * (540) column (b) lets the return take (at most creditAvailable). The hiring
  * credit is used first: line 8 comes before line 9, and line 9A column (e) is
  * "the amount on line 8B, column (e)" less line 8A column (e). For an
  * individual, column (c) is blank, so column (d) is column (b)
- * (::b02, ::b04 of the Part II instructions).
+ * (::b02, ::b04 of the Part II instructions). The part the limitation
+ * disallowed follows the used part in the same order: the hiring credit's
+ * first.
  */
-export function partII(line7: number, hiring: number, salesOrUse: number, used: number): PartII {
+export function partII(
+  line7: number,
+  hiring: number,
+  salesOrUse: number,
+  used: number,
+  limits: CarryoverLimits = NO_LIMITS,
+): PartII {
   const hiringUsed = Math.min(used, hiring);
   const hiringE = Math.min(line7, hiringUsed);
   const salesLimit = line7 - hiringE;
   const salesUsed = used - hiringUsed;
   const salesE = Math.min(salesLimit, salesUsed);
+  const hiringDisallowed = Math.min(limits.disallowed, hiring - hiringUsed);
+  const salesDisallowed = limits.disallowed - hiringDisallowed;
+  const refundable = (part: number) => (limits.electsRefundable ? part : 0);
   return {
-    line8: { aE: line7, aF: hiringUsed, bB: hiring, bD: hiring, bE: hiringE, bG: hiring - hiringE },
+    line8: {
+      aE: line7,
+      aF: hiringUsed,
+      bB: hiring,
+      bD: hiring,
+      bE: hiringE,
+      bG: columnG(
+        { d: hiring, e: hiringE },
+        hiringDisallowed,
+        refundable(hiringDisallowed),
+        limits.hiringEndsIn2025,
+      ),
+    },
     line9: {
       aE: salesLimit,
       aF: salesUsed,
       bB: salesOrUse,
       bD: salesOrUse,
       bE: salesE,
-      bG: salesOrUse - salesE,
+      bG: columnG(
+        { d: salesOrUse, e: salesE },
+        salesDisallowed,
+        refundable(salesDisallowed),
+        limits.salesEndsIn2025,
+      ),
     },
   };
 }

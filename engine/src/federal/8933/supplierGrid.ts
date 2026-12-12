@@ -120,24 +120,6 @@ export function totalRowKeys(keys: GridKeys): string[] {
   ];
 }
 
-/* Total-row stored/utilized keys (columns i and m, plus any supplier column matching `predicate`). */
-export function usedTotalKeys(
-  keys: GridKeys,
-  owners: CarbonOxideSiteOwner[],
-  predicate: (delivery: CarbonOxideDelivery) => boolean,
-): string[] {
-  const at = (rest: string) => `${keys.prefix}${TOTAL_ROW}_${rest}`;
-  const out = [at(`qualified_${keys.used}_col_i`), at(`${keys.all}_${keys.used}_col_m`)];
-  SUPPLIER_COLUMNS.forEach((supplier, index) => {
-    const matches = owners.some((owner) => {
-      const delivery = owner.deliveries[index];
-      return delivery !== undefined && predicate(delivery);
-    });
-    if (matches) out.push(at(`supplier_${supplier}_${keys.used}_col_${USED_COLUMNS[index]}`));
-  });
-  return out;
-}
-
 /* Horizontal total keys (h), (i), (l), (m) of one owner row. */
 function rowHorizontalTotalKeys(keys: GridKeys, row: string): string[] {
   const at = (rest: string) => `${keys.prefix}${row}_${rest}`;

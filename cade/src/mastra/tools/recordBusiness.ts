@@ -136,6 +136,12 @@ const homeOfficeActual: { [K in keyof HomeOfficeActual]-?: z.ZodType<HomeOfficeA
     .boolean()
     .optional()
     .describe("True when all of the business's gross income is from its use of this home"),
+  inSimplifiedMethodHome: z
+    .boolean()
+    .optional()
+    .describe(
+      "Ask only when the same person has another business whose home office uses the simplified method: true when this office is in that same home, false when it is in a different home",
+    ),
   ownsHome: z
     .boolean()
     .optional()

@@ -70,6 +70,14 @@ export interface HomeOfficeActual {
   homeSquareFeet: number;
   /* Line 8: all of the business's gross income is from this business use of the home. */
   allGrossIncomeFromHome?: boolean;
+  /*
+   * Asked when the same owner has another business whose home office is by the
+   * simplified method: true when this office is in that same home. The
+   * simplified election then covers this office too, and its line 30 is figured
+   * by the Simplified Method Worksheet (simplifiedHomeElection.ts); false when
+   * it is in another home, which keeps Form 8829.
+   */
+  inSimplifiedMethodHome?: boolean;
   /* The taxpayer owns the home: mortgage interest, real estate taxes and Part III. */
   ownsHome?: boolean;
   /* Column (a): expenses for the business part of the home only. */
@@ -174,6 +182,7 @@ export const isHomeOfficeActual = (value: unknown) =>
     typeof value.businessSquareFeet === "number" &&
     isAmount(value.businessSquareFeet) &&
     isOptionalBoolean(value.allGrossIncomeFromHome) &&
+    isOptionalBoolean(value.inSimplifiedMethodHome) &&
     isOptionalBoolean(value.ownsHome) &&
     isHomeExpenses(value.direct) &&
     isHomeExpenses(value.indirect) &&

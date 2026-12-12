@@ -18,7 +18,7 @@ import {
 } from "../../facts/index.js";
 import { atLeast, sum } from "../../money.js";
 import { text, type ResolverInputs } from "../../resolverInputs.js";
-import { rowTaxable } from "../1040/rowTaxable.js";
+import { planRowTaxableAfterRollover, rowTaxable } from "../1040/rowTaxable.js";
 import { partIIIFigures, partIIIRows } from "../8606/partIII.js";
 import { form8606Filers } from "../8606/resolveInfo.js";
 import { form8915FExclusionsOrGap } from "../8915-f/resolveInfo.js";
@@ -103,8 +103,9 @@ function amountsInIncome(
   inputs: ResolverInputs,
   owner: IraOwner,
   own: RetirementDistributionFactValue[],
-  early: RetirementDistributionFactValue[],
+  earlyFacts: RetirementDistributionFact[],
 ): number[] | string {
+  const early = earlyFacts.map((fact) => fact.distribution);
   const iraRows = own.filter(isTraditionalIra);
   const earlyIra = early.filter(isTraditionalIra);
   if (earlyIra.length > 0) {
@@ -120,9 +121,9 @@ function amountsInIncome(
   const notInIncome = indirectRollover + (ira?.convertedToRoth ?? 0);
   const notDirect = iraRows.filter((row) => !direct.includes(row));
   if (earlyIra.length > 0 && notInIncome > 0 && notDirect.length !== 1) return ROLLOVER_SPLIT_GAP;
-  return early.map((row) => {
-    const taxable = rowTaxable(row) ?? 0;
-    return isTraditionalIra(row) ? atLeast(0, taxable - notInIncome) : taxable;
+  return earlyFacts.map((fact) => {
+    const taxable = planRowTaxableAfterRollover(inputs.factByKey, fact) ?? 0;
+    return isTraditionalIra(fact.distribution) ? atLeast(0, taxable - notInIncome) : taxable;
   });
 }
 
@@ -210,7 +211,7 @@ export function earlyDistributionPerson(
   const gap =
     (roth.kind === "gap" ? ROTH_IRA_GAP : undefined) ??
     early.map(rowGap).find((reason) => reason !== undefined);
-  const amounts = gap === undefined ? amountsInIncome(inputs, owner, own, early) : gap;
+  const amounts = gap === undefined ? amountsInIncome(inputs, owner, own, earlyFacts) : gap;
   const blank = { owner, rows: [], needsForm: false, factKeys };
   if (typeof amounts === "string") {
     return { person: { ...blank, gap: amounts, pending: false }, invalidExceptionKeys: [] };

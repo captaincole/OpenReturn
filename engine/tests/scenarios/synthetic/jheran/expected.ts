@@ -328,8 +328,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 8 — Additional income from Schedule 1, line 10
       "form-1040.line.8": 315150,
       /*
-       * Line 9 and downstream totals are unsupported: Schedule H reports $237,500 of recognized
-       * gain not linked to a recorded sale fact (8865-schedule-h-F1).
+       * Line 9 and downstream totals wait: Schedule H reports $237,500 of recognized gain whose
+       * events name no Form 4797 or Form 8949 fact, so Schedule H asks for its fact again
+       * (8865-schedule-h-F1; README.md says why the scenario waits on purpose).
        */
       // Line 12e — Standard deduction or itemized deductions (from Schedule A)
       "form-1040.line.12e": 15750,

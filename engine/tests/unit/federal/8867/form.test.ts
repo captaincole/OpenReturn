@@ -8,6 +8,7 @@
 
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  CA_DEPENDENT_OF_ANOTHER_KEYS,
   CA_EITC_DUE_DILIGENCE_KEYS,
   EDUCATION_CREDIT_KEYS,
   EIC_KEYS,
@@ -334,7 +335,8 @@ describe("Form 8867 lines the return settles", () => {
         [TAVI]: null,
         [EIC_KEYS.barredByIrs]: true,
       },
-      [refundAnswers],
+      // At 21 Form 1040 asks whether someone can claim the filer (claimable-1); no one can.
+      [refundAnswers, row(CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer, false, "other")],
     ).map((fact) =>
       fact.category === "wages"
         ? { ...fact, value: { ...(fact.value as object), ...wages } }

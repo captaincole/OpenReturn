@@ -2,7 +2,7 @@ import {
   INTERNATIONAL_BOYCOTT_ATTRIBUTED_KEY,
   INTERNATIONAL_BOYCOTT_METHOD_KEY,
   INTERNATIONAL_BOYCOTT_REPORT_KEY,
-  agreesToBoycott,
+  participatesInBoycott,
   readBoycottLossMethod,
   readInternationalBoycottAttributed,
   readInternationalBoycottReport,
@@ -31,7 +31,7 @@ const UNKNOWN_IDS = (ids: string[]) =>
 type Info = Form5713ScheduleBFilingInfo;
 
 function fallbackOf(report: InternationalBoycottReportFact | undefined, methodStated: boolean) {
-  const agreed = report !== undefined && agreesToBoycott(report.value);
+  const agreed = report !== undefined && participatesInBoycott(report.value);
   const keys = [
     INTERNATIONAL_BOYCOTT_REPORT_KEY,
     ...(methodStated ? [INTERNATIONAL_BOYCOTT_METHOD_KEY] : []),
@@ -73,7 +73,8 @@ function linesOf(inputs: ResolverInputs, report: InternationalBoycottReportFact)
  * cooperated with an international boycott, and You figure the loss of tax
  * benefits by specifically attributing taxes and income"
  * (irs-5713-schb-form-2025::sec::who-must-file::b01). Participation is an
- * agreement on the report (Form 5713 line 12; agreesToBoycott). The method is
+ * agreement on the report (Form 5713 line 12), or a controlled corporation's,
+ * presumed the filer's own (participatesInBoycott). The method is
  * the filer's stated choice: while it is not stated, the schedule files and
  * asks for it, because a return with an agreement needs Schedule A or this
  * one before the credit can be reduced. The boycott factor turns it off. The

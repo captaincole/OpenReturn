@@ -288,9 +288,15 @@ describe("Form 8594 answers it asks for", () => {
  * of" (irs-8594-inst-2025::sec::when-to-file::b10; 26 CFR 1.338-7(d)).
  */
 describe("Form 8594 a purchaser's later change to Classes II and III", () => {
-  const withAnswer = (disposedBeforeChange: boolean | undefined) => ({
+  const withAnswer = (
+    disposedBeforeChange: boolean | undefined,
+    disposedChangeReportedIn?: string[],
+  ) => ({
     ...acquisition("later"),
-    value: { ...earnOut, supplemental: { ...earnOut.supplemental!, disposedBeforeChange } },
+    value: {
+      ...earnOut,
+      supplemental: { ...earnOut.supplemental!, disposedBeforeChange, disposedChangeReportedIn },
+    },
   });
 
   it("asks whether an asset it reaches was disposed of before the change", () => {
@@ -305,12 +311,29 @@ describe("Form 8594 a purchaser's later change to Classes II and III", () => {
     expect(run.value("schedule-c", LINE_31)).toBe(144300);
   });
 
-  it("an asset disposed of before the change: Form 4797 carries the named gap", () => {
+  it("an asset disposed of before the change: asks for the facts that report it, and Form 4797 carries the named gap", () => {
     const run = evaluate([business(), withAnswer(true)]);
+    expect(run.pending).toContain(makeAssetAcquisitionFactKey("later"));
     expect(run.files("form-4797")).toBe(true);
     expect(run.reason("form-4797", "0.line.7_net_section_1231_gain_loss")).toContain(
       "disposed of before it",
     );
+  });
+
+  it("the change reported on the line of the earlier disposition: no gap (8594-F3)", () => {
+    /*
+     * The $5,000 increase reaches installment notes already collected: an ordinary
+     * loss of the business (26 CFR 1.338-7(d)), stated as its other expense.
+     */
+    const run = evaluate([business(), withAnswer(true, [LEDGER_KEY])]);
+    expect(run.pending).not.toContain(makeAssetAcquisitionFactKey("later"));
+    expect(run.files("form-4797")).toBe(false);
+  });
+
+  it("a named fact that does not exist is asked again and keeps the gap", () => {
+    const run = evaluate([business(), withAnswer(true, ["business.missing"])]);
+    expect(run.pending).toContain(makeAssetAcquisitionFactKey("later"));
+    expect(run.files("form-4797")).toBe(true);
   });
 });
 

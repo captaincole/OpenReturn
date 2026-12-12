@@ -10,6 +10,7 @@ import {
 } from "../../../facts/index.js";
 import { atLeast } from "../../../money.js";
 import { num, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { oldCarryoverMissing, oldCarryoverPartOf } from "../expiredCarryoverPart.js";
 import type {
   Form3814FilingInfo,
   FreshFruitDonationRow,
@@ -147,6 +148,12 @@ export function freshFruitSectionA2Fallback(inputs: ResolverInputs, files540: bo
   };
 }
 
+/* The 2017 part of line 4 and the part a limitation kept (../expiredCarryoverPart.ts). */
+const KEYS_2017 = {
+  part: CA_FRESH_FRUIT_KEYS.carryover2017Part,
+  extended: CA_FRESH_FRUIT_KEYS.carryover2017Extended,
+};
+
 /*
  * The carryover's age: it includes credit before 2019 (a carryover above 0
  * only), and then whether that credit includes 2017's (undefined while the
@@ -193,6 +200,8 @@ export function resolve3814Info(inputs: ResolverInputs): Form3814FilingInfo {
   const deduction = deductionOf(inputs);
   const carryover = num(inputs, CA_FRESH_FRUIT_KEYS.carryover);
   const { pre2019, includes2017 } = carryoverAgeOf(inputs, carryover);
+  const part2017 =
+    includes2017 === true ? oldCarryoverPartOf(inputs.factByKey, KEYS_2017) : undefined;
   const ownDonations = donations.some(counts);
   return {
     mustFile: { "form-3814": resolution },
@@ -209,6 +218,7 @@ export function resolve3814Info(inputs: ResolverInputs): Form3814FilingInfo {
             ...(pre2019 && includes2017 === undefined
               ? [CA_FRESH_FRUIT_KEYS.carryoverIncludes2017]
               : []),
+            ...(part2017 ? oldCarryoverMissing(part2017, KEYS_2017) : []),
           ]
         : [],
     },
@@ -220,5 +230,6 @@ export function resolve3814Info(inputs: ResolverInputs): Form3814FilingInfo {
     freshFruitCarryover: files && carryover !== undefined ? atLeast(0, carryover) : undefined,
     freshFruitCarryoverPre2019: files && pre2019,
     freshFruitCarryoverIncludes2017: files ? includes2017 : undefined,
+    freshFruitCarryover2017: files ? part2017 : undefined,
   };
 }

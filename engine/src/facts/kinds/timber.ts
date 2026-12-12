@@ -21,6 +21,7 @@
 import {
   isTimberAccount,
   isTimberAcquisition,
+  isTimberElection,
   isTimberLandAccount,
   isTimberSale,
   isTimberStand,
@@ -245,6 +246,20 @@ const PREFIX = {
 /* Part V "Additional Information": up to seven lines, printed on the first Form T. */
 export const TIMBER_ADDITIONAL_INFORMATION_KEY = "timber.additional_information";
 
+/*
+ * Part II lines 18a and 18b for every timber account: the taxpayer's one
+ * section 631(a) election, which "shall apply with respect to all timber which
+ * is owned by the taxpayer" (usc-26-2025::sec::s631::a-p2). The fields of
+ * TimberSection631a. Asked when the accounts state different answers; when
+ * stated, it decides every account (federal/t-timber/figures.ts).
+ */
+export const TIMBER_SECTION_631A_KEY = "timber.section_631a";
+
+export type TimberSection631a = Pick<
+  TimberAccountFactValue,
+  "section631aElection" | "revokesSection631a" | "revocationEffectiveDate"
+>;
+
 export const makeTimberAcquisitionFactKey = (slug: string) => `${PREFIX.acquisition}${slug}`;
 export const makeTimberAccountFactKey = (slug: string) => `${PREFIX.account}${slug}`;
 export const makeTimberSaleFactKey = (slug: string) => `${PREFIX.sale}${slug}`;
@@ -265,6 +280,8 @@ export interface TimberFacts {
   stands: TimberFact<TimberStandFactValue>[];
   landAccounts: TimberFact<TimberLandAccountFactValue>[];
   additionalInformation?: string[];
+  /* TIMBER_SECTION_631A_KEY, when stated and well formed. */
+  section631a?: TimberSection631a;
   /* Timber facts whose answer is not well formed: each makes its part a gap. */
   malformedKeys: string[];
 }
@@ -293,6 +310,8 @@ export function readTimberFacts(facts: ReadonlyArray<FactRow>): TimberFacts {
     });
   const info = rows.find((row) => row.key === TIMBER_ADDITIONAL_INFORMATION_KEY);
   if (info !== undefined && !isLines(info.value)) malformedKeys.push(info.key);
+  const election = rows.find((row) => row.key === TIMBER_SECTION_631A_KEY);
+  if (election !== undefined && !isTimberElection(election.value)) malformedKeys.push(election.key);
   return {
     acquisitions: pick(PREFIX.acquisition, isTimberAcquisition),
     accounts: pick(PREFIX.account, isTimberAccount),
@@ -300,6 +319,10 @@ export function readTimberFacts(facts: ReadonlyArray<FactRow>): TimberFacts {
     stands: pick(PREFIX.stand, isTimberStand),
     landAccounts: pick(PREFIX.landAccount, isTimberLandAccount),
     additionalInformation: info !== undefined && isLines(info.value) ? info.value : undefined,
+    section631a:
+      election !== undefined && isTimberElection(election.value)
+        ? (election.value as TimberSection631a)
+        : undefined,
     malformedKeys,
   };
 }

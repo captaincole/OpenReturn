@@ -43,7 +43,8 @@ import { isRentalFactKey } from "../../facts/kinds/rental.js";
 import { atLeast, roundDollars } from "../../money.js";
 import type { FilingStatus } from "../../values.js";
 import { placedIn2025 as facilityPlacedIn2025, WAITING } from "../3468/lines.js";
-import { electionGap, partResult } from "../3468/propertyResult.js";
+import { figuredProperty } from "../3468/propertyResult.js";
+import { sectionMOverlap } from "../3468/sectionMOverlap.js";
 import {
   hasBusinessPart,
   isThirdPartyOwned,
@@ -71,7 +72,7 @@ import {
 import { businessBasis, placedIn2025 } from "./assets.js";
 import { linkedCleanVehicleSection179 } from "./cleanVehicleSection179.js";
 import { withAllowedSection179 } from "./eligibility.js";
-import { investmentCreditSection179Gap } from "./investmentCreditSection179.js";
+import { linkedBasisAfterSection179 } from "./investmentCreditSection179.js";
 import { linkedRefuelingSection179 } from "./refuelingSection179.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -111,21 +112,20 @@ function investmentCredit(
   fact: InvestmentCreditPropertyFact,
   activities: readonly Activity[],
 ): PropertyCredit {
-  const result = partResult(fact);
+  const figured = figuredProperty(fact, linkedBasisAfterSection179(fact, activities));
   const link = fact.value.depreciationAsset;
-  if (result === WAITING) return { factKey: fact.key, link, amount: WAITING };
-  const gap = electionGap(fact) ?? result.gap ?? investmentCreditSection179Gap(fact, activities);
-  if (gap !== undefined) return { factKey: fact.key, link, amount: { gap } };
-  if (fact.value.credit.part === "rehabilitation") {
+  if (figured === WAITING) return { factKey: fact.key, link, amount: WAITING };
+  const { result, reason } = figured;
+  if (reason !== undefined) return { factKey: fact.key, link, amount: { gap: reason } };
+  const credit = figured.fact.value.credit;
+  if (credit.part === "rehabilitation") {
     const amount =
       result.total > 0
-        ? roundDollars(
-            fact.value.credit.investment.qualifiedExpenditures * REHABILITATION_FULL_RATE,
-          )
+        ? roundDollars(credit.investment.qualifiedExpenditures * REHABILITATION_FULL_RATE)
         : 0;
     return { factKey: fact.key, link, amount };
   }
-  const share = HALF_BASIS_PARTS.includes(fact.value.credit.part) ? HALF : 1;
+  const share = HALF_BASIS_PARTS.includes(credit.part) ? HALF : 1;
   return { factKey: fact.key, link, amount: result.total * share };
 }
 
@@ -444,9 +444,17 @@ function propertyCredits(
   activities: readonly Activity[],
   joint: boolean,
 ): PropertyCredit[] {
+  // A Section M property: no credit without the section 48(a)(15) election, a wait without the answer.
   const investment = getInvestmentCreditPropertyFacts(facts)
     .filter(ownedInvestmentProperty)
-    .map((fact) => investmentCredit(fact, activities));
+    .flatMap((fact): PropertyCredit[] => {
+      const overlap = sectionMOverlap(fact, facts);
+      if (overlap === "not_elected") return [];
+      if (overlap === "waits") {
+        return [{ factKey: fact.key, link: fact.value.depreciationAsset, amount: WAITING }];
+      }
+      return [investmentCredit(fact, activities)];
+    });
   const refueling = propertiesClaiming(facts)
     .filter((fact) => hasBusinessPart(fact.value) && !isThirdPartyOwned(fact.value))
     .map((fact) => refuelingCredit(fact, activities));

@@ -245,6 +245,19 @@ export function isPartnerK1(k1: K1FactValue): k1 is PartnerK1FactValue {
 
 export const K1_CATEGORY = "k1";
 
+/*
+ * Category "k1", true or false: a Form 1099-INT, 1099-DIV or 1099-B on the return
+ * reports part of the same income that a foreign partnership's Schedule K-1
+ * reports. "If you received both Schedule K-1 and Form 1099 for the same type
+ * and source of partnership income, report on Schedule E only the income shown
+ * on Schedule K-1" (irs-1040se-inst-2025::sec::foreign-partnerships::b01). Asked
+ * when such a K-1 has interest, dividends or a capital gain and the return has
+ * one of those Forms 1099 (federal/passThrough/foreign1099Overlap.ts).
+ * Question: "Does any Form 1099-INT, 1099-DIV or 1099-B you received report your
+ * share of income that the foreign partnership's Schedule K-1 also reports?"
+ */
+export const FOREIGN_PARTNERSHIP_1099_OVERLAP_KEY = "pass_through.foreign_partnership_1099_overlap";
+
 /* The key prefix of each form's K-1 fact. */
 const K1_PREFIX: Record<K1Form, string> = {
   "1065": "k1.partnership.",

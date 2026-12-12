@@ -19,6 +19,7 @@ import {
   type HomeOfficeAnswers,
 } from "./homeOffice.js";
 import { withSection280E } from "./section280E.js";
+import { withSimplifiedHomeElection } from "./simplifiedHomeElection.js";
 import { withStatutoryEmployees } from "./statutoryEmployee.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -248,12 +249,33 @@ export interface BusinessFactValue {
   /* Never stated: a declined wage-credit form (Form 5884) holds line 26 and lines that sum it (federal/5884/declined.ts). */
   wageCreditGap?: string;
   /*
-   * Never stated: when a Form 4797 sale names this business, the most its
-   * sales can lose, and whether one is real property that can be the home
+   * Never stated: when a Form 4797 sale names this business, the gain of the
+   * home's business part, the business's other losses and the sales' net
    * (federal/schedule-c/homeOfficeSales.ts sets it in businessesOnReturn). The
-   * home office's gross income limit reads it.
+   * home office's gross income limit and Form 6198 read it.
    */
-  form4797Sales?: { lossBound: number; homeGainPossible: boolean };
+  form4797Sales?: BusinessForm4797Sales;
+}
+
+/*
+ * The business's Form 4797 sales, figured from the sale facts: lines B and D of
+ * the home office's gross income limit, and Form 6198 line 2b.
+ */
+export interface BusinessForm4797Sales {
+  /*
+   * Form 6198 line 2b: the gains and losses of the sales combined
+   * (irs-6198-inst-2025::sec::lines-2a-2b-and-2c::b01). Undefined while a sale
+   * cannot be figured.
+   */
+  net?: number;
+  /* Line B: the gain of each sale that is the home's business part. */
+  homeGain: number;
+  /* Line D, as a positive number: the loss of each other sale. */
+  otherLosses: number;
+  /* The sale facts whose partOfHome answer is missing. */
+  waitsOn: string[];
+  /* Sales Form 4797 cannot figure: the most they can lose, and whether one can be the home's gain. */
+  unfigured?: { lossBound: number; homeGainPossible: boolean };
 }
 
 /* answer: the Form 8990 answers (business_interest.limit) are what is missing. */
@@ -415,8 +437,11 @@ export function statedBusinessesOnReturn(
 } {
   // A statutory employee's W-2 is a business of its own (statutoryEmployee.ts).
   const stated = withStatutoryEmployees(readBusinessFacts(facts), facts, joint);
-  // The business that earns FTB 3820's credit is subject to IRC 280E (section280E.ts).
-  const businesses = withSection280E(stated.businesses, facts);
+  /*
+   * The business that earns FTB 3820's credit is subject to IRC 280E (section280E.ts).
+   * A Form 8829 office in the owner's simplified home takes the simplified method (simplifiedHomeElection.ts).
+   */
+  const businesses = withSimplifiedHomeElection(withSection280E(stated.businesses, facts));
   const { malformedKeys } = stated;
   const offReturn = (business: { value: BusinessFactValue }) =>
     !joint && ownerOf(business.value) === "spouse";

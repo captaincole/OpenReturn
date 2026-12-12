@@ -38,6 +38,7 @@ import {
 import { ssn } from "../../../values.js";
 import { californiaWithholdingOtherForms } from "../540/withholding.js";
 import { asFullYearResident, FORMS_ONLY_WITH_540 } from "../540nr/californiaForms.js";
+import { resolveHsaEarnings } from "../schedule-ca/hsaEarnings.js";
 import { resolveSchedulePInfo } from "../schedule-p/resolveInfo.js";
 
 /*
@@ -196,6 +197,22 @@ function interestReason(inputs: ResolverInputs): string | undefined {
 }
 
 /*
+ * California taxes the interest and dividends an HSA earns each year, on
+ * Schedule CA lines 2 and 3 column C
+ * (ftb-pub-1001-2025::sec::health-savings-account-hsa::b01); the 2EZ has no
+ * line for them ("income from a source not listed on this form"). Stated
+ * earnings above 0 rule the form out; 0 does not. While an HSA's earnings are
+ * not stated the form asks for them (resolveInfo.ts).
+ */
+function hsaEarningsReason(inputs: ResolverInputs): string | undefined {
+  const earnings = resolveHsaEarnings(inputs).caHsaEarnings;
+  if (earnings === undefined || earnings === "waits") return undefined;
+  return earnings.interest > 0 || earnings.dividends > 0
+    ? "The HSA earned interest or dividends, which California taxes on Schedule CA (540) lines 2 and 3 column C; Form 540 2EZ has no line for them. File Form 540."
+    : undefined;
+}
+
+/*
  * DECISION (2026-11-28, by the author): Tier 2 railroad retirement benefits
  * rule the form out. Text A, the table: "Types of Income | ... Tier 1 and
  * Tier 2 railroad retirement payments" (check-the-table...::b01). Text B, line
@@ -259,6 +276,7 @@ export function factQualification(
     dividendReason(inputs),
     interestReason(inputs),
     scheduleCaAdjustmentsReason(inputs),
+    hsaEarningsReason(inputs),
     householdCreditsReason(inputs),
     formsOnly540Reason(inputs),
   ].filter((reason): reason is string => typeof reason === "string" && reason !== "waiting");

@@ -7,10 +7,10 @@
  * (spec.ts): the shared one, plus these answers and the ones they make asked.
  */
 
+import { claimableAsDependent } from "../../../claimable/claimableAsDependent.js";
 import {
   BLINDNESS_KEYS,
   CA_CONTRIBUTION_CODES,
-  CA_DEPENDENT_OF_ANOTHER_KEYS,
   CA_PAYMENT_KEYS,
   CA_RENTERS_CREDIT_KEY,
   CA_RETURN_AMOUNT_KEYS,
@@ -18,7 +18,6 @@ import {
   CA_SEPARATE_RETURN_SPOUSE_KEYS,
   caContributionAmount,
   caRefundDepositAccount,
-  CHILD_UNEARNED_INCOME_KEYS,
   getDependentFacts,
   isClaimedDependent,
   K1_CATEGORY,
@@ -109,21 +108,27 @@ function contributions(inputs: ResolverInputs): Form540Answers["contributions"] 
   );
 }
 
-/* A yes to any of the answers is a yes; no yes and one no is a no (as in federal/1040/answers.ts). */
-function anyYes(answers: Array<boolean | undefined>): boolean | undefined {
-  if (answers.includes(true)) return true;
-  return answers.includes(false) ? false : undefined;
+/*
+ * Line 6: the answer every form shares (claimable/claimableAsDependent.ts), on
+ * the California filing status. It is asked only when the return shows a sign
+ * that someone could claim a person on it (claimable-1).
+ */
+function line6Answers(inputs: ResolverInputs) {
+  const joint = californiaFilingStatusOf(inputs) === "married_filing_jointly";
+  const found = claimableAsDependent(inputs, joint);
+  return {
+    claimableTaxpayer: found.taxpayer,
+    claimableSpouse: found.spouse,
+    claimableWaits: found.waits,
+    claimableQuestion: found.question,
+  };
 }
 
 /* The stated answers; Form 540NR reads the same ones (state/ca/540nr/answers.ts). */
 export function statedForm540Answers(inputs: ResolverInputs): Form540Answers {
   return {
     header: headerAnswers(inputs),
-    claimableTaxpayer: anyYes([
-      boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.taxpayer),
-      boolean(inputs, CHILD_UNEARNED_INCOME_KEYS.claimableAsDependent),
-    ]),
-    claimableSpouse: boolean(inputs, CA_DEPENDENT_OF_ANOTHER_KEYS.spouse),
+    ...line6Answers(inputs),
     spouseItemizes: boolean(inputs, CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseItemizes),
     spouseNoGrossIncome: boolean(inputs, CA_SEPARATE_RETURN_SPOUSE_KEYS.spouseNoGrossIncome),
     rentersRecord: record<CaRentersCreditFactValue>(inputs, CA_RENTERS_CREDIT_KEY),
@@ -262,6 +267,8 @@ export function resolve540ReturnInfo(inputs: ResolverInputs): Form540FilingInfo 
       "form-540": [
         ...kept,
         ...missingInputs({
+          // Line 6: asked only with a sign that someone could claim a person (claimable-1).
+          ...found.claimableQuestion,
           ...askedAnswers(inputs, found),
           ...separateReturnAnswers(inputs, found),
           ...asked,

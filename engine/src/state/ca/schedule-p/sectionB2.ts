@@ -33,8 +33,9 @@ import type { Form3592FilingInfo } from "../3592/filingInfo.js";
 import { passiveCreditsAllowed, type PassiveCreditTaken } from "../3801-cr/creditUsed.js";
 import type { Form3801CRInfo } from "../3801-cr/filingInfo.js";
 import { type CreditRow } from "../3804-cr/lines.js";
-import { enterpriseZoneSectionB2Credits } from "../3805z/creditUsed.js";
+import { enterpriseZoneRefundable, enterpriseZoneSectionB2Credits } from "../3805z/creditUsed.js";
 import type { Info as Form3805ZInfo } from "../3805z/figures.js";
+import { ENTERPRISE_ZONE_CREDIT_CODE } from "../3805z/lines.js";
 import { ttaSectionB2Credit } from "../3809/creditUsed.js";
 import type { Form3809FilingInfo } from "../3809/filingInfo.js";
 import { historicRehabSectionB2Credit } from "../3835/creditUsed.js";
@@ -210,14 +211,21 @@ const column =
  *   refundable credit on form FTB 3870 or amounts included in Part IV"
  *   (ca-3541-inst-2025::sec::part-ii-carryover-computation::b03).
  * The engine follows FTB 3541: the credit's own form says what carries over,
- * and column (d) then equals its line 13.
+ * and column (d) then equals its line 13. The enterprise zone credit (code
+ * 176) likewise leaves out FTB 3805Z line 1d, the part the limitation
+ * disallowed and the taxpayer elects refundable.
  */
 const carryoverColumn = (line: SectionB2Line) => (form: Form, info: Info) => {
   const picked = column(line, (credit, row) => ({ credit, row }))(form, info);
   if (picked === undefined || isGap(picked)) return picked;
   const { credit, row } = picked as { credit: SectionB2Credit; row: CreditRow };
+  const read = (fieldId: string) => form[fieldId];
+  if (credit.code === ENTERPRISE_ZONE_CREDIT_CODE) {
+    const refundable = enterpriseZoneRefundable(read, info);
+    return typeof refundable === "number" ? row.carryover - refundable : refundable;
+  }
   if (credit.code !== PROGRAM_4_0_CODE) return row.carryover;
-  const elected = program40ElectedRefundable((fieldId) => form[fieldId], info);
+  const elected = program40ElectedRefundable(read, info);
   return typeof elected === "number" ? row.carryover - elected : elected;
 };
 

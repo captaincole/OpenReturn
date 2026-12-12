@@ -9,6 +9,8 @@
  * Every amount is a positive number; a field left out means none.
  */
 
+import type { BusinessInterestHold } from "./business.js";
+
 type FactRow = { key: string; value: unknown; category: string };
 
 /* Part II lines 8 to 29, one amount each, as paid in 2025. */
@@ -50,6 +52,8 @@ export interface FarmRentalOtherExpense {
 }
 
 export interface FarmRentalFactValue {
+  /* Never stated: the business interest limit holds lines 19a and 19b (federal/8990/reduction.ts). */
+  interestLimitHold?: BusinessInterestHold;
   /* On a joint return, whose farm it is. Absent: the taxpayer's. */
   owner?: "taxpayer" | "spouse" | "joint";
   /* The farm's name or place, for the reader; no line prints it. */

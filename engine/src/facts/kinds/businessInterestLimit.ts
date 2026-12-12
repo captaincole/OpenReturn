@@ -29,16 +29,22 @@ export interface BusinessInterestLimitFactValue {
   /* A tax shelter as section 448(d)(3) defines it (irs-8990-inst-2025::sec::who-must-file::b06). */
   taxShelter?: boolean;
   /*
-   * The Schedule C businesses, by fact key, that are excepted trades or
-   * businesses: an electing real property or farming business, or a regulated
-   * utility (usc-26-2025::sec::s163::j-7-A; irs-8990-inst-2025::sec::who-must-file::b02).
+   * The activities, by fact key, that are excepted trades or businesses: a
+   * Schedule C business, a Schedule E rental, a Schedule F farm or a Form 4835
+   * farm rental that is an electing real property or farming business, or a
+   * regulated utility (usc-26-2025::sec::s163::j-7-A; irs-8990-inst-2025::sec::who-must-file::b02).
    * Their interest is not business interest and their income is not in ATI
    * (::who-must-file::b16). Absent: none.
    */
   exceptedBusinessKeys?: string[];
   /* Line 2: last year's Form 8990 line 31 (irs-8990-inst-2025::sec::line-2::b01). Absent: none. */
   priorYearCarryforward?: number;
-  /* The Schedule C business whose line 16b takes the carryforward once it is allowed. */
+  /*
+   * The activity, by fact key, whose other interest line takes the
+   * carryforward once it is allowed: Schedule C line 16b, Schedule E line 13,
+   * Schedule F line 21b or Form 4835 line 19b. The trade or business the
+   * interest came from (federal/8990/DECISIONS.md, 8990-3).
+   */
   carryforwardBusinessKey?: string;
   /*
    * Line 4: the floor plan financing interest in a business's line 16b, interest
@@ -53,11 +59,13 @@ export interface BusinessInterestLimitFactValue {
    */
   businessInterestIncome?: BusinessInterestPart[];
   /*
-   * Every Schedule E rental and Schedule F farm on the return is outside the
-   * limit: not a trade or business (irs-1040se-inst-2025::sec::lines-12-and-13::b02),
-   * or an electing real property or farming business
-   * (irs-8990-inst-2025::sec::special-rules::b01). Asked only of a taxpayer
-   * subject to the limit with a rental or a farm.
+   * True: every Schedule E rental, Schedule F farm and Form 4835 farm rental on
+   * the return is outside the limit: not a trade or business
+   * (irs-1040se-inst-2025::sec::lines-12-and-13::b02), or an electing real
+   * property or farming business (irs-8990-inst-2025::sec::special-rules::b01).
+   * False: each one is under the limit unless its fact says it is not a trade
+   * or business (a rental's tradeOrBusiness) or exceptedBusinessKeys names it.
+   * Asked only of a taxpayer subject to the limit with a rental or a farm.
    */
   rentalsAndFarmsOutsideLimit?: boolean;
   /*

@@ -19,7 +19,6 @@ import {
   makeExtraterritorialIncomeFactKey,
   makeStatedForeignTaxKey,
   type InternationalBoycottAttributedValue,
-  type InternationalBoycottFactorValue,
   type InternationalBoycottReportValue,
   type StatedForeignTaxValue,
 } from "../../../../src/facts/index.js";
@@ -33,11 +32,7 @@ import { larasScenario as laras } from "../../../scenarios/synthetic/laras/index
 import { marillinScenario as marillin } from "../../../scenarios/synthetic/marillin/index.js";
 import { sylvaseScenario as sylvase } from "../../../scenarios/synthetic/sylvase/index.js";
 import type { Scenario } from "../../../types.js";
-import {
-  falionWithBoycottIncome,
-  larasWithBoycottIncome,
-  marillinWithBoycottIncome,
-} from "./boycottIncomeFacts.js";
+import { marillinWithBoycottIncome } from "./boycottIncomeFacts.js";
 
 const FORM = "form-5713-schedule-c";
 
@@ -191,7 +186,7 @@ describe("Schedule C (Form 5713) who files (irs-5713-schc-form-2025::sec::who-mu
     ]);
     expect(on.files(FORM)).toBe(true);
     expect(on.reason(`${FORM}.0.line.2a1_foreign_tax_credit_before_adjustment`)).toContain(
-      "no boycott agreement",
+      "no participation in a boycott",
     );
   });
 
@@ -246,12 +241,14 @@ describe("Schedule C (Form 5713) waits with Schedules A and B", () => {
     expect(run.reason(LINE_35)).toContain("more than line 2b");
   });
 
-  it("asks for the line 3a shares with a CFC and the factor method; Schedule 1 line 8n is guarded while they wait", () => {
+  it("asks for the line 3a shares with a CFC and the factor method; Schedule 1 line 8n waits for them", () => {
     const run = evaluate(falion, factsWith(falion, INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY));
     expect(run.pending).toEqual([INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY]);
     expect(run.value(`${FORM}.0.line.3a5_subpart_f_boycott_income`)).toBeUndefined();
     expect(run.value(`${FORM}.0.line.3a4_boycott_factor`)).toBe("0.2125");
-    expect(run.reason("schedule-1.0.line.8n")).toContain("subpart F");
+    expect(run.files("schedule-1")).toBe(true);
+    expect(run.value("schedule-1.0.line.8n")).toBeUndefined();
+    expect(run.reason("schedule-1.0.line.8n")).toBeUndefined();
   });
 });
 
@@ -439,59 +436,8 @@ describe("lines an individual leaves blank", () => {
   });
 });
 
-describe("Schedule C (Form 5713) law-audit fixes (F3, F4, F5, F7)", () => {
-  it("5713-schedule-c-F3: guards Schedule 1 line 8n even when Form 5471 is not filed", () => {
-    const runFalion = evaluate(falion, falionWithBoycottIncome.facts);
-    expect(runFalion.files("form-5471")).toBe(false);
-    expect(runFalion.files("schedule-1")).toBe(true);
-    expect(runFalion.reason("schedule-1.0.line.8n")).toContain("subpart F");
-
-    const runMarillin = evaluate(marillin, marillinWithBoycottIncome.facts);
-    expect(runMarillin.files("form-5471")).toBe(false);
-    expect(runMarillin.files("schedule-1")).toBe(true);
-    expect(runMarillin.reason("schedule-1.0.line.8n")).toContain("subpart F");
-
-    // $0 CFC boycott income does not trigger Schedule 1 or guard line 8n
-    const zeroCfc = evaluate(
-      falion,
-      factsWith(falionWithBoycottIncome, INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY, {
-        cfcTotalIncomeShare: 10000,
-        cfcIncludedIncomeShare: 10000,
-      }),
-    );
-    expect(zeroCfc.files("schedule-1")).toBe(false);
-  });
-
-  it("5713-schedule-c-F4: guards Form 1040 line 3b when Schedule C line 4a(3)/4b is > 0 or waiting", () => {
-    const runFalion = evaluate(falion, falionWithBoycottIncome.facts);
-    expect(runFalion.reason("form-1040.line.3b")).toContain("IC-DISC");
-
-    const runMarillin = evaluate(marillin, marillinWithBoycottIncome.facts);
-    expect(runMarillin.reason("form-1040.line.3b")).toContain("IC-DISC");
-
-    const runLaras = evaluate(laras, larasWithBoycottIncome.facts);
-    expect(runLaras.reason("form-1040.line.3b")).toContain("IC-DISC");
-
-    // Sylvase owns no IC-DISC stock: line 3b is unguarded
-    const runSylvase = evaluate(sylvase, sylvase.facts);
-    expect(runSylvase.reason("form-1040.line.3b")).toBeUndefined();
-    expect(runSylvase.value("form-1040.line.3b")).toBe(6240);
-
-    // $0 IC-DISC deferral share (line 4a(3) = 0): line 3b is unguarded
-    const report = valueOf(
-      falionWithBoycottIncome,
-      INTERNATIONAL_BOYCOTT_REPORT_KEY,
-    ) as InternationalBoycottReportValue;
-    const zeroDisc = evaluate(
-      falion,
-      factsWith(falionWithBoycottIncome, INTERNATIONAL_BOYCOTT_REPORT_KEY, {
-        ...report,
-        icDiscDeferralShare: 0,
-      }),
-    );
-    expect(zeroDisc.reason("form-1040.line.3b")).toBeUndefined();
-  });
-
+/* F3, F4 and F7 are in income.test.ts. */
+describe("Schedule C (Form 5713) law-audit fixes (F5)", () => {
   it("5713-schedule-c-F5: applies Schedule A combined boycott factor to Form 8873 line 50 and guards waiting/overlapping reductions", () => {
     const businessKey = makeBusinessFactKey("pumps");
     const businessFact = {
@@ -561,47 +507,5 @@ describe("Schedule C (Form 5713) law-audit fixes (F3, F4, F5, F7)", () => {
       "boycott",
     );
     expect(runAmbiguous.value("schedule-c.0.line.27b")).toBeUndefined();
-  });
-
-  it("5713-schedule-c-F7: guards Schedule A line 6 (propagating to lines 7 and 17) when § 908(a) reduces foreign tax credit", () => {
-    const itemizedDecisions = [
-      ...sylvase.decisions.filter((row) => row.decisionKey !== "decisions.itemize_vs_standard"),
-      decision(sylvase, "decisions.itemize_vs_standard", "itemized"),
-    ];
-    const runItemized = evaluate(sylvase, sylvase.facts, itemizedDecisions);
-    expect(runItemized.files("schedule-a")).toBe(true);
-    expect(runItemized.reason("schedule-a.0.line.6_other_taxes_amount")).toContain("908(b)");
-    expect(runItemized.value("schedule-a.0.line.7_total_taxes")).toBeUndefined();
-    expect(runItemized.value("schedule-a.0.line.17_total_itemized_deductions")).toBeUndefined();
-
-    // Specific attribution with positive attributable taxes also guards Schedule A line 6
-    const marillinItemized = [
-      ...marillin.decisions.filter((row) => row.decisionKey !== "decisions.itemize_vs_standard"),
-      decision(marillin, "decisions.itemize_vs_standard", "itemized"),
-    ];
-    const runAttr = evaluate(marillin, marillin.facts, marillinItemized);
-    expect(runAttr.reason("schedule-a.0.line.6_other_taxes_amount")).toContain("908(b)");
-
-    // Zero boycott factor (all operations rebutted) does not guard Schedule A line 6
-    const factor = valueOf(
-      sylvase,
-      INTERNATIONAL_BOYCOTT_FACTOR_KEY,
-    ) as InternationalBoycottFactorValue;
-    const allRebutted: InternationalBoycottFactorValue = {
-      ...factor,
-      schedules: factor.schedules.map((schedule) => ({
-        ...schedule,
-        operations: schedule.operations.map((op) => ({
-          operationId: op.operationId,
-          rebutted: true,
-        })),
-      })),
-    };
-    const runZero = evaluate(
-      sylvase,
-      factsWith(sylvase, INTERNATIONAL_BOYCOTT_FACTOR_KEY, allRebutted),
-      itemizedDecisions,
-    );
-    expect(runZero.reason("schedule-a.0.line.6_other_taxes_amount")).toBeUndefined();
   });
 });

@@ -313,7 +313,7 @@ describe("law audit: 3523-F1 (RDP joint-return header name)", () => {
   });
 });
 
-describe("law audit: 3523-F2 (married filing separately guard)", () => {
+describe("law audit: 3523-F2 (a separate return takes all of the credit, half, or none)", () => {
   const mfsDecisions = (decisions: AIDecisionRow[], userId: string, taxYear: number) => [
     ...decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
     decisionRow({
@@ -324,55 +324,52 @@ describe("law audit: 3523-F2 (married filing separately guard)", () => {
       rationale: "t",
     }),
   ];
+  const MFS = mfsDecisions(base.decisions, base.userId, base.taxYear);
+  // ragan's own $15,225 credit alone: line 32's K-1 share moves with the tax.
+  const ownOnly = base.facts.filter((fact) => !isCaResearchPassThroughFactKey(fact.key));
+  const share = (answer: string | undefined) =>
+    evaluate(
+      answer === undefined
+        ? ownOnly
+        : [...ownOnly, row("other", CA_RESEARCH_CREDIT_KEYS.separateReturnShare, answer)],
+      MFS,
+    );
 
-  it("emits a named gap on lines 17a, 32-42, Schedule CA line 3, and Form 540 for MFS returns", () => {
-    const run = evaluate(base.facts, mfsDecisions(base.decisions, base.userId, base.taxYear));
-    for (const id of [
-      "0.line.17a_regular_credit",
-      "1.line.32_pass_through_research_credits",
-      "1.line.33_current_year_research_credit",
-      "1.line.34_passive_activity_credit",
-      "1.line.35_non_passive_credit",
-      "1.line.36_allowable_passive_credit",
-      "1.line.37_non_passive_carryover_prior_year",
-      "1.line.38_total_research_credit",
-      "1.line.39_credit_claimed",
-      "1.line.40_total_credit_assigned",
-      "1.line.41_credit_elected_refundable",
-      "1.line.42_credit_carryover_future_years",
-    ]) {
-      const result = run.field("form-3523", id);
-      expect(result, id).toMatchObject({ ok: false, unsupported: true });
-      expect(gapText(result), id).toMatch(/17039\(e\)\(3\)|separate/i);
-    }
-    expect(run.field("schedule-ca", "0.line.b3_additions")).toMatchObject({
-      ok: false,
+  it("asks which part this return takes; lines 1 to 31 figure the whole credit, line 33 waits", () => {
+    const run = share(undefined);
+    expect(run.missing).toEqual([CA_RESEARCH_CREDIT_KEYS.separateReturnShare]);
+    expect(run.line("0.line.17a_regular_credit")).toBe(15225);
+    expect(run.line("1.line.33_current_year_research_credit")).toBeUndefined();
+    expect(run.field("form-3523", "1.line.33_current_year_research_credit")).not.toMatchObject({
       unsupported: true,
     });
-    expect(run.field("form-540", "line.43_credit_amount")).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBeUndefined();
   });
 
-  it("emits the same gap on Section B line 31a/31b for an MFS return electing ASC", () => {
-    const facts = withCalifornia({
-      ...californiaResearch,
-      method: "alternative_simplified",
-      priorThreeYearsQres: [150000, 170000, 190000],
-      reducedCreditElection: true,
-    });
-    const run = evaluate(facts, mfsDecisions(base.decisions, base.userId, base.taxYear));
-    expect(run.field("form-3523", "1.line.31a_alternative_simplified_credit")).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
-    expect(
-      run.field("form-3523", "1.line.31b_reduced_alternative_simplified_credit"),
-    ).toMatchObject({ ok: false, unsupported: true });
+  it("all: line 33 is $15,225 and Schedule CA line 3 takes $15,225 back", () => {
+    const run = share("all");
+    expect(run.missing).toEqual([]);
+    expect(run.line("1.line.33_current_year_research_credit")).toBe(15225);
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBe(15225);
   });
 
-  it("emits the separate-return gap on a passive-only MFS return without own research", () => {
+  it("half: line 33 is $7,613, and so is the deduction it lowers", () => {
+    const run = share("half");
+    expect(run.line("0.line.17a_regular_credit")).toBe(15225);
+    expect(run.line("1.line.33_current_year_research_credit")).toBe(7613);
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBe(7613);
+  });
+
+  it("none: the spouse's return takes it; line 33 is $0 and nothing is taken back", () => {
+    const run = share("none");
+    expect(run.line("1.line.33_current_year_research_credit")).toBe(0);
+    // Last year's $1,000 carryover (line 37) is this return's own and is still claimed.
+    expect(run.line("1.line.37_non_passive_carryover_prior_year")).toBe(1000);
+    expect(run.line("1.line.39_credit_claimed")).toBe(1000);
+    expect(run.value("schedule-ca", "0.line.b3_additions")).toBeUndefined();
+  });
+
+  it("a passive-only separate return: all computes, half is a gap on the passive lines", () => {
     const facts = [
       ...leonin.facts.map((fact) =>
         fact.key === makeCaPassiveCreditFactKey("kings-river-research")
@@ -390,19 +387,23 @@ describe("law audit: 3523-F2 (married filing separately guard)", () => {
         createdAt: "2026-12-06T00:00:00Z",
       },
     ];
-    const run = evaluate(facts, mfsDecisions(leonin.decisions, leonin.userId, leonin.taxYear));
-    expect(run.field("form-3523", "1.line.32_pass_through_research_credits")).toMatchObject({
+    const decisions = mfsDecisions(leonin.decisions, leonin.userId, leonin.taxYear);
+    const answer = (value: string) => [
+      ...facts,
+      row("other", CA_RESEARCH_CREDIT_KEYS.separateReturnShare, value),
+    ];
+    const all = evaluate(answer("all"), decisions);
+    expect(all.field("form-3523", "1.line.32_pass_through_research_credits")).toMatchObject({
+      ok: true,
+    });
+    const half = evaluate(answer("half"), decisions);
+    expect(half.field("form-3523", "1.line.32_pass_through_research_credits")).toMatchObject({
       ok: false,
       unsupported: true,
     });
-    expect(run.field("form-3523", "1.line.36_allowable_passive_credit")).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
-    expect(run.field("form-540", "line.43_credit_amount")).toMatchObject({
-      ok: false,
-      unsupported: true,
-    });
+    expect(gapText(half.field("form-3523", "1.line.36_allowable_passive_credit"))).toMatch(
+      /FTB 3801-CR/,
+    );
   });
 });
 

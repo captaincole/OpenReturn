@@ -466,6 +466,87 @@ describe("the other spouse in item H on a joint return", () => {
     expect(isGap(field("schedule-1", "0.line.8z"))).toBe(true);
   });
 
+  it("the spouse's own fact for the corporation: the spouse's inclusion and PTEP gain reach this return, and the spouse's Schedule P prints (5471-F7)", () => {
+    const joint = [
+      ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+      decision("decisions.scope.filing_status", "married_filing_jointly"),
+      decision("decisions.scope.must_file_8992", false),
+    ];
+    const spouse = [
+      row("identity", SPOUSE_KEYS.firstName, "Rand"),
+      row("identity", SPOUSE_KEYS.lastName, "Thornwick"),
+      row("identity", SPOUSE_KEYS.occupation, "Teacher"),
+      row("identity", SPOUSE_KEYS.ssn, "400-00-5472"),
+    ];
+    const otherFilers = [
+      {
+        name: "Rand Thornwick",
+        address: "Austin, TX",
+        identifyingNumber: "400-00-5472",
+        shareholder: true,
+      },
+    ];
+    const SPOUSE_SLUG = "corrib-outdoor-supply-rand";
+    const ownScheduleP = base.facts.find(
+      (fact) => fact.key === makeForeignCorporationSchedulePFactKey("corrib-outdoor-supply"),
+    )!.value;
+    // Rand states the same Schedule I amounts and PTEP accounts as Aeldra, so each line doubles.
+    const spouseInterest = [
+      row("foreign", makeForeignCorporationFactKey(SPOUSE_SLUG), {
+        ...corrib,
+        owner: "spouse",
+        categories: [],
+        votingStockPercentage: 0,
+      }),
+      row("foreign", makeForeignCorporationSchedulePFactKey(SPOUSE_SLUG), ownScheduleP),
+    ];
+    const alone = evaluate(factsWith({}, spouse), joint);
+    const named = evaluate(factsWith({ otherFilers }, [...spouse, ...spouseInterest]), joint);
+    const own8n = alone.value("schedule-1", "0.line.8n") as number;
+    const own8z = alone.value("schedule-1", "0.line.8z") as number;
+    expect(own8n).toBeGreaterThan(0);
+    expect(own8z).not.toBe(0);
+    expect(named.value("schedule-1", "0.line.8n")).toBe(2 * own8n);
+    expect(named.value("schedule-1", "0.line.8z")).toBe(2 * own8z);
+    expect(isGap(named.field("form-1040", "line.3b"))).toBe(false);
+    expect(named.missing).toEqual([]);
+    const info = named.info as { form5471ScheduleP?: { copies: Array<{ filedBy?: unknown }> } };
+    const spouseCopies = (info.form5471ScheduleP?.copies ?? []).filter(
+      (copy) => copy.filedBy !== undefined,
+    );
+    expect(spouseCopies.length).toBeGreaterThan(0);
+  });
+
+  it("the spouse's own fact without its Schedule I amounts: Form 5471 waits for it", () => {
+    const joint = [
+      ...base.decisions.filter((each) => each.decisionKey !== "decisions.scope.filing_status"),
+      decision("decisions.scope.filing_status", "married_filing_jointly"),
+    ];
+    const spouseKey = makeForeignCorporationFactKey("corrib-outdoor-supply-rand");
+    const facts = factsWith(
+      {
+        otherFilers: [
+          {
+            name: "Rand Thornwick",
+            address: "Austin, TX",
+            identifyingNumber: "400-00-5472",
+            shareholder: true,
+          },
+        ],
+      },
+      [
+        row("identity", SPOUSE_KEYS.ssn, "400-00-5472"),
+        row("foreign", spouseKey, {
+          ...corrib,
+          owner: "spouse",
+          categories: [],
+          shareholderIncome: undefined,
+        }),
+      ],
+    );
+    expect(evaluate(facts, joint).missing).toContain(spouseKey);
+  });
+
   it("non-spouse Item H shareholder on Category 4/5a/5b guards Form 5471 Schedule I with unsupported() (5471-F6)", () => {
     const otherFilers = [
       {
@@ -710,58 +791,116 @@ describe("Schedule C functional currency column under DASTM (5471-F9)", () => {
   });
 });
 
-describe("Form 5713 Schedule C CFC international boycott subpart F guard (5471-F27)", () => {
-  const falionBoycottFacts = (taxEffect?: Record<string, unknown>) =>
-    falionWithBoycottIncome.facts
+/*
+ * 5471-F27, decision 5471-3: Schedule C (Form 5713) line 3a(5) or 3b goes on
+ * Schedule I line 1h of the CFC it comes from, after the stated Worksheet A
+ * amount, and with no Form 5471 for the CFC straight to Schedule 1 line 8n.
+ * falion's factor: (31,800 − 9,300) × 0.2125 = 4,781.25, so $4,781;
+ * marillin's Tigris: $7,400 of Schedule B column (5).
+ */
+describe("Form 5713 Schedule C CFC boycott income on Schedule I line 1h (5471-F27)", () => {
+  type Entity = { id: string; identifyingNumber?: string };
+  const asCorrib = (entity: Entity) => ({ ...entity, identifyingNumber: corrib.referenceId });
+  const boycottFacts = (
+    scenarioFacts: TaxFactRow[],
+    change: { entity?: (entity: Entity) => object; taxEffect?: Record<string, unknown> } = {},
+  ) =>
+    scenarioFacts
       .filter((fact) => fact.key.startsWith("international_boycott."))
-      .map((fact) =>
-        taxEffect !== undefined && fact.key === INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY
-          ? { ...fact, value: taxEffect }
-          : fact,
-      );
-
-  const marillinBoycottFacts = () =>
-    marillinWithBoycottIncome.facts.filter((fact) => fact.key.startsWith("international_boycott."));
-
-  it("guards Schedule I line 1h, line 8n, and Schedule 1 fallback when Form 5713 Schedule C has CFC boycott income (factor method)", () => {
-    const no8992 = [...base.decisions, decision("decisions.scope.must_file_8992", false)];
-    const zeroIncome = {
-      incomeBlocked: false,
-      incomeUnblocked: false,
-      hasExtraordinaryDispositionAccount: false,
-    };
-    const noDistributionsP = row(
-      "foreign",
-      makeForeignCorporationSchedulePFactKey("corrib-outdoor-supply"),
-      { categories: [{ code: "GEN" }] },
-    );
-    const facts = factsWith({ shareholderIncome: zeroIncome }, falionBoycottFacts())
+      .map((fact) => {
+        const value = fact.value as Record<string, unknown>;
+        if (fact.key === "international_boycott.report" && change.entity !== undefined) {
+          const entities = value.entities as Entity[];
+          return { ...fact, value: { ...value, entities: entities.map(change.entity) } };
+        }
+        if (fact.key === INTERNATIONAL_BOYCOTT_TAX_EFFECT_KEY && change.taxEffect !== undefined) {
+          return { ...fact, value: { ...value, ...change.taxEffect } };
+        }
+        return fact;
+      });
+  const zeroIncome = {
+    incomeBlocked: false,
+    incomeUnblocked: false,
+    hasExtraordinaryDispositionAccount: false,
+  };
+  const no8992 = [...base.decisions, decision("decisions.scope.must_file_8992", false)];
+  const noDistributionsP = row(
+    "foreign",
+    makeForeignCorporationSchedulePFactKey("corrib-outdoor-supply"),
+    { categories: [{ code: "GEN" }] },
+  );
+  const withCorrib = (extra: TaxFactRow[], income: object = zeroIncome) =>
+    factsWith({ shareholderIncome: income as never }, extra)
       .filter((fact) => fact.key !== `${CORRIB}.schedule_p`)
       .concat(noDistributionsP);
+  const LINE_1H = "5.schedule_i.1h_other_subpart_f_income";
 
-    const { files, field } = evaluate(facts, no8992);
-    expect(files("form-5713-schedule-c")).toBe(true);
-    expect(isGap(field("form-5471", "5.schedule_i.1h_other_subpart_f_income"))).toBe(true);
-    expect(files("schedule-1")).toBe(true);
-    expect(isGap(field("schedule-1", "0.line.8n"))).toBe(true);
-  });
-
-  it("guards Schedule I line 1h and line 8n under specific attribution method (line 3b > 0)", () => {
-    const facts = factsWith({}, marillinBoycottFacts());
-    const { files, field } = evaluate(facts);
-    expect(files("form-5713-schedule-c")).toBe(true);
-    expect(isGap(field("form-5471", "5.schedule_i.1h_other_subpart_f_income"))).toBe(true);
-    expect(isGap(field("schedule-1", "0.line.8n"))).toBe(true);
-  });
-
-  it("does not guard when Form 5713 Schedule C CFC boycott income is $0", () => {
-    const facts = factsWith(
-      {},
-      falionBoycottFacts({ cfcTotalIncomeShare: 100000, cfcIncludedIncomeShare: 100000 }),
+  it("the factor method: the one CFC's Form 5471 takes the whole amount on line 1h", () => {
+    const run = evaluate(
+      withCorrib(boycottFacts(falionWithBoycottIncome.facts, { entity: asCorrib })),
+      no8992,
     );
-    const { files, field } = evaluate(facts);
-    expect(files("form-5713-schedule-c")).toBe(true);
-    expect(isGap(field("form-5471", "5.schedule_i.1h_other_subpart_f_income"))).toBe(false);
-    expect(isGap(field("schedule-1", "0.line.8n"))).toBe(false);
+    expect(run.value("form-5713-schedule-c", "0.line.3a5_subpart_f_boycott_income")).toBe(4781);
+    expect(run.line(LINE_1H)).toBe(4781);
+    expect(run.files("schedule-1")).toBe(true);
+    expect(run.value("schedule-1", "0.line.8n")).toBe(4781);
+  });
+
+  it("adds the boycott income to the stated line 1h (Worksheet A line 67 without it)", () => {
+    const run = evaluate(
+      withCorrib(boycottFacts(falionWithBoycottIncome.facts, { entity: asCorrib }), {
+        ...zeroIncome,
+        otherSubpartFIncome: 1200,
+      }),
+      no8992,
+    );
+    expect(run.line(LINE_1H)).toBe(5981);
+    expect(run.value("schedule-1", "0.line.8n")).toBe(5981);
+  });
+
+  it("a CFC with no Form 5471: line 1h keeps its stated amount and line 8n takes the boycott income alone", () => {
+    const run = evaluate(withCorrib(boycottFacts(falionWithBoycottIncome.facts)), no8992);
+    expect(run.line(LINE_1H)).toBeUndefined();
+    expect(run.value("schedule-1", "0.line.8n")).toBe(4781);
+  });
+
+  it("specific attribution: the operation's corporation takes its column (5) amount", () => {
+    const run = evaluate(
+      withCorrib(boycottFacts(marillinWithBoycottIncome.facts, { entity: asCorrib })),
+      no8992,
+    );
+    expect(run.value("form-5713-schedule-c", "0.line.3b_specifically_attributable_amount")).toBe(
+      7400,
+    );
+    expect(run.line(LINE_1H)).toBe(7400);
+    expect(run.value("schedule-1", "0.line.8n")).toBe(7400);
+  });
+
+  it("the factor method with two CFCs, one with a Form 5471: line 1h and line 8n are gaps", () => {
+    const facts = boycottFacts(falionWithBoycottIncome.facts, { entity: asCorrib }).map((fact) => {
+      if (fact.key !== "international_boycott.report") return fact;
+      const report = fact.value as { entities: object[] };
+      const second = {
+        id: "second-cfc",
+        kind: "foreign_corporation",
+        name: "Second CFC Ltd",
+        controlledForeignCorporation: true,
+      };
+      return { ...fact, value: { ...report, entities: [...report.entities, second] } };
+    });
+    const run = evaluate(withCorrib(facts), no8992);
+    expect(isGap(run.field("form-5471", LINE_1H))).toBe(true);
+    expect(isGap(run.field("schedule-1", "0.line.8n"))).toBe(true);
+  });
+
+  it("no boycott income: line 1h and line 8n carry none", () => {
+    const facts = boycottFacts(falionWithBoycottIncome.facts, {
+      entity: asCorrib,
+      taxEffect: { cfcTotalIncomeShare: 100000, cfcIncludedIncomeShare: 100000 },
+    });
+    const run = evaluate(withCorrib(facts, { ...zeroIncome, otherSubpartFIncome: 1200 }), no8992);
+    expect(run.files("form-5713-schedule-c")).toBe(true);
+    expect(run.line(LINE_1H)).toBe(1200);
+    expect(run.value("schedule-1", "0.line.8n")).toBe(1200);
   });
 });

@@ -21,6 +21,10 @@ its instructions, then locked the engine's output.
   (`documents/samples/form1098CSample.ts`); this is its first scenario.
 - The W-2, the appraisal, the receipts and the museum's signed Part V have no
   PDF: their entries are her answers.
+- The paintings are art deducted at $20,000 or more, so the return must
+  include a copy of the signed appraisal. The fact
+  `attachment.form-8283.qualified-appraisal.harbor-at-dusk` names the stored
+  document by a made-up id; the scenario has no file for it.
 
 ## What it covers
 

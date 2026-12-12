@@ -24,6 +24,8 @@ export interface Form8865ScheduleOFilingInfo extends BaseFilingInfo {
   form8865ScheduleOCopyIndex?: number;
   /* Why every field is unsupported: the decision files the schedule, but no partnership has a Category 3 filer. */
   form8865ScheduleOGap?: string;
-  /* Why Form 1040 line 9 is unsupported: Schedule O recognizes positive col (g) gain with no linked sale fact. */
+  /* Why Form 1040 line 9 is unsupported: a foreign loss the engine cannot allocate leaves column (g) unknown. */
   form8865ScheduleOIncomeGap?: string;
+  /* Form 1040 line 9 waits: a column (g) gain names no recorded Form 4797 or Form 8949 fact (resolveInfo.ts). */
+  form8865ScheduleOGainWaits?: boolean;
 }
