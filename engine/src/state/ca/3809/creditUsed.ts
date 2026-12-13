@@ -11,6 +11,7 @@
 
 import { isGap } from "../../../federal/3800/cells.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import { sumWhenAllKnown } from "../../../lineAmount.js";
 import { atLeast, numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import {
@@ -129,10 +130,12 @@ export function ttaCreditAvailable(read: ReadField, info: Info): number | Unsupp
  */
 export function ttaScheduleLine(read: ReadField, info: Info): number | Unsupported | undefined {
   const film = filmSectionB2Credits(info);
-  if (film === undefined || isGap(film)) return film;
-  const enterpriseZone = enterpriseZoneSectionB2Count(read, info);
-  if (enterpriseZone === undefined || isGap(enterpriseZone)) return enterpriseZone;
-  const line = SECTION_B2_FIRST_LINE + film.length + enterpriseZone;
+  const rowsBefore = sumWhenAllKnown(
+    Array.isArray(film) ? film.length : film,
+    enterpriseZoneSectionB2Count(read, info),
+  );
+  if (typeof rowsBefore !== "number") return rowsBefore;
+  const line = SECTION_B2_FIRST_LINE + rowsBefore;
   return line > SECTION_B2_LAST_LINE ? TOO_MANY_B2_CREDITS : line;
 }
 
@@ -179,9 +182,10 @@ export function ttaCreditUsed(read: ReadField, info: Info): number | Unsupported
   }
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  const film = filmCreditsUsedTotal(read, info);
-  if (typeof film !== "number") return film;
-  const enterpriseZone = enterpriseZoneCreditUsed(read, info);
-  if (typeof enterpriseZone !== "number") return enterpriseZone;
-  return Math.min(available, atLeast(0, before - film - enterpriseZone));
+  const creditsBefore = sumWhenAllKnown(
+    filmCreditsUsedTotal(read, info),
+    enterpriseZoneCreditUsed(read, info),
+  );
+  if (typeof creditsBefore !== "number") return creditsBefore;
+  return Math.min(available, atLeast(0, before - creditsBefore));
 }
