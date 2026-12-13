@@ -11,6 +11,8 @@ One number per model: the mean of its flow scores (shown only when the model ran
 | Gemma 4 31b Q4_K_M | **87%** | 91% | 100% | 85% | 71% |
 | Gemma 4 26b QAT | **78%** | 80% | 80% | 86% | 66% |
 
+**Read these scores with caution.** A person has not reviewed the eval cases. A local model that scores above Haiku 5.5 is an unexpected result: Haiku is a hosted model that we expect to be much larger than a model that runs on one GPU. Treat such a result as a reason to check the cases, the expected answers and the scoring, not as proof that the local model is better. The cloud model also runs fewer rounds than a local model, and the Review and Ask sets are small, so a few runs move a score by several points.
+
 ## Ingest
 
 Each model reads every scenario source document and calls Cade's ingest tools. A document scores the share of ground-truth fields its runs wrote correctly; a run with no ingest call scores 0. Each capability is the mean over its documents; the flow score is the mean of the capabilities. Raw numbers: [ingest.md](ingest.md).
