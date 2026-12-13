@@ -141,10 +141,13 @@ const IDENTITY: TaxFactRow[] = [
   idFact("address.city", HOME.city),
   idFact("address.state", HOME.state),
   idFact("address.zip", HOME.zip),
+  idFact("occupation", "Logistics manager"),
+  idFact("phone", "512-555-0144"),
   fact("identity", SPOUSE_KEYS.firstName, SPOUSE.firstName, MADE_UP),
   fact("identity", SPOUSE_KEYS.lastName, SPOUSE.lastName, MADE_UP),
   fact("identity", SPOUSE_KEYS.ssn, SPOUSE.ssn, MADE_UP),
   fact("identity", SPOUSE_KEYS.dob, "11/23/1984", MADE_UP),
+  fact("identity", SPOUSE_KEYS.occupation, "Teacher", MADE_UP),
 ];
 
 const PARENTS_INCOME: TaxFactRow[] = [

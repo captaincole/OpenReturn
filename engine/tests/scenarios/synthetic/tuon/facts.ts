@@ -106,4 +106,6 @@ export const tuonFacts: TaxFactRow[] = [
     savings,
     "1099-INT, Sonoma Coast Savings.",
   ),
+  fact("health_coverage", "health_coverage.full_year_mec", true, "Verbal: Medicare all year."),
+  fact("use_tax", "use_tax.owed_amount", 0, "Verbal: no out-of-state purchases."),
 ];

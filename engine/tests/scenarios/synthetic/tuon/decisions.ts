@@ -11,6 +11,8 @@ export const tuonDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Gross income is over the single threshold."),
   dec("decisions.scope.filing_status", "single", "Widowed before 2025, not remarried."),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity."),
+  dec("decisions.scope.has_foreign_financial_account", false, "No foreign accounts."),
+  dec("decisions.scope.has_foreign_trust", false, "No foreign trust."),
   dec("decisions.scope.has_reportable_sales", false, "No 1099-B."),
   dec("decisions.itemize_vs_standard", "standard", "No itemized deductions."),
   dec("decisions.scope.must_file_ca_540", true, "Full-year California resident."),

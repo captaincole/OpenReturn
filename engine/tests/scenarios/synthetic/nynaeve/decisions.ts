@@ -11,6 +11,8 @@ export const nynaeveDecisions: AIDecisionRow[] = [
   dec("decisions.scope.must_file_federal", true, "Gross income is over the single threshold."),
   dec("decisions.scope.filing_status", "single", "Not married."),
   dec("decisions.scope.has_digital_assets", false, "No digital asset activity."),
+  dec("decisions.scope.has_foreign_financial_account", false, "No foreign accounts."),
+  dec("decisions.scope.has_foreign_trust", false, "No foreign trust."),
   dec("decisions.scope.has_reportable_sales", false, "No 1099-B or 1099-DA."),
   dec(
     "decisions.itemize_vs_standard",

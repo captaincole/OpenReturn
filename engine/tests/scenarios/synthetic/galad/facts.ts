@@ -235,8 +235,16 @@ export const galadFacts: TaxFactRow[] = [
     2315,
     "IRS sales tax calculator for Seattle, 2025.",
   ),
+  fact("state_local_tax", "state_local_tax.personal_property", 0, "Verbal: none."),
+  fact("state_local_tax", "state_local_tax.allocable_to_investment_income", 0, "Verbal: none."),
   fact("medical", "medical.expenses_total", 0, "Verbal, 2026-11-22: none."),
   fact("charitable", "charitable.cash", 1500, "Receipts from two charities."),
+  fact(
+    "charitable",
+    "charitable.all_to_fifty_percent_organizations",
+    true,
+    "Verbal: both recipients are 50% public charities.",
+  ),
   fact("charitable", "charitable.noncash", 0, "Verbal, 2026-11-22: none."),
   fact("charitable", "charitable.carryover", 0, "Verbal, 2026-11-22: none."),
 ];

@@ -142,4 +142,6 @@ export const rhuarcFacts: TaxFactRow[] = [
     expenses,
     "Verbal, 2026-11-22: drill orders, mileage log, hotel folios and the unit's travel voucher.",
   ),
+  fact("health_coverage", "health_coverage.full_year_mec", true, "Verbal: employer plan all year."),
+  fact("use_tax", "use_tax.owed_amount", 0, "Verbal: no out-of-state purchases."),
 ];

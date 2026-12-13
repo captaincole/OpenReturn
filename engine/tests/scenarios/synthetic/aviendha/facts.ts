@@ -178,4 +178,16 @@ export const aviendhaFacts: TaxFactRow[] = [
     3900,
     "Coldwater Basin County property tax bill, 2025.",
   ),
+  fact(
+    "state_local_tax",
+    "state_local_tax.estimated_payments",
+    0,
+    "Verbal: none (WA has no income tax).",
+  ),
+  fact("state_local_tax", "state_local_tax.prior_year_balance_paid", 0, "Verbal: none."),
+  fact("state_local_tax", "state_local_tax.personal_property", 0, "Verbal: none."),
+  fact("medical", "medical.expenses_total", 0, "Verbal: none."),
+  fact("charitable", "charitable.cash", 0, "Verbal: none."),
+  fact("charitable", "charitable.noncash", 0, "Verbal: none."),
+  fact("charitable", "charitable.carryover", 0, "Verbal: none."),
 ];
