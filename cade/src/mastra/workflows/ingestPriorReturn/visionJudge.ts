@@ -6,7 +6,7 @@
 
 import { Agent } from "@mastra/core/agent";
 import type { z } from "zod";
-import { modelFor } from "../../models";
+import { modelFor, reasoningOptions } from "../../models";
 
 /* High ceiling so thinking/reasoning models reading multi-page scans never truncate JSON output. */
 const MAX_OUTPUT_TOKENS = 16_384;
@@ -32,7 +32,10 @@ export async function runVisionJudge<Schema extends z.ZodType>(
 
   const result = await agent.generate(messages as never, {
     structuredOutput: { schema, errorStrategy: "strict" },
-    providerOptions: { anthropic: { structuredOutputMode: "outputFormat" } },
+    providerOptions: {
+      anthropic: { structuredOutputMode: "outputFormat" },
+      ...reasoningOptions("cade"),
+    },
     modelSettings: { maxOutputTokens: MAX_OUTPUT_TOKENS },
   });
 

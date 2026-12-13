@@ -4,7 +4,8 @@ import type { MastraModelConfig } from "@mastra/core/llm";
  * JUDGE_MODEL ("provider/model") is required: no in-code default, so a
  * missing var fails at startup. JUDGE_MODEL_URL points the role at an
  * OpenAI-compatible endpoint (Ollama, vLLM, …); JUDGE_MODEL_API_KEY is its
- * optional bearer token.
+ * optional bearer token. JUDGE_MODEL_REASONING (low, medium, high or none) is the
+ * reasoning effort asked of such an endpoint; with none set, the server's default applies.
  */
 
 export type ModelRole = "judge";
@@ -29,4 +30,12 @@ export function modelFor(role: ModelRole): MastraModelConfig {
     };
   }
   return id as `${string}/${string}`;
+}
+
+/* Provider options for a model call of this role: the reasoning effort, when one is set. */
+export function reasoningOptions(role: ModelRole): {
+  openaiCompatible?: { reasoningEffort: string };
+} {
+  const effort = process.env[`${role.toUpperCase()}_MODEL_REASONING`];
+  return effort ? { openaiCompatible: { reasoningEffort: effort } } : {};
 }

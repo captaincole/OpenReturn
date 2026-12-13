@@ -18,7 +18,13 @@ import { namedDecisionKey, NOTHING_ELSE_KEY } from "../../src/mastra/deductions/
 import { modelFor } from "../../src/mastra/models";
 import { deductionsTools } from "../../src/mastra/tools/deductionsTools";
 import { INGEST_MAX_OUTPUT_TOKENS } from "../../src/mastra/tools/ingestTools";
-import { modelsFromArgs, tierFromArgs, useModel, type EvalModel } from "../lib/models";
+import {
+  modelsFromArgs,
+  reasoningOptions,
+  tierFromArgs,
+  useModel,
+  type EvalModel,
+} from "../lib/models";
 import { freshScope } from "../lib/scope";
 import "../lib/tempDb";
 import { CASES, type DoorCase } from "./cases";
@@ -108,6 +114,7 @@ async function evalCase(
       requestContext,
       maxSteps: 8,
       modelSettings: { maxOutputTokens: INGEST_MAX_OUTPUT_TOKENS },
+      providerOptions: reasoningOptions("CADE"),
     });
     return {
       ...base,
