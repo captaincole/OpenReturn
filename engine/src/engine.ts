@@ -73,10 +73,17 @@ export function fileOnlyWith(formId: string, parentFormId: string): void {
   parentByForm.set(formId, parentFormId);
 }
 
+let bindingResetCount = 0;
+
+export function bindingRegistryEpoch(): number {
+  return bindingResetCount;
+}
+
 export function _resetBindingRegistryForTests(): void {
   fieldBindings.clear();
   amountLineByForm.clear();
   parentByForm.clear();
+  bindingResetCount += 1;
 }
 
 /*
