@@ -28,7 +28,8 @@ import {
   type TaxableInterestInfo,
 } from "../../../federal/schedule-b/interestLines.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { atLeast, numberOrBlank, sum } from "../../../money.js";
+import { sumWhenAllKnown } from "../../../lineAmount.js";
+import { atLeast, numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { competesCreditOnReturn } from "../3531/creditUsed.js";
 import { filmCreditsUsedTotal } from "../3541/creditUsed.js";
@@ -375,17 +376,14 @@ export function historicRehabCreditUsed(
   }
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  const film = filmCreditsUsedTotal(read, info);
-  if (typeof film !== "number") return film;
-  const enterpriseZone = enterpriseZoneCreditUsed(read, info);
-  if (typeof enterpriseZone !== "number") return enterpriseZone;
-  const tta = ttaCreditUsed(read, info);
-  if (typeof tta !== "number") return tta;
-  const competes = competesCreditOnReturn(read, info);
-  if (typeof competes !== "number") return competes;
-  const collegeAccess = collegeAccessCreditUsed(read, info);
-  if (typeof collegeAccess !== "number") return collegeAccess;
-  const creditsBefore = sum(film, enterpriseZone, tta, competes, collegeAccess);
+  const creditsBefore = sumWhenAllKnown(
+    filmCreditsUsedTotal(read, info),
+    enterpriseZoneCreditUsed(read, info),
+    ttaCreditUsed(read, info),
+    competesCreditOnReturn(read, info),
+    collegeAccessCreditUsed(read, info),
+  );
+  if (typeof creditsBefore !== "number") return creditsBefore;
   return creditUsedUpToTax(available, before - creditsBefore);
 }
 

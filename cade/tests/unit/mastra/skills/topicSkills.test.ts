@@ -1,7 +1,18 @@
-import { EIC_KEYS, FORM_8862_KEYS } from "@openreturn/engine/facts";
+import {
+  type DisasterRetirementFactValue,
+  type EarlierForm8915F,
+  EIC_KEYS,
+  FORM_8862_KEYS,
+  type HomePurchaseDistribution,
+  isDisasterRetirementFactKey,
+  makeDisasterRetirementFactKey,
+  type PlanAndIraAmounts,
+  type QualifiedDisaster,
+} from "@openreturn/engine/facts";
 import { describe, expect, it } from "vitest";
 import { topicSkills } from "../../../../src/mastra/skills";
 import { creditQuestionsSkill } from "../../../../src/mastra/skills/creditQuestions";
+import { form1099RSkill } from "../../../../src/mastra/skills/form1099R";
 import { ingestTools } from "../../../../src/mastra/tools/ingestTools";
 
 const toolIdsOf = (tools: Record<string, { id: string }>) =>
@@ -47,6 +58,60 @@ describe("topic skills", () => {
     const missing = eicKeys.filter((key) => !creditQuestionsSkill.skill.instructions.includes(key));
     expect(missing).toEqual([]);
     expect(creditQuestionsSkill.skill.instructions).toContain("not allowed again since");
+  });
+
+  /*
+   * No 1099-R prints a qualified disaster distribution, so the engine reads
+   * Form 8915-F from one fact that Cade records (#1121). The records below
+   * make the type check fail when the fact gains or renames a field, and the
+   * test fails when the skill does not name it.
+   */
+  it("names every field of the Form 8915-F fact in the 1099-R skill", () => {
+    const form: Record<keyof DisasterRetirementFactValue, true> = {
+      owner: true,
+      disasterYear: true,
+      disasters: true,
+      qualifiedDisasterDistributions: true,
+      homePurchaseDistributions: true,
+      electNotToSpread: true,
+      lastYearForm: true,
+      formTwoYearsAgo: true,
+      excessRepaymentCarriedBack: true,
+      repaymentsThisYear: true,
+    };
+    const disaster: Record<keyof QualifiedDisaster, true> = {
+      femaNumber: true,
+      declarationDate: true,
+      beginningDate: true,
+      endingDate: true,
+      mainHomeInAreaWithLoss: true,
+      onEarlierForm8915F: true,
+      earlierQualifiedDisasterDistributions: true,
+    };
+    const homePurchase: Record<keyof HomePurchaseDistribution, true> = {
+      distributionKey: true,
+      amount: true,
+      date: true,
+      repaid: true,
+      repaymentDate: true,
+    };
+    const earlierForm: Record<keyof EarlierForm8915F, true> = {
+      line11: true,
+      line11Checked: true,
+      line13: true,
+      line14: true,
+      line22: true,
+      line22Checked: true,
+      line24: true,
+      line25: true,
+    };
+    const amounts: Record<keyof PlanAndIraAmounts, true> = { plan: true, ira: true };
+    const instructions = form1099RSkill.skill.instructions;
+    const fields = [form, disaster, homePurchase, earlierForm, amounts].flatMap(Object.keys);
+    expect(fields.filter((field) => !instructions.includes(field))).toEqual([]);
+    expect(instructions).toContain(makeDisasterRetirementFactKey(""));
+    expect(isDisasterRetirementFactKey(makeDisasterRetirementFactKey("taxpayer-2025"))).toBe(true);
+    expect(instructions).toContain(makeDisasterRetirementFactKey("taxpayer-2025"));
   });
 
   it("gives each skill its own name", () => {
