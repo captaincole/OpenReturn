@@ -9,6 +9,7 @@
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import { sumWhenAllKnown } from "../../../lineAmount.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
@@ -234,7 +235,7 @@ export function sectionCUsed(read: ReadField, info: BaseFilingInfo, code: string
 function taxLeftForSectionB2(read: ReadField, info: BaseFilingInfo) {
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  const credits = [
+  const credits = sumWhenAllKnown(
     filmCreditsUsedTotal(read, info),
     enterpriseZoneCreditUsed(read, info),
     ttaCreditUsed(read, info),
@@ -242,10 +243,8 @@ function taxLeftForSectionB2(read: ReadField, info: BaseFilingInfo) {
     collegeAccessCreditOnReturn(read, info),
     historicRehabCreditOnReturn(read, info),
     naturalHeritageCreditUsed(read, info),
-  ];
-  if (credits.some((credit) => credit === undefined)) return undefined;
-  const gap = credits.find(isGap);
-  return gap ?? before - sum(...credits);
+  );
+  return typeof credits === "number" ? before - credits : credits;
 }
 
 /*

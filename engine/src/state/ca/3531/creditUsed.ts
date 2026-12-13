@@ -13,6 +13,7 @@
 
 import { isGap } from "../../../federal/3800/cells.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import { sumWhenAllKnown } from "../../../lineAmount.js";
 import { numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import {
@@ -211,12 +212,13 @@ export function competesScheduleLine(
   info: Info,
 ): number | Unsupported | undefined {
   const film = filmSectionB2Credits(info);
-  if (film === undefined || isGap(film)) return film;
-  const enterpriseZone = enterpriseZoneSectionB2Count(read, info);
-  if (enterpriseZone === undefined || isGap(enterpriseZone)) return enterpriseZone;
-  const tta = ttaSectionB2RowCount(read, info);
-  if (tta === undefined || isGap(tta)) return tta;
-  const line = SECTION_B2_FIRST_LINE + film.length + enterpriseZone + tta;
+  const rowsBefore = sumWhenAllKnown(
+    Array.isArray(film) ? film.length : film,
+    enterpriseZoneSectionB2Count(read, info),
+    ttaSectionB2RowCount(read, info),
+  );
+  if (typeof rowsBefore !== "number") return rowsBefore;
+  const line = SECTION_B2_FIRST_LINE + rowsBefore;
   return line > SECTION_B2_LAST_LINE ? TOO_MANY_B2_CREDITS : line;
 }
 
@@ -264,15 +266,15 @@ export function competesCreditUsed(read: ReadField, info: Info): number | Unsupp
   }
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  const film = filmCreditsUsedTotal(read, info);
-  if (typeof film !== "number") return film;
-  const enterpriseZone = enterpriseZoneCreditUsed(read, info);
-  if (typeof enterpriseZone !== "number") return enterpriseZone;
-  const tta = ttaCreditUsed(read, info);
-  if (typeof tta !== "number") return tta;
+  const creditsBefore = sumWhenAllKnown(
+    filmCreditsUsedTotal(read, info),
+    enterpriseZoneCreditUsed(read, info),
+    ttaCreditUsed(read, info),
+  );
+  if (typeof creditsBefore !== "number") return creditsBefore;
   const cap = competesCreditCap(info, available);
   if (typeof cap !== "number") return cap;
-  const upToTax = creditUsedUpToTax(available, before - film - enterpriseZone - tta);
+  const upToTax = creditUsedUpToTax(available, before - creditsBefore);
   return usedWithinCap(upToTax, cap);
 }
 
