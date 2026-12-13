@@ -5,11 +5,7 @@
  * is rounded, and a total adds the rounded lines.
  */
 
-import type {
-  ActivityDepreciation,
-  DepreciableAsset,
-  ScopedDepreciation,
-} from "../../facts/index.js";
+import type { ScopedDepreciation } from "../../facts/index.js";
 import { roundDollars, sum, sumOrBlank } from "../../money.js";
 import { line42Costs } from "./amortization.js";
 import { assetGap, federalAssetFigures, placedIn2025, type FederalAssetFigures } from "./assets.js";
@@ -283,13 +279,5 @@ export function awaitsAnswers(
     marriedFilingSeparately &&
     section179Applies(depreciation) &&
     depreciation.spouseSection179Cost === undefined
-  );
-}
-
-/* Assets still waiting for the acquisition-date answer (the line 14 rate). */
-export function assetsAwaitingAnswers(depreciation: ActivityDepreciation | undefined) {
-  return (depreciation?.assets ?? []).filter(
-    (asset: DepreciableAsset) =>
-      !asset.listedProperty && federalAssetFigures(asset).specialAllowance === undefined,
   );
 }

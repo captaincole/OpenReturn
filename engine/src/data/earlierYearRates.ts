@@ -145,9 +145,6 @@ const RATES_BY_YEAR: Record<number, StatusTable> = {
   },
 };
 
-/* The years this table holds: Form 4970 line 13, columns (e) to (a). */
-export const EARLIER_RATE_YEARS = [2020, 2021, 2022, 2023, 2024] as const;
-
 /*
  * A surviving spouse uses Table 1 with a joint return ("Married Individuals
  * Filing Joint Returns and Surviving Spouses"). Undefined for a year the table

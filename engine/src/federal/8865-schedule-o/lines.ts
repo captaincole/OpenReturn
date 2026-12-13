@@ -24,18 +24,6 @@ export const PART_I_ROWS: Record<ScheduleOPropertyKind, readonly number[]> = {
   other: [22, 23, 24, 25],
 };
 
-/* The kinds as the form prints them, for the supplemental lines. */
-export const KIND_NAMES: Record<ScheduleOPropertyKind, string> = {
-  cash: "Cash",
-  stock_and_securities: "Stock, notes receivable and payable, and other securities",
-  inventory: "Inventory",
-  tangible_business_property: "Tangible property used in trade or business",
-  intangible_197f9: "Intangible property described in section 197(f)(9)",
-  intangible_other:
-    "Intangible property, other than intangible property described in section 197(f)(9)",
-  other: "Other property",
-};
-
 /* Part II has four rows (irs-8865-scho-face-2025::sec::face-part-ii::b01). */
 export const PART_II_ROW_COUNT = 4;
 

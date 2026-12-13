@@ -6,9 +6,6 @@
 
 import { atLeast, roundDollars, roundToPlaces, sum } from "../../../money.js";
 
-/* "$16.50 per hour from January 1, 2025, through December 31, 2025" (ca-3554-booklet-2025::sec::f-minimum-wage::b01). */
-export const CALIFORNIA_MINIMUM_WAGE_2025 = 16.5;
-
 /* "Qualified wage must exceed: $24.75" for all other qualified taxpayers, 150% of $16.50 (::e-qualified-wages::b05). */
 export const QUALIFIED_WAGE_FLOOR = 24.75;
 

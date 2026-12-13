@@ -4,11 +4,9 @@ import {
   getFormSpec,
   pendingInputs,
   readyToFile,
-  type EngineFiling,
   type EvaluatedScenario,
 } from "@openreturn/engine";
 import { z } from "zod";
-import type { Scope } from "../db/appDb";
 import { loadAndEvaluateScenario } from "../loadScenario";
 import { cadeRequestContextSchema } from "../server/requestContext";
 import { attachmentForCade } from "./attachments";
@@ -34,16 +32,6 @@ type EvaluatedFormSummary = {
     missingFactKeys: string[] | null;
   }>;
 };
-
-/* Trusts its inputs: the caller must verify filing_members membership BEFORE it calls this. */
-export async function buildCaseStateForFiling(
-  scope: Scope,
-  taxYear: number,
-  authEmail: string | null = null,
-) {
-  const filing: EngineFiling = { id: scope.filingId, taxYear };
-  return buildCaseStateForScenario(await loadAndEvaluateScenario(scope, filing, authEmail));
-}
 
 /* Null when the line is blank, never 0: a real $0 must stay distinct from blank. */
 function extractMoney(

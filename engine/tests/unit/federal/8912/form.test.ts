@@ -25,7 +25,6 @@ import { yukiriScenario as yukiri } from "../../../scenarios/synthetic/yukiri/in
 type Base = typeof varilin;
 
 const SCHOOL = makeTaxCreditBondFactKey("cascade-valley-qscb");
-const ENERGY = makeTaxCreditBondFactKey("pinecrest-qecb");
 const COOPERATIVE = makeBondTaxCreditStatementFactKey("red-river-cooperative");
 
 function factsWith(

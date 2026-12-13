@@ -201,8 +201,3 @@ export function fullYearCode(codes: readonly string[][]): string | undefined {
   const same = codes.every((month) => month.length === 1 && month[0] === first[0]);
   return first.length === 1 && same ? first[0] : undefined;
 }
-
-/* The months (index 0 is January) that hold an X. */
-export function xMonths(codes: readonly string[][]): boolean[] {
-  return codes.map((month) => month.includes(NO_COVERAGE));
-}
