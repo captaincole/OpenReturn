@@ -7,7 +7,6 @@
  */
 
 import type { K1Form } from "../../facts/index.js";
-import { sumOrBlank } from "../../money.js";
 import type { ItemType } from "./itemTypes.js";
 import {
   describeItem,
@@ -356,24 +355,6 @@ export function routeEntities(
 
 const defined = (values: Array<string | undefined>): string[] =>
   values.filter((value): value is string => value !== undefined);
-
-/*
- * The allowed items of one type, summed; undefined when there are none. By
- * default this year's items only: a loss carried from an earlier year and
- * allowed now is reported on its own (Schedule E line 28, "PYA").
- */
-export function allowedAmount(
-  routed: RoutedEntity,
-  type: ItemType,
-  fromPriorYear = false,
-): number | undefined {
-  if (routed.kind !== "routed") return undefined;
-  return sumOrBlank(
-    ...routed.allowed
-      .filter((item) => item.type === type && (item.fromPriorYear === true) === fromPriorYear)
-      .map((item) => item.amount),
-  );
-}
 
 /*
  * The entity's items that go to one route, whether or not the limits allow

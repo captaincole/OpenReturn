@@ -55,10 +55,6 @@ import {
 import { RESEARCH_LINES, type Tier } from "./rows.js";
 import { taxInputsOf, type Accessor, type Form3800Info } from "./tax.js";
 
-export type PartIIIRowLines = PartIIIColumns & { i: Cell };
-export type PartIVRowLines = PartIVColumns & { g: Cell; i: Cell };
-export type TotalColumns = Record<"d" | "e" | "f" | "g" | "h" | "i" | "j", Cell>;
-
 const RECAPTURE_GAP =
   "The amount recaptured or adjusted (column (h)) is more than the carryover left after the credit used, and a recapture above the carryover is a tax on Form 4255, which the engine does not figure.";
 

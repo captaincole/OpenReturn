@@ -15,7 +15,7 @@
  * the amount on line 37 is the credit allowed").
  */
 
-import { atLeast, prorateDollars, sum } from "../../money.js";
+import { atLeast, prorateDollars } from "../../money.js";
 import { valueOf, type Cell } from "../3800/cells.js";
 import type { Form8582CRLines } from "./lines.js";
 import {
@@ -75,7 +75,3 @@ export function allocate(
   });
   return { allowed, unallowed };
 }
-
-/* The allowed credit of a set of sources, whole dollars. */
-export const allowedOfSources = (allocation: Allocation, sources: ReadonlyArray<PassiveSource>) =>
-  sum(...sources.map((source) => allocation.allowed.get(source) ?? 0));

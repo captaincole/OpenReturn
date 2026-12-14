@@ -107,9 +107,6 @@ export function line29(
 export const line30 = (line16: number | undefined, total29: number | undefined) =>
   sum(line16) - sum(total29);
 
-/* Line 29's dotted line: each deduction it adds beyond lines 17 to 26 (line-29::b01). */
-export const ARCHER_MSA_TEXT = "Archer MSA deduction";
-
 /*
  * Line 33: line 31 less line 32. Not below 0: a negative allocated tax has no
  * meaning on lines 41, 42 and 45 (QUESTIONS.md).

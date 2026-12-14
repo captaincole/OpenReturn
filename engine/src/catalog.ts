@@ -166,7 +166,3 @@ export function buildCatalogFromFixtures(fixtures: FixtureFile[]): Catalog {
   }
   return buildCatalog({ forms, fields });
 }
-
-export function makeCatalog(payload: CatalogPayload): Catalog {
-  return buildCatalog(payload);
-}

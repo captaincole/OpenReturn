@@ -115,13 +115,6 @@ export async function lawDocIdOf(source: LawSource): Promise<string | null> {
   return docId == null ? null : asStr(docId);
 }
 
-/** The statute's document id; the eval and older callers read the Code only. */
-export async function lawDocId(): Promise<string> {
-  const docId = await lawDocIdOf("statute");
-  if (docId == null) throw new LawNotInstalledError();
-  return docId;
-}
-
 export const CITATION_HINT =
   'try 469, "469(g)(1)", 1.469-5T, "1.469-5T(a)(1)", California\'s "CA 17041(a)" or a block id';
 

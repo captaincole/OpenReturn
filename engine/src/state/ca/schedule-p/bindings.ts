@@ -7,7 +7,6 @@ import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../
 import { unsupported, type Unsupported } from "../../../types.js";
 import type { FilingStatus } from "../../../values.js";
 import { withRdpPartnerGaps } from "../schedule-rdp/rdpFiling.js";
-import { CALIFORNIA_PART_UNSUPPORTED } from "./californiaPart.js";
 import type { SchedulePFilingInfo } from "./filingInfo.js";
 import { gapIn, lastBalance } from "./gaps.js";
 import {
@@ -587,13 +586,6 @@ export const SCHEDULE_P_BINDINGS: Bindings = {
   ...(sectionA2FilmCreditRows as Bindings),
   ...(sectionCBindings as Bindings),
 };
-
-/*
- * Schedule P (540) has no field without a rule. Schedule P (540NR) reads these
- * reasons for the California part of the Part I lines it prorates
- * (californiaPart.ts); the name is the one it imports.
- */
-export const SCHEDULE_P_UNSUPPORTED = CALIFORNIA_PART_UNSUPPORTED;
 
 export function register(): void {
   defineForm<ScheduleP, SchedulePFilingInfo>("schedule-p", {
