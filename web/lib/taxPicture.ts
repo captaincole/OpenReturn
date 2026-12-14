@@ -4,6 +4,8 @@
  * Zero DB imports so unit tests run standalone under Vitest.
  */
 
+import { formatWholeDollars } from "./format";
+
 export interface StoredForm1040 {
   returnYear?: number;
   filingStatus?: string;
@@ -102,13 +104,6 @@ const FILING_STATUS_LABELS: Record<string, string> = {
   head_of_household: "Head of Household",
   qualifying_surviving_spouse: "Qualifying Surviving Spouse",
 };
-
-function fmtUsd(amount: number): string {
-  const rounded = Math.round(amount);
-  return rounded < 0
-    ? `-$${Math.abs(rounded).toLocaleString("en-US")}`
-    : `$${rounded.toLocaleString("en-US")}`;
-}
 
 function num(lines: Record<string, number | undefined> | undefined, key: string): number | null {
   const val = lines?.[key];
@@ -303,9 +298,9 @@ function buildSummaries(params: {
   const dedLabel = itemized === true ? "itemized" : itemized === false ? "standard" : "";
   const dedClause =
     deductionAmount !== null
-      ? ` You took the ${dedLabel ? `${dedLabel} ` : ""}deduction of ${fmtUsd(deductionAmount)}.`
+      ? ` You took the ${dedLabel ? `${dedLabel} ` : ""}deduction of ${formatWholeDollars(deductionAmount)}.`
       : "";
-  const financialSummary = `In ${year} you reported ${fmtUsd(agi)} in adjusted gross income${driverText ? `, ${driverText}` : ""}.${dedClause}`;
+  const financialSummary = `In ${year} you reported ${formatWholeDollars(agi)} in adjusted gross income${driverText ? `, ${driverText}` : ""}.${dedClause}`;
 
   const fedRate = rates.find((item) => item.label === "Federal");
   const caRate = rates.find((item) => item.label === "California");
@@ -317,15 +312,15 @@ function buildSummaries(params: {
         : null;
   const fedPay = params.payments.find((item) => item.label === "Federal");
   const settlement = fedPay?.appliedNextYear
-    ? ` ${fmtUsd(fedPay.appliedNextYear)} of federal overpayment was applied toward ${year + 1}.`
+    ? ` ${formatWholeDollars(fedPay.appliedNextYear)} of federal overpayment was applied toward ${year + 1}.`
     : fedPay?.refund
-      ? ` Your federal return ended with a ${fmtUsd(fedPay.refund)} refund.`
+      ? ` Your federal return ended with a ${formatWholeDollars(fedPay.refund)} refund.`
       : fedPay?.owed
-        ? ` Your federal balance due was ${fmtUsd(fedPay.owed)}.`
+        ? ` Your federal balance due was ${formatWholeDollars(fedPay.owed)}.`
         : "";
   const afterTaxClause =
     params.afterTaxIncome !== null
-      ? `, leaving roughly ${fmtUsd(params.afterTaxIncome)} after income tax`
+      ? `, leaving roughly ${formatWholeDollars(params.afterTaxIncome)} after income tax`
       : "";
   const taxSummary = rateDetail
     ? `Your ${year} effective income tax rate was ${rateDetail}${afterTaxClause}.${settlement}`
