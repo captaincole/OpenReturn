@@ -1,7 +1,7 @@
 import { evaluateScenario } from "@openreturn/engine";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { describe, expect, it } from "vitest";
-import { incomeSoFar } from "../../src/mastra/tools/incomeSoFar";
+import { incomeSoFar } from "../../src/mastra/tools/core/incomeSoFar";
 
 const madison = await loadScenario("tcb-ca-005");
 

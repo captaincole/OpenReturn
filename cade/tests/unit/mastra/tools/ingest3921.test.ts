@@ -1,6 +1,6 @@
 import { isIsoExerciseFactKey, makeIsoExerciseFactKey } from "@openreturn/engine/facts";
 import { describe, expect, it } from "vitest";
-import { keyDateOf } from "../../../../src/mastra/tools/ingest3921.js";
+import { keyDateOf } from "../../../../src/mastra/tools/ingest/ingest3921.js";
 
 describe("keyDateOf", () => {
   it("turns the form's date into the key's date", () => {

@@ -26,8 +26,8 @@ const decisions = await import("../../src/mastra/db/aiDecisions");
 const { createDocument } = await import("../../src/mastra/db/userDocuments");
 const { requestUpload } = await import("../../src/mastra/db/requestedActions");
 const { getAppDb } = await import("../../src/mastra/db/appDb");
-const { attachDocument } = await import("../../src/mastra/tools/attachDocument");
-const { getCaseState } = await import("../../src/mastra/tools/caseState");
+const { attachDocument } = await import("../../src/mastra/tools/core/attachDocument");
+const { getCaseState } = await import("../../src/mastra/tools/core/caseState");
 
 const base = await loadScenario("tcb-us-008");
 const YEAR = base.taxYear;

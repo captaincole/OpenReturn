@@ -1,4 +1,4 @@
-import { ingestW2G } from "../tools/ingestW2G";
+import { ingestW2G } from "../tools/ingest/ingestW2G";
 import { topicSkill } from "./topicSkill";
 
 export const gamblingSkill = topicSkill({

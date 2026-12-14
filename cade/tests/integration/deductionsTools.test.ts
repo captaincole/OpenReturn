@@ -16,9 +16,10 @@ process.env.DECISION_REVIEW = "off";
 const filings = await import("../../src/mastra/db/filings");
 const taxFacts = await import("../../src/mastra/db/taxFacts");
 const decisions = await import("../../src/mastra/db/aiDecisions");
-const tools = await import("../../src/mastra/tools/deductions");
-const { requestDocumentUploadFor } = await import("../../src/mastra/tools/requestDocument");
-const { dismissRequestedAction } = await import("../../src/mastra/tools/dismissRequestedAction");
+const tools = await import("../../src/mastra/tools/deductions/deductions");
+const { requestDocumentUploadFor } = await import("../../src/mastra/tools/core/requestDocument");
+const { dismissRequestedAction } =
+  await import("../../src/mastra/tools/core/dismissRequestedAction");
 const { getAppDb } = await import("../../src/mastra/db/appDb");
 const { ITEMIZE_KEY, SCHEDULE_A_KEY } = await import("../../src/mastra/deductions/closing");
 

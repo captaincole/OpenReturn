@@ -6,8 +6,8 @@ import {
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CadeRequestContext } from "../../../../src/mastra/server/requestContext";
-import { ingest1099R } from "../../../../src/mastra/tools/ingest1099R.js";
-import { slugify } from "../../../../src/mastra/tools/ingestShared.js";
+import { ingest1099R } from "../../../../src/mastra/tools/ingest/ingest1099R.js";
+import { slugify } from "../../../../src/mastra/tools/ingest/ingestShared.js";
 
 /* The rows the tool writes, in place of app.db. */
 const written: Array<{ category: string; key: string; value: unknown }> = [];

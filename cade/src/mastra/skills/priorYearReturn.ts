@@ -1,4 +1,4 @@
-import { confirmPriorYearCarryforward, getPriorYearSummary } from "../tools/priorYearTools";
+import { confirmPriorYearCarryforward, getPriorYearSummary } from "../tools/ingest/priorYearTools";
 import { topicSkill } from "./topicSkill";
 
 export const priorYearReturnSkill = topicSkill({

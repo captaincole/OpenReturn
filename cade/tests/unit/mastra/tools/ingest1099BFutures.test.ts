@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   section1256StatementFact,
   type Ingest1099BFuturesInput,
-} from "../../../../src/mastra/tools/ingest1099BFutures.js";
+} from "../../../../src/mastra/tools/ingest/ingest1099BFutures.js";
 
 /* What Cade passes after reading each of hollis's made 1099-Bs (docs/01 and docs/02). */
 const ridgelineCall: Ingest1099BFuturesInput = {

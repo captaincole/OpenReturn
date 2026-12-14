@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { energyInvoiceSlug } from "../../../../src/mastra/tools/ingestEnergyInvoice.js";
+import { energyInvoiceSlug } from "../../../../src/mastra/tools/ingest/ingestEnergyInvoice.js";
 
 describe("energyInvoiceSlug", () => {
   it.each([

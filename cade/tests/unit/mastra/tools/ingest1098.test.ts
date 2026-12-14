@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { form1098Line8a } from "../../../../src/mastra/tools/ingest1098.js";
+import { form1098Line8a } from "../../../../src/mastra/tools/ingest/ingest1098.js";
 
 describe("form1098Line8a", () => {
   it("records the interest alone when the 1098 reports no points", () => {

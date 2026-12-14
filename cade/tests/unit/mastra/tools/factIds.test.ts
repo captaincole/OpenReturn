@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { default1099GFormId } from "../../../../src/mastra/tools/ingest1099G.js";
-import { default1099KFormId } from "../../../../src/mastra/tools/ingest1099K.js";
-import { default1099NecFormId } from "../../../../src/mastra/tools/ingest1099Nec.js";
-import { defaultWinId } from "../../../../src/mastra/tools/ingestW2G.js";
-import { businessIdCandidates } from "../../../../src/mastra/tools/recordBusiness.js";
+import { businessIdCandidates } from "../../../../src/mastra/tools/entities/recordBusiness.js";
+import { default1099GFormId } from "../../../../src/mastra/tools/ingest/ingest1099G.js";
+import { default1099KFormId } from "../../../../src/mastra/tools/ingest/ingest1099K.js";
+import { default1099NecFormId } from "../../../../src/mastra/tools/ingest/ingest1099Nec.js";
+import { defaultWinId } from "../../../../src/mastra/tools/ingest/ingestW2G.js";
 
 describe("defaultWinId", () => {
   it("gives two wins from one payer two ids", () => {

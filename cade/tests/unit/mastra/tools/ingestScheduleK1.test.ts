@@ -29,8 +29,8 @@ vi.mock("../../../../src/mastra/db/taxFacts", () => ({
 }));
 
 const { boxCodeOf, boxLabelOf, ingestScheduleK1 } =
-  await import("../../../../src/mastra/tools/ingestScheduleK1");
-const { recordK1Holding } = await import("../../../../src/mastra/tools/recordK1Holding");
+  await import("../../../../src/mastra/tools/ingest/ingestScheduleK1");
+const { recordK1Holding } = await import("../../../../src/mastra/tools/entities/recordK1Holding");
 
 const context = {
   requestContext: new RequestContext<CadeRequestContext>([

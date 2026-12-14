@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   mortgageCreditCertificateFact,
   type MortgageCreditCertificateInput,
-} from "../../../../src/mastra/tools/ingestMortgageCreditCertificate.js";
+} from "../../../../src/mastra/tools/ingest/ingestMortgageCreditCertificate.js";
 
 /* What Cade reads off the certificate, and the two amounts he gets elsewhere. */
 const input = (mcc: MortgageCreditCertificateFactValue): MortgageCreditCertificateInput => ({

@@ -8,7 +8,7 @@ import {
   distributionIdOf,
   form1099SAFact,
   type Form1099SAInput,
-} from "../../../../src/mastra/tools/ingest1099SA.js";
+} from "../../../../src/mastra/tools/ingest/ingest1099SA.js";
 
 /* What Cade reads off the printed form, with the slug and the id he picks. */
 const printed = (

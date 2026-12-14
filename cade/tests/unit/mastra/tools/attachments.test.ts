@@ -7,7 +7,7 @@ import {
   attachmentForWeb,
   attachmentLinks,
   handOffAttachments,
-} from "../../../../src/mastra/tools/attachments";
+} from "../../../../src/mastra/tools/core/attachments";
 
 const waiting: RequiredAttachment = {
   key: "attachment.schedule-c.inventory-change-explanation.shop",

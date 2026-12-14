@@ -77,7 +77,7 @@ model.
 
 - **5a. Fact kind.** The row shape and key rules, in
   `engine/src/facts/kinds/`, exported from `facts/index.ts`.
-- **5b. Ingest tool.** A typed tool in `src/mastra/tools/` (see
+- **5b. Ingest tool.** A typed tool in `src/mastra/tools/ingest/` (see
   `ingest1099R.ts`) that writes the facts.
 - **5c. Cade.** Register the tool in `agents/cade.ts`. Tell Cade when to
   call it in `cade.instructions.ts`.

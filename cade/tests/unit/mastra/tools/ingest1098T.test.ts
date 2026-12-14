@@ -1,7 +1,10 @@
 import { isForm1098TFactKey, type Form1098TFactValue } from "@openreturn/engine/facts";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { describe, expect, it } from "vitest";
-import { form1098TFact, type Form1098TInput } from "../../../../src/mastra/tools/ingest1098T.js";
+import {
+  form1098TFact,
+  type Form1098TInput,
+} from "../../../../src/mastra/tools/ingest/ingest1098T.js";
 
 /* What Cade reads off the printed form: the boxes, the names, and the slugs he picks. */
 const printed = (

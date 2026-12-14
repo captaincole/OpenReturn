@@ -1,5 +1,5 @@
-import { ingestHouseholdW2 } from "../tools/ingestHouseholdW2";
-import { ingestW2 } from "../tools/ingestW2";
+import { ingestHouseholdW2 } from "../tools/ingest/ingestHouseholdW2";
+import { ingestW2 } from "../tools/ingest/ingestW2";
 import { topicSkill } from "./topicSkill";
 
 export const w2Skill = topicSkill({
