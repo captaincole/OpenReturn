@@ -1,19 +1,11 @@
 "use client";
 
-import { briefValue, humanizeKey } from "@/lib/format";
+import { briefValue, formatWholeDollars, humanizeKey } from "@/lib/format";
 import {
   formatFormCode,
   type CarryforwardCandidate,
   type PriorYearWorkpaper,
 } from "@/lib/priorYear";
-
-export function formatSignedDollars(value: number | null): string {
-  if (value === null) return "—";
-  const rounded = Math.round(value);
-  return rounded < 0
-    ? `-$${Math.abs(rounded).toLocaleString("en-US")}`
-    : `$${rounded.toLocaleString("en-US")}`;
-}
 
 function CandidateBadge({ status }: { status: CarryforwardCandidate["status"] }) {
   if (status === "matches_current") {
@@ -131,7 +123,7 @@ export function WorkpaperDetails({ workpaper }: { workpaper: PriorYearWorkpaper 
                   <span className="text-ink-muted">Line {row.line}</span> · {row.label}
                 </span>
                 <span className="font-medium text-ink-primary tabular-nums">
-                  {formatSignedDollars(row.amount)}
+                  {formatWholeDollars(row.amount)}
                 </span>
               </div>
             ))}

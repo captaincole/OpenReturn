@@ -1,5 +1,7 @@
+import { formatCompactDollars, formatPlusMinusDollars, formatWholeDollars } from "@/lib/format";
 import type { TaxPictureData } from "@/lib/taxPicture";
 import { LockOverlay } from "./Lock";
+import { PictureChartCard } from "./PictureChartCard";
 import { Section } from "./Section";
 import { TaxPictureLive } from "./TaxPictureLive";
 
@@ -45,15 +47,15 @@ export function TaxPictureSection({
   return (
     <Section title="Your tax picture">
       <div className="relative grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ChartCard
+        <PictureChartCard
           title="Income"
           subtitle="Wages + investment income, last 5 years"
-          value={fmtCurrencyFull(INCOME[INCOME.length - 1].value)}
+          value={formatWholeDollars(INCOME[INCOME.length - 1].value)}
           valueLabel="2025 (in progress)"
         >
-          <BarChart data={INCOME} colorClass="fill-accent" valueFormatter={fmtCurrencyShort} />
-        </ChartCard>
-        <ChartCard
+          <BarChart data={INCOME} colorClass="fill-accent" valueFormatter={formatCompactDollars} />
+        </PictureChartCard>
+        <PictureChartCard
           title="Effective tax rate"
           subtitle="Federal, after deductions"
           value={`${EFFECTIVE_RATE[EFFECTIVE_RATE.length - 1].value.toFixed(1)}%`}
@@ -64,60 +66,28 @@ export function TaxPictureSection({
             valueFormatter={(pct) => `${pct.toFixed(1)}%`}
             domain={[20, 26]}
           />
-        </ChartCard>
-        <ChartCard
+        </PictureChartCard>
+        <PictureChartCard
           title="Federal refund / owed"
           subtitle="What came back or went out"
           value="Pending"
           valueLabel="2025 (calculating)"
         >
-          <DivergentBarChart data={REFUND} valueFormatter={fmtSigned} />
-        </ChartCard>
-        <ChartCard
+          <DivergentBarChart data={REFUND} valueFormatter={formatPlusMinusDollars} />
+        </PictureChartCard>
+        <PictureChartCard
           title="Charitable giving"
           subtitle="Cash + non-cash donations"
-          value={fmtCurrencyFull(CHARITABLE[CHARITABLE.length - 1].value)}
+          value={formatWholeDollars(CHARITABLE[CHARITABLE.length - 1].value)}
           valueLabel="2025 year-to-date"
         >
-          <BarChart data={CHARITABLE} colorClass="fill-ok" valueFormatter={fmtCurrencyShort} />
-        </ChartCard>
+          <BarChart data={CHARITABLE} colorClass="fill-ok" valueFormatter={formatCompactDollars} />
+        </PictureChartCard>
         {locked && (
           <LockOverlay text="Upload last year's return or file your first return to unlock" />
         )}
       </div>
     </Section>
-  );
-}
-
-function ChartCard({
-  title,
-  subtitle,
-  value,
-  valueLabel,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  value: string;
-  valueLabel: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="card p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="text-[11px] tracking-[0.18em] text-ink-muted uppercase">{title}</div>
-          <div className="mt-1 text-[13px] text-ink-secondary">{subtitle}</div>
-        </div>
-        <div className="shrink-0 text-right">
-          <div className="text-2xl font-semibold tracking-tight text-ink-primary tabular-nums">
-            {value}
-          </div>
-          <div className="mt-0.5 text-[11px] text-ink-muted">{valueLabel}</div>
-        </div>
-      </div>
-      <div className="mt-6">{children}</div>
-    </div>
   );
 }
 
@@ -338,17 +308,4 @@ function DivergentBarChart({
       })}
     </svg>
   );
-}
-
-function fmtCurrencyFull(amount: number): string {
-  return `$${amount.toLocaleString()}`;
-}
-function fmtCurrencyShort(amount: number): string {
-  if (Math.abs(amount) >= 1000) return `$${(amount / 1000).toFixed(0)}k`;
-  return `$${amount}`;
-}
-function fmtSigned(amount: number): string {
-  if (amount > 0) return `+$${amount.toLocaleString()}`;
-  if (amount < 0) return `-$${Math.abs(amount).toLocaleString()}`;
-  return "$0";
 }
