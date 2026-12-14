@@ -5,7 +5,7 @@ import {
   CleanVehicleReportSchema,
   cleanVehicleFactOf,
   isoDateOf,
-} from "../../../../src/mastra/tools/ingestCleanVehicleReport.js";
+} from "../../../../src/mastra/tools/ingest/ingestCleanVehicleReport.js";
 
 const birgitte = await loadScenario("birgitte");
 const elayne = await loadScenario("elayne");

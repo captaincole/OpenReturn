@@ -1,7 +1,7 @@
 import { makeDependentCareProviderFactKey } from "@openreturn/engine/facts";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { describe, expect, it } from "vitest";
-import { careProviderFact } from "../../../../src/mastra/tools/ingestCareProviderStatement.js";
+import { careProviderFact } from "../../../../src/mastra/tools/ingest/ingestCareProviderStatement.js";
 
 const FRESNO = { city: "Fresno", state: "CA" };
 

@@ -4,7 +4,7 @@
  * same category, so one table by kind covers every amount the engine asks for.
  */
 
-import type { CATEGORIES } from "../tools/taxFacts";
+import type { CATEGORIES } from "../tools/core/taxFacts";
 
 export type Category = (typeof CATEGORIES)[number];
 

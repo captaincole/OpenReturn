@@ -1,4 +1,4 @@
-import { ingestCleanVehicleReport } from "../tools/ingestCleanVehicleReport";
+import { ingestCleanVehicleReport } from "../tools/ingest/ingestCleanVehicleReport";
 import { topicSkill } from "./topicSkill";
 
 export const cleanVehicleReportSkill = topicSkill({

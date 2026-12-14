@@ -2,7 +2,7 @@
  * The boxes of a child's Form 1099-INT and Form 1099-DIV, from the child's
  * investment income fact (Form 8814, FTB 3803), for a child with one form of
  * each. The fact holds the sums Cade's ingest tools add up from the boxes
- * (cade/src/mastra/tools/ingestChild1099.ts); these are the inverse.
+ * (cade/src/mastra/tools/entities/ingestChild1099.ts); these are the inverse.
  */
 
 import type {

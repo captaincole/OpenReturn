@@ -1,4 +1,4 @@
-import { recordRental } from "../tools/recordRental";
+import { recordRental } from "../tools/entities/recordRental";
 import { topicSkill } from "./topicSkill";
 
 export const rentalSkill = topicSkill({

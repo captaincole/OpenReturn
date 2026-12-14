@@ -3,7 +3,7 @@ import {
   makeStudentLoanInterestFactKey,
 } from "@openreturn/engine/facts";
 import { describe, expect, it } from "vitest";
-import { studentLoanSlug } from "../../../../src/mastra/tools/ingest1098E.js";
+import { studentLoanSlug } from "../../../../src/mastra/tools/ingest/ingest1098E.js";
 
 const key = (lender: string, owner: "taxpayer" | "spouse") =>
   makeStudentLoanInterestFactKey(studentLoanSlug(lender, owner));

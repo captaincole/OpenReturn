@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { topicSkills } from "../../../../src/mastra/skills";
 import { creditQuestionsSkill } from "../../../../src/mastra/skills/creditQuestions";
 import { form1099RSkill } from "../../../../src/mastra/skills/form1099R";
-import { ingestTools } from "../../../../src/mastra/tools/ingestTools";
+import { ingestTools } from "../../../../src/mastra/tools/ingest/ingestTools";
 
 const toolIdsOf = (tools: Record<string, { id: string }>) =>
   Object.values(tools).map((tool) => tool.id);

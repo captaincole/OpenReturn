@@ -1,6 +1,6 @@
 import { makeSocialSecurityFactKey } from "@openreturn/engine/facts";
 import { describe, expect, it } from "vitest";
-import { ssaSlug } from "../../../../src/mastra/tools/ingestSsa1099.js";
+import { ssaSlug } from "../../../../src/mastra/tools/ingest/ingestSsa1099.js";
 
 describe("ssaSlug", () => {
   it("keeps the taxpayer's SSA-1099 on the key it always had", () => {

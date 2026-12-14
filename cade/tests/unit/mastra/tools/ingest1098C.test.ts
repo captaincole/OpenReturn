@@ -5,7 +5,7 @@ import {
   vehicleDescription,
   vehicleGiftFrom,
   type Form1098CInput,
-} from "../../../../src/mastra/tools/ingest1098C.js";
+} from "../../../../src/mastra/tools/ingest/ingest1098C.js";
 
 /* The boxes of the sample form (engine/tests/scenarios/documents/samples/1098-c-valley-wheels.pdf). */
 const FORM: Form1098CInput = {

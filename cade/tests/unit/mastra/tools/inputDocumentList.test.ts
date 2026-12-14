@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ingestTools } from "../../../../src/mastra/tools/ingestTools";
+import { ingestTools } from "../../../../src/mastra/tools/ingest/ingestTools";
 
 /*
  * The README says how many kinds of input document Cade reads. The count comes

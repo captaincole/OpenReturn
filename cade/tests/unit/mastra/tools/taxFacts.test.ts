@@ -1,7 +1,7 @@
 import { RequestContext } from "@mastra/core/request-context";
 import { describe, expect, it, vi } from "vitest";
 import type { CadeRequestContext } from "../../../../src/mastra/server/requestContext";
-import { MAX_FACTS_PER_CALL, recordTaxFacts } from "../../../../src/mastra/tools/taxFacts";
+import { MAX_FACTS_PER_CALL, recordTaxFacts } from "../../../../src/mastra/tools/core/taxFacts";
 
 /* The call must stop before any DB access: the filing lookup is a stub. */
 vi.mock("../../../../src/mastra/db/filings", () => ({
