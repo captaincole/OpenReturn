@@ -1,4 +1,7 @@
-// Local models vary run to run, so the full tier runs them several times; a cloud model runs once.
+/*
+ * Local models vary run to run, so the full tier runs them five times. A cloud model runs twice
+ * there: a case it fails both times points at the system (a label, a tool, a prompt), not at chance.
+ */
 export interface EvalModel {
   label: string;
   id: string;
@@ -8,12 +11,21 @@ export interface EvalModel {
 
 /*
  * lite: one run of Haiku and the 31b on the second machine (whichever is configured);
- *       the check after a change. full: every configured model, five runs each; it takes
- *       hours, so its local models run on a second machine.
+ *       the check after a change. full: every configured model, five runs each (two for a
+ *       cloud model); it takes hours, so its local models run on a second machine.
  */
 export type Tier = "lite" | "full";
 
 const RUNS: Record<Tier, number> = { lite: 1, full: 5 };
+const CLOUD_RUNS: Record<Tier, number> = { lite: 1, full: 2 };
+
+/*
+ * Every eval asks a local model for the same reasoning effort, so a score does not depend on a
+ * server's default. Medium, not low: on a tax return accuracy counts more than speed, and a
+ * lower effort is a later optimization. A cloud model keeps its own default.
+ */
+export const EVAL_REASONING = "medium";
+export const REASONING_NOTE = `Local models run with reasoning effort \`${EVAL_REASONING}\`.`;
 
 // MLX-only tags (-mlx, -nvfp4) do not run on a CUDA machine; use the GGUF tags.
 const PC = process.env.EVAL_PC_OLLAMA_URL;
@@ -21,14 +33,11 @@ const HAIKU = "anthropic/claude-haiku-5-5";
 
 const ALL_MODELS: Omit<EvalModel, "runs">[] = [
   { label: "Haiku 5.5", id: HAIKU },
-  /* On CUDA the plain tags resolve to Q4_K_M. */
+  /* On CUDA the plain tag `gemma4:31b` resolves to Q4_K_M. */
   { label: "Gemma 4 26b QAT (4090)", id: "ollama/gemma4:26b-a4b-it-qat", url: PC },
-  { label: "Gemma 4 26b Q4_K_M (4090)", id: "ollama/gemma4:26b", url: PC },
-  { label: "Gemma 4 26b MTP (4090)", id: "ollama/gemma4:26b-a4b-it-mtp-q4_K_M", url: PC },
   { label: "Gemma 4 31b Q4_K_M (4090)", id: "ollama/gemma4:31b", url: PC },
-  { label: "Gemma 4 31b QAT (4090)", id: "ollama/gemma4:31b-it-qat", url: PC },
-  { label: "Gemma 4 e4b (4090)", id: "ollama/gemma4:e4b", url: PC },
-  { label: "Gemma 4 e2b (4090)", id: "ollama/gemma4:e2b", url: PC },
+  /* 37 GB: larger than the 4090's memory, so part of it runs from system memory. */
+  { label: "Qwen 4 35b-a3b 128k (4090)", id: "ollama/qwen4:35b-a3b-128k", url: PC },
 ];
 
 const configured = (model: Omit<EvalModel, "runs">) =>
@@ -75,7 +84,10 @@ export function modelsFromArgs(argv: string[]): EvalModel[] {
     ? MODELS.filter((model) => ids.includes(model.id))
     : MODELS.filter((model) => tier === "full" || isLite(model));
   if (!picked.length) throw new Error(NONE);
-  return picked.map((model) => ({ ...model, runs: model.url ? (runsOverride ?? RUNS[tier]) : 1 }));
+  return picked.map((model) => ({
+    ...model,
+    runs: model.url ? (runsOverride ?? RUNS[tier]) : CLOUD_RUNS[tier],
+  }));
 }
 
 /*
@@ -85,4 +97,5 @@ export function modelsFromArgs(argv: string[]): EvalModel[] {
 export function useModel(role: "CADE" | "JUDGE", model: EvalModel): void {
   process.env[`${role}_MODEL`] = model.id;
   process.env[`${role}_MODEL_URL`] = model.url ?? "";
+  process.env[`${role}_MODEL_REASONING`] = model.url ? EVAL_REASONING : "";
 }

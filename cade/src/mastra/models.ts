@@ -4,6 +4,9 @@ import type { MastraModelConfig } from "@mastra/core/llm";
  * CADE_MODEL ("provider/model") is required. CADE_MODEL_URL points it at an OpenAI-compatible
  * endpoint, with CADE_MODEL_API_KEY as its bearer token. No in-code defaults on purpose:
  * the operator chooses which model reads tax data. The judges are Canon's models.
+ * CADE_MODEL_REASONING (low, medium, high or none) is the reasoning effort that a
+ * one-call judge of Cade's sends to an OpenAI-compatible server; with nothing set it
+ * sends nothing, and the server's default applies.
  */
 
 export type ModelRole = "cade";
@@ -39,4 +42,12 @@ export function modelFor(role: ModelRole): MastraModelConfig {
     };
   }
   return id as `${string}/${string}`;
+}
+
+/* Read at call time: an eval sets the level for each model it runs. */
+export function reasoningOptions(role: ModelRole): {
+  openaiCompatible?: { reasoningEffort: string };
+} {
+  const effort = process.env[`${role.toUpperCase()}_MODEL_REASONING`];
+  return effort ? { openaiCompatible: { reasoningEffort: effort } } : {};
 }
