@@ -1,5 +1,5 @@
-import { recordChildInvestmentAnswers } from "../tools/ingestChild1099";
-import { recordDependent } from "../tools/recordDependent";
+import { recordChildInvestmentAnswers } from "../tools/entities/ingestChild1099";
+import { recordDependent } from "../tools/entities/recordDependent";
 import { topicSkill } from "./topicSkill";
 
 export const dependentsSkill = topicSkill({

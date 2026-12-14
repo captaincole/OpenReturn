@@ -12,7 +12,10 @@ import { PdfAttachmentRasterizer } from "../../src/mastra/agents/pdfAttachments"
 import { listFacts } from "../../src/mastra/db/taxFacts";
 import { modelFor } from "../../src/mastra/models";
 import { topicSkillList } from "../../src/mastra/skills";
-import { INGEST_MAX_OUTPUT_TOKENS, ingestToolLoader } from "../../src/mastra/tools/ingestTools";
+import {
+  INGEST_MAX_OUTPUT_TOKENS,
+  ingestToolLoader,
+} from "../../src/mastra/tools/ingest/ingestTools";
 import {
   modelsFromArgs,
   reasoningOptions,

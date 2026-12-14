@@ -127,9 +127,7 @@ function evaluate(facts: TaxFactRow[] = base.facts, extra: AIDecisionRow[] = [])
 const preschool = factOf(PRESCHOOL).value as DependentCareProviderFactValue;
 const sitter = factOf(SITTER).value as DependentCareProviderFactValue;
 const mateoCare = factOf(MATEO).value as DependentCareQualifyingPersonFactValue;
-const inesCare = factOf(INES).value as DependentCareQualifyingPersonFactValue;
 const mateoDep = factOf(MATEO_DEP).value as DependentFactValue;
-const inesDep = factOf(INES_DEP).value as DependentFactValue;
 const orchard = factOf(ORCHARD_W2).value as W2FactValue;
 const library = factOf(LIBRARY_W2).value as W2FactValue;
 

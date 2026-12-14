@@ -1,4 +1,4 @@
-import { ingestCareProviderStatement } from "../tools/ingestCareProviderStatement";
+import { ingestCareProviderStatement } from "../tools/ingest/ingestCareProviderStatement";
 import { topicSkill } from "./topicSkill";
 
 export const careProviderStatementSkill = topicSkill({

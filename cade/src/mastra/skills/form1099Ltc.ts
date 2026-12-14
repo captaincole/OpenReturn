@@ -1,5 +1,5 @@
 import { LTC_KEYS } from "@openreturn/engine/facts";
-import { ingest1099Ltc } from "../tools/ingest1099Ltc";
+import { ingest1099Ltc } from "../tools/ingest/ingest1099Ltc";
 import { topicSkill } from "./topicSkill";
 
 export const form1099LtcSkill = topicSkill({

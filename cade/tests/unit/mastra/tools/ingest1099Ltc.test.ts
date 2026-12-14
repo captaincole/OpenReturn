@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   form1099LtcFact,
   type Form1099LtcInput,
-} from "../../../../src/mastra/tools/ingest1099Ltc.js";
+} from "../../../../src/mastra/tools/ingest/ingest1099Ltc.js";
 
 /* What Cade reads off the printed form, with the slug and the id he picks. */
 const printed = (

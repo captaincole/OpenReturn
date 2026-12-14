@@ -1,5 +1,5 @@
-import { ingestScheduleK1 } from "../tools/ingestScheduleK1";
-import { recordK1Holding } from "../tools/recordK1Holding";
+import { recordK1Holding } from "../tools/entities/recordK1Holding";
+import { ingestScheduleK1 } from "../tools/ingest/ingestScheduleK1";
 import { topicSkill } from "./topicSkill";
 
 export const scheduleK1Skill = topicSkill({

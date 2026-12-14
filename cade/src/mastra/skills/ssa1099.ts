@@ -1,4 +1,4 @@
-import { ingestSsa1099 } from "../tools/ingestSsa1099";
+import { ingestSsa1099 } from "../tools/ingest/ingestSsa1099";
 import { topicSkill } from "./topicSkill";
 
 export const ssa1099Skill = topicSkill({

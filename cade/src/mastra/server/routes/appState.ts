@@ -9,9 +9,9 @@ import { listDocuments, uploadsById, type UserDocumentRow } from "../../db/userD
 import { deductionsView } from "../../deductions/state";
 import { loadAndEvaluateScenario } from "../../loadScenario";
 import { mainThreadId } from "../../threads";
-import { attachedDocumentIds, attachmentForWeb } from "../../tools/attachments";
-import { buildCaseStateForScenario } from "../../tools/caseState";
-import { incomeSoFar } from "../../tools/incomeSoFar";
+import { attachedDocumentIds, attachmentForWeb } from "../../tools/core/attachments";
+import { buildCaseStateForScenario } from "../../tools/core/caseState";
+import { incomeSoFar } from "../../tools/core/incomeSoFar";
 import { DEMO_TAX_YEAR } from "../demoSession";
 import { REQUEST_CONTEXT_KEYS } from "../requestContext";
 

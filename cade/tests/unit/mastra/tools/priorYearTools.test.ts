@@ -17,7 +17,7 @@ const { createPriorYearRun, completePriorYearRun } =
   await import("../../../../src/mastra/db/priorYearIngestRuns");
 const { listFacts, recordFacts } = await import("../../../../src/mastra/db/taxFacts");
 const { confirmPriorYearCarryforward, getPriorYearSummary } =
-  await import("../../../../src/mastra/tools/priorYearTools");
+  await import("../../../../src/mastra/tools/ingest/priorYearTools");
 
 const USER_ID = "user-prior-year-test";
 const context = {

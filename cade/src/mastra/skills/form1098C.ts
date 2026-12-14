@@ -1,4 +1,4 @@
-import { ingest1098C } from "../tools/ingest1098C";
+import { ingest1098C } from "../tools/ingest/ingest1098C";
 import { topicSkill } from "./topicSkill";
 
 export const form1098CSkill = topicSkill({

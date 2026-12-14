@@ -1,6 +1,6 @@
-import { ingest1099K } from "../tools/ingest1099K";
-import { ingest1099Nec } from "../tools/ingest1099Nec";
-import { recordBusiness } from "../tools/recordBusiness";
+import { recordBusiness } from "../tools/entities/recordBusiness";
+import { ingest1099K } from "../tools/ingest/ingest1099K";
+import { ingest1099Nec } from "../tools/ingest/ingest1099Nec";
 import { topicSkill } from "./topicSkill";
 
 export const selfEmploymentSkill = topicSkill({

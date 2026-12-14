@@ -27,9 +27,6 @@ export const REFERENCE_YEAR_MONTH = `${TAX_YEAR_END.year}${TAX_YEAR_END.month}`;
 /* Line 6c, characters 9 to 12: "a counting number in sequential order starting with "0001"". */
 export const REFERENCE_COUNTER_DIGITS = 4;
 
-/* Line 6c PDF widget limit and instructions max length. */
-export const REFERENCE_ID_MAX_LENGTH = 12;
-
 /*
  * Line 6c: "The reference ID number must be alphanumeric (defined below) and
  * no special characters or spaces are permitted" (irs-7204-inst-2025::sec::line-6c::b01, b02),

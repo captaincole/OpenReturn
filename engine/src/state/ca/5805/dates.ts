@@ -55,9 +55,6 @@ export const CA_DAYS_IN_YEAR = 365;
 /* Worksheet II line 12 and Part II line 12 count no day after April 15, 2026. */
 export const CA_PENALTY_END_2025 = knownDay("2026-04-15");
 
-/* General Information I: a return filed and paid before February 1, 2026 replaces the 4th installment. */
-export const EARLY_RETURN_LAST_DAY = knownDay("2026-01-31");
-
 /* Part II line 11: "Multiply line 10 by .05028767" (ca-5805-face-2025::sec::face-part-ii::b02). */
 export const SHORT_METHOD_FACTOR = 0.05028767;
 

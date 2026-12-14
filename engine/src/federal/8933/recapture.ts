@@ -16,8 +16,6 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import { sameTin } from "./cells.js";
 
 export const TAX_YEAR = 2025;
-/* Rows A to C: the 1st, 2nd and 3rd previous tax years. */
-export const LOOK_BACK_YEARS = 3;
 
 export interface RecapturePartII {
   /* Line 5: "Subtract line 1 from line 3. If greater than zero, a recapture event has occurred". */

@@ -1,5 +1,5 @@
-import { ingest1099B } from "../tools/ingest1099B";
-import { ingest1099Div, ingest1099Int, ingest1099Misc } from "../tools/ingest1099Forms";
+import { ingest1099B } from "../tools/ingest/ingest1099B";
+import { ingest1099Div, ingest1099Int, ingest1099Misc } from "../tools/ingest/ingest1099Forms";
 import { topicSkill } from "./topicSkill";
 
 export const brokerage1099Skill = topicSkill({

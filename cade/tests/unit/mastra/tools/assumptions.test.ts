@@ -2,8 +2,8 @@ import { RequestContext } from "@mastra/core/request-context";
 import { ASSUMABLE_KEYS } from "@openreturn/engine";
 import { describe, expect, it, vi } from "vitest";
 import type { CadeRequestContext } from "../../../../src/mastra/server/requestContext";
-import { recordAssumptions } from "../../../../src/mastra/tools/assumptions";
-import { MAX_FACTS_PER_CALL } from "../../../../src/mastra/tools/taxFacts";
+import { recordAssumptions } from "../../../../src/mastra/tools/core/assumptions";
+import { MAX_FACTS_PER_CALL } from "../../../../src/mastra/tools/core/taxFacts";
 
 /* The call must stop before any DB access: the filing lookup is a stub. */
 vi.mock("../../../../src/mastra/db/filings", () => ({

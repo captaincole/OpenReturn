@@ -16,8 +16,8 @@ import { listFacts } from "../../src/mastra/db/taxFacts";
 import { LIFE_QUESTION_IDS } from "../../src/mastra/deductions/lifeQuestions";
 import { namedDecisionKey, NOTHING_ELSE_KEY } from "../../src/mastra/deductions/openDoor";
 import { modelFor } from "../../src/mastra/models";
-import { deductionsTools } from "../../src/mastra/tools/deductionsTools";
-import { INGEST_MAX_OUTPUT_TOKENS } from "../../src/mastra/tools/ingestTools";
+import { deductionsTools } from "../../src/mastra/tools/deductions/deductionsTools";
+import { INGEST_MAX_OUTPUT_TOKENS } from "../../src/mastra/tools/ingest/ingestTools";
 import {
   modelsFromArgs,
   reasoningOptions,

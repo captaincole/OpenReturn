@@ -134,10 +134,6 @@ export interface EvaluatedForm<F extends BaseFormField = AnyFormField> {
   fields: F[];
 }
 
-export type FormEvaluator<F extends BaseFormField = AnyFormField> = (
-  ctx: DerivationContext,
-) => EvaluatedForm<F>;
-
 /* Foreign-currency income reads in dollars, kept to the cent (incomeInDollars.ts). */
 export function makeFactsView(recorded: TaxFactRow[]): FactsView {
   const rows = incomeInDollars(recorded).facts;

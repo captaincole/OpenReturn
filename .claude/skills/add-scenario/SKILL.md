@@ -24,7 +24,7 @@ Run `create-input-documents <scenario>`. It sorts the inputs into documents and 
 
 ## 3. Turn documents and answers into facts
 
-1. For each document, find its fact kind in `engine/src/facts/kinds/`. A box the return needs and the kind lacks is added to the kind, to Cade's ingest tool schema (`cade/src/mastra/tools/`) and to Cade's instructions where he must ask for it. A new document type gets a new kind and tool (`docs/adding-a-scenario.md`, step 5a–5c).
+1. For each document, find its fact kind in `engine/src/facts/kinds/`. A box the return needs and the kind lacks is added to the kind, to Cade's ingest tool schema (`cade/src/mastra/tools/ingest/`) and to Cade's instructions where he must ask for it. A new document type gets a new kind and tool (`docs/adding-a-scenario.md`, step 5a–5c).
 2. For each answer, find the fact key or decision key the engine reads (the resolvers' `missingInputs`). An answer with no key gets one, next to the facts it belongs with, and goes in `missingInputs` of the form that reads it, so Cade asks for it.
 3. Facts hold what the documents print, even when the key disagrees. Note each disagreement in the README.
 

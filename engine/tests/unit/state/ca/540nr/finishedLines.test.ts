@@ -71,7 +71,6 @@ function evaluate(facts: Record<string, unknown> = {}, decisions: Record<string,
   return { result, value, gap, pending: pendingInputs(result) };
 }
 
-const HOUSEHOLD = { jointCustodyHeadOfHousehold: true, seniorHeadOfHousehold: true };
 const RECORD = base.facts.find((fact) => fact.key === CA_RENTERS_CREDIT_KEY)!.value as Record<
   string,
   unknown

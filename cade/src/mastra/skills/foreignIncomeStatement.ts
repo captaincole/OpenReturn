@@ -1,4 +1,4 @@
-import { ingestForeignIncomeStatement } from "../tools/ingestForeignIncomeStatement";
+import { ingestForeignIncomeStatement } from "../tools/ingest/ingestForeignIncomeStatement";
 import { topicSkill } from "./topicSkill";
 
 export const foreignIncomeStatementSkill = topicSkill({
