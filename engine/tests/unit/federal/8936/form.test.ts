@@ -23,11 +23,10 @@ import {
   type EducationCreditStudentFactValue,
   type PuertoRicoResidenceFactValue,
 } from "../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { cleanVehicleCreditGap } from "../../../../src/federal/8936/credit.js";
 import type { Form8936FilingInfo } from "../../../../src/federal/8936/filingInfo.js";
 import { evaluateScenario } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { birgitteScenario } from "../../../scenarios/synthetic/birgitte/index.js";
 import {
   ELAYNE_NEW_VEHICLE,
@@ -35,58 +34,10 @@ import {
 } from "../../../scenarios/synthetic/elayne/facts.js";
 import { elayneScenario as base } from "../../../scenarios/synthetic/elayne/index.js";
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
+const { row, decision, factsWith, evaluate } = scenarioHarness(base, { formId: "form-8936" });
 
 const NEW_KEY = makeCleanVehicleFactKey("aurelle-ridgeline");
 const USED_KEY = makeCleanVehicleFactKey("pellam-strata");
-
-/* The base facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
-
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-8936-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  const line = (id: string) => value("form-8936", id);
-  const missing = result.forms.get("form-8936")?.missingInputs ?? [];
-  return { files, field, value, line, missing };
-}
 
 const W2_ELAYNE = makeW2FactKey("brushy-creek-analytics");
 const W2_GARETH = makeW2FactKey("hill-country-water");

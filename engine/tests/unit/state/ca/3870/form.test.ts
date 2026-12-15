@@ -13,9 +13,10 @@ import {
   makeCaRefundableCreditElectionFactKey,
   type CaRefundableCreditElectionFactValue,
 } from "../../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
+import type { TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../../helpers/scenarioHarness.js";
 import { katerineScenario } from "../../../../scenarios/synthetic/katerine/index.js";
 import { yoeliScenario as base } from "../../../../scenarios/synthetic/yoeli/index.js";
 
@@ -37,27 +38,7 @@ const election = (elects: boolean) =>
 const statedCredit = (slug: string, value: Partial<CaRefundableCreditElectionFactValue>) =>
   row("state_local_tax", makeCaRefundableCreditElectionFactKey(slug), value);
 
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-3870-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  const line = (id: string) => value("form-3870", `0.line.${id}`);
-  const missing = result.forms.get("form-3870")?.missingInputs ?? [];
-  return { result, files, field, value, line, missing };
-}
+const { evaluate } = scenarioHarness(base, { formId: "form-3870", linePrefix: "0.line." });
 
 const allValues = (run: ReturnType<typeof evaluate>) => {
   const values = new Map<string, unknown>();

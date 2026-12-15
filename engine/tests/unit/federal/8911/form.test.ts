@@ -13,7 +13,7 @@ import {
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { DRIVEWAY_CHARGER, GARAGE_CHARGER } from "../../../scenarios/synthetic/pevara/facts.js";
 import { pevaraScenario as base } from "../../../scenarios/synthetic/pevara/index.js";
 import { wrenScenario } from "../../../scenarios/synthetic/wren/index.js";
@@ -21,30 +21,7 @@ import { wrenScenario } from "../../../scenarios/synthetic/wren/index.js";
 const GARAGE = makeRefuelingPropertyFactKey("garage-charger");
 const DRIVEWAY = makeRefuelingPropertyFactKey("driveway-charger");
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-/* The base facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
+const { row, decision, factsWith } = scenarioHarness(base);
 
 function evaluate(
   facts: TaxFactRow[],
@@ -71,9 +48,6 @@ function evaluate(
   const missing = result.forms.get("form-8911")?.missingInputs ?? [];
   return { files, field, value, line, missing };
 }
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 
 const child = (firstName: string, ssn: string): DependentFactValue => ({
   firstName,

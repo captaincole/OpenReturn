@@ -13,36 +13,18 @@ import {
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../../src/index.js";
-import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../../helpers/scenarioHarness.js";
 import { ottilieScenario } from "../../../../scenarios/synthetic/ottilie/index.js";
 import { tuonScenario as base } from "../../../../scenarios/synthetic/tuon/index.js";
 
 const PENSION_KEY = "payer.redwood-valley-pension.distributions.r-1";
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
+const { decision, factsWith } = scenarioHarness(base);
 
 const lumpSum = base.facts.find((fact) => fact.key === CA_LUMP_SUM_OWN_KEY)!
   .value as CaLumpSumDistributionFactValue;
 const pension = base.facts.find((fact) => fact.key === PENSION_KEY)!
   .value as RetirementDistributionFactValue;
-
-/* The base facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
 
 const withLumpSum = (value: Partial<CaLumpSumDistributionFactValue>) =>
   factsWith({ [CA_LUMP_SUM_OWN_KEY]: { ...lumpSum, ...value } });

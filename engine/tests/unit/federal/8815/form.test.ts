@@ -13,11 +13,10 @@ import {
   makeTraditionalIraFactKey,
   type SavingsBondExpenseFactValue,
 } from "../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { IRA_CONTRIBUTION_GAP } from "../../../../src/federal/8815/line9Gaps.js";
-import { evaluateScenario } from "../../../../src/index.js";
 import { socialSecurityTaxable } from "../../../../src/worksheets/socialSecurityBenefits.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { odessaScenario as base } from "../../../scenarios/synthetic/odessa/index.js";
 
 const is8815Fact = (fact: TaxFactRow) =>
@@ -42,34 +41,7 @@ const factRow = (category: string, key: string, value: unknown): TaxFactRow => (
   value,
 });
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-8815-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  return { files, field, value };
-}
+const { decision, evaluate } = scenarioHarness(base, { filingId: "form-8815-test" });
 
 const withDecision = (key: string, value: unknown) => [
   ...base.decisions.filter((each) => each.decisionKey !== key),

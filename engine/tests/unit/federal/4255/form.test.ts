@@ -12,23 +12,16 @@ import {
   type CreditRecaptureLineFactValue,
   type EmissionsTierRecaptureFactValue,
 } from "../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
+import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import { pendingInputs } from "../../../../src/index.js";
 import { sum } from "../../../../src/money.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { liandrinScenario as base } from "../../../scenarios/synthetic/liandrin/index.js";
 
 const isRecapture = (fact: TaxFactRow) => fact.key.startsWith("credit_recapture.");
 const withoutRecapture = base.facts.filter((fact) => !isRecapture(fact));
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
+const { decision, evaluate } = scenarioHarness(base, { filingId: "form-4255-test" });
 
 const row = (key: string, value: unknown): TaxFactRow => ({
   ...base.facts[0]!,
@@ -37,29 +30,6 @@ const row = (key: string, value: unknown): TaxFactRow => ({
   key,
   value,
 });
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
-
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-4255-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  return { result, files, field, value };
-}
 
 const SCHEDULE_2_PART_I = [
   "0.line.1d_recapture_net_epe_form4255",

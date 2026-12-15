@@ -16,7 +16,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { FORM_8936_SCHEDULE_A_BINDINGS } from "../../../../src/federal/8936-schedule-a/bindings.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { getFormSpec } from "../../../../src/registry.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { birgitteScenario } from "../../../scenarios/synthetic/birgitte/index.js";
 import { elayneScenario } from "../../../scenarios/synthetic/elayne/index.js";
 import { MERANA_NEW_VEHICLE } from "../../../scenarios/synthetic/merana/facts.js";
@@ -25,29 +25,7 @@ import { meranaScenario as base } from "../../../scenarios/synthetic/merana/inde
 const ID = "form-8936-schedule-a";
 const NEW_KEY = makeCleanVehicleFactKey("aurelle-kestra");
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
+const { row, decision, factsWith } = scenarioHarness(base);
 
 function evaluate(
   facts: TaxFactRow[] = base.facts,

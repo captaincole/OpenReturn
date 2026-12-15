@@ -12,9 +12,8 @@ import {
   MORTGAGE_KEYS,
   type MortgageCreditCertificateFactValue,
 } from "../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { bairScenario as bair } from "../../../scenarios/synthetic/bair/index.js";
 import { linneaScenario as base } from "../../../scenarios/synthetic/linnea/index.js";
 
@@ -24,14 +23,7 @@ const isCreditFact = (fact: TaxFactRow) =>
 const certificateFact = base.facts.find((fact) => fact.key === MORTGAGE_CREDIT_KEYS.certificate)!;
 const baseCertificate = certificateFact.value as MortgageCreditCertificateFactValue;
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
+const { decision, evaluate } = scenarioHarness(base, { filingId: "form-8396-test" });
 
 const withFact = (facts: TaxFactRow[], key: string, value: unknown, category = "other") => [
   ...facts.filter((fact) => fact.key !== key),
@@ -45,26 +37,6 @@ const withCertificate = (overrides: Partial<MortgageCreditCertificateFactValue>)
     { ...baseCertificate, ...overrides },
     "mortgage",
   );
-
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-8396-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  return { files, field, value, pending: pendingInputs(result) };
-}
 
 const LINE_8A = "0.line.8a_mortgage_interest_form1098";
 const LINE_8 = "0.line.8_tax_liability_limitation";

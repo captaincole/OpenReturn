@@ -22,7 +22,7 @@ import {
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { businessBasis } from "../../../../src/federal/4562/assets.js";
 import { evaluateScenario } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import {
   BUILDERS_ID,
   COMAL_KEY,
@@ -41,33 +41,7 @@ const CYPRESS_A = makeEnergyEfficientHomeFactKey("cypress-unit-a");
 const GRUENE_1 = makeEnergyEfficientHomeFactKey("gruene-unit-1");
 const homeOf = (key: string) => HOMES[HOME_KEYS.indexOf(key)]![1] as EnergyEfficientHomeFactValue;
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
-
-/* The base facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
+const { row, decision, factsWith } = scenarioHarness(base);
 
 const homeWith = (key: string, changes: Partial<EnergyEfficientHomeFactValue>) => ({
   [key]: { ...homeOf(key), ...changes },

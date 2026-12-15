@@ -26,41 +26,12 @@ import type { Form1040FilingInfo } from "../../../../src/federal/1040/filingInfo
 import { line4cBox3, line4cBox3Amount } from "../../../../src/federal/1040/incomeAnswers.js";
 import { dependentStandardDeduction } from "../../../../src/federal/1040/lines.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { musengeScenario as base } from "../../../scenarios/synthetic/musenge/index.js";
 
 const keys = FEDERAL_RETURN_KEYS;
 
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-/* The base decisions with one replaced. */
-const decisionsWith = (key: string, value: unknown) => [
-  ...base.decisions.filter((each) => each.decisionKey !== key),
-  decision(key, value),
-];
-
-/* The base facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
+const { row, decision, decisionsWith, factsWith } = scenarioHarness(base);
 
 function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
   const result = evaluateScenario({

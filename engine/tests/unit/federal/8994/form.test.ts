@@ -22,7 +22,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { resolve3800Info } from "../../../../src/federal/3800/resolveInfo.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { BUSINESS_KEY, EMPLOYEES, POLICY } from "../../../scenarios/synthetic/dav/facts.js";
 import { davScenario as base } from "../../../scenarios/synthetic/dav/index.js";
 import { eldrinScenario as farmBase } from "../../../scenarios/synthetic/eldrin/index.js";
@@ -39,25 +39,7 @@ const withCaliforniaK1 = (fact: TaxFactRow): TaxFactRow =>
     ? { ...fact, value: { ...(fact.value as object), californiaScheduleEAdjustment: 0 } }
     : fact;
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
+const { row, decision } = scenarioHarness(base);
 
 /* The scenario's facts with each fact for a key replaced (undefined drops it) and extra facts added. */
 function factsWith(

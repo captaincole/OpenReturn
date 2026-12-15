@@ -15,9 +15,8 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { resolve3800Info } from "../../../../src/federal/3800/resolveInfo.js";
 import { PASS_THROUGH_COPY } from "../../../../src/federal/7218/copies.js";
 import { resolve7218Info } from "../../../../src/federal/7218/resolveInfo.js";
-import { evaluateScenario } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import {
   BIOREFINERY_KEY,
   DIGESTER_KEY,
@@ -36,30 +35,9 @@ const K1_PREFIX = "k1.";
 
 const isGap = (value: unknown) => (value as { unsupported?: boolean })?.unsupported === true;
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
+const { row, decision, factsWith, evaluate } = scenarioHarness(base, {
+  filingId: "form-7218-test",
 });
-
-/* The scenario's facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
 
 const withoutFacilities = () =>
   factsWith({ [BIOREFINERY_KEY]: undefined, [DIGESTER_KEY]: undefined });
@@ -67,26 +45,6 @@ const withoutK1 = (facts: TaxFactRow[]) => facts.filter((fact) => !fact.key.star
 
 const info = (facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) =>
   resolve7218Info(makeResolverInputs({ facts, decisions }));
-
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-7218-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const value = (formId: string, id: string) => {
-    const found = result.forms
-      .get(formId)
-      ?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-    return found?.ok ? found.value : undefined;
-  };
-  return { files, value };
-}
 
 const cellsOf = (facts: TaxFactRow[], key: string) =>
   info(facts).form7218Copies?.find((copy) => copy.key === key)?.cells ?? {};
