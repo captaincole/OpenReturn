@@ -28,9 +28,9 @@ import { ssa1099Skill } from "./ssa1099";
 import { w2Skill } from "./w2";
 
 /*
- * Every document type and topic Cade has rules for. A new ingest tool needs
- * a skill that names it: tests/unit/mastra/skills/topicSkills.test.ts fails
- * when a tool in ingestTools has none.
+ * Every document type and topic Cade has rules for. Manually registering a
+ * skill here is the single place that activates both its prompt entry and its
+ * `load_tool` tools (`collectSkillTools` in tools/ingest/ingestTools.ts).
  */
 export const topicSkills = [
   w2Skill,

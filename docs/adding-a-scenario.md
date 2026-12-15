@@ -79,8 +79,9 @@ model.
   `engine/src/facts/kinds/`, exported from `facts/index.ts`.
 - **5b. Ingest tool.** A typed tool in `src/mastra/tools/ingest/` (see
   `ingest1099R.ts`) that writes the facts.
-- **5c. Cade.** Register the tool in `agents/cade.ts`. Tell Cade when to
-  call it in `cade.instructions.ts`.
+- **5c. Cade skill.** Attach the tool (`tools: { ... }`) and its document rules
+  to a skill in `src/mastra/skills/` and register that skill in
+  `src/mastra/skills/index.ts` (`ingestTools` picks up its tools automatically).
 
 **A new output form** (full checklist:
 [Adding a form](../engine/README.md#adding-a-form)):
