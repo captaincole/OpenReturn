@@ -1,42 +1,11 @@
 import { ToolSearchProcessor, type ToolSearchProcessorOptions } from "@mastra/core/processors";
 import { topicSkills } from "../../skills";
-import type { TopicSkill } from "../../skills/topicSkill";
 
-type LoadableTool = { id: string };
+export const ingestToolSet = new Set<{ id: string }>(
+  topicSkills.flatMap((topic) => Object.values(topic.tools)),
+);
 
-/*
- * Collects the tools registered across `skills` into one map for Mastra's
- * `ToolSearchProcessor`. Rejects conflicting registrations so two skills
- * cannot silently overwrite a tool key or reuse a tool id.
- */
-export function collectSkillTools(
-  skills: ReadonlyArray<TopicSkill<Record<string, LoadableTool>>>,
-): Record<string, LoadableTool> {
-  const collected: Record<string, LoadableTool> = {};
-  const keyById = new Map<string, string>();
-  for (const topic of skills) {
-    for (const [key, tool] of Object.entries(topic.tools)) {
-      const existing = collected[key];
-      if (existing && existing !== tool) {
-        throw new Error(`Duplicate skill tool key "${key}" (${existing.id} vs ${tool.id})`);
-      }
-      const existingKey = keyById.get(tool.id);
-      if (existingKey && existingKey !== key) {
-        throw new Error(`Tool id "${tool.id}" registered under both "${existingKey}" and "${key}"`);
-      }
-      if (existing && existing === tool) continue;
-      const sameIdTool = existingKey ? collected[existingKey] : undefined;
-      if (sameIdTool && sameIdTool !== tool) {
-        throw new Error(`Duplicate tool id "${tool.id}" across distinct tool instances`);
-      }
-      collected[key] = tool;
-      keyById.set(tool.id, key);
-    }
-  }
-  return collected;
-}
-
-export const ingestTools = collectSkillTools(topicSkills);
+export const ingestTools = Object.fromEntries([...ingestToolSet].map((tool) => [tool.id, tool]));
 
 /*
  * The ingest tools stay out of the prompt until Cade loads one by name

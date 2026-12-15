@@ -30,7 +30,7 @@ import { w2Skill } from "./w2";
 /*
  * Every document type and topic Cade has rules for. Manually registering a
  * skill here is the single place that activates both its prompt entry and its
- * `load_tool` tools (`collectSkillTools` in tools/ingest/ingestTools.ts).
+ * `load_tool` tools (tools/ingest/ingestTools.ts).
  */
 export const topicSkills = [
   w2Skill,

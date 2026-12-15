@@ -13,8 +13,7 @@ import { describe, expect, it } from "vitest";
 import { topicSkills } from "../../../../src/mastra/skills";
 import { creditQuestionsSkill } from "../../../../src/mastra/skills/creditQuestions";
 import { form1099RSkill } from "../../../../src/mastra/skills/form1099R";
-import { topicSkill } from "../../../../src/mastra/skills/topicSkill";
-import { collectSkillTools, ingestTools } from "../../../../src/mastra/tools/ingest/ingestTools";
+import { ingestTools, ingestToolSet } from "../../../../src/mastra/tools/ingest/ingestTools";
 
 const toolIdsOf = (tools: Record<string, { id: string }>) =>
   Object.values(tools).map((tool) => tool.id);
@@ -120,27 +119,8 @@ describe("topic skills", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("rejects conflicting tool keys or duplicate tool ids across skills", () => {
-    const first = topicSkill({
-      name: "first",
-      description: "first",
-      tools: { sharedKey: { id: "tool-a" } },
-      instructions: "first",
-    });
-    const conflictingKey = topicSkill({
-      name: "second",
-      description: "second",
-      tools: { sharedKey: { id: "tool-b" } },
-      instructions: "second",
-    });
-    const conflictingId = topicSkill({
-      name: "third",
-      description: "third",
-      tools: { otherKey: { id: "tool-a" } },
-      instructions: "third",
-    });
-
-    expect(() => collectSkillTools([first, conflictingKey])).toThrow(/Duplicate skill tool key/);
-    expect(() => collectSkillTools([first, conflictingId])).toThrow(/registered under both/);
+  it("gives each loadable tool its own id", () => {
+    const ids = [...ingestToolSet].map((tool) => tool.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
