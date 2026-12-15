@@ -16,7 +16,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { internationalBoycottFactors } from "../../../../src/federal/5713-schedule-a/factor.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
 import { getFormSpec } from "../../../../src/registry.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { sylvaseFactor, sylvaseReport } from "../../../scenarios/synthetic/sylvase/facts.js";
 import { sylvaseScenario as base } from "../../../scenarios/synthetic/sylvase/index.js";
 
@@ -31,22 +31,7 @@ const row = (key: string, value: unknown): TaxFactRow => ({
   value,
 });
 
-/* The base facts with each named key replaced, or dropped when its value is undefined. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
-
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
+const { decision, factsWith } = scenarioHarness(base);
 
 function evaluate(facts: TaxFactRow[] = base.facts, decisions: AIDecisionRow[] = base.decisions) {
   const result = evaluateScenario({

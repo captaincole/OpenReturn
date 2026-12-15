@@ -18,8 +18,8 @@ import {
   type SelfEmployedHealthPlanFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { ispanScenario } from "../../../scenarios/synthetic/ispan/index.js";
 import { odessaScenario as base } from "../../../scenarios/synthetic/odessa/index.js";
 
@@ -39,21 +39,7 @@ const factRow = (category: string, key: string, value: unknown): TaxFactRow => (
 const decision = (userId: string, key: string, value: unknown): AIDecisionRow =>
   decisionRow({ userId, taxYear: base.taxYear, key, decision: value, rationale: "test" });
 
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-8815-line9-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  return { field, value, result };
-}
+const { evaluate } = scenarioHarness(base, { filingId: "form-8815-line9-test" });
 
 const LINE_9 = "0.line.9_modified_adjusted_gross_income";
 const LINE_14 = "0.line.14_excludable_bond_interest";

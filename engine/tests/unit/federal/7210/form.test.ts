@@ -19,7 +19,7 @@ import catalogJson from "../../../../src/federal/7210/catalog.json";
 import { K1_ONLY_COPY, resolve7210Info } from "../../../../src/federal/7210/resolveInfo.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { nattiScenario as natti } from "../../../scenarios/synthetic/natti/index.js";
 import {
   FACILITY_KEY,
@@ -31,33 +31,7 @@ import { randScenario as base } from "../../../scenarios/synthetic/rand/index.js
 
 const LINE_1G = "2.part3.1g_form_7210_col_e";
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
-
-/* The base facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
+const { row, decision, factsWith } = scenarioHarness(base);
 
 const changed = (value: Partial<CleanHydrogenFacilityFactValue>) => ({
   [FACILITY_KEY]: { ...facility, ...value },

@@ -17,7 +17,7 @@ import {
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { form1116Set } from "../../../../src/federal/1116/copies.js";
 import { evaluateScenario } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { faileScenario } from "../../../scenarios/synthetic/faile/index.js";
 import { galadScenario as base } from "../../../scenarios/synthetic/galad/index.js";
 
@@ -34,22 +34,7 @@ const isForeign = (fact: TaxFactRow) =>
     typeof (fact.value as { box6?: unknown }).box6 === "number");
 const withoutForeign = base.facts.filter((fact) => !isForeign(fact));
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0],
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
+const { row, decision } = scenarioHarness(base);
 
 function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
   const result = evaluateScenario({

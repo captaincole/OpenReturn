@@ -15,7 +15,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { resolve1310Info } from "../../../../src/federal/1310/resolveInfo.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { demiraScenario as base } from "../../../scenarios/synthetic/demira/index.js";
 
 const FORM = "form-1310";
@@ -27,21 +27,7 @@ const OREN_W2 = makeW2FactKey("latah-creek-hardware");
 const valueOf = (key: string) => base.facts.find((fact) => fact.key === key)!.value as object;
 const baseClaim = valueOf(TAXPAYER_CLAIM) as DeceasedRefundClaimFactValue;
 
-/* The base facts with each fact for a key replaced (undefined drops it). */
-function factsWith(changes: Record<string, unknown>): TaxFactRow[] {
-  return base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-}
-
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
+const { decision, factsWith } = scenarioHarness(base);
 
 const withStatus = (status: string) =>
   base.decisions.map((each) =>

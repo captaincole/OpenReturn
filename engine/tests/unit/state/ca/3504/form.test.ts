@@ -11,9 +11,9 @@ import {
   type CaTribalMemberFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
-import { evaluateScenario, pendingInputs } from "../../../../../src/index.js";
 import { LINE_1A_SUBTRACTIONS_GAP } from "../../../../../src/state/ca/schedule-ca/tribalExemption.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../../helpers/scenarioHarness.js";
 import { zarineScenario as base } from "../../../../scenarios/synthetic/zarine/index.js";
 
 const KEY = CA_TRIBAL_MEMBER_KEYS.taxpayer;
@@ -29,25 +29,7 @@ const member = (value: Partial<CaTribalMemberFactValue> = {}): TaxFactRow => ({
 const decision = (key: string, value: unknown): AIDecisionRow =>
   decisionRow({ userId: base.userId, taxYear: base.taxYear, key, decision: value, rationale: "t" });
 
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-3504-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  return { files, field, value, pending: pendingInputs(result) };
-}
+const { evaluate } = scenarioHarness(base, { filingId: "form-3504-test" });
 
 const CA_1A = "0.line.1a_subtractions";
 const CA_1Z = "0.line.1z_subtractions";

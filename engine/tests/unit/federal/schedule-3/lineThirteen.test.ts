@@ -21,27 +21,14 @@ import { line13c, line13z } from "../../../../src/federal/schedule-3/partTwo.js"
 import { CLAIM_OF_RIGHT_DEDUCTION_GAP } from "../../../../src/federal/schedule-3/resolvePartTwo.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { feraneScenario as ferane } from "../../../scenarios/synthetic/ferane/index.js";
 import { SANDSTONE_ID, sandstoneK1 } from "../../../scenarios/synthetic/rafela/facts.js";
 import { rafelaScenario as base } from "../../../scenarios/synthetic/rafela/index.js";
 
 const SANDSTONE_KEY = makePartnershipK1FactKey(SANDSTONE_ID);
 
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-/* The base facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
+const { row, factsWith } = scenarioHarness(base);
 
 function evaluate(
   facts: TaxFactRow[],
@@ -68,9 +55,6 @@ function evaluate(
   const missing = result.forms.get("schedule-3")?.missingInputs ?? [];
   return { files, field, value, line, missing };
 }
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 
 describe("Schedule 3 lines 13a to 15 on the rafela return", () => {
   it("fills 13a, 13b, 14 and 15, and Form 1040 line 31 takes line 15", () => {

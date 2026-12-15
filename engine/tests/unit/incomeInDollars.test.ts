@@ -27,7 +27,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../src/facts/rows.js";
 import { exchangeRateGap, incomeInDollars } from "../../src/incomeInDollars.js";
 import { evaluateScenario, pendingInputs } from "../../src/index.js";
 import { dollarsFromForeign, type UnitsPerDollar } from "../../src/money.js";
-import { decisionRow } from "../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../helpers/scenarioHarness.js";
 import { faileScenario as base } from "../scenarios/synthetic/faile/index.js";
 
 const EURO_KEY = makeInterestFactKey("porto-savings");
@@ -57,24 +57,9 @@ const euroSale: TradeFactValue = {
   foreignCurrency: { code: "EUR", saleSettled: "10/08/2025", purchaseSettled: "02/05/2025" },
 };
 
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
+const { row, decision } = scenarioHarness(base);
 
 const income = (key: string, value: unknown) => row("investment_income", key, value);
-
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
 
 const SALE_DECISIONS = [
   decision("decisions.scope.has_reportable_sales", true),

@@ -23,7 +23,7 @@ import {
 } from "../../../../src/federal/7213/passThrough.js";
 import { resolve7213Info } from "../../../../src/federal/7213/resolveInfo.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { byarScenario } from "../../../scenarios/synthetic/byar/index.js";
 import {
   ADVANCED_KEY,
@@ -33,33 +33,10 @@ import {
 } from "../../../scenarios/synthetic/dain/facts.js";
 import { dainScenario as base } from "../../../scenarios/synthetic/dain/index.js";
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
+const { row, decision, factsWith } = scenarioHarness(base);
 
 const isGap = (value: unknown) =>
   (value as { unsupported?: boolean } | undefined)?.unsupported === true;
-
-/* The dain facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
 
 const inputsOf = (facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) =>
   makeResolverInputs({ facts, decisions });

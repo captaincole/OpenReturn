@@ -14,7 +14,7 @@ import {
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { RAILROAD_W2_GAP } from "../../../../src/federal/schedule-3/excessSocialSecurity.js";
 import { evaluateScenario } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { nacelleScenario as base } from "../../../scenarios/synthetic/nacelle/index.js";
 
 const FIRST_W2 = makeW2FactKey("truckee-meadows");
@@ -23,30 +23,7 @@ const SPOUSE_SSN = "400-00-3012";
 
 const valueOf = (key: string) => base.facts.find((fact) => fact.key === key)!.value as W2FactValue;
 
-/* The base facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
+const { row, decision, factsWith } = scenarioHarness(base);
 
 function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
   const result = evaluateScenario({
@@ -73,9 +50,6 @@ function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisio
   ];
   return { files, field, value, partTwo };
 }
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 
 describe("nacelle: lines 10, 11 and 15, and Form 1040 line 31", () => {
   it("line 10 $2,000, line 11 $970 (11,888.50 − 10,918.20 = 970.30), line 15 and line 31 $2,970", () => {

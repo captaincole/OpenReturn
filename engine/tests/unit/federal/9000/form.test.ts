@@ -11,7 +11,7 @@ import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { FEDERAL_FORMS } from "../../../../src/federal/index.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { catalog } from "../../../../src/registry.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { vilnarScenario as base } from "../../../scenarios/synthetic/vilnar/index.js";
 
 const FORM = "form-9000";
@@ -34,21 +34,7 @@ const ADDRESS = [
   "form-9000.0.header.foreign_postal_code",
 ];
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-/* The base facts with each fact for a key replaced (undefined drops it). */
-function factsWith(changes: Record<string, unknown>): TaxFactRow[] {
-  return base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-}
+const { decision, factsWith } = scenarioHarness(base);
 
 const NO_REQUEST = {
   [ALTERNATIVE_MEDIA_KEYS.taxpayer]: undefined,
