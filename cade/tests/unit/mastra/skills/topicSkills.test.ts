@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { topicSkills } from "../../../../src/mastra/skills";
 import { creditQuestionsSkill } from "../../../../src/mastra/skills/creditQuestions";
 import { form1099RSkill } from "../../../../src/mastra/skills/form1099R";
-import { ingestTools } from "../../../../src/mastra/tools/ingest/ingestTools";
+import { ingestTools, ingestToolSet } from "../../../../src/mastra/tools/ingest/ingestTools";
 
 const toolIdsOf = (tools: Record<string, { id: string }>) =>
   Object.values(tools).map((tool) => tool.id);
@@ -117,5 +117,10 @@ describe("topic skills", () => {
   it("gives each skill its own name", () => {
     const names = topicSkills.map((topic) => topic.skill.name);
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("gives each loadable tool its own id", () => {
+    const ids = [...ingestToolSet].map((tool) => tool.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
