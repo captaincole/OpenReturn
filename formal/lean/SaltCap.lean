@@ -71,7 +71,7 @@ theorem engineCap_bounds (magi : Int) (mfs : Bool) :
 theorem engineCap_mono (m1 m2 : Int) (mfs : Bool) (h : m1 ≤ m2) :
     engineCap m2 mfs ≤ engineCap m1 mfs := by
   unfold engineCap round30pct roundHalf
-  cases mfs <;> dsimp <;> split <;> split <;> split <;> split <;> omega
+  cases mfs <;> dsimp <;> split <;> split <;> split <;> (try split) <;> omega
 
 /--
   Theorem 3 (Tight Rounding Bound — $0.70):
