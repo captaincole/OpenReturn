@@ -1,0 +1,3 @@
+[project]
+include_dirs = ["."]
+build_dir = "_build/"

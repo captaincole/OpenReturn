@@ -1,0 +1,26 @@
+name: formal-catala
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catala:
+    name: Catala SALT cap spec & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: registry.gitlab.inria.fr/catala/ci-images:latest
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Catala tests (clerk test)
+        working-directory: formal/catala
+        run: opam exec -- clerk test
+      - name: Inspect Catala exception trees
+        working-directory: formal/catala
+        run: opam exec -- catala exceptions salt_cap.catala_en

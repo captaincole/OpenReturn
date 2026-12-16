@@ -1,0 +1,169 @@
+# 26 U.S.C. § 164(b)(6)–(7) — 2025 SALT Deduction Limitation
+
+Literate Catala encoding of the 2025 State and Local Tax (SALT) cap
+(IRC § 164(b)(6)–(7), through P.L. 119-73), placed side by side with the
+verbatim statutory text so legal and engineering reviewers can audit each
+subsection line by line.
+
+```catala
+declaration scope SaltCap:
+  input magi content money
+  input is_mfs content boolean
+  input taxes_paid content money
+  internal threshold content money
+  internal excess_magi content money
+  internal phased_down_limit content money
+  internal applicable_limit content money
+  output cap content money
+  output deduction content money
+```
+
+## § 164(b)(7)(B)(ii) Threshold amount
+
+> For purposes of this subparagraph, the term "threshold amount" means—
+> (I) in the case of any taxable year beginning in calendar year 2025, $500,000
+> [... and under clause (i),] (half the threshold amount in the case of a
+> married individual filing a separate return).
+
+```catala
+scope SaltCap:
+  label base_threshold
+  definition threshold equals $500,000
+
+  exception base_threshold
+  definition threshold
+    under condition is_mfs
+    consequence equals $500,000 * 50%
+```
+
+## § 164(b)(7)(A)–(B) Applicable limitation amount and phasedown
+
+> (A)(i) In the case of any taxable year beginning in calendar year 2025, $40,000.
+> (B)(i) Except as provided in clause (iii), ... the applicable limitation amount
+> shall be reduced by 30 percent of the excess (if any) of the taxpayer's modified
+> adjusted gross income over the threshold amount.
+> (B)(iii) The reduction under clause (i) shall not result in the applicable
+> limitation amount being less than $10,000.
+
+```catala
+scope SaltCap:
+  definition excess_magi equals
+    if magi > threshold then magi - threshold else $0
+
+  definition phased_down_limit equals
+    $40,000 - (excess_magi * 30%)
+
+  label reduced_limit
+  definition applicable_limit equals phased_down_limit
+
+  exception reduced_limit
+  definition applicable_limit
+    under condition phased_down_limit < $10,000
+    consequence equals $10,000
+```
+
+## § 164(b)(6)(B) Limitation on individual deductions
+
+> The aggregate amount of taxes taken into account ... for any taxable year shall
+> not exceed the applicable limitation amount (half the applicable limitation
+> amount in the case of a married individual filing a separate return).
+
+```catala
+scope SaltCap:
+  label general_cap
+  definition cap equals applicable_limit
+
+  exception general_cap
+  definition cap
+    under condition is_mfs
+    consequence equals applicable_limit * 50%
+
+  definition deduction equals
+    if taxes_paid < cap then taxes_paid else cap
+```
+
+## Automated test scopes (`clerk test`)
+
+```catala
+#[test]
+declaration scope TestSingleBelowThreshold:
+  output result content SaltCap
+
+scope TestSingleBelowThreshold:
+  definition result equals output of SaltCap with {
+    -- magi: $400,000
+    -- is_mfs: false
+    -- taxes_paid: $50,000
+  }
+  assertion (result.cap = $40,000)
+  assertion (result.deduction = $40,000)
+
+#[test]
+declaration scope TestMfjMidPhaseout:
+  output result content SaltCap
+
+scope TestMfjMidPhaseout:
+  definition result equals output of SaltCap with {
+    -- magi: $550,000
+    -- is_mfs: false
+    -- taxes_paid: $50,000
+  }
+  assertion (result.cap = $25,000)
+  assertion (result.deduction = $25,000)
+
+#[test]
+declaration scope TestSingleAtFloor:
+  output result content SaltCap
+
+scope TestSingleAtFloor:
+  definition result equals output of SaltCap with {
+    -- magi: $700,000
+    -- is_mfs: false
+    -- taxes_paid: $50,000
+  }
+  assertion (result.cap = $10,000)
+  assertion (result.deduction = $10,000)
+
+#[test]
+declaration scope TestMfsMidPhaseout:
+  output result content SaltCap
+
+scope TestMfsMidPhaseout:
+  definition result equals output of SaltCap with {
+    -- magi: $300,000
+    -- is_mfs: true
+    -- taxes_paid: $25,000
+  }
+  -- Halving AFTER the 30% reduction gives ($40k - $15k) / 2 = $12,500
+  -- (a naive reading that halves first would wrongly produce $5,000).
+  assertion (result.cap = $12,500)
+  assertion (result.deduction = $12,500)
+
+#[test]
+declaration scope TestMfsAtFloor:
+  output result content SaltCap
+
+scope TestMfsAtFloor:
+  definition result equals output of SaltCap with {
+    -- magi: $400,000
+    -- is_mfs: true
+    -- taxes_paid: $25,000
+  }
+  assertion (result.cap = $5,000)
+  assertion (result.deduction = $5,000)
+
+#[test]
+declaration scope TestMfsDoubleRoundingWitness:
+  output result content SaltCap
+
+scope TestMfsDoubleRoundingWitness:
+  definition result equals output of SaltCap with {
+    -- magi: $250,018
+    -- is_mfs: true
+    -- taxes_paid: $25,000
+  }
+  -- Exact statutory value is $19,997.30, whereas saltCap.ts rounds twice
+  -- (Schedule A worksheet line 7 and line 10) to $19,998 (+$0.70 drift).
+  assertion (result.cap = $19,997.30)
+  assertion (result.deduction = $19,997.30)
+```
