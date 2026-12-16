@@ -637,6 +637,13 @@
       "short": "7218"
     },
     {
+      "name": "Form 7220",
+      "title": "Prevailing Wage and Apprenticeship (PWA) Verification and Corrections",
+      "note": "Not a row of the IRS list dated 2025-11-18: the IRS published the form in December 2025, and the 2025 instructions of the credit forms require it. Added by hand.",
+      "maxPerReturn": "unbounded",
+      "short": "7220"
+    },
+    {
       "name": "Form 8082",
       "title": "Notice of Inconsistent Treatment or Administrative Adjustment Request (AAR)",
       "maxPerReturn": "unbounded",
