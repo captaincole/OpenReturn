@@ -46,9 +46,9 @@ export interface AllowedGifts {
   noncash: number;
 }
 
-/* No limit applies: the gifts are 20% of AGI or less. */
+/* No limit applies: the gifts are 20% of AGI (floored at 0) or less. */
 export const underEveryLimit = (total: number, agi: number): boolean =>
-  total <= agi * NO_LIMIT_SHARE;
+  total <= atLeast(0, agi) * NO_LIMIT_SHARE;
 
 /* Lines 12 to 17: cash at 60% (or the rate given), then noncash at 50% less the cash allowed. */
 function fiftyPercentOrganizations(gifts: GiftsByLimit, agi: number, cashRate: number) {
@@ -101,13 +101,17 @@ function conservation(gifts: GiftsByLimit, agi: number, allowedBefore: number): 
  * so cash takes it first (QUESTIONS.md). Unrounded. `cashRate` is line 13's
  * limit on cash to 50% limit organizations: 60% federally; California's
  * Schedule CA (540) worksheet passes its own (schedule-ca/californiaGiftLimits.ts).
+ * "If the result on any line is less than zero, enter zero"
+ * (irs-pub-526-2025::sec::instructions-for-worksheet-2::b01), so negative AGI
+ * gives a $0 contribution base rather than negative deductions.
  */
 export function pub526Worksheet2(gifts: GiftsByLimit, agi: number, cashRate = SIXTY): AllowedGifts {
-  const { line13, line17 } = fiftyPercentOrganizations(gifts, agi, cashRate);
-  const line24 = thirtyPercentOther(gifts, agi);
-  const line30 = thirtyPercentCapitalGain(gifts, agi);
-  const line40 = twentyPercent(gifts, agi, { line13, line17, line24, line30 });
-  const line45 = conservation(gifts, agi, line13 + line17 + line24 + line30 + line40);
+  const base = atLeast(0, agi);
+  const { line13, line17 } = fiftyPercentOrganizations(gifts, base, cashRate);
+  const line24 = thirtyPercentOther(gifts, base);
+  const line30 = thirtyPercentCapitalGain(gifts, base);
+  const line40 = twentyPercent(gifts, base, { line13, line17, line24, line30 });
+  const line45 = conservation(gifts, base, line13 + line17 + line24 + line30 + line40);
   const cashOfLine24 = Math.min(line24, gifts.cashOther);
   return {
     cash: line13 + cashOfLine24,

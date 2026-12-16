@@ -61,11 +61,33 @@ describe("pub526Worksheet2", () => {
     const allowed = pub526Worksheet2(gifts({ cashFifty: 20000, conservation: 60000 }), 100000);
     expect(allowed).toEqual({ cash: 20000, noncash: 30000 });
   });
+
+  it("floors negative or zero AGI at $0 so deductions never turn negative (Pub. 526 Worksheet 2)", () => {
+    expect(pub526Worksheet2(gifts({ cashFifty: 17679 }), -3000)).toEqual({ cash: 0, noncash: 0 });
+    expect(
+      pub526Worksheet2(
+        gifts({
+          cashFifty: 5000,
+          cashOther: 2000,
+          capitalGainFifty: 4000,
+          capitalGainOther: 3000,
+          conservation: 1000,
+        }),
+        -10000,
+      ),
+    ).toEqual({ cash: 0, noncash: 0 });
+    expect(pub526Worksheet2(gifts({ cashFifty: 5000 }), 0)).toEqual({ cash: 0, noncash: 0 });
+  });
 });
 
 describe("underEveryLimit", () => {
   it("is true at 20% of AGI and false above it", () => {
     expect(underEveryLimit(80000, 400000)).toBe(true);
     expect(underEveryLimit(80001, 400000)).toBe(false);
+  });
+
+  it("floors negative AGI at $0 so zero gifts are under limit and positive gifts are not", () => {
+    expect(underEveryLimit(0, -3000)).toBe(true);
+    expect(underEveryLimit(1, -3000)).toBe(false);
   });
 });
