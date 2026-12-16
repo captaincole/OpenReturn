@@ -19,7 +19,7 @@ import {
   inRatablePeriod,
   substantiallyRehabilitated,
 } from "../../../../src/federal/3468/rehabilitation.js";
-import { copyOf, energy, propertyFact } from "./fixtures.js";
+import { copyOf, energy, propertyFact, PWA_FOR_PROPERTY, PWA_KEY } from "./fixtures.js";
 
 describe("shared rates and ratios", () => {
   it("a percentage prints the number under its %", () => {
@@ -133,18 +133,28 @@ describe("Part III, advanced energy project", () => {
     },
   };
 
-  it("30% with line 8a (guarded for Form 7220), 6% with 8c; line 7c is checked; line 3 is line 1c", () => {
-    const met = copyOf(credit, { prevailingWage: "yes_48c" });
+  it("30% with line 8a and its Form 7220, 6% with 8c; line 7c is checked; line 3 is line 1c", () => {
+    const met = copyOf(credit, { prevailingWage: "yes_48c" }, {}, [PWA_FOR_PROPERTY]);
+    expect(met.waiting).toBe(false);
     expect(met.cell("part3.1b")).toBe("30");
     expect(met.cell("part3.1c")).toBe(150_000);
-    expect(met.cell("part3.3")).toMatchObject({ unsupported: true });
-    expect(met.total).toMatchObject({ unsupported: true });
+    expect(met.cell("part3.3")).toBe(150_000);
+    expect(met.total).toBe(150_000);
     expect(met.cell("part1.7c_net_output_not_applicable")).toBe(true);
     expect(met.cell("part3.1e_energy_community_tract_yes")).toBe(true);
     const base = copyOf(credit, { prevailingWage: "no" });
     expect(base.cell("part3.1c")).toBe(30_000);
     expect(base.cell("part3.3")).toBe(30_000);
     expect(base.total).toBe(30_000);
+  });
+
+  it("line 8a without a Form 7220 waits for one: the part's lines are blank", () => {
+    const waits = copyOf(credit, { prevailingWage: "yes_48c" });
+    expect(waits.waiting).toBe(true);
+    expect(waits.missing).toEqual([PWA_KEY]);
+    expect(Object.keys(waits.cells).some((key) => key.startsWith("part3."))).toBe(false);
+    expect(waits.total).toBeUndefined();
+    expect(waits.cell("part1.8a_prevailing_wage_yes_48c")).toBe(true);
   });
 
   it("line 1f prints the originating EIN only when it differs from line 3b(ii)", () => {
@@ -322,38 +332,55 @@ describe("Part V, clean electricity investment", () => {
 });
 
 describe("Form 7220 PWA guard (3468-F1) and interconnection property (3468-F25, 3468-F26)", () => {
-  it("3468-F1: PWA increased credit on Parts III, V, VI triggers Form 7220 gap when construction began >= 2023-01-29", () => {
-    const partVPwa = copyOf(
-      { part: "clean_electricity", investment: { facilityBasis: 100_000 } },
-      { constructionBegan: "2023-01-29", prevailingWage: "yes_48_48e" },
+  it("3468-F1: PWA increased credit on Parts V and VI waits for Form 7220 when construction began >= 2023-01-29", () => {
+    const partV = { part: "clean_electricity" as const, investment: { facilityBasis: 100_000 } };
+    const geothermal = energy({ section: "geothermal", basis: 100_000 });
+    const hydrogen = energy({ section: "clean_hydrogen", basis: 100_000, tier: "d" });
+    const pwaFrom = { constructionBegan: "2023-01-29", prevailingWage: "yes_48_48e" as const };
+    const beforePwa = { constructionBegan: "2023-01-28", prevailingWage: "yes_48_48e" as const };
+
+    // From January 29, 2023, without a Form 7220: the property waits, and its total is blank, not a gap.
+    for (const credit of [partV, geothermal, hydrogen]) {
+      const waits = copyOf(credit, pwaFrom);
+      expect(waits.waiting).toBe(true);
+      expect(waits.missing).toEqual([PWA_KEY]);
+      expect(waits.total).toBeUndefined();
+    }
+    const printsPart = (cells: Record<string, unknown>, part: string) =>
+      Object.keys(cells).some((key) => key.startsWith(`${part}.`));
+    expect(printsPart(copyOf(partV, pwaFrom).cells, "part5")).toBe(false);
+    expect(printsPart(copyOf(geothermal, pwaFrom).cells, "part6")).toBe(false);
+    expect(printsPart(copyOf(geothermal, pwaFrom, {}, [PWA_FOR_PROPERTY]).cells, "part6")).toBe(
+      true,
     );
-    expect(partVPwa.total).toMatchObject({ unsupported: true });
 
-    const partVPrePwa = copyOf(
-      { part: "clean_electricity", investment: { facilityBasis: 100_000 } },
-      { constructionBegan: "2023-01-28", prevailingWage: "yes_48_48e" },
-    );
-    expect(partVPrePwa.total).toBe(30_000);
+    // With a Form 7220 that names the property, the increased credit is figured.
+    expect(copyOf(partV, pwaFrom, {}, [PWA_FOR_PROPERTY]).total).toBe(30_000);
+    expect(copyOf(geothermal, pwaFrom, {}, [PWA_FOR_PROPERTY]).total).toBe(30_000);
+    expect(copyOf(hydrogen, pwaFrom, {}, [PWA_FOR_PROPERTY]).waiting).toBe(false);
 
-    const partVIPwa = copyOf(energy({ section: "geothermal", basis: 100_000 }), {
-      constructionBegan: "2023-01-29",
-      prevailingWage: "yes_48_48e",
-    });
-    expect(partVIPwa.total).toMatchObject({ unsupported: true });
+    // Before January 29, 2023, no Form 7220 is needed.
+    expect(copyOf(partV, beforePwa).total).toBe(30_000);
+    expect(copyOf(geothermal, beforePwa).total).toBe(30_000);
 
-    const partVIPrePwa = copyOf(energy({ section: "geothermal", basis: 100_000 }), {
-      constructionBegan: "2023-01-28",
-      prevailingWage: "yes_48_48e",
-    });
-    expect(partVIPrePwa.total).toBe(30_000);
+    // Line 7a with 8b: the One Megawatt Exception needs no Form 7220 (7220-6)...
+    const under1Mw = { ...pwaFrom, netOutputUnder1Mw: "yes" as const };
+    expect(copyOf(geothermal, under1Mw).waiting).toBe(false);
+    expect(copyOf(geothermal, under1Mw).total).toBe(30_000);
+    // ...except for property the exception does not cover (26 CFR 1.48-13(e)(1)), and Section M.
+    const notEligible = [
+      energy({ section: "microgrid_controller", basis: 100_000 }),
+      energy({ section: "solar", basis: 100_000, kind: "illumination" }),
+      hydrogen,
+    ];
+    for (const credit of notEligible) {
+      const waits = copyOf(credit, under1Mw);
+      expect(waits.waiting).toBe(true);
+      expect(waits.missing).toEqual([PWA_KEY]);
+      expect(copyOf(credit, under1Mw, {}, [PWA_FOR_PROPERTY]).waiting).toBe(false);
+    }
 
-    const partVIHydrogenPwa = copyOf(
-      energy({ section: "clean_hydrogen", basis: 100_000, tier: "d" }),
-      { constructionBegan: "2023-01-29", prevailingWage: "yes_48_48e" },
-    );
-    expect(partVIHydrogenPwa.total).toMatchObject({ unsupported: true });
-
-    const under1MwOnly = copyOf(energy({ section: "geothermal", basis: 100_000 }), {
+    const under1MwOnly = copyOf(geothermal, {
       constructionBegan: "2024-06-01",
       netOutputUnder1Mw: "yes",
       prevailingWage: "no",

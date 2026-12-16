@@ -39,6 +39,7 @@ import {
 } from "../../facts/kinds/cleanVehicle.js";
 import { getInvestmentCreditPropertyFacts } from "../../facts/kinds/investmentCredit.js";
 import { PRIOR_YEAR_KEYS } from "../../facts/kinds/priorYear.js";
+import { getPwaFacilityFacts, type PwaFacilityFact } from "../../facts/kinds/pwaVerification.js";
 import { isRentalFactKey } from "../../facts/kinds/rental.js";
 import { atLeast, roundDollars } from "../../money.js";
 import type { FilingStatus } from "../../values.js";
@@ -111,8 +112,9 @@ const ownedInvestmentProperty = (fact: InvestmentCreditPropertyFact) =>
 function investmentCredit(
   fact: InvestmentCreditPropertyFact,
   activities: readonly Activity[],
+  pwaFacts: readonly PwaFacilityFact[],
 ): PropertyCredit {
-  const figured = figuredProperty(fact, linkedBasisAfterSection179(fact, activities));
+  const figured = figuredProperty(fact, linkedBasisAfterSection179(fact, activities), pwaFacts);
   const link = fact.value.depreciationAsset;
   if (figured === WAITING) return { factKey: fact.key, link, amount: WAITING };
   const { result, reason } = figured;
@@ -445,6 +447,7 @@ function propertyCredits(
   joint: boolean,
 ): PropertyCredit[] {
   // A Section M property: no credit without the section 48(a)(15) election, a wait without the answer.
+  const pwaFacts = getPwaFacilityFacts(facts);
   const investment = getInvestmentCreditPropertyFacts(facts)
     .filter(ownedInvestmentProperty)
     .flatMap((fact): PropertyCredit[] => {
@@ -453,7 +456,7 @@ function propertyCredits(
       if (overlap === "waits") {
         return [{ factKey: fact.key, link: fact.value.depreciationAsset, amount: WAITING }];
       }
-      return [investmentCredit(fact, activities)];
+      return [investmentCredit(fact, activities, pwaFacts)];
     });
   const refueling = propertiesClaiming(facts)
     .filter((fact) => hasBusinessPart(fact.value) && !isThirdPartyOwned(fact.value))

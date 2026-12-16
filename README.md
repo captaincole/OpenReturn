@@ -35,8 +35,8 @@ Provisionally, Yes! We are still validating our results, but we have a 100% comp
 <!-- solved-table:start -->
 |  | Federal 2025 | California 2025 |
 | --- | --- | --- |
-| Forms with rules | **100%** (196 of 196) | **100%** (62 of 62) |
-| Fields computed | **100%** (22,746 of 22,746) | **100%** (5,774 of 5,774) |
+| Forms with rules | **100%** (197 of 197) | **100%** (62 of 62) |
+| Fields computed | **100%** (23,399 of 23,399) | **100%** (5,774 of 5,774) |
 <!-- solved-table:end -->
 
 - **Forms with rules:** the forms that the engine computes, against the list of forms that the IRS or the FTB accepts with an individual return.
@@ -117,7 +117,7 @@ The form engine computes the return. The table shows how much of each form it ha
 <!-- coverage-table:start -->
 | Jurisdiction | Forms | Fields supported | Tested |
 | --- | --- | --- | --- |
-| Federal 2025 | 196 | **100%** (22,746 of 22,746) | 77.8% |
+| Federal 2025 | 197 | **100%** (23,399 of 23,399) | 77.8% |
 | California 2025 | 62 | **100%** (5,774 of 5,774) | 77.5% |
 <!-- coverage-table:end -->
 
@@ -133,9 +133,9 @@ The IRS and the FTB each publish the list of forms that they accept with an indi
 <!-- form-list-table:start -->
 | Forms | Federal 2025 | California 2025 |
 | --- | --- | --- |
-| Forms and schedules for an individual return | 196 | 62 |
-| In the engine | 196 | 62 |
-| With rules | 196 | 62 |
+| Forms and schedules for an individual return | 197 | 62 |
+| In the engine | 197 | 62 |
+| With rules | 197 | 62 |
 | Tier 1 forms | 43 | 22 |
 | Tier 1 in the engine | 43 | 22 |
 | Tier 1 with rules | 43 | 22 |

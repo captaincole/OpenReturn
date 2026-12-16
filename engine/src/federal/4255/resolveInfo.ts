@@ -5,7 +5,9 @@ import {
   type CreditRecaptureFacts,
   type Form4255Line,
 } from "../../facts/index.js";
+import { roundDollars } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { form7220Penalties, type Form7220Penalties } from "../7220/penalties.js";
 import { LINE_COLUMNS } from "./columns.js";
 import type { Form4255FilingInfo, Form4255Result } from "./filingInfo.js";
 import {
@@ -110,11 +112,73 @@ function partOne(
   return rows;
 }
 
+/* The lines where a filed Form 7220 owes a penalty above 0. */
+const owedLines = (pwa: Form7220Penalties): Form4255Line[] =>
+  [...pwa.byLine.entries()]
+    .filter(([, each]) => each.prevailingWage + each.apprenticeship > 0)
+    .map(([line]) => line);
+
+const differs = (stated: number | undefined, figured: number) =>
+  stated !== undefined && roundDollars(stated) !== figured;
+
+/*
+ * Each line fact with the penalties of its Forms 7220 (7220/penalties.ts),
+ * which replace the stated columns (o) and (p) amounts on every line a filed
+ * Form 7220 reaches, a total of 0 included. A stated amount that differs is a
+ * gap: both name the same penalty.
+ */
+function withForm7220Penalties(
+  lines: CreditRecaptureFacts["lines"],
+  pwa: Form7220Penalties,
+): CreditRecaptureFacts["lines"] | string {
+  const joined: CreditRecaptureFacts["lines"] = [];
+  for (const each of lines) {
+    const found = pwa.byLine.get(each.line);
+    if (found === undefined) {
+      joined.push(each);
+      continue;
+    }
+    const { prevailingWagePenalty, apprenticeshipPenalty } = each.value;
+    if (
+      differs(prevailingWagePenalty, found.prevailingWage) ||
+      differs(apprenticeshipPenalty, found.apprenticeship)
+    )
+      return `Form 4255 line ${each.line}: the stated penalty is not the Form 7220 total of ${found.factKeys.join(", ")}; state each facility's penalty on its Form 7220 only.`;
+    const value = {
+      ...each.value,
+      prevailingWagePenalty: found.prevailingWage,
+      apprenticeshipPenalty: found.apprenticeship,
+    };
+    joined.push({ ...each, value });
+  }
+  return joined;
+}
+
+/*
+ * A Form 7220 penalty on a line with no column (a), lines 1n (Form 8908) and 1o
+ * (Form 7205) (columns.ts): the line has no earlier-year amounts to state, so
+ * it needs no line fact. Every other line waits for its line fact.
+ */
+function withPenaltyOnlyLines(
+  found: CreditRecaptureFacts,
+  pwa: Form7220Penalties,
+): CreditRecaptureFacts["lines"] {
+  const stated = new Set(found.lines.map((each) => each.line));
+  const implied = owedLines(pwa)
+    .filter((line) => !stated.has(line) && !LINE_COLUMNS[line].includes("a"))
+    .map((line) => ({
+      key: makeCreditRecaptureLineFactKey(line),
+      line,
+      value: { creditClaimed: 0, nonElectiveCreditAppliedToTax: 0 },
+    }));
+  return [...found.lines, ...implied];
+}
+
 const otherFormOf = (found: CreditRecaptureFacts, line: "1z" | "2z") =>
   found.lines.find((each) => each.line === line)?.value.otherForm;
 
-function figure(found: CreditRecaptureFacts): Figured {
-  const gap = factGap(found);
+function figure(found: CreditRecaptureFacts, pwa: Form7220Penalties): Figured {
+  const gap = factGap(found) ?? pwa.gaps[0]?.reason;
   if (gap !== undefined) return { kind: "gap", reason: gap };
   const properties = found.properties.map(({ value }) => ({
     line: value.line,
@@ -126,12 +190,16 @@ function figure(found: CreditRecaptureFacts): Figured {
   const facility = found.facilities[0];
   const partThree = facility === undefined ? undefined : partThreeLines(facility.value);
   const events = eventsByLine(found, figuredProperties, partThree);
-  const stated = new Set(found.lines.map((each) => each.line));
-  const missing = [...events.keys()]
+  const lineFacts = withPenaltyOnlyLines(found, pwa);
+  const stated = new Set(lineFacts.map((each) => each.line));
+  const missing = [...new Set([...events.keys(), ...owedLines(pwa)])]
     .filter((line) => !stated.has(line))
     .map(makeCreditRecaptureLineFactKey);
-  if (missing.length > 0) return { kind: "waits", missing };
-  const rows = partOne(found.lines, events);
+  if (missing.length + pwa.waiting.length > 0)
+    return { kind: "waits", missing: [...missing, ...pwa.waiting] };
+  const lines = withForm7220Penalties(lineFacts, pwa);
+  if (typeof lines === "string") return { kind: "gap", reason: lines };
+  const rows = partOne(lines, events);
   if (typeof rows === "string") return { kind: "gap", reason: rows };
   return {
     kind: "figured",
@@ -156,14 +224,21 @@ const filesByFacts = (figured: Figured | undefined): boolean => {
  * Who files: "Use Form 4255 to figure the increase in the amount due for
  * certain credit recaptures, excessive payments, excessive credit transfers,
  * and penalty amounts" (irs-4255-inst-2025::sec::general-instructions::b01).
- * Any of those amounts on a Form 4255 fact files it; the explicit decision wins.
+ * Any of those amounts on a Form 4255 fact files it, and so does a Form 7220
+ * penalty or a Form 7220 penalty that cannot be placed (a gap); a Form 7220
+ * whose penalties wait for an answer makes a filed form wait. The explicit
+ * decision wins.
  */
 export function resolve4255Info(inputs: ResolverInputs): Form4255FilingInfo {
   const found = getCreditRecaptureFacts(inputs.facts);
-  const figured = hasCreditRecaptureFacts(found) ? figure(found) : undefined;
-  const factKeys = [...found.lines, ...found.properties, ...found.facilities].map(
-    (each) => each.key,
-  );
+  const pwa = form7220Penalties(inputs);
+  const files = hasCreditRecaptureFacts(found) || owedLines(pwa).length + pwa.gaps.length > 0;
+  const figured = files ? figure(found, pwa) : undefined;
+  const factKeys = [
+    ...[...found.lines, ...found.properties, ...found.facilities].map((each) => each.key),
+    ...owedLines(pwa).flatMap((line) => pwa.byLine.get(line)?.factKeys ?? []),
+    ...pwa.gaps.map((each) => each.key),
+  ];
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_4255",
     fallbacks: [

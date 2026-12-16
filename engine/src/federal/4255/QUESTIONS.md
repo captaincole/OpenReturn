@@ -56,7 +56,7 @@ Each place where the form and its instructions do not settle a rule. Block ids a
 
 - Columns (n)(1) and (n)(2): the IRS determines the excessive payment (excessive-payment::b01); the fact states both parts. Column (n)(3) is 20% of them unless there is reasonable cause.
 - Columns (m)(1) and (m)(3): the excessive credit transfer and the transferee's recapture are stated. Column (m)(2) is 20% of (m)(1) unless there is reasonable cause.
-- The penalties of Form 7220 (Part IV column (f), Part III column (i)) are stated before the split of row A38.
+- The penalties of Form 7220 (Part IV column (f), Part III column (i)) come from the Form 7220 facts on the line, before the split of row A38 (`7220/penalties.ts`, decision 7220-5). They are stated only for a line that no Form 7220 fact reaches (Form 7205, Form 8908).
 - Lines 8 and 13 (Worksheets 1 and 2) and line 6 come from earlier years' returns the engine does not read.
 - Done as stated inputs. Figuring Worksheets 1 and 2 is under "Pattern change".
 

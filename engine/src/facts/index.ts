@@ -256,6 +256,7 @@ export * from "./kinds/priorYearReturn.js";
 export * from "./kinds/priorYearReturnCa.js";
 export * from "./kinds/propertyDistribution.js";
 export * from "./kinds/puertoRicoResidence.js";
+export * from "./kinds/pwaVerification.js";
 export * from "./kinds/qbiAggregation.js";
 export * from "./kinds/qbiCarryforward.js";
 export * from "./kinds/qbiLossCarryforward.js";
