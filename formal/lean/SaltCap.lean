@@ -11,11 +11,11 @@ namespace OpenReturn.SaltCap
 
 /-- IRS half-up rounding of `0.30 * excess` for non-negative whole-dollar `excess`. -/
 def round30pct (excess : Int) : Int :=
-  (3 * excess + 5).ediv 10
+  (3 * excess + 5) / 10
 
 /-- IRS half-up rounding of `cap / 2` for non-negative whole-dollar `cap`. -/
 def roundHalf (cap : Int) : Int :=
-  (cap + 1).ediv 2
+  (cap + 1) / 2
 
 /--
   Engine implementation (`engine/src/federal/schedule-a/saltCap.ts`)
