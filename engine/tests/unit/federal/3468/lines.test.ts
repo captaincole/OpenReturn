@@ -363,6 +363,23 @@ describe("Form 7220 PWA guard (3468-F1) and interconnection property (3468-F25, 
     expect(copyOf(partV, beforePwa).total).toBe(30_000);
     expect(copyOf(geothermal, beforePwa).total).toBe(30_000);
 
+    // Line 7a with 8b: the One Megawatt Exception needs no Form 7220 (7220-6)...
+    const under1Mw = { ...pwaFrom, netOutputUnder1Mw: "yes" as const };
+    expect(copyOf(geothermal, under1Mw).waiting).toBe(false);
+    expect(copyOf(geothermal, under1Mw).total).toBe(30_000);
+    // ...except for property the exception does not cover (26 CFR 1.48-13(e)(1)), and Section M.
+    const notEligible = [
+      energy({ section: "microgrid_controller", basis: 100_000 }),
+      energy({ section: "solar", basis: 100_000, kind: "illumination" }),
+      hydrogen,
+    ];
+    for (const credit of notEligible) {
+      const waits = copyOf(credit, under1Mw);
+      expect(waits.waiting).toBe(true);
+      expect(waits.missing).toEqual([PWA_KEY]);
+      expect(copyOf(credit, under1Mw, {}, [PWA_FOR_PROPERTY]).waiting).toBe(false);
+    }
+
     const under1MwOnly = copyOf(geothermal, {
       constructionBegan: "2024-06-01",
       netOutputUnder1Mw: "yes",

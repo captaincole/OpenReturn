@@ -61,23 +61,20 @@ describe("Form 7220 under a qualifying project labor agreement", () => {
     });
   });
 
-  it("paid after the claim date: the $5,000 penalty is owed, the $50 penalty is a gap", () => {
+  it("paid after the claim date: both penalties are owed, as the instructions say (7220-3)", () => {
     const value = pla({ correctionsPaidByClaimDate: false });
     const cells = cellsOf(value);
     expect(cells["3.part4.row1_col_f"]).toBe(10_000);
     expect(cells["2.part3.row1_col_h"]).toBe(12.5);
-    expect(cells["2.part3.row1_col_i"]).toMatchObject({ unsupported: true });
-    expect(cells["2.part3.line18_col_i"]).toMatchObject({ unsupported: true });
-    expect(facilityPenalties(value)).toMatchObject({
-      unsupported: true,
-      reason: expect.stringContaining("1.45-8(f)(2)(v)"),
-    });
+    expect(cells["2.part3.row1_col_i"]).toBe(625);
+    expect(cells["2.part3.line18_col_i"]).toBe(625);
+    expect(facilityPenalties(value)).toEqual({ prevailingWage: 10_000, apprenticeship: 625 });
   });
 
   it("paid after the claim date with no hours short: the $5,000 penalty alone", () => {
     const value = pla({
       correctionsPaidByClaimDate: false,
-      apprentices: [{ ...apprenticeRow, hoursShort: undefined }],
+      apprentices: [{ ...apprenticeRow, hoursShort: 0 }],
     });
     expect(facilityPenalties(value)).toEqual({ prevailingWage: 10_000, apprenticeship: 0 });
   });

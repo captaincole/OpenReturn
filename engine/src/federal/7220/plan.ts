@@ -104,9 +104,14 @@ function missingAnswer(value: Partial<PwaFacilityFactValue>, plan: Omit<Facility
     (value.projectLaborAgreement === true && plan.pla === undefined) ||
     (asksLine9 && plan.line9 === undefined) ||
     (plan.partII && value.wages === undefined) ||
-    (plan.partIII && value.apprentices === undefined)
+    (plan.partIII && !apprenticesAnswered(value))
   );
 }
+
+/* Part III's rows, each with column (h) answered (0 when the requirements were met). */
+const apprenticesAnswered = (value: Partial<PwaFacilityFactValue>): boolean =>
+  value.apprentices !== undefined &&
+  value.apprentices.every((row) => typeof row.hoursShort === "number");
 
 function plaOf(
   value: Partial<PwaFacilityFactValue>,
@@ -172,7 +177,8 @@ export const STRANDED_PENALTY =
  * (f) and Part III column (i), line 18 (irs-7220-inst-2025::sec::column-a-3::b02,
  * ::column-a-2::b02); 0 for a part the facility does not complete. "waiting"
  * while an answer that decides them is missing: the date (Part III), the form
- * (Parts II and IV, and the Form 4255 line), lines 7 and 8 and Part III's rows.
+ * (Parts II and IV, and the Form 4255 line), lines 7 and 8 and Part III's rows
+ * with their column (h).
  * A gap in either total is the facility's gap.
  */
 export function facilityPenalties(
@@ -184,7 +190,7 @@ export function facilityPenalties(
     value.claimedOn === undefined ||
     plan.line8 === undefined ||
     plan.pla === undefined ||
-    (plan.partIII && value.apprentices === undefined);
+    (plan.partIII && !apprenticesAnswered(value));
   if (waits) return "waiting";
   if (plan.strandedPenalty) return unsupported(STRANDED_PENALTY);
   const rows = facilityRows(value, plan);

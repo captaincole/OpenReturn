@@ -209,6 +209,26 @@ describe("Form 4255 reads Form 7220", () => {
     expect(run.files("form-7220")).toBe(false);
     expect(run.files("form-4255")).toBe(false);
     expect(run.value("form-4255", O3)).toBeUndefined();
+    // Nor does it cover the property: the increased credit is a gap, not $720,000.
+    expect(run.isGap("form-3468", PART_VI_TOTAL)).toBe(true);
+    expect(run.missing("form-3468")).toEqual([]);
+  });
+
+  it("a stated penalty on a line Form 7220 reaches with $0 is a gap too", () => {
+    const line = {
+      creditClaimed: 0,
+      nonElectiveCreditAppliedToTax: 0,
+      prevailingWagePenalty: 3_000,
+    };
+    const none = withPwa({ corrections: [], apprentices: [] }).map((fact) =>
+      fact.key === LINE_1J ? { ...fact, value: line } : fact,
+    );
+    expect(evaluate(none).isGap("form-4255", O3)).toBe(true);
+    const zeroStated = { ...line, prevailingWagePenalty: 0 };
+    const agrees = withPwa({ corrections: [], apprentices: [] }).map((fact) =>
+      fact.key === LINE_1J ? { ...fact, value: zeroStated } : fact,
+    );
+    expect(evaluate(agrees).isGap("form-4255", O3)).toBe(false);
   });
 
   it("a line 6 form that does not fit the Form 3468 property is a gap on both forms", () => {

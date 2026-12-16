@@ -10,6 +10,7 @@ import {
   getCooperativeInvestmentCreditFacts,
   getInvestmentCreditPropertyFacts,
   getPwaFacilityFacts,
+  MUST_FILE_7220_DECISION,
   type CooperativeCreditAmounts,
   type InvestmentCreditPropertyFact,
   type PwaFacilityFact,
@@ -91,12 +92,14 @@ export function propertyCopy(
   activities: readonly InvestmentCreditSection179Activity[] = [],
   waitsForElection = false,
   pwaFacts: readonly PwaFacilityFact[] = [],
+  form7220Declined = false,
 ): Form3468Copy {
   const part = fact.value.credit.part;
   const prefix = PARTS[part].prefix;
   const figured = figuredBeforeForm7220(fact, linkedBasisAfterSection179(fact, activities));
   const ownWait = figured === WAITING || waitsForElection;
-  const check = ownWait || figured.reason !== undefined ? {} : form7220Check(fact, pwaFacts);
+  const check =
+    ownWait || figured.reason !== undefined ? {} : form7220Check(fact, pwaFacts, form7220Declined);
   if (ownWait || check.wait !== undefined) {
     const missing = check.wait === undefined ? [fact.key] : [check.wait];
     return { key: fact.key, cells: partILines(fact.value), part, waiting: true, missing };
@@ -165,10 +168,11 @@ export function form3468Copies(inputs: ResolverInputs): Form3468Copy[] {
   ];
   // A Section M property whose facility the taxpayer did not elect files no Form 3468 (DECISION 8933-1).
   const pwaFacts = getPwaFacilityFacts(inputs.facts);
+  const declined = inputs.decisionByKey.get(MUST_FILE_7220_DECISION) === false;
   const properties = getInvestmentCreditPropertyFacts(inputs.facts).flatMap((fact) => {
     const overlap = sectionMOverlap(fact, inputs.facts);
     if (overlap === "not_elected") return [];
-    return [propertyCopy(fact, activities, overlap === "waits", pwaFacts)];
+    return [propertyCopy(fact, activities, overlap === "waits", pwaFacts, declined)];
   });
   const cooperatives = cooperativeCopy(inputs);
   return cooperatives === undefined ? properties : [...properties, cooperatives];

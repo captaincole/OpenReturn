@@ -31,9 +31,9 @@ import { form7220MustFile } from "./resolveInfo.js";
  * 2b; every form of line 6 has one.
  * - Form 7220: "Report column (f), line 18, on the corresponding line of Form
  *   4255, Part I" (irs-7220-inst-2025::sec::column-a-3::b02).
- * - Form 4255 names the forms line by line: line 1j "Form 3468, Part VI",
- *   line 1n "Form 8908", line 1o "Form 7205" (irs-4255-face-2025::sec::face-part-i::b01,
- *   ::face-part-vii::b01).
+ * - Form 4255 names the forms line by line: line 1j "Form 3468, Part VI"
+ *   (irs-4255-face-2025::sec::face-part-v-2::b01), line 1n "Form 8908" and
+ *   line 1o "Form 7205" (irs-4255-face-2025::sec::face-part-vii::b01).
  * Line 1n has no column (p): the 45L credit has no apprenticeship requirements
  * (irs-7220-inst-2025::sec::apprenticeship-requirements::b01) and Part III is
  * not completed for Form 8908 (::line-5::b01), so its apprenticeship penalty is
@@ -62,7 +62,7 @@ export interface LinePenalties {
 }
 
 export interface Form7220Penalties {
-  /* The lines with a penalty above 0, each the sum of its facilities. */
+  /* Every line a filed Form 7220 reaches, 0 included, each the sum of its facilities. */
   byLine: Map<Form4255Line, LinePenalties>;
   /* The facilities whose penalties wait for an answer. */
   waiting: string[];
@@ -112,13 +112,15 @@ export function form7220Penalties(inputs: ResolverInputs): Form7220Penalties {
       gaps.push({ key: facility.key, reason: penalties.reason });
       continue;
     }
-    if (penalties.prevailingWage + penalties.apprenticeship <= 0) continue;
     const line = FORM_4255_LINE_OF[facility.value.claimedOn];
-    const gap = placementGap(facility, line, penalties.apprenticeship, inputs);
+    const owed = penalties.prevailingWage + penalties.apprenticeship > 0;
+    const gap = owed ? placementGap(facility, line, penalties.apprenticeship, inputs) : undefined;
     if (gap !== undefined) {
       gaps.push({ key: facility.key, reason: gap });
       continue;
     }
+    // No penalty and no line (a line 6 value the map lacks): nothing to send.
+    if (line === undefined) continue;
     const before = byLine.get(line) ?? { prevailingWage: 0, apprenticeship: 0, factKeys: [] };
     byLine.set(line, {
       prevailingWage: before.prevailingWage + penalties.prevailingWage,

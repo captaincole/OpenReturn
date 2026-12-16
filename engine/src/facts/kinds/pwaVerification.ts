@@ -67,9 +67,10 @@ export interface PwaApprenticeRow extends PwaEmployer {
   fringeBenefits: number;
   /*
    * Column (h): the labor hours for which the labor hours requirement or the
-   * participation requirement was not met. Absent or 0 when both were met.
+   * participation requirement was not met; 0 when both were met. Asked on every
+   * row: the engine does not figure it.
    */
-  hoursShort?: number;
+  hoursShort: number;
 }
 
 /* Part IV: one classification with prevailing wage correction payments (irs-7220-inst-2025::sec::column-a-3::b01). */
@@ -148,6 +149,9 @@ export interface PwaFacilityFact {
 
 const CATEGORY = "other";
 const PREFIX = "pwa.facility.";
+
+/* The explicit decision whether Form 7220 files; false keeps it off the return with facility facts stated. */
+export const MUST_FILE_7220_DECISION = "decisions.scope.must_file_7220";
 
 export const makePwaFacilityFactKey = (slug: string): string => `${PREFIX}${slug}`;
 

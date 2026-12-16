@@ -98,35 +98,29 @@ export type PlaRelief = "none" | "relieved" | "late";
 
 /*
  * DECISION (2026-12-16, by the author, 7220-3): under a qualifying project
- * labor agreement (line 7 Yes) the apprenticeship penalty of Part III column
- * (i) is blank, and so is the prevailing wage penalty of Part IV column (f)
- * when every correction payment was paid by the date of the claim. Column (h)
- * still prints the hours. A case the texts do not settle is a gap.
+ * labor agreement (line 7 Yes) both penalties are blank when no correction
+ * payment was paid after the claim date; with a late one, both are owed and
+ * the form's products print. Column (h) always prints the hours.
  * - The form: "Penalty amount (multiply column (h) by $50)", "(multiply column
  *   (e) by $5,000)" (irs-7220-face-2025::sec::face-part-iii::b01, ::face-part-iv::b01).
- * - The instructions: "The penalty payment required to cure a failure to
- *   satisfy the prevailing wage requirements or the apprenticeship
- *   requirements does not apply ... if the work is done pursuant to a
- *   qualifying PLA and any correction payment owed to any laborer or mechanic
- *   is paid on or before the date on which you claim the increased amount"
+ * - The instructions: the penalty "required to cure a failure to satisfy the
+ *   prevailing wage requirements or the apprenticeship requirements does not
+ *   apply ... if the work is done pursuant to a qualifying PLA and any
+ *   correction payment owed to any laborer or mechanic is paid on or before
+ *   the date on which you claim the increased amount"
  *   (irs-7220-inst-2025::sec::project-labor-agreements-plas::b01).
- * - The regulations: the apprenticeship penalty "does not apply ... if the work
- *   is done pursuant to a Qualifying Project Labor Agreement", with no date
- *   (cfr-26-2025::sec::s1.45-8::f-2-v); the prevailing wage penalty does not
- *   apply with the agreement "and any correction payment owed ... is paid on
- *   or before the date on which the increased credit amount is claimed"
- *   (cfr-26-2025::sec::s1.45-7::c-6-ii).
- * Relieved, all three texts agree that no penalty is owed. Late, the prevailing
- * wage penalty is owed under both texts that speak to it; the apprenticeship
- * penalty is owed under the instructions and not under the regulation, so
- * column (i) is a gap for a person to decide. Workers relieved by the
- * agreement go in column (d), "the number of laborers and/or mechanics for
- * whom you are relying on penalty waiver requirements under Regulations
- * section 1.45-7(c)(6)" (irs-7220-inst-2025::sec::column-a-3::b01), whose
- * paragraph (ii) is the agreement: a column (e) count then is a gap.
+ * - The regulations: the apprenticeship penalty "does not apply ... if the
+ *   work is done pursuant to a Qualifying Project Labor Agreement", with no
+ *   date (cfr-26-2025::sec::s1.45-8::f-2-v); the prevailing wage penalty only
+ *   with the date (cfr-26-2025::sec::s1.45-7::c-6-ii).
+ * The form's own instructions decide how the form is filled, so a late
+ * correction payment keeps the $50 penalty too: 40 hours short is $2,000 (the
+ * regulation alone gives $0). Workers relieved by the agreement go in column
+ * (d), "the number of laborers and/or mechanics for whom you are relying on
+ * penalty waiver requirements under Regulations section 1.45-7(c)(6)"
+ * (irs-7220-inst-2025::sec::column-a-3::b01), whose paragraph (ii) is the
+ * agreement: a column (e) count then is a gap.
  */
-const LATE_APPRENTICESHIP =
-  "Under a qualifying project labor agreement with a correction payment paid after the claim date, the instructions keep the $50 apprenticeship penalty (irs-7220-inst-2025::sec::project-labor-agreements-plas::b01) and the regulation waives it with no date (26 CFR 1.45-8(f)(2)(v)); a person decides (DECISION 7220-3).";
 const RELIEVED_WORKERS =
   "Under a qualifying project labor agreement with every correction payment paid by the claim date, the $5,000 penalty does not apply (26 CFR 1.45-7(c)(6)(ii)); report these workers in column (d), as relying on the penalty waiver, not in column (e).";
 
@@ -137,10 +131,9 @@ const RELIEVED_WORKERS =
  */
 export function apprenticeRow(row: PwaApprenticeRow, pla: PlaRelief | undefined): TableRow {
   const short = above0(row.hoursShort);
-  const penalty = (hours: number) => {
-    if (pla === "none") return roundDollars(hours * APPRENTICESHIP_PENALTY_PER_HOUR);
-    return pla === "late" ? unsupported(LATE_APPRENTICESHIP) : undefined;
-  };
+  const owed = pla === "none" || pla === "late";
+  const penalty = (hours: number) =>
+    owed ? roundDollars(hours * APPRENTICESHIP_PENALTY_PER_HOUR) : undefined;
   return {
     ...employerCells(row),
     d: row.apprentices,

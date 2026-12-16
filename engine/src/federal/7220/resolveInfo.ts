@@ -1,3 +1,4 @@
+import { MUST_FILE_7220_DECISION } from "../../facts/index.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { form7220Copies, type Form7220Copy } from "./copies.js";
 import type { Form7220FilingInfo } from "./filingInfo.js";
@@ -13,7 +14,7 @@ import type { Form7220FilingInfo } from "./filingInfo.js";
 export function form7220MustFile(inputs: ResolverInputs, copies: Form7220Copy[]) {
   const facilities = copies.filter((copy) => copy.page === 0);
   return resolveMustFile(inputs.decisionByKey, {
-    explicitKey: "decisions.scope.must_file_7220",
+    explicitKey: MUST_FILE_7220_DECISION,
     fallbacks: [
       {
         rule: `fallback: ${facilities.length} facilit(ies) with prevailing wage and apprenticeship records`,

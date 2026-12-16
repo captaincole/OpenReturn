@@ -105,6 +105,20 @@ law library; none of them disagrees with the engine's choice.
     the form, and the cooperative credits take one more copy, so no part runs
     out of rows. Line 13 asks for a statement when a lessee has more than one
     property; each copy prints its own lessor. Done.
+19. **A microgrid controller with line 7a only.** The form: line 21b, "If you
+    checked the box in Part I, line 7a or 8b, enter 30%. Otherwise, enter 6%"
+    (`irs-3468-face-2025::sec::face-part-vi-6::b01`). The regulation: "Because
+    electrochromic glass property ..., fiber-optic solar energy property ...,
+    and microgrid controllers ... do not generate electricity or thermal
+    energy, these energy properties are not eligible for the One Megawatt
+    Exception" (`cfr-26-2025::sec::s1.48-13::e-1`). The engine follows the
+    form (`rateUntil2024` in `energy.ts`): a $100,000 controller with line 7a
+    and not 8b gets 30%, $30,000; the regulation gives 6%, $6,000. Not
+    changed: the form's own text decides the line until a person decides the
+    regulation overrides it. Solar illumination (line 3b, "See instructions")
+    already takes 30% from line 8b only. Since the Form 7220 join, line 7a does
+    not remove the Form 7220 wait of a controller that also checks 8b
+    (decision 7220-6). Open for a person.
 
 ## Pattern change
 

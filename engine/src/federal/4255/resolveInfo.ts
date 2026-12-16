@@ -112,13 +112,20 @@ function partOne(
   return rows;
 }
 
+/* The lines where a filed Form 7220 owes a penalty above 0. */
+const owedLines = (pwa: Form7220Penalties): Form4255Line[] =>
+  [...pwa.byLine.entries()]
+    .filter(([, each]) => each.prevailingWage + each.apprenticeship > 0)
+    .map(([line]) => line);
+
 const differs = (stated: number | undefined, figured: number) =>
   stated !== undefined && roundDollars(stated) !== figured;
 
 /*
  * Each line fact with the penalties of its Forms 7220 (7220/penalties.ts),
- * which replace the stated columns (o) and (p) amounts. A stated amount that
- * differs is a gap: both name the same penalty.
+ * which replace the stated columns (o) and (p) amounts on every line a filed
+ * Form 7220 reaches, a total of 0 included. A stated amount that differs is a
+ * gap: both name the same penalty.
  */
 function withForm7220Penalties(
   lines: CreditRecaptureFacts["lines"],
@@ -157,7 +164,7 @@ function withPenaltyOnlyLines(
   pwa: Form7220Penalties,
 ): CreditRecaptureFacts["lines"] {
   const stated = new Set(found.lines.map((each) => each.line));
-  const implied = [...pwa.byLine.keys()]
+  const implied = owedLines(pwa)
     .filter((line) => !stated.has(line) && !LINE_COLUMNS[line].includes("a"))
     .map((line) => ({
       key: makeCreditRecaptureLineFactKey(line),
@@ -185,7 +192,7 @@ function figure(found: CreditRecaptureFacts, pwa: Form7220Penalties): Figured {
   const events = eventsByLine(found, figuredProperties, partThree);
   const lineFacts = withPenaltyOnlyLines(found, pwa);
   const stated = new Set(lineFacts.map((each) => each.line));
-  const missing = [...new Set([...events.keys(), ...pwa.byLine.keys()])]
+  const missing = [...new Set([...events.keys(), ...owedLines(pwa)])]
     .filter((line) => !stated.has(line))
     .map(makeCreditRecaptureLineFactKey);
   if (missing.length + pwa.waiting.length > 0)
@@ -225,11 +232,11 @@ const filesByFacts = (figured: Figured | undefined): boolean => {
 export function resolve4255Info(inputs: ResolverInputs): Form4255FilingInfo {
   const found = getCreditRecaptureFacts(inputs.facts);
   const pwa = form7220Penalties(inputs);
-  const files = hasCreditRecaptureFacts(found) || pwa.byLine.size + pwa.gaps.length > 0;
+  const files = hasCreditRecaptureFacts(found) || owedLines(pwa).length + pwa.gaps.length > 0;
   const figured = files ? figure(found, pwa) : undefined;
   const factKeys = [
     ...[...found.lines, ...found.properties, ...found.facilities].map((each) => each.key),
-    ...[...pwa.byLine.values()].flatMap((each) => each.factKeys),
+    ...owedLines(pwa).flatMap((line) => pwa.byLine.get(line)?.factKeys ?? []),
     ...pwa.gaps.map((each) => each.key),
   ];
   const mustFile = resolveMustFile(inputs.decisionByKey, {

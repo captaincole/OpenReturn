@@ -83,9 +83,31 @@ export function claimsPwaIncrease(fact: InvestmentCreditPropertyFact): boolean {
     ((credit.part === "clean_electricity" || credit.part === "energy") &&
       facility.prevailingWage === "yes_48_48e" &&
       facility.constructionBegan >= PWA_START &&
-      facility.netOutputUnder1Mw !== "yes")
+      (facility.netOutputUnder1Mw !== "yes" || !oneMegawattEligible(fact)))
   );
 }
+
+/*
+ * DECISION (2026-12-16, by the author, 7220-6): line 7a removes the Form 7220
+ * wait only for property the One Megawatt Exception can cover. "Because
+ * electrochromic glass property ..., fiber-optic solar energy property ..., and
+ * microgrid controllers ... do not generate electricity or thermal energy,
+ * these energy properties are not eligible for the One Megawatt Exception"
+ * (cfr-26-2025::sec::s1.48-13::e-1); Section M rates read only line 8b ("If
+ * you checked the box in Part I, line 8b, enter 6%", irs-3468-face-2025::sec::face-part-vi-7::b01).
+ * So solar illumination (energy 1 and 2), microgrid controllers and clean
+ * hydrogen claim the increase only through line 8b, and need Form 7220 with it.
+ */
+function oneMegawattEligible(fact: InvestmentCreditPropertyFact): boolean {
+  const { credit } = fact.value;
+  if (credit.part !== "energy") return true;
+  const property = credit.investment.property;
+  if (property.section === "solar") return property.kind !== "illumination";
+  return property.section !== "microgrid_controller" && property.section !== "clean_hydrogen";
+}
+
+const DECLINED_GAP =
+  "The property claims the increased credit for the prevailing wage and apprenticeship requirements, which needs a filed Form 7220 (irs-3468-inst-2025::sec::what-s-new::b01), but the decision decisions.scope.must_file_7220 is false.";
 
 const lineSixGap = (key: string, claimedOn: string, expected: string) =>
   `The Form 7220 ${key} covers this property but checks line 6 "${claimedOn}"; the property's credit is on Form 3468 "${expected}", and Form 4255 takes the penalties on the line of the line 6 form.`;
@@ -94,13 +116,16 @@ const lineSixGap = (key: string, claimedOn: string, expected: string) =>
  * The Form 7220 check of a property that claims the increased credit: `wait`
  * names the fact it waits for (pwa.facility.<the property's slug>) when no
  * Form 7220 covers it (pwaCovers); `gap` when one covers it with another form
- * on line 6.
+ * on line 6, or when the return files no Form 7220 by decision
+ * (`form7220Declined`): an unfiled Form 7220 covers nothing.
  */
 export function form7220Check(
   fact: InvestmentCreditPropertyFact,
   pwaFacts: readonly PwaFacilityFact[],
+  form7220Declined = false,
 ): { wait?: string; gap?: string } {
   if (!claimsPwaIncrease(fact)) return {};
+  if (form7220Declined) return { gap: DECLINED_GAP };
   const covering = pwaFacilitiesFor(pwaFacts, fact.key);
   if (covering.length === 0) return { wait: pwaFacilityKeyFor(fact.key) };
   const expected = PWA_CLAIM_OF_INVESTMENT_PART[fact.value.credit.part];
@@ -146,10 +171,11 @@ export function figuredProperty(
   fact: InvestmentCreditPropertyFact,
   basisAfterSection179: number | undefined,
   pwaFacts: readonly PwaFacilityFact[],
+  form7220Declined = false,
 ): FiguredProperty | Waiting {
   const figured = figuredBeforeForm7220(fact, basisAfterSection179);
   if (figured === WAITING || figured.reason !== undefined) return figured;
-  const check = form7220Check(fact, pwaFacts);
+  const check = form7220Check(fact, pwaFacts, form7220Declined);
   if (check.wait !== undefined) return WAITING;
   return check.gap === undefined ? figured : { ...figured, reason: check.gap };
 }

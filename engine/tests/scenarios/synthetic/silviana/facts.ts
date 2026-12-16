@@ -166,6 +166,7 @@ export const PWA: PwaFacilityFactValue = {
       hours: 720,
       wages: 14400,
       fringeBenefits: 2880,
+      hoursShort: 0,
     },
     {
       employer: "Hill Country Electric Inc",

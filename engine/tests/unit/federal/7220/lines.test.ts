@@ -208,6 +208,18 @@ describe("Form 7220 with a missing answer", () => {
     else expect(penalties).toEqual({ prevailingWage: 10_000, apprenticeship: 625 });
   });
 
+  it("a Part III row without column (h) waits; 0 means met and prints blank", () => {
+    const { hoursShort: _dropped, ...noAnswer } = apprenticeRow;
+    const value = { ...FACILITY, apprentices: [noAnswer as typeof apprenticeRow] };
+    const [own] = copiesOf(value);
+    expect(own!.waiting).toBe(true);
+    expect(own!.cells["2.part3.row1_col_h"]).toBeUndefined();
+    expect(facilityPenalties(value)).toBe("waiting");
+    const met = { ...FACILITY, apprentices: [{ ...apprenticeRow, hoursShort: 0 }] };
+    expect(copiesOf(met)[0]!.waiting).toBe(false);
+    expect(copiesOf(met)[0]!.cells["2.part3.row1_col_h"]).toBeUndefined();
+  });
+
   it("Part III rows are not asked when Part III is not completed", () => {
     const value = { ...EARLIER_YEAR, apprentices: undefined, goodFaithRequests: undefined };
     expect(facilityPlan(value).waiting).toBe(false);
