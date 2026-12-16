@@ -119,6 +119,12 @@ export interface PwaFacilityFactValue {
   placedInService: string;
   /* Line 7: the work was done under a qualifying project labor agreement. */
   projectLaborAgreement: boolean;
+  /*
+   * Asked only with line 7 Yes and correction payments (line 8 Yes): every
+   * correction payment was paid on or before the date the increased amount is
+   * claimed (irs-7220-inst-2025::sec::project-labor-agreements-plas::b01).
+   */
+  correctionsPaidByClaimDate?: boolean;
   /* Line 10: alterations or repairs were done during the tax year. No needs a signed statement (attachment). */
   alterationsOrRepairs: boolean;
   /* Part II rows. Needed when the facility was placed in service this year or line 10 is Yes. */
@@ -163,9 +169,30 @@ export function getPwaFacilityFacts(facts: ReadonlyArray<FactRow>): PwaFacilityF
   }));
 }
 
-/* The Forms 7220 that name a credit fact (creditFactKey). */
+/*
+ * The Form 7220 fact a credit fact waits for, by its slug:
+ * "investment_credit.property.mesa-solar" → "pwa.facility.mesa-solar".
+ */
+export const pwaFacilityKeyFor = (creditFactKey: string): string =>
+  makePwaFacilityFactKey(creditFactKey.slice(creditFactKey.lastIndexOf(".") + 1));
+
+/*
+ * A Form 7220 covers a credit fact when it names it (creditFactKey), or names
+ * none and has the key the credit fact waits for (pwaFacilityKeyFor).
+ */
+export const pwaCovers = (facility: PwaFacilityFact, creditFactKey: string): boolean =>
+  facility.value.creditFactKey === creditFactKey ||
+  (facility.value.creditFactKey === undefined && facility.key === pwaFacilityKeyFor(creditFactKey));
+
+/* The Forms 7220 that cover a credit fact. */
 export const pwaFacilitiesFor = (
   facilities: ReadonlyArray<PwaFacilityFact>,
   creditFactKey: string,
-): PwaFacilityFact[] =>
-  facilities.filter((facility) => facility.value.creditFactKey === creditFactKey);
+): PwaFacilityFact[] => facilities.filter((facility) => pwaCovers(facility, creditFactKey));
+
+/* Line 6 for a Form 3468 property, by the part that figures its credit (irs-3468-inst-2025::sec::what-s-new::b01). */
+export const PWA_CLAIM_OF_INVESTMENT_PART: Readonly<Record<string, PwaCreditForm>> = {
+  advanced_energy: "3468_part_iii",
+  clean_electricity: "3468_part_v",
+  energy: "3468_part_vi",
+};

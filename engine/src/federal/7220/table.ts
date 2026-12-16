@@ -7,6 +7,7 @@
  * `<page>.<part>.line<n>_col_<column>`, as in the catalog.
  */
 
+import { isUnsupported } from "../../lineAmount.js";
 import { sumOrBlank } from "../../money.js";
 import type { CellValue, Cells } from "../3468/cells.js";
 
@@ -33,11 +34,14 @@ export function pagesFor(count: number, layout: TableLayout): number {
   return pages;
 }
 
-/* Each total column of some rows: blank where no row has an amount (the printed-zero rule). */
+/* One column's total: blank where no row has an amount (the printed-zero rule), a row's gap where one has a gap. */
+export function columnTotal(rows: readonly TableRow[], column: string): CellValue {
+  const values = rows.map((row) => row[column]);
+  return values.find(isUnsupported) ?? sumOrBlank(...values);
+}
+
 function columnTotals(rows: readonly TableRow[], layout: TableLayout): TableRow {
-  return Object.fromEntries(
-    layout.totals.map((column) => [column, sumOrBlank(...rows.map((row) => row[column]))]),
-  );
+  return Object.fromEntries(layout.totals.map((column) => [column, columnTotal(rows, column)]));
 }
 
 /* One line of cells: `line<n>_col_<column>`. */
@@ -75,7 +79,7 @@ export function tableCells(layout: TableLayout, rows: readonly TableRow[], page:
   const attached = rows.slice(layout.rows);
   const attachedTotals = attached.length > 0 ? columnTotals(attached, layout) : {};
   const allTotals = Object.fromEntries(
-    layout.totals.map((column) => [column, sumOrBlank(pageTotals[column], attachedTotals[column])]),
+    layout.totals.map((column) => [column, columnTotal([pageTotals, attachedTotals], column)]),
   );
   return {
     ...rowCells(layout, onPage),
@@ -83,7 +87,3 @@ export function tableCells(layout: TableLayout, rows: readonly TableRow[], page:
     ...lineCells(layout, layout.totalLine, allTotals),
   };
 }
-
-/* One column's total over every row (line 18 or 20 of the facility's own form). */
-export const columnTotal = (rows: readonly TableRow[], column: string): number | undefined =>
-  sumOrBlank(...rows.map((row) => row[column]));

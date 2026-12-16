@@ -28,7 +28,7 @@ import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { inPart, type Cells } from "./cells.js";
 import { WAITING } from "./lines.js";
 import { cooperativePartI, partILines } from "./partI.js";
-import { figuredBeforeForm7220, form7220WaitKey } from "./propertyResult.js";
+import { figuredBeforeForm7220, form7220Check } from "./propertyResult.js";
 import { sectionMOverlap } from "./sectionMOverlap.js";
 
 type PartName = InvestmentCreditPropertyFact["value"]["credit"]["part"];
@@ -96,13 +96,13 @@ export function propertyCopy(
   const prefix = PARTS[part].prefix;
   const figured = figuredBeforeForm7220(fact, linkedBasisAfterSection179(fact, activities));
   const ownWait = figured === WAITING || waitsForElection;
-  const pwaWait =
-    ownWait || figured.reason !== undefined ? undefined : form7220WaitKey(fact, pwaFacts);
-  if (ownWait || pwaWait !== undefined) {
-    const missing = pwaWait === undefined ? [fact.key] : [pwaWait];
+  const check = ownWait || figured.reason !== undefined ? {} : form7220Check(fact, pwaFacts);
+  if (ownWait || check.wait !== undefined) {
+    const missing = check.wait === undefined ? [fact.key] : [check.wait];
     return { key: fact.key, cells: partILines(fact.value), part, waiting: true, missing };
   }
-  const { result, reason } = figured;
+  const result = figured.result;
+  const reason = figured.reason ?? check.gap;
   const total = reason === undefined ? result.total : unsupported(reason);
   const lines =
     reason === undefined ? result.lines : { ...result.lines, [PARTS[part].total]: total };

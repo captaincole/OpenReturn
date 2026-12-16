@@ -110,10 +110,13 @@ const EIN_GENERAL = "00-0072201";
 const EIN_ELECTRIC = "00-0072202";
 
 /*
- * Form 7220 for the array: three classifications in Part II, two in Part III
- * (the electrical contractor's apprentices fell 40 hours short), and one
- * correction in Part IV: one laborer was underpaid, paid back with interest,
- * and the $5,000 penalty is owed.
+ * Form 7220 for the array: three classifications in Part II, two in Part III,
+ * and one correction in Part IV: one laborer was underpaid, paid back with
+ * interest, and the $5,000 penalty is owed. Construction began in 2024, so 15%
+ * of the 9,200 labor hours, 1,380, must be apprentice hours (section
+ * 45(b)(8)(A)(ii)(III)); the apprentices worked 720 + 620 = 1,340, 40 short.
+ * The labor hours test is over the whole facility: the 40 hours are on the
+ * electrical contractor's row, whose apprentice left early.
  */
 export const PWA: PwaFacilityFactValue = {
   creditFactKey: PROPERTY_KEY,
@@ -169,9 +172,9 @@ export const PWA: PwaFacilityFactValue = {
       ein: EIN_ELECTRIC,
       classification: "Electrician",
       apprentices: 1,
-      hours: 520,
-      wages: 12480,
-      fringeBenefits: 3120,
+      hours: 620,
+      wages: 14880,
+      fringeBenefits: 3720,
       hoursShort: 40,
     },
   ],

@@ -5,26 +5,41 @@
  * (irs-7220-inst-2025::sec::column-a-3::b02, ::column-a-2::b02); Form 4255:
  * "Enter penalty amounts ... from Form 7220, Part IV, column (f)" and "...
  * Part III, column (i)" (irs-4255-inst-2025::sec::excessive-payments-eps-excessive-credit::b01,
- * ::b02). The two texts name the same amount, so Form 4255 reads it here.
+ * ::b02). The two texts name the same amount, so Form 4255 reads it here. No
+ * facility's penalty is dropped: one that cannot be placed is a gap.
  */
 
-import { getPwaFacilityFacts, type Form4255Line, type PwaCreditForm } from "../../facts/index.js";
+import {
+  getInvestmentCreditPropertyFacts,
+  getPwaFacilityFacts,
+  PWA_CLAIM_OF_INVESTMENT_PART,
+  pwaCovers,
+  type Form4255Line,
+  type PwaCreditForm,
+  type PwaFacilityFact,
+} from "../../facts/index.js";
+import { isUnsupported } from "../../lineAmount.js";
+import type { ResolverInputs } from "../../resolverInputs.js";
+import { LINE_COLUMNS } from "../4255/columns.js";
+import { form7220Copies } from "./copies.js";
 import { facilityPenalties } from "./plan.js";
+import { form7220MustFile } from "./resolveInfo.js";
 
 /*
  * DECISION (2026-12-16, by the author, 7220-5): the corresponding Form 4255
- * line is the line that names the same form and part; Form 7205 and Form 8908
- * have none, so their penalties stay stated answers on the Form 4255 line fact.
+ * line is the line that names the same form and part, lines 1b to 1o, 2a and
+ * 2b; every form of line 6 has one.
  * - Form 7220: "Report column (f), line 18, on the corresponding line of Form
  *   4255, Part I" (irs-7220-inst-2025::sec::column-a-3::b02).
- * - Form 4255 lists lines 1a to 1m, 2a and 2b by form and part, and "Other"
- *   lines 1z and 2z (irs-4255-face-2025::sec::face-part-i::b01); no line names
- *   Form 7205 or Form 8908.
- * A deduction (Form 7205) and the 45L credit (Form 8908) could go on line 1z,
- * but no text says so, and line 1z needs the name of the form, which the
- * taxpayer states with the line.
+ * - Form 4255 names the forms line by line: line 1j "Form 3468, Part VI",
+ *   line 1n "Form 8908", line 1o "Form 7205" (irs-4255-face-2025::sec::face-part-i::b01,
+ *   ::face-part-vii::b01).
+ * Line 1n has no column (p): the 45L credit has no apprenticeship requirements
+ * (irs-7220-inst-2025::sec::apprenticeship-requirements::b01) and Part III is
+ * not completed for Form 8908 (::line-5::b01), so its apprenticeship penalty is
+ * always 0. An amount with no column on its line is a gap, not dropped.
  */
-export const FORM_4255_LINE_OF: Readonly<Partial<Record<PwaCreditForm, Form4255Line>>> = {
+export const FORM_4255_LINE_OF: Readonly<Record<PwaCreditForm, Form4255Line>> = {
   "3468_part_iii": "1b",
   "7210": "1c",
   "7218": "1e",
@@ -33,6 +48,8 @@ export const FORM_4255_LINE_OF: Readonly<Partial<Record<PwaCreditForm, Form4255L
   "7211": "1i",
   "3468_part_vi": "1j",
   "8835": "1k",
+  "8908": "1n",
+  "7205": "1o",
   "8933": "2a",
   "8911_schedule_a_part_ii": "2b",
 };
@@ -49,27 +66,65 @@ export interface Form7220Penalties {
   byLine: Map<Form4255Line, LinePenalties>;
   /* The facilities whose penalties wait for an answer. */
   waiting: string[];
+  /* The facilities whose penalties cannot be placed or figured, with the reason. */
+  gaps: Array<{ key: string; reason: string }>;
 }
 
-export function form7220Penalties(
-  facts: ReadonlyArray<{ key: string; value: unknown; category: string }>,
-): Form7220Penalties {
+const NONE: Form7220Penalties = { byLine: new Map(), waiting: [], gaps: [] };
+
+/* A Form 3468 property the facility covers, with another form on line 6. */
+function lineSixMismatch(facility: PwaFacilityFact, inputs: ResolverInputs): string | undefined {
+  const property = getInvestmentCreditPropertyFacts(inputs.facts).find((each) =>
+    pwaCovers(facility, each.key),
+  );
+  const expected = property && PWA_CLAIM_OF_INVESTMENT_PART[property.value.credit.part];
+  if (expected === undefined || expected === facility.value.claimedOn) return undefined;
+  return `The Form 7220 ${facility.key} checks line 6 "${facility.value.claimedOn}" but covers the Form 3468 property ${property!.key}, whose credit is on "${expected}": its penalties have no certain Form 4255 line.`;
+}
+
+/* Why a figured penalty cannot go on its line, or undefined. */
+function placementGap(
+  facility: PwaFacilityFact,
+  line: Form4255Line | undefined,
+  apprenticeship: number,
+  inputs: ResolverInputs,
+): string | undefined {
+  if (line === undefined)
+    return `The Form 7220 ${facility.key} names no form of line 6 that Form 4255 has a line for.`;
+  if (apprenticeship > 0 && !LINE_COLUMNS[line].includes("p3"))
+    return `Form 4255 line ${line} has no column (p) for the apprenticeship penalty of ${facility.key}.`;
+  return lineSixMismatch(facility, inputs);
+}
+
+/* The penalties of the Forms 7220 the return files; none when the form does not file. */
+export function form7220Penalties(inputs: ResolverInputs): Form7220Penalties {
+  if (form7220MustFile(inputs, form7220Copies(inputs)).value !== true) return NONE;
   const byLine = new Map<Form4255Line, LinePenalties>();
   const waiting: string[] = [];
-  for (const { key, value } of getPwaFacilityFacts(facts)) {
-    const penalties = facilityPenalties(value);
+  const gaps: Form7220Penalties["gaps"] = [];
+  for (const facility of getPwaFacilityFacts(inputs.facts)) {
+    const penalties = facilityPenalties(facility.value);
     if (penalties === "waiting") {
-      waiting.push(key);
+      waiting.push(facility.key);
       continue;
     }
-    const line = FORM_4255_LINE_OF[value.claimedOn];
-    if (line === undefined || penalties.prevailingWage + penalties.apprenticeship <= 0) continue;
+    if (isUnsupported(penalties)) {
+      gaps.push({ key: facility.key, reason: penalties.reason });
+      continue;
+    }
+    if (penalties.prevailingWage + penalties.apprenticeship <= 0) continue;
+    const line = FORM_4255_LINE_OF[facility.value.claimedOn];
+    const gap = placementGap(facility, line, penalties.apprenticeship, inputs);
+    if (gap !== undefined) {
+      gaps.push({ key: facility.key, reason: gap });
+      continue;
+    }
     const before = byLine.get(line) ?? { prevailingWage: 0, apprenticeship: 0, factKeys: [] };
     byLine.set(line, {
       prevailingWage: before.prevailingWage + penalties.prevailingWage,
       apprenticeship: before.apprenticeship + penalties.apprenticeship,
-      factKeys: [...before.factKeys, key],
+      factKeys: [...before.factKeys, facility.key],
     });
   }
-  return { byLine, waiting };
+  return { byLine, waiting, gaps };
 }

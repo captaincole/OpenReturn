@@ -71,11 +71,29 @@ describe("Form 7220 Part I", () => {
       ...EARLIER_YEAR,
       claimedOn: "3468_part_iii" as const,
       alterationsOrRepairs: true,
+      corrections: [{ ...correctionRow, workersWithPenalty: undefined }],
     };
     const plan = facilityPlan(value);
     expect(plan).toMatchObject({ partII: false, partIV: false, line8: true });
+    expect(plan.strandedPenalty).toBe(false);
     expect(cellsOf(value)["3.part4.row1_col_f"]).toBeUndefined();
+    expect(cellsOf(value)["3.part4.line18_col_f"]).toBeUndefined();
     expect(facilityPenalties(value)).toEqual({ prevailingWage: 0, apprenticeship: 0 });
+  });
+
+  it("a penalty stated for such a facility is a gap, not $0 (7220-2)", () => {
+    const value = {
+      ...EARLIER_YEAR,
+      claimedOn: "3468_part_iii" as const,
+      alterationsOrRepairs: true,
+    };
+    expect(facilityPlan(value).strandedPenalty).toBe(true);
+    expect(cellsOf(value)["3.part4.row1_col_f"]).toBeUndefined();
+    expect(cellsOf(value)["3.part4.line18_col_f"]).toMatchObject({ unsupported: true });
+    expect(facilityPenalties(value)).toMatchObject({
+      unsupported: true,
+      reason: expect.stringContaining("Part IV is not completed"),
+    });
   });
 
   it("line 8 No with no correction rows: Part IV is blank", () => {
@@ -171,7 +189,7 @@ describe("Form 7220 computed columns", () => {
 describe("Form 7220 with a missing answer", () => {
   // The field, a line it blanks, and whether the penalties wait too (they read the date, the form, line 8 and Part III).
   const cases: Array<[keyof PwaFacilityFactValue, string, boolean]> = [
-    ["projectLaborAgreement", "0.part1.7_qualifying_pla_no", false],
+    ["projectLaborAgreement", "0.part1.7_qualifying_pla_no", true],
     ["alterationsOrRepairs", "0.part1.10_alterations_or_repairs_no", false],
     ["corrections", "0.part1.8_wage_correction_payments_yes", true],
     ["goodFaithRequests", "0.part1.9_good_faith_effort_exception_no", false],

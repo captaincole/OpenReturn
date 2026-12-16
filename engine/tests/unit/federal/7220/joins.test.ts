@@ -2,7 +2,7 @@
  * The two forms that read Form 7220: Form 3468 waits for the Form 7220 that
  * names a property claiming the increased PWA credit, and Form 4255 takes the
  * Form 7220 penalties on the line of the form that claims the credit
- * (7220/penalties.ts, DECISION 7220-5). The synthetic silviana return is the base.
+ * (7220/penalties.ts, DECISION 7220-5); no penalty is dropped in silence. The synthetic silviana return is the base.
  */
 
 import { describe, expect, it } from "vitest";
@@ -11,8 +11,9 @@ import {
   makePwaFacilityFactKey,
   type PwaFacilityFactValue,
 } from "../../../../src/facts/index.js";
-import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario } from "../../../../src/index.js";
+import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import {
   FACILITY_KEY,
   PROPERTY_KEY,
@@ -33,11 +34,19 @@ const replaced = (key: string, value: unknown | undefined): TaxFactRow[] =>
 const withPwa = (value: Partial<PwaFacilityFactValue>) =>
   replaced(FACILITY_KEY, { ...PWA, ...value });
 
-function evaluate(facts: TaxFactRow[]) {
+/* A second facility, under its own key, that covers no Form 3468 property. */
+const another = (slug: string, value: Partial<PwaFacilityFactValue>): TaxFactRow => ({
+  ...silviana.facts.find((fact) => fact.key === FACILITY_KEY)!,
+  id: `f-${slug}`,
+  key: makePwaFacilityFactKey(slug),
+  value: { ...PWA, creditFactKey: undefined, ...value },
+});
+
+function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = silviana.decisions) {
   const result = evaluateScenario({
     filing: { id: "form-7220-joins", taxYear: 2025 },
     facts,
-    decisions: silviana.decisions,
+    decisions,
     authEmail: null,
   });
   const form = (formId: string) => result.forms.get(formId);
@@ -75,6 +84,39 @@ describe("Form 3468 reads Form 7220", () => {
   it("a Form 7220 that names another credit fact does not cover the property", () => {
     const run = evaluate(withPwa({ creditFactKey: "investment_credit.property.other" }));
     expect(run.missing("form-3468")).toEqual([makePwaFacilityFactKey("pecan-solar")]);
+  });
+
+  it("a Form 7220 at the key the property waits for covers it with no creditFactKey", () => {
+    const run = evaluate(withPwa({ creditFactKey: undefined }));
+    expect(run.missing("form-3468")).toEqual([]);
+    expect(run.value("form-3468", PART_VI_TOTAL)).toBe(720_000);
+  });
+
+  it("under 1 MW (line 7a) the increase needs no Form 7220: 0.8 MW, $1,000,000 basis, $300,000", () => {
+    const small = {
+      ...SOLAR,
+      facility: {
+        ...SOLAR.facility,
+        netOutputUnder1Mw: "yes" as const,
+        capacity: { solar: { dcKw: 950, acKw: 800 } },
+      },
+      credit: {
+        part: "energy" as const,
+        investment: {
+          property: {
+            section: "solar" as const,
+            basis: 1_000_000,
+            kind: "electricity_or_heat" as const,
+          },
+        },
+      },
+    };
+    const facts = replaced(FACILITY_KEY, undefined).map((fact) =>
+      fact.key === PROPERTY_KEY ? { ...fact, value: small } : fact,
+    );
+    const run = evaluate(facts);
+    expect(run.missing("form-3468")).toEqual([]);
+    expect(run.value("form-3468", PART_VI_TOTAL)).toBe(300_000);
   });
 
   it("a property that claims no increase needs no Form 7220", () => {
@@ -139,17 +181,49 @@ describe("Form 4255 reads Form 7220", () => {
     expect(run.value("form-4255", O3)).toBeUndefined();
   });
 
-  it("Form 7205 has no Form 4255 line: the stated penalty stays (7220-5)", () => {
-    const line = {
-      creditClaimed: 0,
-      nonElectiveCreditAppliedToTax: 0,
-      prevailingWagePenalty: 3_000,
-    };
-    const facts = withPwa({ claimedOn: "7205" }).map((fact) =>
-      fact.key === LINE_1J ? { ...fact, value: line } : fact,
-    );
-    const run = evaluate(facts);
-    expect(run.value("form-4255", O3)).toBe(3_000);
-    expect(run.value("form-4255", P3)).toBeUndefined();
+  it("Form 7205: line 1o takes both penalties, with no line fact (7220-5)", () => {
+    const run = evaluate([...silviana.facts, another("lab-building", { claimedOn: "7205" })]);
+    expect(run.missing("form-4255")).toEqual([]);
+    expect(run.value("form-4255", "2.part1.1o_form_7205_col_o3")).toBe(5_000);
+    expect(run.value("form-4255", "2.part1.1o_form_7205_col_p3")).toBe(2_000);
+  });
+
+  it("Form 8908: line 1n takes the $5,000 penalty; no Part III, so no column (p)", () => {
+    const run = evaluate([...silviana.facts, another("homes", { claimedOn: "8908" })]);
+    expect(run.value("form-4255", "2.part1.1n_form_8908_col_o3")).toBe(5_000);
+    expect(run.value("form-4255", O3)).toBe(5_000);
+  });
+
+  it("a Form 7220 that does not file sends nothing to Form 4255", () => {
+    const decisions = [
+      ...silviana.decisions,
+      decisionRow({
+        userId: silviana.userId,
+        taxYear: 2025,
+        key: "decisions.scope.must_file_7220",
+        decision: false,
+        rationale: "test",
+      }),
+    ];
+    const run = evaluate(silviana.facts, decisions);
+    expect(run.files("form-7220")).toBe(false);
+    expect(run.files("form-4255")).toBe(false);
+    expect(run.value("form-4255", O3)).toBeUndefined();
+  });
+
+  it("a line 6 form that does not fit the Form 3468 property is a gap on both forms", () => {
+    const run = evaluate(withPwa({ claimedOn: "3468_part_v" }));
+    expect(run.isGap("form-3468", PART_VI_TOTAL)).toBe(true);
+    expect(run.isGap("form-4255", O3)).toBe(true);
+  });
+
+  it("a penalty Part IV does not report (7220-2) is a gap on Form 4255, not dropped", () => {
+    const old = another("old-48c", {
+      claimedOn: "3468_part_iii",
+      placedInService: "2023-06-01",
+      alterationsOrRepairs: true,
+    });
+    const run = evaluate([...silviana.facts, old]);
+    expect(run.isGap("form-4255", O3)).toBe(true);
   });
 });

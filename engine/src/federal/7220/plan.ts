@@ -7,8 +7,10 @@
  */
 
 import type { PwaCreditForm, PwaFacilityFactValue } from "../../facts/index.js";
+import { isUnsupported } from "../../lineAmount.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { FIRST_DAY_2025, FIRST_DAY_2026 } from "../3468/lines.js";
-import { apprenticeRow, correctionRow, goodFaithRow, wageRow } from "./parts.js";
+import { apprenticeRow, correctionRow, goodFaithRow, wageRow, type PlaRelief } from "./parts.js";
 import { columnTotal, type TableRow } from "./table.js";
 
 /*
@@ -32,7 +34,9 @@ const NO_APPRENTICESHIP: readonly PwaCreditForm[] = ["8908", "7213_part_ii"];
  * four "require that laborers and mechanics be paid ... during the
  * construction ... There are no prevailing wage requirements for alteration
  * or repair" (irs-7220-inst-2025::sec::prevailing-wage-requirements::b02).
- * Schedule A (Form 8911), Form 8908, Form 7205 and Form 3468 Part III.
+ * Schedule A (Form 8911), Form 8908, Form 7205 and Form 3468 Part III. A
+ * correction row that states penalty workers for such a facility is reported
+ * nowhere, so it is a gap (STRANDED_PENALTY), never $0.
  */
 const NO_ALTERATION_REQUIREMENT: readonly PwaCreditForm[] = [
   "8911_schedule_a_part_ii",
@@ -54,6 +58,10 @@ export interface FacilityPlan {
   partIII: boolean;
   partIV: boolean;
   partV: boolean;
+  /* Line 7 and the penalties (parts.ts, DECISION 7220-3); undefined while an answer is missing. */
+  pla: PlaRelief | undefined;
+  /* Part IV is not completed (7220-2), but its rows state a penalty: a gap. */
+  strandedPenalty: boolean;
   /* An answer a printed line needs is missing. */
   waiting: boolean;
 }
@@ -93,10 +101,24 @@ function missingAnswer(value: Partial<PwaFacilityFactValue>, plan: Omit<Facility
     typeof value.projectLaborAgreement !== "boolean" ||
     typeof value.alterationsOrRepairs !== "boolean" ||
     plan.line8 === undefined ||
+    (value.projectLaborAgreement === true && plan.pla === undefined) ||
     (asksLine9 && plan.line9 === undefined) ||
     (plan.partII && value.wages === undefined) ||
     (plan.partIII && value.apprentices === undefined)
   );
+}
+
+function plaOf(
+  value: Partial<PwaFacilityFactValue>,
+  line8: boolean | undefined,
+): PlaRelief | undefined {
+  if (value.projectLaborAgreement === undefined) return undefined;
+  if (!value.projectLaborAgreement) return "none";
+  if (line8 === undefined) return undefined;
+  if (!line8) return "relieved";
+  const inTime = value.correctionsPaidByClaimDate;
+  if (inTime === undefined) return undefined;
+  return inTime ? "relieved" : "late";
 }
 
 export function facilityPlan(value: Partial<PwaFacilityFactValue>): FacilityPlan {
@@ -119,6 +141,9 @@ export function facilityPlan(value: Partial<PwaFacilityFactValue>): FacilityPlan
     partIII: placed === true && !noApprenticeship,
     partIV: !noAlteration && line8 === true,
     partV: line9 === "yes",
+    pla: plaOf(value, line8),
+    strandedPenalty:
+      noAlteration && (value.corrections ?? []).some((row) => (row.workersWithPenalty ?? 0) > 0),
   };
   return { ...parts, waiting: missingAnswer(value, parts) };
 }
@@ -127,32 +152,45 @@ export function facilityPlan(value: Partial<PwaFacilityFactValue>): FacilityPlan
 export function facilityRows(value: Partial<PwaFacilityFactValue>, plan: FacilityPlan) {
   return {
     partII: plan.partII ? (value.wages ?? []).map(wageRow) : [],
-    partIII: plan.partIII ? (value.apprentices ?? []).map(apprenticeRow) : [],
-    partIV: plan.partIV ? (value.corrections ?? []).map(correctionRow) : [],
+    partIII: plan.partIII
+      ? (value.apprentices ?? []).map((row) => apprenticeRow(row, plan.pla))
+      : [],
+    partIV: plan.partIV ? (value.corrections ?? []).map((row) => correctionRow(row, plan.pla)) : [],
     partV: plan.partV ? (value.goodFaithRequests ?? []).map(goodFaithRow) : [],
   } satisfies Record<string, TableRow[]>;
 }
+
+/*
+ * A Part IV penalty that the facility states, on a form that does not complete
+ * Part IV (DECISION 7220-2): it is reported nowhere, so it is a gap, not $0.
+ */
+export const STRANDED_PENALTY =
+  "Part IV is not completed for a section 30C, 45L, 179D or 48C facility placed in service in an earlier year (irs-7220-inst-2025::sec::part-ii::b01), yet its correction rows state workers with a $5,000 penalty; the engine does not drop a stated penalty.";
 
 /*
  * The two penalties of one facility, as Form 4255 takes them: Part IV column
  * (f) and Part III column (i), line 18 (irs-7220-inst-2025::sec::column-a-3::b02,
  * ::column-a-2::b02); 0 for a part the facility does not complete. "waiting"
  * while an answer that decides them is missing: the date (Part III), the form
- * (Parts II and IV, and the Form 4255 line), line 8 and Part III's rows.
+ * (Parts II and IV, and the Form 4255 line), lines 7 and 8 and Part III's rows.
+ * A gap in either total is the facility's gap.
  */
 export function facilityPenalties(
   value: Partial<PwaFacilityFactValue>,
-): { prevailingWage: number; apprenticeship: number } | "waiting" {
+): { prevailingWage: number; apprenticeship: number } | "waiting" | Unsupported {
   const plan = facilityPlan(value);
   const waits =
     plan.placedThisYear === undefined ||
     value.claimedOn === undefined ||
     plan.line8 === undefined ||
+    plan.pla === undefined ||
     (plan.partIII && value.apprentices === undefined);
   if (waits) return "waiting";
+  if (plan.strandedPenalty) return unsupported(STRANDED_PENALTY);
   const rows = facilityRows(value, plan);
-  return {
-    prevailingWage: columnTotal(rows.partIV, "f") ?? 0,
-    apprenticeship: columnTotal(rows.partIII, "i") ?? 0,
-  };
+  const prevailingWage = columnTotal(rows.partIV, "f") ?? 0;
+  const apprenticeship = columnTotal(rows.partIII, "i") ?? 0;
+  if (isUnsupported(prevailingWage)) return prevailingWage;
+  if (isUnsupported(apprenticeship)) return apprenticeship;
+  return { prevailingWage: prevailingWage as number, apprenticeship: apprenticeship as number };
 }

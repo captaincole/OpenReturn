@@ -9,10 +9,11 @@
 
 import { getPwaFacilityFacts, type PwaFacilityFact } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
+import { unsupported } from "../../types.js";
 import type { Cells } from "../3468/cells.js";
 import { descriptionLines, inPartI, partICells } from "./partI.js";
 import { PART_II, PART_III, PART_IV, PART_V } from "./parts.js";
-import { facilityPlan, facilityRows } from "./plan.js";
+import { facilityPlan, facilityRows, STRANDED_PENALTY } from "./plan.js";
 import { pagesFor, tableCells, type TableLayout, type TableRow } from "./table.js";
 
 export interface Form7220Copy {
@@ -64,6 +65,10 @@ function tablesOnPage(rows: ReturnType<typeof facilityRows>, page: number): Cell
   return cells;
 }
 
+/* A stated penalty that Part IV does not report (plan.ts) shows as a gap on its total line. */
+const strandedCell = (plan: ReturnType<typeof facilityPlan>): Cells =>
+  plan.strandedPenalty ? { "3.part4.line18_col_f": unsupported(STRANDED_PENALTY) } : {};
+
 /* The copies of one facility: its own form, then one for each further page of rows. */
 export function facilityCopies(fact: PwaFacilityFact): Form7220Copy[] {
   const value = fact.value;
@@ -73,7 +78,7 @@ export function facilityCopies(fact: PwaFacilityFact): Form7220Copy[] {
   const own: Form7220Copy = {
     key: fact.key,
     page: 0,
-    cells: { ...partICells(value, plan), ...tablesOnPage(rows, 0) },
+    cells: { ...partICells(value, plan), ...tablesOnPage(rows, 0), ...strandedCell(plan) },
     waiting: plan.waiting,
     noAlterationsStatement: value.alterationsOrRepairs === false,
     description: value.description,

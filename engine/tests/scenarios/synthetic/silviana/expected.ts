@@ -66,11 +66,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 2 — (d) Number of qualified apprentices in classification
       "form-7220.2.part3.row2_col_d": 1,
       // Line 2 — (e) Total labor hours worked
-      "form-7220.2.part3.row2_col_e": 520,
+      "form-7220.2.part3.row2_col_e": 620,
       // Line 2 — (f) Total hourly wages paid to qualified apprentices
-      "form-7220.2.part3.row2_col_f": 12480,
+      "form-7220.2.part3.row2_col_f": 14880,
       // Line 2 — (g) Total bona fide fringe benefits paid to qualified apprentices
-      "form-7220.2.part3.row2_col_g": 3120,
+      "form-7220.2.part3.row2_col_g": 3720,
       // Line 2 — (h) Total labor hours that did not meet the requirements of IRC 45(b)(8)(A) and (
       "form-7220.2.part3.row2_col_h": 40,
       // Line 2 — (i) Penalty amount (multiply column (h) by $50)
@@ -78,11 +78,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 18 — Totals for all items: (d) Number of qualified apprentices in classification
       "form-7220.2.part3.line18_col_d": 2,
       // Line 18 — Totals for all items: (e) Total labor hours worked
-      "form-7220.2.part3.line18_col_e": 1240,
+      "form-7220.2.part3.line18_col_e": 1340,
       // Line 18 — Totals for all items: (f) Total hourly wages paid to qualified apprentices
-      "form-7220.2.part3.line18_col_f": 26880,
+      "form-7220.2.part3.line18_col_f": 29280,
       // Line 18 — Totals for all items: (g) Total bona fide fringe benefits paid to qualified appr
-      "form-7220.2.part3.line18_col_g": 6000,
+      "form-7220.2.part3.line18_col_g": 6600,
       // Line 18 — Totals for all items: (h) Total labor hours that did not meet the requirements o
       "form-7220.2.part3.line18_col_h": 40,
       // Line 18 — Totals for all items: (i) Penalty amount (multiply column (h) by $50)

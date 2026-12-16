@@ -7,8 +7,9 @@
 
 import type { InvestmentCreditPropertyFact } from "../../facts/index.js";
 import {
-  makePwaFacilityFactKey,
+  PWA_CLAIM_OF_INVESTMENT_PART,
   pwaFacilitiesFor,
+  pwaFacilityKeyFor,
   type PwaFacilityFact,
 } from "../../facts/kinds/pwaVerification.js";
 import { energyLines } from "./energy.js";
@@ -68,8 +69,12 @@ export function electionGap(fact: InvestmentCreditPropertyFact): string | undefi
  * 48E in Part V; or under section 48 in Part VI, and you're claiming the
  * increased credit amount for meeting the prevailing wage and apprenticeship
  * (PWA) requirements, you must file Form 7220 ... for each facility"
- * (irs-3468-inst-2025::sec::what-s-new::b01): line 8a or 8b, with
- * construction from January 29, 2023 for line 8b (26 CFR § 1.45-12(a)).
+ * (irs-3468-inst-2025::sec::what-s-new::b01): line 8a, or line 8b. "If you're
+ * claiming the increased credit or deduction amounts and satisfy the BOC or
+ * the One Megawatt exception, you're not required to file Form 7220"
+ * (irs-7220-inst-2025::sec::beginning-of-construction-boc-and-one::b01): so
+ * line 8b needs it only for construction from January 29, 2023 (26 CFR
+ * § 1.45-12(a)) and without line 7a, a net output under 1 MW.
  */
 export function claimsPwaIncrease(fact: InvestmentCreditPropertyFact): boolean {
   const { credit, facility } = fact.value;
@@ -77,23 +82,33 @@ export function claimsPwaIncrease(fact: InvestmentCreditPropertyFact): boolean {
     (credit.part === "advanced_energy" && facility.prevailingWage === "yes_48c") ||
     ((credit.part === "clean_electricity" || credit.part === "energy") &&
       facility.prevailingWage === "yes_48_48e" &&
-      facility.constructionBegan >= PWA_START)
+      facility.constructionBegan >= PWA_START &&
+      facility.netOutputUnder1Mw !== "yes")
   );
 }
 
-const slugOf = (key: string): string => key.slice(key.lastIndexOf(".") + 1);
+const lineSixGap = (key: string, claimedOn: string, expected: string) =>
+  `The Form 7220 ${key} covers this property but checks line 6 "${claimedOn}"; the property's credit is on Form 3468 "${expected}", and Form 4255 takes the penalties on the line of the line 6 form.`;
 
 /*
- * The Form 7220 fact a property that claims the increased credit waits for:
- * none when it claims no increase or a Form 7220 fact names it
- * (creditFactKey). The key suggests one for the property's slug.
+ * The Form 7220 check of a property that claims the increased credit: `wait`
+ * names the fact it waits for (pwa.facility.<the property's slug>) when no
+ * Form 7220 covers it (pwaCovers); `gap` when one covers it with another form
+ * on line 6.
  */
-export function form7220WaitKey(
+export function form7220Check(
   fact: InvestmentCreditPropertyFact,
   pwaFacts: readonly PwaFacilityFact[],
-): string | undefined {
-  if (!claimsPwaIncrease(fact) || pwaFacilitiesFor(pwaFacts, fact.key).length > 0) return undefined;
-  return makePwaFacilityFactKey(slugOf(fact.key));
+): { wait?: string; gap?: string } {
+  if (!claimsPwaIncrease(fact)) return {};
+  const covering = pwaFacilitiesFor(pwaFacts, fact.key);
+  if (covering.length === 0) return { wait: pwaFacilityKeyFor(fact.key) };
+  const expected = PWA_CLAIM_OF_INVESTMENT_PART[fact.value.credit.part];
+  // A Form 7220 with no line 6 answer waits on its own form (7220/plan.ts).
+  const other = covering.find(
+    (each) => each.value.claimedOn !== undefined && each.value.claimedOn !== expected,
+  );
+  return other === undefined ? {} : { gap: lineSixGap(other.key, other.value.claimedOn, expected) };
 }
 
 /* A property as Form 3468 figures it: the fact on its qualified basis, its part's lines, and why its total cannot reach Form 3800. */
@@ -123,8 +138,9 @@ export function figuredBeforeForm7220(
 
 /*
  * The property as Form 3468 figures it. A property whose total could reach
- * Form 3800 and that claims the increased PWA credit waits for its Form 7220
- * (form7220WaitKey); a gap or another missing answer comes first.
+ * Form 3800 and that claims the increased PWA credit waits for its Form 7220,
+ * or is a gap when that Form 7220 names another form (form7220Check); a gap or
+ * another missing answer comes first.
  */
 export function figuredProperty(
   fact: InvestmentCreditPropertyFact,
@@ -133,5 +149,7 @@ export function figuredProperty(
 ): FiguredProperty | Waiting {
   const figured = figuredBeforeForm7220(fact, basisAfterSection179);
   if (figured === WAITING || figured.reason !== undefined) return figured;
-  return form7220WaitKey(fact, pwaFacts) === undefined ? figured : WAITING;
+  const check = form7220Check(fact, pwaFacts);
+  if (check.wait !== undefined) return WAITING;
+  return check.gap === undefined ? figured : { ...figured, reason: check.gap };
 }

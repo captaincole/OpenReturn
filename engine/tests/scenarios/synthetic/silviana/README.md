@@ -21,7 +21,11 @@ requirements (Part I line 8b). Form 3468 then needs Form 7220 for the array.
 - **Form 7220** for one facility placed in service in 2025: Part I (line 5
   Yes, line 6 Form 3468 Part VI, lines 7 and 10 No, line 8 Yes, line 9 No);
   Part II with three classifications of two contractors; Part III with two
-  apprentice rows, one 40 hours short of the requirements; Part IV with one
+  apprentice rows. Construction began in 2024, so 15% of the 9,200 labor hours
+  (1,380) must be apprentice hours (section 45(b)(8)(A)(ii)(III)); the
+  apprentices worked 1,340, so 40 hours fall short. The test covers the whole
+  facility; the 40 hours sit on the electrical contractor's row, whose
+  apprentice left early. Part IV with one
   laborer underpaid, paid back with interest, and the penalty owed.
 - **The line 10 statement**: line 10 No needs the signed statement that no
   alterations or repairs were made; the fact `attachment.7220.no-alterations-statement.pecan-solar`
@@ -50,7 +54,8 @@ writes and signs; the scenario names it by an invented id.
 | 7220 Part II row 2 (f) / (g) / (h) | 51,200 / 11,521 / 62,721 | 51,200.40 and 11,520.50 rounded; (f) + (g) |
 | 7220 Part II line 20 (d) / (e) / (f) / (g) / (h) | 13 / 9,200 / 346,400 / 77,041 / 423,441 | the three rows |
 | 7220 Part III row 2 (h) / (i) | 40 / 2,000 | 40 hours × $50 |
-| 7220 Part III line 18 (e) / (i) | 1,240 / 2,000 | 720 + 520; one row with a penalty |
+| 7220 Part III row 2 (e) / (f) / (g) | 620 / 14,880 / 3,720 | the electrician apprentice: 620 hours at $24 and $6 |
+| 7220 Part III line 18 (e) / (i) | 1,340 / 2,000 | 720 + 620; 15% of 9,200 is 1,380, so 40 hours short |
 | 7220 Part IV row 1 (e) / (f) | 1 / 5,000 | 1 laborer × $5,000 |
 | 7220 Part IV row 1 (g)(i) / (g)(ii) / (g)(iii) | 1,840 / 96 / 1,936 | 96.40 rounded; (g)(i) + (g)(ii) |
 | 3468 3a / 3b / 3c / 32 | 2,400,000 / 30 / 720,000 / 720,000 | line 8b checked, Form 7220 on file |
