@@ -6,6 +6,11 @@
  */
 
 import type { InvestmentCreditPropertyFact } from "../../facts/index.js";
+import {
+  makePwaFacilityFactKey,
+  pwaFacilitiesFor,
+  type PwaFacilityFact,
+} from "../../facts/kinds/pwaVerification.js";
 import { energyLines } from "./energy.js";
 import { placedIn2025, PWA_START, WAITING, type Waiting } from "./lines.js";
 import {
@@ -26,8 +31,6 @@ const LESSEE_TRANSFER_GAP =
   "A lessee's credit under a section 48(d) election (line 13) cannot be transferred under section 6418: it is not determined with respect to the lessee (irs-3800-inst-2025::sec::transfer-of-eligible-credits-under-section-6418::b01; 26 CFR 1.6418-2(a)(4)(iii)).";
 const ELECTIVE_GAP =
   "An individual makes the elective payment election only for the advanced manufacturing investment credit, Part IV (irs-3468-inst-2025::sec::elective-payment-under-section::b01); sections 48C, 48E and 48 allow it for applicable entities (applicable-entities::b01).";
-const FORM_7220_GAP =
-  "Claiming the prevailing wage and apprenticeship (PWA) increased credit on Form 3468 Part III (line 8a) or Parts V/VI (line 8b, construction beginning on or after January 29, 2023) requires filing Form 7220 (irs-3468-inst-2025::sec::what-s-new::b01; 26 CFR § 1.45-12(a)), which the engine does not implement.";
 
 /* The part that figures the property's credit: its lines and total, or waiting for an answer. */
 export function partResult(fact: InvestmentCreditPropertyFact): PartResult {
@@ -57,13 +60,40 @@ export function electionGap(fact: InvestmentCreditPropertyFact): string | undefi
   if (transfer !== undefined && facility.lessee !== undefined) return LESSEE_TRANSFER_GAP;
   if (electivePayment !== undefined && credit.part !== "advanced_manufacturing")
     return ELECTIVE_GAP;
-  const pwaRequires7220 =
+  return undefined;
+}
+
+/*
+ * "If you're claiming a credit under section 48C in Part III; under section
+ * 48E in Part V; or under section 48 in Part VI, and you're claiming the
+ * increased credit amount for meeting the prevailing wage and apprenticeship
+ * (PWA) requirements, you must file Form 7220 ... for each facility"
+ * (irs-3468-inst-2025::sec::what-s-new::b01): line 8a or 8b, with
+ * construction from January 29, 2023 for line 8b (26 CFR § 1.45-12(a)).
+ */
+export function claimsPwaIncrease(fact: InvestmentCreditPropertyFact): boolean {
+  const { credit, facility } = fact.value;
+  return (
     (credit.part === "advanced_energy" && facility.prevailingWage === "yes_48c") ||
     ((credit.part === "clean_electricity" || credit.part === "energy") &&
       facility.prevailingWage === "yes_48_48e" &&
-      facility.constructionBegan >= PWA_START);
-  if (pwaRequires7220) return FORM_7220_GAP;
-  return undefined;
+      facility.constructionBegan >= PWA_START)
+  );
+}
+
+const slugOf = (key: string): string => key.slice(key.lastIndexOf(".") + 1);
+
+/*
+ * The Form 7220 fact a property that claims the increased credit waits for:
+ * none when it claims no increase or a Form 7220 fact names it
+ * (creditFactKey). The key suggests one for the property's slug.
+ */
+export function form7220WaitKey(
+  fact: InvestmentCreditPropertyFact,
+  pwaFacts: readonly PwaFacilityFact[],
+): string | undefined {
+  if (!claimsPwaIncrease(fact) || pwaFacilitiesFor(pwaFacts, fact.key).length > 0) return undefined;
+  return makePwaFacilityFactKey(slugOf(fact.key));
 }
 
 /* A property as Form 3468 figures it: the fact on its qualified basis, its part's lines, and why its total cannot reach Form 3800. */
@@ -74,11 +104,11 @@ export interface FiguredProperty {
 }
 
 /*
- * The property's part on its qualified basis (qualifiedBasis.ts):
- * `basisAfterSection179` is the business basis of its linked Form 4562 asset
- * after a section 179 deduction, undefined without one.
+ * The property's part on its qualified basis (qualifiedBasis.ts), before the
+ * Form 7220 check: `basisAfterSection179` is the business basis of its linked
+ * Form 4562 asset after a section 179 deduction, undefined without one.
  */
-export function figuredProperty(
+export function figuredBeforeForm7220(
   fact: InvestmentCreditPropertyFact,
   basisAfterSection179: number | undefined,
 ): FiguredProperty | Waiting {
@@ -89,4 +119,19 @@ export function figuredProperty(
   if (result === WAITING) return WAITING;
   const qualifiedGap = "gap" in qualified ? qualified.gap : undefined;
   return { fact: figured, result, reason: electionGap(figured) ?? qualifiedGap ?? result.gap };
+}
+
+/*
+ * The property as Form 3468 figures it. A property whose total could reach
+ * Form 3800 and that claims the increased PWA credit waits for its Form 7220
+ * (form7220WaitKey); a gap or another missing answer comes first.
+ */
+export function figuredProperty(
+  fact: InvestmentCreditPropertyFact,
+  basisAfterSection179: number | undefined,
+  pwaFacts: readonly PwaFacilityFact[],
+): FiguredProperty | Waiting {
+  const figured = figuredBeforeForm7220(fact, basisAfterSection179);
+  if (figured === WAITING || figured.reason !== undefined) return figured;
+  return form7220WaitKey(fact, pwaFacts) === undefined ? figured : WAITING;
 }

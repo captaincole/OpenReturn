@@ -7,6 +7,7 @@
 import {
   makeCooperativeInvestmentCreditFactKey,
   makeInvestmentCreditPropertyFactKey,
+  makePwaFacilityFactKey,
   type EnergyProperty,
   type InvestmentCreditFacility,
   type InvestmentCreditPart,
@@ -73,7 +74,7 @@ const PART_I_EXTRAS: Partial<InvestmentCreditFacility> = {
   },
 };
 
-export const COVERAGE_PROPERTIES: TaxFactRow[] = [
+const PROPERTIES: TaxFactRow[] = [
   property({
     part: "advanced_coal_gasification",
     investment: {
@@ -290,4 +291,18 @@ export const COVERAGE_PROPERTIES: TaxFactRow[] = [
     },
     passive: false,
   }),
+];
+
+/* A property that claims the increased PWA credit waits without a Form 7220 that names it. */
+const claimsPwa = (fact: TaxFactRow) => {
+  const answer = (fact.value as Partial<InvestmentCreditPropertyFactValue>).facility
+    ?.prevailingWage;
+  return answer === "yes_48c" || answer === "yes_48_48e";
+};
+
+export const COVERAGE_PROPERTIES: TaxFactRow[] = [
+  ...PROPERTIES,
+  ...PROPERTIES.filter(claimsPwa).map((fact, index) =>
+    row(makePwaFacilityFactKey(`coverage-${index + 1}`), { creditFactKey: fact.key }),
+  ),
 ];

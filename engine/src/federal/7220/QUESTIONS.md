@@ -8,6 +8,7 @@ Each place where the form and its instructions do not settle a rule. Block ids a
 - **7220-2.** Parts II and IV for the 30C, 45L, 179D and 48C incentives in a later year: not completed. `DECISION` in `plan.ts`.
 - **7220-3.** A project labor agreement does not change the penalty columns. `DECISION` in `parts.ts`.
 - **7220-4.** Line 5 follows from the line 4 date. `DECISION` in `plan.ts`.
+- **7220-5.** The Form 4255 line of a penalty: the line that names the same form; none for Form 7205 and Form 8908. `DECISION` in `penalties.ts`.
 
 ## Should we do this now
 
@@ -34,9 +35,18 @@ Each place where the form and its instructions do not settle a rule. Block ids a
 
 ## Links to join
 
-### Form 3468 and Form 4255
+### Form 3468 (joined)
 
-Joined in the commit after the form's rules: see the Form 3468 and Form 4255 rows of `DECISIONS.md` and the list below, written with the join.
+- Before: a property that claimed the increased credit (line 8a, or line 8b with construction from January 29, 2023) was a gap on its total, "which the engine does not implement". The five-times rate itself was already figured.
+- Now: the property's credit is figured when a Form 7220 fact names it (`creditFactKey`); without one the property waits and Form 3468 lists `pwa.facility.<the property's slug>` (`federal/3468/propertyResult.ts`, `copies.ts`). A gap or another missing answer of the property comes first. Form 4562 reads the same result for the basis reduction.
+- Open: Form 3468 still asks for Form 7220 when line 7a (under 1 MW) is also Yes. Form 7220 says a taxpayer who satisfies "the BOC or the One Megawatt exception" is "not required to file Form 7220" (`beginning-of-construction-boc-and-one::b01`). Today such a property waits for a Form 7220; no scenario has one.
+- Not checked: that the Form 7220 names Form 3468 on line 6.
+
+### Form 4255 (joined)
+
+- Before: the Form 4255 line fact stated `prevailingWagePenalty` and `apprenticeshipPenalty`.
+- Now: line 18 of Part IV column (f) and of Part III column (i) of each Form 7220 go to the Form 4255 line of its line 6 form (`penalties.ts`, decision 7220-5), and replace the stated amounts; a stated amount that differs is a gap. A penalty on a line with no line fact waits for `credit_recapture.line.<line>`; a Form 7220 whose penalties wait makes a filed Form 4255 wait. The two texts name the same amount ("Enter penalty amounts ... from Form 7220, Part IV, column (f)", `irs-4255-inst-2025::sec::excessive-payments-eps-excessive-credit::b01`).
+- The stated amounts stay for Form 7205 and Form 8908, and for a facility the return states no Form 7220 for.
 
 ### The other forms that claim an increased amount
 

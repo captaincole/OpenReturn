@@ -9,8 +9,10 @@
 import {
   getCooperativeInvestmentCreditFacts,
   getInvestmentCreditPropertyFacts,
+  getPwaFacilityFacts,
   type CooperativeCreditAmounts,
   type InvestmentCreditPropertyFact,
+  type PwaFacilityFact,
 } from "../../facts/index.js";
 import { statedBusinessesOnReturn } from "../../facts/kinds/business.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
@@ -26,7 +28,7 @@ import { spousePropertiesOnReturn } from "../rentals/passive.js";
 import { inPart, type Cells } from "./cells.js";
 import { WAITING } from "./lines.js";
 import { cooperativePartI, partILines } from "./partI.js";
-import { figuredProperty } from "./propertyResult.js";
+import { figuredBeforeForm7220, form7220WaitKey } from "./propertyResult.js";
 import { sectionMOverlap } from "./sectionMOverlap.js";
 
 type PartName = InvestmentCreditPropertyFact["value"]["credit"]["part"];
@@ -71,6 +73,8 @@ export interface Form3468Copy {
   total?: number | ReturnType<typeof unsupported>;
   part?: PartName;
   waiting: boolean;
+  /* What a waiting copy asks for: the property fact, or the Form 7220 fact it needs; absent: the property fact. */
+  missing?: string[];
 }
 
 export const COOPERATIVES_COPY = "cooperatives";
@@ -78,18 +82,25 @@ export const COOPERATIVES_COPY = "cooperatives";
 /*
  * One property's Form 3468, on its qualified basis (qualifiedBasis.ts).
  * `waitsForElection`: a Section M property at a Form 8933 facility with no
- * section 48(a)(15) answer (sectionMOverlap.ts).
+ * section 48(a)(15) answer (sectionMOverlap.ts). A property that claims the
+ * increased PWA credit waits for the Form 7220 fact that names it
+ * (propertyResult.ts), after its own answers and gaps.
  */
 export function propertyCopy(
   fact: InvestmentCreditPropertyFact,
   activities: readonly InvestmentCreditSection179Activity[] = [],
   waitsForElection = false,
+  pwaFacts: readonly PwaFacilityFact[] = [],
 ): Form3468Copy {
   const part = fact.value.credit.part;
   const prefix = PARTS[part].prefix;
-  const figured = figuredProperty(fact, linkedBasisAfterSection179(fact, activities));
-  if (figured === WAITING || waitsForElection) {
-    return { key: fact.key, cells: partILines(fact.value), part, waiting: true };
+  const figured = figuredBeforeForm7220(fact, linkedBasisAfterSection179(fact, activities));
+  const ownWait = figured === WAITING || waitsForElection;
+  const pwaWait =
+    ownWait || figured.reason !== undefined ? undefined : form7220WaitKey(fact, pwaFacts);
+  if (ownWait || pwaWait !== undefined) {
+    const missing = pwaWait === undefined ? [fact.key] : [pwaWait];
+    return { key: fact.key, cells: partILines(fact.value), part, waiting: true, missing };
   }
   const { result, reason } = figured;
   const total = reason === undefined ? result.total : unsupported(reason);
@@ -153,10 +164,11 @@ export function form3468Copies(inputs: ResolverInputs): Form3468Copy[] {
     ...statedRentalsOnReturn(inputs.facts, joint).properties,
   ];
   // A Section M property whose facility the taxpayer did not elect files no Form 3468 (DECISION 8933-1).
+  const pwaFacts = getPwaFacilityFacts(inputs.facts);
   const properties = getInvestmentCreditPropertyFacts(inputs.facts).flatMap((fact) => {
     const overlap = sectionMOverlap(fact, inputs.facts);
     if (overlap === "not_elected") return [];
-    return [propertyCopy(fact, activities, overlap === "waits")];
+    return [propertyCopy(fact, activities, overlap === "waits", pwaFacts)];
   });
   const cooperatives = cooperativeCopy(inputs);
   return cooperatives === undefined ? properties : [...properties, cooperatives];

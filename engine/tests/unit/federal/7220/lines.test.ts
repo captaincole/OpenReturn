@@ -169,22 +169,25 @@ describe("Form 7220 computed columns", () => {
 });
 
 describe("Form 7220 with a missing answer", () => {
-  const cases: Array<[keyof PwaFacilityFactValue, string]> = [
-    ["projectLaborAgreement", "0.part1.7_qualifying_pla_no"],
-    ["alterationsOrRepairs", "0.part1.10_alterations_or_repairs_no"],
-    ["corrections", "0.part1.8_wage_correction_payments_yes"],
-    ["goodFaithRequests", "0.part1.9_good_faith_effort_exception_no"],
-    ["wages", "1.part2.row1_col_a"],
-    ["apprentices", "2.part3.row1_col_a"],
-    ["placedInService", "0.part1.5_placed_in_service_this_year_yes"],
-    ["claimedOn", "0.part1.6_form_3468_part_vi"],
+  // The field, a line it blanks, and whether the penalties wait too (they read the date, the form, line 8 and Part III).
+  const cases: Array<[keyof PwaFacilityFactValue, string, boolean]> = [
+    ["projectLaborAgreement", "0.part1.7_qualifying_pla_no", false],
+    ["alterationsOrRepairs", "0.part1.10_alterations_or_repairs_no", false],
+    ["corrections", "0.part1.8_wage_correction_payments_yes", true],
+    ["goodFaithRequests", "0.part1.9_good_faith_effort_exception_no", false],
+    ["wages", "1.part2.row1_col_a", false],
+    ["apprentices", "2.part3.row1_col_a", true],
+    ["placedInService", "0.part1.5_placed_in_service_this_year_yes", true],
+    ["claimedOn", "0.part1.6_form_3468_part_vi", true],
   ];
 
-  it.each(cases)("without %s the line is blank and the facility waits", (field, cell) => {
+  it.each(cases)("without %s the line is blank and the facility waits", (field, cell, penalty) => {
     const [own] = copiesOf(without(field));
     expect(own!.waiting).toBe(true);
     expect(own!.cells[cell]).toBeUndefined();
-    expect(facilityPenalties(without(field))).toBe("waiting");
+    const penalties = facilityPenalties(without(field));
+    if (penalty) expect(penalties).toBe("waiting");
+    else expect(penalties).toEqual({ prevailingWage: 10_000, apprenticeship: 625 });
   });
 
   it("Part III rows are not asked when Part III is not completed", () => {

@@ -33,13 +33,16 @@ export function filedForm3468Copies(inputs: ResolverInputs): Form3468Copy[] {
 /*
  * A property waits while an answer its part reads is missing (Part I lines 7
  * to 11, or a capacity the low-income bonus divides): the property fact is
- * listed again, as a farm fact is for Schedule F.
+ * listed again, as a farm fact is for Schedule F. A property that waits only
+ * for its Form 7220 lists the Form 7220 fact instead (copies.ts).
  */
 export function resolve3468Info(inputs: ResolverInputs): Form3468FilingInfo {
   const copies = form3468Copies(inputs);
   const mustFile = form3468MustFile(inputs, copies);
   const filed = { mustFile: { "form-3468": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-3468": [] } };
-  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.key);
+  const missing = copies
+    .filter((copy) => copy.waiting)
+    .flatMap((copy) => copy.missing ?? [copy.key]);
   return { ...filed, missingInputs: { "form-3468": missing }, form3468Copies: copies };
 }

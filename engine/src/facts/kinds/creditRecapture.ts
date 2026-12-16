@@ -101,9 +101,13 @@ export interface CreditRecaptureLineFactValue {
   excessiveCreditTransfer?: { amount: number; reasonableCause: boolean };
   /* Column (m)(3): the section 6418(g)(3) recapture a transferee figured after the seller's notice. */
   creditTransferRecapture?: number;
-  /* The prevailing wage penalty from Form 7220, Part IV, column (f), before it is split over columns (o). */
+  /*
+   * The prevailing wage penalty from Form 7220, Part IV, column (f), before it is
+   * split over columns (o). A Form 7220 fact on this line replaces it; state it
+   * only for a facility with no Form 7220 fact.
+   */
   prevailingWagePenalty?: number;
-  /* The apprenticeship penalty from Form 7220, Part III, column (i), before it is split over columns (p). */
+  /* The apprenticeship penalty from Form 7220, Part III, column (i), the same way, for columns (p). */
   apprenticeshipPenalty?: number;
 }
 

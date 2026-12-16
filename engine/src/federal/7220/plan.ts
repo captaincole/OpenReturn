@@ -137,13 +137,19 @@ export function facilityRows(value: Partial<PwaFacilityFactValue>, plan: Facilit
  * The two penalties of one facility, as Form 4255 takes them: Part IV column
  * (f) and Part III column (i), line 18 (irs-7220-inst-2025::sec::column-a-3::b02,
  * ::column-a-2::b02); 0 for a part the facility does not complete. "waiting"
- * while an answer is missing.
+ * while an answer that decides them is missing: the date (Part III), the form
+ * (Parts II and IV, and the Form 4255 line), line 8 and Part III's rows.
  */
 export function facilityPenalties(
   value: Partial<PwaFacilityFactValue>,
 ): { prevailingWage: number; apprenticeship: number } | "waiting" {
   const plan = facilityPlan(value);
-  if (plan.waiting) return "waiting";
+  const waits =
+    plan.placedThisYear === undefined ||
+    value.claimedOn === undefined ||
+    plan.line8 === undefined ||
+    (plan.partIII && value.apprentices === undefined);
+  if (waits) return "waiting";
   const rows = facilityRows(value, plan);
   return {
     prevailingWage: columnTotal(rows.partIV, "f") ?? 0,
