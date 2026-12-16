@@ -21,6 +21,6 @@ jobs:
       - name: Run Catala tests (clerk test)
         working-directory: formal/catala
         run: opam exec -- clerk test
-      - name: Inspect Catala exception trees
+      - name: Inspect Catala exception tree for SaltCap.cap
         working-directory: formal/catala
-        run: opam exec -- catala exceptions salt_cap.catala_en
+        run: opam exec -- catala exceptions -s SaltCap -v cap salt_cap.catala_en

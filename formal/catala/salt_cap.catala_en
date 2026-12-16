@@ -20,10 +20,10 @@ declaration scope SaltCap:
 
 ## § 164(b)(7)(B)(ii) Threshold amount
 
-> For purposes of this subparagraph, the term "threshold amount" means—
-> (I) in the case of any taxable year beginning in calendar year 2025, $500,000
-> [... and under clause (i),] (half the threshold amount in the case of a
-> married individual filing a separate return).
+"For purposes of this subparagraph, the term 'threshold amount' means—
+(I) in the case of any taxable year beginning in calendar year 2025, $500,000
+[... and under clause (i),] (half the threshold amount in the case of a
+married individual filing a separate return)."
 
 ```catala
 scope SaltCap:
@@ -38,12 +38,12 @@ scope SaltCap:
 
 ## § 164(b)(7)(A)–(B) Applicable limitation amount and phasedown
 
-> (A)(i) In the case of any taxable year beginning in calendar year 2025, $40,000.
-> (B)(i) Except as provided in clause (iii), ... the applicable limitation amount
-> shall be reduced by 30 percent of the excess (if any) of the taxpayer's modified
-> adjusted gross income over the threshold amount.
-> (B)(iii) The reduction under clause (i) shall not result in the applicable
-> limitation amount being less than $10,000.
+"(A)(i) In the case of any taxable year beginning in calendar year 2025, $40,000.
+(B)(i) Except as provided in clause (iii), ... the applicable limitation amount
+shall be reduced by 30 percent of the excess (if any) of the taxpayer's modified
+adjusted gross income over the threshold amount.
+(B)(iii) The reduction under clause (i) shall not result in the applicable
+limitation amount being less than $10,000."
 
 ```catala
 scope SaltCap:
@@ -64,9 +64,9 @@ scope SaltCap:
 
 ## § 164(b)(6)(B) Limitation on individual deductions
 
-> The aggregate amount of taxes taken into account ... for any taxable year shall
-> not exceed the applicable limitation amount (half the applicable limitation
-> amount in the case of a married individual filing a separate return).
+"The aggregate amount of taxes taken into account ... for any taxable year shall
+not exceed the applicable limitation amount (half the applicable limitation
+amount in the case of a married individual filing a separate return)."
 
 ```catala
 scope SaltCap:
@@ -134,8 +134,8 @@ scope TestMfsMidPhaseout:
     -- is_mfs: true
     -- taxes_paid: $25,000
   }
-  -- Halving AFTER the 30% reduction gives ($40k - $15k) / 2 = $12,500
-  -- (a naive reading that halves first would wrongly produce $5,000).
+  # Halving AFTER the 30% reduction gives ($40k - $15k) / 2 = $12,500
+  # (a naive reading that halves first would wrongly produce $5,000).
   assertion (result.cap = $12,500)
   assertion (result.deduction = $12,500)
 
@@ -162,8 +162,8 @@ scope TestMfsDoubleRoundingWitness:
     -- is_mfs: true
     -- taxes_paid: $25,000
   }
-  -- Exact statutory value is $19,997.30, whereas saltCap.ts rounds twice
-  -- (Schedule A worksheet line 7 and line 10) to $19,998 (+$0.70 drift).
+  # Exact statutory value is $19,997.30, whereas saltCap.ts rounds twice
+  # (Schedule A worksheet line 7 and line 10) to $19,998 (+$0.70 drift).
   assertion (result.cap = $19,997.30)
   assertion (result.deduction = $19,997.30)
 ```
