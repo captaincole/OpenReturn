@@ -1,0 +1,26 @@
+name: formal-z3
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  z3:
+    name: Z3 SALT cap verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install Z3
+        run: sudo apt-get update && sudo apt-get install -y z3
+      - name: Run Z3 proofs and TypeScript counterexample replay
+        run: npx tsx formal/z3/verify.ts
