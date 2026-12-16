@@ -1,0 +1,5 @@
+name = "salt_cap"
+defaultTargets = ["SaltCap"]
+
+[[lean_lib]]
+name = "SaltCap"

@@ -1,0 +1,23 @@
+name: formal-lean4
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean4:
+    name: Lean 4 SALT cap proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify Lean 4 proofs
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: "formal/lean"
+          test: false
+          lint: false
