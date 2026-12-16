@@ -1,0 +1,158 @@
+/*
+ * The rows of Parts II to V as the form prints them. Columns (a) to (c) are
+ * the employer, its EIN and the classification; the stated counts and hours
+ * print as stated; each money column is rounded to the whole dollar, and the
+ * columns the form computes use the rounded amounts
+ * (irs-7220-inst-2025::sec::column-a::b02, ::column-a-2::b02,
+ * ::column-a-3::b02, ::column-a-3::b03).
+ */
+
+import type {
+  PwaApprenticeRow,
+  PwaCorrectionRow,
+  PwaEmployer,
+  PwaGoodFaithRow,
+  PwaWageRow,
+} from "../../facts/index.js";
+import { roundDollars } from "../../money.js";
+import type { TableLayout, TableRow } from "./table.js";
+
+/* "Multiply column (h) by $50" (irs-7220-inst-2025::sec::column-a-2::b02; Regulations section 1.45-8(f)(2)). */
+export const APPRENTICESHIP_PENALTY_PER_HOUR = 50;
+/* "Multiply column (e) by $5,000" (irs-7220-inst-2025::sec::column-a-3::b02; section 45(b)(7)(B)(i)(II)). */
+export const PREVAILING_WAGE_PENALTY_PER_WORKER = 5_000;
+
+export const PART_II: TableLayout = {
+  prefix: "1.part2",
+  rows: 18,
+  attachedLine: 19,
+  totalLine: 20,
+  totals: ["d", "e", "f", "g", "h"],
+};
+export const PART_III: TableLayout = {
+  prefix: "2.part3",
+  rows: 16,
+  attachedLine: 17,
+  totalLine: 18,
+  totals: ["d", "e", "f", "g", "h", "i"],
+};
+export const PART_IV: TableLayout = {
+  prefix: "3.part4",
+  rows: 16,
+  attachedLine: 17,
+  totalLine: 18,
+  totals: ["d", "e", "f", "g_i", "g_ii", "g_iii"],
+};
+export const PART_V: TableLayout = {
+  prefix: "4.part5",
+  rows: 18,
+  attachedLine: 19,
+  totalLine: 20,
+  totals: ["d", "e", "f"],
+};
+
+const EIN_DIGITS = 9;
+const EIN_PREFIX_DIGITS = 2;
+const isDigit = (character: string) => character >= "0" && character <= "9";
+
+/* Column (b): "12-3456789" for nine digits; any other text prints as stated. */
+export function einText(ein: string): string {
+  const digits = [...ein].filter(isDigit).join("");
+  if (digits.length !== EIN_DIGITS) return ein;
+  return `${digits.slice(0, EIN_PREFIX_DIGITS)}-${digits.slice(EIN_PREFIX_DIGITS)}`;
+}
+
+const employerCells = (row: PwaEmployer): TableRow => ({
+  a: row.employer,
+  b: einText(row.ein),
+  c: row.classification,
+});
+
+/* A count that prints only above 0 ("Leave blank if not applicable"). */
+const above0 = (value: number | undefined): number | undefined =>
+  value !== undefined && value > 0 ? value : undefined;
+
+/* Part II: column (h) adds (f) and (g). */
+export function wageRow(row: PwaWageRow): TableRow {
+  const wages = roundDollars(row.wages);
+  const fringe = roundDollars(row.fringeBenefits);
+  return {
+    ...employerCells(row),
+    d: row.workers,
+    e: row.hours,
+    f: wages,
+    g: fringe,
+    h: wages + fringe,
+  };
+}
+
+/*
+ * DECISION (2026-12-16, by the author, 7220-3): a qualifying project labor
+ * agreement (line 7 Yes) does not change the penalty columns; Part III column
+ * (i) and Part IV column (f) are the form's products of the stated hours and
+ * workers.
+ * - The form: "Penalty amount (multiply column (h) by $50)" and "(multiply
+ *   column (e) by $5,000)" (irs-7220-face-2025::sec::face-part-iii::b01,
+ *   ::face-part-iv::b01).
+ * - The instructions: "The penalty payment ... does not apply to the
+ *   construction, alteration, or repair work of a qualified facility if the
+ *   work is done pursuant to a qualifying PLA and any correction payment owed
+ *   ... is paid on or before the date on which you claim the increased amount"
+ *   (irs-7220-inst-2025::sec::project-labor-agreements-plas::b01).
+ * Line 7 does not say whether the correction payments were made in time, so
+ * the stated columns decide: under a PLA that cures in time the taxpayer
+ * reports no column (h) hours and no column (e) workers ("Leave blank if not
+ * applicable", irs-7220-inst-2025::sec::column-a-3::b01).
+ *
+ * Part III: column (h) "Leave blank if the labor hours requirement and the
+ * participation requirement were satisfied", and column (i) "Leave blank if
+ * column (h) was blank" (irs-7220-inst-2025::sec::column-a-2::b02).
+ */
+export function apprenticeRow(row: PwaApprenticeRow): TableRow {
+  const short = above0(row.hoursShort);
+  return {
+    ...employerCells(row),
+    d: row.apprentices,
+    e: row.hours,
+    f: roundDollars(row.wages),
+    g: roundDollars(row.fringeBenefits),
+    h: short,
+    i: short === undefined ? undefined : roundDollars(short * APPRENTICESHIP_PENALTY_PER_HOUR),
+  };
+}
+
+/*
+ * Part IV: column (e) "Leave blank if not applicable", and column (f) "Leave
+ * blank if column (e) was blank"; column (g)(iii) adds (g)(i) and (g)(ii)
+ * (irs-7220-inst-2025::sec::column-a-3::b01 to ::b03).
+ */
+export function correctionRow(row: PwaCorrectionRow): TableRow {
+  const penalized = above0(row.workersWithPenalty);
+  const payments = roundDollars(row.correctionPayments);
+  const interest = roundDollars(row.interest);
+  return {
+    ...employerCells(row),
+    d: above0(row.workersUnderWaiver),
+    e: penalized,
+    f: penalized === undefined ? undefined : penalized * PREVAILING_WAGE_PENALTY_PER_WORKER,
+    g_i: payments,
+    g_ii: interest,
+    g_iii: payments + interest,
+  };
+}
+
+/*
+ * Part V: column (g) for a request denied in whole or in part, column (h) for
+ * no response ("Leave this box unchecked if the Registered Apprenticeship
+ * Program didn't give a response", irs-7220-inst-2025::sec::column-a-4::b01).
+ */
+export function goodFaithRow(row: PwaGoodFaithRow): TableRow {
+  return {
+    ...employerCells(row),
+    d: row.apprenticesRequested,
+    e: row.hoursNeeded,
+    f: row.hoursDenied,
+    g: row.response === "denied" || undefined,
+    h: row.response === "no_response" || undefined,
+  };
+}
