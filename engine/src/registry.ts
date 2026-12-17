@@ -4,6 +4,7 @@
  */
 
 import { buildCatalogFromFixtures, type Catalog } from "./catalog.js";
+import { registerCatalogFieldIds } from "./catalogFieldIds.js";
 import { bindingRegistryEpoch } from "./engine.js";
 import { FEDERAL_CATALOGS, FEDERAL_FORMS } from "./federal/index.js";
 import type { FormSpec } from "./formSpec.js";
@@ -41,4 +42,10 @@ export function registerAllForms(): void {
   registeredEpoch = epoch;
 }
 
-export const catalog: Catalog = buildCatalogFromFixtures([...FEDERAL_CATALOGS, ...STATE_CATALOGS]);
+const CATALOGS = [...FEDERAL_CATALOGS, ...STATE_CATALOGS];
+
+export const catalog: Catalog = buildCatalogFromFixtures(CATALOGS);
+
+registerCatalogFieldIds(
+  CATALOGS.flatMap((fixture) => fixture.fields.map((field) => field.fieldId)),
+);

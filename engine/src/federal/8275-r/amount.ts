@@ -5,7 +5,7 @@
  * show another number than the return. Any other item states its amount.
  */
 
-import type { FormAccessor } from "../../defineForm.js";
+import { readIfPrinted, type FormAccessor } from "../../defineForm.js";
 import { bindingKind } from "../../engine.js";
 import type { RegulationDisclosureItem } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
@@ -52,7 +52,8 @@ export function itemAmount(
       `Column (f) names ${fieldId}, a line of a form that is not on this return; state the amount instead.`,
     );
   }
-  const value = form[fieldId];
+  // The taxpayer names the line, so the id can be one that no form has: it reads as a blank.
+  const value = readIfPrinted(form, fieldId);
   if (value === undefined) return undefined;
   if (typeof value !== "number") {
     return unsupported(

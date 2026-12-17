@@ -14,7 +14,7 @@
  * in column E" (::line-27-total-2::b01).
  */
 
-import type { FormAccessor } from "../../../defineForm.js";
+import { readIfPrinted, type FormAccessor } from "../../../defineForm.js";
 import { caCaliforniaAmountKey, type CaStatedAmountLine } from "../../../facts/index.js";
 import { numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
@@ -75,7 +75,8 @@ export const fieldOf = (line: PartIILine, column: string) =>
  * 3 divides by (schedule-ca-540nr-F15), so a $0 column there is an entry.
  */
 export function columnDOf(form: Form, line: PartIILine): number | undefined {
-  const read = (column: string) => numberOrBlank(form[fieldOf(line, column)]);
+  // A column the line lacks on the form (line 1i has no column A) is blank.
+  const read = (column: string) => numberOrBlank(readIfPrinted(form, fieldOf(line, column)));
   const [federal, subtractions, additions] = ["federal", "subtractions", "additions"].map(read);
   const columns = [federal, subtractions, additions];
   const noEntry =
@@ -91,7 +92,9 @@ const isTotal = (line: PartIILine): line is TotalLine => line in TOTALS || line 
 
 /* A line with an amount in column B or column C: a California difference. */
 const hasAdjustment = (form: Form, line: PartIILine) =>
-  ["subtractions", "additions"].some((column) => !!numberOrBlank(form[fieldOf(line, column)]));
+  ["subtractions", "additions"].some(
+    (column) => !!numberOrBlank(readIfPrinted(form, fieldOf(line, column))),
+  );
 
 const contextOf = (form: Form, info: Info): ColumnEContext => ({
   info,

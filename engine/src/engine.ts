@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Catalog, FieldInventory } from "./catalog.js";
+import { isCatalogFieldId } from "./catalogFieldIds.js";
 import type { MustFileResolution } from "./filingInfo.js";
 import { withGapsOnRead } from "./gapsOnRead.js";
 import { isPendingResult, pendingResult, trackPendingReads } from "./pendingReads.js";
@@ -26,6 +27,8 @@ export interface EngineContext extends DerivationContext {
   settling?: boolean;
   /** Marks a line read with readPastGap(): its gap does not pass on (gapsOnRead.ts). */
   readPastGap?: (fieldId: string) => void;
+  /** True when a catalog has the field: a binding's read of any other id is an error. */
+  isCatalogField?: (fieldId: string) => boolean;
 }
 
 interface FieldBinding {
@@ -123,6 +126,7 @@ export function evaluateForm(
     fieldResult: (id) => fieldResults.get(id),
     formMustFile: (id) => formMustFiles.get(id),
     settling: shared?.settling,
+    isCatalogField: (id) => isCatalogFieldId(id) || catalog.getField(id) !== undefined,
   };
 
   const mustFile = resolveMustFile(formId, ctx, formMustFiles);

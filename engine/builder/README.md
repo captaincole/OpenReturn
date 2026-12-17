@@ -55,6 +55,5 @@ Run `npm run form-engine` with no arguments for the full command list
 Inputs come from `sources/<year>/forms/` (the source documents); outputs
 go to `engine/src/`. A new catalog reaches the runtime in the
 same commit as its tests: the engine imports it directly. A label can land on
-the wrong widget in a dense cluster — hand-verified corrections live in
-`engine/src/render/verifiedWidgets.ts` and take precedence over
-catalog widget names at render time.
+the wrong widget in a dense cluster: fix the field's `pdfWidgetName` in the
+catalog, which is the only widget name the PDF fill reads.

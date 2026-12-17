@@ -5,7 +5,7 @@
  * and IV is in lines.ts.
  */
 
-import { defineForm, type FormAccessor, type FormSpec } from "../../defineForm.js";
+import { defineForm, readIfPrinted, type FormAccessor, type FormSpec } from "../../defineForm.js";
 import type { DisclosureStatementFact, ParsedDisclosureStatement } from "../../facts/index.js";
 import { datePartsOf, nineDigitsOf } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
@@ -63,7 +63,8 @@ export function amountOf(
   line: number,
 ): number | Unsupported | undefined {
   if (item.amountField !== undefined) {
-    const read = form[item.amountField];
+    // The taxpayer names the line, so the id can be one that no form has: it reads as a blank.
+    const read = readIfPrinted(form, item.amountField);
     return typeof read === "number"
       ? read
       : unsupported(
