@@ -17,7 +17,10 @@ const lscBin = path.join(formalDir, "node_modules", ".bin", "lsc");
 const checkOnly = process.argv.includes("--check");
 
 /* Explicit manifest of verified engine modules (registered once, manually). */
-const VERIFIED_SOURCES = ["engine/src/federal/schedule-a/saltCap.ts"];
+const VERIFIED_SOURCES = [
+  "engine/src/federal/schedule-a/saltCap.ts",
+  "engine/src/worksheets/socialSecurityBenefits.ts",
+];
 
 mkdirSync(generatedDir, { recursive: true });
 
