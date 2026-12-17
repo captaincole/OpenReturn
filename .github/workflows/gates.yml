@@ -136,11 +136,31 @@ jobs:
       - run: npx vitest run tests/integration/requiredInputs.part${{ matrix.part }}
         working-directory: engine
 
+  formal:
+    name: formal proofs (Lean 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: formal/package-lock.json
+      - run: npm --prefix formal ci
+      - run: npm --prefix formal run extract:check
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: "formal"
+          test: false
+          lint: false
+      - run: npm run formal:verify
+
   # One check that is green only when every gate is: the one to watch or require.
   gates:
     name: all gates
     if: always()
-    needs: [static, values, pdf, unit-engine, unit-services, integration, inputs]
+    needs: [static, values, pdf, unit-engine, unit-services, integration, inputs, formal]
     runs-on: ubuntu-latest
     steps:
       - run: |

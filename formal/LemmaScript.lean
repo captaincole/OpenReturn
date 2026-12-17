@@ -1,0 +1,1 @@
+-- Minimal shim for LemmaScript's `*.types.lean` pure mirrors (no Velvet or Mathlib needed).

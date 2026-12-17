@@ -28,9 +28,24 @@ export function numberOrBlank(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
+/* eslint-disable @stylistic/multiline-comment-style -- LemmaScript //@ annotations require single-line comments. */
+//@ pure
+//@ type value int
+//@ ensures \result == (value > min ? value : min)
+/* eslint-enable @stylistic/multiline-comment-style */
 export function atLeast(min: number, value: unknown): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return min;
   return Math.max(min, value);
+}
+
+/* eslint-disable @stylistic/multiline-comment-style -- LemmaScript //@ annotations require single-line comments. */
+//@ pure
+//@ type value int
+//@ ensures \result == (value < max ? value : max)
+/* eslint-enable @stylistic/multiline-comment-style */
+export function atMost(max: number, value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return max;
+  return Math.min(max, value);
 }
 
 /*
@@ -43,6 +58,21 @@ export function roundDollars(value: number | undefined): number | undefined {
   if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
   const cents = Math.round(Math.abs(value) * 100) / 100;
   return Math.sign(value) * Math.floor(cents + 0.5);
+}
+
+/*
+ * Nearest whole dollar of the exact rational `numerator / denominator`
+ * (`denominator > 0`), half up: avoids intermediate binary-float drift like
+ * `0.3 * 3 = 0.8999999999999999` and stays exact in formal proofs. Matches
+ * `roundDollars(numerator / denominator)` for every non-negative integer ratio.
+ */
+/* eslint-disable @stylistic/multiline-comment-style -- LemmaScript //@ annotations require single-line comments. */
+//@ pure
+//@ requires denominator > 0
+//@ ensures \result == Math.floor((2 * numerator + denominator) / (2 * denominator))
+/* eslint-enable @stylistic/multiline-comment-style */
+export function roundRatio(numerator: number, denominator: number): number {
+  return Math.floor((2 * numerator + denominator) / (2 * denominator));
 }
 
 /*
@@ -97,6 +127,11 @@ export function dollarsFromForeign(amount: number, rate: UnitsPerDollar): number
 }
 
 // "Each $step or part of $step": a part step counts, so this rounds up by rule.
+/* eslint-disable @stylistic/multiline-comment-style -- LemmaScript //@ annotations require single-line comments. */
+//@ pure
+//@ requires step > 0
+//@ ensures \result == Math.floor((amount + step - 1) / step)
+/* eslint-enable @stylistic/multiline-comment-style */
 export function stepsOf(amount: number, step: number): number {
   return Math.ceil(amount / step);
 }
