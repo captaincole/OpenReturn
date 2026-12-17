@@ -18,20 +18,21 @@ const checkOnly = process.argv.includes("--check");
 
 /* Explicit manifest of verified engine modules (registered once, manually). */
 const VERIFIED_SOURCES = [
-  "engine/src/federal/schedule-a/saltCap.ts",
-  "engine/src/worksheets/socialSecurityBenefits.ts",
+  { source: "engine/src/federal/schedule-a/saltCap.ts", name: "saltCap" },
+  { source: "engine/src/worksheets/socialSecurityBenefits.ts", name: "socialSecurityBenefits" },
+  { source: "engine/src/federal/8959/lines.ts", name: "form8959Lines" },
 ];
 
 mkdirSync(generatedDir, { recursive: true });
 
 const stale = [];
 
-for (const relativeSource of VERIFIED_SOURCES) {
-  const sourcePath = path.join(repoRoot, relativeSource);
+for (const { source, name } of VERIFIED_SOURCES) {
+  const sourcePath = path.join(repoRoot, source);
   const baseName = path.basename(sourcePath, ".ts");
   const siblingTypes = path.join(path.dirname(sourcePath), `${baseName}.types.lean`);
   const siblingDef = path.join(path.dirname(sourcePath), `${baseName}.def.lean`);
-  const targetPath = path.join(generatedDir, `${baseName}.types.lean`);
+  const targetPath = path.join(generatedDir, `${name}.types.lean`);
 
   try {
     execFileSync(lscBin, ["gen", "--backend=lean", sourcePath], {
