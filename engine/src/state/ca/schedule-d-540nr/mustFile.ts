@@ -17,8 +17,8 @@
  */
 
 import { CA_CAPITAL_LOSS_CARRYOVER_KEY, isDividendFactKey } from "../../../facts/index.js";
+import { resolveScheduleDInfo } from "../../../federal/schedule-d/resolveInfo.js";
 import type { MustFileResolution } from "../../../filingInfo.js";
-import { resolveScheduleDInfo } from "../../../filingInfoResolvers.js";
 import {
   num,
   resolveMustFile,

@@ -1,6 +1,6 @@
 /*
  * The stated answers Form 540 reads beyond the shared ones of
- * resolve540Info (filingInfoResolvers.ts): the header answers, line 6, the
+ * resolve540Info (resolveInfo.ts): the header answers, line 6, the
  * renter's credit record, lines 73, 91, 98 and 112, the contributions, the
  * refund accounts, the yes/no choices and the paid preparer. Each fact kind
  * says why it has no document. resolve540ReturnInfo is the form's resolver
@@ -30,7 +30,6 @@ import {
   type PrincipalResidenceFactValue,
   type ReturnPreparerFactValue,
 } from "../../../facts/index.js";
-import { resolve540Info } from "../../../filingInfoResolvers.js";
 import {
   californiaFilingStatusOf,
   missingInputs,
@@ -51,6 +50,7 @@ import {
   completesResidenceSection,
   type PrincipalResidenceInputs,
 } from "./principalResidence.js";
+import { resolve540Info } from "./resolveInfo.js";
 
 const boolean = (inputs: ResolverInputs, key: string) => {
   const value = inputs.factByKey.get(key);

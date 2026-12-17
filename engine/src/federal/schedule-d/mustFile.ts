@@ -1,6 +1,6 @@
 /*
  * Schedule D's own must-file fallbacks, for the documents that file it with no
- * sale of the return's own (filingInfoResolvers.ts adds them to the list).
+ * sale of the return's own (resolveInfo.ts adds them to the list).
  */
 
 import { isDividendFactKey, type DividendFactValue } from "../../facts/index.js";

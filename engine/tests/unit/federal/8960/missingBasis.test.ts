@@ -12,7 +12,7 @@ import {
   makeTradeFactKey,
   makeW2FactKey,
 } from "../../../../src/facts/index.js";
-import { resolve8960Info } from "../../../../src/filingInfoResolvers.js";
+import { resolve8960Info } from "../../../../src/federal/8960/resolveInfo.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 
 type Fact = { key: string; category: string; value: unknown };

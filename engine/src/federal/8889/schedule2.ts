@@ -1,7 +1,7 @@
 /*
  * Whether the health savings forms put a tax on Schedule 2: Form 8853 lines 9b
  * and 13b (lines 17e and 17f) and Form 8889 lines 17b and 21 (lines 17c and
- * 17d). One feeder for the Schedule 2 resolver (filingInfoResolvers.ts): true
+ * 17d). One feeder for the Schedule 2 resolver (schedule-2/resolveInfo.ts): true
  * when either form does, undefined while either waits and neither does, else
  * false, the rule the resolver applies to its list of feeders.
  */

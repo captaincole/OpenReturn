@@ -1,35 +1,25 @@
 /*
- * The California resolvers of Form 540 and Schedule CA (540). Moved out of
- * filingInfoResolvers.ts, which re-exports them; each form's spec.ts names its
- * resolver, so the order in which the resolvers run does not change.
+ * Form 540's shared resolver: who files, the answers every Form 540 asks, and
+ * the withholding and payments of lines 71 and 72. answers.ts adds the rest
+ * of the form's answers (resolve540ReturnInfo, the form's resolver in spec.ts).
  */
-import { CA_MISC_DEDUCTION_KEYS, CA_PAYMENT_KEYS, SPOUSE_KEYS } from "./facts/index.js";
-import { resolveScheduleAInfo } from "./federal/schedule-a/resolveInfo.js";
-import { sumOrBlank, type Money } from "./money.js";
+
+import { CA_PAYMENT_KEYS, SPOUSE_KEYS } from "../../../facts/index.js";
+import { sumOrBlank, type Money } from "../../../money.js";
 import {
   californiaFilingStatusOf,
   factsInCategory,
   hasW2,
   missingInputs,
   num,
-  resolveMustFile,
   sumCaSdi,
   sumW2Box,
   text,
   type ResolverInputs,
-} from "./resolverInputs.js";
-import { files540TwoEZ } from "./state/ca/540-2ez/mustFile.js";
-import type { Form540FilingInfo } from "./state/ca/540/filingInfo.js";
-import {
-  californiaW2Withholding,
-  californiaWithholdingOtherForms,
-} from "./state/ca/540/withholding.js";
-import { form540MustFile } from "./state/ca/540nr/mustFile.js";
-import { resolveActivityAdjustments } from "./state/ca/schedule-ca/activities.js";
-import type { ScheduleCaFilingInfo } from "./state/ca/schedule-ca/filingInfo.js";
-import { hsaEarningsAnswers, resolveHsaEarnings } from "./state/ca/schedule-ca/hsaEarnings.js";
-import { resolveStatedAdjustments } from "./state/ca/schedule-ca/statedAdjustments.js";
-import { treatyMissingInputs } from "./state/ca/schedule-ca/treatyAnswers.js";
+} from "../../../resolverInputs.js";
+import { form540MustFile } from "../540nr/mustFile.js";
+import type { Form540FilingInfo } from "./filingInfo.js";
+import { californiaW2Withholding, californiaWithholdingOtherForms } from "./withholding.js";
 
 /*
  * Form 540 line 5: a qualifying surviving spouse/RDP enters the year the spouse
@@ -121,51 +111,5 @@ function caPayments(
       // Asked of every K-1 holder: a 0 answer leaves the line blank.
       num(inputs, CA_PAYMENT_KEYS.k1EstimatedTax) || undefined,
     ) as Money | undefined,
-  };
-}
-
-/*
- * Default: file with Form 540. Set the explicit decision false to opt out.
- * Form 540 2EZ takes no Schedule CA: its income needs no California adjustment
- * (ca-540-2ez-booklet-2025::sec::check-the-table-below-to-make-sure-you-qualify-to-use-form-540-2ez::b02).
- */
-export function resolveScheduleCaInfo(inputs: ResolverInputs): ScheduleCaFilingInfo {
-  const files540 =
-    inputs.decisionByKey.get("decisions.scope.must_file_ca_540") === true && !files540TwoEZ(inputs);
-  const resolution = resolveMustFile(inputs.decisionByKey, {
-    explicitKey: "decisions.scope.must_file_schedule_ca",
-    fallbacks: [
-      {
-        rule: "fallback: must_file_ca_540 = true",
-        value: files540,
-        triggeredByDecisionKeys: ["decisions.scope.must_file_ca_540"],
-      },
-    ],
-  });
-  const caInvestmentFees = num(inputs, CA_MISC_DEDUCTION_KEYS.investmentFees);
-  // Part II waits with the increased standard deduction, so line 21 asks nothing then.
-  const { mustFile, increasedStandardDeduction: raised } = resolveScheduleAInfo(inputs);
-  const itemizes = mustFile?.["schedule-a"]?.value === true && raised === false;
-  const { activityMissingInputs, ...activities } = resolveActivityAdjustments(inputs);
-  return {
-    mustFile: { "schedule-ca": resolution },
-    /* A California itemizer states the fees once (Part II line 21); 0 is an answer. */
-    missingInputs: {
-      "schedule-ca": [
-        ...(files540 && itemizes
-          ? missingInputs({ [CA_MISC_DEDUCTION_KEYS.investmentFees]: caInvestmentFees })
-          : []),
-        ...activityMissingInputs,
-        // A treaty exemption on Schedule 1 line 8z: does California exempt it too (line 8z column C)?
-        ...(files540 ? treatyMissingInputs(inputs) : []),
-        // Lines 2b and 3b column C: each HSA's interest and dividends; 0 is an answer.
-        ...(files540 ? missingInputs(hsaEarningsAnswers(inputs)) : []),
-      ],
-    },
-    caInvestmentFees,
-    ...activities,
-    // The columns B and C the taxpayer states (schedule-ca/statedAdjustments.ts).
-    ...resolveStatedAdjustments(inputs),
-    ...resolveHsaEarnings(inputs),
   };
 }

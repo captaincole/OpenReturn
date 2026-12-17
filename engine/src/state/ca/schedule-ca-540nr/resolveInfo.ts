@@ -21,10 +21,10 @@ import { resolve3903Info } from "../../../federal/3903/resolveInfo.js";
 import { resolve4797Info } from "../../../federal/4797/resolveInfo.js";
 import { resolve8889Info } from "../../../federal/8889/resolveInfo.js";
 import { resolveScheduleCInfo } from "../../../federal/schedule-c/resolveInfo.js";
+import { resolveScheduleDInfo } from "../../../federal/schedule-d/resolveInfo.js";
 import { resolveScheduleEInfo } from "../../../federal/schedule-e/resolveInfo.js";
 import { resolveScheduleFInfo } from "../../../federal/schedule-f/resolveInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { resolveScheduleCaInfo, resolveScheduleDInfo } from "../../../filingInfoResolvers.js";
 import {
   californiaFilingStatusOf,
   factsInCategory,
@@ -40,6 +40,7 @@ import { asFullYearResident } from "../540nr/californiaForms.js";
 import { files540NR } from "../540nr/mustFile.js";
 import { untaxedDistributions } from "../5870a/copies.js";
 import { resolveHsaEarnings } from "../schedule-ca/hsaEarnings.js";
+import { resolveScheduleCaInfo } from "../schedule-ca/resolveInfo.js";
 import { resolveScheduleD540NRInfo } from "../schedule-d-540nr/resolveInfo.js";
 import { militaryPayAnswer } from "../schedule-p-540nr/returnAnswers.js";
 import { resolveScheduleRCaInfo } from "../schedule-r-ca/resolveInfo.js";

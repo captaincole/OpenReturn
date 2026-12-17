@@ -1,6 +1,6 @@
 /*
  * Schedule B's resolver: the payer lists of lines 1 and 5, Part III's answers,
- * and who must file. Moved out of filingInfoResolvers.ts, which re-exports it.
+ * and who must file.
  */
 
 import { isDividendFactKey, isInterestFactKey } from "../../facts/index.js";
