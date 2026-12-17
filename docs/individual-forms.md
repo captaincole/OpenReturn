@@ -328,7 +328,7 @@ The list has 65 rows, and 62 are forms and schedules to compute. The engine has 
 
 ## Input documents
 
-Cade reads 27 kinds of input document. This list is our own, kept by hand in `engine/scripts/formLists`. No publisher lists every document that a taxpayer can bring.
+Cade reads 28 kinds of input document. This list is our own, kept by hand in `engine/scripts/formLists`. No publisher lists every document that a taxpayer can bring.
 
 | Document | Title |
 | --- | --- |
@@ -346,6 +346,7 @@ Cade reads 27 kinds of input document. This list is our own, kept by hand in `en
 | Form 1099-G | Certain Government Payments |
 | Form SSA-1099 | Social Security Benefit Statement |
 | Form 1098 | Mortgage Interest Statement |
+| Form 1098-C | Contributions of Motor Vehicles, Boats, and Airplanes |
 | Form 1098-E | Student Loan Interest Statement |
 | Form 1095-A | Health Insurance Marketplace Statement |
 | Form 3921 | Exercise of an Incentive Stock Option |

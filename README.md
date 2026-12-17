@@ -140,7 +140,7 @@ The IRS and the FTB each publish the list of forms that they accept with an indi
 | Tier 1 in the engine | 43 | 22 |
 | Tier 1 with rules | 43 | 22 |
 
-Cade reads 27 kinds of input document, such as Form W-2 and Form 1099-B.
+Cade reads 28 kinds of input document, such as Form W-2 and Form 1099-B.
 <!-- form-list-table:end -->
 
 - **In the engine:** the engine has the form's field list and can fill the form.
