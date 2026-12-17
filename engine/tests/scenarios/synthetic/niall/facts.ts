@@ -7,17 +7,21 @@
  */
 
 import {
+  attachmentFactKey,
   makeBusinessFactKey,
   makeEnergyEfficientBuildingFactKey,
   makeEstimatedTaxPaymentFactKey,
+  makePwaFacilityFactKey,
   makeRentalFactKey,
   RENTAL_KEYS,
   type BusinessFactValue,
   type DatedAmountFactValue,
   type EnergyEfficientBuildingFactValue,
+  type PwaFacilityFactValue,
   type RentalFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import { NO_ALTERATIONS_STATEMENT } from "../../../../src/federal/7220/requiredAttachments.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
 
 export const NIALL_USER_ID = "niall-synthetic";
@@ -154,6 +158,7 @@ export const printShopBuilding: EnergyEfficientBuildingFactValue = {
   retrofitPlan: false,
   savingsPercent: 41.37,
   increasedAmountCriteriaMet: true,
+  installationBegan: "2025-02-03",
   squareFootage: 12_000,
   priorDeductions: 0,
   cost: 180_000,
@@ -213,6 +218,45 @@ export const BUILDINGS: ReadonlyArray<[string, EnergyEfficientBuildingFactValue]
   ["sierra-press-annex", annexRetrofit],
 ];
 
+/*
+ * Form 7220 for row A, which claims the increased amount: its installation
+ * began in February 2025, after January 28, 2023, so column 1(d) rests on the
+ * prevailing wage and apprenticeship requirements. One classification in Part
+ * II and one in Part III; the apprentice worked 260 of the 1,600 labor hours,
+ * more than the 15% required, so column (h) is 0. No corrections, no good faith
+ * requests, no project labor agreement, and no alterations or repairs after
+ * the property was placed in service.
+ */
+export const PRINT_SHOP_PWA_KEY = makePwaFacilityFactKey("sierra-press-works");
+const HVAC_CONTRACTOR = {
+  employer: "Truckee Mechanical LLC",
+  ein: "00-0072051",
+  classification: "Sheet Metal Worker",
+};
+export const printShopPwa: PwaFacilityFactValue = {
+  creditFactKey: makeEnergyEfficientBuildingFactKey("sierra-press-works"),
+  claimedOn: "7205",
+  description: "Print shop HVAC and interior lighting",
+  address: "615 Glendale Ave, Sparks, NV 89431",
+  constructionBegan: "2025-02-03",
+  placedInService: "2025-05-15",
+  projectLaborAgreement: false,
+  alterationsOrRepairs: false,
+  wages: [{ ...HVAC_CONTRACTOR, workers: 4, hours: 1_600, wages: 72_000, fringeBenefits: 16_000 }],
+  apprentices: [
+    {
+      ...HVAC_CONTRACTOR,
+      apprentices: 1,
+      hours: 260,
+      wages: 7_800,
+      fringeBenefits: 1_560,
+      hoursShort: 0,
+    },
+  ],
+  corrections: [],
+  goodFaithRequests: [],
+};
+
 const PAYMENTS: Array<[string, DatedAmountFactValue]> = [
   ["2025-04", { date: "2025-04-15", amount: 6_000 }],
   ["2025-06", { date: "2025-06-16", amount: 6_000 }],
@@ -247,6 +291,18 @@ export const niallFacts: TaxFactRow[] = [
   fact("rental", RENTAL_KEYS.paymentsRequire1099, false, `${VERBAL}: no payments needing a 1099.`),
   ...BUILDINGS.map(([slug, value]) =>
     fact("other", makeEnergyEfficientBuildingFactKey(slug), value, BUILDING_NOTE),
+  ),
+  fact(
+    "other",
+    PRINT_SHOP_PWA_KEY,
+    printShopPwa,
+    `${VERBAL}: the contractor's certified payrolls.`,
+  ),
+  fact(
+    "other",
+    attachmentFactKey(NO_ALTERATIONS_STATEMENT, "sierra-press-works"),
+    { documentId: "niall-7220-statement" },
+    "Uploaded by Niall: the signed statement of no alterations or repairs.",
   ),
   ...PAYMENTS.map(([slug, value]) =>
     fact(

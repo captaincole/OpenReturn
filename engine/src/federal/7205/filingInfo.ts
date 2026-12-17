@@ -9,6 +9,8 @@ export interface Form7205Figures {
   claimant?: BuildingClaimant;
   /* Why line 3 cannot be figured (figures.ts formGap); undefined when it can. */
   gap?: string;
+  /* A claimed row waits for its Form 7220 or its installation date (figures.ts): line 3 waits. */
+  waits?: boolean;
 }
 
 export interface Form7205FilingInfo extends BaseFilingInfo {

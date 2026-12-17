@@ -14,6 +14,7 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { filedForm3468Copies } from "../3468/resolveInfo.js";
 import { sectionMPropertiesAt } from "../3468/sectionMOverlap.js";
+import type { Form7220Check } from "../7220/creditCheck.js";
 import {
   gapCells,
   rateText,
@@ -25,6 +26,7 @@ import {
 } from "./cells.js";
 import { ownPathCertificationGap } from "./certifications.js";
 import { tonsAllowedToOthers } from "./election.js";
+import { form7220CheckOf, form7220InputsOf } from "./form7220.js";
 import {
   bondReduction,
   creditBeforeReduction,
@@ -173,6 +175,22 @@ interface PathFigures {
   cells: Cells;
   /* Line 1i, 2i or 3k; a gap with the rate's. */
   increased: CellValue;
+  /* The Form 7220 fact the line waits for (form7220.ts). */
+  form7220Wait?: string;
+}
+
+/*
+ * Line 1i, 2i or 3k: blank while line 33 or the facility's Form 7220 waits, a
+ * gap when that Form 7220 cannot count (form7220.ts). Lines 1h, 2h and 3j,
+ * the credit before the increase, need no Form 7220.
+ */
+function increasedTotal(
+  increased: boolean | undefined,
+  amount: number,
+  check: Form7220Check,
+): CellValue {
+  if (increased === undefined || check.wait !== undefined) return undefined;
+  return check.gap === undefined ? amount : unsupported(check.gap);
 }
 
 /* Why a path's rate and credit lines cannot be figured; undefined when they can. */
@@ -203,6 +221,7 @@ function pathCells(
   path: CarbonOxidePath,
   tons: CarbonOxideTonnage,
   allowed: number | undefined,
+  check: Form7220Check,
 ): PathFigures {
   const tier = rateTierOf(facility);
   const increased = meetsIncreasedAmount(facility);
@@ -235,11 +254,13 @@ function pathCells(
   if (sectionM === "waits" || (!barred && waitsForCaptureDesign(facility))) {
     return { cells, increased: undefined };
   }
-  const total = barred ? 0 : increased === undefined ? undefined : lines.increased;
+  const total = barred ? 0 : increasedTotal(increased, lines.increased, check);
+  const form7220Wait = barred ? undefined : check.wait;
   if (path !== "utilization") {
     return {
       cells: { ...cells, [keys[6]!]: rate, [keys[7]!]: lines.credit, [keys[8]!]: total },
       increased: total,
+      form7220Wait,
     };
   }
   const util = lines as ReturnType<typeof utilizationLines>;
@@ -255,6 +276,7 @@ function pathCells(
       [keys[11]!]: total,
     },
     increased: total,
+    form7220Wait,
   };
 }
 
@@ -280,12 +302,13 @@ function reductionCells(facility: CarbonOxideFacilityFactValue, increased: CellV
   };
 }
 
-/* Part III lines 1a to 6 of a facility; line 6 is the facility's credit. */
+/* Part III lines 1a to 6 of a facility; line 6 is the facility's credit, and form7220Wait the Form 7220 fact it waits for. */
 export function facilityPartIII(
   inputs: ResolverInputs,
   key: string,
   facility: CarbonOxideFacilityFactValue,
-): { cells: Cells; line6: CellValue } {
+): { cells: Cells; line6: CellValue; form7220Wait?: string } {
+  const check = form7220CheckOf({ key, value: facility }, form7220InputsOf(inputs));
   const paths: Array<[CarbonOxidePath, CarbonOxideTonnage | undefined]> = [
     ["disposal", facility.disposal],
     ["injection", facility.injection],
@@ -294,7 +317,7 @@ export function facilityPartIII(
   const figured = paths.flatMap(([path, tons]) =>
     tons === undefined
       ? []
-      : [pathCells(inputs, facility, path, tons, tonsAllowedToOthers(inputs, key, path))],
+      : [pathCells(inputs, facility, path, tons, tonsAllowedToOthers(inputs, key, path), check)],
   );
   const page3: Cells = {};
   const page4: Cells = {};
@@ -311,5 +334,6 @@ export function facilityPartIII(
   return {
     cells: { ...withPrefix(PAGE_3, page3), ...withPrefix(PAGE_4, { ...page4, ...reduction }) },
     line6: reduction[LINE_6],
+    form7220Wait: figured.find((each) => each.form7220Wait !== undefined)?.form7220Wait,
   };
 }

@@ -7,11 +7,13 @@ Dain earns $400,000 of wages. His single-member LLC (Schedule C) owns two undivi
 - A 0.5 MW share of the 1,100 MW Brazos Bend advanced reactor, placed in service in 2024 (section 45J, Part I). The IRS allocated only 0.4 MW of facility limitation to the share.
 - A share of the Pecos Valley station, placed in service in 1990 (section 45U, Part II). Its receipts include $30,000 of state ZEC payments that the credit does not reduce. He meets the prevailing wage requirements and sold $10,000 of the credit under section 6418.
 
+The station's increased credit needs its yearly Form 7220: a contractor repaired the unit during the year at prevailing rates (Part II, two classifications), with no corrections and no penalty.
+
 He is also a general partner in Llano Isotope Partners LP. Its Schedule K-1 (Form 1065) reports only box 15 code A ($2,000, section 45U) and code B ($3,000, section 45J).
 
 The return files three Forms 7213: one for each facility, and one for the K-1 credits ("Credit From Pass-Through Entities"). The golden PDF and `expected.ts` hold the first copy. The other two are checked by `tests/unit/federal/7213/form.test.ts`.
 
-Forms that file: Form 1040, Schedules 1, 2, 3, C, E and SE, Forms 3800, 6251, 7213, 8959 and 8995-A.
+Forms that file: Form 1040, Schedules 1, 2, 3, C, E and SE, Forms 3800, 6251, 7213, 7220, 8959 and 8995-A.
 
 Simplifications: the facility facts are stated answers from the meter and sales records, the IRS acceptance letter and the NRC license, which no official form holds. The K-1 has no income boxes. The LLC pays no wages, so its QBI deduction is 0 above the threshold.
 

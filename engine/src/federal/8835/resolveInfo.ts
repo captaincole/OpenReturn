@@ -1,6 +1,7 @@
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import { facilityFactsOnForm8835, form8835Copies, type Form8835Copy } from "./copies.js";
 import type { Form8835FilingInfo } from "./filingInfo.js";
+import { waitingKeys } from "./form7220.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8835";
 
@@ -48,13 +49,14 @@ export function filedForm8835Copies(inputs: ResolverInputs): Form8835Copy[] {
 /*
  * A facility waits while an answer its lines read is missing (Part I lines 6,
  * 8 to 10, or the 4-year split): the facility fact is listed again, as a Form
- * 3468 property is.
+ * 3468 property is. A facility that waits for its Form 7220 lists the Form
+ * 7220 fact instead (form7220.ts).
  */
 export function resolve8835Info(inputs: ResolverInputs): Form8835FilingInfo {
   const mustFile = form8835MustFile(inputs);
   const filed = { mustFile: { "form-8835": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-8835": [] } };
   const copies = form8835Copies(inputs);
-  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.key);
+  const missing = waitingKeys(copies);
   return { ...filed, missingInputs: { "form-8835": missing }, form8835Copies: copies };
 }

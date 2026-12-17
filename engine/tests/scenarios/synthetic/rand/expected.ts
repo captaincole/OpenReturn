@@ -49,6 +49,33 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-7210.0.line.12_clean_hydrogen_credit": 43360,
     },
   },
+  "form-7220": {
+    engineFields: {
+      // Row 1 — (d) Number of laborers/mechanics in classification
+      "form-7220.1.part2.row1_col_d": 2,
+      // Row 1 — (e) Total hours worked
+      "form-7220.1.part2.row1_col_e": 160,
+      // Row 1 — (f) Total hourly wages paid to laborers/mechanics
+      "form-7220.1.part2.row1_col_f": 8000,
+      // Row 1 — (g) Total bona fide fringe benefits paid
+      "form-7220.1.part2.row1_col_g": 1600,
+      // Row 1 — (h) Add columns (f) and (g)
+      "form-7220.1.part2.row1_col_h": 9600,
+      // Line 20 — Totals for all items: (d) to (h)
+      "form-7220.1.part2.line20_col_d": 2,
+      "form-7220.1.part2.line20_col_e": 160,
+      "form-7220.1.part2.line20_col_f": 8000,
+      "form-7220.1.part2.line20_col_g": 1600,
+      "form-7220.1.part2.line20_col_h": 9600,
+    },
+    // Line 5 No (placed in service in 2024: lines 6 and 9 skipped), lines 7 and 8 No, line 10 Yes
+    renderedChecked: [
+      "form-7220.0.part1.5_placed_in_service_this_year_no",
+      "form-7220.0.part1.7_qualifying_pla_no",
+      "form-7220.0.part1.8_wage_correction_payments_no",
+      "form-7220.0.part1.10_alterations_or_repairs_yes",
+    ],
+  },
   "form-3800": {
     engineFields: {
       // B(ii) — If "Yes," enter the number of transfer election statements attached to your return

@@ -15,6 +15,8 @@ export interface Form7213Copy {
   cells: Cells;
   /* An answer inside the facility fact is missing: the fact is listed again. */
   waiting: boolean;
+  /* The Form 7220 fact that line 11's increased credit waits for (form7220.ts); absent: none. */
+  form7220Wait?: string;
 }
 
 /* The cells with the section's prefix added, blank ones dropped. */

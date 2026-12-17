@@ -17,6 +17,8 @@ export interface Form7210Copy {
   line10?: number | Unsupported;
   /* An answer of the facility is missing: the fact is listed in missingInputs. */
   waiting: boolean;
+  /* What a waiting copy asks for when it is not the facility fact: the Form 7220 fact (form7220.ts). */
+  asks?: string;
 }
 
 export interface Form7210FilingInfo extends BaseFilingInfo {

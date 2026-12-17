@@ -56,7 +56,7 @@ function schedulesAOf(info: Form8911FilingInfo): ScheduleALines[] | undefined {
   return sheets.map((sheet) => sheet.lines);
 }
 
-/* Seller exception (line 2b) or section 179 gap on any Schedule A of the return. */
+/* Seller exception (line 2b), section 179 gap or Form 7220 gap (line 13) on any Schedule A of the return. */
 function partIGapOf(info: Form8911FilingInfo): Unsupported | undefined {
   const sheets = info.refuelingSchedulesA ?? [];
   const seller = sheets.find(
@@ -65,6 +65,8 @@ function partIGapOf(info: Form8911FilingInfo): Unsupported | undefined {
   if (seller !== undefined) return unsupported(SELLER_EXCEPTION_GAP(seller.factKey));
   const s179 = sheets.find((sheet) => sheet.section179Gap !== undefined);
   if (s179?.section179Gap !== undefined) return unsupported(s179.section179Gap);
+  const pwa = sheets.find((sheet) => sheet.pwaGap !== undefined);
+  if (pwa?.pwaGap !== undefined) return unsupported(pwa.pwaGap);
   return undefined;
 }
 

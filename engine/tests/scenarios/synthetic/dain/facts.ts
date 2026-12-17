@@ -11,11 +11,13 @@ import {
   makeK1HoldingFactKey,
   makeNuclearFacilityFactKey,
   makePartnershipK1FactKey,
+  makePwaFacilityFactKey,
   makeW2FactKey,
   type BusinessFactValue,
   type K1HoldingFactValue,
   type NuclearFacilityFactValue,
   type PartnershipK1FactValue,
+  type PwaFacilityFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -164,6 +166,50 @@ export const olderStation: NuclearFacilityFactValue = {
   passive: false,
 };
 
+export const STATION_PWA_KEY = makePwaFacilityFactKey("pecos-valley-unit-2");
+const EIN_OUTAGE = "00-0072131";
+
+/*
+ * Form 7220 for the station's increased credit on Form 7213 line 11: the
+ * yearly form for a facility placed in service in an earlier year (line 5 No,
+ * so no Parts III and V). A contractor repaired the share's unit during the
+ * spring refueling outage (line 10 Yes, Part II), at prevailing rates with no
+ * corrections (line 8 No, no penalty).
+ */
+export const stationPwa: PwaFacilityFactValue = {
+  creditFactKey: STATION_KEY,
+  claimedOn: "7213_part_ii",
+  registrationNumber: "N2505721300001",
+  description: "Pecos Valley Nuclear Generating Station Unit 2, undivided ownership share",
+  address: "4400 Farm to Market Road 1776, Monahans, TX 79756",
+  coordinates: { latitude: 31.5946, longitude: -102.8921 },
+  constructionBegan: "1982-04-12",
+  placedInService: "1990-06-15",
+  projectLaborAgreement: false,
+  alterationsOrRepairs: true,
+  wages: [
+    {
+      employer: "Permian Outage Services LLC",
+      ein: EIN_OUTAGE,
+      classification: "Pipefitter",
+      workers: 4,
+      hours: 1600,
+      wages: 88000,
+      fringeBenefits: 24000,
+    },
+    {
+      employer: "Permian Outage Services LLC",
+      ein: EIN_OUTAGE,
+      classification: "Electrician",
+      workers: 3,
+      hours: 960,
+      wages: 52800,
+      fringeBenefits: 14400,
+    },
+  ],
+  corrections: [],
+};
+
 export const ISOTOPE_ID = "llano-isotope-partners";
 export const ISOTOPE_EIN = "00-0007215";
 
@@ -221,6 +267,7 @@ export const dainFacts: TaxFactRow[] = [
   fact("self_employment", BUSINESS_KEY, generation, `${VERBAL}: the LLC's books.`),
   fact("other", ADVANCED_KEY, advancedReactor, FACILITY_NOTE),
   fact("other", STATION_KEY, olderStation, FACILITY_NOTE),
+  fact("other", STATION_PWA_KEY, stationPwa, `${VERBAL}: the contractor's certified payrolls.`),
   fact(
     "k1",
     makePartnershipK1FactKey(ISOTOPE_ID),

@@ -25,6 +25,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { gap, isGap, type Cell } from "../3800/cells.js";
 import type { CreditSource } from "../3800/filingInfo.js";
 import { PASS_THROUGH_COPY, type Form8835Copy } from "./copies.js";
+import { waitingKeys } from "./form7220.js";
 import {
   FIRST_FOUR_YEARS_LINE,
   isStatedForm8835Credit,
@@ -102,7 +103,7 @@ export function renewableElectricitySourcesOf(inputs: ResolverInputs): {
 } {
   const copies = filedForm8835Copies(inputs).filter((copy) => copy.key !== PASS_THROUGH_COPY);
   if (copies.length === 0) return { sources: [], missing: [] };
-  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.key);
+  const missing = waitingKeys(copies);
   const facts = new Map(
     getRenewableElectricityFacilityFacts(inputs.facts).map((fact) => [fact.key, fact.value]),
   );

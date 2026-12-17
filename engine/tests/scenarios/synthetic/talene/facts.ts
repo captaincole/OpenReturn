@@ -11,12 +11,14 @@ import {
   makeCarbonOxideFacilityFactKey,
   makeCarbonOxideOperatorFactKey,
   makeCarbonOxideStorageOwnerFactKey,
+  makePwaFacilityFactKey,
   makeW2FactKey,
   type BusinessFactValue,
   type CarbonOxideElectionFactValue,
   type CarbonOxideFacilityFactValue,
   type CarbonOxideOperatorFactValue,
   type CarbonOxideStorageOwnerFactValue,
+  type PwaFacilityFactValue,
   type W2FactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
@@ -121,6 +123,40 @@ export const dacFacility: CarbonOxideFacilityFactValue = {
   financing: { bondProceeds: 200000, capitalAccountAdditions: 2000000 },
   passive: false,
   transfer: { direction: "sold", amount: 100000, registrationNumber: "T25-8933-0001" },
+};
+
+export const FACILITY_PWA_KEY = makePwaFacilityFactKey("marwick-dac-unit-1");
+const EIN_MAINTENANCE = "00-0089331";
+
+/*
+ * Form 7220 for the facility's increased credit on Form 8933: the yearly form
+ * for a facility placed in service in an earlier year (line 5 No, so no Parts
+ * III and V). A contractor repaired the capture units during the year (line
+ * 10 Yes, Part II), at prevailing rates with no corrections (line 8 No, no
+ * penalty).
+ */
+export const facilityPwa: PwaFacilityFactValue = {
+  creditFactKey: FACILITY_KEY,
+  claimedOn: "8933",
+  registrationNumber: "T25-8933-0001",
+  description: "Direct air capture facility, Marwick DAC Unit 1",
+  address: LLC_ADDRESS,
+  constructionBegan: "2023-04-03",
+  placedInService: "2024-06-01",
+  projectLaborAgreement: false,
+  alterationsOrRepairs: true,
+  wages: [
+    {
+      employer: "Basin Compression Services LLC",
+      ein: EIN_MAINTENANCE,
+      classification: "Millwright",
+      workers: 2,
+      hours: 640,
+      wages: 32000,
+      fringeBenefits: 9600,
+    },
+  ],
+  corrections: [],
 };
 
 const llcAsElector = {
@@ -243,6 +279,7 @@ export const taleneFacts: TaxFactRow[] = [
   ),
   fact("self_employment", BUSINESS_KEY, airCapture, `${VERBAL}: the LLC's books.`),
   fact("other", FACILITY_KEY, dacFacility, FACILITY_NOTE),
+  fact("other", FACILITY_PWA_KEY, facilityPwa, `${VERBAL}: the contractor's certified payrolls.`),
   fact("other", SALINE_ELECTION_KEY, salineElection, ELECTION_NOTE),
   fact("other", ALGAE_ELECTION_KEY, algaeElection, ELECTION_NOTE),
   fact("other", STORAGE_OWNER_KEY, storageOwner, `${VERBAL}: the site's injection records.`),

@@ -15,7 +15,9 @@ The scenario fills every line of Form 7210 except line A:
 
 Form 3800 lists the plant's credit and the K-1's in Part V, with the $15,000 sale in column (f). The tentative minimum tax limits the credit to $9,650 on Schedule 3 line 6a; the rest carries forward.
 
-The facility's answers are stated from its records: no information return reports them. Forms that file: Form 1040, Schedules 1, 2, 3, C, E and SE, Forms 8959, 8995-A, 6251, 3800 and 7210.
+The facility's answers are stated from its records: no information return reports them. Forms that file: Form 1040, Schedules 1, 2, 3, C, E and SE, Forms 8959, 8995-A, 6251, 3800, 7210 and 7220.
+
+Line 10's increase needs Form 7220 (Form 7210 decision 7210-1): the plant went into service in 2024, so this is the yearly form, with line 5 No and Part II for a 2025 compressor repair by a contractor paid prevailing wages (2 pipefitters, 160 hours, $8,000 wages and $1,600 fringe benefits), no corrections and no penalties.
 
 ## Inputs
 

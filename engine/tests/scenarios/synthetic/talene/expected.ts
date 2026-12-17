@@ -13,6 +13,31 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  // Added 2026-12-16 with the Form 7220 join of Form 8933; checked by hand (README).
+  "form-7220": {
+    engineFields: {
+      // Row 1 — (d) Number of laborers/mechanics in classification
+      "form-7220.1.part2.row1_col_d": 2,
+      // Row 1 — (e) Total hours worked
+      "form-7220.1.part2.row1_col_e": 640,
+      // Row 1 — (f) Total hourly wages paid to laborers/mechanics
+      "form-7220.1.part2.row1_col_f": 32000,
+      // Row 1 — (g) Total bona fide fringe benefits paid to laborers/mechanics
+      "form-7220.1.part2.row1_col_g": 9600,
+      // Row 1 — (h) Add columns (f) and (g)
+      "form-7220.1.part2.row1_col_h": 41600,
+      // Line 20 — Totals for all items — (d) Number of laborers/mechanics in classification
+      "form-7220.1.part2.line20_col_d": 2,
+      // Line 20 — Totals for all items — (e) Total hours worked
+      "form-7220.1.part2.line20_col_e": 640,
+      // Line 20 — Totals for all items — (f) Total hourly wages paid to laborers/mechanics
+      "form-7220.1.part2.line20_col_f": 32000,
+      // Line 20 — Totals for all items — (g) Total bona fide fringe benefits paid to laborers/mech
+      "form-7220.1.part2.line20_col_g": 9600,
+      // Line 20 — Totals for all items — (h) Add columns (f) and (g)
+      "form-7220.1.part2.line20_col_h": 41600,
+    },
+  },
   "form-8933": {
     engineFields: {
       // Line 1g — Credit rate or applicable dollar amount (see instructions)

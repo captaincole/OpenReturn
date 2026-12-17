@@ -9,7 +9,9 @@ Abell runs a renewable fuel business as a sole proprietorship (Schedule C). It m
 
 Abell is also a limited partner in a fuel blending partnership. Its Schedule K-1 (Form 1065) reports business income and a clean fuel production credit (box 15 code X). He takes the standard deduction. The return is federal only: Texas has no income tax.
 
-Forms that file: Form 1040, Schedules 1, 2, 3, C, E and SE, Forms 3800, 6251, 7218 (three copies) and 8995-A.
+Forms that file: Form 1040, Schedules 1, 2, 3, C, E and SE, Forms 3800, 6251, 7218 (three copies), 7220 and 8995-A.
+
+The biorefinery's line 7 Yes needs Form 7220 (Form 7218 decision 7218-1): its contractors' payrolls fill Part II (11 workers, 10,800 hours, $496,800 wages and $111,600 fringe benefits) and Part III (2 apprentices, 1,900 hours, none short), with no corrections, no good faith requests and a signed statement of no alterations or repairs.
 
 Simplifications: feedstock is a Part V expense, not cost of goods sold. The K-1 prints no box 14 and no section 199A statement. The expected values check copy 1 of Form 7218; the hand check below covers all three.
 

@@ -42,6 +42,8 @@ export interface Form7218Copy {
   /* Line 3, the amount for Form 3800 line 1q; undefined while the copy waits. */
   line3?: number | Unsupported;
   waiting: boolean;
+  /* What a waiting copy asks for when it is not the facility fact: the Form 7220 fact (form7220.ts). */
+  asks?: string;
 }
 
 /*

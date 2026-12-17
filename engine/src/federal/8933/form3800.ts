@@ -93,20 +93,26 @@ function electionSources(inputs: ResolverInputs): CreditSource[] {
   });
 }
 
-/* The line 1x sources while Form 8933 files, and the copies that wait. */
+/* What a copy waits for: its fact, or the facility's Form 7220 fact. */
+const waitsFor = (copy: FormCopy): string[] => [
+  ...(copy.waiting ? [copy.key] : []),
+  ...(copy.form7220Wait === undefined ? [] : [copy.form7220Wait]),
+];
+
+/* The line 1x sources while Form 8933 files, and the facts the waiting copies ask for. */
 export function carbonOxideSourcesOf(inputs: ResolverInputs): {
   sources: CreditSource[];
   missing: string[];
 } {
   const copies = filedForm8933Copies(inputs);
   const facilities = copies
-    .filter((copy) => !copy.waiting)
+    .filter((copy) => waitsFor(copy).length === 0)
     .flatMap((copy) => facilitySource(copy, inputs));
   const elections = copies.some((copy) => copy.key === CLAIMANT_COPY)
     ? electionSources(inputs)
     : [];
   return {
     sources: [...facilities, ...elections],
-    missing: copies.filter((copy) => copy.waiting).map((copy) => copy.key),
+    missing: copies.flatMap(waitsFor),
   };
 }

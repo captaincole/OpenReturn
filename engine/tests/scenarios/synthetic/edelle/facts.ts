@@ -7,17 +7,21 @@
  */
 
 import {
+  attachmentFactKey,
   makeEnergyEfficientHomeFactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
+  makePwaFacilityFactKey,
   makeRentalFactKey,
   RENTAL_KEYS,
   type EnergyEfficientHomeFactValue,
   type K1HoldingFactValue,
   type PartnershipK1FactValue,
+  type PwaFacilityFactValue,
   type RentalFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import { NO_ALTERATIONS_STATEMENT } from "../../../../src/federal/7220/requiredAttachments.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
 
 export const EDELLE_USER_ID = "edelle-synthetic";
@@ -210,6 +214,39 @@ export const HOMES: ReadonlyArray<[string, EnergyEfficientHomeFactValue]> = [
   ]),
 ];
 
+/*
+ * Form 7220 for each fourplex unit on line 3 or 4: "file a separate Form 7220
+ * for each facility", a residence included (irs-7220-inst-2025::sec::purpose-of-form::b01).
+ * Each lists its quarter of the framing crew's payroll in Part II (no Part III
+ * for Form 8908), no corrections, no project labor agreement, and no
+ * alterations or repairs after the lease began.
+ */
+export const GRUENE_UNITS = [1, 2, 3, 4] as const;
+export const grueneUnitPwaKey = (unitNumber: number) =>
+  makePwaFacilityFactKey(`gruene-unit-${unitNumber}`);
+export const gruenePwa = (unitNumber: number): PwaFacilityFactValue => ({
+  creditFactKey: makeEnergyEfficientHomeFactKey(`gruene-unit-${unitNumber}`),
+  claimedOn: "8908",
+  description: `Fourplex dwelling unit ${unitNumber}`,
+  address: `1180 Gruene Crossing Unit ${unitNumber}, New Braunfels, TX 78130`,
+  constructionBegan: "2024-06-03",
+  placedInService: "2025-05-01",
+  projectLaborAgreement: false,
+  alterationsOrRepairs: false,
+  wages: [
+    {
+      employer: "Gruene Framing Co",
+      ein: "00-0089081",
+      classification: "Carpenter",
+      workers: 6,
+      hours: 1_200,
+      wages: 42_000,
+      fringeBenefits: 8_400,
+    },
+  ],
+  corrections: [],
+});
+
 export const BUILDERS_ID = "guadalupe-bend-builders";
 export const BUILDERS_EIN = "00-0008908";
 
@@ -283,6 +320,20 @@ export const edelleFacts: TaxFactRow[] = [
   ...HOMES.map(([slug, home]) =>
     fact("other", makeEnergyEfficientHomeFactKey(slug), home, HOME_NOTE),
   ),
+  ...GRUENE_UNITS.flatMap((unitNumber) => [
+    fact(
+      "other",
+      grueneUnitPwaKey(unitNumber),
+      gruenePwa(unitNumber),
+      `${VERBAL}: the framing contractor's certified payrolls.`,
+    ),
+    fact(
+      "other",
+      attachmentFactKey(NO_ALTERATIONS_STATEMENT, `gruene-unit-${unitNumber}`),
+      { documentId: `edelle-7220-statement-${unitNumber}` },
+      "Uploaded by Edelle: the signed statement of no alterations or repairs.",
+    ),
+  ]),
   fact(
     "k1",
     makePartnershipK1FactKey(BUILDERS_ID),

@@ -71,7 +71,13 @@ None. No two official texts conflict on this form, so there is no `DECISION` com
 ### 9. Line 13 and Form 7220
 
 - Text: "You must file Form 7220 ... to establish compliance with the prevailing wage requirements" (line-13::b01).
-- Done: the fact states the line 13 answer; construction before January 29, 2023 answers "Yes" with no answer needed (the form face). Not now for Form 7220: it is its own form with no rules (Form 8911 QUESTIONS.md item 10). Dollars: 30% in place of 6% on a business part.
+- Done: the fact states the line 13 answer; construction before January 29, 2023 answers "Yes" with no answer needed (the form face). Dollars: 30% in place of 6% on a business part.
+- Joined with Form 7220 (`form7220.ts`): line 13 "Yes" on a business part with construction from January 29, 2023 needs a Form 7220 fact that covers the property (`creditFactKey`, or the key `pwa.facility.<the property's slug>`). Without one, lines 14 and 16 and Form 8911 lines 1 and 4 wait, and both forms list that key. A Form 7220 declined by `decisions.scope.must_file_7220`, or one that checks another form on line 6, makes lines 14 and 16 and Form 8911 line 1 a gap; Part III stays.
+- No Form 7220 for construction before January 29, 2023 ("you're not required to file Form 7220", irs-7220-inst-2025::sec::beginning-of-construction-boc-and-one::b01), or for the personal use part: section 30C(g)(1)(A) multiplies only the credit for depreciable property (usc-26-2025::sec::s30c::g-1). Section 30C has no One Megawatt exception.
+- Own reading, no dollars: with no construction date, the copy waits on the property fact (line 4), and the Form 7220 is asked once the date is known; the date can make it unneeded.
+- No yearly Form 7220: section 30C(g)(2) covers the construction of the property, and the credit is claimed only in the year placed in service.
+- Done: while Schedule A waits for its Form 7220, Form 4562's basis reduction waits too (`4562/creditBasis.ts` `refuelingCredit` calls `withForm7220Check`).
+- Open: Form 4562 reads the facts only, so a declined Form 7220 (`decisions.scope.must_file_7220`) or one that checks another form on line 6 (a gap on Schedule A) still lowers the asset's basis by the 30% credit. The gap stops the return, so it is not ready to file.
 
 ### 10. Line 4 for a personal charger
 

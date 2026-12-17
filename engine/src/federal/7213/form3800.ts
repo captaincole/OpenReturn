@@ -70,18 +70,24 @@ const statedTwice = (inputs: ResolverInputs, line: string) =>
     ({ value }) => value.line === line && value.passThroughEin === undefined,
   );
 
+/* What a copy waits for: its facility fact, or the Form 7220 fact of line 11. */
+const waitsFor = (copy: Form7213Copy): string[] => [
+  ...(copy.waiting ? [copy.key] : []),
+  ...(copy.form7220Wait === undefined ? [] : [copy.form7220Wait]),
+];
+
 /*
- * The facility copies' sources for Form 3800, and the facilities that wait on
- * an answer (no source while one waits). None while Form 7213 does not file.
+ * The facility copies' sources for Form 3800, and the facts the waiting
+ * copies ask for (no source while one waits). None while Form 7213 does not
+ * file.
  */
 export function nuclearProductionSources(inputs: ResolverInputs): {
   sources: CreditSource[];
   missing: string[];
 } {
   const copies = filedForm7213Copies(inputs);
-  const waiting = copies.filter((copy) => copy.waiting);
   const sources = copies
-    .filter((copy) => !copy.waiting)
+    .filter((copy) => waitsFor(copy).length === 0)
     .flatMap((copy) => facilitySource(copy, inputs) ?? []);
-  return { sources, missing: waiting.map((copy) => copy.key) };
+  return { sources, missing: copies.flatMap(waitsFor) };
 }

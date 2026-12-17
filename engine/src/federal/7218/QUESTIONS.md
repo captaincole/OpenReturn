@@ -55,10 +55,10 @@ Form 7218 figures the section 45Z clean fuel production credit, one form for eac
 - Done, as a gap: Form 8864 now has rules. While the return has Form 8864 line 7 gallons and a Form 7218 facility that sold biodiesel and was in service before July 1, 2025, Form 8864 lines 7 to 9 are a gap that names both blocks (`TWO_CREDITS_GAP` in `8864/figures.ts`). The engine does not decide the tax question; a person does.
 - Changes dollars: possibly, only for agri-biodiesel sold in the first half of 2025.
 
-### 9. Form 7220 (not now: the engine has no Form 7220)
+### 9. Form 7220 (joined)
 
 - "If you checked 'Yes' on line 7 and are using an increased applicable amount on Part III, column (g), you must also file Form 7220" (`line-7::b01`).
-- The credit is figured from the line 7 answer; the PWA proof is the taxpayer's. The same as Form 8911 (its QUESTIONS.md item 10). No dollars change.
+- Done: a facility with line 7 Yes waits for a Form 7220 fact that covers it (`pwa.facility.<slug>`), in every year, with no beginning-of-construction or One Megawatt exception (`form7220.ts`, decision 7218-1). A declined Form 7220, or one that checks another form on its line 6, makes columns (g) and (h), line 25, Part II lines 1 and 3 and Form 3800 line 1q gaps. No dollars change when a covering Form 7220 is stated.
 
 ### 10. More than 24 rows for one facility (not now: the instructions do not say where more rows go)
 
