@@ -13,9 +13,9 @@ name = "LemmaScript"
 [[lean_lib]]
 name = "Generated"
 srcDir = "generated"
-roots = ["«saltCap.types»"]
+roots = ["«saltCap.types»", "«socialSecurityBenefits.types»"]
 
 [[lean_lib]]
 name = "Proofs"
 srcDir = "proofs"
-roots = ["All", "SaltCap"]
+roots = ["SaltCap", "SocialSecurity"]

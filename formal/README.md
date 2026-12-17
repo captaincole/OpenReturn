@@ -13,4 +13,4 @@ Universal ($\forall x$) equivalence proofs verifying that pure TypeScript rules 
 1. Mark the pure calculation function in `engine/src/` with `//@ pure` (use integer-ratio helpers like `roundRatio` from `engine/src/money.ts` rather than float literals).
 2. Add the file path to `VERIFIED_SOURCES` in `scripts/extract.mjs` and add its `«<name>.types»` root to `lakefile.toml`.
 3. Run `npm run formal:extract`.
-4. Add `proofs/<Rule>.lean`, import it in `proofs/All.lean`, and run `npm run formal:verify`.
+4. Add `proofs/<Rule>.lean`, register `<Rule>` in `lakefile.toml` (`Proofs` `roots`), and run `npm run formal:verify`.

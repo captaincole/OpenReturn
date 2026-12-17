@@ -6,7 +6,7 @@
  * and the Pub. 590-A worksheets.
  */
 
-import { atLeast, roundDollars } from "../money.js";
+import { atLeast, atMost, roundRatio } from "../money.js";
 import type { FilingStatus } from "../values.js";
 
 export interface SocialSecurityInputs {
@@ -34,11 +34,17 @@ export interface SocialSecurityBreakdown {
   taxable: number;
 }
 
+interface SocialSecurityThresholds {
+  base: number;
+  adjusted: number;
+}
+
 /* Lines 8 and 10. */
-function bases(i: SocialSecurityInputs): { base: number; adjusted: number } | undefined {
+//@ pure
+function bases(i: SocialSecurityInputs): SocialSecurityThresholds | undefined {
   if (i.filingStatus === "married_filing_jointly") return { base: 32000, adjusted: 12000 };
-  if (i.filingStatus === "married_filing_separately" && i.livedApartAllYear !== true) {
-    return undefined;
+  if (i.filingStatus === "married_filing_separately") {
+    if (i.livedApartAllYear !== true) return undefined;
   }
   return { base: 25000, adjusted: 9000 };
 }
@@ -52,39 +58,41 @@ function bases(i: SocialSecurityInputs): { base: number; adjusted: number } | un
  * (irs-pub-915-2025::sec::repayments-more-than-gross::b01): a net of 0 or less
  * leaves nothing taxable, and the worksheet is not used.
  */
-const NOTHING_TAXABLE: SocialSecurityBreakdown = {
-  line2: 0,
-  line5: 0,
-  line7: 0,
-  line16: 0,
-  line17: 0,
-  taxable: 0,
-};
-
+//@ pure
 export function socialSecurityTaxable(i: SocialSecurityInputs): SocialSecurityBreakdown {
-  if (i.benefits <= 0) return NOTHING_TAXABLE;
-  const line2 = roundDollars(i.benefits * 0.5);
+  if (i.benefits <= 0) {
+    return { line2: 0, line5: 0, line7: 0, line8: undefined, line16: 0, line17: 0, taxable: 0 };
+  }
+  const line2 = roundRatio(i.benefits, 2);
   const line5 = line2 + i.otherIncome + i.taxExemptInterest;
-  const line17 = roundDollars(i.benefits * 0.85);
+  const line17 = roundRatio(17 * i.benefits, 20);
   if (!(i.adjustments < line5)) {
-    return { line2, line5, line7: 0, line16: 0, line17, taxable: 0 };
+    return { line2, line5, line7: 0, line8: undefined, line16: 0, line17, taxable: 0 };
   }
   const line7 = line5 - i.adjustments;
   const thresholds = bases(i);
   if (thresholds === undefined) {
     // MFS and lived with the spouse: skip lines 8–15; line 16 = line 7 × 85%.
-    const line16 = roundDollars(line7 * 0.85);
-    return { line2, line5, line7, line16, line17, taxable: Math.min(line16, line17) };
+    const line16 = roundRatio(17 * line7, 20);
+    return {
+      line2,
+      line5,
+      line7,
+      line8: undefined,
+      line16,
+      line17,
+      taxable: atMost(line16, line17),
+    };
   }
   if (!(thresholds.base < line7)) {
     return { line2, line5, line7, line8: thresholds.base, line16: 0, line17, taxable: 0 };
   }
   const line9 = line7 - thresholds.base;
   const line11 = atLeast(0, line9 - thresholds.adjusted);
-  const line12 = Math.min(line9, thresholds.adjusted);
-  const line13 = roundDollars(line12 * 0.5);
-  const line14 = Math.min(line2, line13);
-  const line15 = roundDollars(line11 * 0.85);
+  const line12 = atMost(line9, thresholds.adjusted);
+  const line13 = roundRatio(line12, 2);
+  const line14 = atMost(line2, line13);
+  const line15 = roundRatio(17 * line11, 20);
   const line16 = line14 + line15;
   return {
     line2,
@@ -93,6 +101,6 @@ export function socialSecurityTaxable(i: SocialSecurityInputs): SocialSecurityBr
     line8: thresholds.base,
     line16,
     line17,
-    taxable: Math.min(line16, line17),
+    taxable: atMost(line16, line17),
   };
 }
