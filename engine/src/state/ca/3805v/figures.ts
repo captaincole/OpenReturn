@@ -5,6 +5,7 @@
  * while a line waits.
  */
 
+import { readIfPrinted } from "../../../defineForm.js";
 import type { Form4684FilingInfo } from "../../../federal/4684/filingInfo.js";
 import type { ScheduleEFilingInfo } from "../../../federal/schedule-e/filingInfo.js";
 import { atLeast, roundDollars, sum } from "../../../money.js";
@@ -58,7 +59,7 @@ const NET_BUSINESS_INCOME_GAP =
 
 /* Column A less column B plus column C of a Schedule CA (540) line; a column the line lacks counts 0. */
 export function caAmount(form: Read, line: string): number {
-  const column = (suffix: string) => form[`${SCHEDULE_CA}${line}_${suffix}`];
+  const column = (suffix: string) => readIfPrinted(form, `${SCHEDULE_CA}${line}_${suffix}`);
   return sum(column("federal")) - sum(column("subtractions")) + sum(column("additions"));
 }
 

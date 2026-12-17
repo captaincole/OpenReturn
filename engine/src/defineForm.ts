@@ -184,10 +184,33 @@ export function valueOrGap(form: unknown, fieldId: string): unknown {
   return isUnsupported(result) ? result : undefined;
 }
 
-// A "form-" or "schedule-" prefix marks a cross-form full key.
+const READ_IF_PRINTED = Symbol("readIfPrinted");
+
+/*
+ * Reads a field that the form may not print: a reader of a grid of lines and
+ * columns where some boxes are not on the form (Schedule CA line 1i has no
+ * column A). An id that no catalog has reads as undefined, as a blank box.
+ * Every other read of such an id is a wrong id, and blocks the line that made
+ * it (makeFormAccessor). A plain object (a unit test's accessor) holds the value.
+ */
+export function readIfPrinted(form: unknown, fieldId: string): unknown {
+  const accessor = form as { readonly [key: string | symbol]: unknown };
+  const read = accessor[READ_IF_PRINTED] as ((fieldId: string) => unknown) | undefined;
+  return read ? read(fieldId) : accessor[fieldId];
+}
+
+/*
+ * A key is a full field id ("form-1040.line.11b") or a short key of the form's
+ * own ("line.3"). A read of an id that no catalog has throws, so the binding
+ * is blocked with the id (makeBindingRule): a wrong id must not read as blank.
+ */
 function makeFormAccessor(formId: string, ctx: EngineContext): unknown {
-  const fullIdOf = (key: string) =>
-    key.startsWith(`${formId}.`) || isLikelyFullFieldId(key) ? key : `${formId}.${key}`;
+  const idOf = (key: string) => (isFullFieldId(formId, key) ? key : `${formId}.${key}`);
+  const isPrinted = (key: string) => ctx.isCatalogField?.(idOf(key)) ?? true;
+  const fullIdOf = (key: string) => {
+    if (!isPrinted(key)) throw new Error(`reads ${idOf(key)} — no such field in the catalog`);
+    return idOf(key);
+  };
   const readResult: ResultReader = (key) => ctx.fieldResult(fullIdOf(key));
   const valueOf = (key: string) => {
     const result = readResult(key);
@@ -210,12 +233,14 @@ function makeFormAccessor(formId: string, ctx: EngineContext): unknown {
     return result && !result.ok && result.behindGap ? result : handled(readResult)(key);
   };
   const readPast = handled(valueOf);
+  const readIfOnForm = (key: string) => (isPrinted(key) ? valueOf(key) : undefined);
   return new Proxy(
     {},
     {
       get(_target, key) {
         if (key === READ_PAST_GAP) return readPast;
         if (key === FIELD_RESULT) return readResultHandled;
+        if (key === READ_IF_PRINTED) return readIfOnForm;
         if (typeof key !== "string") return undefined;
         return valueOf(key);
       },
@@ -223,8 +248,11 @@ function makeFormAccessor(formId: string, ctx: EngineContext): unknown {
   );
 }
 
-function isLikelyFullFieldId(key: string): boolean {
-  return /^(form-|schedule-)/.test(key);
+/* Every form id starts with "form-" or "schedule-": such a key is a full id. */
+const FORM_ID_PREFIXES = ["form-", "schedule-"];
+
+function isFullFieldId(formId: string, key: string): boolean {
+  return key.startsWith(`${formId}.`) || FORM_ID_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
 /*

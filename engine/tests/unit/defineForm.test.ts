@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { buildCatalogFromFixtures } from "../../src/catalog.js";
-import { defineForm, valueOrGap } from "../../src/defineForm.js";
+import { defineForm, readPastGap, valueOrGap } from "../../src/defineForm.js";
 import { evaluateForm } from "../../src/engine.js";
 import { unsupported, type DerivationContext } from "../../src/types.js";
 
@@ -80,5 +80,91 @@ describe("valueOrGap: a reader that must tell a gap from a blank", () => {
     const gap = unsupported(REASON);
     expect(valueOrGap({ "form-x.line.1": gap }, "form-x.line.1")).toBe(gap);
     expect(valueOrGap({ "form-x.line.1": 5 }, "form-x.line.1")).toBe(5);
+  });
+});
+
+/*
+ * A read of an id that no catalog has is a wrong id in the binding, so the
+ * reading line is blocked with the id; it does not read as a blank. A line
+ * of a form that is in a catalog but not evaluated yet still waits.
+ */
+const READS_ID = "test-unknown-field-reads";
+const OTHER_FORM = "form-test-not-evaluated";
+const KNOWN_OTHER = `${OTHER_FORM}.0.line.1`;
+const UNKNOWN_OTHER = `${OTHER_FORM}.0.line.9`;
+
+type ReadsForm = {
+  "0.line.1": unknown;
+  "0.line.2": unknown;
+  "0.line.3": unknown;
+  "0.line.4": unknown;
+  "0.line.5": unknown;
+};
+
+defineForm<ReadsForm, never>(READS_ID, {
+  bindings: {
+    "0.line.1": (form) => form[UNKNOWN_OTHER] ?? 0,
+    "0.line.2": (form) => form["0.line.99"] ?? 0,
+    "0.line.3": (form) => valueOrGap(form, UNKNOWN_OTHER) ?? 0,
+    "0.line.4": (form) => readPastGap(form, UNKNOWN_OTHER, "test") ?? 0,
+    "0.line.5": (form) => form[KNOWN_OTHER] ?? 0,
+  },
+});
+
+const testField = (fieldId: string) => ({
+  fieldId,
+  label: fieldId,
+  category: "other" as const,
+  valueType: "numeric" as const,
+});
+
+const readsCatalog = buildCatalogFromFixtures([
+  {
+    form: { formId: READS_ID, taxYear: 2025, jurisdiction: "federal", title: "Test" },
+    fields: ["0.line.1", "0.line.2", "0.line.3", "0.line.4", "0.line.5"].map((line) =>
+      testField(`${READS_ID}.${line}`),
+    ),
+  },
+  {
+    form: { formId: OTHER_FORM, taxYear: 2025, jurisdiction: "federal", title: "Other" },
+    fields: [testField(KNOWN_OTHER)],
+  },
+]);
+
+const readsCtx = {
+  taxYear: 2025,
+  filingInfo: { mustFile: { [READS_ID]: { decisionKey: "test", value: true } } },
+} as unknown as DerivationContext;
+
+describe("a read of a field id that no catalog has", () => {
+  const form = evaluateForm(READS_ID, readsCtx, readsCatalog);
+  const result = (line: string) =>
+    form.fields.find((field) => field.fieldId === `${READS_ID}.${line}`)?.result;
+
+  it("blocks the reading line with the id, for a full id and a short key", () => {
+    expect(result("0.line.1")).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining(`reads ${UNKNOWN_OTHER} — no such field in the catalog`),
+    });
+    expect(result("0.line.2")).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining(`reads ${READS_ID}.0.line.99 — no such field in the catalog`),
+    });
+  });
+
+  it("blocks a read through valueOrGap or readPastGap the same way", () => {
+    for (const line of ["0.line.3", "0.line.4"]) {
+      expect(result(line)).toMatchObject({
+        ok: false,
+        reason: expect.stringContaining(`reads ${UNKNOWN_OTHER} — no such field`),
+      });
+    }
+  });
+
+  it("lets a known field of a form not evaluated yet wait, as before", () => {
+    expect(result("0.line.5")).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining("waiting on a cross-form field"),
+    });
   });
 });
