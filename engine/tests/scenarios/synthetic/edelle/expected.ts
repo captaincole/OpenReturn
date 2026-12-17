@@ -13,6 +13,22 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  "form-7220": {
+    engineFields: {
+      // The first of the four Forms 7220 (fourplex unit 1). Part II row 1 — (d) workers, (e) hours, (f) wages, (g) fringe benefits, (h) (f) + (g)
+      "form-7220.1.part2.row1_col_d": 6,
+      "form-7220.1.part2.row1_col_e": 1200,
+      "form-7220.1.part2.row1_col_f": 42000,
+      "form-7220.1.part2.row1_col_g": 8400,
+      "form-7220.1.part2.row1_col_h": 50400,
+      // Part II line 20 — the totals of the one row
+      "form-7220.1.part2.line20_col_d": 6,
+      "form-7220.1.part2.line20_col_e": 1200,
+      "form-7220.1.part2.line20_col_f": 42000,
+      "form-7220.1.part2.line20_col_g": 8400,
+      "form-7220.1.part2.line20_col_h": 50400,
+    },
+  },
   "form-8908": {
     engineFields: {
       // Line D — Complete Part II and list the person or business (certifier) you used to secure a

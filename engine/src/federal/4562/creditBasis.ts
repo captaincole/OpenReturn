@@ -46,6 +46,7 @@ import type { FilingStatus } from "../../values.js";
 import { placedIn2025 as facilityPlacedIn2025, WAITING } from "../3468/lines.js";
 import { figuredProperty } from "../3468/propertyResult.js";
 import { sectionMOverlap } from "../3468/sectionMOverlap.js";
+import { withForm7220Check } from "../8911-schedule-a/form7220.js";
 import {
   hasBusinessPart,
   isThirdPartyOwned,
@@ -135,6 +136,7 @@ function investmentCredit(
 function refuelingCredit(
   fact: RefuelingPropertyFact,
   activities: readonly Activity[],
+  pwaFacts: readonly PwaFacilityFact[],
 ): PropertyCredit {
   const section179 = linkedRefuelingSection179(
     fact.key,
@@ -146,7 +148,11 @@ function refuelingCredit(
   if (section179.kind === "gap")
     return { factKey: fact.key, link, amount: { gap: section179.reason } };
   if (section179.kind === "waits") return { factKey: fact.key, link, amount: WAITING };
-  const scheduleA = scheduleAOf(fact, section179);
+  // The 30% credit waits for its Form 7220, as on Schedule A (Form 8911) itself; this file reads facts only, so a declined Form 7220 is Schedule A's gap.
+  const scheduleA = withForm7220Check(scheduleAOf(fact, section179), {
+    pwaFacts,
+    declined: false,
+  });
   const line16 = scheduleA.lines.line16;
   const amount = line16 ?? (scheduleA.amountsWait ? WAITING : 0);
   return { factKey: fact.key, link, amount };
@@ -460,7 +466,7 @@ function propertyCredits(
     });
   const refueling = propertiesClaiming(facts)
     .filter((fact) => hasBusinessPart(fact.value) && !isThirdPartyOwned(fact.value))
-    .map((fact) => refuelingCredit(fact, activities));
+    .map((fact) => refuelingCredit(fact, activities, pwaFacts));
   const vehicles2025 = getCleanVehicleFacts(facts).filter((fact) =>
     fact.value.placedInServiceDate.startsWith(CLEAN_VEHICLE_YEAR_PREFIX),
   );

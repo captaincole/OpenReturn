@@ -49,7 +49,7 @@ Form 7210 figures the clean hydrogen production credit (section 45V) of one faci
 
 - Text: the facility "satisfies the prevailing wage requirements with respect to any alterations or repairs occurring after January 29, 2023" (`irs-7210-inst-2025::sec::increased-credit-amount-for-qualified-clean::b01`, `::b02`). A facility that claims line 10's increase through the wage and apprenticeship rules "must complete and attach" Form 7220 (`::what-s-new::b01`).
 - Done: the stated `prevailingWageMet` answer is true when there was no alteration or repair. The apprenticeship answer is not asked.
-- Not now: Form 7220 is not in the engine; it is an attachment of records, and line 5 does not wait for it. Dollars: the times-5 increase, when an answer is wrong.
+- Joined: line 10's increase waits for a Form 7220 fact that covers the facility (`pwa.facility.<slug>`) when construction began on or after January 29, 2023, in every year it is claimed; before that date no Form 7220 is needed (`form7220.ts`, decision 7210-1). A declined Form 7220, or one that checks another form on its line 6, makes line 10 a gap.
 
 ### Same facility on Form 3468
 

@@ -86,6 +86,16 @@ export interface EnergyEfficientBuildingFactValue {
   savingsPercent: number;
   /* Column (d): the increased deduction amount criteria are met (prevailing wage and apprenticeship, or installation begun before January 29, 2023). */
   increasedAmountCriteriaMet: boolean;
+  /*
+   * YYYY-MM-DD: the day installation of the EEP (or of the property under the
+   * qualified retrofit plan) began. Asked only with column (d) checked: an
+   * installation begun before January 29, 2023 meets column (d) with no
+   * Form 7220 (irs-7205-inst-2025::sec::part-i-building-and-eep-information::b02;
+   * irs-7220-inst-2025::sec::beginning-of-construction-boc-and-one::b01).
+   * Absent: begun on or after that day, unless the property was placed in
+   * service before it (federal/7205/form7220.ts).
+   */
+  installationBegan?: string;
   /* Column (g): the building square footage. */
   squareFootage: number;
   /*
@@ -180,6 +190,7 @@ function isEnergyEfficientBuilding(value: unknown): value is EnergyEfficientBuil
     isIsoDate(value.placedInService) &&
     typeof value.retrofitPlan === "boolean" &&
     typeof value.increasedAmountCriteriaMet === "boolean" &&
+    (value.installationBegan === undefined || isIsoDate(value.installationBegan)) &&
     hasAmounts(value) &&
     isCertifier(value.certifier) &&
     isDeductionOn(value.deductionOn) &&

@@ -13,6 +13,32 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  "form-7220": {
+    engineFields: {
+      // Part II row 1 — (d) laborers and mechanics, (e) hours, (f) wages, (g) fringe benefits, (h) (f) + (g)
+      "form-7220.1.part2.row1_col_d": 4,
+      "form-7220.1.part2.row1_col_e": 1600,
+      "form-7220.1.part2.row1_col_f": 72000,
+      "form-7220.1.part2.row1_col_g": 16000,
+      "form-7220.1.part2.row1_col_h": 88000,
+      // Part II line 20 — the totals of the one row
+      "form-7220.1.part2.line20_col_d": 4,
+      "form-7220.1.part2.line20_col_e": 1600,
+      "form-7220.1.part2.line20_col_f": 72000,
+      "form-7220.1.part2.line20_col_g": 16000,
+      "form-7220.1.part2.line20_col_h": 88000,
+      // Part III row 1 — (d) apprentices, (e) hours, (f) wages, (g) fringe benefits
+      "form-7220.2.part3.row1_col_d": 1,
+      "form-7220.2.part3.row1_col_e": 260,
+      "form-7220.2.part3.row1_col_f": 7800,
+      "form-7220.2.part3.row1_col_g": 1560,
+      // Part III line 18 — the totals of the one row
+      "form-7220.2.part3.line18_col_d": 1,
+      "form-7220.2.part3.line18_col_e": 260,
+      "form-7220.2.part3.line18_col_f": 7800,
+      "form-7220.2.part3.line18_col_g": 1560,
+    },
+  },
   "form-7205": {
     engineFields: {
       // Line 1 row A — (f) Potential amount per square foot

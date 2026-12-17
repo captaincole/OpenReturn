@@ -20,6 +20,7 @@ import {
 import { text, type ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { isGap, type Cell } from "../3800/cells.js";
+import type { Form7220Inputs } from "../7220/creditCheck.js";
 import {
   addressWords,
   BOTH_PRODUCTION_CREDITS_GAP,
@@ -28,6 +29,7 @@ import {
   sameCoordinates,
   sameRegistrationNumbers,
 } from "../electricityFacilities.js";
+import { form7220CheckOf, form8835PwaInputs, withIncreaseGap } from "./form7220.js";
 import {
   belowLivestockWasteCapacity,
   eligibilityGap,
@@ -65,6 +67,8 @@ export interface Form8835Copy {
   waiting: boolean;
   /* A facility's credit; undefined for the pass-through copy and while waiting. */
   credit?: FacilityCredit;
+  /* What a waiting copy asks for: the Form 7220 fact it needs (form7220.ts); absent: the facility fact. */
+  missing?: string[];
 }
 
 export const PASS_THROUGH_COPY = "pass_through";
@@ -315,10 +319,15 @@ const GAP_LINES = [
   "13",
 ];
 
-/* One facility's Form 8835. */
+/*
+ * One facility's Form 8835. A facility that claims the increase by box 8c
+ * alone waits for its Form 7220 after its own gaps and answers, or lines 9 to
+ * 15 are a gap when that Form 7220 cannot cover it (form7220.ts).
+ */
 export function facilityCopy(
   inputs: ResolverInputs,
   fact: RenewableElectricityFacilityFact,
+  pwa: Form7220Inputs = form8835PwaInputs(inputs),
 ): Form8835Copy {
   const value = fact.value;
   const partI = withPrefix("0.part1.", partILines(value));
@@ -335,7 +344,10 @@ export function facilityCopy(
     return { key: fact.key, cells, waiting: false, credit: facilityCreditOf(value, gap) };
   }
   if (facilityAnswersMissing(value)) return { key: fact.key, cells: partI, waiting: true };
-  const { lines, total } = productionLines({
+  const check = form7220CheckOf(fact, pwa);
+  if (check.wait !== undefined)
+    return { key: fact.key, cells: partI, waiting: true, missing: [check.wait] };
+  const figured = productionLines({
     resource: value.resource,
     kilowattHours: value.kilowattHoursSold,
     constructionBegan: value.constructionBegan,
@@ -345,6 +357,10 @@ export function facilityCopy(
     domesticContent: qualifiesDomesticContent(value),
     energyCommunity: qualifiesEnergyCommunity(value),
   });
+  // A gap of the lines comes first; the Form 7220 gap takes only the increased lines.
+  const pwaGap = isGap(figured.total) ? undefined : check.gap;
+  const lines = pwaGap === undefined ? figured.lines : withIncreaseGap(figured.lines, pwaGap);
+  const total = pwaGap === undefined ? figured.total : unsupported(pwaGap);
   // Line 15: "Add lines 13 and 14"; a facility's copy has no line 14.
   const cells = { ...partI, ...partIICells(value, lines), [LINE_15_FIELD]: total };
   return { key: fact.key, cells, waiting: false, credit: facilityCreditOf(value, total) };
@@ -370,7 +386,8 @@ export const facilityFactsOnForm8835 = (inputs: ResolverInputs) =>
 
 /* Every copy: the facilities in the order recorded, the pass-through form last. */
 export function form8835Copies(inputs: ResolverInputs): Form8835Copy[] {
-  const facilities = facilityFactsOnForm8835(inputs).map((fact) => facilityCopy(inputs, fact));
+  const pwa = form8835PwaInputs(inputs);
+  const facilities = facilityFactsOnForm8835(inputs).map((fact) => facilityCopy(inputs, fact, pwa));
   const passThrough = passThroughCopy(inputs);
   return passThrough === undefined ? facilities : [...facilities, passThrough];
 }

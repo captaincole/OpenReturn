@@ -14,11 +14,13 @@ import {
   makeEstimatedTaxPaymentFactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
+  makePwaFacilityFactKey,
   type BusinessFactValue,
   type CleanHydrogenFacilityFactValue,
   type DatedAmountFactValue,
   type K1HoldingFactValue,
   type PartnershipK1FactValue,
+  type PwaFacilityFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
@@ -112,6 +114,39 @@ export const facility: CleanHydrogenFacilityFactValue = {
   transfer: { direction: "sold", amount: 15000, registrationNumber: "H2R-0072105" },
 };
 
+/*
+ * Form 7220 for the plant: the line 10 increase needs it (construction began
+ * after January 28, 2023; Form 7210 decision 7210-1). The plant was placed in
+ * service in 2024, so this is the yearly form (line 5 No, Parts I and II
+ * only): a pipefitting contractor repaired the compressor in 2025 at
+ * prevailing rates, with no correction payments.
+ */
+export const PWA_KEY = makePwaFacilityFactKey(WORKS_ID);
+export const pwa: PwaFacilityFactValue = {
+  creditFactKey: FACILITY_KEY,
+  claimedOn: "7210",
+  registrationNumber: "H2R-0072105",
+  description: "Kerrow Channel H2 Plant: 5 MW PEM electrolysis with steam methane reformer",
+  address: "4400 Channel Industrial Road, Pasadena, TX 77506",
+  coordinates: { latitude: 29.7342, longitude: -95.1517 },
+  constructionBegan: "2023-05-15",
+  placedInService: "2024-09-03",
+  projectLaborAgreement: false,
+  alterationsOrRepairs: true,
+  wages: [
+    {
+      employer: "Channel Pipefitting LLC",
+      ein: "00-0027210",
+      classification: "Pipefitter",
+      workers: 2,
+      hours: 160,
+      wages: 8000,
+      fringeBenefits: 1600,
+    },
+  ],
+  corrections: [],
+};
+
 export const PARTNERS_ID = "gulf-coast-hydrogen-partners";
 export const PARTNERS_EIN = "00-0017210";
 
@@ -175,6 +210,7 @@ export const randFacts: TaxFactRow[] = [
     facility,
     "Stated by Rand: the facility's 2025 verification report, 45VH2-GREET results, bond records, payroll and apprenticeship records, and the transfer agreement.",
   ),
+  fact("other", PWA_KEY, pwa, "Stated by Rand: the contractor's certified payrolls."),
   fact(
     "k1",
     makePartnershipK1FactKey(PARTNERS_ID),

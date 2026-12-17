@@ -5,16 +5,16 @@ Talene Marwick is single and lives in Midland, Texas. Every name and amount here
 Talene earns $520,000 of wages. Her single-member LLC (Schedule C) owns a direct air capture (DAC) facility placed in service in 2024:
 
 - It captured 1,650 metric tons of carbon dioxide. 1,200 tons went to secure geological storage, 200 tons to another company's EOR project, and 150 tons to an algae grower.
-- Its construction began in April 2023, so the five-times amount needs the prevailing wage and apprenticeship requirements. She meets them.
+- Its construction began in April 2023, so the five-times amount needs the prevailing wage and apprenticeship requirements. She meets them, and files the yearly Form 7220 for the facility: a contractor repaired the capture units in 2025 at prevailing rates (Part II, one classification), with no corrections and no penalty.
 - Tax-exempt bonds paid $200,000 of its $2,000,000 cost, so line 5 reduces the credit.
 - She elects under section 45Q(f)(3)(B) to let two other companies claim part of the credit: 100 tons of the other disposal site's 300, and 50 of the algae grower's 150 (two Schedules E).
 - She sold $100,000 of the credit under section 6418.
 
 She also owns and operates the saline storage site where she stores her own 900 tons, with 40 tons of nonqualified carbon dioxide from others (Schedules A and B).
 
-Forms that file: Form 1040, Schedules 1, 2, 3, C and SE, Forms 3800, 6251, 8933, 8959 and 8995-A, and Schedules A, B and E (Form 8933). The golden PDF and `expected.ts` of Schedule E hold its first copy; the second is checked by `tests/unit/federal/8933/form.test.ts`.
+Forms that file: Form 1040, Schedules 1, 2, 3, C and SE, Forms 3800, 6251, 7220, 8933, 8959 and 8995-A, and Schedules A, B and E (Form 8933). The golden PDF and `expected.ts` of Schedule E hold its first copy; the second is checked by `tests/unit/federal/8933/form.test.ts`.
 
-Simplifications: the facility, election and storage facts are stated answers from her meters, EPA filings and contracts, which no information return holds. The LLC pays no wages, so its QBI deduction is 0 above the threshold. No statement Form 8933 asks to attach (the PWA statement, Form 7220, the MRV plan) is written.
+Simplifications: the facility, election and storage facts are stated answers from her meters, EPA filings and contracts, which no information return holds. The LLC pays no wages, so its QBI deduction is 0 above the threshold. No statement Form 8933 asks to attach (the PWA statement, the MRV plan) is written.
 
 ## Hand check
 

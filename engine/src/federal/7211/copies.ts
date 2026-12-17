@@ -22,7 +22,9 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Cells } from "../3468/cells.js";
 import type { Cell } from "../3800/cells.js";
+import type { Form7220Inputs } from "../7220/creditCheck.js";
 import { BOTH_PRODUCTION_CREDITS_GAP, cleanFacilityOnForm8835 } from "../electricityFacilities.js";
+import { form7211PwaInputs, form7220CheckOf } from "./form7220.js";
 import {
   alternativeBoxes,
   CALENDAR_YEAR,
@@ -41,7 +43,13 @@ export interface Form7211Copy {
   /* Line 11 of a facility, for Form 3800; undefined for the separate form and while waiting. */
   total?: number | Unsupported;
   waiting: boolean;
+  /* What a waiting copy asks for: the facility fact, or the Form 7220 fact it needs; absent: the facility fact. */
+  missing?: string[];
 }
+
+/* The keys the waiting copies ask for. */
+export const waitingKeys = (copies: readonly Form7211Copy[]): string[] =>
+  copies.filter((copy) => copy.waiting).flatMap((copy) => copy.missing ?? [copy.key]);
 
 export const PASS_THROUGH_COPY = "pass_through_credits";
 
@@ -152,14 +160,25 @@ function partIICells(value: CleanElectricityFacilityFactValue, gap: string | und
   return cells;
 }
 
-/* One facility's Form 7211. */
+/*
+ * One facility's Form 7211. A facility that claims the alternative amount by
+ * box 7c alone waits for its Form 7220 (form7220.ts) after its own answers, or
+ * its line 11 is a gap when that Form 7220 cannot cover it; another gap of
+ * the facility comes first.
+ */
 export function facilityCopy(
   inputs: ResolverInputs,
   fact: CleanElectricityFacilityFact,
+  pwa: Form7220Inputs = form7211PwaInputs(inputs),
 ): Form7211Copy {
   const { key, value } = fact;
   if (!answered(value)) return { key, cells: {}, waiting: true };
-  const cells = { ...partICells(value), ...partIICells(value, facilityGap(inputs, value)) };
+  const ownGap = facilityGap(inputs, value);
+  const check = ownGap === undefined ? form7220CheckOf(fact, pwa) : {};
+  if (check.wait !== undefined)
+    return { key, cells: partICells(value), waiting: true, missing: [check.wait] };
+  const gap = ownGap ?? check.gap;
+  const cells = { ...partICells(value), ...partIICells(value, gap) };
   return { key, cells, total: cells[LINE_11] as number | Unsupported, waiting: false };
 }
 
@@ -177,8 +196,9 @@ export function passThroughCopy(inputs: ResolverInputs): Form7211Copy | undefine
  * "directly on Form 3800, Part III, line 1gg" (irs-7211-inst-2025::sec::line-10::b01).
  */
 export function form7211Copies(inputs: ResolverInputs): Form7211Copy[] {
+  const pwa = form7211PwaInputs(inputs);
   const facilities = getCleanElectricityFacilityFacts(inputs.facts).map((fact) =>
-    facilityCopy(inputs, fact),
+    facilityCopy(inputs, fact, pwa),
   );
   if (facilities.length === 0) return [];
   const separate = passThroughCopy(inputs);

@@ -5,7 +5,8 @@
  * lighting after a former owner's deduction (columns 2(e) and 2(f), half
  * ownership) and a retrofit of the shop's annex limited by its cost. Line 3
  * goes to Schedule C line 27a and Schedule E line 19, and the EECBP basis
- * goes down on Form 4562. Federal only.
+ * goes down on Form 4562. Form 7220 reports row A's payrolls, so row A takes
+ * the increased amount. Federal only.
  * UNVERIFIED: no answer key; the expected values are engine output checked by
  * hand, so a failure means "the engine changed".
  */
@@ -18,6 +19,7 @@ import { NIALL_TAX_YEAR, NIALL_USER_ID, niallFacts } from "./facts.js";
 
 /* Every form the engine files for these facts, upstreams first. */
 export const FORM_IDS = [
+  "form-7220",
   "form-7205",
   "form-4562",
   "schedule-c",
@@ -33,7 +35,7 @@ export const FORM_IDS = [
 export const niallScenario: Scenario = {
   name: "niall",
   description:
-    "Single NV print shop owner with half of a leased warehouse: Form 7205 rows A-C (increased amount, prior deductions and half ownership, a retrofit limited by cost), Schedule C line 27a, Schedule E line 19, the basis reduction on Form 4562.",
+    "Single NV print shop owner with half of a leased warehouse: Form 7205 rows A-C (increased amount, prior deductions and half ownership, a retrofit limited by cost), Schedule C line 27a, Schedule E line 19, the basis reduction on Form 4562, Form 7220 for row A.",
   verification: "unverified",
   taxYear: NIALL_TAX_YEAR,
   userId: NIALL_USER_ID,

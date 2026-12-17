@@ -67,6 +67,47 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-7218.0.part1.7_prevailing_wage_apprenticeship_yes",
     ],
   },
+  "form-7220": {
+    engineFields: {
+      // Part II row 1 — (d) to (h): the pipefitting crew
+      "form-7220.1.part2.row1_col_d": 8,
+      "form-7220.1.part2.row1_col_e": 7200,
+      "form-7220.1.part2.row1_col_f": 324000,
+      "form-7220.1.part2.row1_col_g": 72000,
+      "form-7220.1.part2.row1_col_h": 396000,
+      // Part II row 2 — (d) to (h): the electrical crew
+      "form-7220.1.part2.row2_col_d": 3,
+      "form-7220.1.part2.row2_col_e": 3600,
+      "form-7220.1.part2.row2_col_f": 172800,
+      "form-7220.1.part2.row2_col_g": 39600,
+      "form-7220.1.part2.row2_col_h": 212400,
+      // Part II line 20 — Totals for all items: (d) to (h)
+      "form-7220.1.part2.line20_col_d": 11,
+      "form-7220.1.part2.line20_col_e": 10800,
+      "form-7220.1.part2.line20_col_f": 496800,
+      "form-7220.1.part2.line20_col_g": 111600,
+      "form-7220.1.part2.line20_col_h": 608400,
+      // Part III row 1 — (d) to (g): the pipefitter apprentices; (h) 0 hours short prints blank
+      "form-7220.2.part3.row1_col_d": 2,
+      "form-7220.2.part3.row1_col_e": 1900,
+      "form-7220.2.part3.row1_col_f": 47500,
+      "form-7220.2.part3.row1_col_g": 9500,
+      // Part III line 18 — Totals for all items: (d) to (g)
+      "form-7220.2.part3.line18_col_d": 2,
+      "form-7220.2.part3.line18_col_e": 1900,
+      "form-7220.2.part3.line18_col_f": 47500,
+      "form-7220.2.part3.line18_col_g": 9500,
+    },
+    // Line 5 Yes (placed in service in 2025), line 6 Form 7218, lines 7 to 10 No
+    renderedChecked: [
+      "form-7220.0.part1.5_placed_in_service_this_year_yes",
+      "form-7220.0.part1.6_form_7218",
+      "form-7220.0.part1.7_qualifying_pla_no",
+      "form-7220.0.part1.8_wage_correction_payments_no",
+      "form-7220.0.part1.9_good_faith_effort_exception_no",
+      "form-7220.0.part1.10_alterations_or_repairs_no",
+    ],
+  },
   "schedule-c": {
     engineFields: {
       // Line 1 — Gross receipts or sales

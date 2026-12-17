@@ -57,20 +57,19 @@ Each place where the form and its instructions do not settle a rule. Block ids a
 ### The yearly Form 7220 after the year in service
 
 - "You must file a separate Form 7220 to report ongoing compliance with the prevailing wage requirements for alterations or repairs on facilities placed in service in a prior year that you claimed the increased credit or deduction amounts" (`irs-7220-inst-2025::sec::purpose-of-form::b02`).
-- The engine files a Form 7220 only for a facility fact the taxpayer states. Nothing asks for one each year for a facility of Form 8835, 7211, 7210, 7218, 8933 or 7213 that took the increased amount, or for a Form 3468 property in its 5-year alteration period. A join would make each such facility wait for its yearly Form 7220.
+- A production credit claims the increased amount again each year, so its join asks for a Form 7220 in every such year: Forms 7210 (7210-1), 7213, 7218 (7218-1), 8835 (8835-1) and 8933. Form 7211 has a gap for a facility placed in service before 2025.
+- Still open: a Form 3468 property in its 5-year alteration period claims nothing in a later year, so nothing asks for its yearly Form 7220.
 
-### The other forms that claim an increased amount
+### The other forms that claim an increased amount (joined)
 
-None of these reads Form 7220 yet. Each states its PWA answer as a boolean on its own fact, and none checks that a Form 7220 fact exists:
+Each reads Form 7220 through `creditCheck.ts` (`form7220CheckFor`): the increased amount waits for a Form 7220 fact that covers the credit fact, and is a gap when Form 7220 is declined or checks another form on line 6. The rule for when a fact needs one is in each form's own `form7220.ts`:
 
-- Form 7205: `increasedAmountCriteriaMet` on each building of the energy efficient building fact (column (d)).
-- Form 7210: `prevailingWageMet` and `apprenticeshipMet` on the clean hydrogen facility fact (line 5).
-- Form 7211: `prevailingWageAndApprenticeship` on the clean electricity facility fact (line 7c).
-- Form 7213: `prevailingWage` on the nuclear facility fact (line 11).
-- Form 7218: `meetsWageAndApprenticeship` on the clean fuel facility fact (line 7).
-- Form 8835: `meetsPrevailingWageAndApprenticeship` on the renewable electricity facility fact (line 8c).
-- Form 8908: `prevailingWage` on the energy efficient home fact (multifamily homes only).
-- Schedule A (Form 8911): `meetsPwaRequirements` on the refueling property fact (line 13).
-- Form 8933: `prevailingWageAndApprenticeship` on the carbon oxide facility fact (line 33).
-
-A join for each would do what Form 3468 does: the increased amount waits for a Form 7220 fact that names the credit fact (`creditFactKey`).
+- Form 7205: column 1(d) with installation begun from January 29, 2023 (`installationBegan` on the building fact).
+- Form 7210: line 5 with construction begun from January 29, 2023, each year (7210-1).
+- Form 7211: box 7c alone, without box 7a or 7b (7211-1).
+- Form 7213: Part II line 11, each year; no exception.
+- Form 7218: line 7 Yes, each year; no exception (7218-1).
+- Form 8835: box 8c alone, without box 8a or 8b, each year (8835-1).
+- Form 8908: each multifamily home on line 3 or 4; no exception.
+- Schedule A (Form 8911): a business part at 30% with construction begun from January 29, 2023; Form 4562 reads the same check.
+- Form 8933: construction begun from January 29, 2023, each year.

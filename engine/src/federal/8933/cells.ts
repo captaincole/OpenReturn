@@ -18,6 +18,8 @@ export interface FormCopy {
   cells: Cells;
   /* An answer inside the fact is missing: the fact is listed again. */
   waiting: boolean;
+  /* The Form 7220 fact the facility's increased credit waits for (form7220.ts); absent: none. */
+  form7220Wait?: string;
 }
 
 /* The cells with the prefix added to each key, blank ones dropped. */

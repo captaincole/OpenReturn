@@ -99,6 +99,7 @@ export function facilityCopy(inputs: ResolverInputs, fact: CarbonOxideFacilityFa
       ...withPrefix(PAGE_4, lines),
     },
     waiting: waitsForPwa(value) || waitsForCaptureDesign(value),
+    form7220Wait: partIII.form7220Wait,
   };
 }
 

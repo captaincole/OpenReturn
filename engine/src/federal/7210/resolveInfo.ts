@@ -10,6 +10,7 @@ import { filedForm3468Copies } from "../3468/resolveInfo.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
 import { facilityCopy, noCreditReason, sameFacility } from "./facility.js";
 import type { Form7210Copy, Form7210FilingInfo } from "./filingInfo.js";
+import { form7210PwaInputs, withForm7220 } from "./form7220.js";
 import { line12Of } from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_7210";
@@ -126,8 +127,11 @@ export function resolve7210Info(inputs: ResolverInputs): Form7210FilingInfo {
   });
   const filed = { mustFile: { "form-7210": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-7210": [] } };
-  const copies = facilities.map((fact) => facilityCopy(fact, onForm3468(inputs, fact)));
-  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.key);
+  const pwa = form7210PwaInputs(inputs);
+  const copies = facilities.map((fact) =>
+    withForm7220(facilityCopy(fact, onForm3468(inputs, fact)), pwa),
+  );
+  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.asks ?? copy.key);
   return {
     ...filed,
     missingInputs: { "form-7210": missing },

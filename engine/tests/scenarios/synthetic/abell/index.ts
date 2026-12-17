@@ -17,6 +17,7 @@ import { ABELL_TAX_YEAR, ABELL_USER_ID, abellFacts } from "./facts.js";
 /* Every form the engine files for these facts, upstreams first. */
 const FORM_IDS = [
   "form-7218",
+  "form-7220",
   "schedule-c",
   "schedule-se",
   "schedule-e",
@@ -32,7 +33,7 @@ const FORM_IDS = [
 export const abellScenario: Scenario = {
   name: "abell",
   description:
-    "Single TX filer: a renewable fuel business with two clean fuel facilities (one with a credit transfer) and a K-1 code X credit; Form 7218 in three copies, Form 3800 line 1q and Part V, Schedule 3 line 6a.",
+    "Single TX filer: a renewable fuel business with two clean fuel facilities (one with a credit transfer) and a K-1 code X credit; Form 7218 in three copies, Form 7220 for the biorefinery, Form 3800 line 1q and Part V, Schedule 3 line 6a.",
   verification: "unverified",
   taxYear: ABELL_TAX_YEAR,
   userId: ABELL_USER_ID,

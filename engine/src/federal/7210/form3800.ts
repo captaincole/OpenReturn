@@ -44,6 +44,6 @@ export function cleanHydrogenSourcesOf(inputs: ResolverInputs): {
   const copies = resolve7210Info(inputs).form7210Copies ?? [];
   return {
     sources: copies.flatMap(sourceOf),
-    missing: copies.filter((copy) => copy.waiting).map((copy) => copy.key),
+    missing: copies.filter((copy) => copy.waiting).map((copy) => copy.asks ?? copy.key),
   };
 }

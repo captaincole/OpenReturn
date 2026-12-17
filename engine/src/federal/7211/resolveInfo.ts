@@ -1,5 +1,5 @@
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
-import { form7211Copies, PASS_THROUGH_COPY, type Form7211Copy } from "./copies.js";
+import { form7211Copies, PASS_THROUGH_COPY, waitingKeys, type Form7211Copy } from "./copies.js";
 import type { Form7211FilingInfo } from "./filingInfo.js";
 
 /*
@@ -35,12 +35,14 @@ export function filedForm7211Copies(inputs: ResolverInputs): Form7211Copy[] {
 /*
  * A facility waits while an answer its copy reads is missing (copies.ts
  * answered): the facility fact is listed again, as Form 3468 lists a property.
+ * A facility that waits for its Form 7220 lists the Form 7220 fact instead
+ * (form7220.ts).
  */
 export function resolve7211Info(inputs: ResolverInputs): Form7211FilingInfo {
   const copies = form7211Copies(inputs);
   const mustFile = form7211MustFile(inputs, copies);
   const filed = { mustFile: { "form-7211": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-7211": [] } };
-  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.key);
+  const missing = waitingKeys(copies);
   return { ...filed, missingInputs: { "form-7211": missing }, form7211Copies: copies };
 }

@@ -19,7 +19,9 @@ import {
 import { getInvestmentCreditPropertyFacts } from "../../facts/kinds/investmentCredit.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
 import { atLeast, sum } from "../../money.js";
+import { form7220Inputs, type Form7220Inputs } from "../7220/creditCheck.js";
 import { withRentalShares } from "../rentals/dwellingUse.js";
+import { homeForm7220Check } from "./form7220.js";
 import { creditOfHome, itemAnswersOf, type Item } from "./lines.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -29,20 +31,30 @@ export interface HomeOnReturn extends EnergyEfficientHomeFact {
   items: Record<Item, boolean>;
   /* Every item is Yes: the return claims the home. */
   claimed: boolean;
-  /* The home's credit; undefined when it is not claimed or waits on its prevailing wage answer. */
+  /* The home's credit; undefined when it is not claimed, or waits on its prevailing wage answer or its Form 7220. */
   credit?: number;
+  /* A claimed home on line 3 or 4 with no Form 7220 that covers it: the fact it waits for (form7220.ts). */
+  waitsFor?: string;
+  /* Why the increased credit cannot be claimed: its Form 7220 does not file, or names another form on line 6. */
+  pwaGap?: string;
 }
 
-export function energyEfficientHomes(facts: ReadonlyArray<FactRow>): {
-  homes: HomeOnReturn[];
-  malformedKeys: string[];
-} {
+/*
+ * Every home fact, with its items and credit. `pwa` holds the Forms 7220 and
+ * the decision; the facts layer passes none, so it reads the facts only.
+ */
+export function energyEfficientHomes(
+  facts: ReadonlyArray<FactRow>,
+  pwa: Form7220Inputs = form7220Inputs(facts, new Map()),
+): { homes: HomeOnReturn[]; malformedKeys: string[] } {
   const { homes, malformedKeys } = readEnergyEfficientHomeFacts(facts);
   return {
     homes: homes.map((home) => {
       const items = itemAnswersOf(home.value);
       const claimed = items.A && items.B && items.C;
-      return { ...home, items, claimed, credit: claimed ? creditOfHome(home.value) : undefined };
+      const check = claimed ? homeForm7220Check(home, pwa) : {};
+      const credit = claimed && !check.wait ? creditOfHome(home.value) : undefined;
+      return { ...home, items, claimed, credit, waitsFor: check.wait, pwaGap: check.gap };
     }),
     malformedKeys,
   };
