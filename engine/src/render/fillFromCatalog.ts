@@ -14,7 +14,6 @@ import { type Catalog, type FieldInventory } from "../catalog.js";
 import { getFormatter } from "../defineForm.js";
 import { formatDollars } from "../money.js";
 import { type AnyFormField, type EvaluatedForm } from "../types.js";
-import { verifiedWidget } from "./verifiedWidgets.js";
 
 export interface RenderedWidget {
   widgetName: string;
@@ -55,8 +54,7 @@ export async function fillFromCatalog(opts: {
     const value = field.result.value;
     if (value === null || value === undefined) continue;
 
-    const widgetName = verifiedWidget(form.formId, field.fieldId) ?? inv.pdfWidgetName;
-    fillByType(ctx, widgetName, inv, value, form.jurisdiction);
+    fillByType(ctx, inv.pdfWidgetName, inv, value, form.jurisdiction);
   }
 
   if (flatten) ctx.pdfForm.flatten();
