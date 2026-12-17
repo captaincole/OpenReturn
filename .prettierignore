@@ -7,6 +7,7 @@
 **/dist/
 .scratch/
 engine/coverage/
+formal/.lake/
 
 # Generated files — regeneration would undo formatting
 engine/src/federal/*/types.ts

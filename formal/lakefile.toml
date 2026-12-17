@@ -1,0 +1,21 @@
+name = "OpenReturnFormal"
+version = "0.1.0"
+defaultTargets = ["Proofs"]
+
+[[lean_lib]]
+name = "TaxCode"
+srcDir = "vendor/lexifina"
+globs = ["TaxCode.+"]
+
+[[lean_lib]]
+name = "LemmaScript"
+
+[[lean_lib]]
+name = "Generated"
+srcDir = "generated"
+roots = ["«saltCap.types»"]
+
+[[lean_lib]]
+name = "Proofs"
+srcDir = "proofs"
+roots = ["All", "SaltCap"]

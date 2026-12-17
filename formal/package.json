@@ -1,0 +1,15 @@
+{
+  "name": "@openreturn/formal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Formal Lean 4 equivalence proofs linking OpenReturn TypeScript rules to Lexifina's CC0-1.0 US tax spec.",
+  "scripts": {
+    "extract": "node scripts/extract.mjs",
+    "extract:check": "node scripts/extract.mjs --check",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "lemmascript": "0.6.22"
+  }
+}
