@@ -321,8 +321,9 @@ const GAP_LINES = [
 
 /*
  * One facility's Form 8835. A facility that claims the increase by box 8c
- * alone waits for its Form 7220 after its own gaps and answers, or lines 9 to
- * 15 are a gap when that Form 7220 cannot cover it (form7220.ts).
+ * alone waits for its Form 7220 after its own gaps, answers and the gaps of
+ * its lines (Part I only prints while it waits), or lines 9 to 15 are a gap
+ * when that Form 7220 cannot cover it (form7220.ts).
  */
 export function facilityCopy(
   inputs: ResolverInputs,
@@ -344,9 +345,6 @@ export function facilityCopy(
     return { key: fact.key, cells, waiting: false, credit: facilityCreditOf(value, gap) };
   }
   if (facilityAnswersMissing(value)) return { key: fact.key, cells: partI, waiting: true };
-  const check = form7220CheckOf(fact, pwa);
-  if (check.wait !== undefined)
-    return { key: fact.key, cells: partI, waiting: true, missing: [check.wait] };
   const figured = productionLines({
     resource: value.resource,
     kilowattHours: value.kilowattHoursSold,
@@ -357,8 +355,11 @@ export function facilityCopy(
     domesticContent: qualifiesDomesticContent(value),
     energyCommunity: qualifiesEnergyCommunity(value),
   });
-  // A gap of the lines comes first; the Form 7220 gap takes only the increased lines.
-  const pwaGap = isGap(figured.total) ? undefined : check.gap;
+  // A gap of the lines comes first; then the Form 7220: it waits, or its gap takes only the increased lines.
+  const check = isGap(figured.total) ? {} : form7220CheckOf(fact, pwa);
+  if (check.wait !== undefined)
+    return { key: fact.key, cells: partI, waiting: true, missing: [check.wait] };
+  const pwaGap = check.gap;
   const lines = pwaGap === undefined ? figured.lines : withIncreaseGap(figured.lines, pwaGap);
   const total = pwaGap === undefined ? figured.total : unsupported(pwaGap);
   // Line 15: "Add lines 13 and 14"; a facility's copy has no line 14.

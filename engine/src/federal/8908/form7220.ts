@@ -15,6 +15,11 @@
  * alteration or repair (irs-7220-inst-2025::sec::part-ii::b01, DECISION
  * 7220-2), so no home waits for a yearly Form 7220
  * (irs-7220-inst-2025::sec::purpose-of-form::b02).
+ *
+ * While any home waits for its Form 7220, lines 1 to 6 and line 8 of the form
+ * are blank, the homes on other lines included (resolveInfo.ts). A declined or
+ * mismatched Form 7220 makes the home's line 3b or 4b a gap, the whole line
+ * with any other home on it, and line 8.
  */
 
 import type { EnergyEfficientHomeFact } from "../../facts/kinds/energyEfficientHome.js";

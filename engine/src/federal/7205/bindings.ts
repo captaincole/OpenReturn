@@ -146,7 +146,8 @@ function rowBindings(): Record<string, Fn> {
  * form. That line 3 amount should include the combined total of all
  * properties reported on all Forms 7205" (irs-7205-inst-2025::sec::line-3::b01):
  * the first copy holds it, the others leave it blank. A row that waits for
- * its Form 7220 is not listed yet, so the total waits with it.
+ * its Form 7220 or its installation date is not listed yet, so the total
+ * waits with it.
  */
 function line3(info: Form7205FilingInfo): number | Unsupported | undefined {
   const figures = info.form7205;

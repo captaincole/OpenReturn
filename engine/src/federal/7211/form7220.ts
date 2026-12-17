@@ -5,6 +5,10 @@
  * qualified facility" (irs-7211-inst-2025::sec::what-s-new::b02); "If you
  * checked box 7c, you must file Form 7220" (irs-7211-inst-2025::sec::line-7::b02).
  * The check itself is the one every credit form shares (7220/creditCheck.ts).
+ * While the facility waits for its Form 7220, its copy prints Part I only: all
+ * of Part II is blank, base amount included (copies.ts facilityCopy). A
+ * declined or mismatched Form 7220 makes line 11, the facility's credit, a gap;
+ * lines 1a to 9 still print, figured at the alternative amount.
  */
 
 import type { CleanElectricityFacilityFact } from "../../facts/index.js";

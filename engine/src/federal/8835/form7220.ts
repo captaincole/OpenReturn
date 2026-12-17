@@ -5,6 +5,10 @@
  * credit amount and checked the 'Yes' box in Part I, question 8a or 8b, you're
  * not required to file Form 7220" (irs-8835-inst-2025::sec::line-8::b02). The
  * check itself is the one every credit form shares (7220/creditCheck.ts).
+ * While the facility waits for its Form 7220, its copy prints Part I only: all
+ * of Part II is blank, lines 1 to 8 included (copies.ts facilityCopy). A
+ * declined or mismatched Form 7220 makes lines 9 to 13 and line 15 a gap;
+ * lines 1 to 8 still print.
  */
 
 import type {
@@ -29,7 +33,7 @@ const CREDIT_FORM = "Form 8835 facility";
 /*
  * Line 9 carries the increase ("multiply the amount on Part II, line 8, by
  * 5.0", irs-8835-inst-2025::sec::line-9-2::b01); lines 10 to 13 are figured
- * from it. Lines 1 to 8 do not read it.
+ * from it. Lines 1 to 8 do not read it, so a Form 7220 gap leaves them.
  */
 const INCREASED_LINES = ["9", "10", "11", "12", "13"];
 

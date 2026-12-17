@@ -42,7 +42,7 @@ export interface BuildingRow extends EnergyEfficientBuildingFact {
   pwaGap?: string;
 }
 
-/* A claimed row that waits for its Form 7220: the building fact, and the fact it waits for. */
+/* A claimed row that waits (form7220.ts): the building fact, and the fact it waits for (its Form 7220, or itself for the installation date). */
 export interface WaitingBuilding {
   key: string;
   waitsFor: string;
@@ -50,7 +50,7 @@ export interface WaitingBuilding {
 
 /*
  * The building facts: the rows claimed (25% or more), the rows that wait for
- * a Form 7220 (left out, like a malformed fact), and the keys Cade must record
+ * a Form 7220 or the installation date (left out, like a malformed fact), and the keys Cade must record
  * again. `pwa` holds the Forms 7220 and the decision; the facts layer passes
  * none, so it reads the facts only.
  */

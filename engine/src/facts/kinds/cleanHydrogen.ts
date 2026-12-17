@@ -64,6 +64,16 @@ export interface CleanHydrogenFacilityFactValue {
   /* Line 5: the apprenticeship requirements are met; asked only for construction from January 29, 2023 (line-5::b02). */
   apprenticeshipMet?: boolean;
   /*
+   * For a facility whose construction began before January 29, 2023 that
+   * claims the increased credit (line 5): an alteration or repair occurred at
+   * the facility in this tax year (all of it after January 29, 2023). Yes needs
+   * a Form 7220 for the facility: "(b) an alteration or repair that occurs at a
+   * facility after January 29, 2023, the construction of which began before
+   * January 29, 2023, you must file Form 7220" (line-5::b02, item 3). Not asked
+   * for construction from January 29, 2023, which always needs one.
+   */
+  alterationOrRepairThisYear?: boolean;
+  /*
    * The facility includes carbon capture equipment for which a section 45Q
    * credit is allowed to any taxpayer for 2025 or any prior year (not equipment
    * that meets the 80/20 rule with no new section 45Q credit): no section 45V

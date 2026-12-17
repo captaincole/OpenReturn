@@ -68,10 +68,37 @@ describe("Form 7210 line 10 and Form 7220", () => {
     expect(run.line(LINE_9)).toBe(8_122);
   });
 
-  it("construction before January 29, 2023 (the BOC exception) needs no Form 7220", () => {
-    const run = evaluate(withoutForm7220({ constructionBegan: "2023-01-28" }));
-    expect(run.missing).toEqual([]);
-    expect(run.line(LINE_10)).toBe(40_610);
+  describe("construction before January 29, 2023 (line-5::b02, item 3)", () => {
+    const early = { constructionBegan: "2023-01-28", apprenticeshipMet: undefined };
+
+    it("waits on its own fact while the alteration-or-repair answer is missing", () => {
+      const run = evaluate(withoutForm7220(early));
+      expect(run.missing).toEqual([FACILITY_KEY]);
+      expect(run.line(LINE_9)).toBeUndefined();
+      expect(run.line(LINE_10)).toBeUndefined();
+    });
+
+    it("an alteration or repair in the year needs a Form 7220", () => {
+      const run = evaluate(withoutForm7220({ ...early, alterationOrRepairThisYear: true }));
+      expect(run.missing).toEqual([PWA_KEY]);
+      expect(run.line(LINE_10)).toBeUndefined();
+    });
+
+    it("with one stated, the increase is figured", () => {
+      const facts = factsWith({
+        [FACILITY_KEY]: { ...facility, ...early, alterationOrRepairThisYear: true },
+      });
+      const run = evaluate(facts);
+      expect(run.missing).toEqual([]);
+      expect(run.line(LINE_10)).toBe(40_610);
+    });
+
+    it("no alteration or repair in the year needs none", () => {
+      const run = evaluate(withoutForm7220({ ...early, alterationOrRepairThisYear: false }));
+      expect(run.missing).toEqual([]);
+      expect(run.line(LINE_10)).toBe(40_610);
+      expect(run.files("form-7220")).toBe(false);
+    });
   });
 
   it("construction on January 29, 2023 needs one", () => {

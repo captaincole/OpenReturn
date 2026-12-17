@@ -11,7 +11,7 @@ import {
   type EnergyEfficientBuildingFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { needsForm7220 } from "../../../../src/federal/7205/form7220.js";
+import { form7220Need } from "../../../../src/federal/7205/form7220.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import {
@@ -131,18 +131,30 @@ describe("the beginning-of-construction exception", () => {
     expect(out.files("form-7220")).toBe(false);
   });
 
-  it("reads the installation as begun by the day the property was placed in service", () => {
+  it("a property placed in service before January 29, 2023 needs no date", () => {
     const placed2023 = { ...annexRetrofit, increasedAmountCriteriaMet: true };
-    expect(needsForm7220({ key: ANNEX!, value: placed2023 })).toBe(true);
+    const early = { ...placed2023, placedInService: "2023-01-20" };
+    expect(form7220Need({ key: ANNEX!, value: early })).toBe("not_needed");
+    expect(form7220Need({ key: ANNEX!, value: placed2023 })).toBe("waits");
     expect(
-      needsForm7220({ key: ANNEX!, value: { ...placed2023, placedInService: "2023-01-20" } }),
-    ).toBe(false);
-    expect(
-      needsForm7220({
+      form7220Need({
         key: SHOP!,
         value: { ...printShopBuilding, installationBegan: "2023-01-29" },
       }),
-    ).toBe(true);
+    ).toBe("needed");
+  });
+
+  it("with no installation date the row waits on its building fact, not a Form 7220", () => {
+    const undated = { ...printShopBuilding, installationBegan: undefined };
+    const out = evaluate(factsWith({ [SHOP]: undated, [PRINT_SHOP_PWA_KEY]: undefined }));
+    expect(out.missing("form-7205")).toEqual([SHOP]);
+    expect(out.value("form-7205", LINE_3)).toBeUndefined();
+    expect(out.files("form-7220")).toBe(false);
+  });
+
+  it("an installation date from January 29, 2023 then asks for the Form 7220", () => {
+    const out = evaluate(factsWith({ [PRINT_SHOP_PWA_KEY]: undefined }));
+    expect(out.missing("form-7205")).toEqual([PRINT_SHOP_PWA_KEY]);
   });
 });
 
@@ -153,6 +165,6 @@ describe("a row that does not claim the increased amount", () => {
     expect(out.missing("form-7205")).toEqual([]);
     expect(out.value("form-7205", ROW_A_2K)).toBe(ROW_A_BASE);
     expect(out.value("form-7205", LINE_3)).toBe(ROW_A_BASE + ROWS_B_AND_C);
-    expect(needsForm7220({ key: SHOP!, value: base1d })).toBe(false);
+    expect(form7220Need({ key: SHOP!, value: base1d })).toBe("not_needed");
   });
 });

@@ -158,6 +158,7 @@ export const printShopBuilding: EnergyEfficientBuildingFactValue = {
   retrofitPlan: false,
   savingsPercent: 41.37,
   increasedAmountCriteriaMet: true,
+  installationBegan: "2025-02-03",
   squareFootage: 12_000,
   priorDeductions: 0,
   cost: 180_000,

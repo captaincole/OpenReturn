@@ -76,7 +76,8 @@ None. No two official texts conflict on this form, so there is no `DECISION` com
 - No Form 7220 for construction before January 29, 2023 ("you're not required to file Form 7220", irs-7220-inst-2025::sec::beginning-of-construction-boc-and-one::b01), or for the personal use part: section 30C(g)(1)(A) multiplies only the credit for depreciable property (usc-26-2025::sec::s30c::g-1). Section 30C has no One Megawatt exception.
 - Own reading, no dollars: with no construction date, the copy waits on the property fact (line 4), and the Form 7220 is asked once the date is known; the date can make it unneeded.
 - No yearly Form 7220: section 30C(g)(2) covers the construction of the property, and the credit is claimed only in the year placed in service.
-- Open: Form 4562 figures the basis reduction from the property fact alone (`4562/creditBasis.ts`), so it still counts the 30% credit while Schedule A waits for its Form 7220 or has a gap. The return is not ready in either case.
+- Done: while Schedule A waits for its Form 7220, Form 4562's basis reduction waits too (`4562/creditBasis.ts` `refuelingCredit` calls `withForm7220Check`).
+- Open: Form 4562 reads the facts only, so a declined Form 7220 (`decisions.scope.must_file_7220`) or one that checks another form on line 6 (a gap on Schedule A) still lowers the asset's basis by the 30% credit. The gap stops the return, so it is not ready to file.
 
 ### 10. Line 4 for a personal charger
 

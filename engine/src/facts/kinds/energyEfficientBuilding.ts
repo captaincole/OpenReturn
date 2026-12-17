@@ -92,8 +92,9 @@ export interface EnergyEfficientBuildingFactValue {
    * installation begun before January 29, 2023 meets column (d) with no
    * Form 7220 (irs-7205-inst-2025::sec::part-i-building-and-eep-information::b02;
    * irs-7220-inst-2025::sec::beginning-of-construction-boc-and-one::b01).
-   * Absent: begun on or after that day, unless the property was placed in
-   * service before it (federal/7205/form7220.ts).
+   * Absent with column (d) checked: a property placed in service before that
+   * day needs no date; one placed in service from that day waits on this fact
+   * for the date (federal/7205/form7220.ts).
    */
   installationBegan?: string;
   /* Column (g): the building square footage. */
