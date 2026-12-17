@@ -79,7 +79,8 @@ src/
 ├── money.ts          the one module for money math (sum, sumOrBlank, numberOrBlank, atLeast, roundDollars, stepsOf, formatDollars)
 ├── types.ts          FormField model, DerivationContext
 ├── filingInfo.ts     facts + decisions → FilingInfo; its type and resolvers come from the registries
-├── filingInfoResolvers.ts  the resolvers of the base slots and of six central forms (540, Schedule CA, 8949, Schedule D, 8960, Schedule 2)
+├── baseFilingInfo.ts the slots every form shares (identity, filing status, who files) and resolveBaseInfo, which fills them
+├── resolverInputs.ts the inputs every resolver reads (facts, decisions, trades) and the helpers that read them
 ├── catalog.ts        widget catalogs (fieldId → PDF widget inventories)
 ├── formSpec.ts       the shape of a form's spec.ts (makeFormSpec)
 ├── registry.ts       composes federal + state into the global FORMS list

@@ -11,7 +11,6 @@ import {
   type MiscIncomeFactValue,
   type SocialSecurityFactValue,
 } from "../../facts/index.js";
-import { resolveScheduleDInfo } from "../../filingInfoResolvers.js";
 import { sum } from "../../money.js";
 import {
   factsInCategory,
@@ -29,6 +28,7 @@ import { foreign1099OverlapAsked } from "../passThrough/foreign1099Overlap.js";
 import { receivedAt, receivedOnReturnAt, routedOnReturn } from "../passThrough/receipts.js";
 import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
 import { resolveScheduleAInfo } from "../schedule-a/resolveInfo.js";
+import { resolveScheduleDInfo } from "../schedule-d/resolveInfo.js";
 import { eicQuestions, resolveEicLineInfo } from "../schedule-eic/eicAnswers.js";
 import { askedAnswers, form1040Answers } from "./answers.js";
 import { disabilityPensions } from "./disabilityPensions.js";

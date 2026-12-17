@@ -5,8 +5,9 @@ import {
   makeDividendFactKey,
   makeMiscIncomeFactKey,
 } from "../../../../src/facts/index.js";
+import { resolveSchedule1Info } from "../../../../src/federal/schedule-1/resolveInfo.js";
 import { resolveScheduleCInfo } from "../../../../src/federal/schedule-c/resolveInfo.js";
-import { resolveSchedule1Info, resolveScheduleDInfo } from "../../../../src/filingInfoResolvers.js";
+import { resolveScheduleDInfo } from "../../../../src/federal/schedule-d/resolveInfo.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 
 const inputs = (facts: Array<{ key: string; category: string; value: unknown }>) =>

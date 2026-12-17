@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   atLeast,
+  atMost,
   formatDollars,
   roundDollars,
+  roundRatio,
   roundToPlaces,
   stepsOf,
   sum,
@@ -75,6 +77,27 @@ describe("atLeast", () => {
     expect(atLeast(0, -250)).toBe(0);
     expect(atLeast(0, 250)).toBe(250);
     expect(atLeast(10000, undefined)).toBe(10000);
+  });
+});
+
+describe("atMost", () => {
+  it("clamps at the maximum and treats blank as the maximum", () => {
+    expect(atMost(1000, 1500)).toBe(1000);
+    expect(atMost(1000, 250)).toBe(250);
+    expect(atMost(1000, undefined)).toBe(1000);
+  });
+});
+
+describe("roundRatio", () => {
+  it("rounds exact non-negative integer ratios half up and matches roundDollars", () => {
+    expect(roundRatio(0, 10)).toBe(0);
+    expect(roundRatio(3 * 3, 10)).toBe(1); // 0.9 -> 1 (avoids 0.3 * 3 = 0.8999999999999999)
+    expect(roundRatio(5, 10)).toBe(1); // exact half up
+    expect(roundRatio(4, 10)).toBe(0);
+    expect(roundRatio(10001, 2)).toBe(5001);
+    for (let excess = 0; excess <= 200; excess += 1) {
+      expect(roundRatio(3 * excess, 10)).toBe(roundDollars(0.3 * excess));
+    }
   });
 });
 

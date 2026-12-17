@@ -1,8 +1,8 @@
 /* The registry entry of this form, declared in its own folder: index.ts of the jurisdiction lists it. */
 
-import { resolveSchedule2Info } from "../../filingInfoResolvers.js";
 import { makeFormSpec } from "../../formSpec.js";
 import { register } from "./bindings.js";
+import { resolveSchedule2Info } from "./resolveInfo.js";
 
 // Schedules 1–3 have no instructions sidecar: the IRS prints them in the 1040 booklet.
 export const schedule2Spec = makeFormSpec({

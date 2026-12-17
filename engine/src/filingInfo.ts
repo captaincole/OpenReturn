@@ -6,13 +6,13 @@
  * order. Identity or cross-form scope goes on BaseFilingInfo.
  */
 
-import type { BaseFilingInfo } from "./baseFilingInfo.js";
+import { resolveBaseInfo, type BaseFilingInfo } from "./baseFilingInfo.js";
 import type { FEDERAL_SPECS } from "./federal/index.js";
 import type { QbiFilingInfo } from "./federal/qbi/filingInfo.js";
 import { resolveQbiInfo } from "./federal/qbi/resolveInfo.js";
-import { makeResolverInputs, resolveBaseInfo, type ResolverInputs } from "./filingInfoResolvers.js";
 import type { DeclaredFormSpec, FormSpec } from "./formSpec.js";
 import { FORMS } from "./registry.js";
+import { makeResolverInputs, type ResolverInputs } from "./resolverInputs.js";
 import type { CA_SPECS } from "./state/ca/index.js";
 
 export type { BaseFilingInfo, MustFileResolution } from "./baseFilingInfo.js";

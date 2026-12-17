@@ -23,6 +23,8 @@ export default [
       "web/e2e/.run/**",
       /* c8's HTML report (npm run coverage). */
       "engine/coverage/**",
+      /* Lean 4 build output. */
+      "formal/.lake/**",
     ],
   },
   {

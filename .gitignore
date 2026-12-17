@@ -48,3 +48,6 @@ sources/**/law/**/*.xml
 
 # Local private scenario checks (real returns not checked into git). Run via npm run test:private.
 engine/tests/scenarios/private/
+
+# Lean 4 build output in formal/.
+formal/.lake/

@@ -9,10 +9,10 @@
 
 import { describe, expect, it } from "vitest";
 import { CA_HSA_EARNINGS_KEYS, HSA_COVERAGE_KEYS } from "../../../../../src/facts/index.js";
-import { resolveScheduleCaInfo } from "../../../../../src/filingInfoResolvers.js";
 import { makeResolverInputs } from "../../../../../src/resolverInputs.js";
 import { factQualification } from "../../../../../src/state/ca/540-2ez/qualification.js";
 import { resolveScheduleCa540NRInfo } from "../../../../../src/state/ca/schedule-ca-540nr/resolveInfo.js";
+import { resolveScheduleCaInfo } from "../../../../../src/state/ca/schedule-ca/resolveInfo.js";
 import { jisao, run, stated, withFacts } from "./helpers.js";
 
 const KEY = CA_HSA_EARNINGS_KEYS.taxpayer;

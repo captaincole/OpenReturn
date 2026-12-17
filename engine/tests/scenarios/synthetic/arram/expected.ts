@@ -331,7 +331,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
   },
   /*
    * Schedule 2 files because Form 6251 does (Form 3800 line 14 reads it); its
-   * resolver cannot see that Form 6251 line 11 is 0 (filingInfoResolvers.ts,
+   * resolver cannot see that Form 6251 line 11 is 0 (schedule-2/resolveInfo.ts,
    * KNOWN GAP), so lines 2 and 3 print 0.
    */
   "schedule-2": {

@@ -161,7 +161,7 @@ export function baseFilingInfoSlots(
     checker,
     slots,
   );
-  const resolversFile = program.getSourceFile(resolve(engineSrcDir, "filingInfoResolvers.ts"));
+  const resolversFile = program.getSourceFile(resolve(engineSrcDir, "baseFilingInfo.ts"));
   if (resolversFile) {
     for (const stmt of resolversFile.statements) {
       if (ts.isFunctionDeclaration(stmt) && stmt.name?.text === "resolveBaseInfo") {

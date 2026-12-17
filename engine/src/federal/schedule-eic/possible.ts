@@ -27,7 +27,6 @@ import {
   type RentalFactValue,
   type W2FactValue,
 } from "../../facts/index.js";
-import { resolveScheduleBInfo } from "../../filingInfoResolvers.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { factsInCategory, filingStatusOf, num, type ResolverInputs } from "../../resolverInputs.js";
 import { resolveRetirementSlots, retirementRows } from "../1040/retirementSlots.js";
@@ -48,6 +47,7 @@ import { earlyWithdrawalPenalty } from "../schedule-1/adjustments.js";
 import { SECTION_501C18D_CODE } from "../schedule-1/answers.js";
 import { resolveSchedule8812Info } from "../schedule-8812/resolveInfo.js";
 import type { PayerAmount } from "../schedule-b/filingInfo.js";
+import { resolveScheduleBInfo } from "../schedule-b/resolveInfo.js";
 import { netProfit, tentativeProfit } from "../schedule-c/lines.js";
 import { netIncomeOrLoss } from "../schedule-e/lines.js";
 import {
