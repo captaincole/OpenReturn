@@ -1,6 +1,6 @@
 import { BUSINESS_LOSS_LIMIT_KEYS, CA_BUSINESS_LOSS_LIMIT_KEYS } from "../../../facts/index.js";
 import { form461Figures } from "../../../federal/461/resolveInfo.js";
-import { resolveScheduleDInfo } from "../../../filingInfoResolvers.js";
+import { resolveScheduleDInfo } from "../../../federal/schedule-d/resolveInfo.js";
 import { roundDollars } from "../../../money.js";
 import {
   filingStatusOf,

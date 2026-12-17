@@ -1,8 +1,8 @@
 /* The registry entry of this form, declared in its own folder: index.ts of the jurisdiction lists it. */
 
-import { resolveScheduleCaInfo } from "../../../filingInfoResolvers.js";
 import { makeFormSpec } from "../../../formSpec.js";
 import { register } from "./bindings.js";
+import { resolveScheduleCaInfo } from "./resolveInfo.js";
 
 export const scheduleCaSpec = makeFormSpec({
   formId: "schedule-ca",

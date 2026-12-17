@@ -1,7 +1,6 @@
 /*
  * Form 8960's resolver: who files, the answers it asks for, and what its
- * lines read. Moved here from filingInfoResolvers.ts, which re-exports it for
- * Schedule 2.
+ * lines read. Schedule 2's resolver reads it too.
  */
 
 import { NET_INVESTMENT_INCOME_KEYS } from "../../facts/index.js";

@@ -14,9 +14,10 @@ import { resolve8995AInfo } from "../../../src/federal/8995-a/resolveInfo.js";
 import { resolve8995Info } from "../../../src/federal/8995/resolveInfo.js";
 import { businessQbi } from "../../../src/federal/qbi/lines.js";
 import { PLAN_DEDUCTION_GAP, resolveQbiInfo } from "../../../src/federal/qbi/resolveInfo.js";
+import { resolveSchedule1Info } from "../../../src/federal/schedule-1/resolveInfo.js";
+import { resolveSchedule2Info } from "../../../src/federal/schedule-2/resolveInfo.js";
 import { resolveScheduleCInfo } from "../../../src/federal/schedule-c/resolveInfo.js";
 import { resolveScheduleSEInfo } from "../../../src/federal/schedule-se/resolveInfo.js";
-import { resolveSchedule1Info, resolveSchedule2Info } from "../../../src/filingInfoResolvers.js";
 import { makeResolverInputs } from "../../../src/resolverInputs.js";
 
 type Fact = { key: string; category: string; value: unknown };

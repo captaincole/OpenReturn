@@ -20,7 +20,7 @@ export const headerFirstName: Form540Line<"header.first_name"> = (_, info) =>
 
 /*
  * MANUAL EDIT: the header's spouse name is for a joint return ("If joint tax return").
- * The middle initials come from the identity facts when stated (filingInfoResolvers reads them).
+ * The middle initials come from the identity facts when stated (resolveBaseInfo reads them).
  */
 export const headerMiddleInitial: Form540Line<"header.middle_initial"> = (_, info) =>
   info.taxpayerMiddleInitial;

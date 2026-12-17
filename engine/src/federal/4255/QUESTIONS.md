@@ -92,7 +92,7 @@ Each place where the form and its instructions do not settle a rule. Block ids a
 ### 14. Schedule 2 files because of Form 4255
 
 - Source: "Enter the amount from Part I, line 3, column (r) ... on the appropriate line of your tax return" (lines-1-and-2::b02), and column (q) the same way.
-- Done (tax review, 2026-11-25): Schedule 2 files whenever Form 4255 files (`resolveSchedule2Info` in `filingInfoResolvers.ts`). Before, a return whose only Schedule 2 tax was Form 4255 dropped the recapture from Form 1040 lines 17 and 23.
+- Done (tax review, 2026-11-25): Schedule 2 files whenever Form 4255 files (`resolveSchedule2Info`, now in `federal/schedule-2/resolveInfo.ts`). Before, a return whose only Schedule 2 tax was Form 4255 dropped the recapture from Form 1040 lines 17 and 23.
 
 ### 15. More than four Part II properties
 

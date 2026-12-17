@@ -1,8 +1,8 @@
 /* The registry entry of this form, declared in its own folder: index.ts of the jurisdiction lists it. */
 
-import { resolve8949Info } from "../../filingInfoResolvers.js";
 import { makeFormSpec } from "../../formSpec.js";
 import { register } from "./bindings.js";
+import { resolve8949Info } from "./resolveInfo.js";
 
 export const form8949Spec = makeFormSpec({
   formId: "form-8949",

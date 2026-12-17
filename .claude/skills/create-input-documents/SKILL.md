@@ -24,7 +24,7 @@ Ask only for documents that carry a value the return needs (document minimalism,
 Best effort, from two directions:
 
 1. **From the facts:** a fact whose kind is a document kind (`engine/src/facts/kinds/`) needs a PDF in `docs/`. Its `sourceNote` names the PDF when it exists.
-2. **From the expected return:** for each line with a value in `expected.ts`, find the fact kind that feeds it: the resolver reads it (`resolveInfo.ts`, `filingInfoResolvers.ts`). A fed line with no fact of that kind needs a document or an answer.
+2. **From the expected return:** for each line with a value in `expected.ts`, find the fact kind that feeds it: the resolver reads it (the form's `resolveInfo.ts`). A fed line with no fact of that kind needs a document or an answer.
 
 A later run of `write-binding-rules` or `catalog-form-fields` may find a line that names a document the scenario lacks. Come back to this skill then.
 
