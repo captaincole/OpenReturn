@@ -14,6 +14,7 @@
  */
 
 import { atLeast } from "../../money.js";
+import { cashCharityDeduction60 } from "./medicalCharityCore.js";
 
 export const NO_LIMIT_SHARE = 0.2;
 const SIXTY = 0.6;
@@ -52,9 +53,12 @@ export const underEveryLimit = (total: number, agi: number): boolean =>
 
 /* Lines 12 to 17: cash at 60% (or the rate given), then noncash at 50% less the cash allowed. */
 function fiftyPercentOrganizations(gifts: GiftsByLimit, agi: number, cashRate: number) {
-  const line13 = Math.min(gifts.cashFifty, agi * cashRate);
+  const line13 =
+    cashRate === SIXTY
+      ? cashCharityDeduction60(gifts.cashFifty, agi)
+      : Math.min(atLeast(0, gifts.cashFifty), agi * cashRate);
   const line16 = atLeast(0, agi * FIFTY - line13);
-  const line17 = Math.min(gifts.noncashFifty, line16);
+  const line17 = Math.min(atLeast(0, gifts.noncashFifty), line16);
   return { line13, line17 };
 }
 
@@ -101,13 +105,15 @@ function conservation(gifts: GiftsByLimit, agi: number, allowedBefore: number): 
  * so cash takes it first (QUESTIONS.md). Unrounded. `cashRate` is line 13's
  * limit on cash to 50% limit organizations: 60% federally; California's
  * Schedule CA (540) worksheet passes its own (schedule-ca/californiaGiftLimits.ts).
+ * Step 3 ("if any result is zero or less, enter -0-") floors negative AGI at 0.
  */
 export function pub526Worksheet2(gifts: GiftsByLimit, agi: number, cashRate = SIXTY): AllowedGifts {
-  const { line13, line17 } = fiftyPercentOrganizations(gifts, agi, cashRate);
-  const line24 = thirtyPercentOther(gifts, agi);
-  const line30 = thirtyPercentCapitalGain(gifts, agi);
-  const line40 = twentyPercent(gifts, agi, { line13, line17, line24, line30 });
-  const line45 = conservation(gifts, agi, line13 + line17 + line24 + line30 + line40);
+  const positiveAgi = atLeast(0, agi);
+  const { line13, line17 } = fiftyPercentOrganizations(gifts, positiveAgi, cashRate);
+  const line24 = thirtyPercentOther(gifts, positiveAgi);
+  const line30 = thirtyPercentCapitalGain(gifts, positiveAgi);
+  const line40 = twentyPercent(gifts, positiveAgi, { line13, line17, line24, line30 });
+  const line45 = conservation(gifts, positiveAgi, line13 + line17 + line24 + line30 + line40);
   const cashOfLine24 = Math.min(line24, gifts.cashOther);
   return {
     cash: line13 + cashOfLine24,

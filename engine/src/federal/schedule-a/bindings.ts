@@ -12,7 +12,7 @@ import { scheduleALine16FromForm4684 } from "../4684/receivers.js";
 import { boycottTaxesPart, line6Description } from "./boycottTaxes.js";
 import type { ScheduleAFilingInfo } from "./filingInfo.js";
 import { giftBindings, giftGap } from "./giftLines.js";
-import { MEDICAL_FLOOR_RATE } from "./rates.js";
+import { medicalDeduction, medicalFloor } from "./medicalCharityCore.js";
 import { saltCap } from "./saltCap.js";
 import type { ScheduleA } from "./types.js";
 
@@ -161,14 +161,19 @@ export function register(): void {
         if (form["0.line.1_medical_dental_expenses"] === undefined) return undefined;
         const line2 = form["0.line.2_agi_from_1040"];
         if (typeof line2 !== "number") return undefined;
-        return roundDollars(line2 * MEDICAL_FLOOR_RATE);
+        return medicalFloor(line2);
       },
       "0.line.4_net_medical_dental": (form) => {
-        if (form["0.line.1_medical_dental_expenses"] === undefined) return undefined;
+        const line1 = form["0.line.1_medical_dental_expenses"];
+        if (line1 === undefined) return undefined;
+        const line2 = form["0.line.2_agi_from_1040"];
+        if (typeof line1 === "number" && typeof line2 === "number") {
+          return medicalDeduction(line1, line2);
+        }
         return atLeast(
           0,
           sum(
-            form["0.line.1_medical_dental_expenses"],
+            line1,
             form["0.line.3_agi_multiplied"] === undefined ? 0 : -form["0.line.3_agi_multiplied"],
           ),
         );
