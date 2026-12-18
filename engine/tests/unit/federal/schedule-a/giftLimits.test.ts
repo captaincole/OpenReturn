@@ -61,6 +61,21 @@ describe("pub526Worksheet2", () => {
     const allowed = pub526Worksheet2(gifts({ cashFifty: 20000, conservation: 60000 }), 100000);
     expect(allowed).toEqual({ cash: 20000, noncash: 30000 });
   });
+
+  it("floors negative AGI at zero (Pub. 526 Worksheet 2 Step 3)", () => {
+    const allowed = pub526Worksheet2(
+      gifts({
+        cashFifty: 5000,
+        noncashFifty: 2000,
+        capitalGainFifty: 3000,
+        cashOther: 1000,
+        capitalGainOther: 1000,
+        conservation: 4000,
+      }),
+      -10000,
+    );
+    expect(allowed).toEqual({ cash: 0, noncash: 0 });
+  });
 });
 
 describe("underEveryLimit", () => {

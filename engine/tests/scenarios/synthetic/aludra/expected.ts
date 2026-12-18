@@ -220,10 +220,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8959.0.line.11_threshold_reduced_by_wages": 200000,
       // Line 12 — Line 8 less line 11
       "form-8959.0.line.12_excess_se_income": 441833,
-      // Line 13 — Line 12 × 0.9%
-      "form-8959.0.line.13_additional_medicare_tax_se": 3977,
+      // Line 13 — Line 12 × 0.9% (441833 × 0.009 = 3976.497 → 3976)
+      "form-8959.0.line.13_additional_medicare_tax_se": 3976,
       // Line 18 — Add lines 7, 13 and 17
-      "form-8959.0.line.18_total_additional_medicare_tax": 3977,
+      "form-8959.0.line.18_total_additional_medicare_tax": 3976,
     },
   },
   /* MANUAL EDIT: added after the draft (Form 3800 line 14 reads the tentative minimum tax). */
@@ -268,9 +268,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 4 — Self-employment tax. Attach Schedule SE
       "schedule-2.0.line.4_self_employment_tax": 40449,
       // Line 11 — Additional Medicare Tax. Attach Form 8959
-      "schedule-2.0.line.11_additional_medicare_tax": 3977,
+      "schedule-2.0.line.11_additional_medicare_tax": 3976,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
-      "schedule-2.1.line.21_total_other_taxes": 44426,
+      "schedule-2.1.line.21_total_other_taxes": 44425,
     },
   },
   "schedule-3": {
@@ -314,17 +314,17 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
       "form-1040.line.22": 128700,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
-      "form-1040.line.23": 44426,
+      "form-1040.line.23": 44425,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 173126,
+      "form-1040.line.24": 173125,
       // Line 26 — 2025 estimated tax payments and amount applied from 2024 return
       "form-1040.line.26": 220000,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 220000,
       // Line 34 — If line 33 is more than line 24, the amount you overpaid
-      "form-1040.line.34": 46874,
+      "form-1040.line.34": 46875,
       // Line 35a — Amount of line 34 you want refunded to you
-      "form-1040.line.35a": 46874,
+      "form-1040.line.35a": 46875,
     },
   },
 };

@@ -8,6 +8,22 @@
 import { atLeast } from "../../money.js";
 import type { FilingStatus } from "../../values.js";
 import type { PerPerson } from "./filingInfo.js";
+import {
+  DEPENDENT_EARNED_INCOME_ADDITION,
+  DEPENDENT_EARNED_INCOME_TEST,
+  DEPENDENT_EXTRA_PER_BOX,
+  DEPENDENT_EXTRA_PER_BOX_UNMARRIED,
+  DEPENDENT_MINIMUM,
+  additionalUnit2025,
+} from "./standardDeductionCore.js";
+
+export {
+  DEPENDENT_EARNED_INCOME_ADDITION,
+  DEPENDENT_EARNED_INCOME_TEST,
+  DEPENDENT_EXTRA_PER_BOX,
+  DEPENDENT_EXTRA_PER_BOX_UNMARRIED,
+  DEPENDENT_MINIMUM,
+};
 
 const smaller = (first: number, second: number) => (first < second ? first : second);
 
@@ -33,14 +49,6 @@ export function excludedPart(taxable: number, exclusion: number): number {
   return smaller(atLeast(0, taxable), atLeast(0, exclusion));
 }
 
-/* Standard Deduction Worksheet for Dependents (line-16::b03, ::b04). */
-export const DEPENDENT_EARNED_INCOME_TEST = 900;
-export const DEPENDENT_EARNED_INCOME_ADDITION = 450;
-export const DEPENDENT_MINIMUM = 1_350;
-/* Line 4b: "multiply the number on line 1 by $1,600 ($2,000 if single or head of household)". */
-export const DEPENDENT_EXTRA_PER_BOX = 1_600;
-export const DEPENDENT_EXTRA_PER_BOX_UNMARRIED = 2_000;
-
 export interface DependentWorksheetInputs {
   earnedIncome: number;
   /* Line 3: the amount for the filing status. */
@@ -62,9 +70,7 @@ export function dependentStandardDeduction(inputs: DependentWorksheetInputs): nu
       ? inputs.earnedIncome + DEPENDENT_EARNED_INCOME_ADDITION
       : DEPENDENT_MINIMUM;
   const line4a = smaller(line2, inputs.base);
-  const unmarried = inputs.status === "single" || inputs.status === "head_of_household";
-  const perBox = unmarried ? DEPENDENT_EXTRA_PER_BOX_UNMARRIED : DEPENDENT_EXTRA_PER_BOX;
-  const line4b = inputs.boxes * perBox;
+  const line4b = inputs.boxes * additionalUnit2025(inputs.status);
   return line4a + line4b;
 }
 

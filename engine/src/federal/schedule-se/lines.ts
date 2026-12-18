@@ -6,12 +6,12 @@
  */
 
 import { atLeast, roundDollars } from "../../money.js";
+import { MIN_NET_EARNINGS, netEarnings } from "./core.js";
+
+export { MIN_NET_EARNINGS, netEarnings };
 
 /* Line 4a: 92.35% of line 3. */
 export const NET_EARNINGS_RATE = 0.9235;
-
-/* Line 4c: under $400 there is no self-employment tax (irs-1040sse-inst-2025::sec::who-must-file-schedule-se::b01). */
-export const MIN_NET_EARNINGS = 400;
 
 /*
  * Lines 4a through 4c: "If both lines 4a and 4c are less than $400 and you have
@@ -44,11 +44,6 @@ export const NONFARM_OPTIONAL_LIFETIME_YEARS = 5;
 
 /* Lines 15 and 17: two-thirds (2/3) of gross income. */
 const OPTIONAL_METHOD_SHARE = 2 / 3;
-
-/* Line 4a: line 3 times 92.35% when line 3 is more than zero; otherwise line 3. */
-export function netEarnings(line3: number): number {
-  return line3 > 0 ? roundDollars(line3 * NET_EARNINGS_RATE) : line3;
-}
 
 /*
  * Line 5b: line 5a (whole dollars) times 92.35%, rounded to the dollar, and

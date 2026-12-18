@@ -18,20 +18,31 @@ const checkOnly = process.argv.includes("--check");
 
 /* Explicit manifest of verified engine modules (registered once, manually). */
 const VERIFIED_SOURCES = [
-  "engine/src/federal/schedule-a/saltCap.ts",
-  "engine/src/worksheets/socialSecurityBenefits.ts",
+  { source: "engine/src/federal/schedule-a/saltCap.ts", name: "saltCap" },
+  { source: "engine/src/worksheets/socialSecurityBenefits.ts", name: "socialSecurityBenefits" },
+  { source: "engine/src/federal/8959/lines.ts", name: "form8959Lines" },
+  { source: "engine/src/federal/schedule-se/core.ts", name: "scheduleSeCore" },
+  { source: "engine/src/federal/8960/core.ts", name: "form8960Core" },
+  { source: "engine/src/federal/1040/standardDeductionCore.ts", name: "standardDeductionCore" },
+  { source: "engine/src/federal/schedule-a/medicalCharityCore.ts", name: "medicalCharityCore" },
+  { source: "engine/src/federal/8880/core.ts", name: "form8880Core" },
+  { source: "engine/src/federal/schedule-8812/core.ts", name: "schedule8812Core" },
+  { source: "engine/src/federal/2441/core.ts", name: "form2441Core" },
+  { source: "engine/src/federal/8863/core.ts", name: "form8863Core" },
+  { source: "engine/src/data/rateScheduleCore.ts", name: "rateScheduleCore" },
+  { source: "engine/src/worksheets/qdcgCore.ts", name: "qdcgCore" },
 ];
 
 mkdirSync(generatedDir, { recursive: true });
 
 const stale = [];
 
-for (const relativeSource of VERIFIED_SOURCES) {
-  const sourcePath = path.join(repoRoot, relativeSource);
+for (const { source, name } of VERIFIED_SOURCES) {
+  const sourcePath = path.join(repoRoot, source);
   const baseName = path.basename(sourcePath, ".ts");
   const siblingTypes = path.join(path.dirname(sourcePath), `${baseName}.types.lean`);
   const siblingDef = path.join(path.dirname(sourcePath), `${baseName}.def.lean`);
-  const targetPath = path.join(generatedDir, `${baseName}.types.lean`);
+  const targetPath = path.join(generatedDir, `${name}.types.lean`);
 
   try {
     execFileSync(lscBin, ["gen", "--backend=lean", sourcePath], {

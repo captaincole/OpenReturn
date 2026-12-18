@@ -328,10 +328,10 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-8959.0.line.11_threshold_reduced_by_wages": 200000,
       // Line 12 — Subtract line 11 from line 8. If zero or less, enter -0-
       "form-8959.0.line.12_excess_se_income": 201833,
-      // Line 13 — Additional Medicare Tax on self-employment income. Multiply line 12 by 0.9% (0.0
-      "form-8959.0.line.13_additional_medicare_tax_se": 1817,
+      // Line 13 — Additional Medicare Tax on self-employment income. Multiply line 12 by 0.9% (0.009) (201833 × 0.009 = 1816.497 → 1816)
+      "form-8959.0.line.13_additional_medicare_tax_se": 1816,
       // Line 18 — Total Additional Medicare Tax. Add lines 7, 13, and 17
-      "form-8959.0.line.18_total_additional_medicare_tax": 1817,
+      "form-8959.0.line.18_total_additional_medicare_tax": 1816,
     },
   },
   "schedule-2": {
@@ -339,9 +339,9 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 4 — Self-employment tax. Attach Schedule SE
       "schedule-2.0.line.4_self_employment_tax": 33489,
       // Line 11 — Additional Medicare Tax. Attach Form 8959
-      "schedule-2.0.line.11_additional_medicare_tax": 1817,
+      "schedule-2.0.line.11_additional_medicare_tax": 1816,
       // Line 21 — Add lines 4, 7 through 16, 18, and 19. Total other taxes. Enter here and on Form
-      "schedule-2.1.line.21_total_other_taxes": 35306,
+      "schedule-2.1.line.21_total_other_taxes": 35305,
     },
   },
   "schedule-3": {
@@ -385,17 +385,17 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 22 — Subtract line 21 from line 18. If zero or less, enter -0-
       "form-1040.line.22": 73932,
       // Line 23 — Other taxes, including self-employment tax, from Schedule 2, line 21
-      "form-1040.line.23": 35306,
+      "form-1040.line.23": 35305,
       // Line 24 — Add lines 22 and 23. Total tax
-      "form-1040.line.24": 109238,
+      "form-1040.line.24": 109237,
       // Line 26 — 2025 estimated tax payments and amount applied from 2024 return
       "form-1040.line.26": 112000,
       // Line 33 — Add lines 25d, 26, and 32. Total payments
       "form-1040.line.33": 112000,
       // Line 34 — If line 33 is more than line 24, the amount you overpaid
-      "form-1040.line.34": 2762,
+      "form-1040.line.34": 2763,
       // Line 35a — Amount of line 34 you want refunded to you
-      "form-1040.line.35a": 2762,
+      "form-1040.line.35a": 2763,
     },
   },
 };

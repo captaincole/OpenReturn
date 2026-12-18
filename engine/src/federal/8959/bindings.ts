@@ -9,9 +9,11 @@ import { withLaterForm8919Copies } from "../8919/laterCopies.js";
 import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import type { Form8959FilingInfo } from "./filingInfo.js";
 import {
-  ADDITIONAL_MEDICARE_THRESHOLDS,
   additionalMedicareTax,
+  additionalMedicareThreshold,
   excessMedicareWages,
+  excessSeIncome,
+  reducedSeThreshold,
 } from "./lines.js";
 import type { Form8959 } from "./types.js";
 
@@ -56,7 +58,7 @@ export function register(): void {
           form["0.line.3_wages_form_8919"],
         ),
       "0.line.5_filing_status_threshold_wages": (_, info) =>
-        info.filingStatus ? ADDITIONAL_MEDICARE_THRESHOLDS[info.filingStatus] : undefined,
+        info.filingStatus ? additionalMedicareThreshold(info.filingStatus) : undefined,
       "0.line.6_excess_medicare_wages": (form) =>
         excessMedicareWages(
           form["0.line.4_total_medicare_wages"],
@@ -78,7 +80,7 @@ export function register(): void {
       // MANUAL EDIT: Part II gates on line 8 (SE income); without Schedule SE it stays blank.
       "0.line.9_filing_status_threshold_se": (form, info) => {
         if (form["0.line.8_self_employment_income"] === undefined) return undefined;
-        return info.filingStatus ? ADDITIONAL_MEDICARE_THRESHOLDS[info.filingStatus] : undefined;
+        return info.filingStatus ? additionalMedicareThreshold(info.filingStatus) : undefined;
       },
       "0.line.10_medicare_wages_from_line4": (form) => {
         if (form["0.line.8_self_employment_income"] === undefined) return undefined;
@@ -86,26 +88,16 @@ export function register(): void {
       },
       "0.line.11_threshold_reduced_by_wages": (form) => {
         if (form["0.line.8_self_employment_income"] === undefined) return undefined;
-        return atLeast(
-          0,
-          sum(
-            form["0.line.9_filing_status_threshold_se"],
-            form["0.line.10_medicare_wages_from_line4"] === undefined
-              ? 0
-              : -form["0.line.10_medicare_wages_from_line4"],
-          ),
+        return reducedSeThreshold(
+          sum(form["0.line.9_filing_status_threshold_se"]),
+          sum(form["0.line.10_medicare_wages_from_line4"]),
         );
       },
       "0.line.12_excess_se_income": (form) => {
         if (form["0.line.8_self_employment_income"] === undefined) return undefined;
-        return atLeast(
-          0,
-          sum(
-            form["0.line.8_self_employment_income"],
-            form["0.line.11_threshold_reduced_by_wages"] === undefined
-              ? 0
-              : -form["0.line.11_threshold_reduced_by_wages"],
-          ),
+        return excessSeIncome(
+          sum(form["0.line.8_self_employment_income"]),
+          sum(form["0.line.11_threshold_reduced_by_wages"]),
         );
       },
       // MANUAL EDIT: irs-8959-inst-2025::sec::line-13::b01, as line 7.
@@ -126,7 +118,7 @@ export function register(): void {
       "0.line.15_filing_status_threshold_rrta": (form, info) => {
         if (info.railroadCompensationGap) return unsupported(info.railroadCompensationGap);
         if (form["0.line.14_rrta_compensation_tips"] === undefined) return undefined;
-        return info.filingStatus ? ADDITIONAL_MEDICARE_THRESHOLDS[info.filingStatus] : undefined;
+        return info.filingStatus ? additionalMedicareThreshold(info.filingStatus) : undefined;
       },
       // Line 16: line 14 less line 15, not below 0. No reduced threshold (amounts-subject-to-additional::b02).
       "0.line.16_excess_rrta_compensation": (form, info) => {
