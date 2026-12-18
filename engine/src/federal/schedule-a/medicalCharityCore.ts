@@ -8,10 +8,10 @@
 
 import { atLeast, atMost, roundRatio } from "../../money.js";
 
-/* Schedule A line 3: 7.5% (75/1000) of AGI, rounded half up to whole dollars. */
+/* Schedule A line 3 (IRC § 213(a)): 7.5% of AGI, floored at 0 so negative AGI never invents deductions beyond expenses paid. */
 //@ pure
 export function medicalFloor(agi: number): number {
-  return roundRatio(75 * agi, 1000);
+  return atLeast(0, roundRatio(75 * agi, 1000));
 }
 
 /* Schedule A line 4 (IRC § 213(a)): medical expenses exceeding 7.5% of AGI, floored at 0. */
