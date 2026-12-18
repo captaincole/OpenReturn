@@ -13,9 +13,9 @@ name = "LemmaScript"
 [[lean_lib]]
 name = "Generated"
 srcDir = "generated"
-roots = ["«saltCap.types»", "«socialSecurityBenefits.types»", "«form8959Lines.types»", "«scheduleSeCore.types»", "«form8960Core.types»"]
+roots = ["«saltCap.types»", "«socialSecurityBenefits.types»", "«form8959Lines.types»", "«scheduleSeCore.types»", "«form8960Core.types»", "«standardDeductionCore.types»"]
 
 [[lean_lib]]
 name = "Proofs"
 srcDir = "proofs"
-roots = ["SaltCap", "SocialSecurity", "AdditionalMedicare", "SelfEmployment", "Niit"]
+roots = ["SaltCap", "SocialSecurity", "AdditionalMedicare", "SelfEmployment", "Niit", "StandardDeduction"]

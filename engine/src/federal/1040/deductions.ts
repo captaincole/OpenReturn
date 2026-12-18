@@ -1,12 +1,8 @@
 import { reached65ByDeath } from "../../birthDate.js";
-import {
-  lookupAdditionalStandardDeduction,
-  lookupStandardDeduction,
-} from "../../data/standardDeduction.js";
 import type { FormAccessor } from "../../defineForm.js";
 import { sum } from "../../money.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
-import { dependentStandardDeduction } from "./lines.js";
+import { computeStandardDeduction2025, personAgeBlindBoxes } from "./standardDeductionCore.js";
 import type { Form1040 } from "./types.js";
 
 /*
@@ -23,9 +19,7 @@ export function standardDeduction(info: Form1040FilingInfo): number | undefined 
   }
   const boxes = line12dBoxes(info);
   if (!info.filingStatus || boxes === undefined) return undefined;
-  const base = lookupStandardDeduction("federal", 2025, info.filingStatus);
-  const extra = lookupAdditionalStandardDeduction(2025, info.filingStatus);
-  return base === undefined || extra === undefined ? undefined : base + boxes * extra;
+  return computeStandardDeduction2025(info.filingStatus, false, false, 0, boxes);
 }
 
 type BoxInputs = Pick<
@@ -94,7 +88,7 @@ function spouseBoxes(info: BoxInputs): number | undefined {
   if (!spouseBoxesCount(info)) return 0;
   const age = age65Box(info, "spouse");
   if (age === undefined) return undefined;
-  return (age ? 1 : 0) + (info.spouseBlind ? 1 : 0);
+  return personAgeBlindBoxes(age, info.spouseBlind === true);
 }
 
 /* The boxes checked on line 12d; undefined while an answer waits. */
@@ -102,7 +96,7 @@ function line12dBoxes(info: BoxInputs): number | undefined {
   const taxpayerAge = age65Box(info, "taxpayer");
   const spouse = spouseBoxes(info);
   if (taxpayerAge === undefined || spouse === undefined) return undefined;
-  return (taxpayerAge ? 1 : 0) + (info.taxpayerBlind ? 1 : 0) + spouse;
+  return personAgeBlindBoxes(taxpayerAge, info.taxpayerBlind === true) + spouse;
 }
 
 /* Line 12a: someone can claim the taxpayer, or on a joint return the spouse, as a dependent. */
@@ -157,15 +151,9 @@ export function standardDeductionOnReturn(
   if (chart !== 0 && info.form1040Answers?.claimableWaits === true) return undefined;
   const status = info.filingStatus;
   if (chart === undefined || chart === 0 || !claimableOnReturn(info) || !status) return chart;
-  const base = lookupStandardDeduction("federal", 2025, status);
   const boxes = line12dBoxes(info);
-  if (base === undefined || boxes === undefined) return undefined;
-  return dependentStandardDeduction({
-    earnedIncome: worksheetEarnedIncome(form),
-    base,
-    status,
-    boxes,
-  });
+  if (boxes === undefined) return undefined;
+  return computeStandardDeduction2025(status, false, true, worksheetEarnedIncome(form), boxes);
 }
 
 /*
