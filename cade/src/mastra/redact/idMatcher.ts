@@ -1,4 +1,13 @@
 import type { PlaceholderKind } from "@openreturn/engine";
+import {
+  fieldMatches,
+  filenameAt,
+  otherField,
+  otherNumber,
+  replyLabel,
+  zipPlusFour,
+} from "./idFields";
+export { isIdField, labelFromKey } from "./idFields";
 
 /*
  * Finds ID numbers in text: SSNs, ITINs, ATINs, EINs, other TINs, bank routing
@@ -39,7 +48,7 @@ const LABELS: Record<LabelClass, string[]> = {
   ein: ["ein", "fein", "employer identification", "employer id"],
   tin: ["tin", "tax id", "taxpayer identification", "identifying number", "identification number"],
   rtn: ["routing", "rtn", "aba", "transit", "direct deposit"],
-  acct: ["account", "acct", "a/c", "checking", "savings"],
+  acct: ["account", "acct", "a/c", "checking", "savings", "direct deposit to"],
   /* Marks an SSN-shaped number as something else, but only right before it (NEGATIVE_ADJACENT). */
   negative: [
     "order",
@@ -96,6 +105,9 @@ const LABEL_RES = Object.fromEntries(
   Object.entries(LABELS).map(([labelClass, words]) => [labelClass, wordRe(words)]),
 ) as Record<LabelClass, RegExp>;
 const POSITIVE_RE = new RegExp(alternation(POSITIVE_WORDS));
+/* A number can be named after it appears, as in "for the policy, ... is my SSN". */
+const TAX_ID_AFTER =
+  /^[\s,:-]*(?:(?:is|was)\s+(?:(?:my|the|our|his|her)\s+)?|\(\s*)(?:ssn|social security|itin|atin|ein|tin|tax id)\b/;
 
 /*
  * A negative label right before the number: "Order #", "Ref:", "confirmation is",
@@ -178,7 +190,14 @@ const isDigit = (char: string | undefined) => !!char && /\d/.test(char);
 function inLargerToken(text: string, start: number, end: number): boolean {
   const before = text[start - 1];
   const after = text[end];
-  if (isWordChar(before) || isWordChar(after)) return true;
+  if (
+    after === "]" &&
+    /\[(?:ssn|itin|atin|ein|tin|rtn|acct)-$/i.test(text.slice(Math.max(0, start - 6), start))
+  )
+    return true;
+  if (isWordChar(before) || isWordChar(after)) {
+    return !filenameAt(text, end) || /[a-z0-9]/i.test((before ?? "") + (after ?? ""));
+  }
   if (MONEY_BEFORE.test(text.slice(Math.max(0, start - 5), start).toLowerCase())) return true;
   if ((before === "," || before === ".") && isDigit(text[start - 2])) return true;
   if ((after === "," || after === ".") && isDigit(text[end + 1])) return true;
@@ -235,14 +254,30 @@ export function normalizeSeparators(text: string): string {
 
 /* A separator inside an SSN or a known number: a dash or a dot, spaced or not, or a space. */
 const SEP = "(?: ?[-.] ?| )";
+const KNOWN_SEP = "(?: ?[-./_] ?| )?";
 
-type Shape = "ssn" | "ein" | "nine" | "grouped" | "run";
+type Shape = "ssn" | "ein" | "nine" | "grouped" | "run" | "mixed";
 
 interface Candidate {
   start: number;
   end: number;
   raw: string;
   shape: Shape;
+}
+
+/* A mixed account is a single word with both letters and digits, including any hyphens. */
+function mixedAccount(text: string, raw: string, start: number): boolean {
+  if (raw.length > 17 || !/[a-z]/i.test(raw) || !/\d/.test(raw)) return false;
+  if (/^(?:(?:acct|rtn|ssn|itin|atin|ein|tin|bank)-\d+|w-?2|1099-?[a-z]+)$/i.test(raw))
+    return false;
+  const before = text.slice(Math.max(0, start - WINDOW_BEFORE), start).toLowerCase();
+  return (
+    accountLabelClose(before) ||
+    /\b(?:routing|aba|rtn|direct deposit)\D{0,20}\d{9}[\s,/]+$/.test(before) ||
+    labelPhraseAfter(
+      text.slice(start + raw.length, start + raw.length + WINDOW_AFTER).toLowerCase(),
+    ) === "account"
+  );
 }
 
 function candidates(text: string): Candidate[] {
@@ -252,10 +287,12 @@ function candidates(text: string): Candidate[] {
       const start = match.index;
       const end = start + match[0].length;
       if (isDigit(text[start - 1]) || isDigit(text[end])) continue;
+      if (shape === "mixed" && !mixedAccount(text, match[0], start)) continue;
       if (found.some((other) => start < other.end && end > other.start)) continue;
       found.push({ start, end, raw: match[0], shape });
     }
   };
+  add(/[a-z0-9]+(?:-[a-z0-9]+)*/gi, "mixed");
   add(new RegExp(`\\d{3}${SEP}\\d{2}${SEP}\\d{4}`, "g"), "ssn");
   add(/\d{2}-\d{7}/g, "ein");
   add(/\d{9}/g, "nine");
@@ -266,26 +303,7 @@ function candidates(text: string): Candidate[] {
   return found.sort((left, right) => left.start - right.start);
 }
 
-/* Shapes a digit run near "account" is not: a phone, a date, a ZIP+4, a year. */
-const NOT_AN_ACCOUNT = [
-  /^\d{3}[- ]\d{3}[- ]\d{4}$/,
-  /^\d{1,4}-\d{1,2}-\d{1,4}$/,
-  /^\d{5}-\d{4}$/,
-  /^(19|20)\d{2}$/,
-];
-
-/* A ZIP+4 written without its dash follows a state code or a ZIP label. */
-const STATE_CODES =
-  "AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY";
-const STATE_BEFORE = new RegExp(`\\b(?:${STATE_CODES}),?\\s+$`);
-const ZIP_LABEL_BEFORE = /\bzip(?: ?code)?\s*[:#]?\s*$/i;
-const zipPlusFour = (text: string, start: number) => {
-  const before = text.slice(Math.max(0, start - 12), start);
-  return STATE_BEFORE.test(before) || ZIP_LABEL_BEFORE.test(before);
-};
-
 interface Seen {
-  text: string;
   candidate: Candidate;
   before: string;
   after: string;
@@ -299,16 +317,15 @@ interface Seen {
 
 /* A 9-digit run: a tax ID by its label, a routing or account number by its label, else an SSN. */
 function classifyNine(seen: Seen): IdKind | undefined {
-  const { text, candidate, before, after, digits, nearest } = seen;
+  const { before, after, digits, nearest } = seen;
   if (seen.afterRoutingNumber) return "ACCT";
   if (nearest === "ein") return "EIN";
   if (nearest === "tin") return "TIN";
   const taxLabel = nearest === "ssn" || nearest === "itin" || nearest === "atin";
   if (!taxLabel) {
-    if (zipPlusFour(text, candidate.start) || MONEY_AFTER.test(after)) return undefined;
     const phrase = labelPhraseAfter(after);
     const routing = routingLabelOwn(before) || phrase === "routing";
-    if (routing && abaChecksumValid(digits)) return "RTN";
+    if (routing && (abaChecksumValid(digits) || !ssaShapeValid(digits))) return "RTN";
     if (accountLabelClose(before) || phrase === "account") return "ACCT";
   }
   if (seen.suppressed) return undefined;
@@ -319,12 +336,16 @@ function classifyNine(seen: Seen): IdKind | undefined {
 /* A digit run or groups: an account number only next to an account label or a routing number. */
 function classifyAccount(seen: Seen): IdKind | undefined {
   const { candidate, before, after, digits } = seen;
-  if (digits.length < 4 || digits.length > 17) return undefined;
-  if (NOT_AN_ACCOUNT.some((re) => re.test(candidate.raw)) || MONEY_AFTER.test(after)) {
-    return undefined;
-  }
+  if (/\bform\s*#?\s*$/.test(before)) return undefined;
+  if (candidate.shape === "mixed") return "ACCT";
+  if (digits.length > 17 || /(?:last four|ending in|[*x]{2,}-?)\s*$/.test(before)) return undefined;
+  if (otherNumber(candidate.raw)) return undefined;
   if (seen.afterRoutingNumber) return "ACCT";
-  if (digits.length < 6) return undefined;
+  if (
+    digits.length < 4 &&
+    !/\b(?:account|checking|savings)\s*(?:number|no\.?|#)?\s*[:=]?\s*$/.test(before)
+  )
+    return undefined;
   return accountLabelClose(before) || labelPhraseAfter(after) === "account" ? "ACCT" : undefined;
 }
 
@@ -346,14 +367,18 @@ function seenAt(full: string, candidate: Candidate, previous: IdMatch | undefine
   const { start, end, raw } = candidate;
   if (inLargerToken(full, start, end)) return null;
   const before = full.slice(Math.max(0, start - WINDOW_BEFORE), start).toLowerCase();
-  const positive = POSITIVE_RE.test(before);
+  const after = full.slice(end, end + WINDOW_AFTER).toLowerCase();
+  const namedAfter = TAX_ID_AFTER.test(after);
+  if (!namedAfter && (otherField(before) || MONEY_AFTER.test(after) || zipPlusFour(full, start))) {
+    return null;
+  }
+  const positive = POSITIVE_RE.test(before) || namedAfter || filenameAt(full, end);
   const suppressed =
     !positive && (attachedToIdentifier(full, start, end) || NEGATIVE_ADJACENT.test(before));
   return {
-    text: full,
     candidate,
     before,
-    after: full.slice(end, end + WINDOW_AFTER).toLowerCase(),
+    after,
     digits: raw.replace(/\D/g, ""),
     nearest: nearestLabelBefore(before),
     suppressed,
@@ -369,9 +394,9 @@ function seenAt(full: string, candidate: Candidate, previous: IdMatch | undefine
  * account numbers?"), so a number with no label of its own still gets one.
  */
 export function findIds(text: string, context = ""): IdMatch[] {
-  const prefix = context ? `${context}: ` : "";
+  const prefix = context ? `${replyLabel(context, text)}: ` : "";
   const full = normalizeSeparators(prefix + text);
-  const matches: IdMatch[] = [];
+  const matches = fieldMatches(text, full.slice(prefix.length), context);
   let previous: IdMatch | undefined;
   for (const candidate of candidates(full)) {
     if (candidate.start < prefix.length) continue;
@@ -380,55 +405,82 @@ export function findIds(text: string, context = ""): IdMatch[] {
     if (!kind) continue;
     const start = candidate.start - prefix.length;
     const end = candidate.end - prefix.length;
+    if (matches.some((other) => start < other.end && end > other.start)) continue;
     previous = { kind, start: candidate.start, end: candidate.end, value: "" };
     matches.push({ kind, start, end, value: text.slice(start, end) });
   }
-  return matches;
+  return matches.sort((left, right) => left.start - right.start);
 }
 
-/* Kinds a known number is matched as without a label: tax IDs, and account numbers of six digits or more. */
-export function reusable(entry: { kind: IdKind; value: string }): boolean {
-  if (entry.kind === "RTN") return false;
-  return entry.kind !== "ACCT" || entry.value.replace(/\D/g, "").length >= 6;
+type KnownId = Pick<IdMatch, "kind" | "value">;
+
+/* Account letters matter. A numeric suffix alone is a different account. */
+const compact = (value: string) =>
+  normalizeSeparators(value)
+    .replace(/[-./_ ]/g, "")
+    .toLowerCase();
+
+/* Reuse tax IDs, routing numbers and distinctive accounts. Four digits alone may be an unrelated amount. */
+export function reusable(entry: KnownId): boolean {
+  const value = compact(entry.value);
+  if (value.length < 4 && /^\d+$/.test(value)) return false;
+  return entry.kind !== "ACCT" || value.length >= 6 || (/[a-z]/.test(value) && /\d/.test(value));
 }
 
 /*
  * Where numbers already in the vault appear, written with or without separators,
  * with the kind they were kept as. A number the vault knows is that number
- * whatever its label says, so this runs without the label rules. Digits inside a
- * longer word or number are left alone.
+ * even when unlabelled. Explicit amounts, phone numbers, ZIPs and W-2
+ * boxes or control numbers still keep their digits.
  */
 export function findKnownValues(
   text: string,
-  known: ReadonlyArray<{ kind: IdKind; value: string }>,
+  known: ReadonlyArray<KnownId>,
+  context = "",
 ): Array<{ start: number; end: number; kind: IdKind }> {
   const normalized = normalizeSeparators(text);
   const found: Array<{ start: number; end: number; kind: IdKind }> = [];
   const patterns = new Set<string>();
   for (const entry of known) {
     if (!reusable(entry)) continue;
-    const digits = entry.value.replace(/\D/g, "");
-    if (digits.length < 6 || patterns.has(digits)) continue;
-    patterns.add(digits);
-    const re = new RegExp(digits.split("").join(`${SEP}?`), "g");
+    const key = compact(entry.value);
+    if (!/^[a-z0-9]+$/.test(key) || patterns.has(key)) continue;
+    patterns.add(key);
+    const re = new RegExp(key.split("").join(KNOWN_SEP), "gi");
     for (const match of normalized.matchAll(re)) {
       const start = match.index;
       const end = start + match[0].length;
-      if (isWordChar(normalized[start - 1]) || isWordChar(normalized[end])) continue;
-      if (found.some((other) => start < other.end && end > other.start)) continue;
+      if (inLargerToken(normalized, start, end) || zipPlusFour(normalized, start)) continue;
+      if (otherNumber(match[0])) continue;
+      const before = context + " " + normalized.slice(Math.max(0, start - WINDOW_BEFORE), start);
+      if (
+        otherField(before) ||
+        MONEY_AFTER.test(normalized.slice(end, end + WINDOW_AFTER).toLowerCase())
+      )
+        continue;
       found.push({ start, end, kind: entry.kind });
     }
   }
   return found.sort((left, right) => left.start - right.start);
 }
 
-/* "routingNumber" → "routing number", "employee_ssn" → "employee ssn": a field name as label text. */
-export function labelFromKey(key: string): string {
-  return key
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/[_.]+/g, " ")
-    .toLowerCase()
-    .trim();
+/*
+ * Keep the full span if a shorter known value overlaps a new match.
+ * A tie goes to the known kind, so the vault can reuse its original token.
+ */
+export function findAllIds(text: string, known: ReadonlyArray<KnownId>, context = ""): IdMatch[] {
+  const found = [...findKnownValues(text, known, context), ...findIds(text, context)];
+  found.sort((left, right) => left.start - right.start || right.end - left.end);
+  const spans: IdMatch[] = [];
+  for (const { start, end, kind } of found) {
+    const last = spans.at(-1);
+    if (!last || start >= last.end) spans.push({ start, end, kind, value: text.slice(start, end) });
+    else if (end > last.end) {
+      last.end = end;
+      last.value = text.slice(last.start, end);
+    }
+  }
+  return spans;
 }
 
 /*
@@ -436,24 +488,25 @@ export function labelFromKey(key: string): string {
  * the same token: for text sent to a model that no tool reads back, so no vault
  * is needed (the Ask path, workflows/askTurn).
  */
-export function maskIds(texts: string[]): string[] {
+export function maskIds(texts: string[], contexts: string[] = []): string[] {
+  const known = texts.flatMap((text, index) => findIds(text, contexts[index]));
   const tokens = new Map<string, string>();
   const counts = new Map<IdKind, number>();
   const tokenOf = (match: IdMatch) => {
-    const digits = match.value.replace(/\D/g, "");
-    let token = tokens.get(digits);
+    const key = compact(match.value);
+    let token = tokens.get(key);
     if (!token) {
       const count = (counts.get(match.kind) ?? 0) + 1;
       counts.set(match.kind, count);
       token = `[${match.kind}-${count}]`;
-      tokens.set(digits, token);
+      tokens.set(key, token);
     }
     return token;
   };
-  return texts.map((text) => {
+  return texts.map((text, index) => {
     let out = "";
     let at = 0;
-    for (const match of findIds(text)) {
+    for (const match of findAllIds(text, known, contexts[index])) {
       out += text.slice(at, match.start) + tokenOf(match);
       at = match.end;
     }

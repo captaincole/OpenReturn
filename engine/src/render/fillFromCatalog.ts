@@ -13,7 +13,7 @@ import {
 import { type Catalog, type FieldInventory } from "../catalog.js";
 import { getFormatter } from "../defineForm.js";
 import { formatDollars } from "../money.js";
-import { containsPlaceholder, PlaceholderError, placeholderPaths } from "../placeholders.js";
+import { assertNoPlaceholderValue } from "../placeholders.js";
 import { type AnyFormField, type EvaluatedForm } from "../types.js";
 
 export interface RenderedWidget {
@@ -63,18 +63,9 @@ export async function fillFromCatalog(opts: {
   return { pdfBytes, rendered: ctx.rendered, warnings: ctx.warnings };
 }
 
-/*
- * Never writes an ID token: the federal comb widgets keep only digits, so
- * "[SSN-1]" would print as "1". Checked on the value and on the written text.
- */
-function refusePlaceholder(fieldId: string, value: unknown): void {
-  const paths = placeholderPaths(value, fieldId);
-  if (paths.length > 0) throw new PlaceholderError("fillFromCatalog", paths);
-}
-
 function setText(ctx: WriterCtx, fieldId: string, widgetName: string, value: string): void {
   if (!value) return;
-  if (containsPlaceholder(value)) throw new PlaceholderError("fillFromCatalog", [fieldId]);
+  assertNoPlaceholderValue(value, "fillFromCatalog");
   let field;
   try {
     field = ctx.pdfForm.getField(widgetName);
@@ -208,6 +199,7 @@ function trySetTextWithFallback(field: PDFTextField, value: string): string | nu
   }
   const stripped = value.replace(/[\s\-_.()]/g, "");
   if (stripped !== value) {
+    assertNoPlaceholderValue(stripped, "fillFromCatalog");
     try {
       field.setText(stripped);
       return stripped;
@@ -264,6 +256,7 @@ function fillSelect(
     const opt = inv.options.find((option) => option.value === selected);
     if (!opt) continue;
     if (opt.radioOption && widgetName) {
+      assertNoPlaceholderValue(opt.radioOption, "fillFromCatalog");
       selectRadio(ctx, inv.fieldId, widgetName, opt.radioOption);
       touched = true;
     } else if (opt.pdfWidgetName) {
@@ -293,7 +286,8 @@ function fillByType(
   value: unknown,
   jurisdiction: string,
 ): boolean {
-  refusePlaceholder(inv.fieldId, value);
+  // Check before a federal comb strips a token such as "[SSN-01]" down to "01".
+  assertNoPlaceholderValue(value, "fillFromCatalog");
   // A per-field formatter override bypasses formatDollars and coerceTextValue.
   const override = getFormatter(inv.fieldId);
 

@@ -60,7 +60,7 @@ const SSN_KEYS = new Set([
 ]);
 
 const isBadSsnFact = (fact: z.infer<typeof factInput>) =>
-  SSN_KEYS.has(fact.key) && ssnOf(String(fact.value)) === undefined;
+  SSN_KEYS.has(fact.key) && (typeof fact.value !== "string" || ssnOf(fact.value) === undefined);
 
 export const recordTaxFacts = createTool({
   id: "record-tax-facts",

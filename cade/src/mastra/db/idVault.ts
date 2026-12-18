@@ -1,11 +1,5 @@
 import { PLACEHOLDER_RE, placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
-import {
-  findIds,
-  findKnownValues,
-  labelFromKey,
-  normalizeSeparators,
-  reusable,
-} from "../redact/idMatcher";
+import { findAllIds, isIdField, labelFromKey } from "../redact/idMatcher";
 import { asStr, ensureAppSchema, getAppDb, nowIso, type Scope } from "./appDb";
 
 /*
@@ -30,19 +24,24 @@ export interface VaultEntry {
 /* A token the model passed that this filing's vault does not hold. Tokens are not secret. */
 export class UnknownTokenError extends Error {
   constructor(tokens: string[]) {
+    const examples = tokens.filter((token) => !/\d{4}/.test(token)).join(", ");
     super(
-      `Unknown ID token ${tokens.join(", ")}. Pass a token exactly as it appeared in the conversation; ` +
-        `never make one up. If the number is new, ask the taxpayer to confirm it.`,
+      `Unknown ID token${examples ? " " + examples : ""}. Pass a token exactly as it appeared in the conversation. ` +
+        `Never make one up. If the number is new, ask the taxpayer to confirm it.`,
     );
     this.name = "UnknownTokenError";
   }
 }
 
+/* A stale or mismatched scope cannot read or extend another owner's vault. */
+const OWNED_VAULT = `FROM id_vault v
+  JOIN filing_members m USING (filing_id, user_id)
+  WHERE v.filing_id = ? AND v.user_id = ? AND m.role = 'owner' AND m.revoked_at IS NULL`;
+
 export async function allValues(scope: Scope): Promise<VaultEntry[]> {
   await ensureAppSchema();
   const res = await getAppDb().execute({
-    sql: `SELECT kind, token, value FROM id_vault
-          WHERE filing_id = ? AND user_id = ? ORDER BY created_at, token`,
+    sql: `SELECT kind, token, value ${OWNED_VAULT} ORDER BY v.created_at, token`,
     args: [scope.filingId, scope.userId],
   });
   return res.rows.map((row) => ({
@@ -66,16 +65,19 @@ export async function tokenFor(
   const db = getAppDb();
   const stored = async () =>
     db.execute({
-      sql: `SELECT token FROM id_vault WHERE filing_id = ? AND value = ?`,
-      args: [scope.filingId, value],
+      sql: `SELECT token ${OWNED_VAULT} AND value = ?`,
+      args: [scope.filingId, scope.userId, value],
     });
   const existing = await stored();
   if (existing.rows[0]) return asStr(existing.rows[0].token);
   await db.execute({
     sql: `INSERT OR IGNORE INTO id_vault (filing_id, user_id, kind, token, value, created_at)
-          SELECT ?, ?, ?, '[' || ? || '-' || (COUNT(*) + 1) || ']', ?, ?
-          FROM id_vault WHERE filing_id = ? AND kind = ?`,
-    args: [scope.filingId, scope.userId, kind, kind, value, nowIso(), scope.filingId, kind],
+          SELECT m.filing_id, m.user_id, ?, '[' || ? || '-' ||
+            (SELECT COUNT(*) + 1 FROM id_vault v
+             WHERE v.filing_id = m.filing_id AND v.user_id = m.user_id AND v.kind = ?) || ']', ?, ?
+          FROM filing_members m
+          WHERE m.filing_id = ? AND m.user_id = ? AND m.role = 'owner' AND m.revoked_at IS NULL`,
+    args: [kind, kind, kind, value, nowIso(), scope.filingId, scope.userId],
   });
   const token = asStr((await stored()).rows[0]?.token);
   if (!token) throw new Error(`id_vault: no token stored for a ${kind} value`);
@@ -85,35 +87,56 @@ export async function tokenFor(
 export async function valueFor(scope: Scope, token: string): Promise<string | undefined> {
   await ensureAppSchema();
   const res = await getAppDb().execute({
-    sql: `SELECT value FROM id_vault WHERE filing_id = ? AND user_id = ? AND token = ?`,
+    sql: `SELECT value ${OWNED_VAULT} AND token = ?`,
     args: [scope.filingId, scope.userId, token],
   });
   return res.rows[0] ? asStr(res.rows[0].value) : undefined;
 }
 
 /*
- * Calls `fn` on every string under `value`, with the name of the field that holds
- * it. An array or object in which nothing changed comes back as the same object,
- * so a caller can tell a change by identity.
+ * Map property names too: a fact key may itself contain a TIN. Use the
+ * fact's key as the label for its value, including legacy numeric IDs.
+ * Keep unmodified objects so processors can detect changes by identity.
  */
+function fieldLabel(row: Record<string, unknown>, key: string) {
+  if (key === "value" && typeof row.key === "string") return row.key;
+  if (key === "decision" && typeof row.decisionKey === "string") return row.decisionKey;
+  /* Form 1097-BTC box 2b is an account only when box 2a says so. */
+  if (key === "box2bUniqueIdentifier" && row.box2aCode === "A") return "accountNumber";
+  return key;
+}
+
 async function mapStrings(
   value: unknown,
   fn: (text: string, field: string) => Promise<string> | string,
   field = "",
 ): Promise<unknown> {
   if (typeof value === "string") return fn(value, field);
+  if (typeof value === "number" && isIdField(field)) {
+    const mapped = await fn(String(value), field);
+    return mapped === String(value) ? value : mapped;
+  }
   if (Array.isArray(value)) {
     const items = await Promise.all(value.map((item) => mapStrings(item, fn, field)));
     return items.every((item, index) => item === value[index]) ? value : items;
   }
   if (value !== null && typeof value === "object" && isPlainObject(value)) {
-    const entries = await Promise.all(
-      Object.entries(value).map(
-        async ([key, item]) => [key, item, await mapStrings(item, fn, key)] as const,
-      ),
+    const row = value as Record<string, unknown>;
+    const entries = Object.entries(row);
+    const mapped = await Promise.all(
+      entries.map(async ([key, item]) => {
+        const label = fieldLabel(row, key);
+        return [await fn(key, ""), await mapStrings(item, fn, label)] as const;
+      }),
     );
-    if (entries.every(([, before, after]) => before === after)) return value;
-    return Object.fromEntries(entries.map(([key, , after]) => [key, after]));
+    if (
+      mapped.every(([key, item], index) => key === entries[index][0] && item === entries[index][1])
+    )
+      return value;
+    if (new Set(mapped.map(([key]) => key)).size !== mapped.length) {
+      throw new Error("ID substitution would overwrite a field. Use distinct keys.");
+    }
+    return Object.fromEntries(mapped);
   }
   return value;
 }
@@ -127,7 +150,8 @@ const isPlainObject = (value: object) => {
 export function hasTokens(value: unknown): boolean {
   if (typeof value === "string") return new RegExp(PLACEHOLDER_RE.source).test(value);
   if (Array.isArray(value)) return value.some(hasTokens);
-  if (value !== null && typeof value === "object") return Object.values(value).some(hasTokens);
+  if (value !== null && typeof value === "object")
+    return Object.entries(value).some(([key, item]) => hasTokens(key) || hasTokens(item));
   return false;
 }
 
@@ -153,9 +177,9 @@ export async function resolveDeep<T>(scope: Scope, value: T): Promise<T> {
 
 /* A fact, assumption or decision value that holds a token, or a near copy of one. */
 export class TokenInValueError extends Error {
-  constructor(key: string, paths: string[]) {
+  constructor(paths: string[]) {
     super(
-      `${key}: the value holds an ID token or a near copy of one (at ${paths.join(", ")}). ` +
+      `The record holds an ID token or a near copy of one (at ${paths.join(", ")}). ` +
         `Pass a token exactly as it appeared in the conversation, such as [SSN-1], or the real number.`,
     );
     this.name = "TokenInValueError";
@@ -168,9 +192,17 @@ export class TokenInValueError extends Error {
  * one here was mistyped or made up: refusing the write keeps it out of the
  * filing, where the engine would refuse the whole return.
  */
-export function assertNoTokenValue(key: string, value: unknown): void {
-  const paths = placeholderPaths(value, "value", true);
-  if (paths.length > 0) throw new TokenInValueError(key, paths);
+export function assertNoTokenValue(
+  key: string,
+  value: unknown,
+  supportingFactKeys?: string[],
+): void {
+  const paths = [
+    ...placeholderPaths(key, "key", true),
+    ...placeholderPaths(value, "value", true),
+    ...placeholderPaths(supportingFactKeys, "supportingFactKeys", true),
+  ];
+  if (paths.length > 0) throw new TokenInValueError(paths);
 }
 
 /*
@@ -181,9 +213,6 @@ export interface Tokenizer {
   text(text: string, context?: string): Promise<string>;
   deep<T>(value: T): Promise<T>;
 }
-
-/* A string with no run of six digits, separators taken out, holds nothing to find. */
-const mayHoldId = (text: string) => /\d{6}/.test(normalizeSeparators(text).replace(/[-. ]/g, ""));
 
 export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
   const known: VaultEntry[] = await allValues(scope);
@@ -200,36 +229,29 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
   }
 
   async function text(input: string, context = ""): Promise<string> {
-    if (!mayHoldId(input)) return input;
-    const spans: Array<{ start: number; end: number; token: string }> = [];
-    for (const match of findKnownValues(input, known.filter(reusable))) {
-      const token = await tokenOf(match.kind, input.slice(match.start, match.end));
-      spans.push({ start: match.start, end: match.end, token });
-    }
-    for (const match of findIds(input, context)) {
-      if (spans.some((span) => match.start < span.end && match.end > span.start)) continue;
-      spans.push({
-        start: match.start,
-        end: match.end,
-        token: await tokenOf(match.kind, match.value),
-      });
-    }
-    if (spans.length === 0) return input;
-    spans.sort((left, right) => left.start - right.start);
+    const matches = findAllIds(input, known, context);
+    if (!matches.length) return input;
     let out = "";
     let at = 0;
-    for (const span of spans) {
-      out += input.slice(at, span.start) + span.token;
-      at = span.end;
+    for (const match of matches) {
+      out += input.slice(at, match.start) + (await tokenOf(match.kind, match.value));
+      at = match.end;
     }
     return out + input.slice(at);
   }
 
-  return {
-    text,
-    deep: async <T>(value: T) =>
-      (await mapStrings(value, (each, field) => text(each, labelFromKey(field)))) as T,
-  };
+  async function deep<T>(value: T): Promise<T> {
+    const before = byValue.size;
+    const replace = (each: string, field: string) => text(each, labelFromKey(field));
+    const result = await mapStrings(value, replace);
+    /*
+     * A note may quote a bare number whose label occurs in a sibling field.
+     * On first sight, recheck the original payload with the newly learned IDs.
+     */
+    return (byValue.size === before ? result : await mapStrings(value, replace)) as T;
+  }
+
+  return { text, deep };
 }
 
 export async function tokenizeText(scope: Scope, text: string, context?: string): Promise<string> {

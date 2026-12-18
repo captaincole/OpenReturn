@@ -46,6 +46,15 @@ describe("tokenFor and valueFor", () => {
     expect(await vault.valueFor({ ...mine, userId: "other" }, "[SSN-1]")).toBeUndefined();
   });
 
+  it("refuses both lookup and allocation for someone else's filing", async () => {
+    const wrong = { ...mine, userId: theirs.userId };
+    const before = await vault.allValues(mine);
+    await expect(vault.tokenFor(wrong, "SSN", SSN)).rejects.toThrow(/no token stored/);
+    await expect(vault.tokenFor(wrong, "SSN", "666213456")).rejects.toThrow(/no token stored/);
+    expect(await vault.allValues(wrong)).toEqual([]);
+    expect(await vault.allValues(mine)).toEqual(before);
+  });
+
   it("gives every number taken at once its own token", async () => {
     const scope = { userId: "owner", filingId: mine.filingId };
     const values = ["666200001", "666200002", "666200003", "666200004"];
@@ -79,6 +88,14 @@ describe("tokenizeText and resolveDeep", () => {
       wages: 123456789,
       note: "box 1 is 52,000.00",
     });
+  });
+
+  it("covers a bare number in a note when its label comes later in the same payload", async () => {
+    const row = { note: "Confirmed 00763218", accountNumber: "00763218" };
+    const shown = await vault.tokenizeDeep(mine, row);
+    expect(shown.accountNumber).toMatch(/^\[ACCT-\d+\]$/);
+    expect(shown.note).toBe("Confirmed " + shown.accountNumber);
+    expect(await vault.resolveDeep(mine, shown)).toEqual(row);
   });
 
   it("gives back the same object when nothing changed", async () => {
@@ -118,11 +135,47 @@ describe("fact keys that hold a TIN come back unchanged", () => {
     expect(await vault.resolveDeep(keyed, shown)).toEqual(output);
   });
 
+  it("round-trips dynamic keys and account slugs exactly, including on a cold read", async () => {
+    const key = "payer.tin-666-23-1001.1099nec.ab-0123";
+    const row = { [key]: { accountNumber: "AB-0123", formId: "ab-0123" } };
+    const shown = await vault.tokenizeDeep(keyed, row);
+    expect(JSON.stringify(shown)).not.toMatch(/666|0123/);
+    expect(vault.hasTokens({ [Object.keys(shown)[0]]: true })).toBe(true);
+    expect(await vault.resolveDeep(keyed, shown)).toEqual(row);
+    const token = await vault.tokenFor(keyed, "SSN", "666-23-1001");
+    await expect(vault.resolveDeep(keyed, { [token]: true, "666-23-1001": false })).rejects.toThrow(
+      /overwrite/,
+    );
+    await expect(vault.resolveDeep(keyed, { "[SSN-9999]": false })).rejects.toThrow(
+      vault.UnknownTokenError,
+    );
+  });
+
+  it("covers numeric ID fields without turning wages, years or CUSIPs into IDs", async () => {
+    const row = {
+      facts: [{ key: "identity.ssn", value: 666781234 }],
+      deposit: { routingNumber: 888888888, accountNumber: 4208 },
+      bond: { box2aCode: "A", box2bUniqueIdentifier: "XZ0042" },
+      other: { box2aCode: "C", box2bUniqueIdentifier: "XY0042" },
+      year: 2025,
+      wages: 666781234,
+    };
+    expect(await vault.tokenizeDeep(keyed, row)).toEqual({
+      ...row,
+      facts: [{ key: "identity.ssn", value: expect.stringMatching(/^\[SSN-/) }],
+      deposit: {
+        routingNumber: expect.stringMatching(/^\[RTN-/),
+        accountNumber: expect.stringMatching(/^\[ACCT-/),
+      },
+      bond: { box2aCode: "A", box2bUniqueIdentifier: expect.stringMatching(/^\[ACCT-/) },
+    });
+  });
+
   it("keeps the key's spelling when the number was typed another way first", async () => {
-    expect(await vault.tokenizeText(keyed, "The payer's EIN is 12-3456789")).toMatch(
+    expect(await vault.tokenizeText(keyed, "The payer's EIN is 12-3456701")).toMatch(
       /\[EIN-\d+\]$/,
     );
-    const output = { factKey: "self_employment.nec.tin-123456789.form-1" };
+    const output = { factKey: "self_employment.nec.tin-123456701.form-1" };
     const shown = await vault.tokenizeDeep(keyed, output);
     expect(shown.factKey).toMatch(/^self_employment\.nec\.tin-\[(EIN|TIN)-\d+\]\.form-1$/);
     expect(await vault.resolveDeep(keyed, shown)).toEqual(output);
@@ -154,11 +207,11 @@ describe("known numbers are matched without a label", () => {
 
 describe("assertNoTokenValue", () => {
   it.each(["[SSN-1]", "ACCT-1", "[ACCT-01]", "[acct-1]", "[ACCT 1]", "ACCT_1"])(
-    "refuses %j, naming the key and path only",
+    "refuses %j, naming the position only",
     (token) => {
       expect(() =>
         vault.assertNoTokenValue("refund_deposit.account_1", { accountNumber: token }),
-      ).toThrow(/refund_deposit\.account_1: .*value\.accountNumber/);
+      ).toThrow(/ID token.*value\.fields\[0\]/);
     },
   );
 
@@ -168,6 +221,57 @@ describe("assertNoTokenValue", () => {
       expect(() => vault.assertNoTokenValue("identity.x", value)).not.toThrow();
     },
   );
+});
+
+describe("storage guards", () => {
+  it("rejects token-like keys before any row in a batch is stored", async () => {
+    const facts = await import("../../../../src/mastra/db/taxFacts");
+    const row = {
+      ...theirs,
+      id: crypto.randomUUID(),
+      taxYear: YEAR,
+      category: "identity",
+      key: "identity.ssn",
+      value: SSN,
+    };
+    for (const table of ["tax_facts", "assumptions"] as const) {
+      await expect(
+        facts.recordFacts(
+          theirs,
+          [row, { ...row, id: crypto.randomUUID(), key: "payer.[SSN-01]" }],
+          table,
+        ),
+      ).rejects.toThrow(vault.TokenInValueError);
+      await expect(
+        facts.recordFacts(theirs, [{ ...row, value: { "ACCT-1": true } }], table),
+      ).rejects.toThrow(vault.TokenInValueError);
+      expect(await facts.listFacts(theirs, {}, table)).toEqual([]);
+    }
+    expect(() =>
+      vault.assertNoTokenValue("identity.666-22-1010", { "666-31-8742": "ACCT-1" }),
+    ).toThrow(/^(?!.*666).*ID token/);
+  });
+
+  it("rejects unresolved decision keys and references", async () => {
+    const decisions = await import("../../../../src/mastra/db/aiDecisions");
+    const row = {
+      ...theirs,
+      id: crypto.randomUUID(),
+      taxYear: YEAR,
+      decisionKey: "decisions.status",
+      decision: true,
+      rationale: "confirmed",
+      supportingFactKeys: [],
+      confidence: "high" as const,
+    };
+    await expect(
+      decisions.recordDecision(theirs, { ...row, decisionKey: "decisions.ACCT-1" }),
+    ).rejects.toThrow(vault.TokenInValueError);
+    await expect(
+      decisions.recordDecision(theirs, { ...row, supportingFactKeys: ["payer.[SSN-1]"] }),
+    ).rejects.toThrow(vault.TokenInValueError);
+    expect(await decisions.listDecisions(theirs)).toEqual([]);
+  });
 });
 
 describe("deleting", () => {

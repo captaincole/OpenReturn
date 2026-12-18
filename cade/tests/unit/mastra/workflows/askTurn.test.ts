@@ -75,6 +75,61 @@ describe("askTurn workflow", () => {
     expect(sent).toMatchObject({ question: "Can I claim my mother? Her SSN is [SSN-1]." });
   });
 
+  it("masks bare replies in the question and history and reuses known account tokens", async () => {
+    const sent: unknown[] = [];
+    const prompt = "Which checking account should receive the refund for 2025?";
+    ask = async (input) => {
+      sent.push(input);
+      return {
+        ...answered,
+        jurisdictions: ["federal"],
+        answer: sent.length === 1 ? prompt : "Thanks.",
+      };
+    };
+    vi.stubEnv("REDACT_IDS", "1");
+    try {
+      const { threadId, turnId } = await threads.createAskThread(userId, "Can I get a refund?", [
+        "federal",
+      ]);
+      const start = async (id: string) => {
+        const run = await askTurnWorkflow.createRun({ resourceId: userId });
+        const result = await run.start({ inputData: { userId, threadId, turnId: id } });
+        expect(result.status).toBe("success");
+      };
+      await start(turnId);
+      for (const question of ["87654321", "Use 87654321 this time."]) {
+        const next = await threads.addAskTurn(userId, threadId, question);
+        if ("error" in next) throw new Error(next.error);
+        await start(next.turnId);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(JSON.stringify(sent)).not.toContain("87654321");
+    expect(sent[1]).toMatchObject({ question: "[ACCT-1]" });
+    expect(sent[2]).toEqual({
+      question: "Use [ACCT-1] this time.",
+      history: [
+        { question: "Can I get a refund?", answer: prompt },
+        { question: "[ACCT-1]", answer: "Thanks." },
+      ],
+      jurisdictions: ["federal"],
+    });
+  });
+
+  it("leaves the question unchanged with redaction disabled", async () => {
+    const question = "My SSN is 666-12-3456.";
+    const fake = vi.fn(async () => answered);
+    ask = fake;
+    vi.stubEnv("REDACT_IDS", "0");
+    try {
+      await runTurn(question);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(fake).toHaveBeenCalledWith(expect.objectContaining({ question }));
+  });
+
   it("records the answer on the turn", async () => {
     ask = async () => answered;
     const { result, turn } = await runTurn("Is it deductible?");

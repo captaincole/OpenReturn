@@ -20,16 +20,17 @@ const WHOLE = new RegExp(`^${PLACEHOLDER_RE.source}$`);
 const ANYWHERE = new RegExp(PLACEHOLDER_RE.source);
 
 /*
- * A token or a near copy of one: a kind word with a small number, with or without
- * brackets, any case, joined by a dash, an underscore or a space ("ACCT-1",
- * "[ssn 2]", "[SSN-01]"); or two to five letters, a dash and a small number in
- * brackets ("[BANK-1]"). A real number has more digits, so "EIN 12-3456789" and
- * "Apt 3" pass.
+ * Brackets make a short label such as [BANK-1] suspect. Outside brackets,
+ * a BANK label needs a dash or underscore, so "Bank 1" and full numbers such
+ * as "SSN 666 12 3456" pass. A complete token can have an index of any length.
  */
+const KIND = `(?:${PLACEHOLDER_KINDS.join("|")})`;
+const BARE_LABEL = String.raw`(?:${KIND}\s*(?:[-_]\s*)?|BANK\s*[-_]\s*)`;
 const TOKEN_LIKE = new RegExp(
   [
-    `(?<![A-Za-z0-9])\\[?\\s*(?:${PLACEHOLDER_KINDS.join("|")}|BANK)\\s*[-_ ]?\\s*\\d{1,3}\\s*\\]?(?![A-Za-z0-9-])`,
-    `\\[\\s*[A-Za-z]{2,5}\\s*[-_ ]\\s*\\d{1,3}\\s*\\]`,
+    String.raw`\[\s*${KIND}\s*(?:[-_]\s*)?\d+\s*\]`,
+    String.raw`\[\s*[A-Za-z]{2,5}(?:\s*[-_]\s*|\s+)\d{1,3}\s*\]`,
+    String.raw`(?<![A-Za-z0-9])${BARE_LABEL}\d{1,3}(?![A-Za-z0-9]|[.\s-]+\d)`,
   ].join("|"),
   "i",
 );
@@ -44,28 +45,29 @@ export const containsPlaceholder = (value: unknown): boolean =>
 
 /* A token, or a near copy of one, anywhere in the string. */
 export const looksLikePlaceholder = (value: unknown): boolean =>
-  typeof value === "string" && TOKEN_LIKE.test(value);
+  typeof value === "string" &&
+  (containsPlaceholder(value) || TOKEN_LIKE.test(value.replace(/[\p{Pd}\u2212]/gu, "-")));
 
 /*
- * Each path ("value.employee.ssn", "value.items[2]") under `value` whose string
- * holds a token. `loose` also counts a near copy (looksLikePlaceholder).
+ * A property name can itself hold an ID. Check it and identify it by position
+ * so neither the name nor the surrounding text reaches an error or a log.
  */
 export function placeholderPaths(value: unknown, path = "value", loose = false): string[] {
-  if (typeof value === "string") {
-    return (loose ? looksLikePlaceholder(value) : containsPlaceholder(value)) ? [path] : [];
-  }
+  const matches = loose ? looksLikePlaceholder : containsPlaceholder;
+  if (typeof value === "string") return matches(value) ? [path] : [];
   if (Array.isArray(value)) {
     return value.flatMap((item, index) => placeholderPaths(item, `${path}[${index}]`, loose));
   }
   if (value !== null && typeof value === "object") {
-    return Object.entries(value).flatMap(([key, item]) =>
-      placeholderPaths(item, `${path}.${key}`, loose),
-    );
+    return Object.entries(value).flatMap(([key, item], index) => {
+      const field = `${path}.fields[${index}]`;
+      const paths = placeholderPaths(item, field, loose);
+      return matches(key) ? [`${field}.key`, ...paths] : paths;
+    });
   }
   return [];
 }
 
-/* Names where a token is, never what it stands for or the value around it. */
 export class PlaceholderError extends Error {
   readonly locations: string[];
   constructor(where: string, locations: string[]) {
@@ -78,27 +80,44 @@ export class PlaceholderError extends Error {
   }
 }
 
-interface RowsWithValues {
-  facts: ReadonlyArray<{ key: string; value: unknown }>;
-  assumptions?: ReadonlyArray<{ key: string; value: unknown }>;
-  decisions: ReadonlyArray<{ decisionKey: string; decision: unknown }>;
+/* A binding or formatter can create a token from parts that passed on input. */
+export function assertNoPlaceholderValue(value: unknown, where: string): void {
+  const paths = placeholderPaths(value, "value", true);
+  if (paths.length > 0) throw new PlaceholderError(where, paths);
 }
 
-/*
- * Throws when a fact, assumption or decision value holds a token or a near copy.
- * Pass the current rows only: a newer row with the real number replaces a bad
- * one. Only the values the engine reads are checked: a decision's rationale is
- * the model's own words. The error lists keys and paths only.
- */
+interface ValueRow {
+  key: string;
+  value: unknown;
+}
+
+interface RowsWithValues {
+  facts: ReadonlyArray<ValueRow>;
+  assumptions?: ReadonlyArray<ValueRow>;
+  decisions: ReadonlyArray<{
+    decisionKey: string;
+    decision: unknown;
+    supportingFactKeys?: readonly string[];
+  }>;
+}
+
+function rowPaths(rows: ReadonlyArray<ValueRow>, kind: string): string[] {
+  return rows.flatMap((row, index) => [
+    ...placeholderPaths(row.key, `${kind}[${index}].key`, true),
+    ...placeholderPaths(row.value, `${kind}[${index}].value`, true),
+  ]);
+}
+
+/* Only current rows count. A newer row with the real number replaces a bad one. */
 export function assertNoPlaceholders(rows: RowsWithValues, where = "evaluateScenario"): void {
   const locations = [
-    ...rows.facts.flatMap((row) => placeholderPaths(row.value, `fact ${row.key}`, true)),
-    ...(rows.assumptions ?? []).flatMap((row) =>
-      placeholderPaths(row.value, `assumption ${row.key}`, true),
-    ),
-    ...rows.decisions.flatMap((row) =>
-      placeholderPaths(row.decision, `decision ${row.decisionKey}`, true),
-    ),
+    ...rowPaths(rows.facts, "fact"),
+    ...rowPaths(rows.assumptions ?? [], "assumption"),
+    ...rows.decisions.flatMap((row, index) => [
+      ...placeholderPaths(row.decisionKey, `decision[${index}].decisionKey`, true),
+      ...placeholderPaths(row.decision, `decision[${index}].decision`, true),
+      ...placeholderPaths(row.supportingFactKeys, `decision[${index}].supportingFactKeys`, true),
+    ]),
   ];
   if (locations.length > 0) throw new PlaceholderError(where, locations);
 }

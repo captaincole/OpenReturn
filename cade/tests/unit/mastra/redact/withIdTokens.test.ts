@@ -79,6 +79,29 @@ describe("withIdTokens", () => {
     expect(seen).toEqual([]);
   });
 
+  it("withholds resolved error messages and causes while redaction is on", async () => {
+    const failing = withIdTokens({
+      id: "failing",
+      execute: async ({ ssn }: { ssn: string }) => {
+        throw new Error(`The ID was ${ssn}`, { cause: new Error("bank 77880022") });
+      },
+    });
+    process.env.REDACT_IDS = "1";
+    const execute = failing.execute as (input: unknown, context: unknown) => Promise<unknown>;
+    const call = () => execute({ ssn: "[SSN-1]" }, { requestContext });
+    await expect(call()).rejects.toThrow("The tool failed.");
+    process.env.REDACT_IDS = "0";
+    await expect(call()).rejects.toThrow(SPOUSE_SSN);
+  });
+
+  it("refuses a mismatched filing year before executing", async () => {
+    process.env.REDACT_IDS = "1";
+    await expect(run(withIdTokens(recordSsn), { ssn: "[SSN-1]", year: 2024 })).rejects.toThrow(
+      /filing year/,
+    );
+    expect(seen).toEqual([]);
+  });
+
   it("leaves input and output as they are with REDACT_IDS off", async () => {
     process.env.REDACT_IDS = "0";
     const out = await run(withIdTokens(recordSsn), { ssn: W2_SSN });

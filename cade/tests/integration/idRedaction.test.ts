@@ -59,7 +59,8 @@ const aiDecisions = await import("../../src/mastra/db/aiDecisions");
 const userId = "owner-test";
 const filingId = crypto.randomUUID();
 const scope = { userId, filingId };
-const threadId = crypto.randomUUID();
+const { mainThreadId } = await import("../../src/mastra/threads");
+const threadId = mainThreadId(userId, 2025);
 
 const SPOUSE_SSN = "666-65-4321";
 const ROUTING = "011000015";
@@ -87,6 +88,8 @@ type CallOptions = { prompt: Prompt; tools?: Array<{ name: string }> };
 
 /* Every prompt the model was sent, as JSON. */
 const prompts: string[] = [];
+const conversation = (prompt: Prompt) =>
+  JSON.stringify(prompt.filter((message) => message.role !== "system"));
 
 const textOf = (message: Prompt[number]) =>
   typeof message.content === "string"
@@ -144,6 +147,20 @@ function respond(options: CallOptions) {
   const tokens = said.match(/\[[A-Z]+-\d+\]/g) ?? [];
   const token = (kind: string) => tokens.find((each) => each.startsWith(`[${kind}-`));
 
+  if (said.includes("2024 return")) {
+    if (step > 0) return reply("Saved the prior return.");
+    return callTool(options, "record-tax-facts", {
+      year: 2024,
+      facts: [
+        {
+          key: "identity.ssn",
+          value: token("SSN"),
+          category: "identity",
+          sourceNote: "conversation",
+        },
+      ],
+    });
+  }
   if (said.includes("routing")) {
     if (step > 0) return reply("Saved your spouse's number and the refund account.");
     return callTool(options, "record-tax-facts", {
@@ -197,7 +214,7 @@ function respond(options: CallOptions) {
       decisionKey: "decisions.filing_status",
       decision: "married_filing_jointly",
       /* The spouse's token from an earlier turn, as the model would quote it. */
-      rationale: `The taxpayer is married to the spouse with SSN ${JSON.stringify(prompt).match(/\[SSN-\d+\]/)?.[0] ?? "missing"}, who lived with them all year.`,
+      rationale: `The taxpayer is married to the spouse with SSN ${conversation(prompt).match(/\[SSN-\d+\]/)?.[0] ?? "missing"}, who lived with them all year.`,
       supportingFactKeys: ["identity.spouse.ssn", "refund_deposit.account_1"],
       confidence: "high",
       sourceNote: "conversation",
@@ -250,7 +267,7 @@ const requestContext = () =>
   ]);
 
 const turn = async (text: string) => {
-  const result = await cade.generate(text, {
+  const result = await cade.stream(text, {
     memory: { thread: threadId, resource: userId },
     requestContext: requestContext() as never,
   });
@@ -282,8 +299,18 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     expect(prompts.length).toBeGreaterThan(6);
     for (const value of ID_VALUES) expect(promptsHold(value), `a prompt held ${value}`).toBe(false);
     /* The model was shown the tokens, and they stand for the same numbers every turn. */
-    for (const token of ["[SSN-1]", "[RTN-1]", "[ACCT-1]", "[RTN-2]", "[ACCT-2]"]) {
-      expect(prompts.at(-1)).toContain(token);
+    const known = await vault.allValues(scope);
+    expect(
+      known
+        .filter((entry) => entry.kind === "ACCT")
+        .map((entry) => entry.value)
+        .sort(),
+    ).toEqual([ACCOUNT, CA_ACCOUNT].sort());
+    const last = conversation(JSON.parse(prompts.at(-1)!) as Prompt);
+    for (const value of [SPOUSE_SSN, ROUTING, ACCOUNT, CA_ROUTING, CA_ACCOUNT]) {
+      const entry = known.find((item) => item.value === value);
+      expect(entry).toBeDefined();
+      expect(last).toContain(entry!.token);
     }
   });
 
@@ -300,6 +327,38 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     /* The decision row keeps the real number the token stood for. */
     const [decision] = await aiDecisions.listDecisions(scope, { filingId });
     expect(decision.rationale).toContain(SPOUSE_SSN);
+  });
+
+  it("masks legacy numeric IDs and dynamic keys in a grounding request", async () => {
+    const key = "payer.tin-666-21-8777.1099nec.ab-0712";
+    const details = { [key]: { accountNumber: "AB-0712", ssn: 666487733 } };
+    const record = { ...scope, taxYear: 2025, id: crypto.randomUUID() };
+    await taxFacts.recordFact(scope, {
+      ...record,
+      category: "other",
+      key,
+      value: details,
+      sourceNote: "statement",
+    });
+    await aiDecisions.recordDecision(scope, {
+      ...record,
+      decisionKey: "decisions.status",
+      decision: true,
+      rationale: "confirmed",
+      confidence: "high",
+      supportingFactKeys: [key],
+    });
+    const { reviewDecision } = await import("../../src/mastra/workflows/reviewDecision");
+    const result = await reviewDecision(scope, record.id);
+    expect(result.finalVerdict).toBe("accurate");
+    expect(groundInputs).toHaveLength(2);
+    const sent = JSON.stringify(groundInputs.at(-1));
+    expect(sent).not.toMatch(/666-21-8777|0712|666487733/);
+    const restored = await vault.resolveDeep(scope, groundInputs.at(-1));
+    expect(restored).toMatchObject({
+      decision: { supportingFactKeys: [key] },
+      facts: [{ key, value: { [key]: { accountNumber: "AB-0712", ssn: "666487733" } } }],
+    });
   });
 
   it("stores the real numbers in tax_facts", async () => {
@@ -325,6 +384,104 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     expect(stored).toContain("[SSN-1]");
     for (const value of ID_VALUES)
       expect(stored, `mastra_messages held ${value}`).not.toContain(value);
+  });
+
+  it("keeps legacy history, working memory and filenames safe in the final stream prompt", async () => {
+    const memory = await cade.getMemory();
+    if (!memory) throw new Error("missing Cade memory");
+    await memory.updateWorkingMemory({
+      threadId,
+      resourceId: userId,
+      workingMemory: JSON.stringify({
+        plan: [
+          {
+            id: "confirm",
+            title: "Confirm spouse",
+            status: "todo",
+            note: "Spouse SSN 666-21-3333",
+          },
+        ],
+      }),
+    });
+    const signed = "Historical reasoning 666-43-2145";
+    await memory.saveMessages({
+      messages: [
+        {
+          id: crypto.randomUUID(),
+          createdAt: new Date(),
+          threadId,
+          resourceId: userId,
+          role: "assistant",
+          content: {
+            format: 2,
+            parts: [
+              {
+                type: "reasoning",
+                reasoning: signed,
+                details: [{ type: "text", text: signed, signature: "synthetic" }],
+                providerMetadata: { anthropic: { signature: "synthetic" } },
+              },
+              { type: "text", text: "I recorded 666-54-4321." },
+            ],
+          },
+        },
+      ],
+    });
+    const result = await cade.stream(
+      [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: "Check this statement." },
+            {
+              type: "file",
+              filename: "statement-666-64-2301.pdf",
+              mediaType: "application/pdf",
+              data: "JVBERi0xLjQ=",
+            },
+          ],
+        },
+      ],
+      { memory: { thread: threadId, resource: userId }, requestContext: requestContext() as never },
+    );
+    await result.text;
+    const prompt = prompts.at(-1);
+    expect(prompt).toMatch(/Spouse SSN \[SSN-\d+\]/);
+    expect(prompt).toMatch(/I recorded \[SSN-\d+\]/);
+    expect(prompt).toMatch(/statement-\[SSN-\d+\]\.pdf/);
+    expect(prompt).not.toMatch(/666-(?:21-3333|43-2145|54-4321|64-2301)|Historical reasoning/);
+  });
+
+  it("resolves the same token independently in a second filing on the streaming path", async () => {
+    const prior = { userId, filingId: crypto.randomUUID() };
+    const number = "666-31-7755";
+    await filings.createOwnerFiling({ ...prior, taxYear: 2024 });
+    const result = await cade.stream(`My 2024 return has SSN ${number}.`, {
+      memory: { thread: mainThreadId(userId, 2024), resource: userId },
+      requestContext: requestContext() as never,
+    });
+    expect(await result.text).toContain("Saved");
+    expect(promptsHold(number)).toBe(false);
+    expect(await vault.valueFor(prior, "[SSN-1]")).toBe(number);
+    expect(await vault.valueFor(scope, "[SSN-1]")).toBe(SPOUSE_SSN);
+    expect(await taxFacts.listFacts(prior)).toMatchObject([
+      { key: "identity.ssn", value: number, taxYear: 2024 },
+    ]);
+    expect(await taxFacts.listFacts(scope, { filingId: prior.filingId })).toEqual([]);
+    expect(await taxFacts.listFacts({ ...prior, userId: "other" })).toEqual([]);
+  });
+
+  it("leaves new chat text untouched when redaction is disabled", async () => {
+    const original = "666-39-8521";
+    const before = await vault.allValues(scope);
+    vi.stubEnv("REDACT_IDS", "0");
+    try {
+      await turn("My SSN is " + original);
+      expect(prompts.at(-1)).toContain(original);
+      expect(await vault.allValues(scope)).toEqual(before);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("empties the vault when the user resets their data", async () => {

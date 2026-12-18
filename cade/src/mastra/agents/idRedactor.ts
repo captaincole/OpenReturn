@@ -2,101 +2,152 @@ import type { MastraDBMessage } from "@mastra/core/agent";
 import type {
   ProcessInputArgs,
   ProcessInputStepArgs,
+  ProcessLLMRequestArgs,
   Processor,
-  ProcessorContext,
 } from "@mastra/core/processors";
-import type { RequestContext } from "@mastra/core/request-context";
 import { createTokenizer, type Tokenizer } from "../db/idVault";
 import { redactIds } from "../models";
-import type { CadeRequestContext } from "../server/requestContext";
-import { requireUserContext } from "../tools/core/userContext";
+import { requireProcessorUserContext } from "../tools/core/userContext";
 
 /*
- * The text side of REDACT_IDS: before each model call, every SSN, ITIN, ATIN, EIN,
- * routing or account number in the conversation becomes a token from the filing's
- * vault ([SSN-1]), in the user's words, Cade's replies, tool-call arguments and
- * tool results. It runs at processInputStep too, because thread history replays
- * old messages that never went through processInput. Tools get the real numbers
- * back (redact/withIdTokens.ts). With REDACT_IDS off it does nothing.
+ * Replace ID numbers with this filing's tokens before each model call. Check
+ * incoming messages, replayed history and the final prompt. Mastra adds working
+ * memory, attachment notices and stored tool outputs during prompt conversion,
+ * after processInputStep. Tools resolve tokens in redact/withIdTokens.ts.
  *
- * A user's bare reply ("021000021 / 4455667788") takes its labels from the end of
- * Cade's message before it ("What are your routing and account numbers?").
- *
- * Not covered: a PDF or image part is sent as it is, so a page's own pixels still
- * carry its ID numbers (only its type is logged). System messages (the
- * instructions and working memory) are left as they are. A reasoning part that
- * carries a provider signature is left as it is too: the provider rejects a
- * signed block that was changed.
+ * A bare reply takes its labels from the end of Cade's preceding question.
+ * File names are text. PDF and image data pass through unchanged.
  */
 
-type Part = Record<string, unknown> & { type?: string };
-type ToolInvocation = Record<string, unknown> & { args?: unknown; result?: unknown };
+type Part = Record<string, unknown> & { type?: string; providerOptions?: unknown };
+type Prompt = ProcessLLMRequestArgs["prompt"];
 
-/* Characters of Cade's last message passed as labels for the user's reply. */
 const REPLY_CONTEXT = 200;
 
-const isFilePart = (part: Part) => part.type === "file" || part.type === "image";
-
-/* Signed or redacted thinking: the provider checks it byte for byte on the way back. */
+/* Only inspect visible fields. A signature or an encrypted block is opaque. */
 function isSigned(part: Part): boolean {
   const details = Array.isArray(part.details) ? (part.details as Part[]) : [];
   if (details.some((detail) => detail.type === "redacted" || detail.signature !== undefined)) {
     return true;
   }
-  const metadata = part.providerMetadata as Record<string, Record<string, unknown>> | undefined;
-  return Object.values(metadata ?? {}).some(
-    (each) => each?.signature !== undefined || each?.redactedData !== undefined,
-  );
+  for (const metadata of [part.providerMetadata, part.providerOptions]) {
+    const options = Object.values((metadata ?? {}) as Record<string, Part>);
+    if (
+      options.some(
+        (each) =>
+          each?.signature != null ||
+          each?.redactedData != null ||
+          each?.thoughtSignature != null ||
+          each?.reasoningEncryptedContent != null,
+      )
+    ) {
+      return true;
+    }
+  }
+  return part.signature !== undefined;
 }
 
-/* The part with its ID numbers tokenized, or the same object when nothing changed. */
-async function tokenizePart(part: Part, tokenizer: Tokenizer, context: string): Promise<Part> {
+/* Preserve the original object when nothing changed, including missing optional fields. */
+async function tokenizeFields(part: Part, tokenizer: Tokenizer, fields: string[]): Promise<Part> {
+  let next = part;
+  for (const field of fields) {
+    const value = part[field];
+    if (value === undefined) continue;
+    const replacement = await tokenizer.deep(value instanceof Error ? value.message : value);
+    if (replacement !== value) next = { ...next, [field]: replacement };
+  }
+  return next;
+}
+
+async function tokenizeReasoning(part: Part, tokenizer: Tokenizer): Promise<Part | null> {
+  let next = await tokenizeFields(part, tokenizer, ["text", "reasoning"]);
+  if (Array.isArray(part.details)) {
+    const details = part.details as Part[];
+    const updated = await Promise.all(
+      details.map((detail) => tokenizeFields(detail, tokenizer, ["text"])),
+    );
+    if (updated.some((item, index) => item !== details[index])) {
+      next = { ...next, details: updated };
+    }
+  }
+  /* Providers verify signed blocks byte for byte. Omit a sensitive one as a unit. */
+  return next !== part && isSigned(part) ? null : next;
+}
+
+const tokenizeInvocation = (invocation: Part, tokenizer: Tokenizer) =>
+  tokenizeFields(invocation, tokenizer, [
+    "args",
+    "result",
+    "rawInput",
+    "errorText",
+    "error",
+    "approval",
+  ]);
+
+/* A model-facing tool result may contain both text and image data. */
+async function tokenizeResult(part: Part, tokenizer: Tokenizer): Promise<Part> {
+  const next = await tokenizeFields(part, tokenizer, ["input", "result"]);
+  const output = next.output as Part | undefined;
+  if (output?.type !== "content" || !Array.isArray(output.value)) {
+    return tokenizeFields(next, tokenizer, ["output"]);
+  }
+  const value = await tokenizeParts(output.value, tokenizer, "");
+  return value === output.value ? next : { ...next, output: { ...output, value } };
+}
+
+async function tokenizePart(
+  part: Part,
+  tokenizer: Tokenizer,
+  context: string,
+): Promise<Part | null> {
   switch (part.type) {
     case "text": {
       const text = String(part.text ?? "");
       const next = await tokenizer.text(text, context);
       return next === text ? part : { ...part, text: next };
     }
-    case "reasoning": {
-      if (isSigned(part)) return part;
-      const reasoning = await tokenizer.deep(part.reasoning);
-      const details = await tokenizer.deep(part.details);
-      return reasoning === part.reasoning && details === part.details
-        ? part
-        : { ...part, reasoning, details };
-    }
+    case "file":
+    case "image":
+    case "media":
+    case "source-document":
+      return tokenizeFields(part, tokenizer, [
+        "filename",
+        "name",
+        "title",
+        "mimeType",
+        "mediaType",
+      ]);
+    case "reasoning":
+      return tokenizeReasoning(part, tokenizer);
     case "tool-invocation": {
-      const invocation = part.toolInvocation as ToolInvocation;
+      const invocation = part.toolInvocation as Part;
       const next = await tokenizeInvocation(invocation, tokenizer);
       return next === invocation ? part : { ...part, toolInvocation: next };
     }
+    case "tool-call":
+      return tokenizeFields(part, tokenizer, ["input", "args"]);
+    case "tool-result":
+      return tokenizeResult(part, tokenizer);
+    case "error":
+    case "tool-error":
+      return tokenizeFields(part, tokenizer, ["error", "errorText", "rawInput"]);
     default:
       return part;
   }
 }
 
-async function tokenizeInvocation(
-  invocation: ToolInvocation,
+async function tokenizeParts(
+  parts: Part[],
   tokenizer: Tokenizer,
-): Promise<ToolInvocation> {
-  const next: ToolInvocation = {
-    ...invocation,
-    args: await tokenizer.deep(invocation.args),
-    result: await tokenizer.deep(invocation.result),
-    rawInput: await tokenizer.deep(invocation.rawInput),
-  };
-  if (typeof invocation.errorText === "string") {
-    next.errorText = await tokenizer.text(invocation.errorText);
-  }
-  const fields = ["args", "result", "rawInput", "errorText"] as const;
-  if (fields.every((field) => next[field] === invocation[field])) return invocation;
-  for (const field of fields) if (invocation[field] === undefined) delete next[field];
-  return next;
+  context: string,
+): Promise<Part[]> {
+  const next = await Promise.all(parts.map((part) => tokenizePart(part, tokenizer, context)));
+  if (next.every((part, index) => part === parts[index])) return parts;
+  return next.filter((part) => part !== null);
 }
 
-/* The text of a message's text parts, for the labels of the reply that follows it. */
-const textOf = (message: MastraDBMessage) =>
-  ((message.content?.parts ?? []) as unknown as Part[])
+const textOf = (parts: Part[]) =>
+  parts
     .filter((part) => part.type === "text")
     .map((part) => String(part.text ?? ""))
     .join("\n");
@@ -104,61 +155,72 @@ const textOf = (message: MastraDBMessage) =>
 async function tokenizeMessage(
   message: MastraDBMessage,
   tokenizer: Tokenizer,
-  fileTypes: Set<string>,
   context: string,
 ): Promise<MastraDBMessage> {
-  if (message.role === "system") return message;
   const content = message.content;
-  const parts = (content?.parts ?? []) as unknown as Part[];
-  const nextParts = await Promise.all(
-    parts.map(async (part) => {
-      if (!isFilePart(part)) return tokenizePart(part, tokenizer, context);
-      fileTypes.add(String(part.mimeType ?? part.mediaType ?? part.type));
-      return part;
-    }),
-  );
-  let changed = nextParts.some((part, index) => part !== parts[index]);
+  const parts = (content.parts ?? []) as unknown as Part[];
+  const nextParts = await tokenizeParts(parts, tokenizer, context);
+  let changed = nextParts !== parts;
   const next = { ...content, parts: nextParts } as typeof content;
-  if (typeof content?.content === "string") {
+  if (typeof content.content === "string") {
     next.content = await tokenizer.text(content.content, context);
     changed ||= next.content !== content.content;
   }
-  if (content?.toolInvocations) {
-    const invocations = content.toolInvocations as unknown as ToolInvocation[];
-    const nextInvocations = await Promise.all(
+  /* Dropping a signed part must not cause Mastra to replay its legacy copy. */
+  if (nextParts.length !== parts.length) delete next.reasoning;
+  else if (content.reasoning) {
+    next.reasoning = await tokenizer.text(content.reasoning);
+    changed ||= next.reasoning !== content.reasoning;
+  }
+  if (content.toolInvocations) {
+    const invocations = content.toolInvocations as unknown as Part[];
+    const updated = await Promise.all(
       invocations.map((each) => tokenizeInvocation(each, tokenizer)),
     );
-    next.toolInvocations = nextInvocations as unknown as typeof content.toolInvocations;
-    changed ||= nextInvocations.some((each, index) => each !== invocations[index]);
+    next.toolInvocations = updated as unknown as typeof content.toolInvocations;
+    changed ||= updated.some((each, index) => each !== invocations[index]);
+  }
+  if (content.experimental_attachments) {
+    const files = content.experimental_attachments;
+    const updated = await Promise.all(
+      files.map((file) =>
+        tokenizeFields(file as unknown as Part, tokenizer, ["name", "contentType"]),
+      ),
+    );
+    next.experimental_attachments = updated as unknown as typeof files;
+    changed ||= next.experimental_attachments.some((file, index) => file !== files[index]);
   }
   return changed ? { ...message, content: next } : message;
 }
 
 async function tokenizeMessages(
-  messages: MastraDBMessage[],
-  context: Pick<ProcessorContext, "requestContext" | "agent">,
+  args: ProcessInputArgs | ProcessInputStepArgs,
 ): Promise<MastraDBMessage[] | undefined> {
-  const { scope } = await requireUserContext({
-    requestContext: context.requestContext as RequestContext<CadeRequestContext> | undefined,
-  });
+  const { scope } = await requireProcessorUserContext(args);
   const tokenizer = await createTokenizer(scope);
-  const fileTypes = new Set<string>();
   const out: MastraDBMessage[] = [];
   let lastReply = "";
-  for (const message of messages) {
+  for (const message of args.messages) {
     const labels = message.role === "user" ? lastReply.slice(-REPLY_CONTEXT) : "";
-    out.push(await tokenizeMessage(message, tokenizer, fileTypes, labels));
-    if (message.role === "assistant") lastReply = textOf(message) || lastReply;
+    out.push(await tokenizeMessage(message, tokenizer, labels));
+    if (message.role === "assistant") {
+      lastReply = textOf((message.content.parts ?? []) as unknown as Part[]) || lastReply;
+    }
   }
-  if (fileTypes.size > 0) {
-    context.agent
-      ?.getMastraInstance()
-      ?.getLogger()
-      ?.debug("id-redactor: file parts sent as they are (pages are not masked)", {
-        types: [...fileTypes],
-      });
-  }
-  return out.some((message, index) => message !== messages[index]) ? out : undefined;
+  return out.some((message, index) => message !== args.messages[index]) ? out : undefined;
+}
+
+/*
+ * Mastra copies the original modelOutput into the provider options on both the
+ * tool call and the result. The provider already gets its tokenized output.
+ * Remove this internal metadata after conversion, preserving other providers.
+ */
+function withoutMastraMetadata<T extends { providerOptions?: unknown }>(item: T): T {
+  const options = item.providerOptions as Record<string, unknown> | undefined;
+  if (!options?.mastra) return item;
+  const providerOptions = { ...options };
+  delete providerOptions.mastra;
+  return { ...item, providerOptions };
 }
 
 export class IdRedactor implements Processor {
@@ -167,11 +229,37 @@ export class IdRedactor implements Processor {
 
   async processInput(args: ProcessInputArgs) {
     if (!redactIds()) return args.messages;
-    return (await tokenizeMessages(args.messages, args)) ?? args.messages;
+    return (await tokenizeMessages(args)) ?? args.messages;
   }
 
   async processInputStep(args: ProcessInputStepArgs) {
     if (!redactIds()) return;
-    return await tokenizeMessages(args.messages, args);
+    return await tokenizeMessages(args);
+  }
+
+  /* Mastra calls this with the completed provider prompt, including tagged system messages. */
+  async processLLMRequest(args: ProcessLLMRequestArgs) {
+    if (!redactIds()) return;
+    const { scope } = await requireProcessorUserContext(args);
+    const tokenizer = await createTokenizer(scope);
+    const prompt: Prompt = [];
+    let lastReply = "";
+    for (const entry of args.prompt) {
+      const message = withoutMastraMetadata(entry);
+      if (message.role === "system") {
+        prompt.push({ ...message, content: await tokenizer.text(message.content) });
+        continue;
+      }
+      const labels = message.role === "user" ? lastReply.slice(-REPLY_CONTEXT) : "";
+      const parts = message.content as unknown as Part[];
+      const content = await tokenizeParts(parts.map(withoutMastraMetadata), tokenizer, labels);
+      if (message.role === "assistant") lastReply = textOf(parts) || lastReply;
+      /*
+       * The part walker only replaces text fields or drops parts. The remaining
+       * tool, user and assistant parts keep their original provider types.
+       */
+      if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
+    }
+    return { prompt };
   }
 }

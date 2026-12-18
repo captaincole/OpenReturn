@@ -5,6 +5,7 @@
  */
 
 import { LogLevel, MastraLogger } from "@mastra/core/logger";
+import { redactIds } from "../models";
 
 /* Pino's numeric levels, so records keep the shape log filters expect. */
 const LEVEL_NUM: Record<LogLevel, number> = {
@@ -37,8 +38,10 @@ export class ConsoleLogger extends MastraLogger {
       time: Date.now(),
       level: LEVEL_NUM[level],
       name: this.name,
-      msg: message,
-      ...extractMeta(args),
+      /* Both messages and error metadata can contain pre-redaction arguments. */
+      ...(redactIds()
+        ? { msg: "Details withheld (REDACT_IDS)" }
+        : { msg: message, ...extractMeta(args) }),
     };
     const line = stringify(record);
     if (level === "error") console.error(line);

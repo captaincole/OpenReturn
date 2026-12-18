@@ -121,15 +121,15 @@ function supersede<T>(rows: T[], keyer: (row: T) => string): T[] {
 export function evaluateScenario(inputs: ScenarioInputs): EvaluatedScenario {
   const { filing, authEmail = null } = inputs;
   const facts = supersede(inputs.facts, (fact) => fact.key);
-  const priorYear = resolvePriorYearFacts(facts);
   const assumptions = supersede(inputs.assumptions ?? [], (assumption) => assumption.key);
-  const filled = fillGaps(priorYear.facts, assumptions);
   const decisions = supersede(inputs.decisions, (decision) => decision.decisionKey);
   /*
    * An ID token in place of a number would print or fail a rule without a word
    * (placeholders.ts). Current rows only: a newer row with the real number fixes it.
    */
   assertNoPlaceholders({ facts, assumptions, decisions });
+  const priorYear = resolvePriorYearFacts(facts);
+  const filled = fillGaps(priorYear.facts, assumptions);
   // The forms read foreign-currency income in dollars; a fact that lacks a date waits (incomeInDollars.ts).
   const { waitingForRate } = incomeInDollars(filled.facts);
 

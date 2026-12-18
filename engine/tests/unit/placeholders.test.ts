@@ -1,6 +1,6 @@
 /*
  * The ID token grammar and the engine's refusal of a token (placeholders.ts):
- * a token in place of a number must fail loudly, and the error names keys only.
+ * a token in place of a number must fail loudly, and the error must keep keys private.
  */
 
 import { describe, expect, it } from "vitest";
@@ -14,7 +14,7 @@ import {
   PlaceholderError,
   placeholderPaths,
 } from "../../src/placeholders.js";
-import { loadScenario } from "../scenarios/index.js";
+import { decisionRow, identityFact } from "../helpers/fixtureBuilders.js";
 
 describe("the token grammar", () => {
   it.each([
@@ -55,6 +55,14 @@ describe("the token grammar", () => {
     ["acct 1", true],
     ["[BANK-1]", true],
     ["for [ssn-2] only", true],
+    ["key[SSN-12345]suffix", true],
+    ["key[ssn-0012]suffix", true],
+    ["ACCT–1", true],
+    ["BANK-1", true],
+    ["Bank 1", false],
+    ["SSN 666 12 3456", false],
+    ["SSN 666.12.3456", false],
+    ["SSN 666–12–3456", false],
     ["Apt 3", false],
     ["EIN 12-3456789", false],
     ["acct 4455667788", false],
@@ -68,7 +76,7 @@ describe("the token grammar", () => {
   it("lists the paths of nested tokens", () => {
     expect(
       placeholderPaths({ employee: { ssn: "[SSN-1]", name: "Pat" }, items: ["x", "[EIN-1]"] }),
-    ).toEqual(["value.employee.ssn", "value.items[1]"]);
+    ).toEqual(["value.fields[0].fields[0]", "value.fields[1][1]"]);
   });
 });
 
@@ -84,13 +92,13 @@ describe("assertNoPlaceholders", () => {
     ).not.toThrow();
   });
 
-  it("names the fact, assumption and decision keys, and no value", () => {
+  it("identifies rows and nested fields by position only", () => {
     let error: unknown;
     try {
       assertNoPlaceholders({
         facts: [
           { key: "identity.ssn", value: "[SSN-1]" },
-          { key: "employer.acme", value: { employee: { ssn: "[SSN-1]" }, wages: 1 } },
+          { key: `employer.${SECRET}`, value: { [SECRET]: { ssn: "[SSN-1]" }, wages: 1 } },
           { key: "identity.spouse.ssn", value: SECRET },
         ],
         assumptions: [{ key: "refund_deposit.account_1", value: { routingNumber: "[RTN-1]" } }],
@@ -102,61 +110,69 @@ describe("assertNoPlaceholders", () => {
     expect(error).toBeInstanceOf(PlaceholderError);
     const message = (error as Error).message;
     expect((error as PlaceholderError).locations).toEqual([
-      "fact identity.ssn",
-      "fact employer.acme.employee.ssn",
-      "assumption refund_deposit.account_1.routingNumber",
-      "decision decisions.y.who",
+      "fact[0].value",
+      "fact[1].value.fields[0].fields[0]",
+      "assumption[0].value.fields[0]",
+      "decision[0].decision.fields[0]",
     ]);
     expect(message).not.toContain(SECRET);
     expect(message).not.toContain("666");
   });
 });
 
-describe("evaluateScenario refuses a token in a current row", () => {
-  it("throws before any form is evaluated", async () => {
-    const scenario = await loadScenario("bair");
-    const facts = scenario.facts.map((fact) =>
-      fact.key === "identity.ssn" ? { ...fact, value: "[SSN-1]" } : fact,
+describe("tokens in keys", () => {
+  it("checks nested property names in both modes", () => {
+    const value = [{ "[SSN-12345]": "x", "ACCT-1": "y" }];
+    expect(placeholderPaths(value)).toEqual(["value[0].fields[0].key"]);
+    expect(placeholderPaths(value, "value", true)).toEqual([
+      "value[0].fields[0].key",
+      "value[0].fields[1].key",
+    ]);
+  });
+
+  it("checks fact, assumption, decision and supporting fact keys", () => {
+    const key = "account.ACCT-1";
+    const fact = { key, value: "checking" };
+    expect(() => assertNoPlaceholders({ facts: [fact], decisions: [] })).toThrow(PlaceholderError);
+    expect(() => assertNoPlaceholders({ facts: [], assumptions: [fact], decisions: [] })).toThrow(
+      PlaceholderError,
     );
-    expect(() =>
-      evaluateScenario({
-        filing: { id: "f", taxYear: 2025 },
-        facts,
-        decisions: scenario.decisions,
-      }),
-    ).toThrow(PlaceholderError);
+    const decisions = [{ decisionKey: key, decision: true }];
+    expect(() => assertNoPlaceholders({ facts: [], decisions })).toThrow(PlaceholderError);
+    const linked = [{ decisionKey: "test", decision: true, supportingFactKeys: [key] }];
+    expect(() => assertNoPlaceholders({ facts: [], decisions: linked })).toThrow(PlaceholderError);
+  });
+});
+
+describe("evaluateScenario refuses a token in a current row", () => {
+  const filing = { id: "f", taxYear: 2025 };
+  const ssn = identityFact({ userId: "u", taxYear: 2025, suffix: "ssn", value: "666-12-3456" });
+  const token = { ...ssn, value: "[SSN-1]" };
+  const decisions = [
+    decisionRow({
+      userId: ssn.userId,
+      taxYear: filing.taxYear,
+      key: "decisions.scope.must_file_federal",
+      decision: true,
+      rationale: "Test Form 1040.",
+    }),
+  ];
+
+  it("throws before any form is evaluated", () => {
+    expect(() => evaluateScenario({ filing, facts: [token], decisions })).toThrow(PlaceholderError);
   });
 
-  it("passes when a newer row with the real number replaces the token", async () => {
-    const scenario = await loadScenario("bair");
-    const ssnRow = scenario.facts.find((fact) => fact.key === "identity.ssn")!;
-    /* Rows come newest first: the real number is current, the token is superseded. */
-    const facts = [
-      ssnRow,
-      { ...ssnRow, value: "[SSN-1]" },
-      ...scenario.facts.filter((fact) => fact !== ssnRow),
-    ];
-    expect(() =>
-      evaluateScenario({
-        filing: { id: "f", taxYear: 2025 },
-        facts,
-        decisions: scenario.decisions,
-      }),
-    ).not.toThrow();
+  it("passes when a newer row with the real number replaces the token", () => {
+    // Rows come newest first, so only the first SSN is current.
+    const result = evaluateScenario({ filing, facts: [ssn, token], decisions });
+    expect(result.facts).toEqual([ssn]);
+    const form = result.forms.get("form-1040");
+    const field = form?.fields.find((item) => item.fieldId === "form-1040.header.ssn");
+    expect(field?.result).toMatchObject({ ok: true, value: "666123456" });
   });
 
-  it("refuses a near copy of a token on a refund account", async () => {
-    const scenario = await loadScenario("bair");
-    const facts = [
-      { ...scenario.facts[0], key: "refund_deposit.account_1", value: { accountNumber: "ACCT-1" } },
-      ...scenario.facts,
-    ];
-    expect(() =>
-      evaluateScenario({
-        filing: { id: "f", taxYear: 2025 },
-        facts,
-        decisions: scenario.decisions,
-      }),
-    ).toThrow(PlaceholderError);
+  it("refuses a near copy of a token on a refund account", () => {
+    const facts = [{ ...ssn, key: "refund_deposit.account_1", value: { accountNumber: "ACCT-1" } }];
+    expect(() => evaluateScenario({ filing, facts, decisions })).toThrow(PlaceholderError);
   });
 });

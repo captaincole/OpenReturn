@@ -109,16 +109,125 @@ describe("IdRedactor", () => {
     expect(out[1].content.parts[0]).toEqual({ type: "text", text: "[RTN-2] / [ACCT-1]" });
   });
 
-  it("leaves a signed reasoning part exactly as it is", async () => {
+  it("omits a sensitive signed block and its legacy copy, preserving safe signatures", async () => {
     process.env.REDACT_IDS = "1";
+    const reasoning = "The W-2 shows 666-12-3456.";
     const signed = {
       type: "reasoning",
-      reasoning: "The W-2 shows 666-12-3456.",
-      details: [{ type: "text", text: "The W-2 shows 666-12-3456.", signature: "sig/666123456" }],
+      reasoning,
+      details: [{ type: "text", text: reasoning, signature: "original-signature" }],
     };
-    const messages = [message("r1", "assistant", [signed])];
+    const safe = {
+      type: "reasoning",
+      reasoning: "Confirm the filing year.",
+      providerMetadata: { anthropic: { signature: "keep-exactly" } },
+    };
+    const reply = { type: "text", text: "Thanks." };
+    const original = message("r1", "assistant", [signed, safe, reply]);
+    const messages = [{ ...original, content: { ...original.content, reasoning } }];
     const out = await new IdRedactor().processInputStep({ messages, requestContext } as never);
-    expect(out).toBeUndefined();
+    expect(out?.[0].content.parts).toEqual([safe, reply]);
+    expect(out?.[0].content.reasoning).toBeUndefined();
+    expect(signed.details[0]).toEqual({
+      type: "text",
+      text: reasoning,
+      signature: "original-signature",
+    });
+  });
+
+  it("checks historical errors, their raw tool inputs and legacy attachment names", async () => {
+    process.env.REDACT_IDS = "1";
+    const invocation = {
+      state: "output-error",
+      toolCallId: "c2",
+      toolName: "record-tax-facts",
+      args: { ssn: "666-33-8001" },
+      errorText: "Could not record SSN 666-33-8002",
+      rawInput: { taxpayer: "666-33-8003" },
+      result: { message: "Check SSN 666-33-8004" },
+    };
+    const history = message("error", "assistant", [
+      { type: "tool-invocation", toolInvocation: invocation },
+      { type: "error", error: { name: "Error", message: "SSN 666-33-8005" } },
+    ]);
+    const file = message("file", "user", []);
+    const messages = [
+      history,
+      {
+        ...file,
+        content: {
+          ...file.content,
+          experimental_attachments: [
+            { name: "SSN 666-33-8006.pdf", url: "data:application/pdf;base64,JVBERi0xLjQ=" },
+          ],
+        },
+      },
+    ];
+    const out = await new IdRedactor().processInputStep({ messages, requestContext } as never);
+    expect(sent(out)).not.toContain("666-33-");
+    expect(sent(out)).toContain("Could not record SSN [SSN-");
+    expect(sent(out)).toContain('"name":"SSN [SSN-');
+    expect(sent(out)).toContain("JVBERi0xLjQ=");
+  });
+
+  it("checks the final prompt after working memory, attachment notices and tool outputs are added", async () => {
+    process.env.REDACT_IDS = "1";
+    const data = new Uint8Array([37, 80, 68, 70]);
+    const providerOptions = {
+      mastra: { modelOutput: { type: "text", value: "SSN 666-47-2008" } },
+      anthropic: { cacheControl: { type: "ephemeral" } },
+    };
+    const prompt = [
+      { role: "system", content: "Plan: confirm spouse SSN 666-47-2001" },
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "[Attachment unavailable: SSN 666-47-2002.pdf]" },
+          { type: "file", filename: "SSN 666-47-2003.pdf", mediaType: "application/pdf", data },
+        ],
+      },
+      {
+        role: "assistant",
+        content: [
+          {
+            type: "reasoning",
+            text: "SSN 666-47-2004",
+            providerOptions: { anthropic: { signature: "omit-whole-block" } },
+          },
+          { type: "reasoning", text: "Check SSN 666-47-2005" },
+          {
+            type: "tool-call",
+            toolCallId: "c3",
+            toolName: "record-tax-facts",
+            input: { ssn: "666-47-2006" },
+            providerOptions,
+          },
+        ],
+      },
+      {
+        role: "tool",
+        content: [
+          {
+            type: "tool-result",
+            toolCallId: "c3",
+            toolName: "record-tax-facts",
+            providerOptions,
+            input: { ssn: "666-47-2009" },
+            output: { type: "error-json", value: { note: "Retry SSN 666-47-2007" } },
+          },
+        ],
+      },
+    ];
+    const out = await new IdRedactor().processLLMRequest({ prompt, requestContext } as never);
+    expect(sent(out)).not.toContain("666-47-");
+    expect(sent(out)).not.toContain("omit-whole-block");
+    expect(sent(out)).not.toContain("modelOutput");
+    expect(sent(out)).toContain("ephemeral");
+    expect(sent(out)).toContain("Plan: confirm spouse SSN [SSN-");
+    expect(sent(out)).toContain("Check SSN [SSN-");
+    expect(sent(out)).toContain("Retry SSN [SSN-");
+    expect(out?.prompt[1].content[1]).toMatchObject({ data });
+    expect(sent(prompt)).toContain("666-47-2001");
   });
 
   it("tokenizes an unsigned reasoning part", async () => {
@@ -149,6 +258,7 @@ describe("IdRedactor", () => {
     const messages = history();
     expect(await new IdRedactor().processInputStep({ messages } as never)).toBeUndefined();
     expect(await new IdRedactor().processInput({ messages } as never)).toBe(messages);
+    expect(await new IdRedactor().processLLMRequest({ prompt: [] } as never)).toBeUndefined();
   });
 
   it("fails closed without a user: nothing reaches the model untokenized", async () => {
@@ -156,5 +266,6 @@ describe("IdRedactor", () => {
     await expect(
       new IdRedactor().processInputStep({ messages: history() } as never),
     ).rejects.toThrow();
+    await expect(new IdRedactor().processLLMRequest({ prompt: [] } as never)).rejects.toThrow();
   });
 });

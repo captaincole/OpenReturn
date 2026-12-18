@@ -4,6 +4,7 @@ import { isCatalogFieldId } from "./catalogFieldIds.js";
 import type { MustFileResolution } from "./filingInfo.js";
 import { withGapsOnRead } from "./gapsOnRead.js";
 import { isPendingResult, pendingResult, trackPendingReads } from "./pendingReads.js";
+import { assertNoPlaceholderValue } from "./placeholders.js";
 import {
   blocked,
   ok,
@@ -220,8 +221,9 @@ function evaluateFields(
         if (engineCtx.settling) settledResults.add(result);
         readsByResult.set(result, reads.readIds());
       }
-      fieldResults.set(inv.fieldId, result);
     }
+    if (result.ok) assertNoPlaceholderValue(result.value, "evaluateForm");
+    fieldResults.set(inv.fieldId, result);
     fields.push({
       formFieldKind: `${formId}.${inv.valueType}`,
       fieldId: inv.fieldId,

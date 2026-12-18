@@ -2,6 +2,7 @@ import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
 import { listDecisions, recordDecision, type AIDecision } from "../../db/aiDecisions";
 import type { Scope } from "../../db/appDb";
+import { redactIds } from "../../models";
 import { cadeRequestContextSchema } from "../../server/requestContext";
 import { enqueueReview, retryAfter } from "../../workflows/reviewDecision";
 import { requireUserContext } from "./userContext";
@@ -24,7 +25,12 @@ export async function recordAndReview(scope: Scope, decision: AIDecision) {
     void enqueueReview(scope, decision.id)
       .then((out) => retryAfter(scope, out))
       .catch((err) => {
-        console.error(`[review-decision] background run failed for decision ${decision.id}:`, err);
+        if (redactIds()) console.error("[review-decision] background run failed");
+        else
+          console.error(
+            `[review-decision] background run failed for decision ${decision.id}:`,
+            err,
+          );
       });
   }
 

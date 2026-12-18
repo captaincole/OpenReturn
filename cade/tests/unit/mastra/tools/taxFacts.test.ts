@@ -53,7 +53,7 @@ describe("record-tax-facts", () => {
       context,
     );
 
-  it.each(["###-##-####", "123-45-678", ""])(
+  it.each(["###-##-####", "666-45-678", "", 666124321])(
     "refuses the SSN %j and records nothing",
     async (value) => {
       await expect(recordSsn("identity.ssn", value)).rejects.toThrow(
@@ -66,7 +66,7 @@ describe("record-tax-facts", () => {
     await expect(recordSsn("identity.spouse.ssn", "XXX-XX-1234")).rejects.toThrow(/9 digits/);
   });
 
-  it.each(["123-45-6789", "123456789"])("accepts the SSN %j", async (value) => {
+  it.each(["666-45-6789", "666456789"])("accepts the SSN %j", async (value) => {
     /* Past the SSN check, the next step is the filing lookup (stubbed above). */
     await expect(recordSsn("identity.ssn", value)).rejects.toThrow(/filing lookup reached/);
   });

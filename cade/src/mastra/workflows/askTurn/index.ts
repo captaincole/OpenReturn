@@ -52,15 +52,16 @@ function history(earlier: AskTurn[]): AskHistoryTurn[] {
  */
 function askedOf(question: string, earlier: AskHistoryTurn[]) {
   if (!redactIds()) return { question, history: earlier };
-  const [masked, ...rest] = maskIds([
-    question,
-    ...earlier.flatMap((each) => [each.question, each.answer]),
-  ]);
+  const texts = earlier.flatMap((each) => [each.question, each.answer]);
+  texts.push(question);
+  /* A bare follow-up can answer a bank question in the preceding reply. */
+  const contexts = texts.map((_, index) => (index % 2 ? "" : (texts[index - 1] ?? "")));
+  const masked = maskIds(texts, contexts);
   const history = earlier.map((_, index) => ({
-    question: rest[index * 2],
-    answer: rest[index * 2 + 1],
+    question: masked[index * 2],
+    answer: masked[index * 2 + 1],
   }));
-  return { question: masked, history };
+  return { question: masked[masked.length - 1], history };
 }
 
 const loadStep = createStep({

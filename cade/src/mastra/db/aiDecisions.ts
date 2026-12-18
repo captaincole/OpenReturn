@@ -58,7 +58,7 @@ function rowToDecision(row: Row): AIDecisionRow {
 }
 
 export async function recordDecision(scope: Scope, decision: AIDecision): Promise<void> {
-  assertNoTokenValue(decision.decisionKey, decision.decision);
+  assertNoTokenValue(decision.decisionKey, decision.decision, decision.supportingFactKeys);
   await ensureAppSchema();
   await getAppDb().execute({
     sql: `INSERT INTO ai_decisions
@@ -68,8 +68,8 @@ export async function recordDecision(scope: Scope, decision: AIDecision): Promis
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       decision.id,
-      decision.userId,
-      decision.filingId,
+      scope.userId,
+      scope.filingId,
       decision.taxYear,
       decision.decisionKey,
       JSON.stringify(decision.decision ?? null),
@@ -82,7 +82,6 @@ export async function recordDecision(scope: Scope, decision: AIDecision): Promis
       nowIso(),
     ],
   });
-  void scope;
 }
 
 export interface ListDecisionsOpts {
@@ -98,8 +97,9 @@ export async function listDecisions(
   opts: ListDecisionsOpts = {},
 ): Promise<AIDecisionRow[]> {
   await ensureAppSchema();
-  const conds: string[] = ["filing_id = ?"];
-  const args: InValue[] = [opts.filingId ?? scope.filingId];
+  if (opts.filingId !== undefined && opts.filingId !== scope.filingId) return [];
+  const conds: string[] = ["filing_id = ?", "user_id = ?"];
+  const args: InValue[] = [scope.filingId, scope.userId];
   if (opts.taxYear !== undefined) {
     conds.push("tax_year = ?");
     args.push(opts.taxYear);
@@ -124,8 +124,8 @@ export async function listDecisions(
 export async function getDecisionById(scope: Scope, id: string): Promise<AIDecisionRow | null> {
   await ensureAppSchema();
   const res = await getAppDb().execute({
-    sql: `SELECT * FROM ai_decisions WHERE id = ? AND filing_id = ? LIMIT 1`,
-    args: [id, scope.filingId],
+    sql: `SELECT * FROM ai_decisions WHERE id = ? AND filing_id = ? AND user_id = ? LIMIT 1`,
+    args: [id, scope.filingId, scope.userId],
   });
   return res.rows[0] ? rowToDecision(res.rows[0]) : null;
 }
@@ -141,7 +141,7 @@ export async function setDecisionVerdict(
   await getAppDb().execute({
     sql: `UPDATE ai_decisions
           SET verdict = ?, verdict_reason = ?, verdict_at = ?, authority_citations = ?
-          WHERE id = ? AND filing_id = ?`,
+          WHERE id = ? AND filing_id = ? AND user_id = ?`,
     args: [
       verdict,
       reason,
@@ -149,6 +149,7 @@ export async function setDecisionVerdict(
       citations ? JSON.stringify(citations) : null,
       id,
       scope.filingId,
+      scope.userId,
     ],
   });
 }
