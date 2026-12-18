@@ -5,19 +5,19 @@
  * evaluated.
  */
 
-import { atLeast, numberOrBlank, roundDollars, sum, sumOrBlank } from "../../money.js";
+import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { MIN_NET_EARNINGS } from "./lines.js";
+import {
+  MIN_NET_EARNINGS,
+  SOCIAL_SECURITY_WAGE_BASE,
+  deductibleHalf,
+  medicareTax,
+  remainingWageBase,
+  socialSecurityTax,
+} from "./core.js";
 import type { OptionalMethods } from "./optionalMethods.js";
 
-/* Line 7 (printed): the 2025 social security wage base. */
-export const SOCIAL_SECURITY_WAGE_BASE = 176100;
-/* Line 10: the social security portion of SE tax. */
-const SOCIAL_SECURITY_RATE = 0.124;
-/* Line 11: the Medicare portion of SE tax. */
-const MEDICARE_RATE = 0.029;
-/* Line 13: one-half of SE tax is deductible. */
-const DEDUCTIBLE_SHARE = 0.5;
+export { SOCIAL_SECURITY_WAGE_BASE };
 
 /* What lines 8a to 8c read: the person's W-2s, Form 4137 line 10 and Form 8919 line 10. */
 export interface WageAmounts {
@@ -85,7 +85,7 @@ function wageBaseLines(
     line8b,
     line8c,
     line8d,
-    line9: atLeast(0, SOCIAL_SECURITY_WAGE_BASE - sum(line8d)),
+    line9: remainingWageBase(sum(line8d)),
   };
 }
 
@@ -99,11 +99,8 @@ export function taxLines(
   if (!owesTax(line4c, line5a)) return {};
   const line6 = sum(line4c, line5b);
   const base = wageBaseLines(wages);
-  const line10 =
-    base.line9 === undefined
-      ? undefined
-      : roundDollars(Math.min(line6, base.line9) * SOCIAL_SECURITY_RATE);
-  const line11 = roundDollars(line6 * MEDICARE_RATE);
+  const line10 = base.line9 === undefined ? undefined : socialSecurityTax(line6, base.line9);
+  const line11 = medicareTax(line6);
   const line12 = sum(line10, line11);
   return {
     line6,
@@ -111,7 +108,7 @@ export function taxLines(
     line10,
     line11,
     line12,
-    line13: roundDollars(line12 * DEDUCTIBLE_SHARE),
+    line13: deductibleHalf(line12),
   };
 }
 

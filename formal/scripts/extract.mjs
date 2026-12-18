@@ -21,6 +21,7 @@ const VERIFIED_SOURCES = [
   { source: "engine/src/federal/schedule-a/saltCap.ts", name: "saltCap" },
   { source: "engine/src/worksheets/socialSecurityBenefits.ts", name: "socialSecurityBenefits" },
   { source: "engine/src/federal/8959/lines.ts", name: "form8959Lines" },
+  { source: "engine/src/federal/schedule-se/core.ts", name: "scheduleSeCore" },
 ];
 
 mkdirSync(generatedDir, { recursive: true });
