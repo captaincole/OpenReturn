@@ -1,0 +1,254 @@
+import { describe, expect, it } from "vitest";
+import {
+  abaChecksumValid,
+  findIds,
+  findKnownValues,
+  labelFromKey,
+  maskIds,
+  normalizeSeparators,
+  ssnFamilyKind,
+} from "../../../../src/mastra/redact/idMatcher";
+
+/*
+ * Every test SSN uses area 666: never issued, never a real person, and not 9xx
+ * (which is the ITIN branch). 011000015 and 021000021 are published bank routing
+ * numbers that pass the ABA checksum.
+ */
+
+const kinds = (text: string, context?: string) =>
+  findIds(text, context).map(({ kind, value }) => `${kind}:${value}`);
+
+describe("findIds finds ID numbers", () => {
+  it.each([
+    ["my SSN is 666-12-3456", ["SSN:666-12-3456"]],
+    ["my spouse's social is 666 12 3456", ["SSN:666 12 3456"]],
+    ["666123456", ["SSN:666123456"]],
+    ["Wife: Dana, 666-55-1234, born 1990", ["SSN:666-55-1234"]],
+    ["ssn:666-12-3456.", ["SSN:666-12-3456"]],
+    ["(666-12-3456)", ["SSN:666-12-3456"]],
+    ["ITIN 912-70-1234", ["ITIN:912-70-1234"]],
+    ["912-55-1234", ["ITIN:912-55-1234"]],
+    ["her number is 912-93-1234", ["ATIN:912-93-1234"]],
+    /* 9xx outside the ITIN middles is still covered, as an SSN. */
+    ["912-40-1234", ["SSN:912-40-1234"]],
+    ["employer EIN 12-3456789", ["EIN:12-3456789"]],
+    ["12-3456789", ["EIN:12-3456789"]],
+    ["EIN: 123456789", ["EIN:123456789"]],
+    ["tax id 666121234", ["TIN:666121234"]],
+    ["routing number 011000015", ["RTN:011000015"]],
+    ["direct deposit to ABA 021000021", ["RTN:021000021"]],
+    ["011000015 is my routing number", ["RTN:011000015"]],
+    ["account number 12345678901", ["ACCT:12345678901"]],
+    ["acct: 0001234-5678", ["ACCT:0001234-5678"]],
+    ["checking account 123456789", ["ACCT:123456789"]],
+    ["routing 011000015, account 9876543210", ["RTN:011000015", "ACCT:9876543210"]],
+    ["me 666-12-3456 and my spouse 666-65-4321", ["SSN:666-12-3456", "SSN:666-65-4321"]],
+    /* No label needed: a question with "claim" or "policy" in it is still covered. */
+    ["Can I claim my mother? 666-12-3456", ["SSN:666-12-3456"]],
+    ["Can I claim my mother? 666123456", ["SSN:666123456"]],
+    ["Can I claim him? His number is 666-12-3456", ["SSN:666-12-3456"]],
+    ["I'd like to claim my nephew Sam, 666-12-3456", ["SSN:666-12-3456"]],
+    ["Policy question: my partner 666-12-3456", ["SSN:666-12-3456"]],
+    ["reference: my partner's 666-12-3456", ["SSN:666-12-3456"]],
+    ["for tracking purposes, Jamie's is 666-12-3456", ["SSN:666-12-3456"]],
+    ["about my insurance policy. Also, Mom: 666-12-3456", ["SSN:666-12-3456"]],
+    ["can you check 666-12-3456", ["SSN:666-12-3456"]],
+    /* Bank numbers in the ways people write them. */
+    ["routing 021000021 and checking 000123456789", ["RTN:021000021", "ACCT:000123456789"]],
+    [
+      "Chase routing 021000021, my checking is 123456789012",
+      ["RTN:021000021", "ACCT:123456789012"],
+    ],
+    ["direct deposit 021000021 / 123456789012", ["RTN:021000021", "ACCT:123456789012"]],
+    ["account #12345678", ["ACCT:12345678"]],
+    ["account 1234 5678 9012", ["ACCT:1234 5678 9012"]],
+    ["my savings is 4455667788", ["ACCT:4455667788"]],
+    ["acct no. 4455667788", ["ACCT:4455667788"]],
+    ["4455667788, checking", ["ACCT:4455667788"]],
+    ["My routing is 011000015. Account: 021000021", ["RTN:011000015", "ACCT:021000021"]],
+    ["021000021", ["RTN:021000021"]],
+    /* Separators people paste or type on a phone. */
+    ["SSN 666.12.3456", ["SSN:666.12.3456"]],
+    ["SSN 666\u201312\u20133456", ["SSN:666\u201312\u20133456"]],
+    ["SSN 666\u201412\u20143456", ["SSN:666\u201412\u20143456"]],
+    ["SSN 666\u221212\u22123456", ["SSN:666\u221212\u22123456"]],
+    ["SSN 666\u00a012\u00a03456", ["SSN:666\u00a012\u00a03456"]],
+    ["SSN 666-12 3456", ["SSN:666-12 3456"]],
+    ["SSN 666 - 12 - 3456", ["SSN:666 - 12 - 3456"]],
+    /* Keys that hold a TIN keep their spelling. */
+    ["self_employment.nec.tin-666-12-3456.form-1", ["SSN:666-12-3456"]],
+    ["w2.ein-987654321", ["EIN:987654321"]],
+  ])("%s", (text, expected) => {
+    expect(kinds(text)).toEqual(expected);
+  });
+});
+
+describe("findIds takes a bare reply's label from the question it answers", () => {
+  const ASKED = "What are your routing and account numbers?";
+  it.each([
+    ["021000021 / 4455667788", ASKED, ["RTN:021000021", "ACCT:4455667788"]],
+    ["Sure: 021000021 and 4455667788", ASKED, ["RTN:021000021", "ACCT:4455667788"]],
+    ["000123456789", ASKED, ["ACCT:000123456789"]],
+    ["It's 4455667788", "What's your account number?", ["ACCT:4455667788"]],
+  ])("%s", (text, context, expected) => {
+    expect(kinds(text, context)).toEqual(expected);
+  });
+
+  it("finds no account number without the question", () => {
+    expect(kinds("It's 4455667788")).toEqual([]);
+  });
+});
+
+describe("findIds leaves non-IDs alone", () => {
+  it.each([
+    ["masked SSN", "SSN ***-**-1234"],
+    ["masked SSN with X", "SSN XXX-XX-1234"],
+    ["last four only", "the last four are 3456"],
+    ["money with comma", "wages of 123,456,789"],
+    ["money with decimals", "$123456789.00 in box 1"],
+    ["dollar sign", "$666123456"],
+    ["decimal", "0.666123456"],
+    ["ZIP+4", "Oakland, CA 94606-1234"],
+    ["ZIP+4 without dash", "Oakland, CA 946061234"],
+    ["zip label", "zip 946061234"],
+    ["date", "born 1990-01-15"],
+    ["slash date", "on 01/15/1990"],
+    ["phone dashed", "call 415-555-1234"],
+    ["phone dotted", "call 415.555.1234"],
+    ["phone parens", "call (415) 555-1234"],
+    ["short number", "box 12 code D 12345"],
+    ["SSA-invalid area 000", "SSN 000-12-3456"],
+    ["SSA-invalid group 00", "SSN 666-00-3456"],
+    ["SSA-invalid serial 0000", "SSN 666-12-0000"],
+    ["account label on a year", "account opened 2024"],
+    ["ten digits", "1234567890"],
+    ["uuid", "id 3f2a6661-2345-6789-abcd-123456789012"],
+    ["fact key with no label", "employer.acme-666123456"],
+    ["amount into an account", "I put 150000 into my retirement account"],
+    ["account balance", "my 401k account balance is 250000"],
+    ["amount after an account", "Box 1 of the 1099-INT for account 4455 shows 150000"],
+    ["dollars after", "the account holds 250000 dollars"],
+    ["USD after", "the account holds 250000 USD"],
+    ["dollar sign and a space", "$ 123456789"],
+    ["USD before", "USD 123456789"],
+  ])("%s", (_name, text) => {
+    expect(findIds(text)).toEqual([]);
+  });
+});
+
+describe("a negative label right before the number", () => {
+  it.each([
+    ["order number", "Order 666-12-3456 shipped"],
+    ["order hash", "Order #666-12-3456"],
+    ["reference", "ref: 666123456"],
+    ["transaction", "transaction 666-12-3456 cleared"],
+    ["policy", "policy number 666-12-3456"],
+    ["invoice", "invoice 666123456 is due"],
+    ["confirmation", "your confirmation is 666-12-3456"],
+    ["check number", "check number 666123456"],
+    ["case number", "case number 666-12-3456"],
+    ["claim number", "Claim no. 666-12-3456"],
+    ["embedded in a token", "TXN-666-12-3456"],
+    ["hash prefix", "item #666123456"],
+    ["trailing suffix", "666-12-3456-01"],
+    ["path segment", "orders/666123456"],
+  ])("skips %s", (_name, text) => {
+    expect(findIds(text)).toEqual([]);
+  });
+
+  it.each([
+    ["positive label beats a negative one", "Order for my SSN 666-12-3456", "SSN:666-12-3456"],
+    ["positive label before a negative one", "SSN on the policy: 666-12-3456", "SSN:666-12-3456"],
+    ["spouse beats reference", "spouse ref 666-12-3456", "SSN:666-12-3456"],
+    ["positive label beats a hash", "SSN #666123456", "SSN:666123456"],
+    ["a key that names the TIN", "tin-666123456", "TIN:666123456"],
+    /* A routing label with a bad checksum: still nine digits, covered (over-redaction is fine). */
+    ["a routing label with a bad checksum", "routing 666123456", "SSN:666123456"],
+  ])("keeps it when %s", (_name, text, expected) => {
+    expect(kinds(text)).toEqual([expected]);
+  });
+
+  it("does not count from further back", () => {
+    expect(kinds("order 12 is late, and my mother is 666-12-3456")).toEqual(["SSN:666-12-3456"]);
+  });
+});
+
+describe("findIds with a field name as context", () => {
+  it.each([
+    ["routing number", "011000015", ["RTN:011000015"]],
+    ["account number", "12345678", ["ACCT:12345678"]],
+    ["employee ssn", "666123456", ["SSN:666123456"]],
+    ["employer ein", "123456789", ["EIN:123456789"]],
+    ["order id", "666123456", []],
+  ])("%s: %s", (context, text, expected) => {
+    expect(kinds(text, context)).toEqual(expected);
+  });
+
+  it("reports offsets in the text, not the context", () => {
+    expect(findIds("x 666123456", "ssn")[0]).toMatchObject({ start: 2, end: 11 });
+  });
+});
+
+describe("helpers", () => {
+  it.each([
+    ["666123456", "SSN"],
+    ["912501234", "ITIN"],
+    ["912651234", "ITIN"],
+    ["912701234", "ITIN"],
+    ["912881234", "ITIN"],
+    ["912901234", "ITIN"],
+    ["912921234", "ITIN"],
+    ["912931234", "ATIN"],
+    ["912941234", "ITIN"],
+    ["912991234", "ITIN"],
+    ["912491234", "SSN"],
+    ["912891234", "SSN"],
+  ])("ssnFamilyKind(%s) is %s", (digits, kind) => {
+    expect(ssnFamilyKind(digits)).toBe(kind);
+  });
+
+  it("checks the ABA checksum", () => {
+    expect(abaChecksumValid("011000015")).toBe(true);
+    expect(abaChecksumValid("021000021")).toBe(true);
+    expect(abaChecksumValid("011000016")).toBe(false);
+    expect(abaChecksumValid("01100001")).toBe(false);
+  });
+
+  it("maps separator and digit look-alikes one character for one", () => {
+    const pasted = "666\u201312\u00a03456 \uff16";
+    expect(normalizeSeparators(pasted)).toBe("666-12 3456 6");
+    expect(normalizeSeparators(pasted)).toHaveLength(pasted.length);
+  });
+
+  it("turns a field name into label words", () => {
+    expect(labelFromKey("routingNumber")).toBe("routing number");
+    expect(labelFromKey("employee_ssn")).toBe("employee ssn");
+    expect(labelFromKey("identity.spouse.ssn")).toBe("identity spouse ssn");
+  });
+
+  it("finds a known value written with or without separators", () => {
+    const known = [{ kind: "SSN" as const, value: "666-12-3456" }];
+    expect(
+      findKnownValues("a 666-12-3456 b 666123456 c 666 12 3456 d 666\u201312\u20133456", known),
+    ).toHaveLength(4);
+    expect(findKnownValues("x6661234567", known)).toEqual([]);
+  });
+
+  it("reuses only tax IDs and account numbers of six digits or more", () => {
+    const known = [
+      { kind: "ACCT" as const, value: "4455" },
+      { kind: "RTN" as const, value: "021000021" },
+      { kind: "ACCT" as const, value: "44556677" },
+    ];
+    expect(findKnownValues("4455, 021000021 and 44556677", known)).toEqual([
+      { start: 20, end: 28, kind: "ACCT" },
+    ]);
+  });
+
+  it("masks ID numbers without a vault, the same number the same token", () => {
+    expect(maskIds(["my SSN 666-12-3456", "again: 666123456, spouse 666-65-4321"])).toEqual([
+      "my SSN [SSN-1]",
+      "again: [SSN-1], spouse [SSN-2]",
+    ]);
+  });
+});

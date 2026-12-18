@@ -236,6 +236,20 @@ const APP_SCHEMA_DDL: string[] = [
            duration_ms         INTEGER
          )`,
   `CREATE INDEX IF NOT EXISTS idx_prior_year_runs_filing ON prior_year_ingest_runs(filing_id, started_at)`,
+  /*
+   * REDACT_IDS: each ID number the model saw as a token ([SSN-1]) and its real value
+   * as written (idVault.ts). Plaintext like tax_facts. One token per value in a filing.
+   */
+  `CREATE TABLE IF NOT EXISTS id_vault (
+           filing_id  TEXT NOT NULL REFERENCES filings(id) ON DELETE CASCADE,
+           user_id    TEXT NOT NULL,
+           kind       TEXT NOT NULL CHECK (kind IN ('SSN','ITIN','ATIN','EIN','TIN','RTN','ACCT')),
+           token      TEXT NOT NULL,
+           value      TEXT NOT NULL,
+           created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+           UNIQUE (filing_id, value),
+           UNIQUE (filing_id, token)
+         )`,
 ];
 
 export function ensureAppSchema(): Promise<void> {

@@ -34,6 +34,7 @@ const rules = `## Rules
 - Pass the \`taxYear\` from \`get-deductions\` as \`year\` to the record tools.
 - One step at a time, in plain words. Name a form or a line only when it helps the taxpayer find a number.
 - Ask for a document only when the return needs it. A typed, exact amount is enough for everything but the Form 1098.
-- When the taxpayer names an expense that might count, at any step, record it with \`record-named-expenses\`. An expense that might count and that no item covers is \`not_sure\`: say that you passed it to the CPA. Never put its amount on an item.`;
+- When the taxpayer names an expense that might count, at any step, record it with \`record-named-expenses\`. An expense that might count and that no item covers is \`not_sure\`: say that you passed it to the CPA. Never put its amount on an item.
+- A token like \`[SSN-1]\` or \`[ACCT-1]\` stands for a real number on file: pass it to tools exactly as written, and never show a token to the taxpayer.`;
 
 export const cadeDeductionsInstructions = [role, turn, steps, rules].join("\n\n");

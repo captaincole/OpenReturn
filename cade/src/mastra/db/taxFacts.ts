@@ -9,6 +9,7 @@ import {
   nowIso,
   type Scope,
 } from "./appDb";
+import { assertNoTokenValue } from "./idVault";
 
 /* Explicit Scope everywhere: reads filter on filing_id, writes stamp user_id and filing_id. */
 
@@ -43,6 +44,8 @@ function rowToFact(row: Row): TaxFactRow {
 export type FactTable = "tax_facts" | "assumptions";
 
 function insertFact(fact: TaxFact, table: FactTable = "tax_facts") {
+  /* A token left in a value would stop every later evaluation of the filing (idVault.ts). */
+  assertNoTokenValue(fact.key, fact.value);
   return {
     sql: `INSERT INTO ${table}
             (id, user_id, filing_id, tax_year, category, fact_key, fact_value, source_note, created_at)

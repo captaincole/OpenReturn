@@ -9,6 +9,7 @@ import type { RequestContext } from "@mastra/core/request-context";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { cadeDeductionsInstructions } from "../../src/mastra/agents/cadeDeductions.instructions";
+import { IdRedactor } from "../../src/mastra/agents/idRedactor";
 import { listDecisions } from "../../src/mastra/db/aiDecisions";
 import type { Scope } from "../../src/mastra/db/appDb";
 import { listAssumptions } from "../../src/mastra/db/assumptions";
@@ -49,6 +50,8 @@ function agentFor(model: EvalModel): Agent {
     name: "Cade",
     instructions: cadeDeductionsInstructions,
     model: modelFor("cade"),
+    /* As in production: the tools are wrapped, so the ID redactor runs too (REDACT_IDS). */
+    inputProcessors: [new IdRedactor()],
     tools: deductionsTools,
   });
 }

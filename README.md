@@ -58,6 +58,7 @@ Provisionally, Yes! We are still validating our results, but we have a 100% comp
 ## Before you use this — read honestly
 
 - **Your tax data goes to your model.** Every conversation turn and every background check sends your tax facts to the model you configured. A local model or your own private infrastructure keeps the data with you; a cloud API (Anthropic, OpenAI) does not.
+- **ID numbers can stay local.** `REDACT_IDS=1` (opt-in) shows the model tokens like `[SSN-1]` in place of SSNs and bank numbers typed in chat or read by a tool; the real numbers stay in a local table. Document pages still go to the model as they are.
 - **This is not tax advice.** OpenReturn is in beta and produces *drafts*. Have a CPA check the work.
 - **Coverage is narrow** — see [what OpenReturn supports](docs/testing-with-your-return.md#what-openreturn-supports). Outside it, Cade says "we don't handle that yet" rather than guess.
 

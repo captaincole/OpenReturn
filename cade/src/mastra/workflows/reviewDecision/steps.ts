@@ -2,6 +2,7 @@ import { createStep } from "@mastra/core/workflows";
 import { CanonToolError, groundCanon } from "../../canon/client";
 import { ALL_JURISDICTIONS } from "../../canon/jurisdictions";
 import { getDecisionById, setDecisionVerdict } from "../../db/aiDecisions";
+import { createTokenizer } from "../../db/idVault";
 import {
   completeReviewRun,
   insertReviewRun,
@@ -9,6 +10,7 @@ import {
   setDecisionLatestRunId,
 } from "../../db/reviewRuns";
 import { listFactsByKeys, noteQuestion } from "../../db/taxFacts";
+import { redactIds } from "../../models";
 import { noteConflictQuestion } from "./conflictQuestion";
 import { decisionJurisdictions } from "./jurisdictions";
 import {
@@ -20,6 +22,28 @@ import {
 } from "./schemas";
 
 type Scope = { userId: string; filingId: string };
+
+/* What Canon's judges are shown of the decision and its supporting facts. */
+const shownOf = (
+  decision: NonNullable<Awaited<ReturnType<typeof getDecisionById>>>,
+  facts: Awaited<ReturnType<typeof listFactsByKeys>>,
+): Pick<ReviewCarrier, "decision" | "facts"> => ({
+  decision: {
+    taxYear: decision.taxYear,
+    decisionKey: decision.decisionKey,
+    decision: decision.decision,
+    rationale: decision.rationale,
+    confidence: decision.confidence,
+    dissentingConsiderations: decision.dissentingConsiderations,
+    supportingFactKeys: decision.supportingFactKeys,
+  },
+  facts: facts.map((fact) => ({
+    key: fact.key,
+    category: fact.category,
+    value: fact.value,
+    sourceNote: fact.sourceNote,
+  })),
+});
 
 export const initStep = createStep({
   id: "init",
@@ -40,25 +64,16 @@ export const initStep = createStep({
     const facts = await listFactsByKeys(scope, decision.taxYear, decision.supportingFactKeys);
     /* Code picks the libraries from the decision key; the model never names one. */
     const searched = decisionJurisdictions(decision.decisionKey, decision.taxYear);
+    const shown = shownOf(decision, facts);
     const carrier: ReviewCarrier = {
       ...inputData,
       reviewRunId,
       decisionKey: decision.decisionKey,
-      decision: {
-        taxYear: decision.taxYear,
-        decisionKey: decision.decisionKey,
-        decision: decision.decision,
-        rationale: decision.rationale,
-        confidence: decision.confidence,
-        dissentingConsiderations: decision.dissentingConsiderations,
-        supportingFactKeys: decision.supportingFactKeys,
-      },
-      facts: facts.map((fact) => ({
-        key: fact.key,
-        category: fact.category,
-        value: fact.value,
-        sourceNote: fact.sourceNote,
-      })),
+      /*
+       * Canon's judges run on a hosted model too: with REDACT_IDS on they get the
+       * same tokens Cade's model sees, in the fact values, the rationale and the notes.
+       */
+      ...(redactIds() ? await (await createTokenizer(scope)).deep(shown) : shown),
       jurisdictions: searched.jurisdictions,
     };
 

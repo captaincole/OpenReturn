@@ -10,6 +10,8 @@ import {
   setAskTurnStage,
   type AskTurn,
 } from "../../db/askThreads";
+import { redactIds } from "../../models";
+import { maskIds } from "../../redact/idMatcher";
 
 /* load → answer. A throw ends the run; onError marks the turn failed so the page never waits. */
 
@@ -43,6 +45,24 @@ function history(earlier: AskTurn[]): AskHistoryTurn[] {
     .map((turn) => ({ question: turn.question, answer: turn.answer ?? "" }));
 }
 
+/*
+ * With REDACT_IDS on, Canon's hosted judge gets the question and history with each
+ * ID number as a token ([SSN-1]). An Ask thread has no filing, so the tokens are
+ * numbered for this call alone; the answer never needs the real number.
+ */
+function askedOf(question: string, earlier: AskHistoryTurn[]) {
+  if (!redactIds()) return { question, history: earlier };
+  const [masked, ...rest] = maskIds([
+    question,
+    ...earlier.flatMap((each) => [each.question, each.answer]),
+  ]);
+  const history = earlier.map((_, index) => ({
+    question: rest[index * 2],
+    answer: rest[index * 2 + 1],
+  }));
+  return { question: masked, history };
+}
+
 const loadStep = createStep({
   id: "load",
   inputSchema: askTurnInputSchema,
@@ -69,8 +89,7 @@ const answerStep = createStep({
   outputSchema: askTurnOutputSchema,
   execute: async ({ inputData: turn }) => {
     const result = await askCanon({
-      question: turn.question,
-      history: turn.history,
+      ...askedOf(turn.question, turn.history),
       jurisdictions: turn.jurisdictions,
     });
     const durationMs = Date.now() - turn.started;

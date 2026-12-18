@@ -1,0 +1,49 @@
+import { createTokenizer, hasTokens, resolveDeep } from "../db/idVault";
+import { redactIds } from "../models";
+import { requireUserContext } from "../tools/core/userContext";
+
+/*
+ * The tool side of REDACT_IDS. The model only ever has tokens ([SSN-1]), so before
+ * a tool's body runs, every token in its input becomes the exact text it replaced,
+ * from the filing's vault: a fact gets the digits, and a key built from a TIN is
+ * the key the tool wrote. After it runs, with REDACT_IDS on, every ID number in
+ * its output becomes a token again.
+ *
+ * Tokens are resolved whether or not REDACT_IDS is on now: a thread from a time
+ * it was on still holds them, and a token must never be stored as a value.
+ *
+ * Mastra checks the input against the tool's schema before this runs, so the
+ * schema sees the token, not the number. An ID field in a tool's input schema
+ * must accept the token form: a plain string, with no digit pattern or length.
+ *
+ * The wrapper is a copy of the tool with the same prototype, id, description and
+ * schemas, so load_tool (ToolSearchProcessor) and the agent see the same tool.
+ */
+
+type Execute = (input: unknown, context?: unknown) => Promise<unknown>;
+/* Any tool: the execute of a Mastra tool takes its own input type. */
+type Executable = { id: string; execute?: (...args: never[]) => unknown };
+
+export function withIdTokens<T extends Executable>(tool: T): T {
+  const execute = tool.execute as Execute | undefined;
+  if (!execute) return tool;
+  const wrapped = Object.assign(Object.create(Object.getPrototypeOf(tool)) as T, tool);
+  (wrapped as unknown as { execute: Execute }).execute = async (
+    input: unknown,
+    context?: unknown,
+  ) => {
+    const redact = redactIds();
+    if (!redact && !hasTokens(input)) return execute.call(tool, input, context);
+    const { scope } = await requireUserContext(context as Parameters<typeof requireUserContext>[0]);
+    const output = await execute.call(tool, await resolveDeep(scope, input), context);
+    return redact ? (await createTokenizer(scope)).deep(output) : output;
+  };
+  return wrapped;
+}
+
+/* The same wrapper over every tool of a registry, keeping its keys. */
+export function withIdTokensAll<R extends Record<string, Executable>>(tools: R): R {
+  return Object.fromEntries(
+    Object.entries(tools).map(([name, tool]) => [name, withIdTokens(tool)]),
+  ) as R;
+}

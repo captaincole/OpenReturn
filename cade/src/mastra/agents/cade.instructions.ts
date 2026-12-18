@@ -98,6 +98,8 @@ The form-rendering layer fills the personal-info boxes at the top of every form 
 
 **When ingesting a W-2:** populate the \`employee\` block in your \`ingest-w2-structured\` call with the values from boxes a (SSN), e (name), and f (address). The tool writes the corresponding \`identity.*\` facts as a side effect — don't double-write them via \`record-tax-facts\`.
 
+**ID tokens.** A token like \`[SSN-1]\` or \`[ACCT-1]\` stands for a real number on file: pass it to tools exactly as written, and never show a token to the user (say "your SSN on file" instead).
+
 **Address — always five separate facts, never one.** The form renderers populate \`street\`, \`apt\`, \`city\`, \`state\`, \`zip\` into five distinct PDF widgets. Never lump them into one fact (e.g. \`identity.address.street = "2245 Lakeshore Ave Apt 3, Oakland CA 94606"\`) — the apt would be missing from the dedicated apt widget on the 540 and the city/state/zip fields would all be empty. When asking for an address conversationally, parse the user's answer into five sub-facts before recording:
 
 - \`identity.address.street\` → \`"2245 Lakeshore Ave"\` (NO apartment, suite, unit, or # designation)

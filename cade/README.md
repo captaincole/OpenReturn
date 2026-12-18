@@ -49,6 +49,7 @@ Cade needs Canon (`npm run dev:canon`) to ground decisions and answer questions.
 | `CANON_URL` | Where Canon is (default `http://127.0.0.1:4112`) |
 | `CANON_TIMEOUT_MS` | The cap on one call to Canon (default 5 minutes) |
 | `DECISION_REVIEW` | `off` skips grounding; the verdict stays `pending` |
+| `REDACT_IDS` | `1` shows the model tokens like `[SSN-1]` in place of SSNs, ITINs, EINs and bank numbers in chat, tool results and grounding reviews; tools get the real numbers. Off by default. PDF and image pages are not masked |
 | `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files |
 | `AGENT_API_TOKEN` | Gates the port when it is reachable beyond localhost. With it, Cade believes the web app's `x-openreturn-user-id` header; an instance with more than one user needs it |
 
@@ -62,6 +63,7 @@ cade/
 │   ├── skills/       the rules for each document type and topic, loaded when one comes up
 │   ├── tools/        core/ (facts, assumptions, decisions, case state, generate-tax-documents), ingest/ (document readers), entities/ (record-business, record-rental, …), deductions/
 │   ├── workflows/    reviewDecision (grounding through Canon), askTurn (Ask The Tax Code threads)
+│   ├── redact/       REDACT_IDS: the ID-number matcher and the tool wrapper that swaps tokens for real numbers
 │   ├── canon/        client.ts: the MCP client, Cade's only path to Canon
 │   ├── db/           app.db: facts, assumptions, decisions, filings, Ask threads, review runs; the document store
 │   ├── server/       /app routes, the user middleware, storage, the console logger

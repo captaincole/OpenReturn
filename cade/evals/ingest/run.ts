@@ -8,6 +8,7 @@ import { extractTrajectory } from "@mastra/core/evals";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ingestingDocuments } from "../../src/mastra/agents/cade.instructions";
+import { IdRedactor } from "../../src/mastra/agents/idRedactor";
 import { PdfAttachmentRasterizer } from "../../src/mastra/agents/pdfAttachments";
 import { listFacts } from "../../src/mastra/db/taxFacts";
 import { modelFor } from "../../src/mastra/models";
@@ -47,7 +48,8 @@ function agentFor(model: EvalModel): Agent {
     model: modelFor("cade"),
     /* The skills and the tool loading Cade has, so the eval reads a document the way he does. */
     skills: topicSkillList,
-    inputProcessors: [new PdfAttachmentRasterizer(), ingestToolLoader()],
+    /* The production order: the ingest tools are wrapped, so the ID redactor runs too (REDACT_IDS). */
+    inputProcessors: [new PdfAttachmentRasterizer(), new IdRedactor(), ingestToolLoader()],
   });
 }
 

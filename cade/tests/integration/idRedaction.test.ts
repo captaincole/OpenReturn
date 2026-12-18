@@ -1,0 +1,335 @@
+import { RequestContext } from "@mastra/core/request-context";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import type { CadeRequestContext } from "../../src/mastra/server/requestContext";
+
+/*
+ * REDACT_IDS end to end: Cade's real agent, processors, tools and databases, with a
+ * scripted model that records every prompt it is sent. The user types a spouse's
+ * SSN, a routing number and an account number, answers Cade's question with a bare
+ * routing and account number, and Cade records a decision whose grounding review
+ * runs (DECISION_REVIEW on). A tool ingests a W-2 with the taxpayer's SSN. No
+ * prompt, and nothing sent to Canon's judges, may hold a number the vault keeps;
+ * tax_facts must hold the real numbers. Test SSNs use area 666, never issued.
+ */
+
+const dir = mkdtempSync(path.join(tmpdir(), "openreturn-id-redaction-test-"));
+process.env.APP_DB_PATH = path.join(dir, "app.db");
+process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
+delete process.env.DECISION_REVIEW;
+/* A hosted model name: the scripted model replaces it before any call. */
+process.env.CADE_MODEL = "anthropic/claude-sonnet-4-6";
+delete process.env.CADE_MODEL_URL;
+process.env.REDACT_IDS = "1";
+
+/*
+ * Canon's grounding, recorded: everything Canon's judges would put in their
+ * prompts comes from this input (decision, rationale, fact values, notes).
+ */
+const groundInputs: unknown[] = [];
+vi.mock("../../src/mastra/canon/client", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../../src/mastra/canon/client")>();
+  return {
+    ...real,
+    groundCanon: async (input: unknown) => {
+      groundInputs.push(input);
+      return {
+        status: "ok",
+        verdict: "accurate",
+        reason: "the facts support it",
+        citations: [],
+        riskTier: "low",
+        iterationCount: 1,
+        log: { steps: [] },
+      };
+    },
+  };
+});
+
+const { Mastra } = await import("@mastra/core");
+const { cade } = await import("../../src/mastra/agents/cade");
+const { createStorage } = await import("../../src/mastra/server/storage");
+const filings = await import("../../src/mastra/db/filings");
+const taxFacts = await import("../../src/mastra/db/taxFacts");
+const vault = await import("../../src/mastra/db/idVault");
+const aiDecisions = await import("../../src/mastra/db/aiDecisions");
+
+const userId = "owner-test";
+const filingId = crypto.randomUUID();
+const scope = { userId, filingId };
+const threadId = crypto.randomUUID();
+
+const SPOUSE_SSN = "666-65-4321";
+const ROUTING = "011000015";
+const ACCOUNT = "44556677";
+const W2_SSN = "666-12-3456";
+const W2_EIN = "12-3456789";
+const CA_ROUTING = "021000021";
+const CA_ACCOUNT = "4455667788";
+/* Every number the vault keeps, in each spelling a prompt could show it. */
+const ID_VALUES = [
+  SPOUSE_SSN,
+  "666654321",
+  ROUTING,
+  ACCOUNT,
+  W2_SSN,
+  "666123456",
+  W2_EIN,
+  "123456789",
+  CA_ROUTING,
+  CA_ACCOUNT,
+];
+
+type Prompt = Array<{ role: string; content: unknown }>;
+type CallOptions = { prompt: Prompt; tools?: Array<{ name: string }> };
+
+/* Every prompt the model was sent, as JSON. */
+const prompts: string[] = [];
+
+const textOf = (message: Prompt[number]) =>
+  typeof message.content === "string"
+    ? message.content
+    : (message.content as Array<{ type: string; text?: string }>)
+        .filter((part) => part.type === "text")
+        .map((part) => part.text)
+        .join(" ");
+
+type Content =
+  | { type: "text"; text: string }
+  | { type: "tool-call"; toolCallId: string; toolName: string; input: string };
+
+const usage = { inputTokens: 10, outputTokens: 5, totalTokens: 15 };
+const reply = (text: string): Content => ({ type: "text", text });
+const callTool = (options: CallOptions, id: string, input: unknown): Content => {
+  /* The model sees each tool under its registry key or its id. */
+  const camel = id.replace(/-([a-z])/g, (_, char: string) => char.toUpperCase());
+  const name = options.tools?.find(
+    (tool) => tool.name === id || tool.name.toLowerCase() === camel.toLowerCase(),
+  )?.name;
+  if (!name) throw new Error(`scripted model: no tool ${id} in this step`);
+  return {
+    type: "tool-call",
+    toolCallId: crypto.randomUUID(),
+    toolName: name,
+    input: JSON.stringify(input),
+  };
+};
+
+/* The same answer as a stream, for a caller that streams. */
+const streamOf = (content: Content) =>
+  new ReadableStream({
+    start(controller) {
+      controller.enqueue({ type: "stream-start", warnings: [] });
+      if (content.type === "text") {
+        controller.enqueue({ type: "text-start", id: "t" });
+        controller.enqueue({ type: "text-delta", id: "t", delta: content.text });
+        controller.enqueue({ type: "text-end", id: "t" });
+      } else {
+        controller.enqueue(content);
+      }
+      controller.enqueue({ type: "finish", finishReason: finishOf(content), usage });
+      controller.close();
+    },
+  });
+const finishOf = (content: Content) => (content.type === "text" ? "stop" : "tool-calls");
+
+/* One turn's script: the step is the number of tool results since the user's message. */
+function respond(options: CallOptions) {
+  const { prompt } = options;
+  const lastUser = prompt.map((message) => message.role).lastIndexOf("user");
+  const said = textOf(prompt[lastUser]);
+  const step = prompt.slice(lastUser).filter((message) => message.role === "tool").length;
+  const tokens = said.match(/\[[A-Z]+-\d+\]/g) ?? [];
+  const token = (kind: string) => tokens.find((each) => each.startsWith(`[${kind}-`));
+
+  if (said.includes("routing")) {
+    if (step > 0) return reply("Saved your spouse's number and the refund account.");
+    return callTool(options, "record-tax-facts", {
+      year: 2025,
+      facts: [
+        {
+          category: "identity",
+          key: "identity.spouse.ssn",
+          value: token("SSN") ?? "missing",
+          sourceNote: "conversation",
+        },
+        {
+          category: "other",
+          key: "refund_deposit.account_1",
+          value: {
+            routingNumber: token("RTN") ?? "missing",
+            accountNumber: token("ACCT") ?? "missing",
+            accountType: "checking",
+          },
+          sourceNote: "conversation",
+        },
+      ],
+    });
+  }
+  if (said.includes("second account")) {
+    return reply("Sure. What are the routing and account numbers for your California refund?");
+  }
+  if (said.startsWith("[RTN-")) {
+    /* The bare reply: its labels came from the question before it. */
+    if (step > 0) return reply("Saved the California refund account.");
+    return callTool(options, "record-tax-facts", {
+      year: 2025,
+      facts: [
+        {
+          category: "other",
+          key: "ca_refund_deposit.account_1",
+          value: {
+            routingNumber: token("RTN") ?? "missing",
+            accountNumber: token("ACCT") ?? "missing",
+            accountType: "savings",
+          },
+          sourceNote: "conversation",
+        },
+      ],
+    });
+  }
+  if (said.includes("jointly")) {
+    if (step > 0) return reply("Recorded: married filing jointly.");
+    return callTool(options, "record-ai-decision", {
+      year: 2025,
+      decisionKey: "decisions.filing_status",
+      decision: "married_filing_jointly",
+      /* The spouse's token from an earlier turn, as the model would quote it. */
+      rationale: `The taxpayer is married to the spouse with SSN ${JSON.stringify(prompt).match(/\[SSN-\d+\]/)?.[0] ?? "missing"}, who lived with them all year.`,
+      supportingFactKeys: ["identity.spouse.ssn", "refund_deposit.account_1"],
+      confidence: "high",
+      sourceNote: "conversation",
+    });
+  }
+  if (said.includes("W-2")) {
+    if (step === 0) return callTool(options, "load_tool", { toolNames: ["ingest-w2-structured"] });
+    if (step === 1) {
+      /* The model read these from the W-2's page: pages are not masked, so this stands in for it. */
+      return callTool(options, "ingest-w2-structured", {
+        year: 2025,
+        employer: { name: "Acme Robotics", ein: W2_EIN },
+        employee: { firstName: "Alex", lastName: "Rivera", ssn: W2_SSN },
+        box1: 85000,
+        box2: 9000,
+        box3: 85000,
+        box4: 5270,
+        box5: 85000,
+        box6: 1232.5,
+        box15: "CA",
+        box16: 85000,
+        box17: 4000,
+      });
+    }
+    return reply("Your W-2 from Acme Robotics is in.");
+  }
+  return reply("You're welcome.");
+}
+
+const scriptedModel = {
+  specificationVersion: "v2" as const,
+  provider: "scripted",
+  modelId: "scripted-recorder",
+  supportedUrls: {},
+  async doGenerate(options: CallOptions) {
+    prompts.push(JSON.stringify(options.prompt));
+    const content = respond(options);
+    return { content: [content], finishReason: finishOf(content), usage, warnings: [] };
+  },
+  async doStream(options: CallOptions) {
+    prompts.push(JSON.stringify(options.prompt));
+    return { stream: streamOf(respond(options)) };
+  },
+};
+
+const requestContext = () =>
+  new RequestContext<CadeRequestContext>([
+    ["userId", userId],
+    ["userEmail", "alex@example.com"],
+  ]);
+
+const turn = async (text: string) => {
+  const result = await cade.generate(text, {
+    memory: { thread: threadId, resource: userId },
+    requestContext: requestContext() as never,
+  });
+  return result.text;
+};
+
+beforeAll(async () => {
+  new Mastra({ agents: { cade }, storage: await createStorage(), logger: false });
+  cade.__updateModel({ model: scriptedModel as never });
+  await filings.createOwnerFiling({ userId, filingId, taxYear: 2025 });
+});
+
+const promptsHold = (value: string) => prompts.some((prompt) => prompt.includes(value));
+
+describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () => {
+  it("runs the turns with no ID number in any prompt", async () => {
+    expect(
+      await turn(
+        `My wife's SSN is ${SPOUSE_SSN}. For the refund use routing number ${ROUTING}, checking account ${ACCOUNT}.`,
+      ),
+    ).toContain("Saved");
+    expect(await turn("Here is my W-2.")).toContain("Acme Robotics");
+    expect(await turn("I have a second account for my state refund.")).toContain("routing");
+    expect(await turn(`${CA_ROUTING} / ${CA_ACCOUNT}`)).toContain("California");
+    expect(await turn("We file jointly.")).toContain("jointly");
+    /* The last turn replays the earlier ones from memory. */
+    expect(await turn("Thanks!")).toBe("You're welcome.");
+
+    expect(prompts.length).toBeGreaterThan(6);
+    for (const value of ID_VALUES) expect(promptsHold(value), `a prompt held ${value}`).toBe(false);
+    /* The model was shown the tokens, and they stand for the same numbers every turn. */
+    for (const token of ["[SSN-1]", "[RTN-1]", "[ACCT-1]", "[RTN-2]", "[ACCT-2]"]) {
+      expect(prompts.at(-1)).toContain(token);
+    }
+  });
+
+  it("sends Canon's judges tokens, not the numbers", { timeout: 15_000 }, async () => {
+    /* The review runs in the background after the tool returns. */
+    for (let wait = 0; wait < 200 && groundInputs.length === 0; wait++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    expect(groundInputs).toHaveLength(1);
+    const sent = JSON.stringify(groundInputs);
+    for (const value of ID_VALUES) expect(sent, `Canon was sent ${value}`).not.toContain(value);
+    expect(sent).toContain("[SSN-1]");
+    expect(sent).toContain("[ACCT-1]");
+    /* The decision row keeps the real number the token stood for. */
+    const [decision] = await aiDecisions.listDecisions(scope, { filingId });
+    expect(decision.rationale).toContain(SPOUSE_SSN);
+  });
+
+  it("stores the real numbers in tax_facts", async () => {
+    const facts = await taxFacts.listFacts(scope, { filingId, limit: 100 });
+    const value = (key: string) => facts.find((fact) => fact.key === key)?.value;
+    expect(value("identity.spouse.ssn")).toBe(SPOUSE_SSN);
+    expect(value("refund_deposit.account_1")).toMatchObject({
+      routingNumber: ROUTING,
+      accountNumber: ACCOUNT,
+    });
+    expect(value("ca_refund_deposit.account_1")).toMatchObject({
+      routingNumber: CA_ROUTING,
+      accountNumber: CA_ACCOUNT,
+    });
+    expect(String(value("identity.ssn")).replace(/\D/g, "")).toBe("666123456");
+    expect(JSON.stringify(facts)).not.toMatch(/\[(SSN|ITIN|ATIN|EIN|TIN|RTN|ACCT)-\d+\]/);
+  });
+
+  it("keeps the thread as the model saw it: tokens in mastra_messages, not the numbers", async () => {
+    const { createClient } = await import("@libsql/client");
+    const db = createClient({ url: `file:${process.env.MASTRA_DB_PATH}` });
+    const stored = JSON.stringify((await db.execute("SELECT content FROM mastra_messages")).rows);
+    expect(stored).toContain("[SSN-1]");
+    for (const value of ID_VALUES)
+      expect(stored, `mastra_messages held ${value}`).not.toContain(value);
+  });
+
+  it("empties the vault when the user resets their data", async () => {
+    const { resetCurrentUserData } = await import("../../src/mastra/db/resetUserData");
+    await resetCurrentUserData(userId);
+    expect(await vault.allValues(scope)).toEqual([]);
+  });
+});

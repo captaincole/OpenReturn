@@ -13,6 +13,7 @@ import {
 import { type Catalog, type FieldInventory } from "../catalog.js";
 import { getFormatter } from "../defineForm.js";
 import { formatDollars } from "../money.js";
+import { containsPlaceholder, PlaceholderError, placeholderPaths } from "../placeholders.js";
 import { type AnyFormField, type EvaluatedForm } from "../types.js";
 
 export interface RenderedWidget {
@@ -62,8 +63,18 @@ export async function fillFromCatalog(opts: {
   return { pdfBytes, rendered: ctx.rendered, warnings: ctx.warnings };
 }
 
+/*
+ * Never writes an ID token: the federal comb widgets keep only digits, so
+ * "[SSN-1]" would print as "1". Checked on the value and on the written text.
+ */
+function refusePlaceholder(fieldId: string, value: unknown): void {
+  const paths = placeholderPaths(value, fieldId);
+  if (paths.length > 0) throw new PlaceholderError("fillFromCatalog", paths);
+}
+
 function setText(ctx: WriterCtx, fieldId: string, widgetName: string, value: string): void {
   if (!value) return;
+  if (containsPlaceholder(value)) throw new PlaceholderError("fillFromCatalog", [fieldId]);
   let field;
   try {
     field = ctx.pdfForm.getField(widgetName);
@@ -84,7 +95,7 @@ function setText(ctx: WriterCtx, fieldId: string, widgetName: string, value: str
   const written = trySetTextWithFallback(field, value);
   if (written === null) {
     ctx.warnings.push(
-      `fieldId=${fieldId} widget=${widgetName} setText failed even after stripping separators (value="${value}").`,
+      `fieldId=${fieldId} widget=${widgetName} setText failed even after stripping separators (${value.length} characters).`,
     );
     return;
   }
@@ -282,6 +293,7 @@ function fillByType(
   value: unknown,
   jurisdiction: string,
 ): boolean {
+  refusePlaceholder(inv.fieldId, value);
   // A per-field formatter override bypasses formatDollars and coerceTextValue.
   const override = getFormatter(inv.fieldId);
 

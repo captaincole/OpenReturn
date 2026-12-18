@@ -1,6 +1,7 @@
 import { Agent } from "@mastra/core/agent";
 import { Memory } from "@mastra/memory";
 import { modelFor } from "../models";
+import { withIdTokensAll } from "../redact/withIdTokens";
 import { cadeRequestContextSchema } from "../server/requestContext";
 import { topicSkillList } from "../skills";
 import { listAIDecisions, recordAIDecision } from "../tools/core/aiDecisions";
@@ -14,6 +15,7 @@ import { listOpenQuestionsTool, recordTaxFacts, resolveOpenQuestion } from "../t
 import { INGEST_MAX_OUTPUT_TOKENS, ingestToolLoader } from "../tools/ingest/ingestTools";
 import { cadeInstructions } from "./cade.instructions";
 import { cadeWorkingMemorySchema } from "./cade.workingMemory";
+import { IdRedactor } from "./idRedactor";
 import { PdfAttachmentRasterizer } from "./pdfAttachments";
 
 export const cade = new Agent({
@@ -31,10 +33,12 @@ export const cade = new Agent({
    * for each skill; Cade loads the rules when the document or topic comes up.
    */
   skills: topicSkillList,
-  inputProcessors: [new PdfAttachmentRasterizer(), ingestToolLoader()],
+  /* The ID redactor runs after the rasterizer, on every step's messages (idRedactor.ts). */
+  inputProcessors: [new PdfAttachmentRasterizer(), new IdRedactor(), ingestToolLoader()],
   /* A turn is about 5 steps; 20 leaves room for batched scope decisions. */
   defaultOptions: { maxSteps: 20, modelSettings: { maxOutputTokens: INGEST_MAX_OUTPUT_TOKENS } },
-  tools: {
+  /* Each behind the ID-token boundary (redact/withIdTokens.ts). */
+  tools: withIdTokensAll({
     getCaseState,
     recordTaxFacts,
     recordAssumptions,
@@ -46,7 +50,7 @@ export const cade = new Agent({
     listOpenQuestions: listOpenQuestionsTool,
     resolveOpenQuestion,
     listAIDecisions,
-  },
+  }),
   /*
    * No storage of its own: Memory uses the Mastra instance's store
    * (server/storage.ts), so threads and messages live in mastra.db with

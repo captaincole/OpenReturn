@@ -9,6 +9,7 @@ import {
   nowIso,
   type Scope,
 } from "./appDb";
+import { assertNoTokenValue } from "./idVault";
 
 /* Explicit Scope everywhere: reads filter on filing_id, writes stamp user_id and filing_id. */
 
@@ -57,6 +58,7 @@ function rowToDecision(row: Row): AIDecisionRow {
 }
 
 export async function recordDecision(scope: Scope, decision: AIDecision): Promise<void> {
+  assertNoTokenValue(decision.decisionKey, decision.decision);
   await ensureAppSchema();
   await getAppDb().execute({
     sql: `INSERT INTO ai_decisions

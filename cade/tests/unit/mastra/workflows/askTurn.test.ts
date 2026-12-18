@@ -59,6 +59,22 @@ afterEach(() => {
 });
 
 describe("askTurn workflow", () => {
+  it("sends Canon tokens, not ID numbers, with REDACT_IDS on", async () => {
+    let sent: unknown;
+    ask = async (input) => {
+      sent = input;
+      return answered;
+    };
+    process.env.REDACT_IDS = "1";
+    try {
+      await runTurn("Can I claim my mother? Her SSN is 666-12-3456.");
+    } finally {
+      delete process.env.REDACT_IDS;
+    }
+    expect(JSON.stringify(sent)).not.toContain("666-12-3456");
+    expect(sent).toMatchObject({ question: "Can I claim my mother? Her SSN is [SSN-1]." });
+  });
+
   it("records the answer on the turn", async () => {
     ask = async () => answered;
     const { result, turn } = await runTurn("Is it deductible?");

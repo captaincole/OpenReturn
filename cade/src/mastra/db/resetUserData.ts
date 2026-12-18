@@ -10,6 +10,18 @@ export interface PerUserResetResult {
   documentsDeleted: number;
 }
 
+const TABLES = [
+  "tax_facts",
+  "assumptions",
+  "open_questions",
+  "ai_decisions",
+  "user_documents",
+  "requested_actions",
+  "review_run_steps",
+  "review_runs",
+  "id_vault",
+] as const;
+
 /* Deletes only the caller's data: every query scopes by user_id explicitly. */
 export async function resetCurrentUserData(userId: string): Promise<PerUserResetResult> {
   await ensureAppSchema();
@@ -22,18 +34,8 @@ export async function resetCurrentUserData(userId: string): Promise<PerUserReset
   });
   const storagePaths = docPaths.rows.map((row) => asStr(row.storage_path));
 
-  const tables = [
-    "tax_facts",
-    "assumptions",
-    "open_questions",
-    "ai_decisions",
-    "user_documents",
-    "requested_actions",
-    "review_run_steps",
-    "review_runs",
-  ] as const;
   const counts: Record<string, number> = {};
-  for (const table of tables) {
+  for (const table of TABLES) {
     const res = await db.execute({
       sql: `DELETE FROM ${table} WHERE user_id = ?`,
       args: [userId],
