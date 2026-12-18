@@ -10,6 +10,7 @@
 import { filerNumberKind, type DateOfDeath } from "../../facts/index.js";
 import type { FilingStatus } from "../../values.js";
 import type { Form8862EicCheck } from "../8862/eicPart.js";
+import { EIC_INVESTMENT_LIMIT_2025 } from "./core.js";
 import { eicIncomeLimit } from "./limits.js";
 import { noChildEicAge } from "./noChildAge.js";
 import { eicTableCredit, worksheetCredit } from "./table.js";
@@ -17,7 +18,7 @@ import { eicTableCredit, worksheetCredit } from "./table.js";
 export { eicTableCredit, worksheetCredit };
 
 // Step 2, question 2: "Is your investment income more than $11,950?"
-export const INVESTMENT_INCOME_LIMIT = 11_950;
+export const INVESTMENT_INCOME_LIMIT = EIC_INVESTMENT_LIMIT_2025;
 
 // Step 4, question 1 (irs-1040-inst-2025::sec::filers-without-a-qualifying::b01).
 export const MARRIED_HOH_GAP =
