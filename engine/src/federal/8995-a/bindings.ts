@@ -2,12 +2,13 @@
 
 import { defineForm, valueOrGap } from "../../defineForm.js";
 import { isUnsupported } from "../../lineAmount.js";
-import { atLeast, roundDollars, sum } from "../../money.js";
+import { atLeast, roundDollars, roundRatio, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import type { Form172FilingInfo } from "../172/filingInfo.js";
 import type { Form8995AScheduleBFilingInfo } from "../8995-a-schedule-b/filingInfo.js";
 import { adjustedQbiForBusinessIndex } from "../8995-a-schedule-c/bindings.js";
 import type { Form8995AScheduleCFilingInfo } from "../8995-a-schedule-c/filingInfo.js";
+import { QBI_PHASE_SCALE, qbiPhaseRatioScaled } from "../qbi/core.js";
 import { excessBusinessLossHold, qbiOf } from "../qbi/excessBusinessLoss.js";
 import type { QbiBusiness } from "../qbi/filingInfo.js";
 import {
@@ -45,7 +46,7 @@ const WAGE_WITH_UBIA_RATE = 0.25;
 const UBIA_RATE = 0.025;
 
 /* Line 24: the ratio to five decimal places, as the answer key carries it; the instructions give no rounding rule. */
-const PHASE_IN_SCALE = 100000;
+const PHASE_IN_SCALE = QBI_PHASE_SCALE;
 
 const COLUMNS = ["a", "b", "c"] as const;
 type Column = (typeof COLUMNS)[number];
@@ -123,8 +124,9 @@ const difference = (minuend: unknown, subtrahend: unknown) =>
 function phaseInScaled(form: Read): number | undefined {
   const line22 = num(form["1.line.22"]);
   const line23 = num(form["1.line.23"]);
-  return line22 === undefined || !line23
-    ? undefined
+  if (line22 === undefined || !line23) return undefined;
+  return line22 >= 0 && Number.isInteger(line22) && Number.isInteger(line23)
+    ? qbiPhaseRatioScaled(line22, line23)
     : roundDollars((line22 * PHASE_IN_SCALE) / line23);
 }
 
@@ -138,8 +140,9 @@ function line25(form: Read, info: Form8995AFilingInfo, column: Column): number |
   return inPartIIIColumn(form, info, column, () => {
     const line19 = num(form[`1.line.19_${column}`]);
     const scaled = phaseInScaled(form);
-    return line19 === undefined || scaled === undefined
-      ? undefined
+    if (line19 === undefined || scaled === undefined) return undefined;
+    return line19 >= 0 && Number.isInteger(line19) && Number.isInteger(scaled)
+      ? roundRatio(line19 * scaled, PHASE_IN_SCALE)
       : roundDollars((line19 * scaled) / PHASE_IN_SCALE);
   });
 }

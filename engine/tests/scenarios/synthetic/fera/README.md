@@ -47,7 +47,7 @@ its QBI. Part II of Schedule A (an SSTB that is a PTP) is blank.
 | Sch. A lines 6 to 8 | 197,300; 236,453 − 197,300; 50,000 | 197,300; 39,153; 50,000 |
 | Sch. A line 9 | 39,153 / 50,000, five places | 0.78306 |
 | Sch. A line 10 | 100% − 78.306% | 21.694% |
-| Sch. A line 11 | line 2 × 21.694% | 43,649 / 8,331 / 2,733 |
+| Sch. A line 11 | line 2 × 21.694% | 43,649 / 8,330 / 2,733 |
 | Sch. A line 12 | line 3 × 21.694% | 11,281 / 19,958 / 1,736 |
 | Sch. A line 13 | line 4 × 21.694% | 10,413 / 45,557 / 1,085 |
 | 8995-A lines 2, 4, 7 | Schedule A lines 11, 12, 13 | as above |
@@ -58,6 +58,5 @@ its QBI. Part II of Schedule A (an SSTB that is a PTP) is blank.
 | 8995-A line 16, 27, 39 | 6,311 + 1,666 + 547 (20% of taxable income is 47,291) | 8,524 |
 | 1040 line 13a | Form 8995-A line 39 | 8,524 |
 
-Column B, line 11, is 38,400 × 21.694% = 8,330.496. The engine rounds a
-product to cents first (8,330.50), then to the dollar: 8,331
-(`federal/8995-a-schedule-a/QUESTIONS.md`, item 3).
+Column B, line 11, is 38,400 × 21.694% = 8,330.496, which rounds half-up to
+$8,330 (`federal/8995-a-schedule-a/QUESTIONS.md`, item 3).

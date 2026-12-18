@@ -8,6 +8,12 @@ import type { PropertyColumn } from "../schedule-e/filingInfo.js";
 import { line21OfProperty } from "../schedule-e/lines.js";
 import { line22OfProperty, type PropertyLossInfo } from "../schedule-e/totals.js";
 import { filersOf, lineOfPerson } from "../schedule-se/copies.js";
+import {
+  QBI_RANGE_JOINT_2025,
+  QBI_RANGE_OTHER_2025,
+  QBI_THRESHOLD_JOINT_2025,
+  QBI_THRESHOLD_OTHER_2025,
+} from "./core.js";
 import { isFarmRental } from "./farmRentals.js";
 import type { QbiBusiness, QbiFilingInfo } from "./filingInfo.js";
 
@@ -22,11 +28,11 @@ export interface QbiLimits {
  * (irs-8995a-inst-2025::sec::schedule-a-form-8995-a-specified-service::b01).
  */
 export const QBI_LIMITS: Record<string, QbiLimits> = {
-  single: { threshold: 197300, range: 50000 },
-  married_filing_separately: { threshold: 197300, range: 50000 },
-  head_of_household: { threshold: 197300, range: 50000 },
-  qualifying_surviving_spouse: { threshold: 197300, range: 50000 },
-  married_filing_jointly: { threshold: 394600, range: 100000 },
+  single: { threshold: QBI_THRESHOLD_OTHER_2025, range: QBI_RANGE_OTHER_2025 },
+  married_filing_separately: { threshold: QBI_THRESHOLD_OTHER_2025, range: QBI_RANGE_OTHER_2025 },
+  head_of_household: { threshold: QBI_THRESHOLD_OTHER_2025, range: QBI_RANGE_OTHER_2025 },
+  qualifying_surviving_spouse: { threshold: QBI_THRESHOLD_OTHER_2025, range: QBI_RANGE_OTHER_2025 },
+  married_filing_jointly: { threshold: QBI_THRESHOLD_JOINT_2025, range: QBI_RANGE_JOINT_2025 },
 };
 
 /*

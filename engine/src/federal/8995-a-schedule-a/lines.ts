@@ -7,8 +7,14 @@
  * Pure arithmetic; the bindings read the columns from Form 8995-A's Part I.
  */
 
-import { atLeast, roundDollars } from "../../money.js";
+import { roundDollars } from "../../money.js";
 import { partIBusinesses, qbiLimits } from "../8995-a/lines.js";
+import {
+  QBI_PHASE_SCALE,
+  qbiPhaseRatioScaled,
+  sstbApplicableAmount,
+  sstbApplicablePercentScaled,
+} from "../qbi/core.js";
 import type { QbiBusiness, QbiFilingInfo } from "../qbi/filingInfo.js";
 import { taxableIncomeBeforeQbi, type QbiLimits } from "../qbi/lines.js";
 
@@ -21,10 +27,7 @@ export type ScheduleAColumn = (typeof SCHEDULE_A_COLUMNS)[number];
  * phase-in percentage, PHASE_IN_SCALE in 8995-a/bindings.ts); the instructions
  * give no rounding rule (QUESTIONS.md).
  */
-export const RATIO_SCALE = 100000;
-
-/* Line 10: "Subtract line 9 from 100%" (irs-8995a-scha-face-2025::sec::face-part-i::b01). */
-const WHOLE = RATIO_SCALE;
+export const RATIO_SCALE = QBI_PHASE_SCALE;
 
 /* More than the threshold but not more than the threshold plus the range (::specified-service::b01). */
 export function inPhaseInRange(taxableIncome: number, limits: QbiLimits): boolean {
@@ -33,6 +36,9 @@ export function inPhaseInRange(taxableIncome: number, limits: QbiLimits): boolea
 
 /* Line 9, scaled: line 7 / line 8, rounded to five places. */
 export function phaseInRatioScaled(overThreshold: number, range: number): number {
+  if (overThreshold >= 0 && Number.isInteger(overThreshold) && Number.isInteger(range)) {
+    return qbiPhaseRatioScaled(overThreshold, range);
+  }
   return roundDollars((overThreshold * RATIO_SCALE) / range);
 }
 
@@ -42,11 +48,14 @@ export function phaseInRatioScaled(overThreshold: number, range: number): number
  * range line 9 is never above 100%.
  */
 export function applicablePercentScaled(ratioScaled: number): number {
-  return atLeast(0, WHOLE - ratioScaled);
+  return sstbApplicablePercentScaled(ratioScaled);
 }
 
 /* Lines 11, 12 and 13: an amount times line 10, to the nearest dollar. */
 export function applicableAmount(amount: number, applicableScaled: number): number {
+  if (amount >= 0 && Number.isInteger(amount) && Number.isInteger(applicableScaled)) {
+    return sstbApplicableAmount(amount, applicableScaled);
+  }
   return roundDollars((amount * applicableScaled) / RATIO_SCALE);
 }
 
