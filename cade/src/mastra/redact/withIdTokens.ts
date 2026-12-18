@@ -4,8 +4,8 @@ import { requireUserContext } from "../tools/core/userContext";
 
 /*
  * The tool side of REDACT_IDS. The model only ever has tokens ([SSN-1]), so before
- * a tool's body runs, every token in its input becomes the exact text it replaced,
- * from the filing's vault: a fact gets the digits, and a key built from a TIN is
+ * a tool's body runs, restore facts and keys from the filing's vault. Keep
+ * ambiguous short tokens in notes for the next model call. A key built from a TIN is
  * the key the tool wrote. After it runs, with REDACT_IDS on, every ID number in
  * its output becomes a token again.
  *
@@ -48,7 +48,7 @@ export function withIdTokens<T extends Executable>(tool: T): T {
     ) {
       throw new Error("The tool year must match the conversation's filing year.");
     }
-    const resolved = await resolveDeep(scope, input);
+    const resolved = await resolveDeep(scope, input, redact);
     if (!redact) return execute.call(tool, resolved, context);
     try {
       const output = await execute.call(tool, resolved, context);

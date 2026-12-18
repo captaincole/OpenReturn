@@ -23,6 +23,18 @@ function fieldKind(label: string): IdMatch["kind"] | undefined {
   return undefined;
 }
 
+/* A TIN can name either a person or a business. Bank fields are never tax IDs. */
+export function tokenFitsField(field: string, kind: IdMatch["kind"]): boolean {
+  const expected = fieldKind(labelFromKey(field));
+  if (!expected || expected === kind) return true;
+  if (expected === "ACCT" || expected === "RTN" || kind === "ACCT" || kind === "RTN") return false;
+  return expected === "TIN" || kind === "TIN" || (expected !== "EIN" && kind !== "EIN");
+}
+
+/* Free text copied from a tool into a later model request, including Canon's review. */
+export const isNarrative = (label: string) =>
+  /^(?:rationale|dissenting considerations|(?:source )?notes?)$/.test(label);
+
 /* The vault checks these fields even if a tool returned a number instead of text. */
 export function isIdField(field: string): boolean {
   const label = labelFromKey(field);
@@ -113,10 +125,26 @@ const STATE_CODES =
   "AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY";
 const STATE_BEFORE = new RegExp(`\\b(?:${STATE_CODES}),?\\s+$`);
 const ZIP_LABEL_BEFORE = /\bzip(?: ?code)?\s*[:#]?\s*$/i;
-export const zipPlusFour = (text: string, start: number) => {
-  const before = text.slice(Math.max(0, start - 12), start);
-  return STATE_BEFORE.test(before) || ZIP_LABEL_BEFORE.test(before);
+export const zipPlusFour = (text: string, start: number, end: number) => {
+  const before = text.slice(Math.max(0, start - 32), start);
+  if (ZIP_LABEL_BEFORE.test(before)) return true;
+  /* The ID in "Tax ID" and "Employer ID" is not Idaho. */
+  if (/\b(?:tax(?:payer)?|employer)\s+id\s+$/i.test(before)) return false;
+  return STATE_BEFORE.test(before) && /^\d{5}(?:-?\d{4})?$/.test(text.slice(start, end));
 };
+
+/* A comma between two direct-deposit fields is not a thousands separator. */
+export function joinsAmount(text: string, at: number): boolean {
+  if (text[at] !== "," && text[at] !== ".") return false;
+  if (!/\d/.test(text[at - 1]) || !/\d/.test(text[at + 1])) return false;
+  return !(
+    text[at] === "," &&
+    /\b(?:routing|aba|rtn|direct deposit)\b\D{0,32}\d{9}$/i.test(
+      text.slice(Math.max(0, at - 60), at),
+    ) &&
+    /^,\d{4,17}\b/.test(text.slice(at))
+  );
+}
 
 /*
  * The box label often follows "Employee" or another tax word. These
@@ -125,8 +153,12 @@ export const zipPlusFour = (text: string, start: number) => {
 const OTHER_FIELD =
   /\b(?:control|phone|telephone|mobile|fax|zip(?: code)?|box\s*(?:\d+[a-z]?|d)(?: code [a-z])?)(?:[ _]*(?:number|no\.?|num|id))?["']?\s*(?:is\s*)?[:#=]?\s*["']?$/i;
 
-export function otherField(before: string): boolean {
-  return OTHER_FIELD.test(before);
+/* Short numbers often also name a form, a line or an amount in a source note. */
+const SHORT_NUMBER_LABEL =
+  /\b(?:amount|balance|interest|paid|earned|wages|total|form|line|box)\s*(?:is|of|was|:|=)?\s*$/i;
+
+export function otherField(before: string, shortAccount = false): boolean {
+  return OTHER_FIELD.test(before) || (shortAccount && SHORT_NUMBER_LABEL.test(before));
 }
 
 /* A filename often joins a form and a tax ID with underscores or dashes. */
@@ -141,5 +173,18 @@ export function replyLabel(context: string, text: string): string {
   if (!/\b(?:account|acct|checking|savings|direct deposit)\b/i.test(context)) return context;
   if (!/^\s*(?:it['’]s\s+)?[a-z0-9-]{1,17}[.!]?\s*$/i.test(text) || !/\d/.test(text))
     return context;
+  /* Look at the question itself, since an earlier sentence may mention an amount. */
+  const question =
+    context
+      .trim()
+      .split(/[.?!]\s+/)
+      .at(-1) ?? "";
+  if (/\bhow much\b/i.test(question)) return "";
+  if (
+    /\b(?:interest|balance|amount|earn(?:ed)?|paid|contribut\w*)\b/i.test(question) &&
+    !/\b(?:account|acct|routing)\s*(?:numbers?\b|no\b|#)/i.test(question) &&
+    !/\bwhich (?:\w+ ){0,2}(?:account|acct)\b/i.test(question)
+  )
+    return "";
   return /\b(?:routing|aba|rtn)\b/i.test(context) ? "routing and account" : "account";
 }

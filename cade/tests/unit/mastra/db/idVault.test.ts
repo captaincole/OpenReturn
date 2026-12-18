@@ -205,6 +205,58 @@ describe("known numbers are matched without a label", () => {
   });
 });
 
+describe("resolving a token into a structured field", () => {
+  const scope = { userId: "token-types", filingId: crypto.randomUUID() };
+  beforeAll(async () => {
+    await filings.createOwnerFiling({ ...scope, taxYear: YEAR });
+    for (const [kind, value] of [
+      ["SSN", "666-21-4555"],
+      ["ITIN", "912-70-1234"],
+      ["ATIN", "912-93-1234"],
+      ["EIN", "12-3456789"],
+      ["TIN", "666138888"],
+      ["RTN", "011000015"],
+      ["ACCT", "00456"],
+    ] as const)
+      await vault.tokenFor(scope, kind, value);
+  });
+
+  it.each([
+    { key: "identity.spouse.ssn", value: "[RTN-1]" },
+    { employee: { ssn: "[EIN-1]" } },
+    { employer: { ein: "[SSN-1]" } },
+    { key: "refund_deposit.account_1", value: { accountNumber: "[RTN-1]" } },
+    { routingNumber: "[ACCT-1]" },
+    { payerTin: "[ACCT-1]" },
+    { decisionKey: "decisions.tax_id", decision: "[RTN-1]" },
+  ])("rejects incompatible tokens in %j", async (input) => {
+    await expect(vault.resolveDeep(scope, input)).rejects.toThrow(/token kind/);
+  });
+
+  it("accepts compatible person identifiers and generic payer TINs", async () => {
+    const input = {
+      ssn: ["[ITIN-1]", "[ATIN-1]", "[TIN-1]"],
+      payerTin: ["[SSN-1]", "[EIN-1]"],
+      routingNumber: "[RTN-1]",
+      accountNumber: "[ACCT-1]",
+    };
+    expect(await vault.resolveDeep(scope, input)).toEqual({
+      ssn: ["912-70-1234", "912-93-1234", "666138888"],
+      payerTin: ["666-21-4555", "12-3456789"],
+      routingNumber: "011000015",
+      accountNumber: "00456",
+    });
+  });
+
+  it("covers old notes while leaving unrelated numbers and currency alone", async () => {
+    const ordinary = { wages: 456, description: "00456", note: "Box 1: 00456, paid $00456" };
+    expect(await vault.tokenizeDeep(scope, { ...ordinary, sourceNote: "Confirmed 00456" })).toEqual(
+      { ...ordinary, sourceNote: "Confirmed [ACCT-1]" },
+    );
+    expect(await vault.tokenizeText(scope, "Confirmed 00456")).toBe("Confirmed 00456");
+  });
+});
+
 describe("assertNoTokenValue", () => {
   it.each(["[SSN-1]", "ACCT-1", "[ACCT-01]", "[acct-1]", "[ACCT 1]", "ACCT_1"])(
     "refuses %j, naming the position only",

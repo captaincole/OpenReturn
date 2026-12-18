@@ -37,6 +37,11 @@ describe("findIds finds ID numbers", () => {
     ["12-3456789", ["EIN:12-3456789"]],
     ["EIN: 123456789", ["EIN:123456789"]],
     ["tax id 666121234", ["TIN:666121234"]],
+    ["Tax ID 666121234", ["TIN:666121234"]],
+    ["Tax ID 666-12-3456", ["SSN:666-12-3456"]],
+    ["Employer ID 12-3456789", ["EIN:12-3456789"]],
+    ["EIN #12-3456789", ["EIN:12-3456789"]],
+    ["Direct deposit 011000015,44556677", ["RTN:011000015", "ACCT:44556677"]],
     ["routing number 011000015", ["RTN:011000015"]],
     ["direct deposit to ABA 021000021", ["RTN:021000021"]],
     ["011000015 is my routing number", ["RTN:011000015"]],
@@ -106,9 +111,25 @@ describe("findIds takes a bare reply's label from the question it answers", () =
     ["000123456789", ASKED, ["ACCT:000123456789"]],
     ["87654321", "Which checking account should receive the refund for 2025?", ["ACCT:87654321"]],
     ["B-0721", "Where should we send your direct deposit?", ["ACCT:B-0721"]],
+    ["00456", "Interest recorded. Which checking account should receive it?", ["ACCT:00456"]],
+    ["00456", "Which savings account earned interest?", ["ACCT:00456"]],
     ["It's 4455667788", "What's your account number?", ["ACCT:4455667788"]],
   ])("%s", (text, context, expected) => {
     expect(kinds(text, context)).toEqual(expected);
+  });
+
+  it.each([
+    ["4500", "How much interest did the savings account earn?"],
+    ["4500", "How much did account number [ACCT-1] earn?"],
+    ["250000", "What was your checking account balance?"],
+    ["It's 5200", "How much did you contribute to the retirement account?"],
+  ])("keeps the amount %s when answering %s", (amount, question) => {
+    expect(findIds(amount, question)).toEqual([]);
+    expect(maskIds([question, amount], ["", question])).toEqual([question, amount]);
+  });
+
+  it("keeps an explicit request for an interest-bearing account number", () => {
+    expect(kinds("00456", "What is the interest-bearing account number?")).toEqual(["ACCT:00456"]);
   });
 
   it("finds no account number without the question", () => {
@@ -128,6 +149,11 @@ describe("findIds leaves non-IDs alone", () => {
     ["ZIP+4", "Oakland, CA 94606-1234"],
     ["ZIP+4 without dash", "Oakland, CA 946061234"],
     ["zip label", "zip 946061234"],
+    ["Idaho ZIP", "Boise, ID 837021234"],
+    ["short postal code", "Checking in Boise, ID 83702"],
+    ["Idaho ZIP plus four", "Boise, ID 83702-1234"],
+    ["amount after EIN", "EIN on file. Wages $123,456,789"],
+    ["amount near routing", "Routing confirmed, paid 123,456 dollars"],
     ["date", "born 1990-01-15"],
     ["slash date", "on 01/15/1990"],
     ["phone dashed", "call 415-555-1234"],
@@ -364,6 +390,12 @@ describe("helpers", () => {
     }
     expect(findAllIds("Call 202-555-0155", [{ kind: "ACCT", value: "2025550155" }])).toEqual([]);
     expect(findAllIds("2025550155", [{ kind: "ACCT", value: "2025550155" }], "phone")).toEqual([]);
+  });
+
+  it("distinguishes a known Tax ID from an Idaho postal code", () => {
+    const known = [{ kind: "TIN" as const, value: "666123456" }];
+    expect(findKnownValues("Tax ID 666123456", known)).toHaveLength(1);
+    expect(findKnownValues("Boise, ID 666123456", known)).toEqual([]);
   });
 
   it("leaves tokens in account labels intact even if the index is a known number", () => {

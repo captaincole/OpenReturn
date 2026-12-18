@@ -79,6 +79,16 @@ describe("withIdTokens", () => {
     expect(seen).toEqual([]);
   });
 
+  it.each(["0", "1"])(
+    "rejects a routing token before the SSN tool runs with flag %s",
+    async (flag) => {
+      process.env.REDACT_IDS = flag;
+      const token = await vault.tokenFor(scope, "RTN", "011000015");
+      await expect(run(withIdTokens(recordSsn), { ssn: token })).rejects.toThrow(/token kind/);
+      expect(seen).toEqual([]);
+    },
+  );
+
   it("withholds resolved error messages and causes while redaction is on", async () => {
     const failing = withIdTokens({
       id: "failing",

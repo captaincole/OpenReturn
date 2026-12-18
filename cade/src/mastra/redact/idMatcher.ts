@@ -2,6 +2,8 @@ import type { PlaceholderKind } from "@openreturn/engine";
 import {
   fieldMatches,
   filenameAt,
+  isNarrative,
+  joinsAmount,
   otherField,
   otherNumber,
   replyLabel,
@@ -78,6 +80,7 @@ const POSITIVE_WORDS = [
   ...LABELS.itin,
   ...LABELS.atin,
   ...LABELS.tin,
+  ...LABELS.ein,
   "taxpayer",
   "identification",
   "spouse",
@@ -199,9 +202,7 @@ function inLargerToken(text: string, start: number, end: number): boolean {
     return !filenameAt(text, end) || /[a-z0-9]/i.test((before ?? "") + (after ?? ""));
   }
   if (MONEY_BEFORE.test(text.slice(Math.max(0, start - 5), start).toLowerCase())) return true;
-  if ((before === "," || before === ".") && isDigit(text[start - 2])) return true;
-  if ((after === "," || after === ".") && isDigit(text[end + 1])) return true;
-  return false;
+  return joinsAmount(text, start - 1) || joinsAmount(text, end);
 }
 
 /* Attached to an identifier: "#123456789", "TXN-123-45-6789", "123-45-6789-01". */
@@ -369,9 +370,8 @@ function seenAt(full: string, candidate: Candidate, previous: IdMatch | undefine
   const before = full.slice(Math.max(0, start - WINDOW_BEFORE), start).toLowerCase();
   const after = full.slice(end, end + WINDOW_AFTER).toLowerCase();
   const namedAfter = TAX_ID_AFTER.test(after);
-  if (!namedAfter && (otherField(before) || MONEY_AFTER.test(after) || zipPlusFour(full, start))) {
-    return null;
-  }
+  const other = otherField(before) || MONEY_AFTER.test(after) || zipPlusFour(full, start, end);
+  if (!namedAfter && other) return null;
   const positive = POSITIVE_RE.test(before) || namedAfter || filenameAt(full, end);
   const suppressed =
     !positive && (attachedToIdentifier(full, start, end) || NEGATIVE_ADJACENT.test(before));
@@ -442,19 +442,22 @@ export function findKnownValues(
   const found: Array<{ start: number; end: number; kind: IdKind }> = [];
   const patterns = new Set<string>();
   for (const entry of known) {
-    if (!reusable(entry)) continue;
+    /* Old tool calls expanded short account tokens in notes. Keep this local to prose fields. */
+    const shortAccount =
+      isNarrative(context) && entry.kind === "ACCT" && /^\d{4,5}$/.test(entry.value);
+    if (!shortAccount && !reusable(entry)) continue;
     const key = compact(entry.value);
     if (!/^[a-z0-9]+$/.test(key) || patterns.has(key)) continue;
     patterns.add(key);
-    const re = new RegExp(key.split("").join(KNOWN_SEP), "gi");
+    const re = new RegExp(shortAccount ? key : key.split("").join(KNOWN_SEP), "gi");
     for (const match of normalized.matchAll(re)) {
       const start = match.index;
       const end = start + match[0].length;
-      if (inLargerToken(normalized, start, end) || zipPlusFour(normalized, start)) continue;
+      if (inLargerToken(normalized, start, end) || zipPlusFour(normalized, start, end)) continue;
       if (otherNumber(match[0])) continue;
       const before = context + " " + normalized.slice(Math.max(0, start - WINDOW_BEFORE), start);
       if (
-        otherField(before) ||
+        otherField(before, shortAccount) ||
         MONEY_AFTER.test(normalized.slice(end, end + WINDOW_AFTER).toLowerCase())
       )
         continue;

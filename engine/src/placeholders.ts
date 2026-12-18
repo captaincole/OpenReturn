@@ -20,12 +20,12 @@ const WHOLE = new RegExp(`^${PLACEHOLDER_RE.source}$`);
 const ANYWHERE = new RegExp(PLACEHOLDER_RE.source);
 
 /*
- * Brackets make a short label such as [BANK-1] suspect. Outside brackets,
- * a BANK label needs a dash or underscore, so "Bank 1" and full numbers such
- * as "SSN 666 12 3456" pass. A complete token can have an index of any length.
+ * BANK is not a token kind. Reject [BANK-1] and bare BANK-1 except for a
+ * generated slug after a dot, e.g. account.bank-1.interest. A complete
+ * token can have an index of any length.
  */
 const KIND = `(?:${PLACEHOLDER_KINDS.join("|")})`;
-const BARE_LABEL = String.raw`(?:${KIND}\s*(?:[-_]\s*)?|BANK\s*[-_]\s*)`;
+const BARE_LABEL = String.raw`(?:${KIND}\s*(?:[-_]\s*)?|(?<!\.)BANK\s*[-_]\s*)`;
 const TOKEN_LIKE = new RegExp(
   [
     String.raw`\[\s*${KIND}\s*(?:[-_]\s*)?\d+\s*\]`,

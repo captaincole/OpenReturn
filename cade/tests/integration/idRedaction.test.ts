@@ -484,6 +484,71 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     }
   });
 
+  it("restores the short account in a fact and keeps it out of grounding prose", async () => {
+    const { withIdTokens } = await import("../../src/mastra/redact/withIdTokens");
+    const { recordTaxFacts } = await import("../../src/mastra/tools/core/taxFacts");
+    const { recordAIDecision } = await import("../../src/mastra/tools/core/aiDecisions");
+    const { reviewDecision } = await import("../../src/mastra/workflows/reviewDecision");
+    const account = await vault.tokenFor(scope, "ACCT", "04257");
+    const key = "refund_deposit.account_2";
+    const context = { requestContext: requestContext() } as never;
+    const note = "Confirmed " + account;
+    const value = { accountNumber: account, routingNumber: "[RTN-1]", accountType: "checking" };
+    await withIdTokens(recordTaxFacts).execute!(
+      { year: 2025, facts: [{ category: "other", key, value, sourceNote: note }] },
+      context,
+    );
+    const [stored] = await taxFacts.listFactsByKeys(scope, 2025, [key]);
+    expect(stored.value).toMatchObject({ accountNumber: "04257", routingNumber: ROUTING });
+    vi.stubEnv("DECISION_REVIEW", "off");
+    try {
+      await withIdTokens(recordAIDecision).execute!(
+        {
+          year: 2025,
+          decisionKey: "decisions.deposit",
+          decision: true,
+          rationale: note,
+          dissentingConsiderations: note,
+          supportingFactKeys: [key],
+          confidence: "high",
+          sourceNote: note,
+        },
+        context,
+      );
+      const [decision] = await aiDecisions.listDecisions(scope, {
+        decisionKey: "decisions.deposit",
+      });
+      expect((await reviewDecision(scope, decision.id)).finalVerdict).toBe("accurate");
+      const sent = groundInputs.at(-1);
+      expect(sent).toMatchObject({
+        decision: { rationale: note, dissentingConsiderations: note },
+        facts: [{ sourceNote: note, value: { accountNumber: account } }],
+      });
+      expect(JSON.stringify(sent)).not.toContain("04257");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it.each(["0", "1"])("ingests Bank 1 with its generated interest key, flag %s", async (flag) => {
+    const { withIdTokens } = await import("../../src/mastra/redact/withIdTokens");
+    const { ingest1099Int } = await import("../../src/mastra/tools/ingest/ingest1099Forms");
+    vi.stubEnv("REDACT_IDS", flag);
+    try {
+      const key = "account.bank-1.interest";
+      const input = { year: 2025, payer: { name: "Bank 1", tin: W2_EIN }, box1: 4500 };
+      const result = await withIdTokens(ingest1099Int).execute!(input, {
+        requestContext: requestContext(),
+      } as never);
+      expect(result).toMatchObject({ factKey: key, accountSlug: "bank-1" });
+      expect(await taxFacts.listFactsByKeys(scope, 2025, [key])).toMatchObject([
+        { key, value: { payerName: "Bank 1", payerTin: W2_EIN, box1: 4500 } },
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("empties the vault when the user resets their data", async () => {
     const { resetCurrentUserData } = await import("../../src/mastra/db/resetUserData");
     await resetCurrentUserData(userId);

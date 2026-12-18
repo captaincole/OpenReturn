@@ -59,6 +59,7 @@ describe("the token grammar", () => {
     ["key[ssn-0012]suffix", true],
     ["ACCT–1", true],
     ["BANK-1", true],
+    ["Checking BANK-1", true],
     ["Bank 1", false],
     ["SSN 666 12 3456", false],
     ["SSN 666.12.3456", false],
@@ -128,6 +129,20 @@ describe("tokens in keys", () => {
       "value[0].fields[0].key",
       "value[0].fields[1].key",
     ]);
+  });
+
+  it("accepts a generated bank slug in fact keys and decision references", () => {
+    const key = "account.bank-1.interest";
+    expect(() =>
+      assertNoPlaceholders({
+        facts: [{ key, value: { payerName: "Bank 1", box1: 4500 } }],
+        decisions: [
+          { decisionKey: "decisions.interest", decision: true, supportingFactKeys: [key] },
+        ],
+      }),
+    ).not.toThrow();
+    expect(looksLikePlaceholder("account.[BANK-1].interest")).toBe(true);
+    expect(looksLikePlaceholder("account.ACCT-1.interest")).toBe(true);
   });
 
   it("checks fact, assumption, decision and supporting fact keys", () => {

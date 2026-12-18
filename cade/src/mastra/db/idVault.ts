@@ -1,5 +1,6 @@
 import { PLACEHOLDER_RE, placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
-import { findAllIds, isIdField, labelFromKey } from "../redact/idMatcher";
+import { isNarrative, tokenFitsField } from "../redact/idFields";
+import { findAllIds, isIdField, labelFromKey, reusable } from "../redact/idMatcher";
 import { asStr, ensureAppSchema, getAppDb, nowIso, type Scope } from "./appDb";
 
 /*
@@ -156,22 +157,31 @@ export function hasTokens(value: unknown): boolean {
 }
 
 /*
- * Swaps every token under `value` for the exact text it replaced, for a tool's
- * input. A token the filing's vault does not hold throws: a made-up token must
- * never reach a fact.
+ * Resolve each token from this filing before the tool runs. In redacted mode
+ * keep ambiguous short tokens in narrative text that will go back to a model.
+ * Fact values and keys still get the original spelling.
  */
-export async function resolveDeep<T>(scope: Scope, value: T): Promise<T> {
+export async function resolveDeep<T>(scope: Scope, value: T, protectNotes = false): Promise<T> {
   const tokens = new Set<string>();
   await mapStrings(value, (text) => {
     for (const match of text.matchAll(PLACEHOLDER_RE)) tokens.add(match[0]);
     return text;
   });
   if (tokens.size === 0) return value;
-  const byToken = new Map((await allValues(scope)).map((entry) => [entry.token, entry.value]));
+  const byToken = new Map((await allValues(scope)).map((entry) => [entry.token, entry]));
   const unknown = [...tokens].filter((token) => !byToken.has(token));
   if (unknown.length > 0) throw new UnknownTokenError(unknown);
-  return (await mapStrings(value, (text) =>
-    text.replace(PLACEHOLDER_RE, (token) => byToken.get(token) ?? token),
+  return (await mapStrings(value, (text, field) =>
+    text.replace(PLACEHOLDER_RE, (token) => {
+      const entry = byToken.get(token)!;
+      if (!tokenFitsField(field, entry.kind)) {
+        throw new Error(
+          "ID token kind does not match the destination field. Confirm the identifier.",
+        );
+      }
+      if (protectNotes && isNarrative(labelFromKey(field)) && !reusable(entry)) return token;
+      return entry.value;
+    }),
   )) as T;
 }
 
