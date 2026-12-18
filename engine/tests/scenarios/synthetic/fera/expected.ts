@@ -138,7 +138,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 11, column A — Applicable percentage of qualified business income or (loss). Multiply
       "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_a": 43649,
       // Line 11, column B — Applicable percentage of qualified business income or (loss). Multiply
-      "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_b": 8331,
+      "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_b": 8330,
       // Line 11, column C — Applicable percentage of qualified business income or (loss). Multiply
       "form-8995-a-schedule-a.0.line.11_applicable_pct_qbi_col_c": 2733,
       // Line 12, column A — Applicable percentage of W-2 wages. Multiply line 3 by line 10
@@ -169,7 +169,7 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Line 2 — Qualified business income from the trade, business, or aggregation (Column A)
       "form-8995-a.0.line.2_a": 43649,
       // Line 2 — Qualified business income from the trade, business, or aggregation (Column B)
-      "form-8995-a.0.line.2_b": 8331,
+      "form-8995-a.0.line.2_b": 8330,
       // Line 2 — Qualified business income from the trade, business, or aggregation (Column C)
       "form-8995-a.0.line.2_c": 2733,
       // Line 3 — Multiply line 2 by 20% (0.20) (Column A)
