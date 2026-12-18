@@ -223,7 +223,7 @@ function respond(options: CallOptions) {
   if (said.includes("W-2")) {
     if (step === 0) return callTool(options, "load_tool", { toolNames: ["ingest-w2-structured"] });
     if (step === 1) {
-      /* The model read these from the W-2's page: pages are not masked, so this stands in for it. */
+      /* Exercise the tool boundary with synthetic raw arguments from the scripted model. */
       return callTool(options, "ingest-w2-structured", {
         year: 2025,
         employer: { name: "Acme Robotics", ein: W2_EIN },
@@ -386,7 +386,37 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
       expect(stored, `mastra_messages held ${value}`).not.toContain(value);
   });
 
-  it("keeps legacy history, working memory and filenames safe in the final stream prompt", async () => {
+  it.each([
+    { type: "file", mediaType: "application/pdf", filename: "statement.pdf", data: "JVBERi0xLjQ=" },
+    { type: "file", mediaType: "image/png", filename: "photo.png", data: "iVBORw0KGgo=" },
+    { type: "image", image: "data:image/png;base64,iVBORw0KGgo=" },
+  ])(
+    "stops a new $type attachment with a manual-entry message before any model call",
+    async (part) => {
+      const before = prompts.length;
+      const result = await cade.stream(
+        [{ role: "user", content: [{ type: "text", text: "Read this." }, part] }] as never,
+        {
+          memory: { thread: threadId, resource: userId },
+          requestContext: requestContext() as never,
+        },
+      );
+      const chunks = [];
+      for await (const chunk of result.fullStream) chunks.push(chunk);
+      expect(chunks).toContainEqual(
+        expect.objectContaining({
+          type: "tripwire",
+          payload: expect.objectContaining({
+            processorId: "id-redactor",
+            reason: expect.stringMatching(/ID redaction.*type.*chat/i),
+          }),
+        }),
+      );
+      expect(prompts).toHaveLength(before);
+    },
+  );
+
+  it("keeps text and working memory safe while withholding prior files on replay", async () => {
     const memory = await cade.getMemory();
     if (!memory) throw new Error("missing Cade memory");
     await memory.updateWorkingMemory({
@@ -427,28 +457,43 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
         },
       ],
     });
-    const result = await cade.stream(
-      [
+    /* An older turn saved before redaction was enabled can still contain a file. */
+    await memory.saveMessages({
+      messages: [
         {
+          id: crypto.randomUUID(),
+          createdAt: new Date(),
+          threadId,
+          resourceId: userId,
           role: "user",
-          content: [
-            { type: "text", text: "Check this statement." },
-            {
-              type: "file",
-              filename: "statement-666-64-2301.pdf",
-              mediaType: "application/pdf",
-              data: "JVBERi0xLjQ=",
-            },
-          ],
+          content: {
+            format: 2,
+            parts: [
+              { type: "text", text: "Previous statement" },
+              {
+                type: "file",
+                mimeType: "application/pdf",
+                data: "data:application/pdf;base64,JVBERi0xLjQ=",
+              },
+              { type: "file", mimeType: "image/png", data: "data:image/png;base64,iVBORw0KGgo=" },
+            ],
+            experimental_attachments: [
+              {
+                name: "statement-666-64-2301.pdf",
+                contentType: "application/pdf",
+                url: "data:application/pdf;base64,JVBERi0xLjQ=",
+              },
+            ],
+          },
         },
       ],
-      { memory: { thread: threadId, resource: userId }, requestContext: requestContext() as never },
-    );
-    await result.text;
+    });
+    expect(await turn("I'll type the details.")).toBe("You're welcome.");
     const prompt = prompts.at(-1);
     expect(prompt).toMatch(/Spouse SSN \[SSN-\d+\]/);
     expect(prompt).toMatch(/I recorded \[SSN-\d+\]/);
-    expect(prompt).toMatch(/statement-\[SSN-\d+\]\.pdf/);
+    expect(prompt).toContain("Previous statement");
+    expect(prompt).not.toMatch(/JVBERi0xLjQ|iVBORw0KGgo|"type":"(?:file|image)"|statement-666/);
     expect(prompt).not.toMatch(/666-(?:21-3333|43-2145|54-4321|64-2301)|Historical reasoning/);
   });
 
@@ -544,6 +589,34 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
       expect(await taxFacts.listFactsByKeys(scope, 2025, [key])).toMatchObject([
         { key, value: { payerName: "Bank 1", payerTin: W2_EIN, box1: 4500 } },
       ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("retains image input when redaction is disabled", async () => {
+    vi.stubEnv("REDACT_IDS", "0");
+    try {
+      const before = prompts.length;
+      const file = {
+        type: "file" as const,
+        filename: "photo.png",
+        mediaType: "image/png",
+        data: "data:image/png;base64,iVBORw0KGgo=",
+      };
+      const result = await cade.stream(
+        [{ role: "user", content: [{ type: "text", text: "See photo." }, file] }],
+        {
+          memory: { thread: threadId, resource: userId },
+          requestContext: requestContext() as never,
+        },
+      );
+      expect(await result.text).toBe("You're welcome.");
+      expect(prompts).toHaveLength(before + 1);
+      const prompt = JSON.parse(prompts[before]) as Prompt;
+      expect(prompt.filter(({ role }) => role === "user").at(-1)?.content).toContainEqual(
+        expect.objectContaining({ type: "file", mediaType: "image/png" }),
+      );
     } finally {
       vi.unstubAllEnvs();
     }

@@ -1,7 +1,7 @@
 import { ENGINE_ROOT } from "@openreturn/engine/paths";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { PdfAttachmentRasterizer } from "../../../../src/mastra/agents/pdfAttachments";
 
 const W2 = resolve(ENGINE_ROOT, "tests/scenarios/alex/docs/01-alex-w2.pdf");
@@ -11,6 +11,20 @@ describe("PdfAttachmentRasterizer", () => {
   beforeAll(() => {
     process.env.CADE_MODEL = "ollama/test-model";
     process.env.CADE_MODEL_URL = "http://localhost:11434/v1";
+  });
+
+  it("skips rendering even an unreadable PDF before the attachment check", async () => {
+    vi.stubEnv("REDACT_IDS", "1");
+    try {
+      const processor = new PdfAttachmentRasterizer();
+      const messages = [
+        { content: { parts: [{ type: "file", mimeType: "application/pdf", data: "not-a-pdf" }] } },
+      ];
+      expect(await processor.processInput({ messages } as never)).toBe(messages);
+      expect(await processor.processInputStep({ messages } as never)).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("replaces a PDF part with its page images", async () => {

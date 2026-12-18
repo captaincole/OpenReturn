@@ -153,6 +153,14 @@ async function streamTurn(
   });
   await stream.processDataStream({
     onChunk: async (chunk) => {
+      /* An input processor can stop the turn before there is any assistant text. */
+      if (chunk.type === "tripwire" && chunk.payload.processorId === "id-redactor") {
+        ctx.setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === assistantId ? { ...msg, content: chunk.payload.reason } : msg,
+          ),
+        );
+      }
       if (chunk.type === "text-delta") {
         const delta = (chunk.payload as { text: string }).text;
         ctx.setMessages((prev) =>
@@ -212,7 +220,7 @@ async function sendChatImpl(ctx: ChatCtx, sendOpts: SendChatOpts): Promise<void>
   ctx.setMessages((prev) => [...prev, userMsg, assistantMsg]);
 
   if (file && !sendOpts.skipUpload) {
-    /* Cade still gets the file in the message; the user must know it was not stored. */
+    /* Local document storage is independent of whether Cade may read the attachment. */
     uploadDocument(file).catch((err) => {
       console.warn("[chat] upload to user-documents failed:", err);
       const attachmentError = err instanceof Error ? err.message : "upload failed";

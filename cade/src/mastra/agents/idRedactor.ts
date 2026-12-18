@@ -7,6 +7,7 @@ import type {
 } from "@mastra/core/processors";
 import { createTokenizer, type Tokenizer } from "../db/idVault";
 import { redactIds } from "../models";
+import { ATTACHMENT_NOTICE } from "../redact/attachments";
 import { requireProcessorUserContext } from "../tools/core/userContext";
 
 /*
@@ -16,13 +17,20 @@ import { requireProcessorUserContext } from "../tools/core/userContext";
  * after processInputStep. Tools resolve tokens in redact/withIdTokens.ts.
  *
  * A bare reply takes its labels from the end of Cade's preceding question.
- * File names are text. PDF and image data pass through unchanged.
+ * Refuse new files and omit historical files without disabling text follow-ups.
  */
 
 type Part = Record<string, unknown> & { type?: string; providerOptions?: unknown };
 type Prompt = ProcessLLMRequestArgs["prompt"];
 
 const REPLY_CONTEXT = 200;
+
+/* Mastra messages, provider prompts and multimodal tool results use different part types. */
+const isAttachment = (part: { type?: string }) =>
+  /^(?:file|image|media|source-document|(?:image|file)-(?:data|url))$/.test(part.type ?? "");
+
+const hasAttachment = (message: MastraDBMessage) =>
+  !!message.content.experimental_attachments?.length || message.content.parts?.some(isAttachment);
 
 /* Only inspect visible fields. A signature or an encrypted block is opaque. */
 function isSigned(part: Part): boolean {
@@ -100,23 +108,13 @@ async function tokenizePart(
   tokenizer: Tokenizer,
   context: string,
 ): Promise<Part | null> {
+  if (isAttachment(part)) return { type: "text", text: "[Attachment withheld for ID redaction.]" };
   switch (part.type) {
     case "text": {
       const text = String(part.text ?? "");
       const next = await tokenizer.text(text, context);
       return next === text ? part : { ...part, text: next };
     }
-    case "file":
-    case "image":
-    case "media":
-    case "source-document":
-      return tokenizeFields(part, tokenizer, [
-        "filename",
-        "name",
-        "title",
-        "mimeType",
-        "mediaType",
-      ]);
     case "reasoning":
       return tokenizeReasoning(part, tokenizer);
     case "tool-invocation": {
@@ -180,15 +178,9 @@ async function tokenizeMessage(
     next.toolInvocations = updated as unknown as typeof content.toolInvocations;
     changed ||= updated.some((each, index) => each !== invocations[index]);
   }
-  if (content.experimental_attachments) {
-    const files = content.experimental_attachments;
-    const updated = await Promise.all(
-      files.map((file) =>
-        tokenizeFields(file as unknown as Part, tokenizer, ["name", "contentType"]),
-      ),
-    );
-    next.experimental_attachments = updated as unknown as typeof files;
-    changed ||= next.experimental_attachments.some((file, index) => file !== files[index]);
+  if (content.experimental_attachments?.length) {
+    delete next.experimental_attachments;
+    changed = true;
   }
   return changed ? { ...message, content: next } : message;
 }
@@ -229,6 +221,9 @@ export class IdRedactor implements Processor {
 
   async processInput(args: ProcessInputArgs) {
     if (!redactIds()) return args.messages;
+    /* Mastra may have populated args.messages with history before this processor runs. */
+    const input = args.messageList?.get.input.db() ?? args.messages;
+    if (input.some(hasAttachment)) args.abort(ATTACHMENT_NOTICE);
     return (await tokenizeMessages(args)) ?? args.messages;
   }
 
@@ -255,8 +250,8 @@ export class IdRedactor implements Processor {
       const content = await tokenizeParts(parts.map(withoutMastraMetadata), tokenizer, labels);
       if (message.role === "assistant") lastReply = textOf(parts) || lastReply;
       /*
-       * The part walker only replaces text fields or drops parts. The remaining
-       * tool, user and assistant parts keep their original provider types.
+       * Attachments become plain text. Other parts keep their provider types
+       * unless we drop a signed block that would expose an ID.
        */
       if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
     }

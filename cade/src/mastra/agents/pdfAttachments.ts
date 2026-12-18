@@ -1,7 +1,7 @@
 import type { MastraDBMessage } from "@mastra/core/agent";
 import type { ProcessInputArgs, ProcessInputStepArgs, Processor } from "@mastra/core/processors";
 import { createHash } from "node:crypto";
-import { modelReadsPdf } from "../models";
+import { modelReadsPdf, redactIds } from "../models";
 
 /*
  * OpenAI-compatible servers accept images only: a PDF part makes the AI SDK throw
@@ -99,13 +99,14 @@ export class PdfAttachmentRasterizer implements Processor {
   readonly description =
     "Rasterizes PDF attachments to PNG pages for models without native PDF input";
 
+  /* With redaction on, leave the parts intact for IdRedactor to block before rendering. */
   async processInput({ messages }: ProcessInputArgs) {
-    if (modelReadsPdf("cade")) return messages;
+    if (redactIds() || modelReadsPdf("cade")) return messages;
     return (await rasterizePdfParts(messages)) ?? messages;
   }
 
   async processInputStep({ messages }: ProcessInputStepArgs) {
-    if (modelReadsPdf("cade")) return;
+    if (redactIds() || modelReadsPdf("cade")) return;
     return await rasterizePdfParts(messages);
   }
 }

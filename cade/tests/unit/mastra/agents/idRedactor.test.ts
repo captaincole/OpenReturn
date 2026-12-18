@@ -85,13 +85,21 @@ describe("IdRedactor", () => {
     expect(sent(out)).toContain("My wife's SSN is [SSN-1], routing [RTN-1].");
   });
 
-  it("leaves a file part as it is (pages are not masked)", async () => {
+  it("withholds a replayed file without changing the stored message", async () => {
     process.env.REDACT_IDS = "1";
+    const messages = history();
+    const before = structuredClone(messages);
     const out = (await new IdRedactor().processInputStep({
-      messages: history(),
+      messages,
       requestContext,
     } as never)) as ReturnType<typeof history>;
-    expect(out[2].content.parts[1]).toEqual(history()[2].content.parts[1]);
+    expect(messages).toEqual(before);
+    expect(out[2].content.parts[0]).toEqual(before[2].content.parts[0]);
+    expect(out[2].content.parts[1]).toMatchObject({
+      type: "text",
+      text: expect.stringContaining("withheld"),
+    });
+    expect(sent(out)).not.toContain("JVBERi0xLjQ=");
   });
 
   it("takes a bare reply's labels from Cade's question before it", async () => {
@@ -135,7 +143,7 @@ describe("IdRedactor", () => {
     });
   });
 
-  it("checks historical errors, their raw tool inputs and legacy attachment names", async () => {
+  it("checks historical errors and raw tool inputs and removes legacy attachments", async () => {
     process.env.REDACT_IDS = "1";
     const invocation = {
       state: "output-error",
@@ -166,8 +174,9 @@ describe("IdRedactor", () => {
     const out = await new IdRedactor().processInputStep({ messages, requestContext } as never);
     expect(sent(out)).not.toContain("666-33-");
     expect(sent(out)).toContain("Could not record SSN [SSN-");
-    expect(sent(out)).toContain('"name":"SSN [SSN-');
-    expect(sent(out)).toContain("JVBERi0xLjQ=");
+    expect(sent(out)).not.toContain("experimental_attachments");
+    expect(sent(out)).not.toContain("JVBERi0xLjQ=");
+    expect(sent(messages)).toContain("JVBERi0xLjQ=");
   });
 
   it("checks the final prompt after working memory, attachment notices and tool outputs are added", async () => {
@@ -184,6 +193,7 @@ describe("IdRedactor", () => {
         content: [
           { type: "text", text: "[Attachment unavailable: SSN 666-47-2002.pdf]" },
           { type: "file", filename: "SSN 666-47-2003.pdf", mediaType: "application/pdf", data },
+          { type: "image", image: data, mediaType: "image/png" },
         ],
       },
       {
@@ -226,7 +236,10 @@ describe("IdRedactor", () => {
     expect(sent(out)).toContain("Plan: confirm spouse SSN [SSN-");
     expect(sent(out)).toContain("Check SSN [SSN-");
     expect(sent(out)).toContain("Retry SSN [SSN-");
-    expect(out?.prompt[1].content[1]).toMatchObject({ data });
+    expect(sent(out)).not.toContain(JSON.stringify(data));
+    expect(sent(out)).not.toContain('"type":"image"');
+    expect(sent(out)).not.toContain('"type":"file"');
+    expect(sent(out)).toContain("withheld");
     expect(sent(prompt)).toContain("666-47-2001");
   });
 
