@@ -3,9 +3,7 @@
 import { EDUCATOR_EXPENSE_KEYS, isInterestFactKey } from "../../facts/index.js";
 import { atLeast, roundDollars, sum } from "../../money.js";
 import { factsInCategory, num, type ResolverInputs } from "../../resolverInputs.js";
-
-/* irs-1040-inst-2025::sec::adjustments-to::b01: "up to $300 of qualified expenses you paid in 2025". */
-const EDUCATOR_EXPENSE_LIMIT_2025 = 300;
+import { educatorAllowed } from "./adjustmentsCore.js";
 
 /*
  * Line 11: each eligible educator's qualified expenses, at most $300 each. Only a
@@ -21,8 +19,7 @@ export function educatorExpenseDeduction(
   const taxpayer = num(inputs, EDUCATOR_EXPENSE_KEYS.taxpayer);
   const spouse = jointReturn ? num(inputs, EDUCATOR_EXPENSE_KEYS.spouse) : undefined;
   if (taxpayer === undefined && spouse === undefined) return undefined;
-  const allowed = (paid: number | undefined) =>
-    paid === undefined ? 0 : Math.min(atLeast(0, paid), EDUCATOR_EXPENSE_LIMIT_2025);
+  const allowed = (paid: number | undefined) => (paid === undefined ? 0 : educatorAllowed(paid));
   return sum(allowed(taxpayer), allowed(spouse));
 }
 
@@ -67,7 +64,7 @@ export function educatorExpensesAfterExclusion(
   excluded: number,
 ): number {
   const allowed = (amount: number | undefined) =>
-    amount === undefined ? 0 : Math.min(atLeast(0, amount), EDUCATOR_EXPENSE_LIMIT_2025);
+    amount === undefined ? 0 : educatorAllowed(amount);
   const capped = sum(allowed(paid.taxpayer), allowed(paid.spouse));
   const total = sum(atLeast(0, paid.taxpayer ?? 0), atLeast(0, paid.spouse ?? 0));
   return Math.min(capped, atLeast(0, total - excluded));
