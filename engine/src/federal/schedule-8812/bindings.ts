@@ -1,7 +1,7 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type BindingFn, type FormAccessor } from "../../defineForm.js";
-import { atLeast, numberOrBlank, roundDollars, stepsOf, sum } from "../../money.js";
+import { atLeast, atMost, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { excludedAmounts, files2555 } from "../2555/results.js";
@@ -9,6 +9,12 @@ import { form4563Line15Total, form4563Waits } from "../4563/results.js";
 import { mortgageCreditGap } from "../8396/creditGap.js";
 import { line6cFrom8839 } from "../8839/receivers.js";
 import { form8859Files } from "../8859/creditLimit.js";
+import {
+  CHILD_TAX_CREDIT_PER_CHILD,
+  ctcPhaseoutExcess,
+  ctcThreshold,
+  OTHER_DEPENDENT_CREDIT,
+} from "./core.js";
 import type { Schedule8812FilingInfo } from "./filingInfo.js";
 import {
   bonaFidePuertoRicoResident,
@@ -28,16 +34,7 @@ import {
   withheldSocialSecurityAndMedicare,
 } from "./worksheetB.js";
 
-// Line 5: the maximum CTC for each qualifying child ("CTC amount increased").
-const CHILD_TAX_CREDIT_PER_CHILD = 2_200;
-// Line 7: the credit for each other dependent.
-const OTHER_DEPENDENT_CREDIT = 500;
-// Line 9: "Married filing jointly –$400,000 • All other filing statuses –$200,000".
-const PHASEOUT_THRESHOLD_MFJ = 400_000;
-const PHASEOUT_THRESHOLD_OTHER = 200_000;
-// Line 10: the excess rounds up to "the next multiple of $1,000".
-const PHASEOUT_STEP = 1_000;
-// Line 11: "Multiply line 10 by 5% (0.05)".
+// Line 11: "Multiply line 10 by 5% (0.05)" — exact 5/100 on multiples of $1,000.
 const PHASEOUT_RATE = 0.05;
 
 // MANUAL EDIT: line 16b ($1,700), line 19 ($2,500), line 20 (15%) and line 20 Next ($5,100) are in worksheetB.ts.
@@ -108,19 +105,13 @@ export function register(): void {
         if (line5 === undefined && line7 === undefined) return undefined;
         return sum(line5, line7);
       },
-      "0.line.9_filing_status_threshold": (_, info) => {
-        if (info.filingStatus === undefined) return undefined;
-        return info.filingStatus === "married_filing_jointly"
-          ? PHASEOUT_THRESHOLD_MFJ
-          : PHASEOUT_THRESHOLD_OTHER;
-      },
+      "0.line.9_filing_status_threshold": (_, info) =>
+        info.filingStatus === undefined ? undefined : ctcThreshold(info.filingStatus),
       // "If more than zero and not a multiple of $1,000, enter the next multiple of $1,000."
-      "0.line.10_excess_over_threshold": (form) => {
+      "0.line.10_excess_over_threshold": (form, info) => {
         const line3 = form["0.line.3_modified_agi"];
-        const line9 = form["0.line.9_filing_status_threshold"];
-        if (line3 === undefined || line9 === undefined) return undefined;
-        const excess = atLeast(0, line3 - line9);
-        return stepsOf(excess, PHASEOUT_STEP) * PHASEOUT_STEP;
+        if (line3 === undefined || info.filingStatus === undefined) return undefined;
+        return ctcPhaseoutExcess(info.filingStatus, line3);
       },
       "0.line.11_phaseout_amount": (form) => {
         const line10 = form["0.line.10_excess_over_threshold"];
@@ -204,13 +195,13 @@ export function register(): void {
           form["schedule-3.0.line.6l"],
           form["schedule-3.0.line.6m"],
         );
-        return line18 - credits - line4;
+        return atLeast(0, line18 - credits - line4);
       },
       "0.line.14_child_tax_credit_and_other_dependents": (form) => {
         const line12 = form["0.line.12_credit_after_phaseout"];
         const line13 = form["0.line.13_credit_limit_worksheet_a"];
         if (line12 === undefined || line13 === undefined) return undefined;
-        return Math.min(line12, line13);
+        return atMost(line13, line12);
       },
       ...partIIABindings(),
       ...partIIBBindings(),
