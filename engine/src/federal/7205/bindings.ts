@@ -13,7 +13,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { printedDate } from "../4797/dates.js";
 import { namesOnReturn } from "../returnNames.js";
-import { FORM_ROWS, rowEligibilityGap, type BuildingRow } from "./figures.js";
+import { FORM_ROWS, rowGap, type BuildingRow } from "./figures.js";
 import type { Form7205FilingInfo } from "./filingInfo.js";
 import { line3Of, PER_FOOT_PLACES } from "./lines.js";
 import type { Form7205 } from "./types.js";
@@ -68,9 +68,9 @@ function addressOf(row: BuildingRow): string {
  */
 const percentText = (row: BuildingRow) => twoPlacesText(row.value.savingsPercent);
 
-/* Column 2(k), or the reason the row cannot be claimed on the 2025 form. */
+/* Column 2(k), or the reason the row cannot be claimed on the 2025 form or its increased amount cannot be figured. */
 function deductionCell(row: BuildingRow): Value {
-  const gap = rowEligibilityGap(row);
+  const gap = rowGap(row);
   return gap ? unsupported(gap) : row.figures.deduction;
 }
 
@@ -145,12 +145,15 @@ function rowBindings(): Record<string, Fn> {
  * engine cannot fill. With more than one form, "complete line 3 on only one
  * form. That line 3 amount should include the combined total of all
  * properties reported on all Forms 7205" (irs-7205-inst-2025::sec::line-3::b01):
- * the first copy holds it, the others leave it blank.
+ * the first copy holds it, the others leave it blank. A row that waits for
+ * its Form 7220 or its installation date is not listed yet, so the total
+ * waits with it.
  */
 function line3(info: Form7205FilingInfo): number | Unsupported | undefined {
   const figures = info.form7205;
   if (figures === undefined || figures.rows.length === 0 || copyOf(info) > 0) return undefined;
   if (figures.gap !== undefined) return unsupported(figures.gap);
+  if (figures.waits) return undefined;
   return line3Of(figures.rows.map((row) => row.figures));
 }
 

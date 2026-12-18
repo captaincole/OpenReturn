@@ -18,8 +18,8 @@ import {
   OTHER_INCOME_KEYS,
 } from "../../../../src/facts/index.js";
 import { line7 } from "../../../../src/federal/8960/modifications.js";
+import { resolve8960Info } from "../../../../src/federal/8960/resolveInfo.js";
 import type { Form8960 } from "../../../../src/federal/8960/types.js";
-import { resolve8960Info } from "../../../../src/filingInfoResolvers.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { jasinFacts } from "../../../scenarios/synthetic/jasin/facts.js";
 

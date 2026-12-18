@@ -117,8 +117,6 @@ export function mineralField(mineral: CriticalMineral): string {
 
 export const MINERAL_TOTAL_FIELD = "4.part4.74_total_costs";
 
-/* Lines 7 and 8 (face Part II lines 7, 8a to 8c). */
+/* Lines 7 and 8a (face Part II lines 7 and 8a). */
 export const LINE_7_FIELD = "1.line.7_credit_from_other_entities";
 export const LINE_8A_FIELD = "1.line.8a_total_credit";
-export const LINE_8B_FIELD = "1.line.8b_allocated_to_beneficiaries";
-export const LINE_8C_FIELD = "1.line.8c_estate_trust_credit";

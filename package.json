@@ -47,6 +47,8 @@
     "coverage": "npm -w @openreturn/engine run coverage",
     "form-graph": "npm -w @openreturn/engine run form-graph",
     "decisions": "npm -w @openreturn/engine run decisions --",
+    "formal:extract": "npm --prefix formal run extract",
+    "formal:verify": "npm --prefix formal run verify",
     "e2e": "npm --prefix web run e2e",
     "e2e:madison": "npm --prefix web run e2e:madison",
     "e2e:access": "npm --prefix web run e2e:access",

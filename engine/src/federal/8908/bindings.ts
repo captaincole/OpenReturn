@@ -119,7 +119,10 @@ function partIBindings(): Bindings {
   const bindings: Record<string, RowBinding> = {};
   for (const { line, homes, credit } of PART_I_FIELDS) {
     bindings[homes] = (_, info) => rowOf(info, line)?.homes;
-    bindings[credit] = (_, info) => rowOf(info, line)?.credit;
+    bindings[credit] = (_, info) => {
+      const gap = claiming(info)?.rowGaps?.[line];
+      return gap === undefined ? rowOf(info, line)?.credit : unsupported(gap);
+    };
   }
   return bindings as Bindings;
 }

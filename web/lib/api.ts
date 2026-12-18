@@ -13,7 +13,7 @@ export interface PlanItem {
   note?: string;
 }
 
-/* Keep in sync by hand with EvaluatedFormSummary in cade/src/mastra/tools/caseState.ts. */
+/* Keep in sync by hand with EvaluatedFormSummary in cade/src/mastra/tools/core/caseState.ts. */
 export interface FormSummary {
   formId: string;
   jurisdiction: string;

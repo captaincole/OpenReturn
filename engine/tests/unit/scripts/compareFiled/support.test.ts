@@ -12,10 +12,9 @@ import {
 import { jordanScenario } from "../../../scenarios/jordan/index.js";
 import type { Scenario } from "../../../types.js";
 
-/* The shared resolvers and every form's own resolveInfo.ts (Schedule A, FTB 3526, …). */
+/* The shared inputs, the base slots and every form's own resolveInfo.ts (Schedule A, FTB 3526, …). */
 const RESOLVERS = [
-  "src/filingInfoResolvers.ts",
-  "src/californiaFilingInfoResolvers.ts",
+  "src/baseFilingInfo.ts",
   "src/resolverInputs.ts",
   ...globSync("src/**/resolveInfo.ts"),
 ];

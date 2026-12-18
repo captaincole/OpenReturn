@@ -5,6 +5,7 @@
  */
 
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import { sumWhenAllKnown } from "../../../lineAmount.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed } from "../3503/creditUsed.js";
@@ -74,80 +75,30 @@ export function californiaTaxLiability(
     if (credit > 0 && numberOrBlank(read(OTHER_CREDIT_LINES[0])) === undefined) return undefined;
   }
   if (priorYearAmtCreditWaits(read, info)) return undefined;
-  // FTB 3801-CR's passive credits and FTB 3507's credit are on line 43 to 45 too; read from their source, as above.
-  const passive = passiveCreditsUsedTotal(read, info);
-  if (typeof passive !== "number") return passive;
-  const prisonLabor = prisonLaborCreditOnReturn(read, info);
-  if (typeof prisonLabor !== "number") return prisonLabor;
-  // FTB 3541's credits are on lines 43 to 45 too; read from their source.
-  const film = filmCreditsUsedTotal(read, info);
-  if (typeof film !== "number") return film;
-  /*
-   * On lines 43 to 45 too, in Schedule P (540) order: FTB 3807's LAMBRA credit,
-   * FTB 3831's Homeless Hiring Tax Credit, FTB 3554's New Employment Credit, FTB 3814's new donated fresh fruits or
-   * vegetables credit, FTB 3821's cannabis equity tax credit, FTB 3820's high-road cannabis credit, FTB 3808's MEA hiring credit, FTB 3548's disabled access credit and FTB 3547's
-   * credit (Section A2), then
-   * FTB 3805Z's enterprise zone, FTB 3809's TTA, FTB 3531's California
-   * Competes, FTB 3592's College Access,
-   * FTB 3835's State Historic Rehabilitation and FTB 3503's natural heritage
-   * preservation credits (Section B2).
-   */
-  const lambra = lambraCreditOnReturn(read, info);
-  if (typeof lambra !== "number") return lambra;
-  const homelessHiring = homelessHiringCreditOnReturn(read, info);
-  if (typeof homelessHiring !== "number") return homelessHiring;
-  const newEmployment = newEmploymentCreditOnReturn(read, info);
-  if (typeof newEmployment !== "number") return newEmployment;
-  const freshFruit = freshFruitCreditOnReturn(read, info);
-  if (typeof freshFruit !== "number") return freshFruit;
-  // FTB 3821's cannabis equity tax credit, after code 238 in Section A2.
-  const cannabisEquity = cannabisEquityCreditOnReturn(read, info);
-  if (typeof cannabisEquity !== "number") return cannabisEquity;
-  const highRoad = highRoadCreditOnReturn(read, info);
-  if (typeof highRoad !== "number") return highRoad;
-  const mea = meaCreditOnReturn(read, info);
-  if (typeof mea !== "number") return mea;
-  const disabledAccess = disabledAccessCreditOnReturn(read, info);
-  if (typeof disabledAccess !== "number") return disabledAccess;
-  const agTransport = agTransportCreditOnReturn(read, info);
-  if (typeof agTransport !== "number") return agTransport;
-  const enterpriseZone = enterpriseZoneCreditUsed(read, info);
-  if (typeof enterpriseZone !== "number") return enterpriseZone;
-  const tta = ttaCreditUsed(read, info);
-  if (typeof tta !== "number") return tta;
-  const competes = competesCreditOnReturn(read, info);
-  if (typeof competes !== "number") return competes;
-  const collegeAccess = collegeAccessCreditOnReturn(read, info);
-  if (typeof collegeAccess !== "number") return collegeAccess;
-  const historicRehab = historicRehabCreditOnReturn(read, info);
-  if (typeof historicRehab !== "number") return historicRehab;
-  const heritage = naturalHeritageCreditUsed(read, info);
-  if (typeof heritage !== "number") return heritage;
-  // FTB 3540's repealed credits (Sections A2 and B2) are on lines 43 to 45 too.
-  const repealed = repealedCreditsUsedTotal(read, info);
-  if (typeof repealed !== "number") return repealed;
-  const otherCredits = sum(
-    ...OTHER_CREDIT_LINES.map(read),
-    passive,
-    prisonLabor,
-    film,
-    lambra,
-    homelessHiring,
-    newEmployment,
-    freshFruit,
-    cannabisEquity,
-    highRoad,
-    mea,
-    disabledAccess,
-    agTransport,
-    enterpriseZone,
-    tta,
-    competes,
-    collegeAccess,
-    historicRehab,
-    heritage,
-    repealed,
+  // FTB 3801-CR, FTB 3507, FTB 3541, Section A2, Section B2, and FTB 3540 credits (lines 43 to 45), in Schedule P (540) order.
+  const formCredits = sumWhenAllKnown(
+    passiveCreditsUsedTotal(read, info),
+    prisonLaborCreditOnReturn(read, info),
+    filmCreditsUsedTotal(read, info),
+    lambraCreditOnReturn(read, info),
+    homelessHiringCreditOnReturn(read, info),
+    newEmploymentCreditOnReturn(read, info),
+    freshFruitCreditOnReturn(read, info),
+    cannabisEquityCreditOnReturn(read, info),
+    highRoadCreditOnReturn(read, info),
+    meaCreditOnReturn(read, info),
+    disabledAccessCreditOnReturn(read, info),
+    agTransportCreditOnReturn(read, info),
+    enterpriseZoneCreditUsed(read, info),
+    ttaCreditUsed(read, info),
+    competesCreditOnReturn(read, info),
+    collegeAccessCreditOnReturn(read, info),
+    historicRehabCreditOnReturn(read, info),
+    naturalHeritageCreditUsed(read, info),
+    repealedCreditsUsedTotal(read, info),
   );
+  if (typeof formCredits !== "number") return formCredits;
+  const otherCredits = sum(...OTHER_CREDIT_LINES.map(read), formCredits);
   return atLeast(0, line35 - otherCredits);
 }
 

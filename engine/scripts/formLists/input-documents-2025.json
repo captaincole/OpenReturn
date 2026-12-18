@@ -73,6 +73,11 @@
       "ingestTool": "ingest-1098"
     },
     {
+      "name": "Form 1098-C",
+      "title": "Contributions of Motor Vehicles, Boats, and Airplanes",
+      "ingestTool": "ingest-1098-c"
+    },
+    {
       "name": "Form 1098-E",
       "title": "Student Loan Interest Statement",
       "ingestTool": "ingest-1098-e"

@@ -4,6 +4,8 @@
  */
 
 import { buildCatalogFromFixtures, type Catalog } from "./catalog.js";
+import { registerCatalogFieldIds } from "./catalogFieldIds.js";
+import { bindingRegistryEpoch } from "./engine.js";
 import { FEDERAL_CATALOGS, FEDERAL_FORMS } from "./federal/index.js";
 import type { FormSpec } from "./formSpec.js";
 import { STATE_CATALOGS, STATE_FORMS } from "./state/index.js";
@@ -25,8 +27,25 @@ export function getFormSpec(formId: string): FormSpec {
   return spec;
 }
 
+let registeredEpoch = -1;
+
+/*
+ * Static form bindings are registered once per binding-registry epoch (re-run
+ * only if a test resets the registry). Re-registering all 250+ forms on every
+ * evaluation re-validates tens of thousands of static field bindings for no
+ * change in behavior.
+ */
 export function registerAllForms(): void {
+  const epoch = bindingRegistryEpoch();
+  if (registeredEpoch === epoch) return;
   for (const spec of FORMS) spec.register?.();
+  registeredEpoch = epoch;
 }
 
-export const catalog: Catalog = buildCatalogFromFixtures([...FEDERAL_CATALOGS, ...STATE_CATALOGS]);
+const CATALOGS = [...FEDERAL_CATALOGS, ...STATE_CATALOGS];
+
+export const catalog: Catalog = buildCatalogFromFixtures(CATALOGS);
+
+registerCatalogFieldIds(
+  CATALOGS.flatMap((fixture) => fixture.fields.map((field) => field.fieldId)),
+);

@@ -12,9 +12,11 @@ In 2025 she had three rental buildings built on her own land, owned them during 
 
 Each home's credit lowers the cost of its building, the basis Form 4562 and Schedule E depreciate. She materially participates in the rentals, so they are not passive and neither is the credit.
 
-Forms that file: Form 1040, Schedules 1, 2, 3 and E, Forms 3800, 4562 (one for each property; the golden and `expected.ts` hold the first), 6251 and 8908.
+Each fourplex unit on line 3 or 4 has its own Form 7220 (`pwa.facility.gruene-unit-1` to `-4`: a quarter of the framing crew's payroll, no corrections, no penalties), so the four units take the increased credit.
 
-Simplifications: the home facts are stated answers from the leases and the raters' certificates, which no official form holds. Form 7220 (prevailing wages, lines 3 and 4) is not in the engine. The K-1 has no QBI statement, so the return has no QBI deduction. Line 2 (a single-family zero energy ready home) stays blank: Schedule E holds three properties.
+Forms that file: Form 1040, Schedules 1, 2, 3 and E, Forms 3800, 4562 (one for each property; the golden and `expected.ts` hold the first), 6251, 7220 (one for each fourplex unit; the golden and `expected.ts` hold unit 1's) and 8908.
+
+Simplifications: the home facts are stated answers from the leases and the raters' certificates, which no official form holds. The K-1 has no QBI statement, so the return has no QBI deduction. Line 2 (a single-family zero energy ready home) stays blank: Schedule E holds three properties.
 
 Documents: `docs/01-schedule-k1-guadalupe-bend-builders.pdf` (made by `generate-docs.ts` with the existing K-1 generator).
 

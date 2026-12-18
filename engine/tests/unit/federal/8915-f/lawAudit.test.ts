@@ -14,12 +14,12 @@ import {
   type HomePurchaseDistribution,
   type RetirementDistributionFactValue,
 } from "../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { line1 } from "../../../../src/federal/8915-f/lines.js";
 import { inHomePurchaseWindow } from "../../../../src/federal/8915-f/periods.js";
 import { form8915FExclusionsOrGap } from "../../../../src/federal/8915-f/resolveInfo.js";
-import { evaluateScenario } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import {
   DISASTER_FORM,
   HARDSHIP_401K_KEY,
@@ -55,25 +55,7 @@ const extraFact = (category: string, key: string, value: unknown): TaxFactRow =>
   value,
 });
 
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-8915-f-law-audit", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const evaluated = result.forms.get(formId);
-    return evaluated?.mustFile.ok ? evaluated.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  return { files, field, value };
-}
+const { evaluate } = scenarioHarness(base, { filingId: "form-8915-f-law-audit" });
 
 const UNSUPPORTED = { ok: false, unsupported: true };
 const FORM = "form-8915-f";

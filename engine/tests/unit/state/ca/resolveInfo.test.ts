@@ -16,11 +16,11 @@ import {
   makeTradeFactKey,
   makeTraditionalIraFactKey,
 } from "../../../../src/facts/index.js";
-import { resolveScheduleCaInfo } from "../../../../src/filingInfoResolvers.js";
 import { sum } from "../../../../src/money.js";
 import { filesByItsLinesKey, makeResolverInputs } from "../../../../src/resolverInputs.js";
 import { resolve3526Info } from "../../../../src/state/ca/3526/resolveInfo.js";
 import { resolve3805pInfo } from "../../../../src/state/ca/3805p/resolveInfo.js";
+import { resolveScheduleCaInfo } from "../../../../src/state/ca/schedule-ca/resolveInfo.js";
 import { resolveSchedulePInfo } from "../../../../src/state/ca/schedule-p/resolveInfo.js";
 
 type Fact = { key: string; category: string; value: unknown };

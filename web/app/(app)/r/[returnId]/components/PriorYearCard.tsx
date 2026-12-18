@@ -2,6 +2,7 @@
 
 import { useAppShell } from "@/components/AppShell";
 import { startPriorYearIngest } from "@/lib/api";
+import { formatWholeDollars } from "@/lib/format";
 import {
   formatFormCode,
   stageLabel,
@@ -10,7 +11,7 @@ import {
 } from "@/lib/priorYear";
 import { uploadDocument } from "@/lib/uploads";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { formatSignedDollars, WorkpaperDetails } from "./PriorYearWorkpaperDetails";
+import { WorkpaperDetails } from "./PriorYearWorkpaperDetails";
 
 const POLL_MS = 3000;
 
@@ -209,11 +210,11 @@ function WorkpaperSummary({
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <Metric label="2024 AGI" value={formatSignedDollars(headline.federalAgi)} />
-        <Metric label="2024 Total Tax" value={formatSignedDollars(headline.federalTotalTax)} />
+        <Metric label="2024 AGI" value={formatWholeDollars(headline.federalAgi)} />
+        <Metric label="2024 Total Tax" value={formatWholeDollars(headline.federalTotalTax)} />
         <Metric
           label="Applied to 2025"
-          value={formatSignedDollars(headline.federalOverpaymentApplied)}
+          value={formatWholeDollars(headline.federalOverpaymentApplied)}
         />
         <Metric
           label="2024 Deduction"
@@ -229,11 +230,11 @@ function WorkpaperSummary({
 
       {headline.caAgi !== null && (
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          <Metric label="CA 2024 AGI" value={formatSignedDollars(headline.caAgi)} />
-          <Metric label="CA Total Tax" value={formatSignedDollars(headline.caTotalTax)} />
+          <Metric label="CA 2024 AGI" value={formatWholeDollars(headline.caAgi)} />
+          <Metric label="CA Total Tax" value={formatWholeDollars(headline.caTotalTax)} />
           <Metric
             label="CA Applied to 2025"
-            value={formatSignedDollars(headline.caOverpaymentApplied)}
+            value={formatWholeDollars(headline.caOverpaymentApplied)}
           />
         </div>
       )}

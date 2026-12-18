@@ -1,8 +1,8 @@
 /*
- * The Schedule 2 lines that read facts and no other form: line 4's exemption
- * boxes, lines 13, 14, 15, 17g to 17k, 17m and 17o. resolveSchedule2Info
- * (filingInfoResolvers.ts) spreads the result into the filing info and adds
- * its must-file answer to the form's other senders.
+ * Schedule 2's resolver. schedule2OwnLines reads the lines that read facts and
+ * no other form: line 4's exemption boxes, lines 13, 14, 15, 17g to 17k, 17m
+ * and 17o. resolveSchedule2Info (at the end) spreads that result into the
+ * filing info and adds its must-file answer to the form's other senders.
  */
 
 import {
@@ -17,9 +17,35 @@ import {
   type W2FactValue,
 } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
-import { factsInCategory, missingInputs, type ResolverInputs } from "../../resolverInputs.js";
+import {
+  factsInCategory,
+  missingInputs,
+  resolveMustFile,
+  type ResolverInputs,
+} from "../../resolverInputs.js";
+import { resolve4137Info } from "../4137/resolveInfo.js";
+import { resolve4255Info } from "../4255/resolveInfo.js";
+import { form8959OrForm4563ReachesSchedule2 } from "../4563/receivers.js";
+import { form4970ReachesSchedule2, resolve4970Info } from "../4970/resolveInfo.js";
+import { scheduleTwoNeededForEarlyDistributions } from "../5329/resolveInfo.js";
+import { resolve6251Info } from "../6251/resolveInfo.js";
+import { resolve8611Info } from "../8611/resolveInfo.js";
+import { form8611ReachesSchedule2 } from "../8611/results.js";
+import { form8621Feeds } from "../8621/totals.js";
+import { form8697ReachesSchedule2, resolve8697Info } from "../8697/resolveInfo.js";
+import { resolve8828Info } from "../8828/resolveInfo.js";
+import { form8866ReachesSchedule2, resolve8866Info } from "../8866/resolveInfo.js";
 import { inRecapturePeriod, TAX_YEAR } from "../8874/lines.js";
 import { newMarketsFactsOf } from "../8874/resolveInfo.js";
+import { healthAccountsReachSchedule2 } from "../8889/schedule2.js";
+import { resolve8919Info } from "../8919/resolveInfo.js";
+import { cleanVehicleSchedules } from "../8936/resolveInfo.js";
+import { resolve8960Info } from "../8960/resolveInfo.js";
+import { resolve8962Info } from "../8962/resolveInfo.js";
+import { form965AReachesSchedule2 } from "../965-a/receivers.js";
+import { resolveScheduleHInfo } from "../schedule-h/resolveInfo.js";
+import { resolveScheduleSEInfo } from "../schedule-se/resolveInfo.js";
+import type { Schedule2FilingInfo } from "./filingInfo.js";
 import { installmentInterestAsks } from "./installmentInterest.js";
 import { lineFourExemptions, type LineFourExemptions } from "./lineFour.js";
 import {
@@ -214,5 +240,75 @@ export function schedule2OwnLines(
       [ADDITIONAL_TAX_KEYS.section409AInterest]: stated.line17hWaits ? undefined : true,
       ...installmentAsks,
     }),
+  };
+}
+
+/*
+ * Default: required when Schedule SE (line 4, either spouse's), Form 4137
+ * (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2) or
+ * Form 8962 (line 1a) is filed, an early distribution owes the additional tax
+ * (line 8), Form 8853 has an additional tax for lines 17e and 17f, Form 8697
+ * or Form 8866 has look-back interest owed (line 17n), or Form
+ * 4255 files (its line 3 columns (q) and (r) go on the return,
+ * irs-4255-inst-2025::sec::lines-1-and-2::b02). While
+ * none is filed and one is still undecided, Schedule 2 is undecided too. KNOWN
+ * GAP: the resolver cannot see Form 6251 line 11 or Form 8962 line 29,
+ * so a filed Form 6251 with no AMT, or a Form 8962 with no repayment, still files
+ * Schedule 2 with 0 or blank lines.
+ */
+export function resolveSchedule2Info(inputs: ResolverInputs): Schedule2FilingInfo {
+  const scheduleSE = resolveScheduleSEInfo(inputs);
+  const scheduleSEFiles = scheduleSE.mustFile?.["schedule-se"]?.value;
+  // Line 4's boxes and lines 13, 14, 15, 17g–17k, 17m and 17o (schedule2OwnLines above).
+  const own = schedule2OwnLines(inputs, scheduleSEFiles);
+  const feeders = [
+    scheduleSEFiles,
+    own.files,
+    resolve4137Info(inputs).mustFile?.["form-4137"]?.value,
+    resolve8919Info(inputs).mustFile?.["form-8919"]?.value,
+    // Form 8959, or a Form 4563 gap on line 4 or 11 (federal/4563/receivers.ts), so it shows.
+    form8959OrForm4563ReachesSchedule2(inputs),
+    resolve8960Info(inputs).mustFile?.["form-8960"]?.value,
+    resolveScheduleHInfo(inputs).mustFile?.["schedule-h"]?.value,
+    resolve6251Info(inputs).mustFile?.["form-6251"]?.value,
+    resolve8962Info(inputs).mustFile?.["form-8962"]?.value,
+    // Form 8853 lines 9b and 13b (lines 17e and 17f), Form 8889 lines 17b and 21 (lines 17c and 17d).
+    healthAccountsReachSchedule2(inputs),
+    scheduleTwoNeededForEarlyDistributions(inputs),
+    // A clean vehicle credit transferred to the dealer may be repaid on line 1b or 1c.
+    cleanVehicleSchedules(inputs).repayment,
+    // Form 8621 lines 16f, 23 and 24 (lines 17p, 17z and 17q).
+    form8621Feeds(inputs).scheduleTwo,
+    // Form 4970 line 28 (line 17l).
+    form4970ReachesSchedule2(resolve4970Info(inputs)),
+    // Form 8697 and Form 8866 net look-back interest owed, or a gap (line 17n).
+    form8697ReachesSchedule2(resolve8697Info(inputs)),
+    form8866ReachesSchedule2(resolve8866Info(inputs)),
+    // Form 8828 line 23 (line 17b), when its facts allow a tax above 0.
+    resolve8828Info(inputs).form8828ReachesSchedule2 === true,
+    // Form 8611 line 14 (line 16), when a copy has a tax above 0, waits or has a gap.
+    form8611ReachesSchedule2(resolve8611Info(inputs)),
+    // Form 4255 line 3 columns (q) and (r) (lines 1d–1f, 1y, 17a, 17z, 19).
+    resolve4255Info(inputs).mustFile?.["form-4255"]?.value,
+    // Form 965-A Part II Totals, column (k) (line 20), a payment for 2025 or a gap.
+    form965AReachesSchedule2(inputs),
+  ];
+  const required = feeders.some((value) => value === true);
+  const open = !required && feeders.some((value) => value === undefined);
+  const resolution = resolveMustFile(inputs.decisionByKey, {
+    explicitKey: "decisions.scope.must_file_schedule_2",
+    fallbacks: open
+      ? []
+      : [
+          {
+            rule: "fallback: Schedule SE (line 4), Form 4137 (line 5), Form 8919 (line 6), Form 8959 (line 11), Form 8960 (line 12), Schedule H (line 9), Form 6251 (line 2), Form 8962 (line 1a), or an early distribution tax (line 8) is required, or Form 8853 has an additional tax (lines 17e and 17f), or a clean vehicle credit was transferred (lines 1b, 1c), or Form 4970 has a partial tax (line 17l), or Form 8697 or Form 8866 has look-back interest owed (line 17n), or Form 4255 is filed (lines 1d–1f, 1y, 17a, 17z, 19), or Form 965-A has a 2025 installment (line 20), or Form 8889 has an additional tax (lines 17c and 17d), or line 4 has an exemption box, or lines 13, 14, 15, 17g–17k, 17m or 17o have an amount",
+            value: required,
+          },
+        ],
+  });
+  return {
+    mustFile: { "schedule-2": resolution },
+    missingInputs: { "schedule-2": own.missing },
+    ...own.info,
   };
 }

@@ -1,0 +1,66 @@
+/*
+ * Extracts pure Lean 4 mirrors (`*.types.lean`) from verified TypeScript rule
+ * files in `engine/src/` using LemmaScript (`lsc gen --backend=lean`).
+ *
+ * Pass `--check` (used in CI) to verify `formal/generated/` is up to date
+ * without modifying any tracked files.
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const formalDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(formalDir, "..");
+const generatedDir = path.join(formalDir, "generated");
+const lscBin = path.join(formalDir, "node_modules", ".bin", "lsc");
+const checkOnly = process.argv.includes("--check");
+
+/* Explicit manifest of verified engine modules (registered once, manually). */
+const VERIFIED_SOURCES = [
+  "engine/src/federal/schedule-a/saltCap.ts",
+  "engine/src/worksheets/socialSecurityBenefits.ts",
+];
+
+mkdirSync(generatedDir, { recursive: true });
+
+const stale = [];
+
+for (const relativeSource of VERIFIED_SOURCES) {
+  const sourcePath = path.join(repoRoot, relativeSource);
+  const baseName = path.basename(sourcePath, ".ts");
+  const siblingTypes = path.join(path.dirname(sourcePath), `${baseName}.types.lean`);
+  const siblingDef = path.join(path.dirname(sourcePath), `${baseName}.def.lean`);
+  const targetPath = path.join(generatedDir, `${baseName}.types.lean`);
+
+  try {
+    execFileSync(lscBin, ["gen", "--backend=lean", sourcePath], {
+      cwd: formalDir,
+      stdio: "pipe",
+    });
+    const nextContent = readFileSync(siblingTypes, "utf8");
+    const prevContent = existsSync(targetPath) ? readFileSync(targetPath, "utf8") : undefined;
+
+    if (checkOnly) {
+      if (prevContent !== nextContent) stale.push(path.relative(repoRoot, targetPath));
+    } else if (prevContent !== nextContent) {
+      writeFileSync(targetPath, nextContent, "utf8");
+      console.log(`updated ${path.relative(repoRoot, targetPath)}`);
+    } else {
+      console.log(`up-to-date ${path.relative(repoRoot, targetPath)}`);
+    }
+  } finally {
+    rmSync(siblingTypes, { force: true });
+    rmSync(siblingDef, { force: true });
+  }
+}
+
+if (checkOnly && stale.length > 0) {
+  console.error("Stale generated Lean files (run `npm run formal:extract`):");
+  for (const file of stale) console.error(`  - ${file}`);
+  process.exit(1);
+}
+
+if (checkOnly) {
+  console.log(`formal/generated/ is up to date (${VERIFIED_SOURCES.length} module(s)).`);
+}

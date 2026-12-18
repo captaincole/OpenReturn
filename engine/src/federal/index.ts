@@ -48,6 +48,7 @@ import form7210CatalogJson from "./7210/catalog.json";
 import form7211CatalogJson from "./7211/catalog.json";
 import form7213CatalogJson from "./7213/catalog.json";
 import form7218CatalogJson from "./7218/catalog.json";
+import form7220CatalogJson from "./7220/catalog.json";
 import form8283CatalogJson from "./8283/catalog.json";
 import form8332CatalogJson from "./8332/catalog.json";
 import form8379CatalogJson from "./8379/catalog.json";
@@ -238,6 +239,7 @@ import { form7213Spec } from "./7213/spec.js";
 import form7217CatalogJson from "./7217/catalog.json";
 import { form7217Spec } from "./7217/spec.js";
 import { form7218Spec } from "./7218/spec.js";
+import { form7220Spec } from "./7220/spec.js";
 import form8082CatalogJson from "./8082/catalog.json";
 import { form8082Spec } from "./8082/spec.js";
 import form8275RCatalogJson from "./8275-r/catalog.json";
@@ -512,6 +514,7 @@ export const FEDERAL_CATALOGS = [
   fixtureFileSchema.parse(form7211CatalogJson),
   fixtureFileSchema.parse(form7213CatalogJson),
   fixtureFileSchema.parse(form7218CatalogJson),
+  fixtureFileSchema.parse(form7220CatalogJson),
   fixtureFileSchema.parse(form8820CatalogJson),
   fixtureFileSchema.parse(form8835CatalogJson),
   fixtureFileSchema.parse(form8864CatalogJson),
@@ -712,6 +715,7 @@ export const FEDERAL_SPECS = [
   form7211Spec,
   form7213Spec,
   form7218Spec,
+  form7220Spec,
   form8820Spec,
   form8835Spec,
   form8864Spec,

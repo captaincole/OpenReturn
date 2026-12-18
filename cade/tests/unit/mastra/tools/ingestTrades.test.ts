@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { uniqueTradeId } from "../../../../src/mastra/tools/ingestTrades.js";
+import { uniqueTradeId } from "../../../../src/mastra/tools/ingest/ingestTrades.js";
 
 describe("uniqueTradeId", () => {
   it("keeps an id no earlier lot used", () => {

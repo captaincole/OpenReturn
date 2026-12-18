@@ -9,8 +9,8 @@ import { loadScenario } from "@openreturn/engine/scenarios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TaxFact } from "../../../../src/mastra/db/taxFacts";
 import type { CadeRequestContext } from "../../../../src/mastra/server/requestContext";
-import { ingest1099Div, ingest1099Int } from "../../../../src/mastra/tools/ingest1099Forms";
-import { recordChildInvestmentAnswers } from "../../../../src/mastra/tools/ingestChild1099";
+import { recordChildInvestmentAnswers } from "../../../../src/mastra/tools/entities/ingestChild1099";
+import { ingest1099Div, ingest1099Int } from "../../../../src/mastra/tools/ingest/ingest1099Forms";
 
 /* An in-memory tax_facts table: rows in the order recorded, read newest first. */
 const store: TaxFactRow[] = [];
@@ -36,7 +36,7 @@ vi.mock("../../../../src/mastra/db/taxFacts", () => ({
     store.filter((row) => keys.includes(row.key)),
 }));
 
-vi.mock("../../../../src/mastra/tools/userContext", () => ({
+vi.mock("../../../../src/mastra/tools/core/userContext", () => ({
   requireUserContext: async () => ({
     scope: { userId: "u", filingId: "f" },
     userId: "u",

@@ -2,7 +2,7 @@
  * The documents a return must include that are not tax forms: an explanation
  * the taxpayer writes, or an appraisal another person signs. /app/state
  * carries them; keep this shape in sync by hand with AttachmentForWeb in
- * cade/src/mastra/tools/attachments.ts.
+ * cade/src/mastra/tools/core/attachments.ts.
  */
 
 export type AttachmentKind = "taxpayer_statement" | "from_another_person";

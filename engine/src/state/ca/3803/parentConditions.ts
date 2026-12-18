@@ -14,7 +14,6 @@ import {
 import { californiaFilingStatusOf, type ResolverInputs } from "../../../resolverInputs.js";
 import type { FilingStatus } from "../../../values.js";
 
-const TAX_YEAR = 2025;
 const FILING_STATUS_KEY = "decisions.scope.filing_status";
 const NOT_ELECTED = "so the parents cannot report it on FTB 3803";
 

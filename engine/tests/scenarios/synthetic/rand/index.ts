@@ -16,6 +16,7 @@ import { RAND_TAX_YEAR, RAND_USER_ID, randFacts } from "./facts.js";
 
 const FORM_IDS = [
   "form-7210",
+  "form-7220",
   "form-3800",
   "schedule-3",
   "form-1040",
@@ -32,7 +33,7 @@ const FORM_IDS = [
 export const randScenario: Scenario = {
   name: "rand",
   description:
-    "Single TX hydrogen producer: a clean hydrogen facility with four emissions bands, tax-exempt bonds, the increased credit and a credit transfer, and a K-1 (Form 1065) code Y; Form 7210 every line, Form 3800 line 1g, Schedule 3 line 6a.",
+    "Single TX hydrogen producer: a clean hydrogen facility with four emissions bands, tax-exempt bonds, the increased credit and a credit transfer, and a K-1 (Form 1065) code Y; Form 7210 every line, the yearly Form 7220 (Part II), Form 3800 line 1g, Schedule 3 line 6a.",
   verification: "unverified",
   taxYear: RAND_TAX_YEAR,
   userId: RAND_USER_ID,

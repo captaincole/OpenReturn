@@ -1,4 +1,4 @@
-import { ingestMortgageCreditCertificate } from "../tools/ingestMortgageCreditCertificate";
+import { ingestMortgageCreditCertificate } from "../tools/ingest/ingestMortgageCreditCertificate";
 import { topicSkill } from "./topicSkill";
 
 export const mortgageCreditCertificateSkill = topicSkill({

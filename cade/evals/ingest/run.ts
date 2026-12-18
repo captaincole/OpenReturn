@@ -12,8 +12,17 @@ import { PdfAttachmentRasterizer } from "../../src/mastra/agents/pdfAttachments"
 import { listFacts } from "../../src/mastra/db/taxFacts";
 import { modelFor } from "../../src/mastra/models";
 import { topicSkillList } from "../../src/mastra/skills";
-import { INGEST_MAX_OUTPUT_TOKENS, ingestToolLoader } from "../../src/mastra/tools/ingestTools";
-import { modelsFromArgs, tierFromArgs, useModel, type EvalModel } from "../lib/models";
+import {
+  INGEST_MAX_OUTPUT_TOKENS,
+  ingestToolLoader,
+} from "../../src/mastra/tools/ingest/ingestTools";
+import {
+  modelsFromArgs,
+  reasoningOptions,
+  tierFromArgs,
+  useModel,
+  type EvalModel,
+} from "../lib/models";
 import { freshScope } from "../lib/scope";
 import "../lib/tempDb";
 import { loadCases, type IngestCase } from "./cases";
@@ -81,6 +90,7 @@ async function evalDoc(
       requestContext,
       maxSteps: 10,
       modelSettings: { maxOutputTokens: INGEST_MAX_OUTPUT_TOKENS },
+      providerOptions: reasoningOptions("CADE"),
     });
     const usage = result.totalUsage ?? result.usage;
     const written = await listFacts(scope);

@@ -9,9 +9,9 @@ import { describe, expect, it } from "vitest";
 import type { FormAccessor } from "../../../../src/defineForm.js";
 import { makeRentalFactKey, type RentalFactValue } from "../../../../src/facts/index.js";
 import { nonpassiveRentalAdjustments } from "../../../../src/federal/8960/lines.js";
+import { resolve8960Info } from "../../../../src/federal/8960/resolveInfo.js";
 import type { Form8960 } from "../../../../src/federal/8960/types.js";
 import type { RentalProperty } from "../../../../src/federal/schedule-e/filingInfo.js";
-import { resolve8960Info } from "../../../../src/filingInfoResolvers.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 
 const key = makeRentalFactKey("duplex");

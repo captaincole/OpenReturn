@@ -15,7 +15,9 @@ import {
 } from "../../facts/index.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
+import type { Form7220Check, Form7220Inputs } from "../7220/creditCheck.js";
 import { withPrefix, type Cells, type CellValue, type Form7213Copy } from "./cells.js";
+import { form7220CheckOf, form7220InputsOf } from "./form7220.js";
 import { advancedNuclearLines, percentText, zeroEmissionLines } from "./lines.js";
 import { passThroughCopy } from "./passThrough.js";
 import { partIISectionOne, partISectionOne } from "./sectionOne.js";
@@ -126,8 +128,21 @@ const PART_II_LINE_KEYS = [
   "13_total_lines_11_12",
 ];
 
+/*
+ * Line 11, the increased credit, with its Form 7220 (form7220.ts): blank while
+ * the Form 7220 fact waits, a gap when it cannot count. Line 11 without the
+ * increase (line 10) needs no Form 7220.
+ */
+function line11Of(line11: number, check: Form7220Check): CellValue {
+  if (check.gap !== undefined) return unsupported(check.gap);
+  return check.wait === undefined ? line11 : undefined;
+}
+
 /* Part II Section 2 lines 1 to 13, or blank from line 6 while the ZEC answer waits. */
-function partIISectionTwo(credit: ZeroEmissionNuclearCredit): { cells: Cells; waiting: boolean } {
+function partIISectionTwo(
+  credit: ZeroEmissionNuclearCredit,
+  check: Form7220Check,
+): { cells: Cells; waiting: boolean } {
   if (credit.placedInService >= PART_II_PLACED_IN_SERVICE_BEFORE) {
     return {
       cells: gapLines(PART_II_SECTION_2, PART_II_LINE_KEYS, NOT_QUALIFIED_GAP),
@@ -152,36 +167,44 @@ function partIISectionTwo(credit: ZeroEmissionNuclearCredit): { cells: Cells; wa
     "5_zec_program_payments": zecPayments > 0 ? lines.line5 : undefined,
   };
   if (waiting) return { cells: withPrefix(PART_II_SECTION_2, first), waiting };
+  const line11 = line11Of(lines.line11, check);
   const rest: Record<string, CellValue> = {
     "6_gross_receipts_after_zec": lines.line6,
     "7_line1_times_0_025": lines.line7,
     "8_line6_minus_line7": lines.line8,
     "9_smaller_line3_or_16pct_line8": lines.line9,
     "10_line3_minus_line9": lines.line10,
-    "11_increased_credit_amount": lines.line11,
+    "11_increased_credit_amount": line11,
     // Line 13: "Total of lines 11 and 12"; this copy has no line 12.
     "13_total_lines_11_12":
-      credit.electivePayment === undefined ? lines.line11 : unsupported(ELECTIVE_GAP),
+      credit.electivePayment === undefined ? line11 : unsupported(ELECTIVE_GAP),
   };
   return { cells: withPrefix(PART_II_SECTION_2, { ...first, ...rest }), waiting };
 }
 
-/* One facility's Form 7213. */
-export function facilityCopy(fact: NuclearFacilityFact): Form7213Copy {
+/*
+ * One facility's Form 7213. A Part II facility of a qualified date that claims
+ * the increased credit checks its Form 7220 (form7220.ts) against the return's
+ * Forms 7220.
+ */
+export function facilityCopy(fact: NuclearFacilityFact, form7220: Form7220Inputs): Form7213Copy {
   const { facility, credit } = fact.value;
   if (credit.section === "45J") {
     const cells = { ...partISectionOne(facility, credit), ...partISectionTwo(credit) };
     return { key: fact.key, cells, waiting: false };
   }
-  const sectionTwo = partIISectionTwo(credit);
+  const qualified = credit.placedInService < PART_II_PLACED_IN_SERVICE_BEFORE;
+  const check = qualified ? form7220CheckOf(fact, form7220) : {};
+  const sectionTwo = partIISectionTwo(credit, check);
   const cells = { ...partIISectionOne(facility, credit), ...sectionTwo.cells };
-  return { key: fact.key, cells, waiting: sectionTwo.waiting };
+  return { key: fact.key, cells, waiting: sectionTwo.waiting, form7220Wait: check.wait };
 }
 
 /* Every copy: the facilities in the order recorded, and the pass-through form last. */
 export function form7213Copies(inputs: ResolverInputs): Form7213Copy[] {
   const facts = getNuclearFacilityFacts(inputs.facts);
-  const facilities = facts.map(facilityCopy);
+  const form7220 = form7220InputsOf(inputs);
+  const facilities = facts.map((fact) => facilityCopy(fact, form7220));
   const passThrough = passThroughCopy(inputs, {
     advanced: facts.some((fact) => fact.value.credit.section === "45J"),
     zeroEmission: facts.some((fact) => fact.value.credit.section === "45U"),

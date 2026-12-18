@@ -1,4 +1,5 @@
 import { filingStatusOf, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { form7220Inputs } from "../7220/creditCheck.js";
 import { MUST_FILE_7205_KEY as MUST_FILE_KEY } from "./declined.js";
 import { claimantOf, energyEfficientBuildingRows, formGap, unplacedGap } from "./figures.js";
 import type { Form7205FilingInfo } from "./filingInfo.js";
@@ -14,11 +15,14 @@ import type { Form7205FilingInfo } from "./filingInfo.js";
  * irs-7205-inst-2025::sec::part-iv-designer-allocation::b01), so it does not
  * file the form alone. A K-1 holder files none: the partnership or S
  * corporation takes the deduction on its own return. The explicit decision
- * still wins.
+ * still wins. A row that claims the increased amount and needs a Form 7220
+ * (form7220.ts) files the form too: it waits for that Form 7220, and the form
+ * lists the fact.
  */
 export function resolve7205Info(inputs: ResolverInputs): Form7205FilingInfo {
-  const { rows, malformedKeys } = energyEfficientBuildingRows(inputs.facts);
-  const keys = [...rows.map((row) => row.key), ...malformedKeys];
+  const pwa = form7220Inputs(inputs.facts, inputs.decisionByKey);
+  const { rows, waiting, malformedKeys } = energyEfficientBuildingRows(inputs.facts, pwa);
+  const keys = [...rows.map((row) => row.key), ...waiting.map((row) => row.key), ...malformedKeys];
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
     fallbacks: [
@@ -37,7 +41,7 @@ export function resolve7205Info(inputs: ResolverInputs): Form7205FilingInfo {
   const gap = formGap(rows) ?? unplacedGap(rows, inputs.facts, joint);
   return {
     ...filed,
-    missingInputs: { "form-7205": malformedKeys },
-    form7205: { rows, claimant: claimantOf(rows), gap },
+    missingInputs: { "form-7205": [...malformedKeys, ...waiting.map((row) => row.waitsFor)] },
+    form7205: { rows, claimant: claimantOf(rows), gap, waits: waiting.length > 0 },
   };
 }

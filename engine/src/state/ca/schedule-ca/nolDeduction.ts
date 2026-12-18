@@ -20,7 +20,8 @@
  */
 
 import type { BindingFn } from "../../../defineForm.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { sumWhenAllKnown } from "../../../lineAmount.js";
+import { numberOrBlank } from "../../../money.js";
 import { assumedNone } from "../../../types.js";
 import { isUnsupportedResult } from "../3801/context.js";
 import { carryoverDeductions, type Info as Form3805VInfo } from "../3805v/figures.js";
@@ -112,14 +113,11 @@ function ttaLine3b(form: Record<string, unknown>, info: Info) {
  */
 function line9b3(form: Record<string, unknown>, info: Info) {
   if (!files3805Z(info) && !files3807(info) && !files3809(info)) return LINE_9B3_UNSUPPORTED;
-  const zone = enterpriseZoneNolDeduction(form, info);
-  if (typeof zone !== "number") return zone;
-  const lambra = lambraLine3b(form, info);
-  if (typeof lambra !== "number") return lambra;
-  const tta = ttaLine3b(form, info);
-  if (typeof tta !== "number") return tta;
-  const total = sum(zone, lambra, tta);
-  return total > 0 ? total : undefined;
+  const zoneLoss = enterpriseZoneNolDeduction(form, info);
+  const lambraLoss = lambraLine3b(form, info);
+  const ttaLoss = ttaLine3b(form, info);
+  const total = sumWhenAllKnown(zoneLoss, lambraLoss, ttaLoss);
+  return typeof total === "number" ? (total > 0 ? total : undefined) : total;
 }
 
 export const nolDeductionBindings: Bindings = {

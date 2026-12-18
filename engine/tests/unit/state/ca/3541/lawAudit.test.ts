@@ -29,7 +29,6 @@ import {
   type CaFilmCreditFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
-import { evaluateScenario } from "../../../../../src/index.js";
 import { certificateFigures } from "../../../../../src/state/ca/3541/certificate.js";
 import type {
   FilmCertificate,
@@ -38,6 +37,7 @@ import type {
 import { line13 } from "../../../../../src/state/ca/3541/lines.js";
 import { partIVOf } from "../../../../../src/state/ca/3541/partIV.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../../helpers/scenarioHarness.js";
 import { lyrelleScenario } from "../../../../scenarios/synthetic/lyrelle/index.js";
 import { moriaScenario as base } from "../../../../scenarios/synthetic/moria/index.js";
 import type { Scenario } from "../../../../types.js";
@@ -88,25 +88,7 @@ const withDecision = (scenario: Scenario, key: string, value: unknown): AIDecisi
   }),
 ];
 
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-3541-law-audit", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  return { result, files, field, value };
-}
+const { evaluate } = scenarioHarness(base, { filingId: "form-3541-law-audit" });
 
 const PROGRAM_40_CERT: FilmCertificate = {
   factKey: makeCaFilmCreditFactKey("p40"),

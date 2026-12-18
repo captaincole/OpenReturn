@@ -11,8 +11,8 @@ import {
   makeDividendFactKey,
 } from "../../../../src/facts/index.js";
 import type { Form8814Figured } from "../../../../src/federal/8814/filingInfo.js";
+import { resolveScheduleBInfo } from "../../../../src/federal/schedule-b/resolveInfo.js";
 import { worksheet1 } from "../../../../src/federal/schedule-eic/worksheet1.js";
-import { resolveScheduleBInfo } from "../../../../src/filingInfoResolvers.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 
 const parentDividends = (box1a: number) => ({

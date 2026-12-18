@@ -21,9 +21,9 @@ import {
   type CaFilmCreditFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
-import { evaluateScenario } from "../../../../../src/index.js";
 import { catalog, getFormSpec } from "../../../../../src/registry.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../../helpers/scenarioHarness.js";
 import { EVENTS_ID, EVENTS_KEY } from "../../../../scenarios/synthetic/rolan/facts.js";
 import { rolanScenario as base } from "../../../../scenarios/synthetic/rolan/index.js";
 
@@ -56,27 +56,7 @@ const replaced = (key: string, value: unknown) =>
 const licensee = base.facts.find((each) => each.key === LICENSEE)!.value as object;
 const tide = base.facts.find((each) => each.key === TIDE)!.value as object;
 
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-3821-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  const line = (id: string) => value("form-3821", `0.line.${id}`);
-  const missing = result.forms.get("form-3821")?.missingInputs ?? [];
-  return { result, files, field, value, line, missing };
-}
+const { evaluate } = scenarioHarness(base, { formId: "form-3821", linePrefix: "0.line." });
 
 /* A later copy, evaluated as the renderer does: the other forms' settled lines (render/renderCopies.ts). */
 function copyLines(run: ReturnType<typeof evaluate>, index: number) {
@@ -102,8 +82,6 @@ function copyLines(run: ReturnType<typeof evaluate>, index: number) {
   };
 }
 
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 const reasonOf = (result: unknown) => (result as { reason?: string } | undefined)?.reason ?? "";
 
 describe("FTB 3821 who files", () => {

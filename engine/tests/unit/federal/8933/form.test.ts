@@ -19,7 +19,7 @@ import { PASS_THROUGH_COPY } from "../../../../src/federal/8933/copies.js";
 import { carbonOxideSourcesOf } from "../../../../src/federal/8933/form3800.js";
 import { resolve8933Info } from "../../../../src/federal/8933/resolveInfo.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { byarScenario } from "../../../scenarios/synthetic/byar/index.js";
 import {
   ALGAE_ELECTION_KEY,
@@ -34,33 +34,10 @@ import { taleneScenario as base } from "../../../scenarios/synthetic/talene/inde
 const P3 = "2.part3.";
 const P4 = "3.part3.";
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
+const { row, decision, factsWith } = scenarioHarness(base);
 
 const isGap = (value: unknown) =>
   (value as { unsupported?: boolean } | undefined)?.unsupported === true;
-
-/* The talene facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
 
 const inputsOf = (facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) =>
   makeResolverInputs({ facts, decisions });

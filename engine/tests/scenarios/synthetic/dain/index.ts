@@ -4,7 +4,7 @@
  * single-member LLC (Schedule C), and a Schedule K-1 (Form 1065) with both
  * nuclear credits in box 15. Form 7213 Parts I and II, the separate form for
  * the K-1 credits, and Form 3800 Part III lines 1cc and 1u with a section 6418
- * transfer. Federal only.
+ * transfer, and the station's yearly Form 7220. Federal only.
  * UNVERIFIED: no answer key; the expected values are engine output checked by
  * hand, so a failure means "the engine changed".
  */
@@ -17,6 +17,7 @@ import { DAIN_TAX_YEAR, DAIN_USER_ID, dainFacts } from "./facts.js";
 
 /* Every form the engine files for these facts, upstreams first. */
 export const FORM_IDS = [
+  "form-7220",
   "form-7213",
   "schedule-c",
   "schedule-se",
@@ -34,7 +35,7 @@ export const FORM_IDS = [
 export const dainScenario: Scenario = {
   name: "dain",
   description:
-    "Single TX reactor engineer with undivided shares of a 45J reactor and a 45U station and a K-1 with codes A and B: Form 7213 Parts I and II and the pass-through copy, Form 3800 lines 1cc and 1u with a transfer, Schedule 3 line 6a.",
+    "Single TX reactor engineer with undivided shares of a 45J reactor and a 45U station and a K-1 with codes A and B: Form 7213 Parts I and II and the pass-through copy, Form 3800 lines 1cc and 1u with a transfer, Schedule 3 line 6a, and the station's Form 7220 (Part II).",
   verification: "unverified",
   taxYear: DAIN_TAX_YEAR,
   userId: DAIN_USER_ID,

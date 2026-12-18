@@ -77,6 +77,11 @@ export function energyEfficientHomeSources(inputs: ResolverInputs): {
   const claimed = info.form8908?.claimed ?? [];
   if (info.form8908?.rows === undefined || claimed.length === 0)
     return { sources: [], missing: [] };
+  // A home whose increased credit has no Form 7220 to cover it (form7220.ts): line 1p cannot take it.
+  const uncovered = claimed.find((home) => home.pwaGap !== undefined);
+  if (uncovered?.pwaGap !== undefined) {
+    return { sources: [gapSource(uncovered.key, uncovered.pwaGap)], missing: [] };
+  }
   const joint = isJointForBusinesses(inputs);
   const scopedBusinesses = businessesBeforeHomeCredits(inputs.facts, joint);
   const placement = claimed

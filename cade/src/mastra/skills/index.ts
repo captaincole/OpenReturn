@@ -7,6 +7,7 @@ import { energyInvoiceSkill } from "./energyInvoice";
 import { foreignIncomeStatementSkill } from "./foreignIncomeStatement";
 import { form1095ASkill } from "./form1095A";
 import { form1098Skill } from "./form1098";
+import { form1098CSkill } from "./form1098C";
 import { form1098ESkill } from "./form1098E";
 import { form1098TSkill } from "./form1098T";
 import { form1099GSkill } from "./form1099G";
@@ -20,6 +21,7 @@ import { investmentsSkill } from "./investments";
 import { mortgageCreditCertificateSkill } from "./mortgageCreditCertificate";
 import { otherIncomeSkill } from "./otherIncome";
 import { priorYearReturnSkill } from "./priorYearReturn";
+import { pwaVerificationSkill } from "./pwaVerification";
 import { rentalSkill } from "./rental";
 import { savingsBondRecordSkill } from "./savingsBondRecord";
 import { scheduleK1Skill } from "./scheduleK1";
@@ -28,9 +30,9 @@ import { ssa1099Skill } from "./ssa1099";
 import { w2Skill } from "./w2";
 
 /*
- * Every document type and topic Cade has rules for. A new ingest tool needs
- * a skill that names it: tests/unit/mastra/skills/topicSkills.test.ts fails
- * when a tool in ingestTools has none.
+ * Every document type and topic Cade has rules for. Manually registering a
+ * skill here is the single place that activates both its prompt entry and its
+ * `load_tool` tools (tools/ingest/ingestTools.ts).
  */
 export const topicSkills = [
   w2Skill,
@@ -39,6 +41,7 @@ export const topicSkills = [
   form1099SASkill,
   ssa1099Skill,
   form1098Skill,
+  form1098CSkill,
   form1098ESkill,
   energyInvoiceSkill,
   gamblingSkill,
@@ -61,6 +64,7 @@ export const topicSkills = [
   otherIncomeSkill,
   creditQuestionsSkill,
   priorYearReturnSkill,
+  pwaVerificationSkill,
 ];
 
 /* The skills, in the shape an agent's `skills` setting takes. */

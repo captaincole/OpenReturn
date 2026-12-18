@@ -90,7 +90,8 @@ function line2aCarriesLine10(inputs: ResolverInputs, line10: number): boolean {
 
 /*
  * A facility waits while its prevailing wage answer (line 33) is missing: the
- * facility fact is listed again. Line 10 waits while Schedule A, B or C
+ * facility fact is listed again. A facility's increased credit waits for its
+ * Form 7220: that fact is listed (form7220.ts). Line 10 waits while Schedule A, B or C
  * certifies a negative volume and no Schedule D answer is on the return: the
  * Schedule D fact is asked (certifications.ts). A recapture on line 10 waits for the Form
  * 4255 line 2a answers (columns (a) to (f) come from the earlier years), and
@@ -105,6 +106,7 @@ export function resolve8933Info(inputs: ResolverInputs): Form8933FilingInfo {
   const copies = filedForm8933Copies(inputs);
   const missing = [
     ...copies.filter((copy) => copy.waiting).map((copy) => copy.key),
+    ...copies.flatMap((copy) => copy.form7220Wait ?? []),
     ...unreportedNegativeStorageKeys(inputs),
     ...sectionMElectionWaits(inputs),
   ];

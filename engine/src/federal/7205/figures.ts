@@ -22,6 +22,8 @@ import {
 } from "../../facts/kinds/energyEfficientBuilding.js";
 import { statedRentalsOnReturn } from "../../facts/kinds/rental.js";
 import { sum } from "../../money.js";
+import { form7220Inputs, type Form7220Inputs } from "../7220/creditCheck.js";
+import { buildingForm7220Check } from "./form7220.js";
 import { rowFigures, type RowFigures } from "./lines.js";
 
 type FactRow = { key: string; value: unknown; category: string };
@@ -36,15 +38,29 @@ const REVISION_START = "2023-01-01";
 
 export interface BuildingRow extends EnergyEfficientBuildingFact {
   figures: RowFigures;
+  /* Why the increased amount cannot be figured: its Form 7220 does not file, or names another form (form7220.ts). */
+  pwaGap?: string;
 }
 
-/* The building facts: the rows claimed (25% or more), and the keys Cade must record again. */
-export function energyEfficientBuildingRows(facts: ReadonlyArray<FactRow>): {
-  rows: BuildingRow[];
-  malformedKeys: string[];
-} {
+/* A claimed row that waits (form7220.ts): the building fact, and the fact it waits for (its Form 7220, or itself for the installation date). */
+export interface WaitingBuilding {
+  key: string;
+  waitsFor: string;
+}
+
+/*
+ * The building facts: the rows claimed (25% or more), the rows that wait for
+ * a Form 7220 or the installation date (left out, like a malformed fact), and the keys Cade must record
+ * again. `pwa` holds the Forms 7220 and the decision; the facts layer passes
+ * none, so it reads the facts only.
+ */
+export function energyEfficientBuildingRows(
+  facts: ReadonlyArray<FactRow>,
+  pwa: Form7220Inputs = form7220Inputs(facts, new Map()),
+): { rows: BuildingRow[]; waiting: WaitingBuilding[]; malformedKeys: string[] } {
   const { buildings, malformedKeys } = readEnergyEfficientBuildingFacts(facts);
   const rows: BuildingRow[] = [];
+  const waiting: WaitingBuilding[] = [];
   for (const building of buildings) {
     const { value } = building;
     const figures = rowFigures({
@@ -56,9 +72,13 @@ export function energyEfficientBuildingRows(facts: ReadonlyArray<FactRow>): {
       ownershipPercent: value.ownershipPercent ?? FULL_OWNERSHIP,
       designerAllocation: value.allocation?.amount,
     });
-    if (figures) rows.push({ ...building, figures });
+    if (figures === undefined) continue;
+    // A gap of the row comes first (rowEligibilityGap); then its Form 7220.
+    const check = rowEligibilityGap(building) ? {} : buildingForm7220Check(building, pwa);
+    if (check.wait !== undefined) waiting.push({ key: building.key, waitsFor: check.wait });
+    else rows.push({ ...building, figures, ...(check.gap ? { pwaGap: check.gap } : {}) });
   }
-  return { rows, malformedKeys };
+  return { rows, waiting, malformedKeys };
 }
 
 /* The day one year after a YYYY-MM-DD date (February 29 goes to February 28). */
@@ -111,6 +131,10 @@ export function rowEligibilityGap(row: EnergyEfficientBuildingFact): string | un
     : `${row.key} is retrofit property placed in service before 2025 and names a 2025 asset: its basis goes down after this year's depreciation (usc-26-2025::sec::s179d::f-1), so no 2025 asset holds it.`;
 }
 
+/* Why column 2(k) of the row cannot be figured: a row the 2025 form does not take, or its Form 7220. */
+export const rowGap = (row: BuildingRow): string | undefined =>
+  rowEligibilityGap(row) ?? row.pwaGap;
+
 const MIXED_GAP =
   'The building facts claim both as the building owner and as a designer: "Check only one status" (irs-7205-inst-2025::sec::who-is-claiming-the-deduction::b01), and the engine prints one Form 7205.';
 
@@ -135,7 +159,7 @@ export function claimantOf(rows: ReadonlyArray<BuildingRow>): BuildingClaimant |
 /* Why the form's line 3 cannot be figured; undefined when it can. */
 export function formGap(rows: ReadonlyArray<BuildingRow>): string | undefined {
   if (new Set(rows.map((row) => row.value.claimant)).size > 1) return MIXED_GAP;
-  return rows.map(rowEligibilityGap).find((gap) => gap !== undefined);
+  return rows.map(rowGap).find((gap) => gap !== undefined);
 }
 
 const activityKeyOf = (row: BuildingRow) =>
@@ -215,12 +239,15 @@ export interface BuildingDeductionOfActivity {
  * Each activity the rows name, by its fact key (activitiesOnReturn.ts). A gap
  * on the form or on any of the activity's rows stops all of it: nothing is
  * deducted or lowered, and the activity's lines that read it are unsupported.
+ * A row that waits for its Form 7220 places nothing, as a malformed fact does,
+ * while Form 7205 lists the fact it waits for (resolveInfo.ts).
  */
 export function buildingDeductionsByActivity(
   facts: ReadonlyArray<FactRow>,
   joint: boolean,
+  pwa?: Form7220Inputs,
 ): ReadonlyMap<string, BuildingDeductionOfActivity> {
-  const { rows } = energyEfficientBuildingRows(facts);
+  const { rows } = energyEfficientBuildingRows(facts, pwa);
   const shared = formGap(rows);
   const out = new Map<string, BuildingDeductionOfActivity>();
   for (const row of rows) {

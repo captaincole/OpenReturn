@@ -15,27 +15,13 @@ import {
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
 import { evaluateScenario, pendingInputs } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { adineScenario as base } from "../../../scenarios/synthetic/adine/index.js";
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
+const { decision, factsWith } = scenarioHarness(base);
 
 const YEAR_2024 = makeFarmAveragingBaseYearFactKey(2024);
 const YEAR_2023 = makeFarmAveragingBaseYearFactKey(2023);
-
-/* The base facts with each fact for a key replaced (undefined drops it). */
-function factsWith(changes: Record<string, unknown>): TaxFactRow[] {
-  return base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-}
 
 const valueOf = (key: string) => base.facts.find((fact) => fact.key === key)!.value;
 

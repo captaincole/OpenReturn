@@ -10,7 +10,7 @@ import { DEDUCTIONS_SEGMENT, type Conversation } from "@/lib/chatSession";
 import { cn } from "@/lib/cn";
 import { type UserProfile } from "@/lib/profile";
 import { type TaxReturn } from "@/lib/returns";
-import { useRouter, useSelectedLayoutSegment } from "next/navigation";
+import { useSelectedLayoutSegment } from "next/navigation";
 import {
   createContext,
   useContext,
@@ -69,7 +69,6 @@ export function AppShell({
   returns: TaxReturn[];
   profile: UserProfile;
 }) {
-  const router = useRouter();
   const [state, setState] = useState<CaseState | null>(null);
   const [resetTick] = useState(0);
   const [mobilePanes, setMobilePanes] = useState<Record<Conversation["id"], MobilePane>>({

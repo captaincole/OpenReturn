@@ -21,6 +21,7 @@ import {
 import { isGap, type Cell } from "../../../federal/3800/cells.js";
 import { allocate } from "../../../federal/8582-cr/allocation.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
+import { sumWhenAllKnown } from "../../../lineAmount.js";
 import { atLeast, numberOrBlank, sum } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { naturalHeritageCreditUsed, naturalHeritageSectionB2RowCount } from "../3503/creditUsed.js";
@@ -267,35 +268,19 @@ export function passiveCreditsUsed(
   const credits = passiveCreditsAllowed(read, info);
   if (credits === undefined || isGap(credits)) return credits;
   if (credits.length === 0) return [];
-  // FTB 3541's Section B2 credits first, then FTB 3805Z's, FTB 3809's, FTB 3531's, FTB 3592's, FTB 3835's and FTB 3503's (each creditUsed.ts).
+  // FTB 3541's Section B2 credits first, then FTB 3805Z's, FTB 3809's, FTB 3531's, FTB 3592's, FTB 3835's, FTB 3503's and FTB 3540's.
   const film = filmSectionB2Credits(info);
-  if (film === undefined || isGap(film)) return film;
-  const enterpriseZone = enterpriseZoneSectionB2Count(read, info);
-  if (enterpriseZone === undefined || isGap(enterpriseZone)) return enterpriseZone;
-  const tta = ttaSectionB2RowCount(read, info);
-  if (tta === undefined || isGap(tta)) return tta;
-  // FTB 3531's credit before FTB 3592's (the DECISION 3531-2 in 3531/creditUsed.ts).
-  const competes = competesSectionB2RowCount(read, info);
-  if (competes === undefined || isGap(competes)) return competes;
-  const collegeAccess = collegeAccessSectionB2RowCount(read, info);
-  if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
-  const historicRehab = historicRehabSectionB2RowCount(read, info);
-  if (historicRehab === undefined || isGap(historicRehab)) return historicRehab;
-  const heritage = naturalHeritageSectionB2RowCount(read, info);
-  if (heritage === undefined || isGap(heritage)) return heritage;
-  // FTB 3540's Section B2 credits after FTB 3503's (3540/repealedCredits.ts).
-  const repealed = repealedSectionB2RowCount(read, info);
-  if (repealed === undefined || isGap(repealed)) return repealed;
-  const before = sum(
-    film.length,
-    enterpriseZone,
-    tta,
-    competes,
-    collegeAccess,
-    historicRehab,
-    heritage,
-    repealed,
+  const before = sumWhenAllKnown(
+    Array.isArray(film) ? film.length : film,
+    enterpriseZoneSectionB2Count(read, info),
+    ttaSectionB2RowCount(read, info),
+    competesSectionB2RowCount(read, info),
+    collegeAccessSectionB2RowCount(read, info),
+    historicRehabSectionB2RowCount(read, info),
+    naturalHeritageSectionB2RowCount(read, info),
+    repealedSectionB2RowCount(read, info),
   );
+  if (typeof before !== "number") return before;
   if (before + credits.length > SECTION_B2_LINES.length) return TOO_MANY_B2_CREDITS;
   if (filesScheduleP(info)) {
     const used = credits.map((_, index) =>

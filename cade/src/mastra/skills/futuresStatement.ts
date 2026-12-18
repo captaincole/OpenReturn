@@ -1,4 +1,4 @@
-import { ingest1099BFutures } from "../tools/ingest1099BFutures";
+import { ingest1099BFutures } from "../tools/ingest/ingest1099BFutures";
 import { topicSkill } from "./topicSkill";
 
 export const futuresStatementSkill = topicSkill({

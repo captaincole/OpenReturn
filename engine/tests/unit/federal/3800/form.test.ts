@@ -17,35 +17,21 @@ import {
   type GeneralBusinessCreditFactValue,
   type PartnershipK1FactValue,
 } from "../../../../src/facts/index.js";
-import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
+import type { TaxFactRow } from "../../../../src/facts/rows.js";
 import { form3800Bindings } from "../../../../src/federal/3800/bindings.js";
 import { form3800CopyCount } from "../../../../src/federal/3800/breakdown.js";
 import catalogJson from "../../../../src/federal/3800/catalog.json";
 import type { CurrentCredit } from "../../../../src/federal/3800/credits.js";
-import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { CLINIC_ID, WORKS_ID, worksK1 } from "../../../scenarios/synthetic/renald/facts.js";
 import { renaldScenario as base } from "../../../scenarios/synthetic/renald/index.js";
 
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
+const { row, factsWith, evaluate } = scenarioHarness(base, { formId: "form-3800" });
 
 const WORKS = makePartnershipK1FactKey(WORKS_ID);
 const isCredit = (fact: TaxFactRow) => fact.key.startsWith("general_business_credit.");
 const valueOf = (key: string) => base.facts.find((fact) => fact.key === key)!.value;
-
-/* The base facts with each fact for a key replaced (undefined drops it) and extra facts added. */
-function factsWith(changes: Record<string, unknown>, extra: TaxFactRow[] = []): TaxFactRow[] {
-  const kept = base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-  return [...kept, ...extra];
-}
 
 /* The K-1s without box 15 and no stated credit: a return with nothing for Form 3800. */
 function noCredits(): TaxFactRow[] {
@@ -57,31 +43,6 @@ function noCredits(): TaxFactRow[] {
       return { ...fact, value: { ...k1, boxes: k1.boxes.filter((box) => box.box !== "15") } };
     });
 }
-
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-3800-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const files = (formId: string) => {
-    const form = result.forms.get(formId);
-    return form?.mustFile.ok ? form.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  const line = (id: string) => value("form-3800", id);
-  const missing = result.forms.get("form-3800")?.missingInputs ?? [];
-  return { files, field, value, line, missing };
-}
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 
 const LINE_38 = "1.line.38_credit_allowed_current_year";
 const stated = (slug: string, value: GeneralBusinessCreditFactValue) =>

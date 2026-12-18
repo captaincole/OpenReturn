@@ -23,26 +23,12 @@ import catalogJson from "../../../../src/federal/8582-cr/catalog.json";
 import type { PassiveLimitInfo } from "../../../../src/federal/8582-cr/filingInfo.js";
 import { taxAttributableOf } from "../../../../src/federal/8582-cr/returnInputs.js";
 import { evaluateScenario } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { arramScenario as base } from "../../../scenarios/synthetic/arram/index.js";
 import { beldeineScenario } from "../../../scenarios/synthetic/beldeine/index.js";
 import { renaldScenario } from "../../../scenarios/synthetic/renald/index.js";
 
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
+const { row, decision } = scenarioHarness(base);
 
 const isCredit = (fact: TaxFactRow) => fact.key.startsWith("general_business_credit.");
 
@@ -71,9 +57,6 @@ function evaluate(
   const missing = result.forms.get("form-8582-cr")?.missingInputs ?? [];
   return { files, field, value, line, missing };
 }
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 
 const LINE_37 = "1.line.37_passive_activity_credit_allowed";
 const stated = (slug: string, value: GeneralBusinessCreditFactValue) =>

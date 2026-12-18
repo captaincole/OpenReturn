@@ -78,6 +78,6 @@ export function withForm7218(
     const source = fact && sourceOf(copy, fact);
     return source ? [source] : [];
   });
-  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.key);
+  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.asks ?? copy.key);
   return { stated: kept, sources: own, missing };
 }

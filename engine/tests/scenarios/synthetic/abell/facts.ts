@@ -6,16 +6,20 @@
  */
 
 import {
+  attachmentFactKey,
   makeBusinessFactKey,
   makeCleanFuelFacilityFactKey,
   makeK1HoldingFactKey,
   makePartnershipK1FactKey,
+  makePwaFacilityFactKey,
   type BusinessFactValue,
   type CleanFuelFacilityFactValue,
   type K1HoldingFactValue,
   type PartnershipK1FactValue,
+  type PwaFacilityFactValue,
 } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
+import { NO_ALTERATIONS_STATEMENT } from "../../../../src/federal/7220/requiredAttachments.js";
 import { identityFact } from "../../../helpers/fixtureBuilders.js";
 
 export const ABELL_USER_ID = "abell-integration";
@@ -149,6 +153,60 @@ export const biorefinery: CleanFuelFacilityFactValue = {
   ],
 };
 
+/*
+ * Form 7220 for the biorefinery: line 7 Yes needs it (Form 7218 decision
+ * 7218-1). Placed in service in 2025, so it completes Parts II and III: two
+ * contractors' crews, 10,800 labor hours, and 1,900 apprentice hours (15% is
+ * 1,620), with every requirement met. No corrections, no good faith requests,
+ * and no alterations or repairs in 2025 (line 10 No, with its signed statement).
+ */
+export const BIOREFINERY_PWA_KEY = makePwaFacilityFactKey("hereford-biorefinery");
+export const biorefineryPwa: PwaFacilityFactValue = {
+  creditFactKey: BIOREFINERY_KEY,
+  claimedOn: "7218",
+  description: "Renewable diesel and sustainable aviation fuel biorefinery",
+  address: "1400 Industrial Park Road, Hereford, TX 79045",
+  coordinates: { latitude: 34.815472, longitude: -102.397615 },
+  constructionBegan: "2024-10-07",
+  placedInService: "2025-02-03",
+  projectLaborAgreement: false,
+  alterationsOrRepairs: false,
+  wages: [
+    {
+      employer: "Llano Estacado Constructors LLC",
+      ein: "00-0072181",
+      classification: "Pipefitter",
+      workers: 8,
+      hours: 7200,
+      wages: 324000,
+      fringeBenefits: 72000,
+    },
+    {
+      employer: "Deaf Smith Electric Inc",
+      ein: "00-0072182",
+      classification: "Electrician",
+      workers: 3,
+      hours: 3600,
+      wages: 172800,
+      fringeBenefits: 39600,
+    },
+  ],
+  apprentices: [
+    {
+      employer: "Llano Estacado Constructors LLC",
+      ein: "00-0072181",
+      classification: "Pipefitter",
+      apprentices: 2,
+      hours: 1900,
+      wages: 47500,
+      fringeBenefits: 9500,
+      hoursShort: 0,
+    },
+  ],
+  corrections: [],
+  goodFaithRequests: [],
+};
+
 export const DIGESTER_KEY = makeCleanFuelFacilityFactKey("cedar-hollow-digester");
 
 /*
@@ -235,6 +293,18 @@ export const abellFacts: TaxFactRow[] = [
   idFact("phone", "806-555-0172"),
   fact("self_employment", BUSINESS_KEY, fuelBusiness, `${VERBAL}: the fuel business's books.`),
   fact("other", BIOREFINERY_KEY, biorefinery, FACILITY),
+  fact(
+    "other",
+    BIOREFINERY_PWA_KEY,
+    biorefineryPwa,
+    `${VERBAL}: the contractors' certified payrolls and apprenticeship records.`,
+  ),
+  fact(
+    "other",
+    attachmentFactKey(NO_ALTERATIONS_STATEMENT, "hereford-biorefinery"),
+    { documentId: "abell-7220-statement" },
+    "Uploaded by Abell: the signed statement of no alterations or repairs.",
+  ),
   fact("other", DIGESTER_KEY, digester, FACILITY),
   fact(
     "k1",

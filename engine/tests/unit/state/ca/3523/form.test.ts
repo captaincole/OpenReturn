@@ -18,13 +18,13 @@ import {
   type CaResearchPassThroughFactValue,
 } from "../../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../../src/facts/rows.js";
-import { evaluateScenario } from "../../../../../src/index.js";
 import {
   CONTROLLED_GROUP_GAP,
   PASSIVE_BUSINESS_GAP,
 } from "../../../../../src/state/ca/3523/figures.js";
 import { CA_RESEARCH_GAP } from "../../../../../src/state/ca/schedule-ca/answerLines.js";
 import { decisionRow } from "../../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../../helpers/scenarioHarness.js";
 import { kirunaScenario as kiruna } from "../../../../scenarios/synthetic/kiruna/index.js";
 import { leoninScenario as leonin } from "../../../../scenarios/synthetic/leonin/index.js";
 import {
@@ -64,28 +64,7 @@ const withCalifornia = (value: Partial<CaResearchCreditFactValue>) =>
 const withSonar = (value: Partial<CaResearchPassThroughFactValue>) =>
   replacing(base.facts, row("state_local_tax", SONAR_KEY, value));
 
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "form-3523-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const form = (formId: string) => result.forms.get(formId);
-  const files = (formId: string) => {
-    const found = form(formId);
-    return found?.mustFile.ok ? found.mustFile.value : undefined;
-  };
-  const field = (formId: string, id: string) =>
-    form(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  const line = (id: string) => value("form-3523", id);
-  const missing = form("form-3523")?.missingInputs ?? [];
-  return { files, field, value, line, missing };
-}
+const { evaluate } = scenarioHarness(base, { formId: "form-3523" });
 
 const gapText = (result: unknown) => JSON.stringify(result);
 

@@ -2,8 +2,8 @@ import { Agent } from "@mastra/core/agent";
 import { Memory } from "@mastra/memory";
 import { modelFor } from "../models";
 import { cadeRequestContextSchema } from "../server/requestContext";
-import { deductionsTools } from "../tools/deductionsTools";
-import { INGEST_MAX_OUTPUT_TOKENS } from "../tools/ingestTools";
+import { deductionsTools } from "../tools/deductions/deductionsTools";
+import { INGEST_MAX_OUTPUT_TOKENS } from "../tools/ingest/ingestTools";
 import { cadeDeductionsInstructions } from "./cadeDeductions.instructions";
 import { PdfAttachmentRasterizer } from "./pdfAttachments";
 

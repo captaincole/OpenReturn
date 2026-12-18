@@ -9,7 +9,8 @@
 
 import { isGap } from "../../../federal/3800/cells.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
-import { numberOrBlank, sum } from "../../../money.js";
+import { sumWhenAllKnown } from "../../../lineAmount.js";
+import { numberOrBlank } from "../../../money.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { competesCreditOnReturn, competesSectionB2RowCount } from "../3531/creditUsed.js";
 import {
@@ -137,22 +138,16 @@ export function naturalHeritageScheduleLine(
   info: Info,
 ): number | Unsupported | undefined {
   const film = filmSectionB2Credits(info);
-  if (film === undefined || isGap(film)) return film;
-  const enterpriseZone = enterpriseZoneSectionB2Count(read, info);
-  if (enterpriseZone === undefined || isGap(enterpriseZone)) return enterpriseZone;
-  const tta = ttaSectionB2RowCount(read, info);
-  if (tta === undefined || isGap(tta)) return tta;
-  // FTB 3531's credit (code 233) before College Access (the DECISION 3531-2 in 3531/creditUsed.ts).
-  const competes = competesSectionB2RowCount(read, info);
-  if (competes === undefined || isGap(competes)) return competes;
-  const collegeAccess = collegeAccessSectionB2RowCount(read, info);
-  if (collegeAccess === undefined || isGap(collegeAccess)) return collegeAccess;
-  // FTB 3835's credit (code 243) comes between them (the DECISION in 3835/creditUsed.ts).
-  const historicRehab = historicRehabSectionB2RowCount(read, info);
-  if (historicRehab === undefined || isGap(historicRehab)) return historicRehab;
-  const line =
-    SECTION_B2_FIRST_LINE +
-    sum(film.length, enterpriseZone, tta, competes, collegeAccess, historicRehab);
+  const rowsBefore = sumWhenAllKnown(
+    Array.isArray(film) ? film.length : film,
+    enterpriseZoneSectionB2Count(read, info),
+    ttaSectionB2RowCount(read, info),
+    competesSectionB2RowCount(read, info),
+    collegeAccessSectionB2RowCount(read, info),
+    historicRehabSectionB2RowCount(read, info),
+  );
+  if (typeof rowsBefore !== "number") return rowsBefore;
+  const line = SECTION_B2_FIRST_LINE + rowsBefore;
   return line > SECTION_B2_LAST_LINE ? TOO_MANY_B2_CREDITS : line;
 }
 
@@ -203,19 +198,15 @@ export function naturalHeritageCreditUsed(
   }
   const before = taxBeforeSectionB2(read, info);
   if (before === undefined) return undefined;
-  const film = filmCreditsUsedTotal(read, info);
-  if (typeof film !== "number") return film;
-  const enterpriseZone = enterpriseZoneCreditUsed(read, info);
-  if (typeof enterpriseZone !== "number") return enterpriseZone;
-  const tta = ttaCreditUsed(read, info);
-  if (typeof tta !== "number") return tta;
-  const competes = competesCreditOnReturn(read, info);
-  if (typeof competes !== "number") return competes;
-  const collegeAccess = collegeAccessCreditUsed(read, info);
-  if (typeof collegeAccess !== "number") return collegeAccess;
-  const historicRehab = historicRehabCreditUsed(read, info);
-  if (typeof historicRehab !== "number") return historicRehab;
-  const creditsBefore = sum(film, enterpriseZone, tta, competes, collegeAccess, historicRehab);
+  const creditsBefore = sumWhenAllKnown(
+    filmCreditsUsedTotal(read, info),
+    enterpriseZoneCreditUsed(read, info),
+    ttaCreditUsed(read, info),
+    competesCreditOnReturn(read, info),
+    collegeAccessCreditUsed(read, info),
+    historicRehabCreditUsed(read, info),
+  );
+  if (typeof creditsBefore !== "number") return creditsBefore;
   const cap = naturalHeritageCreditCap(info, available);
   if (typeof cap !== "number") return cap;
   return usedWithinCap(line7a(available, before - creditsBefore), cap);

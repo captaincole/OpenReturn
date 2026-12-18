@@ -6,6 +6,12 @@
  */
 
 import type { InvestmentCreditPropertyFact } from "../../facts/index.js";
+import {
+  PWA_CLAIM_OF_INVESTMENT_PART,
+  pwaFacilitiesFor,
+  pwaFacilityKeyFor,
+  type PwaFacilityFact,
+} from "../../facts/kinds/pwaVerification.js";
 import { energyLines } from "./energy.js";
 import { placedIn2025, PWA_START, WAITING, type Waiting } from "./lines.js";
 import {
@@ -26,8 +32,6 @@ const LESSEE_TRANSFER_GAP =
   "A lessee's credit under a section 48(d) election (line 13) cannot be transferred under section 6418: it is not determined with respect to the lessee (irs-3800-inst-2025::sec::transfer-of-eligible-credits-under-section-6418::b01; 26 CFR 1.6418-2(a)(4)(iii)).";
 const ELECTIVE_GAP =
   "An individual makes the elective payment election only for the advanced manufacturing investment credit, Part IV (irs-3468-inst-2025::sec::elective-payment-under-section::b01); sections 48C, 48E and 48 allow it for applicable entities (applicable-entities::b01).";
-const FORM_7220_GAP =
-  "Claiming the prevailing wage and apprenticeship (PWA) increased credit on Form 3468 Part III (line 8a) or Parts V/VI (line 8b, construction beginning on or after January 29, 2023) requires filing Form 7220 (irs-3468-inst-2025::sec::what-s-new::b01; 26 CFR § 1.45-12(a)), which the engine does not implement.";
 
 /* The part that figures the property's credit: its lines and total, or waiting for an answer. */
 export function partResult(fact: InvestmentCreditPropertyFact): PartResult {
@@ -57,13 +61,79 @@ export function electionGap(fact: InvestmentCreditPropertyFact): string | undefi
   if (transfer !== undefined && facility.lessee !== undefined) return LESSEE_TRANSFER_GAP;
   if (electivePayment !== undefined && credit.part !== "advanced_manufacturing")
     return ELECTIVE_GAP;
-  const pwaRequires7220 =
+  return undefined;
+}
+
+/*
+ * "If you're claiming a credit under section 48C in Part III; under section
+ * 48E in Part V; or under section 48 in Part VI, and you're claiming the
+ * increased credit amount for meeting the prevailing wage and apprenticeship
+ * (PWA) requirements, you must file Form 7220 ... for each facility"
+ * (irs-3468-inst-2025::sec::what-s-new::b01): line 8a, or line 8b. "If you're
+ * claiming the increased credit or deduction amounts and satisfy the BOC or
+ * the One Megawatt exception, you're not required to file Form 7220"
+ * (irs-7220-inst-2025::sec::beginning-of-construction-boc-and-one::b01): so
+ * line 8b needs it only for construction from January 29, 2023 (26 CFR
+ * § 1.45-12(a)) and without line 7a, a net output under 1 MW.
+ */
+export function claimsPwaIncrease(fact: InvestmentCreditPropertyFact): boolean {
+  const { credit, facility } = fact.value;
+  return (
     (credit.part === "advanced_energy" && facility.prevailingWage === "yes_48c") ||
     ((credit.part === "clean_electricity" || credit.part === "energy") &&
       facility.prevailingWage === "yes_48_48e" &&
-      facility.constructionBegan >= PWA_START);
-  if (pwaRequires7220) return FORM_7220_GAP;
-  return undefined;
+      facility.constructionBegan >= PWA_START &&
+      (facility.netOutputUnder1Mw !== "yes" || !oneMegawattEligible(fact)))
+  );
+}
+
+/*
+ * DECISION (2026-12-16, by the author, 7220-6): line 7a removes the Form 7220
+ * wait only for property the One Megawatt Exception can cover. "Because
+ * electrochromic glass property ..., fiber-optic solar energy property ..., and
+ * microgrid controllers ... do not generate electricity or thermal energy,
+ * these energy properties are not eligible for the One Megawatt Exception"
+ * (cfr-26-2025::sec::s1.48-13::e-1); Section M rates read only line 8b ("If
+ * you checked the box in Part I, line 8b, enter 6%", irs-3468-face-2025::sec::face-part-vi-7::b01).
+ * So solar illumination (energy 1 and 2), microgrid controllers and clean
+ * hydrogen claim the increase only through line 8b, and need Form 7220 with it.
+ */
+function oneMegawattEligible(fact: InvestmentCreditPropertyFact): boolean {
+  const { credit } = fact.value;
+  if (credit.part !== "energy") return true;
+  const property = credit.investment.property;
+  if (property.section === "solar") return property.kind !== "illumination";
+  return property.section !== "microgrid_controller" && property.section !== "clean_hydrogen";
+}
+
+const DECLINED_GAP =
+  "The property claims the increased credit for the prevailing wage and apprenticeship requirements, which needs a filed Form 7220 (irs-3468-inst-2025::sec::what-s-new::b01), but the decision decisions.scope.must_file_7220 is false.";
+
+const lineSixGap = (key: string, claimedOn: string, expected: string) =>
+  `The Form 7220 ${key} covers this property but checks line 6 "${claimedOn}"; the property's credit is on Form 3468 "${expected}", and Form 4255 takes the penalties on the line of the line 6 form.`;
+
+/*
+ * The Form 7220 check of a property that claims the increased credit: `wait`
+ * names the fact it waits for (pwa.facility.<the property's slug>) when no
+ * Form 7220 covers it (pwaCovers); `gap` when one covers it with another form
+ * on line 6, or when the return files no Form 7220 by decision
+ * (`form7220Declined`): an unfiled Form 7220 covers nothing.
+ */
+export function form7220Check(
+  fact: InvestmentCreditPropertyFact,
+  pwaFacts: readonly PwaFacilityFact[],
+  form7220Declined = false,
+): { wait?: string; gap?: string } {
+  if (!claimsPwaIncrease(fact)) return {};
+  if (form7220Declined) return { gap: DECLINED_GAP };
+  const covering = pwaFacilitiesFor(pwaFacts, fact.key);
+  if (covering.length === 0) return { wait: pwaFacilityKeyFor(fact.key) };
+  const expected = PWA_CLAIM_OF_INVESTMENT_PART[fact.value.credit.part];
+  // A Form 7220 with no line 6 answer waits on its own form (7220/plan.ts).
+  const other = covering.find(
+    (each) => each.value.claimedOn !== undefined && each.value.claimedOn !== expected,
+  );
+  return other === undefined ? {} : { gap: lineSixGap(other.key, other.value.claimedOn, expected) };
 }
 
 /* A property as Form 3468 figures it: the fact on its qualified basis, its part's lines, and why its total cannot reach Form 3800. */
@@ -74,11 +144,11 @@ export interface FiguredProperty {
 }
 
 /*
- * The property's part on its qualified basis (qualifiedBasis.ts):
- * `basisAfterSection179` is the business basis of its linked Form 4562 asset
- * after a section 179 deduction, undefined without one.
+ * The property's part on its qualified basis (qualifiedBasis.ts), before the
+ * Form 7220 check: `basisAfterSection179` is the business basis of its linked
+ * Form 4562 asset after a section 179 deduction, undefined without one.
  */
-export function figuredProperty(
+export function figuredBeforeForm7220(
   fact: InvestmentCreditPropertyFact,
   basisAfterSection179: number | undefined,
 ): FiguredProperty | Waiting {
@@ -89,4 +159,23 @@ export function figuredProperty(
   if (result === WAITING) return WAITING;
   const qualifiedGap = "gap" in qualified ? qualified.gap : undefined;
   return { fact: figured, result, reason: electionGap(figured) ?? qualifiedGap ?? result.gap };
+}
+
+/*
+ * The property as Form 3468 figures it. A property whose total could reach
+ * Form 3800 and that claims the increased PWA credit waits for its Form 7220,
+ * or is a gap when that Form 7220 names another form (form7220Check); a gap or
+ * another missing answer comes first.
+ */
+export function figuredProperty(
+  fact: InvestmentCreditPropertyFact,
+  basisAfterSection179: number | undefined,
+  pwaFacts: readonly PwaFacilityFact[],
+  form7220Declined = false,
+): FiguredProperty | Waiting {
+  const figured = figuredBeforeForm7220(fact, basisAfterSection179);
+  if (figured === WAITING || figured.reason !== undefined) return figured;
+  const check = form7220Check(fact, pwaFacts, form7220Declined);
+  if (check.wait !== undefined) return WAITING;
+  return check.gap === undefined ? figured : { ...figured, reason: check.gap };
 }

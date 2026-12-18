@@ -182,6 +182,8 @@ describe("who files", () => {
 const designer: EnergyEfficientBuildingFactValue = {
   ...printShopBuilding,
   claimant: "designer",
+  // Begun before January 29, 2023: column 1(d) with no Form 7220 (federal/7205/form7220.ts).
+  installationBegan: "2022-12-05",
   building: { name: "Library", street: "301 S Center St", city: "Reno", state: "NV", zip: "89501" },
   squareFootage: 40_000,
   cost: 400_000,

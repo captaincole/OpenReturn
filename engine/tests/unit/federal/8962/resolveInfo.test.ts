@@ -7,7 +7,7 @@ import {
   type MarketplaceCoverageAmounts,
 } from "../../../../src/facts/index.js";
 import { resolve8962Info } from "../../../../src/federal/8962/resolveInfo.js";
-import { resolveSchedule2Info } from "../../../../src/filingInfoResolvers.js";
+import { resolveSchedule2Info } from "../../../../src/federal/schedule-2/resolveInfo.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 
 type Fact = { key: string; category: string; value: unknown };

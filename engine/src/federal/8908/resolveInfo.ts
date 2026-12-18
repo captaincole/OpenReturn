@@ -1,9 +1,17 @@
 import { roundDollars, sum } from "../../money.js";
 import { resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { form7220Inputs } from "../7220/creditCheck.js";
 import { k1EntitiesWithRoute } from "../passThrough/receipts.js";
 import { energyEfficientHomes, investmentCreditOverlapGap, type HomeOnReturn } from "./figures.js";
 import type { Form8908FilingInfo, K1EnergyEfficientHomeCredits } from "./filingInfo.js";
-import { certifierRowsOf, partIRows, waitsOnPrevailingWage, type Item } from "./lines.js";
+import {
+  certifierRowsOf,
+  partIRows,
+  rowOfHome,
+  waitsOnPrevailingWage,
+  type CreditLine,
+  type Item,
+} from "./lines.js";
 
 const MUST_FILE_KEY = "decisions.scope.must_file_8908";
 
@@ -39,6 +47,16 @@ export function k1EnergyEfficientHomeCreditsOf(
   return { amount: sum(...items.map(({ item }) => roundDollars(item.amount))) };
 }
 
+/* Line 3b or 4b of each home whose increased credit is a gap (form7220.ts). */
+function pwaRowGaps(claimed: HomeOnReturn[]): Partial<Record<CreditLine, string>> {
+  const gaps: Partial<Record<CreditLine, string>> = {};
+  for (const home of claimed) {
+    const line = rowOfHome(home.value)?.line;
+    if (home.pwaGap !== undefined && line !== undefined) gaps[line] ??= home.pwaGap;
+  }
+  return gaps;
+}
+
 const ITEMS: ReadonlyArray<Item> = ["A", "B", "C"];
 
 /*
@@ -72,11 +90,18 @@ function itemsOf(homes: HomeOnReturn[], claimed: HomeOnReturn[]) {
  * file this form if their only source for this credit is a partnership or an
  * S corporation" (same block): a K-1 alone does not file it. The explicit
  * decision still wins; with it true, line 7 holds the K-1 credits.
+ *
+ * A home on line 3 or 4 waits for the Form 7220 that covers it (form7220.ts),
+ * like a home that waits on its prevailing wage answer: lines 1 to 6 wait, and
+ * the form lists the Form 7220 fact. A home whose Form 7220 does not file or
+ * names another form on line 6 is a gap on its line "b" and on line 8.
  */
 export function resolve8908Info(inputs: ResolverInputs): Form8908FilingInfo {
-  const { homes, malformedKeys } = energyEfficientHomes(inputs.facts);
+  const pwa = form7220Inputs(inputs.facts, inputs.decisionByKey);
+  const { homes, malformedKeys } = energyEfficientHomes(inputs.facts, pwa);
   const claimed = homes.filter((home) => home.claimed);
   const waiting = claimed.filter((home) => waitsOnPrevailingWage(home.value));
+  const waitsFor = claimed.flatMap((home) => (home.waitsFor ? [home.waitsFor] : []));
   const keys = [...claimed.map((home) => home.key), ...malformedKeys];
   const mustFile = resolveMustFile(inputs.decisionByKey, {
     explicitKey: MUST_FILE_KEY,
@@ -90,13 +115,16 @@ export function resolve8908Info(inputs: ResolverInputs): Form8908FilingInfo {
   });
   const filed = { mustFile: { "form-8908": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-8908": [] } };
-  const ready = claimed.length > 0 && waiting.length === 0;
-  const gap = claimed
-    .map((home) => investmentCreditOverlapGap(home, inputs.facts))
-    .find((each) => each !== undefined);
+  const ready = claimed.length > 0 && waiting.length === 0 && waitsFor.length === 0;
+  const gap =
+    claimed
+      .map((home) => investmentCreditOverlapGap(home, inputs.facts))
+      .find((each) => each !== undefined) ?? claimed.find((home) => home.pwaGap)?.pwaGap;
   return {
     ...filed,
-    missingInputs: { "form-8908": [...malformedKeys, ...waiting.map((home) => home.key)] },
+    missingInputs: {
+      "form-8908": [...malformedKeys, ...waiting.map((home) => home.key), ...new Set(waitsFor)],
+    },
     form8908: {
       claimed,
       items: itemsOf(homes, claimed),
@@ -104,6 +132,7 @@ export function resolve8908Info(inputs: ResolverInputs): Form8908FilingInfo {
       certifiers: certifierRowsOf(claimed.map((home) => home.value)),
       k1Credits: k1EnergyEfficientHomeCreditsOf(inputs),
       gap,
+      rowGaps: pwaRowGaps(claimed),
     },
   };
 }

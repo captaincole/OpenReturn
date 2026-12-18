@@ -15,22 +15,14 @@ import {
   type TradeFactValue,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { evaluateScenario } from "../../../../src/index.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { arinvarScenario as base } from "../../../scenarios/synthetic/arinvar/index.js";
 
 const isTrade = (fact: TaxFactRow) => fact.key.includes(".trades.");
 const isBoxDecision = (row: AIDecisionRow) => row.decisionKey.endsWith(".form_8949_box");
 const template = base.facts.find(isTrade)!;
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
+const { decision, evaluate } = scenarioHarness(base, { formId: "schedule-d" });
 
 const tradeFact = (trade: TradeFactValue): TaxFactRow => ({
   ...template,
@@ -64,23 +56,6 @@ function withSales(sales: Array<[string, Partial<TradeFactValue>]>, extra: TaxFa
       ...trades.map(({ box, trade }) => decision(makeForm8949BoxDecisionKey(trade.tradeId), box)),
     ],
   );
-}
-
-function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
-  const result = evaluateScenario({
-    filing: { id: "schedule-d-test", taxYear: base.taxYear },
-    facts,
-    decisions,
-    authEmail: null,
-  });
-  const field = (formId: string, id: string) =>
-    result.forms.get(formId)?.fields.find((each) => each.fieldId === `${formId}.${id}`)?.result;
-  const value = (formId: string, id: string) => {
-    const found = field(formId, id);
-    return found?.ok ? found.value : undefined;
-  };
-  const line = (id: string) => value("schedule-d", id);
-  return { field, value, line };
 }
 
 const withFact = (key: string, value: unknown): TaxFactRow => ({

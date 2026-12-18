@@ -1,3 +1,4 @@
+import { formatCompactDollars, formatPlusMinusDollars, formatWholeDollars } from "@/lib/format";
 import type {
   ChartTone,
   IncomeSegment,
@@ -5,6 +6,7 @@ import type {
   TaxPictureData,
   TaxRateBar,
 } from "@/lib/taxPicture";
+import { PictureChartCard } from "./PictureChartCard";
 import { Section } from "./Section";
 
 const TONE_FILL: Record<ChartTone, string> = {
@@ -21,22 +23,6 @@ const TONE_BG: Record<ChartTone, string> = {
   muted: "bg-ink-muted",
 };
 
-function fmtFull(amount: number | null): string {
-  if (amount === null) return "—";
-  const rounded = Math.round(amount);
-  return rounded < 0
-    ? `-$${Math.abs(rounded).toLocaleString("en-US")}`
-    : `$${rounded.toLocaleString("en-US")}`;
-}
-
-function fmtShort(amount: number): string {
-  const abs = Math.abs(amount);
-  const sign = amount < 0 ? "-" : "";
-  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
-  if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(0)}k`;
-  return `${sign}$${Math.round(abs)}`;
-}
-
 export function TaxPictureLive({ data }: { data: TaxPictureData }) {
   const subtitleYear = `${data.year} return${data.filingStatusLabel ? ` · ${data.filingStatusLabel}` : ""}`;
   const headlineRate =
@@ -52,42 +38,42 @@ export function TaxPictureLive({ data }: { data: TaxPictureData }) {
         <SummaryBanner data={data} />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <LiveChartCard
+          <PictureChartCard
             title="Income mix"
             subtitle={`Adjusted gross income · ${subtitleYear}`}
-            value={fmtFull(data.agi)}
+            value={formatWholeDollars(data.agi)}
             valueLabel={
               data.totalIncome && data.totalIncome !== data.agi
-                ? `Total income ${fmtShort(data.totalIncome)}`
+                ? `Total income ${formatCompactDollars(data.totalIncome)}`
                 : `${data.year} AGI`
             }
           >
             <IncomeMixChart segments={data.incomeSegments} capitalLossNote={data.capitalLossNote} />
-          </LiveChartCard>
+          </PictureChartCard>
 
-          <LiveChartCard
+          <PictureChartCard
             title="Effective tax rate"
             subtitle="Total income tax as % of AGI"
             value={headlineRate}
             valueLabel={
               data.afterTaxIncome !== null
-                ? `${fmtShort(data.afterTaxIncome)} after tax`
+                ? `${formatCompactDollars(data.afterTaxIncome)} after tax`
                 : `${data.year} effective`
             }
           >
             <RateBarsChart rates={data.rates} />
-          </LiveChartCard>
+          </PictureChartCard>
 
-          <LiveChartCard
+          <PictureChartCard
             title="Tax vs. payments"
             subtitle="Total tax compared to withholding & estimated paid"
-            value={fmtFull(data.combinedTax)}
+            value={formatWholeDollars(data.combinedTax)}
             valueLabel={data.payments.length > 1 ? "Combined Fed + CA tax" : "Federal total tax"}
           >
             <PaymentsComparisonChart payments={data.payments} />
-          </LiveChartCard>
+          </PictureChartCard>
 
-          <LiveChartCard
+          <PictureChartCard
             title="Deductions & settlement"
             subtitle={
               data.itemized === true
@@ -96,15 +82,15 @@ export function TaxPictureLive({ data }: { data: TaxPictureData }) {
                   ? "Standard deduction"
                   : "Deductions & year-end balance"
             }
-            value={fmtFull(data.deductionAmount)}
+            value={formatWholeDollars(data.deductionAmount)}
             valueLabel={
               data.taxableIncome !== null
-                ? `Taxable income ${fmtShort(data.taxableIncome)}`
+                ? `Taxable income ${formatCompactDollars(data.taxableIncome)}`
                 : `${data.year} deduction`
             }
           >
             <DeductionsAndSettlement data={data} />
-          </LiveChartCard>
+          </PictureChartCard>
         </div>
       </div>
     </Section>
@@ -142,38 +128,6 @@ function SummaryBanner({ data }: { data: TaxPictureData }) {
   );
 }
 
-function LiveChartCard({
-  title,
-  subtitle,
-  value,
-  valueLabel,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  value: string;
-  valueLabel: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="card p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="text-[11px] tracking-[0.18em] text-ink-muted uppercase">{title}</div>
-          <div className="mt-1 text-[13px] text-ink-secondary">{subtitle}</div>
-        </div>
-        <div className="shrink-0 text-right">
-          <div className="text-2xl font-semibold tracking-tight text-ink-primary tabular-nums">
-            {value}
-          </div>
-          <div className="mt-0.5 text-[11px] text-ink-muted tabular-nums">{valueLabel}</div>
-        </div>
-      </div>
-      <div className="mt-5">{children}</div>
-    </div>
-  );
-}
-
 function IncomeMixChart({
   segments,
   capitalLossNote,
@@ -192,7 +146,7 @@ function IncomeMixChart({
             key={seg.label}
             className={TONE_BG[seg.tone]}
             style={{ width: `${Math.max(seg.sharePct, 2)}%` }}
-            title={`${seg.label}: ${fmtFull(seg.amount)} (${seg.sharePct.toFixed(1)}%)`}
+            title={`${seg.label}: ${formatWholeDollars(seg.amount)} (${seg.sharePct.toFixed(1)}%)`}
           />
         ))}
       </div>
@@ -204,7 +158,7 @@ function IncomeMixChart({
               {seg.label}
             </span>
             <span className="font-medium text-ink-primary tabular-nums">
-              {fmtFull(seg.amount)}{" "}
+              {formatWholeDollars(seg.amount)}{" "}
               <span className="font-normal text-ink-muted">({seg.sharePct.toFixed(0)}%)</span>
             </span>
           </div>
@@ -212,7 +166,9 @@ function IncomeMixChart({
         {capitalLossNote !== null && (
           <div className="flex items-center justify-between gap-3 text-ink-secondary">
             <span>Capital loss offset (Line 7)</span>
-            <span className="font-medium text-danger tabular-nums">{fmtFull(capitalLossNote)}</span>
+            <span className="font-medium text-danger tabular-nums">
+              {formatWholeDollars(capitalLossNote)}
+            </span>
           </div>
         )}
       </div>
@@ -262,7 +218,7 @@ function RateBarsChart({ rates }: { rates: TaxRateBar[] }) {
               className="fill-ink-primary text-[11px] font-medium"
               style={{ fontVariantNumeric: "tabular-nums" }}
             >
-              {item.ratePct.toFixed(1)}% ({fmtShort(item.taxAmount)})
+              {item.ratePct.toFixed(1)}% ({formatCompactDollars(item.taxAmount)})
             </text>
           </g>
         );
@@ -288,7 +244,7 @@ function PaymentsComparisonChart({ payments }: { payments: JurisdictionPayment[]
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-ink-primary">{row.label}</span>
               <span className="text-ink-muted tabular-nums">
-                Tax {fmtShort(row.tax)} · Paid {fmtShort(row.paid)}
+                Tax {formatCompactDollars(row.tax)} · Paid {formatCompactDollars(row.paid)}
               </span>
             </div>
             <svg viewBox="0 0 400 36" className="w-full">
@@ -302,7 +258,7 @@ function PaymentsComparisonChart({ payments }: { payments: JurisdictionPayment[]
                 className="fill-ink-secondary text-[10px]"
                 style={{ fontVariantNumeric: "tabular-nums" }}
               >
-                {fmtFull(row.tax)}
+                {formatWholeDollars(row.tax)}
               </text>
 
               <text x={0} y={30} className="fill-ink-muted text-[10px]">
@@ -315,7 +271,7 @@ function PaymentsComparisonChart({ payments }: { payments: JurisdictionPayment[]
                 className="fill-ink-secondary text-[10px]"
                 style={{ fontVariantNumeric: "tabular-nums" }}
               >
-                {fmtFull(row.paid)}
+                {formatWholeDollars(row.paid)}
               </text>
             </svg>
           </div>
@@ -328,29 +284,36 @@ function PaymentsComparisonChart({ payments }: { payments: JurisdictionPayment[]
 function DeductionsAndSettlement({ data }: { data: TaxPictureData }) {
   const rows: Array<{ label: string; value: string; tone?: "ok" | "danger" }> = [];
   if (data.charitableTotal !== null && data.charitableTotal > 0) {
-    rows.push({ label: "Charitable giving (Schedule A)", value: fmtFull(data.charitableTotal) });
+    rows.push({
+      label: "Charitable giving (Schedule A)",
+      value: formatWholeDollars(data.charitableTotal),
+    });
   }
   for (const pay of data.payments) {
     if (pay.refund && pay.refund > 0) {
-      rows.push({ label: `${pay.label} refund`, value: `+${fmtFull(pay.refund)}`, tone: "ok" });
+      rows.push({
+        label: `${pay.label} refund`,
+        value: formatPlusMinusDollars(pay.refund),
+        tone: "ok",
+      });
     }
     if (pay.owed && pay.owed > 0) {
       rows.push({
         label: `${pay.label} balance due`,
-        value: `-${fmtFull(pay.owed)}`,
+        value: formatPlusMinusDollars(-pay.owed),
         tone: "danger",
       });
     }
     if (pay.appliedNextYear && pay.appliedNextYear > 0) {
       rows.push({
         label: `${pay.label} applied to ${data.year + 1}`,
-        value: fmtFull(pay.appliedNextYear),
+        value: formatWholeDollars(pay.appliedNextYear),
         tone: "ok",
       });
     }
   }
   if (data.taxableIncome !== null) {
-    rows.push({ label: "Federal taxable income", value: fmtFull(data.taxableIncome) });
+    rows.push({ label: "Federal taxable income", value: formatWholeDollars(data.taxableIncome) });
   }
 
   return (

@@ -177,15 +177,3 @@ export async function listPriorYearRuns(
   });
   return res.rows.map(rowToRun);
 }
-
-export async function getPriorYearRun(
-  scope: Scope,
-  runId: string,
-): Promise<PriorYearIngestRunRow | null> {
-  await ensureAppSchema();
-  const res = await getAppDb().execute({
-    sql: `SELECT * FROM prior_year_ingest_runs WHERE id = ? AND filing_id = ? LIMIT 1`,
-    args: [runId, scope.filingId],
-  });
-  return res.rows[0] ? rowToRun(res.rows[0]) : null;
-}

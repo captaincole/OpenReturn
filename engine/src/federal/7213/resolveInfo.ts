@@ -42,14 +42,18 @@ export function filedForm7213Copies(inputs: ResolverInputs): Form7213Copy[] {
 
 /*
  * A facility waits while its ZEC answer (Part II line 6) is missing: the
- * facility fact is listed again, as Form 3468 lists a property fact.
+ * facility fact is listed again, as Form 3468 lists a property fact. Line 11's
+ * increased credit waits for its Form 7220: that fact is listed (form7220.ts).
  */
 export function resolve7213Info(inputs: ResolverInputs): Form7213FilingInfo {
   const mustFile = form7213MustFile(inputs);
   const filed = { mustFile: { "form-7213": mustFile } };
   if (mustFile.value !== true) return { ...filed, missingInputs: { "form-7213": [] } };
   const copies = filedForm7213Copies(inputs);
-  const missing = copies.filter((copy) => copy.waiting).map((copy) => copy.key);
+  const missing = [
+    ...copies.filter((copy) => copy.waiting).map((copy) => copy.key),
+    ...copies.flatMap((copy) => copy.form7220Wait ?? []),
+  ];
   return {
     ...filed,
     missingInputs: { "form-7213": missing },

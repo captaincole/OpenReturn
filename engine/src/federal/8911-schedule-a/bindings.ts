@@ -49,6 +49,10 @@ const sellerGap = (sheet: RefuelingScheduleA): Unsupported | undefined =>
 const section179GapOf = (sheet: RefuelingScheduleA): Unsupported | undefined =>
   sheet.section179Gap !== undefined ? unsupported(sheet.section179Gap) : undefined;
 
+/* Form 7220 declined or for another form: lines 14 and 16 hold the increased rate (form7220.ts). */
+const pwaGapOf = (sheet: RefuelingScheduleA): Unsupported | undefined =>
+  sheet.pwaGap !== undefined ? unsupported(sheet.pwaGap) : undefined;
+
 const coordinate = (
   side: "latitude" | "longitude",
   degreeBoxes: number,
@@ -99,10 +103,10 @@ export const scheduleABindings = {
   "0.line.13_prevailing_wage_yes": line((lines) => answer(lines.line13, true)),
   "0.line.13_prevailing_wage_no": line((lines) => answer(lines.line13, false)),
   "0.line.14_tentative_business_credit": line(
-    (lines, sheet) => sellerGap(sheet) ?? section179GapOf(sheet) ?? lines.line14,
+    (lines, sheet) => sellerGap(sheet) ?? section179GapOf(sheet) ?? pwaGapOf(sheet) ?? lines.line14,
   ),
   "0.line.16_business_use_credit": line(
-    (lines, sheet) => sellerGap(sheet) ?? section179GapOf(sheet) ?? lines.line16,
+    (lines, sheet) => sellerGap(sheet) ?? section179GapOf(sheet) ?? pwaGapOf(sheet) ?? lines.line16,
   ),
 
   // Part III (face-part-iii::b01).

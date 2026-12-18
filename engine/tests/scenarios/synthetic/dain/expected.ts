@@ -13,6 +13,41 @@
 import type { ExpectedResults } from "../../../types.js";
 
 const EXPECTED: Record<string, Partial<ExpectedResults>> = {
+  // Added 2026-12-16 with the Form 7220 join of Form 7213 line 11; checked by hand (README).
+  "form-7220": {
+    engineFields: {
+      // Row 1 — (d) Number of laborers/mechanics in classification
+      "form-7220.1.part2.row1_col_d": 4,
+      // Row 1 — (e) Total hours worked
+      "form-7220.1.part2.row1_col_e": 1600,
+      // Row 1 — (f) Total hourly wages paid to laborers/mechanics
+      "form-7220.1.part2.row1_col_f": 88000,
+      // Row 1 — (g) Total bona fide fringe benefits paid to laborers/mechanics
+      "form-7220.1.part2.row1_col_g": 24000,
+      // Row 1 — (h) Add columns (f) and (g)
+      "form-7220.1.part2.row1_col_h": 112000,
+      // Row 2 — (d) Number of laborers/mechanics in classification
+      "form-7220.1.part2.row2_col_d": 3,
+      // Row 2 — (e) Total hours worked
+      "form-7220.1.part2.row2_col_e": 960,
+      // Row 2 — (f) Total hourly wages paid to laborers/mechanics
+      "form-7220.1.part2.row2_col_f": 52800,
+      // Row 2 — (g) Total bona fide fringe benefits paid to laborers/mechanics
+      "form-7220.1.part2.row2_col_g": 14400,
+      // Row 2 — (h) Add columns (f) and (g)
+      "form-7220.1.part2.row2_col_h": 67200,
+      // Line 20 — Totals for all items — (d) Number of laborers/mechanics in classification
+      "form-7220.1.part2.line20_col_d": 7,
+      // Line 20 — Totals for all items — (e) Total hours worked
+      "form-7220.1.part2.line20_col_e": 2560,
+      // Line 20 — Totals for all items — (f) Total hourly wages paid to laborers/mechanics
+      "form-7220.1.part2.line20_col_f": 140800,
+      // Line 20 — Totals for all items — (g) Total bona fide fringe benefits paid to laborers/mech
+      "form-7220.1.part2.line20_col_g": 38400,
+      // Line 20 — Totals for all items — (h) Add columns (f) and (g)
+      "form-7220.1.part2.line20_col_h": 179200,
+    },
+  },
   "form-7213": {
     engineFields: {
       // Section 2, line 1 — Portion of the National Megawatt Capacity Limitation (NMCL) allocated

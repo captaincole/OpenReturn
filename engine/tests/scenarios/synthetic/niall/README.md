@@ -10,9 +10,11 @@ Niall owns a print shop (Schedule C) and its building. He also owns half of a le
 
 Line 3 goes on Schedule C line 27a (rows A and C) and Schedule E line 19 (row B). Each EECBP cost goes down by its deduction on Form 4562. The annex retrofit was placed in service in 2024: its 2025 depreciation is in the stated prior-year amount, and its basis goes down after this year.
 
-Forms that file: Form 1040, Schedules 1, 2, C, E and SE, Forms 4562 (one for each activity; the golden and `expected.ts` hold the shop's), 7205, 8582 and 8995.
+Row A's installation began February 3, 2025, after January 28, 2023, so its increased amount needs Form 7220 (`pwa.facility.sierra-press-works`: one wage row, one apprentice row, no corrections, no penalties), and the return files it.
 
-Simplifications: the building facts are stated answers from the certifications, the energy models, the cost records and the ownership agreement. No official form holds them. The prevailing wage statement is a record Niall keeps. Part IV and column 2(j) stay blank: Niall is not a designer.
+Forms that file: Form 1040, Schedules 1, 2, C, E and SE, Forms 4562 (one for each activity; the golden and `expected.ts` hold the shop's), 7205, 7220, 8582 and 8995.
+
+Simplifications: the building facts are stated answers from the certifications, the energy models, the cost records and the ownership agreement. No official form holds them. Part IV and column 2(j) stay blank: Niall is not a designer.
 
 ## Hand check
 

@@ -22,7 +22,7 @@ import { form5471IncomeUpperBound } from "../../../../src/federal/5471/receivers
 import { form5471Spec } from "../../../../src/federal/5471/spec.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
-import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { isGap, scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { aeldraScenario as base } from "../../../scenarios/synthetic/aeldra/index.js";
 import {
   falionWithBoycottIncome,
@@ -33,30 +33,12 @@ const CORRIB = makeForeignCorporationFactKey("corrib-outdoor-supply");
 const CORRIB_FORM_8992_ROW = makeCfcTestedItemFactKey("corrib-outdoor-supply");
 const corrib = base.facts.find((fact) => fact.key === CORRIB)!.value as ForeignCorporationFactValue;
 
-const decision = (key: string, value: unknown): AIDecisionRow =>
-  decisionRow({
-    userId: base.userId,
-    taxYear: base.taxYear,
-    key,
-    decision: value,
-    rationale: "test",
-  });
-
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
+const { row, decision } = scenarioHarness(base);
 
 const withoutScheduleP = [
   ...base.decisions,
   decision("decisions.scope.must_file_5471_schedule_p", false),
 ];
-
-const isGap = (result: unknown) =>
-  (result as { unsupported?: boolean } | undefined)?.unsupported === true;
 
 /* The facts about Corrib: its own fact, its separate schedules and its Form 8992 row. */
 const isAboutCorrib = (key: string) => key.startsWith(CORRIB) || key === CORRIB_FORM_8992_ROW;

@@ -134,8 +134,3 @@ export function form4970Copies(inputs: ResolverInputs): Form4970Copy[] {
 export function foreignTrustCount(inputs: ResolverInputs): number {
   return getTrustAccumulationDistributionFacts(inputs.facts).filter(isForeignDistribution).length;
 }
-
-/* A foreign trust's distribution: its partial tax goes on Form 3520 (who-must-file::b01). */
-export function hasForeignTrustDistribution(inputs: ResolverInputs): boolean {
-  return foreignTrustCount(inputs) > 0;
-}

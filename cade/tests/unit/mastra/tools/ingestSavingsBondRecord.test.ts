@@ -6,7 +6,7 @@ import {
   SavingsBondRecordSchema,
   issueDateOf,
   savingsBondFactsOf,
-} from "../../../../src/mastra/tools/ingestSavingsBondRecord.js";
+} from "../../../../src/mastra/tools/ingest/ingestSavingsBondRecord.js";
 
 /* What Cade passes after reading odessa's docs/01-savings-bonds-cashed.pdf and asking the ownership test. */
 const odessaRecord = SavingsBondRecordSchema.parse({

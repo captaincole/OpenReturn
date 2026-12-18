@@ -1,4 +1,4 @@
-import { ingestEnergyInvoice } from "../tools/ingestEnergyInvoice";
+import { ingestEnergyInvoice } from "../tools/ingest/ingestEnergyInvoice";
 import { topicSkill } from "./topicSkill";
 
 export const energyInvoiceSkill = topicSkill({

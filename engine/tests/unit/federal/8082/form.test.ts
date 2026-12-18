@@ -23,7 +23,6 @@ import { urienScenario as base } from "../../../scenarios/synthetic/urien/index.
 beforeEach(() => new Promise<void>((resolve) => setImmediate(resolve)));
 
 const JOINERY = makeInconsistentTreatmentFactKey("stedding-joinery");
-const ESTATE = makeInconsistentTreatmentFactKey("estate-of-marta-halvard");
 const otherFacts = base.facts.filter((fact) => !isInconsistentTreatmentFactKey(fact.key));
 const joinery = base.facts.find((fact) => fact.key === JOINERY)!;
 const joineryValue = joinery.value as InconsistentTreatmentFactValue;

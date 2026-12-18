@@ -8,7 +8,6 @@
 
 import type {
   NoncashGiftAppraiser,
-  NoncashGiftDonee,
   NoncashGiftFactValue,
   NoncashPropertyType,
 } from "../../facts/index.js";
@@ -125,10 +124,6 @@ export const partialInterestRow = (page: SectionBPage): PartTwoRow =>
 /* Lines 5a–5c: "only if you attached restrictions to the right to the income, use, or disposition" (::b01). */
 export const restrictionsRow = (page: SectionBPage): PartTwoRow =>
   onePartTwoRow(page, (gift) => gift.restrictions !== undefined);
-
-/* Line 4c: the prior year's donee, its street, and its city, state and ZIP code. */
-export const doneeCityStateZip = (donee: NoncashGiftDonee): string =>
-  `${donee.city}, ${donee.state} ${donee.zip}`;
 
 /* Line 4e prints on a short line and a full line under it. */
 export const POSSESSION_FIRST_LINE = 24;

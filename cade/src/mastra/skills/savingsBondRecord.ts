@@ -1,4 +1,4 @@
-import { ingestSavingsBondRecord } from "../tools/ingestSavingsBondRecord";
+import { ingestSavingsBondRecord } from "../tools/ingest/ingestSavingsBondRecord";
 import { topicSkill } from "./topicSkill";
 
 export const savingsBondRecordSkill = topicSkill({

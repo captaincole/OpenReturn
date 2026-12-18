@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   foreignIncomeStatementFact,
   ingestForeignIncomeStatement,
-} from "../../../../src/mastra/tools/ingestForeignIncomeStatement.js";
+} from "../../../../src/mastra/tools/ingest/ingestForeignIncomeStatement.js";
 
 /* galad's docs/02-foreign-income-larchmont.pdf, as printed, with the slug of its 1099-DIV. */
 const LARCHMONT_KEY = makeForeignIncomeStatementKey(makeDividendFactKey("larchmont-international"));

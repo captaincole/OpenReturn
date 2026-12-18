@@ -52,12 +52,8 @@ import {
   type PartIIIColumns,
   type PartIVColumns,
 } from "./rowLines.js";
-import type { Tier } from "./rows.js";
+import { RESEARCH_LINES, type Tier } from "./rows.js";
 import { taxInputsOf, type Accessor, type Form3800Info } from "./tax.js";
-
-export type PartIIIRowLines = PartIIIColumns & { i: Cell };
-export type PartIVRowLines = PartIVColumns & { g: Cell; i: Cell };
-export type TotalColumns = Record<"d" | "e" | "f" | "g" | "h" | "i" | "j", Cell>;
 
 const RECAPTURE_GAP =
   "The amount recaptured or adjusted (column (h)) is more than the carryover left after the credit used, and a recapture above the carryover is a tax on Form 4255, which the engine does not figure.";
@@ -76,10 +72,24 @@ function line11Of(tax: TaxInputs | ReturnType<typeof taxInputsOf>): Cell {
   if (tax === undefined || isGap(tax)) return tax;
   return subtractedAtLeastZero(totalOf(tax.line7, tax.line8), totalOf(tax.line10a, tax.line10b));
 }
+const hasResearchCredit = (info: Form3800Info): boolean =>
+  (info.form3800Sources?.current ?? []).some((source) =>
+    RESEARCH_LINES.includes(source.credit.line),
+  );
+
 /* The rows before the passive activity limit, or undefined while a line they read waits. */
-function rowsBeforeLimitOf(form: Accessor, info: Form3800Info): Form3800Rows | undefined {
-  const tax = taxInputsOf(form, info);
-  const current = currentCreditsOf(form, info, line11Of(tax));
+function rowsBeforeLimitOf(
+  form: Accessor,
+  info: Form3800Info,
+  line11?: Cell,
+): Form3800Rows | undefined {
+  const researchLine11 =
+    line11 !== undefined
+      ? line11
+      : hasResearchCredit(info)
+        ? line11Of(taxInputsOf(form, info))
+        : undefined;
+  const current = currentCreditsOf(form, info, researchLine11);
   if (current === undefined) return undefined;
   return { current, carryovers: info.form3800Sources?.carryovers ?? [] };
 }
@@ -103,8 +113,12 @@ export function passiveLimitOfReturn(
  * figure the amounts of credits available", irs-3800-inst-2025::sec::part-iv-2::b04);
  * when Form 8582-CR does not file, it carries nothing and its columns are gaps.
  */
-export function form3800RowsOf(form: Accessor, info: Form3800Info): Form3800Rows | undefined {
-  const rows = rowsBeforeLimitOf(form, info);
+function form3800RowsWithLine11(
+  form: Accessor,
+  info: Form3800Info,
+  line11?: Cell,
+): Form3800Rows | undefined {
+  const rows = rowsBeforeLimitOf(form, info, line11);
   if (rows === undefined) return undefined;
   const sources = [...rows.current, ...rows.carryovers];
   if (!sources.some((source) => source.passive)) return rows;
@@ -114,6 +128,10 @@ export function form3800RowsOf(form: Accessor, info: Form3800Info): Form3800Rows
   const withAllowed = <T extends CurrentCredit | Carryover>(source: T): T =>
     source.passive ? { ...source, allowed: allowedForSource(limit, source) } : source;
   return { current: rows.current.map(withAllowed), carryovers: rows.carryovers.map(withAllowed) };
+}
+
+export function form3800RowsOf(form: Accessor, info: Form3800Info): Form3800Rows | undefined {
+  return form3800RowsWithLine11(form, info);
 }
 
 export interface Form3800Result extends Form3800Rows {
@@ -205,8 +223,8 @@ function usedOf(rows: Form3800Rows, limits: Record<Tier, Cell>): Map<Source, Cel
 
 /* The whole form, an engine gap in a line the tax limit reads, or undefined while one waits. */
 export function form3800Of(form: Accessor, info: Form3800Info): Form3800Result | undefined {
-  const rows = form3800RowsOf(form, info);
   const tax = taxInputsOf(form, info);
+  const rows = form3800RowsWithLine11(form, info, line11Of(tax));
   if (rows === undefined || tax === undefined) return undefined;
   const inputs = inputsOf(rows);
   const first = partI(inputs.partI);

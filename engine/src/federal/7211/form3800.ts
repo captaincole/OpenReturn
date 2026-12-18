@@ -17,7 +17,7 @@ import { roundDollars } from "../../money.js";
 import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported } from "../../types.js";
 import type { CreditSource } from "../3800/filingInfo.js";
-import { PASS_THROUGH_COPY, type Form7211Copy } from "./copies.js";
+import { PASS_THROUGH_COPY, waitingKeys, type Form7211Copy } from "./copies.js";
 import { FORM_3800_LINE } from "./passThroughCredits.js";
 import { filedForm7211Copies } from "./resolveInfo.js";
 
@@ -50,7 +50,7 @@ export function cleanElectricitySources(inputs: ResolverInputs): {
 } {
   const facilities = filedForm7211Copies(inputs).filter((copy) => copy.key !== PASS_THROUGH_COPY);
   if (facilities.length === 0) return { sources: [], missing: [] };
-  const missing = facilities.filter((copy) => copy.waiting).map((copy) => copy.key);
+  const missing = waitingKeys(facilities);
   const sources = facilities.flatMap((copy) => facilitySource(inputs, copy) ?? []);
   const statedTwice = getGeneralBusinessCreditFacts(inputs.facts).some(
     ({ value }) => value.line === FORM_3800_LINE && value.passThroughEin === undefined,

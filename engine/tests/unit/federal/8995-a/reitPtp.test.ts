@@ -18,6 +18,7 @@ import {
 } from "../../../../src/federal/8995-a/reitPtp.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
+import { scenarioHarness } from "../../../helpers/scenarioHarness.js";
 import { desalaScenario as base } from "../../../scenarios/synthetic/desala/index.js";
 
 describe("Form 8995-A line 29, the carryforward from prior years", () => {
@@ -62,20 +63,7 @@ describe("Form 8995-A lines 30 and 40: the two sides of lines 28 and 29", () => 
   });
 });
 
-const row = (category: string, key: string, value: unknown): TaxFactRow => ({
-  ...base.facts[0]!,
-  id: `f-${key}`,
-  category,
-  key,
-  value,
-});
-
-/* The base facts with each fact for a key replaced (undefined drops it). */
-function factsWith(changes: Record<string, unknown>): TaxFactRow[] {
-  return base.facts
-    .filter((fact) => !(fact.key in changes) || changes[fact.key] !== undefined)
-    .map((fact) => (fact.key in changes ? { ...fact, value: changes[fact.key] } : fact));
-}
+const { row, factsWith } = scenarioHarness(base);
 
 function evaluate(facts: TaxFactRow[], decisions: AIDecisionRow[] = base.decisions) {
   const result = evaluateScenario({
