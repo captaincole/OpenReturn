@@ -5,6 +5,7 @@ import { atLeast, roundDollars, sum } from "../../money.js";
 import { age65Box } from "../1040/deductions.js";
 import { exclusionTotal, files2555, housingDeductionTotal } from "../2555/results.js";
 import { form4563Line15Total, form4563Waits } from "../4563/results.js";
+import { SENIOR_AMOUNT, seniorPhaseOut, seniorThreshold } from "./core.js";
 import type { Schedule1AFilingInfo } from "./filingInfo.js";
 import {
   anyPartWaits,
@@ -14,12 +15,6 @@ import {
   partIVBindings,
 } from "./parts.js";
 import type { FormSchedule1A } from "./types.js";
-
-// Part V (irs-1040-inst-2025::sec::part-v::b02): $6,000 per person, reduced 6% above the MAGI threshold.
-const SENIOR_AMOUNT = 6000;
-const SENIOR_PHASEOUT_RATE = 0.06;
-const SENIOR_THRESHOLD = 75000;
-const SENIOR_THRESHOLD_MFJ = 150000;
 
 interface SeniorClaims {
   you: boolean;
@@ -121,10 +116,8 @@ export function register(): void {
         return partVApplies(info) && typeof line3 === "number" ? line3 : undefined;
       },
       "1.line.32_senior_threshold": (_, info) => {
-        if (!partVApplies(info)) return undefined;
-        return info.filingStatus === "married_filing_jointly"
-          ? SENIOR_THRESHOLD_MFJ
-          : SENIOR_THRESHOLD;
+        if (!partVApplies(info) || !info.filingStatus) return undefined;
+        return seniorThreshold(info.filingStatus);
       },
       // MANUAL EDIT: line 33 has no floor; "if zero or less" only routes to line 35.
       "1.line.33_magi_over_threshold": (form) => {
@@ -137,7 +130,7 @@ export function register(): void {
       "1.line.34_senior_phaseout": (form) => {
         const line33 = form["1.line.33_magi_over_threshold"];
         if (typeof line33 !== "number" || line33 <= 0) return undefined;
-        return roundDollars(line33 * SENIOR_PHASEOUT_RATE);
+        return seniorPhaseOut(line33);
       },
       "1.line.35_senior_amount_per_person": (form) => {
         const line31 = form["1.line.31_magi_from_line_3"];

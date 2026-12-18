@@ -1,48 +1,44 @@
 /* Schedule 1-A Parts II to IV: the arithmetic of each line, with the 2025 amounts the form prints. */
 
 import type { QualifiedOvertimeAmount } from "../../facts/index.js";
-import { atLeast, roundDollars, stepsOf, sum, wholePart } from "../../money.js";
+import { atLeast, roundDollars, sum } from "../../money.js";
+import {
+  CAR_LOAN_LIMIT,
+  CAR_LOAN_REDUCTION_PER_STEP,
+  CAR_LOAN_THRESHOLD,
+  CAR_LOAN_THRESHOLD_JOINT,
+  OVERTIME_LIMIT,
+  OVERTIME_LIMIT_JOINT,
+  OVERTIME_REDUCTION_PER_STEP,
+  OVERTIME_THRESHOLD,
+  OVERTIME_THRESHOLD_JOINT,
+  PHASE_OUT_STEP,
+  TIPS_LIMIT,
+  TIPS_REDUCTION_PER_STEP,
+  TIPS_THRESHOLD,
+  TIPS_THRESHOLD_JOINT,
+  ceilingThousandSteps,
+  wholeThousandSteps,
+} from "./core.js";
 
-/*
- * Part II, line 7: "Enter the smaller of the amount on line 6 or $25,000", for
- * every filing status (irs-1040s1a-face-2025::sec::face-part-ii::b03;
- * irs-1040-inst-2025::sec::part-ii::b02, b03: not a per spouse limit).
- */
-export const TIPS_LIMIT = 25_000;
-/* Line 9: "Enter $150,000 ($300,000 if married filing jointly)" (part-ii::b03). */
-export const TIPS_THRESHOLD = 150_000;
-export const TIPS_THRESHOLD_JOINT = 300_000;
-/* Line 12: "Multiply line 11 by $100". Part III line 20 uses the same amount. */
-export const TIPS_REDUCTION_PER_STEP = 100;
-
-/*
- * Part III, line 15: "Enter the smaller of the amount on line 14c or $12,500
- * ($25,000 if married filing jointly)" (irs-1040s1a-face-2025::sec::face-part-iii::b01;
- * irs-1040-inst-2025::sec::part-iii::b02).
- */
-export const OVERTIME_LIMIT = 12_500;
-export const OVERTIME_LIMIT_JOINT = 25_000;
-/* Line 17: "Enter $150,000 ($300,000 if married filing jointly)" (part-iii::b02). */
-export const OVERTIME_THRESHOLD = 150_000;
-export const OVERTIME_THRESHOLD_JOINT = 300_000;
-/* Line 20: "Multiply line 19 by $100". */
-export const OVERTIME_REDUCTION_PER_STEP = 100;
-
-/*
- * Part IV, line 24: "Enter the smaller of the amount on line 23 or $10,000"
- * (irs-1040s1a-face-2025::sec::face-part-iv::b01; irs-1040-inst-2025::sec::line-24::b01).
- */
-export const CAR_LOAN_LIMIT = 10_000;
-/* Line 26: "Enter $100,000 ($200,000 if married filing jointly)" (part-iv::b02: all other statuses $100,000). */
-export const CAR_LOAN_THRESHOLD = 100_000;
-export const CAR_LOAN_THRESHOLD_JOINT = 200_000;
-/* Line 29: "Multiply line 28 by $200". */
-export const CAR_LOAN_REDUCTION_PER_STEP = 200;
+export {
+  CAR_LOAN_LIMIT,
+  CAR_LOAN_REDUCTION_PER_STEP,
+  CAR_LOAN_THRESHOLD,
+  CAR_LOAN_THRESHOLD_JOINT,
+  OVERTIME_LIMIT,
+  OVERTIME_LIMIT_JOINT,
+  OVERTIME_REDUCTION_PER_STEP,
+  OVERTIME_THRESHOLD,
+  OVERTIME_THRESHOLD_JOINT,
+  PHASE_OUT_STEP,
+  TIPS_LIMIT,
+  TIPS_REDUCTION_PER_STEP,
+  TIPS_THRESHOLD,
+  TIPS_THRESHOLD_JOINT,
+};
 /* Line 22 prints two rows, a and b; more VINs go on an attached statement (line-22-2::b01). */
 export const CAR_LOAN_ROWS = 2;
-
-/* Lines 11, 19 and 28 divide the MAGI over the threshold by $1,000. */
-export const PHASE_OUT_STEP = 1_000;
 
 /*
  * The "half" portion of "time-and-a-half": the FLSA overtime premium is half
@@ -82,7 +78,7 @@ export interface PhaseOutRule {
 
 /* Lines 11, 19 (down) and 28 (up): the MAGI over the threshold in whole $1,000 steps. */
 export function phaseOutSteps(excess: number, rounding: "down" | "up"): number {
-  return rounding === "up" ? stepsOf(excess, PHASE_OUT_STEP) : wholePart(excess / PHASE_OUT_STEP);
+  return rounding === "up" ? ceilingThousandSteps(excess) : wholeThousandSteps(excess);
 }
 
 /*
