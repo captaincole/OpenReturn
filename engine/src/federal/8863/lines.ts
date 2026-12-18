@@ -1,28 +1,50 @@
 import type { EducationAcademicPeriod } from "../../facts/index.js";
 import { atLeast, roundDollars, roundToPlaces, sum } from "../../money.js";
+import {
+  AOC_EXPENSE_LIMIT,
+  AOC_FIRST_TIER,
+  LLC_EXPENSE_LIMIT,
+  MAGI_LIMIT_JOINT,
+  MAGI_LIMIT_OTHER,
+  PHASEOUT_RANGE_JOINT,
+  PHASEOUT_RANGE_OTHER,
+  RATIO_SCALE,
+  aotcLine27,
+  aotcLine28,
+  aotcLine29,
+  aotcNonrefundablePart,
+  aotcPerStudent,
+  aotcRefundablePart,
+  applyPhaseOut,
+  llcLine11,
+  llcTentative,
+  magiLimit,
+  phaseOutRange,
+  phaseOutThousandths,
+} from "./core.js";
 
 /*
  * 2025 amounts, printed on the blank form and in Table 1
  * (irs-8863-inst-2025::sec::future-developments::b01,
  * comparison-of-education-credits-for-2025::b01).
  */
-/* Lines 2 and 13: the MAGI limit. */
-export const MAGI_LIMIT_JOINT = 180_000;
-export const MAGI_LIMIT_OTHER = 90_000;
-/* Lines 5 and 16: the phase-out range ($160,000–$180,000; $80,000–$90,000). */
-export const PHASEOUT_RANGE_JOINT = 20_000;
-export const PHASEOUT_RANGE_OTHER = 10_000;
+export {
+  AOC_EXPENSE_LIMIT,
+  AOC_FIRST_TIER,
+  LLC_EXPENSE_LIMIT,
+  MAGI_LIMIT_JOINT,
+  MAGI_LIMIT_OTHER,
+  PHASEOUT_RANGE_JOINT,
+  PHASEOUT_RANGE_OTHER,
+  magiLimit,
+  phaseOutRange,
+};
 /* Lines 6 and 17: "rounded to at least three places"; the engine uses three. */
 export const RATIO_PLACES = 3;
-/* Line 27: "Don't enter more than $4,000" (irs-8863-inst-2025::sec::use-the-adjusted-qualified-education-expenses::b01). */
-export const AOC_EXPENSE_LIMIT = 4_000;
-/* Lines 28 and 30: 100% of the first $2,000, then 25% of the next $2,000 (american-opportunity-credit::b01). */
-export const AOC_FIRST_TIER = 2_000;
+/* Line 29: 25% of the next $2,000 (american-opportunity-credit::b01). */
 export const AOC_SECOND_TIER_RATE = 0.25;
 /* Line 8: 40% of the American opportunity credit is refundable. */
 export const REFUNDABLE_RATE = 0.4;
-/* Line 11: at most $10,000 of expenses per return (lifetime-learning-credit::b01). */
-export const LLC_EXPENSE_LIMIT = 10_000;
 /* Line 12: 20%. */
 export const LLC_RATE = 0.2;
 
@@ -59,20 +81,17 @@ export interface AmericanOpportunityLines {
 
 /* Lines 27–30 of one student's Part III (the blank form, page 2). */
 export function americanOpportunityLines(adjusted: number): AmericanOpportunityLines {
-  const line27 = Math.min(adjusted, AOC_EXPENSE_LIMIT);
-  const line28 = atLeast(0, line27 - AOC_FIRST_TIER);
-  const line29 = roundDollars(line28 * AOC_SECOND_TIER_RATE);
-  const line30 = line28 === 0 ? line27 : AOC_FIRST_TIER + line29;
-  return { line27, line28, line29, line30 };
+  return {
+    line27: aotcLine27(adjusted),
+    line28: aotcLine28(adjusted),
+    line29: aotcLine29(adjusted),
+    line30: aotcPerStudent(adjusted),
+  };
 }
-
-export const magiLimit = (joint: boolean): number => (joint ? MAGI_LIMIT_JOINT : MAGI_LIMIT_OTHER);
-export const phaseOutRange = (joint: boolean): number =>
-  joint ? PHASEOUT_RANGE_JOINT : PHASEOUT_RANGE_OTHER;
 
 /* Lines 6 and 17: 1.000 when the room under the limit is the whole range, else the ratio to three places. */
 export function phaseOutDecimal(room: number, range: number): number {
-  return room >= range ? 1 : roundToPlaces(room / range, RATIO_PLACES);
+  return phaseOutThousandths(room, range) / RATIO_SCALE;
 }
 
 /* Lines 2 through 6, or 13 through 17: the MAGI limit and the decimal. */
@@ -127,11 +146,11 @@ export function partILines(
 ): PartILines {
   const phase = phaseOutLines(magi, joint);
   const base = { ...phase, line1, line7Box: false };
-  if (!phase.credit || phase.decimal === undefined || refundable === undefined) return base;
-  const line7 = roundDollars(line1 * phase.decimal);
+  if (!phase.credit || phase.range === undefined || refundable === undefined) return base;
+  const line7 = applyPhaseOut(line1, phaseOutThousandths(phase.room, phase.range));
   if (!refundable) return { ...base, line7, line9: line7, line7Box: true };
-  const line8 = roundDollars(line7 * REFUNDABLE_RATE);
-  return { ...base, line7, line8, line9: line7 - line8 };
+  const line8 = aotcRefundablePart(line7, true);
+  return { ...base, line7, line8, line9: aotcNonrefundablePart(line7, true) };
 }
 
 export interface PartIILines {
@@ -150,11 +169,13 @@ export interface PartIILines {
  */
 export function partIILines(line10: number, magi: number, joint: boolean): PartIILines {
   if (line10 === 0) return { line10, line18: 0 };
-  const line11 = Math.min(line10, LLC_EXPENSE_LIMIT);
-  const line12 = roundDollars(line11 * LLC_RATE);
+  const line11 = llcLine11(line10);
+  const line12 = llcTentative(line10);
   const phase = phaseOutLines(magi, joint);
   const line18 =
-    phase.credit && phase.decimal !== undefined ? roundDollars(line12 * phase.decimal) : 0;
+    phase.credit && phase.range !== undefined
+      ? applyPhaseOut(line12, phaseOutThousandths(phase.room, phase.range))
+      : 0;
   return { line10, line11, line12, phase, line18 };
 }
 
