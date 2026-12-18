@@ -5,6 +5,16 @@ import { atLeast, numberOrBlank, roundDollars, sum, wholePart } from "../../mone
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { files2555 } from "../2555/results.js";
+import {
+  ABOVE_CAP_PERCENT,
+  annualContributionAmount,
+  applicableFigure2025,
+  FIGURE_SCALE,
+  FPL_2024_CONTIGUOUS_BASE,
+  FPL_2024_CONTIGUOUS_PER_PERSON,
+  FPL_MULTIPLE_CAP,
+  ptcLine5,
+} from "./core.js";
 import type { Form8962FilingInfo } from "./filingInfo.js";
 import { highestPovertyLineState } from "./resolveInfo.js";
 
@@ -16,24 +26,14 @@ import { isApplicableTaxpayer, partsFourFiveBindings, partTwoBindings } from "./
 import type { Form8962 } from "./types.js";
 
 /* Line 4, Tables 1-1 to 1-3 (the 2024 poverty lines): family size 1, and each person over 1. */
-const POVERTY_LINE_48_STATES_DC = { base: 15_060, perPerson: 5_380 };
+const POVERTY_LINE_48_STATES_DC = {
+  base: FPL_2024_CONTIGUOUS_BASE,
+  perPerson: FPL_2024_CONTIGUOUS_PER_PERSON,
+};
 const POVERTY_LINE_ALASKA = { base: 18_810, perPerson: 6_730 };
 const POVERTY_LINE_HAWAII = { base: 17_310, perPerson: 6_190 };
 
-/* Line 5, Worksheet 2: above 400% of the poverty line, enter 401. */
-const FPL_MULTIPLE_CAP = 4;
-const ABOVE_CAP_PERCENT = 401;
 const LOWEST_REGULAR_PERCENT = 100;
-
-/* Line 7, Table 2, in ten-thousandths: 0 at 150 or less, +4 per point to 300, +2.5 per point to 400. */
-const TABLE_2_FLOOR_PERCENT = 150;
-const TABLE_2_BREAK_PERCENT = 300;
-const TABLE_2_CAP_PERCENT = 400;
-const TABLE_2_LOWER_RATE = 4;
-const TABLE_2_UPPER_RATE = 2.5;
-const TABLE_2_AT_BREAK = 600;
-const TABLE_2_AT_CAP = 850;
-const FIGURE_SCALE = 10_000;
 const MONTHS_PER_YEAR = 12;
 
 const DEPENDENTS_MAGI_NOT_ASKED =
@@ -56,24 +56,12 @@ function povertyTable(state: string) {
   return POVERTY_LINE_48_STATES_DC;
 }
 
-/* Table 2 for a line 5 percentage, in ten-thousandths, rounded half up (301 → 603, i.e. 0.0603). */
-function applicableFigure(percent: number): number {
-  if (percent <= TABLE_2_FLOOR_PERCENT) return 0;
-  if (percent <= TABLE_2_BREAK_PERCENT) {
-    return TABLE_2_LOWER_RATE * (percent - TABLE_2_FLOOR_PERCENT);
-  }
-  if (percent < TABLE_2_CAP_PERCENT) {
-    return roundDollars(TABLE_2_AT_BREAK + TABLE_2_UPPER_RATE * (percent - TABLE_2_BREAK_PERCENT));
-  }
-  return TABLE_2_AT_CAP;
-}
-
 /* Lines 7–8b: the applicable figure in ten-thousandths; blank when skipped (not an applicable taxpayer). */
 function contributionFigure(form: Form, info: Info) {
   const line5 = form["0.line.5_household_income_percent_fpl"];
   if (line5 === undefined || isApplicableTaxpayer(info) !== true) return undefined;
   if (line5 < LOWEST_REGULAR_PERCENT) return unsupported(BELOW_POVERTY_LINE);
-  return applicableFigure(line5);
+  return applicableFigure2025(line5);
 }
 
 export function register(): void {
@@ -160,6 +148,9 @@ export function register(): void {
         const line3 = form["0.line.3_household_income"];
         const line4 = form["0.line.4_federal_poverty_line"];
         if (line3 === undefined || line4 === undefined) return undefined;
+        if (Number.isInteger(line3) && Number.isInteger(line4) && line4 > 0 && line3 >= 0) {
+          return ptcLine5(line4, line3);
+        }
         if (line3 > line4 * FPL_MULTIPLE_CAP) return ABOVE_CAP_PERCENT;
         return wholePart((line3 * 100) / line4);
       },
@@ -174,7 +165,9 @@ export function register(): void {
         if (typeof figure !== "number") return figure;
         const line3 = form["0.line.3_household_income"];
         if (line3 === undefined) return undefined;
-        return roundDollars((line3 * figure) / FIGURE_SCALE);
+        return Number.isInteger(line3) && line3 >= 0
+          ? annualContributionAmount(line3, figure)
+          : roundDollars((line3 * figure) / FIGURE_SCALE);
       },
       "0.line.8b_monthly_contribution_amount": (form, info) => {
         const figure = contributionFigure(form, info);
