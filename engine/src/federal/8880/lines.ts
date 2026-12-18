@@ -1,17 +1,24 @@
 import { atLeast, roundDollars, sum } from "../../money.js";
-import type { FilingStatus } from "../../values.js";
+import {
+  AGI_LIMIT_HEAD_OF_HOUSEHOLD,
+  AGI_LIMIT_JOINT,
+  AGI_LIMIT_OTHER,
+  CONTRIBUTION_LIMIT_PER_PERSON,
+  agiLimit,
+  eligibleContribution,
+  line10,
+  line9Digit,
+} from "./core.js";
 
-/* Line 6: at most $2,000 per person (irs-8880-form-2025::sec::face-page-1::b02). */
-export const CONTRIBUTION_LIMIT_PER_PERSON = 2_000;
-
-/*
- * The Caution: no credit when line 11a is more than $39,500 ($59,250 head of
- * household, $79,000 married filing jointly)
- * (irs-8880-form-2025::sec::face-page-1::b01, ::who-can-take-this-credit::b01).
- */
-export const AGI_LIMIT_JOINT = 79_000;
-export const AGI_LIMIT_HEAD_OF_HOUSEHOLD = 59_250;
-export const AGI_LIMIT_OTHER = 39_500;
+export {
+  AGI_LIMIT_HEAD_OF_HOUSEHOLD,
+  AGI_LIMIT_JOINT,
+  AGI_LIMIT_OTHER,
+  CONTRIBUTION_LIMIT_PER_PERSON,
+  agiLimit,
+  line10,
+  line9Digit,
+};
 
 /*
  * The line 9 table (irs-8880-form-2025::sec::face-page-1::b02): each row is
@@ -36,25 +43,6 @@ export const LINE_9_TABLE: ReadonlyArray<RateRow> = [
   { butNotOver: 59_250, joint: 1, headOfHousehold: 1, other: 0 },
   { butNotOver: 79_000, joint: 1, headOfHousehold: 0, other: 0 },
 ];
-
-/* Line 9 prints one digit after the printed "0.": the rate in tenths. */
-const TENTHS = 10;
-
-/* The Caution's AGI limit for a filing status. */
-export function agiLimit(status: FilingStatus): number {
-  if (status === "married_filing_jointly") return AGI_LIMIT_JOINT;
-  if (status === "head_of_household") return AGI_LIMIT_HEAD_OF_HOUSEHOLD;
-  return AGI_LIMIT_OTHER;
-}
-
-/* Line 9: the digit after "0." for line 8 and the filing status; 0 over the last row. */
-export function line9Digit(line8: number, status: FilingStatus): number {
-  const row = LINE_9_TABLE.find((each) => line8 <= each.butNotOver);
-  if (row === undefined) return 0;
-  if (status === "married_filing_jointly") return row.joint;
-  if (status === "head_of_household") return row.headOfHousehold;
-  return row.other;
-}
 
 /* One column's inputs, before rounding: line 1, line 2 and line 4. */
 export interface ColumnInputs {
@@ -84,18 +72,13 @@ export function columnLines(inputs: ColumnInputs): ColumnLines {
   const line3 = line1 + line2;
   const line4 = roundDollars(inputs.distributions);
   const line5 = atLeast(0, line3 - line4);
-  const line6 = Math.min(line5, CONTRIBUTION_LIMIT_PER_PERSON);
+  const line6 = eligibleContribution(line3, line4);
   return { line1, line2, line3, line4, line5, line6 };
 }
 
 /* Line 7: add the line 6 amounts (irs-8880-form-2025::sec::line-7::b01). A blank column adds 0. */
 export function line7(...line6s: ReadonlyArray<number | undefined>): number {
   return sum(...line6s);
-}
-
-/* Line 10: line 7 times the line 9 rate, to the nearest dollar. */
-export function line10(line7Amount: number, digit: number): number {
-  return roundDollars((line7Amount * digit) / TENTHS);
 }
 
 export interface CreditLimitLines {
