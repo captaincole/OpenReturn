@@ -11,6 +11,7 @@ import { BARRED_SPLIT_GAP, withCombatPay } from "./household.js";
 import {
   DEEMED_INCOME,
   claimsCredit,
+  creditLine9a,
   creditPercent,
   earnedIncome,
   expenseLimit,
@@ -257,7 +258,7 @@ function creditBindings(): Bindings {
       const line6 = form["0.line.6_smallest_of_3_4_5"];
       const agi = form["0.line.7_agi"];
       if (line6 === undefined || agi === undefined) return undefined;
-      return roundDollars((line6 * creditPercent(agi)) / 100);
+      return creditLine9a(line6, agi);
     },
     // MANUAL EDIT: line-9b::b01: Worksheet A applies only with 2024 expenses paid in 2025, even past the Part II stop.
     "0.line.9b_prior_year_expenses": (form, info) => {
