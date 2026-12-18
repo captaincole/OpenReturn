@@ -25,6 +25,7 @@ const VERIFIED_SOURCES = [
   { source: "engine/src/federal/8960/core.ts", name: "form8960Core" },
   { source: "engine/src/federal/1040/standardDeductionCore.ts", name: "standardDeductionCore" },
   { source: "engine/src/federal/schedule-a/medicalCharityCore.ts", name: "medicalCharityCore" },
+  { source: "engine/src/federal/8880/core.ts", name: "form8880Core" },
 ];
 
 mkdirSync(generatedDir, { recursive: true });
