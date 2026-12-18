@@ -4,6 +4,9 @@
  */
 
 import type { FilingStatus } from "../values.js";
+import { tcwCents2025, tcwTax2025 } from "./rateScheduleCore.js";
+
+export { tcwCents2025, tcwTax2025 };
 
 export interface RateScheduleRow {
   /** Exclusive, except the first row ("At least $100,000"). */
@@ -97,6 +100,9 @@ export function lookupRateSchedule(
     throw new Error(
       `lookupRateSchedule called with taxableIncome=${taxableIncome} < $100,000. Use lookupTax (Tax Table) instead — the IRS only publishes the rate schedule for ≥ $100,000.`,
     );
+  }
+  if (taxYear === 2025) {
+    return tcwCents2025(filingStatus, taxableIncome) / 100;
   }
   for (const row of rows) {
     // The worksheet's first row reads "At least $100,000"; the rest read "over".
