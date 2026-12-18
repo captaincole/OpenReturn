@@ -1,8 +1,9 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm } from "../../defineForm.js";
-import { atLeast, roundDollars, sum } from "../../money.js";
+import { sum } from "../../money.js";
 import { namesOnReturn } from "../returnNames.js";
+import { magiExcess, niitTax, niitTaxBase } from "./core.js";
 import { line10, line9b } from "./deductions.js";
 import { jointElectionBox, line14Threshold, separateSpouseGap } from "./elections.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
@@ -126,22 +127,21 @@ export function register(): void {
         const nii = form["0.line.12"];
         const excess = form["0.line.15"];
         return typeof nii === "number" && typeof excess === "number"
-          ? Math.min(nii, excess)
+          ? niitTaxBase(nii, excess)
           : undefined;
       },
-      // MANUAL EDIT: line 17 = line 16 × 3.8%.
+      // MANUAL EDIT: line 17 = line 16 × 3.8% (exact 38/1000 ratio).
       "0.line.17": (form) => {
         const base = form["0.line.16"];
-        return typeof base === "number" ? roundDollars(base * 0.038) : undefined;
+        return typeof base === "number" ? niitTax(base) : undefined;
       },
       // MANUAL EDIT: line 15 waits while line 13 is blank or a gap, so line 17 never shows a $0 it did not figure.
-      "0.line.15": (form) =>
-        typeof form["0.line.13"] !== "number"
-          ? undefined
-          : atLeast(
-              0,
-              sum(form["0.line.13"], form["0.line.14"] === undefined ? 0 : -form["0.line.14"]),
-            ),
+      "0.line.15": (form) => {
+        const magi = form["0.line.13"];
+        if (typeof magi !== "number") return undefined;
+        const threshold = form["0.line.14"];
+        return magiExcess(magi, typeof threshold === "number" ? threshold : 0);
+      },
       "0.line.18a": estateOrTrustOnly,
       "0.line.18b": estateOrTrustOnly,
       "0.line.18c": estateOrTrustOnly,

@@ -12,8 +12,8 @@ import { unsupported, type Unsupported } from "../../types.js";
 import { form5471Line8n } from "../5471/receivers.js";
 import { form8992Line8o } from "../8992/receivers.js";
 import { hasSection962Election } from "../section962.js";
+import { niitThreshold } from "./core.js";
 import type { Form8960FilingInfo } from "./filingInfo.js";
-import { NIIT_THRESHOLDS } from "./lines.js";
 
 /*
  * Default treatment of a U.S. citizen or resident married to a nonresident
@@ -21,7 +21,7 @@ import { NIIT_THRESHOLDS } from "./lines.js";
  * threshold for married filing separately ($125,000)"
  * (irs-8960-inst-2025::sec::election-to-file-jointly-with-nonresident::b04).
  */
-const SEPARATE_THRESHOLD = NIIT_THRESHOLDS.married_filing_separately;
+const SEPARATE_THRESHOLD = niitThreshold("married_filing_separately");
 
 const isJoint = (info: Form8960FilingInfo) => info.filingStatus === "married_filing_jointly";
 
@@ -72,7 +72,7 @@ export const jointElectionWaits = (info: Form8960FilingInfo): boolean =>
 export function line14Threshold(info: Form8960FilingInfo): number | undefined {
   if (jointElectionWaits(info)) return undefined;
   if (separateSpouseGap(info) !== undefined) return SEPARATE_THRESHOLD;
-  return info.filingStatus ? NIIT_THRESHOLDS[info.filingStatus] : undefined;
+  return info.filingStatus ? niitThreshold(info.filingStatus) : undefined;
 }
 
 /*
