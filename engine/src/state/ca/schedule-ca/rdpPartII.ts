@@ -82,7 +82,7 @@ function onAgi(agi: LineAmount, figure: (amount: number) => number): LineAmount 
 
 function medicalLines(line1: number | undefined, agi: LineAmount) {
   if (line1 === undefined) return {};
-  const line3 = onAgi(agi, (amount) => roundDollars(amount * MEDICAL_FLOOR_RATE));
+  const line3 = onAgi(agi, (amount) => atLeast(0, roundDollars(amount * MEDICAL_FLOOR_RATE)));
   const line4 = typeof line3 === "number" ? atLeast(0, line1 - line3) : line3;
   return { line2: agi, line3, line4 };
 }
