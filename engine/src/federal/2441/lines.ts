@@ -1,32 +1,26 @@
 /* Form 2441 Part II helpers: whether the credit applies, earned income, the line 8 decimal. */
 
-import { atLeast, numberOrBlank, roundDollars, stepsOf, sum } from "../../money.js";
+import { numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { communityWagesInLine1a } from "../1040/communityProperty.js";
 import { line43ByOwner } from "../2555/results.js";
 import type { Form8958FilingInfo } from "../8958/filingInfo.js";
 import { filersOf, lineOfPerson } from "../schedule-se/copies.js";
+import {
+  ONE_PERSON_EXPENSE_LIMIT,
+  TWO_OR_MORE_PERSONS_EXPENSE_LIMIT,
+  creditLine9a,
+  creditPercent,
+} from "./core.js";
 import type { Form2441FilingInfo } from "./filingInfo.js";
+
+export { creditLine9a, creditPercent };
 
 /*
  * The other forms' lines that earned income reads (Form 1040, Schedule SE,
  * Schedule 1). Any form's accessor gives them, so FTB 3506 reads the same rule.
  */
 export type OtherFormLines = { readonly [fieldId: string]: unknown };
-
-/*
- * Line 8 table (irs-pub-503-2025::sec::randall-s-reduced-dollar-limit::b01):
- * 35% through $15,000 of AGI, one point less for each $2,000 or part over it,
- * and 20% over $43,000.
- */
-const TOP_CREDIT_PERCENT = 35;
-const BOTTOM_CREDIT_PERCENT = 20;
-const TOP_PERCENT_AGI_LIMIT = 15_000;
-const PERCENT_STEP_AGI = 2_000;
-
-/* Lines 3 and 27 (irs-pub-503-2025::sec::dollar-limit::b01): the yearly dollar limit. */
-const ONE_PERSON_EXPENSE_LIMIT = 3_000;
-const TWO_OR_MORE_PERSONS_EXPENSE_LIMIT = 6_000;
 
 /* Form 1040 line 1 without line 1e, which comes from line 26. */
 const LINE_1_WITHOUT_BENEFITS = [
@@ -45,12 +39,6 @@ const JOINT_OTHER_EARNED_INCOME =
   "On a joint return only W-2 wages and line 1h disability pensions are split by spouse; another Form 1040 line 1 amount is not.";
 const JOINT_W2_LINE_1A_MISMATCH =
   "On a joint return the spouses' W-2 wages do not equal Form 1040 line 1a (e.g., an unattributable nonqualified pension, inmate wages, or Form 2106 excess reimbursement).";
-
-/* The line 8 table's percent for an AGI (line 7). */
-export function creditPercent(agi: number): number {
-  const steps = stepsOf(atLeast(0, agi - TOP_PERCENT_AGI_LIMIT), PERCENT_STEP_AGI);
-  return Math.max(BOTTOM_CREDIT_PERCENT, TOP_CREDIT_PERCENT - steps);
-}
 
 /* The dollar limit for the qualifying persons on line 2. */
 export function expenseLimit(personCount: number): number {
