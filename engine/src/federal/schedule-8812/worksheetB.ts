@@ -25,10 +25,23 @@ import {
   ownLine1z,
   type EicOutcomeInfo,
 } from "../schedule-eic/outcome.js";
+import {
+  ADDITIONAL_CREDIT_PER_CHILD,
+  EARNED_INCOME_FLOOR,
+  earnedIncomeCredit15Percent,
+  PART_II_B_MINIMUM,
+} from "./core.js";
 import { scheduleSEGapsForLine18a, selfEmployedForLine18a } from "./earnedIncomeGap.js";
 import type { Schedule8812FilingInfo } from "./filingInfo.js";
 import { bonaFidePuertoRicoResident, puertoRicoWithheldTaxes } from "./puertoRico.js";
 import { tier1RailroadTaxes, type RrtaInfo } from "./rrta.js";
+
+export {
+  ADDITIONAL_CREDIT_PER_CHILD,
+  EARNED_INCOME_FLOOR,
+  earnedIncomeCredit15Percent,
+  PART_II_B_MINIMUM,
+};
 
 type Lines = FormAccessor<object>;
 
@@ -42,14 +55,8 @@ export type WorksheetBInfo = EicOutcomeInfo &
     | "schedule8812EarnedIncome"
   >;
 
-// Line 2 and Schedule 8812 line 16b: "× $1,700" for each qualifying child.
-export const ADDITIONAL_CREDIT_PER_CHILD = 1_700;
-// Line 4 and line 19: "Subtract $2,500 from the amount on line 3".
-export const EARNED_INCOME_FLOOR = 2_500;
 // Line 5 and line 20: "Multiply the amount on line 4 by 15% (0.15)".
 export const EARNED_INCOME_RATE = 0.15;
-// Line 6 and line 20 Next: "is the amount $5,100 or more?"
-export const PART_II_B_MINIMUM = 5_100;
 
 /*
  * Line 2d & 2e of the Earned Income Worksheet: when any spouse used the farm
@@ -121,12 +128,6 @@ export function earnedIncome(form: Lines, info: WorksheetBInfo): number | Unsupp
   if (line5 === undefined) return undefined;
   return atLeast(0, line3 - line5);
 }
-
-// Lines 4 and 5 (Schedule 8812 lines 19 and 20): 15% of earned income over $2,500; "No ... enter -0-".
-export const earnedIncomeCredit15Percent = (earned: number): number =>
-  earned > EARNED_INCOME_FLOOR
-    ? roundDollars((earned - EARNED_INCOME_FLOOR) * EARNED_INCOME_RATE)
-    : 0;
 
 /*
  * Line 7 and Schedule 8812 line 21, the Additional Medicare Tax and RRTA Tax
