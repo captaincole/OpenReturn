@@ -8,10 +8,17 @@
  */
 
 import { lookupPreferentialBrackets } from "../data/preferentialBrackets.js";
-import { lookupRateSchedule } from "../data/rateSchedule.js";
+import { lookupRateSchedule, tcwTax2025 } from "../data/rateSchedule.js";
 import { lookupTax } from "../data/taxTable.js";
 import { atLeast, roundDollars } from "../money.js";
 import type { FilingStatus } from "../values.js";
+import {
+  fifteenRateCeiling2025,
+  qdcgLine18,
+  qdcgLine21,
+  qdcgLine5,
+  zeroRateCeiling2025,
+} from "./qdcgCore.js";
 
 export interface QdcgInputs {
   /** Line 1: 1040 line 15. */
@@ -77,6 +84,7 @@ export function taxByAmount(amount: number, filingStatus: FilingStatus, taxYear:
     }
     return lookup.tax;
   }
+  if (taxYear === 2025) return tcwTax2025(filingStatus, amount);
   return roundDollars(lookupRateSchedule(taxYear, filingStatus, amount));
 }
 
@@ -108,9 +116,9 @@ export function computeQdcg(inputs: QdcgInputs): QdcgResult {
   // Schedule D Tax Worksheet lines 3–13: the elected amount leaves the preferential total.
   const form4952Line4g = roundDollars(elected);
   const line4 = atLeast(0, line2 + line3 - form4952Line4g);
-  const line5 = atLeast(0, line1 - line4);
+  const line5 = qdcgLine5(line1, line4);
 
-  const line6 = brackets.zeroRateCeiling;
+  const line6 = taxYear === 2025 ? zeroRateCeiling2025(filingStatus) : brackets.zeroRateCeiling;
   const line7 = Math.min(line1, line6);
   const line8 = Math.min(line5, line7);
   const line9 = line7 - line8;
@@ -118,16 +126,17 @@ export function computeQdcg(inputs: QdcgInputs): QdcgResult {
   const line10 = Math.min(line1, line4);
   const line11 = line9;
   const line12 = line10 - line11;
-  const line13 = brackets.fifteenRateCeiling;
+  const line13 =
+    taxYear === 2025 ? fifteenRateCeiling2025(filingStatus) : brackets.fifteenRateCeiling;
   const line14 = Math.min(line1, line13);
   const line15 = line5 + line9;
   const line16 = atLeast(0, line14 - line15);
   const line17 = Math.min(line12, line16);
-  const line18 = roundDollars(line17 * 0.15);
+  const line18 = qdcgLine18(line17);
 
   const line19 = line9 + line17;
   const line20 = atLeast(0, line10 - line19);
-  const line21 = roundDollars(line20 * 0.2);
+  const line21 = qdcgLine21(line20);
 
   const line22 = taxByAmount(line5, filingStatus, taxYear);
   const line23 = line18 + line21 + line22;
