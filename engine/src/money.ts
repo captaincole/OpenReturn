@@ -136,6 +136,17 @@ export function stepsOf(amount: number, step: number): number {
   return Math.ceil(amount / step);
 }
 
+// Whole quotient rounded down ("decrease the result to the next lower whole number" / drop decimals).
+/* eslint-disable @stylistic/multiline-comment-style -- LemmaScript //@ annotations require single-line comments. */
+//@ pure
+//@ requires denominator > 0
+//@ requires numerator >= 0
+//@ ensures \result == Math.floor(numerator / denominator)
+/* eslint-enable @stylistic/multiline-comment-style */
+export function wholeQuotient(numerator: number, denominator: number): number {
+  return Math.floor(numerator / denominator);
+}
+
 // "Do not round; drop any numbers after the decimal point" (Form 8962 Worksheet 2): toward zero.
 export function wholePart(value: number): number {
   return Math.trunc(value);

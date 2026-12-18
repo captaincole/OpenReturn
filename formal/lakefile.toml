@@ -13,9 +13,9 @@ name = "LemmaScript"
 [[lean_lib]]
 name = "Generated"
 srcDir = "generated"
-roots = ["«saltCap.types»", "«socialSecurityBenefits.types»", "«form8959Lines.types»", "«scheduleSeCore.types»", "«form8960Core.types»", "«standardDeductionCore.types»", "«medicalCharityCore.types»", "«form8880Core.types»", "«schedule8812Core.types»", "«form2441Core.types»", "«form8863Core.types»", "«rateScheduleCore.types»", "«qdcgCore.types»", "«form6251Core.types»"]
+roots = ["«saltCap.types»", "«socialSecurityBenefits.types»", "«form8959Lines.types»", "«scheduleSeCore.types»", "«form8960Core.types»", "«standardDeductionCore.types»", "«medicalCharityCore.types»", "«form8880Core.types»", "«schedule8812Core.types»", "«form2441Core.types»", "«form8863Core.types»", "«rateScheduleCore.types»", "«qdcgCore.types»", "«form6251Core.types»", "«schedule1ACore.types»"]
 
 [[lean_lib]]
 name = "Proofs"
 srcDir = "proofs"
-roots = ["SaltCap", "SocialSecurity", "AdditionalMedicare", "SelfEmployment", "Niit", "StandardDeduction", "MedicalCharity", "SaversCredit", "ChildTaxCredit", "DependentCare", "Education", "RateSchedule", "CapitalGains", "Amt"]
+roots = ["SaltCap", "SocialSecurity", "AdditionalMedicare", "SelfEmployment", "Niit", "StandardDeduction", "MedicalCharity", "SaversCredit", "ChildTaxCredit", "DependentCare", "Education", "RateSchedule", "CapitalGains", "Amt", "Schedule1A"]
