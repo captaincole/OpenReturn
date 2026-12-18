@@ -17,7 +17,7 @@ import {
   type ModelConfig,
 } from "./llm";
 import { ThreadMemoryStore, type WorkingMemory } from "./memory";
-import { ToolAndSkillRegistry, type ToolContext } from "./tools";
+import { ToolAndSkillRegistry, zodToParameters, type ToolContext } from "./tools";
 
 export type AgentEvent =
   | { type: "text-delta"; delta: string }
@@ -121,22 +121,7 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
       ...Array.from(metaTools.values()).map((tool) => ({
         name: tool.name,
         description: tool.description,
-        parameters: registry.activeToolSchemas(new Set()).length >= 0
-          ? {
-              type: "object",
-              properties:
-                tool.name === "load_skill"
-                  ? { name: { type: "string", description: "Skill name to load" } }
-                  : {
-                      names: {
-                        type: "array",
-                        items: { type: "string" },
-                        description: "Lazy tool names to activate",
-                      },
-                    },
-              required: [tool.name === "load_skill" ? "name" : "names"],
-            }
-          : {},
+        parameters: zodToParameters(tool.inputSchema),
       })),
       ...registry.activeToolSchemas(loadedTools),
     ];

@@ -2,6 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
+import { cadeBundlePlugin } from "./cadeBundle";
 
 const engineSrc = resolve(__dirname, "../engine/src");
 const engineTests = resolve(__dirname, "../engine/tests");
@@ -20,7 +21,7 @@ const sharedAliases = [
 ];
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [cadeBundlePlugin(), react(), tailwindcss()],
   clearScreen: false,
   server: {
     port: 1420,

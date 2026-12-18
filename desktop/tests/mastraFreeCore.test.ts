@@ -9,11 +9,11 @@
 
 import { describe, expect, it } from "vitest";
 import { runAgentTurn } from "../src/core/agent";
-import { buildFullCadeRegistry, CADE_RETURN_SYSTEM_PROMPT } from "../src/core/cadeTools";
+import { cadeAgent, connectCade } from "../src/core/cade";
 import { runAskTaxCode, runGroundDecision } from "../src/core/canon";
 import { FilingStore, LOCAL_USER_ID } from "../src/core/filingStore";
 import { ThreadMemoryStore } from "../src/core/memory";
-import { createMemoryKernel } from "../src/kernel/nodeKernel";
+import { createSqliteKernel } from "./support/sqliteKernel";
 
 function anthropicToolUseSse(id: string, name: string, input: Record<string, unknown>): string[] {
   return [
@@ -42,104 +42,93 @@ function anthropicTextSse(text: string): string[] {
 }
 
 describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
-  it("runs lazy load_skill -> load_tool -> ingestW2 -> updatePlan -> streamed reply without Mastra", async () => {
+  it("runs Cade's W-2 skill and tool through the desktop loop: skill -> load_tool -> ingest -> plan -> reply", async () => {
     const seenToolSets: string[][] = [];
     let turnNumber = 0;
+    const emitAll = (emit: (e: { type: "data"; chunk: string }) => void, chunks: string[]) => {
+      for (const chunk of chunks) emit({ type: "data", chunk });
+    };
 
-    const kernel = createMemoryKernel({
+    const kernel = await createSqliteKernel({
       onStreamRequest: async (request, emit) => {
         const body = JSON.parse(request.body) as { tools?: Array<{ name: string }> };
         seenToolSets.push((body.tools ?? []).map((t) => t.name));
         turnNumber += 1;
-
         emit({ type: "status", status: 200 });
-
         if (turnNumber === 1) {
-          for (const chunk of anthropicToolUseSse("tc-1", "load_skill", { name: "w-2" })) {
-            emit({ type: "data", chunk });
-          }
-          for (const chunk of anthropicToolUseSse("tc-2", "load_tool", { names: ["ingestW2"] })) {
-            emit({ type: "data", chunk });
-          }
+          emitAll(emit, anthropicToolUseSse("tc-1", "skill", { name: "w-2" }));
+          emitAll(emit, anthropicToolUseSse("tc-2", "load_tool", { toolName: "ingest-w2-structured" }));
         } else if (turnNumber === 2) {
-          for (const chunk of anthropicToolUseSse("tc-3", "ingestW2", {
-            employerSlug: "brightside-logistics",
-            employerName: "Brightside Logistics, Inc.",
-            box1: 79000,
-            box2: 9420,
-            sourceNote: "2025 W-2 from Brightside Logistics, Inc.",
-          })) {
-            emit({ type: "data", chunk });
-          }
-          for (const chunk of anthropicToolUseSse("tc-4", "updatePlan", {
-            plan: [{ id: "w2", title: "Record Brightside W-2", status: "done" }],
-          })) {
-            emit({ type: "data", chunk });
-          }
+          emitAll(
+            emit,
+            anthropicToolUseSse("tc-3", "ingest-w2-structured", {
+              year: 2025,
+              employer: { name: "Brightside Logistics, Inc.", ein: "12-3456789" },
+              employerSlug: "brightside-logistics",
+              box1: 79000,
+              box2: 9420,
+              box3: 79000,
+              box4: 4898,
+              box5: 79000,
+              box6: 1145.5,
+              box15: "CA",
+              box16: 79000,
+              box17: 3100,
+              sourceNote: "2025 W-2 from Brightside Logistics, Inc.",
+            }),
+          );
+          emitAll(
+            emit,
+            anthropicToolUseSse("tc-4", "updateWorkingMemory", {
+              memory: { plan: [{ id: "w2", title: "Record Brightside W-2", status: "done" }] },
+            }),
+          );
         } else {
-          for (const chunk of anthropicTextSse("Recorded your Brightside Logistics W-2 ")) {
-            emit({ type: "data", chunk });
-          }
-          for (const chunk of anthropicTextSse("($79,000 Box 1 wages, $9,420 federal withholding).")) {
-            emit({ type: "data", chunk });
-          }
+          emitAll(emit, anthropicTextSse("Recorded your Brightside Logistics W-2 ($79,000 in box 1)."));
         }
         emit({ type: "done" });
       },
     });
+    await connectCade(kernel);
 
     const store = new FilingStore(kernel);
     const filing = await store.createFiling(2025, "2025 Return");
     const memory = new ThreadMemoryStore(kernel.db);
     const threadId = `${filing.id}::return`;
-
-    const registry = buildFullCadeRegistry({
-      kernel,
-      store,
-      memory,
-      threadId,
-      conversation: "return",
-      judgeModel: { provider: "anthropic", model: "claude-haiku-4-5" },
-      getSummary: () => null,
-      onStateMutated: async () => null,
-    });
+    const { instructions, registry } = cadeAgent("return", memory, threadId);
 
     const streamedDeltas: string[] = [];
     const result = await runAgentTurn({
       kernel,
       memory,
       registry,
-      model: { provider: "anthropic", model: "claude-sonnet-4-6" },
-      systemPrompt: CADE_RETURN_SYSTEM_PROMPT,
+      model: { provider: "anthropic", model: "claude-sonnet-5-5" },
+      systemPrompt: instructions,
       threadId,
       conversation: "return",
-      ctx: { filingId: filing.id, taxYear: 2025, userId: LOCAL_USER_ID },
-      userText: "Here is my Brightside Logistics W-2: Box 1 $79,000, Box 2 $9,420.",
+      ctx: { filingId: filing.id, taxYear: 2025, userId: filing.ownerId },
+      userText: "Here is my Brightside Logistics W-2.",
       onEvent: (event) => {
         if (event.type === "text-delta") streamedDeltas.push(event.delta);
       },
     });
 
-    expect(seenToolSets[0]).not.toContain("ingestW2");
-    expect(seenToolSets[0]).toContain("load_skill");
+    expect(seenToolSets[0]).not.toContain("ingest-w2-structured");
+    expect(seenToolSets[0]).toContain("skill");
     expect(seenToolSets[0]).toContain("load_tool");
-    expect(seenToolSets[1]).toContain("ingestW2");
-
+    expect(seenToolSets[1]).toContain("ingest-w2-structured");
     expect(result.steps).toBe(3);
-    expect(result.loadedTools).toEqual(["ingestW2"]);
     expect(streamedDeltas.join("")).toContain("$79,000");
 
     const facts = await store.listFacts(filing.id);
-    expect(facts).toHaveLength(1);
-    expect(facts[0].key).toBe("wages.w2.brightside-logistics");
-
+    expect(facts.some((f) => f.key === "employer.brightside-logistics")).toBe(true);
     const wm = await memory.getWorkingMemory(threadId);
     expect(wm.plan).toEqual([{ id: "w2", title: "Record Brightside W-2", status: "done" }]);
   });
 
   it("runs Canon Ask pipeline and drops hallucinated citations", async () => {
     let callIdx = 0;
-    const kernel = createMemoryKernel({
+    const kernel = await createSqliteKernel({
       corpusHits: [
         {
           blockId: "irs-1040-inst::p34::b12",
@@ -198,6 +187,7 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
         };
       },
     });
+    await connectCade(kernel);
 
     const out = await runAskTaxCode({
       kernel,
@@ -214,7 +204,7 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
 
   it("runs Canon Ground Decision review and persists verdict + audit trail in app.db", async () => {
     let callIdx = 0;
-    const kernel = createMemoryKernel({
+    const kernel = await createSqliteKernel({
       corpusHits: [
         {
           blockId: "ftb-540::p6::b2",
@@ -268,6 +258,7 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
         };
       },
     });
+    await connectCade(kernel);
 
     const store = new FilingStore(kernel);
     const filing = await store.createFiling(2025, "2025 Return");
@@ -302,7 +293,8 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
   });
 
   it("confirms unchanged prior-year carryforward fields without overwriting existing 2025 facts", async () => {
-    const kernel = createMemoryKernel();
+    const kernel = await createSqliteKernel();
+    await connectCade(kernel);
     const store = new FilingStore(kernel);
     const filing = await store.createFiling(2025, "2025 Return");
 

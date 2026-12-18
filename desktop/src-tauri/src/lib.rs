@@ -44,7 +44,7 @@ pub fn resolve_data_paths(fallback_app_dir: PathBuf) -> (PathBuf, PathBuf, PathB
             let desktop_data = root.join("desktop/.data");
             let _ = std::fs::create_dir_all(&desktop_data);
             return (
-                desktop_data.join("app.db"),
+                desktop_data.join("openreturn.db"),
                 corpus,
                 data_root.join("canon/.data/law"),
                 sources,
@@ -55,7 +55,7 @@ pub fn resolve_data_paths(fallback_app_dir: PathBuf) -> (PathBuf, PathBuf, PathB
 
     let _ = std::fs::create_dir_all(&fallback_app_dir);
     (
-        fallback_app_dir.join("app.db"),
+        fallback_app_dir.join("openreturn.db"),
         fallback_app_dir.join("corpus.db"),
         fallback_app_dir.join("law"),
         fallback_app_dir.join("sources"),
@@ -97,6 +97,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             db::db_query,
             db::db_execute,
+            db::db_run,
+            db::db_batch,
             db::db_export_backup,
             corpus::corpus_status,
             corpus::corpus_search,
@@ -112,6 +114,7 @@ pub fn run() {
             assets::load_blank_pdf,
             assets::save_blob,
             assets::read_blob,
+            assets::delete_blob,
             assets::write_export_file,
         ])
         .run(tauri::generate_context!())

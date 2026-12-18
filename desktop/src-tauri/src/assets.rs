@@ -70,3 +70,17 @@ pub fn read_blob(state: State<'_, KernelState>, relative_path: String) -> Result
 pub fn write_export_file(path: String, bytes: Vec<u8>) -> Result<(), String> {
     std::fs::write(&path, bytes).map_err(|e| e.to_string())
 }
+
+/// Deletes one stored document, or a filing's whole folder; a missing path is not an error.
+#[tauri::command]
+pub fn delete_blob(state: State<'_, KernelState>, relative_path: String) -> Result<(), String> {
+    let clean = sanitize_relative_path(&relative_path)?;
+    let full = state.blobs_dir.join(&clean);
+    if full.is_dir() {
+        std::fs::remove_dir_all(&full).map_err(|e| e.to_string())
+    } else if full.exists() {
+        std::fs::remove_file(&full).map_err(|e| e.to_string())
+    } else {
+        Ok(())
+    }
+}

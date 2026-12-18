@@ -15,8 +15,10 @@ import type { ModelConfig } from "../core/llm";
 import type { PlanItem } from "../core/memory";
 import { ingestPriorYearReturnPdf } from "../core/priorYearIngest";
 import { ProtectedEngineClient, type EngineEvaluationSummary } from "../engine/engineClient";
+import { connectCade } from "../core/cade";
 import { createMemoryKernel } from "../kernel/nodeKernel";
 import { createTauriKernel, isTauriRuntime } from "../kernel/tauriKernel";
+import { KeySetupView } from "./KeySetupView";
 import type { CorpusStatus, DesktopKernel } from "../kernel/types";
 import { AskView } from "./AskView";
 import { ChatWorkspace } from "./ChatWorkspace";
@@ -75,6 +77,8 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   const [settings, setSettings] = useState<DesktopSettings>(DEFAULT_DESKTOP_SETTINGS);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [startupError, setStartupError] = useState<string | null>(null);
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("dark");
   const [corpusStatus, setCorpusStatus] = useState<CorpusStatus | null>(null);
 
@@ -199,6 +203,12 @@ export function App() {
   useEffect(() => {
     let active = true;
     void (async () => {
+      try {
+        await connectCade(kernel);
+      } catch (err) {
+        if (active) setStartupError(err instanceof Error ? err.message : String(err));
+        return;
+      }
       const [loadedSettings, status, existingFilings] = await Promise.all([
         store.loadSettings().catch(() => DEFAULT_DESKTOP_SETTINGS),
         kernel.corpus.status().catch(() => null),
@@ -206,6 +216,7 @@ export function App() {
       ]);
       if (!active) return;
       setSettings(loadedSettings);
+      setSettingsLoaded(true);
       setCorpusStatus(status);
 
       let list = existingFilings;
@@ -299,6 +310,26 @@ export function App() {
   const showInspector =
     inspectorOpen &&
     (section === "chat" || section === "deductions" || section === "forms" || section === "ledger");
+
+  if (startupError) {
+    return (
+      <div className="flex h-screen items-center justify-center p-8 text-[14px]">
+        Could not open the local database: {startupError}
+      </div>
+    );
+  }
+  if (settingsLoaded && !settings.setupDone) {
+    return (
+      <KeySetupView
+        kernel={kernel}
+        settings={settings}
+        onDone={async (next) => {
+          setSettings(next);
+          await store.saveSettings(next);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden">

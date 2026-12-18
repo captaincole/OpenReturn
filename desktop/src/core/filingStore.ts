@@ -11,12 +11,18 @@ import {
 } from "@openreturn/engine/facts";
 import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
+import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
+import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
+import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
 import type { DesktopKernel, Jurisdiction, ProviderId } from "../kernel/types";
 
+/* The person at this computer: Ask threads are theirs, not a return's. */
 export const LOCAL_USER_ID = "local";
 
 export interface FilingRecord {
   id: string;
+  /** The local user who owns it; Cade's tools run as this user. */
+  ownerId: string;
   taxYear: number;
   title: string;
   status: string;
@@ -125,6 +131,8 @@ export interface DesktopSettings {
   judgeModel: string;
   ollamaUrl: string;
   theme: "light" | "dark" | "system";
+  /** The startup key screen was completed. */
+  setupDone: boolean;
 }
 
 export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
@@ -134,10 +142,18 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   judgeModel: "claude-haiku-4-5",
   ollamaUrl: "http://127.0.0.1:11434/v1",
   theme: "system",
+  setupDone: false,
 };
 
 function makeId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function jurisdictionsOf(rawLog: unknown): Jurisdiction[] {
+  const log = parseJsonSafe<{ jurisdictions?: Jurisdiction[] } | null>(rawLog, null);
+  return Array.isArray(log?.jurisdictions) && log.jurisdictions.length > 0
+    ? log.jurisdictions
+    : ["federal", "CA"];
 }
 
 function parseJsonSafe<T>(raw: unknown, fallback: T): T {
@@ -152,35 +168,69 @@ function parseJsonSafe<T>(raw: unknown, fallback: T): T {
 export class FilingStore {
   constructor(private readonly kernel: DesktopKernel) {}
 
+  private owners = new Map<string, string>();
+
+  /* The local user who owns a filing: Cade's tools find a return by its owner (requireUserContext). */
+  async owner(filingId: string): Promise<string> {
+    const cached = this.owners.get(filingId);
+    if (cached) return cached;
+    const rows = await this.kernel.db.query(
+      `SELECT user_id FROM filing_members WHERE filing_id = ? AND role = 'owner' AND revoked_at IS NULL`,
+      [filingId],
+    );
+    if (rows.length === 0) throw new Error(`No owner for filing ${filingId}`);
+    const userId = String(rows[0].user_id);
+    this.owners.set(filingId, userId);
+    return userId;
+  }
+
   async listFilings(): Promise<FilingRecord[]> {
     const rows = await this.kernel.db.query(
-      `SELECT id, tax_year, title, status, created_at FROM filings ORDER BY tax_year DESC, created_at DESC`,
+      `SELECT f.id, f.tax_year, f.status, f.created_at, u.id AS user_id, u.display_name
+       FROM filings f
+       JOIN filing_members m ON m.filing_id = f.id AND m.role = 'owner' AND m.revoked_at IS NULL
+       JOIN users u ON u.id = m.user_id
+       ORDER BY f.tax_year DESC, f.created_at DESC`,
     );
     return rows.map((row) => ({
       id: String(row.id),
+      ownerId: String(row.user_id),
       taxYear: Number(row.tax_year),
-      title: String(row.title ?? `${row.tax_year} Return`),
+      title: String(row.display_name ?? `${row.tax_year} Return`),
       status: String(row.status ?? "draft"),
       createdAt: String(row.created_at ?? ""),
     }));
   }
 
+  /*
+   * Cade keeps one owner filing per person per year, so each return on this computer has
+   * its own local user: the sample return and the person's own return can sit side by side.
+   */
   async createFiling(taxYear: number, title: string): Promise<FilingRecord> {
-    const id = makeId(`filing-${taxYear}`);
+    const id = crypto.randomUUID();
+    const ownerId = `local-${id}`;
     await this.kernel.db.execute(
-      `INSERT INTO filings (id, tax_year, title, status) VALUES (?, ?, ?, 'draft')`,
-      [id, taxYear, title],
+      `INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`,
+      [ownerId, `${ownerId}@desktop.local`, title],
     );
-    return { id, taxYear, title, status: "draft", createdAt: new Date().toISOString() };
+    await createOwnerFiling({ filingId: id, userId: ownerId, taxYear });
+    this.owners.set(id, ownerId);
+    return { id, ownerId, taxYear, title, status: "draft", createdAt: new Date().toISOString() };
   }
 
+  /* Cade's delete route: the blob folder, the SQL cascade, both conversation threads. */
   async deleteFiling(filingId: string): Promise<void> {
-    await this.kernel.db.execute(`DELETE FROM filings WHERE id = ?`, [filingId]);
+    const ownerId = await this.owner(filingId).catch(() => null);
+    await deleteFilingBlobs(filingId);
+    await deleteFilingCascade(filingId);
+    await this.kernel.db.execute(`DELETE FROM desktop_threads WHERE filing_id = ?`, [filingId]);
+    if (ownerId) await this.kernel.db.execute(`DELETE FROM users WHERE id = ?`, [ownerId]);
+    this.owners.delete(filingId);
   }
 
   /** Seeds the real Alex Morales 2025 golden scenario into app.db for immediate desktop exploration. */
   async seedAlexDemoFiling(): Promise<FilingRecord> {
-    const filing = await this.createFiling(2025, "2025 Return — Alex Morales (Sample)");
+    const filing = await this.createFiling(2025, "Alex Morales (Sample)");
     for (const fact of alexScenario.facts) {
       await this.recordFact(filing.id, filing.taxYear, {
         category: fact.category,
@@ -233,7 +283,7 @@ export class FilingStore {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
-        LOCAL_USER_ID,
+        await this.owner(filingId),
         filingId,
         taxYear,
         input.category,
@@ -278,7 +328,7 @@ export class FilingStore {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
-        LOCAL_USER_ID,
+        await this.owner(filingId),
         filingId,
         taxYear,
         input.category,
@@ -339,7 +389,7 @@ export class FilingStore {
        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
-        LOCAL_USER_ID,
+        await this.owner(filingId),
         filingId,
         taxYear,
         input.decisionKey,
@@ -384,7 +434,7 @@ export class FilingStore {
       [
         runId,
         args.decisionId,
-        LOCAL_USER_ID,
+        await this.owner(args.filingId),
         args.filingId,
         args.status,
         args.finalVerdict,
@@ -399,7 +449,7 @@ export class FilingStore {
         [
           makeId("rstep"),
           runId,
-          LOCAL_USER_ID,
+          await this.owner(args.filingId),
           args.filingId,
           step.iteration,
           step.stepKind,
@@ -475,7 +525,7 @@ export class FilingStore {
     await this.kernel.db.execute(
       `INSERT INTO open_questions (id, user_id, filing_id, question, context, decision_id)
        VALUES (?, ?, ?, ?, ?, ?)`,
-      [id, LOCAL_USER_ID, filingId, question, context ?? null, decisionId ?? null],
+      [id, await this.owner(filingId), filingId, question, context ?? null, decisionId ?? null],
     );
     return id;
   }
@@ -522,7 +572,7 @@ export class FilingStore {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
-        LOCAL_USER_ID,
+        await this.owner(args.filingId),
         args.filingId,
         args.taxYear,
         args.conversation,
@@ -560,6 +610,7 @@ export class FilingStore {
     }));
   }
 
+  /* Cade's createDocument: the web app's storage path and row, so Cade's tools find the upload. */
   async saveUserDocument(args: {
     filingId: string;
     category: "drafts" | "finals" | "uploads";
@@ -567,24 +618,23 @@ export class FilingStore {
     mimeType: string;
     bytes: Uint8Array;
   }): Promise<UserDocumentRecord> {
-    const id = makeId("doc");
-    const safeName = args.filename.replace(/[^a-zA-Z0-9._-]+/g, "_");
-    const storagePath = `${args.filingId}/${args.category}/${id}-${safeName}`;
-    await this.kernel.blobs.saveBlob(storagePath, args.bytes);
-    await this.kernel.db.execute(
-      `INSERT INTO user_documents (id, user_id, filing_id, category, filename, storage_path, size_bytes, mime_type)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        id,
-        LOCAL_USER_ID,
-        args.filingId,
-        args.category,
-        args.filename,
-        storagePath,
-        args.bytes.byteLength,
-        args.mimeType,
-      ],
-    );
+    const dot = args.filename.lastIndexOf(".");
+    const extension = dot > 0 ? args.filename.slice(dot + 1).toLowerCase() : "bin";
+    const slug =
+      (dot > 0 ? args.filename.slice(0, dot) : args.filename)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "document";
+    const { id, storagePath } = await createDocument({
+      userId: await this.owner(args.filingId),
+      filingId: args.filingId,
+      category: args.category,
+      filename: args.filename,
+      storageSlug: slug,
+      extension,
+      bytes: args.bytes,
+      mimeType: args.mimeType,
+    });
     return {
       id,
       filingId: args.filingId,
@@ -597,31 +647,36 @@ export class FilingStore {
     };
   }
 
+  /* Ask threads in Cade's tables; a turn's jurisdictions live in its log_json, as Cade stores them. */
   async listAskThreads(): Promise<AskThreadRecord[]> {
     const rows = await this.kernel.db.query(
-      `SELECT id, title, jurisdictions_json, created_at FROM ask_threads ORDER BY created_at DESC`,
+      `SELECT t.id, t.title, t.created_at,
+              (SELECT log_json FROM ask_turns WHERE thread_id = t.id ORDER BY turn_index DESC LIMIT 1) AS last_log
+       FROM ask_threads t WHERE t.user_id = ? ORDER BY t.created_at DESC`,
+      [LOCAL_USER_ID],
     );
     return rows.map((row) => ({
       id: String(row.id),
       title: String(row.title),
-      jurisdictions: parseJsonSafe<Jurisdiction[]>(row.jurisdictions_json, ["federal", "CA"]),
+      jurisdictions: jurisdictionsOf(row.last_log),
       createdAt: String(row.created_at ?? ""),
     }));
   }
 
   async createAskThread(title: string, jurisdictions: Jurisdiction[]): Promise<AskThreadRecord> {
-    const id = makeId("ask");
-    await this.kernel.db.execute(
-      `INSERT INTO ask_threads (id, title, jurisdictions_json) VALUES (?, ?, ?)`,
-      [id, title.slice(0, 80), JSON.stringify(jurisdictions)],
-    );
+    const id = crypto.randomUUID();
+    await this.kernel.db.execute(`INSERT INTO ask_threads (id, user_id, title) VALUES (?, ?, ?)`, [
+      id,
+      LOCAL_USER_ID,
+      title.slice(0, 80),
+    ]);
     return { id, title: title.slice(0, 80), jurisdictions, createdAt: new Date().toISOString() };
   }
 
   async listAskTurns(threadId: string): Promise<AskTurnRecord[]> {
     const rows = await this.kernel.db.query(
       `SELECT id, thread_id, turn_index, question, status, answer, coverage,
-              citations_json, jurisdictions_json, duration_ms, created_at
+              citations_json, log_json, duration_ms, created_at
        FROM ask_turns WHERE thread_id = ? ORDER BY turn_index ASC, created_at ASC`,
       [threadId],
     );
@@ -634,7 +689,7 @@ export class FilingStore {
       answer: row.answer == null ? null : String(row.answer),
       coverage: row.coverage == null ? null : (String(row.coverage) as AskTurnRecord["coverage"]),
       citations: parseJsonSafe(row.citations_json, []),
-      jurisdictions: parseJsonSafe<Jurisdiction[]>(row.jurisdictions_json, ["federal", "CA"]),
+      jurisdictions: jurisdictionsOf(row.log_json),
       durationMs: Number(row.duration_ms ?? 0),
       createdAt: String(row.created_at ?? ""),
     }));
@@ -652,23 +707,25 @@ export class FilingStore {
     log: unknown;
     durationMs: number;
   }): Promise<string> {
-    const id = makeId("turn");
+    const id = crypto.randomUUID();
+    const log =
+      turn.log && typeof turn.log === "object" ? { ...turn.log, jurisdictions: turn.jurisdictions } : { jurisdictions: turn.jurisdictions };
     await this.kernel.db.execute(
       `INSERT INTO ask_turns (
-         id, thread_id, turn_index, question, status, answer, coverage,
-         citations_json, jurisdictions_json, log_json, duration_ms
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         id, thread_id, user_id, turn_index, question, status, answer, coverage,
+         citations_json, log_json, duration_ms, completed_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))`,
       [
         id,
         turn.threadId,
+        LOCAL_USER_ID,
         turn.turnIndex,
         turn.question,
         turn.status,
         turn.answer,
         turn.coverage,
         JSON.stringify(turn.citations),
-        JSON.stringify(turn.jurisdictions),
-        JSON.stringify(turn.log),
+        JSON.stringify(log),
         Math.round(turn.durationMs),
       ],
     );
@@ -708,9 +765,9 @@ export class FilingStore {
   }): Promise<string> {
     const id = makeId("pyrun");
     await this.kernel.db.execute(
-      `INSERT INTO prior_year_ingest_runs (id, filing_id, document_id, filename, status, stage, page_count)
-       VALUES (?, ?, ?, ?, 'running', ?, ?)`,
-      [id, args.filingId, args.documentId, args.filename, args.stage, args.pageCount],
+      `INSERT INTO prior_year_ingest_runs (id, user_id, filing_id, document_id, filename, status, stage, page_count)
+       VALUES (?, ?, ?, ?, ?, 'running', ?, ?)`,
+      [id, await this.owner(args.filingId), args.filingId, args.documentId, args.filename, args.stage, args.pageCount],
     );
     return id;
   }
@@ -875,6 +932,7 @@ export class FilingStore {
       judgeModel: map.get("judgeModel") ?? DEFAULT_DESKTOP_SETTINGS.judgeModel,
       ollamaUrl: map.get("ollamaUrl") ?? DEFAULT_DESKTOP_SETTINGS.ollamaUrl,
       theme: (map.get("theme") as DesktopSettings["theme"]) ?? DEFAULT_DESKTOP_SETTINGS.theme,
+      setupDone: map.get("setupDone") === "true",
     };
   }
 
@@ -886,6 +944,7 @@ export class FilingStore {
       ["judgeModel", settings.judgeModel],
       ["ollamaUrl", settings.ollamaUrl],
       ["theme", settings.theme],
+      ["setupDone", String(settings.setupDone)],
     ];
     for (const [key, value] of entries) {
       await this.kernel.db.execute(

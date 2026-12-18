@@ -13,12 +13,18 @@ export interface SqlResult {
 export interface DbAdapter {
   query(sql: string, params?: SqlValue[]): Promise<Record<string, unknown>[]>;
   execute(sql: string, params?: SqlValue[]): Promise<SqlResult>;
+  /** Any statement: the rows of a SELECT or RETURNING, and the change count. */
+  run(sql: string, params?: SqlValue[]): Promise<SqlResult>;
+  /** The statements in one transaction: all or none. */
+  batch(statements: Array<{ sql: string; params?: SqlValue[] }>): Promise<SqlResult[]>;
   exportBackup?(defaultFilename: string): Promise<string | null>;
 }
 
 export interface BlobAdapter {
   saveBlob(relativePath: string, bytes: Uint8Array): Promise<string>;
   readBlob(relativePath: string): Promise<Uint8Array>;
+  /** A document, or a filing's whole folder; a missing path is not an error. */
+  deleteBlob(relativePath: string): Promise<void>;
   loadBlankPdf(taxYear: number, relativeDir: string): Promise<Uint8Array>;
   saveExportPdf?(defaultFilename: string, bytes: Uint8Array): Promise<string | null>;
 }

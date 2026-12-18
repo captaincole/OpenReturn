@@ -37,6 +37,14 @@ export function createTauriKernel(): DesktopKernel {
       async execute(sql: string, params: SqlValue[] = []): Promise<SqlResult> {
         return invoke<SqlResult>("db_execute", { sql, params });
       },
+      async run(sql: string, params: SqlValue[] = []): Promise<SqlResult> {
+        return invoke<SqlResult>("db_run", { sql, params });
+      },
+      async batch(statements: Array<{ sql: string; params?: SqlValue[] }>): Promise<SqlResult[]> {
+        return invoke<SqlResult[]>("db_batch", {
+          statements: statements.map((s) => ({ sql: s.sql, params: s.params ?? [] })),
+        });
+      },
       async exportBackup(defaultFilename: string): Promise<string | null> {
         const target = await save({
           defaultPath: defaultFilename,
@@ -55,6 +63,9 @@ export function createTauriKernel(): DesktopKernel {
       async readBlob(relativePath: string): Promise<Uint8Array> {
         const data = await invoke<number[]>("read_blob", { relativePath });
         return Uint8Array.from(data);
+      },
+      async deleteBlob(relativePath: string): Promise<void> {
+        await invoke("delete_blob", { relativePath });
       },
       async loadBlankPdf(taxYear: number, relativeDir: string): Promise<Uint8Array> {
         const data = await invoke<number[]>("load_blank_pdf", { taxYear, relativeDir });

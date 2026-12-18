@@ -71,16 +71,33 @@ export class ToolAndSkillRegistry {
     return Array.from(this.skills.values());
   }
 
-  /** Renders the compact 1-line-per-skill index injected into Cade's base system prompt. */
+  /**
+   * The lines Mastra adds to Cade's prompt: one per skill (loaded with `skill`)
+   * and one per lazy tool (loaded with `load_tool`), as on the web.
+   */
   renderSkillIndex(): string {
-    if (this.skills.size === 0) return "";
-    const lines = this.listSkills().map(
-      (skill) => `- \`${skill.name}\`: ${skill.description} (tools: ${skill.tools.join(", ") || "none"})`,
-    );
-    return [
-      "## Available Skills (call `load_skill` when relevant, then `load_tool` for its tools)",
-      ...lines,
-    ].join("\n");
+    const parts: string[] = [];
+    if (this.skills.size > 0) {
+      parts.push(
+        [
+          "## Skills",
+          "Activate a skill with the `skill` tool to load its full instructions.",
+          ...this.listSkills().map((skill) => `- ${skill.name}: ${skill.description}`),
+        ].join("\n"),
+      );
+    }
+    const lazy = [...this.tools.values()].filter((tool) => tool.lazy);
+    if (lazy.length > 0) {
+      parts.push(
+        [
+          "The following tools are available to load. Call load_tool with a toolName or toolNames array to add one or more before using them.",
+          "",
+          "Available tools:",
+          ...lazy.map((tool) => `- ${tool.name}: ${tool.description.split("\n")[0]}`),
+        ].join("\n"),
+      );
+    }
+    return parts.join("\n\n");
   }
 
   /**
@@ -101,53 +118,61 @@ export class ToolAndSkillRegistry {
     }));
   }
 
-  /** Built-in meta-tools that replicate Mastra's Skill + ToolSearchProcessor behavior. */
+  /** Mastra's two meta-tools, with the same names and inputs: `skill` and `load_tool`. */
   createMetaTools(loadedToolNames: Set<string>): AgentTool[] {
-    const loadSkillTool: AgentTool = {
-      name: "load_skill",
-      description: "Load detailed rules for a specific tax document or topic by skill name.",
+    const skillTool: AgentTool = {
+      name: "skill",
+      description:
+        "Activate a skill to load its full instructions. You should activate skills proactively when they are relevant to the user's request without asking for permission first.",
       inputSchema: z.object({
-        name: z.string().describe("Exact skill name from the Available Skills list"),
+        name: z.string().describe("The name of the skill to activate."),
       }),
       execute: async (raw) => {
         const { name } = raw as { name: string };
         const skill = this.skills.get(name);
         if (!skill) {
-          return {
-            error: `Unknown skill "${name}". Available: ${Array.from(this.skills.keys()).join(", ")}`,
-          };
+          return `Skill "${name}" not found. Available skills: ${Array.from(this.skills.keys()).join(", ")}`;
         }
-        return {
-          name: skill.name,
-          recommendedTools: skill.tools,
-          instructions: skill.instructions,
-        };
+        return `# ${skill.name}\n\n${skill.instructions}`;
       },
     };
 
     const loadToolTool: AgentTool = {
       name: "load_tool",
       description:
-        "Activate one or more lazy ingest/recording tools by name so they become callable on the next step.",
+        "Load one or more tools into your context. Once loaded, tools will be available for use. Pass a single toolName or an array of toolNames to load multiple tools at once.",
       inputSchema: z.object({
-        names: z.array(z.string()).min(1).describe("Tool names to activate"),
+        toolName: z.string().optional().describe("The exact name of a tool to load"),
+        toolNames: z.array(z.string()).optional().describe("Array of exact tool names to load in one call"),
       }),
       execute: async (raw) => {
-        const { names } = raw as { names: string[] };
+        const { toolName, toolNames } = raw as { toolName?: string; toolNames?: string[] };
+        const names = Array.from(new Set([...(toolNames ?? []), ...(toolName ? [toolName] : [])]));
+        if (names.length === 0) {
+          return { success: false, message: "You must provide either toolName (string) or toolNames (array) to load." };
+        }
         const loaded: string[] = [];
-        const unknown: string[] = [];
+        const notFound: string[] = [];
+        const alreadyLoaded: string[] = [];
         for (const name of names) {
-          if (this.tools.has(name)) {
+          if (!this.tools.has(name)) notFound.push(name);
+          else if (loadedToolNames.has(name)) alreadyLoaded.push(name);
+          else {
             loadedToolNames.add(name);
             loaded.push(name);
-          } else {
-            unknown.push(name);
           }
         }
-        return { loaded, unknown };
+        return {
+          success: notFound.length === 0,
+          message: `Loaded ${loaded.length} tool(s).${notFound.length ? ` Not found: ${notFound.join(", ")}.` : ""}`,
+          loadedCount: loaded.length,
+          loaded,
+          notFound,
+          alreadyLoaded,
+        };
       },
     };
 
-    return [loadSkillTool, loadToolTool];
+    return [skillTool, loadToolTool];
   }
 }

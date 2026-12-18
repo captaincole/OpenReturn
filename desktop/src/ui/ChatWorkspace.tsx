@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { runAgentTurn } from "../core/agent";
-import {
-  buildFullCadeRegistry,
-  CADE_DEDUCTIONS_SYSTEM_PROMPT,
-  CADE_RETURN_SYSTEM_PROMPT,
-} from "../core/cadeTools";
-import { LOCAL_USER_ID, type FilingRecord, type FilingStore } from "../core/filingStore";
+import { cadeAgent } from "../core/cade";
+import { type FilingRecord, type FilingStore } from "../core/filingStore";
 import type { LlmAttachment, ModelConfig } from "../core/llm";
 import { ThreadMemoryStore, type PlanItem } from "../core/memory";
 import { rasterizePdfInWebView } from "../core/pdfRasterizer";
@@ -171,27 +167,17 @@ export function ChatWorkspace(props: {
         { id: assistantBubbleId, role: "assistant", content: "" },
       ]);
 
-      const registry = buildFullCadeRegistry({
-        kernel,
-        store,
-        memory,
-        threadId,
-        conversation,
-        judgeModel,
-        getSummary: () => summary,
-        onStateMutated,
-      });
+      const { instructions, registry } = cadeAgent(conversation, memory, threadId);
 
       await runAgentTurn({
         kernel,
         memory,
         registry,
         model: cadeModel,
-        systemPrompt:
-          conversation === "deductions" ? CADE_DEDUCTIONS_SYSTEM_PROMPT : CADE_RETURN_SYSTEM_PROMPT,
+        systemPrompt: instructions,
         threadId,
         conversation,
-        ctx: { filingId: filing.id, taxYear: filing.taxYear, userId: LOCAL_USER_ID },
+        ctx: { filingId: filing.id, taxYear: filing.taxYear, userId: filing.ownerId },
         userText: finalUserText,
         attachment: llmAttachment,
         onEvent: (event) => {

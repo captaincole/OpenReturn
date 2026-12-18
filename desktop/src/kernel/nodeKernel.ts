@@ -52,6 +52,13 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
     recordedDecisions,
 
     db: {
+      /* Cade's SQL needs a real database: tests use tests/support/sqliteKernel.ts. */
+      async run() {
+        throw new Error("The memory kernel has no SQL database; open the desktop app.");
+      },
+      async batch() {
+        throw new Error("The memory kernel has no SQL database; open the desktop app.");
+      },
       async query(sql, params = []) {
         const norm = sql.replace(/\s+/g, " ").trim().toLowerCase();
         if (norm.includes("from filings")) {
@@ -409,6 +416,11 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
     },
 
     blobs: {
+      async deleteBlob(relativePath) {
+        for (const key of [...blobs.keys()]) {
+          if (key === relativePath || key.startsWith(`${relativePath}/`)) blobs.delete(key);
+        }
+      },
       async saveBlob(relativePath, bytes) {
         blobs.set(relativePath, bytes);
         return relativePath;
