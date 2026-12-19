@@ -16,6 +16,22 @@ export interface ModelConfig {
   /** Optional override for Ollama / LM Studio / OpenAI-compatible servers. */
   baseUrl?: string;
   maxOutputTokens?: number;
+  /** Sent as `reasoning_effort` to an OpenAI-compatible server (Ollama, custom). */
+  reasoningEffort?: "low" | "medium" | "high";
+}
+
+/** Ollama and custom servers speak the OpenAI chat completions API. */
+function isOpenAiCompatible(provider: ProviderId): boolean {
+  return provider === "openai" || provider === "ollama" || provider === "custom";
+}
+
+/** The keychain entry whose key Rust adds to the request. Ollama needs none. */
+function keychainProviderFor(provider: ProviderId): ProviderId | undefined {
+  return provider === "ollama" ? undefined : provider;
+}
+
+function reasoningField(config: ModelConfig): { reasoning_effort?: string } {
+  return config.reasoningEffort ? { reasoning_effort: config.reasoningEffort } : {};
 }
 
 export interface LlmToolCall {
@@ -66,6 +82,8 @@ function defaultEndpoint(config: ModelConfig): string {
       return "https://api.openai.com/v1/chat/completions";
     case "ollama":
       return "http://127.0.0.1:11434/v1/chat/completions";
+    case "custom":
+      throw new Error("Enter the address of your custom model server in Settings.");
     case "google":
       return `https://generativelanguage.googleapis.com/v1beta/models/${config.model}:generateContent`;
   }
@@ -181,7 +199,7 @@ export async function streamModelTurn(args: {
   if (config.provider === "anthropic") {
     return streamAnthropic({ transport, config, system, messages, tools, maxTokens, onEvent, signal });
   }
-  if (config.provider === "openai" || config.provider === "ollama") {
+  if (isOpenAiCompatible(config.provider)) {
     return streamOpenAiCompatible({
       transport,
       config,
@@ -315,6 +333,7 @@ async function streamOpenAiCompatible(args: {
     model: args.config.model,
     max_tokens: args.maxTokens,
     stream: true,
+    ...reasoningField(args.config),
     messages: toOpenAiMessages(args.system, args.messages),
     ...(args.tools.length > 0
       ? {
@@ -341,7 +360,7 @@ async function streamOpenAiCompatible(args: {
       url: defaultEndpoint(args.config),
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
-      keychainProvider: args.config.provider === "openai" ? "openai" : undefined,
+      keychainProvider: keychainProviderFor(args.config.provider),
     },
     (event) => {
       if (event.type === "error") {
@@ -470,6 +489,7 @@ export async function generateStructured<S extends z.ZodType>(args: {
       body: JSON.stringify({
         model: args.config.model,
         max_tokens: args.config.maxOutputTokens ?? 2048,
+        ...reasoningField(args.config),
         messages: [
           {
             role: "system",
@@ -479,7 +499,7 @@ export async function generateStructured<S extends z.ZodType>(args: {
         ],
         response_format: { type: "json_object" },
       }),
-      keychainProvider: args.config.provider === "openai" ? "openai" : undefined,
+      keychainProvider: keychainProviderFor(args.config.provider),
     },
     args.signal,
   );

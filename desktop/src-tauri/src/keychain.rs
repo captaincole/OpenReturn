@@ -10,7 +10,7 @@ const SERVICE_NAME: &str = "org.openreturn.desktop";
 
 fn entry_for(provider: &str) -> Result<Entry, String> {
     let normalized = match provider {
-        "anthropic" | "openai" | "google" | "ollama" => provider,
+        "anthropic" | "openai" | "google" | "ollama" | "custom" => provider,
         other => return Err(format!("Unknown keychain provider: {other}")),
     };
     Entry::new(SERVICE_NAME, normalized).map_err(|e| e.to_string())

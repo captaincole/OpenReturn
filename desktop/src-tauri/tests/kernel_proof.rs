@@ -228,6 +228,13 @@ fn proves_blank_pdf_asset_loader_and_proxy_url_guard() {
     assert!(llm_proxy::validate_target_url("https://api.anthropic.com/v1/messages").is_ok());
     assert!(llm_proxy::validate_target_url("http://127.0.0.1:11434/v1/chat/completions").is_ok());
     assert!(llm_proxy::validate_target_url("https://evil.example.com/steal").is_err());
+
+    /* A server from Settings is allowed; a look-alike host that only shares its prefix is not. */
+    let configured = vec!["http://192.0.2.10:11434/v1/".to_string()];
+    let allowed = |url: &str| llm_proxy::validate_target_url_with(url, &configured);
+    assert!(allowed("http://192.0.2.10:11434/v1/chat/completions").is_ok());
+    assert!(allowed("http://192.0.2.10:11434/v1.evil.example/x").is_err());
+    assert!(allowed("http://192.0.2.99:11434/v1/chat/completions").is_err());
 }
 
 #[test]

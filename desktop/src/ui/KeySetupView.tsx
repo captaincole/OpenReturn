@@ -7,6 +7,7 @@
 import { useState } from "react";
 import type { DesktopSettings } from "../core/filingStore";
 import type { DesktopKernel, ProviderId } from "../kernel/types";
+import { DevPresetButtons } from "./ModelSettings";
 
 const CHOICES: Array<{ id: ProviderId; label: string; model: string; judgeModel: string; hint: string }> = [
   {
@@ -97,6 +98,10 @@ export function KeySetupView(props: {
           </p>
         </div>
 
+        <DevPresetButtons
+          onPick={(apply) => void onDone({ ...apply(settings), setupDone: true })}
+        />
+
         <div className="inline-flex rounded-lg border p-1 text-[14px]">
           {CHOICES.map((c) => (
             <button
@@ -173,6 +178,14 @@ export function KeySetupView(props: {
           style={{ background: "var(--accent)", color: "var(--accent-text)" }}
         >
           {saving ? "Saving…" : "Continue"}
+        </button>
+        <button
+          type="button"
+          onClick={() => void onDone({ ...settings, setupDone: true })}
+          className="w-full text-center text-[13.5px] hover:underline"
+          style={{ color: "var(--text-secondary)" }}
+        >
+          Skip for now. You can read your data without a model.
         </button>
       </div>
     </div>

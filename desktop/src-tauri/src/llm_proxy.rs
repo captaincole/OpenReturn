@@ -39,19 +39,51 @@ pub struct LlmJsonResponse {
     pub body: String,
 }
 
+const BUILT_IN_PREFIXES: [&str; 5] = [
+    "https://api.anthropic.com/",
+    "https://api.openai.com/",
+    "https://generativelanguage.googleapis.com/",
+    "http://127.0.0.1:",
+    "http://localhost:",
+];
+
 /// Validates target URLs so the proxy cannot be abused for arbitrary local network SSRF.
 pub fn validate_target_url(url: &str) -> Result<(), String> {
-    let allowed_prefixes = [
-        "https://api.anthropic.com/",
-        "https://api.openai.com/",
-        "https://generativelanguage.googleapis.com/",
-        "http://127.0.0.1:",
-        "http://localhost:",
-    ];
-    if allowed_prefixes.iter().any(|prefix| url.starts_with(prefix)) {
+    validate_target_url_with(url, &[])
+}
+
+/// The built-in providers, plus the model servers the person entered in Settings
+/// (an Ollama server on the network, an OpenAI-compatible host).
+pub fn validate_target_url_with(url: &str, configured: &[String]) -> Result<(), String> {
+    let built_in = BUILT_IN_PREFIXES.iter().any(|prefix| url.starts_with(prefix));
+    let from_settings = configured.iter().any(|base| {
+        let base = base.trim().trim_end_matches('/');
+        let is_http = base.starts_with("http://") || base.starts_with("https://");
+        is_http && url.starts_with(&format!("{base}/"))
+    });
+    if built_in || from_settings {
         Ok(())
     } else {
-        Err(format!("Blocked LLM proxy URL: {url}"))
+        Err(format!(
+            "Blocked LLM proxy URL: {url}. Add the server's address in Settings first."
+        ))
+    }
+}
+
+/// The model server addresses saved in Settings (desktop_settings in app.db).
+fn configured_endpoints(state: &KernelState) -> Vec<String> {
+    let Ok(conn) = state.app_db.lock() else {
+        return Vec::new();
+    };
+    let Ok(mut stmt) = conn
+        .prepare("SELECT value FROM desktop_settings WHERE key IN ('ollamaUrl', 'customUrl')")
+    else {
+        return Vec::new();
+    };
+    let rows = stmt.query_map([], |row| row.get::<_, String>(0));
+    match rows {
+        Ok(found) => found.flatten().filter(|v| !v.trim().is_empty()).collect(),
+        Err(_) => Vec::new(),
     }
 }
 
@@ -69,10 +101,11 @@ fn resolve_api_key(provider: &str) -> Result<Option<String>, String> {
 }
 
 fn build_request(
-    client: &reqwest::Client,
+    state: &KernelState,
     req: &LlmProxyRequest,
 ) -> Result<reqwest::RequestBuilder, String> {
-    validate_target_url(&req.url)?;
+    validate_target_url_with(&req.url, &configured_endpoints(state))?;
+    let client = &state.http;
     let method = req.method.as_deref().unwrap_or("POST");
     let mut builder = match method {
         "GET" => client.get(&req.url),
@@ -89,9 +122,10 @@ fn build_request(
                 "anthropic" => builder = builder.header("x-api-key", secret),
                 "openai" => builder = builder.header("authorization", format!("Bearer {secret}")),
                 "google" => builder = builder.header("x-goog-api-key", secret),
+                "custom" => builder = builder.header("authorization", format!("Bearer {secret}")),
                 _ => {}
             }
-        } else {
+        } else if kc_provider != "custom" {
             return Err(format!(
                 "No API key saved in OS Keychain for provider \"{kc_provider}\". Add one in Settings."
             ));
@@ -107,7 +141,7 @@ pub async fn llm_stream_request(
     request: LlmProxyRequest,
     on_event: Channel<LlmStreamChunk>,
 ) -> Result<(), String> {
-    let builder = build_request(&state.http, &request)?;
+    let builder = build_request(&state, &request)?;
     let response = builder.send().await.map_err(|e| e.to_string())?;
     let status = response.status().as_u16();
     let _ = on_event.send(LlmStreamChunk::Status { status });
@@ -144,7 +178,7 @@ pub async fn llm_json_request(
     state: State<'_, KernelState>,
     request: LlmProxyRequest,
 ) -> Result<LlmJsonResponse, String> {
-    let builder = build_request(&state.http, &request)?;
+    let builder = build_request(&state, &request)?;
     let response = builder.send().await.map_err(|e| e.to_string())?;
     let status = response.status().as_u16();
     let body = response.text().await.map_err(|e| e.to_string())?;

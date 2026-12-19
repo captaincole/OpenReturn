@@ -1,18 +1,11 @@
-import type {
-  FilingRecord,
-  OpenQuestionRecord,
-  PriorYearRunRecord,
-  StoredDecisionRow,
-} from "../core/filingStore";
+import type { FilingRecord, OpenQuestionRecord, PriorYearRunRecord } from "../core/filingStore";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { NavSection } from "./App";
-import { formatMoney, verdictMeta } from "./format";
+import { formatMoney } from "./format";
 
 export function OverviewView(props: {
   filing: FilingRecord | null;
   summary: EngineEvaluationSummary | null;
-  factCount: number;
-  decisions: StoredDecisionRow[];
   openQuestions: OpenQuestionRecord[];
   priorYearRuns: PriorYearRunRecord[];
   priorYearBusyStage: string | null;
@@ -20,14 +13,10 @@ export function OverviewView(props: {
   onAttachRequiredDoc: (attachmentKey: string, file: File) => void;
   onNavigate: (section: NavSection) => void;
   onSelectForm: (formId: string) => void;
-  onCreateSample: () => void;
-  onCreateBlank: () => void;
 }) {
   const {
     filing,
     summary,
-    factCount,
-    decisions,
     openQuestions,
     priorYearRuns,
     priorYearBusyStage,
@@ -35,29 +24,12 @@ export function OverviewView(props: {
     onAttachRequiredDoc,
     onNavigate,
     onSelectForm,
-    onCreateSample,
-    onCreateBlank,
   } = props;
 
   if (!filing) {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-12 text-center">
-        <div className="max-w-lg space-y-4">
-          <h2 className="text-2xl font-semibold">Welcome to OpenReturn</h2>
-          <p className="text-[15px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-            Private, single-user desktop tax preparation. All facts, documents, and tax law stay
-            locally on your machine, and form calculations run inside the isolated TypeScript tax
-            engine.
-          </p>
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <button onClick={onCreateBlank} className="desktop-btn desktop-btn-primary">
-              Start 2025 Return
-            </button>
-            <button onClick={onCreateSample} className="desktop-btn">
-              Load Sample Return (Alex 2025)
-            </button>
-          </div>
-        </div>
+      <div className="flex h-full items-center justify-center p-12 text-[15px]" style={{ color: "var(--text-secondary)" }}>
+        No return is open. Start one from Home.
       </div>
     );
   }
@@ -65,6 +37,7 @@ export function OverviewView(props: {
   const money = summary?.money;
   const requiredForms = (summary?.forms ?? []).filter((f) => f.required);
   const unresolvedQuestions = openQuestions.filter((q) => q.status === "open");
+  const stillNeeded = summary ? summary.pendingFactCount + summary.pendingDecisionCount : 0;
   const fedDed = summary?.deductions.comparison.federal;
   const caDed = summary?.deductions.comparison.ca;
 
@@ -84,7 +57,7 @@ export function OverviewView(props: {
       <div className="grid grid-cols-4 border-b" style={{ background: "var(--bg-inspector)" }}>
         <div className="border-r px-6 py-5">
           <div className="text-[13px] font-medium" style={{ color: "var(--text-tertiary)" }}>
-            W-2 Wages (1040 Line 1a)
+            Wages
           </div>
           <div className="tabular-nums mt-1.5 text-[28px] font-bold leading-tight tracking-tight">
             {formatMoney(money?.wages)}
@@ -136,26 +109,57 @@ export function OverviewView(props: {
               }}
             />
             <span className="text-[17px] font-semibold">
-              {summary?.readyToFile ? "Ready for CPA Review" : "In Progress"}
+              {summary?.readyToFile ? "Ready for review" : "In progress"}
             </span>
           </div>
           <div className="mt-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-            {summary
-              ? `${summary.pendingFactCount} pending facts · ${summary.pendingDecisionCount} decisions`
-              : "Evaluating…"}
+            {!summary
+              ? "Calculating…"
+              : stillNeeded === 0
+                ? "Every answer is in."
+                : `${stillNeeded} answers still needed`}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-12 gap-0">
-        {/* Left column: Required Forms + Deductions + Prior Year */}
-        <div className="col-span-7 border-r p-6">
+      <div className="mx-auto max-w-[900px] p-6">
+        <div>
+          {/* The one next step */}
+          <div
+            className="mb-7 flex items-center justify-between gap-4 rounded-xl border p-4"
+            style={{ background: "var(--bg-panel)" }}
+          >
+            <div>
+              <div className="text-[15px] font-semibold">
+                {summary?.readyToFile
+                  ? "This return is ready for review."
+                  : stillNeeded > 0
+                    ? `Cade still needs ${stillNeeded} answers for this return.`
+                    : "Cade is ready to continue this return."}
+              </div>
+              <div className="mt-0.5 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+                {unresolvedQuestions.length > 0
+                  ? `${unresolvedQuestions.length} open questions wait for you. `
+                  : ""}
+                Cade asks one thing at a time; you can also add a document.
+              </div>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <button onClick={() => onNavigate("ledger")} className="desktop-btn">
+                See what is recorded
+              </button>
+              <button onClick={() => onNavigate("chat")} className="desktop-btn desktop-btn-primary">
+                Continue with Cade
+              </button>
+            </div>
+          </div>
+
           <div className="mb-3.5 flex items-center justify-between">
             <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
-              Required Forms ({requiredForms.length})
+              Forms on this return ({requiredForms.length})
             </h2>
             <button onClick={() => onNavigate("forms")} className="desktop-btn">
-              Open Forms &amp; PDFs
+              Open forms
             </button>
           </div>
 
@@ -165,15 +169,15 @@ export function OverviewView(props: {
                 <tr className="border-b" style={{ background: "var(--bg-subtle)", color: "var(--text-secondary)" }}>
                   <th className="px-4 py-2.5 font-medium">Form</th>
                   <th className="px-4 py-2.5 font-medium">Jurisdiction</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Lines</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Action</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Lines filled</th>
+                  <th className="px-4 py-2.5 text-right font-medium" />
                 </tr>
               </thead>
               <tbody>
                 {requiredForms.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="px-4 py-7 text-center text-[14px]" style={{ color: "var(--text-tertiary)" }}>
-                      No forms required yet. Talk to Cade or upload a W-2 to begin.
+                      No forms yet. Talk to Cade or add a W-2 to begin.
                     </td>
                   </tr>
                 ) : (
@@ -193,7 +197,7 @@ export function OverviewView(props: {
                           className="font-medium hover:underline"
                           style={{ color: "var(--accent-fg)" }}
                         >
-                          Inspect &amp; PDF →
+                          Open →
                         </button>
                       </td>
                     </tr>
@@ -207,17 +211,17 @@ export function OverviewView(props: {
           <div className="mt-7">
             <div className="mb-3.5 flex items-center justify-between">
               <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
-                Deductions — Standard vs. Itemized
+                Deductions: standard or itemized
               </h2>
               <button onClick={() => onNavigate("deductions")} className="desktop-btn">
-                Open Deductions
+                Open deductions
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               {[
-                { label: "Federal (Schedule A)", data: fedDed },
-                { label: "California (Schedule CA)", data: caDed },
+                { label: "Federal", data: fedDed },
+                { label: "California", data: caDed },
               ].map(({ label, data }) => (
                 <div key={label} className="rounded-xl border p-4" style={{ background: "var(--bg-panel)" }}>
                   <div className="flex items-center justify-between">
@@ -226,7 +230,7 @@ export function OverviewView(props: {
                       className="rounded-md px-2 py-0.5 text-[11.5px] font-semibold uppercase"
                       style={{ background: "var(--bg-active)", color: "var(--accent-fg)" }}
                     >
-                      {data?.recommendation ?? "pending"}
+                      {data?.recommendation ?? "not decided"}
                     </span>
                   </div>
                   <div className="mt-3 space-y-1.5 text-[14px]">
@@ -248,7 +252,7 @@ export function OverviewView(props: {
           <div className="mt-7">
             <div className="mb-3.5 flex items-center justify-between">
               <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
-                Last Year&apos;s Return &amp; Carryovers ({(filing.taxYear ?? 2025) - 1})
+                Last year&apos;s return ({(filing.taxYear ?? 2025) - 1})
               </h2>
               <label className="desktop-btn cursor-pointer">
                 <span>
@@ -401,98 +405,6 @@ export function OverviewView(props: {
           )}
         </div>
 
-        {/* Right column: Ledger Summary + Pending Inputs + Recent Decisions */}
-        <div className="col-span-5 space-y-6 p-6">
-          <div>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
-                Filing Ledger Summary
-              </h2>
-              <button onClick={() => onNavigate("ledger")} className="desktop-btn">
-                Open Ledger
-              </button>
-            </div>
-            <div className="grid grid-cols-3 divide-x rounded-xl border text-center" style={{ background: "var(--bg-panel)" }}>
-              <div className="py-3.5">
-                <div className="tabular-nums text-[22px] font-bold">{factCount}</div>
-                <div className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
-                  Cited Facts
-                </div>
-              </div>
-              <div className="py-3.5">
-                <div className="tabular-nums text-[22px] font-bold">{decisions.length}</div>
-                <div className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
-                  AI Decisions
-                </div>
-              </div>
-              <div className="py-3.5">
-                <div className="tabular-nums text-[22px] font-bold">{unresolvedQuestions.length}</div>
-                <div className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
-                  Open Questions
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {summary && (summary.pendingFacts.length > 0 || summary.pendingDecisions.length > 0) && (
-            <div>
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
-                  Engine Pending Inputs
-                </h2>
-                <button onClick={() => onNavigate("chat")} className="desktop-btn desktop-btn-primary">
-                  Continue with Cade
-                </button>
-              </div>
-              <div className="space-y-1.5 rounded-xl border p-3.5 font-mono text-[12.5px]" style={{ background: "var(--bg-panel)" }}>
-                {summary.pendingDecisions.slice(0, 6).map((key) => (
-                  <div key={key} style={{ color: "var(--warning-fg)" }}>
-                    [decision] {key}
-                  </div>
-                ))}
-                {summary.pendingFacts.slice(0, 8).map((key) => (
-                  <div key={key} style={{ color: "var(--text-secondary)" }}>
-                    [fact] {key}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div>
-            <h2 className="mb-3 text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
-              Recent Decisions &amp; Canon Reviews
-            </h2>
-            <div className="divide-y rounded-xl border" style={{ background: "var(--bg-panel)" }}>
-              {decisions.slice(0, 6).map((dec) => {
-                const badge = verdictMeta(dec.verdict);
-                return (
-                  <div key={dec.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                    <div className="min-w-0">
-                      <div className="truncate font-mono text-[13px] font-medium">
-                        {dec.decisionKey}
-                      </div>
-                      <div className="mt-0.5 truncate text-[13px]" style={{ color: "var(--text-secondary)" }}>
-                        {dec.rationale}
-                      </div>
-                    </div>
-                    <span
-                      className="shrink-0 rounded-md px-2 py-0.5 text-[12px] font-medium"
-                      style={{ background: badge.bg, color: badge.fg }}
-                    >
-                      {badge.label}
-                    </span>
-                  </div>
-                );
-              })}
-              {decisions.length === 0 && (
-                <div className="px-4 py-5 text-center text-[14px]" style={{ color: "var(--text-tertiary)" }}>
-                  No AI decisions recorded yet.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

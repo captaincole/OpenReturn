@@ -11,39 +11,32 @@ import {
   type StoredDecisionRow,
   type UserDocumentRecord,
 } from "../core/filingStore";
-import type { ModelConfig } from "../core/llm";
+import { cadeModelOf, judgeModelOf, PROVIDERS } from "../core/modelConfig";
 import type { PlanItem } from "../core/memory";
 import { ingestPriorYearReturnPdf } from "../core/priorYearIngest";
 import { ProtectedEngineClient, type EngineEvaluationSummary } from "../engine/engineClient";
 import { connectCade } from "../core/cade";
 import { createMemoryKernel } from "../kernel/nodeKernel";
+import { withLibrarySwitches, type LibrarySwitches } from "../kernel/librarySwitches";
 import { createTauriKernel, isTauriRuntime } from "../kernel/tauriKernel";
 import { KeySetupView } from "./KeySetupView";
-import type { CorpusStatus, DesktopKernel } from "../kernel/types";
+import type { CorpusLibrary, CorpusStatus, DesktopKernel } from "../kernel/types";
 import { AskView } from "./AskView";
 import { ChatWorkspace } from "./ChatWorkspace";
 import { CommandPalette } from "./CommandPalette";
 import { FormsView } from "./FormsView";
-import {
-  IconAsk,
-  IconChat,
-  IconForms,
-  IconInspector,
-  IconLedger,
-  IconLibrary,
-  IconMoon,
-  IconOverview,
-  IconScale,
-  IconSettings,
-  IconSun,
-} from "./Icons";
+import { HomeView } from "./HomeView";
+import { IconInspector } from "./Icons";
 import { InspectorPane } from "./InspectorPane";
 import { LedgerView } from "./LedgerView";
 import { LibraryView } from "./LibraryView";
 import { OverviewView } from "./OverviewView";
 import { SettingsView } from "./SettingsView";
+import { Sidebar } from "./Sidebar";
+import { StatusBar } from "./StatusBar";
 
 export type NavSection =
+  | "home"
   | "overview"
   | "chat"
   | "deductions"
@@ -54,25 +47,48 @@ export type NavSection =
   | "settings";
 
 const SECTION_TITLES: Record<NavSection, string> = {
-  overview: "Overview",
-  chat: "Cade CPA",
+  home: "Home",
+  overview: "Summary",
+  chat: "Cade",
   deductions: "Deductions",
   forms: "Forms & PDFs",
-  ledger: "Filing Ledger",
-  ask: "Ask The Tax Code",
-  library: "Reference Library & Law",
+  ledger: "Ledger",
+  ask: "Ask the Tax Code",
+  library: "Reference Library",
   settings: "Settings",
 };
 
+/** The sections that show one return. The header names the return before the section. */
+const RETURN_SECTIONS: NavSection[] = ["overview", "chat", "deductions", "forms", "ledger"];
+
+const SHORTCUT_SECTIONS: Record<string, NavSection> = {
+  "1": "home",
+  "2": "overview",
+  "3": "chat",
+  "4": "deductions",
+  "5": "forms",
+  "6": "ledger",
+  "7": "ask",
+  "8": "library",
+  ",": "settings",
+};
+
 export function App() {
+  const librarySwitches = useMemo<LibrarySwitches>(() => ({ off: new Set<CorpusLibrary>() }), []);
   const kernel: DesktopKernel = useMemo(
-    () => (isTauriRuntime() ? createTauriKernel() : createMemoryKernel()),
-    [],
+    () =>
+      withLibrarySwitches(isTauriRuntime() ? createTauriKernel() : createMemoryKernel(), librarySwitches),
+    [librarySwitches],
   );
   const store = useMemo(() => new FilingStore(kernel), [kernel]);
   const engineClient = useMemo(() => new ProtectedEngineClient(), []);
+  /* The home cards use their own worker: the main one keeps the open return for its PDFs. */
+  const cardEngine = useMemo(() => new ProtectedEngineClient(), []);
 
-  const [section, setSection] = useState<NavSection>("overview");
+  const [section, setSection] = useState<NavSection>("home");
+  const [cards, setCards] = useState<Record<string, EngineEvaluationSummary>>({});
+  const [keysVersion, setKeysVersion] = useState(0);
+  const [modelReady, setModelReady] = useState(true);
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -96,7 +112,11 @@ export function App() {
   const [selectedFormId, setSelectedFormId] = useState<string>("form-1040");
   const [selectedDecisionId, setSelectedDecisionId] = useState<string | null>(null);
 
-  const activeFiling = filings.find((f) => f.id === activeFilingId) ?? null;
+  /* Two people use this app: you, and the demo user (a made-up taxpayer). Each sees only
+     their own returns. */
+  const [demoMode, setDemoMode] = useState(false);
+  const profileFilings = useMemo(() => filings.filter((f) => f.demo === demoMode), [filings, demoMode]);
+  const activeFiling = profileFilings.find((f) => f.id === activeFilingId) ?? null;
 
   /* Apply Light / Dark / System theme and track OS appearance changes live */
   useEffect(() => {
@@ -114,12 +134,10 @@ export function App() {
 
   async function toggleLightDark() {
     const nextTheme: "light" | "dark" = resolvedTheme === "dark" ? "light" : "dark";
-    const next = { ...settings, theme: nextTheme };
-    setSettings(next);
-    await store.saveSettings(next);
+    await saveSettings({ ...settings, theme: nextTheme });
   }
 
-  /* Global native desktop keyboard shortcuts (⌘1-7, ⌘I, ⌘K, ⌘,) */
+  /* Global keyboard shortcuts (⌘1-8, ⌘I, ⌘K, ⌘,) */
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return;
@@ -129,30 +147,9 @@ export function App() {
       } else if (e.key.toLowerCase() === "i") {
         e.preventDefault();
         setInspectorOpen((v) => !v);
-      } else if (e.key === ",") {
+      } else if (SHORTCUT_SECTIONS[e.key]) {
         e.preventDefault();
-        setSection("settings");
-      } else if (e.key === "1") {
-        e.preventDefault();
-        setSection("overview");
-      } else if (e.key === "2") {
-        e.preventDefault();
-        setSection("chat");
-      } else if (e.key === "3") {
-        e.preventDefault();
-        setSection("deductions");
-      } else if (e.key === "4") {
-        e.preventDefault();
-        setSection("forms");
-      } else if (e.key === "5") {
-        e.preventDefault();
-        setSection("ledger");
-      } else if (e.key === "6") {
-        e.preventDefault();
-        setSection("ask");
-      } else if (e.key === "7") {
-        e.preventDefault();
-        setSection("library");
+        setSection(SHORTCUT_SECTIONS[e.key]);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -219,55 +216,105 @@ export function App() {
       setSettingsLoaded(true);
       setCorpusStatus(status);
 
-      let list = existingFilings;
-      if (list.length === 0) {
-        const seeded = await store.seedAlexDemoFiling();
-        list = [seeded];
-      }
-      if (!active) return;
-      setFilings(list);
-      setActiveFilingId(list[0].id);
+      setFilings(existingFilings);
+      setActiveFilingId(existingFilings.find((f) => !f.demo)?.id ?? null);
     })();
     return () => {
       active = false;
       engineClient.terminate();
+      cardEngine.terminate();
     };
-  }, [kernel, store, engineClient]);
+  }, [kernel, store, engineClient, cardEngine]);
+
+  /* The law libraries a person switched off are not searched. */
+  useEffect(() => {
+    librarySwitches.off.clear();
+    if (!settings.lawFederalOn) librarySwitches.off.add("law:federal");
+    if (!settings.lawCaOn) librarySwitches.off.add("law:CA");
+  }, [settings.lawFederalOn, settings.lawCaOn, librarySwitches]);
+
+  /* A model is connected when its provider has what it needs: a key, or an address. */
+  useEffect(() => {
+    let active = true;
+    const needsKey = PROVIDERS.find((p) => p.id === settings.provider)?.needsKey ?? false;
+    const check = needsKey
+      ? kernel.keychain.hasKey(settings.provider).catch(() => false)
+      : Promise.resolve(settings.provider === "custom" ? settings.customUrl.trim() !== "" : true);
+    void check.then((ready) => {
+      if (active) setModelReady(ready);
+    });
+    return () => {
+      active = false;
+    };
+  }, [kernel, settings.provider, settings.customUrl, keysVersion]);
+
+  /* Home shows each return's numbers: evaluate them when Home opens. */
+  useEffect(() => {
+    if (section !== "home") return;
+    let active = true;
+    void (async () => {
+      for (const filing of filings) {
+        const [fRows, aRows, dRows] = await Promise.all([
+          store.listFacts(filing.id),
+          store.listAssumptions(filing.id),
+          store.listDecisions(filing.id),
+        ]);
+        const card = await cardEngine
+          .evaluate({
+            filing: { id: filing.id, taxYear: filing.taxYear },
+            facts: fRows,
+            assumptions: aRows,
+            decisions: dRows,
+          })
+          .catch(() => null);
+        if (!active) return;
+        if (card) setCards((prev) => ({ ...prev, [filing.id]: card }));
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [section, filings, store, cardEngine]);
+
+  async function refreshCorpusStatus() {
+    setCorpusStatus(await kernel.corpus.status().catch(() => null));
+  }
+
+  async function saveSettings(next: DesktopSettings) {
+    setSettings(next);
+    await store.saveSettings(next);
+  }
 
   useEffect(() => {
     void refreshFilingState(activeFiling);
   }, [activeFiling, refreshFilingState]);
 
-  const cadeModel: ModelConfig = useMemo(
-    () => ({
-      provider: settings.provider,
-      model: settings.model,
-      baseUrl: settings.provider === "ollama" ? settings.ollamaUrl : undefined,
-    }),
-    [settings],
-  );
+  const cadeModel = useMemo(() => cadeModelOf(settings), [settings]);
+  const judgeModel = useMemo(() => judgeModelOf(settings), [settings]);
 
-  const judgeModel: ModelConfig = useMemo(
-    () => ({
-      provider: settings.judgeProvider,
-      model: settings.judgeModel,
-      baseUrl: settings.judgeProvider === "ollama" ? settings.ollamaUrl : undefined,
-    }),
-    [settings],
-  );
+  const firstNameFact = facts.find((f) => f.key === "identity.name.first" || f.key === "name.first");
+  const firstName = typeof firstNameFact?.value === "string" ? firstNameFact.value : null;
 
   async function handleCreateBlank() {
-    const created = await store.createFiling(2025, `2025 Return (${filings.length + 1})`);
+    const own = filings.filter((f) => !f.demo).length;
+    const created = await store.createFiling(2025, own === 0 ? "2025 Return" : `2025 Return (${own + 1})`);
     setFilings((prev) => [created, ...prev]);
+    setDemoMode(false);
     setActiveFilingId(created.id);
     setSection("chat");
   }
 
-  async function handleCreateSample() {
-    const seeded = await store.seedAlexDemoFiling();
-    setFilings((prev) => [seeded, ...prev]);
-    setActiveFilingId(seeded.id);
-    setSection("overview");
+  /* Switches between you and the demo user. The demo user's return is made on first use. */
+  async function handleSwitchUser(toDemo: boolean) {
+    let first = filings.find((f) => f.demo === toDemo) ?? null;
+    if (toDemo && !first) {
+      first = await store.seedAlexDemoFiling();
+      const seeded = first;
+      setFilings((prev) => [seeded, ...prev]);
+    }
+    setDemoMode(toDemo);
+    setActiveFilingId(first?.id ?? null);
+    setSection("home");
   }
 
   async function handleUploadPriorYearPdf(file: File) {
@@ -324,8 +371,8 @@ export function App() {
         kernel={kernel}
         settings={settings}
         onDone={async (next) => {
-          setSettings(next);
-          await store.saveSettings(next);
+          await saveSettings(next);
+          setKeysVersion((v) => v + 1);
         }}
       />
     );
@@ -335,163 +382,22 @@ export function App() {
     <div className="flex h-screen w-screen flex-col overflow-hidden">
       {/* Main 3-Pane Desktop Body */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Source List Sidebar — generous Claude Desktop scale */}
-        <aside
-          className="desktop-chrome flex w-64 shrink-0 flex-col border-r"
-          style={{ background: "var(--bg-sidebar)" }}
-        >
-          <div data-tauri-drag-region className="border-b px-3.5 py-3.5">
-            <div className="mb-2.5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span
-                  className="inline-block h-2.5 w-2.5 rounded-full"
-                  style={{ background: "var(--accent)" }}
-                />
-                <span className="text-[15px] font-semibold tracking-tight">OpenReturn</span>
-              </div>
-              <span
-                className="rounded-md px-2 py-0.5 font-mono text-[11px] font-medium"
-                style={{ background: "var(--bg-elevated)", color: "var(--text-secondary)" }}
-              >
-                2025
-              </span>
-            </div>
-
-            <select
-              value={activeFilingId ?? ""}
-              onChange={(e) => {
-                if (e.target.value === "__new_blank__") {
-                  void handleCreateBlank();
-                } else if (e.target.value === "__new_sample__") {
-                  void handleCreateSample();
-                } else {
-                  setActiveFilingId(e.target.value);
-                }
-              }}
-              className="desktop-input h-9 w-full text-[13.5px] font-medium"
-            >
-              {filings.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.title}
-                </option>
-              ))}
-              <option disabled>──────────</option>
-              <option value="__new_blank__">+ New Blank 2025 Return</option>
-              <option value="__new_sample__">+ Load Sample (Alex 2025)</option>
-            </select>
-          </div>
-
-          {/* Navigation groups */}
-          <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3.5">
-            <div>
-              <div
-                className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "var(--text-tertiary)" }}
-              >
-                Filing
-              </div>
-              {(
-                [
-                  ["overview", "Overview", IconOverview, "⌘1"],
-                  ["chat", "Cade CPA", IconChat, "⌘2"],
-                  ["deductions", "Deductions", IconScale, "⌘3"],
-                  ["forms", "Forms & PDFs", IconForms, "⌘4"],
-                  ["ledger", "Ledger", IconLedger, "⌘5"],
-                ] as const
-              ).map(([id, label, Icon, shortcut]) => {
-                const active = section === id;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => setSection(id)}
-                    className="mb-0.5 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[14px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                    style={{
-                      background: active ? "var(--bg-active)" : undefined,
-                      color: active ? "var(--accent-fg)" : "var(--text-primary)",
-                    }}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className="h-[17px] w-[17px] opacity-85" />
-                      <span>{label}</span>
-                    </span>
-                    <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-                      {shortcut}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div>
-              <div
-                className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: "var(--text-tertiary)" }}
-              >
-                Tax Law &amp; Corpus
-              </div>
-              {(
-                [
-                  ["ask", "Ask Tax Code", IconAsk, "⌘6"],
-                  ["library", "Reference Library", IconLibrary, "⌘7"],
-                ] as const
-              ).map(([id, label, Icon, shortcut]) => {
-                const active = section === id;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => setSection(id)}
-                    className="mb-0.5 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[14px] font-medium transition-colors hover:bg-[var(--bg-hover)]"
-                    style={{
-                      background: active ? "var(--bg-active)" : undefined,
-                      color: active ? "var(--accent-fg)" : "var(--text-primary)",
-                    }}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className="h-[17px] w-[17px] opacity-85" />
-                      <span>{label}</span>
-                    </span>
-                    <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-                      {shortcut}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-
-          {/* Bottom Settings + 1-click Light/Dark Toggle */}
-          <div className="flex items-center gap-1.5 border-t p-2.5">
-            <button
-              onClick={() => setSection("settings")}
-              className="flex flex-1 items-center justify-between rounded-lg px-2.5 py-2 text-[14px] font-medium hover:bg-[var(--bg-hover)]"
-              style={{
-                background: section === "settings" ? "var(--bg-active)" : undefined,
-                color: section === "settings" ? "var(--accent-fg)" : "var(--text-primary)",
-              }}
-            >
-              <span className="flex items-center gap-2.5">
-                <IconSettings className="h-[17px] w-[17px] opacity-85" />
-                <span>Settings</span>
-              </span>
-              <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-                ⌘,
-              </span>
-            </button>
-
-            <button
-              onClick={() => void toggleLightDark()}
-              title={resolvedTheme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border hover:bg-[var(--bg-hover)]"
-              style={{ borderColor: "var(--border-hairline)", color: "var(--text-secondary)" }}
-            >
-              {resolvedTheme === "dark" ? (
-                <IconSun className="h-[17px] w-[17px]" />
-              ) : (
-                <IconMoon className="h-[17px] w-[17px]" />
-              )}
-            </button>
-          </div>
-        </aside>
+        <Sidebar
+          section={section}
+          filings={profileFilings}
+          activeFiling={activeFiling}
+          demoMode={demoMode}
+          userName={demoMode ? "Alex Morales" : (firstName ?? "You")}
+          onSwitchUser={(toDemo) => void handleSwitchUser(toDemo)}
+          resolvedTheme={resolvedTheme}
+          onNavigate={setSection}
+          onSelectFiling={(id) => {
+            setActiveFilingId(id);
+            if (!RETURN_SECTIONS.includes(section)) setSection("overview");
+          }}
+          onCreateBlank={() => void handleCreateBlank()}
+          onToggleTheme={() => void toggleLightDark()}
+        />
 
         {/* Center Window Toolbar + Primary Content + Collapsible Inspector */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -501,12 +407,27 @@ export function App() {
             style={{ background: "var(--bg-toolbar)" }}
           >
             <div className="flex items-center gap-2.5">
-              <h1 className="text-[16px] font-semibold">{SECTION_TITLES[section]}</h1>
-              {activeFiling && section !== "ask" && section !== "library" && section !== "settings" && (
-                <span className="text-[14px]" style={{ color: "var(--text-tertiary)" }}>
-                  — {activeFiling.title}
-                </span>
+              {activeFiling && RETURN_SECTIONS.includes(section) && (
+                <>
+                  <button
+                    onClick={() => setSection("overview")}
+                    className="text-[16px] font-semibold hover:underline"
+                  >
+                    {activeFiling.title}
+                  </button>
+                  <span className="text-[15px]" style={{ color: "var(--text-tertiary)" }}>
+                    ›
+                  </span>
+                </>
               )}
+              <h1
+                className="text-[16px] font-semibold"
+                style={{
+                  color: RETURN_SECTIONS.includes(section) ? "var(--text-secondary)" : undefined,
+                }}
+              >
+                {SECTION_TITLES[section]}
+              </h1>
             </div>
 
             <div className="flex items-center gap-2">
@@ -538,12 +459,26 @@ export function App() {
           {/* Center + Right Inspector */}
           <div className="flex min-h-0 flex-1 overflow-hidden">
             <main className="min-w-0 flex-1 overflow-hidden">
+              {section === "home" && (
+                <HomeView
+                  firstName={demoMode ? "Alex" : firstName}
+                  demoMode={demoMode}
+                  filings={profileFilings}
+                  cards={cards}
+                  modelReady={modelReady}
+                  onOpenFiling={(id, next) => {
+                    setActiveFilingId(id);
+                    setSection(next);
+                  }}
+                  onNavigate={setSection}
+                  onCreateBlank={() => void handleCreateBlank()}
+                  onSwitchUser={(toDemo) => void handleSwitchUser(toDemo)}
+                />
+              )}
               {section === "overview" && (
                 <OverviewView
                   filing={activeFiling}
                   summary={summary}
-                  factCount={facts.length}
-                  decisions={decisions}
                   openQuestions={openQuestions}
                   priorYearRuns={priorYearRuns}
                   priorYearBusyStage={priorYearBusyStage}
@@ -551,8 +486,6 @@ export function App() {
                   onAttachRequiredDoc={(key, file) => void handleAttachRequiredDoc(key, file)}
                   onNavigate={setSection}
                   onSelectForm={setSelectedFormId}
-                  onCreateBlank={() => void handleCreateBlank()}
-                  onCreateSample={() => void handleCreateSample()}
                 />
               )}
               {section === "chat" && activeFiling && (
@@ -564,6 +497,8 @@ export function App() {
                   summary={summary}
                   cadeModel={cadeModel}
                   judgeModel={judgeModel}
+                  modelReady={modelReady}
+                  onOpenSettings={() => setSection("settings")}
                   onPlanChanged={setPlan}
                   onStateMutated={() => refreshFilingState(activeFiling)}
                 />
@@ -577,6 +512,8 @@ export function App() {
                   summary={summary}
                   cadeModel={cadeModel}
                   judgeModel={judgeModel}
+                  modelReady={modelReady}
+                  onOpenSettings={() => setSection("settings")}
                   onPlanChanged={setPlan}
                   onStateMutated={() => refreshFilingState(activeFiling)}
                 />
@@ -626,10 +563,9 @@ export function App() {
                   kernel={kernel}
                   corpusStatus={corpusStatus}
                   settings={settings}
-                  onSaveSettings={async (next) => {
-                    await store.saveSettings(next);
-                    setSettings(next);
-                  }}
+                  onSaveSettings={saveSettings}
+                  onLibrariesChanged={refreshCorpusStatus}
+                  onKeysChanged={() => setKeysVersion((v) => v + 1)}
                 />
               )}
             </main>
@@ -657,35 +593,16 @@ export function App() {
         </div>
       </div>
 
-      {/* Native Bottom Status Bar */}
-      <footer
-        className="desktop-chrome flex h-7 shrink-0 items-center justify-between border-t px-3.5 text-[12px]"
-        style={{ background: "var(--bg-toolbar)", color: "var(--text-tertiary)" }}
-      >
-        <div className="flex items-center gap-3.5">
-          <span className="flex items-center gap-1.5">
-            <span
-              className="inline-block h-2 w-2 rounded-full"
-              style={{ background: "var(--positive-fg)" }}
-            />
-            <span>Protected Engine Worker</span>
-            {summary && <span className="tabular-nums font-mono">({summary.elapsedMs} ms)</span>}
-          </span>
-          {corpusStatus?.corpusExists && (
-            <span className="border-l pl-3.5">
-              Corpus: {corpusStatus.corpusDocCount} docs · {corpusStatus.corpusSizeMb} MB
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-3.5 font-mono text-[12px]">
-          <span>
-            {settings.provider}/{settings.model}
-          </span>
-          <span className="border-l pl-3.5">
-            {kernel.mode === "tauri" ? "Local Single-User" : "Preview"}
-          </span>
-        </div>
-      </footer>
+      <StatusBar
+        kernel={kernel}
+        summary={summary}
+        corpusStatus={corpusStatus}
+        settings={settings}
+        modelReady={modelReady}
+        onSaveSettings={saveSettings}
+        onLibrariesChanged={refreshCorpusStatus}
+        onOpenSettings={() => setSection("settings")}
+      />
 
       <CommandPalette
         open={paletteOpen}

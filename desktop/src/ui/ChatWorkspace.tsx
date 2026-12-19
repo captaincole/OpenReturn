@@ -7,7 +7,7 @@ import { ThreadMemoryStore, type PlanItem } from "../core/memory";
 import { rasterizePdfInWebView } from "../core/pdfRasterizer";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { DesktopKernel } from "../kernel/types";
-import { formatMoney } from "./format";
+import { DeductionsStrip } from "./DeductionsStrip";
 import { IconUpload } from "./Icons";
 
 interface DisplayMsg {
@@ -33,6 +33,9 @@ export function ChatWorkspace(props: {
   summary: EngineEvaluationSummary | null;
   cadeModel: ModelConfig;
   judgeModel: ModelConfig;
+  /** False when the chosen provider has no key or address yet. */
+  modelReady: boolean;
+  onOpenSettings: () => void;
   onPlanChanged: (plan: PlanItem[]) => void;
   onStateMutated: () => Promise<EngineEvaluationSummary | null>;
 }) {
@@ -44,6 +47,8 @@ export function ChatWorkspace(props: {
     summary,
     cadeModel,
     judgeModel,
+    modelReady,
+    onOpenSettings,
     onPlanChanged,
     onStateMutated,
   } = props;
@@ -214,9 +219,6 @@ export function ChatWorkspace(props: {
     }
   }
 
-  const fedDed = summary?.deductions.comparison.federal;
-  const caDed = summary?.deductions.comparison.ca;
-
   return (
     <div
       className="relative flex h-full flex-col overflow-hidden"
@@ -246,54 +248,20 @@ export function ChatWorkspace(props: {
         </div>
       )}
 
-      {/* Deductions conversation top comparison strip */}
-      {conversation === "deductions" && summary && (
-        <div className="border-b px-6 py-4" style={{ background: "var(--bg-inspector)" }}>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-6 text-[14px]">
-              <div>
-                <span style={{ color: "var(--text-tertiary)" }}>Federal: </span>
-                <span className="font-semibold uppercase" style={{ color: "var(--accent-fg)" }}>
-                  {fedDed?.recommendation ?? "pending"}
-                </span>
-                <span className="tabular-nums ml-2" style={{ color: "var(--text-secondary)" }}>
-                  Std {formatMoney(fedDed?.standard)} vs Item {formatMoney(fedDed?.itemized)}
-                </span>
-              </div>
-              <div>
-                <span style={{ color: "var(--text-tertiary)" }}>California: </span>
-                <span className="font-semibold uppercase" style={{ color: "var(--accent-fg)" }}>
-                  {caDed?.recommendation ?? "pending"}
-                </span>
-                <span className="tabular-nums ml-2" style={{ color: "var(--text-secondary)" }}>
-                  Std {formatMoney(caDed?.standard)} vs Item {formatMoney(caDed?.itemized)}
-                </span>
-              </div>
-            </div>
-            <div className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
-              Next step:{" "}
-              <span className="font-mono font-medium" style={{ color: "var(--text-primary)" }}>
-                {summary.deductions.next.step}
-              </span>
-            </div>
-          </div>
+      {conversation === "deductions" && summary && <DeductionsStrip deductions={summary.deductions} />}
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {summary.deductions.items.map((item) => (
-              <span
-                key={item.id}
-                className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-[13px]"
-                style={{ background: "var(--bg-canvas)", color: "var(--text-secondary)" }}
-              >
-                <span>{item.title}</span>
-                {item.amount != null && (
-                  <span className="tabular-nums font-semibold" style={{ color: "var(--text-primary)" }}>
-                    {formatMoney(item.amount)}
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
+      {!modelReady && (
+        <div
+          className="flex items-center justify-between gap-4 border-b px-6 py-2.5 text-[13.5px]"
+          style={{ background: "var(--warning-bg)" }}
+        >
+          <span>
+            No model is connected, so Cade cannot answer. Everything recorded for this return is
+            still here.
+          </span>
+          <button onClick={onOpenSettings} className="desktop-btn h-8 shrink-0 px-3 text-[12.5px]">
+            Connect a model
+          </button>
         </div>
       )}
 
@@ -304,8 +272,8 @@ export function ChatWorkspace(props: {
             <div className="rounded-2xl border p-6" style={{ background: "var(--bg-panel)" }}>
               <div className="text-[17px] font-semibold">
                 {conversation === "deductions"
-                  ? "Deductions Review with Cade"
-                  : `Cade CPA — ${filing.title}`}
+                  ? `Deductions for ${filing.title}`
+                  : `Cade, your CPA for ${filing.title}`}
               </div>
               <p className="mt-1.5 text-[14.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                 {conversation === "deductions"

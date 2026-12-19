@@ -42,14 +42,15 @@ export function CommandPalette(props: {
 
   const q = query.trim().toLowerCase();
   const allNavCommands: Array<{ id: NavSection; label: string; shortcut: string }> = [
-    { id: "overview", label: "Overview — Tax Picture & Readiness", shortcut: "⌘1" },
-    { id: "chat", label: "Cade CPA — Return Conversation", shortcut: "⌘2" },
-    { id: "deductions", label: "Deductions — Standard vs Itemized", shortcut: "⌘3" },
-    { id: "forms", label: "Forms & PDFs — Evaluated Forms", shortcut: "⌘4" },
-    { id: "ledger", label: "Ledger — Facts, Decisions, Questions, Docs", shortcut: "⌘5" },
-    { id: "ask", label: "Ask The Tax Code — Multi-turn Research", shortcut: "⌘6" },
-    { id: "library", label: "Reference Library & Statute Browser", shortcut: "⌘7" },
-    { id: "settings", label: "Settings — Models & OS Keychain", shortcut: "⌘," },
+    { id: "home", label: "Home: your returns", shortcut: "⌘1" },
+    { id: "overview", label: "Summary of this return", shortcut: "⌘2" },
+    { id: "chat", label: "Talk to Cade about this return", shortcut: "⌘3" },
+    { id: "deductions", label: "Deductions: standard or itemized", shortcut: "⌘4" },
+    { id: "forms", label: "Forms & PDFs", shortcut: "⌘5" },
+    { id: "ledger", label: "Ledger: facts, decisions, questions, documents", shortcut: "⌘6" },
+    { id: "ask", label: "Ask the Tax Code", shortcut: "⌘7" },
+    { id: "library", label: "Reference Library and the law", shortcut: "⌘8" },
+    { id: "settings", label: "Settings: models, keys, libraries", shortcut: "⌘," },
   ];
   const navCommands = allNavCommands.filter((c) => !q || c.label.toLowerCase().includes(q));
 

@@ -27,6 +27,17 @@ export interface FilingRecord {
   title: string;
   status: string;
   createdAt: string;
+  /** A return of the demo user (the made-up taxpayer), never the person's own. */
+  demo: boolean;
+}
+
+/* The demo user's returns are told apart by their owner's email. */
+const DEMO_EMAIL_DOMAIN = "@demo.desktop.local";
+const DEMO_RETURN_TITLE = "Alex Morales";
+
+/** Rows seeded before the demo user existed carry the old "(Sample)" title. */
+function isDemoOwner(email: string, title: string): boolean {
+  return email.endsWith(DEMO_EMAIL_DOMAIN) || title.endsWith("(Sample)");
 }
 
 export interface StoredDecisionRow extends AIDecisionRow {
@@ -124,12 +135,23 @@ export interface PriorYearRunRecord {
   durationMs: number;
 }
 
+export type ReasoningEffort = "" | "low" | "medium" | "high";
+
 export interface DesktopSettings {
   provider: ProviderId;
   model: string;
   judgeProvider: ProviderId;
   judgeModel: string;
+  /** An Ollama server, on this computer or on the network. Ends in /v1. */
   ollamaUrl: string;
+  /** Any other server that speaks the OpenAI chat completions API. Ends in /v1. */
+  customUrl: string;
+  /** Sent as `reasoning_effort` to Ollama and custom servers; "" sends nothing. */
+  reasoningEffort: ReasoningEffort;
+  /** Search the federal law library when a question asks for the statute. */
+  lawFederalOn: boolean;
+  /** Search California's law library when a question asks for the statute. */
+  lawCaOn: boolean;
   theme: "light" | "dark" | "system";
   /** The startup key screen was completed. */
   setupDone: boolean;
@@ -141,6 +163,10 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   judgeProvider: "anthropic",
   judgeModel: "claude-haiku-4-5",
   ollamaUrl: "http://127.0.0.1:11434/v1",
+  customUrl: "",
+  reasoningEffort: "",
+  lawFederalOn: true,
+  lawCaOn: true,
   theme: "system",
   setupDone: false,
 };
@@ -186,7 +212,7 @@ export class FilingStore {
 
   async listFilings(): Promise<FilingRecord[]> {
     const rows = await this.kernel.db.query(
-      `SELECT f.id, f.tax_year, f.status, f.created_at, u.id AS user_id, u.display_name
+      `SELECT f.id, f.tax_year, f.status, f.created_at, u.id AS user_id, u.display_name, u.email
        FROM filings f
        JOIN filing_members m ON m.filing_id = f.id AND m.role = 'owner' AND m.revoked_at IS NULL
        JOIN users u ON u.id = m.user_id
@@ -199,6 +225,7 @@ export class FilingStore {
       title: String(row.display_name ?? `${row.tax_year} Return`),
       status: String(row.status ?? "draft"),
       createdAt: String(row.created_at ?? ""),
+      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -206,16 +233,16 @@ export class FilingStore {
    * Cade keeps one owner filing per person per year, so each return on this computer has
    * its own local user: the sample return and the person's own return can sit side by side.
    */
-  async createFiling(taxYear: number, title: string): Promise<FilingRecord> {
+  async createFiling(taxYear: number, title: string, demo = false): Promise<FilingRecord> {
     const id = crypto.randomUUID();
     const ownerId = `local-${id}`;
     await this.kernel.db.execute(
       `INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`,
-      [ownerId, `${ownerId}@desktop.local`, title],
+      [ownerId, `${ownerId}${demo ? DEMO_EMAIL_DOMAIN : "@desktop.local"}`, title],
     );
     await createOwnerFiling({ filingId: id, userId: ownerId, taxYear });
     this.owners.set(id, ownerId);
-    return { id, ownerId, taxYear, title, status: "draft", createdAt: new Date().toISOString() };
+    return { id, ownerId, taxYear, title, status: "draft", createdAt: new Date().toISOString(), demo };
   }
 
   /* Cade's delete route: the blob folder, the SQL cascade, both conversation threads. */
@@ -230,7 +257,7 @@ export class FilingStore {
 
   /** Seeds the real Alex Morales 2025 golden scenario into app.db for immediate desktop exploration. */
   async seedAlexDemoFiling(): Promise<FilingRecord> {
-    const filing = await this.createFiling(2025, "Alex Morales (Sample)");
+    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, true);
     for (const fact of alexScenario.facts) {
       await this.recordFact(filing.id, filing.taxYear, {
         category: fact.category,
@@ -269,6 +296,7 @@ export class FilingStore {
       value: parseJsonSafe(row.fact_value, row.fact_value),
       sourceNote: String(row.source_note ?? ""),
       createdAt: String(row.created_at ?? ""),
+      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -314,6 +342,7 @@ export class FilingStore {
       value: parseJsonSafe(row.fact_value, row.fact_value),
       sourceNote: String(row.source_note ?? ""),
       createdAt: String(row.created_at ?? ""),
+      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -554,6 +583,7 @@ export class FilingStore {
       documentType: row.document_type == null ? null : String(row.document_type),
       status: String(row.status),
       createdAt: String(row.created_at ?? ""),
+      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -607,6 +637,7 @@ export class FilingStore {
       sizeBytes: Number(row.size_bytes ?? 0),
       mimeType: String(row.mime_type ?? "application/pdf"),
       createdAt: String(row.created_at ?? ""),
+      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -660,6 +691,7 @@ export class FilingStore {
       title: String(row.title),
       jurisdictions: jurisdictionsOf(row.last_log),
       createdAt: String(row.created_at ?? ""),
+      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -692,6 +724,7 @@ export class FilingStore {
       jurisdictions: jurisdictionsOf(row.log_json),
       durationMs: Number(row.duration_ms ?? 0),
       createdAt: String(row.created_at ?? ""),
+      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -924,33 +957,32 @@ export class FilingStore {
 
   async loadSettings(): Promise<DesktopSettings> {
     const rows = await this.kernel.db.query(`SELECT key, value FROM desktop_settings`);
-    const map = new Map(rows.map((r) => [String(r.key), String(r.value)]));
+    const saved = new Map(rows.map((r) => [String(r.key), String(r.value)]));
+    const text = <K extends keyof DesktopSettings>(key: K): DesktopSettings[K] =>
+      (saved.get(key) as DesktopSettings[K] | undefined) ?? DEFAULT_DESKTOP_SETTINGS[key];
+    const flag = (key: "lawFederalOn" | "lawCaOn" | "setupDone"): boolean =>
+      saved.has(key) ? saved.get(key) === "true" : DEFAULT_DESKTOP_SETTINGS[key];
     return {
-      provider: (map.get("provider") as ProviderId) ?? DEFAULT_DESKTOP_SETTINGS.provider,
-      model: map.get("model") ?? DEFAULT_DESKTOP_SETTINGS.model,
-      judgeProvider: (map.get("judgeProvider") as ProviderId) ?? DEFAULT_DESKTOP_SETTINGS.judgeProvider,
-      judgeModel: map.get("judgeModel") ?? DEFAULT_DESKTOP_SETTINGS.judgeModel,
-      ollamaUrl: map.get("ollamaUrl") ?? DEFAULT_DESKTOP_SETTINGS.ollamaUrl,
-      theme: (map.get("theme") as DesktopSettings["theme"]) ?? DEFAULT_DESKTOP_SETTINGS.theme,
-      setupDone: map.get("setupDone") === "true",
+      provider: text("provider"),
+      model: text("model"),
+      judgeProvider: text("judgeProvider"),
+      judgeModel: text("judgeModel"),
+      ollamaUrl: text("ollamaUrl"),
+      customUrl: text("customUrl"),
+      reasoningEffort: text("reasoningEffort"),
+      lawFederalOn: flag("lawFederalOn"),
+      lawCaOn: flag("lawCaOn"),
+      theme: text("theme"),
+      setupDone: flag("setupDone"),
     };
   }
 
   async saveSettings(settings: DesktopSettings): Promise<void> {
-    const entries: Array<[string, string]> = [
-      ["provider", settings.provider],
-      ["model", settings.model],
-      ["judgeProvider", settings.judgeProvider],
-      ["judgeModel", settings.judgeModel],
-      ["ollamaUrl", settings.ollamaUrl],
-      ["theme", settings.theme],
-      ["setupDone", String(settings.setupDone)],
-    ];
-    for (const [key, value] of entries) {
+    for (const [key, value] of Object.entries(settings)) {
       await this.kernel.db.execute(
         `INSERT INTO desktop_settings (key, value) VALUES (?, ?)
          ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
-        [key, value],
+        [key, String(value)],
       );
     }
   }

@@ -55,6 +55,24 @@ pub struct CorpusStatus {
     pub ca_law_exists: bool,
     pub ca_law_doc_count: i64,
     pub app_db_path: String,
+    pub libraries: Vec<LibraryStatus>,
+    /// True when the library files are the app's own (its data folder). False in a
+    /// development run, which reads the repository's files and must not change them.
+    pub managed: bool,
+}
+
+/// One library file: the reference corpus, or the law of one jurisdiction.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryStatus {
+    pub library: String,
+    pub path: String,
+    pub exists: bool,
+    pub doc_count: i64,
+    pub block_count: i64,
+    pub size_bytes: u64,
+    pub embedding_model: Option<String>,
+    pub last_ingested: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -560,6 +578,84 @@ pub fn read_document_source_file(
     })
 }
 
+fn read_text(path: &Path, sql: &str) -> Option<String> {
+    let conn = open_readonly(path).ok()?;
+    conn.query_row(sql, [], |row| row.get::<_, Option<String>>(0))
+        .ok()
+        .flatten()
+}
+
+fn library_status(state: &KernelState, library: &str) -> LibraryStatus {
+    let path = resolve_library_path(state, library);
+    let exists = path.exists();
+    LibraryStatus {
+        library: library.to_string(),
+        path: path.display().to_string(),
+        exists,
+        doc_count: if exists { count_table(&path, "ref_documents") } else { 0 },
+        block_count: if exists { count_table(&path, "ref_blocks") } else { 0 },
+        size_bytes: std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0),
+        embedding_model: read_text(
+            &path,
+            "SELECT value FROM ref_meta WHERE key = 'embedding_model'",
+        ),
+        last_ingested: read_text(&path, "SELECT max(ingested_at) FROM ref_documents"),
+    }
+}
+
+fn known_library(library: &str) -> Result<(), String> {
+    match library {
+        "corpus" | "law:federal" | "law:CA" => Ok(()),
+        other => Err(format!("Unknown library: {other}")),
+    }
+}
+
+fn require_managed(state: &KernelState) -> Result<(), String> {
+    if state.libraries_managed {
+        Ok(())
+    } else {
+        Err("This run reads the repository's library files. Change them with `npm run corpus`.".to_string())
+    }
+}
+
+/// Copies a library file the person chose into the app's data folder.
+#[tauri::command]
+pub fn corpus_install_library(
+    state: State<'_, KernelState>,
+    library: String,
+    source_path: String,
+) -> Result<(), String> {
+    known_library(&library)?;
+    require_managed(&state)?;
+    let source = PathBuf::from(&source_path);
+    let docs: i64 = open_readonly(&source)?
+        .query_row("SELECT count(*) FROM ref_documents", [], |row| row.get(0))
+        .map_err(|_| "That file is not an OpenReturn library (no ref_documents table).".to_string())?;
+    if docs == 0 {
+        return Err("That library file holds no documents.".to_string());
+    }
+    let target = resolve_library_path(&state, &library);
+    if let Some(parent) = target.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let partial = target.with_extension("db.partial");
+    std::fs::copy(&source, &partial).map_err(|e| e.to_string())?;
+    std::fs::rename(&partial, &target).map_err(|e| e.to_string())
+}
+
+/// Deletes a library file from the app's data folder.
+#[tauri::command]
+pub fn corpus_remove_library(state: State<'_, KernelState>, library: String) -> Result<(), String> {
+    known_library(&library)?;
+    require_managed(&state)?;
+    let target = resolve_library_path(&state, &library);
+    match std::fs::remove_file(&target) {
+        Ok(()) => Ok(()),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(err) => Err(err.to_string()),
+    }
+}
+
 fn resolve_library_path(state: &KernelState, library: &str) -> PathBuf {
     match library {
         "law:federal" => state.law_dir.join("federal.db"),
@@ -604,6 +700,11 @@ pub fn corpus_status(state: State<'_, KernelState>) -> CorpusStatus {
             0
         },
         app_db_path: state.app_db_path.display().to_string(),
+        libraries: ["corpus", "law:federal", "law:CA"]
+            .iter()
+            .map(|library| library_status(&state, library))
+            .collect(),
+        managed: state.libraries_managed,
     }
 }
 

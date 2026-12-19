@@ -70,6 +70,21 @@ export interface CorpusStatus {
   caLawExists: boolean;
   caLawDocCount: number;
   appDbPath: string;
+  /** One entry per library file. Missing from a kernel that has no library files. */
+  libraries?: LibraryStatus[];
+  /** True when the app owns the library files and may install or remove them. */
+  managed?: boolean;
+}
+
+export interface LibraryStatus {
+  library: CorpusLibrary;
+  path: string;
+  exists: boolean;
+  docCount: number;
+  blockCount: number;
+  sizeBytes: number;
+  embeddingModel: string | null;
+  lastIngested: string | null;
 }
 
 export interface LibraryDocument {
@@ -126,9 +141,13 @@ export interface CorpusAdapter {
     limit?: number,
   ): Promise<LibraryBlock[]>;
   getSource(docId: string, library?: CorpusLibrary): Promise<DocumentSourcePayload>;
+  /** Asks for a library file and copies it in. Resolves false when the person cancels. */
+  installLibrary?(library: CorpusLibrary): Promise<boolean>;
+  removeLibrary?(library: CorpusLibrary): Promise<void>;
 }
 
-export type ProviderId = "anthropic" | "openai" | "google" | "ollama";
+/** "custom" is any server that speaks the OpenAI chat completions API. */
+export type ProviderId = "anthropic" | "openai" | "google" | "ollama" | "custom";
 
 export interface LlmProxyRequest {
   provider: ProviderId;

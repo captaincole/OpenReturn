@@ -5,7 +5,7 @@
  */
 
 import { Channel, invoke } from "@tauri-apps/api/core";
-import { save } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import type {
   CorpusLibrary,
   CorpusSearchResponse,
@@ -131,6 +131,18 @@ export function createTauriKernel(): DesktopKernel {
           format: raw.format,
           bytes: Uint8Array.from(raw.bytes),
         };
+      },
+      async installLibrary(library: CorpusLibrary): Promise<boolean> {
+        const sourcePath = await open({
+          multiple: false,
+          filters: [{ name: "OpenReturn library", extensions: ["db"] }],
+        });
+        if (typeof sourcePath !== "string") return false;
+        await invoke("corpus_install_library", { library, sourcePath });
+        return true;
+      },
+      async removeLibrary(library: CorpusLibrary): Promise<void> {
+        await invoke("corpus_remove_library", { library });
       },
     },
 

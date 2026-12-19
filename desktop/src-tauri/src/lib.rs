@@ -16,6 +16,8 @@ pub struct KernelState {
     pub law_dir: PathBuf,
     pub sources_dir: PathBuf,
     pub blobs_dir: PathBuf,
+    /// The library files are the app's own, so the app may install and remove them.
+    pub libraries_managed: bool,
     pub http: reqwest::Client,
 }
 
@@ -73,7 +75,8 @@ pub fn run() {
                 .app_data_dir()
                 .unwrap_or_else(|_| std::env::temp_dir().join("openreturn-desktop"));
             let (app_db_path, corpus_db_path, law_dir, sources_dir, blobs_dir) =
-                resolve_data_paths(app_data);
+                resolve_data_paths(app_data.clone());
+            let libraries_managed = corpus_db_path.starts_with(&app_data);
             let _ = std::fs::create_dir_all(&blobs_dir);
 
             let conn = db::open_and_migrate(&app_db_path)
@@ -90,6 +93,7 @@ pub fn run() {
                 law_dir,
                 sources_dir,
                 blobs_dir,
+                libraries_managed,
                 http,
             });
             Ok(())
@@ -106,6 +110,8 @@ pub fn run() {
             corpus::corpus_get_sections,
             corpus::corpus_get_blocks,
             corpus::corpus_get_source,
+            corpus::corpus_install_library,
+            corpus::corpus_remove_library,
             keychain::keychain_has_key,
             keychain::keychain_set_key,
             keychain::keychain_delete_key,
