@@ -53,6 +53,16 @@ fn env_secret(provider: &str) -> Option<String> {
     }
 }
 
+/// `OPENRETURN_KEYCHAIN=off` keeps this run away from the system's key store: no read,
+/// so no password prompt. Keys then come from the environment only. A test run and a
+/// developer's run set it; an unsigned debug build gets a prompt on each Keychain read.
+fn keychain_is_off() -> bool {
+    std::env::var("OPENRETURN_KEYCHAIN").is_ok_and(|value| value.trim().eq_ignore_ascii_case("off"))
+}
+
+const KEYCHAIN_OFF: &str =
+    "This run does not use the system's key store (OPENRETURN_KEYCHAIN=off). Set the key in the environment.";
+
 /// Where this run takes a provider's key from: "environment", "keychain" or "none".
 pub fn key_source(provider: &str) -> Result<&'static str, String> {
     if env_secret(provider).is_some() {
@@ -64,6 +74,9 @@ pub fn key_source(provider: &str) -> Result<&'static str, String> {
 pub fn read_secret(provider: &str) -> Result<Option<String>, String> {
     if let Some(secret) = env_secret(provider) {
         return Ok(Some(secret));
+    }
+    if keychain_is_off() {
+        return Ok(None);
     }
     if let Ok(known) = cache().lock() {
         if let Some(secret) = known.get(provider) {
@@ -97,6 +110,9 @@ pub fn keychain_set_key(provider: String, api_key: String) -> Result<(), String>
     if trimmed.is_empty() {
         return keychain_delete_key(provider);
     }
+    if keychain_is_off() {
+        return Err(KEYCHAIN_OFF.to_string());
+    }
     let entry = entry_for(&provider)?;
     entry.set_password(trimmed).map_err(|e| e.to_string())?;
     remember(&provider, Some(trimmed.to_string()));
@@ -105,6 +121,9 @@ pub fn keychain_set_key(provider: String, api_key: String) -> Result<(), String>
 
 #[tauri::command]
 pub fn keychain_delete_key(provider: String) -> Result<(), String> {
+    if keychain_is_off() {
+        return Err(KEYCHAIN_OFF.to_string());
+    }
     let entry = entry_for(&provider)?;
     match entry.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => {

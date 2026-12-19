@@ -7,6 +7,7 @@
  */
 
 import { z } from "zod";
+import { askForTool, isForcedToolRefusal, refusesForcedToolUse, rememberForcedToolRefusal } from "./forcedToolUse";
 import type { LlmTransport, ProviderId } from "../kernel/types";
 import { zodToParameters, type ToolJsonSchema } from "./tools";
 
@@ -60,6 +61,8 @@ export interface LlmMessage {
 export interface LlmTurnResult {
   text: string;
   toolCalls: LlmToolCall[];
+  /** Why the model stopped, in the provider's word ("end_turn", "max_tokens", "refusal"), when it says. */
+  stopReason?: string;
 }
 
 export type StreamEvent =
@@ -104,6 +107,8 @@ function toAnthropicMessages(messages: LlmMessage[]): unknown[] {
               media_type: "application/pdf",
               data: msg.attachment.base64Pages[0],
             },
+            /* A later question about the same file reads it from the provider's cache. */
+            cache_control: { type: "ephemeral" },
           });
         } else {
           for (const page of msg.attachment.base64Pages) {
@@ -196,7 +201,13 @@ export async function streamModelTurn(args: {
   signal?: AbortSignal;
 }): Promise<LlmTurnResult> {
   const { transport, config, system, messages, tools, requiredTool, onEvent, signal } = args;
-  const maxTokens = config.maxOutputTokens ?? 4096;
+  /*
+   * The newer Claude models think before they answer, and the thinking counts toward this
+   * limit. With 4096 a hard question used the whole limit on thinking and the answer came
+   * back empty. A local server keeps the small default: its models have small limits.
+   */
+  const defaultMaxTokens = config.provider === "anthropic" ? 16000 : 4096;
+  const maxTokens = config.maxOutputTokens ?? defaultMaxTokens;
 
   if (config.provider === "anthropic") {
     return streamAnthropic({
@@ -261,6 +272,7 @@ async function streamAnthropic(args: {
   const activeTools = new Map<number, { id: string; name: string; json: string }>();
   let lineBuffer = "";
   let streamError: string | null = null;
+  let stopReason: string | undefined;
 
   await args.transport.streamRequest(
     {
@@ -321,6 +333,12 @@ async function streamAnthropic(args: {
               args.onEvent?.({ type: "tool-call", toolCall });
               activeTools.delete(Number(parsed.index));
             }
+          } else if (type === "message_delta") {
+            const delta = parsed.delta as Record<string, unknown> | undefined;
+            if (typeof delta?.stop_reason === "string") stopReason = delta.stop_reason;
+          } else if (type === "error") {
+            const problem = parsed.error as Record<string, unknown> | undefined;
+            streamError = `The provider stopped the answer: ${String(problem?.message ?? problem?.type ?? "unknown error")}`;
           }
         } catch {
           /* Ignore keep-alive or malformed partial SSE comments */
@@ -331,7 +349,7 @@ async function streamAnthropic(args: {
   );
 
   if (streamError) throw new Error(streamError);
-  return { text, toolCalls };
+  return { text, toolCalls, stopReason };
 }
 
 async function streamOpenAiCompatible(args: {
@@ -446,6 +464,8 @@ async function streamOpenAiCompatible(args: {
   return { text, toolCalls };
 }
 
+const STRUCTURED_TOOL = "structured_output";
+
 /**
  * Replaces Canon's judge.ts (`agent.generate(..., { structuredOutput })`):
  * One no-tool structured JSON call validated strictly by Zod.
@@ -461,32 +481,44 @@ export async function generateStructured<S extends z.ZodType>(args: {
   const schemaJson = zodToParameters(args.schema);
 
   if (args.config.provider === "anthropic") {
-    const res = await args.transport.jsonRequest(
-      {
-        provider: "anthropic",
-        url: defaultEndpoint(args.config),
-        headers: {
-          "content-type": "application/json",
-          "anthropic-version": "2023-06-01",
+    const model = args.config.model;
+    const send = (forced: boolean) =>
+      args.transport.jsonRequest(
+        {
+          provider: "anthropic",
+          url: defaultEndpoint(args.config),
+          headers: {
+            "content-type": "application/json",
+            "anthropic-version": "2023-06-01",
+          },
+          body: JSON.stringify({
+            model,
+            max_tokens: args.config.maxOutputTokens ?? 2048,
+            system: args.system,
+            messages: [
+              {
+                role: "user",
+                content: forced ? args.prompt : `${args.prompt}\n\n${askForTool(STRUCTURED_TOOL)}`,
+              },
+            ],
+            tools: [
+              {
+                name: STRUCTURED_TOOL,
+                description: "Return the structured JSON response matching the schema.",
+                input_schema: schemaJson,
+              },
+            ],
+            ...(forced ? { tool_choice: { type: "tool", name: STRUCTURED_TOOL } } : {}),
+          }),
+          keychainProvider: "anthropic",
         },
-        body: JSON.stringify({
-          model: args.config.model,
-          max_tokens: args.config.maxOutputTokens ?? 2048,
-          system: args.system,
-          messages: [{ role: "user", content: args.prompt }],
-          tools: [
-            {
-              name: "structured_output",
-              description: "Return the structured JSON response matching the schema.",
-              input_schema: schemaJson,
-            },
-          ],
-          tool_choice: { type: "tool", name: "structured_output" },
-        }),
-        keychainProvider: "anthropic",
-      },
-      args.signal,
-    );
+        args.signal,
+      );
+    /* Forced where the model allows it; a model that refuses is asked in words. */
+    const firstTry = await send(!refusesForcedToolUse(model));
+    const refused = firstTry.status === 400 && isForcedToolRefusal(firstTry.body);
+    if (refused) rememberForcedToolRefusal(model);
+    const res = refused ? await send(false) : firstTry;
     if (res.status < 200 || res.status >= 300) {
       throw new Error(`Anthropic judge failed (${res.status}): ${res.body.slice(0, 300)}`);
     }

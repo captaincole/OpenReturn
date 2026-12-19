@@ -51,6 +51,7 @@ export function CommandPalette(props: {
     { id: "ask", label: "Ask the Tax Code", shortcut: "⌘7" },
     { id: "library", label: "Reference Library and the law", shortcut: "⌘8" },
     { id: "documents", label: "Documents: your W-2s, 1099s and other files", shortcut: "⌘9" },
+    { id: "analyze", label: "Analyze a Return: read a filed return and ask Cade about it", shortcut: "⌘0" },
     { id: "settings", label: "Settings: models, keys, libraries", shortcut: "⌘," },
   ];
   const navCommands = allNavCommands.filter((c) => !q || c.label.toLowerCase().includes(q));

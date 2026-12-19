@@ -8,6 +8,7 @@
  * `resolvePriorYearFacts` & `priorYearWorkpaper` consume automatically.
  */
 
+import { loadPdfjs, pageTextItems } from "./pdfjs";
 import { PRIOR_YEAR_RETURN_CATEGORY, PRIOR_YEAR_RETURN_KEYS } from "@openreturn/engine/facts";
 import { z } from "zod";
 import type { DesktopKernel } from "../kernel/types";
@@ -164,16 +165,14 @@ export interface PriorYearIngestResult {
 
 /** Extracts text page-by-page using pdfjs-dist right inside the WebView (zero C++). */
 async function extractPdfPageTexts(pdfBytes: Uint8Array): Promise<string[]> {
-  const pdfjs = await import("pdfjs-dist");
+  const pdfjs = await loadPdfjs();
   const doc = await pdfjs.getDocument({ data: pdfBytes.slice() }).promise;
   const pages: string[] = [];
   const limit = Math.min(doc.numPages, 80);
 
   for (let p = 1; p <= limit; p += 1) {
     const page = await doc.getPage(p);
-    const content = await page.getTextContent();
-    const text = content.items
-      .map((item) => ("str" in item ? item.str : ""))
+    const text = (await pageTextItems(page))
       .join(" ")
       .replace(/\s+/g, " ")
       .trim();
@@ -186,6 +185,17 @@ async function extractPdfPageTexts(pdfBytes: Uint8Array): Promise<string[]> {
 }
 
 export type PriorYearExtract = z.infer<typeof priorYearExtractSchema>;
+
+/*
+ * A model often writes null for a line the return does not show. In this reading a line
+ * that is not shown is left out, so a null means the same and is dropped before the check.
+ */
+function withoutNulls(value: unknown): unknown {
+  if (Array.isArray(value)) return value.filter((item) => item !== null).map(withoutNulls);
+  if (value === null || typeof value !== "object") return value;
+  const kept = Object.entries(value).filter(([, item]) => item !== null);
+  return Object.fromEntries(kept.map(([key, item]) => [key, withoutNulls(item)]));
+}
 
 const EXTRACTOR_RULES = [
   "You are OpenReturn's prior-year tax return extractor.",
@@ -220,7 +230,7 @@ async function extractFromScan(args: {
       parameters: zodToParameters(priorYearExtractSchema),
     },
   });
-  return priorYearExtractSchema.parse(raw);
+  return priorYearExtractSchema.parse(withoutNulls(raw));
 }
 
 /** The model step: the lines of last year's return, from the text of its pages. */

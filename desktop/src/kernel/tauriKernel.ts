@@ -13,6 +13,7 @@ import type {
   DesktopKernel,
   DocumentSourcePayload,
   KeySource,
+  PickedFiles,
   LibraryBlock,
   LibraryDocument,
   LibrarySection,
@@ -80,6 +81,21 @@ export function createTauriKernel(): DesktopKernel {
         if (!target) return null;
         await invoke("write_export_file", { path: target, bytes: Array.from(bytes) });
         return target;
+      },
+      async pickFiles(choice: { folder: boolean; extensions: string[] }): Promise<PickedFiles | null> {
+        const chosen = choice.folder
+          ? await open({ directory: true, multiple: false })
+          : await open({ multiple: true, filters: [{ name: "Documents", extensions: choice.extensions }] });
+        if (chosen === null) return null;
+        const paths = typeof chosen === "string" ? [chosen] : chosen;
+        const read = await invoke<{ files: { name: string; bytes: number[] }[]; skipped: number }>(
+          "read_picked_files",
+          { paths, extensions: choice.extensions },
+        );
+        return {
+          files: read.files.map((file) => ({ name: file.name, bytes: Uint8Array.from(file.bytes) })),
+          skipped: read.skipped,
+        };
       },
     },
 
@@ -153,12 +169,22 @@ export function createTauriKernel(): DesktopKernel {
         onChunk: (event: LlmStreamChunk) => void,
         signal?: AbortSignal,
       ): Promise<void> {
+        /*
+         * The command returns when Rust has sent the last chunk, and the chunks reach the
+         * page on a channel of their own, some of them after that return. So the request
+         * is over when the channel delivers its last message ("done" or "error"), not
+         * when the command returns: a caller that stopped at the return lost the end of
+         * a long answer.
+         */
         const channel = new Channel<LlmStreamChunk>();
-        channel.onmessage = (event) => {
-          if (signal?.aborted) return;
-          onChunk(event);
-        };
+        const lastChunkArrived = new Promise<void>((resolve) => {
+          channel.onmessage = (event) => {
+            if (!signal?.aborted) onChunk(event);
+            if (event.type === "done" || event.type === "error") resolve();
+          };
+        });
         await invoke("llm_stream_request", { request, onEvent: channel });
+        await lastChunkArrived;
       },
       async jsonRequest(request: LlmProxyRequest): Promise<{ status: number; body: string }> {
         return invoke<{ status: number; body: string }>("llm_json_request", { request });

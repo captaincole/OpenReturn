@@ -7,6 +7,8 @@ import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { NavSection } from "./App";
 import { formatMoney } from "./format";
 import { IconAsk, IconLibrary } from "./Icons";
+import type { TaxPictureData } from "../core/lastYearPicture";
+import { TaxPictureView } from "./TaxPictureView";
 
 const HEADING = "text-[12.5px] font-semibold uppercase tracking-wider";
 
@@ -118,6 +120,8 @@ export function HomeView(props: {
   demoMode: boolean;
   filings: FilingRecord[];
   cards: Record<string, EngineEvaluationSummary>;
+  /** Last year's return as charts; null until a return has last year's facts. */
+  lastYearPicture: TaxPictureData | null;
   documentCount: number;
   modelReady: boolean;
   onOpenFiling: (filingId: string, section: NavSection) => void;
@@ -211,29 +215,23 @@ export function HomeView(props: {
 
         <section>
           <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
-            Last year
+            {props.lastYearPicture ? `Your ${props.lastYearPicture.year} tax and money picture` : "Last year"}
           </h2>
-          {lastYear ? (
-            <div className="grid grid-cols-3 gap-4 rounded-2xl border p-5" style={{ background: "var(--bg-panel)" }}>
+          {props.lastYearPicture ? (
+            <TaxPictureView data={props.lastYearPicture} />
+          ) : lastYear ? (
+            <div className="grid grid-cols-2 gap-4 rounded-2xl border p-5" style={{ background: "var(--bg-panel)" }}>
               <Amount label="Federal AGI" value={lastYear.headline.federalAgi} />
               <Amount label="Federal tax" value={lastYear.headline.federalTotalTax} />
-              <div>
-                <div className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
-                  Carried into this year
-                </div>
-                <div className="mt-0.5 text-[20px] font-semibold tracking-tight">
-                  {lastYear.derivedFacts.length} items
-                </div>
-              </div>
             </div>
           ) : (
             <div
               className="rounded-2xl border border-dashed p-5 text-[14px] leading-relaxed"
               style={{ color: "var(--text-secondary)" }}
             >
-              Nothing from last year yet. Open a return and add last year&apos;s return PDF on its
-              Summary: OpenReturn then shows last year&apos;s income and tax here, and carries
-              losses and payments into this year.
+              Nothing from last year yet. Add last year&apos;s filed return in Documents:
+              OpenReturn then shows last year&apos;s income, tax rate and payments here. A
+              return for this year can take its losses and payments.
             </div>
           )}
         </section>

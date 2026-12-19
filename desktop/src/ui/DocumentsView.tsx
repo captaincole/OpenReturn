@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { analyzeDocument, recordReadingsInFiling } from "../core/documentAnalysis";
 import {
   isReadableFile,
+  READABLE_EXTENSIONS,
   readingTitle,
   readingsToUse,
   yearsOf,
@@ -73,9 +74,15 @@ function statusOf(document: ShelfDocument, readings: ShelfReading[]): { text: st
   return { text: "Read in part", color: "var(--warning-fg)" };
 }
 
+function factsText(count: number): string {
+  return count === 1 ? "1 fact" : `${count} facts`;
+}
+
 function DocumentRow(props: {
   document: ShelfDocument;
   readings: ShelfReading[];
+  /** The facts, in all returns, that came from this document. */
+  factCount: number;
   canAnalyze: boolean;
   onAnalyze: () => void;
   onRemove: () => void;
@@ -107,7 +114,13 @@ function DocumentRow(props: {
           <button
             onClick={props.onAnalyze}
             disabled={!props.canAnalyze || busy}
-            title={props.canAnalyze ? undefined : "Connect a model to analyze documents."}
+            title={
+              !props.canAnalyze
+                ? "Connect a model to analyze documents."
+                : props.factCount > 0
+                  ? `A new reading replaces this one and the ${factsText(props.factCount)} it added to a return.`
+                  : undefined
+            }
             className="desktop-btn h-8 px-2.5 text-[12.5px]"
           >
             {document.status === "new" ? "Analyze" : "Analyze again"}
@@ -115,7 +128,7 @@ function DocumentRow(props: {
           {confirmRemove ? (
             <>
               <button onClick={props.onRemove} className="desktop-btn h-8 px-2.5 text-[12.5px]" style={{ color: "var(--danger-fg)" }}>
-                Remove the file
+                {props.factCount > 0 ? `Remove the file and its ${factsText(props.factCount)}` : "Remove the file"}
               </button>
               <button onClick={() => setConfirmRemove(false)} className="desktop-btn h-8 px-2.5 text-[12.5px]">
                 Keep
@@ -179,6 +192,7 @@ export function DocumentsView(props: {
   const [documents, setDocuments] = useState<ShelfDocument[]>([]);
   const [readings, setReadings] = useState<ShelfReading[]>([]);
   const [usesByFiling, setUsesByFiling] = useState<Record<string, ShelfUse[]>>({});
+  const [factCounts, setFactCounts] = useState<Map<string, number>>(new Map());
   const [notice, setNotice] = useState<string | null>(null);
   const [working, setWorking] = useState<string | null>(null);
   const [steps, setSteps] = useState<string[]>([]);
@@ -196,6 +210,7 @@ export function DocumentsView(props: {
     setDocuments(docs);
     setReadings(reads);
     setUsesByFiling(Object.fromEntries(usePairs));
+    setFactCounts(await shelf.factCounts());
   }
 
   useEffect(() => {
@@ -241,9 +256,30 @@ export function DocumentsView(props: {
     props.onChanged();
   }
 
-  async function addFiles(files: File[]) {
+  /*
+   * The computer's own file dialog, where the kernel has one. A file input needs the web
+   * view to open the dialog, and the e2e test plugin takes that handler away.
+   */
+  async function pick(folder: boolean) {
+    const pickFiles = kernel.blobs.pickFiles;
+    if (!pickFiles) {
+      (folder ? folderInput : fileInput).current?.click();
+      return;
+    }
+    try {
+      const picked = await pickFiles({ folder, extensions: READABLE_EXTENSIONS });
+      if (picked === null) return;
+      const files = picked.files.map((file) => new File([file.bytes as BlobPart], file.name));
+      await addFiles(files, picked.skipped);
+    } catch (err) {
+      setWorking(null);
+      setNotice(`The files were not added: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function addFiles(files: File[], alreadySkipped = 0) {
     const readable = files.filter((file) => isReadableFile(file.name));
-    const skipped = files.length - readable.length;
+    const skipped = alreadySkipped + files.length - readable.length;
     const added: ShelfDocument[] = [];
     let duplicates = 0;
     for (const [index, file] of readable.entries()) {
@@ -332,10 +368,10 @@ export function DocumentsView(props: {
             readings of its tax year.
           </p>
           <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-            <button onClick={() => folderInput.current?.click()} className="desktop-btn desktop-btn-primary">
+            <button onClick={() => void pick(true)} className="desktop-btn desktop-btn-primary">
               Add a folder
             </button>
-            <button onClick={() => fileInput.current?.click()} className="desktop-btn">
+            <button onClick={() => void pick(false)} className="desktop-btn">
               Add files
             </button>
             <span className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
@@ -448,6 +484,7 @@ export function DocumentsView(props: {
                   key={document.id}
                   document={document}
                   readings={readingsByDocument.get(document.id) ?? []}
+                  factCount={factCounts.get(document.id) ?? 0}
                   canAnalyze={modelReady && working === null}
                   onAnalyze={() => void analyzeAll([document])}
                   onRemove={() => void shelf.remove(document).then(refresh).then(() => props.onChanged())}

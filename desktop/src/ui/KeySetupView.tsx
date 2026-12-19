@@ -13,7 +13,7 @@ const CHOICES: Array<{ id: ProviderId; label: string; model: string; judgeModel:
   {
     id: "anthropic",
     label: "Anthropic",
-    model: "claude-sonnet-5-5",
+    model: "claude-haiku-5-5",
     judgeModel: "claude-haiku-5-5",
     hint: "An API key from console.anthropic.com (starts with sk-ant-).",
   },

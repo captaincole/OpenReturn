@@ -13,6 +13,7 @@ import { documentReaders, readerInstructions } from "./cade";
 import { attachmentFor } from "./documentAttachment";
 import {
   FILED_RETURN_READER,
+  withoutPagesOfFiledReturn,
   type DocumentShelf,
   type NewReading,
   type ShelfDocument,
@@ -190,9 +191,13 @@ export async function analyzeDocument(args: {
         problem: "No tax form was found in this file.",
       });
     }
-    for (const [index, form] of sorted.forms.entries()) {
+    const forms = withoutPagesOfFiledReturn(
+      sorted.forms,
+      readers.map((reader) => reader.name),
+    );
+    for (const [index, form] of forms.entries()) {
       const name = form.issuer ? `${form.label} from ${form.issuer}` : form.label;
-      stage(`Reading form ${index + 1} of ${sorted.forms.length}: ${name}`);
+      stage(`Reading form ${index + 1} of ${forms.length}: ${name}`);
       if (form.reader === FILED_RETURN_READER) {
         readings.push(await readFiledReturn({ kernel, model, document, bytes, attachment, form, onStage: stage }));
         continue;
@@ -213,6 +218,39 @@ export async function analyzeDocument(args: {
     }
     stage("Saving the reading");
     await shelf.replaceReadings(document.id, readings);
+  } catch (err) {
+    await shelf.setStatus(document.id, "failed", problemOf(err));
+  }
+}
+
+/**
+ * Reads a file as one filed return, with no sorting step first: the person said what
+ * the file is. Used by "Analyze a Return".
+ */
+export async function analyzeAsFiledReturn(args: {
+  kernel: DesktopKernel;
+  shelf: DocumentShelf;
+  model: ModelConfig;
+  document: ShelfDocument;
+  onStage?: (stage: string) => void;
+}): Promise<void> {
+  const { kernel, shelf, model, document } = args;
+  const stage = args.onStage ?? (() => undefined);
+  await shelf.setStatus(document.id, "reading", null);
+  stage("Opening the file");
+  try {
+    const bytes = await shelf.readBytes(document);
+    const attachment = await attachmentFor({
+      bytes,
+      filename: document.filename,
+      mimeType: document.mimeType,
+      provider: model.provider,
+      maxPages: MAX_PAGES,
+    });
+    const form = { reader: FILED_RETURN_READER, label: "Filed tax return", issuer: "", taxYear: null };
+    const reading = await readFiledReturn({ kernel, model, document, bytes, attachment, form, onStage: stage });
+    stage("Saving the reading");
+    await shelf.replaceReadings(document.id, [reading]);
   } catch (err) {
     await shelf.setStatus(document.id, "failed", problemOf(err));
   }
@@ -239,7 +277,22 @@ export async function recordReadingsInFiling(args: {
   const userId = await store.owner(filing.id);
   const result: UseResult = { recorded: [], failed: [] };
 
+  /*
+   * A reader's own code writes the facts, so the facts of one reading are the facts that
+   * exist after its run and did not exist before it. Each is linked to its document.
+   */
+  const factIds = async () => new Set((await store.listFacts(filing.id)).map((fact) => fact.id));
+  const linkNewFacts = async (reading: ShelfReading, before: Set<string>) => {
+    const after = await factIds();
+    await shelf.linkFacts(
+      reading,
+      filing.id,
+      [...after].filter((id) => !before.has(id)),
+    );
+  };
+
   for (const reading of args.readings) {
+    const before = await factIds();
     if (reading.toolName === FILED_RETURN_READER && reading.input !== null) {
       try {
         await recordPriorYearExtract({
@@ -249,6 +302,7 @@ export async function recordReadingsInFiling(args: {
           filename: args.filenameOf(reading.documentId),
           extracted: reading.input as PriorYearExtract,
         });
+        await linkNewFacts(reading, before);
         await shelf.markUsed(reading, filing.id);
         result.recorded.push(reading);
       } catch (err) {
@@ -262,6 +316,7 @@ export async function recordReadingsInFiling(args: {
     const input = "sourceNote" in reading.input ? { ...reading.input, sourceNote } : reading.input;
     try {
       await reader.execute(input, { filingId: filing.id, taxYear: filing.taxYear, userId });
+      await linkNewFacts(reading, before);
       await shelf.markUsed(reading, filing.id);
       result.recorded.push(reading);
     } catch (err) {

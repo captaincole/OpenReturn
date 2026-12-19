@@ -3,6 +3,7 @@ pub mod corpus;
 pub mod db;
 pub mod keychain;
 pub mod llm_proxy;
+pub mod picked_files;
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -43,7 +44,10 @@ pub fn resolve_data_paths(fallback_app_dir: PathBuf) -> (PathBuf, PathBuf, PathB
 
         let corpus = data_root.join("canon/.data/corpus.db");
         if corpus.exists() || sources.exists() {
-            let desktop_data = root.join("desktop/.data");
+            /* A test run names its own data folder, so it never writes to the developer's data. */
+            let desktop_data = std::env::var_os("OPENRETURN_DESKTOP_DATA_DIR")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| root.join("desktop/.data"));
             let _ = std::fs::create_dir_all(&desktop_data);
             return (
                 desktop_data.join("openreturn.db"),
@@ -66,8 +70,32 @@ pub fn resolve_data_paths(fallback_app_dir: PathBuf) -> (PathBuf, PathBuf, PathB
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// The plugins that let a test or a coding agent drive the window. A debug build only:
+/// a release build has no such door.
+///
+/// - `wdio` and `wdio-webdriver`: WebdriverIO tests. The WebDriver server starts only
+///   when the test runner sets `TAURI_WEBDRIVER_PORT`.
+/// - `mcp-bridge`: screenshots, clicks and logs for an agent. Its socket has no
+///   password, so it listens on this computer only.
+#[cfg(debug_assertions)]
+fn with_automation(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder
+        .plugin(tauri_plugin_wdio::init())
+        .plugin(tauri_plugin_wdio_webdriver::init())
+        .plugin(
+            tauri_plugin_mcp_bridge::Builder::new()
+                .bind_address("127.0.0.1")
+                .build(),
+        )
+}
+
+#[cfg(not(debug_assertions))]
+fn with_automation(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder
+}
+
 pub fn run() {
-    tauri::Builder::default()
+    with_automation(tauri::Builder::default())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let app_data = app
@@ -123,6 +151,7 @@ pub fn run() {
             assets::read_blob,
             assets::delete_blob,
             assets::write_export_file,
+            picked_files::read_picked_files,
         ])
         .run(tauri::generate_context!())
         .expect("error while running OpenReturn Desktop");

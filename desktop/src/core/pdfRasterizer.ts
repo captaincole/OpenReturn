@@ -3,6 +3,8 @@
  * Completely eliminates @napi-rs/canvas (which wraps Skia C++) from the desktop app!
  */
 
+import { loadPdfjs } from "./pdfjs";
+
 const MAX_PAGES = 8;
 const RENDER_SCALE = 1.5;
 
@@ -21,7 +23,7 @@ export async function rasterizePdfInWebView(
     throw new Error("rasterizePdfInWebView requires a browser/WebView DOM canvas.");
   }
 
-  const pdfjs = await import("pdfjs-dist");
+  const pdfjs = await loadPdfjs();
   const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
   const doc = await loadingTask.promise;
   const pageCount = Math.min(doc.numPages, maxPages);

@@ -159,9 +159,9 @@ export interface DesktopSettings {
 
 export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   provider: "anthropic",
-  model: "claude-sonnet-4-6",
+  model: "claude-haiku-5-5",
   judgeProvider: "anthropic",
-  judgeModel: "claude-haiku-4-5",
+  judgeModel: "claude-haiku-5-5",
   ollamaUrl: "http://127.0.0.1:11434/v1",
   customUrl: "",
   reasoningEffort: "",

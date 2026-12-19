@@ -10,6 +10,7 @@ import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { DesktopKernel } from "../kernel/types";
 import { DeductionsStrip } from "./DeductionsStrip";
 import { IconUpload } from "./Icons";
+import { Markdown } from "./Markdown";
 
 interface DisplayMsg {
   id: string;
@@ -300,9 +301,7 @@ export function ChatWorkspace(props: {
                 <div className="text-[13px] font-semibold" style={{ color: "var(--accent-fg)" }}>
                   Cade
                 </div>
-                <div className="whitespace-pre-wrap text-[15px] leading-[1.68]">
-                  {msg.content || (busy ? "Thinking…" : "")}
-                </div>
+                <Markdown>{msg.content || (busy ? "Thinking…" : "")}</Markdown>
               </div>
             ),
           )}

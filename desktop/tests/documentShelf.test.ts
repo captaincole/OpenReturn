@@ -3,6 +3,7 @@ import {
   FILED_RETURN_READER,
   isReadableFile,
   readingsToUse,
+  withoutPagesOfFiledReturn,
   yearsOf,
   type ShelfReading,
   type ShelfUse,
@@ -55,5 +56,24 @@ describe("the document shelf", () => {
     const readings = [reading("a", { taxYear: 2024 }), reading("b", {}), reading("c", { taxYear: null })];
     expect(yearsOf(readings)).toEqual([2025, 2024]);
     expect(yearsOf([reading("c", { taxYear: null })])).toEqual([]);
+  });
+
+  it("keeps a filed return as one entry and drops its own pages", () => {
+    const forms = [
+      { reader: FILED_RETURN_READER, label: "2024 filed tax return" },
+      { reader: "none", label: "Form 4868" },
+      { reader: "none", label: "Two-Year Comparison Worksheet" },
+      { reader: "ingest-w2-structured", label: "W-2" },
+    ];
+    const kept = withoutPagesOfFiledReturn(forms, ["ingest-w2-structured"]);
+    expect(kept.map((form) => form.label)).toEqual(["2024 filed tax return", "W-2"]);
+  });
+
+  it("changes nothing in a file with no filed return", () => {
+    const forms = [
+      { reader: "none", label: "Property tax bill" },
+      { reader: "ingest-w2-structured", label: "W-2" },
+    ];
+    expect(withoutPagesOfFiledReturn(forms, ["ingest-w2-structured"])).toEqual(forms);
   });
 });

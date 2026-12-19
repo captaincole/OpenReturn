@@ -14,7 +14,7 @@ export const PROVIDERS: Array<{
   judgeModel: string;
   needsKey: boolean;
 }> = [
-  { id: "anthropic", label: "Anthropic (Claude)", model: "claude-sonnet-5-5", judgeModel: "claude-haiku-5-5", needsKey: true },
+  { id: "anthropic", label: "Anthropic (Claude)", model: "claude-haiku-5-5", judgeModel: "claude-haiku-5-5", needsKey: true },
   { id: "openai", label: "OpenAI", model: "gpt-4.1", judgeModel: "gpt-4.1-mini", needsKey: true },
   { id: "ollama", label: "Ollama (your own computer or network)", model: "qwen4", judgeModel: "qwen4", needsKey: false },
   { id: "custom", label: "Custom server (OpenAI-compatible)", model: "", judgeModel: "", needsKey: false },

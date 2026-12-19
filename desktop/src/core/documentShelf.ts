@@ -7,7 +7,11 @@
 import type { DesktopKernel } from "../kernel/types";
 
 /** Whose shelf: the person's own, or the demo user's. */
-export type ShelfProfile = "you" | "demo";
+/*
+ * Whose documents these are. "study" holds the returns a person looks at in "Analyze a
+ * Return": they belong to nobody's return, so no return is ever offered their readings.
+ */
+export type ShelfProfile = "you" | "demo" | "study";
 
 export type ShelfStatus = "new" | "reading" | "read" | "failed";
 
@@ -48,7 +52,7 @@ export interface ShelfUse {
   filingId: string;
 }
 
-const READABLE_EXTENSIONS = ["pdf", "png", "jpg", "jpeg", "webp"];
+export const READABLE_EXTENSIONS = ["pdf", "png", "jpg", "jpeg", "webp"];
 
 const MIME_OF: Record<string, string> = {
   pdf: "application/pdf",
@@ -98,6 +102,21 @@ export function readingsToUse(
 }
 
 /** The tax years a document's readings name, newest first; empty when none is known. */
+/**
+ * A file that is a filed return is one reading. A model sometimes also lists the return's
+ * own pages (worksheets, an extension form) as forms with no reader. Those entries are
+ * pages of the return, so they go. A form in the file that has a reader of its own stays.
+ */
+export function withoutPagesOfFiledReturn<Form extends { reader: string }>(
+  forms: Form[],
+  readerNames: string[],
+): Form[] {
+  const filedReturn = forms.find((form) => form.reader === FILED_RETURN_READER);
+  if (!filedReturn) return forms;
+  const withOwnReader = forms.filter((form) => readerNames.includes(form.reader));
+  return [filedReturn, ...withOwnReader];
+}
+
 export function yearsOf(readings: ShelfReading[]): number[] {
   const years = new Set<number>();
   for (const reading of readings) {
@@ -149,6 +168,19 @@ const SCHEMA = [
      used_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
      PRIMARY KEY (reading_id, filing_id)
    )`,
+  /*
+   * Which document each fact came from. A fact row keeps its source as words only, so
+   * this table is the link: one row per fact that a reading recorded in a return. A
+   * fact a person entered or corrected has no row here, and so it is never removed
+   * with a document.
+   */
+  `CREATE TABLE IF NOT EXISTS shelf_fact_sources (
+     fact_id     TEXT PRIMARY KEY,
+     reading_id  TEXT NOT NULL,
+     document_id TEXT NOT NULL,
+     filing_id   TEXT NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_shelf_fact_sources_document ON shelf_fact_sources(document_id)`,
 ];
 
 function documentOf(row: Record<string, unknown>): ShelfDocument {
@@ -267,6 +299,11 @@ export class DocumentShelf {
     return this.kernel.blobs.readBlob(document.storagePath);
   }
 
+  /** Moves a document to another owner: a studied return that the person marks as their own. */
+  async setProfile(documentId: string, profile: ShelfProfile): Promise<void> {
+    await this.kernel.db.execute(`UPDATE shelf_documents SET profile = ? WHERE id = ?`, [profile, documentId]);
+  }
+
   async setStatus(documentId: string, status: ShelfStatus, error: string | null): Promise<void> {
     await this.kernel.db.execute(`UPDATE shelf_documents SET status = ?, error = ? WHERE id = ?`, [
       status,
@@ -279,7 +316,43 @@ export class DocumentShelf {
    * The result of an analysis. The earlier readings go, with the record of the
    * returns that took them, so each return is offered the new readings.
    */
+  /** Records that these facts of a return came from this reading. */
+  async linkFacts(reading: ShelfReading, filingId: string, factIds: string[]): Promise<void> {
+    for (const factId of factIds) {
+      await this.kernel.db.execute(
+        `INSERT OR IGNORE INTO shelf_fact_sources (fact_id, reading_id, document_id, filing_id) VALUES (?, ?, ?, ?)`,
+        [factId, reading.id, reading.documentId, filingId],
+      );
+    }
+  }
+
+  /** How many facts, in all returns, came from each document and are still there. */
+  async factCounts(): Promise<Map<string, number>> {
+    await this.ensureSchema();
+    const rows = await this.kernel.db.query(
+      `SELECT source.document_id AS document_id, COUNT(*) AS facts
+         FROM shelf_fact_sources source JOIN tax_facts fact ON fact.id = source.fact_id
+        GROUP BY source.document_id`,
+      [],
+    );
+    return new Map(rows.map((row) => [String(row.document_id), Number(row.facts)]));
+  }
+
+  /** Removes the facts that came from a document, in every return, and their links. */
+  private async removeFactsOf(documentId: string): Promise<void> {
+    await this.kernel.db.execute(
+      `DELETE FROM tax_facts WHERE id IN (SELECT fact_id FROM shelf_fact_sources WHERE document_id = ?)`,
+      [documentId],
+    );
+    await this.kernel.db.execute(`DELETE FROM shelf_fact_sources WHERE document_id = ?`, [documentId]);
+  }
+
+  /**
+   * A new analysis replaces the earlier one: its readings, and the facts that the
+   * earlier readings recorded in a return. Each return is then offered the new reading.
+   */
   async replaceReadings(documentId: string, readings: NewReading[]): Promise<void> {
+    await this.removeFactsOf(documentId);
     await this.kernel.db.execute(`DELETE FROM shelf_uses WHERE document_id = ?`, [documentId]);
     await this.kernel.db.execute(`DELETE FROM shelf_readings WHERE document_id = ?`, [documentId]);
     for (const [position, reading] of readings.entries()) {
@@ -314,7 +387,9 @@ export class DocumentShelf {
   }
 
   /** Takes the file off the shelf. Facts a return already took from it stay in that return. */
+  /** Removes a document: its file, its readings, and the facts they recorded in a return. */
   async remove(document: ShelfDocument): Promise<void> {
+    await this.removeFactsOf(document.id);
     await this.kernel.blobs.deleteBlob(document.storagePath);
     await this.kernel.db.execute(`DELETE FROM shelf_uses WHERE document_id = ?`, [document.id]);
     await this.kernel.db.execute(`DELETE FROM shelf_readings WHERE document_id = ?`, [document.id]);

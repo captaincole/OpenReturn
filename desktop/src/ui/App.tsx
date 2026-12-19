@@ -14,7 +14,9 @@ import {
 import { DocumentShelf, readingsToUse, type ShelfProfile } from "../core/documentShelf";
 import { cadeModelOf, judgeModelOf, PROVIDERS } from "../core/modelConfig";
 import type { PlanItem } from "../core/memory";
+import { AnalyzeView } from "./AnalyzeView";
 import { ingestPriorYearReturnPdf } from "../core/priorYearIngest";
+import { lastYearPicture, pictureOfShelf, type TaxPictureData } from "../core/lastYearPicture";
 import { ProtectedEngineClient, type EngineEvaluationSummary } from "../engine/engineClient";
 import { connectCade } from "../core/cade";
 import { createMemoryKernel } from "../kernel/nodeKernel";
@@ -40,6 +42,7 @@ import { StatusBar } from "./StatusBar";
 export type NavSection =
   | "home"
   | "documents"
+  | "analyze"
   | "overview"
   | "chat"
   | "deductions"
@@ -52,6 +55,7 @@ export type NavSection =
 const SECTION_TITLES: Record<NavSection, string> = {
   home: "Home",
   documents: "Documents",
+  analyze: "Analyze a Return",
   overview: "Summary",
   chat: "Cade",
   deductions: "Deductions",
@@ -75,6 +79,7 @@ const SHORTCUT_SECTIONS: Record<string, NavSection> = {
   "7": "ask",
   "8": "library",
   "9": "documents",
+  "0": "analyze",
   ",": "settings",
 };
 
@@ -96,6 +101,9 @@ export function App() {
 
   const [section, setSection] = useState<NavSection>("home");
   const [cards, setCards] = useState<Record<string, EngineEvaluationSummary>>({});
+  const [pictures, setPictures] = useState<Record<string, TaxPictureData | null>>({});
+  /* A filed return on the shelf shows on Home at once, before any return takes it. */
+  const [shelfPicture, setShelfPicture] = useState<TaxPictureData | null>(null);
   const [keysVersion, setKeysVersion] = useState(0);
   const [modelReady, setModelReady] = useState(true);
   const [inspectorOpen, setInspectorOpen] = useState(true);
@@ -221,7 +229,17 @@ export function App() {
         store.listFilings(),
       ]);
       if (!active) return;
-      setSettings(loadedSettings);
+      /*
+       * A key in the environment is the setup: the person who started the app gave it
+       * on purpose, so the setup screen has nothing to ask.
+       */
+      const keyIsGiven =
+        !loadedSettings.setupDone &&
+        (await kernel.keychain.keySource?.(loadedSettings.provider).catch(() => "none")) === "environment";
+      const startSettings = keyIsGiven ? { ...loadedSettings, setupDone: true } : loadedSettings;
+      if (keyIsGiven) await store.saveSettings(startSettings).catch(() => undefined);
+      if (!active) return;
+      setSettings(startSettings);
       setSettingsLoaded(true);
       setCorpusStatus(status);
 
@@ -278,6 +296,8 @@ export function App() {
           .catch(() => null);
         if (!active) return;
         if (card) setCards((prev) => ({ ...prev, [filing.id]: card }));
+        const picture = lastYearPicture(fRows);
+        setPictures((prev) => ({ ...prev, [filing.id]: picture }));
       }
     })();
     return () => {
@@ -312,6 +332,7 @@ export function App() {
       const uses = activeFiling ? await shelf.listUses(activeFiling.id) : [];
       if (!active) return;
       setShelfCount(docs.length);
+      setShelfPicture(pictureOfShelf(readings));
       setShelfToUse(activeFiling ? readingsToUse(readings, uses, activeFiling.taxYear).length : 0);
     })().catch(() => undefined);
     return () => {
@@ -493,6 +514,7 @@ export function App() {
                   demoMode={demoMode}
                   filings={profileFilings}
                   cards={cards}
+                  lastYearPicture={shelfPicture ?? filings.map((f) => pictures[f.id]).find((p) => p != null) ?? null}
                   documentCount={shelfCount}
                   modelReady={modelReady}
                   onOpenFiling={(id, next) => {
@@ -594,8 +616,20 @@ export function App() {
                   onOpenSettings={() => setSection("settings")}
                   onChanged={(filingId) => {
                     setShelfVersion((v) => v + 1);
-                    if (filingId && filingId === activeFiling?.id) void refreshFilingState(activeFiling);
+                    /* No return named: a document was removed or read again, and its facts left every return. */
+                    if (activeFiling && (!filingId || filingId === activeFiling.id)) void refreshFilingState(activeFiling);
                   }}
+                />
+              )}
+              {section === "analyze" && (
+                <AnalyzeView
+                  kernel={kernel}
+                  shelf={shelf}
+                  model={cadeModel}
+                  modelReady={modelReady}
+                  ownProfile={shelfProfile}
+                  onOpenSettings={() => setSection("settings")}
+                  onMovedToOwn={() => setShelfVersion((v) => v + 1)}
                 />
               )}
               {section === "ask" && (

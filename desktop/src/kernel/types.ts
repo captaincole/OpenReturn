@@ -27,6 +27,17 @@ export interface BlobAdapter {
   deleteBlob(relativePath: string): Promise<void>;
   loadBlankPdf(taxYear: number, relativeDir: string): Promise<Uint8Array>;
   saveExportPdf?(defaultFilename: string, bytes: Uint8Array): Promise<string | null>;
+  /**
+   * Opens the computer's own file dialog and returns the chosen files, or every file of
+   * the chosen folder and its subfolders. Null when the person cancels. `skipped` counts
+   * the files whose extension is not in the list.
+   */
+  pickFiles?(choice: { folder: boolean; extensions: string[] }): Promise<PickedFiles | null>;
+}
+
+export interface PickedFiles {
+  files: { name: string; bytes: Uint8Array }[];
+  skipped: number;
 }
 
 export type CorpusLibrary = "corpus" | "law:federal" | "law:CA";

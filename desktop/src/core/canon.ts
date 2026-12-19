@@ -97,6 +97,11 @@ export function validateAskCitations(
   return { valid, dropped };
 }
 
+/** "1 query", "3 queries". */
+function countOf(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
 export async function runAskTaxCode(args: {
   kernel: DesktopKernel;
   judgeModel: ModelConfig;
@@ -104,6 +109,8 @@ export async function runAskTaxCode(args: {
   jurisdictions?: Jurisdiction[];
   priorTurns?: Array<{ question: string; answer: string }>;
   includeLaw?: boolean;
+  /** Called at the start of each step, with words for the person who waits. */
+  onStage?: (stage: string) => void;
   signal?: AbortSignal;
 }): Promise<AskPipelineResult> {
   const started = performance.now();
@@ -118,6 +125,7 @@ export async function runAskTaxCode(args: {
       : "";
 
   /* 1. Formulate targeted search queries */
+  args.onStage?.(`Writing search queries (${judgeModel.model})`);
   const formulated = await generateStructured({
     transport: kernel.llm,
     config: judgeModel,
@@ -154,10 +162,12 @@ export async function runAskTaxCode(args: {
     }
   };
 
+  args.onStage?.(`Searching the IRS and FTB texts with ${countOf(queriesUsed.length, "query", "queries")}`);
   await collectFrom("corpus", jurisdictions);
 
   if (args.includeLaw) {
     const active = jurisdictions ?? ["federal", "CA"];
+    args.onStage?.("Searching the statutes");
     if (active.includes("federal")) await collectFrom("law:federal", ["federal"]);
     if (active.includes("CA")) await collectFrom("law:CA", ["CA"]);
   }
@@ -171,17 +181,21 @@ export async function runAskTaxCode(args: {
     .map((hit) => `[${hit.blockId}] (${hit.citation})\n${hit.text.slice(0, 1200)}`)
     .join("\n\n---\n\n");
 
+  args.onStage?.(
+    `Reading ${countOf(retrieved.length, "passage", "passages")} and writing the answer (${judgeModel.model})`,
+  );
   const draft = await generateStructured({
     transport: kernel.llm,
     config: judgeModel,
     system:
-      "You are Canon, a tax attorney. Answer ONLY from the provided IRS/FTB/statute excerpts. Cite exact blockId values. If passages disagree, note the newer published authority.",
+      "You are Canon, a tax attorney. Answer ONLY from the provided IRS/FTB/statute excerpts. Cite exact blockId values. If passages disagree, note the newer published authority. The screen shows the answer as Markdown: use a list for separate points and a table to compare amounts or cases.",
     prompt: `${priorContext}Question: ${question}\n\nRetrieved excerpts:\n${contextText || "(none)"}`,
     schema: askAnswerSchema,
     signal,
   });
 
   /* 4. Deterministic citation validation */
+  args.onStage?.(`Checking ${countOf(draft.citations.length, "quote", "quotes")} against the texts`);
   const { valid, dropped } = validateAskCitations(draft.citations, retrieved);
 
   return {

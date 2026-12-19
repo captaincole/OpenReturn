@@ -5,6 +5,7 @@ import type { ModelConfig } from "../core/llm";
 import type { DesktopKernel, Jurisdiction } from "../kernel/types";
 import { modelErrorText } from "./format";
 import { IconPlus } from "./Icons";
+import { Markdown } from "./Markdown";
 
 export function AskView(props: {
   kernel: DesktopKernel;
@@ -20,6 +21,17 @@ export function AskView(props: {
   const [caOn, setCaOn] = useState(true);
   const [includeLaw, setIncludeLaw] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [asked, setAsked] = useState("");
+  const [steps, setSteps] = useState<string[]>([]);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!busy) return;
+    const startedAt = Date.now();
+    setElapsed(0);
+    const timer = setInterval(() => setElapsed(Math.round((Date.now() - startedAt) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [busy]);
   const [error, setError] = useState<string | null>(null);
 
   async function refreshThreads() {
@@ -52,6 +64,8 @@ export function AskView(props: {
     const trimmed = question.trim();
     if (!trimmed || busy) return;
     setBusy(true);
+    setAsked(trimmed);
+    setSteps([]);
     setError(null);
     setQuestion("");
 
@@ -76,7 +90,9 @@ export function AskView(props: {
         jurisdictions,
         priorTurns,
         includeLaw,
+        onStage: (stage) => setSteps((earlier) => [...earlier, stage]),
       });
+      setSteps((earlier) => [...earlier, "Saving the answer"]);
 
       await store.saveAskTurn({
         threadId,
@@ -208,7 +224,9 @@ export function AskView(props: {
                   {turn.durationMs} ms
                 </span>
               </div>
-              <div className="whitespace-pre-wrap text-[15px] leading-[1.68]">{turn.answer}</div>
+              <div className="text-[15px] leading-[1.68]">
+                <Markdown>{turn.answer ?? ""}</Markdown>
+              </div>
               {turn.citations.length > 0 && (
                 <div className="space-y-2 pt-2">
                   {turn.citations.map((c) => (
@@ -234,9 +252,35 @@ export function AskView(props: {
           ))}
 
           {busy && (
-            <div className="text-[14.5px]" style={{ color: "var(--text-secondary)" }}>
-              Canon is searching the texts and checking each quote…
-            </div>
+            <article className="space-y-3">
+              <div className="text-[17px] font-semibold">{asked}</div>
+              <div
+                className="rounded-xl border px-4 py-3.5"
+                style={{ background: "var(--bg-panel)", borderColor: "var(--border-hairline)" }}
+              >
+                <div className="flex items-center justify-between text-[14px]">
+                  <span style={{ color: "var(--text-secondary)" }}>Canon is working on it</span>
+                  <span className="tabular-nums text-[13px]" style={{ color: "var(--text-tertiary)" }}>
+                    {elapsed} s
+                  </span>
+                </div>
+                <ol className="mt-2.5 space-y-1.5 text-[13.5px]">
+                  {steps.map((step, index) => {
+                    const current = index === steps.length - 1;
+                    return (
+                      <li
+                        key={`${index}-${step}`}
+                        className="flex gap-2"
+                        style={{ color: current ? "var(--text-primary)" : "var(--text-tertiary)" }}
+                      >
+                        <span className="w-3.5 shrink-0">{current ? "→" : "✓"}</span>
+                        <span>{step}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </article>
           )}
         </div>
       </div>

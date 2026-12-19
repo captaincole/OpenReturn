@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { FilingRecord } from "../core/filingStore";
 import type { NavSection } from "./App";
 import {
+  IconAnalyze,
   IconAsk,
   IconChat,
   IconDocuments,
@@ -26,6 +27,7 @@ type NavEntry = readonly [NavSection, string, Icon, string];
 export const APP_NAV: NavEntry[] = [
   ["home", "Home", IconOverview, "⌘1"],
   ["documents", "Documents", IconDocuments, "⌘9"],
+  ["analyze", "Analyze a Return", IconAnalyze, "⌘0"],
   ["ask", "Ask the Tax Code", IconAsk, "⌘7"],
   ["library", "Reference Library", IconLibrary, "⌘8"],
 ];
