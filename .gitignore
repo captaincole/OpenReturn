@@ -1,5 +1,8 @@
 node_modules
 web/dist
+desktop/dist
+desktop/src-tauri/target
+desktop/src-tauri/gen
 .mastra
 # Env files hold API keys and tokens; only the .env.example templates are committed.
 .env*
