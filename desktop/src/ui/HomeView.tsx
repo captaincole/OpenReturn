@@ -118,6 +118,7 @@ export function HomeView(props: {
   demoMode: boolean;
   filings: FilingRecord[];
   cards: Record<string, EngineEvaluationSummary>;
+  documentCount: number;
   modelReady: boolean;
   onOpenFiling: (filingId: string, section: NavSection) => void;
   onNavigate: (section: NavSection) => void;
@@ -235,6 +236,31 @@ export function HomeView(props: {
               losses and payments into this year.
             </div>
           )}
+        </section>
+
+        <section>
+          <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
+            Your documents
+          </h2>
+          <div
+            className="flex items-center justify-between gap-4 rounded-xl border p-5"
+            style={{ background: "var(--bg-panel)" }}
+          >
+            <div>
+              <div className="text-[15px] font-semibold">
+                {props.documentCount === 0
+                  ? "Start with the documents you already have"
+                  : `${props.documentCount} ${props.documentCount === 1 ? "document" : "documents"} on this computer`}
+              </div>
+              <div className="mt-0.5 text-[13.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                Add your W-2s, 1099s and statements, or the whole folder. The app reads each file
+                once, and each return takes what belongs to its year.
+              </div>
+            </div>
+            <button onClick={() => onNavigate("documents")} className="desktop-btn desktop-btn-primary shrink-0">
+              {props.documentCount === 0 ? "Add documents" : "Open documents"}
+            </button>
+          </div>
         </section>
 
         <section>

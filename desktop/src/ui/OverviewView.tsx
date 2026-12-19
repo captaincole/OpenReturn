@@ -7,6 +7,8 @@ export function OverviewView(props: {
   filing: FilingRecord | null;
   summary: EngineEvaluationSummary | null;
   openQuestions: OpenQuestionRecord[];
+  /** Readings on the document shelf for this tax year that this return has not taken. */
+  documentsToUse: number;
   priorYearRuns: PriorYearRunRecord[];
   priorYearBusyStage: string | null;
   onUploadPriorYearPdf: (file: File) => void;
@@ -124,6 +126,21 @@ export function OverviewView(props: {
 
       <div className="mx-auto max-w-[900px] p-6">
         <div>
+          {props.documentsToUse > 0 && (
+            <div
+              className="mb-4 flex items-center justify-between gap-4 rounded-xl border p-4"
+              style={{ background: "var(--bg-active)" }}
+            >
+              <div className="text-[14.5px]">
+                Your documents hold {props.documentsToUse}{" "}
+                {props.documentsToUse === 1 ? "reading" : "readings"} for this tax year that this
+                return has not used.
+              </div>
+              <button onClick={() => onNavigate("documents")} className="desktop-btn desktop-btn-primary shrink-0">
+                Review and add them
+              </button>
+            </div>
+          )}
           {/* The one next step */}
           <div
             className="mb-7 flex items-center justify-between gap-4 rounded-xl border p-4"

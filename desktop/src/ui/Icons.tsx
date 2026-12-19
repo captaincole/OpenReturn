@@ -48,6 +48,13 @@ export const IconForms = (p: IconProps) => (
   </Svg>
 );
 
+export const IconDocuments = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2 4.5h4l1.5 1.5H14v7H2v-8.5Z" />
+    <path d="M2 4.5V3h4l1.5 1.5" />
+  </Svg>
+);
+
 export const IconLedger = (p: IconProps) => (
   <Svg {...p}>
     <rect x="2" y="2.5" width="12" height="11" rx="1.2" />

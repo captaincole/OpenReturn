@@ -11,6 +11,7 @@ import {
   type StoredDecisionRow,
   type UserDocumentRecord,
 } from "../core/filingStore";
+import { DocumentShelf, readingsToUse, type ShelfProfile } from "../core/documentShelf";
 import { cadeModelOf, judgeModelOf, PROVIDERS } from "../core/modelConfig";
 import type { PlanItem } from "../core/memory";
 import { ingestPriorYearReturnPdf } from "../core/priorYearIngest";
@@ -24,6 +25,7 @@ import type { CorpusLibrary, CorpusStatus, DesktopKernel } from "../kernel/types
 import { AskView } from "./AskView";
 import { ChatWorkspace } from "./ChatWorkspace";
 import { CommandPalette } from "./CommandPalette";
+import { DocumentsView } from "./DocumentsView";
 import { FormsView } from "./FormsView";
 import { HomeView } from "./HomeView";
 import { IconInspector } from "./Icons";
@@ -37,6 +39,7 @@ import { StatusBar } from "./StatusBar";
 
 export type NavSection =
   | "home"
+  | "documents"
   | "overview"
   | "chat"
   | "deductions"
@@ -48,6 +51,7 @@ export type NavSection =
 
 const SECTION_TITLES: Record<NavSection, string> = {
   home: "Home",
+  documents: "Documents",
   overview: "Summary",
   chat: "Cade",
   deductions: "Deductions",
@@ -70,6 +74,7 @@ const SHORTCUT_SECTIONS: Record<string, NavSection> = {
   "6": "ledger",
   "7": "ask",
   "8": "library",
+  "9": "documents",
   ",": "settings",
 };
 
@@ -81,6 +86,10 @@ export function App() {
     [librarySwitches],
   );
   const store = useMemo(() => new FilingStore(kernel), [kernel]);
+  const shelf = useMemo(() => new DocumentShelf(kernel), [kernel]);
+  const [shelfVersion, setShelfVersion] = useState(0);
+  const [shelfCount, setShelfCount] = useState(0);
+  const [shelfToUse, setShelfToUse] = useState(0);
   const engineClient = useMemo(() => new ProtectedEngineClient(), []);
   /* The home cards use their own worker: the main one keeps the open return for its PDFs. */
   const cardEngine = useMemo(() => new ProtectedEngineClient(), []);
@@ -274,7 +283,7 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [section, filings, store, cardEngine]);
+  }, [section, filings, store, cardEngine, shelfVersion]);
 
   async function refreshCorpusStatus() {
     setCorpusStatus(await kernel.corpus.status().catch(() => null));
@@ -290,6 +299,25 @@ export function App() {
   }, [activeFiling, refreshFilingState]);
 
   const cadeModel = useMemo(() => cadeModelOf(settings), [settings]);
+
+  /* The shelf of the user in view, and what the open return has not taken from it. */
+  const shelfProfile: ShelfProfile = demoMode ? "demo" : "you";
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const [docs, readings] = await Promise.all([
+        shelf.listDocuments(shelfProfile),
+        shelf.listReadings(shelfProfile),
+      ]);
+      const uses = activeFiling ? await shelf.listUses(activeFiling.id) : [];
+      if (!active) return;
+      setShelfCount(docs.length);
+      setShelfToUse(activeFiling ? readingsToUse(readings, uses, activeFiling.taxYear).length : 0);
+    })().catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [shelf, shelfProfile, activeFiling, shelfVersion]);
   const judgeModel = useMemo(() => judgeModelOf(settings), [settings]);
 
   const firstNameFact = facts.find((f) => f.key === "identity.name.first" || f.key === "name.first");
@@ -465,6 +493,7 @@ export function App() {
                   demoMode={demoMode}
                   filings={profileFilings}
                   cards={cards}
+                  documentCount={shelfCount}
                   modelReady={modelReady}
                   onOpenFiling={(id, next) => {
                     setActiveFilingId(id);
@@ -480,6 +509,7 @@ export function App() {
                   filing={activeFiling}
                   summary={summary}
                   openQuestions={openQuestions}
+                  documentsToUse={shelfToUse}
                   priorYearRuns={priorYearRuns}
                   priorYearBusyStage={priorYearBusyStage}
                   onUploadPriorYearPdf={(file) => void handleUploadPriorYearPdf(file)}
@@ -552,6 +582,22 @@ export function App() {
                   }}
                 />
               )}
+              {section === "documents" && (
+                <DocumentsView
+                  kernel={kernel}
+                  shelf={shelf}
+                  store={store}
+                  profile={shelfProfile}
+                  filings={profileFilings}
+                  model={cadeModel}
+                  modelReady={modelReady}
+                  onOpenSettings={() => setSection("settings")}
+                  onChanged={(filingId) => {
+                    setShelfVersion((v) => v + 1);
+                    if (filingId && filingId === activeFiling?.id) void refreshFilingState(activeFiling);
+                  }}
+                />
+              )}
               {section === "ask" && (
                 <AskView kernel={kernel} store={store} judgeModel={judgeModel} />
               )}
@@ -602,6 +648,7 @@ export function App() {
         onSaveSettings={saveSettings}
         onLibrariesChanged={refreshCorpusStatus}
         onOpenSettings={() => setSection("settings")}
+        onKeysChanged={() => setKeysVersion((v) => v + 1)}
       />
 
       <CommandPalette

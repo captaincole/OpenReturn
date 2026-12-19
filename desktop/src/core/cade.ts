@@ -127,3 +127,24 @@ export function cadeAgent(conversation: Conversation, memory: ThreadMemoryStore,
     ? { instructions: cadeDeductionsInstructions, registry: deductionsRegistry() }
     : { instructions: cadeInstructions, registry: returnRegistry(memory, threadId) };
 }
+
+/*
+ * Cade's document readers (the `ingest-…` tools), for the document shelf: it
+ * reads a file once with a reader's schema, and a return records the reading
+ * later with the reader's own code.
+ */
+export function documentReaders(): AgentTool[] {
+  return (Object.values(ingestTools) as unknown as MastraLikeTool[])
+    .filter((tool) => tool.id.startsWith("ingest-"))
+    .map((tool) => fromCadeTool(tool, false));
+}
+
+/** The rules of the skills that name this reader: how Cade reads that document. */
+export function readerInstructions(toolName: string): string {
+  return topicSkills
+    .filter((topic) =>
+      (Object.values(topic.tools) as unknown as MastraLikeTool[]).some((tool) => tool.id === toolName),
+    )
+    .map((topic) => topic.skill.instructions)
+    .join("\n\n");
+}

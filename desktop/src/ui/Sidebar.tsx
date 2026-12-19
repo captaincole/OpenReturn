@@ -9,6 +9,7 @@ import type { NavSection } from "./App";
 import {
   IconAsk,
   IconChat,
+  IconDocuments,
   IconForms,
   IconLedger,
   IconLibrary,
@@ -24,6 +25,7 @@ type NavEntry = readonly [NavSection, string, Icon, string];
 
 export const APP_NAV: NavEntry[] = [
   ["home", "Home", IconOverview, "⌘1"],
+  ["documents", "Documents", IconDocuments, "⌘9"],
   ["ask", "Ask the Tax Code", IconAsk, "⌘7"],
   ["library", "Reference Library", IconLibrary, "⌘8"],
 ];

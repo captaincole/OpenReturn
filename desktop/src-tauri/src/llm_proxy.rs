@@ -88,16 +88,7 @@ fn configured_endpoints(state: &KernelState) -> Vec<String> {
 }
 
 fn resolve_api_key(provider: &str) -> Result<Option<String>, String> {
-    if let Ok(Some(secret)) = keychain::read_secret(provider) {
-        return Ok(Some(secret));
-    }
-    let env_name = match provider {
-        "anthropic" => "ANTHROPIC_API_KEY",
-        "openai" => "OPENAI_API_KEY",
-        "google" => "GOOGLE_GENERATIVE_AI_API_KEY",
-        _ => return Ok(None),
-    };
-    Ok(std::env::var(env_name).ok().filter(|v| !v.trim().is_empty()))
+    keychain::read_secret(provider)
 }
 
 fn build_request(

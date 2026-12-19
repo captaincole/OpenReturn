@@ -190,14 +190,26 @@ export async function streamModelTurn(args: {
   system: string;
   messages: LlmMessage[];
   tools: ToolJsonSchema[];
+  /** The model must answer with this tool, not with words. */
+  requiredTool?: string;
   onEvent?: (event: StreamEvent) => void;
   signal?: AbortSignal;
 }): Promise<LlmTurnResult> {
-  const { transport, config, system, messages, tools, onEvent, signal } = args;
+  const { transport, config, system, messages, tools, requiredTool, onEvent, signal } = args;
   const maxTokens = config.maxOutputTokens ?? 4096;
 
   if (config.provider === "anthropic") {
-    return streamAnthropic({ transport, config, system, messages, tools, maxTokens, onEvent, signal });
+    return streamAnthropic({
+      transport,
+      config,
+      system,
+      messages,
+      tools,
+      requiredTool,
+      maxTokens,
+      onEvent,
+      signal,
+    });
   }
   if (isOpenAiCompatible(config.provider)) {
     return streamOpenAiCompatible({
@@ -206,6 +218,7 @@ export async function streamModelTurn(args: {
       system,
       messages,
       tools,
+      requiredTool,
       maxTokens,
       onEvent,
       signal,
@@ -220,6 +233,7 @@ async function streamAnthropic(args: {
   system: string;
   messages: LlmMessage[];
   tools: ToolJsonSchema[];
+  requiredTool?: string;
   maxTokens: number;
   onEvent?: (event: StreamEvent) => void;
   signal?: AbortSignal;
@@ -239,6 +253,7 @@ async function streamAnthropic(args: {
           })),
         }
       : {}),
+    ...(args.requiredTool ? { tool_choice: { type: "tool", name: args.requiredTool } } : {}),
   };
 
   let text = "";
@@ -325,6 +340,7 @@ async function streamOpenAiCompatible(args: {
   system: string;
   messages: LlmMessage[];
   tools: ToolJsonSchema[];
+  requiredTool?: string;
   maxTokens: number;
   onEvent?: (event: StreamEvent) => void;
   signal?: AbortSignal;
@@ -346,6 +362,10 @@ async function streamOpenAiCompatible(args: {
             },
           })),
         }
+      : {}),
+    /* Ollama's chat API does not take tool_choice; the prompt alone asks for the tool there. */
+    ...(args.requiredTool && args.config.provider !== "ollama"
+      ? { tool_choice: { type: "function", function: { name: args.requiredTool } } }
       : {}),
   };
 

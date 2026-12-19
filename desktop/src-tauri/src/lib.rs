@@ -113,6 +113,7 @@ pub fn run() {
             corpus::corpus_install_library,
             corpus::corpus_remove_library,
             keychain::keychain_has_key,
+            keychain::keychain_key_source,
             keychain::keychain_set_key,
             keychain::keychain_delete_key,
             llm_proxy::llm_stream_request,

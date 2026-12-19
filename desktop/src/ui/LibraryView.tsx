@@ -22,7 +22,6 @@ export function LibraryView(props: {
   const [searching, setSearching] = useState(false);
 
   const [docs, setDocs] = useState<LibraryDocument[]>([]);
-  const [docFilter, setDocFilter] = useState("");
   const [selectedDoc, setSelectedDoc] = useState<LibraryDocument | null>(null);
   const [sections, setSections] = useState<LibrarySection[]>([]);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
@@ -44,7 +43,6 @@ export function LibraryView(props: {
       .listDocuments(library)
       .then((list) => {
         setDocs(list);
-        if (list.length > 0) setSelectedDoc(list[0]);
       })
       .catch((err) => {
         setDocs([]);
@@ -115,104 +113,202 @@ export function LibraryView(props: {
     }
   }
 
+  function closeDocument() {
+    setSelectedDoc(null);
+    setSections([]);
+    setBlocks([]);
+    setSourcePdfUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+  }
+
+  /* What is typed filters the titles at once; Enter searches the text itself. */
+  const typed = searchQuery.trim().toLowerCase();
+  const publisherOf: Record<Jurisdiction, string> = { federal: "IRS", CA: "FTB" };
   const filteredDocs = docs.filter((d) => {
-    if (!docFilter.trim()) return true;
-    const q = docFilter.toLowerCase();
-    return d.title.toLowerCase().includes(q) || d.publisher.toLowerCase().includes(q);
+    const inJurisdiction =
+      library !== "corpus" ||
+      jurisdictionFilter === "all" ||
+      d.publisher === publisherOf[jurisdictionFilter];
+    const inTitle = !typed || d.title.toLowerCase().includes(typed);
+    return inJurisdiction && inTitle;
   });
 
-  return (
-    <div className="flex h-full flex-col overflow-hidden">
-      {/* Top library toolbar */}
-      <form
-        onSubmit={(e) => void runSearch(e)}
-        className="flex flex-wrap items-center gap-2.5 border-b px-5 py-3"
-        style={{ background: "var(--bg-toolbar)" }}
-      >
-        <div
-          className="inline-flex rounded-lg border p-1 text-[13px]"
-          style={{ background: "var(--bg-subtle)" }}
-        >
-          {(
-            [
-              ["corpus", `IRS & FTB (${corpusStatus?.corpusDocCount ?? 0})`],
-              ["law:federal", `Federal Law (${corpusStatus?.federalLawDocCount ?? 0})`],
-              ["law:CA", `CA Law (${corpusStatus?.caLawDocCount ?? 0})`],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setLibrary(id)}
-              className="rounded-md px-3 py-1 font-medium"
-              style={{
-                background: library === id ? "var(--bg-canvas)" : "transparent",
-                color: library === id ? "var(--text-primary)" : "var(--text-secondary)",
-              }}
+  if (selectedDoc) {
+    return (
+      <div className="flex h-full overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="px-8 pb-4 pt-5">
+            <div className="mx-auto max-w-[740px]">
+              <button
+                onClick={closeDocument}
+                className="text-[13.5px] hover:underline"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                ← All documents
+              </button>
+              <div className="mt-2 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="text-[19px] font-semibold leading-snug">{selectedDoc.title}</div>
+                  <div className="mt-0.5 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
+                    {selectedDoc.publisher}
+                    {selectedDoc.published ? ` · Issued ${selectedDoc.published}` : ""}
+                    {selectedDoc.totalPages > 1 ? ` · ${selectedDoc.totalPages} pages` : ""}
+                  </div>
+                </div>
+                {selectedDoc.format === "pdf" && selectedDoc.hasSourceBlob && (
+                  <button
+                    onClick={() => (sourcePdfUrl ? setSourcePdfUrl(null) : void openEmbeddedPdf())}
+                    className="desktop-btn shrink-0"
+                  >
+                    {sourcePdfUrl ? "Back to the text" : "Open the PDF"}
+                  </button>
+                )}
+              </div>
+              {error && (
+                <div className="mt-3 text-[13.5px]" style={{ color: "var(--danger-fg)" }}>
+                  {error}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {sourcePdfUrl ? (
+            <iframe title={selectedDoc.title} src={sourcePdfUrl} className="h-full w-full flex-1 bg-white" />
+          ) : (
+            <div className="flex-1 overflow-y-auto px-8 pb-8">
+              <div className="mx-auto max-w-[740px] space-y-4">
+                {blocks.map((block) => (
+                  <p
+                    key={block.blockId}
+                    title={block.blockId}
+                    className="whitespace-pre-wrap text-[15.5px] leading-[1.7]"
+                  >
+                    {block.text}
+                  </p>
+                ))}
+                {blocks.length === 0 && (
+                  <div className="text-[14.5px]" style={{ color: "var(--text-tertiary)" }}>
+                    This section has no text.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {!sourcePdfUrl && sections.length > 1 && (
+          <nav className="w-60 shrink-0 overflow-y-auto border-l py-5 pl-4 pr-3">
+            <div
+              className="mb-2 px-2 text-[12px] font-semibold uppercase tracking-wider"
+              style={{ color: "var(--text-tertiary)" }}
             >
-              {label}
+              In this document
+            </div>
+            {sections.map((sec) => {
+              const active = selectedSectionId === sec.sectionId;
+              return (
+                <button
+                  key={sec.sectionId}
+                  onClick={() => setSelectedSectionId(sec.sectionId)}
+                  className="block w-full rounded-md px-2 py-1.5 text-left text-[13px] leading-snug hover:bg-[var(--bg-hover)]"
+                  style={{
+                    color: active ? "var(--accent-fg)" : "var(--text-secondary)",
+                    fontWeight: active ? 600 : 400,
+                  }}
+                >
+                  <span className="line-clamp-2">{sec.heading}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-full overflow-y-auto px-8 py-6">
+      <div className="mx-auto max-w-[820px] space-y-4">
+        <form onSubmit={(e) => void runSearch(e)} className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              className="inline-flex rounded-lg border p-1 text-[13px]"
+              style={{ background: "var(--bg-subtle)" }}
+            >
+              {(
+                [
+                  ["corpus", `IRS and FTB (${corpusStatus?.corpusDocCount ?? 0})`],
+                  ["law:federal", `Federal law (${corpusStatus?.federalLawDocCount ?? 0})`],
+                  ["law:CA", `California law (${corpusStatus?.caLawDocCount ?? 0})`],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setLibrary(id)}
+                  className="rounded-md px-3 py-1 font-medium"
+                  style={{
+                    background: library === id ? "var(--bg-canvas)" : "transparent",
+                    color: library === id ? "var(--text-primary)" : "var(--text-secondary)",
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {library === "corpus" && (
+              <select
+                value={jurisdictionFilter}
+                onChange={(e) => setJurisdictionFilter(e.target.value as "all" | Jurisdiction)}
+                className="desktop-input"
+              >
+                <option value="all">Federal and California</option>
+                <option value="federal">Federal (IRS)</option>
+                <option value="CA">California (FTB)</option>
+              </select>
+            )}
+          </div>
+
+          <div className="flex gap-2.5">
+            <input
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchRes(null);
+              }}
+              placeholder="Type to find a document by title. Press Enter to search the text."
+              className="desktop-input min-w-0 flex-1"
+            />
+            <button
+              type="submit"
+              disabled={searching || !searchQuery.trim()}
+              className="desktop-btn desktop-btn-primary"
+            >
+              {searching ? "Searching…" : "Search the text"}
             </button>
-          ))}
-        </div>
+          </div>
+        </form>
 
-        <input
-          value={searchQuery}
-          onChange={(e) => {
-            setSearchQuery(e.target.value);
-            if (!e.target.value.trim()) setSearchRes(null);
-          }}
-          placeholder="Full-text search (Rust FTS5)… leave blank to browse documents"
-          className="desktop-input min-w-[280px] flex-1"
-        />
-
-        {library === "corpus" && (
-          <select
-            value={jurisdictionFilter}
-            onChange={(e) => setJurisdictionFilter(e.target.value as "all" | Jurisdiction)}
-            className="desktop-input"
+        {error && (
+          <div
+            className="rounded-xl border px-4 py-3 text-[13.5px]"
+            style={{ background: "var(--danger-bg)", color: "var(--danger-fg)" }}
           >
-            <option value="all">All Jurisdictions</option>
-            <option value="federal">Federal (IRS)</option>
-            <option value="CA">California (FTB)</option>
-          </select>
+            {error}
+          </div>
         )}
 
-        <button type="submit" disabled={searching} className="desktop-btn desktop-btn-primary">
-          {searching ? "Searching…" : "Search"}
-        </button>
-        {searchRes && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery("");
-              setSearchRes(null);
-            }}
-            className="desktop-btn"
-          >
-            Browse Docs
-          </button>
-        )}
-      </form>
-
-      {error && (
-        <div
-          className="border-b px-5 py-2.5 text-[13.5px]"
-          style={{ background: "var(--danger-bg)", color: "var(--danger-fg)" }}
-        >
-          {error}
-        </div>
-      )}
-
-      {/* Search Results Mode */}
-      {searchRes ? (
-        <div className="flex-1 overflow-y-auto p-6">
-          <div className="mx-auto max-w-3xl space-y-4">
-            <div className="text-[14px]" style={{ color: "var(--text-secondary)" }}>
-              {searchRes.hits.length} passages matched in{" "}
-              <span className="tabular-nums font-mono font-semibold" style={{ color: "var(--accent-fg)" }}>
-                {searchRes.elapsedMs} ms
-              </span>{" "}
-              (native Rust FTS5 on {searchRes.library})
+        {searchRes ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3 text-[14px]" style={{ color: "var(--text-secondary)" }}>
+              <span>
+                {searchRes.hits.length} passages found for &ldquo;{searchQuery.trim()}&rdquo;
+              </span>
+              <button type="button" onClick={() => setSearchRes(null)} className="hover:underline">
+                Back to the documents
+              </button>
             </div>
             {searchRes.hits.map((hit) => (
               <article key={hit.blockId} className="rounded-xl border p-4" style={{ background: "var(--bg-panel)" }}>
@@ -220,10 +316,7 @@ export function LibraryView(props: {
                   <div className="text-[14.5px] font-semibold" style={{ color: "var(--accent-fg)" }}>
                     {hit.citation}
                   </div>
-                  <span
-                    className="rounded-md px-2 py-0.5 font-mono text-[11.5px]"
-                    style={{ background: "var(--bg-elevated)", color: "var(--text-secondary)" }}
-                  >
+                  <span className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
                     {hit.publisher}
                   </span>
                 </div>
@@ -234,138 +327,36 @@ export function LibraryView(props: {
               </article>
             ))}
           </div>
-        </div>
-      ) : (
-        /* Native 3-Column Browser Mode */
-        <div className="flex flex-1 overflow-hidden">
-          {/* Col 1: Documents */}
-          <div
-            className="flex w-72 shrink-0 flex-col border-r"
-            style={{ background: "var(--bg-inspector)" }}
-          >
-            <div className="border-b p-2.5">
-              <input
-                value={docFilter}
-                onChange={(e) => setDocFilter(e.target.value)}
-                placeholder={`Filter ${docs.length} documents…`}
-                className="desktop-input h-9 w-full text-[13.5px]"
-              />
+        ) : (
+          <div>
+            <div className="mb-2 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
+              {filteredDocs.length === docs.length
+                ? `${docs.length} documents`
+                : `${filteredDocs.length} of ${docs.length} documents`}
             </div>
-            <div className="flex-1 overflow-y-auto p-1.5">
-              {filteredDocs.map((doc) => {
-                const active = selectedDoc?.docId === doc.docId;
-                return (
-                  <button
-                    key={doc.docId}
-                    onClick={() => setSelectedDoc(doc)}
-                    className="mb-1 block w-full rounded-lg px-3 py-2 text-left hover:bg-[var(--bg-hover)]"
-                    style={{
-                      background: active ? "var(--bg-active)" : undefined,
-                      color: active ? "var(--accent-fg)" : "var(--text-primary)",
-                    }}
-                  >
-                    <div className="line-clamp-2 text-[13.5px] font-medium leading-snug">
-                      {doc.title}
-                    </div>
-                    <div className="mt-0.5 text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-                      {doc.publisher} · {doc.format.toUpperCase()}
-                      {doc.totalPages > 0 ? ` · ${doc.totalPages}p` : ""}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Col 2: Sections TOC */}
-          <div className="flex w-68 shrink-0 flex-col border-r">
-            <div
-              className="border-b px-4 py-3 text-[12px] font-semibold uppercase tracking-wider"
-              style={{ color: "var(--text-tertiary)", background: "var(--bg-subtle)" }}
-            >
-              Sections ({sections.length})
-            </div>
-            <div className="flex-1 overflow-y-auto p-1.5">
-              {sections.map((sec) => {
-                const active = selectedSectionId === sec.sectionId;
-                return (
-                  <button
-                    key={sec.sectionId}
-                    onClick={() => {
-                      setSourcePdfUrl(null);
-                      setSelectedSectionId(sec.sectionId);
-                    }}
-                    className="mb-1 block w-full rounded-lg px-3 py-2 text-left text-[13.5px] hover:bg-[var(--bg-hover)]"
-                    style={{
-                      background: active ? "var(--bg-active)" : undefined,
-                      color: active ? "var(--accent-fg)" : "var(--text-primary)",
-                    }}
-                  >
-                    <div className="line-clamp-2 leading-snug">{sec.heading}</div>
-                    {sec.firstPage > 0 && (
-                      <div className="mt-0.5 text-[11.5px]" style={{ color: "var(--text-tertiary)" }}>
-                        p. {sec.firstPage}
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Col 3: Passage Reader or Embedded Original PDF */}
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-            {selectedDoc && (
-              <div
-                className="flex items-center justify-between gap-3 border-b px-5 py-3"
-                style={{ background: "var(--bg-toolbar)" }}
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-[15px] font-semibold">{selectedDoc.title}</div>
-                  <div className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
-                    {selectedDoc.publisher}
-                    {selectedDoc.published ? ` · Issued ${selectedDoc.published}` : ""}
-                  </div>
+            <div className="overflow-hidden rounded-xl border">
+              {filteredDocs.map((doc) => (
+                <button
+                  key={doc.docId}
+                  onClick={() => setSelectedDoc(doc)}
+                  className="flex w-full items-baseline justify-between gap-4 border-b px-4 py-2.5 text-left last:border-b-0 hover:bg-[var(--bg-hover)]"
+                >
+                  <span className="min-w-0 truncate text-[14px]">{doc.title}</span>
+                  <span className="shrink-0 text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+                    {doc.publisher}
+                    {doc.totalPages > 1 ? ` · ${doc.totalPages} pages` : ""}
+                  </span>
+                </button>
+              ))}
+              {filteredDocs.length === 0 && (
+                <div className="px-4 py-6 text-[14px]" style={{ color: "var(--text-tertiary)" }}>
+                  No document title matches. Press Enter to search the text.
                 </div>
-                {selectedDoc.format === "pdf" && selectedDoc.hasSourceBlob && (
-                  <button
-                    onClick={() =>
-                      sourcePdfUrl ? setSourcePdfUrl(null) : void openEmbeddedPdf()
-                    }
-                    className="desktop-btn shrink-0"
-                  >
-                    {sourcePdfUrl ? "Back to Text" : "Open Embedded PDF"}
-                  </button>
-                )}
-              </div>
-            )}
-
-            {sourcePdfUrl ? (
-              <iframe title={selectedDoc?.title ?? "PDF"} src={sourcePdfUrl} className="h-full w-full flex-1 bg-white" />
-            ) : (
-              <div className="flex-1 overflow-y-auto px-8 py-6">
-                <div className="mx-auto max-w-[740px] space-y-4">
-                  {blocks.map((block) => (
-                    <div key={block.blockId} className="space-y-1">
-                      <div className="font-mono text-[11.5px]" style={{ color: "var(--text-tertiary)" }}>
-                        {block.blockId} {block.pageNum > 0 ? `· p. ${block.pageNum}` : ""}
-                      </div>
-                      <p className="whitespace-pre-wrap text-[15.5px] leading-[1.7]">
-                        {block.text}
-                      </p>
-                    </div>
-                  ))}
-                  {blocks.length === 0 && (
-                    <div className="text-[14.5px]" style={{ color: "var(--text-tertiary)" }}>
-                      Select a document and section to read.
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

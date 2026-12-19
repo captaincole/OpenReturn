@@ -176,8 +176,12 @@ export interface LlmTransport {
   ): Promise<{ status: number; body: string }>;
 }
 
+export type KeySource = "environment" | "keychain" | "none";
+
 export interface KeychainAdapter {
   hasKey(provider: ProviderId): Promise<boolean>;
+  /** Where this run takes the key from. Absent in a kernel that only knows saved keys. */
+  keySource?(provider: ProviderId): Promise<KeySource>;
   setKey(provider: ProviderId, apiKey: string): Promise<void>;
   deleteKey(provider: ProviderId): Promise<void>;
 }

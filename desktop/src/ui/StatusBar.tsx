@@ -70,6 +70,7 @@ export function StatusBar(props: {
   onSaveSettings: (next: DesktopSettings) => Promise<void>;
   onLibrariesChanged: () => Promise<void>;
   onOpenSettings: () => void;
+  onKeysChanged: () => void;
 }) {
   const { kernel, summary, corpusStatus, settings, modelReady } = props;
   const [openPanel, setOpenPanel] = useState<PanelId | null>(null);
@@ -198,9 +199,14 @@ export function StatusBar(props: {
               Cade cannot answer until a model is connected.
             </p>
           )}
-          <ModelSettings kernel={kernel} settings={settings} onSaveSettings={props.onSaveSettings} />
+          <ModelSettings
+            kernel={kernel}
+            settings={settings}
+            onSaveSettings={props.onSaveSettings}
+            onKeysChanged={props.onKeysChanged}
+          />
           <button onClick={openSettings} className="desktop-btn mt-4 h-8 px-3 text-[12.5px]">
-            API keys and all settings…
+            All settings…
           </button>
         </StatusItem>
 

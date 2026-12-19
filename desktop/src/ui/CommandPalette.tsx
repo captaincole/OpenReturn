@@ -50,6 +50,7 @@ export function CommandPalette(props: {
     { id: "ledger", label: "Ledger: facts, decisions, questions, documents", shortcut: "⌘6" },
     { id: "ask", label: "Ask the Tax Code", shortcut: "⌘7" },
     { id: "library", label: "Reference Library and the law", shortcut: "⌘8" },
+    { id: "documents", label: "Documents: your W-2s, 1099s and other files", shortcut: "⌘9" },
     { id: "settings", label: "Settings: models, keys, libraries", shortcut: "⌘," },
   ];
   const navCommands = allNavCommands.filter((c) => !q || c.label.toLowerCase().includes(q));

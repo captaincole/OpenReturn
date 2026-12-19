@@ -1,10 +1,11 @@
+import { modelErrorText } from "./format";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { runAgentTurn } from "../core/agent";
 import { cadeAgent } from "../core/cade";
 import { type FilingRecord, type FilingStore } from "../core/filingStore";
 import type { LlmAttachment, ModelConfig } from "../core/llm";
 import { ThreadMemoryStore, type PlanItem } from "../core/memory";
-import { rasterizePdfInWebView } from "../core/pdfRasterizer";
+import { attachmentFor } from "../core/documentAttachment";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { DesktopKernel } from "../kernel/types";
 import { DeductionsStrip } from "./DeductionsStrip";
@@ -14,15 +15,6 @@ interface DisplayMsg {
   id: string;
   role: "user" | "assistant" | "tool";
   content: string;
-}
-
-function uint8ToBase64(bytes: Uint8Array): string {
-  let binary = "";
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  return btoa(binary);
 }
 
 export function ChatWorkspace(props: {
@@ -128,33 +120,13 @@ export function ChatWorkspace(props: {
           bytes,
         });
 
-        const isPdf =
-          attached.file.type === "application/pdf" ||
-          attached.file.name.toLowerCase().endsWith(".pdf");
-
-        if (isPdf && cadeModel.provider === "anthropic") {
-          llmAttachment = {
-            filename: attached.file.name,
-            mimeType: "application/pdf",
-            base64Pages: [uint8ToBase64(bytes)],
-            isPdfNative: true,
-          };
-        } else if (isPdf) {
-          const pages = await rasterizePdfInWebView(bytes, 6);
-          llmAttachment = {
-            filename: attached.file.name,
-            mimeType: "image/png",
-            base64Pages: pages.map((p) => p.pngBase64),
-            isPdfNative: false,
-          };
-        } else {
-          llmAttachment = {
-            filename: attached.file.name,
-            mimeType: attached.file.type || "image/png",
-            base64Pages: [uint8ToBase64(bytes)],
-            isPdfNative: false,
-          };
-        }
+        llmAttachment = await attachmentFor({
+          bytes,
+          filename: attached.file.name,
+          mimeType: attached.file.type,
+          provider: cadeModel.provider,
+          maxPages: 6,
+        });
         await onStateMutated();
       }
 
@@ -209,7 +181,7 @@ export function ChatWorkspace(props: {
       onPlanChanged(wm.plan);
       await onStateMutated();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = modelErrorText(err);
       setMessages((prev) => [
         ...prev,
         { id: `err-${Date.now()}`, role: "assistant", content: `Error: ${msg}` },

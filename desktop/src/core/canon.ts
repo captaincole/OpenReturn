@@ -24,7 +24,7 @@ export const citationSchema = z.object({
 export const askAnswerSchema = z.object({
   answer: z.string(),
   coverage: z.enum(["covered", "partial", "not_covered"]),
-  citations: z.array(citationSchema),
+  citations: z.array(citationSchema).default([]),
   followUpQueries: z.array(z.string()).default([]),
 });
 

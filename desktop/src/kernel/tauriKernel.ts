@@ -12,6 +12,7 @@ import type {
   CorpusStatus,
   DesktopKernel,
   DocumentSourcePayload,
+  KeySource,
   LibraryBlock,
   LibraryDocument,
   LibrarySection,
@@ -167,6 +168,9 @@ export function createTauriKernel(): DesktopKernel {
     keychain: {
       async hasKey(provider: ProviderId): Promise<boolean> {
         return invoke<boolean>("keychain_has_key", { provider });
+      },
+      async keySource(provider: ProviderId) {
+        return invoke<KeySource>("keychain_key_source", { provider });
       },
       async setKey(provider: ProviderId, apiKey: string): Promise<void> {
         await invoke("keychain_set_key", { provider, apiKey });
