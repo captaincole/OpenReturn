@@ -1,6 +1,9 @@
 import { createTool } from "@mastra/core/tools";
+import { isAttachmentFactKey } from "@openreturn/engine/facts";
 import { z } from "zod";
 import { requestUpload } from "../../db/requestedActions";
+import { redactIds } from "../../models";
+import { UPLOAD_REFUSAL } from "../../redact/attachments";
 import { cadeRequestContextSchema } from "../../server/requestContext";
 import type { Conversation } from "../../threads";
 import { requireUserContext } from "./userContext";
@@ -39,10 +42,20 @@ export const requestDocumentUploadFor = (conversation: Conversation) =>
         ),
     }),
     outputSchema: z.object({
-      id: z.string(),
+      id: z.string().optional(),
       requested: z.boolean(),
+      reason: z.string().optional().describe("Why no card was created, and what to do instead."),
     }),
     execute: async (input, context) => {
+      /*
+       * No card that an upload could not honor: with ID redaction on Cade cannot
+       * read a file. A document the return must include is stored and attached,
+       * never read, so its card still works. The refusal is a result, not an
+       * error, so the model reads why and what to do instead.
+       */
+      if (redactIds() && !isAttachmentFactKey(input.documentType)) {
+        return { requested: false, reason: UPLOAD_REFUSAL };
+      }
       const { scope } = await requireUserContext(context);
       return requestUpload(scope, {
         conversation,

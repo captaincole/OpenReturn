@@ -20,7 +20,7 @@ export const cadeDeductions = new Agent({
   instructions: cadeDeductionsInstructions,
   model: modelFor("cade"),
   requestContextSchema: cadeRequestContextSchema,
-  inputProcessors: [new PdfAttachmentRasterizer(), new IdRedactor()],
+  inputProcessors: [new IdRedactor(), new PdfAttachmentRasterizer()],
   defaultOptions: { maxSteps: 20, modelSettings: { maxOutputTokens: INGEST_MAX_OUTPUT_TOKENS } },
   tools: deductionsTools,
   /* No working memory: the engine's item states hold this conversation's place. */

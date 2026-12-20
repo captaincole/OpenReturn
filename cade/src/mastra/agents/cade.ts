@@ -33,8 +33,8 @@ export const cade = new Agent({
    * for each skill; Cade loads the rules when the document or topic comes up.
    */
   skills: topicSkillList,
-  /* The ID redactor runs after the rasterizer, on every step's messages (idRedactor.ts). */
-  inputProcessors: [new PdfAttachmentRasterizer(), new IdRedactor(), ingestToolLoader()],
+  /* The ID redactor first: with REDACT_IDS on it withholds a file before the rasterizer renders it. */
+  inputProcessors: [new IdRedactor(), new PdfAttachmentRasterizer(), ingestToolLoader()],
   /* A turn is about 5 steps; 20 leaves room for batched scope decisions. */
   defaultOptions: { maxSteps: 20, modelSettings: { maxOutputTokens: INGEST_MAX_OUTPUT_TOKENS } },
   /* Each behind the ID-token boundary (redact/withIdTokens.ts). */

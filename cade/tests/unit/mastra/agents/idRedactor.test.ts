@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
-/* The text side of REDACT_IDS: what the model is sent has tokens, never the numbers. */
+/* REDACT_IDS at the processor: what the model is sent has tokens and no file, never the numbers. */
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-id-redactor-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
@@ -12,6 +12,7 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 const filings = await import("../../../../src/mastra/db/filings");
 const vault = await import("../../../../src/mastra/db/idVault");
 const { IdRedactor } = await import("../../../../src/mastra/agents/idRedactor");
+const { ATTACHMENT_WITHHELD } = await import("../../../../src/mastra/redact/attachments");
 
 const scope = { userId: "owner", filingId: crypto.randomUUID() };
 const requestContext = new RequestContext([["userId", scope.userId]]);
@@ -85,22 +86,30 @@ describe("IdRedactor", () => {
     expect(sent(out)).toContain("My wife's SSN is [SSN-1], routing [RTN-1].");
   });
 
-  it("withholds a replayed file without changing the stored message", async () => {
-    process.env.REDACT_IDS = "1";
-    const messages = history();
-    const before = structuredClone(messages);
-    const out = (await new IdRedactor().processInputStep({
-      messages,
-      requestContext,
-    } as never)) as ReturnType<typeof history>;
-    expect(messages).toEqual(before);
-    expect(out[2].content.parts[0]).toEqual(before[2].content.parts[0]);
-    expect(out[2].content.parts[1]).toMatchObject({
-      type: "text",
-      text: expect.stringContaining("withheld"),
-    });
-    expect(sent(out)).not.toContain("JVBERi0xLjQ=");
-  });
+  it.each(["processInput", "processInputStep"] as const)(
+    "%s puts a line where a file was and keeps the text typed with it",
+    async (hook) => {
+      process.env.REDACT_IDS = "1";
+      const messages = history();
+      const before = structuredClone(messages);
+      /* A tripwire would end the turn: a file is no reason for one. */
+      const abort = () => {
+        throw new Error("the turn was aborted");
+      };
+      const out = (await new IdRedactor()[hook]({
+        messages,
+        requestContext,
+        abort,
+      } as never)) as ReturnType<typeof history>;
+      /* The messages it was given are not edited in place: Mastra compares by identity. */
+      expect(messages).toEqual(before);
+      expect(out[2].content.parts).toEqual([
+        before[2].content.parts[0],
+        { type: "text", text: ATTACHMENT_WITHHELD },
+      ]);
+      expect(sent(out)).not.toContain("JVBERi0xLjQ=");
+    },
+  );
 
   it("takes a bare reply's labels from Cade's question before it", async () => {
     process.env.REDACT_IDS = "1";
@@ -117,7 +126,7 @@ describe("IdRedactor", () => {
     expect(out[1].content.parts[0]).toEqual({ type: "text", text: "[RTN-2] / [ACCT-1]" });
   });
 
-  it("omits a sensitive signed block and its legacy copy, preserving safe signatures", async () => {
+  it("omits a signed block that holds an ID and its legacy copy, preserving safe signatures", async () => {
     process.env.REDACT_IDS = "1";
     const reasoning = "The W-2 shows 666-12-3456.";
     const signed = {
@@ -256,6 +265,72 @@ describe("IdRedactor", () => {
     ];
     const out = await new IdRedactor().processInputStep({ messages, requestContext } as never);
     expect(sent(out)).not.toContain("666-65-4321");
+  });
+
+  /* A tool result's content list holds text and media: what is not text is withheld by default. */
+  it.each([
+    "media",
+    "image-data",
+    "image-url",
+    "file-data",
+    "file-url",
+    "file-id",
+    "image-file-id",
+    "file-reference",
+    "image-file-reference",
+    "custom",
+    "a-type-added-later",
+  ])("withholds a %s part inside a tool result's content", async (type) => {
+    process.env.REDACT_IDS = "1";
+    const value = [
+      { type: "text", text: "See the page." },
+      { type, data: "aVZCT1J3MEtHZ28=", url: "https://files.example.com/w2.png", fileId: "file-1" },
+    ];
+    const result = { type: "tool-result", toolCallId: "c4", toolName: "get-case-state" };
+    const prompt = [{ role: "tool", content: [{ ...result, output: { type: "content", value } }] }];
+    const out = await new IdRedactor().processLLMRequest({ prompt, requestContext } as never);
+    expect(out?.prompt[0].content).toEqual([
+      {
+        ...result,
+        output: { type: "content", value: [value[0], { type: "text", text: ATTACHMENT_WITHHELD }] },
+      },
+    ]);
+  });
+
+  it("withholds a file that arrives as text: a data URL, or an image inside a tool's JSON", async () => {
+    process.env.REDACT_IDS = "1";
+    const bytes = "JVBERi0xLjQgU1NOIDY2Ni0xMi0zNDU2";
+    const messages = [
+      message("d1", "user", [
+        { type: "text", text: `Here it is: data:application/pdf;base64,${bytes} thanks` },
+      ]),
+      message("d2", "assistant", [
+        {
+          type: "tool-invocation",
+          toolInvocation: {
+            state: "result",
+            toolCallId: "c5",
+            toolName: "get-case-state",
+            args: {},
+            result: [
+              { type: "text", text: "see" },
+              { type: "image", data: bytes, mimeType: "image/png" },
+            ],
+          },
+        },
+      ]),
+    ];
+    const out = await new IdRedactor().processInputStep({ messages, requestContext } as never);
+    expect(sent(out)).not.toContain(bytes);
+    expect(out?.[0].content.parts).toEqual([
+      { type: "text", text: `Here it is: ${ATTACHMENT_WITHHELD} thanks` },
+    ]);
+    expect(sent(out?.[1])).toContain(
+      JSON.stringify([
+        { type: "text", text: "see" },
+        { type: "text", text: ATTACHMENT_WITHHELD },
+      ]),
+    );
   });
 
   it("returns nothing to change when no message holds a number", async () => {

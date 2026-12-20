@@ -7,30 +7,53 @@ import type {
 } from "@mastra/core/processors";
 import { createTokenizer, type Tokenizer } from "../db/idVault";
 import { redactIds } from "../models";
-import { ATTACHMENT_NOTICE } from "../redact/attachments";
+import {
+  ATTACHMENT_WITHHELD,
+  isFilePart,
+  withholdDataUrls,
+  withholdFiles,
+} from "../redact/attachments";
 import { requireProcessorUserContext } from "../tools/core/userContext";
 
 /*
- * Replace ID numbers with this filing's tokens before each model call. Check
- * incoming messages, replayed history and the final prompt. Mastra adds working
- * memory, attachment notices and stored tool outputs during prompt conversion,
- * after processInputStep. Tools resolve tokens in redact/withIdTokens.ts.
+ * Keeps ID numbers and files away from the model while REDACT_IDS is on. It has
+ * three hooks, and each one is needed.
  *
- * A bare reply takes its labels from the end of Cade's preceding question.
- * Refuse new files and omit historical files without disabling text follow-ups.
+ * processInput and processInputStep rewrite the messages themselves, which is
+ * also what Mastra saves. They run while the context is richest: Cade's question
+ * is still in view, so a bare reply ("021000021 / 4455667788") takes its labels
+ * from the end of that question and is stored as tokens. A later request then
+ * holds the token even when the question has left Mastra's history window.
+ * processInput sees a new message once, before the PDF rasterizer and before
+ * the message is saved. processInputStep runs before every model call, so it
+ * also covers what the turn itself adds: tool calls and their results.
+ *
+ * processLLMRequest rewrites the finished provider prompt. Only this hook sees
+ * the system text, working memory and what Mastra adds while it converts the
+ * messages: attachment notices, stored tool outputs, a file passed as context.
+ *
+ * A file is never sent, new or replayed. Its part becomes a line that says it
+ * was withheld (redact/attachments.ts) and the turn carries on with the text
+ * typed with it. Tools turn tokens back into numbers in redact/withIdTokens.ts.
  */
 
 type Part = Record<string, unknown> & { type?: string; providerOptions?: unknown };
 type Prompt = ProcessLLMRequestArgs["prompt"];
 
+/* How much of Cade's question a bare reply is read against. */
 const REPLY_CONTEXT = 200;
 
-/* Mastra messages, provider prompts and multimodal tool results use different part types. */
-const isAttachment = (part: { type?: string }) =>
-  /^(?:file|image|media|source-document|(?:image|file)-(?:data|url))$/.test(part.type ?? "");
-
-const hasAttachment = (message: MastraDBMessage) =>
-  !!message.content.experimental_attachments?.length || message.content.parts?.some(isAttachment);
+/* Files out, then IDs out: every string the hooks pass on goes through one of these. */
+async function tokenizerFor(
+  args: Parameters<typeof requireProcessorUserContext>[0],
+): Promise<Tokenizer> {
+  const { scope } = await requireProcessorUserContext(args);
+  const tokenizer = await createTokenizer(scope);
+  return {
+    text: (text, context) => tokenizer.text(withholdDataUrls(text), context),
+    deep: (value) => tokenizer.deep(withholdFiles(value) as typeof value),
+  };
+}
 
 /* Only inspect visible fields. A signature or an encrypted block is opaque. */
 function isSigned(part: Part): boolean {
@@ -92,23 +115,31 @@ const tokenizeInvocation = (invocation: Part, tokenizer: Tokenizer) =>
     "approval",
   ]);
 
-/* A model-facing tool result may contain both text and image data. */
+/* A tool result for the model is plain data or a list of content parts. */
 async function tokenizeResult(part: Part, tokenizer: Tokenizer): Promise<Part> {
   const next = await tokenizeFields(part, tokenizer, ["input", "result"]);
   const output = next.output as Part | undefined;
   if (output?.type !== "content" || !Array.isArray(output.value)) {
     return tokenizeFields(next, tokenizer, ["output"]);
   }
-  const value = await tokenizeParts(output.value, tokenizer, "");
+  const value = await tokenizeParts(output.value, tokenizer, "", true);
   return value === output.value ? next : { ...next, output: { ...output, value } };
 }
 
+/*
+ * A message's parts include tool calls and reasoning, so a file is known by its
+ * type name. A tool result's content list holds text and media only: there,
+ * whatever is not text is withheld, including a media type added after this was written.
+ */
 async function tokenizePart(
   part: Part,
   tokenizer: Tokenizer,
   context: string,
+  textOnly: boolean,
 ): Promise<Part | null> {
-  if (isAttachment(part)) return { type: "text", text: "[Attachment withheld for ID redaction.]" };
+  if (textOnly ? part.type !== "text" : isFilePart(part)) {
+    return { type: "text", text: ATTACHMENT_WITHHELD };
+  }
   switch (part.type) {
     case "text": {
       const text = String(part.text ?? "");
@@ -138,8 +169,11 @@ async function tokenizeParts(
   parts: Part[],
   tokenizer: Tokenizer,
   context: string,
+  textOnly = false,
 ): Promise<Part[]> {
-  const next = await Promise.all(parts.map((part) => tokenizePart(part, tokenizer, context)));
+  const next = await Promise.all(
+    parts.map((part) => tokenizePart(part, tokenizer, context, textOnly)),
+  );
   if (next.every((part, index) => part === parts[index])) return parts;
   return next.filter((part) => part !== null);
 }
@@ -178,6 +212,7 @@ async function tokenizeMessage(
     next.toolInvocations = updated as unknown as typeof content.toolInvocations;
     changed ||= updated.some((each, index) => each !== invocations[index]);
   }
+  /* Mastra makes a file part again from this legacy list when the parts hold none. */
   if (content.experimental_attachments?.length) {
     delete next.experimental_attachments;
     changed = true;
@@ -185,11 +220,11 @@ async function tokenizeMessage(
   return changed ? { ...message, content: next } : message;
 }
 
+/* Both message hooks: the new message and the replayed ones, each read against the reply before it. */
 async function tokenizeMessages(
   args: ProcessInputArgs | ProcessInputStepArgs,
 ): Promise<MastraDBMessage[] | undefined> {
-  const { scope } = await requireProcessorUserContext(args);
-  const tokenizer = await createTokenizer(scope);
+  const tokenizer = await tokenizerFor(args);
   const out: MastraDBMessage[] = [];
   let lastReply = "";
   for (const message of args.messages) {
@@ -217,13 +252,11 @@ function withoutMastraMetadata<T extends { providerOptions?: unknown }>(item: T)
 
 export class IdRedactor implements Processor {
   readonly id = "id-redactor";
-  readonly description = "Replaces ID numbers with vault tokens before the model sees them";
+  readonly description =
+    "Replaces ID numbers with vault tokens and withholds files before the model sees them";
 
   async processInput(args: ProcessInputArgs) {
     if (!redactIds()) return args.messages;
-    /* Mastra may have populated args.messages with history before this processor runs. */
-    const input = args.messageList?.get.input.db() ?? args.messages;
-    if (input.some(hasAttachment)) args.abort(ATTACHMENT_NOTICE);
     return (await tokenizeMessages(args)) ?? args.messages;
   }
 
@@ -235,24 +268,18 @@ export class IdRedactor implements Processor {
   /* Mastra calls this with the completed provider prompt, including tagged system messages. */
   async processLLMRequest(args: ProcessLLMRequestArgs) {
     if (!redactIds()) return;
-    const { scope } = await requireProcessorUserContext(args);
-    const tokenizer = await createTokenizer(scope);
+    const tokenizer = await tokenizerFor(args);
     const prompt: Prompt = [];
-    let lastReply = "";
     for (const entry of args.prompt) {
       const message = withoutMastraMetadata(entry);
       if (message.role === "system") {
         prompt.push({ ...message, content: await tokenizer.text(message.content) });
         continue;
       }
-      const labels = message.role === "user" ? lastReply.slice(-REPLY_CONTEXT) : "";
-      const parts = message.content as unknown as Part[];
-      const content = await tokenizeParts(parts.map(withoutMastraMetadata), tokenizer, labels);
-      if (message.role === "assistant") lastReply = textOf(parts) || lastReply;
-      /*
-       * Attachments become plain text. Other parts keep their provider types
-       * unless we drop a signed block that would expose an ID.
-       */
+      /* A bare reply needs no label here: the message hooks stored it as tokens. */
+      const parts = (message.content as unknown as Part[]).map(withoutMastraMetadata);
+      const content = await tokenizeParts(parts, tokenizer, "");
+      /* A message whose only part was a signed reasoning block with an ID has nothing left to send. */
       if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
     }
     return { prompt };

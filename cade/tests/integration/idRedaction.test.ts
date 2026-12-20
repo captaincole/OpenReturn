@@ -391,7 +391,7 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     { type: "file", mediaType: "image/png", filename: "photo.png", data: "iVBORw0KGgo=" },
     { type: "image", image: "data:image/png;base64,iVBORw0KGgo=" },
   ])(
-    "stops a new $type attachment with a manual-entry message before any model call",
+    "withholds a new $type attachment and runs the turn on the text typed with it",
     async (part) => {
       const before = prompts.length;
       const result = await cade.stream(
@@ -402,17 +402,17 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
         },
       );
       const chunks = [];
-      for await (const chunk of result.fullStream) chunks.push(chunk);
-      expect(chunks).toContainEqual(
-        expect.objectContaining({
-          type: "tripwire",
-          payload: expect.objectContaining({
-            processorId: "id-redactor",
-            reason: expect.stringMatching(/ID redaction.*type.*chat/i),
-          }),
-        }),
-      );
-      expect(prompts).toHaveLength(before);
+      for await (const chunk of result.fullStream) chunks.push(chunk.type);
+      /* No tripwire: Cade gets the turn, and his instructions say what a withheld file means. */
+      expect(chunks).not.toContain("tripwire");
+      expect(prompts).toHaveLength(before + 1);
+      const prompt = JSON.parse(prompts[before]) as Prompt;
+      expect(prompt.filter(({ role }) => role === "user").at(-1)?.content).toMatchObject([
+        { type: "text", text: "Read this." },
+        { type: "text", text: "[Attachment withheld for ID redaction.]" },
+      ]);
+      expect(prompts[before]).not.toMatch(/JVBERi0xLjQ|iVBORw0KGgo|"type":"(?:file|image)"/);
+      expect(textOf(prompt[0])).toContain("## ID redaction is on");
     },
   );
 
