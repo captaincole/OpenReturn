@@ -146,7 +146,7 @@ describe("ingest-1099-b keeps box 1g and box 4", () => {
     expect(value.adjustmentAmount).toBe(200);
   });
 
-  it("takes an uncoded column (g) amount equal to box 1g as the wash sale", async () => {
+  it("takes an uncoded column (g) amount equal to the wash sale amount as the wash sale", async () => {
     const value = await tradeValue({
       ...SALE,
       adjustmentAmount: 300,
@@ -158,12 +158,59 @@ describe("ingest-1099-b keeps box 1g and box 4", () => {
 
   it.each([
     ["another code with no amount", { adjustmentCode: "B" }],
-    ["an uncoded amount that is not box 1g", { adjustmentAmount: 50 }],
+    ["an uncoded amount that is not the wash sale amount", { adjustmentAmount: 50 }],
   ])("refuses a wash sale with %s, and writes no sale", async (_, adjustment) => {
     await expect(
       ingest([SALE, { ...SALE, quantity: 5, ...adjustment, washSaleLossDisallowed: 300 }]),
-    ).rejects.toThrow(/box 1g reports a wash sale/);
+    ).rejects.toThrow(/cannot be combined with the other adjustment/);
     expect(await listFacts(scope)).toEqual([]);
+  });
+
+  /* Section 1091(a) disallows only a loss (usc-26-2025::sec::s1091::a). */
+  it.each([
+    ["a negative amount", { washSaleLossDisallowed: -300 }],
+    ["an amount on a gain", { costBasis: 4000, washSaleLossDisallowed: 300 }],
+    ["an amount larger than the loss", { washSaleLossDisallowed: 1000.01 }],
+  ])("refuses %s, and writes no sale", async (_, change) => {
+    await expect(ingest([SALE, { ...SALE, quantity: 5, ...change }])).rejects.toThrow(
+      /no larger than the loss/,
+    );
+    expect(await listFacts(scope)).toEqual([]);
+  });
+
+  it("takes a wash sale equal to the whole loss", async () => {
+    const value = await tradeValue({ ...SALE, washSaleLossDisallowed: 1000 });
+    expect(value.adjustmentCode).toBe("W");
+    expect(value.adjustmentAmount).toBe(1000);
+  });
+
+  it("ignores an amount of exactly 0: no code W", async () => {
+    const value = await tradeValue({ ...SALE, washSaleLossDisallowed: 0 });
+    expect(value).not.toHaveProperty("adjustmentCode", expect.anything());
+    expect(value).not.toHaveProperty("adjustmentAmount", expect.anything());
+  });
+
+  it("keeps the amount of a noncovered sale with no basis: the loss is not known yet", async () => {
+    const { costBasis: _basis, ...noBasis } = SALE;
+    const value = await tradeValue({
+      ...noBasis,
+      basisReported: false,
+      washSaleLossDisallowed: 300,
+    });
+    expect(value.adjustmentCode).toBe("W");
+    expect(value.adjustmentAmount).toBe(300);
+  });
+
+  /* Code B on box B: "enter -0- in column (g)" (irs-8949-inst-2025::sec::part-ii::b31). */
+  it("nets a wash sale onto code B of a box B sale with no amount", async () => {
+    const value = await tradeValue({
+      ...SALE,
+      basisReported: false,
+      adjustmentCode: "B",
+      washSaleLossDisallowed: 300,
+    });
+    expect(value.adjustmentCode).toBe("BW");
+    expect(value.adjustmentAmount).toBe(300);
   });
 
   it("leaves a sale with neither amount as before", async () => {

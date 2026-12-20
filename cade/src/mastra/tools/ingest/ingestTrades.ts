@@ -7,6 +7,7 @@ import {
 import { z } from "zod";
 import { recordDecision } from "../../db/aiDecisions";
 import { recordIngestFact, slugify, type IngestCtx } from "./ingestShared";
+import { adjustmentWithWashSale, washSaleRefusal } from "./washSale";
 
 export const TradeInputSchema = z.object({
   description: z.string().describe("Security or digital asset description, e.g. 'APPLE INC'"),
@@ -82,44 +83,6 @@ export const uniqueTradeId = (base: string, used: ReadonlySet<string>): string =
   return `${base}-${suffix}`;
 };
 
-const WASH_SALE_CODE = "W";
-
-const hasWashSaleCode = (code: string | undefined): boolean =>
-  (code ?? "").toUpperCase().includes(WASH_SALE_CODE);
-
-type TradeAdjustment = Pick<TradeFactValue, "adjustmentCode" | "adjustmentAmount">;
-
-/*
- * Form 1099-B box 1g (Form 1099-DA box 1i), the wash sale loss disallowed, is
- * Form 8949 code W: "Enter "W" in column (f). Enter as a positive number in
- * column (g) the amount of the loss not allowed"
- * (irs-1040sd-inst-2025::sec::wash-sales::b02; irs-8949-inst-2025::sec::part-ii::b38).
- * With another code, column (f) takes every code and column (g) "the net
- * adjustment" (irs-8949-inst-2025::sec::part-ii::b29). A stated code W
- * already holds the wash sale; box 1g then only fills a missing amount.
- * Undefined when the two cannot be netted: another code with no amount, or an
- * amount with no code that is not the box 1g amount. The tool then refuses.
- */
-function adjustmentWithWashSale(input: TradeInput): TradeAdjustment | undefined {
-  const wash = input.washSaleLossDisallowed ?? 0;
-  const statedCode = input.adjustmentCode;
-  const statedAmount = input.adjustmentAmount;
-  if (wash === 0) return { adjustmentCode: statedCode, adjustmentAmount: statedAmount };
-  if (hasWashSaleCode(statedCode)) {
-    return { adjustmentCode: statedCode, adjustmentAmount: statedAmount ?? wash };
-  }
-  const otherCode = (statedCode ?? "").trim();
-  if (otherCode === "") {
-    const sameAmount = statedAmount === undefined || statedAmount === wash;
-    return sameAmount ? { adjustmentCode: WASH_SALE_CODE, adjustmentAmount: wash } : undefined;
-  }
-  if (statedAmount === undefined) return undefined;
-  return { adjustmentCode: `${otherCode}${WASH_SALE_CODE}`, adjustmentAmount: statedAmount + wash };
-}
-
-const washSaleRefusal = (input: TradeInput): string =>
-  `Sale "${input.description}" (${input.dateSold}): box 1g reports a wash sale, and the other adjustment is incomplete. Pass adjustmentCode with every code, W included, and adjustmentAmount with the net column (g) amount.`;
-
 /* Unknown term falls back to the short-term boxes (the conservative rate). */
 const boxFor = (
   term: TradeInput["term"],
@@ -147,8 +110,9 @@ async function ingestOneTrade(
   used: ReadonlySet<string>,
 ): Promise<string> {
   const tradeId = uniqueTradeId(tradeIdFor(input), used);
-  const adjustment = adjustmentWithWashSale(input);
-  if (adjustment === undefined) throw new Error(washSaleRefusal(input));
+  const box = boxFor(input.term, input.basisReported, digitalAsset);
+  const adjustment = adjustmentWithWashSale(input, box);
+  if (adjustment === undefined) throw new Error(washSaleRefusal(input, box));
   const trade: TradeFactValue = {
     tradeId,
     description: input.description,
@@ -168,7 +132,6 @@ async function ingestOneTrade(
   const factKey = makeTradeFactKey(slug, tradeId);
   await recordIngestFact(ctx, "investment_income", factKey, trade);
 
-  const box = boxFor(input.term, input.basisReported, digitalAsset);
   const form = digitalAsset ? "1099-DA" : "1099-B";
   await recordDecision(ctx.scope, {
     id: crypto.randomUUID(),
@@ -215,8 +178,14 @@ export async function ingestTrades(
   opts: { digitalAsset: boolean },
 ): Promise<{ tradeIds: string[]; decisionsWritten: number }> {
   // Refuse before any write, so a retried call does not find half its sales recorded.
-  const incomplete = trades.find((trade) => adjustmentWithWashSale(trade) === undefined);
-  if (incomplete !== undefined) throw new Error(washSaleRefusal(incomplete));
+  const refusals = trades.flatMap((trade) => {
+    const refusal = washSaleRefusal(
+      trade,
+      boxFor(trade.term, trade.basisReported, opts.digitalAsset),
+    );
+    return refusal === undefined ? [] : [refusal];
+  });
+  if (refusals.length > 0) throw new Error(refusals.join("\n"));
   const tradeIds: string[] = [];
   for (const trade of trades) {
     tradeIds.push(await ingestOneTrade(ctx, slug, trade, opts.digitalAsset, new Set(tradeIds)));
