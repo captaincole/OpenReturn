@@ -22,19 +22,18 @@ import {
   handOffAttachments,
   type HandOffAttachment,
 } from "./attachments";
+import {
+  CALIFORNIA_PAYMENT_LINES,
+  FEDERAL_PAYMENT_LINES,
+  refundOrOwed,
+  refundOrOwedSchema,
+} from "./refundOrOwed";
 import { requireUserContext } from "./userContext";
 
 interface RenderTarget {
   userId: string;
   filingId: string;
   year: number;
-}
-
-function lineValue(form: EvaluatedForm<AnyFormField>, fieldId: string): number | null {
-  const field = form.fields.find((candidate) => candidate.fieldId === fieldId);
-  if (!field || !field.result.ok) return null;
-  const value = field.result.value;
-  return typeof value === "number" ? value : null;
 }
 
 function serializeForm<F extends AnyFormField>(
@@ -67,18 +66,6 @@ function serializeForm<F extends AnyFormField>(
       result: field.result,
     })),
   };
-}
-
-function refundOrOwed(
-  form: EvaluatedForm<AnyFormField>,
-  refundFieldId: string,
-  owedFieldId: string,
-): { kind: "refund" | "owed" | "balanced"; amount: number } {
-  const refund = lineValue(form, refundFieldId);
-  const owed = lineValue(form, owedFieldId);
-  if (refund !== null && refund > 0) return { kind: "refund", amount: refund };
-  if (owed !== null && owed > 0) return { kind: "owed", amount: owed };
-  return { kind: "balanced", amount: 0 };
 }
 
 function countFields(form: EvaluatedForm<AnyFormField>): {
@@ -282,18 +269,8 @@ export const generateTaxDocuments = createTool({
     markdownLinks: z.string(),
     sidecarUrl: z.string().nullable(),
     linesPopulated: z.number(),
-    federalRefundOrOwed: z
-      .object({
-        kind: z.enum(["refund", "owed", "balanced"]),
-        amount: z.number(),
-      })
-      .nullable(),
-    stateRefundOrOwed: z
-      .object({
-        kind: z.enum(["refund", "owed", "balanced"]),
-        amount: z.number(),
-      })
-      .nullable(),
+    federalRefundOrOwed: refundOrOwedSchema.nullable(),
+    stateRefundOrOwed: refundOrOwedSchema.nullable(),
     fieldCounts: z.object({
       ok: z.number(),
       blocked: z.number(),
@@ -319,15 +296,11 @@ export const generateTaxDocuments = createTool({
     const form540 = forms.get("form-540");
     const federalRefundOrOwed =
       form1040 && form1040.mustFile.ok && form1040.mustFile.value
-        ? refundOrOwed(form1040, "form-1040.line.34", "form-1040.line.37")
+        ? refundOrOwed(form1040, FEDERAL_PAYMENT_LINES)
         : null;
     const stateRefundOrOwed =
       form540 && form540.mustFile.ok && form540.mustFile.value
-        ? refundOrOwed(
-            form540,
-            "form-540.line.115_refund_or_no_amount_due",
-            "form-540.line.111_amount_you_owe",
-          )
+        ? refundOrOwed(form540, CALIFORNIA_PAYMENT_LINES)
         : null;
 
     const attachments =
