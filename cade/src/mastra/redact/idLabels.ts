@@ -1,0 +1,112 @@
+/*
+ * The words the ID matcher reads, as data. A label says what the number after
+ * it is. Most lists merge the ones in an earlier redaction tool
+ * (its account and SSN-negative label files) with the phrasings people type
+ * in chat. All are lower case and match whole words: "ref" does not hit "refund".
+ */
+
+/* A kind word. The nearest one before a nine-digit number names its kind. */
+export const KIND_LABELS = {
+  ssn: ["ssn", "ss#", "ss no", "social security", "soc sec", "social"],
+  itin: ["itin"],
+  atin: ["atin"],
+  ein: ["ein", "fein", "employer identification", "employer id"],
+  tin: ["tin", "tax id", "taxpayer identification", "identifying number", "identification number"],
+  rtn: ["routing", "rtn", "aba", "transit", "direct deposit"],
+} as const;
+
+/*
+ * A bank account label. With a number word after it ("account number",
+ * "acct #") a short value counts; alone, only a long one (idAccounts.ts).
+ */
+export const ACCOUNT_LABELS = [
+  "account",
+  "acct",
+  "a/c",
+  "checking",
+  "savings",
+  "direct deposit to",
+];
+
+/* What turns "account" into "account number". */
+export const NUMBER_WORDS = ["number", "no.", "no", "num", "#", "id"];
+
+/* Any of these before an SSN-shaped number keeps it, whatever else is there. */
+export const POSITIVE_WORDS = [
+  "taxpayer",
+  "identification",
+  "spouse",
+  "wife",
+  "husband",
+  "dependent",
+  "child",
+  "son",
+  "daughter",
+  "recipient",
+  "employee",
+  "beneficiary",
+];
+
+/*
+ * Marks an SSN-shaped number as something else, but only right before it
+ * ("Order #666-12-3456", "Ref: …"). Words that are also verbs count only with
+ * a number word, so "Can I check 666-12-3456?" is still covered.
+ */
+export const NEGATIVE_LABELS = {
+  adjacent: [
+    "order",
+    "ref",
+    "txn",
+    "transaction",
+    "cheque",
+    "policy",
+    "cusip",
+    "invoice",
+    "confirmation",
+    "tracking",
+    "receipt",
+    "ticket",
+  ],
+  numbered: ["check", "case", "claim", "control", "document"],
+};
+
+/* A bare nine-digit number after one of these is that field's, not an ID. */
+export const OTHER_FIELD_LABELS = [
+  "control",
+  "phone",
+  "telephone",
+  "mobile",
+  "fax",
+  "zip code",
+  "zip",
+];
+
+/*
+ * Near an account label these make the sentence about money, not about the
+ * account's number: "85000 is my checking balance", "the interest from savings
+ * was 123456".
+ */
+export const MONEY_WORDS = [
+  "balance",
+  "worth",
+  "total",
+  "amount",
+  "value",
+  "interest",
+  "dividend",
+  "dividends",
+  "earnings",
+  "earned",
+  "income",
+  "wages",
+  "proceeds",
+  "contribution",
+  "contributions",
+  "limit",
+  "paid",
+  "owed",
+  "cost",
+];
+
+export const STATE_CODES =
+  "AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY";

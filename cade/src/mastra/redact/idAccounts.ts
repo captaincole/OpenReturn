@@ -1,0 +1,154 @@
+import { bankNamedAfter, type Hit, valueAfter } from "./idEvidence";
+import { type Reading, TOKEN_NAME, type Value, valueAt, writtenAsAmount } from "./idText";
+
+/*
+ * Bank account numbers. They have no shape of their own, so the label decides:
+ * the value right after it, if it is plausible as a number and not an amount,
+ * a date or a form.
+ *
+ * Plausibility follows an earlier redaction tool: at most 22 characters;
+ * after a bare "account", "checking" or "savings" six digits or more, because
+ * people write amounts there ("IRA account 7000", "savings 25000"); four with
+ * a number word or a routing number beside it ("account #00456"); never one to
+ * three digits.
+ */
+
+const MAX_LENGTH = 22;
+
+/* Shapes a value near "account" is not: a phone, a date, a ZIP+4, a year, a form, a plan, a token. */
+const NOT_A_NUMBER = [
+  /^\d{3}[- ]\d{3}[- ]\d{4}$/,
+  /^\d{1,2}-\d{1,2}-(?:\d{2}|\d{4})$/,
+  /^\d{4}-\d{1,2}-\d{1,2}$/,
+  /^\d{5}-\d{4}$/,
+  /^(?:19|20)\d{2}$/,
+  /^\d{3,4}-?[a-z]{1,5}$/i,
+  /^[a-z]{1,2}-?\d{1,2}[a-z]?$/i,
+  /^(?:form|schedule|sch|statement|attachment)-/i,
+  TOKEN_NAME,
+];
+
+const digitCount = (raw: string) => raw.replace(/\D/g, "").length;
+const stripped = (raw: string) => raw.replace(/[- ]/g, "");
+
+/*
+ * Nine digits alone or in the SSN or EIN grouping, also with the SSA's claim
+ * suffix: the nine-digit rules decide those, with the label as evidence.
+ */
+const NINE_SHAPED =
+  /^(?:\d{9}|\d{3}[- ]\d{2}[- ]\d{4}|\d{2}-\d{7}|\d{3}-\d{2}-\d{4}-?(?:[A-Z]{1,2}|[A-Z]\d))$/;
+
+function numberLike(raw: string): boolean {
+  return stripped(raw).length <= MAX_LENGTH && !NOT_A_NUMBER.some((pattern) => pattern.test(raw));
+}
+
+/* `numbered`: a number word, "#" or a routing number stands beside the value. */
+function accountLike(raw: string, numbered: boolean): boolean {
+  if (!numberLike(raw)) return false;
+  const digits = digitCount(raw);
+  return /[a-z]/i.test(raw) ? digits >= 3 : digits >= (numbered ? 4 : 6);
+}
+
+/* An identifier with letters, or a foreign tax ID: 6 to 22 characters with at least four digits. */
+export const identifierLike = (raw: string) =>
+  numberLike(raw) && stripped(raw).length >= 6 && digitCount(raw) >= 4;
+
+/*
+ * The value of each account label. A nine-digit value is left to the
+ * nine-digit rules, which get the label as evidence.
+ */
+export function labeledValues({ src }: Reading, hits: Hit[]): Value[] {
+  const found: Value[] = [];
+  for (const hit of hits) {
+    const value = hit.cls === "acct" && hit.valueAt >= 0 ? valueAt(src, hit.valueAt) : undefined;
+    if (!value || NINE_SHAPED.test(value.raw)) continue;
+    if (accountLike(value.raw, hit.numbered)) found.push(value);
+  }
+  return found;
+}
+
+/*
+ * The account number beside a routing number: right after it on the line
+ * ("011000015 / 4455667788", "… and B87654321"), or introduced in a few words
+ * ("routing is 011000015, the other is 4455667788"), then six digits or more.
+ */
+const BESIDE = /[^\S\n]*[,;/&|\u2446-\u2449:-]*[^\S\n]*(?:and[^\S\n]+)?/iy;
+export function accountAfterRouting(src: string, end: number): Value | undefined {
+  BESIDE.lastIndex = end;
+  const gap = BESIDE.exec(src)?.[0] ?? "";
+  const beside = gap ? valueAt(src, end + gap.length) : undefined;
+  if (beside) return accountLike(beside.raw, true) ? beside : undefined;
+  const { at } = valueAfter(src, end);
+  const introduced = at < 0 ? undefined : valueAt(src, at);
+  return introduced && accountLike(introduced.raw, false) ? introduced : undefined;
+}
+
+/*
+ * A number named by the phrase after it: "4455667788 is my checking account",
+ * "CHK-0045-9981 (account number)". Six digits or more, or an identifier with
+ * letters; never "85000 is my checking balance" (the phrase rules see to that).
+ */
+export function accountsNamedAfter({ src, from, runs }: Reading): Value[] {
+  const found: Value[] = [];
+  for (const { end } of runs) {
+    if (/[a-z0-9-]/i.test(src[end] ?? "") || bankNamedAfter(src, end) !== "account") continue;
+    let start = end;
+    while (start > from && end - start <= MAX_LENGTH + 8 && /[a-z0-9-]/i.test(src[start - 1])) {
+      start -= 1;
+    }
+    const value = valueAt(src, start);
+    if (value?.end !== end || writtenAsAmount(src, start, end)) continue;
+    const { raw } = value;
+    if (/[a-z]/i.test(raw) ? identifierLike(raw) : numberLike(raw) && digitCount(raw) >= 6) {
+      found.push(value);
+    }
+  }
+  return found;
+}
+
+/*
+ * A reply has no label of its own. It gives an account number only when the
+ * question it answers asks for one: an account or routing NUMBER, which
+ * account, or where to send a direct deposit. "What were the dividends from
+ * your Schwab account?" asks for an amount, so "1250" stays.
+ */
+const ASKS_ACCOUNT = [
+  /\b(?:account|acct|routing)(?:\s+(?:and|or|&)\s+(?:account|acct|routing))?\s*(?:numbers?\b|nos?\b|#)/i,
+  /\bwhich (?:\w+ ){0,2}(?:account|acct)\b/i,
+  /\bwhere\b.*\bdirect deposit\b/i,
+];
+
+function asksForAccount(context: string): boolean {
+  const sentences = context.trim().split(/(?<=[.?!])\s+/);
+  const question =
+    sentences
+      .slice()
+      .reverse()
+      .find((sentence) => sentence.endsWith("?")) ?? sentences.at(-1);
+  if (!question || /\bhow (?:much|many)\b/i.test(question)) return false;
+  return ASKS_ACCOUNT.some((pattern) => pattern.test(question));
+}
+
+/* The whole reply is the number ("87654321", "It's B-0721"): four digits are enough. */
+const BARE_REPLY =
+  /^(\s*(?:(?:it['’]?s|ok(?:ay)?|sure|yes|yep|yeah)[,:.]?\s+)?#?)([a-z0-9]+(?:-[a-z0-9]+)*|\d{2,6}(?: \d{2,6}){1,4})[.!]?\s*$/i;
+/* In a longer reply, where the number that answers stands: first on a line, or after "is", "it's" or punctuation. */
+const ANSWERS = /(?:^|[.!?,;:]|(?<![a-z])(?:is|it['’]?s))[^\S\n]*#?/gim;
+
+/* The account numbers a reply gives, as spans of `src` (the reply starts at `from`). */
+export function repliedAccounts({ src, from }: Reading, context: string): Value[] {
+  if (!asksForAccount(context)) return [];
+  const reply = src.slice(from);
+  const bare = BARE_REPLY.exec(reply);
+  if (bare) {
+    const [, lead, raw] = bare;
+    const start = from + lead.length;
+    return numberLike(raw) && digitCount(raw) >= 4 ? [{ start, end: start + raw.length, raw }] : [];
+  }
+  const found: Value[] = [];
+  for (const lead of reply.matchAll(ANSWERS)) {
+    const value = valueAt(src, from + lead.index + lead[0].length);
+    if (value && accountLike(value.raw, false)) found.push(value);
+  }
+  return found;
+}

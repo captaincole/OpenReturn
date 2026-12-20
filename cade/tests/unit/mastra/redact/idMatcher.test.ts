@@ -17,6 +17,7 @@ import {
  * numbers that pass the ABA checksum.
  */
 
+const masked = (texts: string[], contexts?: string[]) => maskIds(texts, contexts).texts;
 const kinds = (text: string, context?: string) =>
   findIds(text, context).map(({ kind, value }) => `${kind}:${value}`);
 
@@ -49,6 +50,12 @@ describe("findIds finds ID numbers", () => {
     ["acct: 0001234-5678", ["ACCT:0001234-5678"]],
     ["checking account 123456789", ["ACCT:123456789"]],
     ["routing 011000015, account 9876543210", ["RTN:011000015", "ACCT:9876543210"]],
+    [
+      "routing number 011-000-015, account number 44-556-677",
+      ["RTN:011-000-015", "ACCT:44-556-677"],
+    ],
+    ["RTN 011 000 015", ["RTN:011 000 015"]],
+    ["011.000.015 is my routing number", ["RTN:011.000.015"]],
     ["me 666-12-3456 and my spouse 666-65-4321", ["SSN:666-12-3456", "SSN:666-65-4321"]],
     /* No label needed: a question with "claim" or "policy" in it is still covered. */
     ["Can I claim my mother? 666-12-3456", ["SSN:666-12-3456"]],
@@ -73,7 +80,6 @@ describe("findIds finds ID numbers", () => {
     ["my checking account is A87654321.", ["ACCT:A87654321"]],
     ["routing 010000003 / B87654321", ["RTN:010000003", "ACCT:B87654321"]],
     ["checking 87654321", ["ACCT:87654321"]],
-    ["Box 1 of the 1099-INT for account 4455 shows 150000", ["ACCT:4455"]],
     ["For the policy: 666-34-5678 is my SSN.", ["SSN:666-34-5678"]],
     ["Claim number 666 34 5678 is my SSN.", ["SSN:666 34 5678"]],
     ["Order #666.34.5678 (SSN)", ["SSN:666.34.5678"]],
@@ -98,6 +104,8 @@ describe("findIds finds ID numbers", () => {
     /* Keys that hold a TIN keep their spelling. */
     ["self_employment.nec.tin-666-12-3456.form-1", ["SSN:666-12-3456"]],
     ["w2.ein-987654321", ["EIN:987654321"]],
+    /* "Employee" near the number outranks the box label before it: an employer may use the SSN there. */
+    ["Employee W-2 control number 666345678", ["SSN:666345678"]],
   ])("%s", (text, expected) => {
     expect(kinds(text)).toEqual(expected);
   });
@@ -125,7 +133,7 @@ describe("findIds takes a bare reply's label from the question it answers", () =
     ["It's 5200", "How much did you contribute to the retirement account?"],
   ])("keeps the amount %s when answering %s", (amount, question) => {
     expect(findIds(amount, question)).toEqual([]);
-    expect(maskIds([question, amount], ["", question])).toEqual([question, amount]);
+    expect(masked([question, amount], ["", question])).toEqual([question, amount]);
   });
 
   it("keeps an explicit request for an interest-bearing account number", () => {
@@ -141,6 +149,7 @@ describe("findIds leaves non-IDs alone", () => {
   it.each([
     ["masked SSN", "SSN ***-**-1234"],
     ["masked SSN with X", "SSN XXX-XX-1234"],
+    ["fully masked SSN", "SSN ***-**-****"],
     ["last four only", "the last four are 3456"],
     ["money with comma", "wages of 123,456,789"],
     ["money with decimals", "$123456789.00 in box 1"],
@@ -169,7 +178,6 @@ describe("findIds leaves non-IDs alone", () => {
     ["fact key with no label", "employer.acme-666123456"],
     ["amount into an account", "I put 150000 into my retirement account"],
     ["account balance", "my 401k account balance is 250000"],
-    ["employee control", "Employee W-2 control number 666345678"],
     ["control", "W-2 control: 666345678"],
     ["box", "W-2 box 1: 666345678"],
     ["checking phone", "My checking phone is 2025550155"],
@@ -182,6 +190,8 @@ describe("findIds leaves non-IDs alone", () => {
     ],
     ["masked account", "Account ***-**-4455"],
     ["serialized control", '{"controlNumber":"666345678","box1":666345678}'],
+    /* Four digits after a bare "account" is how people write the last four, or an amount. */
+    ["four digits after account", "Box 1 of the 1099-INT for account 4455 shows 150000"],
     ["bank tokens", "routing [RTN-1] and checking [ACCT-1]"],
     ["dollars after", "the account holds 250000 dollars"],
     ["USD after", "the account holds 250000 USD"],
@@ -266,7 +276,7 @@ describe("structured identifiers", () => {
   it("preserves raw tool field spelling, punctuation and spacing around tokens", () => {
     const payload =
       'Rejected: {"accountNumber": "A12/47","formId":"a12-47", "routingNumber":888888888}';
-    expect(maskIds([payload])).toEqual([
+    expect(masked([payload])).toEqual([
       'Rejected: {"accountNumber": "[ACCT-1]","formId":"[ACCT-1]", "routingNumber":[RTN-1]}',
     ]);
     expect(kinds("accountNumber: 87654321")).toEqual(["ACCT:87654321"]);
@@ -295,17 +305,30 @@ describe("structured identifiers", () => {
     "employeeEIN",
   ])("recognizes the numeric field %s", (field) => expect(isIdField(field)).toBe(true));
 
-  it.each(["box1", "controlNumber", "accountBalance", "accountType"])("leaves %s alone", (field) =>
-    expect(isIdField(field)).toBe(false),
+  it.each(["box1", "controlNumber", "accountBalance", "accountType", "account", "timberAccount"])(
+    "leaves %s alone",
+    (field) => expect(isIdField(field)).toBe(false),
   );
 
   it.each(["08", "A0052", "46271", "AB-761", "80808888"])(
-    "covers short and mixed account %s and its slug",
-    (value) => {
-      expect(kinds(value, "account number")).toEqual(["ACCT:" + value]);
-      expect(kinds(value, "form id")).toEqual(["ACCT:" + value]);
-    },
+    "covers short and mixed account %s in an account-number field",
+    (value) => expect(kinds(value, "account number")).toEqual(["ACCT:" + value]),
   );
+
+  /* A slug is a name the model or a tool chose: only a run of four digits makes it a number. */
+  it.each([
+    ["A0052", true],
+    ["46271", true],
+    ["80808888", true],
+    ["08", false],
+    ["AB-761", false],
+    ["fidelity-401k", false],
+    ["1st-source-bank", false],
+    ["vanguard-529", false],
+  ])("slug %s is an account number: %s", (value, covered) => {
+    expect(kinds(value, "form id")).toEqual(covered ? ["ACCT:" + value] : []);
+    expect(kinds(value, "account slug")).toEqual(covered ? ["ACCT:" + value] : []);
+  });
 
   it.each(["form-1040", "schedule-1", "nec-50000", "gross-50000", "unemployment-50000"])(
     "keeps form labels and amount-derived form ids such as %s",
@@ -373,29 +396,33 @@ describe("helpers", () => {
   it("keeps a routing number covered on repetition even when its checksum is invalid", () => {
     expect(abaChecksumValid("000000001")).toBe(false);
     expect(
-      maskIds(["routing number 000000001", "again 000000001", "W-2 control number 000000001"]),
-    ).toEqual(["routing number [RTN-1]", "again [RTN-1]", "W-2 control number 000000001"]);
+      masked(["routing number 000000001", "again 000000001", "W-2 control number 000000001"]),
+    ).toEqual(["routing number [RTN-1]", "again [RTN-1]", "W-2 control number [RTN-1]"]);
   });
 
-  it("respects amounts, phone, ZIP and control labels even for known digits", () => {
+  /* A tax ID the filing already holds is that number wherever its digits stand: no label can excuse it. */
+  it.each([
+    "$666123456",
+    "666123456 USD",
+    "ZIP 666123456",
+    "W-2 control number 666123456",
+    "Box 12 code D 666123456",
+    "Boise, ID 666123456",
+    "Jane Doe,666-12-3456,85000",
+    "Employer's name, address, and ZIP code\n666 12 3456",
+  ])("covers a known tax ID in %j", (text) => {
     const known = [{ kind: "SSN" as const, value: "666-12-3456" }];
-    for (const text of [
-      "$666123456",
-      "666123456 USD",
-      "ZIP 666123456",
-      "W-2 control number 666123456",
-      "Box 12 code D 666123456",
-    ]) {
-      expect(findAllIds(text, known)).toEqual([]);
-    }
-    expect(findAllIds("Call 202-555-0155", [{ kind: "ACCT", value: "2025550155" }])).toEqual([]);
-    expect(findAllIds("2025550155", [{ kind: "ACCT", value: "2025550155" }], "phone")).toEqual([]);
+    const [match, ...more] = findAllIds(text, known);
+    expect(match.value.replace(/\D/g, "")).toBe("666123456");
+    expect(more).toEqual([]);
   });
 
-  it("distinguishes a known Tax ID from an Idaho postal code", () => {
-    const known = [{ kind: "TIN" as const, value: "666123456" }];
-    expect(findKnownValues("Tax ID 666123456", known)).toHaveLength(1);
-    expect(findKnownValues("Boise, ID 666123456", known)).toEqual([]);
+  it("keeps the phone and amount escapes for a known account number", () => {
+    const known = [{ kind: "ACCT" as const, value: "2025550155" }];
+    expect(findAllIds("Call 202-555-0155", known)).toEqual([]);
+    expect(findAllIds("2025550155", known, "phone")).toEqual([]);
+    expect(findAllIds("$2025550155 and 2025550155.00", known)).toEqual([]);
+    expect(findAllIds("again 2025550155", known)).toHaveLength(1);
   });
 
   it("leaves tokens in account labels intact even if the index is a known number", () => {
@@ -404,23 +431,176 @@ describe("helpers", () => {
   });
 
   it("keeps the letters in known accounts and covers overlapping matches in full", () => {
-    expect(maskIds(["checking A87654321", "again A87654321 or 87654321"])).toEqual([
+    expect(masked(["checking A87654321", "again A87654321 or 87654321"])).toEqual([
       "checking [ACCT-1]",
       "again [ACCT-1] or 87654321",
     ]);
     expect(findAllIds("account 123456-7444", [{ kind: "ACCT", value: "123456" }])).toEqual([
-      { kind: "ACCT", start: 8, end: 19, value: "123456-7444" },
+      { kind: "ACCT", start: 8, end: 19, value: "123456-7444", explicit: true },
     ]);
-    expect(maskIds(["re 87654321", "account #87654321"])).toEqual([
+    expect(masked(["re 87654321", "account #87654321"])).toEqual([
       "re [ACCT-1]",
       "account #[ACCT-1]",
     ]);
   });
 
   it("masks ID numbers without a vault, the same number the same token", () => {
-    expect(maskIds(["my SSN 666-12-3456", "again: 666123456, spouse 666-65-4321"])).toEqual([
+    expect(masked(["my SSN 666-12-3456", "again: 666123456, spouse 666-65-4321"])).toEqual([
       "my SSN [SSN-1]",
       "again: [SSN-1], spouse [SSN-2]",
     ]);
+  });
+});
+
+/*
+ * Nine bare digits can be an SSN, an EIN, a routing or an account number: the
+ * digits cannot say which. So each match reports whether its kind was said (a
+ * label, a question, a written form, a field) or only assumed; the vault lets
+ * an assumed kind into any field the digits fit.
+ */
+describe("whether a kind was said or assumed", () => {
+  const told = (text: string, context?: string) =>
+    findIds(text, context)
+      .map(({ kind, explicit }) => `${kind} ${explicit ? "said" : "assumed"}`)
+      .join(", ");
+
+  it.each<[string, string, string]>([
+    ["my SSN is 666123456", "", "SSN said"],
+    ["EIN 123456789", "", "EIN said"],
+    ["EIN (box b of the W-2): 123456789", "", "EIN said"],
+    ["666-12-3456", "", "SSN said"],
+    ["12-3456789", "", "EIN said"],
+    ["123456789", "What is your employer's EIN?", "EIN said"],
+    ["87654321", "What's your account number?", "ACCT said"],
+    ["666123456", "ssn", "SSN said"],
+    ["routing 021000021 / 4455667788", "", "RTN said, ACCT said"],
+    /* No label, no written form: taken for an SSN, or for a routing number by its checksum. */
+    ["666123456", "", "SSN assumed"],
+    ["OK, 666123456", "", "SSN assumed"],
+    ["666-123456", "", "SSN assumed"],
+    ["021000021", "", "RTN assumed"],
+    ["021000021 / 4455667788", "", "RTN assumed, ACCT assumed"],
+    ["routing 666123456", "", "SSN assumed"],
+    /* A label with another whole number after it belongs to that number. */
+    ["EIN 12-3456789 employee 666123456", "", "EIN said, SSN assumed"],
+    ["SSN 666-12-3456 employer 123456789", "", "SSN said, SSN assumed"],
+    /* "SSN or EIN" on a form names no kind: a TIN fits a person and a business. */
+    ["E Partner's identifying number (SSN or EIN)\nMagnus\n666473826", "", "TIN said"],
+  ])("%j (%j): %s", (text, context, expected) => {
+    expect(told(text, context)).toBe(expected);
+  });
+
+  it("reports a number on file as assumed, unless this text says its kind", () => {
+    const known = [{ kind: "EIN" as const, value: "66-6123456" }];
+    expect(findAllIds("again 666123456", known)).toEqual([
+      { kind: "EIN", start: 6, end: 15, value: "666123456", explicit: false },
+    ]);
+    expect(findAllIds("my SSN is 666123456", known)).toEqual([
+      { kind: "SSN", start: 10, end: 19, value: "666123456", explicit: true },
+    ]);
+  });
+});
+
+/*
+ * Numbers the filing already holds are found without judgment, each by the
+ * rule for its kind (idKnown.ts).
+ */
+describe("numbers already on file", () => {
+  const spans = (text: string, known: Parameters<typeof findKnownValues>[1], context?: string) =>
+    findKnownValues(text, known, context).map(({ start, end }) => text.slice(start, end));
+
+  it.each([
+    "666123456",
+    "666 12 3456",
+    "666.12.3456",
+    "666/12/3456",
+    "666_12_3456",
+    "666  12  3456",
+    "666\t12\n3456",
+    "6 6 6 1 2 3 4 5 6",
+    "666-123456",
+    "x666123456",
+    "ssn_666123456",
+    "$666123456",
+    "zip 666123456",
+    "TXN-666-12-3456",
+  ])("a tax ID by its digits, however written: %j", (text) => {
+    const [found, ...more] = spans(text, [{ kind: "SSN", value: "666-12-3456" }]);
+    expect(found.replace(/\D/g, "")).toBe("666123456");
+    expect(more).toEqual([]);
+  });
+
+  it.each(["6661234567", "1666123456", "666,123,456", "66612345"])(
+    "not inside a longer number or a grouped amount: %j",
+    (text) => expect(spans(text, [{ kind: "SSN", value: "666-12-3456" }])).toEqual([]),
+  );
+
+  it("a long account number unbroken, as it was written, or as a key's slug", () => {
+    const known = [{ kind: "ACCT" as const, value: "1234 5678 9012" }];
+    expect(spans("123456789012, 1234 5678 9012 and 1234-5678-9012", known)).toEqual([
+      "123456789012",
+      "1234 5678 9012",
+      "1234-5678-9012",
+    ]);
+    expect(spans("12 3456 789012, 1234.5678.9012 and 1234567890.12", known)).toEqual([]);
+  });
+
+  it("a six-digit account number never where the text writes an amount", () => {
+    const known = [{ kind: "ACCT" as const, value: "150300" }];
+    for (const amount of [
+      "$150300",
+      "150300.00",
+      "1503.00",
+      "150,300",
+      "1,150300",
+      "150300 dollars",
+    ]) {
+      expect(spans(amount, known)).toEqual([]);
+    }
+    expect(spans("account 150300 again", known)).toEqual(["150300"]);
+  });
+
+  it("a short account number only in a stored note", () => {
+    const known = [{ kind: "ACCT" as const, value: "9981" }];
+    expect(spans("Account 9981 used", known, "rationale")).toEqual(["9981"]);
+    expect(spans("paid 9981 on line 9981, form 9981, $9981", known, "source note")).toEqual([]);
+    expect(spans("Account 9981 used", known)).toEqual([]);
+    expect(spans("9981", known, "wages")).toEqual([]);
+  });
+
+  it("an account with letters as the same word, in either case, or as a key's slug", () => {
+    const known = [
+      { kind: "ACCT" as const, value: "AB12-345" },
+      { kind: "ACCT" as const, value: "A12/47" },
+    ];
+    expect(spans("AB12-345, ab12-345, a12/47 and payer.1099nec.a12-47", known)).toEqual([
+      "AB12-345",
+      "ab12-345",
+      "a12/47",
+      "a12-47",
+    ]);
+    expect(spans("ab12345, AB12 345, AB-12-345, cab12-345, ab12-3456, a1247", known)).toEqual([]);
+  });
+
+  it("never a word, whatever a field once held", () => {
+    const known = [
+      { kind: "ACCT" as const, value: "savings" },
+      { kind: "ACCT" as const, value: "unknown" },
+    ];
+    expect(spans("Is it a checking or savings account? Unknown, 1 of 2.", known)).toEqual([]);
+  });
+});
+
+describe("maskIds", () => {
+  it("puts its tokens back into a later text, and leaves tokens it never issued", () => {
+    const masked = maskIds([
+      "My SSN is 666-12-3456 and the EIN is 12-3456789.",
+      "Again 666123456?",
+    ]);
+    expect(masked.texts).toEqual(["My SSN is [SSN-1] and the EIN is [EIN-1].", "Again [SSN-1]?"]);
+    expect(masked.restore("Enter [SSN-1] on line 1, [EIN-1] on line 2. [SSN-9] and [RTN-1]?")).toBe(
+      "Enter 666-12-3456 on line 1, 12-3456789 on line 2. [SSN-9] and [RTN-1]?",
+    );
+    expect(maskIds(["no numbers"]).restore("still [SSN-1]")).toBe("still [SSN-1]");
   });
 });

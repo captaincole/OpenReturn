@@ -56,7 +56,7 @@ function askedOf(question: string, earlier: AskHistoryTurn[]) {
   texts.push(question);
   /* A bare follow-up can answer a bank question in the preceding reply. */
   const contexts = texts.map((_, index) => (index % 2 ? "" : (texts[index - 1] ?? "")));
-  const masked = maskIds(texts, contexts);
+  const masked = maskIds(texts, contexts).texts;
   const history = earlier.map((_, index) => ({
     question: masked[index * 2],
     answer: masked[index * 2 + 1],

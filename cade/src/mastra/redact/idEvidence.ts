@@ -1,0 +1,276 @@
+import {
+  ACCOUNT_LABELS,
+  KIND_LABELS,
+  MONEY_WORDS,
+  NEGATIVE_LABELS,
+  NUMBER_WORDS,
+  OTHER_FIELD_LABELS,
+  POSITIVE_WORDS,
+  STATE_CODES,
+} from "./idLabels";
+import { abaChecksumValid, type Reading, type Run, valueAt } from "./idText";
+
+/*
+ * The evidence around a number: the labels before it and the few phrases that
+ * name it afterwards. One pass finds every label in the text; each number then
+ * looks back through the labels near it.
+ */
+
+export type LabelClass = keyof typeof KIND_LABELS | "acct" | "positive";
+export type TaxClass = "ssn" | "itin" | "atin" | "ein" | "tin";
+
+export interface Hit {
+  cls: LabelClass;
+  start: number;
+  end: number;
+  /* For an account label: where its value would start, and whether a number word came with it. */
+  valueAt: number;
+  numbered: boolean;
+}
+
+/* Characters before a number that a label must stand within, counted with runs of white space as one. */
+const WINDOW = 100;
+
+const escapeRe = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&").replace(/ /g, "\\s+");
+const alternation = (words: readonly string[]) =>
+  words
+    .slice()
+    .sort((left, right) => right.length - left.length)
+    .map(escapeRe)
+    .join("|");
+
+const NUMBER_WORD = `(?:${alternation(NUMBER_WORDS)})`;
+const CLASS_OF = new Map<string, LabelClass>([
+  ...Object.entries(KIND_LABELS).flatMap(([cls, words]) =>
+    words.map((word) => [word, cls as LabelClass] as const),
+  ),
+  ...POSITIVE_WORDS.map((word) => [word, "positive"] as const),
+  ...ACCOUNT_LABELS.map((word) => [word, "acct"] as const),
+]);
+/* A digit may touch a label ("SSN666123456", "ein-987654321"); a letter may not. */
+const LABEL_RE = new RegExp(`(?<![a-z0-9])(?:${alternation([...CLASS_OF.keys()])})(?![a-z])`, "gi");
+/*
+ * Between a label and its value: a number word, a remark in brackets such as
+ * the IRS's "(see instructions)", "is" or a colon, and up to three line breaks
+ * (a form prints the value under its label).
+ */
+const CONNECT = new RegExp(
+  String.raw`(?:\.(?=\s))?[^\S\n]*(?:(${NUMBER_WORD})(?![a-z])\.?[^\S\n]*)?(?:\([^)\d\n]{0,30}\)[^\S\n]*)?(?:(?:is|was)(?![a-z])[^\S\n]*)?[:#=-]?[^\S\n]*(?:\n[^\S\n]*){0,3}`,
+  "iy",
+);
+/*
+ * Or a few words that end by introducing it: "my checking account at Chase is
+ * 4455667788", "acct w/ Wells: …". Not when those words, or the ones before an
+ * account label, make the sentence about money or about another field ("the
+ * balance in checking is 250000", "my checking phone is …").
+ */
+const LINK = /(?:(?<![a-z])(?:is|was)(?![a-z])|[:=#-])[^\S\n]*/gi;
+const LINK_REACH = 30;
+const OTHER_SUBJECT = new RegExp(
+  `(?<![a-z])(?:${alternation([...MONEY_WORDS, ...OTHER_FIELD_LABELS])})(?![a-z])`,
+  "i",
+);
+const NUMBER_WORD_IN = new RegExp(`(?<![a-z])${NUMBER_WORD}(?![a-z])`, "i");
+
+/*
+ * Where the value of the label that ends at `end` starts, and whether a number
+ * word stands between them. `direct`: no words in between (a field's name).
+ */
+export function valueAfter(
+  src: string,
+  end: number,
+  direct = false,
+): { at: number; numbered: boolean } {
+  CONNECT.lastIndex = end;
+  const connect = CONNECT.exec(src);
+  const next = end + (connect?.[0].length ?? 0);
+  const numbered = !!connect?.[1];
+  if (valueAt(src, next)) return { at: next, numbered };
+  if (direct) return { at: -1, numbered };
+  const reach = src.slice(end, end + LINK_REACH);
+  for (const link of reach.matchAll(LINK)) {
+    const gap = reach.slice(0, link.index);
+    if (/[\d\n$]|[.?!]\s/.test(gap) || OTHER_SUBJECT.test(gap)) break;
+    const at = end + link.index + link[0].length;
+    if (valueAt(src, at)) return { at, numbered: numbered || NUMBER_WORD_IN.test(gap) };
+  }
+  return { at: -1, numbered };
+}
+
+/* "Routing 011000015 account 4455": a routing number right before the label vouches for a short value. */
+const AFTER_ROUTING = /(?<!\d)(\d{9})[\s,;/&|:-]*(?:and\s+)?$/i;
+
+export const isTax = (cls: LabelClass | undefined): cls is TaxClass =>
+  cls === "ssn" || cls === "itin" || cls === "atin" || cls === "ein" || cls === "tin";
+
+/* A field name is lower-case words; a question from Cade has capitals and punctuation. */
+const fieldLike = (context: string) => /^[a-z0-9 _\-[\]]*$/.test(context);
+
+/* Every label in the text, in order. An account label inside a question is not a label for the reply. */
+export function labelHits({ src, from }: Reading, context: string): Hit[] {
+  const hits: Hit[] = [];
+  const prefixLabels = fieldLike(context);
+  for (const match of src.matchAll(LABEL_RE)) {
+    const start = match.index;
+    const end = start + match[0].length;
+    let cls = CLASS_OF.get(match[0].toLowerCase().replace(/\s+/g, " "));
+    if (!cls) continue;
+    /* A form's "SSN or EIN" names no kind: it is a TIN, which fits a person and a business. */
+    const last = hits.at(-1);
+    if (
+      isTax(cls) &&
+      isTax(last?.cls) &&
+      /^\s*(?:or\s*|\/\s*)$/i.test(src.slice(last?.end, start))
+    ) {
+      cls = "tin";
+    }
+    const hit: Hit = { cls, start, end, valueAt: -1, numbered: false };
+    if (cls === "acct") {
+      if (start < from && !prefixLabels) continue;
+      const value = valueAfter(src, end, start < from);
+      const routing = AFTER_ROUTING.exec(src.slice(Math.max(0, start - 24), start))?.[1];
+      hit.numbered ||= value.numbered || (!!routing && abaChecksumValid(routing));
+      /* "The interest from savings: 123456" is an amount unless the label says number. */
+      const lead = /[^\d\n]*$/.exec(src.slice(Math.max(0, start - LINK_REACH), start))?.[0] ?? "";
+      const money = !hit.numbered && OTHER_SUBJECT.test(lead);
+      if (!money) hit.valueAt = value.at;
+    }
+    hits.push(hit);
+  }
+  return hits;
+}
+
+const within = (src: string, from: number, to: number) =>
+  to - from <= WINDOW ||
+  (to - from <= 6 * WINDOW && src.slice(from, to).replace(/\s+/g, " ").length <= WINDOW);
+
+export interface Evidence {
+  /* The label that is this number's own: the nearest one, with no other whole number in between. */
+  own?: Hit;
+  /* A tax-ID label somewhere in the window, or a word such as "spouse". */
+  positive: boolean;
+}
+
+/* A tax or routing label with another whole number after it belongs to that number, not to this one. */
+function digitsBetween(runs: Run[], first: number, labelEnd: number): number {
+  let digits = 0;
+  for (let at = first - 1; at >= 0 && runs[at].start >= labelEnd && digits < 9; at -= 1) {
+    digits += runs[at].end - runs[at].start;
+  }
+  return digits;
+}
+
+/* The evidence before the number whose first run of digits is `runs[first]`. */
+export function evidenceBefore({ src, runs }: Reading, hits: Hit[], first: number): Evidence {
+  const { start } = runs[first];
+  let low = 0;
+  let high = hits.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (hits[middle].end <= start) low = middle + 1;
+    else high = middle;
+  }
+  const evidence: Evidence = { positive: false };
+  let decided = false;
+  for (let index = low - 1; index >= 0; index -= 1) {
+    const hit = hits[index];
+    if (!within(src, hit.start, start)) break;
+    if (isTax(hit.cls) || hit.cls === "positive") evidence.positive = true;
+    if (decided || hit.cls === "positive") continue;
+    if (hit.cls === "acct") {
+      if (hit.valueAt === start) evidence.own = hit;
+      decided = hit.valueAt === start;
+    } else {
+      if (digitsBetween(runs, first, hit.end) < 9) evidence.own = hit;
+      decided = true;
+    }
+  }
+  return evidence;
+}
+
+const wordAlternation = (words: readonly string[]) =>
+  words
+    .slice()
+    .sort((left, right) => right.length - left.length)
+    .map((word) => `(?<![a-z0-9])${escapeRe(word)}`)
+    .join("|");
+
+/* A negative label right before the number: "Order #", "Ref:", "confirmation is", "check no.". */
+const NEGATIVE_ADJACENT = new RegExp(
+  `(?:(?:${wordAlternation(NEGATIVE_LABELS.adjacent)})\\s*(?:${NUMBER_WORD}\\s*)?` +
+    `|(?:${wordAlternation(NEGATIVE_LABELS.numbered)})\\s*${NUMBER_WORD}\\s*)(?:(?:is|was)\\s*)?[:#=]?\\s*$`,
+  "i",
+);
+export const negativeBefore = (src: string, start: number) =>
+  NEGATIVE_ADJACENT.test(src.slice(Math.max(0, start - 48), start));
+
+/* A phone, ZIP, control or W-2 box label right before the number, quoted or not. */
+const OTHER_FIELD = new RegExp(
+  `(?<![a-z0-9])(?:${alternation(OTHER_FIELD_LABELS)}|box\\s*(?:\\d+[a-z]?|d)(?: code [a-z])?)` +
+    `(?:[ _]*(?:number|no\\.?|num|id))?["']?\\s*(?:is\\s*)?[:#=]?\\s*["']?$`,
+  "i",
+);
+export const otherFieldBefore = (before: string) => OTHER_FIELD.test(before);
+
+/*
+ * A ZIP+4 written without its dash stands in an address: a place name, a comma
+ * and a state code. "OK, 666123456" and "ID 666123456" have no such form.
+ */
+const ADDRESS_BEFORE = new RegExp(`[A-Za-z.]\\s*,\\s*(?:${STATE_CODES})\\s+$`);
+export const addressBefore = (src: string, start: number) =>
+  ADDRESS_BEFORE.test(src.slice(Math.max(0, start - 16), start));
+
+const isWordChar = (char: string | undefined) => !!char && /[A-Za-z0-9]/.test(char);
+/* The SSA's claim-number suffix: "666-47-3826-A", "…-B1", "…A". */
+const claimSuffix = (src: string, end: number) =>
+  /^-?(?:[A-Z]{1,2}|[A-Z]\d)(?![A-Za-z0-9])/.test(src.slice(end, end + 4));
+
+/* Part of a longer identifier: "TXN-123-45-6789", "orders/123456789", "123-45-6789-01". */
+export function attached(src: string, start: number, end: number): boolean {
+  const before = src[start - 1];
+  if ((before === "-" || before === "/" || before === ".") && isWordChar(src[start - 2])) {
+    return true;
+  }
+  return src[end] === "-" && isWordChar(src[end + 1]) && !claimSuffix(src, end);
+}
+
+/* "#123456789" with no label before the sign. "ID#…" and "SS #…" are labels. */
+export const hashBefore = (src: string, start: number) =>
+  src[start - 1] === "#" &&
+  !/(?<![a-z])(?:id|ss)\s*#$/i.test(src.slice(Math.max(0, start - 6), start));
+
+/* A number can be named after it appears, as in "for the policy, ... is my SSN". */
+const TAX_ID_AFTER =
+  /^[\s,:-]*(?:(?:is|was)\s+(?:(?:my|the|our|his|her)\s+)?|\(\s*)(ssn|social security|itin|atin|ein|tin|tax id)\b/i;
+export function taxNamedAfter(src: string, end: number): TaxClass | undefined {
+  const word = TAX_ID_AFTER.exec(src.slice(end, end + 40))?.[1].toLowerCase();
+  if (!word) return undefined;
+  if (word === "social security") return "ssn";
+  return word === "tax id" ? "tin" : (word as TaxClass);
+}
+
+/*
+ * A bank label after the number, in a phrase that names it: "011000015 is my
+ * routing number", "4455667788 is the checking account", "4455667788,
+ * checking", "4455667788 (account number)". Not when the phrase goes on to a
+ * money word ("85000 is my checking balance") or to another number ("1200,
+ * account number 4455667788").
+ */
+const MONEY_NEXT = `(?!\\s+(?:account\\s+)?(?:${alternation(MONEY_WORDS)})\\b)`;
+const BANK_AFTER = [
+  new RegExp(
+    `^[\\s,:-]*(?:is|was|=)\\s+(?:(?:my|the|our)\\s+)?(?:[a-z]+\\s+)?(routing|account|acct|checking|savings)\\b${MONEY_NEXT}`,
+    "i",
+  ),
+  /^[\s,:(-]*(routing|account|acct)(?:\s+account)?\s*(?:number|no\b|#)(?!\s*(?:is\s+)?[:#=]?\s*["'[]?[a-z-]*\d)/i,
+  new RegExp(`^\\s*,\\s*(?:(?:my|the)\\s+)?(checking|savings)\\b${MONEY_NEXT}`, "i"),
+];
+export function bankNamedAfter(src: string, end: number): "routing" | "account" | undefined {
+  const after = src.slice(end, end + 40);
+  for (const re of BANK_AFTER) {
+    const label = re.exec(after)?.[1].toLowerCase();
+    if (label) return label === "routing" ? "routing" : "account";
+  }
+  return undefined;
+}
