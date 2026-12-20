@@ -48,13 +48,15 @@ function addRows(
 }
 
 /*
- * Line 11 takes Form 1095-A line 33 and never the months: "Use the amounts
- * shown on Form 1095-A, line 33 (columns A, B, and C), for completing line 11.
- * Do not use monthly amounts" (irs-8962-inst-2025::sec::line-11::b01). A line
- * 33 column A or C left blank while a month of the same column shows an amount
- * is a misread form: the column is not added, and the form is asked again.
- * Column B is left out: a blank there is already a named gap on line 11 (b).
- * A stated line 33 amount, $0 included, is used as stated.
+ * DECISION (2026-12-19, by the author, 8962-1): a Form 1095-A line 33 column
+ * A or C left blank while a month of the same column shows an amount is a
+ * misread form, not $0 and not the sum of the months. The instructions: "Use
+ * the amounts shown on Form 1095-A, line 33 (columns A, B, and C), for
+ * completing line 11. Do not use monthly amounts from Form 1095-A, lines 21
+ * through 32" (irs-8962-inst-2025::sec::line-11::b01). The engine follows it:
+ * the column is not added, and the form is asked again. Column B is left out:
+ * a blank there is already a named gap on line 11 (b). A stated line 33
+ * amount, $0 included, is used as stated.
  */
 const LINE_33_COLUMNS = ["enrollmentPremium", "advancePayment"] as const;
 
@@ -65,8 +67,10 @@ const line33Unread = (
   statement.annualTotals?.[column] === undefined &&
   statement.months.some((month) => (month?.[column] ?? 0) > 0);
 
-const hasUnreadLine33 = (statement: MarketplaceCoverageFactValue): boolean =>
-  LINE_33_COLUMNS.some((column) => line33Unread(statement, column));
+const hasUnreadLine33 = (
+  statement: MarketplaceCoverageFactValue,
+  columns: ReadonlyArray<(typeof LINE_33_COLUMNS)[number]>,
+): boolean => columns.some((column) => line33Unread(statement, column));
 
 /* Line 33 added over every Form 1095-A, without a column that one of them leaves unread. */
 function annualTotalsOf(
@@ -246,10 +250,16 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
       ? statements.every((statement) => sameEveryMonth(statement, slcspOverride)) &&
         !startedAfterFirst[0]
       : undefined;
-  // Line 11 reads line 33; lines 12–23 do not (irs-8962-inst-2025::sec::lines-12-through-23::b01).
+  /*
+   * Line 11 reads line 33; lines 12–23 do not (irs-8962-inst-2025::sec::lines-12-through-23::b01).
+   * A filer who does not take the credit completes only column (f) (::line-11-annual-totals::b01).
+   */
+  const readColumns = takesPtc ? LINE_33_COLUMNS : (["advancePayment"] as const);
   const unreadLine33 =
     annualCalculation === true
-      ? coverageFacts.filter((fact) => hasUnreadLine33(fact.value)).map((fact) => fact.key)
+      ? coverageFacts
+          .filter((fact) => hasUnreadLine33(fact.value, readColumns))
+          .map((fact) => fact.key)
       : [];
   return {
     mustFile: { "form-8962": resolution },

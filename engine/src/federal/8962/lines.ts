@@ -217,7 +217,7 @@ function columnBindings(spec: RowSpec): Record<string, Fn> {
     [`${key}f`]: (form, info) => {
       const amounts = spec.row(form, info);
       if (amounts === undefined) return undefined;
-      // A blank line 33 column C is $0 only when no month shows one; else the 1095-A is asked again (resolveInfo.ts).
+      // A blank line 33 column C is $0 only when no month shows one; else the 1095-A is asked again (8962-1, resolveInfo.ts).
       const blankIsZero = spec.blankAdvanceIsZero && !monthsShowAdvance(info);
       return roundDollars(blankIsZero ? sum(amounts.advancePayment) : amounts.advancePayment);
     },

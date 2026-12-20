@@ -87,6 +87,21 @@ describe("Form 8962 line 11 with a blank Form 1095-A line 33", () => {
     expect(pendingFacts).toContain(coverageKey);
   });
 
+  it("does not ask for a blank column A from an MFS filer without the exception (only column (f))", () => {
+    const { enrollmentPremium: _premium, ...annual } = MARKETPLACE_COVERAGE.annualTotals;
+    const { line8962, pendingFacts } = evaluate(facts(withAnnual(annual)));
+    expect(line8962("11_col_f")).toBe(6000);
+    expect(line8962("24_total_ptc")).toBe(0);
+    expect(line8962("29_excess_advance_ptc_repayment")).toBe(6000);
+    expect(pendingFacts).not.toContain(coverageKey);
+  });
+
+  it("still waits on a blank column C from an MFS filer without the exception", () => {
+    const { line8962, pendingFacts } = evaluate(facts(withAnnual(annualWithoutAdvance), false));
+    expect(line8962("11_col_f")).toBeUndefined();
+    expect(pendingFacts).toContain(coverageKey);
+  });
+
   it("reads a blank line 33 column C as $0 when no month shows an advance payment", () => {
     const months = MARKETPLACE_COVERAGE.months.map(({ advancePayment: _c, ...row }) => row);
     const coverage = { ...withAnnual(annualWithoutAdvance), months };
