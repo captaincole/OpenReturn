@@ -1,4 +1,5 @@
 import type { ActivityItem } from "@/lib/activity";
+import { latestInputWriteAtIn } from "@/lib/inputWrites";
 import type { RequestedAction } from "@/lib/requestedActions";
 import type { TaxReturn } from "@/lib/returns";
 import {
@@ -330,6 +331,11 @@ export async function listDrafts(filingId: string): Promise<DraftListRow[]> {
     size_bytes: row.size_bytes == null ? null : num(row.size_bytes),
     metadata: json(row.metadata) as Record<string, unknown> | null,
   }));
+}
+
+/* The newest write of the filing's facts, assumptions and decisions (lib/inputWrites.ts). */
+export async function latestInputWriteAt(filingId: string): Promise<string | null> {
+  return latestInputWriteAtIn(appDb(), filingId);
 }
 
 export async function insertUploadedDocument(args: {
