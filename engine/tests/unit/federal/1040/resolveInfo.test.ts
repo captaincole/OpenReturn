@@ -5,8 +5,10 @@ import {
   makeMiscIncomeFactKey,
   makeNonemployeeCompensationFactKey,
   makePaymentTransactionsFactKey,
+  makeTradeFactKey,
   type GamblingWinningsFactValue,
   type RetirementDistributionFactValue,
+  type TradeFactValue,
 } from "../../../../src/facts/index.js";
 import { resolve1040Info } from "../../../../src/federal/1040/resolveInfo.js";
 import { traditionalTaxable } from "../../../../src/federal/1040/retirementSlots.js";
@@ -143,6 +145,31 @@ describe("line 25b 1099-NEC slot", () => {
 
   it("is blank when the 1099-NEC has no box 4", () => {
     expect(slot([form1099Nec()])).toBeUndefined();
+  });
+});
+
+describe("line 25b 1099-B slot", () => {
+  const sale = (tradeId: string, federalIncomeTaxWithheld?: number) => ({
+    key: makeTradeFactKey("test-broker", tradeId),
+    category: "investment_income",
+    value: {
+      tradeId,
+      description: "TEST CORP",
+      dateSold: "06/02/25",
+      proceeds: 5000,
+      costBasis: 6000,
+      federalIncomeTaxWithheld,
+    } satisfies TradeFactValue,
+  });
+  const slot = (facts: ReturnType<typeof sale>[]) =>
+    resolve1040Info(makeResolverInputs({ facts, decisions: [] })).form1099FederalWithholding;
+
+  it("adds box 4 of each sale", () => {
+    expect(slot([sale("a", 200), sale("b", 12.5)])).toBeCloseTo(212.5);
+  });
+
+  it("is blank when no sale has box 4", () => {
+    expect(slot([sale("a")])).toBeUndefined();
   });
 });
 
