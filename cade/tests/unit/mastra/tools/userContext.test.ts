@@ -1,4 +1,3 @@
-import { MessageList } from "@mastra/core/agent";
 import { RequestContext } from "@mastra/core/request-context";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,6 +5,11 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { CadeRequestContext } from "../../../../src/mastra/server/requestContext";
 import { deductionsThreadId, mainThreadId } from "../../../../src/mastra/threads";
+
+/*
+ * The ID redactor and the tools must pick the same filing: a token is issued in
+ * one vault and resolved in the same one. Both go through requireUserContext.
+ */
 
 process.env.APP_DB_PATH = path.join(
   mkdtempSync(path.join(tmpdir(), "openreturn-user-context-")),
@@ -15,69 +19,63 @@ const { createOwnerFiling } = await import("../../../../src/mastra/db/filings");
 const { getAppDb } = await import("../../../../src/mastra/db/appDb");
 const { requireProcessorUserContext, requireUserContext } =
   await import("../../../../src/mastra/tools/core/userContext");
-const { tokenFor, valueFor } = await import("../../../../src/mastra/db/idVault");
+const { resolveDeep, tokenFor } = await import("../../../../src/mastra/db/idVault");
 
 const userId = "test-user";
-const requestContext = new RequestContext<CadeRequestContext>([
-  ["userId", userId],
-  ["userEmail", "owner@example.com"],
-]);
-const tool = (threadId: string, resourceId = userId) =>
-  requireUserContext({ requestContext, agent: { threadId, resourceId } });
-const processor = (threadId: string) =>
-  requireProcessorUserContext({
-    requestContext: new RequestContext([["userId", userId]]),
-    messageList: new MessageList({ threadId, resourceId: userId }),
+const contextOf = (user: string) =>
+  new RequestContext<CadeRequestContext>([
+    ["userId", user],
+    ["userEmail", "owner@example.com"],
+  ]);
+/* A tool call as Mastra makes it: the request context, and the run's thread when it has memory. */
+const tool = (threadId?: string, user = userId) =>
+  requireUserContext({
+    requestContext: contextOf(user),
+    ...(threadId ? { agent: { threadId, resourceId: user } } : {}),
   });
+const processor = (user = userId) =>
+  requireProcessorUserContext({ requestContext: contextOf(user) as RequestContext });
 
 beforeAll(async () => {
-  await createOwnerFiling({ userId, filingId: "first", taxYear: 2024 });
-  await createOwnerFiling({ userId, filingId: "second", taxYear: 2025 });
-  await createOwnerFiling({ userId: "another", filingId: "other", taxYear: 2024 });
+  await createOwnerFiling({ userId, filingId: "prior", taxYear: 2024 });
+  await createOwnerFiling({ userId, filingId: "current", taxYear: 2025 });
 });
 
-describe("per-filing chat context", () => {
-  it("uses the same vault for both conversations and tools, with separate values in another year", async () => {
-    for (const [year, filingId, ssn] of [
-      [2024, "first", "666-12-3456"],
-      [2025, "second", "666-65-4321"],
-    ] as const) {
-      const main = mainThreadId(userId, year);
-      const deductions = deductionsThreadId(userId, year);
-      const { scope } = await processor(main);
-      expect(scope).toEqual({ userId, filingId });
-      expect((await processor(deductions)).scope).toEqual(scope);
-      expect(await tokenFor(scope, "SSN", ssn)).toBe("[SSN-1]");
-      expect(await valueFor((await tool(main)).scope, "[SSN-1]")).toBe(ssn);
-      expect(await valueFor((await tool(deductions)).scope, "[SSN-1]")).toBe(ssn);
-    }
+describe("the filing a call works on", () => {
+  it.each([
+    ["no thread (an eval, a direct call)", undefined],
+    ["the return conversation", mainThreadId(userId, 2025)],
+    ["the deductions conversation", deductionsThreadId(userId, 2025)],
+    ["a thread the web app did not build (Mastra Studio, curl)", "studio-thread-3f6c1d"],
+    ["a thread named for another year", mainThreadId(userId, 2024)],
+  ])("is the current year's for a tool on %s", async (_name, threadId) => {
+    expect(await tool(threadId)).toMatchObject({
+      taxYear: 2025,
+      filingId: "current",
+      scope: { userId, filingId: "current" },
+    });
   });
 
-  it("rejects another user's thread or resource and malformed threads before choosing a filing", async () => {
-    for (const thread of [
-      mainThreadId("another", 2024),
-      userId + "::2024::other",
-      userId + "::02024",
-      "unknown",
-    ]) {
-      await expect(tool(thread)).rejects.toThrow(/thread/);
-      await expect(processor(thread)).rejects.toThrow(/thread/);
-    }
-    await expect(tool(mainThreadId(userId, 2024), "another")).rejects.toThrow(/another user/);
+  it("is the same for the redactor, so a token it issues resolves in the tool", async () => {
+    const { scope } = await processor();
+    expect(scope).toEqual((await tool(mainThreadId(userId, 2025))).scope);
+    const token = await tokenFor(scope, "SSN", "666-12-3456");
+    expect(await resolveDeep((await tool("studio-thread-3f6c1d")).scope, { ssn: token })).toEqual({
+      ssn: "666-12-3456",
+    });
   });
 
-  it("requires active ownership even on a correctly named thread", async () => {
-    const thread = mainThreadId(userId, 2023);
-    await createOwnerFiling({ userId, filingId: "revoked", taxYear: 2023 });
+  it("needs an active owner, for the redactor as for a tool", async () => {
+    await createOwnerFiling({ userId: "left", filingId: "revoked", taxYear: 2025 });
     await getAppDb().execute({
       sql: "UPDATE filing_members SET revoked_at = ? WHERE user_id = ? AND filing_id = ?",
-      args: [new Date().toISOString(), userId, "revoked"],
+      args: [new Date().toISOString(), "left", "revoked"],
     });
-    await expect(processor(thread)).rejects.toThrow(/No owner filing/);
-    await expect(tool(thread)).rejects.toThrow(/No owner filing/);
+    await expect(processor("left")).rejects.toThrow(/No owner filing/);
+    await expect(tool(undefined, "left")).rejects.toThrow(/No owner filing/);
   });
 
-  it("keeps the default for direct tool calls with no thread", async () => {
-    expect((await requireUserContext({ requestContext })).filingId).toBe("second");
+  it("needs a signed-in request", async () => {
+    await expect(requireProcessorUserContext({})).rejects.toThrow(/requestContext missing/);
   });
 });

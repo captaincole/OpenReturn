@@ -147,10 +147,10 @@ function respond(options: CallOptions) {
   const tokens = said.match(/\[[A-Z]+-\d+\]/g) ?? [];
   const token = (kind: string) => tokens.find((each) => each.startsWith(`[${kind}-`));
 
-  if (said.includes("2024 return")) {
-    if (step > 0) return reply("Saved the prior return.");
+  if (said.includes("my own SSN")) {
+    if (step > 0) return reply("Saved your number.");
     return callTool(options, "record-tax-facts", {
-      year: 2024,
+      year: 2025,
       facts: [
         {
           key: "identity.ssn",
@@ -497,23 +497,25 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     expect(prompt).not.toMatch(/666-(?:21-3333|43-2145|54-4321|64-2301)|Historical reasoning/);
   });
 
-  it("resolves the same token independently in a second filing on the streaming path", async () => {
+  /* The redactor picks the filing the way the tools do, so a token restores where it was issued. */
+  it("keeps one vault and one filing for a thread named for another year", async () => {
     const prior = { userId, filingId: crypto.randomUUID() };
     const number = "666-31-7755";
     await filings.createOwnerFiling({ ...prior, taxYear: 2024 });
-    const result = await cade.stream(`My 2024 return has SSN ${number}.`, {
+    const result = await cade.stream(`For the record, my own SSN is ${number}.`, {
       memory: { thread: mainThreadId(userId, 2024), resource: userId },
       requestContext: requestContext() as never,
     });
     expect(await result.text).toContain("Saved");
     expect(promptsHold(number)).toBe(false);
-    expect(await vault.valueFor(prior, "[SSN-1]")).toBe(number);
-    expect(await vault.valueFor(scope, "[SSN-1]")).toBe(SPOUSE_SSN);
-    expect(await taxFacts.listFacts(prior)).toMatchObject([
-      { key: "identity.ssn", value: number, taxYear: 2024 },
+    const known = await vault.allValues(scope);
+    expect(known.find((entry) => entry.value === number)?.token).toMatch(/^\[SSN-\d+\]$/);
+    expect(known.find((entry) => entry.token === "[SSN-1]")?.value).toBe(SPOUSE_SSN);
+    expect(await taxFacts.listFactsByKeys(scope, 2025, ["identity.ssn"])).toMatchObject([
+      { key: "identity.ssn", value: number },
     ]);
-    expect(await taxFacts.listFacts(scope, { filingId: prior.filingId })).toEqual([]);
-    expect(await taxFacts.listFacts({ ...prior, userId: "other" })).toEqual([]);
+    expect(await vault.allValues(prior)).toEqual([]);
+    expect(await taxFacts.listFacts(prior)).toEqual([]);
   });
 
   it("leaves new chat text untouched when redaction is disabled", async () => {

@@ -34,20 +34,7 @@ export function withIdTokens<T extends Executable>(tool: T): T {
   ) => {
     const redact = redactIds();
     if (!redact && !hasTokens(input)) return execute.call(tool, input, context);
-    const { scope, taxYear } = await requireUserContext(
-      context as Parameters<typeof requireUserContext>[0],
-    );
-    /* An upload request can name a prior document year. Other top-level years select this return. */
-    if (
-      tool.id !== "request-document-upload" &&
-      input &&
-      typeof input === "object" &&
-      "year" in input &&
-      input.year !== undefined &&
-      input.year !== taxYear
-    ) {
-      throw new Error("The tool year must match the conversation's filing year.");
-    }
+    const { scope } = await requireUserContext(context as Parameters<typeof requireUserContext>[0]);
     const resolved = await resolveDeep(scope, input, redact);
     if (!redact) return execute.call(tool, resolved, context);
     try {

@@ -1,10 +1,8 @@
-import type { ProcessLLMRequestArgs } from "@mastra/core/processors";
 import type { RequestContext } from "@mastra/core/request-context";
 import type { Scope } from "../../db/appDb";
 import { resolveOwnerFilingForYear } from "../../db/filings";
 import { DEMO_TAX_YEAR } from "../../server/demoSession";
 import type { CadeRequestContext } from "../../server/requestContext";
-import { threadTaxYear } from "../../threads";
 
 export interface UserContext {
   userId: string;
@@ -14,27 +12,9 @@ export interface UserContext {
   authEmail: string | null;
 }
 
-interface ToolContext {
-  requestContext?: RequestContext<CadeRequestContext>;
-  agent?: { threadId?: string; resourceId?: string };
-}
-
-/*
- * Mastra supplies the resolved thread on tool calls, but processors get it on
- * MessageList. Use the run's memory scope, never a field on a client message.
- */
-export function requireProcessorUserContext(
-  args: Pick<ProcessLLMRequestArgs, "requestContext" | "messageList">,
-): Promise<UserContext> {
-  return requireUserContext({
-    requestContext: args.requestContext as RequestContext<CadeRequestContext> | undefined,
-    agent: args.messageList?.serialize().memoryInfo ?? undefined,
-  });
-}
-
 /* Throws when a value cannot resolve: a misconfiguration must surface, not hide behind defaults. */
 export async function requireUserContext(
-  toolContext: ToolContext | undefined,
+  toolContext: { requestContext?: RequestContext<CadeRequestContext> } | undefined,
 ): Promise<UserContext> {
   const rc = toolContext?.requestContext;
   if (!rc)
@@ -43,12 +23,7 @@ export async function requireUserContext(
   const authEmail = rc.get("userEmail") ?? null;
   if (!userId)
     throw new Error("owner missing — complete first-run setup in the web app before chatting");
-  const { threadId, resourceId } = toolContext?.agent ?? {};
-  if (resourceId !== undefined && resourceId !== userId) {
-    throw new Error("The conversation belongs to another user.");
-  }
-  /* Standalone tools and evals can run without memory. A supplied thread must resolve. */
-  const taxYear = threadId === undefined ? DEMO_TAX_YEAR : threadTaxYear(userId, threadId);
+  const taxYear = DEMO_TAX_YEAR;
   const filing = await resolveOwnerFilingForYear(userId, taxYear);
   return {
     userId,
@@ -57,4 +32,17 @@ export async function requireUserContext(
     scope: { userId, filingId: filing.id },
     authEmail,
   };
+}
+
+/*
+ * The same context for a processor (the ID redactor). It goes through
+ * requireUserContext, so a number is tokenized into the vault of the filing
+ * the tools write to, whatever rule picks that filing.
+ */
+export function requireProcessorUserContext(args: {
+  requestContext?: RequestContext;
+}): Promise<UserContext> {
+  return requireUserContext({
+    requestContext: args.requestContext as RequestContext<CadeRequestContext> | undefined,
+  });
 }

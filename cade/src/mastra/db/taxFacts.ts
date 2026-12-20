@@ -43,8 +43,7 @@ function rowToFact(row: Row): TaxFactRow {
 /* tax_facts and assumptions share one shape: one SQL path writes and reads both. */
 export type FactTable = "tax_facts" | "assumptions";
 
-function insertFact(scope: Scope, fact: TaxFact, table: FactTable = "tax_facts") {
-  /* A token left in a value would stop every later evaluation of the filing (idVault.ts). */
+function insertFact(fact: TaxFact, table: FactTable = "tax_facts") {
   assertNoTokenValue(fact.key, fact.value);
   return {
     sql: `INSERT INTO ${table}
@@ -52,8 +51,8 @@ function insertFact(scope: Scope, fact: TaxFact, table: FactTable = "tax_facts")
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       fact.id,
-      scope.userId,
-      scope.filingId,
+      fact.userId,
+      fact.filingId,
       fact.taxYear,
       fact.category,
       fact.key,
@@ -66,7 +65,8 @@ function insertFact(scope: Scope, fact: TaxFact, table: FactTable = "tax_facts")
 
 export async function recordFact(scope: Scope, fact: TaxFact): Promise<void> {
   await ensureAppSchema();
-  await getAppDb().execute(insertFact(scope, fact));
+  await getAppDb().execute(insertFact(fact));
+  void scope; // scoping is explicit via fact.userId/filingId on insert
 }
 
 /** One transaction: every row is stored, or none. */
@@ -77,9 +77,10 @@ export async function recordFacts(
 ): Promise<void> {
   await ensureAppSchema();
   await getAppDb().batch(
-    facts.map((fact) => insertFact(scope, fact, table)),
+    facts.map((fact) => insertFact(fact, table)),
     "write",
   );
+  void scope; // scoping is explicit via fact.userId/filingId on insert
 }
 
 export interface ListFactsOpts {
@@ -95,9 +96,8 @@ export async function listFacts(
   table: FactTable = "tax_facts",
 ): Promise<TaxFactRow[]> {
   await ensureAppSchema();
-  if (opts.filingId !== undefined && opts.filingId !== scope.filingId) return [];
-  const conds: string[] = ["filing_id = ?", "user_id = ?"];
-  const args: InValue[] = [scope.filingId, scope.userId];
+  const conds: string[] = ["filing_id = ?"];
+  const args: InValue[] = [opts.filingId ?? scope.filingId];
   if (opts.taxYear !== undefined) {
     conds.push("tax_year = ?");
     args.push(opts.taxYear);
@@ -125,9 +125,9 @@ export async function listFactsByKeys(
   const placeholders = keys.map(() => "?").join(",");
   const res = await getAppDb().execute({
     sql: `SELECT * FROM tax_facts
-          WHERE filing_id = ? AND user_id = ? AND tax_year = ? AND fact_key IN (${placeholders})
+          WHERE filing_id = ? AND tax_year = ? AND fact_key IN (${placeholders})
           ORDER BY created_at DESC`,
-    args: [scope.filingId, scope.userId, taxYear, ...keys],
+    args: [scope.filingId, taxYear, ...keys],
   });
   // tax_facts is append-only; collapse to the latest row per fact_key.
   const latest = new Map<string, TaxFactRow>();

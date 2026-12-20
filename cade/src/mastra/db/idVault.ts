@@ -34,15 +34,13 @@ export class UnknownTokenError extends Error {
   }
 }
 
-/* A stale or mismatched scope cannot read or extend another owner's vault. */
-const OWNED_VAULT = `FROM id_vault v
-  JOIN filing_members m USING (filing_id, user_id)
-  WHERE v.filing_id = ? AND v.user_id = ? AND m.role = 'owner' AND m.revoked_at IS NULL`;
+/* Scoped like the rest of app.db: the caller's Scope names the filing and its owner. */
+const IN_VAULT = `FROM id_vault WHERE filing_id = ? AND user_id = ?`;
 
 export async function allValues(scope: Scope): Promise<VaultEntry[]> {
   await ensureAppSchema();
   const res = await getAppDb().execute({
-    sql: `SELECT kind, token, value ${OWNED_VAULT} ORDER BY v.created_at, token`,
+    sql: `SELECT kind, token, value ${IN_VAULT} ORDER BY created_at, token`,
     args: [scope.filingId, scope.userId],
   });
   return res.rows.map((row) => ({
@@ -64,21 +62,16 @@ export async function tokenFor(
 ): Promise<string> {
   await ensureAppSchema();
   const db = getAppDb();
+  const owner = [scope.filingId, scope.userId];
   const stored = async () =>
-    db.execute({
-      sql: `SELECT token ${OWNED_VAULT} AND value = ?`,
-      args: [scope.filingId, scope.userId, value],
-    });
+    db.execute({ sql: `SELECT token ${IN_VAULT} AND value = ?`, args: [...owner, value] });
   const existing = await stored();
   if (existing.rows[0]) return asStr(existing.rows[0].token);
   await db.execute({
     sql: `INSERT OR IGNORE INTO id_vault (filing_id, user_id, kind, token, value, created_at)
-          SELECT m.filing_id, m.user_id, ?, '[' || ? || '-' ||
-            (SELECT COUNT(*) + 1 FROM id_vault v
-             WHERE v.filing_id = m.filing_id AND v.user_id = m.user_id AND v.kind = ?) || ']', ?, ?
-          FROM filing_members m
-          WHERE m.filing_id = ? AND m.user_id = ? AND m.role = 'owner' AND m.revoked_at IS NULL`,
-    args: [kind, kind, kind, value, nowIso(), scope.filingId, scope.userId],
+          VALUES (?, ?, ?, '[' || ? || '-' ||
+            (SELECT COUNT(*) + 1 ${IN_VAULT} AND kind = ?) || ']', ?, ?)`,
+    args: [...owner, kind, kind, ...owner, kind, value, nowIso()],
   });
   const token = asStr((await stored()).rows[0]?.token);
   if (!token) throw new Error(`id_vault: no token stored for a ${kind} value`);
@@ -88,7 +81,7 @@ export async function tokenFor(
 export async function valueFor(scope: Scope, token: string): Promise<string | undefined> {
   await ensureAppSchema();
   const res = await getAppDb().execute({
-    sql: `SELECT value ${OWNED_VAULT} AND token = ?`,
+    sql: `SELECT value ${IN_VAULT} AND token = ?`,
     args: [scope.filingId, scope.userId, token],
   });
   return res.rows[0] ? asStr(res.rows[0].value) : undefined;

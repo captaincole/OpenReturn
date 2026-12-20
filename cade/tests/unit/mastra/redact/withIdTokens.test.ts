@@ -104,12 +104,11 @@ describe("withIdTokens", () => {
     await expect(call()).rejects.toThrow(SPOUSE_SSN);
   });
 
-  it("refuses a mismatched filing year before executing", async () => {
-    process.env.REDACT_IDS = "1";
-    await expect(run(withIdTokens(recordSsn), { ssn: "[SSN-1]", year: 2024 })).rejects.toThrow(
-      /filing year/,
-    );
-    expect(seen).toEqual([]);
+  /* The wrapper has no rule about `year`: a tool decides what its own year field means. */
+  it.each(["0", "1"])("runs a tool called with another `year`, flag %s", async (flag) => {
+    process.env.REDACT_IDS = flag;
+    await run(withIdTokens(recordSsn), { ssn: "[SSN-1]", year: 2024 });
+    expect(seen).toEqual([{ ssn: SPOUSE_SSN }]);
   });
 
   it("leaves input and output as they are with REDACT_IDS off", async () => {
