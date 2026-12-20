@@ -291,7 +291,7 @@ export const generateTaxDocuments = createTool({
     const sidecarUrl =
       documents.length > 0 ? await writeSidecar({ userId, filingId, year, sidecarForms }) : null;
 
-    /* Rendered forms only: a blocked 1040 would report a vacuous "balanced $0". */
+    /* Rendered forms only: a form that does not file has no refund or amount owed. */
     const form1040 = forms.get("form-1040");
     const form540 = forms.get("form-540");
     const federalRefundOrOwed =

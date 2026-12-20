@@ -25,6 +25,8 @@ export interface PaymentLines {
   applied: string;
   /** The overpayment before it is split between the refund and next year. */
   overpaid: string;
+  /** A penalty taken from the overpayment before the refund, when the form has one. */
+  penalty?: string;
   /** The tax and the payments it is compared with: both sides of the balance. */
   sides: readonly string[];
 }
@@ -39,13 +41,16 @@ export const FEDERAL_PAYMENT_LINES: PaymentLines = {
   owed: "form-1040.line.37",
   applied: "form-1040.line.36",
   overpaid: "form-1040.line.34",
+  penalty: "form-1040.line.38",
   sides: ["form-1040.line.24", "form-1040.line.33"],
 };
 
 /*
- * Form 540: line 115 "This is your refund amount", line 114 "This is your
- * total amount due" (ca-540-inst-2025::sec::line-115-refund-or-no-amount-due::b01,
- * ::line-114-total-amount-due::b01), line 98 the part applied to 2026.
+ * Form 540: line 115 "This is your refund amount", and when the charges are
+ * more than line 99, line 114 "This is your total amount due"
+ * (ca-540-inst-2025::sec::line-115-refund-or-no-amount-due::b01); line 114
+ * adds lines 111, 112 and 113 (::line-114-total-amount-due::b01); line 98
+ * is the part applied to 2026.
  */
 export const CALIFORNIA_PAYMENT_LINES: PaymentLines = {
   refund: "form-540.line.115_refund_or_no_amount_due",
@@ -90,6 +95,24 @@ function balancedWhenFigured(form: EvaluatedForm<AnyFormField>, lines: PaymentLi
   return { kind: "balanced" as const, amount: 0, appliedToNextYear: 0, reason: null };
 }
 
+/*
+ * "Lines 35a, 36, and 38 must equal line 34"
+ * (irs-1040-inst-2025::sec::figuring-the-penalty::b01): with the whole
+ * overpayment applied to next year (and the penalty), line 35a stays blank.
+ */
+function allAppliedForward(
+  form: EvaluatedForm<AnyFormField>,
+  lines: PaymentLines,
+  overpaid: number,
+): RefundOrOwed | undefined {
+  const applied = readLine(form, lines.applied);
+  if (applied.kind !== "number" || applied.value <= 0) return undefined;
+  const penalty = lines.penalty ? readLine(form, lines.penalty) : undefined;
+  const penaltyAmount = penalty?.kind === "number" ? penalty.value : 0;
+  if (applied.value + penaltyAmount !== overpaid) return undefined;
+  return { kind: "balanced", amount: 0, appliedToNextYear: applied.value, reason: null };
+}
+
 export function refundOrOwed(form: EvaluatedForm<AnyFormField>, lines: PaymentLines): RefundOrOwed {
   const owed = readLine(form, lines.owed);
   if (owed.kind === "gap") return unresolved(owed.reason);
@@ -106,6 +129,8 @@ export function refundOrOwed(form: EvaluatedForm<AnyFormField>, lines: PaymentLi
   }
   const overpaid = readLine(form, lines.overpaid);
   if (overpaid.kind === "gap") return unresolved(overpaid.reason);
-  if (overpaid.kind === "number" && overpaid.value > 0) return unresolved(refund.reason);
+  if (overpaid.kind === "number" && overpaid.value > 0) {
+    return allAppliedForward(form, lines, overpaid.value) ?? unresolved(refund.reason);
+  }
   return balancedWhenFigured(form, lines);
 }

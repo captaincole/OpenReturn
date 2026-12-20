@@ -37,6 +37,12 @@ const appliedForward = () =>
     factAt("federal_return.applied_to_2026_estimated_tax", 200),
   ]);
 
+/* Alex applies the whole $585 federal overpayment to 2026 estimated tax. */
+const allAppliedForward = () =>
+  alexWith("decisions.refund.refund_full_overpayment_federal", false, [
+    factAt("federal_return.applied_to_2026_estimated_tax", 585),
+  ]);
+
 type Result = AnyFormField["result"];
 const blank = (fieldId: string): Result => ({
   ok: false,
@@ -66,6 +72,47 @@ describe("federal refund or owed", () => {
       amount: 385,
       appliedToNextYear: 200,
       reason: null,
+    });
+  });
+
+  it("is balanced at $0 when the whole overpayment goes to 2026", () => {
+    const form = allAppliedForward().forms.get("form-1040")!;
+    expect(refundOrOwed(form, FEDERAL_PAYMENT_LINES)).toEqual({
+      kind: "balanced",
+      amount: 0,
+      appliedToNextYear: 585,
+      reason: null,
+    });
+  });
+
+  it("is balanced when line 36 and the line 38 penalty use the whole overpayment", () => {
+    const form = formWith("form-1040", {
+      "form-1040.line.24": amount(9000),
+      "form-1040.line.33": amount(9585),
+      "form-1040.line.34": amount(585),
+      "form-1040.line.35a": blank("form-1040.line.35a"),
+      "form-1040.line.36": amount(500),
+      "form-1040.line.37": blank("form-1040.line.37"),
+      "form-1040.line.38": amount(85),
+    });
+    expect(refundOrOwed(form, FEDERAL_PAYMENT_LINES)).toEqual({
+      kind: "balanced",
+      amount: 0,
+      appliedToNextYear: 500,
+      reason: null,
+    });
+  });
+
+  it("is unresolved when line 35a is blank and line 36 does not use the overpayment", () => {
+    const form = formWith("form-1040", {
+      "form-1040.line.34": amount(585),
+      "form-1040.line.35a": blank("form-1040.line.35a"),
+      "form-1040.line.36": blank("form-1040.line.36"),
+      "form-1040.line.37": blank("form-1040.line.37"),
+    });
+    expect(refundOrOwed(form, FEDERAL_PAYMENT_LINES)).toMatchObject({
+      kind: "unresolved",
+      reason: "form-1040.line.35a is blank.",
     });
   });
 
