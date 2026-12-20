@@ -57,13 +57,69 @@ describe("the Forms list status", () => {
     expect(status).toEqual([["1040", "generated"]]);
   });
 
-  it("does not show a form that no longer files as generated", () => {
-    const status = statusOf([form("schedule-d", false)], [draft("schedule-d")], null);
-    expect(status).toEqual([["schedule-d", "not_filing"]]);
+  it("shows a Form 540 that no longer files as not filing, with its PDF reachable", () => {
+    const [item] = mergeFormsAndDrafts([form("540", false)], [draft("540")]);
+    expect(computeStatus(item, null)).toBe("not_filing");
+    expect(item.draft?.id).toBe("doc-540");
+  });
+});
+
+/* Each run stores its forms, then the forms-data file last (generate-tax-documents). */
+const firstRun = [
+  draft("sidecar", "2026-03-01T10:00:00.200Z"),
+  draft("schedule-d", "2026-03-01T10:00:00.100Z"),
+  draft("1040", "2026-03-01T10:00:00.000Z"),
+];
+const secondRunWithoutScheduleD = [
+  draft("sidecar", "2026-03-01T11:00:00.200Z"),
+  draft("1040", "2026-03-01T11:00:00.000Z"),
+];
+const secondRunWithScheduleD = [
+  draft("sidecar", "2026-03-01T11:00:00.200Z"),
+  draft("schedule-d", "2026-03-01T11:00:00.100Z"),
+  draft("1040", "2026-03-01T11:00:00.000Z"),
+];
+
+describe("a form the last run did not make", () => {
+  const forms = [form("1040", true)];
+
+  it("is not filing, and its old PDF stays reachable", () => {
+    const drafts = [...secondRunWithoutScheduleD, ...firstRun];
+    const items = mergeFormsAndDrafts(forms, drafts);
+    expect(
+      items.map((item) => [item.key, computeStatus(item, "2026-03-01T10:30:00.000Z")]),
+    ).toEqual([
+      ["1040", "generated"],
+      ["sidecar", "generated"],
+      ["schedule-d", "not_filing"],
+    ]);
+    expect(items.find((item) => item.key === "schedule-d")?.draft?.created_at).toBe(
+      "2026-03-01T10:00:00.100Z",
+    );
   });
 
-  it("keeps the old PDF of a form that no longer files reachable", () => {
-    const [item] = mergeFormsAndDrafts([form("schedule-d", false)], [draft("schedule-d")]);
-    expect(item.draft?.id).toBe("doc-schedule-d");
+  it("stays not filing when an input changes later", () => {
+    const drafts = [...secondRunWithoutScheduleD, ...firstRun];
+    expect(statusOf(forms, drafts, "2026-03-01T11:30:00.000Z")).toEqual([
+      ["1040", "out_of_date"],
+      ["sidecar", "out_of_date"],
+      ["schedule-d", "not_filing"],
+    ]);
+  });
+
+  it("is generated or out of date when the last run made it", () => {
+    const drafts = [...secondRunWithScheduleD, ...firstRun];
+    expect(statusOf(forms, drafts, "2026-03-01T10:30:00.000Z")).toContainEqual([
+      "schedule-d",
+      "generated",
+    ]);
+    expect(statusOf(forms, drafts, "2026-03-01T11:30:00.000Z")).toContainEqual([
+      "schedule-d",
+      "out_of_date",
+    ]);
+  });
+
+  it("counts every draft as the last run's when only one run stored a forms-data file", () => {
+    expect(statusOf(forms, firstRun, null)).toContainEqual(["schedule-d", "generated"]);
   });
 });

@@ -27,6 +27,8 @@ export interface FormItem {
   description: string | null;
   form?: FormSummary;
   draft?: DraftRow;
+  /* The draft was made by an earlier run of generate-tax-documents, not the last one. */
+  draftFromEarlierRun?: boolean;
 }
 
 export type FormStatus =
@@ -43,12 +45,14 @@ export function isDraftOutOfDate(draft: DraftRow, inputsChangedAt: string | null
 }
 
 /*
- * A form that no longer files is "Not filing", even with an old PDF. An existing PDF
- * wins over fill state: "Drafting · 36/39" beside a PDF misleads.
+ * A form that no longer files is "Not filing", even with an old PDF. Form 1040 and Form 540
+ * have a summary that says so; any other form no longer files when the last run did not
+ * make it. An existing PDF wins over fill state: "Drafting · 36/39" beside a PDF misleads.
  */
 export function computeStatus(item: FormItem, inputsChangedAt: string | null): FormStatus {
   const form = item.form;
   if (form && form.mustFile.ok && form.mustFile.value === false) return "not_filing";
+  if (!form && item.draftFromEarlierRun) return "not_filing";
   if (item.draft) {
     return isDraftOutOfDate(item.draft, inputsChangedAt) ? "out_of_date" : "generated";
   }
@@ -109,6 +113,24 @@ const ORPHAN_LABELS: Record<string, { label: string; description: string }> = {
   },
 };
 
+/*
+ * Each run of generate-tax-documents stores its forms one by one, then the forms-data
+ * file last, and stores that file whenever it stored a form. So a draft made at or before
+ * the second newest forms-data file belongs to an earlier run. With fewer than two such
+ * files there is no earlier run to tell apart, and every draft counts as the last run's.
+ */
+function previousRunEndedAt(drafts: DraftRow[]): number | null {
+  const sidecarTimes = drafts
+    .filter((draft) => draftKey(draft) === "sidecar")
+    .map((draft) => Date.parse(draft.created_at))
+    .sort((left, right) => right - left);
+  return sidecarTimes[1] ?? null;
+}
+
+function isFromEarlierRun(draft: DraftRow, previousRunEnd: number | null): boolean {
+  return previousRunEnd !== null && Date.parse(draft.created_at) <= previousRunEnd;
+}
+
 export function mergeFormsAndDrafts(forms: FormSummary[], drafts: DraftRow[]): FormItem[] {
   /* PDFs change only when Cade generates them. Drafts sort newest first, so the first hit wins. */
   const draftByKey = new Map<string, DraftRow>();
@@ -117,6 +139,7 @@ export function mergeFormsAndDrafts(forms: FormSummary[], drafts: DraftRow[]): F
     if (!draftByKey.has(key)) draftByKey.set(key, draft);
   }
 
+  const previousRunEnd = previousRunEndedAt(drafts);
   const items: FormItem[] = [];
   const claimedKeys = new Set<string>();
 
@@ -140,6 +163,7 @@ export function mergeFormsAndDrafts(forms: FormSummary[], drafts: DraftRow[]): F
       label: meta?.label ?? draft.filename,
       description: meta?.description ?? null,
       draft,
+      draftFromEarlierRun: isFromEarlierRun(draft, previousRunEnd),
     });
   }
 

@@ -144,9 +144,9 @@ function FormRow({ item, inputsChangedAt }: { item: FormItem; inputsChangedAt: s
   );
 }
 
-/* Shown under a row whose PDF is not the current return; the PDF stays reachable. */
+/* Shown under a row whose file is not the current return; the file stays reachable. */
 const STALE_NOTES: Partial<Record<FormStatus, string>> = {
-  out_of_date: "Your answers changed after this PDF was made.",
+  out_of_date: "Your answers changed after this file was made. Ask Cade to make the forms again.",
   not_filing: "This form is no longer on your return.",
 };
 
