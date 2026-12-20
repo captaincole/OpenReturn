@@ -243,7 +243,7 @@ const APP_SCHEMA_DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS id_vault (
            filing_id  TEXT NOT NULL REFERENCES filings(id) ON DELETE CASCADE,
            user_id    TEXT NOT NULL,
-           kind       TEXT NOT NULL CHECK (kind IN ('SSN','ITIN','ATIN','EIN','TIN','RTN','ACCT')),
+           kind       TEXT NOT NULL CHECK (kind IN ('SSN','ITIN','ATIN','EIN','TIN','RTN','ACCT','ID')),
            token      TEXT NOT NULL,
            value      TEXT NOT NULL,
            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),

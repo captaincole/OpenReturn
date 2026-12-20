@@ -14,7 +14,16 @@
  */
 
 /* The one list of kinds. Build every pattern for a token from it. */
-export const PLACEHOLDER_KINDS = ["SSN", "ITIN", "ATIN", "EIN", "TIN", "RTN", "ACCT"] as const;
+export const PLACEHOLDER_KINDS = [
+  "SSN",
+  "ITIN",
+  "ATIN",
+  "EIN",
+  "TIN",
+  "RTN",
+  "ACCT",
+  "ID",
+] as const;
 export type PlaceholderKind = (typeof PLACEHOLDER_KINDS)[number];
 
 /* Global: use with String.replace or matchAll. */
