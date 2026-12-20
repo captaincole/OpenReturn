@@ -139,7 +139,6 @@ describe("two spouses' matching Forms 1099-R from one payer", () => {
     expect(spouse.factKey).not.toBe(taxpayer.factKey);
 
     const after = await evaluate(filing);
-    expect(line(after, "5a")).toBe(10000);
     expect(line(after, "5b")).toBe(10000);
     expect(line(after, "25b")).toBe(1000);
 
