@@ -55,29 +55,6 @@ async function tokenizerFor(
   };
 }
 
-/* Only inspect visible fields. A signature or an encrypted block is opaque. */
-function isSigned(part: Part): boolean {
-  const details = Array.isArray(part.details) ? (part.details as Part[]) : [];
-  if (details.some((detail) => detail.type === "redacted" || detail.signature !== undefined)) {
-    return true;
-  }
-  for (const metadata of [part.providerMetadata, part.providerOptions]) {
-    const options = Object.values((metadata ?? {}) as Record<string, Part>);
-    if (
-      options.some(
-        (each) =>
-          each?.signature != null ||
-          each?.redactedData != null ||
-          each?.thoughtSignature != null ||
-          each?.reasoningEncryptedContent != null,
-      )
-    ) {
-      return true;
-    }
-  }
-  return part.signature !== undefined;
-}
-
 /* Preserve the original object when nothing changed, including missing optional fields. */
 async function tokenizeFields(part: Part, tokenizer: Tokenizer, fields: string[]): Promise<Part> {
   let next = part;
@@ -90,19 +67,15 @@ async function tokenizeFields(part: Part, tokenizer: Tokenizer, fields: string[]
   return next;
 }
 
-async function tokenizeReasoning(part: Part, tokenizer: Tokenizer): Promise<Part | null> {
-  let next = await tokenizeFields(part, tokenizer, ["text", "reasoning"]);
-  if (Array.isArray(part.details)) {
-    const details = part.details as Part[];
-    const updated = await Promise.all(
-      details.map((detail) => tokenizeFields(detail, tokenizer, ["text"])),
-    );
-    if (updated.some((item, index) => item !== details[index])) {
-      next = { ...next, details: updated };
-    }
-  }
-  /* Providers verify signed blocks byte for byte. Omit a sensitive one as a unit. */
-  return next !== part && isSigned(part) ? null : next;
+/*
+ * A provider checks a reasoning block it signed byte for byte, and each provider
+ * marks a signed block in its own way. So a block is never edited: one that
+ * holds an ID is left out whole, and any other passes as it is.
+ */
+async function reasoningWithoutIds(part: Part, tokenizer: Tokenizer): Promise<Part | null> {
+  const details = Array.isArray(part.details) ? (part.details as Part[]) : [];
+  const shown = [part.text, part.reasoning, ...details.map((detail) => detail.text)];
+  return (await tokenizer.deep(shown)) === shown ? part : null;
 }
 
 const tokenizeInvocation = (invocation: Part, tokenizer: Tokenizer) =>
@@ -147,7 +120,7 @@ async function tokenizePart(
       return next === text ? part : { ...part, text: next };
     }
     case "reasoning":
-      return tokenizeReasoning(part, tokenizer);
+      return reasoningWithoutIds(part, tokenizer);
     case "tool-invocation": {
       const invocation = part.toolInvocation as Part;
       const next = await tokenizeInvocation(invocation, tokenizer);
@@ -198,11 +171,14 @@ async function tokenizeMessage(
     next.content = await tokenizer.text(content.content, context);
     changed ||= next.content !== content.content;
   }
-  /* Dropping a signed part must not cause Mastra to replay its legacy copy. */
-  if (nextParts.length !== parts.length) delete next.reasoning;
-  else if (content.reasoning) {
-    next.reasoning = await tokenizer.text(content.reasoning);
-    changed ||= next.reasoning !== content.reasoning;
+  /* The legacy copy of the reasoning goes with its block: Mastra would replay it. */
+  const leftOut = nextParts.length !== parts.length;
+  if (
+    content.reasoning &&
+    (leftOut || (await tokenizer.text(content.reasoning)) !== content.reasoning)
+  ) {
+    delete next.reasoning;
+    changed = true;
   }
   if (content.toolInvocations) {
     const invocations = content.toolInvocations as unknown as Part[];
@@ -279,7 +255,7 @@ export class IdRedactor implements Processor {
       /* A bare reply needs no label here: the message hooks stored it as tokens. */
       const parts = (message.content as unknown as Part[]).map(withoutMastraMetadata);
       const content = await tokenizeParts(parts, tokenizer, "");
-      /* A message whose only part was a signed reasoning block with an ID has nothing left to send. */
+      /* A message whose only part was a reasoning block with an ID has nothing left to send. */
       if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
     }
     return { prompt };

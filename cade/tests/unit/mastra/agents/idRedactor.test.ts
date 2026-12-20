@@ -243,7 +243,8 @@ describe("IdRedactor", () => {
     expect(sent(out)).not.toContain("modelOutput");
     expect(sent(out)).toContain("ephemeral");
     expect(sent(out)).toContain("Plan: confirm spouse SSN [SSN-");
-    expect(sent(out)).toContain("Check SSN [SSN-");
+    /* A reasoning block is never edited: signed or not, one with an ID is left out. */
+    expect(sent(out)).not.toMatch(/Check SSN|"type":"reasoning"/);
     expect(sent(out)).toContain("Retry SSN [SSN-");
     expect(sent(out)).not.toContain(JSON.stringify(data));
     expect(sent(out)).not.toContain('"type":"image"');
@@ -252,19 +253,52 @@ describe("IdRedactor", () => {
     expect(sent(prompt)).toContain("666-47-2001");
   });
 
-  it("tokenizes an unsigned reasoning part", async () => {
+  it("leaves out an unsigned reasoning block that holds an ID, with its legacy copy", async () => {
     process.env.REDACT_IDS = "1";
-    const messages = [
-      message("r2", "assistant", [
-        {
-          type: "reasoning",
-          reasoning: "spouse 666-65-4321",
-          details: [{ type: "text", text: "spouse 666-65-4321" }],
-        },
-      ]),
-    ];
+    const reasoning = "spouse 666-65-4321";
+    const block = { type: "reasoning", reasoning, details: [{ type: "text", text: reasoning }] };
+    const original = message("r2", "assistant", [block, { type: "text", text: "Noted." }]);
+    const messages = [{ ...original, content: { ...original.content, reasoning } }];
     const out = await new IdRedactor().processInputStep({ messages, requestContext } as never);
-    expect(sent(out)).not.toContain("666-65-4321");
+    expect(out?.[0].content.parts).toEqual([{ type: "text", text: "Noted." }]);
+    expect(out?.[0].content.reasoning).toBeUndefined();
+    expect(sent(out)).not.toMatch(/spouse|SSN-/);
+  });
+
+  /*
+   * Each provider marks a signed block in its own way, and the next one will use
+   * a name nobody listed. So nothing reads the marks: a block is left out or untouched.
+   */
+  it.each([
+    { where: "the part", extra: { proofOfThought: "opaque" } },
+    { where: "its provider metadata", extra: { providerMetadata: { newco: { seal: "opaque" } } } },
+    { where: "nowhere: the block is unsigned", extra: {} },
+  ])("never edits a reasoning block, whatever marks it as signed: $where", async ({ extra }) => {
+    process.env.REDACT_IDS = "1";
+    const withId = { type: "reasoning", reasoning: "The EIN is 12-3456789.", ...extra };
+    const without = { type: "reasoning", reasoning: "Confirm the filing year.", ...extra };
+    const messages = [message("r3", "assistant", [withId, without, { type: "text", text: "Ok." }])];
+    const out = await new IdRedactor().processInputStep({ messages, requestContext } as never);
+    expect(out?.[0].content.parts).toHaveLength(2);
+    /* The same object, not a copy: byte for byte what the provider signed. */
+    expect(out?.[0].content.parts[0]).toBe(without);
+    expect(sent(out)).not.toMatch(/12-3456789|EIN-/);
+  });
+
+  it("passes a message with reasoning and no ID through untouched", async () => {
+    process.env.REDACT_IDS = "1";
+    const signed = {
+      type: "reasoning",
+      reasoning: "Confirm the filing year.",
+      details: [{ type: "text", text: "Confirm the filing year.", signature: "keep" }],
+    };
+    const original = message("r4", "assistant", [signed]);
+    const messages = [
+      { ...original, content: { ...original.content, reasoning: signed.reasoning } },
+    ];
+    expect(
+      await new IdRedactor().processInputStep({ messages, requestContext } as never),
+    ).toBeUndefined();
   });
 
   /* A tool result's content list holds text and media: what is not text is withheld by default. */

@@ -24,6 +24,7 @@ export async function runVisionJudge<Schema extends z.ZodType>(
   messages: Array<{ role: "user"; content: unknown }>,
   schema: Schema,
 ): Promise<VisionJudgeResult<z.infer<Schema>>> {
+  /* The import's only model call: with ID redaction on, no page or PDF reaches it. */
   requireVisionAllowed();
   const agent = new Agent({
     id,

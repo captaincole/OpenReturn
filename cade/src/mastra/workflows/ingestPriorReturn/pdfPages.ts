@@ -5,7 +5,6 @@
  */
 
 import { PDFDocument } from "@cantoo/pdf-lib";
-import { requireVisionAllowed } from "../../redact/attachments";
 
 export const TRIAGE_RENDER_SCALE = 0.9;
 export const EXTRACT_RENDER_SCALE = 1.5;
@@ -100,8 +99,6 @@ export async function buildVisionMessages(
   pageNumbers: readonly number[],
   opts: VisionPayloadOpts,
 ) {
-  /* Shared preflight for PNG triage and both extraction formats. */
-  requireVisionAllowed();
   const parts: VisionMessageContentPart[] = [{ type: "text", text: prompt }];
   if (opts.useNativePdf) {
     const sliced = await slicePdfPages(bytes, pageNumbers);

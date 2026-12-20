@@ -174,6 +174,31 @@ describe("a turn that calls a tool", () => {
   });
 });
 
+describe("a stored reasoning block that holds an ID", () => {
+  it("is left out whole, and a message that was only that block goes with it", async () => {
+    const thought = "The W-2 shows SSN 666-12-3456.";
+    const reasoning = (text: string) => ({
+      type: "reasoning",
+      reasoning: text,
+      details: [{ type: "text", text }],
+    });
+    await seed("return", [
+      user(say("old question")),
+      cade(reasoning(thought)),
+      cade(reasoning("Confirm the filing year."), say("old answer")),
+    ]);
+    for (const mode of ["stream", "generate"] as const) {
+      const turn = await send("return", "And then?", { mode });
+      expect(turn.tripwire).toBe(false);
+      expect(turn.sent).toHaveLength(1);
+      expect(turn.sent[0]).not.toMatch(/666-12-3456|The W-2 shows/);
+      /* The block without an ID is replayed as it was. */
+      expect(turn.sent[0]).toContain("Confirm the filing year.");
+      expect(turn.sent[0]).toContain("old answer");
+    }
+  });
+});
+
 describe("once redaction is off again", () => {
   it("sends a stored file as before", async () => {
     const held = bytes("flag-off");

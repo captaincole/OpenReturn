@@ -96,7 +96,6 @@ export async function runPriorReturnIngestFromBytes(params: {
   filename: string;
   bytes: Uint8Array;
 }): Promise<IngestPriorReturnOutput> {
-  requireVisionAllowed();
   const started = Date.now();
   const { scope, runId, filingTaxYear, filename, bytes } = params;
   const expectedPriorYear = filingTaxYear - 1;
@@ -139,7 +138,6 @@ const runStep = createStep({
   outputSchema: ingestPriorReturnOutputSchema,
   execute: async ({ inputData }) => {
     const scope: Scope = { userId: inputData.userId, filingId: inputData.filingId };
-    requireVisionAllowed();
     const doc = await getDocumentById(scope, inputData.documentId);
     if (!doc) throw new Error(`Uploaded document ${inputData.documentId} not found.`);
     const bytes = new Uint8Array(await readBlob(doc.storagePath));
@@ -174,6 +172,7 @@ export async function startPriorReturnIngest(
   scope: Scope,
   input: { filingTaxYear: number; documentId: string; filename: string },
 ): Promise<string> {
+  /* Before a run row exists: with ID redaction on the run could only fail. */
   requireVisionAllowed();
   const runId = await createPriorYearRun(scope, {
     documentId: input.documentId,
