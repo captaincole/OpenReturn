@@ -65,7 +65,6 @@ export async function fillFromCatalog(opts: {
 
 function setText(ctx: WriterCtx, fieldId: string, widgetName: string, value: string): void {
   if (!value) return;
-  assertNoPlaceholderValue(value, "fillFromCatalog");
   let field;
   try {
     field = ctx.pdfForm.getField(widgetName);
@@ -199,7 +198,6 @@ function trySetTextWithFallback(field: PDFTextField, value: string): string | nu
   }
   const stripped = value.replace(/[\s\-_.()]/g, "");
   if (stripped !== value) {
-    assertNoPlaceholderValue(stripped, "fillFromCatalog");
     try {
       field.setText(stripped);
       return stripped;
@@ -256,7 +254,6 @@ function fillSelect(
     const opt = inv.options.find((option) => option.value === selected);
     if (!opt) continue;
     if (opt.radioOption && widgetName) {
-      assertNoPlaceholderValue(opt.radioOption, "fillFromCatalog");
       selectRadio(ctx, inv.fieldId, widgetName, opt.radioOption);
       touched = true;
     } else if (opt.pdfWidgetName) {
@@ -286,7 +283,7 @@ function fillByType(
   value: unknown,
   jurisdiction: string,
 ): boolean {
-  // Check before a federal comb strips a token such as "[SSN-01]" down to "01".
+  // The one check at fill time, on the raw value: a federal comb would strip "[SSN-1]" down to "1".
   assertNoPlaceholderValue(value, "fillFromCatalog");
   // A per-field formatter override bypasses formatDollars and coerceTextValue.
   const override = getFormatter(inv.fieldId);

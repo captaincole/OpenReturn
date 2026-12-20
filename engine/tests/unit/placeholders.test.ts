@@ -1,6 +1,7 @@
 /*
  * The ID token grammar and the engine's refusal of a token (placeholders.ts):
- * a token in place of a number must fail loudly, and the error must keep keys private.
+ * an exact token in place of a number must fail loudly, the error must keep keys
+ * private, and text that only resembles a token is ordinary tax data.
  */
 
 import { describe, expect, it } from "vitest";
@@ -8,8 +9,7 @@ import { evaluateScenario } from "../../src/index.js";
 import {
   assertNoPlaceholders,
   containsPlaceholder,
-  isPlaceholder,
-  looksLikePlaceholder,
+  PLACEHOLDER_KINDS,
   PLACEHOLDER_RE,
   PlaceholderError,
   placeholderPaths,
@@ -17,67 +17,97 @@ import {
 import { decisionRow, identityFact } from "../helpers/fixtureBuilders.js";
 
 describe("the token grammar", () => {
-  it.each([
-    ["[SSN-1]", true],
-    ["[ITIN-2]", true],
-    ["[ATIN-3]", true],
-    ["[EIN-12]", true],
-    ["[TIN-1]", true],
-    ["[RTN-1]", true],
-    ["[ACCT-4]", true],
-    ["[BANK-1]", false],
-    ["[SSN-0]", false],
-    ["[SSN-]", false],
-    ["SSN-1", false],
-    ["[ssn-1]", false],
-    ["[SSN-1] ", false],
-  ])("isPlaceholder(%j) is %s", (value, expected) => {
-    expect(isPlaceholder(value)).toBe(expected);
+  /* The list is the one source of kinds: a kind added to it is a token with no other change. */
+  it.each(PLACEHOLDER_KINDS)("[%s-n] is a token", (kind) => {
+    expect(containsPlaceholder(`[${kind}-1]`)).toBe(true);
+    expect(containsPlaceholder(`payer.[${kind}-12].name`)).toBe(true);
+    expect(`a [${kind}-3] b`.match(PLACEHOLDER_RE)).toEqual([`[${kind}-3]`]);
   });
 
-  it("finds a token inside text, and every token with the global regex", () => {
-    expect(containsPlaceholder("spouse [SSN-2], routing [RTN-1]")).toBe(true);
-    expect(containsPlaceholder("ACCT-1 without brackets")).toBe(false);
-    expect(containsPlaceholder(42)).toBe(false);
+  it("finds every token with the global regex, and none in a value that is not text", () => {
     expect([..."a [SSN-1] b [ACCT-3]".matchAll(PLACEHOLDER_RE)].map((match) => match[0])).toEqual([
       "[SSN-1]",
       "[ACCT-3]",
     ]);
+    expect(containsPlaceholder("spouse [SSN-2], routing [RTN-1]")).toBe(true);
+    expect(containsPlaceholder(42)).toBe(false);
+    expect(containsPlaceholder(undefined)).toBe(false);
   });
 
+  /*
+   * A copy the model got wrong. Whether it may be stored is decided where the
+   * field is known to hold an ID; the engine cannot tell it from the text below.
+   */
   it.each([
-    ["[SSN-1]", true],
-    ["ACCT-1", true],
-    ["[ACCT-01]", true],
-    ["[acct-1]", true],
-    ["[ACCT 1]", true],
-    ["ACCT_1", true],
-    ["acct 1", true],
-    ["[BANK-1]", true],
-    ["for [ssn-2] only", true],
-    ["key[SSN-12345]suffix", true],
-    ["key[ssn-0012]suffix", true],
-    ["ACCT–1", true],
-    ["BANK-1", true],
-    ["Checking BANK-1", true],
-    ["Bank 1", false],
-    ["SSN 666 12 3456", false],
-    ["SSN 666.12.3456", false],
-    ["SSN 666–12–3456", false],
-    ["Apt 3", false],
-    ["EIN 12-3456789", false],
-    ["acct 4455667788", false],
-    ["666-12-3456", false],
-    ["Form W-2", false],
-    ["CA-540", false],
-  ])("looksLikePlaceholder(%j) is %s", (value, expected) => {
-    expect(looksLikePlaceholder(value)).toBe(expected);
+    "[SSN-0]",
+    "[SSN-01]",
+    "[SSN-]",
+    "[ssn-1]",
+    "[ACCT 1]",
+    "[BANK-1]",
+    "[ACCOUNT-1]",
+    "[REDACTED]",
+    "SSN-1",
+    "ACCT-1",
+    "ACCT_1",
+    "ACCT–1",
+    "acct 1",
+  ])("the near copy %j is not a token", (text) => {
+    expect(containsPlaceholder(text)).toBe(false);
   });
 
-  it("lists the paths of nested tokens", () => {
+  /* Keys the ingest tools build from a payer's name, and words a taxpayer or a form uses. */
+  it.each([
+    "account.ally-bank-2.interest",
+    "account.us-bank-1.dividends",
+    "account.bank-1.interest",
+    "retirement.us-bank-401-k-plan.code-7-1000000",
+    "business.food-bank-2.gross_receipts",
+    "rental.west-bank-2.rents",
+    "dependents.tin-2.first_name",
+    "US Bank 401(k) Plan",
+    "Schwab Acct 2",
+    "Fidelity acct 401(k)",
+    "Vanguard ACCT 529 plan",
+    "IRA acct 1 and acct 2 rollover",
+    "Tin 10 Holdings",
+    "RTN 7 LLC",
+    "Unit ACCT-2",
+    "First Bank-1",
+    "Checking BANK-1",
+    "EIN 2",
+    "EIN 12",
+    "EIN 12-3456789",
+    "SSN 1 of 2",
+    "SSN 666 12 3456",
+    "666-12-3456",
+    "ITIN 7 application",
+    "See [Box 12] of the W-2",
+    "[CA 540]",
+    "[Form 540]",
+    "[Line 16]",
+    "[Sch 1]",
+    "[Stmt 1]",
+    "Paid [Jan 15]",
+    "CALL AAPL [JAN 17] 150",
+    "Form W-2",
+    "Apt 3",
+  ])("%j is not a token", (text) => {
+    expect(containsPlaceholder(text)).toBe(false);
+  });
+});
+
+describe("placeholderPaths", () => {
+  it("lists nested tokens by position", () => {
     expect(
       placeholderPaths({ employee: { ssn: "[SSN-1]", name: "Pat" }, items: ["x", "[EIN-1]"] }),
     ).toEqual(["value.fields[0].fields[0]", "value.fields[1][1]"]);
+  });
+
+  it("checks property names, and only for an exact token", () => {
+    expect(placeholderPaths([{ "[SSN-12345]": "x", "ACCT-1": "y", "[SSN-01]": "z" }])).toEqual([
+      "value[0].fields[0].key",
+    ]);
   });
 });
 
@@ -119,35 +149,10 @@ describe("assertNoPlaceholders", () => {
     expect(message).not.toContain(SECRET);
     expect(message).not.toContain("666");
   });
-});
-
-describe("tokens in keys", () => {
-  it("checks nested property names in both modes", () => {
-    const value = [{ "[SSN-12345]": "x", "ACCT-1": "y" }];
-    expect(placeholderPaths(value)).toEqual(["value[0].fields[0].key"]);
-    expect(placeholderPaths(value, "value", true)).toEqual([
-      "value[0].fields[0].key",
-      "value[0].fields[1].key",
-    ]);
-  });
-
-  it("accepts a generated bank slug in fact keys and decision references", () => {
-    const key = "account.bank-1.interest";
-    expect(() =>
-      assertNoPlaceholders({
-        facts: [{ key, value: { payerName: "Bank 1", box1: 4500 } }],
-        decisions: [
-          { decisionKey: "decisions.interest", decision: true, supportingFactKeys: [key] },
-        ],
-      }),
-    ).not.toThrow();
-    expect(looksLikePlaceholder("account.[BANK-1].interest")).toBe(true);
-    expect(looksLikePlaceholder("account.ACCT-1.interest")).toBe(true);
-  });
 
   it("checks fact, assumption, decision and supporting fact keys", () => {
-    const key = "account.ACCT-1";
-    const fact = { key, value: "checking" };
+    const key = "payer.[TIN-1].interest";
+    const fact = { key, value: 120 };
     expect(() => assertNoPlaceholders({ facts: [fact], decisions: [] })).toThrow(PlaceholderError);
     expect(() => assertNoPlaceholders({ facts: [], assumptions: [fact], decisions: [] })).toThrow(
       PlaceholderError,
@@ -157,9 +162,25 @@ describe("tokens in keys", () => {
     const linked = [{ decisionKey: "test", decision: true, supportingFactKeys: [key] }];
     expect(() => assertNoPlaceholders({ facts: [], decisions: linked })).toThrow(PlaceholderError);
   });
+
+  it("accepts keys and values that only resemble a token", () => {
+    const key = "account.ally-bank-2.interest";
+    expect(() =>
+      assertNoPlaceholders({
+        facts: [
+          { key, value: { payerName: "First Bank-2", box1: 4500 } },
+          { key: "k1.footnote", value: "see [Box 20] code Z and [Line 16]" },
+        ],
+        assumptions: [{ key: "investment.payer_name", value: "Schwab Acct 2" }],
+        decisions: [
+          { decisionKey: "decisions.acct-1", decision: "EIN 2", supportingFactKeys: [key] },
+        ],
+      }),
+    ).not.toThrow();
+  });
 });
 
-describe("evaluateScenario refuses a token in a current row", () => {
+describe("evaluateScenario and tokens in a current row", () => {
   const filing = { id: "f", taxYear: 2025 };
   const ssn = identityFact({ userId: "u", taxYear: 2025, suffix: "ssn", value: "666-12-3456" });
   const token = { ...ssn, value: "[SSN-1]" };
@@ -172,22 +193,37 @@ describe("evaluateScenario refuses a token in a current row", () => {
       rationale: "Test Form 1040.",
     }),
   ];
+  const headerSsn = (facts: (typeof ssn)[]) =>
+    evaluateScenario({ filing, facts, decisions })
+      .forms.get("form-1040")
+      ?.fields.find((item) => item.fieldId === "form-1040.header.ssn")?.result;
 
   it("throws before any form is evaluated", () => {
     expect(() => evaluateScenario({ filing, facts: [token], decisions })).toThrow(PlaceholderError);
+  });
+
+  it("refuses a token in a fact key", () => {
+    const facts = [ssn, { ...ssn, id: "keyed", key: "account.[ACCT-1].interest", value: 120 }];
+    expect(() => evaluateScenario({ filing, facts, decisions })).toThrow(PlaceholderError);
   });
 
   it("passes when a newer row with the real number replaces the token", () => {
     // Rows come newest first, so only the first SSN is current.
     const result = evaluateScenario({ filing, facts: [ssn, token], decisions });
     expect(result.facts).toEqual([ssn]);
-    const form = result.forms.get("form-1040");
-    const field = form?.fields.find((item) => item.fieldId === "form-1040.header.ssn");
-    expect(field?.result).toMatchObject({ ok: true, value: "666123456" });
+    expect(headerSsn([ssn, token])).toMatchObject({ ok: true, value: "666123456" });
   });
 
-  it("refuses a near copy of a token on a refund account", () => {
-    const facts = [{ ...ssn, key: "refund_deposit.account_1", value: { accountNumber: "ACCT-1" } }];
-    expect(() => evaluateScenario({ filing, facts, decisions })).toThrow(PlaceholderError);
+  /* Rows a return may already hold: one of them must never stop the whole return. */
+  it.each([
+    ["account.ally-bank-2.interest", { payerName: "Ally Bank", box1: 120 }],
+    ["account.first-bank-2.interest", { payerName: "First Bank-2", box1: 100 }],
+    ["account.bank-1.interest", { payerName: "Bank-1", box1: 100 }],
+    ["rental.property_1.description", "Duplex [unit 2]"],
+    ["business.name", "Acct 1 Bookkeeping"],
+    ["interest.payer_9.name", "Chase Savings Acct 123"],
+  ])("evaluates a return that holds the fact %s", (key, value) => {
+    const row = { ...ssn, id: "ordinary", category: "other", key, value };
+    expect(headerSsn([ssn, row])).toMatchObject({ ok: true, value: "666123456" });
   });
 });

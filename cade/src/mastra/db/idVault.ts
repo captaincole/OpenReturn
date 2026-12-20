@@ -178,22 +178,24 @@ export async function resolveDeep<T>(scope: Scope, value: T, protectNotes = fals
   )) as T;
 }
 
-/* A fact, assumption or decision value that holds a token, or a near copy of one. */
+/* A fact, assumption or decision about to be stored with a token in it. */
 export class TokenInValueError extends Error {
   constructor(paths: string[]) {
     super(
-      `The record holds an ID token or a near copy of one (at ${paths.join(", ")}). ` +
-        `Pass a token exactly as it appeared in the conversation, such as [SSN-1], or the real number.`,
+      `The record holds an ID token (at ${paths.join(", ")}). A token such as [SSN-1] stands in ` +
+        `for a number in the conversation and is never stored. Nothing was recorded. ` +
+        `Record the real number, or ask the taxpayer for it.`,
     );
     this.name = "TokenInValueError";
   }
 }
 
 /*
- * Refuses a value about to be stored that still holds a token or a near copy
- * ("ACCT-1", "[SSN-01]"). The tool wrapper resolves real tokens before this, so
- * one here was mistyped or made up: refusing the write keeps it out of the
- * filing, where the engine would refuse the whole return.
+ * Refuses a key or value about to be stored that still holds a token. The tool
+ * wrapper resolves a filing's tokens before this, so one here was made up or
+ * came by a path with no wrapper, and the engine would refuse the whole return
+ * over it. Only the exact form `[KIND-n]` counts: that is never real data, while
+ * "Schwab Acct 2" and the key `account.ally-bank-2.interest` are.
  */
 export function assertNoTokenValue(
   key: string,
@@ -201,9 +203,9 @@ export function assertNoTokenValue(
   supportingFactKeys?: string[],
 ): void {
   const paths = [
-    ...placeholderPaths(key, "key", true),
-    ...placeholderPaths(value, "value", true),
-    ...placeholderPaths(supportingFactKeys, "supportingFactKeys", true),
+    ...placeholderPaths(key, "key"),
+    ...placeholderPaths(value, "value"),
+    ...placeholderPaths(supportingFactKeys, "supportingFactKeys"),
   ];
   if (paths.length > 0) throw new TokenInValueError(paths);
 }

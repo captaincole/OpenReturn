@@ -1,15 +1,16 @@
-/* Check both the value the engine computes and the text that reaches a PDF widget. */
+/*
+ * An ID token never reaches a PDF widget, and the check that stops it leaves
+ * real numbers and ordinary text as they are. The check is on the value the
+ * form computed, before any formatting (fillByType).
+ */
 
 import { PDFDocument } from "@cantoo/pdf-lib";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { buildCatalogFromFixtures, loadFromFixture } from "../../../src/catalog.js";
-import { defineForm } from "../../../src/defineForm.js";
-import { evaluateForm } from "../../../src/engine.js";
-import { accountNumberAsEntered } from "../../../src/federal/8888/accounts.js";
-import { PlaceholderError } from "../../../src/placeholders.js";
+import { PLACEHOLDER_KINDS, PlaceholderError } from "../../../src/placeholders.js";
 import { fillFromCatalog } from "../../../src/render/fillFromCatalog.js";
-import type { AnyFormField, DerivationContext, EvaluatedForm } from "../../../src/types.js";
+import type { AnyFormField, EvaluatedForm } from "../../../src/types.js";
 import { blankPdfPath, catalogPath } from "../../helpers/formPaths.js";
 
 const FORM_ID = "test-placeholder-fill";
@@ -42,21 +43,9 @@ const catalog = buildCatalogFromFixtures([
         valueType: "text",
         pdfWidgetName: "account",
       },
-      {
-        fieldId: `${FORM_ID}.formatted`,
-        label: "Formatted",
-        category: "personal_info",
-        valueType: "text",
-        pdfWidgetName: "formatted",
-      },
     ],
   },
 ]);
-
-defineForm<{ account: string; formatted: string }, never>(FORM_ID, {
-  bindings: { account: () => accountNumberAsEntered("AC CT-1") },
-  formatters: { formatted: (value) => `ACCT-${value}` },
-});
 
 const evaluated = (field: string, value: string, formId = FORM_ID) =>
   ({
@@ -74,7 +63,7 @@ const evaluated = (field: string, value: string, formId = FORM_ID) =>
     ],
   }) as unknown as EvaluatedForm<AnyFormField>;
 
-async function fill(field: string, value: string, length = 17) {
+async function fill(field: string, value: string, length = 40) {
   const widget = field === "header.ssn" ? "ssn" : field;
   return fillFromCatalog({
     blankPdfBytes: await blankWithWidget(widget, length),
@@ -84,23 +73,13 @@ async function fill(field: string, value: string, length = 17) {
   });
 }
 
-describe("computed values and ID tokens", () => {
-  it("refuses a token assembled by account normalization before caching the result", () => {
-    const ctx = {
-      taxYear: 2025,
-      filingInfo: { mustFile: { [FORM_ID]: { decisionKey: "test", value: true } } },
-    } as unknown as DerivationContext;
-    const shared = { fieldResults: new Map(), formMustFiles: new Map() };
-    expect(() => evaluateForm(FORM_ID, ctx, catalog, shared)).toThrow(PlaceholderError);
-    expect(shared.fieldResults.has(`${FORM_ID}.account`)).toBe(false);
-  });
-});
-
 describe("fillFromCatalog and ID tokens", () => {
   it.each([
     ["header.ssn", "ssn", "666-12-3456", "666123456"],
     ["account", "account", "00001234-56", "00001234-56"],
-  ])("preserves %s in the saved widget", async (field, widget, input, expected) => {
+    /* Text that only resembles a token is the taxpayer's own and prints as written. */
+    ["account", "account", "First Bank-2, see [Box 12]", "First Bank-2, see [Box 12]"],
+  ])("writes %s to the saved widget: %j", async (field, widget, input, expected) => {
     const result = await fill(field, input, expected.length);
     expect(result.warnings).toEqual([]);
     expect(result.rendered.get(`${FORM_ID}.${field}`)?.[0]?.text).toBe(expected);
@@ -108,32 +87,25 @@ describe("fillFromCatalog and ID tokens", () => {
     expect(pdf.getForm().getTextField(widget).getText()).toBe(expected);
   });
 
-  it.each(["[SSN-1]", "[SSN-01]", "[SSN-12345]"])(
+  /* The SSN widget keeps digits only: without the check "[SSN-1]" would print as "1". */
+  it.each(["[SSN-1]", "[SSN-12345]", "[TIN-2]"])(
     "refuses %s before stripping to digits",
     async (value) => {
       await expect(fill("header.ssn", value)).rejects.toThrow(PlaceholderError);
     },
   );
 
-  it("rejects a look-alike account number", async () => {
-    await expect(fill("account", "ACCT-1")).rejects.toThrow(PlaceholderError);
-  });
-
-  it("checks a formatter's return value", async () => {
-    await expect(fill("formatted", "1")).rejects.toThrow(PlaceholderError);
-  });
-
-  it("checks the shorter string before retrying an overlong value", async () => {
-    await expect(fill("account", "AC CT-1", 5)).rejects.toThrow(PlaceholderError);
+  it.each(PLACEHOLDER_KINDS)("refuses a [%s-n] token inside other text", async (kind) => {
+    await expect(fill("account", `acct [${kind}-1] checking`)).rejects.toThrow(PlaceholderError);
   });
 });
 
 describe("the 2025 Form 1040 widgets", () => {
   const spec = { relativeDir: "federal/1040", taxYear: 2025 };
   it.each([
-    ["header.ssn", "[SSN-01]", "666-12-3456", "666123456"],
-    ["line.35b_routing_number", "[RTN-01]", "010000000", "010000000"],
-    ["line.35d_account_number", "ACCT-1", "00001234-56", "00001234-56"],
+    ["header.ssn", "[SSN-1]", "666-12-3456", "666123456"],
+    ["line.35b_routing_number", "[RTN-1]", "010000000", "010000000"],
+    ["line.35d_account_number", "[ACCT-1]", "00001234-56", "00001234-56"],
   ])("refuses a token and preserves the digits on %s", async (field, token, input, expected) => {
     const formCatalog = await loadFromFixture(catalogPath(spec));
     const blankPdfBytes = await readFile(blankPdfPath(spec));

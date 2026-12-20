@@ -258,55 +258,71 @@ describe("resolving a token into a structured field", () => {
 });
 
 describe("assertNoTokenValue", () => {
-  it.each(["[SSN-1]", "ACCT-1", "[ACCT-01]", "[acct-1]", "[ACCT 1]", "ACCT_1"])(
+  it.each(["[SSN-1]", "[ACCT-12]", "account [RTN-1] at the bank"])(
     "refuses %j, naming the position only",
     (token) => {
       expect(() =>
         vault.assertNoTokenValue("refund_deposit.account_1", { accountNumber: token }),
-      ).toThrow(/ID token.*value\.fields\[0\]/);
+      ).toThrow(/ID token \(at value\.fields\[0\]\)/);
     },
   );
 
-  it.each([["666-12-3456"], [{ accountNumber: "4455667788" }], ["Apt 3"], [52000]])(
-    "passes %j",
-    (value) => {
-      expect(() => vault.assertNoTokenValue("identity.x", value)).not.toThrow();
-    },
-  );
+  /* Only the exact token is refused: these are names, notes and slugs a return really holds. */
+  it.each([
+    ["666-12-3456"],
+    [{ accountNumber: "4455667788" }],
+    ["Apt 3"],
+    [52000],
+    ["US Bank 401(k) Plan"],
+    ["Schwab Acct 2"],
+    ["First Bank-2 branch"],
+    ["See [Box 12] of the W-2"],
+    ["[Form 540]"],
+    ["EIN 12"],
+    ["tin 5"],
+    ["Checking acct 42"],
+    ["Schedule [CA-540] adjustment"],
+    ["ally-bank-2"],
+    [{ "ACCT-1": "[SSN-01]" }],
+  ])("passes %j", (value) => {
+    expect(() => vault.assertNoTokenValue("identity.x", value)).not.toThrow();
+    expect(() => vault.assertNoTokenValue("account.ally-bank-2.interest", value)).not.toThrow();
+  });
 });
 
 describe("storage guards", () => {
-  it("rejects token-like keys before any row in a batch is stored", async () => {
+  const row = {
+    ...theirs,
+    id: crypto.randomUUID(),
+    taxYear: YEAR,
+    category: "identity",
+    key: "identity.ssn",
+    value: SSN,
+  };
+
+  it("rejects a token in a key before any row in a batch is stored", async () => {
     const facts = await import("../../../../src/mastra/db/taxFacts");
-    const row = {
-      ...theirs,
-      id: crypto.randomUUID(),
-      taxYear: YEAR,
-      category: "identity",
-      key: "identity.ssn",
-      value: SSN,
-    };
     for (const table of ["tax_facts", "assumptions"] as const) {
       await expect(
         facts.recordFacts(
           theirs,
-          [row, { ...row, id: crypto.randomUUID(), key: "payer.[SSN-01]" }],
+          [row, { ...row, id: crypto.randomUUID(), key: "payer.[SSN-1]" }],
           table,
         ),
       ).rejects.toThrow(vault.TokenInValueError);
       await expect(
-        facts.recordFacts(theirs, [{ ...row, value: { "ACCT-1": true } }], table),
+        facts.recordFacts(theirs, [{ ...row, value: { "[ACCT-1]": true } }], table),
       ).rejects.toThrow(vault.TokenInValueError);
       expect(await facts.listFacts(theirs, {}, table)).toEqual([]);
     }
     expect(() =>
-      vault.assertNoTokenValue("identity.666-22-1010", { "666-31-8742": "ACCT-1" }),
+      vault.assertNoTokenValue("identity.666-22-1010", { "666-31-8742": "[ACCT-1]" }),
     ).toThrow(/^(?!.*666).*ID token/);
   });
 
   it("rejects unresolved decision keys and references", async () => {
     const decisions = await import("../../../../src/mastra/db/aiDecisions");
-    const row = {
+    const decision = {
       ...theirs,
       id: crypto.randomUUID(),
       taxYear: YEAR,
@@ -317,12 +333,46 @@ describe("storage guards", () => {
       confidence: "high" as const,
     };
     await expect(
-      decisions.recordDecision(theirs, { ...row, decisionKey: "decisions.ACCT-1" }),
+      decisions.recordDecision(theirs, { ...decision, decisionKey: "decisions.[ACCT-1]" }),
     ).rejects.toThrow(vault.TokenInValueError);
     await expect(
-      decisions.recordDecision(theirs, { ...row, supportingFactKeys: ["payer.[SSN-1]"] }),
+      decisions.recordDecision(theirs, { ...decision, supportingFactKeys: ["payer.[SSN-1]"] }),
     ).rejects.toThrow(vault.TokenInValueError);
     expect(await decisions.listDecisions(theirs)).toEqual([]);
+  });
+
+  it("stores keys and values that only resemble a token, facts and decisions alike", async () => {
+    const facts = await import("../../../../src/mastra/db/taxFacts");
+    const decisions = await import("../../../../src/mastra/db/aiDecisions");
+    const scope = { userId: "ordinary", filingId: crypto.randomUUID() };
+    await filings.createOwnerFiling({ ...scope, taxYear: YEAR });
+    const ordinary = [
+      ["account.ally-bank-2.interest", { payerName: "Ally Bank", box1: 120 }],
+      ["retirement.us-bank-401-k-plan.code-7-1000000", { payerName: "US Bank 401(k) Plan" }],
+      ["interest.payer_1.name", "Chase Savings Acct 123"],
+      ["interest.payer_2.name", "First Bank-2 branch"],
+      ["k1.footnote", "See [Box 12] of the W-2 and [Form 540]"],
+      ["business.name", "EIN 12"],
+      ["rental.note", "Paid [Jan 15]"],
+    ] as const;
+    await facts.recordFacts(
+      scope,
+      ordinary.map(([key, value]) => ({ ...row, ...scope, id: crypto.randomUUID(), key, value })),
+    );
+    expect((await facts.listFacts(scope)).map((fact) => [fact.key, fact.value]).sort()).toEqual(
+      ordinary.map(([key, value]) => [key, value]).sort(),
+    );
+    await decisions.recordDecision(scope, {
+      ...scope,
+      id: crypto.randomUUID(),
+      taxYear: YEAR,
+      decisionKey: "decisions.acct-2",
+      decision: "Schwab Acct 2",
+      rationale: "confirmed",
+      supportingFactKeys: ["account.ally-bank-2.interest"],
+      confidence: "high",
+    });
+    expect(await decisions.listDecisions(scope)).toMatchObject([{ decision: "Schwab Acct 2" }]);
   });
 });
 

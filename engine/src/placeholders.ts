@@ -3,66 +3,45 @@
  * an SSN and swap the real number back in before a fact is written. The engine
  * needs the real digits: it compares SSNs, tests for an ITIN and prints them. A
  * token that reached a fact would print on a form or fail a rule without a word,
- * so the engine refuses one (assertNoPlaceholders, fillFromCatalog).
+ * so the engine refuses one in two places: the current rows of a return
+ * (assertNoPlaceholders) and a value about to be printed (fillFromCatalog).
  *
- * The grammar is `[KIND-n]`. The refusal is wider than the grammar: a model that
- * copies a token badly (`ACCT-1`, `[SSN-01]`, `[acct 1]`) must not get a made-up
- * account number onto line 35d either.
+ * The refusal is the grammar `[KIND-n]` and nothing wider. An exact token is
+ * never real tax data. Anything looser is: a payer named "US Bank 401(k) Plan"
+ * gets the key `us-bank-401-k-plan`, and a note may say "see [Box 12]". A token
+ * the model copied badly (`ACCT-1`, `[SSN-01]`) is for the caller to refuse, in
+ * the fields that hold an ID, where it knows which those are.
  */
 
+/* The one list of kinds. Build every pattern for a token from it. */
 export const PLACEHOLDER_KINDS = ["SSN", "ITIN", "ATIN", "EIN", "TIN", "RTN", "ACCT"] as const;
 export type PlaceholderKind = (typeof PLACEHOLDER_KINDS)[number];
 
-/* Global: use with String.replace or matchAll. isPlaceholder and containsPlaceholder need no lastIndex care. */
+/* Global: use with String.replace or matchAll. */
 export const PLACEHOLDER_RE = new RegExp(`\\[(${PLACEHOLDER_KINDS.join("|")})-([1-9]\\d*)\\]`, "g");
 
-const WHOLE = new RegExp(`^${PLACEHOLDER_RE.source}$`);
+/* A copy without the global flag: `test` on a global regex remembers where it stopped. */
 const ANYWHERE = new RegExp(PLACEHOLDER_RE.source);
-
-/*
- * BANK is not a token kind. Reject [BANK-1] and bare BANK-1 except for a
- * generated slug after a dot, e.g. account.bank-1.interest. A complete
- * token can have an index of any length.
- */
-const KIND = `(?:${PLACEHOLDER_KINDS.join("|")})`;
-const BARE_LABEL = String.raw`(?:${KIND}\s*(?:[-_]\s*)?|(?<!\.)BANK\s*[-_]\s*)`;
-const TOKEN_LIKE = new RegExp(
-  [
-    String.raw`\[\s*${KIND}\s*(?:[-_]\s*)?\d+\s*\]`,
-    String.raw`\[\s*[A-Za-z]{2,5}(?:\s*[-_]\s*|\s+)\d{1,3}\s*\]`,
-    String.raw`(?<![A-Za-z0-9])${BARE_LABEL}\d{1,3}(?![A-Za-z0-9]|[.\s-]+\d)`,
-  ].join("|"),
-  "i",
-);
-
-/* The whole string is one token. */
-export const isPlaceholder = (value: unknown): value is string =>
-  typeof value === "string" && WHOLE.test(value);
 
 /* A token anywhere in the string. */
 export const containsPlaceholder = (value: unknown): boolean =>
   typeof value === "string" && ANYWHERE.test(value);
 
-/* A token, or a near copy of one, anywhere in the string. */
-export const looksLikePlaceholder = (value: unknown): boolean =>
-  typeof value === "string" &&
-  (containsPlaceholder(value) || TOKEN_LIKE.test(value.replace(/[\p{Pd}\u2212]/gu, "-")));
-
 /*
- * A property name can itself hold an ID. Check it and identify it by position
- * so neither the name nor the surrounding text reaches an error or a log.
+ * Where the tokens are under `value`, property names included: a fact key or a
+ * field name can hold one too. Each place is named by position, so neither a
+ * name nor the text around a token reaches an error or a log.
  */
-export function placeholderPaths(value: unknown, path = "value", loose = false): string[] {
-  const matches = loose ? looksLikePlaceholder : containsPlaceholder;
-  if (typeof value === "string") return matches(value) ? [path] : [];
+export function placeholderPaths(value: unknown, path = "value"): string[] {
+  if (typeof value === "string") return containsPlaceholder(value) ? [path] : [];
   if (Array.isArray(value)) {
-    return value.flatMap((item, index) => placeholderPaths(item, `${path}[${index}]`, loose));
+    return value.flatMap((item, index) => placeholderPaths(item, `${path}[${index}]`));
   }
   if (value !== null && typeof value === "object") {
     return Object.entries(value).flatMap(([key, item], index) => {
       const field = `${path}.fields[${index}]`;
-      const paths = placeholderPaths(item, field, loose);
-      return matches(key) ? [`${field}.key`, ...paths] : paths;
+      const paths = placeholderPaths(item, field);
+      return containsPlaceholder(key) ? [`${field}.key`, ...paths] : paths;
     });
   }
   return [];
@@ -80,9 +59,9 @@ export class PlaceholderError extends Error {
   }
 }
 
-/* A binding or formatter can create a token from parts that passed on input. */
+/* One value on its way to a form. */
 export function assertNoPlaceholderValue(value: unknown, where: string): void {
-  const paths = placeholderPaths(value, "value", true);
+  const paths = placeholderPaths(value);
   if (paths.length > 0) throw new PlaceholderError(where, paths);
 }
 
@@ -103,8 +82,8 @@ interface RowsWithValues {
 
 function rowPaths(rows: ReadonlyArray<ValueRow>, kind: string): string[] {
   return rows.flatMap((row, index) => [
-    ...placeholderPaths(row.key, `${kind}[${index}].key`, true),
-    ...placeholderPaths(row.value, `${kind}[${index}].value`, true),
+    ...placeholderPaths(row.key, `${kind}[${index}].key`),
+    ...placeholderPaths(row.value, `${kind}[${index}].value`),
   ]);
 }
 
@@ -114,9 +93,9 @@ export function assertNoPlaceholders(rows: RowsWithValues, where = "evaluateScen
     ...rowPaths(rows.facts, "fact"),
     ...rowPaths(rows.assumptions ?? [], "assumption"),
     ...rows.decisions.flatMap((row, index) => [
-      ...placeholderPaths(row.decisionKey, `decision[${index}].decisionKey`, true),
-      ...placeholderPaths(row.decision, `decision[${index}].decision`, true),
-      ...placeholderPaths(row.supportingFactKeys, `decision[${index}].supportingFactKeys`, true),
+      ...placeholderPaths(row.decisionKey, `decision[${index}].decisionKey`),
+      ...placeholderPaths(row.decision, `decision[${index}].decision`),
+      ...placeholderPaths(row.supportingFactKeys, `decision[${index}].supportingFactKeys`),
     ]),
   ];
   if (locations.length > 0) throw new PlaceholderError(where, locations);
