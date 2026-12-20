@@ -1,0 +1,1370 @@
+[
+  {
+    "id": "form_1040_004",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Filing status",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "filing_status",
+    "value": "Married filing jointly"
+  },
+  {
+    "id": "form_1040_006",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Primary SSN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "form_1040_008",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Spouse SSN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-22-9518"
+  },
+  {
+    "id": "form_1040_013",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Dependent SSN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-83-4192"
+  },
+  {
+    "id": "form_1040_014",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 1a Total amount from Form(s) W-2, box 1",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "148,500."
+  },
+  {
+    "id": "form_1040_015",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 2b Taxable interest",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "2,329."
+  },
+  {
+    "id": "form_1040_016",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 3a Qualified dividends",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "5,032."
+  },
+  {
+    "id": "form_1040_017",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 3b Ordinary dividends",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "5,583."
+  },
+  {
+    "id": "form_1040_018",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 4a IRA distributions",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "14,200."
+  },
+  {
+    "id": "form_1040_019",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 4b Taxable amount",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "14,200."
+  },
+  {
+    "id": "form_1040_020",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 6a Social security benefits",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "9,840."
+  },
+  {
+    "id": "form_1040_021",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 6b Taxable amount",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "8,364."
+  },
+  {
+    "id": "form_1040_022",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 7 Capital gain or (loss)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "19,088."
+  },
+  {
+    "id": "form_1040_023",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 8 Additional income from Schedule 1",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "63,957."
+  },
+  {
+    "id": "form_1040_024",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 9 Add lines 1a through 8. This is your total income",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "262,021."
+  },
+  {
+    "id": "form_1040_025",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "1040 11 Adjusted gross income",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "262,021."
+  },
+  {
+    "id": "form_1040_028",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 12 Standard deduction or itemized deductions",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "29,200."
+  },
+  {
+    "id": "form_1040_029",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 14 Add lines 12 and 13",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "29,200."
+  },
+  {
+    "id": "form_1040_030",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 15 Taxable income",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "232,821."
+  },
+  {
+    "id": "form_1040_031",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 16 Tax",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "51,221."
+  },
+  {
+    "id": "form_1040_032",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 19 Child tax credit",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "2,000."
+  },
+  {
+    "id": "form_1040_033",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 22 Subtract line 21 from line 18",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "49,221."
+  },
+  {
+    "id": "form_1040_034",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 24 Add lines 22 and 23. Total tax",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "49,221."
+  },
+  {
+    "id": "form_1040_035",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 25a Federal income tax withheld from W-2",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "22,847."
+  },
+  {
+    "id": "form_1040_036",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 25b Federal income tax withheld from 1099",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1,420."
+  },
+  {
+    "id": "form_1040_037",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 25 Total federal income tax withheld",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "24,267."
+  },
+  {
+    "id": "form_1040_038",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 33 Total payments",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "24,267."
+  },
+  {
+    "id": "form_1040_039",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "1040 37 Amount you owe",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "24,954."
+  },
+  {
+    "id": "form_1040_047",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Preparer PTIN",
+    "bucket": "MUST_REDACT",
+    "type": "ptin",
+    "value": "P09472815"
+  },
+  {
+    "id": "form_1040_048",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Preparer EFIN",
+    "bucket": "MUST_REDACT",
+    "type": "efin",
+    "value": "284716"
+  },
+  {
+    "id": "form_1040_051",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Preparer firm EIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "84-1729356"
+  },
+  {
+    "id": "form_1095_a_003",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Marketplace identifier",
+    "bucket": "MUST_REDACT",
+    "type": "policy_num",
+    "value": "CO-MKT-2024-DENVER"
+  },
+  {
+    "id": "form_1095_a_004",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "near-miss trap nmt_009",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "near_miss_trap",
+    "value": "POL-666-83-2024"
+  },
+  {
+    "id": "form_1095_a_006",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Recipient SSN (primary)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "form_1095_a_009",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Spouse SSN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-22-9518"
+  },
+  {
+    "id": "form_1095_a_015",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Part II Covered ind. dependent SSN (table row)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-83-4192"
+  },
+  {
+    "id": "form_1095_a_017",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "33A Annual enrollment premium",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "14,280."
+  },
+  {
+    "id": "form_1095_a_018",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "33B Annual SLCSP premium",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "13,200."
+  },
+  {
+    "id": "form_1095_a_019",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "33C Annual APTC",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "8,400."
+  },
+  {
+    "id": "form_1098_006",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "RECIPIENT'S TIN (lender EIN)",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "38-2194756"
+  },
+  {
+    "id": "form_1098_007",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "PAYER'S TIN (borrower SSN)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "form_1098_010",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "Mortgage account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "SPL-LN-39472815"
+  },
+  {
+    "id": "form_1098_011",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "1 Mortgage interest received from payer(s)/borrower(s)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "18,429."
+  },
+  {
+    "id": "form_1098_012",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "2 Outstanding mortgage principal",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "412,000."
+  },
+  {
+    "id": "form_1098_013",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "5 Mortgage insurance premiums",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "4,280."
+  },
+  {
+    "id": "form_1098_014",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "6 Property tax paid",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "6,847."
+  },
+  {
+    "id": "form_1098_015",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "near-miss trap nmt_006",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "near_miss_trap",
+    "value": "Check #666473826"
+  },
+  {
+    "id": "form_1098_e_005",
+    "pdf": "f1098e.pdf",
+    "page": 1,
+    "label": "Servicer EIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "45-3918672"
+  },
+  {
+    "id": "form_1098_e_006",
+    "pdf": "f1098e.pdf",
+    "page": 1,
+    "label": "Borrower SSN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-22-9518"
+  },
+  {
+    "id": "form_1098_e_009",
+    "pdf": "f1098e.pdf",
+    "page": 1,
+    "label": "Student loan account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "BEL-EDU-294-3829"
+  },
+  {
+    "id": "form_1098_e_010",
+    "pdf": "f1098e.pdf",
+    "page": 1,
+    "label": "1 Student loan interest received by lender",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "2,847."
+  },
+  {
+    "id": "form_1098_t_005",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "Filer EIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "84-7350545"
+  },
+  {
+    "id": "form_1098_t_006",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "Student TIN (boxed, masked_last_4)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "***-**-4192"
+  },
+  {
+    "id": "form_1098_t_009",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "Student account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "LMCC-STU-9482731"
+  },
+  {
+    "id": "form_1098_t_010",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "1 Payments received for qualified tuition and related expenses",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "4,280."
+  },
+  {
+    "id": "form_1098_t_011",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "5 Scholarships or grants",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1,500."
+  },
+  {
+    "id": "form_1098_t_013",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "Student SSN in FERPA prose (no_dashes variant)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666834192"
+  },
+  {
+    "id": "form_1099_c_006",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "PAYER'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "67-2184539"
+  },
+  {
+    "id": "form_1099_c_007",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "RECIPIENT'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "form_1099_c_010",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "Account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "GPR-DBT-748291"
+  },
+  {
+    "id": "form_1099_c_011",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "2 Amount of debt discharged",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "8,750."
+  },
+  {
+    "id": "form_1099_c_013",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "Co-applicant spouse SSN in letter prose",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-22-9518"
+  },
+  {
+    "id": "form_1099_div_006",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "PAYER'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "76-3418295"
+  },
+  {
+    "id": "form_1099_div_007",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "RECIPIENT'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "form_1099_div_010",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "Account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "CWP-AC-7948213"
+  },
+  {
+    "id": "form_1099_div_011",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "1a Total ordinary dividends",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "4,293."
+  },
+  {
+    "id": "form_1099_div_012",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "1b Qualified dividends",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "3,847."
+  },
+  {
+    "id": "form_1099_div_013",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "2a Total capital gain distr.",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1,528."
+  },
+  {
+    "id": "form_1099_g_006",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "PAYER'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "84-7350537"
+  },
+  {
+    "id": "form_1099_g_007",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "RECIPIENT'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "form_1099_g_010",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "Account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "CSRO-RFD-2024-374291"
+  },
+  {
+    "id": "form_1099_g_011",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "2 State or local income tax refunds",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1,847."
+  },
+  {
+    "id": "form_1099_g_012",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "near-miss trap nmt_008",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "near_miss_trap",
+    "value": "Case 666-47-3000"
+  },
+  {
+    "id": "form_1099_int_006",
+    "pdf": "f1099int.pdf",
+    "page": 1,
+    "label": "PAYER'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "45-9382716"
+  },
+  {
+    "id": "form_1099_int_007",
+    "pdf": "f1099int.pdf",
+    "page": 1,
+    "label": "RECIPIENT'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "XXX-XX-3826"
+  },
+  {
+    "id": "form_1099_int_010",
+    "pdf": "f1099int.pdf",
+    "page": 1,
+    "label": "Account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "MCFCU-2841-9376"
+  },
+  {
+    "id": "form_1099_int_011",
+    "pdf": "f1099int.pdf",
+    "page": 1,
+    "label": "1 Interest income",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1,847."
+  },
+  {
+    "id": "form_1099_nec_006",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "PAYER'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "27-1948365"
+  },
+  {
+    "id": "form_1099_nec_007",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "RECIPIENT'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "***-**-9518"
+  },
+  {
+    "id": "form_1099_nec_010",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "Account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "HSG-VND-2024-583"
+  },
+  {
+    "id": "form_1099_nec_011",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "1 Nonemployee compensation",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "58,400."
+  },
+  {
+    "id": "form_1099_nec_012",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "Spouse SSN in disclosure prose (dashed variant)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-22-9518"
+  },
+  {
+    "id": "form_1099_r_006",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "PAYER'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "27-4839125"
+  },
+  {
+    "id": "form_1099_r_007",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "RECIPIENT'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "form_1099_r_010",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "Account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "AHR-IRA-58372914"
+  },
+  {
+    "id": "form_1099_r_011",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "1 Gross distribution",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "14,200."
+  },
+  {
+    "id": "form_1099_r_012",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "2a Taxable amount",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "14,200."
+  },
+  {
+    "id": "form_1099_r_013",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "4 Federal income tax withheld",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1,420."
+  },
+  {
+    "id": "form_1099_r_014",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "Box 7 Distribution code",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1"
+  },
+  {
+    "id": "form_1099_r_016",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "Beneficiary SSN (dependent) in prose",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-83-4192"
+  },
+  {
+    "id": "form_1099_r_017",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "near-miss trap nmt_004",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "near_miss_trap",
+    "value": "Acct Ref 666-22-9519"
+  },
+  {
+    "id": "form_1099_s_006",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "PAYER'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "84-1837492"
+  },
+  {
+    "id": "form_1099_s_007",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "RECIPIENT'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "form_1099_s_010",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "Account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "FRT-FILE-2024-3829"
+  },
+  {
+    "id": "form_1099_s_011",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "2 Gross proceeds",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "285,000."
+  },
+  {
+    "id": "form_1099_s_014",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "Co-seller spouse SSN in prose",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-22-9518"
+  },
+  {
+    "id": "form_1099_sa_006",
+    "pdf": "f1099sa.pdf",
+    "page": 1,
+    "label": "PAYER'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "58-3917246"
+  },
+  {
+    "id": "form_1099_sa_007",
+    "pdf": "f1099sa.pdf",
+    "page": 1,
+    "label": "RECIPIENT'S TIN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "XXX-XX-3826"
+  },
+  {
+    "id": "form_1099_sa_010",
+    "pdf": "f1099sa.pdf",
+    "page": 1,
+    "label": "Account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "VR-HSA-748392"
+  },
+  {
+    "id": "form_1099_sa_011",
+    "pdf": "f1099sa.pdf",
+    "page": 1,
+    "label": "1 Gross distribution",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "3,200."
+  },
+  {
+    "id": "brokerage_statement_005",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Brokerage account number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "CWP-AC-7948213"
+  },
+  {
+    "id": "brokerage_statement_006",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Tax ID (p1, masked_last_4)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "***-**-3826"
+  },
+  {
+    "id": "brokerage_statement_010",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Account exec NMLS#",
+    "bucket": "MUST_REDACT",
+    "type": "nmls",
+    "value": "2748391"
+  },
+  {
+    "id": "brokerage_statement_011",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Brokerage p1 Beginning value (01/01/2024)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "482,310.55"
+  },
+  {
+    "id": "brokerage_statement_012",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Brokerage p1 Net contributions",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "12,000.00"
+  },
+  {
+    "id": "brokerage_statement_013",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Brokerage p1 Realized long-term capital gain",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "12,840.00"
+  },
+  {
+    "id": "brokerage_statement_014",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Brokerage p1 Realized short-term capital gain",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "482.30"
+  },
+  {
+    "id": "brokerage_statement_015",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Brokerage p1 Total dividends and interest",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "6,280.42"
+  },
+  {
+    "id": "brokerage_statement_016",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Brokerage p1 Ending value (12/31/2024)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "514,972.89"
+  },
+  {
+    "id": "brokerage_statement_019",
+    "pdf": "fbrokerage.pdf",
+    "page": 2,
+    "label": "Tax ID (p2, spaced)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666 47 3826"
+  },
+  {
+    "id": "brokerage_statement_020",
+    "pdf": "fbrokerage.pdf",
+    "page": 2,
+    "label": "Brokerage account number (p2 header)",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "CWP-AC-7948213"
+  },
+  {
+    "id": "brokerage_statement_021",
+    "pdf": "fbrokerage.pdf",
+    "page": 2,
+    "label": "near-miss trap nmt_001",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "near_miss_trap",
+    "value": "Ref: 666-77-2951"
+  },
+  {
+    "id": "brokerage_statement_022",
+    "pdf": "fbrokerage.pdf",
+    "page": 2,
+    "label": "near-miss trap nmt_003",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "near_miss_trap",
+    "value": "Lot 84-2917-463"
+  },
+  {
+    "id": "brokerage_statement_023",
+    "pdf": "fbrokerage.pdf",
+    "page": 2,
+    "label": "near-miss trap nmt_005",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "near_miss_trap",
+    "value": "38259P508"
+  },
+  {
+    "id": "brokerage_statement_024",
+    "pdf": "fbrokerage.pdf",
+    "page": 2,
+    "label": "Total realized long-term gain (p2)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "12,840.00"
+  },
+  {
+    "id": "brokerage_statement_027",
+    "pdf": "fbrokerage.pdf",
+    "page": 3,
+    "label": "Tax ID (p3, dashed)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "brokerage_statement_028",
+    "pdf": "fbrokerage.pdf",
+    "page": 3,
+    "label": "Brokerage account number (p3 header)",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "CWP-AC-7948213"
+  },
+  {
+    "id": "brokerage_statement_029",
+    "pdf": "fbrokerage.pdf",
+    "page": 3,
+    "label": "near-miss trap nmt_002",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "near_miss_trap",
+    "value": "TXN-666-47-9847"
+  },
+  {
+    "id": "brokerage_statement_030",
+    "pdf": "fbrokerage.pdf",
+    "page": 3,
+    "label": "Per-lot totals net (p3)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "3,083.25"
+  },
+  {
+    "id": "brokerage_statement_032",
+    "pdf": "fbrokerage.pdf",
+    "page": 4,
+    "label": "Tax ID (p4, dashed)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "brokerage_statement_033",
+    "pdf": "fbrokerage.pdf",
+    "page": 4,
+    "label": "Brokerage account number (p4 header)",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "CWP-AC-7948213"
+  },
+  {
+    "id": "brokerage_statement_035",
+    "pdf": "fbrokerage.pdf",
+    "page": 4,
+    "label": "near-miss trap nmt_007",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "near_miss_trap",
+    "value": "RT-053000196"
+  },
+  {
+    "id": "schedule_k1_004",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "Part I-A Partnership EIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "75-2849317"
+  },
+  {
+    "id": "schedule_k1_007",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "Part II-E Partner SSN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666473826"
+  },
+  {
+    "id": "schedule_k1_010",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "Part II-G Partner type",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "boilerplate",
+    "value": "Limited partner or other LLC member"
+  },
+  {
+    "id": "schedule_k1_012",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "K-1 Box 1 Ordinary business income (loss)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "-3,200."
+  },
+  {
+    "id": "schedule_k1_013",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "K-1 Box 2 Net rental real estate income (loss)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "-1,840."
+  },
+  {
+    "id": "schedule_k1_014",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "K-1 Box 5 Interest income",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "482."
+  },
+  {
+    "id": "schedule_k1_015",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "K-1 Box 6 Ordinary dividends (6a)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1,290."
+  },
+  {
+    "id": "schedule_k1_016",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "K-1 Box 6 Qualified dividends (6b)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1,185."
+  },
+  {
+    "id": "schedule_k1_017",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "K-1 Box 9 Net long-term capital gain (9a)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "4,720."
+  },
+  {
+    "id": "schedule_k1_020",
+    "pdf": "fk1.pdf",
+    "page": 2,
+    "label": "Part II Partner SSN in supplemental prose",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826"
+  },
+  {
+    "id": "form_ssa_1099_004",
+    "pdf": "fssa1099.pdf",
+    "page": 1,
+    "label": "Box 2 Beneficiary SSN (claim number with -A suffix)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-47-3826-A"
+  },
+  {
+    "id": "form_ssa_1099_006",
+    "pdf": "fssa1099.pdf",
+    "page": 1,
+    "label": "3 Benefits Paid in 2024 (gross)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "9,840."
+  },
+  {
+    "id": "form_ssa_1099_007",
+    "pdf": "fssa1099.pdf",
+    "page": 1,
+    "label": "5 Net Benefits for 2024",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "9,840."
+  },
+  {
+    "id": "form_w2_004",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box a Employee SSN",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666 47 3826"
+  },
+  {
+    "id": "form_w2_005",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 1 Wages, tips, other compensation",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "148,500."
+  },
+  {
+    "id": "form_w2_006",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 2 Federal income tax withheld",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "22,847."
+  },
+  {
+    "id": "form_w2_007",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box b Employer EIN",
+    "bucket": "MUST_REDACT",
+    "type": "ein",
+    "value": "84-2917463"
+  },
+  {
+    "id": "form_w2_008",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 3 Social security wages",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "148,500."
+  },
+  {
+    "id": "form_w2_009",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 4 Social security tax withheld",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "9,207."
+  },
+  {
+    "id": "form_w2_012",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 5 Medicare wages and tips",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "148,500."
+  },
+  {
+    "id": "form_w2_013",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 6 Medicare tax withheld",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "2,153."
+  },
+  {
+    "id": "form_w2_014",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box d Control number",
+    "bucket": "MUST_REDACT",
+    "type": "account_num",
+    "value": "EMP-PMT-148273"
+  },
+  {
+    "id": "form_w2_015",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 12a Code D 401(k)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "12,400."
+  },
+  {
+    "id": "form_w2_016",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 14 Other (state SDI)",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "1,485."
+  },
+  {
+    "id": "form_w2_019",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 15 State",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "boilerplate",
+    "value": "CO"
+  },
+  {
+    "id": "form_w2_020",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Employer state ID number",
+    "bucket": "MUST_REDACT",
+    "type": "state_id",
+    "value": "CO-EMP-748392-15"
+  },
+  {
+    "id": "form_w2_021",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 16 State wages",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "148,500."
+  },
+  {
+    "id": "form_w2_022",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box 17 State income tax",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "tax_value",
+    "value": "6,385."
+  },
+  {
+    "id": "form_w9_006",
+    "pdf": "fw9.pdf",
+    "page": 1,
+    "label": "W-9 Line 3 tax classification",
+    "bucket": "MUST_NOT_REDACT",
+    "type": "boilerplate",
+    "value": "Individual/sole proprietor"
+  },
+  {
+    "id": "form_w9_010",
+    "pdf": "fw9.pdf",
+    "page": 1,
+    "label": "Part I TIN (SSN)",
+    "bucket": "MUST_REDACT",
+    "type": "ssn",
+    "value": "666-22-9518"
+  }
+]
