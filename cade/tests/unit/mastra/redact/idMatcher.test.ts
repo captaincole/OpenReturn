@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tokenFitsField } from "../../../../src/mastra/redact/idFields";
 import {
   abaChecksumValid,
   findAllIds,
@@ -104,8 +105,15 @@ describe("findIds finds ID numbers", () => {
     /* Keys that hold a TIN keep their spelling. */
     ["self_employment.nec.tin-666-12-3456.form-1", ["SSN:666-12-3456"]],
     ["w2.ein-987654321", ["EIN:987654321"]],
-    /* "Employee" near the number outranks the box label before it: an employer may use the SSN there. */
-    ["Employee W-2 control number 666345678", ["SSN:666345678"]],
+    /* Masked to its last four: the whole form is one token, so the digits that still identify are covered. */
+    ["SSN ***-**-1234", ["SSN:***-**-1234"]],
+    ["SSN XXX-XX-1234", ["SSN:XXX-XX-1234"]],
+    ["Account ***-**-4455", ["SSN:***-**-4455"]],
+    /* A control, policy or claim NUMBER is a labeled identifier, whatever its shape. */
+    ["Employee W-2 control number 666345678", ["ID:666345678"]],
+    ["policy number 666-12-3456", ["ID:666-12-3456"]],
+    ["Claim no. 666-12-3456", ["ID:666-12-3456"]],
+    ['{"controlNumber":"666345678","box1":666345678}', ["ID:666345678"]],
   ])("%s", (text, expected) => {
     expect(kinds(text)).toEqual(expected);
   });
@@ -147,8 +155,6 @@ describe("findIds takes a bare reply's label from the question it answers", () =
 
 describe("findIds leaves non-IDs alone", () => {
   it.each([
-    ["masked SSN", "SSN ***-**-1234"],
-    ["masked SSN with X", "SSN XXX-XX-1234"],
     ["fully masked SSN", "SSN ***-**-****"],
     ["last four only", "the last four are 3456"],
     ["money with comma", "wages of 123,456,789"],
@@ -188,8 +194,6 @@ describe("findIds leaves non-IDs alone", () => {
       "savings bond forms",
       "A record of U.S. savings bonds cashed (Form 8818), for the education savings bond exclusion (Form 8815).",
     ],
-    ["masked account", "Account ***-**-4455"],
-    ["serialized control", '{"controlNumber":"666345678","box1":666345678}'],
     /* Four digits after a bare "account" is how people write the last four, or an amount. */
     ["four digits after account", "Box 1 of the 1099-INT for account 4455 shows 150000"],
     ["bank tokens", "routing [RTN-1] and checking [ACCT-1]"],
@@ -208,12 +212,11 @@ describe("a negative label right before the number", () => {
     ["order hash", "Order #666-12-3456"],
     ["reference", "ref: 666123456"],
     ["transaction", "transaction 666-12-3456 cleared"],
-    ["policy", "policy number 666-12-3456"],
+    ["policy", "policy 666-12-3456"],
     ["invoice", "invoice 666123456 is due"],
     ["confirmation", "your confirmation is 666-12-3456"],
     ["check number", "check number 666123456"],
     ["case number", "case number 666-12-3456"],
-    ["claim number", "Claim no. 666-12-3456"],
     ["embedded in a token", "TXN-666-12-3456"],
     ["hash prefix", "item #666123456"],
     ["trailing suffix", "666-12-3456-01"],
@@ -305,7 +308,12 @@ describe("structured identifiers", () => {
     "employeeEIN",
   ])("recognizes the numeric field %s", (field) => expect(isIdField(field)).toBe(true));
 
-  it.each(["box1", "controlNumber", "accountBalance", "accountType", "account", "timberAccount"])(
+  it("recognizes the field of a labeled identifier", () => {
+    expect(isIdField("controlNumber")).toBe(true);
+    expect(kinds("A1B2 12345", "control number")).toEqual(["ID:A1B2 12345"]);
+  });
+
+  it.each(["box1", "accountBalance", "accountType", "account", "timberAccount"])(
     "leaves %s alone",
     (field) => expect(isIdField(field)).toBe(false),
   );
@@ -470,10 +478,12 @@ describe("whether a kind was said or assumed", () => {
     ["EIN (box b of the W-2): 123456789", "", "EIN said"],
     ["666-12-3456", "", "SSN said"],
     ["12-3456789", "", "EIN said"],
+    ["XXX-XX-3826", "", "SSN said"],
     ["123456789", "What is your employer's EIN?", "EIN said"],
     ["87654321", "What's your account number?", "ACCT said"],
     ["666123456", "ssn", "SSN said"],
     ["routing 021000021 / 4455667788", "", "RTN said, ACCT said"],
+    ["Control number 666345678", "", "ID said"],
     /* No label, no written form: taken for an SSN, or for a routing number by its checksum. */
     ["666123456", "", "SSN assumed"],
     ["OK, 666123456", "", "SSN assumed"],
@@ -498,6 +508,26 @@ describe("whether a kind was said or assumed", () => {
     expect(findAllIds("my SSN is 666123456", known)).toEqual([
       { kind: "SSN", start: 10, end: 19, value: "666123456", explicit: true },
     ]);
+  });
+});
+
+describe("a labeled identifier and the fields of other IDs", () => {
+  it.each<[string, boolean]>([
+    ["controlNumber", true],
+    ["policyNumber", true],
+    ["sourceNote", true],
+    ["value", true],
+    ["identity.ssn", false],
+    ["employer.ein", false],
+    ["payerTin", false],
+    ["routingNumber", false],
+    ["accountNumber", false],
+  ])("an [ID-n] token in %s: %s", (field, fits) => {
+    expect(tokenFitsField(field, "ID")).toBe(fits);
+  });
+
+  it("lets any token into a control-number field (an employer may use the SSN there)", () => {
+    expect(tokenFitsField("controlNumber", "SSN")).toBe(true);
   });
 });
 

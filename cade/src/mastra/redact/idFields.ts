@@ -1,4 +1,5 @@
 import { identifierLike } from "./idAccounts";
+import { ID_LABELS } from "./idLabels";
 import type { IdKind } from "./idMatcher";
 import { type Claims, type Reading, TOKEN_NAME } from "./idText";
 
@@ -19,6 +20,10 @@ export function labelFromKey(key: string): string {
     .trim();
 }
 
+const ID_FIELD = new RegExp(
+  `(?:^| )(?:(?:${ID_LABELS.numbered.join("|")}) (?:number|no|num|id)|${ID_LABELS.alone.join("|")})$`,
+);
+
 /*
  * The ID a field holds, by its name. An account field must say "number"
  * (accountNumber, acct): a field named just "account" or "timberAccount" holds
@@ -33,13 +38,18 @@ export function fieldKind(label: string): IdKind | undefined {
   if (/(?:^| )(?:ein|fein|employer id)$/.test(label)) return "EIN";
   if (/(?:^| )(?:tin|ptin|tax id|id number|identifying number|identification number)$/.test(label))
     return "TIN";
-  return undefined;
+  return ID_FIELD.test(label) ? "ID" : undefined;
 }
 
-/* A TIN can name either a person or a business. Bank fields are never tax IDs. */
+/*
+ * A TIN can name either a person or a business. Bank fields are never tax IDs.
+ * A labeled identifier (a control number) fits only a field that is no tax or
+ * bank field; a control-number field takes any token.
+ */
 export function tokenFitsField(field: string, kind: IdKind): boolean {
   const expected = fieldKind(labelFromKey(field));
-  if (!expected || expected === kind) return true;
+  if (!expected || expected === "ID" || expected === kind) return true;
+  if (kind === "ID") return false;
   if (expected === "ACCT" || expected === "RTN" || kind === "ACCT" || kind === "RTN") return false;
   return expected === "TIN" || kind === "TIN" || (expected !== "EIN" && kind !== "EIN");
 }
@@ -88,8 +98,9 @@ function valueKind(value: string, label: string): IdKind | undefined {
   }
   /* A payer's TIN may be an EIN with its distinctive 2-7 grouping. */
   if (NINE.test(value)) return kind === "TIN" && /^\d{2}-\d{7}$/.test(value) ? "EIN" : kind;
-  /* A foreign tax ID has no fixed shape. */
-  return kind === "TIN" && ONE_VALUE.test(value) && identifierLike(value) ? kind : undefined;
+  /* A foreign tax ID or a control number has no fixed shape. */
+  const loose = (kind === "TIN" || kind === "ID") && ONE_VALUE.test(value);
+  return loose && identifierLike(value) ? kind : undefined;
 }
 
 /*
@@ -106,6 +117,12 @@ const SERIALIZED_FIELD =
 const KEY_SLUG = /\bpayer\.tin-[a-z0-9-]+\.1099(?:nec|k|g)\.([a-z0-9-]+)/gi;
 const CODE_SLUG = /\bcode-[a-z0-9]+-[a-z0-9-]+/gi;
 const PTIN = /\bp\d{8}\b/gi;
+/*
+ * An SSN masked to its last four ("XXX-XX-3826", "***-**-3826"): the digits
+ * left still identify, so the whole form is one token and comes back as written.
+ */
+const MASKED_SSN = /(?<![a-z0-9*#])(?:\*{3}|x{3})[- ]?(?:\*{2}|x{2})[- ]?\d{4}(?![a-z0-9])/gi;
+
 export interface Found {
   kind: IdKind;
   start: number;
@@ -114,7 +131,7 @@ export interface Found {
   explicit: boolean;
 }
 
-/* The IDs that a field's name, a serialized field or a key's slug gives away. */
+/* The IDs that a field's name, a serialized field, a key's slug or a fixed form gives away. */
 export function structuredIds({ src, from }: Reading, context: string, claims: Claims): Found[] {
   const found: Found[] = [];
   const add = (kind: IdKind | undefined, start: number, end: number) => {
@@ -145,5 +162,8 @@ export function structuredIds({ src, from }: Reading, context: string, claims: C
     add(slugKind(slug[0]), slug.index, slug.index + slug[0].length);
   }
   for (const ptin of src.matchAll(PTIN)) add("TIN", ptin.index, ptin.index + ptin[0].length);
+  for (const masked of src.matchAll(MASKED_SSN)) {
+    add("SSN", masked.index, masked.index + masked[0].length);
+  }
   return found;
 }

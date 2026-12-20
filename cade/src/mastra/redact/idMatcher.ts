@@ -39,8 +39,8 @@ export { findKnownValues, reusable } from "./idKnown";
 export { abaChecksumValid, normalizeSeparators, ssnFamilyKind } from "./idText";
 
 /*
- * Finds ID numbers in text: SSNs, ITINs, ATINs, EINs, other TINs, and bank
- * routing and account numbers. Masked SSNs are left alone ("***-**-1234").
+ * Finds ID numbers in text: SSNs, ITINs, ATINs, EINs, other TINs, bank routing
+ * and account numbers, and labeled identifiers such as a W-2 control number.
  * Pure: the vault (db/idVault.ts) turns each match into a token, keyed by the
  * number exactly as it was written.
  *
@@ -59,9 +59,9 @@ export { abaChecksumValid, normalizeSeparators, ssnFamilyKind } from "./idText";
  *    number, a reference.
  * 4. What is left is taken for an SSN. It errs toward covering.
  *
- * Bank account numbers have no shape of their own; their labels decide
- * (idAccounts.ts). Numbers the vault already holds are swept up separately,
- * without judgment (idKnown.ts).
+ * Bank account numbers and labeled identifiers have no shape of their own;
+ * their labels decide (idAccounts.ts). Numbers the vault already holds are
+ * swept up separately, without judgment (idKnown.ts).
  */
 
 export type IdKind = PlaceholderKind;
@@ -162,12 +162,14 @@ interface Seen {
   named: boolean;
   /* A tax label or a word such as "spouse" is near. */
   positive: boolean;
+  /* Its own label is an identifier label ("control number") and no tax label says otherwise. */
+  labeledId: boolean;
 }
 
 /*
- * Nine bare digits with no tax label of their own: a bank number by its
- * label; an amount, a ZIP+4, a phone, a box or a reference by what surrounds
- * them; otherwise taken for an SSN, or a routing number if only
+ * Nine bare digits with no tax label of their own: a bank number or a labeled
+ * identifier by its label; an amount, a ZIP+4, a phone, a box or a reference by
+ * what surrounds them; otherwise taken for an SSN, or a routing number if only
  * that checksum fits.
  */
 function bareNine(src: string, candidate: Candidate, replies: Value[], seen: Seen): Id | undefined {
@@ -180,6 +182,7 @@ function bareNine(src: string, candidate: Candidate, replies: Value[], seen: See
   if (own === "acct" && aba && accountAfterRouting(src, end)) return said("RTN");
   const asked = replies.some((reply) => reply.start === start && reply.end === end);
   if (own === "acct" || bank === "account" || asked) return said("ACCT");
+  if (seen.labeledId) return said("ID");
   if (!own && !seen.named) {
     if (writtenAsAmount(src, start, end)) return undefined;
     const other =
@@ -201,11 +204,13 @@ function classify(candidate: Candidate, { reading, hits, replies }: Scene): Id |
   const own = evidence.own?.cls;
   const after = taxNamedAfter(src, end);
   const positive = evidence.positive || !!after || filenameAt(src, end);
+  const labeledId = own === "id" && !evidence.tax && !after;
   const label = isTax(own) ? own : after;
   const labeled = label && byLabel(label, digits, candidate.pair);
 
   if (shape === "ssn" || shape === "ein") {
     if (shape === "ssn" && !ssaShapeValid(digits)) return undefined;
+    if (labeledId) return said("ID");
     if (!positive && (negativeBefore(src, start) || attached(src, start, end))) return undefined;
     return said(shape === "ssn" ? ssnFamilyKind(digits) : "EIN");
   }
@@ -217,7 +222,7 @@ function classify(candidate: Candidate, { reading, hits, replies }: Scene): Id |
   }
   const glued = evidence.own?.end === start;
   if ((isLetter(src[start - 1]) && !glued) || isLetter(src[end])) return undefined;
-  const seen = { own, bank, named: !!label, positive };
+  const seen = { own, bank, named: !!label, positive, labeledId };
   return labeled || bareNine(src, candidate, replies, seen);
 }
 
@@ -230,7 +235,7 @@ function freshIds(reading: Reading, context: string): Found[] {
     if (start >= from && claims.take(start, end)) found.push({ kind, start, end, explicit });
   };
   const hits = labelHits(reading, context);
-  for (const account of labeledValues(reading, hits)) add("ACCT", account);
+  for (const value of labeledValues(reading, hits)) add(value.kind, value);
   const replies = repliedAccounts(reading, context);
   const scene: Scene = { reading, hits, replies };
   const candidates = nineDigitCandidates(reading);

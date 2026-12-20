@@ -1,5 +1,6 @@
 import {
   ACCOUNT_LABELS,
+  ID_LABELS,
   KIND_LABELS,
   MONEY_WORDS,
   NEGATIVE_LABELS,
@@ -16,14 +17,14 @@ import { abaChecksumValid, type Reading, type Run, valueAt } from "./idText";
  * looks back through the labels near it.
  */
 
-export type LabelClass = keyof typeof KIND_LABELS | "acct" | "positive";
+export type LabelClass = keyof typeof KIND_LABELS | "acct" | "id" | "positive";
 export type TaxClass = "ssn" | "itin" | "atin" | "ein" | "tin";
 
 export interface Hit {
   cls: LabelClass;
   start: number;
   end: number;
-  /* For an account label: where its value would start, and whether a number word came with it. */
+  /* For an account or ID label: where its value would start, and whether a number word came with it. */
   valueAt: number;
   numbered: boolean;
 }
@@ -47,9 +48,13 @@ const CLASS_OF = new Map<string, LabelClass>([
   ),
   ...POSITIVE_WORDS.map((word) => [word, "positive"] as const),
   ...ACCOUNT_LABELS.map((word) => [word, "acct"] as const),
+  ...ID_LABELS.alone.map((word) => [word, "id"] as const),
 ]);
 /* A digit may touch a label ("SSN666123456", "ein-987654321"); a letter may not. */
-const LABEL_RE = new RegExp(`(?<![a-z0-9])(?:${alternation([...CLASS_OF.keys()])})(?![a-z])`, "gi");
+const LABEL_RE = new RegExp(
+  `(?<![a-z0-9])(?:((?:${alternation(ID_LABELS.numbered)})\\s*${NUMBER_WORD})|(${alternation([...CLASS_OF.keys()])}))(?![a-z])`,
+  "gi",
+);
 /*
  * Between a label and its value: a number word, a remark in brackets such as
  * the IRS's "(see instructions)", "is" or a colon, and up to three line breaks
@@ -107,14 +112,14 @@ export const isTax = (cls: LabelClass | undefined): cls is TaxClass =>
 /* A field name is lower-case words; a question from Cade has capitals and punctuation. */
 const fieldLike = (context: string) => /^[a-z0-9 _\-[\]]*$/.test(context);
 
-/* Every label in the text, in order. An account label inside a question is not a label for the reply. */
+/* Every label in the text, in order. An account or ID label inside a question is not a label for the reply. */
 export function labelHits({ src, from }: Reading, context: string): Hit[] {
   const hits: Hit[] = [];
   const prefixLabels = fieldLike(context);
   for (const match of src.matchAll(LABEL_RE)) {
     const start = match.index;
     const end = start + match[0].length;
-    let cls = CLASS_OF.get(match[0].toLowerCase().replace(/\s+/g, " "));
+    let cls = match[1] ? "id" : CLASS_OF.get(match[0].toLowerCase().replace(/\s+/g, " "));
     if (!cls) continue;
     /* A form's "SSN or EIN" names no kind: it is a TIN, which fits a person and a business. */
     const last = hits.at(-1);
@@ -125,15 +130,15 @@ export function labelHits({ src, from }: Reading, context: string): Hit[] {
     ) {
       cls = "tin";
     }
-    const hit: Hit = { cls, start, end, valueAt: -1, numbered: false };
-    if (cls === "acct") {
+    const hit: Hit = { cls, start, end, valueAt: -1, numbered: !!match[1] };
+    if (cls === "acct" || cls === "id") {
       if (start < from && !prefixLabels) continue;
       const value = valueAfter(src, end, start < from);
       const routing = AFTER_ROUTING.exec(src.slice(Math.max(0, start - 24), start))?.[1];
       hit.numbered ||= value.numbered || (!!routing && abaChecksumValid(routing));
       /* "The interest from savings: 123456" is an amount unless the label says number. */
       const lead = /[^\d\n]*$/.exec(src.slice(Math.max(0, start - LINK_REACH), start))?.[0] ?? "";
-      const money = !hit.numbered && OTHER_SUBJECT.test(lead);
+      const money = cls === "acct" && !hit.numbered && OTHER_SUBJECT.test(lead);
       if (!money) hit.valueAt = value.at;
     }
     hits.push(hit);
@@ -148,7 +153,9 @@ const within = (src: string, from: number, to: number) =>
 export interface Evidence {
   /* The label that is this number's own: the nearest one, with no other whole number in between. */
   own?: Hit;
-  /* A tax-ID label somewhere in the window, or a word such as "spouse". */
+  /* A tax-ID label somewhere in the window. */
+  tax: boolean;
+  /* That, or a word such as "spouse". */
   positive: boolean;
 }
 
@@ -171,14 +178,15 @@ export function evidenceBefore({ src, runs }: Reading, hits: Hit[], first: numbe
     if (hits[middle].end <= start) low = middle + 1;
     else high = middle;
   }
-  const evidence: Evidence = { positive: false };
+  const evidence: Evidence = { tax: false, positive: false };
   let decided = false;
   for (let index = low - 1; index >= 0; index -= 1) {
     const hit = hits[index];
     if (!within(src, hit.start, start)) break;
+    if (isTax(hit.cls)) evidence.tax = true;
     if (isTax(hit.cls) || hit.cls === "positive") evidence.positive = true;
     if (decided || hit.cls === "positive") continue;
-    if (hit.cls === "acct") {
+    if (hit.cls === "acct" || hit.cls === "id") {
       if (hit.valueAt === start) evidence.own = hit;
       decided = hit.valueAt === start;
     } else {

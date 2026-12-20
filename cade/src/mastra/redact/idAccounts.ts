@@ -2,9 +2,9 @@ import { bankNamedAfter, type Hit, valueAfter } from "./idEvidence";
 import { type Reading, TOKEN_NAME, type Value, valueAt, writtenAsAmount } from "./idText";
 
 /*
- * Bank account numbers. They have no shape of their own, so the label decides:
- * the value right after it, if it is plausible as a number and not an amount,
- * a date or a form.
+ * Bank account numbers and labeled identifiers (control number, policy number,
+ * NMLS…). Neither has a shape of its own, so the label decides: the value right
+ * after it, if it is plausible as a number and not an amount, a date or a form.
  *
  * Plausibility follows an earlier redaction tool: at most 22 characters;
  * after a bare "account", "checking" or "savings" six digits or more, because
@@ -49,20 +49,56 @@ function accountLike(raw: string, numbered: boolean): boolean {
   return /[a-z]/i.test(raw) ? digits >= 3 : digits >= (numbered ? 4 : 6);
 }
 
-/* An identifier with letters, or a foreign tax ID: 6 to 22 characters with at least four digits. */
+/* A labeled identifier: 6 to 22 characters with at least four digits. */
 export const identifierLike = (raw: string) =>
   numberLike(raw) && stripped(raw).length >= 6 && digitCount(raw) >= 4;
 
+export interface Labeled extends Value {
+  kind: "ACCT" | "ID";
+}
+
 /*
- * The value of each account label. A nine-digit value is left to the
+ * A form's text reads row by row: a row of box labels, then the rows of their
+ * values. A label that leads its line ("d Control number 12a Code …") owns the
+ * first value of the next line. One that ends its line may have its value
+ * further along the rows below ("Employer's state ID no." above an address and
+ * "CO CO-EMP-748392-15"): there only a word with letters and digits counts,
+ * since a bare number in those rows is as likely another box's amount.
+ */
+function below(src: string, hit: Hit): number[] {
+  const lineStart = src.lastIndexOf("\n", hit.start - 1) + 1;
+  const lineEnd = src.indexOf("\n", hit.end);
+  if (lineEnd < 0) return [];
+  const rows = /^(?:[^\n]*\n){0,2}[^\n]*/.exec(src.slice(lineEnd + 1, lineEnd + 400))?.[0] ?? "";
+  const places: number[] = [];
+  if (/^\s*(?:[a-z0-9]{1,3}\s+)?$/i.test(src.slice(lineStart, hit.start))) {
+    places.push(lineEnd + 1 + (/^\s*/.exec(rows)?.[0].length ?? 0));
+  }
+  if (/^[\s:]*$/.test(src.slice(hit.end, lineEnd))) {
+    for (const word of rows.matchAll(/[a-z0-9]+(?:-[a-z0-9]+)+/gi)) {
+      if (/[a-z]/i.test(word[0])) places.push(lineEnd + 1 + word.index);
+    }
+  }
+  return places;
+}
+
+/*
+ * The value of each account or ID label. A nine-digit value is left to the
  * nine-digit rules, which get the label as evidence.
  */
-export function labeledValues({ src }: Reading, hits: Hit[]): Value[] {
-  const found: Value[] = [];
+export function labeledValues({ src }: Reading, hits: Hit[]): Labeled[] {
+  const found: Labeled[] = [];
   for (const hit of hits) {
-    const value = hit.cls === "acct" && hit.valueAt >= 0 ? valueAt(src, hit.valueAt) : undefined;
-    if (!value || NINE_SHAPED.test(value.raw)) continue;
-    if (accountLike(value.raw, hit.numbered)) found.push(value);
+    if (hit.cls !== "acct" && hit.cls !== "id") continue;
+    const isId = hit.cls === "id";
+    for (const at of hit.numbered || isId ? [hit.valueAt, ...below(src, hit)] : [hit.valueAt]) {
+      const value = at < 0 ? undefined : valueAt(src, at);
+      if (!value) continue;
+      if (NINE_SHAPED.test(value.raw)) break;
+      if (!(isId ? identifierLike(value.raw) : accountLike(value.raw, hit.numbered))) continue;
+      found.push({ ...value, kind: isId ? "ID" : "ACCT" });
+      break;
+    }
   }
   return found;
 }

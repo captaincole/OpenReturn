@@ -1,7 +1,7 @@
 /*
  * The words the ID matcher reads, as data. A label says what the number after
  * it is. Most lists merge the ones in an earlier redaction tool
- * (its account and SSN-negative label files) with the phrasings people type
+ * (its account, ID and SSN-negative label files) with the phrasings people type
  * in chat. All are lower case and match whole words: "ref" does not hit "refund".
  */
 
@@ -28,8 +28,18 @@ export const ACCOUNT_LABELS = [
   "direct deposit to",
 ];
 
-/* What turns "account" into "account number". */
+/* What turns "account" into "account number", and "policy" into a label at all. */
 export const NUMBER_WORDS = ["number", "no.", "no", "num", "#", "id"];
+
+/*
+ * Identifiers that are neither a tax ID nor a bank number: the value after one
+ * becomes an [ID-n] token. The first list needs a number word ("control
+ * number", "member ID", "state ID no."); the second stands alone.
+ */
+export const ID_LABELS = {
+  numbered: ["control", "policy", "claim", "loan", "member", "participant", "state id"],
+  alone: ["marketplace identifier", "efin", "nmls"],
+};
 
 /* Any of these before an SSN-shaped number keeps it, whatever else is there. */
 export const POSITIVE_WORDS = [
@@ -67,7 +77,7 @@ export const NEGATIVE_LABELS = {
     "receipt",
     "ticket",
   ],
-  numbered: ["check", "case", "claim", "control", "document"],
+  numbered: ["check", "case", "document"],
 };
 
 /* A bare nine-digit number after one of these is that field's, not an ID. */

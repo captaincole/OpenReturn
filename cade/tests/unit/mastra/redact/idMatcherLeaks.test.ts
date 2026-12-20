@@ -206,6 +206,20 @@ describe("an SSN with the SSA's claim-number suffix (SSA-1099 box 2)", () => {
   });
 });
 
+describe("a masked SSN", () => {
+  it.each([
+    ["RECIPIENT'S TIN\nXXX-XX-3826", "RECIPIENT'S TIN\n[SSN-1]"],
+    ["Tax ID (last 4 only): ***-**-3826", "Tax ID (last 4 only): [SSN-1]"],
+    ["TIN: xxx-xx-3826 SSN: 666-47-3826", "TIN: [SSN-1] SSN: [SSN-2]"],
+  ])("%j is one token", (text, masked) => {
+    expect(mask(text)).toBe(masked);
+  });
+
+  it.each(["TIN: ***-**-****", "ref AXXX-XX-1234 and XXX-XX-12345"])("leaves %j alone", (text) =>
+    expect(findIds(text)).toEqual([]),
+  );
+});
+
 describe("a labeled account number longer than 17 characters", () => {
   it.each([
     ["Account number: FRT-FILE-2024-3829", "Account number: [ACCT-1]"],
