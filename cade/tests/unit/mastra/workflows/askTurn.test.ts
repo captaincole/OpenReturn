@@ -44,7 +44,7 @@ async function runTurn(question: string, jurisdictions: ("federal" | "CA")[] = [
   const run = await askTurnWorkflow.createRun({ resourceId: userId });
   const result = await run.start({ inputData: { userId, threadId, turnId } });
   const thread = await threads.getAskThread(userId, threadId);
-  return { result, turn: thread?.turns.find((turn) => turn.id === turnId) };
+  return { result, threadId, turn: thread?.turns.find((turn) => turn.id === turnId) };
 }
 
 beforeAll(async () => {
@@ -115,6 +115,103 @@ describe("askTurn workflow", () => {
       ],
       jurisdictions: ["federal"],
     });
+  });
+
+  /* Canon's judge writes each of these from the question, so each can repeat a token. */
+  const echo = (text: string) => ({
+    ...answered,
+    answer: `Yes, ${text} [1].`,
+    missingDocuments: [`A letter for ${text}`],
+    conflicts: [
+      {
+        kind: "instruction_vs_statute" as const,
+        a: { blockId: "a", quote: "may" },
+        b: { blockId: "b", quote: "shall" },
+        note: `They disagree about ${text}.`,
+      },
+    ],
+    log: { steps: [{ kind: "formulate", queries: [`dependent ${text}`] }] },
+  });
+  const storedRow = async (turnId: string) => {
+    const db = await import("../../../../src/mastra/db/appDb");
+    const res = await db.getAppDb().execute({
+      sql: "SELECT * FROM ask_turns WHERE id = ?",
+      args: [turnId],
+    });
+    return JSON.stringify(res.rows[0]);
+  };
+
+  it("stores Canon's answer with the number in place of the token, and masks it again next time", async () => {
+    const sent: { question: string; history: unknown[] }[] = [];
+    ask = async (input) => {
+      sent.push(input as (typeof sent)[number]);
+      return echo(sent.at(-1)!.question.match(/\[SSN-1\]/)?.[0] ?? "no token");
+    };
+    vi.stubEnv("REDACT_IDS", "1");
+    try {
+      const first = await runTurn("Can I claim my mother? Her SSN is 666-12-3456.");
+      expect(first.turn).toMatchObject({
+        status: "completed",
+        answer: "Yes, 666-12-3456 [1].",
+        missingDocuments: ["A letter for 666-12-3456"],
+        conflicts: [{ note: "They disagree about 666-12-3456." }],
+      });
+      const row = await storedRow(first.turn!.id);
+      expect(row).toContain("dependent 666-12-3456");
+      expect(row).not.toMatch(/\[SSN-\d+\]/);
+
+      /* The stored turn holds the number, so the follow-up's history is masked afresh. */
+      const next = await threads.addAskTurn(userId, first.threadId, "Is SSN 666-12-3456 hers?");
+      if ("error" in next) throw new Error(next.error);
+      const run = await askTurnWorkflow.createRun({ resourceId: userId });
+      await run.start({
+        inputData: { userId, threadId: first.threadId, turnId: next.turnId },
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(JSON.stringify(sent)).not.toContain("666");
+    expect(sent[1]).toMatchObject({
+      question: "Is SSN [SSN-1] hers?",
+      history: [
+        { question: "Can I claim my mother? Her SSN is [SSN-1].", answer: "Yes, [SSN-1] [1]." },
+      ],
+    });
+  });
+
+  it.each([
+    [
+      "a failed run",
+      async () => ({ status: "failed", error: "no passage for [SSN-1]", log: { steps: [] } }),
+      "The answer failed: no passage for 666-12-3456",
+    ],
+    [
+      "a throw that quotes the question",
+      async () => {
+        throw new client.CanonToolError('Canon run_ask failed: bad input "SSN [SSN-1]"');
+      },
+      'The answer failed: Canon run_ask failed: bad input "SSN 666-12-3456"',
+    ],
+  ])("shows no token in the reason for %s", async (_name, fake, reason) => {
+    ask = fake;
+    vi.stubEnv("REDACT_IDS", "1");
+    try {
+      const { turn } = await runTurn("Can I claim my mother? Her SSN is 666-12-3456.");
+      expect(turn).toMatchObject({ status: "failed", error: reason });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("stores the answer as Canon wrote it with redaction disabled", async () => {
+    ask = async () => echo("[SSN-1]");
+    vi.stubEnv("REDACT_IDS", "0");
+    try {
+      const { turn } = await runTurn("What does [SSN-1] mean? Mine is 666-12-3456.");
+      expect(turn).toMatchObject({ status: "completed", answer: "Yes, [SSN-1] [1]." });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("leaves the question unchanged with redaction disabled", async () => {
