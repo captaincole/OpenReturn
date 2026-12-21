@@ -1,8 +1,8 @@
 import { PLACEHOLDER_RE } from "@openreturn/engine";
 import type { Scope } from "../db/appDb";
 import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
-import { fieldKind, isNarrative, labelFromKey, numberFitsField } from "./idFields";
-import { compact, reusable } from "./idKnown";
+import { fieldKind, labelFromKey, numberFitsField } from "./idFields";
+import { compact } from "./idKnown";
 import type { IdKind } from "./idMatcher";
 
 /*
@@ -95,28 +95,30 @@ function tokensIn(value: unknown, found = new Set<string>()): Set<string> {
  * field comes back as its nine digits, because the return needs exactly nine
  * and the model, which sees only the token, cannot take the dashes out.
  *
- * In redacted mode (`protectNotes`) an ambiguous short token stays in narrative
- * text that will go back to a model.
+ * `redacting` is whether REDACT_IDS is on. Off, a token the vault knows still
+ * resolves (the thread may date from a time it was on), and other text of that
+ * shape is left as written: on an instance that never used the flag it is the
+ * taxpayer's own words.
  */
 export async function resolveDeep<T>(
   scope: Scope,
   input: T,
-  protectNotes = false,
+  redacting = true,
 ): Promise<Resolved<T>> {
   const tokens = tokensIn(input);
-  if (tokens.size === 0) return { value: input, used: [] };
-  const entries = await allValues(scope);
+  const entries = tokens.size > 0 ? await allValues(scope) : [];
   const byToken = new Map(entries.map((entry) => [entry.token, entry]));
   const unknown = [...tokens].filter((token) => !byToken.has(token));
-  if (unknown.length > 0) throw new UnknownTokenError(unknown);
+  if (redacting && unknown.length > 0) throw new UnknownTokenError(unknown);
+  if (!redacting && unknown.length === tokens.size) return { value: input, used: [] };
   const said = saidByNumber(entries);
   const used = new Map<string, Substitution>();
   const value = await mapStrings(input, (text, field) =>
     text.replace(PLACEHOLDER_RE, (token) => {
-      const entry = byToken.get(token)!;
+      const entry = byToken.get(token);
+      if (!entry) return token;
       const called = said.get(compact(entry.value)) ?? [];
       if (!numberFitsField(field, entry.value, called)) throw new Error(wrongField(field, called));
-      if (protectNotes && isNarrative(labelFromKey(field)) && !reusable(entry)) return token;
       const nine = fieldKind(labelFromKey(field)) === "RTN" && text.trim() === token;
       const real = nine ? entry.value.replace(/\D/g, "") : entry.value;
       used.set(`${token} ${real}`, { token, value: real });
@@ -124,4 +126,31 @@ export async function resolveDeep<T>(
     }),
   );
   return { value: value as T, used: [...used.values()] };
+}
+
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/*
+ * The reverse of this call's swaps in one text: each value the tool was given
+ * for a token, back as that token, the longest value first. Exact text only, so
+ * a short account number is covered here and nowhere else in the conversation.
+ * Not inside a longer number ("44556" in "1445560"), and not inside a token.
+ */
+export function putBackText(text: string, used: Substitution[]): string {
+  if (used.length === 0) return text;
+  const tokens = new Map(used.map(({ token, value }) => [value, token]));
+  const values = [...tokens.keys()]
+    .sort((left, right) => right.length - left.length)
+    .map(
+      (value) =>
+        `${/^\d/.test(value) ? "(?<!\\d)" : ""}${escaped(value)}${/\d$/.test(value) ? "(?!\\d)" : ""}`,
+    );
+  const any = new RegExp(`${PLACEHOLDER_RE.source}|${values.join("|")}`, "g");
+  return text.replace(any, (match, kind) => (kind ? match : (tokens.get(match) ?? match)));
+}
+
+/* The same over every string and property name of a tool's output. */
+export async function putBack<T>(value: T, used: Substitution[]): Promise<T> {
+  if (used.length === 0) return value;
+  return (await mapStrings(value, (text) => putBackText(text, used))) as T;
 }

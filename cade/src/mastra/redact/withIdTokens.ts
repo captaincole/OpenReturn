@@ -1,18 +1,27 @@
-import { createTokenizer, TokenInValueError } from "../db/idVault";
+import { createTokenizer } from "../db/idVault";
 import { redactIds } from "../models";
 import { requireUserContext } from "../tools/core/userContext";
-import { hasTokens, resolveDeep } from "./idResolve";
+import { hasTokens, putBack, putBackText, resolveDeep } from "./idResolve";
 
 /*
  * The tool side of REDACT_IDS. The model only ever has tokens ([SSN-1]), so before
- * a tool's body runs, restore facts and keys from the filing's vault
- * (redact/idResolve.ts, which also refuses a made-up token and a number in a
- * field of another kind). Keep ambiguous short tokens in notes for the next
- * model call. A key built from a TIN is the key the tool wrote. After it runs,
- * with REDACT_IDS on, every ID number in its output becomes a token again.
+ * a tool's body runs, each token in its input becomes the number it stands for,
+ * from the filing's vault (redact/idResolve.ts, which also refuses a made-up
+ * token and a number in a field of another kind). Everything the tool stores is
+ * therefore real: a token is never stored, in a value, a key or a note.
+ *
+ * With REDACT_IDS on, what the tool gives back is covered again. Its output is
+ * tokenized like any text, and then each value this call resolved is put back
+ * as the token it came from, exactly: that also covers a number too short to
+ * be recognized anywhere else (a five-digit account number in a message).
+ *
+ * When the tool throws, the model gets the tool's own words, covered the same
+ * way: they say what to change ("split the facts into calls of 5"). It never
+ * gets the error's cause or stack.
  *
  * Tokens are resolved whether or not REDACT_IDS is on now: a thread from a time
- * it was on still holds them, and a token must never be stored as a value.
+ * it was on still holds them. With it off, text that only has a token's shape
+ * and is not in the vault is left as written.
  *
  * Mastra checks the input against the tool's schema before this runs, so the
  * schema sees the token, not the number. An ID field in a tool's input schema
@@ -37,15 +46,15 @@ export function withIdTokens<T extends Executable>(tool: T): T {
     const redact = redactIds();
     if (!redact && !hasTokens(input)) return execute.call(tool, input, context);
     const { scope } = await requireUserContext(context as Parameters<typeof requireUserContext>[0]);
-    const { value: resolved } = await resolveDeep(scope, input, redact);
-    if (!redact) return execute.call(tool, resolved, context);
+    const { value, used } = await resolveDeep(scope, input, redact);
+    if (!redact) return execute.call(tool, value, context);
     try {
-      const output = await execute.call(tool, resolved, context);
-      return await (await createTokenizer(scope)).deep(output);
+      const output = await execute.call(tool, value, context);
+      return await putBack(await (await createTokenizer(scope)).deep(output), used);
     } catch (error) {
-      /* An exception can echo arbitrary resolved arguments, even in its cause or stack. */
-      if (error instanceof TokenInValueError) throw error;
-      throw new Error("The tool failed. Check the inputs and confirm the result before retrying.");
+      const words = error instanceof Error && error.message ? error.message : "The tool failed.";
+      /* A new error: the tool's own may carry the real arguments in its cause or stack. */
+      throw new Error(await (await createTokenizer(scope)).text(putBackText(words, used)));
     }
   };
   return wrapped;

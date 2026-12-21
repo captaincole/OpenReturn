@@ -26,14 +26,14 @@ const recordSsn = createTool({
   id: "record-ssn",
   description: "Records an SSN",
   /* An ID field stays a plain string: Mastra checks the schema on the token, before the wrapper. */
-  inputSchema: z.object({ ssn: z.string() }),
+  inputSchema: z.object({ ssn: z.string(), note: z.string().optional() }),
   execute: async (input) => {
     seen.push(input);
     return { stored: input.ssn, note: `W-2 box a reads ${W2_SSN}`, count: 1 };
   },
 });
 
-const run = (tool: typeof recordSsn, input: unknown) =>
+const run = (tool: { execute?: unknown }, input: unknown) =>
   (tool.execute as (input: unknown, context: unknown) => Promise<unknown>)(input, {
     requestContext,
   });
@@ -73,9 +73,12 @@ describe("withIdTokens", () => {
     expect(await vault.valueFor(scope, "[SSN-2]")).toBe(W2_SSN);
   });
 
-  it("refuses a token the vault does not hold, and the tool never runs", async () => {
+  it("refuses a token the vault does not hold, in words the model can act on, and the tool never runs", async () => {
     process.env.REDACT_IDS = "1";
-    await expect(run(withIdTokens(recordSsn), { ssn: "[SSN-9]" })).rejects.toThrow(/\[SSN-9\]/);
+    await expect(run(withIdTokens(recordSsn), { ssn: "[SSN-77]" })).rejects.toThrow(
+      "Unknown ID token [SSN-77]. Pass a token exactly as it appeared in the conversation. " +
+        "Never make one up. If the number is new, ask the taxpayer to confirm it.",
+    );
     expect(seen).toEqual([]);
   });
 
@@ -91,19 +94,47 @@ describe("withIdTokens", () => {
     },
   );
 
-  it("withholds resolved error messages and causes while redaction is on", async () => {
+  /* A tool's error says what to change. The model gets those words, with each number as its token. */
+  it("keeps the tool's words and holds the token, not the number", async () => {
     const failing = withIdTokens({
       id: "failing",
       execute: async ({ ssn }: { ssn: string }) => {
-        throw new Error(`The ID was ${ssn}`, { cause: new Error("bank 77880022") });
+        throw new Error(`${ssn} is not on file; box a reads ${W2_SSN}. Ask the taxpayer.`, {
+          cause: new Error(`bank 77880022 for ${ssn}`),
+        });
       },
     });
     process.env.REDACT_IDS = "1";
-    const execute = failing.execute as (input: unknown, context: unknown) => Promise<unknown>;
-    const call = () => execute({ ssn: "[SSN-1]" }, { requestContext });
-    await expect(call()).rejects.toThrow("The tool failed.");
+    const call = () => run(failing, { ssn: "[SSN-1]" });
+    const error = (await call().catch((thrown: unknown) => thrown)) as Error;
+    const w2Token = await vault.tokenFor(scope, "SSN", W2_SSN);
+    expect(error.message).toBe(`[SSN-1] is not on file; box a reads ${w2Token}. Ask the taxpayer.`);
+    expect(error.cause).toBeUndefined();
+    expect(error.stack).not.toContain(SPOUSE_SSN);
     process.env.REDACT_IDS = "0";
-    await expect(call()).rejects.toThrow(SPOUSE_SSN);
+    await expect(call()).rejects.toThrow(`${SPOUSE_SSN} is not on file`);
+  });
+
+  /*
+   * A five-digit account number reads like an amount, so nothing recognizes it
+   * in free text. The call that resolved its token still knows it.
+   */
+  it("puts back a number this call resolved wherever the tool repeats it", async () => {
+    const short = await vault.tokenFor(scope, "ACCT", "44556");
+    const echo = withIdTokens({
+      id: "echo",
+      execute: async ({ accountNumber, fail }: { accountNumber: string; fail?: boolean }) => {
+        if (fail) throw new Error(`No account ${accountNumber} at this bank.`);
+        return { detail: `Used ${accountNumber}; fee 1445560; other account 99887` };
+      },
+    });
+    process.env.REDACT_IDS = "1";
+    expect(await run(echo, { accountNumber: short })).toEqual({
+      detail: `Used ${short}; fee 1445560; other account 99887`,
+    });
+    await expect(run(echo, { accountNumber: short, fail: true })).rejects.toThrow(
+      `No account ${short} at this bank.`,
+    );
   });
 
   /* The wrapper has no rule about `year`: a tool decides what its own year field means. */
@@ -125,5 +156,17 @@ describe("withIdTokens", () => {
     const out = await run(withIdTokens(recordSsn), { ssn: "[SSN-1]" });
     expect(seen).toEqual([{ ssn: SPOUSE_SSN }]);
     expect(out).toMatchObject({ stored: SPOUSE_SSN });
+  });
+
+  /* On an instance that never used the flag, such text is the taxpayer's own words. */
+  it("with REDACT_IDS off, leaves text that only has a token's shape as it is", async () => {
+    process.env.REDACT_IDS = "0";
+    const note = "the worksheet says: see [ACCT-77] and [SSN-88]";
+    await run(withIdTokens(recordSsn), { ssn: W2_SSN, note });
+    await run(withIdTokens(recordSsn), { ssn: "[SSN-1]", note });
+    expect(seen).toEqual([
+      { ssn: W2_SSN, note },
+      { ssn: SPOUSE_SSN, note },
+    ]);
   });
 });

@@ -153,7 +153,19 @@ describe("with REDACT_IDS unset, names and notes that resemble a token are ordin
     },
   );
 
-  /* An exact token is never real data, so it is still refused, flag on or off. */
+  /* The filing never issued a token, so this is the taxpayer's own text, not a token to look up. */
+  it("records a note that quotes text with a token's shape", async () => {
+    const { scope, turn } = await newTaxpayer();
+    const sourceNote = "taxpayer pasted: 'see [ACCT-1] and [SSN-2] on the worksheet'";
+    const fact = { category: "other", key: "other.note_1", value: 12, sourceNote };
+    setScript(({ step, reply, call }) =>
+      step > 0 ? reply("Saved.") : call("record-tax-facts", { year: 2025, facts: [fact] }),
+    );
+    expect(await turn("A note for my return.")).toBe("Saved.");
+    expect(await taxFacts.listFacts(scope)).toMatchObject([fact]);
+  });
+
+  /* An exact token as a fact's value or key is never real data, so storing it is still refused, flag on or off. */
   it("refuses a fact whose value is a token, and stores nothing", async () => {
     const { scope, turn } = await newTaxpayer();
     let result = "";
