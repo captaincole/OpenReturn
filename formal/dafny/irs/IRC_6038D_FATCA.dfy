@@ -20,9 +20,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_6038D_FATCA {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Statutory & Form 8938 Threshold / Penalty Constants (TY 2025)
@@ -87,7 +89,7 @@ module IRC_6038D_FATCA {
     | Form8621
     | Form8865
 
-  // irs-8938-inst-2025::sec::related-domestic-corporations::b02..b06
+  // Form 8938 Instructions (related domestic corporations / joint ownership examples)
   datatype OwnershipType =
     | SoleOwnership
     | JointWithSpouse
@@ -160,16 +162,16 @@ module IRC_6038D_FATCA {
 
   const DELEGATED_THRESHOLD_OVERRIDE: RuleOverride := RuleOverride(
     "8938-C1-DELEGATED-THRESHOLDS",
-    "usc-26-2025::sec::s6038d::a",
-    "irs-8938-inst-2025::sec::types-of-reporting-thresholds::b01",
+    IrsSourceIds.USC_s6038d__a,
+    IrsSourceIds.CORPUS_irs_8938_inst_2025__types_of_reporting_thresholds__b01,
     "All Form 8938 specified individuals and specified domestic entities",
     "IRC 6038D(a) states '$50,000 (or such higher dollar amount as the Secretary may prescribe)'. Form 8938 instructions implement higher tiered thresholds ($50k/$75k, $100k/$150k, $200k/$300k, $400k/$600k) under that express statutory delegation (Test 2: delegated_table)."
   )
 
   const PART_IV_DOMESTIC_ENTITY_OVERRIDE: RuleOverride := RuleOverride(
     "8938-C2-PART-IV-COUNT-SCOPE",
-    "irs-8938-inst-2025::sec::types-of-reporting-thresholds::b01",
-    "irs-8938-inst-2025::sec::related-domestic-corporations::b01",
+    IrsSourceIds.CORPUS_irs_8938_inst_2025__types_of_reporting_thresholds__b01,
+    IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b01,
     "Specified domestic entity related-party aggregation only",
     "For specified individuals, assets reported on duplicative forms (3520, 5471, 8621, 8865) are excluded from Part V/VI detailed reporting yet still counted toward filing thresholds. For specified domestic entity related-party aggregation, instructions exclude assets excluded under Part IV. Note: verbatim Part IV / 26 CFR 1.6038D-7 text is omitted from the packet."
   )
@@ -178,8 +180,8 @@ module IRC_6038D_FATCA {
     "8938-C3-MFS-JOINT-HALF-ROUNDING",
     HalfUp,
     Truncate,
-    "irs-8938-inst-2025::sec::related-domestic-corporations::b04",
-    "irs-8938-inst-2025::sec::related-domestic-corporations::b04",
+    IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b04,
+    IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b04,
     "Examples 8 and 9 require MFS spouses (both specified individuals) to use 'one-half of the value' of a jointly owned asset, showing only even examples ($60k -> $30k, $90k -> $45k). For odd dollar values, IRS whole-dollar half-up rounding (RoundRatio(v, 2)) is selected over truncation (FloorDiv(v, 2))."
   )
 
@@ -376,7 +378,7 @@ module IRC_6038D_FATCA {
     }
   }
 
-  // irs-8938-inst-2025::sec::related-domestic-corporations::b02..b06, b08
+  // Form 8938 Instructions joint ownership examples (b02, b03, b04, b05, b06, b08)
   // Ex 4 (unrelated joint): 100% each.
   // Ex 6-7 (MFJ): 100% of joint assets.
   // Ex 8-9 (MFS, spouse IS specified individual): 50% of joint assets.
@@ -611,13 +613,22 @@ module IRC_6038D_FATCA {
     + CheckEq("6038D(a) aggregate max value", "Maximum aggregate value mismatch", exp.totalMaxValue, r.totalMaxValue)
     + CheckEq("8938 Part V count", "Reportable Part V financial account count mismatch", exp.reportablePartVCount, r.reportablePartVCount)
     + CheckEq("8938 Part VI count", "Reportable Part VI other foreign asset count mismatch", exp.reportablePartVICount, r.reportablePartVICount)
-    + CheckEq("8938 Part IV duplicative count", "Duplicative-form excluded asset count mismatch", exp.duplicativeExcludedCount, r.duplicativeExcludedCount)
-    + CheckEq("6038D(a) year-end threshold", "Applicable year-end threshold mismatch", exp.applicableYearEndThreshold, r.applicableYearEndThreshold)
+    + CheckEq("8938 Part IV duplicative count [" + PART_IV_DOMESTIC_ENTITY_OVERRIDE.id + "]", "Duplicative-form excluded asset count mismatch", exp.duplicativeExcludedCount, r.duplicativeExcludedCount)
+    + CheckEq("6038D(a) year-end threshold [" + DELEGATED_THRESHOLD_OVERRIDE.id + "]", "Applicable year-end threshold mismatch", exp.applicableYearEndThreshold, r.applicableYearEndThreshold)
     + CheckEq("6038D(a) max threshold", "Applicable maximum-value threshold mismatch", exp.applicableMaxThreshold, r.applicableMaxThreshold)
     + CheckBool("6038D(a) mustFileForm8938", "Form 8938 filing requirement mismatch", exp.mustFileForm8938, r.mustFileForm8938)
     + CheckEq("6038D(d)(1) base penalty", "Base failure-to-disclose penalty mismatch", exp.basePenalty, r.basePenalty)
     + CheckEq("6038D(d)(2) continuation penalty", "Continuation failure-to-disclose penalty mismatch", exp.continuationPenalty, r.continuationPenalty)
     + CheckEq("6038D(d) total penalty", "Total failure-to-disclose penalty mismatch", exp.totalPenalty, r.totalPenalty)
+  }
+
+  function Check_IRC_6038D_Line32Bucket(maxValue: Dollars, claimedBucket: Line32Bucket): seq<ClauseViolation>
+    requires maxValue >= 0
+    ensures |Check_IRC_6038D_Line32Bucket(maxValue, claimedBucket)| == 0 <==>
+            claimedBucket == Clause_6038D_Line32_Bucket(maxValue)
+  {
+    if claimedBucket == Clause_6038D_Line32_Bucket(maxValue) then []
+    else [ClauseViolation("IRC 6038D", "8938 Part VI Line 32", "Form 8938 Part VI Line 32 maximum-value range bucket mismatch", maxValue, 0)]
   }
 
   // ---------------------------------------------------------------------------
@@ -945,4 +956,56 @@ module IRC_6038D_FATCA {
         10_000, 10_000, PenaltyFacts(false, 0)),
       DEFAULT_POLICY)
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage Manifest (IRC § 6038D)
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_6038D_b_IsSpecifiedAsset", [IrsSourceIds.USC_s6038d__b]),
+      ClauseCitation("Clause_6038D_PartIV_IsDuplicative", [IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b01]),
+      ClauseCitation("Clause_6038D_IsReportablePartV", [IrsSourceIds.USC_s6038d__b, IrsSourceIds.USC_s6038d__c]),
+      ClauseCitation("Clause_6038D_IsReportablePartVI", [IrsSourceIds.USC_s6038d__b, IrsSourceIds.USC_s6038d__c, IrsSourceIds.CORPUS_irs_8938_face_2025__face_part_vi__b01]),
+      ClauseCitation("Clause_6038D_AssetCountsTowardThreshold", [IrsSourceIds.USC_s6038d__f, IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b01]),
+      ClauseCitation("Clause_6038D_Presence_BonaFide", [IrsSourceIds.CORPUS_irs_8938_inst_2025__types_of_reporting_thresholds__b03]),
+      ClauseCitation("Clause_6038D_Presence_330Days", [IrsSourceIds.CORPUS_irs_8938_inst_2025__types_of_reporting_thresholds__b03]),
+      ClauseCitation("Clause_6038D_PresenceAbroad", [IrsSourceIds.CORPUS_irs_8938_inst_2025__types_of_reporting_thresholds__b03]),
+      ClauseCitation("Clause_6038D_LivesOutsideUS", [IrsSourceIds.CORPUS_irs_8938_inst_2025__types_of_reporting_thresholds__b02]),
+      ClauseCitation("Clause_6038D_Threshold_YearEnd", [IrsSourceIds.USC_s6038d__a, IrsSourceIds.USC_s6038d__f, IrsSourceIds.CORPUS_irs_8938_inst_2025__types_of_reporting_thresholds__b01, IrsSourceIds.CORPUS_irs_8938_inst_2025__reporting_thresholds_applying_to__b01]),
+      ClauseCitation("Clause_6038D_Threshold_Max", [IrsSourceIds.USC_s6038d__a, IrsSourceIds.USC_s6038d__f, IrsSourceIds.CORPUS_irs_8938_inst_2025__types_of_reporting_thresholds__b01, IrsSourceIds.CORPUS_irs_8938_inst_2025__reporting_thresholds_applying_to__b01]),
+      ClauseCitation("Clause_6038D_HalfValue", [IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b04]),
+      ClauseCitation("Clause_6038D_AssetShare", [IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b02, IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b03, IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b04, IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b05, IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b06, IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b08]),
+      ClauseCitation("Clause_6038D_SumAssetsYearEnd", [IrsSourceIds.USC_s6038d__a]),
+      ClauseCitation("Clause_6038D_SumAssetsMax", [IrsSourceIds.USC_s6038d__a]),
+      ClauseCitation("Clause_6038D_AggregateYearEnd", [IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b03, IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b04]),
+      ClauseCitation("Clause_6038D_AggregateMax", [IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b03, IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b04]),
+      ClauseCitation("Clause_6038D_CountPartV", [IrsSourceIds.USC_s6038d__c]),
+      ClauseCitation("Clause_6038D_CountPartVI", [IrsSourceIds.USC_s6038d__c]),
+      ClauseCitation("Clause_6038D_CountDuplicative", [IrsSourceIds.CORPUS_irs_8938_inst_2025__related_domestic_corporations__b01]),
+      ClauseCitation("Clause_6038D_MustFile", [IrsSourceIds.USC_s6038d__a, IrsSourceIds.CORPUS_irs_8938_inst_2025__types_of_reporting_thresholds__b01]),
+      ClauseCitation("Clause_6038D_Line32_Bucket", [IrsSourceIds.CORPUS_irs_8938_face_2025__face_part_vi__b01, IrsSourceIds.CORPUS_irs_8938_inst_2025__line_32__b01]),
+      ClauseCitation("Clause_6038D_d1_BasePenalty", [IrsSourceIds.USC_s6038d__d]),
+      ClauseCitation("Clause_6038D_d2_ContinuationPeriods", [IrsSourceIds.USC_s6038d__d, IrsSourceIds.CORPUS_irs_8938_inst_2025__continuing_failure_to_file__b01]),
+      ClauseCitation("Clause_6038D_d2_ContinuationPenalty", [IrsSourceIds.USC_s6038d__d]),
+      ClauseCitation("Clause_6038D_d_TotalPenalty", [IrsSourceIds.USC_s6038d__d])
+    ]
+  }
+
+  function OutOfScopeBlocks(): seq<OutOfScopeBlock> {
+    [
+      OutOfScopeBlock(IrsSourceIds.USC_s6038d__e, "IRS audit presumption when taxpayer fails to substantiate foreign asset values is an examination evidentiary rule, not a return computation."),
+      OutOfScopeBlock(IrsSourceIds.USC_s6038d__g, "Reasonable cause penalty abatement is a discretionary IRS administrative determination outside deterministic return arithmetic."),
+      OutOfScopeBlock(IrsSourceIds.USC_s6038d__h, "Treasury regulatory authority under § 6038D(h) contains no self-executing Form 8938 calculation formula.")
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      "IRC_6038D_FATCA",
+      [IrsSourceIds.SEC_USC_s6038d],
+      ClauseCitations(),
+      OutOfScopeBlocks()
+    )
+  }
 }

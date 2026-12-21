@@ -13,9 +13,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_021_DependentCare {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Typed inputs and completed return snapshot
@@ -223,6 +225,87 @@ module IRC_021_DependentCare {
         [ClauseViolation("IRC 21", "Form 2441 line 11", "Allowed credit after tax liability limit mismatch", e.creditAllowed, s.creditAllowed)]
       else [];
     v1 + v2 + v3 + v4 + v5 + v6 + v7
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_21_c_RawDollarCap", [
+        IrsSourceIds.USC_s21__c
+      ]),
+      ClauseCitation("Clause_21_c_DollarCapAfterSec129", [
+        IrsSourceIds.USC_s21__c,
+        IrsSourceIds.CORPUS_irs_2441_face_2025__face_part_iii__b03
+      ]),
+      ClauseCitation("Clause_21_c_CappedExpenses", [
+        IrsSourceIds.USC_s21__c,
+        IrsSourceIds.CORPUS_irs_2441_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_21_d_1_EarnedIncomeLimit", [
+        IrsSourceIds.USC_s21__d_1,
+        IrsSourceIds.CORPUS_irs_2441_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_21_d_1_QualifiedExpensesUsed", [
+        IrsSourceIds.USC_s21__d_1,
+        IrsSourceIds.CORPUS_irs_2441_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_21_e_2_MfsDisqualified", [
+        IrsSourceIds.USC_s21__e_2,
+        IrsSourceIds.USC_s21__e_4,
+        IrsSourceIds.CORPUS_irs_2441_inst_2025__married_persons_filing_separately__b01
+      ]),
+      ClauseCitation("Clause_21_a_2_ApplicablePercentage", [
+        IrsSourceIds.USC_s21__a,
+        IrsSourceIds.CORPUS_irs_2441_face_2025__face_part_ii__b02
+      ]),
+      ClauseCitation("Clause_21_a_1_CreditBeforeLimit", [
+        IrsSourceIds.USC_s21__a,
+        IrsSourceIds.CORPUS_irs_2441_face_2025__face_part_ii__b02
+      ]),
+      ClauseCitation("Clause_21_TaxLiabilityCap", [
+        IrsSourceIds.CORPUS_irs_2441_face_2025__face_part_ii__b02
+      ])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_021_DependentCare",
+      coveredSections := [IrsSourceIds.SEC_USC_s21],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s21__b, "Definitions heading; qualifying person and expense eligibility are established upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__b_1, "Qualifying individual definition (under 13 or incapacitated) is determined upstream in Facts.qualifyingPersonCount."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__b_2_A, "Employment-related expense definition (gainful employment purpose) is determined upstream in Facts.employmentRelatedExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__b_2_B, "Outside-the-home care exception for non-child dependents is reflected in upstream Facts.employmentRelatedExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__b_2_C, "Dependent care center licensing compliance is an upstream expense-qualification fact."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__b_2_D, "Dependent care center (>6 non-resident individuals) definition is an upstream expense-qualification fact."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__d_2, "Deemed monthly earned income ($250/$500) for student/incapable spouse is folded into upstream spouseEarnedIncome."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__e, "Special rules introductory heading with no standalone numeric obligation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__e_1, "Illegal-relationship place-of-abode exclusion is an upstream qualifying-individual determination."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__e_3, "Legal separation marital status rule is reflected in upstream FilingStatus."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__e_5, "Divorced/separated parents custodial-parent rule (§ 152(e)) is determined upstream in qualifyingPersonCount."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__e_6, "Disallowance of payments to related individuals/dependents is excluded upstream from employmentRelatedExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__e_7, "Five-month full-time student definition applies to § 21(d)(2) upstream deemed earned income."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__e_8, "Educational organization (§ 170(b)(1)(A)(ii)) cross-reference applies to § 21(d)(2) upstream deemed earned income."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__e_9, "Care provider name, address, and TIN reporting (Form 2441 Part I) is a compliance/information-reporting check."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__e_10, "Qualifying individual TIN requirement on Form 2441 line 2 is verified upstream before counting qualifying persons."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__f, "Secretarial regulatory delegation imposes no standalone numeric rule on TY 2025 returns."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__g, "Temporary ARPA special rules applied only to Tax Year 2021 and are expired for TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__g_1, "TY 2021 ARPA refundable credit provision is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__g_2, "TY 2021 ARPA increased $8,000/$16,000 expense caps are expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__g_3, "TY 2021 ARPA 50% applicable percentage is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__g_4, "TY 2021 ARPA high-income phaseout below 20% is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__h_1, "Treasury payments to mirror-code U.S. possessions apply to TY 2021 intergovernmental transfers, not Form 1040."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__h_2, "Treasury payments to non-mirror-code U.S. possessions are intergovernmental transfers, not Form 1040 rules."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__h_3, "Possession credit coordination applied to TY 2021 refundable credit and is inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__h_4, "Mirror-code tax system definition supports possession payment rules outside Form 1040 scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s21__h_5, "31 U.S.C. § 1324 appropriation treatment of possession payments is outside individual return computation.")
+      ]
+    )
   }
 
   // ---------------------------------------------------------------------------

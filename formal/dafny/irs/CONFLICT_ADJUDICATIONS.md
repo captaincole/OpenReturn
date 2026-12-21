@@ -1,8 +1,13 @@
 # Federal (IRS) Pass-3 Conflict Adjudication Ledger
 
-> **Scope:** All **19** genuinely contested Federal (IRC / IRS) statutory conflicts surfaced across the **53** Tier-1+ Federal Dafny 4.11 modules in `formal/dafny/irs/` (`81` total active in-code annotations).
+> **Scope:** All **19** genuinely contested Federal (IRC / IRS) statutory conflicts surfaced across the **53** Tier-1+ Federal Dafny 4.11 modules in `formal/dafny/irs/` (`79` total active in-code annotations registered in `IrsChecker.ActiveRuleConflicts()`).
 >
 > **Methodology:** Per [../CONFLICTS.md](../CONFLICTS.md) (**Pass 3**), **Gemini Neon (High)** independently researched each conflict via live web search against primary enacted law (**26 U.S.C.** through OBBBA Pub. L. 119-21, **26 C.F.R.**, IRS Revenue Rulings / Rev. Procs / Notices / 2025 Form Instructions & Publications, and Tax Court / appellate precedent).
+>
+> **Registry hygiene updates (post-PR #1174 review):**
+> - Renamed **`8606-1`** -> **`408D-PRIOR-15C-BASIS`** (`IRC_408_ProRataIraBasis.dfy`) and **`8959-F3`** -> **`1401B2B-SCRIVENER-3101`** (`IRC_3101_AdditionalMedicare.dfy`) so conflict IDs cite the controlling statute rather than form-box shorthand.
+> - Grounded `§ 38(c)(6)(E)` directly in `IRC_038_GeneralBusinessCredit.dfy` and removed two non-conflict `38-*` records (`IRC_038_GeneralBusinessCredit` now exports only `38-CARRYOVER-SCOPE`; total active records `81 -> 79`).
+> - Updated **`170MT-B1B-OFFSET`** (`IRC_170_MultiTierCharity.dfy`) to `effective_date` (`No10PctOffset` under TY 2025 law vs `With10PctOffset` under OBBBA TY 2026+) and added **`1212b-SEC151-2025`** (`IRC_1211_1212_CapitalLossLimit.dfy`, `effective_date`) requiring add-back of the TY 2025–2028 OBBBA `§ 151(d)(5)(C)` senior deduction under `§ 1212(b)(2)(B)(ii)` for 2025->2026 capital loss carryovers.
 
 ## Scorecard
 
@@ -18,8 +23,8 @@
 
 | # | Conflict ID | Module | Flipped Default (`Before` -> `After`) | Primary Legal Authority |
 |---|---|---|---|---|
-| 1 | **`170MT-B1B-OFFSET`** | `IRC_170_MultiTierCharity.dfy` | `With10PctOffset` -> **`No10PctOffset`** *(TY 2025)* | **OBBBA Pub. L. 119-21 § 70425(b)(2)(B)(ii) & § 70425(c)** (effective TY 2026+); [26 U.S.C. § 170](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170); [2025 IRS Pub. 526 WS 2 L19–24](https://www.irs.gov/publications/p526) |
-| 2 | **`1202-AMT-PREFERENCE-XREF-MISSING`** | `IRC_1202_QSBS.dfy` | `AllNon100PctTiers` -> **`AcquiredOnOrBefore20100927Only`** (7% ONLY for `<= 2010-09-27`; `$0` for ALL post-Sep. 27, 2010 stock incl. OBBBA 3/4/5-yr tiers) | **OBBBA Pub. L. 119-21 § 70431(a)(4)(A)–(B)** amending [26 U.S.C. § 57(a)(7)](https://www.law.cornell.edu/uscode/text/26/57) ([OLRC § 57](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section57)) & striking `§ 1202(a)(4)(C)` ([26 U.S.C. § 1202](https://www.law.cornell.edu/uscode/text/26/1202)) |
+| 1 | **`170MT-B1B-OFFSET`** *(reclassified `effective_date`)* | `IRC_170_MultiTierCharity.dfy` | `With10PctOffset` -> **`No10PctOffset`** *(TY 2025)* | **OBBBA Pub. L. 119-21 § 70425(b)(2)(B)(ii) & § 70425(c)** (effective TY 2026+); [26 U.S.C. § 170](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170); [2025 IRS Pub. 526 WS 2 L19–24](https://www.irs.gov/publications/p526) |
+| 2 | **`1202-AMT-PREFERENCE-XREF-MISSING`** | `IRC_1202_QSBS.dfy` | `AllNon100PctTiers` -> **`AcquiredOnOrBefore20100927Only`** (7% ONLY for `<= 2010-09-27`; `$0` for ALL post-Sep. 27, 2010 stock incl. OBBBA 3/4/5-yr tiers) | **OBBBA Pub. L. 119-21 § 70431(a)(4)(A)–(B)** amending [26 U.S.C. § 57(a)(7)](https://www.law.cornell.edu/uscode/text/26/57) (`IrsSourceIds.USC_s57__a_7`) & striking `§ 1202(a)(4)(C)` ([26 U.S.C. § 1202](https://www.law.cornell.edu/uscode/text/26/1202)) |
 | 3 | **`8621-1291C3-INTEREST-BASE`** | `IRC_1291_1296_PFIC.dfy` | `GrossIncrease1291c2` -> **`NetIncreaseLine16e`** | [26 U.S.C. § 1291(g)(1)(C)(ii)](https://www.law.cornell.edu/uscode/text/26/1291); `Prop. Treas. Reg. § 1.1291-5(b)–(c)`; [IRS Form 8621 Inst. L16e–16f](https://www.irs.gov/instructions/i8621) |
 | 4 | **`25D-FUELCELL-CAP`** | `IRC_025C_025D_ResidentialEnergy.dfy` | `ContinuousFormLine10` -> **`DiscreteHalfKwStatute`** | [26 U.S.C. § 25D(b)(1)](https://www.law.cornell.edu/uscode/text/26/25D); [2025 IRS Form 5695 Inst. Line 10](https://www.irs.gov/instructions/i5695) (*"may only be claimed in half kW increments"*); [IRS Notice 2013-70](https://www.irs.gov/pub/irs-drop/n-13-70.pdf) |
 
@@ -30,7 +35,7 @@
 | # | Conflict ID | Module | Safe Default | Unresolved Primary Clash |
 |---|---|---|---|---|
 | 1 | **`25C-B2-CATEGORY-VS-ITEM`** | `IRC_025C_025D_ResidentialEnergy.dfy` | `PerCategoryForm5695` | [26 U.S.C. § 25C(b)(2)](https://www.law.cornell.edu/uscode/text/26/25C) & [IRS FS-2025-01](https://www.irs.gov/newsroom/frequently-asked-questions-about-energy-efficient-home-improvements-and-residential-clean-energy-property-credits) cap residential energy property at `$600` **"per item"** (within `$1,200` annual cap), whereas [2025 Form 5695 Part II Sec. B](https://www.irs.gov/pub/irs-pdf/f5695.pdf) sums all units per category and prints *"Do not enter more than $600"* on Lines 22d/23d/24d/25e (enforced by IRS MeF). Escalate multi-unit same-category claims to CPA. |
-| 2 | **`8606-1`** | `IRC_408_ProRataIraBasis.dfy` | `AddOnCurrentLine14` | [2025 Form 8606 Instructions](https://www.irs.gov/instructions/i8606) internally contradict each other on prior-year Line 15c Worksheet line 6 basis (excess SECURE 2.0 repayments under [§ 72(t)(2)(H)/(I)/(K)/(L)](https://www.law.cornell.edu/uscode/text/26/72)): the **Line 2 Total Basis Chart** adds it to **current Line 2** (sounder under [§ 408(d)(2)](https://www.law.cornell.edu/uscode/text/26/408)), whereas **Line 14 instructions** add it to **current Line 14** (conservative; matches prior Line 14). CPA must pick one path and ensure basis is counted once. |
+| 2 | **`408D-PRIOR-15C-BASIS`** *(formerly `8606-1`)* | `IRC_408_ProRataIraBasis.dfy` | `AddOnCurrentLine14` | [2025 Form 8606 Instructions](https://www.irs.gov/instructions/i8606) internally contradict each other on prior-year Line 15c Worksheet line 6 basis (excess SECURE 2.0 repayments under [§ 72(t)(2)(H)/(I)/(K)/(L)](https://www.law.cornell.edu/uscode/text/26/72)): the **Line 2 Total Basis Chart** adds it to **current Line 2** (sounder under [§ 408(d)(2)](https://www.law.cornell.edu/uscode/text/26/408)), whereas **Line 14 instructions** add it to **current Line 14** (conservative; matches prior Line 14). CPA must pick one path and ensure basis is counted once. |
 
 ---
 

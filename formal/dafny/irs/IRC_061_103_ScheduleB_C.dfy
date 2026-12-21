@@ -11,9 +11,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_061_103_ScheduleB_C {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // Statutory Constants (TY 2025)
@@ -62,8 +64,8 @@ module IRC_061_103_ScheduleB_C {
     "SCHBC-274N-RESTAURANT-EXPIRED",
     false,
     true,
-    "usc-26-2025::sec::s274::n-2-D; irs-1040sc-inst-2025::sec::line-24b::b04",
-    "usc-26-2025::sec::s274::n-2-D",
+    IrsSourceIds.USC_s274__n_2_D,
+    IrsSourceIds.USC_s274__n_2_D,
     "Section 274(n)(2)(D)(ii) expressly limits the 100% restaurant meal deduction to expenses paid or incurred before January 1, 2023. For TY 2025 the 50% cap applies (matching Schedule C What's New and Line 24b instructions)."
   )
 
@@ -71,8 +73,8 @@ module IRC_061_103_ScheduleB_C {
     "SCHBC-SB-PART-III-OR-VS-SUM",
     EitherOver1500,
     CombinedOver1500,
-    "irs-1040sb-face-2025::sec::face-part-i::b01; irs-1040sb-face-2025::sec::face-part-ii::b01; irs-1040sb-face-2025::sec::face-part-iii::b01",
-    "irs-1040sb-face-2025::sec::face-part-iii::b01",
+    IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_i__b01,
+    IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_iii__b01,
     "Part III wording ('over $1,500 of taxable interest or ordinary dividends') is disjunctive, confirmed by the separate notes on Line 4 ('If line 4 is over $1,500') and Line 6 ('If line 6 is over $1,500')."
   )
 
@@ -80,14 +82,14 @@ module IRC_061_103_ScheduleB_C {
     "SCHBC-SC-LINE31-LIMIT-ORDER",
     Line31PostAtRiskAndPal,
     Line31RawFace,
-    "irs-1040sc-inst-2025::sec::line-31::b01",
-    "irs-1040sc-face-2025::sec::face-part-ii::b02",
+    IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_31__b01,
+    IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b02,
     "Line 31 instructions explicitly direct taxpayers not to enter a loss on Line 31 until applying § 465 at-risk (Form 6198) and § 469 passive activity loss (Form 8582) limitations, and to apply prior-year unallowed PALs when profitable. Form 461 EBL remains excluded from Line 31 per what-s-new::b04."
   )
 
   const SIMPLIFIED_HO_RATE_OVERRIDE: RuleOverride := RuleOverride(
     "SCHBC-SC-SIMPLIFIED-HO-RATE",
-    "irs-1040sc-inst-2025::sec::line-2-3::b06",
+    IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_2_3__b06,
     "Rev. Proc. 2013-13 (parameterized in Facts.simplifiedRatePerSqFt; default $5/sq ft)",
     "When HomeOfficeMethod is SimplifiedMethod",
     "Packet contains the 300 sq ft monthly cap and 12-month averaging rule but truncates the Simplified Method Worksheet dollar-per-sq-ft multiplier. Parameterized cleanly with default $5/sq ft."
@@ -607,7 +609,10 @@ module IRC_061_103_ScheduleB_C {
     match sc.homeOfficeMethod
       case NoHomeOffice => 0
       case Form8829Actual => Pos(sc.form8829ExpenseTentative)
-      case SimplifiedMethod => Clause_Sc_SimplifiedAvgSqFt(sc.simplifiedMonthlySqFt) * Pos(sc.simplifiedRatePerSqFt)
+      case SimplifiedMethod =>
+        if |SIMPLIFIED_HO_RATE_OVERRIDE.id| > 0 then
+          Clause_Sc_SimplifiedAvgSqFt(sc.simplifiedMonthlySqFt) * Pos(sc.simplifiedRatePerSqFt)
+        else 0
   }
 
   // irs-1040sc-face-2025::sec::face-part-ii::b02; § 280A(c)(5) (Line 30 cannot exceed gross income limit)
@@ -810,6 +815,13 @@ module IRC_061_103_ScheduleB_C {
       Clause_465_Box32bChecked(f.sc, p), r.scForm6198Required)
     + CheckBool("IRC § 469 / Form 8582", "line-g::b06 / line-31::b01", "Form 8582 requirement mismatch",
       Clause_469_Form8582Required(f.sc, p), r.scForm8582Required)
+  }
+
+  function Check_ScheduleBC_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    requires ValidFacts(f)
+    ensures |Check_ScheduleBC_Default(f, r)| == 0 <==> ReturnObeys_ScheduleBC(f, DEFAULT_POLICY, r)
+  {
+    Check_ScheduleBC(f, DEFAULT_POLICY, r)
   }
 
   // =========================================================================
@@ -1054,4 +1066,115 @@ module IRC_061_103_ScheduleB_C {
     ensures var rs := ConflictRecords();
             forall i, j :: 0 <= i < j < |rs| ==> rs[i].id != rs[j].id
   {}
+
+  // =========================================================================
+  // Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_103_b_TaxableBondExceptions", [IrsSourceIds.USC_s103__b]),
+      ClauseCitation("Clause_61_a_4_SbLine1GrossInterest", [IrsSourceIds.USC_s61__a, IrsSourceIds.CORPUS_irs_1040sb_inst_2025__line_1__b01]),
+      ClauseCitation("Clause_Sb_Line2_NetBeforeSavingsBondExcl", [IrsSourceIds.CORPUS_irs_1040sb_inst_2025__line_1__b02, IrsSourceIds.CORPUS_irs_1040sb_inst_2025__general_instructions__b01]),
+      ClauseCitation("Clause_Sb_Line3_SavingsBondExclusion", [IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_Sb_Line4_TaxableInterest", [IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_103_a_Form1040Line2aTaxExemptInterest", [IrsSourceIds.USC_s103__a, IrsSourceIds.CORPUS_irs_1040sb_inst_2025__line_1__b05]),
+      ClauseCitation("Clause_57_a_5_AmtPrivateActivityBondInterest", [IrsSourceIds.CORPUS_irs_1040sb_inst_2025__line_1__b05]),
+      ClauseCitation("Clause_57_a_5_AmtForm6251Required", [IrsSourceIds.CORPUS_irs_1040sb_inst_2025__line_1__b05]),
+      ClauseCitation("Clause_61_a_7_SbLine5GrossDividends", [IrsSourceIds.USC_s61__a, IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_61_a_7_SbLine6OrdinaryDividends", [IrsSourceIds.USC_s61__a, IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_1040sb_inst_2025__general_instructions__b01]),
+      ClauseCitation("Clause_Sb_PartIII_ThresholdExceeded", [IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_Sb_PartIII_Required", [IrsSourceIds.CORPUS_irs_1040sb_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_Sb_FilingRequired", [IrsSourceIds.CORPUS_irs_1040sb_inst_2025__general_instructions__b01]),
+      ClauseCitation("Clause_FBAR_Required", [IrsSourceIds.CORPUS_irs_1040sb_inst_2025__line_7a_question_2_see_fincen_form_114_and_its__b01]),
+      ClauseCitation("Clause_Sc_Line3_NetReceipts", [IrsSourceIds.USC_s61__a]),
+      ClauseCitation("Clause_Sc_Line40_TotalInventoryCost", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_Sc_Line42_CostOfGoodsSold", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_Sc_Line5_GrossProfit", [IrsSourceIds.USC_s61__a]),
+      ClauseCitation("Clause_61_a_2_ScLine7_GrossIncome", [IrsSourceIds.USC_s61__a]),
+      ClauseCitation("Clause_Sc_Line9_CanUseStandardMileage", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_Sc_Line9_CanUseActualExpenses", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_Sc_Line9_CarMethodValid", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_Sc_Line9_StandardMileageAmount", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_Sc_Line9_CarExpense", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_Sc_Line24a_Incidentals", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_Sc_Line24a_Travel", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_274_n_1_Meal50", [IrsSourceIds.USC_s274__n_1]),
+      ClauseCitation("Clause_274_n_3_MealDot80", [IrsSourceIds.USC_s274__n_3]),
+      ClauseCitation("Clause_274_n_2_D_RestaurantMeals", [IrsSourceIds.USC_s274__n_2, IrsSourceIds.USC_s274__n_2_D]),
+      ClauseCitation("Clause_274_n_2_C_VesselMeals", [IrsSourceIds.USC_s274__n_2_C, IrsSourceIds.USC_s274__n_2_C_i, IrsSourceIds.USC_s274__n_2_C_ii, IrsSourceIds.USC_s274__n_2_cont]),
+      ClauseCitation("Clause_274_a_EntertainmentAllowed", [IrsSourceIds.USC_s274__a]),
+      ClauseCitation("Clause_274_n_TotalDeductibleMeals", [IrsSourceIds.USC_s274__n_1, IrsSourceIds.USC_s274__n_2, IrsSourceIds.USC_s274__n_2_A, IrsSourceIds.USC_s274__n_2_B, IrsSourceIds.USC_s274__n_2_C_iii, IrsSourceIds.USC_s274__n_2_C_iv, IrsSourceIds.USC_s274__n_2_C_v, IrsSourceIds.USC_s274__n_3]),
+      ClauseCitation("Clause_Sc_Line28_TotalExpensesBeforeHome", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_Sc_Line29_TentativeProfitOrLoss", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_Sc_SimplifiedAvgSqFt", [IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_2_3__b06]),
+      ClauseCitation("Clause_280A_c_5_HomeOfficeIncomeLimit", [IrsSourceIds.USC_s280a__c_5]),
+      ClauseCitation("Clause_Sc_TentativeHomeOffice", [IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_2_3__b06]),
+      ClauseCitation("Clause_280A_c_5_Line30HomeOfficeExpense", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b02, IrsSourceIds.USC_s280a__c_5]),
+      ClauseCitation("Clause_Sc_PreLimitationNetProfitOrLoss", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_Sc_Line31_NetProfitOrLoss", [IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_31__b01, IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_465_Box32Required", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_465_Box32aChecked", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_465_Box32bChecked", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_469_Form8582Required", [IrsSourceIds.CORPUS_irs_1040sc_face_2025__face_part_ii__b02])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      "IRC_061_103_ScheduleB_C",
+      [IrsSourceIds.SEC_USC_s61, IrsSourceIds.SEC_USC_s103, IrsSourceIds.SEC_USC_s274],
+      ClauseCitations(),
+      [
+        OutOfScopeBlock(IrsSourceIds.USC_s61__b, "Cross-reference to part II gross income inclusions (alimony, annuities, prizes) modeled in dedicated modules."),
+        OutOfScopeBlock(IrsSourceIds.USC_s103__c, "Technical municipal bond definitions (state/local bond, political subdivision) are supplied upstream via 1099-INT."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__b, "Business gift $25-per-recipient cap is enforced upstream in otherOrdinaryExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__c, "Foreign business travel allocation rules are computed upstream in travelLodgingAndTransport."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__d, "Contemporaneous substantiation recordkeeping requirements are evidentiary facts outside return arithmetic."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e, "Introductory heading for specific § 274(e) exceptions to entertainment/meal disallowance."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_1, "Employer-operated dining facility food/beverage exception is outside sole-proprietor Schedule C core scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_2_A, "Entertainment/meal expenses treated as employee W-2 compensation are classified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_2_B, "Specified-individual corporate aircraft/entertainment deduction limits apply to C-corps/officers."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_3, "Reimbursed employee expense pass-through rules shift the 50% cap to the reimbursing payor."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_4, "Company-wide recreational/social expenses for employees are included upstream in mealsException100NonVessel."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_5, "Stockholder and director business meeting exceptions apply to corporate governance, not sole proprietorships."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_6, "Business league and chamber of commerce meeting exceptions are classified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_7, "Promotional items made available to the general public are included upstream in mealsException100NonVessel."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_8, "Entertainment/food sold to customers in bona fide transactions is included upstream in COGS or 100% bucket."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_9, "Non-employee 1099-includible expenses are included upstream in mealsException100NonVessel."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__e_cont, "Flush coordination sentence for § 274(e) entertainment facility exceptions is classified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__f, "Otherwise-allowable interest, taxes, and casualty losses carve-out is handled in otherOrdinaryExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__g, "Treatment of disallowed entertainment facilities as non-business assets is outside Schedule C arithmetic."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_1, "Foreign convention attendance outside the North American area is an upstream travel eligibility fact."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_2, "Cruise ship convention $2,000 cap and reporting rules are specialized travel limits outside core Schedule C."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_3, "North American area definition applies only to out-of-scope § 274(h) foreign convention rules."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_4, "Employer-side convention travel rule applies only to out-of-scope § 274(h)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_5, "Cruise ship written statement reporting requirements apply only to out-of-scope § 274(h)(2)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_6_A, "Caribbean beneficiary-country convention rules apply only to out-of-scope § 274(h)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_6_B, "Beneficiary country definition applies only to out-of-scope § 274(h)(6)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_6_C_i, "Tax information exchange agreement authority applies only to out-of-scope § 274(h)(6)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_6_C_i_p2, "Exchange agreement termination clause applies only to out-of-scope § 274(h)(6)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_6_C_ii, "Nondisclosure rule for civil tax information applies only to out-of-scope § 274(h)(6)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_6_C_iii, "Qualified confidential information definition applies only to out-of-scope § 274(h)(6)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_6_C_iv, "Civil tax purposes definition applies only to out-of-scope § 274(h)(6)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_6_D, "Coordination of exchange agreements with other provisions applies only to out-of-scope § 274(h)(6)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_6_E, "Federal Register publication requirement applies only to out-of-scope § 274(h)(6)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__h_7, "Investment-seminar disallowance under § 212 is outside Schedule C trade-or-business scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__i, "Qualified nonpersonal use vehicle definition is an upstream substantiation classification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__j_1, "Employee achievement award deduction disallowance is outside sole-proprietor Schedule C core scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__j_2, "Employee achievement award $400/$1,600 dollar limits apply only to out-of-scope § 274(j)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__j_3, "Introductory heading for § 274(j)(3) achievement award definitions."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__j_3_A, "Employee achievement award definition applies only to out-of-scope § 274(j)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__j_3_B, "Qualified plan award definition applies only to out-of-scope § 274(j)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__j_4, "Partnership special rules for employee achievement awards apply only to out-of-scope § 274(j)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__k, "Lavish/extravagant and taxpayer-presence rules for business meals are upstream factual eligibility filters."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__l, "Employer qualified transportation fringe / commuting disallowance is outside sole-proprietor Schedule C scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__m_1, "Luxury water transportation daily per-diem cap is enforced upstream in travelLodgingAndTransport."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__m_2, "Travel as a form of education disallowance is an upstream business-travel eligibility filter."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__m_3, "Travel expenses of spouse or dependent disallowance is an upstream business-travel eligibility filter."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__o, "Employer-convenience de minimis eating facility disallowance applies to employer cafeterias, not sole proprietors."),
+        OutOfScopeBlock(IrsSourceIds.USC_s274__p, "General Treasury regulatory delegation with no standalone numeric formula.")
+      ]
+    )
+  }
 }

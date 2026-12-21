@@ -14,12 +14,14 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_001h_CapitalGains {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
-  // Input facts and return snapshot
+  // Input facts and form-observable return snapshot
   // ---------------------------------------------------------------------------
 
   datatype Facts = Facts(
@@ -39,16 +41,11 @@ module IRC_001h_CapitalGains {
     f.regularTaxOnTotalIncome >= 0
   }
 
+  // Only Form 1040 line 16 (final QDCG tax) is printed on the return; intermediate
+  // QDCG Worksheet buckets are computed internally so callers never copy Dafny
+  // intermediates into ReturnSnapshot.
   datatype ReturnSnapshot = ReturnSnapshot(
-    preferentialIncome: Dollars,  // QDCG Wksht line 4
-    ordinaryIncome: Dollars,      // QDCG Wksht line 5
-    zeroPctBucket: Dollars,       // QDCG Wksht line 9
-    fifteenPctBucket: Dollars,    // QDCG Wksht line 17
-    twentyPctBucket: Dollars,     // QDCG Wksht line 20
-    taxAt15Pct: Dollars,          // QDCG Wksht line 18
-    taxAt20Pct: Dollars,          // QDCG Wksht line 21
-    uncappedQdcgTax: Dollars,     // QDCG Wksht line 23
-    finalTax: Dollars             // QDCG Wksht line 25 / Form 1040 line 16
+    reportedTax: Dollars                   // Form 1040 line 16 / QDCG Wksht line 25
   )
 
   // ---------------------------------------------------------------------------
@@ -196,58 +193,156 @@ module IRC_001h_CapitalGains {
   predicate ReturnObeys_IRC_001h(f: Facts, r: ReturnSnapshot)
     requires ValidFacts(f)
   {
-    r.preferentialIncome == Clause_1h_PreferentialIncome(f) &&
-    r.ordinaryIncome     == Clause_1h_OrdinaryIncome(f) &&
-    r.zeroPctBucket      == Clause_1h_ZeroPctBucket(f) &&
-    r.fifteenPctBucket   == Clause_1h_FifteenPctBucket(f) &&
-    r.twentyPctBucket    == Clause_1h_TwentyPctBucket(f) &&
-    r.taxAt15Pct         == Clause_1h_TaxAt15Pct(f) &&
-    r.taxAt20Pct         == Clause_1h_TaxAt20Pct(f) &&
-    r.uncappedQdcgTax    == Clause_1h_UncappedQdcgTax(f) &&
-    r.finalTax           == Clause_1h_FinalTax(f)
+    r.reportedTax == Clause_1h_FinalTax(f)
   }
 
   function Check_IRC_001h(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
     requires ValidFacts(f)
     ensures |Check_IRC_001h(f, r)| == 0 ==> ReturnObeys_IRC_001h(f, r)
+    ensures ReturnObeys_IRC_001h(f, r) ==> |Check_IRC_001h(f, r)| == 0
   {
-    var expPref     := Clause_1h_PreferentialIncome(f);
-    var expOrd      := Clause_1h_OrdinaryIncome(f);
-    var expZero     := Clause_1h_ZeroPctBucket(f);
-    var expFifteen  := Clause_1h_FifteenPctBucket(f);
-    var expTwenty   := Clause_1h_TwentyPctBucket(f);
-    var expTax15    := Clause_1h_TaxAt15Pct(f);
-    var expTax20    := Clause_1h_TaxAt20Pct(f);
-    var expUncapped := Clause_1h_UncappedQdcgTax(f);
-    var expFinal    := Clause_1h_FinalTax(f);
+    var expFinal := Clause_1h_FinalTax(f);
+    if r.reportedTax != expFinal then
+      [ClauseViolation("IRC_001h", "1(h)(1)", "Final QDCG tax (Form 1040 line 16) mismatch", expFinal, r.reportedTax)]
+    else
+      []
+  }
 
-    (if r.preferentialIncome != expPref then
-       [ClauseViolation("IRC_001h", "1(h)(3)/(11)(A)", "Preferential income mismatch", expPref, r.preferentialIncome)]
-     else []) +
-    (if r.ordinaryIncome != expOrd then
-       [ClauseViolation("IRC_001h", "1(h)(1)(A)", "Ordinary taxable income mismatch", expOrd, r.ordinaryIncome)]
-     else []) +
-    (if r.zeroPctBucket != expZero then
-       [ClauseViolation("IRC_001h", "1(h)(1)(B)", "0% capital gain bucket mismatch", expZero, r.zeroPctBucket)]
-     else []) +
-    (if r.fifteenPctBucket != expFifteen then
-       [ClauseViolation("IRC_001h", "1(h)(1)(C)", "15% capital gain bucket mismatch", expFifteen, r.fifteenPctBucket)]
-     else []) +
-    (if r.twentyPctBucket != expTwenty then
-       [ClauseViolation("IRC_001h", "1(h)(1)(D)", "20% capital gain bucket mismatch", expTwenty, r.twentyPctBucket)]
-     else []) +
-    (if r.taxAt15Pct != expTax15 then
-       [ClauseViolation("IRC_001h", "1(h)(1)(C)", "15% bucket tax mismatch", expTax15, r.taxAt15Pct)]
-     else []) +
-    (if r.taxAt20Pct != expTax20 then
-       [ClauseViolation("IRC_001h", "1(h)(1)(D)", "20% bucket tax mismatch", expTax20, r.taxAt20Pct)]
-     else []) +
-    (if r.uncappedQdcgTax != expUncapped then
-       [ClauseViolation("IRC_001h", "1(h)(1)", "Uncapped QDCG tax mismatch", expUncapped, r.uncappedQdcgTax)]
-     else []) +
-    (if r.finalTax != expFinal then
-       [ClauseViolation("IRC_001h", "1(h)(1)", "Final tax (capped by regular tax) mismatch", expFinal, r.finalTax)]
-     else [])
+  function Check_IRC_001h_FinalTax(f: Facts, actualTax: Dollars): seq<ClauseViolation>
+    requires ValidFacts(f)
+    ensures |Check_IRC_001h_FinalTax(f, actualTax)| == 0 ==> actualTax == Clause_1h_FinalTax(f)
+  {
+    Check_IRC_001h(f, ReturnSnapshot(actualTax))
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_1h_Threshold0Pct", [
+        IrsSourceIds.USC_s1__j_5_A,
+        IrsSourceIds.USC_s1__j_5_B,
+        IrsSourceIds.USC_s1__j_5_C,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b02
+      ]),
+      ClauseCitation("Clause_1h_Threshold15Pct", [
+        IrsSourceIds.USC_s1__j_5_A,
+        IrsSourceIds.USC_s1__j_5_B,
+        IrsSourceIds.USC_s1__j_5_C,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b02
+      ]),
+      ClauseCitation("Clause_1h_PreferentialIncome", [
+        IrsSourceIds.USC_s1__h_2,
+        IrsSourceIds.USC_s1__h_3,
+        IrsSourceIds.USC_s1__h_11_A
+      ]),
+      ClauseCitation("Clause_1h_OrdinaryIncome", [
+        IrsSourceIds.USC_s1__h_1_A
+      ]),
+      ClauseCitation("Clause_1h_TaxedPrefIncome", [
+        IrsSourceIds.USC_s1__h_1_B,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b02
+      ]),
+      ClauseCitation("Clause_1h_ZeroPctBucket", [
+        IrsSourceIds.USC_s1__h_1_B,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b02
+      ]),
+      ClauseCitation("Clause_1h_PrefAfterZeroPct", [
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b02
+      ]),
+      ClauseCitation("Clause_1h_FifteenPctBucket", [
+        IrsSourceIds.USC_s1__h_1_C,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b02
+      ]),
+      ClauseCitation("Clause_1h_TwentyPctBucket", [
+        IrsSourceIds.USC_s1__h_1_D
+      ]),
+      ClauseCitation("Clause_1h_TaxAt15Pct", [
+        IrsSourceIds.USC_s1__h_1_C
+      ]),
+      ClauseCitation("Clause_1h_TaxAt20Pct", [
+        IrsSourceIds.USC_s1__h_1_D
+      ]),
+      ClauseCitation("Clause_1h_UncappedQdcgTax", [
+        IrsSourceIds.USC_s1__h_1
+      ]),
+      ClauseCitation("Clause_1h_FinalTax", [
+        IrsSourceIds.USC_s1__h_1
+      ])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_001h_CapitalGains",
+      coveredSections := [IrsSourceIds.SEC_USC_s1],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s1__a, "MFJ/QSS ordinary rate schedule is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__b, "HOH ordinary rate schedule is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__c, "Single ordinary rate schedule is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__d, "MFS ordinary rate schedule is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__e, "Estates and trusts rate schedule is outside individual Form 1040 return scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_1, "Annual CPI-U inflation-indexing mechanics; TY 2025 thresholds are pre-indexed by IRS."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_2, "Secretarial method for prescribing inflation-adjusted tables; 2025 thresholds are fixed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_3, "Cost-of-living adjustment computation; TY 2025 thresholds are published by IRS."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_4, "Calendar-year CPI averaging definition; not computed dynamically at return-check time."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_5, "Consumer Price Index statutory definition; not computed dynamically at return-check time."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_6, "Chained CPI-U (C-CPI-U) statutory definition; TY 2025 thresholds are pre-indexed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_7, "Statutory inflation rounding rules; already reflected in 2025 IRS worksheet thresholds."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_8, "Pre-TCJA 15% bracket marriage penalty phaseout; superseded by § 1(j) for TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_1, "Kiddie tax computation is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_2, "Kiddie tax child applicability is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_3, "Kiddie tax allocable parental tax is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_4, "Kiddie tax net unearned income heading is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_4_A, "Kiddie tax net unearned income formula is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_4_B, "Kiddie tax taxable income cap is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_4_C, "Kiddie tax qualified disability trust rule is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_5, "Kiddie tax parent selection rules are covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_6, "Kiddie tax parent TIN requirement is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_7_A, "Form 8814 parents election eligibility is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_7_B, "Form 8814 parents election tax computation is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__g_7_C, "Form 8814 regulatory delegation is covered by sibling module IRC_001g_KiddieTax."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_1_E, "25% unrecaptured § 1250 gain rate requires Schedule D Tax Worksheet (outside 0%/15%/20% QDCG worksheet scope)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_1_F, "28% collectibles and § 1202 gain rate requires Schedule D Tax Worksheet (outside 0%/15%/20% QDCG worksheet scope)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_4, "28-percent rate gain definition applies only to Schedule D Tax Worksheet (outside QDCG worksheet scope)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_5, "Collectibles gain and loss definition applies only to 28% rate gain on Schedule D Tax Worksheet."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_6, "Unrecaptured § 1250 gain definition applies only to 25% rate gain on Schedule D Tax Worksheet."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_7, "Section 1202 gain definition applies only to 28% rate gain (QSBS exclusion verified in IRC_1202_QSBS)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_8, "Coordination with § 1231(c) net ordinary loss recapture is verified in IRC_1231_1245_1250_BusinessSales."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_9, "Regulatory authority for pass-thru reporting under § 1(h) imposes no direct numeric tax rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_10, "Pass-thru entity definition supports upstream Schedule K-1 reporting prior to Form 1040 QDCG computation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_B, "Qualified dividend income definition heading; upstream 1099-DIV box 1b supplies qualified dividends."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_B_i, "Domestic/qualified foreign corporation dividend qualification is an upstream 1099-DIV characterization rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_B_ii, "Excluded dividend categories (tax-exempt corps, ESOPs) are upstream 1099-DIV characterization rules."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_B_iii, "Section 246(c) 60-day/90-day holding period requirement is an upstream dividend qualification test."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_C_i, "Qualified foreign corporation treaty eligibility is an upstream dividend characterization rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_C_ii, "Readily tradable U.S. securities market stock rule is an upstream dividend characterization rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_C_iii, "PFIC exclusion from qualified foreign corporations is an upstream dividend characterization rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_C_iv, "Foreign tax credit coordination for qualified dividends is verified in IRC_901_904_ForeignTaxCredit."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_D, "Special qualified dividend rules (§ 163(d) election, extraordinary dividends) are reflected in upstream inputs."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_1_A, "Pre-TCJA 10% bracket suspended for tax years after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_1_B, "Pre-TCJA 10% initial bracket amounts suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_1_C, "Pre-TCJA 10% inflation adjustment suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_2, "Pre-TCJA 25%/28%/33% rate reductions suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_3_A, "Pre-TCJA 35%/39.6% high-income brackets suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_3_B, "Pre-TCJA high-income applicable thresholds suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_3_C, "Pre-TCJA high-income inflation adjustments suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_4, "Pre-TCJA table adjustment directive suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_1, "TCJA ordinary rate table activation is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_A, "MFJ/QSS TCJA ordinary rate table is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_B, "HOH TCJA ordinary rate table is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_C, "Single TCJA ordinary rate table is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_D, "MFS TCJA ordinary rate table is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_E, "Estates and trusts TCJA rate table is outside individual Form 1040 return scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_F, "Statutory cross-reference directive for § 1(c) is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_3, "TCJA ordinary bracket inflation adjustment is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_4, "Paragraph (4) was repealed by Pub. L. 116-94 (SECURE Act) and has no operative text in TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_6, "Section 15 mid-year rate-change proration is inapplicable to calendar-year 2025 returns.")
+      ]
+    )
   }
 
   // ---------------------------------------------------------------------------
@@ -258,7 +353,7 @@ module IRC_001h_CapitalGains {
   lemma Lemma_QdcgTaxCappedByRegularTax(f: Facts, r: ReturnSnapshot)
     requires ValidFacts(f)
     requires ReturnObeys_IRC_001h(f, r)
-    ensures 0 <= r.finalTax <= f.regularTaxOnTotalIncome
+    ensures 0 <= r.reportedTax <= f.regularTaxOnTotalIncome
   {}
 
   // Theorem 2: When preferential income is zero, QDCG tax equals ordinary tax (bounded by regular tax).
@@ -266,19 +361,19 @@ module IRC_001h_CapitalGains {
     requires ValidFacts(f)
     requires f.qualifiedDividends == 0 && f.netCapitalGain == 0
     requires ReturnObeys_IRC_001h(f, r)
-    ensures r.zeroPctBucket == 0
-    ensures r.fifteenPctBucket == 0
-    ensures r.twentyPctBucket == 0
-    ensures r.taxAt15Pct == 0 && r.taxAt20Pct == 0
-    ensures r.finalTax == Min(f.ordinaryTaxOnOrdinaryIncome, f.regularTaxOnTotalIncome)
+    ensures Clause_1h_ZeroPctBucket(f) == 0
+    ensures Clause_1h_FifteenPctBucket(f) == 0
+    ensures Clause_1h_TwentyPctBucket(f) == 0
+    ensures Clause_1h_TaxAt15Pct(f) == 0 && Clause_1h_TaxAt20Pct(f) == 0
+    ensures r.reportedTax == Min(f.ordinaryTaxOnOrdinaryIncome, f.regularTaxOnTotalIncome)
   {}
 
   // Theorem 3: The 0%, 15%, and 20% preferential buckets partition Min(taxableIncome, prefIncome).
-  lemma Lemma_BucketsSumToTaxedPrefIncome(f: Facts, r: ReturnSnapshot)
+  lemma Lemma_BucketsSumToTaxedPrefIncome(f: Facts)
     requires ValidFacts(f)
-    requires ReturnObeys_IRC_001h(f, r)
-    ensures r.zeroPctBucket >= 0 && r.fifteenPctBucket >= 0 && r.twentyPctBucket >= 0
-    ensures r.zeroPctBucket + r.fifteenPctBucket + r.twentyPctBucket == Min(f.taxableIncome, r.preferentialIncome)
+    ensures Clause_1h_ZeroPctBucket(f) >= 0 && Clause_1h_FifteenPctBucket(f) >= 0 && Clause_1h_TwentyPctBucket(f) >= 0
+    ensures Clause_1h_ZeroPctBucket(f) + Clause_1h_FifteenPctBucket(f) + Clause_1h_TwentyPctBucket(f)
+            == Min(f.taxableIncome, Clause_1h_PreferentialIncome(f))
   {}
 
   // Theorem 4: Uniqueness — any two compliant return snapshots for the same facts are identical.
@@ -290,9 +385,9 @@ module IRC_001h_CapitalGains {
   {}
 
   // Theorem 5: Ordinary income plus the three preferential buckets exactly equal total taxable income.
-  lemma Lemma_OrdinaryPlusPrefEqualsTaxableIncome(f: Facts, r: ReturnSnapshot)
+  lemma Lemma_OrdinaryPlusPrefEqualsTaxableIncome(f: Facts)
     requires ValidFacts(f)
-    requires ReturnObeys_IRC_001h(f, r)
-    ensures r.ordinaryIncome + r.zeroPctBucket + r.fifteenPctBucket + r.twentyPctBucket == f.taxableIncome
+    ensures Clause_1h_OrdinaryIncome(f) + Clause_1h_ZeroPctBucket(f) + Clause_1h_FifteenPctBucket(f) + Clause_1h_TwentyPctBucket(f)
+            == f.taxableIncome
   {}
 }

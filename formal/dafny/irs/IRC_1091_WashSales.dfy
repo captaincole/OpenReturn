@@ -23,13 +23,38 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_1091_WashSales {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 1. Domain Types & Witness Schema
   // =========================================================================
+
+  datatype SoldLossLot = SoldLossLot(
+    lotId: string,
+    securityId: string,
+    tradeDay: int,
+    shares: int,
+    proceeds: Dollars,
+    costBasis: Dollars,
+    isDealerOrdinaryTrade: bool
+  )
+
+  datatype ReplacementPurchaseLot = ReplacementPurchaseLot(
+    lotId: string,
+    securityId: string,
+    tradeDay: int,
+    shares: int,
+    costBasis: Dollars
+  )
+
+  datatype Facts = Facts(
+    soldLossLots: seq<SoldLossLot>,
+    replacementPurchaseLots: seq<ReplacementPurchaseLot>
+  )
 
   datatype TradeLot = TradeLot(
     lotId: string,
@@ -117,6 +142,35 @@ module IRC_1091_WashSales {
   // Thus the basis adjustment added to the replacement lot equals the disallowed loss.
   function Clause_1091_d_BasisAdjustment(disallowedLoss: Dollars): Dollars {
     disallowedLoss
+  }
+
+  // Source: usc-26-2025::sec::s1091::a
+  // An eligible wash-sale pair is a positive-share non-dealer realized loss sale
+  // and a positive-share replacement acquisition of a substantially identical
+  // security within the +-30-day window.
+  predicate Clause_1091_a_EligiblePair(sale: TradeLot, buy: TradeLot) {
+    Clause_1091_a_IsRealizedLoss(sale) &&
+    sale.shares > 0 &&
+    Clause_1091_a_IsReplacementAcquisition(buy) &&
+    Clause_1091_a_SubstantiallyIdentical(sale.securityKey, buy.securityKey) &&
+    Clause_1091_a_Within30DayWindow(sale.dayIndex, buy.dayIndex)
+  }
+
+  // Source: usc-26-2025::sec::s1091::a, s1091::b, s1091::c
+  // Witness completeness (existence check): for EVERY eligible loss sale and
+  // EVERY eligible replacement purchase within +-30 days of the same security,
+  // either the sold lot's shares are fully matched or the replacement purchase
+  // lot's shares are fully consumed by wash-sale matches. An empty match list
+  // therefore FAILS whenever any eligible replacement purchase exists within +-30 days.
+  predicate Clause_1091_a_WitnessComplete(
+    lots: seq<TradeLot>,
+    ws: seq<WashSaleMatchWitness>
+  ) {
+    forall i, j ::
+      0 <= i < |lots| && 0 <= j < |lots| && i != j &&
+      Clause_1091_a_EligiblePair(lots[i], lots[j]) ==>
+      (MatchedSharesForSale(ws, i) == lots[i].shares ||
+       MatchedSharesForBuy(ws, j) == lots[j].shares)
   }
 
   // =========================================================================
@@ -208,7 +262,50 @@ module IRC_1091_WashSales {
     AllWitnessesValid(lots, witnesses) &&
     NoOverMatchingSales(lots, witnesses) &&
     NoOverMatchingBuys(lots, witnesses) &&
+    Clause_1091_a_WitnessComplete(lots, witnesses) &&
     AggregatesMatch(lots, witnesses, ret)
+  }
+
+  // Convert structured Facts (SoldLossLot + ReplacementPurchaseLot) to TradeLots
+  function SoldLotsToTradeLots(sold: seq<SoldLossLot>): seq<TradeLot> {
+    if |sold| == 0 then []
+    else
+      [TradeLot(
+        sold[0].lotId, sold[0].securityId, sold[0].tradeDay, sold[0].shares,
+        sold[0].proceeds, sold[0].costBasis, true, sold[0].isDealerOrdinaryTrade
+      )] + SoldLotsToTradeLots(sold[1..])
+  }
+
+  function ReplacementLotsToTradeLots(buys: seq<ReplacementPurchaseLot>): seq<TradeLot> {
+    if |buys| == 0 then []
+    else
+      [TradeLot(
+        buys[0].lotId, buys[0].securityId, buys[0].tradeDay, buys[0].shares,
+        0, buys[0].costBasis, false, false
+      )] + ReplacementLotsToTradeLots(buys[1..])
+  }
+
+  function FactsToTradeLots(f: Facts): seq<TradeLot> {
+    SoldLotsToTradeLots(f.soldLossLots) + ReplacementLotsToTradeLots(f.replacementPurchaseLots)
+  }
+
+  // Shift replacementBuyIdx by |f.soldLossLots| so callers of Check_IRC_1091_Facts
+  // index soldLossLots (0..|sold|-1) and replacementPurchaseLots (0..|buys|-1) directly.
+  function ShiftWitnessBuyIndices(
+    ws: seq<WashSaleMatchWitness>,
+    offset: int
+  ): seq<WashSaleMatchWitness> {
+    if |ws| == 0 then []
+    else [ws[0].(replacementBuyIdx := ws[0].replacementBuyIdx + offset)] +
+         ShiftWitnessBuyIndices(ws[1..], offset)
+  }
+
+  predicate ReturnObeys_IRC_1091_Facts(
+    f: Facts,
+    witnesses: seq<WashSaleMatchWitness>,
+    ret: ReturnSnapshot
+  ) {
+    ReturnObeys_IRC_1091(FactsToTradeLots(f), ShiftWitnessBuyIndices(witnesses, |f.soldLossLots|), ret)
   }
 
   // =========================================================================
@@ -335,6 +432,87 @@ module IRC_1091_WashSales {
     v1 + v2 + v3
   }
 
+  function CheckCompletenessForSaleFrom(
+    lots: seq<TradeLot>,
+    ws: seq<WashSaleMatchWitness>,
+    saleIdx: int,
+    buyIdx: int
+  ): seq<ClauseViolation>
+    requires 0 <= saleIdx < |lots| && 0 <= buyIdx <= |lots|
+    decreases |lots| - buyIdx
+  {
+    if buyIdx == |lots| then []
+    else
+      var v :=
+        if saleIdx != buyIdx &&
+           Clause_1091_a_EligiblePair(lots[saleIdx], lots[buyIdx]) &&
+           MatchedSharesForSale(ws, saleIdx) != lots[saleIdx].shares &&
+           MatchedSharesForBuy(ws, buyIdx) != lots[buyIdx].shares
+        then
+          [ClauseViolation(
+            "IRC 1091",
+            IrsSourceIds.USC_s1091__a,
+            "Unmatched eligible wash-sale pair within +-30 days: neither sold loss lot nor replacement buy lot is fully matched",
+            Min(lots[saleIdx].shares, lots[buyIdx].shares),
+            MatchedSharesForSale(ws, saleIdx)
+          )]
+        else [];
+      v + CheckCompletenessForSaleFrom(lots, ws, saleIdx, buyIdx + 1)
+  }
+
+  lemma CheckCompletenessForSaleFromSound(
+    lots: seq<TradeLot>,
+    ws: seq<WashSaleMatchWitness>,
+    saleIdx: int,
+    buyIdx: int
+  )
+    requires 0 <= saleIdx < |lots| && 0 <= buyIdx <= |lots|
+    requires |CheckCompletenessForSaleFrom(lots, ws, saleIdx, buyIdx)| == 0
+    ensures forall j ::
+              (buyIdx <= j < |lots| && saleIdx != j &&
+               Clause_1091_a_EligiblePair(lots[saleIdx], lots[j])) ==>
+              (MatchedSharesForSale(ws, saleIdx) == lots[saleIdx].shares ||
+               MatchedSharesForBuy(ws, j) == lots[j].shares)
+    decreases |lots| - buyIdx
+  {
+    if buyIdx < |lots| {
+      CheckCompletenessForSaleFromSound(lots, ws, saleIdx, buyIdx + 1);
+    }
+  }
+
+  function CheckWitnessCompletenessFrom(
+    lots: seq<TradeLot>,
+    ws: seq<WashSaleMatchWitness>,
+    saleIdx: int
+  ): seq<ClauseViolation>
+    requires 0 <= saleIdx <= |lots|
+    decreases |lots| - saleIdx
+  {
+    if saleIdx == |lots| then []
+    else CheckCompletenessForSaleFrom(lots, ws, saleIdx, 0) +
+         CheckWitnessCompletenessFrom(lots, ws, saleIdx + 1)
+  }
+
+  lemma CheckWitnessCompletenessFromSound(
+    lots: seq<TradeLot>,
+    ws: seq<WashSaleMatchWitness>,
+    saleIdx: int
+  )
+    requires 0 <= saleIdx <= |lots|
+    requires |CheckWitnessCompletenessFrom(lots, ws, saleIdx)| == 0
+    ensures forall i, j ::
+              (saleIdx <= i < |lots| && 0 <= j < |lots| && i != j &&
+               Clause_1091_a_EligiblePair(lots[i], lots[j])) ==>
+              (MatchedSharesForSale(ws, i) == lots[i].shares ||
+               MatchedSharesForBuy(ws, j) == lots[j].shares)
+    decreases |lots| - saleIdx
+  {
+    if saleIdx < |lots| {
+      CheckCompletenessForSaleFromSound(lots, ws, saleIdx, 0);
+      CheckWitnessCompletenessFromSound(lots, ws, saleIdx + 1);
+    }
+  }
+
   function Check_IRC_1091(
     lots: seq<TradeLot>,
     witnesses: seq<WashSaleMatchWitness>,
@@ -344,17 +522,32 @@ module IRC_1091_WashSales {
   {
     var vw := CheckAllWitnesses(lots, witnesses);
     var vo := CheckOverMatchingFrom(lots, witnesses, 0);
+    var vc := CheckWitnessCompletenessFrom(lots, witnesses, 0);
     var va := CheckAggregates(lots, witnesses, ret);
-    assert |vw + vo + va| == 0 ==> |vw| == 0 && |vo| == 0 && |va| == 0;
+    assert |vw + vo + vc + va| == 0 ==> |vw| == 0 && |vo| == 0 && |vc| == 0 && |va| == 0;
     if |vw| == 0 then
       CheckAllWitnessesSound(lots, witnesses);
       if |vo| == 0 then
         CheckOverMatchingFromSound(lots, witnesses, 0);
-        vw + vo + va
+        if |vc| == 0 then
+          CheckWitnessCompletenessFromSound(lots, witnesses, 0);
+          vw + vo + vc + va
+        else
+          vw + vo + vc + va
       else
-        vw + vo + va
+        vw + vo + vc + va
     else
-      vw + vo + va
+      vw + vo + vc + va
+  }
+
+  function Check_IRC_1091_Facts(
+    f: Facts,
+    witnesses: seq<WashSaleMatchWitness>,
+    ret: ReturnSnapshot
+  ): seq<ClauseViolation>
+    ensures |Check_IRC_1091_Facts(f, witnesses, ret)| == 0 ==> ReturnObeys_IRC_1091_Facts(f, witnesses, ret)
+  {
+    Check_IRC_1091(FactsToTradeLots(f), ShiftWitnessBuyIndices(witnesses, |f.soldLossLots|), ret)
   }
 
   // =========================================================================
@@ -515,4 +708,54 @@ module IRC_1091_WashSales {
   lemma BasisAdjustmentEquivalence(soldBasis: Dollars, soldProceeds: Dollars, buyPrice: Dollars)
     ensures soldBasis + (buyPrice - soldProceeds) == buyPrice + (soldBasis - soldProceeds)
   {}
+
+  // Theorem 9: Witness Completeness (Defect #7 fix)
+  // An empty match list FAILS whenever an eligible loss sale and a substantially
+  // identical replacement purchase exist within +-30 days.
+  lemma EmptyWitnessFailsWhenEligibleReplacementExists(
+    lots: seq<TradeLot>,
+    i: int,
+    j: int,
+    ret: ReturnSnapshot
+  )
+    requires 0 <= i < |lots| && 0 <= j < |lots| && i != j
+    requires Clause_1091_a_EligiblePair(lots[i], lots[j])
+    ensures !ReturnObeys_IRC_1091(lots, [], ret)
+    ensures |Check_IRC_1091(lots, [], ret)| > 0
+  {
+    assert MatchedSharesForSale([], i) == 0;
+    assert MatchedSharesForBuy([], j) == 0;
+    assert lots[i].shares > 0 && lots[j].shares > 0;
+  }
+
+  // =========================================================================
+  // 7. Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_1091_a_Within30DayWindow", [IrsSourceIds.USC_s1091__a]),
+      ClauseCitation("Clause_1091_a_SubstantiallyIdentical", [IrsSourceIds.USC_s1091__a]),
+      ClauseCitation("Clause_1091_a_DealerOrdinaryException", [IrsSourceIds.USC_s1091__a]),
+      ClauseCitation("Clause_1091_a_IsRealizedLoss", [IrsSourceIds.USC_s1091__a]),
+      ClauseCitation("Clause_1091_a_IsReplacementAcquisition", [IrsSourceIds.USC_s1091__a]),
+      ClauseCitation("Clause_1091_a_EligiblePair", [IrsSourceIds.USC_s1091__a]),
+      ClauseCitation("Clause_1091_a_WitnessComplete", [IrsSourceIds.USC_s1091__a, IrsSourceIds.USC_s1091__b, IrsSourceIds.USC_s1091__c]),
+      ClauseCitation("Clause_1091_a_RawSaleGainLoss", [IrsSourceIds.CORPUS_irs_8949_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_1091_b_c_ProRataDisallowedLoss", [IrsSourceIds.USC_s1091__b, IrsSourceIds.USC_s1091__c]),
+      ClauseCitation("Clause_1091_d_BasisAdjustment", [IrsSourceIds.USC_s1091__d])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_1091_WashSales",
+      coveredSections := [IrsSourceIds.SEC_USC_s1091],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s1091__e, "Short sales of stock or securities and securities futures contracts to sell; out of scope for long-sale/replacement-buy lot witness."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1091__f, "Cash-settled contracts or options to acquire or sell stock or securities; derivative contract settlement mechanics are upstream.")
+      ]
+    )
+  }
 }

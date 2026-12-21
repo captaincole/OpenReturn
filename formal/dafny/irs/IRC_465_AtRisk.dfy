@@ -10,9 +10,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_465_AtRisk {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // Section 1: Policies & In-Code Conflict / Override Registry (CONFLICTS.md)
@@ -40,15 +42,15 @@ module IRC_465_AtRisk {
     "465-LINE20-RECAPTURE-BASE",
     RecaptureUsesBestMethod,
     RecaptureUsesPartIIIOnlyWhenPresent,
-    "irs-6198-face-2025::sec::face-part-iv::b01; usc-26-2025::sec::s465::e",
-    "irs-6198-inst-2025::sec::part-ii-simplified::b01; irs-6198-inst-2025::sec::line-15::b01",
+    IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iv__b01 + "; " + IrsSourceIds.USC_s465__e,
+    IrsSourceIds.CORPUS_irs_6198_inst_2025__part_ii_simplified__b01 + "; " + IrsSourceIds.CORPUS_irs_6198_inst_2025__line_15__b01,
     "Neither Form 6198 nor § 465(e) explicitly states which pre-floor line governs recapture when both Part II (10a) and Part III (19a) are completed and disagree. Taking Max(10a, 19a) guarantees recapture == 0 whenever line 20 = Max(10b, 19b) > 0, via Pos(Max(a, b)) == Max(Pos(a), Pos(b))."
   )
 
   const CAT6_RELATED_PARTY_OVERRIDE: RuleOverride := RuleOverride(
     "465-B3-CAT6-REGS",
-    "usc-26-2025::sec::s465::b-3-A",
-    "irs-6198-inst-2025::sec::amounts-not-at-risk::b03; irs-6198-inst-2025::sec::line-9::b02; irs-6198-inst-2025::sec::line-18::b02",
+    IrsSourceIds.USC_s465__b_3_A,
+    IrsSourceIds.CORPUS_irs_6198_inst_2025__amounts_not_at_risk__b03 + "; " + IrsSourceIds.CORPUS_irs_6198_inst_2025__line_9__b02 + "; " + IrsSourceIds.CORPUS_irs_6198_inst_2025__line_18__b02,
     "Category (6) ('other') activity: loans borrowed before May 4, 2004, or post-May 3, 2004 loans secured by real property (non-mineral) that would be qualified nonrecourse financing if nonrecourse.",
     "§ 465(b)(3)(A) expressly qualifies its related-party exclusion with 'Except to the extent provided in regulations', delegating regulatory carve-outs reflected in the Form 6198 instructions."
   )
@@ -643,7 +645,7 @@ module IRC_465_AtRisk {
     CheckField("Form6198.Line6", "Part II line 6 adjusted basis must be floored at 0", e.line6AdjustedBasis, r.line6AdjustedBasis) +
     CheckField("Form6198.Line7", "Part II line 7 increases must reflect eligible QNF and pledged property (§ 465(b)(2), (b)(6))", e.line7Increases, r.line7Increases) +
     CheckField("Form6198.Line8", "Part II line 8 must equal line 6 + line 7", e.line8Subtotal, r.line8Subtotal) +
-    CheckField("Form6198.Line9", "Part II line 9 decreases must exclude protected/related non-at-risk debt (§ 465(b)(3)-(4))", e.line9Decreases, r.line9Decreases) +
+    CheckField("Form6198.Line9 [" + CAT6_RELATED_PARTY_OVERRIDE.id + "]", "Part II line 9 decreases must exclude protected/related non-at-risk debt (§ 465(b)(3)-(4))", e.line9Decreases, r.line9Decreases) +
     CheckField("Form6198.Line10a", "Part II line 10a must equal line 8 - line 9", e.line10aRawAtRisk, r.line10aRawAtRisk) +
     CheckField("Form6198.Line10b", "Part II line 10b must be Pos(line 10a)", e.line10bAtRisk, r.line10bAtRisk) +
     CheckField("Form6198.Line11", "Part III line 11 investment at effective date must be floored at 0", e.line11Investment, r.line11Investment) +
@@ -662,6 +664,24 @@ module IRC_465_AtRisk {
     CheckField("IRC465.b.5.Reduction", "Subsequent-year at-risk reduction must equal allowed loss only (§ 465(b)(5))", e.nextYearAtRiskReduction, r.nextYearAtRiskReduction) +
     CheckField("IRC465.e.1.A.Recapture", "§ 465(e) recapture income must equal Min(Pos(-preFloorAtRisk), recaptureCap)", e.recaptureIncome, r.recaptureIncome) +
     CheckField("IRC465.e.1.B.RecaptureDeduction", "§ 465(e)(1)(B) carryforward deduction must equal recapture income", e.recaptureCarryforwardDeduction, r.recaptureCarryforwardDeduction)
+  }
+
+  function Check_IRC_465_ProRataAllocation(
+    itemLoss: Dollars,
+    totalLoss: Dollars,
+    allowedLoss: Dollars,
+    claimedItemAllowed: Dollars
+  ): seq<ClauseViolation>
+    requires itemLoss >= 0 && totalLoss > 0 && allowedLoss >= 0
+    ensures |Check_IRC_465_ProRataAllocation(itemLoss, totalLoss, allowedLoss, claimedItemAllowed)| == 0 <==>
+            claimedItemAllowed == Clause_465_ProRataItemAllowed(itemLoss, totalLoss, allowedLoss)
+  {
+    CheckField(
+      "Form6198.PartIV.ProRata",
+      "Pro-rata allowed loss allocation across activity items mismatch",
+      Clause_465_ProRataItemAllowed(itemLoss, totalLoss, allowedLoss),
+      claimedItemAllowed
+    )
   }
 
   // =========================================================================
@@ -811,4 +831,90 @@ module IRC_465_AtRisk {
     ensures Clause_465_a_1_Line21DeductibleLoss(f1) <= Clause_465_a_1_Line21DeductibleLoss(f2)
     ensures Clause_465_a_2_SuspendedCarryforward(f1) >= Clause_465_a_2_SuspendedCarryforward(f2)
   {}
+
+  // =========================================================================
+  // Section 6: Statutory Subdivision Coverage Manifest (IRC § 465)
+  // =========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_465_Pre1987ExceptionApplies", [IrsSourceIds.CORPUS_irs_6198_inst_2025__at_risk_activities__b01]),
+      ClauseCitation("Clause_465_a_1_IsSubjectTo465", [IrsSourceIds.USC_s465__a, IrsSourceIds.USC_s465__c_1, IrsSourceIds.USC_s465__c_3_A, IrsSourceIds.USC_s465__c_7_A, IrsSourceIds.CORPUS_irs_6198_inst_2025__who_must_file__b01]),
+      ClauseCitation("Clause_465_a_2_PriorYearCarryoverDeduction", [IrsSourceIds.USC_s465__a, IrsSourceIds.CORPUS_irs_6198_inst_2025__part_i__b01]),
+      ClauseCitation("Clause_465_e_1_B_PriorYearRecaptureDeduction", [IrsSourceIds.USC_s465__e]),
+      ClauseCitation("Clause_465_PartI_Line5", [IrsSourceIds.USC_s465__d, IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_1__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_5__b01]),
+      ClauseCitation("Clause_465_d_OverallLossMagnitude", [IrsSourceIds.USC_s465__d]),
+      ClauseCitation("Clause_465_ProRataItemAllowed", [IrsSourceIds.CORPUS_irs_6198_inst_2025__part_iv_deductible_loss__b02]),
+      ClauseCitation("Clause_465_b_6_E_IsRealPropertyActivity", [IrsSourceIds.USC_s465__b_6_E]),
+      ClauseCitation("Clause_465_b_6_B_MeetsQnfCriteria", [IrsSourceIds.USC_s465__b_6_B, IrsSourceIds.USC_s465__b_6_D]),
+      ClauseCitation("Clause_465_b_6_A_IsQualifiedNonrecourseFinancing", [IrsSourceIds.USC_s465__b_6, IrsSourceIds.USC_s465__b_6_A, IrsSourceIds.USC_s465__b_6_B, IrsSourceIds.USC_s465__b_6_E]),
+      ClauseCitation("Clause_465_b_6_QnfAtRiskAmount", [IrsSourceIds.USC_s465__b_6_A, IrsSourceIds.USC_s465__b_6_C]),
+      ClauseCitation("Clause_465_b_2_B_EligiblePledgedPropertyFmv", [IrsSourceIds.USC_s465__b_1, IrsSourceIds.USC_s465__b_2]),
+      ClauseCitation("Clause_465_b_3_B_RelatedPartyExceptionApplies", [IrsSourceIds.USC_s465__b_3_B, IrsSourceIds.USC_s465__c_3_D, IrsSourceIds.CORPUS_irs_6198_inst_2025__amounts_not_at_risk__b03]),
+      ClauseCitation("Clause_465_b_3_A_ExcludedRelatedPartyAmount", [IrsSourceIds.USC_s465__b_3_A, IrsSourceIds.USC_s465__b_3_B, IrsSourceIds.USC_s465__b_3_C]),
+      ClauseCitation("Clause_465_b_4_ProtectedExcludedAmount", [IrsSourceIds.USC_s465__b_4]),
+      ClauseCitation("Clause_465_TotalExcludedDebt", [IrsSourceIds.USC_s465__b_3_A, IrsSourceIds.USC_s465__b_4]),
+      ClauseCitation("Clause_465_PartII_Line6", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_6__b01]),
+      ClauseCitation("Clause_465_PartII_Line7", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_7__b02]),
+      ClauseCitation("Clause_465_PartII_Line8", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_465_PartII_Line9", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_9__b02]),
+      ClauseCitation("Clause_465_PartII_Line10a", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_465_PartII_Line10b", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_10b__b01]),
+      ClauseCitation("Clause_465_PartIII_Line11", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__part_iii_detailed__b01]),
+      ClauseCitation("Clause_465_PartIII_Line12", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_12__b01]),
+      ClauseCitation("Clause_465_PartIII_Line13", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_465_PartIII_Line14", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_14__b02]),
+      ClauseCitation("Clause_465_PartIII_Line15", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_15__b01]),
+      ClauseCitation("Clause_465_PartIII_Line16", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_16__b01]),
+      ClauseCitation("Clause_465_PartIII_Line17", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_465_PartIII_Line18", [IrsSourceIds.USC_s465__b_5, IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_18__b01, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_18__b02]),
+      ClauseCitation("Clause_465_PartIII_Line19a", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_465_PartIII_Line19b", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_465_PartIV_Line20", [IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_465_a_1_Line21DeductibleLoss", [IrsSourceIds.USC_s465__a, IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_465_a_2_SuspendedCarryforward", [IrsSourceIds.USC_s465__a]),
+      ClauseCitation("Clause_465_b_5_NextYearAtRiskReduction", [IrsSourceIds.USC_s465__b_5]),
+      ClauseCitation("Clause_465_e_PreFloorAtRisk", [IrsSourceIds.USC_s465__e, IrsSourceIds.CORPUS_irs_6198_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_465_e_2_RecaptureCap", [IrsSourceIds.USC_s465__e]),
+      ClauseCitation("Clause_465_e_1_A_RecaptureIncome", [IrsSourceIds.USC_s465__e, IrsSourceIds.CORPUS_irs_6198_inst_2025__line_5__b01]),
+      ClauseCitation("Clause_465_e_1_B_RecaptureCarryforwardDeduction", [IrsSourceIds.USC_s465__e])
+    ]
+  }
+
+  function OutOfScopeBlocks(): seq<OutOfScopeBlock> {
+    [
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_2, "Separate-activity vs partnership/S-corp aggregation grouping is performed upstream before each Form 6198."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_3_B, "Active-management aggregation of Category (6) trades or businesses is determined upstream before Form 6198."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_3_C, "Regulatory aggregation or separation authority contains no self-executing Form 6198 line formula."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_4, "Equipment leasing exclusion applies only to closely-held C corporations, not individual Form 6198."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_5_A, "Controlled-group equipment leasing waiver applies only to corporate controlled groups."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_5_B, "Qualified leasing group definition applies only to closely-held corporate controlled groups."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_5_C, "Qualified leasing member definition applies only to closely-held corporate controlled groups."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_6, "Equipment leasing definitions under § 465(c)(6) apply only to closely-held C corporations."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_B, "Qualified C corporation definition applies only to corporate active-business exemption (isQualifiedCCorpException)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_C, "Qualifying business 3-employee/15%-deduction test applies only to closely-held C corporations."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_D_cont, "Corporate partner proportionate share continuation clause applies only to closely-held C corporations."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_D_cont2, "Property contribution valuation rule applies only to § 465(c)(7) corporate active-business exemption."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_D_i, "Corporate partner look-through rule applies only to closely-held C corporations."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_D_ii, "Qualified corporate partner definition applies only to closely-held C corporations."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_D_iii, "Owner-employee compensation exclusion applies only to closely-held C corporation § 465(c)(7) tests."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_D_iv, "Special rule for banks applies only to closely-held C corporation § 465(c)(7) tests."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_D_v, "Special rule for life insurance companies applies only to closely-held C corporation § 465(c)(7) tests."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_E, "Definitions heading under § 465(c)(7)(E) applies only to closely-held C corporations."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_E_i, "Non-owner employee definition applies only to closely-held C corporation § 465(c)(7) tests."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_E_ii, "Excluded business definition applies only to closely-held C corporation § 465(c)(7) tests."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_E_iii, "Communications industry special rules apply only to closely-held C corporation § 465(c)(7) tests."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_F, "Affiliated group single-taxpayer treatment applies only to consolidated C corporation groups."),
+      OutOfScopeBlock(IrsSourceIds.USC_s465__c_7_G, "Affiliated group personal-holding-company loss restriction applies only to corporate groups.")
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      "IRC_465_AtRisk",
+      [IrsSourceIds.SEC_USC_s465],
+      ClauseCitations(),
+      OutOfScopeBlocks()
+    )
+  }
 }

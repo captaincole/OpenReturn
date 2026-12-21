@@ -16,9 +16,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_062_Adjustments {
   import opened TaxCore
+  import IrsSourceIds
 
   // ===========================================================================
   // Tax Year 2025 Statutory & Inflation-Adjusted Constants
@@ -170,8 +172,11 @@ module IRC_062_Adjustments {
 
   // block_id: usc-26-2025::sec::s219::g-2
   // Computes the reduced dollar limitation under § 219(g)(2):
-  //   (A) reduction = dollarLimit * (MAGI - lower) / width
-  //   (C) round reduction down to next lowest multiple of $10
+  //   (A) exact rational reduction = dollarLimit * (MAGI - lower) / width
+  //   (C) round exact reduction DOWN to next lowest multiple of $10 WITHOUT pre-rounding
+  //       to whole dollars (equivalently, when dollarLimit % 10 == 0, rounds exact
+  //       remaining allowable deduction UP to next multiple of $10 per 2025 Form 1040
+  //       IRA Deduction Worksheet Line 7)
   //   (B) no reduction below $200 unless reduced to zero
   function Clause_219_g_2_ReducedLimit(
     dollarLimit: Dollars,
@@ -186,8 +191,9 @@ module IRC_062_Adjustments {
     else if magi - lower >= width then
       0
     else
-      var rawReduction := RoundRatio(dollarLimit * (magi - lower), width);
-      var roundedReduction := FloorDiv(rawReduction, IRA_REDUCTION_ROUND_MULT) * IRA_REDUCTION_ROUND_MULT;
+      var roundedReduction :=
+        FloorDiv(dollarLimit * (magi - lower), width * IRA_REDUCTION_ROUND_MULT)
+        * IRA_REDUCTION_ROUND_MULT;
       var remaining := Pos(dollarLimit - roundedReduction);
       if remaining == 0 then 0
       else if remaining < IRA_PHASEOUT_MIN_FLOOR then IRA_PHASEOUT_MIN_FLOOR
@@ -402,7 +408,7 @@ module IRC_062_Adjustments {
       f.filingStatus, f.livedApartAllYear, f.taxpayerActiveParticipant, f.spouseActiveParticipant
     );
     if tpWid > 0 && f.taxpayerIraMagi > tpLow && f.taxpayerIraMagi - tpLow < tpWid {
-      RoundRatioNonNeg(tpBase * (f.taxpayerIraMagi - tpLow), tpWid);
+      assert FloorDiv(tpBase * (f.taxpayerIraMagi - tpLow), tpWid * IRA_REDUCTION_ROUND_MULT) >= 0;
     }
     assert 0 <= tpPhased <= tpBase;
 
@@ -415,10 +421,73 @@ module IRC_062_Adjustments {
       f.filingStatus, f.livedApartAllYear, f.spouseActiveParticipant, f.taxpayerActiveParticipant
     );
     if spWid > 0 && f.taxpayerIraMagi > spLow && f.taxpayerIraMagi - spLow < spWid {
-      RoundRatioNonNeg(spBase * (f.taxpayerIraMagi - spLow), spWid);
+      assert FloorDiv(spBase * (f.taxpayerIraMagi - spLow), spWid * IRA_REDUCTION_ROUND_MULT) >= 0;
     }
     assert 0 <= spPhased <= spBase;
   }
+
+  // Theorem 3b: Exact § 219(g)(2)(C) rounding equivalence (floor of exact reduction
+  // to multiple of $10 == ceiling of exact remaining allowable deduction to multiple
+  // of $10 when dollarLimit is a multiple of $10) plus boundary regression cases.
+  lemma IraPhaseoutRoundingExact(dollarLimit: Dollars, excess: Dollars, width: Dollars)
+    requires dollarLimit >= 0 && dollarLimit % 10 == 0
+    requires width > 0 && 0 < excess < width
+    ensures dollarLimit - FloorDiv(dollarLimit * excess, width * 10) * 10
+              == CeilDiv(dollarLimit * (width - excess), width * 10) * 10
+  {
+    var d := width * 10;
+    var k := dollarLimit / 10;
+    assert dollarLimit == k * 10;
+    var numR := dollarLimit * excess;
+    var numA := dollarLimit * (width - excess);
+    calc {
+      numR + numA;
+      == dollarLimit * excess + dollarLimit * (width - excess);
+      == dollarLimit * (excess + (width - excess));
+      == dollarLimit * width;
+      == (k * 10) * width;
+      == k * (width * 10);
+      == k * d;
+    }
+    var qR := numR / d;
+    var rR := numR % d;
+    assert qR * d + rR == numR && 0 <= rR < d;
+    var x := numA + d - 1;
+    var qA := x / d;
+    var rA := x % d;
+    assert qA * d + rA == x && 0 <= rA < d;
+    var diff := qA - (k - qR);
+    calc {
+      diff * d;
+      == qA * d - (k - qR) * d;
+      == (x - rA) - (k * d - qR * d);
+      == (numA + d - 1 - rA) - (numA + rR);
+      == d - 1 - rR - rA;
+    }
+    assert -d < diff * d < d;
+    if diff >= 1 {
+      assert (diff - 1) * d >= 0;
+      assert diff * d >= d;
+    } else if diff <= -1 {
+      assert (-1 - diff) * d >= 0;
+      assert diff * d <= -d;
+    }
+    assert diff == 0;
+    assert qA == k - qR;
+  }
+
+  lemma IraPhaseoutRoundingEdgeCases()
+    // Exact deduction = $6,990.20 (exact reduction = $9.80) -> rounds UP to $7,000, NOT $6,990
+    ensures Clause_219_g_2_ReducedLimit(7000, 79014, 79000, 10000) == 7000
+    // Exact deduction = $490.70 (exact reduction = $6,509.30) -> rounds UP to $500
+    ensures Clause_219_g_2_ReducedLimit(7000, 88299, 79000, 10000) == 500
+    // Exact deduction = $6,300.00 (exact multiple of $10) -> stays $6,300
+    ensures Clause_219_g_2_ReducedLimit(7000, 80000, 79000, 10000) == 6300
+    // Exact deduction below $200 before complete phase-out -> floored at $200 (§ 219(g)(2)(B))
+    ensures Clause_219_g_2_ReducedLimit(7000, 88999, 79000, 10000) == 200
+    // Complete phase-out -> $0
+    ensures Clause_219_g_2_ReducedLimit(7000, 89000, 79000, 10000) == 0
+  {}
 
   // Theorem 4: Uniqueness (no loophole) — only one ReturnSnapshot satisfies the statute.
   lemma ReturnUniqueness(f: Facts, r1: ReturnSnapshot, r2: ReturnSnapshot)
@@ -434,5 +503,115 @@ module IRC_062_Adjustments {
     EducatorBounds(f);
     IraBounds(f);
     StudentLoanBoundsAndIneligibility(f);
+  }
+
+  // ===========================================================================
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ===========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_62_a_2_D_PerEducator", [IrsSourceIds.USC_s62__a_2_D, IrsSourceIds.USC_s62__d_3]),
+      ClauseCitation("Clause_62_a_2_D_Taxpayer", [IrsSourceIds.USC_s62__a_2_D]),
+      ClauseCitation("Clause_62_a_2_D_Spouse", [IrsSourceIds.USC_s62__a_2_D]),
+      ClauseCitation("Clause_62_a_2_D_Total", [IrsSourceIds.USC_s62__a_2_D]),
+      ClauseCitation("Clause_219_b_5_DeductibleAmount", [IrsSourceIds.USC_s219__b_5, IrsSourceIds.USC_s219__b_5_A, IrsSourceIds.USC_s219__b_5_B, IrsSourceIds.USC_s219__b_5_C, IrsSourceIds.USC_s219__b_cont]),
+      ClauseCitation("Clause_219_g_PhaseoutRange", [IrsSourceIds.USC_s219__g_1, IrsSourceIds.USC_s219__g_3, IrsSourceIds.USC_s219__g_4, IrsSourceIds.USC_s219__g_7, IrsSourceIds.USC_s219__g_8]),
+      ClauseCitation("Clause_219_g_2_ReducedLimit", [IrsSourceIds.USC_s219__g_2]),
+      ClauseCitation("Clause_219_g_PhasedLimit", [IrsSourceIds.USC_s219__g_1, IrsSourceIds.USC_s219__g_2]),
+      ClauseCitation("Clause_219_c_CompLimit", [IrsSourceIds.USC_s219__b_1, IrsSourceIds.USC_s219__c_1, IrsSourceIds.USC_s219__c_2]),
+      ClauseCitation("Clause_219_IndividualDeduction", [IrsSourceIds.USC_s219__a, IrsSourceIds.USC_s219__b_1, IrsSourceIds.USC_s219__f_2]),
+      ClauseCitation("Clause_219_Taxpayer", [IrsSourceIds.USC_s219__f_2]),
+      ClauseCitation("Clause_219_Spouse", [IrsSourceIds.USC_s219__f_2]),
+      ClauseCitation("Clause_219_Total", [IrsSourceIds.USC_s62__a_7]),
+      ClauseCitation("Clause_221_IsEligible", [IrsSourceIds.USC_s221__c, IrsSourceIds.USC_s221__e]),
+      ClauseCitation("Clause_221_b_1_BaseAmount", [IrsSourceIds.USC_s221__b]),
+      ClauseCitation("Clause_221_b_2_PhaseoutRange", [IrsSourceIds.USC_s221__b, IrsSourceIds.USC_s221__f]),
+      ClauseCitation("Clause_221_b_2_Reduction", [IrsSourceIds.USC_s221__b]),
+      ClauseCitation("Clause_221_Deduction", [IrsSourceIds.USC_s62__a_17, IrsSourceIds.USC_s221__a, IrsSourceIds.USC_s221__b])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      "IRC_062_Adjustments",
+      [IrsSourceIds.SEC_USC_s62, IrsSourceIds.SEC_USC_s219, IrsSourceIds.SEC_USC_s221],
+      ClauseCitations(),
+      [
+        // IRC § 62 blocks outside Educator Expenses (§ 62(a)(2)(D)), IRA (§ 62(a)(7)), and Student Loan (§ 62(a)(17))
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a, "General AGI definition aggregating all Schedule 1 lines is handled at the Form 1040 layer."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_1, "Trade and business deductions (§ 162) are modeled in Schedule C (IRC_061_103_ScheduleB_C)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_2_A, "Reimbursed employee expenses under accountable plans are excluded from W-2 wages upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_2_B, "Qualified performing artist expenses (Form 2106) are outside this three-adjustment module."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_2_C, "Fee-basis state/local official expenses (Form 2106) are outside this three-adjustment module."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_2_E, "Armed Forces reservist travel expenses (Form 2106) are outside this three-adjustment module."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_3, "Losses from sale or exchange of property are modeled in Schedule D / IRC §§ 1211-1212."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_4, "Deductions attributable to rents and royalties are modeled in Schedule E / IRC §§ 280A, 469."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_5, "Life tenant and income beneficiary depreciation/depletion deductions are outside individual core scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_6, "Self-employed retirement plans (SEP/SIMPLE/qualified plans) are separate Schedule 1 Line 16 rules."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_8, "Repealed statutory paragraph (Pub. L. 104-188) with no operative Tax Year 2025 rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_9, "Early withdrawal of savings penalties (Schedule 1 Line 18) are direct 1099-INT pass-through amounts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_10, "Repealed statutory paragraph (TCJA Pub. L. 115-97 alimony repeal for post-2018 instruments)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_11, "Reforestation amortization/expenses (§ 194) are outside individual Schedule 1 scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_12, "Supplemental unemployment compensation repayments are outside this three-adjustment module."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_13, "Jury duty pay remitted to employer is outside this three-adjustment module."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_14, "Repealed statutory paragraph (Pub. L. 113-295) with no operative Tax Year 2025 rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_15, "Military moving expenses (§ 217 / Form 3903) are outside this three-adjustment module."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_16, "Archer MSA deductions (§ 220 / Form 8853) are legacy accounts outside core scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_18, "Repealed tuition and fees deduction (Pub. L. 116-260) with no operative Tax Year 2025 rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_19, "Health savings account deductions (§ 223) are formalized in dedicated module IRC_223_HSA."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_20, "Attorney fees in unlawful discrimination suits are specialized Schedule 1 Line 24h adjustments."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_21, "Whistleblower award attorney fees are specialized Schedule 1 Line 24i adjustments."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__a_cont, "Anti-double-deduction flush rule applies across the full return aggregation layer."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__b_1, "Qualified performing artist definition applies only to out-of-scope § 62(a)(2)(B)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__b_2, "Nominal employer rule for performing artists applies only to out-of-scope § 62(a)(2)(B)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__b_3, "Married performing artist joint-filing rule applies only to out-of-scope § 62(a)(2)(B)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__c, "Accountable vs nonaccountable reimbursement arrangements apply only to out-of-scope § 62(a)(2)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__d_1, "Eligible educator 900-hour K-12 status definition is an upstream eligibility fact supplied via boolean flag."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__d_2, "Coordination of educator expenses with Coverdell/QTP/savings-bond exclusions is netted upstream in expenses input."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e, "Unlawful discrimination definition applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_1, "Civil Rights Act § 302 cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_2, "Congressional Accountability Act cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_3, "National Labor Relations Act cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_4, "Fair Labor Standards Act cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_5, "ADEA cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_6, "Rehabilitation Act cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_7, "ERISA § 510 cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_8, "Title IX cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_9, "Employee Polygraph Protection Act cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_10, "WARN Act cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_11, "FMLA cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_12, "USERRA cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_13, "42 U.S.C. §§ 1981/1983/1985 cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_14, "Civil Rights Act Title VII cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_15, "Fair Housing Act cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_16, "ADA cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_17, "Federal whistleblower statute cross-reference applies only to out-of-scope § 62(a)(20)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s62__e_18, "Civil rights / employment claims catch-all applies only to out-of-scope § 62(a)(20)."),
+        // IRC § 219 blocks outside core individual/spousal traditional IRA deduction
+        OutOfScopeBlock(IrsSourceIds.USC_s219__b_2, "Employer SEP contributions (§ 408(k)) are excluded from § 219 and handled on Schedule 1 Line 16."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__b_3, "Legacy § 501(c)(18) pre-1959 trust plan contributions are outside individual IRA scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__b_4, "SIMPLE retirement account contributions (§ 408(p)) are excluded from § 219 and handled separately."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__d, "Rollover, inherited IRA, and endowment contract restrictions are upstream contribution eligibility facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__e, "Definition of qualified retirement contribution is an upstream classification of IRA contributions."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__f_1, "Definition of compensation (W-2 wages, earned income, taxable fellowship/difficulty-of-care) is computed upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__f_3, "Contribution deadline timing rule (on or before return due date without extensions) is an upstream timing fact."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__f_4, "Repealed statutory paragraph (Pub. L. 113-295) with no operative Tax Year 2025 rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__f_5, "Employer payments treated as compensation and employee contribution are reflected upstream in W-2/IRA facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__f_6_A, "Prior-year excess IRA contribution absorption is tracked in IRC_072t_4973_RetirementPenalties (Form 5329 Part III)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__f_6_B, "Excess contribution carryforward amount definition is tracked in Form 5329 / Form 8606 modules."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__f_6_C, "Closed-year excess deduction reduction adjustment is outside single-year return checking."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__f_7, "Nontaxable combat pay inclusion in IRA compensation is aggregated upstream into taxpayerCompensation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__f_8, "Election to treat deductible IRA contributions as nondeductible (§ 408(o)) is modeled in IRC_408_ProRataIraBasis."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__g_5, "Employer-plan active participant definition (W-2 Box 13 retirement plan box) is supplied upstream as a boolean flag."),
+        OutOfScopeBlock(IrsSourceIds.USC_s219__g_6, "Volunteer firefighter and military reserve active-participant carve-outs are resolved upstream in activeParticipant flag."),
+        // IRC § 221 definitional blocks supplied upstream
+        OutOfScopeBlock(IrsSourceIds.USC_s221__d, "Introductory definitional heading for § 221(d)(1)-(4) upstream qualification facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s221__d_1, "Qualified education loan definition is verified upstream via Form 1098-E / loan eligibility facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s221__d_2, "Qualified higher education expenses definition is an upstream loan qualification fact."),
+        OutOfScopeBlock(IrsSourceIds.USC_s221__d_3, "Eligible student definition (cross-referencing § 25A(b)(3)) is an upstream loan qualification fact."),
+        OutOfScopeBlock(IrsSourceIds.USC_s221__d_4, "Dependent cross-reference to § 152 is verified in IRC_152_DependentEligibility.")
+      ]
+    )
   }
 }

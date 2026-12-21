@@ -10,9 +10,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_001g_KiddieTax {
   import opened TaxCore
+  import IrsSourceIds
 
   // ===========================================================================
   // TY 2025 Statutory & Form Constants
@@ -58,8 +60,8 @@ module IRC_001g_KiddieTax {
     id := "1g-LINE12B-RATIO",
     chosen := ExactRatio,
     rejected := RoundedThreeDecimals,
-    chosenSource := "usc-26-2025::sec::s1::g-3",
-    rejectedSource := "irs-8615-face-2025::sec::face-part-ii::b02",
+    chosenSource := IrsSourceIds.USC_s1__g_3,
+    rejectedSource := IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_ii__b02,
     reason := "§ 1(g)(3)(B) mandates the exact pro-rata ratio of the child's net unearned income to aggregate net unearned income of all affected children; Form 8615 line 12b requires 'at least three places', so exact integer ratio satisfies both."
   )
 
@@ -74,15 +76,14 @@ module IRC_001g_KiddieTax {
     id := "1g-LINE6-PARENT-TI-FLOOR",
     chosen := FloorParentTiAtZero,
     rejected := AllowNegativeParentTi,
-    chosenSource := "irs-8615-inst-2025::sec::line-6::b01",
-    rejectedSource := "usc-26-2025::sec::s1::g-3",
+    chosenSource := IrsSourceIds.CORPUS_irs_8615_inst_2025__line_6__b01,
+    rejectedSource := IrsSourceIds.USC_s1__g_3,
     reason := "Form 8615 face line 6 and instructions explicitly direct 'If zero or less, enter -0-', preventing negative parent taxable income from sheltering a child's net unearned income. Both readings agree identically whenever parent taxable income >= 0."
   )
 
   // Conflict 3: Capital gain distributions (CGDs) eligibility for Form 8814
   // - Literal § 1(g)(7)(A)(i) covers only "interest and dividends (including Alaska Permanent Fund dividends)".
-  // - Form 8814 practice (not reproduced in packet; truncated before Form 8814 blocks)
-  //   permits capital gain distributions under § 1(g)(7)(C) regulatory authority.
+  // - Form 8814 practice permits capital gain distributions under § 1(g)(7)(C) regulatory authority.
   datatype Form8814CgdRule =
     | AllowCgd
     | InterestAndDividendsOnly
@@ -91,8 +92,8 @@ module IRC_001g_KiddieTax {
     id := "1g-8814-CGD-ELIGIBILITY",
     chosen := AllowCgd,
     rejected := InterestAndDividendsOnly,
-    chosenSource := "usc-26-2025::sec::s1::g-7-C (regulatory delegation; Form 8814 blocks truncated from packet)",
-    rejectedSource := "usc-26-2025::sec::s1::g-7-A",
+    chosenSource := IrsSourceIds.USC_s1__g_7_C,
+    rejectedSource := IrsSourceIds.USC_s1__g_7_A,
     reason := "Under § 1(g)(7)(C) regulatory authority, IRS Form 8814 allows capital gain distributions reported on Form 1099-DIV alongside interest and dividends, though literal § 1(g)(7)(A)(i) mentions only interest and dividends (including Alaska Permanent Fund dividends). Flagged for CPA review when a child has CGDs."
   )
 
@@ -754,6 +755,179 @@ module IRC_001g_KiddieTax {
       CheckDollars("1(g)(7)(B)(iii)", "Form 8814 tax preference interest shift mismatch", exp.f8814PrefInterestShiftedToParent, r.f8814PrefInterestShiftedToParent);
 
     vPrereq + vFlags + vPartI + vPartII + vPartIII + v8814
+  }
+
+  // Default-policy entry point wiring DEFAULT_POLICY (and all active RuleChoice constants)
+  // directly into Check_*.
+  function Check_IRC_001g_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    requires ValidFacts(f)
+    ensures |Check_IRC_001g_Default(f, r)| == 0 ==> ReturnObeys_IRC_001g(f, DEFAULT_POLICY, r)
+    ensures ReturnObeys_IRC_001g(f, DEFAULT_POLICY, r) ==> |Check_IRC_001g_Default(f, r)| == 0
+  {
+    Check_IRC_001g(f, DEFAULT_POLICY, r)
+  }
+
+  // ===========================================================================
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ===========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_1g4C_EffectiveEarnedIncome", [IrsSourceIds.USC_s1__g_4_C]),
+      ClauseCitation("Clause_1g2Ai_UnderAge18", [IrsSourceIds.USC_s1__g_2]),
+      ClauseCitation("Clause_1g2AiiI_Age18OrStudentUnder24", [
+        IrsSourceIds.USC_s1__g_2,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__who_must_file__b01
+      ]),
+      ClauseCitation("Clause_1g2AiiII_EarnedNotOverHalfSupport", [IrsSourceIds.USC_s1__g_2]),
+      ClauseCitation("Clause_1g2_Applies", [IrsSourceIds.USC_s1__g_2]),
+      ClauseCitation("Clause_1g5_ValidParentSelected", [IrsSourceIds.USC_s1__g_5]),
+      ClauseCitation("Clause_1g6_ParentTinProvided", [IrsSourceIds.USC_s1__g_6]),
+      ClauseCitation("Clause_8615_Line1_UnearnedIncome", [
+        IrsSourceIds.USC_s1__g_4,
+        IrsSourceIds.USC_s1__g_4_A,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__child_s_unearned_income_worksheet_line_1__b01,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__alternate_worksheet_for_form_8615_line_1__b01
+      ]),
+      ClauseCitation("Clause_8615_Line2_Deduction", [
+        IrsSourceIds.USC_s1__g_4_A,
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_i__b01,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__line_2__b01
+      ]),
+      ClauseCitation("Clause_8615_Line3_ExcessOverDeduction", [
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_i__b01,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__line_3__b01
+      ]),
+      ClauseCitation("Clause_8615_Line4_ChildTaxableIncome", [
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_i__b01,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__line_4__b01
+      ]),
+      ClauseCitation("Clause_8615_Line5_NetUnearnedIncome", [
+        IrsSourceIds.USC_s1__g_4_A,
+        IrsSourceIds.USC_s1__g_4_B,
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_i__b01,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__line_5__b01
+      ]),
+      ClauseCitation("Clause_8615_FormRequired", [
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__who_must_file__b01
+      ]),
+      ClauseCitation("Clause_8615_Line6_ParentTaxableIncome", [
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_ii__b01,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__line_6__b01
+      ]),
+      ClauseCitation("Clause_8615_Line7_OtherChildrenNui", [
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_ii__b01,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__line_7__b01
+      ]),
+      ClauseCitation("Clause_8615_Line8_CombinedTaxableIncome", [
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_ii__b01,
+        IrsSourceIds.CORPUS_irs_8615_inst_2025__line_8__b01
+      ]),
+      ClauseCitation("Clause_8615_Line11_AllocableParentalTax", [
+        IrsSourceIds.USC_s1__g_3,
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_8615_Line12a_TotalChildrenNui", [
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_ii__b02
+      ]),
+      ClauseCitation("Clause_8615_Line13_ChildShareOfParentalTax", [
+        IrsSourceIds.USC_s1__g_3,
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_ii__b02
+      ]),
+      ClauseCitation("Clause_8615_Line14_TaxableAtChildRate", [
+        IrsSourceIds.USC_s1__g_1,
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_iii__b01
+      ]),
+      ClauseCitation("Clause_8615_Line16_TentativeKiddieTax", [
+        IrsSourceIds.USC_s1__g_1,
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_iii__b01
+      ]),
+      ClauseCitation("Clause_8615_Line18_FinalTax", [
+        IrsSourceIds.USC_s1__g_1,
+        IrsSourceIds.CORPUS_irs_8615_face_2025__face_part_iii__b01
+      ]),
+      ClauseCitation("Clause_8814_OnlyEligibleIncome", [
+        IrsSourceIds.USC_s1__g_7_A,
+        IrsSourceIds.USC_s1__g_7_C
+      ]),
+      ClauseCitation("Clause_8814_IncomeInRange", [IrsSourceIds.USC_s1__g_7_A]),
+      ClauseCitation("Clause_8814_NoEstimatedTaxOrWithholding", [IrsSourceIds.USC_s1__g_7_A]),
+      ClauseCitation("Clause_8814_Eligible", [IrsSourceIds.USC_s1__g_7_A]),
+      ClauseCitation("Clause_8814_Applied", [IrsSourceIds.USC_s1__g_7_A]),
+      ClauseCitation("Clause_8814_ParentGrossIncomeInclusion", [IrsSourceIds.USC_s1__g_7_B]),
+      ClauseCitation("Clause_8814_Additional10PctTax", [IrsSourceIds.USC_s1__g_7_B]),
+      ClauseCitation("Clause_8814_PrefInterestShifted", [IrsSourceIds.USC_s1__g_7_B])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_001g_KiddieTax",
+      coveredSections := [IrsSourceIds.SEC_USC_s1],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s1__a, "MFJ/QSS ordinary rate schedule is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__b, "HOH ordinary rate schedule is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__c, "Single ordinary rate schedule is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__d, "MFS ordinary rate schedule is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__e, "Estates and trusts rate schedule is outside individual Form 8615/8814 scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_1, "Annual CPI-U inflation-indexing mechanics; TY 2025 $1,350/$2,700 thresholds are fixed constants."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_2, "Secretarial method for prescribing inflation-adjusted tables is outside kiddie tax module."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_3, "Cost-of-living adjustment computation is reflected in TY 2025 IRS Form 8615 constants."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_4, "Calendar-year CPI averaging definition is outside kiddie tax return verification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_5, "Consumer Price Index statutory definition is outside kiddie tax return verification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_6, "Chained CPI-U statutory definition is outside kiddie tax return verification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_7, "Inflation rounding rules are already baked into TY 2025 $1,350 base standard deduction."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__f_8, "Pre-TCJA 15% bracket marriage penalty phaseout is superseded by § 1(j) for TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_1, "Capital gains maximum rate is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_1_A, "Ordinary income tax base under § 1(h) is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_1_B, "0% capital gains bracket is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_1_C, "15% capital gains bracket is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_1_D, "20% capital gains bracket is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_1_E, "25% unrecaptured § 1250 gain rate is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_1_F, "28% collectibles/§ 1202 gain rate is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_2, "Investment income election under § 1(h)(2) is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_3, "Adjusted net capital gain definition is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_4, "28-percent rate gain definition is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_5, "Collectibles gain and loss definition is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_6, "Unrecaptured § 1250 gain definition is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_7, "Section 1202 gain definition is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_8, "Coordination with § 1231 loss recapture is covered by IRC_1231_1245_1250_BusinessSales."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_9, "Regulatory authority for § 1(h) capital gains is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_10, "Pass-thru entity definition for § 1(h) is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_A, "Qualified dividends taxed as net capital gain is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_B, "Qualified dividend income definition is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_B_i, "Domestic/qualified foreign dividend inclusion is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_B_ii, "Excluded dividend categories are outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_B_iii, "Section 246(c) holding-period coordination is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_C_i, "Qualified foreign corporation treaty definition is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_C_ii, "Readily tradable foreign stock dividend rule is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_C_iii, "PFIC exclusion from qualified foreign corporations is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_C_iv, "Foreign tax credit coordination for qualified dividends is outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__h_11_D, "Special qualified dividend rules are outside § 1(g) kiddie tax scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_1_A, "Pre-TCJA 10% bracket suspended for tax years after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_1_B, "Pre-TCJA 10% initial bracket amounts suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_1_C, "Pre-TCJA 10% inflation adjustment suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_2, "Pre-TCJA 25%/28%/33% rate reductions suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_3_A, "Pre-TCJA 35%/39.6% high-income brackets suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_3_B, "Pre-TCJA high-income applicable thresholds suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_3_C, "Pre-TCJA high-income inflation adjustments suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__i_4, "Pre-TCJA table adjustment directive suspended after 2017 by IRC § 1(j)(1)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_1, "TCJA ordinary rate table activation is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_A, "MFJ/QSS TCJA ordinary rate table is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_B, "HOH TCJA ordinary rate table is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_C, "Single TCJA ordinary rate table is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_D, "MFS TCJA ordinary rate table is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_E, "Estates and trusts TCJA rate table is outside individual Form 8615/8814 scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_2_F, "Statutory cross-reference directive for § 1(c) is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_3, "TCJA ordinary bracket inflation adjustment is covered by sibling module IRC_001j_RateSchedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_4, "Paragraph (4) (2018-2019 trust-rate kiddie tax) was repealed by Pub. L. 116-94 (SECURE Act)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_5_A, "Capital gains bracket mapping under § 1(j)(5) is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_5_B, "Capital gains 0%/15% statutory base amounts are covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_5_C, "Capital gains bracket inflation indexing is covered by sibling module IRC_001h_CapitalGains."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1__j_6, "Section 15 mid-year rate-change proration is inapplicable to calendar-year 2025 returns.")
+      ]
+    )
   }
 
   // ===========================================================================

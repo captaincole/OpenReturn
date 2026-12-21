@@ -8,9 +8,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_025B_SaversCredit {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // 2025 Statutory Constants
@@ -288,6 +290,94 @@ module IRC_025B_SaversCredit {
     (if r.saversCredit != credit then
       [ClauseViolation("IRC § 25B", "Form8880-L12", "Saver's credit mismatch (line 12)", credit, r.saversCredit)]
      else [])
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_25B_c_1_Age18OrOlder", [IrsSourceIds.USC_s25b__c]),
+      ClauseCitation("Clause_25B_c_2_A_NotDependent", [IrsSourceIds.USC_s25b__c]),
+      ClauseCitation("Clause_25B_c_2_B_NotStudent", [
+        IrsSourceIds.USC_s25b__c,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__who_can_take_this_credit__b02
+      ]),
+      ClauseCitation("Clause_25B_c_IsEligible", [IrsSourceIds.USC_s25b__c]),
+      ClauseCitation("Clause_25B_e_ModifiedAgi", [
+        IrsSourceIds.USC_s25b__e,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b03
+      ]),
+      ClauseCitation("Clause_25B_b_1_MfjPercent", [
+        IrsSourceIds.USC_s25b__b,
+        IrsSourceIds.USC_s25b__b_1,
+        IrsSourceIds.USC_s25b__b_3,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b01,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_25B_b_2_A_HohPercent", [
+        IrsSourceIds.USC_s25b__b_2,
+        IrsSourceIds.USC_s25b__b_3,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_25B_b_2_B_OtherPercent", [
+        IrsSourceIds.USC_s25b__b_2,
+        IrsSourceIds.USC_s25b__b_3,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_25B_b_ApplicablePercent", [
+        IrsSourceIds.USC_s25b__b_1,
+        IrsSourceIds.USC_s25b__b_2
+      ]),
+      ClauseCitation("Clause_25B_d_1_GrossContribs", [
+        IrsSourceIds.USC_s25b__d,
+        IrsSourceIds.USC_s25b__d_1,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b01
+      ]),
+      ClauseCitation("Clause_25B_d_2_NetContribs", [
+        IrsSourceIds.USC_s25b__d_2_A,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_25B_a_IndividualQualified", [
+        IrsSourceIds.USC_s25b__a,
+        IrsSourceIds.USC_s25b__c,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_25B_SpouseGross", [
+        IrsSourceIds.CORPUS_irs_8880_form_2025__specific_instructions__b01
+      ]),
+      ClauseCitation("Clause_25B_SpouseQualified", [
+        IrsSourceIds.CORPUS_irs_8880_form_2025__specific_instructions__b01
+      ]),
+      ClauseCitation("Clause_25B_TotalQualified", [
+        IrsSourceIds.CORPUS_irs_8880_form_2025__line_7__b01
+      ]),
+      ClauseCitation("Clause_25B_a_TentativeCredit", [
+        IrsSourceIds.USC_s25b__a,
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_25B_TaxLiabilityLimit", [
+        IrsSourceIds.CORPUS_irs_8880_form_2025__credit_limit_worksheet__b01
+      ]),
+      ClauseCitation("Clause_25B_FinalCredit", [
+        IrsSourceIds.CORPUS_irs_8880_form_2025__face_page_1__b02
+      ])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_025B_SaversCredit",
+      coveredSections := [IrsSourceIds.SEC_USC_s25b],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s25b__d_2_B, "Testing-period window (2 prior years through filing due date) is applied upstream when aggregating testingPeriodDistributions."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25b__d_2_C, "Excepted distributions (rollovers, corrective distributions, § 72(p) loans) are excluded upstream from testingPeriodDistributions."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25b__d_2_D, "Spouse distribution attribution on joint returns is applied upstream when populating Form 8880 line 4 columns."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25b__f, "Section 72 investment-in-the-contract basis rule does not affect the Saver's Credit dollar calculation.")
+      ]
+    )
   }
 
   // ---------------------------------------------------------------------------

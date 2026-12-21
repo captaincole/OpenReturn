@@ -19,9 +19,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_1202_QSBS {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Statutory dates (YYYYMMDD integers) & dollar constants
@@ -72,25 +74,25 @@ module IRC_1202_QSBS {
 
   const GROSS_ASSETS_EFFDATE_OVERRIDE: RuleOverride := RuleOverride(
     id := "1202-GROSS-ASSETS-EFFDATE-2025",
-    baseSource := "usc-26-2025::sec::s1202::d-1",
-    overrideSource := "irs-1040sd-inst-2025::sec::exclusion-of-gain-on-qualified::b02",
+    baseSource := IrsSourceIds.USC_s1202__d_1,
+    overrideSource := IrsSourceIds.CORPUS_irs_1040sd_inst_2025__exclusion_of_gain_on_qualified__b02,
     whenDesc := "originalIssuanceDate <= 20250704",
-    reason := "usc-26-2025::sec::s1202::d-1 prints $75,000,000 with no date split, having overwritten the pre-OBBBA $50,000,000 limit in place. The 2025 Schedule D instructions preserve $50,000,000 for stock issued on or before July 4, 2025 and apply $75,000,000 only to stock issued after July 4, 2025."
+    reason := "IRC § 1202(d)(1) prints $75,000,000 with no date split, having overwritten the pre-OBBBA $50,000,000 limit in place. The 2025 Schedule D instructions preserve $50,000,000 for stock issued on or before July 4, 2025 and apply $75,000,000 only to stock issued after July 4, 2025."
   )
 
   const POST_OBBBA_HOLDING_RULE: RuleChoice<bool> := RuleChoice(
     id := "1202-POST-OBBBA-HOLDING-TIERS",
     chosen := true,
     rejected := false,
-    chosenSource := "usc-26-2025::sec::s1202::a-1,a-5,b-2",
-    rejectedSource := "irs-1040sd-inst-2025::sec::exclusion-of-gain-on-qualified::b01",
+    chosenSource := IrsSourceIds.USC_s1202__a_1 + ";" + IrsSourceIds.USC_s1202__a_5 + ";" + IrsSourceIds.USC_s1202__b_2,
+    rejectedSource := IrsSourceIds.CORPUS_irs_1040sd_inst_2025__exclusion_of_gain_on_qualified__b01,
     reason := "Enacted § 1202(a)(1)(B) and (a)(5) grant 50%/75%/100% tiered exclusions at 3/4/5+ years for stock acquired after July 4, 2025, whereas the 2025 Schedule D instructions still state a blanket 'more than 5 years' rule (true for every sale physically possible in TY 2025 since post-July 4, 2025 stock cannot be held 3 years in 2025). The two readings agree for all pre-OBBBA stock and all stock held < 3 years."
   )
 
   const WORKSHEET_28PCT_ROUNDING_OVERRIDE: RuleOverride := RuleOverride(
     id := "1202-WORKSHEET-LINE2-ROUNDING",
-    baseSource := "usc-26-2025::sec::s1202::a-1",
-    overrideSource := "irs-1040sd-inst-2025::sec::line-18::b02",
+    baseSource := IrsSourceIds.USC_s1202__a_1,
+    overrideSource := IrsSourceIds.CORPUS_irs_1040sd_inst_2025__line_18__b02,
     whenDesc := "60% or 75% tier on non-round eligible gain",
     reason := "Schedule D Line 18 Worksheet line 2 computes 2/3 (60% tier) or 1/3 (75% tier) of excludedGain, which can differ by $1 from exact `eligibleGainTakenIntoAccount - excludedGain`. We enforce exact conservation using `eligibleGainTakenIntoAccount - excludedGain` for `sec1202TaxableGain` and separately check `worksheetLine2_28PctEntry`."
   )
@@ -103,7 +105,7 @@ module IRC_1202_QSBS {
     id := "1202-AMT-PREFERENCE-XREF-MISSING",
     chosen := AcquiredOnOrBefore20100927Only,
     rejected := AllNon100PctTiers,
-    chosenSource := "26 U.S.C. § 57(a)(7) (as amended by P.L. 119-21 § 70431(a)(4)(A)-(B))",
+    chosenSource := IrsSourceIds.USC_s57__a_7,
     rejectedSource := "naive percentage reading (7% on all non-100% tiers)",
     reason := "Neon High web adjudication (FLIP_DEFAULT): OBBBA P.L. 119-21 § 70431(a)(4)(B) struck § 1202(a)(4)(C) and § 70431(a)(4)(A) amended 26 U.S.C. § 57(a)(7) directly so the 7% AMT preference applies strictly to stock acquired on or before Sep. 27, 2010 (CSBJA 2010 enactment). All post-Sep. 27, 2010 QSBS, including post-July 4, 2025 OBBBA 50% (3-yr) and 75% (4-yr) tiers, incurs $0 AMT preference."
   )
@@ -334,12 +336,19 @@ module IRC_1202_QSBS {
     Clause_1202_b_2_HoldingPeriodMetWithPolicy(f, POST_OBBBA_HOLDING_RULE.chosen)
   }
 
+  // Source: usc-26-2025::sec::s1202::a-1, b-5
+  // Sale tax year must be on or after RRA 1993 enactment and not precede the acquisition year.
+  predicate Clause_1202_b_5_TaxYearValid(f: Facts) {
+    f.taxYear >= 1993 && f.taxYear * 10000 + 1231 >= f.acquisitionDate
+  }
+
   // Combined eligibility decision predicate (Cade/Canon decision boundary)
   // Source: usc-26-2025::sec::s1202::a-1, b-2, c-1, c-2, c-3-A, c-3-B, d-1
   predicate Clause_1202_IsEligible(f: Facts) {
     Clause_1202_a_1_NonCorporateTaxpayer(f) &&
     Clause_1202_c_IsQSBS(f) &&
     Clause_1202_b_2_HoldingPeriodMet(f) &&
+    Clause_1202_b_5_TaxYearValid(f) &&
     f.acquisitionDate > DATE_RRA_1993_ENACTED
   }
 
@@ -360,6 +369,7 @@ module IRC_1202_QSBS {
     if !(Clause_1202_a_1_NonCorporateTaxpayer(f) &&
          Clause_1202_c_IsQSBS(f) &&
          Clause_1202_b_2_HoldingPeriodMetWithPolicy(f, allowPostObbbaTiers) &&
+         Clause_1202_b_5_TaxYearValid(f) &&
          f.acquisitionDate > DATE_RRA_1993_ENACTED)
     then TierIneligible
     else if f.acquisitionDate <= DATE_PRE_2009_CUTOFF
@@ -454,18 +464,14 @@ module IRC_1202_QSBS {
   function Clause_1202_a_ExcludedGain(f: Facts): Dollars {
     var eligible := Clause_1202_b_1_EligibleGainTakenIntoAccount(f);
     var tier := Clause_1202_a_Tier(f);
-    match tier
-    case TierIneligible => 0
-    case TierPre2009_50Pct => RoundRatio(50 * eligible, 100)
-    case TierEmpowermentZone_60Pct =>
+    var pct := Clause_1202_a_TierPercent(tier);
+    if tier == TierEmpowermentZone_60Pct then
       var ezGain := Clause_1202_a_2_C_EZPre2019GainSlice(f);
       var post2018Gain := eligible - ezGain;
-      RoundRatio(60 * ezGain, 100) + RoundRatio(50 * post2018Gain, 100)
-    case Tier2009_2010_75Pct => RoundRatio(75 * eligible, 100)
-    case Tier2010_OBBBA_100Pct => eligible
-    case TierPostOBBBA_3Yr_50Pct => RoundRatio(50 * eligible, 100)
-    case TierPostOBBBA_4Yr_75Pct => RoundRatio(75 * eligible, 100)
-    case TierPostOBBBA_5Yr_100Pct => eligible
+      RoundRatio(pct * ezGain, 100) + RoundRatio(50 * post2018Gain, 100)
+    else if pct == 0 then 0
+    else if pct == 100 then eligible
+    else RoundRatio(pct * eligible, 100)
   }
 
   // Taxable § 1202 gain subject to 28% rate (0 on 100% tiers and ineligible stock)
@@ -574,7 +580,7 @@ module IRC_1202_QSBS {
   {
     var exp := ExpectedReturn(f);
     (if r.isEligible != exp.isEligible then
-       [ClauseViolation("IRC § 1202", "1202(c)/(d)/(b)(2)", "QSBS eligibility determination mismatch",
+       [ClauseViolation("IRC § 1202", "1202(c)/(d)/(b)(2):" + GROSS_ASSETS_EFFDATE_OVERRIDE.id, "QSBS eligibility determination mismatch",
                         if exp.isEligible then 1 else 0, if r.isEligible then 1 else 0)]
      else []) +
     (if r.tier != exp.tier then
@@ -606,7 +612,7 @@ module IRC_1202_QSBS {
                         exp.totalTaxableGain, r.totalTaxableGain)]
      else []) +
     (if r.worksheetLine2_28PctEntry != exp.worksheetLine2_28PctEntry then
-       [ClauseViolation("IRC § 1202", "Sch D L18 WS L2", "28% Rate Gain Worksheet line 2 mismatch",
+       [ClauseViolation("IRC § 1202", "Sch D L18 WS L2:" + WORKSHEET_28PCT_ROUNDING_OVERRIDE.id, "28% Rate Gain Worksheet line 2 mismatch",
                         exp.worksheetLine2_28PctEntry, r.worksheetLine2_28PctEntry)]
      else []) +
     (if r.amtPreference != exp.amtPreference then
@@ -797,4 +803,72 @@ module IRC_1202_QSBS {
   lemma Lemma_CheckerSoundAndComplete(f: Facts, r: ReturnSnapshot)
     ensures |Check_IRC_1202(f, r)| == 0 <==> ReturnObeys_IRC_1202(f, r)
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_1202_a_1_NonCorporateTaxpayer", [IrsSourceIds.USC_s1202__a_1]),
+      ClauseCitation("Clause_1202_a_2_EmpowermentZoneEligible", [IrsSourceIds.USC_s1202__a_2]),
+      ClauseCitation("Clause_1202_a_2_C_EZPre2019GainSlice", [IrsSourceIds.USC_s1202__a_2]),
+      ClauseCitation("Clause_1202_a_6_IsPostOBBBA", [IrsSourceIds.USC_s1202__a_6]),
+      ClauseCitation("Clause_1202_a_Tier", [IrsSourceIds.USC_s1202__a_1, IrsSourceIds.USC_s1202__a_2, IrsSourceIds.USC_s1202__a_3, IrsSourceIds.USC_s1202__a_4, IrsSourceIds.USC_s1202__a_5, IrsSourceIds.USC_s1202__a_6]),
+      ClauseCitation("Clause_1202_a_TierPercent", [IrsSourceIds.USC_s1202__a_1, IrsSourceIds.USC_s1202__a_2, IrsSourceIds.USC_s1202__a_3, IrsSourceIds.USC_s1202__a_4, IrsSourceIds.USC_s1202__a_5]),
+      ClauseCitation("Clause_1202_a_ExcludedGain", [IrsSourceIds.USC_s1202__a_1, IrsSourceIds.USC_s1202__a_2, IrsSourceIds.USC_s1202__a_3, IrsSourceIds.USC_s1202__a_4, IrsSourceIds.USC_s1202__a_5]),
+      ClauseCitation("Clause_1202_b_1_B_TenTimesBasis", [IrsSourceIds.USC_s1202__b_1]),
+      ClauseCitation("Clause_1202_b_1_PerIssuerCap", [IrsSourceIds.USC_s1202__b_1]),
+      ClauseCitation("Clause_1202_b_1_EligibleGainTakenIntoAccount", [IrsSourceIds.USC_s1202__b_1]),
+      ClauseCitation("Clause_1202_b_2_HoldingPeriodMet", [IrsSourceIds.USC_s1202__b_2]),
+      ClauseCitation("Clause_1202_b_4_BaseDollarLimit", [IrsSourceIds.USC_s1202__b_3, IrsSourceIds.USC_s1202__b_4, IrsSourceIds.USC_s1202__b_4_A, IrsSourceIds.USC_s1202__b_4_B]),
+      ClauseCitation("Clause_1202_b_4_ApplicableDollarLimit", [IrsSourceIds.USC_s1202__b_4, IrsSourceIds.USC_s1202__b_4_A, IrsSourceIds.USC_s1202__b_4_B, IrsSourceIds.USC_s1202__b_5]),
+      ClauseCitation("Clause_1202_b_5_TaxYearValid", [IrsSourceIds.USC_s1202__b_5]),
+      ClauseCitation("Clause_1202_c_1_IssuedAfterRRA1993", [IrsSourceIds.USC_s1202__c, IrsSourceIds.USC_s1202__c_1]),
+      ClauseCitation("Clause_1202_c_1_B_OriginalIssueAcquisition", [IrsSourceIds.USC_s1202__c_1]),
+      ClauseCitation("Clause_1202_c_2_ActiveBusinessAndCCorp", [IrsSourceIds.USC_s1202__c_2]),
+      ClauseCitation("Clause_1202_c_3_A_NoRelatedRedemption", [IrsSourceIds.USC_s1202__c_3_A, IrsSourceIds.USC_s1202__c_3_C]),
+      ClauseCitation("Clause_1202_c_3_B_NoSignificantRedemption", [IrsSourceIds.USC_s1202__c_3_B, IrsSourceIds.USC_s1202__c_3_C]),
+      ClauseCitation("Clause_1202_d_1_GrossAssetsLimit", [IrsSourceIds.USC_s1202__d, IrsSourceIds.USC_s1202__d_1]),
+      ClauseCitation("Clause_1202_d_1_A_GrossAssetsBeforeOk", [IrsSourceIds.USC_s1202__d_1, IrsSourceIds.USC_s1202__d_2, IrsSourceIds.USC_s1202__d_3]),
+      ClauseCitation("Clause_1202_d_1_B_GrossAssetsAfterOk", [IrsSourceIds.USC_s1202__d_1, IrsSourceIds.USC_s1202__d_2, IrsSourceIds.USC_s1202__d_3]),
+      ClauseCitation("Clause_1202_d_1_C_ReportingAgreement", [IrsSourceIds.USC_s1202__d_1])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_1202_QSBS",
+      coveredSections := [IrsSourceIds.SEC_USC_s1202],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__b_4_dup2, "Post-2026 COLA inflation adjustment for the $75,000,000 gross-assets threshold (inapplicable to TY 2025)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__e_1, "80%-by-value active business test mechanics; corporate-level determination supplied via Facts.activeBusinessMetOrSSBIC."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__e_2, "Start-up, R&D, and in-house research activities treated as active trade or business; corporate-level input upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__e_3, "Excluded trades or businesses (health, law, accounting, financial services, etc.); corporate-level determination upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__e_4, "Eligible domestic corporation exclusions (DISC, RIC, REIT, REMIC, cooperative); supplied via Facts.notDisqualifiedEntityType."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__e_5, "50%-subsidiary look-through rule for active business asset test; corporate-level asset determination upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__e_6, "Working capital and 2-year start-up cash asset treatment; corporate-level asset determination upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__e_7, "10% maximum real estate holdings cap for active business test; corporate-level asset determination upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__e_8, "Active computer software royalties treated as active business assets; corporate-level determination upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__f, "Stock acquired on conversion of other QSBS treated as QSBS with tacked holding period; reflected in Facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__g_1, "Pass-through entity QSBS gain attribution to non-corporate partners/shareholders; pass-through K-1 allocation upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__g_2, "Pass-through entity holding-period and continuous-ownership requirements; verified upstream on K-1 statement."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__g_3, "Pass-through gain cap limited to interest held on acquisition date; applied upstream in Facts.realizedGain."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__g_4, "Definition of pass-through entity (partnership, S corp, RIC, common trust fund); upstream entity classification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__h, "Tax-free and permitted transfers heading; reflected upstream in acquiredAtOriginalIssueOrPermittedTransfer."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__h_1, "Step-in-the-shoes acquisition and holding-period tacking for permitted transfers; reflected upstream in Facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__h_2, "List of permitted transfers (gift, death, partnership distribution); reflected upstream in Facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__h_3, "Section 1244(d)(2) rules for stock received in recapitalizations/splits; reflected upstream in Facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__h_4_A, "Section 351 incorporations and § 368 reorganizations exchanging QSBS for non-QSBS; corporate reorganization rule upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__h_4_B, "Built-in gain cap on § 351/§ 368 exchange into non-QSBS; corporate reorganization gain cap applied upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__h_4_C, "Successive § 351/§ 368 reorganization applications; corporate reorganization rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__h_4_D, "Section 351 control test immediately after transfer; corporate reorganization rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__i, "FMV basis substitution for property-for-QSBS contributions and subsequent contributions; reflected in aggregateOriginalAdjustedBasis."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__j_1, "Disallowance of § 1202 exclusion when taxpayer holds offsetting short position; derivative hedging screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__j_2, "Definition of offsetting short position (short sale, put option, substantially equivalent); screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1202__k, "Regulatory authority to prevent avoidance through split-ups, shell corporations, or partnerships; rulemaking delegation.")
+      ]
+    )
+  }
 }

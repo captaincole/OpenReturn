@@ -1,4 +1,5 @@
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 /*
  * Blind Pass-1 Dafny 4.11 Formalization:
@@ -12,6 +13,7 @@ include "../shared/TaxCore.dfy"
 
 module IRC_3121_3510_HouseholdTax {
   import opened TaxCore
+  import IrsSourceIds
 
   // ===========================================================================
   // 1. Statutory & 2025 IRS Schedule H Constants
@@ -85,8 +87,8 @@ module IRC_3121_3510_HouseholdTax {
     "3121X-COLA-2025",
     FICA_THRESHOLD_TY2025,
     FICA_THRESHOLD_STATUTORY_BASE_1995,
-    "irs-1040sh-face-2025::sec::face-header::b01; irs-1040sh-inst-2025::sec::what-s-new::b01",
-    "usc-26-2025::sec::s3121::x",
+    IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_header__b01 + "; " + IrsSourceIds.CORPUS_irs_1040sh_inst_2025__what_s_new__b01,
+    IrsSourceIds.USC_s3121__x,
     "IRC s3121(x) delegates annual indexing of the $1,000 (1995) base under Social Security Act s215(a)(1)(B)(ii) rounded down to a multiple of $100; TY 2025 indexed threshold is $2,800 (SSA factor omitted from packet)."
   )
 
@@ -97,8 +99,8 @@ module IRC_3121_3510_HouseholdTax {
     "3510-SCH-H-FICA-ROUNDING",
     CombinedRate,
     DoubleHalfShare,
-    "irs-1040sh-face-2025::sec::face-part-i::b01; irs-1040sh-inst-2025::sec::line-2::b01; irs-1040sh-inst-2025::sec::line-4::b01",
-    "irs-1040sh-inst-2025::sec::what-s-new::b01; irs-1040sh-inst-2025::sec::part-i::b01",
+    IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_i__b01 + "; " + IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_2__b01 + "; " + IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_4__b01,
+    IrsSourceIds.CORPUS_irs_1040sh_inst_2025__what_s_new__b01 + "; " + IrsSourceIds.CORPUS_irs_1040sh_inst_2025__part_i__b01,
     "Schedule H face lines 2 and 4 multiply total taxable wages by combined 12.4% and 2.9% directly; doubling the rounded half-share can differ by $1 on whole-dollar rounding."
   )
 
@@ -112,9 +114,9 @@ module IRC_3121_3510_HouseholdTax {
     "3306C2-LINE9-QUARTERLY-WORDING",
     AnyQuarterAtLeast1000,
     AllQuartersAtLeast1000,
-    "usc-26-2025::sec::s3306::c-2; irs-1040sh-face-2025::sec::face-header::b01; irs-1040sh-inst-2025::sec::line-9::b02",
-    "irs-1040sh-inst-2025::sec::line-9::b01",
-    "line-9::b01 phrasing 'if the total for any quarter ... is not $1,000 or more' is ambiguous; s3306(c)(2), face line C, and line-9::b02 unambiguously trigger FUTA if at least one calendar quarter in 2024 or 2025 reached $1,000."
+    IrsSourceIds.USC_s3306__c_2 + "; " + IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_header__b01 + "; " + IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_9__b02,
+    IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_9__b01,
+    "Line 9 instruction phrasing 'if the total for any quarter ... is not $1,000 or more' is ambiguous; s3306(c)(2), face line C, and line 9 continuation unambiguously trigger FUTA if at least one calendar quarter in 2024 or 2025 reached $1,000."
   )
 
   function ConflictRecords(): seq<RuleConflictRecord> {
@@ -161,12 +163,14 @@ module IRC_3121_3510_HouseholdTax {
 
   datatype Policy = Policy(
     ficaThreshold: Dollars,
-    ficaRounding: FicaRoundingMode
+    ficaRounding: FicaRoundingMode,
+    futaQuarterlyReading: QuarterlyTriggerReading
   )
 
   const DEFAULT_POLICY: Policy := Policy(
     ACTIVE_FICA_THRESHOLD_RULE.chosen,
-    ACTIVE_FICA_ROUNDING_RULE.chosen
+    ACTIVE_FICA_ROUNDING_RULE.chosen,
+    ACTIVE_FUTA_QUARTERLY_READING.chosen
   )
 
   // Per-employee facts. Legal/factual status booleans are owned upstream by intake.
@@ -176,12 +180,12 @@ module IRC_3121_3510_HouseholdTax {
     isSpouse: bool,
     isChildUnder21: bool,
     isParent: bool,
-    parentExceptionApplies: bool,       // specific-instructions::b02 (truncated item 2)
+    parentExceptionApplies: bool,       // § 3121(b)(3)(B)(i)-(iii) surviving/divorced/disabled parent exception
     isUnder18AnyTimeIn2025: bool,
-    under18ExceptionApplies: bool,      // specific-instructions::b02 (principal occ. / non-student)
-    isFutaExemptService: bool,          // usc-26-2025::sec::s3306::c-20, c-21
-    futaExcludedRemuneration: Dollars,  // usc-26-2025::sec::s3306::b-10..b-19
-    predecessorFutaWages: Dollars       // usc-26-2025::sec::s3306::b-1, b-1-p2
+    under18ExceptionApplies: bool,      // § 3121(b)(21) principal occupation / non-student exception
+    isFutaExemptService: bool,          // § 3306(c)(20) camp student, § 3306(c)(21) inmate, etc.
+    futaExcludedRemuneration: Dollars,  // § 3306(b)(10)-(19) excluded remuneration
+    predecessorFutaWages: Dollars       // § 3306(b)(1) successor employer predecessor wages
   )
 
   // Per-state row for Schedule H Part II Section B (Line 17) and Worksheet 2.
@@ -210,9 +214,9 @@ module IRC_3121_3510_HouseholdTax {
     allFutaWagesTaxableByState: bool,           // Line 12
     stateFutaEntries: seq<StateFutaEntry>,      // Line 17 & Worksheet 2
     lateStateContributionsPaid: Dollars,        // Worksheet 1 line 4
-    destination: ReturnDestination,             // Line 27
-    hasSec31WageWithholdingCredit: bool,        // usc-26-2025::sec::s3510::b-2-A
-    wouldIncurSec6654PenaltyOtherwise: bool     // usc-26-2025::sec::s3510::b-2-B
+    destination: ReturnDestination,             // Line 27 / Part IV routing
+    hasSec31WageWithholdingCredit: bool,        // § 3510(b)(2)(A)
+    wouldIncurSec6654PenaltyOtherwise: bool     // § 3510(b)(2)(B)
   )
 
   datatype ReturnSnapshot = ReturnSnapshot(
@@ -242,7 +246,9 @@ module IRC_3121_3510_HouseholdTax {
     line24_SectionBFutaTax: Dollars,
     line25_PartIIIPartITax: Dollars,
     line26_TotalHouseholdTax: Dollars,
-    reportedTaxToParentForm: Dollars
+    reportedTaxToParentForm: Dollars,
+    requiresStandalonePartIV: bool,
+    exemptFromEstimatedTaxPenalty: bool
   )
 
   predicate ValidEmployee(e: HouseholdEmployee) {
@@ -393,10 +399,8 @@ module IRC_3121_3510_HouseholdTax {
 
   // --- 4b. FUTA Eligibility, Trigger & Part II (Lines C, 9–24, W1, W2) ---
 
-  // irs-1040sh-face-2025::sec::face-header::b02
-  // irs-1040sh-inst-2025::sec::line-15::b01
-  // usc-26-2025::sec::s3306::c-20
-  // usc-26-2025::sec::s3306::c-21
+  // § 3306(c)(5) family-member FUTA exemption (spouse, child under 21, parent),
+  // plus § 3306(c)(20)-(21) other FUTA-exempt services.
   // Note: No under-18 exclusion applies to FUTA!
   predicate Clause_3306_IsFutaEligibleEmployee(e: HouseholdEmployee) {
     !e.isSpouse &&
@@ -405,21 +409,22 @@ module IRC_3121_3510_HouseholdTax {
     !e.isFutaExemptService
   }
 
-  // usc-26-2025::sec::s3306::c-2
-  // irs-1040sh-face-2025::sec::face-header::b01
-  // irs-1040sh-face-2025::sec::face-header::b02
-  // irs-1040sh-inst-2025::sec::line-9::b02
-  // irs-1040sh-inst-2025::sec::part-ii::b01
+  // § 3306(c)(2) & § 3306(a)(3): FUTA quarterly $1,000 threshold trigger
   function Clause_3306_c2_FutaQuarterlyTrigger(
     maxQuarter2024: Dollars,
-    maxQuarter2025: Dollars
+    maxQuarter2025: Dollars,
+    reading: QuarterlyTriggerReading := ACTIVE_FUTA_QUARTERLY_READING.chosen
   ): bool {
-    maxQuarter2024 >= FUTA_QUARTERLY_THRESHOLD ||
-    maxQuarter2025 >= FUTA_QUARTERLY_THRESHOLD
+    match reading
+      case AnyQuarterAtLeast1000 =>
+        maxQuarter2024 >= FUTA_QUARTERLY_THRESHOLD ||
+        maxQuarter2025 >= FUTA_QUARTERLY_THRESHOLD
+      case AllQuartersAtLeast1000 =>
+        maxQuarter2024 >= FUTA_QUARTERLY_THRESHOLD &&
+        maxQuarter2025 >= FUTA_QUARTERLY_THRESHOLD
   }
 
-  // irs-1040sh-face-2025::sec::face-header::b01
-  // irs-1040sh-face-2025::sec::face-header::b02
+  // Schedule H Header: Must file if Line A, B, or C is Yes
   function Clause_Header_MustFileScheduleH(
     lineA: bool,
     lineB: bool,
@@ -428,10 +433,8 @@ module IRC_3121_3510_HouseholdTax {
     lineA || lineB || lineC
   }
 
-  // usc-26-2025::sec::s3306::b-1
-  // usc-26-2025::sec::s3306::b-1-p2 (successor employer counts predecessor wages)
-  // usc-26-2025::sec::s3306::b-10..b-19 (exclusions subtracted before $7,000 cap)
-  // irs-1040sh-inst-2025::sec::line-15::b01
+  // § 3306(b)(1) ($7,000 wage base + successor employer predecessor wages)
+  // and § 3306(b)(10)-(19) (excluded remuneration subtracted before $7,000 cap)
   function Clause_3306_b1_EmployeeFutaWages(e: HouseholdEmployee): Dollars {
     if Clause_3306_IsFutaEligibleEmployee(e) then
       var netWages := Pos(e.cashWages - Pos(e.futaExcludedRemuneration));
@@ -591,7 +594,12 @@ module IRC_3121_3510_HouseholdTax {
     else line8
   }
 
-  // usc-26-2025::sec::s3510::b (domestic service taxes treated as ch. 2 for § 6654
+  // Schedule H Line 27 / Part IV: standalone filing required only if mustFile and not filing 1040/1040-SS/1041
+  function Clause_Line27_RequiresStandalonePartIV(mustFile: bool, dest: ReturnDestination): bool {
+    mustFile && dest == Standalone_PartIV
+  }
+
+  // § 3510(b)(2) (domestic service taxes treated as ch. 2 for § 6654
   // unless employer has no § 31 withholding credit AND no § 6654 penalty otherwise)
   predicate Clause_3510_b2_ExemptFromEstimatedTaxPenalty(f: Facts) {
     !f.hasSec31WageWithholdingCredit && !f.wouldIncurSec6654PenaltyOtherwise
@@ -602,7 +610,7 @@ module IRC_3121_3510_HouseholdTax {
     var lineA := Clause_LineA_FicaTrigger(f.employees, p.ficaThreshold);
     var lineB := Clause_LineB_FitTrigger(f.employees);
     var lineC := Clause_3306_c2_FutaQuarterlyTrigger(
-                   f.quarterMaxCashWages2024, f.quarterMaxCashWages2025);
+                   f.quarterMaxCashWages2024, f.quarterMaxCashWages2025, p.futaQuarterlyReading);
     var mustFile := Clause_Header_MustFileScheduleH(lineA, lineB, lineC);
     var lineCOnly := !lineA && !lineB && lineC;
 
@@ -640,6 +648,8 @@ module IRC_3121_3510_HouseholdTax {
     var line25 := if line9 then Clause_Line25_PartIIIPartITax(lineCOnly, line8) else 0;
     var line26 := if line9 then Clause_Line26_TotalHouseholdTax(futaTax, line25) else 0;
     var reported := Clause_Line27_ReportedTax(mustFile, line9, line8, line26);
+    var standalone := Clause_Line27_RequiresStandalonePartIV(mustFile, f.destination);
+    var estExempt := Clause_3510_b2_ExemptFromEstimatedTaxPenalty(f);
 
     ReturnSnapshot(
       mustFileScheduleH := mustFile,
@@ -668,7 +678,9 @@ module IRC_3121_3510_HouseholdTax {
       line24_SectionBFutaTax := line24,
       line25_PartIIIPartITax := line25,
       line26_TotalHouseholdTax := line26,
-      reportedTaxToParentForm := reported
+      reportedTaxToParentForm := reported,
+      requiresStandalonePartIV := standalone,
+      exemptFromEstimatedTaxPenalty := estExempt
     )
   }
 
@@ -704,7 +716,9 @@ module IRC_3121_3510_HouseholdTax {
     r.line24_SectionBFutaTax == e.line24_SectionBFutaTax &&
     r.line25_PartIIIPartITax == e.line25_PartIIIPartITax &&
     r.line26_TotalHouseholdTax == e.line26_TotalHouseholdTax &&
-    r.reportedTaxToParentForm == e.reportedTaxToParentForm
+    r.reportedTaxToParentForm == e.reportedTaxToParentForm &&
+    r.requiresStandalonePartIV == e.requiresStandalonePartIV &&
+    r.exemptFromEstimatedTaxPenalty == e.exemptFromEstimatedTaxPenalty
   }
 
   // ===========================================================================
@@ -770,7 +784,9 @@ module IRC_3121_3510_HouseholdTax {
     CheckEq("ScheduleH.Line24", "Section B FUTA tax mismatch (Line 21 - Line 23)", e.line24_SectionBFutaTax, r.line24_SectionBFutaTax) +
     CheckEq("ScheduleH.Line25", "Part III carry-in from Line 8 mismatch", e.line25_PartIIIPartITax, r.line25_PartIIIPartITax) +
     CheckEq("ScheduleH.Line26", "Total household employment taxes mismatch", e.line26_TotalHouseholdTax, r.line26_TotalHouseholdTax) +
-    CheckEq("ScheduleH.Line27.Reported", "Amount flowing to Schedule 2 / parent return mismatch", e.reportedTaxToParentForm, r.reportedTaxToParentForm)
+    CheckEq("ScheduleH.Line27.Reported", "Amount flowing to Schedule 2 / parent return mismatch", e.reportedTaxToParentForm, r.reportedTaxToParentForm) +
+    CheckBoolEq("ScheduleH.Line27.StandalonePartIV", "Standalone Schedule H Part IV filing requirement mismatch", e.requiresStandalonePartIV, r.requiresStandalonePartIV) +
+    CheckBoolEq("IRC3510.b.2.EstimatedTaxExempt", "§ 3510(b)(2) estimated tax penalty exemption mismatch", e.exemptFromEstimatedTaxPenalty, r.exemptFromEstimatedTaxPenalty)
   }
 
   function Check_HouseholdTax_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
@@ -1128,10 +1144,15 @@ module IRC_3121_3510_HouseholdTax {
     assert RoundRatio(620000 * k, 10000) == 62 * k;
   }
 
-  // 7.11 § 3510(b)(2) Estimated Tax Penalty Exception & Conflict Record Integrity
+  // 7.11 § 3510(b)(2) Estimated Tax Penalty Exception, Quarterly Reading Divergence & Conflict Record Integrity
   lemma EstimatedTaxExceptionRequiresBothConditions(f: Facts)
     ensures Clause_3510_b2_ExemptFromEstimatedTaxPenalty(f) <==>
       (!f.hasSec31WageWithholdingCredit && !f.wouldIncurSec6654PenaltyOtherwise)
+  {}
+
+  lemma FutaQuarterlyReadingDivergesWhenOnlyOneYearMeets1000()
+    ensures Clause_3306_c2_FutaQuarterlyTrigger(0, 1000, AnyQuarterAtLeast1000) == true
+    ensures Clause_3306_c2_FutaQuarterlyTrigger(0, 1000, AllQuartersAtLeast1000) == false
   {}
 
   lemma ConflictRecordsUniqueAndNonEmpty()
@@ -1140,4 +1161,379 @@ module IRC_3121_3510_HouseholdTax {
       (forall i :: 0 <= i < |cs| ==> |cs[i].id| > 0 && |cs[i].chosenSource| > 0) &&
       (forall i, j :: 0 <= i < j < |cs| ==> cs[i].id != cs[j].id)
   {}
+
+  // ===========================================================================
+  // 8. Statutory Subdivision Coverage Manifest (§§ 3121, 3306, 3510)
+  // ===========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_LineA_IsFicaEligibleEmployee", [
+        IrsSourceIds.USC_s3121__b_3_A, IrsSourceIds.USC_s3121__b_3_B,
+        IrsSourceIds.USC_s3121__b_3_B_i, IrsSourceIds.USC_s3121__b_3_B_ii, IrsSourceIds.USC_s3121__b_3_B_iii,
+        IrsSourceIds.USC_s3121__b_21,
+        IrsSourceIds.CORPUS_irs_1040sh_inst_2025__specific_instructions__b02
+      ]),
+      ClauseCitation("Clause_LineA_MeetsFicaThreshold", [
+        IrsSourceIds.USC_s3121__a_7, IrsSourceIds.USC_s3121__i_1, IrsSourceIds.USC_s3121__x,
+        IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_header__b01,
+        IrsSourceIds.CORPUS_irs_1040sh_inst_2025__part_i__b03
+      ]),
+      ClauseCitation("Clause_LineA_FicaTrigger", [IrsSourceIds.USC_s3121__x, IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_header__b01]),
+      ClauseCitation("Clause_LineB_FitTrigger", [IrsSourceIds.USC_s3510__c, IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_header__b01]),
+      ClauseCitation("Clause_Line1_EmployeeSsWages", [IrsSourceIds.USC_s3121__a, IrsSourceIds.USC_s3121__a_1, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_1__b01]),
+      ClauseCitation("Clause_Line1_TotalSsWages", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_1__b01]),
+      ClauseCitation("Clause_Line2_SsTax", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_2__b01]),
+      ClauseCitation("Clause_Line3_EmployeeMedicareWages", [IrsSourceIds.USC_s3121__a, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_3__b01]),
+      ClauseCitation("Clause_Line3_TotalMedicareWages", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_3__b01]),
+      ClauseCitation("Clause_Line4_MedicareTax", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_4__b01]),
+      ClauseCitation("Clause_Line5_EmployeeAddlMedicareWages", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__part_i__b02]),
+      ClauseCitation("Clause_Line5_TotalAddlMedicareWages", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_Line6_AddlMedicareTax", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__part_i__b02]),
+      ClauseCitation("Clause_Line7_TotalFitWithheld", [IrsSourceIds.USC_s3510__c, IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_Line8_TotalPartITax", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_8__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__state_disability_payments__b01]),
+      ClauseCitation("Clause_3306_IsFutaEligibleEmployee", [
+        IrsSourceIds.USC_s3306__c_5, IrsSourceIds.USC_s3306__c_20, IrsSourceIds.USC_s3306__c_21,
+        IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_header__b02,
+        IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_15__b01
+      ]),
+      ClauseCitation("Clause_3306_c2_FutaQuarterlyTrigger", [
+        IrsSourceIds.USC_s3306__a_3, IrsSourceIds.USC_s3306__a_4, IrsSourceIds.USC_s3306__c_2,
+        IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_header__b01,
+        IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_9__b02
+      ]),
+      ClauseCitation("Clause_Header_MustFileScheduleH", [IrsSourceIds.USC_s3510__a, IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_header__b01]),
+      ClauseCitation("Clause_3306_b1_EmployeeFutaWages", [
+        IrsSourceIds.USC_s3306__b, IrsSourceIds.USC_s3306__b_1, IrsSourceIds.USC_s3306__b_1_p2,
+        IrsSourceIds.USC_s3306__b_10, IrsSourceIds.USC_s3306__b_11, IrsSourceIds.USC_s3306__b_12,
+        IrsSourceIds.USC_s3306__b_13, IrsSourceIds.USC_s3306__b_14, IrsSourceIds.USC_s3306__b_15,
+        IrsSourceIds.USC_s3306__b_16, IrsSourceIds.USC_s3306__b_17, IrsSourceIds.USC_s3306__b_18,
+        IrsSourceIds.USC_s3306__b_19,
+        IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_15__b01
+      ]),
+      ClauseCitation("Clause_Line15_TotalFutaWages", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_15__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_20__b01]),
+      ClauseCitation("Clause_WS2_CreditReductionRateBp", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__worksheet_1_credit_for_late_contributions__b04]),
+      ClauseCitation("Clause_WS2_AnyCreditReductionState", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__worksheet_1_credit_for_late_contributions__b04]),
+      ClauseCitation("Clause_PartII_UseSectionA", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__lines_10_through_12__b01]),
+      ClauseCitation("Clause_Line16_SectionAFutaTax", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_16__b01]),
+      ClauseCitation("Clause_Line17_ColE", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_Line17_ColF", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_Line17_ColG", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_Line19_TotalStateCreditBase", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_ii__b02, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_19__b01]),
+      ClauseCitation("Clause_Line21_GrossFutaTax", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_21__b01]),
+      ClauseCitation("Clause_Line22_MaxStateCredit", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_22__b01]),
+      ClauseCitation("Clause_WS1_Line8_LateAdjustedCredit", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__worksheet_1_credit_for_late_contributions__b01]),
+      ClauseCitation("Clause_WS2_RowCreditReduction", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__worksheet_1_credit_for_late_contributions__b03, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__worksheet_1_credit_for_late_contributions__b04]),
+      ClauseCitation("Clause_WS2_Line4_TotalCreditReduction", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__worksheet_1_credit_for_late_contributions__b04]),
+      ClauseCitation("Clause_Line23_AllowableStateCredit", [IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_23__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__worksheet_1_credit_for_late_contributions__b02]),
+      ClauseCitation("Clause_Line24_SectionBFutaTax", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_Line25_PartIIIPartITax", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_25__b01]),
+      ClauseCitation("Clause_Line26_TotalHouseholdTax", [IrsSourceIds.CORPUS_irs_1040sh_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_26__b01]),
+      ClauseCitation("Clause_Line27_ReportedTax", [IrsSourceIds.USC_s3510__a, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_27__b01]),
+      ClauseCitation("Clause_Line27_RequiresStandalonePartIV", [IrsSourceIds.USC_s3510__a, IrsSourceIds.CORPUS_irs_1040sh_inst_2025__line_27__b01]),
+      ClauseCitation("Clause_3510_b2_ExemptFromEstimatedTaxPenalty", [IrsSourceIds.USC_s3510__b])
+    ]
+  }
+
+  function OutOfScopeBlocks(): seq<OutOfScopeBlock> {
+    [
+      // IRC § 3510 out-of-scope subdivisions
+      OutOfScopeBlock(IrsSourceIds.USC_s3510__d, "Exception for employers liable for non-domestic employment taxes is a filing-channel election (Form 941 vs Schedule H) outside Schedule H arithmetic."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3510__e, "General Treasury regulatory authority under § 3510(e) contains no self-executing Schedule H formula."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3510__f, "Federal-state collection agreements for state unemployment taxes are administrative agency arrangements outside Schedule H."),
+      // IRC § 3121 out-of-scope subdivisions (general FICA definitions outside household Schedule H)
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_1_p2, "Successor-employer FICA wage base carryover is a general business payroll rule outside individual household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_2, "Employer health/disability/life plan exclusions are general FICA wage exclusions determined upstream of cash wages."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_3, "IRC § 3121(a)(3) was repealed by P.L. 98-21 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_4, "Sickness or accident disability payments after 6 months are excluded upstream before cash wage intake."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5, "Retirement plan wage exclusion heading applies to qualified employer plans outside Schedule H cash wages."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5_A, "Section 401(a) trust payment exclusion is a general payroll fringe-benefit rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5_B, "Section 403(a) annuity plan exclusion is a general payroll fringe-benefit rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5_C, "SEP (§ 408(k)) contribution exclusion is a general payroll fringe-benefit rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5_D, "Section 403(b) annuity exclusion is a tax-exempt employer payroll rule outside household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5_E, "Exempt governmental deferred compensation exclusion applies to government employers, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5_F, "Supplemental pension benefit exclusion is a corporate pension payroll rule outside household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5_G, "Section 125 cafeteria plan exclusion is an employer benefit-plan rule outside Schedule H cash wages."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5_H, "SIMPLE IRA (§ 408(p)) employer contribution exclusion is a payroll benefit rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_5_I, "Section 457(e)(11) length-of-service award exclusion applies to volunteer organizations, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_6, "Employer-paid employee FICA on domestic service is included in cash wages upstream per Schedule H instructions."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_8, "Agricultural labor non-cash wage and cash threshold rules apply to Form 943 farm employers, not Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_9, "IRC § 3121(a)(9) was repealed by P.L. 98-21 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_10, "Home-worker remuneration threshold applies to industrial home workers, not domestic household employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_11, "Qualified moving expense reimbursement exclusion is a general payroll rule outside household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_12, "Tip remuneration thresholds apply to tipped hospitality workers, not household employees on Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_13, "Death/disability retirement plan termination payments are general payroll exclusions outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_14, "Survivor/estate payments after calendar year of death are general payroll exclusions outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_15, "Disabled former employee payments under SS disability are general payroll exclusions outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_16, "Tax-exempt organization $100 threshold applies to § 501(a) organizations, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_17, "IRC § 3121(a)(17) was repealed by P.L. 113-295 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_18, "Educational/dependent care assistance exclusions are general fringe-benefit rules outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_19, "Section 119 meals and lodging non-cash exclusion is excluded upstream because Schedule H taxes cash wages only."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_20, "Section 132 qualified fringe-benefit exclusions are excluded upstream before household cash wages."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_21, "Indian tribe fishing-rights remuneration exclusion applies to tribal fisheries, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_22, "Statutory stock option (ISO/ESPP) wage exclusion applies to corporate equity plans, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_23, "Qualified military/benefit exclusions under § 134/§ 139B apply to specialized non-household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__a_cont, "Chapter 24 income tax withholding decoupling rule is a general statutory construction rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b, "General employment territorial definition is determined upstream when classifying household employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_1, "Foreign H-2A agricultural worker exclusion applies to farm employers, not household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_2, "Student domestic service in college clubs/fraternities is non-private-home service outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_4, "Foreign vessel/aircraft crew exclusion applies to maritime/aviation employers, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5, "Federal government employee FICA coverage rules apply to federal agencies, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_A, "Pre-1984 federal employment coverage exclusion applies only to federal agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_B, "Continuous federal employment transition heading applies only to federal civil service employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_B_i, "Continuous federal service lookback rules apply only to federal civil service employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_B_i_I, "Federal military-service return transition rule applies only to federal civil service employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_B_i_II, "Federal international-organization transfer rule applies only to federal civil service employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_B_i_III, "Federal temporary legislative/judicial transfer rule applies only to federal civil service employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_B_i_IV, "Federal Indian-tribe transfer transition rule applies only to federal civil service employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_B_i_V, "Federal reemployment rights transition rule applies only to federal civil service employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_B_ii, "Civil Service Retirement System annuitant exclusion applies only to federal agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_C, "President and Vice President FICA coverage applies only to federal executive officers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_D, "Executive Schedule federal appointee FICA coverage applies only to federal agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_E, "Federal judicial officer FICA coverage applies only to the federal judiciary."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_F, "Members of Congress FICA coverage applies only to the federal legislature."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_G, "Legislative branch federal employee FICA coverage heading applies only to Congress."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_G_cont, "Legislative branch CSRS continuity definition applies only to federal legislative employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_G_i, "Legislative branch non-CSRS employee coverage applies only to Congress."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_G_ii, "Legislative branch post-1983 lump-sum refund rule applies only to Congress."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_G_iii, "Legislative branch cessation of CSRS coverage rule applies only to Congress."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_H, "FERS election federal employee coverage rule applies only to federal agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_5_cont, "Federal employment continuation proviso applies only to federal government employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_6, "Federal instrumentality and military/inmate service exclusion applies only to federal agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7, "State and local government employment exclusion applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_A, "State/local covered transportation service applies only to municipal transit agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_B, "Guam and American Samoa government employment applies only to territorial governments."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_C, "District of Columbia government employment applies only to DC public agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_D, "Guam temporary resident government employment applies only to territorial agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_E, "Section 218 Social Security Act agreement coverage applies only to state/local governments."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_F, "State/local employee without public retirement system coverage applies only to public employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_F_cont, "State/local retirement system continuation definition applies only to public employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_F_i, "State/local unemployment relief worker exclusion applies only to public employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_F_ii, "State/local hospital patient or inmate exclusion applies only to public institutions."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_F_iii, "State/local emergency temporary worker exclusion applies only to public agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_F_iv, "State/local election worker threshold exclusion applies only to public election authorities."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_7_F_v, "State/local fee-basis public official exclusion applies only to public agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_8, "Minister and religious order service exclusion applies to religious organizations, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_9, "Railroad Retirement Act employee exclusion applies to railroad employers, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_10, "Student/school and § 501(c)(3) hospital student exclusion applies to educational/medical institutions."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_11, "Foreign government employee exclusion applies to foreign embassies/governments, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_12, "Foreign government instrumentality exclusion applies to foreign public entities, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_13, "Student nurse and medical intern exclusion applies to hospitals, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_14, "Under-18 newspaper delivery exclusion applies to publishers/distributors, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_15, "International organization employee exclusion applies to international agencies, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_16, "Share-farming arrangement exclusion applies to agricultural landowners, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_17, "IRC § 3121(b)(17) was repealed by P.L. 113-295 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_18, "Guam temporary Philippine resident exclusion applies to Guam labor contracts, not household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_19, "Nonresident alien F/J/M/Q visa student/exchange exclusion is determined upstream during employee intake."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_20, "Fishing boat crew share-of-catch exclusion applies to commercial fishing vessels, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_20_A, "Fishing boat no-cash-remuneration condition applies only to commercial fishing crews."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_20_B, "Fishing boat catch-share condition applies only to commercial fishing crews."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_20_C, "Fishing boat catch-dependence condition applies only to commercial fishing crews."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_20_cont, "Fishing boat under-10 crew size limit applies only to commercial fishing vessels."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_22, "Indian tribal council member exclusion applies only to tribal governments."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__b_cont, "Fishing boat crew-size averaging rule applies only to § 3121(b)(20) commercial fishing."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__c, "Half-or-more pay-period included/excluded service rule is a payroll classification rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d, "Statutory employee definition heading is determined upstream before populating HouseholdEmployee."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d_1, "Corporate officer employee status applies to corporations, not individual household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d_2, "Common-law employee classification is determined upstream by Cade/Canon intake before Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d_3, "Statutory non-common-law employee categories apply to commercial trades, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d_3_A, "Agent-driver and commission-driver statutory employee category is outside household employment."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d_3_B, "Full-time life insurance salesman statutory employee category is outside household employment."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d_3_C, "Industrial home-worker statutory employee category is outside household employment."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d_3_D, "Traveling or city salesman statutory employee category is outside household employment."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d_3_cont, "Substantially-all-personal-services proviso applies only to § 3121(d)(3) statutory employees."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__d_4, "Section 218 state/local agreement employee status applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__e, "Geographic definitions of State, United States, and citizen are foundational FICA definitions."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__f, "American vessel and aircraft definition applies only to maritime and aviation employment."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__g, "Agricultural labor definition heading applies to farm employers (Form 943), not Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__g_1, "Farm cultivation and livestock labor definition applies to Form 943 farm employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__g_2, "Farm operation and maintenance labor definition applies to Form 943 farm employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__g_3, "Agricultural commodity production/harvesting definition applies to Form 943 farm employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__g_4_A, "Farm operator processing and packing labor definition applies to Form 943 farm employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__g_4_B, "Farm cooperative group processing labor definition applies to Form 943 farm employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__g_4_C, "Commercial canning/freezing exclusion applies to agricultural labor under § 3121(g)(4)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__g_5, "Domestic service on a farm operated for profit is classified upstream as household service under § 3510(c)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__g_cont, "Definition of farm applies only to § 3121(g) agricultural labor."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__h, "American employer definition applies to extraterritorial business employment, not household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__i_2, "Uniformed services basic pay wage rule applies to military payroll, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__i_3, "Peace Corps volunteer wage computation applies to federal Peace Corps payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__i_4, "Religious order member wage computation applies to electing religious orders under § 3121(r)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__i_5, "Retired federal justices and judges wage computation applies to federal judicial payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j, "Covered transportation service heading applies only to municipal transit systems."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_1, "Existing municipal transit system FICA coverage applies only to public transit employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_2, "Municipal transit system without general retirement system applies only to public transit employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_2_A, "Transit acquisition from private ownership condition applies only to public transit employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_2_B, "Transit general retirement system condition applies only to public transit employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_2_C, "Transit employee transfer condition applies only to public transit employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_2_D, "Transit prior covered service condition applies only to public transit employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_2_cont, "Transit post-1950 acquisition proviso applies only to public transit employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_2_cont2, "Transit employee coverage operative clause applies only to public transit employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_3, "Post-1950 acquired municipal transit systems apply only to public transit employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_4, "Definitions for municipal transit systems apply only within § 3121(j)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_4_A, "General retirement system definition applies only to § 3121(j) public transit systems."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_4_B, "Acquired transit system definition applies only to § 3121(j) public transit systems."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__j_4_C, "Political subdivision instrumentality definition applies only to § 3121(j) public transit systems."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__k, "IRC § 3121(k) was repealed by P.L. 98-21 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_1, "Foreign affiliate FICA coverage agreements apply only to multinational American employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_1_A, "Foreign affiliate agreement payment term applies only to § 3121(l) corporate agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_1_B, "Foreign affiliate agreement compliance term applies only to § 3121(l) corporate agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_1_p2, "Foreign affiliate agreement citizen/resident scope applies only to § 3121(l) corporate agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_2, "Foreign affiliate agreement effective period applies only to § 3121(l) corporate agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_3, "Foreign affiliate agreement non-termination rule applies only to § 3121(l) corporate agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_4, "Trust fund deposit accounting applies only to § 3121(l) foreign affiliate agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_5, "Overpayment/underpayment adjustments apply only to § 3121(l) foreign affiliate agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_6, "Foreign affiliate definition applies only to § 3121(l) multinational employer agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_7, "Separate entity treatment applies only to § 3121(l) multinational employer agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__l_8, "Regulatory authority under § 3121(l)(8) applies only to foreign affiliate agreements."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__m, "Uniformed services employment rule applies only to U.S. military payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__n, "Member of a uniformed service definition heading applies only to military payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__n_1, "Retired military member inclusion applies only to military payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__n_2, "Fleet Reserve member inclusion applies only to military payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__n_3, "Military academy cadet/midshipman inclusion applies only to military payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__n_4, "ROTC member inclusion applies only to military payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__n_5, "En-route inductee inclusion applies only to military payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__n_cont, "Coast Guard Reserve temporary member exclusion applies only to military payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__o, "Agricultural crew leader employer attribution applies to farm labor, not household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__p, "Peace Corps volunteer service definition applies only to federal Peace Corps payroll."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__q, "Tipped-employee employer/employee FICA timing rule applies to commercial tipped industries."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__r_1, "Religious order coverage election applies only to religious orders, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__r_1_A, "Religious order irrevocable election condition applies only to religious orders."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__r_1_B, "Religious order member-wide coverage condition applies only to religious orders."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__r_1_C, "Religious order duty-service condition applies only to religious orders."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__r_1_D, "Religious order member wage computation condition applies only to religious orders."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__r_2, "Religious order member definition applies only within § 3121(r)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__r_3_A, "Religious order election effective date applies only within § 3121(r)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__r_3_B, "Religious order retroactive election period applies only within § 3121(r)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__r_4, "IRC § 3121(r)(4) was repealed by P.L. 98-21 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__s, "Common paymaster rule for related corporations applies only to corporate groups."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__t, "IRC § 3121(t) was repealed by P.L. 100-203 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_1, "Hospital insurance tax on federal employment applies only to federal agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2, "Hospital insurance tax on state/local employment applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_A, "State/local Medicare coverage general rule applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B, "State/local Medicare coverage exceptions heading applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B_cont, "State/local terms definition for Medicare coverage applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B_i, "Section 218 agreement Medicare coverage exception applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B_ii, "State/local excluded service list for Medicare applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B_ii_I, "State/local unemployment relief worker Medicare exclusion applies only to public employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B_ii_II, "State/local patient/inmate Medicare exclusion applies only to public institutions."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B_ii_III, "State/local emergency worker Medicare exclusion applies only to public agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B_ii_IV, "State/local student-trainee Medicare exclusion applies only to public hospitals."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B_ii_V, "State/local election worker Medicare exclusion applies only to public agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_B_ii_VI, "State/local fee-basis official Medicare exclusion applies only to public agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_C, "Pre-April 1986 continuous state/local employment Medicare exception applies only to public employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_2_D, "State/local agency instrumentality rule applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__u_3, "Medicare qualified government employment definition applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__v_1, "Cash-or-deferred 401(k)/403(b) FICA inclusion applies to commercial retirement plans, not Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__v_2, "Nonqualified deferred compensation FICA timing rule applies to executive plans, not Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__v_3, "Exempt governmental deferred compensation definition applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__w_1, "Church/QCCO FICA exemption election applies only to churches, not household employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__w_2, "Church exemption election timing applies only to § 3121(w) church elections."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__w_3, "Church and QCCO definitions apply only within § 3121(w)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__y, "International organization transferred federal employee rule applies only to federal transfers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__z_1, "Foreign contractor under U.S. government contract FICA rule applies to defense/federal contractors."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__z_2, "Domestically controlled group definition applies only to § 3121(z) federal contractors."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__z_3, "Common parent joint liability applies only to § 3121(z) federal contractors."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__z_4, "Totalization agreement double-taxation relief applies only to § 3121(z) foreign contractors."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3121__z_5, "Cross-reference in § 3121(z)(5) contains no Schedule H household employment formula."),
+      // IRC § 3306 out-of-scope subdivisions (non-household FUTA provisions)
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__a, "FUTA employer definition heading is specialized to household employers via § 3306(a)(3)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__a_1, "General commercial employer $1,500/20-week FUTA trigger applies to Form 940, not household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__a_2, "Agricultural employer $20,000/10-worker FUTA trigger applies to Form 940 farm employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_2, "Employer health/disability/life plan FUTA exclusions are determined upstream of cash wages."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_3, "IRC § 3306(b)(3) was repealed by P.L. 98-21 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_4, "Sickness or accident disability payments after 6 months are excluded via futaExcludedRemuneration."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_5, "Retirement plan FUTA exclusion heading applies to employer benefit plans outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_5_A, "Section 401(a) trust FUTA exclusion is a general benefit-plan rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_5_B, "Section 403(a) annuity FUTA exclusion is a general benefit-plan rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_5_C, "SEP (§ 408(k)) FUTA exclusion is a general benefit-plan rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_5_D, "Section 403(b) annuity FUTA exclusion is a tax-exempt employer rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_5_E, "Exempt governmental deferred compensation FUTA exclusion applies only to public employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_5_F, "Supplemental pension benefit FUTA exclusion applies to corporate pension plans."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_5_G, "Section 125 cafeteria plan FUTA exclusion is an employer benefit-plan rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_5_H, "SIMPLE IRA (§ 408(p)) FUTA exclusion is a commercial payroll benefit rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_6, "Employer payment of employee FICA without deduction is handled upstream before Schedule H cash wages."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_7, "Non-cash remuneration exclusion for non-business service is satisfied because Schedule H tracks cash wages."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_8, "IRC § 3306(b)(8) was repealed by P.L. 98-21 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_9, "Qualified moving expense reimbursement FUTA exclusion is reflected via futaExcludedRemuneration."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_20, "Qualified military/benefit FUTA exclusions are reflected via futaExcludedRemuneration."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__b_cont, "Chapter 24 withholding decoupling rule is a general statutory construction rule outside Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c, "General FUTA employment territorial definition is applied upstream during employee intake."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_1, "Agricultural labor FUTA rules apply to Form 940 farm employers, not household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_3, "Casual non-business non-domestic service exclusion does not govern domestic household service."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_4, "Foreign vessel/aircraft crew FUTA exclusion applies to maritime/aviation employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_6, "Federal government employee FUTA exclusion applies only to federal agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_7, "State/local government employee FUTA exclusion applies only to public-sector employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_8, "Section 501(c)(3) charity employee FUTA exclusion applies only to tax-exempt organizations."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_9, "Railroad Unemployment Insurance Act exclusion applies only to railroad employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_10_A, "Tax-exempt organization $50/quarter FUTA exclusion applies only to § 501(a) organizations."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_10_B, "Enrolled student at school/college FUTA exclusion applies only to educational institutions."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_10_C, "Work-study student FUTA exclusion applies only to educational institution programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_10_D, "Hospital patient employee FUTA exclusion applies only to hospitals."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_11, "Foreign government employee FUTA exclusion applies only to foreign governments."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_12, "Foreign government instrumentality FUTA exclusion applies only to foreign public entities."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_13, "Student nurse and intern FUTA exclusion applies only to hospitals."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_14, "Commission-only insurance agent FUTA exclusion applies only to insurance agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_15, "Under-18 newspaper delivery FUTA exclusion applies only to publishers/distributors."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_16, "International organization FUTA exclusion applies only to international agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_17, "Small fishing vessel crew FUTA exclusion applies only to commercial fishing vessels."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_18, "Fishing boat crew share-of-catch FUTA exclusion applies only to commercial fishing vessels."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__c_19, "Nonresident alien F/J/M/Q visa student/exchange FUTA exclusion is flagged via isFutaExemptService."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__d, "Half-or-more pay-period FUTA included/excluded service rule is a payroll classification rule."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__e, "State agency definition is a foundational unemployment administration definition."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__f, "Unemployment fund definition heading governs state trust fund administration, not Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__f_1, "State unemployment fund employee-payment withdrawal rule governs state UI agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__f_2, "State unemployment fund SSA § 903 withdrawal rule governs state UI agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__f_3, "State unemployment fund health-insurance deduction rule governs state UI agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__f_4, "State unemployment fund overpayment-offset rule governs state UI agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__f_5, "State unemployment fund short-time compensation withdrawal rule governs state UI agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__f_6, "State unemployment fund self-employment assistance withdrawal rule governs state UI agencies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__g, "Contributions definition is applied upstream when reporting timely/late state UI payments."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__h, "Compensation (UI benefit) definition governs state benefit payments, not employer FUTA tax."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__i, "FUTA employee cross-reference to § 3121(d) is resolved upstream during employee intake."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__j, "Geographic definitions of State, United States, and American employer are foundational definitions."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__k, "Agricultural labor FUTA cross-reference applies only to Form 940 farm employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__l, "IRC § 3306(l) was repealed in 1954 and has no operative effect in tax year 2025."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__m, "American vessel and aircraft definition applies only to maritime/aviation employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__n, "U.S. general-agent vessel FUTA rule applies only to Maritime Administration vessels."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__n_1, "U.S. owned/bareboat chartered vessel condition applies only to § 3306(n) vessels."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__n_2, "Maritime Administration general-agent condition applies only to § 3306(n) vessels."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__n_cont, "General-agent employer attribution clause applies only to § 3306(n) vessels."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__o_1, "Agricultural crew leader FUTA attribution applies only to farm labor."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__o_2, "Other agricultural crew leader FUTA attribution applies only to farm labor."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__o_3, "Agricultural crew leader definition applies only within § 3306(o)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__p, "Common paymaster FUTA rule applies only to related corporate groups."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__q, "Full-time student definition applies only to § 3306(c)(20) organized-camp exemption."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__r_1, "Cash-or-deferred 401(k)/403(b) FUTA inclusion applies to commercial retirement plans."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__r_2, "Nonqualified deferred compensation FUTA timing rule applies to corporate executive plans."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__s, "Tipped-employee FUTA inclusion applies to commercial tipped industries, not household Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__t, "Self-employment assistance program definition governs state UI programs, not Schedule H."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__t_1, "Self-employment assistance eligibility rule governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__t_2, "Self-employment assistance allowance payment rule governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__t_3, "Self-employment assistance activity condition governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__t_4, "Self-employment assistance 5% cap governs state UI program administration."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__t_5, "Self-employment assistance cost-neutrality rule governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__t_6, "Self-employment assistance Secretary of Labor requirements govern state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__u, "Indian tribe FUTA definition applies only to tribal government employers."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v, "Short-time compensation program definition governs state UI work-sharing programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_1, "Short-time compensation voluntary participation condition governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_2, "Short-time compensation hours-reduction condition governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_3, "Short-time compensation 10%-60% workweek reduction band governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_4, "Short-time compensation pro-rata benefit formula governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_5, "Short-time compensation work-availability rule governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_6, "Short-time compensation job-training permission governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_7, "Short-time compensation fringe-benefit certification governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_8, "Short-time compensation written-plan requirement governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_9, "Short-time compensation statutory-consistency requirement governs state UI programs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s3306__v_10, "Short-time compensation Secretary of Labor approval governs state UI programs.")
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      "IRC_3121_3510_HouseholdTax",
+      [IrsSourceIds.SEC_USC_s3121, IrsSourceIds.SEC_USC_s3306, IrsSourceIds.SEC_USC_s3510],
+      ClauseCitations(),
+      OutOfScopeBlocks()
+    )
+  }
 }

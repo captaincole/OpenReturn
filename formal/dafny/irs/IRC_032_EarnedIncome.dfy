@@ -10,9 +10,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_032_EarnedIncome {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // 2025 Statutory & Inflation-Adjusted Constants
@@ -101,8 +103,8 @@ module IRC_032_EarnedIncome {
     id             := "32-TABLE-1",
     chosen         := Irs50DollarTable,
     rejected       := ExactStatutoryFormula,
-    chosenSource   := "irs-1040-inst-2025::sec::line-9",
-    rejectedSource := "usc-26-2025::sec::s32::a",
+    chosenSource   := IrsSourceIds.CORPUS_irs_1040_inst_2025__line_9__b11,
+    rejectedSource := IrsSourceIds.USC_s32__a,
     reason         := "IRC 32(f)(1) delegates EIC computation to $50-bracket midpoint tables prescribed by the Secretary (Form 1040 Instructions EIC Table)."
   )
 
@@ -303,7 +305,9 @@ module IRC_032_EarnedIncome {
     agi: Dollars,
     status: FilingStatus,
     children: nat
-  ): Dollars {
+  ): Dollars
+    ensures Clause_32_a_2_Limitation(earnedIncome, agi, status, children) >= 0
+  {
     var maxCredit := Clause_32_b_MaxCredit(children);
     var reduction := Clause_32_a_2_PhaseoutReduction(earnedIncome, agi, status, children);
     Pos(maxCredit - reduction)
@@ -326,12 +330,21 @@ module IRC_032_EarnedIncome {
     if amount <= 0 then 0 else FloorDiv(amount, 50) * 50 + 25
   }
 
-  // Complete statutory IRC § 32 credit under continuous § 32(a) formula
-  function Clause_32_Credit(f: Facts): Dollars {
-    if Clause_32_IsEligible(f) then Clause_32_a_RawCredit(f) else 0
+  // Helper: single IRS EIC Table lookup at $50-bracket midpoint.
+  function TableLookupCredit(amount: Dollars, status: FilingStatus, children: nat): Dollars {
+    var mid := Clause_32_f_TableMidpoint(amount);
+    Min(
+      Clause_32_a_1_PhaseIn(mid, children),
+      Clause_32_a_2_Limitation(mid, mid, status, children)
+    )
   }
 
-  // Complete IRC § 32 credit under Policy (continuous § 32(a) or § 32(f) IRS table)
+  // Complete IRC § 32 credit under active default policy (ACTIVE_EIC_TABLE_RULE.chosen == Irs50DollarTable).
+  function Clause_32_Credit(f: Facts): Dollars {
+    Clause_32_CreditWithPolicy(f, DEFAULT_POLICY_IRS_TABLE)
+  }
+
+  // Complete IRC § 32 credit under Policy (active § 32(f) IRS table or continuous § 32(a) formula)
   function Clause_32_CreditWithPolicy(f: Facts, p: Policy): Dollars {
     if !Clause_32_IsEligible(f) then
       0
@@ -339,16 +352,8 @@ module IRC_032_EarnedIncome {
       case ExactStatutoryFormula =>
         Clause_32_a_RawCredit(f)
       case Irs50DollarTable =>
-        var eiMid := Clause_32_f_TableMidpoint(f.earnedIncome);
-        var agiMid := Clause_32_f_TableMidpoint(f.agi);
-        var eiCredit := Min(
-          Clause_32_a_1_PhaseIn(eiMid, f.qualifyingChildren),
-          Clause_32_a_2_Limitation(eiMid, eiMid, f.filingStatus, f.qualifyingChildren)
-        );
-        var agiCredit := Min(
-          Clause_32_a_1_PhaseIn(agiMid, f.qualifyingChildren),
-          Clause_32_a_2_Limitation(agiMid, agiMid, f.filingStatus, f.qualifyingChildren)
-        );
+        var eiCredit := TableLookupCredit(f.earnedIncome, f.filingStatus, f.qualifyingChildren);
+        var agiCredit := TableLookupCredit(f.agi, f.filingStatus, f.qualifyingChildren);
         if f.agi >= Clause_32_b_2_PhaseoutStart(f.filingStatus, f.qualifyingChildren) then
           Min(eiCredit, agiCredit)
         else
@@ -370,12 +375,14 @@ module IRC_032_EarnedIncome {
 
   function Check_IRC_032(f: Facts, ret: ReturnSnapshot): seq<ClauseViolation>
     ensures |Check_IRC_032(f, ret)| == 0 ==> ReturnObeys_IRC_032(f, ret)
+    ensures ReturnObeys_IRC_032(f, ret) ==> |Check_IRC_032(f, ret)| == 0
   {
-    Check_IRC_032_Policy(f, EXACT_FORMULA_POLICY, ret)
+    Check_IRC_032_Policy(f, DEFAULT_POLICY_IRS_TABLE, ret)
   }
 
   function Check_IRC_032_Policy(f: Facts, p: Policy, ret: ReturnSnapshot): seq<ClauseViolation>
     ensures |Check_IRC_032_Policy(f, p, ret)| == 0 ==> ReturnObeys_IRC_032_Policy(f, p, ret)
+    ensures ReturnObeys_IRC_032_Policy(f, p, ret) ==> |Check_IRC_032_Policy(f, p, ret)| == 0
   {
     var expected := Clause_32_CreditWithPolicy(f, p);
     if ret.credit == expected then
@@ -395,6 +402,90 @@ module IRC_032_EarnedIncome {
   }
 
   // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_32_b_1_CreditPctBps", [IrsSourceIds.USC_s32__b]),
+      ClauseCitation("Clause_32_b_1_PhaseoutPctBps", [IrsSourceIds.USC_s32__b]),
+      ClauseCitation("Clause_32_b_2_EarnedIncomeAmount", [
+        IrsSourceIds.USC_s32__b,
+        IrsSourceIds.USC_s32__j_1,
+        IrsSourceIds.USC_s32__j_2,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__all_filers__b01
+      ]),
+      ClauseCitation("Clause_32_b_2_PhaseoutStart", [
+        IrsSourceIds.USC_s32__b,
+        IrsSourceIds.USC_s32__j_1,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__line_4__b01
+      ]),
+      ClauseCitation("Clause_32_b_MaxCredit", [
+        IrsSourceIds.USC_s32__a,
+        IrsSourceIds.USC_s32__b,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__line_9__b11
+      ]),
+      ClauseCitation("Clause_32_d_FilingStatusEligible", [
+        IrsSourceIds.USC_s32__d,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__definitions_and_special_rules_2__b08
+      ]),
+      ClauseCitation("Clause_32_i_InvestmentIncomeExcessive", [
+        IrsSourceIds.USC_s32__i_1,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__line_2a_2__b01
+      ]),
+      ClauseCitation("Clause_32_c_1_A_ii_ChildlessEligible", [
+        IrsSourceIds.USC_s32__c,
+        IrsSourceIds.USC_s32__c_1_A
+      ]),
+      ClauseCitation("Clause_32_c_1_B_NotQualifyingChildOfAnother", [IrsSourceIds.USC_s32__c_1_B]),
+      ClauseCitation("Clause_32_c_1_C_NoForeignEarnedIncomeExclusion", [IrsSourceIds.USC_s32__c_1_C]),
+      ClauseCitation("Clause_32_c_1_D_NonresidentAlienEligible", [IrsSourceIds.USC_s32__c_1_D]),
+      ClauseCitation("Clause_32_c_1_E_TinEligible", [
+        IrsSourceIds.USC_s32__c_1_E,
+        IrsSourceIds.USC_s32__m
+      ]),
+      ClauseCitation("Clause_32_e_FullYearEligible", [IrsSourceIds.USC_s32__e]),
+      ClauseCitation("Clause_32_k_NotDisallowed", [IrsSourceIds.USC_s32__k]),
+      ClauseCitation("Clause_32_a_RawCredit", [IrsSourceIds.USC_s32__a]),
+      ClauseCitation("Clause_32_f_TableMidpoint", [
+        IrsSourceIds.USC_s32__f,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__line_9__b11
+      ]),
+      ClauseCitation("Clause_32_CreditWithPolicy", [
+        IrsSourceIds.USC_s32__a,
+        IrsSourceIds.USC_s32__f
+      ])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_032_EarnedIncome",
+      coveredSections := [IrsSourceIds.SEC_USC_s32],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s32__c_2_A, "Earned income components (wages, net SE earnings) are aggregated upstream into Facts.earnedIncome."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__c_2_B, "Earned income exclusions and combat pay election are applied upstream when computing Facts.earnedIncome."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__c_3, "Qualifying child relationship/age/residency/TIN tests are verified upstream in IRC_152_DependentEligibility."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__c_4, "Military personnel stationed outside the U.S. residency rule is reflected in upstream livedInUSOverHalfYear."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__g, "Subsection (g) (advance EIC coordination) was repealed by Pub. L. 111-226 and has no operative text."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__h, "Subsection (h) (AMT reduction) was repealed by Pub. L. 107-16 and has no operative text."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__i_2, "Disqualified investment income components are aggregated upstream into Facts.investmentIncome."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__l, "Coordination with federal means-tested benefit programs does not affect Form 1040 EIC dollar calculation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__n, "Temporary ARPA childless EIC expansion applied only to TY 2021 and is expired for TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__n_1_A, "TY 2021 ARPA decreased minimum age for childless EIC is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__n_1_B, "TY 2021 ARPA applicable minimum age tiers are expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__n_1_C, "TY 2021 ARPA specified student definition for childless EIC is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__n_1_D, "TY 2021 ARPA qualified former foster youth rule is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__n_1_E, "TY 2021 ARPA qualified homeless youth rule is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__n_2, "TY 2021 ARPA elimination of maximum age 65 cap is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__n_3, "TY 2021 ARPA increased 15.3% childless credit/phaseout rates are expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s32__n_4, "TY 2021 ARPA increased childless earned-income/phaseout thresholds are expired and inapplicable to TY 2025.")
+      ]
+    )
+  }
+
+  // ---------------------------------------------------------------------------
   // Machine-Checked Z3 Lemmas
   // ---------------------------------------------------------------------------
 
@@ -406,50 +497,121 @@ module IRC_032_EarnedIncome {
     ) == Clause_32_b_MaxCredit(children)
   {}
 
-  // (1) Excessive investment income (> $11,950) strictly denies any credit.
+  // Helper: PhaseIn is always bounded in [0, MaxCredit].
+  lemma PhaseInWithinBounds(amount: Dollars, children: nat)
+    ensures 0 <= Clause_32_a_1_PhaseIn(amount, children) <= Clause_32_b_MaxCredit(children)
+  {
+    var eiAmount := Clause_32_b_2_EarnedIncomeAmount(children);
+    var pct := Clause_32_b_1_CreditPctBps(children);
+    var effEi := Clause_32_a_1_EffectiveEarnedIncome(amount);
+    var base := Min(effEi, eiAmount);
+    assert 0 <= base <= eiAmount;
+    RoundRatioNonNeg(base * pct, 10000);
+    RoundRatioMonotone(base * pct, eiAmount * pct, 10000);
+    MaxCreditMatchesFormula(children);
+  }
+
+  // (1) Excessive investment income (> $11,950) strictly denies any credit under BOTH policies.
+  lemma ExcessiveInvestmentIncomeZeroCreditPolicy(f: Facts, p: Policy)
+    requires f.investmentIncome > INVESTMENT_INCOME_LIMIT_2025
+    ensures Clause_32_CreditWithPolicy(f, p) == 0
+  {}
+
   lemma ExcessiveInvestmentIncomeZeroCredit(f: Facts)
     requires f.investmentIncome > INVESTMENT_INCOME_LIMIT_2025
     ensures Clause_32_Credit(f) == 0
   {}
 
-  // (2) Credit is always bounded between $0 and the 2025 statutory maximum for qualifyingChildren.
-  lemma CreditWithinBounds(f: Facts)
-    ensures 0 <= Clause_32_Credit(f) <= Clause_32_b_MaxCredit(f.qualifyingChildren)
+  // Helper: TableLookupCredit is bounded in [0, MaxCredit], and equals 0 when amount <= 0.
+  lemma TableLookupCreditBounds(amount: Dollars, status: FilingStatus, children: nat)
+    ensures 0 <= TableLookupCredit(amount, status, children) <= Clause_32_b_MaxCredit(children)
+  {
+    var mid := Clause_32_f_TableMidpoint(amount);
+    PhaseInWithinBounds(mid, children);
+  }
+
+  lemma TableLookupCreditZero(amount: Dollars, status: FilingStatus, children: nat)
+    requires amount <= 0
+    ensures TableLookupCredit(amount, status, children) == 0
+  {
+    assert Clause_32_f_TableMidpoint(amount) == 0;
+    assert Clause_32_a_1_PhaseIn(0, children) == 0;
+  }
+
+  // (2) Credit is always bounded between $0 and the 2025 statutory maximum under BOTH policies.
+  lemma CreditWithinBoundsPolicy(f: Facts, p: Policy)
+    ensures 0 <= Clause_32_CreditWithPolicy(f, p) <= Clause_32_b_MaxCredit(f.qualifyingChildren)
   {
     if Clause_32_IsEligible(f) {
-      var eiAmount := Clause_32_b_2_EarnedIncomeAmount(f.qualifyingChildren);
-      var pct := Clause_32_b_1_CreditPctBps(f.qualifyingChildren);
-      var effEi := Clause_32_a_1_EffectiveEarnedIncome(f.earnedIncome);
-      var base := Min(effEi, eiAmount);
-      assert 0 <= base <= eiAmount;
-      RoundRatioNonNeg(base * pct, 10000);
-      RoundRatioMonotone(base * pct, eiAmount * pct, 10000);
-      MaxCreditMatchesFormula(f.qualifyingChildren);
-      assert 0 <= Clause_32_a_1_PhaseIn(f.earnedIncome, f.qualifyingChildren) <= Clause_32_b_MaxCredit(f.qualifyingChildren);
-      assert 0 <= Clause_32_a_2_Limitation(f.earnedIncome, f.agi, f.filingStatus, f.qualifyingChildren);
+      match p.mode {
+        case ExactStatutoryFormula =>
+          PhaseInWithinBounds(f.earnedIncome, f.qualifyingChildren);
+        case Irs50DollarTable =>
+          TableLookupCreditBounds(f.earnedIncome, f.filingStatus, f.qualifyingChildren);
+          TableLookupCreditBounds(f.agi, f.filingStatus, f.qualifyingChildren);
+      }
     }
   }
 
-  // (3) Zero (or negative) earned income produces strictly $0 credit.
+  lemma CreditWithinBounds(f: Facts)
+    ensures 0 <= Clause_32_Credit(f) <= Clause_32_b_MaxCredit(f.qualifyingChildren)
+  {
+    CreditWithinBoundsPolicy(f, DEFAULT_POLICY_IRS_TABLE);
+  }
+
+  // (3) Zero (or negative) earned income produces strictly $0 credit under BOTH policies.
+  lemma ZeroEarnedIncomeZeroCreditPolicy(f: Facts, p: Policy)
+    requires f.earnedIncome <= 0
+    ensures Clause_32_CreditWithPolicy(f, p) == 0
+  {
+    if Clause_32_IsEligible(f) {
+      match p.mode {
+        case ExactStatutoryFormula =>
+          assert Clause_32_a_1_PhaseIn(f.earnedIncome, f.qualifyingChildren) == 0;
+        case Irs50DollarTable =>
+          TableLookupCreditZero(f.earnedIncome, f.filingStatus, f.qualifyingChildren);
+          TableLookupCreditBounds(f.agi, f.filingStatus, f.qualifyingChildren);
+      }
+    }
+  }
+
   lemma ZeroEarnedIncomeZeroCredit(f: Facts)
     requires f.earnedIncome <= 0
     ensures Clause_32_Credit(f) == 0
   {
-    if Clause_32_IsEligible(f) {
-      assert Clause_32_a_1_PhaseIn(f.earnedIncome, f.qualifyingChildren) == 0;
-      assert Clause_32_a_2_Limitation(f.earnedIncome, f.agi, f.filingStatus, f.qualifyingChildren) >= 0;
-    }
+    ZeroEarnedIncomeZeroCreditPolicy(f, DEFAULT_POLICY_IRS_TABLE);
   }
 
   // Additional statutory exception theorem: MFS without separated-spouse exception yields $0.
+  lemma MfsDisqualifiedWithoutExceptionPolicy(f: Facts, p: Policy)
+    requires f.filingStatus == MFS && !(f.isSeparatedSpouseException && f.qualifyingChildren > 0)
+    ensures Clause_32_CreditWithPolicy(f, p) == 0
+  {}
+
   lemma MfsDisqualifiedWithoutException(f: Facts)
     requires f.filingStatus == MFS && !(f.isSeparatedSpouseException && f.qualifyingChildren > 0)
     ensures Clause_32_Credit(f) == 0
   {}
 
   // (4) Uniqueness: any two compliant return snapshots agree on the exact EIC amount.
+  lemma UniquenessPolicy(f: Facts, p: Policy, r1: ReturnSnapshot, r2: ReturnSnapshot)
+    requires ReturnObeys_IRC_032_Policy(f, p, r1) && ReturnObeys_IRC_032_Policy(f, p, r2)
+    ensures r1.credit == r2.credit
+  {}
+
   lemma Uniqueness(f: Facts, r1: ReturnSnapshot, r2: ReturnSnapshot)
     requires ReturnObeys_IRC_032(f, r1) && ReturnObeys_IRC_032(f, r2)
     ensures r1.credit == r2.credit
+  {}
+
+  // (5) Conflict 32-TABLE-1 divergence witness: on the phase-in slope ($5,000, 1 child),
+  // Irs50DollarTable evaluates midpoint $5,025 (34% = $1,709) vs ExactStatutoryFormula ($1,700).
+  lemma TableMidpointDivergesFromExactFormula(f: Facts)
+    requires Clause_32_IsEligible(f)
+    requires f.filingStatus == Single && f.qualifyingChildren == 1
+    requires f.earnedIncome == 5000 && f.agi == 5000
+    ensures Clause_32_CreditWithPolicy(f, DEFAULT_POLICY_IRS_TABLE) == 1709
+    ensures Clause_32_CreditWithPolicy(f, EXACT_FORMULA_POLICY) == 1700
+    ensures Clause_32_Credit(f) == 1709
   {}
 }

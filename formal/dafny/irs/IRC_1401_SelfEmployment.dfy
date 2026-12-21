@@ -18,9 +18,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_1401_SelfEmployment {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 2025 Statutory Constants
@@ -139,8 +141,11 @@ module IRC_1401_SelfEmployment {
     oasdiTax + medicareTax
   }
 
-  // block_id: usc-26-2025::sec::s1402::a-12 (cross-reference to § 164(f))
-  // block_id: irs-1040sse-face-2025::sec::face-part-i::b03 (Line 13)
+  // Source: IrsSourceIds.USC_s164__f
+  // Source: IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b03 (Line 13)
+  // "In the case of an individual ... there shall be allowed as a deduction for the
+  //  taxable year an amount equal to one-half of the taxes imposed by section 1401
+  //  (other than the taxes imposed by section 1401(b)(2))."
   // "Deduction for one-half of self-employment tax. Multiply line 12 by 50% (0.50)."
   function Clause_164_f_HalfSeDeduction(totalSeTax: Dollars): Dollars {
     if totalSeTax > 0 then
@@ -210,6 +215,131 @@ module IRC_1401_SelfEmployment {
       [ClauseViolation("IRC 1401/1402", "164(f)", "Deductible half of SE tax (line 13) mismatch", exp.halfSeDeduction, r.halfSeDeduction)]
     else [];
     v1 + v2 + v3 + v4 + v5 + v6 + v7
+  }
+
+  // =========================================================================
+  // Statutory Subdivision Coverage & Citation Manifest
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      TaxCore.ClauseCitation("Clause_1402_a12_NetEarnings", [
+        IrsSourceIds.USC_s1402__a_12,
+        IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_1402_b2_MeetsThreshold", [
+        IrsSourceIds.USC_s1402__b,
+        IrsSourceIds.USC_s1402__b_2,
+        IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_1402_b1_RemainingWageBase", [
+        IrsSourceIds.USC_s1402__b_1,
+        IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b02,
+        IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b03,
+        IrsSourceIds.CORPUS_irs_1040sse_inst_2025__what_s_new__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1402_b1_OasdiBase", [
+        IrsSourceIds.USC_s1402__b_1,
+        IrsSourceIds.USC_s1402__b_2,
+        IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_1401_a_OasdiTax", [
+        IrsSourceIds.USC_s1401__a,
+        IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_1401_b1_MedicareTax", [
+        IrsSourceIds.USC_s1401__b,
+        IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_1401_TotalSeTax", [
+        IrsSourceIds.USC_s1401__a,
+        IrsSourceIds.USC_s1401__b,
+        IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_164_f_HalfSeDeduction", [
+        IrsSourceIds.USC_s164__f,
+        IrsSourceIds.CORPUS_irs_1040sse_face_2025__face_part_i__b03
+      ])
+    ]
+  }
+
+  function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+    [
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1401__c, "International social security totalization agreement exemptions under § 1401(c) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_1, "Real estate rental exclusion and farm-material-participation rules under § 1402(a)(1) are determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_1_p2, "Real estate rental exclusion and farm-material-participation rules under § 1402(a)(1) are determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_10, "Retired partner payments and limited partner distributive share exclusions under § 1402(a)(10)/(13) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_11, "Puerto Rico, U.S. possession, and § 911 foreign earned income adjustments under § 1402(a) are determined upstream of line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_13, "Retired partner payments and limited partner distributive share exclusions under § 1402(a)(10)/(13) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_14, "Minister housing allowance and church employee income rules under § 1402(a)(8)/(14) are outside core Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_15, "Indian tribe fishing rights income rules under § 1402(a)(15) and § 7873 are outside core Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_16, "Disallowance of NOL, personal exemption, and repealed § 199 deductions under § 1402(a) is determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_17, "Community property and qualified joint venture spousal allocation rules under § 1402(a)(5)/(17) are determined upstream of line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_2, "Investment dividends, interest, and capital gain exclusions under § 1402(a)(2)-(3) are determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_3, "Investment dividends, interest, and capital gain exclusions under § 1402(a)(2)-(3) are determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_4, "Disallowance of NOL, personal exemption, and repealed § 199 deductions under § 1402(a) is determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_5, "Community property and qualified joint venture spousal allocation rules under § 1402(a)(5)/(17) are determined upstream of line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_6, "Puerto Rico, U.S. possession, and § 911 foreign earned income adjustments under § 1402(a) are determined upstream of line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_7, "Disallowance of NOL, personal exemption, and repealed § 199 deductions under § 1402(a) is determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_8, "Minister housing allowance and church employee income rules under § 1402(a)(8)/(14) are outside core Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_9, "Puerto Rico, U.S. possession, and § 911 foreign earned income adjustments under § 1402(a) are determined upstream of line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_cont, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_cont2, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_cont3, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_cont4, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_cont4_p2, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_i, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_ii, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_iii, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_iv, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_v, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__a_vi, "Schedule SE Part II farm/nonfarm optional methods and partner fiscal-year rules under § 1402(a) are outside Part I core scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__b_cont, "Special definition of wages (RRTA, federal/possessions employees) under § 1402(b) is reflected in upstream Schedule SE line 8d."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__c, "Trade or business exclusions (public office, employees, RRTA, ministers, Christian Science) under § 1402(c) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__c_1, "Trade or business exclusions (public office, employees, RRTA, ministers, Christian Science) under § 1402(c) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__c_2, "Trade or business exclusions (public office, employees, RRTA, ministers, Christian Science) under § 1402(c) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__c_3, "Trade or business exclusions (public office, employees, RRTA, ministers, Christian Science) under § 1402(c) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__c_4, "Trade or business exclusions (public office, employees, RRTA, ministers, Christian Science) under § 1402(c) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__c_5, "Trade or business exclusions (public office, employees, RRTA, ministers, Christian Science) under § 1402(c) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__c_6, "Trade or business exclusions (public office, employees, RRTA, ministers, Christian Science) under § 1402(c) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__c_cont, "Trade or business exclusions (public office, employees, RRTA, ministers, Christian Science) under § 1402(c) are determined upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__d, "Cross-reference adopting FICA employee and wages definitions under § 1402(d) is handled upstream of Schedule SE line 8d."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__e_1, "Minister, religious order, and Christian Science practitioner exemption elections (Form 4361) under § 1402(e) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__e_1_p2, "Minister, religious order, and Christian Science practitioner exemption elections (Form 4361) under § 1402(e) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__e_2, "Minister, religious order, and Christian Science practitioner exemption elections (Form 4361) under § 1402(e) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__e_3, "Minister, religious order, and Christian Science practitioner exemption elections (Form 4361) under § 1402(e) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__e_4, "Minister, religious order, and Christian Science practitioner exemption elections (Form 4361) under § 1402(e) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__f, "Deceased partner taxable year computation rule under § 1402(f) is outside standard individual Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_1, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_1_A, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_1_B, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_1_C, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_1_D, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_1_E, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_1_cont, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_1_cont2, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_2, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__g_3, "Conscientious religious sect exemption applications (Form 4029) under § 1402(g) are outside Schedule SE Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__h, "Regular basis test for optional method eligibility under § 1402(h) applies only to Schedule SE Part II (out of scope)."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__i, "Special rules for § 1256 options and commodities dealers under § 1402(i) are determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__j, "Special rules for church employee income (Schedule SE lines 5a-5b) under § 1402(j) are outside core Part I scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__k, "Former insurance salesman termination payment exclusion under § 1402(k) is determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__k_1, "Former insurance salesman termination payment exclusion under § 1402(k) is determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__k_2, "Former insurance salesman termination payment exclusion under § 1402(k) is determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__k_3, "Former insurance salesman termination payment exclusion under § 1402(k) is determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__k_4, "Former insurance salesman termination payment exclusion under § 1402(k) is determined upstream of Schedule SE line 3."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1402__l, "Upper and lower gross-income limits for Part II optional methods under § 1402(l) are outside Schedule SE Part I scope.")
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    TaxCore.ModuleCoverage(
+      moduleName := "IRC_1401_SelfEmployment",
+      coveredSections := [IrsSourceIds.SEC_USC_s1401, IrsSourceIds.SEC_USC_s1402],
+      clauseCitations := ClauseCitations(),
+      outOfScope := OutOfScopeSubdivisions()
+    )
   }
 
   // =========================================================================

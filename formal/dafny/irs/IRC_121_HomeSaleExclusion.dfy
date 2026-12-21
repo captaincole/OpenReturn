@@ -6,10 +6,9 @@
  *   formal/dafny/packets/IRC_121_HomeSaleExclusion.md
  *
  * Sources covered:
- *   - 26 U.S.C. § 121(a), (b)(1)-(3), (b)(5), (c)(1)-(2), (d)(6) [usc-26-2025]
+ *   - 26 U.S.C. § 121(a), (b)(1)-(5), (c)(1)-(2), (d)(6), (d)(9) [usc-26-2025]
  *   - 2025 Form 1040 Schedule D Instructions (Sale of Your Home) [irs-1040sd-inst-2025]
- *     (including surviving spouse $500,000 rule; note § 121(b)(4) itself is
- *      omitted from Part 1 of the blind packet extract).
+ *     (including surviving spouse $500,000 rule under § 121(b)(4)).
  *
  * No inflation adjustment applies: $250,000 and $500,000 are fixed statutory
  * amounts under IRC § 121(b)(1)-(2).
@@ -19,9 +18,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_121_HomeSaleExclusion {
   import opened TaxCore
+  import IrsSourceIds
 
   // Statutory constants (2 years = 730 days, 5 years = 1825 days, 10 years = 3650 days).
   // Note: Statute states "2 years", "5-year period", and "10 years" without specifying
@@ -60,8 +61,8 @@ module IRC_121_HomeSaleExclusion {
     "121-C1-JOINT-PARTIAL",
     PerSpouseSum,
     JointBaseRatio,
-    "usc-26-2025::sec::s121::c-1",
-    "usc-26-2025::sec::s121::c-1",
+    IrsSourceIds.USC_s121__c_1,
+    IrsSourceIds.USC_s121__c_1,
     "Ambiguous joint partial-exclusion wording in s121(c)(1) cross-referencing s121(b)(2). PerSpouseSum applies s121(b)(2)(B)'s sum-of-individual-entitlements structure so a married couple never receives less than what a single qualifying spouse is entitled to on their own; JointBaseRatio multiplies $500,000 by the shorter spouse's qualifying-days ratio."
   )
 
@@ -131,7 +132,8 @@ module IRC_121_HomeSaleExclusion {
     unrecaptured1250Gain: Dollars,              // Gain disallowed under § 121(d)(6) (post-May 6, 1997 depreciation)
     nonqualifiedUseGain: Dollars,               // Gain disallowed under § 121(b)(5)
     excludedGain: Dollars,                      // Final gain excluded from gross income under § 121
-    recognizedGain: Dollars                     // Final taxable gain recognized (= Pos(realizedGain) - excludedGain)
+    recognizedGain: Dollars,                    // Final taxable gain recognized (= Pos(realizedGain) - excludedGain)
+    mustReportOnForm8949: bool                  // Form 8949 reporting trigger (taxable gain > 0 or Form 1099-S received)
   )
 
   // =========================================================================
@@ -170,8 +172,7 @@ module IRC_121_HomeSaleExclusion {
     Clause_121_b3_NoPriorExclusionIn2Years(f.priorExclusionIn2YearsT2)
   }
 
-  // irs-1040sd-inst-2025::sec::reduced-exclusion::b01 (surviving spouse rule;
-  // corresponds to IRC § 121(b)(4), omitted from Part 1 of the blind packet).
+  // usc-26-2025::sec::s121::b-4 & irs-1040sd-inst-2025::sec::reduced-exclusion::b01 (surviving spouse rule)
   predicate Clause_121_b4_QualifiesSurvivingSpouse500k(f: Facts) {
     f.filingStatus != MFS &&
     f.spouseDeceasedBeforeSale &&
@@ -226,7 +227,7 @@ module IRC_121_HomeSaleExclusion {
     RoundRatio(baseCap * clampedDays, DAYS_2_YEARS)
   }
 
-  // usc-26-2025::sec::s121::b-1, b-2-B, b-3, c-1, c-2
+  // usc-26-2025::sec::s121::b-1, b-2 (subparagraph (B)), b-3, c-1, c-2
   function Clause_121_SingleSpouseCap(
     ownershipDays: int,
     useDays: int,
@@ -246,7 +247,7 @@ module IRC_121_HomeSaleExclusion {
       0
   }
 
-  // usc-26-2025::sec::s121::b-2-B (each spouse treated as owning while either owned)
+  // usc-26-2025::sec::s121::b-2 (subparagraph (B): each spouse treated as owning while either owned)
   // combined with usc-26-2025::sec::s121::c-1 under PerSpouseSum policy.
   function Clause_121_b2B_OtherJointCapPerSpouse(f: Facts): Dollars {
     var jointOwnershipDays := Max(Pos(f.ownershipDaysT1), Pos(f.ownershipDaysT2));
@@ -321,9 +322,9 @@ module IRC_121_HomeSaleExclusion {
   // Section 4: Nonqualified Use Gain Disallowance (§ 121(b)(5))
   // =========================================================================
 
-  // usc-26-2025::sec::s121::b-5-C (exception (ii)(II): max 10 years extended duty)
+  // usc-26-2025::sec::s121::b-5-C & s121::d-9-B (exception (ii)(II): max 10 years extended duty)
   function Clause_121_b5C_ExtendedDutyExceptionCap(rawDays: int): int {
-    Min(Pos(rawDays), DAYS_10_YEARS)
+    Clause_121_d9_ExtendedDutySuspensionCap(rawDays)
   }
 
   // usc-26-2025::sec::s121::b-5-C (exception (ii)(III): max 2 years temporary absence)
@@ -395,11 +396,13 @@ module IRC_121_HomeSaleExclusion {
     var expectedNqGain := Clause_121_b5_NonqualifiedUseGain(expectedAfterDep, expectedNqDays, f.totalOwnershipDays);
     var expectedExcluded := Clause_121_ExcludedGain(f, p);
     var expectedRecognized := Clause_121_RecognizedGain(f, p);
+    var expectedReport8949 := Clause_Inst_MustReportOnForm8949(f, p);
     ret.effectiveDollarCap == expectedCap &&
     ret.unrecaptured1250Gain == expectedDep &&
     ret.nonqualifiedUseGain == expectedNqGain &&
     ret.excludedGain == expectedExcluded &&
-    ret.recognizedGain == expectedRecognized
+    ret.recognizedGain == expectedRecognized &&
+    ret.mustReportOnForm8949 == expectedReport8949
   }
 
   function Check_IRC_121(f: Facts, ret: ReturnSnapshot, p: Policy := DEFAULT_POLICY): seq<ClauseViolation>
@@ -413,24 +416,29 @@ module IRC_121_HomeSaleExclusion {
     var expectedNqGain := Clause_121_b5_NonqualifiedUseGain(expectedAfterDep, expectedNqDays, f.totalOwnershipDays);
     var expectedExcluded := Clause_121_ExcludedGain(f, p);
     var expectedRecognized := Clause_121_RecognizedGain(f, p);
+    var expectedReport8949 := Clause_Inst_MustReportOnForm8949(f, p);
 
     var v1 := if ret.effectiveDollarCap != expectedCap then
-      [ClauseViolation("IRC 121", "s121(b)-(c)", "Effective dollar cap mismatch", expectedCap, ret.effectiveDollarCap)]
+      [ClauseViolation("IRC 121", IrsSourceIds.USC_s121__b_1, "Effective dollar cap mismatch", expectedCap, ret.effectiveDollarCap)]
     else [];
     var v2 := if ret.unrecaptured1250Gain != expectedDep then
-      [ClauseViolation("IRC 121", "s121(d)(6)", "Unrecaptured s1250 depreciation disallowance mismatch", expectedDep, ret.unrecaptured1250Gain)]
+      [ClauseViolation("IRC 121", IrsSourceIds.USC_s121__d_6, "Unrecaptured s1250 depreciation disallowance mismatch", expectedDep, ret.unrecaptured1250Gain)]
     else [];
     var v3 := if ret.nonqualifiedUseGain != expectedNqGain then
-      [ClauseViolation("IRC 121", "s121(b)(5)", "Nonqualified use gain disallowance mismatch", expectedNqGain, ret.nonqualifiedUseGain)]
+      [ClauseViolation("IRC 121", IrsSourceIds.USC_s121__b_5_A, "Nonqualified use gain disallowance mismatch", expectedNqGain, ret.nonqualifiedUseGain)]
     else [];
     var v4 := if ret.excludedGain != expectedExcluded then
-      [ClauseViolation("IRC 121", "s121(a)", "Excluded gain mismatch", expectedExcluded, ret.excludedGain)]
+      [ClauseViolation("IRC 121", IrsSourceIds.USC_s121__a, "Excluded gain mismatch", expectedExcluded, ret.excludedGain)]
     else [];
     var v5 := if ret.recognizedGain != expectedRecognized then
-      [ClauseViolation("IRC 121", "s121(a)", "Recognized taxable gain mismatch", expectedRecognized, ret.recognizedGain)]
+      [ClauseViolation("IRC 121", IrsSourceIds.USC_s121__a, "Recognized taxable gain mismatch", expectedRecognized, ret.recognizedGain)]
+    else [];
+    var v6 := if ret.mustReportOnForm8949 != expectedReport8949 then
+      [ClauseViolation("IRC 121", IrsSourceIds.CORPUS_irs_1040sd_inst_2025__sale_of_your_home__b01, "Form 8949 reporting requirement mismatch (taxable gain or Form 1099-S)",
+        if expectedReport8949 then 1 else 0, if ret.mustReportOnForm8949 then 1 else 0)]
     else [];
 
-    v1 + v2 + v3 + v4 + v5
+    v1 + v2 + v3 + v4 + v5 + v6
   }
 
   // =========================================================================
@@ -640,5 +648,65 @@ module IRC_121_HomeSaleExclusion {
                  Clause_121_b3_NoPriorExclusionIn2Years(f.priorExclusionIn2YearsT2));
       }
     }
+  }
+
+  // =========================================================================
+  // Section 8: Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_121_a_MeetsOwnershipTest", [IrsSourceIds.USC_s121__a]),
+      ClauseCitation("Clause_121_a_MeetsUseTest", [IrsSourceIds.USC_s121__a]),
+      ClauseCitation("Clause_121_a_MeetsOwnershipAndUseTest", [IrsSourceIds.USC_s121__a]),
+      ClauseCitation("Clause_121_b3_NoPriorExclusionIn2Years", [IrsSourceIds.USC_s121__b_3]),
+      ClauseCitation("Clause_121_b2A_QualifiesJoint500k", [IrsSourceIds.USC_s121__b_2, IrsSourceIds.USC_s121__d_1]),
+      ClauseCitation("Clause_121_b4_QualifiesSurvivingSpouse500k", [IrsSourceIds.USC_s121__b_4]),
+      ClauseCitation("Clause_121_b2_QualifiesFor500kJoint", [IrsSourceIds.USC_s121__b_2, IrsSourceIds.USC_s121__b_4]),
+      ClauseCitation("Clause_121_d9_ExtendedDutySuspensionCap", [IrsSourceIds.USC_s121__d_9_A, IrsSourceIds.USC_s121__d_9_B]),
+      ClauseCitation("Clause_121_c1Bi_QualifyingDays", [IrsSourceIds.USC_s121__c_1]),
+      ClauseCitation("Clause_121_c_PartialCap", [IrsSourceIds.USC_s121__c_1]),
+      ClauseCitation("Clause_121_SingleSpouseCap", [IrsSourceIds.USC_s121__b_1, IrsSourceIds.USC_s121__c_1, IrsSourceIds.USC_s121__c_2]),
+      ClauseCitation("Clause_121_b2B_OtherJointCapPerSpouse", [IrsSourceIds.USC_s121__b_2, IrsSourceIds.USC_s121__c_1]),
+      ClauseCitation("Clause_121_c1_OtherJointCapRatio", [IrsSourceIds.USC_s121__c_1]),
+      ClauseCitation("Clause_121_EffectiveDollarCap", [IrsSourceIds.USC_s121__b_1, IrsSourceIds.USC_s121__b_2, IrsSourceIds.USC_s121__b_4, IrsSourceIds.USC_s121__c_1]),
+      ClauseCitation("Clause_121_d6_DisallowedDepreciation", [IrsSourceIds.USC_s121__d_6]),
+      ClauseCitation("Clause_121_b5D_GainAfterDepreciation", [IrsSourceIds.USC_s121__b_5_D]),
+      ClauseCitation("Clause_121_b5C_ExtendedDutyExceptionCap", [IrsSourceIds.USC_s121__b_5_C, IrsSourceIds.USC_s121__d_9_B]),
+      ClauseCitation("Clause_121_b5C_TempAbsenceExceptionCap", [IrsSourceIds.USC_s121__b_5_C]),
+      ClauseCitation("Clause_121_b5C_NetNonqualifiedUseDays", [IrsSourceIds.USC_s121__b_5_C]),
+      ClauseCitation("Clause_121_b5_NonqualifiedUseGain", [IrsSourceIds.USC_s121__b_5_A, IrsSourceIds.USC_s121__b_5_B, IrsSourceIds.USC_s121__b_5_D]),
+      ClauseCitation("Clause_121_ExcludedGain", [IrsSourceIds.USC_s121__a, IrsSourceIds.USC_s121__b_1, IrsSourceIds.USC_s121__b_2]),
+      ClauseCitation("Clause_Inst_MustReportOnForm8949", [IrsSourceIds.CORPUS_irs_1040sd_inst_2025__sale_of_your_home__b01])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_121_HomeSaleExclusion",
+      coveredSections := [IrsSourceIds.SEC_USC_s121],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_2, "Tacking of deceased spouse's ownership and use periods; reflected upstream in Facts ownership/use days."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_3, "Spousal § 1041 transfer ownership tacking and divorce-decree use attribution; reflected upstream in Facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_4, "Cooperative housing corporation tenant-stockholder rules; treated as principal residence upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_5, "Involuntary conversion (§ 1033) coordination with § 121; basis/holding-period tacking applied upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_7, "Out-of-residence licensed care facility use rule (1-year threshold); reflected upstream in useDays."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_8, "Election to apply § 121 to sales of remainder interests; specialized property-interest election out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_9_C, "Qualified official extended duty definition heading; eligibility screened upstream before entering days."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_9_C_i, "50-mile duty station or government-quarters test for extended duty; factual determination upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_9_C_ii, "Uniformed services statutory definition cross-reference (10 U.S.C. § 101(a)(5)); factual status upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_9_C_iii, "Foreign Service member statutory definition cross-reference; factual status upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_9_C_iv, "Intelligence community employee definition cross-reference; factual status upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_9_C_v, "Extended duty >90-day or indefinite call-to-duty definition; factual determination upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_9_D, "One-property-at-a-time and revocation mechanics for § 121(d)(9) suspension election; tracked upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_10, "5-year holding bar on residence acquired in a § 1031 like-kind exchange; screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_11, "Repealed § 121(d)(11) (Pub. L. 111-312, Dec. 17, 2010); no operative statutory text."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__d_12, "Peace Corps volunteer 5-year suspension election; reflected upstream in ownership/use lookback days."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__e, "Denial of § 121 exclusion for § 877 expatriates; expatriation tax status screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__f, "Taxpayer election out of § 121 nonrecognition; elective opt-out handled upstream before invoking checker."),
+        OutOfScopeBlock(IrsSourceIds.USC_s121__g, "Holding-period tacking for pre-1997 § 1034 rollover residences; reflected upstream in ownership/use days.")
+      ]
+    )
   }
 }

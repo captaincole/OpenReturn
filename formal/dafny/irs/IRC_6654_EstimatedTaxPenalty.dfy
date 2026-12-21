@@ -1,4 +1,5 @@
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 /*
  * IRC § 6654 — Underpayment of Estimated Tax by Individuals (Form 2210, TY 2025)
@@ -27,6 +28,7 @@ include "../shared/TaxCore.dfy"
 
 module IRC_6654_EstimatedTaxPenalty {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 1. Core Datatypes
@@ -179,20 +181,20 @@ module IRC_6654_EstimatedTaxPenalty {
     "6654-LINE3-SIGN",
     SubtractLine3,
     AddLine3,
-    "irs-2210-inst-2025::sec::line-19::b02",
-    "irs-2210-face-2025::sec::face-part-i::b01",
-    "Form 2210 face says 'Combine lines 1, 2, and 3' after listing refundable credits on line 3. Instructions for prior-year line 8 (`line-8::b01`, `line-19::b02`) and § 6654(d)(1)(B) require subtracting refundable credits from total tax (form_mechanics)."
+    IrsSourceIds.CORPUS_irs_2210_inst_2025__line_19__b02,
+    IrsSourceIds.CORPUS_irs_2210_face_2025__face_part_i__b01,
+    "Form 2210 face says 'Combine lines 1, 2, and 3' after listing refundable credits on line 3. Instructions for prior-year line 8 and line 19 and § 6654(d)(1)(B) require subtracting refundable credits from total tax (form_mechanics)."
   )
 
   // Statutory tension: § 6654(e)(2)(C) requires US citizenship/residency throughout the
   // preceding year for the zero prior-year tax safe harbor, whereas § 6654(d)(1)(B)(ii)
-  // and Form 2210 line 8 (`line-19::b03`) do not repeat that citizenship check.
+  // and Form 2210 line 8 do not repeat that citizenship check.
   const ACTIVE_ZERO_PRIOR_TAX_RULE: RuleChoice<ZeroPriorTaxRule> := RuleChoice(
     "6654-PRIOR-ZERO-CITIZENSHIP",
     EnforceE2CitizenshipForZeroTax,
     LiteralD1BZeroPriorTax,
-    "usc-26-2025::sec::s6654::e-2",
-    "irs-2210-inst-2025::sec::line-19::b03",
+    IrsSourceIds.USC_s6654__e_2,
+    IrsSourceIds.CORPUS_irs_2210_inst_2025__line_19__b03,
     "Statute beats form instructions: § 6654(e)(2)(C) explicitly requires US citizenship or residency throughout the preceding 12-month taxable year to qualify for the zero prior-year tax safe harbor; non-citizen/non-resident zero-tax filers fall back to 90% of current-year tax."
   )
 
@@ -200,8 +202,8 @@ module IRC_6654_EstimatedTaxPenalty {
   // while § 6654(g)(2) allows applying equal-vs-actual dates separately to wage vs other § 31 withholding.
   const WITHHOLDING_SPLIT_OVERRIDE: RuleOverride := RuleOverride(
     "6654-WITHHOLDING-SPLIT",
-    "irs-2210-face-2025::sec::face-part-ii::b01",
-    "usc-26-2025::sec::s6654::g",
+    IrsSourceIds.CORPUS_irs_2210_face_2025__face_part_ii__b01,
+    IrsSourceIds.USC_s6654__g,
     "Taxpayer has both wage withholding and other § 31 withholding and elects actual dates for only one category",
     "Statute § 6654(g)(2) grants taxpayers the right to apply paragraph (1) separately to (A) wage withholding and (B) all other § 31 withholding."
   )
@@ -210,10 +212,10 @@ module IRC_6654_EstimatedTaxPenalty {
   // for qualifying farmers and fishers (statutory IRC § 6654(i) was omitted from packet Part 1).
   const FARMER_FISHER_OVERRIDE: RuleOverride := RuleOverride(
     "6654-FARMER-FISHER-OVERRIDE",
-    "usc-26-2025::sec::s6654::d-1-B",
-    "irs-2210-inst-2025::sec::who-must-pay-the-underpayment::b01",
+    IrsSourceIds.USC_s6654__d_1_B,
+    IrsSourceIds.CORPUS_irs_2210_inst_2025__who_must_pay_the_underpayment__b01,
     "At least two-thirds of gross income for 2024 or 2025 is from farming or fishing",
-    "Qualifying farmers and fishers substitute 66-2/3% for 90% and owe zero penalty if they file and pay in full by March 2, 2026 (`exceptions-to-the-penalty::b02`)."
+    "Qualifying farmers and fishers substitute 66-2/3% for 90% and owe zero penalty if they file and pay in full by March 2, 2026."
   )
 
   const DEFAULT_POLICY: Policy := Policy(
@@ -931,10 +933,10 @@ module IRC_6654_EstimatedTaxPenalty {
       CheckEq("2210.Line9", "Required annual payment mismatch", e.requiredAnnualPayment, r.requiredAnnualPayment) +
       CheckBool("6654(e)(1)", "De minimis $1,000 safe harbor flag mismatch", e.deMinimisExempt, r.deMinimisExempt) +
       CheckBool("6654(e)(2)", "Zero prior-year tax safe harbor flag mismatch", e.zeroPriorTaxExempt, r.zeroPriorTaxExempt) +
-      CheckBool("2210.FarmerFisher", "Farmer/fisher March 2 safe harbor flag mismatch", e.farmerFisherExempt, r.farmerFisherExempt) +
+      CheckBool("2210.FarmerFisher [" + FARMER_FISHER_OVERRIDE.id + "]", "Farmer/fisher March 2 safe harbor flag mismatch", e.farmerFisherExempt, r.farmerFisherExempt) +
       CheckBool("2210.Line6>=Line9", "Withholding satisfies RAP flag mismatch", e.withholdingSatisfiesRap, r.withholdingSatisfiesRap) +
       CheckQuarters("2210.Line10", "Required installments mismatch", e.requiredInstallments, r.requiredInstallments) +
-      CheckQuarters("2210.Line11", "Payments and withholding mismatch", e.paymentsAndWithholding, r.paymentsAndWithholding) +
+      CheckQuarters("2210.Line11 [" + WITHHOLDING_SPLIT_OVERRIDE.id + "]", "Payments and withholding mismatch", e.paymentsAndWithholding, r.paymentsAndWithholding) +
       CheckQuarters("2210.Line12", "Overpayment carry-in mismatch", e.overpaymentCarryIn, r.overpaymentCarryIn) +
       CheckQuarters("2210.Line13", "Available payments mismatch", e.availablePayments, r.availablePayments) +
       CheckQuarters("2210.Line14", "Prior unpaid mismatch", e.priorUnpaid, r.priorUnpaid) +
@@ -960,6 +962,13 @@ module IRC_6654_EstimatedTaxPenalty {
           CheckBool("2210.ShortMethod.Eligible", "Short method used when ineligible", true, f.shortMethodEligible);
 
     v + sliceChecks
+  }
+
+  function Check_IRC_6654_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    requires ValidFacts(f)
+    ensures |Check_IRC_6654_Default(f, r)| == 0 ==> ReturnObeys_IRC_6654(f, DEFAULT_POLICY, r)
+  {
+    Check_IRC_6654(f, DEFAULT_POLICY, r)
   }
 
   // =========================================================================
@@ -1249,4 +1258,57 @@ module IRC_6654_EstimatedTaxPenalty {
     ensures var cs := ConflictRecords();
       forall i, j :: 0 <= i < |cs| && 0 <= j < |cs| && i != j ==> cs[i].id != cs[j].id
   {}
+
+  // =========================================================================
+  // 11. Statutory Subdivision Coverage Manifest (IRC § 6654)
+  // =========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_2210_Line4_CurrentYearTax", [IrsSourceIds.USC_s6654__f, IrsSourceIds.USC_s6654__m, IrsSourceIds.CORPUS_irs_2210_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_2210_inst_2025__line_19__b02]),
+      ClauseCitation("Clause_6654_d_1_B_i_CurrentYearPctAmount", [IrsSourceIds.USC_s6654__d_1_B, IrsSourceIds.USC_s6654__i, IrsSourceIds.USC_s6654__i_1, IrsSourceIds.CORPUS_irs_2210_inst_2025__who_must_pay_the_underpayment__b01]),
+      ClauseCitation("Clause_2210_Line6_TotalWithholding", [IrsSourceIds.USC_s6654__g, IrsSourceIds.CORPUS_irs_2210_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_2210_Line7_BalanceDue", [IrsSourceIds.USC_s6654__e_1, IrsSourceIds.CORPUS_irs_2210_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_6654_e_1_DeMinimisExempt", [IrsSourceIds.USC_s6654__e_1]),
+      ClauseCitation("Clause_2210_Line4_Under1000", [IrsSourceIds.CORPUS_irs_2210_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_6654_e_2_ZeroPriorTaxExempt", [IrsSourceIds.USC_s6654__e_2]),
+      ClauseCitation("Clause_2210_FarmerFisher_Mar2Exempt", [IrsSourceIds.USC_s6654__i_1, IrsSourceIds.USC_s6654__i_2, IrsSourceIds.CORPUS_irs_2210_inst_2025__exceptions_to_the_penalty__b02]),
+      ClauseCitation("Clause_6654_d_1_C_AgiThreshold", [IrsSourceIds.USC_s6654__d_1_C]),
+      ClauseCitation("Clause_6654_d_1_C_IsHighEarner", [IrsSourceIds.USC_s6654__d_1_C]),
+      ClauseCitation("Clause_6654_d_1_C_PriorYearRatePct", [IrsSourceIds.USC_s6654__d_1_C]),
+      ClauseCitation("Clause_6654_d_1_C_PriorYearMaxPayment", [IrsSourceIds.USC_s6654__d_1_B, IrsSourceIds.USC_s6654__d_1_C]),
+      ClauseCitation("Clause_6654_d_1_B_ii_PriorYearApplies", [IrsSourceIds.USC_s6654__d_1_B, IrsSourceIds.USC_s6654__e_2]),
+      ClauseCitation("Clause_6654_d_1_B_RequiredAnnualPayment", [IrsSourceIds.USC_s6654__d, IrsSourceIds.USC_s6654__d_1_B]),
+      ClauseCitation("Clause_6654_d_1_A_EqualInstallment", [IrsSourceIds.USC_s6654__c, IrsSourceIds.USC_s6654__d_1_A]),
+      ClauseCitation("Clause_6654_g_WithholdingByQuarter", [IrsSourceIds.USC_s6654__g]),
+      ClauseCitation("Clause_ScheduleAI_PartII_SETax", [IrsSourceIds.USC_s6654__d_2_C, IrsSourceIds.CORPUS_irs_2210_face_2025__face_part_ii_2__b01]),
+      ClauseCitation("Clause_ScheduleAI_PartI_Line21", [IrsSourceIds.USC_s6654__d_2_B, IrsSourceIds.USC_s6654__d_2_C, IrsSourceIds.CORPUS_irs_2210_face_2025__face_part_i_2__b01]),
+      ClauseCitation("Clause_ScheduleAI_RequiredInstallments", [IrsSourceIds.USC_s6654__d_2_A, IrsSourceIds.USC_s6654__d_2_B]),
+      ClauseCitation("Clause_2210_SectionA", [IrsSourceIds.USC_s6654__b, IrsSourceIds.USC_s6654__h, IrsSourceIds.CORPUS_irs_2210_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_2210_SecB_RatePeriodPenalty", [IrsSourceIds.USC_s6654__a, IrsSourceIds.CORPUS_irs_2210_inst_2025__tax_year_2025__b04]),
+      ClauseCitation("Clause_2210_SecB_SlicePenalty", [IrsSourceIds.USC_s6654__a, IrsSourceIds.CORPUS_irs_2210_inst_2025__table_2_chart_of_total_days__b01]),
+      ClauseCitation("Clause_2210_SecB_RegularPenalty", [IrsSourceIds.USC_s6654__a]),
+      ClauseCitation("Clause_2210_ShortMethod_Penalty", [IrsSourceIds.USC_s6654__a]),
+      ClauseCitation("Clause_2210_ApplyWaiver", [IrsSourceIds.USC_s6654__e_3, IrsSourceIds.CORPUS_irs_2210_inst_2025__waiver_of_penalty__b01])
+    ]
+  }
+
+  function OutOfScopeBlocks(): seq<OutOfScopeBlock> {
+    [
+      OutOfScopeBlock(IrsSourceIds.USC_s6654__d_2_D, "Subpart F / § 936 inclusion timing under annualized income installment method is handled upstream when populating Schedule AI period AGI."),
+      OutOfScopeBlock(IrsSourceIds.USC_s6654__j, "Nonresident alien three-installment schedule (June 15 start) is outside standard 4-installment Form 1040 Form 2210."),
+      OutOfScopeBlock(IrsSourceIds.USC_s6654__k, "Fiscal-year and short taxable-year installment adjustments are outside calendar-year TY 2025 Form 2210."),
+      OutOfScopeBlock(IrsSourceIds.USC_s6654__l, "Estates and trusts (Form 1041) estimated tax 2-year exemption rules are outside individual Form 1040 Form 2210."),
+      OutOfScopeBlock(IrsSourceIds.USC_s6654__n, "Treasury regulatory authority under § 6654(n) contains no self-executing Form 2210 calculation formula.")
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      "IRC_6654_EstimatedTaxPenalty",
+      [IrsSourceIds.SEC_USC_s6654],
+      ClauseCitations(),
+      OutOfScopeBlocks()
+    )
+  }
 }

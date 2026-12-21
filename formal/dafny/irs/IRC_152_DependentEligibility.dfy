@@ -21,9 +21,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_152_DependentEligibility {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Constants (TY 2025)
@@ -60,8 +62,8 @@ module IRC_152_DependentEligibility {
     "152-B2-JOINT-REFUND-QR",
     ApplyToBothQCAndQR,
     ApplyToQCOnly,
-    "irs-1040-inst-2025::sec::definitions-and-special-rules::b08",
-    "usc-26-2025::sec::s152::b-2",
+    IrsSourceIds.CORPUS_irs_1040_inst_2025__definitions_and_special_rules__b08,
+    IrsSourceIds.USC_s152__b_2,
     "Form 1040 instructions extend the refund-only joint-return exception to both Qualifying Children and Qualifying Relatives (following IRS administrative rule treating a refund-only joint filing as not a joint return under section 6013). Literal section 152(b)(2) omits the parenthetical that section 152(c)(1)(E) includes. Flagged as partial_conflict for CPA visibility."
   )
 
@@ -80,8 +82,8 @@ module IRC_152_DependentEligibility {
     "152-C3A-YOUNGER-THAN-MFJ",
     YoungerThanEitherSpouseIfMFJ,
     YoungerThanPrimaryTaxpayerOnly,
-    "irs-1040-inst-2025::sec::who-qualifies-as-your::b02",
-    "usc-26-2025::sec::s152::c-3",
+    IrsSourceIds.CORPUS_irs_1040_inst_2025__who_qualifies_as_your__b02,
+    IrsSourceIds.USC_s152__c_3,
     "On a joint return both spouses are jointly the taxpayer, so IRS Form 1040 instructions allow a child to be younger than either spouse when filing MFJ. Literal singular wording of section 152(c)(3)(A) refers only to 'the taxpayer claiming'. Flagged as partial_conflict for CPA visibility."
   )
 
@@ -202,7 +204,7 @@ module IRC_152_DependentEligibility {
     shelteredWorkshopIncome: Dollars,
     shelteredWorkshopQualified: bool,
     isQCOfAnotherTaxpayer: bool,
-    losesQCTieBreaker: bool,
+    taxpayerId: int,                        // Filing taxpayer's ID matched against § 152(c)(4) tieClaimants
     support: SupportFacts,
     release: DivorcedReleaseFacts
   )
@@ -439,12 +441,16 @@ module IRC_152_DependentEligibility {
   }
 
   // `usc-26-2025::sec::s152::a`, `s152::b-1`, `s152::b-3`, `s152::c`, `s152::c-4`, `s152::e`
-  predicate Clause_152_c_IsQualifyingChildDependent(f: CandidateDependentFacts, p: Policy) {
+  predicate Clause_152_c_IsQualifyingChildDependent(
+    f: CandidateDependentFacts,
+    tieClaimants: seq<QCClaimant>,
+    p: Policy
+  ) {
     Clause_152_b1_TaxpayerNotDependentOfAnother(f) &&
     Clause_152_b3_MeetsCitizenshipTest(f) &&
     Clause_152_c1_MeetsAllQCTests(f, p) &&
     !Clause_152_e_CustodialBarredByRelease(f.release, f.support) &&
-    !f.losesQCTieBreaker
+    Clause_152_c4_TaxpayerWinsTieBreaker(f.taxpayerId, tieClaimants)
   }
 
   // ---------------------------------------------------------------------------
@@ -533,7 +539,7 @@ module IRC_152_DependentEligibility {
   // `usc-26-2025::sec::s152::c-4-A`
   // `usc-26-2025::sec::s152::c-4-B`
   // `usc-26-2025::sec::s152::c-4-C`
-  function ResolveQCTieBreaker(claimants: seq<QCClaimant>): TieBreakOutcome {
+  function Clause_152_c4_ResolveQCTieBreaker(claimants: seq<QCClaimant>): TieBreakOutcome {
     if |claimants| == 0 then NoEligibleClaimant
     else
       var allParents := FilterParents(claimants);
@@ -552,6 +558,19 @@ module IRC_152_DependentEligibility {
       else
         // § 152(c)(4)(A)(ii): No parent can claim -> highest AGI among all claimants
         PickHighestAGI(FilterNonParents(claimants))
+  }
+
+  // `usc-26-2025::sec::s152::c-4-A`, `c-4-B`, `c-4-C`
+  // True iff no competing claimants exist OR the filing taxpayer wins the § 152(c)(4) tie-breaker.
+  predicate Clause_152_c4_TaxpayerWinsTieBreaker(taxpayerId: int, claimants: seq<QCClaimant>) {
+    if |claimants| == 0 then true
+    else
+      match Clause_152_c4_ResolveQCTieBreaker(claimants) {
+        case UniqueWinner(winnerId) => winnerId == taxpayerId
+        case JointParentsWinner(id1, id2) => taxpayerId == id1 || taxpayerId == id2
+        case NoEligibleClaimant => false
+        case UnresolvedExactTie => false
+      }
   }
 
   // ---------------------------------------------------------------------------
@@ -656,8 +675,12 @@ module IRC_152_DependentEligibility {
   // ---------------------------------------------------------------------------
 
   // `usc-26-2025::sec::s152::a`
-  function ExpectedDependentKind(f: CandidateDependentFacts, p: Policy): DependentKind {
-    if Clause_152_c_IsQualifyingChildDependent(f, p) then QualifyingChild
+  function ExpectedDependentKind(
+    f: CandidateDependentFacts,
+    tieClaimants: seq<QCClaimant>,
+    p: Policy
+  ): DependentKind {
+    if Clause_152_c_IsQualifyingChildDependent(f, tieClaimants, p) then QualifyingChild
     else if Clause_152_d_IsQualifyingRelativeDependent(f, p) then QualifyingRelative
     else NotDependent
   }
@@ -751,8 +774,8 @@ module IRC_152_DependentEligibility {
   // ---------------------------------------------------------------------------
 
   predicate ReturnObeys_DependentEligibility(f: Facts, r: ReturnSnapshot, p: Policy) {
-    r.dependentKind == ExpectedDependentKind(f.candidate, p) &&
-    r.tieOutcome == ResolveQCTieBreaker(f.tieClaimants) &&
+    r.dependentKind == ExpectedDependentKind(f.candidate, f.tieClaimants, p) &&
+    r.tieOutcome == Clause_152_c4_ResolveQCTieBreaker(f.tieClaimants) &&
     r.qualifiesForHOH == Clause_2_b_QualifiesForHOH(f.hoh) &&
     r.qualifiesForQSS == Clause_2_a_QualifiesForQSS(f.qss)
   }
@@ -789,8 +812,8 @@ module IRC_152_DependentEligibility {
   function Check_DependentEligibility(f: Facts, r: ReturnSnapshot, p: Policy): seq<ClauseViolation>
     ensures |Check_DependentEligibility(f, r, p)| == 0 <==> ReturnObeys_DependentEligibility(f, r, p)
   {
-    var expDep := ExpectedDependentKind(f.candidate, p);
-    var expTie := ResolveQCTieBreaker(f.tieClaimants);
+    var expDep := ExpectedDependentKind(f.candidate, f.tieClaimants, p);
+    var expTie := Clause_152_c4_ResolveQCTieBreaker(f.tieClaimants);
     var expHOH := Clause_2_b_QualifiesForHOH(f.hoh);
     var expQSS := Clause_2_a_QualifiesForQSS(f.qss);
 
@@ -844,25 +867,33 @@ module IRC_152_DependentEligibility {
   {}
 
   // 2. Mutual exclusivity: nobody can be both a Qualifying Child and Qualifying Relative of same taxpayer.
-  lemma QCAndQRMutuallyExclusive(f: CandidateDependentFacts, p: Policy)
-    ensures !(Clause_152_c_IsQualifyingChildDependent(f, p) &&
+  lemma QCAndQRMutuallyExclusive(f: CandidateDependentFacts, cs: seq<QCClaimant>, p: Policy)
+    ensures !(Clause_152_c_IsQualifyingChildDependent(f, cs, p) &&
               Clause_152_d_IsQualifyingRelativeDependent(f, p))
   {}
 
   // 3. § 152(b)(1): a taxpayer who can be claimed as a dependent can have NO dependents.
-  lemma DependentOfAnotherHasNoDependents(f: CandidateDependentFacts, p: Policy)
+  lemma DependentOfAnotherHasNoDependents(f: CandidateDependentFacts, cs: seq<QCClaimant>, p: Policy)
     requires f.taxpayerCanBeClaimedAsDependent
-    ensures ExpectedDependentKind(f, p) == NotDependent
+    ensures ExpectedDependentKind(f, cs, p) == NotDependent
+  {}
+
+  // 3b. § 152(c)(4) tie-breaker wiring: a taxpayer who loses a non-empty tie-breaker
+  // cannot claim the child as a Qualifying Child.
+  lemma TieBreakerLoserCannotBeQC(f: CandidateDependentFacts, cs: seq<QCClaimant>, p: Policy)
+    requires |cs| > 0
+    requires !Clause_152_c4_TaxpayerWinsTieBreaker(f.taxpayerId, cs)
+    ensures ExpectedDependentKind(f, cs, p) != QualifyingChild
   {}
 
   // 4. § 152(c)(4) tie-breaker determinism & single-parent priority over higher-AGI non-parent.
   lemma QCTieBreakerDeterministic(cs: seq<QCClaimant>, o1: TieBreakOutcome, o2: TieBreakOutcome)
-    requires o1 == ResolveQCTieBreaker(cs) && o2 == ResolveQCTieBreaker(cs)
+    requires o1 == Clause_152_c4_ResolveQCTieBreaker(cs) && o2 == Clause_152_c4_ResolveQCTieBreaker(cs)
     ensures o1 == o2
   {}
 
   lemma QCTieBreakerSingleParentBeatsNonParent()
-    ensures ResolveQCTieBreaker([
+    ensures Clause_152_c4_ResolveQCTieBreaker([
       QCClaimant(1, true, true, false, 185, 30000),
       QCClaimant(2, false, true, false, 365, 250000)
     ]) == UniqueWinner(1)
@@ -870,11 +901,11 @@ module IRC_152_DependentEligibility {
 
   // 5. § 152(c)(4)(C): when no parent claims, non-parent wins ONLY if AGI > highest parent AGI.
   lemma QCTieBreakerNoParentClaimsRequiresHigherAGI()
-    ensures ResolveQCTieBreaker([
+    ensures Clause_152_c4_ResolveQCTieBreaker([
       QCClaimant(1, true, false, false, 200, 90000),
       QCClaimant(2, false, true, false, 365, 80000)
     ]) == NoEligibleClaimant
-    ensures ResolveQCTieBreaker([
+    ensures Clause_152_c4_ResolveQCTieBreaker([
       QCClaimant(1, true, false, false, 200, 90000),
       QCClaimant(2, false, true, false, 365, 95000)
     ]) == UniqueWinner(2)
@@ -882,11 +913,11 @@ module IRC_152_DependentEligibility {
 
   // 6. § 152(c)(4)(B)(i)-(ii): claiming parents not filing jointly -> longer abode, then higher AGI.
   lemma QCTieBreakerParentAbodeThenAGI()
-    ensures ResolveQCTieBreaker([
+    ensures Clause_152_c4_ResolveQCTieBreaker([
       QCClaimant(1, true, true, false, 200, 40000),
       QCClaimant(2, true, true, false, 165, 250000)
     ]) == UniqueWinner(1)
-    ensures ResolveQCTieBreaker([
+    ensures Clause_152_c4_ResolveQCTieBreaker([
       QCClaimant(1, true, true, false, 183, 120000),
       QCClaimant(2, true, true, false, 183, 150000)
     ]) == UniqueWinner(2)
@@ -895,8 +926,8 @@ module IRC_152_DependentEligibility {
   // 7. Divergence witness for Conflict 1 (`152-B2-JOINT-REFUND-QR`).
   lemma JointReturnRefundOnlyDivergesForQR()
     ensures exists f: CandidateDependentFacts ::
-      ExpectedDependentKind(f, Policy(ApplyToBothQCAndQR, YoungerThanEitherSpouseIfMFJ)) == QualifyingRelative &&
-      ExpectedDependentKind(f, Policy(ApplyToQCOnly, YoungerThanEitherSpouseIfMFJ)) == NotDependent
+      ExpectedDependentKind(f, [], Policy(ApplyToBothQCAndQR, YoungerThanEitherSpouseIfMFJ)) == QualifyingRelative &&
+      ExpectedDependentKind(f, [], Policy(ApplyToQCOnly, YoungerThanEitherSpouseIfMFJ)) == NotDependent
   {
     var sample := CandidateDependentFacts(
       2025, Single, 45, 0, false, true,
@@ -905,26 +936,26 @@ module IRC_152_DependentEligibility {
       70, false, false,
       true, true, // married, filed joint return ONLY for refund
       2000, 0, false,
-      false, false,
+      false, 1,
       SupportFacts(10000, 0, 6000, 0, 0, 6000, 1, 6000, true, false),
       DivorcedReleaseFacts(false, false, false, false, false, false, false)
     );
-    assert ExpectedDependentKind(sample, Policy(ApplyToBothQCAndQR, YoungerThanEitherSpouseIfMFJ)) == QualifyingRelative;
-    assert ExpectedDependentKind(sample, Policy(ApplyToQCOnly, YoungerThanEitherSpouseIfMFJ)) == NotDependent;
+    assert ExpectedDependentKind(sample, [], Policy(ApplyToBothQCAndQR, YoungerThanEitherSpouseIfMFJ)) == QualifyingRelative;
+    assert ExpectedDependentKind(sample, [], Policy(ApplyToQCOnly, YoungerThanEitherSpouseIfMFJ)) == NotDependent;
   }
 
   // 8. Boundary proof for Conflict 1: both readings agree outside refund-only joint QR case.
-  lemma JointReturnRuleAgreesOutsideRefundOnlyQR(f: CandidateDependentFacts, ys: YoungerThanScope)
+  lemma JointReturnRuleAgreesOutsideRefundOnlyQR(f: CandidateDependentFacts, cs: seq<QCClaimant>, ys: YoungerThanScope)
     requires !(f.filedJointReturn && f.jointReturnRefundOnly)
-    ensures ExpectedDependentKind(f, Policy(ApplyToBothQCAndQR, ys)) ==
-            ExpectedDependentKind(f, Policy(ApplyToQCOnly, ys))
+    ensures ExpectedDependentKind(f, cs, Policy(ApplyToBothQCAndQR, ys)) ==
+            ExpectedDependentKind(f, cs, Policy(ApplyToQCOnly, ys))
   {}
 
   // 9. Divergence witness for Conflict 2 (`152-C3A-YOUNGER-THAN-MFJ`).
   lemma YoungerThanMFJDivergesAtPrimary20Spouse25Child22()
     ensures exists f: CandidateDependentFacts ::
-      ExpectedDependentKind(f, Policy(ApplyToBothQCAndQR, YoungerThanEitherSpouseIfMFJ)) == QualifyingChild &&
-      ExpectedDependentKind(f, Policy(ApplyToBothQCAndQR, YoungerThanPrimaryTaxpayerOnly)) == NotDependent
+      ExpectedDependentKind(f, [], Policy(ApplyToBothQCAndQR, YoungerThanEitherSpouseIfMFJ)) == QualifyingChild &&
+      ExpectedDependentKind(f, [], Policy(ApplyToBothQCAndQR, YoungerThanPrimaryTaxpayerOnly)) == NotDependent
   {
     var sample := CandidateDependentFacts(
       2025, MFJ, 20, 25, false, true,
@@ -933,19 +964,19 @@ module IRC_152_DependentEligibility {
       22, true, false, // full-time student age 22: older than 20, younger than 25
       false, false,
       8000, 0, false,  // >= $5,200 so not a QR either
-      false, false,
+      false, 1,
       SupportFacts(20000, 5000, 15000, 0, 0, 15000, 1, 15000, true, false),
       DivorcedReleaseFacts(false, false, false, false, false, false, false)
     );
-    assert ExpectedDependentKind(sample, Policy(ApplyToBothQCAndQR, YoungerThanEitherSpouseIfMFJ)) == QualifyingChild;
-    assert ExpectedDependentKind(sample, Policy(ApplyToBothQCAndQR, YoungerThanPrimaryTaxpayerOnly)) == NotDependent;
+    assert ExpectedDependentKind(sample, [], Policy(ApplyToBothQCAndQR, YoungerThanEitherSpouseIfMFJ)) == QualifyingChild;
+    assert ExpectedDependentKind(sample, [], Policy(ApplyToBothQCAndQR, YoungerThanPrimaryTaxpayerOnly)) == NotDependent;
   }
 
   // 10. Boundary proof for Conflict 2: both readings agree when not MFJ or primary is oldest spouse.
-  lemma YoungerThanRuleAgreesOutsideMFJ(f: CandidateDependentFacts, js: JointReturnRefundScope)
+  lemma YoungerThanRuleAgreesOutsideMFJ(f: CandidateDependentFacts, cs: seq<QCClaimant>, js: JointReturnRefundScope)
     requires f.filingStatus != MFJ || f.taxpayerAge >= f.spouseAge
-    ensures ExpectedDependentKind(f, Policy(js, YoungerThanEitherSpouseIfMFJ)) ==
-            ExpectedDependentKind(f, Policy(js, YoungerThanPrimaryTaxpayerOnly))
+    ensures ExpectedDependentKind(f, cs, Policy(js, YoungerThanEitherSpouseIfMFJ)) ==
+            ExpectedDependentKind(f, cs, Policy(js, YoungerThanPrimaryTaxpayerOnly))
   {}
 
   // 11. HOH Test 1: parent does NOT have to live with taxpayer, unless claimed via multiple support.
@@ -1005,7 +1036,7 @@ module IRC_152_DependentEligibility {
       SiblingOrHalfSibling, false, false, false, false,
       USCitizenOrNational, true, true, 365, 365,
       40, false, true, // older than taxpayer and >= 24, but disabled!
-      false, false, 0, 0, false, false, false,
+      false, false, 0, 0, false, false, 1,
       SupportFacts(10000, 0, 10000, 0, 0, 10000, 1, 10000, true, false),
       DivorcedReleaseFacts(false, false, false, false, false, false, false)
     ), DEFAULT_POLICY)
@@ -1016,7 +1047,7 @@ module IRC_152_DependentEligibility {
       30, false, true,
       false, false,
       12000, 8000, true, // 12000 - 8000 = 4000 < 5200
-      false, false,
+      false, 1,
       SupportFacts(20000, 0, 15000, 0, 0, 15000, 1, 15000, true, false),
       DivorcedReleaseFacts(false, false, false, false, false, false, false)
     ))
@@ -1029,7 +1060,7 @@ module IRC_152_DependentEligibility {
       Child, false, false, false, false,
       USCitizenOrNational, true, true, 365, 365,
       26, false, false,
-      false, false, 0, 0, false, false, false,
+      false, false, 0, 0, false, false, 1,
       SupportFacts(20000, 0, 7000, 3000, 7000, 11000, 1, 11000, true, false),
       DivorcedReleaseFacts(false, false, false, false, false, false, false)
     )) == 11000
@@ -1042,7 +1073,7 @@ module IRC_152_DependentEligibility {
       Child, true, false, false, false,
       NonresidentOtherCountry, true, true, 365, 365,
       5, false, false,
-      false, false, 0, 0, false, false, false,
+      false, false, 0, 0, false, false, 1,
       SupportFacts(15000, 0, 15000, 0, 0, 15000, 1, 15000, true, false),
       DivorcedReleaseFacts(false, false, false, false, false, false, false)
     ))
@@ -1051,9 +1082,76 @@ module IRC_152_DependentEligibility {
       Child, false, false, false, false,
       NonresidentOtherCountry, true, true, 365, 365,
       5, false, false,
-      false, false, 0, 0, false, false, false,
+      false, false, 0, 0, false, false, 1,
       SupportFacts(15000, 0, 15000, 0, 0, 15000, 1, 15000, true, false),
       DivorcedReleaseFacts(false, false, false, false, false, false, false)
     ))
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_152_b1_TaxpayerNotDependentOfAnother", [IrsSourceIds.USC_s152__b, IrsSourceIds.USC_s152__b_1]),
+      ClauseCitation("Clause_152_b2_JointReturnBarForQR", [IrsSourceIds.USC_s152__b_2, IrsSourceIds.CORPUS_irs_1040_inst_2025__definitions_and_special_rules__b08]),
+      ClauseCitation("Clause_152_c1E_JointReturnBarForQC", [IrsSourceIds.USC_s152__c_1]),
+      ClauseCitation("Clause_152_b3A_CitizenshipOrResidency", [IrsSourceIds.USC_s152__b_3]),
+      ClauseCitation("Clause_152_b3B_AdoptedChildException", [IrsSourceIds.USC_s152__b_3]),
+      ClauseCitation("Clause_152_b3_MeetsCitizenshipTest", [IrsSourceIds.USC_s152__b_3]),
+      ClauseCitation("Clause_152_e_ReleaseConditionsMet", [IrsSourceIds.USC_s152__e_1, IrsSourceIds.USC_s152__e_2, IrsSourceIds.USC_s152__e_4, IrsSourceIds.USC_s152__e_5, IrsSourceIds.CORPUS_irs_1040_inst_2025__definitions_and_special_rules__b01]),
+      ClauseCitation("Clause_152_e_NoncustodialReceivesClaim", [IrsSourceIds.USC_s152__e_1, IrsSourceIds.USC_s152__e_2]),
+      ClauseCitation("Clause_152_e_CustodialBarredByRelease", [IrsSourceIds.USC_s152__e_1, IrsSourceIds.USC_s152__e_2]),
+      ClauseCitation("Clause_152_c2_QCRelationship", [IrsSourceIds.USC_s152__c_2, IrsSourceIds.USC_s152__f_1, IrsSourceIds.USC_s152__f_4, IrsSourceIds.CORPUS_irs_1040_inst_2025__who_qualifies_as_your__b02]),
+      ClauseCitation("Clause_152_c1B_AbodeOverHalfYear", [IrsSourceIds.USC_s152__c_1]),
+      ClauseCitation("Clause_152_c3A_YoungerThanTaxpayer", [IrsSourceIds.USC_s152__c_3, IrsSourceIds.CORPUS_irs_1040_inst_2025__who_qualifies_as_your__b02]),
+      ClauseCitation("Clause_152_c3A_AgeLimit", [IrsSourceIds.USC_s152__c_3, IrsSourceIds.USC_s152__f_2]),
+      ClauseCitation("Clause_152_c3B_DisabledRule", [IrsSourceIds.USC_s152__c_3]),
+      ClauseCitation("Clause_152_c3_MeetsAgeTest", [IrsSourceIds.USC_s152__c_3]),
+      ClauseCitation("Clause_152_c1D_ChildNotOverHalfOwnSupport", [IrsSourceIds.USC_s152__c_1]),
+      ClauseCitation("Clause_152_c1_AbodeOrRelease", [IrsSourceIds.USC_s152__c_1, IrsSourceIds.USC_s152__e_1]),
+      ClauseCitation("Clause_152_c1_MeetsAllQCTests", [IrsSourceIds.USC_s152__c, IrsSourceIds.USC_s152__c_1]),
+      ClauseCitation("Clause_152_c_IsQualifyingChildDependent", [IrsSourceIds.USC_s152__a, IrsSourceIds.USC_s152__c]),
+      ClauseCitation("Clause_152_c4B_ResolveClaimingParents", [IrsSourceIds.USC_s152__c_4_B, IrsSourceIds.CORPUS_irs_1040_inst_2025__definitions_and_special_rules__b11]),
+      ClauseCitation("Clause_152_c4_ResolveQCTieBreaker", [IrsSourceIds.USC_s152__c_4_A, IrsSourceIds.USC_s152__c_4_B, IrsSourceIds.USC_s152__c_4_C, IrsSourceIds.CORPUS_irs_1040_inst_2025__definitions_and_special_rules__b10]),
+      ClauseCitation("Clause_152_c4_TaxpayerWinsTieBreaker", [IrsSourceIds.USC_s152__c_4_A, IrsSourceIds.USC_s152__c_4_B, IrsSourceIds.USC_s152__c_4_C]),
+      ClauseCitation("Clause_152_d2_QRRelationship", [IrsSourceIds.USC_s152__d_2, IrsSourceIds.USC_s152__f_3, IrsSourceIds.CORPUS_irs_1040_inst_2025__is_your_qualifying_relative__b01]),
+      ClauseCitation("Clause_152_d4_EffectiveGrossIncome", [IrsSourceIds.USC_s152__d_4]),
+      ClauseCitation("Clause_152_d1B_GrossIncomeUnderLimit", [IrsSourceIds.USC_s152__d_1, IrsSourceIds.CORPUS_irs_1040_inst_2025__is_your_qualifying_relative__b01]),
+      ClauseCitation("Clause_152_d5_EffectiveTaxpayerSupport", [IrsSourceIds.USC_s152__d_5, IrsSourceIds.USC_s152__e_6]),
+      ClauseCitation("Clause_152_d1C_DirectOverHalfSupport", [IrsSourceIds.USC_s152__d_1]),
+      ClauseCitation("Clause_152_d3_MultipleSupportAgreement", [IrsSourceIds.USC_s152__d_3]),
+      ClauseCitation("Clause_152_d1C_MeetsSupportTest", [IrsSourceIds.USC_s152__d_1, IrsSourceIds.USC_s152__d_3, IrsSourceIds.USC_s152__e_1]),
+      ClauseCitation("Clause_152_d1D_NotQCOfSelfOrOther", [IrsSourceIds.USC_s152__d_1]),
+      ClauseCitation("Clause_152_d_IsQualifyingRelativeDependent", [IrsSourceIds.USC_s152__a, IrsSourceIds.USC_s152__d]),
+      ClauseCitation("Clause_2_b_PaidOverHalfHomeCost", [IrsSourceIds.CORPUS_irs_1040_inst_2025__head_of_household__b02]),
+      ClauseCitation("Clause_7703_b_ConsideredUnmarried", [IrsSourceIds.CORPUS_irs_1040_inst_2025__head_of_household__b05]),
+      ClauseCitation("Clause_2_b_HOHTest1_Parent", [IrsSourceIds.CORPUS_irs_1040_inst_2025__head_of_household__b02]),
+      ClauseCitation("Clause_2_b_HOHTest2_QualifyingPerson", [IrsSourceIds.CORPUS_irs_1040_inst_2025__head_of_household__b02]),
+      ClauseCitation("Clause_2_b_QualifiesForHOH", [IrsSourceIds.CORPUS_irs_1040_inst_2025__head_of_household__b02, IrsSourceIds.CORPUS_irs_1040_inst_2025__head_of_household__b05]),
+      ClauseCitation("Clause_2_a_SpouseDeathWindow", [IrsSourceIds.CORPUS_irs_1040_inst_2025__qualifying_surviving__b01]),
+      ClauseCitation("Clause_2_a_QSSChildRequirement", [IrsSourceIds.CORPUS_irs_1040_inst_2025__qualifying_surviving__b01]),
+      ClauseCitation("Clause_2_a_QualifiesForQSS", [IrsSourceIds.CORPUS_irs_1040_inst_2025__qualifying_surviving__b01])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      "IRC_152_DependentEligibility",
+      [IrsSourceIds.SEC_USC_s152],
+      ClauseCitations(),
+      [
+        OutOfScopeBlock(IrsSourceIds.USC_s152__e_3_A, "Pre-1985 divorce decree exception for Form 8332 release is obsolete for modern Tax Year 2025 dependents."),
+        OutOfScopeBlock(IrsSourceIds.USC_s152__e_3_B, "Definition of qualified pre-1985 instrument applies only to obsolete § 152(e)(3)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s152__f, "Introductory definitional heading for § 152(f) child/student/household definitions."),
+        OutOfScopeBlock(IrsSourceIds.USC_s152__f_5, "Special student scholarship exclusion from support computation is reflected upstream in SupportFacts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s152__f_6_A, "Missing/kidnapped child continuation rule is a rare factual exception outside standard intake."),
+        OutOfScopeBlock(IrsSourceIds.USC_s152__f_6_B, "Purposes of missing-child status apply only to out-of-scope § 152(f)(6)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s152__f_6_C, "Comparable missing-child treatment for qualifying relatives applies only to out-of-scope § 152(f)(6)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s152__f_6_D, "Termination of missing-child treatment applies only to out-of-scope § 152(f)(6)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s152__f_7, "Cross-reference to §§ 105, 132, 213 medical/fringe-benefit dual-parent rules is handled in those modules.")
+      ]
+    )
+  }
 }

@@ -15,31 +15,34 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_453_InstallmentSale {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Policy & Conflict Annotations (per CONFLICTS.md)
   // ---------------------------------------------------------------------------
 
   datatype GprRoundingMode =
-    | Rounded4DecimalGpr  // Form 6252 Line 19: round gross profit % to 4 decimals (0.0000..1.0000), then Line 24 = RoundRatio(Line22 * gprScaled, 10000)
+    | AtLeast4DecimalGpr  // Form 6252 Line 19 ("rounded to at least 4 digits"): accepts any >= 4-decimal rounding (4, 5, 6+ decimals, or exact rational) within half-ULP of 4 decimal places
+    | Rounded4DecimalGpr  // Strict 4-decimal rounding (0.0000..1.0000), then Line 24 = RoundRatio(Line22 * gprScaled, 10000)
     | ExactRationalGpr    // Literal § 453(c): exact ratio Line22 * grossProfit / contractPrice with no intermediate 4-decimal rounding
 
   /*
    * Narrow conflict zone: Form 6252 Part II instructions mandate rounding Line 19
-   * to at least 4 decimal places ("rounded to at least 4 digits"), whereas literal
+   * to "at least 4 digits" ("rounded to at least 4 digits"), whereas literal
    * IRC § 453(c) defines installment income as the exact proportion
    * (grossProfit / contractPrice) of payments received.
    */
   const ACTIVE_GPR_ROUNDING_RULE: RuleChoice<GprRoundingMode> := RuleChoice(
     id := "6252-GPR-ROUNDING",
-    chosen := Rounded4DecimalGpr,
-    rejected := ExactRationalGpr,
-    chosenSource := "irs-6252-form-2025::sec::part-ii-installment-sale-income::b01",
-    rejectedSource := "usc-26-2025::sec::s453::c",
-    reason := "form_mechanics: Form 6252 Line 19 instructs taxpayers to express the gross profit percentage as a decimal rounded to 4 digits (0.0000..1.0000) and Line 24 multiplies Line 22 by Line 19. Agrees with exact IRC § 453(c) whenever (grossProfit * 10000) is divisible by contractPrice; can diverge on non-terminating ratios (see Lemma_453_GprReadingsDivergeWitness)."
+    chosen := AtLeast4DecimalGpr,
+    rejected := Rounded4DecimalGpr,
+    chosenSource := IrsSourceIds.CORPUS_irs_6252_form_2025__part_ii_installment_sale_income__b01 + "; " + IrsSourceIds.USC_s453__c,
+    rejectedSource := IrsSourceIds.CORPUS_irs_6252_form_2025__part_ii_installment_sale_income__b01,
+    reason := "form_mechanics: Form 6252 Line 19 instructs taxpayers to express the gross profit percentage rounded to 'at least 4 digits' (4, 5, 6+ decimal places and exact IRC § 453(c) ratio are all valid). AtLeast4DecimalGpr accepts any Line 19 / Line 24 consistent with rounding to >= 4 decimal places (collapsing to exact equality when (grossProfit * 10000) % contractPrice == 0), avoiding false positives on higher-precision returns while catching wrong values."
   )
 
   /*
@@ -51,8 +54,8 @@ module IRC_453_InstallmentSale {
    */
   const ELECTION_OUT_AMENDED_WINDOW_OVERRIDE: RuleOverride := RuleOverride(
     id := "6252-ELECTION-OUT-6MO",
-    baseSource := "usc-26-2025::sec::s453::d",
-    overrideSource := "irs-6252-form-2025::sec::purpose-of-form::b02",
+    baseSource := IrsSourceIds.USC_s453__d,
+    overrideSource := IrsSourceIds.CORPUS_irs_6252_form_2025__purpose_of_form__b02,
     whenDesc := "Original return was filed on time without electing out, and an amended return marked 'Filed pursuant to section 301.9100-2' is filed within 6 months of the original due date (excluding extensions).",
     reason := "partial_override: Authorized by § 453(d)(2) ('Except as otherwise provided by regulations'). Captured upstream in Facts.electedOut."
   )
@@ -63,8 +66,8 @@ module IRC_453_InstallmentSale {
         id := ACTIVE_GPR_ROUNDING_RULE.id,
         moduleName := "IRC_453_InstallmentSale",
         kind := "form_mechanics",
-        chosenLabel := "Rounded4DecimalGpr",
-        rejectedLabel := "ExactRationalGpr",
+        chosenLabel := "AtLeast4DecimalGpr (accepts 4, 5, 6+ decimals & exact § 453(c) rational)",
+        rejectedLabel := "Rounded4DecimalGpr (strict 4-decimal equality only)",
         chosenSource := ACTIVE_GPR_ROUNDING_RULE.chosenSource,
         rejectedSource := ACTIVE_GPR_ROUNDING_RULE.rejectedSource,
         whenScope := "Non-terminating grossProfit / contractPrice ratios (where (grossProfit * 10000) % contractPrice != 0)",
@@ -204,14 +207,19 @@ module IRC_453_InstallmentSale {
     Clause_6252_Line14_GainBeforeExclusion(f) > 0
   }
 
-  // Combined eligibility gate for filing Form 6252 under § 453(a)
-  predicate Clause_453_EligibleForForm6252(f: Facts) {
+  // Statutory installment sale status under § 453(a)/(b)/(d)/(g) (even when § 453(i) recapture absorbs all gain on Line 14)
+  predicate Clause_453_IsInstallmentSale(f: Facts) {
     Clause_453_b1_HasDeferredPayment(f) &&
     Clause_453_b2A_NotDealerDisposition(f) &&
     Clause_453_b2B_NotInventory(f) &&
     Clause_6252_NotMarketableSecurities(f) &&
     Clause_6252_DepreciableRelatedPartyAllowed(f) &&
-    Clause_453_d1_NotElectedOut(f) &&
+    Clause_453_d1_NotElectedOut(f)
+  }
+
+  // Combined eligibility gate for deferred installment gain on Form 6252 under § 453(a)
+  predicate Clause_453_EligibleForForm6252(f: Facts) {
+    Clause_453_IsInstallmentSale(f) &&
     Clause_6252_Line14_HasPositiveGain(f)
   }
 
@@ -317,6 +325,68 @@ module IRC_453_InstallmentSale {
     GprScaled4Decimal(Clause_6252_Line16_GrossProfit(f), Clause_6252_Line18_ContractPrice(f))
   }
 
+  // Exact rational half-ULP check for Line 19 when rounded to at least 4 decimal places:
+  // |reported / 10000 - min(gp, cp) / cp| <= 1 / 20000 (accepts both half-up and half-even ties;
+  // collapses to exact equality when (min(gp, cp) * 10000) % cp == 0).
+  predicate Clause_6252_Line19_ValidAtLeast4Decimals(
+    grossProfit: Dollars,
+    contractPrice: Dollars,
+    reportedGprScaled: BasisPoints
+  ) {
+    if grossProfit <= 0 || contractPrice <= 0 then
+      reportedGprScaled == 0
+    else
+      var num := Min(grossProfit, contractPrice);
+      0 <= reportedGprScaled <= 10000 &&
+      20000 * num - contractPrice <= 2 * contractPrice * reportedGprScaled &&
+      2 * contractPrice * reportedGprScaled <= 20000 * num + contractPrice
+  }
+
+  // Exact integer lower bound on Line 24 consistent with ANY k >= 4 decimal GPR rounding
+  // (4, 5, 6+ decimal places or exact rational § 453(c)).
+  function Clause_6252_Line24_MinAtLeast4Decimals(
+    payments: Dollars,
+    grossProfit: Dollars,
+    contractPrice: Dollars
+  ): Dollars {
+    if payments <= 0 || grossProfit <= 0 || contractPrice <= 0 then 0
+    else
+      var num := Min(grossProfit, contractPrice);
+      var gprFloor := FloorDiv(num * 10000, contractPrice);
+      var fromFloor := Pos(RoundRatio(payments * gprFloor, 10000));
+      var fromHalfUlp := Pos(RoundRatio(20000 * payments * num - payments * contractPrice, 20000 * contractPrice));
+      Max(fromFloor, fromHalfUlp)
+  }
+
+  // Exact integer upper bound on Line 24 consistent with ANY k >= 4 decimal GPR rounding.
+  function Clause_6252_Line24_MaxAtLeast4Decimals(
+    payments: Dollars,
+    grossProfit: Dollars,
+    contractPrice: Dollars
+  ): Dollars {
+    if payments <= 0 || grossProfit <= 0 || contractPrice <= 0 then 0
+    else
+      var num := Min(grossProfit, contractPrice);
+      var gprCeil := Min(10000, CeilDiv(num * 10000, contractPrice));
+      var fromCeil := Pos(RoundRatio(payments * gprCeil, 10000));
+      var fromHalfUlp := Min(payments, Pos(RoundRatio(20000 * payments * num + payments * contractPrice, 20000 * contractPrice)));
+      Min(fromCeil, fromHalfUlp)
+  }
+
+  // Line 24 acceptance predicate for AtLeast4DecimalGpr: accepts any whole-dollar
+  // Line 24 consistent with rounding Line 19 to at least 4 decimal places (including
+  // 4-decimal, 5-decimal, 6-decimal, and exact rational § 453(c)).
+  predicate Clause_6252_Line24_ValidAtLeast4Decimals(
+    payments: Dollars,
+    grossProfit: Dollars,
+    contractPrice: Dollars,
+    reportedLine24: Dollars
+  ) {
+    Clause_6252_Line24_MinAtLeast4Decimals(payments, grossProfit, contractPrice)
+      <= reportedLine24
+      <= Clause_6252_Line24_MaxAtLeast4Decimals(payments, grossProfit, contractPrice)
+  }
+
   // irs-6252-form-2025::sec::face-part-ii::b01 — Line 20: line 17 in year of sale, else 0
   function Clause_6252_Line20_CurrentYearMortgageExcess(f: Facts): Dollars {
     if f.isYearOfSale then Clause_6252_Line17_ExcessMortgage(f) else 0
@@ -348,6 +418,8 @@ module IRC_453_InstallmentSale {
       0
     else
       match mode
+        case AtLeast4DecimalGpr =>
+          Pos(RoundRatio(payments * Min(grossProfit, contractPrice), contractPrice))
         case Rounded4DecimalGpr =>
           Pos(RoundRatio(payments * GprScaled4Decimal(grossProfit, contractPrice), 10000))
         case ExactRationalGpr =>
@@ -428,12 +500,73 @@ module IRC_453_InstallmentSale {
   }
 
   function Expected_ImmediateRecapture453i(f: Facts): Dollars {
-    if Clause_453_EligibleForForm6252(f) then Clause_453_i_ImmediateRecapture(f) else 0
+    if Clause_453_IsInstallmentSale(f) then Clause_453_i_ImmediateRecapture(f) else 0
   }
 
   // ---------------------------------------------------------------------------
   // Declarative Compliance Predicate
   // ---------------------------------------------------------------------------
+
+  predicate Line19Obeys(f: Facts, r: ReturnSnapshot, p: Policy) {
+    if !Clause_453_EligibleForForm6252(f) then
+      r.line19GrossProfitPctScaled == 0
+    else
+      match p.gprRoundingMode
+        case AtLeast4DecimalGpr =>
+          Clause_6252_Line19_ValidAtLeast4Decimals(
+            Clause_6252_Line16_GrossProfit(f),
+            Clause_6252_Line18_ContractPrice(f),
+            r.line19GrossProfitPctScaled
+          )
+        case Rounded4DecimalGpr =>
+          r.line19GrossProfitPctScaled == Expected_Line19(f)
+        case ExactRationalGpr =>
+          r.line19GrossProfitPctScaled == Expected_Line19(f)
+  }
+
+  predicate Line24Obeys(f: Facts, r: ReturnSnapshot, p: Policy) {
+    if !Clause_453_EligibleForForm6252(f) then
+      r.line24InstallmentSaleIncome == 0
+    else
+      match p.gprRoundingMode
+        case AtLeast4DecimalGpr =>
+          Clause_6252_Line24_ValidAtLeast4Decimals(
+            Clause_6252_Line22_TotalPayments(f),
+            Clause_6252_Line16_GrossProfit(f),
+            Clause_6252_Line18_ContractPrice(f),
+            r.line24InstallmentSaleIncome
+          )
+        case Rounded4DecimalGpr =>
+          r.line24InstallmentSaleIncome == Expected_Line24(f, p)
+        case ExactRationalGpr =>
+          r.line24InstallmentSaleIncome == Expected_Line24(f, p)
+  }
+
+  predicate Line25Obeys(f: Facts, r: ReturnSnapshot, p: Policy) {
+    if !Clause_453_EligibleForForm6252(f) then
+      r.line25OrdinaryRecapture == 0
+    else
+      match p.gprRoundingMode
+        case AtLeast4DecimalGpr =>
+          r.line25OrdinaryRecapture == Min(r.line24InstallmentSaleIncome, Pos(f.recapture1252_1254_1255Remaining))
+        case Rounded4DecimalGpr =>
+          r.line25OrdinaryRecapture == Expected_Line25(f, p)
+        case ExactRationalGpr =>
+          r.line25OrdinaryRecapture == Expected_Line25(f, p)
+  }
+
+  predicate Line26Obeys(f: Facts, r: ReturnSnapshot, p: Policy) {
+    if !Clause_453_EligibleForForm6252(f) then
+      r.line26CapitalOr1231Gain == 0
+    else
+      match p.gprRoundingMode
+        case AtLeast4DecimalGpr =>
+          r.line26CapitalOr1231Gain == Pos(r.line24InstallmentSaleIncome - r.line25OrdinaryRecapture)
+        case Rounded4DecimalGpr =>
+          r.line26CapitalOr1231Gain == Expected_Line26(f, p)
+        case ExactRationalGpr =>
+          r.line26CapitalOr1231Gain == Expected_Line26(f, p)
+  }
 
   predicate ReturnObeys_IRC_453(f: Facts, r: ReturnSnapshot, p: Policy := DEFAULT_POLICY) {
     r.eligibleForForm6252 == Clause_453_EligibleForForm6252(f) &&
@@ -451,14 +584,14 @@ module IRC_453_InstallmentSale {
     r.line16GrossProfit == Expected_Line16(f) &&
     r.line17ExcessMortgage == Expected_Line17(f) &&
     r.line18ContractPrice == Expected_Line18(f) &&
-    r.line19GrossProfitPctScaled == Expected_Line19(f) &&
+    Line19Obeys(f, r, p) &&
     r.line20CurrentYearMortgageExcess == Expected_Line20(f) &&
     r.line21CurrentYearPayments == Expected_Line21(f) &&
     r.line22TotalPaymentsReceived == Expected_Line22(f) &&
     r.line23PriorYearPayments == Expected_Line23(f) &&
-    r.line24InstallmentSaleIncome == Expected_Line24(f, p) &&
-    r.line25OrdinaryRecapture == Expected_Line25(f, p) &&
-    r.line26CapitalOr1231Gain == Expected_Line26(f, p) &&
+    Line24Obeys(f, r, p) &&
+    Line25Obeys(f, r, p) &&
+    Line26Obeys(f, r, p) &&
     r.immediateRecapture453i == Expected_ImmediateRecapture453i(f)
   }
 
@@ -489,7 +622,24 @@ module IRC_453_InstallmentSale {
   function Check_IRC_453(f: Facts, r: ReturnSnapshot, p: Policy := DEFAULT_POLICY): seq<ClauseViolation>
     ensures |Check_IRC_453(f, r, p)| == 0 ==> ReturnObeys_IRC_453(f, r, p)
   {
-    CheckBoolField("§453(b)/(d)/(g)/L14", "Form 6252 installment method eligibility mismatch", Clause_453_EligibleForForm6252(f), r.eligibleForForm6252) +
+    var eligClause := IrsSourceIds.USC_s453__b + ";" + ELECTION_OUT_AMENDED_WINDOW_OVERRIDE.id;
+    var v19 :=
+      if Line19Obeys(f, r, p) then []
+      else [ClauseViolation("IRC § 453", IrsSourceIds.CORPUS_irs_6252_form_2025__part_ii_installment_sale_income__b01,
+        "Gross profit percentage outside valid >= 4-decimal rounding bounds", Expected_Line19(f), r.line19GrossProfitPctScaled)];
+    var v24 :=
+      if Line24Obeys(f, r, p) then []
+      else [ClauseViolation("IRC § 453", IrsSourceIds.USC_s453__c,
+        "Installment sale income outside valid >= 4-decimal rounding bounds", Expected_Line24(f, p), r.line24InstallmentSaleIncome)];
+    var exp25 :=
+      if !Clause_453_EligibleForForm6252(f) then 0
+      else if p.gprRoundingMode == AtLeast4DecimalGpr then Min(r.line24InstallmentSaleIncome, Pos(f.recapture1252_1254_1255Remaining))
+      else Expected_Line25(f, p);
+    var exp26 :=
+      if !Clause_453_EligibleForForm6252(f) then 0
+      else if p.gprRoundingMode == AtLeast4DecimalGpr then Pos(r.line24InstallmentSaleIncome - r.line25OrdinaryRecapture)
+      else Expected_Line26(f, p);
+    CheckBoolField(eligClause, "Form 6252 installment method eligibility mismatch", Clause_453_EligibleForForm6252(f), r.eligibleForForm6252) +
     CheckField("Form6252.L5", "Selling price mismatch", Clause_6252_Line5_SellingPrice(f), r.line5SellingPrice) +
     CheckField("Form6252.L6", "Mortgages assumed mismatch", Clause_6252_Line6_MortgagesAssumed(f), r.line6MortgagesAssumed) +
     CheckField("Form6252.L7", "Net selling price (L5 - L6) mismatch", Clause_6252_Line7_NetSellingPrice(f), r.line7NetSellingPrice) +
@@ -504,15 +654,15 @@ module IRC_453_InstallmentSale {
     CheckField("Form6252.L16", "Gross profit mismatch", Expected_Line16(f), r.line16GrossProfit) +
     CheckField("Form6252.L17", "Excess mortgage over basis (Pos(L6 - L13)) mismatch", Expected_Line17(f), r.line17ExcessMortgage) +
     CheckField("Form6252.L18", "Contract price (L7 + L17) mismatch", Expected_Line18(f), r.line18ContractPrice) +
-    CheckField("Form6252.L19", "Gross profit percentage (4-decimal scaled) mismatch", Expected_Line19(f), r.line19GrossProfitPctScaled) +
+    v19 +
     CheckField("Form6252.L20", "Year-of-sale excess mortgage mismatch", Expected_Line20(f), r.line20CurrentYearMortgageExcess) +
     CheckField("Form6252.L21", "Current-year payments received mismatch", Expected_Line21(f), r.line21CurrentYearPayments) +
     CheckField("Form6252.L22", "Total current-year payments (L20 + L21) mismatch", Expected_Line22(f), r.line22TotalPaymentsReceived) +
     CheckField("Form6252.L23", "Prior-year payments received mismatch", Expected_Line23(f), r.line23PriorYearPayments) +
-    CheckField("Form6252.L24", "Installment sale income mismatch", Expected_Line24(f, p), r.line24InstallmentSaleIncome) +
-    CheckField("Form6252.L25", "Ordinary income recapture (capped at L24) mismatch", Expected_Line25(f, p), r.line25OrdinaryRecapture) +
-    CheckField("Form6252.L26", "Capital or § 1231 gain (L24 - L25) mismatch", Expected_Line26(f, p), r.line26CapitalOr1231Gain) +
-    CheckField("§453(i)", "Immediate year-of-sale § 1245/1250 recapture mismatch", Expected_ImmediateRecapture453i(f), r.immediateRecapture453i)
+    v24 +
+    CheckField("Form6252.L25", "Ordinary income recapture (capped at L24) mismatch", exp25, r.line25OrdinaryRecapture) +
+    CheckField("Form6252.L26", "Capital or § 1231 gain (L24 - L25) mismatch", exp26, r.line26CapitalOr1231Gain) +
+    CheckField(IrsSourceIds.USC_s453__i, "Immediate year-of-sale § 1245/1250 recapture mismatch", Expected_ImmediateRecapture453i(f), r.immediateRecapture453i)
   }
 
   // ---------------------------------------------------------------------------
@@ -611,6 +761,13 @@ module IRC_453_InstallmentSale {
     var cp := Clause_6252_Line18_ContractPrice(f);
     if pay > 0 && gp > 0 && cp > 0 {
       match p.gprRoundingMode
+        case AtLeast4DecimalGpr =>
+          var num := Min(gp, cp);
+          assert 0 <= num <= cp;
+          assert 0 <= pay * num <= pay * cp;
+          RoundRatioNonNeg(pay * num, cp);
+          RoundRatioMonotone(pay * num, pay * cp, cp);
+          RoundRatioExactMultiple(pay, cp);
         case Rounded4DecimalGpr =>
           var gpr := GprScaled4Decimal(gp, cp);
           RoundRatioNonNeg(gp * 10000, cp);
@@ -638,8 +795,10 @@ module IRC_453_InstallmentSale {
     ensures Clause_6252_Line26_CapitalOr1231Gain(f, p) == 0
   {}
 
-  // 4. Uniqueness (no loophole): any two compliant ReturnSnapshots for identical (f, p) are equal.
+  // 4. Uniqueness (no loophole): any two compliant ReturnSnapshots for identical (f, p) are equal
+  //    under exact single-mode policies (Rounded4DecimalGpr / ExactRationalGpr).
   lemma Lemma_453_Uniqueness(f: Facts, r1: ReturnSnapshot, r2: ReturnSnapshot, p: Policy)
+    requires p.gprRoundingMode != AtLeast4DecimalGpr
     requires ReturnObeys_IRC_453(f, r1, p)
     requires ReturnObeys_IRC_453(f, r2, p)
     ensures r1 == r2
@@ -686,6 +845,14 @@ module IRC_453_InstallmentSale {
   {
     if grossProfit > 0 && contractPrice > 0 && pay2 > 0 {
       match mode
+        case AtLeast4DecimalGpr =>
+          var num := Min(grossProfit, contractPrice);
+          if pay1 <= 0 {
+            RoundRatioNonNeg(pay2 * num, contractPrice);
+          } else {
+            assert pay1 * num <= pay2 * num;
+            RoundRatioMonotone(pay1 * num, pay2 * num, contractPrice);
+          }
         case Rounded4DecimalGpr =>
           var gpr := GprScaled4Decimal(grossProfit, contractPrice);
           RoundRatioNonNeg(grossProfit * 10000, contractPrice);
@@ -763,4 +930,81 @@ module IRC_453_InstallmentSale {
     requires Clause_6252_Line14_GainBeforeExclusion(f) <= 0
     ensures !Clause_453_EligibleForForm6252(f)
   {}
+
+  // 13. AtLeast4DecimalGpr accepts 4-decimal (9999), 5/6-decimal (10000), and exact (10000)
+  //     on 1/3 ratio ($30,000 payment, $10,000 GP, $30,000 CP), while rejecting wrong values.
+  lemma Lemma_453_AtLeast4DecimalAccepts4_5_6_AndExact()
+    ensures Clause_6252_Line19_ValidAtLeast4Decimals(10000, 30000, 3333)
+    ensures !Clause_6252_Line19_ValidAtLeast4Decimals(10000, 30000, 3334)
+    ensures Clause_6252_Line24_ValidAtLeast4Decimals(30000, 10000, 30000, 9999)
+    ensures Clause_6252_Line24_ValidAtLeast4Decimals(30000, 10000, 30000, 10000)
+    ensures !Clause_6252_Line24_ValidAtLeast4Decimals(30000, 10000, 30000, 9998)
+    ensures !Clause_6252_Line24_ValidAtLeast4Decimals(30000, 10000, 30000, 12500)
+    // Terminating 40% ratio collapses to exact equality (10000 only):
+    ensures Clause_6252_Line24_ValidAtLeast4Decimals(25000, 40000, 100000, 10000)
+    ensures !Clause_6252_Line24_ValidAtLeast4Decimals(25000, 40000, 100000, 10001)
+    ensures !Clause_6252_Line24_ValidAtLeast4Decimals(25000, 40000, 100000, 9999)
+  {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_453_IsInstallmentSale", [IrsSourceIds.USC_s453__a, IrsSourceIds.USC_s453__b]),
+      ClauseCitation("Clause_453_EligibleForForm6252", [IrsSourceIds.USC_s453__a]),
+      ClauseCitation("Clause_453_b1_HasDeferredPayment", [IrsSourceIds.USC_s453__b]),
+      ClauseCitation("Clause_453_b2A_NotDealerDisposition", [IrsSourceIds.USC_s453__b, IrsSourceIds.USC_s453__l, IrsSourceIds.USC_s453__l_1]),
+      ClauseCitation("Clause_453_b2B_NotInventory", [IrsSourceIds.USC_s453__b]),
+      ClauseCitation("Clause_6252_NotMarketableSecurities", [IrsSourceIds.USC_s453__k, IrsSourceIds.USC_s453__f_2, IrsSourceIds.CORPUS_irs_6252_form_2025__purpose_of_form__b02]),
+      ClauseCitation("Clause_6252_DepreciableRelatedPartyAllowed", [IrsSourceIds.USC_s453__g_1, IrsSourceIds.USC_s453__g_2, IrsSourceIds.USC_s453__f_7]),
+      ClauseCitation("Clause_453_d1_NotElectedOut", [IrsSourceIds.USC_s453__d]),
+      ClauseCitation("Clause_453_i_ImmediateRecapture", [IrsSourceIds.USC_s453__i]),
+      ClauseCitation("Clause_6252_Line19_GrossProfitPctScaled", [IrsSourceIds.USC_s453__c, IrsSourceIds.CORPUS_irs_6252_form_2025__part_ii_installment_sale_income__b01]),
+      ClauseCitation("Clause_6252_Line19_ValidAtLeast4Decimals", [IrsSourceIds.USC_s453__c, IrsSourceIds.CORPUS_irs_6252_form_2025__part_ii_installment_sale_income__b01]),
+      ClauseCitation("Clause_6252_Line24_InstallmentIncome", [IrsSourceIds.USC_s453__c]),
+      ClauseCitation("Clause_6252_Line24_ValidAtLeast4Decimals", [IrsSourceIds.USC_s453__c, IrsSourceIds.CORPUS_irs_6252_form_2025__part_ii_installment_sale_income__b01])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_453_InstallmentSale",
+      coveredSections := [IrsSourceIds.SEC_USC_s453],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s453__e_1, "Form 6252 Part III related-party second disposition deemed payments; supplied upstream in lines 21/23."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__e_2, "Related-party 2-year second-disposition cutoff (Part III); evaluated upstream before Part II payments."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__e_3, "Related-party second-disposition amount-received ceiling (Part III); evaluated upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__e_4, "Related-party non-sale FMV substitution rule (Part III); evaluated upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__e_5, "Related-party later payments treated as tax-paid (Part III); evaluated upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__e_6, "Related-party exceptions for stock redemptions, involuntary conversions, and post-death transfers."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__e_7, "Related-party second-disposition no-tax-avoidance exception; non-algorithmic legal determination."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__e_8, "Extension of statute of limitations for related-party second dispositions; procedural assessment rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__f, "Subsection (f) introductory definitions heading for section 453 special rules."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__f_1, "Related-person attribution definition (§§ 318/267(b)); legal relationship classification owned upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__f_3, "General definition excluding purchaser evidences of indebtedness from payment; upstream payment classification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__f_4, "Demand or readily tradable purchaser indebtedness treated as payment; included upstream in line 21."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__f_5, "Definition of readily tradable corporate/government bond or debt; upstream instrument classification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__f_6, "Coordination with § 1031(b) like-kind exchanges (boot installment sales); out of scope of standalone Form 6252."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__f_8, "Contingent-payment sales 'payments to be received' definition; contingent payment schedules handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__g_3, "Section 1239(b) related-person cross-reference for depreciable property sales; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__h_1_A, "Corporate liquidation § 331 shareholder receipt of installment obligations; corporate distribution rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__h_1_B, "Bulk inventory sale requirement in corporate § 331 liquidations; corporate liquidation rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__h_1_C, "Related-party depreciable property bar in corporate § 331 liquidations; corporate rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__h_1_D, "Coordination of corporate liquidation distributions with § 453(e) second dispositions; out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__h_1_E, "Sales by liquidating subsidiaries under § 453(h); corporate liquidation rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__h_2, "Multi-year corporate liquidation distributions basis reallocation; corporate rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__j, "Regulatory authority for contingent payment sales and ratable basis recovery; rulemaking delegation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__l_2, "Dealer disposition exceptions heading for farm property and timeshares/residential lots."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__l_2_A, "Farm property dealer-disposition exception; screened upstream into Facts.isDealerDisposition."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__l_2_B, "Timeshares and residential lots dealer-disposition election exception; screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__l_2_C, "Carrying charges or interest on farm/timeshare/residential lot sales; upstream interest treatment."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__l_3_A, "Interest charge requirement on timeshare/residential lot installment obligations; out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__l_3_B, "Computation of interest on timeshare/residential lot deferred tax; out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s453__l_3_C, "Treatment of § 453(l)(3) interest as deductible interest; out of scope.")
+      ]
+    )
+  }
 }

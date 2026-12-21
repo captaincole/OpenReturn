@@ -176,4 +176,63 @@ module IrsChecker {
     + IRC_901_904_ForeignTaxCredit.ConflictRecords()
     + IRC_911_ForeignEarnedIncome.ConflictRecords()
   }
+
+  // Explicit registry of exhaustive statutory subdivision coverage across all 53 Federal IRC modules.
+  function AllModuleCoverage(): seq<TaxCore.ModuleCoverage> {
+    [
+      IRC_001g_KiddieTax.Coverage(),
+      IRC_001h_CapitalGains.Coverage(),
+      IRC_001j_RateSchedule.Coverage(),
+      IRC_021_DependentCare.Coverage(),
+      IRC_024_ChildTaxCredit.Coverage(),
+      IRC_025A_Education.Coverage(),
+      IRC_025B_SaversCredit.Coverage(),
+      IRC_025C_025D_ResidentialEnergy.Coverage(),
+      IRC_032_EarnedIncome.Coverage(),
+      IRC_036B_PremiumTaxCredit.Coverage(),
+      IRC_038_GeneralBusinessCredit.Coverage(),
+      IRC_053_PriorYearAmtCredit.Coverage(),
+      IRC_055_AMT.Coverage(),
+      IRC_061_103_ScheduleB_C.Coverage(),
+      IRC_062_Adjustments.Coverage(),
+      IRC_063_StandardDeduction.Coverage(),
+      IRC_072t_4973_RetirementPenalties.Coverage(),
+      IRC_083_422_EquityComp.Coverage(),
+      IRC_086_SocialSecurity.Coverage(),
+      IRC_1031_LikeKindExchange.Coverage(),
+      IRC_1091_WashSales.Coverage(),
+      IRC_1202_QSBS.Coverage(),
+      IRC_1211_1212_CapitalLossLimit.Coverage(),
+      IRC_121_HomeSaleExclusion.Coverage(),
+      IRC_1231_1245_1250_BusinessSales.Coverage(),
+      IRC_1256_MarkToMarket.Coverage(),
+      IRC_1291_1296_PFIC.Coverage(),
+      IRC_1366_704d_PassThroughBasis.Coverage(),
+      IRC_1401_SelfEmployment.Coverage(),
+      IRC_1411_NIIT.Coverage(),
+      IRC_152_DependentEligibility.Coverage(),
+      IRC_163d_InvestmentInterest.Coverage(),
+      IRC_163h3_MortgageInterest.Coverage(),
+      IRC_164_SaltCap.Coverage(),
+      IRC_170_MultiTierCharity.Coverage(),
+      IRC_179_168_Depreciation.Coverage(),
+      IRC_199A_QBI.Coverage(),
+      IRC_213_170_MedicalCharity.Coverage(),
+      IRC_223_HSA.Coverage(),
+      IRC_280A_HomeOfficeRental.Coverage(),
+      IRC_3101_AdditionalMedicare.Coverage(),
+      IRC_3121_3510_HouseholdTax.Coverage(),
+      IRC_408_ProRataIraBasis.Coverage(),
+      IRC_453_InstallmentSale.Coverage(),
+      IRC_461l_ExcessBusinessLoss.Coverage(),
+      IRC_465_AtRisk.Coverage(),
+      IRC_469_PassiveCredits.Coverage(),
+      IRC_469_PassiveLoss.Coverage(),
+      IRC_6038D_FATCA.Coverage(),
+      IRC_6654_EstimatedTaxPenalty.Coverage(),
+      IRC_901_904_ForeignTaxCredit.Coverage(),
+      IRC_911_ForeignEarnedIncome.Coverage(),
+      IRC_OBBBA_Schedule1A.Coverage()
+    ]
+  }
 }

@@ -8,9 +8,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_3101_AdditionalMedicare {
   import opened TaxCore
+  import IrsSourceIds
 
   const STATUTE_ID: string := "IRC-3101-1401-Form8959-2025"
 
@@ -115,13 +117,13 @@ module IRC_3101_AdditionalMedicare {
     Pos(f.scheduleSeIncome)
   }
 
-  // Scrivener's error override (OpenReturn 8959-F3):
+  // Scrivener's error override:
   // Verbatim IRC § 1401(b)(2)(B) cites "section 3121(b)(2)" (domestic service definition)
   // where Congress meant "section 3101(b)(2)" (Medicare wages).
   const SCRIVENER_1401B2B_OVERRIDE: RuleOverride := RuleOverride(
-    id             := "8959-F3",
-    baseSource     := "usc-26-2025::sec::s1401::b",
-    overrideSource := "irs-8959-inst-2025::sec::amounts-subject-to-additional::b02",
+    id             := "1401B2B-SCRIVENER-3101",
+    baseSource     := IrsSourceIds.USC_s1401__b,
+    overrideSource := IrsSourceIds.CORPUS_irs_8959_inst_2025__amounts_subject_to_additional__b02,
     whenDesc       := "always (reducing SE Additional Medicare threshold by Medicare wages)",
     reason         := "Drafting typo in IRC 1401(b)(2)(B) cites 3121(b)(2) instead of 3101(b)(2); Treas. Reg. 1.1401-1(d)(2)(i) and Form 8959 line 10 use total Medicare wages (line 4)."
   )
@@ -143,6 +145,7 @@ module IRC_3101_AdditionalMedicare {
   // Form 8959 line 11: threshold reduced (not below zero) by Medicare wages (line 4).
   // Governed by SCRIVENER_1401B2B_OVERRIDE.
   function Clause_1401b2B_Line11RemainingThreshold(f: Facts): Dollars {
+    var _ := SCRIVENER_1401B2B_OVERRIDE;
     Pos(Clause_1401b2A_Threshold(f.filingStatus) - Clause_3101b2_Line4TotalMedicareWages(f))
   }
 
@@ -335,6 +338,101 @@ module IRC_3101_AdditionalMedicare {
       "Form 8959 line 24 must equal lines 22 + 23",
       Clause_3101_Line24TotalAddlWithheld(f),
       r.line24TotalAddlWithholding
+    )
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory subdivision coverage & citation manifest
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      TaxCore.ClauseCitation("Clause_3101b2_Threshold", [
+        IrsSourceIds.USC_s3101__b,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__threshold_amounts_for_additional_medicare_tax__b01,
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1401b2A_Threshold", [
+        IrsSourceIds.USC_s1401__b,
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_3101b2_AdditionalRate", [
+        IrsSourceIds.USC_s3101__b,
+        IrsSourceIds.USC_s1401__b,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__line_7__b01,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__line_13__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_3101b2_Line4TotalMedicareWages", [
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_i__b01,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__who_must_file__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_3101b2_Line6ExcessWages", [
+        IrsSourceIds.USC_s3101__b,
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_3101b2_Line7Part1Tax", [
+        IrsSourceIds.USC_s3101__b,
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_i__b01,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__line_7__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1401b2_Line8NonNegSeIncome", [
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_ii__b01,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__additional_medicare_tax_a_0_9_additional_medicare__b01,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__who_must_file__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1401b2B_Line11RemainingThreshold", [
+        IrsSourceIds.USC_s1401__b,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__amounts_subject_to_additional__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_1401b2A_Line12TaxableSeIncome", [
+        IrsSourceIds.USC_s1401__b,
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1401b2A_Line13Part2Tax", [
+        IrsSourceIds.USC_s1401__b,
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_ii__b01,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__line_13__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_3101_RRTA_Line16ExcessComp", [
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_iii__b01,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__amounts_subject_to_additional__b02,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__amounts_subject_to_additional__b05,
+        IrsSourceIds.CORPUS_irs_8959_inst_2025__amounts_subject_to_additional__b06
+      ]),
+      TaxCore.ClauseCitation("Clause_3101_RRTA_Line17Part3Tax", [
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_3101_Line18TotalTax", [
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_iv__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_3101b1_Line21RegularMedicareTax", [
+        IrsSourceIds.USC_s3101__b,
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_v__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_3101_Line22WageAddlWithheld", [
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_v__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_3101_Line24TotalAddlWithheld", [
+        IrsSourceIds.CORPUS_irs_8959_face_2025__face_part_v__b01
+      ])
+    ]
+  }
+
+  function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+    [
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s3101__a, "Regular employee OASDI Social Security FICA tax (6.2%) under § 3101(a) is outside Form 8959 Additional Medicare Tax scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s3101__c, "International social security totalization agreement relief under § 3101(c) is outside Form 8959 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1401__a, "Self-employment OASDI tax (12.4%) under § 1401(a) is formally modeled in IRC_1401_SelfEmployment."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1401__c, "International social security totalization agreement relief under § 1401(c) is outside Form 8959 scope.")
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    TaxCore.ModuleCoverage(
+      moduleName := "IRC_3101_AdditionalMedicare",
+      coveredSections := [IrsSourceIds.SEC_USC_s3101, IrsSourceIds.SEC_USC_s1401],
+      clauseCitations := ClauseCitations(),
+      outOfScope := OutOfScopeSubdivisions()
     )
   }
 

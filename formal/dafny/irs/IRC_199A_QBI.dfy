@@ -14,9 +14,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_199A_QBI {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Typed Input Facts & Completed Return Snapshot
@@ -413,6 +415,193 @@ module IRC_199A_QBI {
     + (if r.reitPtpLossCarryforwardOut != expReitCf then
       [ClauseViolation("IRC 199A", "199A(b)(1)(B)", "REIT/PTP loss carryforward mismatch", expReitCf, r.reitPtpLossCarryforwardOut)]
      else [])
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Manifest
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      TaxCore.ClauseCitation("Clause_199A_e2_Threshold", [
+        IrsSourceIds.USC_s199a__e_2,
+        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b01,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_header__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b3_PhaseInRange", [
+        IrsSourceIds.USC_s199a__b_3_B_i,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01,
+        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b3A_IsBelowOrAtThreshold", [
+        IrsSourceIds.USC_s199a__b_3_A,
+        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b2A_TwentyPct", [
+        IrsSourceIds.USC_s199a__a,
+        IrsSourceIds.USC_s199a__b_2
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b2B_i_FiftyPctWages", [
+        IrsSourceIds.USC_s199a__b_2,
+        IrsSourceIds.USC_s199a__b_4,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b2B_ii_TwentyFiveWagesPlusUbia", [
+        IrsSourceIds.USC_s199a__b_2,
+        IrsSourceIds.USC_s199a__b_4,
+        IrsSourceIds.USC_s199a__b_6,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b2B_WageUbiaLimit", [
+        IrsSourceIds.USC_s199a__b_2,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b3_PhaseInRatioScaled", [
+        IrsSourceIds.USC_s199a__b_3_B_ii,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01,
+        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_d3_ApplicablePctScaled", [
+        IrsSourceIds.USC_s199a__d_2,
+        IrsSourceIds.USC_s199a__d_3_A,
+        IrsSourceIds.USC_s199a__d_3_B,
+        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_d3_ScaledAmount", [
+        IrsSourceIds.USC_s199a__d_3_A,
+        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01,
+        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b3B_ExcessAmount", [
+        IrsSourceIds.USC_s199a__b_3_B_iii,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b3B_PhaseInReduction", [
+        IrsSourceIds.USC_s199a__b_3_B_ii,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b3B_PhasedInQbiComponent", [
+        IrsSourceIds.USC_s199a__b_3_B_i,
+        IrsSourceIds.USC_s199a__b_3_B_cont,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_c2_NetQbi", [
+        IrsSourceIds.USC_s199a__c_1,
+        IrsSourceIds.USC_s199a__c_2,
+        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_c2_QbiLossCarryforwardOut", [
+        IrsSourceIds.USC_s199a__c_2,
+        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b2_BusinessComponent", [
+        IrsSourceIds.USC_s199a__b_2,
+        IrsSourceIds.USC_s199a__b_3_A,
+        IrsSourceIds.USC_s199a__b_3_B_i,
+        IrsSourceIds.USC_s199a__d_3_A
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b1B_TotalReitPtp", [
+        IrsSourceIds.USC_s199a__b_1,
+        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b1B_ReitPtpComponent", [
+        IrsSourceIds.USC_s199a__b_1,
+        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b1B_ReitPtpCarryforwardOut", [
+        IrsSourceIds.USC_s199a__b_1,
+        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b03,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_b1_CombinedComponent", [
+        IrsSourceIds.USC_s199a__b_1
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_a2_IncomeLimitBase", [
+        IrsSourceIds.USC_s199a__a,
+        IrsSourceIds.USC_s199a__e_1,
+        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_a2_IncomeLimitation", [
+        IrsSourceIds.USC_s199a__a
+      ]),
+      TaxCore.ClauseCitation("Clause_199A_a_Deduction", [
+        IrsSourceIds.USC_s199a__a,
+        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02,
+        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01
+      ])
+    ]
+  }
+
+  function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+    [
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__b, "Introductory heading for § 199A(b) combined QBI amount; operative paragraphs (b)(1)-(b)(6) are cited directly."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__b_5, "Acquisition/disposition W-2 wage allocation and agricultural/horticultural cooperative patron reduction (§ 199A(b)(5),(7)) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__b_7, "Acquisition/disposition W-2 wage allocation and agricultural/horticultural cooperative patron reduction (§ 199A(b)(5),(7)) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_A, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_i, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_ii, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_iii, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_iv, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_v, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_vi, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_vii, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_4, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__d, "Qualified trade or business vs. employee service classification under § 199A(d)(1) is an upstream intake fact."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__d_1, "Qualified trade or business vs. employee service classification under § 199A(d)(1) is an upstream intake fact."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__e, "Qualified REIT dividend and PTP income definitions under § 199A(e)(3)-(4) are upstream Form 1099-DIV/K-1 facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__e_3, "Qualified REIT dividend and PTP income definitions under § 199A(e)(3)-(4) are upstream Form 1099-DIV/K-1 facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__e_4, "Qualified REIT dividend and PTP income definitions under § 199A(e)(3)-(4) are upstream Form 1099-DIV/K-1 facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_cont, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_i, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_ii, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_iii, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_B, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_C, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_2, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_3, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_4, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_1_A, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_1_B, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_1_C, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_A, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_B, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_C, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_D, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_E, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_A, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_B, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_C, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_D_i, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_D_ii, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_4, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_A, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_B, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_C, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_D, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_E, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_6, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__h, "Anti-abuse regulatory delegation under § 199A(h) is enforced upstream during entity/UBIA classification."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__i_1, "Post-2025 active QBI minimum deduction (§ 199A(i), effective after TY 2025) does not apply to Tax Year 2025 returns."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__i_2, "Post-2025 active QBI minimum deduction (§ 199A(i), effective after TY 2025) does not apply to Tax Year 2025 returns."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__i_3, "Post-2025 active QBI minimum deduction (§ 199A(i), effective after TY 2025) does not apply to Tax Year 2025 returns.")
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    TaxCore.ModuleCoverage(
+      moduleName := "IRC_199A_QBI",
+      coveredSections := [IrsSourceIds.SEC_USC_s199a],
+      clauseCitations := ClauseCitations(),
+      outOfScope := OutOfScopeSubdivisions()
+    )
   }
 
   // ---------------------------------------------------------------------------

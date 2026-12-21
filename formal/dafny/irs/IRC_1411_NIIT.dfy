@@ -6,30 +6,40 @@
  * Blind translation from official statutory text in:
  *   formal/dafny/packets/IRC_1411_NIIT.md
  *
- * Scope: Individuals (§ 1411(a)(1), (b), (c)(1)-(2), (c)(5)-(6), (d), (e)(1))
+ * Governing Authority:
+ *   - 26 U.S.C. § 1411 (`IrsSourceIds.SEC_USC_s1411`)
+ *   - 26 C.F.R. § 1.1411-4 (`IrsSourceIds.SEC_CFR_s1_1411_4`) — Definition of net investment income
+ *   - 26 C.F.R. § 1.1411-5 (`IrsSourceIds.SEC_CFR_s1_1411_5`) — Trades or businesses to which tax applies
+ *   - 2025 IRS Form 8960 (Parts I–III, lines 1–17)
+ *
+ * Scope: Individuals (§ 1411(a)(1), (b), (c)(1)-(2), (c)(5)-(6), (d), (e)(1);
+ *        Treas. Reg. §§ 1.1411-4(a)-(d), (f)(1)-(4), (g)(1); 1.1411-5(a)-(c))
  *        and Form 8960 Parts I–III individual lines (1–17).
  *        Estates and trusts (§ 1411(a)(2), (e)(2), Form 8960 lines 18a–21)
- *        and § 1411(c)(3)/(c)(4) adjustments are noted but outside this
- *        individual return-checker's input model.
+ *        and § 1411(c)(3)/(c)(4) adjustments are noted in OutOfScopeSubdivisions().
  *
- * Ambiguities / packet notes:
- *   1. § 1411(e)(1) (`usc-26-2025::sec::s1411::e`) exempts "a nonresident alien"
- *      without mentioning §§ 6013(g)/(h) elections, whereas the Form 8960 Part I
- *      header (`irs-8960-face-2025::sec::face-part-i::b01`) includes checkboxes
- *      for both Section 6013(g) and Section 6013(h) elections. This module
- *      models both elections as overriding the nonresident exemption.
- *   2. § 1411(c)(1)(B) requires deductions "properly allocable" to investment
- *      gross income/net gain; allocation rules live in regulations not included
- *      in this packet, so `allocableDeductions` is taken as a verified input.
- *   3. § 1411(d) refers to "the excess of (1) over (2)" (modeled as `Pos(x - y)`).
+ * Regulatory Notes (Treas. Reg. §§ 1.1411-4 & 1.1411-5):
+ *   1. § 1411(e)(1) exempts a nonresident alien; Form 8960 Part I header includes
+ *      §§ 6013(g) and 6013(h) elections overriding the nonresident exemption.
+ *   2. Treas. Reg. § 1.1411-4(f)(1)(ii): properly allocable deductions in excess
+ *      of gross investment income/net gain do not create a negative NII carryover
+ *      (Form 8960 line 12 floors net investment income at $0).
+ *   3. Treas. Reg. § 1.1411-4(d)(2) & (f)(4)(i) (see Example 2 in § 1.1411-4(f)(4)(ii)):
+ *      net gain under (a)(1)(iii) is bounded below by $0, while Chapter 1 allowable
+ *      capital losses (e.g., up to the § 1211(b) $3,000/$1,500 limit) in excess of
+ *      disposition gains are allowed as properly allocable deductions reducing NII.
+ *      Form 8960 implements this on line 5d / line 8; `NiiItem(PropertyDispositionNetGain, ...)`
+ *      represents Chapter-1-allowed net gain/loss (post-§ 1211(b) & § 469).
  *   4. § 1411(b) threshold amounts ($250,000 / $125,000 / $200,000) are fixed
  *      by statute and not inflation-indexed for 2025.
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_1411_NIIT {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Input datatypes
@@ -404,7 +414,6 @@ module IRC_1411_NIIT {
       var expectedExcess := Clause_1411_a_1_B_ExcessMagiOverThreshold(expectedMagi, expectedThreshold);
       var expectedBase := Clause_1411_a_1_TaxBase(expectedNii, expectedExcess);
       var expectedTax := Clause_1411_a_1_Tax(expectedBase);
-      var expectedFile := expectedTax > 0;
       (if ret.grossNii != expectedGrossNii then
          [ClauseViolation("IRC 1411", "1411(c)(1)(A)", "Form 8960 line 8 gross NII mismatch", expectedGrossNii, ret.grossNii)]
        else []) +
@@ -446,6 +455,255 @@ module IRC_1411_NIIT {
            1
          )]
        else [])
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory & Regulatory Subdivision Coverage and Citation Manifest
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      TaxCore.ClauseCitation("Clause_1411_e_1_NonresidentExempt", [
+        IrsSourceIds.USC_s1411__e,
+        IrsSourceIds.CORPUS_irs_8960_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_b_1_JointOrSurvivingSpouseThreshold", [
+        IrsSourceIds.USC_s1411__b
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_b_2_MfsThreshold", [
+        IrsSourceIds.USC_s1411__b
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_b_3_OtherThreshold", [
+        IrsSourceIds.USC_s1411__b
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_b_Threshold", [
+        IrsSourceIds.USC_s1411__b,
+        IrsSourceIds.CORPUS_irs_8960_face_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_d_ForeignEarnedIncomeExcess", [
+        IrsSourceIds.USC_s1411__d
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_d_MAGI", [
+        IrsSourceIds.USC_s1411__d,
+        IrsSourceIds.CORPUS_irs_8960_face_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_c_2_IsSection1411TradeOrBusiness", [
+        IrsSourceIds.USC_s1411__c_2,
+        IrsSourceIds.CFR_s1_1411_5__a,
+        IrsSourceIds.CFR_s1_1411_5__b_1,
+        IrsSourceIds.CFR_s1_1411_5__c
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_c_5_IsQualifiedPlanExcluded", [
+        IrsSourceIds.USC_s1411__c_5
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_c_6_IsSelfEmploymentExcluded", [
+        IrsSourceIds.USC_s1411__c_6
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_c_1_A_i_Included", [
+        IrsSourceIds.USC_s1411__c,
+        IrsSourceIds.USC_s1411__c_1,
+        IrsSourceIds.USC_s1411__c_2,
+        IrsSourceIds.CFR_s1_1411_4__a,
+        IrsSourceIds.CFR_s1_1411_4__b,
+        IrsSourceIds.CFR_s1_1411_4__b_1,
+        IrsSourceIds.CFR_s1_1411_4__b_2
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_c_1_A_ii_Included", [
+        IrsSourceIds.USC_s1411__c_1,
+        IrsSourceIds.USC_s1411__c_2,
+        IrsSourceIds.CFR_s1_1411_4__a,
+        IrsSourceIds.CFR_s1_1411_4__c
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_c_1_A_iii_Included", [
+        IrsSourceIds.USC_s1411__c_1,
+        IrsSourceIds.USC_s1411__c_2,
+        IrsSourceIds.CFR_s1_1411_4__a,
+        IrsSourceIds.CFR_s1_1411_4__d,
+        IrsSourceIds.CFR_s1_1411_4__d_1,
+        IrsSourceIds.CFR_s1_1411_4__d_2,
+        IrsSourceIds.CFR_s1_1411_4__d_3_i,
+        IrsSourceIds.CFR_s1_1411_4__d_4_i_A,
+        IrsSourceIds.CFR_s1_1411_4__d_4_i_B
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_c_1_ItemContribution", [
+        IrsSourceIds.USC_s1411__c_1,
+        IrsSourceIds.USC_s1411__c_2,
+        IrsSourceIds.USC_s1411__c_5,
+        IrsSourceIds.USC_s1411__c_6,
+        IrsSourceIds.CFR_s1_1411_4__a
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_c_1_A_GrossNiiSum", [
+        IrsSourceIds.USC_s1411__c_1,
+        IrsSourceIds.CFR_s1_1411_4__a,
+        IrsSourceIds.CFR_s1_1411_4__d_2,
+        IrsSourceIds.CFR_s1_1411_4__f_4_i,
+        IrsSourceIds.CORPUS_irs_8960_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_c_1_NetInvestmentIncome", [
+        IrsSourceIds.USC_s1411__c_1,
+        IrsSourceIds.CFR_s1_1411_4__a,
+        IrsSourceIds.CFR_s1_1411_4__f_1,
+        IrsSourceIds.CFR_s1_1411_4__f_2_i,
+        IrsSourceIds.CFR_s1_1411_4__f_2_ii,
+        IrsSourceIds.CFR_s1_1411_4__f_2_iii,
+        IrsSourceIds.CFR_s1_1411_4__f_2_iv,
+        IrsSourceIds.CFR_s1_1411_4__f_3,
+        IrsSourceIds.CFR_s1_1411_4__f_3_i,
+        IrsSourceIds.CFR_s1_1411_4__f_4_i,
+        IrsSourceIds.CFR_s1_1411_4__g_1,
+        IrsSourceIds.CORPUS_irs_8960_face_2025__face_part_ii__b01,
+        IrsSourceIds.CORPUS_irs_8960_face_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_a_1_B_ExcessMagiOverThreshold", [
+        IrsSourceIds.USC_s1411__a,
+        IrsSourceIds.CORPUS_irs_8960_face_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_a_1_TaxBase", [
+        IrsSourceIds.USC_s1411__a,
+        IrsSourceIds.CORPUS_irs_8960_face_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_1411_a_1_Tax", [
+        IrsSourceIds.USC_s1411__a,
+        IrsSourceIds.CORPUS_irs_8960_face_2025__face_part_iii__b01
+      ])
+    ]
+  }
+
+  function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+    [
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1411__c_3, "Working capital investment income recharacterization under § 1411(c)(3) is classified upstream in niiItems."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s1411__c_4, "Active partnership/S-corp interest disposition deemed-sale adjustment under § 1411(c)(4) (line 5c) is upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__b_3, "Ordinary-course trade or business regulatory examples under Treas. Reg. § 1.1411-4(b) are illustrative only."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__b_3_ex1, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__b_3_ex2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__b_3_ex3, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__b_3_ex4, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__b_3_ex4_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_3_ii, "Regulatory examples illustrating net gain computation under Treas. Reg. § 1.1411-4(d)(3) are illustrative only."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_3_ii_ex1, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_3_ii_ex1_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_3_ii_ex2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_3_ii_ex3, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_3_ii_ex4, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_3_ii_ex4_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_B_1, "Special entity-disposition, installment sale, and exclusion rules under Treas. Reg. § 1.1411-4(d)(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_B_2, "Special entity-disposition, installment sale, and exclusion rules under Treas. Reg. § 1.1411-4(d)(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_B_3, "Special entity-disposition, installment sale, and exclusion rules under Treas. Reg. § 1.1411-4(d)(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_C, "Special entity-disposition, installment sale, and exclusion rules under Treas. Reg. § 1.1411-4(d)(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_C_ex1, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_C_ex2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_C_ex2_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_C_ex2_p3, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_C_ex2_p4, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_i_C_ex2_p5, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_ii, "Special entity-disposition, installment sale, and exclusion rules under Treas. Reg. § 1.1411-4(d)(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__d_4_iii, "Special entity-disposition, installment sale, and exclusion rules under Treas. Reg. § 1.1411-4(d)(4) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__e, "Estate, trust, and CFC/PFIC net investment income distribution rules under Treas. Reg. § 1.1411-4(e) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_2_v, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_2_v_ex1, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_2_v_ex1_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_2_v_ex2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_2_v_ex2_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_3_i_A, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_3_i_B, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_3_ii, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_3_iii, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_3_iv, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_3_v, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_3_vi, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_3_vii, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_3_viii, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_4_ii, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_4_ii_ex1, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_4_ii_ex1_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_4_ii_ex2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_4_ii_ex3, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_4_ii_ex3_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_5, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_6, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_i, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_ii, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_iii, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_iv, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_iv_A, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_iv_B, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_iv_C, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_iv_D_1, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_iv_D_2, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_iv_D_3, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__f_7_iv_E, "Detailed itemized, tax, estate/trust, debt-instrument, and recapture deduction rules under § 1.1411-4(f) are upstream of line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_10, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_11, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_12, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_13, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_2_i, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_2_ii, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_2_iii, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_2_iv, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_2_iv_ex1, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_2_iv_ex2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_2_iv_ex3, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_3, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_4, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_4_i, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_4_ii, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_4_iii, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_5, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_6, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_7_i, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_7_ii, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_7_iii, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_8_i, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_8_ii, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_8_iii, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_8_iii_ex1, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_8_iii_ex1_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_8_iii_ex1_p3, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_8_iii_ex2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__g_9, "Special regulatory allocation, grouping, self-charged interest, rental safe-harbor, and § 469(f)/(g) rules under § 1.1411-4(g) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_1, "Section 1411 NOL applicable-portion computation under Treas. Reg. § 1.1411-4(h) is an upstream deduction input on line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_2, "Section 1411 NOL applicable-portion computation under Treas. Reg. § 1.1411-4(h) is an upstream deduction input on line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_3, "Section 1411 NOL applicable-portion computation under Treas. Reg. § 1.1411-4(h) is an upstream deduction input on line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_4, "Section 1411 NOL applicable-portion computation under Treas. Reg. § 1.1411-4(h) is an upstream deduction input on line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5, "Section 1411 NOL applicable-portion computation under Treas. Reg. § 1.1411-4(h) is an upstream deduction input on line 11."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5_ex1, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5_ex1_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5_ex1_p3, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5_ex1_p4, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5_ex2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5_ex2_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5_ex2_p3, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5_ex2_p4, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__h_5_ex2_p5, "Illustrative regulatory example in Treas. Reg. § 1.1411-4 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_4__i, "Regulatory effective/applicability date (taxable years beginning after Dec 31, 2013) is satisfied for TY 2025."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_2_i, "Detailed § 469 material participation, grouping, and recharacterization cross-references in § 1.1411-5(b) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_2_ii, "Detailed § 469 material participation, grouping, and recharacterization cross-references in § 1.1411-5(b) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_2_iii, "Detailed § 469 material participation, grouping, and recharacterization cross-references in § 1.1411-5(b) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_3, "Detailed § 469 material participation, grouping, and recharacterization cross-references in § 1.1411-5(b) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_3_ex1, "Illustrative regulatory example in Treas. Reg. § 1.1411-5 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_3_ex2, "Illustrative regulatory example in Treas. Reg. § 1.1411-5 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_3_ex2_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-5 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_3_ex3, "Illustrative regulatory example in Treas. Reg. § 1.1411-5 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_3_ex3_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-5 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_3_ex4, "Illustrative regulatory example in Treas. Reg. § 1.1411-5 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_3_ex5, "Illustrative regulatory example in Treas. Reg. § 1.1411-5 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__b_3_ex5_p2, "Illustrative regulatory example in Treas. Reg. § 1.1411-5 contains no independent operative tax rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.CFR_s1_1411_5__d, "Regulatory effective/applicability date (taxable years beginning after Dec 31, 2013) is satisfied for TY 2025.")
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    TaxCore.ModuleCoverage(
+      moduleName := "IRC_1411_NIIT",
+      coveredSections := [
+        IrsSourceIds.SEC_USC_s1411,
+        IrsSourceIds.SEC_CFR_s1_1411_4,
+        IrsSourceIds.SEC_CFR_s1_1411_5
+      ],
+      clauseCitations := ClauseCitations(),
+      outOfScope := OutOfScopeSubdivisions()
+    )
   }
 
   // ---------------------------------------------------------------------------
@@ -591,5 +849,29 @@ module IRC_1411_NIIT {
       RoundRatioMonotone(38 * Pos(ret.taxBase), 38 * Pos(ret.nii), 1000);
       RoundRatioMonotone(38 * Pos(ret.taxBase), 38 * Pos(ret.excessMagi), 1000);
     }
+  }
+
+  /*
+   * Theorem 6 (Treas. Reg. § 1.1411-4(d)(2), (f)(1)(ii), (f)(4)(i)):
+   * (a) Negative gross NII or deductions exceeding gross NII always floor NII at $0.
+   * (b) An allowable Chapter 1 capital loss (e.g., -$3,000 under § 1211(b)) offsets
+   *     interest/dividend income (matching Treas. Reg. § 1.1411-4(f)(4)(ii) Example 2).
+   */
+  lemma Lemma_Reg1411_4_NegativeNiiFloorAndCapitalLossOffset()
+    ensures Clause_1411_c_1_NetInvestmentIncome(5000, 12000) == 0
+    ensures Clause_1411_c_1_NetInvestmentIncome(-3000, 0) == 0
+    ensures var items := [
+              NiiItem(InterestDividendsAnnuitiesRoyaltiesRents, 17000, false, false, false),
+              NiiItem(PropertyDispositionNetGain, -3000, false, false, false)
+            ];
+            Clause_1411_c_1_NetInvestmentIncome(Clause_1411_c_1_A_GrossNiiSum(items), 0) == 14000
+  {
+    var items := [
+      NiiItem(InterestDividendsAnnuitiesRoyaltiesRents, 17000, false, false, false),
+      NiiItem(PropertyDispositionNetGain, -3000, false, false, false)
+    ];
+    assert items[..1] == [NiiItem(InterestDividendsAnnuitiesRoyaltiesRents, 17000, false, false, false)];
+    assert Clause_1411_c_1_A_GrossNiiSum(items[..1]) == 17000;
+    assert Clause_1411_c_1_A_GrossNiiSum(items) == 14000;
   }
 }

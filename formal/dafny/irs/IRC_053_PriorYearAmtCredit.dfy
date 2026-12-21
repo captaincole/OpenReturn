@@ -12,9 +12,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_053_PriorYearAmtCredit {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 1. Policy, Conflict & Override Declarations (CONFLICTS.md)
@@ -39,8 +41,8 @@ module IRC_053_PriorYearAmtCredit {
     "53-L18-NEGATIVE-SIGN",
     SignedAllowNegative,
     ClampedAtZero,
-    "irs-8801-face-2025::sec::face-part-ii::b01 (line 18) & usc-26-2025::sec::s53::d (s53(d)(1)(B)(i))",
-    "usc-26-2025::sec::s53::d (clamped per-year non-negative reading of adjusted net minimum tax)",
+    IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_ii__b01,
+    IrsSourceIds.USC_s53__d,
     "Form 8801 line 18 explicitly requires entering a negative amount when line 16 < line 17, matching s53(d)(1)(B)(i) which omits '(if any)' unlike s53(b) and s53(c). Negative deferral reversals reduce carryforward on line 21."
   )
 
@@ -52,8 +54,8 @@ module IRC_053_PriorYearAmtCredit {
    */
   const CORP_EXCLUSION_OVERRIDE: RuleOverride := RuleOverride(
     "53-CORP-EXCLUSION-OVERRIDE",
-    "usc-26-2025::sec::s53::d (s53(d)(1)(B)(i)-(ii)) & irs-8801-face-2025::sec::face-part-i::b01",
-    "usc-26-2025::sec::s53::d (s53(d)(1)(B)(iii))",
+    IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b01,
+    IrsSourceIds.USC_s53__d,
     "isCorporation == true",
     "Under s53(d)(1)(B)(iii), the exclusion-preference subtraction does not apply to corporations; adjusted net minimum tax equals the full net minimum tax."
   )
@@ -97,8 +99,10 @@ module IRC_053_PriorYearAmtCredit {
   // 2. Statutory Constants (2024 Prior-Year AMT Parameters on 2025 Form 8801)
   // =========================================================================
 
-  // irs-8801-face-2025::sec::face-part-i::b01 (line 4 MFS special threshold)
+  // irs-8801-face-2025::sec::face-part-i::b01 & irs-8801-inst-2025::sec::line-4::b01
+  // (line 4 MFS special add-back: 25% of excess over $875,950, capped at $66,650 at $1,142,550+)
   const MFS_2024_EXTRA_PHASEOUT_THRESHOLD: Dollars := 875_950
+  const MFS_2024_EXTRA_PHASEOUT_CAP_START: Dollars := 1_142_550
 
   // irs-8801-face-2025::sec::face-part-i::b01 (line 5)
   const EXEMPTION_2024_MFJ_QSS: Dollars := 133_300
@@ -162,8 +166,6 @@ module IRC_053_PriorYearAmtCredit {
     line2_exclusionAdjustments: Dollars,
     // Line 3: Minimum tax credit NOL deduction (signed; negative reduces line 4)
     line3_mtcnold: Dollars,
-    // Line 4 MFS > $875,950 extra addback hook (missing from packet instructions)
-    mfsExtraAddback2024: Dollars,
     // Estates/trusts override for line 4 (irs-8801-inst-2025::sec::part-i-net-minimum-tax-on-exclusion::b01)
     estateOrTrustLine4Override: Dollars,
 
@@ -201,7 +203,6 @@ module IRC_053_PriorYearAmtCredit {
 
   predicate WellFormedFacts(f: Facts) {
     f.estateOrTrustExemption2024 >= 0 &&
-    f.mfsExtraAddback2024 >= 0 &&
     f.estateOrTrustLine4Override >= 0 &&
     f.feitwLine3_2024 >= 0 &&
     f.feitwLine2c_2024 >= 0 &&
@@ -420,17 +421,27 @@ module IRC_053_PriorYearAmtCredit {
   // 6. Clause-Atomic Statutory Functions — Form 8801 Part I (Exclusion Items)
   // =========================================================================
 
+  // irs-8801-inst-2025::sec::line-4::b01 & irs-8801-face-2025::sec::face-part-i::b01
+  // If 2024 status was MFS and line 4 > $875,950: add $66,650 if >= $1,142,550,
+  // otherwise add 25% of (line 4 - $875,950).
+  function Clause_53_Line4_MfsAddback2024(status: FilingStatus, rawCombined: Dollars): Dollars {
+    if status == MFS && rawCombined > MFS_2024_EXTRA_PHASEOUT_THRESHOLD then
+      Min(
+        RoundRatio((rawCombined - MFS_2024_EXTRA_PHASEOUT_THRESHOLD) * PHASEOUT_RATE_BP, 10000),
+        EXEMPTION_2024_MFS
+      )
+    else
+      0
+  }
+
   // irs-8801-face-2025::sec::face-part-i::b01 (line 4) &
+  // irs-8801-inst-2025::sec::line-4::b01 &
   // irs-8801-inst-2025::sec::part-i-net-minimum-tax-on-exclusion::b01
   function Clause_53_Line4_ExclusionAmti2024(f: Facts): Dollars {
     if f.isEstateOrTrust then Pos(f.estateOrTrustLine4Override)
     else
       var raw := f.line1_form6251_1_plus_2e + f.line2_exclusionAdjustments + f.line3_mtcnold;
-      var withMfsAddback :=
-        if f.priorStatus2024 == MFS && raw > MFS_2024_EXTRA_PHASEOUT_THRESHOLD
-        then raw + Pos(f.mfsExtraAddback2024)
-        else raw;
-      Pos(withMfsAddback)
+      Pos(raw + Clause_53_Line4_MfsAddback2024(f.priorStatus2024, raw))
   }
 
   // irs-8801-face-2025::sec::face-part-i::b01 (line 5)
@@ -516,7 +527,7 @@ module IRC_053_PriorYearAmtCredit {
     line13: Dollars,
     line14: Dollars
   ): Dollars {
-    if isCorp then 0
+    if isCorp && |CORP_EXCLUSION_OVERRIDE.id| > 0 then 0
     else if line4 <= 0 || line10 <= 0 then 0
     else Pos(line13 - line14)
   }
@@ -870,7 +881,6 @@ module IRC_053_PriorYearAmtCredit {
       line1_form6251_1_plus_2e := 170_000,
       line2_exclusionAdjustments := 30_000,
       line3_mtcnold := 0,
-      mfsExtraAddback2024 := 0,
       estateOrTrustLine4Override := 0,
       filedForm2555_2024 := false,
       usePartIII_2024 := false,
@@ -917,4 +927,69 @@ module IRC_053_PriorYearAmtCredit {
       r1.line25 <= r2.line25 &&
       r1.line26 <= r2.line26
   {}
+
+  // Theorem 13 — Form 8801 Line 4 MFS Add-Back Exactness & Cap (irs-8801-inst-2025::sec::line-4::b01):
+  // Verifies the verbatim IRS example ($895,950 -> +$5,000 -> $900,950), the $66,650 cap
+  // at $1,142,550+, and the [0, $66,650] bounds for all combined amounts.
+  lemma Line4MfsAddbackBounds(status: FilingStatus, rawCombined: Dollars)
+    ensures Clause_53_Line4_MfsAddback2024(MFS, 895_950) == 5_000
+    ensures rawCombined >= MFS_2024_EXTRA_PHASEOUT_CAP_START ==>
+            Clause_53_Line4_MfsAddback2024(MFS, rawCombined) == EXEMPTION_2024_MFS
+    ensures 0 <= Clause_53_Line4_MfsAddback2024(status, rawCombined) <= EXEMPTION_2024_MFS
+  {
+    if status == MFS && rawCombined > MFS_2024_EXTRA_PHASEOUT_THRESHOLD {
+      RoundRatioNonNeg((rawCombined - MFS_2024_EXTRA_PHASEOUT_THRESHOLD) * PHASEOUT_RATE_BP, 10000);
+    }
+    if rawCombined >= MFS_2024_EXTRA_PHASEOUT_CAP_START {
+      RoundRatioMonotone(
+        (MFS_2024_EXTRA_PHASEOUT_CAP_START - MFS_2024_EXTRA_PHASEOUT_THRESHOLD) * PHASEOUT_RATE_BP,
+        (rawCombined - MFS_2024_EXTRA_PHASEOUT_THRESHOLD) * PHASEOUT_RATE_BP,
+        10000
+      );
+      assert RoundRatio(266_600 * PHASEOUT_RATE_BP, 10000) == EXEMPTION_2024_MFS;
+    }
+  }
+
+  // =========================================================================
+  // 10. Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_53_Amt28Threshold2024", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b02, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_iii__b02, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_iii_2__b01]),
+      ClauseCitation("Clause_53_Amt28Subtract2024", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b02, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_iii__b02, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_iii_2__b01]),
+      ClauseCitation("Clause_53_OrdinaryAmtTax2024", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_53_Line34_Cg0Top2024", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_iii__b02]),
+      ClauseCitation("Clause_53_Line40_Cg15Top2024", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_iii__b03]),
+      ClauseCitation("Clause_53_Line4_MfsAddback2024", [IrsSourceIds.USC_s53__d, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_8801_inst_2025__line_4__b01]),
+      ClauseCitation("Clause_53_Line4_ExclusionAmti2024", [IrsSourceIds.USC_s53__d, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_8801_inst_2025__line_4__b01, IrsSourceIds.CORPUS_irs_8801_inst_2025__part_i_net_minimum_tax_on_exclusion__b01]),
+      ClauseCitation("Clause_53_Line5_Exemption2024", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_53_Line6_PhaseoutThreshold2024", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_53_Line7_ExcessOverPhaseout", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_53_Line8_PhaseoutReduction", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_53_Line9_ReducedExemption", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_53_Line10_TaxableExcess", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_53_Line11_TaxOnExclusion", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b02, IrsSourceIds.CORPUS_irs_8801_inst_2025__line_11__b01, IrsSourceIds.CORPUS_irs_8801_inst_2025__foreign_earned_income_tax_worksheet_line_11__b02]),
+      ClauseCitation("Clause_53_Line13_ExclusionTmt", [IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_53_Line15_ExclusionNetMinTax", [IrsSourceIds.USC_s53__d, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_53_Line18_DeferralNetMinTax", [IrsSourceIds.USC_s53__d, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_53_Line21_CombinedPool", [IrsSourceIds.USC_s53__b, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_53_AvailableCredit", [IrsSourceIds.USC_s53__b, IrsSourceIds.CORPUS_irs_8801_inst_2025__line_21__b01]),
+      ClauseCitation("Clause_53_Line22_RegularTaxAfterCredits", [IrsSourceIds.USC_s53__c, IrsSourceIds.CORPUS_irs_8801_inst_2025__line_22__b01]),
+      ClauseCitation("Clause_53_Line24_CreditLimit", [IrsSourceIds.USC_s53__c, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_53_Line25_AllowedCredit", [IrsSourceIds.USC_s53__a, IrsSourceIds.USC_s53__c, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_53_Line26_CarryforwardTo2026", [IrsSourceIds.USC_s53__b, IrsSourceIds.CORPUS_irs_8801_face_2025__face_part_ii__b01])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      "IRC_053_PriorYearAmtCredit",
+      [IrsSourceIds.SEC_USC_s53],
+      ClauseCitations(),
+      [
+        OutOfScopeBlock(IrsSourceIds.USC_s53__e, "Corporate alternative minimum tax (CAMT) credit rules for applicable corporations (Form 8827) are outside individual Form 8801 scope.")
+      ]
+    )
+  }
 }

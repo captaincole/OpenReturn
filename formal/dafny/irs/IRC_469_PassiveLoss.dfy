@@ -17,9 +17,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_469_PassiveLoss {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Policy & Conflict Annotation (per CONFLICTS.md)
@@ -44,8 +46,8 @@ module IRC_469_PassiveLoss {
     "469-I3A-ROUNDING",
     StatuteReduceFromMax,
     Form8582HalfOfRemaining,
-    "usc-26-2025::sec::s469::i-3-A",
-    "irs-8582-face-2025::sec::face-part-ii::b01",
+    IrsSourceIds.USC_s469__i_3_A,
+    IrsSourceIds.CORPUS_irs_8582_face_2025__face_part_ii__b01,
     "Statute specifies reducing the $25,000 ($12,500 MFS apart) limit by 50% of (MAGI - threshold). Both agree on all even MAGIs and outside the phaseout band; they differ by $1 on odd MAGIs inside the phaseout band due to half-up rounding direction. Statute controls."
   )
 
@@ -230,7 +232,11 @@ module IRC_469_PassiveLoss {
     var line3 := Clause_469_PartI_Line3(f);
     var maxAllow := Clause_469_i2_MaxAllowance(f.filingStatus, f.mfsLivedApartAllYear);
     var reduction := Clause_469_i3_PhaseoutReduction(f.filingStatus, f.mfsLivedApartAllYear, f.magi);
-    var remainingCap := Pos(maxAllow - reduction);
+    var remainingCap :=
+      match ACTIVE_469_PHASEOUT_ROUNDING_RULE.chosen {
+        case StatuteReduceFromMax => Pos(maxAllow - reduction)
+        case Form8582HalfOfRemaining => Clause_469_i3_Form8582AllowanceCap(f.filingStatus, f.mfsLivedApartAllYear, f.magi)
+      };
     if line3 < 0 && line1d < 0 then
       Min(Min(Pos(-line1d), Pos(-line3)), remainingCap)
     else
@@ -398,6 +404,27 @@ module IRC_469_PassiveLoss {
     (if Check_469_AllocationWitness(f.activities, w, expWitnessAllow, r.totalSuspendedLoss) then [] else [ClauseViolation("IRC 469", "s469(j)(4)", "Per-activity passive loss allocation witness failed conservation or bounds", expWitnessAllow + r.totalSuspendedLoss, SumSeq(AllowedSeq(w)) + SumSeq(SuspendedSeq(w)))])
   }
 
+  function Check_469_c7_RealEstateProfessional(
+    spouse1RealHours: int,
+    spouse1TotalHours: int,
+    spouse2RealHours: int,
+    spouse2TotalHours: int,
+    isJointReturn: bool,
+    claimedQualifies: bool
+  ): seq<ClauseViolation>
+    ensures |Check_469_c7_RealEstateProfessional(
+               spouse1RealHours, spouse1TotalHours, spouse2RealHours, spouse2TotalHours, isJointReturn, claimedQualifies)| == 0
+            <==> claimedQualifies == (if isJointReturn
+                                      then Clause_469_c7_IsRealEstateProfessionalJoint(spouse1RealHours, spouse1TotalHours, spouse2RealHours, spouse2TotalHours)
+                                      else Clause_469_c7_IsRealEstateProfessional(spouse1RealHours, spouse1TotalHours))
+  {
+    var exp := if isJointReturn
+      then Clause_469_c7_IsRealEstateProfessionalJoint(spouse1RealHours, spouse1TotalHours, spouse2RealHours, spouse2TotalHours)
+      else Clause_469_c7_IsRealEstateProfessional(spouse1RealHours, spouse1TotalHours);
+    if claimedQualifies == exp then []
+    else [ClauseViolation("IRC 469", "s469(c)(7)(B)", "Real estate professional qualification mismatch", if exp then 1 else 0, if claimedQualifies then 1 else 0)]
+  }
+
   // ---------------------------------------------------------------------------
   // Machine-Checked Z3 Theorems (Lemmas)
   // ---------------------------------------------------------------------------
@@ -497,4 +524,93 @@ module IRC_469_PassiveLoss {
     ensures !Clause_469_c7_IsRealEstateProfessional(750, 750)
     ensures !Clause_469_c7_IsRealEstateProfessional(1000, 2000)
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage Manifest (IRC § 469 — Passive Loss Scope)
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_469_PartI_Line1d", [IrsSourceIds.CORPUS_irs_8582_face_2025__face_header__b01, IrsSourceIds.CORPUS_irs_8582_inst_2025__part_iv_2__b01]),
+      ClauseCitation("Clause_469_PartI_Line2d", [IrsSourceIds.CORPUS_irs_8582_face_2025__face_header__b01, IrsSourceIds.CORPUS_irs_8582_inst_2025__part_v__b01]),
+      ClauseCitation("Clause_469_PartI_Line3", [IrsSourceIds.USC_s469__d, IrsSourceIds.CORPUS_irs_8582_face_2025__face_header__b02]),
+      ClauseCitation("Clause_469_TotalPassiveIncome", [IrsSourceIds.USC_s469__d, IrsSourceIds.CORPUS_irs_8582_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_469_TotalPassiveLosses", [IrsSourceIds.USC_s469__d, IrsSourceIds.CORPUS_irs_8582_face_2025__face_header__b01]),
+      ClauseCitation("Clause_469_i2_MaxAllowance", [IrsSourceIds.USC_s469__i_2, IrsSourceIds.USC_s469__i_5]),
+      ClauseCitation("Clause_469_i3_PhaseoutThreshold", [IrsSourceIds.USC_s469__i_3_A, IrsSourceIds.USC_s469__i_5]),
+      ClauseCitation("Clause_469_i3_UpperThreshold", [IrsSourceIds.CORPUS_irs_8582_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_8582_inst_2025__line_5__b01]),
+      ClauseCitation("Clause_469_i3_PhaseoutReduction", [IrsSourceIds.USC_s469__i_3_A, IrsSourceIds.USC_s469__i_3_E, IrsSourceIds.USC_s469__i_5]),
+      ClauseCitation("Clause_469_i3_Form8582AllowanceCap", [IrsSourceIds.CORPUS_irs_8582_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_469_PartII_SpecialAllowance", [IrsSourceIds.USC_s469__i_1, IrsSourceIds.USC_s469__i_3_A, IrsSourceIds.CORPUS_irs_8582_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_8582_inst_2025__line_4__b01]),
+      ClauseCitation("Clause_469_PartIII_TotalAllowedLoss", [IrsSourceIds.USC_s469__a, IrsSourceIds.USC_s469__d, IrsSourceIds.USC_s469__j_4, IrsSourceIds.CORPUS_irs_8582_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_8582_inst_2025__part_viii_allowed_losses__b02]),
+      ClauseCitation("Clause_469_b_TotalSuspendedLoss", [IrsSourceIds.USC_s469__b]),
+      ClauseCitation("Clause_469_c7_IsRealEstateProfessional", [IrsSourceIds.USC_s469__c_7_A, IrsSourceIds.USC_s469__c_7_B]),
+      ClauseCitation("Clause_469_c7_IsRealEstateProfessionalJoint", [IrsSourceIds.USC_s469__c_7_B])
+    ]
+  }
+
+  function OutOfScopeBlocks(): seq<OutOfScopeBlock> {
+    [
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c, "Passive activity definition heading is an activity-classification rule evaluated upstream of Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_1, "Trade or business without material participation test is classified upstream before Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_2, "Per se rental activity passive classification is determined upstream before Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_3_A, "Oil and gas working-interest non-passive exception is classified upstream of Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_3_B, "Subsequent-year oil and gas working-interest income rule is classified upstream of Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_4, "Material participation irrelevance for paragraphs (2) and (3) is an upstream classification rule."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_5, "Research and experimentation trade-or-business inclusion is an upstream classification rule."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_6, "Regulatory trade-or-business extension under § 469(c)(6) is an upstream classification rule."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_7_C, "Real property trade or business definition is classified upstream when tallying realPropertyTradeHours."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_7_D, "Closely-held C corporation and 5%-owner employee rules for § 469(c)(7) are evaluated upstream."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e, "Special passive income/loss rules heading is applied upstream when populating passive activity amounts."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e_1, "Portfolio income exclusion (interest, dividends, royalties) is excluded upstream before Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e_2, "Closely-held C corporation net active income offset applies to Form 8810 corporate returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e_3, "Earned income personal-services exclusion is excluded upstream before Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e_4, "Dividends-received deduction adjustment applies only to C corporations under § 469(e)(2)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__f, "Former passive activities heading is handled at activity-level carryover tracking upstream."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__f_1, "Former passive activity prior-year loss offset against same-activity income is handled upstream."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__f_2, "Change in status of closely-held C corp or PSC applies only to corporate returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__f_3, "Former passive activity definition applies only within § 469(f)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__g, "Entire-interest disposition heading triggers release of suspended losses upstream of Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__g_1, "Fully taxable disposition loss release is applied upstream before remaining passive losses enter Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__g_2, "Disposition by death basis step-up loss reduction is applied upstream on final returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__g_3, "Installment sale proportionate passive loss release is coordinated upstream with Form 6252."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h, "Material participation definition heading is evaluated upstream during activity classification."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_1, "Regular, continuous, and substantial material participation test is determined upstream."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_2, "Limited partner material participation restriction is determined upstream during activity intake."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_3, "Retired farmer/surviving spouse material participation rule is determined upstream."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_4, "Closely-held C corporation and PSC material participation tests apply to corporate returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_5, "Spousal material participation attribution is evaluated upstream during activity classification."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__i_3_B, "Rehabilitation credit $200k-$250k phase-out is formalized in IRC_469_PassiveCredits (Form 8582-CR)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__i_3_C, "Low-income housing credit phase-out exception is formalized in IRC_469_PassiveCredits (Form 8582-CR)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__i_3_D, "Ordering of losses before rehabilitation/LIHTC credits is formalized in IRC_469_PassiveCredits."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__i_4, "Estate 2-year active-participation special allowance applies to Form 1041 fiduciary returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__i_6, "Active participation 10%-ownership and limited-partner test is evaluated upstream for Part I Line 1."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j, "Other definitions heading contains no standalone Form 8582 computation formula."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_1, "Closely-held C corporation definition applies to corporate Form 8810, not individual Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_2, "Personal service corporation definition applies to corporate Form 8810, not individual Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_3, "Regular tax liability cross-reference to § 26(b) applies to passive credits on Form 8582-CR."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_5, "Deduction equivalent of credits is formalized in IRC_469_PassiveCredits (Form 8582-CR)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_6, "Gift disposition basis increase for suspended passive losses is an upstream basis adjustment."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_7, "Qualified residence interest exclusion is applied upstream before rental expenses enter Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_8, "Rental activity definition is evaluated upstream when classifying activities."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_9, "Election to increase basis by disallowed credit upon disposition applies to passive credits."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_10, "Section 280A dwelling-unit coordination is formalized in IRC_280A_HomeOfficeRental."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_11, "Affiliated corporate group aggregation applies only to consolidated C corporation returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_12, "Estate/trust distribution basis adjustment applies to Form 1041 fiduciary returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__k_1, "Publicly traded partnership (PTP) separate basket rule is computed on separate PTP worksheets."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__k_2, "Publicly traded partnership definition applies only to § 469(k) separate PTP worksheets."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__k_3, "PTP disposition coordination with § 469(g) applies only to separate PTP worksheets."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__k_4, "Regulated investment company application of § 469(k) applies only to corporate/RIC returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__l, "Treasury regulatory authority under § 469(l) contains no self-executing Form 8582 formula.")
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      "IRC_469_PassiveLoss",
+      [IrsSourceIds.SEC_USC_s469],
+      ClauseCitations(),
+      OutOfScopeBlocks()
+    )
+  }
 }

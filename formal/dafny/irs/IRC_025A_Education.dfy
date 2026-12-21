@@ -7,9 +7,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_025A_Education {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // 2025 Statutory Constants
@@ -61,7 +63,8 @@ module IRC_025A_Education {
     hasValidTaxpayerSSN: bool,             // § 25A(g)(1)(A)(i)
     inAotcDisallowancePeriod: bool,        // § 25A(b)(4)(A) (fraud 10yr / reckless 2yr)
     subjectToKiddieTax: bool,              // § 25A(i) cross-ref to § 1(g) (under 24 rules)
-    taxLiabilityLimit: Dollars,            // Form 8863 Credit Limit Worksheet line 6
+    form1040Line18Tax: Dollars,            // Form 1040 line 18 (Form 8863 Credit Limit Worksheet line 4)
+    priorCreditsSched3: Dollars,           // Schedule 3 lines 1, 2, 6d, 6l (Credit Limit Worksheet line 5)
     students: seq<StudentFacts>
   )
 
@@ -233,12 +236,18 @@ module IRC_025A_Education {
     Pos(phasedAotc - refundableAotc)
   }
 
-  // block_id: irs-8863-inst-2025::sec::credit-limit-worksheet::b01
+  // IrsSourceIds.CORPUS_irs_8863_inst_2025__credit_limit_worksheet__b01
+  // Credit Limit Worksheet line 6: Form 1040 line 18 minus Schedule 3 lines 1, 2, 6d, 6l.
+  function Clause_8863_CreditLimitLine6(f: Facts): Dollars {
+    Pos(Pos(f.form1040Line18Tax) - Pos(f.priorCreditsSched3))
+  }
+
+  // IrsSourceIds.CORPUS_irs_8863_inst_2025__credit_limit_worksheet__b01
   function Clause_8863_CreditLimit(nonrefundableAotc: Dollars, phasedLlc: Dollars, taxLiabilityLimit: Dollars): Dollars {
     Min(Pos(nonrefundableAotc) + Pos(phasedLlc), Pos(taxLiabilityLimit))
   }
 
-  // block_id: usc-26-2025::sec::s25a::a
+  // IrsSourceIds.USC_s25a__a
   function Expected_IRC_025A(f: Facts): ReturnSnapshot {
     var magi := Clause_25A_d_2_Magi(f);
     var tentativeAotc :=
@@ -250,7 +259,8 @@ module IRC_025A_Education {
       if Clause_25A_TaxpayerEligible(f) then Clause_25A_c_SumLlcExpenses(f.students) else 0;
     var tentativeLlc := Clause_25A_c_1_TentativeLlc(llcExp);
     var phasedLlc := Clause_25A_d_1_Phaseout(tentativeLlc, magi, f.filingStatus);
-    var nonrefCredit := Clause_8863_CreditLimit(nonrefAotc, phasedLlc, f.taxLiabilityLimit);
+    var taxLimit := Clause_8863_CreditLimitLine6(f);
+    var nonrefCredit := Clause_8863_CreditLimit(nonrefAotc, phasedLlc, taxLimit);
     ReturnSnapshot(
       magi := magi,
       tentativeAotcTotal := tentativeAotc,
@@ -301,6 +311,80 @@ module IRC_025A_Education {
     CheckField("25A(d)(1)/LLC", "Phased LLC mismatch", e.phasedLlc, r.phasedLlc) +
     CheckField("8863-L19", "Nonrefundable education credit mismatch", e.nonrefundableCredit, r.nonrefundableCredit) +
     CheckField("25A(a)", "Total education credit mismatch", e.totalCredit, r.totalCredit)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_25A_g_6_NotMFS", [IrsSourceIds.USC_s25a__g_6]),
+      ClauseCitation("Clause_25A_g_3_NotDependent", [IrsSourceIds.USC_s25a__g_3]),
+      ClauseCitation("Clause_25A_g_7_ResidentStatus", [IrsSourceIds.USC_s25a__g_7]),
+      ClauseCitation("Clause_25A_g_1_TaxpayerSSN", [IrsSourceIds.USC_s25a__g_1]),
+      ClauseCitation("Clause_25A_TaxpayerEligible", [IrsSourceIds.USC_s25a__a]),
+      ClauseCitation("Clause_25A_d_2_Magi", [IrsSourceIds.USC_s25a__d]),
+      ClauseCitation("Clause_25A_d_1_Phaseout", [IrsSourceIds.USC_s25a__d]),
+      ClauseCitation("Clause_25A_g_2_AdjustedExpenses", [IrsSourceIds.USC_s25a__g_2]),
+      ClauseCitation("Clause_25A_b_StudentAotcEligible", [
+        IrsSourceIds.USC_s25a__b_2_A,
+        IrsSourceIds.USC_s25a__b_2_B,
+        IrsSourceIds.USC_s25a__b_2_C,
+        IrsSourceIds.USC_s25a__b_2_D,
+        IrsSourceIds.USC_s25a__b_3,
+        IrsSourceIds.USC_s25a__g_1,
+        IrsSourceIds.USC_s25a__g_8
+      ]),
+      ClauseCitation("Clause_25A_b_4_A_AotcAllowedForTaxpayer", [IrsSourceIds.USC_s25a__b_4_A]),
+      ClauseCitation("Clause_25A_b_1_StudentAotc", [
+        IrsSourceIds.USC_s25a__b_1,
+        IrsSourceIds.USC_s25a__e
+      ]),
+      ClauseCitation("Clause_25A_b_1_SumAotc", [
+        IrsSourceIds.USC_s25a__b_1,
+        IrsSourceIds.CORPUS_irs_8863_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_25A_c_2_A_StudentLlcExpenses", [
+        IrsSourceIds.USC_s25a__c,
+        IrsSourceIds.USC_s25a__g_1,
+        IrsSourceIds.USC_s25a__g_8
+      ]),
+      ClauseCitation("Clause_25A_c_SumLlcExpenses", [
+        IrsSourceIds.USC_s25a__c,
+        IrsSourceIds.CORPUS_irs_8863_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_25A_c_1_TentativeLlc", [IrsSourceIds.USC_s25a__c]),
+      ClauseCitation("Clause_25A_i_RefundableAotc", [IrsSourceIds.USC_s25a__i]),
+      ClauseCitation("Clause_25A_i_NonrefundableAotc", [
+        IrsSourceIds.USC_s25a__i,
+        IrsSourceIds.CORPUS_irs_8863_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_8863_CreditLimitLine6", [
+        IrsSourceIds.CORPUS_irs_8863_inst_2025__credit_limit_worksheet__b01
+      ]),
+      ClauseCitation("Clause_8863_CreditLimit", [
+        IrsSourceIds.CORPUS_irs_8863_inst_2025__credit_limit_worksheet__b01
+      ])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_025A_Education",
+      coveredSections := [IrsSourceIds.SEC_USC_s25a],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s25a__b_4_B, "Form 8862 recertification after prior improper AOTC claim is a procedural filing requirement."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25a__f, "Definitions heading with no standalone numeric computation rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25a__f_1, "Qualified tuition and related expenses definition is determined upstream in StudentFacts expense inputs."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25a__f_2, "Eligible educational institution (Title IV HEA) qualification is determined upstream before Form 8863."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25a__g_4, "Prepayment rule for academic periods beginning in Jan-Mar of following year is applied upstream to expense timing."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25a__g_5, "Denial of double benefit with business/other deductions is enforced upstream when classifying qualified expenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25a__h, "Subsection (h) was repealed by Pub. L. 116-260 and has no operative text in TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25a__j, "Secretarial regulatory authority (including recapture rules) imposes no standalone numeric formula on TY 2025 Form 8863.")
+      ]
+    )
   }
 
   // ---------------------------------------------------------------------------

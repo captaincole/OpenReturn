@@ -18,9 +18,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_072t_4973_RetirementPenalties {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // Statutory Constants (TY 2025)
@@ -77,17 +79,17 @@ module IRC_072t_4973_RetirementPenalties {
     "5329-PRIOR-EXCESS-CARRY",
     CarryUnconditionalPerStatute,
     CarryOnlyIfPriorTaxPosPerForm,
-    "usc-26-2025::sec::s4973::b-2",
-    "irs-5329-inst-2025::sec::line-9::b01",
+    IrsSourceIds.USC_s4973__b_2,
+    IrsSourceIds.CORPUS_irs_5329_inst_2025__line_9__b01,
     "Literal § 4973(b)(2) carries forward 'the amount determined under this subsection for the preceding taxable year' without conditioning on prior-year tax > 0, whereas Form 5329 line 9 instructions state 'Enter the amount from line 16 of your 2024 Form 5329 only if the amount on line 17 of your 2024 Form 5329 is more than zero.' None of the 4 override tests clearly applies; statute governs by default."
   )
 
   const SIMPLE_IRA_2YR_OVERRIDE: RuleOverride := RuleOverride(
     "5329-SIMPLE-RATE-SOURCE",
-    "usc-26-2025::sec::s72::t-1",
-    "irs-5329-face-2025::sec::face-part-i::b01",
+    IrsSourceIds.USC_s72__t_1,
+    IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_i__b01,
     "Early distribution from a SIMPLE IRA received within 2 years from first participation (Form 1099-R code S)",
-    "§ 72(t)(1) specifies 10%, while § 72(t)(6) (omitted from the blind packet statute excerpt, reflected in 2025 Form 5329 Part I Caution and line 4 instructions) raises the rate to 25% for SIMPLE IRA distributions within the initial 2-year period."
+    "§ 72(t)(1) specifies 10%, while § 72(t)(6) (reflected in 2025 Form 5329 Part I Caution and line 4 instructions) raises the rate to 25% for SIMPLE IRA distributions within the initial 2-year period."
   )
 
   function ModuleConflictRecords(): seq<RuleConflictRecord> {
@@ -129,9 +131,40 @@ module IRC_072t_4973_RetirementPenalties {
   // Typed Input Facts & Return Snapshot
   // =========================================================================
 
+  datatype EarlyDistExceptions = EarlyDistExceptions(
+    // § 72(t)(2)(A)(v) & (t)(10): separation from service at age 55+ (50+ or 25 yrs public safety)
+    age55SeparationClaimed: Dollars,
+    ageAtSeparation: int,
+    isPublicSafetyOrFirefighter: bool,
+    yearsOfService: int,
+    // § 72(t)(2)(B): unreimbursed medical expenses exceeding 7.5% of AGI
+    medicalClaimed: Dollars,
+    unreimbursedMedical: Dollars,
+    agi: Dollars,
+    // § 72(t)(2)(F) & (t)(8)(B): qualified first-time homebuyer ($10,000 lifetime cap)
+    firstHomeClaimed: Dollars,
+    firstHomeQualifyingExpenses: Dollars,
+    // § 72(t)(2)(G): qualified reservist active duty >= 180 days
+    reservistClaimed: Dollars,
+    reservistActiveDutyDays: int,
+    // § 72(t)(2)(H): qualified birth or adoption ($5,000 cap)
+    birthAdoptionClaimed: Dollars,
+    // § 72(t)(2)(I): emergency personal expense (Min($1,000, Pos(vested - $1,000)))
+    emergencyExpenseClaimed: Dollars,
+    emergencyVestedBalance: Dollars,
+    // § 72(t)(2)(K): domestic abuse victim (Min(inflationCap, 50% vested))
+    domesticAbuseClaimed: Dollars,
+    domesticAbuseVestedBalance: Dollars,
+    domesticAbuseInflationCap: Dollars,
+    // § 72(t)(2)(M) & (t)(11)(B): qualified disaster recovery ($22,000 cap)
+    disasterRecoveryClaimed: Dollars,
+    // Other uncapped § 72(t)(2) exceptions (death, disability, SEPP, QDRO, higher ed, IRS levy, etc.)
+    otherUncappedExceptionsClaimed: Dollars
+  )
+
   datatype EarlyDistFacts = EarlyDistFacts(
-    earlyDistIncludible: Dollars,      // Line 1: excl. qualified disaster recovery distributions (§ 72(t)(2)(M))
-    exceptionAmount: Dollars,          // Line 2: qualifying § 72(t)(2) exception amount
+    earlyDistIncludible: Dollars,      // Line 1: early distributions includible in income
+    exceptions: EarlyDistExceptions,   // Line 2: itemized § 72(t)(2) / (11) exception claims
     simpleIraWithin2Years: Dollars     // Portion of taxable Line 3 from SIMPLE IRA within 2 yrs (code S)
   )
 
@@ -215,9 +248,24 @@ module IRC_072t_4973_RetirementPenalties {
   }
 
   // usc-26-2025::sec::s72::t-2; irs-5329-face-2025::sec::face-part-i::b01
+  // Itemized § 72(t)(2) / (11) exceptions individually capped against statutory limits.
+  function Clause_72t_2_AllowedItemizedExceptions(ex: EarlyDistExceptions): Dollars {
+    (if Clause_72t_2A_Age55SeparationQualifies(ex.ageAtSeparation, ex.isPublicSafetyOrFirefighter, ex.yearsOfService)
+     then Pos(ex.age55SeparationClaimed) else 0)
+    + Min(Pos(ex.medicalClaimed), Clause_72t_2B_MedicalExceptionCap(ex.unreimbursedMedical, ex.agi))
+    + Min(Pos(ex.firstHomeClaimed), Clause_72t_2F_FirstHomeExceptionCap(ex.firstHomeQualifyingExpenses))
+    + (if Clause_72t_2G_ReservistQualifies(ex.reservistActiveDutyDays) then Pos(ex.reservistClaimed) else 0)
+    + Clause_72t_2H_BirthAdoptionExceptionCap(ex.birthAdoptionClaimed)
+    + Min(Pos(ex.emergencyExpenseClaimed), Clause_72t_2I_EmergencyExpenseExceptionCap(ex.emergencyVestedBalance))
+    + Min(Pos(ex.domesticAbuseClaimed), Clause_72t_2K_DomesticAbuseExceptionCap(ex.domesticAbuseVestedBalance, ex.domesticAbuseInflationCap))
+    + Clause_72t_11B_DisasterRecoveryCap(ex.disasterRecoveryClaimed)
+    + Pos(ex.otherUncappedExceptionsClaimed)
+  }
+
+  // usc-26-2025::sec::s72::t-2; irs-5329-face-2025::sec::face-part-i::b01
   // Exception amount cannot exceed Line 1 distributions included in income.
   function Clause_72t_2_Line2_Exception(f: Facts): Dollars {
-    Min(Clause_72t_1_Line1_Includible(f), Pos(f.partI.exceptionAmount))
+    Min(Clause_72t_1_Line1_Includible(f), Clause_72t_2_AllowedItemizedExceptions(f.partI.exceptions))
   }
 
   // irs-5329-face-2025::sec::face-part-i::b01
@@ -225,9 +273,12 @@ module IRC_072t_4973_RetirementPenalties {
     Pos(Clause_72t_1_Line1_Includible(f) - Clause_72t_2_Line2_Exception(f))
   }
 
-  // irs-5329-inst-2025::sec::line-4::b01 (§ 72(t)(6))
+  // irs-5329-inst-2025::sec::line-4::b01 (§ 72(t)(6); SIMPLE_IRA_2YR_OVERRIDE)
   function Clause_72t_6_SimplePortion(f: Facts): Dollars {
-    Min(Clause_72t_1_Line3_TaxableEarlyDist(f), Pos(f.partI.simpleIraWithin2Years))
+    if |SIMPLE_IRA_2YR_OVERRIDE.id| > 0 then
+      Min(Clause_72t_1_Line3_TaxableEarlyDist(f), Pos(f.partI.simpleIraWithin2Years))
+    else
+      0
   }
 
   // usc-26-2025::sec::s72::t-1
@@ -348,7 +399,8 @@ module IRC_072t_4973_RetirementPenalties {
 
   // usc-26-2025::sec::s4973::a-cont; irs-5329-face-2025::sec::face-part-iii/iv/vii::b01
   function Clause_4973a_ExcessTax(totalExcess: Dollars, yearEndValue: Dollars): Dollars {
-    RoundRatio(Clause_4973a_TaxableBase(totalExcess, yearEndValue) * EXCESS_CONTRIB_RATE_BPS, BPS_DENOM)
+    var base := Clause_4973a_TaxableBase(totalExcess, yearEndValue);
+    Min(Clause_4973a_UncappedTax(base), Clause_4973a_ValueCap(yearEndValue))
   }
 
   // =========================================================================
@@ -613,6 +665,12 @@ module IRC_072t_4973_RetirementPenalties {
     + CheckEq("Form 5329", "totalAdditionalTax", "Combined Form 5329 additional tax (Parts I, III, IV, VII, IX) mismatch", Clause_5329_TotalAdditionalTax(f, p), r.totalAdditionalTax)
   }
 
+  function Check_IRC_072t_4973_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_IRC_072t_4973_Default(f, r)| == 0 <==> ReturnObeys_IRC_072t_4973(f, DEFAULT_POLICY, r)
+  {
+    Check_IRC_072t_4973(f, DEFAULT_POLICY, r)
+  }
+
   // =========================================================================
   // Machine-Checked Z3 Theorems (Lemmas)
   // =========================================================================
@@ -682,8 +740,11 @@ module IRC_072t_4973_RetirementPenalties {
     RoundRatioNonNeg(Clause_72t_1_StandardPortion(f) * EARLY_DIST_RATE_BPS, BPS_DENOM);
     RoundRatioNonNeg(Clause_72t_6_SimplePortion(f) * SIMPLE_EARLY_DIST_RATE_BPS, BPS_DENOM);
     RoundRatioNonNeg(Clause_4973a_TaxableBase(Clause_4973b_Line16_TradTotalExcess(f, p), f.partIII_TradIra.yearEndValue) * EXCESS_CONTRIB_RATE_BPS, BPS_DENOM);
+    RoundRatioNonNeg(Pos(f.partIII_TradIra.yearEndValue) * EXCESS_CONTRIB_RATE_BPS, BPS_DENOM);
     RoundRatioNonNeg(Clause_4973a_TaxableBase(Clause_4973f_Line24_RothTotalExcess(f, p), f.partIV_RothIra.yearEndValue) * EXCESS_CONTRIB_RATE_BPS, BPS_DENOM);
+    RoundRatioNonNeg(Pos(f.partIV_RothIra.yearEndValue) * EXCESS_CONTRIB_RATE_BPS, BPS_DENOM);
     RoundRatioNonNeg(Clause_4973a_TaxableBase(Clause_4973g_Line48_HsaTotalExcess(f, p), f.partVII_Hsa.yearEndValue) * EXCESS_CONTRIB_RATE_BPS, BPS_DENOM);
+    RoundRatioNonNeg(Pos(f.partVII_Hsa.yearEndValue) * EXCESS_CONTRIB_RATE_BPS, BPS_DENOM);
     RoundRatioNonNeg(Clause_4974e_ShortfallTimelyCorrected(f) * RMD_CORRECTED_RATE_BPS, BPS_DENOM);
     RoundRatioNonNeg(Clause_4974a_ShortfallOther(f) * RMD_SHORTFALL_RATE_BPS, BPS_DENOM);
   }
@@ -739,4 +800,274 @@ module IRC_072t_4973_RetirementPenalties {
     requires vestedBalance <= EMERGENCY_EXPENSE_CAP_2025
     ensures Clause_72t_2I_EmergencyExpenseExceptionCap(vestedBalance) == 0
   {}
+
+  // =========================================================================
+  // Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_72t_1_Line1_Includible", [IrsSourceIds.USC_s72__t_1, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_72t_2_AllowedItemizedExceptions", [IrsSourceIds.USC_s72__t_2]),
+      ClauseCitation("Clause_72t_2_Line2_Exception", [IrsSourceIds.USC_s72__t_2, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_72t_1_Line3_TaxableEarlyDist", [IrsSourceIds.USC_s72__t_1, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_72t_6_SimplePortion", [IrsSourceIds.USC_s72__t_6_A, IrsSourceIds.USC_s72__t_6_cont, IrsSourceIds.CORPUS_irs_5329_inst_2025__line_4__b01]),
+      ClauseCitation("Clause_72t_1_StandardPortion", [IrsSourceIds.USC_s72__t_1]),
+      ClauseCitation("Clause_72t_1_StandardEarlyDistTax", [IrsSourceIds.USC_s72__t_1]),
+      ClauseCitation("Clause_72t_6_SimpleEarlyDistTax", [IrsSourceIds.USC_s72__t_6_A, IrsSourceIds.USC_s72__t_6_cont, IrsSourceIds.CORPUS_irs_5329_inst_2025__line_4__b01]),
+      ClauseCitation("Clause_72t_Line4_TotalEarlyDistTax", [IrsSourceIds.USC_s72__t_1, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_5329_inst_2025__line_4__b01]),
+      ClauseCitation("Clause_72t_2A_Age55SeparationQualifies", [IrsSourceIds.USC_s72__t_2_A, IrsSourceIds.USC_s72__t_10_A]),
+      ClauseCitation("Clause_72t_2B_MedicalExceptionCap", [IrsSourceIds.USC_s72__t_2_B, IrsSourceIds.CORPUS_irs_5329_inst_2025__exceptions_to_the_additional_tax_on_early__b02]),
+      ClauseCitation("Clause_72t_2F_FirstHomeExceptionCap", [IrsSourceIds.USC_s72__t_2_F, IrsSourceIds.USC_s72__t_8_B, IrsSourceIds.CORPUS_irs_5329_inst_2025__exceptions_to_the_additional_tax_on_early__b02]),
+      ClauseCitation("Clause_72t_2G_ReservistQualifies", [IrsSourceIds.USC_s72__t_2_G_i, IrsSourceIds.USC_s72__t_2_G_iii]),
+      ClauseCitation("Clause_72t_2H_BirthAdoptionExceptionCap", [IrsSourceIds.USC_s72__t_2_H_i, IrsSourceIds.USC_s72__t_2_H_ii]),
+      ClauseCitation("Clause_72t_2I_EmergencyExpenseExceptionCap", [IrsSourceIds.USC_s72__t_2_I_i, IrsSourceIds.USC_s72__t_2_I_iii]),
+      ClauseCitation("Clause_72t_2K_DomesticAbuseExceptionCap", [IrsSourceIds.USC_s72__t_2_K_i, IrsSourceIds.USC_s72__t_2_K_ii, IrsSourceIds.USC_s72__t_2_K_vii]),
+      ClauseCitation("Clause_72t_11B_DisasterRecoveryCap", [IrsSourceIds.USC_s72__t_2_M, IrsSourceIds.USC_s72__t_11_B]),
+      ClauseCitation("Clause_4973_PriorExcessCarryover", [IrsSourceIds.USC_s4973__b_2, IrsSourceIds.CORPUS_irs_5329_inst_2025__line_9__b01]),
+      ClauseCitation("Clause_4973_UnusedRoomIfCarry", [IrsSourceIds.USC_s4973__b_2, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_4973_PriorRemaining", [IrsSourceIds.USC_s4973__b_2, IrsSourceIds.USC_s4973__g]),
+      ClauseCitation("Clause_4973_TotalExcess", [IrsSourceIds.USC_s4973__b, IrsSourceIds.USC_s4973__g]),
+      ClauseCitation("Clause_4973a_TaxableBase", [IrsSourceIds.USC_s4973__a, IrsSourceIds.USC_s4973__a_1, IrsSourceIds.USC_s4973__a_5, IrsSourceIds.USC_s4973__a_cont]),
+      ClauseCitation("Clause_4973a_UncappedTax", [IrsSourceIds.USC_s4973__a_cont]),
+      ClauseCitation("Clause_4973a_ValueCap", [IrsSourceIds.USC_s4973__a_cont]),
+      ClauseCitation("Clause_4973a_ExcessTax", [IrsSourceIds.USC_s4973__a_cont]),
+      ClauseCitation("Clause_4973b_Line9_TradPriorExcess", [IrsSourceIds.USC_s4973__b_2, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_4973b_Line10_TradUnusedRoom", [IrsSourceIds.USC_s4973__b_2, IrsSourceIds.CORPUS_irs_5329_inst_2025__line_10__b01]),
+      ClauseCitation("Clause_4973b_Line13_TradTotalOffset", [IrsSourceIds.USC_s4973__b_2]),
+      ClauseCitation("Clause_4973b_Line14_TradPriorRemaining", [IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_4973b_Line15_TradCurrentExcess", [IrsSourceIds.USC_s4973__b_1, IrsSourceIds.USC_s4973__b_cont, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_4973b_Line16_TradTotalExcess", [IrsSourceIds.USC_s4973__b, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_4973b_Line17_TradExcessTax", [IrsSourceIds.USC_s4973__a_cont, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_4973f_Line18_RothPriorExcess", [IrsSourceIds.USC_s4973__f, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_4973f_Line19_RothUnusedRoom", [IrsSourceIds.USC_s4973__f, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_4973f_Line21_RothTotalOffset", [IrsSourceIds.USC_s4973__f, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_4973f_Line22_RothPriorRemaining", [IrsSourceIds.USC_s4973__f, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_4973f_Line23_RothCurrentExcess", [IrsSourceIds.USC_s4973__f, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_4973f_Line24_RothTotalExcess", [IrsSourceIds.USC_s4973__f, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_4973f_Line25_RothExcessTax", [IrsSourceIds.USC_s4973__a_cont, IrsSourceIds.USC_s4973__f, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_4973g_Line42_HsaPriorExcess", [IrsSourceIds.USC_s4973__g, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_vii__b01]),
+      ClauseCitation("Clause_4973g_Line43_HsaUnusedRoom", [IrsSourceIds.USC_s4973__g, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_vii__b01]),
+      ClauseCitation("Clause_4973g_Line45_HsaTotalOffset", [IrsSourceIds.USC_s4973__g, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_vii__b01]),
+      ClauseCitation("Clause_4973g_Line46_HsaPriorRemaining", [IrsSourceIds.USC_s4973__g, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_vii__b01]),
+      ClauseCitation("Clause_4973g_Line47_HsaCurrentExcess", [IrsSourceIds.USC_s4973__g, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_vii__b01]),
+      ClauseCitation("Clause_4973g_Line48_HsaTotalExcess", [IrsSourceIds.USC_s4973__g, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_vii__b01]),
+      ClauseCitation("Clause_4973g_Line49_HsaExcessTax", [IrsSourceIds.USC_s4973__a_cont, IrsSourceIds.USC_s4973__g, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_vii__b01]),
+      ClauseCitation("Clause_4974e_ShortfallTimelyCorrected", [IrsSourceIds.USC_s4974__e, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_ix__b01]),
+      ClauseCitation("Clause_4974a_ShortfallOther", [IrsSourceIds.USC_s4974__a, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_ix__b01]),
+      ClauseCitation("Clause_4974e_Line54a_TimelyCorrectedTax", [IrsSourceIds.USC_s4974__d, IrsSourceIds.USC_s4974__e, IrsSourceIds.CORPUS_irs_5329_inst_2025__who_must_file__b02]),
+      ClauseCitation("Clause_4974a_Line54b_OtherTax", [IrsSourceIds.USC_s4974__a, IrsSourceIds.USC_s4974__d, IrsSourceIds.CORPUS_irs_5329_inst_2025__who_must_file__b02]),
+      ClauseCitation("Clause_4974_Line55_TotalRmdTax", [IrsSourceIds.USC_s4974__a, IrsSourceIds.USC_s4974__e, IrsSourceIds.CORPUS_irs_5329_face_2025__face_part_ix__b01]),
+      ClauseCitation("Clause_5329_TotalAdditionalTax", [IrsSourceIds.USC_s72__t_1, IrsSourceIds.USC_s4973__a_cont, IrsSourceIds.USC_s4974__a])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      "IRC_072t_4973_RetirementPenalties",
+      [IrsSourceIds.SEC_USC_s72, IrsSourceIds.SEC_USC_s4973, IrsSourceIds.SEC_USC_s4974],
+      ClauseCitations(),
+      [
+        OutOfScopeBlock(IrsSourceIds.USC_s72__a, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__b_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__b_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__b_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__b_4, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__c_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__c_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__c_2_A, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__c_2_B, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__c_2_C, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__c_2_cont, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__c_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__c_4, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_A, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_B_i, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_B_ii, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_B_iii, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_B_iv, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_C, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_D, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_E, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_F, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_1_G, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__d_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_10, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_11, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_12, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_4, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_4_A, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_4_B, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_4_C, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_5_A, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_5_B, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_5_C, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_5_D, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_5_E, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_6, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_7, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_8_A, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_8_B, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_8_C, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_8_D, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__e_9, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__f, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__f_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__f_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__f_cont, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__g, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__g_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__g_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__g_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__g_cont, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__h, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__i, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__j, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__k, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__l, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_1, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_10, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_2, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_3_A, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_3_B, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_3_C, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_4, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_5, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_6, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_7, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_8, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__m_9, "Special employee-annuity and life-insurance plan rules under § 72(m) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__n, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__o_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__o_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__o_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__o_4, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__o_5, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__o_6, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_1, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_2_A, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_2_B, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_2_C, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_2_D, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_2_E, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_3, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_4, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_5, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_6_A, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_6_B, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__p_6_C, "Qualified plan loan deemed-distribution rules under § 72(p) are reflected upstream in Form 1099-R Box 2a."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_1, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_A, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_B, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_C, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_D, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_E, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_F, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_G, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_H, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_I, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_J, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_2_cont, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_3_A, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__q_3_B, "10% penalty on premature non-qualified annuity contract distributions (§ 72(q)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__r_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__r_2_A, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__r_2_B, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__r_2_B_cont, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__r_2_B_i, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__r_2_B_ii, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__r_2_B_iii, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__r_2_C, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__r_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__s_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__s_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__s_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__s_4, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__s_5, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__s_6, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__s_7, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_10_B, "Qualified public safety employee occupational definition (§ 72(t)(10)(B)) is supplied upstream via isPublicSafetyOrFirefighter."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_11, "Disaster recovery 3-year income spread, repayment, and federal-disaster definitions (Form 8915-F) are handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_11_A, "Disaster recovery 3-year income spread, repayment, and federal-disaster definitions (Form 8915-F) are handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_11_C_i, "Disaster recovery 3-year income spread, repayment, and federal-disaster definitions (Form 8915-F) are handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_11_C_ii, "Disaster recovery 3-year income spread, repayment, and federal-disaster definitions (Form 8915-F) are handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_11_C_iii, "Disaster recovery 3-year income spread, repayment, and federal-disaster definitions (Form 8915-F) are handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_11_D, "Disaster recovery 3-year income spread, repayment, and federal-disaster definitions (Form 8915-F) are handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_11_E, "Disaster recovery 3-year income spread, repayment, and federal-disaster definitions (Form 8915-F) are handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_11_F, "Disaster recovery 3-year income spread, repayment, and federal-disaster definitions (Form 8915-F) are handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_11_G, "Disaster recovery 3-year income spread, repayment, and federal-disaster definitions (Form 8915-F) are handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_C, "Uncapped or upstream-verified § 72(t)(2) exception category supplied via otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_D_i, "Uncapped or upstream-verified § 72(t)(2) exception category supplied via otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_D_ii, "Uncapped or upstream-verified § 72(t)(2) exception category supplied via otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_D_iii, "Uncapped or upstream-verified § 72(t)(2) exception category supplied via otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_E, "Uncapped or upstream-verified § 72(t)(2) exception category supplied via otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_G_ii, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_G_iv, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_H_iii, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_H_iv, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_H_v_I, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_H_v_II, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_H_v_III, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_H_v_IV, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_H_vi, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_I_ii, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_I_iv, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_I_v, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_I_vi, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_I_vii, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_I_viii, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_J, "Uncapped or upstream-verified § 72(t)(2) exception category supplied via otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_K_cont, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_K_iii, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_K_iv, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_K_v, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_K_vi, "Multi-year recontribution, plan-level treatment, and definitional subclauses of § 72(t)(2) exception are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_L, "Uncapped or upstream-verified § 72(t)(2) exception category supplied via otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_N, "Uncapped or upstream-verified § 72(t)(2) exception category supplied via otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_2_cont, "Uncapped or upstream-verified § 72(t)(2) exception category supplied via otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_3, "IRA-vs-plan exception eligibility restrictions (§ 72(t)(3)) are applied upstream when classifying claimed exceptions."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_4_A, "Recapture tax on modification of § 72(t)(2)(A)(iv) substantially equal periodic payments is outside single-year checking."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_4_B, "Recapture tax on modification of § 72(t)(2)(A)(iv) substantially equal periodic payments is outside single-year checking."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_4_C, "Recapture tax on modification of § 72(t)(2)(A)(iv) substantially equal periodic payments is outside single-year checking."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_5, "Definitional rule treating plan participants and beneficiaries as employees applies across § 72(t)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_6_B, "SIMPLE IRA conversion-to-401(k)/403(b) waiver rule (§ 72(t)(6)(B)) is evaluated upstream in simpleIraWithin2Years."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_7, "Higher education expense definition for § 72(t)(2)(E) is evaluated upstream in otherUncappedExceptionsClaimed."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_8, "First-time homebuyer acquisition/delay/recontribution definitions (§ 72(t)(8)) are evaluated upstream in firstHomeQualifyingExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_8_A, "First-time homebuyer acquisition/delay/recontribution definitions (§ 72(t)(8)) are evaluated upstream in firstHomeQualifyingExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_8_C, "First-time homebuyer acquisition/delay/recontribution definitions (§ 72(t)(8)) are evaluated upstream in firstHomeQualifyingExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_8_D, "First-time homebuyer acquisition/delay/recontribution definitions (§ 72(t)(8)) are evaluated upstream in firstHomeQualifyingExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_8_E, "First-time homebuyer acquisition/delay/recontribution definitions (§ 72(t)(8)) are evaluated upstream in firstHomeQualifyingExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_8_F_i, "First-time homebuyer acquisition/delay/recontribution definitions (§ 72(t)(8)) are evaluated upstream in firstHomeQualifyingExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_8_F_ii, "First-time homebuyer acquisition/delay/recontribution definitions (§ 72(t)(8)) are evaluated upstream in firstHomeQualifyingExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_8_F_iii, "First-time homebuyer acquisition/delay/recontribution definitions (§ 72(t)(8)) are evaluated upstream in firstHomeQualifyingExpenses."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__t_9, "Special rule for rollovers to § 457(b) plans is an upstream Form 1099-R taxable-amount classification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__u_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__u_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__u_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__u_4, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__v, "10% penalty on modified endowment contract distributions (§ 72(v)) is outside Form 5329 qualified plan scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__w_1, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__w_2, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__w_3, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__w_4, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s72__x, "Annuity/contract income-inclusion and basis recovery rules under § 72(a)-(s)/(u)/(w) are outside Form 5329 § 72(t) penalty scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4973__a_2, "Archer MSA excess contributions (Form 5329 Part VI) are explicitly scoped out of core parts I/III/IV/VII/IX."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4973__a_3, "Individual retirement annuity and § 403(b)(7) custodial account excess rules are outside core Form 5329 scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4973__a_4, "Coverdell ESA excess contributions (Form 5329 Part V) are explicitly scoped out of core parts I/III/IV/VII/IX."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4973__a_6, "ABLE account excess contributions (Form 5329 Part VIII) are explicitly scoped out of core parts I/III/IV/VII/IX."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4973__c, "Section 403(b)(7) custodial account excess contribution formula is outside core IRA/HSA scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4973__d, "Archer MSA excess contribution formula (Form 5329 Part VI) is explicitly scoped out."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4973__e, "Coverdell ESA excess contribution formula (Form 5329 Part V) is explicitly scoped out."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4973__h, "ABLE account excess contribution formula (Form 5329 Part VIII) is explicitly scoped out."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4974__b, "Minimum required distribution actuarial computation under Treasury regulations is supplied upstream via rmdRequired."),
+        OutOfScopeBlock(IrsSourceIds.USC_s4974__c, "Definition of qualified retirement plan (§§ 401/403/408/457) is an upstream account classification.")
+      ]
+    )
+  }
 }

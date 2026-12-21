@@ -26,9 +26,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_469_PassiveCredits {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 1. Constants (TY 2025)
@@ -77,15 +79,15 @@ module IRC_469_PassiveCredits {
     id := "469CR-LIHTC-PRE1990",
     chosen := PartIIIPhasedOut,
     rejected := PartIVUnphased,
-    chosenSource := "irs-8582cr-face-2025::sec::face-part-iii::b01; irs-8582cr-inst-2025::sec::part-iv-special-allowance-for::b01",
-    rejectedSource := "usc-26-2025::sec::s469::i-3-C",
+    chosenSource := IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_iii__b01 + "; " + IrsSourceIds.CORPUS_irs_8582cr_inst_2025__part_iv_special_allowance_for__b01,
+    rejectedSource := IrsSourceIds.USC_s469__i_3_C,
     reason := "Form 8582-CR (2025) preserves the uncodified OBRA 1989 transition rule subjecting pre-1990 § 42 LIHTC (and pre-1990 pass-through interests) to the $200k–$250k phase-out in Part III; post-1989 LIHTC receives unphased Part IV treatment."
   )
 
   const MFS_SPECIAL_ALLOWANCE_OVERRIDE: RuleOverride := RuleOverride(
     id := "469CR-MFS-RULES",
-    baseSource := "usc-26-2025::sec::s469::i-2; usc-26-2025::sec::s469::i-3-A; usc-26-2025::sec::s469::i-3-B",
-    overrideSource := "irs-8582cr-face-2025::sec::face-part-i::b02; irs-8582cr-inst-2025::sec::line-9::b01; irs-8582cr-inst-2025::sec::line-12::b01; irs-8582cr-inst-2025::sec::line-21::b01",
+    baseSource := IrsSourceIds.USC_s469__i_2 + "; " + IrsSourceIds.USC_s469__i_3_A + "; " + IrsSourceIds.USC_s469__i_3_B,
+    overrideSource := IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_i__b02 + "; " + IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_9__b01 + "; " + IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_12__b01 + "; " + IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_21__b01,
     whenDesc := "Filing status is Married Filing Separately (lived apart all year halves thresholds and max allowance; lived with spouse at any time disallows Parts II–IV entirely).",
     reason := "Packet omits § 469(i)(5) verbatim text; 2025 Form 8582-CR instructions supply the halved ($12,500/$50k/$75k/$100k/$125k) and full-disallowance MFS rules."
   )
@@ -378,6 +380,7 @@ module IRC_469_PassiveCredits {
     var line21 := Clause_8582CR_Line21_PartIIICeiling(f);
     var line22 := Clause_8582CR_Line10_ClampedMagi(f);
     if !Clause_469_i_1_EligibleForSpecialAllowance(f) || line22 >= line21 then 0
+    else if line22 <= Clause_469_i_3_B_PartIIIPhaseoutStart(f) then Clause_469_i_2_MaxSpecialAllowance(f)
     else
       var line23 := line21 - line22;
       Min(Clause_469_i_2_MaxSpecialAllowance(f), RoundRatio(line23, 2))
@@ -522,13 +525,55 @@ module IRC_469_PassiveCredits {
     CheckField("line5", "Total passive activity credits mismatch", e.line5TotalPassiveCredits, r.line5TotalPassiveCredits) +
     CheckField("line6", "Tax attributable to net passive income mismatch", e.line6TaxOnNetPassiveIncome, r.line6TaxOnNetPassiveIncome) +
     CheckField("line7", "Excess passive activity credits mismatch", e.line7ExcessPassiveCredits, r.line7ExcessPassiveCredits) +
-    CheckField("line12", "Part II phased-out special allowance mismatch", e.line12PartIIAllowanceAfterPhaseout, r.line12PartIIAllowanceAfterPhaseout) +
+    CheckField("line12 [" + MFS_SPECIAL_ALLOWANCE_OVERRIDE.id + "]", "Part II phased-out special allowance mismatch", e.line12PartIIAllowanceAfterPhaseout, r.line12PartIIAllowanceAfterPhaseout) +
     CheckField("line14", "Part II remaining special allowance mismatch", e.line14PartIIRemainingAllowance, r.line14PartIIRemainingAllowance) +
     CheckField("line15", "Part II tax attributable to remaining allowance mismatch", e.line15PartIITaxAttributable, r.line15PartIITaxAttributable) +
     CheckField("line16", "Part II allowed special allowance credit mismatch", e.line16PartIIAllowedCredit, r.line16PartIIAllowedCredit) +
     CheckField("line19", "Remaining excess passive credits after Part II mismatch", e.line19RemainingExcessAfterPartII, r.line19RemainingExcessAfterPartII) +
     CheckField("line24", "Part III phased-out special allowance mismatch", e.line24PartIIIAllowanceAfterPhaseout, r.line24PartIIIAllowanceAfterPhaseout) +
     CheckField("line26", "Part III remaining special allowance mismatch", e.line26PartIIIRemainingAllowance, r.line26PartIIIRemainingAllowance) +
+    CheckField("line27", "Part III tax attributable to remaining allowance mismatch", e.line27PartIIITaxAttributable, r.line27PartIIITaxAttributable) +
+    CheckField("line30", "Part III allowed special allowance credit mismatch", e.line30PartIIIAllowedCredit, r.line30PartIIIAllowedCredit) +
+    CheckField("line33", "Remaining excess passive credits after Part III mismatch", e.line33RemainingExcessAfterPartIII, r.line33RemainingExcessAfterPartIII) +
+    CheckField("line35", "Part IV tax attributable to unphased allowance mismatch", e.line35PartIVTaxAttributable, r.line35PartIVTaxAttributable) +
+    CheckField("line36", "Part IV allowed special allowance credit mismatch", e.line36PartIVAllowedCredit, r.line36PartIVAllowedCredit) +
+    CheckField("specialAllowanceTotal", "Total special allowance credits mismatch", e.specialAllowanceCreditsTotal, r.specialAllowanceCreditsTotal) +
+    CheckField("line37", "Total passive activity credits allowed mismatch", e.line37AllowedCredits, r.line37AllowedCredits) +
+    CheckField("suspendedCredits", "Suspended passive credit carryforward (§ 469(b)) mismatch", e.suspendedCreditsCarryforwardOut, r.suspendedCreditsCarryforwardOut)
+  }
+
+  function Check_IRC_469_Credits_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_IRC_469_Credits_Default(f, r)| == 0 <==> ReturnObeys_IRC_469_Credits(f, DEFAULT_POLICY, r)
+  {
+    Check_IRC_469_Credits(f, DEFAULT_POLICY, r)
+  }
+
+  // Printed Form 8582-CR checker: allows skipped Part II / Part III intermediate lines to be blank (0)
+  // per Form 8582-CR instructions ("If line 1c is zero, skip Part II"; "If line 2c is zero, skip Part III").
+  function Check_IRC_469_Credits_Form8582CR(f: Facts, p: Policy, r: ReturnSnapshot): seq<ClauseViolation> {
+    var e := ComputeExpectedReturn(f, p);
+    var skipPartII := e.line1c == 0;
+    var skipPartIII := e.line2c == 0;
+    var skipLine19 := skipPartII && skipPartIII;
+    CheckField("line1c", "Active-participation rental real estate credits mismatch", e.line1c, r.line1c) +
+    CheckField("line2c", "Rehabilitation / pre-1990 LIHTC credits mismatch", e.line2c, r.line2c) +
+    CheckField("line3c", "Post-1989 LIHTC credits mismatch", e.line3c, r.line3c) +
+    CheckField("line4c", "All other passive activity credits mismatch", e.line4c, r.line4c) +
+    CheckField("line5", "Total passive activity credits mismatch", e.line5TotalPassiveCredits, r.line5TotalPassiveCredits) +
+    CheckField("line6", "Tax attributable to net passive income mismatch", e.line6TaxOnNetPassiveIncome, r.line6TaxOnNetPassiveIncome) +
+    CheckField("line7", "Excess passive activity credits mismatch", e.line7ExcessPassiveCredits, r.line7ExcessPassiveCredits) +
+    (if skipPartII && r.line12PartIIAllowanceAfterPhaseout == 0 then []
+     else CheckField("line12 [" + MFS_SPECIAL_ALLOWANCE_OVERRIDE.id + "]", "Part II phased-out special allowance mismatch", e.line12PartIIAllowanceAfterPhaseout, r.line12PartIIAllowanceAfterPhaseout)) +
+    (if skipPartII && r.line14PartIIRemainingAllowance == 0 then []
+     else CheckField("line14", "Part II remaining special allowance mismatch", e.line14PartIIRemainingAllowance, r.line14PartIIRemainingAllowance)) +
+    CheckField("line15", "Part II tax attributable to remaining allowance mismatch", e.line15PartIITaxAttributable, r.line15PartIITaxAttributable) +
+    CheckField("line16", "Part II allowed special allowance credit mismatch", e.line16PartIIAllowedCredit, r.line16PartIIAllowedCredit) +
+    (if skipLine19 && r.line19RemainingExcessAfterPartII == 0 then []
+     else CheckField("line19", "Remaining excess passive credits after Part II mismatch", e.line19RemainingExcessAfterPartII, r.line19RemainingExcessAfterPartII)) +
+    (if skipPartIII && r.line24PartIIIAllowanceAfterPhaseout == 0 then []
+     else CheckField("line24", "Part III phased-out special allowance mismatch", e.line24PartIIIAllowanceAfterPhaseout, r.line24PartIIIAllowanceAfterPhaseout)) +
+    (if skipPartIII && r.line26PartIIIRemainingAllowance == 0 then []
+     else CheckField("line26", "Part III remaining special allowance mismatch", e.line26PartIIIRemainingAllowance, r.line26PartIIIRemainingAllowance)) +
     CheckField("line27", "Part III tax attributable to remaining allowance mismatch", e.line27PartIIITaxAttributable, r.line27PartIIITaxAttributable) +
     CheckField("line30", "Part III allowed special allowance credit mismatch", e.line30PartIIIAllowedCredit, r.line30PartIIIAllowedCredit) +
     CheckField("line33", "Remaining excess passive credits after Part III mismatch", e.line33RemainingExcessAfterPartIII, r.line33RemainingExcessAfterPartIII) +
@@ -746,4 +791,109 @@ module IRC_469_PassiveCredits {
       ComputeExpectedReturn(f, Policy(PartIIIPhasedOut)) ==
       ComputeExpectedReturn(f, Policy(PartIVUnphased))
   {}
+
+  // =========================================================================
+  // 6. Statutory Subdivision Coverage Manifest (IRC § 469 — Credits Scope)
+  // =========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_469_a_2_IsSubjectTo469", [IrsSourceIds.USC_s469__a]),
+      ClauseCitation("Clause_469_i_1_EligibleForSpecialAllowance", [IrsSourceIds.USC_s469__i_1, IrsSourceIds.USC_s469__i_5, IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_469_i_2_MaxSpecialAllowance", [IrsSourceIds.USC_s469__i_2, IrsSourceIds.USC_s469__i_5, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_12__b01]),
+      ClauseCitation("Clause_469_i_3_A_PartIIPhaseoutStart", [IrsSourceIds.USC_s469__i_3_A, IrsSourceIds.USC_s469__i_5, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_21__b01]),
+      ClauseCitation("Clause_8582CR_Line9_PartIICeiling", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_9__b01]),
+      ClauseCitation("Clause_469_i_3_B_PartIIIPhaseoutStart", [IrsSourceIds.USC_s469__i_3_B, IrsSourceIds.USC_s469__i_5, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_21__b01]),
+      ClauseCitation("Clause_8582CR_Line21_PartIIICeiling", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_iii__b01, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_21__b01]),
+      ClauseCitation("Clause_8582CR_Line1c", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__lines_1a_through_1c__b02]),
+      ClauseCitation("Clause_8582CR_Line2c", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_8582CR_Line3c", [IrsSourceIds.USC_s469__i_3_C, IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_8582CR_Line4c", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_i__b02, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__lines_1a_through_1c__b02]),
+      ClauseCitation("Clause_8582CR_Line5_TotalPassiveCredits", [IrsSourceIds.USC_s469__d, IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_8582CR_AdjustedNetPassiveIncome", [IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_6__b01]),
+      ClauseCitation("Clause_8582CR_Line6_TaxOnNetPassiveIncome", [IrsSourceIds.USC_s469__d, IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_i__b02, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_6__b01]),
+      ClauseCitation("Clause_8582CR_Line7_ExcessPassiveCredits", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_i__b02, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_7__b01]),
+      ClauseCitation("Clause_8582CR_Line10_ClampedMagi", [IrsSourceIds.USC_s469__i_3_E, IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_8582CR_Line12_PartIIAllowance", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_8582CR_Line14_PartIIRemainingAllowance", [IrsSourceIds.USC_s469__i_3_D, IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_8582CR_Line15_PartIITaxAttributable", [IrsSourceIds.USC_s469__j_5, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_15__b02]),
+      ClauseCitation("Clause_8582CR_Line16_PartIIAllowedCredit", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_8582CR_Line19_RemainingAfterPartII", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_8582CR_Line24_PartIIIAllowance", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_8582CR_Line26_PartIIIRemainingAllowance", [IrsSourceIds.USC_s469__i_3_D, IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_8582CR_Line27_PartIIITaxAttributable", [IrsSourceIds.USC_s469__j_5, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_21__b01]),
+      ClauseCitation("Clause_8582CR_Line30_PartIIIAllowedCredit", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_8582CR_Line33_RemainingAfterPartIII", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_8582CR_PartIVUnphasedAllowance", [IrsSourceIds.USC_s469__i_3_C, IrsSourceIds.USC_s469__i_3_D]),
+      ClauseCitation("Clause_8582CR_Line35_PartIVTaxAttributable", [IrsSourceIds.USC_s469__i_3_C, IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_8582CR_Line36_PartIVAllowedCredit", [IrsSourceIds.CORPUS_irs_8582cr_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_8582CR_SpecialAllowanceTotal", [IrsSourceIds.USC_s469__i_1, IrsSourceIds.USC_s469__i_3_D]),
+      ClauseCitation("Clause_8582CR_Line37_AllowedCredits", [IrsSourceIds.USC_s469__a, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__line_7__b01]),
+      ClauseCitation("Clause_469_b_SuspendedCreditsCarryforward", [IrsSourceIds.USC_s469__b])
+    ]
+  }
+
+  function OutOfScopeBlocks(): seq<OutOfScopeBlock> {
+    [
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c, "Passive activity definition heading is an activity-classification rule determined upstream of Form 8582-CR."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_1, "Trade or business without material participation test is classified upstream before Form 8582-CR."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_2, "Per se rental activity passive classification is determined upstream before Form 8582-CR."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_3_A, "Oil and gas working-interest non-passive exception is classified upstream of Form 8582-CR."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_3_B, "Subsequent-year oil and gas working-interest income rule is classified upstream of Form 8582-CR."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_4, "Material participation irrelevance for paragraphs (2) and (3) is an upstream classification rule."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_5, "Research and experimentation trade-or-business inclusion is an upstream classification rule."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_6, "Regulatory trade-or-business extension under § 469(c)(6) is an upstream classification rule."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_7_A, "Real estate professional rental exception is formalized in IRC_469_PassiveLoss, not Form 8582-CR."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_7_B, "Real estate professional 750-hour / >50% test is formalized in IRC_469_PassiveLoss."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_7_C, "Real property trade or business definition is an upstream classification rule."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__c_7_D, "Closely-held C corporation and 5%-owner employee rules for § 469(c)(7) are upstream classification rules."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e, "Special passive income/loss rules heading is applied upstream when computing netPassiveIncome."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e_1, "Portfolio income exclusion (interest, dividends, royalties) is applied upstream on Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e_2, "Closely-held C corporation net active income offset applies to Form 8810 corporate returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e_3, "Earned income personal-services exclusion is applied upstream before passive activity netting."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__e_4, "Dividends-received deduction adjustment applies only to C corporations under § 469(e)(2)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__f, "Former passive activities heading is handled at the activity-level carryover schedule upstream."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__f_1, "Former passive activity prior-year credit allowance against same-activity tax is tracked upstream."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__f_2, "Change in status of closely-held C corp or PSC applies only to corporate returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__f_3, "Former passive activity definition applies only within § 469(f)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__g, "Entire-interest disposition heading applies to passive losses (Form 8582), not passive credits."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__g_1, "Fully taxable disposition loss trigger applies to Form 8582; disposition loss enters Form 8582-CR Line 6."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__g_2, "Disposition by death loss rule applies to passive losses on Form 8582, not passive credits."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__g_3, "Installment sale proportionate loss release applies to passive losses on Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h, "Material participation definition heading is evaluated upstream during activity classification."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_1, "Regular, continuous, and substantial material participation test is determined upstream."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_2, "Limited partner material participation restriction is determined upstream during activity intake."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_3, "Retired farmer/surviving spouse material participation rule is determined upstream."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_4, "Closely-held C corporation and PSC material participation tests apply to corporate returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__h_5, "Spousal material participation attribution is evaluated upstream during activity classification."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__i_4, "Estate 2-year active-participation special allowance rule applies to Form 1041 estates, not individual returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__i_6, "Active participation 10%-ownership and limited-partner test is determined upstream when populating Line 1."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j, "Other definitions heading contains no standalone Form 8582-CR computation formula."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_1, "Closely-held C corporation definition is classified upstream via TaxpayerKind.CloselyHeldCCorp."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_2, "Personal service corporation definition is classified upstream via TaxpayerKind.PersonalServiceCorp."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_3, "Regular tax liability cross-reference to § 26(b) is supplied via tax-before/tax-after inputs."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_4, "Per-activity passive loss/credit pro-rata allocation is formalized in IRC_469_PassiveLoss."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_6, "Gift disposition basis increase applies to suspended passive losses, not Form 8582-CR credits."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_7, "Qualified residence interest exclusion applies to passive loss computation on Form 8582."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_8, "Rental activity definition is evaluated upstream when classifying activities."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_9, "Election to increase property basis by disallowed credit upon disposition is an election outside Form 8582-CR."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_10, "Section 280A dwelling-unit coordination is formalized in IRC_280A_HomeOfficeRental."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_11, "Affiliated corporate group aggregation applies only to consolidated C corporation returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_12, "Estate/trust distribution basis adjustment applies to Form 1041 fiduciary returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__k_1, "Publicly traded partnership (PTP) separate basket rule is computed on separate PTP worksheets outside Form 8582-CR."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__k_2, "Publicly traded partnership definition applies only to § 469(k) separate PTP worksheets."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__k_3, "PTP disposition coordination with § 469(g) applies only to separate PTP worksheets."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__k_4, "Regulated investment company application of § 469(k) applies only to corporate/RIC returns."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__l, "Treasury regulatory authority under § 469(l) contains no self-executing Form 8582-CR formula.")
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      "IRC_469_PassiveCredits",
+      [IrsSourceIds.SEC_USC_s469],
+      ClauseCitations(),
+      OutOfScopeBlocks()
+    )
+  }
 }

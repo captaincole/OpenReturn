@@ -8,9 +8,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_1256_MarkToMarket {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Domain datatypes
@@ -61,8 +63,8 @@ module IRC_1256_MarkToMarket {
     "1256-SPLIT-ROUND",
     IndependentRoundRatio,
     TruncateTowardZero,
-    "usc-26-2025::sec::s1256::a; irs-6781-form-2025::sec::face-part-i::b01",
-    "irs-6781-form-2025::sec::face-part-i::b01",
+    IrsSourceIds.USC_s1256__a + "; " + IrsSourceIds.CORPUS_irs_6781_form_2025__face_part_i__b01,
+    IrsSourceIds.CORPUS_irs_6781_form_2025__face_part_i__b01,
     "Form 6781 lines 8 and 9 multiply line 7 by 0.40 and 0.60 independently. Using whole-dollar half-up rounding (RoundRatio) is tie-free because 40/100 = 2/5 and 60/100 = 3/5 never hit .5, conserves ST + LT == line7 identically for every integer dollar (positive, zero, or negative), and agrees identically with ResidualLongTerm (line7 - line8). Truncation toward zero drops $1 whenever line7 is not a multiple of 5."
   )
 
@@ -70,8 +72,8 @@ module IRC_1256_MarkToMarket {
     "6781-BOXD-BASIS",
     AdjustedLine5NetLoss,
     UnadjustedLine2Loss,
-    "irs-6781-form-2025::sec::face-part-i::b01",
-    "irs-6781-form-2025::sec::box-c-mixed-straddle-account::b02",
+    IrsSourceIds.CORPUS_irs_6781_form_2025__face_part_i__b01,
+    IrsSourceIds.CORPUS_irs_6781_form_2025__box_c_mixed_straddle_account__b02,
     "Box D instructions define the excess prong as losses from section 1256 contracts minus (gains + $3,000/$1,500 MFS), which literally echoes line 2 columns (b) and (c). However, line 4 removes non-section 1256 mixed straddle, deferred straddle loss, and hedging amounts before determining whether line 5 shows a net section 1256 loss eligible for line 6. Both readings agree identically whenever line4Adjustments == 0; when line4Adjustments != 0, AdjustedLine5NetLoss is chosen so line 6 tracks the true adjusted net section 1256 loss."
   )
 
@@ -482,6 +484,82 @@ module IRC_1256_MarkToMarket {
   }
 
   // ---------------------------------------------------------------------------
+  // Contract-Level Checker (§ 1256(a)(1)-(2), (a)(4), (b), (c)(1))
+  // ---------------------------------------------------------------------------
+
+  datatype ContractPositionFacts = ContractPositionFacts(
+    kind: ContractKind,
+    isHedging: bool,
+    originalBasis: Dollars,
+    priorMarkedGainLoss: Dollars,
+    fmvLastBusinessDay: Dollars,
+    allPositionsAre1256: bool,
+    partOfLargerStraddle: bool
+  )
+
+  datatype ContractPositionSnapshot = ContractPositionSnapshot(
+    isSection1256Contract: bool,
+    appliesToTermination: bool,
+    adjustedBasisBeforeMtm: Dollars,
+    markToMarketGainLoss: Dollars,
+    exemptFrom1092And263g: bool
+  )
+
+  predicate ReturnObeys_IRC_1256_Contract(
+    c: ContractPositionFacts,
+    s: ContractPositionSnapshot
+  ) {
+    var is1256 := Clause_1256_b_IsSection1256Contract(c.kind);
+    var applies := Clause_1256_c_1_AppliesToTermination(c.kind, c.isHedging);
+    var adjBasis := Clause_1256_a_2_SubsequentAdjustedBasis(c.originalBasis, c.priorMarkedGainLoss);
+    var mtm := if applies then Clause_1256_a_1_MarkToMarketGainLoss(c.fmvLastBusinessDay, adjBasis) else 0;
+    var exempt := Clause_1256_a_4_ExemptFrom1092And263g(c.allPositionsAre1256, c.partOfLargerStraddle);
+    s.isSection1256Contract == is1256 &&
+    s.appliesToTermination == applies &&
+    s.adjustedBasisBeforeMtm == adjBasis &&
+    s.markToMarketGainLoss == mtm &&
+    s.exemptFrom1092And263g == exempt
+  }
+
+  function Check_IRC_1256_Contract(
+    c: ContractPositionFacts,
+    s: ContractPositionSnapshot
+  ): seq<ClauseViolation>
+    ensures |Check_IRC_1256_Contract(c, s)| == 0 <==> ReturnObeys_IRC_1256_Contract(c, s)
+  {
+    var is1256 := Clause_1256_b_IsSection1256Contract(c.kind);
+    var applies := Clause_1256_c_1_AppliesToTermination(c.kind, c.isHedging);
+    var adjBasis := Clause_1256_a_2_SubsequentAdjustedBasis(c.originalBasis, c.priorMarkedGainLoss);
+    var mtm := if applies then Clause_1256_a_1_MarkToMarketGainLoss(c.fmvLastBusinessDay, adjBasis) else 0;
+    var exempt := Clause_1256_a_4_ExemptFrom1092And263g(c.allPositionsAre1256, c.partOfLargerStraddle);
+    (if s.isSection1256Contract != is1256 then
+       [ClauseViolation("IRC 1256", IrsSourceIds.USC_s1256__b,
+         "Section 1256 contract classification mismatch (§ 1256(b)(1)-(2))",
+         if is1256 then 1 else 0, if s.isSection1256Contract then 1 else 0)]
+     else []) +
+    (if s.appliesToTermination != applies then
+       [ClauseViolation("IRC 1256", IrsSourceIds.USC_s1256__c,
+         "Section 1256(c)(1) / hedging applicability mismatch",
+         if applies then 1 else 0, if s.appliesToTermination then 1 else 0)]
+     else []) +
+    (if s.adjustedBasisBeforeMtm != adjBasis then
+       [ClauseViolation("IRC 1256", IrsSourceIds.USC_s1256__a,
+         "Section 1256(a)(2) prior mark-to-market basis adjustment mismatch",
+         adjBasis, s.adjustedBasisBeforeMtm)]
+     else []) +
+    (if s.markToMarketGainLoss != mtm then
+       [ClauseViolation("IRC 1256", IrsSourceIds.USC_s1256__a,
+         "Section 1256(a)(1) year-end mark-to-market gain/loss mismatch",
+         mtm, s.markToMarketGainLoss)]
+     else []) +
+    (if s.exemptFrom1092And263g != exempt then
+       [ClauseViolation("IRC 1256", IrsSourceIds.USC_s1256__a,
+         "Section 1256(a)(4) straddle exemption from §§ 1092/263(g) mismatch",
+         if exempt then 1 else 0, if s.exemptFrom1092And263g then 1 else 0)]
+     else [])
+  }
+
+  // ---------------------------------------------------------------------------
   // Machine-checked Z3 lemmas (10 theorems)
   // ---------------------------------------------------------------------------
 
@@ -669,4 +747,64 @@ module IRC_1256_MarkToMarket {
   lemma Lemma_IRC_1256_ContractDefinitionDisjointness(k: ContractKind)
     ensures Clause_1256_b_1_IsEnumeratedContract(k) <==> !Clause_1256_b_2_IsExcludedContract(k)
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_1256_a_1_MarkToMarketGainLoss", [IrsSourceIds.USC_s1256__a]),
+      ClauseCitation("Clause_1256_a_2_SubsequentAdjustedBasis", [IrsSourceIds.USC_s1256__a]),
+      ClauseCitation("Clause_1256_a_3_A_ShortTermShare", [IrsSourceIds.USC_s1256__a, IrsSourceIds.CORPUS_irs_6781_form_2025__face_part_i__b01]),
+      ClauseCitation("Clause_1256_a_3_B_LongTermShare", [IrsSourceIds.USC_s1256__a, IrsSourceIds.CORPUS_irs_6781_form_2025__face_part_i__b01]),
+      ClauseCitation("Clause_1256_a_4_ExemptFrom1092And263g", [IrsSourceIds.USC_s1256__a]),
+      ClauseCitation("Clause_1256_b_1_IsEnumeratedContract", [IrsSourceIds.USC_s1256__b]),
+      ClauseCitation("Clause_1256_b_2_IsExcludedContract", [IrsSourceIds.USC_s1256__b]),
+      ClauseCitation("Clause_1256_b_IsSection1256Contract", [IrsSourceIds.USC_s1256__b]),
+      ClauseCitation("Clause_1256_c_1_AppliesToTermination", [IrsSourceIds.USC_s1256__c, IrsSourceIds.USC_s1256__e_1, IrsSourceIds.CORPUS_irs_6781_form_2025__mark_to_market_rules__b01]),
+      ClauseCitation("Clause_6781_L6_Carryback", [IrsSourceIds.CORPUS_irs_6781_form_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_6781_form_2025__box_c_mixed_straddle_account__b02])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_1256_MarkToMarket",
+      coveredSections := [IrsSourceIds.SEC_USC_s1256],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__d, "Mixed straddle elections (Form 6781 Boxes A/B/C and Part II); adjustments enter Part I upstream via line4Adjustments."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_2, "Cross-reference to § 1221(b)(2) hedging transaction definition and identification rules; determined upstream in isHedging."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_3_A, "Syndicate disqualification from hedging exception; entity-level syndicate status screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_3_B, "Definition of syndicate (>35% losses allocated to limited partners/entrepreneurs); entity-level test upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_3_C, "Active management attribution exceptions to syndicate test heading; entity-level test upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_3_C_cont, "Adopted child blood-relationship rule for § 1256(e)(3)(C); entity-level attribution upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_3_C_i, "Active management participation exception for syndicate test; entity-level test upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_3_C_ii, "Family member attribution of active management for syndicate test; entity-level test upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_3_C_iii, "5-year prior active management exception for syndicate test; entity-level test upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_3_C_iv, "Estate of active manager exception for syndicate test; entity-level test upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_3_C_v, "Treasury regulatory active-management determination for syndicate test; entity-level test upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_4_A, "Limitation on hedging losses allocable to limited partners/entrepreneurs; entity-level loss limitation out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_4_B, "Economic-loss exception to limited-partner hedging loss cap; entity-level loss limitation out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_4_C, "Non-stock/non-securities hedging exception to § 1256(e)(4); entity-level rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_4_D, "Definition of hedging loss for § 1256(e)(4); entity-level rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__e_4_E, "Cross-reference to § 1092(a)(3) unrecognized gain for hedging loss limitation; out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__f_1, "Denial of capital gain treatment for property identified as part of a hedging transaction; character screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__f_2, "Exclusion of ordinary income property from 60/40 capital gain split; screened upstream before Form 6781."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__f_3, "Capital gain/loss treatment for traders in § 1256 contracts (excluding hedging); character reflected in Part I."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__f_4, "Limited partner/entrepreneur capital loss limitation on dealer equity options; pass-through K-1 rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__f_5, "Exemption of § 1256 mark-to-market losses from § 1091 wash-sale rules; cross-statute coordination."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g, "Subsection (g) definitions heading for section 1256 contract categories."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g_1, "Regulated futures contract definition (marked-to-market on qualified board/exchange); classified upstream into ContractKind."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g_2, "Foreign currency contract definition (interbank market); classified upstream into ContractKind."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g_3, "Nonequity option definition (listed option other than equity option); classified upstream into ContractKind."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g_4, "Dealer equity option definition (options dealer on qualified board); classified upstream into ContractKind."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g_5, "Listed option definition; instrument classification performed upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g_6, "Equity option definition (stock or narrow-based index); instrument classification performed upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g_7, "Qualified board or exchange definition (SEC/CFTC registered); exchange classification performed upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g_8, "Options dealer definition (registered market maker/specialist); taxpayer status determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1256__g_9, "Dealer securities futures contract definition; classified upstream into ContractKind.")
+      ]
+    )
+  }
 }

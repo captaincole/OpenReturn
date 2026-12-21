@@ -2,19 +2,20 @@
  * Blind Pass-1 Dafny 4.11 Statute-Up Return Checker:
  *   IRC § 223 — Health Savings Accounts (Form 8889, Parts I & II, TY 2025)
  *
- * Packet source:
- *   formal/dafny/packets/IRC_223_HSA.md
- *   - Part 1: 26 U.S.C. § 223 (`usc-26-2025::sec::s223::*`)
- *   - Part 2: 2025 IRS Form 8889 & Instructions (`irs-8889-face-2025::*`, `irs-8889-inst-2025::*`)
+ * Official sources:
+ *   - 26 U.S.C. § 223 (`IrsSourceIds.SEC_USC_s223`)
+ *   - 2025 IRS Form 8889 & Instructions (`IrsSourceIds.CORPUS_irs_8889_*`)
  *
  * All dollar arithmetic uses exact unbounded integers (`Dollars = int`) and
  * IRS whole-dollar half-up rounding via `TaxCore.RoundRatio`. Zero floats.
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_223_HSA {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 1. Statutory & TY 2025 Inflation-Adjusted Constants
@@ -56,8 +57,8 @@ module IRC_223_HSA {
     "223-COLA-2025",
     Form8889TY2025Indexed,
     StatutoryUnindexedBase,
-    "irs-8889-face-2025::sec::face-part-i::b01; irs-8889-inst-2025::sec::figuring-your-hsa-deduction::b01; irs-8889-inst-2025::sec::high-deductible-health-plan::b01",
-    "usc-26-2025::sec::s223::b-2; usc-26-2025::sec::s223::c-2-A",
+    IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_i__b01 + "; " + IrsSourceIds.CORPUS_irs_8889_inst_2025__figuring_your_hsa_deduction__b01 + "; " + IrsSourceIds.CORPUS_irs_8889_inst_2025__high_deductible_health_plan__b01,
+    IrsSourceIds.USC_s223__b_2 + "; " + IrsSourceIds.USC_s223__c_2_A,
     "Delegated COLA indexing: IRC § 223(b)(2) and § 223(c)(2)(A) print unindexed statutory base dollars ($2,250/$4,500 limits; $1,000/$2,000 min deductible; $5,000/$10,000 max OOP), and § 223(g) COLA indexing is omitted from the blind packet. Official TY 2025 Form 8889 publishes the indexed amounts ($4,300/$8,550 limits; $1,650/$3,300 min deductible; $8,300/$16,600 max OOP)."
   )
 
@@ -560,6 +561,259 @@ module IRC_223_HSA {
        [ClauseViolation("IRC 223(f)(4)(B)-(C)", "Form 8889 Line 17a", "Penalty exception checkbox mismatch", if e.line17aExceptionBoxChecked then 1 else 0, if r.line17aExceptionBoxChecked then 1 else 0)] else []) +
     (if r.line17bAdditionalTax20Pct != e.line17bAdditionalTax20Pct then
        [ClauseViolation("IRC 223(f)(4)(A)", "Form 8889 Line 17b", "Additional 20% tax mismatch", e.line17bAdditionalTax20Pct, r.line17bAdditionalTax20Pct)] else [])
+  }
+
+  // Secondary checker: § 223(c)(2)(A) HDHP minimum deductible & maximum OOP qualification.
+  function Check_IRC_223_HdhpQualification(
+    cov: CoverageType,
+    annualDeductible: Dollars,
+    maxOop: Dollars,
+    reportedValidHdhp: bool,
+    p: Policy := DEFAULT_POLICY
+  ): seq<ClauseViolation> {
+    var expectedValid := Clause_223_c2A_IsValidHdhp(cov, annualDeductible, maxOop, p);
+    if reportedValidHdhp == expectedValid then []
+    else [ClauseViolation("IRC 223(c)(2)(A)", "HDHP Qualification",
+      "HDHP minimum deductible or maximum out-of-pocket qualification mismatch",
+      if expectedValid then 1 else 0, if reportedValidHdhp then 1 else 0)]
+  }
+
+  // Secondary checker: Form 8889 / Form 5329 excess individual and employer HSA contributions.
+  function Check_IRC_223_ExcessContributions(
+    f: Facts,
+    reportedExcessIndividual: Dollars,
+    reportedExcessEmployer: Dollars,
+    p: Policy := DEFAULT_POLICY
+  ): seq<ClauseViolation>
+    requires ValidFacts(f)
+  {
+    var expInd := Clause_8889_ExcessIndividualContrib(f, p);
+    var expEmp := Clause_8889_ExcessEmployerContrib(f, p);
+    (if reportedExcessIndividual != expInd then
+      [ClauseViolation("IRC 223 / 4973", "Excess Individual Contrib", "Excess individual HSA contribution mismatch", expInd, reportedExcessIndividual)] else []) +
+    (if reportedExcessEmployer != expEmp then
+      [ClauseViolation("IRC 223 / 4973", "Excess Employer Contrib", "Excess employer HSA contribution mismatch", expEmp, reportedExcessEmployer)] else [])
+  }
+
+  // Secondary checker: Form 8889 Part III (§ 223(b)(8)(B)) 10% last-month testing-period recapture tax.
+  function Check_IRC_223_PartIII_Recapture(
+    excessRecaptureIncome: Dollars,
+    disabledOrDeceased: bool,
+    reportedRecaptureTax: Dollars
+  ): seq<ClauseViolation> {
+    var expTax := Clause_223_b8B_LastMonthRecaptureTax(excessRecaptureIncome, disabledOrDeceased);
+    if reportedRecaptureTax == expTax then []
+    else [ClauseViolation("IRC 223(b)(8)(B)", "Form 8889 Part III",
+      "10% additional tax on failure to maintain HDHP coverage mismatch", expTax, reportedRecaptureTax)]
+  }
+
+  // =========================================================================
+  // 6b. Statutory Subdivision Coverage & Citation Manifest
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      TaxCore.ClauseCitation("Clause_223_b2_SelfOnlyLimit", [
+        IrsSourceIds.USC_s223__b_2,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__figuring_your_hsa_deduction__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b2_FamilyLimit", [
+        IrsSourceIds.USC_s223__b_2,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__figuring_your_hsa_deduction__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_c2A_MinDeductible", [
+        IrsSourceIds.USC_s223__c_2_A,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__high_deductible_health_plan__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_c2A_MaxOutOfPocket", [
+        IrsSourceIds.USC_s223__c_2_A,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__high_deductible_health_plan__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_c2A_IsValidHdhp", [
+        IrsSourceIds.USC_s223__c_2_A,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__high_deductible_health_plan__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b1_EligibleMonths", [
+        IrsSourceIds.USC_s223__b_1,
+        IrsSourceIds.USC_s223__b_7
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b3_IsAge55OrOlder", [
+        IrsSourceIds.USC_s223__b_3
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b3_CatchUpBelongsOnLine7", [
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_3__b03,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_7__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b6_DependentDenial", [
+        IrsSourceIds.USC_s223__b_6,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__figuring_your_hsa_deduction__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b3_CatchUpMonthlySumInLine3", [
+        IrsSourceIds.USC_s223__b_3,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_3__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b3_CatchUpFullInLine3", [
+        IrsSourceIds.USC_s223__b_3,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_3__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b2_MonthlyBaseSum", [
+        IrsSourceIds.USC_s223__b_2,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__figure_line_3_limitation_chart__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b2_MonthlyProratedLine3", [
+        IrsSourceIds.USC_s223__b_1,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__amount_from__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b8A_LastMonthFullLine3", [
+        IrsSourceIds.USC_s223__b_8_A,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_3__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_8889_Line3_Limit", [
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_3__b01,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_3__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b4A_Line4_ArcherMsa", [
+        IrsSourceIds.USC_s223__b_4,
+        IrsSourceIds.USC_s223__b_5,
+        IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_8889_Line5_AfterArcherMsa", [
+        IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b5_FamilyLine3Portion", [
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_6__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b5_Line6_SpousalAdjustedLimit", [
+        IrsSourceIds.USC_s223__b_5,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_6__b01,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_6__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b3_Line7_MarriedFamilyCatchUp", [
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_7__b01,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__additional_contribution_amount_worksheet__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_8889_Line8_TotalLimit", [
+        IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b4B_Line9_EmployerContributions", [
+        IrsSourceIds.USC_s223__b_4,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__employer_contribution_worksheet__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b4C_Line10_QualifiedFundingDist", [
+        IrsSourceIds.USC_s223__b_4,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_10__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_8889_Line11_TotalOtherContributions", [
+        IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_8889_Line12_NetLimit", [
+        IrsSourceIds.USC_s223__b_4,
+        IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_223_a_Line13_Deduction", [
+        IrsSourceIds.USC_s223__a,
+        IrsSourceIds.USC_s223__b_6,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_13__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_8889_ExcessIndividualContrib", [
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__excess_contributions_you_make__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_8889_ExcessEmployerContrib", [
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__excess_employer_contributions__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_f_Line14a_TotalDistributions", [
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__part_ii_hsa_distributions__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_f3_f5_Line14b_RolloversAndExcessWithdrawn", [
+        IrsSourceIds.USC_s223__f_3,
+        IrsSourceIds.USC_s223__f_5,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_14b__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_8889_Line14c_NetDistributions", [
+        IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_f1_Line15_QualifiedMedicalExpenses", [
+        IrsSourceIds.USC_s223__d_2_A,
+        IrsSourceIds.USC_s223__f_1,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__line_15__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_f2_Line16_TaxableDistributions", [
+        IrsSourceIds.USC_s223__f_2,
+        IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_f4BC_HasFullPenaltyException", [
+        IrsSourceIds.USC_s223__f_4,
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__exceptions_to_the_additional_20_tax__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_8889_Line17a_ExceptionBoxChecked", [
+        IrsSourceIds.CORPUS_irs_8889_inst_2025__exceptions_to_the_additional_20_tax__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_f4_TaxableDistSubjectToPenalty", [
+        IrsSourceIds.USC_s223__f_4
+      ]),
+      TaxCore.ClauseCitation("Clause_223_f4A_Line17b_AdditionalTax20Pct", [
+        IrsSourceIds.USC_s223__f_4,
+        IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_223_b8B_LastMonthRecaptureTax", [
+        IrsSourceIds.USC_s223__b_8_B,
+        IrsSourceIds.CORPUS_irs_8889_face_2025__face_part_iii__b01
+      ])
+    ]
+  }
+
+  function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+    [
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_1_A, "Eligible individual coverage rules (non-HDHP disqualifying coverage, VA/IHS exceptions) under § 223(c)(1) are upstream monthly eligibility facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_1_B, "Eligible individual coverage rules (non-HDHP disqualifying coverage, VA/IHS exceptions) under § 223(c)(1) are upstream monthly eligibility facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_1_C, "Eligible individual coverage rules (non-HDHP disqualifying coverage, VA/IHS exceptions) under § 223(c)(1) are upstream monthly eligibility facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_1_D, "Eligible individual coverage rules (non-HDHP disqualifying coverage, VA/IHS exceptions) under § 223(c)(1) are upstream monthly eligibility facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_1_E_cont, "Eligible individual coverage rules (non-HDHP disqualifying coverage, VA/IHS exceptions) under § 223(c)(1) are upstream monthly eligibility facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_1_E_i, "Eligible individual coverage rules (non-HDHP disqualifying coverage, VA/IHS exceptions) under § 223(c)(1) are upstream monthly eligibility facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_1_E_ii, "Eligible individual coverage rules (non-HDHP disqualifying coverage, VA/IHS exceptions) under § 223(c)(1) are upstream monthly eligibility facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_1_E_iii, "Eligible individual coverage rules (non-HDHP disqualifying coverage, VA/IHS exceptions) under § 223(c)(1) are upstream monthly eligibility facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_2_B, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_2_C, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_2_D, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_2_E, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_2_F, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_2_G, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_2_H, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_3, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_4, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__c_5, "HDHP preventive care, telehealth, network, and permitted insurance definitions under § 223(c)(2)-(5) are upstream plan-qualification facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_1, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_1_A, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_1_B, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_1_C, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_1_D, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_1_E, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_2_B, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_2_C, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_2_D, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_3, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__d_4, "HSA trust governance, custodian qualification, and detailed qualified medical expense definitions under § 223(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__e, "Tax-exempt status of HSA trusts and prohibited transaction disqualification rules under § 223(e) are outside Form 8889 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__f_6, "HSA divorce transfers, beneficiary death transfers, and coordination rules under § 223(f)(6)-(8) are outside Form 8889 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__f_7, "HSA divorce transfers, beneficiary death transfers, and coordination rules under § 223(f)(6)-(8) are outside Form 8889 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__f_8_A, "HSA divorce transfers, beneficiary death transfers, and coordination rules under § 223(f)(6)-(8) are outside Form 8889 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__f_8_B_i, "HSA divorce transfers, beneficiary death transfers, and coordination rules under § 223(f)(6)-(8) are outside Form 8889 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__f_8_B_ii, "HSA divorce transfers, beneficiary death transfers, and coordination rules under § 223(f)(6)-(8) are outside Form 8889 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__g_1, "Annual cost-of-living adjustment indexing formula under § 223(g) is captured via ACTIVE_223_COLA_RULE for TY 2025."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__g_2, "Annual cost-of-living adjustment indexing formula under § 223(g) is captured via ACTIVE_223_COLA_RULE for TY 2025."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s223__h, "Trustee/employer information reporting requirements (Forms 5498-SA/1099-SA) under § 223(h) are outside Form 8889 math.")
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    TaxCore.ModuleCoverage(
+      moduleName := "IRC_223_HSA",
+      coveredSections := [IrsSourceIds.SEC_USC_s223],
+      clauseCitations := ClauseCitations(),
+      outOfScope := OutOfScopeSubdivisions()
+    )
   }
 
   // =========================================================================

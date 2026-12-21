@@ -13,9 +13,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_086_SocialSecurity {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Typed Statutory Facts & Return Snapshot
@@ -252,6 +254,17 @@ module IRC_086_SocialSecurity {
     v1 + v2 + v3 + v4 + v5 + v6 + v7 + v8 + v9
   }
 
+  // Narrow Form 1040 line 6b checker (no unprinted Social Security Benefits Worksheet lines).
+  function Check_IRC_086_Taxable(f: Facts, reportedTaxableSS: Dollars): seq<ClauseViolation>
+    ensures |Check_IRC_086_Taxable(f, reportedTaxableSS)| == 0 <==>
+            reportedTaxableSS == Clause_86_a_TaxableSocialSecurity(f)
+  {
+    var expected := Clause_86_a_TaxableSocialSecurity(f);
+    if reportedTaxableSS != expected then
+      [ClauseViolation("IRC 86", "86(a)", "Taxable social security benefits mismatch (Form 1040 line 6b)", expected, reportedTaxableSS)]
+    else []
+  }
+
   // ---------------------------------------------------------------------------
   // Machine-Checked Z3 Theorems
   // ---------------------------------------------------------------------------
@@ -336,4 +349,46 @@ module IRC_086_SocialSecurity {
     ensures Clause_86_c_1_BaseAmount(f) == 25000
     ensures Clause_86_c_2_AdjustedBaseAmount(f) == 34000
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_86_d_1_3_GrossBenefits", [IrsSourceIds.USC_s86__d_1, IrsSourceIds.USC_s86__d_3]),
+      ClauseCitation("Clause_86_d_2_A_NetBenefits", [IrsSourceIds.USC_s86__d_2]),
+      ClauseCitation("Clause_86_b_1_A_ii_HalfBenefits", [IrsSourceIds.USC_s86__a, IrsSourceIds.USC_s86__b]),
+      ClauseCitation("Clause_86_b_2_ModifiedAGI", [IrsSourceIds.USC_s86__b]),
+      ClauseCitation("Clause_86_b_1_A_ProvisionalIncome", [IrsSourceIds.USC_s86__b]),
+      ClauseCitation("Clause_86_c_1_C_MFSWithSpouse", [IrsSourceIds.USC_s86__c]),
+      ClauseCitation("Clause_86_c_1_BaseAmount", [IrsSourceIds.USC_s86__c, IrsSourceIds.CORPUS_irs_1040_inst_2025__social_security_benefits_worksheet_lines_6a_and_6b__b02]),
+      ClauseCitation("Clause_86_c_2_AdjustedBaseAmount", [IrsSourceIds.USC_s86__c]),
+      ClauseCitation("Clause_86_b_1_ExceedsBase", [IrsSourceIds.USC_s86__b]),
+      ClauseCitation("Clause_86_a_2_ExceedsAdjustedBase", [IrsSourceIds.USC_s86__a]),
+      ClauseCitation("Clause_86_a_1_B_HalfExcessOverBase", [IrsSourceIds.USC_s86__a]),
+      ClauseCitation("Clause_86_a_1_Tier1Amount", [IrsSourceIds.USC_s86__a]),
+      ClauseCitation("Clause_86_a_2_A_i_Excess85Pct", [IrsSourceIds.USC_s86__a]),
+      ClauseCitation("Clause_86_a_2_A_ii_HalfSpread", [IrsSourceIds.USC_s86__a]),
+      ClauseCitation("Clause_86_a_2_A_ii_CappedTier1", [IrsSourceIds.USC_s86__a]),
+      ClauseCitation("Clause_86_a_2_A_Sum", [IrsSourceIds.USC_s86__a]),
+      ClauseCitation("Clause_86_a_2_B_Benefits85Pct", [IrsSourceIds.USC_s86__a]),
+      ClauseCitation("Clause_86_a_2_Tier2Amount", [IrsSourceIds.USC_s86__a]),
+      ClauseCitation("Clause_86_a_TaxableSocialSecurity", [IrsSourceIds.USC_s86__a, IrsSourceIds.USC_s86__b])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      "IRC_086_SocialSecurity",
+      [IrsSourceIds.SEC_USC_s86],
+      ClauseCitations(),
+      [
+        OutOfScopeBlock(IrsSourceIds.USC_s86__d_4, "Technical statutory definition of Tier 1 railroad retirement benefit is an upstream SSA-1099/RRB-1099 classification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s86__d_5, "Early delivery timing rule under Social Security Act § 708 is reflected upstream on Form SSA-1099 Box 5."),
+        OutOfScopeBlock(IrsSourceIds.USC_s86__e, "Optional multi-year lump-sum benefit election (Form 1040 line 6c) requires prior-year return data and is explicitly scoped out."),
+        OutOfScopeBlock(IrsSourceIds.USC_s86__f, "Cross-references treating SS benefits as pension/annuity for §§ 22, 135, 219, 911 are handled in those respective modules.")
+      ]
+    )
+  }
 }

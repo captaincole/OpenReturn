@@ -11,9 +11,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_1231_1245_1250_BusinessSales {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 1. Domain Types & Input Facts
@@ -321,7 +323,11 @@ module IRC_1231_1245_1250_BusinessSales {
     var line24 := Clause_4797_Line24_TotalGain(p);
     match p.kind {
       case Sec1245 =>
-        Clause_4797_Line25b_Sec1245Recapture(line24, p.depreciationAllowed)
+        if p.depreciationAllowed <= p.costOrOtherBasis then
+          var adj := Clause_4797_Line23_AdjustedBasis(p.costOrOtherBasis, p.depreciationAllowed);
+          Clause_s1245_a1_Recapture(adj, p.depreciationAllowed, p.grossSalesPrice)
+        else
+          Clause_4797_Line25b_Sec1245Recapture(line24, p.depreciationAllowed)
       case Sec1250(cls, isRes, add75, add7075, sec291) =>
         Clause_4797_Line26g_Sec1250Recapture(
           line24, cls, isRes, add75, add7075, entityKind, sec291
@@ -804,4 +810,112 @@ module IRC_1231_1245_1250_BusinessSales {
     requires ValidFacts(f)
     ensures |Check_IRC_1231_1245_1250(f, r)| == 0 <==> ReturnObeys_IRC_1231_1245_1250(f, r)
   {}
+
+  // =========================================================================
+  // 9. Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_s1245_a2_RecomputedBasis", [IrsSourceIds.USC_s1245__a_2]),
+      ClauseCitation("Clause_s1245_a1_Recapture", [IrsSourceIds.USC_s1245__a_1, IrsSourceIds.USC_s1245__a_2]),
+      ClauseCitation("Clause_4797_Line25b_Sec1245Recapture", [IrsSourceIds.USC_s1245__a_1, IrsSourceIds.CORPUS_irs_4797_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_s1250_a1B_ApplicablePct", [
+        IrsSourceIds.USC_s1250__a_1_B,
+        IrsSourceIds.USC_s1250__a_1_B_i,
+        IrsSourceIds.USC_s1250__a_1_B_ii,
+        IrsSourceIds.USC_s1250__a_1_B_iii,
+        IrsSourceIds.USC_s1250__a_1_B_iv,
+        IrsSourceIds.USC_s1250__a_1_B_v
+      ]),
+      ClauseCitation("Clause_4797_Line26b_Post1975Recapture", [IrsSourceIds.USC_s1250__a, IrsSourceIds.USC_s1250__a_1_A]),
+      ClauseCitation("Clause_4797_Line26e_Pre1976Recapture", [IrsSourceIds.USC_s1250__a_2_A]),
+      ClauseCitation("Clause_4797_Line26f_Sec291", [IrsSourceIds.USC_s1250__a_5]),
+      ClauseCitation("Clause_4797_Line26g_Sec1250Recapture", [IrsSourceIds.USC_s1250__a, IrsSourceIds.USC_s1250__a_1_A, IrsSourceIds.USC_s1250__a_2_A, IrsSourceIds.USC_s1250__a_5]),
+      ClauseCitation("Clause_4797_Line7_Net1231GainOrLoss", [IrsSourceIds.USC_s1231__a_3, IrsSourceIds.USC_s1231__c]),
+      ClauseCitation("Clause_s1231_c2_NonRecapturedLosses", [IrsSourceIds.USC_s1231__c]),
+      ClauseCitation("Clause_4797_Line9_Net1231Ltcg", [IrsSourceIds.USC_s1231__a_1, IrsSourceIds.USC_s1231__c]),
+      ClauseCitation("Clause_4797_Line11_Net1231OrdinaryLoss", [IrsSourceIds.USC_s1231__a_2]),
+      ClauseCitation("Clause_4797_Line12_Recaptured1231OrdinaryGain", [IrsSourceIds.USC_s1231__c]),
+      ClauseCitation("Clause_s1231_c2_CarryforwardRemaining", [IrsSourceIds.USC_s1231__c])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_1231_1245_1250_BusinessSales",
+      coveredSections := [IrsSourceIds.SEC_USC_s1231, IrsSourceIds.SEC_USC_s1245, IrsSourceIds.SEC_USC_s1250],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        // § 1231 out-of-scope subdivisions
+        OutOfScopeBlock(IrsSourceIds.USC_s1231__a_4, "Special netting rules heading under § 1231(a)(4); casualty sub-hotchpot evaluated upstream on Form 4684."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1231__a_4_A, "Inclusion of recognized gains/losses only to the extent taken into account in gross/taxable income; upstream recognition."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1231__a_4_B, "Involuntary conversion losses treated as losses from conversions; classified upstream on Form 4684."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1231__a_4_C, "Fire/storm/theft casualty sub-hotchpot netting rule; computed upstream on Form 4684 line 39."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1231__b, "Definition heading for property used in the trade or business; asset classification performed upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1231__b_1, "General >1-year business-use property definition and inventory/copyright exclusions; classified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1231__b_2, "Timber, coal, and domestic iron ore under § 631; specialized natural-resource classification upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1231__b_3, "Livestock holding periods (24 months cattle/horses, 12 months other livestock); classified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1231__b_4, "Unharvested crops sold with land used in trade or business; specialized farm classification upstream."),
+        // § 1245 out-of-scope subdivisions
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__a_3, "Section 1245 property definition heading; property kind classified upstream into PartIIIPropertyKind.Sec1245."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__a_3_A, "Personal property classification for § 1245 property; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__a_3_B, "Other tangible manufacturing/research/utility property classification for § 1245; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__a_3_C, "Special amortizable real property (§§ 169, 179, 179D, etc.) classification for § 1245; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__a_3_D, "Single-purpose agricultural or horticultural structures classification for § 1245; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__a_3_E, "Petroleum storage facilities classification for § 1245; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__a_3_F, "Railroad grading or tunnel bore classification for § 1245; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__a_3_G, "Qualified production property (§ 168(n)(2)) classification for § 1245; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__b_1, "Gift exception to § 1245 recapture; non-recognition dispositions screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__b_2, "Transfer-at-death exception to § 1245 recapture; screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__b_3, "Carryover-basis tax-free corporate/partnership transfers (§§ 332/351/361/721/731); screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__b_4, "Like-kind exchange (§ 1031) and involuntary conversion (§ 1033) recapture limit; modeled in IRC_1031_LikeKindExchange."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__b_5, "Partnership-to-partner distribution basis/recomputed basis rule; entity-level distribution rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__b_6, "Transfers to tax-exempt organizations used in unrelated business; specialized exception out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__b_7, "Reforestation expenditure amortization (§ 194) recapture rule for timber property; out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__b_8, "Aggregation of multiple amortizable § 197 intangibles disposed of together; upstream asset grouping."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__c, "Regulatory authority for basis adjustments reflecting § 1245 recapture; rulemaking delegation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1245__d, "Supremacy clause applying § 1245 notwithstanding other subtitle provisions; enforced by ordering Part III before Part I."),
+        // § 1250 out-of-scope subdivisions
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_1_B_cont, "85% dwelling-unit occupancy test for low-income housing phaseout; classified upstream in Sec1250Class."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_2_B, "1970-1975 applicable percentage heading; Form 4797 line 26e assumes 100% non-residential / 0% residential."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_2_B_cont, "Rehabilitation expenditure exclusion from pre-1976 phaseout clauses; historical pre-1976 property out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_2_B_i, "Pre-July 24, 1969 binding contract phaseout percentage; historical pre-1976 property out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_2_B_ii, "1970-1975 National Housing Act insured mortgage phaseout; historical pre-1976 property out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_2_B_iii, "1970-1975 residential rental 100-month phaseout (now 0% for >200 months held in 2025); handled via isResidentialRental."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_2_B_iv, "1970-1975 § 167(k) rehabilitation expenditure phaseout; historical pre-1976 property out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_2_B_v, "1970-1975 other § 1250 property 100% applicable percentage; reflected in Line 26e for non-residential property."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_3, "Pre-1970 additional depreciation recapture (0% after 120 full months held); obsolete for TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__a_4, "Historical § 167(k) and § 167(j)(2)(B) pre-1990 statutory cross-reference rule; obsolete historical rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__b, "Additional depreciation definition heading; computed upstream into additionalDepAfter1975 / additionalDep1970To1975."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__b_1, "Definition of additional depreciation (excess over straight-line); computed upstream from depreciation schedules."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__b_2, "Leasehold renewal-period straight-line adjustment rule for lessees; computed upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__b_3, "Definition of depreciation adjustments allowed or allowable; computed upstream in depreciation schedule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__b_4, "Additional depreciation attributable to § 167(k) rehabilitation expenditures; historical rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__b_5, "Method of computing hypothetical straight-line depreciation adjustments; computed upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__c, "Definition of § 1250 depreciable real property; classified upstream into PartIIIPropertyKind.Sec1250."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_1, "Gift exception to § 1250 recapture; non-recognition dispositions screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_2, "Transfer-at-death exception to § 1250 recapture; screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_3, "Carryover-basis tax-free corporate/partnership transfers; screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_4_A, "Like-kind exchange (§ 1031) and involuntary conversion (§ 1033) recognition limit; modeled in IRC_1031_LikeKindExchange."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_4_B, "Increase in § 1250(d)(4) limit for corporate stock acquired in § 1033 replacement; out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_4_C, "Adjustment where insufficient § 1250 property is acquired in § 1031/1033; modeled in IRC_1031_LikeKindExchange."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_4_D, "Basis allocation for § 1033(a)(2) replacement § 1250 property; involuntary conversion rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_4_E, "Carryover of remaining additional depreciation to replacement § 1250 property; tracked upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_5, "Partnership-to-partner distribution § 1250 basis/additional-depreciation rule; entity-level rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_6, "Transfers to tax-exempt organizations for unrelated business use; specialized exception out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__d_7, "Foreclosure disposition holding-period cutoff rule; reflected upstream in fullMonthsHeld."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__e, "Special § 1250 holding-period rules excluding § 1223 tacking; reflected upstream in fullMonthsHeld."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__f_1, "Substantially improved property element-by-element ordinary income allocation; multi-element split upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__f_2, "Ordinary income attributable to each separate improvement element; multi-element split upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__f_3, "Multi-element additional depreciation pro-rata allocation rule; multi-element split upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__f_4, "Definition heading for substantially improved property; multi-element split upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__f_4_A, "36-month separate improvement threshold tests (25% adj basis / 10% unadj basis / $5,000); upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__f_4_B, "Annual de minimis improvement exception ($2,000 or 1% of unadjusted basis); upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__f_4_C, "Definition of capital-account improvement for § 1250(f); upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__g, "Regulatory authority for basis adjustments reflecting § 1250 recapture; rulemaking delegation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1250__h, "Supremacy clause applying § 1250 notwithstanding other subtitle provisions; enforced by ordering Part III before Part I.")
+      ]
+    )
+  }
 }

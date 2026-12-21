@@ -28,7 +28,9 @@
  *     - Separate annual cap (line 29h): $2,000 for heat pumps, heat pump water
  *       heaters, and biomass stoves/boilers (gated by 21a, 21b), yielding a
  *       combined statutory maximum of $3,200 (line 30).
- *   - Limited by tax liability limit (line 31, worksheet omitted from packet).
+ *   - Limited by tax liability limit (line 31, Energy Efficient Home Improvement
+ *     Credit Limit Worksheet: Form 1040 line 18 minus Schedule 3 lines 6l, 1, 2,
+ *     6d, 3, and 4).
  *   - NO carryforward for § 25C.
  *
  * Upstream facts assumed already adjusted before entry into Facts:
@@ -42,9 +44,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_025C_025D_ResidentialEnergy {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Statutory & Form 5695 Constants (TY 2025)
@@ -96,8 +100,8 @@ module IRC_025C_025D_ResidentialEnergy {
     id := "25C-B2-CATEGORY-VS-ITEM",
     chosen := PerCategoryForm5695,
     rejected := PerItemStatute,
-    chosenSource := "irs-5695-face-2025::sec::face-part-ii::b04;b05;b06",
-    rejectedSource := "usc-26-2025::sec::s25c::b-2",
+    chosenSource := IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b04,
+    rejectedSource := IrsSourceIds.USC_s25c__b_2,
     reason := "Form 5695 TY 2025 lines 22d/23d/24d/25e aggregate all items in each category and forbid exceeding $600 per line; literal § 25C(b)(2) says 'any item of qualified energy property' without an aggregate clause. Escalate multi-item categories to CPA."
   )
 
@@ -117,8 +121,8 @@ module IRC_025C_025D_ResidentialEnergy {
     id := "25D-FUELCELL-CAP",
     chosen := DiscreteHalfKwStatute,
     rejected := ContinuousFormLine10,
-    chosenSource := "usc-26-2025::sec::s25d::b; 2025 IRS Form 5695 Line 10 Instructions",
-    rejectedSource := "irs-5695-face-2025::sec::face-part-i::b02 (abbreviated face text)",
+    chosenSource := IrsSourceIds.USC_s25d__b,
+    rejectedSource := IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b02,
     reason := "Neon High web adjudication (FLIP_DEFAULT): 26 U.S.C. § 25D(b)(1) caps fuel cell credit at '$500 with respect to each half kilowatt of capacity' AND 2025 IRS Form 5695 Line 10 Instructions explicitly state that capacity 'may only be claimed in half kW increments'. Statute and official instructions agree on DiscreteHalfKwStatute."
   )
 
@@ -178,8 +182,23 @@ module IRC_025C_025D_ResidentialEnergy {
     fuelCellJointOccupancy: bool,                 // Line 7c joint occupancy flag
     fuelCellTotalPaidAllOccupants: Dollars,       // Denominator when fuelCellJointOccupancy == true
     priorYear25DCarryforward: Dollars,            // Line 12 (from 2024 Form 5695 line 16)
-    form1040Line18: Dollars,                      // RCE Limit Worksheet line 1
-    creditsBefore25DExcluding25C: Dollars,        // RCE Limit Worksheet line 2 minus Form 5695 line 32
+
+    // --- Shared Credit Limit Worksheet inputs (Line 31 & Line 14) ---
+    form1040Line18: Dollars,                      // Worksheet line 1: Form 1040/1040-SR/1040-NR line 18
+    // Credits subtracted on BOTH Line 31 (§ 25C) and Line 14 (§ 25D) worksheets:
+    sch3Line6l_Form8978: Dollars,                 // Schedule 3, line 6l
+    sch3Line1_ForeignTax: Dollars,                // Schedule 3, line 1
+    sch3Line2_DependentCare: Dollars,             // Schedule 3, line 2
+    sch3Line6d_ElderlyDisabled: Dollars,          // Schedule 3, line 6d
+    sch3Line3_Education: Dollars,                 // Schedule 3, line 3
+    sch3Line4_Savers: Dollars,                    // Schedule 3, line 4
+    // Additional credits subtracted ONLY on Line 14 (§ 25D) worksheet (after Form 5695 line 32):
+    sch3Line6m_PrevOwnedCleanVeh: Dollars,        // Schedule 3, line 6m
+    sch3Line6f_CleanVehicle: Dollars,             // Schedule 3, line 6f
+    childTaxCreditOrWkshtB14: Dollars,            // Form 1040 line 19 (or Sch 8812 Credit Limit Wksht B, line 14)
+    sch3Line6g_MortgageInterest: Dollars,         // Schedule 3, line 6g
+    sch3Line6c_Adoption: Dollars,                 // Schedule 3, line 6c
+    sch3Line6h_DcHomebuyer: Dollars,              // Schedule 3, line 6h
 
     // --- Part II (§ 25C) facts ---
     secA_UsMainHome: bool,                        // Line 17a
@@ -202,10 +221,7 @@ module IRC_025C_025D_ResidentialEnergy {
 
     heatPumpCosts: Dollars,                       // Lines 29a + 29b
     heatPumpWaterHeaterCosts: Dollars,            // Lines 29c + 29d
-    biomassStoveBoilerCosts: Dollars,             // Lines 29e + 29f
-
-    // From Energy Efficient Home Improvement Credit Limit Worksheet (omitted from packet)
-    taxLiabilityLimit25C: Dollars                 // Line 31
+    biomassStoveBoilerCosts: Dollars              // Lines 29e + 29f
   )
 
   predicate FactsValid(f: Facts) {
@@ -220,7 +236,18 @@ module IRC_025C_025D_ResidentialEnergy {
     (!f.fuelCellJointOccupancy || f.fuelCellTotalPaidAllOccupants >= f.fuelCellCosts) &&
     f.priorYear25DCarryforward >= 0 &&
     f.form1040Line18 >= 0 &&
-    f.creditsBefore25DExcluding25C >= 0 &&
+    f.sch3Line6l_Form8978 >= 0 &&
+    f.sch3Line1_ForeignTax >= 0 &&
+    f.sch3Line2_DependentCare >= 0 &&
+    f.sch3Line6d_ElderlyDisabled >= 0 &&
+    f.sch3Line3_Education >= 0 &&
+    f.sch3Line4_Savers >= 0 &&
+    f.sch3Line6m_PrevOwnedCleanVeh >= 0 &&
+    f.sch3Line6f_CleanVehicle >= 0 &&
+    f.childTaxCreditOrWkshtB14 >= 0 &&
+    f.sch3Line6g_MortgageInterest >= 0 &&
+    f.sch3Line6c_Adoption >= 0 &&
+    f.sch3Line6h_DcHomebuyer >= 0 &&
     f.insulationCosts >= 0 &&
     AllNonNeg(f.doorCosts) &&
     f.windowSkylightCosts >= 0 &&
@@ -231,8 +258,7 @@ module IRC_025C_025D_ResidentialEnergy {
     f.homeEnergyAuditCosts >= 0 &&
     f.heatPumpCosts >= 0 &&
     f.heatPumpWaterHeaterCosts >= 0 &&
-    f.biomassStoveBoilerCosts >= 0 &&
-    f.taxLiabilityLimit25C >= 0
+    f.biomassStoveBoilerCosts >= 0
   }
 
   datatype ReturnSnapshot = ReturnSnapshot(
@@ -405,9 +431,20 @@ module IRC_025C_025D_ResidentialEnergy {
     Clause_25C_Line28_GeneralCappedCredit(f, p) + Clause_25C_Line29h_HpBiomassCredit(f)
   }
 
-  // irs-5695-face-2025::sec::face-part-ii::b08 (line 31)
+  // irs-5695-inst-2025::sec::energy-efficient-home-improvement-credit-limit::b01 (worksheet line 2)
+  function Clause_25C_Line31_PriorCredits(f: Facts): Dollars {
+    f.sch3Line6l_Form8978 +
+    f.sch3Line1_ForeignTax +
+    f.sch3Line2_DependentCare +
+    f.sch3Line6d_ElderlyDisabled +
+    f.sch3Line3_Education +
+    f.sch3Line4_Savers
+  }
+
+  // irs-5695-face-2025::sec::face-part-ii::b08 (line 31);
+  // irs-5695-inst-2025::sec::energy-efficient-home-improvement-credit-limit::b01 (worksheet line 3)
   function Clause_25C_Line31_TaxLiabilityLimit(f: Facts): Dollars {
-    Pos(f.taxLiabilityLimit25C)
+    Pos(f.form1040Line18 - Clause_25C_Line31_PriorCredits(f))
   }
 
   // irs-5695-face-2025::sec::face-part-ii::b08 (line 32) — NO carryforward for § 25C
@@ -494,10 +531,23 @@ module IRC_025C_025D_ResidentialEnergy {
     Clause_25D_Line12_PriorYearCarryforward(f)
   }
 
-  // usc-26-2025::sec::s25d::c; irs-5695-inst-2025::sec::residential-clean-energy-credit-limit::b01 (line 14)
+  // irs-5695-inst-2025::sec::residential-clean-energy-credit-limit::b01;b02 (worksheet line 2)
   // NOTE: Line 32 (§ 25C allowed credit) is subtracted from Form 1040 line 18 BEFORE § 25D.
+  function Clause_25D_Line14_PriorCredits(f: Facts, p: Policy): Dollars {
+    Clause_25C_Line31_PriorCredits(f) +
+    Clause_25C_Line32_AllowedCredit(f, p) +
+    f.sch3Line6m_PrevOwnedCleanVeh +
+    f.sch3Line6f_CleanVehicle +
+    f.childTaxCreditOrWkshtB14 +
+    f.sch3Line6g_MortgageInterest +
+    f.sch3Line6c_Adoption +
+    f.sch3Line6h_DcHomebuyer
+  }
+
+  // usc-26-2025::sec::s25d::c;
+  // irs-5695-inst-2025::sec::residential-clean-energy-credit-limit::b01;b02 (line 14)
   function Clause_25D_Line14_TaxLiabilityLimit(f: Facts, p: Policy): Dollars {
-    Pos(f.form1040Line18 - (f.creditsBefore25DExcluding25C + Clause_25C_Line32_AllowedCredit(f, p)))
+    Pos(f.form1040Line18 - Clause_25D_Line14_PriorCredits(f, p))
   }
 
   // irs-5695-face-2025::sec::face-part-i::b02 (line 15)
@@ -589,7 +639,18 @@ module IRC_025C_025D_ResidentialEnergy {
     CheckCond(!f.fuelCellJointOccupancy || f.fuelCellTotalPaidAllOccupants >= f.fuelCellCosts, "IRC 25D", "inst::b05", "Joint occupancy total paid must be >= taxpayer paid", f.fuelCellCosts, f.fuelCellTotalPaidAllOccupants) +
     CheckCond(f.priorYear25DCarryforward >= 0, "IRC 25D", "s25d::c", "Line 12 prior-year carryforward must be non-negative", 0, f.priorYear25DCarryforward) +
     CheckCond(f.form1040Line18 >= 0, "IRC 25D", "inst::rce-limit", "Form 1040 line 18 must be non-negative", 0, f.form1040Line18) +
-    CheckCond(f.creditsBefore25DExcluding25C >= 0, "IRC 25D", "inst::rce-limit", "Other credits before § 25D must be non-negative", 0, f.creditsBefore25DExcluding25C)
+    CheckCond(f.sch3Line6l_Form8978 >= 0, "IRC 25C/25D", "inst::limit-wksht", "Schedule 3 line 6l must be non-negative", 0, f.sch3Line6l_Form8978) +
+    CheckCond(f.sch3Line1_ForeignTax >= 0, "IRC 25C/25D", "inst::limit-wksht", "Schedule 3 line 1 must be non-negative", 0, f.sch3Line1_ForeignTax) +
+    CheckCond(f.sch3Line2_DependentCare >= 0, "IRC 25C/25D", "inst::limit-wksht", "Schedule 3 line 2 must be non-negative", 0, f.sch3Line2_DependentCare) +
+    CheckCond(f.sch3Line6d_ElderlyDisabled >= 0, "IRC 25C/25D", "inst::limit-wksht", "Schedule 3 line 6d must be non-negative", 0, f.sch3Line6d_ElderlyDisabled) +
+    CheckCond(f.sch3Line3_Education >= 0, "IRC 25C/25D", "inst::limit-wksht", "Schedule 3 line 3 must be non-negative", 0, f.sch3Line3_Education) +
+    CheckCond(f.sch3Line4_Savers >= 0, "IRC 25C/25D", "inst::limit-wksht", "Schedule 3 line 4 must be non-negative", 0, f.sch3Line4_Savers) +
+    CheckCond(f.sch3Line6m_PrevOwnedCleanVeh >= 0, "IRC 25D", "inst::rce-limit", "Schedule 3 line 6m must be non-negative", 0, f.sch3Line6m_PrevOwnedCleanVeh) +
+    CheckCond(f.sch3Line6f_CleanVehicle >= 0, "IRC 25D", "inst::rce-limit", "Schedule 3 line 6f must be non-negative", 0, f.sch3Line6f_CleanVehicle) +
+    CheckCond(f.childTaxCreditOrWkshtB14 >= 0, "IRC 25D", "inst::rce-limit", "Form 1040 line 19 / Sch 8812 Wksht B line 14 must be non-negative", 0, f.childTaxCreditOrWkshtB14) +
+    CheckCond(f.sch3Line6g_MortgageInterest >= 0, "IRC 25D", "inst::rce-limit", "Schedule 3 line 6g must be non-negative", 0, f.sch3Line6g_MortgageInterest) +
+    CheckCond(f.sch3Line6c_Adoption >= 0, "IRC 25D", "inst::rce-limit", "Schedule 3 line 6c must be non-negative", 0, f.sch3Line6c_Adoption) +
+    CheckCond(f.sch3Line6h_DcHomebuyer >= 0, "IRC 25D", "inst::rce-limit", "Schedule 3 line 6h must be non-negative", 0, f.sch3Line6h_DcHomebuyer)
   }
 
   function CheckPartIIFactsValid(f: Facts): seq<ClauseViolation> {
@@ -603,8 +664,7 @@ module IRC_025C_025D_ResidentialEnergy {
     CheckCond(f.homeEnergyAuditCosts >= 0, "IRC 25C", "s25c::b-6", "Line 26b home energy audit cost must be non-negative", 0, f.homeEnergyAuditCosts) +
     CheckCond(f.heatPumpCosts >= 0, "IRC 25C", "s25c::b-5", "Line 29a-b heat pump cost must be non-negative", 0, f.heatPumpCosts) +
     CheckCond(f.heatPumpWaterHeaterCosts >= 0, "IRC 25C", "s25c::b-5", "Line 29c-d heat pump water heater cost must be non-negative", 0, f.heatPumpWaterHeaterCosts) +
-    CheckCond(f.biomassStoveBoilerCosts >= 0, "IRC 25C", "s25c::b-5", "Line 29e-f biomass stove/boiler cost must be non-negative", 0, f.biomassStoveBoilerCosts) +
-    CheckCond(f.taxLiabilityLimit25C >= 0, "IRC 25C", "face-part-ii::b08", "Line 31 tax liability limit must be non-negative", 0, f.taxLiabilityLimit25C)
+    CheckCond(f.biomassStoveBoilerCosts >= 0, "IRC 25C", "s25c::b-5", "Line 29e-f biomass stove/boiler cost must be non-negative", 0, f.biomassStoveBoilerCosts)
   }
 
   function CheckFactsValid(f: Facts): seq<ClauseViolation> {
@@ -661,6 +721,185 @@ module IRC_025C_025D_ResidentialEnergy {
     ensures |Check_IRC_025C_025D(f, r)| == 0 ==> ReturnObeys_IRC_025C_025D(f, r)
   {
     Check_IRC_025C_025D_WithPolicy(f, r, DEFAULT_POLICY)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_25C_SecA_Eligible", [
+        IrsSourceIds.USC_s25c__c_1,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_25C_Line18b_InsulationCredit", [
+        IrsSourceIds.USC_s25c__a,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b02
+      ]),
+      ClauseCitation("Clause_25C_Line19h_DoorsCredit", [
+        IrsSourceIds.USC_s25c__b_4,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b03
+      ]),
+      ClauseCitation("Clause_25C_Line20d_WindowsCredit", [
+        IrsSourceIds.USC_s25c__b_3,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b03
+      ]),
+      ClauseCitation("Clause_25C_SecB_Eligible", [
+        IrsSourceIds.USC_s25c__d_1,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b04
+      ]),
+      ClauseCitation("Clause_25C_EnergyPropCategoryCredit", [
+        IrsSourceIds.USC_s25c__b_2,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b04,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b05
+      ]),
+      ClauseCitation("Clause_25C_Line22d_CentralAcCredit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b04
+      ]),
+      ClauseCitation("Clause_25C_Line23d_WaterHeaterCredit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b05
+      ]),
+      ClauseCitation("Clause_25C_Line24d_FurnaceBoilerCredit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b05
+      ]),
+      ClauseCitation("Clause_25C_Line25e_PanelEnablingCredit", [
+        IrsSourceIds.USC_s25c__d_2_D,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b05
+      ]),
+      ClauseCitation("Clause_25C_Line26c_HomeEnergyAuditCredit", [
+        IrsSourceIds.USC_s25c__b_6,
+        IrsSourceIds.USC_s25c__e,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b07
+      ]),
+      ClauseCitation("Clause_25C_Line27_GeneralSubTotal", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b07
+      ]),
+      ClauseCitation("Clause_25C_Line28_GeneralCappedCredit", [
+        IrsSourceIds.USC_s25c__b_1,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b07
+      ]),
+      ClauseCitation("Clause_25C_Line29g_HpBiomassCosts", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b07,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b08
+      ]),
+      ClauseCitation("Clause_25C_Line29h_HpBiomassCredit", [
+        IrsSourceIds.USC_s25c__b_5,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b08
+      ]),
+      ClauseCitation("Clause_25C_Line30_TentativeCredit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b08
+      ]),
+      ClauseCitation("Clause_25C_Line31_PriorCredits", [
+        IrsSourceIds.CORPUS_irs_5695_inst_2025__energy_efficient_home_improvement_credit_limit__b01
+      ]),
+      ClauseCitation("Clause_25C_Line31_TaxLiabilityLimit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b08,
+        IrsSourceIds.CORPUS_irs_5695_inst_2025__energy_efficient_home_improvement_credit_limit__b01
+      ]),
+      ClauseCitation("Clause_25C_Line32_AllowedCredit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_ii__b08
+      ]),
+      ClauseCitation("Clause_25D_Line2_SolarWaterCosts", [
+        IrsSourceIds.USC_s25d__b,
+        IrsSourceIds.USC_s25d__d_1
+      ]),
+      ClauseCitation("Clause_25D_Line5b_BatteryCosts", [
+        IrsSourceIds.USC_s25d__d_6,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_25D_Line6a_NonFuelCellCosts", [
+        IrsSourceIds.USC_s25d__a,
+        IrsSourceIds.USC_s25d__d_2,
+        IrsSourceIds.USC_s25d__d_4,
+        IrsSourceIds.USC_s25d__d_5,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_25D_Line6b_NonFuelCellCredit", [
+        IrsSourceIds.USC_s25d__g,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_25D_Line8_FuelCellQualifiedCosts", [
+        IrsSourceIds.USC_s25d__d_3,
+        IrsSourceIds.USC_s25d__e_4,
+        IrsSourceIds.USC_s25d__e_4_A,
+        IrsSourceIds.USC_s25d__e_4_B,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b01,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b02,
+        IrsSourceIds.CORPUS_irs_5695_inst_2025__residential_clean_energy_credit__b05
+      ]),
+      ClauseCitation("Clause_25D_Line9_FuelCellTentativeCredit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b02
+      ]),
+      ClauseCitation("Clause_25D_Line10_FuelCellCapacityCap", [
+        IrsSourceIds.USC_s25d__b,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b02
+      ]),
+      ClauseCitation("Clause_25D_Line11_FuelCellAllowedCredit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b02
+      ]),
+      ClauseCitation("Clause_25D_Line12_PriorYearCarryforward", [
+        IrsSourceIds.USC_s25d__c,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b02
+      ]),
+      ClauseCitation("Clause_25D_Line13_TentativeCredit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b02
+      ]),
+      ClauseCitation("Clause_25D_Line14_PriorCredits", [
+        IrsSourceIds.CORPUS_irs_5695_inst_2025__residential_clean_energy_credit_limit__b01,
+        IrsSourceIds.CORPUS_irs_5695_inst_2025__residential_clean_energy_credit_limit__b02
+      ]),
+      ClauseCitation("Clause_25D_Line14_TaxLiabilityLimit", [
+        IrsSourceIds.USC_s25d__c,
+        IrsSourceIds.CORPUS_irs_5695_inst_2025__residential_clean_energy_credit_limit__b01,
+        IrsSourceIds.CORPUS_irs_5695_inst_2025__residential_clean_energy_credit_limit__b02
+      ]),
+      ClauseCitation("Clause_25D_Line15_AllowedCredit", [
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b02
+      ]),
+      ClauseCitation("Clause_25D_Line16_CarryforwardTo2026", [
+        IrsSourceIds.USC_s25d__c,
+        IrsSourceIds.CORPUS_irs_5695_face_2025__face_part_i__b02
+      ])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_025C_025D_ResidentialEnergy",
+      coveredSections := [IrsSourceIds.SEC_USC_s25c, IrsSourceIds.SEC_USC_s25d],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__c, "Qualified energy efficiency improvements heading; product eligibility is verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__c_2, "IECC/Energy Star technical component criteria are verified upstream before entering cost facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__c_3, "Building envelope component taxonomy (insulation, windows, doors) is mapped to Facts cost lines upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__c_4, "Manufactured home HUD-code inclusion is reflected in upstream dwelling-unit eligibility flags."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__d, "Residential energy property expenditures heading with no standalone numeric obligation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__d_2, "Qualified energy property technical list heading; equipment qualification is determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__d_2_A, "CEE highest-efficiency tier technical criteria for heat pumps/AC/water heaters/furnaces are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__d_2_B, "Biomass stove/boiler 75% thermal efficiency criterion is verified upstream before entering biomassStoveBoilerCosts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__d_2_C, "Oil furnace/boiler Energy Star and biodiesel blend criteria are verified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__d_3, "Eligible biodiesel/renewable diesel fuel definitions are technical upstream qualification criteria."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__f, "Special rules (subsidized financing, joint occupancy, coop/condo, 80% nonbusiness use) are adjusted upstream in Facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__g, "Property tax-basis reduction by allowed § 25C credit affects future disposition basis, not Form 5695."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__h_1, "Qualified manufacturer PIN (QMID) reporting requirement for 2025 specified property is a compliance check."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__h_2, "Qualified product identification number definition supports upstream QMID compliance validation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__h_3, "Qualified manufacturer registration agreement is an IRS administrative requirement on manufacturers."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__h_4, "Specified property definition for PIN reporting supports upstream QMID compliance validation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25c__i, "Termination applies to property placed in service after Dec 31, 2025; TY 2025 property remains eligible."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__d, "Section 25D definitions heading with no standalone numeric obligation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__e, "Section 25D special rules heading with no standalone numeric obligation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__e_1, "Inclusion of allocable onsite preparation, assembly, and installation labor is reflected in upstream cost inputs."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__e_2, "Exclusion of structural roof components (except solar roofing tiles) is applied upstream in solarElectricCosts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__e_3, "Exclusion of swimming pools and hot tubs used as energy storage is applied upstream in cost inputs."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__e_5, "Tenant-stockholder cooperative housing allocation is applied upstream when computing taxpayer expenditures."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__e_6, "Condominium management association expenditure allocation is applied upstream in Facts costs."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__e_7, "Allocation when nonbusiness use is less than 80% is applied upstream before entering Facts cost inputs."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__e_8, "Timing rule (when original installation is completed or new construction occupied) is determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__f, "Property tax-basis reduction by allowed § 25D credit affects future disposition basis, not Form 5695."),
+        OutOfScopeBlock(IrsSourceIds.USC_s25d__h, "Termination applies to expenditures made after Dec 31, 2025; TY 2025 expenditures remain eligible.")
+      ]
+    )
   }
 
   // ---------------------------------------------------------------------------
@@ -865,4 +1104,19 @@ module IRC_025C_025D_ResidentialEnergy {
     requires c25Low <= c25High
     ensures Pos(line18 - (otherCredits + c25High)) <= Pos(line18 - (otherCredits + c25Low))
   {}
+
+  // 13. Combined nonrefundable tax-liability cap across BOTH worksheets:
+  //     Because Line 14 subtracts all of Line 31's prior credits PLUS Line 32
+  //     (§ 25C allowed credit) PLUS the six post-§ 25C credits, the combined
+  //     allowed residential energy credits (Line 32 + Line 15) can never exceed
+  //     Line 31's tax liability limit (Form 1040 line 18 minus shared credits).
+  lemma Lemma_CombinedEnergyCreditsWithinTaxLimit(f: Facts, p: Policy)
+    requires FactsValid(f)
+    ensures Clause_25D_Line14_TaxLiabilityLimit(f, p) <=
+            Clause_25C_Line31_TaxLiabilityLimit(f) - Clause_25C_Line32_AllowedCredit(f, p)
+    ensures Clause_25C_Line32_AllowedCredit(f, p) + Clause_25D_Line15_AllowedCredit(f, p) <=
+            Clause_25C_Line31_TaxLiabilityLimit(f)
+  {
+    Lemma_AllCreditsAndCarryforwardNonNeg(f, p);
+  }
 }

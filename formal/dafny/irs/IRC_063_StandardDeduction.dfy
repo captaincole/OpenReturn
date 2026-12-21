@@ -11,9 +11,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_063_StandardDeduction {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Tax Year 2025 Statutory Constants
@@ -268,4 +270,49 @@ module IRC_063_StandardDeduction {
     requires ReturnObeys_IRC_063(f, r2)
     ensures r1 == r2
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_63_c6A_MfsSpouseItemizes", [IrsSourceIds.USC_s63__c_6]),
+      ClauseCitation("Clause_63_c6B_NonresidentAlien", [IrsSourceIds.USC_s63__c_6, IrsSourceIds.CORPUS_irs_1040_inst_2025__line_12c_2__b01]),
+      ClauseCitation("Clause_63_c6C_ShortTaxYear", [IrsSourceIds.USC_s63__c_6]),
+      ClauseCitation("Clause_63_c6D_IneligibleEntity", [IrsSourceIds.USC_s63__c_6]),
+      ClauseCitation("Clause_63_c6_IsDisqualified", [IrsSourceIds.USC_s63__c_6]),
+      ClauseCitation("Clause_63_c2_FullBasicStandardDeduction", [IrsSourceIds.USC_s63__c_2, IrsSourceIds.USC_s63__c_7, IrsSourceIds.CORPUS_irs_1040_inst_2025__health_coverage_reporting__b02]),
+      ClauseCitation("Clause_63_c5_IsDependentLimited", [IrsSourceIds.USC_s63__c_5, IrsSourceIds.CORPUS_irs_1040_inst_2025__line_16__b03]),
+      ClauseCitation("Clause_63_c5_DependentCap", [IrsSourceIds.USC_s63__c_5, IrsSourceIds.USC_s63__c_4, IrsSourceIds.CORPUS_irs_1040_inst_2025__line_16__b03]),
+      ClauseCitation("Clause_63_c5_DependentBasicStandardDeduction", [IrsSourceIds.USC_s63__c_5]),
+      ClauseCitation("Clause_63_c_BasicStandardDeduction", [IrsSourceIds.USC_s63__c, IrsSourceIds.USC_s63__c_2, IrsSourceIds.USC_s63__c_5, IrsSourceIds.USC_s63__c_6, IrsSourceIds.USC_s63__c_7]),
+      ClauseCitation("Clause_63_f3_UnitAmount", [IrsSourceIds.USC_s63__f_3, IrsSourceIds.USC_s63__c_4, IrsSourceIds.CORPUS_irs_1040_inst_2025__line_16__b03]),
+      ClauseCitation("Clause_63_f1A_TaxpayerAgedCount", [IrsSourceIds.USC_s63__f_1]),
+      ClauseCitation("Clause_63_f1B_SpouseAgedCount", [IrsSourceIds.USC_s63__f_1]),
+      ClauseCitation("Clause_63_f2A_TaxpayerBlindCount", [IrsSourceIds.USC_s63__f_2]),
+      ClauseCitation("Clause_63_f2B_SpouseBlindCount", [IrsSourceIds.USC_s63__f_2]),
+      ClauseCitation("Clause_63_f_BoxCount", [IrsSourceIds.USC_s63__f_1, IrsSourceIds.USC_s63__f_2]),
+      ClauseCitation("Clause_63_c3_AdditionalStandardDeduction", [IrsSourceIds.USC_s63__c_3, IrsSourceIds.USC_s63__c_6, IrsSourceIds.USC_s63__f_1, IrsSourceIds.USC_s63__f_2, IrsSourceIds.USC_s63__f_3, IrsSourceIds.CORPUS_irs_1040_inst_2025__exception_1_dependent_line_12a_if__b01]),
+      ClauseCitation("Clause_63_c1_StandardDeduction", [IrsSourceIds.USC_s63__c_1])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      "IRC_063_StandardDeduction",
+      [IrsSourceIds.SEC_USC_s63],
+      ClauseCitations(),
+      [
+        OutOfScopeBlock(IrsSourceIds.USC_s63__a, "General taxable income definition for itemizing taxpayers is modeled at the Form 1040 aggregation layer."),
+        OutOfScopeBlock(IrsSourceIds.USC_s63__b, "Taxable income formula for non-itemizers (AGI minus standard deduction and QBI) is modeled at the Form 1040 layer."),
+        OutOfScopeBlock(IrsSourceIds.USC_s63__d, "Definition of itemized deductions belongs to Schedule A modules (IRC §§ 163, 164, 170, 213)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s63__e_1, "Affirmative election to itemize deductions is modeled by the itemize-vs-standard comparison layer."),
+        OutOfScopeBlock(IrsSourceIds.USC_s63__e_2, "Time and manner of electing to itemize on a return is a procedural filing rule outside arithmetic verification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s63__e_3, "Change of itemizing election after filing (amended return / spousal consent) is procedural and outside single-return checking."),
+        OutOfScopeBlock(IrsSourceIds.USC_s63__f_4, "Medical visual-acuity definition of blindness (20/200 / 20-degree field) is an upstream medical fact supplied via boolean flags."),
+        OutOfScopeBlock(IrsSourceIds.USC_s63__g, "Cross-reference to IRC § 7703 for marital status determination is supplied upstream via FilingStatus.")
+      ]
+    )
+  }
 }

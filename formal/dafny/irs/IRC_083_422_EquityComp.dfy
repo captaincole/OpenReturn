@@ -9,9 +9,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_083_422_EquityComp {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // Statutory Constants (No 2025 COLA indexing in §§ 83, 422, 56(b)(3))
@@ -27,6 +29,7 @@ module IRC_083_422_EquityComp {
   const ISO_MAX_TERM_YEARS: int := 10             // usc-26-2025::sec::s422::b-3
   const ISO_TEN_PCT_MAX_TERM_YEARS: int := 5      // usc-26-2025::sec::s422::c-5
   const ISO_TEN_PCT_MIN_PRICE_PCT: int := 110     // usc-26-2025::sec::s422::c-5
+  const ISO_ANNUAL_VEST_FMV_CAP: Dollars := 100000 // usc-26-2025::sec::s422::d
 
   // =========================================================================
   // Conflict & Ambiguity Annotations (per CONFLICTS.md)
@@ -40,8 +43,8 @@ module IRC_083_422_EquityComp {
     "56B3-SAME-YEAR-DISP",
     StatuteInclusionYear,
     InstructionExerciseYear,
-    "usc-26-2025::sec::s56::b-3",
-    "irs-6251-inst-2025::sec::line-2i-exercise-of-incentive-stock-options::b02",
+    IrsSourceIds.USC_s56__b_3,
+    IrsSourceIds.CORPUS_irs_6251_inst_2025__line_2i_exercise_of_incentive_stock_options__b02,
     "Statute governs: IRC § 56(b)(3) applies § 422(c)(2) whenever the disposition and AMT inclusion occur in the same taxable year. Both readings agree identically for all vested-at-exercise ISOs and diverge only for unvested early-exercised ISOs without an AMT § 83(b) election that vest and are disposed of in a later tax year."
   )
 
@@ -98,18 +101,20 @@ module IRC_083_422_EquityComp {
     present: bool,
     transferredInTaxYear: bool,
     vestsInTaxYear: bool,                  // Transferable or free of substantial risk of forfeiture
-    disposedArmsLengthBeforeVest: bool,    // s83::a final sentence exception
+    disposedArmsLengthBeforeVest: bool,    // s83::a final sentence & Treas. Reg. § 1.83-1(b)(1)
+    amountRealizedOnPreVestSale: Dollars,  // Treas. Reg. § 1.83-1(b)(1)(i) amount realized on arm's-length pre-vest sale
     fmvAtTransfer: Dollars,                // Without regard to lapse restrictions (s83::b(1)(A))
     fmvAtVest: Dollars,                    // Without regard to lapse restrictions (s83::a(1))
     amountPaid: Dollars,                   // Amount paid for property (s83::a(2), s83::b(1)(B))
     election83bFiled: bool,                // Election made in prescribed manner (s83::b(2))
-    election83bDaysAfterTransfer: int,     // Days after transfer date (0 = transfer date)
+    election83bDaysAfterTransfer: int,     // Days after transfer date (<= 30; negative = filed prior to transfer per § 1.83-2(b))
     priorYear83bValid: bool,               // Valid § 83(b) election already made in prior year
     priorYear83bIncomeIncluded: Dollars,   // Ordinary income previously included under § 83(b)
-    forfeitedAfter83b: bool                // Property subsequently forfeited (s83::b(1))
+    forfeitedAfter83b: bool,               // Property subsequently forfeited (s83::b(1) & § 1.83-2(a))
+    amountRealizedOnForfeiture: Dollars    // Treas. Reg. § 1.83-2(a)(2) amount realized (if any) on forfeiture
   )
 
-  // § 422(b) & (c)(1)/(c)(5) Incentive Stock Option qualification facts
+  // § 422(b), (c)(1)/(c)(5), & (d) Incentive Stock Option qualification facts
   datatype IsoGrantTerms = IsoGrantTerms(
     grantedByEmployerForEmployment: bool,  // s422::b
     planStatesSharesAndEligibility: bool,  // s422::b-1
@@ -122,7 +127,9 @@ module IRC_083_422_EquityComp {
     nonTransferableExceptDeath: bool,      // s422::b-5
     ownsOver10PctVotingPower: bool,        // s422::b-6
     termsOptOutOfIso: bool,                // s422::b-cont
-    election83iMade: bool                  // s422::b-cont
+    election83iMade: bool,                 // s422::b-cont
+    priorGrantsFirstExercisableFmvInYear: Dollars, // s422::d(1)-(3): grant-date FMV of earlier-granted ISOs first exercisable in year
+    thisGrantFirstExercisableFmvInYear: Dollars    // s422::d(1)-(3): grant-date FMV of this grant first exercisable in year
   )
 
   // § 56(b)(3) / Form 6251 Line 2i — ISO exercise & AMT inclusion facts
@@ -171,14 +178,18 @@ module IRC_083_422_EquityComp {
   // =========================================================================
 
   datatype ReturnSnapshot = ReturnSnapshot(
-    // § 83(a) / § 83(b)
+    // § 83(a) / § 83(b) & Treas. Reg. §§ 1.83-1, 1.83-2
     sec83bElectionValid: bool,
     sec83OrdinaryIncome: Dollars,
     sec83TaxBasis: Dollars,
     sec83ForfeitureDeduction: Dollars,
+    sec83ForfeitureCapitalLoss: Dollars,
 
-    // § 422 ISO Qualification & Disposition Classification
+    // § 422 ISO Qualification, § 422(d) $100k Cap & Disposition Classification
     isoQualifiesUnder422b: bool,
+    iso422dQualifyingFmv: Dollars,
+    iso422dExcessNonIsoFmv: Dollars,
+    iso422dWithin100kLimit: bool,
     isoCountsAsDisposition: bool,
     isoHoldingPeriodMet: bool,
     isoEmploymentPeriodMet: bool,
@@ -202,50 +213,72 @@ module IRC_083_422_EquityComp {
   // Part A — Clause-Atomic IRC § 83(a) & § 83(b)
   // =========================================================================
 
-  // usc-26-2025::sec::s83::b — Paragraph (2): election filed not later than 30 days after transfer.
+  // usc-26-2025::sec::s83::b & cfr-26-2025::sec::s1.83-2::b:
+  // Election filed not later than 30 days after transfer (and may be filed prior to transfer).
   predicate Clause_83_b_2_IsValidElection(s: Sec83Facts) {
     s.present &&
     s.transferredInTaxYear &&
     s.election83bFiled &&
-    0 <= s.election83bDaysAfterTransfer <= SEC_83B_MAX_FILING_DAYS
+    s.election83bDaysAfterTransfer <= SEC_83B_MAX_FILING_DAYS
   }
 
-  // usc-26-2025::sec::s83::b — Paragraph (1): excess of FMV at transfer over amount paid (floored at 0).
+  // usc-26-2025::sec::s83::b & cfr-26-2025::sec::s1.83-2::a:
+  // Excess of FMV at transfer over amount paid (floored at 0).
   function Clause_83_b_1_TransferIncome(s: Sec83Facts): Dollars {
     Pos(s.fmvAtTransfer - s.amountPaid)
   }
 
-  // usc-26-2025::sec::s83::a — Final sentence: arm's-length disposition before rights vest.
+  // usc-26-2025::sec::s83::a & cfr-26-2025::sec::s1.83-1::b-1:
+  // Arm's-length sale/disposition while substantially nonvested.
   predicate Clause_83_a_ArmsLengthPreVestException(s: Sec83Facts) {
     s.disposedArmsLengthBeforeVest
   }
 
-  // usc-26-2025::sec::s83::a — General rule: excess of FMV at vest over amount paid (floored at 0).
+  // cfr-26-2025::sec::s1.83-1::b-1 & f-ex3:
+  // On an arm's-length disposition while nonvested, compensation realized is
+  // Pos(amountRealized - amountPaid), and § 83(a) thereafter ceases to apply.
+  function Clause_1_83_1_b1_ArmsLengthPreVestIncome(s: Sec83Facts): Dollars {
+    Pos(s.amountRealizedOnPreVestSale - s.amountPaid)
+  }
+
+  // usc-26-2025::sec::s83::a & cfr-26-2025::sec::s1.83-1::a-1:
+  // General rule: excess of FMV at vest over amount paid (floored at 0).
   function Clause_83_a_VestIncome(s: Sec83Facts): Dollars {
     Pos(s.fmvAtVest - s.amountPaid)
   }
 
-  // usc-26-2025::sec::s83::a & usc-26-2025::sec::s83::b — Current-year ordinary compensation income.
+  // usc-26-2025::sec::s83::a, s83::b, cfr-26-2025::sec::s1.83-1::a-1, b-1:
+  // Current-year ordinary compensation income.
   function Expected_Sec83_OrdinaryIncome(s: Sec83Facts): Dollars {
     if !s.present then 0
     else if s.priorYear83bValid then 0
     else if Clause_83_b_2_IsValidElection(s) then Clause_83_b_1_TransferIncome(s)
-    else if Clause_83_a_ArmsLengthPreVestException(s) then 0
+    else if Clause_83_a_ArmsLengthPreVestException(s) then Clause_1_83_1_b1_ArmsLengthPreVestIncome(s)
     else if s.vestsInTaxYear then Clause_83_a_VestIncome(s)
     else 0
   }
 
-  // usc-26-2025::sec::s83::a & usc-26-2025::sec::s83::b — Tax basis = amountPaid + ordinary income included.
+  // usc-26-2025::sec::s83::a, s83::b, cfr-26-2025::sec::s1.83-2::a-p2:
+  // Tax basis = amountPaid + ordinary income included.
   function Expected_Sec83_TaxBasis(s: Sec83Facts): Dollars {
     if !s.present then 0
     else if s.priorYear83bValid then s.amountPaid + Pos(s.priorYear83bIncomeIncluded)
     else s.amountPaid + Expected_Sec83_OrdinaryIncome(s)
   }
 
-  // usc-26-2025::sec::s83::b — Paragraph (1): no deduction allowed upon subsequent forfeiture after § 83(b).
+  // usc-26-2025::sec::s83::b — Paragraph (1): no deduction allowed for § 83(b) ordinary income upon forfeiture.
   function Clause_83_b_1_ForfeitureDeduction(s: Sec83Facts): Dollars {
     if s.present && (s.priorYear83bValid || Clause_83_b_2_IsValidElection(s)) && s.forfeitedAfter83b
     then 0
+    else 0
+  }
+
+  // cfr-26-2025::sec::s1.83-2::a-p2, a-1, a-2:
+  // Upon forfeiture of nonvested property after a § 83(b) election, capital loss equals
+  // Pos(amountPaid - amountRealizedOnForfeiture) (excluding any § 83(b) income included).
+  function Clause_1_83_2_a_ForfeitureCapitalLoss(s: Sec83Facts): Dollars {
+    if s.present && (s.priorYear83bValid || Clause_83_b_2_IsValidElection(s)) && s.forfeitedAfter83b
+    then Pos(s.amountPaid - s.amountRealizedOnForfeiture)
     else 0
   }
 
@@ -300,6 +333,25 @@ module IRC_083_422_EquityComp {
     Clause_422_b_5_NonTransferable(g) &&
     Clause_422_b_6_TenPctRuleSatisfied(g) &&
     Clause_422_b_cont_NoExclusion(g)
+  }
+
+  // usc-26-2025::sec::s422::d — $100,000 per-year aggregate grant-date FMV limit
+  // on ISOs first exercisable in any calendar year (applied in grant order).
+  function Clause_422_d_QualifyingIsoFmvInYear(g: IsoGrantTerms): Dollars {
+    if !Clause_422_b_IsIncentiveStockOption(g) then 0
+    else
+      var remainingRoom := Pos(ISO_ANNUAL_VEST_FMV_CAP - Pos(g.priorGrantsFirstExercisableFmvInYear));
+      Min(Pos(g.thisGrantFirstExercisableFmvInYear), remainingRoom)
+  }
+
+  // usc-26-2025::sec::s422::d — Excess grant-date FMV above $100,000 treated as nonstatutory options.
+  function Clause_422_d_ExcessNonIsoFmvInYear(g: IsoGrantTerms): Dollars {
+    if !Clause_422_b_IsIncentiveStockOption(g) then Pos(g.thisGrantFirstExercisableFmvInYear)
+    else Pos(g.thisGrantFirstExercisableFmvInYear) - Clause_422_d_QualifyingIsoFmvInYear(g)
+  }
+
+  predicate Clause_422_d_Within100kAnnualLimit(g: IsoGrantTerms) {
+    Clause_422_d_ExcessNonIsoFmvInYear(g) == 0
   }
 
   // =========================================================================
@@ -454,7 +506,11 @@ module IRC_083_422_EquityComp {
     r.sec83OrdinaryIncome == Expected_Sec83_OrdinaryIncome(f.sec83) &&
     r.sec83TaxBasis == Expected_Sec83_TaxBasis(f.sec83) &&
     r.sec83ForfeitureDeduction == Clause_83_b_1_ForfeitureDeduction(f.sec83) &&
+    r.sec83ForfeitureCapitalLoss == Clause_1_83_2_a_ForfeitureCapitalLoss(f.sec83) &&
     r.isoQualifiesUnder422b == Clause_422_b_IsIncentiveStockOption(f.isoGrant) &&
+    r.iso422dQualifyingFmv == Clause_422_d_QualifyingIsoFmvInYear(f.isoGrant) &&
+    r.iso422dExcessNonIsoFmv == Clause_422_d_ExcessNonIsoFmvInYear(f.isoGrant) &&
+    r.iso422dWithin100kLimit == Clause_422_d_Within100kAnnualLimit(f.isoGrant) &&
     r.isoCountsAsDisposition == Clause_422_c_3_CountsAsDisposition(f.isoSale) &&
     r.isoHoldingPeriodMet == Clause_422_a_1_MeetsHoldingPeriod(f.isoSale.grantDate, f.isoSale.exerciseDate, f.isoSale.saleDate) &&
     r.isoEmploymentPeriodMet == Clause_422_a_2_MeetsEmploymentPeriod(f.isoSale) &&
@@ -502,11 +558,15 @@ module IRC_083_422_EquityComp {
   ): seq<ClauseViolation>
     ensures |Check_IRC_083_422(f, r, p)| == 0 ==> ReturnObeys_IRC_083_422(f, r, p)
   {
-    CheckBoolEq("IRC § 83(b)(2)", "s83::b", "§ 83(b) election validity (within 30 days of transfer)", Clause_83_b_2_IsValidElection(f.sec83), r.sec83bElectionValid) +
+    CheckBoolEq("IRC § 83(b)(2)", "s83::b", "§ 83(b) election validity (not later than 30 days after transfer)", Clause_83_b_2_IsValidElection(f.sec83), r.sec83bElectionValid) +
     CheckEq("IRC § 83(a)/(b)", "s83::a", "§ 83 ordinary compensation income", Expected_Sec83_OrdinaryIncome(f.sec83), r.sec83OrdinaryIncome) +
     CheckEq("IRC § 83(a)/(b)", "s83::a", "§ 83 tax basis (amountPaid + ordinaryIncome)", Expected_Sec83_TaxBasis(f.sec83), r.sec83TaxBasis) +
-    CheckEq("IRC § 83(b)(1)", "s83::b", "§ 83(b) subsequent forfeiture deduction must be $0", Clause_83_b_1_ForfeitureDeduction(f.sec83), r.sec83ForfeitureDeduction) +
+    CheckEq("IRC § 83(b)(1)", "s83::b", "§ 83(b) subsequent forfeiture ordinary deduction must be $0", Clause_83_b_1_ForfeitureDeduction(f.sec83), r.sec83ForfeitureDeduction) +
+    CheckEq("Treas. Reg. § 1.83-2(a)", "s1.83-2::a", "§ 83(b) subsequent forfeiture capital loss (Pos(amountPaid - amountRealized))", Clause_1_83_2_a_ForfeitureCapitalLoss(f.sec83), r.sec83ForfeitureCapitalLoss) +
     CheckBoolEq("IRC § 422(b)", "s422::b", "ISO qualification under § 422(b)", Clause_422_b_IsIncentiveStockOption(f.isoGrant), r.isoQualifiesUnder422b) +
+    CheckEq("IRC § 422(d)", "s422::d", "ISO qualifying grant-date FMV within $100,000 annual limit", Clause_422_d_QualifyingIsoFmvInYear(f.isoGrant), r.iso422dQualifyingFmv) +
+    CheckEq("IRC § 422(d)", "s422::d", "Excess grant-date FMV above $100,000 treated as nonstatutory options", Clause_422_d_ExcessNonIsoFmvInYear(f.isoGrant), r.iso422dExcessNonIsoFmv) +
+    CheckBoolEq("IRC § 422(d)", "s422::d", "ISO tranche fully within $100,000 annual vesting cap", Clause_422_d_Within100kAnnualLimit(f.isoGrant), r.iso422dWithin100kLimit) +
     CheckBoolEq("IRC § 422(c)(3)", "s422::c-3", "Transfer counts as disposition (not Title 11 insolvency transfer)", Clause_422_c_3_CountsAsDisposition(f.isoSale), r.isoCountsAsDisposition) +
     CheckBoolEq("IRC § 422(a)(1)", "s422::a", "ISO holding period (> 2 yrs from grant & > 1 yr from exercise)", Clause_422_a_1_MeetsHoldingPeriod(f.isoSale.grantDate, f.isoSale.exerciseDate, f.isoSale.saleDate), r.isoHoldingPeriodMet) +
     CheckBoolEq("IRC § 422(a)(2)", "s422::a", "ISO employment grace period (3 mo / 1 yr disabled)", Clause_422_a_2_MeetsEmploymentPeriod(f.isoSale), r.isoEmploymentPeriodMet) +
@@ -526,12 +586,23 @@ module IRC_083_422_EquityComp {
   // Machine-Checked Z3 Theorems & Statutory Proofs
   // =========================================================================
 
-  // Theorem 1: Valid § 83(b) election strictly requires filing within 0..30 days of transfer.
+  // Theorem 1: Valid § 83(b) election requires filing <= 30 days after transfer (pre-transfer allowed per § 1.83-2(b)).
   lemma Lemma_83b_ValidRequires30Days(s: Sec83Facts)
     ensures Clause_83_b_2_IsValidElection(s) ==>
-              0 <= s.election83bDaysAfterTransfer <= 30 && s.election83bFiled && s.transferredInTaxYear
+              s.election83bDaysAfterTransfer <= 30 && s.election83bFiled && s.transferredInTaxYear
     ensures s.election83bDaysAfterTransfer > 30 ==> !Clause_83_b_2_IsValidElection(s)
-    ensures s.election83bDaysAfterTransfer < 0 ==> !Clause_83_b_2_IsValidElection(s)
+  {}
+
+  // Theorem 1b: Treas. Reg. § 1.83-1(b)(1) Example 3 & § 1.83-2(a) forfeiture loss + § 422(d) $100k cap.
+  lemma Lemma_Reg83_And_422d_Accuracy(g: IsoGrantTerms)
+    ensures 0 <= Clause_422_d_QualifyingIsoFmvInYear(g) <= ISO_ANNUAL_VEST_FMV_CAP
+    ensures Clause_422_d_QualifyingIsoFmvInYear(g) + Clause_422_d_ExcessNonIsoFmvInYear(g)
+              == Pos(g.thisGrantFirstExercisableFmvInYear)
+    ensures var ex3 := Sec83Facts(true, true, false, true, 12000, 10000, 20000, 1000, false, 0, false, 0, false, 0);
+            Expected_Sec83_OrdinaryIncome(ex3) == 11000
+    ensures var forf := Sec83Facts(true, false, false, false, 0, 10000, 10000, 3000, false, 0, true, 7000, true, 500);
+            Clause_83_b_1_ForfeitureDeduction(forf) == 0 &&
+            Clause_1_83_2_a_ForfeitureCapitalLoss(forf) == 2500
   {}
 
   // Theorem 2: § 83 ordinary income is always non-negative, and tax basis is Max(amountPaid, fmv)
@@ -609,7 +680,7 @@ module IRC_083_422_EquityComp {
       Clause_56_b_3_AmtLine2iAdjustment(g, e, Policy(StatuteInclusionYear)) !=
       Clause_56_b_3_AmtLine2iAdjustment(g, e, Policy(InstructionExerciseYear))
   {
-    var g := IsoGrantTerms(true, true, true, true, 10, 10, 10, false, true, false, false, false);
+    var g := IsoGrantTerms(true, true, true, true, 10, 10, 10, false, true, false, false, false, 0, 1000);
     var e := IsoExerciseFacts(true, 1000, 1000, 2500, true, true, false, 0, false, false, true);
     assert Clause_422_b_IsIncentiveStockOption(g);
     assert Clause_56_b_3_AmtLine2iAdjustment(g, e, Policy(StatuteInclusionYear)) == 0;
@@ -627,10 +698,10 @@ module IRC_083_422_EquityComp {
 
   // Theorem 11: Official 2025 Form 6251 Line 2i & Line 2k example verification (b02–b05).
   lemma Lemma_IRS_Form6251_Examples()
-    ensures var g := IsoGrantTerms(true, true, true, true, 10, 10, 10, false, true, false, false, false);
+    ensures var g := IsoGrantTerms(true, true, true, true, 10, 10, 10, false, true, false, false, false, 0, 1000);
             var e := IsoExerciseFacts(true, 1000, 2500, 2500, false, true, false, 0, false, false, false);
             Clause_56_b_3_AmtLine2iAdjustment(g, e, DEFAULT_POLICY) == 1500
-    ensures var g := IsoGrantTerms(true, true, true, true, 10, 100, 100, false, true, false, false, false);
+    ensures var g := IsoGrantTerms(true, true, true, true, 10, 100, 100, false, true, false, false, false, 0, 10000);
             var lot1 := IsoDispositionFacts(
               true, TaxDate(2023, 1, 3), TaxDate(2024, 3, 13), TaxDate(2025, 1, 18),
               false, true, false, 0, true, false, false,
@@ -654,4 +725,201 @@ module IRC_083_422_EquityComp {
             Expected_IsoDisp_AmtCapitalGain(g, lot2, DEFAULT_POLICY) == -40000 &&
             Expected_IsoDisp_Line2kPreCapDiff(g, lot2, DEFAULT_POLICY) == -90000
   {}
+
+  // =========================================================================
+  // Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_83_b_2_IsValidElection", [IrsSourceIds.USC_s83__b, IrsSourceIds.CFR_s1_83_2__b]),
+      ClauseCitation("Clause_83_b_1_TransferIncome", [IrsSourceIds.USC_s83__b, IrsSourceIds.CFR_s1_83_2__a, IrsSourceIds.CFR_s1_83_2__a_p2]),
+      ClauseCitation("Clause_83_a_ArmsLengthPreVestException", [IrsSourceIds.USC_s83__a, IrsSourceIds.CFR_s1_83_1__b_1]),
+      ClauseCitation("Clause_1_83_1_b1_ArmsLengthPreVestIncome", [IrsSourceIds.USC_s83__a, IrsSourceIds.CFR_s1_83_1__b_1, IrsSourceIds.CFR_s1_83_1__f_ex3]),
+      ClauseCitation("Clause_83_a_VestIncome", [IrsSourceIds.USC_s83__a, IrsSourceIds.CFR_s1_83_1__a_1, IrsSourceIds.CFR_s1_83_1__a_1_i, IrsSourceIds.CFR_s1_83_1__a_1_ii, IrsSourceIds.CFR_s1_83_1__f_ex1, IrsSourceIds.CFR_s1_83_1__f_ex2]),
+      ClauseCitation("Clause_83_b_1_ForfeitureDeduction", [IrsSourceIds.USC_s83__b]),
+      ClauseCitation("Clause_1_83_2_a_ForfeitureCapitalLoss", [IrsSourceIds.CFR_s1_83_2__a_p2, IrsSourceIds.CFR_s1_83_2__a_1, IrsSourceIds.CFR_s1_83_2__a_2]),
+      ClauseCitation("Clause_422_b_1_PlanApproved", [IrsSourceIds.USC_s422__b_1]),
+      ClauseCitation("Clause_422_b_2_GrantedWithin10Years", [IrsSourceIds.USC_s422__b_2]),
+      ClauseCitation("Clause_422_b_3_MaxTerm", [IrsSourceIds.USC_s422__b_3]),
+      ClauseCitation("Clause_422_b_4_PriceAtLeastFmv", [IrsSourceIds.USC_s422__b_4, IrsSourceIds.USC_s422__c_1, IrsSourceIds.USC_s422__c_7]),
+      ClauseCitation("Clause_422_b_5_NonTransferable", [IrsSourceIds.USC_s422__b_5]),
+      ClauseCitation("Clause_422_b_6_TenPctRuleSatisfied", [IrsSourceIds.USC_s422__b_6, IrsSourceIds.USC_s422__c_5]),
+      ClauseCitation("Clause_422_b_cont_NoExclusion", [IrsSourceIds.USC_s422__b_cont]),
+      ClauseCitation("Clause_422_b_IsIncentiveStockOption", [IrsSourceIds.USC_s422__b]),
+      ClauseCitation("Clause_422_d_QualifyingIsoFmvInYear", [IrsSourceIds.USC_s422__d]),
+      ClauseCitation("Clause_422_d_ExcessNonIsoFmvInYear", [IrsSourceIds.USC_s422__d]),
+      ClauseCitation("Clause_422_d_Within100kAnnualLimit", [IrsSourceIds.USC_s422__d]),
+      ClauseCitation("Clause_422_c_3_CountsAsDisposition", [IrsSourceIds.USC_s422__c_3]),
+      ClauseCitation("Clause_422_a_1_MeetsHoldingPeriod", [IrsSourceIds.USC_s422__a]),
+      ClauseCitation("Clause_422_a_2_MeetsEmploymentPeriod", [IrsSourceIds.USC_s422__a, IrsSourceIds.USC_s422__c_6]),
+      ClauseCitation("Clause_422_a_IsQualifyingDisposition", [IrsSourceIds.USC_s422__a]),
+      ClauseCitation("Clause_56_b_3_ValidAmt83bElection", [IrsSourceIds.USC_s56__b_3, IrsSourceIds.CORPUS_irs_6251_inst_2025__line_2i_exercise_of_incentive_stock_options__b01]),
+      ClauseCitation("Clause_56_b_3_SameYearDispositionApplies", [IrsSourceIds.USC_s56__b_3, IrsSourceIds.CORPUS_irs_6251_inst_2025__line_2i_exercise_of_incentive_stock_options__b02]),
+      ClauseCitation("Clause_56_b_3_AmtLine2iAdjustment", [IrsSourceIds.USC_s56__b_3, IrsSourceIds.CORPUS_irs_6251_inst_2025__line_2i_exercise_of_incentive_stock_options__b01]),
+      ClauseCitation("Clause_56_b_3_AmtBasisAfterExercise", [IrsSourceIds.USC_s56__b_3, IrsSourceIds.CORPUS_irs_6251_inst_2025__line_2i_exercise_of_incentive_stock_options__b02]),
+      ClauseCitation("Clause_56_b_3_EffectivePriorAmtSpread", [IrsSourceIds.USC_s56__b_3]),
+      ClauseCitation("Clause_422_c_2_UncappedOrdinaryIncome", [IrsSourceIds.USC_s422__c_2]),
+      ClauseCitation("Clause_422_c_2_DisqOrdinaryIncome", [IrsSourceIds.USC_s422__c_2, IrsSourceIds.CORPUS_irs_6251_inst_2025__line_2k_disposition_of_property__b03, IrsSourceIds.CORPUS_irs_6251_inst_2025__line_2k_disposition_of_property__b04])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      "IRC_083_422_EquityComp",
+      [
+        IrsSourceIds.SEC_USC_s83,
+        IrsSourceIds.SEC_USC_s422,
+        IrsSourceIds.SEC_USC_s56,
+        IrsSourceIds.SEC_CFR_s1_83_1,
+        IrsSourceIds.SEC_CFR_s1_83_2,
+        IrsSourceIds.SEC_CFR_s1_83_3,
+        IrsSourceIds.SEC_CFR_s1_83_7
+      ],
+      ClauseCitations(),
+      [
+        // IRC § 83 out-of-scope blocks
+        OutOfScopeBlock(IrsSourceIds.USC_s83__c, "Definitions of substantial risk of forfeiture, transferability, and § 16(b) insider-trading deferrals are upstream vesting facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__d_1, "Nonlapse restriction formula-price valuation rules are applied upstream when determining FMV."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__d_2, "Noncompensatory vs compensatory cancellation of nonlapse restrictions is outside standard RSU/ISO scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__e, "Section 83 applicability carve-outs (§ 421 ISOs, qualified trusts, non-RAFMV options) route transactions to their respective sub-parts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__f, "Holding period start-date determination for capital gains is modeled upstream in Schedule D."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__g, "Tax-free corporate reorganization exchanges of restricted property (§§ 354/355/356/1036) are outside individual equity-comp scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__h, "Employer compensation deduction timing applies to the corporate payor, not the individual taxpayer."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_1, "Section 83(i) qualified equity grant 5-year deferral election is outside individual core scope (flag bars ISO treatment)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_1_A, "Section 83(i)(1)(A) inclusion timing applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_1_B, "Section 83(i)(1)(B) earliest-event year triggers apply only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_2_A, "Qualified stock definition applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_2_B, "Cash-out / sell-to-employer limitation applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_2_C, "Eligible corporation heading applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_2_C_i, "80% broad-based grant requirement applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_2_C_ii, "Same rights and privileges test applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_2_C_iii, "Excluded part-time employee definition applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_2_C_iv, "Pre-2018 transitional rule applies only to historical § 83(i) plans."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_3, "Qualified/excluded employee heading applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_3_A, "Qualified employee definition applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_3_B, "1%-owner / CEO / CFO / top-4 officer exclusion applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_4_A, "30-day election deadline for § 83(i) applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_4_B, "Limitations barring § 83(i) when § 83(b) made or stock traded apply only to out-of-scope § 83(i)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_4_C_i, "Deferral stock redemption definition applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_4_C_ii, "Individual deferral stock exclusion applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_4_C_iii, "Purchase of all outstanding deferral stock exception applies only to out-of-scope § 83(i)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_4_C_iv, "Corporate reporting of deferral stock applies only to out-of-scope § 83(i)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_5, "Controlled-group aggregation applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_6, "Employer notice requirement applies only to out-of-scope § 83(i) deferral elections."),
+        OutOfScopeBlock(IrsSourceIds.USC_s83__i_7, "Statutory rule that § 83(b) does not apply to RSUs is an upstream grant classification fact."),
+        // IRC § 422 remaining block
+        OutOfScopeBlock(IrsSourceIds.USC_s422__c_4, "Permissible option plan provisions (stock-swap payment, cash bonuses) are upstream plan-design facts."),
+        // IRC § 56 blocks outside § 56(b)(3) ISO AMT adjustment (handled in IRC_055_AMT / IRC_179 / etc.)
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a, "General AMT adjustments heading; non-ISO AMT adjustments are modeled in IRC_055_AMT."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_1_A, "AMT depreciation adjustment (Form 6251 line 2l) is outside equity-compensation module scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_1_B, "AMT depreciation exceptions (§ 168(f)) are outside equity-compensation module scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_1_C, "Pre-1987 transitional AMT depreciation rules are outside equity-compensation module scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_1_D, "Public utility normalization rules are outside individual equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_2, "Mining exploration and development cost AMT adjustments are outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_3, "Long-term contract percentage-of-completion AMT adjustments are outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_4, "Alternative tax net operating loss deduction (ATNOLD) is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_5, "Certified pollution control facility AMT amortization is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_6, "AMT adjusted basis for depreciable/mining assets is outside ISO equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__a_7, "Alcohol fuel credit § 87 exclusion for AMT is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b, "Individual AMT adjustments heading; non-ISO individual AMT adjustments belong to IRC_055_AMT."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b_1_A, "AMT disallowance of state/local taxes and miscellaneous deductions is modeled in IRC_055_AMT."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b_1_B, "AMT qualified housing interest adjustment is modeled in IRC_055_AMT / Form 6251."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b_1_C, "AMT state tax refund recovery exclusion is modeled in IRC_055_AMT."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b_1_D, "AMT disallowance of standard deduction and personal exemptions is modeled in IRC_055_AMT."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b_1_E, "Inapplicability of § 68 itemized phaseout for AMT is modeled in IRC_055_AMT."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b_2_A, "Circulation and R&E expenditure AMT amortization is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b_2_B, "Loss allowance on R&E/circulation property for AMT is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b_2_C, "Material-participation R&E exception for AMT is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__c, "Repealed corporate ACE adjustment (TCJA Pub. L. 115-97) has no operative Tax Year 2025 rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__d_1, "ATNOLD definition heading is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__d_1_A, "ATNOLD 90% limitation formula is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__d_1_B, "ATNOLD adjustment rules are outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__d_2, "Post-1986 ATNOLD carryover computation is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__e, "Qualified housing interest definition heading is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__e_1, "Qualified housing interest acquisition/refinance definition is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__e_2, "Qualified dwelling definition is outside equity-compensation scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s56__e_3, "Pre-1982 qualified housing indebtedness grandfather rule is outside equity-compensation scope."),
+        // Treas. Reg. § 1.83-1 remaining blocks
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_1__a_2, "Split-dollar and life insurance protection cost rules under § 61/§ 1.61-22 are outside equity-comp scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_1__a_3, "Cross-references to employer deduction (§ 1.83-6) and nonexempt trusts (§ 402(b)) are outside individual scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_1__b_2, "Ordinary gain/loss on forfeiture of nonvested property without § 83(b) election is outside this module's snapshot."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_1__b_3, "Substituted nonvested property exchange deferral is outside single-grant equity-comp scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_1__c, "Non-arm's-length disposition of nonvested property (gift/family transfer) is outside core equity-comp scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_1__c_p2, "Illustrative example of non-arm's-length spousal transfer applies only to out-of-scope § 1.83-1(c)."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_1__d, "Income in respect of a decedent (§ 691) upon death while nonvested is outside living-taxpayer scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_1__e, "Forfeiture after substantial vesting pursuant to a lapse restriction is outside core equity-comp scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_1__f, "Introductory heading for § 1.83-1(f) examples (Examples 1-3 are cited directly above)."),
+        // Treas. Reg. § 1.83-2 procedural blocks
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_2__c, "Manner of filing written § 83(b) statement with IRS office is procedural, captured via election83bFiled."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_2__d, "Submitting copy of § 83(b) statement to employer is procedural, outside return arithmetic."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_2__e, "Required statement contents (name, TIN, description, FMV) are procedural compliance facts."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_2__f, "Commissioner consent for revocation upon mistake of fact within 60 days is procedural."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_2__g, "Post-2016 effective date removing return-attachment requirement for § 83(b) is procedural."),
+        // Treas. Reg. § 1.83-3 definitional blocks (evaluated upstream into Sec83Facts booleans)
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_1, "Definition of property transfer (beneficial ownership) is an upstream factual predicate (transferredInTaxYear)."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_2, "Option grant not treated as transfer of underlying property is an upstream classification rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_3, "Mandatory return-upon-termination transfer test is an upstream factual classification."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_4, "Nonrecourse note similarity-to-option test is an upstream factual classification."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_5, "Surrender-price vs FMV transfer indicator is an upstream factual classification."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_6, "Risk-of-loss transfer indicator is an upstream factual classification."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_7, "Introductory heading for § 1.83-3(a)(7) transfer examples."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_7_ex1, "Illustrative transfer example 1 is an upstream factual classification guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_7_ex2, "Illustrative nonrecourse note example 2 is an upstream factual classification guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_7_ex3, "Illustrative mandatory-return example 3 is an upstream factual classification guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_7_ex4, "Illustrative buyback example 4 is an upstream factual classification guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__a_7_ex5, "Illustrative below-FMV repurchase example 5 is an upstream factual classification guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__b, "Definition of substantially vested vs nonvested is supplied upstream via vestsInTaxYear."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_1, "Substantial risk of forfeiture definition is an upstream vesting fact."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_1_p2, "Nonlapse restriction not constituting SRF is an upstream vesting classification."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_2, "Illustrations of service/performance SRF conditions are upstream factual guides."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_2_p2, "Noncompete covenant SRF facts-and-circumstances test is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_3, "Controlling-shareholder SRF enforcement test is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_3_p2, "Illustration of controlling-shareholder SRF enforcement is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4, "Introductory heading for § 1.83-3(c)(4) SRF examples."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex1, "Illustrative 2-year service SRF example 1 is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex2, "Illustrative IPO-condition SRF example 2 is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex3, "Illustrative graded-vesting SRF example 3 is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex4, "Illustrative graded-vesting schedule example 4 is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex4_p2, "Table for graded-vesting example 4 is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex5, "Illustrative noncompete SRF example 5 is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex6, "Illustrative underwriter lock-up example 6 is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex6_p2, "Conclusion of lock-up example 6 (no SRF) is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex7, "Illustrative Rule 10b-5 blackout example 7 is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__c_4_ex7_p2, "Conclusion of Rule 10b-5 example 7 (no SRF) is an upstream factual guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__d, "Transferability of property definition is supplied upstream via vestsInTaxYear."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__e, "Definition of property (excluding unfunded unsecured promises / RSUs prior to settlement) is upstream."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__e_p2, "Life insurance contract cash surrender value property rule is outside equity-comp scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__f, "In-connection-with-performance-of-services definition is an upstream factual predicate."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__g, "Definition of amount paid (money or property) is supplied upstream via amountPaid."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__h, "Nonlapse restriction definition is applied upstream in FMV determination."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__i, "Lapse restriction definition (ignored in FMV) is applied upstream in FMV determination."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__j_1, "Section 16(b) insider short-swing profit SRF deferral rule is reflected upstream in vestsInTaxYear."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__j_2, "Introductory heading for § 1.83-3(j)(2) § 16(b) examples."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__j_2_ex1, "Illustrative § 16(b) example 1 is an upstream vesting timing guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__j_2_ex1_p2, "Computation of § 16(b) example 1 is an upstream vesting timing guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__j_2_ex2, "Illustrative non-insider example 2 is an upstream vesting timing guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__j_2_ex3, "Illustrative § 16(b) example 3 is an upstream vesting timing guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__j_2_ex4, "Illustrative NSO exercise § 16(b) example 4 is an upstream vesting timing guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__j_2_ex4_p2, "Expiration analysis in § 16(b) example 4 is an upstream vesting timing guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__j_2_ex4_p3, "Non-exempt purchase analysis in § 16(b) example 4 is an upstream vesting timing guide."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__k, "Historical Pooling-of-Interests accounting restriction rule is obsolete and outside scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_3__l, "January 1, 2013 effective date of § 1.83-3 amendments is a transitional date rule."),
+        // Treas. Reg. § 1.83-7 NSO blocks (standard NSOs without readily ascertainable FMV at grant route through § 83(a)/(b) at exercise)
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__a, "Nonstatutory option grant-vs-exercise routing; exercised NSOs are modeled via Sec83Facts."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__a_1, "Related-person family attribution for non-arm's-length NSO transfer is outside core scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__a_2, "Common-control business attribution for NSO transfer is outside core scope."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__a_p2, "Exercise and arm's-length disposition of NSOs route directly through Sec83Facts (§ 83(a)/(b))."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__b_1, "Actively traded option readily ascertainable FMV test is an upstream grant-time valuation fact."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__b_2, "Non-actively-traded option four-part readily ascertainable FMV test is an upstream valuation fact."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__b_3, "Option privilege valuation concept is an upstream grant-time valuation fact."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__b_3_p2, "Option privilege fair market value factors are upstream grant-time valuation facts."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__b_3_i, "Underlying property ascertainability factor applies only to grant-time NSO valuation."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__b_3_ii, "Underlying property volatility factor applies only to grant-time NSO valuation."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__b_3_iii, "Option exercise period length factor applies only to grant-time NSO valuation."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__c, "Reserved regulatory paragraph with no operative Tax Year 2025 rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__d, "July 2, 2003 applicability date of § 1.83-7 is a historical effective-date rule.")
+      ]
+    )
+  }
 }

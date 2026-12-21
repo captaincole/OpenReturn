@@ -35,9 +35,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_163h3_MortgageInterest {
   import opened TaxCore
+  import IrsSourceIds
 
   // --- Statutory Dollar Constants (TY 2025; not indexed for inflation) ---
 
@@ -66,15 +68,15 @@ module IRC_163h3_MortgageInterest {
     id := "163H3-MIP-EFFDATE-2025",
     chosen := MipDisallowedTY2025,
     rejected := MipAllowedPerSnapshot,
-    chosenSource := "irs-1040sa-face-2025::sec::face-page-1::b02",
-    rejectedSource := "usc-26-2025::sec::s163::h-3-F-i-III",
+    chosenSource := IrsSourceIds.CORPUS_irs_1040sa_face_2025__face_page_1__b02,
+    rejectedSource := IrsSourceIds.USC_s163__h_3_F_i_III,
     reason := "Effective-date amendment lag in federal.db snapshot: the 2025 Schedule A face keeps line 8d 'Reserved for future use' and the 2025 Schedule A instructions (what-s-new, line-8) omit mortgage insurance premiums entirely. TY 2025 checks enforce $0 MIP while preserving the (E)(ii) phaseout formula for the alternate reading."
   )
 
   const REFI_CROSSREF_OVERRIDE: RuleOverride := RuleOverride(
     id := "163H3-F2-SCRIVENER",
-    baseSource := "usc-26-2025::sec::s163::h-3-F-ii",
-    overrideSource := "usc-26-2025::sec::s163::h-3-F-i-IV",
+    baseSource := IrsSourceIds.USC_s163__h_3_F_ii,
+    overrideSource := IrsSourceIds.USC_s163__h_3_F_i_IV,
     whenDesc := "Any refinancing of grandfathered pre-December 16, 2017 acquisition indebtedness (within original principal and term limits).",
     reason := "Scrivener's error: after insertion of new subclause (i)(III) (mortgage insurance premiums), § 163(h)(3)(F)(ii)(I) still cross-references 'clause (i)(III)' instead of renumbered 'clause (i)(IV)' (the December 15, 2017 grandfathering rule). Refinancing date retention governs (i)(IV)."
   )
@@ -206,12 +208,13 @@ module IRC_163h3_MortgageInterest {
     Pos(Clause_163h3Bii_OldAcquisitionCap(f.filingStatus) - f.preOct1987Balance)
   }
 
-  // `usc-26-2025::sec::s163::h-3-F-i-IV` (plus `h-3-F-i-V` binding contract & `h-3-F-ii` refis):
   // Grandfathered pre-December 16, 2017 acquisition debt is subject to the
   // $1,000,000 ($500,000 MFS) cap as reduced by pre-October 13, 1987 debt.
+  // Governed by REFI_CROSSREF_OVERRIDE (§ 163(h)(3)(F)(ii) refinancing date rule applies to (i)(IV)).
   function Clause_163h3FiIV_EligibleGrandfatheredDebt(f: Facts): Dollars
     requires ValidFacts(f)
   {
+    var _ := REFI_CROSSREF_OVERRIDE;
     Min(f.grandfatheredBalance, Clause_163h3Dii_RemainingOldCap(f))
   }
 
@@ -414,6 +417,194 @@ module IRC_163h3_MortgageInterest {
     (if !Clause_1040SA_Line8_BoxRequired(f) || r.line8BoxChecked then [] else
       [ClauseViolation("IRC § 163(h)(3)", "SchA-8-box",
         "Schedule A Line 8 box must be checked when non-qualifying home mortgage proceeds exist", 1, 0)])
+  }
+
+  // --- Statutory Subdivision Coverage & Citation Manifest ---
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      TaxCore.ClauseCitation("Clause_163h1_PersonalInterestApplies", [
+        IrsSourceIds.USC_s163__h_1
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3Bii_OldAcquisitionCap", [
+        IrsSourceIds.USC_s163__h_3_B
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3FiII_NewAcquisitionCap", [
+        IrsSourceIds.USC_s163__h_3_F_i_II
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3Di_PreOct1987EligibleDebt", [
+        IrsSourceIds.USC_s163__h_3_D_i
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3Dii_RemainingOldCap", [
+        IrsSourceIds.USC_s163__h_3_D_ii
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3FiIV_EligibleGrandfatheredDebt", [
+        IrsSourceIds.USC_s163__h_3_F_i_IV,
+        IrsSourceIds.USC_s163__h_3_F_i_V,
+        IrsSourceIds.USC_s163__h_3_F_ii
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3FiIV_RemainingNewCap", [
+        IrsSourceIds.USC_s163__h_3_F_i_IV
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3FiII_EligiblePostDec2017Debt", [
+        IrsSourceIds.USC_s163__h_3_F_i_II,
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_8__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3_AvgTotalAcquisitionDebt", [
+        IrsSourceIds.USC_s163__h_3_A
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3_CombinedDebtLimit", [
+        IrsSourceIds.USC_s163__h_3_F_i_IV,
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_8__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3_TotalEligibleDebt", [
+        IrsSourceIds.USC_s163__h_3_B,
+        IrsSourceIds.USC_s163__h_3_D_i,
+        IrsSourceIds.USC_s163__h_3_F_i_II,
+        IrsSourceIds.USC_s163__h_3_F_i_IV
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3_DeductibleAcquisitionInterest", [
+        IrsSourceIds.USC_s163__h_3_A,
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_8__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3_DisallowedAcquisitionInterest", [
+        IrsSourceIds.USC_s163__h_3_F_i_II,
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_8__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3FiI_DisallowedHomeEquityInterest", [
+        IrsSourceIds.USC_s163__h_3_F_i_I,
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_8__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3Eii_MipPhaseoutStart", [
+        IrsSourceIds.USC_s163__h_3_E
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3Eii_MipPhaseoutStep", [
+        IrsSourceIds.USC_s163__h_3_E
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3Eii_MipAllowance", [
+        IrsSourceIds.USC_s163__h_3_E
+      ]),
+      TaxCore.ClauseCitation("Clause_163h3E_DeductibleMip", [
+        IrsSourceIds.USC_s163__h_3_F_i_III,
+        IrsSourceIds.CORPUS_irs_1040sa_face_2025__face_page_1__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_1040SA_Line8a_Amount", [
+        IrsSourceIds.USC_s163__g,
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_8a__b01,
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_8a__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_1040SA_Line8_BoxRequired", [
+        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_8__b01
+      ])
+    ]
+  }
+
+  function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+    [
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__a, "General interest deduction allowance under § 163(a) is upstream; this module models the § 163(h)(3) mortgage cap."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__b_1, "Unstated carrying charges on installment purchases under § 163(b) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__b_2, "Unstated carrying charges on installment purchases under § 163(b) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__c, "Redeemable ground rents under § 163(c) are determined upstream before Schedule A line 8a."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__d_1, "Investment interest limitation under § 163(d) is formally modeled in IRC_163d_InvestmentInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__d_2, "Investment interest limitation under § 163(d) is formally modeled in IRC_163d_InvestmentInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__d_3, "Investment interest limitation under § 163(d) is formally modeled in IRC_163d_InvestmentInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__d_4, "Investment interest limitation under § 163(d) is formally modeled in IRC_163d_InvestmentInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__d_4_A, "Investment interest limitation under § 163(d) is formally modeled in IRC_163d_InvestmentInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__d_4_B, "Investment interest limitation under § 163(d) is formally modeled in IRC_163d_InvestmentInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__d_4_C, "Investment interest limitation under § 163(d) is formally modeled in IRC_163d_InvestmentInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__d_4_D, "Investment interest limitation under § 163(d) is formally modeled in IRC_163d_InvestmentInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__d_5, "Investment interest limitation under § 163(d) is formally modeled in IRC_163d_InvestmentInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_1, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_2, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_3_A, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_3_B, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_3_C, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_4, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_A, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_B, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_C, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_D, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_E, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_F_i, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_F_ii, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_F_iii, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_G, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_6, "Original issue discount (OID) deduction rules under § 163(e) are outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__f_1, "Registration-required obligation interest denial under § 163(f) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__f_2, "Registration-required obligation interest denial under § 163(f) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__f_3, "Registration-required obligation interest denial under § 163(f) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_2, "Categories of non-personal interest (trade/business, investment, passive, estate) under § 163(h)(2) are classified upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3, "IRC § 163(h-3) is outside Schedule A line 8a qualified residence interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_C, "Home equity indebtedness $100k definition under § 163(h)(3)(C) is suspended for TY 2025 by § 163(h)(3)(F)(i)(I)."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_D_iii, "Pre-October 13, 1987 debt refinancing and term-limit qualification under § 163(h)(3)(D)(iii)-(iv) is an upstream fact."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_D_iv, "Pre-October 13, 1987 debt refinancing and term-limit qualification under § 163(h)(3)(D)(iii)-(iv) is an upstream fact."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_i, "IRC § 163(h-3-F-i) is outside Schedule A line 8a qualified residence interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_iii, "Post-2025 / special transitional rules under § 163(h)(3)(F) are outside TY 2025 Schedule A line 8a scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_A, "Qualified residence definitions (2-home limit, estates, coop housing, car loan interest) under § 163(h)(4) are upstream or in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_B, "Qualified residence definitions (2-home limit, estates, coop housing, car loan interest) under § 163(h)(4) are upstream or in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_C, "Qualified residence definitions (2-home limit, estates, coop housing, car loan interest) under § 163(h)(4) are upstream or in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_D, "Qualified residence definitions (2-home limit, estates, coop housing, car loan interest) under § 163(h)(4) are upstream or in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_E, "Qualified residence definitions (2-home limit, estates, coop housing, car loan interest) under § 163(h)(4) are upstream or in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5, "Cross-reference for qualified passenger vehicle loan interest under § 163(h)(5) is modeled in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_A, "Cross-reference for qualified passenger vehicle loan interest under § 163(h)(5) is modeled in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_B, "Cross-reference for qualified passenger vehicle loan interest under § 163(h)(5) is modeled in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_C, "Cross-reference for qualified passenger vehicle loan interest under § 163(h)(5) is modeled in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_D, "Cross-reference for qualified passenger vehicle loan interest under § 163(h)(5) is modeled in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_E, "Cross-reference for qualified passenger vehicle loan interest under § 163(h)(5) is modeled in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_F, "Cross-reference for qualified passenger vehicle loan interest under § 163(h)(5) is modeled in IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_1, "Corporate AHYDO interest rules under § 163(i) are outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_2, "Corporate AHYDO interest rules under § 163(i) are outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_3, "Corporate AHYDO interest rules under § 163(i) are outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_4, "Corporate AHYDO interest rules under § 163(i) are outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_5, "Corporate AHYDO interest rules under § 163(i) are outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_1, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_10_A, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_10_B, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_10_C, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_10_D, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_11, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_12_A_i, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_12_A_ii, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_12_A_iii, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_12_B, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_13, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_2, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_3, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_A, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_B_cont, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_B_i, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_B_ii, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_B_iii, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_C, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_D, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_5, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_6, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_7, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_7_A, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_7_B, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_7_C, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_8, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_9, "Business interest limitation (Form 8990) under § 163(j) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__k, "Estate tax installment payment interest denial (§ 6166) under § 163(k) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_1, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_2, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_3, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_4, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_5, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_6, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_7, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__m, "Interest denial on nondisclosed reportable transactions under § 163(m) is outside Schedule A mortgage interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__n, "Statutory cross-references under § 163(n) contain no independent Schedule A line 8a computational rules.")
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    TaxCore.ModuleCoverage(
+      moduleName := "IRC_163h3_MortgageInterest",
+      coveredSections := [IrsSourceIds.SEC_USC_s163],
+      clauseCitations := ClauseCitations(),
+      outOfScope := OutOfScopeSubdivisions()
+    )
   }
 
   // --- Machine-Checked Z3 Theorems ---

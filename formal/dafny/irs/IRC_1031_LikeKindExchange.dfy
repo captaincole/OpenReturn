@@ -12,9 +12,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_1031_LikeKindExchange {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // In-code Statutory Override / Ambiguity Records (CONFLICTS.md)
@@ -22,16 +24,16 @@ module IRC_1031_LikeKindExchange {
 
   const RECAPTURE_OVERRIDES_BOOT_CAP: RuleOverride := RuleOverride(
     "1031-RECAPTURE-BOOT-CAP",
-    "usc-26-2025::sec::s1031::b",
-    "irs-8824-inst-2025::sec::line-21::b01;irs-8824-inst-2025::sec::line-24::b03",
+    IrsSourceIds.USC_s1031__b,
+    IrsSourceIds.CORPUS_irs_8824_inst_2025__line_21__b01 + ";" + IrsSourceIds.CORPUS_irs_8824_inst_2025__line_24__b03,
     "Line 21 ordinary income recapture under § 1245(b)(4) / § 1250(d)(4) exceeds Line 20 boot-limited gain",
     "Literal § 1031(b) caps recognized gain at boot (money + other property received), whereas Form 8824 line 23 = line 21 + line 22 allows § 1245(b)(4) recapture to exceed boot when § 1245 real property is exchanged for non-§ 1245 like-kind real property (Taylor alternative example: $40,000 boot, $50,000 recapture and recognized gain)."
   )
 
   const EXCHANGE_EXPENSES_ORDER: RuleOverride := RuleOverride(
     "1031-EXCHANGE-EXPENSES-OFFSET",
-    "usc-26-2025::sec::s1031::b",
-    "irs-8824-face-2025::sec::face-part-iii::b01;irs-8824-inst-2025::sec::lines-15-and-15a::b01;irs-8824-inst-2025::sec::line-18::b01",
+    IrsSourceIds.USC_s1031__b,
+    IrsSourceIds.CORPUS_irs_8824_face_2025__face_part_iii__b01 + ";" + IrsSourceIds.CORPUS_irs_8824_inst_2025__lines_15_and_15a__b01 + ";" + IrsSourceIds.CORPUS_irs_8824_inst_2025__line_18__b01,
     "Taxpayer incurs exchange expenses (exchangeExpenses > 0)",
     "IRC § 1031(b) does not specify offsetting exchange expenses against boot received; Form 8824 reduces line 15 boot (not below zero) by exchange expenses first, and adds any unused remainder to line 18 basis."
   )
@@ -220,11 +222,12 @@ module IRC_1031_LikeKindExchange {
     !f.isDeferredExchange || f.daysToReceive <= f.daysToReturnDueDateWithExt
   }
 
-  // usc-26-2025::sec::s1031::a-3 (combined timing predicate)
+  // usc-26-2025::sec::s1031::a-3 (combined timing predicate using 45-day ID and Min(180, due date) receipt deadline)
   predicate Clause_1031_a_3_TimingRequirementsMet(f: Facts) {
     Clause_1031_a_3_A_IdentifiedWithin45Days(f) &&
     Clause_1031_a_3_B_i_Within180Days(f) &&
-    Clause_1031_a_3_B_ii_WithinReturnDueDate(f)
+    Clause_1031_a_3_B_ii_WithinReturnDueDate(f) &&
+    (!f.isDeferredExchange || f.daysToReceive <= Clause_1031_a_3_B_ReceiptDeadlineDays(f))
   }
 
   // usc-26-2025::sec::s1031::f-4
@@ -520,8 +523,8 @@ module IRC_1031_LikeKindExchange {
       r.line14OtherGivenUpGainLoss
     ) +
     CheckDollars(
-      "Clause_8824_L15_NetBootReceived",
-      "Form 8824 line 15 (net boot received, floored at 0) mismatch",
+      "Clause_8824_L15_NetBootReceived:" + EXCHANGE_EXPENSES_ORDER.id,
+      "Form 8824 line 15 (net boot received after exchange expenses, floored at 0) mismatch",
       Clause_8824_L15_NetBootReceived(f),
       r.line15NetBootReceived
     ) +
@@ -568,8 +571,8 @@ module IRC_1031_LikeKindExchange {
       r.line22RemainingRecognizedGain
     ) +
     CheckDollars(
-      "Clause_8824_L23_RecognizedGain",
-      "Form 8824 line 23 (recognized gain = line 21 + line 22) mismatch",
+      "Clause_8824_L23_RecognizedGain:" + RECAPTURE_OVERRIDES_BOOT_CAP.id,
+      "Form 8824 line 23 (recognized gain = line 21 + line 22; recapture overrides boot cap) mismatch",
       Clause_8824_L23_RecognizedGain(f),
       r.line23RecognizedGain
     ) +
@@ -785,5 +788,43 @@ module IRC_1031_LikeKindExchange {
     assert Clause_8824_L25a_BasisSec1250(finley) == 131250;
     assert Clause_8824_L25b_BasisSec1245Group(finley) == 43750;
     assert Clause_8824_L25c_BasisIntangible(finley) == 0;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Part G — Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_1031_a_1_RealPropertyOnly", [IrsSourceIds.USC_s1031__a_1]),
+      ClauseCitation("Clause_1031_a_1_QualifiedUse", [IrsSourceIds.USC_s1031__a_1]),
+      ClauseCitation("Clause_1031_a_1_IsLikeKind", [IrsSourceIds.USC_s1031__a_1]),
+      ClauseCitation("Clause_1031_a_2_NotHeldForSale", [IrsSourceIds.USC_s1031__a_2]),
+      ClauseCitation("Clause_1031_a_3_A_IdentifiedWithin45Days", [IrsSourceIds.USC_s1031__a_3]),
+      ClauseCitation("Clause_1031_a_3_B_ReceiptDeadlineDays", [IrsSourceIds.USC_s1031__a_3]),
+      ClauseCitation("Clause_1031_a_3_B_i_Within180Days", [IrsSourceIds.USC_s1031__a_3]),
+      ClauseCitation("Clause_1031_a_3_B_ii_WithinReturnDueDate", [IrsSourceIds.USC_s1031__a_3]),
+      ClauseCitation("Clause_1031_a_3_TimingRequirementsMet", [IrsSourceIds.USC_s1031__a_3]),
+      ClauseCitation("Clause_1031_f_4_NotStructuredToAvoid", [IrsSourceIds.USC_s1031__f_4]),
+      ClauseCitation("Clause_1031_f_1_RelatedPartyGainTriggered", [IrsSourceIds.USC_s1031__f_1, IrsSourceIds.USC_s1031__f_2, IrsSourceIds.USC_s1031__f_3]),
+      ClauseCitation("Clause_8824_L15_NetLiabilitiesAssumedByOther", [IrsSourceIds.USC_s1031__d_p2]),
+      ClauseCitation("Clause_8824_L15_NetBootReceived", [IrsSourceIds.USC_s1031__b, IrsSourceIds.USC_s1031__d_p2]),
+      ClauseCitation("Clause_8824_L20_TentativeRecognizedGain", [IrsSourceIds.USC_s1031__b, IrsSourceIds.USC_s1031__c]),
+      ClauseCitation("Clause_8824_L23_RecognizedGain", [IrsSourceIds.USC_s1031__b, IrsSourceIds.USC_s1031__c]),
+      ClauseCitation("Clause_8824_L25_BasisOfLikeKindReceived", [IrsSourceIds.USC_s1031__d])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_1031_LikeKindExchange",
+      coveredSections := [IrsSourceIds.SEC_USC_s1031],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s1031__e, "Partnership election out of subchapter K under § 761(a) treated as direct asset interest; entity classification handled upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1031__g, "Suspension of the 2-year related-party holding period during substantial diminution of risk; period tolled upstream in disposition flags."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1031__h, "Foreign vs. U.S. real property non-like-kind rule; geographic like-kind determination supplied upstream via Facts.isLikeKind.")
+      ]
+    )
   }
 }

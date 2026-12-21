@@ -2,9 +2,9 @@
  * Blind Pass-1 Statute-Up Dafny 4.11 Return Checker
  * Statute: IRC § 163(d) — Investment Interest Expense Deduction (Form 4952, TY 2025)
  *
- * Official sources in packet:
- *   - 26 U.S.C. § 163(d)(1)–(5) (`usc-26-2025::sec::s163::d-*`)
- *   - 2025 IRS Form 4952 & Instructions (`irs-4952-form-2025::sec::*`)
+ * Official sources:
+ *   - 26 U.S.C. § 163(d)(1)–(5) (`IrsSourceIds.SEC_USC_s163`)
+ *   - 2025 IRS Form 4952 & Instructions (`IrsSourceIds.CORPUS_irs_4952_form_2025__*`)
  *
  * All dollar amounts use exact unbounded integers (`Dollars` = `int`).
  * Zero floating-point numbers, zero `assume`, zero `{:verify false}`, zero `expect`.
@@ -24,9 +24,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_163d_InvestmentInterest {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 1. Typed Input Facts & Prior-Year Carryover Ledger Witness
@@ -265,14 +267,14 @@ module IRC_163d_InvestmentInterest {
     Clause_163d4B_Line4g(f) - Clause_Form4952_Line4gAttributedToNCG(f)
   }
 
-  // Ref: `irs-4952-form-2025::sec::line-4g::b03`
-  // If taxpayer overrides default ordering, NCG attribution must be in [Pos(line 4g - line 4b), Min(line 4g, line 4e)].
+  // Ref: IrsSourceIds.CORPUS_irs_4952_form_2025__line_4g__b03
+  // Valid attribution requires NCG portion in [0, line 4e], QD portion in [0, line 4b], and sum == line 4g.
   predicate Clause_Form4952_Valid4gAttribution(f: Facts) {
-    var g := Clause_163d4B_Line4g(f);
-    var b := Clause_163d4B_Line4b(f);
-    var e := Clause_163d4B_Line4e(f);
-    f.useDefault4gOrdering ||
-    (Pos(g - b) <= f.custom4gAttributedToNCG <= Min(g, e))
+    var ncg := Clause_Form4952_Line4gAttributedToNCG(f);
+    var qd := Clause_Form4952_Line4gAttributedToQD(f);
+    0 <= ncg <= Clause_163d4B_Line4e(f) &&
+    0 <= qd <= Clause_163d4B_Line4b(f) &&
+    ncg + qd == Clause_163d4B_Line4g(f)
   }
 
   // Ref: `usc-26-2025::sec::s163::d-4-B`, `irs-4952-form-2025::sec::face-part-ii::b01` (line 4h)
@@ -368,7 +370,8 @@ module IRC_163d_InvestmentInterest {
       r.line5 == Clause_163d4C_Line5(f) &&
       r.line6 == Clause_163d4A_Line6(f) &&
       r.line7 == Clause_163d2_Line7(f) &&
-      r.line8 == Clause_163d1_Line8(f)
+      r.line8 == Clause_163d1_Line8(f) &&
+      (Clause_Form4952_WhoMustFileException(f) ==> r.line8 == r.line1 && r.line7 == 0)
     )
   }
 
@@ -452,7 +455,239 @@ module IRC_163d_InvestmentInterest {
       CheckEq("4952-line5", "Line 5 must equal allowed non-interest investment expenses (excl. passive and misc itemized deductions)", Clause_163d4C_Line5(f), r.line5) +
       CheckEq("4952-line6", "Line 6 must equal Pos(line 4h - line 5)", Clause_163d4A_Line6(f), r.line6) +
       CheckEq("4952-line7", "Line 7 must equal Pos(line 3 - line 6)", Clause_163d2_Line7(f), r.line7) +
-      CheckEq("4952-line8", "Line 8 must equal Min(line 3, line 6)", Clause_163d1_Line8(f), r.line8)
+      CheckEq("4952-line8", "Line 8 must equal Min(line 3, line 6)", Clause_163d1_Line8(f), r.line8) +
+      CheckCond(
+        !Clause_Form4952_WhoMustFileException(f) || (r.line8 == r.line1 && r.line7 == 0),
+        "4952-who-must-file-exception",
+        "When Form 4952 filing exception holds, full current-year interest is deductible (line 8 == line 1) with $0 carryforward",
+        r.line1,
+        r.line8
+      )
+  }
+
+  // =========================================================================
+  // 4b. Statutory Subdivision Coverage & Citation Manifest
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      TaxCore.ClauseCitation("Clause_163d1_AppliesToTaxpayer", [
+        IrsSourceIds.USC_s163__d_1,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__who_must_file__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d2_ValidPriorYearWitness", [
+        IrsSourceIds.USC_s163__d_2,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_FactsNonNegative", [
+        IrsSourceIds.USC_s163__d_3,
+        IrsSourceIds.USC_s163__d_4_A,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__specific_instructions__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_QualifiedDividendsSubsetOf4a", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4b__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d3_Line1", [
+        IrsSourceIds.USC_s163__d_3,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__specific_instructions__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d2_Line2", [
+        IrsSourceIds.USC_s163__d_2,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_Form4952_Line3", [
+        IrsSourceIds.USC_s163__d_2,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_Line4a", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.USC_s163__d_4_D,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__part_ii_net_investment_income__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_Line4b", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4b__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_Line4c", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_Line4d", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4d__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_Line4e", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4e__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_Line4f", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_Line4g", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4g__b01,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4g__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_ElectionWithinCap", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4g__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_Form4952_ElectionTimely", [
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4g__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_Form4952_Default4gToNCG", [
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4g__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_Form4952_Line4gAttributedToNCG", [
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4g__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_Form4952_Line4gAttributedToQD", [
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4g__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_Form4952_Valid4gAttribution", [
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_4g__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4B_Line4h", [
+        IrsSourceIds.USC_s163__d_4_B,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4C_Line5", [
+        IrsSourceIds.USC_s163__d_4_C,
+        IrsSourceIds.USC_s163__d_4_D,
+        IrsSourceIds.USC_s163__d_5,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__line_5__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d4A_Line6", [
+        IrsSourceIds.USC_s163__d_4,
+        IrsSourceIds.USC_s163__d_4_A,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__face_part_ii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d2_Line7", [
+        IrsSourceIds.USC_s163__d_2,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_163d1_Line8", [
+        IrsSourceIds.USC_s163__d_1,
+        IrsSourceIds.CORPUS_irs_4952_form_2025__face_part_iii__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_Form4952_WhoMustFileException", [
+        IrsSourceIds.CORPUS_irs_4952_form_2025__who_must_file__b01
+      ])
+    ]
+  }
+
+  function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+    [
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__a, "General interest deduction allowance under § 163(a) is upstream; this module models only the § 163(d) cap."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__b_1, "Unstated carrying charges on installment purchases under § 163(b) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__b_2, "Unstated carrying charges on installment purchases under § 163(b) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__c, "Redeemable ground rents under § 163(c) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_1, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_2, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_3_A, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_3_B, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_3_C, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_4, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_A, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_B, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_C, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_D, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_E, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_F_i, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_F_ii, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_F_iii, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_5_G, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__e_6, "Original issue discount (OID) deduction rules under § 163(e) are outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__f_1, "Registration-required obligation interest denial under § 163(f) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__f_2, "Registration-required obligation interest denial under § 163(f) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__f_3, "Registration-required obligation interest denial under § 163(f) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__g, "Mortgage interest credit (§ 25) reduction under § 163(g) is modeled in IRC_163h3_MortgageInterest."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_1, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_2, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_A, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_B, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_C, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_D_i, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_D_ii, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_D_iii, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_D_iv, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_E, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_i, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_i_I, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_i_II, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_i_III, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_i_IV, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_i_V, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_ii, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_3_F_iii, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_A, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_B, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_C, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_D, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_4_E, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_A, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_B, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_C, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_D, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_E, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__h_5_F, "Personal, qualified residence, and car loan interest under § 163(h) are modeled in IRC_163h3_MortgageInterest and IRC_OBBBA_Schedule1A."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_1, "Applicable high yield discount obligation (AHYDO) corporate rules under § 163(i) are outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_2, "Applicable high yield discount obligation (AHYDO) corporate rules under § 163(i) are outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_3, "Applicable high yield discount obligation (AHYDO) corporate rules under § 163(i) are outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_4, "Applicable high yield discount obligation (AHYDO) corporate rules under § 163(i) are outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__i_5, "Applicable high yield discount obligation (AHYDO) corporate rules under § 163(i) are outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_1, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_10_A, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_10_B, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_10_C, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_10_D, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_11, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_12_A_i, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_12_A_ii, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_12_A_iii, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_12_B, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_13, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_2, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_3, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_A, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_B_cont, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_B_i, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_B_ii, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_B_iii, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_C, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_4_D, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_5, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_6, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_7, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_7_A, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_7_B, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_7_C, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_8, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__j_9, "Business interest expense limitation (Form 8990) under § 163(j) is outside Form 4952 investment interest scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__k, "Estate tax installment payment interest denial (§ 6166) under § 163(k) is outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_1, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_2, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_3, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_4, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_5, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_6, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__l_7, "Corporate equity-linked debt interest disallowance under § 163(l) is outside individual Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__m, "Interest denial on nondisclosed reportable transactions under § 163(m) is outside Form 4952 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s163__n, "Statutory cross-references under § 163(n) contain no independent Form 4952 computational rules.")
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    TaxCore.ModuleCoverage(
+      moduleName := "IRC_163d_InvestmentInterest",
+      coveredSections := [IrsSourceIds.SEC_USC_s163],
+      clauseCitations := ClauseCitations(),
+      outOfScope := OutOfScopeSubdivisions()
+    )
   }
 
   // =========================================================================

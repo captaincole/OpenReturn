@@ -9,9 +9,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_280A_HomeOfficeRental {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Statutory & 2025 Instruction Constants (non-indexed; no 2025 COLA drift)
@@ -69,8 +71,8 @@ module IRC_280A_HomeOfficeRental {
     id := "280A-G-RENTAL-DAYS",
     chosen := ActualRentalDays,
     rejected := FairRentalDaysOnly,
-    chosenSource := "usc-26-2025::sec::s280a::g",
-    rejectedSource := "usc-26-2025::sec::s280a::d-1",
+    chosenSource := IrsSourceIds.USC_s280a__g,
+    rejectedSource := IrsSourceIds.USC_s280a__d_1,
     reason := "Literal s280a(g) excludes rental income only when the unit is 'actually rented for less than 15 days', omitting the 'at a fair rental' qualifier used in s280a(d)(1)(B) and s280a(e)(1). Counting all actually rented days follows the plain text of s280a(g) (and avoids expanding the exclusion when below-market days occur; note s280a(d)(2) personal-use rules are outside the packet)."
   )
 
@@ -80,8 +82,8 @@ module IRC_280A_HomeOfficeRental {
    */
   const SIMPLIFIED_METHOD_OVERRIDE: RuleOverride := RuleOverride(
     id := "280A-C5-SIMPLIFIED-SAFE-HARBOR",
-    baseSource := "usc-26-2025::sec::s280a::c-5",
-    overrideSource := "irs-1040sc-inst-2025::sec::line-2-3::b03",
+    baseSource := IrsSourceIds.USC_s280a__c_5,
+    overrideSource := IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_2_3__b03,
     whenDesc := "Taxpayer elects the Rev. Proc. 2013-13 simplified method for a qualified business use of a single home (Schedule C, line 30; barred for rental use and additional homes).",
     reason := "Under baseline s280a(c)(5)(B)(i), allocable mortgage interest/taxes/casualty losses reduce the gross-income cap and s280a(c)(5)-cont carries forward disallowed excess deductions. Under the optional simplified method safe harbor, those items stay on Schedule A, the deduction is capped at Min(Min(officeSqFt, 300) * $5, Pos(tentativeBusinessProfit)), and excess limited by gross income creates $0 carryforward (while prior Form 8829 carryovers stay suspended)."
   )
@@ -150,9 +152,10 @@ module IRC_280A_HomeOfficeRental {
     officeMethod: HomeOfficeMethod,           // taxpayer annual election (irrevocable for the year)
     isAdditionalHomeForBusiness: bool,  // `irs-1040sc-inst-2025::sec::line-30::b01`
     officeSqFt: int,                    // actual or part-year avg monthly sq ft
-    tentativeBusinessProfit: Dollars,   // gross income cap base (may be negative = business loss)
-    actualOfficeExpenses: Dollars,      // Form 8829 operating + depr + excess casualty (excl. carryover)
-    priorHomeOfficeCarryover: Dollars   // prior-year Form 8829 unallowed expenses (`line-6-2::b01`, `b02`)
+    tentativeBusinessProfit: Dollars,   // Form 8829 line 8 gross income cap base (may be negative = business loss)
+    otherwiseAllowableHomeOffice: Dollars, // Form 8829 line 14: § 280A(c)(5)(B)(i) business % of deductible mortgage interest, real estate taxes & casualty losses (0 if standard deduction)
+    actualOfficeExpenses: Dollars,      // Form 8829 operating + depr + excess casualty (lines 16-24, 29-30; excl. line 14 & carryover)
+    priorHomeOfficeCarryover: Dollars   // prior-year Form 8829 unallowed expenses (lines 25 & 31)
   )
 
   datatype Facts = Facts(
@@ -174,6 +177,7 @@ module IRC_280A_HomeOfficeRental {
 
   predicate ValidHomeOfficeFacts(h: HomeOfficeFacts) {
     h.officeSqFt >= 0
+    && h.otherwiseAllowableHomeOffice >= 0
     && h.actualOfficeExpenses >= 0
     && h.priorHomeOfficeCarryover >= 0
   }
@@ -415,6 +419,7 @@ module IRC_280A_HomeOfficeRental {
     Clause_280A_c_1_HomeOfficeQualifies(h)
     && h.officeMethod == SimplifiedMethod
     && !h.isAdditionalHomeForBusiness
+    && |SIMPLIFIED_METHOD_OVERRIDE.id| > 0
   }
 
   /*
@@ -460,21 +465,38 @@ module IRC_280A_HomeOfficeRental {
   }
 
   /*
-   * `usc-26-2025::sec::s280a::c-5` (actual expenses / Form 8829):
-   * Capped at Pos(tentativeBusinessProfit); disallowed excess carries forward
-   * per `usc-26-2025::sec::s280a::c-5-cont`.
+   * `usc-26-2025::sec::s280a::c-5-A`, `::c-5-B` & Form 8829 Line 14–15:
+   * Deductible mortgage interest, real estate taxes, and casualty losses
+   * allocable to business use of the home (Line 14) are allowed under
+   * § 280A(c)(5)(B)(i) before operating expenses and depreciation, reducing
+   * the Form 8829 Line 15 gross-income cap to Pos(Line 8 - Line 14).
+   * Operating expenses, depreciation, and prior carryovers are capped at
+   * Line 15, with any disallowed excess carried forward per § 280A(c)(5)-cont.
    */
+  function Clause_280A_c_5_HomeOfficeGrossIncomeCap(h: HomeOfficeFacts): Dollars
+    requires ValidHomeOfficeFacts(h)
+  {
+    Pos(h.tentativeBusinessProfit - h.otherwiseAllowableHomeOffice)
+  }
+
   function Clause_Actual_TotalCandidate(h: HomeOfficeFacts): Dollars
     requires ValidHomeOfficeFacts(h)
   {
     h.actualOfficeExpenses + h.priorHomeOfficeCarryover
   }
 
+  function Clause_Actual_AllowedOperatingAndDepr(h: HomeOfficeFacts): Dollars
+    requires ValidHomeOfficeFacts(h)
+  {
+    if !Clause_280A_c_1_HomeOfficeQualifies(h) then 0
+    else Min(Clause_Actual_TotalCandidate(h), Clause_280A_c_5_HomeOfficeGrossIncomeCap(h))
+  }
+
   function Clause_Actual_Deduction(h: HomeOfficeFacts): Dollars
     requires ValidHomeOfficeFacts(h)
   {
     if !Clause_280A_c_1_HomeOfficeQualifies(h) then 0
-    else Min(Clause_Actual_TotalCandidate(h), Pos(h.tentativeBusinessProfit))
+    else h.otherwiseAllowableHomeOffice + Clause_Actual_AllowedOperatingAndDepr(h)
   }
 
   function Clause_Actual_EndingCarryover(h: HomeOfficeFacts): Dollars
@@ -483,7 +505,7 @@ module IRC_280A_HomeOfficeRental {
     if !Clause_280A_c_1_HomeOfficeQualifies(h) then
       h.priorHomeOfficeCarryover
     else
-      Clause_Actual_TotalCandidate(h) - Clause_Actual_Deduction(h)
+      Clause_Actual_TotalCandidate(h) - Clause_Actual_AllowedOperatingAndDepr(h)
   }
 
   // Unified home office deduction and carryover dispatch by elected method.
@@ -567,13 +589,13 @@ module IRC_280A_HomeOfficeRental {
     var expEndHoCo := Clause_EndingHomeOfficeCarryover(f.homeOffice);
 
     CheckBool(
-      "usc-26-2025::sec::s280a::d-1",
+      IrsSourceIds.USC_s280a__d_1,
       "usedAsResidence mismatch vs personalUseDays > Max(14, FloorDiv(fairRentalDays * 10, 100))",
       expRes,
       ret.usedAsResidence
     )
     + CheckBool(
-      "usc-26-2025::sec::s280a::g",
+      IrsSourceIds.USC_s280a__g,
       "augustaRuleApplied mismatch vs residence unit rented < 15 days",
       expAug,
       ret.augustaRuleApplied
@@ -581,49 +603,49 @@ module IRC_280A_HomeOfficeRental {
     + (if expRegime == ret.rentalRegime then []
        else [ClauseViolation(
          "IRC § 280A",
-         "usc-26-2025::sec::s280a::g/d-1/e/c-5",
+         IrsSourceIds.USC_s280a__g,
          "rentalRegime classification mismatch",
          RentalRegimeCode(expRegime),
          RentalRegimeCode(ret.rentalRegime)
        )])
     + CheckDollars(
-      "usc-26-2025::sec::s280a::g(2)",
+      IrsSourceIds.USC_s280a__g,
       "taxableRentalIncome mismatch (Augusta rule excludes 100%)",
       expTaxRent,
       ret.taxableRentalIncome
     )
     + CheckDollars(
-      "usc-26-2025::sec::s280a::g(2)",
+      IrsSourceIds.USC_s280a__g,
       "excludedRentalIncome mismatch",
       expExclRent,
       ret.excludedRentalIncome
     )
     + CheckDollars(
-      "usc-26-2025::sec::s280a::g(1)/e/c-5",
+      IrsSourceIds.USC_s280a__c_5,
       "allowedRentalDeductions mismatch",
       expAllowRent,
       ret.allowedRentalDeductions
     )
     + CheckDollars(
-      "usc-26-2025::sec::s280a::c-5-cont",
+      IrsSourceIds.USC_s280a__c_5_cont,
       "endingRentalCarryover mismatch",
       expEndRentCo,
       ret.endingRentalCarryover
     )
     + CheckBool(
-      "usc-26-2025::sec::s280a::c-1",
+      IrsSourceIds.USC_s280a__c_1,
       "homeOfficeQualified mismatch vs § 280A(c)(1) tests",
       expHoQual,
       ret.homeOfficeQualified
     )
     + CheckDollars(
-      "usc-26-2025::sec::s280a::c-5 / irs-1040sc-inst-2025::sec::line-30::b02",
+      IrsSourceIds.USC_s280a__c_5,
       "homeOfficeDeduction mismatch",
       expHoDed,
       ret.homeOfficeDeduction
     )
     + CheckDollars(
-      "usc-26-2025::sec::s280a::c-5-cont / irs-1040sc-inst-2025::sec::line-2-3::b03",
+      IrsSourceIds.USC_s280a__c_5_cont,
       "endingHomeOfficeCarryover mismatch",
       expEndHoCo,
       ret.endingHomeOfficeCarryover
@@ -704,25 +726,38 @@ module IRC_280A_HomeOfficeRental {
   {}
 
   /*
-   * Theorem 5 (No Business Loss Creation): For both Simplified and Actual methods,
-   * the home office deduction is non-negative, capped at Pos(tentativeBusinessProfit),
-   * cannot turn a non-negative profit into a loss, and is $0 when profit <= 0.
+   * Theorem 5 (No Business Loss Creation Beyond § 280A(c)(5)(B)(i) Line 14):
+   * Under SimplifiedMethod, the deduction never exceeds Pos(tentativeBusinessProfit).
+   * Under ActualMethodForm8829, operating/depreciation/carryover expenses never exceed
+   * Line 15 = Pos(tentativeBusinessProfit - otherwiseAllowableHomeOffice), and total
+   * deduction never exceeds Max(otherwiseAllowableHomeOffice, Pos(tentativeBusinessProfit)).
+   * When otherwiseAllowableHomeOffice == 0, neither method can create a business loss.
    */
   lemma Lemma_HomeOfficeCannotCreateBusinessLoss(f: Facts, ret: ReturnSnapshot)
     requires ValidFacts(f)
     requires ReturnObeys_IRC_280A(f, ret)
     ensures ret.homeOfficeDeduction >= 0
-    ensures ret.homeOfficeDeduction <= Pos(f.homeOffice.tentativeBusinessProfit)
-    ensures f.homeOffice.tentativeBusinessProfit >= 0
-      ==> f.homeOffice.tentativeBusinessProfit - ret.homeOfficeDeduction >= 0
-    ensures f.homeOffice.tentativeBusinessProfit <= 0
-      ==> ret.homeOfficeDeduction == 0
+    ensures f.homeOffice.officeMethod == SimplifiedMethod ==>
+      (ret.homeOfficeDeduction <= Pos(f.homeOffice.tentativeBusinessProfit)
+       && (f.homeOffice.tentativeBusinessProfit >= 0
+           ==> f.homeOffice.tentativeBusinessProfit - ret.homeOfficeDeduction >= 0)
+       && (f.homeOffice.tentativeBusinessProfit <= 0 ==> ret.homeOfficeDeduction == 0))
+    ensures f.homeOffice.officeMethod == ActualMethodForm8829 ==>
+      (Clause_Actual_AllowedOperatingAndDepr(f.homeOffice)
+         <= Clause_280A_c_5_HomeOfficeGrossIncomeCap(f.homeOffice)
+       && ret.homeOfficeDeduction
+            <= Max(f.homeOffice.otherwiseAllowableHomeOffice, Pos(f.homeOffice.tentativeBusinessProfit)))
+    ensures f.homeOffice.otherwiseAllowableHomeOffice == 0 ==>
+      (ret.homeOfficeDeduction <= Pos(f.homeOffice.tentativeBusinessProfit)
+       && (f.homeOffice.tentativeBusinessProfit >= 0
+           ==> f.homeOffice.tentativeBusinessProfit - ret.homeOfficeDeduction >= 0)
+       && (f.homeOffice.tentativeBusinessProfit <= 0 ==> ret.homeOfficeDeduction == 0))
   {}
 
   /*
    * Theorem 6 (Actual Method Carryover Conservation): Under Form 8829 for a
-   * qualified business use, deduction + ending carryover equals actual expenses
-   * + prior carryover (no dollar lost or created).
+   * qualified business use, deduction + ending carryover equals Line 14
+   * otherwise-allowable + actual operating/depr expenses + prior carryover.
    */
   lemma Lemma_HomeOfficeCarryoverConservation(f: Facts, ret: ReturnSnapshot)
     requires ValidFacts(f)
@@ -730,7 +765,25 @@ module IRC_280A_HomeOfficeRental {
     requires f.homeOffice.officeMethod == ActualMethodForm8829
     requires Clause_280A_c_1_HomeOfficeQualifies(f.homeOffice)
     ensures ret.homeOfficeDeduction + ret.endingHomeOfficeCarryover
-      == f.homeOffice.actualOfficeExpenses + f.homeOffice.priorHomeOfficeCarryover
+      == f.homeOffice.otherwiseAllowableHomeOffice
+         + f.homeOffice.actualOfficeExpenses
+         + f.homeOffice.priorHomeOfficeCarryover
+  {}
+
+  /*
+   * Theorem 6b (Form 8829 Line 14 Ordering under § 280A(c)(5)(B)(i)):
+   * Deductible mortgage interest and real estate taxes (Line 14) are allowed in
+   * full even when tentative business profit <= Line 14, reducing Line 15 to $0
+   * and carrying forward 100% of operating/depreciation expenses.
+   */
+  lemma Lemma_Form8829Line14Ordering(h: HomeOfficeFacts)
+    requires ValidHomeOfficeFacts(h)
+    requires h.officeMethod == ActualMethodForm8829
+    requires Clause_280A_c_1_HomeOfficeQualifies(h)
+    requires h.tentativeBusinessProfit <= h.otherwiseAllowableHomeOffice
+    ensures Clause_280A_c_5_HomeOfficeGrossIncomeCap(h) == 0
+    ensures Clause_Actual_Deduction(h) == h.otherwiseAllowableHomeOffice
+    ensures Clause_Actual_EndingCarryover(h) == h.actualOfficeExpenses + h.priorHomeOfficeCarryover
   {}
 
   /*
@@ -809,5 +862,70 @@ module IRC_280A_HomeOfficeRental {
     assert Clause_280A_d_1_IsUsedAsResidence(w);
     assert !Clause_280A_g_AugustaApplies(w, Policy(ActualRentalDays));
     assert Clause_280A_g_AugustaApplies(w, Policy(FairRentalDaysOnly));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_280A_d_1_EffectiveFairRentalDays", [IrsSourceIds.USC_s280a__d_1]),
+      ClauseCitation("Clause_280A_d_1_ResidenceThresholdDays", [IrsSourceIds.USC_s280a__d_1]),
+      ClauseCitation("Clause_280A_d_1_IsUsedAsResidence", [IrsSourceIds.USC_s280a__d_1]),
+      ClauseCitation("Clause_280A_g_RentalDaysForTest", [IrsSourceIds.USC_s280a__g]),
+      ClauseCitation("Clause_280A_g_AugustaApplies", [IrsSourceIds.USC_s280a__g]),
+      ClauseCitation("Clause_280A_e_TotalDaysUsed", [IrsSourceIds.USC_s280a__e]),
+      ClauseCitation("Clause_280A_e_AllocatedRentalExp", [IrsSourceIds.USC_s280a__e]),
+      ClauseCitation("Clause_280A_c_5_RentalGrossIncomeCap", [IrsSourceIds.USC_s280a__c_5, IrsSourceIds.USC_s280a__c_5_A, IrsSourceIds.USC_s280a__c_5_B]),
+      ClauseCitation("Clause_RentalRegime", [IrsSourceIds.USC_s280a__a, IrsSourceIds.USC_s280a__c_3, IrsSourceIds.USC_s280a__d_1, IrsSourceIds.USC_s280a__e, IrsSourceIds.USC_s280a__g]),
+      ClauseCitation("Clause_ExcludedRentalIncome", [IrsSourceIds.USC_s280a__g]),
+      ClauseCitation("Clause_TaxableRentalIncome", [IrsSourceIds.USC_s280a__g]),
+      ClauseCitation("Clause_AllowedRentalOperatingAndCarry", [IrsSourceIds.USC_s280a__c_5, IrsSourceIds.USC_s280a__c_5_cont, IrsSourceIds.USC_s280a__e, IrsSourceIds.USC_s280a__g]),
+      ClauseCitation("Clause_AllowedRentalDeductions", [IrsSourceIds.USC_s280a__b, IrsSourceIds.USC_s280a__c_5, IrsSourceIds.USC_s280a__e, IrsSourceIds.USC_s280a__g]),
+      ClauseCitation("Clause_EndingRentalCarryover", [IrsSourceIds.USC_s280a__c_5_cont]),
+      ClauseCitation("Clause_280A_c_1_HomeOfficeQualifies", [IrsSourceIds.USC_s280a__a, IrsSourceIds.USC_s280a__c_1]),
+      ClauseCitation("Clause_Simplified_Eligible", [IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_30__b01, IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_30__b02]),
+      ClauseCitation("Clause_Simplified_AllowableSqFt", [IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_2_2__b01]),
+      ClauseCitation("Clause_Simplified_TentativeAmount", [IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_30__b02]),
+      ClauseCitation("Clause_Simplified_Deduction", [IrsSourceIds.CORPUS_irs_1040sc_inst_2025__simplified_method_worksheet__b02]),
+      ClauseCitation("Clause_Simplified_EndingCarryover", [IrsSourceIds.CORPUS_irs_1040sc_inst_2025__line_2_3__b03]),
+      ClauseCitation("Clause_280A_c_5_HomeOfficeGrossIncomeCap", [IrsSourceIds.USC_s280a__b, IrsSourceIds.USC_s280a__c_5, IrsSourceIds.USC_s280a__c_5_A, IrsSourceIds.USC_s280a__c_5_B]),
+      ClauseCitation("Clause_Actual_TotalCandidate", [IrsSourceIds.USC_s280a__c_5, IrsSourceIds.USC_s280a__c_5_cont]),
+      ClauseCitation("Clause_Actual_AllowedOperatingAndDepr", [IrsSourceIds.USC_s280a__c_5]),
+      ClauseCitation("Clause_Actual_Deduction", [IrsSourceIds.USC_s280a__b, IrsSourceIds.USC_s280a__c_5, IrsSourceIds.USC_s280a__c_5_B]),
+      ClauseCitation("Clause_Actual_EndingCarryover", [IrsSourceIds.USC_s280a__c_5_cont]),
+      ClauseCitation("Clause_HomeOfficeDeduction", [IrsSourceIds.USC_s280a__c_5]),
+      ClauseCitation("Clause_EndingHomeOfficeCarryover", [IrsSourceIds.USC_s280a__c_5_cont])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      "IRC_280A_HomeOfficeRental",
+      [IrsSourceIds.SEC_USC_s280a],
+      ClauseCitations(),
+      [
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__c_2, "Inventory/product-sample storage space exception for sole fixed-location retail/wholesale is outside core home office scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__c_4_A, "Day care facility exception (non-exclusive regular use) is outside core exclusive-use home office scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__c_4_B, "State day care licensing requirement applies only to out-of-scope § 280A(c)(4)(A)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__c_4_C, "Day care hours/8,760 time-space allocation formula (Form 8829 Lines 4-6) applies only to out-of-scope § 280A(c)(4)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__c_6, "Disallowance of deductions for home rented to taxpayer's employer is an upstream factual bar."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_2, "Detailed attribution rules for personal-use days (family, reciprocal, sub-fair-rental) are counted upstream in personalUseDays."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_2_A, "Personal use by co-owners or family members is aggregated upstream into personalUseDays."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_2_B, "Reciprocal dwelling-exchange personal-use days are aggregated upstream into personalUseDays."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_2_C, "Below-fair-rental personal-use days (except § 119 employees) are tracked upstream in personalUseDays."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_2_cont, "Regulatory exception for full-time repair/maintenance days is applied upstream when counting personalUseDays."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_3_A, "Fair-rental to family member as principal residence exception is applied upstream in personalUseDays."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_3_B, "Shared equity financing agreement co-owner rental exception is outside core vacation rental scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_3_C, "Shared equity financing agreement definition applies only to out-of-scope § 280A(d)(3)(B)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_3_D, "Qualified ownership interest definition applies only to out-of-scope § 280A(d)(3)(B)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__d_4, "Qualified rental period exception for converting a principal residence to/from rental is outside core scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__f_1, "Dwelling unit definition (house, apartment, condo, boat, excluding hotels) is an upstream factual classification."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__f_2, "S corporation shareholder personal-use attribution is aggregated upstream into personalUseDays."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__f_3, "Coordination between § 280A and § 183 hobby-loss rules is handled outside § 280A arithmetic."),
+        OutOfScopeBlock(IrsSourceIds.USC_s280a__f_4, "Preservation of § 162(a)(2) away-from-home travel expenses is outside § 280A home office/rental scope.")
+      ]
+    )
   }
 }

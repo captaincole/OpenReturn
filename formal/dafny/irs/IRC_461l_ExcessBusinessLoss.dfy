@@ -12,9 +12,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_461l_ExcessBusinessLoss {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // Constants — TY 2025 Thresholds & Filing Trigger
@@ -47,9 +49,9 @@ module IRC_461l_ExcessBusinessLoss {
     "461l-THRESHOLD-2025",
     RevProc2024_40_2025,
     LiteralUnindexed250k,
-    "irs-461-inst-2025::sec::who-must-file::b02",
-    "usc-26-2025::sec::s461::l-3-A",
-    "TY 2025 Form 461 and Rev. Proc. 2024-40 Sec. 2.32 govern TY 2025 at $313,000 ($626,000 MFJ); usc-26-2025::sec::s461::l-3-C reflects post-OBBBA effective-date reset for taxable years beginning after Dec 31, 2025."
+    IrsSourceIds.CORPUS_irs_461_inst_2025__who_must_file__b02,
+    IrsSourceIds.USC_s461__l_3_A,
+    "TY 2025 Form 461 and Rev. Proc. 2024-40 Sec. 2.32 govern TY 2025 at $313,000 ($626,000 MFJ); IRC § 461(l)(3)(C) reflects post-OBBBA effective-date reset for taxable years beginning after Dec 31, 2025."
   )
 
   function ConflictRecord(): RuleConflictRecord {
@@ -369,7 +371,7 @@ module IRC_461l_ExcessBusinessLoss {
     var l14 := Clause_461_Line14_NetBizIncomeLoss(l9, l13);
     var l15 := Clause_461_Line15_Threshold(f.filingStatus, policy);
     var l16 := Clause_461_Line16_Sum(l14, l15);
-    var ebl := Clause_461l_1B_ExcessBusinessLoss(f.isNoncorporateTaxpayer, l16);
+    var ebl := Clause_461l_1B_ExcessBusinessLoss(Clause_461l_1_IsNoncorporate(f), l16);
     ReturnSnapshot(
       l2, l3, l4, l5, l6, l8, l9,
       l10, l11, l12, l13, l14, l15, l16,
@@ -445,6 +447,21 @@ module IRC_461l_ExcessBusinessLoss {
     + CheckEq("Sch 1 Line 8p", "Schedule 1 line 8p ELA addback mismatch.", exp.schedule1Line8pAddback, r.schedule1Line8pAddback)
     + CheckEq("§461(l)(1)(B)", "Excess business loss mismatch.", exp.excessBusinessLoss, r.excessBusinessLoss)
     + CheckEq("§461(l)(2)", "NOL carryforward must equal disallowed excess business loss.", exp.nolCarryforwardOut, r.nolCarryforwardOut)
+  }
+
+  function Check_IRC_461l_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_IRC_461l_Default(f, r)| == 0 ==> ReturnObeys_IRC_461l(f, DEFAULT_POLICY, r)
+  {
+    Check_IRC_461l(f, DEFAULT_POLICY, r)
+  }
+
+  function Check_IRC_461l_MustFile(f: Facts, policy: Policy, claimedMustFile: bool): seq<ClauseViolation>
+    ensures |Check_IRC_461l_MustFile(f, policy, claimedMustFile)| == 0 <==>
+            claimedMustFile == Clause_461_WhoMustFile(f, policy)
+  {
+    var exp := Clause_461_WhoMustFile(f, policy);
+    if claimedMustFile == exp then []
+    else [ClauseViolation("IRC 461(l)", "Form 461 Who Must File", "Form 461 filing requirement mismatch.", if exp then 1 else 0, if claimedMustFile then 1 else 0)]
   }
 
   // =========================================================================
@@ -528,4 +545,100 @@ module IRC_461l_ExcessBusinessLoss {
     ensures Clause_461l_3A_Threshold(MFJ, Policy(RevProc2024_40_2025))
          != Clause_461l_3A_Threshold(MFJ, Policy(LiteralUnindexed250k))
   {}
+
+  // =========================================================================
+  // Statutory Subdivision Coverage Manifest (IRC § 461)
+  // =========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_461l_1_IsNoncorporate", [IrsSourceIds.USC_s461__l_1]),
+      ClauseCitation("Clause_461l_6_OrderingSatisfied", [IrsSourceIds.USC_s461__l_6, IrsSourceIds.CORPUS_irs_461_inst_2025__ordering_rules__b01]),
+      ClauseCitation("Clause_461l_3A_Excludes172And199A", [IrsSourceIds.USC_s461__l_3, IrsSourceIds.USC_s461__l_3_A]),
+      ClauseCitation("Clause_461_Line1_Blank", [IrsSourceIds.CORPUS_irs_461_inst_2025__line_1__b01]),
+      ClauseCitation("Clause_461_Line2_ScheduleC", [IrsSourceIds.USC_s461__l_3_A]),
+      ClauseCitation("Clause_461_Line3_CapitalGainLoss", [IrsSourceIds.CORPUS_irs_461_inst_2025__line_3__b01]),
+      ClauseCitation("Clause_461_Line4_Form4797", [IrsSourceIds.USC_s461__l_3_A]),
+      ClauseCitation("Clause_461_Line5_ScheduleE", [IrsSourceIds.USC_s461__l_4]),
+      ClauseCitation("Clause_461_Line6_ScheduleF", [IrsSourceIds.USC_s461__l_3_A]),
+      ClauseCitation("Clause_461_Line8_Other", [IrsSourceIds.USC_s461__l_3_A]),
+      ClauseCitation("Clause_461_Line9_Total", [IrsSourceIds.CORPUS_irs_461_inst_2025__line_9__b01]),
+      ClauseCitation("Clause_461l_3B_ii_AllowableBizCapGain", [IrsSourceIds.USC_s461__l_3_B]),
+      ClauseCitation("Clause_461l_3B_CapGainAddbackLine10", [IrsSourceIds.USC_s461__l_3_B, IrsSourceIds.CORPUS_irs_461_inst_2025__line_3__b01]),
+      ClauseCitation("Clause_461l_3B_CapLossAddbackLine11", [IrsSourceIds.USC_s461__l_3_B, IrsSourceIds.CORPUS_irs_461_inst_2025__line_11__b01]),
+      ClauseCitation("Clause_461_Line10_NonBizIncome", [IrsSourceIds.USC_s461__l_3_A, IrsSourceIds.CORPUS_irs_461_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_461_Line11_NonBizLosses", [IrsSourceIds.USC_s461__l_3_A, IrsSourceIds.CORPUS_irs_461_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_461_inst_2025__line_11__b01]),
+      ClauseCitation("Clause_461_Line12_NetNonBiz", [IrsSourceIds.CORPUS_irs_461_face_2025__face_part_ii__b01, IrsSourceIds.CORPUS_irs_461_inst_2025__line_12__b01]),
+      ClauseCitation("Clause_461_Line13_Adjustment", [IrsSourceIds.CORPUS_irs_461_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_461_Line14_NetBizIncomeLoss", [IrsSourceIds.CORPUS_irs_461_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_461l_3A_Threshold", [IrsSourceIds.USC_s461__l_3_A, IrsSourceIds.USC_s461__l_3_C, IrsSourceIds.CORPUS_irs_461_inst_2025__who_must_file__b02, IrsSourceIds.CORPUS_irs_461_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_461_Line15_Threshold", [IrsSourceIds.CORPUS_irs_461_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_461_Line16_Sum", [IrsSourceIds.CORPUS_irs_461_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_461l_1B_ExcessBusinessLoss", [IrsSourceIds.USC_s461__l_1, IrsSourceIds.CORPUS_irs_461_inst_2025__line_16__b01]),
+      ClauseCitation("Clause_461_Schedule1Line8pAddback", [IrsSourceIds.CORPUS_irs_461_inst_2025__line_16__b01]),
+      ClauseCitation("Clause_461l_2_NolCarryforward", [IrsSourceIds.USC_s461__l_2]),
+      ClauseCitation("Clause_461_WhoMustFile", [IrsSourceIds.CORPUS_irs_461_inst_2025__who_must_file__b01, IrsSourceIds.CORPUS_irs_461_inst_2025__who_must_file__b02])
+    ]
+  }
+
+  function OutOfScopeBlocks(): seq<OutOfScopeBlock> {
+    [
+      OutOfScopeBlock(IrsSourceIds.USC_s461__a, "General taxable-year accounting method timing rule is outside § 461(l) excess business loss computation."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__b, "Accrual-method death timing rule applies to decedent final accounting, not Form 461 excess business loss."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__c, "Ratable accrual election for real property taxes is an accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__d, "Limitation on accelerating accrual of state/local taxes is an accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__e, "Mutual savings bank/depository institution dividend timing rule is a financial-institution rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__f, "Contested liabilities deduction timing rule is a general accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__g, "Cash-method prepaid interest and mortgage points timing belongs to Schedule A / Schedule C accounting."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_1, "Accrual economic performance general rule is an accounting-method timing rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_2, "Time when economic performance occurs is an accrual accounting timing rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_2_A, "Economic performance for services/property provided to taxpayer is an accrual timing rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_2_B, "Economic performance for services/property provided by taxpayer is an accrual timing rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_2_C, "Economic performance for workers compensation and tort liabilities is an accrual timing rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_2_D, "Economic performance regulatory timing for other liabilities is an accrual timing rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_3_A, "Recurring item exception to economic performance is an accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_3_B, "Financial statement materiality check for recurring items is an accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_3_C, "Exclusion of tort/workers-comp from recurring item exception is an accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_4, "All-events test definition is a general accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__h_5, "Carve-out for statutory reserve deductions under § 461(h)(5) is an accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__i_1, "Tax shelter denial of recurring item exception is an accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__i_2_A, "Oil and gas well spudding economic performance rule is an accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__i_2_B, "Tax shelter partnership cash-basis deduction limit is an accrual accounting rule outside Form 461."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__i_2_C, "Partner cash-basis definition for oil/gas tax shelters applies only within § 461(i)(2)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__i_3, "Tax shelter definition applies only to § 461(i) economic performance rules."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__i_4, "Farming syndicate economic performance special rule applies within § 461(i), not § 461(l)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__i_5, "Economic performance cross-reference applies only within § 461(i)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_1, "Excess farm loss limitation under § 461(j) is suspended while § 461(l) applies (TY 2025)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_2, "Excess farm loss carryforward under § 461(j)(2) is suspended while § 461(l) applies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_3, "Applicable farm subsidy definition applies only to § 461(j) when not suspended by § 461(l)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_4, "Excess farm loss definition heading applies only to § 461(j) when not suspended."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_4_A, "Excess farm loss formula applies only to § 461(j) when not suspended by § 461(l)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_4_B, "Excess farm loss threshold applies only to § 461(j) when not suspended by § 461(l)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_4_C, "Farming business definition applies only to § 461(j) when not suspended by § 461(l)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_4_D, "Casualty/drought loss exclusion applies only to § 461(j) when not suspended by § 461(l)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_5, "Partnership/S-corp application of § 461(j) is suspended while § 461(l) applies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_6, "Additional reporting authority under § 461(j)(6) is suspended while § 461(l) applies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__j_7, "Section 469 coordination under § 461(j)(7) is suspended while § 461(l) applies."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_1, "Farming syndicate definition applies to § 461(i)(4) economic performance, not § 461(l)."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_2, "Active farm management attribution heading applies only to § 461(k) farming syndicates."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_2_A, "5-year active farm participation test applies only to § 461(k) farming syndicates."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_2_B, "Farm principal residence test applies only to § 461(k) farming syndicates."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_2_C, "Active management of farm/livestock test applies only to § 461(k) farming syndicates."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_2_D, "Principal business of farming test applies only to § 461(k) farming syndicates."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_2_E, "Family member farm interest attribution applies only to § 461(k) farming syndicates."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_2_cont, "Substituted farm continuity proviso applies only to § 461(k) farming syndicates."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_3, "Farming definition cross-reference applies only to § 461(k) farming syndicates."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__k_4, "Limited entrepreneur definition applies only to § 461(k) farming syndicates."),
+      OutOfScopeBlock(IrsSourceIds.USC_s461__l_5, "Treasury additional reporting authority under § 461(l)(5) contains no self-executing Form 461 formula.")
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      "IRC_461l_ExcessBusinessLoss",
+      [IrsSourceIds.SEC_USC_s461],
+      ClauseCitations(),
+      OutOfScopeBlocks()
+    )
+  }
 }

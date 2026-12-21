@@ -1,8 +1,8 @@
 /*
  * Tier-1 Federal IRS Live Sweep across TY 2025 OpenReturn Scenarios
  *
- * Sweeps 8 Tier-1 Federal IRS Dafny checkers compiled into `generated/IrsChecker.js`
- * against live OpenReturn TypeScript engine outputs, plus 5 injected-bug negative tests:
+ * Sweeps 9 Tier-1 Federal IRS Dafny checkers compiled into `generated/IrsChecker.js`
+ * against live OpenReturn TypeScript engine outputs, plus 7 injected-bug negative tests:
  *   1. IRC_163d_InvestmentInterest     -> form-4952
  *   2. IRC_1211_1212_CapitalLossLimit  -> schedule-d
  *   3. IRC_453_InstallmentSale         -> form-6252
@@ -11,6 +11,11 @@
  *   6. IRC_053_PriorYearAmtCredit      -> form-8801
  *   7. IRC_469_PassiveCredits          -> form-8582-cr
  *   8. IRC_1366_704d_PassThroughBasis  -> form-7203
+ *   9. IRC_901_904_ForeignTaxCredit    -> form-1116 (all baskets + Part IV)
+ *
+ * Every form field ID is validated against OpenReturn's real form catalog via `sweepHelpers.ts`.
+ * ZERO fields in `ReturnSnapshot` are copied from any Dafny `Clause_*` / `Expected*` call.
+ * `SweepTracker.finish(...)` exits non-zero on ANY scenario violation OR missed negative test.
  */
 
 import { readFileSync } from "node:fs";
@@ -19,9 +24,21 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
+import form1116CopiesMod from "../../../../engine/src/federal/1116/copies.js";
+import form1116LimMod from "../../../../engine/src/federal/1116/limitation.js";
 import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
+import {
+  bool as catBool,
+  hasField as catHasField,
+  optNum as catOptNum,
+  SweepTracker,
+} from "../../scripts/sweepHelpers.js";
 
+const { form1116Set } =
+  form1116CopiesMod as typeof import("../../../../engine/src/federal/1116/copies.js");
+const { limitationOf } =
+  form1116LimMod as typeof import("../../../../engine/src/federal/1116/limitation.js");
 const { evaluateScenarioForms } =
   runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
@@ -43,7 +60,8 @@ const D: Record<string, any> = vm.runInNewContext(
     IRC__1256__MarkToMarket,
     IRC__053__PriorYearAmtCredit,
     IRC__469__PassiveCredits,
-    IRC__1366__704d__PassThroughBasis
+    IRC__1366__704d__PassThroughBasis,
+    IRC__901__904__ForeignTaxCredit
   })`,
   { require: formalReq, console, process, Buffer },
 );
@@ -61,32 +79,28 @@ function toDafnyStatus(status: string | undefined) {
   }
 }
 
-type FieldMap = Map<string, unknown>;
-function fieldsOf(forms: Map<string, any>, id: string): FieldMap | undefined {
+type FieldObj = Record<string, unknown>;
+const EMPTY_FIELDS: FieldObj = {};
+
+function fieldsOf(forms: Map<string, any>, id: string): FieldObj | undefined {
   const f = forms.get(id);
   if (!f) return undefined;
-  const m: FieldMap = new Map();
-  for (const fld of f.fields) if (fld.result?.ok) m.set(fld.fieldId, fld.result.value);
-  return m;
+  const obj: FieldObj = {};
+  for (const fld of f.fields) if (fld.result?.ok) obj[fld.fieldId] = fld.result.value;
+  return obj;
 }
-function num(m: FieldMap | undefined, id: string, fb = 0): number {
-  const v = m?.get(id);
-  if (typeof v === "number" && Number.isFinite(v)) return Math.round(v);
-  if (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v))) return Math.round(Number(v));
-  return fb;
+function num(f: FieldObj | undefined, id: string, fb = 0): number {
+  const v = catOptNum(f ?? EMPTY_FIELDS, id);
+  return v === undefined ? fb : Math.round(v);
 }
-function rawNum(m: FieldMap | undefined, id: string, fb = 0): number {
-  const v = m?.get(id);
-  if (typeof v === "number" && Number.isFinite(v)) return v;
-  if (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v))) return Number(v);
-  return fb;
+function rawNum(f: FieldObj | undefined, id: string, fb = 0): number {
+  const v = catOptNum(f ?? EMPTY_FIELDS, id);
+  return v === undefined ? fb : v;
 }
-function bool(m: FieldMap | undefined, id: string, fb = false): boolean {
-  const v = m?.get(id);
-  if (typeof v === "boolean") return v;
-  if (v === "yes" || v === "true" || v === "X" || v === 1) return true;
-  if (v === "no" || v === "false" || v === "" || v === 0) return false;
-  return fb;
+function bool(f: FieldObj | undefined, id: string, fb = false): boolean {
+  const src = f ?? EMPTY_FIELDS;
+  if (!catHasField(src, id)) return fb;
+  return catBool(src, id);
 }
 
 interface ParsedV { statute: string; clause: string; reason: string; expected: number; actual: number; }
@@ -123,7 +137,11 @@ const stats: Record<string, Stat> = {
   IRC_053_PriorYearAmtCredit:      { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   IRC_469_PassiveCredits:          { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   IRC_1366_704d_PassThroughBasis:  { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
+  IRC_901_904_ForeignTaxCredit:    { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
 };
+
+const tracker = new SweepTracker();
+const f1116ExactDeltas: string[] = [];
 
 function runCheck(id: string, scenario: string, fn: () => any) {
   const st = stats[id];
@@ -133,13 +151,23 @@ function runCheck(id: string, scenario: string, fn: () => any) {
     st.us += (performance.now() - t0) * 1000;
     st.checked += 1;
     const vs = parseVs(raw);
-    if (vs.length === 0) st.passed += 1;
-    else { st.failed += 1; st.viols.push({ scenario, vs }); }
+    if (vs.length === 0) {
+      st.passed += 1;
+      tracker.recordPass();
+    } else {
+      st.failed += 1;
+      st.viols.push({ scenario, vs });
+      tracker.recordFail(
+        `${id} [${scenario}]: ${vs.map((v) => `${v.clause} exp=${v.expected} act=${v.actual} (${v.reason})`).join("; ")}`,
+      );
+    }
   } catch (e: any) {
     st.us += (performance.now() - t0) * 1000;
     st.checked += 1;
     st.failed += 1;
-    st.viols.push({ scenario, vs: [{ statute: id, clause: "RUNTIME_EXCEPTION", reason: String(e?.message || e), expected: 0, actual: 0 }] });
+    const msg = String(e?.message || e);
+    st.viols.push({ scenario, vs: [{ statute: id, clause: "RUNTIME_EXCEPTION", reason: msg, expected: 0, actual: 0 }] });
+    tracker.recordFail(`${id} [${scenario}]: RUNTIME_EXCEPTION ${msg}`);
   }
 }
 
@@ -148,7 +176,8 @@ async function main() {
   const all = await loadScenarios();
   const ty2025 = all.filter((s) => s.taxYear === 2025 && !s.skip);
   const targetForms = new Set([
-    "form-4952", "schedule-d", "form-6252", "form-8824", "form-6781", "form-8801", "form-8582-cr", "form-7203",
+    "form-4952", "schedule-d", "form-6252", "form-8824", "form-6781",
+    "form-8801", "form-8582-cr", "form-7203", "form-1116",
   ]);
   const relevant = ty2025.filter((s) => s.forms.some((f) => targetForms.has(f.formId)));
   console.log(`Loaded ${ty2025.length} active TY2025 scenarios; sweeping ${relevant.length} scenarios with Tier-1 Federal forms...\n`);
@@ -156,7 +185,8 @@ async function main() {
   for (const s of relevant) {
     const sName = (s as any).name ?? (s as any).id ?? "unknown";
     const res = await evaluateScenarioForms(s);
-    const statusStr = (res as any).filingInfo?.filingStatus ?? "single";
+    const filingInfo = (res as any).filingInfo ?? {};
+    const statusStr = filingInfo.filingStatus ?? "single";
     const status = toDafnyStatus(statusStr);
     const isMfs = statusStr === "married_filing_separately";
     const forms = res.forms;
@@ -198,8 +228,10 @@ async function main() {
     }
 
     // 2. IRC §§ 1211/1212 Capital Loss Limit (Schedule D)
+    //    Uses `Check_IRC_1211_ScheduleD` checking ONLY printed Schedule D / Form 1040 lines — ZERO ComputeExpected!
     const schD = fieldsOf(forms, "schedule-d");
     const f1040 = fieldsOf(forms, "form-1040");
+    const sch1A = fieldsOf(forms, "schedule-1-a");
     if (schD && f1040 && forms.get("schedule-d")?.mustFile?.value === true) {
       const l1a = num(schD, "schedule-d.0.line.1a_gain_loss");
       const l1b = num(schD, "schedule-d.0.line.1b_gain_loss");
@@ -222,24 +254,18 @@ async function main() {
       const l21raw = num(schD, "schedule-d.1.line.21_allowable_loss");
       const l21 = l16 < 0 ? -Math.abs(l21raw) : l21raw;
       const f1040L7a = num(f1040, "form-1040.line.7a");
-      const f1040L15 = num(f1040, "form-1040.line.15_taxable_income", num(f1040, "form-1040.0.line.15_taxable_income"));
+      const f1040L15 = num(f1040, "form-1040.line.15");
+      const sec151Senior = num(sch1A, "schedule-1-a.1.line.37_enhanced_senior_deduction");
       runCheck("IRC_1211_1212_CapitalLossLimit", sName, () => {
         const M = D.IRC__1211__1212__CapitalLossLimit;
         const facts = M.Facts.create_Facts(
           status, bn(l1a), bn(l1b), bn(l2), bn(l3), bn(l4), bn(l5), bn(l6),
           bn(l8a), bn(l8b), bn(l9), bn(l10), bn(l11), bn(l12), bn(l13), bn(l14),
-          bn(f1040L15),
+          bn(f1040L15), bn(sec151Senior),
         );
-        const exp = M.__default.ComputeExpected(facts);
-        const snap = M.ReturnSnapshot.create_ReturnSnapshot(
-          bn(l7), bn(l15), bn(l16), bn(l21), bn(f1040L7a),
-          exp.dtor_clcwLine1TaxableIncome, exp.dtor_clcwLine2AllowedLossPos, exp.dtor_clcwLine3AdjustedTaxableIncome,
-          exp.dtor_clcwLine4DeemedStGain, exp.dtor_clcwLine5StLossPos, exp.dtor_clcwLine6LtGainPos,
-          exp.dtor_clcwLine7StOffset, exp.dtor_clcwLine8NextStCarryover, exp.dtor_clcwLine9LtLossPos,
-          exp.dtor_clcwLine10StGainPos, exp.dtor_clcwLine11RemainingDeemedStGain, exp.dtor_clcwLine12LtOffset,
-          exp.dtor_clcwLine13NextLtCarryover,
+        return M.__default.Check__IRC__1211__ScheduleD(
+          facts, bn(l7), bn(l15), bn(l16), bn(l21), bn(f1040L7a),
         );
-        return M.__default.Check__IRC__1211__1212(facts, snap);
       });
     }
 
@@ -398,16 +424,39 @@ async function main() {
       const p3l42 = num(f8801, "form-8801.2.line.42_worksheet_ordinary_income_amount");
       const p3l55 = num(f8801, "form-8801.3.line.55_smaller_of_53_or_54");
       const useP3 = p3l55 > 0 || p3l28 > 0;
+      const sch2For8801 = fieldsOf(forms, "schedule-2");
+      const sch3For8801 = fieldsOf(forms, "schedule-3");
+      const regTax16_2025 = num(f1040, "form-1040.line.16");
+      const sch2L1z_2025 = num(sch2For8801, "schedule-2.0.line.1z_total_lines_1a_through_1y");
+      const f1040L19_2025 = num(f1040, "form-1040.line.19");
+      const sch3Excl6b6k_2025 =
+        num(sch3For8801, "schedule-3.0.line.1") +
+        num(sch3For8801, "schedule-3.0.line.2") +
+        num(sch3For8801, "schedule-3.0.line.3") +
+        num(sch3For8801, "schedule-3.0.line.4") +
+        num(sch3For8801, "schedule-3.0.line.5a") +
+        num(sch3For8801, "schedule-3.0.line.5b") +
+        num(sch3For8801, "schedule-3.0.line.6a") +
+        num(sch3For8801, "schedule-3.0.line.6c") +
+        num(sch3For8801, "schedule-3.0.line.6d") +
+        num(sch3For8801, "schedule-3.0.line.6f") +
+        num(sch3For8801, "schedule-3.0.line.6g") +
+        num(sch3For8801, "schedule-3.0.line.6h") +
+        num(sch3For8801, "schedule-3.0.line.6i") +
+        num(sch3For8801, "schedule-3.0.line.6j") +
+        num(sch3For8801, "schedule-3.0.line.6l") +
+        num(sch3For8801, "schedule-3.0.line.6m") +
+        num(sch3For8801, "schedule-3.0.line.6z_amount");
       runCheck("IRC_053_PriorYearAmtCredit", sName, () => {
         const M = D.IRC__053__PriorYearAmtCredit;
         const facts = M.Facts.create_Facts(
           status, false, false, bn(0),
-          bn(l1), bn(l2), bn(-Math.abs(l3)), bn(0), bn(0),
+          bn(l1), bn(l2), bn(-Math.abs(l3)), bn(0),
           false, useP3, bn(0), bn(0),
           p3l29 === 0, bn(p3l28), bn(p3l29), bn(p3l30), bn(p3l35), bn(p3l42),
           bn(l12), bn(l14),
           bn(l16), bn(l19), bn(l20),
-          bn(l22), bn(0), bn(0), bn(0), bn(l23),
+          bn(regTax16_2025), bn(sch2L1z_2025), bn(f1040L19_2025), bn(sch3Excl6b6k_2025), bn(l23),
         );
         const snap = M.ReturnSnapshot.create_ReturnSnapshot(
           bn(l4), bn(l5), bn(l6), bn(l7), bn(l8), bn(l9), bn(l10), bn(l11), bn(l12), bn(l13), bn(l14), bn(l15),
@@ -418,6 +467,7 @@ async function main() {
     }
 
     // 7. IRC § 469 Passive Activity Credits (Form 8582-CR)
+    //    Uses `Check_IRC_469_Credits_Form8582CR` — passes ONLY raw Form 8582-CR lines, ZERO Clause_* calls!
     const f8582cr = fieldsOf(forms, "form-8582-cr");
     if (f8582cr && forms.get("form-8582-cr")?.mustFile?.value === true) {
       const l1a = num(f8582cr, "form-8582-cr.0.line.1a_rental_active_credits");
@@ -466,22 +516,18 @@ async function main() {
           bn(l15), bn(0), bn(l27), bn(0), bn(l35 + l16 + l30), bn(0),
         );
         const pol = M.__default.DEFAULT__POLICY;
-        const d12 = l1c === 0 ? M.__default.Clause__8582CR__Line12__PartIIAllowance(facts) : bn(l12);
-        const d14 = l1c === 0 ? M.__default.Clause__8582CR__Line14__PartIIRemainingAllowance(facts) : bn(l14);
-        const d19 = l1c === 0 && l2c === 0 ? M.__default.Clause__8582CR__Line19__RemainingAfterPartII(facts, pol) : bn(l19);
-        const d24 = l2c === 0 ? M.__default.Clause__8582CR__Line24__PartIIIAllowance(facts) : bn(l24);
-        const d26 = l2c === 0 ? M.__default.Clause__8582CR__Line26__PartIIIRemainingAllowance(facts) : bn(l26);
         const snap = M.ReturnSnapshot.create_ReturnSnapshot(
           bn(l1c), bn(l2c), bn(l3c), bn(l4c), bn(l5), bn(l6), bn(l7),
-          d12, d14, bn(l15), bn(l16), d19,
-          d24, d26, bn(l27), bn(l30), bn(l33), bn(l35), bn(l36),
+          bn(l12), bn(l14), bn(l15), bn(l16), bn(l19),
+          bn(l24), bn(l26), bn(l27), bn(l30), bn(l33), bn(l35), bn(l36),
           bn(l16 + l30 + l36), bn(l37), bn(Math.max(0, l5 - l37)),
         );
-        return M.__default.Check__IRC__469__Credits(facts, pol, snap);
+        return M.__default.Check__IRC__469__Credits__Form8582CR(facts, pol, snap);
       });
     }
 
     // 8. IRC §§ 1366/1367 S-Corp Stock & Debt Basis (Form 7203)
+    //    Uses `Check_IRC_1366_Form7203` — checks all printed Form 7203 lines, ZERO ExpectedReturn calls!
     const f7203 = fieldsOf(forms, "form-7203");
     if (f7203 && forms.get("form-7203")?.mustFile?.value === true) {
       const l1 = num(f7203, "form-7203.0.line.1_stock_basis_beginning");
@@ -514,17 +560,147 @@ async function main() {
             bn(0), bn(0), bn(0), bn(0), false,
             bn(l47a), bn(l47b), bn(0),
           );
-          const exp = M.__default.ExpectedReturn(facts, M.__default.DEFAULT__POLICY);
           const snap = M.ReturnSnapshot.create_ReturnSnapshot(
-            bn(l4), bn(l5), exp.dtor_excessDistCapitalGain, bn(l7), bn(l9), bn(l10), bn(l11),
+            bn(l4), bn(l5), bn(0), bn(l7), bn(l9), bn(l10), bn(l11),
             bn(l12), bn(l13), bn(l14), bn(l15),
             bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), false,
-            bn(l47a + l47b), bn(l47e), exp.dtor_nondeductibleCarryforward, bn(0),
+            bn(l47a + l47b), bn(l47e), bn(0), bn(0),
           );
-          return M.__default.Check__IRC__1366(facts, snap);
+          return M.__default.Check__IRC__1366__Form7203(facts, snap);
         });
       } else {
         stats.IRC_1366_704d_PassThroughBasis.skipped += 1;
+      }
+    }
+
+    // 9. IRC §§ 901/904 Foreign Tax Credit (Form 1116 — all baskets + Part IV)
+    const f1116 = fieldsOf(forms, "form-1116");
+    if (f1116 && forms.get("form-1116")?.mustFile?.value === true) {
+      // Validate primary summary copy Form 1116 catalog field IDs on every scenario
+      const summaryL32 = num(f1116, "form-1116.1.line.32_add_lines_25_through_31");
+      const summaryL33 = num(f1116, "form-1116.1.line.33_smaller_of_line_20_or_32");
+      const summaryL34 = num(f1116, "form-1116.1.line.34_reduction_international_boycott");
+      const summaryL35 = num(f1116, "form-1116.1.line.35_foreign_tax_credit");
+      const sch2 = fieldsOf(forms, "schedule-2");
+
+      const accessor: Record<string, unknown> = {};
+      for (const [, form] of forms) {
+        for (const fl of form.fields) if (fl.result?.ok) accessor[fl.fieldId] = fl.result.value;
+      }
+      const set = form1116Set(accessor, filingInfo);
+      const lim = limitationOf(accessor, filingInfo, filingInfo.foreignTax?.sources ?? []);
+      if (set && !("unsupported" in set) && set.partIV && !("unsupported" in set.partIV) && lim && !("unsupported" in lim)) {
+        const qdcg = lim.amounts.qdcg;
+        const adjusted = Boolean(lim.bands);
+        const excTaken = Boolean(lim.exceptionTaken);
+        const l11b = num(f1040, "form-1040.line.11b");
+        const l14 = num(f1040, "form-1040.line.14");
+        const sch1AL37 = num(sch1A, "schedule-1-a.1.line.37_enhanced_senior_deduction");
+        const l16 = num(f1040, "form-1040.line.16");
+        const sch2L1z = num(sch2, "schedule-2.0.line.1z_total_lines_1a_through_1y");
+
+        runCheck("IRC_901_904_ForeignTaxCredit", sName, () => {
+          const M = D.IRC__901__904__ForeignTaxCredit;
+          const wwQdcg = M.WorldwideQdcgBreakdown.create_WorldwideQdcgBreakdown(
+            bn(qdcg.line9), bn(qdcg.line17), bn(qdcg.line20), bn(0), bn(0),
+          );
+          const basketInputs: any[] = [];
+          const basketResults: any[] = [];
+          for (const c of set.copies) {
+            if (!Array.isArray(c.partI)) continue;
+            const cat = c.category === "passive" ? M.BasketCategory.create_Passive() : M.BasketCategory.create_General();
+            const sumCol = (fn: (col: any) => number) => c.partI.reduce((a: number, col: any) => a + fn(col), 0);
+            const l1aTotal = sumCol((col) => col.line1a ?? 0);
+            const l2Total = sumCol((col) => col.line2 ?? 0);
+            const l3c = c.partI[0]?.line3c ?? 0;
+            const l3dCols = c.partI.map((col: any) => bn(col.line3d ?? 0));
+            const l3dTotal = sumCol((col) => col.line3d ?? 0);
+            const l3e = c.partI[0]?.line3e ?? 0;
+            const l3gTotal = sumCol((col) => col.line3g ?? 0);
+            const l4aTotal = sumCol((col) => col.line4a ?? 0);
+            const l6Total = sumCol((col) => col.line6 ?? 0);
+
+            let fQdcg0 = 0, fQdcg15 = 0, fQdcg20 = 0, ordGross = l1aTotal;
+            if (adjusted && lim.bands) {
+              const sources = c.columns.flatMap((col: any) => col.sources);
+              const prefTotal = Math.round(
+                sources.reduce((a: number, src: any) => a + (src.qualifiedDividends ?? 0) + (src.capitalGainDistributions ?? 0), 0),
+              );
+              const grossTotal = Math.round(
+                sources.reduce((a: number, src: any) => a + (src.grossIncome ?? 0), 0),
+              );
+              ordGross = grossTotal - prefTotal;
+              const b = lim.bands;
+              const bTot = b.zeroRate + b.fifteenRate + b.twentyRate;
+              if (bTot > 0 && prefTotal > 0) {
+                fQdcg0 = Math.round((prefTotal * b.zeroRate) / bTot);
+                fQdcg15 = Math.round((prefTotal * b.fifteenRate) / bTot);
+                fQdcg20 = prefTotal - fQdcg0 - fQdcg15;
+              }
+            }
+            const fQdcg = M.ForeignQdcgBreakdown.create_ForeignQdcgBreakdown(
+              bn(fQdcg0), bn(fQdcg15), bn(fQdcg20), bn(0), bn(0), bn(0),
+            );
+            const l10 = Number(c.line10 ?? 0);
+            const l11 = Number(c.line11 ?? 0);
+            const l12 = Number(c.line12 ?? 0);
+            const l13 = Number(c.line13 ?? 0);
+            const l14v = Number(c.line14 ?? 0);
+            const l15 = Number(c.line15 ?? 0);
+            const l16v = Number(c.line16 ?? 0);
+            const l17 = Number(c.line17 ?? 0);
+            const l18 = Number(c.line18 ?? 0);
+            const l21 = Number(c.line21 ?? 0);
+            const l22 = Number(c.line22 ?? 0);
+            const l23 = Number(c.line23 ?? 0);
+            const l24 = Number(c.line24 ?? 0);
+            const excess = Math.max(0, l14v - l23);
+            const ledger = M.CarryoverLedger.create_CarryoverLedger(bn(l10), bn(excess), bn(0), bn(excess), bn(0));
+
+            basketInputs.push(M.BasketInput.create_BasketInput(
+              cat, bn(ordGross), fQdcg, bn(l2Total), bn(l3c), bn(l3dTotal), toSeq(l3dCols), bn(l3e),
+              bn(l4aTotal), bn(0), bn(0), bn(c.line8), bn(l10), bn(l12), false, bn(0),
+              bn(l13), false, bn(0), bn(0), bn(l16v), bn(l22), ledger,
+            ));
+            basketResults.push(M.BasketResult.create_BasketResult(
+              cat, bn(l1aTotal), bn(l3gTotal), bn(l6Total), bn(l15), bn(l11), bn(l14v),
+              bn(l17), bn(l18), bn(l21), bn(l23), bn(l24), bn(excess),
+            ));
+          }
+
+          const facts = M.Facts.create_Facts(
+            status, M.TaxpayerClass.create_USCitizenOrDomesticCorp(),
+            false, true, false, false, false, false, false, bn(0), bn(0),
+            bn(l11b - l14), bn(sch1AL37), wwQdcg,
+            bn(l16), bn(sch2L1z),
+            qdcg.line5 > 0 && qdcg.line23 < qdcg.line24,
+            bn(qdcg.line5),
+            excTaken || !adjusted,
+            bn(summaryL34),
+            toSeq(basketInputs),
+          );
+          const snap = M.ReturnSnapshot.create_ReturnSnapshot(
+            false, toSeq(basketResults), bn(summaryL32), bn(summaryL33), bn(summaryL35),
+          );
+          // Check under Form 1116 printed-form 4-decimal ratio rounding (Lines 3f & 19)
+          const polForm4dp = M.Policy.create_Policy(
+            M.SeniorDedLine18Mode.create_AddBackSeniorDeduction(),
+            M.QdcgFactorMode.create_FourDigitInstructionFactors(),
+            M.Line19RatioMode.create_FourDecimalRatio(),
+            bn(3700),
+          );
+          // Also record any rounding delta vs ExactRationalProduct (`904-LINE19-RATIO-ROUND`)
+          const exactVs = parseVs(M.__default.Check__ForeignTaxCredit__Default(facts, snap));
+          const finalFtcDelta = exactVs.find((v) => v.clause === "line-35");
+          if (finalFtcDelta) {
+            f1116ExactDeltas.push(
+              `${sName}: Line 35 FTC exact-ratio=${finalFtcDelta.expected} vs Form-1116-4dp=${finalFtcDelta.actual} (delta ${finalFtcDelta.actual - finalFtcDelta.expected >= 0 ? "+" : ""}${finalFtcDelta.actual - finalFtcDelta.expected})`,
+            );
+          }
+          return M.__default.Check__ForeignTaxCredit(facts, polForm4dp, snap);
+        });
+      } else {
+        stats.IRC_901_904_ForeignTaxCredit.skipped += 1;
       }
     }
   }
@@ -545,29 +721,18 @@ async function main() {
   }
   console.log("-----------------------------------------------------------------------------");
   console.log(
-    `TOTAL (8 TIER-1 FEDERAL CHECKERS)   ${String(totChecked).padStart(7)}  ${String(totPassed).padStart(7)}  ${String(totFailed).padStart(6)}         ${(totUs / 1000).toFixed(2).padStart(8)}`,
+    `TOTAL (9 TIER-1 FEDERAL CHECKERS)   ${String(totChecked).padStart(7)}  ${String(totPassed).padStart(7)}  ${String(totFailed).padStart(6)}         ${(totUs / 1000).toFixed(2).padStart(8)}`,
   );
   console.log(`\nWall time: ${Math.round(totalMs)} ms | Dafny JS checker total: ${(totUs / 1000).toFixed(2)} ms`);
-
-  for (const [id, st] of Object.entries(stats)) {
-    if (st.viols.length === 0) continue;
-    console.log(`\n>>> VIOLATIONS IN ${id} (${st.viols.length} scenarios):`);
-    for (const item of st.viols.slice(0, 6)) {
-      console.log(`  Scenario: ${item.scenario}`);
-      for (const v of item.vs.slice(0, 4)) {
-        console.log(`    [${v.clause}] ${v.reason} (expected=${v.expected}, actual=${v.actual})`);
-      }
-    }
+  if (f1116ExactDeltas.length > 0) {
+    console.log("\nForm 1116 rounding-convention note [904-LINE19-RATIO-ROUND] (ExactRational vs Form 1116 4-decimal ratio):");
+    for (const d of f1116ExactDeltas) console.log(`  - ${d}`);
   }
-  if (totFailed === 0) console.log("\nZERO VIOLATIONS across all 8 Tier-1 Federal checkers!");
 
-  // 5 Injected-Bug Negative Tests (Federal)
-  let negCaught = 0;
-  const negTotal = 5;
+  // 7 Injected-Bug Negative Tests (Federal Tier-1, ZERO self-copied fields)
   const checkNeg = (name: string, fn: () => any) => {
     const vs = parseVs(fn());
-    if (vs.length > 0) negCaught += 1;
-    else console.error(`NEGATIVE TEST FAILED (missed injected bug): ${name}`);
+    tracker.recordNeg(vs.length > 0, name);
   };
   checkNeg("IRC_163d deduct exceeds NII", () => {
     const M = D.IRC__163d__InvestmentInterest;
@@ -578,10 +743,8 @@ async function main() {
   });
   checkNeg("IRC_1211 MFS $3,000 cap bug", () => {
     const M = D.IRC__1211__1212__CapitalLossLimit;
-    const f = M.Facts.create_Facts(D.TaxCore.FilingStatus.create_MFS(), bn(-10000), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(50000));
-    const exp = M.__default.ComputeExpected(f);
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(bn(-10000), bn(0), bn(-10000), bn(-3000), bn(-3000), exp.dtor_clcwLine1TaxableIncome, bn(3000), exp.dtor_clcwLine3AdjustedTaxableIncome, exp.dtor_clcwLine4DeemedStGain, exp.dtor_clcwLine5StLossPos, exp.dtor_clcwLine6LtGainPos, exp.dtor_clcwLine7StOffset, bn(7000), bn(0), bn(0), bn(0), bn(0), bn(0));
-    return M.__default.Check__IRC__1211__1212(f, bad);
+    const f = M.Facts.create_Facts(D.TaxCore.FilingStatus.create_MFS(), bn(-10000), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(50000), bn(0));
+    return M.__default.Check__IRC__1211__ScheduleD(f, bn(-10000), bn(0), bn(-10000), bn(-3000), bn(-3000));
   });
   checkNeg("IRC_1256 wrong 50/50 split", () => {
     const M = D.IRC__1256__MarkToMarket;
@@ -601,9 +764,42 @@ async function main() {
     const bad = M.ReturnSnapshot.create_ReturnSnapshot(true, false, bn(0), bn(0), bn(0), bn(20000), bn(180000), bn(200000), bn(100000), bn(100000), bn(0), bn(0), bn(0), bn(0), bn(100000), bn(80000), bn(0), bn(0), bn(0));
     return M.__default.Check__IRC__1031(f, bad);
   });
-  console.log(`\nInjected-bug Federal negative tests: ${negCaught}/${negTotal} caught.`);
+  checkNeg("IRC_901_904 FTC exceeds §904(a) limitation", () => {
+    const M = D.IRC__901__904__ForeignTaxCredit;
+    const zf = M.ForeignQdcgBreakdown.create_ForeignQdcgBreakdown(bn(0), bn(0), bn(0), bn(0), bn(0), bn(0));
+    const zw = M.WorldwideQdcgBreakdown.create_WorldwideQdcgBreakdown(bn(0), bn(0), bn(0), bn(0), bn(0));
+    const led = M.CarryoverLedger.create_CarryoverLedger(bn(0), bn(5000), bn(0), bn(5000), bn(0));
+    const b = M.BasketInput.create_BasketInput(
+      M.BasketCategory.create_General(), bn(25000), zf, bn(0), bn(0), bn(25000), toSeq([bn(25000)]), bn(100000),
+      bn(0), bn(0), bn(0), bn(10000), bn(0), bn(0), false, bn(0), bn(0), false, bn(0), bn(0), bn(0), bn(0), led,
+    );
+    const f = M.Facts.create_Facts(
+      D.TaxCore.FilingStatus.create_Single(), M.TaxpayerClass.create_USCitizenOrDomesticCorp(),
+      false, true, false, false, false, false, false, bn(0), bn(0),
+      bn(100000), bn(0), zw, bn(20000), bn(0), false, bn(0), false, bn(0), toSeq([b]),
+    );
+    // Max credit is 25% of $20k = $5,000, but buggy return claims full $10,000 paid!
+    const badRes = M.BasketResult.create_BasketResult(
+      M.BasketCategory.create_General(), bn(25000), bn(0), bn(0), bn(25000), bn(10000), bn(10000),
+      bn(25000), bn(100000), bn(5000), bn(5000), bn(10000), bn(0),
+    );
+    const badSnap = M.ReturnSnapshot.create_ReturnSnapshot(false, toSeq([badRes]), bn(10000), bn(10000), bn(10000));
+    return M.__default.Check__ForeignTaxCredit__Default(f, badSnap);
+  });
+  checkNeg("IRC_901_904 §904(j) claimed above $300 Single threshold", () => {
+    const M = D.IRC__901__904__ForeignTaxCredit;
+    const zw = M.WorldwideQdcgBreakdown.create_WorldwideQdcgBreakdown(bn(0), bn(0), bn(0), bn(0), bn(0));
+    const f = M.Facts.create_Facts(
+      D.TaxCore.FilingStatus.create_Single(), M.TaxpayerClass.create_USCitizenOrDomesticCorp(),
+      false, true, true, true, true, true, false, bn(450), bn(0),
+      bn(80000), bn(0), zw, bn(12000), bn(0), false, bn(0), false, bn(0), toSeq([]),
+    );
+    const badSnap = M.ReturnSnapshot.create_ReturnSnapshot(true, toSeq([]), bn(450), bn(450), bn(450));
+    return M.__default.Check__ForeignTaxCredit__Default(f, badSnap);
+  });
+
   console.log(`IrsChecker manifest: Modules=${D.IrsChecker.__default.ModuleCount().toNumber()}, ActiveConflicts=${D.IrsChecker.__default.ActiveRuleConflicts().length}`);
-  if (totFailed > 0 || negCaught !== negTotal) process.exit(1);
+  tracker.finish("IRS-Tier1-9");
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

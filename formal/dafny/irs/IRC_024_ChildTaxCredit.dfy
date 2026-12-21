@@ -8,9 +8,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_024_ChildTaxCredit {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // 2025 Statutory & IRS Form Constants
@@ -62,7 +64,8 @@ module IRC_024_ChildTaxCredit {
     earnedIncomeCredit: Dollars,    // § 32 earned income credit
     electsSec911: bool,             // True if filing Form 2555 / electing § 911 exclusion
     bonaFidePRResident: bool,       // Bona fide resident of Puerto Rico (§ 24(k)(2)(B))
-    hasValidTaxpayerSSN: bool,      // Taxpayer (or 1 spouse if MFJ) TIN/SSN valid before due date
+    hasValidTaxpayerTIN: bool,      // Taxpayer TIN (SSN or ITIN) issued on/before due date (§ 24(e)(2))
+    hasValidTaxpayerSSN: bool,      // Taxpayer (or 1 spouse if MFJ) valid SSN before due date (§ 24(h)(7)(A)(i))
     isFullTaxYearOrDeath: bool,     // 12-month taxable year or closed by death (§ 24(f))
     inDisallowancePeriod: bool,     // Prior fraud (10y) or reckless (2y) disallowance (§ 24(g)(1))
     mirrorCodeEligible: bool        // Credit allowable in mirror-code possession (§ 24(k)(1)(B))
@@ -96,43 +99,59 @@ module IRC_024_ChildTaxCredit {
   // Clause-Atomic Statutory Functions
   // ---------------------------------------------------------------------------
 
-  // `usc-26-2025::sec::s24::e`, `s24::f`, `s24::g`, `s24::h-7`, `s24::k-1-B`
-  // General taxpayer eligibility for any credit under § 24.
-  function Clause_24_Eligibility(f: Facts): bool {
-    f.hasValidTaxpayerSSN
+  // IrsSourceIds.USC_s24__e, USC_s24__f, USC_s24__g, USC_s24__k_1_B
+  // General taxpayer eligibility for § 24 (including the $500 ODC under § 24(h)(4),
+  // which requires a timely TIN such as an ITIN or SSN under § 24(e)(2), NOT an SSN).
+  function Clause_24_GeneralEligibility(f: Facts): bool {
+    (f.hasValidTaxpayerTIN || f.hasValidTaxpayerSSN)
       && f.isFullTaxYearOrDeath
       && !f.inDisallowancePeriod
       && !f.mirrorCodeEligible
   }
 
-  // `usc-26-2025::sec::s24::b`; `irs-1040s8-face-2025::sec::face-part-i::b01` (lines 1–3)
+  // IrsSourceIds.USC_s24__h_7
+  // § 24(h)(7)(A) SSN requirement applies ONLY "with respect to any qualifying child"
+  // ($2,200 CTC and $1,700 ACTC). Taxpayers with an ITIN (no SSN) are barred from
+  // CTC/ACTC but may still claim the $500 ODC under § 24(h)(4).
+  function Clause_24_h_7_CtcEligibility(f: Facts): bool {
+    Clause_24_GeneralEligibility(f) && f.hasValidTaxpayerSSN
+  }
+
+  // IrsSourceIds.USC_s24__b, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (lines 1–3)
   // Modified AGI = AGI + excluded income under §§ 911, 931, and 933.
   function Clause_24_b_1_MAGI(f: Facts): Dollars {
     f.agi + Pos(f.excludedSec911) + Pos(f.excludedSec931) + Pos(f.excludedSec933)
   }
 
-  // `usc-26-2025::sec::s24::a`, `s24::h-2`; `irs-1040s8-face-2025::sec::face-part-i::b01` (line 5)
-  // Initial CTC = $2,200 × qualifying children under age 17 with required SSN.
+  // IrsSourceIds.USC_s24__a, USC_s24__c, USC_s24__h_2, USC_s24__h_7
+  // Initial CTC = $2,200 × qualifying children under age 17 with required SSN
+  // when taxpayer (or 1 spouse if MFJ) also has a valid SSN per § 24(h)(7)(A)(i).
   function Clause_24_h_2_ChildCredit(f: Facts): Dollars {
-    if Clause_24_Eligibility(f)
+    if Clause_24_h_7_CtcEligibility(f)
     then Pos(f.qualifyingChildren) * CTC_PER_CHILD_2025
     else 0
   }
 
-  // `usc-26-2025::sec::s24::h-4`; `irs-1040s8-face-2025::sec::face-part-i::b01` (line 7)
-  // Initial ODC = $500 × other dependents (including children lacking required SSN).
+  // IrsSourceIds.USC_s24__h_4, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (line 7)
+  // Initial ODC = $500 × other dependents. Does NOT require taxpayer SSN (§ 24(h)(7)(A)
+  // covers only qualifying children). Under § 24(h)(4)(C), any qualifying child
+  // disallowed CTC solely by reason of § 24(h)(7) (e.g., taxpayer has ITIN, not SSN)
+  // is treated as a dependent eligible for the $500 ODC.
   function Clause_24_h_4_OtherDependentCredit(f: Facts): Dollars {
-    if Clause_24_Eligibility(f)
-    then Pos(f.otherDependents) * ODC_PER_DEPENDENT_2025
-    else 0
+    if !Clause_24_GeneralEligibility(f) then
+      0
+    else if f.hasValidTaxpayerSSN then
+      Pos(f.otherDependents) * ODC_PER_DEPENDENT_2025
+    else
+      (Pos(f.otherDependents) + Pos(f.qualifyingChildren)) * ODC_PER_DEPENDENT_2025
   }
 
-  // `usc-26-2025::sec::s24::h-4`; `irs-1040s8-face-2025::sec::face-part-i::b01` (line 8)
+  // IrsSourceIds.USC_s24__h_4, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (line 8)
   function Clause_24_InitialTotalCredit(f: Facts): Dollars {
     Clause_24_h_2_ChildCredit(f) + Clause_24_h_4_OtherDependentCredit(f)
   }
 
-  // `usc-26-2025::sec::s24::b`, `s24::h-3`; `irs-1040s8-face-2025::sec::face-part-i::b01` (line 9)
+  // IrsSourceIds.USC_s24__b, USC_s24__h_3, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (line 9)
   // Threshold amount: $400,000 for MFJ, $200,000 for all other filing statuses.
   function Clause_24_h_3_PhaseoutThreshold(f: Facts): Dollars {
     if f.filingStatus == MFJ
@@ -140,61 +159,61 @@ module IRC_024_ChildTaxCredit {
     else PHASEOUT_THRESHOLD_OTHER_2025
   }
 
-  // `usc-26-2025::sec::s24::b`; `irs-1040s8-face-2025::sec::face-part-i::b01` (line 10)
+  // IrsSourceIds.USC_s24__b, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (line 10)
   function Clause_24_b_1_PhaseoutExcess(f: Facts): Dollars {
     Pos(Clause_24_b_1_MAGI(f) - Clause_24_h_3_PhaseoutThreshold(f))
   }
 
-  // `usc-26-2025::sec::s24::b`; `irs-1040s8-face-2025::sec::face-part-i::b01` (lines 10–11)
+  // IrsSourceIds.USC_s24__b, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (lines 10–11)
   // Reduction = $50 for each $1,000 (or fraction thereof) of MAGI over threshold.
   function Clause_24_b_1_PhaseoutReduction(f: Facts): Dollars {
     CeilDiv(Clause_24_b_1_PhaseoutExcess(f), PHASEOUT_UNIT_DOLLARS) * PHASEOUT_RATE_PER_UNIT
   }
 
-  // `usc-26-2025::sec::s24::b`; `irs-1040s8-face-2025::sec::face-part-i::b01` (line 12)
+  // IrsSourceIds.USC_s24__b, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (line 12)
   // Credit after AGI phaseout, floored at $0.
   function Clause_24_b_1_CreditAfterPhaseout(f: Facts): Dollars {
     Pos(Clause_24_InitialTotalCredit(f) - Clause_24_b_1_PhaseoutReduction(f))
   }
 
-  // `usc-26-2025::sec::s24::d-1-A`; `irs-1040s8-inst-2025::sec::limits-on-the-ctc-and-odc::b01`
+  // IrsSourceIds.USC_s24__d_1_A, CORPUS_irs_1040s8_inst_2025__limits_on_the_ctc_and_odc__b01
   // Nonrefundable CTC/ODC limited to § 26(a) tax liability limit.
   function Clause_24_d_1_A_NonrefundableCredit(f: Facts): Dollars {
     Min(Clause_24_b_1_CreditAfterPhaseout(f), Pos(f.taxLiabilityLimit))
   }
 
-  // `usc-26-2025::sec::s24::d-3`; `irs-1040s8-face-2025::sec::face-part-i::b03`
+  // IrsSourceIds.USC_s24__d_3, CORPUS_irs_1040s8_face_2025__face_part_i__b03
   // Taxpayers electing § 911 exclusion (Form 2555) cannot claim ACTC.
   function Clause_24_d_3_ActcDisqualified(f: Facts): bool {
     f.electsSec911 || f.excludedSec911 > 0
   }
 
-  // `usc-26-2025::sec::s24::h-5`, `s24::i`; `irs-1040s8-face-2025::sec::face-part-i::b03` (line 16b)
-  // Maximum refundable ACTC = $1,700 × qualifying children (ODC excluded).
+  // IrsSourceIds.USC_s24__h_5, USC_s24__i, CORPUS_irs_1040s8_face_2025__face_part_i__b03 (line 16b)
+  // Maximum refundable ACTC = $1,700 × qualifying children (ODC excluded; requires taxpayer SSN).
   function Clause_24_h_5_ActcMaxPerChildCap(f: Facts): Dollars {
-    if Clause_24_Eligibility(f)
+    if Clause_24_h_7_CtcEligibility(f)
     then Pos(f.qualifyingChildren) * ACTC_MAX_PER_CHILD_2025
     else 0
   }
 
-  // `usc-26-2025::sec::s24::d-1-A`; `irs-1040s8-face-2025::sec::face-part-i::b03` (line 16a)
+  // IrsSourceIds.USC_s24__d_1_A, CORPUS_irs_1040s8_face_2025__face_part_i__b03 (line 16a)
   // Unused credit after nonrefundable CTC/ODC.
   function Clause_24_d_1_A_RemainingCredit(f: Facts): Dollars {
     Pos(Clause_24_b_1_CreditAfterPhaseout(f) - Clause_24_d_1_A_NonrefundableCredit(f))
   }
 
-  // `usc-26-2025::sec::s24::d-1-A`, `s24::h-5`; `irs-1040s8-face-2025::sec::face-part-i::b03` (line 17)
+  // IrsSourceIds.USC_s24__d_1_A, USC_s24__h_5, CORPUS_irs_1040s8_face_2025__face_part_i__b03 (line 17)
   function Clause_24_d_1_A_TentativeActc(f: Facts): Dollars {
     Min(Clause_24_d_1_A_RemainingCredit(f), Clause_24_h_5_ActcMaxPerChildCap(f))
   }
 
-  // `usc-26-2025::sec::s24::d-1-B`, `s24::h-6`; `irs-1040s8-face-2025::sec::face-part-i::b03` (line 19)
+  // IrsSourceIds.USC_s24__d_1_B, USC_s24__h_6, CORPUS_irs_1040s8_face_2025__face_part_i__b03 (line 19)
   // Earned income in excess of $2,500.
   function Clause_24_h_6_ActcEarnedIncomeExcess(f: Facts): Dollars {
     Pos(Pos(f.earnedIncome) - ACTC_EARNED_INCOME_THRESHOLD_2025)
   }
 
-  // `usc-26-2025::sec::s24::d-1-B`; `irs-1040s8-face-2025::sec::face-part-i::b03` (line 20)
+  // IrsSourceIds.USC_s24__d_1_B, CORPUS_irs_1040s8_face_2025__face_part_i__b03 (line 20)
   // 15% of earned income over $2,500, rounded half-up to whole dollars.
   function Clause_24_d_1_B_i_EarnedIncomeFormula(f: Facts): Dollars {
     RoundRatio(
@@ -203,13 +222,13 @@ module IRC_024_ChildTaxCredit {
     )
   }
 
-  // `usc-26-2025::sec::s24::d-1-B`, `s24::k-2`; `irs-1040s8-face-2025::sec::face-part-i::b03`
+  // IrsSourceIds.USC_s24__d_1_B, USC_s24__k_2, CORPUS_irs_1040s8_face_2025__face_part_i__b03
   // Alternative SS-tax method applies to 3+ qualifying children or bona fide PR residents.
   function Clause_24_d_1_B_ii_EligibleForSSTaxAlt(f: Facts): bool {
     Pos(f.qualifyingChildren) >= ACTC_SS_ALT_MIN_CHILDREN || f.bonaFidePRResident
   }
 
-  // `usc-26-2025::sec::s24::d-1-B`, `s24::d-2`, `s24::k-2`
+  // IrsSourceIds.USC_s24__d_1_B, USC_s24__d_2, USC_s24__k_2
   // Excess of social security taxes over § 32 earned income credit (when eligible).
   function Clause_24_d_1_B_ii_SSTaxFormula(f: Facts): Dollars {
     if Clause_24_d_1_B_ii_EligibleForSSTaxAlt(f)
@@ -217,7 +236,7 @@ module IRC_024_ChildTaxCredit {
     else 0
   }
 
-  // `usc-26-2025::sec::s24::d-1-B`
+  // IrsSourceIds.USC_s24__d_1_B
   function Clause_24_d_1_B_ActcFormulaCap(f: Facts): Dollars {
     Max(
       Clause_24_d_1_B_i_EarnedIncomeFormula(f),
@@ -225,10 +244,10 @@ module IRC_024_ChildTaxCredit {
     )
   }
 
-  // `usc-26-2025::sec::s24::d-1`, `s24::d-3`, `s24::h-5`; `irs-1040s8-face-2025::sec::face-part-i::b03`
-  // Final Additional Child Tax Credit (refundable portion).
+  // IrsSourceIds.USC_s24__d_1, USC_s24__d_3, USC_s24__h_5, USC_s24__h_7
+  // Final Additional Child Tax Credit (refundable portion; requires taxpayer SSN).
   function Clause_24_d_1_ACTC(f: Facts): Dollars {
-    if !Clause_24_Eligibility(f) || Clause_24_d_3_ActcDisqualified(f)
+    if !Clause_24_h_7_CtcEligibility(f) || Clause_24_d_3_ActcDisqualified(f)
     then 0
     else Min(Clause_24_d_1_A_TentativeActc(f), Clause_24_d_1_B_ActcFormulaCap(f))
   }
@@ -271,6 +290,119 @@ module IRC_024_ChildTaxCredit {
     + CheckField("24(b)(1)/after", "Credit after phaseout mismatch", Clause_24_b_1_CreditAfterPhaseout(f), r.creditAfterPhaseout)
     + CheckField("24(d)(1)(A)", "Nonrefundable CTC/ODC mismatch", Clause_24_d_1_A_NonrefundableCredit(f), r.nonrefundableCredit)
     + CheckField("24(d)(1)", "Additional CTC mismatch", Clause_24_d_1_ACTC(f), r.additionalChildTaxCredit)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_24_GeneralEligibility", [
+        IrsSourceIds.USC_s24__e,
+        IrsSourceIds.USC_s24__f,
+        IrsSourceIds.USC_s24__g,
+        IrsSourceIds.USC_s24__k_1_B
+      ]),
+      ClauseCitation("Clause_24_h_7_CtcEligibility", [
+        IrsSourceIds.USC_s24__h_7
+      ]),
+      ClauseCitation("Clause_24_b_1_MAGI", [
+        IrsSourceIds.USC_s24__b,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_24_h_2_ChildCredit", [
+        IrsSourceIds.USC_s24__a,
+        IrsSourceIds.USC_s24__c,
+        IrsSourceIds.USC_s24__h_1,
+        IrsSourceIds.USC_s24__h_2,
+        IrsSourceIds.USC_s24__h_7,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_24_h_4_OtherDependentCredit", [
+        IrsSourceIds.USC_s24__h_4,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_24_InitialTotalCredit", [
+        IrsSourceIds.USC_s24__h_4,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_24_h_3_PhaseoutThreshold", [
+        IrsSourceIds.USC_s24__b,
+        IrsSourceIds.USC_s24__h_3,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_24_b_1_PhaseoutReduction", [
+        IrsSourceIds.USC_s24__b,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_24_b_1_CreditAfterPhaseout", [
+        IrsSourceIds.USC_s24__b,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_24_d_1_A_NonrefundableCredit", [
+        IrsSourceIds.USC_s24__d_1_A,
+        IrsSourceIds.CORPUS_irs_1040s8_inst_2025__limits_on_the_ctc_and_odc__b01
+      ]),
+      ClauseCitation("Clause_24_d_3_ActcDisqualified", [
+        IrsSourceIds.USC_s24__d_3,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b03
+      ]),
+      ClauseCitation("Clause_24_h_5_ActcMaxPerChildCap", [
+        IrsSourceIds.USC_s24__h_5,
+        IrsSourceIds.USC_s24__i,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b03,
+        IrsSourceIds.CORPUS_irs_1040s8_inst_2025__what_s_new__b02
+      ]),
+      ClauseCitation("Clause_24_h_6_ActcEarnedIncomeExcess", [
+        IrsSourceIds.USC_s24__d_1_B,
+        IrsSourceIds.USC_s24__h_6,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b03
+      ]),
+      ClauseCitation("Clause_24_d_1_B_i_EarnedIncomeFormula", [
+        IrsSourceIds.USC_s24__d_1_B,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b03
+      ]),
+      ClauseCitation("Clause_24_d_1_B_ii_EligibleForSSTaxAlt", [
+        IrsSourceIds.USC_s24__d_1_B,
+        IrsSourceIds.USC_s24__k_2,
+        IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b03
+      ]),
+      ClauseCitation("Clause_24_d_1_B_ii_SSTaxFormula", [
+        IrsSourceIds.USC_s24__d_1_B,
+        IrsSourceIds.USC_s24__d_2,
+        IrsSourceIds.USC_s24__k_2
+      ]),
+      ClauseCitation("Clause_24_d_1_ACTC", [
+        IrsSourceIds.USC_s24__d_1,
+        IrsSourceIds.USC_s24__d_1_cont,
+        IrsSourceIds.USC_s24__d_3,
+        IrsSourceIds.USC_s24__h_5,
+        IrsSourceIds.USC_s24__h_7
+      ])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_024_ChildTaxCredit",
+      coveredSections := [IrsSourceIds.SEC_USC_s24],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s24__j_1, "Advance child tax credit reconciliation (§ 7527A) applied only to TY 2021 monthly payments."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_A, "Excess advance CTC recapture applied only to TY 2021 § 7527A advance payments."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_i, "Safe harbor for TY 2021 excess advance CTC payments is inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_ii, "Safe harbor phaseout for TY 2021 advance CTC payments is inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_iii, "Applicable income thresholds for TY 2021 advance CTC safe harbor are inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_iv, "Safe harbor dollar amount for TY 2021 advance CTC is inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__k_1_A, "Treasury payments to mirror-code U.S. possessions are intergovernmental transfers, not Form 1040 rules."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__k_1_C, "Mirror-code tax system definition supports possession transfers outside individual Form 1040 computation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__k_3_A, "Treasury payments to American Samoa are intergovernmental transfers outside Form 1040 computation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__k_3_B, "American Samoa distribution plan approval is an intergovernmental requirement outside Form 1040."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__k_3_C, "American Samoa coordination rule applies to territorial residents rather than standard Form 1040."),
+        OutOfScopeBlock(IrsSourceIds.USC_s24__k_4, "31 U.S.C. § 1324 appropriation treatment of territorial payments is outside Form 1040 computation.")
+      ]
+    )
   }
 
   // ---------------------------------------------------------------------------
@@ -325,5 +457,19 @@ module IRC_024_ChildTaxCredit {
     requires ReturnObeys_IRC_024(f, r1)
     requires ReturnObeys_IRC_024(f, r2)
     ensures r1 == r2
+  {}
+
+  // Theorem 5: § 24(h)(4) & § 24(h)(7)(A) ITIN taxpayer rule — a taxpayer with a timely
+  // TIN (e.g., ITIN) but without an SSN receives $0 CTC and $0 ACTC, yet STILL receives
+  // the $500 ODC for other dependents (and for qualifying children reclassified under § 24(h)(4)(C)).
+  lemma Theorem_ItinTaxpayerGetsOdcNotCtc(f: Facts)
+    requires ValidFacts(f)
+    requires f.hasValidTaxpayerTIN && !f.hasValidTaxpayerSSN
+    requires f.isFullTaxYearOrDeath && !f.inDisallowancePeriod && !f.mirrorCodeEligible
+    ensures Clause_24_GeneralEligibility(f)
+    ensures !Clause_24_h_7_CtcEligibility(f)
+    ensures Clause_24_h_2_ChildCredit(f) == 0
+    ensures Clause_24_d_1_ACTC(f) == 0
+    ensures Clause_24_h_4_OtherDependentCredit(f) == (f.otherDependents + f.qualifyingChildren) * ODC_PER_DEPENDENT_2025
   {}
 }

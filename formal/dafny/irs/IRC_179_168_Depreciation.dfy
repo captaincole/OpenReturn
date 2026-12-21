@@ -9,9 +9,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_179_168_Depreciation {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 1. Tax Year 2025 Statutory Constants
@@ -53,8 +55,8 @@ module IRC_179_168_Depreciation {
     "179-LINE1-WS1-2025",
     StatuteFlatMax,
     Worksheet1CapAtCost,
-    "usc-26-2025::sec::s179::b-1; usc-26-2025::sec::s179::b-3-B",
-    "irs-4562-inst-2025::sec::line-3::b01; irs-4562-inst-2025::sec::line-3::b02",
+    IrsSourceIds.USC_s179__b_1 + "; " + IrsSourceIds.USC_s179__b_3_B,
+    IrsSourceIds.CORPUS_irs_4562_inst_2025__line_3__b01 + "; " + IrsSourceIds.CORPUS_irs_4562_inst_2025__line_3__b02,
     "Statute sets the § 179 dollar limit at $2,500,000 without capping it at current-year cost. Worksheet 1 line 3 caps line 1 at total cost, which improperly blocks prior-year § 179 carryovers (and halves MFS limits below cost) when total cost < $2,500,000. Statute governs."
   )
 
@@ -62,8 +64,8 @@ module IRC_179_168_Depreciation {
     "179-SUV-COLA-2025",
     SEC179_SUV_LIMIT_2025,
     SEC179_SUV_BASE_STATUTE,
-    "irs-4562-inst-2025::sec::what-s-new::b02",
-    "usc-26-2025::sec::s179::b-5-A",
+    IrsSourceIds.CORPUS_irs_4562_inst_2025__what_s_new__b02,
+    IrsSourceIds.USC_s179__b_5_A,
     "Delegated inflation adjustment under § 179(b)(6)(A)(ii)(II): base $25,000 is indexed from calendar year 2017 and rounded to the nearest $100, yielding $31,300 for tax year 2025."
   )
 
@@ -75,8 +77,8 @@ module IRC_179_168_Depreciation {
     "168k-PRE-JAN20-PHASEDOWN-2025",
     PreJan20Phasedown40or60,
     RepealedK6Literal100,
-    "irs-4562-inst-2025::sec::line-14::b03; irs-4562-inst-2025::sec::line-14::b04",
-    "usc-26-2025::sec::s168::k-1; usc-26-2025::sec::s168::k-6",
+    IrsSourceIds.CORPUS_irs_4562_inst_2025__line_14__b03 + "; " + IrsSourceIds.CORPUS_irs_4562_inst_2025__line_14__b04,
+    IrsSourceIds.USC_s168__k_1 + "; " + IrsSourceIds.USC_s168__k_6,
     "Effective-date amendment lag in federal.db: Pub. L. 119-21 § 70301 repealed § 168(k)(6) only for property acquired after January 19, 2025. Qualified property acquired after Sept. 27, 2017 and before Jan. 20, 2025 placed in service in 2025 remains subject to the 40% (60% long-production/aircraft) phasedown."
   )
 
@@ -88,8 +90,8 @@ module IRC_179_168_Depreciation {
     "179-REALPROP-CARRYOVER-2025",
     AllowRealPropCarryover,
     ExcludeRealPropAtZeroLimit,
-    "irs-4562-inst-2025::sec::section-179-property::b03",
-    "irs-4562-inst-2025::sec::line-5::b01",
+    IrsSourceIds.CORPUS_irs_4562_inst_2025__section_179_property__b03,
+    IrsSourceIds.CORPUS_irs_4562_inst_2025__line_5__b01,
     "Scrivener/legacy carryover wording in line-5::b01 contradicts section-179-property::b03 and post-TCJA § 179, which allows disallowed qualified § 179 real property deductions to carry over on line 13."
   )
 
@@ -425,9 +427,8 @@ module IRC_179_168_Depreciation {
     RoundRatio(basis * rate, FULL_BPS)
   }
 
-  // usc-26-2025::sec::s168::k-1 (subparagraph (B))
-  // Remaining adjusted basis before computing regular MACRS depreciation.
-  function Clause_168_k_RemainingBasisAfterBonus(prop: BonusProperty, p: Policy): Dollars {
+  // Proof helper: Remaining adjusted basis after § 168(k) bonus before Part III MACRS.
+  function RemainingBasisAfterBonus(prop: BonusProperty, p: Policy): Dollars {
     Pos(Clause_168_k_1_B_DepreciableBasisAfter179(prop) - Clause_168_k_PropertyBonusAllowance(prop, p))
   }
 
@@ -486,6 +487,8 @@ module IRC_179_168_Depreciation {
     && r.line10PriorCarryover == exp.line10PriorCarryover
     && r.line11BusinessIncomeLimit == exp.line11BusinessIncomeLimit
     && r.line12Sec179Deduction == exp.line12Sec179Deduction
+    && r.line12Sec179Deduction == Clause_179_b_3_StatuteAllowedDeduction(
+         exp.line5DollarLimit, exp.line8TotalElected, exp.line10PriorCarryover, f.activeBusinessIncomeWithout179)
     && r.line13CarryoverTo2026 == exp.line13CarryoverTo2026
     && r.line14SpecialAllowance == exp.line14SpecialAllowance
   }
@@ -546,11 +549,365 @@ module IRC_179_168_Depreciation {
     + (if r.line11BusinessIncomeLimit != exp.line11BusinessIncomeLimit
       then [ClauseViolation("IRC 179", "179(b)(3)(A) / 4562 L11", "Business income limitation mismatch", exp.line11BusinessIncomeLimit, r.line11BusinessIncomeLimit)] else [])
     + (if r.line12Sec179Deduction != exp.line12Sec179Deduction
+          || r.line12Sec179Deduction != Clause_179_b_3_StatuteAllowedDeduction(
+               exp.line5DollarLimit, exp.line8TotalElected, exp.line10PriorCarryover, f.activeBusinessIncomeWithout179)
       then [ClauseViolation("IRC 179", "179(b)(3) / 4562 L12", "Allowed section 179 expense deduction mismatch", exp.line12Sec179Deduction, r.line12Sec179Deduction)] else [])
     + (if r.line13CarryoverTo2026 != exp.line13CarryoverTo2026
       then [ClauseViolation("IRC 179", "179(b)(3)(B) / 4562 L13", "Disallowed section 179 carryover to 2026 mismatch", exp.line13CarryoverTo2026, r.line13CarryoverTo2026)] else [])
     + (if r.line14SpecialAllowance != exp.line14SpecialAllowance
       then [ClauseViolation("IRC 168(k)", "168(k) / 4562 L14", "Special (bonus) depreciation allowance mismatch", exp.line14SpecialAllowance, r.line14SpecialAllowance)] else [])
+  }
+
+  // =========================================================================
+  // 7b. Statutory Subdivision Coverage & Citation Manifest
+  // =========================================================================
+
+  opaque function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      TaxCore.ClauseCitation("Clause_4562_Line2_CombinedTotalCost", [
+        IrsSourceIds.USC_s179__b_4,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_2__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_1_MaxDollarLimit", [
+        IrsSourceIds.USC_s179__b_1,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_1__b01,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_3__b01,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_3__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_2_PhaseoutThreshold", [
+        IrsSourceIds.USC_s179__b_2,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__what_s_new__b02,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_3__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_2_PhaseoutReduction", [
+        IrsSourceIds.USC_s179__b_2,
+        IrsSourceIds.CORPUS_irs_4562_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_2_CombinedDollarLimit", [
+        IrsSourceIds.USC_s179__b_2,
+        IrsSourceIds.CORPUS_irs_4562_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_4_DollarLimitForFilingStatus", [
+        IrsSourceIds.USC_s179__b_4,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_5__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_5_SuvDollarCap", [
+        IrsSourceIds.USC_s179__b_5_A,
+        IrsSourceIds.USC_s179__b_6,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__what_s_new__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_5_AllSuvsWithinCap", [
+        IrsSourceIds.USC_s179__b_5_A
+      ]),
+      TaxCore.ClauseCitation("Clause_179_CanElect", [
+        IrsSourceIds.USC_s179__a,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__specific_instructions__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_4562_Line8_TotalElected", [
+        IrsSourceIds.USC_s179__a,
+        IrsSourceIds.CORPUS_irs_4562_face_2025__face_part_i__b01,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_5__b01,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__specific_instructions__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_4562_Line9_TentativeDeduction", [
+        IrsSourceIds.CORPUS_irs_4562_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_4562_Line10_PriorCarryover", [
+        IrsSourceIds.USC_s179__b_3_B,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_10__b01,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__section_179_property__b03,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_5__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_3_A_BusinessIncomeLimit", [
+        IrsSourceIds.USC_s179__b_3_A,
+        IrsSourceIds.USC_s179__b_3_C,
+        IrsSourceIds.CORPUS_irs_4562_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_3_AllowedDeduction", [
+        IrsSourceIds.USC_s179__b_3_A,
+        IrsSourceIds.USC_s179__b_3_B,
+        IrsSourceIds.CORPUS_irs_4562_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_3_B_CarryoverTo2026", [
+        IrsSourceIds.USC_s179__b_3_B,
+        IrsSourceIds.CORPUS_irs_4562_face_2025__face_part_i__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_179_b_3_StatuteAllowedDeduction", [
+        IrsSourceIds.USC_s179__b_3_A,
+        IrsSourceIds.USC_s179__b_3_B
+      ]),
+      TaxCore.ClauseCitation("Clause_168_k_1_B_DepreciableBasisAfter179", [
+        IrsSourceIds.USC_s168__k_1,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__specific_instructions__b03,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_14__b10
+      ]),
+      TaxCore.ClauseCitation("Clause_168_k_PartIIEligible", [
+        IrsSourceIds.CORPUS_irs_4562_face_2025__face_part_ii__b01,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_14__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_168_k_ApplicableRateBps", [
+        IrsSourceIds.USC_s168__k_1,
+        IrsSourceIds.USC_s168__k_6,
+        IrsSourceIds.USC_s168__k_10,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_14__b02,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_14__b03,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_14__b04
+      ]),
+      TaxCore.ClauseCitation("Clause_168_k_PropertyBonusAllowance", [
+        IrsSourceIds.USC_s168__k_1,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_14__b10
+      ]),
+      TaxCore.ClauseCitation("Clause_4562_Line14_TotalSpecialAllowance", [
+        IrsSourceIds.CORPUS_irs_4562_face_2025__face_part_ii__b01,
+        IrsSourceIds.CORPUS_irs_4562_inst_2025__line_14__b01
+      ])
+    ]
+  }
+
+  opaque function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+    [
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__b_5_B, "SUV gross vehicle weight rating (6,000-14,000 lbs) definition under § 179(b)(5)(B) is an upstream asset classification."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__c, "Section 179 election and revocation procedural rules under § 179(c) are outside numeric Form 4562 verification."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_1, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_10, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_2, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_3, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_4, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_5, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_6, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_7, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_8, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__d_9, "Section 179 property definitions, controlled groups, partnerships/S-corps, and recapture under § 179(d) are upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s179__e, "Qualified real property definitions (QIP, roofs, HVAC, fire/alarm systems) under § 179(e) are upstream classifications."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__a, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__b, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__b_1, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__b_2, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__b_3, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__b_4, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__b_5, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__c, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__d, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__d_1, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__d_2, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__d_3, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__d_4, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_1, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_2, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_A, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B_cont, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B_i, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B_ii, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B_iii, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B_iv, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B_v, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B_vi, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B_vii, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_B_viii, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_C, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_D, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_E, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_3_F, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_4, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_5, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__e_6, "Regular MACRS depreciation methods, recovery periods, conventions, and property classes (§ 168(a)-(e), Form 4562 Part III) are out of scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__f, "Property excluded from MACRS (churning, unit-of-production, films, public utility) under § 168(f) is upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__f_1, "Property excluded from MACRS (churning, unit-of-production, films, public utility) under § 168(f) is upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__f_2, "Property excluded from MACRS (churning, unit-of-production, films, public utility) under § 168(f) is upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__f_3, "Property excluded from MACRS (churning, unit-of-production, films, public utility) under § 168(f) is upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__f_4, "Property excluded from MACRS (churning, unit-of-production, films, public utility) under § 168(f) is upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__f_5_A, "Property excluded from MACRS (churning, unit-of-production, films, public utility) under § 168(f) is upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__f_5_B, "Property excluded from MACRS (churning, unit-of-production, films, public utility) under § 168(f) is upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__f_5_C, "Property excluded from MACRS (churning, unit-of-production, films, public utility) under § 168(f) is upstream."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_1, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_2, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_3_A, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_3_B, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_3_C, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_3_D, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_3_E, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_A, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_B, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_C, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_D, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_E, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_F, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_G, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_H, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_I, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_J, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_K, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_L, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_4_cont, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_5, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_6_A, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_6_B, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_7, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__g_8, "Alternative Depreciation System (ADS) rules under § 168(g) are outside Form 4562 Part I/II bonus depreciation scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1_A, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1_B_i, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1_B_ii, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1_B_iii, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1_B_iv, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1_B_v, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1_C, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1_D, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_1_E, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_2_A, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_2_B, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_2_C, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_2_D, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_2_E_i, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_2_E_ii, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_2_E_iii, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_2_E_iv, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_3_A, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_3_B, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_4, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_4_A, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_4_B, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_4_C, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_4_D, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_5, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_A, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_B, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_C, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_D, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_E, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_F_cont, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_F_i, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_F_ii, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_F_iii, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_6_G, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_7, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__h_8, "Tax-exempt use and tax-exempt bond financed property rules under § 168(h) are outside individual Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_1, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_10, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_11, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_12, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_13_A, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_13_B, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_13_B_i, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_13_B_ii, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_13_B_iii, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_13_B_iv, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_A, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_B, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_C, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_D, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_D_i, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_D_ii, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_D_iii, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_D_iv, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_D_v, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_D_vi, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_D_vii, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_14_D_viii, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_15_A, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_15_B, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_15_C, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_15_D, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_16, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_17, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_18, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_19, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_2_A, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_2_B, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_2_C, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_3, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_4, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_5, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_6, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_7_A, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_7_B, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_7_C, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_8, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_9_A, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_9_B, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__i_9_C, "General MACRS definitions, general asset accounts, and special rules under § 168(i) are outside Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_1, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_2, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_3, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_4, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_4_A, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_4_B, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_4_C, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_5, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_6, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_7, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_8, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__j_9, "Indian reservation property special recovery periods under § 168(j) are outside Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_A, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_A_i, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_A_ii, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_B, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_C, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_D, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_E_cont, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_E_i, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_E_ii, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_F, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_G, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_2_H, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_3, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_4, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_5_A, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_5_B, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_5_C, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_5_D, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_5_E, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_7, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_8, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__k_9, "Detailed § 168(k) qualified property definitions, acquisition-date rules, plants, and films/TV are upstream of BonusProperty facts."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__l_1, "Second generation biofuel plant special allowance under § 168(l) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__l_2, "Second generation biofuel plant special allowance under § 168(l) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__l_3, "Second generation biofuel plant special allowance under § 168(l) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__l_4, "Second generation biofuel plant special allowance under § 168(l) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__l_5, "Second generation biofuel plant special allowance under § 168(l) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__l_6, "Second generation biofuel plant special allowance under § 168(l) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__l_7, "Second generation biofuel plant special allowance under § 168(l) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_1, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_2, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_2_A, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_2_B, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_2_C, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_2_D, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_3, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_3_A, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_3_B, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__m_3_C, "Reuse and recycling property special allowance under § 168(m) is outside individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_1, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2_A, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2_B_i, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2_B_ii, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2_C, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2_D, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2_E, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2_F, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2_G, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_2_H, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_3, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_4, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_5, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_6, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s168__n_7, "Qualified production property special allowance under § 168(n) is outside standard individual Form 4562 Part I/II scope.")
+    ]
+  }
+
+  opaque function Coverage(): TaxCore.ModuleCoverage {
+    TaxCore.ModuleCoverage(
+      moduleName := "IRC_179_168_Depreciation",
+      coveredSections := [IrsSourceIds.SEC_USC_s179, IrsSourceIds.SEC_USC_s168],
+      clauseCitations := ClauseCitations(),
+      outOfScope := OutOfScopeSubdivisions()
+    )
   }
 
   // =========================================================================
@@ -650,7 +1007,7 @@ module IRC_179_168_Depreciation {
     ensures (prop.isQualifiedProperty && !prop.isListedProperty && !prop.electsOutOfBonus
              && prop.isAcquiredAfterJan19_2025 && !prop.electsK10TransitionRate)
             ==> (Clause_168_k_PropertyBonusAllowance(prop, p) == Clause_168_k_1_B_DepreciableBasisAfter179(prop)
-                 && Clause_168_k_RemainingBasisAfterBonus(prop, p) == 0)
+                 && RemainingBasisAfterBonus(prop, p) == 0)
   {
     var basis := Clause_168_k_1_B_DepreciableBasisAfter179(prop);
     var rate := Clause_168_k_ApplicableRateBps(prop, p);
@@ -689,9 +1046,18 @@ module IRC_179_168_Depreciation {
       1_000_000,
       []
     );
+    var p1 := DEFAULT_POLICY;
+    var p2 := DEFAULT_POLICY.(line1Rule := Worksheet1CapAtCost);
     assert ValidFacts(f);
-    assert ExpectedReturn(f, DEFAULT_POLICY).line12Sec179Deduction == 600_000;
-    assert ExpectedReturn(f, DEFAULT_POLICY.(line1Rule := Worksheet1CapAtCost)).line12Sec179Deduction == 100_000;
+    assert Clause_4562_Line2_CombinedTotalCost(f) == 100_000;
+    assert Clause_179_b_1_MaxDollarLimit(100_000, p1) == 2_500_000;
+    assert Clause_179_b_1_MaxDollarLimit(100_000, p2) == 100_000;
+    assert ExpectedReturn(f, p1).line5DollarLimit == 2_500_000;
+    assert ExpectedReturn(f, p1).line11BusinessIncomeLimit == 1_000_000;
+    assert ExpectedReturn(f, p1).line12Sec179Deduction == 600_000;
+    assert ExpectedReturn(f, p2).line5DollarLimit == 100_000;
+    assert ExpectedReturn(f, p2).line11BusinessIncomeLimit == 100_000;
+    assert ExpectedReturn(f, p2).line12Sec179Deduction == 100_000;
   }
 
   // Theorem 9b: Boundary agreement for ACTIVE_LINE1_RULE outside the divergence zone.

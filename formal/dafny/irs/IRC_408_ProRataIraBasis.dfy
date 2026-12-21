@@ -12,9 +12,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_408_ProRataIraBasis {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // Policy & Conflict / Ambiguity Annotation (per CONFLICTS.md)
@@ -41,9 +43,9 @@ module IRC_408_ProRataIraBasis {
     id := "408-LINE10-RATIO-PRECISION",
     chosen := Scale10000,
     rejected := Scale1000,
-    chosenSource := "irs-8606-face-2025::sec::face-part-i::b03",
-    rejectedSource := "irs-8606-face-2025::sec::face-part-i::b03",
-    reason := "Form 8606 Line 10 requires rounding to 'at least 3 places'. Scale 10000 (4 decimal places) satisfies the instruction while reducing rounding drift on large IRA conversions."
+    chosenSource := IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03,
+    rejectedSource := IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03,
+    reason := "Form 8606 Line 10 requires rounding to 'at least 3 places'. Scale 10000 (4 decimal places) is used as the canonical expected display scale while the checker accepts any ratio rounded to at least 3 decimal places (3, 4, 5+ decimal places, or exact rational)."
   )
 
   function ConflictRecord(): RuleConflictRecord {
@@ -72,19 +74,19 @@ module IRC_408_ProRataIraBasis {
   // Typed Input Facts & Return Snapshot
   // ---------------------------------------------------------------------------
 
-  // OpenReturn Decision 8606-1: Form 8606 line 14 instructions add Line 15c
-  // Worksheet line 6 basis directly to line 14, whereas the Total Basis Chart
-  // says to add it to next year's line 2 (doing both double-counts basis).
+  // Form 8606 line 14 instructions add prior Line 15c Worksheet line 6 basis
+  // directly to line 14, whereas the Total Basis Chart says to add it to next
+  // year's line 2 (doing both double-counts basis).
   datatype WorksheetBasisPlacement =
     | AddOnCurrentLine14
     | DeferToNextYearLine2
 
   const ACTIVE_8606_WORKSHEET_BASIS_RULE: RuleChoice<WorksheetBasisPlacement> := RuleChoice(
-    id             := "8606-1",
+    id             := "408D-PRIOR-15C-BASIS",
     chosen         := AddOnCurrentLine14,
     rejected       := DeferToNextYearLine2,
-    chosenSource   := "irs-8606-inst-2025::sec::line-14::b01",
-    rejectedSource := "irs-8606-inst-2025::sec::total-basis-chart-line-2::b01",
+    chosenSource   := IrsSourceIds.CORPUS_irs_8606_inst_2025__line_14__b01,
+    rejectedSource := IrsSourceIds.CORPUS_irs_8606_inst_2025__total_basis_chart_line_2__b01,
     reason         := "Follows Line 14 instructions (add earlier Line 15c Worksheet line 6 basis on current Line 14) so next year's Line 2 carries it forward once without double-counting."
   )
 
@@ -115,7 +117,7 @@ module IRC_408_ProRataIraBasis {
     distributions: Dollars,             // Line 7: total 2025 non-conversion distributions
     rothConversions: Dollars,           // Line 8: net amount converted from traditional/SEP/SIMPLE IRAs to Roth IRAs
 
-    // Line 15b / 15c adjustments & Line 15c Worksheet carryforward basis (Decision 8606-1)
+    // Line 15b / 15c adjustments & Line 15c Worksheet carryforward basis (§ 408(d) prior repayment)
     disasterDistributions: Dollars,     // Line 15b: qualified disaster distributions on line 15a (Form 8915-F)
     repaymentsReducingLine15c: Dollars, // Line 15c subtraction: certain 2025 repayments (non-8915-F)
     earlierWorksheetBasis: Dollars      // Line 14 addition from prior Line 15c Worksheet line 6
@@ -435,6 +437,56 @@ module IRC_408_ProRataIraBasis {
     Pos(Clause_408A_d3_Line16_ConversionAmount(f) - Clause_408A_d3_Line17_ConversionBasis(f, p))
   }
 
+  // Line 10 precision acceptance ("rounded to at least 3 places"):
+  // Any ratio r (represented at scale 10000) rounded to 3, 4, 5+ decimal places or
+  // exact rational lies within half-ULP of 3 decimal places (0.0005 = 5 / 10000) of
+  // the exact rational line5 / line9: |r * line9 - 10000 * line5| <= 5 * line9.
+  // Boundary cases (contribution-only, line5 == 0, or line5 >= line9) remain exact.
+  predicate Clause_408_d2_Line10_RatioWithinAtLeast3Places(f: Facts, reportedRatioScaled: int)
+    requires ValidFacts(f)
+  {
+    var line5 := Clause_408_o_Line5_BasisAvailable(f);
+    var line9 := Clause_408_d2_Line9_TotalValue(f);
+    if Clause_408_IsContributionOnly(f) || line9 == 0 || line5 == 0 then
+      reportedRatioScaled == 0
+    else if line5 >= line9 then
+      reportedRatioScaled == 10000
+    else
+      0 <= reportedRatioScaled <= 10000 &&
+      reportedRatioScaled * line9 >= 10000 * line5 - 5 * line9 &&
+      reportedRatioScaled * line9 <= 10000 * line5 + 5 * line9
+  }
+
+  // Lines 11 & 12 precision acceptance:
+  // For any valid "at least 3 decimal places" ratio r in [line5/line9 - 0.0005, line5/line9 + 0.0005]
+  // that rounds to `reportedRatioScaled` at scale 10000, `RoundRatio(amount * r)` lies within both:
+  //   (1) the exact-rational ± 0.0005 band around (amount * line5 / line9), and
+  //   (2) the ± 0.00005 band around (amount * reportedRatioScaled / 10000).
+  // Boundary cases (contribution-only, line5 == 0, line5 >= line9) remain exact.
+  predicate Clause_408_d2_ProRataProductValid(
+    f: Facts,
+    amount: Dollars,
+    reportedRatioScaled: int,
+    reportedProduct: Dollars
+  )
+    requires ValidFacts(f) && amount >= 0
+  {
+    var line5 := Clause_408_o_Line5_BasisAvailable(f);
+    var line9 := Clause_408_d2_Line9_TotalValue(f);
+    if Clause_408_IsContributionOnly(f) || line9 == 0 || line5 == 0 then
+      reportedProduct == 0
+    else if line5 >= line9 then
+      reportedProduct == amount
+    else
+      var exactLo := RoundRatio(amount * Pos(2000 * line5 - line9), 2000 * line9);
+      var exactHi := RoundRatio(amount * Min(2000 * line9, 2000 * line5 + line9), 2000 * line9);
+      var repLo := RoundRatio(amount * Pos(2 * reportedRatioScaled - 1), 20000);
+      var repHi := RoundRatio(amount * Min(20000, 2 * reportedRatioScaled + 1), 20000);
+      0 <= reportedProduct <= amount &&
+      exactLo <= reportedProduct <= exactHi &&
+      repLo <= reportedProduct <= repHi
+  }
+
   // ---------------------------------------------------------------------------
   // Declarative Compliance Predicate
   // ---------------------------------------------------------------------------
@@ -442,6 +494,32 @@ module IRC_408_ProRataIraBasis {
   predicate ReturnObeys_IRC_408_WithPolicy(f: Facts, r: ReturnSnapshot, p: Policy)
     requires ValidFacts(f)
   {
+    var worksheetBasisAdd :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else if ACTIVE_8606_WORKSHEET_BASIS_RULE.chosen == AddOnCurrentLine14 then f.earlierWorksheetBasis
+      else 0;
+    var expLine13 :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else Min(Clause_408_o_Line5_BasisAvailable(f), r.line11_nontaxableConversions + r.line12_nontaxableDistributions);
+    var expLine14 :=
+      if Clause_408_IsContributionOnly(f) then Clause_408_o_Line3_TotalBasis(f)
+      else Pos(Clause_408_o_Line3_TotalBasis(f) - r.line13_totalNontaxable) + worksheetBasisAdd;
+    var expLine15a :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else Pos(Clause_408_d2_Line7_Distributions(f) - r.line12_nontaxableDistributions);
+    var expLine15b :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else Min(f.disasterDistributions, r.line15a_taxableDistributions);
+    var expLine15c :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else Pos(r.line15a_taxableDistributions - r.line15b_disasterDistributions - f.repaymentsReducingLine15c);
+    var expLine17 :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else r.line11_nontaxableConversions;
+    var expLine18 :=
+      Pos(Clause_408A_d3_Line16_ConversionAmount(f) - r.line17_conversionBasis);
+    var canonicalRatio := Clause_408_d2_Line10_NontaxableRatioScaled(f, p);
+    canonicalRatio >= 0 &&
     r.line1_nondeductibleContrib == Clause_408_o_Line1_NondeductibleContrib(f) &&
     r.line2_priorYearBasis == Clause_408_o_Line2_PriorYearBasis(f) &&
     r.line3_totalBasis == Clause_408_o_Line3_TotalBasis(f) &&
@@ -451,17 +529,17 @@ module IRC_408_ProRataIraBasis {
     r.line7_distributions == Clause_408_d2_Line7_Distributions(f) &&
     r.line8_rothConversions == Clause_408A_d3C_Line8_RothConversions(f) &&
     r.line9_totalValue == Clause_408_d2_Line9_TotalValue(f) &&
-    r.line10_nontaxableRatioScaled == Clause_408_d2_Line10_NontaxableRatioScaled(f, p) &&
-    r.line11_nontaxableConversions == Clause_408_d2_Line11_NontaxableConversions(f, p) &&
-    r.line12_nontaxableDistributions == Clause_408_d2_Line12_NontaxableDistributions(f, p) &&
-    r.line13_totalNontaxable == Clause_408_d2_Line13_TotalNontaxable(f, p) &&
-    r.line14_endingBasis == Clause_408_o_Line14_EndingBasis(f, p) &&
-    r.line15a_taxableDistributions == Clause_408_d1_Line15a_TaxableDistributions(f, p) &&
-    r.line15b_disasterDistributions == Clause_408_d1_Line15b_DisasterDistributions(f, p) &&
-    r.line15c_taxableAmount == Clause_408_d1_Line15c_TaxableAmount(f, p) &&
+    Clause_408_d2_Line10_RatioWithinAtLeast3Places(f, r.line10_nontaxableRatioScaled) &&
+    Clause_408_d2_ProRataProductValid(f, Clause_408A_d3C_Line8_RothConversions(f), r.line10_nontaxableRatioScaled, r.line11_nontaxableConversions) &&
+    Clause_408_d2_ProRataProductValid(f, Clause_408_d2_Line7_Distributions(f), r.line10_nontaxableRatioScaled, r.line12_nontaxableDistributions) &&
+    r.line13_totalNontaxable == expLine13 &&
+    r.line14_endingBasis == expLine14 &&
+    r.line15a_taxableDistributions == expLine15a &&
+    r.line15b_disasterDistributions == expLine15b &&
+    r.line15c_taxableAmount == expLine15c &&
     r.line16_conversionAmount == Clause_408A_d3_Line16_ConversionAmount(f) &&
-    r.line17_conversionBasis == Clause_408A_d3_Line17_ConversionBasis(f, p) &&
-    r.line18_taxableConversion == Clause_408A_d3A_Line18_TaxableConversion(f, p)
+    r.line17_conversionBasis == expLine17 &&
+    r.line18_taxableConversion == expLine18
   }
 
   predicate ReturnObeys_IRC_408(f: Facts, r: ReturnSnapshot)
@@ -490,6 +568,43 @@ module IRC_408_ProRataIraBasis {
     requires ValidFacts(f)
     ensures |Check_IRC_408_WithPolicy(f, r, p)| == 0 ==> ReturnObeys_IRC_408_WithPolicy(f, r, p)
   {
+    // Reference canonical values under `p` for diagnostic reporting and full clause traceability.
+    var canLine10 := Clause_408_d2_Line10_NontaxableRatioScaled(f, p);
+    var canLine11 := Clause_408_d2_Line11_NontaxableConversions(f, p);
+    var canLine12 := Clause_408_d2_Line12_NontaxableDistributions(f, p);
+    var _ := Clause_408_d2_Line13_TotalNontaxable(f, p);
+    var _ := Clause_408_o_Line14_EndingBasis(f, p);
+    var _ := Clause_408_d1_Line15a_TaxableDistributions(f, p);
+    var _ := Clause_408_d1_Line15b_DisasterDistributions(f, p);
+    var _ := Clause_408_d1_Line15c_TaxableAmount(f, p);
+    var _ := Clause_408A_d3_Line17_ConversionBasis(f, p);
+    var _ := Clause_408A_d3A_Line18_TaxableConversion(f, p);
+
+    var worksheetBasisAdd :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else if ACTIVE_8606_WORKSHEET_BASIS_RULE.chosen == AddOnCurrentLine14 then f.earlierWorksheetBasis
+      else 0;
+    var expLine13 :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else Min(Clause_408_o_Line5_BasisAvailable(f), r.line11_nontaxableConversions + r.line12_nontaxableDistributions);
+    var expLine14 :=
+      if Clause_408_IsContributionOnly(f) then Clause_408_o_Line3_TotalBasis(f)
+      else Pos(Clause_408_o_Line3_TotalBasis(f) - r.line13_totalNontaxable) + worksheetBasisAdd;
+    var expLine15a :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else Pos(Clause_408_d2_Line7_Distributions(f) - r.line12_nontaxableDistributions);
+    var expLine15b :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else Min(f.disasterDistributions, r.line15a_taxableDistributions);
+    var expLine15c :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else Pos(r.line15a_taxableDistributions - r.line15b_disasterDistributions - f.repaymentsReducingLine15c);
+    var expLine17 :=
+      if Clause_408_IsContributionOnly(f) then 0
+      else r.line11_nontaxableConversions;
+    var expLine18 :=
+      Pos(Clause_408A_d3_Line16_ConversionAmount(f) - r.line17_conversionBasis);
+
     CheckField("line1", "Line 1 must equal 2025 nondeductible traditional IRA contributions",
       Clause_408_o_Line1_NondeductibleContrib(f), r.line1_nondeductibleContrib) +
     CheckField("line2", "Line 2 must equal prior-year IRA basis witness",
@@ -508,28 +623,34 @@ module IRC_408_ProRataIraBasis {
       Clause_408A_d3C_Line8_RothConversions(f), r.line8_rothConversions) +
     CheckField("line9", "Line 9 must equal line 6 + line 7 + line 8",
       Clause_408_d2_Line9_TotalValue(f), r.line9_totalValue) +
-    CheckField("line10", "Line 10 must equal scaled ratio min(1, line 5 / line 9)",
-      Clause_408_d2_Line10_NontaxableRatioScaled(f, p), r.line10_nontaxableRatioScaled) +
-    CheckField("line11", "Line 11 must equal RoundRatio(line 8 * line 10, scale)",
-      Clause_408_d2_Line11_NontaxableConversions(f, p), r.line11_nontaxableConversions) +
-    CheckField("line12", "Line 12 must equal RoundRatio(line 7 * line 10, scale)",
-      Clause_408_d2_Line12_NontaxableDistributions(f, p), r.line12_nontaxableDistributions) +
+    (if Clause_408_d2_Line10_RatioWithinAtLeast3Places(f, r.line10_nontaxableRatioScaled) then []
+     else [ClauseViolation("IRC_408", "line10",
+       "Line 10 must equal min(1, line 5 / line 9) rounded to at least 3 decimal places",
+       canLine10, r.line10_nontaxableRatioScaled)]) +
+    (if Clause_408_d2_ProRataProductValid(f, Clause_408A_d3C_Line8_RothConversions(f), r.line10_nontaxableRatioScaled, r.line11_nontaxableConversions) then []
+     else [ClauseViolation("IRC_408", "line11",
+       "Line 11 must equal line 8 * line 10 consistent with rounding to at least 3 decimal places",
+       canLine11, r.line11_nontaxableConversions)]) +
+    (if Clause_408_d2_ProRataProductValid(f, Clause_408_d2_Line7_Distributions(f), r.line10_nontaxableRatioScaled, r.line12_nontaxableDistributions) then []
+     else [ClauseViolation("IRC_408", "line12",
+       "Line 12 must equal line 7 * line 10 consistent with rounding to at least 3 decimal places",
+       canLine12, r.line12_nontaxableDistributions)]) +
     CheckField("line13", "Line 13 must equal min(line 5, line 11 + line 12)",
-      Clause_408_d2_Line13_TotalNontaxable(f, p), r.line13_totalNontaxable) +
+      expLine13, r.line13_totalNontaxable) +
     CheckField("line14", "Line 14 must equal ending basis carryforward to TY 2026",
-      Clause_408_o_Line14_EndingBasis(f, p), r.line14_endingBasis) +
+      expLine14, r.line14_endingBasis) +
     CheckField("line15a", "Line 15a must equal Pos(line 7 - line 12)",
-      Clause_408_d1_Line15a_TaxableDistributions(f, p), r.line15a_taxableDistributions) +
+      expLine15a, r.line15a_taxableDistributions) +
     CheckField("line15b", "Line 15b must equal qualified disaster distributions capped at line 15a",
-      Clause_408_d1_Line15b_DisasterDistributions(f, p), r.line15b_disasterDistributions) +
+      expLine15b, r.line15b_disasterDistributions) +
     CheckField("line15c", "Line 15c must equal Pos(line 15a - line 15b - repayments)",
-      Clause_408_d1_Line15c_TaxableAmount(f, p), r.line15c_taxableAmount) +
+      expLine15c, r.line15c_taxableAmount) +
     CheckField("line16", "Line 16 must equal line 8 Roth conversion amount",
       Clause_408A_d3_Line16_ConversionAmount(f), r.line16_conversionAmount) +
     CheckField("line17", "Line 17 must equal line 11 conversion basis",
-      Clause_408A_d3_Line17_ConversionBasis(f, p), r.line17_conversionBasis) +
+      expLine17, r.line17_conversionBasis) +
     CheckField("line18", "Line 18 must equal Pos(line 16 - line 17)",
-      Clause_408A_d3A_Line18_TaxableConversion(f, p), r.line18_taxableConversion)
+      expLine18, r.line18_taxableConversion)
   }
 
   function Check_IRC_408(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
@@ -537,6 +658,301 @@ module IRC_408_ProRataIraBasis {
     ensures |Check_IRC_408(f, r)| == 0 ==> ReturnObeys_IRC_408(f, r)
   {
     Check_IRC_408_WithPolicy(f, r, DEFAULT_POLICY)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Manifest
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      TaxCore.ClauseCitation("Clause_408_o_Line1_NondeductibleContrib", [
+        IrsSourceIds.USC_s408__o_1,
+        IrsSourceIds.USC_s408__o_2_C,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b02,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_1__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408_o_Line2_PriorYearBasis", [
+        IrsSourceIds.USC_s408__o_4_B,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b02,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_2__b01,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__total_basis_chart_line_2__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408_o_Line3_TotalBasis", [
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_408_IsContributionOnly", [
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_408_o_Line4_PostYearEndContribs", [
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b02,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_4__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408_o_Line5_BasisAvailable", [
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d2_Line6_YearEndIraBalance", [
+        IrsSourceIds.USC_s408__d_2,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b02,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_6__b01,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__repayments_in_2025_of_certain_2025_retirement__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d2_Line7_Distributions", [
+        IrsSourceIds.USC_s408__d_2,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_7__b01,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_7__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_408A_d3C_Line8_RothConversions", [
+        IrsSourceIds.USC_s408a__d_3_C,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_8__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d2_Line9_TotalValue", [
+        IrsSourceIds.USC_s408__d_2,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d2_Line10_NontaxableRatioScaled", [
+        IrsSourceIds.USC_s408__d_2,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d2_Line10_RatioWithinAtLeast3Places", [
+        IrsSourceIds.USC_s408__d_2,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d2_ProRataProductValid", [
+        IrsSourceIds.USC_s408__d_2,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d2_Line11_NontaxableConversions", [
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d2_Line12_NontaxableDistributions", [
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d2_Line13_TotalNontaxable", [
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03
+      ]),
+      TaxCore.ClauseCitation("Clause_408_o_Line14_EndingBasis", [
+        IrsSourceIds.USC_s408__o_4_B,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b02,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_14__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d1_Line15a_TaxableDistributions", [
+        IrsSourceIds.USC_s408__d_1,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i_2__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d1_Line15b_DisasterDistributions", [
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i_2__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408_d1_Line15c_TaxableAmount", [
+        IrsSourceIds.USC_s408__d_1,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i_2__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408A_d3_Line16_ConversionAmount", [
+        IrsSourceIds.USC_s408a__d_3_C,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i_2__b01
+      ]),
+      TaxCore.ClauseCitation("Clause_408A_d3_Line17_ConversionBasis", [
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i_2__b02
+      ]),
+      TaxCore.ClauseCitation("Clause_408A_d3A_Line18_TaxableConversion", [
+        IrsSourceIds.USC_s408a__d_3_A,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i_2__b02
+      ])
+    ]
+  }
+
+  function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+    [
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__a, "Traditional IRA trust/custodian qualification and RMD requirements under § 408(a) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__a_1, "Traditional IRA trust/custodian qualification and RMD requirements under § 408(a) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__a_2, "Traditional IRA trust/custodian qualification and RMD requirements under § 408(a) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__a_3, "Traditional IRA trust/custodian qualification and RMD requirements under § 408(a) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__a_4, "Traditional IRA trust/custodian qualification and RMD requirements under § 408(a) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__a_5, "Traditional IRA trust/custodian qualification and RMD requirements under § 408(a) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__a_6, "Traditional IRA trust/custodian qualification and RMD requirements under § 408(a) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__b, "Individual retirement annuity contract requirements under § 408(b) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__b_1, "Individual retirement annuity contract requirements under § 408(b) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__b_2, "Individual retirement annuity contract requirements under § 408(b) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__b_3, "Individual retirement annuity contract requirements under § 408(b) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__b_4, "Individual retirement annuity contract requirements under § 408(b) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__b_cont, "Individual retirement annuity contract requirements under § 408(b) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__c, "Employer/employee-association IRA trust rules under § 408(c) are outside Form 8606 Parts I-II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3_A, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3_B, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3_C, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3_D, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3_E, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3_F, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3_G, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3_H, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_3_I, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_4, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_5_A, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_5_B, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_5_cont, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_6, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_7, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_A, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_B, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_C, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_D, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_E, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_F_i, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_F_ii, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_F_iii, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_F_iv, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_F_v, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_8_G, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_9_A, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_9_B, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_9_C_i, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_9_C_ii, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_9_D, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__d_9_E, "Special IRA distribution exclusions (rollovers, excess returns, divorce transfers, QCDs, HSA funding) under § 408(d)(3)-(9) are upstream of lines 6-7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__e_1, "IRA tax-exemption, prohibited transactions, and borrowing disqualification rules under § 408(e) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__e_2_A, "IRA tax-exemption, prohibited transactions, and borrowing disqualification rules under § 408(e) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__e_2_B, "IRA tax-exemption, prohibited transactions, and borrowing disqualification rules under § 408(e) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__e_3, "IRA tax-exemption, prohibited transactions, and borrowing disqualification rules under § 408(e) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__e_4, "IRA tax-exemption, prohibited transactions, and borrowing disqualification rules under § 408(e) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__e_5, "IRA tax-exemption, prohibited transactions, and borrowing disqualification rules under § 408(e) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__e_6, "IRA tax-exemption, prohibited transactions, and borrowing disqualification rules under § 408(e) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__f, "Repealed § 408(f) (former early distribution tax, moved to § 72(t)) has no operative TY 2025 statutory text."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__g, "Disregard of community property laws under § 408(g) is enforced upstream by per-spouse Form 8606 separation."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__h, "Custodial account equivalence to IRA trusts under § 408(h) is an upstream account-qualification rule."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__i, "IRA trustee information reporting rules (Forms 5498/1099-R) under § 408(i) are outside Form 8606 computation."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__i_1, "IRA trustee information reporting rules (Forms 5498/1099-R) under § 408(i) are outside Form 8606 computation."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__i_2, "IRA trustee information reporting rules (Forms 5498/1099-R) under § 408(i) are outside Form 8606 computation."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__i_cont, "IRA trustee information reporting rules (Forms 5498/1099-R) under § 408(i) are outside Form 8606 computation."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__j, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_1, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_10, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_2, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_3_A, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_3_B, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_3_C, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_3_D, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_4, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_5, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_A_i, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_A_ii, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_A_iii, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_A_iv, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_B, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_C, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_D, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_E, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_F, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_G, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_6_H, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_7, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_8, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__k_9, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__l_1, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__l_2_A, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__l_2_B, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__l_2_C, "SEP-IRA establishment, contribution limits, and employer reporting under § 408(j)-(l) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__m_1, "Collectibles acquisition treated as an IRA distribution under § 408(m) is an upstream distribution input on line 7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__m_2, "Collectibles acquisition treated as an IRA distribution under § 408(m) is an upstream distribution input on line 7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__m_3, "Collectibles acquisition treated as an IRA distribution under § 408(m) is an upstream distribution input on line 7."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__n, "Definition of bank trustee under § 408(n) is an institutional qualification rule outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__o_2_A, "Procedural nondeductible contribution limits and designation rules under § 408(o) not directly cited are upstream of line 1."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__o_2_B, "Procedural nondeductible contribution limits and designation rules under § 408(o) not directly cited are upstream of line 1."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__o_3, "Procedural nondeductible contribution limits and designation rules under § 408(o) not directly cited are upstream of line 1."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__o_4_A, "Procedural nondeductible contribution limits and designation rules under § 408(o) not directly cited are upstream of line 1."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__o_4_C, "Procedural nondeductible contribution limits and designation rules under § 408(o) not directly cited are upstream of line 1."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__o_5, "Procedural nondeductible contribution limits and designation rules under § 408(o) not directly cited are upstream of line 1."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_1, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_10_A, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_10_B, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_10_C, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_11_A, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_11_B, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_11_C, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_11_D, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_12, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_A, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_A_cont, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_A_i, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_A_ii, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_A_iii, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_A_iv, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_A_v, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_B_i, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_B_ii, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_B_iii, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_C, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_C_i, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_C_ii_I, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_C_ii_II, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_C_ii_III, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_C_ii_IV, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_D, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_E_i, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_E_ii, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_E_iii, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_E_iv, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_F_i, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_F_ii, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_F_iii, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_G, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_2_H, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_3, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_4, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_5, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_6, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_7, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_8, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__p_9, "SIMPLE IRA plan establishment, salary-reduction limits, and employer matching under § 408(p) are outside Form 8606 scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__q_1, "Deemed IRAs inside qualified employer plans under § 408(q) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__q_2, "Deemed IRAs inside qualified employer plans under § 408(q) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__q_3, "Deemed IRAs inside qualified employer plans under § 408(q) are outside Form 8606 pro-rata basis math."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408__r, "Statutory cross-references under § 408(r) contain no independent Form 8606 computational rules."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__a, "General Roth IRA treatment and definition under § 408A(a)-(b) are upstream account classifications."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__b, "General Roth IRA treatment and definition under § 408A(a)-(b) are upstream account classifications."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_1, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_2, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_3_A, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_3_B, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_3_C, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_3_D, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_3_E, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_4, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_5, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__c_6, "Direct Roth IRA contribution MAGI phaseout, limits, and 529 rollover rules under § 408A(c) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d, "Roth IRA qualified/nonqualified distribution ordering rules (Form 8606 Part III) under § 408A(d) are outside Parts I-II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_1, "Roth IRA qualified/nonqualified distribution ordering rules (Form 8606 Part III) under § 408A(d) are outside Parts I-II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_2, "Roth IRA qualified/nonqualified distribution ordering rules (Form 8606 Part III) under § 408A(d) are outside Parts I-II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_2_A, "Roth IRA qualified/nonqualified distribution ordering rules (Form 8606 Part III) under § 408A(d) are outside Parts I-II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_2_B, "Roth IRA qualified/nonqualified distribution ordering rules (Form 8606 Part III) under § 408A(d) are outside Parts I-II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_2_C, "Roth IRA qualified/nonqualified distribution ordering rules (Form 8606 Part III) under § 408A(d) are outside Parts I-II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_3_B, "Historical 2-year averaging, 5-year recapture (§ 72(t)), and trustee reporting under § 408A(d)(3) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_3_D, "Historical 2-year averaging, 5-year recapture (§ 72(t)), and trustee reporting under § 408A(d)(3) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_3_E, "Historical 2-year averaging, 5-year recapture (§ 72(t)), and trustee reporting under § 408A(d)(3) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_3_E_i, "Historical 2-year averaging, 5-year recapture (§ 72(t)), and trustee reporting under § 408A(d)(3) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_3_E_ii, "Historical 2-year averaging, 5-year recapture (§ 72(t)), and trustee reporting under § 408A(d)(3) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_3_F, "Historical 2-year averaging, 5-year recapture (§ 72(t)), and trustee reporting under § 408A(d)(3) are outside Form 8606 Parts I-II."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_4, "Roth IRA qualified/nonqualified distribution ordering rules (Form 8606 Part III) under § 408A(d) are outside Parts I-II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_5, "Roth IRA qualified/nonqualified distribution ordering rules (Form 8606 Part III) under § 408A(d) are outside Parts I-II scope."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_6, "Contribution recharacterization rules and due dates under § 408A(d)(6)-(7) are applied upstream before Form 8606."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__d_7, "Contribution recharacterization rules and due dates under § 408A(d)(6)-(7) are applied upstream before Form 8606."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__e, "Qualified rollover contribution and military death gratuity definitions under § 408A(e) are upstream of line 8."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__e_1, "Qualified rollover contribution and military death gratuity definitions under § 408A(e) are upstream of line 8."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__e_2, "Qualified rollover contribution and military death gratuity definitions under § 408A(e) are upstream of line 8."),
+      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s408a__e_3, "Qualified rollover contribution and military death gratuity definitions under § 408A(e) are upstream of line 8.")
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    TaxCore.ModuleCoverage(
+      moduleName := "IRC_408_ProRataIraBasis",
+      coveredSections := [IrsSourceIds.SEC_USC_s408, IrsSourceIds.SEC_USC_s408a],
+      clauseCitations := ClauseCitations(),
+      outOfScope := OutOfScopeSubdivisions()
+    )
   }
 
   // ---------------------------------------------------------------------------
@@ -594,13 +1010,45 @@ module IRC_408_ProRataIraBasis {
     ensures 0 <= Clause_408A_d3A_Line18_TaxableConversion(f, p) <= Clause_408A_d3_Line16_ConversionAmount(f)
   {}
 
-  // Theorem 4: Uniqueness (No Loophole)
-  // For any valid fact set and policy, at most one ReturnSnapshot satisfies the statute.
-  lemma Lemma_Uniqueness(f: Facts, p: Policy, r1: ReturnSnapshot, r2: ReturnSnapshot)
+  // Theorem 4: Boundary Uniqueness & Universal Basis Conservation
+  // Lines 1-9 and 16 are always uniquely determined; all 20 lines are uniquely determined
+  // when contribution-only, zero basis, or basis >= total value; and every compliant return
+  // obeys exact basis conservation regardless of Line 10 decimal precision (>= 3 places).
+  lemma Lemma_UniquenessAndConservation(f: Facts, p: Policy, r1: ReturnSnapshot, r2: ReturnSnapshot)
     requires ValidFacts(f)
     requires ReturnObeys_IRC_408_WithPolicy(f, r1, p)
     requires ReturnObeys_IRC_408_WithPolicy(f, r2, p)
-    ensures r1 == r2
+    ensures r1.line1_nondeductibleContrib == r2.line1_nondeductibleContrib
+    ensures r1.line5_basisAvailable == r2.line5_basisAvailable
+    ensures r1.line9_totalValue == r2.line9_totalValue
+    ensures r1.line16_conversionAmount == r2.line16_conversionAmount
+    ensures r1.line13_totalNontaxable + r1.line14_endingBasis
+         == r1.line3_totalBasis + (if Clause_408_IsContributionOnly(f) then 0 else f.earlierWorksheetBasis)
+    ensures (Clause_408_IsContributionOnly(f)
+             || Clause_408_o_Line5_BasisAvailable(f) == 0
+             || Clause_408_o_Line5_BasisAvailable(f) >= Clause_408_d2_Line9_TotalValue(f))
+            ==> r1 == r2
+  {}
+
+  // Theorem 8: All valid "at least 3 decimal places" precisions (3-dec, 4-dec, 5-dec, exact)
+  // are accepted on the canonical 7000/110000 conversion while wrong ratios are rejected.
+  lemma Lemma_AtLeast3DecimalPlacesAcceptsValidPrecisions()
+    ensures var f := Facts(7000, 0, 0, 100000, 0, 0, 0, 10000, 0, 0, 0);
+            ValidFacts(f) &&
+            // 3-decimal (0.064 -> 640, line11 = 640) accepted:
+            Clause_408_d2_Line10_RatioWithinAtLeast3Places(f, 640) &&
+            Clause_408_d2_ProRataProductValid(f, 10000, 640, 640) &&
+            // 4-decimal (0.0636 -> 636, line11 = 636) accepted:
+            Clause_408_d2_Line10_RatioWithinAtLeast3Places(f, 636) &&
+            Clause_408_d2_ProRataProductValid(f, 10000, 636, 636) &&
+            // 5-decimal / exact rational (0.06364 -> 636 at scale 10000, line11 = 636) accepted:
+            // And on $100,000 conversion: 5-dec (6364) and 4-dec (6360) and 3-dec (6400) all accepted:
+            var fLarge := Facts(7000, 0, 0, 10000, 0, 0, 0, 100000, 0, 0, 0);
+            Clause_408_d2_ProRataProductValid(fLarge, 100000, 636, 6364) &&
+            Clause_408_d2_ProRataProductValid(fLarge, 100000, 636, 6360) &&
+            Clause_408_d2_ProRataProductValid(fLarge, 100000, 640, 6400) &&
+            // Genuinely wrong ratio (0.070 -> 700) rejected:
+            !Clause_408_d2_Line10_RatioWithinAtLeast3Places(f, 700)
   {}
 
   // Theorem 5: Contribution-Only Skips Pro-Rata

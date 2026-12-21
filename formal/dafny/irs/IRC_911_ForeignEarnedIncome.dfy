@@ -11,9 +11,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_911_ForeignEarnedIncome {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // TY 2025 Statutory & Form 2555 Constants
@@ -72,8 +74,8 @@ module IRC_911_ForeignEarnedIncome {
     id := "911-DAILY-RATE-ROUNDING-2025",
     chosen := FormDailyCentsRate,
     rejected := ExactAnnualProration,
-    chosenSource := "irs-2555-face-2025::sec::face-part-vi::b01; irs-2555-inst-2025::sec::line-29b::b01; irs-2555-inst-2025::sec::line-29b::b02",
-    rejectedSource := "usc-26-2025::sec::s911::c-1; usc-26-2025::sec::s911::c-2",
+    chosenSource := IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vi__b01 + "; " + IrsSourceIds.CORPUS_irs_2555_inst_2025__line_29b__b01 + "; " + IrsSourceIds.CORPUS_irs_2555_inst_2025__line_29b__b02,
+    rejectedSource := IrsSourceIds.USC_s911__c_1 + "; " + IrsSourceIds.USC_s911__c_2,
     reason := "Form 2555 Line 32 ($56.99/day) and Line 29b Worksheet ($106.85/day) publish cent-rounded daily rates for partial years (<365 days) under delegated housing-cost guidance, matching the official $29,491 example for 276 days (vs $29,490 exact). Both agree at 0 and 365 days."
   )
 
@@ -83,8 +85,8 @@ module IRC_911_ForeignEarnedIncome {
     id := "911-FEIE-PRORATION-FACTOR-2025",
     chosen := ExactFraction,
     rejected := ThreeDecimalFactor,
-    chosenSource := "usc-26-2025::sec::s911::b-2-A",
-    rejectedSource := "irs-2555-face-2025::sec::face-part-vii::b01",
+    chosenSource := IrsSourceIds.USC_s911__b_2_A,
+    rejectedSource := IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vii__b01,
     reason := "Statute requires computing FEIE 'on a daily basis'. Form 2555 Line 39 permits rounding 'to at least three places', so exact daily proration satisfies both statute and form without introducing up to $65 of truncation drift."
   )
 
@@ -94,8 +96,8 @@ module IRC_911_ForeignEarnedIncome {
     id := "911-HOUSING-RATIO-FACTOR-2025",
     chosen := ExactFraction,
     rejected := ThreeDecimalFactor,
-    chosenSource := "usc-26-2025::sec::s911::c-4-A",
-    rejectedSource := "irs-2555-face-2025::sec::face-part-vi::b01",
+    chosenSource := IrsSourceIds.USC_s911__c_4_A,
+    rejectedSource := IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vi__b01,
     reason := "Form 2555 Line 35 permits rounding 'to at least three places'. Exact ratio preserves the statutory employer-provided share under § 911(c)(4)(A) and agrees with 3-decimal rounding at 0%, 100%, and zero FEI."
   )
 
@@ -105,8 +107,8 @@ module IRC_911_ForeignEarnedIncome {
     id := "911-TRADE-BUSINESS-NET-PROFIT-BASIS",
     chosen := AfterHalfSeTax,
     rejected := GrossNetProfits,
-    chosenSource := "irs-2555-inst-2025::sec::line-20::b01",
-    rejectedSource := "usc-26-2025::sec::s911::d-2",
+    chosenSource := IrsSourceIds.CORPUS_irs_2555_inst_2025__line_20__b01,
+    rejectedSource := IrsSourceIds.USC_s911__d_2,
     reason := "Statute leaves 'net profits of such trade or business' undefined without specifying whether the employer-equivalent SE tax deduction is subtracted first; Form 2555 Line 20 instructions clarify subtracting it before applying the 30% cap."
   )
 
@@ -212,7 +214,8 @@ module IRC_911_ForeignEarnedIncome {
     // Foreign Earned Income Components (§ 911(b)(1), (b)(2)(B)-(C), (d)(2))
     foreignWagesAndSalaries: Dollars,
     tradeBusinessCapitalMaterial: bool,
-    tradeBusinessNetProfits: Dollars,
+    tradeBusinessGrossIncome: Dollars,     // § 911(d)(2)(A) & Form 2555 Line 20: gross income when capital is NOT material
+    tradeBusinessNetProfits: Dollars,      // § 911(d)(2)(B) & Form 2555 Line 20: net profits (30% cap) ONLY when capital IS material
     halfSeTaxDeduction: Dollars,
     pensionOrAnnuityAmounts: Dollars,
     usGovEmployeeAmounts: Dollars,
@@ -360,8 +363,7 @@ module IRC_911_ForeignEarnedIncome {
       Min(DAYS_IN_TAX_YEAR_2025, Pos(Pos(f.qualifyingDaysIn2025) - disallowed))
   }
 
-  // usc-26-2025::sec::s911::d-2 (subparagraph (B))
-  // irs-2555-inst-2025::sec::line-20::b01
+  // § 911(d)(2)(B) & Form 2555 Line 20: 30% of net profits when capital IS a material income-producing factor
   function Clause_911_d2B_CapitalBusinessEarnedIncome(f: Facts, p: Policy): Dollars
     ensures Clause_911_d2B_CapitalBusinessEarnedIncome(f, p) >= 0
   {
@@ -375,17 +377,26 @@ module IRC_911_ForeignEarnedIncome {
     RoundRatio(TRADE_BUSINESS_MAX_EARNED_PCT * base, 100)
   }
 
-  // usc-26-2025::sec::s911::b-1, b-2-B, b-2-C, d-2, d-8-A (clause (i))
+  // § 911(d)(2)(A) & (B); Form 2555 Line 20:
+  // If capital is NOT a material income-producing factor, the 30% rule does not apply and
+  // the taxpayer's entire GROSS INCOME from personal-services business is earned income.
+  // ONLY when capital IS a material income-producing factor is earned income limited to 30% of net profits.
+  function Clause_911_d2_SelfEmploymentEarnedIncome(f: Facts, p: Policy): Dollars
+    ensures Clause_911_d2_SelfEmploymentEarnedIncome(f, p) >= 0
+  {
+    if f.tradeBusinessCapitalMaterial
+    then Clause_911_d2B_CapitalBusinessEarnedIncome(f, p)
+    else Pos(f.tradeBusinessGrossIncome)
+  }
+
+  // § 911(b)(1), (b)(2)(B)-(C), (d)(2), (d)(8)(A)(i)
   function Clause_911_b1_EligibleForeignEarnedIncome(f: Facts, p: Policy): Dollars
     ensures Clause_911_b1_EligibleForeignEarnedIncome(f, p) >= 0
   {
     if !Clause_911_d1_IsQualifiedIndividual(f) then
       0
     else
-      var businessEarned :=
-        if f.tradeBusinessCapitalMaterial
-        then Clause_911_d2B_CapitalBusinessEarnedIncome(f, p)
-        else Pos(f.tradeBusinessNetProfits);
+      var businessEarned := Clause_911_d2_SelfEmploymentEarnedIncome(f, p);
       var gross := Pos(f.foreignWagesAndSalaries) + businessEarned;
       var excludedKinds :=
         Pos(f.pensionOrAnnuityAmounts) +
@@ -1145,4 +1156,67 @@ module IRC_911_ForeignEarnedIncome {
     ensures Clause_911_d2B_CapitalBusinessEarnedIncome(f, Policy(FormDailyCentsRate, ExactFraction, ExactFraction, AfterHalfSeTax))
             == Clause_911_d2B_CapitalBusinessEarnedIncome(f, Policy(FormDailyCentsRate, ExactFraction, ExactFraction, GrossNetProfits))
   {}
+
+  // § 911(d)(2)(A) & Form 2555 Line 20: personal-services business without material capital uses GROSS income, not net profits.
+  lemma PersonalServicesBusinessUsesGrossIncome(f: Facts, p: Policy)
+    requires !f.tradeBusinessCapitalMaterial
+    requires f.tradeBusinessGrossIncome > f.tradeBusinessNetProfits && f.tradeBusinessNetProfits >= 0
+    ensures Clause_911_d2_SelfEmploymentEarnedIncome(f, p) == f.tradeBusinessGrossIncome
+    ensures Clause_911_d2_SelfEmploymentEarnedIncome(f, p) > f.tradeBusinessNetProfits
+  {}
+
+  // =========================================================================
+  // Statutory Subdivision Coverage Manifest (IRC § 911)
+  // =========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_911_d3_HasForeignTaxHome", [IrsSourceIds.USC_s911__d_3]),
+      ClauseCitation("Clause_911_d5_DisqualifiedByForeignStatement", [IrsSourceIds.USC_s911__d_5]),
+      ClauseCitation("Clause_911_d1A_MeetsBonaFideResidence", [IrsSourceIds.USC_s911__d_1]),
+      ClauseCitation("Clause_911_d8_IsRestrictedAndNotExempt", [IrsSourceIds.USC_s911__d_8_A, IrsSourceIds.USC_s911__d_8_C]),
+      ClauseCitation("Clause_911_d1B_EffectivePresenceDays12Mo", [IrsSourceIds.USC_s911__d_1, IrsSourceIds.USC_s911__d_8_A, IrsSourceIds.CORPUS_irs_2555_inst_2025__line_16__b01]),
+      ClauseCitation("Clause_911_d1B_MeetsPhysicalPresence", [IrsSourceIds.USC_s911__d_1, IrsSourceIds.CORPUS_irs_2555_inst_2025__part_iii_taxpayers_qualifying_under__b01]),
+      ClauseCitation("Clause_911_d4_MeetsAdverseConditionWaiver", [IrsSourceIds.USC_s911__d_4, IrsSourceIds.USC_s911__d_4_A, IrsSourceIds.USC_s911__d_4_B, IrsSourceIds.USC_s911__d_4_C, IrsSourceIds.USC_s911__d_4_cont]),
+      ClauseCitation("Clause_911_d1_IsQualifiedIndividual", [IrsSourceIds.USC_s911__d, IrsSourceIds.USC_s911__d_1]),
+      ClauseCitation("Clause_911_QualifyingDays2025", [IrsSourceIds.USC_s911__b_2_A, IrsSourceIds.USC_s911__d_4_cont, IrsSourceIds.USC_s911__d_8_A]),
+      ClauseCitation("Clause_911_d2B_CapitalBusinessEarnedIncome", [IrsSourceIds.USC_s911__d_2, IrsSourceIds.CORPUS_irs_2555_inst_2025__line_20__b01]),
+      ClauseCitation("Clause_911_d2_SelfEmploymentEarnedIncome", [IrsSourceIds.USC_s911__d_2, IrsSourceIds.CORPUS_irs_2555_inst_2025__line_20__b01]),
+      ClauseCitation("Clause_911_b1_EligibleForeignEarnedIncome", [IrsSourceIds.USC_s911__b_1, IrsSourceIds.USC_s911__b_2_B, IrsSourceIds.USC_s911__b_2_C, IrsSourceIds.USC_s911__d_2, IrsSourceIds.USC_s911__d_8_A]),
+      ClauseCitation("Clause_911_c3_QualifiedHousingExpenses", [IrsSourceIds.USC_s911__c_3_A, IrsSourceIds.USC_s911__c_3_B, IrsSourceIds.USC_s911__d_8_A, IrsSourceIds.CORPUS_irs_2555_inst_2025__line_28__b03]),
+      ClauseCitation("Clause_911_c2_DefaultHousingLimit", [IrsSourceIds.USC_s911__c_2, IrsSourceIds.CORPUS_irs_2555_inst_2025__line_29b__b01, IrsSourceIds.CORPUS_irs_2555_inst_2025__line_29b__b02]),
+      ClauseCitation("Clause_911_c2_HousingExpenseLimit", [IrsSourceIds.USC_s911__c_2, IrsSourceIds.CORPUS_irs_2555_inst_2025__limit_on_housing_expenses_worksheet_line_29b__b01]),
+      ClauseCitation("Clause_911_c1B_HousingBaseAmount", [IrsSourceIds.USC_s911__c_1, IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vi__b01]),
+      ClauseCitation("Clause_911_c1_HousingCostAmount", [IrsSourceIds.USC_s911__c, IrsSourceIds.USC_s911__c_1, IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vi__b01]),
+      ClauseCitation("Clause_911_c4D_EffectiveEmployerProvided", [IrsSourceIds.USC_s911__c_4_D, IrsSourceIds.CORPUS_irs_2555_inst_2025__line_34__b01]),
+      ClauseCitation("Clause_911_c4A_HousingExclusion", [IrsSourceIds.USC_s911__c_4_A, IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vi__b01]),
+      ClauseCitation("Clause_911_b2A_ProratedMaxFeie", [IrsSourceIds.USC_s911__b_2_A, IrsSourceIds.USC_s911__b_2_D, IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vii__b01, IrsSourceIds.CORPUS_irs_2555_inst_2025__what_s_new__b01]),
+      ClauseCitation("Clause_911_a1_ForeignEarnedIncomeExclusion", [IrsSourceIds.USC_s911__a, IrsSourceIds.USC_s911__d_7, IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vii__b01]),
+      ClauseCitation("Clause_911_c4B_CurrentYearHousingDeduction", [IrsSourceIds.USC_s911__c_4_B, IrsSourceIds.USC_s911__c_4_E, IrsSourceIds.USC_s911__d_7, IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_ix__b01]),
+      ClauseCitation("Clause_911_c4C_PriorYearCarryoverUsed", [IrsSourceIds.USC_s911__c_4_C, IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_ix__b01]),
+      ClauseCitation("Clause_911_f1_NetExcludedForStacking", [IrsSourceIds.USC_s911__d_6, IrsSourceIds.USC_s911__f_1, IrsSourceIds.USC_s911__f_1_cont]),
+      ClauseCitation("Clause_911_f1A_StackedRegularTax", [IrsSourceIds.USC_s911__f_1_A, IrsSourceIds.CORPUS_irs_2555_inst_2025__figuring_tax_on_income_not_excluded__b01]),
+      ClauseCitation("Clause_911_f1B_StackedAmtTax", [IrsSourceIds.USC_s911__f_1_B]),
+      ClauseCitation("Clause_911_f2A_AdjustedNetCapGain", [IrsSourceIds.USC_s911__f_2_A, IrsSourceIds.USC_s911__f_2_B]),
+      ClauseCitation("Clause_911_f2A_AdjustedQualDividends", [IrsSourceIds.USC_s911__f_2_A, IrsSourceIds.USC_s911__f_2_B, IrsSourceIds.USC_s911__f_2_C])
+    ]
+  }
+
+  function OutOfScopeBlocks(): seq<OutOfScopeBlock> {
+    [
+      OutOfScopeBlock(IrsSourceIds.USC_s911__d_8_B, "Definition of restricted-country travel regulations is an executive-agency classification supplied upstream via inRestrictedCountry."),
+      OutOfScopeBlock(IrsSourceIds.USC_s911__d_9, "Treasury regulatory authority under § 911(d)(9) contains no self-executing Form 2555 calculation formula."),
+      OutOfScopeBlock(IrsSourceIds.USC_s911__e, "Multi-year election binding and 5-year revocation rules are procedural return-election facts owned upstream by intake."),
+      OutOfScopeBlock(IrsSourceIds.USC_s911__g, "Cross-reference list in § 911(g) contains no operative Form 2555 calculation rules.")
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      "IRC_911_ForeignEarnedIncome",
+      [IrsSourceIds.SEC_USC_s911],
+      ClauseCitations(),
+      OutOfScopeBlocks()
+    )
+  }
 }

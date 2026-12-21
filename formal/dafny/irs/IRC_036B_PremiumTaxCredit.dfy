@@ -16,9 +16,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_036B_PremiumTaxCredit {
   import opened TaxCore
+  import IrsSourceIds
 
   datatype PovertyRegion =
     | Contiguous48
@@ -76,7 +78,13 @@ module IRC_036B_PremiumTaxCredit {
     annualEnrollmentPremium: Dollars,
     annualSlcspPremium: Dollars,
     advancePtc: Dollars,
-    isLawfullyPresent: bool
+    isLawfullyPresent: bool,
+    // < 100% FPL exceptions effective for TY 2025:
+    // (1) 26 CFR § 1.36B-2(b)(5) (pre-2026 § 36B(c)(1)(B)): lawfully present alien ineligible for Medicaid
+    lawfullyPresentMedicaidIneligible: bool,
+    // (2) 26 CFR § 1.36B-2(b)(6): Marketplace estimated household income >= 100% FPL & APTC paid
+    marketplaceEstimatedAtLeast100Fpl: bool,
+    intentionalOrRecklessDisregard: bool
   )
 
   predicate ValidFacts(f: Facts) {
@@ -183,16 +191,39 @@ module IRC_036B_PremiumTaxCredit {
     f.filingStatus != MFS || f.mfsExceptionApplies
   }
 
-  // block_id: usc-26-2025::sec::s36b::c-1, usc-26-2025::sec::s36b::e-1, usc-26-2025::sec::s36b::e-2
+  // IrsSourceIds.CFR_s1_36b_2__b_5 (TY 2025; pre-2026 § 36B(c)(1)(B) repealed for TY 2026+ by Pub. L. 119-21)
+  // Lawfully present alien with household income < 100% FPL ineligible for Medicaid due to immigration status.
+  predicate Clause_36B_c_1_B_LawfullyPresentUnder100Fpl(f: Facts) {
+    f.isLawfullyPresent && f.lawfullyPresentMedicaidIneligible
+  }
+
+  // IrsSourceIds.CFR_s1_36b_2__b_6_i, b_6_ii, b_6_iii, b_6_iv
+  // Marketplace estimated household income >= 100% FPL at enrollment, APTC was authorized and paid
+  // for at least one month, and taxpayer did not act with intentional or reckless disregard of the facts.
+  predicate Clause_36B_reg_b6_EstimatedIncomeSafeHarbor(f: Facts) {
+    f.marketplaceEstimatedAtLeast100Fpl &&
+    f.advancePtc > 0 &&
+    !f.intentionalOrRecklessDisregard
+  }
+
+  // IrsSourceIds.USC_s36b__c_1, CFR_s1_36b_2__b_5, CFR_s1_36b_2__b_6_i
+  // Household income floor: >= 100% FPL, OR either TY 2025 < 100% FPL exception applies.
+  // (§ 36B(c)(1)(E) removes the 400% upper cap for TY 2021-2025.)
+  predicate Clause_36B_c_1_IncomeFloorMet(f: Facts, fplPct: int) {
+    fplPct >= 100 ||
+    Clause_36B_c_1_B_LawfullyPresentUnder100Fpl(f) ||
+    Clause_36B_reg_b6_EstimatedIncomeSafeHarbor(f)
+  }
+
+  // IrsSourceIds.USC_s36b__c_1, USC_s36b__e_1, USC_s36b__e_2
   predicate Clause_36B_c_1_IsApplicableTaxpayer(f: Facts, fplPct: int) {
     !f.isClaimedDependent &&
     Clause_36B_c_1_JointReturnRuleSatisfied(f) &&
     f.isLawfullyPresent &&
-    // Note: § 36B(c)(1)(E) removes the 400% upper cap for TY 2021-2025.
-    fplPct >= 100
+    Clause_36B_c_1_IncomeFloorMet(f, fplPct)
   }
 
-  // block_id: usc-26-2025::sec::s36b::b-2
+  // IrsSourceIds.USC_s36b__b_2
   function Clause_36B_b_2_MonthlyPtc(
     monthlyEnrollment: Dollars,
     monthlySlcsp: Dollars,
@@ -204,7 +235,7 @@ module IRC_036B_PremiumTaxCredit {
     Min(monthlyEnrollment, Pos(monthlySlcsp - monthlyContribution))
   }
 
-  // block_id: usc-26-2025::sec::s36b::b-1, usc-26-2025::sec::s36b::b-2
+  // IrsSourceIds.USC_s36b__b_1, USC_s36b__b_2
   function Clause_36B_b_1_TotalPtc(
     f: Facts,
     fplPct: int,
@@ -220,7 +251,7 @@ module IRC_036B_PremiumTaxCredit {
       var effectiveContribution :=
         if f.coverageMonths == 12 then annualContribution
         else monthlyContribution * f.coverageMonths;
-      Min(f.annualEnrollmentPremium, Pos(f.annualSlcspPremium - effectiveContribution))
+      Clause_36B_b_2_MonthlyPtc(f.annualEnrollmentPremium, f.annualSlcspPremium, effectiveContribution)
   }
 
   // ---------------------------------------------------------------------------
@@ -372,6 +403,149 @@ module IRC_036B_PremiumTaxCredit {
   }
 
   // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_36B_d_2_HouseholdIncome", [
+        IrsSourceIds.USC_s36b__d,
+        IrsSourceIds.USC_s36b__d_1,
+        IrsSourceIds.USC_s36b__d_2,
+        IrsSourceIds.CORPUS_irs_8962_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_36B_d_3_FplContiguous48", [
+        IrsSourceIds.CORPUS_irs_8962_inst_2025__table_1_1_federal_poverty_line_for_the_48__b01
+      ]),
+      ClauseCitation("Clause_36B_d_3_FederalPovertyLine", [
+        IrsSourceIds.USC_s36b__d_3,
+        IrsSourceIds.CORPUS_irs_8962_inst_2025__line_4__b01,
+        IrsSourceIds.CORPUS_irs_8962_inst_2025__table_1_2_federal_poverty_line_for_alaska__b01,
+        IrsSourceIds.CORPUS_irs_8962_inst_2025__table_1_3_federal_poverty_line_for_hawaii__b01
+      ]),
+      ClauseCitation("Clause_36B_f8962_5_FplPercent", [
+        IrsSourceIds.CORPUS_irs_8962_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_36B_b_3_A_iii_ApplicableFigureBps", [
+        IrsSourceIds.USC_s36b__b_3,
+        IrsSourceIds.USC_s36b__b_3_A_iii,
+        IrsSourceIds.CORPUS_irs_8962_inst_2025__table_2_applicable_figuretip__b01
+      ]),
+      ClauseCitation("Clause_36B_f8962_8a_AnnualContribution", [
+        IrsSourceIds.USC_s36b__b_2,
+        IrsSourceIds.CORPUS_irs_8962_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_36B_f8962_8b_MonthlyContribution", [
+        IrsSourceIds.USC_s36b__b_2,
+        IrsSourceIds.CORPUS_irs_8962_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_36B_c_1_JointReturnRuleSatisfied", [
+        IrsSourceIds.USC_s36b__c,
+        IrsSourceIds.USC_s36b__c_1
+      ]),
+      ClauseCitation("Clause_36B_c_1_B_LawfullyPresentUnder100Fpl", [
+        IrsSourceIds.CFR_s1_36b_2__b_5
+      ]),
+      ClauseCitation("Clause_36B_reg_b6_EstimatedIncomeSafeHarbor", [
+        IrsSourceIds.CFR_s1_36b_2__b_6_i,
+        IrsSourceIds.CFR_s1_36b_2__b_6_ii,
+        IrsSourceIds.CFR_s1_36b_2__b_6_iii,
+        IrsSourceIds.CFR_s1_36b_2__b_6_iv
+      ]),
+      ClauseCitation("Clause_36B_c_1_IncomeFloorMet", [
+        IrsSourceIds.USC_s36b__c_1,
+        IrsSourceIds.CFR_s1_36b_2__b_5,
+        IrsSourceIds.CFR_s1_36b_2__b_6_i
+      ]),
+      ClauseCitation("Clause_36B_c_1_IsApplicableTaxpayer", [
+        IrsSourceIds.USC_s36b__a,
+        IrsSourceIds.USC_s36b__c_1,
+        IrsSourceIds.USC_s36b__e_1,
+        IrsSourceIds.USC_s36b__e_2
+      ]),
+      ClauseCitation("Clause_36B_b_2_MonthlyPtc", [
+        IrsSourceIds.USC_s36b__b,
+        IrsSourceIds.USC_s36b__b_2
+      ]),
+      ClauseCitation("Clause_36B_b_1_TotalPtc", [
+        IrsSourceIds.USC_s36b__a,
+        IrsSourceIds.USC_s36b__b_1,
+        IrsSourceIds.USC_s36b__b_2
+      ]),
+      ClauseCitation("Clause_36B_f_1_NetPtc", [
+        IrsSourceIds.USC_s36b__f_1
+      ]),
+      ClauseCitation("Clause_36B_f_2_ExcessAptc", [
+        IrsSourceIds.USC_s36b__f_2,
+        IrsSourceIds.CORPUS_irs_8962_face_2025__face_part_iii__b01
+      ]),
+      ClauseCitation("Clause_36B_f8962_28_CapApplies", [
+        IrsSourceIds.USC_s36b__f_2,
+        IrsSourceIds.CORPUS_irs_8962_inst_2025__line_28__b01,
+        IrsSourceIds.CORPUS_irs_8962_inst_2025__terms_you_may_need_to_know__b18
+      ]),
+      ClauseCitation("Clause_36B_f8962_28_RepaymentCap", [
+        IrsSourceIds.USC_s36b__f_2,
+        IrsSourceIds.CORPUS_irs_8962_inst_2025__line_28__b01
+      ]),
+      ClauseCitation("Clause_36B_f8962_29_ExcessAptcRepayment", [
+        IrsSourceIds.USC_s36b__f_2,
+        IrsSourceIds.CORPUS_irs_8962_face_2025__face_part_iii__b01,
+        IrsSourceIds.CORPUS_irs_8962_inst_2025__line_28__b01
+      ])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_036B_PremiumTaxCredit",
+      coveredSections := [IrsSourceIds.SEC_USC_s36b],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_A_i, "Permanent pre-IRA applicable percentage table is superseded for TY 2021-2025 by § 36B(b)(3)(A)(iii)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_A_ii_I, "Annual applicable percentage indexing is superseded for TY 2021-2025 by § 36B(b)(3)(A)(iii)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_A_ii_II, "Additional post-2018 percentage indexing is superseded for TY 2021-2025 by § 36B(b)(3)(A)(iii)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_A_ii_III, "Indexing failsafe clause is superseded for TY 2021-2025 by § 36B(b)(3)(A)(iii)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_B, "Applicable SLCSP plan selection is reported upstream by the Exchange on Form 1095-A."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_B_cont, "Joint-return single-spouse coverage SLCSP rule is reported upstream on Form 1095-A."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_B_i, "Same-Exchange SLCSP requirement is determined upstream by the Marketplace on Form 1095-A."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_B_ii, "Self-only vs family SLCSP tier is determined upstream by the Marketplace on Form 1095-A."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_C, "Adjusted monthly SLCSP premium (age/rating area) is reported upstream on Form 1095-A column B."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_D, "Exclusion of non-essential health benefits from QHP premium is handled upstream on Form 1095-A."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_E, "Stand-alone pediatric dental plan allocation is handled upstream when reporting Form 1095-A premiums."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2, "Coverage month definition heading; month-by-month eligibility is determined upstream in coverageMonths."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_A, "Exchange enrollment and premium-payment coverage-month tests are determined upstream in coverageMonths."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_B, "Minimum essential coverage (Medicare/Medicaid/employer) disqualification is determined upstream per month."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C, "Employer-sponsored MEC special rule heading; affordability/MV tests are evaluated upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_cont, "Family-member employer coverage affordability rule is evaluated upstream before counting coverageMonths."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_i, "Employer plan affordability test (indexed percentage of household income) is evaluated upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_ii, "Employer plan 60% minimum value test is evaluated upstream before counting coverageMonths."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_iii, "Actual enrollment in employer plan disqualifies coverage month upstream before Form 8962."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_iv, "Annual indexing of the employer-plan affordability threshold is evaluated upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_3_A_i, "ACA qualified health plan definition is established upstream by Marketplace Form 1095-A."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_3_A_ii, "Exchange pre-enrollment verification process is an administrative Marketplace rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_3_A_iii, "Special enrollment period exception is an administrative Exchange enrollment rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_3_B, "Grandfathered health plan exclusion is determined upstream by Marketplace QHP status."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_4_A, "QSEHRA affordable coverage month disallowance is determined upstream before Form 8962."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_4_B, "QSEHRA reduction of monthly PTC is an upstream employer-HRA adjustment outside base Form 8962."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_4_C, "QSEHRA affordability formula is an upstream employer-HRA determination outside base Form 8962."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_4_D, "QSEHRA statutory cross-reference to § 9831(d)(2) is an upstream employer-HRA definition."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_4_E, "Partial-year QSEHRA proration is an upstream employer-HRA determination outside base Form 8962."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_4_F, "QSEHRA affordability percentage indexing is an upstream employer-HRA parameter."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__e_1_A, "Mixed-status household premium exclusion is an upstream Form 1095-A allocation (Pub. 974)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__e_1_B, "Mixed-status household modified family-size FPL allocation (Pub. 974) is outside base Form 8962."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__e_3, "HHS/Treasury secretarial authority for mixed-status households imposes no standalone rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__f_3, "Exchange Form 1095-A information reporting obligation applies to Marketplaces, not taxpayers."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__g_1, "TY 2021 ARPA unemployment-compensation 133% FPL rule is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__g_2, "TY 2021 ARPA unemployment compensation definition is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__g_3, "TY 2021 ARPA unemployment evidence rule is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__g_4, "TY 2021 ARPA joint-return clarification for unemployment rule is expired and inapplicable to TY 2025."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__h, "General regulatory delegation (including shared-policy allocation rules) imposes no standalone formula.")
+      ]
+    )
+  }
+
+  // ---------------------------------------------------------------------------
   // Machine-Checked Statutory Theorems
   // ---------------------------------------------------------------------------
 
@@ -409,4 +583,19 @@ module IRC_036B_PremiumTaxCredit {
   {
     RoundRatioMonotone(hi1 * bps, hi2 * bps, 10000);
   }
+
+  // (6) TY 2025 < 100% FPL exceptions: both 26 CFR § 1.36B-2(b)(5) (lawfully present alien
+  // ineligible for Medicaid) and § 1.36B-2(b)(6) (Marketplace estimated >= 100% FPL with APTC
+  // and no intentional/reckless disregard) preserve applicable-taxpayer status below 100% FPL
+  // at 0% applicable figure, while intentional/reckless disregard blocks the (b)(6) safe harbor.
+  lemma Lemma_36B_Under100FplExceptionsAllowed(f: Facts, fplPct: int)
+    requires !f.isClaimedDependent && Clause_36B_c_1_JointReturnRuleSatisfied(f) && f.isLawfullyPresent
+    requires 0 <= fplPct < 100
+    ensures f.lawfullyPresentMedicaidIneligible ==>
+            Clause_36B_c_1_IsApplicableTaxpayer(f, fplPct) && Clause_36B_b_3_A_iii_ApplicableFigureBps(fplPct) == 0
+    ensures (f.marketplaceEstimatedAtLeast100Fpl && f.advancePtc > 0 && !f.intentionalOrRecklessDisregard) ==>
+            Clause_36B_c_1_IsApplicableTaxpayer(f, fplPct) && Clause_36B_b_3_A_iii_ApplicableFigureBps(fplPct) == 0
+    ensures (!f.lawfullyPresentMedicaidIneligible && f.intentionalOrRecklessDisregard) ==>
+            !Clause_36B_c_1_IsApplicableTaxpayer(f, fplPct)
+  {}
 }

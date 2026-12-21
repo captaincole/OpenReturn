@@ -12,9 +12,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_1291_1296_PFIC {
   import opened TaxCore
+  import IrsSourceIds
 
   // =========================================================================
   // 1. Enumerations, Conflicts & Policy
@@ -45,8 +47,8 @@ module IRC_1291_1296_PFIC {
     "8621-1291C3-INTEREST-BASE",
     NetIncreaseLine16e,
     GrossIncrease1291c2,
-    "26 U.S.C. § 1291(g)(1)(C)(ii); Prop. Treas. Reg. § 1.1291-5; irs-8621-face-2025::sec::face-part-v::b03",
-    "usc-26-2025::sec::s1291::c-3 (read in isolation without § 1291(g))",
+    IrsSourceIds.USC_s1291__g_1 + "; " + IrsSourceIds.CORPUS_irs_8621_face_2025__face_part_v__b03,
+    IrsSourceIds.USC_s1291__c_3,
     "Neon High web adjudication (FLIP_DEFAULT): 26 U.S.C. § 1291(g)(1)(C)(ii) explicitly directs that creditable foreign taxes 'shall reduce ... the increase in tax determined under subsection (c)(2)' before computing § 1291(c)(3) interest. Form 8621 Line 16f (interest on Line 16e net tax increase after Line 16d FTC) is statutory law, not an instruction deviation."
   )
 
@@ -54,26 +56,26 @@ module IRC_1291_1296_PFIC {
     "8621-1291B2-AVG-DIVISOR",
     ActualPriorYears,
     LiteralThree,
-    "usc-26-2025::sec::s1291::b-2",
-    "irs-8621-face-2025::sec::face-part-v::b01",
-    "Statute § 1291(b)(2)(A)(ii) averages distributions over the 3 preceding taxable years '(or, if shorter, the portion of the taxpayer's holding period before the taxable year)', while Form 8621 Line 15c prints 'Divide line 15b by 3.0' with a pointer to omitted instructions when preceding years < 3. Statute controls."
+    IrsSourceIds.USC_s1291__b_2,
+    IrsSourceIds.CORPUS_irs_8621_face_2025__face_part_v__b01,
+    "Statute § 1291(b)(2)(A)(ii) averages distributions over the 3 preceding taxable years '(or, if shorter, the portion of the taxpayer's holding period before the taxable year)', while Form 8621 Line 15c prints 'Divide line 15b by 3.0' with a pointer to instructions when preceding years < 3. Statute controls."
   )
 
   const ACTIVE_THRESHOLD_ROUNDING_RULE: RuleChoice<ThresholdRoundingMode> := RuleChoice(
     "8621-1291B2-125PCT-ROUNDING",
     SingleStepExact,
     StepByStepForm,
-    "usc-26-2025::sec::s1291::b-2",
-    "irs-8621-face-2025::sec::face-part-v::b01",
+    IrsSourceIds.USC_s1291__b_2,
+    IrsSourceIds.CORPUS_irs_8621_face_2025__face_part_v__b01,
     "Combining 125% * (priorTotal / divisor) into a single exact RoundRatio(priorTotal * 5, divisor * 4) eliminates double-rounding drift relative to rounding Line 15c first and multiplying by 1.25 on Line 15d."
   )
 
   const MTM_FIRST_YEAR_COORDINATION_OVERRIDE: RuleOverride := RuleOverride(
     "8621-1296J-FIRST-YEAR-MTM",
-    "usc-26-2025::sec::s1296::a",
-    "irs-8621-inst-2025::sec::how-to-make-the-election-3::b01",
+    IrsSourceIds.USC_s1296__a,
+    IrsSourceIds.USC_s1296__j_1 + "; " + IrsSourceIds.CORPUS_irs_8621_inst_2025__how_to_make_the_election_3__b01,
     "First year of § 1296 mark-to-market election when taxpayer held the PFIC stock in a prior tax year with no QEF election in effect.",
-    "Instructions cite § 1296(j) (not reproduced verbatim in packet) and Reg. § 1.1296-1(i), requiring § 1291 / Part V treatment in the transition year; § 1296(d) confirms prior § 1291 coordination amounts enter unreversed inclusions."
+    "IRC § 1296(j)(1) and Reg. § 1.1296-1(i) require § 1291 / Part V coordination treatment in the first MTM transition year; § 1296(d) confirms prior § 1291 coordination amounts enter unreversed inclusions."
   )
 
   function ConflictRecords(): seq<RuleConflictRecord> {
@@ -180,12 +182,12 @@ module IRC_1291_1296_PFIC {
     isForeignNongrantorTrustBeneficiary: bool,
     hasExisting1294Election: bool,
 
-    // § 1297 PFIC qualification inputs (annual gross income / average asset basis)
-    // Note: verbatim usc-26-2025::sec::s1297 is omitted from blind packet.
+    // § 1297(a) PFIC qualification inputs & § 1298(b)(1) "once a PFIC, always a PFIC" taint
     passiveIncome: Dollars,
     grossIncome: Dollars,
     passiveAssets: Dollars,
     averageTotalAssets: Dollars,
+    wasPficInPriorHoldingYearWithoutQefPurge: bool, // usc-26-2025::sec::s1298::b-1 ("once a PFIC, always a PFIC" unless purged)
 
     // § 1298(f) filing threshold inputs
     aggregatePficValueEnd: Dollars,
@@ -321,9 +323,8 @@ module IRC_1291_1296_PFIC {
   // 5. Clause-Atomic Statutory Rules
   // =========================================================================
 
-  // --- § 1297 PFIC Qualification Tests ---
-  // Note: verbatim usc-26-2025::sec::s1297 is omitted from blind packet;
-  // referenced by irs-8621-face-2025::sec::face-part-ii::b03 and irs-8621-inst-2025::sec::part-iii::b01.
+  // --- § 1297(a) PFIC Qualification Tests & § 1298(b)(1) Taint ---
+  // Sources: usc-26-2025::sec::s1297::a, usc-26-2025::sec::s1298::b-1
 
   predicate Clause_1297_a_1_IncomeTest(passiveIncome: Dollars, grossIncome: Dollars) {
     grossIncome > 0 && passiveIncome * PFIC_TEST_DEN >= grossIncome * PFIC_INCOME_TEST_NUM
@@ -333,9 +334,16 @@ module IRC_1291_1296_PFIC {
     averageTotalAssets > 0 && passiveAssets * PFIC_TEST_DEN >= averageTotalAssets * PFIC_ASSET_TEST_NUM
   }
 
+  // usc-26-2025::sec::s1298::b-1 ("once a PFIC, always a PFIC" unless taxpayer made a QEF
+  // election throughout or a purging election under § 1298(b)(1) / § 1291(d)(2))
+  predicate Clause_1298_b_1_OnceAPficTaint(f: Facts) {
+    f.wasPficInPriorHoldingYearWithoutQefPurge
+  }
+
   predicate Clause_1297_a_IsPfic(f: Facts) {
     Clause_1297_a_1_IncomeTest(f.passiveIncome, f.grossIncome) ||
-    Clause_1297_a_2_AssetTest(f.passiveAssets, f.averageTotalAssets)
+    Clause_1297_a_2_AssetTest(f.passiveAssets, f.averageTotalAssets) ||
+    Clause_1298_b_1_OnceAPficTaint(f)
   }
 
   // --- Regime Selection ---
@@ -416,8 +424,7 @@ module IRC_1291_1296_PFIC {
   }
 
   // --- § 1298(f) Annual Part I Filing Requirement & De Minimis Exemptions ---
-  // Note: verbatim usc-26-2025::sec::s1298 is omitted from blind packet;
-  // rules translated from irs-8621-inst-2025::sec::part-i::b02, b03 &
+  // Sources: usc-26-2025::sec::s1298::f, irs-8621-inst-2025::sec::part-i::b02, b03 &
   // irs-8621-inst-2025::sec::exceptions-to-filing-part-i::b02, b03.
 
   function Clause_1298f_AggregateThreshold(status: FilingStatus): Dollars {
@@ -500,8 +507,7 @@ module IRC_1291_1296_PFIC {
     else Pos(f.qefTaxWithInclusion - f.qefTaxWithoutInclusion)
   }
 
-  // § 1293(d) basis adjustment (Note: verbatim usc-26-2025::sec::s1293::d omitted from blind packet;
-  // § 1293(c) referenced in usc-26-2025::sec::s1291::b-3-F).
+  // § 1293(d) basis adjustment (usc-26-2025::sec::s1293::d & s1293::c)
   function Clause_1293_d_EndingBasis(f: Facts): Dollars {
     Pos(f.qefStartingBasis + Clause_1293_Line8a_TotalInclusion(f) - f.qefPriorTaxedDist1293c)
   }
@@ -846,7 +852,7 @@ module IRC_1291_1296_PFIC {
 
   function CheckRegimeEq(expected: PficRegime, actual: PficRegime): seq<ClauseViolation> {
     if actual == expected then []
-    else [ClauseViolation("IRC_1291_1296_PFIC", "Clause_PFIC_ActiveRegime", "PFIC taxing regime mismatch", RegimeCode(expected), RegimeCode(actual))]
+    else [ClauseViolation("IRC_1291_1296_PFIC", "Clause_PFIC_ActiveRegime:" + MTM_FIRST_YEAR_COORDINATION_OVERRIDE.id, "PFIC taxing regime mismatch (including § 1296(j) first-year MTM transition)", RegimeCode(expected), RegimeCode(actual))]
   }
 
   function Check_PFIC(f: Facts, p: Policy, r: ReturnSnapshot): seq<ClauseViolation>
@@ -884,6 +890,12 @@ module IRC_1291_1296_PFIC {
     CheckEq("Clause_1291_c_1_TotalAdditionalTax", "§ 1291(c)(1) total deferred tax amount mismatch", e.s1291TotalAdditionalTax, r.s1291TotalAdditionalTax)
   }
 
+  function Check_PFIC_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_PFIC_Default(f, r)| == 0 ==> ReturnObeys_PFIC(f, DEFAULT_POLICY, r)
+  {
+    Check_PFIC(f, DEFAULT_POLICY, r)
+  }
+
   // =========================================================================
   // 8. Machine-Checked Z3 Theorems & Lemmas
   // =========================================================================
@@ -907,6 +919,7 @@ module IRC_1291_1296_PFIC {
     requires f1.passiveIncome <= f2.passiveIncome
     requires f1.passiveAssets == f2.passiveAssets
     requires f1.averageTotalAssets == f2.averageTotalAssets
+    requires f1.wasPficInPriorHoldingYearWithoutQefPurge == f2.wasPficInPriorHoldingYearWithoutQefPurge
     requires Clause_1297_a_IsPfic(f1)
     ensures Clause_1297_a_IsPfic(f2)
   {}
@@ -1291,5 +1304,130 @@ module IRC_1291_1296_PFIC {
     RoundRatioExactMultiple(5 * k, 1);
     assert RoundRatio(f.priorIncludedDist3YrTotal * 125, d * 100) == 5 * k;
     assert RoundRatio(RoundRatio(f.priorIncludedDist3YrTotal, d) * 125, 100) == 5 * k;
+  }
+
+  // =========================================================================
+  // 9. Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_1297_a_1_IncomeTest", [IrsSourceIds.USC_s1297__a]),
+      ClauseCitation("Clause_1297_a_2_AssetTest", [IrsSourceIds.USC_s1297__a]),
+      ClauseCitation("Clause_1298_b_1_OnceAPficTaint", [IrsSourceIds.USC_s1298__b_1]),
+      ClauseCitation("Clause_1297_a_IsPfic", [IrsSourceIds.USC_s1297__a, IrsSourceIds.USC_s1298__b_1]),
+      ClauseCitation("Clause_1296_MtmActive", [IrsSourceIds.USC_s1296__a, IrsSourceIds.USC_s1296__j_1, IrsSourceIds.USC_s1296__k]),
+      ClauseCitation("Clause_PFIC_ActiveRegime", [IrsSourceIds.USC_s1291__a_1, IrsSourceIds.USC_s1291__d_1, IrsSourceIds.USC_s1293__a, IrsSourceIds.USC_s1296__a]),
+      ClauseCitation("Clause_1291_b_2_PriorDivisor", [IrsSourceIds.USC_s1291__b_2]),
+      ClauseCitation("Clause_1291_b_2_Threshold125", [IrsSourceIds.USC_s1291__b_2]),
+      ClauseCitation("Clause_1291_b_2_TotalExcessDistribution", [IrsSourceIds.USC_s1291__b_2]),
+      ClauseCitation("Clause_1291_b_1_NonExcessDistribution", [IrsSourceIds.USC_s1291__b_1]),
+      ClauseCitation("Clause_1291_a_2_DispositionGain", [IrsSourceIds.USC_s1291__a_2]),
+      ClauseCitation("Clause_1298f_RequiresPartIFiling", [IrsSourceIds.USC_s1298__f]),
+      ClauseCitation("Clause_1293_a_1_A_OrdinaryInclusion", [IrsSourceIds.USC_s1293__a, IrsSourceIds.USC_s1293__g_1]),
+      ClauseCitation("Clause_1293_a_1_B_NetCapGainInclusion", [IrsSourceIds.USC_s1293__a, IrsSourceIds.USC_s1293__g_1]),
+      ClauseCitation("Clause_1293_d_EndingBasis", [IrsSourceIds.USC_s1293__c, IrsSourceIds.USC_s1293__d]),
+      ClauseCitation("Clause_1296_d_UnreversedInclusions", [IrsSourceIds.USC_s1296__d]),
+      ClauseCitation("Clause_1296_a_1_Gain", [IrsSourceIds.USC_s1296__a, IrsSourceIds.USC_s1296__c]),
+      ClauseCitation("Clause_1296_a_2_Loss", [IrsSourceIds.USC_s1296__a, IrsSourceIds.USC_s1296__c]),
+      ClauseCitation("Clause_1296_EndingBasis", [IrsSourceIds.USC_s1296__b]),
+      ClauseCitation("Clause_1291_a_1_A_BucketAlloc", [IrsSourceIds.USC_s1291__a_1, IrsSourceIds.USC_s1291__a_3]),
+      ClauseCitation("Clause_1291_a_1_B_IsOrdinaryYear", [IrsSourceIds.USC_s1291__a_1]),
+      ClauseCitation("Clause_1291_c_2_BucketGrossTax", [IrsSourceIds.USC_s1291__c_2]),
+      ClauseCitation("Clause_1291_Line16d_BucketFtc", [IrsSourceIds.USC_s1291__g_1, IrsSourceIds.USC_s1291__g_2]),
+      ClauseCitation("Clause_1291_c_3_BucketInterest", [IrsSourceIds.USC_s1291__c_3, IrsSourceIds.USC_s1291__g_1]),
+      ClauseCitation("Clause_1291_c_1_TotalAdditionalTax", [IrsSourceIds.USC_s1291__c, IrsSourceIds.USC_s1291__c_1])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_1291_1296_PFIC",
+      coveredSections := [
+        IrsSourceIds.SEC_USC_s1291,
+        IrsSourceIds.SEC_USC_s1293,
+        IrsSourceIds.SEC_USC_s1296,
+        IrsSourceIds.SEC_USC_s1297,
+        IrsSourceIds.SEC_USC_s1298
+      ],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        // § 1291 out-of-scope subdivisions
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__b_3, "Regulatory adjustments heading for excess distribution computations; applied upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__b_3_A, "Share-by-share excess distribution aggregation across same-holding-period shares; upstream lot grouping."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__b_3_B, "Adjustments for stock splits and stock dividends; reflected upstream in distribution history."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__b_3_C, "Annualization of distributions for short taxable years; reflected upstream in priorIncludedDist3YrTotal."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__b_3_D, "Predecessor-owner distributions in tacked holding periods; included upstream in prior distribution history."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__b_3_E, "Foreign currency translation rules for PFIC distributions; USD translation performed upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__b_3_F, "Exclusion of § 959(a) / § 1293(c) previously taxed amounts from distributions; netted upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__b_3_G, "Trust § 642(c) charitable deduction adjustments; trust-specific rule out of scope for Form 1040."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__d_2_A, "Deemed-sale purging election upon becoming a QEF (Form 8621 Part II election D); out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__d_2_B_cont, "Deemed-dividend purging election continuation for CFC shareholders; corporate/CFC election out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__d_2_B_i, "Deemed-dividend purging election for CFC shareholders (Form 8621 Part II election E); out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__d_2_B_ii, "Definition of post-1986 E&P for § 1291(d)(2)(B) deemed-dividend purging election; out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__d_2_B_iii, "Coordination of § 1291(d)(2)(B) deemed dividend with § 959(e); out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__d_2_C, "Basis and holding-period reset adjustments following a § 1291(d)(2) purging election; out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__e, "Basis rules for stock acquired from a decedent under § 1291(e); reflected upstream in dispositionBasis."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1291__f, "Regulatory gain recognition override on nonrecognition transfers of PFIC stock; upstream disposition trigger."),
+        // § 1293 out-of-scope subdivisions
+        OutOfScopeBlock(IrsSourceIds.USC_s1293__b, "Daily pro rata share allocation of QEF earnings and capital gains; supplied upstream on PFIC Annual Information Statement."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1293__e, "Entity-level definitions of QEF ordinary earnings and net capital gain; supplied upstream on PFIC statement."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1293__f, "Section 960 deemed-paid foreign tax credit for 10%-owned domestic corporations; corporate rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1293__g_2, "Regulatory authority to prevent double inclusion under § 1293; rulemaking delegation."),
+        // § 1296 out-of-scope subdivisions
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__e, "Marketable stock definition heading under § 1296(e); reflected upstream in Facts.isMarketableStock."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__e_1, "Qualified exchange regularly-traded marketable stock test; determined upstream in Facts.isMarketableStock."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__e_2, "Regulated investment company (RIC) marketable stock rule; corporate RIC rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__f, "Controlled foreign corporations holding PFIC stock under § 1296; corporate/CFC rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__g, "Indirect ownership of PFIC stock through foreign partnerships/trusts/estates; reflected upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__h, "Coordination of § 1296 inclusions with RIC § 851(b)(2) income test; corporate RIC rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__i, "Basis of § 1296 stock acquired from a decedent (lesser of FMV or decedent basis); reflected upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__j_2_A, "First-year § 1296 coordination special rule for regulated investment companies (RICs); corporate rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__j_2_B, "Disallowance of RIC deduction for § 1296(j)(2) tax increase; corporate RIC rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1296__l, "Transition basis rule for individuals becoming U.S. residents; reflected upstream in mtmBasisEnd."),
+        // § 1297 out-of-scope subdivisions
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__b, "Passive income definition heading under § 1297(b); passive vs. active income classified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__b_1, "Cross-reference to § 954(c) foreign personal holding company passive income; classified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__b_2, "Active banking, insurance, related-party, and export trade passive-income exceptions; classified upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__c, "25%-owned subsidiary look-through rule for income and asset tests; entity-level aggregation upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__d_1, "CFC/PFIC overlap exception for 10% U.S. shareholders of CFCs; entity-level overlap determination upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__d_2, "Definition of qualified portion of holding period for CFC overlap; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__d_3, "New holding period upon termination of CFC qualified portion; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__d_4, "Exclusion of option holders from CFC/PFIC overlap exception; determined upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__e_1, "FMV asset measurement method for § 1297(a)(2); entity-level valuation reflected in Facts.averageTotalAssets."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__e_2, "Adjusted-basis asset measurement method for CFCs or electing corporations; reflected upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__e_3, "Definition of publicly traded foreign corporation for asset valuation method; entity-level upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__f, "Qualifying insurance corporation (QIC) definition heading; specialized insurance entity rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__f_1, "Qualifying insurance corporation 25% applicable insurance liabilities test; specialized entity rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__f_2, "Alternative facts-and-circumstances 10% QIC test; specialized entity rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__f_3, "Definition of applicable insurance liabilities for QIC test; specialized entity rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1297__f_4, "Applicable financial statement definitions for QIC test; specialized entity rule out of scope."),
+        // § 1298 out-of-scope subdivisions
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__a, "Attribution of PFIC stock ownership heading; ownership attribution resolved upstream into Facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__a_1, "Attribution to U.S. persons scope rule; ownership chain resolved upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__a_2, "50%-value corporate attribution rule for indirect PFIC ownership; resolved upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__a_3, "Proportionate attribution through partnerships, estates, and trusts; resolved upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__a_4, "Option attribution rule for PFIC stock; resolved upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__a_5, "Successive attribution chain rule; resolved upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__b, "Other special PFIC rules heading under § 1298(b)."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__b_2, "Start-up year exception to PFIC status; entity-level exception screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__b_3, "Change-of-business exception to PFIC status; entity-level exception screened upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__b_4, "Separate interests treated as separate corporations under regulations; entity-level structure upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__b_5, "Indirect dispositions and distributions through intermediary entities; supplied upstream as Facts."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__b_6, "Pledge of PFIC stock treated as deemed disposition; supplied upstream via disposedStock1291."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__b_7, "Special rule for foreign corporations owning 25%-owned domestic corporations; entity-level asset test."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__b_8, "Treatment of § 951(a)(1)(B) subpart F inclusions as PFIC distributions; CFC rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__c, "Stock held by a § 642(c)(5) pooled income fund; specialized trust rule out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__d, "Treatment of leased tangible personal property heading under § 1298(d); entity-level asset test."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__d_1, "12-month leased property treated as owned asset for § 1297(a)(2); entity-level asset calculation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__d_2, "Unamortized lease payment valuation of leased property for § 1297(a)(2); entity-level calculation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__d_3, "Related-person lessor exception to § 1298(d); entity-level calculation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__e, "Special rules for R&D and licensed intangibles heading under § 1298(e); entity-level asset test."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__e_1, "CFC research expenditure basis increase for § 1297(a)(2); entity-level calculation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__e_2, "CFC licensed § 367(d)(4) intangible asset valuation for § 1297(a)(2); entity-level calculation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__e_3, "Cross-reference to § 957(a) CFC definition for § 1298(e); entity-level calculation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1298__g, "Regulatory authority under § 1298(g); rulemaking delegation.")
+      ]
+    )
   }
 }

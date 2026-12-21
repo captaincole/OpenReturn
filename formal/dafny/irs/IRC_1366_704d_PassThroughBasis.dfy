@@ -13,9 +13,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "IrsSourceIds.dfy"
 
 module IRC_1366_704d_PassThroughBasis {
   import opened TaxCore
+  import IrsSourceIds
 
   // ---------------------------------------------------------------------------
   // 1. Statutory Constants & Active Rule Conflicts (see CONFLICTS.md)
@@ -33,8 +35,8 @@ module IRC_1366_704d_PassThroughBasis {
     "1366-ORD-1",
     Form7203Default,
     Literal1366d1A,
-    "irs-7203-face-2025::sec::face-part-i::b02",
-    "usc-26-2025::sec::s1366::d-1",
+    IrsSourceIds.CORPUS_irs_7203_face_2025__face_part_i__b02,
+    IrsSourceIds.USC_s1366__d_1,
     "Form 7203 Part I Lines 9-11 (implementing Treas. Reg. § 1.1367-1(f)) reduce stock basis by nondeductible expenses and oil/gas depletion before losses unless a § 1.1367-1(g) election is made, whereas literal § 1366(d)(1)(A) references only § 1367(a)(1) and (a)(2)(A)."
   )
 
@@ -46,9 +48,9 @@ module IRC_1366_704d_PassThroughBasis {
     "1366-DEBT-RESTORE-1",
     Form7203NetIncreaseFirst,
     LiteralNoInYearRestore,
-    "irs-7203-inst-2025::sec::line-23::b01",
-    "usc-26-2025::sec::s1366::d-1",
-    "Form 7203 computes net increase after subtracting all losses (line-4::b01), so under valid non-negative stock facts any positive net increase implies stock basis already absorbs all losses; Line 23 restoration therefore reduces repayment gain (Lines 26/34) and restores ending debt basis (Line 31) without enlarging loss allowance beyond § 1366(d)(1)(B)."
+    IrsSourceIds.CORPUS_irs_7203_inst_2025__line_23__b01,
+    IrsSourceIds.USC_s1366__d_1,
+    "Form 7203 computes net increase after subtracting all losses (line 4 instructions), so under valid non-negative stock facts any positive net increase implies stock basis already absorbs all losses; Line 23 restoration therefore reduces repayment gain (Lines 26/34) and restores ending debt basis (Line 31) without enlarging loss allowance beyond § 1366(d)(1)(B)."
   )
 
   datatype ElectionGLine28Rule =
@@ -59,8 +61,8 @@ module IRC_1366_704d_PassThroughBasis {
     "1366-G-LINE28-1",
     ExcessOverStockBasis,
     FullElectionPortionOfLine13,
-    "irs-7203-inst-2025::sec::line-28::b01",
-    "irs-7203-inst-2025::sec::line-28::b01",
+    IrsSourceIds.CORPUS_irs_7203_inst_2025__line_28__b01,
+    IrsSourceIds.CORPUS_irs_7203_inst_2025__line_28__b01,
     "Ambiguous single instruction text: subtracting (g)-election nondeductibles already absorbed by remaining stock basis on Line 13 avoids double-counting the same dollar against both stock and debt basis under § 1367(b)(2)(A)."
   )
 
@@ -575,6 +577,132 @@ module IRC_1366_704d_PassThroughBasis {
     CheckField("IRC.1366.d4", "Charitable appreciation excess mismatch (§ 1366(d)(4))", e.charitableExcessAllowed, r.charitableExcessAllowed)
   }
 
+  // Printed Form 7203 checker (checks all printed Part I, Part II, and Part III lines;
+  // omits off-form Schedule D § 1368(b)(2) gain and off-form § 1.1367-1(g) nondeductible carryforward).
+  function Check_IRC_1366_Form7203(f: Facts, r: ReturnSnapshot): seq<ClauseViolation> {
+    var e := ExpectedReturn(f);
+    CheckField("Form7203.Line4", "Income basis increases mismatch (§ 1367(a)(1))", e.line4IncomeIncreases, r.line4IncomeIncreases) +
+    CheckField("Form7203.Line5", "Stock basis before distributions mismatch (§ 1367(a)(1))", e.line5StockBeforeDist, r.line5StockBeforeDist) +
+    CheckField("Form7203.Line7", "Stock basis after distributions mismatch (§ 1367(a)(2)(A))", e.line7StockAfterDist, r.line7StockAfterDist) +
+    CheckField("Form7203.Line9", "Nondeductible expenses & depletion mismatch (§ 1367(a)(2)(D)-(E))", e.line9Nondeductibles, r.line9Nondeductibles) +
+    CheckField("Form7203.Line10", "Stock basis before losses mismatch (§ 1367(a)(2))", e.line10StockBeforeLosses, r.line10StockBeforeLosses) +
+    CheckField("Form7203.Line11", "Allowable losses from stock basis mismatch (§ 1366(d)(1)(A))", e.line11AllowedFromStock, r.line11AllowedFromStock) +
+    CheckField("Form7203.Line12", "Debt basis restoration stock decrease mismatch (§ 1367(b)(2)(B))", e.line12DebtRestoration, r.line12DebtRestoration) +
+    CheckField("Form7203.Line13", "Other stock basis decreases mismatch (Line 13 / § 1.1367-1(g))", e.line13OtherStockDecreases, r.line13OtherStockDecreases) +
+    CheckField("Form7203.Line14", "Total stock basis decreases after Line 10 mismatch", e.line14TotalStockDecreasesAfter10, r.line14TotalStockDecreasesAfter10) +
+    CheckField("Form7203.Line15", "Ending stock basis mismatch (§ 1367(a)(2))", e.line15EndingStockBasis, r.line15EndingStockBasis) +
+    CheckField("Form7203.Line18", "Loan balance before repayment mismatch", e.line18LoanBalanceBeforeRepayment, r.line18LoanBalanceBeforeRepayment) +
+    CheckField("Form7203.Line20", "Ending loan balance mismatch", e.line20EndingLoanBalance, r.line20EndingLoanBalance) +
+    CheckField("Form7203.Line23", "Debt basis restoration mismatch (§ 1367(b)(2)(B))", e.line23DebtRestoration, r.line23DebtRestoration) +
+    CheckField("Form7203.Line24", "Debt basis before repayment mismatch", e.line24DebtBasisBeforeRepayment, r.line24DebtBasisBeforeRepayment) +
+    CheckField("Form7203.Line26", "Nontaxable debt repayment mismatch (exact ratio)", e.line26NontaxableRepayment, r.line26NontaxableRepayment) +
+    CheckField("Form7203.Line27", "Debt basis before nondeductibles mismatch", e.line27DebtBasisBeforeNondeductibles, r.line27DebtBasisBeforeNondeductibles) +
+    CheckField("Form7203.Line28", "Debt basis nondeductible reduction mismatch (§ 1367(b)(2)(A))", e.line28DebtNondeductibles, r.line28DebtNondeductibles) +
+    CheckField("Form7203.Line29", "Debt basis before losses mismatch", e.line29DebtBasisBeforeLosses, r.line29DebtBasisBeforeLosses) +
+    CheckField("Form7203.Line30", "Allowable losses from debt basis mismatch (§ 1366(d)(1)(B))", e.line30AllowedFromDebt, r.line30AllowedFromDebt) +
+    CheckField("Form7203.Line31", "Ending debt basis mismatch (§ 1367(b)(2)(A))", e.line31EndingDebtBasis, r.line31EndingDebtBasis) +
+    CheckField("Form7203.Line34", "Reportable gain on loan repayment mismatch", e.line34RepaymentGain, r.line34RepaymentGain) +
+    CheckBoolField("Reg.1.1367-2.a2ii", "Open-account debt $25,000 reclassification flag mismatch", e.openAccountReclassifiedAsFormalNote, r.openAccountReclassifiedAsFormalNote) +
+    CheckField("Form7203.Line47ab", "Total basis-limited losses mismatch", e.totalLosses, r.totalLosses) +
+    CheckField("IRC.1366.d2", "Suspended loss carryforward mismatch (§ 1366(d)(2))", e.suspendedLossCarryforward, r.suspendedLossCarryforward) +
+    CheckField("IRC.1366.d4", "Charitable appreciation excess mismatch (§ 1366(d)(4))", e.charitableExcessAllowed, r.charitableExcessAllowed)
+  }
+
+  // ---------------------------------------------------------------------------
+  // 6b. S-Corp Special Events (§ 1366(d)(2)(B) § 1041 transfer, § 1366(d)(3) PTTP)
+  //     and Partnership Outside Basis (§ 704(d)) Checkers + Unified Entity Checker
+  // ---------------------------------------------------------------------------
+
+  datatype SCorpSpecialEventFacts = SCorpSpecialEventFacts(
+    isSection1041Transfer: bool,
+    suspendedCarryover: Dollars,
+    pttpSuspendedLoss: Dollars,
+    pttpEndingStockBasis: Dollars
+  )
+
+  datatype SCorpSpecialEventSnapshot = SCorpSpecialEventSnapshot(
+    carryoverToTransferee: Dollars,
+    pttpAllowedLoss: Dollars,
+    pttpEndingStockBasisAfterLoss: Dollars
+  )
+
+  predicate ReturnObeys_IRC_1366_SpecialEvents(
+    f: SCorpSpecialEventFacts,
+    r: SCorpSpecialEventSnapshot
+  ) {
+    r.carryoverToTransferee == Clause_1366_d2B_CarryoverToTransferee(f.isSection1041Transfer, f.suspendedCarryover) &&
+    r.pttpAllowedLoss == Clause_1366_d3B_PttpAllowedLoss(f.pttpSuspendedLoss, f.pttpEndingStockBasis) &&
+    r.pttpEndingStockBasisAfterLoss == Clause_1366_d3C_PttpEndingStockBasis(f.pttpSuspendedLoss, f.pttpEndingStockBasis)
+  }
+
+  function Check_IRC_1366_SpecialEvents(
+    f: SCorpSpecialEventFacts,
+    r: SCorpSpecialEventSnapshot
+  ): seq<ClauseViolation>
+    ensures |Check_IRC_1366_SpecialEvents(f, r)| == 0 <==> ReturnObeys_IRC_1366_SpecialEvents(f, r)
+  {
+    CheckField(IrsSourceIds.USC_s1366__d_2, "Suspended loss carryover to § 1041(a) transferee mismatch (§ 1366(d)(2)(B))",
+      Clause_1366_d2B_CarryoverToTransferee(f.isSection1041Transfer, f.suspendedCarryover), r.carryoverToTransferee) +
+    CheckField(IrsSourceIds.USC_s1366__d_3_B, "PTTP allowed loss mismatch (§ 1366(d)(3)(B))",
+      Clause_1366_d3B_PttpAllowedLoss(f.pttpSuspendedLoss, f.pttpEndingStockBasis), r.pttpAllowedLoss) +
+    CheckField(IrsSourceIds.USC_s1366__d_3_C, "PTTP ending stock basis adjustment mismatch (§ 1366(d)(3)(C))",
+      Clause_1366_d3C_PttpEndingStockBasis(f.pttpSuspendedLoss, f.pttpEndingStockBasis), r.pttpEndingStockBasisAfterLoss)
+  }
+
+  datatype PartnershipFacts = PartnershipFacts(
+    outsideBasis: Dollars,
+    distributiveLoss: Dollars,
+    charitableFmvShare: Dollars,
+    charitableAdjBasisShare: Dollars
+  )
+
+  datatype PartnershipReturnSnapshot = PartnershipReturnSnapshot(
+    allowedLoss: Dollars,
+    suspendedCarryover: Dollars,
+    charitableAppreciationExcess: Dollars
+  )
+
+  predicate ReturnObeys_IRC_704_d(
+    f: PartnershipFacts,
+    r: PartnershipReturnSnapshot
+  ) {
+    r.allowedLoss == Clause_704_d1_PartnershipAllowedLoss(f.outsideBasis, f.distributiveLoss) &&
+    r.suspendedCarryover == Clause_704_d2_PartnershipCarryover(f.outsideBasis, f.distributiveLoss) &&
+    r.charitableAppreciationExcess == Clause_704_d3B_PartnershipCharitableExcess(f.charitableFmvShare, f.charitableAdjBasisShare)
+  }
+
+  function Check_IRC_704_d_Partnership(
+    f: PartnershipFacts,
+    r: PartnershipReturnSnapshot
+  ): seq<ClauseViolation>
+    ensures |Check_IRC_704_d_Partnership(f, r)| == 0 <==> ReturnObeys_IRC_704_d(f, r)
+  {
+    CheckField(IrsSourceIds.USC_s704__d, "Partnership outside-basis allowed loss mismatch (§ 704(d)(1))",
+      Clause_704_d1_PartnershipAllowedLoss(f.outsideBasis, f.distributiveLoss), r.allowedLoss) +
+    CheckField(IrsSourceIds.USC_s704__d, "Partnership suspended loss carryover mismatch (§ 704(d)(2))",
+      Clause_704_d2_PartnershipCarryover(f.outsideBasis, f.distributiveLoss), r.suspendedCarryover) +
+    CheckField(IrsSourceIds.USC_s704__d, "Partnership charitable contribution appreciation excess mismatch (§ 704(d)(3)(B))",
+      Clause_704_d3B_PartnershipCharitableExcess(f.charitableFmvShare, f.charitableAdjBasisShare), r.charitableAppreciationExcess)
+  }
+
+  datatype PassThroughEntityCase =
+    | SCorpCase(facts: Facts, snap: ReturnSnapshot, special: SCorpSpecialEventFacts, specialSnap: SCorpSpecialEventSnapshot)
+    | PartnershipCase(pFacts: PartnershipFacts, pSnap: PartnershipReturnSnapshot)
+
+  predicate ReturnObeys_IRC_1366_704d(c: PassThroughEntityCase) {
+    match c
+      case SCorpCase(f, r, sf, sr) => ReturnObeys_IRC_1366(f, r) && ReturnObeys_IRC_1366_SpecialEvents(sf, sr)
+      case PartnershipCase(pf, pr) => ReturnObeys_IRC_704_d(pf, pr)
+  }
+
+  function Check_IRC_1366_704d(c: PassThroughEntityCase): seq<ClauseViolation>
+    ensures |Check_IRC_1366_704d(c)| == 0 <==> ReturnObeys_IRC_1366_704d(c)
+  {
+    match c
+      case SCorpCase(f, r, sf, sr) => Check_IRC_1366(f, r) + Check_IRC_1366_SpecialEvents(sf, sr)
+      case PartnershipCase(pf, pr) => Check_IRC_704_d_Partnership(pf, pr)
+  }
+
   // ---------------------------------------------------------------------------
   // 7. Machine-Checked Z3 Theorems (Lemmas)
   // ---------------------------------------------------------------------------
@@ -818,4 +946,63 @@ module IRC_1366_704d_PassThroughBasis {
       allowed <= outsideBasis &&
       allowed + carryover == distributiveLoss
   {}
+
+  // ---------------------------------------------------------------------------
+  // 8. Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_1366_d1_TotalLosses", [IrsSourceIds.USC_s1366__d_1]),
+      ClauseCitation("Clause_1366_d1A_Line11AllowedFromStock", [IrsSourceIds.USC_s1366__d_1]),
+      ClauseCitation("Clause_1366_d1B_Line30AllowedFromDebt", [IrsSourceIds.USC_s1366__d_1]),
+      ClauseCitation("Clause_1366_d2_SuspendedCarryforward", [IrsSourceIds.USC_s1366__d_2]),
+      ClauseCitation("Clause_1366_d2B_CarryoverToTransferee", [IrsSourceIds.USC_s1366__d_2]),
+      ClauseCitation("Clause_1366_d3B_PttpAllowedLoss", [IrsSourceIds.USC_s1366__d_3_A, IrsSourceIds.USC_s1366__d_3_B]),
+      ClauseCitation("Clause_1366_d3C_PttpEndingStockBasis", [IrsSourceIds.USC_s1366__d_3_C]),
+      ClauseCitation("Clause_1366_d4_CharitableExcessAllowed", [IrsSourceIds.USC_s1366__d_4]),
+      ClauseCitation("Clause_1367_a1_Line4IncomeIncreases", [IrsSourceIds.USC_s1367__a_1]),
+      ClauseCitation("Clause_1367_a1_Line5StockBeforeDist", [IrsSourceIds.USC_s1367__a_1]),
+      ClauseCitation("Clause_1367_a2A_Line7StockAfterDist", [IrsSourceIds.USC_s1367__a_2]),
+      ClauseCitation("Clause_1367_a2DE_RawNondeductibles", [IrsSourceIds.USC_s1367__a_2]),
+      ClauseCitation("Clause_1367_a2_Line15EndingStockBasis", [IrsSourceIds.USC_s1367__a_2]),
+      ClauseCitation("Clause_1367_b2B_NetIncrease", [IrsSourceIds.USC_s1367__b_2]),
+      ClauseCitation("Clause_1367_b2B_Line23DebtRestoration", [IrsSourceIds.USC_s1367__b_2]),
+      ClauseCitation("Clause_1367_b2A_Line28DebtNondeductibles", [IrsSourceIds.USC_s1367__b_2]),
+      ClauseCitation("Clause_1367_b2A_Line31EndingDebtBasis", [IrsSourceIds.USC_s1367__b_2]),
+      ClauseCitation("Clause_704_d1_PartnershipAllowedLoss", [IrsSourceIds.USC_s704__d]),
+      ClauseCitation("Clause_704_d2_PartnershipCarryover", [IrsSourceIds.USC_s704__d]),
+      ClauseCitation("Clause_704_d3B_PartnershipCharitableExcess", [IrsSourceIds.USC_s704__d])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "IRC_1366_704d_PassThroughBasis",
+      coveredSections := [IrsSourceIds.SEC_USC_s1366, IrsSourceIds.SEC_USC_s1367, IrsSourceIds.SEC_USC_s704],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s1366__a, "Pro rata pass-through determination of S-corp income/deduction items from Schedule K-1; supplied upstream."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1366__b, "Character pass-through of S-corp items as if realized directly by shareholder; upstream K-1 characterization."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1366__c, "Shareholder gross income definition including pro rata share of S-corp gross income; upstream computation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1366__d_3_D, "Coordination of PTTP stock basis increase with § 465 at-risk limitation; modeled in IRC_465_AtRisk."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1366__e, "IRS reallocation authority for inadequate compensation in family S-corporation groups; audit/legal rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1366__f, "Special rules for § 34 fuel credits and reduction for S-corp § 1374/§ 1375 corporate-level taxes; upstream K-1."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1367__b_1, "Condition that income items increase basis only to the extent shown on return or adjusted; compliance/audit rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1367__b_3, "Ordering of §§ 1366/1367 before §§ 165(g) worthless stock and 166(d) nonbusiness bad debt; upstream loss ordering."),
+        OutOfScopeBlock(IrsSourceIds.USC_s1367__b_4, "IRD basis adjustment for inherited S-corp stock under § 691; reflected upstream in beginning stock basis."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__a, "Effect of partnership agreement on distributive shares; entity-level Schedule K-1 allocation out of scope."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__b, "Substantial economic effect test for partnership special allocations; entity-level Form 1065 determination."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__c_1, "Contributed property allocation rules heading under § 704(c)(1); entity-level Form 1065 calculation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__c_1_A, "Built-in gain/loss allocation on contributed partnership property; entity-level Form 1065 calculation."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__c_1_B, "7-year distribution recognition rule for contributed § 704(c) property; entity-level partnership rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__c_1_C, "Built-in loss property restriction to contributing partner; entity-level partnership rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__c_1_cont, "Definition of built-in loss for § 704(c)(1)(C) contributed property; entity-level partnership rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__c_2, "Like-kind distribution exception to § 704(c)(1)(B) recognition; entity-level partnership rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__c_3, "Cash-method partnership accounts payable/receivable contribution rules; entity-level Form 1065 rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__e, "Family partnership interests created by gift and reasonable compensation allocation; entity-level rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s704__f, "Cross-reference to § 706(c)(2) varying interest rules on sale, exchange, or liquidation of partnership interest.")
+      ]
+    )
+  }
 }

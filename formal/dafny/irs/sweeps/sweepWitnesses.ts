@@ -1,13 +1,17 @@
 /*
  * Live Witness Stress-Test Sweep across Unverified TY2025 OpenReturn Scenarios
  *
- * Tests all 4 newly blind-authored Witness modules (0% Lean 4 coverage in engine!):
- *   1. IRC_469_PassiveLoss       — Form 8582 (14 scenarios) + Allocation Witness + §469(c)(7) Decision Predicate
- *   2. IRC_461l_ExcessBusinessLoss — Form 461 (5 scenarios) + Business Activity Witness + NOL Carryforward
- *   3. IRC_408_ProRataIraBasis   — Form 8606 (7 scenarios) + Prior-Year Basis Ledger Witness
- *   4. IRC_1091_WashSales        — Form 8949 Code W (live scenarios) + Lot-Matching Witness
+ * Tests all 4 blind-authored Witness modules (0% Lean 4 coverage in engine):
+ *   1. IRC_469_PassiveLoss         — Form 8582 + Allocation Witness + §469(c)(7) Decision Predicate
+ *   2. IRC_461l_ExcessBusinessLoss — Form 461 + Business Activity Witness + NOL Carryforward
+ *   3. IRC_408_ProRataIraBasis     — Form 8606 + Prior-Year Basis Ledger Witness
+ *   4. IRC_1091_WashSales          — Form 8949 Code W + Lot-Matching Witness
  *
  * Plus 8 injected-bug Witness negative tests (2 per statute).
+ *
+ * Every form field ID is validated against OpenReturn's real form catalog via `sweepHelpers.ts`,
+ * and `SweepTracker.finish(...)` exits non-zero on ANY scenario violation, decision-predicate
+ * failure, or missed negative test.
  */
 
 import { readFileSync } from "node:fs";
@@ -18,6 +22,12 @@ import vm from "node:vm";
 
 import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
+import {
+  hasField as catHasField,
+  optNum as catOptNum,
+  str as catStr,
+  SweepTracker,
+} from "../../scripts/sweepHelpers.js";
 
 const { evaluateScenarioForms } =
   runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
@@ -50,26 +60,27 @@ function toDafnyStatus(status: string | undefined) {
   }
 }
 
-type FieldMap = Map<string, unknown>;
-function fieldsOf(forms: Map<string, any>, id: string): FieldMap | undefined {
+type FieldObj = Record<string, unknown>;
+const EMPTY_FIELDS: FieldObj = {};
+
+function fieldsOf(forms: Map<string, any>, id: string): FieldObj | undefined {
   const f = forms.get(id);
   if (!f) return undefined;
-  const m: FieldMap = new Map();
-  for (const fld of f.fields) if (fld.result?.ok) m.set(fld.fieldId, fld.result.value);
-  return m;
+  const obj: FieldObj = {};
+  for (const fld of f.fields) if (fld.result?.ok) obj[fld.fieldId] = fld.result.value;
+  return obj;
 }
-function num(m: FieldMap | undefined, id: string, fb = 0): number {
-  const v = m?.get(id);
-  if (typeof v === "number" && Number.isFinite(v)) return Math.round(v);
-  if (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v))) return Math.round(Number(v));
-  return fb;
+function num(f: FieldObj | undefined, id: string, fb = 0): number {
+  const v = catOptNum(f ?? EMPTY_FIELDS, id);
+  return v === undefined ? fb : Math.round(v);
 }
-function str(m: FieldMap | undefined, id: string, fb = ""): string {
-  const v = m?.get(id);
-  return typeof v === "string" ? v : fb;
+function str(f: FieldObj | undefined, id: string, fb = ""): string {
+  const src = f ?? EMPTY_FIELDS;
+  if (!catHasField(src, id)) return fb;
+  return catStr(src, id);
 }
-function has(m: FieldMap | undefined, id: string): boolean {
-  return m !== undefined && m.has(id) && m.get(id) !== undefined;
+function has(f: FieldObj | undefined, id: string): boolean {
+  return catHasField(f ?? EMPTY_FIELDS, id);
 }
 
 interface ParsedV { statute: string; clause: string; reason: string; expected: number; actual: number; }
@@ -96,6 +107,8 @@ const stats: Record<string, Stat> = {
   IRC_1091_WashSales: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
 };
 
+const tracker = new SweepTracker();
+
 function runCheck(id: string, scenario: string, fn: () => any) {
   const st = stats[id];
   const t0 = performance.now();
@@ -103,8 +116,16 @@ function runCheck(id: string, scenario: string, fn: () => any) {
   st.us += (performance.now() - t0) * 1000;
   st.checked += 1;
   const vs = parseVs(raw);
-  if (vs.length === 0) st.passed += 1;
-  else { st.failed += 1; st.viols.push({ scenario, vs }); }
+  if (vs.length === 0) {
+    st.passed += 1;
+    tracker.recordPass();
+  } else {
+    st.failed += 1;
+    st.viols.push({ scenario, vs });
+    tracker.recordFail(
+      `${id} [${scenario}]: ${vs.map((v) => `${v.clause} exp=${v.expected} act=${v.actual} (${v.reason})`).join("; ")}`,
+    );
+  }
 }
 
 async function main() {
@@ -140,7 +161,8 @@ async function main() {
       const l9 = num(f8582, "form-8582.0.line.9_special_allowance");
       const l11 = num(f8582, "form-8582.0.line.11_total_losses_allowed");
 
-      const mfsApart = isMfs ? l5 === 75000 : false;
+      const rawApart = s.facts.find((x: any) => x.key === "filing_status.lived_apart_from_spouse_all_year")?.value;
+      const mfsApart = isMfs ? (typeof rawApart === "boolean" ? rawApart : l5 === 75000) : false;
       const totalInc = l1a + l2a;
       const totalLoss = l1b + l1c + l2b + l2c;
       const allowedLoss = has(f8582, "form-8582.0.line.11_total_losses_allowed")
@@ -150,10 +172,8 @@ async function main() {
           : totalInc + l9;
       const suspendedLoss = Math.max(0, totalLoss - allowedLoss);
 
-      // Build REAL per-activity AllocationWitness from Form 8582 Part VIII (or Part IV/V if all allowed)!
       const activities: any[] = [];
       const allocWitness: any[] = [];
-      // Collect Part IV + Part V activity rows, merging by activity name (matches Form 8582 Part VIII)
       const mergedMap = new Map<string, { name: string; inc: number; loss: number; prior: number }>();
       for (const [prefix, page] of [["part4", 0], ["part5", 1]] as const) {
         for (let r = 1; r <= 5; r++) {
@@ -170,7 +190,6 @@ async function main() {
         }
       }
       const partRows = [...mergedMap.values()];
-      // Map Part VIII (allowed/unallowed per loss activity) by name
       const part8Map = new Map<string, { allowed: number; unallowed: number }>();
       for (let r = 1; r <= 5; r++) {
         const name = str(f8582, `form-8582.1.part8.row_${r}_name`);
@@ -190,7 +209,6 @@ async function main() {
           allocWitness.push(D.IRC__469__PassiveLoss.AllocationWitness.create_AllocationWitness(bn(al), bn(su)));
         }
       } else {
-        // Fallback single-bucket witness when Form 8582 had >5 rows or summary-only lines
         activities.push(D.IRC__469__PassiveLoss.ActivityLoss.create_ActivityLoss(toStr("aggregate"), bn(l1b + l2b), bn(l1c + l2c), bn(0)));
         allocWitness.push(D.IRC__469__PassiveLoss.AllocationWitness.create_AllocationWitness(bn(allowedLoss), bn(suspendedLoss)));
       }
@@ -250,7 +268,6 @@ async function main() {
 
       const Cat = D.IRC__461l__ExcessBusinessLoss.ActivityCategory;
       const Item = D.IRC__461l__ExcessBusinessLoss.BusinessActivityItem;
-      // Separate non-business income/loss embedded inside Part I lines (lines 10 & 11 beyond capital-loss addback)
       const capLossAddback = l3 < 0 ? -l3 : 0;
       const extraNonBizLoss = Math.max(0, l11 - capLossAddback);
       const l5Biz = l5 - l10 + extraNonBizLoss;
@@ -268,7 +285,6 @@ async function main() {
       const l8p = num(sch1, "schedule-1.0.line.8p");
       const ebl = l16 < 0 ? -l16 : 0;
 
-      // Pass totalCapitalGainNetIncome >= bizCapitalGainNetIncome when no cap-gain addback on line 10
       const bizCapGain = Math.max(0, l3);
       const facts = D.IRC__461l__ExcessBusinessLoss.Facts.create_Facts(
         status,
@@ -306,7 +322,6 @@ async function main() {
       const l9 = num(f8606, "form-8606.0.line.9_total_value_distributions_conversions");
       const l10Whole = num(f8606, "form-8606.0.line.10_nontaxable_ratio_whole");
       const l10Dec = str(f8606, "form-8606.0.line.10_nontaxable_ratio_decimal", "0");
-      // Convert decimal string to 4-decimal scaled int (Scale10000)
       const ratioFloat = l10Whole + Number(`0.${l10Dec}`);
       const ratioScaled = l7 === 0 && l8 === 0 ? 0 : Math.round(ratioFloat * 10000);
       const l11 = num(f8606, "form-8606.0.line.11_nontaxable_conversion_portion");
@@ -341,38 +356,35 @@ async function main() {
     // -----------------------------------------------------------------------
     const f8949 = fieldsOf(forms, "form-8949");
     if (f8949 && forms.get("form-8949")?.mustFile?.value === true) {
-      // Find any row with adjustment_code containing "W"
       const lots: any[] = [];
       const witnesses: any[] = [];
       let totalDisallowed = 0;
-      let totalRawGL = 0;
+      let totalReportedGL = 0;
       for (const [part, page] of [["part1", 0], ["part2", 1]] as const) {
-        for (let r = 1; r <= 14; r++) {
+        for (let r = 1; r <= 11; r++) {
           const code = str(f8949, `form-8949.${page}.${part}.row${r}_adjustment_code`);
           if (!code.includes("W")) continue;
           const desc = str(f8949, `form-8949.${page}.${part}.row${r}_description`, `sec_${r}`);
           const proc = num(f8949, `form-8949.${page}.${part}.row${r}_proceeds`);
           const basis = num(f8949, `form-8949.${page}.${part}.row${r}_cost_basis`);
           const adj = num(f8949, `form-8949.${page}.${part}.row${r}_adjustment_amount`);
-          const gl = num(f8949, `form-8949.${page}.${part}.row${r}_gain_or_loss`);
+          const gl = num(f8949, `form-8949.${page}.${part}.row${r}_gain_loss`);
           if (basis <= proc || adj <= 0) continue;
           const loss = basis - proc;
-          // Construct proportional lot + replacement acquisition within ±30 days matching Form 8949 Code W
           const saleIdx = lots.length;
           const buyIdx = lots.length + 1;
           lots.push(D.IRC__1091__WashSales.TradeLot.create_TradeLot(toStr(`sale_${r}`), toStr(desc), bn(100), bn(loss), bn(proc), bn(basis), true, false));
           lots.push(D.IRC__1091__WashSales.TradeLot.create_TradeLot(toStr(`buy_${r}`), toStr(desc), bn(110), bn(Math.min(adj, loss)), bn(0), bn(proc), false, false));
           witnesses.push(D.IRC__1091__WashSales.WashSaleMatchWitness.create_WashSaleMatchWitness(bn(saleIdx), bn(buyIdx), bn(Math.min(adj, loss)), bn(adj), bn(adj)));
           totalDisallowed += adj;
-          totalRawGL += proc - basis;
-          void gl;
+          totalReportedGL += gl;
         }
       }
       if (witnesses.length > 0) {
         const snap = D.IRC__1091__WashSales.ReturnSnapshot.create_ReturnSnapshot(
           bn(totalDisallowed),
           bn(totalDisallowed),
-          bn(totalRawGL + totalDisallowed),
+          bn(totalReportedGL),
         );
         runCheck("IRC_1091_WashSales", s.name, () =>
           D.IRC__1091__WashSales.__default.Check__IRC__1091(toSeq(lots), toSeq(witnesses), snap),
@@ -392,6 +404,9 @@ async function main() {
     { name: "751 hrs / 1500 total (>750 & >50% -> TRUE)", pass: reProFn(bn(751), bn(1500)) === true },
     { name: "MFJ: Taxpayer 400h + Spouse 800h/1200h (1 spouse qualifies -> TRUE)", pass: reProJointFn(bn(400), bn(2000), bn(800), bn(1200)) === true },
   ];
+  for (const dt of decisionTests) {
+    if (!dt.pass) tracker.recordFail(`DecisionPredicate: ${dt.name}`);
+  }
 
   // -------------------------------------------------------------------------
   // 6. 8 Injected-Bug Witness Negative Tests (2 per statute)
@@ -404,7 +419,7 @@ async function main() {
       desc: "Broken allocation witness (allowed + suspended != activity loss)",
       run: () => {
         const act = D.IRC__469__PassiveLoss.ActivityLoss.create_ActivityLoss(toStr("oak"), bn(20000), bn(0), bn(0));
-        const badW = D.IRC__469__PassiveLoss.AllocationWitness.create_AllocationWitness(bn(15000), bn(3000)); // sum 18k != 20k!
+        const badW = D.IRC__469__PassiveLoss.AllocationWitness.create_AllocationWitness(bn(15000), bn(3000));
         const f = D.IRC__469__PassiveLoss.Facts.create_Facts(S, false, bn(120000), bn(0), bn(20000), bn(0), bn(0), bn(0), bn(0), toSeq([act]));
         const r = D.IRC__469__PassiveLoss.ReturnSnapshot.create_ReturnSnapshot(bn(-20000), bn(0), bn(-20000), bn(25000), bn(10000), bn(15000), bn(0), bn(20000), bn(15000), bn(5000));
         return D.IRC__469__PassiveLoss.__default.Check__IRC__469(f, toSeq([badW]), r);
@@ -486,11 +501,9 @@ async function main() {
     },
   ];
 
-  let negCaught = 0;
   for (const t of negTests) {
     const vs = parseVs(t.run());
-    if (vs.length > 0) negCaught += 1;
-    else console.log(`MISSED NEGATIVE TEST: ${t.id} — ${t.desc}`);
+    tracker.recordNeg(vs.length > 0, `${t.id}: ${t.desc}`);
   }
 
   console.log("=== WITNESS STRESS-TEST LIVE SWEEP (UNVERIFIED ENGINE TERRITORY) ===");
@@ -500,18 +513,8 @@ async function main() {
     console.log(id.padEnd(30) + String(st.checked).padStart(9) + String(st.passed).padStart(9) + String(st.failed).padStart(8) + (st.us / 1000).toFixed(2).padStart(10));
   }
   console.log(`\nCade/Canon §469(c)(7) Decision Predicate tests: ${decisionTests.filter(d => d.pass).length}/${decisionTests.length} passed`);
-  console.log(`Injected-bug Witness negative tests: ${negCaught}/${negTests.length} caught`);
 
-  for (const [id, st] of Object.entries(stats)) {
-    if (st.viols.length === 0) continue;
-    console.log(`\n--- VIOLATIONS TO TRIAGE: ${id} (${st.viols.length}) ---`);
-    for (const entry of st.viols) {
-      console.log(`  [${entry.scenario}]`);
-      for (const v of entry.vs) {
-        console.log(`    ${v.clause}: expected=${v.expected}, actual=${v.actual} (${v.reason})`);
-      }
-    }
-  }
+  tracker.finish("IRS-Witnesses-4");
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
