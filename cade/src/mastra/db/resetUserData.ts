@@ -19,7 +19,6 @@ const TABLES = [
   "requested_actions",
   "review_run_steps",
   "review_runs",
-  "id_vault",
 ] as const;
 
 /* Deletes only the caller's data: every query scopes by user_id explicitly. */
@@ -56,6 +55,16 @@ export async function resetCurrentUserData(userId: string): Promise<PerUserReset
     await Promise.all(threads.map((thread) => memory.deleteThread(thread.id)));
     mastraThreadsDeleted = threads.length;
   }
+
+  /*
+   * The vault goes last, after the threads: a thread shows the model its old
+   * messages with tokens in them. If a reset stopped between the two with the
+   * vault already empty, the next number typed would take [SSN-1] again and the
+   * old messages would name the wrong person. A reset that stops before this
+   * line leaves every token meaning what it meant.
+   */
+  await db.execute({ sql: `DELETE FROM id_vault WHERE user_id = ?`, args: [userId] });
+
   return {
     domainRowsDeleted:
       counts.tax_facts +

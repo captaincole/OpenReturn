@@ -27,4 +27,37 @@ describe("Cade logging with REDACT_IDS", () => {
     expect(log.mock.calls[1][0]).toContain("ordinary error");
     expect(log.mock.calls[1][0]).toContain("init");
   });
+
+  class LibsqlError extends Error {
+    name = "LibsqlError";
+  }
+  const named = (name: string) => Object.assign(new Error("account 00771234"), { name });
+
+  /* How Mastra and the server hand the logger an error: as the argument, or in the metadata object. */
+  it.each<[string, unknown[], string | undefined]>([
+    [
+      "an error in the metadata",
+      [{ path: "/app/x/666873210", err: new TypeError("7") }],
+      "TypeError",
+    ],
+    ["an error as the argument", [new RangeError("ID 666-87-3210")], "RangeError"],
+    ["an error class of a library", [{ error: new LibsqlError("row 00771234") }], "LibsqlError"],
+    ["a plain error", [{ err: new Error("account 00771234") }], "Error"],
+    ["a name with digits in it", [{ err: named("Http404Error") }], undefined],
+    ["a name that is a sentence", [{ err: named("SSN 666-87-3210") }], undefined],
+    ["metadata with no error", [{ step: "init 666-87-3210" }], undefined],
+    ["no metadata", [], undefined],
+  ])("keeps the error's class and nothing else: %s", (_, args, kept) => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("REDACT_IDS", "1");
+    new ConsoleLogger({ name: "openreturn", level: "debug" }).error("ID 666-87-3210", ...args);
+    const { time, level, ...said } = JSON.parse(log.mock.calls[0][0]);
+    expect([typeof time, level]).toEqual(["number", 50]);
+    expect(said).toEqual({
+      name: "openreturn",
+      msg: "Details withheld (REDACT_IDS)",
+      ...(kept ? { error: kept } : {}),
+    });
+    expect(JSON.stringify(said)).not.toMatch(/\d/);
+  });
 });

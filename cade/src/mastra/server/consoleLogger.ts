@@ -40,7 +40,7 @@ export class ConsoleLogger extends MastraLogger {
       name: this.name,
       /* Both messages and error metadata can contain pre-redaction arguments. */
       ...(redactIds()
-        ? { msg: "Details withheld (REDACT_IDS)" }
+        ? { msg: "Details withheld (REDACT_IDS)", ...errorClass(args) }
         : { msg: message, ...extractMeta(args) }),
     };
     const line = stringify(record);
@@ -67,6 +67,21 @@ function extractMeta(args: unknown[]): Record<string, unknown> {
     return first as Record<string, unknown>;
   }
   return { args };
+}
+
+/*
+ * A withheld line still says which class of error was logged, so an operator can
+ * tell a database failure from a stopped request. The class is a word from the
+ * code, never from the data: a name that is not letters only (a digit, a space)
+ * is no class name and is left out. The error is an argument itself or one
+ * level down in the metadata object, the two ways Mastra and this server pass it.
+ */
+function errorClass(args: unknown[]): { error?: string } {
+  const passed = args.flatMap((arg) =>
+    arg !== null && typeof arg === "object" && !(arg instanceof Error) ? Object.values(arg) : [arg],
+  );
+  const error = passed.find((each): each is Error => each instanceof Error);
+  return error && /^[A-Za-z_]+$/.test(error.name) ? { error: error.name } : {};
 }
 
 function stringify(record: Record<string, unknown>): string {
