@@ -95,15 +95,6 @@ export async function tokenFor(
   return token;
 }
 
-export async function valueFor(scope: Scope, token: string): Promise<string | undefined> {
-  await ensureAppSchema();
-  const res = await getAppDb().execute({
-    sql: `SELECT value ${IN_VAULT} AND token = ?`,
-    args: [scope.filingId, scope.userId, token],
-  });
-  return res.rows[0] ? asStr(res.rows[0].value) : undefined;
-}
-
 /*
  * Map property names too: a fact key may itself contain a TIN. Use the
  * fact's key as the label for its value, including legacy numeric IDs.
@@ -253,12 +244,4 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
     deep: (value) => deep(value),
     modelWrote: (value) => deep(value, false),
   };
-}
-
-export async function tokenizeText(scope: Scope, text: string, context?: string): Promise<string> {
-  return (await createTokenizer(scope)).text(text, context);
-}
-
-export async function tokenizeDeep<T>(scope: Scope, value: T): Promise<T> {
-  return (await createTokenizer(scope)).deep(value);
 }

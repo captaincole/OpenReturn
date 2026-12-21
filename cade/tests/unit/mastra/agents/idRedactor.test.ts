@@ -2,7 +2,7 @@ import { RequestContext } from "@mastra/core/request-context";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 /* REDACT_IDS at the processor: what the model is sent has tokens and no file, never the numbers. */
 
@@ -14,8 +14,9 @@ const vault = await import("../../../../src/mastra/db/idVault");
 const { IdRedactor } = await import("../../../../src/mastra/agents/idRedactor");
 const { ATTACHMENT_WITHHELD } = await import("../../../../src/mastra/redact/attachments");
 
-const scope = { userId: "owner", filingId: crypto.randomUUID() };
-const requestContext = new RequestContext([["userId", scope.userId]]);
+/* A new taxpayer for each test, so its tokens count from 1 whatever ran before. */
+let scope: { userId: string; filingId: string };
+let requestContext: RequestContext;
 const W2_SSN = "666123456";
 const ROUTING = "011000015";
 
@@ -52,7 +53,9 @@ const history = () => [
 
 const sent = (messages: unknown) => JSON.stringify(messages);
 
-beforeAll(async () => {
+beforeEach(async () => {
+  scope = { userId: crypto.randomUUID(), filingId: crypto.randomUUID() };
+  requestContext = new RequestContext([["userId", scope.userId]]);
   await filings.createOwnerFiling({ ...scope, taxYear: 2025 });
 });
 
@@ -74,16 +77,21 @@ describe("IdRedactor", () => {
     expect(text).toContain("My wife's SSN is [SSN-1], routing [RTN-1].");
     expect(text).toContain(`"ssn":"[SSN-2]"`);
     expect(text).toContain("your SSN [SSN-2] is on file");
-    expect(await vault.valueFor(scope, "[SSN-1]")).toBe("666-65-4321");
+    expect(await vault.allValues(scope)).toContainEqual(
+      expect.objectContaining({ token: "[SSN-1]", value: "666-65-4321" }),
+    );
   });
 
   it("gives the same numbers the same tokens on the next step", async () => {
     process.env.REDACT_IDS = "1";
+    await new IdRedactor().processInputStep({ messages: history(), requestContext } as never);
+    /* The W-2's SSN comes first this time; numbering afresh would call it [SSN-1]. */
     const out = await new IdRedactor().processInput({
-      messages: history().slice(0, 1),
+      messages: history().slice(0, 2).reverse(),
       requestContext,
     } as never);
     expect(sent(out)).toContain("My wife's SSN is [SSN-1], routing [RTN-1].");
+    expect(sent(out)).toContain(`"ssn":"[SSN-2]"`);
   });
 
   it.each(["processInput", "processInputStep"] as const)(
@@ -123,7 +131,7 @@ describe("IdRedactor", () => {
       messages,
       requestContext,
     } as never)) as typeof messages;
-    expect(out[1].content.parts[0]).toEqual({ type: "text", text: "[RTN-2] / [ACCT-1]" });
+    expect(out[1].content.parts[0]).toEqual({ type: "text", text: "[RTN-1] / [ACCT-1]" });
   });
 
   it("omits a signed block that holds an ID and its legacy copy, preserving safe signatures", async () => {

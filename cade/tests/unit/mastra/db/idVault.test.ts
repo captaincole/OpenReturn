@@ -17,42 +17,68 @@ const { hasTokens, resolveDeep, UnknownTokenError } =
   await import("../../../../src/mastra/redact/idResolve");
 
 /* What a tool is handed for an input that holds tokens. */
-const resolve = async (scope: { userId: string; filingId: string }, input: unknown) =>
-  (await resolveDeep(scope, input)).value;
+type Scope = { userId: string; filingId: string };
+const resolve = async (scope: Scope, input: unknown) => (await resolveDeep(scope, input)).value;
 
 const YEAR = 2025;
-const mine = { userId: "owner", filingId: crypto.randomUUID() };
 const theirs = { userId: "other", filingId: crypto.randomUUID() };
 const SSN = "666123456";
 const SPOUSE_SSN = "666654321";
 
+/* A filing of its own for each test that names a token: its tokens count from 1, whatever ran before. */
+const newFiling = async (userId = "owner") => {
+  const scope = { userId, filingId: crypto.randomUUID() };
+  await filings.createOwnerFiling({ ...scope, taxYear: YEAR });
+  return scope;
+};
+
+/* A new tokenizer for each call, as each request makes one: what the last one learned comes from the vault. */
+const tokenizeText = async (scope: Scope, text: string) =>
+  (await vault.createTokenizer(scope)).text(text);
+const tokenizeDeep = async <T>(scope: Scope, value: T) =>
+  (await vault.createTokenizer(scope)).deep(value);
+
 beforeAll(async () => {
-  await filings.createOwnerFiling({ ...mine, taxYear: YEAR });
   await filings.createOwnerFiling({ ...theirs, taxYear: YEAR });
 });
 
-describe("tokenFor and valueFor", () => {
+describe("tokenFor", () => {
   it("gives the same value the same token, and the next value the next number", async () => {
+    const mine = await newFiling();
     const first = await vault.tokenFor(mine, "SSN", SSN);
     expect(first).toBe("[SSN-1]");
     expect(await vault.tokenFor(mine, "SSN", SSN)).toBe(first);
     expect(await vault.tokenFor(mine, "SSN", SPOUSE_SSN)).toBe("[SSN-2]");
     expect(await vault.tokenFor(mine, "RTN", "011000015")).toBe("[RTN-1]");
-    expect(await vault.valueFor(mine, "[SSN-2]")).toBe(SPOUSE_SSN);
+    expect(await resolve(mine, "[SSN-2]")).toBe(SPOUSE_SSN);
   });
 
   it("keeps a value's first token when it is seen again under another kind", async () => {
+    const mine = await newFiling();
+    expect(await vault.tokenFor(mine, "SSN", SSN)).toBe("[SSN-1]");
     expect(await vault.tokenFor(mine, "TIN", SSN)).toBe("[SSN-1]");
   });
 
   it("numbers each filing on its own and never resolves another filing's token", async () => {
-    expect(await vault.tokenFor(theirs, "SSN", "666111111")).toBe("[SSN-1]");
-    expect(await vault.valueFor(theirs, "[SSN-1]")).toBe("666111111");
-    expect(await vault.valueFor(theirs, "[SSN-2]")).toBeUndefined();
-    expect(await vault.valueFor({ ...mine, userId: "other" }, "[SSN-1]")).toBeUndefined();
+    const [mine, other] = [await newFiling(), await newFiling("other")];
+    await vault.tokenFor(mine, "SSN", SSN);
+    await vault.tokenFor(mine, "SSN", SPOUSE_SSN);
+    expect(await vault.tokenFor(other, "SSN", "666111111")).toBe("[SSN-1]");
+    expect(await resolve(other, "[SSN-1]")).toBe("666111111");
+    await expect(resolve(other, "[SSN-2]")).rejects.toThrow(UnknownTokenError);
+    await expect(resolve({ ...mine, userId: "other" }, "[SSN-1]")).rejects.toThrow(
+      UnknownTokenError,
+    );
   });
 
+  /*
+   * A Scope is trusted, as in the rest of app.db: its caller found the filing for
+   * that user. This pins what a wrong user id still cannot do in a filing whose
+   * owner holds a token of the kind: read it, or take its number.
+   */
   it("refuses both lookup and allocation for someone else's filing", async () => {
+    const mine = await newFiling();
+    await vault.tokenFor(mine, "SSN", SSN);
     const wrong = { ...mine, userId: theirs.userId };
     const before = await vault.allValues(mine);
     await expect(vault.tokenFor(wrong, "SSN", SSN)).rejects.toThrow(/no token stored/);
@@ -62,15 +88,14 @@ describe("tokenFor and valueFor", () => {
   });
 
   it("gives every number taken at once its own token", async () => {
-    const scope = { userId: "owner", filingId: mine.filingId };
+    const scope = await newFiling();
     const values = ["666200001", "666200002", "666200003", "666200004"];
     const tokens = await Promise.all(values.map((value) => vault.tokenFor(scope, "SSN", value)));
     expect(new Set(tokens).size).toBe(values.length);
   });
 
   it("gives one number asked for twice at once one token, and keeps what both calls called it", async () => {
-    const scope = { userId: "at-once", filingId: crypto.randomUUID() };
-    await filings.createOwnerFiling({ ...scope, taxYear: YEAR });
+    const scope = await newFiling("at-once");
     const values = Array.from({ length: 60 }, (_, index) => `6662${1000 + (index % 30)}9`);
     const tokens = await Promise.all(
       values.map((value, index) => vault.tokenFor(scope, index < 30 ? "SSN" : "ACCT", value)),
@@ -83,36 +108,40 @@ describe("tokenFor and valueFor", () => {
   });
 });
 
-describe("tokenizeText and resolveDeep", () => {
+describe("the tokenizer and resolveDeep", () => {
   it("round-trips a message, giving back each number as it was written", async () => {
+    const mine = await newFiling();
     const text = `My wife's SSN is 666-65-4321 and routing number 011000015.`;
-    const tokenized = await vault.tokenizeText(mine, text);
-    expect(tokenized).toBe(`My wife's SSN is [SSN-7] and routing number [RTN-1].`);
+    const tokenized = await tokenizeText(mine, text);
+    expect(tokenized).toBe(`My wife's SSN is [SSN-1] and routing number [RTN-1].`);
     expect(await resolve(mine, tokenized)).toBe(text);
   });
 
   it("covers a known number whatever its label says", async () => {
-    expect(await vault.tokenizeText(mine, "order 666123456")).toBe("order [SSN-1]");
+    const mine = await newFiling();
+    await vault.tokenFor(mine, "SSN", SSN);
+    expect(await tokenizeText(mine, "order 666123456")).toBe("order [SSN-1]");
   });
 
   it("uses a field's name as the label for a bare value", async () => {
-    const out = await vault.tokenizeDeep(mine, {
+    const out = await tokenizeDeep(await newFiling(), {
       employee: { ssn: "666300001" },
       deposit: { routingNumber: "021000021", accountNumber: "44556677" },
       wages: 123456789,
       note: "box 1 is 52,000.00",
     });
     expect(out).toEqual({
-      employee: { ssn: "[SSN-8]" },
-      deposit: { routingNumber: "[RTN-2]", accountNumber: "[ACCT-1]" },
+      employee: { ssn: "[SSN-1]" },
+      deposit: { routingNumber: "[RTN-1]", accountNumber: "[ACCT-1]" },
       wages: 123456789,
       note: "box 1 is 52,000.00",
     });
   });
 
   it("covers a bare number in a note when its label comes later in the same payload", async () => {
+    const mine = await newFiling();
     const row = { note: "Confirmed 00763218", accountNumber: "00763218" };
-    const shown = await vault.tokenizeDeep(mine, row);
+    const shown = await tokenizeDeep(mine, row);
     expect(shown.accountNumber).toMatch(/^\[ACCT-\d+\]$/);
     expect(shown.note).toBe("Confirmed " + shown.accountNumber);
     expect(await resolve(mine, shown)).toEqual(row);
@@ -120,11 +149,13 @@ describe("tokenizeText and resolveDeep", () => {
 
   it("gives back the same object when nothing changed", async () => {
     const payload = { facts: [{ key: "identity.first_name", value: "Alex" }], wages: 52000 };
-    expect(await vault.tokenizeDeep(mine, payload)).toBe(payload);
+    expect(await tokenizeDeep(await newFiling(), payload)).toBe(payload);
   });
 
   it("resolves tokens in nested inputs", async () => {
-    const input = { facts: [{ key: "identity.spouse.ssn", value: "[SSN-2]" }], n: 3 };
+    const mine = await newFiling();
+    const token = await vault.tokenFor(mine, "SSN", SPOUSE_SSN);
+    const input = { facts: [{ key: "identity.spouse.ssn", value: token }], n: 3 };
     expect(await resolve(mine, input)).toEqual({
       facts: [{ key: "identity.spouse.ssn", value: SPOUSE_SSN }],
       n: 3,
@@ -132,8 +163,9 @@ describe("tokenizeText and resolveDeep", () => {
   });
 
   it("refuses a token the filing does not hold, naming the token only", async () => {
+    const mine = await newFiling();
     await expect(resolve(mine, { value: "[SSN-99]" })).rejects.toThrow(UnknownTokenError);
-    await expect(resolve(theirs, { value: "[RTN-1]" })).rejects.toThrow(/\[RTN-1\]/);
+    await expect(resolve(mine, { value: "[RTN-1]" })).rejects.toThrow(/\[RTN-1\]/);
   });
 });
 
@@ -148,7 +180,7 @@ describe("fact keys that hold a TIN come back unchanged", () => {
     { payerTin: "666-12-3456", factKey: "self_employment.nec.tin-666-12-3456.form-1" },
     { employer: { ein: "98-7654321" }, factKey: "w2.ein-987654321" },
   ])("%j", async (output) => {
-    const shown = await vault.tokenizeDeep(keyed, output);
+    const shown = await tokenizeDeep(keyed, output);
     expect(JSON.stringify(shown)).not.toMatch(/\d{7}/);
     expect(await resolve(keyed, shown)).toEqual(output);
   });
@@ -156,7 +188,7 @@ describe("fact keys that hold a TIN come back unchanged", () => {
   it("round-trips dynamic keys and account slugs exactly, including on a cold read", async () => {
     const key = "payer.tin-666-23-1001.1099nec.ab-0123";
     const row = { [key]: { accountNumber: "AB-0123", formId: "ab-0123" } };
-    const shown = await vault.tokenizeDeep(keyed, row);
+    const shown = await tokenizeDeep(keyed, row);
     expect(JSON.stringify(shown)).not.toMatch(/666|0123/);
     expect(hasTokens({ [Object.keys(shown)[0]]: true })).toBe(true);
     expect(await resolve(keyed, shown)).toEqual(row);
@@ -176,7 +208,7 @@ describe("fact keys that hold a TIN come back unchanged", () => {
       year: 2025,
       wages: 666781234,
     };
-    expect(await vault.tokenizeDeep(keyed, row)).toEqual({
+    expect(await tokenizeDeep(keyed, row)).toEqual({
       ...row,
       facts: [{ key: "identity.ssn", value: expect.stringMatching(/^\[SSN-/) }],
       deposit: {
@@ -188,11 +220,9 @@ describe("fact keys that hold a TIN come back unchanged", () => {
   });
 
   it("keeps the key's spelling when the number was typed another way first", async () => {
-    expect(await vault.tokenizeText(keyed, "The payer's EIN is 12-3456701")).toMatch(
-      /\[EIN-\d+\]$/,
-    );
+    expect(await tokenizeText(keyed, "The payer's EIN is 12-3456701")).toMatch(/\[EIN-\d+\]$/);
     const output = { factKey: "self_employment.nec.tin-123456701.form-1" };
-    const shown = await vault.tokenizeDeep(keyed, output);
+    const shown = await tokenizeDeep(keyed, output);
     expect(shown.factKey).toMatch(/^self_employment\.nec\.tin-\[(EIN|TIN)-\d+\]\.form-1$/);
     expect(await resolve(keyed, shown)).toEqual(output);
   });
@@ -205,17 +235,15 @@ describe("known numbers are matched without a label", () => {
   });
 
   it("for an SSN written with other separators", async () => {
-    await vault.tokenizeText(known, "my SSN is 666-12-3456");
-    expect(await vault.tokenizeText(known, "re: 666\u201312\u20133456")).toMatch(
-      /^re: \[SSN-\d+\]$/,
-    );
+    await tokenizeText(known, "my SSN is 666-12-3456");
+    expect(await tokenizeText(known, "re: 666\u201312\u20133456")).toMatch(/^re: \[SSN-\d+\]$/);
   });
 
   it("for an account number of six digits or more, not a short one", async () => {
-    await vault.tokenizeText(known, "routing 021000021 and checking 4455667788");
-    expect(await vault.tokenizeText(known, "the 4455667788 one")).toMatch(/\[ACCT-\d+\]/);
+    await tokenizeText(known, "routing 021000021 and checking 4455667788");
+    expect(await tokenizeText(known, "the 4455667788 one")).toMatch(/\[ACCT-\d+\]/);
     expect(await vault.tokenFor(known, "ACCT", "4455")).toMatch(/\[ACCT-\d+\]/);
-    expect(await vault.tokenizeText(known, "box 1 shows 4455 and 2500000")).toBe(
+    expect(await tokenizeText(known, "box 1 shows 4455 and 2500000")).toBe(
       "box 1 shows 4455 and 2500000",
     );
   });
@@ -268,10 +296,11 @@ describe("resolving a token into a structured field", () => {
 
   it("covers old notes while leaving unrelated numbers and currency alone", async () => {
     const ordinary = { wages: 456, description: "00456", note: "Box 1: 00456, paid $00456" };
-    expect(await vault.tokenizeDeep(scope, { ...ordinary, sourceNote: "Confirmed 00456" })).toEqual(
-      { ...ordinary, sourceNote: "Confirmed [ACCT-1]" },
-    );
-    expect(await vault.tokenizeText(scope, "Confirmed 00456")).toBe("Confirmed 00456");
+    expect(await tokenizeDeep(scope, { ...ordinary, sourceNote: "Confirmed 00456" })).toEqual({
+      ...ordinary,
+      sourceNote: "Confirmed [ACCT-1]",
+    });
+    expect(await tokenizeText(scope, "Confirmed 00456")).toBe("Confirmed 00456");
   });
 });
 

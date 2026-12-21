@@ -146,7 +146,7 @@ describe.each(["return", "deductions"] as const)(
 );
 
 describe("a turn that calls a tool", () => {
-  it("replays no stored file on either of its model calls", { timeout: 20_000 }, async () => {
+  it("replays no stored file on either of its model calls", async () => {
     const held = bytes("two-calls");
     await seed("return", [
       {

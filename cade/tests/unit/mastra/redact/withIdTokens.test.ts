@@ -70,7 +70,7 @@ describe("withIdTokens", () => {
     const out = await run(withIdTokens(recordSsn), { ssn: "[SSN-1]" });
     expect(out).toEqual({ stored: "[SSN-1]", note: "W-2 box a reads [SSN-2]", count: 1 });
     expect(JSON.stringify(out)).not.toContain(SPOUSE_SSN);
-    expect(await vault.valueFor(scope, "[SSN-2]")).toBe(W2_SSN);
+    expect(await vault.tokenFor(scope, "SSN", W2_SSN)).toBe("[SSN-2]");
   });
 
   it("refuses a token the vault does not hold, in words the model can act on, and the tool never runs", async () => {

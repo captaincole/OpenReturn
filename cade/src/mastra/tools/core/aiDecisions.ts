@@ -25,12 +25,11 @@ export async function recordAndReview(scope: Scope, decision: AIDecision) {
     void enqueueReview(scope, decision.id)
       .then((out) => retryAfter(scope, out))
       .catch((err) => {
-        if (redactIds()) console.error("[review-decision] background run failed");
-        else
-          console.error(
-            `[review-decision] background run failed for decision ${decision.id}:`,
-            err,
-          );
+        console.error(
+          `[review-decision] background run failed for decision ${decision.id}:`,
+          /* The error's message can quote a fact. */
+          redactIds() ? "details withheld (REDACT_IDS)" : err,
+        );
       });
   }
 

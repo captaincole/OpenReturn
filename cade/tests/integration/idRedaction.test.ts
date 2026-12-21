@@ -275,58 +275,90 @@ const turn = async (text: string) => {
   return result.text;
 };
 
+/* The conversation every test reads. The last turn replays the earlier ones from memory. */
+const TURNS = [
+  `My wife's SSN is ${SPOUSE_SSN}. For the refund use routing number ${ROUTING}, checking account ${ACCOUNT}.`,
+  "Here is my W-2.",
+  "I have a second account for my state refund.",
+  `${CA_ROUTING} / ${CA_ACCOUNT}`,
+  "We file jointly.",
+  "Thanks!",
+];
+
+/*
+ * What the conversation left, read once it is over. The tests below add to the
+ * same filing and thread, so the ones that judge the conversation read this
+ * and pass in any order, or alone.
+ */
+const after = {
+  replies: [] as string[],
+  prompts: [] as string[],
+  known: [] as Awaited<ReturnType<typeof vault.allValues>>,
+  facts: [] as Awaited<ReturnType<typeof taxFacts.listFacts>>,
+  reviews: [] as unknown[],
+};
+
+/* The token the conversation gave a number. */
+const tokenOf = (value: string) => {
+  const entry = after.known.find((item) => item.value === value);
+  if (!entry) throw new Error("the vault has no token for a number the conversation typed");
+  return entry.token;
+};
+
+/* Six turns of the real agent: about 4.5 seconds alone, more beside other suites. */
 beforeAll(async () => {
   new Mastra({ agents: { cade }, storage: await createStorage(), logger: false });
   cade.__updateModel({ model: scriptedModel as never });
   await filings.createOwnerFiling({ userId, filingId, taxYear: 2025 });
-});
-
-const promptsHold = (value: string) => prompts.some((prompt) => prompt.includes(value));
+  for (const text of TURNS) after.replies.push(await turn(text));
+  /* The decision's review runs in the background after its tool returns. */
+  for (let wait = 0; wait < 200 && groundInputs.length === 0; wait++) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  after.prompts = [...prompts];
+  after.known = await vault.allValues(scope);
+  after.facts = await taxFacts.listFacts(scope, { filingId, limit: 100 });
+  after.reviews = [...groundInputs];
+}, 60_000);
 
 describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () => {
-  it("runs the turns with no ID number in any prompt", async () => {
-    expect(
-      await turn(
-        `My wife's SSN is ${SPOUSE_SSN}. For the refund use routing number ${ROUTING}, checking account ${ACCOUNT}.`,
-      ),
-    ).toContain("Saved");
-    expect(await turn("Here is my W-2.")).toContain("Acme Robotics");
-    expect(await turn("I have a second account for my state refund.")).toContain("routing");
-    expect(await turn(`${CA_ROUTING} / ${CA_ACCOUNT}`)).toContain("California");
-    expect(await turn("We file jointly.")).toContain("jointly");
-    /* The last turn replays the earlier ones from memory. */
-    expect(await turn("Thanks!")).toBe("You're welcome.");
-
-    expect(prompts.length).toBeGreaterThan(6);
-    for (const value of ID_VALUES) expect(promptsHold(value), `a prompt held ${value}`).toBe(false);
+  it("runs the turns with no ID number in any prompt", () => {
+    expect(after.replies).toEqual([
+      expect.stringContaining("Saved"),
+      expect.stringContaining("Acme Robotics"),
+      expect.stringContaining("routing"),
+      expect.stringContaining("California"),
+      expect.stringContaining("jointly"),
+      "You're welcome.",
+    ]);
+    expect(after.prompts.length).toBeGreaterThan(6);
+    for (const value of ID_VALUES) {
+      const held = after.prompts.some((prompt) => prompt.includes(value));
+      expect(held, `a prompt held ${value}`).toBe(false);
+    }
     /* The model was shown the tokens, and they stand for the same numbers every turn. */
-    const known = await vault.allValues(scope);
     expect(
-      known
+      after.known
         .filter((entry) => entry.kind === "ACCT")
         .map((entry) => entry.value)
         .sort(),
     ).toEqual([ACCOUNT, CA_ACCOUNT].sort());
-    const last = conversation(JSON.parse(prompts.at(-1)!) as Prompt);
+    const last = conversation(JSON.parse(after.prompts.at(-1)!) as Prompt);
     for (const value of [SPOUSE_SSN, ROUTING, ACCOUNT, CA_ROUTING, CA_ACCOUNT]) {
-      const entry = known.find((item) => item.value === value);
-      expect(entry).toBeDefined();
-      expect(last).toContain(entry!.token);
+      expect(last).toContain(tokenOf(value));
     }
   });
 
-  it("sends Canon's judges tokens, not the numbers", { timeout: 15_000 }, async () => {
-    /* The review runs in the background after the tool returns. */
-    for (let wait = 0; wait < 200 && groundInputs.length === 0; wait++) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-    expect(groundInputs).toHaveLength(1);
-    const sent = JSON.stringify(groundInputs);
+  it("sends Canon's judges tokens, not the numbers", async () => {
+    expect(after.reviews).toHaveLength(1);
+    const sent = JSON.stringify(after.reviews);
     for (const value of ID_VALUES) expect(sent, `Canon was sent ${value}`).not.toContain(value);
-    expect(sent).toContain("[SSN-1]");
-    expect(sent).toContain("[ACCT-1]");
+    expect(sent).toContain(tokenOf(SPOUSE_SSN));
+    expect(sent).toContain(tokenOf(ACCOUNT));
     /* The decision row keeps the real number the token stood for. */
-    const [decision] = await aiDecisions.listDecisions(scope, { filingId });
+    const [decision] = await aiDecisions.listDecisions(scope, {
+      decisionKey: "decisions.filing_status",
+    });
     expect(decision.rationale).toContain(SPOUSE_SSN);
   });
 
@@ -350,9 +382,10 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
       supportingFactKeys: [key],
     });
     const { reviewDecision } = await import("../../src/mastra/workflows/reviewDecision");
+    const before = groundInputs.length;
     const result = await reviewDecision(scope, record.id);
     expect(result.finalVerdict).toBe("accurate");
-    expect(groundInputs).toHaveLength(2);
+    expect(groundInputs).toHaveLength(before + 1);
     const sent = JSON.stringify(groundInputs.at(-1));
     expect(sent).not.toMatch(/666-21-8777|0712|666487733/);
     const restored = (await resolveDeep(scope, groundInputs.at(-1))).value;
@@ -362,8 +395,8 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     });
   });
 
-  it("stores the real numbers in tax_facts", async () => {
-    const facts = await taxFacts.listFacts(scope, { filingId, limit: 100 });
+  it("stores the real numbers in tax_facts", () => {
+    const { facts } = after;
     const value = (key: string) => facts.find((fact) => fact.key === key)?.value;
     expect(value("identity.spouse.ssn")).toBe(SPOUSE_SSN);
     expect(value("refund_deposit.account_1")).toMatchObject({
@@ -382,7 +415,7 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     const { createClient } = await import("@libsql/client");
     const db = createClient({ url: `file:${process.env.MASTRA_DB_PATH}` });
     const stored = JSON.stringify((await db.execute("SELECT content FROM mastra_messages")).rows);
-    expect(stored).toContain("[SSN-1]");
+    expect(stored).toContain(tokenOf(SPOUSE_SSN));
     for (const value of ID_VALUES)
       expect(stored, `mastra_messages held ${value}`).not.toContain(value);
   });
@@ -508,10 +541,10 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
       requestContext: requestContext() as never,
     });
     expect(await result.text).toContain("Saved");
-    expect(promptsHold(number)).toBe(false);
+    expect(prompts.some((prompt) => prompt.includes(number))).toBe(false);
     const known = await vault.allValues(scope);
     expect(known.find((entry) => entry.value === number)?.token).toMatch(/^\[SSN-\d+\]$/);
-    expect(known.find((entry) => entry.token === "[SSN-1]")?.value).toBe(SPOUSE_SSN);
+    expect(known.find((entry) => entry.value === SPOUSE_SSN)?.token).toBe(tokenOf(SPOUSE_SSN));
     expect(await taxFacts.listFactsByKeys(scope, 2025, ["identity.ssn"])).toMatchObject([
       { key: "identity.ssn", value: number },
     ]);
@@ -541,7 +574,11 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     const key = "refund_deposit.account_2";
     const context = { requestContext: requestContext() } as never;
     const note = "Confirmed " + account;
-    const value = { accountNumber: account, routingNumber: "[RTN-1]", accountType: "checking" };
+    const value = {
+      accountNumber: account,
+      routingNumber: tokenOf(ROUTING),
+      accountType: "checking",
+    };
     await withIdTokens(recordTaxFacts).execute!(
       { year: 2025, facts: [{ category: "other", key, value, sourceNote: note }] },
       context,
@@ -625,9 +662,14 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     }
   });
 
+  /* A taxpayer of its own: a reset of the conversation's would take the other tests' thread and vault. */
   it("empties the vault when the user resets their data", async () => {
     const { resetCurrentUserData } = await import("../../src/mastra/db/resetUserData");
-    await resetCurrentUserData(userId);
-    expect(await vault.allValues(scope)).toEqual([]);
+    const other = { userId: "reset-test", filingId: crypto.randomUUID() };
+    await filings.createOwnerFiling({ ...other, taxYear: 2025 });
+    await vault.tokenFor(other, "SSN", SPOUSE_SSN);
+    await resetCurrentUserData(other.userId);
+    expect(await vault.allValues(other)).toEqual([]);
+    expect(await vault.allValues(scope)).not.toEqual([]);
   });
 });

@@ -108,50 +108,45 @@ describe("with REDACT_IDS unset, names and notes that resemble a token are ordin
     expect(Object.fromEntries(stored.map((fact) => [fact.key, fact.value]))).toEqual(said);
   });
 
-  /* The first evaluation loads every form: allow it more than the default five seconds. */
-  it(
-    "still evaluates a filing that already holds such a key and value",
-    { timeout: 20_000 },
-    async () => {
-      const { scope, turn } = await newTaxpayer();
-      /* Rows as a build without the feature stored them: straight into the table. */
-      for (const [key, value] of [
-        [
-          "account.ally-bank-2.interest",
-          { payerName: "Ally Bank", payerTin: "12-3456789", box1: 120 },
-        ],
-        ["interest.payer_9.name", "Chase Savings Acct 123"],
-      ] as const) {
-        await getAppDb().execute({
-          sql: `INSERT INTO tax_facts (id, user_id, filing_id, tax_year, category, fact_key, fact_value, source_note, created_at)
-              VALUES (?, ?, ?, 2025, 'investment_income', ?, ?, 'Form 1099-INT', ?)`,
-          args: [
-            crypto.randomUUID(),
-            scope.userId,
-            scope.filingId,
-            key,
-            JSON.stringify(value),
-            new Date().toISOString(),
-          ],
-        });
-      }
-      /* The return page, get-case-state and the PDFs all start from this evaluation. */
-      const evaluated = await loadAndEvaluateScenario(scope, { id: scope.filingId, taxYear: 2025 });
-      expect(evaluated.facts.map((fact) => fact.key).sort()).toEqual([
+  it("still evaluates a filing that already holds such a key and value", async () => {
+    const { scope, turn } = await newTaxpayer();
+    /* Rows as a build without the feature stored them: straight into the table. */
+    for (const [key, value] of [
+      [
         "account.ally-bank-2.interest",
-        "interest.payer_9.name",
-      ]);
-      let caseState = "";
-      setScript(({ step, lastResult, reply, call }) => {
-        if (step === 0) return call("get-case-state", { year: 2025 });
-        caseState = lastResult;
-        return reply("Done.");
+        { payerName: "Ally Bank", payerTin: "12-3456789", box1: 120 },
+      ],
+      ["interest.payer_9.name", "Chase Savings Acct 123"],
+    ] as const) {
+      await getAppDb().execute({
+        sql: `INSERT INTO tax_facts (id, user_id, filing_id, tax_year, category, fact_key, fact_value, source_note, created_at)
+              VALUES (?, ?, ?, 2025, 'investment_income', ?, ?, 'Form 1099-INT', ?)`,
+        args: [
+          crypto.randomUUID(),
+          scope.userId,
+          scope.filingId,
+          key,
+          JSON.stringify(value),
+          new Date().toISOString(),
+        ],
       });
-      await turn("Where are we?");
-      expect(caseState).toContain('"factCount":2');
-      expect(caseState).not.toContain("error-text");
-    },
-  );
+    }
+    /* The return page, get-case-state and the PDFs all start from this evaluation. */
+    const evaluated = await loadAndEvaluateScenario(scope, { id: scope.filingId, taxYear: 2025 });
+    expect(evaluated.facts.map((fact) => fact.key).sort()).toEqual([
+      "account.ally-bank-2.interest",
+      "interest.payer_9.name",
+    ]);
+    let caseState = "";
+    setScript(({ step, lastResult, reply, call }) => {
+      if (step === 0) return call("get-case-state", { year: 2025 });
+      caseState = lastResult;
+      return reply("Done.");
+    });
+    await turn("Where are we?");
+    expect(caseState).toContain('"factCount":2');
+    expect(caseState).not.toContain("error-text");
+  });
 
   /* The filing never issued a token, so this is the taxpayer's own text, not a token to look up. */
   it("records a note that quotes text with a token's shape", async () => {

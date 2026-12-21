@@ -40,13 +40,6 @@ const spelling = (value: string) => normalizeSeparators(value).replace(/\s+/g, "
 /* Account letters matter. A numeric suffix alone is a different account. */
 export const compact = (value: string) => spelling(value).replace(/[-./_ ]/g, "");
 
-/* Whether a value is matched again wherever it appears. Four digits alone may be an unrelated amount. */
-export function reusable(entry: KnownId): boolean {
-  const value = compact(entry.value);
-  if (!/^[a-z0-9]+$/.test(value)) return false;
-  return /^\d+$/.test(value) ? value.length >= 6 : /\d/.test(value);
-}
-
 /* A value as written, and as the ingest tools write it into a fact key ("A12/47" → "a12-47"). */
 const spellings = (value: string) =>
   new Set([spelling(value), spelling(value).replace(/[^a-z0-9]+/g, "-")]);

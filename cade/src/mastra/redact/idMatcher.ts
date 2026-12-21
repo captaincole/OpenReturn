@@ -35,7 +35,7 @@ import {
   writtenAsAmount,
 } from "./idText";
 export { isIdField, labelFromKey } from "./idFields";
-export { findKnownValues, reusable } from "./idKnown";
+export { findKnownValues } from "./idKnown";
 export { abaChecksumValid, normalizeSeparators, ssnFamilyKind } from "./idText";
 
 /*

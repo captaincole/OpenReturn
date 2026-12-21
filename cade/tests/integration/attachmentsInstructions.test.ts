@@ -67,7 +67,7 @@ describe.each<ConversationName>(["return", "deductions"])(
 );
 
 describe("an upload from a card that was open before REDACT_IDS was on", () => {
-  it("reaches Cade as a turn, so he can close the card", { timeout: 20_000 }, async () => {
+  it("reaches Cade as a turn, so he can close the card", async () => {
     const card = await requestUpload(scope, { conversation: "return", ...w2Card });
     /* The web app marks the card when the upload starts: it now reads "Cade is reviewing this…". */
     await getAppDb().execute({
@@ -108,7 +108,7 @@ describe("an upload from a card that was open before REDACT_IDS was on", () => {
 describe.each<ConversationName>(["return", "deductions"])(
   "a request for an upload in the %s conversation",
   (conversation) => {
-    it("makes no card, and the model reads why on its next step", { timeout: 20_000 }, async () => {
+    it("makes no card, and the model reads why on its next step", async () => {
       setScript(callThenReply(/request.?document/i, { year: 2025, ...w2Card }));
       const turn = await send(conversation, "I have my W-2 as a PDF.");
       expect(turn.sent).toHaveLength(2);
