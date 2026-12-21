@@ -19,13 +19,18 @@
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dafnyRoot = resolve(__dirname, "..");
 
-const SKIP_FILES = new Set(["IrsChecker.dfy", "CaChecker.dfy", "IrsSourceIds.dfy", "CaSourceIds.dfy"]);
+const SKIP_FILES = new Set([
+  "IrsChecker.dfy",
+  "CaChecker.dfy",
+  "IrsSourceIds.dfy",
+  "CaSourceIds.dfy",
+]);
 
 const RAW_BLOCK_ID_RE =
   /(?:usc-26-2025|cfr-26-2025|ca-rtc-2025|irs-[a-z0-9-]+|ca-[a-z0-9-]+)::[^"]+/;
@@ -63,8 +68,8 @@ const MODIFIER_KEYWORDS = new Set(["ghost", "static", "opaque", "twostate", "lea
 export function stripComments(src) {
   let out = "";
   let i = 0;
-  const n = src.length;
-  while (i < n) {
+  const length = src.length;
+  while (i < length) {
     const ch = src[i];
     const next = src[i + 1];
 
@@ -72,7 +77,7 @@ export function stripComments(src) {
     if (ch === "@" && next === '"') {
       out += '@"';
       i += 2;
-      while (i < n) {
+      while (i < length) {
         if (src[i] === '"') {
           if (src[i + 1] === '"') {
             out += '""';
@@ -92,15 +97,15 @@ export function stripComments(src) {
     if (ch === '"') {
       out += '"';
       i += 1;
-      while (i < n) {
-        if (src[i] === "\\" && i + 1 < n) {
+      while (i < length) {
+        if (src[i] === "\\" && i + 1 < length) {
           out += src[i] + src[i + 1];
           i += 2;
           continue;
         }
-        const c = src[i++];
-        out += c;
-        if (c === '"') break;
+        const inner = src[i++];
+        out += inner;
+        if (inner === '"') break;
       }
       continue;
     }
@@ -109,15 +114,15 @@ export function stripComments(src) {
     if (ch === "'") {
       out += "'";
       i += 1;
-      while (i < n) {
-        if (src[i] === "\\" && i + 1 < n) {
+      while (i < length) {
+        if (src[i] === "\\" && i + 1 < length) {
           out += src[i] + src[i + 1];
           i += 2;
           continue;
         }
-        const c = src[i++];
-        out += c;
-        if (c === "'") break;
+        const inner = src[i++];
+        out += inner;
+        if (inner === "'") break;
       }
       continue;
     }
@@ -126,7 +131,7 @@ export function stripComments(src) {
     if (ch === "/" && next === "/") {
       out += "  ";
       i += 2;
-      while (i < n && src[i] !== "\n") {
+      while (i < length && src[i] !== "\n") {
         out += " ";
         i += 1;
       }
@@ -138,7 +143,7 @@ export function stripComments(src) {
       let depth = 1;
       out += "  ";
       i += 2;
-      while (i < n && depth > 0) {
+      while (i < length && depth > 0) {
         if (src[i] === "/" && src[i + 1] === "*") {
           depth += 1;
           out += "  ";
@@ -169,9 +174,9 @@ function tokenize(code) {
   const tokens = [];
   let i = 0;
   let line = 1;
-  const n = code.length;
+  const length = code.length;
 
-  while (i < n) {
+  while (i < length) {
     const ch = code[i];
     if (ch === "\n") {
       line += 1;
@@ -189,7 +194,7 @@ function tokenize(code) {
       const startLine = line;
       i += 2;
       let val = "";
-      while (i < n) {
+      while (i < length) {
         if (code[i] === '"') {
           if (code[i + 1] === '"') {
             val += '"';
@@ -202,7 +207,14 @@ function tokenize(code) {
         if (code[i] === "\n") line += 1;
         val += code[i++];
       }
-      tokens.push({ type: "string", value: val, raw: code.slice(start, i), start, end: i, line: startLine });
+      tokens.push({
+        type: "string",
+        value: val,
+        raw: code.slice(start, i),
+        start,
+        end: i,
+        line: startLine,
+      });
       continue;
     }
 
@@ -212,8 +224,8 @@ function tokenize(code) {
       const startLine = line;
       i += 1;
       let val = "";
-      while (i < n) {
-        if (code[i] === "\\" && i + 1 < n) {
+      while (i < length) {
+        if (code[i] === "\\" && i + 1 < length) {
           val += code[i + 1];
           if (code[i + 1] === "\n") line += 1;
           i += 2;
@@ -226,7 +238,14 @@ function tokenize(code) {
         if (code[i] === "\n") line += 1;
         val += code[i++];
       }
-      tokens.push({ type: "string", value: val, raw: code.slice(start, i), start, end: i, line: startLine });
+      tokens.push({
+        type: "string",
+        value: val,
+        raw: code.slice(start, i),
+        start,
+        end: i,
+        line: startLine,
+      });
       continue;
     }
 
@@ -235,8 +254,8 @@ function tokenize(code) {
       const start = i;
       const startLine = line;
       i += 1;
-      while (i < n) {
-        if (code[i] === "\\" && i + 1 < n) {
+      while (i < length) {
+        if (code[i] === "\\" && i + 1 < length) {
           i += 2;
           continue;
         }
@@ -254,7 +273,7 @@ function tokenize(code) {
     // Identifier / keyword
     if (/[A-Za-z_]/.test(ch)) {
       const start = i;
-      while (i < n && /[A-Za-z0-9_']/.test(code[i])) i += 1;
+      while (i < length && /[A-Za-z0-9_']/.test(code[i])) i += 1;
       tokens.push({ type: "ident", value: code.slice(start, i), start, end: i, line });
       continue;
     }
@@ -262,7 +281,7 @@ function tokenize(code) {
     // Number literal
     if (/[0-9]/.test(ch)) {
       const start = i;
-      while (i < n && /[0-9_.]/.test(code[i])) i += 1;
+      while (i < length && /[0-9_.]/.test(code[i])) i += 1;
       tokens.push({ type: "number", value: code.slice(start, i), start, end: i, line });
       continue;
     }
@@ -290,10 +309,10 @@ function skipBalanced(tokens, idx, open, close) {
   let depth = 0;
   let i = idx;
   while (i < tokens.length) {
-    const v = tokens[i].value;
+    const value = tokens[i].value;
     if (tokens[i].type === "punct") {
-      if (v === open) depth += 1;
-      else if (v === close) {
+      if (value === open) depth += 1;
+      else if (value === close) {
         depth -= 1;
         if (depth === 0) return i + 1;
       }
@@ -337,7 +356,11 @@ function parseModuleBody(moduleName, tokens, bodyStart, bodyEnd) {
     }
 
     // Consume leading modifiers (ghost, static, opaque, twostate, least, greatest)
-    while (cursor < bodyEnd && tokens[cursor].type === "ident" && MODIFIER_KEYWORDS.has(tokens[cursor].value)) {
+    while (
+      cursor < bodyEnd &&
+      tokens[cursor].type === "ident" &&
+      MODIFIER_KEYWORDS.has(tokens[cursor].value)
+    ) {
       cursor += 1;
     }
     if (cursor >= bodyEnd) break;
@@ -354,69 +377,86 @@ function parseModuleBody(moduleName, tokens, bodyStart, bodyEnd) {
 
     // datatype Facts = [|] Facts(field1: Type1, field2: Type2, ...)
     if (kw.value === "datatype") {
-      let p = skipAttributes(tokens, cursor + 1);
-      const dtName = tokens[p]?.type === "ident" ? tokens[p].value : null;
-      p += 1;
+      let pos = skipAttributes(tokens, cursor + 1);
+      const dtName = tokens[pos]?.type === "ident" ? tokens[pos].value : null;
+      pos += 1;
       // Skip optional type params <...>
-      if (p < bodyEnd && tokens[p].type === "punct" && tokens[p].value === "<") {
-        p = skipBalanced(tokens, p, "<", ">");
+      if (pos < bodyEnd && tokens[pos].type === "punct" && tokens[pos].value === "<") {
+        pos = skipBalanced(tokens, pos, "<", ">");
       }
       // Advance to `=`
-      while (p < bodyEnd && !(tokens[p].type === "punct" && tokens[p].value === "=")) p += 1;
-      if (p < bodyEnd) p += 1; // skip '='
+      while (pos < bodyEnd && !(tokens[pos].type === "punct" && tokens[pos].value === "="))
+        pos += 1;
+      if (pos < bodyEnd) pos += 1; // skip '='
 
       // Find end of datatype declaration (next top-level keyword at depth 0)
-      const dtBodyStart = p;
+      const dtBodyStart = pos;
       let parenDepth = 0;
       let braceDepth = 0;
       let bracketDepth = 0;
       let angleDepth = 0;
-      while (p < bodyEnd) {
-        const t = tokens[p];
-        if (t.type === "punct") {
-          if (t.value === "(") parenDepth += 1;
-          else if (t.value === ")") parenDepth = Math.max(0, parenDepth - 1);
-          else if (t.value === "{") braceDepth += 1;
-          else if (t.value === "}") braceDepth = Math.max(0, braceDepth - 1);
-          else if (t.value === "[") bracketDepth += 1;
-          else if (t.value === "]") bracketDepth = Math.max(0, bracketDepth - 1);
-          else if (t.value === "<") angleDepth += 1;
-          else if (t.value === ">") angleDepth = Math.max(0, angleDepth - 1);
-          else if (t.value === ";" && parenDepth === 0 && braceDepth === 0 && bracketDepth === 0) {
-            p += 1;
+      while (pos < bodyEnd) {
+        const token = tokens[pos];
+        if (token.type === "punct") {
+          if (token.value === "(") parenDepth += 1;
+          else if (token.value === ")") parenDepth = Math.max(0, parenDepth - 1);
+          else if (token.value === "{") braceDepth += 1;
+          else if (token.value === "}") braceDepth = Math.max(0, braceDepth - 1);
+          else if (token.value === "[") bracketDepth += 1;
+          else if (token.value === "]") bracketDepth = Math.max(0, bracketDepth - 1);
+          else if (token.value === "<") angleDepth += 1;
+          else if (token.value === ">") angleDepth = Math.max(0, angleDepth - 1);
+          else if (
+            token.value === ";" &&
+            parenDepth === 0 &&
+            braceDepth === 0 &&
+            bracketDepth === 0
+          ) {
+            pos += 1;
             break;
           }
         } else if (
-          t.type === "ident" &&
+          token.type === "ident" &&
           parenDepth === 0 &&
           braceDepth === 0 &&
           bracketDepth === 0 &&
           angleDepth === 0 &&
-          TOP_LEVEL_DECL_KEYWORDS.has(t.value)
+          TOP_LEVEL_DECL_KEYWORDS.has(token.value)
         ) {
           break;
         }
-        p += 1;
+        pos += 1;
       }
 
       if (dtName === "Facts") {
-        let q = dtBodyStart;
-        if (q < p && tokens[q].type === "punct" && tokens[q].value === "|") q += 1;
-        q = skipAttributes(tokens, q);
+        let fieldPos = dtBodyStart;
+        if (fieldPos < pos && tokens[fieldPos].type === "punct" && tokens[fieldPos].value === "|")
+          fieldPos += 1;
+        fieldPos = skipAttributes(tokens, fieldPos);
         // Constructor name (usually Facts)
-        if (q < p && tokens[q].type === "ident") q += 1;
-        if (q < p && tokens[q].type === "punct" && tokens[q].value === "(") {
-          const parenEnd = skipBalanced(tokens, q, "(", ")") - 1;
+        if (fieldPos < pos && tokens[fieldPos].type === "ident") fieldPos += 1;
+        if (fieldPos < pos && tokens[fieldPos].type === "punct" && tokens[fieldPos].value === "(") {
+          const parenEnd = skipBalanced(tokens, fieldPos, "(", ")") - 1;
           // Parse top-level comma-separated parameters inside (...)
-          let fIdx = q + 1;
+          let fIdx = fieldPos + 1;
           let depth = 0;
           let expectField = true;
           while (fIdx < parenEnd) {
             const tok = tokens[fIdx];
             if (tok.type === "punct") {
-              if (tok.value === "(" || tok.value === "[" || tok.value === "{" || tok.value === "<") {
+              if (
+                tok.value === "(" ||
+                tok.value === "[" ||
+                tok.value === "{" ||
+                tok.value === "<"
+              ) {
                 depth += 1;
-              } else if (tok.value === ")" || tok.value === "]" || tok.value === "}" || tok.value === ">") {
+              } else if (
+                tok.value === ")" ||
+                tok.value === "]" ||
+                tok.value === "}" ||
+                tok.value === ">"
+              ) {
                 depth = Math.max(0, depth - 1);
               } else if (tok.value === "," && depth === 0) {
                 expectField = true;
@@ -426,7 +466,11 @@ function parseModuleBody(moduleName, tokens, bodyStart, bodyEnd) {
                 fIdx += 1;
                 continue;
               }
-              if (fIdx + 1 < parenEnd && tokens[fIdx + 1].type === "punct" && tokens[fIdx + 1].value === ":") {
+              if (
+                fIdx + 1 < parenEnd &&
+                tokens[fIdx + 1].type === "punct" &&
+                tokens[fIdx + 1].value === ":"
+              ) {
                 factsFields.push({ name: tok.value, line: tok.line });
                 expectField = false;
               }
@@ -436,79 +480,93 @@ function parseModuleBody(moduleName, tokens, bodyStart, bodyEnd) {
         }
       }
 
-      i = p;
+      i = pos;
       continue;
     }
 
     // function / predicate / lemma / method
-    if (kw.value === "function" || kw.value === "predicate" || kw.value === "lemma" || kw.value === "method") {
+    if (
+      kw.value === "function" ||
+      kw.value === "predicate" ||
+      kw.value === "lemma" ||
+      kw.value === "method"
+    ) {
       const kind = kw.value;
-      let p = cursor + 1;
+      let pos = cursor + 1;
       // Legacy Dafny `function method` / `predicate method`
-      if ((kind === "function" || kind === "predicate") && p < bodyEnd && tokens[p].type === "ident" && tokens[p].value === "method") {
-        p += 1;
+      if (
+        (kind === "function" || kind === "predicate") &&
+        pos < bodyEnd &&
+        tokens[pos].type === "ident" &&
+        tokens[pos].value === "method"
+      ) {
+        pos += 1;
       }
-      p = skipAttributes(tokens, p);
-      if (p >= bodyEnd || tokens[p].type !== "ident") {
-        i = p + 1;
+      pos = skipAttributes(tokens, pos);
+      if (pos >= bodyEnd || tokens[pos].type !== "ident") {
+        i = pos + 1;
         continue;
       }
-      const name = tokens[p].value;
-      const declStart = p + 1;
-      p += 1;
+      const name = tokens[pos].value;
+      const declStart = pos + 1;
+      pos += 1;
 
       // Scan forward to the declaration body `{ ... }` (skipping `{:...}` attributes and balanced `(...)` / `[...]`)
       let parenDepth = 0;
       let bracketDepth = 0;
-      let declEnd = p;
-      while (p < bodyEnd) {
-        const t = tokens[p];
-        if (t.type === "punct") {
-          if (t.value === "(") parenDepth += 1;
-          else if (t.value === ")") parenDepth = Math.max(0, parenDepth - 1);
-          else if (t.value === "[") bracketDepth += 1;
-          else if (t.value === "]") bracketDepth = Math.max(0, bracketDepth - 1);
-          else if (t.value === "{" && parenDepth === 0 && bracketDepth === 0) {
-            if (p + 1 < bodyEnd && tokens[p + 1].type === "punct" && tokens[p + 1].value === ":") {
+      let declEnd = pos;
+      while (pos < bodyEnd) {
+        const token = tokens[pos];
+        if (token.type === "punct") {
+          if (token.value === "(") parenDepth += 1;
+          else if (token.value === ")") parenDepth = Math.max(0, parenDepth - 1);
+          else if (token.value === "[") bracketDepth += 1;
+          else if (token.value === "]") bracketDepth = Math.max(0, bracketDepth - 1);
+          else if (token.value === "{" && parenDepth === 0 && bracketDepth === 0) {
+            if (
+              pos + 1 < bodyEnd &&
+              tokens[pos + 1].type === "punct" &&
+              tokens[pos + 1].value === ":"
+            ) {
               // Attribute `{:...}` — skip it
-              p = skipBalanced(tokens, p, "{", "}");
+              pos = skipBalanced(tokens, pos, "{", "}");
               continue;
             }
             // Found body `{ ... }`
-            p = skipBalanced(tokens, p, "{", "}");
+            pos = skipBalanced(tokens, pos, "{", "}");
             // Handle optional `by method { ... }`
             if (
-              p + 1 < bodyEnd &&
-              tokens[p].type === "ident" &&
-              tokens[p].value === "by" &&
-              tokens[p + 1].type === "ident" &&
-              tokens[p + 1].value === "method"
+              pos + 1 < bodyEnd &&
+              tokens[pos].type === "ident" &&
+              tokens[pos].value === "by" &&
+              tokens[pos + 1].type === "ident" &&
+              tokens[pos + 1].value === "method"
             ) {
-              p += 2;
-              if (p < bodyEnd && tokens[p].type === "punct" && tokens[p].value === "{") {
-                p = skipBalanced(tokens, p, "{", "}");
+              pos += 2;
+              if (pos < bodyEnd && tokens[pos].type === "punct" && tokens[pos].value === "{") {
+                pos = skipBalanced(tokens, pos, "{", "}");
               }
             }
-            declEnd = p;
+            declEnd = pos;
             break;
-          } else if (t.value === ";" && parenDepth === 0 && bracketDepth === 0) {
-            p += 1;
-            declEnd = p;
+          } else if (token.value === ";" && parenDepth === 0 && bracketDepth === 0) {
+            pos += 1;
+            declEnd = pos;
             break;
           }
         } else if (
-          t.type === "ident" &&
+          token.type === "ident" &&
           parenDepth === 0 &&
           bracketDepth === 0 &&
-          TOP_LEVEL_DECL_KEYWORDS.has(t.value) &&
-          t.value !== "method"
+          TOP_LEVEL_DECL_KEYWORDS.has(token.value) &&
+          token.value !== "method"
         ) {
           // Bodyless declaration followed by another declaration
-          declEnd = p;
+          declEnd = pos;
           break;
         }
-        p += 1;
-        declEnd = p;
+        pos += 1;
+        declEnd = pos;
       }
 
       decls.set(name, {
@@ -524,47 +582,54 @@ function parseModuleBody(moduleName, tokens, bodyStart, bodyEnd) {
 
     // const NAME[: Type] := Expr
     if (kw.value === "const") {
-      let p = skipAttributes(tokens, cursor + 1);
-      if (p >= bodyEnd || tokens[p].type !== "ident") {
-        i = p + 1;
+      let pos = skipAttributes(tokens, cursor + 1);
+      if (pos >= bodyEnd || tokens[pos].type !== "ident") {
+        i = pos + 1;
         continue;
       }
-      const name = tokens[p].value;
-      const declStart = p + 1;
-      p += 1;
+      const name = tokens[pos].value;
+      const declStart = pos + 1;
+      pos += 1;
 
       let parenDepth = 0;
       let braceDepth = 0;
       let bracketDepth = 0;
-      while (p < bodyEnd) {
-        const t = tokens[p];
-        if (t.type === "punct") {
-          if (t.value === "(") parenDepth += 1;
-          else if (t.value === ")") parenDepth = Math.max(0, parenDepth - 1);
-          else if (t.value === "{") braceDepth += 1;
-          else if (t.value === "}") braceDepth = Math.max(0, braceDepth - 1);
-          else if (t.value === "[") bracketDepth += 1;
-          else if (t.value === "]") bracketDepth = Math.max(0, bracketDepth - 1);
-          else if (t.value === ";" && parenDepth === 0 && braceDepth === 0 && bracketDepth === 0) {
-            p += 1;
+      while (pos < bodyEnd) {
+        const token = tokens[pos];
+        if (token.type === "punct") {
+          if (token.value === "(") parenDepth += 1;
+          else if (token.value === ")") parenDepth = Math.max(0, parenDepth - 1);
+          else if (token.value === "{") braceDepth += 1;
+          else if (token.value === "}") braceDepth = Math.max(0, braceDepth - 1);
+          else if (token.value === "[") bracketDepth += 1;
+          else if (token.value === "]") bracketDepth = Math.max(0, bracketDepth - 1);
+          else if (
+            token.value === ";" &&
+            parenDepth === 0 &&
+            braceDepth === 0 &&
+            bracketDepth === 0
+          ) {
+            pos += 1;
             break;
           }
         } else if (
-          t.type === "ident" &&
+          token.type === "ident" &&
           parenDepth === 0 &&
           braceDepth === 0 &&
           bracketDepth === 0 &&
-          TOP_LEVEL_DECL_KEYWORDS.has(t.value)
+          TOP_LEVEL_DECL_KEYWORDS.has(token.value)
         ) {
           break;
         }
-        p += 1;
+        pos += 1;
       }
 
-      const slice = tokens.slice(declStart, p);
+      const slice = tokens.slice(declStart, pos);
       // Detect RuleChoice<...> / RuleOverride either in type annotation or constructor call
       const isRuleChoiceOrOverride = slice.some(
-        (t) => t.type === "ident" && (t.value === "RuleChoice" || t.value === "RuleOverride"),
+        (token) =>
+          token.type === "ident" &&
+          (token.value === "RuleChoice" || token.value === "RuleOverride"),
       );
 
       decls.set(name, {
@@ -574,7 +639,7 @@ function parseModuleBody(moduleName, tokens, bodyStart, bodyEnd) {
         tokens: slice,
         isRuleChoiceOrOverride,
       });
-      i = p;
+      i = pos;
       continue;
     }
 
@@ -594,22 +659,26 @@ function parseModules(code) {
   let i = 0;
   while (i < tokens.length) {
     if (tokens[i].type === "ident" && tokens[i].value === "module") {
-      let p = skipAttributes(tokens, i + 1);
-      const name = tokens[p]?.type === "ident" ? tokens[p].value : "<anonymous>";
+      let pos = skipAttributes(tokens, i + 1);
+      const name = tokens[pos]?.type === "ident" ? tokens[pos].value : "<anonymous>";
       // Advance to opening `{` of module body (skipping optional `refines ...` / attributes)
-      while (p < tokens.length) {
-        if (tokens[p].type === "punct" && tokens[p].value === "{") {
-          if (p + 1 < tokens.length && tokens[p + 1].type === "punct" && tokens[p + 1].value === ":") {
-            p = skipBalanced(tokens, p, "{", "}");
+      while (pos < tokens.length) {
+        if (tokens[pos].type === "punct" && tokens[pos].value === "{") {
+          if (
+            pos + 1 < tokens.length &&
+            tokens[pos + 1].type === "punct" &&
+            tokens[pos + 1].value === ":"
+          ) {
+            pos = skipBalanced(tokens, pos, "{", "}");
             continue;
           }
           break;
         }
-        p += 1;
+        pos += 1;
       }
-      if (p < tokens.length && tokens[p].type === "punct" && tokens[p].value === "{") {
-        const end = skipBalanced(tokens, p, "{", "}");
-        modules.push(parseModuleBody(name, tokens, p + 1, end - 1));
+      if (pos < tokens.length && tokens[pos].type === "punct" && tokens[pos].value === "{") {
+        const end = skipBalanced(tokens, pos, "{", "}");
+        modules.push(parseModuleBody(name, tokens, pos + 1, end - 1));
         i = end;
         continue;
       }
@@ -705,7 +774,7 @@ export function analyzeModuleFile(filePath) {
       const decl = mod.decls.get(curName);
       if (!decl) continue;
       const { idents, dotFields } = extractReferences(decl.tokens, mod.moduleName);
-      for (const f of dotFields) reachableDotFields.add(f);
+      for (const field of dotFields) reachableDotFields.add(field);
       for (const id of idents) {
         if (mod.decls.has(id) && !reachable.has(id)) {
           const target = mod.decls.get(id);
@@ -753,10 +822,10 @@ export function analyzeModuleFile(filePath) {
     const citationsDecl = mod.decls.get("ClauseCitations");
     if (citationsDecl) {
       const citedClauses = extractClauseCitationNames(citationsDecl.tokens);
-      for (const c of citedClauses) {
-        if (!reachableClauses.has(c.name)) {
+      for (const cited of citedClauses) {
+        if (!reachableClauses.has(cited.name)) {
           violations.push(
-            `${rel}:${c.line}: ClauseCitations() in module ${mod.moduleName} references "${c.name}", which is not a Clause_* reachable from Check_*`,
+            `${rel}:${cited.line}: ClauseCitations() in module ${mod.moduleName} references "${cited.name}", which is not a Clause_* reachable from Check_*`,
           );
         }
       }
@@ -767,7 +836,7 @@ export function analyzeModuleFile(filePath) {
       moduleName: mod.moduleName,
       checkRoots,
       reachableClauses,
-      factsFields: mod.factsFields.map((f) => f.name),
+      factsFields: mod.factsFields.map((field) => field.name),
     });
   }
 
@@ -777,8 +846,8 @@ export function analyzeModuleFile(filePath) {
 export function listJurisdictionModuleFiles(scope) {
   const scopes = scope === "all" ? ["irs", "ca"] : [scope];
   const files = [];
-  for (const s of scopes) {
-    const dir = join(dafnyRoot, s);
+  for (const jurisdiction of scopes) {
+    const dir = join(dafnyRoot, jurisdiction);
     if (!existsSync(dir)) continue;
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       if (!entry.isFile() || !entry.name.endsWith(".dfy")) continue;
@@ -793,15 +862,15 @@ export function getReachableClausesByModule(scope) {
   const map = new Map(); // moduleName -> Set<clauseName>
   for (const file of listJurisdictionModuleFiles(scope)) {
     const { modules } = analyzeModuleFile(file);
-    for (const m of modules) {
-      map.set(m.moduleName, m.reachableClauses);
+    for (const mod of modules) {
+      map.set(mod.moduleName, mod.reachableClauses);
     }
   }
   return map;
 }
 
 function main() {
-  const scopeArg = process.argv.find((a) => a.startsWith("--scope="))?.split("=")[1] ?? "all";
+  const scopeArg = process.argv.find((arg) => arg.startsWith("--scope="))?.split("=")[1] ?? "all";
   if (!["all", "irs", "ca"].includes(scopeArg)) {
     console.error(`Unknown --scope=${scopeArg} (expected all, irs, or ca)`);
     process.exit(1);
@@ -823,17 +892,17 @@ function main() {
   for (const file of files) {
     const res = analyzeModuleFile(file);
     allViolations.push(...res.violations);
-    for (const m of res.modules) {
+    for (const mod of res.modules) {
       totalModules += 1;
-      totalClauses += m.reachableClauses.size;
-      totalFactsFields += m.factsFields.length;
+      totalClauses += mod.reachableClauses.size;
+      totalFactsFields += mod.factsFields.length;
     }
   }
 
   if (allViolations.length > 0) {
     console.error(`Wiring check FAILED with ${allViolations.length} violation(s):`);
-    for (const v of allViolations) {
-      console.error(`  - ${v}`);
+    for (const violation of allViolations) {
+      console.error(`  - ${violation}`);
     }
     process.exit(1);
   }

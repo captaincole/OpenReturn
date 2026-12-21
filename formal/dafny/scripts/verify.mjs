@@ -4,7 +4,8 @@
  *
  * Supports independent jurisdiction scopes (`irs/` and `ca/`) as well as infra-only
  * (`shared/TaxCore.dfy`) so each PR verifies standalone:
- *  - Audits every `.dfy` file for forbidden escape hatches (`assume`, `{:verify false}`, `expect`, `real`).
+ *  - Audits every `.dfy` file for forbidden escape hatches (`assume`, `{:verify false}`,
+ *    `{:axiom}`, `{:extern}`, `expect`, `real`).
  *  - Runs `checkWiring.mjs` to enforce clause reachability, `Facts` field usage,
  *    `RuleChoice`/`RuleOverride` wiring, `ClauseCitations()` validity, and zero raw block-ID literals.
  *  - Verifies every `.dfy` file in parallel across up to 8 workers.
@@ -34,7 +35,7 @@ const dafnyRoot = join(__dirname, "..");
 const dafnyBin = process.env.DAFNY_BIN || "/opt/homebrew/bin/dafny";
 const noCache = process.argv.includes("--no-cache");
 const skipWiring = process.argv.includes("--skip-wiring");
-const scopeArg = process.argv.find((a) => a.startsWith("--scope="))?.split("=")[1] ?? "all";
+const scopeArg = process.argv.find((arg) => arg.startsWith("--scope="))?.split("=")[1] ?? "all";
 const workers = Math.max(1, Math.min(8, cpus().length));
 
 if (!["all", "irs", "ca"].includes(scopeArg)) {
@@ -52,7 +53,10 @@ function listDfyFiles(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
-    if (entry.isDirectory() && !["generated", "packets", ".dafny-cache", "sweeps"].includes(entry.name)) {
+    if (
+      entry.isDirectory() &&
+      !["generated", "packets", ".dafny-cache", "sweeps"].includes(entry.name)
+    ) {
       out.push(...listDfyFiles(full));
     } else if (entry.isFile() && entry.name.endsWith(".dfy")) {
       out.push(full);
@@ -65,11 +69,13 @@ const scanDirs = [join(dafnyRoot, "shared")];
 if (scopeArg === "all" || scopeArg === "irs") scanDirs.push(join(dafnyRoot, "irs"));
 if (scopeArg === "all" || scopeArg === "ca") scanDirs.push(join(dafnyRoot, "ca"));
 
-const dfyFiles = scanDirs.flatMap((d) => listDfyFiles(d)).sort();
+const dfyFiles = scanDirs.flatMap((dir) => listDfyFiles(dir)).sort();
 
 const forbidden = [
   { name: "assume", re: /\bassume\b/ },
   { name: "{:verify false}", re: /\{:verify\s+false\}/ },
+  { name: "{:axiom}", re: /\{:axiom\b/ },
+  { name: "{:extern}", re: /\{:extern\b/ },
   { name: "expect", re: /\bexpect\b/ },
   { name: "real type", re: /:\s*real\b/ },
 ];
@@ -84,13 +90,17 @@ for (const file of dfyFiles) {
   const lines = src.split("\n");
   totalLoc += lines.length;
   // Strip multi-line /* ... */ comments while preserving line count
-  const noBlockComments = src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+  const noBlockComments = src.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
+    comment.replace(/[^\n]/g, " "),
+  );
   const cleanLines = noBlockComments.split("\n");
   cleanLines.forEach((line, i) => {
     const code = line.replace(/\/\/.*$/, "").replace(/"(?:\\.|[^"\\])*"/g, '""');
     for (const rule of forbidden) {
       if (rule.re.test(code)) {
-        auditErrors.push(`${relative(dafnyRoot, file)}:${i + 1}: forbidden ${rule.name}: ${lines[i].trim()}`);
+        auditErrors.push(
+          `${relative(dafnyRoot, file)}:${i + 1}: forbidden ${rule.name}: ${lines[i].trim()}`,
+        );
       }
     }
   });
@@ -126,26 +136,26 @@ const irsSourceIdsFile = join(dafnyRoot, "irs/IrsSourceIds.dfy");
 const caSourceIdsFile = join(dafnyRoot, "ca/CaSourceIds.dfy");
 const irsSourceIdsSrc = fileContents.get(irsSourceIdsFile) ?? "";
 const caSourceIdsSrc = fileContents.get(caSourceIdsFile) ?? "";
-const entrypointFiles = new Set(ENTRYPOINTS.map((e) => e.file));
+const entrypointFiles = new Set(ENTRYPOINTS.map((entry) => entry.file));
 
 function fileHash(file) {
-  const h = createHash("sha256");
-  h.update("dafny-4.11:");
-  h.update(taxCoreSrc);
-  h.update("\0");
+  const hash = createHash("sha256");
+  hash.update("dafny-4.11:");
+  hash.update(taxCoreSrc);
+  hash.update("\0");
   const rel = relative(dafnyRoot, file);
   if (rel.startsWith("irs/") && irsSourceIdsSrc && file !== irsSourceIdsFile) {
-    h.update(irsSourceIdsSrc);
-    h.update("\0");
+    hash.update(irsSourceIdsSrc);
+    hash.update("\0");
   } else if (rel.startsWith("ca/") && caSourceIdsSrc && file !== caSourceIdsFile) {
-    h.update(caSourceIdsSrc);
-    h.update("\0");
+    hash.update(caSourceIdsSrc);
+    hash.update("\0");
   }
-  h.update(fileContents.get(file) ?? "");
-  return h.digest("hex");
+  hash.update(fileContents.get(file) ?? "");
+  return hash.digest("hex");
 }
 
-const toVerify = dfyFiles.filter((f) => !entrypointFiles.has(f));
+const toVerify = dfyFiles.filter((file) => !entrypointFiles.has(file));
 let verifiedGoals = 0;
 let cachedFiles = 0;
 let freshFiles = 0;
@@ -167,12 +177,16 @@ async function worker() {
       continue;
     }
     try {
-      const { stdout } = await execFileAsync(dafnyBin, ["verify", "--verification-time-limit:60", file], {
-        encoding: "utf8",
-        maxBuffer: 10 * 1024 * 1024,
-      });
-      const m = stdout.match(/(\d+)\s+verified,\s+0\s+errors/);
-      const goals = m ? Number(m[1]) : 0;
+      const { stdout } = await execFileAsync(
+        dafnyBin,
+        ["verify", "--verification-time-limit:60", file],
+        {
+          encoding: "utf8",
+          maxBuffer: 10 * 1024 * 1024,
+        },
+      );
+      const summary = stdout.match(/(\d+)\s+verified,\s+0\s+errors/);
+      const goals = summary ? Number(summary[1]) : 0;
       cache[rel] = { hash, goals };
       verifiedGoals += goals;
       freshFiles += 1;
@@ -187,8 +201,8 @@ const verifyMs = Math.round(performance.now() - t0);
 
 if (failures.length > 0) {
   console.error(`\nZ3 verification FAILED on ${failures.length} file(s):`);
-  for (const f of failures) {
-    console.error(`\n--- ${f.rel} ---\n${f.out.trim()}`);
+  for (const failure of failures) {
+    console.error(`\n--- ${failure.rel} ---\n${failure.out.trim()}`);
   }
   process.exit(1);
 }
@@ -215,5 +229,7 @@ for (const ep of ENTRYPOINTS) {
   const compileMs = Math.round(performance.now() - t1);
   const jsPath = `${outPrefix}.js`;
   const jsSize = statSync(jsPath).size;
-  console.log(`JS compile [${ep.scope}] (${compileMs} ms): ${jsPath} (${(jsSize / 1024).toFixed(1)} KB)`);
+  console.log(
+    `JS compile [${ep.scope}] (${compileMs} ms): ${jsPath} (${(jsSize / 1024).toFixed(1)} KB)`,
+  );
 }

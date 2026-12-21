@@ -60,6 +60,23 @@ module TaxCore {
     (numerator + denominator - 1) / denominator
   }
 
+  /*
+   * One number, as one block of official text prints it. `checkNumbers.mjs` opens
+   * the block `source`, and fails when it does not print `printed`, or when
+   * `printed` does not hold `value`.
+   */
+  datatype StatuteNumber = StatuteNumber(
+    value: int,
+    printed: string,
+    source: string
+  )
+
+  // The tax year the modules check. A clause with an effective date takes the year as an argument.
+  const TAX_YEAR: int := 2025
+
+  // The denominator of a rate that the text states in percent.
+  const PERCENT: int := 100
+
   datatype ClauseViolation = ClauseViolation(
     statute: string,
     clause: string,
