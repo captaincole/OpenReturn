@@ -394,6 +394,12 @@
       "irs-1040sd-inst-2025::sec::capital-loss-carryover-worksheet-lines-6-and-14::b02",
       "irs-1040sd-inst-2025::sec::capital-loss-carryover-worksheet-lines-6-and-14::b03"
     ],
+    "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet": [
+      "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b01",
+      "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b02",
+      "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b03",
+      "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b04"
+    ],
     "irs-1116-face-2025::sec::face-part-i": [
       "irs-1116-face-2025::sec::face-part-i::b01",
       "irs-1116-face-2025::sec::face-part-i::b02"
@@ -418,6 +424,57 @@
     ],
     "irs-2555-inst-2025::sec::line-20": [
       "irs-2555-inst-2025::sec::line-20::b01"
+    ],
+    "irs-6251-face-2025::sec::face-part-ii": [
+      "irs-6251-face-2025::sec::face-part-ii::b01",
+      "irs-6251-face-2025::sec::face-part-ii::b02"
+    ],
+    "irs-6251-face-2025::sec::face-part-iii": [
+      "irs-6251-face-2025::sec::face-part-iii::b01",
+      "irs-6251-face-2025::sec::face-part-iii::b02",
+      "irs-6251-face-2025::sec::face-part-iii::b03",
+      "irs-6251-face-2025::sec::face-part-iii::b04",
+      "irs-6251-face-2025::sec::face-part-iii::b05"
+    ],
+    "irs-6251-inst-2025::sec::exemption-worksheet": [
+      "irs-6251-inst-2025::sec::exemption-worksheet::b01",
+      "irs-6251-inst-2025::sec::exemption-worksheet::b02"
+    ],
+    "irs-6251-inst-2025::sec::line-10": [
+      "irs-6251-inst-2025::sec::line-10::b01",
+      "irs-6251-inst-2025::sec::line-10::b02"
+    ],
+    "irs-6251-inst-2025::sec::line-2a-taxes": [
+      "irs-6251-inst-2025::sec::line-2a-taxes::b01"
+    ],
+    "irs-6251-inst-2025::sec::line-2b-refund-of-taxes": [
+      "irs-6251-inst-2025::sec::line-2b-refund-of-taxes::b01"
+    ],
+    "irs-6251-inst-2025::sec::line-2c-investment-interest": [
+      "irs-6251-inst-2025::sec::line-2c-investment-interest::b01",
+      "irs-6251-inst-2025::sec::line-2c-investment-interest::b02",
+      "irs-6251-inst-2025::sec::line-2c-investment-interest::b03"
+    ],
+    "irs-6251-inst-2025::sec::line-2f-alternative-tax-net-operating-loss": [
+      "irs-6251-inst-2025::sec::line-2f-alternative-tax-net-operating-loss::b01",
+      "irs-6251-inst-2025::sec::line-2f-alternative-tax-net-operating-loss::b02",
+      "irs-6251-inst-2025::sec::line-2f-alternative-tax-net-operating-loss::b03"
+    ],
+    "irs-6251-inst-2025::sec::line-2t-intangible-drilling-costs-idcs": [
+      "irs-6251-inst-2025::sec::line-2t-intangible-drilling-costs-idcs::b01",
+      "irs-6251-inst-2025::sec::line-2t-intangible-drilling-costs-idcs::b02",
+      "irs-6251-inst-2025::sec::line-2t-intangible-drilling-costs-idcs::b03"
+    ],
+    "irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax": [
+      "irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b01",
+      "irs-6251-inst-2025::sec::line-8-alternative-minimum-tax-foreign-tax::b02"
+    ],
+    "irs-6251-inst-2025::sec::mortgage-interest": [
+      "irs-6251-inst-2025::sec::mortgage-interest::b01"
+    ],
+    "irs-6251-inst-2025::sec::net-qualified-disaster-loss": [
+      "irs-6251-inst-2025::sec::net-qualified-disaster-loss::b01",
+      "irs-6251-inst-2025::sec::net-qualified-disaster-loss::b02"
     ],
     "irs-8829-inst-2025::sec::line-11-worksheet": [
       "irs-8829-inst-2025::sec::line-11-worksheet::b01",
@@ -2068,6 +2125,39 @@
       "usc-26-2025::sec::s25d::g",
       "usc-26-2025::sec::s25d::h"
     ],
+    "usc-26-2025::sec::s26": [
+      "usc-26-2025::sec::s26::a",
+      "usc-26-2025::sec::s26::b",
+      "usc-26-2025::sec::s26::b-1",
+      "usc-26-2025::sec::s26::b-2",
+      "usc-26-2025::sec::s26::b-2-A",
+      "usc-26-2025::sec::s26::b-2-B",
+      "usc-26-2025::sec::s26::b-2-C",
+      "usc-26-2025::sec::s26::b-2-D",
+      "usc-26-2025::sec::s26::b-2-E",
+      "usc-26-2025::sec::s26::b-2-F",
+      "usc-26-2025::sec::s26::b-2-G",
+      "usc-26-2025::sec::s26::b-2-H",
+      "usc-26-2025::sec::s26::b-2-I",
+      "usc-26-2025::sec::s26::b-2-J",
+      "usc-26-2025::sec::s26::b-2-K",
+      "usc-26-2025::sec::s26::b-2-L",
+      "usc-26-2025::sec::s26::b-2-M",
+      "usc-26-2025::sec::s26::b-2-N",
+      "usc-26-2025::sec::s26::b-2-O",
+      "usc-26-2025::sec::s26::b-2-P",
+      "usc-26-2025::sec::s26::b-2-Q",
+      "usc-26-2025::sec::s26::b-2-R",
+      "usc-26-2025::sec::s26::b-2-S",
+      "usc-26-2025::sec::s26::b-2-T",
+      "usc-26-2025::sec::s26::b-2-U",
+      "usc-26-2025::sec::s26::b-2-V",
+      "usc-26-2025::sec::s26::b-2-W",
+      "usc-26-2025::sec::s26::b-2-X",
+      "usc-26-2025::sec::s26::b-2-Y",
+      "usc-26-2025::sec::s26::b-2-Z",
+      "usc-26-2025::sec::s26::c"
+    ],
     "usc-26-2025::sec::s274": [
       "usc-26-2025::sec::s274::a",
       "usc-26-2025::sec::s274::b",
@@ -3201,6 +3291,42 @@
       "usc-26-2025::sec::s57::a-7",
       "usc-26-2025::sec::s57::b"
     ],
+    "usc-26-2025::sec::s59": [
+      "usc-26-2025::sec::s59::a",
+      "usc-26-2025::sec::s59::a-1",
+      "usc-26-2025::sec::s59::a-2",
+      "usc-26-2025::sec::s59::a-3",
+      "usc-26-2025::sec::s59::b",
+      "usc-26-2025::sec::s59::c",
+      "usc-26-2025::sec::s59::d",
+      "usc-26-2025::sec::s59::e-1",
+      "usc-26-2025::sec::s59::e-2",
+      "usc-26-2025::sec::s59::e-3",
+      "usc-26-2025::sec::s59::e-4",
+      "usc-26-2025::sec::s59::e-5",
+      "usc-26-2025::sec::s59::e-6",
+      "usc-26-2025::sec::s59::f",
+      "usc-26-2025::sec::s59::g",
+      "usc-26-2025::sec::s59::h",
+      "usc-26-2025::sec::s59::i",
+      "usc-26-2025::sec::s59::j",
+      "usc-26-2025::sec::s59::k",
+      "usc-26-2025::sec::s59::k-1-A",
+      "usc-26-2025::sec::s59::k-1-B",
+      "usc-26-2025::sec::s59::k-1-C",
+      "usc-26-2025::sec::s59::k-1-D",
+      "usc-26-2025::sec::s59::k-1-E",
+      "usc-26-2025::sec::s59::k-2-A",
+      "usc-26-2025::sec::s59::k-2-B",
+      "usc-26-2025::sec::s59::k-2-C",
+      "usc-26-2025::sec::s59::k-2-D",
+      "usc-26-2025::sec::s59::k-3",
+      "usc-26-2025::sec::s59::l-1",
+      "usc-26-2025::sec::s59::l-1-A",
+      "usc-26-2025::sec::s59::l-1-B",
+      "usc-26-2025::sec::s59::l-2",
+      "usc-26-2025::sec::s59::l-3"
+    ],
     "usc-26-2025::sec::s6038d": [
       "usc-26-2025::sec::s6038d::a",
       "usc-26-2025::sec::s6038d::b",
@@ -3587,6 +3713,31 @@
       "usc-26-2025::sec::s86::d-5",
       "usc-26-2025::sec::s86::e",
       "usc-26-2025::sec::s86::f"
+    ],
+    "usc-26-2025::sec::s860e": [
+      "usc-26-2025::sec::s860e::a-1",
+      "usc-26-2025::sec::s860e::a-2",
+      "usc-26-2025::sec::s860e::a-3",
+      "usc-26-2025::sec::s860e::a-4",
+      "usc-26-2025::sec::s860e::b",
+      "usc-26-2025::sec::s860e::c",
+      "usc-26-2025::sec::s860e::c-1",
+      "usc-26-2025::sec::s860e::c-2-A",
+      "usc-26-2025::sec::s860e::c-2-B",
+      "usc-26-2025::sec::s860e::c-2-C",
+      "usc-26-2025::sec::s860e::d",
+      "usc-26-2025::sec::s860e::e-1",
+      "usc-26-2025::sec::s860e::e-2",
+      "usc-26-2025::sec::s860e::e-3",
+      "usc-26-2025::sec::s860e::e-4",
+      "usc-26-2025::sec::s860e::e-5",
+      "usc-26-2025::sec::s860e::e-6-A",
+      "usc-26-2025::sec::s860e::e-6-B",
+      "usc-26-2025::sec::s860e::e-6-C",
+      "usc-26-2025::sec::s860e::e-6-D",
+      "usc-26-2025::sec::s860e::e-7",
+      "usc-26-2025::sec::s860e::e-8",
+      "usc-26-2025::sec::s860e::f"
     ],
     "usc-26-2025::sec::s901": [
       "usc-26-2025::sec::s901::a",
