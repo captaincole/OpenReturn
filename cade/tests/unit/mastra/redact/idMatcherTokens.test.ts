@@ -35,6 +35,8 @@ describe("a token is not a label", () => {
     ["For [SSN-1]: phone 713 555 123", "", []],
     ["[TIN-1] 12000 4500", "", []],
     ["85000 9000", "I recorded [EIN-1]. What were the wages and the withholding?", []],
+    ["85000 9000", "I have the EIN. What are boxes 1 and 2?", []],
+    ["1250 3400", "Which account paid interest, and how much?", []],
     ["2024 85000", "Your [SSN-1] is on file. Which year and how much?", []],
     /* The next bare number is not called an EIN because the last one was. */
     ["666123456", "I recorded [EIN-1] for Acme. And your own number?", ["SSN?:666123456"]],

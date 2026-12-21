@@ -1,5 +1,5 @@
 import { placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
-import { hasShapeOf, isNarrative } from "../redact/idFields";
+import { hasShapeOf } from "../redact/idFields";
 import {
   findAllIds,
   findKnownValues,
@@ -115,34 +115,23 @@ function fieldLabel(row: Record<string, unknown>, key: string) {
 }
 
 /*
- * What to put in place of one string. `field` is the label for it (a fact's key
- * for its value) and `name` the property it stands in. `numeric` marks a number
- * in a field that is not named for an ID: long enough to be one, but as likely
- * an amount.
+ * What to put in place of one string. `field` is the label for it: a fact's key
+ * for its value. `numeric` marks a number in a field that is not named for an
+ * ID: long enough to be one, but as likely an amount.
  */
-type Replace = (
-  text: string,
-  field: string,
-  name: string,
-  numeric?: boolean,
-) => Promise<unknown> | unknown;
+type Replace = (text: string, field: string, numeric?: boolean) => Promise<string> | string;
 
-export async function mapStrings(
-  value: unknown,
-  fn: Replace,
-  field = "",
-  name = field,
-): Promise<unknown> {
-  if (typeof value === "string") return fn(value, field, name);
+export async function mapStrings(value: unknown, fn: Replace, field = ""): Promise<unknown> {
+  if (typeof value === "string") return fn(value, field);
   if (typeof value === "number") {
     const written = String(value);
     const idField = isIdField(field);
     if (!idField && !/^\d{8,}$/.test(written)) return value;
-    const mapped = await fn(written, field, name, !idField);
+    const mapped = await fn(written, field, !idField);
     return mapped === written ? value : mapped;
   }
   if (Array.isArray(value)) {
-    const items = await Promise.all(value.map((item) => mapStrings(item, fn, field, name)));
+    const items = await Promise.all(value.map((item) => mapStrings(item, fn, field)));
     return items.every((item, index) => item === value[index]) ? value : items;
   }
   /* A class instance too: a provider is sent its properties. Bytes are not text. */
@@ -152,7 +141,7 @@ export async function mapStrings(
     const mapped = await Promise.all(
       entries.map(async ([key, item]) => {
         const label = fieldLabel(row, key);
-        return [String(await fn(key, "", "")), await mapStrings(item, fn, label, key)] as const;
+        return [await fn(key, ""), await mapStrings(item, fn, label)] as const;
       }),
     );
     if (
@@ -211,8 +200,8 @@ export interface Tokenizer {
    * The same as `deep`, for the arguments of a tool call as the model wrote
    * them. A number there is still covered, but the field the model put it in
    * says nothing about what it is: otherwise the model could make a number fit
-   * a field by misusing it there. The notes a tool returns are the model's
-   * words too, and label nothing either.
+   * a field by misusing it there. In a tool's output only a field named for an
+   * ID says it: a note or a message there may repeat the model's own words.
    */
   modelWrote<T>(value: T): Promise<T>;
 }
@@ -221,17 +210,20 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
   const known: VaultEntry[] = await allValues(scope);
   const byValue = new Map(known.map((entry) => [entry.value, entry]));
 
-  async function tokenOf({ kind, value, explicit }: IdMatch, labels: boolean): Promise<string> {
-    const said = labels && explicit;
+  async function tokenOf(match: IdMatch, labels: boolean): Promise<string> {
+    const { kind, value } = match;
+    const said = labels && match.explicit ? [kind, ...(match.also ? [match.also] : [])] : [];
     let entry = byValue.get(value);
     if (!entry) {
-      const token = await tokenFor(scope, kind, value, said);
-      entry = { kind, value, token, said: said ? [kind] : [] };
+      const token = await tokenFor(scope, kind, value, said.length > 0);
+      entry = { kind, value, token, said: said.slice(0, 1) };
       byValue.set(value, entry);
       known.push(entry);
-    } else if (said && !entry.said.includes(kind) && hasShapeOf(kind, value)) {
-      await tokenFor(scope, kind, value);
-      entry.said.push(kind);
+    }
+    for (const each of said) {
+      if (entry.said.includes(each) || !hasShapeOf(each, value)) continue;
+      await tokenFor(scope, each, value);
+      entry.said.push(each);
     }
     return entry.token;
   }
@@ -250,12 +242,11 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
 
   async function deep<T>(value: T, labels = true): Promise<T> {
     const before = byValue.size;
-    const replace: Replace = (each, field, _name, numeric) => {
+    const replace: Replace = (each, field, numeric) => {
       const label = labelFromKey(field);
       /* A number in some other field is an ID only if the filing holds it. */
       if (numeric && findKnownValues(each, known).length === 0) return each;
-      /* A note is the model's own words, wherever it comes back from. */
-      return text(each, label, labels && !isNarrative(label));
+      return text(each, label, labels && isIdField(field));
     };
     const result = await mapStrings(value, replace);
     /*

@@ -1,9 +1,8 @@
-import { SURE_ACCOUNT_DIGITS } from "./idAccounts";
+import { amountByWords, SURE_ACCOUNT_DIGITS } from "./idAccounts";
 import { otherFieldBefore } from "./idEvidence";
 import { isNarrative } from "./idFields";
-import { MONEY_WORDS } from "./idLabels";
 import type { IdKind, IdMatch } from "./idMatcher";
-import { normalizeSeparators, read, type Reading, writtenAsAmount } from "./idText";
+import { plainNumber, read, type Reading, writtenAsAmount } from "./idText";
 
 /*
  * Numbers the filing already holds. Finding a NEW number takes judgment; a
@@ -38,7 +37,7 @@ interface Index {
   words: Map<string, Array<{ kind: IdKind; text: string }>>;
 }
 
-const spelling = (value: string) => normalizeSeparators(value).replace(/\s+/g, " ").toLowerCase();
+const spelling = (value: string) => plainNumber(value).replace(/\s+/g, " ").toLowerCase();
 /* Account letters matter. A numeric suffix alone is a different account. */
 export const compact = (value: string) => spelling(value).replace(/[-./_ ]/g, "");
 
@@ -89,11 +88,6 @@ export interface Span {
   kind: IdKind;
 }
 
-/* Right before a number that could be an amount, one of these says it is: "box 1 wages 250000", "line 9981". */
-const AMOUNT_LABEL = new RegExp(
-  `\\b(?:${MONEY_WORDS.join("|")}|withholding|withheld|form|line|box(?: \\d+[a-z]?)?)\\s*(?:is|of|was|were|:|=)?\\s*$`,
-  "i",
-);
 const isWordChar = (char: string | undefined) => !!char && /[A-Za-z0-9_]/.test(char);
 
 /* An account's digits standing as a number of their own, not inside a word or an amount. */
@@ -102,8 +96,10 @@ function accountAt(src: string, start: number, end: number, context: string): bo
   if (/\d[.,]$/.test(src.slice(Math.max(0, start - 2), start))) return false;
   if (/^,\d{3}(?!\d)/.test(src.slice(end, end + 5)) || writtenAsAmount(src, start, end))
     return false;
-  const before = `${context} ${src.slice(Math.max(0, start - 48), start)}`;
-  return !otherFieldBefore(before) && !AMOUNT_LABEL.test(before);
+  /* "value" names no amount: it is where any fact stands. */
+  const label = context === "value" ? "" : context;
+  const before = `${label} ${src.slice(Math.max(0, start - 48), start)}`;
+  return !otherFieldBefore(before) && !amountByWords(before, src.slice(end, end + 20));
 }
 
 /* A tax ID or routing number by its digits, however separated; an account as written, where it is not an amount. */

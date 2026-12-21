@@ -1,16 +1,16 @@
 /*
  * The words the ID matcher reads, as data. A label says what the number after
- * it is. Most lists merge the ones in an earlier redaction tool
- * (its account, ID and SSN-negative label files) with the phrasings people type
- * in chat. All are lower case and match whole words: "ref" does not hit "refund".
+ * it is. Most lists merge those of an earlier redaction tool for tax forms (its
+ * account, ID and SSN-negative label files) with the phrasings people type in
+ * chat. All are lower case and match whole words: "ref" does not hit "refund".
  */
 
 /* A kind word. The nearest one before a nine-digit number names its kind. */
 export const KIND_LABELS = {
-  ssn: ["ssn", "ss#", "ss no", "social security", "soc sec", "social"],
-  itin: ["itin"],
+  ssn: ["ssn", "ssns", "ss#", "ss no", "social security", "soc sec", "social"],
+  itin: ["itin", "itins"],
   atin: ["atin"],
-  ein: ["ein", "fein", "employer identification", "employer id"],
+  ein: ["ein", "eins", "fein", "employer identification", "employer id"],
   tin: ["tin", "tax id", "taxpayer identification", "identifying number", "identification number"],
   rtn: ["routing", "rtn", "aba", "transit", "direct deposit"],
 } as const;
@@ -21,6 +21,7 @@ export const KIND_LABELS = {
  */
 export const ACCOUNT_LABELS = [
   "account",
+  "accounts",
   "acct",
   "a/c",
   "checking",
@@ -29,7 +30,7 @@ export const ACCOUNT_LABELS = [
 ];
 
 /* What turns "account" into "account number", and "policy" into a label at all. */
-export const NUMBER_WORDS = ["number", "no.", "no", "num", "#", "id"];
+export const NUMBER_WORDS = ["number", "numbers", "no.", "no", "num", "#", "id"];
 
 /*
  * Identifiers that are neither a tax ID nor a bank number: the value after one

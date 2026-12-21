@@ -1,13 +1,7 @@
 import { identifierLike } from "./idAccounts";
 import { ID_LABELS } from "./idLabels";
 import type { IdKind } from "./idMatcher";
-import {
-  abaChecksumValid,
-  type Claims,
-  normalizeSeparators,
-  type Reading,
-  TOKEN_NAME,
-} from "./idText";
+import { abaChecksumValid, type Claims, plainNumber, type Reading, TOKEN_NAME } from "./idText";
 
 /*
  * IDs in structured values: a tool's field, a serialized field inside text
@@ -70,7 +64,7 @@ const NINE = /^\d(?:(?:\s*[-./_]\s*|\s+)?\d){8}$/;
  */
 export function hasShapeOf(kind: IdKind, written: string): boolean {
   if (kind === "ID") return true;
-  const value = normalizeSeparators(written);
+  const value = plainNumber(written);
   if (kind === "ACCT") return value.length >= 4 && value.length <= 22 && /\d/.test(value);
   return NINE.test(value) && (kind !== "RTN" || abaChecksumValid(value.replace(/\D/g, "")));
 }
@@ -165,6 +159,7 @@ export interface Found {
   end: number;
   /* Whether the kind was said (a label, a field name, a written form) or assumed. */
   explicit: boolean;
+  also?: IdKind;
 }
 
 /* The IDs that a field's name, a serialized field, a key's slug or a fixed form gives away. */

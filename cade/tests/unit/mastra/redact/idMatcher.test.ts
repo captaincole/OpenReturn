@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { tokenFitsField } from "../../../../src/mastra/redact/idFields";
 import {
-  abaChecksumValid,
   findAllIds,
   findIds,
   findKnownValues,
   isIdField,
   labelFromKey,
   maskIds,
-  normalizeSeparators,
-  ssnFamilyKind,
 } from "../../../../src/mastra/redact/idMatcher";
+import {
+  abaChecksumValid,
+  plainNumber,
+  plainText,
+  ssnFamilyKind,
+} from "../../../../src/mastra/redact/idText";
 
 /*
  * Every test SSN uses area 666: never issued, never a real person, and not 9xx
@@ -371,8 +374,13 @@ describe("helpers", () => {
 
   it("maps separator and digit look-alikes one character for one", () => {
     const pasted = "666\u201312\u00a03456 \uff16";
-    expect(normalizeSeparators(pasted)).toBe("666-12 3456 6");
-    expect(normalizeSeparators(pasted)).toHaveLength(pasted.length);
+    expect(plainText(pasted)).toBe("666-12 3456 6");
+    expect(plainText(pasted)).toHaveLength(pasted.length);
+  });
+
+  it("makes a stored number plain digits and dashes, with nothing invisible in it", () => {
+    expect(plainNumber("666\u201412\u20143456")).toBe("666-12-3456");
+    expect(plainNumber("666\u200b-12-\uff13456")).toBe("666-12-3456");
   });
 
   it("turns a field name into label words", () => {
@@ -654,6 +662,14 @@ describe("a number whose label and written form differ", () => {
     ["123-45-6789", "What's your bank account number?", ["ACCT:123-45-6789"]],
     ["routing number 322-27-1627", "", ["RTN:322-27-1627"]],
     ["123-45-6789", "account number", ["ACCT:123-45-6789"]],
+    /* A question, or the second of two labels in a row, names neither number. */
+    [
+      "666-12-3456 and 84-2917463",
+      "What are your SSN and your employer's EIN?",
+      ["SSN:666-12-3456", "EIN:84-2917463"],
+    ],
+    ["666-12-3456", "Do you have an EIN, or do you use your own number?", ["SSN:666-12-3456"]],
+    ["SSN and EIN: 666-12-3456, 84-2917463", "", ["SSN:666-12-3456", "EIN:84-2917463"]],
     ["666-12-3456", "What are your SSN and account number?", ["SSN:666-12-3456"]],
     ["My SSN for the account: 666-12-3456", "", ["SSN:666-12-3456"]],
     ["For direct deposit you need me: 666-12-3456", "", ["SSN:666-12-3456"]],
@@ -664,6 +680,76 @@ describe("a number whose label and written form differ", () => {
     /* Eight digits in a routing field are no routing number, and no account either. */
     ["21000021", "routing number", []],
   ])("%j after %j", (text, context, expected) => expect(kinds(text, context)).toEqual(expected));
+});
+
+describe("what else a number was called", () => {
+  const all = (text: string, context?: string) =>
+    findIds(text, context).map(({ kind, explicit, also }) => [kind, explicit, also]);
+
+  it("keeps the kind of its written form beside the kind of its label", () => {
+    expect(all("account number 123-45-6789")).toEqual([["ACCT", true, "SSN"]]);
+    expect(all("account #12-3456789")).toEqual([["ACCT", true, "EIN"]]);
+    expect(all("EIN 123-45-6789")).toEqual([["EIN", true, "SSN"]]);
+    expect(all("SSN 666-12-3456")).toEqual([["SSN", true, undefined]]);
+  });
+
+  it("only assumes which of two labels in a row it has", () => {
+    expect(all("SSN and EIN: 666123456, 842917463")).toEqual([
+      ["EIN", false, undefined],
+      ["SSN", false, undefined],
+    ]);
+  });
+
+  it("tells the routing number in a list by its checksum, and leaves the account field open", () => {
+    const ask = "What are your account and routing numbers?";
+    expect(all("4455667788, 021000021", ask)).toEqual([
+      ["ACCT", true, undefined],
+      ["RTN", true, "ACCT"],
+    ]);
+  });
+});
+
+/*
+ * Eight digits in a row near a bank word, or in the reply to a message about a
+ * bank account, are an account number whatever the sentence is like.
+ */
+describe("an account number long enough to be sure", () => {
+  const ACCOUNT = "4455667788";
+  it.each([
+    `Please send my refund total to savings ${ACCOUNT}`,
+    `I earned some interest. My savings account is ${ACCOUNT}`,
+    `Send the full amount to account ${ACCOUNT}`,
+    `account number: "${ACCOUNT}"`,
+    `account number (${ACCOUNT})`,
+    `Account number | ${ACCOUNT}`,
+    `**Account number:** ${ACCOUNT}`,
+    `account number, ${ACCOUNT}`,
+    `account number for my refund ${ACCOUNT}`,
+    `My SSN and account number are 666-12-3456 and ${ACCOUNT}`,
+    `${ACCOUNT} savings`,
+  ])("%j", (text) => expect(kinds(text)).toContain(`ACCT:${ACCOUNT}`));
+
+  it("with its suffix or prefix, and each of several", () => {
+    expect(kinds(`the savings one, ${ACCOUNT}-01`)).toEqual([`ACCT:${ACCOUNT}-01`]);
+    expect(kinds(`account numbers ${ACCOUNT} and 9988776655`)).toEqual([
+      `ACCT:${ACCOUNT}`,
+      "ACCT:9988776655",
+    ]);
+    expect(kinds(`Account number ${ACCOUNT}/021000021`)).toEqual([
+      `ACCT:${ACCOUNT}`,
+      "RTN:021000021",
+    ]);
+  });
+
+  it.each([
+    "account balance 12345678",
+    "from checking I paid $12345678",
+    "account opened 20240115",
+    "My checking phone is 2025550155",
+    "I called about my account, confirmation number 12345678901234",
+    "Revenue was 12345678",
+    "account 1234567.89",
+  ])("but not %j", (text) => expect(kinds(text)).toEqual([]));
 });
 
 describe("maskIds", () => {

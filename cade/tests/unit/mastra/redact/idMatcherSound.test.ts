@@ -2,12 +2,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  findAllIds,
-  findIds,
-  maskIds,
-  normalizeSeparators,
-} from "../../../../src/mastra/redact/idMatcher";
+import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/idMatcher";
+import { plainText } from "../../../../src/mastra/redact/idText";
 
 /*
  * What the review of the first matcher checked and found sound. The rework
@@ -93,14 +89,14 @@ describe("what is not an ID is left alone", () => {
 });
 
 describe("offsets and replacement", () => {
-  it("normalizeSeparators maps one character to one", () => {
+  it("plainText maps one character to one", () => {
     for (const text of [
       "😀 SSN 666–12–3456 😀",
       "ＳＳＮ ６６６１２３４５６",
       "SSN\u00a0666\u00a012\u00a03456",
       "İ ß ǅ ﬁ é",
     ]) {
-      expect(normalizeSeparators(text)).toHaveLength(text.length);
+      expect(plainText(text)).toHaveLength(text.length);
     }
   });
   it("replaces only the matched span, around emoji and other scripts", () => {

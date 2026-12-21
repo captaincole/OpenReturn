@@ -29,6 +29,8 @@ const values = (text: string, context = "") => findIds(text, context).map((match
 
 describe("a reply to a question that mentions an account but asks for something else", () => {
   it.each<[string, string]>([
+    ["85000 9000", "Which account had the dividends?"],
+    ["85000", "Can you confirm the account number is [ACCT-1] and tell me your wages?"],
     ["1250", "What were the total dividends from your Schwab account?"],
     ["45000", "Your brokerage account at Fidelity: what were the total proceeds?"],
     ["150000", "Thanks, I have the checking account. What were your wages in box 1?"],
@@ -66,6 +68,8 @@ describe("a reply to a question that mentions an account but asks for something 
       "What are your routing and account numbers?",
       ["011000015", "4455667788"],
     ],
+    ["Sorry, it's 00465", "What is your account number?", ["00465"]],
+    ["1234 5678 9012", "What is your account number?", ["1234 5678 9012"]],
     ["sure, it's 4455667788", "What is your account number?", ["4455667788"]],
     ["the number is 4455667788", "What is your account number?", ["4455667788"]],
     ["yes 4455667788", "Is the account number the same as last year?", ["4455667788"]],
@@ -136,6 +140,9 @@ describe("a number after account, checking or savings", () => {
     "the account holds 250000 dollars",
     "savings account earned 123456",
     "account balance 4455667788",
+    /* A round thousand after a bare label. */
+    "My savings: 250000",
+    "checking 100000",
   ])("%j stays", (text) => {
     expect(findIds(text)).toEqual([]);
   });
@@ -178,6 +185,8 @@ describe("a number right before an account label", () => {
     ["Schwab 1099 account number 4455667788", ["4455667788"]],
     ["85000 is my checking balance", []],
     ["1500 was the savings interest", []],
+    ["85000 9000 (EIN on form)", []],
+    ["Acme Corp 85000 9000 (EIN 84-2917463)", ["84-2917463"]],
     ["2500, checking", []],
     ["20000, my savings", []],
     ["I put 150000 into my retirement account", []],

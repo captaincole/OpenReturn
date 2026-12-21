@@ -13,7 +13,7 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 
 const filings = await import("../../../../src/mastra/db/filings");
 const vault = await import("../../../../src/mastra/db/idVault");
-const { hasTokens, resolveDeep, UnknownTokenError } =
+const { tokensIn, resolveDeep, UnknownTokenError } =
   await import("../../../../src/mastra/redact/idResolve");
 
 /* What a tool is handed for an input that holds tokens. */
@@ -190,7 +190,7 @@ describe("fact keys that hold a TIN come back unchanged", () => {
     const row = { [key]: { accountNumber: "AB-0123", formId: "ab-0123" } };
     const shown = await tokenizeDeep(keyed, row);
     expect(JSON.stringify(shown)).not.toMatch(/666|0123/);
-    expect(hasTokens({ [Object.keys(shown)[0]]: true })).toBe(true);
+    expect(tokensIn({ [Object.keys(shown)[0]]: true }).size).toBeGreaterThan(0);
     expect(await resolve(keyed, shown)).toEqual(row);
     const token = await vault.tokenFor(keyed, "SSN", "666-23-1001");
     await expect(resolve(keyed, { [token]: true, "666-23-1001": false })).rejects.toThrow(

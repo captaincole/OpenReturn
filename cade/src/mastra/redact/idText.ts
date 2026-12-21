@@ -8,18 +8,40 @@ import { PLACEHOLDER_KINDS } from "@openreturn/engine";
  */
 
 /*
- * Dash, space and digit look-alikes as ASCII, one character for one, so offsets
- * in the result are offsets in the original: en and em dashes, the minus sign,
- * a no-break or thin space, full-width digits. An em dash is a dash only between
- * digits; next to a word it is punctuation ("666-12-3456\u2014that's it").
+ * A token in the text ("[SSN-12]") stands for a number that is dealt with. Each
+ * of its characters is read as this one, which is no letter, digit or space, so
+ * its kind word is not a label for the next number and its index is not a
+ * number. Lower case too: a token in a field's name. A longer index is no token
+ * of ours, so "[SSN-666123456]" is still a number in brackets.
  */
-export function normalizeSeparators(text: string): string {
+export const TOKEN_CHAR = "\uE000";
+const KINDS = PLACEHOLDER_KINDS.join("|");
+const TOKEN = new RegExp(`\\[(?:${KINDS})-[1-9]\\d{0,3}\\]`, "gi");
+const RUN = new RegExp(`\\d+|${TOKEN_CHAR}+`, "g");
+/* A token's name without its brackets, as a model may copy it: "ACCT-1", "ssn 2". */
+export const TOKEN_NAME = new RegExp(`^(?:${KINDS}|bank)[-_ ]?\\d{1,3}$`, "i");
+
+/*
+ * Dash, space and digit look-alikes as ASCII, one character for one, so offsets
+ * in the result are offsets in the original: an en dash, the minus sign, a
+ * no-break or thin space, full-width digits. An em dash stays: it joins the
+ * groups of a number (gapBetween), but next to one it is punctuation
+ * ("666-12-3456\u2014that's it").
+ */
+export function plainText(text: string): string {
   return text
-    .replace(/[\uFF10-\uFF19]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0))
-    .replace(/(?<=\d\s?)[\u2014\u2015](?=\s?\d)/g, "-")
+    .replaceAll(TOKEN_CHAR, " ")
     .replace(/[\u2010-\u2013\u2212\uFE58\uFE63\uFF0D]/g, "-")
-    .replace(/[\u00A0\u2002-\u200A\u2014\u2015\u202F\u205F\u3000]/g, " ");
+    .replace(/[\u00A0\u2002-\u200A\u202F\u205F\u3000]/g, " ")
+    .replace(/[\uFF10-\uFF19]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0));
 }
+
+const ZERO_WIDTH = /[\u00AD\u200B-\u200D\u2060\uFEFF]/;
+/* A number as a field or a comparison needs it: plain digits and dashes, nothing invisible. */
+export const plainNumber = (value: string) =>
+  plainText(value)
+    .replace(/[\u2014\u2015]/g, "-")
+    .replace(new RegExp(ZERO_WIDTH, "g"), "");
 
 /*
  * What joins a run of digits to the run before it: nothing ("" starts a chain),
@@ -46,27 +68,12 @@ export interface Reading {
   span(start: number, end: number): { start: number; end: number };
 }
 
-const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/;
-const KINDS = PLACEHOLDER_KINDS.join("|");
-/*
- * A token in the text ("[SSN-12]") stands for a number that is dealt with. Each
- * of its characters is read as this one, which is no letter, digit or space, so
- * its kind word is not a label for the next number and its index is not a
- * number. Lower case too: a token in a field's name. A longer index is no token
- * of ours, so "[SSN-666123456]" is still a number in brackets.
- */
-export const TOKEN_CHAR = "\uE000";
-const TOKEN = new RegExp(`\\[(?:${KINDS})-[1-9]\\d{0,3}\\]`, "gi");
-const RUN = new RegExp(`\\d+|${TOKEN_CHAR}+`, "g");
-/* A token's name without its brackets, as a model may copy it: "ACCT-1", "ssn 2". */
-export const TOKEN_NAME = new RegExp(`^(?:${KINDS}|bank)[-_ ]?\\d{1,3}$`, "i");
-
 function gapBetween(src: string, from: number, to: number): Gap {
   const length = to - from;
   if (length === 0 || length > 60) return "";
   const gap = src.slice(from, to);
-  const tight = /^ ?([-./_]) ?$/.exec(gap);
-  if (tight) return tight[1] === "-" ? "-" : "p";
+  const tight = /^ ?([-\u2014\u2015./_]) ?$/.exec(gap);
+  if (tight) return /[./_]/.test(tight[1]) ? "p" : "-";
   if (gap === " ") return " ";
   return /^\s*[-./_]?\s*$/.test(gap) ? "w" : "";
 }
@@ -82,9 +89,7 @@ export function read(text: string, context = ""): Reading {
     }
     body = kept.map((index) => text[index]).join("");
   }
-  const src = normalizeSeparators(prefix + body).replace(TOKEN, (token) =>
-    TOKEN_CHAR.repeat(token.length),
-  );
+  const src = plainText(prefix + body).replace(TOKEN, (token) => TOKEN_CHAR.repeat(token.length));
   const from = prefix.length;
   const runs: Run[] = [];
   let last = -1;
@@ -114,13 +119,13 @@ export interface Value {
 
 /* A word of letters and digits joined by single dashes, or digit groups joined by single spaces. */
 const WORD = /[a-z0-9]+(?:-[a-z0-9]+)*/iy;
-const GROUPS = /\d{2,6}(?: \d{2,6}){1,4}(?![\w-])/y;
+const GROUPS = /\d{2,6}(?: \d{2,6}){1,4}(?:-\d+)?(?!\w)/y;
 
 /*
  * The word that starts at `at`, whole, as a possible account number or labeled
  * identifier: a value is never cut into a clear part and a token. Not a word
  * that goes on as a date, a decimal, a grouped amount or a rate ("12/31/2024",
- * "1,200", "5 percent").
+ * "1,200", "5 percent"). A slash after a longer number joins no date.
  */
 export function valueAt(src: string, at: number): Value | undefined {
   if (/[a-z0-9-]/i.test(src[at - 1] ?? "")) return undefined;
@@ -129,7 +134,8 @@ export function valueAt(src: string, at: number): Value | undefined {
   const raw = (GROUPS.exec(src) ?? WORD.exec(src))?.[0];
   if (!raw || !/\d/.test(raw)) return undefined;
   const end = at + raw.length;
-  if (/^(?:[/.,]\d|%|\s*(?:percent|dollars?|usd|bucks)(?![a-z]))/i.test(src.slice(end, end + 10))) {
+  if (raw.length <= 4 && /^\/\d/.test(src.slice(end, end + 2))) return undefined;
+  if (/^(?:[.,]\d|%|\s*(?:percent|dollars?|usd|bucks)(?![a-z]))/i.test(src.slice(end, end + 10))) {
     return undefined;
   }
   return { start: at, end, raw };
@@ -167,6 +173,10 @@ export function writtenAsAmount(src: string, start: number, end: number): boolea
   if (src[start - 1] === "." && /\d/.test(src[start - 2] ?? "")) return true;
   return /^(?:\.\d{1,2}(?!\d)|\s*(?:dollars?|usd|bucks)(?![a-z]))/i.test(src.slice(end, end + 12));
 }
+
+/* An eight-digit date: "20240115". */
+export const dateLike = (digits: string) =>
+  /^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$/.test(digits);
 
 /* A filename often joins a form and a tax ID with underscores or dashes. */
 export function filenameAt(src: string, end: number): boolean {

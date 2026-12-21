@@ -1,73 +1,84 @@
 import { MONEY_WORDS, OTHER_FIELD_LABELS } from "./idLabels";
 
 /*
- * What Cade's last message asks for. A bare reply ("4455667788", "1250") has no
- * label of its own, so whether it is an account number or an amount depends on
- * the question it answers, wherever in the message that question stands.
+ * What Cade's last message asks for. A reply has no label of its own. A long
+ * number in it is an account number whenever the message is about a bank
+ * account (idAccounts.ts); a short one ("00456", "1250") is one only when the
+ * message asks for the number itself, and that is what this file decides.
  */
 
-/* A sentence ends at its mark, also inside bold or quotes, or with its line. The "1." of a list is not one. */
-const SENTENCE_END = /(?<=[.?!][*_"')\]]*)(?<!^\s*\d{1,2}\.)[^\S\n]+|\n+/m;
+/* Enough of a message to hold its questions; a runaway answer costs no more. */
+const TAIL = 4000;
+/* Where a sentence ends, also inside bold or quotes. The "1." of a list is no end. */
+const SENTENCE_END = /[.?!](?![.?!])[*_"')\]]*(?=\s)/g;
 const IS_QUESTION = /\?[*_"')\]]*$/;
-const LIST_ITEM = /^\s*(?:[-*\u2022]|\d{1,2}[.)])\s/;
+const IS_LIST_ITEM = /^(?:[-*\u2022]|\d{1,2}[.)])\s/;
 /* "Please share your account number.": a request with no question mark. */
 const IS_REQUEST =
   /^\W*(?:(?:please|now|next|then|also|first|and|so|ok(?:ay)?|great|thanks)[, ]+)*(?:give|send|share|tell|type|enter|provide|confirm|let me know|i(?:['\u2019]?ll| will)? (?:also |still )?need|can|could)\b/i;
 
-/* The last question, with the list under it: "Can you send me these?\n- routing number". */
-function lastQuestion(message: string): string | undefined {
-  const sentences = message.split(SENTENCE_END).filter((sentence) => sentence.trim());
-  const at = sentences.map((sentence) => IS_QUESTION.test(sentence.trim())).lastIndexOf(true);
-  if (at < 0) return undefined;
-  const list = sentences.slice(at + 1);
-  const end = list.findIndex((sentence) => !LIST_ITEM.test(sentence));
-  return [sentences[at], ...(end < 0 ? list : list.slice(0, end))].join("\n");
+function sentencesOf(message: string): string[] {
+  return message
+    .slice(-TAIL)
+    .split("\n")
+    .flatMap((line) => {
+      const out: string[] = [];
+      let at = 0;
+      for (const mark of line.matchAll(SENTENCE_END)) {
+        if (/^\s*\d{1,2}\.$/.test(line.slice(0, mark.index + 1))) continue;
+        const end = mark.index + mark[0].length;
+        out.push(line.slice(at, end).trim());
+        at = end;
+      }
+      return [...out, line.slice(at).trim()].filter(Boolean);
+    });
 }
 
 /*
- * Cade's message as the label text for the reply to it: whole, with its question
- * last, next to the reply. An explanation after the question must not push it
- * out of reach.
+ * Cade's message as the label text for the reply to it, with its last question
+ * at the end, next to the reply: an explanation after the question must not
+ * push it out of reach.
  */
 export function replyContext(message: string): string {
-  const question = lastQuestion(message);
-  return !question || message.trimEnd().endsWith(question) ? message : `${message}\n${question}`;
+  const tail = message.slice(-TAIL).trimEnd();
+  const question = sentencesOf(message)
+    .filter((sentence) => IS_QUESTION.test(sentence))
+    .at(-1);
+  return !question || tail.endsWith(question) ? tail : `${tail}\n${question}`;
 }
 
+const BANK = /\b(?:accounts?|accts?|routing|direct deposit|checking|savings)\b/i;
+/* Whether a message is about a bank account at all. */
+export const aboutBank = (message: string) => BANK.test(message.slice(-TAIL));
+
 const NUMBER = String.raw`\b(?:account|acct|routing)(?:\s+(?:and|or|&)\s+(?:account|acct|routing))?[*_]*\s*(?:numbers?\b|nos?\b|#)`;
+/* Not a number Cade already has: "account number [ACCT-1]", "account number ending in 4455". */
 const ASKS_ACCOUNT = [
-  new RegExp(NUMBER, "i"),
+  new RegExp(`${NUMBER}(?!\\s*(?:is\\s+)?(?:\\[|\\d|ending))`, "i"),
   /\bwhich (?:\w+ ){0,2}(?:account|acct)\b/i,
-  /\bwhere\b.*\bdirect deposit\b/i,
+  /\bwhere\b.{0,80}\bdirect deposit\b/i,
 ];
-/* The number is known: "account number [ACCT-1]", "account number ending in 4455". */
-const NAMES_ACCOUNT = new RegExp(`${NUMBER}[^\\S\\n]*(?:\\[|\\d|ending)`, "i");
-/* The question's own object is something else: "How much …", "What interest did …", "What's the total …". */
-const OTHER_OBJECT = new RegExp(
+/* Its object is something else: "How much …", "What interest did …", "What's the total …". */
+const ASKS_OTHER = new RegExp(
   String.raw`\bhow (?:much|many|long|large|big|high)\b|\b(?:what|which)(?:['\u2019]s)?\s+(?:(?!account|acct|routing)[\w'\u2019]+\s+){0,4}?` +
     `(?:${[...MONEY_WORDS, ...OTHER_FIELD_LABELS, "year", "share", "percentage", "percent"].join("|")})(?![-\\w])`,
   "i",
 );
 /* "Which account was it, and what was the amount?" asks two things. */
 const CLAUSES =
-  /(?:,|;|\s+and)\s+(?=(?:and\s+)?(?:what|which|how|where|when|is|are|was|did|do)\b)/i;
+  /(?:[,;]|\sand)\s(?=\s*(?:and\s+)?(?:what|which|how|where|when|is|are|was|did|do)\b)/i;
 
 /*
- * How far a question asks for an account number: `asks` when that is what it
- * wants; `mentions` when it names an account it already has, or wants another
- * thing as well, so an amount is as likely an answer.
+ * Whether a message asks for an account number: its last question does, or some
+ * question, request or list item does and none asks for anything else.
  */
-export function accountQuestion(message: string): "asks" | "mentions" | undefined {
-  const question = lastQuestion(message);
-  const sentences = message.split(SENTENCE_END).filter((sentence) => sentence.trim());
-  const requests = sentences.filter((sentence) => IS_REQUEST.test(sentence));
-  const asked = question ? [question] : requests.length ? requests : sentences.slice(-1);
-  const clauses = asked.flatMap((sentence) => sentence.split(CLAUSES));
-  const other = clauses.filter((clause) => OTHER_OBJECT.test(clause));
-  const wants = clauses.filter(
-    (clause) => !other.includes(clause) && ASKS_ACCOUNT.some((pattern) => pattern.test(clause)),
-  );
-  if (wants.length === 0) return undefined;
-  const open = wants.some((clause) => !NAMES_ACCOUNT.test(clause));
-  return open && other.length === 0 ? "asks" : "mentions";
+export function asksForAccount(message: string): boolean {
+  const asked = sentencesOf(message)
+    .filter((each) => IS_QUESTION.test(each) || IS_REQUEST.test(each) || IS_LIST_ITEM.test(each))
+    .flatMap((each) => each.split(CLAUSES));
+  const other = (clause: string) => ASKS_OTHER.test(clause);
+  const account = (clause: string) =>
+    !other(clause) && ASKS_ACCOUNT.some((pattern) => pattern.test(clause));
+  const last = asked.filter((clause) => IS_QUESTION.test(clause)).at(-1);
+  return (!!last && account(last)) || (asked.some(account) && !asked.some(other));
 }

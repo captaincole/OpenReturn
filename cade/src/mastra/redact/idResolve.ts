@@ -4,7 +4,7 @@ import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
 import { fieldKind, labelFromKey, numberFitsField } from "./idFields";
 import { compact } from "./idKnown";
 import type { IdKind } from "./idMatcher";
-import { normalizeSeparators } from "./idText";
+import { plainNumber } from "./idText";
 
 /*
  * Tokens back into numbers, for a tool's input (redact/withIdTokens.ts), and
@@ -30,16 +30,9 @@ export class UnknownTokenError extends Error {
   }
 }
 
-const ANY_TOKEN = new RegExp(PLACEHOLDER_RE.source);
-
-/* Whether any string under `value` holds a token. No database read. */
-export function hasTokens(value: unknown): boolean {
-  if (typeof value === "string") return ANY_TOKEN.test(value);
-  if (Array.isArray(value)) return value.some(hasTokens);
-  if (value !== null && typeof value === "object")
-    return Object.entries(value).some(([key, item]) => hasTokens(key) || hasTokens(item));
-  return false;
-}
+/* The tokens anywhere under a tool's input, property names included. No database read. */
+export const tokensIn = (input: unknown) =>
+  new Set(JSON.stringify(input ?? null).match(PLACEHOLDER_RE));
 
 const KIND_NAMES: Record<IdKind, string> = {
   SSN: "an SSN",
@@ -97,16 +90,6 @@ function saidByNumber(entries: VaultEntry[]): Map<string, IdKind[]> {
   return said;
 }
 
-function tokensIn(value: unknown, found = new Set<string>()): Set<string> {
-  if (typeof value === "string")
-    for (const [token] of value.matchAll(PLACEHOLDER_RE)) found.add(token);
-  else if (Array.isArray(value)) for (const item of value) tokensIn(item, found);
-  else if (value !== null && typeof value === "object") {
-    for (const [key, item] of Object.entries(value)) tokensIn(item, tokensIn(key, found));
-  }
-  return found;
-}
-
 /*
  * Resolves each token under `input` from this filing's vault, to the text it
  * replaced, in plain digits and dashes if it was typed with look-alikes. The
@@ -115,9 +98,9 @@ function tokensIn(value: unknown, found = new Set<string>()): Set<string> {
  * - alone in an ID field, with or without a period or a quote around it, the
  *   token becomes the number alone; in a routing-number field, its nine digits,
  *   because the return needs exactly nine;
- * - as a fact's value, a token for an amount that was taken for an account
- *   number becomes a number, as the model would have written it. As text the
- *   return would not count it.
+ * - in a fact's value, a token for an amount that was taken for an account
+ *   number becomes a number (factAmounts), as the model would have written it.
+ *   As text the return would not count it.
  *
  * `redacting` is whether REDACT_IDS is on. Off, a token the vault knows still
  * resolves (the thread may date from a time it was on), and other text of that
@@ -137,7 +120,7 @@ export async function resolveDeep<T>(
   if (!redacting && unknown.length === tokens.size) return { value: input, used: [] };
   const said = saidByNumber(entries);
   const used = new Map<string, Substitution>();
-  const value = await mapStrings(input, (text, field, name) => {
+  const value = await mapStrings(factAmounts(input, byToken), (text, field) => {
     const expected = fieldKind(labelFromKey(field));
     let rest = text;
     const resolved = text.replace(PLACEHOLDER_RE, (token) => {
@@ -146,7 +129,7 @@ export async function resolveDeep<T>(
       const called = said.get(compact(entry.value)) ?? [];
       if (!numberFitsField(field, entry.value, called)) throw new Error(wrongField(field, called));
       rest = rest.replace(token, "");
-      const plain = normalizeSeparators(entry.value);
+      const plain = plainNumber(entry.value);
       const nine = expected === "RTN" && !/[a-z0-9]/i.test(text.replace(token, ""));
       const real = nine ? plain.replace(/\D/g, "") : plain;
       used.set(`${token} ${real}`, { token, value: real });
@@ -154,20 +137,34 @@ export async function resolveDeep<T>(
     });
     const miscopied = /[[\]]/.test(rest) || (rest === text && KIND_WORD_ALONE.test(text));
     if (expected && miscopied) throw new Error(notAToken(field));
-    const only = tokenAlone(text);
-    if (!only || !byToken.has(only)) return resolved;
-    if (expected) return resolved.replace(/^[^a-z0-9*]+|[^a-z0-9*]+$/gi, "");
-    const amount = name === "value" && only.startsWith("[ACCT-") && /^[1-9]\d{3,6}$/.test(resolved);
-    return amount ? Number(resolved) : resolved;
+    const alone = expected && resolved !== text && !/[a-z0-9]/i.test(rest);
+    return alone ? resolved.replace(/^[^a-z0-9*]+|[^a-z0-9*]+$/gi, "") : resolved;
   });
   return { value: value as T, used: [...used.values()] };
 }
 
-/* The one token a text holds, if there is nothing else in it but punctuation. */
-function tokenAlone(text: string): string | undefined {
-  const [token, ...more] = text.match(PLACEHOLDER_RE) ?? [];
-  if (!token || more.length > 0) return undefined;
-  return /[a-z0-9]/i.test(text.replace(token, "")) ? undefined : token;
+/*
+ * The facts under a tool's input with each account token that stands alone
+ * where no ID belongs, and is short enough to be an amount, as that number.
+ */
+function factAmounts<T>(input: T, byToken: Map<string, VaultEntry>, field?: string): T {
+  const each = (value: unknown, name?: string) => factAmounts(value, byToken, name);
+  let value: unknown = input;
+  if (typeof input === "string") {
+    const entry =
+      field === undefined || fieldKind(labelFromKey(field)) ? undefined : byToken.get(input);
+    if (entry?.kind === "ACCT" && /^[1-9]\d{3,6}$/.test(entry.value)) value = Number(entry.value);
+  } else if (Array.isArray(input)) {
+    value = input.map((item) => each(item, field));
+  } else if (input !== null && typeof input === "object") {
+    const row = input as Record<string, unknown>;
+    const isFact = field === undefined && typeof row.key === "string" && "value" in row;
+    const under = (key: string) => (isFact && key === "value" ? String(row.key) : field && key);
+    value = Object.fromEntries(
+      Object.entries(row).map(([key, item]) => [key, each(item, under(key))]),
+    );
+  }
+  return value as T;
 }
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

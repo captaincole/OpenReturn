@@ -4,11 +4,13 @@ import {
   accountsNamedAfter,
   labeledValues,
   repliedAccounts,
+  sureAccounts,
 } from "./idAccounts";
 import {
   addressBefore,
   attached,
   bankNamedAfter,
+  type Evidence,
   evidenceBefore,
   hashBefore,
   type Hit,
@@ -18,7 +20,9 @@ import {
   labelHits,
   negativeBefore,
   otherFieldBefore,
+  saidAfter,
   shapeAttached,
+  stateBefore,
   type TaxClass,
   taxNamedAfter,
 } from "./idEvidence";
@@ -33,12 +37,10 @@ import {
   type Reading,
   ssaShapeValid,
   ssnFamilyKind,
-  type Value,
   writtenAsAmount,
 } from "./idText";
 export { isIdField, labelFromKey } from "./idFields";
 export { findKnownValues } from "./idKnown";
-export { abaChecksumValid, normalizeSeparators, ssnFamilyKind } from "./idText";
 
 /*
  * Finds ID numbers in text: SSNs, ITINs, ATINs, EINs, other TINs, bank routing
@@ -46,17 +48,16 @@ export { abaChecksumValid, normalizeSeparators, ssnFamilyKind } from "./idText";
  * Pure: the vault (db/idVault.ts) turns each match into a token, keyed by the
  * number exactly as it was written.
  *
- * The order of decisions is the one in an earlier redaction tool:
+ * The order of decisions is that of an earlier redaction tool for tax forms:
  *
  * 1. A written ID shape is trusted wherever it stands: 666-12-3456 (also with
  *    dots, slashes, underscores or single spaces) and 12-3456789. Only a label
  *    right before it that says it is something else ("Order #", "TXN-") skips
  *    it, and only when no tax-ID label is near.
  * 2. For nine bare digits, a tax label of their own decides the kind, whatever
- *    else surrounds them. An SSN or EIN grouping with odd spacing counts only
- *    with such a label, and nine digits in any other grouping ("666 123 456",
- *    "66612-3456") only when the label introduces them: near a label and no
- *    more, they are a row of amounts or a ZIP+4.
+ *    else surrounds them. Nine digits in an odd grouping ("666 123 456") count
+ *    only with such a label, and a grouping that two amounts or a ZIP+4 also
+ *    have ("85000 9000") only when the label introduces them.
  * 3. Only nine bare digits with no label and no word such as "spouse" near can
  *    be something else: an amount, a ZIP+4 in an address, a phone or box
  *    number, a reference.
@@ -85,6 +86,11 @@ export interface IdMatch {
    * its digits fit (the vault decides that).
    */
   explicit: boolean;
+  /*
+   * A second kind it was called: an account number written like an SSN is both,
+   * so that neither field refuses it.
+   */
+  also?: IdKind;
 }
 
 type Shape = "ssn" | "ein" | "nine" | "loose";
@@ -145,12 +151,18 @@ function nineDigitCandidates({ src, from, runs }: Reading): Candidate[] {
 interface Scene {
   reading: Reading;
   hits: Hit[];
-  /* The account numbers of a reply to a question that asks for one. */
-  replies: Value[];
+  /* Where the account numbers start in a reply to a question that asks for one. */
+  replies: Set<number>;
+  /* That question also asks for a routing number. */
+  asksRouting: boolean;
 }
 
-type Id = Pick<IdMatch, "kind" | "explicit">;
-const said = (kind: IdKind): Id => ({ kind, explicit: true });
+type Id = Pick<IdMatch, "kind" | "explicit" | "also">;
+const said = (kind: IdKind, also?: IdKind): Id => ({
+  kind,
+  explicit: true,
+  ...(also && also !== kind ? { also } : {}),
+});
 
 /* What a tax label makes of nine digits: an EIN, a TIN, or the SSN family their digits belong to. */
 function byLabel(label: TaxClass, digits: string, pair: boolean): Id | undefined {
@@ -178,7 +190,8 @@ interface Seen {
  * what surrounds them; otherwise taken for an SSN, or a routing number if only
  * that checksum fits.
  */
-function bareNine(src: string, candidate: Candidate, replies: Value[], seen: Seen): Id | undefined {
+function bareNine(candidate: Candidate, scene: Scene, seen: Seen): Id | undefined {
+  const { src } = scene.reading;
   const { start, end, digits } = candidate;
   const { own, bank } = seen;
   const ssa = ssaShapeValid(digits);
@@ -186,8 +199,11 @@ function bareNine(src: string, candidate: Candidate, replies: Value[], seen: See
   if ((own === "rtn" || bank === "routing") && (aba || !ssa)) return said("RTN");
   /* "Direct deposit to 011000015 4455667788": the first of the pair is the routing number. */
   if (own === "acct" && aba && accountAfterRouting(src, end)) return said("RTN");
-  const asked = replies.some((reply) => reply.start === start && reply.end === end);
-  if (own === "acct" || bank === "account" || asked) return said("ACCT");
+  if (own === "acct" || bank === "account") return said("ACCT");
+  /* "4455667788, 021000021" for "your account and routing numbers": the checksum tells them apart. */
+  if (scene.replies.has(start)) {
+    return aba && scene.asksRouting ? said("RTN", "ACCT") : said("ACCT");
+  }
   if (seen.labeledId) return said("ID");
   if (!own && !seen.named) {
     if (writtenAsAmount(src, start, end)) return undefined;
@@ -203,52 +219,75 @@ function bareNine(src: string, candidate: Candidate, replies: Value[], seen: See
   return aba ? { kind: "RTN", explicit: false } : undefined;
 }
 
-function classify(candidate: Candidate, { reading, hits, replies }: Scene): Id | undefined {
+/*
+ * What the label that names a written shape makes of it. An account number can
+ * be written 3-2-4 or 2-7, and an EIN 3-2-4. A bank label counts unless a tax
+ * label is near; a tax label only if this number is the one it introduces.
+ */
+function calledByLabel(candidate: Candidate, scene: Scene, evidence: Evidence): Id | undefined {
+  const { reading, replies } = scene;
+  const { start, end, digits, grouping } = candidate;
+  const { own, tax } = evidence;
+  const introduced = !!own && start >= reading.from && own.start >= reading.from;
+  const direct = introduced && introduces(reading, own, start);
+  const bank = tax ? undefined : bankNamedAfter(reading.src, end);
+  const routing = bank === "routing" || (!tax && own?.cls === "rtn" && direct);
+  if (routing && abaChecksumValid(digits)) return said("RTN");
+  if (own?.cls === "acct" && (own.numbered || !tax)) return said("ACCT");
+  if (bank === "account" || (!tax && replies.has(start))) return said("ACCT");
+  if (own?.cls === "id" && !tax) return said("ID");
+  const named = direct && !own.shared && isTax(own.cls) && own.cls !== "tin";
+  return named ? byLabel(own.cls as TaxClass, digits, grouping === "2-7") : undefined;
+}
+
+/*
+ * Groupings that are nine digits with a separator missing or misplaced, and not
+ * two amounts. "66612-3456" is one too, where it is no ZIP+4.
+ */
+const ODD_SSN = new Set(["3-3-3", "3-6", "6-3"]);
+
+function classify(candidate: Candidate, scene: Scene): Id | undefined {
+  const { reading, hits } = scene;
   const { src } = reading;
-  const { start, end, digits, shape } = candidate;
+  const { start, end, digits, shape, grouping } = candidate;
   const evidence = evidenceBefore(reading, hits, candidate.first);
   const own = evidence.own?.cls;
   const after = taxNamedAfter(src, end);
   const named = evidence.tax || !!after || filenameAt(src, end);
   const positive = named || evidence.positive;
-  const labeledId = own === "id" && !evidence.tax && !after;
   const label = isTax(own) ? own : after;
-  const labeled = label && byLabel(label, digits, candidate.grouping === "2-7");
-  const bank = bankNamedAfter(src, end);
-  const introduced = !!evidence.own && introduces(reading, evidence.own, start);
+  const labeled = label && byLabel(label, digits, grouping === "2-7");
 
   if (shape === "ssn" || shape === "ein") {
-    /*
-     * A number of another kind can have this form: an account number, or an EIN
-     * typed 3-2-4. The label that names this very number says what it is; a
-     * bank label only if no tax label is near.
-     */
-    if (!evidence.tax && !after) {
-      const routing = bank === "routing" || (own === "rtn" && introduced);
-      if (routing && abaChecksumValid(digits)) return said("RTN");
-      const asked = replies.some((reply) => reply.start === start && reply.end === end);
-      if (own === "acct" || bank === "account" || asked) return said("ACCT");
-    }
-    if (own === "acct" && evidence.own?.numbered) return said("ACCT");
-    if (shape === "ssn" && !ssaShapeValid(digits)) return undefined;
-    if (labeledId) return said("ID");
+    const ssa = ssaShapeValid(digits);
+    const form = shape === "ein" ? "EIN" : ssa ? ssnFamilyKind(digits) : undefined;
+    const called = after ? undefined : calledByLabel(candidate, scene, evidence);
+    if (called) return said(called.kind, form);
+    if (!form) return undefined;
     /* A word such as "recipient" somewhere before does not make a policy number's middle an SSN. */
     if (!named && shapeAttached(src, start, end)) return undefined;
     if (!positive && negativeBefore(src, start)) return undefined;
-    if (labeled && introduced && own !== "tin") return labeled;
-    return said(shape === "ssn" ? ssnFamilyKind(digits) : "EIN");
+    return said(form);
   }
+  const bank = bankNamedAfter(src, end);
   if (shape === "loose") {
-    const usual = candidate.grouping === "3-2-4" || candidate.grouping === "2-7";
-    if (!usual && !introduced && !after && !bank) return undefined;
+    const usual = grouping === "3-2-4" || grouping === "2-7";
+    const zipLike = grouping === "5-4" && src[end - 5] === "-";
+    const odd = ODD_SSN.has(grouping) || (zipLike && !stateBefore(src, start));
+    const person = !!label && label !== "ein" && odd;
+    const introduced = !!evidence.own && introduces(reading, evidence.own, start);
+    if (!usual && !person && !introduced && !saidAfter(src, end) && !bank) return undefined;
     /* A tax label, or a routing label and the checksum. */
     const routing = (own === "rtn" || bank === "routing") && abaChecksumValid(digits);
     return labeled || (routing ? said("RTN") : undefined);
   }
   const glued = evidence.own?.end === start;
   if ((isLetter(src[start - 1]) && !glued) || isLetter(src[end])) return undefined;
+  /* "SSN and EIN: 666123456, …": covered, but which of the two it is was not said. */
+  if (labeled && evidence.own?.shared && !after) return { ...labeled, explicit: false };
+  const labeledId = own === "id" && !evidence.tax && !after;
   const seen = { own, bank, named: !!label, positive, labeledId };
-  return labeled || bareNine(src, candidate, replies, seen);
+  return labeled || bareNine(candidate, scene, seen);
 }
 
 /* The IDs in a reading that the vault does not need to know already, in no particular order. */
@@ -256,25 +295,35 @@ function freshIds(reading: Reading, context: string): Found[] {
   const { src, from } = reading;
   const claims = new Claims(src.length);
   const found = structuredIds(reading, context, claims);
-  const add = (kind: IdKind, { start, end }: { start: number; end: number }, explicit = true) => {
-    if (start >= from && claims.take(start, end)) found.push({ kind, start, end, explicit });
+  const add = ({ kind, explicit, also }: Id, { start, end }: { start: number; end: number }) => {
+    if (start >= from && claims.take(start, end)) found.push({ kind, start, end, explicit, also });
   };
   const hits = labelHits(reading, context);
-  for (const value of labeledValues(reading, hits)) add(value.kind, value);
+  for (const value of labeledValues(reading, hits)) add(said(value.kind), value);
   const replies = repliedAccounts(reading, context);
-  const scene: Scene = { reading, hits, replies };
+  const scene: Scene = {
+    reading,
+    hits,
+    replies: new Set(replies.map(({ start }) => start)),
+    asksRouting: /\brouting\b/i.test(context),
+  };
   const candidates = nineDigitCandidates(reading);
   for (const tier of TIERS) {
     for (const candidate of candidates) {
       if (!tier.includes(candidate.shape) || !claims.free(candidate.start, candidate.end)) continue;
       const id = classify(candidate, scene);
       if (!id) continue;
-      add(id.kind, candidate, id.explicit);
+      add(id, candidate);
       const account = id.kind === "RTN" && accountAfterRouting(src, candidate.end);
-      if (account) add("ACCT", account, id.explicit);
+      if (account) add({ kind: "ACCT", explicit: id.explicit }, account);
     }
   }
-  for (const account of [...replies, ...accountsNamedAfter(reading)]) add("ACCT", account);
+  const accounts = [
+    ...replies,
+    ...accountsNamedAfter(reading),
+    ...sureAccounts(reading, hits, context),
+  ];
+  for (const account of accounts) add(said("ACCT"), account);
   return found;
 }
 
@@ -284,7 +333,7 @@ const hasDigit = (text: string) => /[\d\uFF10-\uFF19]/.test(text);
 /* Fresh matches and known spans as one list in text order; overlapping ones become one span. */
 function merged(text: string, reading: Reading, fresh: Found[], known: Span[]): IdMatch[] {
   const all = [
-    ...known.map((span) => ({ ...span, explicit: false, known: true })),
+    ...known.map((span) => ({ ...span, explicit: false, also: undefined, known: true })),
     ...fresh.map((id) => ({ ...id, known: false })),
   ].sort((left, right) => left.start - right.start || right.end - left.end);
   const groups: Array<Found & { known: boolean }> = [];
@@ -298,10 +347,11 @@ function merged(text: string, reading: Reading, fresh: Found[], known: Span[]): 
     /* A kind that was said beats the kind the vault kept; that one beats a guess. */
     if (item.explicit || (item.known && !last.explicit)) last.kind = item.kind;
     last.explicit ||= item.explicit;
+    last.also ??= item.also;
   }
-  return groups.map(({ kind, explicit, ...at }) => {
+  return groups.map(({ kind, explicit, also, ...at }) => {
     const { start, end } = reading.span(at.start, at.end);
-    return { kind, start, end, value: text.slice(start, end), explicit };
+    return { kind, start, end, value: text.slice(start, end), explicit, also };
   });
 }
 

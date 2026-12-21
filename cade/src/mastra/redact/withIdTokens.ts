@@ -1,7 +1,7 @@
 import { createTokenizer } from "../db/idVault";
 import { redactIds } from "../models";
 import { requireUserContext } from "../tools/core/userContext";
-import { hasTokens, putBack, putBackText, resolveDeep } from "./idResolve";
+import { putBack, putBackText, resolveDeep, tokensIn } from "./idResolve";
 
 /*
  * The tool side of REDACT_IDS. The model only ever has tokens ([SSN-1]), so before
@@ -44,7 +44,7 @@ export function withIdTokens<T extends Executable>(tool: T): T {
     context?: unknown,
   ) => {
     const redact = redactIds();
-    if (!redact && !hasTokens(input)) return execute.call(tool, input, context);
+    if (!redact && tokensIn(input).size === 0) return execute.call(tool, input, context);
     const { scope } = await requireUserContext(context as Parameters<typeof requireUserContext>[0]);
     const { value, used } = await resolveDeep(scope, input, redact);
     if (!redact) return execute.call(tool, value, context);

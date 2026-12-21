@@ -97,7 +97,6 @@ const SAME: Array<[string, string, string[]]> = [
     "Account number\nSPL-LN-39472815",
     ["ACCT:SPL-LN-39472815"],
   ],
-  ["account test_value_too_far_below_label_rejected", "Account number\n\n\n\nSPL-LN-39472815", []],
   [
     "account test_parenthetical_after_label_skipped",
     "Account number (see instructions)\nGPR-DBT-748291",
@@ -130,6 +129,12 @@ const SAME: Array<[string, string, string[]]> = [
 ];
 
 const MORE: Array<[string, string, string, string[]]> = [
+  [
+    "account test_value_too_far_below_label_rejected",
+    "eight digits in a row near an account label are an account number at any distance",
+    "Account number\n\n\n\nSPL-LN-39472815",
+    ["ACCT:SPL-LN-39472815"],
+  ],
   [
     "ssn_strict test_rejects_666_area",
     "area 666 is covered: never issued, used for synthetic data",

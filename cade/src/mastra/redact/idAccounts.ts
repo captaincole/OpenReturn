@@ -1,7 +1,18 @@
-import { bankNamedAfter, fieldLike, type Hit, valueAfter } from "./idEvidence";
-import { accountQuestion } from "./idQuestion";
 import {
+  bankNamedAfter,
+  fieldLike,
+  type Hit,
+  negativeBefore,
+  otherFieldBefore,
+  valueAfter,
+  within,
+} from "./idEvidence";
+import { MONEY_WORDS } from "./idLabels";
+import { aboutBank, asksForAccount } from "./idQuestion";
+import {
+  dateLike,
   type Reading,
+  type Run,
   TOKEN_CHAR,
   TOKEN_NAME,
   type Value,
@@ -11,14 +22,19 @@ import {
 
 /*
  * Bank account numbers and labeled identifiers (control number, policy number,
- * NMLS…). Neither has a shape of its own, so the label decides: the value right
- * after it, if it is plausible as a number and not an amount, a date or a form.
+ * NMLS…). Neither has a shape of its own, so its length and its label decide.
  *
- * Plausibility follows an earlier redaction tool: at most 22 characters;
- * after a bare "account", "checking" or "savings" six digits or more, because
- * people write amounts there ("IRA account 7000", "savings 25000"); four with
- * a number word or a routing number beside it ("account #00456"); never one to
- * three digits.
+ * Eight digits in a row are not an amount by chance: near any bank word, or in
+ * the reply to a message about a bank account, they are an account number,
+ * whatever the sentence is like (sureAccounts).
+ *
+ * A shorter one could be an amount, so the rules for it are narrow: right after
+ * its label, named by the phrase after it, or in answer to a question that asks
+ * for it. After a bare "account", "checking" or "savings" it has six digits or
+ * more and is no round thousand, because people write amounts there ("IRA
+ * account 7000", "savings 250000"); with a number word or a routing number
+ * beside it, four ("account #00456"); never one to three. At most 22
+ * characters. These lengths are those of an earlier redaction tool.
  */
 
 const MAX_LENGTH = 22;
@@ -56,7 +72,10 @@ function numberLike(raw: string): boolean {
 function accountLike(raw: string, numbered: boolean): boolean {
   if (!numberLike(raw)) return false;
   const digits = digitCount(raw);
-  return /[a-z]/i.test(raw) ? digits >= 3 : digits >= (numbered ? 4 : 6);
+  if (/[a-z]/i.test(raw)) return digits >= 3;
+  /* An amount has no zero in front. */
+  if (numbered || raw.startsWith("0")) return digits >= 4;
+  return digits >= 6 && !(digits < SURE_ACCOUNT_DIGITS && raw.endsWith("000"));
 }
 
 /* A labeled identifier: 6 to 22 characters with at least four digits. */
@@ -140,6 +159,15 @@ export function accountAfterRouting(src: string, end: number): Value | undefined
   return introduced && accountLike(introduced.raw, false) ? introduced : undefined;
 }
 
+/* The whole word that ends with this run of digits: "CHK-0045-9981". */
+function wordEndingWith(src: string, from: number, { start, end }: Run): Value | undefined {
+  let first = start;
+  while (first > from && end - first <= MAX_LENGTH + 8 && /[a-z0-9-]/i.test(src[first - 1])) {
+    first -= 1;
+  }
+  return valueAt(src, first);
+}
+
 /*
  * A number named by the phrase after it: "4455667788 is my checking account",
  * "CHK-0045-9981 (account number)". Six digits or more, or an identifier with
@@ -147,14 +175,11 @@ export function accountAfterRouting(src: string, end: number): Value | undefined
  */
 export function accountsNamedAfter({ src, from, runs }: Reading): Value[] {
   const found: Value[] = [];
-  for (const { end } of runs) {
+  for (const run of runs) {
+    const { end } = run;
     if (/[a-z0-9-]/i.test(src[end] ?? "") || bankNamedAfter(src, end) !== "account") continue;
-    let start = end;
-    while (start > from && end - start <= MAX_LENGTH + 8 && /[a-z0-9-]/i.test(src[start - 1])) {
-      start -= 1;
-    }
-    const value = valueAt(src, start);
-    if (value?.end !== end || writtenAsAmount(src, start, end)) continue;
+    const value = wordEndingWith(src, from, run);
+    if (value?.end !== end || writtenAsAmount(src, value.start, end)) continue;
     const { raw } = value;
     if (/[a-z]/i.test(raw) ? identifierLike(raw) : numberLike(raw) && digitCount(raw) >= 6) {
       found.push(value);
@@ -163,37 +188,85 @@ export function accountsNamedAfter({ src, from, runs }: Reading): Value[] {
   return found;
 }
 
+/* Right before a number that could be an amount, one of these says it is: "box 1 wages 250000", "line 9981". */
+const AMOUNT_BEFORE = new RegExp(
+  `\\b(?:${MONEY_WORDS.join("|")}|made|got|spent|withholding|withheld|form|line|box(?: \\d+[a-z]?)?)\\)?\\s*(?:is|of|was|were|:|=)?\\s*$`,
+  "i",
+);
+const AMOUNT_AFTER = /^\s*(?:in|on)\s+(?:box|line|wages)\b/i;
+export const amountByWords = (before: string, after = "") =>
+  AMOUNT_BEFORE.test(before) || AMOUNT_AFTER.test(after);
+
+/* A bank word right after a number: "4455667788 savings", "4455667788 - Chase checking". */
+const BANK_WORD_AFTER = /^[^\S\n]*[,;:(-]?[^\S\n]*(?:[a-z]+ )?(?:checking|savings|account|acct)\b/i;
+
+/*
+ * The numbers that are long enough to be sure, with a bank word near. Nine
+ * digits are left to the nine-digit rules, which cover them anyway.
+ */
+export function sureAccounts(reading: Reading, hits: Hit[], context: string): Value[] {
+  const { src, from, runs } = reading;
+  const replied = !fieldLike(context) && aboutBank(context);
+  /* A field's name is read by idFields.ts, a question by the message it stands in. */
+  const banks = hits.filter(({ cls, start }) => start >= from && (cls === "acct" || cls === "rtn"));
+  if (!replied && banks.length === 0 && !aboutBank(src)) return [];
+  const found: Value[] = [];
+  let next = 0;
+  for (const run of runs) {
+    const { start, end } = run;
+    while (next < banks.length && banks[next].end <= start) next += 1;
+    const length = end - start;
+    if (run.token || start < from || length < SURE_ACCOUNT_DIGITS || length === 9) continue;
+    if (length > MAX_LENGTH || dateLike(src.slice(start, end))) continue;
+    const near = next > 0 && within(src, banks[next - 1].start, start);
+    if (!replied && !near && !BANK_WORD_AFTER.test(src.slice(end, end + 30))) continue;
+    const before = src.slice(Math.max(0, start - 48), start);
+    if (writtenAsAmount(src, start, end) || amountByWords(before)) continue;
+    if (otherFieldBefore(before) || negativeBefore(src, start)) continue;
+    /* Whole, with the letters or the suffix it is written with ("CHK-44556677", "44556677-01"). */
+    const value = wordEndingWith(src, from, run);
+    found.push(
+      value && value.end >= end && numberLike(value.raw)
+        ? value
+        : { start, end, raw: src.slice(start, end) },
+    );
+  }
+  return found;
+}
+
 /* The whole reply is the number ("87654321", "It's B-0721"): four digits are enough. */
 const BARE_REPLY =
   /^(\s*(?:(?:it['’]?s|ok(?:ay)?|sure|yes|yep|yeah)[,:.]?\s+)?#?)([a-z0-9]+(?:-[a-z0-9]+)*|\d{2,6}(?: \d{2,6}){1,4})[.!]?\s*$/i;
+/* "1234 5678 9012" is one number in groups, "85000 9000" two amounts. */
+function oneNumber(raw: string): boolean {
+  const lengths = raw.split(" ").map((group) => group.length);
+  const [first] = lengths;
+  return lengths.slice(0, lengths.length > 2 ? -1 : undefined).every((each) => each === first);
+}
 /* In a longer reply, where the number that answers stands: first on a line, or after "is", "it's" or punctuation. */
 const ANSWERS = /(?:^|[.!?,;:]|(?<![a-z])(?:is|it['’]?s))[^\S\n]*#?/gim;
 
 /*
- * The account numbers a reply gives, as spans of `src` (the reply starts at
- * `from`). To a question that asks for one ("What's your account number?") a
- * bare "00456" is one. To a question that only mentions an account ("Is account
- * number [ACCT-1] correct?") an amount is as likely, so only a number too long
- * to be one counts. "What were the dividends from your Schwab account?" asks
- * for an amount, so "1250" stays.
+ * The account numbers a reply gives to a question that asks for one, as spans
+ * of `src` (the reply starts at `from`): there a bare "00456" is one. "What
+ * were the dividends from your Schwab account?" asks for an amount, so "1250"
+ * stays. The numbers long enough to be sure are found without the question.
  */
 export function repliedAccounts({ src, from }: Reading, context: string): Value[] {
   /* A field's name is no question: idFields.ts reads the value of an account field. */
-  const question = fieldLike(context) ? undefined : accountQuestion(context);
-  if (!question) return [];
-  const longEnough = (raw: string) => question === "asks" || digitCount(raw) >= SURE_ACCOUNT_DIGITS;
+  if (fieldLike(context) || !asksForAccount(context)) return [];
   const reply = src.slice(from);
   const bare = BARE_REPLY.exec(reply);
   if (bare) {
     const [, lead, raw] = bare;
     const start = from + lead.length;
-    const given = numberLike(raw) && digitCount(raw) >= 4 && longEnough(raw);
+    const given = numberLike(raw) && digitCount(raw) >= 4 && oneNumber(raw);
     return given ? [{ start, end: start + raw.length, raw }] : [];
   }
   const found: Value[] = [];
   for (const lead of reply.matchAll(ANSWERS)) {
     const value = valueAt(src, from + lead.index + lead[0].length);
-    if (value && accountLike(value.raw, false) && longEnough(value.raw)) found.push(value);
+    if (value && accountLike(value.raw, false) && oneNumber(value.raw)) found.push(value);
   }
   return found;
 }

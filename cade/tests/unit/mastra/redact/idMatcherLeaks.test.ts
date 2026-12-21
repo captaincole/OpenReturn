@@ -60,7 +60,13 @@ describe("an ID between slashes, periods or long dashes", () => {
     [`Smith.${SSN}`, [SSN]],
     [`${SSN}-Jane`, [SSN]],
     [`${SSN}-1980-01-02`, [SSN]],
+    [`Jane ${SSN}\u201401/02/1980`, [SSN]],
+    [`Jane ${SSN}\u20145 kids`, [SSN]],
+    [`${EIN}\u201485 employees`, [EIN]],
+    [`In this order: ${SSN}, ${SPOUSE}`, [SSN, SPOUSE]],
     [`spouse-${SSN}`, [SSN]],
+    [`${SSN9}-Jane`, [SSN9]],
+    [`SSN 666\u00AD-12-3456`, [SSN]],
     [`ssn-${SSN}`, [SSN]],
   ])("%j", (text, ids) => {
     expect(leaked(mask(text), ...ids)).toEqual([]);
@@ -157,6 +163,14 @@ describe("less common spellings of a tax ID", () => {
     ["ssn_666-12-3456", SSN],
     ["SSN _666-12-3456_", SSN],
     ["SSN: 666-12-3456a", SSN],
+    ["Social security number (SSN) 666 123 456", SSN],
+    ["SSN for Jane Doe 666 123456", SSN],
+    ["**SSN:** 666 123 456", SSN],
+    ["Taxpayer SSN | 666 123 456", SSN],
+    ["SSNs: 666 123 456", SSN],
+    ["SSN for Jane Doe 66612-3456", SSN],
+    ["666 123 456 is my SSN", SSN],
+    ["666 123 456 (SSN)", SSN],
     ["EIN: 12 3456789", EIN],
     ["EIN 12.3456789", EIN],
     ["EIN123456789", EIN],
@@ -259,6 +273,9 @@ describe("a labeled account number longer than 17 characters", () => {
       "Account number (see instructions)\n[ACCT-1]",
     ],
     ["Account number: 123456789012345678", "Account number: [ACCT-1]"],
+    ["Account number 1234 5678 9012-", "Account number [ACCT-1]-"],
+    ["Account number 1234 5678 9012-Jane", "Account number [ACCT-1]-Jane"],
+    ["Account number 1234 5678 9012-01", "Account number [ACCT-1]"],
     ["Account number: 1234567890123456789012", "Account number: [ACCT-1]"],
   ])("%j is one whole token", (text, masked) => {
     expect(mask(text)).toBe(masked);

@@ -336,6 +336,7 @@ describe("what a field gets for a token", () => {
         { key: "income.other", value: "[ACCT-1]" },
         { key: "bank.reference", value: "[ACCT-2]" },
         { key: "refund.account_number", value: "[ACCT-1]" },
+        { key: "savings.ally", value: { balance: "[ACCT-1]", accountNumber: "[ACCT-1]" } },
       ],
       name: "[ACCT-1]",
     });
@@ -344,6 +345,7 @@ describe("what a field gets for a token", () => {
         { key: "income.other", value: 250000 },
         { key: "bank.reference", value: "4455667788" },
         { key: "refund.account_number", value: "250000" },
+        { key: "savings.ally", value: { balance: 250000, accountNumber: "250000" } },
       ],
       name: "250000",
     });

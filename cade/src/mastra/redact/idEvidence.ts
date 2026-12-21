@@ -27,6 +27,8 @@ export interface Hit {
   /* For an account or ID label: where its value would start, and whether a number word came with it. */
   valueAt: number;
   numbered: boolean;
+  /* The second of two labels in a row ("SSN and EIN: …"): the next number may be the first one's. */
+  shared: boolean;
 }
 
 /* Characters before a number that a label must stand within, counted with runs of white space as one. */
@@ -57,11 +59,11 @@ const LABEL_RE = new RegExp(
 );
 /*
  * Between a label and its value: a number word, a remark in brackets such as
- * the IRS's "(see instructions)", "is" or a colon, and up to three line breaks
- * (a form prints the value under its label).
+ * the IRS's "(see instructions)", "is" or a colon, quotes, bold or a table's
+ * bar, and up to three line breaks (a form prints the value under its label).
  */
 const CONNECT = new RegExp(
-  String.raw`(?:\.(?=\s))?[^\S\n]*(?:(${NUMBER_WORD})(?![a-z])\.?[^\S\n]*)?(?:\([^)\d\n]{0,30}\)[^\S\n]*)?(?:(?:is|was)(?![a-z])[^\S\n]*)?[:#=-]?[^\S\n]*(?:\n[^\S\n]*){0,3}`,
+  String.raw`(?:\.(?=\s))?[^\S\n]*(?:(${NUMBER_WORD})(?![a-z])\.?[^\S\n]*)?(?:\([^)\d\n]{0,30}\)[^\S\n]*)?(?:(?:is|was)(?![a-z])[^\S\n]*)?[*_"'|]{0,3}[:#=-]?[*_"'|(]{0,3}[^\S\n]*(?:\n[^\S\n]*){0,3}["'(#]?`,
   "iy",
 );
 /*
@@ -111,11 +113,13 @@ export function valueAfter(
 /*
  * Whether a label introduces the number at `start`: it stands right before it,
  * or leads to it in a few words. A label in the question a reply answers
- * introduces the reply's first number, unless the question went on to money.
+ * introduces the reply's first number, unless the sentence ended there ("I have
+ * the EIN. What are boxes 1 and 2?") or went on to money.
  */
 export function introduces({ src, from }: Reading, hit: Hit, start: number): boolean {
   if (hit.end <= from && from > 0) {
-    return !/\d/.test(src.slice(from, start)) && !OTHER_SUBJECT.test(src.slice(hit.end, from));
+    const rest = src.slice(hit.end, from);
+    return !/\d/.test(src.slice(from, start)) && !/[.?!]\s/.test(rest) && !OTHER_SUBJECT.test(rest);
   }
   return valueAfter(src, hit.end, false, (at) => at === start).at === start;
 }
@@ -128,6 +132,9 @@ const LEAD = new RegExp(`[^\\d\\n${TOKEN_CHAR}]*$`);
 
 export const isTax = (cls: LabelClass | undefined): cls is TaxClass =>
   cls === "ssn" || cls === "itin" || cls === "atin" || cls === "ein" || cls === "tin";
+
+/* What stands between two labels in a row. */
+const NEXT_LABEL = /^\s*(?:(?:and|&|[,/|])\s*)?(?:[a-z'\u2019]+\s+){0,3}$/i;
 
 /* A field name is lower-case words; a question from Cade has capitals and punctuation. */
 export const fieldLike = (context: string) => /^[a-z0-9 _\-[\]]*$/.test(context);
@@ -143,21 +150,28 @@ export function labelHits({ src, from }: Reading, context: string): Hit[] {
     if (!cls) continue;
     /* A form's "SSN or EIN" names no kind: it is a TIN, which fits a person and a business. */
     const last = hits.at(-1);
-    if (
-      isTax(cls) &&
-      isTax(last?.cls) &&
-      /^\s*(?:or\s*|\/\s*)$/i.test(src.slice(last?.end, start))
-    ) {
-      cls = "tin";
-    }
-    const hit: Hit = { cls, start, end, valueAt: -1, numbered: !!match[1] };
+    const between = src.slice(last?.end ?? start, Math.min(start, (last?.end ?? start) + 60));
+    const either = isTax(cls) && isTax(last?.cls) && /^\s*(?:or\s*|\/\s*)$/i.test(between);
+    if (either) cls = "tin";
+    const shared = !!last && last.cls !== "positive" && last.cls !== cls && !either;
+    const hit: Hit = {
+      cls,
+      start,
+      end,
+      valueAt: -1,
+      numbered: !!match[1],
+      shared: shared && last.end + between.length === start && NEXT_LABEL.test(between),
+    };
     if (cls === "acct" || cls === "id") {
       if (start < from && !prefixLabels) continue;
       const value = valueAfter(src, end, start < from);
       const routing = AFTER_ROUTING.exec(src.slice(Math.max(0, start - 24), start))?.[1];
       hit.numbered ||= value.numbered || (!!routing && abaChecksumValid(routing));
       /* "The interest from savings: 123456" is an amount unless the label says number. */
-      const lead = LEAD.exec(src.slice(Math.max(0, start - LINK_REACH), start))?.[0] ?? "";
+      const lead =
+        LEAD.exec(
+          src.slice(Math.max(0, from <= start ? from : 0, start - LINK_REACH), start),
+        )?.[0] ?? "";
       const money = cls === "acct" && !hit.numbered && OTHER_SUBJECT.test(lead);
       if (!money) hit.valueAt = value.at;
     }
@@ -166,7 +180,7 @@ export function labelHits({ src, from }: Reading, context: string): Hit[] {
   return hits;
 }
 
-const within = (src: string, from: number, to: number) =>
+export const within = (src: string, from: number, to: number) =>
   to - from <= WINDOW ||
   (to - from <= 6 * WINDOW && src.slice(from, to).replace(/\s+/g, " ").length <= WINDOW);
 
@@ -221,7 +235,7 @@ const wordAlternation = (words: readonly string[]) =>
   words
     .slice()
     .sort((left, right) => right.length - left.length)
-    .map((word) => `(?<![a-z0-9])${escapeRe(word)}`)
+    .map((word) => `(?<![a-z0-9]|(?:this|that)\\s)${escapeRe(word)}`)
     .join("|");
 
 /* A negative label right before the number: "Order #", "Ref:", "confirmation is", "check no.". */
@@ -246,10 +260,13 @@ export const otherFieldBefore = (before: string) => OTHER_FIELD.test(before);
  * and a state code. "OK, 666123456" and "ID 666123456" have no such form.
  */
 const ADDRESS_BEFORE = new RegExp(`[A-Za-z.]\\s*,\\s*(?:${STATE_CODES})\\s+$`);
+/* "Oakland CA 94606-1234" has none of that comma: a state code alone parts a dashed ZIP+4 from an SSN. */
+const STATE_BEFORE = new RegExp(`(?<![A-Za-z])(?:${STATE_CODES})\\s+$`);
+export const stateBefore = (src: string, start: number) =>
+  STATE_BEFORE.test(src.slice(Math.max(0, start - 6), start));
 export const addressBefore = (src: string, start: number) =>
   ADDRESS_BEFORE.test(src.slice(Math.max(0, start - 16), start));
 
-const isWordChar = (char: string | undefined) => !!char && /[A-Za-z0-9]/.test(char);
 /* The SSA's claim-number suffix: "666-47-3826-A", "…-B1", "…A". */
 const claimSuffix = (src: string, end: number) =>
   /^-?(?:[A-Z]{1,2}|[A-Z]\d)(?![A-Za-z0-9])/.test(src.slice(end, end + 4));
@@ -269,11 +286,12 @@ export const shapeAttached = (src: string, start: number, end: number) =>
 
 /* Nine bare digits are part of one next to any of these: "orders/123456789", "acme-123456789". */
 export function attached(src: string, start: number, end: number): boolean {
-  const before = src[start - 1];
-  if ((before === "-" || before === "/" || before === ".") && isWordChar(src[start - 2])) {
-    return true;
-  }
-  return src[end] === "-" && isWordChar(src[end + 1]) && !claimSuffix(src, end);
+  /* A slash after a number only parts the two: "4455667788/021000021". */
+  if (/[a-z0-9][-.]$|[a-z]\/$/i.test(src.slice(Math.max(0, start - 2), start))) return true;
+  /* "123456789-Jane" is a number and a name. */
+  const suffix = /^-[a-z0-9]/i.test(src.slice(end, end + 2));
+  const name = /^-[a-z]{2,}(?![a-z0-9])/i.test(src.slice(end, end + 40));
+  return suffix && !name && !claimSuffix(src, end);
 }
 
 /* "#123456789" with no label before the sign. "ID#…" and "SS #…" are labels. */
@@ -281,9 +299,14 @@ export const hashBefore = (src: string, start: number) =>
   src[start - 1] === "#" &&
   !/(?<![a-z])(?:id|ss)\s*#$/i.test(src.slice(Math.max(0, start - 6), start));
 
-/* A number can be named after it appears, as in "for the policy, ... is my SSN". */
+/* A number can be named after it appears ("… is my SSN"), but not by a label with its own number ("(EIN 84-…"). */
 const TAX_ID_AFTER =
-  /^[\s,:-]*(?:(?:is|was)\s+(?:(?:my|the|our|his|her)\s+)?|\(\s*)(ssn|social security|itin|atin|ein|tin|tax id)\b/i;
+  /^[\s,:-]*(?:(?:is|was)\s+(?:(?:my|the|our|his|her)\s+)?|\(\s*)(ssn|social security|itin|atin|ein|tin|tax id)\b(?![\s:#]*[\d\uE000])/i;
+/* The same as a statement, "… is my EIN." or "… (EIN)", not a word on where one stands: "(EIN on form)". */
+const SAYS_SO =
+  /^[^()]{0,3}(?:(?:is|was)\s|\()[^().,;!?\n]{0,30}?(?:ssn|security|[ia]tin|ein|tin|tax id)(?: number)?\s*(?:[).,;!?\n]|$)/i;
+export const saidAfter = (src: string, end: number) => SAYS_SO.test(src.slice(end, end + 48));
+
 export function taxNamedAfter(src: string, end: number): TaxClass | undefined {
   const word = TAX_ID_AFTER.exec(src.slice(end, end + 40))?.[1].toLowerCase();
   if (!word) return undefined;
