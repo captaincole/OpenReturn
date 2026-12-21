@@ -27,12 +27,13 @@ export const isFilePart = (part: { type?: unknown }) =>
   typeof part.type === "string" && FILE_PART.test(part.type);
 
 /*
- * A file written out as text: `data:<type>;base64,` and its bytes. Twelve base64
- * characters hold nine digits, so nothing shorter can hide an ID, and no
- * ordinary sentence has that prefix with a base64 run right after it.
+ * A file written out as text: `data:<type>;base64,` and its bytes, also wrapped
+ * into lines. Twelve base64 characters hold nine digits, so nothing shorter can
+ * hide an ID, and no ordinary sentence has that prefix with a base64 run right
+ * after it.
  */
 const DATA_URL =
-  /data:(?:[\w.+-]{1,64}\/[\w.+-]{1,64})?(?:;[\w.+-]{1,64}=[\w.+-]{1,64})*;base64,[A-Za-z0-9+/_=-]{12,}/gi;
+  /data:[^,\n]{0,200};base64,\s*[A-Za-z0-9+/_=\\-]{12,}(?:\s+[A-Za-z0-9+/_=\\-]{40,})*(?:\s+[A-Za-z0-9+/_\\-]*={1,2})?/gi;
 
 export const withholdDataUrls = (text: string) => text.replace(DATA_URL, ATTACHMENT_WITHHELD);
 

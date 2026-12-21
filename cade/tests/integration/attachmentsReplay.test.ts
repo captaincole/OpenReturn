@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   base64,
   callThenReply,
+  conversationOf,
   fileParts,
   reply,
   seed,
@@ -166,7 +167,7 @@ describe("a turn that calls a tool", () => {
         expect(prompt).not.toContain(held);
         expect(fileParts(prompt)).toEqual([]);
         expect(prompt).toContain("old upload");
-        expect(prompt).toContain(ATTACHMENT_WITHHELD);
+        expect(JSON.stringify(conversationOf(prompt))).toContain(ATTACHMENT_WITHHELD);
       }
     } finally {
       setScript(() => reply("Understood."));

@@ -3,6 +3,7 @@ import { registerApiRoute } from "@mastra/core/server";
 import { cade } from "../../agents/cade";
 import { deleteFilingBlobs } from "../../db/blobStore";
 import { deleteFilingCascade, getMembership } from "../../db/filings";
+import { redactIds } from "../../models";
 import { deductionsThreadId, mainThreadId } from "../../threads";
 
 /* The SQL cascade does not reach the blob files or the Mastra threads: this route deletes both. */
@@ -22,19 +23,25 @@ export const deleteFilingRoute = registerApiRoute("/app/filings/:filingId", {
     if (!ownership) return ctx.json({ error: "forbidden" }, 403);
     const taxYear = ownership.taxYear;
 
-    await deleteFilingBlobs(filingId);
-
-    await deleteFilingCascade(filingId);
-
-    /* Each thread on its own: a filing made before the deductions thread has only the first. */
+    /*
+     * The threads go first. With REDACT_IDS on, one that survived would still say
+     * [SSN-1] after the cascade emptied the vault, and the next filing would give
+     * that token to another number: then a failure here stops the deletion.
+     * Each thread on its own: a filing made before the deductions thread has only the first.
+     */
     const memory = await cade.getMemory().catch(() => undefined);
     for (const threadId of [
       mainThreadId(callerId, taxYear),
       deductionsThreadId(callerId, taxYear),
     ]) {
-      // Best-effort.
-      await memory?.deleteThread(threadId).catch(() => undefined);
+      await memory?.deleteThread(threadId).catch((error: unknown) => {
+        if (redactIds()) throw error;
+      });
     }
+
+    await deleteFilingBlobs(filingId);
+
+    await deleteFilingCascade(filingId);
 
     return ctx.json({ ok: true, filingId, taxYear });
   },

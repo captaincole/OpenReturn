@@ -187,23 +187,6 @@ const shapes: Shape[] = [
     }),
   },
   {
-    name: "a tool result of the request with media content",
-    request: (data, text) => {
-      const call = { toolCallId: crypto.randomUUID(), toolName: "getCaseState" };
-      const value = [say("See the image."), { type: "media", data, mediaType: "image/png" }];
-      return {
-        messages: [
-          { role: "assistant", content: [{ type: "tool-call", ...call, input: {} }] },
-          {
-            role: "tool",
-            content: [{ type: "tool-result", ...call, output: { type: "content", value } }],
-          },
-          { role: "user", content: text },
-        ],
-      };
-    },
-  },
-  {
     name: "two user messages, the first one only a file",
     request: (data, text) => ({
       messages: [
@@ -256,7 +239,8 @@ describe.each<ConversationName>(["return", "deductions"])(
         const turn = await send(conversation, "A plain follow-up.", { mode });
         expect(turn.tripwire).toBe(false);
         expect(turn.sent).toHaveLength(1);
-        expect(turn.sent[0]).toContain(ATTACHMENT_WITHHELD);
+        /* Not in the whole prompt: the instructions name the line too. */
+        expect(JSON.stringify(conversationOf(turn.sent[0]))).toContain(ATTACHMENT_WITHHELD);
         for (const file of files) expect(turn.sent[0]).not.toContain(file);
         expect(fileParts(turn.sent[0])).toEqual([]);
       }

@@ -2,12 +2,14 @@ import { RequestContext } from "@mastra/core/request-context";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import type { CadeRequestContext } from "../../src/mastra/server/requestContext";
 import { alexDecisions, alexFacts, fact, HOME_AMOUNTS, YEAR } from "./deductionsFixtures";
 
 /* The tools read and write a real app.db: a temp file, set before the db modules load. */
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-deductions-test-"));
+/* With it on, request-document-upload makes no card. */
+delete process.env.REDACT_IDS;
 process.env.APP_DB_PATH = path.join(dir, "app.db");
 process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 /* The closing decisions get the grounding review in the app; Canon is not part of this test. */
@@ -82,19 +84,6 @@ const upload = (documentType: string) => ({
   detail: "The return needs its amounts.",
 });
 
-/*
- * A card for a document Cade would read is made only with ID redaction off
- * (request-document-upload refuses with it on), whatever REDACT_IDS the suite runs under.
- */
-const requestCard = async (conversation: "return" | "deductions", documentType: string) => {
-  vi.stubEnv("REDACT_IDS", "0");
-  try {
-    return await call(requestDocumentUploadFor(conversation), upload(documentType));
-  } finally {
-    vi.unstubAllEnvs();
-  }
-};
-
 const no = (id: string) => ({ id, answer: false, sourceNote: "No, verbal, 2026-11-09" });
 
 const named = (name: string, taxpayerWords: string, outcome: string, more: object = {}) => ({
@@ -142,11 +131,11 @@ describe("the deductions tools, over one filing", () => {
   });
 
   it("a requested document records its conversation, and each conversation has one card", async () => {
-    const first = await requestCard("deductions", "1098");
+    const first = await call(requestDocumentUploadFor("deductions"), upload("1098"));
     expect(first.requested).toBe(true);
-    const repeat = await requestCard("deductions", "1098");
+    const repeat = await call(requestDocumentUploadFor("deductions"), upload("1098"));
     expect(repeat).toEqual({ id: first.id, requested: false });
-    expect((await requestCard("return", "1098")).requested).toBe(true);
+    expect((await call(requestDocumentUploadFor("return"), upload("1098"))).requested).toBe(true);
     expect(await cards()).toEqual(["deductions 1098 open", "return 1098 open"]);
 
     /* The document is in: its card closes in both conversations. */
@@ -301,8 +290,8 @@ describe("the deductions tools, over one filing", () => {
   it("close-deductions records both decisions when only California itemizes", async () => {
     await seedFacts([fact("charitable.cash", 250, "charitable")]);
     expect((await call(tools.getDeductions)).next.step).toBe("close");
-    await requestCard("deductions", "1098");
-    await requestCard("return", "W-2");
+    await call(requestDocumentUploadFor("deductions"), upload("1098"));
+    await call(requestDocumentUploadFor("return"), upload("W-2"));
 
     const result = await call(tools.closeDeductions);
     expect(result).toMatchObject({

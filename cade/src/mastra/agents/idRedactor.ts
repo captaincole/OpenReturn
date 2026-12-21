@@ -15,7 +15,7 @@ import {
 } from "../redact/attachments";
 import { replyContext } from "../redact/idQuestion";
 import { stopIfHeldIdsRemain } from "../redact/outboundCheck";
-import { requireProcessorUserContext } from "../tools/core/userContext";
+import { requireUserContext } from "../tools/core/userContext";
 
 /*
  * Keeps ID numbers and files away from the model while REDACT_IDS is on. It has
@@ -42,12 +42,13 @@ import { requireProcessorUserContext } from "../tools/core/userContext";
 type Part = Record<string, unknown> & { type?: string; providerOptions?: unknown };
 type Prompt = ProcessLLMRequestArgs["prompt"];
 
+/* The tools' own rule picks the filing, so a token is issued in the vault that resolves it. */
+const scopeOf = async (args: { requestContext?: unknown }) =>
+  (await requireUserContext(args as Parameters<typeof requireUserContext>[0])).scope;
+
 /* Files out, then IDs out: every string the hooks pass on goes through one of these. */
-async function tokenizerFor(
-  args: Parameters<typeof requireProcessorUserContext>[0],
-): Promise<Tokenizer> {
-  const { scope } = await requireProcessorUserContext(args);
-  const tokenizer = await createTokenizer(scope);
+async function tokenizerFor(args: { requestContext?: unknown }): Promise<Tokenizer> {
+  const tokenizer = await createTokenizer(await scopeOf(args));
   return {
     text: (text, context) => tokenizer.text(withholdDataUrls(text), context),
     deep: (value) => tokenizer.deep(withholdFiles(value) as typeof value),
@@ -64,10 +65,9 @@ async function tokenizeFields(part: Part, tokenizer: Tokenizer, fields: string[]
   for (const field of fields) {
     const value = part[field];
     if (value === undefined) continue;
-    const shown = value instanceof Error ? value.message : value;
     const replacement = await (MODEL_WROTE.has(field)
-      ? tokenizer.modelWrote(shown)
-      : tokenizer.deep(shown));
+      ? tokenizer.modelWrote(value)
+      : tokenizer.deep(value));
     if (replacement !== value) next = { ...next, [field]: replacement };
   }
   return next;
@@ -265,7 +265,7 @@ export class IdRedactor implements Processor {
       if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
     }
     /* Last, sharing nothing with the tokenizer: a number the vault holds stops the request. */
-    await stopIfHeldIdsRemain(prompt, (await requireProcessorUserContext(args)).scope);
+    await stopIfHeldIdsRemain(prompt, await scopeOf(args));
     return { prompt };
   }
 }

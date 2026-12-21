@@ -33,16 +33,3 @@ export async function requireUserContext(
     authEmail,
   };
 }
-
-/*
- * The same context for a processor (the ID redactor). It goes through
- * requireUserContext, so a number is tokenized into the vault of the filing
- * the tools write to, whatever rule picks that filing.
- */
-export function requireProcessorUserContext(args: {
-  requestContext?: RequestContext;
-}): Promise<UserContext> {
-  return requireUserContext({
-    requestContext: args.requestContext as RequestContext<CadeRequestContext> | undefined,
-  });
-}

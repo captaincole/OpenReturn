@@ -14,6 +14,7 @@ import {
   setAskTurnStage,
   type AskTurn,
 } from "../../db/askThreads";
+import { mapStrings } from "../../db/idVault";
 import { redactIds } from "../../models";
 import { maskIds } from "../../redact/idMatcher";
 
@@ -70,22 +71,13 @@ function askedOf(question: string, earlier: AskHistoryTurn[]) {
   return { input: { question: masked[masked.length - 1], history }, restore };
 }
 
-/* Every string under `value`: the answer, quotes, notes, the query log. */
-function mapStrings<T>(value: T, fn: (text: string) => string): T {
-  if (typeof value === "string") return fn(value) as T;
-  if (Array.isArray(value)) return value.map((item) => mapStrings(item, fn)) as T;
-  if (value === null || typeof value !== "object") return value;
-  return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, mapStrings(item, fn)]),
-  ) as T;
-}
-
 /* Canon's reply with the call's tokens put back. A failure's text can quote the question too. */
 async function ask(asked: ReturnType<typeof askedOf>, jurisdictions: Jurisdiction[]) {
   const { input, restore } = asked;
   if (!restore) return askCanon({ ...input, jurisdictions });
   try {
-    return mapStrings(await askCanon({ ...input, jurisdictions }), restore);
+    const reply = await askCanon({ ...input, jurisdictions });
+    return (await mapStrings(reply, restore)) as typeof reply;
   } catch (error) {
     if (error instanceof Error) error.message = restore(error.message);
     throw error;

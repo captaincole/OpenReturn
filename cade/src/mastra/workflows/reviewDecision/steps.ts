@@ -11,6 +11,7 @@ import {
 } from "../../db/reviewRuns";
 import { listFactsByKeys, noteQuestion } from "../../db/taxFacts";
 import { redactIds } from "../../models";
+import { resolveDeep } from "../../redact/idResolve";
 import { noteConflictQuestion } from "./conflictQuestion";
 import { decisionJurisdictions } from "./jurisdictions";
 import {
@@ -23,27 +24,12 @@ import {
 
 type Scope = { userId: string; filingId: string };
 
-/* What Canon's judges are shown of the decision and its supporting facts. */
-const shownOf = (
-  decision: NonNullable<Awaited<ReturnType<typeof getDecisionById>>>,
-  facts: Awaited<ReturnType<typeof listFactsByKeys>>,
-): Pick<ReviewCarrier, "decision" | "facts"> => ({
-  decision: {
-    taxYear: decision.taxYear,
-    decisionKey: decision.decisionKey,
-    decision: decision.decision,
-    rationale: decision.rationale,
-    confidence: decision.confidence,
-    dissentingConsiderations: decision.dissentingConsiderations,
-    supportingFactKeys: decision.supportingFactKeys,
-  },
-  facts: facts.map((fact) => ({
-    key: fact.key,
-    category: fact.category,
-    value: fact.value,
-    sourceNote: fact.sourceNote,
-  })),
-});
+/* Canon's judges run on a hosted model too: with REDACT_IDS on they get the tokens Cade's model sees. */
+async function shownToCanon(scope: Scope, carrier: ReviewCarrier): Promise<ReviewCarrier> {
+  if (!redactIds()) return carrier;
+  const { decision, facts } = carrier;
+  return { ...carrier, ...(await (await createTokenizer(scope)).deep({ decision, facts })) };
+}
 
 export const initStep = createStep({
   id: "init",
@@ -64,16 +50,25 @@ export const initStep = createStep({
     const facts = await listFactsByKeys(scope, decision.taxYear, decision.supportingFactKeys);
     /* Code picks the libraries from the decision key; the model never names one. */
     const searched = decisionJurisdictions(decision.decisionKey, decision.taxYear);
-    const shown = shownOf(decision, facts);
     const carrier: ReviewCarrier = {
       ...inputData,
       reviewRunId,
       decisionKey: decision.decisionKey,
-      /*
-       * Canon's judges run on a hosted model too: with REDACT_IDS on they get the
-       * same tokens Cade's model sees, in the fact values, the rationale and the notes.
-       */
-      ...(redactIds() ? await (await createTokenizer(scope)).deep(shown) : shown),
+      decision: {
+        taxYear: decision.taxYear,
+        decisionKey: decision.decisionKey,
+        decision: decision.decision,
+        rationale: decision.rationale,
+        confidence: decision.confidence,
+        dissentingConsiderations: decision.dissentingConsiderations,
+        supportingFactKeys: decision.supportingFactKeys,
+      },
+      facts: facts.map((fact) => ({
+        key: fact.key,
+        category: fact.category,
+        value: fact.value,
+        sourceNote: fact.sourceNote,
+      })),
       jurisdictions: searched.jurisdictions,
     };
 
@@ -95,7 +90,7 @@ export const initStep = createStep({
       durationMs: Date.now() - t0,
     });
 
-    return carrier;
+    return shownToCanon(scope, carrier);
   },
 });
 
@@ -115,12 +110,14 @@ export const groundStep = createStep({
   outputSchema: reviewCarrierSchema,
   execute: async ({ inputData: carrier }) => {
     const scope = { userId: carrier.userId, filingId: carrier.filingId };
-    const run = await groundCanon({
+    const reply = await groundCanon({
       decision: carrier.decision,
       facts: carrier.facts,
       maxIterations: groundMaxIterations(),
       jurisdictions: carrier.jurisdictions,
     });
+    /* Canon may quote a token: stored and shown text has the number. One the filing never issued stays. */
+    const { value: run } = await resolveDeep(scope, reply, false);
     for (const step of run.log.steps) {
       await recordReviewStep(scope, {
         id: crypto.randomUUID(),

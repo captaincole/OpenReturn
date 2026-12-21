@@ -15,7 +15,6 @@ import type { Scope } from "../../db/appDb";
 import { createDocument, uploadsById } from "../../db/userDocuments";
 import { loadBlankPdf } from "../../formAssets";
 import { loadAndEvaluateScenario } from "../../loadScenario";
-import { redactIds } from "../../models";
 import { cadeRequestContextSchema } from "../../server/requestContext";
 import {
   attachedDocumentIds,
@@ -105,10 +104,8 @@ async function renderAndStoreForm(
   target: RenderTarget,
 ): Promise<{ url: string; filename: string; linesPopulated: number }> {
   const { pdfBytes, rendered, warnings } = await renderForm(scenario, spec.formId, loadBlankPdf);
-  if (!redactIds()) {
-    for (const warning of warnings) {
-      console.warn(`[generate-tax-documents][${spec.formId}] ${warning}`);
-    }
+  for (const warning of warnings) {
+    console.warn(`[generate-tax-documents][${spec.formId}] ${warning}`);
   }
   const filename = `${spec.displayName} — ${target.year}`;
   const doc = await createDocument({
