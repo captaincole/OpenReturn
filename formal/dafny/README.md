@@ -17,6 +17,9 @@ Be precise about the assurance boundary of each verification layer:
    - Every field read goes through `sweepHelpers.ts`, which validates the field ID against `engine/src/catalogFieldIds.ts` (so typos or renamed catalog fields throw immediately instead of silently reading `0`).
    - Every sweep runs injected-bug negative tests and fails non-zero (`SweepTracker.finish`) on any violation or missed negative test.
 4. **In-module scope limits (no sweep-only exclusions):** Every scope limit (for example, IRS Tax Table `< $100,000`, Form 6251 Part III, or any excluded statutory paragraph) **must** be declared inside the `.dfy` module itself (both in its preconditions/guards and in its `OutOfScopeSubdivisions()`), never hidden solely in sweep filter predicates.
+5. **Engine-Scope Input Rule (Phase 1 vs. Phase 2):**
+   - **Phase 1 (Current Scope — Engine Verification):** Proves the deterministic tax **engine** computes form lines accurately. A `Facts` field in a Dafny module is acceptable as an input when the engine takes the same value as a **fact key** or an intake **decision key** (e.g., filing status, § 1031 qualification, material/active participation, broker-reported Form 8949 wash-sale adjustments, trade-or-business status). Conversely, anything the **engine computes** (e.g., Form 6251 Part I AMTI, Form 5329 exception caps, Form 8801 Line 4 add-back, Form 5695 Line 14/31 credit limits) must be computed inside the Dafny checker rather than accepted as an opaque input.
+   - **Phase 2 (Planned Expansion — Intake Validation):** Validating the raw tax facts and legal determinations made by Cade and Canon at intake is tracked as a separate follow-on expansion.
 
 ## Directory Layout
 

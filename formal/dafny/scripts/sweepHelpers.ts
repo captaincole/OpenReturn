@@ -9,7 +9,10 @@
  */
 
 import "../../../engine/src/registry.js";
-import { isCatalogFieldId } from "../../../engine/src/catalogFieldIds.js";
+import catalogFieldIdsMod from "../../../engine/src/catalogFieldIds.js";
+
+const { isCatalogFieldId } =
+  catalogFieldIdsMod as typeof import("../../../engine/src/catalogFieldIds.js");
 
 export function assertCatalogFieldId(fieldId: string): void {
   if (!isCatalogFieldId(fieldId)) {
