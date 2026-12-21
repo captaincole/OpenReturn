@@ -38,9 +38,14 @@ describe("roundDollars", () => {
     expect(roundDollars(-2.5)).toBe(-3);
   });
 
-  it("snaps float noise to cents first", () => {
-    expect(roundDollars(0.1 + 0.2 + 0.2)).toBe(1); // 0.5000000000000001 -> 0.50 -> 1
-    expect(roundDollars(202887.49999999997)).toBe(202888); // snaps to 202887.50 -> 202888
+  it("absorbs binary-float noise without double-rounding sub-cent values", () => {
+    expect(roundDollars(0.1 + 0.2 + 0.2)).toBe(1); // 0.5000000000000001 -> 1
+    expect(roundDollars(202887.49999999997)).toBe(202888); // float noise below .5 -> 202888
+    expect(roundDollars(153 * 0.2843)).toBe(43); // 43.4979 -> 43, not 44
+    expect(roundDollars(-153 * 0.2843)).toBe(-43); // -43.4979 -> -43
+    expect(roundDollars(25.495)).toBe(25); // 25.495 -> 25, not 26
+    expect(roundDollars(2.4975)).toBe(2); // 2.4975 -> 2, not 3
+    expect(roundDollars(43.5)).toBe(44);
   });
 
   it("keeps blank as blank", () => {

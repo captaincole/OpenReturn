@@ -46,9 +46,10 @@ describe("the Estimated Use Tax Lookup Table (estimated-use-tax-lookup-table::b0
 
   it("more than $199,999: AGI times 0.010%, to the nearest dollar", () => {
     expect(estimatedUseTax(200_000)).toBe(20);
-    // roundDollars snaps to cents first: $254,940 is $25.49, $254,950 is $25.50.
+    // Exact product: $254,950 × 0.010% = $25.495 -> $25; $255,000 × 0.010% = $25.50 -> $26.
     expect(estimatedUseTax(254_940)).toBe(25);
-    expect(estimatedUseTax(254_950)).toBe(26);
+    expect(estimatedUseTax(254_950)).toBe(25);
+    expect(estimatedUseTax(255_000)).toBe(26);
     expect(estimatedUseTax(1_000_000)).toBe(100);
   });
 });
