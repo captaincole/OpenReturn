@@ -1,0 +1,62 @@
+# Handling Rule Conflicts & Ambiguity in Dafny Statute Checkers
+
+Every statutory conflict or ambiguity lives **in Dafny code** as a typed `RuleChoice<T>` or `RuleOverride` (defined in `shared/TaxCore.dfy`) and is registered once in its jurisdiction entrypoint (`irs/IrsChecker.dfy` or `ca/CaChecker.dfy`) under `ActiveRuleConflicts()`. Run `node formal/dafny/scripts/listConflicts.mjs` to print every active conflict directly from the compiled JS bundle(s).
+
+Never enforce two contradicting rules at once (which would cause valid returns to fail). Enforce **only the chosen rule**, while keeping the rejected reading, both `block_id`s, and the reason directly in code.
+
+---
+
+## The 4 Scenarios
+
+### 1. No Conflict
+Write a plain `function Clause_<sec>_...` citing its verbatim `block_id`. Zero conflict boilerplate.
+
+### 2. Partial Conflict (Conflicts Only in Certain Scenarios)
+Two flavors:
+- **Scoped override** (*Text A governs in general; Text B overrides A only when condition `C` holds*, e.g. Pub 225 for farms vs Form 461):
+  Declare a `const <NAME>_OVERRIDE: RuleOverride` with `baseSource`, `overrideSource`, `whenDesc`, and `reason`, and branch on the typed predicate `if C(f) then ReadingB(f) else ReadingA(f)`.
+- **Narrow conflict zone** (*Reading A and Reading B agree almost everywhere and diverge only inside zone `C`*, e.g. IRC § 164(b)(6) SALT MFS halving order):
+  Declare `const ACTIVE_<NAME>_RULE: RuleChoice<T>` selecting `chosen`, enforce `ACTIVE_<NAME>_RULE.chosen`, and add two Z3 lemmas:
+  1. A **divergence witness** proving an exact input where `chosen != rejected` (e.g. `MfsPoliciesDivergeAt300k`).
+  2. A **conflict-zone boundary proof** proving `chosen == rejected` outside zone `C` (e.g. `SaltReadingsAgreeOutsideMfsPhaseout`).
+
+### 3. Full Conflict (Text A and Text B Contradict Everywhere)
+Declare `const ACTIVE_<NAME>_RULE: RuleChoice<T>` with `id`, `chosen`, `rejected`, `chosenSource`, `rejectedSource`, and `reason`. Derive `DEFAULT_POLICY` directly from `ACTIVE_<NAME>_RULE.chosen`.
+
+### 4. Ambiguous Wording (One Text, Two Plausible Readings)
+Use the exact same `RuleChoice<T>` with `chosenSource == rejectedSource` (same `block_id`), naming the two readings in `chosen` vs `rejected` and stating why `chosen` was selected in `reason`. Where the ambiguity is non-algorithmic legal judgment (e.g. § 469 material participation, § 1(g) kiddie tax), do **not** invent a formula — expose it as a typed `bool` or witness field in `Facts` (owned upstream by Cade + Canon + CPA sign-off).
+
+---
+
+## When Do IRS Instructions Beat Literal Statute Text? (4-Test Checklist)
+
+Legally, **Statute (`usc-26-*`) > Treasury Regulations (`cfr-26-*`) > IRS Form & Instructions (`irs-*`)**. Follow an IRS form/instruction over literal statute text **only** when one of these 4 tests holds — and tag `kind` accordingly:
+
+1. **`scrivener` — Congress typo:** Literal statute cites a nonsensical or unrelated section, and Treasury Regs + IRS forms unanimously correct it (e.g. `8959-F3`: `§ 1401(b)(2)(B)` citing `3121(b)(2)` instead of `3101(b)(2)`).
+2. **`delegated_table` — Statutory delegation:** The statute itself explicitly authorizes IRS tables or rounding (e.g. `§ 32(f)(1)` EIC `$50`-bracket table; `§ 6102` whole-dollar rounding; `§ 24(i)` COLA).
+3. **`form_mechanics` — Box placement / MeF arithmetic (`$0` tax diff):** Total tax is identical, or IRS e-file arithmetic requires a form-line convention (e.g. Form 8962 Line 5 capping printed FPL% at `401`).
+4. **`effective_date` — Amendment lag in the law snapshot:** `federal.db` already contains next tax year's enacted amendment while the current tax year's effective law matches the current IRS form (e.g. `55-EFFDATE-2025`: OBBBA 50% AMT phaseout effective 2026+ vs TY 2025 25%).
+
+If **none** of the 4 tests holds and an IRS instruction changes a taxpayer's dollars against the statute: **the statute legally wins**, and the conflict must be escalated to a CPA (`RuleChoice` with `kind := "full_conflict"` or `"partial_conflict"`).
+
+---
+
+## Pass 3 — Neon High Web-Verified Conflict Adjudication
+
+When Pass 1 (`Gemini Helium (High)`, strictly blind to `engine/` and the web) records a substantive rule conflict (`partial_conflict`, `full_conflict`, `scrivener`, or a dollar-impacting `choice`), **do not guess or leave the default unverified**. Escalate it to **Pass 3 (`Gemini Neon (High)` with live `search_web`)**:
+
+1. **Research authoritative primary & practitioner sources on the web:**
+   - **Federal:** Treasury Regulations (`26 CFR`), IRS Revenue Rulings / Revenue Procedures / Notices / Chief Counsel Advice, JCT Bluebook / Congressional technical corrections, Tax Court / appellate decisions, IRS Publications, and authoritative CPA / tax-practice consensus (e.g., *The Tax Adviser*, *Journal of Taxation*, *BNA Bloomberg Tax*).
+   - **California:** California FTB Legal Rulings, FTB Technical Advice Memoranda (TAMs), California Code of Regulations (`18 CCR`), FTB Publications (Pub. 1001, 1005, 1100, 737), FTB AB 150 / SB 113 / SB 711 FAQs, and OTA (Office of Tax Appeals) precedential opinions.
+2. **Issue a structured verdict for each conflict ID:**
+   - **`CONFIRMED`** — External authority confirms `chosen` is the legally and practically governing rule; cite exact Reg/Ruling/case + URL.
+   - **`FLIP_DEFAULT`** — External authority proves `rejected` actually governs (e.g., an omitted Treasury Reg, Rev. Rul., FTB FAQ, or statutory cross-reference settles it). Flip `chosen` ↔ `rejected` in the `.dfy` module, update `reason` with the primary citation, and re-run `node formal/dafny/scripts/verify.mjs` + scenario sweeps.
+   - **`CPA_DECISION_REQUIRED`** — Genuinely unresolved ambiguity (no controlling Reg, Rev. Rul., or OTA/Tax Court precedent; practitioners split). Keep the conservative/statute-grounded default and flag for CPA sign-off in `CONFLICT_ADJUDICATIONS.md`.
+3. **Record every adjudication** in `formal/dafny/irs/CONFLICT_ADJUDICATIONS.md` (Federal) or `formal/dafny/ca/CONFLICT_ADJUDICATIONS.md` (California) with primary legal citations and URLs so the full audit trail is inspectable by CPAs and engineers.
+
+---
+
+## Registration Rule (Single Source of Truth)
+1. Define `ACTIVE_*_RULE: RuleChoice<T>` or `*_OVERRIDE: RuleOverride` + `function ConflictRecord(): RuleConflictRecord` (or `ConflictRecords()`) inside the statute's `.dfy` module.
+2. Add one entry to `IrsChecker.ActiveRuleConflicts()` (`formal/dafny/irs/IrsChecker.dfy`) or `CaChecker.ActiveRuleConflicts()` (`formal/dafny/ca/CaChecker.dfy`).
+3. Run `node formal/dafny/scripts/verify.mjs` and `node formal/dafny/scripts/listConflicts.mjs` (verifies unique conflict IDs across jurisdictions and prints every live conflict straight from `generated/IrsChecker.js` and/or `generated/CaChecker.js`; pass `--irs`, `--ca`, `--substantive`, or `--json` to filter).

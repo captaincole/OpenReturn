@@ -14,3 +14,16 @@ Universal ($\forall x$) equivalence proofs verifying that pure TypeScript rules 
 2. Add the file path to `VERIFIED_SOURCES` in `scripts/extract.mjs` and add its `«<name>.types»` root to `lakefile.toml`.
 3. Run `npm run formal:extract`.
 4. Add `proofs/<Rule>.lean`, register `<Rule>` in `lakefile.toml` (`Proofs` `roots`), and run `npm run formal:verify`.
+
+---
+
+## Statute-Up Dafny 4.11 Return Checkers (`formal/dafny/`)
+
+Independent, strictly blind Dafny 4.11 return checkers translated directly from verbatim federal (26 U.S.C. + IRS forms/instructions) and California (Cal. R&TC + FTB forms/instructions) tax law. Each module is machine-verified with Z3 (`0` `assume`, `0` `{:verify false}`, `0` `expect`, `0` floating-point `real`) and compiled to standalone JavaScript (`dafny/generated/`) to check live OpenReturn engine outputs across all scenarios.
+
+- **`dafny/shared/`** — `TaxCore.dfy` exact-integer arithmetic, `RuleChoice<T>` / `RuleOverride` conflict annotations, and `ClauseViolation`.
+- **`dafny/scripts/`** — escape-hatch audit, parallel SHA-256-cached Z3 verification (`verify.mjs`), conflict extractor (`listConflicts.mjs`), and corpus packet builders.
+- **`dafny/irs/`** — Federal IRS checkers (`IRC_*.dfy`), `IrsChecker.dfy`, live Federal scenario sweeps (`sweepIrs.ts`), and Pass-3 web-verified conflict adjudications.
+- **`dafny/ca/`** — California FTB checkers (`CA_RTC_*.dfy`), `CaChecker.dfy`, live California scenario sweeps (`sweepCa.ts`), and Pass-3 web-verified conflict adjudications.
+
+See [dafny/README.md](dafny/README.md) and [dafny/CONFLICTS.md](dafny/CONFLICTS.md).
