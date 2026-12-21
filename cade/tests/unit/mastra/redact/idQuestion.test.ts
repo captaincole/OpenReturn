@@ -72,6 +72,36 @@ describe("a reply", () => {
   });
 
   it.each([
+    ["Chase 1234 5678 9012", "What's your account number?", "1234 5678 9012"],
+    ["Here you go 0012 3456 7890", "What's your account number?", "0012 3456 7890"],
+    ["Chase 1234-5678-9012", "What's your account number?", "1234-5678-9012"],
+    ["Chase-4455667788", "What's your account number?", "4455667788"],
+    ["4455667788", "What are your bank details for the refund?", "4455667788"],
+    ["you're right 44556677889", "Can you double-check that number?", "44556677889"],
+  ])("%j to %j is the account number %j", (reply, message, number) => {
+    expect(values(reply, message)).toEqual([`ACCT:${number}`]);
+  });
+
+  it("to a question for a policy, control or state ID number is that identifier", () => {
+    expect(values("123456789012", "What's the policy number on your 1095-A?")).toEqual([
+      "ID:123456789012",
+    ]);
+    expect(values("12345678", "What's the control number in box d?")).toEqual(["ID:12345678"]);
+    expect(values("it's 12-3456789-01", "And the state ID number in box 15?")).toEqual([
+      "ID:12-3456789-01",
+    ]);
+    expect(values("1250", "What premium does policy number [ID-1] show?")).toEqual([]);
+  });
+
+  it("that gives a routing number nobody asked for keeps both fields open to it", () => {
+    const found = findIds("021000021 4455667788", replyContext("What's your account number?"));
+    expect(found.map(({ kind, also }) => [kind, also])).toEqual([
+      ["RTN", "ACCT"],
+      ["ACCT", undefined],
+    ]);
+  });
+
+  it.each([
     "4455667788/021000021",
     "021000021 Chase 4455667788",
     "021000021 (4455667788)",

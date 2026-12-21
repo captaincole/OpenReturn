@@ -5,10 +5,9 @@ import {
   negativeBefore,
   otherFieldBefore,
   valueAfter,
-  within,
 } from "./idEvidence";
 import { MONEY_WORDS } from "./idLabels";
-import { aboutBank, asksForAccount } from "./idQuestion";
+import { aboutBank, asksForAccount, asksForIdentifier } from "./idQuestion";
 import {
   dateLike,
   type Reading,
@@ -159,13 +158,28 @@ export function accountAfterRouting(src: string, end: number): Value | undefined
   return introduced && accountLike(introduced.raw, false) ? introduced : undefined;
 }
 
+/* A label or a plain word joined to a number is no part of it: "Acct-4455667788", "44556677-checking", "Chase-…". */
+const PLAIN_WORD = /^(?:[a-z]{5,}|acct|bank|no|num|aba|rtn)$/i;
+const GLUED_LABEL = /^(?:accounts?|acct|checking|savings|number|no)(?=\d)/i;
+function withoutWords(value: Value): Value {
+  let { start, end } = value;
+  const parts = value.raw.split("-");
+  const plain = (part: string) =>
+    /^[a-z]+$/i.test(part) && (PLAIN_WORD.test(part) || /[a-z][A-Z]/.test(part));
+  while (parts.length > 1 && plain(parts[0])) start += parts.shift()!.length + 1;
+  while (parts.length > 1 && plain(parts.at(-1)!)) end -= parts.pop()!.length + 1;
+  const glued = GLUED_LABEL.exec(parts[0])?.[0].length ?? 0;
+  return { start: start + glued, end, raw: parts.join("-").slice(glued) };
+}
+
 /* The whole word that ends with this run of digits: "CHK-0045-9981". */
 function wordEndingWith(src: string, from: number, { start, end }: Run): Value | undefined {
   let first = start;
   while (first > from && end - first <= MAX_LENGTH + 8 && /[a-z0-9-]/i.test(src[first - 1])) {
     first -= 1;
   }
-  return valueAt(src, first);
+  const value = valueAt(src, first);
+  return value && withoutWords(value);
 }
 
 /*
@@ -190,46 +204,63 @@ export function accountsNamedAfter({ src, from, runs }: Reading): Value[] {
 
 /* Right before a number that could be an amount, one of these says it is: "box 1 wages 250000", "line 9981". */
 const AMOUNT_BEFORE = new RegExp(
-  `\\b(?:${MONEY_WORDS.join("|")}|made|got|spent|withholding|withheld|form|line|box(?: \\d+[a-z]?)?)\\)?\\s*(?:is|of|was|were|:|=)?\\s*$`,
+  `\\b(?:${MONEY_WORDS.join("|")}|made|got|spent|withholding|withheld|form|line|box(?: \\d+[a-z]?)?)\\)?[^\\S\\n]*(?:is|of|was|were|:|=)?[^\\S\\n]*$`,
   "i",
 );
 const AMOUNT_AFTER = /^\s*(?:in|on)\s+(?:box|line|wages)\b/i;
 export const amountByWords = (before: string, after = "") =>
   AMOUNT_BEFORE.test(before) || AMOUNT_AFTER.test(after);
 
-/* A bank word right after a number: "4455667788 savings", "4455667788 - Chase checking". */
-const BANK_WORD_AFTER = /^[^\S\n]*[,;:(-]?[^\S\n]*(?:[a-z]+ )?(?:checking|savings|account|acct)\b/i;
+/* "1234 5678 9012" is one number in groups, "85000 9000" two amounts. */
+function oneNumber(raw: string): boolean {
+  const lengths = raw.split(" ").map((group) => group.length);
+  const [first] = lengths;
+  return lengths.slice(0, lengths.length > 2 ? -1 : undefined).every((each) => each === first);
+}
+
+/* How far from a number a bank word counts, on either side. */
+const NEAR = 120;
+/* Three groups or more, as an account number is printed on a check: "0012 3456 7890", "1234-5678-9012". */
+const GROUPED = /(?<![\w-])(?:\d{3,6}(?: \d{3,6}){2,4}|\d{3,6}(?:-\d{3,6}){2,4})(?!\w|-\w)/g;
+/* A bank word and no number, amount or line between it and here: "Checking: BofA ". */
+const BANK_LEADS = /\b(?:checking|savings|accounts?|accts?)\b[^\d\n$]{0,30}$/i;
 
 /*
  * The numbers that are long enough to be sure, with a bank word near. Nine
- * digits are left to the nine-digit rules, which cover them anyway.
+ * digits are left to the nine-digit rules, which cover them anyway. In groups
+ * they could also be a row of amounts, so there the message has to ask for the
+ * number, a bank word leads to it, or its zero in front says it is no amount.
  */
-export function sureAccounts(reading: Reading, hits: Hit[], context: string): Value[] {
-  const { src, from, runs } = reading;
+export function sureAccounts({ src, from, runs }: Reading, context: string): Value[] {
+  /* A field's name is no message: idFields.ts reads the value of an account field. */
   const replied = !fieldLike(context) && aboutBank(context);
-  /* A field's name is read by idFields.ts, a question by the message it stands in. */
-  const banks = hits.filter(({ cls, start }) => start >= from && (cls === "acct" || cls === "rtn"));
-  if (!replied && banks.length === 0 && !aboutBank(src)) return [];
+  if (!replied && !aboutBank(src)) return [];
   const found: Value[] = [];
-  let next = 0;
+  const add = (value: Value) => {
+    const { start, end } = value;
+    const before = src.slice(Math.max(from, start - 48), start);
+    if (writtenAsAmount(src, start, end) || amountByWords(before)) return;
+    if (otherFieldBefore(before) || negativeBefore(src, start)) return;
+    if (!replied && !aboutBank(src.slice(Math.max(from, start - NEAR), end + NEAR))) return;
+    found.push(value);
+  };
   for (const run of runs) {
     const { start, end } = run;
-    while (next < banks.length && banks[next].end <= start) next += 1;
     const length = end - start;
     if (run.token || start < from || length < SURE_ACCOUNT_DIGITS || length === 9) continue;
-    if (length > MAX_LENGTH || dateLike(src.slice(start, end))) continue;
-    const near = next > 0 && within(src, banks[next - 1].start, start);
-    if (!replied && !near && !BANK_WORD_AFTER.test(src.slice(end, end + 30))) continue;
-    const before = src.slice(Math.max(0, start - 48), start);
-    if (writtenAsAmount(src, start, end) || amountByWords(before)) continue;
-    if (otherFieldBefore(before) || negativeBefore(src, start)) continue;
-    /* Whole, with the letters or the suffix it is written with ("CHK-44556677", "44556677-01"). */
+    const raw = src.slice(start, end);
+    if (length > MAX_LENGTH || dateLike(raw)) continue;
+    /* Whole, with the code or the suffix it is written with ("CHK-44556677", "44556677-01"). */
     const value = wordEndingWith(src, from, run);
-    found.push(
-      value && value.end >= end && numberLike(value.raw)
-        ? value
-        : { start, end, raw: src.slice(start, end) },
-    );
+    const whole = value && value.start <= start && value.end >= end && numberLike(value.raw);
+    add(whole ? value : { start, end, raw });
+  }
+  const asks = replied && asksForAccount(context);
+  for (const { 0: raw, index: start } of src.matchAll(GROUPED)) {
+    const sure = digitCount(raw) >= 10 && numberLike(raw) && oneNumber(raw.replaceAll("-", " "));
+    if (start < from || !sure) continue;
+    const led = BANK_LEADS.test(src.slice(Math.max(from, start - 48), start));
+    if (asks || led || raw.startsWith("0")) add({ start, end: start + raw.length, raw });
   }
   return found;
 }
@@ -237,36 +268,40 @@ export function sureAccounts(reading: Reading, hits: Hit[], context: string): Va
 /* The whole reply is the number ("87654321", "It's B-0721"): four digits are enough. */
 const BARE_REPLY =
   /^(\s*(?:(?:it['’]?s|ok(?:ay)?|sure|yes|yep|yeah)[,:.]?\s+)?#?)([a-z0-9]+(?:-[a-z0-9]+)*|\d{2,6}(?: \d{2,6}){1,4})[.!]?\s*$/i;
-/* "1234 5678 9012" is one number in groups, "85000 9000" two amounts. */
-function oneNumber(raw: string): boolean {
-  const lengths = raw.split(" ").map((group) => group.length);
-  const [first] = lengths;
-  return lengths.slice(0, lengths.length > 2 ? -1 : undefined).every((each) => each === first);
-}
 /* In a longer reply, where the number that answers stands: first on a line, or after "is", "it's" or punctuation. */
 const ANSWERS = /(?:^|[.!?,;:]|(?<![a-z])(?:is|it['’]?s))[^\S\n]*#?/gim;
 
 /*
- * The account numbers a reply gives to a question that asks for one, as spans
- * of `src` (the reply starts at `from`): there a bare "00456" is one. "What
- * were the dividends from your Schwab account?" asks for an amount, so "1250"
- * stays. The numbers long enough to be sure are found without the question.
+ * The numbers a reply gives to a question that asks for one, as spans of `src`
+ * (the reply starts at `from`). To "What's your account number?" a bare "00456"
+ * is one. "What were the dividends from your Schwab account?" asks for an
+ * amount, so "1250" stays. The question for a policy or a control number works
+ * the same way, for a value that has an identifier's form.
  */
-export function repliedAccounts({ src, from }: Reading, context: string): Value[] {
-  /* A field's name is no question: idFields.ts reads the value of an account field. */
-  if (fieldLike(context) || !asksForAccount(context)) return [];
+export function repliedNumbers({ src, from }: Reading, context: string): Labeled[] {
+  if (fieldLike(context)) return [];
+  const account = asksForAccount(context);
+  if (!account && !asksForIdentifier(context)) return [];
+  const kind = account ? "ACCT" : "ID";
+  const found: Labeled[] = [];
+  const add = (start: number, raw: string, alone: boolean) => {
+    const value = withoutWords({ start, end: start + raw.length, raw });
+    const fits = account
+      ? oneNumber(raw) &&
+        (alone ? numberLike(raw) && digitCount(raw) >= 4 : accountLike(value.raw, false))
+      : identifierLike(value.raw) && !NINE_SHAPED.test(value.raw);
+    if (fits) found.push({ ...value, kind });
+  };
   const reply = src.slice(from);
   const bare = BARE_REPLY.exec(reply);
   if (bare) {
     const [, lead, raw] = bare;
-    const start = from + lead.length;
-    const given = numberLike(raw) && digitCount(raw) >= 4 && oneNumber(raw);
-    return given ? [{ start, end: start + raw.length, raw }] : [];
+    add(from + lead.length, raw, true);
+    return found;
   }
-  const found: Value[] = [];
   for (const lead of reply.matchAll(ANSWERS)) {
     const value = valueAt(src, from + lead.index + lead[0].length);
-    if (value && accountLike(value.raw, false) && oneNumber(value.raw)) found.push(value);
+    if (value) add(value.start, value.raw, false);
   }
   return found;
 }

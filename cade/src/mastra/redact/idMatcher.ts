@@ -3,7 +3,7 @@ import {
   accountAfterRouting,
   accountsNamedAfter,
   labeledValues,
-  repliedAccounts,
+  repliedNumbers,
   sureAccounts,
 } from "./idAccounts";
 import {
@@ -18,6 +18,7 @@ import {
   isTax,
   type LabelClass,
   labelHits,
+  namesBox,
   negativeBefore,
   otherFieldBefore,
   saidAfter,
@@ -153,8 +154,8 @@ interface Scene {
   hits: Hit[];
   /* Where the account numbers start in a reply to a question that asks for one. */
   replies: Set<number>;
-  /* That question also asks for a routing number. */
-  asksRouting: boolean;
+  /* That question also asks for a routing number, or the reply gives a second number. */
+  mayRoute: boolean;
 }
 
 type Id = Pick<IdMatch, "kind" | "explicit" | "also">;
@@ -200,9 +201,10 @@ function bareNine(candidate: Candidate, scene: Scene, seen: Seen): Id | undefine
   /* "Direct deposit to 011000015 4455667788": the first of the pair is the routing number. */
   if (own === "acct" && aba && accountAfterRouting(src, end)) return said("RTN");
   if (own === "acct" || bank === "account") return said("ACCT");
-  /* "4455667788, 021000021" for "your account and routing numbers": the checksum tells them apart. */
+  /* "4455667788, 021000021": the checksum tells the routing number, and either field takes it. */
   if (scene.replies.has(start)) {
-    return aba && scene.asksRouting ? said("RTN", "ACCT") : said("ACCT");
+    if (!aba) return said("ACCT");
+    return scene.mayRoute ? said("RTN", "ACCT") : said("ACCT", "RTN");
   }
   if (seen.labeledId) return said("ID");
   if (!own && !seen.named) {
@@ -275,7 +277,8 @@ function classify(candidate: Candidate, scene: Scene): Id | undefined {
     const zipLike = grouping === "5-4" && src[end - 5] === "-";
     const odd = ODD_SSN.has(grouping) || (zipLike && !stateBefore(src, start));
     const person = !!label && label !== "ein" && odd;
-    const introduced = !!evidence.own && introduces(reading, evidence.own, start);
+    const { own: hit } = evidence;
+    const introduced = !!hit && !namesBox(src, hit) && introduces(reading, hit, start);
     if (!usual && !person && !introduced && !saidAfter(src, end) && !bank) return undefined;
     /* A tax label, or a routing label and the checksum. */
     const routing = (own === "rtn" || bank === "routing") && abaChecksumValid(digits);
@@ -300,12 +303,14 @@ function freshIds(reading: Reading, context: string): Found[] {
   };
   const hits = labelHits(reading, context);
   for (const value of labeledValues(reading, hits)) add(said(value.kind), value);
-  const replies = repliedAccounts(reading, context);
+  const replies = repliedNumbers(reading, context);
   const scene: Scene = {
     reading,
     hits,
-    replies: new Set(replies.map(({ start }) => start)),
-    asksRouting: /\brouting\b/i.test(context),
+    replies: new Set(replies.flatMap(({ kind, start }) => (kind === "ACCT" ? [start] : []))),
+    mayRoute:
+      /\brouting\b/i.test(context) ||
+      reading.runs.filter(({ start, end }) => start >= from && end - start >= 4).length > 1,
   };
   const candidates = nineDigitCandidates(reading);
   for (const tier of TIERS) {
@@ -318,11 +323,8 @@ function freshIds(reading: Reading, context: string): Found[] {
       if (account) add({ kind: "ACCT", explicit: id.explicit }, account);
     }
   }
-  const accounts = [
-    ...replies,
-    ...accountsNamedAfter(reading),
-    ...sureAccounts(reading, hits, context),
-  ];
+  for (const reply of replies) add(said(reply.kind), reply);
+  const accounts = [...accountsNamedAfter(reading), ...sureAccounts(reading, context)];
   for (const account of accounts) add(said("ACCT"), account);
   return found;
 }

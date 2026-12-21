@@ -729,6 +729,28 @@ describe("an account number long enough to be sure", () => {
     `${ACCOUNT} savings`,
   ])("%j", (text) => expect(kinds(text)).toContain(`ACCT:${ACCOUNT}`));
 
+  /* A bank word on either side, a header above, groups as on a check. */
+  it.each<[string, string]>([
+    [`Please deposit my refund to Chase ${ACCOUNT}, routing 021000021`, ACCOUNT],
+    [`Chase ${ACCOUNT} ABA 021000021`, ACCOUNT],
+    [`Account | Interest\n${ACCOUNT} | 1250`, ACCOUNT],
+    [`Savings interest\n${ACCOUNT} 1250.33`, ACCOUNT],
+    ["Checking: BofA 0012 3456 7890", "0012 3456 7890"],
+    ["acct at BofA 1234 5678 9012", "1234 5678 9012"],
+  ])("%j", (text, number) => expect(kinds(text)).toContain(`ACCT:${number}`));
+
+  it.each([
+    [`Acct-${ACCOUNT}`, ACCOUNT],
+    [`Checking-${ACCOUNT}`, ACCOUNT],
+    [`${ACCOUNT}-checking`, ACCOUNT],
+    [`account number-${ACCOUNT}`, ACCOUNT],
+    [`acct${ACCOUNT}`, ACCOUNT],
+    [`savings at Chase-${ACCOUNT}`, ACCOUNT],
+    [`checking CHK-${ACCOUNT}`, `CHK-${ACCOUNT}`],
+  ])("%j without the word joined to it", (text, number) => {
+    expect(kinds(text)).toEqual([`ACCT:${number}`]);
+  });
+
   it("with its suffix or prefix, and each of several", () => {
     expect(kinds(`the savings one, ${ACCOUNT}-01`)).toEqual([`ACCT:${ACCOUNT}-01`]);
     expect(kinds(`account numbers ${ACCOUNT} and 9988776655`)).toEqual([

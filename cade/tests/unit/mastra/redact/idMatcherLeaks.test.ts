@@ -65,6 +65,8 @@ describe("an ID between slashes, periods or long dashes", () => {
     [`${EIN}\u201485 employees`, [EIN]],
     [`In this order: ${SSN}, ${SPOUSE}`, [SSN, SPOUSE]],
     [`spouse-${SSN}`, [SSN]],
+    [`daughter Lily-${SSN}, son Max-${SPOUSE}`, [SSN, SPOUSE]],
+    [`Me-${SSN}`, [SSN]],
     [`${SSN9}-Jane`, [SSN9]],
     [`SSN 666\u00AD-12-3456`, [SSN]],
     [`ssn-${SSN}`, [SSN]],
@@ -72,7 +74,7 @@ describe("an ID between slashes, periods or long dashes", () => {
     expect(leaked(mask(text), ...ids)).toEqual([]);
   });
 
-  it.each([`TXN-${SSN}`, `S1-${EIN}`, `${SSN}-01`, `Recipient policy POL-${SSN}`])(
+  it.each([`TXN-${SSN}`, `S1-${EIN}`, `${SSN}-01`, `Recipient policy POL-${SSN}`, `Order-${SSN}`])(
     "but not inside an identifier: %j",
     (text) => expect(findIds(text)).toEqual([]),
   );

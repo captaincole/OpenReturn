@@ -80,6 +80,7 @@ export const OTHER_SUBJECT = new RegExp(
   `(?<![a-z])(?:${alternation([...MONEY_WORDS, ...OTHER_FIELD_LABELS])})(?![a-z])`,
   "i",
 );
+const NUMBER_WORD_NEXT = new RegExp(`^\\s*${NUMBER_WORD}(?![a-z])`, "i");
 const NUMBER_WORD_IN = new RegExp(`(?<![a-z])${NUMBER_WORD}(?![a-z])`, "i");
 
 /*
@@ -123,6 +124,11 @@ export function introduces({ src, from }: Reading, hit: Hit, start: number): boo
   }
   return valueAfter(src, hit.end, false, (at) => at === start).at === start;
 }
+
+/* "Social Security 85123 5277" reads out boxes 3 and 4 of a W-2: without "number" it names an amount too. */
+export const namesBox = (src: string, hit: Hit) =>
+  /^social/i.test(src.slice(hit.start, hit.end)) &&
+  !NUMBER_WORD_NEXT.test(src.slice(hit.end, hit.end + 20));
 
 /* "Routing 011000015 account 4455": a routing number right before the label vouches for a short value. */
 const AFTER_ROUTING = /(?<!\d)(\d{9})[\s,;/&|:-]*(?:and\s+)?$/i;
@@ -180,7 +186,7 @@ export function labelHits({ src, from }: Reading, context: string): Hit[] {
   return hits;
 }
 
-export const within = (src: string, from: number, to: number) =>
+const within = (src: string, from: number, to: number) =>
   to - from <= WINDOW ||
   (to - from <= 6 * WINDOW && src.slice(from, to).replace(/\s+/g, " ").length <= WINDOW);
 
@@ -235,7 +241,7 @@ const wordAlternation = (words: readonly string[]) =>
   words
     .slice()
     .sort((left, right) => right.length - left.length)
-    .map((word) => `(?<![a-z0-9]|(?:this|that)\\s)${escapeRe(word)}`)
+    .map((word) => `(?<![a-z0-9]|(?:this|that|birth)\\s)${escapeRe(word)}`)
     .join("|");
 
 /* A negative label right before the number: "Order #", "Ref:", "confirmation is", "check no.". */
@@ -272,16 +278,19 @@ const claimSuffix = (src: string, end: number) =>
   /^-?(?:[A-Z]{1,2}|[A-Z]\d)(?![A-Za-z0-9])/.test(src.slice(end, end + 4));
 
 /*
- * A written shape is part of a longer identifier only by a prefix with letters
- * or a short number after it: "TXN-123-45-6789", "123-45-6789-01". A slash, a
- * period or a word beside it is punctuation ("Jane Doe/123-45-6789/1980-01-02").
+ * A written shape is part of a longer identifier only by a code before it or a
+ * short number after it: "TXN-123-45-6789", "order-123-45-6789",
+ * "123-45-6789-01". A slash, a period, a name or another word beside it is
+ * punctuation ("Dana-123-45-6789", "Jane Doe/123-45-6789/1980-01-02").
  */
-const PREFIX = new RegExp(
-  `(?<![a-z0-9])(?!(?:${alternation(POSITIVE_WORDS)})-)[a-z][a-z0-9]*-$`,
+const CODE_BEFORE = /(?<![A-Za-z0-9])(?:[A-Z]{1,4}|(?=[A-Za-z]*\d)[A-Za-z][A-Za-z0-9]*)-$/;
+const WORD_BEFORE = new RegExp(
+  `(?<![a-z0-9])(?:${alternation([...NEGATIVE_LABELS.adjacent, ...NEGATIVE_LABELS.numbered])})-$`,
   "i",
 );
 export const shapeAttached = (src: string, start: number, end: number) =>
-  PREFIX.test(src.slice(Math.max(0, start - 24), start)) ||
+  CODE_BEFORE.test(src.slice(Math.max(0, start - 24), start)) ||
+  WORD_BEFORE.test(src.slice(Math.max(0, start - 24), start)) ||
   /^-\d{1,3}(?!\d)/.test(src.slice(end, end + 5));
 
 /* Nine bare digits are part of one next to any of these: "orders/123456789", "acme-123456789". */

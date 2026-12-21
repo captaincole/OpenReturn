@@ -185,6 +185,8 @@ describe("a number right before an account label", () => {
     ["Schwab 1099 account number 4455667788", ["4455667788"]],
     ["85000 is my checking balance", []],
     ["1500 was the savings interest", []],
+    ["Fed 85123 9456, Social Security 85123 5277, Medicare 85123 1234", []],
+    ["paid 1200 3400 5600 7800 in estimates out of my bank", []],
     ["85000 9000 (EIN on form)", []],
     ["Acme Corp 85000 9000 (EIN 84-2917463)", ["84-2917463"]],
     ["2500, checking", []],

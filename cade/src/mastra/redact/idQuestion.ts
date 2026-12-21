@@ -1,4 +1,4 @@
-import { MONEY_WORDS, OTHER_FIELD_LABELS } from "./idLabels";
+import { ID_LABELS, MONEY_WORDS, OTHER_FIELD_LABELS } from "./idLabels";
 
 /*
  * What Cade's last message asks for. A reply has no label of its own. A long
@@ -47,9 +47,13 @@ export function replyContext(message: string): string {
   return !question || tail.endsWith(question) ? tail : `${tail}\n${question}`;
 }
 
-const BANK = /\b(?:accounts?|accts?|routing|direct deposit|checking|savings)\b/i;
-/* Whether a message is about a bank account at all. */
-export const aboutBank = (message: string) => BANK.test(message.slice(-TAIL));
+const BANK =
+  /\b(?:accounts?|accts?|a\/c|routing|rtn|aba|deposit|checking|savings|bank(?:ing)?|digits?|(?:double[- ]?|re-?)check)(?![a-z])/i;
+/*
+ * Whether a text is about a bank account at all. "Can you double-check it? It
+ * has ten digits" is taken for one: Cade asks that about a number it was given.
+ */
+export const aboutBank = (text: string) => BANK.test(text);
 
 const NUMBER = String.raw`\b(?:account|acct|routing)(?:\s+(?:and|or|&)\s+(?:account|acct|routing))?[*_]*\s*(?:numbers?\b|nos?\b|#)`;
 /* Not a number Cade already has: "account number [ACCT-1]", "account number ending in 4455". */
@@ -68,17 +72,33 @@ const ASKS_OTHER = new RegExp(
 const CLAUSES =
   /(?:[,;]|\sand)\s(?=\s*(?:and\s+)?(?:what|which|how|where|when|is|are|was|did|do)\b)/i;
 
+const ASKS_IDENTIFIER = [
+  new RegExp(
+    `\\b(?:(?:${ID_LABELS.numbered.join("|")})(?: (?:number|no|id)\\b| ?#)|${ID_LABELS.alone.join("|")})(?!\\s*(?:is\\s+)?\\[)`,
+    "i",
+  ),
+];
+
 /*
- * Whether a message asks for an account number: its last question does, or some
+ * Whether a message asks for a number: its last question does, or some
  * question, request or list item does and none asks for anything else.
  */
-export function asksForAccount(message: string): boolean {
+function asksFor(message: string, wanted: RegExp[]): boolean {
   const asked = sentencesOf(message)
     .filter((each) => IS_QUESTION.test(each) || IS_REQUEST.test(each) || IS_LIST_ITEM.test(each))
     .flatMap((each) => each.split(CLAUSES));
   const other = (clause: string) => ASKS_OTHER.test(clause);
-  const account = (clause: string) =>
-    !other(clause) && ASKS_ACCOUNT.some((pattern) => pattern.test(clause));
+  /* "What premium does policy number …" asks for the premium, "What's the control number in box d" for the number. */
+  const wants = (clause: string) =>
+    wanted.some((pattern) => {
+      const at = clause.search(pattern);
+      return at >= 0 && !other(clause.slice(0, at));
+    });
   const last = asked.filter((clause) => IS_QUESTION.test(clause)).at(-1);
-  return (!!last && account(last)) || (asked.some(account) && !asked.some(other));
+  return (
+    (!!last && wants(last)) ||
+    (asked.some(wants) && !asked.some((clause) => other(clause) && !wants(clause)))
+  );
 }
+export const asksForAccount = (message: string) => asksFor(message, ASKS_ACCOUNT);
+export const asksForIdentifier = (message: string) => asksFor(message, ASKS_IDENTIFIER);
