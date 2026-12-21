@@ -7,12 +7,17 @@
  * on any of:
  *   1. Unreachable `Clause_*` function/predicate (not reachable from any `Check_*`).
  *   2. Unused `datatype Facts` field (`.fieldName` never read in code reachable from `Check_*`).
- *   3. Unwired `RuleChoice` / `RuleOverride` const (not reachable from `Check_*`;
- *      referencing it only in `ActiveRuleConflicts()` / `ConflictRecord()` does not count).
+ *   3. A `RuleChoice` const that no `Check_*` reaches, or a `RuleOverride` const that
+ *      `ActiveRuleConflicts()` does not list. A choice selects a rule, so code must read
+ *      it. An override is a note on which text wins, so it only has to be registered.
  *   4. Invalid `ClauseCitations()` reference (a `ClauseCitation("...", ...)` whose
  *      clause name is not an actual `Clause_*` reachable from `Check_*`).
  *   5. Raw block-ID string literal outside comments (all citations must reference
  *      compiled constants from `IrsSourceIds` / `CaSourceIds`).
+ *   6. Code that cannot change a result: a discarded binding (`var _ := X`), a test of an
+ *      override's own id (`|X.id| > 0`), or a condition with two equal branches. This
+ *      fails a module that declares its numbers with `StatuteNumber` (a converted module,
+ *      see checkNumbers.mjs). In any other module it is counted and printed.
  *
  * Usage:
  *   node formal/dafny/scripts/checkWiring.mjs [--scope=all|irs|ca]
@@ -735,6 +740,39 @@ function extractClauseCitationNames(declTokens) {
   return results;
 }
 
+const NO_EFFECT = [
+  { what: "the binding is discarded", pattern: /\bvar\s+_\s*(?::[^=;]*)?:=/g },
+  { what: "the id of an override is never empty", pattern: /\|\s*\w+\.id\s*\|\s*>\s*0/g },
+  { what: "both branches are equal", pattern: /\bthen\s+([\w.]+)\s+else\s+\1(?![\w.(])/g },
+];
+
+/* Code that `Check_*` reaches and that cannot change a result. */
+function findNoEffect(code) {
+  return NO_EFFECT.flatMap(({ what, pattern }) =>
+    [...code.matchAll(pattern)].map((match) => ({
+      what,
+      line: code.slice(0, match.index).split("\n").length,
+      text: match[0].replace(/\s+/g, " "),
+    })),
+  );
+}
+
+/* The names a declaration refers to, through other declarations of its module. */
+function namesReachedFrom(start, mod) {
+  const reached = new Set([start]);
+  const queue = [start];
+  while (queue.length > 0) {
+    const decl = mod.decls.get(queue.shift());
+    if (!decl) continue;
+    for (const name of extractReferences(decl.tokens, mod.moduleName).idents) {
+      if (!mod.decls.has(name) || reached.has(name)) continue;
+      reached.add(name);
+      queue.push(name);
+    }
+  }
+  return reached;
+}
+
 /**
  * Analyze a single `.dfy` statute module file and return parsed metadata,
  * reachable declarations/clauses, and all wiring violations.
@@ -809,13 +847,16 @@ export function analyzeModuleFile(filePath) {
       }
     }
 
-    // Check (c): Unwired RuleChoice / RuleOverride
+    // Check (c): Unwired RuleChoice, unregistered RuleOverride
+    const registered = namesReachedFrom("ActiveRuleConflicts", mod);
     for (const [name, decl] of mod.decls) {
-      if (decl.kind === "const" && decl.isRuleChoiceOrOverride && !reachable.has(name)) {
-        violations.push(
-          `${rel}:${decl.line}: unwired RuleChoice/RuleOverride const "${name}" in module ${mod.moduleName} (not reachable from any Check_*)`,
-        );
-      }
+      if (decl.kind !== "const" || !decl.isRuleChoiceOrOverride || reachable.has(name)) continue;
+      const isOverride = decl.tokens.some((token) => token.value === "RuleOverride");
+      if (isOverride && registered.has(name)) continue;
+      const problem = isOverride
+        ? "RuleOverride that ActiveRuleConflicts() does not list"
+        : "RuleChoice that no Check_* reaches";
+      violations.push(`${rel}:${decl.line}: "${name}" in module ${mod.moduleName} is a ${problem}`);
     }
 
     // Check (d): Invalid ClauseCitations() reference
@@ -840,7 +881,15 @@ export function analyzeModuleFile(filePath) {
     });
   }
 
-  return { file: rel, modules: moduleSummaries, violations };
+  // Check (f): code that cannot change a result
+  const noEffect = findNoEffect(clean);
+  if (/\bStatuteNumber\(/.test(clean)) {
+    for (const { what, line, text } of noEffect) {
+      violations.push(`${rel}:${line}: "${text}" cannot change a result: ${what}`);
+    }
+  }
+
+  return { file: rel, modules: moduleSummaries, violations, noEffect };
 }
 
 export function listJurisdictionModuleFiles(scope) {
@@ -885,6 +934,7 @@ function main() {
   }
 
   const allViolations = [];
+  const noEffectByFile = [];
   let totalModules = 0;
   let totalClauses = 0;
   let totalFactsFields = 0;
@@ -892,6 +942,7 @@ function main() {
   for (const file of files) {
     const res = analyzeModuleFile(file);
     allViolations.push(...res.violations);
+    if (res.noEffect.length > 0) noEffectByFile.push([res.file, res.noEffect.length]);
     for (const mod of res.modules) {
       totalModules += 1;
       totalClauses += mod.reachableClauses.size;
@@ -905,6 +956,14 @@ function main() {
       console.error(`  - ${violation}`);
     }
     process.exit(1);
+  }
+
+  if (noEffectByFile.length > 0) {
+    const total = noEffectByFile.reduce((sum, [, count]) => sum + count, 0);
+    console.log(
+      `Wiring note: ${total} place(s) in ${noEffectByFile.length} module(s) cannot change a result; remove them when the module is converted:`,
+    );
+    for (const [file, count] of noEffectByFile) console.log(`  - ${file}: ${count}`);
   }
 
   console.log(
