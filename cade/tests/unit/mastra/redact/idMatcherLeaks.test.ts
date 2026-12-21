@@ -67,6 +67,8 @@ describe("an ID between slashes, periods or long dashes", () => {
     [`spouse-${SSN}`, [SSN]],
     [`daughter Lily-${SSN}, son Max-${SPOUSE}`, [SSN, SPOUSE]],
     [`Me-${SSN}`, [SSN]],
+    [`WIFE-${SSN}, son LEO-${SPOUSE}`, [SSN, SPOUSE]],
+    [`Child1-${SSN}, Child2-${SPOUSE}`, [SSN, SPOUSE]],
     [`${SSN9}-Jane`, [SSN9]],
     [`SSN 666\u00AD-12-3456`, [SSN]],
     [`ssn-${SSN}`, [SSN]],

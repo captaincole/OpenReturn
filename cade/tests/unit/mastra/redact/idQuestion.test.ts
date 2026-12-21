@@ -78,8 +78,39 @@ describe("a reply", () => {
     ["Chase-4455667788", "What's your account number?", "4455667788"],
     ["4455667788", "What are your bank details for the refund?", "4455667788"],
     ["you're right 44556677889", "Can you double-check that number?", "44556677889"],
+    ["you're right 1234 5678 9012", "Can you double-check that number?", "1234 5678 9012"],
+    ["Chase 1234 5678 9012", "What are your bank details for the refund?", "1234 5678 9012"],
   ])("%j to %j is the account number %j", (reply, message, number) => {
     expect(values(reply, message)).toEqual([`ACCT:${number}`]);
+  });
+
+  it.each([
+    ["01152015", "Can you double-check Lily's date of birth?"],
+    ["7135550199", "That phone number has 11 digits. Can you double-check it?"],
+    ["12345678", "Can you double-check your driver's license number?"],
+  ])("%j to %j is no account number", (reply, message) => {
+    expect(values(reply, message)).toEqual([]);
+  });
+
+  it.each([
+    [
+      "12345678\n125000\n23500",
+      "I need:\n- Control number (box d)\n- Wages (box 1)",
+      ["ID:12345678"],
+    ],
+    [
+      "box 15: 12-3456789-01, box 16: 125000",
+      "What's the state ID number (box 15) and state wages (box 16)?",
+      ["ID:12-3456789-01"],
+    ],
+    ["125000", "What are the wages in box 1? Also, is there a control number in box d?", []],
+    [
+      "123456789012\n1250 1400 900",
+      "What's the policy number on your 1095-A, and the monthly premium?",
+      ["ID:123456789012"],
+    ],
+  ])("%j leaves the amounts beside an identifier", (reply, message, found) => {
+    expect(values(reply, message)).toEqual(found);
   });
 
   it("to a question for a policy, control or state ID number is that identifier", () => {

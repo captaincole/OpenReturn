@@ -48,18 +48,25 @@ export function replyContext(message: string): string {
 }
 
 const BANK =
-  /\b(?:accounts?|accts?|a\/c|routing|rtn|aba|deposit|checking|savings|bank(?:ing)?|digits?|(?:double[- ]?|re-?)check)(?![a-z])/i;
-/*
- * Whether a text is about a bank account at all. "Can you double-check it? It
- * has ten digits" is taken for one: Cade asks that about a number it was given.
- */
+  /\b(?:accounts?|accts?|a\/c|routing|rtn|aba|deposit|checking|savings|bank(?:ing)?)(?![a-z])/i;
+/* Whether a text is about a bank account at all. */
 export const aboutBank = (text: string) => BANK.test(text);
+
+const AGAIN =
+  /\b(?:digits?|(?:double[- ]?|re-?)check|check (?:it|that|the number)|verify|re-?enter)(?![a-z])/i;
+const OTHER_NUMBER = new RegExp(
+  `\\b(?:${[...MONEY_WORDS, ...OTHER_FIELD_LABELS, "birth", "birthday", "dob", "dates?", "licen[sc]e"].join("|")})(?![a-z])`,
+  "i",
+);
+/* "That number doesn't look complete. Can you double-check it?": which number, only an earlier message says. */
+export const asksAgain = (message: string) => AGAIN.test(message) && !OTHER_NUMBER.test(message);
 
 const NUMBER = String.raw`\b(?:account|acct|routing)(?:\s+(?:and|or|&)\s+(?:account|acct|routing))?[*_]*\s*(?:numbers?\b|nos?\b|#)`;
 /* Not a number Cade already has: "account number [ACCT-1]", "account number ending in 4455". */
 const ASKS_ACCOUNT = [
   new RegExp(`${NUMBER}(?!\\s*(?:is\\s+)?(?:\\[|\\d|ending))`, "i"),
   /\bwhich (?:\w+ ){0,2}(?:account|acct)\b/i,
+  /\b(?:bank|deposit|account) (?:details|info(?:rmation)?)\b/i,
   /\bwhere\b.{0,80}\bdirect deposit\b/i,
 ];
 /* Its object is something else: "How much …", "What interest did …", "What's the total …". */

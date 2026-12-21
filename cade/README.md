@@ -61,7 +61,7 @@ With `REDACT_IDS=1` (or `true`, `on`) a model is shown a token in place of an ID
 | --- | --- |
 | `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too |
 | `[RTN-1]`, `[ACCT-1]` | A bank routing number, a bank account number |
-| `[ID-1]` | A labeled identifier: a W-2 control number, a policy, claim, loan or member number, labeled or in answer to Cade's question |
+| `[ID-1]` | A labeled identifier: a W-2 control number, a policy, claim, loan or member number |
 
 - **Where.** In chat (your messages, replayed history, Cade's working memory), tool results, Ask The Tax Code and the grounding requests to Canon.
 - **Attachments are withheld.** No file reaches a model: not a new chat attachment, not one in replayed history, and a prior-year return import is refused. Cade gets the text you typed with the file and asks for the values. Nothing reads a PDF or a scan in its place (no OCR). A document the return must include is still stored and attached, unread.

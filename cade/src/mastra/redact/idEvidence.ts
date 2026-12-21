@@ -280,17 +280,18 @@ const claimSuffix = (src: string, end: number) =>
 /*
  * A written shape is part of a longer identifier only by a code before it or a
  * short number after it: "TXN-123-45-6789", "order-123-45-6789",
- * "123-45-6789-01". A slash, a period, a name or another word beside it is
- * punctuation ("Dana-123-45-6789", "Jane Doe/123-45-6789/1980-01-02").
+ * "123-45-6789-01". A slash, a period, a name in any case or another word beside
+ * it is punctuation ("LEO-123-45-6789", "Jane Doe/123-45-6789/1980-01-02").
  */
-const CODE_BEFORE = /(?<![A-Za-z0-9])(?:[A-Z]{1,4}|(?=[A-Za-z]*\d)[A-Za-z][A-Za-z0-9]*)-$/;
-const WORD_BEFORE = new RegExp(
-  `(?<![a-z0-9])(?:${alternation([...NEGATIVE_LABELS.adjacent, ...NEGATIVE_LABELS.numbered])})-$`,
+const CODES = ["pol", "inv", "po", "clm", "doc"];
+const CODE_BEFORE = new RegExp(
+  `(?<![a-z0-9])(?:${alternation([...NEGATIVE_LABELS.adjacent, ...NEGATIVE_LABELS.numbered, ...CODES])}` +
+    /* "S1-", but "Child1-" is a word with a count. */
+    `|(?![a-z]{3,}\\d{1,2}-)(?=[a-z]*\\d)[a-z][a-z0-9]*)-$`,
   "i",
 );
 export const shapeAttached = (src: string, start: number, end: number) =>
   CODE_BEFORE.test(src.slice(Math.max(0, start - 24), start)) ||
-  WORD_BEFORE.test(src.slice(Math.max(0, start - 24), start)) ||
   /^-\d{1,3}(?!\d)/.test(src.slice(end, end + 5));
 
 /* Nine bare digits are part of one next to any of these: "orders/123456789", "acme-123456789". */

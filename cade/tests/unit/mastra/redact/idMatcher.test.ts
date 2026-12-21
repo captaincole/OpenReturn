@@ -737,6 +737,10 @@ describe("an account number long enough to be sure", () => {
     [`Savings interest\n${ACCOUNT} 1250.33`, ACCOUNT],
     ["Checking: BofA 0012 3456 7890", "0012 3456 7890"],
     ["acct at BofA 1234 5678 9012", "1234 5678 9012"],
+    ["1234 5678 9012 is my checking", "1234 5678 9012"],
+    ["Routing 021000021, Chase 1234 5678 9012", "1234 5678 9012"],
+    [`Routing-021000021, Acct-${ACCOUNT}`, ACCOUNT],
+    ["021000021 44556677-checking", "44556677"],
   ])("%j", (text, number) => expect(kinds(text)).toContain(`ACCT:${number}`));
 
   it.each([
@@ -746,6 +750,8 @@ describe("an account number long enough to be sure", () => {
     [`account number-${ACCOUNT}`, ACCOUNT],
     [`acct${ACCOUNT}`, ACCOUNT],
     [`savings at Chase-${ACCOUNT}`, ACCOUNT],
+    [`account number: Acct-${ACCOUNT}`, ACCOUNT],
+    [`savings at Ally-${ACCOUNT}`, ACCOUNT],
     [`checking CHK-${ACCOUNT}`, `CHK-${ACCOUNT}`],
   ])("%j without the word joined to it", (text, number) => {
     expect(kinds(text)).toEqual([`ACCT:${number}`]);
