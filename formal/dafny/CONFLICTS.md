@@ -59,6 +59,16 @@ When Pass 1 (`Gemini Helium (High)`, strictly blind to `engine/` and the web) re
 ## Registration Rule (Single Source of Truth)
 1. Define `ACTIVE_*_RULE: RuleChoice<T>` or `*_OVERRIDE: RuleOverride` (citing compiled constants from `IrsSourceIds` / `CaSourceIds`, never raw block-ID string literals) + `function ConflictRecord(): RuleConflictRecord` (or `ConflictRecords()`) inside the statute's `.dfy` module.
 2. Wire the `RuleChoice` / `RuleOverride` into code reachable from `Check_*` (for example via `ACTIVE_*_RULE.chosen` or a derived `DEFAULT_POLICY`). Referencing a conflict constant only in `ConflictRecord()` / `ActiveRuleConflicts()` fails `checkWiring.mjs`.
+   **In a converted module** (one that declares its numbers with `StatuteNumber`) every conflict is a `RuleChoice`, the scoped overrides too, and the code selects the rule from `.chosen`. Both readings stay in the code, and the recorded choice is what decides:
+   ```dafny
+   datatype FloorReading = NoFloorBefore2026 | HalfPercentFloor
+   const ACTIVE_FLOOR_RULE: RuleChoice<FloorReading> := RuleChoice(..., chosen := NoFloorBefore2026, rejected := HalfPercentFloor, ...)
+
+   match ACTIVE_FLOOR_RULE.chosen
+   case NoFloorBefore2026 => 0
+   case HalfPercentFloor => RoundRatio(contributionBase, 200)
+   ```
+   A test such as `if |X_OVERRIDE.id| > 0` is always true. It decides nothing, and the check rejects it.
 3. Declare every scope limit inside the `.dfy` module itself and in its `OutOfScopeSubdivisions()` (with a `>= 15`-character reason), never only in sweep filters, and register the module's `ModuleCoverage` in `AllModuleCoverage()`.
 4. Add one entry to `IrsChecker.ActiveRuleConflicts()` (`formal/dafny/irs/IrsChecker.dfy`) or `CaChecker.ActiveRuleConflicts()` (`formal/dafny/ca/CaChecker.dfy`).
 5. Run `node formal/dafny/scripts/verify.mjs`, `node formal/dafny/scripts/checkCoverage.mjs`, and `node formal/dafny/scripts/listConflicts.mjs` (enforces wiring, Z3 verification, exhaustive subdivision coverage, and unique conflict IDs across jurisdictions; pass `--irs`, `--ca`, `--substantive`, or `--json` to filter `listConflicts.mjs`).
