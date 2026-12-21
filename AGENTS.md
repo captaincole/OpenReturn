@@ -18,7 +18,7 @@ Note: the Unix working directory is still `project-merrilin` (the product's earl
 
 **Cade's rules for a document or a topic are skills, loaded by need.** The return agent's instructions (`agents/cade.instructions.ts`) hold only what every turn needs. The rules for each document type (W-2, 1099-B, Form 1098, …) and each topic (self-employment, dependents, credit questions) are Mastra skills in `cade/src/mastra/skills/`, one file each, manually registered in `cade/src/mastra/skills/index.ts`. The prompt lists each skill's name and description; Cade loads the rules with the `skill` tool. Tools in `cade/src/mastra/tools/` sit in four subfolders by role (`core/` for always-loaded return tools and state, `ingest/` for document readers, `entities/` for structured activity recorders, and `deductions/` for the deductions conversation). The `ingest/` and `entities/` tools are not in the prompt either: each skill declares `tools: { ... }`, `ingestTools` (`tools/ingest/ingestTools.ts`) derives its map from `topicSkills`, and Cade loads them on demand with `load_tool` (Mastra's `ToolSearchProcessor`). Put new document or topic rules in a skill and register it once in `skills/index.ts`, not in the main instructions; a question Cade must ask on every return with nothing to trigger it stays in the instructions.
 
-**A tool's ID fields take the token form.** With `REDACT_IDS=1` the model sees ID numbers as tokens (`[SSN-1]`), and each tool registry is wrapped by `withIdTokens` (`cade/src/mastra/redact/`), which swaps a token for the real number before the tool's body runs. Mastra checks the input schema before the wrapper, on the token, so an ID field in a tool's input schema is a plain `z.string()`: no digit pattern, no length. Check the number's shape in `execute`. A new agent gets `IdRedactor` in its input processors and its tools behind `withIdTokensAll`.
+**With `REDACT_IDS=1` the model sees ID numbers as tokens (`[SSN-1]`) and gets no file.** A new tool, agent or model call has duties: see [ID redaction](#id-redaction-redact_ids).
 
 The end goal is a three-stage workflow:
 
@@ -369,6 +369,29 @@ Categories (see `cade/src/mastra/tools/core/taxFacts.ts` for the enum):
 
 Add categories as the domain grows. Prefer splitting over lumping (it's easier to roll up later than to untangle a bucket).
 
+## ID redaction (`REDACT_IDS`)
+
+Off by default. With `REDACT_IDS=1` a model is shown a token (`[SSN-1]`) in place of each ID number and is sent no file; tools get the real number. `cade/README.md` ("ID redaction") lists what a user gets and what is not covered: names, addresses, phone numbers, emails and dates of birth, a request made to Canon directly, and data at rest.
+
+- **The matcher** (`cade/src/mastra/redact/idMatcher.ts` and the `id*.ts` files beside it) finds SSNs, ITINs, ATINs, EINs, other tax IDs, routing and account numbers, labeled identifiers such as a W-2 control number, and a masked SSN as one token. It is pure. `cade/tests/unit/mastra/redact/idMatcherCorpus.test.ts` measures it on a synthetic set of forms.
+- **The vault** (`db/idVault.ts`, table `id_vault` in `app.db`, plain text like `tax_facts`) maps each token to its number, per filing. A token's text never changes. The column `said` lists the kinds a number was called outright: a number nobody called anything goes in any field its digits fit, and `redact/idResolve.ts` refuses a number in a field of another kind.
+- **`IdRedactor`** (`agents/idRedactor.ts`) rewrites what a conversation's model is sent: new messages, replayed history, tool calls and results, system text and working memory. A file part becomes `[Attachment withheld for ID redaction.]` and the turn runs on the text typed with it; nothing reads the file in its place (no OCR). While the flag is on, Cade's instructions gain one paragraph (`agents/redaction.instructions.ts`) and `request-document-upload` makes no card for a document Cade would read. With it off, the instructions are the conversation's own text.
+- **`withIdTokens`** (`redact/withIdTokens.ts`) is the tool boundary: a token in a tool's input becomes its number before the tool's body runs, and the output or the error's message is tokenized again. Tokens resolve with the flag off too, because a thread from a time it was on still holds them. Nothing stored holds a token: `assertNoTokenValue` refuses the exact form `[KIND-n]` in a fact, assumption or decision, and the engine refuses it in `evaluateScenario` and before it fills a form (`engine/src/placeholders.ts`).
+- **Ask and grounding** send Canon tokens (`workflows/askTurn/index.ts`, `workflows/reviewDecision/steps.ts`). An Ask thread has no filing: its tokens are numbered for one call and put back before the turn is stored.
+- **The last check** (`redact/outboundCheck.ts`) reads the finished request of a conversation and shares no code with the matcher. If the request still holds a tax ID or routing number the vault knows, or a known all-digit account number of eight digits or more, nothing is sent: the turn fails with a message that gives a count, and one console line gives the same count. It is there to catch a fault in the matcher.
+- **Logs and traces.** No trace exporter runs (`server/observability.ts`), and `ConsoleLogger` writes "Details withheld (REDACT_IDS)" with the error's class.
+- **Two changes hold with the flag off too.** `record-tax-facts` refuses an SSN given as a number instead of a string. Two engine errors no longer quote a fact's value: a field that will not fill gives the value's length, and a fact of the wrong type gives its type.
+
+`id_vault` gained `said` with no migration. A database that an earlier build of this feature made lacks the column, and the vault's queries fail on it: wipe it as "Data-model iteration" above says.
+
+**When you add code:**
+
+- **A tool registry is wrapped** with `withIdTokensAll` (one tool: `withIdTokens`). `cade/tests/unit/mastra/redact/toolRegistries.test.ts` calls every tool of both agents and of the ingest registry with a token the filing never issued, and fails for a tool that is not wrapped. Add a new registry to its list.
+- **An ID field in a tool's input schema is a plain `z.string()`**: no digit pattern, no length. Mastra checks the schema before the wrapper, on the token. Check the number's shape in `execute`.
+- **A new agent lists `new IdRedactor()` first** in its input processors.
+- **A model call that carries a file or a rendered page calls `requireVisionAllowed()` first** (`redact/attachments.ts`), as the prior-year import does (`workflows/ingestPriorReturn/`). A model call outside an agent that carries text tokenizes it first, as Ask and grounding do.
+- **A fact key or a field that holds an ID gets a test.** The matcher knows such a field by its name (`fieldKind` in `redact/idFields.ts`). The test shows that the value becomes a token and comes back as it was written (`cade/tests/unit/mastra/db/idVault.test.ts` has the pattern).
+
 ## Reference-document RAG and the grounding workflow
 
 ### Where the corpus lives
@@ -636,7 +659,7 @@ If you're a fresh Claude Code session starting in this folder: read this file, t
 
 ## Things explicitly out of scope (for now)
 
-- A dedicated OCR/parsing service. Document reading DOES work today — chat attachments are sent inline to Cade (base64 in the stream, `AppShell.tsx` `sendChat`), Claude reads the PDF/image natively, then calls the structured ingest tools (`ingestW2`, `ingest1099Div`, `ingest1099B`, …). Out of scope is only a separate extraction pipeline (batch OCR, non-chat ingestion paths).
+- A dedicated OCR/parsing service. Document reading DOES work today — chat attachments are sent inline to Cade (base64 in the stream, `AppShell.tsx` `sendChat`), Claude reads the PDF/image natively, then calls the structured ingest tools (`ingestW2`, `ingest1099Div`, `ingest1099B`, …). Out of scope is only a separate extraction pipeline (batch OCR, non-chat ingestion paths). With `REDACT_IDS=1` no attachment is sent to a model: the taxpayer types the values.
 - Direct IRS filing (human-in-the-loop CPA signs off first)
 - Multi-tenant auth / client portal (single-user for prototyping)
 - Pricing, payments, scheduling (Stage 1 only cares about extracting facts)

@@ -58,7 +58,7 @@ Provisionally, Yes! We are still validating our results, but we have a 100% comp
 ## Before you use this — read honestly
 
 - **Your tax data goes to your model.** Every conversation turn and every background check sends your tax facts to the model you configured. A local model or your own private infrastructure keeps the data with you; a cloud API (Anthropic, OpenAI) does not.
-- **Optional ID redaction.** Set `REDACT_IDS=1` and restart Cade to replace detected tax IDs and bank numbers with tokens like `[SSN-1]` in chat, tool results, Ask and grounding requests. Cade disables trace exports and suppresses log details. Tools restore the originals from a per-filing plaintext table in `app.db`. Label bank numbers explicitly because free-text matching can miss ambiguous values. Cade blocks new chat attachments and prior-year PDF imports for every model, and omits earlier attachments when replaying chat. Type the relevant details in chat instead. Files can still be stored locally.
+- **Optional ID redaction.** Set `REDACT_IDS=1` and restart Cade. The model is then shown a token such as `[SSN-1]` in place of each tax ID, bank routing or account number and labeled identifier (a W-2 control number), and no attachment reaches it: you type the values in chat. Names, addresses, phone numbers, emails and dates of birth are not covered, and your data on disk stays plain text. [What it covers and what it does not](cade/README.md#id-redaction).
 - **This is not tax advice.** OpenReturn is in beta and produces *drafts*. Have a CPA check the work.
 - **Coverage is narrow** — see [what OpenReturn supports](docs/testing-with-your-return.md#what-openreturn-supports). Outside it, Cade says "we don't handle that yet" rather than guess.
 
