@@ -1,4 +1,4 @@
-import { PLACEHOLDER_RE } from "@openreturn/engine";
+import { PLACEHOLDER_KINDS, PLACEHOLDER_RE } from "@openreturn/engine";
 import type { Scope } from "../db/appDb";
 import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
 import { fieldKind, labelFromKey, numberFitsField } from "./idFields";
@@ -7,10 +7,12 @@ import type { IdKind } from "./idMatcher";
 
 /*
  * Tokens back into numbers, for a tool's input (redact/withIdTokens.ts), and
- * the two refusals that keep a wrong value out of the return:
+ * the three refusals that keep a wrong value out of the return:
  *
  * - a token this filing never issued (the model made it up);
- * - a number in a field of another kind: the spouse's SSN in routingNumber.
+ * - a number in a field of another kind: the spouse's SSN in routingNumber;
+ * - a miscopied token in a field that holds an ID: "[ACCOUNT-1]" or "ACCT#1"
+ *   would otherwise be stored, and printed, as the account number.
  *
  * Each refusal tells the model what to do next and holds no number.
  */
@@ -57,6 +59,20 @@ function wrongField(field: string, said: readonly IdKind[]): string {
     : `does not have the form of ${KIND_NAMES[expected]}`;
   return `This number ${why}, so it can't go in ${field}. Ask the taxpayer to confirm what the number is.`;
 }
+
+/*
+ * What a model writes when it copies a token wrongly: brackets around anything
+ * else, or a kind word alone with a small number ("ACCT#1", "ssn 2", "REDACTED").
+ * No ID looks like that, so in a field that holds an ID it is never the value.
+ */
+const KIND_WORDS = [...PLACEHOLDER_KINDS, "ACCOUNT", "ROUTING", "REDACTED"].join("|");
+const KIND_WORD_ALONE = new RegExp(
+  `^[^a-z0-9]*(?:${KIND_WORDS})[^a-z0-9]*\\d{0,3}[^a-z0-9]*$`,
+  "i",
+);
+const notAToken = (field: string) =>
+  `The value for ${field} is not an ID token from this conversation and not a number. Nothing was done. ` +
+  `Pass the token exactly as it was shown, brackets included, or ask the taxpayer for the number.`;
 
 /* One swap this call made: the token the model wrote and the text the tool got for it. */
 export interface Substitution {
@@ -113,18 +129,24 @@ export async function resolveDeep<T>(
   if (!redacting && unknown.length === tokens.size) return { value: input, used: [] };
   const said = saidByNumber(entries);
   const used = new Map<string, Substitution>();
-  const value = await mapStrings(input, (text, field) =>
-    text.replace(PLACEHOLDER_RE, (token) => {
+  const value = await mapStrings(input, (text, field) => {
+    const expected = fieldKind(labelFromKey(field));
+    let rest = text;
+    const resolved = text.replace(PLACEHOLDER_RE, (token) => {
       const entry = byToken.get(token);
       if (!entry) return token;
       const called = said.get(compact(entry.value)) ?? [];
       if (!numberFitsField(field, entry.value, called)) throw new Error(wrongField(field, called));
-      const nine = fieldKind(labelFromKey(field)) === "RTN" && text.trim() === token;
+      rest = rest.replace(token, "");
+      const nine = expected === "RTN" && text.trim() === token;
       const real = nine ? entry.value.replace(/\D/g, "") : entry.value;
       used.set(`${token} ${real}`, { token, value: real });
       return real;
-    }),
-  );
+    });
+    const miscopied = /[[\]]/.test(rest) || (rest === text && KIND_WORD_ALONE.test(text));
+    if (expected && miscopied) throw new Error(notAToken(field));
+    return resolved;
+  });
   return { value: value as T, used: [...used.values()] };
 }
 

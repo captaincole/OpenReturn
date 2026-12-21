@@ -6,9 +6,9 @@ import { hasTokens, putBack, putBackText, resolveDeep } from "./idResolve";
 /*
  * The tool side of REDACT_IDS. The model only ever has tokens ([SSN-1]), so before
  * a tool's body runs, each token in its input becomes the number it stands for,
- * from the filing's vault (redact/idResolve.ts, which also refuses a made-up
- * token and a number in a field of another kind). Everything the tool stores is
- * therefore real: a token is never stored, in a value, a key or a note.
+ * from the filing's vault (redact/idResolve.ts, which also refuses a made-up or
+ * miscopied token and a number in a field of another kind). Everything the tool
+ * stores is therefore real: a token is never stored, in a value, a key or a note.
  *
  * With REDACT_IDS on, what the tool gives back is covered again. Its output is
  * tokenized like any text, and then each value this call resolved is put back

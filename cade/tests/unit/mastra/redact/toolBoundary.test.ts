@@ -233,3 +233,104 @@ describe("a call for another tax year", () => {
     expect(await outcome("1")).toBe(await outcome("0"));
   });
 });
+
+/*
+ * A model that copies a token wrongly writes something no guard for real tokens
+ * catches, and the return would print it: "ACCOUNT-1" as the account number of
+ * a refund. In a field that holds an ID such a value is never the ID.
+ */
+describe("a miscopied token in a field that holds an ID", () => {
+  const refund = (accountNumber: unknown, routingNumber: unknown = "011000015") =>
+    fact("refund_deposit.account_1", { routingNumber, accountNumber, accountType: "checking" });
+  const notAToken = (field: string) =>
+    `The value for ${field} is not an ID token from this conversation and not a number. Nothing was done. ` +
+    `Pass the token exactly as it was shown, brackets included, or ask the taxpayer for the number.`;
+
+  it.each([
+    "[ACCOUNT-1]",
+    "[ROUTING-1]",
+    "[CHECKING-1]",
+    "[BANK ACCOUNT-1]",
+    "[ACCTNUM-1]",
+    "[ACCT-1a]",
+    "[ACCT-one]",
+    "[ACCT-01]",
+    "[acct-1]",
+    "[SSN #1]",
+    "[SSN:1]",
+    "[A C C T-1]",
+    "[REDACTED]",
+    "REDACTED",
+    "[SSN]",
+    "ACCT#1",
+    "ACCT-1",
+    "acct 12",
+    "Account",
+  ])("refuses %j as an account number and stores nothing", async (copy) => {
+    process.env.REDACT_IDS = "1";
+    const scope = await newFiling();
+    await expect(record(scope, refund(copy))).rejects.toThrow(notAToken("accountNumber"));
+    expect(await taxFacts.listFacts(scope)).toEqual([]);
+  });
+
+  it("names the field, also a fact that is the ID itself, and one beside a real token", async () => {
+    process.env.REDACT_IDS = "1";
+    const scope = await newFiling();
+    const account = await vault.tokenFor(scope, "ACCT", "4455667788");
+    await expect(record(scope, fact("identity.ssn", "[SSN]"))).rejects.toThrow(
+      notAToken("identity.ssn"),
+    );
+    await expect(record(scope, refund(account, "[RTN]"))).rejects.toThrow(
+      notAToken("routingNumber"),
+    );
+    await expect(record(scope, refund(`${account} [ACCT]`))).rejects.toThrow(
+      notAToken("accountNumber"),
+    );
+    expect(await taxFacts.listFacts(scope)).toEqual([]);
+  });
+
+  it("takes a real token and an account number as it is written", async () => {
+    process.env.REDACT_IDS = "1";
+    const scope = await newFiling();
+    const account = await vault.tokenFor(scope, "ACCT", "AB-0123");
+    await record(
+      scope,
+      refund(account),
+      fact("refund_deposit.account_2", refund("ACCT-4471").value),
+    );
+    const numbers = (await taxFacts.listFacts(scope)).map(
+      (row) => (row.value as { accountNumber: string }).accountNumber,
+    );
+    expect(numbers.sort()).toEqual(["AB-0123", "ACCT-4471"]);
+  });
+
+  /* Brackets and kind words are ordinary in names, notes and keys: only an ID field is checked. */
+  it("leaves such text alone everywhere else", async () => {
+    process.env.REDACT_IDS = "1";
+    const scope = await newFiling();
+    const said = {
+      "investment.payer_name": "Schwab Acct 2",
+      "k1.footnote": "See [Box 12] of the W-2",
+      "state.form_note": "[Form 540]",
+      "business.name": "EIN 12",
+      "refund.note": "[ACCOUNT-1] and [SSN-01]",
+    };
+    await record(scope, ...Object.entries(said).map(([key, value]) => fact(key, value)));
+    const rows = await taxFacts.listFacts(scope);
+    expect(Object.fromEntries(rows.map((row) => [row.key, row.value]))).toEqual(said);
+  });
+
+  it("with REDACT_IDS off, checks only a call that holds a token of the filing", async () => {
+    const scope = await newFiling();
+    const account = await vault.tokenFor(scope, "ACCT", "4455667788");
+    process.env.REDACT_IDS = "0";
+    await expect(record(scope, refund(account, "[ROUTING-1]"))).rejects.toThrow(
+      notAToken("routingNumber"),
+    );
+    /* No token in the call: the wrapper stays out of the way, as before the feature. */
+    await record(scope, refund("[ACCOUNT-1]"));
+    expect(await taxFacts.listFacts(scope)).toMatchObject([
+      { value: { accountNumber: "[ACCOUNT-1]" } },
+    ]);
+  });
+});
