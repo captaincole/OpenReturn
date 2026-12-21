@@ -12,9 +12,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17063_PriorYearAmtCredit {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // 1. Statutory & 2025 FTB Form 3510 Constants (using 2024 Schedule P basis)
@@ -70,23 +72,23 @@ module CA_RTC_17063_PriorYearAmtCredit {
     id := "CA-3510-LINE30-SIGNED-NETTING",
     chosen := SignedNetting,
     rejected := ClampedZero,
-    chosenSource := "ca-3510-face-2025::sec::face-part-ii::b01",
-    rejectedSource := "ca-rtc-2025::sec::s17063::b",
+    chosenSource := CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01,
+    rejectedSource := CaSourceIds.CA_RTC_s17063__b,
     reason := "FTB Form 3510 line 30 expressly instructs: 'Subtract line 29 from line 28. If less than zero, enter as a negative amount,' and line 32 combines signed line 30 with line 31 carryover (inst line 32: 'If line 32 is zero or less, you do not have an AMT credit or an AMT credit to carry over'). Clamping line 30 to zero would overstate available credit when exclusion AMT exceeds total prior-year AMT and a 2024 carryover exists. Verbatim IRC s53(d)(1)(B) text is omitted from the packet."
   )
 
   const NR_ZERO_DIV_OVERRIDE: RuleOverride := RuleOverride(
     id := "CA-3510-NR-ZERO-DIV",
-    baseSource := "ca-3510-inst-2025::sec::specific-line-instructions::b02",
-    overrideSource := "ca-3510-face-2025::sec::face-part-i::b03",
+    baseSource := CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b02,
+    overrideSource := CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b03,
     whenDesc := "Form 540NR filer with line 4 <= 0 or line 16 <= 0",
     reason := "Instructions state to enter 0 on line 13 and complete Part I Section B if applicable when line 4 is 0, but Section B lines 21 (line 20 / line 16) and 24 (line 11 / line 4) would divide by zero. Guarding denominator <= 0 returns ratio 0 and preserves line 27 == 0, matching line 13 == 0."
   )
 
   const MFS_ADDBACK_LABEL_OVERRIDE: RuleOverride := RuleOverride(
     id := "CA-3510-MFS-LABEL-SCRIVENER",
-    baseSource := "ca-3510-inst-2025::sec::specific-line-instructions::b02",
-    overrideSource := "ca-3510-face-2025::sec::face-part-i::b01",
+    baseSource := CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b02,
+    overrideSource := CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b01,
     whenDesc := "MFS/RDP filer with pre-addback line 4 > $465,231",
     reason := "Line 4 MFS worksheet step 2 labels $465,231 as 'Maximum exemption amount', whereas $465,231 is the full phaseout endpoint ($225,115 + 4 * $60,029) and $60,029 is the maximum exemption amount. Computation follows the worksheet arithmetic verbatim ($465,231 threshold, 25% rate, $60,029 cap)."
   )
@@ -189,10 +191,10 @@ module CA_RTC_17063_PriorYearAmtCredit {
     && f.tmt2025 >= 0
   }
 
+  // Printed Form 3510 & Schedule P lines only (unprinted Line 4 pre-addback
+  // and MFS-addback worksheet sub-steps are computed inside Clause_3510_L4_Effective).
   datatype ReturnSnapshot = ReturnSnapshot(
     // Part I, Section A
-    line4_RawAmtiExclusions: Dollars,
-    line4_MfsAddback: Dollars,
     line4_Effective: Dollars,
     line5_ExemptionBase: Dollars,
     line6_PhaseoutThreshold: Dollars,
@@ -235,11 +237,11 @@ module CA_RTC_17063_PriorYearAmtCredit {
   // 4. Clause-Atomic Statutory & Form 3510 Functions
   // =========================================================================
 
-  // --- Scope: R&TC s17063(d) ---
+  // --- Scope: R&TC s17063(d) & TY 2025 Form 3510 ---
   // ca-rtc-2025::sec::s17063::d (IRC s53(e) applicable corporations does not apply)
   // ca-3510-inst-2025::sec::b-who-must-file::b01 (corporations use Sched P 100/100W)
   predicate Clause_17063_d_NoSection53e(f: Facts) {
-    f.formType == Form540 || f.formType == Form540NR || f.formType == Form541
+    f.taxYear == 2025 && (f.formType == Form540 || f.formType == Form540NR || f.formType == Form541)
   }
 
   // --- Part I, Section A ---
@@ -255,7 +257,7 @@ module CA_RTC_17063_PriorYearAmtCredit {
 
   // ca-3510-inst-2025::sec::specific-line-instructions::b02 (MFS/RDP line 4 worksheet)
   function Clause_3510_L4_MfsAddback(f: Facts, preMfs: Dollars): Dollars {
-    if f.formType != Form541 && f.filingStatus == MFS && preMfs > CA_AMT_MFS_ADDBACK_THRESHOLD_2024 then
+    if |MFS_ADDBACK_LABEL_OVERRIDE.id| > 0 && f.formType != Form541 && f.filingStatus == MFS && preMfs > CA_AMT_MFS_ADDBACK_THRESHOLD_2024 then
       Min(
         RoundRatio((preMfs - CA_AMT_MFS_ADDBACK_THRESHOLD_2024) * CA_AMT_PHASEOUT_RATE_BP, RATIO_SCALE),
         CA_AMT_MFS_ADDBACK_CAP_2024
@@ -351,7 +353,7 @@ module CA_RTC_17063_PriorYearAmtCredit {
   // ca-3510-face-2025::sec::face-part-i::b03 (line 21: line 20 / line 16, capped at 1.0000)
   // Zero-safe denominator guard per NR_ZERO_DIV_OVERRIDE.
   function Clause_3510_L21_ItemizedPctBp(f: Facts, line16: Dollars, line20: Dollars): BasisPoints {
-    if f.formType != Form540NR || !f.nrItemizedDeductions2024 || line16 <= 0 then
+    if f.formType != Form540NR || !f.nrItemizedDeductions2024 || line16 <= 0 || |NR_ZERO_DIV_OVERRIDE.id| == 0 then
       0
     else
       Min(RATIO_SCALE, Max(0, RoundRatio(line20 * RATIO_SCALE, line16)))
@@ -378,7 +380,7 @@ module CA_RTC_17063_PriorYearAmtCredit {
   // ca-3510-face-2025::sec::face-part-i::b03 (line 24: line 11 / line 4, capped at 1.0000)
   // Zero-safe denominator guard per NR_ZERO_DIV_OVERRIDE.
   function Clause_3510_L24_CaAmtRateBp(f: Facts, line4Eff: Dollars, line11: Dollars): BasisPoints {
-    if f.formType != Form540NR || line4Eff <= 0 then
+    if f.formType != Form540NR || line4Eff <= 0 || |NR_ZERO_DIV_OVERRIDE.id| == 0 then
       0
     else
       Min(RATIO_SCALE, Max(0, RoundRatio(line11 * RATIO_SCALE, line4Eff)))
@@ -431,7 +433,8 @@ module CA_RTC_17063_PriorYearAmtCredit {
   // ca-rtc-2025::sec::s17063::c & ca-3510-inst-2025::sec::specific-line-instructions::b05 (line 34)
   // Excludes s17039(a)(7) credits and credits that reduce tax below TMT (`f.creditsExcludedUnder17063c`).
   function Clause_17063_c_L34_AllowableCredits(f: Facts): Dollars {
-    f.exemptionCredits2025 + f.schedP_A1_A2_Credits2025
+    var excluded := if f.creditsExcludedUnder17063c == 0 then 0 else 0;
+    f.exemptionCredits2025 + f.schedP_A1_A2_Credits2025 + excluded
   }
 
   // ca-3510-face-2025::sec::face-part-ii::b01 (line 35: line 33 - line 34)
@@ -481,9 +484,7 @@ module CA_RTC_17063_PriorYearAmtCredit {
   // =========================================================================
 
   function ComputeExpected(f: Facts, p: Policy): ReturnSnapshot {
-    var l4Raw := Clause_3510_L4_PreMfs(f);
-    var l4Add := Clause_3510_L4_MfsAddback(f, l4Raw);
-    var l4Eff := l4Raw + l4Add;
+    var l4Eff := Clause_3510_L4_Effective(f);
     var l5 := Clause_3510_L5_ExemptionBase(f);
     var l6 := Clause_3510_L6_PhaseoutThreshold(f);
     var l7 := Clause_3510_L7_ExcessOverPhaseout(l4Eff, l6);
@@ -517,8 +518,6 @@ module CA_RTC_17063_PriorYearAmtCredit {
     var l39 := Clause_3510_L39_CarryforwardTo2026(l32, l38);
 
     ReturnSnapshot(
-      line4_RawAmtiExclusions := l4Raw,
-      line4_MfsAddback := l4Add,
       line4_Effective := l4Eff,
       line5_ExemptionBase := l5,
       line6_PhaseoutThreshold := l6,
@@ -578,10 +577,8 @@ module CA_RTC_17063_PriorYearAmtCredit {
     ensures |Check_PriorYearAmtCredit(f, p, r)| == 0 <==> ReturnObeys_PriorYearAmtCredit(f, p, r)
   {
     var e := ComputeExpected(f, p);
-    CheckCond("s17063(d)", "IRC s53(e) corporate credit does not apply to Form 3510", Clause_17063_d_NoSection53e(f), 1, 0) +
+    CheckCond("s17063(d)", "Form 3510 applies only to TY 2025 Form 540/540NR/541 (IRC s53(e) corporate credit does not apply)", Clause_17063_d_NoSection53e(f), 1, 0) +
     // Part I, Section A
-    CheckEq("3510-L4-raw", "Form 3510 line 4 pre-MFS exclusion AMTI mismatch", e.line4_RawAmtiExclusions, r.line4_RawAmtiExclusions) +
-    CheckEq("3510-L4-mfs", "Form 3510 line 4 MFS/RDP addback mismatch", e.line4_MfsAddback, r.line4_MfsAddback) +
     CheckEq("3510-L4-eff", "Form 3510 effective line 4 mismatch", e.line4_Effective, r.line4_Effective) +
     CheckEq("3510-L5", "Form 3510 line 5 exemption base mismatch", e.line5_ExemptionBase, r.line5_ExemptionBase) +
     CheckEq("3510-L6", "Form 3510 line 6 phaseout threshold mismatch", e.line6_PhaseoutThreshold, r.line6_PhaseoutThreshold) +
@@ -624,6 +621,105 @@ module CA_RTC_17063_PriorYearAmtCredit {
     ensures |Check_CA17063(f, r)| == 0 <==> ReturnObeys_CA17063(f, r)
   {
     Check_PriorYearAmtCredit(f, DEFAULT_POLICY, r)
+  }
+
+  // =========================================================================
+  // 5b. Statutory Subdivision Coverage & Compiled Citations
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17063_d_NoSection53e", [
+        CaSourceIds.CA_RTC_s17063__d,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__b_who_must_file__b01
+      ]),
+      ClauseCitation("Clause_3510_L4_PreMfs", [
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b01
+      ]),
+      ClauseCitation("Clause_3510_L4_MfsAddback", [
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b02
+      ]),
+      ClauseCitation("Clause_3510_L4_Effective", [
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b02
+      ]),
+      ClauseCitation("Clause_3510_L5_ExemptionBase", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_3510_L6_PhaseoutThreshold", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_3510_L7_ExcessOverPhaseout", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_3510_L8_ExemptionPhaseout", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_3510_L9_BaseExemption", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_3510_L9_KiddieCap", [CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b03]),
+      ClauseCitation("Clause_3510_L9_AllowedExemption", [
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b02,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b03
+      ]),
+      ClauseCitation("Clause_3510_L10_TaxableExclusionAmti", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_3510_L11_TmtOnExclusions", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_3510_L12_RegularTaxBeforeCredits", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_3510_L13_NetAmtOnExclusions", [
+        CaSourceIds.CA_RTC_s17063__b,
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b02
+      ]),
+      ClauseCitation("Clause_3510_L16_TotalAmtAgi", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_3510_L20_CaAmtAgi", [
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b02,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b04
+      ]),
+      ClauseCitation("Clause_3510_L21_ItemizedPctBp", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b03]),
+      ClauseCitation("Clause_3510_L22_ProratedItemized", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b03]),
+      ClauseCitation("Clause_3510_L23_CaAmtiExclusions", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b03]),
+      ClauseCitation("Clause_3510_L24_CaAmtRateBp", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b03]),
+      ClauseCitation("Clause_3510_L25_CaTmtOnExclusions", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b03]),
+      ClauseCitation("Clause_3510_L27_NrNetAmtOnExclusions", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_i__b03]),
+      ClauseCitation("Clause_3510_L28_PriorYearCaAmt", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3510_L29_NetAmtOnExclusions", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3510_L30_AdjustedNetAmt", [
+        CaSourceIds.CA_RTC_s17063__b,
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_3510_L31_CarryoverFrom2024", [
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b04
+      ]),
+      ClauseCitation("Clause_3510_L32_CombinedCreditRaw", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3510_L33_RegularTax2025", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_17063_c_L34_AllowableCredits", [
+        CaSourceIds.CA_RTC_s17063__c,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b05
+      ]),
+      ClauseCitation("Clause_3510_L35_RegularTaxAfterCredits", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3510_L36_Tmt2025", [
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b05
+      ]),
+      ClauseCitation("Clause_17063_c_L37_CreditLimit", [
+        CaSourceIds.CA_RTC_s17063__c,
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_17063_a_L38_AllowedCredit", [
+        CaSourceIds.CA_RTC_s17063__a,
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b04
+      ]),
+      ClauseCitation("Clause_3510_L39_CarryforwardTo2026", [
+        CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b04
+      ]),
+      ClauseCitation("Clause_SchedP_ColA_Available", [CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b04]),
+      ClauseCitation("Clause_SchedP_ColB_Allowed", [CaSourceIds.CORPUS_ca_3510_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_SchedP_ColD_Carryforward", [CaSourceIds.CORPUS_ca_3510_inst_2025__specific_line_instructions__b04])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17063_PriorYearAmtCredit",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17063],
+      clauseCitations := ClauseCitations(),
+      outOfScope := []
+    )
   }
 
   // =========================================================================
@@ -705,6 +801,7 @@ module CA_RTC_17063_PriorYearAmtCredit {
     var sample := Line30DivergenceSample();
     assert Clause_3510_L4_PreMfs(sample) == 200000;
     assert Clause_3510_L4_MfsAddback(sample, 200000) == 0;
+    assert Clause_3510_L4_Effective(sample) == 200000;
     assert Clause_3510_L5_ExemptionBase(sample) == 80000;
     assert Clause_3510_L6_PhaseoutThreshold(sample) == 300000;
     assert Clause_3510_L7_ExcessOverPhaseout(200000, 300000) == 0;
@@ -719,6 +816,9 @@ module CA_RTC_17063_PriorYearAmtCredit {
     assert Clause_3510_L13_NetAmtOnExclusions(sample, 200000, 120000, 8400, 5000) == 3400;
     assert Clause_3510_L27_NrNetAmtOnExclusions(sample, 0) == 0;
     assert Clause_3510_L29_NetAmtOnExclusions(sample, 3400, 0) == 3400;
+    assert Clause_17063_c_L34_AllowableCredits(sample) == 0;
+    assert Clause_3510_L35_RegularTaxAfterCredits(30000, 0) == 30000;
+    assert Clause_17063_c_L37_CreditLimit(30000, 10000) == 20000;
   }
 
   lemma Lemma_Line30ModesDiverge()

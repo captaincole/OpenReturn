@@ -14,9 +14,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17054_ExemptionCredits {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // 1. Constants (TY 2025 FTB Indexed & Unindexed Base Statutory Figures)
@@ -71,8 +73,8 @@ module CA_RTC_17054_ExemptionCredits {
     id := "ca-17054-TY2025-INDEXING",
     chosen := IndexedTY2025,
     rejected := UnindexedBaseStatute,
-    chosenSource := "ca-540-face-2025::sec::face-page-1::b02; ca-540-face-2025::sec::face-page-2::b01; ca-540-inst-2025::sec::line-32-exemption-credits::b02",
-    rejectedSource := "ca-rtc-2025::sec::s17054::a; ca-rtc-2025::sec::s17054::b; ca-rtc-2025::sec::s17054::d-1; ca-rtc-2025::sec::s17054.1::b",
+    chosenSource := CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02 + "; " + CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01 + "; " + CaSourceIds.CORPUS_ca_540_inst_2025__line_32_exemption_credits__b02,
+    rejectedSource := CaSourceIds.CA_RTC_s17054__a + "; " + CaSourceIds.CA_RTC_s17054__b + "; " + CaSourceIds.CA_RTC_s17054__d_1 + "; " + CaSourceIds.CA_RTC_s17054_1__b,
     reason := "R&TC § 17054(i) and § 17054.1(f) explicitly delegate annual CCPI inflation recomputation to the FTB; TY 2025 Form 540 publishes $153 (personal/blind/senior), $475 (dependent), and thresholds $252,203 / $378,310 / $504,411."
   )
 
@@ -80,8 +82,8 @@ module CA_RTC_17054_ExemptionCredits {
     id := "ca-17054-MFJ-ONE-DEP-BAR",
     chosen := PerIndividualBar,
     rejected := WholeJointCreditBar,
-    chosenSource := "ca-540-inst-2025::sec::line-7-personal-exemptions::b01",
-    rejectedSource := "ca-rtc-2025::sec::s17054::h",
+    chosenSource := CaSourceIds.CORPUS_ca_540_inst_2025__line_7_personal_exemptions__b01,
+    rejectedSource := CaSourceIds.CA_RTC_s17054__h,
     reason := "§ 17054(h) zeros 'the credit amount applicable to that individual', which is ambiguous for a joint return where only one spouse can be claimed as a dependent. Form 540 Line 7 instructions adopt the per-individual reading (enter 1 on Line 7)."
   )
 
@@ -89,8 +91,8 @@ module CA_RTC_17054_ExemptionCredits {
     id := "ca-17054-MFS-BLIND-SPOUSE",
     chosen := RequireStatuteSpouseBlindTest,
     rejected := AllowSpouseBlindWithoutIncomeTest,
-    chosenSource := "ca-rtc-2025::sec::s17054::f",
-    rejectedSource := "ca-540-face-2025::sec::face-page-1::b02",
+    chosenSource := CaSourceIds.CA_RTC_s17054__f,
+    rejectedSource := CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02,
     reason := "Form 540 face line 8 omits the statutory MFS conditions in § 17054(f) requiring the blind spouse to have no gross income and not be the dependent of another taxpayer. Under the 4-test checklist no override applies, so the statute governs."
   )
 
@@ -173,6 +175,9 @@ module CA_RTC_17054_ExemptionCredits {
     mfsBlindSpouse := ACTIVE_MFS_BLIND_SPOUSE_RULE.chosen
   )
 
+  // Printed Form 540 exemption lines only (internal AGI Limitation Worksheet
+  // intermediate lines are computed inside the checker without requiring callers
+  // to copy unprinted worksheet lines into ReturnSnapshot).
   datatype ReturnSnapshot = ReturnSnapshot(
     line6DependentChecked: bool,
     line7Count: int,
@@ -184,17 +189,6 @@ module CA_RTC_17054_ExemptionCredits {
     line10Count: int,
     line10Amount: Dollars,
     line11TotalBeforePhaseout: Dollars,
-    wsExcessAgi: Dollars,                 // Worksheet line c
-    wsIncrements: int,                    // Worksheet line d
-    wsReductionPerExemption: Dollars,     // Worksheet line e
-    wsPbsCount: int,                      // Worksheet line f
-    wsPbsReduction: Dollars,              // Worksheet line g
-    wsPbsGrossAmount: Dollars,            // Worksheet line h
-    wsPbsAllowedAmount: Dollars,          // Worksheet line i
-    wsDepCount: int,                      // Worksheet line j
-    wsDepReduction: Dollars,              // Worksheet line k
-    wsDepGrossAmount: Dollars,            // Worksheet line l
-    wsDepAllowedAmount: Dollars,          // Worksheet line m
     line32ExemptionCredits: Dollars,      // Worksheet line n / Form 540 line 32
     line33TaxAfterExemptions: Dollars     // Form 540 line 33
   )
@@ -410,19 +404,21 @@ module CA_RTC_17054_ExemptionCredits {
     Clause_17054_1_Increments(f, p) * REDUCTION_PER_INCREMENT
   }
 
+  // Statutory per-unit reference helpers used by `PerUnitFloorMatchesWorksheet`
+  // to prove algebraic equivalence with the Form 540 AGI Limitation Worksheet.
   // ca-rtc-2025::sec::s17054.1::a (2) — joint / surviving spouse $12 reduction
-  function Clause_17054_1_a2_JointPersonalAllowed(increments: int, p: Policy): Dollars {
+  function StatutoryPerUnit_JointPersonalAllowed(increments: int, p: Policy): Dollars {
     var unit := Clause_17054_i_UnitPersonalBlindSenior(p);
     Pos(2 * unit - increments * JOINT_PERSONAL_REDUCTION_PER_INCREMENT)
   }
 
   // ca-rtc-2025::sec::s17054.1::a (4) — per-unit personal/blind/senior floor at $0
-  function Clause_17054_1_a4_SinglePbsUnitAllowed(increments: int, p: Policy): Dollars {
+  function StatutoryPerUnit_SinglePbsAllowed(increments: int, p: Policy): Dollars {
     Pos(Clause_17054_i_UnitPersonalBlindSenior(p) - increments * REDUCTION_PER_INCREMENT)
   }
 
   // ca-rtc-2025::sec::s17054.1::a (4) — per-unit dependent floor at $0
-  function Clause_17054_1_a4_SingleDepUnitAllowed(increments: int, p: Policy): Dollars {
+  function StatutoryPerUnit_SingleDepAllowed(increments: int, p: Policy): Dollars {
     Pos(Clause_17054_d1_UnitDependent(p) - increments * REDUCTION_PER_INCREMENT)
   }
 
@@ -499,17 +495,6 @@ module CA_RTC_17054_ExemptionCredits {
     && r.line10Count == Clause_17054_d_Line10DependentCount(f.dependents)
     && r.line10Amount == Clause_540_Line10Amount(f, p)
     && r.line11TotalBeforePhaseout == Clause_540_Line11Total(f, p)
-    && r.wsExcessAgi == Clause_17054_1_ExcessAgi(f, p)
-    && r.wsIncrements == Clause_17054_1_Increments(f, p)
-    && r.wsReductionPerExemption == Clause_17054_1_ReductionPerExemption(f, p)
-    && r.wsPbsCount == Clause_Ws_PbsCount(f, p)
-    && r.wsPbsReduction == Clause_Ws_PbsReduction(f, p)
-    && r.wsPbsGrossAmount == Clause_Ws_PbsGross(f, p)
-    && r.wsPbsAllowedAmount == Clause_Ws_PbsAllowed(f, p)
-    && r.wsDepCount == Clause_Ws_DepCount(f)
-    && r.wsDepReduction == Clause_Ws_DepReduction(f, p)
-    && r.wsDepGrossAmount == Clause_Ws_DepGross(f, p)
-    && r.wsDepAllowedAmount == Clause_Ws_DepAllowed(f, p)
     && r.line32ExemptionCredits == Clause_540_Line32ExemptionCredits(f, p)
     && r.line33TaxAfterExemptions == Clause_540_Line33TaxAfterExemptions(f, p)
   }
@@ -560,17 +545,6 @@ module CA_RTC_17054_ExemptionCredits {
     + CheckEq("line10Count", "R&TC § 17054(d)(1),(d)(2)(A) dependent exemption count mismatch", Clause_17054_d_Line10DependentCount(f.dependents), r.line10Count)
     + CheckEq("line10Amount", "Form 540 line 10 dependent exemption credit amount mismatch", Clause_540_Line10Amount(f, p), r.line10Amount)
     + CheckEq("line11TotalBeforePhaseout", "Form 540 line 11 total exemption credits before phaseout mismatch", Clause_540_Line11Total(f, p), r.line11TotalBeforePhaseout)
-    + CheckEq("wsExcessAgi", "R&TC § 17054.1(a)(1),(b) excess federal AGI over threshold mismatch", Clause_17054_1_ExcessAgi(f, p), r.wsExcessAgi)
-    + CheckEq("wsIncrements", "R&TC § 17054.1(a)(1),(3) ceiling increments mismatch", Clause_17054_1_Increments(f, p), r.wsIncrements)
-    + CheckEq("wsReductionPerExemption", "R&TC § 17054.1(a)(1) $6 reduction per increment mismatch", Clause_17054_1_ReductionPerExemption(f, p), r.wsReductionPerExemption)
-    + CheckEq("wsPbsCount", "AGI Limitation Worksheet line f (lines 7+8+9 count) mismatch", Clause_Ws_PbsCount(f, p), r.wsPbsCount)
-    + CheckEq("wsPbsReduction", "AGI Limitation Worksheet line g (PBS reduction) mismatch", Clause_Ws_PbsReduction(f, p), r.wsPbsReduction)
-    + CheckEq("wsPbsGrossAmount", "AGI Limitation Worksheet line h (PBS gross dollars) mismatch", Clause_Ws_PbsGross(f, p), r.wsPbsGrossAmount)
-    + CheckEq("wsPbsAllowedAmount", "AGI Limitation Worksheet line i / § 17054.1(a)(4) PBS allowed mismatch", Clause_Ws_PbsAllowed(f, p), r.wsPbsAllowedAmount)
-    + CheckEq("wsDepCount", "AGI Limitation Worksheet line j (line 10 count) mismatch", Clause_Ws_DepCount(f), r.wsDepCount)
-    + CheckEq("wsDepReduction", "AGI Limitation Worksheet line k (dependent reduction) mismatch", Clause_Ws_DepReduction(f, p), r.wsDepReduction)
-    + CheckEq("wsDepGrossAmount", "AGI Limitation Worksheet line l (dependent gross dollars) mismatch", Clause_Ws_DepGross(f, p), r.wsDepGrossAmount)
-    + CheckEq("wsDepAllowedAmount", "AGI Limitation Worksheet line m / § 17054.1(a)(4) dependent allowed mismatch", Clause_Ws_DepAllowed(f, p), r.wsDepAllowedAmount)
     + CheckEq("line32ExemptionCredits", "Form 540 line 32 / § 17054.1 phased-out exemption credits mismatch", Clause_540_Line32ExemptionCredits(f, p), r.line32ExemptionCredits)
     + CheckEq("line33TaxAfterExemptions", "Form 540 line 33 tax after exemption credits mismatch", Clause_540_Line33TaxAfterExemptions(f, p), r.line33TaxAfterExemptions)
   }
@@ -597,19 +571,158 @@ module CA_RTC_17054_ExemptionCredits {
       line10Count := Clause_17054_d_Line10DependentCount(f.dependents),
       line10Amount := Clause_540_Line10Amount(f, p),
       line11TotalBeforePhaseout := Clause_540_Line11Total(f, p),
-      wsExcessAgi := Clause_17054_1_ExcessAgi(f, p),
-      wsIncrements := Clause_17054_1_Increments(f, p),
-      wsReductionPerExemption := Clause_17054_1_ReductionPerExemption(f, p),
-      wsPbsCount := Clause_Ws_PbsCount(f, p),
-      wsPbsReduction := Clause_Ws_PbsReduction(f, p),
-      wsPbsGrossAmount := Clause_Ws_PbsGross(f, p),
-      wsPbsAllowedAmount := Clause_Ws_PbsAllowed(f, p),
-      wsDepCount := Clause_Ws_DepCount(f),
-      wsDepReduction := Clause_Ws_DepReduction(f, p),
-      wsDepGrossAmount := Clause_Ws_DepGross(f, p),
-      wsDepAllowedAmount := Clause_Ws_DepAllowed(f, p),
       line32ExemptionCredits := Clause_540_Line32ExemptionCredits(f, p),
       line33TaxAfterExemptions := Clause_540_Line33TaxAfterExemptions(f, p)
+    )
+  }
+
+  // =========================================================================
+  // 6b. Statutory Subdivision Coverage & Compiled Citations
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17054_i_UnitPersonalBlindSenior", [
+        CaSourceIds.CA_RTC_s17054__a,
+        CaSourceIds.CA_RTC_s17054__b,
+        CaSourceIds.CA_RTC_s17054__c,
+        CaSourceIds.CA_RTC_s17054__e,
+        CaSourceIds.CA_RTC_s17054__f,
+        CaSourceIds.CA_RTC_s17054__i,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_17054_d1_UnitDependent", [
+        CaSourceIds.CA_RTC_s17054__d_1,
+        CaSourceIds.CA_RTC_s17054__d_3,
+        CaSourceIds.CA_RTC_s17054__i,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01
+      ]),
+      ClauseCitation("Clause_17054_1_b_Threshold", [
+        CaSourceIds.CA_RTC_s17054_1__b,
+        CaSourceIds.CA_RTC_s17054_1__f,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_32_exemption_credits__b02
+      ]),
+      ClauseCitation("Clause_17054_1_a3_IncrementSize", [
+        CaSourceIds.CA_RTC_s17054_1__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01
+      ]),
+      ClauseCitation("Clause_540_Line6_DependentChecked", [
+        CaSourceIds.CA_RTC_s17054__h,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_17054_ab_BasePersonalCount", [
+        CaSourceIds.CA_RTC_s17054__a,
+        CaSourceIds.CA_RTC_s17054__b,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_17054_h_Line7PersonalCount", [
+        CaSourceIds.CA_RTC_s17054__a,
+        CaSourceIds.CA_RTC_s17054__b,
+        CaSourceIds.CA_RTC_s17054__h,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_7_personal_exemptions__b01
+      ]),
+      ClauseCitation("Clause_17054_e_PrimaryBlindCount", [
+        CaSourceIds.CA_RTC_s17054__e,
+        CaSourceIds.CA_RTC_s17054__h,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_8_blind_exemptions__b01
+      ]),
+      ClauseCitation("Clause_17054_f_SpouseBlindCount", [
+        CaSourceIds.CA_RTC_s17054__e,
+        CaSourceIds.CA_RTC_s17054__f,
+        CaSourceIds.CA_RTC_s17054__h,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_8_blind_exemptions__b01
+      ]),
+      ClauseCitation("Clause_17054_efg_Line8BlindCount", [
+        CaSourceIds.CA_RTC_s17054__e,
+        CaSourceIds.CA_RTC_s17054__f,
+        CaSourceIds.CA_RTC_s17054__h,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_17054_c_PrimarySeniorCount", [
+        CaSourceIds.CA_RTC_s17054__c,
+        CaSourceIds.CA_RTC_s17054__h,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_9_senior_exemptions__b01
+      ]),
+      ClauseCitation("Clause_17054_c_SpouseSeniorCount", [
+        CaSourceIds.CA_RTC_s17054__c,
+        CaSourceIds.CA_RTC_s17054__h,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_9_senior_exemptions__b01
+      ]),
+      ClauseCitation("Clause_17054_c_Line9SeniorCount", [
+        CaSourceIds.CA_RTC_s17054__c,
+        CaSourceIds.CA_RTC_s17054__h,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02
+      ]),
+      ClauseCitation("Clause_17054_d2A_DependentIdSatisfied", [
+        CaSourceIds.CA_RTC_s17054__d_2_A,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_10_dependent_exemptions__b01,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_10_dependent_exemptions__b02
+      ]),
+      ClauseCitation("Clause_17054_d1_DependentQualifies", [
+        CaSourceIds.CA_RTC_s17054__d_1,
+        CaSourceIds.CA_RTC_s17054__d_2_A
+      ]),
+      ClauseCitation("Clause_17054_d_Line10DependentCount", [
+        CaSourceIds.CA_RTC_s17054__d_1,
+        CaSourceIds.CA_RTC_s17054__d_2_A,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01
+      ]),
+      ClauseCitation("Clause_540_Line7Amount", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_540_Line8Amount", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_540_Line9Amount", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_540_Line10Amount", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_540_Line11Total", [CaSourceIds.CORPUS_ca_540_inst_2025__line_11_exemption_amount__b01]),
+      ClauseCitation("Clause_17054_1_ExcessAgi", [
+        CaSourceIds.CA_RTC_s17054_1__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01
+      ]),
+      ClauseCitation("Clause_17054_1_Increments", [
+        CaSourceIds.CA_RTC_s17054_1__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01
+      ]),
+      ClauseCitation("Clause_17054_1_ReductionPerExemption", [
+        CaSourceIds.CA_RTC_s17054_1__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01
+      ]),
+      ClauseCitation("Clause_Ws_PbsCount", [CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01]),
+      ClauseCitation("Clause_Ws_PbsReduction", [CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01]),
+      ClauseCitation("Clause_Ws_PbsGross", [CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01]),
+      ClauseCitation("Clause_Ws_PbsAllowed", [
+        CaSourceIds.CA_RTC_s17054_1__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01
+      ]),
+      ClauseCitation("Clause_Ws_DepCount", [CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01]),
+      ClauseCitation("Clause_Ws_DepReduction", [CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01]),
+      ClauseCitation("Clause_Ws_DepGross", [CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01]),
+      ClauseCitation("Clause_Ws_DepAllowed", [
+        CaSourceIds.CA_RTC_s17054_1__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01
+      ]),
+      ClauseCitation("Clause_540_Line32ExemptionCredits", [
+        CaSourceIds.CA_RTC_s17054_1__c,
+        CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02
+      ]),
+      ClauseCitation("Clause_540_Line33TaxAfterExemptions", [
+        CaSourceIds.CA_RTC_s17054__text,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02
+      ])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17054_ExemptionCredits",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17054, CaSourceIds.SEC_CA_RTC_s17054_1],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17054__d_2_B, "FTB math-error assessment procedure under R&TC § 19051 for omitted dependent TINs is administrative, not a return-line calculation."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17054__g, "Medical visual-acuity definition of blindness (20/200 or 20-degree field) is an upstream medical fact supplied via boolean flags."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17054_1__d, "Nonresident and part-year resident pre-proration sequencing rule is covered by sibling module CA_RTC_17041_NR_NonresidentRatio."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17054_1__e, "Cross-reference to R&TC § 17021.5 for marital status determination is supplied upstream via FilingStatus."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17054_1__g, "Historical effective-date clause applying section to taxable years beginning on or after January 1, 1991.")
+      ]
     )
   }
 
@@ -668,9 +781,9 @@ module CA_RTC_17054_ExemptionCredits {
     ensures r.line7Count >= 0 && r.line8Count >= 0 && r.line9Count >= 0 && r.line10Count >= 0
     ensures r.line7Amount >= 0 && r.line8Amount >= 0 && r.line9Amount >= 0 && r.line10Amount >= 0
     ensures r.line11TotalBeforePhaseout >= 0
-    ensures r.wsExcessAgi >= 0 && r.wsIncrements >= 0 && r.wsReductionPerExemption >= 0
-    ensures r.wsPbsAllowedAmount >= 0 && r.wsPbsAllowedAmount <= r.wsPbsGrossAmount
-    ensures r.wsDepAllowedAmount >= 0 && r.wsDepAllowedAmount <= r.wsDepGrossAmount
+    ensures Clause_17054_1_ExcessAgi(f, p) >= 0 && Clause_17054_1_Increments(f, p) >= 0 && Clause_17054_1_ReductionPerExemption(f, p) >= 0
+    ensures Clause_Ws_PbsAllowed(f, p) >= 0 && Clause_Ws_PbsAllowed(f, p) <= Clause_Ws_PbsGross(f, p)
+    ensures Clause_Ws_DepAllowed(f, p) >= 0 && Clause_Ws_DepAllowed(f, p) <= Clause_Ws_DepGross(f, p)
     ensures 0 <= r.line32ExemptionCredits <= r.line11TotalBeforePhaseout
     ensures 0 <= r.line33TaxAfterExemptions <= f.line31TaxBeforeExemptions
   {
@@ -759,11 +872,11 @@ module CA_RTC_17054_ExemptionCredits {
   // and Form 540 AGI Limitation Worksheet category-grouped flooring (lines i, m, n).
   lemma PerUnitFloorMatchesWorksheet(f: Facts, p: Policy)
     ensures Clause_Ws_PbsAllowed(f, p) ==
-      Clause_Ws_PbsCount(f, p) * Clause_17054_1_a4_SinglePbsUnitAllowed(Clause_17054_1_Increments(f, p), p)
+      Clause_Ws_PbsCount(f, p) * StatutoryPerUnit_SinglePbsAllowed(Clause_17054_1_Increments(f, p), p)
     ensures Clause_Ws_DepAllowed(f, p) ==
-      Clause_Ws_DepCount(f) * Clause_17054_1_a4_SingleDepUnitAllowed(Clause_17054_1_Increments(f, p), p)
-    ensures Clause_17054_1_a2_JointPersonalAllowed(Clause_17054_1_Increments(f, p), p) ==
-      2 * Clause_17054_1_a4_SinglePbsUnitAllowed(Clause_17054_1_Increments(f, p), p)
+      Clause_Ws_DepCount(f) * StatutoryPerUnit_SingleDepAllowed(Clause_17054_1_Increments(f, p), p)
+    ensures StatutoryPerUnit_JointPersonalAllowed(Clause_17054_1_Increments(f, p), p) ==
+      2 * StatutoryPerUnit_SinglePbsAllowed(Clause_17054_1_Increments(f, p), p)
   {
     var incs := Clause_17054_1_Increments(f, p);
     var r := incs * REDUCTION_PER_INCREMENT;

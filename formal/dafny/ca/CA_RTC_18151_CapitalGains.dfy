@@ -29,9 +29,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_18151_CapitalGains {
   import opened TaxCore
+  import CaSourceIds
 
   // ---------------------------------------------------------------------------
   // Constants (2025 California Schedule D (540))
@@ -63,8 +65,8 @@ module CA_RTC_18151_CapitalGains {
     "CA-18151-QSBS-NONCONFORMITY",
     FullCaInclusion,
     ConformIrc1202,
-    "task-spec/non-conformity: former R&TC § 18152.5 invalidated (Cutler) & sunsetted; ca-rtc-2025::sec::s18151::text ('except as otherwise provided')",
-    "ca-rtc-2025::sec::s18151::text",
+    CaSourceIds.CA_RTC_s18151__text,
+    CaSourceIds.CA_RTC_s18151__text,
     "R&TC § 18151 incorporates IRC Subchapter P 'except as otherwise provided.' California does not conform to IRC § 1202 (former R&TC § 18152.5 invalidated by Cutler and sunsetted), so 100% of federal § 1202 excluded gain is taxable in CA. Verbatim § 18152.5 text is absent from the blind packet."
   )
 
@@ -72,8 +74,8 @@ module CA_RTC_18151_CapitalGains {
     "CA-18151-LINE9-MAGNITUDE",
     CompareLossMagnitudes,
     CompareSignedValues,
-    "ca-540-sched-d-face-2025::sec::face-page-4::b01",
-    "ca-540-sched-d-inst-2025::sec::line-9::b01",
+    CaSourceIds.CORPUS_ca_540_sched_d_face_2025__face_page_4__b01,
+    CaSourceIds.CORPUS_ca_540_sched_d_inst_2025__line_9__b01,
     "Same wording on form face and instructions: 'the smaller of: the loss on line 8 or $3,000 ($1,500 if MFS).' 'Smaller' compares positive loss magnitudes (matching Carryover Worksheet line 1 'as a positive number' and line 12 examples), not signed negative integers."
   )
 
@@ -81,8 +83,8 @@ module CA_RTC_18151_CapitalGains {
     "CA-18151-CARRYOVER-TAXABLE-INCOME",
     WorksheetTaxableIncomeRule,
     NaiveCapSubtraction,
-    "ca-540-sched-d-inst-2025::sec::california-capital-loss-carryover-worksheet::b01",
-    "ca-540-sched-d-inst-2025::sec::line-9::b01",
+    CaSourceIds.CORPUS_ca_540_sched_d_inst_2025__california_capital_loss_carryover_worksheet__b01,
+    CaSourceIds.CORPUS_ca_540_sched_d_inst_2025__line_9__b01,
     "Partial conflict zone: identical whenever Form 540 line 17 >= line 18 (non-negative CA taxable income before capital loss limit). When line 17 < line 18, the official FTB Capital Loss Carryover Worksheet preserves unused loss that produced zero tax benefit."
   )
 
@@ -90,8 +92,8 @@ module CA_RTC_18151_CapitalGains {
     "CA-18151-NO-ST-LT-RATE-SPLIT",
     AllOrdinaryIncome,
     FederalPreferentialRates,
-    "ca-rtc-2025::sec::s18151::text",
-    "ca-rtc-2025::sec::s18151::text",
+    CaSourceIds.CA_RTC_s18151__text,
+    CaSourceIds.CA_RTC_s18151__text,
     "R&TC § 18151 incorporates IRC Subchapter P (defining capital gains/losses), NOT IRC § 1(h) preferential capital gain rates (Subchapter A, Part I). All net California capital gains are taxed as ordinary income with no short-term vs long-term rate split."
   )
 
@@ -220,11 +222,10 @@ module CA_RTC_18151_CapitalGains {
     // Schedule D (540), line 3: capital gain distributions (Form 1099-DIV, box 2a)
     capGainDistributions1099Div2a: Dollars,
     // Schedule D (540), line 6: residency-adjusted 2024 CA capital loss carryover
+    // (California ignores federal capital loss carryover; only CA-specific carryover enters Line 6)
     wasNonresidentInAnyGeneratingYear: bool,
     priorCaCarryover2024AsResident: Dollars,
     priorCaCarryover2024Pub1100: Dollars,
-    // Informational only: proves CA ignores federal capital loss carryover
-    fedCarryover2024InfoOnly: Dollars,
     // Schedule D (540), line 10: federal Form 1040 or 1040-SR, line 7a
     federalLine7a: Dollars,
     // Form 540 inputs for California Capital Loss Carryover Worksheet to 2026
@@ -257,7 +258,6 @@ module CA_RTC_18151_CapitalGains {
     f.capGainDistributions1099Div2a >= 0 &&
     f.priorCaCarryover2024AsResident >= 0 &&
     f.priorCaCarryover2024Pub1100 >= 0 &&
-    f.fedCarryover2024InfoOnly >= 0 &&
     f.form540Line18 >= 0 &&
     ValidD1Facts(f.d1)
   }
@@ -937,11 +937,6 @@ module CA_RTC_18151_CapitalGains {
     Lemma_FlipPreservesSums(f.transactions);
   }
 
-  // 9. CA carryover independence: federal carryover never affects CA Schedule D
-  lemma Lemma_FederalCarryoverIgnored(f: Facts, p: Policy, fedCarry: Dollars)
-    ensures ComputeExpected(f.(fedCarryover2024InfoOnly := fedCarry), p) == ComputeExpected(f, p)
-  {}
-
   // 10. Schedule D-1 IRC § 1231 & Part III conservation
   lemma Lemma_D1Sec1231Conservation(d: D1Facts)
     requires d.enabled && ValidD1Facts(d)
@@ -955,7 +950,7 @@ module CA_RTC_18151_CapitalGains {
     ensures
       var f := Facts(
         Single, [CapTxn("Loss", false, 0, 10000)], 0, 0, 0,
-        false, 0, 0, 0, -3000, 100000, 5000, ZeroD1Facts()
+        false, 0, 0, -3000, 100000, 5000, ZeroD1Facts()
       );
       var pMag := DEFAULT_POLICY.(line9Mode := CompareLossMagnitudes);
       var pSig := DEFAULT_POLICY.(line9Mode := CompareSignedValues);
@@ -981,7 +976,7 @@ module CA_RTC_18151_CapitalGains {
     ensures
       var f := Facts(
         Single, [CapTxn("Loss", true, 0, 10000)], 0, 0, 0,
-        false, 0, 0, 0, -3000, 5000, 6000, ZeroD1Facts()
+        false, 0, 0, -3000, 5000, 6000, ZeroD1Facts()
       );
       var pWs := DEFAULT_POLICY.(carryoverMode := WorksheetTaxableIncomeRule);
       var pNaive := DEFAULT_POLICY.(carryoverMode := NaiveCapSubtraction);
@@ -1002,7 +997,7 @@ module CA_RTC_18151_CapitalGains {
     ensures
       var f := Facts(
         Single, [], 1000000, 0, 0,
-        false, 0, 0, 0, 0, 200000, 5540, ZeroD1Facts()
+        false, 0, 0, 0, 200000, 5540, ZeroD1Facts()
       );
       var pNoExcl := DEFAULT_POLICY.(qsbsTreatment := FullCaInclusion);
       var pConform := DEFAULT_POLICY.(qsbsTreatment := ConformIrc1202);
@@ -1022,7 +1017,7 @@ module CA_RTC_18151_CapitalGains {
     ensures
       var f := Facts(
         Single, [CapTxn("Long-term stock", true, 50000, 20000)], 0, 0, 0,
-        false, 0, 0, 0, 30000, 200000, 5540, ZeroD1Facts()
+        false, 0, 0, 30000, 200000, 5540, ZeroD1Facts()
       );
       var pCa := DEFAULT_POLICY.(rateSplitMode := AllOrdinaryIncome);
       var pFed := DEFAULT_POLICY.(rateSplitMode := FederalPreferentialRates);
@@ -1041,16 +1036,16 @@ module CA_RTC_18151_CapitalGains {
   lemma Lemma_SchDExamplesFromInstructions()
     ensures
       // 12a example 1: Fed (-1,000), CA (-2,000) -> 12a = 1,000, 12b = 0
-      var f1 := Facts(Single, [CapTxn("Loss", false, 0, 2000)], 0, 0, 0, false, 0, 0, 0, -1000, 100000, 5000, ZeroD1Facts());
+      var f1 := Facts(Single, [CapTxn("Loss", false, 0, 2000)], 0, 0, 0, false, 0, 0, -1000, 100000, 5000, ZeroD1Facts());
       var r1 := ComputeExpected(f1, DEFAULT_POLICY);
       // 12a example 2: Fed 3,000, CA (-3,000) -> 12a = 6,000, 12b = 0
-      var f2 := Facts(Single, [CapTxn("Loss", false, 0, 3000)], 0, 0, 0, false, 0, 0, 0, 3000, 100000, 5000, ZeroD1Facts());
+      var f2 := Facts(Single, [CapTxn("Loss", false, 0, 3000)], 0, 0, 0, false, 0, 0, 3000, 100000, 5000, ZeroD1Facts());
       var r2 := ComputeExpected(f2, DEFAULT_POLICY);
       // 12b example 1: Fed (-2,000), CA (-1,000) -> 12a = 0, 12b = 1,000
-      var f3 := Facts(Single, [CapTxn("Loss", false, 0, 1000)], 0, 0, 0, false, 0, 0, 0, -2000, 100000, 5000, ZeroD1Facts());
+      var f3 := Facts(Single, [CapTxn("Loss", false, 0, 1000)], 0, 0, 0, false, 0, 0, -2000, 100000, 5000, ZeroD1Facts());
       var r3 := ComputeExpected(f3, DEFAULT_POLICY);
       // 12b example 2: Fed (-2,000), CA 5,000 -> 12a = 0, 12b = 7,000
-      var f4 := Facts(Single, [CapTxn("Gain", false, 5000, 0)], 0, 0, 0, false, 0, 0, 0, -2000, 100000, 5000, ZeroD1Facts());
+      var f4 := Facts(Single, [CapTxn("Gain", false, 5000, 0)], 0, 0, 0, false, 0, 0, -2000, 100000, 5000, ZeroD1Facts());
       var r4 := ComputeExpected(f4, DEFAULT_POLICY);
       r1.line12aSchCaColB == 1000 && r1.line12bSchCaColC == 0 &&
       r2.line12aSchCaColB == 6000 && r2.line12bSchCaColC == 0 &&
@@ -1076,4 +1071,45 @@ module CA_RTC_18151_CapitalGains {
       |cs| == 4 &&
       forall i, j :: 0 <= i < |cs| && 0 <= j < |cs| && i != j ==> cs[i].id != cs[j].id
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_18152_5_QsbsCaAddback", [CaSourceIds.CA_RTC_s18151__text]),
+      ClauseCitation("Clause_18151_SchD_Line1d", [CaSourceIds.CORPUS_ca_540_sched_d_face_2025__face_page_4__b01]),
+      ClauseCitation("Clause_18151_SchD_Line1e", [CaSourceIds.CORPUS_ca_540_sched_d_face_2025__face_page_4__b01]),
+      ClauseCitation("Clause_18151_SchD_Line6", [CaSourceIds.CORPUS_ca_540_sched_d_inst_2025__line_6_california_capital_loss_carryover_from_2024__b01]),
+      ClauseCitation("Clause_18151_SchD_Line8", [CaSourceIds.CA_RTC_s18151__text, CaSourceIds.CORPUS_ca_540_sched_d_face_2025__face_page_4__b01]),
+      ClauseCitation("Clause_18151_SchD_Line9", [
+        CaSourceIds.CA_RTC_s18151__text,
+        CaSourceIds.CORPUS_ca_540_sched_d_face_2025__face_page_4__b01,
+        CaSourceIds.CORPUS_ca_540_sched_d_inst_2025__line_9__b01
+      ]),
+      ClauseCitation("Clause_18151_SchD_Line11", [CaSourceIds.CORPUS_ca_540_sched_d_face_2025__face_page_4__b02]),
+      ClauseCitation("Clause_18151_SchD_Line12a", [CaSourceIds.CORPUS_ca_540_sched_d_face_2025__face_page_4__b02]),
+      ClauseCitation("Clause_18151_SchD_Line12b", [CaSourceIds.CORPUS_ca_540_sched_d_face_2025__face_page_4__b02]),
+      ClauseCitation("Clause_18151_OrdinaryRateGain", [CaSourceIds.CA_RTC_s18151__text]),
+      ClauseCitation("Clause_18151_PreferentialRateGain", [CaSourceIds.CA_RTC_s18151__text]),
+      ClauseCitation("Clause_18151_WS8_Carryover2026", [CaSourceIds.CORPUS_ca_540_sched_d_inst_2025__california_capital_loss_carryover_worksheet__b01]),
+      ClauseCitation("Clause_18151_D1_Line35Total", [CaSourceIds.CORPUS_ca_540_sched_d1_face_2025__face_part_iii__b02]),
+      ClauseCitation("Clause_18151_D1_Line7", [CaSourceIds.CORPUS_ca_540_sched_d1_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_18151_D1_Line9", [CaSourceIds.CORPUS_ca_540_sched_d1_face_2025__face_part_i__b03]),
+      ClauseCitation("Clause_18151_D1_Line17", [CaSourceIds.CORPUS_ca_540_sched_d1_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_18151_D1_Line18b", [CaSourceIds.CORPUS_ca_540_sched_d1_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_18151_D1_Line21a", [CaSourceIds.CORPUS_ca_540_sched_d1_face_2025__face_part_ii_2__b01]),
+      ClauseCitation("Clause_18151_D1_Line21b", [CaSourceIds.CORPUS_ca_540_sched_d1_face_2025__face_part_ii_2__b01])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_18151_CapitalGains",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s18151],
+      clauseCitations := ClauseCitations(),
+      outOfScope := []
+    )
+  }
 }

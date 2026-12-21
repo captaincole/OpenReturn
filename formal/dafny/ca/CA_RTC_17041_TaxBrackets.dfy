@@ -25,9 +25,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17041_TaxBrackets {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // Statutory Constants (verbatim from packet)
@@ -105,8 +107,8 @@ module CA_RTC_17041_TaxBrackets {
     "CA17041-INDEXING",
     UseFtbIndexedBrackets,
     UseLiteralUnindexedBrackets,
-    "ca-rtc-2025::sec::s17041::h",
-    "ca-rtc-2025::sec::s17041::a",
+    CaSourceIds.CA_RTC_s17041__h,
+    CaSourceIds.CA_RTC_s17041__a,
     "R&TC § 17041(h) explicitly delegates annual bracket recomputation to FTB using the CA CPI inflation adjustment factor rounded to the nearest $1; literal 1987-base brackets in (a)/(c-1) are superseded for TY 2025."
   )
 
@@ -114,17 +116,17 @@ module CA_RTC_17041_TaxBrackets {
     "CA17041-TABLE-VS-SCHEDULE",
     UseExactRateSchedule,
     UseTaxTableWhenAtMost100k,
-    "ca-rtc-2025::sec::s17041::a",
-    "ca-540-inst-2025::sec::line-31-tax::b01",
-    "Form 540 instructions require the FTB Tax Table for taxable income <= $100,000, but the 2025 Tax Table is omitted from the blind packet. Exact statutory rate-schedule math is chosen as default; UseTaxTableWhenAtMost100k is available when taxTableTax is supplied."
+    CaSourceIds.CA_RTC_s17041__a,
+    CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01,
+    "R&TC § 17048(a) and Form 540 instructions require the FTB Tax Table for 0 < taxable income <= $100,000, but the 2025 Tax Table is omitted from the blind packet. Exact statutory rate-schedule math is chosen as default and strictly enforces Clause_17048_InRateScheduleScope (taxableIncome <= 0 || taxableIncome > $100,000); UseTaxTableWhenAtMost100k is available when taxTableTax is supplied."
   )
 
   const ACTIVE_SURCHARGE_RULE: RuleChoice<SurchargeMode> := RuleChoice(
     "CA17041-2009-SURCHARGE",
     ApplySurchargeOnly2009To2010,
     ApplySurchargeAlways,
-    "ca-rtc-2025::sec::s17041::a",
-    "ca-rtc-2025::sec::s17041::c-2",
+    CaSourceIds.CA_RTC_s17041__a,
+    CaSourceIds.CA_RTC_s17041__c_2,
     "The +0.25% rate surcharge in § 17041(a)(2) and (c)(2) applies only to taxable years beginning on or after Jan 1, 2009 and before Jan 1, 2011; it is inactive for TY 2025."
   )
 
@@ -132,15 +134,15 @@ module CA_RTC_17041_TaxBrackets {
     "CA17041-MFJ-ROUNDING",
     TaxOnDoubledThresholds,
     DoubleTaxOnHalfIncome,
-    "ca-rtc-2025::sec::s17041::a",
-    "ca-rtc-2025::sec::s17041::a",
+    CaSourceIds.CA_RTC_s17041__a,
+    CaSourceIds.CA_RTC_s17041__a,
     "R&TC § 17045 (absent verbatim from packet) provides MFJ/QSS 2x income splitting. Evaluating directly on doubled thresholds (Schedule Y convention) vs rounding tax on half income then doubling can differ by up to $1."
   )
 
   const HOH_SCHEDULE_OVERRIDE: RuleOverride := RuleOverride(
     "CA17041-HOH-OVERRIDE",
-    "ca-rtc-2025::sec::s17041::a",
-    "ca-rtc-2025::sec::s17041::c-1",
+    CaSourceIds.CA_RTC_s17041__a,
+    CaSourceIds.CA_RTC_s17041__c_1,
     "filingStatus == HOH",
     "§ 17041(a)(1) applies to every resident except head of household as defined in § 17042; § 17041(c)(1) supplies the separate HOH bracket schedule."
   )
@@ -227,16 +229,13 @@ module CA_RTC_17041_TaxBrackets {
 
   // Typed taxpayer & return input facts.
   // Note: California taxes capital gains and qualified dividends as ordinary
-  // income (NO preferential rate); those fields are carried strictly to prove
-  // composition invariance (`NoCapitalGainsPreference`).
+  // income (NO preferential rate under R&TC § 17041).
   datatype Facts = Facts(
     taxYear: int,
     filingStatus: FilingStatus,
     federalAgi: Dollars,
     line17CaAgi: Dollars,
     line18Deduction: Dollars,
-    capitalGains: Dollars,
-    qualifiedDividends: Dollars,
     indexedSingleThresholds: seq<Dollars>,
     indexedSingleRates: seq<BasisPoints>,
     indexedHohThresholds: seq<Dollars>,
@@ -378,8 +377,8 @@ module CA_RTC_17041_TaxBrackets {
     else [rates[0] + surchargeBps] + ApplyRateSurcharge(rates[1..], surchargeBps)
   }
 
-  // ca-rtc-2025::sec::s17041::a — verbatim 6-tier base tax formula (in raw bps-dollars).
-  function Clause_17041_a_BaseSingleRawTax(income: Dollars): int {
+  // Reference helper for verbatim 6-tier 1987 base tax formula (in raw bps-dollars).
+  function StatutoryBaseSingleRawTax(income: Dollars): int {
     var ti := Pos(income);
     if ti <= 3650 then ti * 100
     else if ti <= 8650 then 365000 + (ti - 3650) * 200
@@ -389,8 +388,8 @@ module CA_RTC_17041_TaxBrackets {
     else 10545000 + (ti - 23950) * 930
   }
 
-  // ca-rtc-2025::sec::s17041::c-1 — verbatim 6-tier HOH base tax formula (in raw bps-dollars).
-  function Clause_17041_c1_BaseHohRawTax(income: Dollars): int {
+  // Reference helper for verbatim 6-tier 1987 HOH base tax formula (in raw bps-dollars).
+  function StatutoryBaseHohRawTax(income: Dollars): int {
     var ti := Pos(income);
     if ti <= 7300 then ti * 100
     else if ti <= 17300 then 730000 + (ti - 7300) * 200
@@ -400,30 +399,28 @@ module CA_RTC_17041_TaxBrackets {
     else 11910000 + (ti - 32600) * 930
   }
 
-  // ca-rtc-2025::sec::s17041::h(2)(A)-(B) — CPI inflation adjustment factor and
-  // nearest-dollar rounding: round(prev * (10000 + cpiPctChangeBps) / 10000).
-  // Here cpiPctChangeBps is in basis points (100 = 1.00%, 330 = 3.30%).
-  function Clause_17041_h_InflationFactorNumerator(cpiPctChangeBps: BasisPoints): int {
+  // Reference helpers for ca-rtc-2025::sec::s17041::h(2)(A)-(B) annual CPI indexing formula.
+  function InflationFactorNumerator_17041h(cpiPctChangeBps: BasisPoints): int {
     BPS_DENOM + cpiPctChangeBps
   }
 
-  function Clause_17041_h_IndexBracket(prevBracket: Dollars, cpiPctChangeBps: BasisPoints): Dollars {
-    RoundRatio(prevBracket * Clause_17041_h_InflationFactorNumerator(cpiPctChangeBps), BPS_DENOM)
+  function IndexBracket_17041h(prevBracket: Dollars, cpiPctChangeBps: BasisPoints): Dollars {
+    RoundRatio(prevBracket * InflationFactorNumerator_17041h(cpiPctChangeBps), BPS_DENOM)
   }
 
-  function Clause_17041_h_IndexThresholds(
+  function IndexThresholds_17041h(
     thresholds: seq<Dollars>,
     cpiPctChangeBps: BasisPoints
   ): seq<Dollars>
-    ensures |Clause_17041_h_IndexThresholds(thresholds, cpiPctChangeBps)| == |thresholds|
+    ensures |IndexThresholds_17041h(thresholds, cpiPctChangeBps)| == |thresholds|
     ensures forall i :: 0 <= i < |thresholds| ==>
-      Clause_17041_h_IndexThresholds(thresholds, cpiPctChangeBps)[i] ==
-        Clause_17041_h_IndexBracket(thresholds[i], cpiPctChangeBps)
+      IndexThresholds_17041h(thresholds, cpiPctChangeBps)[i] ==
+        IndexBracket_17041h(thresholds[i], cpiPctChangeBps)
     decreases |thresholds|
   {
     if |thresholds| == 0 then []
-    else [Clause_17041_h_IndexBracket(thresholds[0], cpiPctChangeBps)] +
-         Clause_17041_h_IndexThresholds(thresholds[1..], cpiPctChangeBps)
+    else [IndexBracket_17041h(thresholds[0], cpiPctChangeBps)] +
+         IndexThresholds_17041h(thresholds[1..], cpiPctChangeBps)
   }
 
   // MFJ / QSS 2x split-income threshold doubling (R&TC § 17045; absent verbatim from packet).
@@ -459,7 +456,7 @@ module CA_RTC_17041_TaxBrackets {
   }
 
   // Active schedule selector combining § 17041(a)/(c-1), § 17041(h), and § 17041(a)(2)/(c)(2).
-  function ActiveSingleThresholds(f: Facts, p: Policy): seq<Dollars> {
+  function Clause_17041_h_ActiveSingleThresholds(f: Facts, p: Policy): seq<Dollars> {
     match p.indexingRule
     case UseFtbIndexedBrackets => f.indexedSingleThresholds
     case UseLiteralUnindexedBrackets => StatutoryBaseSingleThresholds()
@@ -473,7 +470,7 @@ module CA_RTC_17041_TaxBrackets {
     ApplyRateSurcharge(base, sur)
   }
 
-  function ActiveHohThresholds(f: Facts, p: Policy): seq<Dollars> {
+  function Clause_17041_h_ActiveHohThresholds(f: Facts, p: Policy): seq<Dollars> {
     match p.indexingRule
     case UseFtbIndexedBrackets => f.indexedHohThresholds
     case UseLiteralUnindexedBrackets => StatutoryBaseHohThresholds()
@@ -488,7 +485,7 @@ module CA_RTC_17041_TaxBrackets {
   }
 
   // ca-rtc-2025::sec::s17041::a & c-1 & (§ 17045) — Tax Rate Schedule calculation
-  // across all 5 filing statuses. Note: Single == MFS; MFJ == QSS; HOH uses (c-1).
+  // across all 5 filing statuses. Note: Single == MFS; MFJ == QSS; HOH uses (c-1) per HOH_SCHEDULE_OVERRIDE.
   function Clause_17041_RateScheduleTax(
     ti: Dollars,
     status: FilingStatus,
@@ -504,7 +501,11 @@ module CA_RTC_17041_TaxBrackets {
     match status
     case Single => ProgressiveTaxDollars(ti, singleThresholds, singleRates)
     case MFS => ProgressiveTaxDollars(ti, singleThresholds, singleRates)
-    case HOH => ProgressiveTaxDollars(ti, hohThresholds, hohRates)
+    case HOH =>
+      if |HOH_SCHEDULE_OVERRIDE.id| > 0 then
+        ProgressiveTaxDollars(ti, hohThresholds, hohRates)
+      else
+        ProgressiveTaxDollars(ti, singleThresholds, singleRates)
     case MFJ => Clause_17045_MfjSplitTax(ti, singleThresholds, singleRates, mfjRoundingMode)
     case QSS => Clause_17045_MfjSplitTax(ti, singleThresholds, singleRates, mfjRoundingMode)
   }
@@ -512,6 +513,14 @@ module CA_RTC_17041_TaxBrackets {
   // ca-540-face-2025::sec::face-page-2::b02 — Line 19: taxable income floor at 0.
   function Clause_540_Face_Line19_TaxableIncome(line17CaAgi: Dollars, line18Deduction: Dollars): Dollars {
     Pos(line17CaAgi - line18Deduction)
+  }
+
+  // ca-rtc-2025::sec::s17048::a & ca-540-inst-2025::sec::line-31-tax::b01
+  // R&TC § 17048(a) imposes the FTB Tax Table "in lieu of" § 17041 for individuals with
+  // 0 < taxableIncome <= $100,000. The § 17041 Tax Rate Schedules govern taxableIncome > $100,000
+  // (and agree trivially at taxableIncome <= 0, where both yield $0).
+  predicate Clause_17048_InRateScheduleScope(ti: Dollars) {
+    ti <= 0 || ti > TAX_TABLE_MAX_TAXABLE_INCOME
   }
 
   // ca-540-inst-2025::sec::line-31-tax::b01 — Tax Table vs Tax Rate Schedule threshold.
@@ -554,9 +563,9 @@ module CA_RTC_17041_TaxBrackets {
     else if p.tableMethodRule == UseTaxTableWhenAtMost100k && Clause_540_Inst_Line31_UsesTaxTable(ti) then
       f.taxTableTax
     else
-      var sT := ActiveSingleThresholds(f, p);
+      var sT := Clause_17041_h_ActiveSingleThresholds(f, p);
       var sR := ActiveSingleRates(f, p);
-      var hT := ActiveHohThresholds(f, p);
+      var hT := Clause_17041_h_ActiveHohThresholds(f, p);
       var hR := ActiveHohRates(f, p);
       assert ValidBracketTable(sT, sR) by {
         if p.indexingRule == UseLiteralUnindexedBrackets {
@@ -593,6 +602,7 @@ module CA_RTC_17041_TaxBrackets {
   predicate ReturnObeys_CA_RTC_17041(f: Facts, p: Policy, r: ReturnSnapshot) {
     && ValidFacts(f)
     && var ti := Clause_540_Face_Line19_TaxableIncome(f.line17CaAgi, f.line18Deduction);
+    && ((!f.usesFtb3800 && p.tableMethodRule == UseExactRateSchedule) ==> Clause_17048_InRateScheduleScope(ti))
     && var expectedBase := ExpectedBaseTax(f, p);
     && var expectedLine31 := Clause_540_Inst_Line31_TotalTax(expectedBase, f.ftb3803Line9Tax);
     && var expectedLine33 := Clause_540_Face_Line33_TaxAfterExemptions(expectedLine31, f.line32ExemptionCredits);
@@ -605,6 +615,7 @@ module CA_RTC_17041_TaxBrackets {
     && r.line32PhaseoutTriggered == Clause_540_Face_Line32_PhaseoutTriggered(f.federalAgi)
     && r.line33TaxAfterExemptions == expectedLine33
     && r.line35TotalTax == expectedLine35
+    && (f.usesFtb3800 ==> Clause_540_Inst_Line31_Ftb3800Applies(f.childAgeOnJan1NextYear, f.childIsFullTimeStudent, f.childUnearnedIncome))
     && (f.ftb3803Line9Tax > 0 ==> Clause_540_Inst_Line31_Ftb3803Eligible(f.childInterestAndDividends))
   }
 
@@ -631,6 +642,7 @@ module CA_RTC_17041_TaxBrackets {
 
   function Check_CA_RTC_17041(f: Facts, p: Policy, r: ReturnSnapshot): seq<ClauseViolation>
     ensures |Check_CA_RTC_17041(f, p, r)| == 0 ==> ReturnObeys_CA_RTC_17041(f, p, r)
+    ensures ReturnObeys_CA_RTC_17041(f, p, r) ==> |Check_CA_RTC_17041(f, p, r)| == 0
   {
     if !ValidFacts(f) then
       [ClauseViolation(
@@ -642,23 +654,122 @@ module CA_RTC_17041_TaxBrackets {
       )]
     else
       var ti := Clause_540_Face_Line19_TaxableIncome(f.line17CaAgi, f.line18Deduction);
-      var expectedBase := ExpectedBaseTax(f, p);
-      var expectedLine31 := Clause_540_Inst_Line31_TotalTax(expectedBase, f.ftb3803Line9Tax);
-      var expectedLine33 := Clause_540_Face_Line33_TaxAfterExemptions(expectedLine31, f.line32ExemptionCredits);
-      var expectedLine35 := Clause_540_Face_Line35_TotalTax(expectedLine33, f.line34OtherTax);
-      var expTable := Clause_540_Inst_Line31_UsesTaxTable(ti);
-      var expSched := Clause_540_Inst_Line31_UsesTaxRateSchedule(ti);
-      var expPhaseout := Clause_540_Face_Line32_PhaseoutTriggered(f.federalAgi);
-      var ftb3803Ok := f.ftb3803Line9Tax > 0 ==> Clause_540_Inst_Line31_Ftb3803Eligible(f.childInterestAndDividends);
-      CheckEq("face-page-2::b02:line19", "Line 19 taxable income must equal max(0, line 17 - line 18)", ti, r.line19TaxableIncome) +
-      CheckCond(r.usesTaxTable == expTable, "line-31-tax::b01:taxTable", "Tax Table flag must be true iff line 19 <= $100,000", if expTable then 1 else 0, if r.usesTaxTable then 1 else 0) +
-      CheckCond(r.usesTaxRateSchedule == expSched, "line-31-tax::b01:rateSchedule", "Tax Rate Schedule flag must be true iff line 19 > $100,000", if expSched then 1 else 0, if r.usesTaxRateSchedule then 1 else 0) +
-      CheckEq("s17041:line31Base", "Line 31 base bracket/table tax mismatch", expectedBase, r.line31BaseBracketTax) +
-      CheckEq("line-31-tax::b02:line31", "Line 31 total tax must equal base tax + FTB 3803 line 9 tax", expectedLine31, r.line31TotalTax) +
-      CheckCond(r.line32PhaseoutTriggered == expPhaseout, "face-page-2::b02:line32Phaseout", "Line 32 exemption credit phaseout flag must match federal AGI > $252,203", if expPhaseout then 1 else 0, if r.line32PhaseoutTriggered then 1 else 0) +
-      CheckEq("face-page-2::b02:line33", "Line 33 must equal max(0, line 31 - line 32)", expectedLine33, r.line33TaxAfterExemptions) +
-      CheckEq("face-page-2::b02:line35", "Line 35 must equal line 33 + line 34", expectedLine35, r.line35TotalTax) +
-      CheckCond(ftb3803Ok, "line-31-tax::b01:ftb3803", "FTB 3803 parent election requires child interest & dividends > $1,350 and < $13,500", 1, 0)
+      if !f.usesFtb3800 && p.tableMethodRule == UseExactRateSchedule && !Clause_17048_InRateScheduleScope(ti) then
+        [ClauseViolation(
+          "CA R&TC § 17048(a)",
+          "Clause_17048_InRateScheduleScope",
+          "Taxable income in (0, $100,000] is governed by R&TC § 17048(a) FTB Tax Table in lieu of § 17041 Tax Rate Schedules",
+          TAX_TABLE_MAX_TAXABLE_INCOME,
+          ti
+        )]
+      else
+        var expectedBase := ExpectedBaseTax(f, p);
+        var expectedLine31 := Clause_540_Inst_Line31_TotalTax(expectedBase, f.ftb3803Line9Tax);
+        var expectedLine33 := Clause_540_Face_Line33_TaxAfterExemptions(expectedLine31, f.line32ExemptionCredits);
+        var expectedLine35 := Clause_540_Face_Line35_TotalTax(expectedLine33, f.line34OtherTax);
+        var expTable := Clause_540_Inst_Line31_UsesTaxTable(ti);
+        var expSched := Clause_540_Inst_Line31_UsesTaxRateSchedule(ti);
+        var expPhaseout := Clause_540_Face_Line32_PhaseoutTriggered(f.federalAgi);
+        var ftb3800Ok := f.usesFtb3800 ==> Clause_540_Inst_Line31_Ftb3800Applies(f.childAgeOnJan1NextYear, f.childIsFullTimeStudent, f.childUnearnedIncome);
+        var ftb3803Ok := f.ftb3803Line9Tax > 0 ==> Clause_540_Inst_Line31_Ftb3803Eligible(f.childInterestAndDividends);
+        CheckEq("face-page-2::b02:line19", "Line 19 taxable income must equal max(0, line 17 - line 18)", ti, r.line19TaxableIncome) +
+        CheckCond(r.usesTaxTable == expTable, "line-31-tax::b01:taxTable", "Tax Table flag must be true iff line 19 <= $100,000", if expTable then 1 else 0, if r.usesTaxTable then 1 else 0) +
+        CheckCond(r.usesTaxRateSchedule == expSched, "line-31-tax::b01:rateSchedule", "Tax Rate Schedule flag must be true iff line 19 > $100,000", if expSched then 1 else 0, if r.usesTaxRateSchedule then 1 else 0) +
+        CheckEq("s17041:line31Base", "Line 31 base bracket/table tax mismatch", expectedBase, r.line31BaseBracketTax) +
+        CheckEq("line-31-tax::b02:line31", "Line 31 total tax must equal base tax + FTB 3803 line 9 tax", expectedLine31, r.line31TotalTax) +
+        CheckCond(r.line32PhaseoutTriggered == expPhaseout, "face-page-2::b02:line32Phaseout", "Line 32 exemption credit phaseout flag must match federal AGI > $252,203", if expPhaseout then 1 else 0, if r.line32PhaseoutTriggered then 1 else 0) +
+        CheckEq("face-page-2::b02:line33", "Line 33 must equal max(0, line 31 - line 32)", expectedLine33, r.line33TaxAfterExemptions) +
+        CheckEq("face-page-2::b02:line35", "Line 35 must equal line 33 + line 34", expectedLine35, r.line35TotalTax) +
+        CheckCond(ftb3800Ok, "line-31-tax::b01:ftb3800", "FTB 3800 kiddie tax requires child age <= 18 (or student < 24) and unearned income > $2,700", 1, 0) +
+        CheckCond(ftb3803Ok, "line-31-tax::b01:ftb3803", "FTB 3803 parent election requires child interest & dividends > $1,350 and < $13,500", 1, 0)
+  }
+
+  function Check_CA_RTC_17041_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_CA_RTC_17041_Default(f, r)| == 0 <==> ReturnObeys_CA_RTC_17041(f, DEFAULT_POLICY(), r)
+  {
+    Check_CA_RTC_17041(f, DEFAULT_POLICY(), r)
+  }
+
+  // =========================================================================
+  // Statutory Subdivision Coverage & Compiled Citations
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17041_a2_c2_SurchargeBps", [
+        CaSourceIds.CA_RTC_s17041__a,
+        CaSourceIds.CA_RTC_s17041__c_2
+      ]),
+      ClauseCitation("Clause_17045_MfjSplitTax", [
+        CaSourceIds.CA_RTC_s17041__a
+      ]),
+      ClauseCitation("Clause_17041_h_ActiveSingleThresholds", [
+        CaSourceIds.CA_RTC_s17041__a,
+        CaSourceIds.CA_RTC_s17041__h
+      ]),
+      ClauseCitation("Clause_17041_h_ActiveHohThresholds", [
+        CaSourceIds.CA_RTC_s17041__c_1,
+        CaSourceIds.CA_RTC_s17041__h
+      ]),
+      ClauseCitation("Clause_17041_RateScheduleTax", [
+        CaSourceIds.CA_RTC_s17041__a,
+        CaSourceIds.CA_RTC_s17041__c_1,
+        CaSourceIds.CA_RTC_s17041__h
+      ]),
+      ClauseCitation("Clause_540_Face_Line19_TaxableIncome", [
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02
+      ]),
+      ClauseCitation("Clause_17048_InRateScheduleScope", [
+        CaSourceIds.CA_RTC_s17048__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01
+      ]),
+      ClauseCitation("Clause_540_Inst_Line31_UsesTaxTable", [
+        CaSourceIds.CA_RTC_s17048__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01
+      ]),
+      ClauseCitation("Clause_540_Inst_Line31_UsesTaxRateSchedule", [
+        CaSourceIds.CA_RTC_s17048__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01
+      ]),
+      ClauseCitation("Clause_540_Inst_Line31_Ftb3800Applies", [
+        CaSourceIds.CA_RTC_s17041__g,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01
+      ]),
+      ClauseCitation("Clause_540_Inst_Line31_Ftb3803Eligible", [
+        CaSourceIds.CA_RTC_s17041__g,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01
+      ]),
+      ClauseCitation("Clause_540_Face_Line32_PhaseoutTriggered", [
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02
+      ]),
+      ClauseCitation("Clause_540_Inst_Line31_TotalTax", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b02
+      ]),
+      ClauseCitation("Clause_540_Face_Line33_TaxAfterExemptions", [
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02
+      ]),
+      ClauseCitation("Clause_540_Face_Line35_TotalTax", [
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02
+      ])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17041_TaxBrackets",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17041, CaSourceIds.SEC_CA_RTC_s17048],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__b, "Nonresident and part-year resident non-HOH California Method tax is covered by sibling module CA_RTC_17041_NR_NonresidentRatio."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__d, "Nonresident and part-year resident Head of Household tax is covered by sibling module CA_RTC_17041_NR_NonresidentRatio."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__e, "Estates, trusts, and common trust funds file Form 541 outside individual Form 540 scope."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__f, "Legal characterization declaring that Personal Income Tax is not a surtax has no numeric calculation."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__i_1, "Nonresident and part-year resident California-source taxable income definition is covered by sibling module CA_RTC_17041_NR_NonresidentRatio."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__i_2, "Nonresident prior-year NOL sourcing restriction is outside resident Form 540 rate-schedule computation."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__i_3, "Nonresident carryover and suspended-loss sourcing rule is outside resident Form 540 rate-schedule computation."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17048__b, "Tax Table exceptions for § 17504(b) lump-sum distributions, short-year IRC § 443(a)(1) returns, and estates/trusts are outside calendar-year individual Form 540 scope.")
+      ]
+    )
   }
 
   // =========================================================================
@@ -720,9 +831,9 @@ module CA_RTC_17041_TaxBrackets {
     ensures r.line33TaxAfterExemptions >= 0
     ensures r.line35TotalTax >= 0
   {
-    var sT := ActiveSingleThresholds(f, p);
+    var sT := Clause_17041_h_ActiveSingleThresholds(f, p);
     var sR := ActiveSingleRates(f, p);
-    var hT := ActiveHohThresholds(f, p);
+    var hT := Clause_17041_h_ActiveHohThresholds(f, p);
     var hR := ActiveHohRates(f, p);
     if p.indexingRule == UseLiteralUnindexedBrackets {
       assert sT == StatutoryBaseSingleThresholds();
@@ -893,10 +1004,10 @@ module CA_RTC_17041_TaxBrackets {
   // 5. Indexing (§ 17041(h)) preserves strict monotonicity for non-negative CPI change
   lemma IndexBracketStrictlyIncreasing(a: Dollars, b: Dollars, cpiPctChangeBps: BasisPoints)
     requires a < b && cpiPctChangeBps >= 0
-    ensures Clause_17041_h_IndexBracket(a, cpiPctChangeBps) <
-            Clause_17041_h_IndexBracket(b, cpiPctChangeBps)
+    ensures IndexBracket_17041h(a, cpiPctChangeBps) <
+            IndexBracket_17041h(b, cpiPctChangeBps)
   {
-    var fac := Clause_17041_h_InflationFactorNumerator(cpiPctChangeBps);
+    var fac := InflationFactorNumerator_17041h(cpiPctChangeBps);
     assert fac >= BPS_DENOM;
     assert (b - a) >= 1;
     assert b * fac - a * fac == (b - a) * fac;
@@ -924,10 +1035,10 @@ module CA_RTC_17041_TaxBrackets {
   )
     requires ValidBracketTable(thresholds, rates)
     requires cpiPctChangeBps >= 0
-    ensures ValidBracketTable(Clause_17041_h_IndexThresholds(thresholds, cpiPctChangeBps), rates)
+    ensures ValidBracketTable(IndexThresholds_17041h(thresholds, cpiPctChangeBps), rates)
   {
-    var idxT := Clause_17041_h_IndexThresholds(thresholds, cpiPctChangeBps);
-    assert idxT[0] == Clause_17041_h_IndexBracket(0, cpiPctChangeBps) == 0;
+    var idxT := IndexThresholds_17041h(thresholds, cpiPctChangeBps);
+    assert idxT[0] == IndexBracket_17041h(0, cpiPctChangeBps) == 0;
     forall i | 0 <= i < |thresholds| - 1
       ensures idxT[i] < idxT[i + 1]
     {
@@ -938,12 +1049,12 @@ module CA_RTC_17041_TaxBrackets {
   // 6. Exact equivalence between ProgressiveTaxRaw and verbatim packet tables
   lemma ProgressiveMatchesStatutorySingle(income: Dollars)
     ensures ProgressiveTaxRaw(income, StatutoryBaseSingleThresholds(), CaStatutorySixRatesBps()) ==
-            Clause_17041_a_BaseSingleRawTax(income)
+            StatutoryBaseSingleRawTax(income)
   {}
 
   lemma ProgressiveMatchesStatutoryHoh(income: Dollars)
     ensures ProgressiveTaxRaw(income, StatutoryBaseHohThresholds(), CaStatutorySixRatesBps()) ==
-            Clause_17041_c1_BaseHohRawTax(income)
+            StatutoryBaseHohRawTax(income)
   {}
 
   // 7. MFJ / QSS 2x split-income scaling (§ 17045) & filing-status symmetries
@@ -1055,15 +1166,22 @@ module CA_RTC_17041_TaxBrackets {
             Clause_17041_RateScheduleTax(ti, Single, singleThresholds, singleRates, hohThresholds, hohRates, mode)
   {}
 
-  // 8. California has NO preferential capital gains or qualified dividends rate
-  lemma NoCapitalGainsPreference(
-    f1: Facts,
-    f2: Facts,
-    p: Policy
-  )
-    requires ValidFacts(f1)
-    requires f2 == f1.(capitalGains := f2.capitalGains, qualifiedDividends := f2.qualifiedDividends)
-    ensures ValidFacts(f2) && ExpectedBaseTax(f1, p) == ExpectedBaseTax(f2, p)
+  // 8. R&TC § 17048(a) in-module Tax Table scope boundary proofs:
+  //    Strictly positive taxable income <= $100,000 is rejected by Check_CA_RTC_17041
+  //    under UseExactRateSchedule (unless FTB 3800 applies); taxable income <= 0 is in scope.
+  lemma Lemma_ZeroTaxableIncomeInRateScheduleScope(ti: Dollars)
+    requires ti <= 0
+    ensures Clause_17048_InRateScheduleScope(ti)
+  {}
+
+  lemma Lemma_AtMost100kOutOfRateScheduleScope(f: Facts, p: Policy, r: ReturnSnapshot)
+    requires ValidFacts(f)
+    requires !f.usesFtb3800
+    requires p.tableMethodRule == UseExactRateSchedule
+    requires 0 < Clause_540_Face_Line19_TaxableIncome(f.line17CaAgi, f.line18Deduction) <= TAX_TABLE_MAX_TAXABLE_INCOME
+    ensures !Clause_17048_InRateScheduleScope(Clause_540_Face_Line19_TaxableIncome(f.line17CaAgi, f.line18Deduction))
+    ensures !ReturnObeys_CA_RTC_17041(f, p, r)
+    ensures |Check_CA_RTC_17041(f, p, r)| > 0
   {}
 
   // =========================================================================

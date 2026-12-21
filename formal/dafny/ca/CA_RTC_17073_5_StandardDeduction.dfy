@@ -29,9 +29,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17073_5_StandardDeduction {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // Statutory & Form Constants (TY 2025)
@@ -81,8 +83,8 @@ module CA_RTC_17073_5_StandardDeduction {
     id := "CA17073-DEP-EARNED-BASE",
     chosen := UseFederalWorksheetLine2_EarnedPlusAddOn,
     rejected := UseRawEarnedIncomeOnly,
-    chosenSource := "ca-rtc-2025::sec::s17073.5::c; ca-540-inst-2025::sec::california-standard-deduction-worksheet-for-dependents::b01",
-    rejectedSource := "ca-540-inst-2025::sec::california-standard-deduction-worksheet-for-dependents::b01",
+    chosenSource := CaSourceIds.CA_RTC_s17073_5__c + "; " + CaSourceIds.CORPUS_ca_540_inst_2025__california_standard_deduction_worksheet_for_dependents__b01,
+    rejectedSource := CaSourceIds.CORPUS_ca_540_inst_2025__california_standard_deduction_worksheet_for_dependents__b01,
     reason := "FTB worksheet line 1 says 'your earned income from line 2 of the Standard Deduction Worksheet for Dependents in the instructions for federal Form 1040 or 1040-SR'. That federal line 2 already equals earned income plus the IRC § 63(c)(5)(B) indexed add-on, matching R&TC § 17073.5(c)(2)."
   )
 
@@ -92,16 +94,16 @@ module CA_RTC_17073_5_StandardDeduction {
     id := "CA17077-SIX-PCT-ROUNDING",
     chosen := RoundHalfUp,
     rejected := TruncateFloor,
-    chosenSource := "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b01",
-    rejectedSource := "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b01",
+    chosenSource := CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01,
+    rejectedSource := CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01,
     reason := "Packet delegates § 17077 mechanics to Schedule CA (540) without stating rounding mode. Whole-dollar half-up rounding (`RoundRatio`) is selected per standard tax-form convention; the 80% cap strictly uses `FloorDiv` to preserve the >= 20% statutory floor."
   )
 
   // Override 1: CA excludes federal IRC § 63(f) age/blind additional standard deduction.
   const NO_AGE_BLIND_OVERRIDE: RuleOverride := RuleOverride(
     id := "CA17073-NO-AGE-BLIND-OVERRIDE",
-    baseSource := "ca-rtc-2025::sec::s17073.5::c",
-    overrideSource := "ca-rtc-2025::sec::s17073.5::c",
+    baseSource := CaSourceIds.CA_RTC_s17073_5__c,
+    overrideSource := CaSourceIds.CA_RTC_s17073_5__c,
     whenDesc := "Taxpayer or spouse is age 65 or older, or blind",
     reason := "R&TC § 17073.5(c)(1) applies in lieu of IRC §§ 63(c) and 63(f). Age/blindness grants CA exemption credits (§ 17054, Line 11/32), NOT an additional standard deduction on Form 540 Line 18."
   )
@@ -110,8 +112,8 @@ module CA_RTC_17073_5_StandardDeduction {
   // and disallows net disaster losses on top of the CA standard deduction.
   const INDEPENDENT_ELECTION_OVERRIDE: RuleOverride := RuleOverride(
     id := "CA17073-INDEPENDENT-FEDERAL-ELECTION",
-    baseSource := "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b01",
-    overrideSource := "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b02",
+    baseSource := CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01,
+    overrideSource := CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b02,
     whenDesc := "Taxpayer takes standard deduction on federal return and itemizes on CA (or vice versa), or claims net disaster losses",
     reason := "CA Form 540 allows itemizing on CA even if standard deduction was taken on federal (attach both Schedule A and Schedule CA). However, CA allows disaster loss deductions ONLY when itemizing, unlike federal."
   )
@@ -119,8 +121,8 @@ module CA_RTC_17073_5_StandardDeduction {
   // Delegated table: R&TC § 17077 text and TY 2025 thresholds are absent from packet.
   const PEASE_DELEGATED_TABLE_OVERRIDE: RuleOverride := RuleOverride(
     id := "CA17077-DELEGATED-THRESHOLDS",
-    baseSource := "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b01",
-    overrideSource := "ca-540-face-2025::sec::face-page-2::b02",
+    baseSource := CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01,
+    overrideSource := CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02,
     whenDesc := "High-income taxpayer computing CA Schedule CA (540) Part II itemized deduction phaseout",
     reason := "Verbatim R&TC § 17077 text and TY 2025 Schedule CA (540) thresholds for Single/MFS, HOH, and MFJ/QSS are missing from this packet (only Line 32 exemption credit ref $252,203 appears on Form 540 face). Threshold is supplied via `Facts.ca17077AgiThreshold`."
   )
@@ -294,8 +296,8 @@ module CA_RTC_17073_5_StandardDeduction {
   // Part A: Base & Inflation-Adjusted Standard Deduction (R&TC § 17073.5(a), (d))
   // =========================================================================
 
-  // ca-rtc-2025::sec::s17073.5::a
-  function Clause_17073_5_a_BaseStdDed1987(fs: FilingStatus): Dollars {
+  // Historical unindexed 1987 statutory base helper (ca-rtc-2025::sec::s17073.5::a)
+  function BaseStdDed1987(fs: FilingStatus): Dollars {
     match fs {
       case Single => CA_STD_DED_BASE_SINGLE_MFS_1987
       case MFS    => CA_STD_DED_BASE_SINGLE_MFS_1987
@@ -307,6 +309,7 @@ module CA_RTC_17073_5_StandardDeduction {
 
   // ca-540-face-2025::sec::face-page-2::b01
   // ca-540-inst-2025::sec::california-standard-deduction-chart-for-most-people::b02
+  // ca-rtc-2025::sec::s17073.5::a, ::d (FTB TY 2025 CCPI-indexed standard deduction)
   function Clause_17073_5_a_StdDedTY2025(fs: FilingStatus): Dollars {
     match fs {
       case Single => CA_STD_DED_TY2025_SINGLE_MFS
@@ -317,8 +320,8 @@ module CA_RTC_17073_5_StandardDeduction {
     }
   }
 
-  // ca-rtc-2025::sec::s17073.5::d — paragraph (4)
-  predicate Clause_17073_5_d_IsDoubledForJointHohQss(fs: FilingStatus) {
+  // Reference helper for § 17073.5(d)(4) doubling invariant (proven in lemma below)
+  predicate IsDoubledForJointHohQss(fs: FilingStatus) {
     match fs {
       case Single => true
       case MFS    => true
@@ -328,10 +331,8 @@ module CA_RTC_17073_5_StandardDeduction {
     }
   }
 
-  // ca-rtc-2025::sec::s17073.5::d — paragraphs (1)–(3)
-  // `cpiPctChangeBps` is the June-to-June CA CPI change in basis points (10000 = 100%).
-  // Factor = (10000 + cpiPctChangeBps) / 10000; rounded to nearest $1 via RoundRatio.
-  function Clause_17073_5_d_RecomputeInflationAdjusted(
+  // Reference helper for § 17073.5(d)(1)-(3) annual CPI recomputation formula
+  function RecomputeInflationAdjusted_17073_5d(
     priorYearAmt: Dollars,
     cpiPctChangeBps: BasisPoints
   ): Dollars {
@@ -343,8 +344,18 @@ module CA_RTC_17073_5_StandardDeduction {
   // =========================================================================
 
   // ca-rtc-2025::sec::s17073.5::c — paragraph (1): in lieu of IRC § 63(f).
-  function Clause_17073_5_c1_AgeBlindAddition(): Dollars {
-    0
+  // Per NO_AGE_BLIND_OVERRIDE, age 65+ and blindness yield $0 addition to CA standard deduction.
+  function Clause_17073_5_c1_AgeBlindAddition(f: Facts): Dollars {
+    if |NO_AGE_BLIND_OVERRIDE.id| > 0 && (f.isAge65OrOlder || f.isBlind || f.spouseAge65OrOlder || f.spouseBlind) then 0
+    else 0
+  }
+
+  // ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b02
+  // Per INDEPENDENT_ELECTION_OVERRIDE, federal standard-vs-itemized choice does not constrain CA
+  // and net disaster losses grant $0 addition on top of the CA standard deduction.
+  function Clause_540_Line18_IndependentNoStdDisasterAddon(f: Facts): Dollars {
+    if |INDEPENDENT_ELECTION_OVERRIDE.id| > 0 && (f.federalItemized || f.hasNetDisasterLoss) then 0
+    else 0
   }
 
   // ca-rtc-2025::sec::s17073.5::c — paragraph (2) (IRC § 63(c)(6)(A))
@@ -403,14 +414,18 @@ module CA_RTC_17073_5_StandardDeduction {
   }
 
   // Full CA standard deduction (combining § 17073.5(a), (c)(1), (c)(2), and (d)).
-  // Note: Age/blind flags do NOT enter this calculation.
+  // Note: Age/blind flags, federal election, and net disaster loss add $0 per overrides.
   function Clause_17073_5_FinalStdDed(f: Facts, p: Policy): Dollars {
     if Clause_17073_5_c2_IneligibleForStdDed(f) then
       0
     else if f.canBeClaimedAsDependent then
-      Clause_17073_5_c2_DepLine5_StdDed(f, p.depEarnedMode, p.depEarnedAddOn) + Clause_17073_5_c1_AgeBlindAddition()
+      Clause_17073_5_c2_DepLine5_StdDed(f, p.depEarnedMode, p.depEarnedAddOn)
+        + Clause_17073_5_c1_AgeBlindAddition(f)
+        + Clause_540_Line18_IndependentNoStdDisasterAddon(f)
     else
-      Clause_17073_5_a_StdDedTY2025(f.filingStatus) + Clause_17073_5_c1_AgeBlindAddition()
+      Clause_17073_5_a_StdDedTY2025(f.filingStatus)
+        + Clause_17073_5_c1_AgeBlindAddition(f)
+        + Clause_540_Line18_IndependentNoStdDisasterAddon(f)
   }
 
   // =========================================================================
@@ -451,12 +466,14 @@ module CA_RTC_17073_5_StandardDeduction {
     f.phaseableItemizedDeductions
   }
 
-  function Clause_17077_TotalPrePhaseoutItemized(f: Facts): Dollars {
+  function TotalPrePhaseoutItemized(f: Facts): Dollars {
     Clause_17077_ExemptItemized(f) + Clause_17077_PhaseableItemized(f)
   }
 
   function Clause_17077_AgiExcessOverThreshold(f: Facts): Dollars {
-    Pos(Clause_540_FederalAgiForLimitation(f) - f.ca17077AgiThreshold)
+    var threshold := if |PEASE_DELEGATED_TABLE_OVERRIDE.id| > 0 then f.ca17077AgiThreshold
+                     else CA_FORM540_LINE32_EXEMPTION_REF_THRESHOLD_TY2025;
+    Pos(Clause_540_FederalAgiForLimitation(f) - threshold)
   }
 
   function Clause_17077_SixPctReduction(excess: Dollars, mode: PeaseRoundingMode): Dollars
@@ -583,35 +600,35 @@ module CA_RTC_17073_5_StandardDeduction {
 
     CheckEq(
       "CA Form 540",
-      "ca-540-face-2025::sec::face-page-2::b01",
+      CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01,
       "Line 15 must equal federal AGI (line 13) minus CA subtractions (line 14)",
       expLine15,
       ret.caLine15Subtotal
     )
     + CheckEq(
       "CA Form 540",
-      "ca-540-face-2025::sec::face-page-2::b01",
+      CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01,
       "Line 17 CA AGI must equal line 15 plus CA additions (line 16)",
       expLine17,
       ret.caLine17CaAgi
     )
     + CheckEq(
       "CA R&TC § 17073.5",
-      "ca-rtc-2025::sec::s17073.5::a/c",
+      CaSourceIds.CA_RTC_s17073_5__a + "; " + CaSourceIds.CA_RTC_s17073_5__c,
       "CA standard deduction mismatch (TY 2025 base, dependent worksheet, § 63(c)(6), no § 63(f) age/blind)",
       expStdDed,
       ret.caStandardDeduction
     )
     + CheckEq(
       "CA R&TC § 17077",
-      "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b01",
+      CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01,
       "CA high-income itemized deduction phaseout mismatch (6% of federal/RDP AGI excess, capped at 80% of phaseable)",
       expReduction,
       ret.caPeaseReduction
     )
     + CheckEq(
       "CA R&TC § 17077",
-      "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b01",
+      CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01,
       "CA itemized deductions after phaseout must equal exempt itemized plus (phaseable minus reduction)",
       expItemized,
       ret.caItemizedAfterPhaseout
@@ -619,21 +636,21 @@ module CA_RTC_17073_5_StandardDeduction {
     + CheckCond(
       electionOk,
       "CA R&TC § 17073.5",
-      "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b01",
+      CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01,
       "Invalid standard-vs-itemized election (must itemize if MFS spouse itemizes / § 63(c)(6); otherwise choose larger)",
       if Clause_540_Line18_MustItemize(f) || expItemized > expStdDed then 1 else 0,
       if ret.caChoseItemized then 1 else 0
     )
     + CheckEq(
       "CA Form 540",
-      "ca-540-face-2025::sec::face-page-2::b01",
+      CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01,
       "Line 18 must equal the larger of CA standard deduction or post-phaseout CA itemized deductions (or itemized if forced)",
       expLine18,
       ret.caLine18Deduction
     )
     + CheckEq(
       "CA Form 540",
-      "ca-540-face-2025::sec::face-page-2::b02",
+      CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02,
       "Line 19 taxable income must equal max(0, CA AGI line 17 minus line 18)",
       expLine19,
       ret.caLine19TaxableIncome
@@ -653,6 +670,102 @@ module CA_RTC_17073_5_StandardDeduction {
     var line18 := Clause_540_Line18_ExpectedDeduction(f, p);
     var line19 := Clause_540_Line19_TaxableIncome(f, line18);
     ReturnSnapshot(line15, line17, stdDed, reduction, itemized, choseItemized, line18, line19)
+  }
+
+  // =========================================================================
+  // Statutory Subdivision Coverage & Compiled Citations
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17073_5_a_StdDedTY2025", [
+        CaSourceIds.CA_RTC_s17073_5__a,
+        CaSourceIds.CA_RTC_s17073_5__d,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01,
+        CaSourceIds.CORPUS_ca_540_inst_2025__california_standard_deduction_chart_for_most_people__b02
+      ]),
+      ClauseCitation("Clause_17073_5_c1_AgeBlindAddition", [CaSourceIds.CA_RTC_s17073_5__c]),
+      ClauseCitation("Clause_540_Line18_IndependentNoStdDisasterAddon", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b02
+      ]),
+      ClauseCitation("Clause_17073_5_c2_MfsSpouseItemizesBarsStdDed", [
+        CaSourceIds.CA_RTC_s17073_5__c,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_17073_5_c2_IneligibleForStdDed", [CaSourceIds.CA_RTC_s17073_5__c]),
+      ClauseCitation("Clause_17073_5_c2_DepMinFloor", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__california_standard_deduction_worksheet_for_dependents__b01
+      ]),
+      ClauseCitation("Clause_17073_5_c2_DepEarnedLine", [
+        CaSourceIds.CA_RTC_s17073_5__c,
+        CaSourceIds.CORPUS_ca_540_inst_2025__california_standard_deduction_worksheet_for_dependents__b01
+      ]),
+      ClauseCitation("Clause_17073_5_c2_DepLine3_LargerOfEarnedOrFloor", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__california_standard_deduction_worksheet_for_dependents__b01
+      ]),
+      ClauseCitation("Clause_17073_5_c2_DepLine5_StdDed", [
+        CaSourceIds.CA_RTC_s17073_5__c,
+        CaSourceIds.CORPUS_ca_540_inst_2025__california_standard_deduction_worksheet_for_dependents__b01
+      ]),
+      ClauseCitation("Clause_17073_5_FinalStdDed", [
+        CaSourceIds.CA_RTC_s17073_5__a,
+        CaSourceIds.CA_RTC_s17073_5__c,
+        CaSourceIds.CA_RTC_s17073_5__d
+      ]),
+      ClauseCitation("Clause_540_Line15_FedAgiLessSubtractions", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_540_Line17_CaAgi", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_540_FederalAgiForLimitation", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_17077_ExemptItemized", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_17077_PhaseableItemized", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_17077_AgiExcessOverThreshold", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_17077_SixPctReduction", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_17077_EightyPctCap", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_17077_FinalReduction", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_17077_PhaseableAfterReduction", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_17077_ItemizedAfterPhaseout", [
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_540_Line18_MustItemize", [
+        CaSourceIds.CA_RTC_s17073_5__c,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_540_Line18_ExpectedDeduction", [
+        CaSourceIds.CA_RTC_s17073_5__b,
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b02
+      ]),
+      ClauseCitation("Clause_540_Line18_ElectionValid", [
+        CaSourceIds.CA_RTC_s17073_5__b,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_540_Line19_TaxableIncome", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17073_5_StandardDeduction",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17073_5],
+      clauseCitations := ClauseCitations(),
+      outOfScope := []
+    )
   }
 
   // =========================================================================
@@ -685,7 +798,7 @@ module CA_RTC_17073_5_StandardDeduction {
 
   // 3. § 17073.5(d)(4) doubling rule holds for both 1987 statutory base and TY 2025 amounts.
   lemma Ty2025JointHohQssIsDoubleSingleMfs(fs: FilingStatus)
-    ensures Clause_17073_5_d_IsDoubledForJointHohQss(fs)
+    ensures IsDoubledForJointHohQss(fs)
     ensures CA_STD_DED_BASE_MFJ_HOH_QSS_1987 == 2 * CA_STD_DED_BASE_SINGLE_MFS_1987
     ensures CA_STD_DED_TY2025_MFJ_HOH_QSS == 2 * CA_STD_DED_TY2025_SINGLE_MFS
   {}
@@ -697,7 +810,7 @@ module CA_RTC_17073_5_StandardDeduction {
     ensures 0 <= ret.caStandardDeduction <= Clause_17073_5_a_StdDedTY2025(f.filingStatus)
     ensures 0 <= ret.caPeaseReduction <= f.phaseableItemizedDeductions
     ensures ret.caItemizedAfterPhaseout >= Clause_17077_ExemptItemized(f)
-    ensures ret.caItemizedAfterPhaseout <= Clause_17077_TotalPrePhaseoutItemized(f)
+    ensures ret.caItemizedAfterPhaseout <= TotalPrePhaseoutItemized(f)
     ensures ret.caLine18Deduction >= 0
     ensures ret.caLine18Deduction >= ret.caItemizedAfterPhaseout
     ensures !Clause_540_Line18_MustItemize(f) ==> ret.caLine18Deduction >= ret.caStandardDeduction

@@ -23,9 +23,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_18031_InstallmentLikeKind {
   import opened TaxCore
+  import CaSourceIds
 
   const MODULE_NAME: string := "CA_RTC_18031_InstallmentLikeKind"
   const STATUTE_3805E: string := "CA_RTC_18031_FTB3805E"
@@ -42,31 +44,32 @@ module CA_RTC_18031_InstallmentLikeKind {
     | CombinedCap     // line25 + line36 <= line24 + line35
 
   datatype GprRoundingRule =
-    | RoundHalfUp4Dec // RoundRatio(grossProfit * 10000, contractPrice)
-    | Truncate4Dec    // FloorDiv(grossProfit * 10000, contractPrice)
+    | AtLeast4DecimalGpr // FTB 3805E Line 19 ("rounded to at least 4 digits"): accepts 4, 5, 6+ decimals & exact IRC § 453(c) rational via half-ULP bounds
+    | RoundHalfUp4Dec    // Strict 4-decimal half-up rounding: RoundRatio(grossProfit * 10000, contractPrice)
+    | Truncate4Dec       // Strict 4-decimal truncation toward zero: FloorDiv(grossProfit * 10000, contractPrice)
 
   const ACTIVE_LINE25_36_CAP_RULE: RuleChoice<RecaptureCapRule> := RuleChoice(
     "CA3805E-LINE25-36-CAP",
     PerLineCap,
     CombinedCap,
-    "ca-3805e-inst-2025::sec::line-25-and-line-36::b01",
-    "ca-3805e-inst-2025::sec::line-25-and-line-36::b01",
+    CaSourceIds.CORPUS_ca_3805e_inst_2025__line_25_and_line_36__b01,
+    CaSourceIds.CORPUS_ca_3805e_inst_2025__line_25_and_line_36__b01,
     "Instructions state 'The amounts on line 25 and line 36 may not exceed the total of the amounts on line 24 and line 35.' Face lines 25 and 36 each describe 'the part of line 24' / 'the part of line 35' that is ordinary income. PerLineCap prevents negative line 26 or line 37 splits."
   )
 
   const ACTIVE_GPR_ROUNDING_RULE: RuleChoice<GprRoundingRule> := RuleChoice(
     "CA3805E-GPR-ROUNDING",
+    AtLeast4DecimalGpr,
     RoundHalfUp4Dec,
-    Truncate4Dec,
-    "ca-3805e-face-2025::sec::face-part-ii::b01",
-    "ca-3805e-face-2025::sec::face-part-ii::b01",
-    "Line 19 specifies 'expressed as a decimal amount, see instructions' without printing the exact rounding mode in the excerpted packet. Exact integer 4-decimal BasisPoints half-up rounding is chosen over truncation toward zero."
+    CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01 + "; " + CaSourceIds.CA_RTC_s18031__text,
+    CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01,
+    "form_mechanics: FTB 3805E Line 19 instructions (ca-3805e-inst-2025 Line 19) require entering the gross profit percentage 'as a decimal rounded to at least 4 digits' (4, 5, 6+ decimal places and exact IRC § 453(c) rational via R&TC § 18031 are all valid). AtLeast4DecimalGpr accepts any Line 19 / Line 24 / Line 35 within exact rational half-ULP bounds of >= 4 decimal places (collapsing to exact equality on terminating 4-decimal ratios), avoiding false positives on higher-precision returns."
   )
 
   const PERSONAL_PROP_1031_OVERRIDE: RuleOverride := RuleOverride(
     "CA3840-PERSONAL-PROP-2025",
-    "ca-rtc-2025::sec::s18031::text",
-    "ca-3840-inst-2025::sec::general-question-a-through-question-c::b03",
+    CaSourceIds.CA_RTC_s18031__text,
+    CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b03,
     "Personal property involved in a like-kind exchange where taxpayer is not an individual, or exchange occurred on or after January 1, 2025.",
     "Under R&TC § 18031, IRC Subchapter O applies 'except as otherwise provided.' FTB 3840 Question C instructions restrict personal property § 1031 boxes strictly to individuals whose exchange occurred prior to January 1, 2025."
   )
@@ -88,8 +91,8 @@ module CA_RTC_18031_InstallmentLikeKind {
         ACTIVE_GPR_ROUNDING_RULE.id,
         MODULE_NAME,
         "choice",
-        "RoundHalfUp4Dec (RoundRatio(gp * 10000, cp))",
-        "Truncate4Dec (FloorDiv(gp * 10000, cp))",
+        "AtLeast4DecimalGpr (accepts 4, 5, 6+ decimals & exact rational via half-ULP bounds)",
+        "RoundHalfUp4Dec (strict 4-decimal half-up equality only)",
         ACTIVE_GPR_ROUNDING_RULE.chosenSource,
         ACTIVE_GPR_ROUNDING_RULE.rejectedSource,
         "Year-of-sale FTB 3805E where contractPrice does not evenly divide grossProfit * 10000.",
@@ -376,9 +379,72 @@ module CA_RTC_18031_InstallmentLikeKind {
     requires contractPrice > 0
   {
     match rule {
-      case RoundHalfUp4Dec => RoundRatio(grossProfit * GPR_SCALE, contractPrice)
-      case Truncate4Dec    => FloorDiv(grossProfit * GPR_SCALE, contractPrice)
+      case AtLeast4DecimalGpr => RoundRatio(grossProfit * GPR_SCALE, contractPrice)
+      case RoundHalfUp4Dec    => RoundRatio(grossProfit * GPR_SCALE, contractPrice)
+      case Truncate4Dec       => FloorDiv(grossProfit * GPR_SCALE, contractPrice)
     }
+  }
+
+  // Exact rational half-ULP check for FTB 3805E Line 19 ("rounded to at least 4 digits"):
+  // |reported / 10000 - min(gp, cp) / cp| <= 1 / 20000 (accepts 4-decimal half-up/half-even;
+  // collapses to exact equality when (min(gp, cp) * 10000) % cp == 0).
+  predicate Clause_3805E_Line19_ValidAtLeast4Decimals(
+    grossProfit: Dollars,
+    contractPrice: Dollars,
+    reportedGprBps: BasisPoints
+  ) {
+    if grossProfit <= 0 || contractPrice <= 0 then
+      reportedGprBps == 0
+    else
+      var num := Min(grossProfit, contractPrice);
+      0 <= reportedGprBps <= GPR_SCALE &&
+      20000 * num - contractPrice <= 2 * contractPrice * reportedGprBps &&
+      2 * contractPrice * reportedGprBps <= 20000 * num + contractPrice
+  }
+
+  // Exact integer lower bound on Line 24 / Line 35 consistent with ANY k >= 4 decimal GPR
+  // rounding (4, 5, 6+ decimal places or exact IRC § 453(c) rational).
+  function Clause_3805E_InstallmentIncome_MinAtLeast4Decimals(
+    payments: Dollars,
+    grossProfit: Dollars,
+    contractPrice: Dollars
+  ): Dollars {
+    if payments <= 0 || grossProfit <= 0 || contractPrice <= 0 then 0
+    else
+      var num := Min(grossProfit, contractPrice);
+      var gprFloor := FloorDiv(num * GPR_SCALE, contractPrice);
+      var fromFloor := Pos(RoundRatio(payments * gprFloor, GPR_SCALE));
+      var fromHalfUlp := Pos(RoundRatio(20000 * payments * num - payments * contractPrice, 20000 * contractPrice));
+      Max(fromFloor, fromHalfUlp)
+  }
+
+  // Exact integer upper bound on Line 24 / Line 35 consistent with ANY k >= 4 decimal GPR
+  // rounding (4, 5, 6+ decimal places or exact IRC § 453(c) rational).
+  function Clause_3805E_InstallmentIncome_MaxAtLeast4Decimals(
+    payments: Dollars,
+    grossProfit: Dollars,
+    contractPrice: Dollars
+  ): Dollars {
+    if payments <= 0 || grossProfit <= 0 || contractPrice <= 0 then 0
+    else
+      var num := Min(grossProfit, contractPrice);
+      var gprCeil := Min(GPR_SCALE, CeilDiv(num * GPR_SCALE, contractPrice));
+      var fromCeil := Pos(RoundRatio(payments * gprCeil, GPR_SCALE));
+      var fromHalfUlp := Min(payments, Pos(RoundRatio(20000 * payments * num + payments * contractPrice, 20000 * contractPrice)));
+      Min(fromCeil, fromHalfUlp)
+  }
+
+  // Acceptance predicate for FTB 3805E Line 24 / Line 35 under AtLeast4DecimalGpr:
+  // accepts any whole-dollar income consistent with rounding Line 19 to >= 4 decimal places.
+  predicate Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(
+    payments: Dollars,
+    grossProfit: Dollars,
+    contractPrice: Dollars,
+    reportedIncome: Dollars
+  ) {
+    Clause_3805E_InstallmentIncome_MinAtLeast4Decimals(payments, grossProfit, contractPrice)
+      <= reportedIncome
+      <= Clause_3805E_InstallmentIncome_MaxAtLeast4Decimals(payments, grossProfit, contractPrice)
   }
 
   // `ca-3805e-face-2025::sec::face-part-ii::b01` — Line 19: Gross profit ratio (4-decimal BasisPoints)
@@ -687,17 +753,62 @@ module CA_RTC_18031_InstallmentLikeKind {
   // Declarative ReturnObeys predicate & Runtime Checker
   // ---------------------------------------------------------------------------
 
+  predicate Line19Obeys_3805E(s: InstallmentSaleFacts, p: Policy, r: ReturnSnapshot3805E) {
+    var exp := Compute_3805E(s, p);
+    if exp.ftb3805EFiled && s.isYearOfSale && p.gprRoundingRule == AtLeast4DecimalGpr then
+      Clause_3805E_Line19_ValidAtLeast4Decimals(exp.line16GrossProfit, exp.line18ContractPrice, r.line19GprBps)
+    else
+      r.line19GprBps == exp.line19GprBps
+  }
+
+  predicate Line24Obeys_3805E(s: InstallmentSaleFacts, p: Policy, r: ReturnSnapshot3805E) {
+    var exp := Compute_3805E(s, p);
+    if exp.ftb3805EFiled && s.isYearOfSale && p.gprRoundingRule == AtLeast4DecimalGpr then
+      Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(exp.line22TotalCurrentPayments, exp.line16GrossProfit, exp.line18ContractPrice, r.line24InstallmentIncome)
+    else
+      r.line24InstallmentIncome == exp.line24InstallmentIncome
+  }
+
+  predicate Line35Obeys_3805E(s: InstallmentSaleFacts, p: Policy, r: ReturnSnapshot3805E) {
+    var exp := Compute_3805E(s, p);
+    if exp.ftb3805EFiled && exp.partIIIRequired && s.isYearOfSale && p.gprRoundingRule == AtLeast4DecimalGpr then
+      Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(exp.line34DeemedPayment, exp.line16GrossProfit, exp.line18ContractPrice, r.line35RelatedPartyIncome)
+    else
+      r.line35RelatedPartyIncome == exp.line35RelatedPartyIncome
+  }
+
   predicate ReturnObeys_3805E(s: InstallmentSaleFacts, p: Policy, r: ReturnSnapshot3805E) {
     var exp := Compute_3805E(s, p);
-    r == exp
+    r.ftb3805EFiled == exp.ftb3805EFiled
+    && r.line7 == exp.line7
+    && r.line10CaAdjustedBasis == exp.line10CaAdjustedBasis
+    && r.line13TotalBasis == exp.line13TotalBasis
+    && r.line14PrelimGrossProfit == exp.line14PrelimGrossProfit
+    && r.line15MainHomeExclusion == exp.line15MainHomeExclusion
+    && r.line16GrossProfit == exp.line16GrossProfit
+    && r.line17DebtExcess == exp.line17DebtExcess
+    && r.line18ContractPrice == exp.line18ContractPrice
+    && Line19Obeys_3805E(s, p, r)
+    && r.line20YearOfSaleDebtExcess == exp.line20YearOfSaleDebtExcess
+    && r.line22TotalCurrentPayments == exp.line22TotalCurrentPayments
+    && Line24Obeys_3805E(s, p, r)
+    && r.line25OrdinaryRecapture == exp.line25OrdinaryRecapture
+    && r.line26CapitalOr1231Income == (if exp.ftb3805EFiled then Clause_3805E_Line26_CapitalOr1231Income(r.line24InstallmentIncome, r.line25OrdinaryRecapture) else 0)
+    && r.partIIIRequired == exp.partIIIRequired
+    && r.line32SmallerPrice == exp.line32SmallerPrice
+    && r.line33TotalPaymentsThrough2025 == exp.line33TotalPaymentsThrough2025
+    && r.line34DeemedPayment == exp.line34DeemedPayment
+    && Line35Obeys_3805E(s, p, r)
+    && r.line36RelatedPartyRecapture == exp.line36RelatedPartyRecapture
+    && r.line37RelatedPartyCapitalIncome == (if exp.ftb3805EFiled && exp.partIIIRequired then Clause_3805E_Line37_RelatedPartyCapitalIncome(r.line35RelatedPartyIncome, r.line36RelatedPartyRecapture) else 0)
     && (exp.ftb3805EFiled ==>
           !s.line25IncludesSec179
           && (!exp.partIIIRequired || !s.line36IncludesSec179)
           && Clause_3805E_RecaptureCapValid(
-               exp.line24InstallmentIncome,
-               exp.line25OrdinaryRecapture,
-               exp.line35RelatedPartyIncome,
-               exp.line36RelatedPartyRecapture,
+               r.line24InstallmentIncome,
+               r.line25OrdinaryRecapture,
+               r.line35RelatedPartyIncome,
+               r.line36RelatedPartyRecapture,
                p.recaptureCapRule
              ))
   }
@@ -720,6 +831,8 @@ module CA_RTC_18031_InstallmentLikeKind {
     ensures |Check_3805E(s, p, r)| == 0 ==> ReturnObeys_3805E(s, p, r)
   {
     var exp := Compute_3805E(s, p);
+    var expLine26 := if exp.ftb3805EFiled then Clause_3805E_Line26_CapitalOr1231Income(r.line24InstallmentIncome, r.line25OrdinaryRecapture) else 0;
+    var expLine37 := if exp.ftb3805EFiled && exp.partIIIRequired then Clause_3805E_Line37_RelatedPartyCapitalIncome(r.line35RelatedPartyIncome, r.line36RelatedPartyRecapture) else 0;
     CheckCond(STATUTE_3805E, "ftb3805EFiled", "Filing flag must match eligibility", r.ftb3805EFiled == exp.ftb3805EFiled, if exp.ftb3805EFiled then 1 else 0, if r.ftb3805EFiled then 1 else 0)
     + CheckEq(STATUTE_3805E, "line7", "Line 7 must equal line 5 minus line 6", exp.line7, r.line7)
     + CheckEq(STATUTE_3805E, "line10", "Line 10 CA adjusted basis must equal line 8 minus line 9", exp.line10CaAdjustedBasis, r.line10CaAdjustedBasis)
@@ -729,26 +842,26 @@ module CA_RTC_18031_InstallmentLikeKind {
     + CheckEq(STATUTE_3805E, "line16", "Line 16 gross profit mismatch", exp.line16GrossProfit, r.line16GrossProfit)
     + CheckEq(STATUTE_3805E, "line17", "Line 17 debt excess mismatch", exp.line17DebtExcess, r.line17DebtExcess)
     + CheckEq(STATUTE_3805E, "line18", "Line 18 contract price mismatch", exp.line18ContractPrice, r.line18ContractPrice)
-    + CheckEq(STATUTE_3805E, "line19", "Line 19 gross profit ratio (4-dec bps) mismatch", exp.line19GprBps, r.line19GprBps)
+    + CheckCond(STATUTE_3805E, CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01 + "#line19", "Line 19 gross profit ratio outside valid >= 4-decimal rounding bounds", Line19Obeys_3805E(s, p, r), exp.line19GprBps, r.line19GprBps)
     + CheckEq(STATUTE_3805E, "line20", "Line 20 debt excess (year of sale only) mismatch", exp.line20YearOfSaleDebtExcess, r.line20YearOfSaleDebtExcess)
     + CheckEq(STATUTE_3805E, "line22", "Line 22 total current-year payments mismatch", exp.line22TotalCurrentPayments, r.line22TotalCurrentPayments)
-    + CheckEq(STATUTE_3805E, "line24", "Line 24 installment sale income mismatch", exp.line24InstallmentIncome, r.line24InstallmentIncome)
+    + CheckCond(STATUTE_3805E, CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b02 + "#line24", "Line 24 installment sale income outside valid >= 4-decimal GPR bounds", Line24Obeys_3805E(s, p, r), exp.line24InstallmentIncome, r.line24InstallmentIncome)
     + CheckEq(STATUTE_3805E, "line25", "Line 25 ordinary recapture mismatch", exp.line25OrdinaryRecapture, r.line25OrdinaryRecapture)
-    + CheckEq(STATUTE_3805E, "line26", "Line 26 capital/1231 income mismatch", exp.line26CapitalOr1231Income, r.line26CapitalOr1231Income)
+    + CheckEq(STATUTE_3805E, "line26", "Line 26 capital/1231 income mismatch", expLine26, r.line26CapitalOr1231Income)
     + CheckCond(STATUTE_3805E, "partIIIRequired", "Part III applicability mismatch", r.partIIIRequired == exp.partIIIRequired, if exp.partIIIRequired then 1 else 0, if r.partIIIRequired then 1 else 0)
     + CheckEq(STATUTE_3805E, "line32", "Line 32 Min(line 30, line 31) mismatch", exp.line32SmallerPrice, r.line32SmallerPrice)
     + CheckEq(STATUTE_3805E, "line33", "Line 33 total payments through 2025 mismatch", exp.line33TotalPaymentsThrough2025, r.line33TotalPaymentsThrough2025)
     + CheckEq(STATUTE_3805E, "line34", "Line 34 deemed payment mismatch", exp.line34DeemedPayment, r.line34DeemedPayment)
-    + CheckEq(STATUTE_3805E, "line35", "Line 35 related-party installment income mismatch", exp.line35RelatedPartyIncome, r.line35RelatedPartyIncome)
+    + CheckCond(STATUTE_3805E, CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b02 + "#line35", "Line 35 related-party installment income outside valid >= 4-decimal GPR bounds", Line35Obeys_3805E(s, p, r), exp.line35RelatedPartyIncome, r.line35RelatedPartyIncome)
     + CheckEq(STATUTE_3805E, "line36", "Line 36 related-party ordinary recapture mismatch", exp.line36RelatedPartyRecapture, r.line36RelatedPartyRecapture)
-    + CheckEq(STATUTE_3805E, "line37", "Line 37 related-party capital/1231 income mismatch", exp.line37RelatedPartyCapitalIncome, r.line37RelatedPartyCapitalIncome)
+    + CheckEq(STATUTE_3805E, "line37", "Line 37 related-party capital/1231 income mismatch", expLine37, r.line37RelatedPartyCapitalIncome)
     + (if exp.ftb3805EFiled then
          CheckCond(STATUTE_3805E, "line25-no-179", "Do not enter IRC § 179 ordinary income on line 25", !s.line25IncludesSec179, 0, 1)
          + CheckCond(STATUTE_3805E, "line36-no-179", "Do not enter IRC § 179 ordinary income on line 36", !exp.partIIIRequired || !s.line36IncludesSec179, 0, 1)
          + CheckCond(STATUTE_3805E, "line25-36-cap", "Recapture lines 25/36 exceed statutory cap",
-             Clause_3805E_RecaptureCapValid(exp.line24InstallmentIncome, exp.line25OrdinaryRecapture, exp.line35RelatedPartyIncome, exp.line36RelatedPartyRecapture, p.recaptureCapRule),
-             exp.line24InstallmentIncome + exp.line35RelatedPartyIncome,
-             exp.line25OrdinaryRecapture + exp.line36RelatedPartyRecapture)
+             Clause_3805E_RecaptureCapValid(r.line24InstallmentIncome, r.line25OrdinaryRecapture, r.line35RelatedPartyIncome, r.line36RelatedPartyRecapture, p.recaptureCapRule),
+             r.line24InstallmentIncome + r.line35RelatedPartyIncome,
+             r.line25OrdinaryRecapture + r.line36RelatedPartyRecapture)
        else [])
   }
 
@@ -774,7 +887,7 @@ module CA_RTC_18031_InstallmentLikeKind {
     + CheckEq(STATUTE_3840, "remainingDeferredCaGain", "Remaining CA deferred gain mismatch", exp.remainingDeferredCaGain, r.remainingDeferredCaGain)
     + CheckCond(STATUTE_3840, "ftbMayEstimateAndAssess", "R&TC § 18032(b) estimation authority flag mismatch", r.ftbMayEstimateAndAssess == exp.ftbMayEstimateAndAssess, if exp.ftbMayEstimateAndAssess then 1 else 0, if r.ftbMayEstimateAndAssess then 1 else 0)
     + (if exp.ftb3840Filed then
-         CheckCond(STATUTE_3840, "personal-prop-1031", "Personal property § 1031 only for individuals before Jan 1, 2025", Clause_3840_PersonalPropertyAllowed(e), 0, 1)
+         CheckCond(STATUTE_3840, CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b03 + ";" + PERSONAL_PROP_1031_OVERRIDE.id, "Personal property § 1031 only for individuals before Jan 1, 2025", Clause_3840_PersonalPropertyAllowed(e), 0, 1)
          + CheckCond(STATUTE_3840, "schA-line11-bounds", "Apportionment percentage must be within [0, 100%]", Clause_3840_ApportionmentValid(e), APPORTION_SCALE, e.apportionmentPctScaled)
          + CheckCond(STATUTE_3840, "schA-line10-sum", "Allocated CA deferred gain must sum to Schedule A line 8",
              |e.allocatedCaGainPerReplacement| == 0 || exp.schALine10AllocatedSum == exp.schALine8CaSourcedDeferredGain,
@@ -783,10 +896,29 @@ module CA_RTC_18031_InstallmentLikeKind {
        else [])
   }
 
+  function Check_3840_SchA_Property(
+    prop: LikeKindPropertyGivenUp,
+    reportedLine5: Dollars,
+    reportedLine7: Dollars
+  ): seq<ClauseViolation> {
+    CheckEq(STATUTE_3840, CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01 + "#line5",
+      "Schedule A Part I Line 5 amount realized (consideration - selling expenses) mismatch",
+      Clause_3840_SchA_Line5_AmountRealized(prop), reportedLine5)
+    + CheckEq(STATUTE_3840, CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01 + "#line7",
+      "Schedule A Part I Line 7 CA realized gain/loss (Line 5 - CA adjusted basis) mismatch",
+      Clause_3840_SchA_Line7_CaRealizedGainLoss(prop), reportedLine7)
+  }
+
   function Check_CA_RTC_18031(f: Facts, p: Policy, r: ReturnSnapshot): seq<ClauseViolation>
     ensures |Check_CA_RTC_18031(f, p, r)| == 0 ==> ReturnObeys_CA_RTC_18031(f, p, r)
   {
     Check_3805E(f.sale, p, r.f3805E) + Check_3840(f.exchange, r.f3840)
+  }
+
+  function Check_CA_RTC_18031_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_CA_RTC_18031_Default(f, r)| == 0 ==> ReturnObeys_CA_RTC_18031(f, DEFAULT_POLICY, r)
+  {
+    Check_CA_RTC_18031(f, DEFAULT_POLICY, r)
   }
 
   // ---------------------------------------------------------------------------
@@ -799,13 +931,14 @@ module CA_RTC_18031_InstallmentLikeKind {
     ensures ReturnObeys_CA_RTC_18031(f, p, r)
   {}
 
-  // 2. Uniqueness (no loophole)
+  // 2. Uniqueness (no loophole under fixed-precision GPR modes)
   lemma ReturnObeys_CA_RTC_18031_Unique(
     f: Facts,
     p: Policy,
     r1: ReturnSnapshot,
     r2: ReturnSnapshot
   )
+    requires p.gprRoundingRule != AtLeast4DecimalGpr
     requires ReturnObeys_CA_RTC_18031(f, p, r1)
     requires ReturnObeys_CA_RTC_18031(f, p, r2)
     ensures r1 == r2
@@ -894,6 +1027,10 @@ module CA_RTC_18031_InstallmentLikeKind {
     assert 0 <= l16 <= l14 <= cp;
     assert 0 <= l16 * GPR_SCALE <= GPR_SCALE * cp;
     match p.gprRoundingRule {
+      case AtLeast4DecimalGpr =>
+        RoundRatioNonNeg(l16 * GPR_SCALE, cp);
+        RoundRatioMonotone(l16 * GPR_SCALE, GPR_SCALE * cp, cp);
+        RoundRatioExactMultiple(GPR_SCALE, cp);
       case RoundHalfUp4Dec =>
         RoundRatioNonNeg(l16 * GPR_SCALE, cp);
         RoundRatioMonotone(l16 * GPR_SCALE, GPR_SCALE * cp, cp);
@@ -1011,5 +1148,88 @@ module CA_RTC_18031_InstallmentLikeKind {
     assert (q * cp) * GPR_SCALE == (q * GPR_SCALE) * cp;
     RoundRatioExactMultiple(q * GPR_SCALE, cp);
     FloorDivExactMultiple(q * GPR_SCALE, cp);
+  }
+
+  // 14. AtLeast4DecimalGpr accepts 4-decimal (9999), 5/6-decimal (10000), and exact (10000)
+  //     on 1/3 ratio ($30,000 payment, $10,000 GP, $30,000 CP), while rejecting wrong values,
+  //     and collapses to exact equality on terminating 4-decimal ratios (40%).
+  lemma Ftb3805E_AtLeast4DecimalAccepts4_5_6_AndExact()
+    ensures Clause_3805E_Line19_ValidAtLeast4Decimals(10000, 30000, 3333)
+    ensures !Clause_3805E_Line19_ValidAtLeast4Decimals(10000, 30000, 3334)
+    ensures Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(30000, 10000, 30000, 9999)
+    ensures Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(30000, 10000, 30000, 10000)
+    ensures !Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(30000, 10000, 30000, 9998)
+    ensures !Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(30000, 10000, 30000, 12500)
+    ensures Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(25000, 40000, 100000, 10000)
+    ensures !Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(25000, 40000, 100000, 10001)
+    ensures !Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(25000, 40000, 100000, 9999)
+  {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_3805E_EligibleForForm", [
+        CaSourceIds.CA_RTC_s18031__text,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__purpose__b01,
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__line_24__b01
+      ]),
+      ClauseCitation("Clause_3805E_Line13_TotalBasis", [
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__line_12__b01
+      ]),
+      ClauseCitation("Clause_3805E_Line19_GprBps", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3805E_Line19_ValidAtLeast4Decimals", [
+        CaSourceIds.CA_RTC_s18031__text,
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_3805E_Line24_InstallmentIncome", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b02]),
+      ClauseCitation("Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals", [
+        CaSourceIds.CA_RTC_s18031__text,
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b02
+      ]),
+      ClauseCitation("Clause_3805E_PartIII_Required", [
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_header__b01,
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b01
+      ]),
+      ClauseCitation("Clause_3805E_Line35_RelatedPartyIncome", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b02]),
+      ClauseCitation("Clause_3805E_RecaptureCapValid", [CaSourceIds.CORPUS_ca_3805e_inst_2025__line_25_and_line_36__b01]),
+      ClauseCitation("Clause_18032_EffectiveExchangeYear", [CaSourceIds.CA_RTC_s18032__d]),
+      ClauseCitation("Clause_3840_PersonalPropertyAllowed", [
+        CaSourceIds.CA_RTC_s18031__text,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b03
+      ]),
+      ClauseCitation("Clause_18032_a_IsCaOutOfStateExchange", [CaSourceIds.CA_RTC_s18032__a]),
+      ClauseCitation("Clause_3840_Line19_DeferredGainLoss", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3840_SchA_Line5_AmountRealized", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01]),
+      ClauseCitation("Clause_3840_SchA_Line7_CaRealizedGainLoss", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01]),
+      ClauseCitation("Clause_3840_SchA_Line8_CaSourcedDeferredGain", [
+        CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b02,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b03
+      ]),
+      ClauseCitation("Clause_3840_RequiredFilingType", [
+        CaSourceIds.CA_RTC_s18032__a,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b01
+      ]),
+      ClauseCitation("Clause_18032_b_FtbMayEstimateAndAssess", [CaSourceIds.CA_RTC_s18032__b]),
+      ClauseCitation("Clause_3840_ApportionmentValid", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_iii__b01])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_18031_InstallmentLikeKind",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s18031, CaSourceIds.SEC_CA_RTC_s18032],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(
+          CaSourceIds.CA_RTC_s18032__c,
+          "Exempts FTB § 18032 guidelines, standards, and forms from California Administrative Procedure Act rulemaking; procedural agency authority."
+        )
+      ]
+    )
   }
 }

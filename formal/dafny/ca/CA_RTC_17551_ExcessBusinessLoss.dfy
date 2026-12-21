@@ -21,9 +21,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17551_ExcessBusinessLoss {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // 1. Domain Types & Statutory Constants
@@ -86,8 +88,8 @@ module CA_RTC_17551_ExcessBusinessLoss {
     "CA3461-CARRYOVER-14B-VS-15",
     AllowCarryoverUpToIncomePlusThreshold,
     AllowCarryoverUpToBusinessIncomeOnly,
-    "ca-3461-inst-2025::sec::line-15::b01; ca-3461-inst-2025::sec::line-16::b01",
-    "ca-3461-inst-2025::sec::line-14b::b01",
+    CaSourceIds.CORPUS_ca_3461_inst_2025__line_15__b01 + "; " + CaSourceIds.CORPUS_ca_3461_inst_2025__line_16__b01,
+    CaSourceIds.CORPUS_ca_3461_inst_2025__line_14b__b01,
     "Narrow conflict zone when line 14b < 0 and 0 <= line 14a < -line 14b. Literal line-14b text allows carryover up to line 14a only while line 16 carries forward only -(line 14a + line 14b + threshold), permanently destroying up to threshold of carryover loss. Allowing Min(-line 14b, line 14a + threshold) matches line 15 for line 14a < 0, matches line 14b for full offset (line 14a >= -line 14b), and preserves exact loss conservation with line 16."
   )
 
@@ -95,8 +97,8 @@ module CA_RTC_17551_ExcessBusinessLoss {
     "CA3461-FILING-THRESHOLD-QSS",
     QssUsesSingleThreshold313k,
     QssUsesJointThreshold626k,
-    "ca-3461-inst-2025::sec::c-definitions::b01",
-    "ca-3461-inst-2025::sec::c-definitions::b01",
+    CaSourceIds.CORPUS_ca_3461_inst_2025__c_definitions__b01,
+    CaSourceIds.CORPUS_ca_3461_inst_2025__c_definitions__b01,
     "Form 3461 face and instructions state '$313,000 ($626,000 for married/RDP taxpayers filing a joint return)' without mentioning Qualifying Surviving Spouse (QSS). Literal reading grants $626,000 only to MFJ/RDP joint returns and $313,000 to all other statuses including QSS; requires CPA/statutory confirmation under R&TC § 17046/§ 17560.5 (not in packet)."
   )
 
@@ -104,8 +106,8 @@ module CA_RTC_17551_ExcessBusinessLoss {
     "CA3461-LINE11-CAP-LOSS-MFS",
     HalveTo1500ForMFS,
     Flat3000PerInstruction,
-    "26 U.S.C. § 1211(b)(1); Cal. R&TC § 18151; 2025 CA Schedule D (540) Line 9",
-    "ca-3461-inst-2025::sec::line-11::b01 (omitted MFS $1,500 parenthetical)",
+    "26 U.S.C. § 1211(b)(1); " + CaSourceIds.CA_RTC_s18151__text + "; " + CaSourceIds.CORPUS_ca_540_sched_d_face_2025__face_page_4__b01,
+    CaSourceIds.CORPUS_ca_3461_inst_2025__line_11__b01,
     "Neon High web adjudication (FLIP_DEFAULT): 26 U.S.C. § 1211(b)(1), incorporated by Cal. R&TC § 18151 and enforced on 2025 CA Schedule D (540) Line 9, caps MFS net capital loss on Line 3 at -$1,500. Adding back $3,000 on Form 3461 Line 11 would over-reverse the capital loss by $1,500 and create a phantom trade-or-business loss deduction."
   )
 
@@ -113,8 +115,8 @@ module CA_RTC_17551_ExcessBusinessLoss {
     "CA3461-ATTACH-WITH-CARRYOVER",
     AttachWhenLine16Negative,
     AttachWhenCurrentYearLossExceedsThreshold,
-    "ca-3461-face-2025::sec::face-part-iii::b01",
-    "ca-3461-inst-2025::sec::b-who-must-file::b01",
+    CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b01,
+    CaSourceIds.CORPUS_ca_3461_inst_2025__b_who_must_file__b01,
     "When prior-year carryover on line 14b pushes line 16 below zero even though current-year line 14a alone does not exceed the threshold, face Part III requires reporting line 16 (and line 17 if applicable) on Form 3461, whereas 'Who Must File' summarizes the trigger as net trade/business losses exceeding $313,000/$626,000. Face Part III governs so carryover returns stay reconcilable."
   )
 
@@ -325,6 +327,12 @@ module CA_RTC_17551_ExcessBusinessLoss {
   // Source: ca-3461-inst-2025::sec::e-transition-rules::b01
   predicate Clause_Inst_TransitionRuleSatisfied(f: Facts) {
     f.priorYearOtherLimitedLossesIncluded
+  }
+
+  // Employee W-2 wages outside Part I are non-negative and excluded from Form 3461 trade/business loss
+  // Source: ca-3461-inst-2025::sec::wages-and-income-for-services-performed::b01
+  predicate Clause_Inst_WagesExcludedOutsidePartI(f: Facts) {
+    f.employeeWagesOutsidePartI >= 0
   }
 
   // Schedule CA (540) column adjustment formula: col A - col B + col C
@@ -569,6 +577,7 @@ module CA_RTC_17551_ExcessBusinessLoss {
     && Clause_Inst_ApplicableForm(f)
     && Clause_Inst_OrderingRulesSatisfied(f)
     && Clause_Inst_TransitionRuleSatisfied(f)
+    && Clause_Inst_WagesExcludedOutsidePartI(f)
     && r.line1Reserved == Clause_Face_Line1()
     && r.line2 == Clause_Face_Line2(f)
     && r.line3 == Clause_Face_Line3(f)
@@ -636,35 +645,42 @@ module CA_RTC_17551_ExcessBusinessLoss {
   function Check_CA3461(f: Facts, p: Policy, r: ReturnSnapshot): seq<ClauseViolation>
     ensures |Check_CA3461(f, p, r)| == 0 <==> ReturnObeys_CA3461(f, p, r)
   {
-    CheckCond("ca-3461-inst-2025::sec::registered-domestic-partners::b01", "RDP joint filer must use MFJ filing status", Clause_Inst_RDP_TreatedAsMFJ(f))
-    + CheckCond("ca-3461-inst-2025::sec::b-who-must-file::b01", "Return form must match taxpayer kind (IRC § 511 trusts file Form 109)", Clause_Inst_ApplicableForm(f))
-    + CheckCond("ca-3461-inst-2025::sec::d-ordering-rules::b01", "At-risk and passive activity loss rules must be applied before Form 3461", Clause_Inst_OrderingRulesSatisfied(f))
-    + CheckCond("ca-3461-inst-2025::sec::e-transition-rules::b01", "Prior-year losses limited under other provisions must be included in 2025 EBL", Clause_Inst_TransitionRuleSatisfied(f))
-    + CheckEq("ca-3461-face-2025::sec::face-part-i::b01#L1", "Line 1 is reserved for future use and must be 0", Clause_Face_Line1(), r.line1Reserved)
-    + CheckEq("ca-3461-face-2025::sec::face-part-i::b01#L2", "Line 2 business income/loss must equal Sch CA col A - col B + col C", Clause_Face_Line2(f), r.line2)
-    + CheckEq("ca-3461-face-2025::sec::face-part-i::b01#L3", "Line 3 capital gain/loss must equal Sch CA col A - col B + col C", Clause_Face_Line3(f), r.line3)
-    + CheckEq("ca-3461-face-2025::sec::face-part-i::b01#L4", "Line 4 other gains/losses must equal Sch CA col A - col B + col C", Clause_Face_Line4(f), r.line4)
-    + CheckEq("ca-3461-face-2025::sec::face-part-i::b01#L5", "Line 5 supplemental income/loss must equal Sch CA col A - col B + col C", Clause_Face_Line5(f), r.line5)
-    + CheckEq("ca-3461-face-2025::sec::face-part-i::b01#L6", "Line 6 farm income/loss must equal Sch CA col A - col B + col C", Clause_Face_Line6(f), r.line6)
-    + CheckEq("ca-3461-face-2025::sec::face-part-i::b01#L7", "Line 7 is reserved for future use and must be 0", Clause_Face_Line7(), r.line7Reserved)
-    + CheckEq("ca-3461-inst-2025::sec::line-8::b01", "Line 8 other trade or business income/gain/loss mismatch", Clause_Face_Line8(f), r.line8)
-    + CheckEq("ca-3461-inst-2025::sec::line-9::b01", "Line 9 must combine lines 1 through 8", Clause_Face_Line9(f), r.line9)
-    + CheckEq("ca-3461-inst-2025::sec::line-10::b01", "Line 10 must equal non-business income/gain (including any employee-service income reported in Part I)", Clause_Face_Line10(f), r.line10)
-    + CheckEq("ca-3461-inst-2025::sec::line-11::b01", "Line 11 must equal positive non-business losses including employee-service losses and Sch D limited cap loss adjustment", Clause_Face_Line11(f, p), r.line11)
-    + CheckEq("ca-3461-inst-2025::sec::line-12::b01", "Line 12 must equal line 10 minus line 11", Clause_Face_Line12(f, p), r.line12)
-    + CheckEq("ca-3461-face-2025::sec::face-part-iii::b01#L13", "Line 13 must equal negated line 12", Clause_Face_Line13(f, p), r.line13)
-    + CheckEq("ca-3461-inst-2025::sec::line-14a::b01", "Line 14a must equal line 9 plus line 13", Clause_Face_Line14a(f, p), r.line14a)
-    + CheckEq("ca-3461-inst-2025::sec::line-14b::b01", "Line 14b must equal prior-year excess business loss carryover (negative)", Clause_Face_Line14b(f), r.line14b)
-    + CheckEq("ca-3461-inst-2025::sec::line-14c::b01", "Line 14c must equal line 14a plus line 14b", Clause_Face_Line14c(f, p), r.line14c)
-    + CheckEq("ca-3461-inst-2025::sec::c-definitions::b01", "Line 15 threshold must be $313,000 ($626,000 MFJ/RDP joint; $313,000 IRC § 511 trust)", Clause_Face_Line15_Threshold(f, p), r.line15Threshold)
-    + CheckEq("ca-3461-inst-2025::sec::line-16::b01", "Line 16 must equal negative excess business loss (line 14c + line 15), or 0 if >= 0", Clause_Face_Line16(f, p), r.line16)
-    + CheckEq("ca-3461-inst-2025::sec::line-17::b01", "Line 17 must equal Pos(|line 16| - priorYearEBLIncomeAdjustment) when line 14b < 0, else 0", Clause_Face_Line17(f, p), r.line17)
-    + CheckBoolEq("ca-3461-face-2025::sec::face-part-iii::b01#attach", "Form 3461 attachment flag mismatch", Clause_MustAttachForm3461(f, p), r.mustAttachForm3461)
-    + CheckEq("ca-3461-inst-2025::sec::line-16::b01#8p", "Schedule CA line 8p col C income addback mismatch", Clause_SchCA8pColC_Addback(f, p), r.schCA8pColCAddback)
-    + CheckEq("ca-3461-inst-2025::sec::line-15::b01#8z", "Schedule CA line 8z col B prior-year carryover deduction mismatch", Clause_SchCA8zColB_CarryoverDed(f, p), r.schCA8zColBCarryoverDed)
-    + CheckEq("ca-3461-inst-2025::sec::line-16::b01#cf", "2026 California excess business loss carryforward must equal -line 16", Clause_CA_EBLCarryforward2026(f, p), r.caEBLCarryforwardTo2026)
-    + CheckEq("ca-3461-inst-2025::sec::a-purpose::b01#nol0", "California does not convert excess business loss to an NOL carryover", Clause_CA_NOLCarryoverFromEBL(), r.nolCarryoverFromEBL)
-    + CheckBoolEq("ca-3461-inst-2025::sec::a-purpose::b01#nol", "California excess business loss never converts to NOL", Clause_CA_ConvertsToNOL(), r.convertsToNOL)
+    CheckCond(CaSourceIds.CORPUS_ca_3461_inst_2025__registered_domestic_partners__b01, "RDP joint filer must use MFJ filing status", Clause_Inst_RDP_TreatedAsMFJ(f))
+    + CheckCond(CaSourceIds.CORPUS_ca_3461_inst_2025__b_who_must_file__b01, "Return form must match taxpayer kind (IRC § 511 trusts file Form 109)", Clause_Inst_ApplicableForm(f))
+    + CheckCond(CaSourceIds.CORPUS_ca_3461_inst_2025__d_ordering_rules__b01, "At-risk and passive activity loss rules must be applied before Form 3461", Clause_Inst_OrderingRulesSatisfied(f))
+    + CheckCond(CaSourceIds.CORPUS_ca_3461_inst_2025__e_transition_rules__b01, "Prior-year losses limited under other provisions must be included in 2025 EBL", Clause_Inst_TransitionRuleSatisfied(f))
+    + CheckCond(CaSourceIds.CORPUS_ca_3461_inst_2025__wages_and_income_for_services_performed__b01, "Employee W-2 wages outside Part I must be non-negative and excluded from Form 3461", Clause_Inst_WagesExcludedOutsidePartI(f))
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01 + "#L1", "Line 1 is reserved for future use and must be 0", Clause_Face_Line1(), r.line1Reserved)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01 + "#L2", "Line 2 business income/loss must equal Sch CA col A - col B + col C", Clause_Face_Line2(f), r.line2)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01 + "#L3", "Line 3 capital gain/loss must equal Sch CA col A - col B + col C", Clause_Face_Line3(f), r.line3)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01 + "#L4", "Line 4 other gains/losses must equal Sch CA col A - col B + col C", Clause_Face_Line4(f), r.line4)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01 + "#L5", "Line 5 supplemental income/loss must equal Sch CA col A - col B + col C", Clause_Face_Line5(f), r.line5)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01 + "#L6", "Line 6 farm income/loss must equal Sch CA col A - col B + col C", Clause_Face_Line6(f), r.line6)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01 + "#L7", "Line 7 is reserved for future use and must be 0", Clause_Face_Line7(), r.line7Reserved)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_8__b01, "Line 8 other trade or business income/gain/loss mismatch", Clause_Face_Line8(f), r.line8)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_9__b01, "Line 9 must combine lines 1 through 8", Clause_Face_Line9(f), r.line9)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_10__b01, "Line 10 must equal non-business income/gain (including any employee-service income reported in Part I)", Clause_Face_Line10(f), r.line10)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_11__b01, "Line 11 must equal positive non-business losses including employee-service losses and Sch D limited cap loss adjustment", Clause_Face_Line11(f, p), r.line11)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_12__b01, "Line 12 must equal line 10 minus line 11", Clause_Face_Line12(f, p), r.line12)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b01 + "#L13", "Line 13 must equal negated line 12", Clause_Face_Line13(f, p), r.line13)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_14a__b01, "Line 14a must equal line 9 plus line 13", Clause_Face_Line14a(f, p), r.line14a)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_14b__b01, "Line 14b must equal prior-year excess business loss carryover (negative)", Clause_Face_Line14b(f), r.line14b)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_14c__b01, "Line 14c must equal line 14a plus line 14b", Clause_Face_Line14c(f, p), r.line14c)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__c_definitions__b01, "Line 15 threshold must be $313,000 ($626,000 MFJ/RDP joint; $313,000 IRC § 511 trust)", Clause_Face_Line15_Threshold(f, p), r.line15Threshold)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_16__b01, "Line 16 must equal negative excess business loss (line 14c + line 15), or 0 if >= 0", Clause_Face_Line16(f, p), r.line16)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_17__b01, "Line 17 must equal Pos(|line 16| - priorYearEBLIncomeAdjustment) when line 14b < 0, else 0", Clause_Face_Line17(f, p), r.line17)
+    + CheckBoolEq(CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b01 + "#attach", "Form 3461 attachment flag mismatch", Clause_MustAttachForm3461(f, p), r.mustAttachForm3461)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_16__b01 + "#8p", "Schedule CA line 8p col C income addback mismatch", Clause_SchCA8pColC_Addback(f, p), r.schCA8pColCAddback)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_15__b01 + "#8z", "Schedule CA line 8z col B prior-year carryover deduction mismatch", Clause_SchCA8zColB_CarryoverDed(f, p), r.schCA8zColBCarryoverDed)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__line_16__b01 + "#cf", "2026 California excess business loss carryforward must equal -line 16", Clause_CA_EBLCarryforward2026(f, p), r.caEBLCarryforwardTo2026)
+    + CheckEq(CaSourceIds.CORPUS_ca_3461_inst_2025__a_purpose__b01 + "#nol0", "California does not convert excess business loss to an NOL carryover", Clause_CA_NOLCarryoverFromEBL(), r.nolCarryoverFromEBL)
+    + CheckBoolEq(CaSourceIds.CORPUS_ca_3461_inst_2025__a_purpose__b01 + "#nol", "California excess business loss never converts to NOL", Clause_CA_ConvertsToNOL(), r.convertsToNOL)
+  }
+
+  function Check_CA3461_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_CA3461_Default(f, r)| == 0 <==> ReturnObeys_CA3461(f, DEFAULT_POLICY, r)
+  {
+    Check_CA3461(f, DEFAULT_POLICY, r)
   }
 
   // =========================================================================
@@ -853,4 +869,61 @@ module CA_RTC_17551_ExcessBusinessLoss {
       Clause_Face_Line15_Threshold(f.(filingStatus := MFJ), p)
       == 2 * Clause_Face_Line15_Threshold(f.(filingStatus := Single), p)
   {}
+
+  // =========================================================================
+  // 8. Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_s17551_a_SubchapterEApplies", [CaSourceIds.CA_RTC_s17551__a]),
+      ClauseCitation("Clause_Inst_CARES_ARPA_IRA_NonConforming", [CaSourceIds.CORPUS_ca_3461_inst_2025__excess_business_loss_limitation__b01]),
+      ClauseCitation("Clause_Inst_RDP_TreatedAsMFJ", [CaSourceIds.CORPUS_ca_3461_inst_2025__registered_domestic_partners__b01]),
+      ClauseCitation("Clause_Inst_ApplicableForm", [CaSourceIds.CORPUS_ca_3461_inst_2025__b_who_must_file__b01]),
+      ClauseCitation("Clause_Inst_OrderingRulesSatisfied", [CaSourceIds.CORPUS_ca_3461_inst_2025__d_ordering_rules__b01]),
+      ClauseCitation("Clause_Inst_TransitionRuleSatisfied", [CaSourceIds.CORPUS_ca_3461_inst_2025__e_transition_rules__b01]),
+      ClauseCitation("Clause_Inst_WagesExcludedOutsidePartI", [CaSourceIds.CORPUS_ca_3461_inst_2025__wages_and_income_for_services_performed__b01]),
+      ClauseCitation("Clause_Face_Line2", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_2__b01]),
+      ClauseCitation("Clause_Face_Line3", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_3__b01]),
+      ClauseCitation("Clause_Face_Line4", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_4__b01]),
+      ClauseCitation("Clause_Face_Line5", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_5__b01]),
+      ClauseCitation("Clause_Face_Line6", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_6__b01]),
+      ClauseCitation("Clause_Face_Line8", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_8__b01]),
+      ClauseCitation("Clause_Face_Line9", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_i__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_9__b01]),
+      ClauseCitation("Clause_Face_Line10", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_ii__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_10__b01]),
+      ClauseCitation("Clause_Face_Line11", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_ii__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_11__b01]),
+      ClauseCitation("Clause_Face_Line12", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_ii__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_12__b01]),
+      ClauseCitation("Clause_Face_Line13", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_Face_Line14a", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_14a__b01]),
+      ClauseCitation("Clause_Face_Line14b", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_14b__b01]),
+      ClauseCitation("Clause_Face_Line14c", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_14c__b01]),
+      ClauseCitation("Clause_Face_Line15_Threshold", [
+        CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b01,
+        CaSourceIds.CORPUS_ca_3461_inst_2025__b_who_must_file__b01,
+        CaSourceIds.CORPUS_ca_3461_inst_2025__c_definitions__b01
+      ]),
+      ClauseCitation("Clause_Face_Line16", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_16__b01]),
+      ClauseCitation("Clause_Face_Line17", [CaSourceIds.CORPUS_ca_3461_face_2025__face_part_iii__b02, CaSourceIds.CORPUS_ca_3461_inst_2025__line_17__b01]),
+      ClauseCitation("Clause_SchCA8pColC_Addback", [CaSourceIds.CORPUS_ca_3461_inst_2025__line_16__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_16__b02]),
+      ClauseCitation("Clause_SchCA8zColB_CarryoverDed", [CaSourceIds.CORPUS_ca_3461_inst_2025__adjustments__b01, CaSourceIds.CORPUS_ca_3461_inst_2025__line_15__b01]),
+      ClauseCitation("Clause_CA_NOLCarryoverFromEBL", [CaSourceIds.CORPUS_ca_3461_inst_2025__a_purpose__b01])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17551_ExcessBusinessLoss",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17551],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17551__b, "Nonconformity to IRC § 444(c)(1) fiscal-year election required payments; accounting period elections are outside Form 3461."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17551__c, "Nonconformity to IRC § 451(b) financial-statement inclusion for specified credit card fees; accounting method rule outside Form 3461."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17551__d, "Conformity rule for IRC § 457 state and local government deferred compensation plans; employee plan rule outside Form 3461."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17551__e, "Basis adjustment for pre-2002 non-conforming § 457 deferred compensation; employee plan rule outside Form 3461."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17551__f, "Treatment of income from post-2001 conforming § 457 deferred compensation plans; outside Form 3461 business loss limitation."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17551__g, "Nonconformity to IRC § 451(k) electric restructuring disposition deferral; specialized utility accounting rule outside Form 3461."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17551__h, "Nonconformity to IRC § 457A nonqualified deferred compensation from tax-indifferent parties; outside Form 3461.")
+      ]
+    )
+  }
 }

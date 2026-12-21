@@ -14,9 +14,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17053_98_PteCredit {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // Constants & Conflict Annotations (single source of truth)
@@ -46,8 +48,8 @@ module CA_RTC_17053_98_PteCredit {
     "CA-3804CR-SMLLC-CAP",
     InstructionSmllcCap,
     StatuteNoSmllcCap,
-    "Cal. R&TC § 17039(g)(1)-(3); Cal. R&TC § 23038(b)(2)(B)(iii); ca-3804cr-inst-2025::sec::e-limitations::b01",
-    "ca-rtc-2025::sec::s17052.10::a (read in isolation without § 17039(g))",
+    "Cal. R&TC § 17039(g)(1)-(3); Cal. R&TC § 23038(b)(2)(B)(iii); " + CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01,
+    CaSourceIds.CA_RTC_s17052_10__a + " (read in isolation without § 17039(g))",
     "Neon High web adjudication (FLIP_DEFAULT): Cal. R&TC § 23038(b)(2)(B)(iii) carves § 17039 out of disregarded-entity conformity, and Cal. R&TC § 17039(g)(1)-(3) explicitly caps any Part 10 credit attributable to a disregarded SMLLC at the owner's incremental regular tax (tax with SMLLC minus tax without SMLLC), matching 2025 FTB Form 3804-CR Instructions General Information E."
   )
 
@@ -55,15 +57,15 @@ module CA_RTC_17053_98_PteCredit {
     "CA-3804CR-OVERPAY-DISALLOW",
     DisallowExcessOnly,
     DisallowEntireCredit,
-    "ca-rtc-2025::sec::s17052.10::e",
-    "ca-rtc-2025::sec::s17052.10::e",
+    CaSourceIds.CA_RTC_s17052_10__e,
+    CaSourceIds.CA_RTC_s17052_10__e,
     "Ambiguous wording in § 17052.10(e)(1)(B): 'Any disallowance of a credit ... due to ... Payments made for the taxable year exceed the elective tax computed under Part 10.4.' DisallowExcessOnly preserves the valid 9.3% qualified amount (consistent with § 17052.10(b)(2) and Form 3804-CR e-limitations::b01), rather than forfeiting the entire credit on an overpayment."
   )
 
   const FISCAL_YEAR_2026_OVERRIDE: RuleOverride := RuleOverride(
     "CA-3804CR-FISCAL-2026",
-    "ca-rtc-2025::sec::s17052.10::a, ca-3804cr-inst-2025::sec::general-information::b01, ca-3804cr-inst-2025::sec::line-1-column-c-pte-elective-tax-credit-s::b01",
-    "ca-rtc-2025::sec::s17052.10::d, ca-rtc-2025::sec::s17052.10::j",
+    CaSourceIds.CA_RTC_s17052_10__a + ", " + CaSourceIds.CORPUS_ca_3804cr_inst_2025__general_information__b01 + ", " + CaSourceIds.CORPUS_ca_3804cr_inst_2025__line_1_column_c_pte_elective_tax_credit_s__b01,
+    CaSourceIds.CA_RTC_s17052_10__d + ", " + CaSourceIds.CA_RTC_s17052_10__j,
     "Electing qualified PTE files on a fiscal-year basis (§ 18566) for its taxable year beginning in 2025, and the qualified taxpayer's taxable year begins in 2026.",
     "§ 17052.10(d) begins 'Notwithstanding subdivision (a)' and expressly allows the credit in the owner's TY 2026 despite the general TY 2021-2025 sunset in § 17052.10(a) and the Form 3804-CR same-year instruction."
   )
@@ -247,7 +249,8 @@ module CA_RTC_17053_98_PteCredit {
   // Fiscal-year PTE override: notwithstanding (a), a fiscal-year PTE electing for TY 2025
   // yields credit in the qualified taxpayer's TY 2026.
   predicate Clause_17052_10_d_FiscalYearOverride(taxYear: int, e: PteEntry) {
-    taxYear == FISCAL_OVERRIDE_YEAR
+    |FISCAL_YEAR_2026_OVERRIDE.id| > 0
+    && taxYear == FISCAL_OVERRIDE_YEAR
     && e.isFiscalYearFiler
     && e.entityTaxYearBeginYear == STATUTORY_END_YEAR
   }
@@ -292,10 +295,13 @@ module CA_RTC_17053_98_PteCredit {
     && e.ownerConsented
   }
 
-  // Combined owner eligibility: `(b)(3)(A)` OR (`(b)(3)(C)` exception to `(b)(3)(B)`).
+  // Combined owner eligibility: if disregarded under `(b)(3)(B)`, only the `(b)(3)(C)` SMLLC
+  // exception qualifies; otherwise direct `(b)(3)(A)` eligibility governs.
   predicate Clause_17052_10_b3_OwnerIsQualified(e: PteEntry) {
-    Clause_17052_10_b3A_DirectQualifiedOwner(e)
-    || Clause_17052_10_b3C_SmllcException(e)
+    if Clause_17052_10_b3B_DisregardedExcluded(e) then
+      Clause_17052_10_b3C_SmllcException(e)
+    else
+      Clause_17052_10_b3A_DirectQualifiedOwner(e)
   }
 
   // `ca-rtc-2025::sec::s17052.10::b-2`
@@ -612,6 +618,106 @@ module CA_RTC_17053_98_PteCredit {
     ensures |Check_CA_PteCredit_Default(f, r)| == 0 <==> ReturnObeys_CA_PteCredit(f, r, DEFAULT_POLICY)
   {
     Check_CA_PteCredit(f, r, DEFAULT_POLICY)
+  }
+
+  // =========================================================================
+  // Statutory Subdivision Coverage & Compiled Citations
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17052_10_a_GeneralTaxYearWindow", [CaSourceIds.CA_RTC_s17052_10__a]),
+      ClauseCitation("Clause_17052_10_d_FiscalYearOverride", [CaSourceIds.CA_RTC_s17052_10__d, CaSourceIds.CA_RTC_s17052_10__j]),
+      ClauseCitation("Clause_17052_10_ad_EntryTaxYearEligible", [
+        CaSourceIds.CA_RTC_s17052_10__a,
+        CaSourceIds.CA_RTC_s17052_10__d,
+        CaSourceIds.CA_RTC_s17052_10__j,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__line_1_column_c_pte_elective_tax_credit_s__b01
+      ]),
+      ClauseCitation("Clause_17052_10_b1_EntityIsQualified", [
+        CaSourceIds.CA_RTC_s17052_10__b_1,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__b_definitions__b01
+      ]),
+      ClauseCitation("Clause_17052_10_b3A_DirectQualifiedOwner", [
+        CaSourceIds.CA_RTC_s17052_10__b_3_A,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__b_definitions__b02
+      ]),
+      ClauseCitation("Clause_17052_10_b3B_DisregardedExcluded", [CaSourceIds.CA_RTC_s17052_10__b_3_B]),
+      ClauseCitation("Clause_17052_10_b3C_SmllcException", [CaSourceIds.CA_RTC_s17052_10__b_3_C]),
+      ClauseCitation("Clause_17052_10_b3_OwnerIsQualified", [
+        CaSourceIds.CA_RTC_s17052_10__b_3_A,
+        CaSourceIds.CA_RTC_s17052_10__b_3_B,
+        CaSourceIds.CA_RTC_s17052_10__b_3_C
+      ]),
+      ClauseCitation("Clause_17052_10_b2_QualifiedIncomeBase", [CaSourceIds.CA_RTC_s17052_10__b_2]),
+      ClauseCitation("Clause_17052_10_b2_QualifiedAmount", [CaSourceIds.CA_RTC_s17052_10__b_2]),
+      ClauseCitation("Clause_17052_10_e1A_TimelyPaymentFailed", [CaSourceIds.CA_RTC_s17052_10__e]),
+      ClauseCitation("Clause_17052_10_e1B_PaymentsExceedElectiveTax", [CaSourceIds.CA_RTC_s17052_10__e]),
+      ClauseCitation("Clause_17052_10_e1C_NoValidElection", [CaSourceIds.CA_RTC_s17052_10__e]),
+      ClauseCitation("Clause_17052_10_e1_EntryHasMathError", [CaSourceIds.CA_RTC_s17052_10__e]),
+      ClauseCitation("Clause_17052_10_e1_AnyMathError", [CaSourceIds.CA_RTC_s17052_10__e]),
+      ClauseCitation("Clause_17052_10_EntryCredit", [
+        CaSourceIds.CA_RTC_s17052_10__a,
+        CaSourceIds.CA_RTC_s17052_10__b_1,
+        CaSourceIds.CA_RTC_s17052_10__b_2,
+        CaSourceIds.CA_RTC_s17052_10__e
+      ]),
+      ClauseCitation("Clause_Inst_PartI_Line2_Total", [CaSourceIds.CORPUS_ca_3804cr_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_Inst_PartI_SmllcSubtotal", [CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01]),
+      ClauseCitation("Clause_Inst_b02_RetainedAfterTrustPassThrough", [CaSourceIds.CORPUS_ca_3804cr_inst_2025__b_definitions__b02]),
+      ClauseCitation("Clause_Inst_e_ApplyMfsSplit", [CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01]),
+      ClauseCitation("Clause_Inst_PartII_Line1_CurrentCredit", [
+        CaSourceIds.CORPUS_ca_3804cr_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__line_1_total_credit_from_electing_qualified_ptes__b01
+      ]),
+      ClauseCitation("Clause_Inst_CurrentSmllcCredit", [CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01]),
+      ClauseCitation("Clause_Inst_PartII_Line2_PriorCarryover", [
+        CaSourceIds.CORPUS_ca_3804cr_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__line_2_credit_carryover_from_prior_year__b01
+      ]),
+      ClauseCitation("Clause_Inst_PartII_Line3_TotalAvailable", [CaSourceIds.CORPUS_ca_3804cr_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_Inst_GenInfo_b03_CreditLimitExempt", [CaSourceIds.CORPUS_ca_3804cr_inst_2025__general_information__b03]),
+      ClauseCitation("Clause_17052_10_a_NetTaxForPte", [
+        CaSourceIds.CA_RTC_s17052_10__a,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__general_information__b03,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01
+      ]),
+      ClauseCitation("Clause_Inst_e_AmtLiability", [CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01]),
+      ClauseCitation("Clause_Inst_e_SmllcIncrementalRegularTax", [CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01]),
+      ClauseCitation("Clause_17052_10_EffectiveAvailableCredit", [CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01]),
+      ClauseCitation("Clause_Inst_PartII_Line4_CreditUsed", [
+        CaSourceIds.CA_RTC_s17052_10__a,
+        CaSourceIds.CA_RTC_s17052_10__c,
+        CaSourceIds.CORPUS_ca_3804cr_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__a_purpose__b01,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__line_4_credit_claimed__b01
+      ]),
+      ClauseCitation("Clause_Inst_PartII_Line5_Carryforward", [
+        CaSourceIds.CORPUS_ca_3804cr_face_2025__face_part_ii__b01,
+        CaSourceIds.CA_RTC_s17052_10__c
+      ]),
+      ClauseCitation("Clause_17052_10_c_FifoAging", [
+        CaSourceIds.CA_RTC_s17052_10__c,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__f_carryover__b01
+      ]),
+      ClauseCitation("Clause_17052_10_f_OstcNetTaxAddBack", [CaSourceIds.CA_RTC_s17052_10__f])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17053_98_PteCredit",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17052_10],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17052_10__b, "Lead-in definitions header ('For purposes of this section:'); operative definitions are in (b)(1)-(3)."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17052_10__b_3, "Lead-in header for 'Qualified taxpayer'; operative rules are formalized in (b)(3)(A)-(C)."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17052_10__g, "FTB regulatory rulemaking authority and APA exemption are administrative provisions outside return arithmetic."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17052_10__h, "Legislative goal findings under R&TC § 41 for COVID-19 small business relief have no return calculation."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17052_10__i, "Historical applicability clause for Chapter 3 of Statutes of 2022 amendments (TY 2021-2026) already reflected in TY 2025 rules."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17052_10__k, "Statutory December 1, 2027 repeal date sunset clause has no numeric effect on TY 2025 returns.")
+      ]
+    )
   }
 
   // =========================================================================

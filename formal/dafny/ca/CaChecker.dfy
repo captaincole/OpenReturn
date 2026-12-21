@@ -49,6 +49,30 @@ module CaChecker {
 
   function ModuleCount(): int { 18 }
 
+  // Exhaustive statutory subdivision coverage manifest across all 18 CA modules.
+  function AllModuleCoverage(): seq<TaxCore.ModuleCoverage> {
+    [
+      CA_RTC_17041_NR_NonresidentRatio.Coverage(),
+      CA_RTC_17041_TaxBrackets.Coverage(),
+      CA_RTC_17043_MentalHealthTax.Coverage(),
+      CA_RTC_17053_98_PteCredit.Coverage(),
+      CA_RTC_17054_ExemptionCredits.Coverage(),
+      CA_RTC_17062_AMT.Coverage(),
+      CA_RTC_17063_PriorYearAmtCredit.Coverage(),
+      CA_RTC_17072_ScheduleCA_Conformity.Coverage(),
+      CA_RTC_17073_5_StandardDeduction.Coverage(),
+      CA_RTC_17085_EarlyDistPenalty.Coverage(),
+      CA_RTC_17201_InvestmentInterest.Coverage(),
+      CA_RTC_17250_Depreciation.Coverage(),
+      CA_RTC_17551_ExcessBusinessLoss.Coverage(),
+      CA_RTC_17561_PassiveLoss.Coverage(),
+      CA_RTC_18001_OtherStateTaxCredit.Coverage(),
+      CA_RTC_18031_InstallmentLikeKind.Coverage(),
+      CA_RTC_18151_CapitalGains.Coverage(),
+      CA_RTC_19136_17041g_EstTaxKiddie.Coverage()
+    ]
+  }
+
   // Explicit registry of every active in-code California rule conflict / override.
   function ActiveRuleConflicts(): seq<RuleConflictRecord> {
     CA_RTC_17041_NR_NonresidentRatio.ConflictRecords()

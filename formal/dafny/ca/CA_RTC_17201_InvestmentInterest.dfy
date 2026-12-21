@@ -28,9 +28,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17201_InvestmentInterest {
   import opened TaxCore
+  import CaSourceIds
 
   // ---------------------------------------------------------------------------
   // Policy & Conflict Declarations
@@ -53,8 +55,8 @@ module CA_RTC_17201_InvestmentInterest {
     "CA3526-CAPGAIN-AUTO",
     RequireExplicitElection,
     AutoIncludeAllCapGain,
-    "ca-rtc-2025::sec::s17201::a (IRC § 163(d)(4)(B)(iii)); ca-3526-inst-2025::sec::line-4e::b01",
-    "ca-3526-inst-2025::sec::a-purpose::b01 (informal no-preferential-rate inference)",
+    CaSourceIds.CA_RTC_s17201__a + "; " + CaSourceIds.CORPUS_ca_3526_inst_2025__line_4e__b01,
+    CaSourceIds.CORPUS_ca_3526_inst_2025__a_purpose__b01,
     "Neon High web adjudication (FLIP_DEFAULT): Cal. R&TC § 17201(a) incorporates IRC § 163(d)(4)(B)(iii) without modification, and 2025 FTB Form 3526 Line 4e instructions require an affirmative, irrevocable election (warning filers to evaluate CA standard deduction, itemized phaseout, and AMT interactions). Auto-inclusion without taxpayer election violates both statute and FTB instructions."
   )
 
@@ -62,8 +64,8 @@ module CA_RTC_17201_InvestmentInterest {
     "CA3526-LINE6-FLOOR",
     FloorLine6AtZero,
     AllowNegativeLine6,
-    "ca-rtc-2025::sec::s17201::a",
-    "ca-3526-inst-2025::sec::face-page-1::b01",
+    CaSourceIds.CA_RTC_s17201__a,
+    CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01,
     "Form 3526 Line 6 omits 'If zero or less, enter -0-' (unlike Lines 2, 4d, and 7). Allowing negative Line 6 would produce a negative Line 8 deduction and inflate Line 7 carryforward above Line 3 total investment interest, breaking conservation. Flooring Line 6 at 0 preserves IRC § 163(d) non-negativity and exact carryforward conservation."
   )
 
@@ -232,6 +234,12 @@ module CA_RTC_17201_InvestmentInterest {
   // Form 3526 Line 3: total investment interest expense (Line 1 + Line 2).
   function Clause_17201_Line3_TotalInvInterest(f: Facts): Dollars {
     Clause_17201_Line1_InvInterest(f) + Clause_17201_Line2_PriorDisallowed(f)
+  }
+
+  // Source: ca-3526-inst-2025::sec::line-4a::b01
+  // CA-exempt interest (US Treasury and CA municipal bonds) excluded from Line 4a.
+  function Clause_17201_Line4a_ExcludedCaExemptInterest(f: Facts): Dollars {
+    f.usTreasuryInterest + f.caMuniInterest
   }
 
   // Source: ca-3526-inst-2025::sec::line-4a::b01, ::general-information::b01
@@ -450,6 +458,8 @@ module CA_RTC_17201_InvestmentInterest {
   }
 
   predicate ReturnObeys_CaInvestmentInterest(f: Facts, p: Policy, r: ReturnSnapshot) {
+    Clause_17201_Line1_ExcludedInterest(f) >= 0 &&
+    Clause_17201_Line4a_ExcludedCaExemptInterest(f) >= 0 &&
     r.line1InvInterest == Clause_17201_Line1_InvInterest(f) &&
     r.line2PriorDisallowed == Clause_17201_Line2_PriorDisallowed(f) &&
     r.line3TotalInvInterest == Clause_17201_Line3_TotalInvInterest(f) &&
@@ -501,42 +511,55 @@ module CA_RTC_17201_InvestmentInterest {
   function Check_CaInvestmentInterest(f: Facts, p: Policy, r: ReturnSnapshot): seq<ClauseViolation>
     ensures |Check_CaInvestmentInterest(f, p, r)| == 0 ==> ReturnObeys_CaInvestmentInterest(f, p, r)
   {
-    CheckEq("line-1", "FTB 3526 Line 1 investment interest expense mismatch",
+    var filingExempt := Clause_3526_FilingExceptionApplies(f);
+    CheckCond(CaSourceIds.CORPUS_ca_3526_inst_2025__line_1__b01 + "#excl", "Excluded interest categories must be non-negative",
+      Clause_17201_Line1_ExcludedInterest(f) >= 0, 0, Clause_17201_Line1_ExcludedInterest(f)) +
+    CheckCond(CaSourceIds.CORPUS_ca_3526_inst_2025__line_4a__b01 + "#exempt", "CA-exempt US Treasury and CA municipal interest must be non-negative",
+      Clause_17201_Line4a_ExcludedCaExemptInterest(f) >= 0, 0, Clause_17201_Line4a_ExcludedCaExemptInterest(f)) +
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__line_1__b01, "FTB 3526 Line 1 investment interest expense mismatch",
       Clause_17201_Line1_InvInterest(f), r.line1InvInterest) +
-    CheckEq("line-2", "FTB 3526 Line 2 prior-year disallowed investment interest mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01 + "#line-2", "FTB 3526 Line 2 prior-year disallowed investment interest mismatch",
       Clause_17201_Line2_PriorDisallowed(f), r.line2PriorDisallowed) +
-    CheckEq("line-3", "FTB 3526 Line 3 total investment interest expense mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01 + "#line-3", "FTB 3526 Line 3 total investment interest expense mismatch",
       Clause_17201_Line3_TotalInvInterest(f), r.line3TotalInvInterest) +
-    CheckEq("line-4a", "FTB 3526 Line 4a CA gross investment income mismatch (US Treasury/CA muni excluded; non-CA muni and all dividends included)",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__line_4a__b01, "FTB 3526 Line 4a CA gross investment income mismatch (US Treasury/CA muni excluded; non-CA muni and all dividends included)",
       Clause_17201_Line4a_GrossInvIncome(f), r.line4aGrossInvIncome) +
-    CheckEq("line-4b", "FTB 3526 Line 4b net gain from disposition mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01 + "#line-4b", "FTB 3526 Line 4b net gain from disposition mismatch",
       Clause_17201_Line4b_NetGainDisp(f), r.line4bNetGainDisp) +
-    CheckEq("line-4c", "FTB 3526 Line 4c net capital gain from disposition mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01 + "#line-4c", "FTB 3526 Line 4c net capital gain from disposition mismatch",
       Clause_17201_Line4c_NetCapGainDisp(f), r.line4cNetCapGainDisp) +
-    CheckEq("line-4d", "FTB 3526 Line 4d excess gain (Pos(4b - 4c)) mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01 + "#line-4d", "FTB 3526 Line 4d excess gain (Pos(4b - 4c)) mismatch",
       Clause_17201_Line4d_ExcessGain(f), r.line4dExcessGain) +
-    CheckEq("line-4e", "FTB 3526 Line 4e net capital gain included mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__line_4e__b01, "FTB 3526 Line 4e net capital gain included mismatch",
       Clause_17201_Line4e_CapGainIncluded(f, p), r.line4eCapGainIncluded) +
-    CheckEq("line-4f", "FTB 3526 Line 4f total CA investment income mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01 + "#line-4f", "FTB 3526 Line 4f total CA investment income mismatch",
       Clause_17201_Line4f_InvIncome(f, p), r.line4fInvIncome) +
-    CheckEq("line-5", "FTB 3526 Line 5 CA investment expenses (incl. 2% misc above floor) mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__line_5__b01, "FTB 3526 Line 5 CA investment expenses (incl. 2% misc above floor) mismatch",
       Clause_17201_Line5_InvExpenses(f), r.line5InvExpenses) +
-    CheckEq("line-6", "FTB 3526 Line 6 net investment income mismatch",
+    CheckEq(CaSourceIds.CA_RTC_s17201__a + "#line-6", "FTB 3526 Line 6 net investment income mismatch",
       Clause_17201_Line6_NetInvIncome(f, p), r.line6NetInvIncome) +
-    CheckEq("line-7", "FTB 3526 Line 7 disallowed investment interest carryforward mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b02 + (if filingExempt then "; " + CaSourceIds.CORPUS_ca_3526_inst_2025__b_who_must_file__b01 else ""),
+      "FTB 3526 Line 7 disallowed investment interest carryforward mismatch",
       Clause_17201_Line7_Carryforward(f, p), r.line7Carryforward) +
-    CheckEq("line-8", "FTB 3526 Line 8 CA investment interest expense deduction mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__line_8__b01, "FTB 3526 Line 8 CA investment interest expense deduction mismatch",
       Clause_17201_Line8_Deduction(f, p), r.line8Deduction) +
-    CheckEq("line-9", "FTB 3526 Line 9 federal Form 4952 Line 8 mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b02 + "#line-9", "FTB 3526 Line 9 federal Form 4952 Line 8 mismatch",
       Clause_17201_Line9_FedDeduction(f), r.line9FedDeduction) +
-    CheckEq("line-10", "FTB 3526 Line 10 CA adjustment magnitude mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__line_10__b01, "FTB 3526 Line 10 CA adjustment magnitude mismatch",
       Clause_17201_Line10_CaAdjustment(f, p), r.line10CaAdjustment) +
-    CheckCond("line-10-col", "FTB 3526 Line 10 Schedule CA column (B subtraction / C addition) mismatch",
+    CheckCond(CaSourceIds.CORPUS_ca_3526_inst_2025__line_10__b01 + "#col", "FTB 3526 Line 10 Schedule CA column (B subtraction / C addition) mismatch",
       r.line10Column == Clause_17201_Line10_Column(f, p),
       ColumnCode(Clause_17201_Line10_Column(f, p)),
       ColumnCode(r.line10Column)) +
-    CheckEq("royalty-diff", "Schedule CA royalty-related investment interest difference mismatch",
+    CheckEq(CaSourceIds.CORPUS_ca_3526_inst_2025__write_ftb_3526_on_schedule_ca_540_part_ii__b01,
+      "Schedule CA royalty-related investment interest difference mismatch",
       Clause_17201_RoyaltyDiff(f), r.royaltyScheduleCaDiff)
+  }
+
+  function Check_CaInvestmentInterest_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_CaInvestmentInterest_Default(f, r)| == 0 ==> ReturnObeys_CaInvestmentInterest(f, DEFAULT_POLICY, r)
+  {
+    Check_CaInvestmentInterest(f, DEFAULT_POLICY, r)
   }
 
   // ---------------------------------------------------------------------------
@@ -745,4 +768,72 @@ module CA_RTC_17201_InvestmentInterest {
     ensures ExpectedReturn(f, Policy(capRule, FloorLine6AtZero)) ==
             ExpectedReturn(f, Policy(capRule, AllowNegativeLine6))
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17201_Line1_BondPremium", [CaSourceIds.CORPUS_ca_3526_inst_2025__line_1__b01]),
+      ClauseCitation("Clause_17201_Line1_ExcludedInterest", [CaSourceIds.CORPUS_ca_3526_inst_2025__line_1__b01]),
+      ClauseCitation("Clause_17201_Line1_InvInterest", [
+        CaSourceIds.CA_RTC_s17201__a,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__line_1__b01
+      ]),
+      ClauseCitation("Clause_17201_Line2_PriorDisallowed", [CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01]),
+      ClauseCitation("Clause_17201_Line3_TotalInvInterest", [CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01]),
+      ClauseCitation("Clause_17201_Line4a_ExcludedCaExemptInterest", [CaSourceIds.CORPUS_ca_3526_inst_2025__line_4a__b01]),
+      ClauseCitation("Clause_17201_Line4a_CaTaxableInterest", [CaSourceIds.CORPUS_ca_3526_inst_2025__line_4a__b01]),
+      ClauseCitation("Clause_17201_Line4a_GrossInvIncome", [
+        CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__line_4a__b01,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__a_purpose__b01
+      ]),
+      ClauseCitation("Clause_17201_Line4e_CapGainIncluded", [
+        CaSourceIds.CA_RTC_s17201__a,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__line_4e__b01
+      ]),
+      ClauseCitation("Clause_17201_Line5_InvExpenses", [
+        CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__line_5__b01,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__line_5__b02
+      ]),
+      ClauseCitation("Clause_17201_Line6_NetInvIncome", [
+        CaSourceIds.CA_RTC_s17201__a,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b01
+      ]),
+      ClauseCitation("Clause_17201_Line7_Carryforward", [CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b02]),
+      ClauseCitation("Clause_17201_Line8_Deduction", [
+        CaSourceIds.CA_RTC_s17201__a,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b02,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__line_8__b01
+      ]),
+      ClauseCitation("Clause_17201_Line10_CaAdjustment", [
+        CaSourceIds.CORPUS_ca_3526_inst_2025__face_page_1__b02,
+        CaSourceIds.CORPUS_ca_3526_inst_2025__line_10__b01
+      ]),
+      ClauseCitation("Clause_17201_RoyaltyDiff", [CaSourceIds.CORPUS_ca_3526_inst_2025__write_ftb_3526_on_schedule_ca_540_part_ii__b01]),
+      ClauseCitation("Clause_3526_FilingExceptionApplies", [CaSourceIds.CORPUS_ca_3526_inst_2025__b_who_must_file__b01])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17201_InvestmentInterest",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17201],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(
+          CaSourceIds.CA_RTC_s17201__b,
+          "IRC Subchapter B Part VII additional itemized deductions for individuals (§§ 211-224); investment interest (§ 163(d)) is governed by Part VI under R&TC § 17201(a)."
+        ),
+        OutOfScopeBlock(
+          CaSourceIds.CA_RTC_s17201__c,
+          "IRC Subchapter B Part IX nondeductible items (§§ 261-280H, e.g., §§ 263A/265); excluded interest categories are separated upstream prior to Form 3526 Line 1."
+        )
+      ]
+    )
+  }
 }

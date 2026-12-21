@@ -11,9 +11,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17085_EarlyDistPenalty {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // Statutory Constants (TY 2025)
@@ -70,8 +72,8 @@ module CA_RTC_17085_EarlyDistPenalty {
     "CA-17085-SIMPLE-2YR-2025",
     OnlyWithinTwoYears,
     AllSimpleDistributions,
-    "ca-rtc-2025::sec::s17085::c; ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b06",
-    "ca-3805p-face-2025::sec::face-part-i::b01",
+    CaSourceIds.CA_RTC_s17085__c + "; " + CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b06,
+    CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01,
     "R&TC § 17085(c)(2) applies the 6% rate only where IRC § 72(t)(6) applies (SIMPLE IRA distributions within the first 2 years of participation). The abbreviated Form 3805P face footnote omits the 2-year requirement."
   )
 
@@ -82,7 +84,7 @@ module CA_RTC_17085_EarlyDistPenalty {
     HalfUpWholeDollar,
     FloorTruncation,
     "shared/TaxCore.dfy (RoundRatio — standard IRS/FTB whole-dollar half-up rounding)",
-    "ca-rtc-2025::sec::s17085::c",
+    CaSourceIds.CA_RTC_s17085__c,
     "R&TC § 17085 specifies percentage rates (2.5%, 6%, 12.5%) without printing a whole-dollar rounding rule in the packet; standard half-up whole-dollar rounding via RoundRatio is selected."
   )
 
@@ -93,8 +95,8 @@ module CA_RTC_17085_EarlyDistPenalty {
     "CA-17085-DISASTER-RECOVERY-2025",
     DisasterExceptedRecoveryDisallowed,
     AllDisasterAndRecoveryDisallowed,
-    "ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b05; ca-3805p-inst-2025::sec::general-information::b02",
-    "ca-3805p-inst-2025::sec::d-definitions::b03",
+    CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b05 + "; " + CaSourceIds.CORPUS_ca_3805p_inst_2025__general_information__b02,
+    CaSourceIds.CORPUS_ca_3805p_inst_2025__d_definitions__b03,
     "Form 3805P line 2 explicitly authorizes Exception 24 (qualified disaster distributions up to $22,000) under CA's Jan 1, 2025 IRC / SECURE 2.0 conformity, while d-definitions::b03 separately disallows qualified recovery assistance distributions."
   )
 
@@ -105,31 +107,31 @@ module CA_RTC_17085_EarlyDistPenalty {
     "CA-17085-ROTH-AGE595-2025",
     Age595CompletelyExempt,
     AlwaysIncludeEvenIfAge595,
-    "IRC § 72(t)(2)(A)(i); IRC § 408A(d)(3)(F)(i); Treas. Reg. § 1.408A-6, Q&A-5(b) & Ex. 7; ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b03",
-    "ca-3805p-inst-2025::sec::line-1-early-distributions-included-in-income::b05",
+    "IRC § 72(t)(2)(A)(i); IRC § 408A(d)(3)(F)(i); Treas. Reg. § 1.408A-6, Q&A-5(b) & Ex. 7; " + CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b03,
+    CaSourceIds.CORPUS_ca_3805p_inst_2025__line_1_early_distributions_included_in_income__b05,
     "Neon High web adjudication (CONFIRMED with statutory refinement): Under IRC § 72(t)(2)(A)(i), IRC § 408A(d)(3)(F)(i), and Treas. Reg. § 1.408A-6, Q&A-5(b) & Ex. 7, attaining age 59½ completely exempts Roth IRA distributions from the 2.5% early-distribution additional tax even within the 5-year conversion recapture window (Form 3805P line-1::b05 wording is an incomplete cross-reference to Form 8606 Line 19)."
   )
 
   const SEC529_OBBBA_OVERRIDE: RuleOverride := RuleOverride(
     "CA-17085-529-OBBBA-OVERRIDE",
-    "ca-3805p-inst-2025::sec::general-information::b01",
-    "ca-3805p-inst-2025::sec::what-s-new::b01",
+    CaSourceIds.CORPUS_ca_3805p_inst_2025__general_information__b01,
+    CaSourceIds.CORPUS_ca_3805p_inst_2025__what_s_new__b01,
     "IRC § 529 distributions used for OBBBA (July 4, 2025) expanded K-12 expenses or qualified postsecondary credentialing expenses (§ 529(f))",
     "California does not conform to the federal OBBBA expansions of IRC § 529; earnings are includable in CA taxable income and subject to the 2.5% Part II additional tax."
   )
 
   const SEC529_ROTH_ROLLOVER_OVERRIDE: RuleOverride := RuleOverride(
     "CA-17085-529-ROTH-OVERRIDE",
-    "ca-3805p-inst-2025::sec::general-information::b02",
-    "ca-3805p-inst-2025::sec::general-information::b02",
+    CaSourceIds.CORPUS_ca_3805p_inst_2025__general_information__b02,
+    CaSourceIds.CORPUS_ca_3805p_inst_2025__general_information__b02,
     "15-year IRC § 529 tuition plan rollover to a Roth IRA after December 31, 2023",
     "California does not conform to the CAA 2023 / SECURE 2.0 529-to-Roth IRA rollover provision; earnings are includable in CA taxable income and subject to the 2.5% Part II additional tax."
   )
 
   const IRA_TO_HSA_ROLLOVER_OVERRIDE: RuleOverride := RuleOverride(
     "CA-17085-IRA-HSA-OVERRIDE",
-    "ca-3805p-inst-2025::sec::general-information::b01",
-    "ca-3805p-inst-2025::sec::d-definitions::b03",
+    CaSourceIds.CORPUS_ca_3805p_inst_2025__general_information__b01,
+    CaSourceIds.CORPUS_ca_3805p_inst_2025__d_definitions__b03,
     "One-time rollover from a traditional/Roth IRA to a federal HSA",
     "California does not conform to federal HSAs or the one-time IRA-to-HSA rollover; the distribution is added to CA AGI and subject to the 2.5% Part I early distribution tax."
   )
@@ -234,7 +236,7 @@ module CA_RTC_17085_EarlyDistPenalty {
     ACTIVE_ROTH_AGE595_RULE.chosen
   )
 
-  // ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b01..b05
+  // Exception codes (FTB 3805P Line 2 instructions, blocks b01–b05)
   datatype ExceptionCode =
     | ExcNone
     | Exc01_SeparationAfter55Or50Or25Yrs
@@ -268,8 +270,6 @@ module CA_RTC_17085_EarlyDistPenalty {
     // Taxpayer & statutory transition flags
     isUnderAge59AndHalf: bool,
     incorrect1099REarlyCode: bool,
-    annuityStartAfter1986: bool,
-    electedAnnuityJulToDec1986: bool,
     rdpTransferExemptAmount: Dollars,
     // Federal non-conformity adjustment disclosures (disallowed in CA)
     ppa2006Sec844Adjustment: Dollars,      // s17085::e
@@ -281,7 +281,7 @@ module CA_RTC_17085_EarlyDistPenalty {
     prohibitedTransactionOrPledge: Dollars,// line-1::b03
     nonExemptCollectiblesCost: Dollars,    // line-1::b04
     rothForm8606Line19: Dollars,           // line-1::b05
-    rothPub1005Reduction: Dollars,         // line-1::b05..b07
+    rothPub1005Reduction: Dollars,         // line-1::b05, b06, b07
     rothFiveYearRecapturePortion: Dollars, // line-1::b05 / Exception 12
     simpleIraWithinTwoYears: Dollars,      // s17085::c(2), IRC § 72(t)(6)
     simpleIraAfterTwoYears: Dollars,       // face-part-i::b01 vs s17085::c(2)
@@ -390,13 +390,10 @@ module CA_RTC_17085_EarlyDistPenalty {
   }
 
   // =========================================================================
-  // Clause-Atomic Functions — R&TC § 17085 Subsections (a)–(e)
+  // Clause-Atomic Functions — R&TC § 17085 Subsections (b)–(e)
+  // (Subsection (a) pre-1987 P.L. 99-514 3-year annuity basis transition is
+  //  explicitly scoped out in Coverage() as upstream basis computation.)
   // =========================================================================
-
-  // ca-rtc-2025::sec::s17085::a
-  predicate Clause_17085_a_RepealOf72dApplies(f: Facts) {
-    f.annuityStartAfter1986 || f.electedAnnuityJulToDec1986
-  }
 
   // ca-rtc-2025::sec::s17085::b
   // Lesser of (1) federal includable amount or (2) remaining CA basis.
@@ -463,7 +460,7 @@ module CA_RTC_17085_EarlyDistPenalty {
     if f.isUnderAge59AndHalf then f.nonExemptCollectiblesCost else 0
   }
 
-  // ca-3805p-inst-2025::sec::line-1-early-distributions-included-in-income::b05..b07
+  // FTB 3805P line-1::b05, b06, b07
   function Clause_3805P_L1_RothDistribution(f: Facts, pol: Policy): Dollars
     requires ValidFacts(f)
   {
@@ -478,9 +475,7 @@ module CA_RTC_17085_EarlyDistPenalty {
         adjusted
   }
 
-  // ca-3805p-face-2025::sec::face-part-i::b01
-  // ca-3805p-inst-2025::sec::line-1-early-distributions-included-in-income::b01..b07
-  // ca-3805p-inst-2025::sec::b-who-must-file::b03 (RDP transfer adjustment)
+  // FTB 3805P face-part-i::b01, line-1::b01–b07, b-who-must-file::b03 (RDP transfer adjustment)
   function Clause_3805P_PartI_Line1(f: Facts, pol: Policy): Dollars
     requires ValidFacts(f)
   {
@@ -496,7 +491,7 @@ module CA_RTC_17085_EarlyDistPenalty {
     Pos(raw - f.rdpTransferExemptAmount)
   }
 
-  // ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b03..b05
+  // FTB 3805P line-2::b03, b04, b05
   predicate Clause_3805P_IsValidExceptionCode(code: ExceptionCode) {
     match code
     case ExcNone => false
@@ -538,42 +533,39 @@ module CA_RTC_17085_EarlyDistPenalty {
     0
   }
 
-  // ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b01..b05
+  // FTB 3805P line-2::b01–b05
   function Clause_3805P_RawExceptionAmount(f: Facts, pol: Policy): Dollars
     requires ValidFacts(f)
   {
-    match f.primaryExceptionCode
-    case ExcNone => 0
-    case Exc13_NotApplicable => 0
-    case Exc17_NotApplicable => 0
-    case Exc18_NotApplicable => 0
-    case Exc09_FirstHome => Clause_3805P_Exc09_FirstHome(f)
-    case Exc19_BirthOrAdoption => Clause_3805P_Exc19_BirthAdoption(f)
-    case Exc24_QualifiedDisaster => Clause_3805P_Exc24_QualifiedDisaster(f, pol)
-    case Exc99_Multiple =>
-      f.claimedExceptionAmount
-      + Clause_3805P_Exc09_FirstHome(f)
-      + Clause_3805P_Exc19_BirthAdoption(f)
-      + Clause_3805P_Exc24_QualifiedDisaster(f, pol)
-      + Clause_3805P_RecoveryAssistanceDisallowed(f)
-    case _ => f.claimedExceptionAmount
+    if !Clause_3805P_IsValidExceptionCode(f.primaryExceptionCode) then
+      0
+    else
+      match f.primaryExceptionCode
+      case Exc09_FirstHome => Clause_3805P_Exc09_FirstHome(f)
+      case Exc19_BirthOrAdoption => Clause_3805P_Exc19_BirthAdoption(f)
+      case Exc24_QualifiedDisaster => Clause_3805P_Exc24_QualifiedDisaster(f, pol)
+      case Exc99_Multiple =>
+        f.claimedExceptionAmount
+        + Clause_3805P_Exc09_FirstHome(f)
+        + Clause_3805P_Exc19_BirthAdoption(f)
+        + Clause_3805P_Exc24_QualifiedDisaster(f, pol)
+        + Clause_3805P_RecoveryAssistanceDisallowed(f)
+      case _ => f.claimedExceptionAmount
   }
 
-  // ca-3805p-face-2025::sec::face-part-i::b01
-  // ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b01..b06
+  // FTB 3805P face-part-i::b01, line-2::b01–b06
   function Clause_3805P_PartI_Line2(f: Facts, pol: Policy): Dollars
     requires ValidFacts(f)
   {
     Min(Clause_3805P_PartI_Line1(f, pol), Clause_3805P_RawExceptionAmount(f, pol))
   }
 
-  // ca-3805p-face-2025::sec::face-part-i::b01
-  // ca-3805p-inst-2025::sec::line-2-early-distributions-not-subject-to-additional-tax::b06
+  // FTB 3805P face-part-i::b01, line-2::b06
   function Clause_3805P_PartI_Line3(f: Facts, pol: Policy): Dollars
     requires ValidFacts(f)
   {
     var l1 := Clause_3805P_PartI_Line1(f, pol);
-    var l2 := Min(l1, Clause_3805P_RawExceptionAmount(f, pol));
+    var l2 := Clause_3805P_PartI_Line2(f, pol);
     l1 - l2
   }
 
@@ -593,7 +585,7 @@ module CA_RTC_17085_EarlyDistPenalty {
     requires ValidFacts(f)
   {
     var line3 := Clause_3805P_PartI_Line3(f, pol);
-    var s2 := Min(line3, Pos(f.simpleIraWithinTwoYears - f.excSimpleWithin2Yrs));
+    var s2 := Clause_3805P_TaxableSimpleWithin2Yrs(f, pol);
     var netAfter := Pos(f.simpleIraAfterTwoYears - f.excSimpleAfter2Yrs);
     Min(line3 - s2, netAfter)
   }
@@ -602,9 +594,8 @@ module CA_RTC_17085_EarlyDistPenalty {
   function Clause_3805P_PartI_BaseAt6Pct(f: Facts, pol: Policy): Dollars
     requires ValidFacts(f)
   {
-    var line3 := Clause_3805P_PartI_Line3(f, pol);
-    var s2 := Min(line3, Pos(f.simpleIraWithinTwoYears - f.excSimpleWithin2Yrs));
-    var sAfter := Min(line3 - s2, Pos(f.simpleIraAfterTwoYears - f.excSimpleAfter2Yrs));
+    var s2 := Clause_3805P_TaxableSimpleWithin2Yrs(f, pol);
+    var sAfter := Clause_3805P_TaxableSimpleAfter2Yrs(f, pol);
     match pol.simpleRateScope
     case OnlyWithinTwoYears => s2
     case AllSimpleDistributions => s2 + sAfter
@@ -614,13 +605,7 @@ module CA_RTC_17085_EarlyDistPenalty {
   function Clause_3805P_PartI_BaseAt25Pct(f: Facts, pol: Policy): Dollars
     requires ValidFacts(f)
   {
-    var line3 := Clause_3805P_PartI_Line3(f, pol);
-    var s2 := Min(line3, Pos(f.simpleIraWithinTwoYears - f.excSimpleWithin2Yrs));
-    var sAfter := Min(line3 - s2, Pos(f.simpleIraAfterTwoYears - f.excSimpleAfter2Yrs));
-    var base6 := match pol.simpleRateScope
-      case OnlyWithinTwoYears => s2
-      case AllSimpleDistributions => s2 + sAfter;
-    line3 - base6
+    Clause_3805P_PartI_Line3(f, pol) - Clause_3805P_PartI_BaseAt6Pct(f, pol)
   }
 
   // ca-rtc-2025::sec::s17085::c (1), (2)
@@ -629,14 +614,14 @@ module CA_RTC_17085_EarlyDistPenalty {
   function Clause_3805P_PartI_Line4(f: Facts, pol: Policy): Dollars
     requires ValidFacts(f)
   {
-    var line3 := Clause_3805P_PartI_Line3(f, pol);
-    var s2 := Min(line3, Pos(f.simpleIraWithinTwoYears - f.excSimpleWithin2Yrs));
-    var sAfter := Min(line3 - s2, Pos(f.simpleIraAfterTwoYears - f.excSimpleAfter2Yrs));
-    var base6 := match pol.simpleRateScope
-      case OnlyWithinTwoYears => s2
-      case AllSimpleDistributions => s2 + sAfter;
-    var base25 := line3 - base6;
-    ApplyBps(base25 * CA_EARLY_DIST_RATE_BPS + base6 * CA_SIMPLE_EARLY_RATE_BPS, pol.roundingRule)
+    var base6 := Clause_3805P_PartI_BaseAt6Pct(f, pol);
+    var base25 := Clause_3805P_PartI_BaseAt25Pct(f, pol);
+    if base6 == 0 then
+      Clause_17085_c1_StandardRateTax(base25, pol)
+    else if base25 == 0 then
+      Clause_17085_c2_SimpleIraRateTax(base6, pol)
+    else
+      ApplyBps(base25 * CA_EARLY_DIST_RATE_BPS + base6 * CA_SIMPLE_EARLY_RATE_BPS, pol.roundingRule)
   }
 
   // =========================================================================
@@ -843,36 +828,68 @@ module CA_RTC_17085_EarlyDistPenalty {
     requires ValidFacts(f)
     ensures |Check_CA17085(f, r, pol)| == 0 <==> ReturnObeys_CA17085(f, r, pol)
   {
-    CheckEq("Form3805P.PartI.Line1", "Early distributions included in CA income mismatch (R&TC § 17085(b), Form 3805P line 1).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01 + ";" + IRA_TO_HSA_ROLLOVER_OVERRIDE.id,
+      "Early distributions included in CA income mismatch (R&TC § 17085(b), Form 3805P line 1).",
       Clause_3805P_PartI_Line1(f, pol), r.partILine1) +
-    CheckEq("Form3805P.PartI.Line2", "Early distributions excepted from additional tax mismatch (Form 3805P line 2).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01 + "#Line2",
+      "Early distributions excepted from additional tax mismatch (Form 3805P line 2).",
       Clause_3805P_PartI_Line2(f, pol), r.partILine2) +
-    CheckCond(r.partILine2Code == f.primaryExceptionCode, "Form3805P.PartI.Line2.Code",
+    CheckCond(r.partILine2Code == f.primaryExceptionCode,
+      CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b01,
       "Exception code on Form 3805P line 2 does not match taxpayer facts.", 0, 0) +
-    CheckEq("Form3805P.PartI.Line3", "Net early distribution subject to additional tax mismatch (line 1 - line 2).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b06 + "#Line3",
+      "Net early distribution subject to additional tax mismatch (line 1 - line 2).",
       Clause_3805P_PartI_Line3(f, pol), r.partILine3) +
-    CheckEq("Form3805P.PartI.Line4", "Part I additional tax mismatch (2.5% general / 6% SIMPLE IRA within 2 yrs, R&TC § 17085(c)).",
+    CheckEq(CaSourceIds.CA_RTC_s17085__c,
+      "Part I additional tax mismatch (2.5% general / 6% SIMPLE IRA within 2 yrs, R&TC § 17085(c)).",
       Clause_3805P_PartI_Line4(f, pol), r.partILine4) +
-    CheckEq("Form3805P.PartII.Line5", "Coverdell ESA / 529 QTP / ABLE taxable distributions mismatch (Form 3805P line 5).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_ii__b01 + ";" + SEC529_OBBBA_OVERRIDE.id + ";" + SEC529_ROTH_ROLLOVER_OVERRIDE.id,
+      "Coverdell ESA / 529 QTP / ABLE taxable distributions mismatch (Form 3805P line 5).",
       Clause_3805P_PartII_Line5(f), r.partIILine5) +
-    CheckEq("Form3805P.PartII.Line6", "Part II excepted distributions mismatch (Form 3805P line 6).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_ii__b01 + "#Line6",
+      "Part II excepted distributions mismatch (Form 3805P line 6).",
       Clause_3805P_PartII_Line6(f), r.partIILine6) +
-    CheckEq("Form3805P.PartII.Line7", "Part II amount subject to additional tax mismatch (line 5 - line 6).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_ii__b01 + "#Line7",
+      "Part II amount subject to additional tax mismatch (line 5 - line 6).",
       Clause_3805P_PartII_Line7(f), r.partIILine7) +
-    CheckEq("Form3805P.PartII.Line8", "Part II additional tax mismatch (2.5% on ESA/QTP/ABLE earnings).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_ii__b01 + "#Line8",
+      "Part II additional tax mismatch (2.5% on ESA/QTP/ABLE earnings).",
       Clause_3805P_PartII_Line8(f, pol), r.partIILine8) +
-    CheckEq("Form3805P.PartIII.Line9", "Taxable Archer MSA distribution mismatch (Form 8853 line 8).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_iii__b01 + "#Line9",
+      "Taxable Archer MSA distribution mismatch (Form 8853 line 8).",
       Clause_3805P_PartIII_Line9(f), r.partIIILine9) +
-    CheckCond(r.partIIILine10aChecked == f.archerMsaMeetsException, "Form3805P.PartIII.Line10a",
+    CheckCond(r.partIIILine10aChecked == f.archerMsaMeetsException,
+      CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_iii__b01 + "#Line10a",
       "Archer MSA exception checkbox (line 10a) does not match taxpayer facts.",
       if f.archerMsaMeetsException then 1 else 0,
       if r.partIIILine10aChecked then 1 else 0) +
-    CheckEq("Form3805P.PartIII.Line10b", "Archer MSA additional tax mismatch (12.5% unless line 10a checked).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_iii__b01 + "#Line10b",
+      "Archer MSA additional tax mismatch (12.5% unless line 10a checked).",
       Clause_3805P_PartIII_Line10b(f, pol), r.partIIILine10b) +
-    CheckEq("Form3805P.PartIII.Line11", "Medicare Advantage MSA additional tax mismatch (Form 8853 line 13b).",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_iii__b01 + "#Line11",
+      "Medicare Advantage MSA additional tax mismatch (Form 8853 line 13b).",
       Clause_3805P_PartIII_Line11(f), r.partIIILine11) +
-    CheckEq("Form3805P.TotalTax", "Total Form 3805P additional tax carried to Form 540 line 63 / 540NR line 73 mismatch.",
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01 + "#TotalTax",
+      "Total Form 3805P additional tax carried to Form 540 line 63 / 540NR line 73 mismatch.",
       Clause_3805P_TotalTax(f, pol), r.totalAdditionalTax)
+  }
+
+  function Check_CA17085_Joint(
+    f1: Facts,
+    r1: ReturnSnapshot,
+    f2: Facts,
+    r2: ReturnSnapshot,
+    combinedTax: Dollars,
+    pol: Policy := DEFAULT_POLICY
+  ): seq<ClauseViolation>
+    requires ValidFacts(f1) && ValidFacts(f2)
+  {
+    Check_CA17085(f1, r1, pol) +
+    Check_CA17085(f2, r2, pol) +
+    CheckEq(CaSourceIds.CORPUS_ca_3805p_inst_2025__b_who_must_file__b03,
+      "Combined Form 3805P tax across separate spouse/RDP forms mismatch.",
+      Clause_3805P_JointCombinedTotal(Clause_3805P_TotalTax(f1, pol), Clause_3805P_TotalTax(f2, pol)),
+      combinedTax)
   }
 
   // =========================================================================
@@ -1028,8 +1045,6 @@ module CA_RTC_17085_EarlyDistPenalty {
     Facts(
       isUnderAge59AndHalf := false,
       incorrect1099REarlyCode := false,
-      annuityStartAfter1986 := true,
-      electedAnnuityJulToDec1986 := false,
       rdpTransferExemptAmount := 0,
       ppa2006Sec844Adjustment := 0,
       sec72f2ExceptionClaimed := 0,
@@ -1210,4 +1225,100 @@ module CA_RTC_17085_EarlyDistPenalty {
     ensures Clause_3805P_PartI_Line4(f, pol.(rothAge595Rule := Age595CompletelyExempt))
          == Clause_3805P_PartI_Line4(f, pol.(rothAge595Rule := AlwaysIncludeEvenIfAge595))
   {}
+
+  // =========================================================================
+  // Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17085_b_BasisReduction", [CaSourceIds.CA_RTC_s17085__text, CaSourceIds.CA_RTC_s17085__b]),
+      ClauseCitation("Clause_17085_b_CaIncludableDist", [CaSourceIds.CA_RTC_s17085__b]),
+      ClauseCitation("Clause_17085_c1_StandardRateTax", [CaSourceIds.CA_RTC_s17085__c]),
+      ClauseCitation("Clause_17085_c2_SimpleIraRateTax", [CaSourceIds.CA_RTC_s17085__c]),
+      ClauseCitation("Clause_17085_d_DisallowedSec72f2Exception", [CaSourceIds.CA_RTC_s17085__d]),
+      ClauseCitation("Clause_17085_e_DisallowedPpa2006Sec844", [CaSourceIds.CA_RTC_s17085__e]),
+      ClauseCitation("Clause_3805P_L1_IraToHsaNonConformity", [CaSourceIds.CORPUS_ca_3805p_inst_2025__d_definitions__b03]),
+      ClauseCitation("Clause_3805P_L1_ProhibitedTransaction", [CaSourceIds.CORPUS_ca_3805p_inst_2025__line_1_early_distributions_included_in_income__b03]),
+      ClauseCitation("Clause_3805P_L1_Collectibles", [CaSourceIds.CORPUS_ca_3805p_inst_2025__line_1_early_distributions_included_in_income__b04]),
+      ClauseCitation("Clause_3805P_L1_RothDistribution", [
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_1_early_distributions_included_in_income__b05,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_1_early_distributions_included_in_income__b06,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_1_early_distributions_included_in_income__b07
+      ]),
+      ClauseCitation("Clause_3805P_PartI_Line1", [
+        CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_1_early_distributions_included_in_income__b01,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_1_early_distributions_included_in_income__b02,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__b_who_must_file__b03
+      ]),
+      ClauseCitation("Clause_3805P_IsValidExceptionCode", [
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b01,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b02,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b03,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b04,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b05
+      ]),
+      ClauseCitation("Clause_3805P_Exc09_FirstHome", [CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b03]),
+      ClauseCitation("Clause_3805P_Exc19_BirthAdoption", [CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b04]),
+      ClauseCitation("Clause_3805P_Exc24_QualifiedDisaster", [
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b05,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__d_definitions__b03
+      ]),
+      ClauseCitation("Clause_3805P_RecoveryAssistanceDisallowed", [CaSourceIds.CORPUS_ca_3805p_inst_2025__d_definitions__b03]),
+      ClauseCitation("Clause_3805P_PartI_Line2", [CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_3805P_PartI_Line3", [
+        CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b06
+      ]),
+      ClauseCitation("Clause_3805P_TaxableSimpleWithin2Yrs", [CaSourceIds.CA_RTC_s17085__c]),
+      ClauseCitation("Clause_3805P_TaxableSimpleAfter2Yrs", [CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_3805P_PartI_BaseAt6Pct", [CaSourceIds.CA_RTC_s17085__c]),
+      ClauseCitation("Clause_3805P_PartI_BaseAt25Pct", [CaSourceIds.CA_RTC_s17085__c]),
+      ClauseCitation("Clause_3805P_PartI_Line4", [
+        CaSourceIds.CA_RTC_s17085__c,
+        CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__line_2_early_distributions_not_subject_to_additional_tax__b06
+      ]),
+      ClauseCitation("Clause_3805P_PartII_Obbba529NonConformity", [CaSourceIds.CORPUS_ca_3805p_inst_2025__what_s_new__b01]),
+      ClauseCitation("Clause_3805P_PartII_529ToRothNonConformity", [CaSourceIds.CORPUS_ca_3805p_inst_2025__general_information__b02]),
+      ClauseCitation("Clause_3805P_PartII_529ApprenticeshipLoanExempt", [CaSourceIds.CORPUS_ca_3805p_inst_2025__general_information__b04]),
+      ClauseCitation("Clause_3805P_PartII_529ToAbleExempt", [CaSourceIds.CORPUS_ca_3805p_inst_2025__general_information__b05]),
+      ClauseCitation("Clause_3805P_PartII_Line5", [
+        CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__part_ii_additional_tax_on_certain_distributions_from_education_accounts_and_able_accounts__b01
+      ]),
+      ClauseCitation("Clause_3805P_PartII_Line8", [
+        CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__d_definitions__b06
+      ]),
+      ClauseCitation("Clause_3805P_PartIII_HsaNonConformityTax", [CaSourceIds.CORPUS_ca_3805p_inst_2025__general_information__b01]),
+      ClauseCitation("Clause_3805P_PartIII_Line9", [CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_3805P_PartIII_Line10b", [
+        CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_iii__b01,
+        CaSourceIds.CORPUS_ca_3805p_inst_2025__d_definitions__b07
+      ]),
+      ClauseCitation("Clause_3805P_PartIII_Line11", [CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_3805P_TotalTax", [
+        CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3805p_face_2025__face_part_iii__b01
+      ]),
+      ClauseCitation("Clause_3805P_JointCombinedTotal", [CaSourceIds.CORPUS_ca_3805p_inst_2025__b_who_must_file__b03])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17085_EarlyDistPenalty",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17085],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(
+          CaSourceIds.CA_RTC_s17085__a,
+          "Pre-1987 Public Law 99-514 three-year annuity basis-recovery transitional rule; prior California annuity basis is supplied upstream in remainingCaBasis."
+        )
+      ]
+    )
+  }
 }

@@ -30,9 +30,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17043_MentalHealthTax {
   import opened TaxCore
+  import CaSourceIds
 
   const MODULE_NAME: string := "CA_RTC_17043_MentalHealthTax"
   const STATUTE_ID: string := "CA R&TC § 17043"
@@ -73,8 +75,8 @@ module CA_RTC_17043_MentalHealthTax {
     id := "CA17043-ROUNDING",
     chosen := RoundHalfUp,
     rejected := TruncateFloor,
-    chosenSource := "ca-540-inst-2025::sec::line-62-behavioral-health-services-tax::b01",
-    rejectedSource := "ca-540-inst-2025::sec::line-62-behavioral-health-services-tax::b01",
+    chosenSource := CaSourceIds.CORPUS_ca_540_inst_2025__line_62_behavioral_health_services_tax__b01,
+    rejectedSource := CaSourceIds.CORPUS_ca_540_inst_2025__line_62_behavioral_health_services_tax__b01,
     reason := "FTB 2025 Form 540 Line 62 instructions require 'whole dollars only' when multiplying excess taxable income by 1% (.01) without specifying half-up vs floor truncation, and R&TC § 17043(a) is silent on rounding. Half-up (RoundRatio) is selected as the standard whole-dollar tax rounding convention; the two readings diverge by exactly $1 when (excess mod 100) >= 50."
   )
 
@@ -194,10 +196,10 @@ module CA_RTC_17043_MentalHealthTax {
     case TruncateFloor => FloorDiv(excessIncome, TAX_RATE_DENOM)
   }
 
-  // `ca-rtc-2025::sec::s17043::a`
-  // Combines effective-year gate, fixed threshold, excess income, and 1% rate.
+  // `ca-rtc-2025::sec::s17043::a` & `ca-rtc-2025::sec::s17043::b`
+  // Combines effective-year gate, § 17041 administration, fixed threshold, excess income, and 1% rate.
   function Clause_17043_a_SurtaxForMode(f: Facts, mode: RoundingMode): Dollars {
-    if !Clause_17043_a_IsEffectiveTaxYear(f.taxYear) then 0
+    if !Clause_17043_a_IsEffectiveTaxYear(f.taxYear) || !Clause_17043_b_AdministeredAs17041() then 0
     else if !Clause_17043_a_ExceedsThreshold(f.caTaxableIncome, f.filingStatus) then 0
     else Clause_17043_a_ApplyRateWithMode(
       Clause_17043_a_ExcessIncome(f.caTaxableIncome, f.filingStatus),
@@ -303,6 +305,65 @@ module CA_RTC_17043_MentalHealthTax {
 
   function Check_CA17043_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation> {
     Check_CA17043(f, r, DEFAULT_POLICY)
+  }
+
+  // =========================================================================
+  // Statutory Subdivision Coverage & Compiled Citations
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17043_a_IsEffectiveTaxYear", [
+        CaSourceIds.CA_RTC_s17043__a
+      ]),
+      ClauseCitation("Clause_17043_b_AdministeredAs17041", [
+        CaSourceIds.CA_RTC_s17043__b
+      ]),
+      ClauseCitation("Clause_17043_c_ThresholdForStatus", [
+        CaSourceIds.CA_RTC_s17043__a,
+        CaSourceIds.CA_RTC_s17043__c
+      ]),
+      ClauseCitation("Clause_17043_a_ExceedsThreshold", [
+        CaSourceIds.CA_RTC_s17043__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_62_behavioral_health_services_tax__b01
+      ]),
+      ClauseCitation("Clause_17043_a_ExcessIncome", [
+        CaSourceIds.CA_RTC_s17043__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_62_behavioral_health_services_tax__b01
+      ]),
+      ClauseCitation("Clause_17043_a_ApplyRateWithMode", [
+        CaSourceIds.CA_RTC_s17043__a,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_62_behavioral_health_services_tax__b01
+      ]),
+      ClauseCitation("Clause_17043_a_SurtaxForMode", [
+        CaSourceIds.CA_RTC_s17043__a,
+        CaSourceIds.CA_RTC_s17043__b
+      ]),
+      ClauseCitation("Clause_17043_c1_CreditsDisallowed", [
+        CaSourceIds.CA_RTC_s17043__c
+      ]),
+      ClauseCitation("Clause_17043_ExpectedLine62", [
+        CaSourceIds.CA_RTC_s17043__a,
+        CaSourceIds.CA_RTC_s17043__c,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_62_behavioral_health_services_tax__b01
+      ]),
+      ClauseCitation("Clause_540_Line48_TaxAfterCredits", [
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_3__b01
+      ]),
+      ClauseCitation("Clause_540_Line64_TotalTax", [
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_3__b01,
+        CaSourceIds.CA_RTC_s17043__c
+      ])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := MODULE_NAME,
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17043],
+      clauseCitations := ClauseCitations(),
+      outOfScope := []
+    )
   }
 
   // =========================================================================

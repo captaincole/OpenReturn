@@ -12,9 +12,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_19136_17041g_EstTaxKiddie {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // 1. Statutory & Official 2025 Form Constants
@@ -154,8 +156,8 @@ module CA_RTC_19136_17041g_EstTaxKiddie {
     "CA5805-DEMINIMIS-19136C",
     IncludeAmtInCurrentYear,
     ExcludeAmtFromCurrentYear,
-    "ca-5805-face-2025::sec::face-part-ii::b01; ca-5805-inst-2025::sec::part-ii-computing-the-required-annual-payment::b01; ca-5805-inst-2025::sec::general-information::b02",
-    "ca-rtc-2025::sec::s19136::c",
+    CaSourceIds.CORPUS_ca_5805_face_2025__face_part_ii__b01 + "; " + CaSourceIds.CORPUS_ca_5805_inst_2025__part_ii_computing_the_required_annual_payment__b01 + "; " + CaSourceIds.CORPUS_ca_5805_inst_2025__general_information__b02,
+    CaSourceIds.CA_RTC_s19136__c,
     "Literal R&TC § 19136(c)(2) cites §§ 17041/17048 + § 17062 for prior year but omits § 17062 in the current-year clause; § 19136(d) and FTB 5805 Part II Line 1 include AMT (§ 17062), Behavioral Health Tax, and § 453A interest for both years (pending CPA review)."
   )
 
@@ -163,8 +165,8 @@ module CA_RTC_19136_17041g_EstTaxKiddie {
     "CA5805-SHORT-FACTOR-2025",
     PrintedFormFactor05028767,
     ExactRateRatio183550Over3650000,
-    "ca-5805-face-2025::sec::face-part-ii::b02",
-    "ca-5805-inst-2025::sec::k-penalty-rates::b01; ca-5805-inst-2025::sec::part-ii-figure-the-penalty::b02",
+    CaSourceIds.CORPUS_ca_5805_face_2025__face_part_ii__b02,
+    CaSourceIds.CORPUS_ca_5805_inst_2025__k_penalty_rates__b01 + "; " + CaSourceIds.CORPUS_ca_5805_inst_2025__part_ii_figure_the_penalty__b02,
     "form_mechanics: FTB 5805 Part II Line 11 instructs multiplying Line 10 by the 8-decimal printed factor .05028767, which truncates the exact 30/40/0/30 rate-weighted ratio 183,550/3,650,000 (.05028767123...)."
   )
 
@@ -172,8 +174,8 @@ module CA_RTC_19136_17041g_EstTaxKiddie {
     "CA5805-EARLY-PAY-FACTOR-2025",
     PrintedDailyFactor00019,
     ExactDaily7Pct,
-    "ca-5805-face-2025::sec::face-part-ii::b02",
-    "ca-5805-inst-2025::sec::k-penalty-rates::b01",
+    CaSourceIds.CORPUS_ca_5805_face_2025__face_part_ii__b02,
+    CaSourceIds.CORPUS_ca_5805_inst_2025__k_penalty_rates__b01,
     "form_mechanics: FTB 5805 Part II Line 12 instructs multiplying by .00019 per day paid before 4/15/26, truncating the exact 7%/365 daily rate (7/36,500 = .00019178...)."
   )
 
@@ -181,15 +183,15 @@ module CA_RTC_19136_17041g_EstTaxKiddie {
     "CA3803-MAX-TAX-ROUNDING",
     PrintedCap14,
     FloorCap13,
-    "ca-3803-face-2025::sec::face-part-ii::b01",
-    "ca-rtc-2025::sec::s17041::g",
+    CaSourceIds.CORPUS_ca_3803_face_2025__face_part_ii__b01,
+    CaSourceIds.CA_RTC_s17041__g,
     "delegated_table / form_mechanics: 1% * $1,350 = $13.50; FTB 3803 Part II Line 9 prints $14.00, matching whole-dollar half-up rounding RoundRatio(1350, 100) == 14 rather than floor truncation ($13)."
   )
 
   const GROUP_RETURN_NONRESIDENT_OVERRIDE: RuleOverride := RuleOverride(
     "CA19136J-EFFDATE-2026",
-    "ca-rtc-2025::sec::s19136::f",
-    "ca-rtc-2025::sec::s19136::j",
+    CaSourceIds.CA_RTC_s19136__f,
+    CaSourceIds.CA_RTC_s19136__j,
     "Taxable years beginning on or after January 1, 2026 (NOT applicable to TY 2025)",
     "effective_date: § 19136(f) subjects all nonresident individuals to § 19136 in TY 2025; the § 18537 group-return nonresident exemption in § 19136(j) takes effect only for TY 2026+."
   )
@@ -880,7 +882,7 @@ module CA_RTC_19136_17041g_EstTaxKiddie {
     ensures |Check_CA_19136_17041g(f, r, pol)| == 0 <==> ReturnObeys_CA_19136_17041g(f, r, pol)
   {
     var exp := ExpectedReturn(f, pol);
-    CheckBool("CA R&TC § 19136(c)", "FTB 5805 Exempt", "Penalty exemption ($500/$250, zero 2024 tax, farmer Mar 1) mismatch", exp.exemptFromPenalty, r.exemptFromPenalty) +
+    CheckBool("CA R&TC § 19136(c)", CaSourceIds.CA_RTC_s19136__c + ";" + GROUP_RETURN_NONRESIDENT_OVERRIDE.id, "Penalty exemption ($500/$250, zero 2024 tax, farmer Mar 1) mismatch", exp.exemptFromPenalty, r.exemptFromPenalty) +
     CheckEq("CA R&TC § 19136", "FTB 5805 Line 6", "Required annual payment (incl. $1M/$500k no-prior-year rule) mismatch", exp.requiredAnnualPayment, r.requiredAnnualPayment) +
     CheckBool("CA R&TC § 19136", "FTB 5805 Safe Harbor", "Prior-year safe harbor flag mismatch", exp.usedPriorYearSafeHarbor, r.usedPriorYearSafeHarbor) +
     CheckEq("CA R&TC § 19136(e)", "FTB 5805 Q1 Req", "Q1 required installment (30%) mismatch", exp.requiredInstallmentQ1, r.requiredInstallmentQ1) +
@@ -900,6 +902,57 @@ module CA_RTC_19136_17041g_EstTaxKiddie {
     Check_All3803Children(f.children3803, r.child3803Snapshots, pol) +
     CheckEq("CA R&TC § 17041(g)", "FTB 3803 Total Line 6", "Aggregate FTB 3803 Line 6 income mismatch", exp.total3803Line6ParentIncome, r.total3803Line6ParentIncome) +
     CheckEq("CA R&TC § 17041(g)(2)", "FTB 3803 Total Line 9", "Aggregate FTB 3803 Line 9 tax mismatch", exp.total3803Line9Tax, r.total3803Line9Tax)
+  }
+
+  function Check_CA_19136_17041g_Default(
+    f: Facts,
+    r: ReturnSnapshot
+  ): seq<ClauseViolation>
+    ensures |Check_CA_19136_17041g_Default(f, r)| == 0 <==> ReturnObeys_CA_19136_17041g(f, r, DEFAULT_POLICY)
+  {
+    Check_CA_19136_17041g(f, r, DEFAULT_POLICY)
+  }
+
+  // FTB 5805 Part III Annualized Income Installment Method parameter checker
+  function Check_5805_PartIII_AnnualizedParams(
+    status: FilingStatus,
+    quarter: int,
+    reportedLine15Pct: int,
+    reportedAnnMultNum: int,
+    reportedItemizedThreshold: Dollars
+  ): seq<ClauseViolation>
+    requires 1 <= quarter <= 4
+  {
+    CheckEq("CA FTB 5805 Part III", CaSourceIds.CORPUS_ca_5805_face_2025__face_part_iii_2__b01,
+      "Part III Line 15 annualized applicable percentage (27/63/63/90) mismatch",
+      Clause_5805_PartIII_Line15_Pct(quarter), reportedLine15Pct) +
+    CheckEq("CA FTB 5805 Part III", CaSourceIds.CORPUS_ca_5805_face_2025__face_part_iii__b03,
+      "Part III Line 2/5 annualization multiplier numerator (40/24/15/10 over 10) mismatch",
+      Clause_5805_PartIII_AnnMultNum(quarter), reportedAnnMultNum) +
+    CheckEq("CA FTB 5805 Part III", CaSourceIds.CORPUS_ca_5805_inst_2025__part_iii_annualized_income_installment_method_schedule__b02,
+      "Part III Line 6 annualized itemized deduction threshold mismatch",
+      Clause_5805_PartIII_ItemizedLimitThreshold(status), reportedItemizedThreshold)
+  }
+
+  // FTB 5805 Worksheet II Regular Method per-period penalty checker (8% Period 1 / 7% Period 2)
+  function Check_5805_WksII_RegularMethodPenalty(
+    underpayment: Dollars,
+    daysInPeriod1: int,
+    daysInPeriod2: int,
+    reportedPeriod1Penalty: Dollars,
+    reportedPeriod2Penalty: Dollars,
+    reportedTotalPenalty: Dollars
+  ): seq<ClauseViolation>
+    requires underpayment >= 0 && daysInPeriod1 >= 0 && daysInPeriod2 >= 0
+  {
+    var p1 := Clause_5805_WksII_Line11_Period1Penalty(underpayment, daysInPeriod1);
+    var p2 := Clause_5805_WksII_Line13_Period2Penalty(underpayment, daysInPeriod2);
+    CheckEq("CA FTB 5805 Wks II", CaSourceIds.CORPUS_ca_5805_inst_2025__part_ii_figure_the_penalty_complete_line_10_through_line_13_of_each_column_before_going_to_the_next_column__b01 + "#L11",
+      "Worksheet II Line 11 Period 1 (8%) penalty mismatch", p1, reportedPeriod1Penalty) +
+    CheckEq("CA FTB 5805 Wks II", CaSourceIds.CORPUS_ca_5805_inst_2025__part_ii_figure_the_penalty_complete_line_10_through_line_13_of_each_column_before_going_to_the_next_column__b01 + "#L13",
+      "Worksheet II Line 13 Period 2 (7%) penalty mismatch", p2, reportedPeriod2Penalty) +
+    CheckEq("CA FTB 5805 Wks II", CaSourceIds.CORPUS_ca_5805_inst_2025__k_penalty_rates__b01,
+      "Worksheet II total regular-method period penalty mismatch", p1 + p2, reportedTotalPenalty)
   }
 
   // =========================================================================
@@ -1128,4 +1181,109 @@ module CA_RTC_19136_17041g_EstTaxKiddie {
             |recs| == 5 &&
             (forall i, j :: 0 <= i < j < |recs| ==> recs[i].id != recs[j].id)
   {}
+
+  // =========================================================================
+  // 8. Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_19136c_DeMinimisThreshold", [CaSourceIds.CA_RTC_s19136__c, CaSourceIds.CORPUS_ca_5805_face_2025__face_header__b01]),
+      ClauseCitation("Clause_19136c_MeetsDeMinimisSafeHarbor", [
+        CaSourceIds.CA_RTC_s19136__c,
+        CaSourceIds.CORPUS_ca_5805_face_2025__face_header__b01,
+        CaSourceIds.CORPUS_ca_5805_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_5805_Line1_CurrentYearTax", [
+        CaSourceIds.CA_RTC_s19136__d,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__part_ii_computing_the_required_annual_payment__b01,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__general_information__b02
+      ]),
+      ClauseCitation("Clause_5805_Line2_NinetyPctCurrent", [
+        CaSourceIds.CA_RTC_s19136__a,
+        CaSourceIds.CORPUS_ca_5805_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_5805_Line5_PriorYearSafeHarbor", [
+        CaSourceIds.CA_RTC_s19136__a,
+        CaSourceIds.CORPUS_ca_5805_face_2025__face_header__b02,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__part_ii_computing_the_required_annual_payment__b02
+      ]),
+      ClauseCitation("Clause_5805_IsHighEarnerNoPriorYear", [
+        CaSourceIds.CORPUS_ca_5805_face_2025__face_header__b02,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__general_information__b01
+      ]),
+      ClauseCitation("Clause_5805_FarmerFishermanMarch1Exception", [CaSourceIds.CORPUS_ca_5805_inst_2025__g_farmers_and_fishermen__b01]),
+      ClauseCitation("Clause_19136j_GroupReturnExemptTY2025", [CaSourceIds.CA_RTC_s19136__f, CaSourceIds.CA_RTC_s19136__j]),
+      ClauseCitation("Clause_5805_RegularInstallmentPct", [
+        CaSourceIds.CA_RTC_s19136__e,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__general_information__b01,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__part_i_figure_your_underpayment__b01
+      ]),
+      ClauseCitation("Clause_5805_WksII_Line2_WithholdingAllocated", [
+        CaSourceIds.CA_RTC_s19136__e,
+        CaSourceIds.CORPUS_ca_5805_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_5805_PartIII_Line15_Pct", [CaSourceIds.CORPUS_ca_5805_face_2025__face_part_iii_2__b01]),
+      ClauseCitation("Clause_5805_PartIII_AnnMultNum", [CaSourceIds.CORPUS_ca_5805_face_2025__face_part_iii__b03]),
+      ClauseCitation("Clause_5805_PartIII_ItemizedLimitThreshold", [CaSourceIds.CORPUS_ca_5805_inst_2025__part_iii_annualized_income_installment_method_schedule__b02]),
+      ClauseCitation("Clause_5805_WksII_Line11_Period1Penalty", [
+        CaSourceIds.CA_RTC_s19136__b,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__k_penalty_rates__b01,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__part_ii_figure_the_penalty_complete_line_10_through_line_13_of_each_column_before_going_to_the_next_column__b01
+      ]),
+      ClauseCitation("Clause_5805_WksII_Line13_Period2Penalty", [
+        CaSourceIds.CA_RTC_s19136__b,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__k_penalty_rates__b01,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__part_ii_figure_the_penalty_complete_line_10_through_line_13_of_each_column_before_going_to_the_next_column__b01
+      ]),
+      ClauseCitation("Clause_5805_Line11_ShortGrossPenalty", [
+        CaSourceIds.CA_RTC_s19136__b,
+        CaSourceIds.CORPUS_ca_5805_face_2025__face_part_ii__b02,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__part_ii_figure_the_penalty__b02
+      ]),
+      ClauseCitation("Clause_5805_Line12_ShortEarlyCredit", [
+        CaSourceIds.CA_RTC_s19136__b,
+        CaSourceIds.CORPUS_ca_5805_face_2025__face_part_ii__b02
+      ]),
+      ClauseCitation("Clause_19136g_TotalWaiver", [
+        CaSourceIds.CA_RTC_s19136__g,
+        CaSourceIds.CORPUS_ca_5805_inst_2025__c_waiver_of_the_penalty__b02
+      ]),
+      ClauseCitation("Clause_3800_NetUnearnedIncome", [CaSourceIds.CA_RTC_s17041__g]),
+      ClauseCitation("Clause_3800_KiddieTax", [CaSourceIds.CA_RTC_s17041__g]),
+      ClauseCitation("Clause_3803_IsEligible", [
+        CaSourceIds.CORPUS_ca_3803_inst_2025__a_purpose__b01,
+        CaSourceIds.CORPUS_ca_3803_inst_2025__b_parents_who_qualify_to_make_the_election__b01,
+        CaSourceIds.CORPUS_ca_3803_face_2025__face_part_i__b01
+      ]),
+      ClauseCitation("Clause_3803_Line9_TaxFromBand", [
+        CaSourceIds.CA_RTC_s17041__g,
+        CaSourceIds.CORPUS_ca_3803_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_3803_SchCaAdjustment", [CaSourceIds.CORPUS_ca_3803_inst_2025__line_6__b01])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_19136_17041g_EstTaxKiddie",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s19136, CaSourceIds.SEC_CA_RTC_s17041],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s19136__h, "Historical effective-date clause making 2008 Stats. Ch. 305 amendments operative for TY 2009+; already active in TY 2025."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s19136__i, "Historical effective-date clause making 2009 4th Ex. Sess. Ch. 15 wage-withholding amendments operative for TY 2009+; active in TY 2025."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__a, "Resident individual tax rate schedule; owned and verified by CA_RTC_17041_TaxBrackets."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__b, "Nonresident and part-year resident ratio tax computation; owned and verified by CA_RTC_17041_NR_NonresidentRatio."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__c_1, "Resident head-of-household tax rate schedule; owned and verified by CA_RTC_17041_TaxBrackets."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__c_2, "Historical 2009-2010 temporary 0.25% HOH bracket surcharge; expired prior to TY 2025 and owned by CA_RTC_17041_TaxBrackets."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__d, "Nonresident and part-year resident head-of-household ratio tax; owned and verified by CA_RTC_17041_NR_NonresidentRatio."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__e, "Tax imposition on estates, trusts, and common trust funds (Form 541); fiduciary return scope outside individual kiddie tax."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__f, "Statutory declaration that the Part 10 income tax is not a surtax; owned by CA_RTC_17041_TaxBrackets."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__h, "Annual FTB inflation indexing formula for tax brackets; owned and verified by CA_RTC_17041_TaxBrackets."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__i_1, "Definition of California-source taxable income for nonresidents/part-year residents; owned by CA_RTC_17041_NR_NonresidentRatio."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__i_2, "Nonresident prior-year NOL carryforward limitation; owned by CA_RTC_17041_NR_NonresidentRatio."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__i_3, "Nonresident carryover, deferred income, and suspended loss sourcing rules; owned by CA_RTC_17041_NR_NonresidentRatio.")
+      ]
+    )
+  }
 }

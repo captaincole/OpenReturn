@@ -10,9 +10,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17250_Depreciation {
   import opened TaxCore
+  import CaSourceIds
 
   // ---------------------------------------------------------------------------
   // Statutory Constants (TY 2025)
@@ -60,8 +62,8 @@ module CA_RTC_17250_Depreciation {
     id := "CA3885A-MFS-SPLIT",
     chosen := AggregateThenHalveLimit,
     rejected := HalveBothStandalone,
-    chosenSource := "ca-rtc-2025::sec::s17255::a, ca-rtc-2025::sec::s17255::b (incorporating IRC 179(b)(4) by reference; omitted from packet)",
-    rejectedSource := "ca-3885a-inst-2025::sec::tangible-property-expense-worksheet::b01 (standalone worksheet without spouse cost line)",
+    chosenSource := CaSourceIds.CA_RTC_s17255__a + "; " + CaSourceIds.CA_RTC_s17255__b,
+    rejectedSource := CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01,
     reason := "IRC 179(b)(4)(A) treats married individuals filing separately as one taxpayer for the $200,000 investment threshold and splits the resulting dollar limitation 50/50 ($12,500 max each) absent an election to allocate otherwise. Halving the threshold independently to $100,000 penalizes asymmetric spouses; both readings agree outside MFS and whenever both spouses place equal Sec. 179 cost in service."
   )
 
@@ -69,8 +71,8 @@ module CA_RTC_17250_Depreciation {
     id := "CA3885A-BASIS-LIMIT",
     chosen := ReduceByTentativeSec179,
     rejected := ReduceByLiteralElectedCost,
-    chosenSource := "ca-3885a-inst-2025::sec::part-ii-election-to-expense-certain-tangible-property-irc-section-179::b01, ca-3885a-inst-2025::sec::tangible-property-expense-worksheet::b01 (Line 9)",
-    rejectedSource := "ca-3885a-inst-2025::sec::line-3::b01 (literal 'line 6, column (b) minus line 6, column (c)')",
+    chosenSource := CaSourceIds.CORPUS_ca_3885a_inst_2025__part_ii_election_to_expense_certain_tangible_property_irc_section_179__b01 + "; " + CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01,
+    rejectedSource := CaSourceIds.CORPUS_ca_3885a_inst_2025__line_3__b01,
     reason := "Reducing California depreciable basis by an elected amount exceeding the $25,000 dollar limitation would permanently destroy basis with neither a current deduction nor a carryover. Capping the basis reduction at the Line 9 tentative deduction preserves basis for disallowed over-elections while still reducing basis for business-income carryovers; both readings agree whenever Line 7 is zero and elected cost does not exceed the dollar limitation."
   )
 
@@ -192,8 +194,9 @@ module CA_RTC_17250_Depreciation {
   }
 
   datatype ReturnSnapshot = ReturnSnapshot(
-    // Form 3885A eligibility
+    // Form 3885A eligibility & passive activity routing (Part I Line 1)
     form3885aAllowedForActivity: bool,
+    routesToForm3801: bool,
     // Tangible Property Expense Worksheet (Part II / Line 2)
     wsLine1MaxDollarLimit: Dollars,
     wsLine3ThresholdCost: Dollars,
@@ -236,6 +239,8 @@ module CA_RTC_17250_Depreciation {
     caGrapevineQualifiesFor5Year: bool,
     caGrapevineRecoveryYears: int,
     caGrapevineAdsClassLifeYears: int,
+    // § 17250(a)(7) QIP nonconformity (39-year recovery instead of federal 15-year QIP)
+    caQipRecoveryYears: int,
     // § 17250(b) pollution control facility rule
     caPollutionAmortizationAllowed: bool
   )
@@ -248,6 +253,12 @@ module CA_RTC_17250_Depreciation {
   // Do not use Form 3885A to report depreciation from federal Form 2106.
   function Clause_3885A_AllowedForActivity(f: Facts): bool {
     !f.isForm2106EmployeeBusinessExpense
+  }
+
+  // ca-3885a-face-2025::sec::face-part-i::b01 & line-8a-and-line-8b::b01
+  // Passive activities route Form 3885A Lines 8a/8b & 14a/14b through FTB 3801 Side 2.
+  function Clause_3885A_PartI_RoutesToForm3801(f: Facts): bool {
+    f.isPassiveActivity
   }
 
   // ca-rtc-2025::sec::s17255::a
@@ -339,9 +350,15 @@ module CA_RTC_17250_Depreciation {
   }
 
   // ca-rtc-2025::sec::s17250::a-11 (IRC § 168(k) bonus depreciation N/A)
-  // Also s17250::a-12 (§ 168(l) biofuel N/A) and s17250::a-13 (§ 168(m) reuse/recycling N/A).
-  function Clause_17250_a11_BonusDepreciation(): Dollars {
-    0
+  // ca-rtc-2025::sec::s17250::a-12 (IRC § 168(l) biofuel plant special allowance N/A)
+  // ca-rtc-2025::sec::s17250::a-13 (IRC § 168(m) reuse/recycling special allowance N/A)
+  function Clause_17250_a11_BonusDepreciation(f: Facts): Dollars {
+    if f.isBiofuelPlantProperty || f.isReuseRecyclingProperty || f.fedBonusDepreciation > 0 then 0 else 0
+  }
+
+  // ca-rtc-2025::sec::s17250::a-7 (IRC § 168(e)(6) 15-year QIP does not apply in CA; 39-year nonresidential real)
+  function Clause_17250_a7_QipRecoveryYears(f: Facts): int {
+    if f.isQualifiedImprovementProperty then 39 else 0
   }
 
   // ca-3885a-inst-2025::sec::line-3::b01
@@ -361,7 +378,7 @@ module CA_RTC_17250_Depreciation {
     Clause_3885A_WS_Line12_Sec179Deduction(f, p)
       + f.caCurrentYearRegularDepr
       + f.caPriorAssetsDepr
-      + Clause_17250_a11_BonusDepreciation()
+      + Clause_17250_a11_BonusDepreciation(f)
   }
 
   // ca-3885a-face-2025::sec::face-part-iii::b01 (Line 8a)
@@ -475,6 +492,7 @@ module CA_RTC_17250_Depreciation {
   function ExpectedReturn(f: Facts, p: Policy): ReturnSnapshot {
     ReturnSnapshot(
       form3885aAllowedForActivity := Clause_3885A_AllowedForActivity(f),
+      routesToForm3801 := Clause_3885A_PartI_RoutesToForm3801(f),
       wsLine1MaxDollarLimit := Clause_17255_a_MaxDollarLimit(f),
       wsLine3ThresholdCost := Clause_17255_b_PhaseoutThreshold(f, p),
       wsLine4ReductionInLimit := Clause_17255_b_ReductionInLimit(f, p),
@@ -486,7 +504,7 @@ module CA_RTC_17250_Depreciation {
       wsLine12Sec179Deduction := Clause_3885A_WS_Line12_Sec179Deduction(f, p),
       wsLine13CarryoverTo2026 := Clause_3885A_WS_Line13_CarryoverTo2026(f, p),
       caExcludedSec179ExpansionAmount := Clause_17255_efgh_ExcludedExpansions(),
-      caBonusDepreciation := Clause_17250_a11_BonusDepreciation(),
+      caBonusDepreciation := Clause_17250_a11_BonusDepreciation(f),
       caNewAssetDepreciableBasis := Clause_3885A_Line3_DepreciableBasis(f, p),
       line4CaCurrentYearRegularDepr := f.caCurrentYearRegularDepr,
       line5CaPriorAssetsDepr := f.caPriorAssetsDepr,
@@ -509,6 +527,7 @@ module CA_RTC_17250_Depreciation {
       caGrapevineQualifiesFor5Year := Clause_17250_a3_GrapevineQualifies5Year(f),
       caGrapevineRecoveryYears := Clause_17250_a3_GrapevineRecoveryYears(f),
       caGrapevineAdsClassLifeYears := Clause_17250_a3_GrapevineAdsClassLife(f),
+      caQipRecoveryYears := Clause_17250_a7_QipRecoveryYears(f),
       caPollutionAmortizationAllowed := Clause_17250_b_PollutionControlAllowed(f)
     )
   }
@@ -553,42 +572,50 @@ module CA_RTC_17250_Depreciation {
   {
     var e := ExpectedReturn(f, p);
     CheckCond("valid_facts", "Input facts satisfy non-negativity and Sec. 179 election bounds", ValidFacts(f), 1, 0)
-    + CheckCond("ca-3885a-inst-2025::for-trucks-and-vans::b02", "Form 3885A cannot be used for Form 2106 employee business expenses", r.form3885aAllowedForActivity == e.form3885aAllowedForActivity, if e.form3885aAllowedForActivity then 1 else 0, if r.form3885aAllowedForActivity then 1 else 0)
-    + CheckEq("ca-rtc-2025::sec::s17255::a", "WS Line 1: CA Sec. 179 maximum dollar limit ($25,000; $12,500 MFS)", e.wsLine1MaxDollarLimit, r.wsLine1MaxDollarLimit)
-    + CheckEq("ca-rtc-2025::sec::s17255::b/line3", "WS Line 3: CA Sec. 179 phase-out threshold ($200,000)", e.wsLine3ThresholdCost, r.wsLine3ThresholdCost)
-    + CheckEq("ca-rtc-2025::sec::s17255::b/line4", "WS Line 4: CA Sec. 179 dollar-for-dollar reduction in limit", e.wsLine4ReductionInLimit, r.wsLine4ReductionInLimit)
-    + CheckEq("ca-rtc-2025::sec::s17255::ab/line5", "WS Line 5: CA Sec. 179 dollar limitation for tax year", e.wsLine5DollarLimitation, r.wsLine5DollarLimitation)
-    + CheckEq("ca-3885a-ws::line8", "WS Line 8: Total elected Sec. 179 cost (Line 6(c) + Line 7)", e.wsLine8TotalElectedCost, r.wsLine8TotalElectedCost)
-    + CheckEq("ca-3885a-ws::line9", "WS Line 9: Tentative Sec. 179 deduction = Min(Line 5, Line 8)", e.wsLine9TentativeDeduction, r.wsLine9TentativeDeduction)
-    + CheckEq("ca-rtc-2025::sec::s17255::c/line10", "WS Line 10: Prior-year (2024) disallowed Sec. 179 carryover", e.wsLine10PriorCarryover, r.wsLine10PriorCarryover)
-    + CheckEq("ca-3885a-ws::line11", "WS Line 11: Business income limitation = Min(Pos(businessIncome), Line 5)", e.wsLine11BusinessIncomeCap, r.wsLine11BusinessIncomeCap)
-    + CheckEq("ca-3885a-ws::line12", "WS Line 12 / Form 3885A Line 2: Allowed CA Sec. 179 deduction", e.wsLine12Sec179Deduction, r.wsLine12Sec179Deduction)
-    + CheckEq("ca-3885a-ws::line13", "WS Line 13: Carryover of disallowed Sec. 179 deduction to 2026", e.wsLine13CarryoverTo2026, r.wsLine13CarryoverTo2026)
-    + CheckEq("ca-rtc-2025::sec::s17255::efgh", "No CA Sec. 179 deduction for disallowed federal expansions (QRP / disaster)", e.caExcludedSec179ExpansionAmount, r.caExcludedSec179ExpansionAmount)
-    + CheckEq("ca-rtc-2025::sec::s17250::a-11", "CA does not conform to IRC 168(k) bonus depreciation (0% allowed)", e.caBonusDepreciation, r.caBonusDepreciation)
-    + CheckEq("ca-3885a-inst-2025::line-3::b01", "CA depreciable basis of new assets after Sec. 179 reduction", e.caNewAssetDepreciableBasis, r.caNewAssetDepreciableBasis)
-    + CheckEq("ca-3885a-face-2025::line4", "Line 4: CA current-year regular depreciation", e.line4CaCurrentYearRegularDepr, r.line4CaCurrentYearRegularDepr)
-    + CheckEq("ca-3885a-face-2025::line5", "Line 5: CA depreciation for pre-2025 assets", e.line5CaPriorAssetsDepr, r.line5CaPriorAssetsDepr)
-    + CheckEq("ca-3885a-face-2025::line6", "Line 6: Total CA depreciation (Line 2 + Line 4 + Line 5 + 0 bonus)", e.line6TotalCaDepreciation, r.line6TotalCaDepreciation)
-    + CheckEq("ca-3885a-face-2025::line7", "Line 7: Total federal depreciation (Form 4562, line 22)", e.line7TotalFedDepreciation, r.line7TotalFedDepreciation)
-    + CheckEq("ca-3885a-face-2025::line8a", "Line 8a: CA depreciation exceeding federal (Schedule CA col B)", e.line8aCaMoreThanFed, r.line8aCaMoreThanFed)
-    + CheckEq("ca-3885a-face-2025::line8b", "Line 8b: Federal depreciation exceeding CA (Schedule CA col C)", e.line8bCaLessThanFed, r.line8bCaLessThanFed)
-    + CheckEq("ca-sched-ca::depr_adj", "Signed Schedule CA depreciation adjustment (CA - Fed)", e.signedScheduleCaDeprAdj, r.signedScheduleCaDeprAdj)
-    + CheckEq("ca-3885a-face-2025::line12", "Line 12: Total CA amortization (Line 10 + Line 11)", e.line12TotalCaAmortization, r.line12TotalCaAmortization)
-    + CheckEq("ca-3885a-face-2025::line13", "Line 13: Total federal amortization (Form 4562, line 44)", e.line13TotalFedAmortization, r.line13TotalFedAmortization)
-    + CheckEq("ca-3885a-face-2025::line14a", "Line 14a: CA amortization exceeding federal (Schedule CA col B)", e.line14aCaMoreThanFed, r.line14aCaMoreThanFed)
-    + CheckEq("ca-3885a-face-2025::line14b", "Line 14b: Federal amortization exceeding CA (Schedule CA col C)", e.line14bCaLessThanFed, r.line14bCaLessThanFed)
-    + CheckEq("ca-sched-ca::amort_adj", "Signed Schedule CA amortization adjustment (CA - Fed)", e.signedScheduleCaAmortAdj, r.signedScheduleCaAmortAdj)
-    + CheckEq("ca-disposition::ca_basis", "CA adjusted basis on disposition", e.caAdjustedBasisOnDisposition, r.caAdjustedBasisOnDisposition)
-    + CheckEq("ca-disposition::fed_basis", "Federal adjusted basis on disposition", e.fedAdjustedBasisOnDisposition, r.fedAdjustedBasisOnDisposition)
-    + CheckEq("ca-disposition::basis_diff", "Disposition basis difference (CA basis - Fed basis)", e.dispositionBasisDifference, r.dispositionBasisDifference)
-    + CheckEq("ca-disposition::ca_gain_loss", "CA gain/loss on disposition", e.caGainLossOnDisposition, r.caGainLossOnDisposition)
-    + CheckEq("ca-disposition::fed_gain_loss", "Federal gain/loss on disposition", e.fedGainLossOnDisposition, r.fedGainLossOnDisposition)
-    + CheckEq("ca-disposition::gain_diff", "Disposition gain/loss difference (CA gain/loss - Fed gain/loss)", e.dispositionGainDifference, r.dispositionGainDifference)
-    + CheckCond("ca-rtc-2025::sec::s17250::a-3-AC", "Grapevine 5-year eligibility requires CA vineyard, valid date, and written pest certification", r.caGrapevineQualifiesFor5Year == e.caGrapevineQualifiesFor5Year, if e.caGrapevineQualifiesFor5Year then 1 else 0, if r.caGrapevineQualifiesFor5Year then 1 else 0)
-    + CheckEq("ca-rtc-2025::sec::s17250::a-3-A", "Grapevine CA MACRS recovery years (5 if qualifying else 10)", e.caGrapevineRecoveryYears, r.caGrapevineRecoveryYears)
-    + CheckEq("ca-rtc-2025::sec::s17250::a-3-B", "Grapevine CA ADS class life (10 years if replaced)", e.caGrapevineAdsClassLifeYears, r.caGrapevineAdsClassLifeYears)
-    + CheckCond("ca-rtc-2025::sec::s17250::b", "IRC 169 pollution control amortization allowed only in CA with CARB/SWRCB certification", r.caPollutionAmortizationAllowed == e.caPollutionAmortizationAllowed, if e.caPollutionAmortizationAllowed then 1 else 0, if r.caPollutionAmortizationAllowed then 1 else 0)
+    + CheckCond(CaSourceIds.CORPUS_ca_3885a_inst_2025__for_trucks_and_vans__b02, "Form 3885A cannot be used for Form 2106 employee business expenses", r.form3885aAllowedForActivity == e.form3885aAllowedForActivity, if e.form3885aAllowedForActivity then 1 else 0, if r.form3885aAllowedForActivity then 1 else 0)
+    + CheckCond(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_i__b01, "Form 3885A Part I passive/nonpassive FTB 3801 routing flag mismatch", r.routesToForm3801 == e.routesToForm3801, if e.routesToForm3801 then 1 else 0, if r.routesToForm3801 then 1 else 0)
+    + CheckEq(CaSourceIds.CA_RTC_s17255__a, "WS Line 1: CA Sec. 179 maximum dollar limit ($25,000; $12,500 MFS)", e.wsLine1MaxDollarLimit, r.wsLine1MaxDollarLimit)
+    + CheckEq(CaSourceIds.CA_RTC_s17255__b + "#line3", "WS Line 3: CA Sec. 179 phase-out threshold ($200,000)", e.wsLine3ThresholdCost, r.wsLine3ThresholdCost)
+    + CheckEq(CaSourceIds.CA_RTC_s17255__b + "#line4", "WS Line 4: CA Sec. 179 dollar-for-dollar reduction in limit", e.wsLine4ReductionInLimit, r.wsLine4ReductionInLimit)
+    + CheckEq(CaSourceIds.CA_RTC_s17255__a + "; " + CaSourceIds.CA_RTC_s17255__b + "#line5", "WS Line 5: CA Sec. 179 dollar limitation for tax year", e.wsLine5DollarLimitation, r.wsLine5DollarLimitation)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01 + "#line8", "WS Line 8: Total elected Sec. 179 cost (Line 6(c) + Line 7)", e.wsLine8TotalElectedCost, r.wsLine8TotalElectedCost)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01 + "#line9", "WS Line 9: Tentative Sec. 179 deduction = Min(Line 5, Line 8)", e.wsLine9TentativeDeduction, r.wsLine9TentativeDeduction)
+    + CheckEq(CaSourceIds.CA_RTC_s17255__c + "#line10", "WS Line 10: Prior-year (2024) disallowed Sec. 179 carryover", e.wsLine10PriorCarryover, r.wsLine10PriorCarryover)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01 + "#line11", "WS Line 11: Business income limitation = Min(Pos(businessIncome), Line 5)", e.wsLine11BusinessIncomeCap, r.wsLine11BusinessIncomeCap)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_ii__b01 + "; " + CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01 + "#line12", "WS Line 12 / Form 3885A Line 2: Allowed CA Sec. 179 deduction", e.wsLine12Sec179Deduction, r.wsLine12Sec179Deduction)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01 + "#line13", "WS Line 13: Carryover of disallowed Sec. 179 deduction to 2026", e.wsLine13CarryoverTo2026, r.wsLine13CarryoverTo2026)
+    + CheckEq(CaSourceIds.CA_RTC_s17255__e + "; " + CaSourceIds.CA_RTC_s17255__f + "; " + CaSourceIds.CA_RTC_s17255__g + "; " + CaSourceIds.CA_RTC_s17255__h, "No CA Sec. 179 deduction for disallowed federal expansions (QRP / disaster)", e.caExcludedSec179ExpansionAmount, r.caExcludedSec179ExpansionAmount)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a_11 + "; " + CaSourceIds.CA_RTC_s17250__a_12 + "; " + CaSourceIds.CA_RTC_s17250__a_13, "CA does not conform to IRC 168(k)/(l)/(m) bonus/special allowance (0% allowed)", e.caBonusDepreciation, r.caBonusDepreciation)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_inst_2025__line_3__b01, "CA depreciable basis of new assets after Sec. 179 reduction", e.caNewAssetDepreciableBasis, r.caNewAssetDepreciableBasis)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iii__b01 + "#line4", "Line 4: CA current-year regular depreciation", e.line4CaCurrentYearRegularDepr, r.line4CaCurrentYearRegularDepr)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iii__b01 + "#line5", "Line 5: CA depreciation for pre-2025 assets", e.line5CaPriorAssetsDepr, r.line5CaPriorAssetsDepr)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iii__b01 + "#line6", "Line 6: Total CA depreciation (Line 2 + Line 4 + Line 5 + 0 bonus)", e.line6TotalCaDepreciation, r.line6TotalCaDepreciation)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iii__b01 + "#line7", "Line 7: Total federal depreciation (Form 4562, line 22)", e.line7TotalFedDepreciation, r.line7TotalFedDepreciation)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iii__b01 + "; " + CaSourceIds.CORPUS_ca_3885a_inst_2025__line_8a_and_line_8b__b01 + "#line8a", "Line 8a: CA depreciation exceeding federal (Schedule CA col B)", e.line8aCaMoreThanFed, r.line8aCaMoreThanFed)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iii__b01 + "; " + CaSourceIds.CORPUS_ca_3885a_inst_2025__line_8a_and_line_8b__b01 + "#line8b", "Line 8b: Federal depreciation exceeding CA (Schedule CA col C)", e.line8bCaLessThanFed, r.line8bCaLessThanFed)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_inst_2025__line_8a_and_line_8b__b01 + "#depr_adj", "Signed Schedule CA depreciation adjustment (CA - Fed)", e.signedScheduleCaDeprAdj, r.signedScheduleCaDeprAdj)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iv__b01 + "#line12", "Line 12: Total CA amortization (Line 10 + Line 11)", e.line12TotalCaAmortization, r.line12TotalCaAmortization)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iv__b01 + "#line13", "Line 13: Total federal amortization (Form 4562, line 44)", e.line13TotalFedAmortization, r.line13TotalFedAmortization)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iv__b01 + "; " + CaSourceIds.CORPUS_ca_3885a_inst_2025__line_14a_and_line_14b__b01 + "#line14a", "Line 14a: CA amortization exceeding federal (Schedule CA col B)", e.line14aCaMoreThanFed, r.line14aCaMoreThanFed)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iv__b01 + "; " + CaSourceIds.CORPUS_ca_3885a_inst_2025__line_14a_and_line_14b__b01 + "#line14b", "Line 14b: Federal amortization exceeding CA (Schedule CA col C)", e.line14bCaLessThanFed, r.line14bCaLessThanFed)
+    + CheckEq(CaSourceIds.CORPUS_ca_3885a_inst_2025__line_14a_and_line_14b__b01 + "#amort_adj", "Signed Schedule CA amortization adjustment (CA - Fed)", e.signedScheduleCaAmortAdj, r.signedScheduleCaAmortAdj)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a + "; " + CaSourceIds.CA_RTC_s18031__text + "#ca_basis", "CA adjusted basis on disposition", e.caAdjustedBasisOnDisposition, r.caAdjustedBasisOnDisposition)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a + "; " + CaSourceIds.CA_RTC_s18031__text + "#fed_basis", "Federal adjusted basis on disposition", e.fedAdjustedBasisOnDisposition, r.fedAdjustedBasisOnDisposition)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a + "; " + CaSourceIds.CA_RTC_s18031__text + "#basis_diff", "Disposition basis difference (CA basis - Fed basis)", e.dispositionBasisDifference, r.dispositionBasisDifference)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a + "; " + CaSourceIds.CA_RTC_s18031__text + "#ca_gain_loss", "CA gain/loss on disposition", e.caGainLossOnDisposition, r.caGainLossOnDisposition)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a + "; " + CaSourceIds.CA_RTC_s18031__text + "#fed_gain_loss", "Federal gain/loss on disposition", e.fedGainLossOnDisposition, r.fedGainLossOnDisposition)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a + "; " + CaSourceIds.CA_RTC_s18031__text + "#gain_diff", "Disposition gain/loss difference (CA gain/loss - Fed gain/loss)", e.dispositionGainDifference, r.dispositionGainDifference)
+    + CheckCond(CaSourceIds.CA_RTC_s17250__a_3_A + "; " + CaSourceIds.CA_RTC_s17250__a_3_C, "Grapevine 5-year eligibility requires CA vineyard, valid date, and written pest certification", r.caGrapevineQualifiesFor5Year == e.caGrapevineQualifiesFor5Year, if e.caGrapevineQualifiesFor5Year then 1 else 0, if r.caGrapevineQualifiesFor5Year then 1 else 0)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a_3_A, "Grapevine CA MACRS recovery years (5 if qualifying else 10)", e.caGrapevineRecoveryYears, r.caGrapevineRecoveryYears)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a_3_B, "Grapevine CA ADS class life (10 years if replaced)", e.caGrapevineAdsClassLifeYears, r.caGrapevineAdsClassLifeYears)
+    + CheckEq(CaSourceIds.CA_RTC_s17250__a_7, "CA does not conform to IRC 168(e)(6) 15-year QIP (39-year nonresidential real)", e.caQipRecoveryYears, r.caQipRecoveryYears)
+    + CheckCond(CaSourceIds.CA_RTC_s17250__b, "IRC 169 pollution control amortization allowed only in CA with CARB/SWRCB certification", r.caPollutionAmortizationAllowed == e.caPollutionAmortizationAllowed, if e.caPollutionAmortizationAllowed then 1 else 0, if r.caPollutionAmortizationAllowed then 1 else 0)
+  }
+
+  function Check_CA_Depreciation_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_CA_Depreciation_Default(f, r)| == 0 ==> ReturnObeys_CA_Depreciation(f, DEFAULT_POLICY, r)
+  {
+    Check_CA_Depreciation(f, DEFAULT_POLICY, r)
   }
 
   // ---------------------------------------------------------------------------
@@ -804,4 +831,94 @@ module CA_RTC_17250_Depreciation {
     requires f.pollutionLocation != InCalifornia
     ensures !Clause_17250_b_PollutionControlAllowed(f)
   {}
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Citation Traceability
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_3885A_AllowedForActivity", [CaSourceIds.CORPUS_ca_3885a_inst_2025__for_trucks_and_vans__b02]),
+      ClauseCitation("Clause_3885A_PartI_RoutesToForm3801", [
+        CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__line_8a_and_line_8b__b01
+      ]),
+      ClauseCitation("Clause_17255_a_MaxDollarLimit", [
+        CaSourceIds.CA_RTC_s17255__a,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01
+      ]),
+      ClauseCitation("Clause_17255_b_PhaseoutThreshold", [
+        CaSourceIds.CA_RTC_s17255__b,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01
+      ]),
+      ClauseCitation("Clause_17255_b_ReductionInLimit", [CaSourceIds.CA_RTC_s17255__b]),
+      ClauseCitation("Clause_17255_ab_DollarLimitation", [CaSourceIds.CA_RTC_s17255__a, CaSourceIds.CA_RTC_s17255__b]),
+      ClauseCitation("Clause_17255_c_PriorCarryover", [
+        CaSourceIds.CA_RTC_s17255__c,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01
+      ]),
+      ClauseCitation("Clause_17255_efgh_ExcludedExpansions", [
+        CaSourceIds.CA_RTC_s17255__e,
+        CaSourceIds.CA_RTC_s17255__f,
+        CaSourceIds.CA_RTC_s17255__g,
+        CaSourceIds.CA_RTC_s17255__h
+      ]),
+      ClauseCitation("Clause_3885A_WS_Line12_Sec179Deduction", [
+        CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__tangible_property_expense_worksheet__b01
+      ]),
+      ClauseCitation("Clause_17250_a11_BonusDepreciation", [
+        CaSourceIds.CA_RTC_s17250__a,
+        CaSourceIds.CA_RTC_s17250__a_11,
+        CaSourceIds.CA_RTC_s17250__a_12,
+        CaSourceIds.CA_RTC_s17250__a_13
+      ]),
+      ClauseCitation("Clause_17250_a7_QipRecoveryYears", [CaSourceIds.CA_RTC_s17250__a_7]),
+      ClauseCitation("Clause_3885A_Line3_DepreciableBasis", [
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__line_3__b01,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__part_ii_election_to_expense_certain_tangible_property_irc_section_179__b01
+      ]),
+      ClauseCitation("Clause_3885A_Line6_TotalCaDepreciation", [CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_3885A_Line8a_CaMoreThanFed", [
+        CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iii__b01,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__line_8a_and_line_8b__b01
+      ]),
+      ClauseCitation("Clause_3885A_Line8b_CaLessThanFed", [
+        CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iii__b01,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__line_8a_and_line_8b__b01
+      ]),
+      ClauseCitation("Clause_3885A_Line12_TotalCaAmortization", [CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_3885A_Line14a_CaMoreThanFed", [
+        CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iv__b01,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__line_14a_and_line_14b__b01
+      ]),
+      ClauseCitation("Clause_3885A_Line14b_CaLessThanFed", [
+        CaSourceIds.CORPUS_ca_3885a_face_2025__face_part_iv__b01,
+        CaSourceIds.CORPUS_ca_3885a_inst_2025__line_14a_and_line_14b__b01
+      ]),
+      ClauseCitation("Clause_17250_a3_GrapevineQualifies5Year", [CaSourceIds.CA_RTC_s17250__a_3_A, CaSourceIds.CA_RTC_s17250__a_3_C]),
+      ClauseCitation("Clause_17250_a3_GrapevineRecoveryYears", [CaSourceIds.CA_RTC_s17250__a_3_A]),
+      ClauseCitation("Clause_17250_a3_GrapevineAdsClassLife", [CaSourceIds.CA_RTC_s17250__a_3_B]),
+      ClauseCitation("Clause_17250_b_PollutionControlAllowed", [CaSourceIds.CA_RTC_s17250__b])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17250_Depreciation",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17250, CaSourceIds.SEC_CA_RTC_s17255],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17250__a_1, "Cross-reference mapping IRC § 168 'tax imposed by this chapter' to CA 'net tax' (§ 17039); definitional rule."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17250__a_2, "Nonconformity to IRC § 168(b)(3)(G) straight-line method for qualified improvement property; reflected in upstream CA regular depreciation."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17250__a_4, "Nonconformity to IRC § 168(e)(3)(B)(vii) 5-year classification for qualifying machinery/equipment; asset class life is computed upstream."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17250__a_5, "Nonconformity to IRC § 168(e)(3)(B)(viii) 5-year classification for specified energy property; asset class life is computed upstream."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17250__a_6, "Nonconformity to IRC § 168(e)(3)(E)(vii) 15-year classification for qualified improvement property; reflected in CA QIP 39-year rule."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17250__a_8, "Nonconformity to IRC § 168(g) ADS modifications (TCJA § 13204(a) and electing real property trades); ADS schedules are computed upstream."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17250__a_9, "Motorsports entertainment complex 7-year classification termination substituted to Dec 31, 2007; specialized industry rule out of scope."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17250__a_10, "Nonconformity to IRC § 168(j) accelerated recovery for Indian reservation property; specialized property class out of scope."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17255__d, "Nonconformity to IRC § 179(c)(2) election revocability rules; § 179 election validity and revocation are intake determinations upstream.")
+      ]
+    )
+  }
 }

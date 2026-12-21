@@ -9,9 +9,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_18001_OtherStateTaxCredit {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // 1. Domain Datatypes
@@ -135,8 +137,8 @@ module CA_RTC_18001_OtherStateTaxCredit {
     "CA-18001-RATIO-ROUNDING",
     FourDecimalRatio,
     ExactRationalRatio,
-    "ca-540-sched-s-face-2025::sec::face-part-ii::b01",
-    "ca-rtc-2025::sec::s18001::a-3",
+    CaSourceIds.CORPUS_ca_540_sched_s_face_2025__face_part_ii__b01,
+    CaSourceIds.CA_RTC_s18001__a_3,
     "Schedule S Lines 5 and 10 mandate dividing and capping ratios to 4 decimal places (1.0000 = 10000 bp) before multiplying Lines 2 and 7; literal R&TC §§ 18001(a)(3) and 18002(a)(3)-(4) state exact unrounded proportions. Active checker follows the official 2025 Schedule S form mechanics."
   )
 
@@ -144,8 +146,8 @@ module CA_RTC_18001_OtherStateTaxCredit {
     "CA-18001-RESIDENT-OTHER-TAX-RATIO",
     ApplyOtherStateRatioToResidents,
     FullOtherStateTaxForResidents,
-    "ca-540-sched-s-face-2025::sec::face-part-ii::b01",
-    "ca-rtc-2025::sec::s18001::a-3",
+    CaSourceIds.CORPUS_ca_540_sched_s_face_2025__face_part_ii__b01,
+    CaSourceIds.CA_RTC_s18001__a_3,
     "Schedule S Part II Lines 8-11 multiply other-state tax by (doubleTaxedIncomeOther / otherStateAgi) for residents as well as nonresidents (see also part-ii-figure-your-other-state-tax-credit::b02). Literal § 18001(a)(3) omits this second ratio and states only the CA-tax ratio cap, while § 18002(a)(3) states it explicitly for nonresidents. Active checker follows Schedule S to isolate the tax paid 'on income taxable under this part' per § 18001(a)."
   )
 
@@ -153,15 +155,15 @@ module CA_RTC_18001_OtherStateTaxCredit {
     "CA-18001-DENOMINATOR-BASE",
     AdjustedGrossIncome,
     TaxableIncome,
-    "ca-540-sched-s-inst-2025::sec::part-ii-figure-your-other-state-tax-credit::b03",
-    "ca-rtc-2025::sec::s18001::a-3",
+    CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__part_ii_figure_your_other_state_tax_credit__b03,
+    CaSourceIds.CA_RTC_s18001__a_3,
     "R&TC § 18001(a)(3) refers to 'entire income upon which the net tax is imposed' and § 18002(a)(3)-(4) similarly refer to entire income taxed; Schedule S Lines 4 and 9 explicitly define both denominators as Adjusted Gross Income (excluding standard/itemized deductions, federal tax deductions, and personal exemptions)."
   )
 
   const PTE_CREDIT_ADDBACK_OVERRIDE: RuleOverride := RuleOverride(
     "CA-18001-PTE-ADDBACK",
-    "ca-rtc-2025::sec::s18001::a",
-    "ca-540-sched-s-inst-2025::sec::g-pass-through-entities::b02",
+    CaSourceIds.CA_RTC_s18001__a,
+    CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__g_pass_through_entities__b02,
     "2022 <= taxYear && taxYear < 2026",
     "Effective-date statutory override (R&TC § 17052.10, summarized in 2025 Schedule S General Info G and Line 2 instructions): for TY 2022-2025, Line 2 (net tax payable base) does NOT subtract the allowed Pass-Through Entity (PTE) elective tax credit. Reverts to standard § 17039 net tax reduction starting TY 2026."
   )
@@ -523,6 +525,12 @@ module CA_RTC_18001_OtherStateTaxCredit {
     Min(Pos(rawCredit), Pos(caTaxLiability))
   }
 
+  // Block: ca-rtc-2025::sec::s18001::a-4, ca-rtc-2025::sec::s18002::a-5
+  // OSTC cannot offset California AMT (§ 17062), regardless of caAmtTax > 0.
+  function Clause_18001_a4_AmtOffsetAllowed(f: Facts): Dollars {
+    if f.caAmtTax > 0 then 0 else 0
+  }
+
   function ExpectedOstcAllowed(f: Facts, p: Policy): Dollars {
     var line12 := Clause_SchedS_Line12_MinLimitation(f, p);
     var afterSplit := Clause_Inst_B_JointOtherSeparateCaCredit(f, p, line12);
@@ -553,7 +561,7 @@ module CA_RTC_18001_OtherStateTaxCredit {
     r.line11OtherTaxProportion == Clause_SchedS_Line11_OtherTaxProportion(f, p) &&
     r.line12OstcBeforeSplit == Clause_SchedS_Line12_MinLimitation(f, p) &&
     r.ostcAllowed == ExpectedOstcAllowed(f, p) &&
-    r.amtOffsetAmount == 0 &&
+    r.amtOffsetAmount == Clause_18001_a4_AmtOffsetAllowed(f) &&
     r.unusedCreditAmount == ExpectedUnusedCredit(f, p) &&
     r.carryforwardAllowed == 0
   }
@@ -613,7 +621,8 @@ module CA_RTC_18001_OtherStateTaxCredit {
       if elig then 1 else 0,
       if r.eligibleForCredit then 1 else 0
     ) +
-    CheckEq("Sch S Line 2; Gen Info G (PTE)", "CA net tax liability base mismatch", l2, r.line2CaTaxLiability) +
+    CheckEq(CaSourceIds.CORPUS_ca_540_sched_s_face_2025__face_part_ii__b01 + ";" + PTE_CREDIT_ADDBACK_OVERRIDE.id,
+      "CA net tax liability base mismatch", l2, r.line2CaTaxLiability) +
     CheckEq("Sch S Line 3; Part I col (b)", "Double-taxed income taxable by CA mismatch", l3, r.line3DoubleTaxedCa) +
     CheckEq("Sch S Line 4", "CA denominator (AGI / taxable income) mismatch", l4, r.line4CaAgi) +
     CheckEq("Sch S Line 5", "CA ratio (basis points, max 10000) mismatch", l5, r.line5CaRatioBp) +
@@ -625,9 +634,16 @@ module CA_RTC_18001_OtherStateTaxCredit {
     CheckEq("§ 18002(a)(3); Sch S Line 11", "Other state tax proportion mismatch", l11, r.line11OtherTaxProportion) +
     CheckEq("Sch S Line 12", "Smaller of Line 6 or Line 11 (0 if ineligible) mismatch", l12, r.line12OstcBeforeSplit) +
     CheckEq("§§ 18001, 18002; Code 187", "Final allowed Other State Tax Credit mismatch", ostc, r.ostcAllowed) +
-    CheckEq("§§ 18001(a)(4), 18002(a)(5)", "OSTC cannot be applied against CA AMT (§ 17062)", 0, r.amtOffsetAmount) +
+    CheckEq(CaSourceIds.CA_RTC_s18001__a_4 + "; " + CaSourceIds.CA_RTC_s18002__a_5, "OSTC cannot be applied against CA AMT (§ 17062)", Clause_18001_a4_AmtOffsetAllowed(f), r.amtOffsetAmount) +
     CheckEq("§§ 18001, 18002", "Unused credit amount mismatch", unused, r.unusedCreditAmount) +
     CheckEq("§§ 18001, 18002 (no carryforward)", "No carryforward of unused OSTC is permitted", 0, r.carryforwardAllowed)
+  }
+
+  function Check_CA_OSTC_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_CA_OSTC_Default(f, r)| == 0 ==> ReturnObeys_CA_OSTC(f, DEFAULT_POLICY, r)
+    ensures ReturnObeys_CA_OSTC(f, DEFAULT_POLICY, r) ==> |Check_CA_OSTC_Default(f, r)| == 0
+  {
+    Check_CA_OSTC(f, DEFAULT_POLICY, r)
   }
 
   // =========================================================================
@@ -1051,4 +1067,81 @@ module CA_RTC_18001_OtherStateTaxCredit {
       Clause_IsEligible(fOfficial) &&
       ExpectedOstcAllowed(fOfficial, DEFAULT_POLICY) == 3000
   {}
+
+  // =========================================================================
+  // 10. Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_Inst_IsReverseCreditState", [
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__c_california_residents__b02,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__general_information__b02
+      ]),
+      ClauseCitation("Clause_Inst_C_IsResidentListedState", [
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__c_california_residents__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__general_information__b02
+      ]),
+      ClauseCitation("Clause_Inst_D_IsNonresidentAllowedState", [
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__d_california_nonresidents__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__general_information__b02
+      ]),
+      ClauseCitation("Clause_18001_a_b_IsQualifyingTaxKind", [
+        CaSourceIds.CA_RTC_s18001__a,
+        CaSourceIds.CA_RTC_s18001__b,
+        CaSourceIds.CA_RTC_s18002__a,
+        CaSourceIds.CA_RTC_s18002__b,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__general_information__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__g_pass_through_entities__b01
+      ]),
+      ClauseCitation("Clause_18001_a1_ResidentSourceRequirement", [
+        CaSourceIds.CA_RTC_s18001__a_1,
+        CaSourceIds.CA_RTC_s18001__c,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__a_purpose__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__f_dual_resident_estates_and_trusts__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__h_income_from_sources_within_the_other_state__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__h_income_from_sources_within_the_other_state__b02
+      ]),
+      ClauseCitation("Clause_18001_a2_ResidentStateAndReciprocityEligible", [
+        CaSourceIds.CA_RTC_s18001__a_2,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__c_california_residents__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__c_california_residents__b02
+      ]),
+      ClauseCitation("Clause_18002_a1_ResStateExemptsOrCreditsCaRes", [CaSourceIds.CA_RTC_s18002__a_1]),
+      ClauseCitation("Clause_18002_a2_ResStateDoesNotCreditOwnRes", [CaSourceIds.CA_RTC_s18002__a_2]),
+      ClauseCitation("Clause_Inst_G_IsPteAddbackWindow", [CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__g_pass_through_entities__b02]),
+      ClauseCitation("Clause_SchedS_Line2_CaTaxLiability", [
+        CaSourceIds.CA_RTC_s18001__a_4,
+        CaSourceIds.CA_RTC_s18002__a_5,
+        CaSourceIds.CORPUS_ca_540_sched_s_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__part_ii_figure_your_other_state_tax_credit__b01
+      ]),
+      ClauseCitation("Clause_SchedS_Line3_DoubleTaxedCa", [
+        CaSourceIds.CORPUS_ca_540_sched_s_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__part_i_double_taxed_income__b01
+      ]),
+      ClauseCitation("Clause_SchedS_Line4_CaDenominator", [CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__part_ii_figure_your_other_state_tax_credit__b03]),
+      ClauseCitation("Clause_SchedS_Line6_CaTaxProportion", [
+        CaSourceIds.CA_RTC_s18001__a_3,
+        CaSourceIds.CA_RTC_s18002__a_4,
+        CaSourceIds.CORPUS_ca_540_sched_s_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_SchedS_Line11_OtherTaxProportion", [
+        CaSourceIds.CA_RTC_s18002__a_3,
+        CaSourceIds.CORPUS_ca_540_sched_s_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__part_ii_figure_your_other_state_tax_credit__b02
+      ]),
+      ClauseCitation("Clause_Inst_B_JointOtherSeparateCaCredit", [CaSourceIds.CORPUS_ca_540_sched_s_inst_2025__b_application_of_the_credit__b01]),
+      ClauseCitation("Clause_18001_a4_AmtOffsetAllowed", [CaSourceIds.CA_RTC_s18001__a_4, CaSourceIds.CA_RTC_s18002__a_5])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_18001_OtherStateTaxCredit",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s18001, CaSourceIds.SEC_CA_RTC_s18002],
+      clauseCitations := ClauseCitations(),
+      outOfScope := []
+    )
+  }
 }

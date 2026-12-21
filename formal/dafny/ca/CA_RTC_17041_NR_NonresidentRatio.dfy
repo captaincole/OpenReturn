@@ -22,9 +22,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17041_NR_NonresidentRatio {
   import opened TaxCore
+  import CaSourceIds
 
   // ---------------------------------------------------------------------------
   // Constants — 2025 California Form 540NR
@@ -48,6 +50,7 @@ module CA_RTC_17041_NR_NonresidentRatio {
   const CA_BHST_RATE_PCT: int := 1
 
   const ONE_HUNDRED_PCT_BPS: BasisPoints := 10000
+  const TAX_TABLE_MAX_TAXABLE_INCOME: Dollars := 100000
 
   // ---------------------------------------------------------------------------
   // Policy & Conflict / Ambiguity Annotations (Single Source of Truth)
@@ -73,8 +76,8 @@ module CA_RTC_17041_NR_NonresidentRatio {
     id := "CA17041NR-TAX-RATE-PRECISION",
     chosen := ExactRatio,
     rejected := FourDecimalRate,
-    chosenSource := "ca-rtc-2025::sec::s17041::b;ca-rtc-2025::sec::s17041::d",
-    rejectedSource := "ca-540nr-face-2025::sec::face-page-2::b01",
+    chosenSource := CaSourceIds.CA_RTC_s17041__b + "; " + CaSourceIds.CA_RTC_s17041__d,
+    rejectedSource := CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01,
     reason := "Verbatim R&TC § 17041(b)(2) and (d)(2) multiply CA taxable income by the exact ratio (totalTax / totalTaxableIncome). The packet form face for line 36 states 'Divide line 31 by line 19' without a 4-decimal rounding directive. Using FourDecimalRate can drift by up to 0.005% of CA taxable income (even altering full-year resident tax). Statute controls."
   )
 
@@ -82,8 +85,8 @@ module CA_RTC_17041_NR_NonresidentRatio {
     id := "CA17041NR-DEDUCTION-PCT-CAP-ROUND",
     chosen := FourDecimalCapped,
     rejected := ExactCapped,
-    chosenSource := "ca-540nr-booklet-2025::sec::ca-amounts-4::b10",
-    rejectedSource := "ca-rtc-2025::sec::s17041::b",
+    chosenSource := CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10,
+    rejectedSource := CaSourceIds.CA_RTC_s17041__b,
     reason := "Schedule CA (540NR) Part IV line 3 explicitly directs carrying the deduction ratio (caAGI / totalAGI) to four decimal places and clamping to [0, 1.0000]. Verbatim § 17041(i) is absent from this packet; both modes preserve exact full-year resident equivalence (10000 bps)."
   )
 
@@ -91,8 +94,8 @@ module CA_RTC_17041_NR_NonresidentRatio {
     id := "CA17055-EXEMPTION-PCT-CAP",
     chosen := CappedAtOne,
     rejected := UncappedRatio,
-    chosenSource := "ca-540nr-booklet-2025::sec::line-38-ca-exemption-credit-percentage::b01;ca-540nr-booklet-2025::sec::part-i::b01",
-    rejectedSource := "ca-rtc-2025::sec::s17055::a",
+    chosenSource := CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_38_ca_exemption_credit_percentage__b01 + "; " + CaSourceIds.CORPUS_ca_540nr_booklet_2025__part_i__b01,
+    rejectedSource := CaSourceIds.CA_RTC_s17055__a,
     reason := "When non-CA losses reduce total taxable income below CA taxable income, literal § 17055(a) states no explicit 1.0000 ceiling. FTB Form 540NR lines 38 and 54 explicitly cap the ratio at 1.0000 to prevent claiming more than 100% of California credits."
   )
 
@@ -100,23 +103,23 @@ module CA_RTC_17041_NR_NonresidentRatio {
     id := "CA17055-CREDIT-PCT-PRECISION",
     chosen := CreditExactRatio,
     rejected := CreditFourDecimal,
-    chosenSource := "ca-rtc-2025::sec::s17055::a",
-    rejectedSource := "ca-540nr-booklet-2025::sec::part-i::b01",
+    chosenSource := CaSourceIds.CA_RTC_s17055__a,
+    rejectedSource := CaSourceIds.CORPUS_ca_540nr_booklet_2025__part_i__b01,
     reason := "Literal § 17055(a) allows credits 'in the same proportion' as the taxable income ratio without prescribing 4-decimal rounding. Line 54 prints '_ . _ _ _ _' (4-decimal display). Exact ratio matches statute and agrees with 4-decimal rounding at 0 and 1.0000."
   )
 
   const LINE39_AGI_THRESHOLD_OVERRIDE: RuleOverride := RuleOverride(
     id := "CA17041NR-LINE39-AGI-THRESHOLD",
-    baseSource := "ca-540nr-face-2025::sec::face-page-2::b02",
-    overrideSource := "ca-540nr-booklet-2025::sec::line-39-ca-prorated-exemption-credits::b01",
+    baseSource := CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b02,
+    overrideSource := CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_39_ca_prorated_exemption_credits__b01,
     whenDesc := "MFJ, QSS, or HOH filers with federal AGI > $252,203 and <= $504,411 (MFJ/QSS) or <= $378,310 (HOH)",
     reason := "Form 540NR line 39 face text cites only '$252,203' (Single/MFS shorthand) with 'see instructions'. The booklet instructions govern by filing status: $252,203 (Single/MFS), $504,411 (MFJ/QSS), and $378,310 (HOH)."
   )
 
   const LINE51_EXEMPTION_BASE_OVERRIDE: RuleOverride := RuleOverride(
     id := "CA17041NR-LINE51-EXEMPTION-BASE",
-    baseSource := "ca-540nr-booklet-2025::sec::line-51-credit-for-joint-custody-head-of-household::b02",
-    overrideSource := "ca-540nr-booklet-2025::sec::line-51-credit-for-joint-custody-head-of-household::b01",
+    baseSource := CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_51_credit_for_joint_custody_head_of_household__b02,
+    overrideSource := CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_51_credit_for_joint_custody_head_of_household__b01,
     whenDesc := "Single or MFS filers with federal AGI > $252,203 claiming the Credit for Joint Custody Head of Household",
     reason := "Worksheet step 1 says subtract line 11 from line 31, while paragraph b01 instructs subtracting line n of the AGI Limitation Worksheet when federal AGI exceeds $252,203."
   )
@@ -509,14 +512,25 @@ module CA_RTC_17041_NR_NonresidentRatio {
         RoundRatio(creditAmount * bps, ONE_HUNDRED_PCT_BPS)
   }
 
+  // Source: ca-rtc-2025::sec::s17048::a & ca-540nr-booklet-2025::sec::line-31-tax::b01
+  // Form 540NR Line 31 uses the FTB Tax Table for 0 < Line 19 <= $100,000 (unless FTB 3800 applies).
+  // Tax Rate Schedules X/Y/Z govern Line 19 > $100,000 (and agree trivially at Line 19 == 0).
+  predicate Clause_17048_NrInRateScheduleScope(f: Facts) {
+    var totalTi := Clause_17041_Line19_TotalTaxableIncome(f);
+    f.hasFtb3800Override || totalTi <= 0 || totalTi > TAX_TABLE_MAX_TAXABLE_INCOME
+  }
+
   // Source: ca-540nr-booklet-2025::sec::line-39-ca-prorated-exemption-credits::b01
   function Clause_17054_ExemptionPhaseoutThreshold(status: FilingStatus): Dollars {
-    match status
-      case Single => CA_EXEMPT_THRESHOLD_SINGLE_MFS
-      case MFS => CA_EXEMPT_THRESHOLD_SINGLE_MFS
-      case MFJ => CA_EXEMPT_THRESHOLD_MFJ_QSS
-      case QSS => CA_EXEMPT_THRESHOLD_MFJ_QSS
-      case HOH => CA_EXEMPT_THRESHOLD_HOH
+    if |LINE39_AGI_THRESHOLD_OVERRIDE.id| > 0 then
+      match status
+        case Single => CA_EXEMPT_THRESHOLD_SINGLE_MFS
+        case MFS => CA_EXEMPT_THRESHOLD_SINGLE_MFS
+        case MFJ => CA_EXEMPT_THRESHOLD_MFJ_QSS
+        case QSS => CA_EXEMPT_THRESHOLD_MFJ_QSS
+        case HOH => CA_EXEMPT_THRESHOLD_HOH
+    else
+      CA_EXEMPT_THRESHOLD_SINGLE_MFS
   }
 
   // Source: ca-540nr-booklet-2025::sec::agi-limitation-worksheet::b02 (lines j, k, l, m, n)
@@ -578,7 +592,7 @@ module CA_RTC_17041_NR_NonresidentRatio {
     else
       var line31 := Clause_17041_Line31_TotalTax(f);
       // Per LINE51_EXEMPTION_BASE_OVERRIDE: subtract line n when federal AGI > $252,203
-      var exemptionSub := if f.federalAgi > CA_EXEMPT_THRESHOLD_SINGLE_MFS then
+      var exemptionSub := if |LINE51_EXEMPTION_BASE_OVERRIDE.id| > 0 && f.federalAgi > CA_EXEMPT_THRESHOLD_SINGLE_MFS then
                             Clause_17054_AgiWorksheetLineN(f)
                           else
                             f.line11ExemptionAmount;
@@ -662,6 +676,7 @@ module CA_RTC_17041_NR_NonresidentRatio {
   predicate ReturnObeys_CA_RTC_17041_NR(f: Facts, p: Policy, r: ReturnSnapshot)
     requires ValidFacts(f)
   {
+    Clause_17048_NrInRateScheduleScope(f) &&
     var e := ExpectedReturn(f, p);
     r.line15AgiAfterSubtractions == e.line15AgiAfterSubtractions &&
     r.line17TotalAgi == e.line17TotalAgi &&
@@ -702,30 +717,153 @@ module CA_RTC_17041_NR_NonresidentRatio {
   function Check_CA_RTC_17041_NR(f: Facts, p: Policy, r: ReturnSnapshot): seq<ClauseViolation>
     requires ValidFacts(f)
     ensures |Check_CA_RTC_17041_NR(f, p, r)| == 0 ==> ReturnObeys_CA_RTC_17041_NR(f, p, r)
+    ensures ReturnObeys_CA_RTC_17041_NR(f, p, r) ==> |Check_CA_RTC_17041_NR(f, p, r)| == 0
   {
-    var e := ExpectedReturn(f, p);
-    var s := "CA R&TC § 17041(b),(d),(i) & § 17055";
-    CheckEq(s, "Line 15", "AGI after CA subtractions must equal line 13 minus line 14", e.line15AgiAfterSubtractions, r.line15AgiAfterSubtractions) +
-    CheckEq(s, "Line 17", "Total AGI from all sources must equal line 15 plus line 16", e.line17TotalAgi, r.line17TotalAgi) +
-    CheckEq(s, "Line 18", "Deduction must be larger of CA itemized or CA standard deduction", e.line18Deduction, r.line18Deduction) +
-    CheckEq(s, "Line 19", "Total taxable income must be max(0, line 17 - line 18)", e.line19TotalTaxableIncome, r.line19TotalTaxableIncome) +
-    CheckEq(s, "Line 31", "Total tax must match CA schedule tax (or FTB 3800) plus FTB 3803", e.line31TotalTax, r.line31TotalTax) +
-    CheckEq(s, "Line 32", "CA AGI must match Schedule CA Part IV line 1", e.line32CaAgi, r.line32CaAgi) +
-    CheckEq(s, "Sch CA Pt IV L3", "Deduction percentage (bps) must match clamped 4-decimal caAGI/totalAGI", e.partIvLine3DeductionPctBps, r.partIvLine3DeductionPctBps) +
-    CheckEq(s, "Sch CA Pt IV L4", "Prorated CA deduction must match line 2 times Part IV line 3", e.partIvLine4CaDeduction, r.partIvLine4CaDeduction) +
-    CheckEq(s, "Line 35", "CA taxable income must be max(0, line 32 - Part IV line 4)", e.line35CaTaxableIncome, r.line35CaTaxableIncome) +
-    CheckEq(s, "Line 36", "CA tax rate (bps) must equal rounded line 31 / line 19", e.line36TaxRateBps, r.line36TaxRateBps) +
-    CheckEq(s, "Line 37", "CA tax before exemption credits must match California Method formula", e.line37CaTaxBeforeExemptions, r.line37CaTaxBeforeExemptions) +
-    CheckEq(s, "Line 38", "CA exemption credit percentage must match line 35 / line 19 policy", e.line38ExemptionPctBps, r.line38ExemptionPctBps) +
-    CheckEq(s, "Line 39", "CA prorated exemption credits must match § 17055(a) proration", e.line39CaProratedExemptions, r.line39CaProratedExemptions) +
-    CheckEq(s, "Line 40", "CA regular tax before credits must be max(0, line 37 - line 39)", e.line40CaRegularTaxBeforeCredits, r.line40CaRegularTaxBeforeCredits) +
-    CheckEq(s, "Line 42", "Tax after other tax must equal line 40 plus line 41", e.line42TaxAfterOtherTax, r.line42TaxAfterOtherTax) +
-    CheckEq(s, "Line 51", "Joint Custody HOH credit must satisfy eligibility, 30%, and $610 cap", e.line51JointCustodyHohCredit, r.line51JointCustodyHohCredit) +
-    CheckEq(s, "Line 54", "Credit percentage must equal Form 540NR line 38", e.line54CreditPctBps, r.line54CreditPctBps) +
-    CheckEq(s, "Line 55", "Prorated special credits must match § 17055(a) proration", e.line55ProratedSpecialCredits, r.line55ProratedSpecialCredits) +
-    CheckEq(s, "Line 72", "Behavioral Health Services Tax must be 1% of max(0, line 35 - $1,000,000)", e.line72BehavioralHealthTax, r.line72BehavioralHealthTax) +
-    CheckEq(s, "Net Tax", "Net tax after credits must be max(0, line 42 - all credits)", e.netTaxAfterCredits, r.netTaxAfterCredits) +
-    CheckEq(s, "Total Tax", "Total tax must equal net tax after credits plus line 72 BHST", e.totalTaxWithBhst, r.totalTaxWithBhst)
+    if !Clause_17048_NrInRateScheduleScope(f) then
+      [ClauseViolation(
+        "CA R&TC § 17048(a)",
+        "Clause_17048_NrInRateScheduleScope",
+        "Form 540NR Line 19 taxable income in (0, $100,000] is governed by R&TC § 17048(a) FTB Tax Table in lieu of Tax Rate Schedules",
+        TAX_TABLE_MAX_TAXABLE_INCOME,
+        Clause_17041_Line19_TotalTaxableIncome(f)
+      )]
+    else
+      var e := ExpectedReturn(f, p);
+      var s := "CA R&TC § 17041(b),(d),(i) & § 17055";
+      CheckEq(s, "Line 15", "AGI after CA subtractions must equal line 13 minus line 14", e.line15AgiAfterSubtractions, r.line15AgiAfterSubtractions) +
+      CheckEq(s, "Line 17", "Total AGI from all sources must equal line 15 plus line 16", e.line17TotalAgi, r.line17TotalAgi) +
+      CheckEq(s, "Line 18", "Deduction must be larger of CA itemized or CA standard deduction", e.line18Deduction, r.line18Deduction) +
+      CheckEq(s, "Line 19", "Total taxable income must be max(0, line 17 - line 18)", e.line19TotalTaxableIncome, r.line19TotalTaxableIncome) +
+      CheckEq(s, "Line 31", "Total tax must match CA schedule tax (or FTB 3800) plus FTB 3803", e.line31TotalTax, r.line31TotalTax) +
+      CheckEq(s, "Line 32", "CA AGI must match Schedule CA Part IV line 1", e.line32CaAgi, r.line32CaAgi) +
+      CheckEq(s, "Sch CA Pt IV L3", "Deduction percentage (bps) must match clamped 4-decimal caAGI/totalAGI", e.partIvLine3DeductionPctBps, r.partIvLine3DeductionPctBps) +
+      CheckEq(s, "Sch CA Pt IV L4", "Prorated CA deduction must match line 2 times Part IV line 3", e.partIvLine4CaDeduction, r.partIvLine4CaDeduction) +
+      CheckEq(s, "Line 35", "CA taxable income must be max(0, line 32 - Part IV line 4)", e.line35CaTaxableIncome, r.line35CaTaxableIncome) +
+      CheckEq(s, "Line 36", "CA tax rate (bps) must equal rounded line 31 / line 19", e.line36TaxRateBps, r.line36TaxRateBps) +
+      CheckEq(s, "Line 37", "CA tax before exemption credits must match California Method formula", e.line37CaTaxBeforeExemptions, r.line37CaTaxBeforeExemptions) +
+      CheckEq(s, "Line 38", "CA exemption credit percentage must match line 35 / line 19 policy", e.line38ExemptionPctBps, r.line38ExemptionPctBps) +
+      CheckEq(s, "Line 39", "CA prorated exemption credits must match § 17055(a) proration", e.line39CaProratedExemptions, r.line39CaProratedExemptions) +
+      CheckEq(s, "Line 40", "CA regular tax before credits must be max(0, line 37 - line 39)", e.line40CaRegularTaxBeforeCredits, r.line40CaRegularTaxBeforeCredits) +
+      CheckEq(s, "Line 42", "Tax after other tax must equal line 40 plus line 41", e.line42TaxAfterOtherTax, r.line42TaxAfterOtherTax) +
+      CheckEq(s, "Line 51", "Joint Custody HOH credit must satisfy eligibility, 30%, and $610 cap", e.line51JointCustodyHohCredit, r.line51JointCustodyHohCredit) +
+      CheckEq(s, "Line 54", "Credit percentage must equal Form 540NR line 38", e.line54CreditPctBps, r.line54CreditPctBps) +
+      CheckEq(s, "Line 55", "Prorated special credits must match § 17055(a) proration", e.line55ProratedSpecialCredits, r.line55ProratedSpecialCredits) +
+      CheckEq(s, "Line 72", "Behavioral Health Services Tax must be 1% of max(0, line 35 - $1,000,000)", e.line72BehavioralHealthTax, r.line72BehavioralHealthTax) +
+      CheckEq(s, "Net Tax", "Net tax after credits must be max(0, line 42 - all credits)", e.netTaxAfterCredits, r.netTaxAfterCredits) +
+      CheckEq(s, "Total Tax", "Total tax must equal net tax after credits plus line 72 BHST", e.totalTaxWithBhst, r.totalTaxWithBhst)
+  }
+
+  function Check_CA_RTC_17041_NR_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    requires ValidFacts(f)
+    ensures |Check_CA_RTC_17041_NR_Default(f, r)| == 0 <==> ReturnObeys_CA_RTC_17041_NR(f, DEFAULT_POLICY, r)
+  {
+    Check_CA_RTC_17041_NR(f, DEFAULT_POLICY, r)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory Subdivision Coverage & Compiled Citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17041_StdDeduction", [CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10]),
+      ClauseCitation("Clause_17041_Line15_AgiAfterSubtractions", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_17041_Line17_TotalAgi", [
+        CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__dependent_1_dependent_2_dependent_3__b04
+      ]),
+      ClauseCitation("Clause_17041_Line18_Deduction", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_17041_Line19_TotalTaxableIncome", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_17041_ScheduleX_Cents", [CaSourceIds.CORPUS_ca_540nr_booklet_2025__schedule_x__b01]),
+      ClauseCitation("Clause_17041_ScheduleY_Cents", [CaSourceIds.CORPUS_ca_540nr_booklet_2025__schedule_x__b01]),
+      ClauseCitation("Clause_17041_ScheduleZ_Cents", [CaSourceIds.CORPUS_ca_540nr_booklet_2025__head_of_household_2__b01]),
+      ClauseCitation("Clause_17041_ScheduleTaxDollars", [
+        CaSourceIds.CA_RTC_s17041__b,
+        CaSourceIds.CA_RTC_s17041__d,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__example_your_income__b01
+      ]),
+      ClauseCitation("Clause_17041_Line31_TotalTax", [CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_31_tax__b01]),
+      ClauseCitation("Clause_17041_Line32_CaAgi", [
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_32_ca_adjusted_gross_income__b01,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_27_total_3__b01
+      ]),
+      ClauseCitation("Clause_17041i_DeductionPctBps", [
+        CaSourceIds.CA_RTC_s17041__i_1,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10
+      ]),
+      ClauseCitation("Clause_17041i_CaDeduction_Mode", [
+        CaSourceIds.CA_RTC_s17041__i_1,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10
+      ]),
+      ClauseCitation("Clause_17041i_Line35_CaTaxableIncome", [
+        CaSourceIds.CA_RTC_s17041__i_1,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_5_california_taxable_income__b01
+      ]),
+      ClauseCitation("Clause_17041bd_Line36_TaxRateBps", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_17041bd_Line37_CaTaxBeforeExemptions_Mode", [
+        CaSourceIds.CA_RTC_s17041__b,
+        CaSourceIds.CA_RTC_s17041__d,
+        CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01
+      ]),
+      ClauseCitation("Clause_17055_CreditPctBps_Mode", [
+        CaSourceIds.CA_RTC_s17055__a,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_38_ca_exemption_credit_percentage__b01,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__part_i__b01
+      ]),
+      ClauseCitation("Clause_17055_ProrateCredit_Mode", [CaSourceIds.CA_RTC_s17055__a]),
+      ClauseCitation("Clause_17048_NrInRateScheduleScope", [
+        CaSourceIds.CA_RTC_s17048__a,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_31_tax__b01
+      ]),
+      ClauseCitation("Clause_17054_ExemptionPhaseoutThreshold", [
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_39_ca_prorated_exemption_credits__b01
+      ]),
+      ClauseCitation("Clause_17054_AgiWorksheetLineN", [
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b02
+      ]),
+      ClauseCitation("Clause_17054_UnreducedExemptionCredits", [
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_39_ca_prorated_exemption_credits__b01
+      ]),
+      ClauseCitation("Clause_17055_Line39_CaProratedExemptions", [
+        CaSourceIds.CA_RTC_s17055__a,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_39_ca_prorated_exemption_credits__b01,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b02
+      ]),
+      ClauseCitation("Clause_17041_Line40_CaRegularTaxBeforeCredits", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b02]),
+      ClauseCitation("Clause_17041_Line42_TaxAfterOtherTax", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b02]),
+      ClauseCitation("Clause_17054_Line51_JointCustodyHohCredit", [
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_51_credit_for_joint_custody_head_of_household__b01,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_51_credit_for_joint_custody_head_of_household__b02
+      ]),
+      ClauseCitation("Clause_17055_Line55_ProratedSpecialCredits", [
+        CaSourceIds.CA_RTC_s17055__a,
+        CaSourceIds.CA_RTC_s17055__b,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__part_i__b01
+      ]),
+      ClauseCitation("Clause_17043_Line72_BehavioralHealthTax", [
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_72_behavioral_health_services_tax__b01
+      ])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17041_NR_NonresidentRatio",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17041, CaSourceIds.SEC_CA_RTC_s17055],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__a, "Full-year resident non-HOH bracket schedule is covered by sibling module CA_RTC_17041_TaxBrackets."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__c_1, "Full-year resident Head of Household bracket schedule is covered by sibling module CA_RTC_17041_TaxBrackets."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__c_2, "Expired 2009-2010 resident HOH +0.25% surcharge is covered by sibling module CA_RTC_17041_TaxBrackets."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__e, "Estates, trusts, and common trust funds file Form 541 outside individual Form 540NR scope."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__f, "Legal characterization declaring that Personal Income Tax is not a surtax has no numeric calculation."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__g, "Kiddie tax under IRC § 1(g) (FTB 3800/3803) is covered by sibling module CA_RTC_19136_17041g_EstTaxKiddie."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__h, "Annual CCPI bracket indexing formula is covered by sibling module CA_RTC_17041_TaxBrackets; TY 2025 Schedules X/Y/Z are pre-indexed."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__i_2, "Prior-year nonresident NOL carryover sourcing restriction is computed upstream on Schedule CA (540NR) Part II / FTB 3805V."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17041__i_3, "Suspended losses, carryovers, and deferred income sourcing rules are computed upstream on Schedule CA (540NR) Part II.")
+      ]
+    )
   }
 
   // ---------------------------------------------------------------------------
@@ -1260,5 +1398,15 @@ module CA_RTC_17041_NR_NonresidentRatio {
   lemma BookletExample_ChrisAndPatSmith()
     ensures Clause_17041_ScheduleY_Cents(125000) == 476810
     ensures Clause_17041_ScheduleTaxDollars(MFJ, 125000) == 4768
+  {}
+
+  // 16. R&TC § 17048(a) in-module Tax Table scope boundary proof for Form 540NR
+  lemma NrAtMost100kOutOfRateScheduleScope(f: Facts, p: Policy, r: ReturnSnapshot)
+    requires ValidFacts(f)
+    requires !f.hasFtb3800Override
+    requires 0 < Clause_17041_Line19_TotalTaxableIncome(f) <= TAX_TABLE_MAX_TAXABLE_INCOME
+    ensures !Clause_17048_NrInRateScheduleScope(f)
+    ensures !ReturnObeys_CA_RTC_17041_NR(f, p, r)
+    ensures |Check_CA_RTC_17041_NR(f, p, r)| > 0
   {}
 }

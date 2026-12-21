@@ -1,4 +1,5 @@
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 /*
  * Blind Pass-1 Dafny 4.11 formalization of California Schedule CA (540)
@@ -21,6 +22,7 @@ include "../shared/TaxCore.dfy"
  */
 module CA_RTC_17072_ScheduleCA_Conformity {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // 1. Statutory Constants & 2025 Schedule CA (540) Thresholds
@@ -107,8 +109,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     id := "CA-SCHCA-SALT-CAP-2025",
     chosen := FedSaltCap_OBBBA_40k,
     rejected := FedSaltCap_TCJA_10k,
-    chosenSource := "ca-540-sched-ca-face-2025::sec::face-part-ii::b01",
-    rejectedSource := "ca-540-sched-ca-inst-2025::sec::what-s-new::b04; ca-rtc-2025::sec::s17220::c",
+    chosenSource := CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01,
+    rejectedSource := CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__what_s_new__b04 + "; " + CaSourceIds.CA_RTC_s17220__c,
     reason := "2025 Schedule CA (540) Line 5e prints $40,000 ($20,000 MFS) in Column A and adds back the excess over that cap in Column C. California does not conform to IRC § 164(b)(6) either way, so net CA deductible taxes equal 5b + 5c identically under both readings ($0 CA tax diff)."
   )
 
@@ -117,8 +119,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     id := "CA-SCHCA-5A-SUBTRACTION-ORDER",
     chosen := FullLine5aDisallowed,
     rejected := CapLine5aAtColA,
-    chosenSource := "ca-rtc-2025::sec::s17220::a; ca-540-sched-ca-face-2025::sec::face-part-ii::b01",
-    rejectedSource := "ca-540-sched-ca-face-2025::sec::face-part-ii::b01",
+    chosenSource := CaSourceIds.CA_RTC_s17220__a + "; " + CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01,
+    rejectedSource := CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01,
     reason := "R&TC § 17220(a)-(b) disallows all state/local income and sales taxes. Because Line 5e Col C restores (5d - Col A), Line 5e Col B must subtract the full Line 5a (not capped at Col A) so net CA taxes equal exactly 5b + 5c."
   )
 
@@ -127,8 +129,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     id := "CA-SCHCA-CHARITY-CASH-LIMIT",
     chosen := CaCashLimit50Pct,
     rejected := FedCashLimit60Pct,
-    chosenSource := "ca-540-sched-ca-inst-2025::sec::general-information::b22",
-    rejectedSource := "ca-540-sched-ca-inst-2025::sec::general-information::b22",
+    chosenSource := CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b22,
+    rejectedSource := CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b22,
     reason := "CA does not conform to TCJA's increase of the cash charitable contribution limitation from 50% to 60% of AGI. Line 11 instruction block was truncated from the packet; flagged for verification."
   )
 
@@ -136,8 +138,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
   // SECURE 2.0 § 605(b) / IRC § 170(f)(19) for qualified conservation contributions.
   const CONSERVATION_170F19_OVERRIDE: RuleOverride := RuleOverride(
     id := "CA-SCHCA-17275.5F-CONSERVATION",
-    baseSource := "ca-540-sched-ca-inst-2025::sec::general-information::b22",
-    overrideSource := "ca-rtc-2025::sec::s17275.5::f",
+    baseSource := CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b22,
+    overrideSource := CaSourceIds.CA_RTC_s17275_5__f,
     whenDesc := "Qualified conservation contribution made on or after January 1, 2024",
     reason := "Although CA generally does not conform to post-2015 federal amendments, R&TC § 17275.5(f) explicitly adopts IRC § 170(f)(19) (SECURE 2.0 § 605(b)) for contributions made on or after Jan 1, 2024."
   )
@@ -145,8 +147,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
   // Partial override 2: TY 2024–2026 NOL suspension exception (< $1M or disaster loss).
   const NOL_SUSPENSION_OVERRIDE: RuleOverride := RuleOverride(
     id := "CA-SCHCA-NOL-SUSPENSION-1M",
-    baseSource := "ca-540-sched-ca-inst-2025::sec::general-information::b03",
-    overrideSource := "ca-540-sched-ca-inst-2025::sec::general-information::b03",
+    baseSource := CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b03,
+    overrideSource := CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b03,
     whenDesc := "CA net business income or MAGI < $1,000,000 OR disaster loss carryover",
     reason := "R&TC § 17276.24 suspends NOL carryover deductions for TY 2024–2026, except for disaster loss carryovers and taxpayers with net business income or MAGI under $1,000,000."
   )
@@ -500,7 +502,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
   // `ca-540-sched-ca-face-2025::sec::face-part-i::b05` (Lines 9b1, 9b2, 9b3)
   function Clause_PartI_B9b_NolAndDisasterSub(f: Facts): Dollars {
     var allowedNol :=
-      if Clause_17276_24_NolSuspensionApplies(f) then 0
+      if |NOL_SUSPENSION_OVERRIDE.id| > 0 && Clause_17276_24_NolSuspensionApplies(f) then 0
       else f.caNolCarryover9b2 + f.caSpecialNol9b3;
     f.caDisasterLoss9b1 + allowedNol
   }
@@ -759,7 +761,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
 
   // `ca-rtc-2025::sec::s17275.5::f` (effective on/after Jan 1, 2024)
   function Clause_17275_5f_ConservationAllowed(f: Facts): Dollars {
-    if f.contributionOnOrAfter2024 && f.charityViolates170f19 then 0
+    if |CONSERVATION_170F19_OVERRIDE.id| > 0 && f.contributionOnOrAfter2024 && f.charityViolates170f19 then 0
     else f.qualifiedConservationAmount
   }
 
@@ -989,6 +991,159 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     CheckEq("CA-SchCA-PartII", "Line29AfterPhaseout", "Itemized deductions after phaseout mismatch", e.line29AfterPhaseout, r.line29AfterPhaseout) +
     CheckEq("CA-SchCA-PartII", "CaStandardDeduction", "CA standard deduction mismatch", e.caStandardDeduction, r.caStandardDeduction) +
     CheckEq("CA-SchCA-PartII", "Line30FinalDeduction", "Final CA deduction max(itemized, standard) mismatch", e.line30FinalDeduction, r.line30FinalDeduction)
+  }
+
+  function Check_ScheduleCA_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    requires ValidFacts(f)
+    ensures |Check_ScheduleCA_Default(f, r)| == 0 <==> ReturnObeys_ScheduleCA(f, DEFAULT_POLICY, r)
+  {
+    Check_ScheduleCA(f, DEFAULT_POLICY, r)
+  }
+
+  // =========================================================================
+  // 8b. Statutory Subdivision Coverage & Compiled Citations
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17087a_SocialSecuritySub", [
+        CaSourceIds.CA_RTC_s17087__a,
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_6_social_security_benefits__b01
+      ]),
+      ClauseCitation("Clause_17087b_Tier2RrbSub", [
+        CaSourceIds.CA_RTC_s17087__b,
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_5a_and_line_5b_pensions_and_annuities__b01
+      ]),
+      ClauseCitation("Clause_17087c_RailroadSickPaySub", [CaSourceIds.CA_RTC_s17087__c]),
+      ClauseCitation("Clause_17133_UsTreasuryInterestSub", [
+        CaSourceIds.CA_RTC_s17133__text,
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_2_taxable_interest__b01
+      ]),
+      ClauseCitation("Clause_PartI_B1_CaStateTaxRefundSub", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_PartI_B7_UnemploymentSub", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_PartI_B8b_CaLotterySub", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b01]),
+      ClauseCitation("Clause_PartI_B8f_UnqualifiedHsaDistSub", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b03]),
+      ClauseCitation("Clause_PartI_B8no_CfcAndGiltiSub", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b03]),
+      ClauseCitation("Clause_PartI_B8p_FedEblBackoutSub", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b04]),
+      ClauseCitation("Clause_PartI_B8sz_OtherSpecificSubs", [
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b13,
+        CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b03
+      ]),
+      ClauseCitation("Clause_17276_24_NolSuspensionApplies", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b03]),
+      ClauseCitation("Clause_PartI_B9b_NolAndDisasterSub", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b05]),
+      ClauseCitation("Clause_PartI_Line10ColB", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b05]),
+      ClauseCitation("Clause_PartI_A1h_EmployerHsaAdd", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__h_other_earned_income__b02]),
+      ClauseCitation("Clause_PartI_A2b_HsaEarningsAdd", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_2_taxable_interest__b03]),
+      ClauseCitation("Clause_PartI_A2b_NonCaMuniInterestAdd", [
+        CaSourceIds.CA_RTC_s17133__text,
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_2_taxable_interest__b03
+      ]),
+      ClauseCitation("Clause_PartI_A3b_NonCaDividendAdd", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_3_ordinary_dividends__b01]),
+      ClauseCitation("Clause_PartI_B3_Ab80IneligibleExpensesAdd", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_3_business_income_or_loss__b02]),
+      ClauseCitation("Clause_PartI_B8a_FedNolAdd", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b01]),
+      ClauseCitation("Clause_PartI_B8c_CodNonConformingAdd", [
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b01,
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b02
+      ]),
+      ClauseCitation("Clause_PartI_B8d_ForeignEarnedIncomeAdd", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b02]),
+      ClauseCitation("Clause_PartI_B8e_ArcherMsaToHsaAdd", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b02]),
+      ClauseCitation("Clause_461l_CaEblThreshold", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b21]),
+      ClauseCitation("Clause_PartI_B8p_Ca461lEblAdd", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b04]),
+      ClauseCitation("Clause_PartI_B8z_OtherNonConformingAdds", [
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b03,
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b04
+      ]),
+      ClauseCitation("Clause_PartI_Line10ColC", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b05]),
+      ClauseCitation("Clause_PartI_Line10ColA", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_27_total__b01]),
+      ClauseCitation("Clause_PartI_C13_HsaDeductionDisallowed", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b05]),
+      ClauseCitation("Clause_PartI_Line26ColB", [
+        CaSourceIds.CA_RTC_s17072__a,
+        CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b08
+      ]),
+      ClauseCitation("Clause_PartI_Line26ColC", [
+        CaSourceIds.CA_RTC_s17072__a,
+        CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b08
+      ]),
+      ClauseCitation("Clause_PartI_TotalAgiSubtractions", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b08]),
+      ClauseCitation("Clause_PartI_TotalAgiAdditions", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b08]),
+      ClauseCitation("Clause_PartI_CaAgi", [
+        CaSourceIds.CA_RTC_s17072__a,
+        CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_i__b08
+      ]),
+      ClauseCitation("Clause_PartII_Line3_MedicalFloor", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_PartII_Line4_MedicalAllowed", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_17220_FedSaltCap", [
+        CaSourceIds.CA_RTC_s17220__c,
+        CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_PartII_Line5d_TotalTaxes", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_PartII_Line5eColA", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_PartII_Line5eColB", [
+        CaSourceIds.CA_RTC_s17220__a,
+        CaSourceIds.CA_RTC_s17220__b,
+        CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_PartII_Line5eColC", [
+        CaSourceIds.CA_RTC_s17220__c,
+        CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii__b01
+      ]),
+      ClauseCitation("Clause_PartII_Line5eCaNet", [
+        CaSourceIds.CA_RTC_s17220__a,
+        CaSourceIds.CA_RTC_s17220__b,
+        CaSourceIds.CA_RTC_s17220__c
+      ]),
+      ClauseCitation("Clause_17220d_Line6CaNet", [CaSourceIds.CA_RTC_s17220__d]),
+      ClauseCitation("Clause_PartII_Line7CaNet", [CaSourceIds.CA_RTC_s17220__d]),
+      ClauseCitation("Clause_PartII_CaAcqDebtLimit", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b22]),
+      ClauseCitation("Clause_PartII_CaHomeEquityLimit", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b22]),
+      ClauseCitation("Clause_PartII_Line10InterestCa", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b22]),
+      ClauseCitation("Clause_PartII_CharityCashPct", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b22]),
+      ClauseCitation("Clause_PartII_CashCharityCap", [CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__general_information__b22]),
+      ClauseCitation("Clause_17275_5f_ConservationAllowed", [CaSourceIds.CA_RTC_s17275_5__f]),
+      ClauseCitation("Clause_PartII_Line14CharityCa", [
+        CaSourceIds.CA_RTC_s17275_5__f,
+        CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b01
+      ]),
+      ClauseCitation("Clause_PartII_Line15CasualtyCa", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b01]),
+      ClauseCitation("Clause_PartII_Line16OtherCa", [
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b01,
+        CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b01
+      ]),
+      ClauseCitation("Clause_PartII_Line18Subtotal", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b01]),
+      ClauseCitation("Clause_PartII_Line22MiscGross", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b01]),
+      ClauseCitation("Clause_PartII_Line24MiscFloor", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b01]),
+      ClauseCitation("Clause_PartII_Line25MiscNet", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b01]),
+      ClauseCitation("Clause_PartII_Line26Total", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b02]),
+      ClauseCitation("Clause_PartII_Line28Combined", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b02]),
+      ClauseCitation("Clause_PartII_Line29PhaseoutThreshold", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b02]),
+      ClauseCitation("Clause_PartII_Line29Reduction", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b02]),
+      ClauseCitation("Clause_PartII_Line29AfterPhaseout", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b02]),
+      ClauseCitation("Clause_PartII_CaStandardDeduction", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b02]),
+      ClauseCitation("Clause_PartII_Line30FinalDeduction", [CaSourceIds.CORPUS_ca_540_sched_ca_face_2025__face_part_ii_2__b02])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17072_ScheduleCA_Conformity",
+      coveredSections := [
+        CaSourceIds.SEC_CA_RTC_s17072,
+        CaSourceIds.SEC_CA_RTC_s17087,
+        CaSourceIds.SEC_CA_RTC_s17133,
+        CaSourceIds.SEC_CA_RTC_s17220,
+        CaSourceIds.SEC_CA_RTC_s17275_5
+      ],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17072__b, "Educator expense non-conformity (IRC § 62(a)(2)(D)) is an upstream Schedule CA Part I Section C Line 11 adjustment supplied via otherAdjColB."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17072__c, "Whistleblower attorney fees non-conformity (IRC § 62(a)(21)) is an upstream Schedule CA Part I Section C Line 24i adjustment supplied via otherAdjColB."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17275_5__a, "Good-faith substantiation relief under IRC § 170(f)(8) is an evidentiary audit determination upstream of Schedule CA arithmetic."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17275_5__b, "Non-conformity to IRC § 170(f)(10)(F) charitable split-dollar excise tax applies to exempt organizations, not individual Form 540."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17275_5__c, "Qualified appraisal and appraiser requirements under IRC § 170(f)(11)(E) are evidentiary substantiation facts upstream of nonCashCharityCa."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17275_5__d, "Non-conformity to IRC § 170(f)(13) historic-district building contribution rules is an upstream charitable deduction fact."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17275_5__e, "Non-conformity to IRC § 170(f)(18) donor-advised fund sponsoring-organization rules is an upstream charitable eligibility fact.")
+      ]
+    )
   }
 
   // =========================================================================

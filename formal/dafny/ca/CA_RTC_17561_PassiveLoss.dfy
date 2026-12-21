@@ -19,9 +19,11 @@
  */
 
 include "../shared/TaxCore.dfy"
+include "CaSourceIds.dfy"
 
 module CA_RTC_17561_PassiveLoss {
   import opened TaxCore
+  import CaSourceIds
 
   // =========================================================================
   // 1. Statutory Constants (TY 2025 — unindexed under IRC § 469 / R&TC § 17561)
@@ -200,8 +202,8 @@ module CA_RTC_17561_PassiveLoss {
     "CA3801-MFS-CAP",
     Cap12500Irc469i5,
     Cap25000LiteralForm3801,
-    "ca-3801cr-face-2025::sec::face-part-ii::b01 (Line 12: $12,500 if MFS lived apart; IRC § 469(i)(5))",
-    "ca-3801-face-2025::sec::face-part-ii::b01 (Line 8 omits MFS-apart $12,500 cap parenthetical)",
+    CaSourceIds.CORPUS_ca_3801cr_face_2025__face_part_ii__b01,
+    CaSourceIds.CORPUS_ca_3801_face_2025__face_part_ii__b01,
     "Form 3801 Line 8 prints only '$25,000' without the MFS-living-apart '$12,500' cap, while Form 3801-CR Line 12 and conformed federal IRC § 469(i)(5) cap MFS living apart at $12,500 (half of $25,000, matching the halved $75,000 ceiling on Line 5)."
   )
 
@@ -209,8 +211,8 @@ module CA_RTC_17561_PassiveLoss {
     "CA3801-SCORP-ALLOWANCE",
     AllowSCorp25k,
     DenySCorp25k,
-    "ca-3801-inst-2025::sec::s-corporations::b01",
-    "ca-3801-inst-2025::sec::s-corporations::b01 (cross-ref to IRC § 469(i) natural-person rule)",
+    CaSourceIds.CORPUS_ca_3801_inst_2025__s_corporations__b01,
+    CaSourceIds.CORPUS_ca_3801_inst_2025__s_corporations__b01,
     "FTB 3801 S-Corp instructions explicitly state PAL rules apply 'as if the S corporation were an individual... except for the $25,000 special allowance for losses from active participation in rental real estate activities'; cross-referenced IRC § 469(i) applies to natural persons. Following verbatim CA instruction text pending CPA review."
   )
 
@@ -218,15 +220,15 @@ module CA_RTC_17561_PassiveLoss {
     "CA3801-LINE11-CAP",
     ActualDeductibleCapped,
     LiteralLine9Plus10,
-    "ca-3801-inst-2025::sec::part-i::b01 (when line 3 shows income, all losses are allowed)",
-    "ca-3801-face-2025::sec::face-part-iii::b01 (Line 11 literal sum: line 9 + line 10)",
+    CaSourceIds.CORPUS_ca_3801_inst_2025__part_i__b01,
+    CaSourceIds.CORPUS_ca_3801_face_2025__face_part_iii__b01,
     "When net passive income is non-negative (line 3 >= 0), Form 3801 Line 11 (line 9 + line 10) exceeds total passive losses. Deductible loss is capped at total passive losses so allowed + suspended == totalGrossPassiveLoss."
   )
 
   const LIHC_17561_D_OVERRIDE: RuleOverride := RuleOverride(
     "CA3801CR-LIHC-17561D",
-    "ca-3801cr-face-2025::sec::face-part-ii::b01 (IRC § 469(i)(2) $25,000 dollar cap)",
-    "ca-rtc-2025::sec::s17561::d",
+    CaSourceIds.CORPUS_ca_3801cr_face_2025__face_part_ii__b01,
+    CaSourceIds.CA_RTC_s17561__d,
     "taxYear >= 2020 && creditKind == LowIncomeHousing17058",
     "R&TC § 17561(d)(1)-(2) provides that for taxable years beginning on or after Jan 1, 2020, the $25,000 dollar limitation of IRC § 469(i)(2) does not apply to the CA low-income housing credit under § 17058. Form 3801-CR keeps LIHC on Lines 2c/3c separate from Line 1c without citing this statutory exemption on its face."
   )
@@ -349,7 +351,7 @@ module CA_RTC_17561_PassiveLoss {
 
   // Block: ca-rtc-2025::sec::s17561::f
   predicate Clause_17561_f_IsNonPtpPassiveFor3801(a: Activity) {
-    !a.isPubliclyTradedPartnership && Clause_17561_a_ActivityIsPassiveForCA(a)
+    !Clause_17561_f_IsPtpActivity(a) && Clause_17561_a_ActivityIsPassiveForCA(a)
   }
 
   // --- Part-Year Resident Non-CA Source Activity Proration ---
@@ -365,12 +367,12 @@ module CA_RTC_17561_PassiveLoss {
 
   // Block: ca-3801-face-2025::sec::face-part-iv::b01
   predicate IsPartIVActivity(a: Activity) {
-    !a.isPubliclyTradedPartnership && a.caKind == RentalRealEstateActive
+    Clause_17561_f_IsNonPtpPassiveFor3801(a) && a.caKind == RentalRealEstateActive
   }
 
   // Block: ca-3801-face-2025::sec::face-part-v::b01
   predicate IsPartVActivity(a: Activity) {
-    !a.isPubliclyTradedPartnership &&
+    Clause_17561_f_IsNonPtpPassiveFor3801(a) &&
     (a.caKind == RentalRealEstateNonActive || a.caKind == OtherPassive)
   }
 
@@ -896,7 +898,10 @@ module CA_RTC_17561_PassiveLoss {
     // 5. S-Corporation Form 100S lines 7 & 12
     r.form100S_line7_add == exp100sL7 &&
     r.form100S_line12_sub == exp100sL12 &&
-    // 6. Form 3801-CR passive activity credits
+    // 6. Form 3801-CR passive activity credits & R&TC § 17561(b)/(d) LIHC exemption gate
+    ((cr2c + cr3c == 0) ||
+      (Clause_17561_b_IsQualifyingCaPassiveCredit(LowIncomeHousing17058) &&
+       Clause_17561_d_LihcExemptFromDollarCap(f.taxYear, LowIncomeHousing17058))) &&
     r.form3801CR.line1c == cr1c &&
     r.form3801CR.line2c == cr2c &&
     r.form3801CR.line3c == cr3c &&
@@ -1059,6 +1064,11 @@ module CA_RTC_17561_PassiveLoss {
     CheckEq("CA FTB 3801", "schedCA::colC_tieout", "Total post-PAL CA income/loss across Sch C/E/F must reconcile", expectedTotalCaPostPal, r.schedC.colC_CaPostPal + r.schedE.colC_CaPostPal + r.schedF.colC_CaPostPal) +
     CheckEq("CA Form 100S", "line7", "S-Corp Form 100S line 7 addition mismatch", exp100sL7, r.form100S_line7_add) +
     CheckEq("CA Form 100S", "line12", "S-Corp Form 100S line 12 subtraction mismatch", exp100sL12, r.form100S_line12_sub) +
+    CheckCond("CA RTC § 17561(b)/(d)", CaSourceIds.CA_RTC_s17561__d + ";" + LIHC_17561_D_OVERRIDE.id,
+      "LIHC § 17058 exemption from $25,000 cap requires TY 2020+ and qualifying CA passive credit",
+      (cr2c + cr3c == 0) ||
+        (Clause_17561_b_IsQualifyingCaPassiveCredit(LowIncomeHousing17058) &&
+         Clause_17561_d_LihcExemptFromDollarCap(f.taxYear, LowIncomeHousing17058))) +
     CheckEq("CA FTB 3801-CR", "line1c", "3801-CR line 1c mismatch", cr1c, r.form3801CR.line1c) +
     CheckEq("CA FTB 3801-CR", "line2c", "3801-CR line 2c mismatch", cr2c, r.form3801CR.line2c) +
     CheckEq("CA FTB 3801-CR", "line3c", "3801-CR line 3c mismatch", cr3c, r.form3801CR.line3c) +
@@ -1076,6 +1086,36 @@ module CA_RTC_17561_PassiveLoss {
     CheckEq("CA FTB 3801-CR", "line17", "3801-CR line 17 form sum mismatch", cr17, r.form3801CR.line17_formSum) +
     CheckEq("CA FTB 3801-CR", "actualCreditsAllowed", "3801-CR allowed credits mismatch", crAllowed, r.form3801CR.actualCreditsAllowed) +
     CheckEq("CA FTB 3801-CR", "suspendedCredits", "3801-CR suspended credits mismatch", crSuspended, r.form3801CR.suspendedCredits)
+  }
+
+  function Check_CA_RTC_17561_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    requires ValidFacts(f)
+    ensures |Check_CA_RTC_17561_Default(f, r)| == 0 ==> ReturnObeys_CA_RTC_17561(f, DEFAULT_POLICY, r)
+  {
+    Check_CA_RTC_17561(f, DEFAULT_POLICY, r)
+  }
+
+  // Part-year / nonresident CA-source non-CA activity proration check
+  // (ca-3801-inst-2025::sec::completing-the-form-the-second-time-part-year-residents::b01)
+  function Check_3801_PartYearProration(
+    f: Facts,
+    nonCaSourceAmount: Dollars,
+    caResidentDays: int,
+    reportedCaPortion: Dollars
+  ): seq<ClauseViolation>
+    requires 0 <= caResidentDays <= DAYS_IN_YEAR_365
+  {
+    var expected := match f.residencyStatus
+      case FullYearResident => nonCaSourceAmount
+      case FullYearNonresident => 0
+      case PartYearResident => Clause_3801_PartYearProration(nonCaSourceAmount, caResidentDays);
+    CheckEq(
+      "CA FTB 3801",
+      CaSourceIds.CORPUS_ca_3801_inst_2025__completing_the_form_the_second_time_part_year_residents__b01,
+      "Part-year / nonresident non-CA-source passive activity proration mismatch",
+      expected,
+      reportedCaPortion
+    )
   }
 
   // =========================================================================
@@ -1303,4 +1343,56 @@ module CA_RTC_17561_PassiveLoss {
     ensures !(adj.schedCA_ColC_Add > 0 && adj.schedCA_ColB_Sub > 0)
     ensures adj.schedCA_ColC_Add - adj.schedCA_ColB_Sub == adj.colE_Adjustment
   {}
+
+  // =========================================================================
+  // 9. Statutory Subdivision Coverage & Citation Traceability
+  // =========================================================================
+
+  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+    [
+      ClauseCitation("Clause_17561_a_ActivityIsPassiveForCA", [CaSourceIds.CA_RTC_s17561__a]),
+      ClauseCitation("Clause_17561_a_NoFederalReProRecharacterization", [CaSourceIds.CA_RTC_s17561__a]),
+      ClauseCitation("Clause_17561_a_AllActivitiesObeyNonConformity", [CaSourceIds.CA_RTC_s17561__a]),
+      ClauseCitation("Clause_17561_b_IsQualifyingCaPassiveCredit", [CaSourceIds.CA_RTC_s17561__b]),
+      ClauseCitation("Clause_17561_c_NonPassiveExcess", [CaSourceIds.CA_RTC_s17561__c]),
+      ClauseCitation("Clause_17561_d_LihcExemptFromDollarCap", [CaSourceIds.CA_RTC_s17561__d]),
+      ClauseCitation("Clause_17561_f_IsPtpActivity", [CaSourceIds.CA_RTC_s17561__f]),
+      ClauseCitation("Clause_17561_f_IsNonPtpPassiveFor3801", [CaSourceIds.CA_RTC_s17561__f]),
+      ClauseCitation("Clause_3801_PartYearProration", [CaSourceIds.CORPUS_ca_3801_inst_2025__completing_the_form_the_second_time_part_year_residents__b01]),
+      ClauseCitation("Clause_3801_PartIV_Income_1a", [CaSourceIds.CORPUS_ca_3801_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_3801_PartV_Income_2a", [CaSourceIds.CORPUS_ca_3801_face_2025__face_part_v__b01]),
+      ClauseCitation("Clause_3801_TotalNonPassiveCA", [CaSourceIds.CORPUS_ca_3801_inst_2025__step_4__b01]),
+      ClauseCitation("Clause_3801_Line3", [CaSourceIds.CORPUS_ca_3801_face_2025__face_header__b01]),
+      ClauseCitation("Clause_3801_Line9_SpecialAllowance", [
+        CaSourceIds.CORPUS_ca_3801_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3801_inst_2025__part_ii__b01
+      ]),
+      ClauseCitation("Clause_3801_ActualAllowedLoss", [
+        CaSourceIds.CORPUS_ca_3801_face_2025__face_part_iii__b01,
+        CaSourceIds.CORPUS_ca_3801_inst_2025__part_i__b01
+      ]),
+      ClauseCitation("Clause_3801_SchedCA_Addition_ColC", [
+        CaSourceIds.CORPUS_ca_3801_face_2025__face_part_iii__b03,
+        CaSourceIds.CORPUS_ca_3801_inst_2025__individuals__b01
+      ]),
+      ClauseCitation("Clause_3801_Form100S_Line7_Addition", [CaSourceIds.CORPUS_ca_3801_inst_2025__s_corporations_2__b01]),
+      ClauseCitation("Clause_3801CR_Line5", [CaSourceIds.CORPUS_ca_3801cr_face_2025__face_header__b01]),
+      ClauseCitation("Clause_3801CR_Line12", [CaSourceIds.CORPUS_ca_3801cr_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3801CR_Line17_FormSum", [CaSourceIds.CORPUS_ca_3801cr_face_2025__face_part_iii__b01])
+    ]
+  }
+
+  function Coverage(): TaxCore.ModuleCoverage {
+    ModuleCoverage(
+      moduleName := "CA_RTC_17561_PassiveLoss",
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s17561],
+      clauseCitations := ClauseCitations(),
+      outOfScope := [
+        OutOfScopeBlock(
+          CaSourceIds.CA_RTC_s17561__e,
+          "Tax Reform Act of 1986 (P.L. 99-514) § 502 historical low-income housing transitional relief; inapplicable to TY 2025 returns."
+        )
+      ]
+    )
+  }
 }

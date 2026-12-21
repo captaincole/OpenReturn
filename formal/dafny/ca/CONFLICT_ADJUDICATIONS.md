@@ -1,8 +1,8 @@
 # California (FTB) Pass-3 Conflict Adjudication Ledger
 
-> **Scope:** All **18** genuinely contested California (R&TC / FTB) statutory conflicts surfaced across the **18** Tier-1+ California Dafny 4.11 modules in `formal/dafny/ca/` (`70` total active in-code annotations).
+> **Scope:** All **18** genuinely contested California (R&TC / FTB) statutory conflicts surfaced across the **18** Tier-1+ California Dafny 4.11 modules in `formal/dafny/ca/` (**`70`** unique active in-code annotations registered in `CaChecker.ActiveRuleConflicts()` with `0` duplicates: `31` `choice`, `12` `partial_override`, `8` `delegated_table`, `7` `partial_conflict`, `6` `effective_date`, `4` `scrivener`, `2` `form_mechanics`; `34` surfaced by `listConflicts.mjs --ca --substantive`).
 >
-> **Methodology:** Per [../CONFLICTS.md](../CONFLICTS.md) (**Pass 3**), **Gemini Neon (High)** independently researched each conflict via live web search against primary California authority (**Cal. R&TC**, **18 CCR**, 2025 FTB Form Instructions & Publications, FTB PTE FAQs, and binding SBE / OTA precedent).
+> **Methodology:** Per [../CONFLICTS.md](../CONFLICTS.md) (**Pass 3**) and [../README.md](../README.md) (law-to-model fidelity outside Z3), **Gemini Neon (High)** independently researched each contested conflict via live web search against primary California authority (**Cal. R&TC**, **18 CCR**, 2025 FTB Form Instructions & Publications, FTB PTE FAQs, and binding SBE / OTA precedent). Every `RuleChoice` and `RuleOverride` is verified wired into code reachable from `Check_*` by `checkWiring.mjs` and cites compiled `CaSourceIds` constants (`436` blocks across `27` R&TC sections).
 
 ## Scorecard
 
