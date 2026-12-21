@@ -8,8 +8,8 @@
  * silently reading `0`.
  */
 
-import "../../../engine/src/registry.js";
 import catalogFieldIdsMod from "../../../engine/src/catalogFieldIds.js";
+import "../../../engine/src/registry.js";
 
 const { isCatalogFieldId } =
   catalogFieldIdsMod as typeof import("../../../engine/src/catalogFieldIds.js");
@@ -143,8 +143,8 @@ export function instHasField(
   return isPresent(fields[`${formId}.${idx}.${suffix}`]);
 }
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 export function sumInstNum(
@@ -157,10 +157,10 @@ export function sumInstNum(
   const indexedRe = new RegExp(`^${escapeRegExp(formId)}\\.\\d+\\.${escapeRegExp(suffix)}$`);
   let foundIndexed = false;
   let sum = 0;
-  for (const [k, v] of Object.entries(fields)) {
-    if (indexedRe.test(k)) {
+  for (const [key, value] of Object.entries(fields)) {
+    if (indexedRe.test(key)) {
       foundIndexed = true;
-      sum += toOptNumber(v) ?? 0;
+      sum += toOptNumber(value) ?? 0;
     }
   }
   if (foundIndexed) return sum;
@@ -199,8 +199,8 @@ export class SweepTracker {
     );
     if (this.violations.length > 0) {
       console.error(`\n[${label}] Violations (${this.violations.length}):`);
-      for (const v of this.violations) {
-        console.error(`  - ${v}`);
+      for (const violation of this.violations) {
+        console.error(`  - ${violation}`);
       }
     }
     if (this.failed > 0 || this.negMissed > 0) {

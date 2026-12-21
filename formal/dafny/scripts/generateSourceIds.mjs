@@ -21,8 +21,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const dafnyRoot = resolve(__dirname, "..");
 const worktreeRoot = resolve(__dirname, "../../..");
 
-function sanitizeIdent(s) {
-  return s.replace(/[^A-Za-z0-9]/g, "_");
+function sanitizeIdent(text) {
+  return text.replace(/[^A-Za-z0-9]/g, "_");
 }
 
 export function blockIdToConstName(blockId) {
@@ -60,16 +60,18 @@ export function sectionIdToConstName(sectionId) {
     name = `SEC_${parts.map(sanitizeIdent).join("__")}`;
   }
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
-    throw new Error(`Invalid Dafny section identifier "${name}" derived from section_id "${sectionId}"`);
+    throw new Error(
+      `Invalid Dafny section identifier "${name}" derived from section_id "${sectionId}"`,
+    );
   }
   return name;
 }
 
-function escapeLike(s) {
-  return s.replace(/[\\%_]/g, "\\$&");
+function escapeLike(text) {
+  return text.replace(/[\\%_]/g, "\\$&");
 }
 
-function resolveMainRepoRoot() {
+export function resolveMainRepoRoot() {
   try {
     const commonDir = execFileSync("git", ["-C", worktreeRoot, "rev-parse", "--git-common-dir"], {
       encoding: "utf8",
@@ -88,7 +90,7 @@ function resolveMainRepoRoot() {
   return worktreeRoot;
 }
 
-function resolveRepoFile(relPath, mainRepoRoot) {
+export function resolveRepoFile(relPath, mainRepoRoot) {
   const inWorktree = join(worktreeRoot, relPath);
   if (existsSync(inWorktree)) return inWorktree;
   const inMain = join(mainRepoRoot, relPath);
@@ -98,10 +100,10 @@ function resolveRepoFile(relPath, mainRepoRoot) {
 
 function findLawManifestEntry(lawManifest, lawDb) {
   const files = Array.isArray(lawManifest.files) ? lawManifest.files : [];
-  const entry = files.find((f) => f.file === `law-${lawDb}` || f.file === lawDb);
+  const entry = files.find((entry) => entry.file === `law-${lawDb}` || entry.file === lawDb);
   if (!entry) {
     throw new Error(
-      `Could not find law.manifest.json entry for lawDb="${lawDb}" (available: ${files.map((f) => f.file).join(", ")})`,
+      `Could not find law.manifest.json entry for lawDb="${lawDb}" (available: ${files.map((entry) => entry.file).join(", ")})`,
     );
   }
   return entry;
@@ -114,7 +116,9 @@ function summarizeDiff(expected, actual) {
   const max = Math.max(expLines.length, actLines.length);
   for (let i = 0; i < max; i++) {
     if (expLines[i] !== actLines[i]) {
-      diffs.push(`  line ${i + 1}:\n    expected: ${expLines[i] ?? "<EOF>"}\n    actual:   ${actLines[i] ?? "<EOF>"}`);
+      diffs.push(
+        `  line ${i + 1}:\n    expected: ${expLines[i] ?? "<EOF>"}\n    actual:   ${actLines[i] ?? "<EOF>"}`,
+      );
       if (diffs.length >= 5) {
         diffs.push("  ... (additional differences truncated)");
         break;
@@ -124,7 +128,14 @@ function summarizeDiff(expected, actual) {
   return diffs.join("\n");
 }
 
-function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, lawManifest, checkOnly) {
+function generateForScope(
+  scope,
+  manifestPath,
+  mainRepoRoot,
+  corpusManifest,
+  lawManifest,
+  checkOnly,
+) {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const moduleName = manifest.moduleName || (scope === "irs" ? "IrsSourceIds" : "CaSourceIds");
   const lawDbName = manifest.lawDb;
@@ -141,7 +152,9 @@ function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, law
   const lawEntry = findLawManifestEntry(lawManifest, lawDbName);
   const lawDbPath = resolveRepoFile(join("canon/.data/law", lawDbName), mainRepoRoot);
   const needsCorpusDb = corpusSections.length > 0 || corpusBlocks.length > 0;
-  const corpusDbPath = needsCorpusDb ? resolveRepoFile("canon/.data/corpus.db", mainRepoRoot) : null;
+  const corpusDbPath = needsCorpusDb
+    ? resolveRepoFile("canon/.data/corpus.db", mainRepoRoot)
+    : null;
 
   const sectionBlocks = new Map(); // section_id -> sorted unique block_ids
   const sectionConstIds = new Set(); // section_ids to emit SEC_* constants for
@@ -160,7 +173,7 @@ function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, law
           `${relative(dafnyRoot, manifestPath)}: statute section "${sec}" (${sectionId}) matched 0 blocks in ${lawDbName}`,
         );
       }
-      const ids = [...new Set(rows.map((r) => r.block_id))].sort();
+      const ids = [...new Set(rows.map((row) => row.block_id))].sort();
       sectionBlocks.set(sectionId, ids);
       sectionConstIds.add(sectionId);
       for (const id of ids) allBlockIds.add(id);
@@ -179,7 +192,7 @@ function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, law
             `${relative(dafnyRoot, manifestPath)}: CFR section "${sec}" (${sectionId}::%) matched 0 blocks in ${lawDbName}`,
           );
         }
-        const ids = [...new Set(rows.map((r) => r.block_id))].sort();
+        const ids = [...new Set(rows.map((row) => row.block_id))].sort();
         sectionBlocks.set(sectionId, ids);
         sectionConstIds.add(sectionId);
         for (const id of ids) allBlockIds.add(id);
@@ -202,12 +215,14 @@ function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, law
             `${relative(dafnyRoot, manifestPath)}: corpus section "${sec}" matched 0 blocks in corpus.db`,
           );
         }
-        const ids = [...new Set(rows.map((r) => r.block_id))].sort();
+        const ids = [...new Set(rows.map((row) => row.block_id))].sort();
         sectionBlocks.set(sec, ids);
         for (const id of ids) allBlockIds.add(id);
       }
 
-      const stmtCorpusBlock = corpusDb.prepare("SELECT block_id FROM ref_blocks WHERE block_id = ?");
+      const stmtCorpusBlock = corpusDb.prepare(
+        "SELECT block_id FROM ref_blocks WHERE block_id = ?",
+      );
       for (const blockId of corpusBlocks) {
         const row = stmtCorpusBlock.get(blockId);
         if (!row) {
@@ -228,7 +243,9 @@ function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, law
   for (const sectionId of [...sectionConstIds].sort()) {
     const name = sectionIdToConstName(sectionId);
     if (seenNames.has(name) && seenNames.get(name) !== sectionId) {
-      throw new Error(`Dafny constant collision: "${name}" mapped from both "${seenNames.get(name)}" and "${sectionId}"`);
+      throw new Error(
+        `Dafny constant collision: "${name}" mapped from both "${seenNames.get(name)}" and "${sectionId}"`,
+      );
     }
     seenNames.set(name, sectionId);
     sectionConsts.push([name, sectionId]);
@@ -238,7 +255,9 @@ function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, law
   for (const blockId of [...allBlockIds].sort()) {
     const name = blockIdToConstName(blockId);
     if (seenNames.has(name) && seenNames.get(name) !== blockId) {
-      throw new Error(`Dafny constant collision: "${name}" mapped from both "${seenNames.get(name)}" and "${blockId}"`);
+      throw new Error(
+        `Dafny constant collision: "${name}" mapped from both "${seenNames.get(name)}" and "${blockId}"`,
+      );
     }
     seenNames.set(name, blockId);
     blockConsts.push([name, blockId]);
@@ -273,7 +292,9 @@ function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, law
   const dfyOutput = dfyLines.join("\n");
 
   const sortedSectionsObj = Object.fromEntries(
-    [...sectionBlocks.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+    [...sectionBlocks.entries()].sort(([left], [right]) =>
+      left < right ? -1 : left > right ? 1 : 0,
+    ),
   );
   const jsonOutput =
     JSON.stringify(
@@ -306,7 +327,13 @@ function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, law
         }
       }
     }
-    if (stale) return { ok: false, scope, sectionCount: sectionConsts.length, blockCount: blockConsts.length };
+    if (stale)
+      return {
+        ok: false,
+        scope,
+        sectionCount: sectionConsts.length,
+        blockCount: blockConsts.length,
+      };
     console.log(
       `Source IDs [${scope}] UP TO DATE (${sectionConsts.length} sections, ${blockConsts.length} blocks)`,
     );
@@ -322,7 +349,7 @@ function generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, law
 }
 
 function main() {
-  const scopeArg = process.argv.find((a) => a.startsWith("--scope="))?.split("=")[1] ?? "all";
+  const scopeArg = process.argv.find((arg) => arg.startsWith("--scope="))?.split("=")[1] ?? "all";
   const checkOnly = process.argv.includes("--check");
 
   if (!["all", "irs", "ca"].includes(scopeArg)) {
@@ -352,7 +379,14 @@ function main() {
 
   let allOk = true;
   for (const { scope, manifestPath } of presentScopes) {
-    const res = generateForScope(scope, manifestPath, mainRepoRoot, corpusManifest, lawManifest, checkOnly);
+    const res = generateForScope(
+      scope,
+      manifestPath,
+      mainRepoRoot,
+      corpusManifest,
+      lawManifest,
+      checkOnly,
+    );
     if (!res.ok) allOk = false;
   }
 

@@ -31,47 +31,49 @@ const asJson = process.argv.includes("--json");
 const bundles = [
   { key: "irs", moduleName: "IrsChecker", path: resolve(__dirname, "../generated/IrsChecker.js") },
   { key: "ca", moduleName: "CaChecker", path: resolve(__dirname, "../generated/CaChecker.js") },
-].filter((b) => {
-  if (onlyIrs && b.key !== "irs") return false;
-  if (onlyCa && b.key !== "ca") return false;
-  return existsSync(b.path);
+].filter((bundle) => {
+  if (onlyIrs && bundle.key !== "irs") return false;
+  if (onlyCa && bundle.key !== "ca") return false;
+  return existsSync(bundle.path);
 });
 
 if (bundles.length === 0) {
-  console.log("No compiled jurisdiction bundles found in formal/dafny/generated/. Run `verify.mjs` first.");
+  console.log(
+    "No compiled jurisdiction bundles found in formal/dafny/generated/. Run `verify.mjs` first.",
+  );
   process.exit(0);
 }
 
 const records = [];
-for (const b of bundles) {
-  const code = readFileSync(b.path, "utf8");
-  const mods = vm.runInNewContext(`${code}\n;({ ${b.moduleName} })`, {
+for (const bundle of bundles) {
+  const code = readFileSync(bundle.path, "utf8");
+  const mods = vm.runInNewContext(`${code}\n;({ ${bundle.moduleName} })`, {
     require: formalReq,
     console,
     process,
     Buffer,
   });
-  const raw = mods[b.moduleName].__default.ActiveRuleConflicts();
+  const raw = mods[bundle.moduleName].__default.ActiveRuleConflicts();
   for (let i = 0; i < raw.length; i++) {
-    const r = raw[i];
-    const s = (v) => v.toVerbatimString(false);
+    const record = raw[i];
+    const text = (value) => value.toVerbatimString(false);
     records.push({
-      jurisdiction: b.key,
-      id: s(r.dtor_id),
-      moduleName: s(r.dtor_moduleName),
-      kind: s(r.dtor_kind),
-      chosenLabel: s(r.dtor_chosenLabel),
-      rejectedLabel: s(r.dtor_rejectedLabel),
-      chosenSource: s(r.dtor_chosenSource),
-      rejectedSource: s(r.dtor_rejectedSource),
-      whenScope: s(r.dtor_whenScope),
-      reason: s(r.dtor_reason),
+      jurisdiction: bundle.key,
+      id: text(record.dtor_id),
+      moduleName: text(record.dtor_moduleName),
+      kind: text(record.dtor_kind),
+      chosenLabel: text(record.dtor_chosenLabel),
+      rejectedLabel: text(record.dtor_rejectedLabel),
+      chosenSource: text(record.dtor_chosenSource),
+      rejectedSource: text(record.dtor_rejectedSource),
+      whenScope: text(record.dtor_whenScope),
+      reason: text(record.dtor_reason),
     });
   }
 }
 
 // Enforce unique conflict IDs across all loaded jurisdictions
-const ids = records.map((r) => r.id);
+const ids = records.map((record) => record.id);
 if (new Set(ids).size !== ids.length) {
   const seen = new Set();
   const dups = ids.filter((id) => (seen.has(id) ? true : (seen.add(id), false)));
@@ -81,15 +83,17 @@ if (new Set(ids).size !== ids.length) {
 
 let filtered = records;
 if (onlyIrsOverStatute) {
-  filtered = filtered.filter((r) => r.chosenSource.startsWith("irs-") && r.rejectedSource.startsWith("usc-"));
+  filtered = filtered.filter(
+    (record) => record.chosenSource.startsWith("irs-") && record.rejectedSource.startsWith("usc-"),
+  );
 }
 if (onlySubstantive) {
   filtered = filtered.filter(
-    (r) =>
-      ["partial_conflict", "full_conflict", "scrivener"].includes(r.kind) ||
-      (r.kind === "choice" &&
+    (record) =>
+      ["partial_conflict", "full_conflict", "scrivener"].includes(record.kind) ||
+      (record.kind === "choice" &&
         !/RoundHalfUp|Truncate|FloorCap|PrintedFormFactor|PrintedDailyFactor|Scale10000|HalfUp|4Dec|FourDecimal|ThreeDecimal|ExactRational|ExactFraction|SingleStepExact/i.test(
-          `${r.chosenLabel}${r.rejectedLabel}${r.id}`,
+          `${record.chosenLabel}${record.rejectedLabel}${record.id}`,
         )),
   );
 }
@@ -104,10 +108,10 @@ console.log(
   `Active in-code rule conflicts${scopeTag} (${filtered.length}${onlyIrsOverStatute ? " where IRS form/inst overrides literal USC text" : onlySubstantive ? " substantive legal conflicts for Neon High adjudication" : ` of ${records.length} total`}):\n`,
 );
 
-for (const r of filtered) {
-  console.log(`[${r.id}] ${r.moduleName} (${r.kind})`);
-  console.log(`  Follow:   ${r.chosenLabel}  <-- ${r.chosenSource}`);
-  console.log(`  Not:      ${r.rejectedLabel}  <-- ${r.rejectedSource}`);
-  console.log(`  When:     ${r.whenScope}`);
-  console.log(`  Reason:   ${r.reason}\n`);
+for (const record of filtered) {
+  console.log(`[${record.id}] ${record.moduleName} (${record.kind})`);
+  console.log(`  Follow:   ${record.chosenLabel}  <-- ${record.chosenSource}`);
+  console.log(`  Not:      ${record.rejectedLabel}  <-- ${record.rejectedSource}`);
+  console.log(`  When:     ${record.whenScope}`);
+  console.log(`  Reason:   ${record.reason}\n`);
 }

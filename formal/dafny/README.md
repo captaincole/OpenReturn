@@ -12,6 +12,7 @@ Be precise about the assurance boundary of each verification layer:
    - **Compiled block-ID constants** (`generateSourceIds.mjs`) generated directly from Canon's read-only `law/*.db` and `corpus.db` into `IrsSourceIds.dfy` / `CaSourceIds.dfy` + `section-blocks.json`, stamped with the exact release versions and SHA-256 digests from `canon/seed/{corpus,law}.manifest.json`. Raw block-ID string literals in module code are forbidden.
    - **Exhaustive subdivision coverage** (`checkCoverage.mjs`): every statutory subdivision (`block_id`) in every `coveredSections` entry of `AllModuleCoverage()` must be either cited by a reachable `Clause_*` in `ClauseCitations()` or explicitly declared in `OutOfScopeSubdivisions()` with a non-trivial justification (`>= 15` characters). Silent omission fails CI.
    - **Static wiring & dead-code audit** (`checkWiring.mjs`, run automatically by `verify.mjs`): fails on any unreachable `Clause_*`, any unused `datatype Facts` field, any `RuleChoice`/`RuleOverride` not wired into code reachable from `Check_*`, any invalid `ClauseCitations()` reference, or any raw block-ID string literal.
+   - **Numbers compared with the text** (`checkNumbers.mjs`): a converted module declares each number as `StatuteNumber(2200, "substituting “$2,200” for", IrsSourceIds.USC_s24__h_2)`. The check opens the cited block and fails when it does not print the quote, when the quote does not hold the value, or when the module has any other number except 0 and 1. The quote carries the condition, so two amounts in one block cannot be swapped. Modules are converted one at a time; `IRC_024_ChildTaxCredit.dfy` is the first, and the check prints how many are done.
    - **Pass-3 web-verified conflict adjudication** against primary legal authority (statutes, Treasury Regs / 18 CCR, IRS Rev. Ruls / Pubs / Form Instructions, FTB Legal Rulings / Instructions, Tax Court / OTA precedent).
 3. **Live sweeps** (`sweepIrs.ts`, `sweepCa.ts`) compile the verified Dafny modules to standalone JavaScript (`generated/IrsChecker.js`, `generated/CaChecker.js`) and cross-check OpenReturn engine form outputs and raw scenario inputs against the Dafny checkers:
    - Every field read goes through `sweepHelpers.ts`, which validates the field ID against `engine/src/catalogFieldIds.ts` (so typos or renamed catalog fields throw immediately instead of silently reading `0`).
@@ -69,6 +70,7 @@ node formal/dafny/scripts/verify.mjs --scope=ca       # California only
 # Run static wiring & exhaustive statutory subdivision coverage checks standalone
 npm --prefix formal run dafny:wiring
 npm --prefix formal run dafny:coverage
+npm --prefix formal run dafny:numbers                 # numbers against the official text
 
 # Inspect active in-code rule conflicts directly from compiled JS
 npm --prefix formal run dafny:conflicts
