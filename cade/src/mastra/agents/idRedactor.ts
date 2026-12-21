@@ -13,6 +13,7 @@ import {
   withholdDataUrls,
   withholdFiles,
 } from "../redact/attachments";
+import { replyContext } from "../redact/idQuestion";
 import { stopIfHeldIdsRemain } from "../redact/outboundCheck";
 import { requireProcessorUserContext } from "../tools/core/userContext";
 
@@ -23,7 +24,7 @@ import { requireProcessorUserContext } from "../tools/core/userContext";
  * processInput and processInputStep rewrite the messages themselves, which is
  * also what Mastra saves. They run while the context is richest: Cade's question
  * is still in view, so a bare reply ("021000021 / 4455667788") takes its labels
- * from the end of that question and is stored as tokens. A later request then
+ * from that question and is stored as tokens. A later request then
  * holds the token even when the question has left Mastra's history window.
  * processInput sees a new message once, before the PDF rasterizer and before
  * the message is saved. processInputStep runs before every model call, so it
@@ -40,9 +41,6 @@ import { requireProcessorUserContext } from "../tools/core/userContext";
 
 type Part = Record<string, unknown> & { type?: string; providerOptions?: unknown };
 type Prompt = ProcessLLMRequestArgs["prompt"];
-
-/* How much of Cade's question a bare reply is read against. */
-const REPLY_CONTEXT = 200;
 
 /* Files out, then IDs out: every string the hooks pass on goes through one of these. */
 async function tokenizerFor(
@@ -212,7 +210,7 @@ async function tokenizeMessages(
   const out: MastraDBMessage[] = [];
   let lastReply = "";
   for (const message of args.messages) {
-    const labels = message.role === "user" ? lastReply.slice(-REPLY_CONTEXT) : "";
+    const labels = message.role === "user" ? replyContext(lastReply) : "";
     out.push(await tokenizeMessage(message, tokenizer, labels));
     if (message.role === "assistant") {
       lastReply = textOf((message.content.parts ?? []) as unknown as Part[]) || lastReply;

@@ -49,6 +49,29 @@ describe("an ID that touches a comma or a period next to a digit", () => {
   });
 });
 
+describe("an ID between slashes, periods or long dashes", () => {
+  it.each<[string, string[]]>([
+    [`Jane Doe/${SSN}/1980-01-02`, [SSN]],
+    [`${SSN}/${SPOUSE}`, [SSN, SPOUSE]],
+    [`My number is ${SSN}\u2014that's it`, [SSN]],
+    [`mine\u2014${SSN}\u2014and hers`, [SSN]],
+    [`${EIN}\u2014Acme Corp`, [EIN]],
+    [`Acme Corp/${EIN}`, [EIN]],
+    [`Smith.${SSN}`, [SSN]],
+    [`${SSN}-Jane`, [SSN]],
+    [`${SSN}-1980-01-02`, [SSN]],
+    [`spouse-${SSN}`, [SSN]],
+    [`ssn-${SSN}`, [SSN]],
+  ])("%j", (text, ids) => {
+    expect(leaked(mask(text), ...ids)).toEqual([]);
+  });
+
+  it.each([`TXN-${SSN}`, `S1-${EIN}`, `${SSN}-01`, `Recipient policy POL-${SSN}`])(
+    "but not inside an identifier: %j",
+    (text) => expect(findIds(text)).toEqual([]),
+  );
+});
+
 describe("nine digits after a word that is also a state code, or after another field's name", () => {
   it.each<[string, string]>([
     [`OK, ${SSN9}`, "What is your Social Security number?"],
@@ -168,6 +191,10 @@ describe("less common spellings of a tax ID", () => {
     "45000 1250",
     "100 250 300",
     "666 123456",
+    /* Near a label is not enough: the label must introduce the number. */
+    "The EIN is on file. Rent was 850 123 456",
+    "SSN on file, Oakland CA 94606-1234",
+    "EIN is on the W-2 and I paid 45000 1250",
   ])("leaves the unlabeled groups %j alone", (text) => expect(findIds(text)).toEqual([]));
 });
 

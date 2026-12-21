@@ -12,11 +12,13 @@ import {
   evidenceBefore,
   hashBefore,
   type Hit,
+  introduces,
   isTax,
   type LabelClass,
   labelHits,
   negativeBefore,
   otherFieldBefore,
+  shapeAttached,
   type TaxClass,
   taxNamedAfter,
 } from "./idEvidence";
@@ -51,9 +53,10 @@ export { abaChecksumValid, normalizeSeparators, ssnFamilyKind } from "./idText";
  *    right before it that says it is something else ("Order #", "TXN-") skips
  *    it, and only when no tax-ID label is near.
  * 2. For nine bare digits, a tax label of their own decides the kind, whatever
- *    else surrounds them. Nine digits in any other grouping ("666 123 456",
- *    wide spacing, "66612-3456") count only with such a label: without one
- *    they are a row of amounts or a ZIP+4.
+ *    else surrounds them. An SSN or EIN grouping with odd spacing counts only
+ *    with such a label, and nine digits in any other grouping ("666 123 456",
+ *    "66612-3456") only when the label introduces them: near a label and no
+ *    more, they are a row of amounts or a ZIP+4.
  * 3. Only nine bare digits with no label and no word such as "spouse" near can
  *    be something else: an amount, a ZIP+4 in an address, a phone or box
  *    number, a reference.
@@ -61,7 +64,9 @@ export { abaChecksumValid, normalizeSeparators, ssnFamilyKind } from "./idText";
  *
  * Bank account numbers and labeled identifiers have no shape of their own;
  * their labels decide (idAccounts.ts). Numbers the vault already holds are
- * swept up separately, without judgment (idKnown.ts).
+ * swept up separately, without judgment (idKnown.ts). A token already in the
+ * text is a number that is dealt with (idText.ts), so tokenizing a text again
+ * changes nothing: every request runs over the tokens of the ones before it.
  */
 
 export type IdKind = PlaceholderKind;
@@ -91,8 +96,8 @@ interface Candidate {
   shape: Shape;
   /* Its first run of digits, as an index into the reading's runs. */
   first: number;
-  /* Two groups, of two and seven digits. */
-  pair: boolean;
+  /* The digits in each group: "3-2-4". */
+  grouping: string;
 }
 
 /* The surest shapes claim their text first. */
@@ -116,6 +121,7 @@ function shapeOf(grouping: string, gaps: Gap[]): Shape {
 function nineDigitCandidates({ src, from, runs }: Reading): Candidate[] {
   const found: Candidate[] = [];
   for (let last = 0; last < runs.length; last += 1) {
+    if (runs[last].token) continue;
     let total = 0;
     for (let first = last; first >= 0 && last - first < 3; first -= 1) {
       if (first < last && runs[first + 1].gap === "") break;
@@ -130,7 +136,7 @@ function nineDigitCandidates({ src, from, runs }: Reading): Candidate[] {
       );
       const [{ start }, { end }] = [runs[first], runs[last]];
       const digits = src.slice(start, end).replace(/\D/g, "");
-      found.push({ start, end, digits, shape, first, pair: grouping === "2-7" });
+      found.push({ start, end, digits, shape, first, grouping });
     }
   }
   return found;
@@ -203,20 +209,39 @@ function classify(candidate: Candidate, { reading, hits, replies }: Scene): Id |
   const evidence = evidenceBefore(reading, hits, candidate.first);
   const own = evidence.own?.cls;
   const after = taxNamedAfter(src, end);
-  const positive = evidence.positive || !!after || filenameAt(src, end);
+  const named = evidence.tax || !!after || filenameAt(src, end);
+  const positive = named || evidence.positive;
   const labeledId = own === "id" && !evidence.tax && !after;
   const label = isTax(own) ? own : after;
-  const labeled = label && byLabel(label, digits, candidate.pair);
+  const labeled = label && byLabel(label, digits, candidate.grouping === "2-7");
+  const bank = bankNamedAfter(src, end);
+  const introduced = !!evidence.own && introduces(reading, evidence.own, start);
 
   if (shape === "ssn" || shape === "ein") {
+    /*
+     * A number of another kind can have this form: an account number, or an EIN
+     * typed 3-2-4. The label that names this very number says what it is; a
+     * bank label only if no tax label is near.
+     */
+    if (!evidence.tax && !after) {
+      const routing = bank === "routing" || (own === "rtn" && introduced);
+      if (routing && abaChecksumValid(digits)) return said("RTN");
+      const asked = replies.some((reply) => reply.start === start && reply.end === end);
+      if (own === "acct" || bank === "account" || asked) return said("ACCT");
+    }
+    if (own === "acct" && evidence.own?.numbered) return said("ACCT");
     if (shape === "ssn" && !ssaShapeValid(digits)) return undefined;
     if (labeledId) return said("ID");
-    if (!positive && (negativeBefore(src, start) || attached(src, start, end))) return undefined;
+    /* A word such as "recipient" somewhere before does not make a policy number's middle an SSN. */
+    if (!named && shapeAttached(src, start, end)) return undefined;
+    if (!positive && negativeBefore(src, start)) return undefined;
+    if (labeled && introduced && own !== "tin") return labeled;
     return said(shape === "ssn" ? ssnFamilyKind(digits) : "EIN");
   }
-  const bank = bankNamedAfter(src, end);
   if (shape === "loose") {
-    /* A loose grouping needs a label of its own: a tax label, or a routing label and the checksum. */
+    const usual = candidate.grouping === "3-2-4" || candidate.grouping === "2-7";
+    if (!usual && !introduced && !after && !bank) return undefined;
+    /* A tax label, or a routing label and the checksum. */
     const routing = (own === "rtn" || bank === "routing") && abaChecksumValid(digits);
     return labeled || (routing ? said("RTN") : undefined);
   }
@@ -327,9 +352,11 @@ export function maskIds(texts: string[], contexts: string[] = []): Masked {
     const key = compact(match.value);
     let token = tokens.get(key);
     if (!token) {
-      const count = (counts.get(match.kind) ?? 0) + 1;
+      /* Not a token the texts already hold: someone typed it, and it stands for no number here. */
+      let count = counts.get(match.kind) ?? 0;
+      do token = `[${match.kind}-${(count += 1)}]`;
+      while (texts.some((text) => text.includes(`[${match.kind}-${count}]`)));
       counts.set(match.kind, count);
-      token = `[${match.kind}-${count}]`;
       tokens.set(key, token);
       values.set(token, match.value);
     }

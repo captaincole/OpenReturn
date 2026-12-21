@@ -9,7 +9,7 @@ import {
   POSITIVE_WORDS,
   STATE_CODES,
 } from "./idLabels";
-import { abaChecksumValid, type Reading, type Run, valueAt } from "./idText";
+import { abaChecksumValid, type Reading, type Run, TOKEN_CHAR, valueAt } from "./idText";
 
 /*
  * The evidence around a number: the labels before it and the few phrases that
@@ -72,7 +72,9 @@ const CONNECT = new RegExp(
  */
 const LINK = /(?:(?<![a-z])(?:is|was)(?![a-z])|[:=#-])[^\S\n]*/gi;
 const LINK_REACH = 30;
-const OTHER_SUBJECT = new RegExp(
+/* What ends an introduction: another number, a line, an amount, a sentence. */
+const LINK_ENDS = new RegExp(`[\\d\\n$${TOKEN_CHAR}]|[.?!]\\s`);
+export const OTHER_SUBJECT = new RegExp(
   `(?<![a-z])(?:${alternation([...MONEY_WORDS, ...OTHER_FIELD_LABELS])})(?![a-z])`,
   "i",
 );
@@ -80,37 +82,55 @@ const NUMBER_WORD_IN = new RegExp(`(?<![a-z])${NUMBER_WORD}(?![a-z])`, "i");
 
 /*
  * Where the value of the label that ends at `end` starts, and whether a number
- * word stands between them. `direct`: no words in between (a field's name).
+ * word stands between them. `isValue` says whether a value stands at a place;
+ * a token does too, since it is the label's number.
+ * `direct`: no words in between (a field's name).
  */
 export function valueAfter(
   src: string,
   end: number,
   direct = false,
+  isValue: (at: number) => boolean = (at) => src[at] === TOKEN_CHAR || !!valueAt(src, at),
 ): { at: number; numbered: boolean } {
   CONNECT.lastIndex = end;
   const connect = CONNECT.exec(src);
   const next = end + (connect?.[0].length ?? 0);
   const numbered = !!connect?.[1];
-  if (valueAt(src, next)) return { at: next, numbered };
+  if (isValue(next)) return { at: next, numbered };
   if (direct) return { at: -1, numbered };
   const reach = src.slice(end, end + LINK_REACH);
   for (const link of reach.matchAll(LINK)) {
     const gap = reach.slice(0, link.index);
-    if (/[\d\n$]|[.?!]\s/.test(gap) || OTHER_SUBJECT.test(gap)) break;
+    if (LINK_ENDS.test(gap) || OTHER_SUBJECT.test(gap)) break;
     const at = end + link.index + link[0].length;
-    if (valueAt(src, at)) return { at, numbered: numbered || NUMBER_WORD_IN.test(gap) };
+    if (isValue(at)) return { at, numbered: numbered || NUMBER_WORD_IN.test(gap) };
   }
   return { at: -1, numbered };
+}
+
+/*
+ * Whether a label introduces the number at `start`: it stands right before it,
+ * or leads to it in a few words. A label in the question a reply answers
+ * introduces the reply's first number, unless the question went on to money.
+ */
+export function introduces({ src, from }: Reading, hit: Hit, start: number): boolean {
+  if (hit.end <= from && from > 0) {
+    return !/\d/.test(src.slice(from, start)) && !OTHER_SUBJECT.test(src.slice(hit.end, from));
+  }
+  return valueAfter(src, hit.end, false, (at) => at === start).at === start;
 }
 
 /* "Routing 011000015 account 4455": a routing number right before the label vouches for a short value. */
 const AFTER_ROUTING = /(?<!\d)(\d{9})[\s,;/&|:-]*(?:and\s+)?$/i;
 
+/* The words before a label, back to another number or the line's start. */
+const LEAD = new RegExp(`[^\\d\\n${TOKEN_CHAR}]*$`);
+
 export const isTax = (cls: LabelClass | undefined): cls is TaxClass =>
   cls === "ssn" || cls === "itin" || cls === "atin" || cls === "ein" || cls === "tin";
 
 /* A field name is lower-case words; a question from Cade has capitals and punctuation. */
-const fieldLike = (context: string) => /^[a-z0-9 _\-[\]]*$/.test(context);
+export const fieldLike = (context: string) => /^[a-z0-9 _\-[\]]*$/.test(context);
 
 /* Every label in the text, in order. An account or ID label inside a question is not a label for the reply. */
 export function labelHits({ src, from }: Reading, context: string): Hit[] {
@@ -137,7 +157,7 @@ export function labelHits({ src, from }: Reading, context: string): Hit[] {
       const routing = AFTER_ROUTING.exec(src.slice(Math.max(0, start - 24), start))?.[1];
       hit.numbered ||= value.numbered || (!!routing && abaChecksumValid(routing));
       /* "The interest from savings: 123456" is an amount unless the label says number. */
-      const lead = /[^\d\n]*$/.exec(src.slice(Math.max(0, start - LINK_REACH), start))?.[0] ?? "";
+      const lead = LEAD.exec(src.slice(Math.max(0, start - LINK_REACH), start))?.[0] ?? "";
       const money = cls === "acct" && !hit.numbered && OTHER_SUBJECT.test(lead);
       if (!money) hit.valueAt = value.at;
     }
@@ -163,7 +183,7 @@ export interface Evidence {
 function digitsBetween(runs: Run[], first: number, labelEnd: number): number {
   let digits = 0;
   for (let at = first - 1; at >= 0 && runs[at].start >= labelEnd && digits < 9; at -= 1) {
-    digits += runs[at].end - runs[at].start;
+    digits += runs[at].token ? 9 : runs[at].end - runs[at].start;
   }
   return digits;
 }
@@ -234,7 +254,20 @@ const isWordChar = (char: string | undefined) => !!char && /[A-Za-z0-9]/.test(ch
 const claimSuffix = (src: string, end: number) =>
   /^-?(?:[A-Z]{1,2}|[A-Z]\d)(?![A-Za-z0-9])/.test(src.slice(end, end + 4));
 
-/* Part of a longer identifier: "TXN-123-45-6789", "orders/123456789", "123-45-6789-01". */
+/*
+ * A written shape is part of a longer identifier only by a prefix with letters
+ * or a short number after it: "TXN-123-45-6789", "123-45-6789-01". A slash, a
+ * period or a word beside it is punctuation ("Jane Doe/123-45-6789/1980-01-02").
+ */
+const PREFIX = new RegExp(
+  `(?<![a-z0-9])(?!(?:${alternation(POSITIVE_WORDS)})-)[a-z][a-z0-9]*-$`,
+  "i",
+);
+export const shapeAttached = (src: string, start: number, end: number) =>
+  PREFIX.test(src.slice(Math.max(0, start - 24), start)) ||
+  /^-\d{1,3}(?!\d)/.test(src.slice(end, end + 5));
+
+/* Nine bare digits are part of one next to any of these: "orders/123456789", "acme-123456789". */
 export function attached(src: string, start: number, end: number): boolean {
   const before = src[start - 1];
   if ((before === "-" || before === "/" || before === ".") && isWordChar(src[start - 2])) {

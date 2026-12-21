@@ -10,13 +10,15 @@ import { PLACEHOLDER_KINDS } from "@openreturn/engine";
 /*
  * Dash, space and digit look-alikes as ASCII, one character for one, so offsets
  * in the result are offsets in the original: en and em dashes, the minus sign,
- * a no-break or thin space, full-width digits.
+ * a no-break or thin space, full-width digits. An em dash is a dash only between
+ * digits; next to a word it is punctuation ("666-12-3456\u2014that's it").
  */
 export function normalizeSeparators(text: string): string {
   return text
-    .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-")
-    .replace(/[\u00A0\u2002-\u200A\u202F\u205F\u3000]/g, " ")
-    .replace(/[\uFF10-\uFF19]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0));
+    .replace(/[\uFF10-\uFF19]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0))
+    .replace(/(?<=\d\s?)[\u2014\u2015](?=\s?\d)/g, "-")
+    .replace(/[\u2010-\u2013\u2212\uFE58\uFE63\uFF0D]/g, "-")
+    .replace(/[\u00A0\u2002-\u200A\u2014\u2015\u202F\u205F\u3000]/g, " ");
 }
 
 /*
@@ -30,10 +32,12 @@ export interface Run {
   start: number;
   end: number;
   gap: Gap;
+  /* A number that is a token already: it stands between the numbers around it and is not read again. */
+  token: boolean;
 }
 
 export interface Reading {
-  /* The context, a colon, then the text, made plain. */
+  /* The context, a colon, then the text, made plain, with its tokens blanked. */
   src: string;
   /* Where the text starts in src. */
   from: number;
@@ -44,7 +48,16 @@ export interface Reading {
 
 const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/;
 const KINDS = PLACEHOLDER_KINDS.join("|");
-const TOKEN_BEFORE = new RegExp(`\\[(?:${KINDS})-$`, "i");
+/*
+ * A token in the text ("[SSN-12]") stands for a number that is dealt with. Each
+ * of its characters is read as this one, which is no letter, digit or space, so
+ * its kind word is not a label for the next number and its index is not a
+ * number. Lower case too: a token in a field's name. A longer index is no token
+ * of ours, so "[SSN-666123456]" is still a number in brackets.
+ */
+export const TOKEN_CHAR = "\uE000";
+const TOKEN = new RegExp(`\\[(?:${KINDS})-[1-9]\\d{0,3}\\]`, "gi");
+const RUN = new RegExp(`\\d+|${TOKEN_CHAR}+`, "g");
 /* A token's name without its brackets, as a model may copy it: "ACCT-1", "ssn 2". */
 export const TOKEN_NAME = new RegExp(`^(?:${KINDS}|bank)[-_ ]?\\d{1,3}$`, "i");
 
@@ -58,10 +71,6 @@ function gapBetween(src: string, from: number, to: number): Gap {
   return /^\s*[-./_]?\s*$/.test(gap) ? "w" : "";
 }
 
-/* The digits of a token's index ("[SSN-12]") are not a number in the text. */
-const inToken = (src: string, start: number, end: number) =>
-  src[end] === "]" && TOKEN_BEFORE.test(src.slice(Math.max(0, start - 6), start));
-
 export function read(text: string, context = ""): Reading {
   const prefix = context ? `${context}: ` : "";
   let body = text;
@@ -73,19 +82,19 @@ export function read(text: string, context = ""): Reading {
     }
     body = kept.map((index) => text[index]).join("");
   }
-  const src = normalizeSeparators(prefix + body);
+  const src = normalizeSeparators(prefix + body).replace(TOKEN, (token) =>
+    TOKEN_CHAR.repeat(token.length),
+  );
   const from = prefix.length;
   const runs: Run[] = [];
   let last = -1;
-  for (const match of src.matchAll(/\d+/g)) {
+  for (const match of src.matchAll(RUN)) {
     const start = match.index;
     const end = start + match[0].length;
-    if (inToken(src, start, end)) {
-      last = -1;
-      continue;
-    }
-    runs.push({ start, end, gap: last < 0 ? "" : gapBetween(src, last, start) });
-    last = end;
+    const token = match[0][0] === TOKEN_CHAR;
+    const gap = last < 0 || token ? "" : gapBetween(src, last, start);
+    runs.push({ start, end, gap, token });
+    last = token ? -1 : end;
   }
   const positions = kept;
   const span = positions

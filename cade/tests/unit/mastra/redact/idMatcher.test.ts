@@ -444,9 +444,14 @@ describe("helpers", () => {
     expect(findAllIds("again 2025550155 and 445566", known)).toHaveLength(2);
   });
 
-  it("leaves tokens in account labels intact even if the index is a known number", () => {
-    const text = "Checking [ACCT-1234] and [ACCT-87654321]";
-    expect(findAllIds(text, [{ kind: "ACCT", value: "87654321" }])).toEqual([]);
+  it("leaves a token intact even if its index is a known number", () => {
+    const known = [
+      { kind: "ACCT" as const, value: "1234" },
+      { kind: "ACCT" as const, value: "87654321" },
+    ];
+    expect(findAllIds("Checking [ACCT-1234]", known, "source note")).toEqual([]);
+    /* No filing has that many tokens: this is the account number in brackets. */
+    expect(findAllIds("Checking [ACCT-87654321]", known)).toHaveLength(1);
   });
 
   it("keeps the letters in known accounts and covers overlapping matches in full", () => {
@@ -595,6 +600,9 @@ describe("numbers already on file", () => {
       "150,300",
       "1,150300",
       "150300 dollars",
+      "box 1 wages 150300",
+      "Box 1: 150300",
+      "the balance was 150300",
     ]) {
       expect(spans(amount, known)).toEqual([]);
     }
@@ -632,7 +640,41 @@ describe("numbers already on file", () => {
   });
 });
 
+/*
+ * An account number can have an SSN's or an EIN's grouping. The label that names
+ * it decides, so that the account field takes it; with a tax label near, or
+ * none, the written form does.
+ */
+describe("a number whose label and written form differ", () => {
+  it.each<[string, string, string[]]>([
+    ["account number 123-45-6789", "", ["ACCT:123-45-6789"]],
+    ["account #12-3456789", "", ["ACCT:12-3456789"]],
+    ["No, 123-45-6789 is my account number", "", ["ACCT:123-45-6789"]],
+    ["SSN 666-12-3456, account number 123-45-6789", "", ["SSN:666-12-3456", "ACCT:123-45-6789"]],
+    ["123-45-6789", "What's your bank account number?", ["ACCT:123-45-6789"]],
+    ["routing number 322-27-1627", "", ["RTN:322-27-1627"]],
+    ["123-45-6789", "account number", ["ACCT:123-45-6789"]],
+    ["666-12-3456", "What are your SSN and account number?", ["SSN:666-12-3456"]],
+    ["My SSN for the account: 666-12-3456", "", ["SSN:666-12-3456"]],
+    ["For direct deposit you need me: 666-12-3456", "", ["SSN:666-12-3456"]],
+    ["routing number 666-12-3456", "", ["SSN:666-12-3456"]],
+    ["EIN 123-45-6789", "", ["EIN:123-45-6789"]],
+    ["SSN: 66-6123456", "", ["SSN:66-6123456"]],
+    ["Employer EIN on file. Mine is 666-12-3456", "", ["SSN:666-12-3456"]],
+    /* Eight digits in a routing field are no routing number, and no account either. */
+    ["21000021", "routing number", []],
+  ])("%j after %j", (text, context, expected) => expect(kinds(text, context)).toEqual(expected));
+});
+
 describe("maskIds", () => {
+  it("does not reuse a token someone typed", () => {
+    const masked = maskIds(["What is [SSN-1]? Mine is 666-12-3456."]);
+    expect(masked.texts).toEqual(["What is [SSN-1]? Mine is [SSN-2]."]);
+    expect(masked.restore("[SSN-1] is a placeholder; [SSN-2] is yours.")).toBe(
+      "[SSN-1] is a placeholder; 666-12-3456 is yours.",
+    );
+  });
+
   it("puts its tokens back into a later text, and leaves tokens it never issued", () => {
     const masked = maskIds([
       "My SSN is 666-12-3456 and the EIN is 12-3456789.",

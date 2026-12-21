@@ -1,5 +1,7 @@
+import { SURE_ACCOUNT_DIGITS } from "./idAccounts";
 import { otherFieldBefore } from "./idEvidence";
 import { isNarrative } from "./idFields";
+import { MONEY_WORDS } from "./idLabels";
 import type { IdKind, IdMatch } from "./idMatcher";
 import { normalizeSeparators, read, type Reading, writtenAsAmount } from "./idText";
 
@@ -87,13 +89,12 @@ export interface Span {
   kind: IdKind;
 }
 
-/* Short numbers often also name a form, a line or an amount in a source note. */
-const SHORT_NUMBER_LABEL =
-  /\b(?:amount|balance|interest|paid|earned|wages|total|form|line|box)\s*(?:is|of|was|:|=)?\s*$/i;
+/* Right before a number that could be an amount, one of these says it is: "box 1 wages 250000", "line 9981". */
+const AMOUNT_LABEL = new RegExp(
+  `\\b(?:${MONEY_WORDS.join("|")}|withholding|withheld|form|line|box(?: \\d+[a-z]?)?)\\s*(?:is|of|was|were|:|=)?\\s*$`,
+  "i",
+);
 const isWordChar = (char: string | undefined) => !!char && /[A-Za-z0-9_]/.test(char);
-
-/* From this many digits on, a held account is itself wherever it is written. The outbound check uses the same length. */
-const SURE_ACCOUNT_DIGITS = 8;
 
 /* An account's digits standing as a number of their own, not inside a word or an amount. */
 function accountAt(src: string, start: number, end: number, context: string): boolean {
@@ -101,7 +102,8 @@ function accountAt(src: string, start: number, end: number, context: string): bo
   if (/\d[.,]$/.test(src.slice(Math.max(0, start - 2), start))) return false;
   if (/^,\d{3}(?!\d)/.test(src.slice(end, end + 5)) || writtenAsAmount(src, start, end))
     return false;
-  return !otherFieldBefore(`${context} ${src.slice(Math.max(0, start - 48), start)}`);
+  const before = `${context} ${src.slice(Math.max(0, start - 48), start)}`;
+  return !otherFieldBefore(before) && !AMOUNT_LABEL.test(before);
 }
 
 /* A tax ID or routing number by its digits, however separated; an account as written, where it is not an amount. */
@@ -124,8 +126,7 @@ function digitSpans({ src, from, runs }: Reading, index: Index, context: string)
       const sure = digits.length >= SURE_ACCOUNT_DIGITS;
       if (account && written && (sure || accountAt(src, start, end, context))) kind = account.kind;
       if (!kind && shortNotes && alone && digits.length <= 5) {
-        const label = SHORT_NUMBER_LABEL.test(src.slice(Math.max(0, start - 24), start));
-        if (!label && accountAt(src, start, end, context)) kind = index.short.get(digits);
+        if (accountAt(src, start, end, context)) kind = index.short.get(digits);
       }
       if (!kind) continue;
       found.push({ start, end, kind });

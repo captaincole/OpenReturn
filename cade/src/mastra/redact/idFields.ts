@@ -1,7 +1,13 @@
 import { identifierLike } from "./idAccounts";
 import { ID_LABELS } from "./idLabels";
 import type { IdKind } from "./idMatcher";
-import { abaChecksumValid, type Claims, type Reading, TOKEN_NAME } from "./idText";
+import {
+  abaChecksumValid,
+  type Claims,
+  normalizeSeparators,
+  type Reading,
+  TOKEN_NAME,
+} from "./idText";
 
 /*
  * IDs in structured values: a tool's field, a serialized field inside text
@@ -62,8 +68,9 @@ const NINE = /^\d(?:(?:\s*[-./_]\s*|\s+)?\d){8}$/;
  * nine digits for a tax ID, nine that pass the bank checksum for a routing
  * number, 4 to 22 characters with a digit for an account number.
  */
-export function hasShapeOf(kind: IdKind, value: string): boolean {
+export function hasShapeOf(kind: IdKind, written: string): boolean {
   if (kind === "ID") return true;
+  const value = normalizeSeparators(written);
   if (kind === "ACCT") return value.length >= 4 && value.length <= 22 && /\d/.test(value);
   return NINE.test(value) && (kind !== "RTN" || abaChecksumValid(value.replace(/\D/g, "")));
 }
@@ -99,7 +106,9 @@ export function isIdField(field: string): boolean {
 const AMOUNT_ID = /^(?:nec|unemployment|gross)-\d+$/i;
 const FORM_NAME = /^(?:form|schedule|sch|statement|attachment)-/i;
 const ONE_VALUE = /^[a-z0-9#]+(?:[-./_ ]+[a-z0-9]+)*$/i;
-const NOT_AN_ACCOUNT = /^(?:(?:19|20)\d{2}|\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}|\d+\.\d{1,2})$/;
+/* A year, a date or an amount with cents. "123-45-6789" is none of them. */
+const NOT_AN_ACCOUNT =
+  /^(?:(?:19|20)\d{2}|\d{1,2}[-/.]\d{1,2}[-/.](?:\d{2}|\d{4})|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d+\.\d{1,2})$/;
 
 /*
  * A slug is an account number only with a run of four digits or more:

@@ -1,5 +1,13 @@
-import { bankNamedAfter, type Hit, valueAfter } from "./idEvidence";
-import { type Reading, TOKEN_NAME, type Value, valueAt, writtenAsAmount } from "./idText";
+import { bankNamedAfter, fieldLike, type Hit, valueAfter } from "./idEvidence";
+import { accountQuestion } from "./idQuestion";
+import {
+  type Reading,
+  TOKEN_CHAR,
+  TOKEN_NAME,
+  type Value,
+  valueAt,
+  writtenAsAmount,
+} from "./idText";
 
 /*
  * Bank account numbers and labeled identifiers (control number, policy number,
@@ -14,6 +22,8 @@ import { type Reading, TOKEN_NAME, type Value, valueAt, writtenAsAmount } from "
  */
 
 const MAX_LENGTH = 22;
+/* This many digits are not an amount by chance. redact/outboundCheck.ts looks for accounts of the same length. */
+export const SURE_ACCOUNT_DIGITS = 8;
 
 /* Shapes a value near "account" is not: a phone, a date, a ZIP+4, a year, a form, a plan, a token. */
 const NOT_A_NUMBER = [
@@ -65,18 +75,27 @@ export interface Labeled extends Value {
  * "CO CO-EMP-748392-15"): there only a word with letters and digits counts,
  * since a bare number in those rows is as likely another box's amount.
  */
+const LEADS_LINE = /\n[^\S\n]*(?:[a-z0-9]{1,3}[^\S\n]+)?$/i;
+/* A word with a dash, or a token. */
+const ROW_VALUE = new RegExp(`[a-z0-9]+(?:-[a-z0-9]+)+|${TOKEN_CHAR}+`, "gi");
+const ENDS_LINE = /^(?:[^\S\n]|:)*\n/;
+/* Text extracted from a form pads its columns with spaces. */
+const REACH = 200;
 function below(src: string, hit: Hit): number[] {
-  const lineStart = src.lastIndexOf("\n", hit.start - 1) + 1;
-  const lineEnd = src.indexOf("\n", hit.end);
+  /* Only what stands close: a long paste on one line must not be searched again for each label. */
+  const near = src.slice(Math.max(0, hit.start - REACH), hit.start);
+  const leads = LEADS_LINE.test(hit.start <= REACH ? `\n${near}` : near);
+  const ends = ENDS_LINE.test(src.slice(hit.end, hit.end + REACH));
+  const lineEnd = leads || ends ? src.indexOf("\n", hit.end) : -1;
   if (lineEnd < 0) return [];
   const rows = /^(?:[^\n]*\n){0,2}[^\n]*/.exec(src.slice(lineEnd + 1, lineEnd + 400))?.[0] ?? "";
   const places: number[] = [];
-  if (/^\s*(?:[a-z0-9]{1,3}\s+)?$/i.test(src.slice(lineStart, hit.start))) {
+  if (leads) {
     places.push(lineEnd + 1 + (/^\s*/.exec(rows)?.[0].length ?? 0));
   }
-  if (/^[\s:]*$/.test(src.slice(hit.end, lineEnd))) {
-    for (const word of rows.matchAll(/[a-z0-9]+(?:-[a-z0-9]+)+/gi)) {
-      if (/[a-z]/i.test(word[0])) places.push(lineEnd + 1 + word.index);
+  if (ends) {
+    for (const word of rows.matchAll(ROW_VALUE)) {
+      if (!/^[\d-]+$/.test(word[0])) places.push(lineEnd + 1 + word.index);
     }
   }
   return places;
@@ -92,6 +111,8 @@ export function labeledValues({ src }: Reading, hits: Hit[]): Labeled[] {
     if (hit.cls !== "acct" && hit.cls !== "id") continue;
     const isId = hit.cls === "id";
     for (const at of hit.numbered || isId ? [hit.valueAt, ...below(src, hit)] : [hit.valueAt]) {
+      /* A token there is this label's number: the next one is not. */
+      if (src[at] === TOKEN_CHAR) break;
       const value = at < 0 ? undefined : valueAt(src, at);
       if (!value) continue;
       if (NINE_SHAPED.test(value.raw)) break;
@@ -142,49 +163,37 @@ export function accountsNamedAfter({ src, from, runs }: Reading): Value[] {
   return found;
 }
 
-/*
- * A reply has no label of its own. It gives an account number only when the
- * question it answers asks for one: an account or routing NUMBER, which
- * account, or where to send a direct deposit. "What were the dividends from
- * your Schwab account?" asks for an amount, so "1250" stays.
- */
-const ASKS_ACCOUNT = [
-  /\b(?:account|acct|routing)(?:\s+(?:and|or|&)\s+(?:account|acct|routing))?\s*(?:numbers?\b|nos?\b|#)/i,
-  /\bwhich (?:\w+ ){0,2}(?:account|acct)\b/i,
-  /\bwhere\b.*\bdirect deposit\b/i,
-];
-
-function asksForAccount(context: string): boolean {
-  const sentences = context.trim().split(/(?<=[.?!])\s+/);
-  const question =
-    sentences
-      .slice()
-      .reverse()
-      .find((sentence) => sentence.endsWith("?")) ?? sentences.at(-1);
-  if (!question || /\bhow (?:much|many)\b/i.test(question)) return false;
-  return ASKS_ACCOUNT.some((pattern) => pattern.test(question));
-}
-
 /* The whole reply is the number ("87654321", "It's B-0721"): four digits are enough. */
 const BARE_REPLY =
   /^(\s*(?:(?:it['’]?s|ok(?:ay)?|sure|yes|yep|yeah)[,:.]?\s+)?#?)([a-z0-9]+(?:-[a-z0-9]+)*|\d{2,6}(?: \d{2,6}){1,4})[.!]?\s*$/i;
 /* In a longer reply, where the number that answers stands: first on a line, or after "is", "it's" or punctuation. */
 const ANSWERS = /(?:^|[.!?,;:]|(?<![a-z])(?:is|it['’]?s))[^\S\n]*#?/gim;
 
-/* The account numbers a reply gives, as spans of `src` (the reply starts at `from`). */
+/*
+ * The account numbers a reply gives, as spans of `src` (the reply starts at
+ * `from`). To a question that asks for one ("What's your account number?") a
+ * bare "00456" is one. To a question that only mentions an account ("Is account
+ * number [ACCT-1] correct?") an amount is as likely, so only a number too long
+ * to be one counts. "What were the dividends from your Schwab account?" asks
+ * for an amount, so "1250" stays.
+ */
 export function repliedAccounts({ src, from }: Reading, context: string): Value[] {
-  if (!asksForAccount(context)) return [];
+  /* A field's name is no question: idFields.ts reads the value of an account field. */
+  const question = fieldLike(context) ? undefined : accountQuestion(context);
+  if (!question) return [];
+  const longEnough = (raw: string) => question === "asks" || digitCount(raw) >= SURE_ACCOUNT_DIGITS;
   const reply = src.slice(from);
   const bare = BARE_REPLY.exec(reply);
   if (bare) {
     const [, lead, raw] = bare;
     const start = from + lead.length;
-    return numberLike(raw) && digitCount(raw) >= 4 ? [{ start, end: start + raw.length, raw }] : [];
+    const given = numberLike(raw) && digitCount(raw) >= 4 && longEnough(raw);
+    return given ? [{ start, end: start + raw.length, raw }] : [];
   }
   const found: Value[] = [];
   for (const lead of reply.matchAll(ANSWERS)) {
     const value = valueAt(src, from + lead.index + lead[0].length);
-    if (value && accountLike(value.raw, false)) found.push(value);
+    if (value && accountLike(value.raw, false) && longEnough(value.raw)) found.push(value);
   }
   return found;
 }
