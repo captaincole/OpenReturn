@@ -12,6 +12,7 @@
     "dafny:source-ids": "node dafny/scripts/generateSourceIds.mjs",
     "dafny:source-ids:check": "node dafny/scripts/generateSourceIds.mjs --check",
     "dafny:wiring": "node dafny/scripts/checkWiring.mjs",
+    "dafny:numbers": "node dafny/scripts/checkNumbers.mjs",
     "dafny:coverage": "node dafny/scripts/checkCoverage.mjs",
     "dafny:conflicts": "node dafny/scripts/listConflicts.mjs",
     "dafny:sweep:irs": "tsx dafny/irs/sweepIrs.ts",
