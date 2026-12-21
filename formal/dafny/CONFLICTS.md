@@ -9,7 +9,7 @@ Never enforce two contradicting rules at once (which would cause valid returns t
 ## The 4 Scenarios
 
 ### 1. No Conflict
-Write a plain `function Clause_<sec>_...` citing its verbatim `block_id`. Zero conflict boilerplate.
+Write a plain `function Clause_<sec>_...` and map it to its compiled `*SourceIds` block-ID constant(s) in `ClauseCitations()`. Zero conflict boilerplate, and zero raw block-ID string literals in code.
 
 ### 2. Partial Conflict (Conflicts Only in Certain Scenarios)
 Two flavors:
@@ -57,6 +57,8 @@ When Pass 1 (`Gemini Helium (High)`, strictly blind to `engine/` and the web) re
 ---
 
 ## Registration Rule (Single Source of Truth)
-1. Define `ACTIVE_*_RULE: RuleChoice<T>` or `*_OVERRIDE: RuleOverride` + `function ConflictRecord(): RuleConflictRecord` (or `ConflictRecords()`) inside the statute's `.dfy` module.
-2. Add one entry to `IrsChecker.ActiveRuleConflicts()` (`formal/dafny/irs/IrsChecker.dfy`) or `CaChecker.ActiveRuleConflicts()` (`formal/dafny/ca/CaChecker.dfy`).
-3. Run `node formal/dafny/scripts/verify.mjs` and `node formal/dafny/scripts/listConflicts.mjs` (verifies unique conflict IDs across jurisdictions and prints every live conflict straight from `generated/IrsChecker.js` and/or `generated/CaChecker.js`; pass `--irs`, `--ca`, `--substantive`, or `--json` to filter).
+1. Define `ACTIVE_*_RULE: RuleChoice<T>` or `*_OVERRIDE: RuleOverride` (citing compiled constants from `IrsSourceIds` / `CaSourceIds`, never raw block-ID string literals) + `function ConflictRecord(): RuleConflictRecord` (or `ConflictRecords()`) inside the statute's `.dfy` module.
+2. Wire the `RuleChoice` / `RuleOverride` into code reachable from `Check_*` (for example via `ACTIVE_*_RULE.chosen` or a derived `DEFAULT_POLICY`). Referencing a conflict constant only in `ConflictRecord()` / `ActiveRuleConflicts()` fails `checkWiring.mjs`.
+3. Declare every scope limit inside the `.dfy` module itself and in its `OutOfScopeSubdivisions()` (with a `>= 15`-character reason), never only in sweep filters, and register the module's `ModuleCoverage` in `AllModuleCoverage()`.
+4. Add one entry to `IrsChecker.ActiveRuleConflicts()` (`formal/dafny/irs/IrsChecker.dfy`) or `CaChecker.ActiveRuleConflicts()` (`formal/dafny/ca/CaChecker.dfy`).
+5. Run `node formal/dafny/scripts/verify.mjs`, `node formal/dafny/scripts/checkCoverage.mjs`, and `node formal/dafny/scripts/listConflicts.mjs` (enforces wiring, Z3 verification, exhaustive subdivision coverage, and unique conflict IDs across jurisdictions; pass `--irs`, `--ca`, `--substantive`, or `--json` to filter `listConflicts.mjs`).

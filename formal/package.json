@@ -9,6 +9,10 @@
     "extract:check": "node scripts/extract.mjs --check",
     "verify": "node scripts/verify.mjs",
     "dafny:verify": "node dafny/scripts/verify.mjs",
+    "dafny:source-ids": "node dafny/scripts/generateSourceIds.mjs",
+    "dafny:source-ids:check": "node dafny/scripts/generateSourceIds.mjs --check",
+    "dafny:wiring": "node dafny/scripts/checkWiring.mjs",
+    "dafny:coverage": "node dafny/scripts/checkCoverage.mjs",
     "dafny:conflicts": "node dafny/scripts/listConflicts.mjs",
     "dafny:sweep:irs": "tsx dafny/irs/sweepIrs.ts",
     "dafny:sweep:ca": "tsx dafny/ca/sweepCa.ts"

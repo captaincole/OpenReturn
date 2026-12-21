@@ -1,15 +1,21 @@
 /*
- * Escape-hatch audit + Parallel SHA-256-cached Z3 verification + Standalone JS compile.
+ * Escape-hatch audit + Wiring audit + Parallel SHA-256-cached Z3 verification +
+ * Standalone JS compile.
  *
  * Supports independent jurisdiction scopes (`irs/` and `ca/`) as well as infra-only
  * (`shared/TaxCore.dfy`) so each PR verifies standalone:
+ *  - Audits every `.dfy` file for forbidden escape hatches (`assume`, `{:verify false}`, `expect`, `real`).
+ *  - Runs `checkWiring.mjs` to enforce clause reachability, `Facts` field usage,
+ *    `RuleChoice`/`RuleOverride` wiring, `ClauseCitations()` validity, and zero raw block-ID literals.
  *  - Verifies every `.dfy` file in parallel across up to 8 workers.
- *  - Caches per-file Z3 pass keyed by SHA-256(TaxCore.dfy + file) in `.dafny-cache/`.
+ *  - Caches per-file Z3 pass keyed by SHA-256(TaxCore.dfy + jurisdiction *SourceIds.dfy + file)
+ *    in `.dafny-cache/`.
  *  - Compiles `irs/IrsChecker.dfy` -> `generated/IrsChecker.js` and/or
  *    `ca/CaChecker.dfy` -> `generated/CaChecker.js` whenever present.
  *
  * Flags:
  *  - `--no-cache`      Force a full cold Z3 verification of every file.
+ *  - `--skip-wiring`   Skip the static `checkWiring.mjs` audit.
  *  - `--scope=irs`     Verify & compile only `shared/` + `irs/`.
  *  - `--scope=ca`      Verify & compile only `shared/` + `ca/`.
  */
@@ -27,6 +33,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const dafnyRoot = join(__dirname, "..");
 const dafnyBin = process.env.DAFNY_BIN || "/opt/homebrew/bin/dafny";
 const noCache = process.argv.includes("--no-cache");
+const skipWiring = process.argv.includes("--skip-wiring");
 const scopeArg = process.argv.find((a) => a.startsWith("--scope="))?.split("=")[1] ?? "all";
 const workers = Math.max(1, Math.min(8, cpus().length));
 
@@ -97,6 +104,17 @@ console.log(
   `Escape-hatch audit PASSED (${dfyFiles.length} .dfy files, ${totalLoc} LOC, 0 escape hatches, scope=${scopeArg})`,
 );
 
+// 1b. Static wiring, dead-code, field-usage, conflict-wiring & citation-literal audit
+if (!skipWiring) {
+  try {
+    execFileSync(process.execPath, [join(__dirname, "checkWiring.mjs"), `--scope=${scopeArg}`], {
+      stdio: "inherit",
+    });
+  } catch {
+    process.exit(1);
+  }
+}
+
 // 2. Parallel per-file Z3 verification with SHA-256 cache
 const cacheDir = join(dafnyRoot, ".dafny-cache");
 mkdirSync(cacheDir, { recursive: true });
@@ -104,6 +122,10 @@ const cachePath = join(cacheDir, "verified.json");
 const cache = !noCache && existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, "utf8")) : {};
 
 const taxCoreSrc = fileContents.get(join(dafnyRoot, "shared/TaxCore.dfy")) ?? "";
+const irsSourceIdsFile = join(dafnyRoot, "irs/IrsSourceIds.dfy");
+const caSourceIdsFile = join(dafnyRoot, "ca/CaSourceIds.dfy");
+const irsSourceIdsSrc = fileContents.get(irsSourceIdsFile) ?? "";
+const caSourceIdsSrc = fileContents.get(caSourceIdsFile) ?? "";
 const entrypointFiles = new Set(ENTRYPOINTS.map((e) => e.file));
 
 function fileHash(file) {
@@ -111,6 +133,14 @@ function fileHash(file) {
   h.update("dafny-4.11:");
   h.update(taxCoreSrc);
   h.update("\0");
+  const rel = relative(dafnyRoot, file);
+  if (rel.startsWith("irs/") && irsSourceIdsSrc && file !== irsSourceIdsFile) {
+    h.update(irsSourceIdsSrc);
+    h.update("\0");
+  } else if (rel.startsWith("ca/") && caSourceIdsSrc && file !== caSourceIdsFile) {
+    h.update(caSourceIdsSrc);
+    h.update("\0");
+  }
   h.update(fileContents.get(file) ?? "");
   return h.digest("hex");
 }

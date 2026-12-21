@@ -1,6 +1,6 @@
 /*
- * Shared core types and exact integer arithmetic for OpenReturn's
- * 19-Statute Dafny Return Checker.
+ * Shared core types and exact integer arithmetic for OpenReturn Dafny 4.11
+ * Statute-Up Return Checkers.
  *
  * All dollar amounts are unbounded mathematical integers (`int`), compiled
  * by Dafny to exact `BigNumber` in JavaScript (zero float64 rounding drift).
@@ -107,6 +107,34 @@ module TaxCore {
     rejectedSource: string,
     whenScope: string,
     reason: string
+  )
+
+  /*
+   * Statutory subdivision coverage & citation traceability types.
+   *
+   * Every statute module declares:
+   * - `OutOfScopeBlock`: statutory subdivision explicitly scoped out of the
+   *   module (with a non-trivial >= 15-char reason), never silently omitted.
+   * - `ClauseCitation`: maps a reachable `Clause_*` predicate/function name to
+   *   its compiled `IrsSourceIds` / `CaSourceIds` block-ID constants.
+   * - `ModuleCoverage`: per-module coverage manifest aggregated by
+   *   `AllModuleCoverage()` and checked exhaustively by `checkCoverage.mjs`.
+   */
+  datatype OutOfScopeBlock = OutOfScopeBlock(
+    blockId: string,
+    reason: string
+  )
+
+  datatype ClauseCitation = ClauseCitation(
+    clauseName: string,
+    sources: seq<string>
+  )
+
+  datatype ModuleCoverage = ModuleCoverage(
+    moduleName: string,
+    coveredSections: seq<string>,
+    clauseCitations: seq<ClauseCitation>,
+    outOfScope: seq<OutOfScopeBlock>
   )
 
   lemma RoundRatioNonNeg(n: int, d: int)
