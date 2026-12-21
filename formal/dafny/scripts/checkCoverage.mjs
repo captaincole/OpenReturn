@@ -30,17 +30,21 @@ const formalReq = createRequire(resolve(worktreeRoot, "formal/package.json"));
 const MIN_OUT_OF_SCOPE_REASON_LEN = 15;
 
 const JURISDICTIONS = [
-  { scope: "irs", moduleName: "IrsChecker", bundlePath: join(dafnyRoot, "generated/IrsChecker.js") },
+  {
+    scope: "irs",
+    moduleName: "IrsChecker",
+    bundlePath: join(dafnyRoot, "generated/IrsChecker.js"),
+  },
   { scope: "ca", moduleName: "CaChecker", bundlePath: join(dafnyRoot, "generated/CaChecker.js") },
 ];
 
-const scopeArg = process.argv.find((a) => a.startsWith("--scope="))?.split("=")[1] ?? "all";
+const scopeArg = process.argv.find((arg) => arg.startsWith("--scope="))?.split("=")[1] ?? "all";
 if (!["all", "irs", "ca"].includes(scopeArg)) {
   console.error(`Unknown --scope=${scopeArg} (expected all, irs, or ca)`);
   process.exit(1);
 }
 
-const dafnyStr = (v) => v.toVerbatimString(false);
+const dafnyStr = (value) => value.toVerbatimString(false);
 
 function dafnySeqToArray(seq) {
   const arr = [];
@@ -57,7 +61,8 @@ function isJurisdictionPresent(scope) {
 }
 
 const activeJurisdictions = JURISDICTIONS.filter(
-  (j) => (scopeArg === "all" || j.scope === scopeArg) && isJurisdictionPresent(j.scope),
+  (candidate) =>
+    (scopeArg === "all" || candidate.scope === scopeArg) && isJurisdictionPresent(candidate.scope),
 );
 
 if (activeJurisdictions.length === 0) {
@@ -69,17 +74,17 @@ if (activeJurisdictions.length === 0) {
 
 const violations = [];
 
-for (const j of activeJurisdictions) {
-  const sectionBlocksPath = join(dafnyRoot, j.scope, "section-blocks.json");
+for (const jurisdiction of activeJurisdictions) {
+  const sectionBlocksPath = join(dafnyRoot, jurisdiction.scope, "section-blocks.json");
   if (!existsSync(sectionBlocksPath)) {
     violations.push(
-      `[${j.scope}] Missing ${relative(dafnyRoot, sectionBlocksPath)} — run \`npm --prefix formal run dafny:source-ids\``,
+      `[${jurisdiction.scope}] Missing ${relative(dafnyRoot, sectionBlocksPath)} — run \`npm --prefix formal run dafny:source-ids\``,
     );
     continue;
   }
-  if (!existsSync(j.bundlePath)) {
+  if (!existsSync(jurisdiction.bundlePath)) {
     violations.push(
-      `[${j.scope}] Missing compiled bundle ${relative(dafnyRoot, j.bundlePath)} — run \`npm --prefix formal run dafny:verify\``,
+      `[${jurisdiction.scope}] Missing compiled bundle ${relative(dafnyRoot, jurisdiction.bundlePath)} — run \`npm --prefix formal run dafny:verify\``,
     );
     continue;
   }
@@ -87,23 +92,23 @@ for (const j of activeJurisdictions) {
   const sectionBlocksJson = JSON.parse(readFileSync(sectionBlocksPath, "utf8"));
   const sectionsMap = sectionBlocksJson.sections ?? {};
 
-  const code = readFileSync(j.bundlePath, "utf8");
-  const mods = vm.runInNewContext(`${code}\n;({ ${j.moduleName} })`, {
+  const code = readFileSync(jurisdiction.bundlePath, "utf8");
+  const mods = vm.runInNewContext(`${code}\n;({ ${jurisdiction.moduleName} })`, {
     require: formalReq,
     console,
     process,
     Buffer,
   });
 
-  const entryDefault = mods[j.moduleName]?.__default;
+  const entryDefault = mods[jurisdiction.moduleName]?.__default;
   if (!entryDefault || typeof entryDefault.AllModuleCoverage !== "function") {
     violations.push(
-      `[${j.scope}] ${j.moduleName}.AllModuleCoverage() is not exported in ${relative(dafnyRoot, j.bundlePath)}`,
+      `[${jurisdiction.scope}] ${jurisdiction.moduleName}.AllModuleCoverage() is not exported in ${relative(dafnyRoot, jurisdiction.bundlePath)}`,
     );
     continue;
   }
 
-  const reachableByModule = getReachableClausesByModule(j.scope);
+  const reachableByModule = getReachableClausesByModule(jurisdiction.scope);
   const rawCoverage = dafnySeqToArray(entryDefault.AllModuleCoverage());
 
   let totalCoveredSections = 0;
@@ -126,14 +131,16 @@ for (const j of activeJurisdictions) {
 
     const reachableClauses = reachableByModule.get(modName);
     if (!reachableClauses) {
-      violations.push(`[${j.scope}] ${modName}: module declared in AllModuleCoverage() not found in ${j.scope}/*.dfy`);
+      violations.push(
+        `[${jurisdiction.scope}] ${modName}: module declared in AllModuleCoverage() not found in ${jurisdiction.scope}/*.dfy`,
+      );
     }
 
     const citedBlocks = new Set();
     for (const cc of clauseCitations) {
       if (reachableClauses && !reachableClauses.has(cc.clauseName)) {
         violations.push(
-          `[${j.scope}] ${modName}: ClauseCitation("${cc.clauseName}") is not a Clause_* reachable from Check_*`,
+          `[${jurisdiction.scope}] ${modName}: ClauseCitation("${cc.clauseName}") is not a Clause_* reachable from Check_*`,
         );
         continue;
       }
@@ -145,7 +152,7 @@ for (const j of activeJurisdictions) {
       const trimmed = oos.reason.trim();
       if (trimmed.length < MIN_OUT_OF_SCOPE_REASON_LEN) {
         violations.push(
-          `[${j.scope}] ${modName}: OutOfScopeBlock("${oos.blockId}") has trivial reason (${trimmed.length} < ${MIN_OUT_OF_SCOPE_REASON_LEN} chars): ${JSON.stringify(oos.reason)}`,
+          `[${jurisdiction.scope}] ${modName}: OutOfScopeBlock("${oos.blockId}") has trivial reason (${trimmed.length} < ${MIN_OUT_OF_SCOPE_REASON_LEN} chars): ${JSON.stringify(oos.reason)}`,
         );
       } else {
         validOutOfScope.set(oos.blockId, trimmed);
@@ -156,7 +163,7 @@ for (const j of activeJurisdictions) {
       const expectedBlocks = sectionsMap[sectionId];
       if (!Array.isArray(expectedBlocks) || expectedBlocks.length === 0) {
         violations.push(
-          `[${j.scope}] ${modName}: covered section "${sectionId}" is not present in ${j.scope}/section-blocks.json`,
+          `[${jurisdiction.scope}] ${modName}: covered section "${sectionId}" is not present in ${jurisdiction.scope}/section-blocks.json`,
         );
         continue;
       }
@@ -170,7 +177,7 @@ for (const j of activeJurisdictions) {
         } else {
           totalOmitted += 1;
           violations.push(
-            `[${j.scope}] ${modName}: silently omitted subdivision "${blockId}" in section "${sectionId}" (neither cited by a reachable Clause_* nor listed in outOfScope with >= ${MIN_OUT_OF_SCOPE_REASON_LEN}-char reason)`,
+            `[${jurisdiction.scope}] ${modName}: silently omitted subdivision "${blockId}" in section "${sectionId}" (neither cited by a reachable Clause_* nor listed in outOfScope with >= ${MIN_OUT_OF_SCOPE_REASON_LEN}-char reason)`,
           );
         }
       }
@@ -178,14 +185,14 @@ for (const j of activeJurisdictions) {
   }
 
   console.log(
-    `Coverage [${j.scope}]: ${rawCoverage.length} modules, ${totalCoveredSections} covered sections, ${totalBlocks} subdivisions (${totalCited} cited, ${totalScopedOut} explicitly scoped out, ${totalOmitted} silently omitted)`,
+    `Coverage [${jurisdiction.scope}]: ${rawCoverage.length} modules, ${totalCoveredSections} covered sections, ${totalBlocks} subdivisions (${totalCited} cited, ${totalScopedOut} explicitly scoped out, ${totalOmitted} silently omitted)`,
   );
 }
 
 if (violations.length > 0) {
   console.error(`\nCoverage check FAILED with ${violations.length} violation(s):`);
-  for (const v of violations) {
-    console.error(`  - ${v}`);
+  for (const violation of violations) {
+    console.error(`  - ${violation}`);
   }
   process.exit(1);
 }

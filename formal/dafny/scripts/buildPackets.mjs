@@ -34,18 +34,18 @@ function querySql(db, sql) {
 }
 
 function statuteBlocks(secIds, blockPrefixes = [], maxChars = 60000) {
-  const list = secIds.map((s) => `'usc-26-2025::sec::${s}'`).join(",");
+  const list = secIds.map((section) => `'usc-26-2025::sec::${section}'`).join(",");
   const prefixClause =
     blockPrefixes.length > 0
-      ? ` AND (${blockPrefixes.map((p) => `block_id LIKE 'usc-26-2025::sec::${p}%'`).join(" OR ")})`
+      ? ` AND (${blockPrefixes.map((prefix) => `block_id LIKE 'usc-26-2025::sec::${prefix}%'`).join(" OR ")})`
       : "";
   const rows = querySql(
     lawDb,
     `SELECT block_id, replace(text, char(10), ' ') FROM ref_blocks WHERE doc_id='usc-26-2025' AND section_id IN (${list})${prefixClause} ORDER BY section_id, ordinal;`,
   );
   let out = "";
-  for (const r of rows) {
-    const chunk = `### \`${r.id}\`\n${r.text}\n\n`;
+  for (const row of rows) {
+    const chunk = `### \`${row.id}\`\n${row.text}\n\n`;
     if (out.length + chunk.length > maxChars) {
       out += `\n_(truncated remaining blocks at ${maxChars} chars)_\n`;
       break;
@@ -56,18 +56,18 @@ function statuteBlocks(secIds, blockPrefixes = [], maxChars = 60000) {
 }
 
 function corpusBlocks(docIds, likeTerms = [], maxChars = 40000) {
-  const list = docIds.map((d) => `'${d}'`).join(",");
+  const list = docIds.map((docId) => `'${docId}'`).join(",");
   const filter =
     likeTerms.length > 0
-      ? ` AND (${likeTerms.map((t) => `lower(text) LIKE '%${t.toLowerCase()}%'`).join(" OR ")})`
+      ? ` AND (${likeTerms.map((term) => `lower(text) LIKE '%${term.toLowerCase()}%'`).join(" OR ")})`
       : "";
   const rows = querySql(
     corpusDb,
     `SELECT block_id, replace(text, char(10), ' ') FROM ref_blocks WHERE doc_id IN (${list})${filter} ORDER BY doc_id, ordinal;`,
   );
   let out = "";
-  for (const r of rows) {
-    const chunk = `### \`${r.id}\`\n${r.text}\n\n`;
+  for (const row of rows) {
+    const chunk = `### \`${row.id}\`\n${row.text}\n\n`;
     if (out.length + chunk.length > maxChars) {
       out += `\n_(truncated remaining corpus blocks at ${maxChars} chars)_\n`;
       break;
@@ -105,7 +105,16 @@ const STATUTES = [
     title: "IRC § 63(c), (f) — 2025 Standard Deduction & Additional Age/Blind Amounts",
     sections: ["s63"],
     corpusDocs: ["irs-1040-face-2025", "irs-1040-inst-2025"],
-    corpusTerms: ["15,750", "31,500", "23,625", "standard deduction", "1,350", "450", "1,600", "2,000"],
+    corpusTerms: [
+      "15,750",
+      "31,500",
+      "23,625",
+      "standard deduction",
+      "1,350",
+      "450",
+      "1,600",
+      "2,000",
+    ],
   },
 
   // Wave 2 (Rates, CapGains, AMT, SE, Addl Medicare)
@@ -114,21 +123,45 @@ const STATUTES = [
     title: "IRC § 1(j)(2) — 2025 Regular Federal Tax Rate Schedules",
     sections: ["s1"],
     corpusDocs: ["irs-1040-inst-2025"],
-    corpusTerms: ["tax computation worksheet", "11,925", "48,475", "103,350", "197,300", "250,525", "626,350", "751,600"],
+    corpusTerms: [
+      "tax computation worksheet",
+      "11,925",
+      "48,475",
+      "103,350",
+      "197,300",
+      "250,525",
+      "626,350",
+      "751,600",
+    ],
   },
   {
     name: "IRC_001h_CapitalGains",
     title: "IRC § 1(h) — Qualified Dividends and Capital Gain Tax Worksheet (0%/15%/20%)",
     sections: ["s1"],
     corpusDocs: ["irs-1040-inst-2025"],
-    corpusTerms: ["qualified dividends and capital gain tax worksheet", "48,350", "96,700", "533,400", "600,050"],
+    corpusTerms: [
+      "qualified dividends and capital gain tax worksheet",
+      "48,350",
+      "96,700",
+      "533,400",
+      "600,050",
+    ],
   },
   {
     name: "IRC_055_AMT",
     title: "IRC § 55 — Alternative Minimum Tax (Form 6251, 2025 Exemptions & 26%/28%)",
     sections: ["s55"],
     corpusDocs: ["irs-6251-face-2025", "irs-6251-inst-2025"],
-    corpusTerms: ["88,100", "137,000", "68,500", "626,350", "1,252,700", "239,100", "119,550", "exemption"],
+    corpusTerms: [
+      "88,100",
+      "137,000",
+      "68,500",
+      "626,350",
+      "1,252,700",
+      "239,100",
+      "119,550",
+      "exemption",
+    ],
   },
   {
     name: "IRC_1401_SelfEmployment",
@@ -165,7 +198,15 @@ const STATUTES = [
     title: "IRC § 62(a)(2)(D), § 219, § 221 — Schedule 1 Adjustments (Educator, IRA, Student Loan)",
     sections: ["s62", "s219", "s221"],
     corpusDocs: ["irs-1040s1-face-2025", "irs-1040-inst-2025"],
-    corpusTerms: ["educator expenses", "300", "student loan interest deduction worksheet", "2,500", "ira deduction worksheet", "7,000", "8,000"],
+    corpusTerms: [
+      "educator expenses",
+      "300",
+      "student loan interest deduction worksheet",
+      "2,500",
+      "ira deduction worksheet",
+      "7,000",
+      "8,000",
+    ],
   },
 
   // Wave 4 (Credits: CTC, Dependent Care, Education, Savers)
@@ -188,7 +229,17 @@ const STATUTES = [
     title: "IRC § 25A — American Opportunity & Lifetime Learning Credits (Form 8863)",
     sections: ["s25a"],
     corpusDocs: ["irs-8863-face-2025", "irs-8863-inst-2025"],
-    corpusTerms: ["2,500", "4,000", "2,000", "10,000", "80,000", "90,000", "160,000", "180,000", "40%"],
+    corpusTerms: [
+      "2,500",
+      "4,000",
+      "2,000",
+      "10,000",
+      "80,000",
+      "90,000",
+      "160,000",
+      "180,000",
+      "40%",
+    ],
   },
   {
     name: "IRC_025B_SaversCredit",
@@ -211,24 +262,77 @@ const STATUTES = [
     title: "IRC § 36B — ACA Premium Tax Credit & Repayment Caps (Form 8962)",
     sections: ["s36b"],
     corpusDocs: ["irs-8962-face-2025", "irs-8962-inst-2025"],
-    corpusTerms: ["table 1", "table 2", "table 5", "repayment limitation", "applicable figure", "15,060", "20,440"],
+    corpusTerms: [
+      "table 1",
+      "table 2",
+      "table 5",
+      "repayment limitation",
+      "applicable figure",
+      "15,060",
+      "20,440",
+    ],
   },
   {
     name: "IRC_OBBBA_Schedule1A",
     title: "IRC §§ 224, 225, 163(h)(4), 151(d)(5) — 2025 OBBBA Schedule 1-A Deductions",
     sections: ["s224", "s225", "s163"],
     corpusDocs: ["irs-1040s1a-face-2025", "irs-1040-inst-2025"],
-    corpusTerms: ["schedule 1-a", "25,000", "12,500", "10,000", "6,000", "150,000", "300,000", "75,000", "100,000", "overtime", "qualified tips", "car loan"],
+    corpusTerms: [
+      "schedule 1-a",
+      "25,000",
+      "12,500",
+      "10,000",
+      "6,000",
+      "150,000",
+      "300,000",
+      "75,000",
+      "100,000",
+      "overtime",
+      "qualified tips",
+      "car loan",
+    ],
   },
 
   // Wave 6 (Witness Stress Test: 4 Unverified Stateful / Allocation / Matching / Ledger Statutes)
   {
     name: "IRC_469_PassiveLoss",
-    title: "IRC § 469 — Passive Activity Loss Limitations, $25k Rental Allowance & Real Estate Pro (Form 8582)",
+    title:
+      "IRC § 469 — Passive Activity Loss Limitations, $25k Rental Allowance & Real Estate Pro (Form 8582)",
     sections: ["s469"],
-    blockPrefixes: ["s469::a", "s469::b", "s469::c-1", "s469::c-2", "s469::c-7", "s469::d", "s469::g-1", "s469::i", "s469::j-4"],
+    blockPrefixes: [
+      "s469::a",
+      "s469::b",
+      "s469::c-1",
+      "s469::c-2",
+      "s469::c-7",
+      "s469::d",
+      "s469::g-1",
+      "s469::i",
+      "s469::j-4",
+    ],
     corpusDocs: ["irs-8582-face-2025", "irs-8582-inst-2025"],
-    corpusTerms: ["25,000", "100,000", "150,000", "12,500", "50,000", "75,000", "part i", "part ii", "part iv", "part v", "part vi", "part vii", "worksheet", "special allowance", "line 1", "line 4", "line 5", "line 9", "line 10", "line 11"],
+    corpusTerms: [
+      "25,000",
+      "100,000",
+      "150,000",
+      "12,500",
+      "50,000",
+      "75,000",
+      "part i",
+      "part ii",
+      "part iv",
+      "part v",
+      "part vi",
+      "part vii",
+      "worksheet",
+      "special allowance",
+      "line 1",
+      "line 4",
+      "line 5",
+      "line 9",
+      "line 10",
+      "line 11",
+    ],
   },
   {
     name: "IRC_1091_WashSales",
@@ -236,28 +340,75 @@ const STATUTES = [
     sections: ["s1091"],
     blockPrefixes: ["s1091::a", "s1091::b", "s1091::c", "s1091::d", "s1091::e"],
     corpusDocs: ["irs-8949-face-2025", "irs-8949-inst-2025", "irs-pub-550-2025"],
-    corpusTerms: ["wash sale", "30 days", "code w", "substantially identical", "basis", "disallowed"],
+    corpusTerms: [
+      "wash sale",
+      "30 days",
+      "code w",
+      "substantially identical",
+      "basis",
+      "disallowed",
+    ],
   },
   {
     name: "IRC_461l_ExcessBusinessLoss",
-    title: "IRC § 461(l) — Limitation on Excess Business Losses of Noncorporate Taxpayers (Form 461)",
+    title:
+      "IRC § 461(l) — Limitation on Excess Business Losses of Noncorporate Taxpayers (Form 461)",
     sections: ["s461"],
     blockPrefixes: ["s461::l"],
     corpusDocs: ["irs-461-face-2025", "irs-461-inst-2025"],
-    corpusTerms: ["313,000", "626,000", "line 1", "line 9", "line 10", "line 11", "line 12", "line 13", "line 14", "line 15", "line 16", "excess business loss", "capital"],
+    corpusTerms: [
+      "313,000",
+      "626,000",
+      "line 1",
+      "line 9",
+      "line 10",
+      "line 11",
+      "line 12",
+      "line 13",
+      "line 14",
+      "line 15",
+      "line 16",
+      "excess business loss",
+      "capital",
+    ],
   },
   {
     name: "IRC_408_ProRataIraBasis",
-    title: "IRC §§ 408(d), 408(o), 408A — Nondeductible IRA Basis & Backdoor Roth Pro-Rata Rule (Form 8606)",
+    title:
+      "IRC §§ 408(d), 408(o), 408A — Nondeductible IRA Basis & Backdoor Roth Pro-Rata Rule (Form 8606)",
     sections: ["s408", "s408a"],
     blockPrefixes: ["s408::d-1", "s408::d-2", "s408::o", "s408a::d-3"],
     corpusDocs: ["irs-8606-face-2025", "irs-8606-inst-2025"],
-    corpusTerms: ["line 1", "line 2", "line 3", "line 4", "line 5", "line 6", "line 7", "line 8", "line 9", "line 10", "line 11", "line 12", "line 13", "line 14", "line 15", "line 16", "line 17", "line 18", "basis", "pro rata", "conversion"],
+    corpusTerms: [
+      "line 1",
+      "line 2",
+      "line 3",
+      "line 4",
+      "line 5",
+      "line 6",
+      "line 7",
+      "line 8",
+      "line 9",
+      "line 10",
+      "line 11",
+      "line 12",
+      "line 13",
+      "line 14",
+      "line 15",
+      "line 16",
+      "line 17",
+      "line 18",
+      "basis",
+      "pro rata",
+      "conversion",
+    ],
   },
 ];
 
-const onlyArg = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
-const selected = onlyArg ? STATUTES.filter((s) => onlyArg.split(",").includes(s.name)) : STATUTES;
+const onlyArg = process.argv.find((arg) => arg.startsWith("--only="))?.slice(7);
+const selected = onlyArg
+  ? STATUTES.filter((statute) => onlyArg.split(",").includes(statute.name))
+  : STATUTES;
 
 for (const st of selected) {
   const md = [
