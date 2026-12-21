@@ -14,6 +14,7 @@
     "dafny:wiring": "node dafny/scripts/checkWiring.mjs",
     "dafny:numbers": "node dafny/scripts/checkNumbers.mjs",
     "dafny:coverage": "node dafny/scripts/checkCoverage.mjs",
+    "dafny:evidence": "node dafny/scripts/checkEvidence.mjs",
     "dafny:conflicts": "node dafny/scripts/listConflicts.mjs",
     "dafny:sweep:irs": "tsx dafny/irs/sweepIrs.ts",
     "dafny:sweep:ca": "tsx dafny/ca/sweepCa.ts"

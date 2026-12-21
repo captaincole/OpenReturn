@@ -30,14 +30,32 @@ Use the exact same `RuleChoice<T>` with `chosenSource == rejectedSource` (same `
 
 ## When Do IRS Instructions Beat Literal Statute Text? (4-Test Checklist)
 
+**Two rules cover every conflict:**
+
+1. **Record every conflict in code,** also when the standard order below settles it. A reader must see that the texts differ, which one the code follows, and why.
+2. **A choice that departs from the standard order needs published evidence.** `CONFLICT_ADJUDICATIONS.md` links it: the regulation, the Rev. Proc. with the table, the Act with the effective date, a ruling, a court decision or established commentary. `checkEvidence.mjs` lists each departure that has no link, and fails for a converted module.
+
 Legally, **Statute (`usc-26-*`) > Treasury Regulations (`cfr-26-*`) > IRS Form & Instructions (`irs-*`)**. Follow an IRS form/instruction over literal statute text **only** when one of these 4 tests holds — and tag `kind` accordingly:
 
-1. **`scrivener` — Congress typo:** Literal statute cites a nonsensical or unrelated section, and Treasury Regs + IRS forms unanimously correct it (e.g. `8959-F3`: `§ 1401(b)(2)(B)` citing `3121(b)(2)` instead of `3101(b)(2)`).
+1. **`scrivener` — the law's text is mistaken and the instructions are right,** and published sources say so. See the next section for the test.
 2. **`delegated_table` — Statutory delegation:** The statute itself explicitly authorizes IRS tables or rounding (e.g. `§ 32(f)(1)` EIC `$50`-bracket table; `§ 6102` whole-dollar rounding; `§ 24(i)` COLA).
 3. **`form_mechanics` — Box placement / MeF arithmetic (`$0` tax diff):** Total tax is identical, or IRS e-file arithmetic requires a form-line convention (e.g. Form 8962 Line 5 capping printed FPL% at `401`).
 4. **`effective_date` — Amendment lag in the law snapshot:** `federal.db` already contains next tax year's enacted amendment while the current tax year's effective law matches the current IRS form (e.g. `55-EFFDATE-2025`: OBBBA 50% AMT phaseout effective 2026+ vs TY 2025 25%).
 
 If **none** of the 4 tests holds and an IRS instruction changes a taxpayer's dollars against the statute: **the statute legally wins**, and the conflict must be escalated to a CPA (`RuleChoice` with `kind := "full_conflict"` or `"partial_conflict"`).
+
+### When the instructions are right and the law's text is not
+
+This is real, and it is rare. In a few places the statute or a regulation is mistyped or was overtaken by another rule, everyone follows the instructions, and that is well documented in public. The code follows the instruction against the law's text only when all four of these hold:
+
+1. **Our copy is right.** The words match the publisher's text, so the mistake is not ours.
+2. **The two texts give different dollars.**
+3. **Published sources outside the form say that the instruction is right:** a regulation, a revenue ruling or notice, a court decision, the Joint Committee on Taxation, or established tax commentary. The form and its instructions do not count as evidence for themselves, and neither does our own reasoning.
+4. **The record shows it.** A `RuleChoice` holds both readings and quotes the words that are not followed. `CONFLICT_ADJUDICATIONS.md` gives the links.
+
+With no published source, the code follows the law's text and the record says that the question is open. A harsh or an odd result is not a mistake.
+
+Example: **§ 1401(b)(2)(B)** reduces the Additional Medicare Tax threshold by wages taxed "under section 3121(b)(2)". That paragraph is about domestic service in a college club and imposes no tax. The Treasury regulation, 26 CFR § 1.1401-1(d)(2)(i), says "section 3101(b)(2)", as Form 8959 does. Record: `1401B2B-SCRIVENER-3101`.
 
 ---
 
