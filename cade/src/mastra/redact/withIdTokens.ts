@@ -1,13 +1,15 @@
-import { createTokenizer, hasTokens, resolveDeep, TokenInValueError } from "../db/idVault";
+import { createTokenizer, TokenInValueError } from "../db/idVault";
 import { redactIds } from "../models";
 import { requireUserContext } from "../tools/core/userContext";
+import { hasTokens, resolveDeep } from "./idResolve";
 
 /*
  * The tool side of REDACT_IDS. The model only ever has tokens ([SSN-1]), so before
- * a tool's body runs, restore facts and keys from the filing's vault. Keep
- * ambiguous short tokens in notes for the next model call. A key built from a TIN is
- * the key the tool wrote. After it runs, with REDACT_IDS on, every ID number in
- * its output becomes a token again.
+ * a tool's body runs, restore facts and keys from the filing's vault
+ * (redact/idResolve.ts, which also refuses a made-up token and a number in a
+ * field of another kind). Keep ambiguous short tokens in notes for the next
+ * model call. A key built from a TIN is the key the tool wrote. After it runs,
+ * with REDACT_IDS on, every ID number in its output becomes a token again.
  *
  * Tokens are resolved whether or not REDACT_IDS is on now: a thread from a time
  * it was on still holds them, and a token must never be stored as a value.
@@ -35,7 +37,7 @@ export function withIdTokens<T extends Executable>(tool: T): T {
     const redact = redactIds();
     if (!redact && !hasTokens(input)) return execute.call(tool, input, context);
     const { scope } = await requireUserContext(context as Parameters<typeof requireUserContext>[0]);
-    const resolved = await resolveDeep(scope, input, redact);
+    const { value: resolved } = await resolveDeep(scope, input, redact);
     if (!redact) return execute.call(tool, resolved, context);
     try {
       const output = await execute.call(tool, resolved, context);

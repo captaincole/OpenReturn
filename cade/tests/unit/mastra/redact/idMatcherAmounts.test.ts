@@ -17,6 +17,7 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 
 const filings = await import("../../../../src/mastra/db/filings");
 const vault = await import("../../../../src/mastra/db/idVault");
+const { resolveDeep } = await import("../../../../src/mastra/redact/idResolve");
 
 async function freshTokenizer() {
   const scope = { userId: `owner-${crypto.randomUUID()}`, filingId: crypto.randomUUID() };
@@ -250,7 +251,7 @@ describe("through the vault: an amount never becomes a number the filing holds",
     const payload = { value: { socialSecurity: 18000, ssn: 666123456 } };
     const shown = await tokenizer.deep(payload);
     expect(shown).toEqual({ value: { socialSecurity: 18000, ssn: "[SSN-1]" } });
-    const back = await vault.resolveDeep(scope, shown);
+    const back = (await resolveDeep(scope, shown)).value;
     expect(back.value.socialSecurity).toBe(18000);
   });
 });

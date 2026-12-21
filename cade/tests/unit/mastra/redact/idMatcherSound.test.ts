@@ -21,6 +21,7 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 
 const filings = await import("../../../../src/mastra/db/filings");
 const vault = await import("../../../../src/mastra/db/idVault");
+const { resolveDeep } = await import("../../../../src/mastra/redact/idResolve");
 
 async function freshTokenizer() {
   const scope = { userId: `owner-${crypto.randomUUID()}`, filingId: crypto.randomUUID() };
@@ -138,7 +139,7 @@ describe("structured values and keys round-trip", () => {
     };
     const masked = await tokenizer.deep(keys);
     expect(JSON.stringify(masked)).not.toMatch(/12-3456789|123456789|666-12-3456|4455667788/);
-    expect(await vault.resolveDeep(scope, masked)).toEqual(keys);
+    expect((await resolveDeep(scope, masked)).value).toEqual(keys);
   });
   it("ID fields are covered by name, amounts and other numbers are not", async () => {
     const { tokenizer } = await freshTokenizer();

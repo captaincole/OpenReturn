@@ -52,8 +52,12 @@ async function tokenizerFor(
   return {
     text: (text, context) => tokenizer.text(withholdDataUrls(text), context),
     deep: (value) => tokenizer.deep(withholdFiles(value) as typeof value),
+    modelWrote: (value) => tokenizer.modelWrote(withholdFiles(value) as typeof value),
   };
 }
+
+/* A tool call's arguments, and their copy on its result: the model's words, which label nothing. */
+const MODEL_WROTE = new Set(["args", "input", "rawInput"]);
 
 /* Preserve the original object when nothing changed, including missing optional fields. */
 async function tokenizeFields(part: Part, tokenizer: Tokenizer, fields: string[]): Promise<Part> {
@@ -61,7 +65,10 @@ async function tokenizeFields(part: Part, tokenizer: Tokenizer, fields: string[]
   for (const field of fields) {
     const value = part[field];
     if (value === undefined) continue;
-    const replacement = await tokenizer.deep(value instanceof Error ? value.message : value);
+    const shown = value instanceof Error ? value.message : value;
+    const replacement = await (MODEL_WROTE.has(field)
+      ? tokenizer.modelWrote(shown)
+      : tokenizer.deep(shown));
     if (replacement !== value) next = { ...next, [field]: replacement };
   }
   return next;

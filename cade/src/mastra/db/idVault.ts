@@ -1,6 +1,6 @@
-import { PLACEHOLDER_RE, placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
-import { isNarrative, tokenFitsField } from "../redact/idFields";
-import { findAllIds, isIdField, labelFromKey, reusable } from "../redact/idMatcher";
+import { placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
+import { hasShapeOf } from "../redact/idFields";
+import { findAllIds, isIdField, labelFromKey, type IdMatch } from "../redact/idMatcher";
 import { asStr, ensureAppSchema, getAppDb, nowIso, type Scope } from "./appDb";
 
 /*
@@ -14,24 +14,22 @@ import { asStr, ensureAppSchema, getAppDb, nowIso, type Scope } from "./appDb";
  * "666123456" are two entries), so a token always resolves to the text it
  * replaced. A fact key built from a TIN (`w2.ein-987654321`) then comes back
  * from the model as the same key.
+ *
+ * A token's text never changes, but the kind in it is only what the number was
+ * first taken for. What decides where a number may go is what it was called
+ * outright (`said`): by a word next to it, by the question it answers, by its
+ * written form, by the field a tool returned it in. Nine bare digits with no
+ * label are called nothing. redact/idResolve.ts reads this when a token comes
+ * back from the model.
  */
 
 export interface VaultEntry {
+  /* The kind in the token's text. */
   kind: PlaceholderKind;
   token: string;
   value: string;
-}
-
-/* A token the model passed that this filing's vault does not hold. Tokens are not secret. */
-export class UnknownTokenError extends Error {
-  constructor(tokens: string[]) {
-    const examples = tokens.filter((token) => !/\d{4}/.test(token)).join(", ");
-    super(
-      `Unknown ID token${examples ? " " + examples : ""}. Pass a token exactly as it appeared in the conversation. ` +
-        `Never make one up. If the number is new, ask the taxpayer to confirm it.`,
-    );
-    this.name = "UnknownTokenError";
-  }
+  /* The kinds this spelling was called outright; none when its kind was assumed. */
+  said: PlaceholderKind[];
 }
 
 /* Scoped like the rest of app.db: the caller's Scope names the filing and its owner. */
@@ -40,13 +38,14 @@ const IN_VAULT = `FROM id_vault WHERE filing_id = ? AND user_id = ?`;
 export async function allValues(scope: Scope): Promise<VaultEntry[]> {
   await ensureAppSchema();
   const res = await getAppDb().execute({
-    sql: `SELECT kind, token, value ${IN_VAULT} ORDER BY created_at, token`,
+    sql: `SELECT kind, token, value, said ${IN_VAULT} ORDER BY created_at, token`,
     args: [scope.filingId, scope.userId],
   });
   return res.rows.map((row) => ({
     kind: asStr(row.kind) as PlaceholderKind,
     token: asStr(row.token),
     value: asStr(row.value),
+    said: asStr(row.said).split(",").filter(Boolean) as PlaceholderKind[],
   }));
 }
 
@@ -54,27 +53,45 @@ export async function allValues(scope: Scope): Promise<VaultEntry[]> {
  * The token for a value as written: the one the filing already has for it, of any
  * kind, else a new one numbered after the kind's last. One statement inserts, so
  * two calls at once cannot take the same number.
+ *
+ * `said` is whether the value was called this kind outright. A value the filing
+ * already holds then gains the kind, if its form allows it: "the routing number
+ * is 322271627" makes a number first typed bare a routing number too.
  */
 export async function tokenFor(
   scope: Scope,
   kind: PlaceholderKind,
   value: string,
+  said = true,
 ): Promise<string> {
   await ensureAppSchema();
   const db = getAppDb();
   const owner = [scope.filingId, scope.userId];
   const stored = async () =>
-    db.execute({ sql: `SELECT token ${IN_VAULT} AND value = ?`, args: [...owner, value] });
-  const existing = await stored();
-  if (existing.rows[0]) return asStr(existing.rows[0].token);
-  await db.execute({
-    sql: `INSERT OR IGNORE INTO id_vault (filing_id, user_id, kind, token, value, created_at)
-          VALUES (?, ?, ?, '[' || ? || '-' ||
-            (SELECT COUNT(*) + 1 ${IN_VAULT} AND kind = ?) || ']', ?, ?)`,
-    args: [...owner, kind, kind, ...owner, kind, value, nowIso()],
-  });
-  const token = asStr((await stored()).rows[0]?.token);
-  if (!token) throw new Error(`id_vault: no token stored for a ${kind} value`);
+    asStr(
+      (await db.execute({ sql: `SELECT token ${IN_VAULT} AND value = ?`, args: [...owner, value] }))
+        .rows[0]?.token,
+    );
+  let token = await stored();
+  if (!token) {
+    await db.execute({
+      sql: `INSERT OR IGNORE INTO id_vault (filing_id, user_id, kind, token, value, said, created_at)
+            VALUES (?, ?, ?, '[' || ? || '-' ||
+              (SELECT COUNT(*) + 1 ${IN_VAULT} AND kind = ?) || ']', ?, ?, ?)`,
+      args: [...owner, kind, kind, ...owner, kind, value, said ? kind : "", nowIso()],
+    });
+    token = await stored();
+    if (!token) throw new Error(`id_vault: no token stored for a ${kind} value`);
+  }
+  /* After an insert too: of two calls at once for a new value, one insert wins and the other's kind is added here. */
+  if (said && hasShapeOf(kind, value)) {
+    await db.execute({
+      sql: `UPDATE id_vault SET said = said || CASE WHEN said = '' THEN '' ELSE ',' END || ?
+            WHERE filing_id = ? AND user_id = ? AND value = ?
+              AND instr(',' || said || ',', ',' || ? || ',') = 0`,
+      args: [kind, ...owner, value, kind],
+    });
+  }
   return token;
 }
 
@@ -100,7 +117,7 @@ function fieldLabel(row: Record<string, unknown>, key: string) {
   return key;
 }
 
-async function mapStrings(
+export async function mapStrings(
   value: unknown,
   fn: (text: string, field: string) => Promise<string> | string,
   field = "",
@@ -140,44 +157,6 @@ const isPlainObject = (value: object) => {
   return proto === Object.prototype || proto === null;
 };
 
-/* Whether any string under `value` holds a token. No database read. */
-export function hasTokens(value: unknown): boolean {
-  if (typeof value === "string") return new RegExp(PLACEHOLDER_RE.source).test(value);
-  if (Array.isArray(value)) return value.some(hasTokens);
-  if (value !== null && typeof value === "object")
-    return Object.entries(value).some(([key, item]) => hasTokens(key) || hasTokens(item));
-  return false;
-}
-
-/*
- * Resolve each token from this filing before the tool runs. In redacted mode
- * keep ambiguous short tokens in narrative text that will go back to a model.
- * Fact values and keys still get the original spelling.
- */
-export async function resolveDeep<T>(scope: Scope, value: T, protectNotes = false): Promise<T> {
-  const tokens = new Set<string>();
-  await mapStrings(value, (text) => {
-    for (const match of text.matchAll(PLACEHOLDER_RE)) tokens.add(match[0]);
-    return text;
-  });
-  if (tokens.size === 0) return value;
-  const byToken = new Map((await allValues(scope)).map((entry) => [entry.token, entry]));
-  const unknown = [...tokens].filter((token) => !byToken.has(token));
-  if (unknown.length > 0) throw new UnknownTokenError(unknown);
-  return (await mapStrings(value, (text, field) =>
-    text.replace(PLACEHOLDER_RE, (token) => {
-      const entry = byToken.get(token)!;
-      if (!tokenFitsField(field, entry.kind)) {
-        throw new Error(
-          "ID token kind does not match the destination field. Confirm the identifier.",
-        );
-      }
-      if (protectNotes && isNarrative(labelFromKey(field)) && !reusable(entry)) return token;
-      return entry.value;
-    }),
-  )) as T;
-}
-
 /* A fact, assumption or decision about to be stored with a token in it. */
 export class TokenInValueError extends Error {
   constructor(paths: string[]) {
@@ -212,42 +191,55 @@ export function assertNoTokenValue(
 
 /*
  * Replaces ID numbers with tokens. One tokenizer reads the vault once, then keeps
- * the entries it adds, so a payload with many strings costs one read.
+ * the entries it adds, so a payload with many strings costs one read, and a
+ * string costs the same however many numbers the vault holds.
  */
 export interface Tokenizer {
   text(text: string, context?: string): Promise<string>;
   deep<T>(value: T): Promise<T>;
+  /*
+   * The same as `deep`, for the arguments of a tool call as the model wrote
+   * them. A number there is still covered, but the field the model put it in
+   * says nothing about what it is: otherwise the model could make a number fit
+   * a field by misusing it there.
+   */
+  modelWrote<T>(value: T): Promise<T>;
 }
 
 export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
   const known: VaultEntry[] = await allValues(scope);
   const byValue = new Map(known.map((entry) => [entry.value, entry]));
 
-  async function tokenOf(kind: PlaceholderKind, value: string): Promise<string> {
+  async function tokenOf({ kind, value, explicit }: IdMatch, labels: boolean): Promise<string> {
+    const said = labels && explicit;
     let entry = byValue.get(value);
     if (!entry) {
-      entry = { kind, value, token: await tokenFor(scope, kind, value) };
+      const token = await tokenFor(scope, kind, value, said);
+      entry = { kind, value, token, said: said ? [kind] : [] };
       byValue.set(value, entry);
       known.push(entry);
+    } else if (said && !entry.said.includes(kind) && hasShapeOf(kind, value)) {
+      await tokenFor(scope, kind, value);
+      entry.said.push(kind);
     }
     return entry.token;
   }
 
-  async function text(input: string, context = ""): Promise<string> {
+  async function text(input: string, context = "", labels = true): Promise<string> {
     const matches = findAllIds(input, known, context);
     if (!matches.length) return input;
     let out = "";
     let at = 0;
     for (const match of matches) {
-      out += input.slice(at, match.start) + (await tokenOf(match.kind, match.value));
+      out += input.slice(at, match.start) + (await tokenOf(match, labels));
       at = match.end;
     }
     return out + input.slice(at);
   }
 
-  async function deep<T>(value: T): Promise<T> {
+  async function deep<T>(value: T, labels = true): Promise<T> {
     const before = byValue.size;
-    const replace = (each: string, field: string) => text(each, labelFromKey(field));
+    const replace = (each: string, field: string) => text(each, labelFromKey(field), labels);
     const result = await mapStrings(value, replace);
     /*
      * A note may quote a bare number whose label occurs in a sibling field.
@@ -256,7 +248,11 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
     return (byValue.size === before ? result : await mapStrings(value, replace)) as T;
   }
 
-  return { text, deep };
+  return {
+    text: (input, context) => text(input, context),
+    deep: (value) => deep(value),
+    modelWrote: (value) => deep(value, false),
+  };
 }
 
 export async function tokenizeText(scope: Scope, text: string, context?: string): Promise<string> {

@@ -19,7 +19,8 @@ const { createOwnerFiling } = await import("../../../../src/mastra/db/filings");
 const { getAppDb } = await import("../../../../src/mastra/db/appDb");
 const { requireProcessorUserContext, requireUserContext } =
   await import("../../../../src/mastra/tools/core/userContext");
-const { resolveDeep, tokenFor } = await import("../../../../src/mastra/db/idVault");
+const { tokenFor } = await import("../../../../src/mastra/db/idVault");
+const { resolveDeep } = await import("../../../../src/mastra/redact/idResolve");
 
 const userId = "test-user";
 const contextOf = (user: string) =>
@@ -60,9 +61,8 @@ describe("the filing a call works on", () => {
     const { scope } = await processor();
     expect(scope).toEqual((await tool(mainThreadId(userId, 2025))).scope);
     const token = await tokenFor(scope, "SSN", "666-12-3456");
-    expect(await resolveDeep((await tool("studio-thread-3f6c1d")).scope, { ssn: token })).toEqual({
-      ssn: "666-12-3456",
-    });
+    const resolved = await resolveDeep((await tool("studio-thread-3f6c1d")).scope, { ssn: token });
+    expect(resolved.value).toEqual({ ssn: "666-12-3456" });
   });
 
   it("needs an active owner, for the redactor as for a tool", async () => {

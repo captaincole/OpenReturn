@@ -239,6 +239,8 @@ const APP_SCHEMA_DDL: string[] = [
   /*
    * REDACT_IDS: each ID number the model saw as a token ([SSN-1]) and its real value
    * as written (idVault.ts). Plaintext like tax_facts. One token per value in a filing.
+   * `kind` is the kind in the token's text. `said` lists the kinds the number was
+   * called outright ("SSN,ACCT"); empty when its kind was only assumed.
    */
   `CREATE TABLE IF NOT EXISTS id_vault (
            filing_id  TEXT NOT NULL REFERENCES filings(id) ON DELETE CASCADE,
@@ -246,6 +248,7 @@ const APP_SCHEMA_DDL: string[] = [
            kind       TEXT NOT NULL CHECK (kind IN ('SSN','ITIN','ATIN','EIN','TIN','RTN','ACCT','ID')),
            token      TEXT NOT NULL,
            value      TEXT NOT NULL,
+           said       TEXT NOT NULL DEFAULT '',
            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
            UNIQUE (filing_id, value),
            UNIQUE (filing_id, token)

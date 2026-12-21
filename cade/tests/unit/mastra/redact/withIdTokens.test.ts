@@ -84,7 +84,9 @@ describe("withIdTokens", () => {
     async (flag) => {
       process.env.REDACT_IDS = flag;
       const token = await vault.tokenFor(scope, "RTN", "011000015");
-      await expect(run(withIdTokens(recordSsn), { ssn: token })).rejects.toThrow(/token kind/);
+      await expect(run(withIdTokens(recordSsn), { ssn: token })).rejects.toThrow(
+        "This number was given as a routing number, so it can't go in ssn. Ask the taxpayer to confirm what the number is.",
+      );
       expect(seen).toEqual([]);
     },
   );

@@ -1,7 +1,7 @@
 import { identifierLike } from "./idAccounts";
 import { ID_LABELS } from "./idLabels";
 import type { IdKind } from "./idMatcher";
-import { type Claims, type Reading, TOKEN_NAME } from "./idText";
+import { abaChecksumValid, type Claims, type Reading, TOKEN_NAME } from "./idText";
 
 /*
  * IDs in structured values: a tool's field, a serialized field inside text
@@ -54,6 +54,35 @@ export function tokenFitsField(field: string, kind: IdKind): boolean {
   return expected === "TIN" || kind === "TIN" || (expected !== "EIN" && kind !== "EIN");
 }
 
+/* Nine digits, with or without separators between them. */
+const NINE = /^\d(?:(?:\s*[-./_]\s*|\s+)?\d){8}$/;
+
+/*
+ * Whether a number's own form allows a kind, when nothing was said about it:
+ * nine digits for a tax ID, nine that pass the bank checksum for a routing
+ * number, 4 to 22 characters with a digit for an account number.
+ */
+export function hasShapeOf(kind: IdKind, value: string): boolean {
+  if (kind === "ID") return true;
+  if (kind === "ACCT") return value.length >= 4 && value.length <= 22 && /\d/.test(value);
+  return NINE.test(value) && (kind !== "RTN" || abaChecksumValid(value.replace(/\D/g, "")));
+}
+
+/*
+ * Whether a number may go in a field. Nine bare digits are a valid SSN, EIN,
+ * routing number and account number alike, so the digits cannot say; what the
+ * number was called can. `said` holds the kinds the taxpayer or a tool called
+ * it outright: one of them must fit the field. A number nobody called anything
+ * (nine digits taken for an SSN) goes wherever its form fits: refusing it
+ * would leave no way to record it.
+ */
+export function numberFitsField(field: string, value: string, said: readonly IdKind[]): boolean {
+  const expected = fieldKind(labelFromKey(field));
+  if (!expected) return true;
+  if (said.length === 0) return hasShapeOf(expected, value);
+  return said.some((kind) => tokenFitsField(field, kind));
+}
+
 /* Free text copied from a tool into a later model request, including Canon's review. */
 export const isNarrative = (label: string) =>
   /^(?:rationale|dissenting considerations|(?:source )?notes?)$/.test(label);
@@ -69,8 +98,6 @@ export function isIdField(field: string): boolean {
 
 const AMOUNT_ID = /^(?:nec|unemployment|gross)-\d+$/i;
 const FORM_NAME = /^(?:form|schedule|sch|statement|attachment)-/i;
-/* Nine digits, with or without separators between them. */
-const NINE = /^\d(?:(?:\s*[-./_]\s*|\s+)?\d){8}$/;
 const ONE_VALUE = /^[a-z0-9#]+(?:[-./_ ]+[a-z0-9]+)*$/i;
 const NOT_AN_ACCOUNT = /^(?:(?:19|20)\d{2}|\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4}|\d+\.\d{1,2})$/;
 

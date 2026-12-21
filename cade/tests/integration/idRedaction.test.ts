@@ -54,6 +54,7 @@ const { createStorage } = await import("../../src/mastra/server/storage");
 const filings = await import("../../src/mastra/db/filings");
 const taxFacts = await import("../../src/mastra/db/taxFacts");
 const vault = await import("../../src/mastra/db/idVault");
+const { resolveDeep } = await import("../../src/mastra/redact/idResolve");
 const aiDecisions = await import("../../src/mastra/db/aiDecisions");
 
 const userId = "owner-test";
@@ -354,7 +355,7 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
     expect(groundInputs).toHaveLength(2);
     const sent = JSON.stringify(groundInputs.at(-1));
     expect(sent).not.toMatch(/666-21-8777|0712|666487733/);
-    const restored = await vault.resolveDeep(scope, groundInputs.at(-1));
+    const restored = (await resolveDeep(scope, groundInputs.at(-1))).value;
     expect(restored).toMatchObject({
       decision: { supportingFactKeys: [key] },
       facts: [{ key, value: { [key]: { accountNumber: "AB-0712", ssn: "666487733" } } }],

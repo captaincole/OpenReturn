@@ -13,6 +13,12 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 
 const filings = await import("../../../../src/mastra/db/filings");
 const vault = await import("../../../../src/mastra/db/idVault");
+const { hasTokens, resolveDeep, UnknownTokenError } =
+  await import("../../../../src/mastra/redact/idResolve");
+
+/* What a tool is handed for an input that holds tokens. */
+const resolve = async (scope: { userId: string; filingId: string }, input: unknown) =>
+  (await resolveDeep(scope, input)).value;
 
 const YEAR = 2025;
 const mine = { userId: "owner", filingId: crypto.randomUUID() };
@@ -61,6 +67,20 @@ describe("tokenFor and valueFor", () => {
     const tokens = await Promise.all(values.map((value) => vault.tokenFor(scope, "SSN", value)));
     expect(new Set(tokens).size).toBe(values.length);
   });
+
+  it("gives one number asked for twice at once one token, and keeps what both calls called it", async () => {
+    const scope = { userId: "at-once", filingId: crypto.randomUUID() };
+    await filings.createOwnerFiling({ ...scope, taxYear: YEAR });
+    const values = Array.from({ length: 60 }, (_, index) => `6662${1000 + (index % 30)}9`);
+    const tokens = await Promise.all(
+      values.map((value, index) => vault.tokenFor(scope, index < 30 ? "SSN" : "ACCT", value)),
+    );
+    expect(new Set(tokens).size).toBe(30);
+    const all = await vault.allValues(scope);
+    expect(all).toHaveLength(30);
+    expect(new Set(all.map((entry) => entry.token)).size).toBe(30);
+    for (const entry of all) expect([...entry.said].sort()).toEqual(["ACCT", "SSN"]);
+  });
 });
 
 describe("tokenizeText and resolveDeep", () => {
@@ -68,7 +88,7 @@ describe("tokenizeText and resolveDeep", () => {
     const text = `My wife's SSN is 666-65-4321 and routing number 011000015.`;
     const tokenized = await vault.tokenizeText(mine, text);
     expect(tokenized).toBe(`My wife's SSN is [SSN-7] and routing number [RTN-1].`);
-    expect(await vault.resolveDeep(mine, tokenized)).toBe(text);
+    expect(await resolve(mine, tokenized)).toBe(text);
   });
 
   it("covers a known number whatever its label says", async () => {
@@ -95,7 +115,7 @@ describe("tokenizeText and resolveDeep", () => {
     const shown = await vault.tokenizeDeep(mine, row);
     expect(shown.accountNumber).toMatch(/^\[ACCT-\d+\]$/);
     expect(shown.note).toBe("Confirmed " + shown.accountNumber);
-    expect(await vault.resolveDeep(mine, shown)).toEqual(row);
+    expect(await resolve(mine, shown)).toEqual(row);
   });
 
   it("gives back the same object when nothing changed", async () => {
@@ -105,17 +125,15 @@ describe("tokenizeText and resolveDeep", () => {
 
   it("resolves tokens in nested inputs", async () => {
     const input = { facts: [{ key: "identity.spouse.ssn", value: "[SSN-2]" }], n: 3 };
-    expect(await vault.resolveDeep(mine, input)).toEqual({
+    expect(await resolve(mine, input)).toEqual({
       facts: [{ key: "identity.spouse.ssn", value: SPOUSE_SSN }],
       n: 3,
     });
   });
 
   it("refuses a token the filing does not hold, naming the token only", async () => {
-    await expect(vault.resolveDeep(mine, { value: "[SSN-99]" })).rejects.toThrow(
-      vault.UnknownTokenError,
-    );
-    await expect(vault.resolveDeep(theirs, { value: "[RTN-1]" })).rejects.toThrow(/\[RTN-1\]/);
+    await expect(resolve(mine, { value: "[SSN-99]" })).rejects.toThrow(UnknownTokenError);
+    await expect(resolve(theirs, { value: "[RTN-1]" })).rejects.toThrow(/\[RTN-1\]/);
   });
 });
 
@@ -132,7 +150,7 @@ describe("fact keys that hold a TIN come back unchanged", () => {
   ])("%j", async (output) => {
     const shown = await vault.tokenizeDeep(keyed, output);
     expect(JSON.stringify(shown)).not.toMatch(/\d{7}/);
-    expect(await vault.resolveDeep(keyed, shown)).toEqual(output);
+    expect(await resolve(keyed, shown)).toEqual(output);
   });
 
   it("round-trips dynamic keys and account slugs exactly, including on a cold read", async () => {
@@ -140,15 +158,13 @@ describe("fact keys that hold a TIN come back unchanged", () => {
     const row = { [key]: { accountNumber: "AB-0123", formId: "ab-0123" } };
     const shown = await vault.tokenizeDeep(keyed, row);
     expect(JSON.stringify(shown)).not.toMatch(/666|0123/);
-    expect(vault.hasTokens({ [Object.keys(shown)[0]]: true })).toBe(true);
-    expect(await vault.resolveDeep(keyed, shown)).toEqual(row);
+    expect(hasTokens({ [Object.keys(shown)[0]]: true })).toBe(true);
+    expect(await resolve(keyed, shown)).toEqual(row);
     const token = await vault.tokenFor(keyed, "SSN", "666-23-1001");
-    await expect(vault.resolveDeep(keyed, { [token]: true, "666-23-1001": false })).rejects.toThrow(
+    await expect(resolve(keyed, { [token]: true, "666-23-1001": false })).rejects.toThrow(
       /overwrite/,
     );
-    await expect(vault.resolveDeep(keyed, { "[SSN-9999]": false })).rejects.toThrow(
-      vault.UnknownTokenError,
-    );
+    await expect(resolve(keyed, { "[SSN-9999]": false })).rejects.toThrow(UnknownTokenError);
   });
 
   it("covers numeric ID fields without turning wages, years or CUSIPs into IDs", async () => {
@@ -178,7 +194,7 @@ describe("fact keys that hold a TIN come back unchanged", () => {
     const output = { factKey: "self_employment.nec.tin-123456701.form-1" };
     const shown = await vault.tokenizeDeep(keyed, output);
     expect(shown.factKey).toMatch(/^self_employment\.nec\.tin-\[(EIN|TIN)-\d+\]\.form-1$/);
-    expect(await vault.resolveDeep(keyed, shown)).toEqual(output);
+    expect(await resolve(keyed, shown)).toEqual(output);
   });
 });
 
@@ -230,7 +246,9 @@ describe("resolving a token into a structured field", () => {
     { payerTin: "[ACCT-1]" },
     { decisionKey: "decisions.tax_id", decision: "[RTN-1]" },
   ])("rejects incompatible tokens in %j", async (input) => {
-    await expect(vault.resolveDeep(scope, input)).rejects.toThrow(/token kind/);
+    await expect(resolve(scope, input)).rejects.toThrow(
+      /^This number was given as an? [A-Za-z ]+, so it can't go in [\w.]+\. Ask the taxpayer/,
+    );
   });
 
   it("accepts compatible person identifiers and generic payer TINs", async () => {
@@ -240,7 +258,7 @@ describe("resolving a token into a structured field", () => {
       routingNumber: "[RTN-1]",
       accountNumber: "[ACCT-1]",
     };
-    expect(await vault.resolveDeep(scope, input)).toEqual({
+    expect(await resolve(scope, input)).toEqual({
       ssn: ["912-70-1234", "912-93-1234", "666138888"],
       payerTin: ["666-21-4555", "12-3456789"],
       routingNumber: "011000015",
@@ -254,6 +272,44 @@ describe("resolving a token into a structured field", () => {
       { ...ordinary, sourceNote: "Confirmed [ACCT-1]" },
     );
     expect(await vault.tokenizeText(scope, "Confirmed 00456")).toBe("Confirmed 00456");
+  });
+});
+
+/*
+ * Every tool result and every replayed message goes through a tokenizer, so its
+ * cost per string must not depend on how many numbers the filing holds. The
+ * payload has the size of a case state: about 11,000 strings.
+ */
+describe("the cost of tokenizing", () => {
+  it("does not grow with the number of values in the vault", { timeout: 60_000 }, async () => {
+    const payload = {
+      forms: Array.from({ length: 40 }, (_form, form) => ({
+        formId: `form-${form}`,
+        fields: Array.from({ length: 120 }, (_field, line) => ({
+          fieldId: `form-${form}.line_${line}`,
+          label: `Line ${line} amount of the thing`,
+          value: line % 3 ? line * 137.5 : `text value ${line}`,
+        })),
+      })),
+    };
+    const millis = async (size: number) => {
+      const scope = { userId: `speed-${size}`, filingId: crypto.randomUUID() };
+      await filings.createOwnerFiling({ ...scope, taxYear: YEAR });
+      for (let index = 0; index < size; index += 1) {
+        const value = `666${String(100000 + index * 1009).slice(-6)}`;
+        await vault.tokenFor(scope, index % 2 ? "SSN" : "ACCT", value);
+      }
+      const runs = [];
+      for (let run = 0; run < 2; run += 1) {
+        const start = performance.now();
+        expect(await (await vault.createTokenizer(scope)).deep(payload)).toBe(payload);
+        runs.push(performance.now() - start);
+      }
+      return Math.min(...runs);
+    };
+    const empty = await millis(0);
+    /* One pattern per vault entry per string, as it once was, took over ten times as long at this size. */
+    expect(await millis(400)).toBeLessThan(2 * empty + 500);
   });
 });
 
