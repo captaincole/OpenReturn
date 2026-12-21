@@ -13,7 +13,8 @@ Each decision below also sits in the code, in a comment that starts with `DECISI
 
 ## Principles that came out of the decisions
 
-- **A form's own instructions decide how that form is filled.** When the instructions of form A describe a line of form B in another way, form B's instructions win.
+- **The statute wins over a form's instructions when the two give different dollars** (2026-12-21). The order is statute, then regulations, then the form and its instructions. Rows decided before this date can follow the instructions; each changes in its own pull request.
+- **Between two forms, a form's own instructions decide how that form is filled.** When the instructions of form A describe a line of form B in another way, form B's instructions win.
 - **A guide written for one group applies to that group.** Publication 225 is the farmer's tax guide. It governs a farm's forms. On every other form, the form's own instructions decide.
 - **The form's arithmetic wins over a sentence that breaks it.** When a sentence in the instructions gives an amount that the form's own lines cannot produce, the engine follows the lines.
 - **A person does not pick the better number item by item.** Where the IRS accepts more than one method, the engine applies one rule the same way every time.
