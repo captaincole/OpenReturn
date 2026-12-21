@@ -126,9 +126,10 @@ const GROUPS = /\d{2,6}(?: \d{2,6}){1,4}(?:-\d+)?(?!\w)/y;
  * identifier: a value is never cut into a clear part and a token. Not a word
  * that goes on as a date, a decimal, a grouped amount or a rate ("12/31/2024",
  * "1,200", "5 percent"). A slash after a longer number joins no date.
+ * `afterDash`: a dash before it parts it from a whole number.
  */
-export function valueAt(src: string, at: number): Value | undefined {
-  if (/[a-z0-9-]/i.test(src[at - 1] ?? "")) return undefined;
+export function valueAt(src: string, at: number, afterDash = false): Value | undefined {
+  if ((afterDash ? /[a-z0-9]/i : /[a-z0-9-]/i).test(src[at - 1] ?? "")) return undefined;
   GROUPS.lastIndex = at;
   WORD.lastIndex = at;
   const raw = (GROUPS.exec(src) ?? WORD.exec(src))?.[0];
@@ -175,10 +176,10 @@ export function writtenAsAmount(src: string, start: number, end: number): boolea
 }
 
 /* An eight-digit date: "20240115", "01152024". */
-export const dateLike = (digits: string) =>
-  /^(?:(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])|(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:19|20)\d{2})$/.test(
-    digits,
-  );
+const MONTH_DAY = "(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])";
+const YEAR = "(?:19[2-9]|20[0-4])\\d";
+const DATE = new RegExp(`^(?:${YEAR}${MONTH_DAY}|${MONTH_DAY}${YEAR})$`);
+export const dateLike = (digits: string) => DATE.test(digits);
 
 /* A filename often joins a form and a tax ID with underscores or dashes. */
 export function filenameAt(src: string, end: number): boolean {

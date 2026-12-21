@@ -293,6 +293,9 @@ function classify(candidate: Candidate, scene: Scene): Id | undefined {
   return labeled || bareNine(candidate, scene, seen);
 }
 
+/* "-01", "-A". A longer rest is a number of its own: "021000021-4455667788". */
+const SUFFIX = 4;
+
 /* The IDs in a reading that the vault does not need to know already, in no particular order. */
 function freshIds(reading: Reading, context: string): Found[] {
   const { src, from } = reading;
@@ -319,7 +322,8 @@ function freshIds(reading: Reading, context: string): Found[] {
     for (const candidate of candidates) {
       if (!tier.includes(candidate.shape) || !claims.free(candidate.start, candidate.end)) continue;
       /* "12-3456789-01" for the account number: the whole of it, not its first nine digits. */
-      if ((scene.replies.get(candidate.start) ?? 0) > candidate.end) continue;
+      const suffix = (scene.replies.get(candidate.start) ?? 0) - candidate.end;
+      if (suffix > 0 && suffix <= SUFFIX) continue;
       const id = classify(candidate, scene);
       if (!id) continue;
       add(id, candidate);

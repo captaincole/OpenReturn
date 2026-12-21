@@ -47,12 +47,13 @@ const MAX_LENGTH = 22;
 export const SURE_ACCOUNT_DIGITS = 8;
 
 /* Shapes a value near "account" is not: a phone, a date, a ZIP+4, a year, a form, a plan, a token. */
+const MONTH =
+  "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
 const NOT_A_NUMBER = [
   /^(?:1[- ])?\d{3}[- ]\d{3}[- ]\d{4}$/,
   /^\d{1,2}-\d{1,2}-(?:\d{2}|\d{4})$/,
   /^\d{4}-\d{1,2}-\d{1,2}$/,
-  /^(?:[a-z]{3,9}-\d{1,2}|\d{1,2}-[a-z]{3,9})-(?:19|20)\d{2}$/i,
-  /^(?:19|20)\d{2}-(?:19|20)?\d{2}$/,
+  new RegExp(`^(?:${MONTH}-\\d{1,2}|\\d{1,2}-${MONTH})-(?:19|20)\\d{2}$`, "i"),
   /^\d{5}-\d{4}$/,
   /^(?:19|20)\d{2}$/,
   /^\d{3,4}-?[a-z]{1,5}$/i,
@@ -60,6 +61,9 @@ const NOT_A_NUMBER = [
   /^(?:form|schedule|sch|statement|attachment)-/i,
   TOKEN_NAME,
 ];
+
+/* "2021-2024", "2023-24": years, unless a label says otherwise ("policy number: 2024-2031"). */
+const YEARS = /^(?:19|20)\d{2}-(?:19|20)?\d{2}$/;
 
 const digitCount = (raw: string) => raw.replace(/\D/g, "").length;
 const stripped = (raw: string) => raw.replace(/[- ]/g, "");
@@ -70,7 +74,7 @@ const stripped = (raw: string) => raw.replace(/[- ]/g, "");
  * no number without it: "Account number ACCT-1234".
  */
 const JOINED =
-  "accounts?|acct|checking|savings|routing|number|num|no|bank|aba|rtn|ally|bofa|boa|chase|citi|hsbc|pnc|sofi|td|usaa";
+  "accounts?|acct|checking|savings|routing|number|num|no|bank|aba|rtn|ally|bofa|boa|chase|citi|hsbc|pnc|sofi|td|usaa|bmo|hsa|ira";
 const PLAIN_WORD = new RegExp(`^(?:[a-z]{5,}|${JOINED})$`, "i");
 const GLUED_WORD = new RegExp(`^(?:${JOINED})(?=\\d)`, "i");
 function withoutWords(value: Value): Value {
@@ -84,8 +88,8 @@ function withoutWords(value: Value): Value {
 }
 
 /* An account number that starts at `at`. A labeled identifier keeps its letters (idText.ts, valueAt). */
-function accountAt(src: string, at: number): Value | undefined {
-  const value = valueAt(src, at);
+function accountAt(src: string, at: number, afterDash = false): Value | undefined {
+  const value = valueAt(src, at, afterDash);
   return value && withoutWords(value);
 }
 
@@ -107,6 +111,7 @@ function accountLike(raw: string, numbered: boolean): boolean {
   if (/[a-z]/i.test(raw)) return digits >= 3;
   /* An amount has no zero in front. */
   if (numbered || raw.startsWith("0")) return digits >= 4;
+  if (YEARS.test(raw)) return false;
   return digits >= 6 && !(digits < SURE_ACCOUNT_DIGITS && raw.endsWith("000"));
 }
 
@@ -185,7 +190,7 @@ const BESIDE = /[^\S\n]*[,;/&|\u2446-\u2449:-]*[^\S\n]*(?:and[^\S\n]+)?/iy;
 export function accountAfterRouting(src: string, end: number): Value | undefined {
   BESIDE.lastIndex = end;
   const gap = BESIDE.exec(src)?.[0] ?? "";
-  const beside = gap ? accountAt(src, end + gap.length) : undefined;
+  const beside = gap ? accountAt(src, end + gap.length, true) : undefined;
   if (beside) return accountLike(beside.raw, true) ? beside : undefined;
   const { at } = valueAfter(src, end);
   const introduced = at < 0 ? undefined : accountAt(src, at);
@@ -250,8 +255,25 @@ const BANK_FOLLOWS = new RegExp(
   "i",
 );
 const ROUTING = /\b(?:routing|rtn|aba)\b/i;
-/* "Opened 01152024", "since 20240115". */
-const DATED = /\b(?:on|opened|closed|since|from|until|dated?|as of)\b[^\d\n]{0,12}$/i;
+/* "Opened 01152024", "DOB 01151980". */
+const DATED =
+  /\b(?:on|opened|closed|since|from|until|dated?|as of|dob|born|birth(?:day)?|started?|moved|effective|debit(?:ed)?)\b[^\d\n]{0,12}$/i;
+/*
+ * Whether eight digits that read as a date are one: a word before them says so,
+ * or the text has another number that is the account ("Dana 01152015, account
+ * 4455667788"). Nine digits are no sign: that is the routing number or an SSN.
+ */
+const isDate = ({ src, from, runs }: Reading, start: number, end: number) =>
+  dateLike(src.slice(start, end)) &&
+  (DATED.test(src.slice(Math.max(from, start - 48), start)) ||
+    runs.some((run) => {
+      const length = run.end - run.start;
+      const other = run.start >= from && run.start !== start && length >= 7 && length !== 9;
+      return other && !run.token && !dateLike(src.slice(run.start, run.end));
+    }));
+/* "Estimated payments 1255 1255 1310": a row of amounts, but "payments to Chase 1234 5678 9012" is no row. */
+const ROW_BEFORE =
+  /\b(?:estimate[sd]|payments|premiums|deposits|donations|contributions|installments)\b(?:(?!\bto\b)[^\n]){0,40}$/i;
 
 /*
  * The numbers that are long enough to be sure, with a bank word near. Nine
@@ -260,12 +282,13 @@ const DATED = /\b(?:on|opened|closed|since|from|until|dated?|as of)\b[^\d\n]{0,1
  * number, a bank word stands beside it, a routing number is near, or its zero
  * in front says it is no amount.
  *
- * Eight digits that read as a date are one, unless the message asks for the
- * number or a routing number is on the same line ("Chase 10121985, routing …").
+ * Eight digits that could be a date are an account number when the message asks
+ * for one or a routing number is on the same line ("Chase 10121985, routing …").
  * "Savings at Chase 10121985" could be either: it stays, since a date behind a
  * token is lost to the model.
  */
-export function sureAccounts({ src, from, runs }: Reading, context: string): Value[] {
+export function sureAccounts(reading: Reading, context: string): Value[] {
+  const { src, from, runs } = reading;
   /* A field's name is no message: idFields.ts reads the value of an account field. */
   const replied = !fieldLike(context) && (aboutBank(context) || asksAgain(context));
   if (!replied && !aboutBank(src)) return [];
@@ -277,10 +300,6 @@ export function sureAccounts({ src, from, runs }: Reading, context: string): Val
         .split("\n")
         .at(-1) ?? "",
     ) || ROUTING.test(src.slice(end, end + NEAR).split("\n")[0]);
-  const isDate = ({ start, end }: Run) =>
-    dateLike(src.slice(start, end)) &&
-    !asked &&
-    (DATED.test(src.slice(Math.max(from, start - 48), start)) || !routed(start, end));
   const found: Value[] = [];
   const add = (value: Value) => {
     const { start, end } = value;
@@ -295,7 +314,8 @@ export function sureAccounts({ src, from, runs }: Reading, context: string): Val
     const length = end - start;
     if (run.token || start < from || length < SURE_ACCOUNT_DIGITS || length === 9) continue;
     const raw = src.slice(start, end);
-    if (length > MAX_LENGTH || isDate(run)) continue;
+    if (length > MAX_LENGTH || isDate(reading, start, end)) continue;
+    if (dateLike(raw) && !asked && !routed(start, end)) continue;
     /* Whole, with the code or the suffix it is written with ("CHK-44556677", "44556677-01"). */
     const value = wordEndingWith(src, from, run);
     const whole = value && value.start <= start && value.end >= end && numberLike(value.raw);
@@ -303,8 +323,9 @@ export function sureAccounts({ src, from, runs }: Reading, context: string): Val
   }
   for (const { 0: raw, index: start } of src.matchAll(GROUPED)) {
     const sure = digitCount(raw) >= 10 && numberLike(raw) && oneNumber(raw.replaceAll("-", " "));
-    if (start < from || !sure || PAYMENTS.test(raw)) continue;
+    if (start < from || !sure || (!asked && PAYMENTS.test(raw))) continue;
     const end = start + raw.length;
+    if (ROW_BEFORE.test(src.slice(Math.max(from, start - 60), start))) continue;
     const beside =
       BANK_LEADS.test(src.slice(Math.max(from, start - 48), start)) ||
       BANK_FOLLOWS.test(src.slice(end, end + 48)) ||
@@ -323,25 +344,27 @@ const ANSWERS = /(?:(?<![a-z])(?:is|it['’]?s|says)|[.!?,;:]|^)[^\S\n]*#?/gim;
 
 /*
  * What answers a question for a policy or a control number: not a value that
- * could be from another box, which is an amount ("125000"), a box 12 code with
- * its amount ("DD-14500") or a date.
+ * could be something else the message asks for, which is an amount ("125000"),
+ * a box 12 code with its amount ("DD-14500") or a date.
  */
-const BOX_12 = /^(?:[A-Z]|AA|BB|DD|EE|FF|GG|HH|II)-?\d{1,6}$/i;
-const answersIdentifier = (raw: string) =>
-  identifierLike(raw) &&
-  !NINE_SHAPED.test(raw) &&
-  !BOX_12.test(raw) &&
-  !dateLike(raw) &&
-  /[a-z-]|^\d{8,}$/i.test(raw);
+const BOX_12 = /^(?:[A-Z]|AA|BB|DD|EE|FF|GG|HH|II)-?\d{1,5}$/i;
+const ASKS_BOX_12 = /\bbox(?:es)?\b.{0,20}\b12|\bcodes?\b/i;
+function answersIdentifier(raw: string, context: string, alone: boolean): boolean {
+  if (!identifierLike(raw) || NINE_SHAPED.test(raw) || YEARS.test(raw)) return false;
+  if (BOX_12.test(raw) && ASKS_BOX_12.test(context)) return false;
+  if (dateLike(raw) && !(alone && !/\bdates?\b/i.test(context))) return false;
+  return /[a-z-]|^\d{8,}$/i.test(raw);
+}
 
 /*
  * The numbers a reply gives to a question that asks for one, as spans of `src`
  * (the reply starts at `from`). To "What's your account number?" a bare "00456"
  * is one. "What were the dividends from your Schwab account?" asks for an
- * amount, so "1250" stays. A question for a policy or a control number is
- * answered by one value, the first that can be its answer.
+ * amount, so "1250" stays. A question for a policy or a control number works the
+ * same way.
  */
-export function repliedNumbers({ src, from }: Reading, context: string): Labeled[] {
+export function repliedNumbers(reading: Reading, context: string): Labeled[] {
+  const { src, from } = reading;
   if (fieldLike(context)) return [];
   const reply = src.slice(from);
   const bare = BARE_REPLY.exec(reply);
@@ -351,16 +374,16 @@ export function repliedNumbers({ src, from }: Reading, context: string): Labeled
   if (asksForAccount(context)) {
     return places.flatMap((place) => {
       const value = accountAt(src, from + place);
-      if (!value || !oneNumber(value.raw)) return [];
+      if (!value || !oneNumber(value.raw) || isDate(reading, value.start, value.end)) return [];
       const { raw } = value;
       const fits = bare ? numberLike(raw) && digitCount(raw) >= 4 : accountLike(raw, false);
       return fits ? [{ ...value, kind: "ACCT" as const }] : [];
     });
   }
   if (!asksForIdentifier(context)) return [];
-  for (const place of places) {
+  return places.flatMap((place) => {
     const value = valueAt(src, from + place);
-    if (value && answersIdentifier(value.raw)) return [{ ...value, kind: "ID" }];
-  }
-  return [];
+    const fits = value && answersIdentifier(value.raw, context, !!bare);
+    return fits ? [{ ...value, kind: "ID" as const }] : [];
+  });
 }

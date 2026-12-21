@@ -65,11 +65,11 @@ With `REDACT_IDS=1` (or `true`, `on`) a model is shown a token in place of an ID
 
 - **Where.** In chat (your messages, replayed history, Cade's working memory), tool results, Ask The Tax Code and the grounding requests to Canon.
 - **Attachments are withheld.** No file reaches a model: not a new chat attachment, not one in replayed history, and a prior-year return import is refused. Cade gets the text you typed with the file and asks for the values. Nothing reads a PDF or a scan in its place (no OCR). A document the return must include is still stored and attached, unread.
-- **Not covered:** names, addresses, phone numbers, emails and dates of birth. A bank account number is covered once you say what it is ("account number 4455667788"), name a bank account near eight digits or more ("checking at Chase, 4455667788"), or give it in answer to Cade's question; other digits with no label are left as typed, because they could be an amount. For the same reason a tax ID with unusual spacing and no label ("666 123 456", "12 3456789") is left as typed; "SSN 666 123 456" is covered.
+- **Not covered:** names, addresses, phone numbers, emails and dates of birth. A bank account number is covered once you say what it is ("account number 4455667788"), name a bank account near eight digits or more ("checking at Chase, 4455667788"), or give it in answer to Cade's question. Eight digits that read as a date ("Chase 10121985") need the label, the question or a routing number beside them. Other digits with no label are left as typed, because they could be an amount. For the same reason a tax ID with unusual spacing and no label ("666 123 456", "12 3456789") is left as typed; "SSN 666 123 456" is covered.
 - **Also outside it:** a request made to Canon directly, and your data on disk. `app.db` holds the facts and the token table (`id_vault`) as plain text.
 - **A last check.** Before a chat request leaves, Cade looks in it for the numbers the filing holds: a tax ID or routing number, or an all-digit account number of eight digits or more. If one is still there the request is not sent, and the turn fails with a message that gives a count and no number.
 - **Logs.** Trace exports are off, and a log line reads "Details withheld (REDACT_IDS)", with the error's class when the logger is given the error itself.
-- **Turning it off.** Earlier conversations still hold tokens, and tools keep resolving them.
+- **Turning it off.** Earlier conversations still hold tokens, and tools keep resolving them. A fact, assumption or decision that holds a literal token (`[ID-1]`) no vault entry stands behind is refused, on or off.
 
 ## Inside
 

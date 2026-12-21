@@ -115,6 +115,9 @@ describe("findIds finds ID numbers", () => {
     /* A control, policy or claim NUMBER is a labeled identifier, whatever its shape. */
     ["Employee W-2 control number 666345678", ["ID:666345678"]],
     ["policy number 666-12-3456", ["ID:666-12-3456"]],
+    ["policy number POL-12-2024", ["ID:POL-12-2024"]],
+    ["claim number 2023-15", ["ID:2023-15"]],
+    ["account number: CHK-12-2024", ["ACCT:CHK-12-2024"]],
     ["Claim no. 666-12-3456", ["ID:666-12-3456"]],
     ['{"controlNumber":"666345678","box1":666345678}', ["ID:666345678"]],
   ])("%s", (text, expected) => {
@@ -742,6 +745,7 @@ describe("an account number long enough to be sure", () => {
     [`Routing-021000021, Acct-${ACCOUNT}`, ACCOUNT],
     ["021000021 44556677-checking", "44556677"],
     ["Refund to Chase 10121985, routing 021000021", "10121985"],
+    ["send payments to checking 1234 5678 9012", "1234 5678 9012"],
   ])("%j", (text, number) => expect(kinds(text)).toContain(`ACCT:${number}`));
 
   it.each([

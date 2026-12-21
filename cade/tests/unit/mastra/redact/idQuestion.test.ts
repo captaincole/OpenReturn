@@ -78,12 +78,40 @@ describe("a reply", () => {
     ["Chase-4455667788", "What's your account number?", "4455667788"],
     ["12-3456789-01 is my checking", "What's your account number?", "12-3456789-01"],
     ["it's 445566778-01 thanks", "What's your account number?", "445566778-01"],
+    ["445566778-IRA", "What's your account number?", "445566778"],
+    ["4455667", "What are your bank details for direct deposit?", "4455667"],
+    [
+      "1234 5678 9012",
+      "That account number has 11 digits. Can you double-check it? A wrong number delays your refund payment.",
+      "1234 5678 9012",
+    ],
+    [
+      "4455667788, opened 01152024",
+      "What's your account number, and when did you open it?",
+      "4455667788",
+    ],
+    [
+      "Dana 01152015, account 4455667788",
+      "What's your dependent's date of birth? And your account number?",
+      "4455667788",
+    ],
     ["4455667788", "What are your bank details for the refund?", "4455667788"],
     ["you're right 44556677889", "Can you double-check that number?", "44556677889"],
     ["you're right 1234 5678 9012", "Can you double-check that number?", "1234 5678 9012"],
     ["Chase 1234 5678 9012", "What are your bank details for the refund?", "1234 5678 9012"],
   ])("%j to %j is the account number %j", (reply, message, number) => {
     expect(values(reply, message)).toEqual([`ACCT:${number}`]);
+  });
+
+  it.each([
+    ["POL-1234567\nPOL-7654321", "What's the policy number on each 1095-A?", 2],
+    ["12345678, 87654321", "What's the control number (box d) on each W-2?", 2],
+    ["A123456", "What's your member ID?", 1],
+    ["10121985", "What's the policy number?", 1],
+  ])("%j to %j is covered whole", (reply, message, count) => {
+    const wanted = reply.split(/[\n,] ?/).map((value) => `ID:${value}`);
+    expect(wanted).toHaveLength(count);
+    expect(values(reply, message)).toEqual(wanted);
   });
 
   it.each([
@@ -149,6 +177,7 @@ describe("a reply", () => {
 
   it.each([
     "4455667788/021000021",
+    "021000021-4455667788",
     "021000021 Chase 4455667788",
     "021000021 (4455667788)",
     "1) 021000021\n2) 4455667788",
