@@ -32,30 +32,25 @@ Use the exact same `RuleChoice<T>` with `chosenSource == rejectedSource` (same `
 
 Legally, **Statute (`usc-26-*`) > Treasury Regulations (`cfr-26-*`) > IRS Form & Instructions (`irs-*`)**. Follow an IRS form/instruction over literal statute text **only** when one of these 4 tests holds — and tag `kind` accordingly:
 
-1. **`scrivener` — the text itself has a mistake:** a wrong cross-reference, or a number left behind by an amendment, in a statute or in a regulation. See the next section for the test.
+1. **`scrivener` — the law's text is mistaken and the instructions are right,** and published sources say so. See the next section for the test.
 2. **`delegated_table` — Statutory delegation:** The statute itself explicitly authorizes IRS tables or rounding (e.g. `§ 32(f)(1)` EIC `$50`-bracket table; `§ 6102` whole-dollar rounding; `§ 24(i)` COLA).
 3. **`form_mechanics` — Box placement / MeF arithmetic (`$0` tax diff):** Total tax is identical, or IRS e-file arithmetic requires a form-line convention (e.g. Form 8962 Line 5 capping printed FPL% at `401`).
 4. **`effective_date` — Amendment lag in the law snapshot:** `federal.db` already contains next tax year's enacted amendment while the current tax year's effective law matches the current IRS form (e.g. `55-EFFDATE-2025`: OBBBA 50% AMT phaseout effective 2026+ vs TY 2025 25%).
 
 If **none** of the 4 tests holds and an IRS instruction changes a taxpayer's dollars against the statute: **the statute legally wins**, and the conflict must be escalated to a CPA (`RuleChoice` with `kind := "full_conflict"` or `"partial_conflict"`).
 
-### When the statute or a regulation has a mistake
+### When the instructions are right and the law's text is not
 
-A few official texts are wrong as printed. The code follows the corrected reading only when all four of these hold:
+This is real, and it is rare. In a few places the statute or a regulation is mistyped or was overtaken by another rule, everyone follows the instructions, and that is well documented in public. The code follows the instruction against the law's text only when all four of these hold:
 
 1. **Our copy is right.** The words match the publisher's text, so the mistake is not ours.
-2. **The literal words cannot work.** They point to a provision that does not fit, or they break the section's own structure. A harsh or an odd result is not a mistake: follow the text.
-3. **Another official text confirms the correction:** a regulation, a form, or the structure of the same section.
-4. **The record shows it.** A `RuleChoice` with kind `scrivener` holds both readings, quotes the wrong words, and names the text that is wrong and the text that confirms the correction.
+2. **The two texts give different dollars,** and the case is not one of the tests 2 to 4 above.
+3. **Published sources outside the form say that the instruction is right:** a regulation, a revenue ruling or notice, a court decision, the Joint Committee on Taxation, or established tax commentary. The form and its instructions do not count as evidence for themselves, and neither does our own reasoning.
+4. **The record shows it.** A `RuleChoice` holds both readings and quotes the words that are not followed. `CONFLICT_ADJUDICATIONS.md` gives the links.
 
-When 1 and 2 hold and no text confirms the correction, a person decides. Until then the code follows the literal words.
+With no published source, the code follows the law's text and the record says that the question is open. A harsh or an odd result is not a mistake.
 
-Two mistakes in the statute are recorded today:
-
-- **§ 1401(b)(2)(B)** reduces the Additional Medicare Tax threshold by wages taxed "under section 3121(b)(2)". That paragraph is about domestic service in a college club and imposes no tax. 26 CFR § 1.1401-1(d)(2)(i) says "section 3101(b)(2)". Record: `1401B2B-SCRIVENER-3101`.
-- **§ 163(h)(3)(F)(ii)(I)** dates a refinanced mortgage "for purposes of clause (i)(III)". Subclause (III) is about mortgage insurance premiums. The rule on debt from before December 15, 2017 is subclause (IV). Record: `163H3-F2-SCRIVENER`.
-
-A mistake in a form or its instructions is not in this group. The statute already wins there.
+Example: **§ 1401(b)(2)(B)** reduces the Additional Medicare Tax threshold by wages taxed "under section 3121(b)(2)". That paragraph is about domestic service in a college club and imposes no tax. The Treasury regulation, 26 CFR § 1.1401-1(d)(2)(i), says "section 3101(b)(2)", as Form 8959 does. Record: `1401B2B-SCRIVENER-3101`.
 
 ---
 
