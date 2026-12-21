@@ -13,6 +13,7 @@ import {
   withholdDataUrls,
   withholdFiles,
 } from "../redact/attachments";
+import { stopIfHeldIdsRemain } from "../redact/outboundCheck";
 import { requireProcessorUserContext } from "../tools/core/userContext";
 
 /*
@@ -265,6 +266,8 @@ export class IdRedactor implements Processor {
       /* A message whose only part was a reasoning block with an ID has nothing left to send. */
       if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
     }
+    /* Last, sharing nothing with the tokenizer: a number the vault holds stops the request. */
+    await stopIfHeldIdsRemain(prompt, (await requireProcessorUserContext(args)).scope);
     return { prompt };
   }
 }
