@@ -55,7 +55,7 @@ export const aboutBank = (text: string) => BANK.test(text);
 const AGAIN =
   /\b(?:digits?|(?:double[- ]?|re-?)check|check (?:it|that|the number)|verify|re-?enter)(?![a-z])/i;
 const OTHER_NUMBER = new RegExp(
-  `\\b(?:${[...MONEY_WORDS, ...OTHER_FIELD_LABELS, "birth", "birthday", "dob", "dates?", "licen[sc]e"].join("|")})(?![a-z])`,
+  `\\b(?:${[...MONEY_WORDS, ...OTHER_FIELD_LABELS, "cell", "contact", "birth", "birthday", "dob", "dates?", "licen[sc]e", "amounts", "payments?", "estimated?s?", "premiums?", "quarter(?:s|ly)?", "years?"].join("|")})(?![a-z])`,
   "i",
 );
 /* "That number doesn't look complete. Can you double-check it?": which number, only an earlier message says. */
@@ -66,7 +66,6 @@ const NUMBER = String.raw`\b(?:account|acct|routing)(?:\s+(?:and|or|&)\s+(?:acco
 const ASKS_ACCOUNT = [
   new RegExp(`${NUMBER}(?!\\s*(?:is\\s+)?(?:\\[|\\d|ending))`, "i"),
   /\bwhich (?:\w+ ){0,2}(?:account|acct)\b/i,
-  /\b(?:bank|deposit|account) (?:details|info(?:rmation)?)\b/i,
   /\bwhere\b.{0,80}\bdirect deposit\b/i,
 ];
 /* Its object is something else: "How much …", "What interest did …", "What's the total …". */
@@ -108,4 +107,7 @@ function asksFor(message: string, wanted: RegExp[]): boolean {
   );
 }
 export const asksForAccount = (message: string) => asksFor(message, ASKS_ACCOUNT);
+/* Whether digits in groups may answer it: "What are your bank details?", "Can you double-check that number?" */
+export const takesAccount = (message: string) =>
+  asksAgain(message) || /\b(?:bank|deposit|account) (?:details|info(?:rmation)?)\b/i.test(message);
 export const asksForIdentifier = (message: string) => asksFor(message, ASKS_IDENTIFIER);

@@ -751,6 +751,8 @@ describe("an account number long enough to be sure", () => {
     [`acct${ACCOUNT}`, ACCOUNT],
     [`savings at Chase-${ACCOUNT}`, ACCOUNT],
     [`account number: Acct-${ACCOUNT}`, ACCOUNT],
+    ["account number: Acct-445566778", "445566778"],
+    ["my account is Chase-445566778", "445566778"],
     [`savings at Ally-${ACCOUNT}`, ACCOUNT],
     [`checking CHK-${ACCOUNT}`, `CHK-${ACCOUNT}`],
   ])("%j without the word joined to it", (text, number) => {

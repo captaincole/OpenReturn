@@ -88,6 +88,9 @@ describe("a reply", () => {
     ["01152015", "Can you double-check Lily's date of birth?"],
     ["7135550199", "That phone number has 11 digits. Can you double-check it?"],
     ["12345678", "Can you double-check your driver's license number?"],
+    ["1255 1255 1300 1300", "Can you double-check the four estimated payments?"],
+    ["DD-14500", "What's the control number? And what's in box 12?"],
+    ["7300", "Please share your HSA account info: contributions and distributions."],
   ])("%j to %j is no account number", (reply, message) => {
     expect(values(reply, message)).toEqual([]);
   });
@@ -102,6 +105,16 @@ describe("a reply", () => {
       "box 15: 12-3456789-01, box 16: 125000",
       "What's the state ID number (box 15) and state wages (box 16)?",
       ["ID:12-3456789-01"],
+    ],
+    [
+      "12345678\nD-23000\nDD-14500",
+      "I need:\n- Control number (box d)\n- Box 12 codes and amounts",
+      ["ID:12345678"],
+    ],
+    [
+      "12345678\n20210315",
+      "What's the loan number and origination date on the 1098?",
+      ["ID:12345678"],
     ],
     ["125000", "What are the wages in box 1? Also, is there a control number in box d?", []],
     [

@@ -122,28 +122,8 @@ const WORD = /[a-z0-9]+(?:-[a-z0-9]+)*/iy;
 const GROUPS = /\d{2,6}(?: \d{2,6}){1,4}(?:-\d+)?(?!\w)/y;
 
 /*
- * A label, a bank or a plain word joined to a number is no part of it:
- * "Acct-4455667788", "44556677-checking". It is part of a short one, which is
- * no number without it: "Account number ACCT-1234".
- */
-const JOINED =
-  "accounts?|acct|checking|savings|routing|number|num|no|bank|aba|rtn|ally|bofa|boa|chase|citi|hsbc|pnc|sofi|td|usaa";
-const PLAIN_WORD = new RegExp(`^(?:[a-z]{5,}|${JOINED})$`, "i");
-const GLUED_WORD = new RegExp(`^(?:${JOINED})(?=\\d)`, "i");
-function withoutWords(value: Value): Value {
-  const words = value.raw.split("-");
-  let { start, end } = value;
-  while (PLAIN_WORD.test(words[0] ?? "")) start += words.shift()!.length + 1;
-  while (PLAIN_WORD.test(words.at(-1) ?? "")) end -= words.pop()!.length + 1;
-  start += GLUED_WORD.exec(words[0] ?? "")?.[0].length ?? 0;
-  const raw = value.raw.slice(start - value.start, end - value.start);
-  return raw.replace(/\D/g, "").length < 6 ? value : { start, end, raw };
-}
-
-/*
  * The word that starts at `at`, whole, as a possible account number or labeled
- * identifier, without a plain word joined to it: a value is never cut into a
- * clear part and a token. Not a word
+ * identifier: a value is never cut into a clear part and a token. Not a word
  * that goes on as a date, a decimal, a grouped amount or a rate ("12/31/2024",
  * "1,200", "5 percent"). A slash after a longer number joins no date.
  */
@@ -158,7 +138,7 @@ export function valueAt(src: string, at: number): Value | undefined {
   if (/^(?:[.,]\d|%|\s*(?:percent|dollars?|usd|bucks)(?![a-z]))/i.test(src.slice(end, end + 10))) {
     return undefined;
   }
-  return withoutWords({ start: at, end, raw });
+  return { start: at, end, raw };
 }
 
 /* Never issued by the SSA (area 000, group 00, serial 0000). 666 and 9xx stay: covered on purpose. */

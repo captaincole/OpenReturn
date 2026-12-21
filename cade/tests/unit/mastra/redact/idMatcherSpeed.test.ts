@@ -41,9 +41,10 @@ const vault = Array.from({ length: 300 }, (_, index) => {
 describe("matcher time on a long paste", () => {
   it("grows with the text, not with its square", () => {
     findIds(lots(200));
-    const small = best(() => findIds(lots(4000)));
+    const small = best(() => findIds(lots(2000)));
     const large = best(() => findIds(lots(8000)));
-    expect(large / small).toBeLessThan(3.5);
+    /* Four times the text: about 4 when it grows with the text, 16 with its square. */
+    expect(large / small).toBeLessThan(10);
   });
 
   it.each([

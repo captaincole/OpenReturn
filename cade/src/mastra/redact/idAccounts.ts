@@ -7,7 +7,13 @@ import {
   valueAfter,
 } from "./idEvidence";
 import { MONEY_WORDS } from "./idLabels";
-import { aboutBank, asksAgain, asksForAccount, asksForIdentifier } from "./idQuestion";
+import {
+  aboutBank,
+  asksAgain,
+  asksForAccount,
+  asksForIdentifier,
+  takesAccount,
+} from "./idQuestion";
 import {
   dateLike,
   type Reading,
@@ -42,9 +48,11 @@ export const SURE_ACCOUNT_DIGITS = 8;
 
 /* Shapes a value near "account" is not: a phone, a date, a ZIP+4, a year, a form, a plan, a token. */
 const NOT_A_NUMBER = [
-  /^\d{3}[- ]\d{3}[- ]\d{4}$/,
+  /^(?:1[- ])?\d{3}[- ]\d{3}[- ]\d{4}$/,
   /^\d{1,2}-\d{1,2}-(?:\d{2}|\d{4})$/,
   /^\d{4}-\d{1,2}-\d{1,2}$/,
+  /^(?:[a-z]{3,9}-\d{1,2}|\d{1,2}-[a-z]{3,9})-(?:19|20)\d{2}$/i,
+  /^(?:19|20)\d{2}-(?:19|20)?\d{2}$/,
   /^\d{5}-\d{4}$/,
   /^(?:19|20)\d{2}$/,
   /^\d{3,4}-?[a-z]{1,5}$/i,
@@ -55,6 +63,31 @@ const NOT_A_NUMBER = [
 
 const digitCount = (raw: string) => raw.replace(/\D/g, "").length;
 const stripped = (raw: string) => raw.replace(/[- ]/g, "");
+
+/*
+ * A label, a bank or a plain word joined to a number is no part of it:
+ * "Acct-4455667788", "44556677-checking". It is part of a short one, which is
+ * no number without it: "Account number ACCT-1234".
+ */
+const JOINED =
+  "accounts?|acct|checking|savings|routing|number|num|no|bank|aba|rtn|ally|bofa|boa|chase|citi|hsbc|pnc|sofi|td|usaa";
+const PLAIN_WORD = new RegExp(`^(?:[a-z]{5,}|${JOINED})$`, "i");
+const GLUED_WORD = new RegExp(`^(?:${JOINED})(?=\\d)`, "i");
+function withoutWords(value: Value): Value {
+  const words = value.raw.split("-");
+  let { start, end } = value;
+  while (PLAIN_WORD.test(words[0] ?? "")) start += words.shift()!.length + 1;
+  while (PLAIN_WORD.test(words.at(-1) ?? "")) end -= words.pop()!.length + 1;
+  start += GLUED_WORD.exec(words[0] ?? "")?.[0].length ?? 0;
+  const raw = value.raw.slice(start - value.start, end - value.start);
+  return raw.replace(/\D/g, "").length < 6 ? value : { start, end, raw };
+}
+
+/* An account number that starts at `at`. A labeled identifier keeps its letters (idText.ts, valueAt). */
+function accountAt(src: string, at: number): Value | undefined {
+  const value = valueAt(src, at);
+  return value && withoutWords(value);
+}
 
 /*
  * Nine digits alone or in the SSN or EIN grouping, also with the SSA's claim
@@ -131,9 +164,10 @@ export function labeledValues({ src }: Reading, hits: Hit[]): Labeled[] {
     for (const at of hit.numbered || isId ? [hit.valueAt, ...below(src, hit)] : [hit.valueAt]) {
       /* A token there is this label's number: the next one is not. */
       if (src[at] === TOKEN_CHAR) break;
-      const value = at < 0 ? undefined : valueAt(src, at);
+      const value = at < 0 ? undefined : (isId ? valueAt : accountAt)(src, at);
       if (!value) continue;
-      if (NINE_SHAPED.test(value.raw)) break;
+      /* Not after a word joined to it ("Acct-445566778"): there those rules see a longer identifier. */
+      if (value.start === at && NINE_SHAPED.test(value.raw)) break;
       if (!(isId ? identifierLike(value.raw) : accountLike(value.raw, hit.numbered))) continue;
       found.push({ ...value, kind: isId ? "ID" : "ACCT" });
       break;
@@ -151,10 +185,10 @@ const BESIDE = /[^\S\n]*[,;/&|\u2446-\u2449:-]*[^\S\n]*(?:and[^\S\n]+)?/iy;
 export function accountAfterRouting(src: string, end: number): Value | undefined {
   BESIDE.lastIndex = end;
   const gap = BESIDE.exec(src)?.[0] ?? "";
-  const beside = gap ? valueAt(src, end + gap.length) : undefined;
+  const beside = gap ? accountAt(src, end + gap.length) : undefined;
   if (beside) return accountLike(beside.raw, true) ? beside : undefined;
   const { at } = valueAfter(src, end);
-  const introduced = at < 0 ? undefined : valueAt(src, at);
+  const introduced = at < 0 ? undefined : accountAt(src, at);
   return introduced && accountLike(introduced.raw, false) ? introduced : undefined;
 }
 
@@ -164,7 +198,7 @@ function wordEndingWith(src: string, from: number, { start, end }: Run): Value |
   while (first > from && end - first <= MAX_LENGTH + 8 && /[a-z0-9-]/i.test(src[first - 1])) {
     first -= 1;
   }
-  return valueAt(src, first);
+  return accountAt(src, first);
 }
 
 /*
@@ -207,8 +241,8 @@ function oneNumber(raw: string): boolean {
 const NEAR = 120;
 /* Three groups or more, as an account number is printed on a check: "0012 3456 7890", "1234-5678-9012". */
 const GROUPED = /(?<![\w-])(?:\d{3,6}(?: \d{3,6}){2,4}|\d{3,6}(?:-\d{3,6}){2,4})(?!\w|-\w)/g;
-/* Equal or round groups are payments: "2500 2500 2500", "1200 3400 5600". */
-const PAYMENTS = /^(?:(\d+)(?:[ -]\1)+|\d+00(?:[ -]\d+00)+)$/;
+/* Equal or round groups are payments: "2525 2525 2525", "1250 1250 1300". */
+const PAYMENTS = /^(?:(\d+)(?:[ -]\1)+|\d+0(?:[ -]\d+0)+)$/;
 /* A bank word and no number, amount or line between it and here: "Checking: BofA ". */
 const BANK_LEADS = /\b(?:checking|savings|accounts?|accts?|direct deposit)\b[^\d\n$]{0,30}$/i;
 const BANK_FOLLOWS = new RegExp(
@@ -228,6 +262,7 @@ export function sureAccounts({ src, from, runs }: Reading, context: string): Val
   /* A field's name is no message: idFields.ts reads the value of an account field. */
   const replied = !fieldLike(context) && (aboutBank(context) || asksAgain(context));
   if (!replied && !aboutBank(src)) return [];
+  const asked = replied && asksForAccount(context);
   const found: Value[] = [];
   const add = (value: Value) => {
     const { start, end } = value;
@@ -242,13 +277,12 @@ export function sureAccounts({ src, from, runs }: Reading, context: string): Val
     const length = end - start;
     if (run.token || start < from || length < SURE_ACCOUNT_DIGITS || length === 9) continue;
     const raw = src.slice(start, end);
-    if (length > MAX_LENGTH || dateLike(raw)) continue;
+    if (length > MAX_LENGTH || (dateLike(raw) && !asked)) continue;
     /* Whole, with the code or the suffix it is written with ("CHK-44556677", "44556677-01"). */
     const value = wordEndingWith(src, from, run);
     const whole = value && value.start <= start && value.end >= end && numberLike(value.raw);
     add(whole ? value : { start, end, raw });
   }
-  const asks = replied && (asksForAccount(context) || asksAgain(context));
   for (const { 0: raw, index: start } of src.matchAll(GROUPED)) {
     const sure = digitCount(raw) >= 10 && numberLike(raw) && oneNumber(raw.replaceAll("-", " "));
     if (start < from || !sure || PAYMENTS.test(raw)) continue;
@@ -257,7 +291,8 @@ export function sureAccounts({ src, from, runs }: Reading, context: string): Val
       BANK_LEADS.test(src.slice(Math.max(from, start - 48), start)) ||
       BANK_FOLLOWS.test(src.slice(end, end + 48)) ||
       ROUTING.test(src.slice(Math.max(from, start - NEAR), end + NEAR));
-    if (asks || beside || raw.startsWith("0")) add({ start, end, raw });
+    if (asked || beside || (replied && takesAccount(context)) || raw.startsWith("0"))
+      add({ start, end, raw });
   }
   return found;
 }
@@ -269,36 +304,45 @@ const BARE_REPLY =
 const ANSWERS = /(?:^|[.!?,;:]|(?<![a-z])(?:is|it['’]?s|says))[^\S\n]*#?/gim;
 
 /*
+ * What answers a question for a policy or a control number: not a value that
+ * could be from another box, which is an amount ("125000"), a box 12 code with
+ * its amount ("DD-14500") or a date.
+ */
+const BOX_12 = /^(?:[A-Z]|AA|BB|DD|EE|FF|GG|HH|II)-?\d{1,6}$/i;
+const answersIdentifier = (raw: string) =>
+  identifierLike(raw) &&
+  !NINE_SHAPED.test(raw) &&
+  !BOX_12.test(raw) &&
+  !dateLike(raw) &&
+  /[a-z-]|^\d{8,}$/i.test(raw);
+
+/*
  * The numbers a reply gives to a question that asks for one, as spans of `src`
  * (the reply starts at `from`). To "What's your account number?" a bare "00456"
  * is one. "What were the dividends from your Schwab account?" asks for an
- * amount, so "1250" stays. The question for a policy or a control number works
- * the same way, for a value that cannot be an amount from another box: with a
- * letter or a dash, or of eight digits or more.
+ * amount, so "1250" stays. A question for a policy or a control number is
+ * answered by one value, the first that can be its answer.
  */
 export function repliedNumbers({ src, from }: Reading, context: string): Labeled[] {
   if (fieldLike(context)) return [];
-  const account = asksForAccount(context);
-  if (!account && !asksForIdentifier(context)) return [];
-  const kind = account ? "ACCT" : "ID";
-  const found: Labeled[] = [];
-  const add = (value: Value | undefined, alone: boolean) => {
-    if (!value) return;
-    const { raw } = value;
-    const fits = account
-      ? oneNumber(raw) &&
-        (alone ? numberLike(raw) && digitCount(raw) >= 4 : accountLike(raw, false))
-      : identifierLike(raw) && !NINE_SHAPED.test(raw) && /[a-z-]|^\d{8,}$/i.test(raw);
-    if (fits) found.push({ ...value, kind });
-  };
   const reply = src.slice(from);
   const bare = BARE_REPLY.exec(reply);
-  if (bare) {
-    add(valueAt(src, from + bare[1].length), true);
-    return found;
+  const places = bare
+    ? [bare[1].length]
+    : [...reply.matchAll(ANSWERS)].map((lead) => lead.index + lead[0].length);
+  if (asksForAccount(context)) {
+    return places.flatMap((place) => {
+      const value = accountAt(src, from + place);
+      if (!value || !oneNumber(value.raw)) return [];
+      const { raw } = value;
+      const fits = bare ? numberLike(raw) && digitCount(raw) >= 4 : accountLike(raw, false);
+      return fits ? [{ ...value, kind: "ACCT" as const }] : [];
+    });
   }
-  for (const lead of reply.matchAll(ANSWERS)) {
-    add(valueAt(src, from + lead.index + lead[0].length), false);
+  if (!asksForIdentifier(context)) return [];
+  for (const place of places) {
+    const value = valueAt(src, from + place);
+    if (value && answersIdentifier(value.raw)) return [{ ...value, kind: "ID" }];
   }
-  return found;
+  return [];
 }
