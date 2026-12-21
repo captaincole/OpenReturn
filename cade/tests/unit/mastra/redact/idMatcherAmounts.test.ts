@@ -189,6 +189,8 @@ describe("a number right before an account label", () => {
     ["paid 1200 3400 5600 7800 in estimates out of my bank", []],
     ["paid estimates from my checking: 2500 2500 2500 2500", []],
     ["4 payments from savings of 1200 3400 5600", []],
+    ["opened savings at Chase 01152024", []],
+    ["routing on file, checking opened 01152024", []],
     ["estimates from my checking were 1250 1250 1300 1300", []],
     ["85000 9000 (EIN on form)", []],
     ["Acme Corp 85000 9000 (EIN 84-2917463)", ["84-2917463"]],

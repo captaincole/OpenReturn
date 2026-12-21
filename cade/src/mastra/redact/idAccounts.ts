@@ -250,6 +250,8 @@ const BANK_FOLLOWS = new RegExp(
   "i",
 );
 const ROUTING = /\b(?:routing|rtn|aba)\b/i;
+/* "Opened 01152024", "since 20240115". */
+const DATED = /\b(?:on|opened|closed|since|from|until|dated?|as of)\b[^\d\n]{0,12}$/i;
 
 /*
  * The numbers that are long enough to be sure, with a bank word near. Nine
@@ -257,12 +259,28 @@ const ROUTING = /\b(?:routing|rtn|aba)\b/i;
  * they could also be a row of amounts, so there the message has to ask for the
  * number, a bank word stands beside it, a routing number is near, or its zero
  * in front says it is no amount.
+ *
+ * Eight digits that read as a date are one, unless the message asks for the
+ * number or a routing number is on the same line ("Chase 10121985, routing …").
+ * "Savings at Chase 10121985" could be either: it stays, since a date behind a
+ * token is lost to the model.
  */
 export function sureAccounts({ src, from, runs }: Reading, context: string): Value[] {
   /* A field's name is no message: idFields.ts reads the value of an account field. */
   const replied = !fieldLike(context) && (aboutBank(context) || asksAgain(context));
   if (!replied && !aboutBank(src)) return [];
   const asked = replied && asksForAccount(context);
+  const routed = (start: number, end: number) =>
+    ROUTING.test(
+      src
+        .slice(Math.max(from, start - NEAR), start)
+        .split("\n")
+        .at(-1) ?? "",
+    ) || ROUTING.test(src.slice(end, end + NEAR).split("\n")[0]);
+  const isDate = ({ start, end }: Run) =>
+    dateLike(src.slice(start, end)) &&
+    !asked &&
+    (DATED.test(src.slice(Math.max(from, start - 48), start)) || !routed(start, end));
   const found: Value[] = [];
   const add = (value: Value) => {
     const { start, end } = value;
@@ -277,7 +295,7 @@ export function sureAccounts({ src, from, runs }: Reading, context: string): Val
     const length = end - start;
     if (run.token || start < from || length < SURE_ACCOUNT_DIGITS || length === 9) continue;
     const raw = src.slice(start, end);
-    if (length > MAX_LENGTH || (dateLike(raw) && !asked)) continue;
+    if (length > MAX_LENGTH || isDate(run)) continue;
     /* Whole, with the code or the suffix it is written with ("CHK-44556677", "44556677-01"). */
     const value = wordEndingWith(src, from, run);
     const whole = value && value.start <= start && value.end >= end && numberLike(value.raw);
@@ -301,7 +319,7 @@ export function sureAccounts({ src, from, runs }: Reading, context: string): Val
 const BARE_REPLY =
   /^(\s*(?:(?:it['’]?s|ok(?:ay)?|sure|yes|yep|yeah)[,:.]?\s+)?#?)([a-z0-9]+(?:-[a-z0-9]+)*|\d{2,6}(?: \d{2,6}){1,4})[.!]?\s*$/i;
 /* In a longer reply, where the number that answers stands: first on a line, or after "is", "it's" or punctuation. */
-const ANSWERS = /(?:^|[.!?,;:]|(?<![a-z])(?:is|it['’]?s|says))[^\S\n]*#?/gim;
+const ANSWERS = /(?:(?<![a-z])(?:is|it['’]?s|says)|[.!?,;:]|^)[^\S\n]*#?/gim;
 
 /*
  * What answers a question for a policy or a control number: not a value that

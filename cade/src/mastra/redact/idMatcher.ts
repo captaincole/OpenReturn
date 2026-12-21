@@ -152,8 +152,8 @@ function nineDigitCandidates({ src, from, runs }: Reading): Candidate[] {
 interface Scene {
   reading: Reading;
   hits: Hit[];
-  /* Where the account numbers start in a reply to a question that asks for one. */
-  replies: Set<number>;
+  /* The account numbers in a reply to a question that asks for one: where each starts and ends. */
+  replies: Map<number, number>;
   /* That question also asks for a routing number, or the reply gives a second number. */
   mayRoute: boolean;
 }
@@ -307,7 +307,9 @@ function freshIds(reading: Reading, context: string): Found[] {
   const scene: Scene = {
     reading,
     hits,
-    replies: new Set(replies.flatMap(({ kind, start }) => (kind === "ACCT" ? [start] : []))),
+    replies: new Map(
+      replies.flatMap(({ kind, start, end }) => (kind === "ACCT" ? [[start, end]] : [])),
+    ),
     mayRoute:
       /\brouting\b/i.test(context) ||
       reading.runs.filter(({ start, end }) => start >= from && end - start >= 4).length > 1,
@@ -316,6 +318,8 @@ function freshIds(reading: Reading, context: string): Found[] {
   for (const tier of TIERS) {
     for (const candidate of candidates) {
       if (!tier.includes(candidate.shape) || !claims.free(candidate.start, candidate.end)) continue;
+      /* "12-3456789-01" for the account number: the whole of it, not its first nine digits. */
+      if ((scene.replies.get(candidate.start) ?? 0) > candidate.end) continue;
       const id = classify(candidate, scene);
       if (!id) continue;
       add(id, candidate);

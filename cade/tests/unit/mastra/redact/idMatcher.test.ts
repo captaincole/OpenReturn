@@ -741,6 +741,7 @@ describe("an account number long enough to be sure", () => {
     ["Routing 021000021, Chase 1234 5678 9012", "1234 5678 9012"],
     [`Routing-021000021, Acct-${ACCOUNT}`, ACCOUNT],
     ["021000021 44556677-checking", "44556677"],
+    ["Refund to Chase 10121985, routing 021000021", "10121985"],
   ])("%j", (text, number) => expect(kinds(text)).toContain(`ACCT:${number}`));
 
   it.each([

@@ -76,6 +76,8 @@ describe("a reply", () => {
     ["Here you go 0012 3456 7890", "What's your account number?", "0012 3456 7890"],
     ["Chase 1234-5678-9012", "What's your account number?", "1234-5678-9012"],
     ["Chase-4455667788", "What's your account number?", "4455667788"],
+    ["12-3456789-01 is my checking", "What's your account number?", "12-3456789-01"],
+    ["it's 445566778-01 thanks", "What's your account number?", "445566778-01"],
     ["4455667788", "What are your bank details for the refund?", "4455667788"],
     ["you're right 44556677889", "Can you double-check that number?", "44556677889"],
     ["you're right 1234 5678 9012", "Can you double-check that number?", "1234 5678 9012"],
