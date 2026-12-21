@@ -1,6 +1,12 @@
 import { placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
-import { hasShapeOf } from "../redact/idFields";
-import { findAllIds, isIdField, labelFromKey, type IdMatch } from "../redact/idMatcher";
+import { hasShapeOf, isNarrative } from "../redact/idFields";
+import {
+  findAllIds,
+  findKnownValues,
+  isIdField,
+  labelFromKey,
+  type IdMatch,
+} from "../redact/idMatcher";
 import { asStr, ensureAppSchema, getAppDb, nowIso, type Scope } from "./appDb";
 
 /*
@@ -108,27 +114,45 @@ function fieldLabel(row: Record<string, unknown>, key: string) {
   return key;
 }
 
+/*
+ * What to put in place of one string. `field` is the label for it (a fact's key
+ * for its value) and `name` the property it stands in. `numeric` marks a number
+ * in a field that is not named for an ID: long enough to be one, but as likely
+ * an amount.
+ */
+type Replace = (
+  text: string,
+  field: string,
+  name: string,
+  numeric?: boolean,
+) => Promise<unknown> | unknown;
+
 export async function mapStrings(
   value: unknown,
-  fn: (text: string, field: string) => Promise<string> | string,
+  fn: Replace,
   field = "",
+  name = field,
 ): Promise<unknown> {
-  if (typeof value === "string") return fn(value, field);
-  if (typeof value === "number" && isIdField(field)) {
-    const mapped = await fn(String(value), field);
-    return mapped === String(value) ? value : mapped;
+  if (typeof value === "string") return fn(value, field, name);
+  if (typeof value === "number") {
+    const written = String(value);
+    const idField = isIdField(field);
+    if (!idField && !/^\d{8,}$/.test(written)) return value;
+    const mapped = await fn(written, field, name, !idField);
+    return mapped === written ? value : mapped;
   }
   if (Array.isArray(value)) {
-    const items = await Promise.all(value.map((item) => mapStrings(item, fn, field)));
+    const items = await Promise.all(value.map((item) => mapStrings(item, fn, field, name)));
     return items.every((item, index) => item === value[index]) ? value : items;
   }
-  if (value !== null && typeof value === "object" && isPlainObject(value)) {
+  /* A class instance too: a provider is sent its properties. Bytes are not text. */
+  if (value !== null && typeof value === "object" && !ArrayBuffer.isView(value)) {
     const row = value as Record<string, unknown>;
     const entries = Object.entries(row);
     const mapped = await Promise.all(
       entries.map(async ([key, item]) => {
         const label = fieldLabel(row, key);
-        return [await fn(key, ""), await mapStrings(item, fn, label)] as const;
+        return [String(await fn(key, "", "")), await mapStrings(item, fn, label, key)] as const;
       }),
     );
     if (
@@ -142,11 +166,6 @@ export async function mapStrings(
   }
   return value;
 }
-
-const isPlainObject = (value: object) => {
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-};
 
 /* A fact, assumption or decision about to be stored with a token in it. */
 export class TokenInValueError extends Error {
@@ -192,7 +211,8 @@ export interface Tokenizer {
    * The same as `deep`, for the arguments of a tool call as the model wrote
    * them. A number there is still covered, but the field the model put it in
    * says nothing about what it is: otherwise the model could make a number fit
-   * a field by misusing it there.
+   * a field by misusing it there. The notes a tool returns are the model's
+   * words too, and label nothing either.
    */
   modelWrote<T>(value: T): Promise<T>;
 }
@@ -230,7 +250,13 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
 
   async function deep<T>(value: T, labels = true): Promise<T> {
     const before = byValue.size;
-    const replace = (each: string, field: string) => text(each, labelFromKey(field), labels);
+    const replace: Replace = (each, field, _name, numeric) => {
+      const label = labelFromKey(field);
+      /* A number in some other field is an ID only if the filing holds it. */
+      if (numeric && findKnownValues(each, known).length === 0) return each;
+      /* A note is the model's own words, wherever it comes back from. */
+      return text(each, label, labels && !isNarrative(label));
+    };
     const result = await mapStrings(value, replace);
     /*
      * A note may quote a bare number whose label occurs in a sibling field.

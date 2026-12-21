@@ -199,14 +199,14 @@ describe("fact keys that hold a TIN come back unchanged", () => {
     await expect(resolve(keyed, { "[SSN-9999]": false })).rejects.toThrow(UnknownTokenError);
   });
 
-  it("covers numeric ID fields without turning wages, years or CUSIPs into IDs", async () => {
+  it("covers numeric ID fields without turning amounts, years or CUSIPs into IDs", async () => {
     const row = {
       facts: [{ key: "identity.ssn", value: 666781234 }],
       deposit: { routingNumber: 888888888, accountNumber: 4208 },
       bond: { box2aCode: "A", box2bUniqueIdentifier: "XZ0042" },
       other: { box2aCode: "C", box2bUniqueIdentifier: "XY0042" },
       year: 2025,
-      wages: 666781234,
+      wages: 666781235,
     };
     expect(await tokenizeDeep(keyed, row)).toEqual({
       ...row,
@@ -217,6 +217,40 @@ describe("fact keys that hold a TIN come back unchanged", () => {
       },
       bond: { box2aCode: "A", box2bUniqueIdentifier: expect.stringMatching(/^\[ACCT-/) },
     });
+  });
+
+  it("covers a number on file wherever a tool returns it, as the outbound check requires", async () => {
+    const mine = await newFiling();
+    await tokenizeText(mine, "My account number is 4455667788 and my SSN is 666-12-3456");
+    class Row {
+      account = "4455667788";
+      wages = 85000;
+      note = "SSN 666-12-3456";
+    }
+    const bytes = new Uint8Array([1, 2]);
+    const when = new Date("2025-01-02");
+    const shown = await tokenizeDeep(mine, {
+      account: 4455667788,
+      sold: 445566779,
+      row: new Row(),
+      bytes,
+      when,
+    });
+    expect(shown).toEqual({
+      account: "[ACCT-1]",
+      sold: 445566779,
+      row: { account: "[ACCT-1]", wages: 85000, note: "SSN [SSN-1]" },
+      bytes,
+      when,
+    });
+  });
+
+  it("does not let a note that a tool returns say what a number is", async () => {
+    const mine = await newFiling();
+    await tokenizeText(mine, "my SSN is 666-12-3456");
+    await tokenizeDeep(mine, { sourceNote: "The account number is 666-12-3456" });
+    expect(await vault.allValues(mine)).toMatchObject([{ token: "[SSN-1]", said: ["SSN"] }]);
+    await expect(resolve(mine, { accountNumber: "[SSN-1]" })).rejects.toThrow(/given as an SSN/);
   });
 
   it("keeps the key's spelling when the number was typed another way first", async () => {

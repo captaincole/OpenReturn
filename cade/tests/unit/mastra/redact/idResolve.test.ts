@@ -278,13 +278,75 @@ describe("a routing number written with separators", () => {
       routingNumber: "011000015",
       accountNumber: "44-556-677",
       sourceNote: "The taxpayer gave 011-000-015",
-      "aba routing number": " 011000015 ",
+      "aba routing number": "011000015",
     });
     expect(used).toEqual([
       { token: routing, value: "011000015" },
       { token: account, value: "44-556-677" },
       { token: routing, value: "011-000-015" },
     ]);
+  });
+});
+
+describe("what a field gets for a token", () => {
+  it("is the number alone, without the punctuation the model put around the token", async () => {
+    const scope = await newFiling();
+    await typed(scope, ["routing number 011-000-015, account number 4455667788"]);
+    const { value } = await resolveDeep(scope, {
+      accountNumber: "[ACCT-1].",
+      routingNumber: '"[RTN-1]".',
+      note: "[ACCT-1].",
+    });
+    expect(value).toEqual({
+      accountNumber: "4455667788",
+      routingNumber: "011000015",
+      note: "4455667788.",
+    });
+  });
+
+  it("is plain digits and dashes, however the number was typed", async () => {
+    const scope = await newFiling();
+    await typed(scope, [
+      "My SSN is \uFF16\uFF16\uFF16-\uFF11\uFF12-\uFF13\uFF14\uFF15\uFF16",
+      "my spouse's SSN is 666\u201398\u20137654",
+    ]);
+    const { value } = await resolveDeep(scope, {
+      "identity.ssn": "[SSN-1]",
+      "identity.spouse.ssn": "[SSN-2]",
+    });
+    expect(value).toEqual({ "identity.ssn": "666-12-3456", "identity.spouse.ssn": "666-98-7654" });
+  });
+
+  it.each(["the ACCT-1 token", "BANK-1", "ACCT #1 (checking)"])(
+    "refuses the miscopied token %j",
+    async (written) => {
+      const scope = await newFiling();
+      await expect(resolveDeep(scope, { accountNumber: written })).rejects.toThrow(
+        /not an ID token/,
+      );
+    },
+  );
+
+  /* An amount taken for an account number: as text, the return would not count it. */
+  it("is a number for a fact that is an amount", async () => {
+    const scope = await newFiling();
+    await typed(scope, ["account number 250000", "account number 4455667788"]);
+    const { value } = await resolveDeep(scope, {
+      facts: [
+        { key: "income.other", value: "[ACCT-1]" },
+        { key: "bank.reference", value: "[ACCT-2]" },
+        { key: "refund.account_number", value: "[ACCT-1]" },
+      ],
+      name: "[ACCT-1]",
+    });
+    expect(value).toEqual({
+      facts: [
+        { key: "income.other", value: 250000 },
+        { key: "bank.reference", value: "4455667788" },
+        { key: "refund.account_number", value: "250000" },
+      ],
+      name: "250000",
+    });
   });
 });
 

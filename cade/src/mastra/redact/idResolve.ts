@@ -4,6 +4,7 @@ import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
 import { fieldKind, labelFromKey, numberFitsField } from "./idFields";
 import { compact } from "./idKnown";
 import type { IdKind } from "./idMatcher";
+import { normalizeSeparators } from "./idText";
 
 /*
  * Tokens back into numbers, for a tool's input (redact/withIdTokens.ts), and
@@ -62,12 +63,13 @@ function wrongField(field: string, said: readonly IdKind[]): string {
 
 /*
  * What a model writes when it copies a token wrongly: brackets around anything
- * else, or a kind word alone with a small number ("ACCT#1", "ssn 2", "REDACTED").
- * No ID looks like that, so in a field that holds an ID it is never the value.
+ * else, a kind word alone or with a small number ("REDACTED", "ACCT#1", "ssn 2"),
+ * or that among other words ("the ACCT-1 token"). No ID looks like that, so in a
+ * field that holds an ID it is never the value.
  */
-const KIND_WORDS = [...PLACEHOLDER_KINDS, "ACCOUNT", "ROUTING", "REDACTED"].join("|");
+const KIND_WORDS = [...PLACEHOLDER_KINDS, "ACCOUNT", "ROUTING", "BANK", "REDACTED"].join("|");
 const KIND_WORD_ALONE = new RegExp(
-  `^[^a-z0-9]*(?:${KIND_WORDS})[^a-z0-9]*\\d{0,3}[^a-z0-9]*$`,
+  `^[^a-z0-9]*(?:${KIND_WORDS})[^a-z0-9]*\\d{0,3}[^a-z0-9]*$|(?<![a-z0-9])(?:${KIND_WORDS})[-_ #]*\\d{1,2}(?![a-z0-9-])`,
   "i",
 );
 const notAToken = (field: string) =>
@@ -107,9 +109,15 @@ function tokensIn(value: unknown, found = new Set<string>()): Set<string> {
 
 /*
  * Resolves each token under `input` from this filing's vault, to the text it
- * replaced. One exception: a token that is the whole value of a routing-number
- * field comes back as its nine digits, because the return needs exactly nine
- * and the model, which sees only the token, cannot take the dashes out.
+ * replaced, in plain digits and dashes if it was typed with look-alikes. The
+ * model sees only the token, so what a field needs is done here for it:
+ *
+ * - alone in an ID field, with or without a period or a quote around it, the
+ *   token becomes the number alone; in a routing-number field, its nine digits,
+ *   because the return needs exactly nine;
+ * - as a fact's value, a token for an amount that was taken for an account
+ *   number becomes a number, as the model would have written it. As text the
+ *   return would not count it.
  *
  * `redacting` is whether REDACT_IDS is on. Off, a token the vault knows still
  * resolves (the thread may date from a time it was on), and other text of that
@@ -129,7 +137,7 @@ export async function resolveDeep<T>(
   if (!redacting && unknown.length === tokens.size) return { value: input, used: [] };
   const said = saidByNumber(entries);
   const used = new Map<string, Substitution>();
-  const value = await mapStrings(input, (text, field) => {
+  const value = await mapStrings(input, (text, field, name) => {
     const expected = fieldKind(labelFromKey(field));
     let rest = text;
     const resolved = text.replace(PLACEHOLDER_RE, (token) => {
@@ -138,16 +146,28 @@ export async function resolveDeep<T>(
       const called = said.get(compact(entry.value)) ?? [];
       if (!numberFitsField(field, entry.value, called)) throw new Error(wrongField(field, called));
       rest = rest.replace(token, "");
-      const nine = expected === "RTN" && text.trim() === token;
-      const real = nine ? entry.value.replace(/\D/g, "") : entry.value;
+      const plain = normalizeSeparators(entry.value);
+      const nine = expected === "RTN" && !/[a-z0-9]/i.test(text.replace(token, ""));
+      const real = nine ? plain.replace(/\D/g, "") : plain;
       used.set(`${token} ${real}`, { token, value: real });
       return real;
     });
     const miscopied = /[[\]]/.test(rest) || (rest === text && KIND_WORD_ALONE.test(text));
     if (expected && miscopied) throw new Error(notAToken(field));
-    return resolved;
+    const only = tokenAlone(text);
+    if (!only || !byToken.has(only)) return resolved;
+    if (expected) return resolved.replace(/^[^a-z0-9*]+|[^a-z0-9*]+$/gi, "");
+    const amount = name === "value" && only.startsWith("[ACCT-") && /^[1-9]\d{3,6}$/.test(resolved);
+    return amount ? Number(resolved) : resolved;
   });
   return { value: value as T, used: [...used.values()] };
+}
+
+/* The one token a text holds, if there is nothing else in it but punctuation. */
+function tokenAlone(text: string): string | undefined {
+  const [token, ...more] = text.match(PLACEHOLDER_RE) ?? [];
+  if (!token || more.length > 0) return undefined;
+  return /[a-z0-9]/i.test(text.replace(token, "")) ? undefined : token;
 }
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
