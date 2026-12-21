@@ -15,36 +15,33 @@ module IRC_024_ChildTaxCredit {
   import IrsSourceIds
 
   // ---------------------------------------------------------------------------
-  // 2025 Statutory & IRS Form Constants
+  // Numbers, each as its own block prints it (checked by checkNumbers.mjs)
   // ---------------------------------------------------------------------------
 
-  // `usc-26-2025::sec::s24::h-2`; `irs-1040s8-face-2025::sec::face-part-i::b01`
-  const CTC_PER_CHILD_2025: Dollars := 2200
+  // Subsections (a), (b) and (d): the credit as first enacted.
+  const CREDIT_a := StatuteNumber(1000, "an amount equal to $1,000", IrsSourceIds.USC_s24__a)
+  const REDUCTION_b1 := StatuteNumber(50, "reduced (but not below zero) by $50", IrsSourceIds.USC_s24__b)
+  const REDUCTION_STEP_b1 := StatuteNumber(1000, "for each $1,000 (or fraction thereof)", IrsSourceIds.USC_s24__b)
+  const THRESHOLD_JOINT_b2A := StatuteNumber(110000, "$110,000 in the case of a joint return", IrsSourceIds.USC_s24__b)
+  const THRESHOLD_NOT_MARRIED_b2B := StatuteNumber(75000, "$75,000 in the case of an individual who is not married", IrsSourceIds.USC_s24__b)
+  const THRESHOLD_SEPARATE_b2C := StatuteNumber(55000, "$55,000 in the case of a married individual filing a separate return", IrsSourceIds.USC_s24__b)
+  const EARNED_INCOME_RATE_d1Bi := StatuteNumber(15, "15 percent of so much of the taxpayer’s earned income", IrsSourceIds.USC_s24__d_1_B)
+  const EARNED_INCOME_FLOOR_d1Bi := StatuteNumber(3000, "as exceeds $3,000", IrsSourceIds.USC_s24__d_1_B)
+  const CHILDREN_FOR_SS_TAX_d1Bii := StatuteNumber(3, "3 or more qualifying children", IrsSourceIds.USC_s24__d_1_B)
 
-  // `usc-26-2025::sec::s24::h-4`; `irs-1040s8-face-2025::sec::face-part-i::b01`
-  const ODC_PER_DEPENDENT_2025: Dollars := 500
+  // Subsection (h): what replaces them in taxable years beginning after 2017.
+  const LAST_YEAR_BEFORE_h1 := StatuteNumber(2017, "beginning after December 31, 2017", IrsSourceIds.USC_s24__h_1)
+  const CREDIT_h2 := StatuteNumber(2200, "substituting “$2,200” for", IrsSourceIds.USC_s24__h_2)
+  const THRESHOLD_JOINT_h3 := StatuteNumber(400000, "$400,000 in the case of a joint return", IrsSourceIds.USC_s24__h_3)
+  const THRESHOLD_OTHER_h3 := StatuteNumber(200000, "$200,000 in any other case", IrsSourceIds.USC_s24__h_3)
+  const OTHER_DEPENDENT_h4 := StatuteNumber(500, "increased by $500 for each dependent", IrsSourceIds.USC_s24__h_4)
+  const REFUNDABLE_MAX_h5 := StatuteNumber(1400, "shall not exceed $1,400", IrsSourceIds.USC_s24__h_5)
+  const EARNED_INCOME_FLOOR_h6 := StatuteNumber(2500, "substituting “$2,500” for", IrsSourceIds.USC_s24__h_6)
 
-  // `irs-1040s8-face-2025::sec::face-part-i::b03`; `irs-1040s8-inst-2025::sec::what-s-new::b02`
-  // (Inflation-adjusted for TY 2025 from $1,400 in `usc-26-2025::sec::s24::h-5` via `s24::i`.)
-  const ACTC_MAX_PER_CHILD_2025: Dollars := 1700
-
-  // `usc-26-2025::sec::s24::h-3`; `irs-1040s8-face-2025::sec::face-part-i::b01`
-  const PHASEOUT_THRESHOLD_MFJ_2025: Dollars := 400000
-  const PHASEOUT_THRESHOLD_OTHER_2025: Dollars := 200000
-
-  // `usc-26-2025::sec::s24::b`; `irs-1040s8-face-2025::sec::face-part-i::b01`
-  const PHASEOUT_UNIT_DOLLARS: Dollars := 1000
-  const PHASEOUT_RATE_PER_UNIT: Dollars := 50
-
-  // `usc-26-2025::sec::s24::h-6`; `irs-1040s8-face-2025::sec::face-part-i::b03`
-  const ACTC_EARNED_INCOME_THRESHOLD_2025: Dollars := 2500
-
-  // `usc-26-2025::sec::s24::d-1-B`; `irs-1040s8-face-2025::sec::face-part-i::b03`
-  const ACTC_EARNED_INCOME_NUM: int := 15
-  const ACTC_EARNED_INCOME_DEN: int := 100
-
-  // `usc-26-2025::sec::s24::d-1-B`
-  const ACTC_SS_ALT_MIN_CHILDREN: int := 3
+  // Subsection (i): inflation. The statute prints the rule; the IRS prints the 2025 result.
+  const LAST_YEAR_BEFORE_i1 := StatuteNumber(2024, "beginning after 2024", IrsSourceIds.USC_s24__i)
+  const ROUNDING_i3 := StatuteNumber(100, "multiple of $100", IrsSourceIds.USC_s24__i)
+  const REFUNDABLE_MAX_2025 := StatuteNumber(1700, "maximum amount of ACTC for each qualifying child is $1,700", IrsSourceIds.CORPUS_irs_1040s8_inst_2025__what_s_new__b02)
 
   // ---------------------------------------------------------------------------
   // Typed Input Facts & Completed Return Snapshot
@@ -99,6 +96,28 @@ module IRC_024_ChildTaxCredit {
   // Clause-Atomic Statutory Functions
   // ---------------------------------------------------------------------------
 
+  // § 24(h)(1): "In the case of a taxable year beginning after December 31, 2017, this
+  // section shall be applied as provided in paragraphs (2) through (7)."
+  function Clause_24_h_1_Applies(taxYear: int): bool {
+    taxYear > LAST_YEAR_BEFORE_h1.value
+  }
+
+  // § 24(h)(2): "Subsection (a) shall be applied by substituting '$2,200' for '$1,000'."
+  function Clause_24_h_2_CreditAmount(taxYear: int): Dollars {
+    if Clause_24_h_1_Applies(taxYear) then CREDIT_h2.value else CREDIT_a.value
+  }
+
+  // § 24(h)(6): "Subsection (d)(1)(B)(i) shall be applied by substituting '$2,500' for '$3,000'."
+  function Clause_24_h_6_EarnedIncomeFloor(taxYear: int): Dollars {
+    if Clause_24_h_1_Applies(taxYear) then EARNED_INCOME_FLOOR_h6.value else EARNED_INCOME_FLOOR_d1Bi.value
+  }
+
+  // § 24(h)(5), with § 24(i)(1): "In the case of a taxable year beginning after 2024, the
+  // $1,400 amount in subsection (h)(5) shall be increased by" the cost-of-living adjustment.
+  function Clause_24_i_1_RefundableMaximum(taxYear: int): Dollars {
+    if taxYear > LAST_YEAR_BEFORE_i1.value then REFUNDABLE_MAX_2025.value else REFUNDABLE_MAX_h5.value
+  }
+
   // IrsSourceIds.USC_s24__e, USC_s24__f, USC_s24__g, USC_s24__k_1_B
   // General taxpayer eligibility for § 24 (including the $500 ODC under § 24(h)(4),
   // which requires a timely TIN such as an ITIN or SSN under § 24(e)(2), NOT an SSN).
@@ -128,7 +147,7 @@ module IRC_024_ChildTaxCredit {
   // when taxpayer (or 1 spouse if MFJ) also has a valid SSN per § 24(h)(7)(A)(i).
   function Clause_24_h_2_ChildCredit(f: Facts): Dollars {
     if Clause_24_h_7_CtcEligibility(f)
-    then Pos(f.qualifyingChildren) * CTC_PER_CHILD_2025
+    then Pos(f.qualifyingChildren) * Clause_24_h_2_CreditAmount(TAX_YEAR)
     else 0
   }
 
@@ -141,9 +160,9 @@ module IRC_024_ChildTaxCredit {
     if !Clause_24_GeneralEligibility(f) then
       0
     else if f.hasValidTaxpayerSSN then
-      Pos(f.otherDependents) * ODC_PER_DEPENDENT_2025
+      Pos(f.otherDependents) * OTHER_DEPENDENT_h4.value
     else
-      (Pos(f.otherDependents) + Pos(f.qualifyingChildren)) * ODC_PER_DEPENDENT_2025
+      (Pos(f.otherDependents) + Pos(f.qualifyingChildren)) * OTHER_DEPENDENT_h4.value
   }
 
   // IrsSourceIds.USC_s24__h_4, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (line 8)
@@ -152,11 +171,16 @@ module IRC_024_ChildTaxCredit {
   }
 
   // IrsSourceIds.USC_s24__b, USC_s24__h_3, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (line 9)
-  // Threshold amount: $400,000 for MFJ, $200,000 for all other filing statuses.
+  // § 24(h)(3): "In lieu of the amount determined under subsection (b)(2), the threshold amount
+  // shall be $400,000 in the case of a joint return ($200,000 in any other case)."
   function Clause_24_h_3_PhaseoutThreshold(f: Facts): Dollars {
-    if f.filingStatus == MFJ
-    then PHASEOUT_THRESHOLD_MFJ_2025
-    else PHASEOUT_THRESHOLD_OTHER_2025
+    if Clause_24_h_1_Applies(TAX_YEAR) then
+      if f.filingStatus == MFJ then THRESHOLD_JOINT_h3.value else THRESHOLD_OTHER_h3.value
+    else
+      match f.filingStatus
+      case MFJ => THRESHOLD_JOINT_b2A.value
+      case MFS => THRESHOLD_SEPARATE_b2C.value
+      case _ => THRESHOLD_NOT_MARRIED_b2B.value
   }
 
   // IrsSourceIds.USC_s24__b, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (line 10)
@@ -167,7 +191,7 @@ module IRC_024_ChildTaxCredit {
   // IrsSourceIds.USC_s24__b, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (lines 10–11)
   // Reduction = $50 for each $1,000 (or fraction thereof) of MAGI over threshold.
   function Clause_24_b_1_PhaseoutReduction(f: Facts): Dollars {
-    CeilDiv(Clause_24_b_1_PhaseoutExcess(f), PHASEOUT_UNIT_DOLLARS) * PHASEOUT_RATE_PER_UNIT
+    CeilDiv(Clause_24_b_1_PhaseoutExcess(f), REDUCTION_STEP_b1.value) * REDUCTION_b1.value
   }
 
   // IrsSourceIds.USC_s24__b, CORPUS_irs_1040s8_face_2025__face_part_i__b01 (line 12)
@@ -192,7 +216,7 @@ module IRC_024_ChildTaxCredit {
   // Maximum refundable ACTC = $1,700 × qualifying children (ODC excluded; requires taxpayer SSN).
   function Clause_24_h_5_ActcMaxPerChildCap(f: Facts): Dollars {
     if Clause_24_h_7_CtcEligibility(f)
-    then Pos(f.qualifyingChildren) * ACTC_MAX_PER_CHILD_2025
+    then Pos(f.qualifyingChildren) * Clause_24_i_1_RefundableMaximum(TAX_YEAR)
     else 0
   }
 
@@ -210,22 +234,22 @@ module IRC_024_ChildTaxCredit {
   // IrsSourceIds.USC_s24__d_1_B, USC_s24__h_6, CORPUS_irs_1040s8_face_2025__face_part_i__b03 (line 19)
   // Earned income in excess of $2,500.
   function Clause_24_h_6_ActcEarnedIncomeExcess(f: Facts): Dollars {
-    Pos(Pos(f.earnedIncome) - ACTC_EARNED_INCOME_THRESHOLD_2025)
+    Pos(Pos(f.earnedIncome) - Clause_24_h_6_EarnedIncomeFloor(TAX_YEAR))
   }
 
   // IrsSourceIds.USC_s24__d_1_B, CORPUS_irs_1040s8_face_2025__face_part_i__b03 (line 20)
   // 15% of earned income over $2,500, rounded half-up to whole dollars.
   function Clause_24_d_1_B_i_EarnedIncomeFormula(f: Facts): Dollars {
     RoundRatio(
-      ACTC_EARNED_INCOME_NUM * Clause_24_h_6_ActcEarnedIncomeExcess(f),
-      ACTC_EARNED_INCOME_DEN
+      EARNED_INCOME_RATE_d1Bi.value * Clause_24_h_6_ActcEarnedIncomeExcess(f),
+      PERCENT
     )
   }
 
   // IrsSourceIds.USC_s24__d_1_B, USC_s24__k_2, CORPUS_irs_1040s8_face_2025__face_part_i__b03
   // Alternative SS-tax method applies to 3+ qualifying children or bona fide PR residents.
   function Clause_24_d_1_B_ii_EligibleForSSTaxAlt(f: Facts): bool {
-    Pos(f.qualifyingChildren) >= ACTC_SS_ALT_MIN_CHILDREN || f.bonaFidePRResident
+    Pos(f.qualifyingChildren) >= CHILDREN_FOR_SS_TAX_d1Bii.value || f.bonaFidePRResident
   }
 
   // IrsSourceIds.USC_s24__d_1_B, USC_s24__d_2, USC_s24__k_2
@@ -298,6 +322,14 @@ module IRC_024_ChildTaxCredit {
 
   function ClauseCitations(): seq<ClauseCitation> {
     [
+      ClauseCitation("Clause_24_h_1_Applies", [IrsSourceIds.USC_s24__h_1]),
+      ClauseCitation("Clause_24_h_2_CreditAmount", [IrsSourceIds.USC_s24__a, IrsSourceIds.USC_s24__h_2]),
+      ClauseCitation("Clause_24_h_6_EarnedIncomeFloor", [IrsSourceIds.USC_s24__d_1_B, IrsSourceIds.USC_s24__h_6]),
+      ClauseCitation("Clause_24_i_1_RefundableMaximum", [
+        IrsSourceIds.USC_s24__h_5,
+        IrsSourceIds.USC_s24__i,
+        IrsSourceIds.CORPUS_irs_1040s8_inst_2025__what_s_new__b02
+      ]),
       ClauseCitation("Clause_24_GeneralEligibility", [
         IrsSourceIds.USC_s24__e,
         IrsSourceIds.USC_s24__f,
@@ -414,8 +446,8 @@ module IRC_024_ChildTaxCredit {
     ensures Clause_24_d_1_B_ActcFormulaCap(f) >= 0
   {
     RoundRatioNonNeg(
-      ACTC_EARNED_INCOME_NUM * Clause_24_h_6_ActcEarnedIncomeExcess(f),
-      ACTC_EARNED_INCOME_DEN
+      EARNED_INCOME_RATE_d1Bi.value * Clause_24_h_6_ActcEarnedIncomeExcess(f),
+      PERCENT
     );
   }
 
@@ -447,7 +479,7 @@ module IRC_024_ChildTaxCredit {
   lemma Theorem_ActcBounds(f: Facts)
     requires ValidFacts(f)
     ensures 0 <= Clause_24_d_1_ACTC(f)
-    ensures Clause_24_d_1_ACTC(f) <= ACTC_MAX_PER_CHILD_2025 * f.qualifyingChildren
+    ensures Clause_24_d_1_ACTC(f) <= Clause_24_i_1_RefundableMaximum(TAX_YEAR) * f.qualifyingChildren
   {
     Lemma_FormulaCapNonNeg(f);
   }
@@ -470,6 +502,13 @@ module IRC_024_ChildTaxCredit {
     ensures !Clause_24_h_7_CtcEligibility(f)
     ensures Clause_24_h_2_ChildCredit(f) == 0
     ensures Clause_24_d_1_ACTC(f) == 0
-    ensures Clause_24_h_4_OtherDependentCredit(f) == (f.otherDependents + f.qualifyingChildren) * ODC_PER_DEPENDENT_2025
+    ensures Clause_24_h_4_OtherDependentCredit(f) == (f.otherDependents + f.qualifyingChildren) * OTHER_DEPENDENT_h4.value
+  {}
+
+  // § 24(i)(1) and (3): the published 2025 maximum is an increase of the $1,400, and the
+  // increase is a multiple of $100.
+  lemma Theorem_PublishedMaximumFollowsInflationRule()
+    ensures REFUNDABLE_MAX_2025.value >= REFUNDABLE_MAX_h5.value
+    ensures (REFUNDABLE_MAX_2025.value - REFUNDABLE_MAX_h5.value) % ROUNDING_i3.value == 0
   {}
 }
