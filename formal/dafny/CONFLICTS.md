@@ -30,6 +30,11 @@ Use the exact same `RuleChoice<T>` with `chosenSource == rejectedSource` (same `
 
 ## When Do IRS Instructions Beat Literal Statute Text? (4-Test Checklist)
 
+**Two rules cover every conflict:**
+
+1. **Record every conflict in code,** also when the standard order below settles it. A reader must see that the texts differ, which one the code follows, and why.
+2. **A choice that departs from the standard order needs published evidence.** `CONFLICT_ADJUDICATIONS.md` links it: the regulation, the Rev. Proc. with the table, the Act with the effective date, a ruling, a court decision or established commentary. `checkEvidence.mjs` lists each departure that has no link, and fails for a converted module.
+
 Legally, **Statute (`usc-26-*`) > Treasury Regulations (`cfr-26-*`) > IRS Form & Instructions (`irs-*`)**. Follow an IRS form/instruction over literal statute text **only** when one of these 4 tests holds — and tag `kind` accordingly:
 
 1. **`scrivener` — the law's text is mistaken and the instructions are right,** and published sources say so. See the next section for the test.
@@ -44,7 +49,7 @@ If **none** of the 4 tests holds and an IRS instruction changes a taxpayer's dol
 This is real, and it is rare. In a few places the statute or a regulation is mistyped or was overtaken by another rule, everyone follows the instructions, and that is well documented in public. The code follows the instruction against the law's text only when all four of these hold:
 
 1. **Our copy is right.** The words match the publisher's text, so the mistake is not ours.
-2. **The two texts give different dollars,** and the case is not one of the tests 2 to 4 above.
+2. **The two texts give different dollars.**
 3. **Published sources outside the form say that the instruction is right:** a regulation, a revenue ruling or notice, a court decision, the Joint Committee on Taxation, or established tax commentary. The form and its instructions do not count as evidence for themselves, and neither does our own reasoning.
 4. **The record shows it.** A `RuleChoice` holds both readings and quotes the words that are not followed. `CONFLICT_ADJUDICATIONS.md` gives the links.
 
