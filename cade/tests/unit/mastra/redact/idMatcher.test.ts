@@ -425,12 +425,23 @@ describe("helpers", () => {
     expect(more).toEqual([]);
   });
 
-  it("keeps the phone and amount escapes for a known account number", () => {
-    const known = [{ kind: "ACCT" as const, value: "2025550155" }];
+  /*
+   * Eight digits or more are not an amount or a phone number by chance: a held
+   * account that long is covered wherever its digits stand, which is also what
+   * the outbound check insists on. A shorter one keeps its escapes.
+   */
+  it("finds a long known account wherever it stands and keeps the escapes for a short one", () => {
+    const known = [
+      { kind: "ACCT" as const, value: "2025550155" },
+      { kind: "ACCT" as const, value: "445566" },
+    ];
     expect(findAllIds("Call 202-555-0155", known)).toEqual([]);
-    expect(findAllIds("2025550155", known, "phone")).toEqual([]);
-    expect(findAllIds("$2025550155 and 2025550155.00", known)).toEqual([]);
-    expect(findAllIds("again 2025550155", known)).toHaveLength(1);
+    expect(findAllIds("2025550155", known, "phone")).toHaveLength(1);
+    expect(findAllIds("$2025550155 and 2025550155.00", known)).toHaveLength(2);
+    expect(findAllIds("Statement_2025550155_2025.pdf", known)).toHaveLength(1);
+    expect(findAllIds("445566", known, "phone")).toEqual([]);
+    expect(findAllIds("$445566, 445566.00 and Statement_445566_2025.pdf", known)).toEqual([]);
+    expect(findAllIds("again 2025550155 and 445566", known)).toHaveLength(2);
   });
 
   it("leaves tokens in account labels intact even if the index is a known number", () => {

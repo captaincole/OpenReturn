@@ -9,8 +9,12 @@ import { normalizeSeparators, read, type Reading, writtenAsAmount } from "./idTe
  * for tax IDs, no exceptions:
  *
  * - a tax ID or routing number: its nine digits, however they are separated;
- * - an all-digit account of six digits or more: the same digits unbroken, or
- *   grouped as it was first written; never where the text writes an amount;
+ * - an all-digit account of eight digits or more: the same digits unbroken, or
+ *   grouped as it was first written, wherever they stand (inside a file name,
+ *   after a dollar sign): that many digits are not an amount by chance, and
+ *   redact/outboundCheck.ts stops a request that still holds them;
+ * - an all-digit account of six or seven digits: the same, but never inside a
+ *   word or where the text writes an amount;
  * - a four- or five-digit account: only in a stored note (it reads like an amount);
  * - an account with letters: the same word, in either case.
  *
@@ -95,6 +99,9 @@ const SHORT_NUMBER_LABEL =
   /\b(?:amount|balance|interest|paid|earned|wages|total|form|line|box)\s*(?:is|of|was|:|=)?\s*$/i;
 const isWordChar = (char: string | undefined) => !!char && /[A-Za-z0-9_]/.test(char);
 
+/* From this many digits on, a held account is itself wherever it is written. The outbound check uses the same length. */
+const SURE_ACCOUNT_DIGITS = 8;
+
 /* An account's digits standing as a number of their own, not inside a word or an amount. */
 function accountAt(src: string, start: number, end: number, context: string): boolean {
   if (isWordChar(src[start - 1]) || isWordChar(src[end])) return false;
@@ -121,7 +128,8 @@ function digitSpans({ src, from, runs }: Reading, index: Index, context: string)
       let kind = digits.length === 9 ? index.nine.get(digits) : undefined;
       const account = kind ? undefined : index.long.get(digits);
       const written = alone || account?.spellings.has(spelling(src.slice(start, end)));
-      if (account && written && accountAt(src, start, end, context)) kind = account.kind;
+      const sure = digits.length >= SURE_ACCOUNT_DIGITS;
+      if (account && written && (sure || accountAt(src, start, end, context))) kind = account.kind;
       if (!kind && shortNotes && alone && digits.length <= 5) {
         const label = SHORT_NUMBER_LABEL.test(src.slice(Math.max(0, start - 24), start));
         if (!label && accountAt(src, start, end, context)) kind = index.short.get(digits);

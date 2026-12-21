@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { findAllIds } from "../../../../src/mastra/redact/idMatcher";
 import { heldIdsIn } from "../../../../src/mastra/redact/outboundCheck";
 
 /*
  * The check on a request before it leaves: which numbers of a vault it looks
- * for, and in which spellings. It is stricter than the tokenizer on purpose: it
- * knows no labels, amounts or words, only digits.
+ * for, and in which spellings. It knows no labels, amounts or words, only
+ * digits, and the tokenizer's sweep for held numbers is as blunt for the same
+ * numbers, so the check stops a request only when something is broken.
  */
 
 const VAULT = [
@@ -31,7 +33,7 @@ describe("heldIdsIn", () => {
     ["nine digits inside a word", "x021000021y and ssn_666-12-3456.pdf", 2],
     ["a longer number that contains one", "1021000021, 0210000219, 666-12-34567", 0],
     ["an account", "acct 4455667788", 1],
-    ["an account where the tokenizer reads an amount", "$4455667788.00", 1],
+    ["an account written like an amount", "$4455667788.00", 1],
     ["an account inside a file name", "Statement_4455667788_2025.pdf", 1],
     ["an account in other groupings", "4455-6677-88 and 44 5566 7788", 0],
     ["an eight-digit account", "12345678", 1],
@@ -57,5 +59,48 @@ describe("heldIdsIn", () => {
 
   it("finds nothing when the vault holds no such number", () => {
     expect(heldIdsIn("666-12-3456 and 4455667788", [{ value: "1234567" }])).toBe(0);
+  });
+});
+
+/*
+ * Every number the check looks for, the tokenizer has to cover first, however
+ * the text around it reads. Otherwise an honest turn would be stopped.
+ */
+describe("the tokenizer leaves the check nothing to find", () => {
+  const known = [
+    { kind: "SSN" as const, value: "666-12-3456" },
+    { kind: "EIN" as const, value: "98-7654321" },
+    { kind: "RTN" as const, value: "021000021" },
+    { kind: "ACCT" as const, value: "4455667788" },
+    { kind: "ACCT" as const, value: "12345678" },
+  ];
+  const spellings = [
+    "666-12-3456",
+    "666123456",
+    "98-7654321",
+    "021000021",
+    "4455667788",
+    "12345678",
+  ];
+  const around: Array<[string, (id: string) => string, string?]> = [
+    ["alone", (id) => id],
+    ["in a sentence", (id) => `it is ${id}, as before`],
+    ["after a dollar sign", (id) => "$" + id],
+    ["with cents", (id) => `${id}.00`],
+    ["in a file name", (id) => `Statement_${id}_2025.pdf`],
+    ["glued to letters", (id) => `ACCT${id}x`],
+    ["in a phone field", (id) => id, "phone"],
+    ["in an amount field", (id) => id, "amount"],
+    ["in pasted JSON", (id) => `{"wages": "${id}", "zip": "${id}"}`],
+  ];
+  const cases = around.flatMap(([name, write, field]) =>
+    spellings.map((id): [string, string, string | undefined] => [name, write(id), field]),
+  );
+  it.each(cases)("%s: %s", (_, text, field) => {
+    let shown = text;
+    for (const { start, end } of findAllIds(text, known, field).reverse()) {
+      shown = `${shown.slice(0, start)}[T]${shown.slice(end)}`;
+    }
+    expect(heldIdsIn(shown, known)).toBe(0);
   });
 });
