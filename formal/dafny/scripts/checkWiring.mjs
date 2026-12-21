@@ -7,9 +7,11 @@
  * on any of:
  *   1. Unreachable `Clause_*` function/predicate (not reachable from any `Check_*`).
  *   2. Unused `datatype Facts` field (`.fieldName` never read in code reachable from `Check_*`).
- *   3. A `RuleChoice` const that no `Check_*` reaches, or a `RuleOverride` const that
- *      `ActiveRuleConflicts()` does not list. A choice selects a rule, so code must read
- *      it. An override is a note on which text wins, so it only has to be registered.
+ *   3. Unwired `RuleChoice` / `RuleOverride` const (not reachable from `Check_*`;
+ *      referencing it only in `ActiveRuleConflicts()` / `ConflictRecord()` does not count).
+ *      In a converted module the code must read `.chosen`, so that the recorded choice is
+ *      what selects the rule. A `RuleOverride` holds no readings to select from, so a
+ *      converted module states every conflict as a `RuleChoice`.
  *   4. Invalid `ClauseCitations()` reference (a `ClauseCitation("...", ...)` whose
  *      clause name is not an actual `Clause_*` reachable from `Check_*`).
  *   5. Raw block-ID string literal outside comments (all citations must reference
@@ -757,20 +759,20 @@ function findNoEffect(code) {
   );
 }
 
-/* The names a declaration refers to, through other declarations of its module. */
-function namesReachedFrom(start, mod) {
-  const reached = new Set([start]);
-  const queue = [start];
-  while (queue.length > 0) {
-    const decl = mod.decls.get(queue.shift());
-    if (!decl) continue;
-    for (const name of extractReferences(decl.tokens, mod.moduleName).idents) {
-      if (!mod.decls.has(name) || reached.has(name)) continue;
-      reached.add(name);
-      queue.push(name);
-    }
+/* Why a conflict const does not decide a rule, or undefined when it does. */
+function conflictProblem(name, decl, mod, reachable, converted) {
+  if (!reachable.has(name)) return "is not reachable from any Check_*";
+  if (!converted) return undefined;
+  if (decl.tokens.some((token) => token.value === "RuleOverride")) {
+    return "is a RuleOverride, which names no readings: state it as a RuleChoice";
   }
-  return reached;
+  const readsChoice = [...reachable].some((user) =>
+    (mod.decls.get(user)?.tokens ?? []).some(
+      (token, index, all) =>
+        token.value === name && all[index + 1]?.value === "." && all[index + 2]?.value === "chosen",
+    ),
+  );
+  return readsChoice ? undefined : `decides nothing: no reachable code reads ${name}.chosen`;
 }
 
 /**
@@ -782,6 +784,7 @@ export function analyzeModuleFile(filePath) {
   const clean = stripComments(src);
   const { tokens, modules } = parseModules(clean);
   const rel = relative(dafnyRoot, filePath);
+  const converted = /\bStatuteNumber\(/.test(clean);
   const violations = [];
   const moduleSummaries = [];
 
@@ -847,16 +850,13 @@ export function analyzeModuleFile(filePath) {
       }
     }
 
-    // Check (c): Unwired RuleChoice, unregistered RuleOverride
-    const registered = namesReachedFrom("ActiveRuleConflicts", mod);
+    // Check (c): a recorded conflict that does not decide a rule
     for (const [name, decl] of mod.decls) {
-      if (decl.kind !== "const" || !decl.isRuleChoiceOrOverride || reachable.has(name)) continue;
-      const isOverride = decl.tokens.some((token) => token.value === "RuleOverride");
-      if (isOverride && registered.has(name)) continue;
-      const problem = isOverride
-        ? "RuleOverride that ActiveRuleConflicts() does not list"
-        : "RuleChoice that no Check_* reaches";
-      violations.push(`${rel}:${decl.line}: "${name}" in module ${mod.moduleName} is a ${problem}`);
+      if (decl.kind !== "const" || !decl.isRuleChoiceOrOverride) continue;
+      const problem = conflictProblem(name, decl, mod, reachable, converted);
+      if (problem) {
+        violations.push(`${rel}:${decl.line}: conflict "${name}" in ${mod.moduleName} ${problem}`);
+      }
     }
 
     // Check (d): Invalid ClauseCitations() reference
@@ -883,7 +883,7 @@ export function analyzeModuleFile(filePath) {
 
   // Check (f): code that cannot change a result
   const noEffect = findNoEffect(clean);
-  if (/\bStatuteNumber\(/.test(clean)) {
+  if (converted) {
     for (const { what, line, text } of noEffect) {
       violations.push(`${rel}:${line}: "${text}" cannot change a result: ${what}`);
     }
