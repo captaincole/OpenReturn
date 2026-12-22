@@ -7,7 +7,8 @@
  *
  *   1. The engine: what Form 8949 and Schedule D do with the stated amount. For each sale stated with
  *      code W: columns (d) to (h) of its row. For each page and each Schedule D line with such a sale:
- *      its four totals. For every other sale: its row prints no code W.
+ *      its four totals. For every other sale only the code is read: a wrong amount on such a row does
+ *      not fail here.
  *   2. The rule: which shares replace which, the loss disallowed, the basis and the holding period. No
  *      engine code does this. It runs on the examples of 26 CFR §§ 1.1091-1 and 1.1091-2, Pub. 550, the
  *      Form 1099-B instructions and the published rulings, with their real dates.
@@ -16,13 +17,12 @@
  * stated basis next to them. Nothing comes from an engine line. The engine's copy plan is used only to
  * find the row and the page on which a sale prints.
  *
- * For information, part 2 also runs on the sales that each scenario lists, with their purchase dates. It
- * prints a sale that is a wash sale on those dates alone and has no code W. This is a question about the
- * facts, not about the engine, so it is not a failure. A replacement that was not sold in the year is not
- * in the facts, so an empty list does not say that the returns have no wash sales.
- *
- * Known differences between the engine and the law are in KNOWN_DIFFERENCES, with their amounts. They do
- * not count as passed. A changed amount, a difference that goes away, and any other difference fail.
+ * Two questions for the intake are printed for information. They are about the facts, not about the
+ * engine, so they are not failures:
+ *   - A code W amount that is more than the loss on its row. It can be right: a row can hold several lots.
+ *   - A sale with no code W that is a wash sale by the dates of the listed sales alone. No such sale
+ *     proves little: a replacement that was not sold in the year is not in the facts, and two sales match
+ *     only when their descriptions are the same text.
  */
 
 import { readFileSync } from "node:fs";
@@ -34,24 +34,18 @@ import vm from "node:vm";
 import engineMod from "../../../../engine/src/engine.js";
 import factsMod from "../../../../engine/src/facts/index.js";
 import registryMod from "../../../../engine/src/registry.js";
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
+import { type EvaluatedReturn, evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import { hasField, num, str, SweepTracker } from "../../scripts/sweepHelpers.js";
 
 const { isTradeFact, parseTradeFact } =
   factsMod as typeof import("../../../../engine/src/facts/index.js");
 const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
 const { getFormSpec } = registryMod as typeof import("../../../../engine/src/registry.js");
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 
 type Scenario = Awaited<ReturnType<typeof loadScenarios>>[number];
-/* The declared type of evaluateScenarioForms leaves out the context that it returns. */
-type Evaluated = Awaited<ReturnType<typeof evaluateScenarioForms>> & {
-  ctx: Parameters<typeof evaluateForm>[1];
-};
 type EvaluatedForm = ReturnType<typeof evaluateForm>;
 type Fields = Record<string, unknown>;
 
@@ -93,7 +87,8 @@ const textOf = (violations: Violation[]): string =>
 
 const tracker = new SweepTracker();
 const leftOut: string[] = [];
-const information: string[] = [];
+const washByDates: string[] = [];
+const moreThanTheLoss: string[] = [];
 
 /* === Part 1: Form 8949 and Schedule D === */
 
@@ -142,22 +137,7 @@ const checkTotals = (rows: Row[], { d, e, g, h }: Totals): Violation[] =>
     ),
   );
 
-/* The engine accepts a stated amount that no loss supports. Both amounts are in cents. */
-const KNOWN_DIFFERENCES: Record<string, string> = {
-  "case more than the loss, sale made-1": "1091(a) limit: law 200000, return 250000",
-  "case a gain, sale made-1": "1091(a) limit: law -200000, return 50000",
-  "case negative, sale made-1": "8949 code W: law 0, return -120000",
-};
-const met = new Set<string>();
-
 function record(label: string, violations: Violation[]): boolean {
-  const known = KNOWN_DIFFERENCES[label];
-  if (known !== undefined) {
-    met.add(label);
-    if (textOf(violations) === known) console.log(`KNOWN DIFFERENCE ${label}: ${known}`);
-    else tracker.recordFail(`${label}: expected "${known}", got "${textOf(violations)}"`);
-    return false;
-  }
   if (violations.length === 0) tracker.recordPass();
   else tracker.recordFail(`${label}: ${textOf(violations)}`);
   return violations.length === 0;
@@ -172,7 +152,6 @@ interface Sale {
   tradeId: string;
   account: string;
   description: string;
-  quantity?: number;
   dateAcquired?: string;
   dateSold: string;
   row: Row;
@@ -197,7 +176,6 @@ function salesOf(scenario: Scenario): Sale[] {
         tradeId: trade.tradeId,
         account: parsed.accountSlug,
         description: trade.description,
-        quantity: trade.quantity ?? factNumber(scenario, `${fact.key}.quantity`),
         dateAcquired: trade.dateAcquired,
         dateSold: trade.dateSold,
         row: {
@@ -248,7 +226,7 @@ interface Page extends PlannedPage {
 }
 
 /* Every page of every copy of Form 8949. The first copy is on the return; the printer makes the others. */
-function pagesOf(result: Evaluated): Page[] {
+function pagesOf(result: EvaluatedReturn): Page[] {
   const first = result.forms.get(FORM_8949);
   if (first === undefined || !files(first)) return [];
   const info = result.ctx.filingInfo as { form8949Copies?: PlannedCopy[] };
@@ -338,7 +316,11 @@ function sweepRow(label: string, page: Page, position: number, sale: Sale): void
   const { proceeds, basis, adjustment, codes } = sale.row;
   const loss = cents(basis) - cents(proceeds);
   reach("a part of the loss is disallowed", adjustment > 0 && cents(adjustment) < loss);
-  reach("the whole loss is disallowed (the limit binds)", cents(adjustment) === loss);
+  reach("the whole loss is disallowed", cents(adjustment) === loss);
+  if (cents(adjustment) > Math.max(0, loss))
+    moreThanTheLoss.push(
+      `${label}: $${adjustment} disallowed, $${Math.max(0, loss) / 100} of loss`,
+    );
   reach("code W with another code", codes !== "W");
   reach(
     "an amount with cents",
@@ -358,7 +340,7 @@ const LINES: ReadonlyArray<[line: string, boxes: string[]]> = [
   ["10", ["partII.boxF", "partII.boxL"]],
 ];
 
-function sweepLine(scenario: string, result: Evaluated, line: string, sales: Sale[]): void {
+function sweepLine(scenario: string, result: EvaluatedReturn, line: string, sales: Sale[]): void {
   const label = `${scenario}, Schedule D line ${line}`;
   const at = `${SCHEDULE_D}.0.line.${line}`;
   const totals = readAll(label, result.forms.get(SCHEDULE_D), {
@@ -383,7 +365,7 @@ async function sweepScenario(scenario: Scenario): Promise<void> {
   const formIds = [
     ...new Set([...scenario.forms.map(({ formId }) => formId), FORM_8949, SCHEDULE_D]),
   ];
-  const result = (await evaluateScenarioForms(scenario, formIds)) as Evaluated;
+  const result = await evaluateScenarioForms(scenario, formIds);
   const byId = new Map(sales.map((sale) => [sale.tradeId, sale]));
   const pages = pagesOf(result);
   const printed = new Set(pages.flatMap(({ rows }) => rows.map(({ trade }) => trade.tradeId)));
@@ -457,15 +439,17 @@ type Seller =
   | "MoneyMarketRedemption";
 
 interface BlockInput {
+  property?: "StockOrSecurity" | "OtherProperty";
   security?: string;
   optionOn?: string;
-  /* Blocks of one purchase have one number; a block has a number of its own when it is left out. */
+  /* Shares of one purchase have one number; a block has a number of its own when it is left out. */
   purchase?: number;
   person?: number;
   ira?: boolean;
   manner?: "Purchase" | "TaxedExchange" | "Otherwise";
   bought?: string;
   optionEntered?: string;
+  /* The cost and the price of the whole block, in cents (or in the dollars of a printed example). */
   shares: number;
   cost: number;
   sold?: string;
@@ -478,68 +462,109 @@ const dayNumber = (iso: string): number => Date.parse(`${iso}T00:00:00Z`) / DAY;
 const dayOf = (iso: string | undefined): unknown =>
   iso === undefined ? wash.Day.create_NoDay() : wash.Day.create_On(big(dayNumber(iso)));
 
-function blockOf(input: BlockInput, index: number): unknown {
+const gcd = (one: number, two: number): number => (two === 0 ? one : gcd(two, one % two));
+const lcm = (values: number[]): number =>
+  values.reduce((all, each) => (all / gcd(all, each)) * each, 1);
+
+/* `units` parts of a cent state the cost of one share exactly. */
+function blockOf(input: BlockInput, index: number, units: number): unknown {
   const person = big(input.person ?? 1);
+  const perShare = (amount: number): unknown => big((amount * units) / input.shares);
   return wash.Block.create_Block(
-    text(input.security ?? "stock"),
-    text(input.optionOn ?? ""),
-    big(input.purchase ?? 1000 + index),
-    input.ira === true ? wash.Owner.create_IraOf(person) : wash.Owner.create_Person(person),
-    wash.Manner[`create_${input.manner ?? "Purchase"}`](),
-    dayOf(input.bought),
-    dayOf(input.optionEntered),
     big(input.shares),
-    big(input.cost),
-    input.sold === undefined
-      ? wash.Sale.create_Held()
-      : wash.Sale.create_Sold(
-          big(dayNumber(input.sold)),
-          big(input.price ?? 0),
-          wash.Seller[`create_${input.seller ?? "Investor"}`](),
-        ),
+    wash.Share.create_Share(
+      wash.Property[`create_${input.property ?? "StockOrSecurity"}`](),
+      text(input.security ?? "stock"),
+      text(input.optionOn ?? ""),
+      big(input.purchase ?? 1000 + index),
+      input.ira === true ? wash.Owner.create_IraOf(person) : wash.Owner.create_Person(person),
+      wash.Manner[`create_${input.manner ?? "Purchase"}`](),
+      dayOf(input.bought),
+      dayOf(input.optionEntered),
+      perShare(input.cost),
+      input.sold === undefined
+        ? wash.Sale.create_Held()
+        : wash.Sale.create_Sold(
+            big(dayNumber(input.sold)),
+            perShare(input.price ?? 0),
+            wash.Seller[`create_${input.seller ?? "Investor"}`](),
+          ),
+    ),
   );
 }
 
-const factsOf = (blocks: BlockInput[], sameDayOrderKnown = false): unknown =>
-  wash.Facts.create_Facts(list(blocks.map(blockOf)), sameDayOrderKnown);
-
-type Period = [sold: number, replacement: number, shares: number, days: number];
-
-interface Answer {
-  disallowed: number[];
-  basis: number[];
-  periods: Period[];
+function factsOf(blocks: BlockInput[], sameDayOrderKnown = false): unknown {
+  const units = lcm(blocks.map(({ shares }) => shares));
+  return wash.Facts.create_Facts(
+    list(blocks.map((block, index) => blockOf(block, index, units))),
+    sameDayOrderKnown,
+    big(units),
+  );
 }
 
-const answerOf = ({ disallowed, basis, periods }: Answer): unknown =>
-  wash.ReturnSnapshot.create_ReturnSnapshot(
-    list(disallowed.map(big)),
-    list(basis.map(big)),
-    list(periods.map((period) => wash.AddedPeriod.create_AddedPeriod(...period.map(big)))),
+type Part = [shares: number, basis: number, daysAdded: number];
+
+/* One entry for each block: the loss that is not deductible, and its parts. */
+type Answer = Array<{ loss: number; parts: Part[] }>;
+
+/* Dafny compiles a datatype with one field, such as ReturnSnapshot, to that field. */
+const answerOf = (answer: Answer): unknown =>
+  list(
+    answer.map(({ loss, parts }) =>
+      wash.BlockResult.create_BlockResult(
+        big(loss),
+        list(parts.map((part) => wash.Part.create_Part(...part.map(big)))),
+      ),
+    ),
   );
 
 const checkMatching = (blocks: BlockInput[], answer: Answer, orderKnown = false): Violation[] =>
   violationsOf(checks.Check__IRC__1091(factsOf(blocks, orderKnown), answerOf(answer)));
 
-/* The module's own answer, for the information about dates. */
+/* The module's own answer by its first reading, for the limits. */
 const disallowedBy = (blocks: BlockInput[]): number[] => {
   const facts = factsOf(blocks);
-  if (!checks.ValidFacts(facts)) return blocks.map(() => 0);
-  const { dtor_disallowed: found } = checks.RequiredReturn(facts);
-  return blocks.map((_block, index) => found[index].toNumber());
+  if (!checks.ValidFacts(facts)) throw new Error("disallowedBy: the facts are not valid");
+  const reading = checks.ACTIVE__SOLD__REPLACEMENT__RULE.dtor_chosen;
+  const results = checks.RequiredReturn(facts, reading);
+  return blocks.map((_block, index) => results[index].dtor_disallowed.toNumber());
 };
 
-interface Example extends Answer {
+interface Example {
   name: string;
   blocks: BlockInput[];
   orderKnown?: boolean;
-  /* Another answer that must be refused, and the clause that refuses it. */
-  wrong?: { answer: Partial<Answer>; clause: string };
+  answer: Answer;
+  /* Other answers that pass while the question of `1091A-REPLACEMENT-ALREADY-SOLD` is open. */
+  otherReadings?: Answer[];
+  /* An answer that must be refused, and the clause that refuses it. */
+  wrong?: { answer: Answer; clause: string };
 }
 
 const days = (from: string, to: string): number => dayNumber(to) - dayNumber(from);
+/* A block whose shares are all alike. */
+const whole = (loss: number, ...part: Part): Answer[number] => ({ loss, parts: [part] });
 
 const OLD = { bought: "2020-01-02", shares: 100, cost: 10_000 };
+const OLD_DAYS = days("2020-01-02", "2025-05-01");
+const SEPTEMBER_54 = days("1954-09-21", "1955-01-03");
+const SEPTEMBER_54_TO_56 = days("1954-09-15", "1956-02-01");
+
+/* 50 old shares lose $1,000. A lot of 100 replaces them, is sold at $45, and 50 more are bought. */
+const PARTLY_REPLACED = {
+  old: { bought: "2020-01-02", shares: 50, cost: 3_000, sold: "2025-05-01", price: 2_000 },
+  lot: { purchase: 1, bought: "2025-05-10", sold: "2025-06-20" },
+  after: { bought: "2025-07-01", shares: 50, cost: 2_300 },
+};
+
+const TWO_LOTS: BlockInput[] = [
+  { bought: "2025-05-01", shares: 100, cost: 1_000, sold: "2025-05-20", price: 800 },
+  { bought: "2025-05-10", shares: 100, cost: 900, sold: "2025-05-20", price: 800 },
+];
+const TWO_LOTS_ACROSS_YEARS: BlockInput[] = [
+  { bought: "2024-12-10", shares: 100, cost: 1_000, sold: "2025-01-05", price: 800 },
+  { bought: "2024-12-20", shares: 100, cost: 900, sold: "2024-12-30", price: 850 },
+];
 
 const EXAMPLES: Example[] = [
   {
@@ -548,27 +573,31 @@ const EXAMPLES: Example[] = [
       { bought: "1954-12-01", shares: 100, cost: 10_000, sold: "1955-01-03", price: 9_000 },
       { bought: "1954-12-15", shares: 100, cost: 9_000 },
     ],
-    disallowed: [1_000, 0],
-    basis: [10_000, 10_000],
-    periods: [[0, 1, 100, days("1954-12-01", "1955-01-03")]],
+    answer: [whole(1_000, 100, 10_000, 0), whole(0, 100, 10_000, 33)],
   },
   {
-    name: "26 CFR 1.1091-1(h) example 2 (Pub. 550, more or less stock, example 1)",
+    name: "26 CFR 1.1091-1(h) example 2",
     blocks: [
       { bought: "1954-09-21", shares: 100, cost: 5_000, sold: "1955-01-03", price: 4_000 },
       { bought: "1954-12-21", shares: 50, cost: 2_750 },
       { bought: "1954-12-27", shares: 25, cost: 1_125 },
     ],
-    disallowed: [750, 0, 0],
-    basis: [5_000, 3_250, 1_375],
-    periods: [
-      [0, 1, 50, days("1954-09-21", "1955-01-03")],
-      [0, 2, 25, days("1954-09-21", "1955-01-03")],
+    answer: [
+      whole(750, 100, 5_000, 0),
+      whole(0, 50, 3_250, SEPTEMBER_54),
+      whole(0, 25, 1_375, SEPTEMBER_54),
     ],
-    wrong: { answer: { disallowed: [1_000, 0, 0] }, clause: "1091(a)" },
+    wrong: {
+      answer: [
+        whole(1_000, 100, 5_000, 0),
+        whole(0, 50, 3_250, SEPTEMBER_54),
+        whole(0, 25, 1_375, SEPTEMBER_54),
+      ],
+      clause: "1091(a)",
+    },
   },
   {
-    name: "26 CFR 1.1091-1(h) example 3 (Pub. 550, more or less stock, example 2)",
+    name: "26 CFR 1.1091-1(h) example 3",
     blocks: [
       { bought: "1954-09-15", shares: 100, cost: 5_000, sold: "1956-02-01", price: 4_000 },
       { bought: "1956-02-15", shares: 50, cost: 2_000 },
@@ -576,13 +605,23 @@ const EXAMPLES: Example[] = [
       { bought: "1956-02-17", shares: 50, cost: 2_000 },
       { bought: "1956-02-18", shares: 50, cost: 2_000 },
     ],
-    disallowed: [1_000, 0, 0, 0, 0],
-    basis: [5_000, 2_500, 2_500, 2_000, 2_000],
-    periods: [
-      [0, 1, 50, days("1954-09-15", "1956-02-01")],
-      [0, 2, 50, days("1954-09-15", "1956-02-01")],
+    answer: [
+      whole(1_000, 100, 5_000, 0),
+      whole(0, 50, 2_500, SEPTEMBER_54_TO_56),
+      whole(0, 50, 2_500, SEPTEMBER_54_TO_56),
+      whole(0, 50, 2_000, 0),
+      whole(0, 50, 2_000, 0),
     ],
-    wrong: { answer: { basis: [5_000, 2_250, 2_250, 2_250, 2_250] }, clause: "1091(d)" },
+    wrong: {
+      answer: [
+        whole(1_000, 100, 5_000, 0),
+        whole(0, 50, 2_250, SEPTEMBER_54_TO_56),
+        whole(0, 50, 2_250, SEPTEMBER_54_TO_56),
+        whole(0, 50, 2_250, 0),
+        whole(0, 50, 2_250, 0),
+      ],
+      clause: "1091(d)",
+    },
   },
   {
     name: "26 CFR 1.1091-2(a) example 1",
@@ -590,9 +629,7 @@ const EXAMPLES: Example[] = [
       { bought: "1935-01-02", shares: 1, cost: 100, sold: "1955-01-15", price: 80 },
       { bought: "1955-02-01", shares: 1, cost: 90 },
     ],
-    disallowed: [20, 0],
-    basis: [100, 110],
-    periods: [[0, 1, 1, days("1935-01-02", "1955-01-15")]],
+    answer: [whole(20, 1, 100, 0), whole(0, 1, 110, days("1935-01-02", "1955-01-15"))],
   },
   {
     name: "26 CFR 1.1091-2(a) example 2",
@@ -600,9 +637,7 @@ const EXAMPLES: Example[] = [
       { bought: "1935-01-02", shares: 1, cost: 100, sold: "1955-01-15", price: 80 },
       { bought: "1955-02-01", shares: 1, cost: 70 },
     ],
-    disallowed: [20, 0],
-    basis: [100, 90],
-    periods: [[0, 1, 1, days("1935-01-02", "1955-01-15")]],
+    answer: [whole(20, 1, 100, 0), whole(0, 1, 90, days("1935-01-02", "1955-01-15"))],
   },
   {
     name: "Form 1099-B instructions, box 1g (Alex)",
@@ -610,23 +645,80 @@ const EXAMPLES: Example[] = [
       { bought: "2024-09-16", shares: 100, cost: 1_000, sold: "2024-10-10", price: 600 },
       { bought: "2024-10-21", shares: 75, cost: 450 },
     ],
-    disallowed: [300, 0],
-    basis: [1_000, 750],
-    periods: [[0, 1, 75, days("2024-09-16", "2024-10-10")]],
-    wrong: { answer: { disallowed: [400, 0] }, clause: "1091(a)" },
+    answer: [whole(300, 100, 1_000, 0), whole(0, 75, 750, 24)],
+    wrong: { answer: [whole(400, 100, 1_000, 0), whole(0, 75, 850, 24)], clause: "1091(a)" },
   },
   {
     name: "Pub. 550, loss and gain on the same day",
     blocks: [
-      { bought: "2024-01-02", shares: 100, cost: 15_800, sold: "2024-12-27", price: 12_500 },
-      { bought: "2024-02-01", shares: 100, cost: 10_000, sold: "2024-12-27", price: 12_500 },
-      { bought: "2024-03-01", shares: 100, cost: 9_500, sold: "2024-12-27", price: 12_500 },
+      { bought: "2019-01-02", shares: 100, cost: 15_800, sold: "2024-12-27", price: 12_500 },
+      { bought: "2019-05-01", shares: 100, cost: 10_000, sold: "2024-12-27", price: 12_500 },
+      { bought: "2019-09-03", shares: 100, cost: 9_500, sold: "2024-12-27", price: 12_500 },
       { bought: "2025-01-10", shares: 250, cost: 25_000 },
     ],
-    disallowed: [3_300, 0, 0, 0],
-    basis: [15_800, 10_000, 9_500, 28_300],
-    periods: [[0, 3, 100, days("2024-01-02", "2024-12-27")]],
-    wrong: { answer: { disallowed: [0, 0, 0, 0] }, clause: "1091(a)" },
+    answer: [
+      whole(3_300, 100, 15_800, 0),
+      whole(0, 100, 10_000, 0),
+      whole(0, 100, 9_500, 0),
+      {
+        loss: 0,
+        parts: [
+          [100, 13_300, days("2019-01-02", "2024-12-27")],
+          [150, 15_000, 0],
+        ],
+      },
+    ],
+    wrong: {
+      answer: [
+        whole(0, 100, 15_800, 0),
+        whole(0, 100, 10_000, 0),
+        whole(0, 100, 9_500, 0),
+        whole(0, 250, 25_000, 0),
+      ],
+      clause: "1091(a)",
+    },
+  },
+  {
+    name: "a lot that is partly a replacement, stated as one block of 100",
+    blocks: [
+      PARTLY_REPLACED.old,
+      { ...PARTLY_REPLACED.lot, shares: 100, cost: 4_000, price: 4_500 },
+      PARTLY_REPLACED.after,
+    ],
+    answer: [
+      whole(1_000, 50, 3_000, 0),
+      {
+        loss: 750,
+        parts: [
+          [50, 3_000, OLD_DAYS],
+          [50, 2_000, 0],
+        ],
+      },
+      whole(0, 50, 3_050, OLD_DAYS + 41),
+    ],
+    wrong: {
+      answer: [
+        whole(1_000, 50, 3_000, 0),
+        whole(250, 100, 5_000, OLD_DAYS),
+        whole(0, 50, 2_550, OLD_DAYS + 41),
+      ],
+      clause: "1091(a)",
+    },
+  },
+  {
+    name: "a lot that is partly a replacement, stated as 50 and 50",
+    blocks: [
+      PARTLY_REPLACED.old,
+      { ...PARTLY_REPLACED.lot, shares: 50, cost: 2_000, price: 2_250 },
+      { ...PARTLY_REPLACED.lot, shares: 50, cost: 2_000, price: 2_250 },
+      PARTLY_REPLACED.after,
+    ],
+    answer: [
+      whole(1_000, 50, 3_000, 0),
+      whole(750, 50, 3_000, OLD_DAYS),
+      whole(0, 50, 2_000, 0),
+      whole(0, 50, 3_050, OLD_DAYS + 41),
+    ],
   },
   {
     name: "Rev. Rul. 56-602: 100 of 200 shares sold, no other purchase",
@@ -641,11 +733,9 @@ const EXAMPLES: Example[] = [
       },
       { purchase: 1, bought: "2025-03-03", shares: 100, cost: 10_000 },
     ],
-    disallowed: [0, 0],
-    basis: [10_000, 10_000],
-    periods: [],
+    answer: [whole(0, 100, 10_000, 0), whole(0, 100, 10_000, 0)],
     wrong: {
-      answer: { disallowed: [3_000, 0], basis: [10_000, 13_000] },
+      answer: [whole(3_000, 100, 10_000, 0), whole(0, 100, 13_000, 17)],
       clause: "1091(a)",
     },
   },
@@ -663,18 +753,17 @@ const EXAMPLES: Example[] = [
       { purchase: 1, bought: "2025-03-03", shares: 100, cost: 10_000 },
       { purchase: 2, bought: "2025-04-01", shares: 100, cost: 7_100 },
     ],
-    disallowed: [3_000, 0, 0],
-    basis: [10_000, 10_000, 10_100],
-    periods: [[0, 2, 100, 17]],
-    wrong: { answer: { periods: [[0, 1, 100, 17]] }, clause: "1.1091-1(d)" },
+    answer: [whole(3_000, 100, 10_000, 0), whole(0, 100, 10_000, 0), whole(0, 100, 10_100, 17)],
+    wrong: {
+      answer: [whole(3_000, 100, 10_000, 0), whole(0, 100, 13_000, 17), whole(0, 100, 7_100, 0)],
+      clause: "1091(d)",
+    },
   },
   {
     name: "all 100 shares sold 14 days after their purchase",
     blocks: [{ bought: "2025-03-03", shares: 100, cost: 10_000, sold: "2025-03-17", price: 7_000 }],
-    disallowed: [0],
-    basis: [10_000],
-    periods: [],
-    wrong: { answer: { disallowed: [3_000] }, clause: "1091(a)" },
+    answer: [whole(0, 100, 10_000, 0)],
+    wrong: { answer: [whole(3_000, 100, 13_000, 14)], clause: "1091(a)" },
   },
   {
     name: "Rev. Rul. 56-452 example 1: a stock option, then its shares",
@@ -690,13 +779,27 @@ const EXAMPLES: Example[] = [
         cost: 25_500,
       },
     ],
-    disallowed: [3_000, 500, 0, 0],
-    basis: [24_000, 12_000, 12_000, 29_000],
-    periods: [
-      [0, 3, 200, days("1953-01-01", "1955-01-15")],
-      [1, 3, 100, days("1953-01-01", "1960-01-15")],
+    answer: [
+      whole(3_000, 200, 24_000, 0),
+      whole(500, 100, 12_000, 0),
+      whole(0, 100, 12_000, 0),
+      {
+        loss: 0,
+        parts: [
+          [200, 20_000, days("1953-01-01", "1955-01-15")],
+          [100, 9_000, days("1953-01-01", "1960-01-15")],
+        ],
+      },
     ],
-    wrong: { answer: { disallowed: [0, 500, 0, 0] }, clause: "1091(a)" },
+    wrong: {
+      answer: [
+        whole(0, 200, 24_000, 0),
+        whole(0, 100, 12_000, 0),
+        whole(0, 100, 12_000, 0),
+        whole(0, 300, 25_500, 0),
+      ],
+      clause: "1091(a)",
+    },
   },
   {
     name: "Rev. Rul. 56-452 example 2: the option has replaced 300 shares already",
@@ -711,10 +814,19 @@ const EXAMPLES: Example[] = [
         cost: 25_500,
       },
     ],
-    disallowed: [4_500, 0, 0],
-    basis: [36_000, 12_000, 30_000],
-    periods: [[0, 2, 300, days("1953-01-01", "1954-12-15")]],
-    wrong: { answer: { disallowed: [4_500, 500, 0] }, clause: "1091(a)" },
+    answer: [
+      whole(4_500, 300, 36_000, 0),
+      whole(0, 100, 12_000, 0),
+      whole(0, 300, 30_000, days("1953-01-01", "1954-12-15")),
+    ],
+    wrong: {
+      answer: [
+        whole(4_500, 300, 36_000, 0),
+        whole(500, 100, 12_000, 0),
+        whole(0, 300, 30_500, days("1953-01-01", "1954-12-15")),
+      ],
+      clause: "1091(a)",
+    },
   },
   {
     name: "Rev. Rul. 56-406: stock sold, warrants for it bought",
@@ -729,9 +841,7 @@ const EXAMPLES: Example[] = [
         cost: 900,
       },
     ],
-    disallowed: [2_000, 0],
-    basis: [10_000, 2_900],
-    periods: [[0, 1, 100, days("2020-01-02", "2025-05-01")]],
+    answer: [whole(2_000, 100, 10_000, 0), whole(0, 100, 2_900, OLD_DAYS)],
   },
   {
     name: "Rev. Rul. 56-406: warrants sold, the stock bought",
@@ -739,9 +849,7 @@ const EXAMPLES: Example[] = [
       { ...OLD, security: "warrant", optionOn: "stock", sold: "2025-05-01", price: 8_000 },
       { bought: "2025-05-01", shares: 100, cost: 900 },
     ],
-    disallowed: [0, 0],
-    basis: [10_000, 900],
-    periods: [],
+    answer: [whole(0, 100, 10_000, 0), whole(0, 100, 900, 0)],
   },
   {
     name: "Rev. Rul. 2008-5: an IRA buys the stock",
@@ -749,10 +857,11 @@ const EXAMPLES: Example[] = [
       { bought: "2006-01-03", shares: 100, cost: 1_000, sold: "2007-12-20", price: 600 },
       { ira: true, bought: "2007-12-21", shares: 100, cost: 600 },
     ],
-    disallowed: [400, 0],
-    basis: [1_000, 600],
-    periods: [[0, 1, 100, days("2006-01-03", "2007-12-20")]],
-    wrong: { answer: { basis: [1_000, 1_000] }, clause: "1091(d)" },
+    answer: [whole(400, 100, 1_000, 0), whole(0, 100, 600, days("2006-01-03", "2007-12-20"))],
+    wrong: {
+      answer: [whole(400, 100, 1_000, 0), whole(0, 100, 1_000, days("2006-01-03", "2007-12-20"))],
+      clause: "1091(d)",
+    },
   },
   {
     name: "the spouse buys the stock (the statute, not Pub. 550)",
@@ -760,9 +869,16 @@ const EXAMPLES: Example[] = [
       { ...OLD, sold: "2025-05-01", price: 8_000 },
       { person: 2, bought: "2025-05-02", shares: 100, cost: 8_100 },
     ],
-    disallowed: [0, 0],
-    basis: [10_000, 8_100],
-    periods: [],
+    answer: [whole(0, 100, 10_000, 0), whole(0, 100, 8_100, 0)],
+  },
+  {
+    name: "community property: half of the spouse's purchase is the seller's",
+    blocks: [
+      { ...OLD, sold: "2025-05-01", price: 8_000 },
+      { person: 1, purchase: 7, bought: "2025-05-02", shares: 50, cost: 4_050 },
+      { person: 2, purchase: 7, bought: "2025-05-02", shares: 50, cost: 4_050 },
+    ],
+    answer: [whole(1_000, 100, 10_000, 0), whole(0, 50, 5_050, OLD_DAYS), whole(0, 50, 4_050, 0)],
   },
   {
     name: "earliest sale first (26 CFR 1.1091-1(b)): days 0 and 40, one purchase on day 20",
@@ -771,11 +887,17 @@ const EXAMPLES: Example[] = [
       { ...OLD, sold: "2025-05-01", price: 5_000 },
       { bought: "2025-05-21", shares: 100, cost: 6_000 },
     ],
-    disallowed: [0, 5_000, 0],
-    basis: [10_000, 10_000, 11_000],
-    periods: [[1, 2, 100, days("2020-01-02", "2025-05-01")]],
+    answer: [
+      whole(0, 100, 10_000, 0),
+      whole(5_000, 100, 10_000, 0),
+      whole(0, 100, 11_000, OLD_DAYS),
+    ],
     wrong: {
-      answer: { disallowed: [1_000, 0, 0], basis: [10_000, 10_000, 7_000] },
+      answer: [
+        whole(1_000, 100, 10_000, 0),
+        whole(0, 100, 10_000, 0),
+        whole(0, 100, 7_000, OLD_DAYS + 40),
+      ],
       clause: "1091(a)",
     },
   },
@@ -786,9 +908,11 @@ const EXAMPLES: Example[] = [
       { ...OLD, sold: "2025-05-01", price: 5_000 },
       { bought: "2025-05-21", shares: 100, cost: 6_000 },
     ],
-    disallowed: [0, 5_000, 0],
-    basis: [10_000, 10_000, 11_000],
-    periods: [[1, 2, 100, days("2020-01-02", "2025-05-01")]],
+    answer: [
+      whole(0, 100, 10_000, 0),
+      whole(5_000, 100, 10_000, 0),
+      whole(0, 100, 11_000, OLD_DAYS),
+    ],
   },
   {
     name: "two sales on one day, in the order of the list",
@@ -798,46 +922,55 @@ const EXAMPLES: Example[] = [
       { ...OLD, sold: "2025-05-01", price: 5_000 },
       { bought: "2025-05-21", shares: 100, cost: 6_000 },
     ],
-    disallowed: [1_000, 0, 0],
-    basis: [10_000, 10_000, 7_000],
-    periods: [[0, 2, 100, days("2022-01-03", "2025-05-01")]],
+    answer: [
+      whole(1_000, 100, 10_000, 0),
+      whole(0, 100, 10_000, 0),
+      whole(0, 100, 7_000, days("2022-01-03", "2025-05-01")),
+    ],
   },
   {
-    name: "a replacement is sold at a loss and replaced: the loss moves on",
+    name: "a replacement is sold at a loss and replaced: the loss and the days move on",
     blocks: [
       { ...OLD, sold: "2025-05-01", price: 8_000 },
       { bought: "2025-05-05", shares: 100, cost: 8_100, sold: "2025-06-20", price: 7_000 },
       { bought: "2025-07-01", shares: 100, cost: 6_900, sold: "2025-12-01", price: 6_000 },
     ],
-    disallowed: [2_000, 3_100, 0],
-    basis: [10_000, 10_100, 10_000],
-    periods: [
-      [0, 1, 100, days("2020-01-02", "2025-05-01")],
-      [1, 2, 100, days("2025-05-05", "2025-06-20")],
+    answer: [
+      whole(2_000, 100, 10_000, 0),
+      whole(3_100, 100, 10_100, OLD_DAYS),
+      whole(0, 100, 10_000, OLD_DAYS + 46),
     ],
   },
   {
-    name: "an earlier purchase in the period replaces too: bought June 1 and June 10, the second sold June 20",
+    name: "an earlier purchase in the period replaces too, when it is still held",
     blocks: [
       { bought: "2025-06-01", shares: 100, cost: 5_500 },
       { bought: "2025-06-10", shares: 100, cost: 5_000, sold: "2025-06-20", price: 4_000 },
     ],
-    disallowed: [0, 1_000],
-    basis: [6_500, 5_000],
-    periods: [[1, 0, 100, 10]],
+    answer: [whole(0, 100, 6_500, 10), whole(1_000, 100, 5_000, 0)],
   },
   {
-    name: "two recent purchases sold on one day: the results add up to the whole loss of $300",
-    blocks: [
-      { bought: "2025-05-01", shares: 100, cost: 1_000, sold: "2025-05-20", price: 800 },
-      { bought: "2025-05-10", shares: 100, cost: 900, sold: "2025-05-20", price: 800 },
+    name: "OPEN: two recent lots sold on one day",
+    blocks: TWO_LOTS,
+    /* By the letter: -$300 and $0. */
+    answer: [whole(200, 100, 1_300, 29), whole(300, 100, 1_100, 19)],
+    otherReadings: [
+      /* Only shares held after that day: -$200 and -$100. */
+      [whole(0, 100, 1_000, 0), whole(0, 100, 900, 0)],
+      /* Shares still held in the order of the sales: $0 and -$300. */
+      [whole(200, 100, 1_000, 0), whole(0, 100, 1_100, 19)],
     ],
-    disallowed: [200, 300],
-    basis: [1_300, 1_100],
-    periods: [
-      [0, 1, 100, 19],
-      [1, 0, 100, 10],
-    ],
+    /* The loss is disallowed and is in no basis. */
+    wrong: { answer: [whole(200, 100, 1_000, 0), whole(0, 100, 900, 0)], clause: "1091(d)" },
+  },
+  {
+    name: "OPEN: two recent lots sold on December 30 and January 5",
+    blocks: TWO_LOTS_ACROSS_YEARS,
+    /* By the letter: $0 in January, -$250 in December. */
+    answer: [whole(250, 100, 1_050, 10), whole(50, 100, 1_150, 36)],
+    /* Both other readings: -$250 in January, $0 in December. */
+    otherReadings: [[whole(0, 100, 1_050, 10), whole(50, 100, 900, 0)]],
+    wrong: { answer: [whole(0, 100, 1_000, 0), whole(0, 100, 900, 0)], clause: "1091(a)" },
   },
   {
     name: "to the cent: a loss of $1.00 on 3 shares, replaced by 1 and by 2",
@@ -846,20 +979,30 @@ const EXAMPLES: Example[] = [
       { bought: "2025-05-02", shares: 1, cost: 300 },
       { bought: "2025-05-03", shares: 2, cost: 600 },
     ],
-    disallowed: [100, 0, 0],
-    basis: [1_000, 333, 667],
-    periods: [
-      [0, 1, 1, days("2020-01-02", "2025-05-01")],
-      [0, 2, 2, days("2020-01-02", "2025-05-01")],
-    ],
+    answer: [whole(100, 3, 1_000, 0), whole(0, 1, 333, OLD_DAYS), whole(0, 2, 667, OLD_DAYS)],
   },
 ];
 
+/* The results of all sales: the price less the basis, plus the loss that is not deductible. */
+const totalOf = (blocks: BlockInput[], answer: Answer): number =>
+  blocks.reduce((sum, { sold, price }, index) => {
+    const { loss, parts } = answer[index];
+    const basis = parts.reduce((all, [, each]) => all + each, 0);
+    return sold === undefined ? sum : sum + (price ?? 0) - basis + loss;
+  }, 0);
+
 function runExamples(): void {
-  for (const { name, blocks, orderKnown, wrong, ...answer } of EXAMPLES) {
+  for (const { name, blocks, orderKnown, answer, otherReadings = [], wrong } of EXAMPLES) {
     record(name, checkMatching(blocks, answer, orderKnown));
+    otherReadings.forEach((other, index) => {
+      record(`${name}, reading ${index + 2}`, checkMatching(blocks, other, orderKnown));
+      tracker.recordNeg(
+        totalOf(blocks, other) === totalOf(blocks, answer),
+        `${name}, reading ${index + 2}: another total`,
+      );
+    });
     if (wrong === undefined) continue;
-    const refused = checkMatching(blocks, { ...answer, ...wrong.answer }, orderKnown);
+    const refused = checkMatching(blocks, wrong.answer, orderKnown);
     expectClause(`${name}: the wrong answer`, refused, wrong.clause);
   }
 }
@@ -884,6 +1027,8 @@ function limitTests(): void {
   expectWash("bought 30 days after", true, isWashSale({ bought: "2025-06-30" }));
   expectWash("bought 31 days after", false, isWashSale({ bought: "2025-07-01" }));
   expectWash("another security", false, isWashSale({ security: "other" }));
+  const bitcoin = { property: "OtherProperty", security: "Bitcoin" } as const;
+  expectWash("Bitcoin sold and bought again", false, isWashSale(bitcoin, bitcoin));
   expectWash("taxed exchange", true, isWashSale({ manner: "TaxedExchange" }));
   expectWash("gift, inheritance or tax-free exchange", false, isWashSale({ manner: "Otherwise" }));
   const option = { security: "call", optionOn: "stock", optionEntered: "2025-06-30" };
@@ -900,36 +1045,37 @@ function limitTests(): void {
     expectWash(seller, expected, isWashSale({}, { seller }));
   expectWash("sale by an IRA", false, isWashSale({}, { ira: true }));
   const short = [{ bought: "2025-06-01", shares: 100, cost: 900, sold: "2025-05-01", price: 750 }];
-  const refused = checkMatching(short, { disallowed: [0], basis: [900], periods: [] });
+  const refused = checkMatching(short, [{ loss: 0, parts: [[100, 900, 0]] }]);
   expectClause("a short sale is refused, not passed", refused, "facts");
 }
 
 /* Every amount of the regulation's example 2, changed by $1,000 and by $1, and one broken input. */
 function changeEachAmount(): void {
-  const example = EXAMPLES[1];
-  const { blocks, disallowed, basis, periods } = example;
-  const changed = (values: number[], at: number, by: number): number[] =>
-    values.map((value, index) => (index === at ? value + by : value));
-  for (const by of [1_000, 1]) {
-    blocks.forEach((_block, at) => {
-      const loss = { disallowed: changed(disallowed, at, by), basis, periods };
-      expectClause(`loss of block ${at} + ${by}`, checkMatching(blocks, loss), "1091(a)");
-      const other = { disallowed, basis: changed(basis, at, by), periods };
-      expectClause(`basis of block ${at} + ${by}`, checkMatching(blocks, other), "1091(d)");
+  const { blocks, answer } = EXAMPLES[1];
+  const change = (at: number, by: number, column: number): Answer =>
+    answer.map(({ loss, parts }, index) => {
+      if (index !== at) return { loss, parts };
+      if (column < 0) return { loss: loss + by, parts };
+      const [first, ...rest] = parts;
+      const changed = first.map((value, each) => (each === column ? value + by : value)) as Part;
+      return { loss, parts: [changed, ...rest] };
     });
-    ["1.1091-1(b)", "1.1091-1(d)", "1.1091-1(c)", "1223(3)"].forEach((clause, at) => {
-      const wrong = {
-        disallowed,
-        basis,
-        periods: [changed(periods[0], at, by) as Period, periods[1]],
-      };
-      expectClause(`${clause} + ${by}`, checkMatching(blocks, wrong), clause);
-    });
-  }
-  const missing = { disallowed, basis, periods: [periods[0]] };
-  expectClause("a match is missing", checkMatching(blocks, missing), "1091(a)");
+  const columns: Array<[clause: string, column: number]> = [
+    ["1091(a)", -1],
+    ["1.1091-1(c)", 0],
+    ["1091(d)", 1],
+    ["1223(3)", 2],
+  ];
+  for (const by of [1_000, 1])
+    for (const at of blocks.keys())
+      for (const [clause, column] of columns)
+        expectClause(
+          `block ${at}, ${clause} + ${by}`,
+          checkMatching(blocks, change(at, by, column)),
+          clause,
+        );
   const late = [blocks[0], { ...blocks[1], bought: "1954-12-03" }, blocks[2]];
-  expectClause("purchase date input", checkMatching(late, example), "1091(a)");
+  expectClause("purchase date input", checkMatching(late, answer), "1091(a)");
 }
 
 /* === The dates of the scenarios' own sales, for information === */
@@ -943,15 +1089,18 @@ function isoOf(printed: string | undefined, latestYear: number): string | undefi
   return `${full}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-const dates = { read: 0, unread: 0 };
+const dates = { read: 0, unread: 0, twoPurchases: 0 };
 
-/* Shares can be fractions, so a block counts ten-thousandths of a share. One purchase is one day in one account. */
+/*
+ * A sale at a loss, and another listed purchase that the module counts as its replacement (`Replaces`).
+ * This asks whether some of the loss is disallowed, not how much. One purchase is one day in one account.
+ */
 function informAboutDates(scenario: string, sales: Sale[]): void {
   const purchases = new Map<string, number>();
-  const blocks = sales.flatMap((sale) => {
+  const readable = sales.flatMap((sale) => {
     const sold = isoOf(sale.dateSold, 2099);
     const bought = isoOf(sale.dateAcquired, TAX_YEAR);
-    if (sold === undefined || bought === undefined || !sale.quantity) {
+    if (sold === undefined || bought === undefined) {
       dates.unread += 1;
       return [];
     }
@@ -963,17 +1112,20 @@ function informAboutDates(scenario: string, sales: Sale[]): void {
       purchase: purchases.get(key),
       bought,
       sold,
-      shares: Math.round(sale.quantity * 10_000),
+      shares: 1,
       cost: cents(sale.row.basis),
       price: cents(sale.row.proceeds),
     };
-    return [{ sale, block }];
+    return [{ sale, name: sale.description, share: (blockOf(block, 0, 1) as any).dtor_share }];
   });
-  disallowedBy(blocks.map(({ block }) => block)).forEach((loss, index) => {
-    const { sale } = blocks[index];
-    if (loss > 0 && !isWash(sale.row))
-      information.push(`${scenario}, sale ${sale.tradeId}: $${loss / 100} by the dates, no code W`);
-  });
+  for (const { sale, name, share } of readable) {
+    const others = readable.filter((other) => other.name === name && other.share !== share);
+    const isNamedTwice = others.some((other) => !other.share.dtor_purchase.eq(share.dtor_purchase));
+    if (isNamedTwice) dates.twoPurchases += 1;
+    const isLoss = cents(sale.row.basis) > cents(sale.row.proceeds);
+    if (isLoss && !isWash(sale.row) && others.some((other) => checks.Replaces(share, other.share)))
+      washByDates.push(`${scenario}, sale ${sale.tradeId}`);
+  }
 }
 
 /* === Made cases, through the engine === */
@@ -991,9 +1143,8 @@ const MADE_CASES: MadeCase[] = [
   { name: "case cents", proceeds: 1_000.49, basis: 1_500.5, adjustment: 250.5 },
   { name: "case box 1g is 0", proceeds: 600, basis: 1_000, adjustment: 0 },
   { name: "case with a fee", proceeds: 600, basis: 1_000, code: "EW", adjustment: -40 },
-  { name: "case more than the loss", proceeds: 8_000, basis: 10_000, adjustment: 2_500 },
-  { name: "case a gain", proceeds: 10_000, basis: 8_000, adjustment: 500 },
-  { name: "case negative", proceeds: 8_000, basis: 10_000, adjustment: -1_200 },
+  /* One row with "VARIOUS": a lot with a loss of $500, disallowed, and a lot with a gain of $1,500. */
+  { name: "case two lots on one row", proceeds: 25_000, basis: 24_000, adjustment: 500 },
 ];
 
 /* The sales of `arinvar`, with one sale in the place of the others. */
@@ -1019,8 +1170,6 @@ async function runMadeCases(scenarios: Scenario[]): Promise<void> {
   const from = scenarios.find(({ name }) => name === "arinvar");
   if (from === undefined) throw new Error("No scenario arinvar");
   for (const each of MADE_CASES) await sweepScenario(madeScenario(each, from));
-  for (const label of Object.keys(KNOWN_DIFFERENCES))
-    if (!met.has(label)) tracker.recordFail(`${label}: a known difference that no check reached`);
 }
 
 /* === Negative tests === */
@@ -1053,6 +1202,9 @@ function changeOnPassingReturn(): void {
   expectClause("the loss is deducted", checkRow(row, dropped), "8949 (g)");
   const other = { ...row, adjustment: row.adjustment + 100 };
   expectClause("box 1g input", checkRow(other, printed), "8949 (g)");
+  const negative = { proceeds: 8_000, basis: 10_000, codes: "W", adjustment: -1_200 };
+  const row12 = { codeW: true, d: 8_000, e: 10_000, g: -1_200, h: -3_200 };
+  expectClause("a negative code W amount", checkRow(negative, row12), "8949 code W");
 }
 
 async function main(): Promise<void> {
@@ -1064,28 +1216,36 @@ async function main(): Promise<void> {
   }
   console.log(`2025 scenarios: ${counts.scenarios}`);
   console.log(`With no stated sale: ${counts.noSale}`);
-  console.log(`With sales and no code W: ${counts.noWash}`);
-  console.log(`With a wash sale: ${counts.washReturns}`);
-  console.log(`Form 8949 rows with code W, every amount checked: ${counts.washRows}`);
-  console.log(`Form 8949 rows without it, checked to print no code W: ${counts.otherRows}`);
-  console.log(`Form 8949 pages with a wash sale, line 2 checked: ${counts.pages}`);
-  console.log(`Schedule D lines with a wash sale, checked: ${counts.lines}`);
+  console.log(`With sales and no code W, so no amount checked: ${counts.noWash}`);
+  console.log(`With a wash sale, so amounts checked: ${counts.washReturns}`);
+  console.log(`Form 8949 rows with every amount checked: ${counts.washRows}`);
+  console.log(`Form 8949 pages, line 2 checked: ${counts.pages}`);
+  console.log(`Schedule D lines checked: ${counts.lines}`);
+  console.log(
+    `Other rows: ${counts.otherRows}. Only the missing code W is checked: a wrong amount on them passes`,
+  );
   console.log("Checked rows that reach each case:");
   for (const [rule, count] of reached) console.log(`  ${String(count).padStart(4)}  ${rule}`);
   console.log(`Left out (${leftOut.length}):`);
   for (const each of leftOut) console.log(`  - ${each}`);
+  console.log("For information, questions for the intake:");
+  console.log(`  Code W amounts above the loss on their row: ${moreThanTheLoss.length}`);
+  for (const each of moreThanTheLoss) console.log(`    - ${each}`);
   console.log(
-    `For information: sales with dates and a share count: ${dates.read}; without: ${dates.unread}. ` +
-      `Wash sales by those dates with no code W: ${information.length}`,
+    `  Wash sales by the dates of the listed sales, with no code W: ${washByDates.length}. ` +
+      `Read: ${dates.read} sales (not scenarios), ${dates.twoPurchases} of them with another purchase of the same name; ` +
+      `without a readable date: ${dates.unread}.`,
   );
-  for (const each of information) console.log(`  - ${each}`);
+  console.log(
+    "  This proves little: unsold replacements are not in the facts, and names must match exactly.",
+  );
+  for (const each of washByDates) console.log(`    - ${each}`);
   changeOnPassingReturn();
   await runMadeCases(scenarios);
   runExamples();
   limitTests();
   changeEachAmount();
   console.log(`Published examples and made matchings checked: ${EXAMPLES.length}`);
-  console.log(`Known differences, not counted as passed: ${met.size}`);
   tracker.finish("IRC-1091");
 }
 
