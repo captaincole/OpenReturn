@@ -235,15 +235,15 @@ async function main() {
       const l7 = num(f4952, "form-4952.0.line.7_disallowed_interest_carryforward");
       const l8 = num(f4952, "form-4952.0.line.8_investment_interest_deduction");
       runCheck("IRC_163d_InvestmentInterest", sName, () => {
-        const moduleOf = dafny.IRC__163d__InvestmentInterest;
-        const pw = moduleOf.PriorYearCarryoverWitness.create_PriorYearCarryoverWitness(
+        const checkerModule = dafny.IRC__163d__InvestmentInterest;
+        const pw = checkerModule.PriorYearCarryoverWitness.create_PriorYearCarryoverWitness(
           l2 > 0,
           bn(2024),
           bn(l2),
           bn(0),
           bn(l2),
         );
-        const facts = moduleOf.Facts.create_Facts(
+        const facts = checkerModule.Facts.create_Facts(
           bn(2025),
           true,
           bn(l1),
@@ -271,7 +271,7 @@ async function main() {
           bn(0),
           bn(0),
         );
-        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
           bn(l1),
           bn(l2),
           bn(l3),
@@ -288,7 +288,7 @@ async function main() {
           bn(l7),
           bn(l8),
         );
-        return moduleOf.__default.Check__IRC__163d(facts, snap);
+        return checkerModule.__default.Check__IRC__163d(facts, snap);
       });
     }
 
@@ -324,8 +324,8 @@ async function main() {
       const f1040L15 = num(f1040, "form-1040.line.15");
       const sec151Senior = num(sch1A, "schedule-1-a.1.line.37_enhanced_senior_deduction");
       runCheck("IRC_1211_1212_CapitalLossLimit", sName, () => {
-        const moduleOf = dafny.IRC__1211__1212__CapitalLossLimit;
-        const facts = moduleOf.Facts.create_Facts(
+        const checkerModule = dafny.IRC__1211__1212__CapitalLossLimit;
+        const facts = checkerModule.Facts.create_Facts(
           status,
           bn(l1a),
           bn(l1b),
@@ -345,7 +345,7 @@ async function main() {
           bn(f1040L15),
           bn(sec151Senior),
         );
-        return moduleOf.__default.Check__IRC__1211__ScheduleD(
+        return checkerModule.__default.Check__IRC__1211__ScheduleD(
           facts,
           bn(l7),
           bn(l15),
@@ -384,8 +384,8 @@ async function main() {
       if (l5 > 0) {
         const isYrOfSale = l23 === 0;
         runCheck("IRC_453_InstallmentSale", sName, () => {
-          const moduleOf = dafny.IRC__453__InstallmentSale;
-          const facts = moduleOf.Facts.create_Facts(
+          const checkerModule = dafny.IRC__453__InstallmentSale;
+          const facts = checkerModule.Facts.create_Facts(
             true,
             false,
             false,
@@ -406,7 +406,7 @@ async function main() {
             bn(l23),
             bn(l25),
           );
-          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+          const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
             true,
             bn(l5),
             bn(l6),
@@ -432,10 +432,10 @@ async function main() {
             bn(l26),
             bn(isYrOfSale ? l12 : 0),
           );
-          return moduleOf.__default.Check__IRC__453(
+          return checkerModule.__default.Check__IRC__453(
             facts,
             snap,
-            moduleOf.__default.DEFAULT__POLICY,
+            checkerModule.__default.DEFAULT__POLICY,
           );
         });
       } else {
@@ -457,10 +457,10 @@ async function main() {
       const l9 = num(f6781, "form-6781.0.line.9_long_term_capital_gain_loss");
       const boxD = bool(f6781, "form-6781.0.header.box_d_net_section_1256_loss_election");
       runCheck("IRC_1256_MarkToMarket", sName, () => {
-        const moduleOf = dafny.IRC__1256__MarkToMarket;
-        const facts = moduleOf.Facts.create_Facts(
+        const checkerModule = dafny.IRC__1256__MarkToMarket;
+        const facts = checkerModule.Facts.create_Facts(
           status,
-          moduleOf.EntityType.create_Individual(),
+          checkerModule.EntityType.create_Individual(),
           toSeq(l2b > 0 ? [bn(l2b)] : []),
           toSeq(l2c > 0 ? [bn(l2c)] : []),
           bn(l4),
@@ -469,7 +469,7 @@ async function main() {
           bn(Math.abs(Math.min(0, l5))),
           bn(Math.abs(Math.min(0, l5))),
         );
-        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
           bn(l2b),
           bn(l2c),
           bn(l3),
@@ -479,7 +479,7 @@ async function main() {
           bn(l8),
           bn(l9),
         );
-        return moduleOf.__default.Check__IRC__1256__Default(facts, snap);
+        return checkerModule.__default.Check__IRC__1256__Default(facts, snap);
       });
     }
 
@@ -543,8 +543,8 @@ async function main() {
         num(sch3For8801, "schedule-3.0.line.6m") +
         num(sch3For8801, "schedule-3.0.line.6z_amount");
       runCheck("IRC_053_PriorYearAmtCredit", sName, () => {
-        const moduleOf = dafny.IRC__053__PriorYearAmtCredit;
-        const facts = moduleOf.Facts.create_Facts(
+        const checkerModule = dafny.IRC__053__PriorYearAmtCredit;
+        const facts = checkerModule.Facts.create_Facts(
           status,
           false,
           false,
@@ -574,7 +574,7 @@ async function main() {
           bn(sch3Excl6b6k_2025),
           bn(l23),
         );
-        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
           bn(l4),
           bn(l5),
           bn(l6),
@@ -599,7 +599,11 @@ async function main() {
           bn(l25),
           bn(l26),
         );
-        return moduleOf.__default.Check__IRC__053(facts, snap, moduleOf.__default.DEFAULT__POLICY);
+        return checkerModule.__default.Check__IRC__053(
+          facts,
+          snap,
+          checkerModule.__default.DEFAULT__POLICY,
+        );
       });
     }
 
@@ -646,9 +650,9 @@ async function main() {
       const loss8582 = l13 > 0 ? l13 : l25;
       const livedWith = isMfs && l9 !== 75000;
       runCheck("IRC_469_PassiveCredits", sName, () => {
-        const moduleOf = dafny.IRC__469__PassiveCredits;
-        const facts = moduleOf.Facts.create_Facts(
-          moduleOf.TaxpayerKind.create_Individual(),
+        const checkerModule = dafny.IRC__469__PassiveCredits;
+        const facts = checkerModule.Facts.create_Facts(
+          checkerModule.TaxpayerKind.create_Individual(),
           status,
           livedWith,
           bn(magi),
@@ -674,8 +678,8 @@ async function main() {
           bn(l35 + l16 + l30),
           bn(0),
         );
-        const pol = moduleOf.__default.DEFAULT__POLICY;
-        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+        const pol = checkerModule.__default.DEFAULT__POLICY;
+        const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
           bn(l1c),
           bn(l2c),
           bn(l3c),
@@ -699,7 +703,7 @@ async function main() {
           bn(l37),
           bn(Math.max(0, l5 - l37)),
         );
-        return moduleOf.__default.Check__IRC__469__Credits__Form8582CR(facts, pol, snap);
+        return checkerModule.__default.Check__IRC__469__Credits__Form8582CR(facts, pol, snap);
       });
     }
 
@@ -737,8 +741,8 @@ async function main() {
         const sch2L1z = num(sch2, "schedule-2.0.line.1z_total_lines_1a_through_1y");
 
         runCheck("IRC_901_904_ForeignTaxCredit", sName, () => {
-          const moduleOf = dafny.IRC__901__904__ForeignTaxCredit;
-          const wwQdcg = moduleOf.WorldwideQdcgBreakdown.create_WorldwideQdcgBreakdown(
+          const checkerModule = dafny.IRC__901__904__ForeignTaxCredit;
+          const wwQdcg = checkerModule.WorldwideQdcgBreakdown.create_WorldwideQdcgBreakdown(
             bn(qdcg.line9),
             bn(qdcg.line17),
             bn(qdcg.line20),
@@ -751,8 +755,8 @@ async function main() {
             if (!Array.isArray(code.partI)) continue;
             const cat =
               code.category === "passive"
-                ? moduleOf.BasketCategory.create_Passive()
-                : moduleOf.BasketCategory.create_General();
+                ? checkerModule.BasketCategory.create_Passive()
+                : checkerModule.BasketCategory.create_General();
             const sumCol = (fn: (col: any) => number) =>
               code.partI.reduce((left: number, col: any) => left + fn(col), 0);
             const l1aTotal = sumCol((col) => col.line1a ?? 0);
@@ -790,7 +794,7 @@ async function main() {
                 fQdcg20 = prefTotal - fQdcg0 - fQdcg15;
               }
             }
-            const fQdcg = moduleOf.ForeignQdcgBreakdown.create_ForeignQdcgBreakdown(
+            const fQdcg = checkerModule.ForeignQdcgBreakdown.create_ForeignQdcgBreakdown(
               bn(fQdcg0),
               bn(fQdcg15),
               bn(fQdcg20),
@@ -812,7 +816,7 @@ async function main() {
             const l23 = Number(code.line23 ?? 0);
             const l24 = Number(code.line24 ?? 0);
             const excess = Math.max(0, l14v - l23);
-            const ledger = moduleOf.CarryoverLedger.create_CarryoverLedger(
+            const ledger = checkerModule.CarryoverLedger.create_CarryoverLedger(
               bn(l10),
               bn(excess),
               bn(0),
@@ -821,7 +825,7 @@ async function main() {
             );
 
             basketInputs.push(
-              moduleOf.BasketInput.create_BasketInput(
+              checkerModule.BasketInput.create_BasketInput(
                 cat,
                 bn(ordGross),
                 fQdcg,
@@ -848,7 +852,7 @@ async function main() {
               ),
             );
             basketResults.push(
-              moduleOf.BasketResult.create_BasketResult(
+              checkerModule.BasketResult.create_BasketResult(
                 cat,
                 bn(l1aTotal),
                 bn(l3gTotal),
@@ -866,9 +870,9 @@ async function main() {
             );
           }
 
-          const facts = moduleOf.Facts.create_Facts(
+          const facts = checkerModule.Facts.create_Facts(
             status,
-            moduleOf.TaxpayerClass.create_USCitizenOrDomesticCorp(),
+            checkerModule.TaxpayerClass.create_USCitizenOrDomesticCorp(),
             false,
             true,
             false,
@@ -889,7 +893,7 @@ async function main() {
             bn(summaryL34),
             toSeq(basketInputs),
           );
-          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+          const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
             false,
             toSeq(basketResults),
             bn(summaryL32),
@@ -897,21 +901,23 @@ async function main() {
             bn(summaryL35),
           );
           // Check under Form 1116 printed-form 4-decimal ratio rounding (Lines 3f & 19)
-          const polForm4dp = moduleOf.Policy.create_Policy(
-            moduleOf.SeniorDedLine18Mode.create_AddBackSeniorDeduction(),
-            moduleOf.QdcgFactorMode.create_FourDigitInstructionFactors(),
-            moduleOf.Line19RatioMode.create_FourDecimalRatio(),
+          const polForm4dp = checkerModule.Policy.create_Policy(
+            checkerModule.SeniorDedLine18Mode.create_AddBackSeniorDeduction(),
+            checkerModule.QdcgFactorMode.create_FourDigitInstructionFactors(),
+            checkerModule.Line19RatioMode.create_FourDecimalRatio(),
             bn(3700),
           );
           // Also record any rounding delta vs ExactRationalProduct (`904-LINE19-RATIO-ROUND`)
-          const exactVs = parseVs(moduleOf.__default.Check__ForeignTaxCredit__Default(facts, snap));
+          const exactVs = parseVs(
+            checkerModule.__default.Check__ForeignTaxCredit__Default(facts, snap),
+          );
           const finalFtcDelta = exactVs.find((amountValue) => amountValue.clause === "line-35");
           if (finalFtcDelta) {
             f1116ExactDeltas.push(
               `${sName}: Line 35 FTC exact-ratio=${finalFtcDelta.expected} vs Form-1116-4dp=${finalFtcDelta.actual} (delta ${finalFtcDelta.actual - finalFtcDelta.expected >= 0 ? "+" : ""}${finalFtcDelta.actual - finalFtcDelta.expected})`,
             );
           }
-          return moduleOf.__default.Check__ForeignTaxCredit(facts, polForm4dp, snap);
+          return checkerModule.__default.Check__ForeignTaxCredit(facts, polForm4dp, snap);
         });
       } else {
         stats.IRC_901_904_ForeignTaxCredit.skipped += 1;
@@ -956,15 +962,15 @@ async function main() {
     tracker.recordNeg(vs.length > 0, name);
   };
   checkNeg("IRC_163d deduct exceeds NII", () => {
-    const moduleOf = dafny.IRC__163d__InvestmentInterest;
-    const pw = moduleOf.PriorYearCarryoverWitness.create_PriorYearCarryoverWitness(
+    const checkerModule = dafny.IRC__163d__InvestmentInterest;
+    const pw = checkerModule.PriorYearCarryoverWitness.create_PriorYearCarryoverWitness(
       false,
       bn(2024),
       bn(0),
       bn(0),
       bn(0),
     );
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const madeFacts = checkerModule.Facts.create_Facts(
       bn(2025),
       true,
       bn(10000),
@@ -992,7 +998,7 @@ async function main() {
       bn(0),
       bn(0),
     );
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       bn(10000),
       bn(0),
       bn(10000),
@@ -1009,11 +1015,11 @@ async function main() {
       bn(0),
       bn(10000),
     );
-    return moduleOf.__default.Check__IRC__163d(madeFacts, bad);
+    return checkerModule.__default.Check__IRC__163d(madeFacts, bad);
   });
   checkNeg("IRC_1211 MFS $3,000 cap bug", () => {
-    const moduleOf = dafny.IRC__1211__1212__CapitalLossLimit;
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.IRC__1211__1212__CapitalLossLimit;
+    const madeFacts = checkerModule.Facts.create_Facts(
       dafny.TaxCore.FilingStatus.create_MFS(),
       bn(-10000),
       bn(0),
@@ -1033,7 +1039,7 @@ async function main() {
       bn(50000),
       bn(0),
     );
-    return moduleOf.__default.Check__IRC__1211__ScheduleD(
+    return checkerModule.__default.Check__IRC__1211__ScheduleD(
       madeFacts,
       bn(-10000),
       bn(0),
@@ -1043,10 +1049,10 @@ async function main() {
     );
   });
   checkNeg("IRC_1256 wrong 50/50 split", () => {
-    const moduleOf = dafny.IRC__1256__MarkToMarket;
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.IRC__1256__MarkToMarket;
+    const madeFacts = checkerModule.Facts.create_Facts(
       dafny.TaxCore.FilingStatus.create_Single(),
-      moduleOf.EntityType.create_Individual(),
+      checkerModule.EntityType.create_Individual(),
       toSeq([]),
       toSeq([bn(10000)]),
       bn(0),
@@ -1055,7 +1061,7 @@ async function main() {
       bn(0),
       bn(0),
     );
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       bn(0),
       bn(10000),
       bn(10000),
@@ -1065,11 +1071,11 @@ async function main() {
       bn(5000),
       bn(5000),
     );
-    return moduleOf.__default.Check__IRC__1256__Default(madeFacts, bad);
+    return checkerModule.__default.Check__IRC__1256__Default(madeFacts, bad);
   });
   checkNeg("IRC_453 wrong installment income", () => {
-    const moduleOf = dafny.IRC__453__InstallmentSale;
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.IRC__453__InstallmentSale;
+    const madeFacts = checkerModule.Facts.create_Facts(
       true,
       false,
       false,
@@ -1090,7 +1096,7 @@ async function main() {
       bn(0),
       bn(0),
     );
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       true,
       bn(100000),
       bn(0),
@@ -1116,11 +1122,15 @@ async function main() {
       bn(12500),
       bn(0),
     );
-    return moduleOf.__default.Check__IRC__453(madeFacts, bad, moduleOf.__default.DEFAULT__POLICY);
+    return checkerModule.__default.Check__IRC__453(
+      madeFacts,
+      bad,
+      checkerModule.__default.DEFAULT__POLICY,
+    );
   });
   checkNeg("IRC_901_904 FTC exceeds §904(a) limitation", () => {
-    const moduleOf = dafny.IRC__901__904__ForeignTaxCredit;
-    const zf = moduleOf.ForeignQdcgBreakdown.create_ForeignQdcgBreakdown(
+    const checkerModule = dafny.IRC__901__904__ForeignTaxCredit;
+    const zf = checkerModule.ForeignQdcgBreakdown.create_ForeignQdcgBreakdown(
       bn(0),
       bn(0),
       bn(0),
@@ -1128,22 +1138,22 @@ async function main() {
       bn(0),
       bn(0),
     );
-    const zw = moduleOf.WorldwideQdcgBreakdown.create_WorldwideQdcgBreakdown(
+    const zw = checkerModule.WorldwideQdcgBreakdown.create_WorldwideQdcgBreakdown(
       bn(0),
       bn(0),
       bn(0),
       bn(0),
       bn(0),
     );
-    const led = moduleOf.CarryoverLedger.create_CarryoverLedger(
+    const led = checkerModule.CarryoverLedger.create_CarryoverLedger(
       bn(0),
       bn(5000),
       bn(0),
       bn(5000),
       bn(0),
     );
-    const right = moduleOf.BasketInput.create_BasketInput(
-      moduleOf.BasketCategory.create_General(),
+    const right = checkerModule.BasketInput.create_BasketInput(
+      checkerModule.BasketCategory.create_General(),
       bn(25000),
       zf,
       bn(0),
@@ -1167,9 +1177,9 @@ async function main() {
       bn(0),
       led,
     );
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const madeFacts = checkerModule.Facts.create_Facts(
       dafny.TaxCore.FilingStatus.create_Single(),
-      moduleOf.TaxpayerClass.create_USCitizenOrDomesticCorp(),
+      checkerModule.TaxpayerClass.create_USCitizenOrDomesticCorp(),
       false,
       true,
       false,
@@ -1191,8 +1201,8 @@ async function main() {
       toSeq([right]),
     );
     // Max credit is 25% of $20k = $5,000, but buggy return claims full $10,000 paid!
-    const badRes = moduleOf.BasketResult.create_BasketResult(
-      moduleOf.BasketCategory.create_General(),
+    const badRes = checkerModule.BasketResult.create_BasketResult(
+      checkerModule.BasketCategory.create_General(),
       bn(25000),
       bn(0),
       bn(0),
@@ -1206,27 +1216,27 @@ async function main() {
       bn(10000),
       bn(0),
     );
-    const badSnap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const badSnap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       false,
       toSeq([badRes]),
       bn(10000),
       bn(10000),
       bn(10000),
     );
-    return moduleOf.__default.Check__ForeignTaxCredit__Default(madeFacts, badSnap);
+    return checkerModule.__default.Check__ForeignTaxCredit__Default(madeFacts, badSnap);
   });
   checkNeg("IRC_901_904 §904(j) claimed above $300 Single threshold", () => {
-    const moduleOf = dafny.IRC__901__904__ForeignTaxCredit;
-    const zw = moduleOf.WorldwideQdcgBreakdown.create_WorldwideQdcgBreakdown(
+    const checkerModule = dafny.IRC__901__904__ForeignTaxCredit;
+    const zw = checkerModule.WorldwideQdcgBreakdown.create_WorldwideQdcgBreakdown(
       bn(0),
       bn(0),
       bn(0),
       bn(0),
       bn(0),
     );
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const madeFacts = checkerModule.Facts.create_Facts(
       dafny.TaxCore.FilingStatus.create_Single(),
-      moduleOf.TaxpayerClass.create_USCitizenOrDomesticCorp(),
+      checkerModule.TaxpayerClass.create_USCitizenOrDomesticCorp(),
       false,
       true,
       true,
@@ -1247,14 +1257,14 @@ async function main() {
       bn(0),
       toSeq([]),
     );
-    const badSnap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const badSnap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       true,
       toSeq([]),
       bn(450),
       bn(450),
       bn(450),
     );
-    return moduleOf.__default.Check__ForeignTaxCredit__Default(madeFacts, badSnap);
+    return checkerModule.__default.Check__ForeignTaxCredit__Default(madeFacts, badSnap);
   });
 
   console.log(
