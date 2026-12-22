@@ -58,6 +58,80 @@
 
 ---
 
+## Section 25A: the education credits
+
+Module `IRC_025A_Education.dfy`. The library holds § 25A as Pub. L. 119-21 amended it. That Act changed only the identification rule, (g)(1), for years after 2025.
+
+Six choices depart from the order statute, regulation, form. Four of them have a published source outside the forms. For `25A-D1-RATIO-PRECISION` the form is the only support, and `25A-I-JANUARY-1-BIRTHDAY` has a ruling against it; both entries say so. The other four choices follow the order; they are listed because the texts differ. Two are open for a tax professional: `25A-D2-HOUSING-DEDUCTION` and `25A-I-JANUARY-1-BIRTHDAY`.
+
+Searched for each: the statute with its notes in the library's source file, every example of 26 CFR 1.25A-1 to 1.25A-5, T.D. 9034, Pub. 970 (2025), Pub. 1321, Pub. 570, the 2025 instructions for Forms 8863 and 8615, and the web.
+
+### `25A-G1-EFFDATE-SSN`: a social security number, from 2026
+
+- **Followed:** a taxpayer identification number, so an ITIN is enough for 2025. [Pub. L. 119-21 § 70606](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm), subsection (c): "The amendments made by this section shall apply to taxable years beginning after December 31, 2025."
+- **The text for 2025:** [26 U.S.C. § 25A, 2023 edition](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec25A.htm), (g)(1)(A) and (B). The IRS also [dates the new rule to tax year 2026](https://www.irs.gov/tax-professionals/eitc-central/new-social-security-number-requirements-for-education-tax-credits).
+- **Not followed:** the library's (g)(1)(A), a social security number.
+- **Dollars:** a filer and a student with an ITIN, income $50,000, tuition $4,000. Followed: $2,500. Not followed: $0.
+
+### `25A-G1-LIFETIME-TIN-DATE`: when the student's number was issued
+
+- **Followed:** the lifetime learning credit needs the student's name and number on the return (26 CFR § 1.25A-1(e)). The [text for 2025](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec25A.htm) asks for a number issued by the due date only "with respect to the American Opportunity Tax Credit" ((g)(1)(B)(i)).
+- **Not followed:** Table 1 of the Form 8863 instructions, which asks for it for both credits. The list of who cannot claim the lifetime learning credit in chapter 3 of Pub. 970 has no such rule.
+- **Dollars:** tuition of $4,000 and a number issued after the due date. Followed: $800. Not followed: $0. The engine does not ask when a number was issued.
+
+### `25A-D1-RATIO-PRECISION`: a rounded decimal, not the exact ratio
+
+- **Followed:** lines 6 and 17, "a decimal (rounded to at least three places)". The module takes the number of places from the return, three or more, and requires the exact rounding to that number.
+- **Not followed:** § 25A(d)(1), "the same ratio", with no rounding.
+- **Support:** only the form. No regulation, ruling or case found speaks of rounding this ratio. [26 CFR § 301.6102-1](https://www.law.cornell.edu/cfr/text/26/301.6102-1) does not settle it: paragraph (a) lets a form ask for whole dollars, which covers lines 7 and 18, and paragraph (c) leaves out "items which must be taken into account in making the computations", which a ratio is.
+- **Why the choice stands:** the form takes nothing from the statute. The range is $10,000 or $20,000, so five places always give the exact ratio (the lemma `FivePlacesAreExact`), and the check accepts five places. A return with three places is one that the IRS asks for, so the check must accept it too.
+- **Dollars:** single, income $81,234, credit $2,500. Three places: 0.877, so $2,193. Four places give the exact ratio, 0.8766: $2,191.50, so $2,192.
+
+### `25A-D2-HOUSING-DEDUCTION`: income added back
+
+- **Followed:** § 25A(d)(2), "any amount excluded from gross income under section 911", with the same words in 26 CFR § 1.25A-1(c)(2). § 911(c)(4)(A) makes the housing amount of a person with no employer-provided amounts "a deduction allowable in computing adjusted gross income". A deduction is not an exclusion.
+- **Not followed:** Worksheets 2-1 and 3-1 of Pub. 970, which also add back the foreign housing deduction (Form 2555 line 50).
+- **The contrary view:** [CCA 201313023](https://www.irs.gov/pub/irs-wd/1313023.pdf): the forms "work together to ensure that the housing deduction and housing exclusion are effectively treated the same", and another result "was not the intent of the statute". It is about the tax rates of § 911(f). It does not speak of § 25A or of modified adjusted gross income.
+- **On § 24(b)(1), which has the same words:** the [IRS practice unit JTO/P/09_06_06-17](https://www.irs.gov/pub/fatca/int_practice_units/jto_p_09_06_06_17.pdf) says that "the excluded amount must be added back" when a person "excludes foreign earned income". It does not name the deduction.
+- **OPEN: for a tax professional.** No source found applies the CCA's reason to § 25A or § 24.
+- **Dollars:** single, income $78,000 and a housing deduction of $5,000, credit $2,500. Followed: $2,500. Not followed: $1,750. The engine reports a gap on every return with Form 2555.
+
+### `25A-B2D-CONVICTION-YEAR`: a drug conviction after the year ends
+
+- **Followed:** [26 CFR § 1.25A-3(d)(1)(iv)](https://www.law.cornell.edu/cfr/text/26/1.25A-3), no conviction "as of the end of the taxable year for which the credit is claimed". The example in paragraph (e)(2) decides the case: tuition paid in December 1998 for a term that begins in January 1999, and the student is eligible if not convicted "as of December 31, 1998".
+- **Not followed:** § 25A(b)(2)(D), "before the end of the taxable year with or within which such period ends", which is 2026 for a term of early 2026.
+- **Dollars:** up to $2,500 for a student convicted in 2026.
+
+### `25A-F1C-NONACADEMIC-FEES`: a required activity fee
+
+- **Followed:** [26 CFR § 1.25A-2(d)(2)(iii) and (d)(6) Example 3](https://www.law.cornell.edu/cfr/text/26/1.25A-2): a student activity fee counts when it is required for enrollment or attendance. [T.D. 9034](https://www.govinfo.gov/content/pkg/FR-2002-12-26/pdf/02-32453.pdf) kept this test after comments.
+- **Its limit:** paragraph (d)(3) of the same section. Room and board, insurance, medical expenses "(including student health fees)" and transportation never count, "regardless of whether the fee must be paid".
+- **Not followed:** § 25A(f)(1)(C), "does not include student activity fees, athletic fees, insurance expenses, or other expenses unrelated to an individual's academic course of instruction".
+- **Dollars:** tuition of $3,000 and a required activity fee of $500. Followed: $2,375. Not followed: $2,250. With a required health fee of $500: $2,250 in both.
+
+### `25A-I-POSSESSION-RESIDENT`: no refundable part for a resident of a possession
+
+- **Followed:** Pub. L. 111-5 § 1004(c)(2), as amended, printed as a note under [26 U.S.C. § 25A](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec25A.htm): the refundable part "shall not apply to a bona fide resident of any possession of the United States". [Pub. 1321](https://www.irs.gov/pub/irs-pdf/p1321.pdf): "Bona fide residents of Puerto Rico will receive the refundable part of this credit from the Puerto Rico Treasury Department."
+- **Not followed:** § 25A(i) alone, which names only a child under § 1(g). Form 8863 and its instructions do not name the resident either.
+- **Stricter still:** an [IRS page](https://www.irs.gov/individuals/bona-fide-residents-of-the-commonwealth-of-puerto-rico-tax-credits) says that such a resident "generally cannot claim AOTC" on Form 1040 at all. The Act takes away only the refundable part, so the module keeps the credit against the tax.
+- **Dollars:** tuition of $4,000. Followed: $0 refundable, and up to $2,500 against the tax. The engine: $1,000 refundable.
+
+### `25A-I-HALF-OF-SUPPORT`: earned income of exactly half
+
+- **Followed:** § 1(g)(2)(A)(ii)(II), earned income that "does not exceed one-half" of the support. **Not followed:** the line 7 instructions, "less than one-half". The Form 8615 instructions follow the statute. **Dollars:** up to $1,000 refundable, only when it is exactly half.
+
+### `25A-I-JANUARY-1-BIRTHDAY`: the age at the end of the year
+
+- **Followed:** a person born on January 1 attains an age on the day before. The 2025 instructions for Form 8615, the form of § 1(g), print it ("January 1, 2002 ... 24"). [26 CFR § 1.151-1(c)(2)](https://www.law.cornell.edu/cfr/text/26/1.151-1) states the same rule, but only for the age of 65.
+- **Not followed:** the birthday itself.
+- **The contrary view:** [Rev. Rul. 2003-72](https://www.irs.gov/pub/irs-drop/rr-03-72.pdf): "a child attains a given age on the anniversary of the date that the child was born". It covers § 151, whose age tests (19, and 24 for a student) are now in § 152(c)(3), and § 1(g)(2)(A)(ii)(I) borrows them. The ruling does not name § 1. The Form 8615 instructions are newer than the ruling, are written for § 1(g), and favor the filer.
+- **OPEN: for a tax professional.**
+- **Dollars:** a full-time student born on January 1, 2002, with little earned income and a living parent: $1,000 of a $2,500 credit is refundable. By the birthday itself: $0.
+
+### `25A-B1-REGULATION-OUTDATED`: the amounts of 2002
+
+- **Followed:** the statute, 100 percent of $2,000 and 25 percent of the next $2,000. **Not followed:** 26 CFR § 1.25A-3(a)(1), 100 percent of $1,000 and 50 percent of the next $1,000. The regulation is older than Pub. L. 111-5 and Pub. L. 115-141.
+
 ## 4. The general business credit (`IRC_038_GeneralBusinessCredit`)
 
 Seven of the eight records follow the standard order: the statute decides. The eighth, `45F-MAXIMUM-2025`, departs from the text in the library and has published evidence.
@@ -254,7 +328,89 @@ Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-2
 - **Followed:** the statute, more than $500 for one property with its similar items. **Not followed:** the header of Form 8283, more than $500 for all property. The engine files the form in both cases, which passes under both.
 - **Dollars:** none on Schedule A.
 
----
+## Section 36B: the premium tax credit
+
+Module `IRC_036B_PremiumTaxCredit.dfy`. The module follows another text than the plain words of § 36B in our library in each conflict below but the last, and gives the source. Sources read for the two effective dates:
+
+- The Act: [Pub. L. 119-21](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm), §§ 71301 to 71305, 139 Stat. 321 to 325.
+- The text before the Act: [26 U.S.C. § 36B, 2023 edition](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.htm).
+
+### `36B-C1B-ALIEN-RULE`: income below the poverty line, and an alien who cannot get Medicaid
+
+- **Followed:** the credit is allowed for 2025. [The Act, § 71302(b)](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm): the repeal of (c)(1)(B) "shall apply to taxable years beginning after December 31, 2025". The regulation still states the rule: [26 CFR § 1.36B-2(b)(5)](https://www.law.cornell.edu/cfr/text/26/1.36B-2).
+- **Not followed:** the library's text, which shows (c)(1)(B) as repealed.
+- **Dollars:** income $14,000, a policy of $500 and a benchmark of $550 a month. Followed: $6,000. Not followed: $0.
+
+### `36B-C1B-FAMILY-MEMBER`: which alien
+
+- **Followed:** [26 CFR § 1.36B-2(b)(5)](https://www.law.cornell.edu/cfr/text/26/1.36B-2), "the taxpayer or a member of the taxpayer's family is an alien lawfully present in the United States". It is in the final regulation of 2012 in the same words ([T.D. 9590](https://www.govinfo.gov/content/pkg/FR-2012-05-23/html/2012-12421.htm)).
+- **Not followed:** the [statute before the Act](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.htm), (c)(1)(B)(ii): "the taxpayer is an alien lawfully present in the United States".
+- **Dollars:** a citizen with income of $14,000, a child who is such an alien, and a policy of $500 a month. Followed: $6,000. Not followed: $0.
+
+### `36B-F2B-REPAYMENT-LIMIT`: the limit on the repayment
+
+- **Followed:** the limits of 2025. [The Act, § 71305(c)](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm): the repeal of (f)(2)(B) "shall apply to taxable years beginning after December 31, 2025". [Rev. Proc. 2024-40, § 2.07](https://www.irs.gov/pub/irs-drop/rp-24-40.pdf) prints the 2025 amounts: $375, $975 and $1,625 for an unmarried person, and $750, $1,950 and $3,250 for all others.
+- **Not followed:** the library's (f)(2), which has no limit.
+- **Dollars:** a single person at 200 percent of the poverty line with an excess of $1,500. Followed: $975. Not followed: $1,500.
+
+### `36B-B3A-WHOLE-PERCENT`: decimals of the percent of the poverty line
+
+- **Followed:** Worksheet 2 of the instructions, "drop any numbers after the decimal point". The statute and the regulation do not say how to round. The regulation's examples use whole percents: in [26 CFR § 1.36B-4(b)(5) Example 1](https://www.law.cornell.edu/cfr/text/26/1.36B-4), $35,000 for a family of three is "183 percent", with a percentage of 5.52. The [2012 poverty line](https://www.govinfo.gov/content/pkg/FR-2012-01-26/html/2012-1603.htm) for three was $19,090, so the exact figure is 183.34 percent, which gives 5.53.
+- **Not followed:** the exact percent, by the words "on a sliding scale in a linear manner" of (b)(3)(A)(i).
+- **What the examples do not settle:** most of them drop the decimals (277.5 is 277 in Example 4), and some round up (244.5 is 245 in Example 5). Worksheet 2 is the only text that states a rule. § 36B does not delegate a table.
+- **Dollars:** income $36,100, one person (239.7 percent). Followed: a yearly share of $1,285. Not followed: $1,296.
+
+### `36B-B2-WHOLE-DOLLARS`: cents in the monthly amounts
+
+- **Followed:** whole dollars on lines 8a and 8b and in every column. [26 CFR § 301.6102-1(a)](https://www.law.cornell.edu/cfr/text/26/301.6102-1): "any amount required to be reported on such form shall be entered at the nearest whole dollar amount", to the extent that the form's instructions set. The instructions of lines 8a and 8b round, and they say that the electronic form takes "entries of dollars only". [26 U.S.C. § 6102(a)](https://www.law.cornell.edu/uscode/text/26/6102) gives the authority.
+- **Not followed:** exact amounts until the total. [26 CFR § 1.36B-4(a)(4) Example 7](https://www.law.cornell.edu/cfr/text/26/1.36B-4) figures that way.
+- **Contrary text:** 26 CFR § 301.6102-1(c) says that paragraph (a) does not apply "to items which must be taken into account in making the computations", as § 6102(c) does. A taxpayer may choose cents under § 6102(b).
+- **Dollars:** Example 7 gives $5,521. In whole dollars it gives $5,516. The first example of the sweep gives $4,158 in whole dollars and $4,159 in cents.
+
+### `36B-D2-NEGATIVE-INCOME`: household income below zero
+
+- **Followed:** 0 on line 3 ([instructions](https://www.irs.gov/instructions/i8962)). **Not followed:** the plain sum of (d)(2)(A), which can be below zero.
+- **Dollars:** none, so no source outside the form is needed. `Theorem_NegativeIncomeChangesNoCredit` proves it: the 2025 percentage is 0 for every income below the poverty line.
+
+### `36B-D2-ELECTED-CHILD`: a child's income on Form 8814
+
+- **Followed:** [26 CFR § 1.36B-1(e)(1)(i)](https://www.law.cornell.edu/cfr/text/26/1.36B-1), "including the modified adjusted gross income of a child for whom an election under section 1(g)(7) is made". Line 2b of the instructions adds the first $2,700, the child's tax-exempt interest and nontaxable social security.
+- **Not followed:** the words of (d)(2). The first $2,700 is not in the parent's adjusted gross income, and the child is not "required to file a return".
+- **Dollars:** a head of household with one child, income of $42,000, a premium and a benchmark premium of $900 a month, and $2,700 left out. Followed: $9,584. Not followed: $9,876.
+
+### `36B-C1C-SEPARATE-RETURN`: a victim of abuse who files a separate return
+
+- **Followed:** [26 CFR § 1.36B-2(b)(2)(ii) to (v)](https://www.law.cornell.edu/cfr/text/26/1.36B-2), which treats a victim of domestic abuse or abandonment as meeting the joint return rule. **Not followed:** (c)(1)(C), "only if the taxpayer and the taxpayer's spouse file a joint return".
+- **Dollars:** the whole credit.
+
+### `36B-C1A-EXCHANGE-ESTIMATE`: income that turns out below the poverty line
+
+- **Followed:** [26 CFR § 1.36B-2(b)(6)](https://www.law.cornell.edu/cfr/text/26/1.36B-2): the Exchange's estimate at enrollment counts when advance payments were made. **Not followed:** (c)(1)(A), household income that "equals or exceeds 100 percent" for the taxable year.
+- **Dollars:** income $14,000, advance payments of $6,000 for a policy of $6,000. Followed: a credit of $6,000 and no repayment. Not followed: no credit and a repayment of $375.
+
+### `36B-C2A-EVENT-DATE`: a child born during the month
+
+- **Followed:** [26 CFR § 1.36B-3(c)(2)](https://www.law.cornell.edu/cfr/text/26/1.36B-3): enrollment from the date of a birth, an adoption, a placement or a court order counts "as of the first day of that month". **Not followed:** (c)(2)(A)(i), covered "as of the first day of such month".
+- **Dollars:** one month of the credit.
+
+### `36B-C2A-PART-PAYMENT`: a month paid only in part
+
+- **Followed:** [26 CFR § 1.36B-3(c)(1)(ii) and (c)(4)](https://www.law.cornell.edu/cfr/text/26/1.36B-3): the month counts when the amount paid "is sufficient to avoid termination of the individual's coverage", for example in the first month of a grace period. The unpaid part comes off the premium ((d)(1)(i)(B)). The rule applies to years from 2025 ((n)(3) and (4)).
+- **Not followed:** (c)(2)(A)(ii), the premium "for such month is paid by the taxpayer (or through advance payment of the credit ...)".
+- **Dollars:** a premium of $450 with $400 unpaid in the first month of a grace period, and $420 of room under the benchmark plan. Followed: $50. Not followed: $0.
+
+### `36B-C4C-SELF-ONLY-BENEFIT`: the test of an affordable small employer arrangement
+
+- **Followed:** [Notice 2017-67, Answer 65](https://www.irs.gov/pub/irs-drop/n-17-67.pdf): the self-only benefit "is used to determine whether the QSEHRA constitutes affordable coverage, regardless of whether the permitted benefit provided to a particular eligible employee is for self-only or family coverage". Answer 66 reduces the credit by the benefit that the employee gets. **Not followed:** (c)(4)(C)(i)(II), "1/12 of the employee's permitted benefit".
+- **Dollars (Answer 65's example):** premium $500, self-only benefit $330 and family benefit $670 a month, income $20,000. Followed: not affordable, so the credit is reduced by $670. Not followed: affordable, so there is no credit.
+
+### `36B-F2B-NOT-LAWFULLY-PRESENT`: advance payments for a person who is not lawfully present
+
+- **Followed:** the limit covers the whole excess. The [statute before the Act](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.htm), (f)(2)(B)(i): the increase "shall in no event exceed" the amount of the table for a taxpayer below 400 percent. 26 CFR § 1.36B-4(a)(3)(i) says the same and names no exception. This is the standard order.
+- **Not followed:** [Pub. 974](https://www.irs.gov/publications/p974), Worksheet B, and line 28 of the instructions: "the repayment limitation does not apply to APTC paid for individuals who are not lawfully present".
+- **OPEN: for a tax professional.** No source found gives the legal ground of the exception. Searched: the preambles of T.D. 9590 (2012) and of the 2026 proposed regulations, 26 CFR §§ 1.36B-1 to 1.36B-4 with every example, and the web. [42 U.S.C. § 18082(d)](https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap157-subchapIV-partB-sec18082.htm) allows no "Federal payments, credits, or cost-sharing reductions" for these people. It says nothing about repayment.
+- **Dollars (Pub. 974, Andrew and Anne):** an excess of $2,232 and a Table 5 amount of $1,950. Followed: $1,950. Not followed: a limit of $2,850, because $900 is for Anne, so $2,232.
+- **An error in that example:** Pub. 974 prints a credit of $4,336 and an excess of $2,400. The credit leaves out September through December. Its own amounts give $42 for each of those months ($400 less $358), so the credit is $4,504 and the excess is $2,232.
 
 ## § 408 and § 408A (`IRC_408_ProRataIraBasis`)
 
@@ -404,3 +560,50 @@ One choice departs from the statute's words, and a regulation decides it. One is
 The question is for a tax professional. Shares are bought before they vest, vest more than a year later, and are sold in the year they vest, after both holding periods. § 56(b)(3) says that § 422(c)(2) "shall apply in any case where the disposition and the inclusion ... are within the same taxable year". § 422(c)(2) is by its own words only for a sale inside the holding periods. The module applies it with its own conditions, so there is no limit here. Exercise at $10,000, vested at $50,000, sold at $30,000: line 2i is $40,000 and line 2k is -$23,000. With the limit, line 2i would be $20,000 and line 2k -$20,000. The difference is $17,000 of income for the minimum tax.
 
 Searched, with no answer: the regulations under §§ 56, 83 and 422 in our library, T.D. 9144, Pub. 525, the KPMG paper above, and the web.
+
+## Section 469: passive activity losses
+
+`IRC_469_PassiveLoss` records six conflicts. Five follow the standard order. `469-G1-SCHEDULE-E-COLUMN` departs from it, and changes no tax. Read for all: § 469, 26 CFR §§ 1.469-1 to 1.469-11 with every example, the 2025 Form 8582 with its instructions, and Pub. 925.
+
+The earlier record `469-I3A-ROUNDING` is gone. It was not a conflict: the statute and Form 8582 line 8 give the same amount when the result is rounded once. Income of $100,001 leaves $24,999.50, which is $25,000 on the return.
+
+### `469-I3E-SELF-EMPLOYMENT-TAX`: modified adjusted gross income
+
+- **Followed:** § 469(i)(3)(E)(iii), "the amounts allowable as a deduction under sections 219, 221, and 250". **Not followed:** the 2025 Form 8582 instructions, line 6, and Pub. 925, which also leave out "the deduction allowed for the deductible part of self-employment taxes". That deduction is § 164(f). The engine follows the instructions.
+- **OPEN: for a person.** The statute stands by the standard order only. No regulation, ruling or commentary was found that decides it. The IRS keeps the item on its list: the 2026 [instructions](https://www.irs.gov/pub/irs-pdf/i8582.pdf) (line 6) and the 2026 [Pub. 925](https://www.irs.gov/pub/irs-pdf/p925.pdf), both dated December 15, 2026, print "Deductible part of self-employment tax".
+- **Correction:** an earlier version of this entry said that the IRS took the item off for 2026. That text was on an IRS web page last updated on December 3, 2026. The final documents do not have it.
+- **Dollars:** a rental loss of $20,000, other income of $118,000 and a self-employment profit of $20,000. Followed: income of $136,587 and an allowance of $6,707. Not followed: $138,000 and $6,000.
+
+### `469-I1-ATTRIBUTABLE`: the rentals' part of the loss
+
+- § 469(i)(1) covers the part of the passive activity loss "attributable to" the rentals with active participation. It does not say how to find that part when another activity has a loss too.
+- **Followed:** the net loss of the rentals, up to the whole passive activity loss, as Form 8582 lines 1d, 3 and 4 do. **Not followed:** a ratable share.
+- **Published evidence:** the conference report on the Tax Reform Act of 1986, [H.R. Rep. 99-841, volume II, page II-141](https://www.finance.senate.gov/imo/media/doc/Confrpt99-8412.pdf): "The $25,000 allowance is applied by first netting income and loss from all of the taxpayer's rental real estate activities in which he actively participates. If there is a net loss for the year from such activities, net passive income (if any) from other activities is then applied against it, in determining the amount eligible for the $25,000 allowance." Its example is in the sweep.
+- **Dollars:** a rental loss of $10,000, another passive loss of $10,000 and other passive income of $10,000. Followed: an allowance of $10,000. Not followed: $5,000.
+
+### `469-J4-LOSS-FROM-AN-ACTIVITY`: shares between activities
+
+- **Followed:** [26 CFR § 1.469-1T(f)(2)(i)(B)](https://www.law.cornell.edu/cfr/text/26/1.469-1T): the loss from an activity is its deductions less its income. **Not followed:** Form 8582 Part VII, which takes the loss of Part V alone for a loss carried from a year without active participation, while this year's income of the same rental is in Part IV. The engine follows the form.
+- **Dollars:** a rental with income of $9,000 and $10,000 carried, next to a rental with a loss of $9,000. They share $5,000. Followed: $500 and $4,500. Not followed: $2,632 and $2,368. The total is the same, so only the amounts that each rental carries differ.
+
+### `469-J4-WITHIN-ACTIVITY`: shares between two forms of one activity
+
+- **Followed:** [26 CFR § 1.469-1T(f)(2)(ii)(A)](https://www.law.cornell.edu/cfr/text/26/1.469-1T) decides it: "a ratable portion of each passive activity deduction ... is disallowed", by the amount of the deduction over all deductions of the activity. [26 CFR § 1.163(j)-3(c)(5)(v)](https://www.law.cornell.edu/cfr/text/26/1.163(j)-3) works it out: with income of $500, deductions of $60 and $600 and a loss of $160, $14.55 and $145.45 are disallowed.
+- **Not followed:** Form 8582 Part IX, which first takes the income on a form off the losses on that form. Pub. 925 prints the regulation's rule and then says to use Part IX. The engine follows the form. It is a convention of the form, not an error of the engine.
+- **Dollars (scenario `mierin`), disallowed:** the condo $6,881 on Schedule E, $397 on Form 4797 line 2 and $212 on line 10, against $6,285, $786 and $419 on the form. The cottage $1,039 on Schedule E and $271 on Form 4797 line 2, against $0 and $1,310. Schedule E line 26 is $2,420 against $785, and Form 4797 line 18b is -$2,420 against -$785. Adjusted gross income is the same.
+
+### `469-G1-SCHEDULE-E-COLUMN`: the released loss of earlier years
+
+This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is about the part of the loss that earlier years disallowed.
+
+- **Followed:** the Schedule E instructions: "Enter on a separate line in column (g) of line 28 your total prior-year unallowed losses not reported on Form 8582". Column (g) is "Passive loss allowed". A person decided this on 2026-11-24, and the engine does it.
+- **Not followed:** § 469(g)(1)(A), by which the loss above the net income of the other passive activities "shall be treated as a loss which is not from a passive activity", which is column (i). Example 2 of the Form 8582 instructions enters it there.
+- **Why it departs from the standard order:** the statute names no column, and lines 32 and 41 are the same. [26 U.S.C. § 6011(a)](https://www.law.cornell.edu/uscode/text/26/6011) has each person make a return "according to the forms and regulations prescribed by the Secretary", so the instructions of the schedule decide its entries.
+- **Dollars:** none.
+
+### `469-G1-THIS-YEARS-LOSS-COLUMN`: the released loss of this year
+
+- **Followed:** § 469(g)(1)(A): the loss is not from a passive activity, so it goes in column (i). Example 2 of the Form 8582 instructions enters this year's $3,330 there. The Schedule E instructions send only the prior-year part to column (g).
+- **Not followed:** column (g) for this year's loss, as the engine does. The heading of the column, "Passive loss allowed", is the only text for it.
+- **OPEN: for a person,** as a second part of row 1.
+- **Dollars:** none. Scenario `bayle`: $6,000 of this year in column (g), and scenario `mahan`: $198.
