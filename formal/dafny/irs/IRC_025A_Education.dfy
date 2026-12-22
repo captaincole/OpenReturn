@@ -16,8 +16,9 @@
  *
  * What the module does not cover:
  *   - What each payment was for. The expenses are stated amounts here and in the engine.
- *   - The recapture of an earlier year's credit after a refund (26 CFR 1.25A-5(f)(3)). The engine does
- *     not compute it either.
+ *   - The amount recaptured after a refund of an earlier year's expenses (26 CFR 1.25A-5(f)(3)). The
+ *     engine does not compute it either: the filer states it, and the engine adds it to Form 1040 line
+ *     16. Here it is a part of `taxBeforeCredits`.
  */
 
 include "../shared/TaxCore.dfy"
@@ -100,7 +101,7 @@ module IRC_025A_Education {
     rejected := ExactFraction,
     chosenSource := IrsSourceIds.CORPUS_irs_8863_face_2025__face_part_i__b01,
     rejectedSource := IrsSourceIds.USC_s25a__d,
-    reason := "Subsection (d)(1) reduces each credit by an exact ratio. Lines 6 and 17 divide the room left under the limit by the range and enter the result as a decimal rounded to at least three places. The filer picks the number of places, three or more, and so can come as close to the exact ratio as he wants. The check takes the places from the return and requires the exact rounding to that number."
+    reason := "Subsection (d)(1) reduces each credit by an exact ratio. Lines 6 and 17 divide the room left under the limit by the range and enter the result as a decimal rounded to at least three places. The filer picks the number of places, three or more. The check takes it from the return and requires the exact rounding to that number. Five places always give the statute's exact ratio, because the range is $10,000 or $20,000, so the form never takes the exact result away. The form's own text is the only support found for fewer places."
   )
 
   datatype IncomeAddedBack = ExcludedIncomeOnly | HousingDeductionToo
@@ -110,7 +111,7 @@ module IRC_025A_Education {
     rejected := HousingDeductionToo,
     chosenSource := IrsSourceIds.USC_s25a__d,
     rejectedSource := IrsSourceIds.CORPUS_irs_pub_970_2025__magi_for_the_american__b01,
-    reason := "Subsection (d)(2) adds back any amount excluded from gross income under section 911. The foreign housing deduction is not such an amount: section 911(c)(4)(A) makes it a deduction in computing adjusted gross income. Worksheets 2-1 and 3-1 of Pub. 970 add it back (Form 2555 line 50). The regulation, 26 CFR 1.25A-1(c)(2), and the instructions for line 3 speak of excluded income only, as the statute does."
+    reason := "Subsection (d)(2) adds back any amount excluded from gross income under section 911. The foreign housing deduction is not such an amount: section 911(c)(4)(A) makes it a deduction in computing adjusted gross income. Worksheets 2-1 and 3-1 of Pub. 970 add it back (Form 2555 line 50). The regulation, 26 CFR 1.25A-1(c)(2), and the instructions for line 3 speak of excluded income only, as the statute does. The contrary view: CCA 201313023 says that the tax forms treat the deduction and the exclusion the same, as the statute intends, but it speaks of the tax rates of section 911(f), not of section 25A. Open for a tax professional."
   )
 
   datatype ConvictionYear = YearOfTheCredit | YearThePeriodEnds
@@ -130,7 +131,7 @@ module IRC_025A_Education {
     rejected := NeverCount,
     chosenSource := IrsSourceIds.CFR_s1_25a_2__d_2,
     rejectedSource := IrsSourceIds.USC_s25a__f_1,
-    reason := "Subsection (f)(1)(C) says that the expenses do not include student activity fees, athletic fees or other expenses unrelated to the course of instruction. The regulation counts such a fee when the school requires it for enrollment or attendance, and example 3 of 26 CFR 1.25A-2(d)(6) counts a student activity fee. The instructions follow the regulation."
+    reason := "Subsection (f)(1)(C) says that the expenses do not include student activity fees, athletic fees or other expenses unrelated to the course of instruction. The regulation counts such a fee when the school requires it for enrollment or attendance, and example 3 of 26 CFR 1.25A-2(d)(6) counts a student activity fee. The instructions follow the regulation. Both texts leave out insurance; the regulation, in paragraph (d)(3), also leaves out room and board, student health fees and transportation, required or not."
   )
 
   datatype PossessionResident = NoRefundablePart | RefundablePart
@@ -160,7 +161,7 @@ module IRC_025A_Education {
     rejected := OnTheBirthday,
     chosenSource := "26 CFR 1.151-1(c)(2); 2025 Form 8615 instructions, Certain January 1 birthdays",
     rejectedSource := IrsSourceIds.USC_s1__g_2,
-    reason := "Section 1(g)(2) asks what age the child has attained before the close of the year, and does not say on which day a person attains an age. The instructions for Form 8615 count a birthday on January 1 as the day before, and 26 CFR 1.151-1(c)(2) states that rule for the age of 65. Rev. Rul. 2003-72 counts the birthday itself, for eight listed sections. Section 1 is not one of them."
+    reason := "Section 1(g)(2) asks what age the child has attained before the close of the year, and does not say on which day a person attains an age. The instructions for Form 8615, which apply section 1(g), count a birthday on January 1 as the day before. 26 CFR 1.151-1(c)(2) states that rule, but for the age of 65 only. Against it: section 1(g)(2)(A)(ii)(I) borrows the ages of section 152(c)(3), and Rev. Rul. 2003-72 counts the birthday itself for the same age tests, which were in section 151 then. The ruling does not name section 1, and the instructions are newer. Open for a tax professional."
   )
 
   datatype CreditAmounts = StatuteAmounts | RegulationAmounts
@@ -216,10 +217,14 @@ module IRC_025A_Education {
     employerNumberOnReturn: bool   // line 22(4)
   )
 
+  // A fee that the school requires for enrollment or attendance, and that is not for a course. A
+  // personal expense is insurance, a student health fee, transportation, room or board.
+  datatype RequiredFee = RequiredFee(personalExpense: bool, amount: Cents)
+
   // One academic period that began in 2025, or in the first 3 months of 2026 when paid in 2025.
   datatype AcademicPeriod = AcademicPeriod(
-    tuitionAndFees: Cents,          // required for enrollment or attendance
-    requiredNonacademicFees: Cents, // required fees not used for a course; the engine states them inside the total
+    tuitionAndFees: Cents,          // required for enrollment or attendance; the engine states every fee that counts in it
+    nonacademicFees: seq<RequiredFee>,
     courseMaterials: Cents,         // needed for the course, and not paid to the school as a condition of enrollment
     taxFreeAssistance: Cents,       // received in 2025 for this period
     assistanceBeforeFiling: Cents,  // received in 2026, before the return is filed
@@ -258,13 +263,17 @@ module IRC_025A_Education {
     earnedIncome: EarnedIncome,           // compared with one-half of the filer's own support
     parentAlive: bool,                    // at the end of the year
     residentOfPossession: bool,           // a bona fide resident
-    agi: Dollars,                         // Form 1040 line 11b (section 62: IRC_062_Adjustments)
+    agi: Dollars,                         // Form 1040 line 11b (section 62); no module checks this line
     excludedForeignIncome: Dollars,       // section 911 (IRC_911_ForeignEarnedIncome)
     foreignHousingDeduction: Dollars,     // section 911(c)(4) (IRC_911_ForeignEarnedIncome)
     excludedSamoaIncome: Dollars,         // section 931, Form 4563; no module computes it
     excludedPuertoRicoIncome: Dollars,    // section 933, as the filer states it
-    taxBeforeCredits: Dollars,            // Form 1040 line 18: sections 1 and 55 (IRC_001j, IRC_001h, IRC_055)
-    creditsTakenFirst: Dollars,           // Schedule 3 lines 1, 2, 6d and 6l (IRC_901_904, IRC_021)
+    // Form 1040 line 18. IRC_001j, IRC_001h and IRC_055 check the tax on income and the minimum tax. No
+    // module checks the rest of it: a recaptured education credit and other taxes on line 16, and
+    // Schedule 2 line 1z.
+    taxBeforeCredits: Dollars,
+    // Schedule 3 lines 1 (IRC_901_904) and 2 (IRC_021), and lines 6d and 6l, which no module checks.
+    creditsTakenFirst: Dollars,
     students: seq<Student>
   )
 
@@ -435,16 +444,18 @@ module IRC_025A_Education {
 
   datatype Credit = Opportunity | Lifetime
 
-  // § 25A(f)(1)(C) and 26 CFR 1.25A-2(d)(2)(iii).
-  function Clause_25A_f_1_C_NonacademicFees(p: AcademicPeriod): Cents {
-    match ACTIVE_FEE_RULE.chosen
-    case CountWhenRequired => p.requiredNonacademicFees
-    case NeverCount => 0
+  // § 25A(f)(1)(C) and 26 CFR 1.25A-2(d)(2)(iii). A personal expense never counts, "regardless of
+  // whether the fee must be paid" (26 CFR 1.25A-2(d)(3)).
+  function Clause_25A_f_1_C_NonacademicFees(fees: seq<RequiredFee>): Cents {
+    if |fees| == 0 then 0
+    else
+      var counts := ACTIVE_FEE_RULE.chosen.CountWhenRequired? && !fees[0].personalExpense;
+      (if counts then fees[0].amount else 0) + Clause_25A_f_1_C_NonacademicFees(fees[1..])
   }
 
   // § 25A(f)(1)(A) and (D): course materials count for the American opportunity credit only.
   function Clause_25A_f_1_D_ExpensesPaid(p: AcademicPeriod, credit: Credit): Cents {
-    p.tuitionAndFees + Clause_25A_f_1_C_NonacademicFees(p) + (if credit.Opportunity? then p.courseMaterials else 0)
+    p.tuitionAndFees + Clause_25A_f_1_C_NonacademicFees(p.nonacademicFees) + (if credit.Opportunity? then p.courseMaterials else 0)
   }
 
   // § 25A(g)(2): the expenses "with respect to an individual for an academic period shall be reduced
@@ -680,10 +691,16 @@ module IRC_025A_Education {
     Min(Line18(f, placesII) + Clause_25A_i_NonrefundablePart(f, placesI), Clause_26_a_TaxLeft(f))
   }
 
+  // The return takes some of the American opportunity credit: line 8, or line 9 when tax is left for it.
+  predicate ClaimsOpportunity(r: ReturnSnapshot) {
+    r.form8863.Filed? && (r.form8863.partI.line8 > 0 || (r.form8863.partI.line9 > 0 && r.form8863.partII.line19 > 0))
+  }
+
   // § 25A(b)(4)(B): after a denial, no American opportunity credit "unless the taxpayer provides such
-  // information as the Secretary may require". Form 8862 is that information.
+  // information as the Secretary may require". Form 8862 is that information. The instructions ask for
+  // it with the return "for which you claim the credit", so not when the income leaves no credit.
   predicate Clause_25A_b_4_B_Form8862(f: Facts, r: ReturnSnapshot) {
-    f.opportunityDeniedBefore && Clause_25A_b_1_AllStudents(f, f.students) > 0 ==> r.form8862Attached
+    f.opportunityDeniedBefore && ClaimsOpportunity(r) ==> r.form8862Attached
   }
 
   // ---------------------------------------------------------------------------
@@ -907,7 +924,7 @@ module IRC_025A_Education {
       ]),
       ClauseCitation("Clause_25A_b_TakesOpportunity", [IrsSourceIds.USC_s25a__b_1, IrsSourceIds.USC_s25a__e]),
       ClauseCitation("Clause_25A_c_2_A_TakesLifetime", [IrsSourceIds.USC_s25a__c, IrsSourceIds.CFR_s1_25a_1__b_1]),
-      ClauseCitation("Clause_25A_f_1_C_NonacademicFees", [IrsSourceIds.USC_s25a__f_1, IrsSourceIds.CFR_s1_25a_2__d_2, IrsSourceIds.CFR_s1_25a_2__d_6_ex3]),
+      ClauseCitation("Clause_25A_f_1_C_NonacademicFees", [IrsSourceIds.USC_s25a__f_1, IrsSourceIds.CFR_s1_25a_2__d_2, IrsSourceIds.CFR_s1_25a_2__d_3, IrsSourceIds.CFR_s1_25a_2__d_6_ex3]),
       ClauseCitation("Clause_25A_f_1_D_ExpensesPaid", [IrsSourceIds.USC_s25a__f_1, IrsSourceIds.CORPUS_irs_8863_inst_2025__qualified_education_expenses__b01]),
       ClauseCitation("Clause_25A_g_2_AdjustedExpenses", [
         IrsSourceIds.USC_s25a__g_2, IrsSourceIds.CFR_s1_25a_5__c_1, IrsSourceIds.CFR_s1_25a_5__f_1,
@@ -953,7 +970,7 @@ module IRC_025A_Education {
         OutOfScopeBlock(IrsSourceIds.USC_s25a__g_4, "Which periods count is an input: the engine's academic periods are those that begin in 2025, or in January to March 2026 when paid in 2025."),
         OutOfScopeBlock(IrsSourceIds.USC_s25a__g_5, "Not covered here and not checked by the engine: the stated expenses leave out what another provision deducts (Schedule C, for example)."),
         OutOfScopeBlock(IrsSourceIds.USC_s25a__h, "Repealed by Pub. L. 116-260, § 104(a)(2), for years after 2020."),
-        OutOfScopeBlock(IrsSourceIds.USC_s25a__j, "Authority for regulations. The recapture they require (26 CFR 1.25A-5(f)(3)) is a tax of the year of the refund; neither this module nor the engine computes it.")
+        OutOfScopeBlock(IrsSourceIds.USC_s25a__j, "Authority for regulations. The recapture they require (26 CFR 1.25A-5(f)(3)) is a tax of the year of the refund. Neither this module nor the engine computes the amount: the filer states it, and the engine adds it to Form 1040 line 16.")
       ]
     )
   }
@@ -1116,6 +1133,25 @@ module IRC_025A_Education {
       assert room * DecimalScale(places) == DecimalScale(places) * room;
     }
     ShareIsWithin(credit, Clause_25A_d_1_ShareKept(f.filingStatus, Clause_25A_d_2_ModifiedAgi(f), places));
+  }
+
+  // With two places more than the form asks for, line 6 or 17 is the statute's exact ratio: the range
+  // is $10,000 or $20,000, and both divide 100,000.
+  lemma FivePlacesAreExact(status: FilingStatus, room: Dollars)
+    ensures var scale := DecimalScale(RATIO_PLACES_AT_LEAST + 1 + 1);
+      RoundRatio(room * scale, Clause_25A_d_1_B_Range(status)) * Clause_25A_d_1_B_Range(status) == room * scale
+  {
+    ThreePlaces();
+    var scale := DecimalScale(RATIO_PLACES_AT_LEAST + 1 + 1);
+    var range := Clause_25A_d_1_B_Range(status);
+    var next := DecimalScale(RATIO_PLACES_AT_LEAST + 1);
+    assert next == DECIMAL_BASE * DecimalScale(RATIO_PLACES_AT_LEAST);
+    assert scale == DECIMAL_BASE * next;
+    var times := scale / range;
+    assert scale == times * range;
+    var ratio := room * times;
+    assert room * scale == ratio * range;
+    QuotientIs(ratio * range + ratio * range + range, range + range, ratio);
   }
 
   // The refundable and the nonrefundable part together are never more than the credits of lines 1 and 12.

@@ -63,7 +63,7 @@
 
 Module `IRC_025A_Education.dfy`. The library holds § 25A as Pub. L. 119-21 amended it. That Act changed only the identification rule, (g)(1), for years after 2025.
 
-Six choices depart from the order statute, regulation, form. Each has published evidence below. The other four follow the order; they are listed because the texts differ.
+Six choices depart from the order statute, regulation, form. Four of them have a published source outside the forms. For `25A-D1-RATIO-PRECISION` the form is the only support, and `25A-I-JANUARY-1-BIRTHDAY` has a ruling against it; both entries say so. The other four choices follow the order; they are listed because the texts differ. Two are open for a tax professional: `25A-D2-HOUSING-DEDUCTION` and `25A-I-JANUARY-1-BIRTHDAY`.
 
 Searched for each: the statute with its notes in the library's source file, every example of 26 CFR 1.25A-1 to 1.25A-5, T.D. 9034, Pub. 970 (2025), Pub. 1321, Pub. 570, the 2025 instructions for Forms 8863 and 8615, and the web.
 
@@ -84,13 +84,17 @@ Searched for each: the statute with its notes in the library's source file, ever
 
 - **Followed:** lines 6 and 17, "a decimal (rounded to at least three places)". The module takes the number of places from the return, three or more, and requires the exact rounding to that number.
 - **Not followed:** § 25A(d)(1), "the same ratio", with no rounding.
-- **Evidence:** no source about § 25A itself, outside the form, speaks of rounding. The Treasury rounds the ratio of another section in the same way: [26 CFR § 1.72-4(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.72-4), "79.1 percent (79.06 rounded to the nearest tenth)". The filer can use as many places as he wants, so the exact result is never out of reach.
+- **Support:** only the form. No regulation, ruling or case found speaks of rounding this ratio. [26 CFR § 301.6102-1](https://www.law.cornell.edu/cfr/text/26/301.6102-1) does not settle it: paragraph (a) lets a form ask for whole dollars, which covers lines 7 and 18, and paragraph (c) leaves out "items which must be taken into account in making the computations", which a ratio is.
+- **Why the choice stands:** the form takes nothing from the statute. The range is $10,000 or $20,000, so five places always give the exact ratio (the lemma `FivePlacesAreExact`), and the check accepts five places. A return with three places is one that the IRS asks for, so the check must accept it too.
 - **Dollars:** single, income $81,234, credit $2,500. Three places: 0.877, so $2,193. Four places give the exact ratio, 0.8766: $2,191.50, so $2,192.
 
 ### `25A-D2-HOUSING-DEDUCTION`: income added back
 
-- **Followed:** § 25A(d)(2), "any amount excluded from gross income under section 911", with the same words in 26 CFR § 1.25A-1(c)(2).
-- **Not followed:** Worksheets 2-1 and 3-1 of Pub. 970, which also add back the foreign housing deduction. § 911(c)(4)(A) makes it a deduction, not an exclusion. No published reason for the worksheets was found.
+- **Followed:** § 25A(d)(2), "any amount excluded from gross income under section 911", with the same words in 26 CFR § 1.25A-1(c)(2). § 911(c)(4)(A) makes the housing amount of a person with no employer-provided amounts "a deduction allowable in computing adjusted gross income". A deduction is not an exclusion.
+- **Not followed:** Worksheets 2-1 and 3-1 of Pub. 970, which also add back the foreign housing deduction (Form 2555 line 50).
+- **The contrary view:** [CCA 201313023](https://www.irs.gov/pub/irs-wd/1313023.pdf): the forms "work together to ensure that the housing deduction and housing exclusion are effectively treated the same", and another result "was not the intent of the statute". It is about the tax rates of § 911(f). It does not speak of § 25A or of modified adjusted gross income.
+- **On § 24(b)(1), which has the same words:** the [IRS practice unit JTO/P/09_06_06-17](https://www.irs.gov/pub/fatca/int_practice_units/jto_p_09_06_06_17.pdf) says that "the excluded amount must be added back" when a person "excludes foreign earned income". It does not name the deduction.
+- **OPEN: for a tax professional.** No source found applies the CCA's reason to § 25A or § 24.
 - **Dollars:** single, income $78,000 and a housing deduction of $5,000, credit $2,500. Followed: $2,500. Not followed: $1,750. The engine reports a gap on every return with Form 2555.
 
 ### `25A-B2D-CONVICTION-YEAR`: a drug conviction after the year ends
@@ -102,8 +106,9 @@ Searched for each: the statute with its notes in the library's source file, ever
 ### `25A-F1C-NONACADEMIC-FEES`: a required activity fee
 
 - **Followed:** [26 CFR § 1.25A-2(d)(2)(iii) and (d)(6) Example 3](https://www.law.cornell.edu/cfr/text/26/1.25A-2): a student activity fee counts when it is required for enrollment or attendance. [T.D. 9034](https://www.govinfo.gov/content/pkg/FR-2002-12-26/pdf/02-32453.pdf) kept this test after comments.
+- **Its limit:** paragraph (d)(3) of the same section. Room and board, insurance, medical expenses "(including student health fees)" and transportation never count, "regardless of whether the fee must be paid".
 - **Not followed:** § 25A(f)(1)(C), "does not include student activity fees, athletic fees, insurance expenses, or other expenses unrelated to an individual's academic course of instruction".
-- **Dollars:** tuition of $3,000 and a required fee of $500. Followed: $2,375. Not followed: $2,250.
+- **Dollars:** tuition of $3,000 and a required activity fee of $500. Followed: $2,375. Not followed: $2,250. With a required health fee of $500: $2,250 in both.
 
 ### `25A-I-POSSESSION-RESIDENT`: no refundable part for a resident of a possession
 
@@ -118,8 +123,10 @@ Searched for each: the statute with its notes in the library's source file, ever
 
 ### `25A-I-JANUARY-1-BIRTHDAY`: the age at the end of the year
 
-- **Followed:** a person born on January 1 attains an age on the day before. The 2025 Form 8615 instructions print it for § 1(g) ("January 1, 2002 ... 24"), and [26 CFR § 1.151-1(c)(2)](https://www.law.cornell.edu/cfr/text/26/1.151-1) states it for the age of 65.
-- **Not followed:** the birthday itself. [Rev. Rul. 2003-72](https://www.irs.gov/pub/irs-drop/rr-03-72.pdf) uses it for §§ 21, 23, 24, 32, 129, 131, 137 and 151. § 1 is not in that list.
+- **Followed:** a person born on January 1 attains an age on the day before. The 2025 instructions for Form 8615, the form of § 1(g), print it ("January 1, 2002 ... 24"). [26 CFR § 1.151-1(c)(2)](https://www.law.cornell.edu/cfr/text/26/1.151-1) states the same rule, but only for the age of 65.
+- **Not followed:** the birthday itself.
+- **The contrary view:** [Rev. Rul. 2003-72](https://www.irs.gov/pub/irs-drop/rr-03-72.pdf): "a child attains a given age on the anniversary of the date that the child was born". It covers § 151, whose age tests (19, and 24 for a student) are now in § 152(c)(3), and § 1(g)(2)(A)(ii)(I) borrows them. The ruling does not name § 1. The Form 8615 instructions are newer than the ruling, are written for § 1(g), and favor the filer.
+- **OPEN: for a tax professional.**
 - **Dollars:** a full-time student born on January 1, 2002, with little earned income and a living parent: $1,000 of a $2,500 credit is refundable. By the birthday itself: $0.
 
 ### `25A-B1-REGULATION-OUTDATED`: the amounts of 2002

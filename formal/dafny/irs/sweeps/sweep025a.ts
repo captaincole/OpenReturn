@@ -10,11 +10,13 @@
  *     birthDate, fullTimeStudent, earnedIncome, parentAlive, residentOfPossession,
  *     excludedPuertoRicoIncome, and each student (`education.credit_student.*` and the Forms 1098-T).
  *   - Engine amounts, because another section computes them:
- *       agi: Form 1040 line 11b (§ 62).
+ *       agi: Form 1040 line 11b (§ 62). No module checks this line.
  *       excludedSamoaIncome: Form 4563 line 15 (§ 931). No module checks it.
- *       taxBeforeCredits: Form 1040 line 18 (§§ 1 and 55).
+ *       taxBeforeCredits: Form 1040 line 18 (§§ 1 and 55, and recaptured credits). No module checks all of it.
  *       creditsTakenFirst: Schedule 3 lines 1, 2, 6d and 6l (§§ 901, 21, 22 and 6227). No module checks
  *       lines 6d and 6l.
+ *     The last two are also unchecked here on most returns: they set line 19 only when the tax is less
+ *     than the credits. The run names the scenarios where an error in them would pass.
  *   - Constants, because no fact states them: each number was issued by the due date of the return;
  *     each student chooses the American opportunity credit; no required nonacademic fee is stated apart from the
  *     tuition; excludedForeignIncome and foreignHousingDeduction are 0, because the engine reports a
@@ -70,9 +72,18 @@ type Evaluated = Awaited<ReturnType<typeof evaluateScenarioForms>> & {
   ctx: DerivationContext;
 };
 
-/* The run also returns its context, which its type does not show. */
-const evaluate = async (scenario: Scenario) =>
-  (await evaluateScenarioForms(scenario)) as unknown as Evaluated;
+/*
+ * A scenario can leave a form out of its list. With a student, the run adds the forms that this check
+ * reads, so that Form 8862 is missing only when the return does not hold it. The run also returns its
+ * context, which its type does not show.
+ */
+const EDUCATION_FORMS = ["form-8863", "schedule-3", "form-8862"];
+function evaluate(scenario: Scenario): Promise<Evaluated> {
+  const listed = scenario.forms.map((form) => form.formId);
+  const more = getEducationCreditStudentFacts(scenario.facts).length > 0 ? EDUCATION_FORMS : [];
+  const formIds = [...new Set([...listed, ...more])];
+  return evaluateScenarioForms(scenario, formIds) as unknown as Promise<Evaluated>;
+}
 
 const here = dirname(fileURLToPath(import.meta.url));
 const formalRequire = createRequire(resolve(here, "../../../package.json"));
@@ -112,7 +123,7 @@ interface IdNumber {
 
 interface Period {
   tuitionAndFees: number;
-  requiredNonacademicFees?: number;
+  nonacademicFees?: Array<{ personalExpense: boolean; amount: number }>;
   courseMaterials?: number;
   taxFreeAssistance?: number;
   assistanceBeforeFiling?: number;
@@ -201,7 +212,11 @@ const idNumber = (number: IdNumber | undefined) =>
 const periodOf = (period: Period) =>
   M.AcademicPeriod.create_AcademicPeriod(
     cents(period.tuitionAndFees),
-    cents(period.requiredNonacademicFees ?? 0),
+    seq(
+      (period.nonacademicFees ?? []).map((fee) =>
+        M.RequiredFee.create_RequiredFee(fee.personalExpense, cents(fee.amount)),
+      ),
+    ),
     cents(period.courseMaterials ?? 0),
     cents(period.taxFreeAssistance ?? 0),
     cents(period.assistanceBeforeFiling ?? 0),
@@ -290,6 +305,8 @@ function formOf(form: Form8863 | undefined) {
 
 interface Violation {
   clause: string;
+  expected: number;
+  actual: number;
   text: string;
 }
 
@@ -305,9 +322,12 @@ function check(facts: CreditFacts, lines: Lines): Violation[] {
     const one = found[index];
     const clause = one.dtor_clause.toVerbatimString(false);
     const reason = one.dtor_reason.toVerbatimString(false);
+    const [expected, actual] = [one.dtor_expected.toNumber(), one.dtor_actual.toNumber()];
     return {
       clause,
-      text: `${clause} (${reason}): expected ${one.dtor_expected.toNumber()}, actual ${one.dtor_actual.toNumber()}`,
+      expected,
+      actual,
+      text: `${clause} (${reason}): expected ${expected}, actual ${actual}`,
     };
   });
 }
@@ -669,14 +689,12 @@ function checkReturn(scenario: Scenario, result: Evaluated) {
   return { checked: { name: scenario.name, facts: facts[0], lines }, problems: [...problems] };
 }
 
-/* A scenario with no student: no form, and no credit on Form 1040 or Schedule 3. */
+/* A scenario with no student: no form, and no credit on Form 1040 or Schedule 3. No module runs. */
 function checkNoStudent(scenario: Scenario, result: Evaluated, tracker: SweepTracker) {
   const lines = readLines(result);
   if (lines.form8863 || lines.form1040Line29 !== 0 || lines.schedule3Line3 !== 0) {
     tracker.recordFail(`${scenario.name}: an education credit with no student`);
-    return;
   }
-  tracker.recordPass();
 }
 
 /*
@@ -686,6 +704,13 @@ function checkNoStudent(scenario: Scenario, result: Evaluated, tracker: SweepTra
  */
 
 type Changes = Record<string, unknown>;
+
+const puertoRico = (excluded: number) => ({
+  excludedIncome: excluded,
+  excludedGrossIncome: excluded,
+  socialSecurityTaxWithheld: 0,
+  medicareTaxWithheld: 0,
+});
 
 /* A change to undefined takes the fact away. */
 function variantOf(base: Scenario, name: string, changes: Changes): Scenario {
@@ -711,17 +736,19 @@ function variantOf(base: Scenario, name: string, changes: Changes): Scenario {
 }
 
 const STUDENT = "education.credit_student.bashere";
-const BUSINESS = "self_employment.business.calloway-lights";
 
-/* The single filer of the scenario `bashere`, who is the student. Receipts move the income. */
-function madeUpReturns(base: Scenario) {
+/*
+ * Most use the single filer of the scenario `bashere`, who is the student; receipts move the income.
+ * `lini` claims a student and takes the standard deduction. `berylla` lives in American Samoa.
+ */
+function madeUpReturns(base: Scenario, lini: Scenario, berylla: Scenario) {
   const row = (key: string) => {
     const found = base.facts.find((fact) => fact.key === key);
     if (!found) throw new Error(`The scenario ${base.name} has no fact ${key}`);
     return found.value as Record<string, unknown>;
   };
   const businessKey = base.facts.find((fact) => fact.key.includes("calloway-lights"))?.key;
-  if (!businessKey) throw new Error(`${BUSINESS} is missing`);
+  if (!businessKey) throw new Error("The business of bashere is missing");
   const receipts = (grossReceipts: number): Changes => ({
     [businessKey]: { ...row(businessKey), grossReceipts },
   });
@@ -736,8 +763,29 @@ function madeUpReturns(base: Scenario) {
     },
   };
   const made = (name: string, changes: Changes) => variantOf(base, name, changes);
+  const graduate = { ...row(STUDENT), completedFirstFourYears: true };
+  const linisStudent = lini.facts.find((fact) => fact.key.startsWith("education.credit_student."))!;
+  const samoa = berylla.facts.find((fact) => fact.key.includes("samoa"))!;
+  const denied: Changes = { "aotc.denied_in_earlier_year": true };
   return {
+    addBacks: [
+      variantOf(lini, "a resident of Puerto Rico, a graduate student, income in the range", {
+        "puerto_rico.residence": puertoRico(35000),
+        [linisStudent.key]: { ...(linisStudent.value as object), completedFirstFourYears: true },
+      }),
+      variantOf(berylla, "a resident of American Samoa, a graduate student, income in the range", {
+        [samoa.key]: { ...(samoa.value as object), wages: { amount: 37000, medicareWages: 37000 } },
+        [STUDENT]: {
+          ...graduate,
+          studentSsn: berylla.facts.find((fact) => fact.key === "identity.ssn")!.value,
+          institutions: [COLLEGE],
+        },
+        "student_loan.claimed_as_dependent": false,
+      }),
+    ],
     pass: [
+      made("denied before, income in the range", { ...denied, ...receipts(65234) }),
+      made("denied before, income over the limit", { ...denied, ...receipts(90000) }),
       made("filer and student with an ITIN", { "identity.ssn_is_itin": true }),
       made("income in the phase-out range", receipts(65234)),
       made("income over the limit", receipts(90000)),
@@ -789,6 +837,8 @@ interface KnownDifference {
   why: string;
   scenario: Scenario;
   adjust?: (facts: CreditFacts) => CreditFacts;
+  /* Every clause that must report a violation: the module's amount, then the engine's. */
+  differs: Record<string, [number, number]>;
 }
 
 function knownDifferences(
@@ -801,13 +851,13 @@ function knownDifferences(
       what: "a bona fide resident of Puerto Rico with $4,000 of tuition",
       why: "25A-I-POSSESSION-RESIDENT: Pub. L. 111-5 § 1004(c)(2) gives such a filer no refundable part, and Pub. 1321 says that Puerto Rico pays it. The engine makes 40 percent refundable (8863/refund.ts asks no question about it)",
       scenario: variantOf(withStandardDeduction, "Puerto Rico", {
-        "puerto_rico.residence": {
-          excludedIncome: 1000,
-          excludedGrossIncome: 1000,
-          socialSecurityTaxWithheld: 0,
-          medicareTaxWithheld: 0,
-        },
+        "puerto_rico.residence": puertoRico(1000),
       }),
+      differs: {
+        "8863 line 8": [0, 1000],
+        "8863 line 9": [2500, 1500],
+        "8863 line 19": [2500, 1500],
+      },
     },
     {
       what: "a student aged 20 whose earned income is exactly half of the support",
@@ -821,16 +871,39 @@ function knownDifferences(
         },
       }),
       adjust: (facts) => ({ ...facts, earnedIncome: "ExactlyHalfOfSupport", parentAlive: true }),
+      differs: {
+        "8863 line 7 box": [1, 0],
+        "8863 line 8": [0, 1000],
+        "8863 line 9": [2500, 1500],
+        "8863 line 19": [2500, 1500],
+      },
     },
+  ];
+}
+
+/* Whose student is it: a decision at intake. The engine takes it as made, and no question checks it. */
+function intakeCases({ made }: ReturnType<typeof madeUpReturns>): KnownDifference[] {
+  return [
     {
       what: "a student who is not the filer, the spouse or a claimed dependent",
-      why: "section 25A(f)(1)(A). The engine takes every student fact as a person of this return and does not compare the number with the return",
+      why: "section 25A(f)(1)(A) counts the filer, the spouse and a claimed dependent. Missing question: no one asks whose student this is, and nothing compares the number on line 21 with page 1 of the return",
       scenario: made("someone else", {
         [STUDENT]: {
           ...(made("x", {}).facts.find((row) => row.key === STUDENT)!.value as object),
           studentSsn: "400-00-9999",
         },
       }),
+      differs: {
+        "8863 line 27": [0, 4000],
+        "8863 line 28": [0, 2000],
+        "8863 line 29": [0, 500],
+        "8863 line 30": [0, 2500],
+        "8863 line 1": [0, 2500],
+        "8863 line 7": [0, 2500],
+        "8863 line 8": [0, 1000],
+        "8863 line 9": [0, 1500],
+        "8863 line 19": [0, 1500],
+      },
     },
   ];
 }
@@ -1114,6 +1187,10 @@ const overAdjusted = (period: Period) =>
   period.tuitionAndFees + (period.courseMaterials ?? 0) <
   (period.taxFreeAssistance ?? 0) + (period.assistanceBeforeFiling ?? 0) + (period.refunds ?? 0);
 
+/* The tax that is left, not the credits, sets line 19. */
+const taxLimits = ({ lines: { form8863: form } }: CheckedReturn) =>
+  form !== undefined && form.partII.line19 < form.partI.line9 + form.partII.line18;
+
 const LIMITS: Array<{ name: string; binds: (one: CheckedReturn, form: Form8863) => boolean }> = [
   {
     name: "$4,000 of expenses for a student, (b)(1)(B)",
@@ -1147,7 +1224,7 @@ const LIMITS: Array<{ name: string; binds: (one: CheckedReturn, form: Form8863) 
   },
   {
     name: "the tax left, § 26(a)",
-    binds: (_, form) => form.partII.line19 < form.partI.line9 + form.partII.line18,
+    binds: (one) => taxLimits(one),
   },
   { name: "no refundable part under 24, (i)", binds: (_, form) => form.partI.box },
   {
@@ -1403,6 +1480,10 @@ const EXAMPLES: Example[] = [
 const ITIN: IdNumber = { socialSecurity: false, issuedByDueDate: true };
 const LATE: IdNumber = { socialSecurity: true, issuedByDueDate: false };
 
+/* $3,000 of tuition with a required fee of $500. */
+const withFee = (personalExpense: boolean) =>
+  tuition(3000, { nonacademicFees: [{ personalExpense, amount: 500 }] });
+
 /* Cases of the module's own rules: the two earlier findings, and each recorded choice. */
 const RULES: Example[] = [
   {
@@ -1422,8 +1503,28 @@ const RULES: Example[] = [
   },
   {
     source: "25A-F1C-NONACADEMIC-FEES: $3,000 of tuition and a required $500 activity fee",
-    facts: { students: [student([tuition(3000, { requiredNonacademicFees: 500 })])] },
+    facts: { students: [student([withFee(false)])] },
     gives: { line1: 2375 },
+  },
+  {
+    source: "25A-F1C-NONACADEMIC-FEES: $3,000 of tuition and a required $500 student health fee",
+    facts: { students: [student([withFee(true)])] },
+    gives: { line1: 2250 },
+  },
+  {
+    source: "(d)(2): income $78,000, and $5,000 excluded under section 911",
+    facts: { agi: 78000, excludedForeignIncome: 5000, students: [student([tuition(4000)])] },
+    gives: { line7: 1750 },
+  },
+  {
+    source: "(d)(2): income $78,000, and $5,000 excluded under section 931",
+    facts: { agi: 78000, excludedSamoaIncome: 5000, students: [student([tuition(4000)])] },
+    gives: { line7: 1750 },
+  },
+  {
+    source: "(d)(2): income $78,000, and $5,000 excluded under section 933",
+    facts: { agi: 78000, excludedPuertoRicoIncome: 5000, students: [student([tuition(4000)])] },
+    gives: { line7: 1750 },
   },
   {
     source: "25A-D2-HOUSING-DEDUCTION: income $78,000, housing deduction $5,000",
@@ -1480,7 +1581,11 @@ function birthdayChart(tracker: SweepTracker) {
  * ---------------------------------------------------------------------------
  */
 
-function negativeTests(tracker: SweepTracker, checked: CheckedReturn[]) {
+function negativeTests(
+  tracker: SweepTracker,
+  checked: CheckedReturn[],
+  withAddBack: CheckedReturn[],
+) {
   const mustReject = (what: string, clause: string, facts: CreditFacts, lines: Lines) => {
     const clauses = check(facts, lines).map((violation) => violation.clause);
     tracker.recordNeg(
@@ -1586,6 +1691,31 @@ function negativeTests(tracker: SweepTracker, checked: CheckedReturn[]) {
     { ...lines, form8862: false },
   );
 
+  /* The income in the range, without the excluded income. */
+  for (const one of withAddBack) {
+    if (!inRange(one.lines.form8863?.partII.phase))
+      throw new Error(`${one.name}: not in the range`);
+    const none = { ...one.facts, excludedSamoaIncome: 0, excludedPuertoRicoIncome: 0 };
+    mustReject(`${one.name}, nothing added back`, "8863 Part II income", none, one.lines);
+  }
+  /* The tax and the earlier credits, on each return where they limit the credit. */
+  for (const one of checked.filter(taxLimits)) {
+    const { taxBeforeCredits, creditsTakenFirst } = one.facts;
+    const [more, first] = [taxBeforeCredits - 1, creditsTakenFirst + 1];
+    mustReject(
+      `${one.name}, tax - $1`,
+      "8863 line 19",
+      { ...one.facts, taxBeforeCredits: more },
+      one.lines,
+    );
+    mustReject(
+      `${one.name}, earlier credits + $1`,
+      "8863 line 19",
+      { ...one.facts, creditsTakenFirst: first },
+      one.lines,
+    );
+  }
+
   /* The same lines, with one fact broken. */
   const taker = form.students.findIndex((own) => own[3] > 0);
   const break1 = (what: string, clause: string, change: Partial<CreditFacts>) =>
@@ -1615,19 +1745,27 @@ function negativeTests(tracker: SweepTracker, checked: CheckedReturn[]) {
   });
 }
 
-async function reportKnownDifferences(list: KnownDifference[], tracker: SweepTracker) {
-  console.log("KNOWN DIFFERENCES between the engine and the law. No scenario reaches them:");
-  for (const { what, why, scenario, adjust = (facts: CreditFacts) => facts } of list) {
-    const result = await evaluate(scenario);
-    const { checked } = checkReturn(scenario, result);
+async function reportDifferences(list: KnownDifference[], tracker: SweepTracker) {
+  for (const { what, why, scenario, differs, adjust = (facts: CreditFacts) => facts } of list) {
+    const { checked } = checkReturn(scenario, await evaluate(scenario));
     const facts = adjust(checked.facts);
     const need = required(facts);
     const { form1040Line29, schedule3Line3 } = checked.lines;
     console.log(
       `  - ${what}: refundable, engine $${form1040Line29}, module $${need.line8}; nonrefundable, engine $${schedule3Line3}, module $${need.line19} (tax before credits $${facts.taxBeforeCredits}). ${why}.`,
     );
-    if (check(facts, checked.lines).length === 0)
-      tracker.recordFail(`known difference no longer differs, remove it: ${what}`);
+    const describe = (clause: string, [module, engine]: [number, number]) =>
+      `${clause}: module ${module}, engine ${engine}`;
+    const found = check(facts, checked.lines).map((one) =>
+      describe(one.clause, [one.expected, one.actual]),
+    );
+    const stated = Object.entries(differs).map(([clause, amounts]) => describe(clause, amounts));
+    const wrong = [
+      ...found.filter((one) => !stated.includes(one)).map((one) => `not stated: ${one}`),
+      ...stated.filter((one) => !found.includes(one)).map((one) => `no longer so: ${one}`),
+    ];
+    if (wrong.length === 0) tracker.recordPass();
+    else tracker.recordFail(`known difference, ${what}: ${wrong.join("; ")}`);
   }
 }
 
@@ -1667,7 +1805,9 @@ async function main() {
   console.log(
     `With a student, passed: ${checked.length} (${checked.map((one) => one.name).join(", ")}).`,
   );
-  console.log(`With no student, tested only for no credit on either line: ${noStudent}.`);
+  console.log(
+    `With no student: ${noStudent}. The module does not run on them. The sweep only looks that no credit prints.`,
+  );
   console.log(`Left out (${leftOut.length}):`);
   for (const line of leftOut) console.log(`  - ${line}`);
 
@@ -1676,28 +1816,40 @@ async function main() {
     if (!found) throw new Error(`The scenario ${name} is missing`);
     return found;
   };
-  const returns = madeUpReturns(named("bashere"));
+  const returns = madeUpReturns(named("bashere"), named("lini"), named("berylla"));
   console.log("Made-up returns through the whole engine (refundable, nonrefundable):");
-  for (const scenario of returns.pass) {
+  const withAddBack: CheckedReturn[] = [];
+  for (const scenario of [...returns.pass, ...returns.addBacks]) {
     const { checked: one, problems } = checkReturn(scenario, await evaluate(scenario));
+    const excluded = one.facts.excludedSamoaIncome + one.facts.excludedPuertoRicoIncome;
     console.log(
-      `  - ${scenario.name}: income $${one.facts.agi}, $${one.lines.form1040Line29}, $${one.lines.schedule3Line3}`,
+      `  - ${scenario.name}: income $${one.facts.agi}${excluded > 0 ? ` + $${excluded} excluded` : ""}, $${one.lines.form1040Line29}, $${one.lines.schedule3Line3}, Form 8862 ${one.lines.form8862 ? "attached" : "not attached"}`,
     );
     if (problems.length > 0) tracker.recordFail(`${scenario.name}: ${problems.join("; ")}`);
     else tracker.recordPass();
+    if (returns.addBacks.includes(scenario)) withAddBack.push(one);
   }
 
   const madeUp = manyFilers(tracker);
   console.log(`Made-up filers through the engine's functions for this form: ${madeUp.length}.`);
   reportLimits(checked, madeUp, tracker);
+  const unlimited = checked.filter((one) => !taxLimits(one)).map(({ name }) => name);
+  console.log(
+    `UNCHECKED INPUTS: the tax before credits and the credits taken first do not set line 19 on ${unlimited.join(", ")}. An error of $1,000 there passes this check.`,
+  );
 
   console.log("Examples of the regulations with a part that is out of date:");
   runExamples(EXAMPLES, tracker);
   runExamples(RULES, tracker);
   birthdayChart(tracker);
   console.log(`Worked examples run: ${EXAMPLES.length}. Rule cases run: ${RULES.length}.`);
-  negativeTests(tracker, checked);
-  await reportKnownDifferences(knownDifferences(returns, named("lini")), tracker);
+  negativeTests(tracker, checked, withAddBack);
+  console.log("KNOWN DIFFERENCES between the engine and the law. No scenario reaches them:");
+  await reportDifferences(knownDifferences(returns, named("lini")), tracker);
+  console.log(
+    "INTAKE, not the engine: a decision that this check would catch and no question asks:",
+  );
+  await reportDifferences(intakeCases(returns), tracker);
   tracker.finish("IRC 025A");
 }
 
