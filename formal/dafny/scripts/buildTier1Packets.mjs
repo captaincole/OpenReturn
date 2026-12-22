@@ -768,7 +768,7 @@ const CA_TIER1 = [
     ],
   },
   {
-    name: "CA_RTC_17052_10_PteCredit",
+    name: "CA_RTC_17053_98_PteCredit",
     title:
       "CA RTC § 17052.10 — California Pass-Through Entity Elective Tax Credit (FTB Form 3804-CR)",
     sections: ["s17052.10"],
