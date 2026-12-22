@@ -13,8 +13,7 @@
  *     transfer (`hsa.*qualified_funding_distribution`), the dates of birth and the Forms W-2.
  *   - Lines of a section with its own module: Schedule 1 line 20, the deduction of § 219
  *     (IRC_062_Adjustments). What § 219 allows without its phase-out is figured by that module's
- *     clauses, from the W-2 wages and birth dates, plus Schedule 1 lines 2a, 15 and 16 and Schedule SE
- *     line 6 for other pay.
+ *     clauses, from its facts (adjustmentFacts.ts); the header of sweep062.ts lists where they come from.
  *   - Lines of a section with NO module, so nothing here proves them: Form 8915-F line 3 column (b)
  *     and line 4 column (b), the qualified disaster distributions of § 72(t)(11), and line 26, their
  *     income of the year, which line 4b adds.
@@ -45,8 +44,9 @@ import {
   str,
   SweepTracker,
 } from "../../scripts/sweepHelpers.js";
+import { adjustmentDatatypes, NOBODY as NO_ONE, readerOf, readFacts } from "./adjustmentFacts.js";
 
-const { isRetirementDistributionFactKey, isW2FactKey, SPOUSE_KEYS } =
+const { isRetirementDistributionFactKey, isW2FactKey } =
   factsMod as typeof import("../../../../engine/src/facts/index.js");
 const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
 const { getFormSpec } = registryMod as typeof import("../../../../engine/src/registry.js");
@@ -84,6 +84,11 @@ const dafny = vm.runInNewContext(
 const ira = dafny.IRC__408__ProRataIraBasis;
 const checks = ira.__default;
 const section219 = dafny.IRC__062__Adjustments.__default;
+const { compensationInCents, planDeductionInCents } = adjustmentDatatypes({
+  M: dafny.IRC__062__Adjustments,
+  T: dafny.TaxCore,
+  BigNumber: dafny.BigNumber,
+});
 
 const FACT_FIELDS = [
   ...["designation", "allowableWithoutPhaseOut", "deductionTaken", "contributedAfterYearEnd"],
@@ -367,61 +372,37 @@ type Answers = Record<string, number | undefined>;
 const answersOf = (scenario: Scenario, kind: "traditional" | "roth", owner: Owner): Answers =>
   (factValue(scenario, `retirement.${kind}_ira.${owner}`) as Answers | undefined) ?? {};
 
-const STATUSES: Record<string, string> = {
-  single: "Single",
-  married_filing_jointly: "MFJ",
-  married_filing_separately: "MFS",
-  head_of_household: "HOH",
-  qualifying_surviving_spouse: "QSS",
-};
-
-const statusOf = (scenario: Scenario): string =>
-  STATUSES[
-    String(
-      scenario.decisions.find(({ decisionKey }) => decisionKey === "decisions.scope.filing_status")
-        ?.decision,
-    )
-  ] ?? "Single";
-
-const wagesOf = (scenario: Scenario, owner: Owner): number =>
-  scenario.facts
-    .filter(({ key }) => isW2FactKey(key))
-    .map(({ value }) => value as { owner?: Owner; box1?: number })
-    .filter((w2) => (w2.owner ?? "taxpayer") === owner)
-    .reduce((sum, w2) => sum + Math.round(w2.box1 ?? 0), 0);
-
-/* 50 or older at the end of the year: § 219(b)(5)(B). */
-function isAge50(scenario: Scenario, owner: Owner): boolean {
-  const born = factValue(scenario, owner === "spouse" ? SPOUSE_KEYS.dob : "identity.dob");
-  const year = /\d{4}/.exec(String(born ?? ""))?.[0];
-  return year !== undefined && TAX_YEAR - Number(year) >= 50;
-}
-
-/* What § 219 allows without § 219(g), by the clauses of IRC_062_Adjustments. */
+/*
+ * What § 219 allows without § 219(g), by the clauses of IRC_062_Adjustments: the compensation of (f)(1), the limit
+ * of a couple in (c), and the limit less the contributions to a § 501(c)(18) plan (219B1-PLAN-CONTRIBUTIONS).
+ */
 function allowableWithoutPhaseOut(scenario: Scenario, result: Evaluated, owner: Owner): number {
-  const own = answersOf(scenario, "traditional", owner);
-  const other: Owner = owner === "taxpayer" ? "spouse" : "taxpayer";
-  const others = answersOf(scenario, "traditional", other);
-  const otherPay =
-    line(result, "schedule-1", "0.line.2a") +
-    line(result, "schedule-se", "0.line.6") -
-    line(result, "schedule-1", "1.line.15") -
-    line(result, "schedule-1", "1.line.16");
-  const pay = wagesOf(scenario, owner) + (owner === "taxpayer" ? Math.max(0, otherPay) : 0);
-  const contributed = own.contributions ?? own.nondeductibleContributions ?? 0;
-  const status = dafny.TaxCore.FilingStatus[`create_${statusOf(scenario)}`]();
-  const compensation = section219.Clause__219__c__CompLimit(
-    status,
-    big(pay),
-    big(wagesOf(scenario, other)),
-    big(others.contributions ?? 0),
-    big(others.nondeductibleContributions ?? 0),
-    big(0),
-  );
-  const limit = section219.Clause__219__b__5__DeductibleAmount(isAge50(scenario, owner));
-  return section219
-    .Clause__219__IndividualDeduction(big(contributed), compensation, limit)
+  const adjustments = readFacts(scenario, result, readerOf(result));
+  const [own, other] =
+    owner === "taxpayer"
+      ? [adjustments.taxpayer, adjustments.spouse]
+      : [adjustments.spouse ?? NO_ONE, adjustments.taxpayer];
+  const others = other ?? NO_ONE;
+  const compensation = section219
+    .Clause__219__c__CompLimit(
+      dafny.TaxCore.FilingStatus[`create_${adjustments.filingStatus}`](),
+      big(compensationInCents(own)),
+      big(compensationInCents(others)),
+      big(
+        cents(others.traditionalContributions - others.designatedNondeductible) +
+          planDeductionInCents(others),
+      ),
+      big(cents(others.designatedNondeductible)),
+      big(cents(others.rothContributions)),
+    )
     .toNumber();
+  const limit = section219.Clause__219__b__5__DeductibleAmount(own.attained50).toNumber();
+  const maximum = section219
+    .Clause__219__b__1__Maximum(big(cents(limit)), big(compensation))
+    .toNumber();
+  const left = Math.max(0, maximum - planDeductionInCents(own));
+  /* A line of whole dollars, rounded once (§ 6102). */
+  return Math.round(Math.min(cents(own.traditionalContributions), left) / 100);
 }
 
 function contributionFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInput {
@@ -562,6 +543,22 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
     why: "408O2-LINE1-LIMIT: $9,000 contributed where $8,000 is allowed and deducted. The engine writes the $1,000 excess on lines 1 and 14 as basis (schedule-1/iraDeduction.ts nondeductibleLeftover)",
     lines: { "8606 Part I": [0, 1] },
     form: { line1: 1_000, line2: 0, line3: 1_000, line14: 1_000 },
+  },
+  "case Medicaid waiver (taxpayer)": {
+    why: "§ 219(b)(1)(B): $2,500 of the $6,000 in box 1 is not in gross income, so $3,500 can be nondeductible. The engine counts all of box 1 (schedule-1/answers.ts iraCompensationOf) and writes $6,000 on line 1",
+    lines: {
+      "8606 line 1": [3_500, 6_000],
+      "8606 line 3": [3_500, 6_000],
+      "8606 line 14": [3_500, 6_000],
+    },
+  },
+  "case plan (taxpayer)": {
+    why: "219B1-PLAN-CONTRIBUTIONS: $1,000 to a § 501(c)(18) plan leaves $7,000 of the $8,000, so $7,000 can be nondeductible. The engine writes $8,000 on line 1",
+    lines: {
+      "8606 line 1": [7_000, 8_000],
+      "8606 line 3": [7_000, 8_000],
+      "8606 line 14": [7_000, 8_000],
+    },
   },
   "case line 14 below 0 (taxpayer)": {
     why: "408O4-LINE14-FLOOR: 0.30000 of $295,352 rounds to $1 more than the $88,605 of basis (8606/lines.ts partIFigures)",
@@ -744,6 +741,8 @@ async function sweepScenario(scenario: Scenario): Promise<void> {
 interface MadeCase {
   name: string;
   base: string;
+  /* Keeps only the names, numbers and dates of the scenario. */
+  onlyIdentity?: boolean;
   facts: Record<string, unknown>;
 }
 
@@ -758,8 +757,43 @@ const payment = (box1: number, box7: string): unknown => ({
 const PAYMENT_KEY = "payer.made-case.distributions.first";
 const ANSWERS_KEY = "retirement.traditional_ira.taxpayer";
 
+/* $6,000 of pay, a plan at work, and an income over the range of § 219(g), so nothing is deductible. */
+const smallPay = (more: Record<string, unknown>): Record<string, unknown> => ({
+  "employer.made-case": {
+    owner: "taxpayer",
+    employerName: "Made Case Employer",
+    box1: 6_000,
+    box2: 0,
+    box13: { retirementPlan: true },
+    ...more,
+  },
+  "other_income.prizes_and_awards": 120_000,
+  [ANSWERS_KEY]: { contributions: 6_000 },
+});
+
 /* Each takes the place of all the IRA facts of a scenario. */
 const MADE_CASES: MadeCase[] = [
+  {
+    name: "case cents",
+    base: "malenarin",
+    onlyIdentity: true,
+    facts: { ...smallPay({}), [ANSWERS_KEY]: { contributions: 1_234.56 } },
+  },
+  {
+    name: "case deferred pay",
+    base: "malenarin",
+    onlyIdentity: true,
+    facts: {
+      ...smallPay({ box11: 2_000 }),
+      "other_income.nonqualified_pension_in_w2_box1": 2_000,
+    },
+  },
+  {
+    name: "case Medicaid waiver",
+    base: "malenarin",
+    onlyIdentity: true,
+    facts: { ...smallPay({}), "other_income.medicaid_waiver_in_w2_box1": 2_500 },
+  },
   {
     name: "case charity",
     base: "tcb-us-003",
@@ -789,6 +823,21 @@ const MADE_CASES: MadeCase[] = [
     facts: { [ANSWERS_KEY]: { contributions: 9_000 } },
   },
   {
+    name: "case plan",
+    base: "malenarin",
+    facts: {
+      [ANSWERS_KEY]: { contributions: 8_000 },
+      "employer.made-case": {
+        owner: "taxpayer",
+        employerName: "Made Case Employer",
+        box1: 200_000,
+        box2: 0,
+        box12: [{ code: "H", amount: 1_000 }],
+        box13: { retirementPlan: true },
+      },
+    },
+  },
+  {
     name: "case line 14 below 0",
     base: "tcb-us-003",
     facts: {
@@ -815,11 +864,18 @@ const MADE_CASES: MadeCase[] = [
   },
 ];
 
-function madeScenario({ name, base, facts }: MadeCase, scenarios: Scenario[]): Scenario {
+const categoryOf = (key: string): string =>
+  isW2FactKey(key) ? "wages" : key.startsWith("other_income.") ? "other" : "retirement";
+
+function madeScenario(
+  { name, base, onlyIdentity, facts }: MadeCase,
+  scenarios: Scenario[],
+): Scenario {
   const from = scenarios.find((scenario) => scenario.name === base);
   if (from === undefined) throw new Error(`No scenario ${base}`);
   const kept = from.facts.filter(
     ({ key, value }) =>
+      (!onlyIdentity || key.startsWith("identity.")) &&
       !key.startsWith("retirement.traditional_ira.") &&
       !(
         isRetirementDistributionFactKey(key) &&
@@ -829,7 +885,7 @@ function madeScenario({ name, base, facts }: MadeCase, scenarios: Scenario[]): S
   const added = Object.entries(facts).map(([key, value]) => ({
     ...from.facts[0],
     id: key,
-    category: "retirement",
+    category: categoryOf(key),
     key,
     value,
   }));

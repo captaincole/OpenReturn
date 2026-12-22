@@ -6,6 +6,14 @@
  * them, figures the allowance with modified adjusted gross income, shares the allowance and the
  * disallowed loss, and compares each amount with the return.
  *
+ * § 469(i)(3)(E) figures adjusted gross income without some amounts, so an amount that depends on one of them is
+ * not as the return prints it. Without § 135, § 62(d)(2) lowers no educator expenses. The IRA distributions in
+ * income (Form 1040 line 4b) stay as filed. Pub. 590-B, Worksheet 1-1, figures them again only for § 219(g)(3)(A),
+ * before the IRA deduction is known. Here it is known: (iii) puts back the amount allowable as a deduction, and the
+ * basis is what the return designates under § 408(o). The Form 8582 instructions, line 6, and Pub. 925 say the same:
+ * the amounts used to figure adjusted gross income, without the deductible contributions
+ * (469-I3E-IRA-DISTRIBUTIONS).
+ *
  * Not covered: a commercial revitalization deduction that an earlier year disallowed (§ 1400I). Form 8582 adds
  * it on line 3, with its own worksheet for line 9. The engine asks for no such amount. The blocks that
  * OutOfScopeBlocks lists as "Not covered" are the rest.
@@ -62,6 +70,18 @@ module IRC_469_PassiveLoss {
     IrsSourceIds.USC_s469__i_3_E,
     IrsSourceIds.CORPUS_irs_8582_inst_2025__line_6__b01,
     "The statute leaves out the deductions under sections 219, 221 and 250. The 2025 instructions, line 6, and Pub. 925 also leave out the deduction for half of self-employment tax, section 164(f), which the statute does not list. No regulation adds it. The instructions give a higher modified adjusted gross income, so a smaller allowance. OPEN: for a person to decide."
+  )
+
+  // § 469(i)(3)(E)(iii): the IRA distributions in income, without the deduction under section 219.
+  datatype IraDistributionReading = AsFiled | EachContributionAsBasis
+
+  const ACTIVE_IRA_DISTRIBUTION_RULE: RuleChoice<IraDistributionReading> := RuleChoice(
+    "469-I3E-IRA-DISTRIBUTIONS",
+    AsFiled,
+    EachContributionAsBasis,
+    IrsSourceIds.USC_s469__i_3_E + "; " + IrsSourceIds.CORPUS_irs_8582_inst_2025__line_6__b01,
+    IrsSourceIds.CORPUS_irs_pub_590b_2025__figuring_the_taxable_part_of_your_ira_distribution__b01,
+    "The statute figures the income without the amounts allowable as a deduction under section 219. With no deduction, each contribution of the year could be basis, and less of an IRA distribution would be income. Pub. 590-B, Worksheet 1-1, figures it so, for the income of section 219(g)(3)(A), where the deduction is not known yet. Here it is known, and the statute puts back an amount. The basis is what the return designates under section 408(o). The Form 8582 instructions take all the amounts used to figure adjusted gross income, and leave out the deductible contributions only."
   )
 
   // § 469(i)(1): the part of the passive activity loss that is attributable to rental real estate.
@@ -142,6 +162,9 @@ module IRC_469_PassiveLoss {
       Conflict(ACTIVE_MODIFIED_AGI_RULE, "partial_conflict",
         "Only the deductions the statute lists", "Also half of self-employment tax",
         "Self-employment tax, a rental loss with active participation, and income between $100,000 and $150,000"),
+      Conflict(ACTIVE_IRA_DISTRIBUTION_RULE, "choice",
+        "Line 4b as filed", "Line 4b with each contribution of the year as basis",
+        "A rental loss with active participation, income between $100,000 and $150,000, and in one year an IRA deduction and an IRA distribution"),
       Conflict(ACTIVE_ATTRIBUTABLE_RULE, "choice",
         "The net loss of the rentals, up to the passive activity loss", "A ratable share of the passive activity loss",
         "A rental loss with active participation, another passive loss, and other passive income"),
@@ -216,7 +239,9 @@ module IRC_469_PassiveLoss {
     adjustedGrossIncome: Dollars,       // Form 1040 line 11. No module figures this total
     taxableSocialSecurity: Dollars,     // § 86 (IRC_086_SocialSecurity)
     excludedBondInterest: Dollars,      // § 135, Form 8815. No module figures it
+    educatorExpensesLost: Dollars,      // how much that interest lowers Schedule 1 line 11, § 62(d)(2) (IRC_062_Adjustments)
     excludedAdoptionBenefits: Dollars,  // § 137, Form 8839. No module figures it
+    iraDistributionsRefigured: Dollars, // Form 1040 line 4b with each contribution as basis, less line 4b as filed
     retirementDeduction: Dollars,       // § 219 (IRC_062_Adjustments); § 219(e)(2) adds § 501(c)(18) plans
     studentLoanInterest: Dollars,       // § 221 (IRC_062_Adjustments)
     section250Deduction: Dollars,       // § 250. No module figures it
@@ -254,7 +279,8 @@ module IRC_469_PassiveLoss {
   }
 
   predicate ValidFacts(f: Facts) {
-    forall i :: 0 <= i < |f.activities| ==> ValidActivity(f.activities[i])
+    && (forall i :: 0 <= i < |f.activities| ==> ValidActivity(f.activities[i]))
+    && 0 <= f.educatorExpensesLost <= f.excludedBondInterest
   }
 
   // ---------------------------------------------------------------------------
@@ -471,14 +497,19 @@ module IRC_469_PassiveLoss {
   /*
    * § 469(i)(3)(E): adjusted gross income "determined without regard to" each amount it lists. The
    * return's adjusted gross income already deducts `allowance`, the passive activity loss that the
-   * return allowed, so that amount goes back. (Section 85(c) applied to 2020 only.)
+   * return allowed, so that amount goes back. (Section 85(c) applied to 2020 only.) Without the bond interest
+   * of § 135, the educator expenses that it took away are deducted: § 62(d)(2) allows the expenses over "the amount
+   * excludable under section 135".
    */
   function Clause_469_i_3_E_ModifiedAgi(f: Facts, allowance: Dollars): Dollars {
     f.adjustedGrossIncome
     - f.taxableSocialSecurity
-    + f.excludedBondInterest + f.excludedAdoptionBenefits
+    + f.excludedBondInterest - f.educatorExpensesLost + f.excludedAdoptionBenefits
     + f.retirementDeduction + f.studentLoanInterest + f.section250Deduction
     + allowance + Clause_469_i_3_E_ProfessionalLosses(f)
+    + (match ACTIVE_IRA_DISTRIBUTION_RULE.chosen
+       case AsFiled => 0
+       case EachContributionAsBasis => f.iraDistributionsRefigured)
     + (match ACTIVE_MODIFIED_AGI_RULE.chosen
        case DeductionsTheStatuteLists => 0
        case AlsoHalfOfSelfEmploymentTax => f.halfSelfEmploymentTax)
@@ -997,7 +1028,7 @@ module IRC_469_PassiveLoss {
       ClauseCitation("Clause_469_i_2_DollarLimit", [IrsSourceIds.USC_s469__i_2, IrsSourceIds.USC_s469__i_5]),
       ClauseCitation("Clause_469_i_3_A_Threshold", [IrsSourceIds.USC_s469__i_3_A, IrsSourceIds.USC_s469__i_5]),
       ClauseCitation("Clause_469_i_3_E_ProfessionalLosses", [IrsSourceIds.USC_s469__i_3_E, IrsSourceIds.CFR_s1_469_9__j_1]),
-      ClauseCitation("Clause_469_i_3_E_ModifiedAgi", [IrsSourceIds.USC_s469__i_3_E, IrsSourceIds.CORPUS_irs_8582_inst_2025__line_6__b01, IrsSourceIds.CORPUS_irs_pub_925_2025__rental_activities__b10]),
+      ClauseCitation("Clause_469_i_3_E_ModifiedAgi", [IrsSourceIds.USC_s469__i_3_E, IrsSourceIds.USC_s62__d_2, IrsSourceIds.CORPUS_irs_8582_inst_2025__line_6__b01, IrsSourceIds.CORPUS_irs_pub_925_2025__rental_activities__b10]),
       ClauseCitation("Clause_469_i_3_A_Ceiling", [IrsSourceIds.USC_s469__i_3_A, IrsSourceIds.CORPUS_irs_8582_face_2025__face_part_ii__b01]),
       ClauseCitation("Clause_469_i_Allowance", [IrsSourceIds.USC_s469__i_1, IrsSourceIds.USC_s469__i_2, IrsSourceIds.USC_s469__i_5]),
       ClauseCitation("Clause_469_j_4_LossFromActivity", [IrsSourceIds.USC_s469__j_4, IrsSourceIds.CFR_s1_469_1t__f_2_i_A, IrsSourceIds.CFR_s1_469_1t__f_2_i_B, IrsSourceIds.CORPUS_irs_8582_inst_2025__part_vi__b02, IrsSourceIds.CORPUS_irs_8582_inst_2025__part_vii_allocation_of_unallowed_losses__b02]),

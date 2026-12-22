@@ -9,10 +9,12 @@
 
 include "../shared/TaxCore.dfy"
 include "IrsSourceIds.dfy"
+include "IRC_062_Adjustments.dfy"
 
 module IRC_072t_4973_RetirementPenalties {
   import opened TaxCore
   import IrsSourceIds
+  import IRC_062_Adjustments
 
   // ---------------------------------------------------------------------------
   // Numbers, each as its own block prints it (checked by checkNumbers.mjs)
@@ -171,6 +173,32 @@ module IRC_072t_4973_RetirementPenalties {
     "The statute gives the higher threshold to “a taxpayer filing a joint return” and the lower one to “any other taxpayer”. A surviving spouse files no joint return. The form's instructions print $236,000 for a “qualifying surviving spouse”, and Notice 2024-80 sets that amount for “taxpayers filing as a qualifying widow(er)”."
   )
 
+  datatype WholeMaximumReading =
+    | WholeDeductionOfSection219     // the maximum, with the part that a section 501(c)(18) plan uses
+    | LimitForTraditionalIras        // what the plan leaves for contributions to IRAs
+
+  const ACTIVE_WHOLE_MAXIMUM_RULE: RuleChoice<WholeMaximumReading> := RuleChoice(
+    "408AC2-PLAN-CONTRIBUTIONS",
+    WholeDeductionOfSection219,
+    LimitForTraditionalIras,
+    IrsSourceIds.USC_s408a__c_2 + "; " + IrsSourceIds.USC_s4973__b_2,
+    IrsSourceIds.CORPUS_irs_5329_inst_2025__line_19__b01 + "; " + IrsSourceIds.CORPUS_irs_pub_590a_2025__general_limit__b01,
+    "Section 408A(c)(2) takes “the maximum amount allowable as a deduction under section 219 with respect to such individual”, and subtracts only the contributions to other individual retirement plans. By section 219(e)(2) that maximum holds the contributions to a section 501(c)(18) plan, and such a plan is not an individual retirement plan. So they do not lower the Roth IRA limit. The regulation figures the limit from the dollar amount and the compensation alone, and so does chapter 2 of Pub. 590-A. Form 5329 line 19 starts from the limit for traditional IRAs, which Pub. 590-A, chapter 1, reduces by the plan contributions. Section 4973(b)(2)(C) has the same words for last year's excess. Section 4973(b)(1)(B) has others, the deduction “for such contributions”, so this year's traditional IRA contributions have what the plan leaves (219B1-PLAN-CONTRIBUTIONS)."
+  )
+
+  datatype RothIncomeReading =
+    | SameMannerAsSection219         // the income of § 219(g)(3)(A), without the conversions
+    | FiledIncomeWithAddBacks        // adjusted gross income as filed, with the deductions added back
+
+  const ACTIVE_ROTH_INCOME_RULE: RuleChoice<RothIncomeReading> := RuleChoice(
+    "408AC3-WORKSHEET-2-1",
+    SameMannerAsSection219,
+    FiledIncomeWithAddBacks,
+    IrsSourceIds.USC_s408a__c_3_B + "; " + IrsSourceIds.USC_s219__g_3,
+    IrsSourceIds.CORPUS_irs_pub_590a_2025__can_you_contribute_to_a_roth__b06,
+    "The statute figures the income “in the same manner as under section 219(g)(3)”, except the income of a conversion. That section applies section 86 to the income without the IRA deduction, so the taxable social security benefits are not those on the return. It also leaves out every deduction of section 219, the one for a section 501(c)(18) plan too. Each contribution of the year is basis then, so the IRA distributions on Form 1040 line 4b, and a conversion among them, are figured again (Pub. 590-B, Worksheet 1-1). Worksheet 2-1 of Pub. 590-A starts from line 11a, with line 4b as filed, and adds back Schedule 1 lines 20 and 21. Its note lets a filer figure the income again for social security, and only when it is over the end of the range. The two differ for a separate filer who lived with the spouse, whose range starts at zero. IRC_062_Adjustments has the one definition."
+  )
+
   datatype RothRatioReading =
     | RoundedDecimal                 // the places that the filer uses, 3 or more
     | ExactRatio
@@ -256,6 +284,10 @@ module IRC_072t_4973_RetirementPenalties {
         "Last year's Roth IRA excess, and contributions to a traditional IRA this year"),
       ConflictRecordOf(ACTIVE_SURVIVING_SPOUSE_RULE, "partial_conflict", "AsOnAJointReturn", "AsAnyOtherTaxpayer",
         "A qualifying surviving spouse with modified AGI over $150,000"),
+      ConflictRecordOf(ACTIVE_WHOLE_MAXIMUM_RULE, "partial_conflict", "WholeDeductionOfSection219", "LimitForTraditionalIras",
+        "Contributions to a section 501(c)(18) plan, and a Roth IRA contribution or last year's excess"),
+      ConflictRecordOf(ACTIVE_ROTH_INCOME_RULE, "partial_conflict", "SameMannerAsSection219", "FiledIncomeWithAddBacks",
+        "A separate filer who lived with the spouse, with social security benefits and an IRA deduction, or a section 501(c)(18) plan"),
       ConflictRecordOf(ACTIVE_ROTH_RATIO_RULE, "form_mechanics", "RoundedDecimal", "ExactRatio",
         "The income is inside the range where the Roth IRA limit goes down"),
       ConflictRecordOf(ACTIVE_ROTH_TEN_DOLLAR_RULE, "partial_conflict", "ReductionRoundedDown", "LimitRoundedUp",
@@ -346,8 +378,14 @@ module IRC_072t_4973_RetirementPenalties {
     attained50: bool,                        // § 219(b)(5)(B): before the close of the taxable year
     compensation: Dollars,                   // § 219(b)(1)(B) and (f)(1)
     spouseCompensation: Dollars,             // § 219(c): a joint return only
-    spouseIraContributions: Dollars,         // § 219(c)(1)(B)(ii)(I) to (III)
-    rothAdjustedGrossIncome: Dollars,        // § 408A(c)(3)(B)(i): AGI (§ 62) as §§ 219(g)(3)(A) and 408A(d)(3) adjust it
+    spouseIraContributions: Dollars,         // § 219(c)(1)(B)(ii)(I) to (III), with the spouse's § 501(c)(18) deduction
+    planDeduction: Dollars,                  // § 219(b)(3): the person's § 501(c)(18) deduction, IRC_062_Adjustments
+    adjustments: IRC_062_Adjustments.Facts,  // the whole return's: the income of § 219(g)(3)(A)
+    // § 408A(d)(3), both spouses: the conversions, and plan rollovers to a Roth IRA on line 5b. The first is their part of
+    // line 4b without the IRA deduction (`adjustments.iraDistributionsWithoutTheDeduction`), so that a conversion comes
+    // out as it is in that income. The second is the amount on the return: Form 8606 line 18.
+    conversionIncome: Dollars,
+    conversionIncomeFiled: Dollars,
 
     // Each contribution counts neither a rollover nor an amount returned in time with its income
     // (§§ 408(d)(4), 220(f)(3), 530(d)(4)(C), 223(f)(3), 529A(b)(2)): it is “an amount not contributed”.
@@ -417,7 +455,9 @@ module IRC_072t_4973_RetirementPenalties {
           && 0 <= f.claims[i].distribution < |f.distributions|
           && f.claims[i].amount >= 0 && f.claims[i].repaid >= 0 && ValidException(f.claims[i].exception))
     && f.medicalDeduction >= 0 && f.firstHomeTreatedBefore >= 0 && f.domesticAbuseTreatedBefore >= 0
-    && f.spouseIraContributions >= 0
+    && f.spouseIraContributions >= 0 && f.planDeduction >= 0
+    && IRC_062_Adjustments.ValidFacts(f.adjustments) && f.conversionIncome >= 0 && f.conversionIncomeFiled >= 0
+    && f.adjustments.filingStatus == f.filingStatus && f.adjustments.livedApartAllYear == f.livedApartAllYear
     && f.traditionalContributions >= 0 && f.traditionalPrior.amount >= 0 && f.traditionalDistributionsInIncome >= 0
     && f.traditionalPriorReturned >= 0 && f.traditionalValue >= 0
     && f.rothContributions >= 0 && f.rothPrior.amount >= 0 && f.rothDistributions >= 0 && f.rothValue >= 0
@@ -809,6 +849,19 @@ module IRC_072t_4973_RetirementPenalties {
     Min(Clause_219_b_5_DeductibleAmount(TAX_YEAR, f.attained50), Clause_219_c_Compensation(f))
   }
 
+  // § 4973(b)(1)(B): the deduction “for such contributions”. Contributions to a § 501(c)(18) plan are deducted under
+  // § 219(a) too, and use up a part of the maximum: 219B1-PLAN-CONTRIBUTIONS, the choice of IRC_062_Adjustments.
+  function Clause_4973_b_1_B_ForIras(f: Facts): Dollars {
+    Pos(Clause_219_b_1_Maximum(f) - Pos(f.planDeduction))
+  }
+
+  // §§ 408A(c)(2)(A) and 4973(b)(2)(C): “the maximum amount allowable as a deduction under section 219”.
+  function Clause_408A_c_2_A_Maximum(f: Facts): Dollars {
+    match ACTIVE_WHOLE_MAXIMUM_RULE.chosen
+    case WholeDeductionOfSection219 => Clause_219_b_1_Maximum(f)
+    case LimitForTraditionalIras => Clause_4973_b_1_B_ForIras(f)
+  }
+
   // § 408A(c)(3)(B)(ii) and (D): where the reduction of the Roth IRA limit starts.
   function Clause_408A_c_3_B_Start(taxYear: int, joint: bool): Dollars {
     if taxYear > ROTH_INDEXED_AFTER_408Ac3.value then
@@ -870,9 +923,22 @@ module IRC_072t_4973_RetirementPenalties {
       Max(Min(Pos(maximum), REDUCED_LIMIT_FLOOR_219g2B.value), Clause_219_g_2_C_Reduced(Pos(maximum), ratio, rounding))
   }
 
+  // § 408A(c)(3)(B)(i): adjusted gross income “in the same manner as under section 219(g)(3), except that any
+  // amount included in gross income under subsection (d)(3) shall not be taken into account”. So the conversion
+  // is out before § 86 applies too.
+  function Clause_408A_c_3_B_i_Income(f: Facts): Dollars {
+    var a := f.adjustments;
+    match ACTIVE_ROTH_INCOME_RULE.chosen
+    case SameMannerAsSection219 =>
+      IRC_062_Adjustments.Clause_219_g_3_A_Income(a.(totalIncome := a.totalIncome - f.conversionIncome))
+    case FiledIncomeWithAddBacks =>
+      a.totalIncome - f.conversionIncomeFiled - a.otherAdjustments - IRC_062_Adjustments.Line11(a) - IRC_062_Adjustments.Line24f(a)
+      + a.savingsBondInterestExcluded + a.adoptionBenefitsExcluded + IRC_062_Adjustments.WithoutSection911(a)
+  }
+
   function Clause_408A_c_3_LimitForIncome(f: Facts, places: nat): Dollars {
-    var maximum := Clause_219_b_1_Maximum(f);
-    var income := f.rothAdjustedGrossIncome;
+    var maximum := Clause_408A_c_2_A_Maximum(f);
+    var income := Clause_408A_c_3_B_i_Income(f);
     var joint := match ACTIVE_SURVIVING_SPOUSE_RULE.chosen
       case AsOnAJointReturn => f.filingStatus == MFJ || f.filingStatus == QSS
       case AsAnyOtherTaxpayer => f.filingStatus == MFJ;
@@ -888,7 +954,7 @@ module IRC_072t_4973_RetirementPenalties {
   // § 408A(c)(2): the maximum less the contributions to other IRAs, and not over the limit of (c)(3).
   function Clause_408A_c_2_RothLimit(f: Facts, places: nat): Dollars {
     Min(
-      Pos(Clause_219_b_1_Maximum(f) - Pos(f.traditionalContributions)),
+      Pos(Clause_408A_c_2_A_Maximum(f) - Pos(f.traditionalContributions)),
       Clause_408A_c_3_LimitForIncome(f, places)
     )
   }
@@ -930,13 +996,12 @@ module IRC_072t_4973_RetirementPenalties {
   // Part III. § 4973(b)(1): contributed over the maximum. (b)(2)(C): the maximum over the amount contributed
   // to every IRA, “including the amount contributed to a Roth IRA”.
   function Clause_4973_b_Traditional(f: Facts): ExcessLines {
-    var maximum := Clause_219_b_1_Maximum(f);
     Clause_4973_b_Lines(
       Clause_4973_b_2_PriorExcess(f.traditionalPrior, ACTIVE_PRIOR_EXCESS_RULE.chosen),
-      maximum - Pos(f.traditionalContributions) - Pos(f.rothContributions),
+      Clause_408A_c_2_A_Maximum(f) - Pos(f.traditionalContributions) - Pos(f.rothContributions),
       f.traditionalDistributionsInIncome,
       f.traditionalPriorReturned,
-      Pos(f.traditionalContributions) - maximum,
+      Pos(f.traditionalContributions) - Clause_4973_b_1_B_ForIras(f),
       f.traditionalValue
     )
   }
@@ -1298,6 +1363,8 @@ module IRC_072t_4973_RetirementPenalties {
       ]),
       ClauseCitation("Clause_219_c_Compensation", [IrsSourceIds.USC_s219__c_1, IrsSourceIds.USC_s219__c_2]),
       ClauseCitation("Clause_219_b_1_Maximum", [IrsSourceIds.USC_s219__b_1, IrsSourceIds.USC_s4973__b_cont]),
+      ClauseCitation("Clause_4973_b_1_B_ForIras", [IrsSourceIds.USC_s4973__b_1, IrsSourceIds.USC_s219__b_3, IrsSourceIds.USC_s219__e, IrsSourceIds.CORPUS_irs_pub_590a_2025__general_limit__b01]),
+      ClauseCitation("Clause_408A_c_2_A_Maximum", [IrsSourceIds.USC_s408a__c_2, IrsSourceIds.USC_s4973__b_2, IrsSourceIds.USC_s219__e, IrsSourceIds.CFR_s1_408a_3__qa3_a]),
       ClauseCitation("Clause_408A_c_3_B_Start", [
         IrsSourceIds.USC_s408a__c_3_B,
         IrsSourceIds.USC_s408a__c_3_D,
@@ -1317,6 +1384,13 @@ module IRC_072t_4973_RetirementPenalties {
         IrsSourceIds.USC_s408a__c_3_A,
         IrsSourceIds.USC_s219__g_2,
         IrsSourceIds.CFR_s1_408a_3__qa3_b
+      ]),
+      ClauseCitation("Clause_408A_c_3_B_i_Income", [
+        IrsSourceIds.USC_s408a__c_3_B,
+        IrsSourceIds.USC_s408a__d_3_A,
+        IrsSourceIds.USC_s219__g_3,
+        IrsSourceIds.CFR_s1_408a_3__qa5,
+        IrsSourceIds.CORPUS_irs_pub_590a_2025__can_you_contribute_to_a_roth__b08
       ]),
       ClauseCitation("Clause_408A_c_3_LimitForIncome", [
         IrsSourceIds.USC_s408a__c_3_A,
@@ -1699,11 +1773,22 @@ OutOfScopeFor([
       var before := ExceptedAmounts(f, n - 1);
       var c := f.claims[n - 1];
       Theorem_NoDollarIsExceptedTwice(f, n - 1, c.distribution);
-      WithinLimitsIsAPart(f, before,
-        Min(ClaimPart(f, before), Pos(AmountOf(f, c.distribution) - ExceptedOn(f, before, c.distribution))),
-        LimitsOf(f, c.exception));
+      var left := AmountOf(f, c.distribution) - ExceptedOn(f, before, c.distribution);
+      var part := Min(ClaimPart(f, before), Pos(left));
+      ClaimPartIsNotNegative(f, before);
+      WithinLimitsIsAPart(f, before, part, LimitsOf(f, c.exception));
+      var next := Clause_72t_2_ExceptedByNextClaim(f, before);
+      assert 0 <= next <= left;
+      var all := ExceptedAmounts(f, n);
+      assert all[..n - 1] == before && all[n - 1] == next;
+      assert ExceptedOn(f, all, d) == ExceptedOn(f, before, d) + (if c.distribution == d then next else 0);
     }
   }
+
+  lemma ClaimPartIsNotNegative(f: Facts, before: seq<Dollars>)
+    requires |before| < |f.claims|
+    ensures ClaimPart(f, before) >= 0
+  {}
 
   // § 72(t)(2)(B), (E) and (F): the order drops no claim and adds none.
   lemma Theorem_TheOrderKeepsEveryClaim(claims: seq<Claim>)
