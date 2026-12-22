@@ -1,5 +1,4 @@
 import { createClient, type Client } from "@libsql/client";
-import { PLACEHOLDER_KINDS } from "@openreturn/engine";
 import "dotenv/config";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -246,7 +245,7 @@ const APP_SCHEMA_DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS id_vault (
            filing_id  TEXT NOT NULL REFERENCES filings(id) ON DELETE CASCADE,
            user_id    TEXT NOT NULL,
-           kind       TEXT NOT NULL CHECK (kind IN ('${PLACEHOLDER_KINDS.join("','")}')),
+           kind       TEXT NOT NULL,
            token      TEXT NOT NULL,
            value      TEXT NOT NULL,
            said       TEXT NOT NULL DEFAULT '',

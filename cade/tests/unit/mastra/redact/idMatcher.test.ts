@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { tokenFitsField } from "../../../../src/mastra/redact/idFields";
-import {
-  findAllIds,
-  findIds,
-  findKnownValues,
-  isIdField,
-  labelFromKey,
-  maskIds,
-} from "../../../../src/mastra/redact/idMatcher";
+import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
+import { isIdField, labelFromKey, tokenFitsField } from "../../../../src/mastra/redact/idFields";
+import { findKnownValues } from "../../../../src/mastra/redact/idKnown";
 import {
   abaChecksumValid,
   plainNumber,
@@ -286,7 +280,7 @@ describe("structured identifiers", () => {
     const payload =
       'Rejected: {"accountNumber": "A12/47","formId":"a12-47", "routingNumber":888888888}';
     expect(masked([payload])).toEqual([
-      'Rejected: {"accountNumber": "[ACCT-1]","formId":"[ACCT-1]", "routingNumber":[RTN-1]}',
+      'Rejected: {"accountNumber": "[ACCT-1]","formId":"[ACCT-1b]", "routingNumber":[RTN-1]}',
     ]);
     expect(kinds("accountNumber: 87654321")).toEqual(["ACCT:87654321"]);
     expect(kinds("AA1/23-045", "account number")).toEqual(["ACCT:AA1/23-045"]);
@@ -479,10 +473,10 @@ describe("helpers", () => {
     ]);
   });
 
-  it("masks ID numbers without a vault, the same number the same token", () => {
+  it("masks ID numbers without a vault, one number in two spellings with a letter", () => {
     expect(masked(["my SSN 666-12-3456", "again: 666123456, spouse 666-65-4321"])).toEqual([
       "my SSN [SSN-1]",
-      "again: [SSN-1], spouse [SSN-2]",
+      "again: [SSN-1b], spouse [SSN-2]",
     ]);
   });
 });
@@ -804,10 +798,10 @@ describe("maskIds", () => {
       "My SSN is 666-12-3456 and the EIN is 12-3456789.",
       "Again 666123456?",
     ]);
-    expect(masked.texts).toEqual(["My SSN is [SSN-1] and the EIN is [EIN-1].", "Again [SSN-1]?"]);
-    expect(masked.restore("Enter [SSN-1] on line 1, [EIN-1] on line 2. [SSN-9] and [RTN-1]?")).toBe(
-      "Enter 666-12-3456 on line 1, 12-3456789 on line 2. [SSN-9] and [RTN-1]?",
-    );
+    expect(masked.texts).toEqual(["My SSN is [SSN-1] and the EIN is [EIN-1].", "Again [SSN-1b]?"]);
+    expect(
+      masked.restore("Enter [SSN-1] on line 1, [EIN-1] on line 2. [SSN-1b], [SSN-9], [RTN-1]?"),
+    ).toBe("Enter 666-12-3456 on line 1, 12-3456789 on line 2. 666123456, [SSN-9], [RTN-1]?");
     expect(maskIds(["no numbers"]).restore("still [SSN-1]")).toBe("still [SSN-1]");
   });
 });

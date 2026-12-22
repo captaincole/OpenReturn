@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findAllIds } from "../../../../src/mastra/redact/idMatcher";
+import { findAllIds } from "../../../../src/mastra/redact/find";
 import { heldIdsIn } from "../../../../src/mastra/redact/outboundCheck";
 
 /*

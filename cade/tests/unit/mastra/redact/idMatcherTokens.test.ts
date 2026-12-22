@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { findIds } from "../../../../src/mastra/redact/idMatcher";
+import { findIds } from "../../../../src/mastra/redact/find";
 import { replyContext } from "../../../../src/mastra/redact/idQuestion";
 import pages from "../../../fixtures/halvorsen_ng_2024/pages.json";
 

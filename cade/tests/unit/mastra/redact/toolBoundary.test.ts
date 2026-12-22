@@ -132,8 +132,8 @@ describe("the wrapper's own refusals", () => {
     const routing = await vault.tokenFor(scope, "RTN", "011000015");
     const ssn = await vault.tokenFor(scope, "SSN", "666-12-3456");
     await expect(record(scope, fact("identity.ssn", routing))).rejects.toThrow(
-      "This number was given as a routing number, so it can't go in identity.ssn. " +
-        "Ask the taxpayer to confirm what the number is.",
+      "This value was given as a routing number, so it can't go in identity.ssn. " +
+        "Ask the taxpayer to confirm what it is.",
     );
     await expect(record(scope, fact("identity.ssn", "[SSN-77]"))).rejects.toThrow(
       "Unknown ID token [SSN-77]. Pass a token exactly as it appeared in the conversation.",
@@ -243,8 +243,8 @@ describe("a miscopied token in a field that holds an ID", () => {
   const refund = (accountNumber: unknown, routingNumber: unknown = "011000015") =>
     fact("refund_deposit.account_1", { routingNumber, accountNumber, accountType: "checking" });
   const notAToken = (field: string) =>
-    `The value for ${field} is not an ID token from this conversation and not a number. Nothing was done. ` +
-    `Pass the token exactly as it was shown, brackets included, or ask the taxpayer for the number.`;
+    `The value for ${field} is not a token from this conversation. Nothing was done. ` +
+    `Pass the token exactly as it was shown, brackets included, or ask the taxpayer for the value.`;
 
   it.each([
     "[ACCOUNT-1]",
@@ -252,7 +252,7 @@ describe("a miscopied token in a field that holds an ID", () => {
     "[CHECKING-1]",
     "[BANK ACCOUNT-1]",
     "[ACCTNUM-1]",
-    "[ACCT-1a]",
+    "[ACCT-1abc]",
     "[ACCT-one]",
     "[ACCT-01]",
     "[acct-1]",

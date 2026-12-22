@@ -1,21 +1,22 @@
 import { PLACEHOLDER_KINDS, PLACEHOLDER_RE } from "@openreturn/engine";
 import type { Scope } from "../db/appDb";
 import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
-import { fieldKind, labelFromKey, numberFitsField } from "./idFields";
-import { compact } from "./idKnown";
-import type { IdKind } from "./idMatcher";
-import { plainNumber } from "./idText";
+import { labelFromKey, valueFitsField } from "./idFields";
+import { compact, plainNumber } from "./idText";
+import { alike, fieldKind, isMasked, type Kind, KINDS } from "./kinds";
 
 /*
- * Tokens back into numbers, for a tool's input (redact/withIdTokens.ts), and
- * the three refusals that keep a wrong value out of the return:
+ * Tokens back into values, for a tool's input (redact/withIdTokens.ts), and
+ * the four refusals that keep a wrong one out of the return:
  *
  * - a token this filing never issued (the model made it up);
- * - a number in a field of another kind: the spouse's SSN in routingNumber;
+ * - a value in a field of another kind: the spouse's SSN in routingNumber;
+ * - an SSN of which the document shows only the last four digits, in a field that
+ *   holds a tax ID;
  * - a miscopied token in a field that holds an ID: "[ACCOUNT-1]" or "ACCT#1"
  *   would otherwise be stored, and printed, as the account number.
  *
- * Each refusal tells the model what to do next and holds no number.
+ * Each refusal tells the model what to do next and holds no value.
  */
 
 /* A token the model passed that this filing's vault does not hold. Tokens are not secret. */
@@ -24,7 +25,7 @@ export class UnknownTokenError extends Error {
     const examples = tokens.filter((token) => !/\d{4}/.test(token)).join(", ");
     super(
       `Unknown ID token${examples ? " " + examples : ""}. Pass a token exactly as it appeared in the conversation. ` +
-        `Never make one up. If the number is new, ask the taxpayer to confirm it.`,
+        `Never make one up. If the value is new, ask the taxpayer to confirm it.`,
     );
     this.name = "UnknownTokenError";
   }
@@ -34,24 +35,30 @@ export class UnknownTokenError extends Error {
 export const tokensIn = (input: unknown) =>
   new Set(JSON.stringify(input ?? null).match(PLACEHOLDER_RE));
 
-const KIND_NAMES: Record<IdKind, string> = {
-  SSN: "an SSN",
-  ITIN: "an ITIN",
-  ATIN: "an ATIN",
-  EIN: "an EIN",
-  TIN: "a taxpayer ID number",
-  RTN: "a routing number",
-  ACCT: "an account number",
-  ID: "an identifier such as a control or policy number",
-};
-
-/* Why a number may not go in a field, in words the model can act on. Names the field, never the number. */
-function wrongField(field: string, said: readonly IdKind[]): string {
-  const expected = fieldKind(labelFromKey(field)) as IdKind;
+/* Why a value may not go in a field, in words the model can act on. Names the field, never the value. */
+function wrongField(field: string, said: readonly Kind[]): string {
+  const expected = fieldKind(labelFromKey(field)) as Kind;
   const why = said.length
-    ? `was given as ${said.map((kind) => KIND_NAMES[kind]).join(" and ")}`
-    : `does not have the form of ${KIND_NAMES[expected]}`;
-  return `This number ${why}, so it can't go in ${field}. Ask the taxpayer to confirm what the number is.`;
+    ? `was given as ${said.map((kind) => KINDS[kind].name).join(" and ")}`
+    : `does not have the form of ${KINDS[expected].name}`;
+  return `This value ${why}, so it can't go in ${field}. Ask the taxpayer to confirm what it is.`;
+}
+
+/*
+ * A form may print only the last four digits of an SSN. That number says whose
+ * the form is, and is no number to file with.
+ */
+function maskedNumber(field: string, masked: VaultEntry, entries: VaultEntry[]): string {
+  const full = entries.find(
+    ({ kind, value }) =>
+      !isMasked(value) && alike(kind, masked.kind) && KINDS[kind].same(value, masked.value),
+  );
+  return (
+    `The document shows only the last four digits of this number, so it can't go in ${field}. ` +
+    (full
+      ? `${full.token} is the full number.`
+      : `Leave the field out if the tool allows it, or ask the taxpayer for the full number.`)
+  );
 }
 
 /*
@@ -62,12 +69,14 @@ function wrongField(field: string, said: readonly IdKind[]): string {
  */
 const KIND_WORDS = [...PLACEHOLDER_KINDS, "ACCOUNT", "ROUTING", "BANK", "REDACTED"].join("|");
 const KIND_WORD_ALONE = new RegExp(
-  `^[^a-z0-9]*(?:${KIND_WORDS})[^a-z0-9]*\\d{0,3}[^a-z0-9]*$|(?<![a-z0-9])(?:${KIND_WORDS})[-_ #]*\\d{1,2}(?![a-z0-9-])`,
+  `^[^a-z0-9]*(?:${KIND_WORDS})[^a-z0-9]*(?:\\d{1,3}[a-z]?)?[^a-z0-9]*$|(?<![a-z0-9])(?:${KIND_WORDS})[-_ #]*\\d{1,2}[a-z]?(?![a-z0-9-])`,
   "i",
 );
+/* A payer may well be called "Bank 1": in a field of words, only a token without its brackets. */
+const TOKEN_ALONE = new RegExp(`^(?:${PLACEHOLDER_KINDS.join("|")})-\\d{1,3}[a-z]?$`, "i");
 const notAToken = (field: string) =>
-  `The value for ${field} is not an ID token from this conversation and not a number. Nothing was done. ` +
-  `Pass the token exactly as it was shown, brackets included, or ask the taxpayer for the number.`;
+  `The value for ${field} is not a token from this conversation. Nothing was done. ` +
+  `Pass the token exactly as it was shown, brackets included, or ask the taxpayer for the value.`;
 
 /* One swap this call made: the token the model wrote and the text the tool got for it. */
 export interface Substitution {
@@ -81,8 +90,8 @@ export interface Resolved<T> {
 }
 
 /* Every spelling of one number shares what it was called. */
-function saidByNumber(entries: VaultEntry[]): Map<string, IdKind[]> {
-  const said = new Map<string, IdKind[]>();
+function saidByNumber(entries: VaultEntry[]): Map<string, Kind[]> {
+  const said = new Map<string, Kind[]>();
   for (const entry of entries) {
     const key = compact(entry.value);
     said.set(key, [...new Set([...(said.get(key) ?? []), ...entry.said])]);
@@ -96,8 +105,8 @@ function saidByNumber(entries: VaultEntry[]): Map<string, IdKind[]> {
  * model sees only the token, so what a field needs is done here for it:
  *
  * - alone in an ID field, with or without a period or a quote around it, the
- *   token becomes the number alone; in a routing-number field, its nine digits,
- *   because the return needs exactly nine;
+ *   token becomes the number alone, in the one form the field takes (the nine
+ *   digits of a routing number: kinds.ts, inField);
  * - in a fact's value, a token for an amount that was taken for an account
  *   number becomes a number (factAmounts), as the model would have written it.
  *   As text the return would not count it.
@@ -122,23 +131,31 @@ export async function resolveDeep<T>(
   const used = new Map<string, Substitution>();
   const value = await mapStrings(factAmounts(input, byToken), (text, field) => {
     const expected = fieldKind(labelFromKey(field));
-    let rest = text;
+    const row = expected && KINDS[expected];
+    const words = row?.family === "word";
+    const rest = text.replace(PLACEHOLDER_RE, (token) => (byToken.has(token) ? "" : token));
+    const alone = rest !== text && !/[\p{L}\d]/u.test(rest);
     const resolved = text.replace(PLACEHOLDER_RE, (token) => {
       const entry = byToken.get(token);
       if (!entry) return token;
+      if (expected && alike(expected, "TIN") && isMasked(entry.value)) {
+        throw new Error(maskedNumber(field, entry, entries));
+      }
       const called = said.get(compact(entry.value)) ?? [];
-      if (!numberFitsField(field, entry.value, called)) throw new Error(wrongField(field, called));
-      rest = rest.replace(token, "");
+      /* Among a field's words may stand a number that is none of them: "Ally, account [ACCT-1]". */
+      if ((alone || !words) && !valueFitsField(field, entry.value, called)) {
+        throw new Error(wrongField(field, called));
+      }
       const plain = plainNumber(entry.value);
-      const nine = expected === "RTN" && !/[a-z0-9]/i.test(text.replace(token, ""));
-      const real = nine ? plain.replace(/\D/g, "") : plain;
+      const real = (alone && row?.inField?.(plain)) || plain;
       used.set(`${token} ${real}`, { token, value: real });
       return real;
     });
-    const miscopied = /[[\]]/.test(rest) || (rest === text && KIND_WORD_ALONE.test(text));
+    const copied = words ? TOKEN_ALONE : KIND_WORD_ALONE;
+    const miscopied = /[[\]]/.test(rest) || (rest === text && copied.test(text));
     if (expected && miscopied) throw new Error(notAToken(field));
-    const alone = expected && resolved !== text && !/[a-z0-9]/i.test(rest);
-    return alone ? resolved.replace(/^[^a-z0-9*]+|[^a-z0-9*]+$/gi, "") : resolved;
+    const trimmed = row && !words && alone;
+    return trimmed ? resolved.replace(/^[^a-z0-9*]+|[^a-z0-9*]+$/gi, "") : resolved;
   });
   return { value: value as T, used: [...used.values()] };
 }
@@ -173,18 +190,20 @@ const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * The reverse of this call's swaps in one text: each value the tool was given
  * for a token, back as that token, the longest value first. Exact text only, so
  * a short account number is covered here and nowhere else in the conversation.
- * Not inside a longer number ("44556" in "1445560"), and not inside a token.
+ * Not inside a longer number ("44556" in "1445560") or, for a word, a longer
+ * word ("Al" in "Also"), and not inside a token.
  */
 export function putBackText(text: string, used: Substitution[]): string {
   if (used.length === 0) return text;
   const tokens = new Map(used.map(({ token, value }) => [value, token]));
-  const values = [...tokens.keys()]
-    .sort((left, right) => right.length - left.length)
-    .map(
-      (value) =>
-        `${/^\d/.test(value) ? "(?<!\\d)" : ""}${escaped(value)}${/\d$/.test(value) ? "(?!\\d)" : ""}`,
-    );
-  const any = new RegExp(`${PLACEHOLDER_RE.source}|${values.join("|")}`, "g");
+  const patterns = [...tokens]
+    .sort(([left], [right]) => right.length - left.length)
+    .map(([value, token]) => {
+      const kind = token.slice(1, token.indexOf("-")) as Kind;
+      if (KINDS[kind].family === "word") return `(?<![\\p{L}\\d])${escaped(value)}(?![\\p{L}\\d])`;
+      return `${/^\d/.test(value) ? "(?<!\\d)" : ""}${escaped(value)}${/\d$/.test(value) ? "(?!\\d)" : ""}`;
+    });
+  const any = new RegExp(`${PLACEHOLDER_RE.source}|${patterns.join("|")}`, "gu");
   return text.replace(any, (match, kind) => (kind ? match : (tokens.get(match) ?? match)));
 }
 

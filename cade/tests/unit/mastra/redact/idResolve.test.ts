@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { findIds } from "../../../../src/mastra/redact/idMatcher";
+import { findIds } from "../../../../src/mastra/redact/find";
 
 /*
  * A token on its way back to a tool. Which field a number may enter is decided
@@ -39,7 +39,7 @@ async function typed(scope: Scope, messages: string[], question = ""): Promise<s
 
 const resolve = async (scope: Scope, input: unknown) => (await resolveDeep(scope, input)).value;
 const refusal = (given: string, field: string) =>
-  `This number was given as ${given}, so it can't go in ${field}. Ask the taxpayer to confirm what the number is.`;
+  `This value was given as ${given}, so it can't go in ${field}. Ask the taxpayer to confirm what it is.`;
 
 describe("a number nobody labeled goes where its digits fit", () => {
   it.each([
@@ -85,8 +85,8 @@ describe("a number nobody labeled goes where its digits fit", () => {
     const scope = await newFiling();
     const [token] = await typed(scope, ["My employer is Acme Corp, box b says 123456789"]);
     await expect(resolve(scope, { routingNumber: token })).rejects.toThrow(
-      "This number does not have the form of a routing number, so it can't go in routingNumber. " +
-        "Ask the taxpayer to confirm what the number is.",
+      "This value does not have the form of a routing number, so it can't go in routingNumber. " +
+        "Ask the taxpayer to confirm what it is.",
     );
   });
 });
@@ -321,9 +321,7 @@ describe("what a field gets for a token", () => {
     "refuses the miscopied token %j",
     async (written) => {
       const scope = await newFiling();
-      await expect(resolveDeep(scope, { accountNumber: written })).rejects.toThrow(
-        /not an ID token/,
-      );
+      await expect(resolveDeep(scope, { accountNumber: written })).rejects.toThrow(/not a token/);
     },
   );
 

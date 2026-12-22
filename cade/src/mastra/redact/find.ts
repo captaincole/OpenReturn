@@ -1,0 +1,164 @@
+import { PLACEHOLDER_RE } from "@openreturn/engine";
+import type { Found } from "./idFields";
+import { type KnownId, knownNumbers, type Span } from "./idKnown";
+import { findNumbers } from "./idMatcher";
+import { read, type Reading } from "./idText";
+import type { Kind } from "./kinds";
+import { type Held, nextToken } from "./tokens";
+
+/*
+ * Finds what a model must not see in a text, and says what each value is. Two
+ * lists do the work, and a family of kinds adds one function to each:
+ *
+ * - a finder judges a value nobody has seen yet, by its form and its labels;
+ * - a sweeper finds the values the filing already holds, with little judgment.
+ *
+ * Both read the same `Reading`: the text made plain, tokens blanked, with the
+ * label text (`context`) in front of it. Pure: the vault (db/idVault.ts) turns
+ * each match into a token, keyed by the value exactly as it was written.
+ */
+
+/* Spans of `reading.src`, none of them before `reading.from`. `context` is the label text alone. */
+export type Finder = (reading: Reading, context: string) => Found[];
+export type Sweeper = (reading: Reading, known: ReadonlyArray<KnownId>, context: string) => Span[];
+
+const FINDERS: Finder[] = [findNumbers];
+const SWEEPERS: Sweeper[] = [knownNumbers];
+
+export interface IdMatch {
+  kind: Kind;
+  start: number;
+  end: number;
+  /* The value exactly as written, separators and all. */
+  value: string;
+  /*
+   * Whether the kind was said or assumed. Said: a kind word next to the number,
+   * the question a bare reply answers, a written form (3-2-4, 2-7), an ID field.
+   * Assumed: nine bare digits taken for an SSN, or for a routing number by
+   * their checksum. An assumed kind must not keep the number out of a field
+   * its digits fit (the vault decides that).
+   */
+  explicit: boolean;
+  /*
+   * A second kind it was called: an account number written like an SSN is both,
+   * so that neither field refuses it.
+   */
+  also?: Kind;
+}
+
+const freshIn = (reading: Reading, context: string) =>
+  FINDERS.flatMap((find) => find(reading, context));
+const knownIn = (reading: Reading, known: ReadonlyArray<KnownId>, context: string) =>
+  known.length > 0 ? SWEEPERS.flatMap((sweep) => sweep(reading, known, context)) : [];
+
+/* Fresh matches and known spans as one list in text order; overlapping ones become one span. */
+function merged(text: string, reading: Reading, fresh: Found[], known: Span[]): IdMatch[] {
+  const all = [
+    ...known.map((span) => ({ ...span, explicit: false, also: undefined, known: true })),
+    ...fresh.map((id) => ({ ...id, known: false })),
+  ].sort((left, right) => left.start - right.start || right.end - left.end);
+  const groups: Array<Found & { known: boolean }> = [];
+  for (const item of all) {
+    const last = groups.at(-1);
+    if (!last || item.start >= last.end) {
+      groups.push({ ...item });
+      continue;
+    }
+    const inside = item.end <= last.end && item.end - item.start < last.end - last.start;
+    last.end = Math.max(last.end, item.end);
+    /*
+     * A kind that was said beats the kind the vault kept; that one beats a guess.
+     * What a said value holds inside it is a part of it, whatever that part is.
+     */
+    if (item.explicit ? !(inside && last.explicit) : item.known && !last.explicit) {
+      last.kind = item.kind;
+    }
+    last.explicit ||= item.explicit;
+    last.also ??= item.also;
+  }
+  return groups.map(({ kind, explicit, also, ...at }) => {
+    const { start, end } = reading.span(at.start, at.end);
+    return { kind, start, end, value: text.slice(start, end), explicit, also };
+  });
+}
+
+/*
+ * The ID numbers in `text`, in order. `context` is label text that stands before
+ * it but is not part of it: the name of the field a value came from ("routing
+ * number"), or the question a bare reply answers ("What are your routing and
+ * account numbers?"), so a number with no label of its own still gets one.
+ */
+export function findIds(text: string, context = ""): IdMatch[] {
+  return findAllIds(text, [], context);
+}
+
+/* The same, plus every value in `known` (the vault's entries) wherever it appears. */
+export function findAllIds(text: string, known: ReadonlyArray<KnownId>, context = ""): IdMatch[] {
+  const reading = read(text, context);
+  return merged(text, reading, freshIn(reading, context), knownIn(reading, known, context));
+}
+
+/* `text` with a token in place of each span. The spans are in order and do not overlap. */
+export function withTokens(
+  text: string,
+  spans: ReadonlyArray<{ start: number; end: number; token: string }>,
+): string {
+  let out = "";
+  let at = 0;
+  for (const { start, end, token } of spans) {
+    out += text.slice(at, start) + token;
+    at = end;
+  }
+  return out + text.slice(at);
+}
+
+export interface Masked {
+  texts: string[];
+  /* Puts this call's tokens back into a later text, such as the answer to these texts. */
+  restore(text: string): string;
+}
+
+/*
+ * Each value in `texts` as a token numbered within this call, the same value the
+ * same number: for text sent to a model that no tool reads back, so no vault is
+ * needed (the Ask path, workflows/askTurn).
+ */
+export function maskIds(texts: string[], contexts: string[] = []): Masked {
+  const readings = texts.map((text, index) => read(text, contexts[index]));
+  const fresh = readings.map((reading, index) => freshIn(reading, contexts[index] ?? ""));
+  const known: KnownId[] = fresh.flatMap((ids, index) =>
+    ids.map(({ kind, ...at }) => {
+      const { start, end } = readings[index].span(at.start, at.end);
+      return { kind, value: texts[index].slice(start, end) };
+    }),
+  );
+  /* A token that someone typed stands for no value here: it stays, and its number is taken. */
+  const held: Held[] = texts.flatMap((text) =>
+    [...text.matchAll(PLACEHOLDER_RE)].map(([token, kind]) => ({
+      kind: kind as Kind,
+      token,
+      value: token,
+    })),
+  );
+  const tokenOf = ({ kind, value }: IdMatch) => {
+    let entry = held.find((each) => each.value === value);
+    if (!entry) {
+      entry = { value, ...nextToken(kind, value, held) };
+      held.push(entry);
+    }
+    return entry.token;
+  };
+  const masked = texts.map((text, index) => {
+    const spans = knownIn(readings[index], known, contexts[index] ?? "");
+    const matches = merged(text, readings[index], fresh[index], spans);
+    return withTokens(
+      text,
+      matches.map((match) => ({ ...match, token: tokenOf(match) })),
+    );
+  });
+  const values = new Map(held.map(({ token, value }) => [token, value]));
+  return {
+    texts: masked,
+    restore: (text) => text.replace(PLACEHOLDER_RE, (token) => values.get(token) ?? token),
+  };
+}

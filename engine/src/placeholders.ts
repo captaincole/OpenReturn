@@ -6,8 +6,9 @@
  * so the engine refuses one in two places: the current rows of a return
  * (assertNoPlaceholders) and a value about to be printed (fillFromCatalog).
  *
- * The refusal is the grammar `[KIND-n]` and nothing wider. An exact token is
- * never real tax data. Anything looser is: a payer named "US Bank 401(k) Plan"
+ * The refusal is the grammar `[KIND-n]` and nothing wider: a kind, a number, and
+ * a letter when the same value was written another way (`[SSN-1]`, `[SSN-1b]`).
+ * An exact token is never real tax data. Anything looser is: a payer named "US Bank 401(k) Plan"
  * gets the key `us-bank-401-k-plan`, and a note may say "see [Box 12]". A token
  * the model copied badly (`ACCT-1`, `[SSN-01]`) is for the caller to refuse, in
  * the fields that hold an ID, where it knows which those are.
@@ -27,7 +28,10 @@ export const PLACEHOLDER_KINDS = [
 export type PlaceholderKind = (typeof PLACEHOLDER_KINDS)[number];
 
 /* Global: use with String.replace or matchAll. */
-export const PLACEHOLDER_RE = new RegExp(`\\[(${PLACEHOLDER_KINDS.join("|")})-([1-9]\\d*)\\]`, "g");
+export const PLACEHOLDER_RE = new RegExp(
+  `\\[(${PLACEHOLDER_KINDS.join("|")})-([1-9]\\d*)([a-z]{0,2})\\]`,
+  "g",
+);
 
 /* A copy without the global flag: `test` on a global regex remembers where it stopped. */
 const ANYWHERE = new RegExp(PLACEHOLDER_RE.source);
@@ -60,8 +64,8 @@ export class PlaceholderError extends Error {
   readonly locations: string[];
   constructor(where: string, locations: string[]) {
     super(
-      `${where}: an ID token (such as [SSN-1]) reached the engine in place of the real number, at ` +
-        `${locations.join(", ")}. Record the fact again with the real number.`,
+      `${where}: an ID token (such as [SSN-1]) reached the engine in place of the real value, at ` +
+        `${locations.join(", ")}. Record the fact again with the real value.`,
     );
     this.name = "PlaceholderError";
     this.locations = locations;

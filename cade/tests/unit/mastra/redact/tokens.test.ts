@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import type { Kind } from "../../../../src/mastra/redact/kinds";
+import { type Held, nextToken } from "../../../../src/mastra/redact/tokens";
+
+/* How a new value is named among the ones a filing holds. */
+
+const hold = (...values: Array<[Kind, string]>) =>
+  values.reduce<Held[]>(
+    (held, [kind, value]) => [...held, { value, ...nextToken(kind, value, held) }],
+    [],
+  );
+const tokens = (...values: Array<[Kind, string]>) => hold(...values).map(({ token }) => token);
+
+describe("nextToken", () => {
+  it("numbers the values of each kind from 1", () => {
+    expect(tokens(["SSN", "666-12-3456"], ["RTN", "011000015"], ["SSN", "666-65-4321"])).toEqual([
+      "[SSN-1]",
+      "[RTN-1]",
+      "[SSN-2]",
+    ]);
+  });
+
+  it("gives another spelling of a value its number and the next letter", () => {
+    expect(
+      tokens(
+        ["EIN", "12-3456789"],
+        ["EIN", "123456789"],
+        ["EIN", "98-7654321"],
+        ["EIN", "12 3456789"],
+      ),
+    ).toEqual(["[EIN-1]", "[EIN-1b]", "[EIN-2]", "[EIN-1c]"]);
+    expect(tokens(["ACCT", "A12/47"], ["ACCT", "a12-47"], ["ACCT", "A12/47-01"])).toEqual([
+      "[ACCT-1]",
+      "[ACCT-1b]",
+      "[ACCT-2]",
+    ]);
+  });
+
+  it("goes on after z", () => {
+    const spelled = Array.from({ length: 30 }, (_, index) => `12-3456789${" ".repeat(index)}`);
+    const names = tokens(...spelled.map((value): [Kind, string] => ["EIN", `x${value}`]));
+    expect(new Set(names).size).toBe(30);
+    expect(
+      tokens(
+        ...spelled.map((value): [Kind, string] => ["ACCT", `4455${"-".repeat(value.length)}66`]),
+      ).slice(24, 28),
+    ).toEqual(["[ACCT-1y]", "[ACCT-1z]", "[ACCT-1ba]", "[ACCT-1bb]"]);
+  });
+
+  it("joins a taxpayer ID to the SSN or EIN it is, and keeps an account apart", () => {
+    expect(
+      tokens(
+        ["SSN", "666-12-3456"],
+        ["TIN", "666123456"],
+        ["ACCT", "666123456"],
+        ["EIN", "66-6123456"],
+      ),
+    ).toEqual(["[SSN-1]", "[SSN-1b]", "[ACCT-1]", "[EIN-1]"]);
+  });
+
+  it("joins a masked SSN to the one full number it can be", () => {
+    expect(tokens(["SSN", "XXX-XX-3826"], ["ITIN", "912-70-3826"], ["SSN", "***-**-3826"])).toEqual(
+      ["[SSN-1]", "[SSN-1b]", "[SSN-1c]"],
+    );
+    /* Two people whose numbers end alike: the masked one could be either, so it is neither. */
+    expect(tokens(["SSN", "666-47-3826"], ["SSN", "666-22-3826"], ["SSN", "XXX-XX-3826"])).toEqual([
+      "[SSN-1]",
+      "[SSN-2]",
+      "[SSN-3]",
+    ]);
+  });
+});

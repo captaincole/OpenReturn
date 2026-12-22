@@ -16,7 +16,7 @@ import {
 } from "../../db/askThreads";
 import { mapStrings } from "../../db/idVault";
 import { redactIds } from "../../models";
-import { maskIds } from "../../redact/idMatcher";
+import { maskIds } from "../../redact/find";
 
 /* load → answer. A throw ends the run; onError marks the turn failed so the page never waits. */
 

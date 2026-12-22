@@ -101,8 +101,8 @@ describe("a number typed without a clear label still reaches its field", () => {
     });
     await turn("My checking account is 322271627.");
     expect(results[0]).toContain(
-      "This number was given as an account number, so it can't go in routingNumber. " +
-        "Ask the taxpayer to confirm what the number is.",
+      "This value was given as an account number, so it can't go in routingNumber. " +
+        "Ask the taxpayer to confirm what it is.",
     );
     expect(await listFacts(scope)).toEqual([]);
     await turn("Sorry, 322271627 is the routing number. The account number is 4455667788.");

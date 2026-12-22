@@ -77,7 +77,7 @@ describe("withIdTokens", () => {
     process.env.REDACT_IDS = "1";
     await expect(run(withIdTokens(recordSsn), { ssn: "[SSN-77]" })).rejects.toThrow(
       "Unknown ID token [SSN-77]. Pass a token exactly as it appeared in the conversation. " +
-        "Never make one up. If the number is new, ask the taxpayer to confirm it.",
+        "Never make one up. If the value is new, ask the taxpayer to confirm it.",
     );
     expect(seen).toEqual([]);
   });
@@ -88,7 +88,7 @@ describe("withIdTokens", () => {
       process.env.REDACT_IDS = flag;
       const token = await vault.tokenFor(scope, "RTN", "011000015");
       await expect(run(withIdTokens(recordSsn), { ssn: token })).rejects.toThrow(
-        "This number was given as a routing number, so it can't go in ssn. Ask the taxpayer to confirm what the number is.",
+        "This value was given as a routing number, so it can't go in ssn. Ask the taxpayer to confirm what it is.",
       );
       expect(seen).toEqual([]);
     },

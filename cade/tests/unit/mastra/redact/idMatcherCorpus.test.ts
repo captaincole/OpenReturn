@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { maskIds } from "../../../../src/mastra/redact/idMatcher";
+import { maskIds } from "../../../../src/mastra/redact/find";
 import pages from "../../../fixtures/halvorsen_ng_2024/pages.json";
 import rubric from "../../../fixtures/halvorsen_ng_2024/rubric.json";
 import traps from "../../../fixtures/halvorsen_ng_2024/traps.json";

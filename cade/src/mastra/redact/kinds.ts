@@ -1,0 +1,128 @@
+import type { PlaceholderKind } from "@openreturn/engine";
+import { ID_LABELS } from "./idLabels";
+import { abaChecksumValid, compact, plainNumber } from "./idText";
+
+/*
+ * What a kind of value is, one row each: how a refusal names it, which fields
+ * hold one, what form it has, and when two spellings are the same value. The
+ * rules that find a value stand elsewhere (find.ts lists them); this table is
+ * what everything else asks about a kind.
+ * A new kind is a word in the engine's PLACEHOLDER_KINDS and a row here.
+ */
+
+export type Kind = PlaceholderKind;
+
+/*
+ * What the kinds of a family have in common, which is how a known one is found
+ * again (find.ts, SWEEPERS) and what its field takes back (idResolve.ts):
+ *
+ * - a number, and a contact (a phone, an email, a date): the one value of its
+ *   field, which takes no other kind;
+ * - a word (of a name, a street, a city): its field may hold several, with other
+ *   text between them, and anywhere else it may be an ordinary word.
+ */
+export type Family = "number" | "contact" | "word";
+
+export interface KindRow {
+  family: Family;
+  /* As a refusal calls it: "was given as an SSN". */
+  name: string;
+  /* The names of the fields that hold one, as label text: "employee ssn" (idFields.ts, labelFromKey). */
+  field: RegExp;
+  /* Whether a value could be one by its form alone, when nobody said what it is. */
+  fits(value: string): boolean;
+  /*
+   * Whether two values are one, written in two ways. They share a number and
+   * differ by a letter, [SSN-1] and [SSN-1b]: each still restores as it was
+   * written, and the model sees that both forms name the same person.
+   */
+  same(left: string, right: string): boolean;
+  /* What a field of this kind gets, when it takes one form only and a document may use another. */
+  inField?(value: string): string;
+}
+
+/* Nine digits, with or without separators between them. */
+const NINE = /^\d(?:(?:\s*[-./_]\s*|\s+)?\d){8}$/;
+const nineDigits = (value: string) => NINE.test(plainNumber(value));
+
+/*
+ * An SSN of which a form prints only the last four digits ("XXX-XX-3826"). It
+ * names the same person as the full number, but it is no number to file with.
+ */
+export const isMasked = (value: string) => /^[*x]{3}[- ]?[*x]{2}[- ]?\d{4}$/i.test(value);
+
+/* A masked number is the full one that ends in the same four digits. */
+function sameTaxId(left: string, right: string): boolean {
+  if (isMasked(left) || isMasked(right)) return left.slice(-4) === right.slice(-4);
+  return compact(left) === compact(right);
+}
+const sameNumber = (left: string, right: string) => compact(left) === compact(right);
+
+const field = (words: string) => new RegExp(`(?:^| )(?:${words})$`);
+const taxId = (name: string, words: string): KindRow => ({
+  family: "number",
+  name,
+  field: field(words),
+  fits: nineDigits,
+  same: sameTaxId,
+});
+
+/*
+ * An account field must say "number" (accountNumber, acct): a field named just
+ * "account" or "timberAccount" holds a name or an amount as often as a number,
+ * and is read as ordinary text.
+ */
+export const KINDS: Record<Kind, KindRow> = {
+  SSN: taxId("an SSN", "(?:ssn|social security)(?: number)?"),
+  ITIN: taxId("an ITIN", "itin"),
+  ATIN: taxId("an ATIN", "atin"),
+  EIN: taxId("an EIN", "ein|fein|employer id"),
+  TIN: taxId(
+    "a taxpayer ID number",
+    "tin|ptin|tax id|id number|identifying number|identification number",
+  ),
+  RTN: {
+    family: "number",
+    name: "a routing number",
+    field: field("(?:rtn|aba|routing)(?: number| no| num)?"),
+    fits: (value) => nineDigits(value) && abaChecksumValid(plainNumber(value).replace(/\D/g, "")),
+    same: sameNumber,
+    /* The return needs exactly nine digits. */
+    inField: (value) => value.replace(/\D/g, ""),
+  },
+  ACCT: {
+    family: "number",
+    name: "an account number",
+    field: field("(?:account|acct)(?: number| no| num)|acct"),
+    /* 4 to 22 characters with a digit. */
+    fits: (value) => {
+      const plain = plainNumber(value);
+      return plain.length >= 4 && plain.length <= 22 && /\d/.test(plain);
+    },
+    same: sameNumber,
+  },
+  ID: {
+    family: "number",
+    name: "an identifier such as a control or policy number",
+    field: field(
+      `(?:${ID_LABELS.numbered.join("|")}) (?:number|no|num|id)|${ID_LABELS.alone.join("|")}`,
+    ),
+    fits: () => true,
+    same: sameNumber,
+  },
+};
+
+/* The ID a field holds, by its name as label text. */
+export const fieldKind = (label: string): Kind | undefined =>
+  (Object.keys(KINDS) as Kind[]).find((kind) => KINDS[kind].field.test(label));
+
+/*
+ * Kinds one value can have at the same time. A TIN names a person or a business;
+ * a person's is an SSN, an ITIN or an ATIN.
+ */
+const ALIKE: Kind[][] = [
+  ["TIN", "SSN", "ITIN", "ATIN"],
+  ["TIN", "EIN"],
+];
+export const alike = (left: Kind, right: Kind) =>
+  left === right || ALIKE.some((group) => group.includes(left) && group.includes(right));

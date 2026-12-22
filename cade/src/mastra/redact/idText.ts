@@ -16,10 +16,10 @@ import { PLACEHOLDER_KINDS } from "@openreturn/engine";
  */
 export const TOKEN_CHAR = "\uE000";
 const KINDS = PLACEHOLDER_KINDS.join("|");
-const TOKEN = new RegExp(`\\[(?:${KINDS})-[1-9]\\d{0,3}\\]`, "gi");
+const TOKEN = new RegExp(`\\[(?:${KINDS})-[1-9]\\d{0,3}[a-z]{0,2}\\]`, "gi");
 const RUN = new RegExp(`\\d+|${TOKEN_CHAR}+`, "g");
 /* A token's name without its brackets, as a model may copy it: "ACCT-1", "ssn 2". */
-export const TOKEN_NAME = new RegExp(`^(?:${KINDS}|bank)[-_ ]?\\d{1,3}$`, "i");
+export const TOKEN_NAME = new RegExp(`^(?:${KINDS}|bank)[-_ ]?\\d{1,3}[a-z]?$`, "i");
 
 /*
  * Dash, space and digit look-alikes as ASCII, one character for one, so offsets
@@ -42,6 +42,10 @@ export const plainNumber = (value: string) =>
   plainText(value)
     .replace(/[\u2014\u2015]/g, "-")
     .replace(new RegExp(ZERO_WIDTH, "g"), "");
+/* The same for comparing: one space for many, small letters; and with no separators at all. */
+export const spelling = (value: string) => plainNumber(value).replace(/\s+/g, " ").toLowerCase();
+/* Account letters matter. A numeric suffix alone is a different account. */
+export const compact = (value: string) => spelling(value).replace(/[-./_ ]/g, "");
 
 /*
  * What joins a run of digits to the run before it: nothing ("" starts a chain),

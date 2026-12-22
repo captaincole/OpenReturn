@@ -24,6 +24,12 @@ describe("the token grammar", () => {
     expect(`a [${kind}-3] b`.match(PLACEHOLDER_RE)).toEqual([`[${kind}-3]`]);
   });
 
+  it("a letter after the number is the same value in another spelling", () => {
+    expect("[SSN-1b] and [NOTE-1b]".match(PLACEHOLDER_RE)).toEqual(["[SSN-1b]"]);
+    expect(containsPlaceholder("[SSN-1B]")).toBe(false);
+    expect(containsPlaceholder("[SSN-1abc]")).toBe(false);
+  });
+
   it("finds every token with the global regex, and none in a value that is not text", () => {
     expect([..."a [SSN-1] b [ACCT-3]".matchAll(PLACEHOLDER_RE)].map((match) => match[0])).toEqual([
       "[SSN-1]",

@@ -257,7 +257,7 @@ describe("fact keys that hold a TIN come back unchanged", () => {
     expect(await tokenizeText(keyed, "The payer's EIN is 12-3456701")).toMatch(/\[EIN-\d+\]$/);
     const output = { factKey: "self_employment.nec.tin-123456701.form-1" };
     const shown = await tokenizeDeep(keyed, output);
-    expect(shown.factKey).toMatch(/^self_employment\.nec\.tin-\[(EIN|TIN)-\d+\]\.form-1$/);
+    expect(shown.factKey).toMatch(/^self_employment\.nec\.tin-\[EIN-\d+b\]\.form-1$/);
     expect(await resolve(keyed, shown)).toEqual(output);
   });
 });
@@ -270,7 +270,7 @@ describe("known numbers are matched without a label", () => {
 
   it("for an SSN written with other separators", async () => {
     await tokenizeText(known, "my SSN is 666-12-3456");
-    expect(await tokenizeText(known, "re: 666\u201312\u20133456")).toMatch(/^re: \[SSN-\d+\]$/);
+    expect(await tokenizeText(known, "re: 666\u201312\u20133456")).toBe("re: [SSN-1b]");
   });
 
   it("for an account number of six digits or more, not a short one", async () => {
@@ -280,6 +280,46 @@ describe("known numbers are matched without a label", () => {
     expect(await tokenizeText(known, "box 1 shows 4455 and 2500000")).toBe(
       "box 1 shows 4455 and 2500000",
     );
+  });
+});
+
+describe("one value written in several ways", () => {
+  it("keeps its number, takes a letter, and restores each way as written", async () => {
+    const mine = await newFiling();
+    const forms = "SSN 666 47 3826, SSN 666-47-3826, spouse 666-22-9518, again 666473826";
+    const shown = await tokenizeText(mine, forms);
+    expect(shown).toBe("SSN [SSN-1], SSN [SSN-1b], spouse [SSN-2], again [SSN-1c]");
+    expect(await resolve(mine, shown)).toBe(forms);
+  });
+
+  it("gives calls at the same moment one token for each value", async () => {
+    const mine = await newFiling();
+    const values = ["666-47-3826", "666 47 3826", "666-22-9518", "666-47-3826", "666-33-1111"];
+    const tokens = await Promise.all(values.map((value) => vault.tokenFor(mine, "SSN", value)));
+    expect(tokens[3]).toBe(tokens[0]);
+    expect(new Set(tokens).size).toBe(4);
+    expect(await resolve(mine, tokens)).toEqual(values);
+    const held = await vault.allValues(mine);
+    expect(held.map(({ token }) => token).sort()).toEqual([...new Set(tokens)].sort());
+  });
+
+  it("ties a masked SSN to the full one, and refuses it in a field that files it", async () => {
+    const mine = await newFiling();
+    expect(await tokenizeText(mine, "RECIPIENT'S TIN: XXX-XX-3826")).toBe(
+      "RECIPIENT'S TIN: [SSN-1]",
+    );
+    await expect(resolve(mine, { employee: { ssn: "[SSN-1]" } })).rejects.toThrow(
+      "The document shows only the last four digits of this number, so it can't go in ssn. " +
+        "Leave the field out if the tool allows it, or ask the taxpayer for the full number.",
+    );
+    expect(await tokenizeText(mine, "SSN 666-47-3826")).toBe("SSN [SSN-1b]");
+    await expect(resolve(mine, { recipientTin: "[SSN-1]" })).rejects.toThrow(
+      "so it can't go in recipientTin. [SSN-1b] is the full number.",
+    );
+    expect(await resolve(mine, { ssn: "[SSN-1b]", note: "form shows [SSN-1]" })).toEqual({
+      ssn: "666-47-3826",
+      note: "form shows XXX-XX-3826",
+    });
   });
 });
 
@@ -309,7 +349,7 @@ describe("resolving a token into a structured field", () => {
     { decisionKey: "decisions.tax_id", decision: "[RTN-1]" },
   ])("rejects incompatible tokens in %j", async (input) => {
     await expect(resolve(scope, input)).rejects.toThrow(
-      /^This number was given as an? [A-Za-z ]+, so it can't go in [\w.]+\. Ask the taxpayer/,
+      /^This value was given as an? [A-Za-z ]+, so it can't go in [\w.]+\. Ask the taxpayer/,
     );
   });
 

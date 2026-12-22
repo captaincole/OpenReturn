@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { findIds } from "../../../../src/mastra/redact/idMatcher";
+import { findIds } from "../../../../src/mastra/redact/find";
 
 /*
  * An amount, a count, a year, a ZIP or a word must reach the model as typed,

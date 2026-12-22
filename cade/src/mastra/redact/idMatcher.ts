@@ -1,4 +1,3 @@
-import { PLACEHOLDER_RE, type PlaceholderKind } from "@openreturn/engine";
 import {
   type Account,
   accountAfterRouting,
@@ -29,20 +28,17 @@ import {
   taxNamedAfter,
 } from "./idEvidence";
 import { type Found, structuredIds } from "./idFields";
-import { compact, type KnownId, knownSpans, type Span } from "./idKnown";
 import {
   abaChecksumValid,
   Claims,
   filenameAt,
   type Gap,
-  read,
   type Reading,
   ssaShapeValid,
   ssnFamilyKind,
   writtenAsAmount,
 } from "./idText";
-export { isIdField, labelFromKey } from "./idFields";
-export { findKnownValues } from "./idKnown";
+import type { Kind } from "./kinds";
 
 /*
  * Finds ID numbers in text: SSNs, ITINs, ATINs, EINs, other TINs, bank routing
@@ -71,29 +67,6 @@ export { findKnownValues } from "./idKnown";
  * text is a number that is dealt with (idText.ts), so tokenizing a text again
  * changes nothing: every request runs over the tokens of the ones before it.
  */
-
-export type IdKind = PlaceholderKind;
-
-export interface IdMatch {
-  kind: IdKind;
-  start: number;
-  end: number;
-  /* The number exactly as written, separators and all. */
-  value: string;
-  /*
-   * Whether the kind was said or assumed. Said: a kind word next to the number,
-   * the question a bare reply answers, a written form (3-2-4, 2-7), an ID field.
-   * Assumed: nine bare digits taken for an SSN, or for a routing number by
-   * their checksum. An assumed kind must not keep the number out of a field
-   * its digits fit (the vault decides that).
-   */
-  explicit: boolean;
-  /*
-   * A second kind it was called: an account number written like an SSN is both,
-   * so that neither field refuses it.
-   */
-  also?: IdKind;
-}
 
 type Shape = "ssn" | "ein" | "nine" | "loose";
 
@@ -159,8 +132,8 @@ interface Scene {
   mayRoute: boolean;
 }
 
-type Id = Pick<IdMatch, "kind" | "explicit" | "also">;
-const said = (kind: IdKind, also?: IdKind): Id => ({
+type Id = Pick<Found, "kind" | "explicit" | "also">;
+const said = (kind: Kind, also?: Kind): Id => ({
   kind,
   explicit: true,
   ...(also && also !== kind ? { also } : {}),
@@ -299,8 +272,12 @@ function classify(candidate: Candidate, scene: Scene): Id | undefined {
 /* "-01", "-A". A longer rest is a number of its own: "021000021-4455667788". */
 const SUFFIX = 4;
 
+/* Full-width digits count: a reading has made them plain. */
+const hasDigit = ({ src, from }: Reading) => /\d/.test(src.slice(from));
+
 /* The IDs in a reading that the vault does not need to know already, in no particular order. */
-function freshIds(reading: Reading, context: string): Found[] {
+export function findNumbers(reading: Reading, context: string): Found[] {
+  if (!hasDigit(reading)) return [];
   const { src, from } = reading;
   const claims = new Claims(src.length);
   const found = structuredIds(reading, context, claims);
@@ -344,105 +321,4 @@ function freshIds(reading: Reading, context: string): Found[] {
   for (const last of held ? [] : [...replies, ...accounts])
     if (last.unsure) add(said("ACCT"), last);
   return found;
-}
-
-/* Full-width digits count: they are made plain before matching. */
-const hasDigit = (text: string) => /[\d\uFF10-\uFF19]/.test(text);
-
-/* Fresh matches and known spans as one list in text order; overlapping ones become one span. */
-function merged(text: string, reading: Reading, fresh: Found[], known: Span[]): IdMatch[] {
-  const all = [
-    ...known.map((span) => ({ ...span, explicit: false, also: undefined, known: true })),
-    ...fresh.map((id) => ({ ...id, known: false })),
-  ].sort((left, right) => left.start - right.start || right.end - left.end);
-  const groups: Array<Found & { known: boolean }> = [];
-  for (const item of all) {
-    const last = groups.at(-1);
-    if (!last || item.start >= last.end) {
-      groups.push({ ...item });
-      continue;
-    }
-    last.end = Math.max(last.end, item.end);
-    /* A kind that was said beats the kind the vault kept; that one beats a guess. */
-    if (item.explicit || (item.known && !last.explicit)) last.kind = item.kind;
-    last.explicit ||= item.explicit;
-    last.also ??= item.also;
-  }
-  return groups.map(({ kind, explicit, also, ...at }) => {
-    const { start, end } = reading.span(at.start, at.end);
-    return { kind, start, end, value: text.slice(start, end), explicit, also };
-  });
-}
-
-/*
- * The ID numbers in `text`, in order. `context` is label text that stands before
- * it but is not part of it: the name of the field a value came from ("routing
- * number"), or the question a bare reply answers ("What are your routing and
- * account numbers?"), so a number with no label of its own still gets one.
- */
-export function findIds(text: string, context = ""): IdMatch[] {
-  return findAllIds(text, [], context);
-}
-
-/* The same, plus every number in `known` (the vault's entries) wherever it appears. */
-export function findAllIds(text: string, known: ReadonlyArray<KnownId>, context = ""): IdMatch[] {
-  if (!hasDigit(text)) return [];
-  const reading = read(text, context);
-  const spans = known.length > 0 ? knownSpans(reading, known, context) : [];
-  return merged(text, reading, freshIds(reading, context), spans);
-}
-
-export interface Masked {
-  texts: string[];
-  /* Puts this call's tokens back into a later text, such as the answer to these texts. */
-  restore(text: string): string;
-}
-
-/*
- * Each ID number in `texts` as a token numbered within this call, the same number
- * the same token: for text sent to a model that no tool reads back, so no vault
- * is needed (the Ask path, workflows/askTurn).
- */
-export function maskIds(texts: string[], contexts: string[] = []): Masked {
-  const readings = texts.map((text, index) => read(text, contexts[index]));
-  const fresh = readings.map((reading, index) =>
-    hasDigit(texts[index]) ? freshIds(reading, contexts[index] ?? "") : [],
-  );
-  const known: KnownId[] = fresh.flatMap((ids, index) =>
-    ids.map((id) => {
-      const { start, end } = readings[index].span(id.start, id.end);
-      return { kind: id.kind, value: texts[index].slice(start, end) };
-    }),
-  );
-  const tokens = new Map<string, string>();
-  const values = new Map<string, string>();
-  const counts = new Map<IdKind, number>();
-  const tokenOf = (match: IdMatch) => {
-    const key = compact(match.value);
-    let token = tokens.get(key);
-    if (!token) {
-      /* Not a token the texts already hold: someone typed it, and it stands for no number here. */
-      let count = counts.get(match.kind) ?? 0;
-      do token = `[${match.kind}-${(count += 1)}]`;
-      while (texts.some((text) => text.includes(`[${match.kind}-${count}]`)));
-      counts.set(match.kind, count);
-      tokens.set(key, token);
-      values.set(token, match.value);
-    }
-    return token;
-  };
-  const masked = texts.map((text, index) => {
-    const spans = knownSpans(readings[index], known, contexts[index]);
-    let out = "";
-    let at = 0;
-    for (const match of merged(text, readings[index], fresh[index], spans)) {
-      out += text.slice(at, match.start) + tokenOf(match);
-      at = match.end;
-    }
-    return out + text.slice(at);
-  });
-  return {
-    texts: masked,
-    restore: (text) => text.replace(PLACEHOLDER_RE, (token) => values.get(token) ?? token),
-  };
 }

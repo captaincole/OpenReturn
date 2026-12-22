@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/idMatcher";
+import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
 
 /*
  * Tax IDs that once reached the model: next to a comma, after a word that is
@@ -255,7 +255,7 @@ describe("a masked SSN", () => {
   it.each([
     ["RECIPIENT'S TIN\nXXX-XX-3826", "RECIPIENT'S TIN\n[SSN-1]"],
     ["Tax ID (last 4 only): ***-**-3826", "Tax ID (last 4 only): [SSN-1]"],
-    ["TIN: xxx-xx-3826 SSN: 666-47-3826", "TIN: [SSN-1] SSN: [SSN-2]"],
+    ["TIN: xxx-xx-3826 SSN: 666-47-3826", "TIN: [SSN-1] SSN: [SSN-1b]"],
   ])("%j is one token", (text, masked) => {
     expect(mask(text)).toBe(masked);
   });

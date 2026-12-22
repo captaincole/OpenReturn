@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/idMatcher";
+import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
 import { plainText } from "../../../../src/mastra/redact/idText";
 
 /*
@@ -113,9 +113,9 @@ describe("offsets and replacement", () => {
       "4455667788-01",
     ]);
   });
-  it("maskIds gives one number one token across the Ask history", () => {
+  it("maskIds gives one number one token number across the Ask history", () => {
     expect(maskIds(["My SSN is 666-12-3456.", "See 666123456.", "and 666 12 3456?"]).texts).toEqual(
-      ["My SSN is [SSN-1].", "See [SSN-1].", "and [SSN-1]?"],
+      ["My SSN is [SSN-1].", "See [SSN-1b].", "and [SSN-1c]?"],
     );
   });
 });

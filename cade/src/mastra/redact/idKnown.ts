@@ -1,8 +1,8 @@
 import { amountByWords, SURE_ACCOUNT_DIGITS } from "./idAccounts";
 import { otherFieldBefore } from "./idEvidence";
 import { isNarrative } from "./idFields";
-import type { IdKind, IdMatch } from "./idMatcher";
-import { plainNumber, read, type Reading, writtenAsAmount } from "./idText";
+import { compact, read, type Reading, spelling, writtenAsAmount } from "./idText";
+import { type Kind, KINDS } from "./kinds";
 
 /*
  * Numbers the filing already holds. Finding a NEW number takes judgment; a
@@ -26,26 +26,26 @@ import { plainNumber, read, type Reading, writtenAsAmount } from "./idText";
  * however many numbers the vault holds.
  */
 
-export type KnownId = Pick<IdMatch, "kind" | "value">;
+export interface KnownId {
+  kind: Kind;
+  value: string;
+}
 
 interface Index {
   count: number;
-  nine: Map<string, IdKind>;
-  long: Map<string, { kind: IdKind; spellings: Set<string> }>;
-  short: Map<string, IdKind>;
+  nine: Map<string, Kind>;
+  long: Map<string, { kind: Kind; spellings: Set<string> }>;
+  short: Map<string, Kind>;
   /* By the value's first run of letters or digits. */
-  words: Map<string, Array<{ kind: IdKind; text: string }>>;
+  words: Map<string, Array<{ kind: Kind; text: string }>>;
 }
-
-const spelling = (value: string) => plainNumber(value).replace(/\s+/g, " ").toLowerCase();
-/* Account letters matter. A numeric suffix alone is a different account. */
-export const compact = (value: string) => spelling(value).replace(/[-./_ ]/g, "");
 
 /* A value as written, and as the ingest tools write it into a fact key ("A12/47" → "a12-47"). */
 const spellings = (value: string) =>
   new Set([spelling(value), spelling(value).replace(/[^a-z0-9]+/g, "-")]);
 
 function add(index: Index, { kind, value }: KnownId): void {
+  if (KINDS[kind].family !== "number") return;
   const key = compact(value);
   if (!/^[a-z0-9]+$/.test(key) || !/\d/.test(key)) return;
   if (!/^\d+$/.test(key)) {
@@ -85,7 +85,7 @@ function indexOf(known: ReadonlyArray<KnownId>): Index {
 export interface Span {
   start: number;
   end: number;
-  kind: IdKind;
+  kind: Kind;
 }
 
 const isWordChar = (char: string | undefined) => !!char && /[A-Za-z0-9_]/.test(char);
@@ -147,7 +147,11 @@ function wordSpans({ src, from }: Reading, index: Index): Span[] {
   return found;
 }
 
-export function knownSpans(reading: Reading, known: ReadonlyArray<KnownId>, context = ""): Span[] {
+export function knownNumbers(
+  reading: Reading,
+  known: ReadonlyArray<KnownId>,
+  context = "",
+): Span[] {
   const index = indexOf(known);
   const digits = index.nine.size + index.long.size + index.short.size > 0;
   return [
@@ -163,7 +167,7 @@ export function knownSpans(reading: Reading, known: ReadonlyArray<KnownId>, cont
 export function findKnownValues(text: string, known: ReadonlyArray<KnownId>, context = ""): Span[] {
   if (known.length === 0 || !/[\d\uFF10-\uFF19]/.test(text)) return [];
   const reading = read(text);
-  return knownSpans(reading, known, context)
+  return knownNumbers(reading, known, context)
     .map(({ start, end, kind }) => ({ ...reading.span(start, end), kind }))
     .sort((left, right) => left.start - right.start);
 }

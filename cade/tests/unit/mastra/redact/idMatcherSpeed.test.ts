@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/idMatcher";
+import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
 
 /*
  * With attachments withheld, pasting a year of trades is the way to give Cade

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findIds } from "../../../../src/mastra/redact/idMatcher";
+import { findIds } from "../../../../src/mastra/redact/find";
 import { asksForAccount, replyContext } from "../../../../src/mastra/redact/idQuestion";
 
 /* What Cade's last message asks for, which decides how a short reply is read. */

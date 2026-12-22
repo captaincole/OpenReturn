@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findIds } from "../../../../src/mastra/redact/idMatcher";
+import { findIds } from "../../../../src/mastra/redact/find";
 
 /*
  * The 88 detector cases of an earlier redaction tool
