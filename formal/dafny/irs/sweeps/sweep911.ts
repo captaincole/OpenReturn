@@ -7,6 +7,19 @@
  *     it the same way.
  *   - each return with such a person: Schedule 1 lines 8d and 24j, and Form 1040 line 16.
  *
+ * What is not checked:
+ *   - Form 2555 lines 1 to 18: they print the answers. The days and the tests they lead to are checked.
+ *   - Schedule 1 lines 9 and 10, which add line 8d to other income, and line 14, the moving expense
+ *     deduction of § 217, which is an input here.
+ *   - Form 6251 line 7 (§ 911(f)(1)(B)): the engine reports a gap with Form 2555. The sweep fails when a
+ *     return has an amount there. The module's rule is tested here on made amounts only.
+ *
+ * Answers that the sweep does not turn into facts. A person who has one is left out, with the reason:
+ *   - `cubaTravelViolation` with yes: no answer splits the days, the pay or the housing by country.
+ *   - `qualifyingPeriod`: another period than that of line 10 or 16.
+ * With two spouses in one household, 26 CFR 1.911-5(a)(3)(i) has a rule for joint housing that nothing
+ * checks: when the spouse with the shorter period claims, only the expenses of that period count.
+ *
  * Where each `Facts` field comes from:
  *   - Scenario facts: `foreign_earned_income.*`, and for line 16 the filing status decision.
  *   - Lines of a section with its own module: Schedule 1 line 15, half of the self-employment tax
@@ -19,9 +32,6 @@
  *     no waiver (§ 911(d)(4)), no pay for 2024, no housing allowance of the United States, the general
  *     limit of § 911(c)(2)(A) for a place that Notice 2025-16 does not list, and not the limits of
  *     Notice 2026-25.
- *
- * With Form 2555, Form 6251 line 7 (§ 911(f)(1)(B)) is a gap in the engine. The module's rule is tested here
- * on made amounts only.
  *
  * Only two scenarios have a Form 2555. So this script also runs made cases through the engine: each
  * changes the facts of one of the two. Known differences between the engine and the law are listed in
@@ -229,7 +239,10 @@ function testOf(answers: Answers): Dafny {
   }
   if (presence === undefined) throw new Error("the answers name no test");
   const days = (timeOf(presence.through) - timeOf(presence.from)) / DAY_MS + 1;
-  const stays = (presence.stays ?? []).map((each) =>
+  const inOrder = [...(presence.stays ?? [])].sort(
+    (one, two) => timeOf(one.arrived) - timeOf(two.arrived),
+  );
+  const stays = inOrder.map((each) =>
     stay(each.arrived, each.left, each.fullDays, !inUnitedStates(each.country)),
   );
   const whole = period(presence.from, presence.through);
@@ -312,6 +325,7 @@ const PART_IV_TOTALS: ReadonlyArray<[name: string, suffix: string]> = [
   ["25", "1.line.25_excludable_meals_lodging"],
   ["26", "1.line.26_foreign_earned_income"],
 ];
+const LINE_27 = "2.line.27_amount_from_line_26";
 const PART_VI: ReadonlyArray<[name: string, suffix: string]> = [
   ["28", "2.line.28_qualified_housing_expenses"],
   ["29b", "2.line.29b_housing_expenses_limit"],
@@ -375,22 +389,44 @@ function readLines(fields: Fields): { lines: Lines; blank: string[] } {
         return [name, num(fields, field(suffix))];
       }),
     );
-  const partVI = shown(PART_VI[0][1]) ? read(PART_VI) : {};
+  /* A part is there when any of its lines is. */
+  const any = (list: ReadonlyArray<readonly [string, string]>, ...others: string[]): boolean =>
+    [...list.map(([, suffix]) => suffix), ...others].some(shown);
+  const ratio = (stem: string): string[] => [`${stem}_whole`, `${stem}_decimal`];
+  const partVI = any(PART_VI, LINE_34, LINE_36, ...ratio(LINE_35)) ? read(PART_VI) : {};
   /* "If the result is zero or less, don't complete the rest of this part": then line 36 is 0. */
   if ("33" in partVI) Object.assign(partVI, { 36: num(fields, field(LINE_36)) });
   if (partVI["33"] > 0 && !shown(LINE_36)) blank.push("36");
   const lines = {
     ...read(PAY_LINES),
     ...read(PART_IV_TOTALS),
+    ...read([["27", LINE_27]]),
     ...partVI,
-    ...(shown(LINE_34)
-      ? { 34: num(fields, field(LINE_34)), ...ratioOf(fields, LINE_35, "35") }
+    ...(any([], LINE_34, ...ratio(LINE_35))
+      ? { ...read([["34", LINE_34]]), ...ratioOf(fields, LINE_35, "35") }
       : {}),
-    ...(shown(PART_VII[0][1]) ? { ...read(PART_VII), ...ratioOf(fields, LINE_39, "39") } : {}),
-    ...(shown(PART_VIII[0][1]) ? read(PART_VIII) : {}),
-    ...(shown(PART_IX[0][1]) ? read(PART_IX) : {}),
+    ...(any(PART_VII, ...ratio(LINE_39))
+      ? { ...read(PART_VII), ...ratioOf(fields, LINE_39, "39") }
+      : {}),
+    ...(any(PART_VIII) ? read(PART_VIII) : {}),
+    ...(any(PART_IX) ? read(PART_IX) : {}),
   };
   return { lines, blank };
+}
+
+const ALL_LINES: ReadonlyArray<readonly [string, string, ...unknown[]]> = [
+  ...PAY_LINES,
+  ...PART_IV_TOTALS,
+  ...[["27", LINE_27] as const, ["34", LINE_34] as const, ["36", LINE_36] as const],
+  ...PART_VI,
+  ...PART_VII,
+  ...PART_VIII,
+  ...PART_IX,
+];
+function suffixOf(name: string): string {
+  const found = ALL_LINES.find(([each]) => each === name);
+  if (found === undefined) throw new Error(`no line ${name}`);
+  return found[1];
 }
 
 const decimalOf = (lines: Lines, name: string): Dafny =>
@@ -409,6 +445,7 @@ function snapshotOf(lines: Lines | undefined): Dafny {
       : law.EmployerLines.create_NoEmployerLines();
   return law.ReturnSnapshot.create_Form2555(
     partIV,
+    ...pick("27"),
     "28" in lines
       ? law.PartVI.create_PartVI(
           ...pick("28", "29b", "30", "31", "32", "33"),
@@ -596,6 +633,9 @@ const tracker = new SweepTracker();
 const leftOut: string[] = [];
 const counts = { scenarios: 0, noFact: 0, forms: 0, noForm: 0, returns: 0, taxes: 0 };
 const passing = new Map<string, Person>();
+const romanda: { person?: Person } = {};
+/* The fields of each form that was checked. */
+const printed = new Map<string, Fields>();
 
 interface KnownDifference {
   why: string;
@@ -603,17 +643,24 @@ interface KnownDifference {
   lines: Record<string, [law: number, engine: number]>;
 }
 
-const PLACES_OF_THE_SHARE =
-  "911-LINE44-SHARE-PLACES: ($20,000 + $9,185) × 108,940/150,000 is $21,196.07 by 26 CFR 1.911-6(d). The engine first rounds the share to 0.7263 (decision A29)";
+const THREE_PLACES =
+  "911-RATIO-PLACES: 130,000 × 306/365 is $108,986, as in 26 CFR 1.911-3(f), example 2, and on the IRS page on figuring the exclusion. The engine multiplies by 0.838 (decision A28). Line 44 moves with it, and also takes the exact share (911-LINE44-SHARE-PLACES; the engine's is 0.7263, decision A29)";
 
 const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
   "romanda (taxpayer)": {
-    why: PLACES_OF_THE_SHARE,
-    lines: { "2555 line 44": [21_196, 21_197], "2555 line 45": [87_744, 87_743] },
+    why: THREE_PLACES,
+    lines: {
+      "2555 line 40": [108_986, 108_940],
+      "2555 line 42": [108_986, 108_940],
+      "2555 line 43": [108_986, 108_940],
+      "2555 line 44": [21_205, 21_197],
+      "2555 line 45": [87_781, 87_743],
+      "2555 line 47": [41_014, 41_060],
+    },
   },
   "romanda (return)": {
-    why: PLACES_OF_THE_SHARE,
-    lines: { "Schedule 1 line 8d": [87_744, 87_743] },
+    why: "the same: her exclusion is $38 more by the law",
+    lines: { "Schedule 1 line 8d": [87_781, 87_743] },
   },
   "case employee and business (taxpayer)": {
     why: "911-LINE44-HOUSING-SHARE: 26 CFR 1.911-6(a) takes back $40,000 × 130,000/200,000 of the business expenses, the share of line 42. The engine takes the share of line 43 (decision A30), which holds $9,100 of housing that the employer paid for",
@@ -624,7 +671,7 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
     lines: { "Schedule 1 line 8d": [113_100, 111_280] },
   },
   "case housing above income (taxpayer)": {
-    why: "911-LINE36-CAP: housing cost $18,200, pay $5,000, self-employment $5,000. 26 CFR 1.911-4(d)(1) excludes $9,100 as housing; line 36 stops at line 34. No tax of 2025 changes. 911-PART-IX-CONDITIONS: $9,100 goes to 2026, and no line of the engine's form holds it",
+    why: "911-LINE36-CAP: housing cost $18,200, pay $5,000, self-employment $5,000. 26 CFR 1.911-4(d)(1) excludes $9,100 as housing. The engine follows the form: line 36 stops at line 34. No tax of 2025 changes. 911-PART-IX-CONDITIONS: $9,100 goes to 2026, and no line of the engine's form holds it",
     lines: {
       "2555 line 36": [9_100, 5_000],
       "2555 line 41": [900, 5_000],
@@ -633,35 +680,40 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
     },
   },
   "case carryover only (taxpayer)": {
-    why: "911-PART-IX-CONDITIONS: no housing cost amount for 2025, and $2,500 left from 2024. § 911(c)(4)(C) allows the $2,500 up to the limitation of $41,060. The engine leaves out Part IX, as the form says, and the $2,500 is lost. Lines 44 and 45: the places of the share",
-    lines: {
-      "2555 line 44": [21_196, 21_197],
-      "2555 line 45": [87_744, 87_743],
-      "2555 Part IX": [1, 0],
-    },
+    why: "911-PART-IX-CONDITIONS: no housing cost amount for 2025, and $2,500 left from 2024. § 911(c)(4)(C) allows the $2,500 up to the limitation of $30,000. The engine follows the form, which says to leave out Part IX, and the $2,500 is lost",
+    lines: { "2555 Part IX": [1, 0] },
   },
   "case carryover only (return)": {
     why: "the same",
-    lines: { "Schedule 1 line 8d": [87_744, 87_743], "Schedule 1 line 24j": [2_500, 0] },
+    lines: { "Schedule 1 line 24j": [2_500, 0] },
   },
   "case all excluded (taxpayer)": {
-    why: "911-PART-IX-CONDITIONS: all $15,000 of the income is excluded, so $15,257 of housing goes to 2026 (26 CFR 1.911-4(f), example 6). The engine leaves out Part IX, so the next year has no line 46 to start from. No tax of 2025 changes",
+    why: "911-PART-IX-CONDITIONS: all $15,000 of the income is excluded, so $18,200 of housing goes to 2026 (26 CFR 1.911-4(f), example 6). The engine follows the form and leaves out Part IX, so the next year has no line 46 to start from. No tax of 2025 changes",
     lines: { "2555 Part IX": [1, 0] },
   },
-  "case residence before the tax home (taxpayer)": {
-    why: "911-TAX-HOME-DURING-RESIDENCE (OPEN, for a tax professional): a residence since November 15, 2023, and a tax home abroad since February 1, 2024. Both tests are met through all of 2025. The engine files no form, because the tax home does not go back to the first day of the residence",
-    lines: { "Form 2555": [1, 0] },
+  "case ratio of line 36 (taxpayer)": {
+    why: "911-RATIO-PLACES: two thirds of $18,200 is $12,133 (26 CFR 1.911-4(d)(3)). The engine multiplies by 0.667",
+    lines: {
+      "2555 line 36": [12_133, 12_139],
+      "2555 line 41": [137_867, 137_861],
+      "2555 line 43": [142_133, 142_139],
+      "2555 line 45": [142_133, 142_139],
+      "2555 line 46": [6_067, 6_061],
+      "2555 line 47": [7_867, 7_861],
+      "2555 line 48": [6_067, 6_061],
+      "2555 line 50": [6_067, 6_061],
+    },
   },
-  "case residence before the tax home (return)": {
-    why: "the same",
-    lines: { "Schedule 1 line 8d": [148_200, 0] },
+  "case ratio of line 36 (return)": {
+    why: "the same $6, from the exclusion to the deduction",
+    lines: { "Schedule 1 line 8d": [142_133, 142_139], "Schedule 1 line 24j": [6_067, 6_061] },
   },
   "case residence since June (taxpayer)": {
-    why: "§ 911(d)(1)(A): a residence since June 1, 2025 includes an entire taxable year only when 2026 is over. The engine takes a residence that goes on as one that includes an entire year, and asks for no date (dates.ts coversWholeYear). On a return filed by its due date there is no exclusion yet",
+    why: "§ 911(d)(1)(A): a residence since June 1, 2025 includes an entire taxable year only when 2026 is over. The engine takes a residence that goes on as one that includes an entire year, and asks for no date (dates.ts coversWholeYear). This is an error on a return filed before 2027. The person can wait with Form 2350, or claim on an amended return; then the engine's form is right, but for the three places of line 39",
     lines: { "Form 2555": [0, 1] },
   },
   "case residence since June (return)": {
-    why: "the same",
+    why: "the same: an error only on a return filed before the residence covers an entire taxable year",
     lines: { "Schedule 1 line 8d": [0, 86_850] },
   },
   "case revoked, with a housing deduction (taxpayer)": {
@@ -673,15 +725,19 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
     lines: { "Schedule 1 line 24j": [17_757, 0] },
   },
   "case 329 full days (taxpayer)": {
-    why: "26 CFR 1.911-2(d)(2): 110 full days, and 219 of the second stay's 393 are in the period: 329. The engine cuts the second stay to 220, with the day of arrival, and finds 330 (dates.ts fullDaysAbroadWithTaxHome). It needs a stay that ends after the period and is stated in full",
+    why: "26 CFR 1.911-2(d)(2): 110 full days, and 219 of the second stay's 393 are in the period: 329. The engine counts every full day that is stated for a stay when the tax home is abroad throughout it, also days after the period: 110 + 393 = 503 (dates.ts fullDaysAbroadWithTaxHome)",
     lines: { "Form 2555": [0, 1] },
   },
   "case 329 full days (return)": {
     why: "the same",
     lines: { "Schedule 1 line 8d": [0, 87_743], "Schedule 1 line 24j": [0, 17_757] },
   },
+  "case one stay twice (taxpayer)": {
+    why: "a stay of 180 days is entered twice. A day counts once, so the module takes no such facts (ValidFacts). The engine adds 180 + 180 = 360 and files the form",
+    lines: { "facts that cannot be": [0, 1] },
+  },
   "case rounding of line 36 (taxpayer)": {
-    why: "0.355 of $10,069 is $3,574.495, under 50 cents. The engine rounds to $3,574.50 first and then up (money.ts roundDollars)",
+    why: "$10,069 × 71,000/200,000 is $3,574.495, under 50 cents. The engine rounds to $3,574.50 first and then up (money.ts roundDollars)",
     lines: {
       "2555 line 36": [3_574, 3_575],
       "2555 line 41": [196_426, 196_425],
@@ -698,6 +754,9 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
     lines: { "Schedule 1 line 8d": [133_574, 133_575], "Schedule 1 line 24j": [6_495, 6_494] },
   },
 };
+/* What a return may do and the engine never asks. It is no difference: the engine's return is right. */
+const NEVER_ASKED =
+  "Notice 2026-25, section 4: a person may use the limits for 2026 on housing in 2025, and the default is the limit for 2025. bair's home is in Manchester, which the 2026 table lists under all cities other than some: $44,200. His housing exclusion is $18,200 by the default, as the engine has it, and $18,726 with the choice";
 const met = new Set<string>();
 /* True while the made cases run: what is right there does not count as a passed return. */
 const made = { running: false, passed: 0 };
@@ -778,21 +837,33 @@ function sweepPerson(
   const label = `${scenario.name} (${owner})`;
   const answers = answersOf(scenario, owner);
   if (answers === undefined) throw new Error(`${label}: no answers`);
+  const notRead = answers.cubaTravelViolation
+    ? "time in Cuba against the travel rules: no answer splits the days, the pay or the housing"
+    : answers.qualifyingPeriod && "the answers name another qualifying period";
+  if (notRead) {
+    leftOut.push(`${label}: ${notRead}`);
+    return undefined;
+  }
   const input = factsInput(answers, result);
   if (!checks.ValidFacts(factsOf(input))) {
-    tracker.recordFail(`${label}: the facts are not valid (ValidFacts)`);
+    /* Facts that cannot be: the engine must not file a form on them. */
+    const filed = { clause: "facts that cannot be", law: 0, engine: form === undefined ? 0 : 1 };
+    record(label, [filed]);
     return undefined;
   }
-  const { lines, blank } = readLines(fieldsOf(form));
+  const fields = fieldsOf(form);
+  const { lines, blank } = readLines(fields);
   if (form !== undefined && blank.length > 0) {
-    const gap = engineGap(form);
-    if (gap === undefined) tracker.recordFail(`${label}: blank: ${blank.join(", ")}`);
-    else leftOut.push(`${label}: engine gap: ${gap.slice(0, 160)}`);
+    const gaps = blank.map((name) => engineGap(form, [field(suffixOf(name))]));
+    if (gaps.includes(undefined)) tracker.recordFail(`${label}: blank: ${blank.join(", ")}`);
+    else leftOut.push(`${label}: engine gap: ${gaps[0]?.slice(0, 160)}`);
     return undefined;
   }
+  if (form !== undefined) printed.set(label, fields);
   const person = { input, lines: form === undefined ? undefined : lines };
   if (!made.running) counts[form === undefined ? "noForm" : "forms"] += 1;
   if (person.lines !== undefined) countRules(person.lines);
+  if (scenario.name === "romanda") romanda.person = person;
   if (record(label, checkPerson(input, person.lines))) passing.set(scenario.name, person);
   return person;
 }
@@ -815,6 +886,14 @@ function taxInputOf(scenario: Scenario, result: Evaluated): TaxInput {
   };
 }
 
+const HOUSEHOLDS = {
+  same_household: "OneHousehold",
+  apart_beyond_commuting: "ApartBeyondCommuting",
+  apart_within_commuting: "ApartWithinCommuting",
+};
+const householdOf = (scenario: Scenario): string =>
+  HOUSEHOLDS[answersOf(scenario, "taxpayer")?.housing?.householdWithSpouse ?? "same_household"];
+
 function sweepReturn(scenario: Scenario, result: Evaluated, people: Person[]): void {
   const label = `${scenario.name} (return)`;
   const schedule1 = result.forms.get("schedule-1");
@@ -826,7 +905,12 @@ function sweepReturn(scenario: Scenario, result: Evaluated, people: Person[]): v
   const line8d = line(result, "schedule-1", "0.line.8d");
   const line24j = line(result, "schedule-1", "1.line.24j");
   if (!made.running) counts.returns += 1;
-  record(label, checkReturn(people, line8d, line24j));
+  record(label, checkReturn(people, line8d, line24j, householdOf(scenario)));
+  if (filedOn(result, FORM) && filedOn(result, "form-6251")) {
+    const line7 = fieldsOf(result.forms.get("form-6251"));
+    if (hasField(line7, "form-6251.0.line.7_tax_on_line_6"))
+      tracker.recordFail(`${label}: Form 6251 line 7 has an amount: compare it`);
+  }
 
   const form1040 = result.forms.get("form-1040");
   if (!hasField(fieldsOf(form1040), "form-1040.line.16")) {
@@ -907,6 +991,7 @@ const business = (grossIncome: number, expenses: number): Record<string, unknown
   business: { grossIncome, expenses, capitalMaterial: false },
   allSelfEmploymentOnForm: true,
 });
+const PRIOR = { priorYearHousing: { line46: 12_000, line48: 9_500 } };
 const W2 = makeW2FactKey("brightwater-freight");
 const DIVIDENDS = makeDividendFactKey("harborview-index");
 
@@ -923,18 +1008,34 @@ const MADE_CASES: MadeCase[] = [
   },
   {
     name: "case carryover only",
-    base: "romanda",
-    answers: { housing: { expenses: 10_000 } },
+    base: "bair",
+    answers: {
+      ...{ ...NO_OTHER_PAY, wages: undefined, ...business(160_000, 20_000), ...PRIOR },
+      housing: { expenses: 10_000 },
+    },
   },
   {
     name: "case all excluded",
-    base: "romanda",
-    answers: { ...business(15_000, 2_000), priorYearHousing: undefined },
+    base: "bair",
+    answers: { ...NO_OTHER_PAY, wages: undefined, ...business(15_000, 2_000) },
   },
   {
     name: "case limitation on the carryover",
-    base: "romanda",
-    answers: { ...business(125_000, 2_000) },
+    base: "bair",
+    answers: {
+      ...{ ...NO_OTHER_PAY, wages: undefined, ...business(160_000, 20_000) },
+      priorYearHousing: { line46: 20_000, line48: 0 },
+    },
+  },
+  {
+    name: "case limitation on the deduction",
+    base: "bair",
+    answers: { ...NO_OTHER_PAY, wages: undefined, ...business(140_000, 0) },
+  },
+  {
+    name: "case ratio of line 36",
+    base: "bair",
+    answers: { ...NO_OTHER_PAY, wages: 100_000, ...business(50_000, 0) },
   },
   {
     name: "case residence before the tax home",
@@ -958,7 +1059,10 @@ const MADE_CASES: MadeCase[] = [
   {
     name: "case residence that ended",
     base: "bair",
-    answers: { bonaFideResidence: { ...RESIDENCE, began: "03/01/2023", ended: "09/30/2025" } },
+    answers: {
+      claimsIncomeExclusion: false,
+      bonaFideResidence: { ...RESIDENCE, began: "03/01/2023", ended: "09/30/2025" },
+    },
   },
   {
     name: "case fewer than 330 days",
@@ -1035,6 +1139,7 @@ const MADE_CASES: MadeCase[] = [
     name: "case leap day",
     base: "romanda",
     answers: {
+      claimsIncomeExclusion: false,
       taxHomes: [{ location: "Faro, Portugal", established: "02/01/2024" }],
       physicalPresence: { from: "02/29/2024", through: "02/28/2025", principalCountry: "Portugal" },
     },
@@ -1049,10 +1154,21 @@ const MADE_CASES: MadeCase[] = [
       housing: { expenses: 30_869 },
     },
   },
+  /* The same 180 days of a stay, entered twice. */
   {
-    name: "case limitation on the deduction",
+    name: "case one stay twice",
     base: "romanda",
-    answers: { ...business(115_000, 2_000) },
+    answers: {
+      physicalPresence: {
+        from: "03/01/2025",
+        through: "02/28/2026",
+        principalCountry: "Portugal",
+        stays: [
+          { country: "Portugal", arrived: "03/02/2025", left: "08/30/2025", fullDays: 180 },
+          { country: "Portugal", arrived: "03/02/2025", left: "08/30/2025", fullDays: 180 },
+        ],
+      },
+    },
   },
 ];
 
@@ -1125,6 +1241,22 @@ function changeEachLine(name: string, { input, lines }: Person): void {
   }
 }
 
+/*
+ * Every amount field of a printed form, changed by $1,000 or filled in where it is blank: the reading must
+ * find a line that is missing, or the check another violation.
+ */
+function changeEachField(name: string, person: Person): void {
+  const fields = printed.get(name);
+  if (fields === undefined) return tracker.recordNeg(false, `${name}: no printed form`);
+  const before = textOf(checkPerson(person.input, person.lines));
+  for (const [each, suffix] of ALL_LINES) {
+    const id = field(suffix);
+    const { lines, blank } = readLines({ ...fields, [id]: num(fields, id) + 1000 });
+    const caught = blank.length > 0 || textOf(checkPerson(person.input, lines)) !== before;
+    tracker.recordNeg(caught, `${name}: $1,000 more on field ${each} passes`);
+  }
+}
+
 const without = (lines: Lines | undefined, names: string[]): Lines =>
   Object.fromEntries(Object.entries(lines ?? {}).filter(([name]) => !names.includes(name)));
 
@@ -1137,6 +1269,7 @@ function changeOnPassingReturns(): void {
   }
   changeEachLine("bair", employee);
   changeEachLine("case limitation on the carryover", selfEmployed);
+  changeEachField("bair (taxpayer)", employee);
   const { input, lines } = employee;
   const less = seqOf([payLine("19", 149_000)]);
   expectClause("one pay line", checkPerson({ ...input, pay: less }, lines), "2555 Part IV");
@@ -1144,7 +1277,7 @@ function changeOnPassingReturns(): void {
     ...input,
     taxHomes: seqOf([taxHome("03/01/2023"), taxHome("12/01/2025", false)]),
   };
-  expectClause("tax home back in December", checkPerson(moved, lines), "2555 line 31");
+  expectClause("tax home back in December", checkPerson(moved, lines), "Form 2555");
   const noElection = { ...input, electsPayExclusion: false };
   expectClause("no election for pay", checkPerson(noElection, lines), "2555 Part VII");
   expectClause("no housing", checkPerson({ ...input, housing: NO_HOUSING }, lines), "2555 Part VI");
@@ -1210,6 +1343,7 @@ function linesByLaw(input: FactsInput): Lines {
   const names = [...PART_IV_TOTALS, ...PART_VI, ...PART_VII, ...PART_VIII, ...PART_IX].map(
     ([name]) => name,
   );
+  lines["27"] = form.dtor_line27.toNumber();
   for (const part of ["partIV", "partVI", "partVII", "partVIII", "partIX"]) {
     for (const name of [...names, "36"]) {
       const value = form[`dtor_${part}`][`dtor_line${name}`];
@@ -1250,29 +1384,32 @@ function qualifyingTests(): void {
 
   /*
    * 26 CFR 1.911-3(d)(3): residence from November 1, 1982 to March 31, 1984 has 91 days in 1984. In
-   * 2025, a year with no leap day: 90. 0.247 × 130,000.
+   * 2025, a year with no leap day: 90 days.
    */
   const ended = residence("11/01/2023", "03/31/2025");
   const left = on({ test: ended, taxHomes: homes(taxHome("11/01/2023")) });
-  expectLaw("left in March", left, { 40: 32_110 });
-  // Line 31 instructions: from August 14 it is 140 days. 0.384 × 130,000.
+  expectLaw("left in March", left, { 40: 32_055 });
+  /*
+   * Line 31 instructions: from August 14 it is 140 days. The IRS page on
+   * figuring the exclusion (irs.gov/node/1480) has the same dates: "$49,863 (140/365 x $130,000)".
+   */
   const arrived = residence("08/14/2025", "01/31/2027");
   const august = on({ test: arrived, taxHomes: homes(taxHome("08/14/2025")) });
-  expectLaw("since August 14, with all of 2026", august, { 40: 49_920 });
-  // The tax home goes back to the United States on July 1: 181 days, 0.496 × 130,000.
+  expectLaw("since August 14, with all of 2026", august, { 40: 49_863 });
+  // The tax home goes back to the United States on July 1, and the residence goes on: not "throughout".
   const back = homes(taxHome("03/01/2023"), taxHome("07/01/2025", false));
-  expectLaw("tax home back in July", on({ taxHomes: back }), { 40: 64_480 });
+  expectLaw("tax home back in July", on({ taxHomes: back }), {});
   const twice = homes(taxHome("03/01/2023"), taxHome("07/01/2024", false), taxHome("02/01/2025"));
   expectLaw("no part with an entire year", on({ taxHomes: twice }), {});
-  // § 911(d)(8)(A)(iii): 30 days against the travel rules leave 335. 0.918 × 130,000.
+  // § 911(d)(8)(A)(iii): 30 days against the travel rules leave 335.
   const barred = [period("05/01/2025", "05/30/2025")] as never[];
   const cuba = on({ test: residence("03/01/2023", "12/31/2025", "NoStatement", barred) });
-  expectLaw("30 barred days", cuba, { 40: 119_340 });
+  expectLaw("30 barred days", cuba, { 40: 119_315 });
 
-  // § 911(d)(4): present for 100 days, then war. 0.274 × 130,000.
+  // § 911(d)(4): present for 100 days, then war.
   const waiver = law.Test.create_Waiver(period("02/01/2025", "05/11/2025"));
   const fled = on({ test: waiver, taxHomes: homes(taxHome("02/01/2025")) });
-  expectLaw("waiver", fled, { 40: 35_620 });
+  expectLaw("waiver", fled, { 40: 35_616 });
 }
 
 /* 26 CFR 1.911-2(d)(3), example 2: 110 + 220 full days in the period from March 2, 1982. */
@@ -1301,13 +1438,13 @@ function presenceTests(): void {
       test: law.Test.create_Presence(whole, seqOf([one])),
     };
   };
-  // 306 days: 0.838 × 130,000.
-  expectLaw("330 days", present("03/01/2025", "02/28/2026", 330), { 40: 108_940 });
+  // 306 days.
+  expectLaw("330 days", present("03/01/2025", "02/28/2026", 330), { 40: 108_986 });
   expectLaw("329 days", present("03/01/2025", "02/28/2026", 329), {});
   expectLaw("against the travel rules", present("03/01/2025", "02/28/2026", 365, true), {});
   expectLaw("11 months", present("03/01/2025", "01/31/2026", 337), {});
-  // From the leap day: 59 days of 2025, 0.162 × 130,000.
-  expectLaw("from February 29", present("02/29/2024", "02/28/2025", 366), { 40: 21_060 });
+  // From the leap day: 59 days of 2025.
+  expectLaw("from February 29", present("02/29/2024", "02/28/2025", 366), { 40: 21_014 });
 }
 
 function electionTests(): void {
@@ -1363,6 +1500,33 @@ function incomeTests(): void {
   // 26 CFR 1.911-3(f), example 2: $10,000 for last year, and $7,192 left under last year's limit.
   const late = { ...EMPLOYEE, payFor2024: 10_000, roomUnderLimitOf2024: 7_192 };
   expectLaw("pay for 2024", late, { 43: 130_000, 45: 137_192 });
+  // The IRS page on figuring the exclusion: $20,000 for last year, and $6,500 left under $126,500.
+  const bonus = { ...EMPLOYEE, payFor2024: 20_000, roomUnderLimitOf2024: 6_500 };
+  expectLaw("bonus for 2024", bonus, { 45: 136_500 });
+  // Home since December 31, 2024: no day of 2025 counts, and the pay for 2024 is still excluded.
+  const home = {
+    ...{ ...late, payFor2024: 10_000, roomUnderLimitOf2024: 26_500 },
+    test: residence("03/01/2023", "12/30/2024"),
+  };
+  expectLaw("pay for 2024, home in 2025", home, { 24: 0, 26: 0, 27: 0, 43: 0, 44: 0, 45: 10_000 });
+  tracker.recordNeg(!("40" in linesByLaw(home)), "home in 2025: Part VII is there");
+  // § 911(a): only "at the election".
+  expectLaw("pay for 2024, no election", { ...home, electsPayExclusion: false }, {});
+  expectLaw("pay for 2024, revoked", { ...home, payElectionRevoked: revoked(2025) }, {});
+
+  // The same page: a service business, $150,000, expenses $50,000, half of the tax $7,065.
+  const service = {
+    ...EMPLOYEE,
+    pay: seqOf([]),
+    ownBusiness: law.Business.create_Business(
+      cents(150_000),
+      cents(50_000),
+      false,
+      cents(0),
+      big(7_065),
+    ),
+  };
+  expectLaw("service business", service, { 42: 130_000, 44: 49_456, 45: 80_544 });
 
   // 26 CFR 1.911-6(b)(3): a moving expense takes the share of both exclusions, 148,200/150,000.
   const housing = housingOf([expense(40_000)], [place(ALWAYS, GENERAL)]);
@@ -1403,6 +1567,11 @@ function housingTests(): void {
   expectLaw("London, limit of 2026", on(london(true)), { "29b": 68_600, 33: 47_800 });
   // Manchester is in no row of the 2025 notice. In the notice for 2026 it is one of "All cities".
   const manchester = place(ALWAYS, GENERAL, adjusted(44_200, 121.1), true);
+  const byDefault = place(ALWAYS, GENERAL, adjusted(44_200, 121.1), false);
+  expectLaw("Manchester, default", on(housingOf([expense(39_526)], [byDefault])), {
+    "29b": 39_000,
+    33: 18_200,
+  });
   expectLaw("Manchester, limit of 2026", on(housingOf([expense(39_526)], [manchester])), {
     "29b": 44_200,
     33: 18_726,
@@ -1428,7 +1597,10 @@ function housingTests(): void {
   });
 }
 
-/* Lines 35 and 39: "rounded to at least three places". The filer picks them; the rounding is exact. */
+/*
+ * Lines 35 and 39: "rounded to at least three places". The filer picks them; the rounding is exact.
+ * Line 40 takes the fraction: 130,000 × 200/365.
+ */
 function placesTests(): void {
   const input = {
     ...EMPLOYEE,
@@ -1436,11 +1608,11 @@ function placesTests(): void {
     taxHomes: seqOf([taxHome("01/01/2024")]),
   };
   const formWith = (digits: number, places: number): Lines => {
-    const line40 = Math.round((130_000 * digits) / 10 ** places);
+    const line40 = 71_233;
     const partIV = Object.fromEntries([...PAY_LINES, ...PART_IV_TOTALS].map(([name]) => [name, 0]));
     return {
       ...partIV,
-      ...{ 19: 150_000, 24: 150_000, 26: 150_000 },
+      ...{ 19: 150_000, 24: 150_000, 26: 150_000, 27: 150_000 },
       ...{ 37: 130_000, 38: 200, 39: digits, "39p": places, 40: line40, 41: 150_000, 42: line40 },
       ...{ 43: line40, 44: 0, 45: line40 },
     };
@@ -1457,6 +1629,8 @@ function placesTests(): void {
   ];
   for (const [digits, places] of written)
     expectAccepted(`${places} places`, checkPerson(one, formWith(digits, places)));
+  const byThreePlaces = { ...formWith(548, 3), 40: 71_240, 42: 71_240, 43: 71_240, 45: 71_240 };
+  expectClause("line 40 by three places", checkPerson(one, byThreePlaces), "2555 line 40");
   expectClause("cut, not rounded", checkPerson(one, formWith(547, 3)), "2555 line 39");
   expectClause("2 places", checkPerson(one, formWith(55, 2)), "2555 line 39 places");
 }
@@ -1482,16 +1656,16 @@ function minimumTaxFacts(change: Record<string, unknown>): Dafny {
 
 function taxTests(): void {
   /*
-   * Taxable income $25,000 and lines 45 and 50 of $108,940 and $15,257, single. The worksheet: the tax on
-   * $149,197 less the tax on $124,197, all at 24 percent.
+   * Taxable income $25,000 and lines 45 and 50 of $108,986 and $15,257, single. The worksheet: the tax on
+   * $149,243 less the tax on $124,243, all at 24 percent.
    */
   const single = { status: "single", qualifiedDividends: 0, netCapitalGain: 0 };
   const income = { ...single, taxableIncome: 25_000 };
-  expectAccepted("line 16 by hand", checkTax(income, 108_940, 15_257, 6_000));
-  expectClause("line 16 + 1", checkTax(income, 108_940, 15_257, 6_001), "1040 line 16");
+  expectAccepted("line 16 by hand", checkTax(income, 108_986, 15_257, 6_000));
+  expectClause("line 16 + 1", checkTax(income, 108_986, 15_257, 6_001), "1040 line 16");
   // The tax without § 911(f) would be $2,762.
-  expectClause("no stacking", checkTax(income, 108_940, 15_257, 2_762), "1040 line 16");
-  expectAccepted("no taxable income", checkTax({ ...single, taxableIncome: 0 }, 108_940, 0, 0));
+  expectClause("no stacking", checkTax(income, 108_986, 15_257, 2_762), "1040 line 16");
+  expectAccepted("no taxable income", checkTax({ ...single, taxableIncome: 0 }, 108_986, 0, 0));
   const plain = tableTax("single", 25_000).toNumber();
   expectAccepted("nothing excluded", checkTax(income, 0, 0, plain));
   // $100,000 of gain on $90,000 of taxable income: $10,000 of excess. $90,000 at 15 percent.
@@ -1550,6 +1724,9 @@ async function main(): Promise<void> {
   );
   for (const each of leftOut) console.log(`  - ${each}`);
   changeOnPassingReturns();
+  const { person } = romanda;
+  if (person === undefined) tracker.recordNeg(false, "romanda was not checked");
+  else changeEachField("romanda (taxpayer)", person);
   qualifyingTests();
   presenceTests();
   electionTests();
@@ -1557,6 +1734,7 @@ async function main(): Promise<void> {
   housingTests();
   placesTests();
   taxTests();
+  console.log(`NEVER ASKED: ${NEVER_ASKED}.`);
   console.log(`Known differences, not counted as passed: ${met.size}`);
   tracker.finish("IRC-911");
 }

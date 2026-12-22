@@ -20,6 +20,8 @@
  *     IRC_001h_CapitalGains does not cover those rates. The engine figures it when no gain is in excess.
  *   - The part of a foreign tax credit that section 911(d)(6) denies (26 CFR 1.911-6(c), Form 1116
  *     line 12). The engine reports a gap for it.
+ *   - Joint housing of two spouses with different periods, when the one with the shorter period claims it:
+ *     only the expenses of that period count (26 CFR 1.911-5(a)(3)(i)). The expenses are an input.
  *   - The split of a move, a bonus or stock over two years (26 CFR 1.911-3(e)(4) and (5), 1.911-6(b)(2)).
  */
 
@@ -77,15 +79,15 @@ module IRC_911_ForeignEarnedIncome {
   // Places where two official texts differ
   // ---------------------------------------------------------------------------
 
-  // Form 2555 lines 35 and 39 against 26 CFR 1.911-3(d)(2) and 1.911-4(d)(3).
-  datatype RatioReading = RoundedDecimal | ExactFraction
+  // 26 CFR 1.911-3(d)(2) and 1.911-4(d)(3) against Form 2555 lines 35, 36, 39 and 40.
+  datatype RatioReading = ExactFraction | RoundedDecimal
   const ACTIVE_RATIO_RULE: RuleChoice<RatioReading> := RuleChoice(
     id := "911-RATIO-PLACES",
-    chosen := RoundedDecimal,
-    rejected := ExactFraction,
-    chosenSource := IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vii__b01 + "; " + IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vi__b01,
-    rejectedSource := IrsSourceIds.CFR_s1_911_3__d_2 + "; " + IrsSourceIds.CFR_s1_911_4__d_3,
-    reason := "The regulations multiply by a fraction and do not round it. Lines 35 and 39 say: enter the result as a decimal rounded to at least three places. The filer picks the number of places, 3 or more; the check then requires the exact rounding to that number. More places come as close to the fraction as the filer wants. With 200 days, three places give $71,240 and the fraction gives $71,233."
+    chosen := ExactFraction,
+    rejected := RoundedDecimal,
+    chosenSource := IrsSourceIds.USC_s911__b_2_A + "; " + IrsSourceIds.CFR_s1_911_3__f_ex2 + "; " + IrsSourceIds.CFR_s1_911_4__d_3,
+    rejectedSource := IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vii__b01 + "; " + IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_vi__b01,
+    reason := "Lines 35 and 39 print the ratio as a decimal rounded to at least three places, and lines 36 and 40 multiply by that line. The statute computes the limit on a daily basis, and the regulations multiply by the fraction. Example 2 of 26 CFR 1.911-3(f): $75,000 × 181/365 is $37,192; three places give $37,200. The IRS page on figuring the exclusion does the same for 2025: 140/365 x $130,000 is $49,863; three places give $49,920. So lines 36 and 40 take the fraction. Lines 35 and 39 still print it, with the places of the filer, 3 or more, exactly rounded. The engine multiplies by three places (decision A28)."
   )
 
   // Form 2555 lines 29b and 32 against section 911(c)(1) and (2).
@@ -121,15 +123,15 @@ module IRC_911_ForeignEarnedIncome {
     reason := "The statute opens the residence test to a citizen of the United States. The instructions open it also to a resident alien who is a national of a country with an income tax treaty. The treaties forbid worse treatment of those nationals, and Rev. Rul. 91-58 applies that to section 911."
   )
 
-  // 26 CFR 1.911-2(a)(1) against section 911(d)(1) and 26 CFR 1.911-3(d)(3).
-  datatype TaxHomeReading = WhileBothTestsAreMet | ThroughoutTheResidence
+  // 26 CFR 1.911-2(a)(1) against 26 CFR 1.911-3(d)(3) and the line 31 instructions.
+  datatype TaxHomeReading = ThroughoutTheResidence | WhileBothTestsAreMet
   const ACTIVE_TAX_HOME_RULE: RuleChoice<TaxHomeReading> := RuleChoice(
     id := "911-TAX-HOME-DURING-RESIDENCE",
-    chosen := WhileBothTestsAreMet,
-    rejected := ThroughoutTheResidence,
-    chosenSource := IrsSourceIds.USC_s911__d_1 + "; " + IrsSourceIds.CFR_s1_911_3__d_3,
-    rejectedSource := IrsSourceIds.CFR_s1_911_2__a,
-    reason := "OPEN: for a tax professional. The residence can start before the tax home moves abroad, or go on after it moves back. 26 CFR 1.911-2(a)(1) asks for a foreign tax home throughout the period of bona fide residence. Section 911(d)(1) does not, and 26 CFR 1.911-3(d)(3) counts the days within the period during which the individual met the tax home requirement and the residence requirement; the line 31 instructions say the same. A part of a residence is itself an uninterrupted period of residence. So the module takes the part with a foreign tax home, and that part must include an entire taxable year. Example: a residence since November 15, 2023, a foreign tax home since February 1, 2024. The person has 365 days in 2025. The engine gives none (engine/src/federal/2555/qualifies.ts)."
+    chosen := ThroughoutTheResidence,
+    rejected := WhileBothTestsAreMet,
+    chosenSource := IrsSourceIds.CFR_s1_911_2__a + "; " + IrsSourceIds.CORPUS_irs_2555_inst_2025__who_qualifies__b01,
+    rejectedSource := IrsSourceIds.CFR_s1_911_3__d_3 + "; " + IrsSourceIds.CORPUS_irs_2555_inst_2025__line_31__b01,
+    reason := "OPEN: for a tax professional. The residence can start before the tax home moves abroad. 26 CFR 1.911-2(a)(1) says who is a qualified individual: the tax home is in a foreign country throughout the period of bona fide residence. Section 911(d)(1) has no such word. 26 CFR 1.911-3(d)(3) counts the days within the period during which the individual met the tax home requirement and the residence requirement, and the line 31 instructions say the same; so the part of the residence with a foreign tax home could be the period, if it includes an entire taxable year. No text settles the case, so the words of the regulation on who qualifies are followed. The engine does the same. Example: a residence since November 15, 2023, a foreign tax home since February 1, 2024. There is no exclusion for 2025; by the other reading there are 365 days."
   )
 
   // 26 CFR 1.911-7(b)(1) against section 911(e)(2).
@@ -195,7 +197,7 @@ module IRC_911_ForeignEarnedIncome {
     rejected := ExpensesOnly,
     chosenSource := IrsSourceIds.USC_s164__f + "; " + IrsSourceIds.CORPUS_irs_2555_inst_2025__line_44__b01,
     rejectedSource := IrsSourceIds.CORPUS_irs_pub_54_2025__how_to_report_deductions__b04,
-    reason := "Line 44 names the deductible part of self-employment tax. Example 2 of Pub. 54, a self-employed person, has only the business expenses there. Section 164(f)(2) treats the deduction as attributable to the business, so section 911(d)(6) reaches it."
+    reason := "Line 44 names the deductible part of self-employment tax. Example 2 of Pub. 54, a self-employed person, has only the business expenses there. Section 164(f)(2) treats the deduction as attributable to the business, so section 911(d)(6) reaches it. The IRS page on figuring the exclusion adds it to the expenses in its own example."
   )
 
   // 26 CFR 1.911-6(a) against the Form 2555 instructions for Part VIII.
@@ -217,7 +219,7 @@ module IRC_911_ForeignEarnedIncome {
     rejected := AllocationInFourPlaces,
     chosenSource := IrsSourceIds.CFR_s1_911_6__d_ex1 + "; " + IrsSourceIds.CFR_s1_911_6__d_ex2,
     rejectedSource := IrsSourceIds.CORPUS_irs_pub_54_2025__how_to_report_deductions__b05,
-    reason := "The regulation multiplies the deductions by the fraction: $500,000 × $75,000/1,000,000. The examples of Pub. 54 first round the fraction to four places. The form prints no share for line 44 and allows no rounding of it, unlike lines 35 and 39."
+    reason := "The regulation multiplies the deductions by the fraction: $500,000 × $75,000/1,000,000. The examples of Pub. 54 first round the fraction to four places. The form prints no share for line 44 and allows no rounding of it, unlike lines 35 and 39. The IRS page on figuring the exclusion does the same: ($130,000 ÷ $150,000) x ($50,000 + $7,065) is $49,456; four places give $49,458."
   )
 
   // The Foreign Earned Income Tax Worksheets, line 2a, against section 911(f)(1).
@@ -228,16 +230,16 @@ module IRC_911_ForeignEarnedIncome {
     rejected := ExcludedAmountsOnly,
     chosenSource := IrsSourceIds.CORPUS_irs_1040_inst_2025__foreign_earned_income_tax_worksheet_line_16__b01 + "; " + IrsSourceIds.CORPUS_irs_6251_inst_2025__foreign_earned_income_tax_worksheet_line_7__b01,
     rejectedSource := IrsSourceIds.USC_s911__f_1 + "; " + IrsSourceIds.USC_s911__f_1_A,
-    reason := "OPEN: for a tax professional. Section 911(f)(1) adds back the amount excluded from gross income under subsection (a). The housing deduction of a self-employed person is not such an amount: subsection (c)(4)(A) treats it as a deduction. The worksheets add it back too, line 50 with line 45. The Chief Counsel explains why (CCA 201313023): the exclusion and the deduction are to give the same tax, and one deduction with no add-back was not the intent of the statute. Example, single, line 45 $108,940, line 50 $15,257, taxable income $25,000: the worksheets tax the last $25,000 of $149,197, the words of the statute the last $25,000 of $133,940."
+    reason := "OPEN: for a tax professional. Section 911(f)(1) adds back the amount excluded from gross income under subsection (a). The housing deduction of a self-employed person is not such an amount: subsection (c)(4)(A) treats it as a deduction. The worksheets add it back too, line 50 with line 45. The Chief Counsel explains why (CCA 201313023): the exclusion and the deduction are to give the same tax, and one deduction with no add-back was not the intent of the statute. Example, single, line 45 $108,986, line 50 $15,257, taxable income $25,000: the worksheets tax the last $25,000 of $149,243, the words of the statute the last $25,000 of $133,986."
   )
 
   function ConflictRecords(): seq<RuleConflictRecord> {
     [
       RuleConflictRecord(
         ACTIVE_RATIO_RULE.id, "IRC_911_ForeignEarnedIncome", "form_mechanics",
-        "RoundedDecimal", "ExactFraction",
+        "ExactFraction", "RoundedDecimal",
         ACTIVE_RATIO_RULE.chosenSource, ACTIVE_RATIO_RULE.rejectedSource,
-        "The ratio of line 35 or line 39 has more places than the filer used",
+        "The ratio of line 35 or line 39 has more places than the form prints",
         ACTIVE_RATIO_RULE.reason
       ),
       RuleConflictRecord(
@@ -263,7 +265,7 @@ module IRC_911_ForeignEarnedIncome {
       ),
       RuleConflictRecord(
         ACTIVE_TAX_HOME_RULE.id, "IRC_911_ForeignEarnedIncome", "partial_conflict",
-        "WhileBothTestsAreMet", "ThroughoutTheResidence",
+        "ThroughoutTheResidence", "WhileBothTestsAreMet",
         ACTIVE_TAX_HOME_RULE.chosenSource, ACTIVE_TAX_HOME_RULE.rejectedSource,
         "A bona fide residence is longer than the time with a foreign tax home",
         ACTIVE_TAX_HOME_RULE.reason
@@ -460,7 +462,7 @@ module IRC_911_ForeignEarnedIncome {
     period: Period,
     limit: PlaceLimit,
     limitOfNextNotice: PlaceLimit,
-    usesNextNotice: bool            // The person's choice. The engine has no input for it
+    usesNextNotice: bool            // The person's choice; without one, the limit for 2025. The engine never asks
   )
 
   datatype Housing =
@@ -487,7 +489,8 @@ module IRC_911_ForeignEarnedIncome {
     partnership: Business,
     mealsAndLodging: Cents,         // § 119, included in `pay`
     // § 911(b)(2)(B): pay received in 2025 for services in 2024, and how much more could have been
-    // excluded had it been received in 2024. The engine has no input for either
+    // excluded for 2024 had it been received then: 0 for a person who did not qualify in 2024. The engine
+    // has no input for either
     payFor2024: Dollars,
     roomUnderLimitOf2024: Dollars,
     // Housing
@@ -514,6 +517,9 @@ module IRC_911_ForeignEarnedIncome {
     && (f.test.Presence? ==> forall i :: 0 <= i < |f.test.stays| ==>
         ValidDate(f.test.stays[i].period)
         && 0 <= f.test.stays[i].fullDays <= f.test.stays[i].period.until.number - f.test.stays[i].period.from.number)
+    // One stay after another: a day counts once.
+    && (f.test.Presence? ==> forall i :: 0 <= i < |f.test.stays| - 1 ==>
+        f.test.stays[i].period.until.number <= f.test.stays[i + 1].period.from.number)
     && (forall i :: 0 <= i < |f.pay| ==> f.pay[i].amount >= 0)
     && ValidBusiness(f.ownBusiness) && ValidBusiness(f.partnership)
     && f.mealsAndLodging >= 0 && f.payFor2024 >= 0 && f.roomUnderLimitOf2024 >= 0
@@ -564,7 +570,7 @@ module IRC_911_ForeignEarnedIncome {
 
   datatype ReturnSnapshot =
     | NoForm
-    | Form2555(partIV: PartIV, partVI: PartVI, partVII: PartVII, partVIII: PartVIII, partIX: PartIX)
+    | Form2555(partIV: PartIV, line27: Dollars, partVI: PartVI, partVII: PartVII, partVIII: PartVIII, partIX: PartIX)
 
   // ---------------------------------------------------------------------------
   // Rounding
@@ -590,21 +596,21 @@ module IRC_911_ForeignEarnedIncome {
     RoundRatio(amount * share.part, share.whole)
   }
 
-  // Lines 35 and 39. `places` is the filer's.
+  // Lines 35 and 39 as printed: "rounded to at least three places", and never more than 1. `places` is the
+  // filer's.
+  function AsPrinted(part: int, whole: int, places: nat): Decimal {
+    Decimal(if part >= whole || whole <= 0 then DecimalScale(places) else RoundRatio(part * DecimalScale(places), whole), places)
+  }
+
+  // The ratio that lines 36 and 40 multiply by.
   function RatioByRule(rule: RatioReading, part: int, whole: int, places: nat): Share
     ensures RatioByRule(rule, part, whole, places).whole > 0
   {
     if part >= whole || whole <= 0 then Share(1, 1)
     else
       match rule
-      case RoundedDecimal => Share(RoundRatio(part * DecimalScale(places), whole), DecimalScale(places))
       case ExactFraction => Share(part, whole)
-  }
-
-  function AsPrinted(share: Share, places: nat): Decimal
-    requires share.whole > 0
-  {
-    Decimal(ShareOf(DecimalScale(places), share), places)
+      case RoundedDecimal => Share(AsPrinted(part, whole, places).digits, DecimalScale(places))
   }
 
   // ---------------------------------------------------------------------------
@@ -663,7 +669,7 @@ module IRC_911_ForeignEarnedIncome {
     else (if Clause_911_d_1_A_IncludesEntireYear(periods[0]) then [periods[0]] else []) + WithEntireYear(periods[1..])
   }
 
-  // § 911(d)(1)(A), with 26 CFR 1.911-3(d)(3).
+  // § 911(d)(1)(A), with 26 CFR 1.911-2(a)(1): the tax home is in a foreign country "throughout" the residence.
   function Clause_911_d_1_A_ResidencePeriods(f: Facts): seq<Period>
     requires f.test.Residence?
   {
@@ -671,8 +677,8 @@ module IRC_911_ForeignEarnedIncome {
     else
       var parts := PartsWithForeignTaxHome(f.taxHomes, f.test.period, 0);
       match ACTIVE_TAX_HOME_RULE.chosen
-      case WhileBothTestsAreMet => WithEntireYear(parts)
       case ThroughoutTheResidence => if parts == [f.test.period] then WithEntireYear(parts) else []
+      case WhileBothTestsAreMet => WithEntireYear(parts)
   }
 
   // § 911(d)(1)(B): "any period of 12 consecutive months". 26 CFR 1.911-2(d)(1): it "may begin with
@@ -772,7 +778,11 @@ module IRC_911_ForeignEarnedIncome {
   // § 911(a): "At the election of a qualified individual (made separately with respect to paragraphs
   // (1) and (2))".
   predicate Clause_911_a_1_PayElection(f: Facts) {
-    Clause_911_d_1_Qualifies(f) && f.electsPayExclusion && !BarredByRule(f.payElectionRevoked, f.housingElectionRevoked)
+    Clause_911_d_1_Qualifies(f) && PayElectionInEffect(f)
+  }
+
+  predicate PayElectionInEffect(f: Facts) {
+    f.electsPayExclusion && !BarredByRule(f.payElectionRevoked, f.housingElectionRevoked)
   }
 
   predicate Clause_911_a_2_HousingElection(f: Facts) {
@@ -839,15 +849,24 @@ module IRC_911_ForeignEarnedIncome {
     Clause_RoundToDollars(f.mealsAndLodging)
   }
 
+  // "Attributable to services performed by such individual during the period described in subparagraph (A)
+  // or (B) of subsection (d)(1)": none without such a period.
   // § 911(b)(1)(A), without the limit of (b)(2)(A), as § 911(c)(4)(E) says. Lines 26 and 27.
   function Clause_911_b_1_A_ForeignEarnedIncome(f: Facts): Dollars
     ensures Clause_911_b_1_A_ForeignEarnedIncome(f) >= 0
   {
-    Pos(TotalPay(f.pay, false) + SelfEmploymentIncome(f) - Clause_119_MealsAndLodging(f))
+    if !Clause_911_d_1_Qualifies(f) then 0
+    else Pos(TotalPay(f.pay, false) + SelfEmploymentIncome(f) - Clause_119_MealsAndLodging(f))
   }
 
+  function Zeros(count: nat): seq<Dollars> {
+    if count == 0 then [] else [0] + Zeros(count - 1)
+  }
+
+  // A person with only pay for 2024 to exclude has no 2025 foreign earned income to show.
   function RequiredPartIV(f: Facts): PartIV {
-    PartIV(
+    if !Clause_911_d_1_Qualifies(f) then PartIV(Zeros(|f.pay|), 0, 0, 0, 0, 0, 0)
+    else PartIV(
       PayLines(f.pay),
       Clause_911_d_2_EarnedFromBusiness(f.ownBusiness),
       Clause_911_d_2_EarnedFromBusiness(f.partnership),
@@ -1017,9 +1036,11 @@ module IRC_911_ForeignEarnedIncome {
   }
 
   // § 911(b)(2)(B): pay for 2024 counts against the limit of 2024 (26 CFR 1.911-3(e)(1): "only to the
-  // extent such amount could have been excluded ... in the preceding taxable year").
+  // extent such amount could have been excluded ... in the preceding taxable year"). So the person need not
+  // qualify in 2025. The exclusion is of the gross income "for any taxable year" of an election (§ 911(a)), so
+  // the election for pay must be in effect for 2025.
   function Clause_911_b_2_B_PayForLastYear(f: Facts): Dollars {
-    Min(f.payFor2024, f.roomUnderLimitOf2024)
+    if PayElectionInEffect(f) then Min(f.payFor2024, f.roomUnderLimitOf2024) else 0
   }
 
   // ---------------------------------------------------------------------------
@@ -1135,7 +1156,7 @@ module IRC_911_ForeignEarnedIncome {
   // ---------------------------------------------------------------------------
 
   function RequiredPartVI(f: Facts, places: nat): PartVI {
-    if f.housing.NoHousing? then NoPartVI
+    if f.housing.NoHousing? || !Clause_911_d_1_Qualifies(f) then NoPartVI
     else PartVI(
       Clause_911_c_3_HousingExpenses(f.housing),
       Clause_911_c_2_Limit(f, f.housing.places),
@@ -1144,7 +1165,7 @@ module IRC_911_ForeignEarnedIncome {
       Clause_911_c_1_B_BaseAmount(f),
       Clause_911_c_1_HousingCostAmount(f),
       if Clause_911_c_1_HousingCostAmount(f) == 0 || Clause_911_c_4_D_EmployerProvided(f) == 0 then NoEmployerLines
-      else EmployerLines(Clause_911_c_4_D_EmployerProvided(f), AsPrinted(Clause_911_c_4_A_EmployerRatio(f, places), places)),
+      else EmployerLines(Clause_911_c_4_D_EmployerProvided(f), AsPrinted(Clause_911_c_4_D_EmployerProvided(f), Clause_911_b_1_A_ForeignEarnedIncome(f), places)),
       Clause_911_a_2_HousingExclusion(f, places)
     )
   }
@@ -1154,7 +1175,7 @@ module IRC_911_ForeignEarnedIncome {
     else PartVII(
       Clause_911_b_2_D_ExclusionAmount(TAX_YEAR),
       Clause_911_c_1_B_ii_QualifyingDays(f),
-      AsPrinted(Clause_911_b_2_A_DayRatio(f, places39), places39),
+      AsPrinted(Clause_911_c_1_B_ii_QualifyingDays(f), DAYS_IN_YEAR.value, places39),
       Clause_911_b_2_A_Limit(f, places39),
       Clause_911_b_1_A_ForeignEarnedIncome(f) - Clause_911_a_2_HousingExclusion(f, places35),
       Clause_911_a_1_PayExclusion(f, places35, places39)
@@ -1186,11 +1207,11 @@ module IRC_911_ForeignEarnedIncome {
   }
 
   // The form is for a person who qualifies and claims "the foreign earned income exclusion and/or the
-  // housing exclusion or deduction", with the housing deduction carried from 2024.
+  // housing exclusion or deduction", with the housing deduction carried from 2024, or who excludes pay for 2024.
   predicate Clause_2555_Files(f: Facts) {
-    Clause_911_d_1_Qualifies(f)
-    && (Clause_911_a_1_PayElection(f) || f.housing.Housing?
-        || Clause_911_c_4_C_i_LeftFrom2024(f) > 0 || Clause_911_b_2_B_PayForLastYear(f) > 0)
+    || Clause_911_b_2_B_PayForLastYear(f) > 0
+    || (Clause_911_d_1_Qualifies(f)
+        && (Clause_911_a_1_PayElection(f) || f.housing.Housing? || Clause_911_c_4_C_i_LeftFrom2024(f) > 0))
   }
 
   // `filed` is the return's own form: it decides only the places of lines 35 and 39.
@@ -1201,6 +1222,7 @@ module IRC_911_ForeignEarnedIncome {
       var places39 := PlacesOfLine39(filed);
       Form2555(
         RequiredPartIV(f),
+        Clause_911_b_1_A_ForeignEarnedIncome(f),
         RequiredPartVI(f, places35),
         RequiredPartVII(f, places35, places39),
         RequiredPartVIII(f, places35, places39),
@@ -1354,6 +1376,7 @@ module IRC_911_ForeignEarnedIncome {
          CheckField("Form 2555", "911(d)(1): who files", Shown(need.Form2555?), Shown(r.Form2555?))
        else
          CheckPartIV(f.pay, need.partIV, r.partIV)
+         + CheckField("2555 line 27", "The amount from line 26", need.line27, r.line27)
          + CheckPartVI(need.partVI, r.partVI)
          + CheckPartVII(need.partVII, r.partVII)
          + CheckPartVIII(need.partVIII, r.partVIII)
@@ -1789,6 +1812,7 @@ module IRC_911_ForeignEarnedIncome {
         IrsSourceIds.CORPUS_irs_2555_face_2025__face_part_viii__b01
       ]),
       ClauseCitation("Clause_911_b_2_B_PayForLastYear", [
+        IrsSourceIds.USC_s911__a,
         IrsSourceIds.USC_s911__b_2_B,
         IrsSourceIds.CFR_s1_911_3__e_1,
         IrsSourceIds.CFR_s1_911_3__e_1_p2,
@@ -2063,6 +2087,30 @@ module IRC_911_ForeignEarnedIncome {
   lemma PublishedExclusionFollowsTheRule()
     ensures EXCLUSION_2025.value >= EXCLUSION_b2Di.value
     ensures (EXCLUSION_2025.value - EXCLUSION_b2Di.value) % ROUNDING_b2D.value == 0
+  {}
+
+  // 26 CFR 1.911-3(f), example 2: the limit for 181 days of 1982 is $37,192. Three places give $37,200.
+  const LIMIT_1982_RATE := StatuteNumber(75000, "$37,192 ($75,000 × 181/365)", IrsSourceIds.CFR_s1_911_3__f_ex2)
+  const LIMIT_1982_DAYS := StatuteNumber(181, "$37,192 ($75,000 × 181/365)", IrsSourceIds.CFR_s1_911_3__f_ex2)
+  const LIMIT_1982_YEAR := StatuteNumber(365, "$37,192 ($75,000 × 181/365)", IrsSourceIds.CFR_s1_911_3__f_ex2)
+  const LIMIT_1982 := StatuteNumber(37192, "$37,192 ($75,000 × 181/365)", IrsSourceIds.CFR_s1_911_3__f_ex2)
+
+  lemma Example_LimitTakesTheFraction()
+    ensures ShareOf(LIMIT_1982_RATE.value, RatioByRule(ACTIVE_RATIO_RULE.chosen, LIMIT_1982_DAYS.value, LIMIT_1982_YEAR.value, RATIO_PLACES_AT_LEAST)) == LIMIT_1982.value
+    ensures ShareOf(LIMIT_1982_RATE.value, RatioByRule(ACTIVE_RATIO_RULE.rejected, LIMIT_1982_DAYS.value, LIMIT_1982_YEAR.value, RATIO_PLACES_AT_LEAST)) != LIMIT_1982.value
+  {
+    assert DecimalScale(1) == DECIMAL_BASE;
+    assert DecimalScale(1 + 1) == DECIMAL_BASE * DECIMAL_BASE;
+    assert DecimalScale(1 + 1 + 1) == DECIMAL_BASE * DECIMAL_BASE * DECIMAL_BASE;
+  }
+
+  // The IRS page on figuring the exclusion: for 140 days of 2025, "$49,863 (140/365 x $130,000)". The page is
+  // not in the library, so its result is not quoted: the two bounds leave only that dollar.
+  const DAYS_FROM_AUGUST_14 := StatuteNumber(140, "tax year is 140 (August 14 through December 31, 2025)", IrsSourceIds.CORPUS_irs_2555_inst_2025__line_31__b01)
+
+  lemma Example_LimitFor140Days(limit: Dollars)
+    requires limit == ShareOf(EXCLUSION_2025.value, RatioByRule(ACTIVE_RATIO_RULE.chosen, DAYS_FROM_AUGUST_14.value, DAYS_IN_YEAR.value, RATIO_PLACES_AT_LEAST))
+    ensures limit * DAYS_IN_YEAR.value <= EXCLUSION_2025.value * DAYS_FROM_AUGUST_14.value < (limit + 1) * DAYS_IN_YEAR.value
   {}
 
   // 26 CFR 1.911-6(d), examples 1 and 2: which business expenses are not deductible.
