@@ -14,13 +14,13 @@
  *     year-end values, the required distributions, the dates of birth and the W-2 wages. A 1099-R
  *     with another code is not an early distribution, or its payer already states the exception.
  *   - Engine lines, each with the module that checks it:
- *       rothAdjustedGrossIncome   Form 1040 line 11a, Schedule 1 lines 20 and 21, Form 8815 line 14,
- *                                 Form 8839 line 30 (IRC_062; nothing checks 8815 and 8839)
- *       compensation              Schedule SE line 3, Schedule 1 lines 15 and 16 (nothing checks these)
- *   - By the clause of IRC_062_Adjustments: planDeduction, the deduction for a § 501(c)(18) plan, from
- *     Form W-2 box 12 code H and box 1.
+ *       adjustments               the facts of IRC_062_Adjustments (adjustmentFacts.ts): the module takes the
+ *                                 income of § 219(g)(3)(A) from them. The header of sweep062.ts lists the lines
+ *                                 that nothing checks.
  *       hsa*                      Form 8889 lines 2, 8, 9, 10 and 16 (IRC_223_HSA)
  *       archer*                   Form 8853 lines 1 to 4 and 8: nothing checks these
+ *   - By the clauses of IRC_062_Adjustments: compensation and spouseCompensation (§ 219(f)(1)), and
+ *     planDeduction, the deduction for a § 501(c)(18) plan (§ 219(b)(3)).
  *   - Not stated by any fact: that an employer's plan is not a defined benefit plan, and that last
  *     year's excess was taxed (the engine takes last year's excess only then).
  *
@@ -43,6 +43,16 @@ import form8889Mod from "../../../../engine/src/federal/8889/results.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import { assertCatalogFieldId, hasField, num, SweepTracker } from "../../scripts/sweepHelpers.js";
+import {
+  adjustmentDatatypes,
+  NO_FACTS,
+  NOBODY,
+  readerOf,
+  readFacts,
+  STATUSES,
+  type Person,
+  type ReturnFacts,
+} from "./adjustmentFacts.js";
 
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
@@ -76,6 +86,15 @@ const dafny = vm.runInNewContext(
   { require: createRequire(resolve(here, "../../../package.json")), console, process, Buffer },
 );
 const law = dafny.law;
+const {
+  factsOf: adjustmentFactsOf,
+  compensationInCents,
+  planDeductionInCents,
+} = adjustmentDatatypes({
+  M: dafny.IRC__062__Adjustments,
+  T: dafny.TaxCore,
+  BigNumber: dafny.BigNumber,
+});
 const { PlanKind, Exception } = law;
 
 const text = (value: string): unknown => dafny._dafny.Seq.UnicodeFromString(value);
@@ -88,7 +107,7 @@ const FACT_FIELDS = [
   ...["distributions", "claims", "medicalDeduction", "firstHomeTreatedBefore"],
   ...["domesticAbuseTreatedBefore", "filingStatus", "livedApartAllYear", "attained50"],
   ...["compensation", "spouseCompensation", "spouseIraContributions", "planDeduction"],
-  ...["rothAdjustedGrossIncome"],
+  ...["adjustments", "conversionIncome"],
   ...["traditionalContributions", "traditionalPrior", "traditionalDistributionsInIncome"],
   ...["traditionalPriorReturned", "traditionalValue", "rothContributions", "rothPrior"],
   ...["rothDistributions", "rothEntireBalanceWithdrawn", "rothValue", "coverdellContributions"],
@@ -113,6 +132,7 @@ const NOTHING: FactsInput = {
   ...Object.fromEntries(FACT_FIELDS.map((name) => [name, 0])),
   distributions: [],
   claims: [],
+  adjustments: NO_FACTS,
   filingStatus: dafny.TaxCore.FilingStatus.create_Single(),
   livedApartAllYear: false,
   attained50: false,
@@ -123,9 +143,28 @@ const NOTHING: FactsInput = {
 const LISTS = ["distributions", "claims"];
 const PRIORS = FACT_FIELDS.filter((name) => name.endsWith("Prior"));
 
+/* A return with one kind of income, wages for example, and no adjustment. */
+const withIncome = (totalIncome: number): ReturnFacts => ({ ...NO_FACTS, totalIncome });
+
+/* The person and the return have one filing status. The worked examples state it for the person only. */
+function adjustmentsFor(input: FactsInput): unknown {
+  const filingStatus = Object.values(STATUSES).find(
+    (name) => (input.filingStatus as Record<string, boolean>)[`is_${name}`],
+  );
+  if (filingStatus === undefined) throw new Error("The filing status is not known");
+  const adjustments = input.adjustments as ReturnFacts;
+  return adjustmentFactsOf({
+    ...adjustments,
+    filingStatus,
+    livedApartAllYear: input.livedApartAllYear === true,
+    spouse: filingStatus === "MFJ" ? (adjustments.spouse ?? NOBODY) : undefined,
+  });
+}
+
 function factsOf(input: FactsInput): unknown {
   const values = FACT_FIELDS.map((name) => {
     const value = input[name];
+    if (name === "adjustments") return adjustmentsFor(input);
     if (LISTS.includes(name)) return listOf(value as unknown[]);
     if (PRIORS.includes(name)) return law.PriorExcess.create_PriorExcess(toDafny(value), true);
     return toDafny(value);
@@ -573,35 +612,17 @@ const wagesOf = (scenario: Scenario, owner: Owner): Wages[] =>
     .map((fact) => fact.value as Wages)
     .filter((w2) => typeof w2?.box1 === "number" && ownerOf(w2) === owner);
 
-/* § 219(f)(1): wages less deferred pay, combat pay, and the profit of the person's own business. */
-function compensationOf(scenario: Scenario, result: Evaluated, owner: Owner): number {
-  const wages = wagesOf(scenario, owner).map(
-    (w2) =>
-      w2.box1 -
-      (w2.box11 ?? 0) +
-      total((w2.box12 ?? []).filter(({ code }) => code === "Q").map(({ amount }) => amount)),
-  );
-  if (owner === "spouse") return total(wages);
-  const profit = lineOnEveryCopy(result, "schedule-se", "line.3");
-  const adjustments = ["15", "16"].map((name) => line(result, "schedule-1", `1.line.${name}`));
-  const alimony = factAmount(scenario, facts.OTHER_INCOME_KEYS.alimonyReceived);
-  return total(wages) + Math.max(0, profit - total(adjustments)) + alimony;
-}
+/* The facts of IRC_062_Adjustments for the whole return, by the reader that sweep062.ts uses. */
+const adjustmentsOf = (scenario: Scenario, result: Evaluated): ReturnFacts =>
+  readFacts(scenario, result, readerOf(result));
 
-/* § 219(b)(3), by the clause of IRC_062_Adjustments: Form W-2 box 12 code H, and box 1 of the same forms. */
-function planDeductionOf(scenario: Scenario, owner: Owner): number {
-  const inCents = (dollars: number): unknown => new dafny.BigNumber(Math.round(dollars * 100));
-  const withCodeH = wagesOf(scenario, owner)
-    .map((w2) => ({ w2, deferred: (w2.box12 ?? []).filter(({ code }) => code === "H") }))
-    .filter(({ deferred }) => deferred.length > 0);
-  const paidIn = total(withCodeH.flatMap(({ deferred }) => deferred.map(({ amount }) => amount)));
-  const pay = total(withCodeH.map(({ w2 }) => w2.box1));
-  return (
-    dafny.IRC__062__Adjustments.__default
-      .Clause__219__b__3__PlanDeduction(inCents(paidIn), inCents(pay))
-      .toNumber() / 100
-  );
-}
+/* § 219(f)(1) and (b)(3), by the clauses of IRC_062_Adjustments. No one but a couple counts the spouse. */
+const personOn = (adjustments: ReturnFacts, owner: Owner): Person =>
+  (owner === "taxpayer" ? adjustments.taxpayer : adjustments.spouse) ?? NOBODY;
+const compensationOf = (adjustments: ReturnFacts, owner: Owner): number =>
+  compensationInCents(personOn(adjustments, owner)) / 100;
+const planDeductionOf = (adjustments: ReturnFacts, owner: Owner): number =>
+  planDeductionInCents(personOn(adjustments, owner)) / 100;
 
 const accountsFact = (scenario: Scenario, owner: Owner): Accounts =>
   facts.readTaxFavoredAccountsFact(factMap(scenario), owner) ?? {};
@@ -617,8 +638,11 @@ const rothOf = (scenario: Scenario, owner: Owner): number =>
   saverFact(scenario, owner)?.rothIraContributions ??
   0;
 
-/* § 408A(c)(3)(B)(i): AGI less conversion income, with the exclusions and the IRA deduction added back. */
-function rothIncome(scenario: Scenario, result: Evaluated): number {
+/*
+ * § 408A(d)(3): the income of the conversions and of the plan rollovers to a Roth IRA. The engine reports a gap on a
+ * conversion with basis, so a converted amount is all income here.
+ */
+function conversionIncome(scenario: Scenario): number {
   const converted = ownersOf(scenario).map(
     (owner) => facts.readTraditionalIraFact(factMap(scenario), owner)?.convertedToRoth,
   );
@@ -626,15 +650,7 @@ function rothIncome(scenario: Scenario, result: Evaluated): number {
     .flatMap((fact) => facts.parseRetirementDistributionFact(fact) ?? [])
     .filter((row) => !isIra(row) && hasDistributionCode(row.distribution, ["G"]))
     .map(inIncome);
-  return (
-    line(result, "form-1040", "line.11a") -
-    total(converted) -
-    total(planToRoth) +
-    line(result, "schedule-1", "1.line.20") +
-    line(result, "schedule-1", "1.line.21") +
-    line(result, "form-8815", "0.line.14_excludable_bond_interest") +
-    line(result, "form-8839", "1.line.30_total_excluded_benefits")
-  );
+  return total(converted) + total(planToRoth);
 }
 
 function iraFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInput {
@@ -647,17 +663,21 @@ function iraFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInp
   const notCounted = facts.readRothIraFact(factMap(scenario), owner)?.notOnLine19 ?? 0;
   if (rothOf(scenario, owner) > 0 && files(result, "form-2555"))
     throw new LeftOut("Roth IRA contributions with Form 2555: § 911 amounts are not read here");
+  const adjustments = adjustmentsOf(scenario, result);
   return {
     filingStatus: dafny.TaxCore.FilingStatus[`create_${STATUS_NAMES[statusOf(scenario)]}`](),
     livedApartAllYear: factValue(scenario, facts.SPOUSE_KEYS.livedApartAllYear) === true,
     attained50: (birthDate(scenario, owner) ?? Infinity) <= FIFTY_BY_YEAR_END,
-    compensation: compensationOf(scenario, result, owner),
-    spouseCompensation: joint ? compensationOf(scenario, result, other) : 0,
+    compensation: compensationOf(adjustments, owner),
+    spouseCompensation: joint ? compensationOf(adjustments, other) : 0,
     spouseIraContributions: joint
-      ? traditionalOf(scenario, other) + rothOf(scenario, other) + planDeductionOf(scenario, other)
+      ? traditionalOf(scenario, other) +
+        rothOf(scenario, other) +
+        planDeductionOf(adjustments, other)
       : 0,
-    planDeduction: planDeductionOf(scenario, owner),
-    rothAdjustedGrossIncome: rothIncome(scenario, result),
+    planDeduction: planDeductionOf(adjustments, owner),
+    adjustments,
+    conversionIncome: conversionIncome(scenario),
     traditionalContributions: traditionalOf(scenario, owner),
     traditionalPrior: accounts.traditionalIraPriorExcess ?? 0,
     traditionalDistributionsInIncome: Math.max(0, total(ira.map(inIncome)) - returned),
@@ -756,7 +776,36 @@ function otherAccounts(scenario: Scenario, owner: Owner, accounts: Accounts): Fa
   };
 }
 
+/*
+ * Line 4b without the IRA deduction (Pub. 590-B, Worksheet 1-1) is not known. It is from 0 to line 4a. A return whose
+ * Roth IRA lines depend on it cannot be checked.
+ */
+function requireKnownDistributions(input: FactsInput, result: Evaluated): void {
+  const adjustments = input.adjustments as ReturnFacts;
+  const contributed = [adjustments.taxpayer, adjustments.spouse].some(
+    (person) => (person?.traditionalContributions ?? 0) > 0,
+  );
+  const paidOut = line(result, "form-1040", "line.4a");
+  if (!contributed || paidOut === 0) return;
+  const rothLines = (iraDistributionsWithoutTheDeduction: number): string => {
+    const other = {
+      ...input,
+      adjustments: { ...adjustments, iraDistributionsWithoutTheDeduction },
+    };
+    const { dtor_roth: roth } = law.__default.ExpectedReturn(factsOf(other), PLACES);
+    return [roth.dtor_room, roth.dtor_current].join("/");
+  };
+  if (rothLines(0) !== rothLines(paidOut))
+    throw new LeftOut("The Roth IRA limit depends on line 4b without the IRA deduction");
+}
+
 function factsInput(scenario: Scenario, result: Evaluated, owner: Owner): FactsInput {
+  const input = readInput(scenario, result, owner);
+  requireKnownDistributions(input, result);
+  return input;
+}
+
+function readInput(scenario: Scenario, result: Evaluated, owner: Owner): FactsInput {
   const accounts = accountsFact(scenario, owner);
   return {
     ...NOTHING,
@@ -794,7 +843,13 @@ const counts = { returns: 0, withFacts: 0, withTax: 0, forms: 0, people: 0 };
 /* The fields that are not an amount of this module's own: every return has them. */
 const COMMON_FIELDS = [
   ...["filingStatus", "livedApartAllYear", "attained50", "compensation", "spouseCompensation"],
-  ...["rothAdjustedGrossIncome", "coverdellContributorsMaximum", "hsaLimit", "archerMonthlyLimit"],
+  ...[
+    "adjustments",
+    "conversionIncome",
+    "coverdellContributorsMaximum",
+    "hsaLimit",
+    "archerMonthlyLimit",
+  ],
   ...["archerCompensation", "traditionalDistributionsInIncome", "spouseIraContributions"],
   "planDeduction",
 ];
@@ -1033,7 +1088,7 @@ const status = (name: string) => ({
 
 const HALFWAY: FactsInput = {
   attained50: false,
-  rothAdjustedGrossIncome: 157_500,
+  adjustments: withIncome(157_500),
   rothValue: 9_000,
 };
 
@@ -1193,8 +1248,49 @@ const EXAMPLES: ReadonlyArray<[name: string, input: FactsInput, tax: number]> = 
   ],
   [
     "Pub. 590-A, Worksheet 2-2: AGI of $151,000, $7,000 under a limit of $6,540",
-    { ...single, rothAdjustedGrossIncome: 151_000, rothContributions: 7_000, rothValue: 9_000 },
+    { ...single, adjustments: withIncome(151_000), rothContributions: 7_000, rothValue: 9_000 },
     28,
+  ],
+  /*
+   * 408AC3-WORKSHEET-2-1: a separate filer who lived with the spouse. $3,000 of wages, $10,000 of benefits, $2,000
+   * deducted for a traditional IRA. Without the deduction $6,800 of the benefits is income, so $9,800, and the limit
+   * is $200. The return has $5,100, so $8,100 with the deduction added back, a limit of $570 and no excess.
+   */
+  [
+    "Roth IRA, social security benefits and an IRA deduction",
+    {
+      ...status("MFS"),
+      compensation: 3_000,
+      adjustments: {
+        ...withIncome(8_100),
+        socialSecurityBenefits: 10_000,
+        benefitsInTotalIncome: 5_100,
+      },
+      traditionalContributions: 2_000,
+      rothContributions: 500,
+      rothValue: 9_000,
+    },
+    18,
+  ],
+  /*
+   * The income of a conversion is out before § 86 applies. $1,000 of other income and $5,100 of the benefits are left,
+   * so the limit is $1,950. With the $8,500 of the return it would be $250.
+   */
+  [
+    "Roth IRA, social security benefits and a conversion",
+    {
+      ...status("MFS"),
+      compensation: 5_000,
+      adjustments: {
+        ...withIncome(59_500),
+        socialSecurityBenefits: 10_000,
+        benefitsInTotalIncome: 8_500,
+      },
+      conversionIncome: 50_000,
+      rothContributions: 2_000,
+      rothValue: 60_000,
+    },
+    3,
   ],
   /*
    * 408AC3-TEN-DOLLAR-ROUNDING: half of the range, and $3,339 of compensation. The reduction of $1,669.50 goes down
@@ -1222,7 +1318,7 @@ const EXAMPLES: ReadonlyArray<[name: string, input: FactsInput, tax: number]> = 
       ...single,
       ...status("QSS"),
       compensation: 200_000,
-      rothAdjustedGrossIncome: 200_000,
+      adjustments: withIncome(200_000),
       rothContributions: 7_000,
       rothValue: 9_000,
     },
@@ -1317,7 +1413,7 @@ const BROKEN_FACTS: ReadonlyArray<[scenario: string, change: FactsInput, clause:
   [FULL_RETURN, { traditionalContributions: 1_501 }, "4973(b)/room"],
   [FULL_RETURN, { traditionalPrior: 8_001 }, "4973(b)/prior"],
   [FULL_RETURN, { traditionalValue: 1_000 }, "4973(b)/tax"],
-  [FULL_RETURN, { rothAdjustedGrossIncome: 155_000 }, "4973(f)/current"],
+  [FULL_RETURN, { adjustments: withIncome(155_000) }, "4973(f)/current"],
   [FULL_RETURN, { rothDistributions: 601 }, "4973(f)/distributions"],
   [FULL_RETURN, { coverdellContributorsMaximum: 100 }, "4973(e)/room"],
   [FULL_RETURN, { archerMonthlyLimit: 100 }, "4973(d)/room"],
@@ -1331,7 +1427,7 @@ const breaks = (violations: Violation[], clause: string): boolean =>
   violations.some((each) => each.clause === clause);
 
 /* The amounts that can be below 0 on a real return: an income, and wages less the deferred pay in them. */
-const SIGNED_FIELDS = ["compensation", "spouseCompensation", "rothAdjustedGrossIncome"];
+const SIGNED_FIELDS = ["compensation", "spouseCompensation"];
 /* The fields that hold no plain amount. */
 const OTHER_FIELDS = Object.keys(NOTHING).filter((name) => typeof NOTHING[name] !== "number");
 const AMOUNT_FIELDS = FACT_FIELDS.filter(
@@ -1432,6 +1528,16 @@ const half = { number: "22", amount: 4_000, accountValue: 8_000 };
 
 const ENGINE_ERRORS: readonly KnownDifference[] = [
   {
+    what: "$6,000 of wages, $2,500 of it excluded Medicaid waiver pay, and $6,000 to an IRA",
+    why: "§ 219(b)(1)(B) counts the compensation includible in gross income, $3,500, so $2,500 is excess. The engine counts all of box 1 (5329/iraCompensation.ts wagesOf)",
+    wages: 6_000,
+    facts: [
+      ["other", facts.OTHER_INCOME_KEYS.medicaidWaiverInW2Box1, 2_500],
+      ["retirement", "retirement.traditional_ira.taxpayer", { contributions: 6_000 }],
+      accountFact({ traditionalIraYearEndValue: 9_000 }),
+    ],
+  },
+  {
     what: "last year's Archer MSA excess of $400, and an employer puts in $500 of a $1,950 limit",
     why: "§ 4973(d)(2)(B) and line 35 both leave $1,450 of room, which takes up the excess. The engine enters 0 on line 35 with any employer contribution (5329/accounts.ts partVI)",
     facts: [
@@ -1486,6 +1592,13 @@ const AGREE: ReadonlyArray<{ what: string; tax: number; facts: KnownDifference["
 ];
 
 const ENGINE_FOLLOWS_THE_FORM: readonly KnownDifference[] = [
+  {
+    what: "$150,500 of wages, $1,000 of it to a § 501(c)(18) plan, and $6,000 to a Roth IRA",
+    why: "408AC3-WORKSHEET-2-1: the income is without the deductions of § 219, so $150,500, and the $6,000 that the plan leaves goes down to $5,810. Worksheet 2-1 leaves the plan deduction in, so $149,500",
+    wages: 150_500,
+    codeH: 1_000,
+    facts: [accountFact({ rothIraContributions: 6_000, rothIraYearEndValue: 9_000 })],
+  },
   {
     what: "$1,000 to a § 501(c)(18) plan and $7,000 to an IRA",
     why: "219B1-PLAN-CONTRIBUTIONS: the plan leaves $6,000 of the limit, so $1,000 is excess. Pub. 590-A says so; the instructions for line 15 do not name the plan",

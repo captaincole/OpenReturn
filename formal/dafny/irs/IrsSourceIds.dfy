@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       163 section IDs, 6994 block IDs
+ * Constants:       163 section IDs, 6996 block IDs
  */
 
 module IrsSourceIds {
@@ -4388,6 +4388,8 @@ module IrsSourceIds {
   const CORPUS_irs_pub_550_2025__wash_sales__b09: string := "irs-pub-550-2025::sec::wash-sales::b09"
   const CORPUS_irs_pub_550_2025__wash_sales__b10: string := "irs-pub-550-2025::sec::wash-sales::b10"
   const CORPUS_irs_pub_560_2025__definitions_you_need_to__b09: string := "irs-pub-560-2025::sec::definitions-you-need-to::b09"
+  const CORPUS_irs_pub_590a_2025__can_you_contribute_to_a_roth__b06: string := "irs-pub-590a-2025::sec::can-you-contribute-to-a-roth::b06"
+  const CORPUS_irs_pub_590a_2025__can_you_contribute_to_a_roth__b08: string := "irs-pub-590a-2025::sec::can-you-contribute-to-a-roth::b08"
   const CORPUS_irs_pub_590a_2025__deducting_an_excess_contribution_in_a_later__b01: string := "irs-pub-590a-2025::sec::deducting-an-excess-contribution-in-a-later::b01"
   const CORPUS_irs_pub_590a_2025__deduction_phaseout__b03: string := "irs-pub-590a-2025::sec::deduction-phaseout::b03"
   const CORPUS_irs_pub_590a_2025__deduction_phaseout__b04: string := "irs-pub-590a-2025::sec::deduction-phaseout::b04"

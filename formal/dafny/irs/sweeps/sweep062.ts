@@ -5,7 +5,7 @@
  *
  *   npx tsx formal/dafny/irs/sweeps/sweep062.ts
  *
- * Where each field of `Facts` comes from:
+ * Where each field of `Facts` comes from (the reader is adjustmentFacts.ts):
  *   - Scenario facts and decisions: filingStatus, livedApartAllYear, claimedAsDependent, each person's
  *     educatorExpenses, attained50 (the date of birth), activeParticipant (Form W-2 box 13, or an own plan),
  *     traditionalContributions, designatedNondeductible, rothContributions, earlierExcess,
@@ -58,21 +58,26 @@ import moneyMod from "../../../../engine/src/money.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
-import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
-import { puertoRicoIncome, samoaIncome } from "./excludedIncome.js";
+import { SweepTracker } from "../../scripts/sweepHelpers.js";
+import {
+  adjustmentDatatypes,
+  NO_FACTS,
+  NOBODY,
+  NOTHING,
+  readerOf,
+  readFacts,
+  STATUSES,
+  TAXED_BENEFITS,
+  TOTAL_INCOME,
+  type Evaluated,
+  type Owner,
+  type Person,
+  type Reader,
+  type ReturnFacts,
+} from "./adjustmentFacts.js";
 
-const {
-  isW2FactKey,
-  readSaversCreditFact,
-  readTaxFavoredAccountsFact,
-  readTraditionalIraFact,
-  studentLoanInterestForms,
-  ADJUSTMENT_KEYS,
-  EDUCATOR_EXPENSE_KEYS,
-  OTHER_INCOME_KEYS,
-  SPOUSE_KEYS,
-  STUDENT_LOAN_KEYS,
-} = factsMod as typeof import("../../../../engine/src/facts/index.js");
+const { EDUCATOR_EXPENSE_KEYS, OTHER_INCOME_KEYS, SPOUSE_KEYS, STUDENT_LOAN_KEYS } =
+  factsMod as typeof import("../../../../engine/src/facts/index.js");
 const { educatorExpensesAfterExclusion } =
   adjustmentsMod as typeof import("../../../../engine/src/federal/schedule-1/adjustments.js");
 const { iraDeduction } =
@@ -84,10 +89,6 @@ const { studentLoanInterestWholeDollars } =
 const { roundDollars } = moneyMod as typeof import("../../../../engine/src/money.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
-
-type Evaluated = Awaited<ReturnType<typeof evaluateScenarioForms>>;
-type FactRow = Scenario["facts"][number];
-type Owner = "taxpayer" | "spouse";
 
 const TAX_YEAR = 2025;
 
@@ -110,133 +111,13 @@ const { M, T, BigNumber } = vm.runInNewContext(
   { require: createRequire(resolve(here, "../../../package.json")), console, process, Buffer },
 );
 
-function int(value: number): unknown {
-  if (!Number.isInteger(value)) throw new Error(`${value} is not a whole number`);
-  return new BigNumber(value);
-}
+const { int, factsOf } = adjustmentDatatypes({ M, T, BigNumber });
 
-function cents(dollars: number): unknown {
-  const amount = Math.round(dollars * 100);
-  if (Math.abs(amount - dollars * 100) > 1e-6)
-    throw new Error(`${dollars} is not a whole number of cents`);
-  return int(amount);
-}
-
-/* === Facts and lines, first as plain values in dollars, then as the module's datatypes === */
-
-const PAY_IN_CENTS = [
-  "wages",
-  "statutoryEmployeeExpenses",
-  "deferredPay",
-  "wagesExcludedFromIncome",
-  "combatPay",
-  "graduateStudyPay",
-] as const;
-const PAY_IN_DOLLARS = [
-  "alimonyUnderOldAgreement",
-  "businessProfit",
-  "businessProfitExcluded",
-  "scheduleSEEarnings",
-  "selfEmploymentTaxDeduction",
-  "ownPlanDeduction",
-] as const;
-type Pay = Record<(typeof PAY_IN_CENTS)[number] | (typeof PAY_IN_DOLLARS)[number], number>;
-
-const CONTRIBUTIONS = [
-  "traditionalContributions",
-  "designatedNondeductible",
-  "rothContributions",
-  "earlierExcess",
-  "earlierExcessTakenOut",
-  "planContributions",
-  "payFromPlanEmployer",
-] as const;
-interface Person extends Pay, Record<(typeof CONTRIBUTIONS)[number], number> {
-  educatorExpenses: number;
-  attained50: boolean;
-  activeParticipant: boolean;
-}
-
-type Status = "Single" | "MFJ" | "MFS" | "HOH" | "QSS";
-interface Exclusion {
-  excluded: number;
-  denied: number;
-}
-
-interface ReturnFacts {
-  taxYear: number;
-  filingStatus: Status;
-  livedApartAllYear: boolean;
-  taxpayer: Person;
-  /* Only on a joint return. */
-  spouse?: Person;
-  spouseActive: boolean;
-  marriedHeadOfHousehold: boolean;
-  totalIncome: number;
-  otherAdjustments: number;
-  socialSecurityBenefits: number;
-  benefitsInTotalIncome: number;
-  taxExemptInterest: number;
-  iraDistributionsInTotalIncome: number;
-  iraDistributionsWithoutTheDeduction: number;
-  savingsBondInterestExcluded: number;
-  adoptionBenefitsExcluded: number;
-  foreignEarnedIncome: Exclusion;
-  foreignHousingDeduction: number;
-  samoaIncome: Exclusion;
-  puertoRicoIncome: Exclusion;
-  claimedAsDependent: boolean;
-  studentLoanInterest: number;
-  interestPaidFromTuitionProgram: number;
-}
-
+/* === The lines === */
 const LINES = ["11", "20", "21", "24f"] as const;
 type LineName = (typeof LINES)[number];
 /* Undefined: the engine reports a gap, so there is no amount to check. */
 type Lines = Record<LineName, number | undefined>;
-
-const personOf = (person: Person): unknown =>
-  M.Person.create_Person(
-    cents(person.educatorExpenses),
-    person.attained50,
-    person.activeParticipant,
-    M.Compensation.create_Compensation(
-      ...PAY_IN_CENTS.map((name) => cents(person[name])),
-      ...PAY_IN_DOLLARS.map((name) => int(person[name])),
-    ),
-    ...CONTRIBUTIONS.map((name) => cents(person[name])),
-  );
-
-const excludedOf = ({ excluded, denied }: Exclusion): unknown =>
-  M.Excluded.create_Excluded(int(excluded), int(denied));
-
-const factsOf = (facts: ReturnFacts): unknown =>
-  M.Facts.create_Facts(
-    int(facts.taxYear),
-    T.FilingStatus[`create_${facts.filingStatus}`](),
-    facts.livedApartAllYear,
-    personOf(facts.taxpayer),
-    facts.spouse === undefined
-      ? M.Spouse.create_NotOnTheReturn(facts.spouseActive)
-      : M.Spouse.create_OnTheReturn(personOf(facts.spouse)),
-    facts.marriedHeadOfHousehold,
-    int(facts.totalIncome),
-    int(facts.otherAdjustments),
-    int(facts.socialSecurityBenefits),
-    int(facts.benefitsInTotalIncome),
-    int(facts.taxExemptInterest),
-    int(facts.iraDistributionsInTotalIncome),
-    int(facts.iraDistributionsWithoutTheDeduction),
-    int(facts.savingsBondInterestExcluded),
-    int(facts.adoptionBenefitsExcluded),
-    excludedOf(facts.foreignEarnedIncome),
-    int(facts.foreignHousingDeduction),
-    excludedOf(facts.samoaIncome),
-    excludedOf(facts.puertoRicoIncome),
-    facts.claimedAsDependent,
-    cents(facts.studentLoanInterest),
-    cents(facts.interestPaidFromTuitionProgram),
-  );
 
 const lineOf = (amount: number | undefined): unknown =>
   amount === undefined ? M.Line.create_NotFigured() : M.Line.create_Amount(int(amount));
@@ -284,45 +165,12 @@ const clauseOf = (line: LineName): string => `Schedule 1 line ${line}`;
 
 /* === The engine's lines === */
 
-interface FieldResult {
-  ok: boolean;
-  value?: unknown;
-  unsupported?: boolean;
-  behindGap?: unknown;
-  reason?: string;
-}
-
-function readerOf(result: Evaluated) {
-  const fields = new Map(
-    [...result.forms.values()].flatMap((form) =>
-      form.fields.map((field) => [field.fieldId, field.result as FieldResult | undefined] as const),
-    ),
-  );
-  const amount = (id: string): number | undefined => {
-    assertCatalogFieldId(id);
-    const found = fields.get(id);
-    return found?.ok && typeof found.value === "number" ? found.value : undefined;
-  };
-  const gap = (id: string): string | undefined => {
-    const found = fields.get(id);
-    if (found === undefined || found.ok) return undefined;
-    if (found.unsupported !== true && found.behindGap === undefined) return undefined;
-    return found.reason ?? "no reason";
-  };
-  const orZero = (id: string): number => amount(id) ?? 0;
-  return { amount, gap, orZero };
-}
-type Reader = ReturnType<typeof readerOf>;
-
 const LINE_IDS: Record<LineName, string> = {
   "11": "schedule-1.1.line.11",
   "20": "schedule-1.1.line.20",
   "21": "schedule-1.1.line.21",
   "24f": "schedule-1.1.line.24f",
 };
-const OTHER_ADJUSTMENTS = ["12", "13", "14", "15", "16", "17", "18", "19a", "23", "25"];
-const TOTAL_INCOME = "form-1040.line.9";
-const TAXED_BENEFITS = "form-1040.line.6b";
 
 /* A blank line is 0, and a line with a gap has no amount. */
 const readLines = (reader: Reader): Lines =>
@@ -334,156 +182,6 @@ const readLines = (reader: Reader): Lines =>
   ) as Lines;
 
 /* === The facts of one return === */
-
-const STATUSES: Record<string, Status> = {
-  single: "Single",
-  married_filing_jointly: "MFJ",
-  married_filing_separately: "MFS",
-  head_of_household: "HOH",
-  qualifying_surviving_spouse: "QSS",
-};
-
-const total = (amounts: number[]): number => amounts.reduce((sum, amount) => sum + amount, 0);
-/* A sum of cents without the noise of binary fractions. */
-const money = (amounts: number[]): number => Math.round(total(amounts) * 100) / 100;
-
-const w2sOf = (rows: FactRow[], owner: Owner): W2FactValue[] =>
-  rows
-    .filter((row) => row.category === "wages" && isW2FactKey(row.key))
-    .map((row) => row.value as W2FactValue)
-    .filter((w2) => (w2.owner ?? "taxpayer") === owner);
-
-const box12 = (w2s: W2FactValue[], code: string): number =>
-  money(
-    w2s
-      .flatMap((w2) => w2.box12 ?? [])
-      .filter((entry) => entry.code === code)
-      .map((entry) => entry.amount),
-  );
-
-/* § 219(b)(5)(B): 50 before the close of the year. */
-function isFifty(dateOfBirth: unknown): boolean {
-  const year = Number(/\d{4}/.exec(String(dateOfBirth ?? ""))?.[0]);
-  return TAX_YEAR - year >= 50;
-}
-
-type ByKey = ReadonlyMap<string, unknown>;
-const amountFact = (byKey: ByKey, key: string): number => {
-  const value = byKey.get(key);
-  return typeof value === "number" ? value : 0;
-};
-
-function payOf(
-  rows: FactRow[],
-  byKey: ByKey,
-  result: Evaluated,
-  reader: Reader,
-  owner: Owner,
-): Pay {
-  const w2s = w2sOf(rows, owner);
-  const first = owner === "taxpayer";
-  const business = (result.filingInfo.scheduleSEPeople ?? []).find((one) => one.owner === owner);
-  const line13 = business?.files === true ? business.lines["0.line.13"] : 0;
-  if (line13 !== undefined && typeof line13 !== "number")
-    throw new Error("Schedule SE line 13 is a gap");
-  const boxEleven = money([...w2s.map((w2) => w2.box11 ?? 0), box12(w2s, "Z")]);
-  const pensionInBox1 = first
-    ? amountFact(byKey, OTHER_INCOME_KEYS.nonqualifiedPensionInW2Box1)
-    : 0;
-  return {
-    wages: money(w2s.map((w2) => w2.box1)),
-    statutoryEmployeeExpenses: 0,
-    deferredPay: Math.max(boxEleven, pensionInBox1),
-    wagesExcludedFromIncome: first
-      ? amountFact(byKey, OTHER_INCOME_KEYS.medicaidWaiverInW2Box1)
-      : 0,
-    combatPay: box12(w2s, "Q"),
-    graduateStudyPay: 0,
-    alimonyUnderOldAgreement: first ? reader.orZero("schedule-1.0.line.2a") : 0,
-    businessProfit: Math.round(business?.line3 ?? 0),
-    businessProfitExcluded: 0,
-    scheduleSEEarnings: Math.round(business?.line6 ?? 0),
-    selfEmploymentTaxDeduction: line13 ?? 0,
-    ownPlanDeduction: first ? reader.orZero("schedule-1.1.line.16") : 0,
-  };
-}
-
-const TAKEN_OUT = [
-  "form-5329.0.line.11_traditional_ira_distributions_in_income",
-  "form-5329.0.line.12_traditional_ira_prior_excess_distributions",
-];
-
-function personFrom(
-  rows: FactRow[],
-  byKey: ByKey,
-  result: Evaluated,
-  reader: Reader,
-  owner: Owner,
-): Person {
-  const w2s = w2sOf(rows, owner);
-  const ira = readTraditionalIraFact(byKey, owner) ?? {};
-  const accounts = readTaxFavoredAccountsFact(byKey, owner) ?? {};
-  const withCodeH = w2s.filter((w2) => (w2.box12 ?? []).some((entry) => entry.code === "H"));
-  const ownPlan =
-    owner === "taxpayer" && amountFact(byKey, ADJUSTMENT_KEYS.selfEmployedPlanDeduction) > 0;
-  const earlierExcess = accounts.traditionalIraPriorExcess ?? 0;
-  if (owner === "spouse" && earlierExcess > 0)
-    throw new Error("The spouse's Form 5329 is not read here");
-  return {
-    ...payOf(rows, byKey, result, reader, owner),
-    educatorExpenses: amountFact(byKey, EDUCATOR_EXPENSE_KEYS[owner]),
-    attained50: isFifty(byKey.get(owner === "taxpayer" ? "identity.dob" : SPOUSE_KEYS.dob)),
-    activeParticipant: ownPlan || w2s.some((w2) => w2.box13?.retirementPlan === true),
-    /* With no `contributions` the fact states only the nondeductible part. */
-    traditionalContributions: ira.contributions ?? ira.nondeductibleContributions ?? 0,
-    designatedNondeductible: ira.nondeductibleContributions ?? 0,
-    rothContributions:
-      accounts.rothIraContributions ??
-      readSaversCreditFact(byKey, owner)?.rothIraContributions ??
-      0,
-    earlierExcess,
-    earlierExcessTakenOut: earlierExcess > 0 ? total(TAKEN_OUT.map(reader.orZero)) : 0,
-    planContributions: box12(withCodeH, "H"),
-    payFromPlanEmployer: money(withCodeH.map((w2) => w2.box1)),
-  };
-}
-
-const NOTHING: Exclusion = { excluded: 0, denied: 0 };
-
-function readFacts(scenario: Scenario, result: Evaluated, reader: Reader): ReturnFacts {
-  const rows = scenario.facts;
-  const byKey = new Map(rows.map((row) => [row.key, row.value]));
-  const status = STATUSES[result.filingInfo.filingStatus ?? ""];
-  if (status === undefined) throw new Error("The filing status is not known");
-  const { orZero } = reader;
-  const adjustments = OTHER_ADJUSTMENTS.map((line) => orZero(`schedule-1.1.line.${line}`));
-  const person = (owner: Owner) => personFrom(rows, byKey, result, reader, owner);
-  return {
-    taxYear: scenario.taxYear,
-    filingStatus: status,
-    livedApartAllYear: byKey.get(SPOUSE_KEYS.livedApartAllYear) === true,
-    taxpayer: person("taxpayer"),
-    spouse: status === "MFJ" ? person("spouse") : undefined,
-    spouseActive: false,
-    marriedHeadOfHousehold: false,
-    totalIncome: orZero(TOTAL_INCOME),
-    otherAdjustments: total(adjustments) - orZero(LINE_IDS["24f"]),
-    socialSecurityBenefits: orZero("form-1040.line.6a"),
-    benefitsInTotalIncome: orZero(TAXED_BENEFITS),
-    taxExemptInterest: orZero("form-1040.line.2a"),
-    iraDistributionsInTotalIncome: orZero("form-1040.line.4b"),
-    iraDistributionsWithoutTheDeduction: orZero("form-1040.line.4b"),
-    savingsBondInterestExcluded: orZero("form-8815.0.line.14_excludable_bond_interest"),
-    adoptionBenefitsExcluded: orZero("form-8839.1.line.30_total_excluded_benefits"),
-    foreignEarnedIncome: { excluded: Math.abs(orZero("schedule-1.0.line.8d")), denied: 0 },
-    foreignHousingDeduction: orZero("schedule-1.1.line.24j"),
-    samoaIncome: samoaIncome(rows) ?? NOTHING,
-    puertoRicoIncome: puertoRicoIncome(rows) ?? NOTHING,
-    claimedAsDependent: byKey.get(STUDENT_LOAN_KEYS.claimedAsDependent) === true,
-    studentLoanInterest: money(studentLoanInterestForms(rows).map((form) => form.box1)),
-    interestPaidFromTuitionProgram: 0,
-  };
-}
 
 /* === Which rules a return reaches === */
 
@@ -587,15 +285,6 @@ interface Swept extends Checked {
   reader: Reader;
 }
 const passing = new Map<string, Checked>();
-
-const NOBODY: Person = {
-  ...(Object.fromEntries(
-    [...PAY_IN_CENTS, ...PAY_IN_DOLLARS, ...CONTRIBUTIONS].map((name) => [name, 0]),
-  ) as Pay & Record<(typeof CONTRIBUTIONS)[number], number>),
-  educatorExpenses: 0,
-  attained50: false,
-  activeParticipant: false,
-};
 
 /*
  * Inputs that the run does not have. Each would change a line, so the engine must report a gap on that line:
@@ -1147,30 +836,6 @@ async function runMadeReturns(scenarios: Scenario[]): Promise<void> {
 
 /* === The engine's own functions, at every income of each range === */
 
-const NO_FACTS: ReturnFacts = {
-  taxYear: TAX_YEAR,
-  filingStatus: "Single",
-  livedApartAllYear: false,
-  taxpayer: NOBODY,
-  spouseActive: false,
-  marriedHeadOfHousehold: false,
-  totalIncome: 0,
-  otherAdjustments: 0,
-  socialSecurityBenefits: 0,
-  benefitsInTotalIncome: 0,
-  taxExemptInterest: 0,
-  iraDistributionsInTotalIncome: 0,
-  iraDistributionsWithoutTheDeduction: 0,
-  savingsBondInterestExcluded: 0,
-  adoptionBenefitsExcluded: 0,
-  foreignEarnedIncome: NOTHING,
-  foreignHousingDeduction: 0,
-  samoaIncome: NOTHING,
-  puertoRicoIncome: NOTHING,
-  claimedAsDependent: false,
-  studentLoanInterest: 0,
-  interestPaidFromTuitionProgram: 0,
-};
 const person = (more: Partial<Person>): Person => ({ ...NOBODY, ...more });
 const facts = (more: Partial<ReturnFacts>): ReturnFacts => ({ ...NO_FACTS, ...more });
 

@@ -694,7 +694,7 @@ The statute is followed in both. The reasons are in the records of `IRC_408_ProR
 
 - **The rounding to $10,** § 219(g)(2)(C): the statute rounds the reduction down and the worksheet rounds the limit up. For $7,000 and $8,000 that is one amount (lemma `RoundingTheReductionDownRoundsTheLimitUp`). `408AC3-TEN-DOLLAR-ROUNDING` differs because a Roth IRA's maximum can be an odd amount of compensation.
 - **Pub. 590-A, Worksheet 1-2, Example 1** prints $6,825 for a joint income of $126,500. Its own line 4 says to go up to a multiple of $10, so $6,830, as the statute gives.
-- **Nontaxable pay in Form W-2 box 1** is not compensation: § 219(b)(1)(B) counts what is includible in gross income. [IRS information letter 2015-0026](https://www.irs.gov/pub/irs-wd/15-0026.pdf) says so of Medicaid waiver payments. The engine counts them.
+- **Nontaxable pay in Form W-2 box 1** is not compensation: § 219(b)(1)(B) counts what is includible in gross income. [IRS information letter 2015-0026](https://www.irs.gov/pub/irs-wd/15-0026.pdf) says so of Medicaid waiver payments. The engine counts them. The sweeps of §§ 408A and 4973 and of Form 8606 use the same compensation: with $2,500 of such pay in $6,000 of wages and $6,000 contributed, the excess is $2,500 and the tax $150.
 - **Cents:** § 6102(c) and 26 CFR § 301.6102-1(c) round the amount of the line and nothing before it. The engine is $1 low on an exact 50 cents and $1 high just under it. The first can be defended: the 1040 instructions say "you must round all amounts", and a filer who rounds line 8 of the worksheet gets the engine's amount.
 - **Born on January 1, 1976:** the sweeps take age 50 from the birthday, so this person is 49 at the end of 2025. `25A-I-JANUARY-1-BIRTHDAY` shows that the texts on such a birthday differ. No scenario has one.
 
@@ -895,6 +895,13 @@ Five choices depart from statute, regulation, form. Each links a source outside 
 - **Form 5329, line 19:** $236,000 "if married filing jointly or qualifying surviving spouse".
 - **Choice: the higher threshold.** [Notice 2024-80](https://www.irs.gov/pub/irs-drop/n-24-80.pdf) sets the 2025 amount "for married taxpayers filing a joint return or for taxpayers filing as a qualifying widow(er)" at $236,000.
 - **Dollars:** a surviving spouse with $200,000 puts $7,000 in a Roth IRA. Tax $0; under the other reading all $7,000 is excess and the tax is $420.
+
+### `408AC3-WORKSHEET-2-1`: the income for the Roth IRA limit
+
+- **Followed:** § 408A(c)(3)(B)(i), "in the same manner as under section 219(g)(3), except that any amount included in gross income under subsection (d)(3) shall not be taken into account". [26 CFR § 1.408A-3](https://www.law.cornell.edu/cfr/text/26/1.408A-3), A-5, says the same. So the module takes the income of § 219(g)(3)(A) from `IRC_062_Adjustments`, with the conversions out first: § 86 applies without the IRA deduction, and every deduction of § 219 is left out. See `219G3A-WORKSHEET-1-1`.
+- **Not followed:** Worksheet 2-1 of [Pub. 590-A](https://www.irs.gov/publications/p590a), which starts from line 11a as filed and adds back Schedule 1 lines 20 and 21. Its note lets a filer figure the income again for social security, only when it is over the end of the range.
+- **Dollars, § 86:** a separate filer who lived with the spouse, $3,000 of wages, $10,000 of benefits, $2,000 deducted for a traditional IRA, $500 to a Roth IRA. Followed: income $9,800, a limit of $200, a tax of $18. Not followed: $8,100, $570 and $0. For every other filer the range starts so high that 85 percent of any usual benefits is in income by both. The engine reports a gap on such a return.
+- **Dollars, § 501(c)(18):** single, $150,500 of wages, $1,000 of it to the plan, $6,000 to a Roth IRA. Followed: a tax of $11. Not followed, and the engine: $0.
 
 ### `408AC3-ROTH-RATIO-PLACES`: the ratio that lowers the Roth IRA limit
 

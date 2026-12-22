@@ -9,10 +9,12 @@
 
 include "../shared/TaxCore.dfy"
 include "IrsSourceIds.dfy"
+include "IRC_062_Adjustments.dfy"
 
 module IRC_072t_4973_RetirementPenalties {
   import opened TaxCore
   import IrsSourceIds
+  import IRC_062_Adjustments
 
   // ---------------------------------------------------------------------------
   // Numbers, each as its own block prints it (checked by checkNumbers.mjs)
@@ -171,6 +173,19 @@ module IRC_072t_4973_RetirementPenalties {
     "The statute gives the higher threshold to “a taxpayer filing a joint return” and the lower one to “any other taxpayer”. A surviving spouse files no joint return. The form's instructions print $236,000 for a “qualifying surviving spouse”, and Notice 2024-80 sets that amount for “taxpayers filing as a qualifying widow(er)”."
   )
 
+  datatype RothIncomeReading =
+    | SameMannerAsSection219         // the income of § 219(g)(3)(A), without the conversions
+    | FiledIncomeWithAddBacks        // adjusted gross income as filed, with the deductions added back
+
+  const ACTIVE_ROTH_INCOME_RULE: RuleChoice<RothIncomeReading> := RuleChoice(
+    "408AC3-WORKSHEET-2-1",
+    SameMannerAsSection219,
+    FiledIncomeWithAddBacks,
+    IrsSourceIds.USC_s408a__c_3_B + "; " + IrsSourceIds.USC_s219__g_3,
+    IrsSourceIds.CORPUS_irs_pub_590a_2025__can_you_contribute_to_a_roth__b06,
+    "The statute figures the income “in the same manner as under section 219(g)(3)”, except the income of a conversion. That section applies section 86 to the income without the IRA deduction, so the taxable social security benefits are not those on the return. It also leaves out every deduction of section 219, the one for a section 501(c)(18) plan too. Worksheet 2-1 of Pub. 590-A starts from line 11a and adds back Schedule 1 lines 20 and 21. Its note lets a filer figure the income again for social security, and only when it is over the end of the range. The two differ for a separate filer who lived with the spouse, whose range starts at zero. IRC_062_Adjustments has the one definition."
+  )
+
   datatype RothRatioReading =
     | RoundedDecimal                 // the places that the filer uses, 3 or more
     | ExactRatio
@@ -256,6 +271,8 @@ module IRC_072t_4973_RetirementPenalties {
         "Last year's Roth IRA excess, and contributions to a traditional IRA this year"),
       ConflictRecordOf(ACTIVE_SURVIVING_SPOUSE_RULE, "partial_conflict", "AsOnAJointReturn", "AsAnyOtherTaxpayer",
         "A qualifying surviving spouse with modified AGI over $150,000"),
+      ConflictRecordOf(ACTIVE_ROTH_INCOME_RULE, "partial_conflict", "SameMannerAsSection219", "FiledIncomeWithAddBacks",
+        "A separate filer who lived with the spouse, with social security benefits and an IRA deduction, or a section 501(c)(18) plan"),
       ConflictRecordOf(ACTIVE_ROTH_RATIO_RULE, "form_mechanics", "RoundedDecimal", "ExactRatio",
         "The income is inside the range where the Roth IRA limit goes down"),
       ConflictRecordOf(ACTIVE_ROTH_TEN_DOLLAR_RULE, "partial_conflict", "ReductionRoundedDown", "LimitRoundedUp",
@@ -348,7 +365,8 @@ module IRC_072t_4973_RetirementPenalties {
     spouseCompensation: Dollars,             // § 219(c): a joint return only
     spouseIraContributions: Dollars,         // § 219(c)(1)(B)(ii)(I) to (III), with the spouse's § 501(c)(18) deduction
     planDeduction: Dollars,                  // § 219(b)(3): the person's § 501(c)(18) deduction, IRC_062_Adjustments
-    rothAdjustedGrossIncome: Dollars,        // § 408A(c)(3)(B)(i): AGI (§ 62) as §§ 219(g)(3)(A) and 408A(d)(3) adjust it
+    adjustments: IRC_062_Adjustments.Facts,  // the whole return's: the income of § 219(g)(3)(A)
+    conversionIncome: Dollars,               // § 408A(d)(3), both spouses: Form 8606 line 18, and plan rollovers on line 5b
 
     // Each contribution counts neither a rollover nor an amount returned in time with its income
     // (§§ 408(d)(4), 220(f)(3), 530(d)(4)(C), 223(f)(3), 529A(b)(2)): it is “an amount not contributed”.
@@ -419,6 +437,8 @@ module IRC_072t_4973_RetirementPenalties {
           && f.claims[i].amount >= 0 && f.claims[i].repaid >= 0 && ValidException(f.claims[i].exception))
     && f.medicalDeduction >= 0 && f.firstHomeTreatedBefore >= 0 && f.domesticAbuseTreatedBefore >= 0
     && f.spouseIraContributions >= 0 && f.planDeduction >= 0
+    && IRC_062_Adjustments.ValidFacts(f.adjustments) && f.conversionIncome >= 0
+    && f.adjustments.filingStatus == f.filingStatus && f.adjustments.livedApartAllYear == f.livedApartAllYear
     && f.traditionalContributions >= 0 && f.traditionalPrior.amount >= 0 && f.traditionalDistributionsInIncome >= 0
     && f.traditionalPriorReturned >= 0 && f.traditionalValue >= 0
     && f.rothContributions >= 0 && f.rothPrior.amount >= 0 && f.rothDistributions >= 0 && f.rothValue >= 0
@@ -873,9 +893,21 @@ module IRC_072t_4973_RetirementPenalties {
       Max(Min(Pos(maximum), REDUCED_LIMIT_FLOOR_219g2B.value), Clause_219_g_2_C_Reduced(Pos(maximum), ratio, rounding))
   }
 
+  // § 408A(c)(3)(B)(i): adjusted gross income “in the same manner as under section 219(g)(3), except that any
+  // amount included in gross income under subsection (d)(3) shall not be taken into account”. So the conversion
+  // is out before § 86 applies too.
+  function Clause_408A_c_3_B_i_Income(f: Facts): Dollars {
+    var a := f.adjustments.(totalIncome := f.adjustments.totalIncome - f.conversionIncome);
+    match ACTIVE_ROTH_INCOME_RULE.chosen
+    case SameMannerAsSection219 => IRC_062_Adjustments.Clause_219_g_3_A_Income(a)
+    case FiledIncomeWithAddBacks =>
+      a.totalIncome - a.otherAdjustments - IRC_062_Adjustments.Line11(a) - IRC_062_Adjustments.Line24f(a)
+      + a.savingsBondInterestExcluded + a.adoptionBenefitsExcluded + IRC_062_Adjustments.WithoutSection911(a)
+  }
+
   function Clause_408A_c_3_LimitForIncome(f: Facts, places: nat): Dollars {
     var maximum := Clause_219_b_1_Maximum(f);
-    var income := f.rothAdjustedGrossIncome;
+    var income := Clause_408A_c_3_B_i_Income(f);
     var joint := match ACTIVE_SURVIVING_SPOUSE_RULE.chosen
       case AsOnAJointReturn => f.filingStatus == MFJ || f.filingStatus == QSS
       case AsAnyOtherTaxpayer => f.filingStatus == MFJ;
@@ -1320,6 +1352,13 @@ module IRC_072t_4973_RetirementPenalties {
         IrsSourceIds.USC_s408a__c_3_A,
         IrsSourceIds.USC_s219__g_2,
         IrsSourceIds.CFR_s1_408a_3__qa3_b
+      ]),
+      ClauseCitation("Clause_408A_c_3_B_i_Income", [
+        IrsSourceIds.USC_s408a__c_3_B,
+        IrsSourceIds.USC_s408a__d_3_A,
+        IrsSourceIds.USC_s219__g_3,
+        IrsSourceIds.CFR_s1_408a_3__qa5,
+        IrsSourceIds.CORPUS_irs_pub_590a_2025__can_you_contribute_to_a_roth__b08
       ]),
       ClauseCitation("Clause_408A_c_3_LimitForIncome", [
         IrsSourceIds.USC_s408a__c_3_A,
