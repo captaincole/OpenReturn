@@ -7,6 +7,7 @@ import { listPriorYearRuns } from "../../db/priorYearIngestRuns";
 import { listDocuments, uploadsById, type UserDocumentRow } from "../../db/userDocuments";
 import { deductionsView } from "../../deductions/state";
 import { loadAndEvaluateScenario } from "../../loadScenario";
+import { redactIds } from "../../models";
 import { mainThreadId } from "../../threads";
 import { attachedDocumentIds, attachmentForWeb } from "../../tools/core/attachments";
 import { buildCaseStateForScenario } from "../../tools/core/caseState";
@@ -66,6 +67,7 @@ export const appStateRoute = registerApiRoute("/app/state", {
     return ctx.json({
       taxpayerFirstName: caseState.filingInfo.taxpayerFirstName ?? null,
       authEmail: caseState.authEmail,
+      redacting: redactIds(),
       plan,
       factCount: caseState.factCount,
       decisionCount: caseState.decisionRows.length,

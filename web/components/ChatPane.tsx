@@ -7,6 +7,7 @@ import { PlanRail } from "@/components/PlanRail";
 import { useStickToBottom } from "@/components/useStickToBottom";
 import { cn } from "@/lib/cn";
 import { type TaxReturn } from "@/lib/returns";
+import { withoutCutToken, withValues } from "@/lib/tokens";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 interface ChatPaneProps {
@@ -49,8 +50,13 @@ export function ChatPane({ activeReturn }: ChatPaneProps) {
             </div>
           </div>
         )}
-        {renderMessages.map((msg) => (
-          <MessageBubble key={msg.id} msg={msg} cadeBusy={cadeBusy} />
+        {renderMessages.map((msg, index) => (
+          <MessageBubble
+            key={msg.id}
+            msg={msg}
+            cadeBusy={cadeBusy}
+            isLast={index === renderMessages.length - 1}
+          />
         ))}
       </div>
 
@@ -60,7 +66,16 @@ export function ChatPane({ activeReturn }: ChatPaneProps) {
   );
 }
 
-function MessageBubble({ msg, cadeBusy }: { msg: ChatMessage; cadeBusy: boolean }) {
+interface MessageBubbleProps {
+  msg: ChatMessage;
+  cadeBusy: boolean;
+  isLast: boolean;
+}
+
+function MessageBubble({ msg, cadeBusy, isLast }: MessageBubbleProps) {
+  const { tokenValues } = useAppShell();
+  const arriving = cadeBusy && isLast && tokenValues !== null;
+  const content = arriving ? withoutCutToken(msg.content) : msg.content;
   return (
     <div className={msg.role === "user" ? "flex justify-end" : "flex items-start gap-2.5"}>
       {msg.role === "assistant" && <CadeAvatar />}
@@ -89,11 +104,11 @@ function MessageBubble({ msg, cadeBusy }: { msg: ChatMessage; cadeBusy: boolean 
             Not saved to your documents: {msg.attachmentError}
           </div>
         )}
-        {msg.content ? (
+        {content ? (
           msg.role === "assistant" ? (
-            <Markdown>{msg.content}</Markdown>
+            <Markdown values={tokenValues}>{content}</Markdown>
           ) : (
-            msg.content
+            withValues(content, tokenValues)
           )
         ) : (
           cadeBusy && <TypingDots />

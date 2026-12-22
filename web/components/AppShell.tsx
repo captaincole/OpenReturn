@@ -4,12 +4,14 @@ import { ChatPane } from "@/components/ChatPane";
 import { ConversationSwitch } from "@/components/ConversationSwitch";
 import { TopBar } from "@/components/TopBar";
 import { useConversations, type ChatMessage, type SendChatOpts } from "@/components/useCadeChat";
+import { useTokenValues } from "@/components/useTokenValues";
 import { fetchState, UnauthorizedError, type CaseState } from "@/lib/api";
 import { signOut } from "@/lib/auth";
 import { DEDUCTIONS_SEGMENT, type Conversation } from "@/lib/chatSession";
 import { cn } from "@/lib/cn";
 import { type UserProfile } from "@/lib/profile";
 import { type TaxReturn } from "@/lib/returns";
+import { type TokenValues } from "@/lib/tokens";
 import { useSelectedLayoutSegment } from "next/navigation";
 import {
   createContext,
@@ -40,6 +42,8 @@ interface AppShellContextValue {
   messages: ChatMessage[];
   setMessages: Dispatch<SetStateAction<ChatMessage[]>>;
   cadeBusy: boolean;
+  /* What shows for a token in Cade's words, the user's and the plan's: each still holds them (lib/tokens.ts). */
+  tokenValues: TokenValues | null;
   /* The phone's pane, kept per conversation: each route opens on its own. */
   mobilePane: MobilePane;
   setMobilePane: (pane: MobilePane) => void;
@@ -104,6 +108,13 @@ export function AppShell({
     conversation,
   );
 
+  /* Every text the page shows that can hold a token. */
+  const withTokens = [
+    ...chat.messages.map((message) => message.content),
+    ...(state?.plan ?? []).map((item) => item.title),
+  ];
+  const tokenValues = useTokenValues(state?.redacting ?? false, withTokens.join("\n"));
+
   useEffect(() => {
     void refreshState();
     void chat.loadChatHistory();
@@ -124,6 +135,7 @@ export function AppShell({
     messages: chat.messages,
     setMessages: chat.setMessages,
     cadeBusy: chat.cadeBusy,
+    tokenValues,
     mobilePane: mobilePanes[conversation],
     setMobilePane,
     sendChat: chat.sendChat,

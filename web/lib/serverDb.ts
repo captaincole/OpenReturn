@@ -10,6 +10,7 @@ import {
   type StoredScheduleA,
   type TaxPictureData,
 } from "@/lib/taxPicture";
+import { shownValue, type TokenValues } from "@/lib/tokens";
 import { createClient, type Client, type Row } from "@libsql/client";
 import { resolve } from "node:path";
 
@@ -200,6 +201,28 @@ export async function fetchActivityItems(
   return [...factItems, ...decisionItems]
     .sort((left, right) => (left.createdAt < right.createdAt ? 1 : -1))
     .slice(0, safeLimit);
+}
+
+/*
+ * What the page shows for each token of the owner's return, which is the vault
+ * Cade's tools use (cade/src/mastra/db/idVault.ts). No full ID number is in it.
+ */
+export async function fetchTokens(userId: string, taxYear: number): Promise<TokenValues> {
+  try {
+    const filing = await getOwnerReturnByYear(userId, taxYear);
+    if (!filing) return {};
+    const res = await appDb().execute({
+      sql: `SELECT kind, token, value FROM id_vault WHERE filing_id = ? AND user_id = ?`,
+      args: [filing.filingId, userId],
+    });
+    return Object.fromEntries(
+      res.rows.map((row) => [str(row.token), shownValue(str(row.kind), str(row.value))]),
+    );
+  } catch (err) {
+    /* Cade makes the tables when it starts: before that there is nothing to show. */
+    if (err instanceof Error && err.message.includes("no such table")) return {};
+    throw err;
+  }
 }
 
 function rowToAction(row: Row): RequestedAction {

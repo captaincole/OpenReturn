@@ -1,7 +1,9 @@
 "use client";
 
+import { useAppShell } from "@/components/AppShell";
 import { type PlanItem } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { withValues } from "@/lib/tokens";
 import { useState } from "react";
 
 const CAP = 3;
@@ -95,6 +97,7 @@ function PlanList({ active, visible, showAll, onToggle }: PlanListProps) {
 }
 
 function PlanRailRow({ item }: { item: PlanItem }) {
+  const { tokenValues } = useAppShell();
   const isDoing = item.status === "doing";
   return (
     <li className="flex items-start gap-2">
@@ -109,7 +112,7 @@ function PlanRailRow({ item }: { item: PlanItem }) {
           isDoing ? "text-ink-primary" : "text-ink-secondary",
         )}
       >
-        {item.title}
+        {withValues(item.title, tokenValues)}
       </span>
     </li>
   );

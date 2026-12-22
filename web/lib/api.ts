@@ -45,6 +45,8 @@ export interface IncomeSoFar {
 export interface CaseState {
   taxpayerFirstName: string | null;
   authEmail: string | null;
+  /** REDACT_IDS is on: a file is read before Cade answers. Optional: an older Cade sends none. */
+  redacting?: boolean;
   plan: PlanItem[];
   factCount: number;
   decisionCount: number;

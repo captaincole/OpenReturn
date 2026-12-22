@@ -1,10 +1,19 @@
+import { markdownWithTokens, putValues, type TokenValues } from "@/lib/tokens";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-export function Markdown({ children }: { children: string }) {
+/* `values`: what shows for the tokens in the text, when it can hold any. */
+export function Markdown({
+  children,
+  values = null,
+}: {
+  children: string;
+  values?: TokenValues | null;
+}) {
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
+      rehypePlugins={values ? [[putValues, values]] : []}
       components={{
         a: ({ href, children }) => (
           <a
@@ -77,7 +86,7 @@ export function Markdown({ children }: { children: string }) {
         del: ({ children }) => <del className="text-ink-muted line-through">{children}</del>,
       }}
     >
-      {children}
+      {values ? markdownWithTokens(children, values) : children}
     </ReactMarkdown>
   );
 }
