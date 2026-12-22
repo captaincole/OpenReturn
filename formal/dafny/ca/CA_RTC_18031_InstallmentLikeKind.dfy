@@ -1,25 +1,34 @@
 /*
- * Strictly blind Pass-1 Dafny 4.11 formalization of:
- *   California R&TC §§ 17551 (referenced), 18031, 18032
- *   - FTB 3805E (2025): Installment Sale Income (Part I, II, III)
- *   - FTB 3840 (2025): California Like-Kind Exchanges (Out-of-State Clawback)
+ * California gain that is put off, for tax year 2025.
  *
- * Blindness: Derived solely from:
- *   - formal/dafny/packets/ca/CA_RTC_18031_InstallmentLikeKind.md
- *   - formal/dafny/shared/TaxCore.dfy
- *   - formal/dafny/CONFLICTS.md
+ * Installment sales (form FTB 3805E). R&TC § 17551(a) adopts IRC § 453 as of January 1, 2025 (§ 17024.5(a)),
+ * and changes nothing in it. § 17024.5(d) adopts its regulations, 26 CFR § 15a.453-1.
+ *   1. Does the installment method apply: § 453(b)(1) and (g).
+ *   2. The gross profit ratio, line 19, from the facts of the sale. It is the same in every year.
+ *   3. The payments of the year: money, debt above basis, and what a related buyer's resale adds (§ 453(e)).
  *
- * Missing packet items documented honestly (passed as typed upstream facts,
- * never fabricated from memory):
- *   - Verbatim R&TC § 17551 text is absent from Part 1 of the packet.
- *   - Verbatim R&TC § 18031.5 (AB 91 AGI limitation) text and dollar threshold
- *     are absent from Part 1 (represented as `meetsRtc18031_5AgiException: bool`).
- *   - Verbatim FTB 3805E Line 19 decimal-place rounding instruction is absent
- *     (modeled as 4-decimal BasisPoints with RuleChoice ACTIVE_GPR_ROUNDING_RULE).
- *   - Schedule D-1 Part III/IV recapture computations, FTB Pub. 1001 depreciation
- *     / § 179 / bonus depreciation adjustments, and Schedule R apportionment
- *     formulas are referenced but absent (passed as typed upstream Facts).
- *   - Verbatim R&TC § 24953 (corporate companion) and IRC § 1031(f) are absent.
+ * Like-kind exchanges (form FTB 3840). R&TC § 18031 adopts IRC § 1031, § 18031.5 says who may still exchange
+ * personal property, and § 18032 asks for an information return when California property was exchanged for
+ * property outside the state, and the gain or loss is still not recognized.
+ *
+ * The database for California holds no federal text, so the notes name IRC and CFR sections by number.
+ *
+ * Decided before this module, and not tested here. The engine's facts state an installment sale or an exchange:
+ *   - The sale is not a dealer's, not of inventory or publicly traded stock, and no one elected out
+ *     (IRC § 453(b)(2), (d), (k) and (l)).
+ *   - The property was exchanged for property of like kind in time: IRC_1031_LikeKindExchange.
+ *
+ * Not covered here:
+ *   - A contingent sale with no maximum price (26 CFR § 15a.453-1(c)(3) and (4)). The engine reports a gap.
+ *   - A selling price that changes after the sale, and a note received in an exchange (IRC § 453(f)(6)).
+ *   - A note that is sold, cancelled or given away (IRC § 453B). The engine has no fact for it.
+ *   - A note pledged for a loan (IRC § 453A(d)). The taxpayer states the loan as a payment.
+ *   - Interest on the deferred tax (IRC §§ 453A(c) and 453(l)(3); R&TC § 17560(d) and (e)). It is not on form
+ *     FTB 3805E. The engine takes it as an answer for Form 540 line 63 and does not figure it.
+ *   - A buyer whose risk of loss was reduced, which stops the 2 years (IRC § 453(e)(2)(B)). The engine does not ask.
+ *   - Payments to a person who moved into or out of California. The engine figures full-year residents only here.
+ *   - Several properties on one side of an exchange. The engine's fact has one on each side.
+ *   - Amended forms FTB 3840, and the California source gain of a nonresident when the property received is sold.
  */
 
 include "../shared/TaxCore.dfy"
@@ -29,1207 +38,1319 @@ module CA_RTC_18031_InstallmentLikeKind {
   import opened TaxCore
   import CaSourceIds
 
-  const MODULE_NAME: string := "CA_RTC_18031_InstallmentLikeKind"
-  const STATUTE_3805E: string := "CA_RTC_18031_FTB3805E"
-  const STATUTE_3840: string := "CA_RTC_18032_FTB3840"
-  const GPR_SCALE: int := 10000          // 4 decimal places (10000 = 1.0000 = 100%)
-  const APPORTION_SCALE: int := 1000000  // Schedule R ___.___% (4 decimal places)
-
   // ---------------------------------------------------------------------------
-  // Policy choices & conflict / ambiguity annotations (CONFLICTS.md)
+  // Numbers, each as its own block prints it (checked by checkNumbers.mjs)
   // ---------------------------------------------------------------------------
 
-  datatype RecaptureCapRule =
-    | PerLineCap      // line25 <= line24 && line36 <= line35
-    | CombinedCap     // line25 + line36 <= line24 + line35
+  const LEAST_DIGITS := StatuteNumber(4, "Enter it as a decimal rounded to at least 4 digits", CaSourceIds.CORPUS_ca_3805e_inst_2025__line_19__b01)
+  const RELATED_SALE_AFTER := StatuteNumber(1980, "Was the property sold to a related party after December 31, 1980?", CaSourceIds.CORPUS_ca_3805e_face_2025__face_header__b01)
+  const RESALE_YEARS := StatuteNumber(2, "complete Part III for the year of sale and 2 years after the year of the sale", CaSourceIds.CORPUS_ca_3805e_face_2025__face_header__b01)
 
-  datatype GprRoundingRule =
-    | AtLeast4DecimalGpr // FTB 3805E Line 19 ("rounded to at least 4 digits"): accepts 4, 5, 6+ decimals & exact IRC § 453(c) rational via half-ULP bounds
-    | RoundHalfUp4Dec    // Strict 4-decimal half-up rounding: RoundRatio(grossProfit * 10000, contractPrice)
-    | Truncate4Dec       // Strict 4-decimal truncation toward zero: FloorDiv(grossProfit * 10000, contractPrice)
+  const AGI_JOINT_b1A := StatuteNumber(500000, "adjusted gross income, as defined in Section 17072, of five hundred thousand dollars ($500,000) or more", CaSourceIds.CA_RTC_s18031_5__b)
+  const AGI_INDIVIDUAL_b1B := StatuteNumber(250000, "adjusted gross income, as defined in Section 17072, of two hundred fifty thousand dollars ($250,000) or more", CaSourceIds.CA_RTC_s18031_5__b)
+  const NO_AGI_TEST_FROM_b2 := StatuteNumber(2025, "This subdivision shall not apply for taxable years beginning on or after January 1, 2025", CaSourceIds.CA_RTC_s18031_5__b)
+  const REAL_PROPERTY_AFTER_YEAR_c := StatuteNumber(2019, "This section shall apply to exchanges completed after January 10, 2019", CaSourceIds.CA_RTC_s18031_5__c)
+  const REAL_PROPERTY_AFTER_DAY_c := StatuteNumber(10, "This section shall apply to exchanges completed after January 10, 2019", CaSourceIds.CA_RTC_s18031_5__c)
+  const INFORMATION_RETURN_FROM_d := StatuteNumber(2014, "occur in taxable years beginning on or after January 1, 2014", CaSourceIds.CA_RTC_s18032__d)
 
-  const ACTIVE_LINE25_36_CAP_RULE: RuleChoice<RecaptureCapRule> := RuleChoice(
-    "CA3805E-LINE25-36-CAP",
-    PerLineCap,
-    CombinedCap,
-    CaSourceIds.CORPUS_ca_3805e_inst_2025__line_25_and_line_36__b01,
-    CaSourceIds.CORPUS_ca_3805e_inst_2025__line_25_and_line_36__b01,
-    "Instructions state 'The amounts on line 25 and line 36 may not exceed the total of the amounts on line 24 and line 35.' Face lines 25 and 36 each describe 'the part of line 24' / 'the part of line 35' that is ordinary income. PerLineCap prevents negative line 26 or line 37 splits."
-  )
+  // IRS Pub. 537, the examples that the theorems use. The FTB 3805E instructions send the reader to it.
+  const EX_CONTRACT := StatuteNumber(500000, "Adrian for $500,000", CaSourceIds.CORPUS_irs_pub_537_2025__sale_and_later_disposition__b04)
+  const EX_BASIS := StatuteNumber(250000, "land was $250,000", CaSourceIds.CORPUS_irs_pub_537_2025__sale_and_later_disposition__b04)
+  const EX_PAYMENT := StatuteNumber(100000, "You received $100,000 in 2024", CaSourceIds.CORPUS_irs_pub_537_2025__sale_and_later_disposition__b04)
+  const EX1_RESALE := StatuteNumber(600000, "falfa Inc. in 2025 for $600,000", CaSourceIds.CORPUS_irs_pub_537_2025__sale_and_later_disposition__b04)
+  const EX1_DEEMED := StatuteNumber(300000, "$300,000 Add: Payment from Adrian", CaSourceIds.CORPUS_irs_pub_537_2025__sale_and_later_disposition__b05)
+  const EX1_INCOME := StatuteNumber(200000, "Installment sale income for 2025 . . . . . . . . . . . . . $200,000", CaSourceIds.CORPUS_irs_pub_537_2025__sale_and_later_disposition__b05)
+  const EX2_RESALE := StatuteNumber(400000, "ple 1, except that Adrian sells the property for only $400,000", CaSourceIds.CORPUS_irs_pub_537_2025__sale_and_later_disposition__b05)
+  const EX2_DEEMED := StatuteNumber(200000, "$200,000 Add: Payment from Adrian", CaSourceIds.CORPUS_irs_pub_537_2025__sale_and_later_disposition__b06)
+  const EX2_INCOME := StatuteNumber(150000, "Installment sale income for 2025 . . . . . . . . . . . . $150,000", CaSourceIds.CORPUS_irs_pub_537_2025__sale_and_later_disposition__b06)
+  const EX2_INCOME_2028 := StatuteNumber(50000, "Installment sale income for 2028 . . . . . . . . . . . . . $50,000", CaSourceIds.CORPUS_irs_pub_537_2025__payment_from_2024_100_000__b01)
 
-  const ACTIVE_GPR_ROUNDING_RULE: RuleChoice<GprRoundingRule> := RuleChoice(
+  const DEBT_PRICE := StatuteNumber(9000, "The selling price for your property is $9,000", CaSourceIds.CORPUS_irs_pub_537_2025__buyer_assumes_mortgage__b03)
+  const DEBT_ASSUMED := StatuteNumber(6000, "will assume an existing mortgage of $6,000", CaSourceIds.CORPUS_irs_pub_537_2025__buyer_assumes_mortgage__b03)
+  const DEBT_BASIS := StatuteNumber(4400, "justed basis in the property is $4,400", CaSourceIds.CORPUS_irs_pub_537_2025__buyer_assumes_mortgage__b03)
+  const DEBT_EXPENSES := StatuteNumber(600, "penses of $600", CaSourceIds.CORPUS_irs_pub_537_2025__buyer_assumes_mortgage__b03)
+  const DEBT_CONTRACT := StatuteNumber(4000, "Your gross profit on the sale is also $4,000", CaSourceIds.CORPUS_irs_pub_537_2025__mortgage_6_000__b01)
+  const DEBT_OVER_BASIS := StatuteNumber(1000, "the $1,000 difference between the mortgage and your in-", CaSourceIds.CORPUS_irs_pub_537_2025__mortgage_6_000__b01)
+
+  // ---------------------------------------------------------------------------
+  // Conflicts between the texts. The code selects each rule from `.chosen`.
+  // ---------------------------------------------------------------------------
+
+  // How exact is the gross profit ratio of line 19?
+  datatype RatioReading = RoundedAsThePersonPrintsIt | ExactProportion
+
+  const ACTIVE_RATIO_RULE: RuleChoice<RatioReading> := RuleChoice(
     "CA3805E-GPR-ROUNDING",
-    AtLeast4DecimalGpr,
-    RoundHalfUp4Dec,
-    CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01 + "; " + CaSourceIds.CA_RTC_s18031__text,
-    CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01,
-    "form_mechanics: FTB 3805E Line 19 instructions (ca-3805e-inst-2025 Line 19) require entering the gross profit percentage 'as a decimal rounded to at least 4 digits' (4, 5, 6+ decimal places and exact IRC § 453(c) rational via R&TC § 18031 are all valid). AtLeast4DecimalGpr accepts any Line 19 / Line 24 / Line 35 within exact rational half-ULP bounds of >= 4 decimal places (collapsing to exact equality on terminating 4-decimal ratios), avoiding false positives on higher-precision returns."
+    RoundedAsThePersonPrintsIt,
+    ExactProportion,
+    "26 CFR § 15a.453-1(b)(5), example 4; " + CaSourceIds.CORPUS_ca_3805e_inst_2025__line_19__b01,
+    "IRC § 453(c), adopted by " + CaSourceIds.CA_RTC_s17551__a,
+    "Section 453(c) taxes the proportion of each payment that the gross profit bears to the contract price, and names no rounding. The regulation multiplies by 75.21547%, which has 7 places. Line 19 takes at least 4 places, and line 24 multiplies by line 19. So the return chooses the number of places, and line 24 must follow from the ratio it prints."
   )
 
-  const PERSONAL_PROP_1031_OVERRIDE: RuleOverride := RuleOverride(
-    "CA3840-PERSONAL-PROP-2025",
-    CaSourceIds.CA_RTC_s18031__text,
-    CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b03,
-    "Personal property involved in a like-kind exchange where taxpayer is not an individual, or exchange occurred on or after January 1, 2025.",
-    "Under R&TC § 18031, IRC Subchapter O applies 'except as otherwise provided.' FTB 3840 Question C instructions restrict personal property § 1031 boxes strictly to individuals whose exchange occurred prior to January 1, 2025."
+  // The buyer takes over a debt, and part of the gain is recapture. Which basis is the debt compared with?
+  datatype DebtReading = RecaptureIsPartOfTheBasis | BasisAndSellingExpensesOnly
+
+  const ACTIVE_DEBT_RULE: RuleChoice<DebtReading> := RuleChoice(
+    "CA3805E-DEBT-OVER-BASIS-RECAPTURE",
+    RecaptureIsPartOfTheBasis,
+    BasisAndSellingExpensesOnly,
+    CaSourceIds.CORPUS_irs_pub_537_2025__depreciation_recapture_income__b01 + "; " + CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01,
+    "26 CFR § 15a.453-1(b)(2)(iii) and (b)(3)(i)",
+    "The regulation counts debt above the basis, adjusted for selling expenses, as a payment. It is from 1981. IRC § 453(i), from 1984, taxes recapture in full in the year of sale. Pub. 537 therefore adds the recapture to the basis for installment sales, and line 13 does the same. Without it, the debt that pays for the recapture is taxed a second time in the year of sale."
   )
+
+  // Lines 25 and 36: the limit on recapture under IRC §§ 1252, 1254 and 1255.
+  datatype RecaptureLimit = EachLineByItself | BothLinesTogether
+
+  const ACTIVE_RECAPTURE_LIMIT_RULE: RuleChoice<RecaptureLimit> := RuleChoice(
+    "CA3805E-LINE25-36-CAP",
+    EachLineByItself,
+    BothLinesTogether,
+    CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b02 + "; " + CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b02,
+    CaSourceIds.CORPUS_ca_3805e_inst_2025__line_25_and_line_36__b01,
+    "Line 25 is the part of line 24 that is ordinary income, and line 36 the part of line 35. The instructions limit the two lines to the total of lines 24 and 35. The federal instructions limit each line by itself. The ordinary income of the year is the same."
+  )
+
+  // A related buyer resells securities more than 2 years after the sale.
+  datatype ResaleWindow = UntilAllPaymentsAreReceived | TwoYearsAfterTheYearOfSale
+
+  const ACTIVE_RESALE_WINDOW_RULE: RuleChoice<ResaleWindow> := RuleChoice(
+    "CA3805E-MARKETABLE-RESALE-WINDOW",
+    UntilAllPaymentsAreReceived,
+    TwoYearsAfterTheYearOfSale,
+    "IRC § 453(e)(1)(B) and (e)(2)(A), adopted by " + CaSourceIds.CA_RTC_s17551__a + "; " + CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b01,
+    CaSourceIds.CORPUS_ca_3805e_face_2025__face_header__b01,
+    "Section 453(e)(2)(A) ends the rule after 2 years \"except in the case of marketable securities\". Line 3 asks for Part III only in the year of sale and the 2 years after it, for every property. Line 29a keeps the exception for securities."
+  )
+
+  // An exchange of personal property that began in 2024 and ended in 2025.
+  datatype AcrossTheYearReading = YearTheExchangeBegins | YearTheExchangeEnds
+
+  const ACTIVE_ACROSS_2025_RULE: RuleChoice<AcrossTheYearReading> := RuleChoice(
+    "CA18031_5-EXCHANGE-ACROSS-2025",
+    YearTheExchangeBegins,
+    YearTheExchangeEnds,
+    CaSourceIds.CA_RTC_s18031_5__b,
+    CaSourceIds.CORPUS_ca_3840_inst_2025__what_s_new__b01,
+    "The income test is for \"the taxable year in which the exchange begins\", and paragraph (2) ends it \"for taxable years beginning on or after January 1, 2025\". An exchange that begins in 2024 belongs to taxable year 2024. The instructions allow it only when it was completed before January 1, 2025."
+  )
+
+  // Must a person who exchanged only personal property file form FTB 3840?
+  datatype PropertyReading = AnyProperty | RealPropertyOnly
+
+  const ACTIVE_PROPERTY_RULE: RuleChoice<PropertyReading> := RuleChoice(
+    "CA18032-PERSONAL-PROPERTY",
+    AnyProperty,
+    RealPropertyOnly,
+    CaSourceIds.CA_RTC_s18032__a,
+    CaSourceIds.CORPUS_ftb_pub_1100_2025__page_6_ftb_pub_1100_2025__b01 + "; " + CaSourceIds.CORPUS_ca_3840_inst_2025__b_who_must_file__b01,
+    "Section 18032(a) speaks of \"the exchange of property in this state\". The Board asks only for exchanges of real property, and Pub. 1100 says that a person who exchanged only personal property is not required to file. No tax depends on it."
+  )
+
+  // An exchange where all the gain is taxed at once.
+  datatype NothingPutOffReading = OnlyWhenGainOrLossIsPutOff | EveryExchange
+
+  const ACTIVE_NOTHING_PUT_OFF_RULE: RuleChoice<NothingPutOffReading> := RuleChoice(
+    "CA18032-NOTHING-PUT-OFF",
+    OnlyWhenGainOrLossIsPutOff,
+    EveryExchange,
+    CaSourceIds.CA_RTC_s18032__a,
+    CaSourceIds.CORPUS_ca_3840_inst_2025__b_who_must_file__b01,
+    "Section 18032(a) asks for the return when \"gain or loss ... is not recognized\". The instructions ask it of \"all taxpayers who conduct an IRC Section 1031 exchange\". The module does not require a form with nothing put off, and accepts one."
+  )
+
+  // A former home: part of its gain is excluded, not put off.
+  datatype ExcludedGainReading = OnlyTheGainPutOffBySection1031 | AllOfSide1Line19
+
+  const ACTIVE_EXCLUDED_GAIN_RULE: RuleChoice<ExcludedGainReading> := RuleChoice(
+    "CA3840-LINE8-EXCLUDED-GAIN",
+    OnlyTheGainPutOffBySection1031,
+    AllOfSide1Line19,
+    CaSourceIds.CA_RTC_s18032__a + "; Rev. Proc. 2005-14, section 4.02",
+    CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b02 + "; " + CaSourceIds.CORPUS_irs_8824_inst_2025__property_used_as_home__b01,
+    "Section 18032(a) follows the gain that is not recognized \"because of Section 1031\". Gain that IRC § 121 excludes is never taxed. Side 1 line 19 copies Form 8824 line 24, which still holds the excluded gain, and line 8 takes line 19."
+  )
+
+  // Schedule A line 3, when the taxpayer also paid cash, assumed a debt or gave other property.
+  datatype ConsiderationReading = PriceOfThePropertyGivenUp | AllThatWasReceived
+
+  const ACTIVE_CONSIDERATION_RULE: RuleChoice<ConsiderationReading> := RuleChoice(
+    "CA3840-LINE3-CONSIDERATION",
+    PriceOfThePropertyGivenUp,
+    AllThatWasReceived,
+    CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b01,
+    CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b01,
+    "Line 3 is \"the consideration or total sales price the taxpayer received for the property\", and then lists money, debts and other property, with nothing subtracted. Part of what was received paid for what the taxpayer added. With it, line 7 would not be the realized gain that line 7 is named for."
+  )
+
+  // The exchange and the taxable sale of the property received are in the same year.
+  datatype SameYearReading = FinalForm | InitialForm
+
+  const ACTIVE_SAME_YEAR_RULE: RuleChoice<SameYearReading> := RuleChoice(
+    "CA3840-SAME-YEAR-FINAL",
+    FinalForm,
+    InitialForm,
+    CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b02,
+    CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b01,
+    "Question B has one answer. \"Initial\" is for an exchange of this year, and \"Final\" is for the last form that will be filed. Both are true here. Final tells the Board not to expect a form next year."
+  )
+
+  function Conflict<T>(rule: RuleChoice<T>, kind: string, chosen: string, rejected: string, scope: string): RuleConflictRecord {
+    RuleConflictRecord(rule.id, "CA_RTC_18031_InstallmentLikeKind", kind, chosen, rejected, rule.chosenSource, rule.rejectedSource, scope, rule.reason)
+  }
 
   function ConflictRecords(): seq<RuleConflictRecord> {
     [
-      RuleConflictRecord(
-        ACTIVE_LINE25_36_CAP_RULE.id,
-        MODULE_NAME,
-        "choice",
-        "PerLineCap (line25 <= line24 && line36 <= line35)",
-        "CombinedCap (line25 + line36 <= line24 + line35)",
-        ACTIVE_LINE25_36_CAP_RULE.chosenSource,
-        ACTIVE_LINE25_36_CAP_RULE.rejectedSource,
-        "Part III related-party second disposition applies (line 35 > 0).",
-        ACTIVE_LINE25_36_CAP_RULE.reason
-      ),
-      RuleConflictRecord(
-        ACTIVE_GPR_ROUNDING_RULE.id,
-        MODULE_NAME,
-        "choice",
-        "AtLeast4DecimalGpr (accepts 4, 5, 6+ decimals & exact rational via half-ULP bounds)",
-        "RoundHalfUp4Dec (strict 4-decimal half-up equality only)",
-        ACTIVE_GPR_ROUNDING_RULE.chosenSource,
-        ACTIVE_GPR_ROUNDING_RULE.rejectedSource,
-        "Year-of-sale FTB 3805E where contractPrice does not evenly divide grossProfit * 10000.",
-        ACTIVE_GPR_ROUNDING_RULE.reason
-      ),
-      RuleConflictRecord(
-        PERSONAL_PROP_1031_OVERRIDE.id,
-        MODULE_NAME,
-        "partial_override",
-        "Disallow personal-property § 1031 for non-individuals and all 2025+ exchanges",
-        "Unrestricted IRC § 1031 conformity under R&TC § 18031",
-        PERSONAL_PROP_1031_OVERRIDE.overrideSource,
-        PERSONAL_PROP_1031_OVERRIDE.baseSource,
-        PERSONAL_PROP_1031_OVERRIDE.whenDesc,
-        PERSONAL_PROP_1031_OVERRIDE.reason
-      )
+      Conflict(ACTIVE_RATIO_RULE, "full_conflict", "The ratio as line 19 prints it, with 4 or more places", "The exact proportion",
+        "Every form FTB 3805E whose ratio does not end after the places it prints"),
+      Conflict(ACTIVE_DEBT_RULE, "partial_conflict", "Basis, selling expenses and recapture", "Basis and selling expenses",
+        "Depreciated property with recapture, sold with a debt above the basis"),
+      Conflict(ACTIVE_RECAPTURE_LIMIT_RULE, "choice", "Each line has its own limit", "One limit for lines 25 and 36",
+        "Recapture left above line 24, in a year when a related buyer resells"),
+      Conflict(ACTIVE_RESALE_WINDOW_RULE, "partial_conflict", "Until all payments are received", "The year of sale and 2 years after it",
+        "Marketable securities sold to a related person, who resells more than 2 years after the year of sale"),
+      Conflict(ACTIVE_ACROSS_2025_RULE, "partial_conflict", "The year the exchange begins", "The year the exchange ends",
+        "Personal property given up in 2024 and received in 2025"),
+      Conflict(ACTIVE_PROPERTY_RULE, "partial_conflict", "Any property", "Real property only",
+        "An exchange of personal property only, whose gain is still put off"),
+      Conflict(ACTIVE_NOTHING_PUT_OFF_RULE, "partial_conflict", "Only when gain or loss is put off", "Every exchange",
+        "An exchange with no gain or loss, or with all of it taxed at once"),
+      Conflict(ACTIVE_EXCLUDED_GAIN_RULE, "partial_conflict", "Line 19 less the excluded gain", "All of line 19",
+        "A former home in California, exchanged for property outside the state"),
+      Conflict(ACTIVE_CONSIDERATION_RULE, "choice", "Net of what the taxpayer added", "All that was received",
+        "The taxpayer paid cash, assumed a debt or gave other property (lines 3, 5 and 7)"),
+      Conflict(ACTIVE_SAME_YEAR_RULE, "choice", "Final", "Initial",
+        "An exchange of 2025 whose gain is also recognized in 2025")
     ]
   }
 
-  datatype Policy = Policy(
-    recaptureCapRule: RecaptureCapRule,
-    gprRoundingRule: GprRoundingRule
-  )
-
-  const DEFAULT_POLICY: Policy := Policy(
-    ACTIVE_LINE25_36_CAP_RULE.chosen,
-    ACTIVE_GPR_ROUNDING_RULE.chosen
-  )
-
   // ---------------------------------------------------------------------------
-  // Typed input facts & return snapshot structs
+  // Dates
   // ---------------------------------------------------------------------------
 
-  datatype Form3840FilingType =
-    | NotRequired
-    | Initial3840
-    | Amended3840
-    | Annual3840
-    | Final3840
+  datatype Date = Date(year: int, month: int, day: int)
 
-  datatype InstallmentSaleFacts = InstallmentSaleFacts(
-    // Eligibility & header (face-header::b01, inst::purpose::b01)
-    hasInstallmentSale: bool,
-    isYearOfSale: bool,
-    isCasualSaleNonInventory: bool,
-    receivesPaymentsAfterYearOfSale: bool,
-    isPost1986PubliclyTradedStock: bool,
-    electsOutOfInstallmentMethod: bool,
-    isFinalPaymentYear: bool,
-    totalSellingPriceDeterminable: bool,
+  predicate After(later: Date, earlier: Date) {
+    later.year > earlier.year
+    || (later.year == earlier.year && later.month > earlier.month)
+    || (later.year == earlier.year && later.month == earlier.month && later.day > earlier.day)
+  }
 
-    // Part I facts (face-part-i::b01) — California amounts
-    sellingPrice: Dollars,                    // Line 5
-    mortgagesAssumed: Dollars,                // Line 6
-    caCostBasis: Dollars,                     // Line 8 (CA basis)
-    caDepreciationAllowed: Dollars,           // Line 9 (CA amounts; reflects lower CA § 179 / no bonus depr)
-    sellingExpenses: Dollars,                 // Line 11
-    recaptureSec453iFromSchD1: Dollars,       // Line 12 (IRC §§ 1245, 1250, 179, 291 immediate recapture)
-    isMainHome: bool,                         // Line 15 flag
-    caMainHomeExcludedGain: Dollars,          // Line 15 (CA amounts)
+  // ---------------------------------------------------------------------------
+  // Facts: the sales and the exchanges, with California amounts
+  // ---------------------------------------------------------------------------
 
-    // Prior-year carried parameters (when !isYearOfSale)
-    priorYearGprBps: BasisPoints,             // Prior Line 19 (0..10000)
-    priorYearContractPrice: Dollars,          // Prior Line 18
+  // Where the instructions for lines 26 and 37 send the gain. Section 1231 property is business property held
+  // long enough: more than 1 year, and for livestock the periods of IRC § 1231(b)(3).
+  datatype PropertyUse = CapitalAsset | Section1231Property | OrdinaryProperty
 
-    // Part II facts (face-part-ii::b01, b02)
-    paymentsReceivedCurrentYear: Dollars,     // Line 21 (excluding interest)
-    paymentsReceivedPriorYears: Dollars,      // Line 23 (excluding interest)
-    line25Non179Recapture: Dollars,           // Line 25 (IRC §§ 1252, 1254, 1255, pre-1985 §§ 1245/1250)
-    line25IncludesSec179: bool,               // Forbidden by inst::line-25-and-line-36::b01
+  // Line 29 b to e: IRC § 453(e)(6)(A), (B) and (C), and (e)(7).
+  datatype ResaleException = NoException | StockToTheIssuer | InvoluntaryConversion | AfterADeath | NoTaxAvoidance
 
-    // Part III related-party facts (face-part-iii::b01, b02)
-    soldToRelatedPartyAfter1980: bool,        // Line 3
-    relatedPartySecondDisposition: bool,      // Line 28
-    exc29aMoreThanTwoYearsNonMktSec: bool,    // Line 29a
-    exc29bStockToIssuingCorp: bool,           // Line 29b
-    exc29cInvoluntaryConversionAfter: bool,   // Line 29c
-    exc29dAfterDeathOfSellerOrBuyer: bool,    // Line 29d
-    exc29eNoTaxAvoidanceFtbSatisfied: bool,   // Line 29e
-    relatedPartySellingPriceOrFmv: Dollars,   // Line 30 (or FMV if non-sale disposition)
-    line36Non179Recapture: Dollars,           // Line 36 (IRC §§ 1252, 1254, 1255, pre-1985 §§ 1245/1250)
-    line36IncludesSec179: bool
+  // Line 28: the buyer sold or gave away the property in 2025. The amount is what the buyer realized, or the
+  // fair market value of a gift (IRC § 453(e)(4)). It adds the resales of earlier years (§ 453(e)(3)(A)(i)).
+  datatype Resale = NotResold | ResoldThisYear(date: Date, amountRealized: Dollars, exception: ResaleException)
+
+  // A related person of IRC § 453(f)(1). The first three answers are for § 453(g).
+  datatype Buyer =
+    | NotRelated
+    | RelatedPerson(
+        depreciableForBuyer: bool,           // § 453(f)(7): the buyer can depreciate the property
+        controlledEntity: bool,              // §§ 453(g)(3) and 1239(b): an entity the seller controls, a trust or an estate
+        saleNotToAvoidTax: bool,             // § 453(g)(2): the seller has shown it
+        marketableSecurities: bool,          // § 453(f)(2)
+        resale: Resale
+      )
+
+  datatype Sale = Sale(
+    dateSold: Date,
+    use: PropertyUse,
+    sellingPrice: Dollars,                   // Line 5: the price, or the maximum price of a contingent sale
+    debtsBuyerAssumed: Dollars,              // Line 6
+    californiaBasis: Dollars,                // Line 8
+    californiaDepreciation: Dollars,         // Line 9
+    sellingExpenses: Dollars,                // Line 11
+    recaptureIncome: Dollars,                // Line 12: § 453(i)(2), from Schedule D-1 of the year of sale. No module covers it.
+    homeGainExcluded: Dollars,               // Line 15: IRC § 121 and R&TC § 17152. No California module covers it.
+    paymentsThisYear: Dollars,               // Money and property received in 2025, without interest
+    paymentsBeforeThisYear: Dollars,         // Line 23: earlier payments and amounts treated as payments, each dollar once
+    treatedAsReceivedNotYetPaid: Dollars,    // What an earlier line 34 counted, less the payments received since then
+    otherRecaptureLeft: Dollars,             // §§ 1252, 1254 and 1255 recapture not reported yet. No module covers it.
+    buyer: Buyer
   )
 
-  datatype LikeKindPropertyGivenUp = LikeKindPropertyGivenUp(
-    isInCalifornia: bool,
-    consideration: Dollars,                   // Schedule A Part I Line 3
-    sellingExpenses: Dollars,                 // Schedule A Part I Line 4
-    caAdjustedBasis: Dollars,                 // Schedule A Part I Line 6
-    allocatedFedDeferredGainLoss: Dollars     // Per-property deferred gain/loss (mixed-location rule)
+  // What was exchanged. The engine's fact is for real property. For personal property, § 18031.5 looks at the
+  // day it was received, and at the filing status and AGI of the year in which the exchange began.
+  datatype ExchangedProperty =
+    | RealProperty
+    | PersonalProperty(dateReceived: Date, filingStatus: FilingStatus, adjustedGrossIncome: Dollars)
+
+  datatype Exchange = Exchange(
+    property: ExchangedProperty,
+    dateGivenUp: Date,
+    givenUpInCalifornia: bool,
+    receivedInCalifornia: bool,
+    // The gain or loss was not recognized before 2025. Was it in 2025: by a taxable sale of the property
+    // received, or by a disposition that ends the exchange with a related person (IRC § 1031(f)(1))?
+    soldInATaxableTransaction: bool,
+    relatedPersonOrTaxpayerDisposed: bool,   // Form 8824, line 9 or 10
+    dispositionDoesNotCount: bool,           // § 1031(f)(2): Form 8824, line 11
+    // The deal.
+    valueReceived: Dollars,                  // The like-kind property received
+    cashReceived: Dollars,
+    otherPropertyReceived: Dollars,
+    debtsOtherPartyAssumed: Dollars,
+    debtsTaxpayerAssumed: Dollars,
+    cashPaid: Dollars,
+    otherPropertyGivenValue: Dollars,
+    otherPropertyGivenBasis: Dollars,
+    exchangeExpenses: Dollars,
+    federalBasis: Dollars,
+    californiaBasis: Dollars,
+    homeGainExcluded: Dollars,               // IRC § 121 and R&TC § 17152. No California module covers it.
+    // Amounts of IRC_1031_LikeKindExchange. For personal property, the same lines, figured as if they were filled.
+    form8824Line15: Dollars,                 // Money and other property received, after expenses
+    form8824Line21: Dollars,                 // Ordinary income under the recapture rules
+    californiaLine21: Dollars,               // The same with California amounts: Schedule D-1 line 16
+    // Schedule R line 18a of the year of the exchange, in ten-thousandths of a percent; 0 when blank.
+    apportionmentPercentage: int
   )
 
-  datatype LikeKindExchangeFacts = LikeKindExchangeFacts(
-    hasLikeKindExchange: bool,
-    isAmended3840: bool,
-    currentTaxYear: int,
-    exchangeTaxYear: int,
-    isCaResident: bool,                       // Does NOT exempt § 18032 filing!
-    hasOtherCaReturnRequirement: bool,        // Used only for § 18032(b) FTB estimate rule
-    isIndividual: bool,                       // Question A / Question C personal property rule
-    meetsRtc18031_5AgiException: bool,        // Upstream fact (exact threshold absent from packet)
-    isRealProperty: bool,                     // Question C
-    isPersonalProperty: bool,                 // Question C
-    isRelatedPartyExchange: bool,             // Question C
-    relinquishedInCa: bool,
-    replacementOutOfState: bool,
+  datatype Facts = Facts(sales: seq<Sale>, exchanges: seq<Exchange>)
 
-    // Part II federal Form 8824 amounts (face-part-ii::b01)
-    fmvOtherPropertyGivenUp: Dollars,         // Line 7
-    adjBasisOtherPropertyGivenUp: Dollars,    // Line 8
-    netBootReceived: Dollars,                 // Line 10 (already floored at 0 after exchange expenses)
-    fmvLikeKindReceived: Dollars,             // Line 11
-    adjBasisLikeKindGivenUpPlusPaid: Dollars, // Line 13
-    ordinaryRecapture1031: Dollars,           // Line 16
+  // ---------------------------------------------------------------------------
+  // The return
+  // ---------------------------------------------------------------------------
 
-    // Schedule A Part I (face-part-i-2::b01, b02)
-    allGivenUpInCa: bool,
-    fedToCaDeferredGainAdjustment: Dollars,   // Adjustment to Side 1 line 19 when allGivenUpInCa
-    givenUpProperties: seq<LikeKindPropertyGivenUp>,
+  // Line 19: `digits` over 10 to the power `places`. 0.6800 is (6800, 4).
+  datatype Percentage = Percentage(digits: int, places: int)
 
-    // Schedule A Part III (face-part-iii::b01)
-    allocatedCaGainPerReplacement: seq<Dollars>, // Line 10 allocations across D, E, F, ...
-    apportionmentPctScaled: int,                 // Line 11 (0..1000000 for 0.0000%..100.0000%)
+  datatype PartIII =
+    | NotCompleted
+    | Completed(line30: Dollars, line31: Dollars, line32: Dollars, line33: Dollars, line34: Dollars,
+                line35: Dollars, line36: Dollars, line37: Dollars)
 
-    // Multi-year § 18032 clawback tracking facts
-    priorDeferredCaGain: Dollars,                // Carried in from prior year FTB 3840
-    hasFullTaxableDisposition: bool,             // All replacement properties disposed in taxable txn
-    hasPartialTaxableDisposition: bool,          // Partial taxable disposition occurred this year
-    partialDispositionRecognizedCaGain: Dollars, // Gain recognized from partial disposition
-    taxpayerFiled3840: bool,                     // For § 18032(b) failure-to-file authority
-    taxpayerFiledPart10_2Return: bool            // For § 18032(b) failure-to-file authority
-  )
+  datatype SaleOnReturn =
+    | NothingThisYear
+    | ReportedInFull(gain: Dollars)          // On Schedule D (540) or Schedule D-1, with no form FTB 3805E
+    | OnForm3805E(
+        line5: Dollars, line6: Dollars, line7: Dollars, line8: Dollars, line9: Dollars, line10: Dollars,
+        line11: Dollars, line12: Dollars, line13: Dollars, line14: Dollars, line15: Dollars,
+        line16: Dollars, line17: Dollars, line18: Dollars,
+        line19: Percentage,
+        line20: Dollars, line21: Dollars, line22: Dollars, line23: Dollars, line24: Dollars,
+        line25: Dollars, line26: Dollars,
+        partIII: PartIII
+      )
 
-  datatype Facts = Facts(
-    sale: InstallmentSaleFacts,
-    exchange: LikeKindExchangeFacts
-  )
+  datatype FilingType = Initial | Annual | Final
 
-  datatype ReturnSnapshot3805E = ReturnSnapshot3805E(
-    ftb3805EFiled: bool,
-    line7: Dollars,
-    line10CaAdjustedBasis: Dollars,
-    line13TotalBasis: Dollars,
-    line14PrelimGrossProfit: Dollars,
-    line15MainHomeExclusion: Dollars,
-    line16GrossProfit: Dollars,
-    line17DebtExcess: Dollars,
-    line18ContractPrice: Dollars,
-    line19GprBps: BasisPoints,
-    line20YearOfSaleDebtExcess: Dollars,
-    line22TotalCurrentPayments: Dollars,
-    line24InstallmentIncome: Dollars,
-    line25OrdinaryRecapture: Dollars,
-    line26CapitalOr1231Income: Dollars,
-    partIIIRequired: bool,
-    line32SmallerPrice: Dollars,
-    line33TotalPaymentsThrough2025: Dollars,
-    line34DeemedPayment: Dollars,
-    line35RelatedPartyIncome: Dollars,
-    line36RelatedPartyRecapture: Dollars,
-    line37RelatedPartyCapitalIncome: Dollars
-  )
+  datatype ExchangeOnReturn =
+    | NoForm3840
+    | OnForm3840(
+        questionB: FilingType,
+        line7: Dollars, line8: Dollars, line9: Dollars, line10: Dollars, line11: Dollars, line12: Dollars,
+        line13: Dollars, line14: Dollars, line15: Dollars, line16: Dollars, line17: Dollars, line18: Dollars,
+        line19: Dollars, line20: Dollars,
+        scheduleALine3: Dollars, scheduleALine4: Dollars, scheduleALine5: Dollars, scheduleALine6: Dollars,
+        scheduleALine7: Dollars, scheduleALine8: Dollars, scheduleALine10: Dollars, scheduleALine11: int
+      )
 
-  datatype ReturnSnapshot3840 = ReturnSnapshot3840(
-    ftb3840Filed: bool,
-    ftb3840FilingType: Form3840FilingType,
-    line9OtherPropertyGainLoss: Dollars,
-    line12TotalReceived: Dollars,
-    line14RealizedGainLoss: Dollars,
-    line15BootOrGainCap: Dollars,
-    line17CapitalRecognizedGain: Dollars,
-    line18RecognizedGain: Dollars,
-    line19DeferredGainLoss: Dollars,
-    line20BasisReceived: Dollars,
-    schALine8CaSourcedDeferredGain: Dollars,
-    schALine10AllocatedSum: Dollars,
-    schALine11ApportionmentPctScaled: int,
-    newDeferredCaGain: Dollars,
-    recognizedNow: Dollars,
-    remainingDeferredCaGain: Dollars,
-    ftbMayEstimateAndAssess: bool
+  // What the forms FTB 3805E of the return send on, added.
+  datatype InstallmentTotals = InstallmentTotals(
+    scheduleDLine1: Dollars,                 // Schedule D (540) line 1, column (e)
+    scheduleD1Line4: Dollars,
+    scheduleD1Line10: Dollars,
+    scheduleD1Line15: Dollars
   )
 
   datatype ReturnSnapshot = ReturnSnapshot(
-    f3805E: ReturnSnapshot3805E,
-    f3840: ReturnSnapshot3840
+    sales: seq<SaleOnReturn>,
+    totals: InstallmentTotals,
+    exchanges: seq<ExchangeOnReturn>
   )
 
-  // ---------------------------------------------------------------------------
-  // Typed conditional check helpers (exact iff postconditions)
-  // ---------------------------------------------------------------------------
-
-  function CheckEq(
-    statute: string,
-    clause: string,
-    reason: string,
-    expected: Dollars,
-    actual: Dollars
-  ): seq<ClauseViolation>
-    ensures |CheckEq(statute, clause, reason, expected, actual)| == 0 <==> actual == expected
-  {
-    if actual == expected then []
-    else [ClauseViolation(statute, clause, reason, expected, actual)]
+  predicate ValidBuyer(b: Buyer) {
+    match b
+    case NotRelated => true
+    case RelatedPerson(_, _, _, _, resale) =>
+      resale.NotResold? || (resale.date.year == TAX_YEAR && resale.amountRealized >= 0)
   }
 
-  function CheckCond(
-    statute: string,
-    clause: string,
-    reason: string,
-    ok: bool,
-    expected: Dollars,
-    actual: Dollars
-  ): seq<ClauseViolation>
-    ensures |CheckCond(statute, clause, reason, ok, expected, actual)| == 0 <==> ok
-  {
-    if ok then []
-    else [ClauseViolation(statute, clause, reason, expected, actual)]
+  predicate ValidSale(s: Sale) {
+    s.sellingPrice >= 0 && s.debtsBuyerAssumed >= 0 && s.californiaBasis >= 0 && s.californiaDepreciation >= 0
+    && s.sellingExpenses >= 0 && s.recaptureIncome >= 0 && s.homeGainExcluded >= 0
+    && s.paymentsThisYear >= 0 && s.paymentsBeforeThisYear >= 0 && s.treatedAsReceivedNotYetPaid >= 0
+    && s.otherRecaptureLeft >= 0
+    && (s.dateSold.year == TAX_YEAR ==> s.paymentsBeforeThisYear == 0 && s.treatedAsReceivedNotYetPaid == 0)
+    && ValidBuyer(s.buyer)
   }
+
+  predicate ValidExchange(e: Exchange) {
+    e.valueReceived >= 0 && e.cashReceived >= 0 && e.otherPropertyReceived >= 0 && e.debtsOtherPartyAssumed >= 0
+    && e.debtsTaxpayerAssumed >= 0 && e.cashPaid >= 0 && e.otherPropertyGivenValue >= 0
+    && e.otherPropertyGivenBasis >= 0 && e.exchangeExpenses >= 0 && e.federalBasis >= 0 && e.californiaBasis >= 0
+    && e.homeGainExcluded >= 0 && e.form8824Line15 >= 0 && e.form8824Line21 >= 0 && e.californiaLine21 >= 0
+    // A disposition does not count only when there was one.
+    && (e.dispositionDoesNotCount ==> e.relatedPersonOrTaxpayerDisposed)
+  }
+
+  // ===========================================================================
+  // Installment sales
+  // ===========================================================================
 
   // ---------------------------------------------------------------------------
-  // FTB 3805E Clause-Atomic Functions & Predicates
+  // Part I: gross profit and contract price
   // ---------------------------------------------------------------------------
 
-  // `ca-3805e-face-2025::sec::face-part-i::b01` — Line 7: line 5 - line 6
-  function Clause_3805E_Line7(s: InstallmentSaleFacts): Dollars {
-    s.sellingPrice - s.mortgagesAssumed
+  function Clause_3805E_Line7(s: Sale): Dollars { s.sellingPrice - s.debtsBuyerAssumed }
+
+  // "Use California amounts". The California basis can differ from the federal one.
+  function Clause_3805E_Line10_CaliforniaBasis(s: Sale): Dollars { s.californiaBasis - s.californiaDepreciation }
+
+  // 26 CFR § 15a.453-1(b)(2)(v): selling expenses add to the basis. § 453(i)(1)(B): the installment method
+  // takes only the gain above the recapture income.
+  function Clause_3805E_Line13_InstallmentBasis(s: Sale): Dollars {
+    Clause_3805E_Line10_CaliforniaBasis(s) + s.sellingExpenses + s.recaptureIncome
   }
 
-  // `ca-3805e-face-2025::sec::face-part-i::b01` — Line 10: CA adjusted basis (line 8 - line 9)
-  // Note: California depreciation reflects lower CA § 179 / no bonus depreciation.
-  function Clause_3805E_Line10_CaAdjustedBasis(s: InstallmentSaleFacts): Dollars {
-    s.caCostBasis - s.caDepreciationAllowed
+  function Clause_3805E_Line14(s: Sale): Dollars { s.sellingPrice - Clause_3805E_Line13_InstallmentBasis(s) }
+
+  // Excluded gain is part of the gain, so it is not more than line 14.
+  function Clause_17152_ExcludedGain(s: Sale): Dollars { Min(s.homeGainExcluded, Pos(Clause_3805E_Line14(s))) }
+
+  function Clause_3805E_Line16_GrossProfit(s: Sale): Dollars { Clause_3805E_Line14(s) - Clause_17152_ExcludedGain(s) }
+
+  // 26 CFR § 15a.453-1(b)(3)(i): a debt that the buyer takes over is a payment "only to the extent that it
+  // exceeds the basis of the property".
+  function DebtOverBasis(s: Sale, reading: DebtReading): Dollars {
+    match reading
+    case RecaptureIsPartOfTheBasis => Pos(s.debtsBuyerAssumed - Clause_3805E_Line13_InstallmentBasis(s))
+    case BasisAndSellingExpensesOnly =>
+      Pos(s.debtsBuyerAssumed - Clause_3805E_Line10_CaliforniaBasis(s) - s.sellingExpenses)
   }
 
-  // `ca-3805e-face-2025::sec::face-part-i::b01`, `ca-3805e-inst-2025::sec::line-12::b01`,
-  // `ca-3805e-inst-2025::sec::purpose::b01` — Line 13: line 10 + line 11 + line 12 (§ 453(i) recapture)
-  function Clause_3805E_Line13_TotalBasis(s: InstallmentSaleFacts): Dollars {
-    Clause_3805E_Line10_CaAdjustedBasis(s) + s.sellingExpenses + s.recaptureSec453iFromSchD1
-  }
+  function Clause_3805E_Line17_DebtOverBasis(s: Sale): Dollars { DebtOverBasis(s, ACTIVE_DEBT_RULE.chosen) }
 
-  // `ca-3805e-face-2025::sec::face-part-i::b01` — Line 14: line 5 - line 13
-  function Clause_3805E_Line14_PrelimGrossProfit(s: InstallmentSaleFacts): Dollars {
-    s.sellingPrice - Clause_3805E_Line13_TotalBasis(s)
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-i::b01` — Line 15: main home exclusion (CA amounts) or 0
-  function Clause_3805E_Line15_MainHomeExclusion(s: InstallmentSaleFacts): Dollars {
-    if s.isMainHome then s.caMainHomeExcludedGain else 0
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-i::b01` — Line 16: gross profit (line 14 - line 15, floored at 0)
-  function Clause_3805E_Line16_GrossProfit(s: InstallmentSaleFacts): Dollars {
-    Pos(Clause_3805E_Line14_PrelimGrossProfit(s) - Clause_3805E_Line15_MainHomeExclusion(s))
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-i::b01` — Line 17: debt in excess of basis (Pos(line 6 - line 13))
-  function Clause_3805E_Line17_DebtExcess(s: InstallmentSaleFacts): Dollars {
-    Pos(s.mortgagesAssumed - Clause_3805E_Line13_TotalBasis(s))
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-i::b01` — Line 18: contract price (line 7 + line 17)
-  function Clause_3805E_Line18_ContractPrice(s: InstallmentSaleFacts): Dollars {
-    Clause_3805E_Line7(s) + Clause_3805E_Line17_DebtExcess(s)
-  }
-
-  // `ca-3805e-inst-2025::sec::purpose::b01`, `ca-3805e-face-2025::sec::face-part-i::b01` (line 14 stop),
-  // `ca-3805e-inst-2025::sec::line-24::b01` (no loss on installment method)
-  predicate Clause_3805E_EligibleForForm(s: InstallmentSaleFacts) {
-    s.hasInstallmentSale
-    && s.isCasualSaleNonInventory
-    && s.receivesPaymentsAfterYearOfSale
-    && !s.isPost1986PubliclyTradedStock
-    && !s.electsOutOfInstallmentMethod
-    && (if s.isYearOfSale then Clause_3805E_Line14_PrelimGrossProfit(s) > 0
-        else s.priorYearGprBps >= 0 && s.priorYearContractPrice > 0)
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-ii::b01` — Line 19 under explicit GprRoundingRule
-  function Clause_3805E_ComputeGprWithRule(
-    grossProfit: Dollars,
-    contractPrice: Dollars,
-    rule: GprRoundingRule
-  ): BasisPoints
-    requires contractPrice > 0
-  {
-    match rule {
-      case AtLeast4DecimalGpr => RoundRatio(grossProfit * GPR_SCALE, contractPrice)
-      case RoundHalfUp4Dec    => RoundRatio(grossProfit * GPR_SCALE, contractPrice)
-      case Truncate4Dec       => FloorDiv(grossProfit * GPR_SCALE, contractPrice)
-    }
-  }
-
-  // Exact rational half-ULP check for FTB 3805E Line 19 ("rounded to at least 4 digits"):
-  // |reported / 10000 - min(gp, cp) / cp| <= 1 / 20000 (accepts 4-decimal half-up/half-even;
-  // collapses to exact equality when (min(gp, cp) * 10000) % cp == 0).
-  predicate Clause_3805E_Line19_ValidAtLeast4Decimals(
-    grossProfit: Dollars,
-    contractPrice: Dollars,
-    reportedGprBps: BasisPoints
-  ) {
-    if grossProfit <= 0 || contractPrice <= 0 then
-      reportedGprBps == 0
-    else
-      var num := Min(grossProfit, contractPrice);
-      0 <= reportedGprBps <= GPR_SCALE &&
-      20000 * num - contractPrice <= 2 * contractPrice * reportedGprBps &&
-      2 * contractPrice * reportedGprBps <= 20000 * num + contractPrice
-  }
-
-  // Exact integer lower bound on Line 24 / Line 35 consistent with ANY k >= 4 decimal GPR
-  // rounding (4, 5, 6+ decimal places or exact IRC § 453(c) rational).
-  function Clause_3805E_InstallmentIncome_MinAtLeast4Decimals(
-    payments: Dollars,
-    grossProfit: Dollars,
-    contractPrice: Dollars
-  ): Dollars {
-    if payments <= 0 || grossProfit <= 0 || contractPrice <= 0 then 0
-    else
-      var num := Min(grossProfit, contractPrice);
-      var gprFloor := FloorDiv(num * GPR_SCALE, contractPrice);
-      var fromFloor := Pos(RoundRatio(payments * gprFloor, GPR_SCALE));
-      var fromHalfUlp := Pos(RoundRatio(20000 * payments * num - payments * contractPrice, 20000 * contractPrice));
-      Max(fromFloor, fromHalfUlp)
-  }
-
-  // Exact integer upper bound on Line 24 / Line 35 consistent with ANY k >= 4 decimal GPR
-  // rounding (4, 5, 6+ decimal places or exact IRC § 453(c) rational).
-  function Clause_3805E_InstallmentIncome_MaxAtLeast4Decimals(
-    payments: Dollars,
-    grossProfit: Dollars,
-    contractPrice: Dollars
-  ): Dollars {
-    if payments <= 0 || grossProfit <= 0 || contractPrice <= 0 then 0
-    else
-      var num := Min(grossProfit, contractPrice);
-      var gprCeil := Min(GPR_SCALE, CeilDiv(num * GPR_SCALE, contractPrice));
-      var fromCeil := Pos(RoundRatio(payments * gprCeil, GPR_SCALE));
-      var fromHalfUlp := Min(payments, Pos(RoundRatio(20000 * payments * num + payments * contractPrice, 20000 * contractPrice)));
-      Min(fromCeil, fromHalfUlp)
-  }
-
-  // Acceptance predicate for FTB 3805E Line 24 / Line 35 under AtLeast4DecimalGpr:
-  // accepts any whole-dollar income consistent with rounding Line 19 to >= 4 decimal places.
-  predicate Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(
-    payments: Dollars,
-    grossProfit: Dollars,
-    contractPrice: Dollars,
-    reportedIncome: Dollars
-  ) {
-    Clause_3805E_InstallmentIncome_MinAtLeast4Decimals(payments, grossProfit, contractPrice)
-      <= reportedIncome
-      <= Clause_3805E_InstallmentIncome_MaxAtLeast4Decimals(payments, grossProfit, contractPrice)
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-ii::b01` — Line 19: Gross profit ratio (4-decimal BasisPoints)
-  function Clause_3805E_Line19_GprBps(s: InstallmentSaleFacts, p: Policy): BasisPoints {
-    if !s.isYearOfSale then s.priorYearGprBps
-    else
-      var cp := Clause_3805E_Line18_ContractPrice(s);
-      if cp > 0 then
-        Clause_3805E_ComputeGprWithRule(Clause_3805E_Line16_GrossProfit(s), cp, p.gprRoundingRule)
-      else 0
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-ii::b01` — Line 20: debt excess in year of sale only
-  function Clause_3805E_Line20_YearOfSaleDebtExcess(s: InstallmentSaleFacts): Dollars {
-    if s.isYearOfSale then Clause_3805E_Line17_DebtExcess(s) else 0
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-ii::b01` — Line 22: line 20 + line 21
-  function Clause_3805E_Line22_TotalCurrentPayments(s: InstallmentSaleFacts): Dollars {
-    Clause_3805E_Line20_YearOfSaleDebtExcess(s) + s.paymentsReceivedCurrentYear
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-ii::b02` — Line 24: Pos(RoundRatio(line 22 * gprBps, 10000))
-  function Clause_3805E_Line24_InstallmentIncome(
-    totalCurrentPayments: Dollars,
-    gprBps: BasisPoints
-  ): Dollars {
-    Pos(RoundRatio(totalCurrentPayments * gprBps, GPR_SCALE))
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-ii::b02` — Line 26: line 24 - line 25
-  function Clause_3805E_Line26_CapitalOr1231Income(line24: Dollars, line25: Dollars): Dollars {
-    line24 - line25
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-iii::b01` — Line 29(a)-(e) statutory exceptions
-  predicate Clause_3805E_Line29_AnyExceptionMet(s: InstallmentSaleFacts) {
-    s.exc29aMoreThanTwoYearsNonMktSec
-    || s.exc29bStockToIssuingCorp
-    || s.exc29cInvoluntaryConversionAfter
-    || s.exc29dAfterDeathOfSellerOrBuyer
-    || s.exc29eNoTaxAvoidanceFtbSatisfied
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-iii::b01` & `ca-3805e-face-2025::sec::face-header::b01`
-  predicate Clause_3805E_PartIII_Required(s: InstallmentSaleFacts) {
-    s.soldToRelatedPartyAfter1980
-    && !s.isFinalPaymentYear
-    && s.relatedPartySecondDisposition
-    && !Clause_3805E_Line29_AnyExceptionMet(s)
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-iii::b02` — Line 31: contract price from year of first sale
-  function Clause_3805E_Line31_FirstSaleContractPrice(s: InstallmentSaleFacts): Dollars {
-    if s.isYearOfSale then Clause_3805E_Line18_ContractPrice(s) else s.priorYearContractPrice
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-iii::b02` — Line 32: Min(line 30, line 31)
-  function Clause_3805E_Line32_SmallerPrice(s: InstallmentSaleFacts): Dollars {
-    Min(s.relatedPartySellingPriceOrFmv, Clause_3805E_Line31_FirstSaleContractPrice(s))
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-iii::b02` — Line 33: line 22 + line 23
-  function Clause_3805E_Line33_TotalPaymentsThrough2025(s: InstallmentSaleFacts): Dollars {
-    Clause_3805E_Line22_TotalCurrentPayments(s) + s.paymentsReceivedPriorYears
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-iii::b02` — Line 34: Pos(line 32 - line 33)
-  function Clause_3805E_Line34_DeemedPayment(s: InstallmentSaleFacts): Dollars {
-    Pos(Clause_3805E_Line32_SmallerPrice(s) - Clause_3805E_Line33_TotalPaymentsThrough2025(s))
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-iii::b02` — Line 35: RoundRatio(line 34 * gprBps, 10000)
-  function Clause_3805E_Line35_RelatedPartyIncome(
-    deemedPayment: Dollars,
-    gprBps: BasisPoints
-  ): Dollars {
-    Pos(RoundRatio(deemedPayment * gprBps, GPR_SCALE))
-  }
-
-  // `ca-3805e-face-2025::sec::face-part-iii::b02` — Line 37: line 35 - line 36
-  function Clause_3805E_Line37_RelatedPartyCapitalIncome(line35: Dollars, line36: Dollars): Dollars {
-    line35 - line36
-  }
-
-  // `ca-3805e-inst-2025::sec::line-25-and-line-36::b01` — Recapture cap rule (RuleChoice)
-  predicate Clause_3805E_RecaptureCapValid(
-    line24: Dollars,
-    line25: Dollars,
-    line35: Dollars,
-    line36: Dollars,
-    rule: RecaptureCapRule
-  ) {
-    line25 >= 0 && line36 >= 0 &&
-    match rule {
-      case PerLineCap  => line25 <= line24 && line36 <= line35
-      case CombinedCap => line25 + line36 <= line24 + line35
-    }
-  }
-
-  function Compute_3805E(s: InstallmentSaleFacts, p: Policy): ReturnSnapshot3805E {
-    if !Clause_3805E_EligibleForForm(s) then
-      ReturnSnapshot3805E(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, 0, 0, 0, 0, 0, 0)
-    else
-      var l7 := if s.isYearOfSale then Clause_3805E_Line7(s) else 0;
-      var l10 := if s.isYearOfSale then Clause_3805E_Line10_CaAdjustedBasis(s) else 0;
-      var l13 := if s.isYearOfSale then Clause_3805E_Line13_TotalBasis(s) else 0;
-      var l14 := if s.isYearOfSale then Clause_3805E_Line14_PrelimGrossProfit(s) else 0;
-      var l15 := if s.isYearOfSale then Clause_3805E_Line15_MainHomeExclusion(s) else 0;
-      var l16 := if s.isYearOfSale then Clause_3805E_Line16_GrossProfit(s) else 0;
-      var l17 := if s.isYearOfSale then Clause_3805E_Line17_DebtExcess(s) else 0;
-      var l18 := if s.isYearOfSale then Clause_3805E_Line18_ContractPrice(s) else 0;
-      var l19 := Clause_3805E_Line19_GprBps(s, p);
-      var l20 := Clause_3805E_Line20_YearOfSaleDebtExcess(s);
-      var l22 := Clause_3805E_Line22_TotalCurrentPayments(s);
-      var l24 := Clause_3805E_Line24_InstallmentIncome(l22, l19);
-      var l25 := s.line25Non179Recapture;
-      var l26 := Clause_3805E_Line26_CapitalOr1231Income(l24, l25);
-      var p3 := Clause_3805E_PartIII_Required(s);
-      var l32 := if p3 then Clause_3805E_Line32_SmallerPrice(s) else 0;
-      var l33 := if p3 then Clause_3805E_Line33_TotalPaymentsThrough2025(s) else 0;
-      var l34 := if p3 then Clause_3805E_Line34_DeemedPayment(s) else 0;
-      var l35 := if p3 then Clause_3805E_Line35_RelatedPartyIncome(l34, l19) else 0;
-      var l36 := if p3 then s.line36Non179Recapture else 0;
-      var l37 := if p3 then Clause_3805E_Line37_RelatedPartyCapitalIncome(l35, l36) else 0;
-      ReturnSnapshot3805E(
-        true, l7, l10, l13, l14, l15, l16, l17, l18, l19,
-        l20, l22, l24, l25, l26,
-        p3, l32, l33, l34, l35, l36, l37
-      )
+  // 26 CFR § 15a.453-1(b)(2)(iii): the price, less the debt that does not exceed the basis.
+  function Clause_3805E_Line18_ContractPrice(s: Sale): Dollars {
+    Clause_3805E_Line7(s) + Clause_3805E_Line17_DebtOverBasis(s)
   }
 
   // ---------------------------------------------------------------------------
-  // FTB 3840 (R&TC § 18032) Clause-Atomic Functions & Predicates
+  // Does the installment method apply?
   // ---------------------------------------------------------------------------
 
-  // `ca-rtc-2025::sec::s18032::d` — Effective for exchanges beginning on or after Jan 1, 2014
-  predicate Clause_18032_EffectiveExchangeYear(e: LikeKindExchangeFacts) {
-    e.exchangeTaxYear >= 2014
+  // § 453(g)(1)(A): not to a sale of depreciable property to a controlled entity. (g)(2): unless the seller
+  // shows that avoiding tax was not a principal purpose, here to the Franchise Tax Board.
+  predicate Clause_453_g_DepreciableToControlledEntity(s: Sale) {
+    s.buyer.RelatedPerson? && s.buyer.depreciableForBuyer && s.buyer.controlledEntity && !s.buyer.saleNotToAvoidTax
   }
 
-  // `ca-3840-inst-2025::sec::general-question-a-through-question-c::b03`
-  // Enforces PERSONAL_PROP_1031_OVERRIDE: personal property only for individuals pre-2025.
-  predicate Clause_3840_PersonalPropertyAllowed(e: LikeKindExchangeFacts) {
-    !e.isPersonalProperty || (e.isIndividual && e.exchangeTaxYear < 2025)
+  // § 453(b)(1): "at least 1 payment is to be received after the close of the taxable year in which the
+  // disposition occurs". In a later year the payment has come.
+  predicate Clause_453_b_1_PaymentAfterTheYear(s: Sale) {
+    s.dateSold.year < TAX_YEAR || Clause_3805E_Line22(s) < Clause_3805E_Line18_ContractPrice(s)
   }
 
-  // `ca-rtc-2025::sec::s18032::a` — Non-residency does NOT exempt taxpayer from filing FTB 3840!
-  predicate Clause_18032_a_IsCaOutOfStateExchange(e: LikeKindExchangeFacts) {
-    e.hasLikeKindExchange
-    && Clause_18032_EffectiveExchangeYear(e)
-    && e.relinquishedInCa
-    && e.replacementOutOfState
+  // "You may use the installment method to report a sale only if the sale results in a gain."
+  predicate Clause_3805E_ResultsInAGain(s: Sale) { Clause_3805E_Line14(s) > 0 }
+
+  predicate UsesTheInstallmentMethod(s: Sale) {
+    Clause_3805E_ResultsInAGain(s)
+    && Clause_453_b_1_PaymentAfterTheYear(s)
+    && !Clause_453_g_DepreciableToControlledEntity(s)
   }
 
-  // `ca-3840-face-2025::sec::face-part-ii::b01` — Line 9: line 7 - line 8
-  function Clause_3840_Line9_OtherPropertyGainLoss(e: LikeKindExchangeFacts): Dollars {
-    e.fmvOtherPropertyGivenUp - e.adjBasisOtherPropertyGivenUp
-  }
-
-  // `ca-3840-face-2025::sec::face-part-ii::b01` — Line 12: line 10 + line 11
-  function Clause_3840_Line12_TotalReceived(e: LikeKindExchangeFacts): Dollars {
-    e.netBootReceived + e.fmvLikeKindReceived
-  }
-
-  // `ca-3840-face-2025::sec::face-part-ii::b01` — Line 14: line 12 - line 13
-  function Clause_3840_Line14_RealizedGainLoss(e: LikeKindExchangeFacts): Dollars {
-    Clause_3840_Line12_TotalReceived(e) - e.adjBasisLikeKindGivenUpPlusPaid
-  }
-
-  // `ca-3840-face-2025::sec::face-part-ii::b01` — Line 15: Pos(Min(line 10, line 14))
-  function Clause_3840_Line15_BootOrGainCap(e: LikeKindExchangeFacts): Dollars {
-    Pos(Min(e.netBootReceived, Clause_3840_Line14_RealizedGainLoss(e)))
-  }
-
-  // `ca-3840-face-2025::sec::face-part-ii::b01` — Line 17: Pos(line 15 - line 16)
-  function Clause_3840_Line17_CapitalRecognizedGain(e: LikeKindExchangeFacts): Dollars {
-    Pos(Clause_3840_Line15_BootOrGainCap(e) - e.ordinaryRecapture1031)
-  }
-
-  // `ca-3840-face-2025::sec::face-part-ii::b01` — Line 18: line 16 + line 17
-  function Clause_3840_Line18_RecognizedGain(e: LikeKindExchangeFacts): Dollars {
-    e.ordinaryRecapture1031 + Clause_3840_Line17_CapitalRecognizedGain(e)
-  }
-
-  // `ca-3840-face-2025::sec::face-part-ii::b01` — Line 19: line 14 - line 18
-  function Clause_3840_Line19_DeferredGainLoss(e: LikeKindExchangeFacts): Dollars {
-    Clause_3840_Line14_RealizedGainLoss(e) - Clause_3840_Line18_RecognizedGain(e)
-  }
-
-  // `ca-3840-face-2025::sec::face-part-ii::b01` — Line 20: line 13 + line 18 - line 10
-  function Clause_3840_Line20_BasisReceived(e: LikeKindExchangeFacts): Dollars {
-    e.adjBasisLikeKindGivenUpPlusPaid + Clause_3840_Line18_RecognizedGain(e) - e.netBootReceived
-  }
-
-  // `ca-3840-face-2025::sec::face-part-i-2::b01` — Per-property Line 5 & Line 7
-  function Clause_3840_SchA_Line5_AmountRealized(prop: LikeKindPropertyGivenUp): Dollars {
-    prop.consideration - prop.sellingExpenses
-  }
-
-  function Clause_3840_SchA_Line7_CaRealizedGainLoss(prop: LikeKindPropertyGivenUp): Dollars {
-    Clause_3840_SchA_Line5_AmountRealized(prop) - prop.caAdjustedBasis
-  }
-
-  // `ca-3840-inst-2025::sec::part-i-properties-given-up::b03` — Sum deferred gains of CA properties only
-  function Clause_3840_SumCaOnlyDeferredGain(props: seq<LikeKindPropertyGivenUp>): Dollars {
-    if |props| == 0 then 0
-    else
-      var head := if props[0].isInCalifornia then props[0].allocatedFedDeferredGainLoss else 0;
-      head + Clause_3840_SumCaOnlyDeferredGain(props[1..])
-  }
-
-  // `ca-3840-face-2025::sec::face-part-i-2::b02` & `inst::part-i-properties-given-up::b02/b03`
-  function Clause_3840_SchA_Line8_CaSourcedDeferredGain(e: LikeKindExchangeFacts): Dollars {
-    if e.allGivenUpInCa then
-      Clause_3840_Line19_DeferredGainLoss(e) + e.fedToCaDeferredGainAdjustment
-    else
-      Clause_3840_SumCaOnlyDeferredGain(e.givenUpProperties)
-  }
-
-  // Initial-year newly created CA-sourced deferred gain
-  function Clause_3840_NewDeferredCaGain(e: LikeKindExchangeFacts): Dollars {
-    if Clause_18032_a_IsCaOutOfStateExchange(e) && e.exchangeTaxYear == e.currentTaxYear then
-      Pos(Clause_3840_SchA_Line8_CaSourcedDeferredGain(e))
-    else 0
-  }
-
-  // Total CA-sourced deferred gain available to track / recognize in current year
-  function Clause_3840_TotalTrackedDeferredGain(e: LikeKindExchangeFacts): Dollars {
-    Pos(e.priorDeferredCaGain) + Clause_3840_NewDeferredCaGain(e)
-  }
-
-  // CA-sourced deferred gain recognized this year (clawback on taxable disposition)
-  function Clause_3840_RecognizedNow(e: LikeKindExchangeFacts): Dollars {
-    var avail := Clause_3840_TotalTrackedDeferredGain(e);
-    if !Clause_18032_a_IsCaOutOfStateExchange(e) then 0
-    else if e.hasFullTaxableDisposition then avail
-    else if e.hasPartialTaxableDisposition then Min(avail, Pos(e.partialDispositionRecognizedCaGain))
-    else 0
-  }
-
-  // Remaining CA-sourced deferred gain carried forward to next taxable year
-  function Clause_3840_RemainingDeferredCaGain(e: LikeKindExchangeFacts): Dollars {
-    Clause_3840_TotalTrackedDeferredGain(e) - Clause_3840_RecognizedNow(e)
-  }
-
-  // `ca-3840-inst-2025::sec::general-question-a-through-question-c::b01/b02`,
-  // `ca-rtc-2025::sec::s18032::a` — Filing classification (independent of CA residency!)
-  function Clause_3840_RequiredFilingType(e: LikeKindExchangeFacts): Form3840FilingType {
-    var total := Clause_3840_TotalTrackedDeferredGain(e);
-    var rec := Clause_3840_RecognizedNow(e);
-    var rem := total - rec;
-    if !Clause_18032_a_IsCaOutOfStateExchange(e) || (total == 0 && e.priorDeferredCaGain == 0) then
-      NotRequired
-    else if e.isAmended3840 then
-      Amended3840
-    else if e.exchangeTaxYear == e.currentTaxYear && rec < total then
-      Initial3840
-    else if rem == 0 && rec > 0 then
-      Final3840
-    else if rem > 0 then
-      Annual3840
-    else
-      NotRequired
-  }
-
-  // `ca-rtc-2025::sec::s18032::b` — FTB estimation & proposed assessment authority
-  predicate Clause_18032_b_FtbMayEstimateAndAssess(e: LikeKindExchangeFacts) {
-    Clause_3840_RequiredFilingType(e) != NotRequired
-    && !e.taxpayerFiled3840
-    && !e.taxpayerFiledPart10_2Return
-  }
-
-  // `ca-3840-face-2025::sec::face-part-iii::b01` — Line 11 apportionment range check
-  predicate Clause_3840_ApportionmentValid(e: LikeKindExchangeFacts) {
-    0 <= e.apportionmentPctScaled && e.apportionmentPctScaled <= APPORTION_SCALE
-  }
-
-  function Compute_3840(e: LikeKindExchangeFacts): ReturnSnapshot3840 {
-    var ft := Clause_3840_RequiredFilingType(e);
-    if ft == NotRequired then
-      ReturnSnapshot3840(false, NotRequired, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
-    else
-      var l9 := Clause_3840_Line9_OtherPropertyGainLoss(e);
-      var l12 := Clause_3840_Line12_TotalReceived(e);
-      var l14 := Clause_3840_Line14_RealizedGainLoss(e);
-      var l15 := Clause_3840_Line15_BootOrGainCap(e);
-      var l17 := Clause_3840_Line17_CapitalRecognizedGain(e);
-      var l18 := Clause_3840_Line18_RecognizedGain(e);
-      var l19 := Clause_3840_Line19_DeferredGainLoss(e);
-      var l20 := Clause_3840_Line20_BasisReceived(e);
-      var l8 := Clause_3840_SchA_Line8_CaSourcedDeferredGain(e);
-      var l10Sum := SumSeq(e.allocatedCaGainPerReplacement);
-      var newDef := Clause_3840_NewDeferredCaGain(e);
-      var recNow := Clause_3840_RecognizedNow(e);
-      var remDef := Clause_3840_RemainingDeferredCaGain(e);
-      var mayAssess := Clause_18032_b_FtbMayEstimateAndAssess(e);
-      ReturnSnapshot3840(
-        true, ft, l9, l12, l14, l15, l17, l18, l19, l20,
-        l8, l10Sum, e.apportionmentPctScaled,
-        newDef, recNow, remDef, mayAssess
-      )
+  // § 453(g)(1)(B)(i): "all payments to be received shall be treated as received in the year of the
+  // disposition". A loss, and a sale paid in full in its year, are also reported whole.
+  function Clause_453_g_1_B_WholeGain(s: Sale): Dollars {
+    var gain := s.sellingPrice - Clause_3805E_Line10_CaliforniaBasis(s) - s.sellingExpenses;
+    gain - Min(s.homeGainExcluded, Pos(gain))
   }
 
   // ---------------------------------------------------------------------------
-  // Declarative ReturnObeys predicate & Runtime Checker
+  // Part II: the ratio, the payments and the income
   // ---------------------------------------------------------------------------
 
-  predicate Line19Obeys_3805E(s: InstallmentSaleFacts, p: Policy, r: ReturnSnapshot3805E) {
-    var exp := Compute_3805E(s, p);
-    if exp.ftb3805EFiled && s.isYearOfSale && p.gprRoundingRule == AtLeast4DecimalGpr then
-      Clause_3805E_Line19_ValidAtLeast4Decimals(exp.line16GrossProfit, exp.line18ContractPrice, r.line19GprBps)
+  // The ten digits of a decimal.
+  const TEN: int := |"0123456789"|
+
+  function PowerOfTen(places: int): int
+    requires places >= 0
+    ensures PowerOfTen(places) > 0
+  {
+    if places == 0 then 1 else TEN * PowerOfTen(places - 1)
+  }
+
+  // Line 19: line 16 divided by line 18, "rounded to at least 4 digits". The return chooses the places.
+  predicate Clause_3805E_Line19_EnoughPlaces(line19: Percentage) { line19.places >= LEAST_DIGITS.value }
+
+  function Clause_3805E_Line19(s: Sale, places: int): Percentage
+    requires places >= 0 && Clause_3805E_Line18_ContractPrice(s) > 0
+  {
+    Percentage(RoundRatio(Clause_3805E_Line16_GrossProfit(s) * PowerOfTen(places), Clause_3805E_Line18_ContractPrice(s)), places)
+  }
+
+  // § 453(c): the income is "that proportion of the payments received in that year which the gross profit ...
+  // bears to the total contract price". Lines 24 and 35 multiply by line 19.
+  function Clause_453_c_Income(s: Sale, payments: Dollars, line19: Percentage): Dollars
+    requires line19.places >= 0 && Clause_3805E_Line18_ContractPrice(s) > 0
+  {
+    match ACTIVE_RATIO_RULE.chosen
+    case RoundedAsThePersonPrintsIt => RoundRatio(payments * line19.digits, PowerOfTen(line19.places))
+    case ExactProportion => RoundRatio(payments * Clause_3805E_Line16_GrossProfit(s), Clause_3805E_Line18_ContractPrice(s))
+  }
+
+  // Line 20: the debt above the basis is a payment in the year of sale only.
+  function Clause_3805E_Line20(s: Sale): Dollars {
+    if s.dateSold.year == TAX_YEAR then Clause_3805E_Line17_DebtOverBasis(s) else 0
+  }
+
+  // § 453(e)(5): after a resale by a related buyer, later payments are not received again "to the extent that
+  // the aggregate of such payments does not exceed the amount treated as received".
+  function Clause_453_e_5_AlreadyTaxed(payments: Dollars, treatedAsReceivedNotYetPaid: Dollars): Dollars {
+    Min(payments, treatedAsReceivedNotYetPaid)
+  }
+
+  function Clause_3805E_Line21(s: Sale): Dollars {
+    s.paymentsThisYear - Clause_453_e_5_AlreadyTaxed(s.paymentsThisYear, s.treatedAsReceivedNotYetPaid)
+  }
+
+  function Clause_3805E_Line22(s: Sale): Dollars { Clause_3805E_Line20(s) + Clause_3805E_Line21(s) }
+
+  // ---------------------------------------------------------------------------
+  // § 453(e): a related buyer resells the property
+  // ---------------------------------------------------------------------------
+
+  predicate SoldToARelatedPerson(s: Sale) { s.buyer.RelatedPerson? && s.dateSold.year > RELATED_SALE_AFTER.value }
+
+  // Line 3: Part III is for the year of sale and the 2 years after it.
+  predicate Clause_3805E_PartIII_Years(s: Sale) {
+    SoldToARelatedPerson(s)
+    && (s.dateSold.year + RESALE_YEARS.value >= TAX_YEAR
+        || (s.buyer.marketableSecurities && ACTIVE_RESALE_WINDOW_RULE.chosen == UntilAllPaymentsAreReceived))
+  }
+
+  // "Do not complete this part if you received the final installment payment this taxable year."
+  predicate Clause_3805E_PartIII_FinalPayment(s: Sale) {
+    Clause_3805E_Line21(s) > 0
+    && Clause_3805E_Line22(s) + s.paymentsBeforeThisYear >= Clause_3805E_Line18_ContractPrice(s)
+  }
+
+  predicate PartIIIApplies(s: Sale) {
+    Clause_3805E_PartIII_Years(s) && !Clause_3805E_PartIII_FinalPayment(s)
+  }
+
+  // § 453(e)(2)(A), line 29a: "not more than 2 years after the date of the first disposition", except
+  // marketable securities.
+  predicate Clause_453_e_2_A_TooLate(s: Sale)
+    requires s.buyer.RelatedPerson? && s.buyer.resale.ResoldThisYear?
+  {
+    !s.buyer.marketableSecurities
+    && After(s.buyer.resale.date, Date(s.dateSold.year + RESALE_YEARS.value, s.dateSold.month, s.dateSold.day))
+  }
+
+  // § 453(e)(1), with the exceptions of (e)(6) and (e)(7): lines 28 and 29.
+  predicate Clause_453_e_1_ResaleCounts(s: Sale) {
+    PartIIIApplies(s)
+    && s.buyer.resale.ResoldThisYear?
+    && s.buyer.resale.exception == NoException
+    && !Clause_453_e_2_A_TooLate(s)
+  }
+
+  // § 453(e)(3): the lesser of the amount realized and the contract price, over what was received and what was
+  // treated as received before.
+  function Clause_453_e_3_TreatedAsReceived(s: Sale, amountRealized: Dollars): Dollars {
+    Pos(Min(amountRealized, Clause_3805E_Line18_ContractPrice(s)) - Clause_3805E_Line22(s) - s.paymentsBeforeThisYear)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lines 25 and 36: ordinary income under IRC §§ 1252, 1254 and 1255
+  // ---------------------------------------------------------------------------
+
+  function Clause_3805E_Line25(s: Sale, line24: Dollars, line35: Dollars): Dollars {
+    match ACTIVE_RECAPTURE_LIMIT_RULE.chosen
+    case EachLineByItself => Min(s.otherRecaptureLeft, line24)
+    case BothLinesTogether => Min(s.otherRecaptureLeft, line24 + line35)
+  }
+
+  function Clause_3805E_Line36(s: Sale, line24: Dollars, line35: Dollars): Dollars {
+    Min(s.otherRecaptureLeft, line24 + line35) - Clause_3805E_Line25(s, line24, line35)
+  }
+
+  // ---------------------------------------------------------------------------
+  // What the return shows for one sale
+  // ---------------------------------------------------------------------------
+
+  // "For the Year of Sale - Complete Part I and Part II." Later: "for any year you receive a payment".
+  predicate Clause_3805E_IsCompleted(s: Sale) {
+    s.dateSold.year == TAX_YEAR || s.paymentsThisYear > 0 || PartIIIApplies(s)
+  }
+
+  // "Complete this part for the year of sale only."
+  function Clause_3805E_PartI(s: Sale, amount: Dollars): Dollars { if s.dateSold.year == TAX_YEAR then amount else 0 }
+
+  function LawfulPartIII(s: Sale, line19: Percentage): PartIII
+    requires line19.places >= 0 && Clause_3805E_Line18_ContractPrice(s) > 0
+  {
+    if !Clause_453_e_1_ResaleCounts(s) then NotCompleted
     else
-      r.line19GprBps == exp.line19GprBps
+      var realized := s.buyer.resale.amountRealized;
+      var contract := Clause_3805E_Line18_ContractPrice(s);
+      var line24 := Clause_453_c_Income(s, Clause_3805E_Line22(s), line19);
+      var line34 := Clause_453_e_3_TreatedAsReceived(s, realized);
+      var line35 := Clause_453_c_Income(s, line34, line19);
+      var line36 := Clause_3805E_Line36(s, line24, line35);
+      Completed(realized, contract, Min(realized, contract), Clause_3805E_Line22(s) + s.paymentsBeforeThisYear,
+                line34, line35, line36, line35 - line36)
   }
 
-  predicate Line24Obeys_3805E(s: InstallmentSaleFacts, p: Policy, r: ReturnSnapshot3805E) {
-    var exp := Compute_3805E(s, p);
-    if exp.ftb3805EFiled && s.isYearOfSale && p.gprRoundingRule == AtLeast4DecimalGpr then
-      Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(exp.line22TotalCurrentPayments, exp.line16GrossProfit, exp.line18ContractPrice, r.line24InstallmentIncome)
+  function LawfulForm3805E(s: Sale, places: int): SaleOnReturn
+    requires places >= 0 && Clause_3805E_Line18_ContractPrice(s) > 0
+    ensures LawfulForm3805E(s, places).OnForm3805E?
+  {
+    var line19 := Clause_3805E_Line19(s, places);
+    var line24 := Clause_453_c_Income(s, Clause_3805E_Line22(s), line19);
+    var partIII := LawfulPartIII(s, line19);
+    var line25 := Clause_3805E_Line25(s, line24, if partIII.Completed? then partIII.line35 else 0);
+    OnForm3805E(
+      line5 := Clause_3805E_PartI(s, s.sellingPrice),
+      line6 := Clause_3805E_PartI(s, s.debtsBuyerAssumed),
+      line7 := Clause_3805E_PartI(s, Clause_3805E_Line7(s)),
+      line8 := Clause_3805E_PartI(s, s.californiaBasis),
+      line9 := Clause_3805E_PartI(s, s.californiaDepreciation),
+      line10 := Clause_3805E_PartI(s, Clause_3805E_Line10_CaliforniaBasis(s)),
+      line11 := Clause_3805E_PartI(s, s.sellingExpenses),
+      line12 := Clause_3805E_PartI(s, s.recaptureIncome),
+      line13 := Clause_3805E_PartI(s, Clause_3805E_Line13_InstallmentBasis(s)),
+      line14 := Clause_3805E_PartI(s, Clause_3805E_Line14(s)),
+      line15 := Clause_3805E_PartI(s, Clause_17152_ExcludedGain(s)),
+      line16 := Clause_3805E_PartI(s, Clause_3805E_Line16_GrossProfit(s)),
+      line17 := Clause_3805E_PartI(s, Clause_3805E_Line17_DebtOverBasis(s)),
+      line18 := Clause_3805E_PartI(s, Clause_3805E_Line18_ContractPrice(s)),
+      line19 := line19,
+      line20 := Clause_3805E_Line20(s),
+      line21 := Clause_3805E_Line21(s),
+      line22 := Clause_3805E_Line22(s),
+      line23 := s.paymentsBeforeThisYear,
+      line24 := line24,
+      line25 := line25,
+      line26 := line24 - line25,
+      partIII := partIII
+    )
+  }
+
+  // `places` is the number of places that line 19 prints.
+  function LawfulSale(s: Sale, places: int): SaleOnReturn
+    requires ValidSale(s) && places >= 0
+  {
+    if s.dateSold.year > TAX_YEAR then NothingThisYear
+    else if !UsesTheInstallmentMethod(s) then
+      (if s.dateSold.year == TAX_YEAR then ReportedInFull(Clause_453_g_1_B_WholeGain(s)) else NothingThisYear)
+    else if !Clause_3805E_IsCompleted(s) then NothingThisYear
     else
-      r.line24InstallmentIncome == exp.line24InstallmentIncome
+      Lemma_ContractPriceIsPositive(s);
+      LawfulForm3805E(s, places)
   }
 
-  predicate Line35Obeys_3805E(s: InstallmentSaleFacts, p: Policy, r: ReturnSnapshot3805E) {
-    var exp := Compute_3805E(s, p);
-    if exp.ftb3805EFiled && exp.partIIIRequired && s.isYearOfSale && p.gprRoundingRule == AtLeast4DecimalGpr then
-      Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(exp.line34DeemedPayment, exp.line16GrossProfit, exp.line18ContractPrice, r.line35RelatedPartyIncome)
+  // ---------------------------------------------------------------------------
+  // Lines 26 and 37, and 25 and 36: where they go
+  // ---------------------------------------------------------------------------
+
+  function CapitalOrBusinessGain(r: SaleOnReturn): Dollars {
+    if r.OnForm3805E? then r.line26 + (if r.partIII.Completed? then r.partIII.line37 else 0) else 0
+  }
+
+  function OtherRecapture(r: SaleOnReturn): Dollars {
+    if r.OnForm3805E? then r.line25 + (if r.partIII.Completed? then r.partIII.line36 else 0) else 0
+  }
+
+  function PlacesOf(r: SaleOnReturn): int {
+    if r.OnForm3805E? && Clause_3805E_Line19_EnoughPlaces(r.line19) then r.line19.places else LEAST_DIGITS.value
+  }
+
+  // "Capital Assets. Enter this amount on Schedule D (540 or 540NR), line 1". "Trade or Business Property.
+  // Enter this amount on Schedule D-1, line 4", or line 10. Recapture goes on Schedule D-1, line 15.
+  function Clause_3805E_Line26_Destination(s: Sale, r: SaleOnReturn, rest: InstallmentTotals): InstallmentTotals {
+    var gain := CapitalOrBusinessGain(r);
+    var recapture := rest.scheduleD1Line15 + OtherRecapture(r);
+    match s.use
+    case CapitalAsset => rest.(scheduleDLine1 := rest.scheduleDLine1 + gain, scheduleD1Line15 := recapture)
+    case Section1231Property => rest.(scheduleD1Line4 := rest.scheduleD1Line4 + gain, scheduleD1Line15 := recapture)
+    case OrdinaryProperty => rest.(scheduleD1Line10 := rest.scheduleD1Line10 + gain, scheduleD1Line15 := recapture)
+  }
+
+  function LawfulTotals(sales: seq<Sale>, onReturn: seq<SaleOnReturn>): InstallmentTotals
+    requires |sales| == |onReturn| && forall i :: 0 <= i < |sales| ==> ValidSale(sales[i])
+  {
+    if |sales| == 0 then InstallmentTotals(0, 0, 0, 0)
     else
-      r.line35RelatedPartyIncome == exp.line35RelatedPartyIncome
+      Clause_3805E_Line26_Destination(sales[0], LawfulSale(sales[0], PlacesOf(onReturn[0])), LawfulTotals(sales[1..], onReturn[1..]))
   }
 
-  predicate ReturnObeys_3805E(s: InstallmentSaleFacts, p: Policy, r: ReturnSnapshot3805E) {
-    var exp := Compute_3805E(s, p);
-    r.ftb3805EFiled == exp.ftb3805EFiled
-    && r.line7 == exp.line7
-    && r.line10CaAdjustedBasis == exp.line10CaAdjustedBasis
-    && r.line13TotalBasis == exp.line13TotalBasis
-    && r.line14PrelimGrossProfit == exp.line14PrelimGrossProfit
-    && r.line15MainHomeExclusion == exp.line15MainHomeExclusion
-    && r.line16GrossProfit == exp.line16GrossProfit
-    && r.line17DebtExcess == exp.line17DebtExcess
-    && r.line18ContractPrice == exp.line18ContractPrice
-    && Line19Obeys_3805E(s, p, r)
-    && r.line20YearOfSaleDebtExcess == exp.line20YearOfSaleDebtExcess
-    && r.line22TotalCurrentPayments == exp.line22TotalCurrentPayments
-    && Line24Obeys_3805E(s, p, r)
-    && r.line25OrdinaryRecapture == exp.line25OrdinaryRecapture
-    && r.line26CapitalOr1231Income == (if exp.ftb3805EFiled then Clause_3805E_Line26_CapitalOr1231Income(r.line24InstallmentIncome, r.line25OrdinaryRecapture) else 0)
-    && r.partIIIRequired == exp.partIIIRequired
-    && r.line32SmallerPrice == exp.line32SmallerPrice
-    && r.line33TotalPaymentsThrough2025 == exp.line33TotalPaymentsThrough2025
-    && r.line34DeemedPayment == exp.line34DeemedPayment
-    && Line35Obeys_3805E(s, p, r)
-    && r.line36RelatedPartyRecapture == exp.line36RelatedPartyRecapture
-    && r.line37RelatedPartyCapitalIncome == (if exp.ftb3805EFiled && exp.partIIIRequired then Clause_3805E_Line37_RelatedPartyCapitalIncome(r.line35RelatedPartyIncome, r.line36RelatedPartyRecapture) else 0)
-    && (exp.ftb3805EFiled ==>
-          !s.line25IncludesSec179
-          && (!exp.partIIIRequired || !s.line36IncludesSec179)
-          && Clause_3805E_RecaptureCapValid(
-               r.line24InstallmentIncome,
-               r.line25OrdinaryRecapture,
-               r.line35RelatedPartyIncome,
-               r.line36RelatedPartyRecapture,
-               p.recaptureCapRule
-             ))
+  // ===========================================================================
+  // Like-kind exchanges
+  // ===========================================================================
+
+  // ---------------------------------------------------------------------------
+  // §§ 18031 and 18031.5: is the gain or loss put off in California?
+  // ---------------------------------------------------------------------------
+
+  // § 18031.5(b)(1)(A): head of household, surviving spouse and joint return. (B): every other individual return.
+  function Clause_18031_5_b_1_AgiLimit(status: FilingStatus): Dollars {
+    match status
+    case HOH => AGI_JOINT_b1A.value
+    case QSS => AGI_JOINT_b1A.value
+    case MFJ => AGI_JOINT_b1A.value
+    case Single => AGI_INDIVIDUAL_b1B.value
+    case MFS => AGI_INDIVIDUAL_b1B.value
   }
 
-  predicate ReturnObeys_3840(e: LikeKindExchangeFacts, r: ReturnSnapshot3840) {
-    var exp := Compute_3840(e);
-    r == exp
-    && (exp.ftb3840Filed ==>
-          Clause_3840_PersonalPropertyAllowed(e)
-          && Clause_3840_ApportionmentValid(e)
-          && (|e.allocatedCaGainPerReplacement| == 0 || exp.schALine10AllocatedSum == exp.schALine8CaSourcedDeferredGain))
-  }
-
-  predicate ReturnObeys_CA_RTC_18031(f: Facts, p: Policy, r: ReturnSnapshot) {
-    ReturnObeys_3805E(f.sale, p, r.f3805E)
-    && ReturnObeys_3840(f.exchange, r.f3840)
-  }
-
-  function Check_3805E(s: InstallmentSaleFacts, p: Policy, r: ReturnSnapshot3805E): seq<ClauseViolation>
-    ensures |Check_3805E(s, p, r)| == 0 ==> ReturnObeys_3805E(s, p, r)
+  // § 18031.5(c): completed after January 10, 2019, and not when either property changed hands by that day.
+  predicate Clause_18031_5_c_AfterTheDate(e: Exchange)
+    requires e.property.PersonalProperty?
   {
-    var exp := Compute_3805E(s, p);
-    var expLine26 := if exp.ftb3805EFiled then Clause_3805E_Line26_CapitalOr1231Income(r.line24InstallmentIncome, r.line25OrdinaryRecapture) else 0;
-    var expLine37 := if exp.ftb3805EFiled && exp.partIIIRequired then Clause_3805E_Line37_RelatedPartyCapitalIncome(r.line35RelatedPartyIncome, r.line36RelatedPartyRecapture) else 0;
-    CheckCond(STATUTE_3805E, "ftb3805EFiled", "Filing flag must match eligibility", r.ftb3805EFiled == exp.ftb3805EFiled, if exp.ftb3805EFiled then 1 else 0, if r.ftb3805EFiled then 1 else 0)
-    + CheckEq(STATUTE_3805E, "line7", "Line 7 must equal line 5 minus line 6", exp.line7, r.line7)
-    + CheckEq(STATUTE_3805E, "line10", "Line 10 CA adjusted basis must equal line 8 minus line 9", exp.line10CaAdjustedBasis, r.line10CaAdjustedBasis)
-    + CheckEq(STATUTE_3805E, "line13", "Line 13 must equal line 10 + line 11 + line 12", exp.line13TotalBasis, r.line13TotalBasis)
-    + CheckEq(STATUTE_3805E, "line14", "Line 14 must equal line 5 minus line 13", exp.line14PrelimGrossProfit, r.line14PrelimGrossProfit)
-    + CheckEq(STATUTE_3805E, "line15", "Line 15 main home exclusion mismatch", exp.line15MainHomeExclusion, r.line15MainHomeExclusion)
-    + CheckEq(STATUTE_3805E, "line16", "Line 16 gross profit mismatch", exp.line16GrossProfit, r.line16GrossProfit)
-    + CheckEq(STATUTE_3805E, "line17", "Line 17 debt excess mismatch", exp.line17DebtExcess, r.line17DebtExcess)
-    + CheckEq(STATUTE_3805E, "line18", "Line 18 contract price mismatch", exp.line18ContractPrice, r.line18ContractPrice)
-    + CheckCond(STATUTE_3805E, CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01 + "#line19", "Line 19 gross profit ratio outside valid >= 4-decimal rounding bounds", Line19Obeys_3805E(s, p, r), exp.line19GprBps, r.line19GprBps)
-    + CheckEq(STATUTE_3805E, "line20", "Line 20 debt excess (year of sale only) mismatch", exp.line20YearOfSaleDebtExcess, r.line20YearOfSaleDebtExcess)
-    + CheckEq(STATUTE_3805E, "line22", "Line 22 total current-year payments mismatch", exp.line22TotalCurrentPayments, r.line22TotalCurrentPayments)
-    + CheckCond(STATUTE_3805E, CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b02 + "#line24", "Line 24 installment sale income outside valid >= 4-decimal GPR bounds", Line24Obeys_3805E(s, p, r), exp.line24InstallmentIncome, r.line24InstallmentIncome)
-    + CheckEq(STATUTE_3805E, "line25", "Line 25 ordinary recapture mismatch", exp.line25OrdinaryRecapture, r.line25OrdinaryRecapture)
-    + CheckEq(STATUTE_3805E, "line26", "Line 26 capital/1231 income mismatch", expLine26, r.line26CapitalOr1231Income)
-    + CheckCond(STATUTE_3805E, "partIIIRequired", "Part III applicability mismatch", r.partIIIRequired == exp.partIIIRequired, if exp.partIIIRequired then 1 else 0, if r.partIIIRequired then 1 else 0)
-    + CheckEq(STATUTE_3805E, "line32", "Line 32 Min(line 30, line 31) mismatch", exp.line32SmallerPrice, r.line32SmallerPrice)
-    + CheckEq(STATUTE_3805E, "line33", "Line 33 total payments through 2025 mismatch", exp.line33TotalPaymentsThrough2025, r.line33TotalPaymentsThrough2025)
-    + CheckEq(STATUTE_3805E, "line34", "Line 34 deemed payment mismatch", exp.line34DeemedPayment, r.line34DeemedPayment)
-    + CheckCond(STATUTE_3805E, CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b02 + "#line35", "Line 35 related-party installment income outside valid >= 4-decimal GPR bounds", Line35Obeys_3805E(s, p, r), exp.line35RelatedPartyIncome, r.line35RelatedPartyIncome)
-    + CheckEq(STATUTE_3805E, "line36", "Line 36 related-party ordinary recapture mismatch", exp.line36RelatedPartyRecapture, r.line36RelatedPartyRecapture)
-    + CheckEq(STATUTE_3805E, "line37", "Line 37 related-party capital/1231 income mismatch", expLine37, r.line37RelatedPartyCapitalIncome)
-    + (if exp.ftb3805EFiled then
-         CheckCond(STATUTE_3805E, "line25-no-179", "Do not enter IRC § 179 ordinary income on line 25", !s.line25IncludesSec179, 0, 1)
-         + CheckCond(STATUTE_3805E, "line36-no-179", "Do not enter IRC § 179 ordinary income on line 36", !exp.partIIIRequired || !s.line36IncludesSec179, 0, 1)
-         + CheckCond(STATUTE_3805E, "line25-36-cap", "Recapture lines 25/36 exceed statutory cap",
-             Clause_3805E_RecaptureCapValid(r.line24InstallmentIncome, r.line25OrdinaryRecapture, r.line35RelatedPartyIncome, r.line36RelatedPartyRecapture, p.recaptureCapRule),
-             r.line24InstallmentIncome + r.line35RelatedPartyIncome,
-             r.line25OrdinaryRecapture + r.line36RelatedPartyRecapture)
-       else [])
+    var lastDay := Date(REAL_PROPERTY_AFTER_YEAR_c.value, 1, REAL_PROPERTY_AFTER_DAY_c.value);
+    After(e.dateGivenUp, lastDay) && After(e.property.dateReceived, lastDay)
   }
 
-  function Check_3840(e: LikeKindExchangeFacts, r: ReturnSnapshot3840): seq<ClauseViolation>
-    ensures |Check_3840(e, r)| == 0 ==> ReturnObeys_3840(e, r)
+  // § 18031.5(b)(2): the income test ends for taxable years from 2025. Then the section applies to everyone.
+  predicate Clause_18031_5_b_2_NoIncomeTest(e: Exchange)
+    requires e.property.PersonalProperty?
   {
-    var exp := Compute_3840(e);
-    CheckCond(STATUTE_3840, "ftb3840Filed", "FTB 3840 filing requirement mismatch", r.ftb3840Filed == exp.ftb3840Filed, if exp.ftb3840Filed then 1 else 0, if r.ftb3840Filed then 1 else 0)
-    + CheckCond(STATUTE_3840, "ftb3840FilingType", "Question B filing type mismatch", r.ftb3840FilingType == exp.ftb3840FilingType, 0, 1)
-    + CheckEq(STATUTE_3840, "line9", "Line 9 other property gain/loss mismatch", exp.line9OtherPropertyGainLoss, r.line9OtherPropertyGainLoss)
-    + CheckEq(STATUTE_3840, "line12", "Line 12 total consideration received mismatch", exp.line12TotalReceived, r.line12TotalReceived)
-    + CheckEq(STATUTE_3840, "line14", "Line 14 realized gain/loss mismatch", exp.line14RealizedGainLoss, r.line14RealizedGainLoss)
-    + CheckEq(STATUTE_3840, "line15", "Line 15 boot/gain cap mismatch", exp.line15BootOrGainCap, r.line15BootOrGainCap)
-    + CheckEq(STATUTE_3840, "line17", "Line 17 capital recognized gain mismatch", exp.line17CapitalRecognizedGain, r.line17CapitalRecognizedGain)
-    + CheckEq(STATUTE_3840, "line18", "Line 18 recognized gain mismatch", exp.line18RecognizedGain, r.line18RecognizedGain)
-    + CheckEq(STATUTE_3840, "line19", "Line 19 deferred gain/loss mismatch", exp.line19DeferredGainLoss, r.line19DeferredGainLoss)
-    + CheckEq(STATUTE_3840, "line20", "Line 20 basis of replacement property mismatch", exp.line20BasisReceived, r.line20BasisReceived)
-    + CheckEq(STATUTE_3840, "schA-line8", "Schedule A line 8 CA-sourced deferred gain mismatch", exp.schALine8CaSourcedDeferredGain, r.schALine8CaSourcedDeferredGain)
-    + CheckEq(STATUTE_3840, "schA-line10", "Schedule A line 10 allocated CA gain sum mismatch", exp.schALine10AllocatedSum, r.schALine10AllocatedSum)
-    + CheckEq(STATUTE_3840, "schA-line11", "Schedule A line 11 apportionment percentage mismatch", exp.schALine11ApportionmentPctScaled, r.schALine11ApportionmentPctScaled)
-    + CheckEq(STATUTE_3840, "newDeferredCaGain", "New CA deferred gain mismatch", exp.newDeferredCaGain, r.newDeferredCaGain)
-    + CheckEq(STATUTE_3840, "recognizedNow", "Recognized CA deferred gain mismatch", exp.recognizedNow, r.recognizedNow)
-    + CheckEq(STATUTE_3840, "remainingDeferredCaGain", "Remaining CA deferred gain mismatch", exp.remainingDeferredCaGain, r.remainingDeferredCaGain)
-    + CheckCond(STATUTE_3840, "ftbMayEstimateAndAssess", "R&TC § 18032(b) estimation authority flag mismatch", r.ftbMayEstimateAndAssess == exp.ftbMayEstimateAndAssess, if exp.ftbMayEstimateAndAssess then 1 else 0, if r.ftbMayEstimateAndAssess then 1 else 0)
-    + (if exp.ftb3840Filed then
-         CheckCond(STATUTE_3840, CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b03 + ";" + PERSONAL_PROP_1031_OVERRIDE.id, "Personal property § 1031 only for individuals before Jan 1, 2025", Clause_3840_PersonalPropertyAllowed(e), 0, 1)
-         + CheckCond(STATUTE_3840, "schA-line11-bounds", "Apportionment percentage must be within [0, 100%]", Clause_3840_ApportionmentValid(e), APPORTION_SCALE, e.apportionmentPctScaled)
-         + CheckCond(STATUTE_3840, "schA-line10-sum", "Allocated CA deferred gain must sum to Schedule A line 8",
-             |e.allocatedCaGainPerReplacement| == 0 || exp.schALine10AllocatedSum == exp.schALine8CaSourcedDeferredGain,
-             exp.schALine8CaSourcedDeferredGain,
-             exp.schALine10AllocatedSum)
-       else [])
+    var year := match ACTIVE_ACROSS_2025_RULE.chosen
+      case YearTheExchangeBegins => e.dateGivenUp.year
+      case YearTheExchangeEnds => Max(e.dateGivenUp.year, e.property.dateReceived.year);
+    year >= NO_AGI_TEST_FROM_b2.value
   }
 
-  function Check_3840_SchA_Property(
-    prop: LikeKindPropertyGivenUp,
-    reportedLine5: Dollars,
-    reportedLine7: Dollars
-  ): seq<ClauseViolation> {
-    CheckEq(STATUTE_3840, CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01 + "#line5",
-      "Schedule A Part I Line 5 amount realized (consideration - selling expenses) mismatch",
-      Clause_3840_SchA_Line5_AmountRealized(prop), reportedLine5)
-    + CheckEq(STATUTE_3840, CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01 + "#line7",
-      "Schedule A Part I Line 7 CA realized gain/loss (Line 5 - CA adjusted basis) mismatch",
-      Clause_3840_SchA_Line7_CaRealizedGainLoss(prop), reportedLine7)
-  }
-
-  function Check_CA_RTC_18031(f: Facts, p: Policy, r: ReturnSnapshot): seq<ClauseViolation>
-    ensures |Check_CA_RTC_18031(f, p, r)| == 0 ==> ReturnObeys_CA_RTC_18031(f, p, r)
+  // § 18031.5(a): where the section applies, § 1031 is for real property only.
+  predicate Clause_18031_5_a_RealPropertyOnly(e: Exchange)
+    requires e.property.PersonalProperty?
   {
-    Check_3805E(f.sale, p, r.f3805E) + Check_3840(f.exchange, r.f3840)
+    Clause_18031_5_c_AfterTheDate(e)
+    && (Clause_18031_5_b_2_NoIncomeTest(e)
+        || e.property.adjustedGrossIncome >= Clause_18031_5_b_1_AgiLimit(e.property.filingStatus))
   }
 
-  function Check_CA_RTC_18031_Default(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
-    ensures |Check_CA_RTC_18031_Default(f, r)| == 0 ==> ReturnObeys_CA_RTC_18031(f, DEFAULT_POLICY, r)
-  {
-    Check_CA_RTC_18031(f, DEFAULT_POLICY, r)
+  predicate Clause_18031_Section1031Applies(e: Exchange) {
+    e.property.RealProperty? || !Clause_18031_5_a_RealPropertyOnly(e)
   }
 
   // ---------------------------------------------------------------------------
-  // Machine-checked Z3 Theorems & Conflict Boundary Proofs
+  // The gain, with federal and with California amounts
   // ---------------------------------------------------------------------------
 
-  // 1. Soundness
-  lemma Check_CA_RTC_18031_Sound(f: Facts, p: Policy, r: ReturnSnapshot)
-    requires |Check_CA_RTC_18031(f, p, r)| == 0
-    ensures ReturnObeys_CA_RTC_18031(f, p, r)
-  {}
-
-  // 2. Uniqueness (no loophole under fixed-precision GPR modes)
-  lemma ReturnObeys_CA_RTC_18031_Unique(
-    f: Facts,
-    p: Policy,
-    r1: ReturnSnapshot,
-    r2: ReturnSnapshot
-  )
-    requires p.gprRoundingRule != AtLeast4DecimalGpr
-    requires ReturnObeys_CA_RTC_18031(f, p, r1)
-    requires ReturnObeys_CA_RTC_18031(f, p, r2)
-    ensures r1 == r2
-  {}
-
-  // Helper Euclidean division lemmas for exact integer bounds without nonlinear Z3 timeouts
-  lemma RoundRatioExactMultiple(k: int, d: int)
-    requires d > 0
-    ensures RoundRatio(k * d, d) == k
-  {
-    var num := 2 * (k * d) + d;
-    var den := 2 * d;
-    var q := num / den;
-    assert num == k * den + d;
-    assert q * den + num % den == num;
-    assert 0 <= num % den < den;
-    assert (q - k) * den == d - num % den;
-    if q > k {
-      assert q - k >= 1;
-      assert (q - k - 1) * den >= 0;
-      assert (q - k) * den == den + (q - k - 1) * den >= den;
-      assert d - num % den < den;
-      assert false;
-    } else if q < k {
-      assert k - q >= 1;
-      assert (k - q - 1) * den >= 0;
-      assert (k - q) * den == den + (k - q - 1) * den >= den;
-      assert num % den - d < den;
-      assert false;
-    }
+  function AllReceived(e: Exchange): Dollars {
+    e.valueReceived + e.cashReceived + e.otherPropertyReceived + e.debtsOtherPartyAssumed
   }
 
-  lemma FloorDivExactMultiple(k: int, d: int)
-    requires d > 0
-    ensures FloorDiv(k * d, d) == k
-  {
-    var num := k * d;
-    var q := num / d;
-    assert q * d + num % d == num;
-    assert 0 <= num % d < d;
-    assert (q - k) * d == -(num % d);
-    if q > k {
-      assert q - k >= 1;
-      assert (q - k - 1) * d >= 0;
-      assert (q - k) * d == d + (q - k - 1) * d >= d;
-      assert false;
-    } else if q < k {
-      assert k - q >= 1;
-      assert (k - q - 1) * d >= 0;
-      assert (k - q) * d == d + (k - q - 1) * d >= d;
-      assert false;
-    }
+  function AddedByTaxpayer(e: Exchange): Dollars { e.debtsTaxpayerAssumed + e.cashPaid + e.otherPropertyGivenValue }
+
+  // IRC § 1001(b): the amount realized for the property given up.
+  function Clause_18031_AmountRealized(e: Exchange): Dollars { AllReceived(e) - AddedByTaxpayer(e) - e.exchangeExpenses }
+
+  function FederalRealizedGain(e: Exchange): Dollars { Clause_18031_AmountRealized(e) - e.federalBasis }
+
+  function CaliforniaRealizedGain(e: Exchange): Dollars { Clause_18031_AmountRealized(e) - e.californiaBasis }
+
+  // Form 8824 line 20 with a home's exclusion: "Line 15 minus the exclusion, or Line 19", not below 0.
+  function Clause_3840_Line15(e: Exchange): Dollars {
+    Pos(Min(e.form8824Line15 - e.homeGainExcluded, FederalRealizedGain(e)))
   }
 
-  lemma FloorDivMonotone(n1: int, n2: int, d: int)
-    requires n1 <= n2 && d > 0
-    ensures FloorDiv(n1, d) <= FloorDiv(n2, d)
-  {
-    var q1 := n1 / d;
-    var q2 := n2 / d;
-    assert q1 * d + n1 % d == n1;
-    assert q2 * d + n2 % d == n2;
-    assert 0 <= n1 % d < d && 0 <= n2 % d < d;
-    if q1 > q2 {
-      assert q1 - q2 >= 1;
-      assert (q1 - q2 - 1) * d >= 0;
-      assert (q1 - q2) * d == d + (q1 - q2 - 1) * d >= d;
-      assert n1 - n2 == (q1 - q2) * d + (n1 % d - n2 % d) > 0;
-      assert false;
-    }
+  function Clause_3840_Line17(e: Exchange): Dollars { Pos(Clause_3840_Line15(e) - e.form8824Line21) }
+
+  function Clause_3840_Line18_Recognized(e: Exchange): Dollars { e.form8824Line21 + Clause_3840_Line17(e) }
+
+  function Clause_3840_Line19_PutOff(e: Exchange): Dollars { FederalRealizedGain(e) - Clause_3840_Line18_Recognized(e) }
+
+  // Line 12 less line 14: the basis, what was added, and the expenses that line 10 did not use.
+  function Clause_3840_Line13(e: Exchange): Dollars { e.form8824Line15 + e.valueReceived - FederalRealizedGain(e) }
+
+  // IRC § 1031(d). The excluded gain adds to the basis (Form 8824 line 25).
+  function Clause_3840_Line20_Basis(e: Exchange): Dollars {
+    Clause_3840_Line13(e) + Clause_3840_Line18_Recognized(e) - e.form8824Line15 + e.homeGainExcluded
   }
 
-  // 3. FTB 3805E Gross Profit Ratio bounds: 0 <= GPR <= 10000 (0.00%..100.00%)
-  lemma Ftb3805E_GprBounds(s: InstallmentSaleFacts, p: Policy)
-    requires s.isYearOfSale
-    requires Clause_3805E_Line14_PrelimGrossProfit(s) > 0
-    requires s.mortgagesAssumed <= s.sellingPrice
-    requires !s.isMainHome || s.caMainHomeExcludedGain >= 0
-    ensures Clause_3805E_Line18_ContractPrice(s) > 0
-    ensures 0 <= Clause_3805E_Line19_GprBps(s, p) <= GPR_SCALE
-  {
-    var l14 := Clause_3805E_Line14_PrelimGrossProfit(s);
-    var l16 := Clause_3805E_Line16_GrossProfit(s);
-    var cp := Clause_3805E_Line18_ContractPrice(s);
-    assert cp >= l14 > 0;
-    assert 0 <= l16 <= l14 <= cp;
-    assert 0 <= l16 * GPR_SCALE <= GPR_SCALE * cp;
-    match p.gprRoundingRule {
-      case AtLeast4DecimalGpr =>
-        RoundRatioNonNeg(l16 * GPR_SCALE, cp);
-        RoundRatioMonotone(l16 * GPR_SCALE, GPR_SCALE * cp, cp);
-        RoundRatioExactMultiple(GPR_SCALE, cp);
-      case RoundHalfUp4Dec =>
-        RoundRatioNonNeg(l16 * GPR_SCALE, cp);
-        RoundRatioMonotone(l16 * GPR_SCALE, GPR_SCALE * cp, cp);
-        RoundRatioExactMultiple(GPR_SCALE, cp);
-      case Truncate4Dec =>
-        FloorDivMonotone(0, l16 * GPR_SCALE, cp);
-        FloorDivExactMultiple(0, cp);
-        FloorDivMonotone(l16 * GPR_SCALE, GPR_SCALE * cp, cp);
-        FloorDivExactMultiple(GPR_SCALE, cp);
-    }
+  // Schedule A line 3.
+  function Clause_3840_ScheduleALine3(e: Exchange): Dollars {
+    match ACTIVE_CONSIDERATION_RULE.chosen
+    case PriceOfThePropertyGivenUp => AllReceived(e) - AddedByTaxpayer(e)
+    case AllThatWasReceived => AllReceived(e)
   }
 
-  // 4. FTB 3805E Installment income non-negativity & payment bound
-  lemma Ftb3805E_IncomeNonNegAndBound(totalPayments: Dollars, gprBps: BasisPoints)
-    requires totalPayments >= 0
-    requires 0 <= gprBps <= GPR_SCALE
-    ensures 0 <= Clause_3805E_Line24_InstallmentIncome(totalPayments, gprBps) <= totalPayments
-  {
-    assert 0 <= totalPayments * gprBps <= totalPayments * GPR_SCALE;
-    RoundRatioNonNeg(totalPayments * gprBps, GPR_SCALE);
-    RoundRatioMonotone(totalPayments * gprBps, totalPayments * GPR_SCALE, GPR_SCALE);
-    assert RoundRatio(totalPayments * GPR_SCALE, GPR_SCALE) == totalPayments;
+  function Clause_3840_ScheduleALine5(e: Exchange): Dollars { Clause_3840_ScheduleALine3(e) - e.exchangeExpenses }
+
+  function Clause_3840_ScheduleALine7(e: Exchange): Dollars { Clause_3840_ScheduleALine5(e) - e.californiaBasis }
+
+  // Line 8: line 19 "adjusted for differences between federal and California law". That is line 19 again, with
+  // the California basis and the California recapture. IRC § 1031(b) and (c) limit the gain to the money
+  // received, and recognize no loss.
+  function PutOffInCalifornia(e: Exchange, reading: ExcludedGainReading): Dollars {
+    var gain := CaliforniaRealizedGain(e);
+    match reading
+    case OnlyTheGainPutOffBySection1031 =>
+      var limited := Pos(Min(e.form8824Line15, gain) - e.homeGainExcluded);
+      gain - e.homeGainExcluded - Max(e.californiaLine21, limited)
+    case AllOfSide1Line19 =>
+      var limited := Pos(Min(e.form8824Line15 - e.homeGainExcluded, gain));
+      gain - Max(e.californiaLine21, limited)
   }
 
-  // 5. FTB 3805E Installment income monotonicity in payments received
-  lemma Ftb3805E_IncomeMonotoneInPayments(
-    pay1: Dollars,
-    pay2: Dollars,
-    gprBps: BasisPoints
-  )
-    requires pay1 <= pay2
-    requires gprBps >= 0
-    ensures Clause_3805E_Line24_InstallmentIncome(pay1, gprBps) <= Clause_3805E_Line24_InstallmentIncome(pay2, gprBps)
-  {
-    assert pay1 * gprBps <= pay2 * gprBps;
-    RoundRatioMonotone(pay1 * gprBps, pay2 * gprBps, GPR_SCALE);
-  }
-
-  // 6. FTB 3805E Related-party line 29 exception suppresses Part III completely
-  lemma Ftb3805E_RelatedPartyExceptionExcludesPartIII(s: InstallmentSaleFacts, p: Policy)
-    requires Clause_3805E_Line29_AnyExceptionMet(s)
-    ensures !Compute_3805E(s, p).partIIIRequired
-    ensures Compute_3805E(s, p).line35RelatedPartyIncome == 0
-  {}
-
-  // 7. FTB 3805E § 453(i) immediate recapture reduces gross profit dollar-for-dollar
-  lemma Ftb3805E_Sec453iRecaptureReducesGrossProfit(
-    sLow: InstallmentSaleFacts,
-    sHigh: InstallmentSaleFacts
-  )
-    requires sHigh == sLow.(recaptureSec453iFromSchD1 := sLow.recaptureSec453iFromSchD1 + (sHigh.recaptureSec453iFromSchD1 - sLow.recaptureSec453iFromSchD1))
-    requires sHigh.recaptureSec453iFromSchD1 >= sLow.recaptureSec453iFromSchD1
-    ensures Clause_3805E_Line14_PrelimGrossProfit(sLow) - Clause_3805E_Line14_PrelimGrossProfit(sHigh)
-            == sHigh.recaptureSec453iFromSchD1 - sLow.recaptureSec453iFromSchD1
-  {}
-
-  // 8. FTB 3840 Part II gain conservation & replacement-basis built-in gain identity
-  lemma Ftb3840_PartIIConservation(e: LikeKindExchangeFacts)
-    ensures Clause_3840_Line18_RecognizedGain(e) + Clause_3840_Line19_DeferredGainLoss(e)
-            == Clause_3840_Line14_RealizedGainLoss(e)
-    ensures e.fmvLikeKindReceived - Clause_3840_Line20_BasisReceived(e)
-            == Clause_3840_Line19_DeferredGainLoss(e)
-  {}
-
-  // 9. FTB 3840 Deferred-gain tracking conservation & non-negativity bounds
-  lemma Ftb3840_DeferredGainTrackingConservation(e: LikeKindExchangeFacts)
-    ensures Clause_3840_RecognizedNow(e) + Clause_3840_RemainingDeferredCaGain(e)
-            == Pos(e.priorDeferredCaGain) + Clause_3840_NewDeferredCaGain(e)
-    ensures 0 <= Clause_3840_RecognizedNow(e) <= Pos(e.priorDeferredCaGain) + Clause_3840_NewDeferredCaGain(e)
-    ensures 0 <= Clause_3840_RemainingDeferredCaGain(e) <= Pos(e.priorDeferredCaGain) + Clause_3840_NewDeferredCaGain(e)
-  {}
-
-  // 10. FTB 3840 R&TC § 18032 non-resident clawback tracking requirement
-  lemma Ftb3840_NonResidentStillMustFile(e: LikeKindExchangeFacts)
-    requires !e.isCaResident
-    requires Clause_18032_a_IsCaOutOfStateExchange(e)
-    requires e.exchangeTaxYear < e.currentTaxYear
-    requires e.priorDeferredCaGain > 0
-    requires !e.hasFullTaxableDisposition
-    requires !e.hasPartialTaxableDisposition
-    requires !e.isAmended3840
-    ensures Clause_3840_RequiredFilingType(e) == Annual3840
-    ensures Compute_3840(e).ftb3840Filed
-  {}
-
-  // 11. FTB 3840 Personal-property § 1031 disallowed for all 2025+ exchanges
-  lemma Ftb3840_PersonalPropertyPost2024Disallowed(e: LikeKindExchangeFacts)
-    requires e.isPersonalProperty
-    requires e.exchangeTaxYear >= 2025
-    ensures !Clause_3840_PersonalPropertyAllowed(e)
-  {}
-
-  // 12. Conflict divergence witness & boundary proof for CA3805E-LINE25-36-CAP
-  lemma Line25_36_CapPoliciesDiverge()
-    ensures !Clause_3805E_RecaptureCapValid(10000, 12000, 20000, 5000, PerLineCap)
-    ensures Clause_3805E_RecaptureCapValid(10000, 12000, 20000, 5000, CombinedCap)
-  {}
-
-  lemma Line25_36_CapPoliciesAgreeWithoutPartIII(line24: Dollars, line25: Dollars)
-    ensures Clause_3805E_RecaptureCapValid(line24, line25, 0, 0, PerLineCap)
-            == Clause_3805E_RecaptureCapValid(line24, line25, 0, 0, CombinedCap)
-  {}
-
-  // 13. Conflict divergence witness & boundary proof for CA3805E-GPR-ROUNDING
-  lemma GprRoundingPoliciesDiverge()
-    ensures Clause_3805E_ComputeGprWithRule(2, 3, RoundHalfUp4Dec) == 6667
-    ensures Clause_3805E_ComputeGprWithRule(2, 3, Truncate4Dec) == 6666
-  {}
-
-  lemma GprRoundingPoliciesAgreeWhenExact(q: int, cp: Dollars)
-    requires cp > 0
-    ensures Clause_3805E_ComputeGprWithRule(q * cp, cp, RoundHalfUp4Dec)
-            == Clause_3805E_ComputeGprWithRule(q * cp, cp, Truncate4Dec)
-  {
-    assert (q * cp) * GPR_SCALE == (q * GPR_SCALE) * cp;
-    RoundRatioExactMultiple(q * GPR_SCALE, cp);
-    FloorDivExactMultiple(q * GPR_SCALE, cp);
-  }
-
-  // 14. AtLeast4DecimalGpr accepts 4-decimal (9999), 5/6-decimal (10000), and exact (10000)
-  //     on 1/3 ratio ($30,000 payment, $10,000 GP, $30,000 CP), while rejecting wrong values,
-  //     and collapses to exact equality on terminating 4-decimal ratios (40%).
-  lemma Ftb3805E_AtLeast4DecimalAccepts4_5_6_AndExact()
-    ensures Clause_3805E_Line19_ValidAtLeast4Decimals(10000, 30000, 3333)
-    ensures !Clause_3805E_Line19_ValidAtLeast4Decimals(10000, 30000, 3334)
-    ensures Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(30000, 10000, 30000, 9999)
-    ensures Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(30000, 10000, 30000, 10000)
-    ensures !Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(30000, 10000, 30000, 9998)
-    ensures !Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(30000, 10000, 30000, 12500)
-    ensures Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(25000, 40000, 100000, 10000)
-    ensures !Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(25000, 40000, 100000, 10001)
-    ensures !Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals(25000, 40000, 100000, 9999)
-  {}
+  function Clause_18032_a_GainOrLossPutOff(e: Exchange): Dollars { PutOffInCalifornia(e, ACTIVE_EXCLUDED_GAIN_RULE.chosen) }
 
   // ---------------------------------------------------------------------------
-  // Statutory Subdivision Coverage & Citation Traceability
+  // § 18032: the information return
   // ---------------------------------------------------------------------------
 
-  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+  // § 18032(d): exchanges in taxable years from 2014.
+  predicate Clause_18032_d_YearOfTheExchange(e: Exchange) {
+    INFORMATION_RETURN_FROM_d.value <= e.dateGivenUp.year <= TAX_YEAR
+  }
+
+  // § 18032(a): property in this state, for property "located outside of this state". A resident files too.
+  predicate Clause_18032_a_OutOfCalifornia(e: Exchange) {
+    e.givenUpInCalifornia && !e.receivedInCalifornia
+    && Clause_18031_Section1031Applies(e)
+    && Clause_18032_d_YearOfTheExchange(e)
+  }
+
+  // IRC § 1031(f)(1): when either person disposes of the property within 2 years, the gain is taken into
+  // account then. (f)(2) lists the dispositions that do not count.
+  predicate Clause_1031_f_1_EndsTheExchange(e: Exchange) {
+    e.relatedPersonOrTaxpayerDisposed && !e.dispositionDoesNotCount
+  }
+
+  predicate RecognizedThisYear(e: Exchange) { e.soldInATaxableTransaction || Clause_1031_f_1_EndsTheExchange(e) }
+
+  // § 18032(a): "for the taxable year of the exchange and for each subsequent taxable year in which the gain or
+  // loss from that exchange has not been recognized". Gain or loss: a loss that is put off counts too.
+  predicate Clause_18032_a_MustFile(e: Exchange) {
+    Clause_18032_a_OutOfCalifornia(e)
+    && (Clause_18032_a_GainOrLossPutOff(e) != 0 || ACTIVE_NOTHING_PUT_OFF_RULE.chosen == EveryExchange)
+    && (e.property.RealProperty? || ACTIVE_PROPERTY_RULE.chosen == AnyProperty)
+    && (e.dateGivenUp.year == TAX_YEAR || !RecognizedThisYear(e))
+  }
+
+  // Question B. The Final form is for the year in which the gain or loss is recognized. The statute does not ask
+  // for it, so a return without one is not wrong here.
+  function Clause_3840_QuestionB(e: Exchange): FilingType {
+    var thisYear := e.dateGivenUp.year == TAX_YEAR;
+    if RecognizedThisYear(e) && !(thisYear && ACTIVE_SAME_YEAR_RULE.chosen == InitialForm) then Final
+    else if thisYear then Initial
+    else Annual
+  }
+
+  // The lines of a form FTB 3840. An Annual or Final form repeats the amounts of the year of the exchange.
+  function LawfulForm3840(e: Exchange): ExchangeOnReturn
+    ensures LawfulForm3840(e).OnForm3840?
+  {
+    OnForm3840(
+      questionB := Clause_3840_QuestionB(e),
+      line7 := e.otherPropertyGivenValue,
+      line8 := e.otherPropertyGivenBasis,
+      line9 := e.otherPropertyGivenValue - e.otherPropertyGivenBasis,
+      line10 := e.form8824Line15,
+      line11 := e.valueReceived,
+      line12 := e.form8824Line15 + e.valueReceived,
+      line13 := Clause_3840_Line13(e),
+      line14 := FederalRealizedGain(e),
+      line15 := Clause_3840_Line15(e),
+      line16 := e.form8824Line21,
+      line17 := Clause_3840_Line17(e),
+      line18 := Clause_3840_Line18_Recognized(e),
+      line19 := Clause_3840_Line19_PutOff(e),
+      line20 := Clause_3840_Line20_Basis(e),
+      scheduleALine3 := Clause_3840_ScheduleALine3(e),
+      scheduleALine4 := e.exchangeExpenses,
+      scheduleALine5 := Clause_3840_ScheduleALine5(e),
+      scheduleALine6 := e.californiaBasis,
+      scheduleALine7 := Clause_3840_ScheduleALine7(e),
+      scheduleALine8 := Clause_18032_a_GainOrLossPutOff(e),
+      scheduleALine10 := Clause_3840_ScheduleALine10(e),
+      scheduleALine11 := e.apportionmentPercentage
+    )
+  }
+
+  // "If only one property was received in the exchange, enter the amount from Schedule A, Part I, line 8".
+  function Clause_3840_ScheduleALine10(e: Exchange): Dollars { Clause_18032_a_GainOrLossPutOff(e) }
+
+  // ===========================================================================
+  // Checks
+  // ===========================================================================
+
+  function CheckLine(clause: string, reason: string, law: int, onReturn: int): seq<ClauseViolation> {
+    if law == onReturn then [] else [ClauseViolation("CA_RTC_18031", clause, reason, law, onReturn)]
+  }
+
+  function Violation(clause: string, reason: string, law: int, onReturn: int): seq<ClauseViolation> {
+    [ClauseViolation("CA_RTC_18031", clause, reason, law, onReturn)]
+  }
+
+  function CheckPartI(law: SaleOnReturn, r: SaleOnReturn): seq<ClauseViolation>
+    requires law.OnForm3805E? && r.OnForm3805E?
+  {
+    CheckLine("3805E/L5", "Selling price, in the year of sale", law.line5, r.line5)
+    + CheckLine("3805E/L6", "Debts the buyer assumed", law.line6, r.line6)
+    + CheckLine("3805E/L7", "Line 5 less line 6", law.line7, r.line7)
+    + CheckLine("3805E/L8", "California cost or other basis", law.line8, r.line8)
+    + CheckLine("3805E/L9", "California depreciation", law.line9, r.line9)
+    + CheckLine("3805E/L10", "Line 8 less line 9", law.line10, r.line10)
+    + CheckLine("3805E/L11", "Selling expenses", law.line11, r.line11)
+    + CheckLine("453(i)/L12", "Recapture income of the year of sale", law.line12, r.line12)
+    + CheckLine("3805E/L13", "Lines 10, 11 and 12 added", law.line13, r.line13)
+    + CheckLine("3805E/L14", "Line 5 less line 13", law.line14, r.line14)
+    + CheckLine("17152/L15", "Excluded gain of a main home, up to line 14", law.line15, r.line15)
+    + CheckLine("3805E/L16", "Gross profit: line 14 less line 15", law.line16, r.line16)
+    + CheckLine("3805E/L17", "Debt above the basis", law.line17, r.line17)
+    + CheckLine("3805E/L18", "Contract price: line 7 plus line 17", law.line18, r.line18)
+  }
+
+  function CheckPartII(law: SaleOnReturn, r: SaleOnReturn): seq<ClauseViolation>
+    requires law.OnForm3805E? && r.OnForm3805E?
+  {
+    CheckLine("3805E/L19", "Gross profit over contract price of the year of sale, to the places printed", law.line19.digits, r.line19.digits)
+    + CheckLine("3805E/L20", "Line 17, in the year of sale", law.line20, r.line20)
+    + CheckLine("453(e)(5)/L21", "Payments of the year that were not taxed before", law.line21, r.line21)
+    + CheckLine("3805E/L22", "Line 20 plus line 21", law.line22, r.line22)
+    + CheckLine("3805E/L23", "Payments of earlier years", law.line23, r.line23)
+    + CheckLine("453(c)/L24", "Line 22 times line 19", law.line24, r.line24)
+    + CheckLine("3805E/L25", "Recapture left, up to line 24", law.line25, r.line25)
+    + CheckLine("3805E/L26", "Line 24 less line 25", law.line26, r.line26)
+  }
+
+  function CheckPartIII(law: PartIII, r: PartIII): seq<ClauseViolation> {
+    if law.NotCompleted? != r.NotCompleted? then
+      Violation("453(e)/Part III", "1: a related buyer's resale counts. 0: it does not", if law.NotCompleted? then 0 else 1, if r.NotCompleted? then 0 else 1)
+    else if law.NotCompleted? then []
+    else
+      CheckLine("453(e)(4)/L30", "What the related buyer realized", law.line30, r.line30)
+      + CheckLine("3805E/L31", "Contract price of the first sale", law.line31, r.line31)
+      + CheckLine("453(e)(3)/L32", "The smaller of lines 30 and 31", law.line32, r.line32)
+      + CheckLine("453(e)(3)/L33", "Payments to the end of 2025", law.line33, r.line33)
+      + CheckLine("453(e)(3)/L34", "Treated as received: line 32 less line 33, not below 0", law.line34, r.line34)
+      + CheckLine("453(c)/L35", "Line 34 times line 19", law.line35, r.line35)
+      + CheckLine("3805E/L36", "Recapture left after line 25, up to line 35", law.line36, r.line36)
+      + CheckLine("3805E/L37", "Line 35 less line 36", law.line37, r.line37)
+  }
+
+  function KindOfReport(r: SaleOnReturn): int {
+    match r
+    case NothingThisYear => 0
+    case ReportedInFull(_) => 1
+    case OnForm3805E(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => 1 + 1
+  }
+
+  function CheckSale(s: Sale, r: SaleOnReturn): seq<ClauseViolation>
+    ensures |CheckSale(s, r)| == 0 <==> ValidSale(s) && r == LawfulSale(s, PlacesOf(r))
+  {
+    if !ValidSale(s) then
+      Violation("facts", "An amount of the sale is below 0, an earlier payment in the year of sale, or a resale in another year", 0, 1)
+    else
+      var law := LawfulSale(s, PlacesOf(r));
+      if KindOfReport(law) != KindOfReport(r) then
+        Violation(if Clause_453_g_DepreciableToControlledEntity(s) then "453(g)/method" else "453(b)/method",
+          "0: nothing this year. 1: the whole gain in the year of sale. 2: form FTB 3805E", KindOfReport(law), KindOfReport(r))
+      else match r
+        case NothingThisYear => []
+        case ReportedInFull(gain) => CheckLine("453(g)(1)(B)/gain", "The whole gain or loss, in the year of sale", law.gain, gain)
+        case OnForm3805E(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) =>
+          (if Clause_3805E_Line19_EnoughPlaces(r.line19) then []
+           else Violation("3805E/L19 places", "Line 19 has at least 4 places", LEAST_DIGITS.value, r.line19.places))
+          + CheckPartI(law, r) + CheckPartII(law, r) + CheckPartIII(law.partIII, r.partIII)
+  }
+
+  function CheckExchange(e: Exchange, r: ExchangeOnReturn): seq<ClauseViolation>
+    ensures |CheckExchange(e, r)| == 0 <==>
+      ValidExchange(e)
+      && (r.NoForm3840? ==> !Clause_18032_a_MustFile(e))
+      && (r.OnForm3840? ==> Clause_18032_a_OutOfCalifornia(e) && r == LawfulForm3840(e))
+  {
+    if !ValidExchange(e) then
+      Violation("facts", "An amount of the exchange is below 0, or an exception has no disposition", 0, 1)
+    else if r.NoForm3840? then
+      (if Clause_18032_a_MustFile(e) then Violation("18032(a)/file", "Form FTB 3840 is due", 1, 0) else [])
+    else if !Clause_18032_a_OutOfCalifornia(e) then
+      Violation("18032(a)/file", "No exchange of California property for property outside the state is put off", 0, 1)
+    else CheckForm3840(LawfulForm3840(e), r)
+  }
+
+  function QuestionBAsNumber(t: FilingType): int {
+    match t
+    case Initial => 0
+    case Annual => 1
+    case Final => 1 + 1
+  }
+
+  function CheckForm3840(law: ExchangeOnReturn, r: ExchangeOnReturn): seq<ClauseViolation>
+    requires law.OnForm3840? && r.OnForm3840?
+    ensures |CheckForm3840(law, r)| == 0 <==> r == law
+  {
+    CheckLine("18032(a)/Question B", "0: Initial. 1: Annual. 2: Final", QuestionBAsNumber(law.questionB), QuestionBAsNumber(r.questionB))
+    + CheckLine("3840/L7", "Value of other property given up", law.line7, r.line7)
+    + CheckLine("3840/L8", "Basis of other property given up", law.line8, r.line8)
+    + CheckLine("3840/L9", "Line 7 less line 8", law.line9, r.line9)
+    + CheckLine("3840/L10", "Form 8824 line 15", law.line10, r.line10)
+    + CheckLine("3840/L11", "Value of the like-kind property received", law.line11, r.line11)
+    + CheckLine("3840/L12", "Line 10 plus line 11", law.line12, r.line12)
+    + CheckLine("3840/L13", "Federal basis, amounts paid and expenses not used on line 10", law.line13, r.line13)
+    + CheckLine("3840/L14", "Amount realized less the federal basis", law.line14, r.line14)
+    + CheckLine("3840/L15", "The smaller of line 10 and line 14, after an excluded gain, not below 0", law.line15, r.line15)
+    + CheckLine("3840/L16", "Form 8824 line 21", law.line16, r.line16)
+    + CheckLine("3840/L17", "Line 15 less line 16, not below 0", law.line17, r.line17)
+    + CheckLine("3840/L18", "Recognized gain: line 16 plus line 17", law.line18, r.line18)
+    + CheckLine("3840/L19", "Deferred gain or loss: line 14 less line 18", law.line19, r.line19)
+    + CheckLine("3840/L20", "Basis of the property received", law.line20, r.line20)
+    + CheckLine("3840/A L3", "Price of the property given up", law.scheduleALine3, r.scheduleALine3)
+    + CheckLine("3840/A L4", "Selling expenses", law.scheduleALine4, r.scheduleALine4)
+    + CheckLine("3840/A L5", "Line 3 less line 4", law.scheduleALine5, r.scheduleALine5)
+    + CheckLine("3840/A L6", "California adjusted basis", law.scheduleALine6, r.scheduleALine6)
+    + CheckLine("3840/A L7", "Realized gain or loss with the California basis", law.scheduleALine7, r.scheduleALine7)
+    + CheckLine("18032(a)/A L8", "Gain or loss put off, with California amounts", law.scheduleALine8, r.scheduleALine8)
+    + CheckLine("3840/A L10", "Line 8, for the one property received", law.scheduleALine10, r.scheduleALine10)
+    + CheckLine("3840/A L11", "Apportionment percentage of the year of the exchange", law.scheduleALine11, r.scheduleALine11)
+  }
+
+  function CheckSales(sales: seq<Sale>, onReturn: seq<SaleOnReturn>): seq<ClauseViolation>
+    requires |sales| == |onReturn|
+    ensures |CheckSales(sales, onReturn)| == 0 <==> forall i :: 0 <= i < |sales| ==> |CheckSale(sales[i], onReturn[i])| == 0
+  {
+    if |sales| == 0 then [] else CheckSale(sales[0], onReturn[0]) + CheckSales(sales[1..], onReturn[1..])
+  }
+
+  function CheckExchanges(exchanges: seq<Exchange>, onReturn: seq<ExchangeOnReturn>): seq<ClauseViolation>
+    requires |exchanges| == |onReturn|
+    ensures |CheckExchanges(exchanges, onReturn)| == 0 <==> forall i :: 0 <= i < |exchanges| ==> |CheckExchange(exchanges[i], onReturn[i])| == 0
+  {
+    if |exchanges| == 0 then [] else CheckExchange(exchanges[0], onReturn[0]) + CheckExchanges(exchanges[1..], onReturn[1..])
+  }
+
+  function CheckTotals(law: InstallmentTotals, r: InstallmentTotals): seq<ClauseViolation>
+    ensures |CheckTotals(law, r)| == 0 <==> r == law
+  {
+    CheckLine("3805E/Schedule D (540) L1", "Capital assets: lines 26 and 37", law.scheduleDLine1, r.scheduleDLine1)
+    + CheckLine("3805E/Schedule D-1 L4", "Business property held long enough: lines 26 and 37", law.scheduleD1Line4, r.scheduleD1Line4)
+    + CheckLine("3805E/Schedule D-1 L10", "Other property: lines 26 and 37", law.scheduleD1Line10, r.scheduleD1Line10)
+    + CheckLine("3805E/Schedule D-1 L15", "Recapture: lines 25 and 36", law.scheduleD1Line15, r.scheduleD1Line15)
+  }
+
+  // Each sale and each exchange is in the snapshot, in the order of the facts.
+  predicate ReturnObeys_CA_RTC_18031(f: Facts, r: ReturnSnapshot) {
+    |f.sales| == |r.sales| && |f.exchanges| == |r.exchanges|
+    && (forall i :: 0 <= i < |f.sales| ==> ValidSale(f.sales[i]) && r.sales[i] == LawfulSale(f.sales[i], PlacesOf(r.sales[i])))
+    && r.totals == LawfulTotals(f.sales, r.sales)
+    && (forall i :: 0 <= i < |f.exchanges| ==>
+          ValidExchange(f.exchanges[i])
+          && (r.exchanges[i].NoForm3840? ==> !Clause_18032_a_MustFile(f.exchanges[i]))
+          && (r.exchanges[i].OnForm3840? ==>
+                Clause_18032_a_OutOfCalifornia(f.exchanges[i]) && r.exchanges[i] == LawfulForm3840(f.exchanges[i])))
+  }
+
+  function Check_CA_RTC_18031(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_CA_RTC_18031(f, r)| == 0 <==> ReturnObeys_CA_RTC_18031(f, r)
+  {
+    if |f.sales| != |r.sales| || |f.exchanges| != |r.exchanges| then
+      Violation("facts", "The return and the facts have the same sales and exchanges", |f.sales| + |f.exchanges|, |r.sales| + |r.exchanges|)
+    else
+      var perSale := CheckSales(f.sales, r.sales);
+      perSale
+      + (if forall i :: 0 <= i < |f.sales| ==> ValidSale(f.sales[i]) then CheckTotals(LawfulTotals(f.sales, r.sales), r.totals) else [])
+      + CheckExchanges(f.exchanges, r.exchanges)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Statutory subdivision coverage and citations
+  // ---------------------------------------------------------------------------
+
+  function ClauseCitations(): seq<ClauseCitation> {
+    InstallmentCitations() + ExchangeCitations()
+  }
+
+  function InstallmentCitations(): seq<ClauseCitation> {
     [
-      ClauseCitation("Clause_3805E_EligibleForForm", [
-        CaSourceIds.CA_RTC_s18031__text,
-        CaSourceIds.CORPUS_ca_3805e_inst_2025__purpose__b01,
+      ClauseCitation("Clause_3805E_Line7", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_3805E_Line10_CaliforniaBasis", [
         CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_540_sched_d_inst_2025__line_1__b02
+      ]),
+      ClauseCitation("Clause_3805E_Line13_InstallmentBasis", [
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__line_12__b01,
+        CaSourceIds.CORPUS_irs_pub_537_2025__depreciation_recapture_income__b01
+      ]),
+      ClauseCitation("Clause_3805E_Line14", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_17152_ExcludedGain", [CaSourceIds.CORPUS_ca_3805e_inst_2025__line_15__b01]),
+      ClauseCitation("Clause_3805E_Line16_GrossProfit", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_3805E_Line17_DebtOverBasis", [
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01,
+        CaSourceIds.CORPUS_irs_pub_537_2025__buyer_assumes_mortgage__b03
+      ]),
+      ClauseCitation("Clause_3805E_Line18_ContractPrice", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_453_g_DepreciableToControlledEntity", [
+        CaSourceIds.CA_RTC_s17551__a,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__sale_of_depreciable_property_to_related_person__b01
+      ]),
+      ClauseCitation("Clause_453_b_1_PaymentAfterTheYear", [
+        CaSourceIds.CA_RTC_s17551__a,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__purpose__b01
+      ]),
+      ClauseCitation("Clause_3805E_ResultsInAGain", [CaSourceIds.CORPUS_ca_3805e_inst_2025__line_24__b01]),
+      ClauseCitation("Clause_453_g_1_B_WholeGain", [
+        CaSourceIds.CA_RTC_s17551__a,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__sale_of_depreciable_property_to_related_person__b01,
         CaSourceIds.CORPUS_ca_3805e_inst_2025__line_24__b01
       ]),
-      ClauseCitation("Clause_3805E_Line13_TotalBasis", [
-        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01,
-        CaSourceIds.CORPUS_ca_3805e_inst_2025__line_12__b01
+      ClauseCitation("Clause_3805E_Line19_EnoughPlaces", [CaSourceIds.CORPUS_ca_3805e_inst_2025__line_19__b01]),
+      ClauseCitation("Clause_3805E_Line19", [
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__line_19__b01
       ]),
-      ClauseCitation("Clause_3805E_Line19_GprBps", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01]),
-      ClauseCitation("Clause_3805E_Line19_ValidAtLeast4Decimals", [
-        CaSourceIds.CA_RTC_s18031__text,
-        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01
+      ClauseCitation("Clause_453_c_Income", [
+        CaSourceIds.CA_RTC_s17551__a,
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b02,
+        CaSourceIds.CORPUS_irs_pub_537_2025__keep_for_your_records__b04
       ]),
-      ClauseCitation("Clause_3805E_Line24_InstallmentIncome", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b02]),
-      ClauseCitation("Clause_3805E_InstallmentIncome_ValidAtLeast4Decimals", [
-        CaSourceIds.CA_RTC_s18031__text,
-        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b02
+      ClauseCitation("Clause_3805E_Line20", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_453_e_5_AlreadyTaxed", [
+        CaSourceIds.CA_RTC_s17551__a,
+        CaSourceIds.CORPUS_irs_6252_form_2025__line_21__b01,
+        CaSourceIds.CORPUS_irs_pub_537_2025__payment_from_2024_100_000__b01
       ]),
-      ClauseCitation("Clause_3805E_PartIII_Required", [
-        CaSourceIds.CORPUS_ca_3805e_face_2025__face_header__b01,
-        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b01
+      ClauseCitation("Clause_3805E_Line21", [
+        CaSourceIds.CORPUS_irs_6252_form_2025__line_21__b01,
+        CaSourceIds.CORPUS_irs_6252_form_2025__line_23__b01
       ]),
-      ClauseCitation("Clause_3805E_Line35_RelatedPartyIncome", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b02]),
-      ClauseCitation("Clause_3805E_RecaptureCapValid", [CaSourceIds.CORPUS_ca_3805e_inst_2025__line_25_and_line_36__b01]),
-      ClauseCitation("Clause_18032_EffectiveExchangeYear", [CaSourceIds.CA_RTC_s18032__d]),
-      ClauseCitation("Clause_3840_PersonalPropertyAllowed", [
-        CaSourceIds.CA_RTC_s18031__text,
-        CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b03
+      ClauseCitation("Clause_3805E_Line22", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3805E_PartIII_Years", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_header__b01]),
+      ClauseCitation("Clause_3805E_PartIII_FinalPayment", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_453_e_2_A_TooLate", [CaSourceIds.CA_RTC_s17551__a, CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_453_e_1_ResaleCounts", [
+        CaSourceIds.CA_RTC_s17551__a,
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b01,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__installment_sales_to_related_party__b01
       ]),
-      ClauseCitation("Clause_18032_a_IsCaOutOfStateExchange", [CaSourceIds.CA_RTC_s18032__a]),
-      ClauseCitation("Clause_3840_Line19_DeferredGainLoss", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01]),
-      ClauseCitation("Clause_3840_SchA_Line5_AmountRealized", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01]),
-      ClauseCitation("Clause_3840_SchA_Line7_CaRealizedGainLoss", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01]),
-      ClauseCitation("Clause_3840_SchA_Line8_CaSourcedDeferredGain", [
-        CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b02,
-        CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b03
+      ClauseCitation("Clause_453_e_3_TreatedAsReceived", [
+        CaSourceIds.CA_RTC_s17551__a,
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b02
       ]),
-      ClauseCitation("Clause_3840_RequiredFilingType", [
-        CaSourceIds.CA_RTC_s18032__a,
-        CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b01
+      ClauseCitation("Clause_3805E_Line25", [
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b02,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__line_25_and_line_36__b01,
+        CaSourceIds.CORPUS_irs_6252_form_2025__line_25__b01
       ]),
-      ClauseCitation("Clause_18032_b_FtbMayEstimateAndAssess", [CaSourceIds.CA_RTC_s18032__b]),
-      ClauseCitation("Clause_3840_ApportionmentValid", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_iii__b01])
+      ClauseCitation("Clause_3805E_Line36", [
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b02,
+        CaSourceIds.CORPUS_ca_3805e_inst_2025__line_25_and_line_36__b01
+      ]),
+      ClauseCitation("Clause_3805E_IsCompleted", [CaSourceIds.CORPUS_ca_3805e_inst_2025__other_parts_to_be_completed__b01]),
+      ClauseCitation("Clause_3805E_PartI", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_3805E_Line26_Destination", [CaSourceIds.CORPUS_ca_3805e_inst_2025__line_26_and_line_37__b01])
     ]
   }
 
-  function Coverage(): TaxCore.ModuleCoverage {
+  function ExchangeCitations(): seq<ClauseCitation> {
+    [
+      ClauseCitation("Clause_18031_5_b_1_AgiLimit", [CaSourceIds.CA_RTC_s18031_5__b]),
+      ClauseCitation("Clause_18031_5_c_AfterTheDate", [CaSourceIds.CA_RTC_s18031_5__c]),
+      ClauseCitation("Clause_18031_5_b_2_NoIncomeTest", [CaSourceIds.CA_RTC_s18031_5__b]),
+      ClauseCitation("Clause_18031_5_a_RealPropertyOnly", [CaSourceIds.CA_RTC_s18031_5__a]),
+      ClauseCitation("Clause_18031_Section1031Applies", [CaSourceIds.CA_RTC_s18031__text, CaSourceIds.CA_RTC_s18031_5__a]),
+      ClauseCitation("Clause_18031_AmountRealized", [CaSourceIds.CA_RTC_s18031__text]),
+      ClauseCitation("Clause_3840_Line13", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3840_Line15", [
+        CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__part_ii_realized_gain_or_loss_recognized_gain_and_basis_of_like_kind_property_received__b01,
+        CaSourceIds.CORPUS_irs_8824_inst_2025__property_used_as_home__b01
+      ]),
+      ClauseCitation("Clause_3840_Line17", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3840_Line18_Recognized", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3840_Line19_PutOff", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_3840_Line20_Basis", [
+        CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01,
+        CaSourceIds.CORPUS_irs_8824_inst_2025__property_used_as_home__b01
+      ]),
+      ClauseCitation("Clause_3840_ScheduleALine3", [CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b01]),
+      ClauseCitation("Clause_3840_ScheduleALine5", [
+        CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b02
+      ]),
+      ClauseCitation("Clause_3840_ScheduleALine7", [
+        CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b01,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b02
+      ]),
+      ClauseCitation("Clause_18032_a_GainOrLossPutOff", [
+        CaSourceIds.CA_RTC_s18032__a,
+        CaSourceIds.CORPUS_ca_3840_face_2025__face_part_i_2__b02,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b02,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__part_i_properties_given_up__b03
+      ]),
+      ClauseCitation("Clause_3840_ScheduleALine10", [
+        CaSourceIds.CORPUS_ca_3840_face_2025__face_part_iii__b01,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__part_iii_allocation_of_california_sourced_deferred_gain__b01
+      ]),
+      ClauseCitation("Clause_18032_d_YearOfTheExchange", [CaSourceIds.CA_RTC_s18032__d]),
+      ClauseCitation("Clause_18032_a_OutOfCalifornia", [
+        CaSourceIds.CA_RTC_s18032__a,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__b_who_must_file__b01
+      ]),
+      ClauseCitation("Clause_1031_f_1_EndsTheExchange", [CaSourceIds.CA_RTC_s18031__text]),
+      ClauseCitation("Clause_18032_a_MustFile", [
+        CaSourceIds.CA_RTC_s18032__a,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__c_when_to_file__b01
+      ]),
+      ClauseCitation("Clause_3840_QuestionB", [
+        CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b01,
+        CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b02
+      ])
+    ]
+  }
+
+  function Coverage(): ModuleCoverage {
     ModuleCoverage(
       moduleName := "CA_RTC_18031_InstallmentLikeKind",
-      coveredSections := [CaSourceIds.SEC_CA_RTC_s18031, CaSourceIds.SEC_CA_RTC_s18032],
+      coveredSections := [CaSourceIds.SEC_CA_RTC_s18031, CaSourceIds.SEC_CA_RTC_s18031_5, CaSourceIds.SEC_CA_RTC_s18032],
       clauseCitations := ClauseCitations(),
       outOfScope := [
-        OutOfScopeBlock(
-          CaSourceIds.CA_RTC_s18032__c,
-          "Exempts FTB § 18032 guidelines, standards, and forms from California Administrative Procedure Act rulemaking; procedural agency authority."
-        )
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s18032__b, "It lets the Franchise Tax Board estimate the income of a person who files no return. It sets no line."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s18032__c, "It frees the Board's rules under this section from the Administrative Procedure Act. It sets no line.")
       ]
     )
   }
+
+  // ---------------------------------------------------------------------------
+  // Theorems
+  // ---------------------------------------------------------------------------
+
+  // A sale with a gain has a contract price, and the ratio is never more than 1.
+  lemma Lemma_ContractPriceIsPositive(s: Sale)
+    requires ValidSale(s) && Clause_3805E_ResultsInAGain(s)
+    ensures Clause_3805E_Line18_ContractPrice(s) >= Clause_3805E_Line14(s) > 0
+    ensures 0 <= Clause_3805E_Line16_GrossProfit(s) <= Clause_3805E_Line18_ContractPrice(s)
+  {}
+
+  lemma ProductGrows(factor: int, less: int, more: int)
+    requires factor >= 0 && less <= more
+    ensures factor * less <= factor * more
+  {}
+
+  lemma WholeAmount(amount: int, scale: int)
+    requires scale > 0
+    ensures RoundRatio(amount * scale, scale) == amount
+  {
+    var top := amount * scale;
+    var whole := scale + scale;
+    var quotient := (top + top + scale) / whole;
+    assert top + top == whole * amount;
+    assert quotient * whole + (top + top + scale) % whole == whole * amount + scale;
+    if quotient > amount {
+      ProductGrows(whole, amount + 1, quotient);
+      assert false;
+    } else if quotient < amount {
+      ProductGrows(whole, quotient + 1, amount);
+      assert false;
+    }
+  }
+
+  // The income of a year is never below 0 and never more than the payments of the year, for any number of places.
+  lemma Theorem_IncomeIsPartOfThePayment(s: Sale, payments: Dollars, places: int)
+    requires ValidSale(s) && Clause_3805E_ResultsInAGain(s) && payments >= 0 && places >= 0
+    ensures Clause_3805E_Line18_ContractPrice(s) > 0
+    ensures 0 <= Clause_453_c_Income(s, payments, Clause_3805E_Line19(s, places)) <= payments
+  {
+    Lemma_ContractPriceIsPositive(s);
+    var scale := PowerOfTen(places);
+    var profit := Clause_3805E_Line16_GrossProfit(s);
+    var contract := Clause_3805E_Line18_ContractPrice(s);
+    var digits := Clause_3805E_Line19(s, places).digits;
+    assert 0 <= digits <= scale by {
+      ProductGrows(scale, 0, profit);
+      ProductGrows(scale, profit, contract);
+      RoundRatioNonNeg(profit * scale, contract);
+      RoundRatioMonotone(profit * scale, scale * contract, contract);
+      WholeAmount(scale, contract);
+    }
+    ProductGrows(payments, 0, digits);
+    ProductGrows(payments, digits, scale);
+    RoundRatioNonNeg(payments * digits, scale);
+    RoundRatioMonotone(payments * digits, payments * scale, scale);
+    WholeAmount(payments, scale);
+  }
+
+  // § 453(e)(3): with the amount treated as received, the payments never pass the contract price.
+  lemma Theorem_ResaleNeverPassesTheContractPrice(s: Sale, amountRealized: Dollars)
+    ensures var received := Clause_3805E_Line22(s) + s.paymentsBeforeThisYear;
+      received + Clause_453_e_3_TreatedAsReceived(s, amountRealized) <= Max(received, Clause_3805E_Line18_ContractPrice(s))
+  {}
+
+  // The two readings of the debt rule differ only when there is recapture income and a debt above the basis.
+  lemma Theorem_DebtReadingsAgree(s: Sale)
+    requires s.recaptureIncome == 0 || s.debtsBuyerAssumed <= Clause_3805E_Line10_CaliforniaBasis(s) + s.sellingExpenses
+    requires s.recaptureIncome >= 0
+    ensures DebtOverBasis(s, RecaptureIsPartOfTheBasis) == DebtOverBasis(s, BasisAndSellingExpensesOnly)
+  {}
+
+  // IRS Pub. 537, sale and later disposition: the land sold in 2024 for $500,000, and its owner's 2025.
+  function PublicationSale(resale: Dollars): Sale {
+    Sale(Date(TAX_YEAR - 1, 1, 1), CapitalAsset, EX_CONTRACT.value, 0, EX_BASIS.value, 0, 0, 0, 0,
+         EX_PAYMENT.value, EX_PAYMENT.value, 0, 0,
+         RelatedPerson(false, false, false, false, ResoldThisYear(Date(TAX_YEAR, 1, 1), resale, NoException)))
+  }
+
+  lemma Theorem_Pub537_Examples1And2()
+    ensures var r := LawfulSale(PublicationSale(EX1_RESALE.value), LEAST_DIGITS.value);
+      r.OnForm3805E? && r.partIII.Completed? && r.partIII.line34 == EX1_DEEMED.value
+      && r.line24 + r.partIII.line35 == EX1_INCOME.value
+    ensures var r := LawfulSale(PublicationSale(EX2_RESALE.value), LEAST_DIGITS.value);
+      r.OnForm3805E? && r.partIII.Completed? && r.partIII.line34 == EX2_DEEMED.value
+      && r.line24 + r.partIII.line35 == EX2_INCOME.value
+  {
+    assert PowerOfTen(LEAST_DIGITS.value) == TEN * TEN * TEN * TEN;
+  }
+
+  // The same example, later: the payments of 2026 and 2027 use up the $200,000, and 2028 is taxed.
+  lemma Theorem_Pub537_LaterPayments()
+    ensures var in2026 := Clause_453_e_5_AlreadyTaxed(EX_PAYMENT.value, EX2_DEEMED.value);
+      var in2027 := Clause_453_e_5_AlreadyTaxed(EX_PAYMENT.value, EX2_DEEMED.value - EX_PAYMENT.value);
+      in2026 == EX_PAYMENT.value && in2027 == EX_PAYMENT.value
+      && Clause_453_e_5_AlreadyTaxed(EX_PAYMENT.value, EX2_DEEMED.value - in2026 - in2027) == 0
+    ensures var s := PublicationSale(0);
+      Clause_3805E_Line18_ContractPrice(s) > 0
+      && Clause_453_c_Income(s, EX_PAYMENT.value, Clause_3805E_Line19(s, LEAST_DIGITS.value)) == EX2_INCOME_2028.value
+  {
+    assert PowerOfTen(LEAST_DIGITS.value) == TEN * TEN * TEN * TEN;
+  }
+
+  // IRS Pub. 537, a mortgage above the basis: contract price $4,000, and all of each payment is gain.
+  lemma Theorem_Pub537_MortgageAboveBasis()
+    ensures var s := Sale(Date(TAX_YEAR, 1, 1), CapitalAsset, DEBT_PRICE.value, DEBT_ASSUMED.value, DEBT_BASIS.value, 0,
+                          DEBT_EXPENSES.value, 0, 0, 0, 0, 0, 0, NotRelated);
+      Clause_3805E_Line18_ContractPrice(s) == DEBT_CONTRACT.value == Clause_3805E_Line16_GrossProfit(s)
+      && Clause_3805E_Line20(s) == DEBT_OVER_BASIS.value
+      && Clause_3805E_Line19(s, LEAST_DIGITS.value).digits == PowerOfTen(LEAST_DIGITS.value)
+  {
+    assert PowerOfTen(LEAST_DIGITS.value) == TEN * TEN * TEN * TEN;
+  }
+
+  // Every dollar of the California gain is excluded, recognized or put off. The gain put off is never below 0,
+  // and never more than the gain left after the exclusion.
+  lemma Theorem_CaliforniaGainPutOff(e: Exchange)
+    requires ValidExchange(e) && e.homeGainExcluded + e.californiaLine21 <= CaliforniaRealizedGain(e)
+    ensures 0 <= PutOffInCalifornia(e, OnlyTheGainPutOffBySection1031) <= CaliforniaRealizedGain(e) - e.homeGainExcluded
+  {}
+
+  // IRC § 1031(c): a loss is put off in full, also when money was received.
+  lemma Theorem_LossIsPutOffInFull(e: Exchange)
+    requires ValidExchange(e) && CaliforniaRealizedGain(e) < 0 && e.homeGainExcluded == 0 && e.californiaLine21 == 0
+    ensures Clause_18032_a_GainOrLossPutOff(e) == CaliforniaRealizedGain(e)
+  {}
+
+  // With the same basis and recapture on both returns, and no excluded gain, line 8 is Side 1 line 19.
+  lemma Theorem_Line8IsLine19(e: Exchange)
+    requires ValidExchange(e) && e.californiaBasis == e.federalBasis && e.californiaLine21 == e.form8824Line21
+    requires e.homeGainExcluded == 0
+    ensures Clause_18032_a_GainOrLossPutOff(e) == Clause_3840_Line19_PutOff(e)
+  {}
 }
