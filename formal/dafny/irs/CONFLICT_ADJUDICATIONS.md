@@ -59,6 +59,73 @@
 
 ---
 
+## Section 25A: the education credits
+
+Module `IRC_025A_Education.dfy`. The library holds § 25A as Pub. L. 119-21 amended it. That Act changed only the identification rule, (g)(1), for years after 2025.
+
+Six choices depart from the order statute, regulation, form. Each has published evidence below. The other four follow the order; they are listed because the texts differ.
+
+Searched for each: the statute with its notes in the library's source file, every example of 26 CFR 1.25A-1 to 1.25A-5, T.D. 9034, Pub. 970 (2025), Pub. 1321, Pub. 570, the 2025 instructions for Forms 8863 and 8615, and the web.
+
+### `25A-G1-EFFDATE-SSN`: a social security number, from 2026
+
+- **Followed:** a taxpayer identification number, so an ITIN is enough for 2025. [Pub. L. 119-21 § 70606](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm), subsection (c): "The amendments made by this section shall apply to taxable years beginning after December 31, 2025."
+- **The text for 2025:** [26 U.S.C. § 25A, 2023 edition](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec25A.htm), (g)(1)(A) and (B). The IRS also [dates the new rule to tax year 2026](https://www.irs.gov/tax-professionals/eitc-central/new-social-security-number-requirements-for-education-tax-credits).
+- **Not followed:** the library's (g)(1)(A), a social security number.
+- **Dollars:** a filer and a student with an ITIN, income $50,000, tuition $4,000. Followed: $2,500. Not followed: $0.
+
+### `25A-G1-LIFETIME-TIN-DATE`: when the student's number was issued
+
+- **Followed:** the lifetime learning credit needs the student's name and number on the return (26 CFR § 1.25A-1(e)). The [text for 2025](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec25A.htm) asks for a number issued by the due date only "with respect to the American Opportunity Tax Credit" ((g)(1)(B)(i)).
+- **Not followed:** Table 1 of the Form 8863 instructions, which asks for it for both credits. The list of who cannot claim the lifetime learning credit in chapter 3 of Pub. 970 has no such rule.
+- **Dollars:** tuition of $4,000 and a number issued after the due date. Followed: $800. Not followed: $0. The engine does not ask when a number was issued.
+
+### `25A-D1-RATIO-PRECISION`: a rounded decimal, not the exact ratio
+
+- **Followed:** lines 6 and 17, "a decimal (rounded to at least three places)". The module takes the number of places from the return, three or more, and requires the exact rounding to that number.
+- **Not followed:** § 25A(d)(1), "the same ratio", with no rounding.
+- **Evidence:** no source about § 25A itself, outside the form, speaks of rounding. The Treasury rounds the ratio of another section in the same way: [26 CFR § 1.72-4(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.72-4), "79.1 percent (79.06 rounded to the nearest tenth)". The filer can use as many places as he wants, so the exact result is never out of reach.
+- **Dollars:** single, income $81,234, credit $2,500. Three places: 0.877, so $2,193. Four places give the exact ratio, 0.8766: $2,191.50, so $2,192.
+
+### `25A-D2-HOUSING-DEDUCTION`: income added back
+
+- **Followed:** § 25A(d)(2), "any amount excluded from gross income under section 911", with the same words in 26 CFR § 1.25A-1(c)(2).
+- **Not followed:** Worksheets 2-1 and 3-1 of Pub. 970, which also add back the foreign housing deduction. § 911(c)(4)(A) makes it a deduction, not an exclusion. No published reason for the worksheets was found.
+- **Dollars:** single, income $78,000 and a housing deduction of $5,000, credit $2,500. Followed: $2,500. Not followed: $1,750. The engine reports a gap on every return with Form 2555.
+
+### `25A-B2D-CONVICTION-YEAR`: a drug conviction after the year ends
+
+- **Followed:** [26 CFR § 1.25A-3(d)(1)(iv)](https://www.law.cornell.edu/cfr/text/26/1.25A-3), no conviction "as of the end of the taxable year for which the credit is claimed". The example in paragraph (e)(2) decides the case: tuition paid in December 1998 for a term that begins in January 1999, and the student is eligible if not convicted "as of December 31, 1998".
+- **Not followed:** § 25A(b)(2)(D), "before the end of the taxable year with or within which such period ends", which is 2026 for a term of early 2026.
+- **Dollars:** up to $2,500 for a student convicted in 2026.
+
+### `25A-F1C-NONACADEMIC-FEES`: a required activity fee
+
+- **Followed:** [26 CFR § 1.25A-2(d)(2)(iii) and (d)(6) Example 3](https://www.law.cornell.edu/cfr/text/26/1.25A-2): a student activity fee counts when it is required for enrollment or attendance. [T.D. 9034](https://www.govinfo.gov/content/pkg/FR-2002-12-26/pdf/02-32453.pdf) kept this test after comments.
+- **Not followed:** § 25A(f)(1)(C), "does not include student activity fees, athletic fees, insurance expenses, or other expenses unrelated to an individual's academic course of instruction".
+- **Dollars:** tuition of $3,000 and a required fee of $500. Followed: $2,375. Not followed: $2,250.
+
+### `25A-I-POSSESSION-RESIDENT`: no refundable part for a resident of a possession
+
+- **Followed:** Pub. L. 111-5 § 1004(c)(2), as amended, printed as a note under [26 U.S.C. § 25A](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec25A.htm): the refundable part "shall not apply to a bona fide resident of any possession of the United States". [Pub. 1321](https://www.irs.gov/pub/irs-pdf/p1321.pdf): "Bona fide residents of Puerto Rico will receive the refundable part of this credit from the Puerto Rico Treasury Department."
+- **Not followed:** § 25A(i) alone, which names only a child under § 1(g). Form 8863 and its instructions do not name the resident either.
+- **Stricter still:** an [IRS page](https://www.irs.gov/individuals/bona-fide-residents-of-the-commonwealth-of-puerto-rico-tax-credits) says that such a resident "generally cannot claim AOTC" on Form 1040 at all. The Act takes away only the refundable part, so the module keeps the credit against the tax.
+- **Dollars:** tuition of $4,000. Followed: $0 refundable, and up to $2,500 against the tax. The engine: $1,000 refundable.
+
+### `25A-I-HALF-OF-SUPPORT`: earned income of exactly half
+
+- **Followed:** § 1(g)(2)(A)(ii)(II), earned income that "does not exceed one-half" of the support. **Not followed:** the line 7 instructions, "less than one-half". The Form 8615 instructions follow the statute. **Dollars:** up to $1,000 refundable, only when it is exactly half.
+
+### `25A-I-JANUARY-1-BIRTHDAY`: the age at the end of the year
+
+- **Followed:** a person born on January 1 attains an age on the day before. The 2025 Form 8615 instructions print it for § 1(g) ("January 1, 2002 ... 24"), and [26 CFR § 1.151-1(c)(2)](https://www.law.cornell.edu/cfr/text/26/1.151-1) states it for the age of 65.
+- **Not followed:** the birthday itself. [Rev. Rul. 2003-72](https://www.irs.gov/pub/irs-drop/rr-03-72.pdf) uses it for §§ 21, 23, 24, 32, 129, 131, 137 and 151. § 1 is not in that list.
+- **Dollars:** a full-time student born on January 1, 2002, with little earned income and a living parent: $1,000 of a $2,500 credit is refundable. By the birthday itself: $0.
+
+### `25A-B1-REGULATION-OUTDATED`: the amounts of 2002
+
+- **Followed:** the statute, 100 percent of $2,000 and 25 percent of the next $2,000. **Not followed:** 26 CFR § 1.25A-3(a)(1), 100 percent of $1,000 and 50 percent of the next $1,000. The regulation is older than Pub. L. 111-5 and Pub. L. 115-141.
+
 ## Section 55: the minimum tax
 
 Three choices depart from the statute's text in our library, and each has published evidence. Three follow the standard order; they are listed because the texts differ.
