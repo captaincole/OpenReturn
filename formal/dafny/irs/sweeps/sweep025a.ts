@@ -20,7 +20,9 @@
  *   - Constants, because no fact states them: each number was issued by the due date of the return;
  *     each student chooses the American opportunity credit; no required nonacademic fee is stated apart from the
  *     tuition; excludedForeignIncome and foreignHousingDeduction are 0, because the engine reports a
- *     gap on a return with Form 2555, and such a return is left out.
+ *     gap on a return with Form 2555, and such a return is left out. Each period is at the student's first
+ *     school: no fact ties a period to a school. The module's reading of (g)(8) does not use it
+ *     (25A-G8-STATEMENT-EACH-SCHOOL).
  *
  * An answer that the scenario does not state is not guessed. The check runs once for each value the
  * answer can have (`READINGS`), and each run must pass. A stated "earned income was not less than
@@ -119,7 +121,15 @@ interface IdNumber {
   issuedByDueDate: boolean;
 }
 
+interface Institution {
+  statementReceived: boolean;
+  statementExcused: boolean;
+  employerNumberOnReturn: boolean;
+}
+
 interface Period {
+  /* The place of its school in the student's list; the first one when it is not stated. */
+  school?: number;
   tuitionAndFees: number;
   nonacademicFees?: Array<{ personalExpense: boolean; amount: number }>;
   courseMaterials?: number;
@@ -132,8 +142,7 @@ interface Period {
 interface Student {
   who: "Taxpayer" | "Spouse" | "ClaimedDependent" | "SomeoneElse";
   number?: IdNumber;
-  institutions: Array<{ statementReceived: boolean; employerNumberOnReturn: boolean }>;
-  statementExcused: boolean;
+  institutions: Institution[];
   creditInFourPriorYears: boolean;
   halfTimeInDegreeProgram: boolean;
   completedFirstFourYears: boolean;
@@ -209,6 +218,7 @@ const idNumber = (number: IdNumber | undefined) =>
 
 const periodOf = (period: Period) =>
   M.AcademicPeriod.create_AcademicPeriod(
+    int(period.school ?? 0),
     cents(period.tuitionAndFees),
     seq(
       (period.nonacademicFees ?? []).map((fee) =>
@@ -228,10 +238,13 @@ const studentOf = (student: Student) =>
     idNumber(student.number),
     seq(
       student.institutions.map((one) =>
-        M.Institution.create_Institution(one.statementReceived, one.employerNumberOnReturn),
+        M.Institution.create_Institution(
+          one.statementReceived,
+          one.statementExcused,
+          one.employerNumberOnReturn,
+        ),
       ),
     ),
-    student.statementExcused,
     student.creditInFourPriorYears,
     student.halfTimeInDegreeProgram,
     student.completedFirstFourYears,
@@ -388,10 +401,13 @@ function studentFrom(
     dependent?.ssnNotValidForEmployment === true ||
     (number === taxpayer && byKey.get("identity.ssn_is_itin") === true) ||
     (number === spouse && byKey.get("identity.spouse.ssn_is_itin") === true);
+  /* The fact states one excuse, for a student whose schools all sent no statement. */
+  const statementExcused = ["not_required", "requested"].includes(value.form1098TException ?? "");
   const institutions = value.institutions.map((one) => {
     const form = readForm1098TFact(byKey, one.form1098TKey);
     return {
       statementReceived: form !== undefined || one.received2025Form1098T === true,
+      statementExcused,
       employerNumberOnReturn: digitsOf(form?.filerEin ?? one.ein).length === 9,
     };
   });
@@ -406,7 +422,6 @@ function studentFrom(
             : "SomeoneElse",
     number: number === "" ? undefined : { socialSecurity: !other, issuedByDueDate: true },
     institutions,
-    statementExcused: ["not_required", "requested"].includes(value.form1098TException ?? ""),
     creditInFourPriorYears: value.aocClaimedFourPriorYears,
     halfTimeInDegreeProgram: value.enrolledHalfTimeInProgram,
     completedFirstFourYears: value.completedFirstFourYears,
@@ -1043,6 +1058,14 @@ const STUDENT_SETS: EducationCreditStudentFactValue[][] = [
       academicPeriods: paid(4000),
     },
   ],
+  /* One of two schools sent the form: the engine asks for no excuse, and all expenses count. */
+  [
+    {
+      ...OWN,
+      institutions: [COLLEGE, { ...COLLEGE, received2025Form1098T: false }],
+      academicPeriods: paid(2000, 2000),
+    },
+  ],
   [
     {
       ...OWN,
@@ -1259,12 +1282,17 @@ function reportLimits(checked: CheckedReturn[], madeUp: CheckedReturn[], tracker
  */
 
 const SSN: IdNumber = { socialSecurity: true, issuedByDueDate: true };
-const SCHOOL = [{ statementReceived: true, employerNumberOnReturn: true }];
+const SENT: Institution = {
+  statementReceived: true,
+  statementExcused: false,
+  employerNumberOnReturn: true,
+};
+const NOT_SENT: Institution = { ...SENT, statementReceived: false };
+const SCHOOL = [SENT];
 const student = (periods: Period[], change: Partial<Student> = {}): Student => ({
   who: "ClaimedDependent",
   number: SSN,
   institutions: SCHOOL,
-  statementExcused: false,
   creditInFourPriorYears: false,
   halfTimeInDegreeProgram: true,
   completedFirstFourYears: false,
@@ -1299,7 +1327,9 @@ const FILER: CreditFacts = {
 
 /* The amounts that the module requires, with three places on lines 6 and 17. */
 function required(change: Partial<CreditFacts>) {
-  const facts = factsOf({ ...FILER, ...change });
+  const filerNumbers = change.filingStatus === "MFJ" ? [SSN, SSN] : FILER.filerNumbers;
+  const facts = factsOf({ ...FILER, filerNumbers, ...change });
+  if (!M.__default.ValidFacts(facts)) throw new Error("an example has facts that are not valid");
   const three = int(3);
   const rules = M.__default;
   const line7 = rules.Line7(facts, three);
@@ -1482,6 +1512,11 @@ const LATE: IdNumber = { socialSecurity: true, issuedByDueDate: false };
 const withFee = (personalExpense: boolean) =>
   tuition(3000, { nonacademicFees: [{ personalExpense, amount: 500 }] });
 
+/* 25A-G8-STATEMENT-EACH-SCHOOL: $2,000 to a school that sent a Form 1098-T, and $2,000 to one that did not. */
+const TWO_SCHOOLS = student([tuition(2000), tuition(2000, { school: 1 })], {
+  institutions: [SENT, NOT_SENT],
+});
+
 /* Cases of the module's own rules: the two earlier findings, and each recorded choice. */
 const RULES: Example[] = [
   {
@@ -1535,6 +1570,11 @@ const RULES: Example[] = [
     gives: { line1: 0, line10: 0 },
   },
   {
+    source: "25A-G8-STATEMENT-EACH-SCHOOL: $2,000 to each of two schools, one Form 1098-T",
+    facts: { students: [TWO_SCHOOLS] },
+    gives: { line1: 2500 },
+  },
+  {
     source: "(b)(4)(A): a filer under the 2-year ban goes to the lifetime learning credit",
     facts: {
       barredFromOpportunity: true,
@@ -1543,6 +1583,30 @@ const RULES: Example[] = [
     gives: { line1: 0, line10: 4000 },
   },
 ];
+
+function statementReadings(tracker: SweepTracker) {
+  const countsBy = (one: Student, reading: string) =>
+    one.periods.map((period) =>
+      M.__default.PeriodCountsByReading(
+        studentOf(one),
+        periodOf(period),
+        M.StatementReading[`create_${reading}`](),
+      ),
+    );
+  const excused = { ...TWO_SCHOOLS, institutions: [SENT, { ...NOT_SENT, statementExcused: true }] };
+  const neither = { ...TWO_SCHOOLS, institutions: [NOT_SENT, NOT_SENT] };
+  const cases: Array<[string, Student, string, boolean[]]> = [
+    ["one statement", TWO_SCHOOLS, "OneStatementIsEnough", [true, true]],
+    ["a statement from each school", TWO_SCHOOLS, "StatementFromEachSchool", [true, false]],
+    ["the second school is excused", excused, "StatementFromEachSchool", [true, true]],
+    ["no statement at all", neither, "OneStatementIsEnough", [false, false]],
+  ];
+  for (const [what, one, reading, wanted] of cases) {
+    const found = countsBy(one, reading);
+    if (String(found) === String(wanted)) tracker.recordPass();
+    else tracker.recordFail(`two schools, ${what}: periods count ${found}, not ${wanted}`);
+  }
+}
 
 function runExamples(examples: Example[], tracker: SweepTracker) {
   for (const { source, facts, gives, outdated } of examples) {
@@ -1736,10 +1800,17 @@ function negativeTests(
   breakStudent("no number", { number: undefined });
   breakStudent("someone else's child", { who: "SomeoneElse" });
   breakStudent("no Form 1098-T", {
-    institutions: [{ statementReceived: false, employerNumberOnReturn: true }],
+    institutions: [NOT_SENT],
   });
   breakStudent("no employer number", {
-    institutions: [{ statementReceived: true, employerNumberOnReturn: false }],
+    institutions: [{ ...SENT, employerNumberOnReturn: false }],
+  });
+
+  /* Facts with nobody in them: "every filer has a number" must not be true of no filer. */
+  break1("no filer's number", "facts", { filerNumbers: [] });
+  break1("one number too many", "facts", { filerNumbers: [...facts.filerNumbers, SSN] });
+  break1("a student with no school", "facts", {
+    students: facts.students.map((one) => ({ ...one, institutions: [] })),
   });
 }
 
@@ -1839,6 +1910,7 @@ async function main() {
   console.log("Examples of the regulations with a part that is out of date:");
   runExamples(EXAMPLES, tracker);
   runExamples(RULES, tracker);
+  statementReadings(tracker);
   birthdayChart(tracker);
   console.log(`Worked examples run: ${EXAMPLES.length}. Rule cases run: ${RULES.length}.`);
   negativeTests(tracker, checked, withAddBack);
