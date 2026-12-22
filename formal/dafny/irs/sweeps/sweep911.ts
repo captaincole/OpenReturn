@@ -17,6 +17,9 @@
  * Answers that the sweep does not turn into facts. A person who has one is left out, with the reason:
  *   - `cubaTravelViolation` with yes: no answer splits the days, the pay or the housing by country.
  *   - `qualifyingPeriod`: another period than that of line 10 or 16.
+ *   - `capitalMaterial` with yes: no answer states a reasonable allowance for the services, which
+ *     § 911(d)(2)(B) starts from. The engine reports a gap on line 20 for such a person, and the sweep fails
+ *     when it does not. The rule is tested here on hand figures only.
  * With two spouses in one household, 26 CFR 1.911-5(a)(3)(i) has a rule for joint housing that nothing
  * checks: when the spouse with the shorter period claims, only the expenses of that period count.
  *
@@ -250,6 +253,7 @@ function testOf(answers: Answers): Dafny {
   );
 }
 
+/* The allowance is not read here: a person with material capital is left out (`capitalGap`). */
 function businessOf(answers: Answers["business"], halfOfTax: number): Dafny {
   if (answers === undefined) return law.Business.create_NoBusiness();
   return law.Business.create_Business(
@@ -825,6 +829,24 @@ function countRules(lines: Lines): void {
   }
 }
 
+/*
+ * § 911(d)(2)(B) needs a reasonable allowance, and no answer states one. The reason to leave the person
+ * out; undefined with no material capital. The engine must report a gap there and not an amount.
+ */
+function capitalGap(
+  label: string,
+  { business: own, partnership }: Answers,
+  form: EvaluatedForm | undefined,
+): string | undefined {
+  const lines = [own?.capitalMaterial && "20a", partnership?.capitalMaterial && "20b"];
+  const wanted = lines.filter((each): each is string => typeof each === "string");
+  if (wanted.length === 0) return undefined;
+  const gaps = wanted.map((each) => engineGap(form, [field(suffixOf(each))]));
+  if (gaps.includes(undefined))
+    tracker.recordFail(`${label}: capital is material, and the engine reports no gap on line 20`);
+  return `capital is material, and no answer states a reasonable allowance: engine gap: ${gaps[0]?.slice(0, 100)}`;
+}
+
 /* One person's form, or undefined when it cannot be checked. */
 function sweepPerson(
   scenario: Scenario,
@@ -837,7 +859,9 @@ function sweepPerson(
   if (answers === undefined) throw new Error(`${label}: no answers`);
   const notRead = answers.cubaTravelViolation
     ? "time in Cuba against the travel rules: no answer splits the days, the pay or the housing"
-    : answers.qualifyingPeriod && "the answers name another qualifying period";
+    : answers.qualifyingPeriod
+      ? "the answers name another qualifying period"
+      : capitalGap(label, answers, form);
   if (notRead) {
     leftOut.push(`${label}: ${notRead}`);
     return undefined;
@@ -998,6 +1022,14 @@ const MADE_CASES: MadeCase[] = [
     name: "case employee and business",
     base: "bair",
     answers: { ...NO_OTHER_PAY, wages: 100_000, ...business(100_000, 40_000) },
+  },
+  {
+    name: "case material capital",
+    base: "bair",
+    answers: {
+      ...{ ...NO_OTHER_PAY, wages: undefined, allSelfEmploymentOnForm: true },
+      business: { grossIncome: 250_000, expenses: 50_000, capitalMaterial: true },
+    },
   },
   {
     name: "case housing above income",
@@ -1495,6 +1527,20 @@ function incomeTests(): void {
   const loss = owner(146_000, 172_000, 77_000, 0);
   expectLaw("Pub. 54, example 4", loss, { "20a": 77_000, 44: 90_712, 45: -13_712 });
 
+  /*
+   * Both rules of § 911(d)(2)(B) use one amount of net profits, after half of the self-employment tax. By the
+   * nonfarm optional method (Schedule SE, Part II) that half can be more than the profit: gross $10,000,
+   * expenses $9,800, net earnings $6,667, tax $1,020, half $510. No net profits are left, so no limit.
+   */
+  const optional = owner(10_000, 9_800, 5_000, 510);
+  expectLaw("no net profits after half of the tax", optional, { "20a": 5_000, 42: 5_000 });
+  expectLaw("net profits of exactly 0", owner(10_000, 9_490, 5_000, 510), { "20a": 5_000 });
+  // One dollar of net profits is left: 30 cents.
+  expectLaw("net profits of $1", owner(10_000, 9_489, 5_000, 510), { "20a": 0 });
+  // Facts that cannot be are a violation, not a pass: an allowance above the gross income.
+  const impossible = owner(10_000, 9_800, 10_001, 510);
+  expectClause("an allowance above gross", checkPerson(impossible, undefined), "2555 facts");
+
   // 26 CFR 1.911-3(f), example 2: $10,000 for last year, and $7,192 left under last year's limit.
   const late = { ...EMPLOYEE, payFor2024: 10_000, roomUnderLimitOf2024: 7_192 };
   expectLaw("pay for 2024", late, { 43: 130_000, 45: 137_192 });
@@ -1666,6 +1712,8 @@ function taxTests(): void {
   expectAccepted("no taxable income", checkTax({ ...single, taxableIncome: 0 }, 108_986, 0, 0));
   const plain = tableTax("single", 25_000).toNumber();
   expectAccepted("nothing excluded", checkTax(income, 0, 0, plain));
+  const below = checkTax({ ...single, taxableIncome: -1 }, 0, 0, 0);
+  expectClause("taxable income below 0", below, "1040 line 16 facts");
   // $100,000 of gain on $90,000 of taxable income: $10,000 of excess. $90,000 at 15 percent.
   const gains = { ...single, taxableIncome: 90_000, netCapitalGain: 100_000 };
   expectAccepted("gain above taxable income", checkTax(gains, 130_000, 0, 13_500));

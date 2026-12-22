@@ -10,7 +10,7 @@
 
 Module `IRC_025A_Education.dfy`. The library holds § 25A as Pub. L. 119-21 amended it. That Act changed only the identification rule, (g)(1), for years after 2025.
 
-Six choices depart from the order statute, regulation, form. Four of them have a published source outside the forms. For `25A-D1-RATIO-PRECISION` the form is the only support, and `25A-I-JANUARY-1-BIRTHDAY` has a ruling against it; both entries say so. The other four choices follow the order; they are listed because the texts differ. Two are open for a tax professional: `25A-D2-HOUSING-DEDUCTION` and `25A-I-JANUARY-1-BIRTHDAY`.
+Six choices depart from the order statute, regulation, form. Four of them have a published source outside the forms. For `25A-D1-RATIO-PRECISION` the form is the only support, and `25A-I-JANUARY-1-BIRTHDAY` has a ruling against it; both entries say so. The other five choices follow the order; they are listed because the texts differ or can be read in two ways. Three are open for a tax professional: `25A-D2-HOUSING-DEDUCTION`, `25A-G8-STATEMENT-EACH-SCHOOL` and `25A-I-JANUARY-1-BIRTHDAY`.
 
 Searched for each: the statute with its notes in the library's source file, every example of 26 CFR 1.25A-1 to 1.25A-5, T.D. 9034, Pub. 970 (2025), Pub. 1321, Pub. 570, the 2025 instructions for Forms 8863 and 8615, and the web.
 
@@ -76,13 +76,21 @@ Searched for each: the statute with its notes in the library's source file, ever
 - **OPEN: for a tax professional.**
 - **Dollars:** a full-time student born on January 1, 2002, with little earned income and a living parent: $1,000 of a $2,500 credit is refundable. By the birthday itself: $0.
 
+### `25A-G8-STATEMENT-EACH-SCHOOL`: two schools, and one Form 1098-T (OPEN)
+
+- **Followed:** one statement is enough for all of the student's expenses. [§ 25A(g)(8)](https://www.law.cornell.edu/uscode/text/26/25A): no credit "unless the taxpayer receives a statement". The rule for the employer number, (g)(1)(B), names "any institution to which the taxpayer paid" expenses. Paragraph (8) has no such words.
+- **Support:** the Form 8863 instructions: "You may include qualified tuition and related expenses that are not reported on Form 1098-T", with proof of payment. The [proposed regulations of 2016](https://www.govinfo.gov/content/pkg/FR-2016-08-02/html/2016-18032.htm), § 1.25A-1(f)(1), have the same sentence, and ask for "a statement furnished by an eligible educational institution". Their rule for the employer number asks for that of "each eligible educational institution". They are not final.
+- **Not followed:** the expenses of a school that sent no statement, and has no excuse, do not count. For it: a statement holds the payments of one school (§ 6050S(b)(2) and (d)), Form 8863 line 22(2) asks "from this institution", and the steps for a missing form are steps with that school.
+- **OPEN: for a tax professional.** No text speaks of a student with two schools. Searched: § 25A and § 6050S, 26 CFR 1.25A-1 to 1.25A-5 and 1.6050S-1, the proposed regulations of 2016 and their examples (each has one school), Pub. 970, the Form 8863 instructions, and the web.
+- **Dollars:** $2,000 to each of two schools, one Form 1098-T, no request to the other school. Followed: $2,500. Not followed: $2,000. The engine follows the same reading (`8863/QUESTIONS.md`, item 7).
+
 ### `25A-B1-REGULATION-OUTDATED`: the amounts of 2002
 
 - **Followed:** the statute, 100 percent of $2,000 and 25 percent of the next $2,000. **Not followed:** 26 CFR § 1.25A-3(a)(1), 100 percent of $1,000 and 50 percent of the next $1,000. The regulation is older than Pub. L. 111-5 and Pub. L. 115-141.
 
 ## Section 38: the general business credit (`IRC_038_GeneralBusinessCredit`)
 
-Seven of the eight records follow the standard order: the statute decides. The eighth, `45F-MAXIMUM-2025`, departs from the text in the library and has published evidence.
+Nine of the ten records follow the standard order: the statute decides. The tenth, `45F-MAXIMUM-2025`, departs from the text in the library and has published evidence. One is open for a tax professional: `41G-SUM-OF-FRACTIONS`.
 
 The first years of the specified credits (§ 38(c)(4)(B)) are dates, not conflicts. The notes to [26 U.S.C. § 38](https://www.law.cornell.edu/uscode/text/26/38) print Pub. L. 110-28 § 8214(b): the change applies to "credits determined under sections 45B and 51 ... in taxable years beginning after December 31, 2006". The notes to [26 U.S.C. § 48](https://www.law.cornell.edu/uscode/text/26/48) print Pub. L. 110-343 § 103(f)(2): "credits determined under section 46 ... in taxable years beginning after the date of the enactment of this Act" (October 3, 2008).
 
@@ -116,6 +124,21 @@ The first years of the specified credits (§ 38(c)(4)(B)) are dates, not conflic
 - Statute, § 50(a)(5): the carryovers "shall be adjusted" for a recapture.
 - Instruction for line 4: enter column (f), which is before the recapture in column (h).
 - Chosen: the statute. The engine does the same.
+
+### `38-PASSIVE-RECAPTURE-ONCE`
+
+- Statute, § 50(a)(5): the carryovers "shall be adjusted" for a recapture. Form 8582-CR instructions, prior year unallowed credits: "You must adjust a prior year unallowed credit if you had to recapture any part of the credit". So the passive limit starts from what is left, and Form 3800 Part IV column (e) is after the recapture.
+- Form 3800 instructions, Part IV column (i): subtract columns (g) and (h) from columns (e) and (f). Column (h) is the same recapture again.
+- Chosen: the statute, one adjustment. Example: a passive carryover of $10,000 with $4,000 recaptured, and all of the other $6,000 allowed under § 469. $6,000 meets the limit of § 38(c). With no limit left, $6,000 goes to 2026; column (i) gives $2,000. The engine reports a gap for such a return.
+
+### `41G-SUM-OF-FRACTIONS` (OPEN)
+
+- When it matters: two businesses have a profit and something else has a loss, so the incomes of the businesses add to more than the taxable income.
+- Statute, § 41(g): each credit is limited to the tax on "that portion of a person's taxable income" that belongs to the business. Portions of one income are not more than the whole. Form 3800 instructions, lines 1c and 4i: "The sum of the fractions used for determining the limits can't exceed 1".
+- Not followed: [26 CFR § 1.53-3(c)](https://www.law.cornell.edu/cfr/text/26/1.53-3), which § 1.41-7(c) applies to § 41(g). It figures the fraction of each entity by itself and names no stop. Its examples each have one entity.
+- Chosen: the sum stops at 1, and each fraction is cut in proportion. The stop follows the statute. The proportion does not come from a text: a filer could also cut the fractions in another way, for example in the order of the credits. The engine cuts in proportion too (`3800/QUESTIONS.md`, item 6).
+- Example: taxable income $500,000, tax $125,000, two businesses with $300,000 each and a credit of $70,000 each. In proportion: a limit of $62,500 each, $125,000 in all. Each by itself: $75,000 each, so $140,000 in all, more than the tax.
+- **OPEN: for a tax professional.** Searched, with nothing on the point: 26 CFR 1.41-7 and 1.53-3 with every example, the instructions for Forms 3800 and 6765, and the web ([The Tax Adviser, May 2012](https://www.thetaxadviser.com/issues/2012/may/clinic-story-03.html), has one entity).
 
 ### `38-LINE-14-AMT-FTC`
 
@@ -469,6 +492,7 @@ The same page has an example for line 44: "($130,000 ÷ $150,000) x ($50,000 + $
 
 - [Brewster v. Commissioner, 67 T.C. 352 (1976)](https://case-law.vlex.com/vid/brewster-v-comm-r-895584423), on its first decision, 55 T.C. 251 (1970), affirmed 473 F.2d 160 (D.C. Cir. 1972): the limitation "only applies to a business realizing net profits". It read the same words in the law of that time. The regulation is later than the case and does not discuss a loss.
 - [Pub. 54](https://www.irs.gov/publications/p54), chapter 5, example 4: "Because you incurred a net loss, the earned income limit of 30% of your net profit does not apply."
+- "Net profits" are one amount in both rules, after half of the self-employment tax (`911-TRADE-BUSINESS-NET-PROFIT-BASIS`). By an optional method of Schedule SE that half can be more than the profit. Example: gross income $10,000, expenses $9,800, half of the tax $510, a reasonable allowance of $5,000. No net profits are left, so the $5,000 is earned income. A limit of 30 percent of nothing would give $0. The engine reports a gap when capital is material.
 
 ### `911F-HOUSING-DEDUCTION`: the housing deduction in the tax worksheets (OPEN)
 

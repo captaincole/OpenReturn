@@ -328,7 +328,6 @@ interface Violation {
 
 function check(facts: CreditFacts, lines: Lines): Violation[] {
   const compiled = factsOf(facts);
-  if (!clauses.ValidFacts(compiled)) return [{ clause: "facts", text: "the facts are not valid" }];
   const found = clauses.Check__IRC__036B(compiled, snapshotOf(lines));
   return Array.from({ length: found.length }, (_unused, index) => {
     const each = found[index];
@@ -1787,6 +1786,8 @@ function negativeTests(tracker: SweepTracker, base: Scenario): void {
       found.some((each) => each.clause.endsWith(clause)),
       `${what}: no violation from a clause ending in ${clause}`,
     );
+  const elevenMonths = { ...facts, months: facts.months.slice(1) };
+  expect("a month is missing", check(elevenMonths, lines), "facts");
   for (const change of [1000, 1]) {
     for (const [line, clause] of CLAUSE_OF)
       expect(

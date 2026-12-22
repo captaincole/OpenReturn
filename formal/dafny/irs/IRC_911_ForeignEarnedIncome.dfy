@@ -164,7 +164,7 @@ module IRC_911_ForeignEarnedIncome {
     rejected := LimitIsZero,
     chosenSource := IrsSourceIds.CORPUS_irs_pub_54_2025__how_to_report_deductions__b05,
     rejectedSource := IrsSourceIds.USC_s911__d_2 + "; " + IrsSourceIds.CFR_s1_911_3__b_2,
-    reason := "A business with material capital has a net loss. Thirty percent of no profits is 0, and the regulation says that earned income shall in no case exceed it. The courts read the same words otherwise: the limit is for a business that realizes net profits (Brewster v. Commissioner, 55 T.C. 251, affirmed 473 F.2d 160). Pub. 54, example 4, follows them: with a net loss, the limit does not apply."
+    reason := "A business with material capital has a net loss. Thirty percent of no profits is 0, and the regulation says that earned income shall in no case exceed it. The courts read the same words otherwise: the limit is for a business that realizes net profits (Brewster v. Commissioner, 55 T.C. 251, affirmed 473 F.2d 160). Pub. 54, example 4, follows them: with a net loss, the limit does not apply. Net profits are the same amount in both rules, after one-half of self-employment tax (911-TRADE-BUSINESS-NET-PROFIT-BASIS)."
   )
 
   // The Form 2555 line 36 limit against 26 CFR 1.911-4(d)(1).
@@ -825,12 +825,13 @@ module IRC_911_ForeignEarnedIncome {
     requires b.Business?
   {
     var allowance := Clause_RoundToDollars(b.reasonableAllowance);
-    if b.grossIncome <= b.expenses then
+    var netProfits := Clause_911_d_2_B_NetProfits(b);
+    if netProfits <= 0 then
       match ACTIVE_LOSS_RULE.chosen
       case NoLimitWithoutNetProfits => allowance
       case LimitIsZero => 0
     else
-      Min(allowance, RoundRatio(SERVICES_SHARE_d2B.value * Pos(Clause_911_d_2_B_NetProfits(b)), PERCENT * CENTS_PER_DOLLAR))
+      Min(allowance, RoundRatio(SERVICES_SHARE_d2B.value * netProfits, PERCENT * CENTS_PER_DOLLAR))
   }
 
   // § 911(d)(2). Without material capital, "your entire gross income is earned income". Lines 20a and 20b.
@@ -1241,6 +1242,7 @@ module IRC_911_ForeignEarnedIncome {
   }
 
   predicate ReturnObeys_IRC_911(f: Facts, r: ReturnSnapshot) {
+    && ValidFacts(f)
     && PlacesOfLine35(r) >= RATIO_PLACES_AT_LEAST
     && PlacesOfLine39(r) >= RATIO_PLACES_AT_LEAST
     && r == RequiredForm(f, r)
@@ -1359,6 +1361,13 @@ module IRC_911_ForeignEarnedIncome {
       + CheckField("2555 line 50", "Lines 48 and 49", need.line50, have.line50)
   }
 
+  // Facts that cannot be are a violation. No other line of the check speaks of them.
+  function CheckFacts(clause: string, valid: bool): seq<ClauseViolation>
+    ensures |CheckFacts(clause, valid)| == 0 <==> valid
+  {
+    CheckField(clause, "The facts are out of range, or a day counts twice", Shown(true), Shown(valid))
+  }
+
   function CheckPlaces(clause: string, places: nat): seq<ClauseViolation>
     ensures |CheckPlaces(clause, places)| == 0 <==> places >= RATIO_PLACES_AT_LEAST
   {
@@ -1370,7 +1379,8 @@ module IRC_911_ForeignEarnedIncome {
     ensures |Check_IRC_911(f, r)| == 0 <==> ReturnObeys_IRC_911(f, r)
   {
     var need := RequiredForm(f, r);
-    CheckPlaces("2555 line 35 places", PlacesOfLine35(r))
+    CheckFacts("2555 facts", ValidFacts(f))
+    + CheckPlaces("2555 line 35 places", PlacesOfLine35(r))
     + CheckPlaces("2555 line 39 places", PlacesOfLine39(r))
     + (if need.NoForm? || r.NoForm? then
          CheckField("Form 2555", "911(d)(1): who files", Shown(need.Form2555?), Shown(r.Form2555?))
@@ -1424,9 +1434,11 @@ module IRC_911_ForeignEarnedIncome {
 
   function Check_IRC_911_Return(people: seq<Person>, household: Household, line8d: Dollars, line24j: Dollars): seq<ClauseViolation>
     ensures |Check_IRC_911_Return(people, household, line8d, line24j)| == 0 ==>
-      line8d == Clause_911_b_2_C_ExclusionOfReturn(people) && line24j == Clause_911_c_4_A_DeductionOfReturn(people)
+      && (forall i :: 0 <= i < |people| ==> ValidFacts(people[i].facts))
+      && line8d == Clause_911_b_2_C_ExclusionOfReturn(people) && line24j == Clause_911_c_4_A_DeductionOfReturn(people)
   {
-    CheckField("Schedule 1 line 8d", "911(a) and (b)(2)(C): exclusions of the return", Clause_911_b_2_C_ExclusionOfReturn(people), line8d)
+    CheckFacts("2555 facts", forall i :: 0 <= i < |people| ==> ValidFacts(people[i].facts))
+    + CheckField("Schedule 1 line 8d", "911(a) and (b)(2)(C): exclusions of the return", Clause_911_b_2_C_ExclusionOfReturn(people), line8d)
     + CheckField("Schedule 1 line 24j", "911(c)(4): housing deductions of the return", Clause_911_c_4_A_DeductionOfReturn(people), line24j)
     + (if ClaimsOfHousing(people) > 1 && !Clause_911_d_9_A_BothMayClaimHousing(household)
        then CheckField("2555 Part VI, both spouses", "26 CFR 1.911-5(a)(3)(ii): only one spouse may claim housing", 1, ClaimsOfHousing(people))
@@ -1523,10 +1535,11 @@ module IRC_911_ForeignEarnedIncome {
 
   // `line45` and `line50` are Schedule 1 lines 8d and 24j of the return, which Check_IRC_911_Return checks.
   function Check_IRC_911_f_RegularTax(t: TaxedReturn, line45: Dollars, line50: Dollars, line16: Dollars): seq<ClauseViolation>
-    requires ValidTaxedReturn(t)
+    ensures |Check_IRC_911_f_RegularTax(t, line45, line50, line16)| == 0 ==> ValidTaxedReturn(t)
   {
     var excluded := Clause_911_f_1_ExcludedAmount(line45, line50, t.itemizedDisallowed);
-    CheckField("1040 line 16", "911(f)(1)(A): tax on the income that is not excluded", Clause_911_f_1_A_RegularTax(t, excluded), line16)
+    if !ValidTaxedReturn(t) then CheckFacts("1040 line 16 facts", false)
+    else CheckField("1040 line 16", "911(f)(1)(A): tax on the income that is not excluded", Clause_911_f_1_A_RegularTax(t, excluded), line16)
   }
 
   // § 911(f)(2)(A) and (B)(i), on the facts of the minimum tax module: `income` in place of taxable income,
@@ -2111,6 +2124,17 @@ module IRC_911_ForeignEarnedIncome {
   lemma Example_LimitFor140Days(limit: Dollars)
     requires limit == ShareOf(EXCLUSION_2025.value, RatioByRule(ACTIVE_RATIO_RULE.chosen, DAYS_FROM_AUGUST_14.value, DAYS_IN_YEAR.value, RATIO_PLACES_AT_LEAST))
     ensures limit * DAYS_IN_YEAR.value <= EXCLUSION_2025.value * DAYS_FROM_AUGUST_14.value < (limit + 1) * DAYS_IN_YEAR.value
+  {}
+
+  // § 911(d)(2)(B): one meaning of "net profits" for both of its rules. The allowance has no limit exactly
+  // when no net profits are left, and it is never more than 30 percent of net profits that are left.
+  lemma AllowanceFollowsTheNetProfits(b: Business)
+    requires b.Business? && ValidBusiness(b)
+    ensures Clause_911_d_2_B_NetProfits(b) <= 0
+      ==> Clause_911_d_2_B_AllowanceForServices(b) == Clause_RoundToDollars(b.reasonableAllowance)
+    ensures Clause_911_d_2_B_NetProfits(b) > 0
+      ==> Clause_911_d_2_B_AllowanceForServices(b)
+          <= RoundRatio(SERVICES_SHARE_d2B.value * Clause_911_d_2_B_NetProfits(b), PERCENT * CENTS_PER_DOLLAR)
   {}
 
   // 26 CFR 1.911-6(d), examples 1 and 2: which business expenses are not deductible.
