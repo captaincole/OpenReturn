@@ -46,6 +46,7 @@ Modules `CA_RTC_17041_TaxBrackets` and `CA_RTC_17041_NR_NonresidentRatio`. Each 
 - **Against it:** the Board gave the reason for the limit in Tax News, September/October 2002, [page 6 of a copy](https://www.taxtopics.net/AB1115.pdf): "so that the allowable California deductions do not exceed what was actually incurred by the nonresident or part-year resident". That reason fits a loss from another state of any size. With $1 of total AGI every deduction is allowed, and with -$1 none is.
 - **Example:** California AGI of $2,000,000, total AGI of -$100,000 and the standard deduction of $5,706. Followed: line 72 is $10,000. Not followed: $9,943. Line 37 is 0 in both, because there is no tax on a total taxable income of 0.
 - **Searched, and nothing found:** FTB Pub. 1100 ("the result cannot exceed 1.0", and no example with a negative total), the 2025 booklet for Form 540NR and the instructions for Schedule CA (540NR), Tax News on Assembly Bill 1115, Appeal of Williams, and the web for opinions of the Office of Tax Appeals.
+- **Not searched:** a regulation of the Board on the share of deductions. § 17301 leaves that share to its regulations. Look there before this question is closed.
 
 **The other pairs of signs.** They are in the code, at `Clause_17304_Share`.
 
