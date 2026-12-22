@@ -1439,6 +1439,68 @@ function serviceBusinessCases(): void {
   expectViolation("service loss carried", "199A(c)(2)", input(300_000, -50_000, 0), above(50_000));
 }
 
+/*
+ * 199A-B7-WAGES-AT-ZERO-QBI: a farm with QBI of $50,000, of which $10,000 from the cooperative with
+ * $25,000 of wages, and a loss of $60,000 carried in. The netting leaves no QBI. Schedule D lines 4, 5
+ * and 6 must agree with each other: line 6 is the smaller of line 3 and line 5.
+ */
+function patronWithNoQbiLeft(): void {
+  const input: FactsInput = {
+    status: "single",
+    businesses: [
+      {
+        ...PLAIN,
+        netQualifiedItems: 50_000 * HUNDRED,
+        w2WagesPaid: 60_000,
+        qbiFromQualifiedPayments: 10_000,
+        wagesForQualifiedPayments: 25_000,
+      },
+    ],
+    adjustedGrossIncome: 100_000,
+    standardOrItemizedDeduction: 0,
+    additionalDeductions: 0,
+    netLongTermGain: 0,
+    netGainOfTheYear: 0,
+    qualifiedDividends: 0,
+    gainElectedAsInvestmentIncome: 0,
+    lossCarryforward: 60_000 * HUNDRED,
+    earlierLossesAllowedNow: [],
+    reitDividends: 0,
+    partnershipIncome: 0,
+    serviceDescribedPartnershipIncome: 0,
+    reitPtpCarryforward: 0,
+  };
+  const scheduleD = (wages: number, half: number, reduction: number): Printed[] => [
+    { place: "Schedule D line 3", line: "PatronQbiPart", business: 0, value: 900 },
+    { place: "Schedule D line 4", line: "PatronWages", business: 0, value: wages },
+    { place: "Schedule D line 5", line: "PatronWagesPart", business: 0, value: half },
+    { place: "Schedule D line 6", line: "PatronReduction", business: 0, value: reduction },
+  ];
+  const withLines = (printed: Printed[]): Snapshot => ({
+    ...lawfulSnapshot(input, false),
+    printed,
+  });
+  record(
+    "a patron with no QBI left",
+    checkReturn(input, withLines(scheduleD(25_000, 12_500, 900))),
+  );
+  for (const place of ["Schedule D line 4", "Schedule D line 5"]) {
+    expectViolation(
+      "a patron with no QBI left, lines 4 and 5 zero and line 6 $900",
+      place,
+      input,
+      withLines(scheduleD(0, 0, 900)),
+    );
+  }
+  const [farm] = input.businesses;
+  expectViolation(
+    "wages below 0",
+    "facts",
+    { ...input, businesses: [{ ...farm, w2WagesPaid: -1 }] },
+    lawfulSnapshot(input, false),
+  );
+}
+
 function negativeTests(): void {
   const never = breakEachPrintedLine();
   console.log(`Lines that are compared, and that no return prints: ${never.join(", ") || "none"}`);
@@ -1484,6 +1546,7 @@ function negativeTests(): void {
     netted.snapshot,
   );
   serviceBusinessCases();
+  patronWithNoQbiLeft();
 }
 
 function report(): void {
@@ -1521,6 +1584,22 @@ interface KnownDifference {
 const DELTA = "k1.partnership.delta-assay-partners";
 const LAKELINE = "k1.holding.lakeline-physical-therapy";
 const HILL_COUNTRY = "hill-country-wealth-partners";
+
+/* A K-1 with $100,000 of QBI, no specified service, next to the farm. */
+function addK1(facts: Map<string, Values>, all: Map<string, Values>): void {
+  const k1 = structuredClone(all.get(`k1.s_corporation.${HILL_COUNTRY}`)) as Values;
+  k1.section199A = {
+    ...k1.section199A,
+    specifiedService: false,
+    qualifiedBusinessIncome: 100000,
+  };
+  k1.boxes.find((box: Values) => box.box === "1").amount = 100000;
+  facts.set(`k1.s_corporation.${HILL_COUNTRY}`, k1);
+  facts.set(
+    `k1.holding.${HILL_COUNTRY}`,
+    structuredClone(all.get(`k1.holding.${HILL_COUNTRY}`)) as Values,
+  );
+}
 
 const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
   {
@@ -1561,18 +1640,16 @@ const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
       farm.productSales -= 30000;
       farm.qbiAllocableToQualifiedPayments = 100000;
       farm.w2WagesAllocableToQualifiedPayments = 50000;
-      const k1 = structuredClone(all.get(`k1.s_corporation.${HILL_COUNTRY}`)) as Values;
-      k1.section199A = {
-        ...k1.section199A,
-        specifiedService: false,
-        qualifiedBusinessIncome: 100000,
-      };
-      k1.boxes.find((box: Values) => box.box === "1").amount = 100000;
-      facts.set(`k1.s_corporation.${HILL_COUNTRY}`, k1);
-      facts.set(
-        `k1.holding.${HILL_COUNTRY}`,
-        structuredClone(all.get(`k1.holding.${HILL_COUNTRY}`)) as Values,
-      );
+      addK1(facts, all);
+    },
+  },
+  {
+    what: "a farmer whose farm breaks even, with $11,500 of QBI from the cooperative, and a K-1 of $100,000 of QBI",
+    why: "OPEN, for a tax professional (199A-B7-WAGES-AT-ZERO-QBI and 199A-B7-PATRON-FLOOR): the statute counts the farm's wages and reduces by 9% of $11,500. The engine follows the form: no QBI on line 2, so no wages and no reduction",
+    scenario: "harilin",
+    change: (facts, all) => {
+      (facts.get("farm.dovarre-grain") as Values).productSales -= 51500;
+      addK1(facts, all);
     },
   },
 ];

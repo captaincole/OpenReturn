@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       151 section IDs, 6331 block IDs
+ * Constants:       152 section IDs, 6339 block IDs
  */
 
 module IrsSourceIds {
@@ -143,6 +143,7 @@ module IrsSourceIds {
   const SEC_USC_s56: string := "usc-26-2025::sec::s56"
   const SEC_USC_s57: string := "usc-26-2025::sec::s57"
   const SEC_USC_s59: string := "usc-26-2025::sec::s59"
+  const SEC_USC_s6050l: string := "usc-26-2025::sec::s6050l"
   const SEC_USC_s6072: string := "usc-26-2025::sec::s6072"
   const SEC_USC_s6102: string := "usc-26-2025::sec::s6102"
   const SEC_USC_s62: string := "usc-26-2025::sec::s62"
@@ -4073,6 +4074,8 @@ module IrsSourceIds {
   const CORPUS_irs_8995a_inst_2025__line_15__b01: string := "irs-8995a-inst-2025::sec::line-15::b01"
   const CORPUS_irs_8995a_inst_2025__line_2__b01: string := "irs-8995a-inst-2025::sec::line-2::b01"
   const CORPUS_irs_8995a_inst_2025__line_34__b01: string := "irs-8995a-inst-2025::sec::line-34::b01"
+  const CORPUS_irs_8995a_inst_2025__line_4_2__b01: string := "irs-8995a-inst-2025::sec::line-4-2::b01"
+  const CORPUS_irs_8995a_inst_2025__line_4_3__b01: string := "irs-8995a-inst-2025::sec::line-4-3::b01"
   const CORPUS_irs_8995a_inst_2025__schedule_c_form_8995_a_loss_netting_and__b01: string := "irs-8995a-inst-2025::sec::schedule-c-form-8995-a-loss-netting-and::b01"
   const CORPUS_irs_8995a_inst_2025__specific_instructions__b01: string := "irs-8995a-inst-2025::sec::specific-instructions::b01"
   const CORPUS_irs_8995a_scha_face_2025__face_part_i__b01: string := "irs-8995a-scha-face-2025::sec::face-part-i::b01"
@@ -4116,6 +4119,7 @@ module IrsSourceIds {
   const CORPUS_irs_pub_525_2025__statutory_stock_options__b12: string := "irs-pub-525-2025::sec::statutory-stock-options::b12"
   const CORPUS_irs_pub_526_2025__capital_gain_property__b03: string := "irs-pub-526-2025::sec::capital-gain-property::b03"
   const CORPUS_irs_pub_526_2025__capital_gain_property__b04: string := "irs-pub-526-2025::sec::capital-gain-property::b04"
+  const CORPUS_irs_pub_526_2025__cars_boats_and_airplanes__b01: string := "irs-pub-526-2025::sec::cars-boats-and-airplanes::b01"
   const CORPUS_irs_pub_526_2025__cars_boats_and_airplanes__b05: string := "irs-pub-526-2025::sec::cars-boats-and-airplanes::b05"
   const CORPUS_irs_pub_526_2025__how_to_figure_your_deduction_when__b01: string := "irs-pub-526-2025::sec::how-to-figure-your-deduction-when::b01"
   const CORPUS_irs_pub_526_2025__how_to_figure_your_deduction_when__b02: string := "irs-pub-526-2025::sec::how-to-figure-your-deduction-when::b02"
@@ -5977,6 +5981,11 @@ module IrsSourceIds {
   const USC_s59__l_1_B: string := "usc-26-2025::sec::s59::l-1-B"
   const USC_s59__l_2: string := "usc-26-2025::sec::s59::l-2"
   const USC_s59__l_3: string := "usc-26-2025::sec::s59::l-3"
+  const USC_s6050l__a_1: string := "usc-26-2025::sec::s6050l::a-1"
+  const USC_s6050l__a_2: string := "usc-26-2025::sec::s6050l::a-2"
+  const USC_s6050l__b_1: string := "usc-26-2025::sec::s6050l::b-1"
+  const USC_s6050l__b_2: string := "usc-26-2025::sec::s6050l::b-2"
+  const USC_s6050l__c: string := "usc-26-2025::sec::s6050l::c"
   const USC_s6072__a: string := "usc-26-2025::sec::s6072::a"
   const USC_s6072__b: string := "usc-26-2025::sec::s6072::b"
   const USC_s6072__c: string := "usc-26-2025::sec::s6072::c"

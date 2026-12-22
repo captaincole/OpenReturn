@@ -679,6 +679,46 @@ const STOCK: Gift = {
   basis: 0,
 };
 
+/* A car worth $800 that a church sells for $400. No Form 1098-C is on the return. */
+const CAR: Gift = {
+  ...PAINTING,
+  kind: "QualifiedVehicle",
+  fairMarketValue: 800,
+  basis: 9000,
+  grossProceeds: 400,
+};
+
+/*
+ * § 170(f)(12)(A) and 170-F12A-CLAIMED-VALUE: line 12 for one car. Notice 2005-44
+ * (https://www.irs.gov/pub/irs-drop/n-05-44.pdf) has the first three, as its Examples 1, 4 and 5.
+ */
+const CARS: ReadonlyArray<[what: string, car: Partial<Gift>, line12: number, wrong: number]> = [
+  [
+    "worth $1,300, sold for $1,000, with Form 1098-C",
+    { fairMarketValue: 1300, grossProceeds: 1000, vehicleAcknowledged: true },
+    1000,
+    1300,
+  ],
+  ["worth $800, sold for $400, no Form 1098-C", {}, 500, 0],
+  ["worth $450, sold for $400, no Form 1098-C", { fairMarketValue: 450 }, 450, 400],
+  ["worth $800, basis $400, sold, no Form 1098-C", { basis: 400 }, 400, 0],
+  [
+    "worth $6,000, kept, no Form 1098-C",
+    { fairMarketValue: 6000, grossProceeds: undefined },
+    500,
+    6000,
+  ],
+];
+
+/* § 6050L(a)(2)(A): $5,000 counts all similar items. Each rug alone is worth $4,000. */
+const RUG: Gift = {
+  ...PAINTING,
+  fairMarketValue: 4000,
+  basis: 1000,
+  disposedWithoutCertification: true,
+  similarItems: 1,
+};
+
 /* What the module accepts for returns with a carryover, a limit or a missing proof. */
 function workedExamples(tracker: SweepTracker) {
   const accepts = (what: string, facts: GiftFacts, expected: Lines, nextYear?: unknown) => {
@@ -754,6 +794,18 @@ function workedExamples(tracker: SweepTracker) {
     noAppraisal,
     lines(0, 20000, 0),
   );
+
+  /* One amount is right for each gift, and another one is not. */
+  const line12Of = (what: string, gifts: Gift[], right: number, wrong: number) => {
+    const facts = { ...base, gifts };
+    accepts(what, facts, lines(0, right, 0));
+    mustReject(tracker, `${what}, $${wrong}`, "170(b)(1)/line 12", facts, lines(0, wrong, 0));
+  };
+  for (const [what, car, right, wrong] of CARS) {
+    line12Of(`a car ${what}`, [{ ...CAR, ...car }], right, wrong);
+  }
+  line12Of("two $4,000 rugs, sold in the year by the museum", [RUG, RUG], 2000, 8000);
+  line12Of("two unlike $4,000 gifts", [RUG, { ...RUG, similarItems: 2 }], 8000, 2000);
 }
 
 /*
@@ -1223,48 +1275,92 @@ function reportLimits(tracker: SweepTracker, checked: CheckedReturn[]) {
 interface KnownDifference {
   what: string;
   why: string;
-  gift: Partial<NoncashGiftFactValue>;
-  kind: string;
+  gifts: Partial<NoncashGiftFactValue>[];
+  /* The same gifts for the module, where a field differs from `foundationGift`. */
+  module: Partial<Gift>;
   elects: boolean;
 }
+
+/* To a church, and held for years. */
+const TO_CHURCH = { fiftyPercentOrganization: true, privateNonoperatingFoundation: false };
+const RUG_FACT: Partial<NoncashGiftFactValue> = {
+  ...TO_CHURCH,
+  propertyType: "collectible",
+  fairMarketValue: 4000,
+  costBasis: 1000,
+  preparedByDonor: false,
+  unrelatedUse: false,
+  disposedWithoutCertification: true,
+  similarItemsGroup: "rugs",
+};
 
 const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     what: "land held for years, value $60,000, basis $25,000, to a private foundation",
     why: "section 170(b)(1)(D)(i): capital gain property to a foundation is under 20%, also when it deducts its basis. The engine uses 30% (giftCategories.ts isCapitalGainAtFmv)",
-    gift: { propertyType: "real_estate", fairMarketValue: 60000, costBasis: 25000 },
-    kind: "OtherProperty",
+    gifts: [{ propertyType: "real_estate", fairMarketValue: 60000, costBasis: 25000 }],
+    module: { kind: "OtherProperty" },
     elects: false,
   },
   {
     what: "a listed bond held for years, value $10,000, basis $2,000, to a private foundation",
     why: 'section 170(e)(5)(B): only "stock of a corporation" deducts its value. The engine treats every listed security as stock (reductions.ts toPrivateFoundation), and its fact does not tell them apart',
-    gift: { propertyType: "publicly_traded_security", fairMarketValue: 10000, costBasis: 2000 },
-    kind: "OtherListedSecurity",
+    gifts: [{ propertyType: "publicly_traded_security", fairMarketValue: 10000, costBasis: 2000 }],
+    module: { kind: "OtherListedSecurity" },
     elects: false,
   },
   {
     what: "listed stock held for years, value $10,000, basis $2,000, to a private foundation, with the 50% election",
     why: "OPEN, for a tax professional (170-B1C3-ELECTION-SCOPE): the statute reduces all capital gain property, and Pub. 526 only gifts to 50% limit organizations",
-    gift: { propertyType: "publicly_traded_security", fairMarketValue: 10000, costBasis: 2000 },
-    kind: "ListedStock",
+    gifts: [{ propertyType: "publicly_traded_security", fairMarketValue: 10000, costBasis: 2000 }],
+    module: { kind: "ListedStock" },
     elects: true,
+  },
+  {
+    what: "a car worth $800 with a basis of $400, sold by the church for $300, no Form 1098-C",
+    why: "170-F12A-CLAIMED-VALUE: a deduction of $500 or less needs no Form 1098-C. The engine compares the car's value with $500 and waits for the form (8283/deduction.ts vehicleLimit)",
+    gifts: [
+      {
+        ...TO_CHURCH,
+        propertyType: "vehicle",
+        fairMarketValue: 800,
+        costBasis: 400,
+        vehicle: {
+          vin: "X",
+          acknowledgmentAttached: false,
+          grossProceeds: 300,
+          fmvException: false,
+        },
+      },
+    ],
+    module: { ...CAR, basis: 400, grossProceeds: 300 },
+    elects: false,
+  },
+  {
+    what: "two similar rugs, each worth $4,000 with a basis of $1,000, sold in the year by the museum with no certification",
+    why: "section 6050L(a)(2)(A): the $5,000 counts all similar items, so each rug deducts its basis. The engine compares each rug alone (8283/reductions.ts disposedInYear)",
+    gifts: [RUG_FACT, RUG_FACT],
+    module: RUG,
+    elects: false,
   },
 ];
 
 const KNOWN_INCOME = 100000;
 
-/* Schedule A line 12 as the engine figures it for one gift to a private foundation. */
-function engineLine12({ gift, elects }: KnownDifference): number {
-  const value: Partial<NoncashGiftFactValue> = {
-    contributionDate: "06/01/2025",
-    dateAcquired: "01/01/2010",
-    depreciationRecapture: 0,
-    fiftyPercentOrganization: false,
-    privateNonoperatingFoundation: true,
-    ...gift,
-  };
-  const facts = [{ key: `${GIFT_KEY}known`, category: "charitable", value }];
+/* Schedule A line 12 as the engine figures it, to a private foundation unless the gift says another donee. */
+function engineLine12({ gifts: stated, elects }: KnownDifference): number | undefined {
+  const facts = stated.map((gift, index) => ({
+    key: `${GIFT_KEY}known-${index}`,
+    category: "charitable",
+    value: {
+      contributionDate: "06/01/2025",
+      dateAcquired: "01/01/2010",
+      depreciationRecapture: 0,
+      fiftyPercentOrganization: false,
+      privateNonoperatingFoundation: true,
+      ...gift,
+    },
+  }));
   const inputs = {
     facts,
     factByKey: new Map<string, unknown>([
@@ -1277,25 +1373,21 @@ function engineLine12({ gift, elects }: KnownDifference): number {
     ]),
   } as unknown as Parameters<typeof giftLimitInputs>[0];
   const { gifts } = giftLimitInputs(inputs);
-  if (!gifts) throw new Error("The engine did not sort the gift");
-  return roundHalfUp(pub526Worksheet2(gifts, KNOWN_INCOME).noncash);
+  return gifts && roundHalfUp(pub526Worksheet2(gifts, KNOWN_INCOME).noncash);
 }
 
-function moduleLine12({ gift, kind, elects }: KnownDifference): number {
+function moduleLine12({ gifts, module, elects }: KnownDifference): number {
+  const foundationGift = { ...PAINTING, toPublicCharity: false, toPrivateFoundation: true };
   const facts = factsOf({
     ...NO_GIFTS,
     contributionBase: KNOWN_INCOME,
     electsReduction: elects,
-    gifts: [
-      {
-        ...PAINTING,
-        kind,
-        toPublicCharity: false,
-        toPrivateFoundation: true,
-        fairMarketValue: gift.fairMarketValue ?? 0,
-        basis: gift.costBasis ?? 0,
-      },
-    ],
+    gifts: gifts.map((gift) => ({
+      ...foundationGift,
+      fairMarketValue: gift.fairMarketValue ?? 0,
+      basis: gift.costBasis ?? 0,
+      ...module,
+    })),
   });
   const deduction = M.__default.Clause__170a1__Deduction(facts, int(2025));
   return M.__default.Line12(facts, deduction).toNumber();
@@ -1305,7 +1397,8 @@ function reportKnownDifferences(tracker: SweepTracker) {
   console.log("KNOWN DIFFERENCES between the engine and the law. No scenario reaches them:");
   for (const one of KNOWN_DIFFERENCES) {
     const [engine, law] = [engineLine12(one), moduleLine12(one)];
-    console.log(`  - ${one.what}: engine $${engine}, module $${law}. ${one.why}.`);
+    const shown = engine === undefined ? "no amount" : `$${engine}`;
+    console.log(`  - ${one.what}: engine ${shown}, module $${law}. ${one.why}.`);
     if (engine === law)
       tracker.recordFail(`known difference no longer differs, remove it: ${one.what}`);
   }

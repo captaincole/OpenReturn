@@ -60,8 +60,8 @@ module IRC_170_MultiTierCharity {
   const VEHICLE_OVER_f12A := StatuteNumber(500, "a qualified vehicle the claimed value of which exceeds $500", IrsSourceIds.USC_s170__f_12_A)
   const CLOTHING_OVER_f16C := StatuteNumber(500, "for which a deduction of more than $500 is claimed", IrsSourceIds.USC_s170__f_16_C)
 
-  // Subsection (e)(1)(B)(i)(II): "applicable property" is property with a claimed value over $5,000.
-  const APPLICABLE_PROPERTY_OVER := StatuteNumber(5000, "Has a claimed value of more than $5,000", IrsSourceIds.CORPUS_irs_pub_526_2025__capital_gain_property__b03)
+  // Subsection (e)(1)(B)(i)(II): "applicable property", which (e)(7)(C) defines by § 6050L(a)(2)(A).
+  const APPLICABLE_PROPERTY_OVER := StatuteNumber(5000, "(plus the claimed value of all similar items of property donated by the donor to 1 or more donees) exceeds $5,000", IrsSourceIds.USC_s6050l__a_2)
 
   // 26 CFR § 1.170A-1(h)(3)(vi): a small state tax credit does not reduce the gift.
   const SMALL_CREDIT_REG_h3vi := StatuteNumber(15, "15 percent or less of the fair market value of the property transferred", IrsSourceIds.CFR_s1_170a_1__h_3_vi)
@@ -163,6 +163,18 @@ module IRC_170_MultiTierCharity {
     "The statute tests each property, with all similar items as one property. The header of Form 8283 tests the total of all contributed property. Two unlike gifts of $300 need the form under the header only. No line of Schedule A differs."
   )
 
+  // § 170(f)(12)(A): which amount of a vehicle is compared with $500.
+  datatype ClaimedValueReading = DeductionClaimed | FairMarketValueClaimed
+
+  const ACTIVE_CLAIMED_VALUE_RULE: RuleChoice<ClaimedValueReading> := RuleChoice(
+    "170-F12A-CLAIMED-VALUE",
+    DeductionClaimed,
+    FairMarketValueClaimed,
+    "Notice 2005-44, sections 3, 4 and Example 4; Instructions for Form 1098-C; 26 U.S.C. § 170(f)(12)(A)",
+    IrsSourceIds.CORPUS_irs_pub_526_2025__cars_boats_and_airplanes__b01,
+    "The rules for a vehicle start when its claimed value exceeds $500. Notice 2005-44 reads that as the deduction claimed: it divides vehicles into deductions in excess of $500 and deductions of $500 or less, and its Example 4 allows up to $500 for a car worth $800 with only the acknowledgment of (f)(8). The Instructions for Form 1098-C say that without the form the donor cannot claim a deduction of more than $500. Pub. 526 says a claimed FMV of more than $500, and that with no form the donor cannot deduct the contribution."
+  )
+
   function AmendmentLabel(reading: AmendmentReading): string {
     match reading
     case FromTheActsEffectiveDate => "The Act's text applies to years after 2025"
@@ -216,6 +228,13 @@ module IRC_170_MultiTierCharity {
         ACTIVE_DESCRIPTION_RULE.chosenSource, ACTIVE_DESCRIPTION_RULE.rejectedSource,
         "Unlike gifts of $500 or less each that total more than $500",
         ACTIVE_DESCRIPTION_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_CLAIMED_VALUE_RULE.id, "IRC_170_MultiTierCharity", "partial_conflict",
+        "The deduction claimed for the vehicle", "The fair market value of the vehicle",
+        ACTIVE_CLAIMED_VALUE_RULE.chosenSource, ACTIVE_CLAIMED_VALUE_RULE.rejectedSource,
+        "A vehicle worth more than $500, with no Form 1098-C on the return",
+        ACTIVE_CLAIMED_VALUE_RULE.reason
       )
     ]
   }
@@ -372,14 +391,24 @@ module IRC_170_MultiTierCharity {
       || g.kind == OtherTangiblePersonal
   }
 
+  // § 6050L(a)(2)(A): "the claimed value of such property (plus the claimed value of all similar items
+  // of property donated by the donor to 1 or more donees)".
+  function Clause_6050La2A_ClaimedValue(gifts: seq<PropertyGift>, similarItems: int): Cents {
+    if |gifts| == 0 then 0
+    else
+      (if gifts[0].similarItems == similarItems then ValueGiven(gifts[0]) else 0)
+      + Clause_6050La2A_ClaimedValue(gifts[1..], similarItems)
+  }
+
   // § 170(e)(1)(B)(i): tangible personal property put to an unrelated use, or disposed of in the
-  // year with no certification. A donee that sells a vehicle puts it to an unrelated use.
-  predicate Clause_170e1Bi_UseReducesGift(g: PropertyGift) {
+  // year with no certification. A donee that sells a vehicle puts it to an unrelated use. Here and
+  // below, `all` is every gift of property of the return.
+  predicate Clause_170e1Bi_UseReducesGift(g: PropertyGift, all: seq<PropertyGift>) {
     TangiblePersonalProperty(g)
       && (g.unrelatedUse
           || (g.kind == QualifiedVehicle && g.vehicleUse.SoldByDonee?)
           || (g.disposedWithoutCertification
-              && ValueGiven(g) > APPLICABLE_PROPERTY_OVER.value * CENTS_PER_DOLLAR))
+              && Clause_6050La2A_ClaimedValue(all, g.similarItems) > APPLICABLE_PROPERTY_OVER.value * CENTS_PER_DOLLAR))
   }
 
   // § 170(e)(1)(B)(ii), with (e)(5)(A): a private foundation, "other than a private foundation
@@ -396,8 +425,8 @@ module IRC_170_MultiTierCharity {
 
   // § 170(e)(1)(B): the cases that lose the long-term gain too. Clause (iv), taxidermy by the donor,
   // is in `madeByDonor`, which removes all the gain.
-  predicate Clause_170e1B_Applies(g: PropertyGift) {
-    Clause_170e1Bi_UseReducesGift(g)
+  predicate Clause_170e1B_Applies(g: PropertyGift, all: seq<PropertyGift>) {
+    Clause_170e1Bi_UseReducesGift(g, all)
       || Clause_170e1Bii_FoundationReducesGift(g)
       || g.kind == IntellectualProperty
   }
@@ -411,25 +440,41 @@ module IRC_170_MultiTierCharity {
          case OnlyGiftsToPublicCharities => g.toPublicCharity
   }
 
-  predicate LosesLongTermGain(g: PropertyGift, elects: bool) {
-    Clause_170e1B_Applies(g)
+  predicate LosesLongTermGain(g: PropertyGift, all: seq<PropertyGift>, elects: bool) {
+    Clause_170e1B_Applies(g, all)
       || Clause_170b1Ciii_ElectionReducesGift(g, elects, ACTIVE_ELECTION_SCOPE_RULE.chosen)
   }
 
   // § 170(e)(1): the contribution "shall be reduced by the sum of" (A) and (B).
-  function Clause_170e1_ReducedContribution(g: PropertyGift, elects: bool): Cents {
+  function Clause_170e1_ReducedContribution(g: PropertyGift, all: seq<PropertyGift>, elects: bool): Cents {
     ValueGiven(g)
       - Clause_170e1A_OtherGain(g)
-      - (if LosesLongTermGain(g, elects) then LongTermGain(g) else 0)
+      - (if LosesLongTermGain(g, all, elects) then LongTermGain(g) else 0)
+  }
+
+  // § 170(f)(12)(A): the vehicle has a "claimed value of which exceeds $500". `amount` is the deduction
+  // that the donor can claim for it before this rule.
+  predicate Clause_170f12A_Applies(g: PropertyGift, amount: Cents, reading: ClaimedValueReading) {
+    var claimed := match reading case DeductionClaimed => amount case FairMarketValueClaimed => g.fairMarketValue;
+    g.kind == QualifiedVehicle && claimed > VEHICLE_OVER_f12A.value * CENTS_PER_DOLLAR
+  }
+
+  // § 170(f)(12)(A)(i): with no acknowledgment of the donee on the return, "no deduction shall be
+  // allowed" for a claim over $500. A claim of $500 is not over $500, so $500 is what is left.
+  function Clause_170f12Ai_WithoutAcknowledgment(reading: ClaimedValueReading): Cents {
+    match reading
+    case DeductionClaimed => VEHICLE_OVER_f12A.value * CENTS_PER_DOLLAR
+    case FairMarketValueClaimed => 0
   }
 
   // § 170(f)(12)(A): over $500, a vehicle needs the donee's acknowledgment, and a vehicle that the
-  // donee sells deducts no more than the gross proceeds. A claim of $500 is not over $500, so a
-  // low sale price still leaves $500 (Pub. 526, "Deduction $500 or less").
+  // donee sells deducts no more than the gross proceeds. A low sale price still leaves $500 (Pub. 526,
+  // "Deduction $500 or less").
   function Clause_170f12A_Vehicle(g: PropertyGift, amount: Cents): Cents {
     var threshold := VEHICLE_OVER_f12A.value * CENTS_PER_DOLLAR;
-    if g.kind != QualifiedVehicle || g.fairMarketValue <= threshold then amount
-    else if !g.vehicleAcknowledged then 0
+    var reading := ACTIVE_CLAIMED_VALUE_RULE.chosen;
+    if !Clause_170f12A_Applies(g, amount, reading) then amount
+    else if !g.vehicleAcknowledged then Clause_170f12Ai_WithoutAcknowledgment(reading)
     else
       match g.vehicleUse
       case UsedOrImprovedByDonee => amount
@@ -454,11 +499,11 @@ module IRC_170_MultiTierCharity {
   }
 
   // The deduction claimed for one gift, before the proof of (f)(11) and the limits of (b)(1).
-  function ClaimedDeduction(g: PropertyGift, elects: bool): Cents {
+  function ClaimedDeduction(g: PropertyGift, all: seq<PropertyGift>, elects: bool): Cents {
     Clause_170f16_Clothing(g,
       Clause_Reg170A1h3_StateTaxCredit(g,
         Clause_170f12A_Vehicle(g,
-          Clause_170e1_ReducedContribution(g, elects))))
+          Clause_170e1_ReducedContribution(g, all, elects))))
   }
 
   // ---------------------------------------------------------------------------
@@ -467,11 +512,11 @@ module IRC_170_MultiTierCharity {
 
   // § 170(f)(11)(F): "property and all similar items of property donated to 1 or more donees shall be
   // treated as 1 property."
-  function Clause_170f11F_SimilarItemsClaimed(gifts: seq<PropertyGift>, similarItems: int, elects: bool): Cents {
+  function Clause_170f11F_SimilarItemsClaimed(gifts: seq<PropertyGift>, all: seq<PropertyGift>, similarItems: int, elects: bool): Cents {
     if |gifts| == 0 then 0
     else
-      (if gifts[0].similarItems == similarItems then ClaimedDeduction(gifts[0], elects) else 0)
-      + Clause_170f11F_SimilarItemsClaimed(gifts[1..], similarItems, elects)
+      (if gifts[0].similarItems == similarItems then ClaimedDeduction(gifts[0], all, elects) else 0)
+      + Clause_170f11F_SimilarItemsClaimed(gifts[1..], all, similarItems, elects)
   }
 
   // § 170(f)(11)(A)(ii)(I): readily valued property, to which (C) and (D) do not apply.
@@ -500,15 +545,15 @@ module IRC_170_MultiTierCharity {
   // The contribution that the limits of (b)(1) take. A gift with no proof is not in it, so it neither
   // deducts this year nor carries over.
   function Contribution(g: PropertyGift, gifts: seq<PropertyGift>, elects: bool): Cents {
-    if Clause_170f11A_Proved(g, Clause_170f11F_SimilarItemsClaimed(gifts, g.similarItems, elects))
-    then ClaimedDeduction(g, elects)
+    if Clause_170f11A_Proved(g, Clause_170f11F_SimilarItemsClaimed(gifts, gifts, g.similarItems, elects))
+    then ClaimedDeduction(g, gifts, elects)
     else 0
   }
 
   // One gift needs the description of (f)(11)(B), which is Form 8283.
   predicate GiftNeedsDescription(g: PropertyGift, gifts: seq<PropertyGift>, elects: bool) {
     Contribution(g, gifts, elects) > 0 && !g.reasonableCause
-      && Clause_170f11F_SimilarItemsClaimed(gifts, g.similarItems, elects)
+      && Clause_170f11F_SimilarItemsClaimed(gifts, gifts, g.similarItems, elects)
          > DESCRIPTION_OVER_f11B.value * CENTS_PER_DOLLAR
   }
 
@@ -550,10 +595,10 @@ module IRC_170_MultiTierCharity {
   // election turns it off. (D)(i) has no such exception: it takes all "capital gain property" to
   // other donees, also when (e)(1)(B) reduced it to its basis. Pub. 526 Worksheet 2 says the same:
   // lines 8 and 9 divide such property by its deduction at fair market value, and line 6 does not.
-  function Clause_170b1_CategoryOf(g: PropertyGift, elects: bool): Category {
+  function Clause_170b1_CategoryOf(g: PropertyGift, all: seq<PropertyGift>, elects: bool): Category {
     if g.kind == ConservationContribution then Conservation
     else if g.toPublicCharity then
-      if Clause_170b1Civ_CapitalGainProperty(g) && !LosesLongTermGain(g, elects)
+      if Clause_170b1Civ_CapitalGainProperty(g) && !LosesLongTermGain(g, all, elects)
       then CapitalGainToPublicCharity
       else PropertyToPublicCharity
     else if Clause_170b1Civ_CapitalGainProperty(g) then CapitalGainToOtherDonee
@@ -563,7 +608,7 @@ module IRC_170_MultiTierCharity {
   function ContributionsIn(category: Category, gifts: seq<PropertyGift>, all: seq<PropertyGift>, elects: bool): Cents {
     if |gifts| == 0 then 0
     else
-      (if Clause_170b1_CategoryOf(gifts[0], elects) == category then Contribution(gifts[0], all, elects) else 0)
+      (if Clause_170b1_CategoryOf(gifts[0], all, elects) == category then Contribution(gifts[0], all, elects) else 0)
       + ContributionsIn(category, gifts[1..], all, elects)
   }
 
@@ -972,9 +1017,11 @@ module IRC_170_MultiTierCharity {
       ClauseCitation("Clause_170e2_BasisGiven", [IrsSourceIds.USC_s170__e_2]),
       ClauseCitation("Clause_170e1A_OtherGain", [IrsSourceIds.USC_s170__e_1_A, IrsSourceIds.USC_s170__e_1_cont]),
       ClauseCitation("Clause_170b1Civ_CapitalGainProperty", [IrsSourceIds.USC_s170__b_1_C_iv]),
+      ClauseCitation("Clause_6050La2A_ClaimedValue", [IrsSourceIds.USC_s6050l__a_2, IrsSourceIds.USC_s170__e_7_C]),
       ClauseCitation("Clause_170e1Bi_UseReducesGift", [
         IrsSourceIds.USC_s170__e_1_B_i,
         IrsSourceIds.USC_s170__e_7_C,
+        IrsSourceIds.USC_s6050l__a_2,
         IrsSourceIds.CORPUS_irs_pub_526_2025__capital_gain_property__b03,
         IrsSourceIds.CORPUS_irs_pub_526_2025__capital_gain_property__b04
       ]),
@@ -988,6 +1035,11 @@ module IRC_170_MultiTierCharity {
       ]),
       ClauseCitation("Clause_170b1Ciii_ElectionReducesGift", [IrsSourceIds.USC_s170__b_1_C_iii]),
       ClauseCitation("Clause_170e1_ReducedContribution", [IrsSourceIds.USC_s170__e_1]),
+      ClauseCitation("Clause_170f12A_Applies", [
+        IrsSourceIds.USC_s170__f_12_A,
+        IrsSourceIds.CORPUS_irs_pub_526_2025__cars_boats_and_airplanes__b01
+      ]),
+      ClauseCitation("Clause_170f12Ai_WithoutAcknowledgment", [IrsSourceIds.USC_s170__f_12_A]),
       ClauseCitation("Clause_170f12A_Vehicle", [
         IrsSourceIds.USC_s170__f_12_A,
         IrsSourceIds.CORPUS_irs_pub_526_2025__cars_boats_and_airplanes__b05
@@ -1327,13 +1379,13 @@ module IRC_170_MultiTierCharity {
   lemma Theorem_NoAppraisalNoDeduction(g: PropertyGift, elects: bool)
     requires g.kind == OtherTangiblePersonal || g.kind == OtherProperty
     requires !g.qualifiedAppraisal && !g.reasonableCause && !g.givenByEntity
-    requires ClaimedDeduction(g, elects) > APPRAISAL_OVER_f11C.value * CENTS_PER_DOLLAR
+    requires ClaimedDeduction(g, [g], elects) > APPRAISAL_OVER_f11C.value * CENTS_PER_DOLLAR
     ensures Contribution(g, [g], elects) == 0
-    ensures ContributionsIn(Clause_170b1_CategoryOf(g, elects), [g], [g], elects) == 0
+    ensures ContributionsIn(Clause_170b1_CategoryOf(g, [g], elects), [g], [g], elects) == 0
   {
-    assert Clause_170f11F_SimilarItemsClaimed([g][1..], g.similarItems, elects) == 0;
-    assert Clause_170f11F_SimilarItemsClaimed([g], g.similarItems, elects) == ClaimedDeduction(g, elects);
-    assert ContributionsIn(Clause_170b1_CategoryOf(g, elects), [g][1..], [g], elects) == 0;
+    assert Clause_170f11F_SimilarItemsClaimed([g][1..], [g], g.similarItems, elects) == 0;
+    assert Clause_170f11F_SimilarItemsClaimed([g], [g], g.similarItems, elects) == ClaimedDeduction(g, [g], elects);
+    assert ContributionsIn(Clause_170b1_CategoryOf(g, [g], elects), [g][1..], [g], elects) == 0;
   }
 
   // § 170(b)(1)(D) and (e)(1)(B)(ii): land held for years and given to a private foundation deducts its
@@ -1343,8 +1395,8 @@ module IRC_170_MultiTierCharity {
     requires g.fraction == FirstOrOnlyGift && g.amountReceived == 0
     requires g.heldOverOneYear && !g.madeByDonor && g.ordinaryGainOnSale == 0
     requires 0 <= g.basis < g.fairMarketValue
-    ensures Clause_170e1_ReducedContribution(g, elects) == g.basis
-    ensures Clause_170b1_CategoryOf(g, elects) == CapitalGainToOtherDonee
+    ensures Clause_170e1_ReducedContribution(g, [g], elects) == g.basis
+    ensures Clause_170b1_CategoryOf(g, [g], elects) == CapitalGainToOtherDonee
   {}
 
   // § 170(e)(5)(B): listed stock given to a private foundation deducts its value, and a listed bond its basis.
@@ -1353,8 +1405,8 @@ module IRC_170_MultiTierCharity {
     requires g.fraction == FirstOrOnlyGift && g.amountReceived == 0
     requires g.heldOverOneYear && !g.madeByDonor && g.ordinaryGainOnSale == 0
     requires 0 <= g.basis < g.fairMarketValue
-    ensures g.kind == ListedStock ==> Clause_170e1_ReducedContribution(g, false) == g.fairMarketValue
-    ensures g.kind == OtherListedSecurity ==> Clause_170e1_ReducedContribution(g, false) == g.basis
+    ensures g.kind == ListedStock ==> Clause_170e1_ReducedContribution(g, [g], false) == g.fairMarketValue
+    ensures g.kind == OtherListedSecurity ==> Clause_170e1_ReducedContribution(g, [g], false) == g.basis
   {}
 
   const NO_GIFTS := Pools(Pool(0, 0), Pool(0, 0), Pool(0, 0), Pool(0, 0), Pool(0, 0), Pool(0, 0))
@@ -1651,16 +1703,16 @@ module IRC_170_MultiTierCharity {
 
   lemma OneGift(g: PropertyGift, elects: bool)
     requires g.kind == OtherProperty && g.qualifiedAppraisal
-    requires ClaimedDeduction(g, elects) <= ATTACH_APPRAISAL_OVER_f11D.value * CENTS_PER_DOLLAR
-    ensures Contribution(g, [g], elects) == ClaimedDeduction(g, elects)
+    requires ClaimedDeduction(g, [g], elects) <= ATTACH_APPRAISAL_OVER_f11D.value * CENTS_PER_DOLLAR
+    ensures Contribution(g, [g], elects) == ClaimedDeduction(g, [g], elects)
     ensures forall category ::
       ContributionsIn(category, [g], [g], elects)
-        == (if category == Clause_170b1_CategoryOf(g, elects) then ClaimedDeduction(g, elects) else 0)
+        == (if category == Clause_170b1_CategoryOf(g, [g], elects) then ClaimedDeduction(g, [g], elects) else 0)
   {
-    assert Clause_170f11F_SimilarItemsClaimed([g], g.similarItems, elects) == ClaimedDeduction(g, elects);
+    assert Clause_170f11F_SimilarItemsClaimed([g], [g], g.similarItems, elects) == ClaimedDeduction(g, [g], elects);
     forall category
       ensures ContributionsIn(category, [g], [g], elects)
-        == (if category == Clause_170b1_CategoryOf(g, elects) then ClaimedDeduction(g, elects) else 0)
+        == (if category == Clause_170b1_CategoryOf(g, [g], elects) then ClaimedDeduction(g, [g], elects) else 0)
     {
       assert ContributionsIn(category, [g][1..], [g], elects) == 0;
     }

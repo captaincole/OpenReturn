@@ -137,7 +137,7 @@ The first years of the specified credits (§ 38(c)(4)(B)) are dates, not conflic
 
 ## § 199A (`IRC_199A_QBI`)
 
-Eight places where the texts differ. Six choices depart from the statute's text in our library, and each has published evidence. Two follow the standard order: the patron floor, which stays an open question, and the rounding of shares.
+Nine places where the texts differ. Six choices depart from the statute's text in our library, and each has published evidence. Three follow the standard order: the patron floor and the patron's wages at zero QBI, which stay open questions, and the rounding of shares.
 
 ### `199A-EFFDATE-2026-RANGE`: the phase-in range for 2025
 
@@ -177,6 +177,16 @@ Our library prints § 199A(b)(3)(B) and (d)(3) with a range of $75,000 ($150,000
 
 - For a floor on the sum, not on each business, see the next entry.
 - Searched on 2026-12-21, with nothing on a floor for each business: every example of 26 CFR §§ 1.199A-1 to -7, the preambles of T.D. 9847 and T.D. 9947, the proposed regulations of June 2019, JCS-1-18, JCX-6-18 and the web. A CPA should confirm this one.
+
+### `199A-B7-WAGES-AT-ZERO-QBI`: open question, the statute is followed
+
+The losses of other businesses can use up all the QBI of a patron's business. § 199A(b)(7)(B) still takes 50 percent of the wages that belong to the cooperative's payments, and 26 CFR § 1.199A-1(e)(7) repeats it. Line 4 of Schedule D (Form 8995-A) is "the portion of W-2 wages from Form 8995-A, line 4", and that line is zero when the QBI on line 2 is zero. So on the form lines 4, 5 and 6 are all zero. The module follows the statute on all three lines. (Before this entry it printed zero on lines 4 and 5 and $900 on line 6, which no reading allows.)
+
+- The instructions for Schedule C, line 1, column (c), give the form's reason: such wages "aren't allowed in computing your QBI limitations". The patron reduction is not one of those limitations.
+- A farm with QBI of $50,000, of which $10,000 from the cooperative with $25,000 of wages, and a loss of $60,000 carried in: lines 4 to 6 are $25,000, $12,500 and $900, or $0, $0 and $0. The deduction is $0 both ways, because the sum of the amounts stops at zero.
+- Dollars differ when the farm's own QBI is exactly zero. A farm that breaks even, with $11,500 of QBI from the cooperative, next to a business that gives $20,000: $18,965 by the statute and $20,000 by the form. The engine follows the form.
+- A business whose own QBI is a loss has no reduction here: 26 CFR § 1.199A-1(d)(2)(iii)(A) says that its wages "are not taken into account".
+- Searched on 2026-12-22, with nothing on this point: 26 CFR §§ 1.199A-1 and 1.199A-7 with their examples, the part of the preamble of T.D. 9947 on § 199A(b)(7), and the instructions for Form 8995-A. A CPA should confirm it together with the floor above.
 
 ### `199A-B1A-SUM-FLOOR`: the sum of the amounts is not below zero
 
@@ -218,6 +228,8 @@ The 15 percent amount (line 29) is an inference. [Pub. L. 112-240, § 102(b)(2)]
 ### `55-L8-LEFT-BLANK`, `57A2E-PRODUCER-LIMIT` and `860EA4C-ATNOLD-BASE`
 
 The statute is followed in each. The reasons are in the records of `IRC_055_AMT.dfy`.
+
+For `55-L8-LEFT-BLANK`: a single filer with $640 of foreign tax and a $1,000 business credit. Form 6251 line 7 is $18,521 and line 10 is more, so line 8 is blank and line 9 repeats $18,521. The AMT foreign tax credit is $595, so Form 3800 line 14 takes $17,926. The engine does the same.
 
 ## Section 170: gifts to charity
 
@@ -275,6 +287,15 @@ Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-2
 
 - **Followed:** the statute, more than $500 for one property with its similar items. **Not followed:** the header of Form 8283, more than $500 for all property. The engine files the form in both cases, which passes under both.
 - **Dollars:** none on Schedule A.
+
+### `170-F12A-CLAIMED-VALUE`: which vehicles need Form 1098-C
+
+- **The question:** § 170(f)(12)(A) starts for a vehicle "the claimed value of which exceeds $500". The words can mean the deduction claimed or the fair market value.
+- **Followed:** the deduction claimed. [Notice 2005-44](https://www.irs.gov/pub/irs-drop/n-05-44.pdf) sorts vehicles into "Deductions in excess of $500" (section 3) and "Deductions of $500 or less" (section 4). In its Example 4 a car worth $800 is sold for $400. With only the acknowledgment of § 170(f)(8), the donor "may be allowed a deduction not to exceed $500". The [Instructions for Form 1098-C](https://www.irs.gov/pub/irs-pdf/i1098c.pdf) say that without the acknowledgment of § 170(f)(12) "the donor cannot claim a deduction of more than $500 for that vehicle".
+- **Not followed:** Pub. 526, Cars, Boats, and Airplanes: "a claimed FMV of more than $500", and "If you don't attach Form 1098-C (or other statement), you can't deduct your contribution".
+- **What the module does:** with no form it allows at most $500, not zero. A taxpayer can always claim less; the module checks the most that the law allows, as it does for a low sale price.
+- **Dollars:** a car worth $800 with a basis of $400, sold by the church for $300, and no form. Followed: $400. Not followed: $0. The engine asks for the form and gives no amount.
+- **Not in the facts:** a gift of $250 or more needs the acknowledgment of § 170(f)(8). Neither the module nor the engine asks for it.
 
 ## Section 36B: the premium tax credit
 
