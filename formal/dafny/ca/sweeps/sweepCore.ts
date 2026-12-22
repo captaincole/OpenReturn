@@ -1,19 +1,19 @@
 /*
  * California FTB Live Sweep across TY 2025 OpenReturn Scenarios
  *
- * Sweeps 10 live California R&TC / FTB Dafny checkers compiled into
+ * Sweeps 8 live California R&TC / FTB Dafny checkers compiled into
  * `generated/CaChecker.js` against OpenReturn's live TS engine outputs,
- * plus 10 injected-bug negative tests (one per swept checker):
+ * plus 8 injected-bug negative tests (one per swept checker):
  *   1. CA_RTC_17043_MentalHealthTax     -> form-540
- *   2. CA_RTC_17041_TaxBrackets         -> form-540 (TI > $100k rate schedule)
- *   3. CA_RTC_17054_ExemptionCredits    -> form-540
- *   4. CA_RTC_17073_5_StandardDeduction -> form-540
- *   5. CA_RTC_17041_NR_NonresidentRatio -> form-540nr + schedule-ca-540nr
- *   6. CA_RTC_17062_AMT                 -> schedule-p
- *   7. CA_RTC_18001_OtherStateTaxCredit -> schedule-s
- *   8. CA_RTC_17551_ExcessBusinessLoss  -> form-3461 + schedule-ca
- *   9. CA_RTC_17201_InvestmentInterest  -> form-3526 + schedule-ca
- *  10. CA_RTC_17063_PriorYearAmtCredit  -> form-3510 + schedule-p
+ *   2. CA_RTC_17054_ExemptionCredits    -> form-540
+ *   3. CA_RTC_17073_5_StandardDeduction -> form-540
+ *   4. CA_RTC_17062_AMT                 -> schedule-p
+ *   5. CA_RTC_18001_OtherStateTaxCredit -> schedule-s
+ *   6. CA_RTC_17551_ExcessBusinessLoss  -> form-3461 + schedule-ca
+ *   7. CA_RTC_17201_InvestmentInterest  -> form-3526 + schedule-ca
+ *   8. CA_RTC_17063_PriorYearAmtCredit  -> form-3510 + schedule-p
+ *
+ * sweep17041.ts and sweep17041nr.ts check CA_RTC_17041_TaxBrackets and CA_RTC_17041_NR_NonresidentRatio.
  *
  * Assurance & Provenance Rules:
  *   - Every engine form field read is validated against `engine/src/catalogFieldIds.ts`
@@ -67,10 +67,8 @@ const D: Record<string, any> = vm.runInNewContext(
   `${bundleCode}\n;({
     _dafny, BigNumber, TaxCore, CaChecker,
     CA__RTC__17043__MentalHealthTax,
-    CA__RTC__17041__TaxBrackets,
     CA__RTC__17054__ExemptionCredits,
     CA__RTC__17073__5__StandardDeduction,
-    CA__RTC__17041__NR__NonresidentRatio,
     CA__RTC__17062__AMT,
     CA__RTC__18001__OtherStateTaxCredit,
     CA__RTC__17551__ExcessBusinessLoss,
@@ -275,10 +273,8 @@ interface Stat {
 
 const stats: Record<string, Stat> = {
   CA_RTC_17043_MentalHealthTax:     { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  CA_RTC_17041_TaxBrackets:         { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   CA_RTC_17054_ExemptionCredits:    { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   CA_RTC_17073_5_StandardDeduction: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  CA_RTC_17041_NR_NonresidentRatio: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   CA_RTC_17062_AMT:                 { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   CA_RTC_18001_OtherStateTaxCredit: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   CA_RTC_17551_ExcessBusinessLoss:  { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
@@ -323,11 +319,6 @@ function runCheck(id: string, scenario: string, fn: () => any) {
     tracker.recordFail(`${id} on ${scenario}: RUNTIME_EXCEPTION ${String(e?.message || e)}`);
   }
 }
-
-// 2025 California FTB Indexed Bracket Tables (Schedule X & Schedule Z, starting at 0)
-const CA_SINGLE_THRESHOLDS = toSeq([0, 11079, 26264, 41452, 57542, 72724, 371479, 445771, 742953].map(bn));
-const CA_HOH_THRESHOLDS = toSeq([0, 22173, 52530, 67716, 83805, 98990, 505208, 606251, 1010417].map(bn));
-const CA_RATES_BPS = toSeq([100, 200, 400, 600, 800, 930, 1030, 1130, 1230].map(bn));
 
 function ca17077Threshold(statusStr: string): number {
   if (statusStr === "married_filing_jointly" || statusStr === "qualifying_surviving_spouse") return 504411;
@@ -401,8 +392,6 @@ async function main() {
       const l18 = dollars(f540, "form-540.line.18_deductions");
       const l19 = dollars(f540, "form-540.line.19_taxable_income");
       const l31 = dollars(f540, "form-540.line.31_tax_amount");
-      const l31UsesTable = flag(f540, "form-540.line.31_tax_from_tax_table");
-      const l31UsesSchedule = flag(f540, "form-540.line.31_tax_from_rate_schedule");
       const l32 = dollars(f540, "form-540.line.32_exemption_credits");
       const l33 = dollars(f540, "form-540.line.33_tax_after_exemption_credits");
       const l34 = dollars(f540, "form-540.line.34_tax_amount");
@@ -425,33 +414,6 @@ async function main() {
         });
       } else {
         stats.CA_RTC_17043_MentalHealthTax.skipped += 1;
-      }
-
-      // 2. CA R&TC § 17041 Tax Brackets (TI > $100,000 using Tax Rate Schedule; <= $100k guarded in-module by § 17048(a))
-      const uses3800 = flag(f540, "form-540.line.31_tax_from_ftb_3800");
-      const uses3803 = flag(f540, "form-540.line.31_tax_from_ftb_3803");
-      if (l19 > 100000 && !uses3800 && !uses3803) {
-        runCheck("CA_RTC_17041_TaxBrackets", sName, () => {
-          const M = D.CA__RTC__17041__TaxBrackets;
-          const pol = M.Policy.create_Policy(
-            M.IndexingRule.create_UseFtbIndexedBrackets(),
-            M.TableMethodRule.create_UseExactRateSchedule(),
-            M.SurchargeMode.create_ApplySurchargeOnly2009To2010(),
-            M.MfjRoundingMode.create_TaxOnDoubledThresholds(),
-          );
-          // 19-arg Facts (unused capitalGains & qualifiedDividends removed)
-          const facts = M.Facts.create_Facts(
-            bn(2025), caStatus, bn(l13), bn(l17), bn(l18),
-            CA_SINGLE_THRESHOLDS, CA_RATES_BPS, CA_HOH_THRESHOLDS, CA_RATES_BPS,
-            bn(0), false, bn(30), false, bn(0), bn(0), bn(0), bn(0), bn(l32), bn(l34),
-          );
-          const snap = M.ReturnSnapshot.create_ReturnSnapshot(
-            bn(l19), l31UsesTable, l31UsesSchedule, bn(l31), bn(l31), l13 > 252203, bn(l33), bn(l35),
-          );
-          return M.__default.Check__CA__RTC__17041(facts, pol, snap);
-        });
-      } else {
-        stats.CA_RTC_17041_TaxBrackets.skipped += 1;
       }
 
       // 3. CA R&TC § 17054 Exemption Credits & AGI Phaseout (12 printed Form 540 fields; zero ComputeExpectedSnapshot)
@@ -500,91 +462,6 @@ async function main() {
         });
       } else {
         stats.CA_RTC_17073_5_StandardDeduction.skipped += 1;
-      }
-    }
-
-    // 5. CA R&TC § 17041(b)/(i) Form 540NR Nonresident Ratio (real Schedule CA (540NR) Part IV L3/L4 & Form 540NR L54)
-    const f540nr = fieldsOf(forms, "form-540nr");
-    if (f540nr && forms.get("form-540nr")?.mustFile?.value === true) {
-      const scaNr = fieldsOf(forms, "schedule-ca-540nr");
-      const l13 = dollars(f540nr, "form-540nr.1.line.13_federal_agi");
-      const l14 = dollars(f540nr, "form-540nr.1.line.14_ca_adjustments_subtractions");
-      const l15 = dollars(f540nr, "form-540nr.1.line.15_agi_before_additions");
-      const l16 = dollars(f540nr, "form-540nr.1.line.16_ca_adjustments_additions");
-      const l17 = dollars(f540nr, "form-540nr.1.line.17_agi_all_sources");
-      const l18 = dollars(f540nr, "form-540nr.1.line.18_deductions");
-      const l19 = dollars(f540nr, "form-540nr.1.line.19_total_taxable_income");
-      const l31 = dollars(f540nr, "form-540nr.1.line.31_tax_amount");
-      const l32 = dollars(f540nr, "form-540nr.1.line.32_ca_agi");
-      const l35 = dollars(f540nr, "form-540nr.1.line.35_ca_taxable_income");
-      const l36w = dollars(f540nr, "form-540nr.1.line.36_ca_tax_rate_whole_digit");
-      const l36d = dollars(f540nr, "form-540nr.1.line.36_ca_tax_rate_decimal_digits");
-      const l36bps = l36w * 10000 + l36d;
-      const l37 = dollars(f540nr, "form-540nr.1.line.37_ca_tax_before_exemption_credits");
-      const l38w = dollars(f540nr, "form-540nr.1.line.38_exemption_credit_percentage_whole_digit");
-      const l38d = dollars(f540nr, "form-540nr.1.line.38_exemption_credit_percentage_decimal_digits");
-      const l38bps = l38w * 10000 + l38d;
-      const l39 = dollars(f540nr, "form-540nr.1.line.39_ca_prorated_exemption_credits");
-      const l40 = dollars(f540nr, "form-540nr.1.line.40_ca_regular_tax_before_credits");
-      const l41 = dollars(f540nr, "form-540nr.1.line.41_tax_amount");
-      const l42 = dollars(f540nr, "form-540nr.1.line.42_tax_before_special_credits");
-      const l11 = dollars(f540nr, "form-540nr.1.line.11_total_exemption_amount");
-      const l10c = dollars(f540nr, "form-540nr.0.line.10_dependent_exemption_count");
-      const l10a = dollars(f540nr, "form-540nr.0.line.10_dependent_exemption_amount");
-      const l51 = dollars(f540nr, "form-540nr.1.line.51_joint_custody_hoh_credit");
-      const l54Printed =
-        hasField(f540nr, "form-540nr.1.line.54_credit_percentage_whole_digit") ||
-        hasField(f540nr, "form-540nr.1.line.54_credit_percentage_decimal_digits");
-      const l54w = dollars(f540nr, "form-540nr.1.line.54_credit_percentage_whole_digit");
-      const l54d = dollars(f540nr, "form-540nr.1.line.54_credit_percentage_decimal_digits");
-      // Form 540NR line 54 prints when lines 50-53 carry special credits; when blank, line 54 copies engine line 38.
-      const l54bps = l54Printed ? l54w * 10000 + l54d : l38bps;
-      const l55 = dollars(f540nr, "form-540nr.1.line.55_credit_amount");
-      const l62 = dollars(f540nr, "form-540nr.2.line.62_total_credits");
-      const l63 = dollars(f540nr, "form-540nr.2.line.63_tax_after_credits");
-      const l71 = dollars(f540nr, "form-540nr.2.line.71_alternative_minimum_tax");
-      const l72 = dollars(f540nr, "form-540nr.2.line.72_behavioral_health_services_tax");
-      const l73 = dollars(f540nr, "form-540nr.2.line.73_other_taxes_credit_recapture");
-      const l74 = dollars(f540nr, "form-540nr.2.line.74_total_tax");
-      const usesTable = flag(f540nr, "form-540nr.1.line.31_tax_from_tax_table");
-
-      // Schedule CA (540NR) Part IV lines 3 & 4 read directly from engine outputs
-      const pt4L3w = dollars(scaNr, "schedule-ca-540nr.4.part4.3_deduction_percentage_whole_digit");
-      const pt4L3d = dollars(scaNr, "schedule-ca-540nr.4.part4.3_deduction_percentage_decimal_digits");
-      const pt4L3bps = pt4L3w * 10000 + pt4L3d;
-      const pt4L4 = dollars(scaNr, "schedule-ca-540nr.4.part4.4_california_deductions_prorated");
-
-      if (!usesTable && l13 <= ca17077Threshold(statusStr) && l14 >= 0 && l16 >= 0 && l62 === 0 && l71 === 0 && l73 === 0) {
-        runCheck("CA_RTC_17041_NR_NonresidentRatio", sName, () => {
-          const M = D.CA__RTC__17041__NR__NonresidentRatio;
-          const caStd =
-            statusStr === "married_filing_jointly" ||
-            statusStr === "head_of_household" ||
-            statusStr === "qualifying_surviving_spouse"
-              ? 11412
-              : 5706;
-          const caItemized = l18 > caStd ? l18 : 0;
-          const facts = M.Facts.create_Facts(
-            status, bn(l13), bn(l14), bn(l16), bn(l32), bn(caItemized),
-            false, bn(0), bn(0), bn(l11), bn(l10c), bn(l10a),
-            bn(0), bn(0), bn(l41), bn(0), bn(0), bn(0), false, false, false,
-          );
-          const pol = M.Policy.create_Policy(
-            M.TaxRatePrecision.create_FourDecimalRate(),
-            M.DeductionPctMode.create_FourDecimalCapped(),
-            M.CreditPctCapMode.create_CappedAtOne(),
-            M.CreditPctPrecision.create_CreditFourDecimal(),
-          );
-          const snap = M.ReturnSnapshot.create_ReturnSnapshot(
-            bn(l15), bn(l17), bn(l18), bn(l19), bn(l31), bn(l32),
-            bn(pt4L3bps), bn(pt4L4),
-            bn(l35), bn(l36bps), bn(l37), bn(l38bps), bn(l39), bn(l40), bn(l42),
-            bn(l51), bn(l54bps), bn(l55), bn(l72), bn(l63), bn(l74),
-          );
-          return M.__default.Check__CA__RTC__17041__NR(facts, pol, snap);
-        });
-      } else {
-        stats.CA_RTC_17041_NR_NonresidentRatio.skipped += 1;
       }
     }
 
@@ -897,7 +774,7 @@ async function main() {
   }
   console.log("-----------------------------------------------------------------------------");
   console.log(
-    `TOTAL (10 CALIFORNIA CHECKERS)      ${String(totChecked).padStart(7)}  ${String(totPassed).padStart(7)}  ${String(totFailed).padStart(6)}         ${(totUs / 1000).toFixed(2).padStart(8)}`,
+    `TOTAL (8 CALIFORNIA CHECKERS)       ${String(totChecked).padStart(7)}  ${String(totPassed).padStart(7)}  ${String(totFailed).padStart(6)}         ${(totUs / 1000).toFixed(2).padStart(8)}`,
   );
   console.log(`\nWall time: ${Math.round(totalMs)} ms | Dafny JS checker total: ${(totUs / 1000).toFixed(2)} ms`);
 
@@ -912,10 +789,10 @@ async function main() {
       if (item.vs.length > 4) console.log(`    ... (+${item.vs.length - 4} more clauses)`);
     }
   }
-  if (totFailed === 0) console.log("\nZERO VIOLATIONS across all 10 California FTB checkers!");
+  if (totFailed === 0) console.log("\nZERO VIOLATIONS across all 8 California FTB checkers!");
 
   // ---------------------------------------------------------------------------
-  // 11 Injected-Bug Negative Tests (all 10 swept CA checkers + § 17048(a) scope guard)
+  // 8 Injected-Bug Negative Tests (one per swept checker)
   // ---------------------------------------------------------------------------
   const checkNeg = (name: string, fn: () => any) => {
     const vs = parseVs(fn());
@@ -927,40 +804,6 @@ async function main() {
     const f = M.Facts.create_Facts(bn(2025), D.TaxCore.FilingStatus.create_MFJ(), bn(1500000), bn(120000), bn(0), bn(0), bn(0));
     const bad = M.ReturnSnapshot.create_ReturnSnapshot(bn(120000), bn(0), bn(120000));
     return M.__default.Check__CA17043__Default(f, bad);
-  });
-
-  checkNeg("CA_17041 off-by-$1 tax (19-arg Facts)", () => {
-    const M = D.CA__RTC__17041__TaxBrackets;
-    const pol = M.Policy.create_Policy(
-      M.IndexingRule.create_UseFtbIndexedBrackets(),
-      M.TableMethodRule.create_UseExactRateSchedule(),
-      M.SurchargeMode.create_ApplySurchargeOnly2009To2010(),
-      M.MfjRoundingMode.create_TaxOnDoubledThresholds(),
-    );
-    const f = M.Facts.create_Facts(
-      bn(2025), D.TaxCore.FilingStatus.create_Single(), bn(205706), bn(205706), bn(5706),
-      CA_SINGLE_THRESHOLDS, CA_RATES_BPS, CA_HOH_THRESHOLDS, CA_RATES_BPS,
-      bn(0), false, bn(30), false, bn(0), bn(0), bn(0), bn(0), bn(153), bn(0),
-    );
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(bn(200000), false, true, bn(9999), bn(9999), false, bn(9846), bn(9846));
-    return M.__default.Check__CA__RTC__17041(f, pol, bad);
-  });
-
-  checkNeg("CA_17041 in-module R&TC § 17048(a) <= $100k Tax Table scope guard", () => {
-    const M = D.CA__RTC__17041__TaxBrackets;
-    const pol = M.Policy.create_Policy(
-      M.IndexingRule.create_UseFtbIndexedBrackets(),
-      M.TableMethodRule.create_UseExactRateSchedule(),
-      M.SurchargeMode.create_ApplySurchargeOnly2009To2010(),
-      M.MfjRoundingMode.create_TaxOnDoubledThresholds(),
-    );
-    const f = M.Facts.create_Facts(
-      bn(2025), D.TaxCore.FilingStatus.create_Single(), bn(55706), bn(55706), bn(5706),
-      CA_SINGLE_THRESHOLDS, CA_RATES_BPS, CA_HOH_THRESHOLDS, CA_RATES_BPS,
-      bn(0), false, bn(30), false, bn(0), bn(0), bn(0), bn(0), bn(153), bn(0),
-    );
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(bn(50000), true, false, bn(1500), bn(1500), false, bn(1347), bn(1347));
-    return M.__default.Check__CA__RTC__17041(f, pol, bad);
   });
 
   checkNeg("CA_17073_5 illegal senior std ded add-on", () => {
@@ -984,29 +827,6 @@ async function main() {
       false, bn(1), bn(153), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(153), bn(153), bn(29847),
     );
     return M.__default.Check__CA__RTC__17054(f, bad);
-  });
-
-  checkNeg("CA_17041_NR unprorated nonresident deduction bug", () => {
-    const M = D.CA__RTC__17041__NR__NonresidentRatio;
-    const pol = M.Policy.create_Policy(
-      M.TaxRatePrecision.create_FourDecimalRate(),
-      M.DeductionPctMode.create_FourDecimalCapped(),
-      M.CreditPctCapMode.create_CappedAtOne(),
-      M.CreditPctPrecision.create_CreditFourDecimal(),
-    );
-    const f = M.Facts.create_Facts(
-      D.TaxCore.FilingStatus.create_Single(), bn(200000), bn(0), bn(0), bn(100000), bn(0),
-      false, bn(0), bn(0), bn(153), bn(0), bn(0),
-      bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), false, false, false,
-    );
-    // Bug: claims full $5,706 deduction instead of 50% ($2,853)
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(
-      bn(200000), bn(200000), bn(5706), bn(194294), bn(14734), bn(100000),
-      bn(5000), bn(5706),
-      bn(94294), bn(758), bn(7147), bn(4853), bn(74), bn(7073), bn(7073),
-      bn(0), bn(4853), bn(0), bn(0), bn(7073), bn(7073),
-    );
-    return M.__default.Check__CA__RTC__17041__NR(f, pol, bad);
   });
 
   checkNeg("CA_17062 wrong AMT rate (20-arg printed snapshot, zero ExpectedReturn)", () => {
