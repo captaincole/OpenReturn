@@ -89,7 +89,12 @@
     "s1.83-3",
     "s1.83-7",
     "s1.1411-4",
-    "s1.1411-5"
+    "s1.1411-5",
+    "s1.199a-1",
+    "s1.199a-2",
+    "s1.199a-3",
+    "s1.199a-4",
+    "s1.199a-7"
   ],
   "corpusSections": [
     "irs-1040-inst-2025::sec::health-coverage-reporting",
@@ -625,7 +630,19 @@
     "irs-8995a-face-2025::sec::face-part-iii::b01",
     "irs-8995a-face-2025::sec::face-part-iv::b01",
     "irs-8995a-face-2025::sec::face-part-iv::b02",
+    "irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b19",
+    "irs-8995a-inst-2025::sec::line-14::b01",
+    "irs-8995a-inst-2025::sec::line-15::b01",
+    "irs-8995a-inst-2025::sec::line-2::b01",
+    "irs-8995a-inst-2025::sec::line-34::b01",
+    "irs-8995a-inst-2025::sec::schedule-c-form-8995-a-loss-netting-and::b01",
+    "irs-8995a-inst-2025::sec::specific-instructions::b01",
     "irs-8995a-scha-face-2025::sec::face-part-i::b01",
-    "irs-8995a-scha-face-2025::sec::face-part-i::b02"
+    "irs-8995a-scha-face-2025::sec::face-part-i::b02",
+    "irs-8995a-scha-face-2025::sec::face-part-ii::b01",
+    "irs-8995a-schb-face-2025::sec::face-page-1::b02",
+    "irs-8995a-schc-face-2025::sec::face-page-1::b01",
+    "irs-8995a-schc-face-2025::sec::face-page-1::b02",
+    "irs-8995a-schd-face-2025::sec::face-page-1::b01"
   ]
 }

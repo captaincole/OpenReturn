@@ -1,16 +1,21 @@
 /*
- * Clause-Atomic Dafny 4.11 Statute-Up Return Checker
- * Statute: IRC § 199A — Qualified Business Income Deduction (Tax Year 2025)
- * Forms:   Form 8995 (Simplified) & Form 8995-A (Single-Business W-2/UBIA + Sch A SSTB)
+ * IRC § 199A: the deduction for qualified business income (QBI), for tax year 2025.
+ * Forms 8995 and 8995-A, with Schedules A, B, C and D of Form 8995-A.
  *
- * Blind translation from packet: formal/dafny/packets/IRC_199A_QBI.md
- * Exact integer arithmetic via TaxCore (no floating-point `real`).
+ * The module takes every trade or business of the taxpayer. It figures, in the order of
+ * 26 CFR § 1.199A-1(d)(2):
+ *   1. the QBI of each business (§ 199A(c)),
+ *   2. the part of a specified service business that counts (§ 199A(d)(3)),
+ *   3. the businesses the taxpayer aggregates (26 CFR § 1.199A-4),
+ *   4. the losses and the carryforward, set against the businesses with income (§ 199A(c)(2)),
+ *   5. the wage and property limit of each business, and its phase-in (§ 199A(b)(2) and (3)),
+ *   6. the reduction of a cooperative's patron (§ 199A(b)(7)),
+ *   7. REIT dividends and partnership income, the limit of subsection (a), and the deduction a
+ *      cooperative passes through (§ 199A(g)(2)).
  *
- * NOTE ON PACKET TEXT CONFLICT (2025 Phase-In Range):
- *   Part 1 (`usc-26-2025::sec::s199a::b-3-B-i`, `b-3-B-ii`, `d-3-A`, `d-3-B`) prints
- *   a phase-in range of $75,000 ($150,000 MFJ), whereas Part 2 (2025 Form 8995-A Part III
- *   line 23 & Schedule A header/line 8) prints $50,000 ($100,000 MFJ) for TY 2025.
- *   This TY 2025 checker uses the 2025 IRS Form face values ($50,000 / $100,000).
+ * Rounding: each step is a line of the form, in whole dollars. The two percentages (the phase-in
+ * and the applicable percentage) stay exact fractions. The form's five decimal places hold them
+ * exactly, because the ranges are $50,000 and $100,000.
  */
 
 include "../shared/TaxCore.dfy"
@@ -21,662 +26,1172 @@ module IRC_199A_QBI {
   import IrsSourceIds
 
   // ---------------------------------------------------------------------------
-  // Typed Input Facts & Completed Return Snapshot
+  // Numbers, each as its own block prints it (checked by checkNumbers.mjs)
   // ---------------------------------------------------------------------------
+
+  // Subsections (a) and (b): the rates.
+  const INCOME_RATE_a2 := StatuteNumber(20, "an amount equal to 20 percent of the excess", IrsSourceIds.USC_s199a__a)
+  const REIT_PTP_RATE_b1B := StatuteNumber(20, "20 percent of the aggregate amount of the qualified REIT dividends", IrsSourceIds.USC_s199a__b_1)
+  const QBI_RATE_b2A := StatuteNumber(20, "20 percent of the taxpayer’s qualified business income", IrsSourceIds.USC_s199a__b_2)
+  const WAGE_RATE_b2Bi := StatuteNumber(50, "50 percent of the W–2 wages", IrsSourceIds.USC_s199a__b_2)
+  const WAGE_RATE_b2Bii := StatuteNumber(25, "the sum of 25 percent of the W–2 wages", IrsSourceIds.USC_s199a__b_2)
+  // § 199A(b)(2)(B)(ii) prints "2.5 percent". A whole number cannot hold it, so the rate is the
+  // fraction that the regulation prints for "two and one-half percent".
+  const UBIA_RATE_TOP := StatuteNumber(250000, "Two and one-half percent of the $10,000,000 UBIA of qualified property is $250,000", IrsSourceIds.CFR_s1_199a_1__d_4_ii)
+  const UBIA_RATE_BOTTOM := StatuteNumber(10000000, "Two and one-half percent of the $10,000,000 UBIA of qualified property is $250,000", IrsSourceIds.CFR_s1_199a_1__d_4_ii)
+  const PATRON_QBI_RATE_b7A := StatuteNumber(9, "9 percent of so much of the qualified business income", IrsSourceIds.USC_s199a__b_7)
+  const PATRON_WAGE_RATE_b7B := StatuteNumber(50, "50 percent of so much of the W–2 wages", IrsSourceIds.USC_s199a__b_7)
+
+  // Subsection (e)(2): the threshold amount.
+  const THRESHOLD_e2A := StatuteNumber(157500, "means $157,500", IrsSourceIds.USC_s199a__e_2)
+  const JOINT_THRESHOLD_e2A := StatuteNumber(200, "200 percent of such amount in the case of a joint return", IrsSourceIds.USC_s199a__e_2)
+  const LAST_YEAR_BEFORE_e2B := StatuteNumber(2018, "beginning after 2018", IrsSourceIds.USC_s199a__e_2)
+  const THRESHOLD_2025 := StatuteNumber(197300, "is above $197,300", IrsSourceIds.CORPUS_irs_8995a_face_2025__face_header__b01)
+  const JOINT_THRESHOLD_2025 := StatuteNumber(394600, "($394,600 if married filing jointly)", IrsSourceIds.CORPUS_irs_8995a_face_2025__face_header__b01)
+
+  // Subsections (b)(3)(B) and (d)(3): the range above the threshold. The library's statute prints
+  // the amounts of the 2025 Act. The regulation prints the amounts they replaced.
+  const RANGE_FIRST_ENACTED := StatuteNumber(50000, "the threshold amount plus $50,000", IrsSourceIds.CFR_s1_199a_1__b_4)
+  const JOINT_RANGE_FIRST_ENACTED := StatuteNumber(100000, "(or $100,000 in the case of a joint return)", IrsSourceIds.CFR_s1_199a_1__b_4)
+  const RANGE_b3B := StatuteNumber(75000, "the threshold amount plus $75,000", IrsSourceIds.USC_s199a__b_3_B_i)
+  const JOINT_RANGE_b3B := StatuteNumber(150000, "($150,000 in the case of a joint return)", IrsSourceIds.USC_s199a__b_3_B_i)
+  const RANGE_d3A := StatuteNumber(75000, "the threshold amount plus $75,000", IrsSourceIds.USC_s199a__d_3_A)
+  const JOINT_RANGE_d3A := StatuteNumber(150000, "($150,000 in the case of a joint return)", IrsSourceIds.USC_s199a__d_3_A)
+  // The same section of the Act wrote the wider range and subsection (i), and one effective date
+  // covers both. Subsection (i) counts inflation from this year.
+  const LAST_YEAR_BEFORE_2025_ACT := StatuteNumber(2025, "by substituting “calendar year 2025” for", IrsSourceIds.USC_s199a__i_3)
+
+  // Amounts that only the theorems at the end use: the regulations' own examples.
+  const EX5_TAXABLE_INCOME := StatuteNumber(375000, "taxable income for 2018 is $375,000", IrsSourceIds.CFR_s1_199a_1__d_4_v)
+  const EX5_QBI := StatuteNumber(300000, "B's share of the M's QBI is $300,000", IrsSourceIds.CFR_s1_199a_1__d_4_v)
+  const EX5_WAGES := StatuteNumber(40000, "W-2 wages from M in 2018 is $40,000", IrsSourceIds.CFR_s1_199a_1__d_4_v)
+  const EX5_DEDUCTION := StatuteNumber(36000, "section 199A deduction is $36,000 for 2018", IrsSourceIds.CFR_s1_199a_1__d_4_v_p054)
+  const EX6_QBI := StatuteNumber(120000, "40% =) $120,000", IrsSourceIds.CFR_s1_199a_1__d_4_vi_A)
+  const EX6_WAGES := StatuteNumber(16000, "40% =) $16,000", IrsSourceIds.CFR_s1_199a_1__d_4_vi_A)
+  const EX6_DEDUCTION := StatuteNumber(14400, "section 199A deduction is $14,400 for 2018", IrsSourceIds.CFR_s1_199a_1__d_4_vi_C)
+  const EX7_INCOME := StatuteNumber(1000000, "QBI ($1,000,000 × 20 percent = $200,000)", IrsSourceIds.CFR_s1_199a_1__d_4_vii_B)
+  const EX7_WAGES := StatuteNumber(500000, "Business X generates $1 million of QBI and pays $500,000 of W-2 wages", IrsSourceIds.CFR_s1_199a_1__d_4_vii_A)
+  const EX7_SMALL_INCOME := StatuteNumber(2000, "Business Z generates $2,000 of QBI", IrsSourceIds.CFR_s1_199a_1__d_4_vii_A)
+  const EX7_TAXABLE_INCOME := StatuteNumber(2722000, "taxable income is $2,722,000", IrsSourceIds.CFR_s1_199a_1__d_4_vii_A)
+  const EX7_DEDUCTION := StatuteNumber(200400, "section 199A deduction for 2018 is $200,400", IrsSourceIds.CFR_s1_199a_1__d_4_vii_C)
+  const EX8_DEDUCTION := StatuteNumber(400400, "section 199A deduction for 2018 is $400,400", IrsSourceIds.CFR_s1_199a_1__d_4_viii)
+  const EX9_LOSS := StatuteNumber(600000, "a loss that results in ($600,000) of negative QBI", IrsSourceIds.CFR_s1_199a_1__d_4_ix_A)
+  const EX9_TAXABLE_INCOME := StatuteNumber(2120000, "taxable income is $2,120,000", IrsSourceIds.CFR_s1_199a_1__d_4_ix_A)
+  const EX9_ADJUSTED := StatuteNumber(700000, "adjusted QBI for each of Business X and Business Y is $700,000", IrsSourceIds.CFR_s1_199a_1__d_4_ix_A)
+  const EX9_DEDUCTION := StatuteNumber(140000, "section 199A deduction for 2018 is $140,000", IrsSourceIds.CFR_s1_199a_1__d_4_ix_C)
+  const EX10_DEDUCTION := StatuteNumber(280000, "section 199A deduction for 2018 is $280,000", IrsSourceIds.CFR_s1_199a_1__d_4_x)
+  const EX11_LOSS := StatuteNumber(2150000, "a loss that results in ($2,150,000) of negative QBI", IrsSourceIds.CFR_s1_199a_1__d_4_xi_A)
+  const EX11_CARRYFORWARD := StatuteNumber(150000, "the negative combined QBI of ($150,000) carries forward", IrsSourceIds.CFR_s1_199a_1__d_4_xi_A)
+  const PATRON_EX1_TAXABLE_INCOME := StatuteNumber(75000, "taxable income of $75,000 for 2021", IrsSourceIds.CFR_s1_199a_7__g_1_ii)
+  const PATRON_EX1_QBI := StatuteNumber(50000, "grain trade or business for 2021 is $50,000", IrsSourceIds.CFR_s1_199a_7__g_1_ii)
+  const PATRON_EX1_ALLOCABLE_QBI := StatuteNumber(10000, "received from C during 2021 is $10,000", IrsSourceIds.CFR_s1_199a_7__g_1_iii)
+  const PATRON_EX1_ALLOCABLE_WAGES := StatuteNumber(25000, "(including $25,000 of W-2 wages)", IrsSourceIds.CFR_s1_199a_7__g_1_iii)
+  const PATRON_EX1_COMBINED := StatuteNumber(9100, "the combined QBI amount is also $9,100", IrsSourceIds.CFR_s1_199a_7__g_1_iv)
+  const PATRON_EX1_PASSED_THROUGH := StatuteNumber(1000, "P's deduction passed through from C of $1,000", IrsSourceIds.CFR_s1_199a_7__g_1_v)
+  const PATRON_EX1_DEDUCTION := StatuteNumber(10100, "deduction under section 199A for 2021 is $10,100", IrsSourceIds.CFR_s1_199a_7__g_1_v)
+
+  // ---------------------------------------------------------------------------
+  // Conflicts between the texts. The code selects each rule from `.chosen`.
+  // ---------------------------------------------------------------------------
+
+  // The library prints § 199A(b)(3)(B) and (d)(3) as Pub. L. 119-21, § 70105(a) amended them. Its
+  // § 70105(c): "The amendments made by this section shall apply to taxable years beginning after
+  // December 31, 2025."
+  datatype RangeAmendment = WiderRangeAfter2025 | WiderRangeInEveryYear
+  const ACTIVE_RANGE_RULE: RuleChoice<RangeAmendment> := RuleChoice(
+    id             := "199A-EFFDATE-2026-RANGE",
+    chosen         := WiderRangeAfter2025,
+    rejected       := WiderRangeInEveryYear,
+    chosenSource   := "Pub. L. 119-21, § 70105(c); 26 CFR § 1.199A-1(b)(4)",
+    rejectedSource := IrsSourceIds.USC_s199a__b_3_B_i,
+    reason         := "The library's statute already prints the range of $75,000 ($150,000 on a joint return). The Act applies it to taxable years beginning after December 31, 2025, so 2025 keeps $50,000 ($100,000), as the regulation and the 2025 Form 8995-A print."
+  )
+
+  // What a business with a loss does to the others.
+  datatype LossNetting = LossOffsetsOtherBusinesses | EachBusinessAlone
+  const ACTIVE_LOSS_NETTING_RULE: RuleChoice<LossNetting> := RuleChoice(
+    id             := "199A-LOSS-NETTING",
+    chosen         := LossOffsetsOtherBusinesses,
+    rejected       := EachBusinessAlone,
+    chosenSource   := "26 CFR § 1.199A-1(d)(2)(iii)(A)",
+    rejectedSource := IrsSourceIds.USC_s199a__b_1,
+    reason         := "§ 199A(b)(1)(A) adds the amount of each business, and a loss has a negative amount, taken after the wage limit. The regulation sets the losses against the QBI of the businesses with income, in proportion, before the wage limit. T.D. 9847 says that the statute does not address the order and gives the reason for this one."
+  )
+
+  // What a net loss from publicly traded partnerships does.
+  datatype NegativeReitPtp = ZeroAndCarriedForward | ReducesTheCombinedAmount
+  const ACTIVE_NEGATIVE_REIT_PTP_RULE: RuleChoice<NegativeReitPtp> := RuleChoice(
+    id             := "199A-NEGATIVE-REIT-PTP",
+    chosen         := ZeroAndCarriedForward,
+    rejected       := ReducesTheCombinedAmount,
+    chosenSource   := "26 CFR § 1.199A-1(d)(3)(iii)",
+    rejectedSource := IrsSourceIds.USC_s199a__b_1,
+    reason         := "§ 199A(b)(1)(B) adds 20 percent of the aggregate amount, which can be below zero, and the statute has no carryover for it. The regulation makes the component zero for the year and carries the loss to later REIT dividends and partnership income."
+  )
+
+  // Whether gains and dividends elected as investment income leave the net capital gain.
+  datatype ElectedGain = ElectedGainStillCounts | ElectedGainLeaves
+  const ACTIVE_NET_CAPITAL_GAIN_RULE: RuleChoice<ElectedGain> := RuleChoice(
+    id             := "199A-NET-CAPITAL-GAIN-ELECTION",
+    chosen         := ElectedGainStillCounts,
+    rejected       := ElectedGainLeaves,
+    chosenSource   := "26 CFR § 1.199A-1(b)(3)",
+    rejectedSource := IrsSourceIds.USC_s199a__a,
+    reason         := "§ 199A(a)(2)(B) takes the net capital gain as defined in § 1(h). § 1(h)(2) and (11)(D)(i) take out the amounts elected as investment income under § 163(d)(4)(B). The regulation defines the term as § 1222(11) gain plus qualified dividend income, and T.D. 9847 says that the elected amounts are still net capital gain for § 199A."
+  )
+
+  // Whether the reduction of a patron can make the amount of a business negative.
+  datatype PatronFloor = ReductionInFull | NotBelowZero
+  const ACTIVE_PATRON_FLOOR_RULE: RuleChoice<PatronFloor> := RuleChoice(
+    id             := "199A-B7-PATRON-FLOOR",
+    chosen         := ReductionInFull,
+    rejected       := NotBelowZero,
+    chosenSource   := IrsSourceIds.USC_s199a__b_7,
+    rejectedSource := IrsSourceIds.CORPUS_irs_8995a_inst_2025__line_15__b01,
+    reason         := "§ 199A(b)(7) reduces the amount of the business and does not say \"not below zero\", as (d)(3)(B) does. Line 15 of Form 8995-A stops at zero. The two differ only when the losses of other businesses leave little QBI. No regulation, ruling or commentary was found on it, so the statute stands."
+  )
+
+  function ConflictRecord_(
+    id: string, kind: string, chosenLabel: string, rejectedLabel: string,
+    chosenSource: string, rejectedSource: string, whenScope: string, reason: string
+  ): RuleConflictRecord {
+    RuleConflictRecord(id, "IRC_199A_QBI", kind, chosenLabel, rejectedLabel, chosenSource, rejectedSource, whenScope, reason)
+  }
+
+  function ConflictRecords(): seq<RuleConflictRecord> {
+    [
+      ConflictRecord_(ACTIVE_RANGE_RULE.id, "effective_date",
+        "Range of $50,000 ($100,000 joint) for 2025", "Range of $75,000 ($150,000 joint)",
+        ACTIVE_RANGE_RULE.chosenSource, ACTIVE_RANGE_RULE.rejectedSource,
+        "taxable income above the threshold, in years through 2025", ACTIVE_RANGE_RULE.reason),
+      ConflictRecord_(ACTIVE_LOSS_NETTING_RULE.id, "partial_conflict",
+        "Losses reduce the other businesses' QBI before the wage limit", "A loss is a negative amount after the wage limit",
+        ACTIVE_LOSS_NETTING_RULE.chosenSource, ACTIVE_LOSS_NETTING_RULE.rejectedSource,
+        "a loss or a carryforward, another business with income, and income above the threshold", ACTIVE_LOSS_NETTING_RULE.reason),
+      ConflictRecord_(ACTIVE_NEGATIVE_REIT_PTP_RULE.id, "partial_conflict",
+        "Component of zero, and the loss carries forward", "20% of the loss reduces the combined amount",
+        ACTIVE_NEGATIVE_REIT_PTP_RULE.chosenSource, ACTIVE_NEGATIVE_REIT_PTP_RULE.rejectedSource,
+        "partnership losses larger than REIT dividends and partnership income", ACTIVE_NEGATIVE_REIT_PTP_RULE.reason),
+      ConflictRecord_(ACTIVE_NET_CAPITAL_GAIN_RULE.id, "partial_conflict",
+        "Elected gains and dividends stay in net capital gain", "Elected gains and dividends leave net capital gain",
+        ACTIVE_NET_CAPITAL_GAIN_RULE.chosenSource, ACTIVE_NET_CAPITAL_GAIN_RULE.rejectedSource,
+        "an election on Form 4952 line 4g, and the 20% income limit decides", ACTIVE_NET_CAPITAL_GAIN_RULE.reason),
+      ConflictRecord_(ACTIVE_PATRON_FLOOR_RULE.id, "partial_conflict",
+        "The patron reduction applies in full (statute)", "Line 15 stops at zero (form)",
+        ACTIVE_PATRON_FLOOR_RULE.chosenSource, ACTIVE_PATRON_FLOOR_RULE.rejectedSource,
+        "a patron whose QBI is mostly offset by losses of other businesses", ACTIVE_PATRON_FLOOR_RULE.reason)
+    ]
+  }
+
+  // ---------------------------------------------------------------------------
+  // Facts and the completed return
+  // ---------------------------------------------------------------------------
+
+  // A share, such as the applicable percentage. The bottom is above 0.
+  datatype Share = Share(top: int, bottom: int)
+
+  // One trade or business, before any aggregation.
+  datatype TradeOrBusiness = TradeOrBusiness(
+    isSpecifiedService: bool,             // the owner's answer, or the K-1 statement (§ 199A(d)(2))
+    aggregation: int,                     // 0: not aggregated; else the number of its aggregation (Schedule B)
+    netQualifiedItems: Cents,             // the net of its qualified items: Schedule C line 31 (IRC_061_103_ScheduleB_C),
+                                          // Schedule F, Schedule E (IRC_280A_HomeOfficeRental), the ordinary part of
+                                          // Form 4797 (IRC_1231_1245_1250_BusinessSales), or the K-1 statement
+    lossIncurred: Cents,                  // for a loss: the whole loss of the business
+    lossAllowed: Cents,                   // the part that §§ 704(d), 1366(d), 465, 469 and 461(l) allow this year
+                                          // (IRC_1366_704d, IRC_465, IRC_469 and IRC_461l modules)
+    ownersSelfEmploymentDeduction: Dollars, // § 164(f) deduction of its owner (IRC_1401_SelfEmployment)
+    selfEmploymentGrossIncome: Dollars,   // its gross income, when it is on its owner's Schedule SE
+    ownersSelfEmploymentGrossIncome: Dollars, // the gross income of every business on that Schedule SE
+    healthInsuranceDeduction: Cents,      // § 162(l) deduction of its plan (IRC_062_Adjustments)
+    retirementPlanDeduction: Cents,       // § 404 deduction for its owner's own plan (a stated fact)
+    deductedTips: Cents,                  // its tips deducted under § 224 (IRC_OBBBA_Schedule1A)
+    w2WagesPaid: Dollars,                 // stated, or on the K-1 statement
+    wageExpenseCountsInQbi: bool,         // false when § 280E disallows the wages
+    ubia: Dollars,                        // stated, or on the K-1 statement (§ 199A(b)(6))
+    qbiFromQualifiedPayments: Dollars,    // patron: the QBI allocable to a cooperative's qualified payments
+    wagesForQualifiedPayments: Dollars,   // patron: the W-2 wages allocable to them
+    cooperativeDeduction: Dollars         // the § 199A(g) deduction the cooperative passed through
+  )
 
   datatype Facts = Facts(
     filingStatus: FilingStatus,
-    taxableIncomeBeforeQbi: Dollars,     // § 199A(e)(1), Form 8995 line 11 / 8995-A line 20 & 33
-    netCapitalGainPlusQualDiv: Dollars,  // § 199A(a)(2)(B), Form 8995 line 12 / 8995-A line 34
-    isSSTB: bool,                        // § 199A(d)(2), Form 8995-A line 1(b)
-    qbi: Dollars,                        // § 199A(c)(1), Form 8995 line 2 / 8995-A line 2
-    priorQbiLossCarryforward: Dollars,   // § 199A(c)(2), signed <= 0 (Form 8995 line 3)
-    w2Wages: Dollars,                    // § 199A(b)(4), Form 8995-A line 4
-    ubia: Dollars,                       // § 199A(b)(6), Form 8995-A line 7
-    reitPtpIncome: Dollars,              // § 199A(b)(1)(B), Form 8995 line 6 / 8995-A line 28
-    priorReitPtpCarryforward: Dollars    // signed <= 0 (Form 8995 line 7 / 8995-A line 29)
+    businesses: seq<TradeOrBusiness>,
+    adjustedGrossIncome: Dollars,         // Form 1040 line 11a (IRC_062_Adjustments)
+    standardOrItemizedDeduction: Dollars, // line 12e (IRC_063_StandardDeduction and the Schedule A modules)
+    additionalDeductions: Dollars,        // line 13b (IRC_OBBBA_Schedule1A)
+    netLongTermGain: Dollars,             // Schedule D line 15, or the distributions on line 7a (IRC_1211_1212)
+    netGainOfTheYear: Dollars,            // Schedule D line 16, or the same distributions
+    qualifiedDividends: Dollars,          // Form 1040 line 3a
+    gainElectedAsInvestmentIncome: Dollars, // Form 4952 line 4g, a stated choice
+    lossCarryforward: Cents,              // last year's net loss (§ 199A(c)(2)), a positive amount
+    earlierLossesAllowedNow: Cents,       // qualified losses that another section suspended in an earlier year and
+                                          // allows now, a positive amount. A specified service business fixed its
+                                          // percentage in the year of the loss (26 CFR § 1.199A-3(b)(1)(iv)(C)(2)).
+    reitDividends: Cents,                 // Forms 1099-DIV box 5 and K-1 statements
+    partnershipIncome: Cents,             // publicly traded partnerships, not a specified service
+    serviceDescribedPartnershipIncome: Cents, // publicly traded partnerships in a specified service
+    reitPtpCarryforward: Dollars          // last year's loss, a positive amount
   )
+
+  predicate ValidBusiness(b: TradeOrBusiness) {
+    && b.aggregation >= 0
+    // 26 CFR § 1.199A-4(b)(1)(iv): a specified service business is never aggregated.
+    && (b.isSpecifiedService ==> b.aggregation == 0)
+    && 0 <= b.lossAllowed <= b.lossIncurred
+    && 0 <= b.selfEmploymentGrossIncome <= b.ownersSelfEmploymentGrossIncome
+    && b.w2WagesPaid >= 0
+    && b.ubia >= 0
+    // A loss allocable to the payments is not covered: no text says whether the reduction can
+    // then add to the deduction. The engine reports a gap there.
+    && b.qbiFromQualifiedPayments >= 0
+    && 0 <= b.wagesForQualifiedPayments
+    && b.cooperativeDeduction >= 0
+  }
 
   predicate ValidFacts(f: Facts) {
-    && f.taxableIncomeBeforeQbi >= 0
-    && f.netCapitalGainPlusQualDiv >= 0
-    && f.priorQbiLossCarryforward <= 0
-    && f.w2Wages >= 0
-    && f.ubia >= 0
-    && f.priorReitPtpCarryforward <= 0
+    && (forall i :: 0 <= i < |f.businesses| ==> ValidBusiness(f.businesses[i]))
+    && f.qualifiedDividends >= 0
+    && f.gainElectedAsInvestmentIncome >= 0
+    && f.lossCarryforward >= 0
+    && f.earlierLossesAllowedNow >= 0
+    && f.reitDividends >= 0
+    && f.reitPtpCarryforward >= 0
   }
 
+  // The lists hold one amount for each trade or business, or aggregation, that the form lists.
   datatype ReturnSnapshot = ReturnSnapshot(
-    usedSimplifiedForm8995: bool,        // true = Form 8995, false = Form 8995-A
-    businessComponent: Dollars,          // Form 8995 line 5 / 8995-A line 16
-    reitPtpComponent: Dollars,           // Form 8995 line 9 / 8995-A line 31
-    combinedComponent: Dollars,          // Form 8995 line 10 / 8995-A line 32
-    incomeLimitation: Dollars,           // Form 8995 line 14 / 8995-A line 36
-    qbiDeduction: Dollars,               // Form 8995 line 15 / 8995-A line 37
-    qbiLossCarryforwardOut: Dollars,     // Form 8995 line 16 (signed <= 0)
-    reitPtpLossCarryforwardOut: Dollars  // Form 8995 line 17 / 8995-A line 40 (signed <= 0)
+    usesForm8995: bool,                   // true: Form 8995; false: Form 8995-A
+    qbiOfEach: seq<Dollars>,              // Form 8995 line 1(c); Schedule C (Form 8995-A) column (a), else line 2
+    adjustedQbiOfEach: seq<Dollars>,      // Form 8995-A line 2; empty on Form 8995
+    componentOfEach: seq<Dollars>,        // Form 8995-A line 15; empty on Form 8995
+    qbiComponent: Dollars,                // Form 8995 line 5, Form 8995-A line 16
+    reitPtpComponent: Dollars,            // Form 8995 line 9, Form 8995-A line 31
+    combinedAmount: Dollars,              // Form 8995 line 10, Form 8995-A line 32
+    incomeLimit: Dollars,                 // Form 8995 line 14, Form 8995-A line 36
+    deduction: Dollars,                   // Form 8995 line 15, Form 8995-A line 37
+    cooperativeDeduction: Dollars,        // Form 8995-A line 38
+    totalDeduction: Dollars,              // Form 1040 line 13a
+    lossCarryforward: Dollars,            // Form 8995 line 16, Schedule C (Form 8995-A) line 6, positive
+    reitPtpCarryforward: Dollars          // Form 8995 line 17, Form 8995-A line 40, positive
   )
 
   // ---------------------------------------------------------------------------
-  // Clause-Atomic Statutory Functions (with packet block_id citations)
+  // Arithmetic
   // ---------------------------------------------------------------------------
 
-  // Threshold amount for TY 2025: $394,600 MFJ, $197,300 all others.
-  // block_id: usc-26-2025::sec::s199a::e-2
-  // block_id: irs-8995-face-2025::sec::face-page-1::b01
-  // block_id: irs-8995a-face-2025::sec::face-header::b01
-  function Clause_199A_e2_Threshold(fs: FilingStatus): Dollars {
-    if fs == MFJ then 394600 else 197300
-  }
+  lemma PositiveProduct(a: int, b: int)
+    requires a > 0 && b > 0
+    ensures a * b > 0
+  {}
 
-  // Phase-in range for TY 2025: $100,000 MFJ, $50,000 all others (per 2025 Form 8995-A face).
-  // Conflict noted: federal.db USC blocks s199a::b-3-B-i & d-3-A state $75,000 / $150,000.
-  // block_id: irs-8995a-face-2025::sec::face-part-iii::b01
-  // block_id: irs-8995a-scha-face-2025::sec::face-part-i::b01
-  // block_id: usc-26-2025::sec::s199a::b-3-B-i
-  function Clause_199A_b3_PhaseInRange(fs: FilingStatus): Dollars
-    ensures Clause_199A_b3_PhaseInRange(fs) > 0
+  // To the nearest dollar by size: a loss of $0.50 is a loss of $1.
+  function RoundSigned(top: int, bottom: int): Dollars
+    requires bottom > 0
   {
-    if fs == MFJ then 100000 else 50000
+    if top < 0 then -RoundRatio(-top, bottom) else RoundRatio(top, bottom)
   }
 
-  // Simplified Form 8995 eligibility: taxable income <= threshold.
-  // block_id: usc-26-2025::sec::s199a::b-3-A
-  // block_id: irs-8995-face-2025::sec::face-page-1::b01
-  predicate Clause_199A_b3A_IsBelowOrAtThreshold(ti: Dollars, threshold: Dollars) {
-    ti <= threshold
+  function PartOf(amount: Dollars, share: Share): Dollars
+    requires share.bottom > 0
+  {
+    RoundSigned(amount * share.top, share.bottom)
   }
 
-  // 20% multiplier with IRS whole-dollar half-up rounding.
-  // block_id: usc-26-2025::sec::s199a::b-2
-  // block_id: usc-26-2025::sec::s199a::a
-  function Clause_199A_b2A_TwentyPct(amount: Dollars): Dollars {
-    RoundRatio(20 * amount, 100)
+  function PercentOf(amount: Dollars, rate: StatuteNumber): Dollars {
+    RoundSigned(amount * rate.value, PERCENT)
   }
 
-  // 50% of W-2 wages.
-  // block_id: usc-26-2025::sec::s199a::b-2
-  // block_id: irs-8995a-face-2025::sec::face-part-ii::b01
-  function Clause_199A_b2B_i_FiftyPctWages(w2: Dollars): Dollars {
-    RoundRatio(50 * w2, 100)
+  // ---------------------------------------------------------------------------
+  // § 199A(e): taxable income, the threshold and the range
+  // ---------------------------------------------------------------------------
+
+  datatype IncomeLimits = IncomeLimits(threshold: Dollars, range: Dollars)
+
+  // § 199A(e)(1): taxable income "without regard to section 68 and without regard to any
+  // deduction allowable under this section". It can be below zero.
+  function Clause_199A_e_1_TaxableIncome(f: Facts): Dollars {
+    f.adjustedGrossIncome - f.standardOrItemizedDeduction - f.additionalDeductions
   }
 
-  // 25% of W-2 wages + 2.5% of UBIA of qualified property.
-  // block_id: usc-26-2025::sec::s199a::b-2
-  // block_id: irs-8995a-face-2025::sec::face-part-ii::b01
-  function Clause_199A_b2B_ii_TwentyFiveWagesPlusUbia(w2: Dollars, ubia: Dollars): Dollars {
-    RoundRatio(25 * w2, 100) + RoundRatio(25 * ubia, 1000)
+  // § 199A(e)(2): $157,500, twice that on a joint return, "increased" for years beginning after
+  // 2018. The IRS prints the result for 2025, and the module holds no other year's.
+  function Clause_199A_e_2_Threshold(status: FilingStatus, taxYear: int): Dollars {
+    if taxYear > LAST_YEAR_BEFORE_e2B.value then
+      if status == MFJ then JOINT_THRESHOLD_2025.value else THRESHOLD_2025.value
+    else if status == MFJ then PercentOf(THRESHOLD_e2A.value, JOINT_THRESHOLD_e2A)
+    else THRESHOLD_e2A.value
   }
 
-  // W-2 / UBIA wage limit: greater of 50% W-2 or (25% W-2 + 2.5% UBIA).
-  // block_id: usc-26-2025::sec::s199a::b-2
-  // block_id: irs-8995a-face-2025::sec::face-part-ii::b01
-  function Clause_199A_b2B_WageUbiaLimit(w2: Dollars, ubia: Dollars): Dollars {
-    Max(
-      Clause_199A_b2B_i_FiftyPctWages(w2),
-      Clause_199A_b2B_ii_TwentyFiveWagesPlusUbia(w2, ubia)
+  function Clause_199A_WiderRangeApplies(taxYear: int): bool {
+    match ACTIVE_RANGE_RULE.chosen
+    case WiderRangeAfter2025 => taxYear > LAST_YEAR_BEFORE_2025_ACT.value
+    case WiderRangeInEveryYear => true
+  }
+
+  // § 199A(b)(3)(B)(ii)(II): the range in which the wage and property limit phases in.
+  function Clause_199A_b_3_B_Range(status: FilingStatus, taxYear: int): Dollars
+    ensures Clause_199A_b_3_B_Range(status, taxYear) > 0
+  {
+    if Clause_199A_WiderRangeApplies(taxYear) then
+      if status == MFJ then JOINT_RANGE_b3B.value else RANGE_b3B.value
+    else if status == MFJ then JOINT_RANGE_FIRST_ENACTED.value
+    else RANGE_FIRST_ENACTED.value
+  }
+
+  // § 199A(d)(3)(B)(ii): the range in which a specified service business phases out.
+  function Clause_199A_d_3_Range(status: FilingStatus, taxYear: int): Dollars
+    ensures Clause_199A_d_3_Range(status, taxYear) > 0
+  {
+    if Clause_199A_WiderRangeApplies(taxYear) then
+      if status == MFJ then JOINT_RANGE_d3A.value else RANGE_d3A.value
+    else if status == MFJ then JOINT_RANGE_FIRST_ENACTED.value
+    else RANGE_FIRST_ENACTED.value
+  }
+
+  // The taxpayer's income against the threshold: what every rule below reads.
+  datatype IncomePosition = IncomePosition(
+    income: Dollars,
+    threshold: Dollars,
+    limitRange: Dollars,
+    serviceRange: Dollars
+  )
+
+  function PositionOf(status: FilingStatus, income: Dollars, taxYear: int): IncomePosition
+    ensures PositionOf(status, income, taxYear).limitRange > 0
+    ensures PositionOf(status, income, taxYear).serviceRange > 0
+  {
+    IncomePosition(
+      income,
+      Clause_199A_e_2_Threshold(status, taxYear),
+      Clause_199A_b_3_B_Range(status, taxYear),
+      Clause_199A_d_3_Range(status, taxYear)
     )
   }
 
-  // Helper: RoundRatio(x * d, d) == x for d > 0 (avoids Z3 nonlinear division timeout).
-  lemma RoundRatioExactMultiple(x: int, d: int)
-    requires d > 0
-    ensures RoundRatio(x * d, d) == x
+  // ---------------------------------------------------------------------------
+  // § 199A(c): the QBI of one business
+  // ---------------------------------------------------------------------------
+
+  // § 199A(c)(3)(A)(ii): an item counts to the extent "included or allowed in determining taxable
+  // income". 26 CFR § 1.199A-3(b)(1)(iv)(B): of a loss allowed in part, the QBI part is the
+  // allowed loss times the share of the whole loss that is QBI.
+  function Clause_199A_c_3_A_ii_AllowedPart(b: TradeOrBusiness): Share
+    ensures Clause_199A_c_3_A_ii_AllowedPart(b).bottom > 0
   {
-    var k := 2 * d;
-    var a := 2 * (x * d) + d;
-    assert a == x * k + d;
-    assert 0 <= d < k;
-    var q := a / k;
-    assert q * k + a % k == a;
-    assert 0 <= a % k < k;
-    if q > x {
-      assert q - x >= 1;
-      assert (q - x) * k >= k;
-    } else if q < x {
-      assert x - q >= 1;
-      assert (x - q) * k >= k;
-    }
+    if b.netQualifiedItems < 0 && 0 <= b.lossAllowed < b.lossIncurred
+    then Share(b.lossAllowed, b.lossIncurred)
+    else Share(1, 1)
   }
 
-  // Helper: RoundRatio(x * r, d) is bounded between 0 and x when x >= 0 and 0 <= r <= d.
-  lemma RoundRatioScaledBounds(x: int, r: int, d: int)
-    requires x >= 0 && 0 <= r <= d && d > 0
-    ensures 0 <= RoundRatio(x * r, d) <= x
+  // 26 CFR § 1.199A-3(b)(1)(vi): the deductible part of self-employment tax belongs to each
+  // business "on a proportionate basis to the gross income received from the trade or business".
+  function Clause_199A_3_b_1_vi_SelfEmploymentPart(b: TradeOrBusiness): Share
+    ensures Clause_199A_3_b_1_vi_SelfEmploymentPart(b).bottom > 0
   {
-    assert 0 <= x * r <= x * d;
-    RoundRatioNonNeg(x * r, d);
-    RoundRatioMonotone(x * r, x * d, d);
-    RoundRatioExactMultiple(x, d);
+    if b.ownersSelfEmploymentGrossIncome > 0
+    then Share(b.selfEmploymentGrossIncome, b.ownersSelfEmploymentGrossIncome)
+    else Share(0, 1)
   }
 
-  // Phase-in ratio scaled to 5 decimal places (100000 = 100%), Form 8995-A line 24 / Sch A line 9.
-  // block_id: usc-26-2025::sec::s199a::b-3-B-ii
-  // block_id: irs-8995a-face-2025::sec::face-part-iii::b01
-  // block_id: irs-8995a-scha-face-2025::sec::face-part-i::b01
-  function Clause_199A_b3_PhaseInRatioScaled(ti: Dollars, threshold: Dollars, range: Dollars): int
-    requires range > 0
-    ensures 0 <= Clause_199A_b3_PhaseInRatioScaled(ti, threshold, range) <= 100000
+  // § 199A(c)(1): "the net amount of qualified items of income, gain, deduction, and loss",
+  // less the deductions of 26 CFR § 1.199A-3(b)(1)(vi) and the tips of § 199A(c)(4)(D).
+  // The amounts keep their cents, and the result is rounded once.
+  function Clause_199A_c_1_QualifiedBusinessIncome(b: TradeOrBusiness): Dollars {
+    var allowed := Clause_199A_c_3_A_ii_AllowedPart(b);
+    var part := Clause_199A_3_b_1_vi_SelfEmploymentPart(b);
+    var ownDeductions := b.healthInsuranceDeduction + b.retirementPlanDeduction + b.deductedTips;
+    PositiveProduct(allowed.bottom, part.bottom);
+    RoundSigned(
+      b.netQualifiedItems * allowed.top * part.bottom
+        - ownDeductions * allowed.bottom * part.bottom
+        - b.ownersSelfEmploymentDeduction * PERCENT * part.top * allowed.bottom,
+      PERCENT * (allowed.bottom * part.bottom)
+    )
+  }
+
+  // § 199A(b)(4)(B): W-2 wages leave out an amount "not properly allocable to qualified business
+  // income". 26 CFR § 1.199A-2(b)(4): they count when the wage expense counts in QBI.
+  function Clause_199A_b_4_B_Wages(b: TradeOrBusiness): Dollars {
+    if b.wageExpenseCountsInQbi then b.w2WagesPaid else 0
+  }
+
+  // ---------------------------------------------------------------------------
+  // § 199A(d)(3): a specified service business
+  // ---------------------------------------------------------------------------
+
+  // § 199A(d)(1)(A): above the range it is not a qualified trade or business. At the top of the
+  // range its percentage is zero, and the form still lists it.
+  function Clause_199A_d_1_A_IsQualified(b: TradeOrBusiness, at: IncomePosition): bool {
+    !b.isSpecifiedService || at.income <= at.threshold + at.serviceRange
+  }
+
+  // § 199A(d)(3)(B): "100 percent reduced (not below zero) by" the ratio of the income above the
+  // threshold to the range.
+  function Clause_199A_d_3_B_ApplicablePercentage(at: IncomePosition): Share
+    requires at.serviceRange > 0
+    ensures Clause_199A_d_3_B_ApplicablePercentage(at).bottom > 0
+    ensures 0 <= Clause_199A_d_3_B_ApplicablePercentage(at).top <= Clause_199A_d_3_B_ApplicablePercentage(at).bottom
   {
-    if ti <= threshold then
-      0
-    else if ti >= threshold + range then
-      100000
-    else
-      assert 0 <= RoundRatio((ti - threshold) * 100000, range) <= 100000 by {
-        RoundRatioScaledBounds(100000, ti - threshold, range);
-      }
-      RoundRatio((ti - threshold) * 100000, range)
+    Share(Min(at.serviceRange, Pos(at.serviceRange - Pos(at.income - at.threshold))), at.serviceRange)
   }
 
-  // SSTB applicable percentage scaled to 5 decimal places (100000 = 100%).
-  // Non-SSTB always gets 100%; SSTB gets 100% at/below threshold, 0% at/above threshold + range.
-  // block_id: usc-26-2025::sec::s199a::d-3-A
-  // block_id: usc-26-2025::sec::s199a::d-3-B
-  // block_id: irs-8995a-scha-face-2025::sec::face-part-i::b01
-  function Clause_199A_d3_ApplicablePctScaled(
-    isSSTB: bool,
-    ti: Dollars,
-    threshold: Dollars,
-    range: Dollars
-  ): int
-    requires range > 0
-    ensures 0 <= Clause_199A_d3_ApplicablePctScaled(isSSTB, ti, threshold, range) <= 100000
-  {
-    if !isSSTB || ti <= threshold then
-      100000
-    else if ti >= threshold + range then
-      0
-    else
-      Pos(100000 - Clause_199A_b3_PhaseInRatioScaled(ti, threshold, range))
-  }
-
-  // Scale QBI, W-2 wages, or UBIA by the applicable percentage (rounded half-up).
-  // block_id: usc-26-2025::sec::s199a::d-3-A
-  // block_id: irs-8995a-scha-face-2025::sec::face-part-i::b01
-  // block_id: irs-8995a-scha-face-2025::sec::face-part-i::b02
-  function Clause_199A_d3_ScaledAmount(amount: Dollars, pctScaled: int): Dollars {
-    RoundRatio(amount * pctScaled, 100000)
-  }
-
-  // Excess amount for W-2/UBIA phase-in reduction: Pos(qbi20 - wageLimit).
-  // block_id: usc-26-2025::sec::s199a::b-3-B-iii
-  // block_id: irs-8995a-face-2025::sec::face-part-iii::b01
-  function Clause_199A_b3B_ExcessAmount(qbi20: Dollars, wageLimit: Dollars): Dollars {
-    Pos(qbi20 - wageLimit)
-  }
-
-  // Phase-in reduction amount: excess * phaseInRatio (Form 8995-A line 25).
-  // block_id: usc-26-2025::sec::s199a::b-3-B-ii
-  // block_id: irs-8995a-face-2025::sec::face-part-iii::b01
-  function Clause_199A_b3B_PhaseInReduction(
-    qbi20: Dollars,
-    wageLimit: Dollars,
-    ratioScaled: int
-  ): Dollars
-    requires 0 <= ratioScaled <= 100000
-  {
-    RoundRatio(Clause_199A_b3B_ExcessAmount(qbi20, wageLimit) * ratioScaled, 100000)
-  }
-
-  // Nonlinear W-2/UBIA phase-in component given already-SSTB-adjusted qbi20 & wageLimit.
-  // block_id: usc-26-2025::sec::s199a::b-3-B-i
-  // block_id: usc-26-2025::sec::s199a::b-3-B-cont
-  // block_id: irs-8995a-face-2025::sec::face-part-iii::b01
-  function Clause_199A_b3B_PhasedInQbiComponent(
-    qbi20: Dollars,
-    wageLimit: Dollars,
-    ti: Dollars,
-    threshold: Dollars,
-    range: Dollars
-  ): Dollars
-    requires range > 0
-  {
-    if ti <= threshold then
-      qbi20
-    else if ti >= threshold + range then
-      Min(qbi20, wageLimit)
-    else if wageLimit >= qbi20 then
-      qbi20
-    else
-      var ratio := Clause_199A_b3_PhaseInRatioScaled(ti, threshold, range);
-      qbi20 - Clause_199A_b3B_PhaseInReduction(qbi20, wageLimit, ratio)
-  }
-
-  // Prior-year QBI loss carryforward netting: Form 8995 lines 2–4 & 16.
-  // block_id: usc-26-2025::sec::s199a::c-2
-  // block_id: irs-8995-face-2025::sec::face-page-1::b02
-  function Clause_199A_c2_NetQbi(qbi: Dollars, priorQbiLossCarryforward: Dollars): Dollars {
-    Pos(qbi + priorQbiLossCarryforward)
-  }
-
-  // block_id: usc-26-2025::sec::s199a::c-2
-  // block_id: irs-8995-face-2025::sec::face-page-1::b02
-  function Clause_199A_c2_QbiLossCarryforwardOut(
+  // One line of the form: a trade or business, or an aggregation.
+  datatype Listed = Listed(
     qbi: Dollars,
-    priorQbiLossCarryforward: Dollars
-  ): Dollars
-    ensures Clause_199A_c2_QbiLossCarryforwardOut(qbi, priorQbiLossCarryforward) <= 0
+    wages: Dollars,
+    ubia: Dollars,
+    qbiFromQualifiedPayments: Dollars,
+    wagesForQualifiedPayments: Dollars
+  )
+
+  // § 199A(d)(3)(A)(ii): "only the applicable percentage" of the items, the wages and the property
+  // counts "for purposes of applying this section". So the percentage comes before the losses are
+  // netted and carried (26 CFR § 1.199A-1(d)(2)(i)), and a loss shrinks as income does.
+  function Clause_199A_d_3_A_ii_CountedPart(b: TradeOrBusiness, at: IncomePosition): Listed
+    requires at.serviceRange > 0
   {
-    Min(0, qbi + priorQbiLossCarryforward)
+    var share := if b.isSpecifiedService then Clause_199A_d_3_B_ApplicablePercentage(at) else Share(1, 1);
+    Listed(
+      PartOf(Clause_199A_c_1_QualifiedBusinessIncome(b), share),
+      PartOf(Clause_199A_b_4_B_Wages(b), share),
+      PartOf(b.ubia, share),
+      PartOf(b.qbiFromQualifiedPayments, share),
+      PartOf(b.wagesForQualifiedPayments, share)
+    )
   }
 
-  // Single-business QBI component (handles both Simplified Form 8995 and Form 8995-A + Sch A).
-  // block_id: usc-26-2025::sec::s199a::b-2
-  // block_id: usc-26-2025::sec::s199a::b-3-A
-  // block_id: usc-26-2025::sec::s199a::b-3-B-i
-  // block_id: usc-26-2025::sec::s199a::d-3-A
-  function Clause_199A_b2_BusinessComponent(f: Facts): Dollars {
-    var threshold := Clause_199A_e2_Threshold(f.filingStatus);
-    var range := Clause_199A_b3_PhaseInRange(f.filingStatus);
-    var netQbi := Clause_199A_c2_NetQbi(f.qbi, f.priorQbiLossCarryforward);
-    if Clause_199A_b3A_IsBelowOrAtThreshold(f.taxableIncomeBeforeQbi, threshold) then
-      Clause_199A_b2A_TwentyPct(netQbi)
+  // ---------------------------------------------------------------------------
+  // 26 CFR § 1.199A-4: aggregation
+  // ---------------------------------------------------------------------------
+
+  function InAggregation(all: seq<TradeOrBusiness>, number: int): seq<TradeOrBusiness> {
+    if |all| == 0 then []
+    else (if all[0].aggregation == number then [all[0]] else []) + InAggregation(all[1..], number)
+  }
+
+  function NotInAggregation(all: seq<TradeOrBusiness>, number: int): seq<TradeOrBusiness>
+    ensures |NotInAggregation(all, number)| <= |all|
+  {
+    if |all| == 0 then []
+    else (if all[0].aggregation != number then [all[0]] else []) + NotInAggregation(all[1..], number)
+  }
+
+  // § 1.199A-4(b)(2)(i): "QBI, W-2 wages, and UBIA of qualified property must be combined".
+  function Clause_199A_4_b_2_Combined(members: seq<TradeOrBusiness>, at: IncomePosition): Listed
+    requires at.serviceRange > 0
+  {
+    if |members| == 0 then Listed(0, 0, 0, 0, 0)
     else
-      var pct := Clause_199A_d3_ApplicablePctScaled(f.isSSTB, f.taxableIncomeBeforeQbi, threshold, range);
-      var adjQbi := Pos(Clause_199A_d3_ScaledAmount(netQbi, pct));
-      var adjW2 := Pos(Clause_199A_d3_ScaledAmount(f.w2Wages, pct));
-      var adjUbia := Pos(Clause_199A_d3_ScaledAmount(f.ubia, pct));
-      var qbi20 := Clause_199A_b2A_TwentyPct(adjQbi);
-      var wageLimit := Clause_199A_b2B_WageUbiaLimit(adjW2, adjUbia);
-      Clause_199A_b3B_PhasedInQbiComponent(qbi20, wageLimit, f.taxableIncomeBeforeQbi, threshold, range)
+      var first := Clause_199A_d_3_A_ii_CountedPart(members[0], at);
+      var rest := Clause_199A_4_b_2_Combined(members[1..], at);
+      Listed(
+        first.qbi + rest.qbi,
+        first.wages + rest.wages,
+        first.ubia + rest.ubia,
+        first.qbiFromQualifiedPayments + rest.qbiFromQualifiedPayments,
+        first.wagesForQualifiedPayments + rest.wagesForQualifiedPayments
+      )
   }
 
-  // REIT dividends and PTP income netting + carryforward: Form 8995 lines 6–9 & 17, 8995-A lines 28–31 & 40.
-  // block_id: usc-26-2025::sec::s199a::b-1
-  // block_id: irs-8995-face-2025::sec::face-page-1::b02
-  // block_id: irs-8995-face-2025::sec::face-page-1::b03
-  // block_id: irs-8995a-face-2025::sec::face-part-iv::b01
-  // block_id: irs-8995a-face-2025::sec::face-part-iv::b02
-  function Clause_199A_b1B_TotalReitPtp(
-    reitPtpIncome: Dollars,
-    priorReitPtpCarryforward: Dollars
-  ): Dollars {
-    Pos(reitPtpIncome + priorReitPtpCarryforward)
-  }
-
-  function Clause_199A_b1B_ReitPtpComponent(
-    reitPtpIncome: Dollars,
-    priorReitPtpCarryforward: Dollars
-  ): Dollars {
-    Clause_199A_b2A_TwentyPct(Clause_199A_b1B_TotalReitPtp(reitPtpIncome, priorReitPtpCarryforward))
-  }
-
-  function Clause_199A_b1B_ReitPtpCarryforwardOut(
-    reitPtpIncome: Dollars,
-    priorReitPtpCarryforward: Dollars
-  ): Dollars
-    ensures Clause_199A_b1B_ReitPtpCarryforwardOut(reitPtpIncome, priorReitPtpCarryforward) <= 0
+  // The lines of the form, in the order of the businesses. An aggregation takes the place of its
+  // first member.
+  function ListedBusinesses(all: seq<TradeOrBusiness>, at: IncomePosition): seq<Listed>
+    requires at.serviceRange > 0
+    decreases |all|
   {
-    Min(0, reitPtpIncome + priorReitPtpCarryforward)
-  }
-
-  // Combined QBI amount: § 199A(b)(1)(A) + (B).
-  // block_id: usc-26-2025::sec::s199a::b-1
-  function Clause_199A_b1_CombinedComponent(
-    businessComponent: Dollars,
-    reitPtpComponent: Dollars
-  ): Dollars {
-    businessComponent + reitPtpComponent
-  }
-
-  // Overall taxable income cap base: Pos(taxableIncome - netCapitalGain).
-  // block_id: usc-26-2025::sec::s199a::a
-  // block_id: irs-8995-face-2025::sec::face-page-1::b02
-  // block_id: irs-8995a-face-2025::sec::face-part-iv::b01
-  function Clause_199A_a2_IncomeLimitBase(ti: Dollars, netCapGain: Dollars): Dollars {
-    Pos(ti - netCapGain)
-  }
-
-  // Overall taxable income limitation: 20% of Pos(ti - netCapGain).
-  // block_id: usc-26-2025::sec::s199a::a
-  function Clause_199A_a2_IncomeLimitation(ti: Dollars, netCapGain: Dollars): Dollars {
-    Clause_199A_b2A_TwentyPct(Clause_199A_a2_IncomeLimitBase(ti, netCapGain))
-  }
-
-  // Final § 199A deduction: lesser of combined component or income limitation.
-  // block_id: usc-26-2025::sec::s199a::a
-  // block_id: irs-8995-face-2025::sec::face-page-1::b02
-  // block_id: irs-8995a-face-2025::sec::face-part-iv::b01
-  function Clause_199A_a_Deduction(
-    combinedComponent: Dollars,
-    incomeLimitation: Dollars
-  ): Dollars {
-    Min(combinedComponent, incomeLimitation)
+    if |all| == 0 then []
+    else if !Clause_199A_d_1_A_IsQualified(all[0], at) then ListedBusinesses(all[1..], at)
+    else if all[0].aggregation == 0 then
+      [Clause_199A_d_3_A_ii_CountedPart(all[0], at)] + ListedBusinesses(all[1..], at)
+    else
+      [Clause_199A_4_b_2_Combined(InAggregation(all, all[0].aggregation), at)]
+        + ListedBusinesses(NotInAggregation(all[1..], all[0].aggregation), at)
   }
 
   // ---------------------------------------------------------------------------
-  // Declarative Compliance Specification
+  // § 199A(c)(2): losses and the carryforward
   // ---------------------------------------------------------------------------
 
-  predicate ReturnObeys_IRC_199A(f: Facts, r: ReturnSnapshot)
-    requires ValidFacts(f)
+  function QbiOfEach(listed: seq<Listed>): seq<Dollars>
+    ensures |QbiOfEach(listed)| == |listed|
   {
-    var threshold := Clause_199A_e2_Threshold(f.filingStatus);
-    var expSimplified := Clause_199A_b3A_IsBelowOrAtThreshold(f.taxableIncomeBeforeQbi, threshold);
-    var expBiz := Clause_199A_b2_BusinessComponent(f);
-    var expReit := Clause_199A_b1B_ReitPtpComponent(f.reitPtpIncome, f.priorReitPtpCarryforward);
-    var expComb := Clause_199A_b1_CombinedComponent(expBiz, expReit);
-    var expCap := Clause_199A_a2_IncomeLimitation(f.taxableIncomeBeforeQbi, f.netCapitalGainPlusQualDiv);
-    var expDed := Clause_199A_a_Deduction(expComb, expCap);
-    var expQbiCf := Clause_199A_c2_QbiLossCarryforwardOut(f.qbi, f.priorQbiLossCarryforward);
-    var expReitCf := Clause_199A_b1B_ReitPtpCarryforwardOut(f.reitPtpIncome, f.priorReitPtpCarryforward);
-    // Simplified Form 8995 is permitted only at/below threshold; Form 8995-A is
-    // always legally valid and yields the exact same statutory deduction below threshold.
-    && (r.usedSimplifiedForm8995 ==> expSimplified)
-    && r.businessComponent == expBiz
-    && r.reitPtpComponent == expReit
-    && r.combinedComponent == expComb
-    && r.incomeLimitation == expCap
-    && r.qbiDeduction == expDed
-    && r.qbiLossCarryforwardOut == expQbiCf
-    && r.reitPtpLossCarryforwardOut == expReitCf
+    if |listed| == 0 then [] else [listed[0].qbi] + QbiOfEach(listed[1..])
+  }
+
+  function Incomes(amounts: seq<Dollars>): Dollars
+    ensures Incomes(amounts) >= 0
+  {
+    if |amounts| == 0 then 0 else Pos(amounts[0]) + Incomes(amounts[1..])
+  }
+
+  function Losses(amounts: seq<Dollars>): Dollars
+    ensures Losses(amounts) >= 0
+  {
+    if |amounts| == 0 then 0 else Pos(-amounts[0]) + Losses(amounts[1..])
+  }
+
+  // § 199A(c)(2): last year's net loss "shall be treated as a loss from a qualified trade or
+  // business in the succeeding taxable year". 26 CFR § 1.199A-3(b)(1)(iv)(A): a loss suspended in an
+  // earlier year and allowed now is a loss from a separate trade or business too.
+  function Clause_199A_c_2_EarlierLosses(f: Facts): Dollars {
+    RoundSigned(f.lossCarryforward + f.earlierLossesAllowedNow, PERCENT)
+  }
+
+  // 26 CFR § 1.199A-1(d)(2)(iii)(A): the losses set against the businesses with income.
+  function Clause_199A_1_d_2_iii_LossesNetted(qbi: seq<Dollars>, earlierLosses: Dollars): Dollars {
+    match ACTIVE_LOSS_NETTING_RULE.chosen
+    case LossOffsetsOtherBusinesses => Min(Losses(qbi) + earlierLosses, Incomes(qbi))
+    case EachBusinessAlone => 0
+  }
+
+  // § 199A(c)(2): the net loss of the year, which carries to the next year.
+  function Clause_199A_c_2_CarryforwardOut(qbi: seq<Dollars>, earlierLosses: Dollars): Dollars {
+    Pos(Losses(qbi) + earlierLosses - Incomes(qbi))
+  }
+
+  // 26 CFR § 1.199A-1(d)(2)(iii)(A): each business with income bears the losses "in proportion to
+  // the relative amounts of net QBI". No text rounds the shares, so any whole-dollar share less
+  // than $1 from the exact one conforms.
+  function Clause_199A_1_d_2_iii_ShareConforms(
+    qbi: Dollars, adjusted: Dollars, netted: Dollars, incomes: Dollars
+  ): bool {
+    if qbi <= 0 then
+      adjusted == (match ACTIVE_LOSS_NETTING_RULE.chosen
+                   case LossOffsetsOtherBusinesses => 0
+                   case EachBusinessAlone => qbi)
+    else
+      && adjusted <= qbi
+      && -incomes < (qbi - adjusted) * incomes - netted * qbi < incomes
+  }
+
+  predicate SharesConform(qbi: seq<Dollars>, adjusted: seq<Dollars>, netted: Dollars, incomes: Dollars) {
+    && |qbi| == |adjusted|
+    && forall i :: 0 <= i < |qbi| ==>
+      Clause_199A_1_d_2_iii_ShareConforms(qbi[i], adjusted[i], netted, incomes)
+  }
+
+  // The shares add up to the losses netted.
+  function Clause_199A_1_d_2_iii_AdjustedTotal(qbi: seq<Dollars>, netted: Dollars): Dollars {
+    match ACTIVE_LOSS_NETTING_RULE.chosen
+    case LossOffsetsOtherBusinesses => Incomes(qbi) - netted
+    case EachBusinessAlone => Incomes(qbi) - Losses(qbi)
   }
 
   // ---------------------------------------------------------------------------
-  // Runtime Return Checker (Proven Sound)
+  // § 199A(b)(2), (3) and (7): the amount of one business
   // ---------------------------------------------------------------------------
+
+  // § 199A(b)(2)(B): the greater of the two limits.
+  function Clause_199A_b_2_B_Limit(wages: Dollars, ubia: Dollars): Dollars {
+    Max(
+      PercentOf(wages, WAGE_RATE_b2Bi),
+      PercentOf(wages, WAGE_RATE_b2Bii) + PartOf(ubia, Share(UBIA_RATE_TOP.value, UBIA_RATE_BOTTOM.value))
+    )
+  }
+
+  // § 199A(b)(3)(B)(ii) and (iii): the excess amount times the income above the threshold, over
+  // the range.
+  function Clause_199A_b_3_B_ii_Reduction(excess: Dollars, at: IncomePosition): Dollars
+    requires at.limitRange > 0
+  {
+    PartOf(excess, Share(at.income - at.threshold, at.limitRange))
+  }
+
+  // § 199A(b)(2) with (3): 20 percent of the QBI, limited above the threshold.
+  function Clause_199A_b_2_Amount(qbi: Dollars, limit: Dollars, at: IncomePosition): Dollars
+    requires at.limitRange > 0
+  {
+    var twenty := PercentOf(qbi, QBI_RATE_b2A);
+    if at.income <= at.threshold || twenty <= limit then twenty
+    else if at.income <= at.threshold + at.limitRange then
+      twenty - Clause_199A_b_3_B_ii_Reduction(twenty - limit, at)
+    else limit
+  }
+
+  // § 199A(b)(7): "reduced by the lesser of" 9 percent of the QBI and 50 percent of the wages
+  // allocable to the qualified payments.
+  function Clause_199A_b_7_PatronReduction(qbiFromPayments: Dollars, wagesForPayments: Dollars): Dollars {
+    Min(PercentOf(qbiFromPayments, PATRON_QBI_RATE_b7A), PercentOf(wagesForPayments, PATRON_WAGE_RATE_b7B))
+  }
+
+  function Clause_199A_b_7_AmountAfterReduction(amount: Dollars, reduction: Dollars): Dollars {
+    match ACTIVE_PATRON_FLOOR_RULE.chosen
+    case ReductionInFull => amount - reduction
+    case NotBelowZero => Pos(amount - reduction)
+  }
+
+  // The amount of one listed business. 26 CFR § 1.199A-1(d)(2)(iii)(A): the wages and the property
+  // of a business with a loss "are not taken into account".
+  function Clause_199A_b_1_A_Component(each: Listed, adjustedQbi: Dollars, at: IncomePosition): Dollars
+    requires at.limitRange > 0
+  {
+    if each.qbi < 0 then Clause_199A_b_2_Amount(adjustedQbi, 0, at)
+    else
+      Clause_199A_b_7_AmountAfterReduction(
+        Clause_199A_b_2_Amount(adjustedQbi, Clause_199A_b_2_B_Limit(each.wages, each.ubia), at),
+        Clause_199A_b_7_PatronReduction(each.qbiFromQualifiedPayments, each.wagesForQualifiedPayments)
+      )
+  }
+
+  function ComponentOfEach(listed: seq<Listed>, adjusted: seq<Dollars>, at: IncomePosition): seq<Dollars>
+    requires at.limitRange > 0
+    requires |listed| == |adjusted|
+    ensures |ComponentOfEach(listed, adjusted, at)| == |listed|
+    ensures forall i :: 0 <= i < |listed| ==>
+      ComponentOfEach(listed, adjusted, at)[i] == Clause_199A_b_1_A_Component(listed[i], adjusted[i], at)
+  {
+    if |listed| == 0 then []
+    else [Clause_199A_b_1_A_Component(listed[0], adjusted[0], at)] + ComponentOfEach(listed[1..], adjusted[1..], at)
+  }
+
+  // § 199A(b)(1)(A): the sum of the amounts of each business.
+  function Clause_199A_b_1_A_Sum(components: seq<Dollars>, earlierLosses: Dollars): Dollars {
+    match ACTIVE_LOSS_NETTING_RULE.chosen
+    case LossOffsetsOtherBusinesses => SumSeq(components)
+    case EachBusinessAlone => SumSeq(components) - PercentOf(earlierLosses, QBI_RATE_b2A)
+  }
+
+  // 26 CFR § 1.199A-1(c)(1) and (2)(i): at or below the threshold, 20 percent of the total QBI
+  // amount, and zero when the total is a loss. Form 8995 figures it in one step.
+  function Clause_199A_1_c_1_SimplifiedComponent(qbi: seq<Dollars>, earlierLosses: Dollars): Dollars {
+    PercentOf(Pos(SumSeq(qbi) - earlierLosses), QBI_RATE_b2A)
+  }
+
+  // ---------------------------------------------------------------------------
+  // § 199A(b)(1)(B): REIT dividends and publicly traded partnerships
+  // ---------------------------------------------------------------------------
+
+  // 26 CFR § 1.199A-1(d)(3)(ii): "only the applicable percentage" of the partnership income of a
+  // specified service business counts, and none above the range. Schedule A (Form 8995-A) Part II.
+  function Clause_199A_1_d_3_ii_ServicePartnershipIncome(f: Facts, at: IncomePosition): Dollars
+    requires at.serviceRange > 0
+  {
+    PartOf(RoundSigned(f.serviceDescribedPartnershipIncome, PERCENT), Clause_199A_d_3_B_ApplicablePercentage(at))
+  }
+
+  // The dividends and the partnership income of the year, less last year's loss.
+  function Clause_199A_1_d_3_i_CombinedReitPtp(f: Facts, at: IncomePosition): Dollars
+    requires at.serviceRange > 0
+  {
+    RoundSigned(f.reitDividends + f.partnershipIncome, PERCENT)
+      + Clause_199A_1_d_3_ii_ServicePartnershipIncome(f, at)
+      - f.reitPtpCarryforward
+  }
+
+  function Clause_199A_b_1_B_ReitPtpComponent(combined: Dollars): Dollars {
+    match ACTIVE_NEGATIVE_REIT_PTP_RULE.chosen
+    case ZeroAndCarriedForward => PercentOf(Pos(combined), REIT_PTP_RATE_b1B)
+    case ReducesTheCombinedAmount => PercentOf(combined, REIT_PTP_RATE_b1B)
+  }
+
+  function Clause_199A_1_d_3_iii_ReitPtpCarryforward(combined: Dollars): Dollars {
+    match ACTIVE_NEGATIVE_REIT_PTP_RULE.chosen
+    case ZeroAndCarriedForward => Pos(-combined)
+    case ReducesTheCombinedAmount => 0
+  }
+
+  // ---------------------------------------------------------------------------
+  // § 199A(a) and (g)(2): the deduction
+  // ---------------------------------------------------------------------------
+
+  // § 1222(11): the net long-term gain over the net short-term loss.
+  function Clause_1222_11_NetCapitalGain(f: Facts): Dollars {
+    Pos(Min(f.netLongTermGain, f.netGainOfTheYear))
+  }
+
+  // 26 CFR § 1.199A-1(b)(3): that gain "plus any qualified dividend income".
+  function Clause_199A_1_b_3_NetCapitalGain(f: Facts): Dollars {
+    var gain := Clause_1222_11_NetCapitalGain(f) + f.qualifiedDividends;
+    match ACTIVE_NET_CAPITAL_GAIN_RULE.chosen
+    case ElectedGainStillCounts => gain
+    case ElectedGainLeaves => Pos(gain - f.gainElectedAsInvestmentIncome)
+  }
+
+  // § 199A(a)(2): 20 percent of the excess, if any, of taxable income over net capital gain.
+  function Clause_199A_a_2_IncomeLimit(f: Facts): Dollars {
+    PercentOf(Pos(Clause_199A_e_1_TaxableIncome(f) - Clause_199A_1_b_3_NetCapitalGain(f)), INCOME_RATE_a2)
+  }
+
+  // § 199A(a): the lesser of the combined amount and the limit. A deduction is never negative.
+  function Clause_199A_a_Deduction(combined: Dollars, limit: Dollars): Dollars {
+    Pos(Min(combined, limit))
+  }
+
+  function CooperativeDeductions(all: seq<TradeOrBusiness>): Dollars {
+    if |all| == 0 then 0 else all[0].cooperativeDeduction + CooperativeDeductions(all[1..])
+  }
+
+  // § 199A(g)(2)(A) and (B): the deduction a cooperative passes through, at most the taxable income
+  // left "after taking into account any deduction allowed to the taxpayer under subsection (a)".
+  function Clause_199A_g_2_CooperativeDeduction(f: Facts, deduction: Dollars): Dollars {
+    Min(CooperativeDeductions(f.businesses), Pos(Clause_199A_e_1_TaxableIncome(f) - deduction))
+  }
+
+  // ---------------------------------------------------------------------------
+  // Which form
+  // ---------------------------------------------------------------------------
+
+  predicate IsPatron(b: TradeOrBusiness) {
+    b.qbiFromQualifiedPayments > 0 || b.cooperativeDeduction > 0
+  }
+
+  // Form 8995: "if your taxable income ... is at or below" the threshold "and you aren't a patron of
+  // an agricultural or horticultural cooperative". Form 8995-A is right at any income.
+  function Clause_Form8995_MayBeUsed(f: Facts, at: IncomePosition): bool {
+    at.income <= at.threshold && forall i :: 0 <= i < |f.businesses| ==> !IsPatron(f.businesses[i])
+  }
+
+  // ---------------------------------------------------------------------------
+  // The return obeys § 199A, and the check that proves it
+  // ---------------------------------------------------------------------------
+
+  function PositionOfReturn(f: Facts): IncomePosition
+    ensures PositionOfReturn(f).limitRange > 0
+    ensures PositionOfReturn(f).serviceRange > 0
+  {
+    PositionOf(f.filingStatus, Clause_199A_e_1_TaxableIncome(f), TAX_YEAR)
+  }
+
+  // Parts I to III of Form 8995-A, with its schedules.
+  predicate BusinessLinesObey(f: Facts, r: ReturnSnapshot) {
+    var at := PositionOfReturn(f);
+    var listed := ListedBusinesses(f.businesses, at);
+    var qbi := QbiOfEach(listed);
+    var earlierLosses := Clause_199A_c_2_EarlierLosses(f);
+    var netted := Clause_199A_1_d_2_iii_LossesNetted(qbi, earlierLosses);
+    && SharesConform(qbi, r.adjustedQbiOfEach, netted, Incomes(qbi))
+    && SumSeq(r.adjustedQbiOfEach) == Clause_199A_1_d_2_iii_AdjustedTotal(qbi, netted)
+    && r.componentOfEach == ComponentOfEach(listed, r.adjustedQbiOfEach, at)
+    && r.qbiComponent == Clause_199A_b_1_A_Sum(r.componentOfEach, earlierLosses)
+  }
+
+  predicate ReturnObeys_IRC_199A(f: Facts, r: ReturnSnapshot) {
+    var at := PositionOfReturn(f);
+    var qbi := QbiOfEach(ListedBusinesses(f.businesses, at));
+    var earlierLosses := Clause_199A_c_2_EarlierLosses(f);
+    var reitPtp := Clause_199A_1_d_3_i_CombinedReitPtp(f, at);
+    && (r.usesForm8995 ==> Clause_Form8995_MayBeUsed(f, at))
+    && r.qbiOfEach == qbi
+    && (if r.usesForm8995
+        then r.qbiComponent == Clause_199A_1_c_1_SimplifiedComponent(qbi, earlierLosses)
+        else BusinessLinesObey(f, r))
+    && r.lossCarryforward == Clause_199A_c_2_CarryforwardOut(qbi, earlierLosses)
+    && r.reitPtpComponent == Clause_199A_b_1_B_ReitPtpComponent(reitPtp)
+    && r.reitPtpCarryforward == Clause_199A_1_d_3_iii_ReitPtpCarryforward(reitPtp)
+    && r.combinedAmount == r.qbiComponent + r.reitPtpComponent
+    && r.incomeLimit == Clause_199A_a_2_IncomeLimit(f)
+    && r.deduction == Clause_199A_a_Deduction(r.combinedAmount, r.incomeLimit)
+    && r.cooperativeDeduction == Clause_199A_g_2_CooperativeDeduction(f, r.deduction)
+    && r.totalDeduction == r.deduction + r.cooperativeDeduction
+  }
+
+  function CheckAmount(clause: string, reason: string, expected: Dollars, actual: Dollars): seq<ClauseViolation>
+    ensures |CheckAmount(clause, reason, expected, actual)| == 0 ==> expected == actual
+  {
+    if expected == actual then [] else [ClauseViolation("IRC 199A", clause, reason, expected, actual)]
+  }
+
+  // One violation for each amount that differs, and one when the lists have different lengths.
+  function CheckEach(clause: string, reason: string, expected: seq<Dollars>, actual: seq<Dollars>): seq<ClauseViolation>
+    ensures |CheckEach(clause, reason, expected, actual)| == 0 ==> expected == actual
+  {
+    if |expected| == 0 || |actual| == 0 then
+      CheckAmount(clause, "The form lists another number of businesses", |expected|, |actual|)
+    else
+      CheckAmount(clause, reason, expected[0], actual[0]) + CheckEach(clause, reason, expected[1..], actual[1..])
+  }
+
+  function CheckShares(qbi: seq<Dollars>, adjusted: seq<Dollars>, netted: Dollars, incomes: Dollars): seq<ClauseViolation>
+    ensures |CheckShares(qbi, adjusted, netted, incomes)| == 0 ==> SharesConform(qbi, adjusted, netted, incomes)
+  {
+    if |qbi| == 0 || |adjusted| == 0 then
+      CheckAmount("1.199A-1(d)(2)(iii)", "The form lists another number of businesses", |qbi|, |adjusted|)
+    else
+      (if Clause_199A_1_d_2_iii_ShareConforms(qbi[0], adjusted[0], netted, incomes) then []
+       else [ClauseViolation("IRC 199A", "1.199A-1(d)(2)(iii)", "Not this business's share of the losses",
+         qbi[0] - (if qbi[0] > 0 && incomes > 0 then RoundRatio(netted * qbi[0], incomes) else qbi[0]), adjusted[0])])
+      + CheckShares(qbi[1..], adjusted[1..], netted, incomes)
+  }
+
+  function CheckBusinessLines(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |CheckBusinessLines(f, r)| == 0 ==> BusinessLinesObey(f, r)
+  {
+    var at := PositionOfReturn(f);
+    var listed := ListedBusinesses(f.businesses, at);
+    var qbi := QbiOfEach(listed);
+    var earlierLosses := Clause_199A_c_2_EarlierLosses(f);
+    var netted := Clause_199A_1_d_2_iii_LossesNetted(qbi, earlierLosses);
+    CheckShares(qbi, r.adjustedQbiOfEach, netted, Incomes(qbi))
+    + CheckAmount("1.199A-1(d)(2)(iii)/total", "The adjusted QBI does not add up",
+        Clause_199A_1_d_2_iii_AdjustedTotal(qbi, netted), SumSeq(r.adjustedQbiOfEach))
+    + (if |listed| != |r.adjustedQbiOfEach| then []
+       else CheckEach("199A(b)(2)", "The amount of a business",
+         ComponentOfEach(listed, r.adjustedQbiOfEach, at), r.componentOfEach))
+    + CheckAmount("199A(b)(1)(A)", "The sum of the amounts of the businesses",
+        Clause_199A_b_1_A_Sum(r.componentOfEach, earlierLosses), r.qbiComponent)
+  }
 
   function Check_IRC_199A(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
     requires ValidFacts(f)
     ensures |Check_IRC_199A(f, r)| == 0 ==> ReturnObeys_IRC_199A(f, r)
   {
-    var threshold := Clause_199A_e2_Threshold(f.filingStatus);
-    var expSimplified := Clause_199A_b3A_IsBelowOrAtThreshold(f.taxableIncomeBeforeQbi, threshold);
-    var expBiz := Clause_199A_b2_BusinessComponent(f);
-    var expReit := Clause_199A_b1B_ReitPtpComponent(f.reitPtpIncome, f.priorReitPtpCarryforward);
-    var expComb := Clause_199A_b1_CombinedComponent(expBiz, expReit);
-    var expCap := Clause_199A_a2_IncomeLimitation(f.taxableIncomeBeforeQbi, f.netCapitalGainPlusQualDiv);
-    var expDed := Clause_199A_a_Deduction(expComb, expCap);
-    var expQbiCf := Clause_199A_c2_QbiLossCarryforwardOut(f.qbi, f.priorQbiLossCarryforward);
-    var expReitCf := Clause_199A_b1B_ReitPtpCarryforwardOut(f.reitPtpIncome, f.priorReitPtpCarryforward);
-    (if r.usedSimplifiedForm8995 && !expSimplified then
-      [ClauseViolation("IRC 199A", "199A(b)(3)(A)", "Simplified Form 8995 used above threshold (must use Form 8995-A)",
-        0, 1)]
-     else [])
-    + (if r.businessComponent != expBiz then
-      [ClauseViolation("IRC 199A", "199A(b)(2)", "QBI business component mismatch", expBiz, r.businessComponent)]
-     else [])
-    + (if r.reitPtpComponent != expReit then
-      [ClauseViolation("IRC 199A", "199A(b)(1)(B)", "REIT/PTP component mismatch", expReit, r.reitPtpComponent)]
-     else [])
-    + (if r.combinedComponent != expComb then
-      [ClauseViolation("IRC 199A", "199A(b)(1)", "Combined QBI component mismatch", expComb, r.combinedComponent)]
-     else [])
-    + (if r.incomeLimitation != expCap then
-      [ClauseViolation("IRC 199A", "199A(a)(2)", "Taxable income limitation mismatch", expCap, r.incomeLimitation)]
-     else [])
-    + (if r.qbiDeduction != expDed then
-      [ClauseViolation("IRC 199A", "199A(a)", "Final QBI deduction mismatch", expDed, r.qbiDeduction)]
-     else [])
-    + (if r.qbiLossCarryforwardOut != expQbiCf then
-      [ClauseViolation("IRC 199A", "199A(c)(2)", "QBI loss carryforward mismatch", expQbiCf, r.qbiLossCarryforwardOut)]
-     else [])
-    + (if r.reitPtpLossCarryforwardOut != expReitCf then
-      [ClauseViolation("IRC 199A", "199A(b)(1)(B)", "REIT/PTP loss carryforward mismatch", expReitCf, r.reitPtpLossCarryforwardOut)]
-     else [])
+    var at := PositionOfReturn(f);
+    var qbi := QbiOfEach(ListedBusinesses(f.businesses, at));
+    var earlierLosses := Clause_199A_c_2_EarlierLosses(f);
+    var reitPtp := Clause_199A_1_d_3_i_CombinedReitPtp(f, at);
+    (if r.usesForm8995 && !Clause_Form8995_MayBeUsed(f, at)
+     then [ClauseViolation("IRC 199A", "Form 8995", "The return needs Form 8995-A", 0, 1)] else [])
+    + CheckEach("199A(c)(1)", "The QBI of a business", qbi, r.qbiOfEach)
+    + (if r.usesForm8995
+       then CheckAmount("1.199A-1(c)(1)", "20 percent of the total QBI amount",
+         Clause_199A_1_c_1_SimplifiedComponent(qbi, earlierLosses), r.qbiComponent)
+       else CheckBusinessLines(f, r))
+    + CheckAmount("199A(c)(2)", "The loss carried to the next year",
+        Clause_199A_c_2_CarryforwardOut(qbi, earlierLosses), r.lossCarryforward)
+    + CheckAmount("199A(b)(1)(B)", "The REIT and partnership component",
+        Clause_199A_b_1_B_ReitPtpComponent(reitPtp), r.reitPtpComponent)
+    + CheckAmount("1.199A-1(d)(3)(iii)", "The REIT and partnership loss carried to the next year",
+        Clause_199A_1_d_3_iii_ReitPtpCarryforward(reitPtp), r.reitPtpCarryforward)
+    + CheckAmount("199A(b)(1)", "The combined amount", r.qbiComponent + r.reitPtpComponent, r.combinedAmount)
+    + CheckAmount("199A(a)(2)", "The limit by taxable income", Clause_199A_a_2_IncomeLimit(f), r.incomeLimit)
+    + CheckAmount("199A(a)", "The deduction", Clause_199A_a_Deduction(r.combinedAmount, r.incomeLimit), r.deduction)
+    + CheckAmount("199A(g)(2)", "The deduction a cooperative passes through",
+        Clause_199A_g_2_CooperativeDeduction(f, r.deduction), r.cooperativeDeduction)
+    + CheckAmount("199A(a)/total", "The deduction on Form 1040", r.deduction + r.cooperativeDeduction, r.totalDeduction)
   }
 
   // ---------------------------------------------------------------------------
-  // Statutory Subdivision Coverage & Citation Manifest
+  // Where each clause comes from, and what the module leaves out
   // ---------------------------------------------------------------------------
 
-  function ClauseCitations(): seq<TaxCore.ClauseCitation> {
+  function ClauseCitations(): seq<ClauseCitation> {
     [
-      TaxCore.ClauseCitation("Clause_199A_e2_Threshold", [
-        IrsSourceIds.USC_s199a__e_2,
-        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b01,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_header__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b3_PhaseInRange", [
-        IrsSourceIds.USC_s199a__b_3_B_i,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01,
-        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b3A_IsBelowOrAtThreshold", [
-        IrsSourceIds.USC_s199a__b_3_A,
-        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b2A_TwentyPct", [
-        IrsSourceIds.USC_s199a__a,
-        IrsSourceIds.USC_s199a__b_2
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b2B_i_FiftyPctWages", [
-        IrsSourceIds.USC_s199a__b_2,
-        IrsSourceIds.USC_s199a__b_4,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b2B_ii_TwentyFiveWagesPlusUbia", [
-        IrsSourceIds.USC_s199a__b_2,
-        IrsSourceIds.USC_s199a__b_4,
-        IrsSourceIds.USC_s199a__b_6,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b2B_WageUbiaLimit", [
-        IrsSourceIds.USC_s199a__b_2,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b3_PhaseInRatioScaled", [
-        IrsSourceIds.USC_s199a__b_3_B_ii,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01,
-        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_d3_ApplicablePctScaled", [
-        IrsSourceIds.USC_s199a__d_2,
-        IrsSourceIds.USC_s199a__d_3_A,
-        IrsSourceIds.USC_s199a__d_3_B,
-        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_d3_ScaledAmount", [
-        IrsSourceIds.USC_s199a__d_3_A,
-        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01,
-        IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b02
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b3B_ExcessAmount", [
-        IrsSourceIds.USC_s199a__b_3_B_iii,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b3B_PhaseInReduction", [
-        IrsSourceIds.USC_s199a__b_3_B_ii,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b3B_PhasedInQbiComponent", [
-        IrsSourceIds.USC_s199a__b_3_B_i,
-        IrsSourceIds.USC_s199a__b_3_B_cont,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_c2_NetQbi", [
-        IrsSourceIds.USC_s199a__c_1,
-        IrsSourceIds.USC_s199a__c_2,
-        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_c2_QbiLossCarryforwardOut", [
-        IrsSourceIds.USC_s199a__c_2,
-        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b2_BusinessComponent", [
-        IrsSourceIds.USC_s199a__b_2,
-        IrsSourceIds.USC_s199a__b_3_A,
-        IrsSourceIds.USC_s199a__b_3_B_i,
-        IrsSourceIds.USC_s199a__d_3_A
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b1B_TotalReitPtp", [
-        IrsSourceIds.USC_s199a__b_1,
-        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b1B_ReitPtpComponent", [
-        IrsSourceIds.USC_s199a__b_1,
-        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b1B_ReitPtpCarryforwardOut", [
-        IrsSourceIds.USC_s199a__b_1,
-        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b03,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b02
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_b1_CombinedComponent", [
-        IrsSourceIds.USC_s199a__b_1
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_a2_IncomeLimitBase", [
-        IrsSourceIds.USC_s199a__a,
-        IrsSourceIds.USC_s199a__e_1,
-        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_a2_IncomeLimitation", [
-        IrsSourceIds.USC_s199a__a
-      ]),
-      TaxCore.ClauseCitation("Clause_199A_a_Deduction", [
-        IrsSourceIds.USC_s199a__a,
-        IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02,
-        IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01
-      ])
+      ClauseCitation("Clause_199A_e_1_TaxableIncome", [IrsSourceIds.USC_s199a__e_1, IrsSourceIds.CORPUS_irs_8995a_inst_2025__specific_instructions__b01]),
+      ClauseCitation("Clause_199A_e_2_Threshold", [IrsSourceIds.USC_s199a__e_2, IrsSourceIds.CFR_s1_199a_1__b_12, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_header__b01]),
+      ClauseCitation("Clause_199A_WiderRangeApplies", [IrsSourceIds.USC_s199a__b_3_B_i, IrsSourceIds.USC_s199a__i_3]),
+      ClauseCitation("Clause_199A_b_3_B_Range", [IrsSourceIds.USC_s199a__b_3_B_i, IrsSourceIds.USC_s199a__b_3_B_ii, IrsSourceIds.CFR_s1_199a_1__b_4, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_199A_d_3_Range", [IrsSourceIds.USC_s199a__d_3_A, IrsSourceIds.USC_s199a__d_3_B, IrsSourceIds.CFR_s1_199a_1__b_2, IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_199A_c_3_A_ii_AllowedPart", [IrsSourceIds.USC_s199a__c_3_A, IrsSourceIds.CFR_s1_199a_3__b_1_iv_B]),
+      ClauseCitation("Clause_199A_3_b_1_vi_SelfEmploymentPart", [IrsSourceIds.CFR_s1_199a_3__b_1_vi]),
+      ClauseCitation("Clause_199A_c_1_QualifiedBusinessIncome", [IrsSourceIds.USC_s199a__c_1, IrsSourceIds.USC_s199a__c_4, IrsSourceIds.CFR_s1_199a_3__b_1_vi]),
+      ClauseCitation("Clause_199A_b_4_B_Wages", [IrsSourceIds.USC_s199a__b_4, IrsSourceIds.CFR_s1_199a_2__b_4]),
+      ClauseCitation("Clause_199A_d_1_A_IsQualified", [IrsSourceIds.USC_s199a__d_1, IrsSourceIds.USC_s199a__d_3_A, IrsSourceIds.CFR_s1_199a_1__d_2_i]),
+      ClauseCitation("Clause_199A_d_3_B_ApplicablePercentage", [IrsSourceIds.USC_s199a__d_3_B, IrsSourceIds.CFR_s1_199a_1__b_2, IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01]),
+      ClauseCitation("Clause_199A_d_3_A_ii_CountedPart", [IrsSourceIds.USC_s199a__d_3_A, IrsSourceIds.CFR_s1_199a_1__d_2_i, IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b01, IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_199A_4_b_2_Combined", [IrsSourceIds.CFR_s1_199a_4__b_2_i, IrsSourceIds.CFR_s1_199a_1__d_2_ii, IrsSourceIds.CORPUS_irs_8995a_schb_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_199A_c_2_EarlierLosses", [IrsSourceIds.USC_s199a__c_2, IrsSourceIds.CFR_s1_199a_3__b_1_iv_A, IrsSourceIds.CFR_s1_199a_3__b_1_iv_C_2, IrsSourceIds.CORPUS_irs_8995a_inst_2025__line_2__b01, IrsSourceIds.CORPUS_irs_8995a_inst_2025__determining_your_qbi_deduction__b19]),
+      ClauseCitation("Clause_199A_1_d_2_iii_LossesNetted", [IrsSourceIds.CFR_s1_199a_1__d_2_iii_A, IrsSourceIds.CORPUS_irs_8995a_schc_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_199A_c_2_CarryforwardOut", [IrsSourceIds.USC_s199a__c_2, IrsSourceIds.CFR_s1_199a_1__d_2_iii_B, IrsSourceIds.CFR_s1_199a_1__c_2, IrsSourceIds.CORPUS_irs_8995a_schc_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_199A_1_d_2_iii_ShareConforms", [IrsSourceIds.CFR_s1_199a_1__d_2_iii_A, IrsSourceIds.CORPUS_irs_8995a_inst_2025__schedule_c_form_8995_a_loss_netting_and__b01]),
+      ClauseCitation("Clause_199A_1_d_2_iii_AdjustedTotal", [IrsSourceIds.CFR_s1_199a_1__d_2_iii_A, IrsSourceIds.CORPUS_irs_8995a_schc_face_2025__face_page_1__b01]),
+      ClauseCitation("Clause_199A_b_2_B_Limit", [IrsSourceIds.USC_s199a__b_2, IrsSourceIds.CFR_s1_199a_1__d_2_iv_A, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_199A_b_3_B_ii_Reduction", [IrsSourceIds.USC_s199a__b_3_B_ii, IrsSourceIds.USC_s199a__b_3_B_iii, IrsSourceIds.CFR_s1_199a_1__b_9, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_199A_b_2_Amount", [IrsSourceIds.USC_s199a__b_2, IrsSourceIds.USC_s199a__b_3_A, IrsSourceIds.USC_s199a__b_3_B_i, IrsSourceIds.USC_s199a__b_3_B_cont, IrsSourceIds.CFR_s1_199a_1__d_2_iv_B]),
+      ClauseCitation("Clause_199A_b_7_PatronReduction", [IrsSourceIds.USC_s199a__b_7, IrsSourceIds.CFR_s1_199a_1__e_7, IrsSourceIds.CORPUS_irs_8995a_schd_face_2025__face_page_1__b01]),
+      ClauseCitation("Clause_199A_b_7_AmountAfterReduction", [IrsSourceIds.USC_s199a__b_7, IrsSourceIds.CORPUS_irs_8995a_inst_2025__line_15__b01]),
+      ClauseCitation("Clause_199A_b_1_A_Component", [IrsSourceIds.USC_s199a__b_1, IrsSourceIds.CFR_s1_199a_1__d_2_iii_A, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_199A_b_1_A_Sum", [IrsSourceIds.USC_s199a__b_1, IrsSourceIds.CFR_s1_199a_1__d_2_iv_A, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_199A_1_c_1_SimplifiedComponent", [IrsSourceIds.USC_s199a__b_3_A, IrsSourceIds.CFR_s1_199a_1__c_1, IrsSourceIds.CFR_s1_199a_1__c_2, IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_199A_1_d_3_ii_ServicePartnershipIncome", [IrsSourceIds.CFR_s1_199a_1__d_3_ii, IrsSourceIds.CORPUS_irs_8995a_scha_face_2025__face_part_ii__b01]),
+      ClauseCitation("Clause_199A_1_d_3_i_CombinedReitPtp", [IrsSourceIds.CFR_s1_199a_1__d_3_i, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_199A_b_1_B_ReitPtpComponent", [IrsSourceIds.USC_s199a__b_1, IrsSourceIds.CFR_s1_199a_1__d_3_iii, IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_199A_1_d_3_iii_ReitPtpCarryforward", [IrsSourceIds.CFR_s1_199a_1__d_3_iii, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b02, IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b03]),
+      ClauseCitation("Clause_1222_11_NetCapitalGain", [IrsSourceIds.CFR_s1_199a_1__b_3, IrsSourceIds.CORPUS_irs_8995a_inst_2025__line_34__b01]),
+      ClauseCitation("Clause_199A_1_b_3_NetCapitalGain", [IrsSourceIds.USC_s199a__a, IrsSourceIds.CFR_s1_199a_1__b_3]),
+      ClauseCitation("Clause_199A_a_2_IncomeLimit", [IrsSourceIds.USC_s199a__a, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_199A_a_Deduction", [IrsSourceIds.USC_s199a__a, IrsSourceIds.CFR_s1_199a_1__d_1]),
+      ClauseCitation("Clause_199A_g_2_CooperativeDeduction", [IrsSourceIds.USC_s199a__g_2_A, IrsSourceIds.USC_s199a__g_2_B, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iv__b01]),
+      ClauseCitation("Clause_Form8995_MayBeUsed", [IrsSourceIds.CORPUS_irs_8995_face_2025__face_page_1__b01])
     ]
   }
 
-  function OutOfScopeSubdivisions(): seq<TaxCore.OutOfScopeBlock> {
+  const HEADING := "A heading. Its paragraphs are cited one by one."
+  const ITEM_CHARACTER := "Decides whether one item counts. The module takes the net of the items that do, as the business's schedule or the K-1 statement gives it. The engine leaves these items out where each one is reported."
+  const COOPERATIVE_ITSELF := "Figures the deduction of the cooperative itself, on its own return. An individual reads only the part passed through, from Form 1099-PATR."
+
+  function OutOfScope(): seq<OutOfScopeBlock> {
     [
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__b, "Introductory heading for § 199A(b) combined QBI amount; operative paragraphs (b)(1)-(b)(6) are cited directly."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__b_5, "Acquisition/disposition W-2 wage allocation and agricultural/horticultural cooperative patron reduction (§ 199A(b)(5),(7)) are out of scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__b_7, "Acquisition/disposition W-2 wage allocation and agricultural/horticultural cooperative patron reduction (§ 199A(b)(5),(7)) are out of scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_A, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_i, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_ii, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_iii, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_iv, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_v, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_vi, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_vii, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__c_4, "Detailed QBI inclusion/exclusion rules (ECI, investment items, reasonable comp, guaranteed payments) under § 199A(c)(3)-(4) are upstream."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__d, "Qualified trade or business vs. employee service classification under § 199A(d)(1) is an upstream intake fact."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__d_1, "Qualified trade or business vs. employee service classification under § 199A(d)(1) is an upstream intake fact."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__e, "Qualified REIT dividend and PTP income definitions under § 199A(e)(3)-(4) are upstream Form 1099-DIV/K-1 facts."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__e_3, "Qualified REIT dividend and PTP income definitions under § 199A(e)(3)-(4) are upstream Form 1099-DIV/K-1 facts."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__e_4, "Qualified REIT dividend and PTP income definitions under § 199A(e)(3)-(4) are upstream Form 1099-DIV/K-1 facts."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_cont, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_i, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_ii, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_iii, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_B, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_C, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_2, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_3, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__f_4, "Special rules for partnerships, S-corps, trusts/estates, Puerto Rico, and regulations under § 199A(f) are outside single-business scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_1_A, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_1_B, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_1_C, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_A, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_B, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_C, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_D, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_E, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_A, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_B, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_C, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_D_i, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_D_ii, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_4, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_A, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_B, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_C, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_D, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_E, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__g_6, "Specified agricultural or horticultural cooperative DPAD deduction under § 199A(g) is outside individual Form 8995/8995-A scope."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__h, "Anti-abuse regulatory delegation under § 199A(h) is enforced upstream during entity/UBIA classification."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__i_1, "Post-2025 active QBI minimum deduction (§ 199A(i), effective after TY 2025) does not apply to Tax Year 2025 returns."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__i_2, "Post-2025 active QBI minimum deduction (§ 199A(i), effective after TY 2025) does not apply to Tax Year 2025 returns."),
-      TaxCore.OutOfScopeBlock(IrsSourceIds.USC_s199a__i_3, "Post-2025 active QBI minimum deduction (§ 199A(i), effective after TY 2025) does not apply to Tax Year 2025 returns.")
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__b, HEADING),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__b_5, "Splits the wages of a business bought or sold in the year, and of a short year. Not covered: the owner states the wages, and the engine does not ask about a sale either."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__b_6, "Defines the property that counts. The owner or the K-1 states the total basis, which is an input to the engine too."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c, HEADING),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3, HEADING),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B, ITEM_CHARACTER),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_i, ITEM_CHARACTER),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_ii, ITEM_CHARACTER),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_iii, ITEM_CHARACTER),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_iv, ITEM_CHARACTER),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_v, ITEM_CHARACTER),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_vi, ITEM_CHARACTER),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__c_3_B_vii, ITEM_CHARACTER),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__d, HEADING),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__d_2, "Says which businesses are a specified service. The owner's answer or the K-1 statement decides it, and it is an input to the engine too."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__e, HEADING),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__e_3, "Defines the REIT dividends that count. Form 1099-DIV box 5 and the K-1 statement report them."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__e_4, "Defines the partnership income that counts. The K-1 statement reports it."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A, "The deduction is figured by the partner or shareholder, as this module does."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_i, "The deduction is figured by the partner or shareholder, as this module does."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_ii, "The entity figures each owner's share and prints it on the K-1 statement."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_iii, "The entity figures each owner's share and prints it on the K-1 statement."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_A_cont, "The entity figures each owner's share and prints it on the K-1 statement."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_B, "Shares the wages and property of a trust or estate. The engine reports a gap for the QBI of a trust's K-1."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_1_C, "A business in Puerto Rico. Not covered: no fact says where a business earns its income, and the engine does not ask."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_2, "The alternative minimum tax takes the same deduction. IRC_055_AMT starts from the taxable income that holds it."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_3, "The deduction does not reduce self-employment tax or other taxes outside chapter 1. Their modules do not read it."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__f_4, "Gives the Secretary the power to write the regulations that this module cites."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_1_A, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_1_B, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_1_C, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_C, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_D, "An individual is always an eligible taxpayer."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_2_E, "Defines a qualified payment. Form 1099-PATR box 7 reports it."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_A, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_B, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_C, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_D_i, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_3_D_ii, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_4, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_A, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_B, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_C, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_D, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_5_E, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__g_6, COOPERATIVE_ITSELF),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__h, "Rules for the basis of property from related parties and exchanges. The stated total basis already follows them."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__i_1, "The $400 minimum deduction applies to taxable years beginning after December 31, 2025 (Pub. L. 119-21, § 70105(c))."),
+      OutOfScopeBlock(IrsSourceIds.USC_s199a__i_2, "The $400 minimum deduction applies to taxable years beginning after December 31, 2025 (Pub. L. 119-21, § 70105(c)).")
     ]
   }
 
-  function Coverage(): TaxCore.ModuleCoverage {
-    TaxCore.ModuleCoverage(
+  function Coverage(): ModuleCoverage {
+    ModuleCoverage(
       moduleName := "IRC_199A_QBI",
       coveredSections := [IrsSourceIds.SEC_USC_s199a],
       clauseCitations := ClauseCitations(),
-      outOfScope := OutOfScopeSubdivisions()
+      outOfScope := OutOfScope()
     )
   }
 
   // ---------------------------------------------------------------------------
-  // Machine-Checked Statutory Theorems (Z3 Lemmas)
+  // Theorems
   // ---------------------------------------------------------------------------
 
-  // Theorem 1: SSTB at or above threshold + range gets $0 business component.
-  lemma SSTBAbovePhaseInGetsZero(f: Facts)
-    requires ValidFacts(f)
-    requires f.isSSTB
-    requires f.taxableIncomeBeforeQbi >=
-      Clause_199A_e2_Threshold(f.filingStatus) + Clause_199A_b3_PhaseInRange(f.filingStatus)
-    ensures Clause_199A_b2_BusinessComponent(f) == 0
+  // § 199A(e)(2)(A): the indexed joint threshold is still 200 percent of the other one.
+  lemma Theorem_JointThresholdIsDouble()
+    ensures JOINT_THRESHOLD_2025.value == PercentOf(THRESHOLD_2025.value, JOINT_THRESHOLD_e2A)
+  {}
+
+  lemma IncomesLessLossesIsTheSum(amounts: seq<Dollars>)
+    ensures Incomes(amounts) - Losses(amounts) == SumSeq(amounts)
   {
-    var threshold := Clause_199A_e2_Threshold(f.filingStatus);
-    var range := Clause_199A_b3_PhaseInRange(f.filingStatus);
-    assert Clause_199A_d3_ApplicablePctScaled(true, f.taxableIncomeBeforeQbi, threshold, range) == 0;
+    if |amounts| > 0 { IncomesLessLossesIsTheSum(amounts[1..]); }
   }
 
-  // Theorem 2: Nonlinear W-2/UBIA phase-in component is bounded between Min(qbi20, wageLimit) and qbi20.
-  lemma PhaseInComponentBounded(
-    qbi20: Dollars,
-    wageLimit: Dollars,
-    ti: Dollars,
-    threshold: Dollars,
-    range: Dollars
-  )
-    requires range > 0
-    ensures Min(qbi20, wageLimit) <= Clause_199A_b3B_PhasedInQbiComponent(qbi20, wageLimit, ti, threshold, range) <= qbi20
+  // Nothing is lost: on Form 8995-A the QBI of the year less the earlier losses is the QBI that the
+  // limits are applied to, less the loss carried forward.
+  lemma Theorem_LossesAreUsedOrCarried(f: Facts, r: ReturnSnapshot)
+    requires ReturnObeys_IRC_199A(f, r) && !r.usesForm8995
+    ensures SumSeq(r.qbiOfEach) - Clause_199A_c_2_EarlierLosses(f)
+      == SumSeq(r.adjustedQbiOfEach) - r.lossCarryforward
   {
-    if ti > threshold && ti < threshold + range && wageLimit < qbi20 {
-      var ratio := Clause_199A_b3_PhaseInRatioScaled(ti, threshold, range);
-      var excess := Clause_199A_b3B_ExcessAmount(qbi20, wageLimit);
-      assert excess == qbi20 - wageLimit && excess > 0;
-      RoundRatioScaledBounds(excess, ratio, 100000);
-    }
+    IncomesLessLossesIsTheSum(r.qbiOfEach);
   }
 
-  // Theorem 3: Final § 199A deduction is non-negative and <= 20% of Pos(ti - netCapGain).
-  lemma DeductionBounds(f: Facts, r: ReturnSnapshot)
-    requires ValidFacts(f) && ReturnObeys_IRC_199A(f, r)
-    ensures 0 <= r.qbiDeduction <= Clause_199A_a2_IncomeLimitation(f.taxableIncomeBeforeQbi, f.netCapitalGainPlusQualDiv)
+  // § 199A(d)(1)(A): above the range a specified service business gives no deduction, uses no
+  // carryforward, and its loss is not carried.
+  lemma Theorem_ServiceBusinessAboveTheRangeDoesNotCount(f: Facts, r: ReturnSnapshot, b: TradeOrBusiness)
+    requires ReturnObeys_IRC_199A(f, r) && f.businesses == [b] && b.isSpecifiedService
+    requires Clause_199A_e_1_TaxableIncome(f) > PositionOfReturn(f).threshold + PositionOfReturn(f).serviceRange
+    ensures r.qbiOfEach == []
+    ensures r.qbiComponent == 0
+    ensures r.lossCarryforward == Pos(Clause_199A_c_2_EarlierLosses(f))
   {
-    var threshold := Clause_199A_e2_Threshold(f.filingStatus);
-    var range := Clause_199A_b3_PhaseInRange(f.filingStatus);
-    var netQbi := Clause_199A_c2_NetQbi(f.qbi, f.priorQbiLossCarryforward);
-    if Clause_199A_b3A_IsBelowOrAtThreshold(f.taxableIncomeBeforeQbi, threshold) {
-      RoundRatioNonNeg(20 * netQbi, 100);
-    } else {
-      var pct := Clause_199A_d3_ApplicablePctScaled(f.isSSTB, f.taxableIncomeBeforeQbi, threshold, range);
-      var adjQbi := Pos(Clause_199A_d3_ScaledAmount(netQbi, pct));
-      var adjW2 := Pos(Clause_199A_d3_ScaledAmount(f.w2Wages, pct));
-      var adjUbia := Pos(Clause_199A_d3_ScaledAmount(f.ubia, pct));
-      var qbi20 := Clause_199A_b2A_TwentyPct(adjQbi);
-      var wageLimit := Clause_199A_b2B_WageUbiaLimit(adjW2, adjUbia);
-      RoundRatioNonNeg(20 * adjQbi, 100);
-      RoundRatioNonNeg(50 * adjW2, 100);
-      PhaseInComponentBounded(qbi20, wageLimit, f.taxableIncomeBeforeQbi, threshold, range);
-    }
-    var totalReit := Clause_199A_b1B_TotalReitPtp(f.reitPtpIncome, f.priorReitPtpCarryforward);
-    RoundRatioNonNeg(20 * totalReit, 100);
-    var base := Clause_199A_a2_IncomeLimitBase(f.taxableIncomeBeforeQbi, f.netCapitalGainPlusQualDiv);
-    RoundRatioNonNeg(20 * base, 100);
+    var at := PositionOfReturn(f);
+    assert f.businesses[1..] == [];
+    assert ListedBusinesses(f.businesses, at) == [];
+    assert !r.usesForm8995;
+    assert r.adjustedQbiOfEach == [];
   }
 
-  // Theorem 4: Uniqueness (no loophole) — all seven dollar outputs are uniquely determined.
-  lemma ReturnUniqueness(f: Facts, r1: ReturnSnapshot, r2: ReturnSnapshot)
-    requires ValidFacts(f)
-    requires ReturnObeys_IRC_199A(f, r1) && ReturnObeys_IRC_199A(f, r2)
-    ensures r1.businessComponent == r2.businessComponent
-    ensures r1.reitPtpComponent == r2.reitPtpComponent
-    ensures r1.combinedComponent == r2.combinedComponent
-    ensures r1.incomeLimitation == r2.incomeLimitation
-    ensures r1.qbiDeduction == r2.qbiDeduction
-    ensures r1.qbiLossCarryforwardOut == r2.qbiLossCarryforwardOut
-    ensures r1.reitPtpLossCarryforwardOut == r2.reitPtpLossCarryforwardOut
+  // § 199A(a)(2): the deduction is never negative and never more than the limit.
+  lemma Theorem_DeductionBounds(f: Facts, r: ReturnSnapshot)
+    requires ReturnObeys_IRC_199A(f, r)
+    ensures 0 <= r.deduction <= r.incomeLimit
+  {
+    RoundRatioNonNeg(
+      Pos(Clause_199A_e_1_TaxableIncome(f) - Clause_199A_1_b_3_NetCapitalGain(f)) * INCOME_RATE_a2.value, PERCENT);
+  }
+
+  // The regulations' examples. Each business has only the amounts the example gives.
+  function ExampleBusiness(isService: bool, aggregation: int, qbi: Dollars, wages: Dollars): TradeOrBusiness {
+    TradeOrBusiness(isService, aggregation, qbi * PERCENT, 0, 0, 0, 0, 0, 0, 0, 0, wages, true, 0, 0, 0, 0)
+  }
+
+  // The two parts of a business in the examples: its QBI and its wages, when it counts in full.
+  lemma ExampleCountsInFull(aggregation: int, qbi: Dollars, wages: Dollars, at: IncomePosition)
+    requires at.serviceRange > 0
+    ensures Clause_199A_d_3_A_ii_CountedPart(ExampleBusiness(false, aggregation, qbi, wages), at)
+      == Listed(qbi, wages, 0, 0, 0)
+  {
+    var b := ExampleBusiness(false, aggregation, qbi, wages);
+    assert Clause_199A_c_1_QualifiedBusinessIncome(b) == RoundSigned(qbi * PERCENT, PERCENT);
+    assert RoundSigned(qbi * PERCENT, PERCENT) == qbi;
+    assert PartOf(qbi, Share(1, 1)) == qbi && PartOf(wages, Share(1, 1)) == wages;
+  }
+
+  // The position of Examples 5 and 6: 60 percent through the range of a joint return in 2018.
+  function Example5Position(): IncomePosition
+    ensures Example5Position().limitRange > 0 && Example5Position().serviceRange > 0
+  {
+    PositionOf(MFJ, EX5_TAXABLE_INCOME.value, LAST_YEAR_BEFORE_e2B.value)
+  }
+
+  // Example 5 of 26 CFR § 1.199A-1(d)(4): the wage limit phases in.
+  lemma Theorem_RegulationExample5()
+    ensures Clause_199A_b_1_A_Component(Listed(EX5_QBI.value, EX5_WAGES.value, 0, 0, 0), EX5_QBI.value, Example5Position())
+      == EX5_DEDUCTION.value
+  {}
+
+  // Example 6: the same business as a specified service counts at 40 percent.
+  lemma Theorem_RegulationExample6()
+    ensures
+      var b := ExampleBusiness(true, 0, EX5_QBI.value, EX5_WAGES.value);
+      var service := Clause_199A_d_3_A_ii_CountedPart(b, Example5Position());
+      && service == Listed(EX6_QBI.value, EX6_WAGES.value, 0, 0, 0)
+      && Clause_199A_b_1_A_Component(service, service.qbi, Example5Position()) == EX6_DEDUCTION.value
+  {
+    var b := ExampleBusiness(true, 0, EX5_QBI.value, EX5_WAGES.value);
+    assert Clause_199A_c_1_QualifiedBusinessIncome(b) == RoundSigned(EX5_QBI.value * PERCENT, PERCENT);
+    assert RoundSigned(EX5_QBI.value * PERCENT, PERCENT) == EX5_QBI.value;
+    var share := Clause_199A_d_3_B_ApplicablePercentage(Example5Position());
+    assert PartOf(EX5_QBI.value, share) == EX6_QBI.value;
+    assert PartOf(EX5_WAGES.value, share) == EX6_WAGES.value;
+    assert Clause_199A_d_3_A_ii_CountedPart(b, Example5Position()) == Listed(EX6_QBI.value, EX6_WAGES.value, 0, 0, 0);
+    assert Clause_199A_b_1_A_Component(Listed(EX6_QBI.value, EX6_WAGES.value, 0, 0, 0), EX6_QBI.value, Example5Position())
+      == EX6_DEDUCTION.value;
+  }
+
+  // Examples 7 to 11: a single person in 2018, far above the range.
+  function Example7Position(income: Dollars): IncomePosition
+    ensures Example7Position(income).limitRange > 0 && Example7Position(income).serviceRange > 0
+  {
+    PositionOf(Single, income, LAST_YEAR_BEFORE_e2B.value)
+  }
+
+  // Three businesses in one aggregation: their amounts are added.
+  lemma ExampleAggregation(first: Dollars, second: Dollars, third: Dollars, wages1: Dollars, wages3: Dollars, at: IncomePosition)
+    requires at.serviceRange > 0
+    ensures Clause_199A_4_b_2_Combined([
+        ExampleBusiness(false, 1, first, wages1),
+        ExampleBusiness(false, 1, second, 0),
+        ExampleBusiness(false, 1, third, wages3)], at)
+      == Listed(first + second + third, wages1 + wages3, 0, 0, 0)
+  {
+    var x := ExampleBusiness(false, 1, first, wages1);
+    var y := ExampleBusiness(false, 1, second, 0);
+    var z := ExampleBusiness(false, 1, third, wages3);
+    ExampleCountsInFull(1, first, wages1, at);
+    ExampleCountsInFull(1, second, 0, at);
+    ExampleCountsInFull(1, third, wages3, at);
+    assert [x, y, z][1..] == [y, z];
+    assert [y, z][1..] == [z];
+    assert [z][1..] == [];
+    assert Clause_199A_4_b_2_Combined([z], at) == Listed(third, wages3, 0, 0, 0);
+    assert Clause_199A_4_b_2_Combined([y, z], at) == Listed(second + third, wages3, 0, 0, 0);
+  }
+
+  // Example 7: each business takes its own wage limit, so the one with no wages gives nothing.
+  lemma Theorem_RegulationExample7()
+    ensures
+      var at := Example7Position(EX7_TAXABLE_INCOME.value);
+      Clause_199A_b_1_A_Component(Listed(EX7_INCOME.value, EX7_WAGES.value, 0, 0, 0), EX7_INCOME.value, at)
+        + Clause_199A_b_1_A_Component(Listed(EX7_INCOME.value, 0, 0, 0, 0), EX7_INCOME.value, at)
+        + Clause_199A_b_1_A_Component(Listed(EX7_SMALL_INCOME.value, EX7_WAGES.value, 0, 0, 0), EX7_SMALL_INCOME.value, at)
+        == EX7_DEDUCTION.value
+  {}
+
+  // Example 8: the same three, aggregated.
+  lemma Theorem_RegulationExample8()
+    ensures
+      var at := Example7Position(EX7_TAXABLE_INCOME.value);
+      var all := Clause_199A_4_b_2_Combined([
+        ExampleBusiness(false, 1, EX7_INCOME.value, EX7_WAGES.value),
+        ExampleBusiness(false, 1, EX7_INCOME.value, 0),
+        ExampleBusiness(false, 1, EX7_SMALL_INCOME.value, EX7_WAGES.value)], at);
+      Clause_199A_b_1_A_Component(all, all.qbi, at) == EX8_DEDUCTION.value
+  {
+    ExampleAggregation(EX7_INCOME.value, EX7_INCOME.value, EX7_SMALL_INCOME.value,
+      EX7_WAGES.value, EX7_WAGES.value, Example7Position(EX7_TAXABLE_INCOME.value));
+  }
+
+  lemma IncomesAndLossesOfThree(first: Dollars, second: Dollars, third: Dollars)
+    ensures Incomes([first, second, third]) == Pos(first) + Pos(second) + Pos(third)
+    ensures Losses([first, second, third]) == Pos(-first) + Pos(-second) + Pos(-third)
+  {
+    assert [first, second, third][1..] == [second, third];
+    assert [second, third][1..] == [third];
+    assert [third][1..] == [];
+    assert Incomes([third]) == Pos(third) && Losses([third]) == Pos(-third);
+    assert Incomes([second, third]) == Pos(second) + Pos(third);
+    assert Losses([second, third]) == Pos(-second) + Pos(-third);
+  }
+
+  // Example 9: the loss of one business falls on the other two in proportion. No other whole-dollar
+  // shares conform. The wage limit then applies to what is left.
+  lemma Theorem_RegulationExample9(adjustedX: Dollars, adjustedY: Dollars)
+    requires
+      var qbi := [EX7_INCOME.value, EX7_INCOME.value, -EX9_LOSS.value];
+      SharesConform(qbi, [adjustedX, adjustedY, 0], Clause_199A_1_d_2_iii_LossesNetted(qbi, 0), Incomes(qbi))
+    ensures adjustedX == EX9_ADJUSTED.value && adjustedY == EX9_ADJUSTED.value
+    ensures
+      var at := Example7Position(EX9_TAXABLE_INCOME.value);
+      Clause_199A_b_1_A_Component(Listed(EX7_INCOME.value, EX7_WAGES.value, 0, 0, 0), adjustedX, at)
+        + Clause_199A_b_1_A_Component(Listed(EX7_INCOME.value, 0, 0, 0, 0), adjustedY, at)
+        + Clause_199A_b_1_A_Component(Listed(-EX9_LOSS.value, EX7_WAGES.value, 0, 0, 0), 0, at)
+        == EX9_DEDUCTION.value
+  {
+    var qbi := [EX7_INCOME.value, EX7_INCOME.value, -EX9_LOSS.value];
+    var adjusted := [adjustedX, adjustedY, 0];
+    IncomesAndLossesOfThree(EX7_INCOME.value, EX7_INCOME.value, -EX9_LOSS.value);
+    var incomes := EX7_INCOME.value + EX7_INCOME.value;
+    assert Clause_199A_1_d_2_iii_LossesNetted(qbi, 0) == EX9_LOSS.value;
+    assert Clause_199A_1_d_2_iii_ShareConforms(qbi[0], adjusted[0], EX9_LOSS.value, incomes);
+    assert Clause_199A_1_d_2_iii_ShareConforms(qbi[1], adjusted[1], EX9_LOSS.value, incomes);
+  }
+
+  // Example 10: the three businesses of Example 9, aggregated. The loss lowers the QBI, and the wages
+  // of the business with the loss count.
+  lemma Theorem_RegulationExample10()
+    ensures
+      var at := Example7Position(EX9_TAXABLE_INCOME.value);
+      var all := Clause_199A_4_b_2_Combined([
+        ExampleBusiness(false, 1, EX7_INCOME.value, EX7_WAGES.value),
+        ExampleBusiness(false, 1, EX7_INCOME.value, 0),
+        ExampleBusiness(false, 1, -EX9_LOSS.value, EX7_WAGES.value)], at);
+      Clause_199A_b_1_A_Component(all, all.qbi, at) == EX10_DEDUCTION.value
+  {
+    ExampleAggregation(EX7_INCOME.value, EX7_INCOME.value, -EX9_LOSS.value,
+      EX7_WAGES.value, EX7_WAGES.value, Example7Position(EX9_TAXABLE_INCOME.value));
+  }
+
+  // Example 11: a loss larger than the incomes carries its rest to the next year.
+  lemma Theorem_RegulationExample11()
+    ensures Clause_199A_c_2_CarryforwardOut([EX7_INCOME.value, EX7_INCOME.value, -EX11_LOSS.value], 0)
+      == EX11_CARRYFORWARD.value
+  {
+    IncomesAndLossesOfThree(EX7_INCOME.value, EX7_INCOME.value, -EX11_LOSS.value);
+  }
+
+  // Example 1 of 26 CFR § 1.199A-7(g): a patron below the threshold, with the deduction that the
+  // cooperative passes through.
+  lemma Theorem_PatronExample1()
+    ensures
+      var at := PositionOf(MFJ, PATRON_EX1_TAXABLE_INCOME.value, TAX_YEAR);
+      var grain := Listed(PATRON_EX1_QBI.value, PATRON_EX1_QBI.value, 0,
+        PATRON_EX1_ALLOCABLE_QBI.value, PATRON_EX1_ALLOCABLE_WAGES.value);
+      && Clause_199A_b_1_A_Component(grain, grain.qbi, at) == PATRON_EX1_COMBINED.value
+      && PATRON_EX1_COMBINED.value + PATRON_EX1_PASSED_THROUGH.value == PATRON_EX1_DEDUCTION.value
   {}
 }
