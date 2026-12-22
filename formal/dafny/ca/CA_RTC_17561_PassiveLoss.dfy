@@ -20,6 +20,8 @@
  *   - 26 CFR § 1.469-2T(f)(2) and (f)(4), significant participation and equity-financed lending. The engine
  *     reports a gap for a passive business with net income and for a passive Schedule K-1.
  *   - Credits from a publicly traded partnership (IRC § 469(k)(1)). The engine reports a gap.
+ *   - The federal return of registered domestic partners "as if" they were spouses (§ 17024.5(h)(2)(B)). The
+ *     module takes its amounts as facts. The engine reports a gap.
  *   - A child's tax (form FTB 3800) on lines 6 and 15 of form FTB 3801-CR. The engine reports a gap.
  * IRC § 469(h) and (i)(6), participation, and (c)(7)(B), the hours of a professional, are stated answers.
  * So is the grouping of rentals into activities. The federal election to treat all rentals as one is part of
@@ -74,9 +76,9 @@ module CA_RTC_17561_PassiveLoss {
     "CA17561-C-SALE-GAIN",
     PartOfTheActivitysLoss,
     IncomeForAllActivities,
+    CaSourceIds.CA_RTC_s17561__c + "; 26 CFR § 1.469-2T(c)(2)(i)(A)(1)",
     CaSourceIds.CA_RTC_s17561__c,
-    CaSourceIds.CA_RTC_s17561__c,
-    "§ 17561(c) keeps the words that IRC § 469(g)(1)(A) had from 1988 to 1996. They set the activity's loss against the income of all passive activities and do not say where a gain on the sale goes. Congress rewrote them back to 1987, because they are \"not entirely clear where the activity is disposed of at a gain\": the loss takes into account \"all income, gain, and loss, including gain or loss recognized on the disposition\" (H.R. Rep. 104-586). Form FTB 3801 uses the federal instructions, which do the same. The other reading counts the gain with the other passive activities. The two differ only when those have a loss."
+    "§ 17561(c) keeps the words that IRC § 469(g)(1)(A) had from 1988 to 1996. They set the activity's loss against the income of all passive activities and do not say where a gain on the sale goes. Congress rewrote them back to 1987, because they are \"not entirely clear where the activity is disposed of at a gain\": the loss takes into account \"all income, gain, and loss, including gain or loss recognized on the disposition\" (H.R. Rep. 104-586). Form FTB 3801 uses the federal instructions, which do the same. 26 CFR § 1.469-2T(c)(2)(i)(A)(1), which § 17024.5(d) applies, treats the gain \"as gross income from such activity\". The other reading counts the gain with the other passive activities. The two differ only when those have a loss."
   )
 
   // § 17561(a) and IRC § 469(i)(3)(E)(iv): modified adjusted gross income of a federal professional.
@@ -86,9 +88,9 @@ module CA_RTC_17561_PassiveLoss {
     "CA17561-A-PROFESSIONAL-AGI",
     FederalLossGoesBack,
     OnlyTheNetPassiveLoss,
-    "IRC § 469(i)(3)(E)(iv); " + CaSourceIds.CORPUS_ca_3801_inst_2025__part_ii__b02,
+    "IRC § 469(i)(3)(E)(iv); 26 CFR § 1.469-9(j)(1); " + CaSourceIds.CORPUS_ca_3801_inst_2025__part_ii__b02,
     CaSourceIds.CA_RTC_s17561__a,
-    "The limit uses federal adjusted gross income (§ 17024.5(h)(2)(A)), \"without regard to\" a passive activity loss \"or any loss allowable by reason of subsection (c)(7)\". The federal return of a real estate professional deducts such a loss, and line 6 takes the federal amount, which leaves each losing rental out and each profitable one in. The other reading: subsection (c)(7) \"shall not apply\", so only the net loss of all the rentals, passive for California, is left out. OPEN: for a person. The two differ when a professional has a rental with a loss and one with income."
+    "The limit uses federal adjusted gross income (§ 17024.5(h)(2)(A)), \"without regard to\" a passive activity loss \"or any loss allowable by reason of subsection (c)(7)\". The federal return of a real estate professional deducts such a loss, and 26 CFR § 1.469-9(j)(1) says that such losses \"are not taken into account in determining adjusted gross income\" for this limit. Line 6 takes the federal amount, which leaves this year's loss of each losing rental out and keeps each profitable one in. The other reading: subsection (c)(7) \"shall not apply\", so each rental is passive, and only the net loss of all the passive activities is left out. OPEN: for a person. The two differ when a professional has a rental with a loss and passive income or a rental with a profit."
   )
 
   // IRC § 469(i)(3)(E)(iii): the deductions that modified adjusted gross income leaves out.
@@ -148,7 +150,7 @@ module CA_RTC_17561_PassiveLoss {
     EachFormByItsNetLoss,
     "26 CFR § 1.469-1T(f)(2)(ii)(A)",
     CaSourceIds.CORPUS_ca_3801_face_2025__face_part_ix__b01,
-    "The regulation, which § 17024.5(d) applies, disallows the same part of each deduction of the activity. Part IX first takes the income on a form off the losses on that form, and shares by what is left. The total is the same. The parts differ when the activity has income on one of the forms."
+    "The regulation, which § 17024.5(d) applies, disallows the same part of each deduction of the activity. Part IX first takes the income on a form off the losses on that form, and shares by what is left. The total is the same. The parts differ when the activity has income on one of the forms. The engine puts no such activity on form FTB 3801 and leaves Part IX blank."
   )
 
   // Lines 10 and 11 of form FTB 3801 when line 3 is not a loss.
@@ -187,6 +189,30 @@ module CA_RTC_17561_PassiveLoss {
     "With no credits above the tax on passive income there is no passive activity credit, and all the credits are allowed. The instructions for line 7 enter line 5 on line 17. The words on line 17 add lines 6 and 16, which is more than the credits."
   )
 
+  // Line 13 of form FTB 3801-CR when the return does not need form FTB 3801.
+  datatype Line13Reading = LossUsesTheLimitFirst | OnlyLine9OfTheForm
+
+  const ACTIVE_LINE_13_RULE: RuleChoice<Line13Reading> := RuleChoice(
+    "CA3801CR-LINE13-NO-3801",
+    LossUsesTheLimitFirst,
+    OnlyLine9OfTheForm,
+    "IRC § 469(i)(2) and (i)(3)(D)(i)",
+    CaSourceIds.CORPUS_ca_3801cr_face_2025__face_part_ii__b01,
+    "The statute has one limit for \"the aggregate amount\" of losses and credits, and applies it \"first, to the passive activity loss\". A return does not need form FTB 3801 when the allowance covers a rental loss in full (General Information B). Line 13 then has no line 9 to take: \"Enter the amount, if any, from line 9 of form FTB 3801\". Read word for word, the loss and the credits each get the whole limit."
+  )
+
+  // IRC § 469(j)(10): a loss carried from years before the owner used the rental as a home.
+  datatype HomeIncomeReading = NotTakenIntoAccount | AbsorbsTheCarriedLoss
+
+  const ACTIVE_HOME_INCOME_RULE: RuleChoice<HomeIncomeReading> := RuleChoice(
+    "CA17561-HOME-INCOME",
+    NotTakenIntoAccount,
+    AbsorbsTheCarriedLoss,
+    "IRC § 469(j)(10); 26 CFR § 1.469-2(c)(7)(vii)",
+    "IRC § 469(f)(1)(A); " + CaSourceIds.CORPUS_irs_8582_inst_2025__former_passive_activities__b01,
+    "In a year when § 280A(c)(5) applies to a rental, its income \"shall not be taken into account for purposes of this section\", and the regulation takes it out of passive income. So it does not absorb a loss that earlier years carried, and the loss is carried on. The other reading treats the home as a former passive activity, whose income the carried loss offsets."
+  )
+
   function Conflict<T>(rule: RuleChoice<T>, kind: string, chosen: string, rejected: string, scope: string): RuleConflictRecord {
     RuleConflictRecord(rule.id, "CA_RTC_17561_PassiveLoss", kind, chosen, rejected, rule.chosenSource, rule.rejectedSource, scope, rule.reason)
   }
@@ -197,8 +223,8 @@ module CA_RTC_17561_PassiveLoss {
         "The gain reduces the loss of the activity that was sold", "The gain counts with the other passive activities",
         "A whole activity sold at a gain, with a carried loss, next to a loss of the other passive activities"),
       Conflict(ACTIVE_PROFESSIONAL_AGI_RULE, "choice",
-        "Each rental loss that the federal return allowed goes back", "Only the net loss of the rentals goes back",
-        "A federal real estate professional with a rental loss and a rental profit, a California passive loss, and income between $100,000 and $150,000"),
+        "Each rental loss of this year goes back", "Only the net loss of all the passive activities goes back",
+        "A federal real estate professional with a rental loss and another rental's profit or passive income, a California passive loss, and income between $100,000 and $150,000"),
       Conflict(ACTIVE_MODIFIED_AGI_RULE, "partial_conflict",
         "Only the deductions the statute lists", "Also half of self-employment tax",
         "Self-employment tax, a rental loss with active participation, and income between $100,000 and $150,000"),
@@ -222,7 +248,13 @@ module CA_RTC_17561_PassiveLoss {
         "A low-income housing credit above the tax on net passive income"),
       Conflict(ACTIVE_ALL_CREDITS_RULE, "partial_conflict",
         "Line 17 is line 5", "Line 17 is line 6 plus line 16",
-        "The tax on net passive income is more than the credits")
+        "The tax on net passive income is more than the credits"),
+      Conflict(ACTIVE_LINE_13_RULE, "partial_conflict",
+        "The rental loss uses the limit first", "Line 13 is blank with no form FTB 3801",
+        "A rental loss that the allowance covers in full, no form FTB 3801, and a credit on line 1"),
+      Conflict(ACTIVE_HOME_INCOME_RULE, "partial_conflict",
+        "The home's income does not absorb the carried loss", "The carried loss offsets the home's income",
+        "A rental used as a home this year, with income and a loss carried from an earlier year")
     ]
   }
 
@@ -251,7 +283,8 @@ module CA_RTC_17561_PassiveLoss {
     income: Dollars,
     deductions: Dollars,          // Of this year, with California depreciation (CA_RTC_17250_Depreciation)
     carriedLoss: Dollars,         // Column (c) of Parts IV and V: disallowed for California in earlier years
-    federalAfterLimits: Dollars   // Worksheet column (d): the federal amount (IRC_469_PassiveLoss)
+    federalOfThisYear: Dollars,   // Passive Activity Worksheet, column (d): the federal net amount before the limits
+    federalAfterLimits: Dollars   // Adjustment Worksheet, column (d): with the carried losses allowed (IRC_469_PassiveLoss)
   )
 
   datatype Activity = Activity(
@@ -291,7 +324,11 @@ module CA_RTC_17561_PassiveLoss {
     federalProfessional: bool,          // IRC § 469(c)(7)(B), the stated answer on the federal return
     activities: seq<Activity>,          // With the nonpassive ones on the same schedules
     credits: seq<Credit>,
-    federalAgi: Dollars,                // § 17024.5(h)(2)(A): Form 1040 line 11. No module figures this total
+    // § 17024.5(h)(2)(A): Form 1040 line 11. No module figures this total. For registered domestic partners,
+    // (B) takes a federal return "computed as if" they were spouses. This field, the federal amounts of the
+    // activities and the adjustments below must then come from that return. The engine figures none of it:
+    // every amount of forms FTB 3801 and FTB 3801-CR is a gap on such a filing.
+    federalAgi: Dollars,
     federalAllowance: Dollars,          // Form 8582 line 9 (IRC_469_PassiveLoss)
     taxableSocialSecurity: Dollars,     // IRC § 86 (IRC_086_SocialSecurity)
     excludedBondInterest: Dollars,      // IRC § 135, Form 8815. No module figures it
@@ -479,7 +516,8 @@ module CA_RTC_17561_PassiveLoss {
    * What the activity adds to the income and the losses of IRC § 469(d)(1): its columns (a) to (c) of Part IV
    * or V.
    *   - Not passive this year: a carried loss, "offset against the income from such activity" (§ 469(f)(1)).
-   *     § 17561(c) covers a "former passive activity" too, so a sale releases what is left.
+   *     § 17561(c) covers a "former passive activity" too, so a sale releases what is left. The income of a
+   *     home of § 280A(c)(5) is not taken into account, so it offsets nothing (§ 469(j)(10)).
    *   - Sold: the part of the loss that § 17561(c) does not release. An installment sale releases the same
    *     part of this year's loss and of the carried loss.
    *   - Net income that the regulations treat as nonpassive: none of it.
@@ -491,7 +529,8 @@ module CA_RTC_17561_PassiveLoss {
     var carried := Clause_469_b_CarriedLoss(a);
     var released := Clause_17561_c_ReleasedLoss(a);
     if !Clause_17561_a_IsPassive(a) then
-      var covered := Min(Pos(NetOfThisYear(a)), carried);
+      var isOut := a.homeUnder280A && ACTIVE_HOME_INCOME_RULE.chosen == NotTakenIntoAccount;
+      var covered := if isOut then 0 else Min(Pos(NetOfThisYear(a)), carried);
       if carried == 0 || a.disposition.SoldInFull? then NOTHING
       else Row(covered, 0, carried - ReleasedPart(a, carried - covered))
     else if released > 0 then
@@ -628,38 +667,57 @@ module CA_RTC_17561_PassiveLoss {
     if f.filingStatus == MFS then THRESHOLD_SEPARATE_i5Aii.value else THRESHOLD_i3A.value
   }
 
-  function FederalNet(a: Activity): Dollars {
+  function FederalOfThisYear(a: Activity): Dollars {
+    SumSeq(seq(|a.items|, i requires 0 <= i < |a.items| => a.items[i].federalOfThisYear))
+  }
+
+  function FederalAfterLimits(a: Activity): Dollars {
     SumSeq(seq(|a.items|, i requires 0 <= i < |a.items| => a.items[i].federalAfterLimits))
   }
 
-  // The rentals that IRC § 469(c)(7)(A) made nonpassive on the federal return, with their federal amounts.
-  function FederalNetsOfTheProfessional(f: Facts): seq<Dollars> {
-    seq(|f.activities|, i requires 0 <= i < |f.activities| =>
-      var a := f.activities[i];
-      if f.federalProfessional && a.kind.UseOfRealEstate? && Clause_469_j_8_IsRentalActivity(a) && a.materiallyParticipated
-      then FederalNet(a) else 0)
+  // IRC § 469(c)(7)(A): a rental that is not passive on the federal return of a professional.
+  predicate Clause_469_c_7_A_NonpassiveFederally(f: Facts, a: Activity) {
+    f.federalProfessional && a.kind.UseOfRealEstate? && Clause_469_j_8_IsRentalActivity(a) && a.materiallyParticipated
   }
 
-  // IRC § 469(i)(3)(E)(iv): "any loss allowable by reason of subsection (c)(7)", which federal adjusted
-  // gross income deducts.
-  function Clause_469_i_3_E_ProfessionalLosses(f: Facts): Dollars {
-    var nets := FederalNetsOfTheProfessional(f);
+  // IRC § 469(i)(3)(E)(iv): "any loss allowable by reason of subsection (c)(7)". It is the rental's loss of
+  // this year. A carried loss stays a passive one, which the federal limits allow (26 CFR § 1.469-9(e)(2)).
+  function ProfessionalLoss(f: Facts, a: Activity): Dollars {
+    if Clause_469_c_7_A_NonpassiveFederally(f, a) then Pos(-FederalOfThisYear(a)) else 0
+  }
+
+  // What a passive activity, as California counts them, adds to federal adjusted gross income. The loss of
+  // one that was sold is not a passive one.
+  function PassiveInFederalAgi(a: Activity): Dollars {
+    if !Clause_17561_a_IsPassive(a) || Clause_17561_f_AppliedSeparately(a, TAX_YEAR) then 0
+    else if a.disposition.SoldInFull? then Pos(FederalAfterLimits(a))
+    else FederalAfterLimits(a)
+  }
+
+  /*
+   * IRC § 469(i)(3)(E)(iv): adjusted gross income "without regard to ... any passive activity loss or any loss
+   * allowable by reason of subsection (c)(7)". The federal return deducted `federalAllowance` of a passive
+   * activity loss and the professional's losses of this year.
+   */
+  function Clause_469_i_3_E_LossesThatGoBack(f: Facts): Dollars {
     match ACTIVE_PROFESSIONAL_AGI_RULE.chosen
-    case FederalLossGoesBack => SumSeq(seq(|nets|, i requires 0 <= i < |nets| => Pos(-nets[i])))
-    case OnlyTheNetPassiveLoss => Pos(-SumSeq(nets))
+    case FederalLossGoesBack =>
+      f.federalAllowance
+      + SumSeq(seq(|f.activities|, i requires 0 <= i < |f.activities| => ProfessionalLoss(f, f.activities[i])))
+    case OnlyTheNetPassiveLoss =>
+      Pos(-SumSeq(seq(|f.activities|, i requires 0 <= i < |f.activities| => PassiveInFederalAgi(f.activities[i]))))
   }
 
   /*
    * § 17024.5(h)(2)(A): the adjusted gross income of a limit is "the amount required to be shown ... on the
-   * federal tax return". IRC § 469(i)(3)(E) determines it "without regard to" each amount it lists. The
-   * federal return deducts `federalAllowance` of a passive activity loss, so that amount goes back.
+   * federal tax return". IRC § 469(i)(3)(E) determines it "without regard to" each amount it lists.
    */
   function Clause_469_i_3_E_ModifiedAgi(f: Facts): Dollars {
     f.federalAgi
     - f.taxableSocialSecurity
     + f.excludedBondInterest + f.excludedAdoptionBenefits
     + f.retirementDeduction + f.studentLoanInterest + f.section250Deduction
-    + f.federalAllowance + Clause_469_i_3_E_ProfessionalLosses(f)
+    + Clause_469_i_3_E_LossesThatGoBack(f)
     + (match ACTIVE_MODIFIED_AGI_RULE.chosen
        case DeductionsTheStatuteLists => 0
        case AlsoHalfOfSelfEmploymentTax => f.halfSelfEmploymentTax)
@@ -821,6 +879,16 @@ module CA_RTC_17561_PassiveLoss {
   // IRC § 469(i)(3)(D)(i): the loss uses the limit first. `usedByLoss` is line 9 of form FTB 3801.
   function Clause_469_i_3_D_LeftOfLimit(f: Facts, usedByLoss: Dollars): Dollars {
     Pos(Clause_469_i_3_A_Ceiling(f) - usedByLoss)
+  }
+
+  // IRC § 469(i)(2) and (i)(3)(D)(i): what the loss used of the limit (line 13).
+  function Clause_469_i_3_D_UsedByLoss(f: Facts, r: ReturnSnapshot): Dollars
+    requires ValidFacts(f) && |r.results| == |f.activities|
+  {
+    if r.form3801.Filed? then AllowanceOnReturn(f, r)
+    else match ACTIVE_LINE_13_RULE.chosen
+      case LossUsesTheLimitFirst => Clause_469_i_Allowance(f)
+      case OnlyLine9OfTheForm => 0
   }
 
   // IRC § 469(j)(5): the credits whose "deduction equivalent" fits in what is left of the limit (line 16).
@@ -1085,7 +1153,7 @@ module CA_RTC_17561_PassiveLoss {
   function CheckCredits(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
     requires ValidFacts(f) && |r.results| == |f.activities| && |r.unallowedCredits| == |f.credits|
   {
-    var usedByLoss := if r.form3801.Filed? then AllowanceOnReturn(f, r) else 0;
+    var usedByLoss := Clause_469_i_3_D_UsedByLoss(f, r);
     var allowed := Clause_469_a_1_AllowedCredits(f, usedByLoss);
     match r.form3801CR
     case CreditFormNotFiled =>
@@ -1202,6 +1270,43 @@ module CA_RTC_17561_PassiveLoss {
     ensures Clause_17561_a_IsPassive(a)
   {}
 
+  /*
+   * 26 CFR § 1.469-9(j)(2), its example with any amounts. A professional has `other` income, a rental X with a
+   * loss of this year and carried losses, and a rental Y with income that the carried losses offset. The
+   * federal return allows X's loss, Y's income and an allowance. Modified adjusted gross income is `other`:
+   * no loss goes back twice. (The example: 50,000, 20,000, 40,000 and 25,000, so federal AGI is 5,000.)
+   */
+  lemma ProfessionalExample(f: Facts, other: Dollars, loss: Dollars, income: Dollars, allowance: Dollars)
+    requires loss >= 0 && income >= 0 && allowance >= 0
+    requires f.federalProfessional && |f.activities| == 1 + 1
+    requires forall i :: 0 <= i < |f.activities| ==>
+      var a := f.activities[i];
+      a.kind.UseOfRealEstate? && a.customerUse.LongTerm? && !a.otherRentalException && |a.items| == 1
+    requires f.activities[0].materiallyParticipated && !f.activities[1].materiallyParticipated
+    requires f.activities[0].items[0].federalOfThisYear == -loss
+    requires f.federalAllowance == allowance && f.federalAgi == other - loss - income - allowance + income
+    requires f.taxableSocialSecurity == 0 && f.excludedBondInterest == 0 && f.excludedAdoptionBenefits == 0
+    requires f.retirementDeduction == 0 && f.studentLoanInterest == 0 && f.section250Deduction == 0
+    ensures Clause_469_i_3_E_ModifiedAgi(f) == other
+  {
+    var x := f.activities[0];
+    var losses := seq(|f.activities|, i requires 0 <= i < |f.activities| => ProfessionalLoss(f, f.activities[i]));
+    SumOfOne(x.items[0].federalOfThisYear);
+    assert seq(|x.items|, i requires 0 <= i < |x.items| => x.items[i].federalOfThisYear) == [x.items[0].federalOfThisYear];
+    assert losses == [loss, 0];
+    assert losses[1..] == [0];
+    SumOfOne(0);
+  }
+
+  // IRC § 469(i)(2): the loss and the credits share one limit. What the loss used and what is left for the
+  // credits add up to the limit.
+  lemma OneLimitForLossesAndCredits(f: Facts, r: ReturnSnapshot)
+    requires ValidFacts(f) && |r.results| == |f.activities| && r.form3801.NotFiled?
+    requires Clause_469_i_5_B_SubsectionApplies(f)
+    ensures var used := Clause_469_i_3_D_UsedByLoss(f, r);
+      used + Clause_469_i_3_D_LeftOfLimit(f, used) == Clause_469_i_3_A_Ceiling(f)
+  {}
+
   // The statute takes 50 percent of the excess off the limit. Lines 5 to 8 take 50 percent of what is left
   // below $150,000. The two agree at every income.
   lemma CeilingIsFormLine8(f: Facts)
@@ -1285,6 +1390,8 @@ module CA_RTC_17561_PassiveLoss {
       ClauseCitation("Clause_469_d_1_Row", [CaSourceIds.CORPUS_ca_3801_face_2025__face_part_iv__b01, CaSourceIds.CORPUS_ca_3801_face_2025__face_part_v__b01, CaSourceIds.CORPUS_irs_8582_inst_2025__former_passive_activities__b02]),
       ClauseCitation("Clause_469_i_2_DollarLimit", [CaSourceIds.CORPUS_ca_3801_face_2025__face_part_ii__b01, CaSourceIds.CORPUS_ca_3801cr_face_2025__face_part_ii__b01]),
       ClauseCitation("Clause_469_i_3_E_ModifiedAgi", [CaSourceIds.CORPUS_ca_3801_inst_2025__part_ii__b02, CaSourceIds.CORPUS_ca_3801cr_inst_2025__line_10__b01, CaSourceIds.CORPUS_irs_8582_inst_2025__line_6__b01]),
+      ClauseCitation("Clause_469_i_3_E_LossesThatGoBack", [CaSourceIds.CORPUS_ca_3801_inst_2025__part_ii__b02, CaSourceIds.CORPUS_irs_8582_inst_2025__line_6__b01]),
+      ClauseCitation("Clause_469_i_3_D_UsedByLoss", [CaSourceIds.CORPUS_ca_3801cr_face_2025__face_part_ii__b01, CaSourceIds.CORPUS_ca_3801_inst_2025__b_who_must_file__b01]),
       ClauseCitation("Clause_469_d_2_TaxOnPassiveIncome", [CaSourceIds.CORPUS_ca_3801cr_inst_2025__line_6__b01]),
       ClauseCitation("Clause_469_j_5_RentalCredits", [CaSourceIds.CORPUS_ca_3801cr_inst_2025__line_15__b01]),
       ClauseCitation("Clause_469_a_1_AllowedCredits", [CaSourceIds.CORPUS_ca_3801cr_inst_2025__line_7__b01, CaSourceIds.CORPUS_ca_3801cr_face_2025__face_part_iii__b01]),

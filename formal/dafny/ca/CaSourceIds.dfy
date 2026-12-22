@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/ca/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-ca.db (sha256: ffddcb98a3351b8f0634b34c19482118a51448494736717008ec8d61cfeeccc7)
- * Constants:       33 section IDs, 493 block IDs
+ * Constants:       33 section IDs, 494 block IDs
  */
 
 module CaSourceIds {
@@ -532,6 +532,7 @@ module CaSourceIds {
   const CORPUS_ftb_pub_1100_2025__page_4_ftb_pub_1100_2025__b01: string := "ftb-pub-1100-2025::sec::page-4-ftb-pub-1100-2025::b01"
   const CORPUS_ftb_pub_737_2025__line_5__b01: string := "ftb-pub-737-2025::sec::line-5::b01"
   const CORPUS_irs_1040_inst_2025__line_16__b03: string := "irs-1040-inst-2025::sec::line-16::b03"
+  const CORPUS_irs_8582_inst_2025__former_passive_activities__b01: string := "irs-8582-inst-2025::sec::former-passive-activities::b01"
   const CORPUS_irs_8582_inst_2025__former_passive_activities__b02: string := "irs-8582-inst-2025::sec::former-passive-activities::b02"
   const CORPUS_irs_8582_inst_2025__line_6__b01: string := "irs-8582-inst-2025::sec::line-6::b01"
   const CORPUS_irs_8582_inst_2025__part_vii_allocation_of_unallowed_losses__b01: string := "irs-8582-inst-2025::sec::part-vii-allocation-of-unallowed-losses::b01"

@@ -16,20 +16,28 @@
  *       the gain or loss of a rental's property sales on Form 4797 (IRC_1231_1245_1250)
  *       federalAfterLimits: Schedule E lines 21, 22 and 26 (IRC_469_PassiveLoss)
  *       federalAllowance: Form 8582 line 9 (IRC_469_PassiveLoss)
- *       taxableIncome: Form 540 line 19 (CA_RTC_17041_TaxBrackets)
+ *       taxableIncome: Form 540 line 19, taken as given. sweep17041.ts checks it.
  *       taxableSocialSecurity, retirementDeduction, studentLoanInterest, halfSelfEmploymentTax
  *   - Engine amounts that nothing checks, so a wrong one passes here:
- *       federalAgi: Form 1040 line 11b.
+ *       federalAgi: Form 1040 line 11b. It matters only where Part II of a form is used, so on olver, leonin
+ *         and gitara any amount passes.
  *       excludedBondInterest (Form 8815 line 14) and excludedAdoptionBenefits (Form 8839 line 30).
  *       the low-income housing credits that form FTB 3521 figures (R&TC § 17058 has no module).
  *   - Constants: section250Deduction is 0, and no scenario here is a publicly traded partnership.
  *   - homeUnder280A is the engine's own test of the days (rentals/dwellingUse.ts).
  *
- * The snapshot is form FTB 3801 lines 1a to 3 and 6 to 11, Parts VI and VII and the totals of the Schedule E
- * worksheet; Schedule CA (540) line 5; and form FTB 3801-CR lines 1a to 17. The unallowed part of each
- * credit is on no form: the engine's allocation gives it, and form FTB 3523 line 36 must agree with it.
- * This file also compares, row by row, the Passive Activity Worksheet, Part VIII and columns (c) and (d) of
- * the Schedule E worksheet. Nothing checks lines 4, 5 and 7, the ratio columns, or Part IV of FTB 3801-CR.
+ * The snapshot is every amount of the two forms that the module takes: form FTB 3801 lines 1a to 3, 6 and 8 to
+ * 11, column (c) of Parts VI and VII and the totals of the Schedule E worksheet; Schedule CA (540) line 5;
+ * and form FTB 3801-CR lines 1a to 8, 10, 12 and 14 to 17. `otherAmounts` compares every other amount with
+ * the module's rows: lines 4, 5 and 7, both worksheets and Parts IV to VIII of form FTB 3801, and lines 9,
+ * 11, 13 and 21 of form FTB 3801-CR. The sweep fails when a form has an amount that neither reads, and when
+ * $1,000 more on any amount of four returns passes.
+ *
+ * Not checked:
+ *   - The names, the "form or schedule" cells and the ratio columns. A ratio is text, and only its number of
+ *     places is used. Part IX is blank on every return.
+ *   - What each credit carries to next year. No form prints it, so it comes from the engine's own allocation,
+ *     and must be a ratable share. Form FTB 3523 line 36 must agree with it for the research credits.
  *
  * Schedule C and Schedule F (Schedule CA lines 3 and 6): the engine reports a gap for a passive business or
  * farm, so only the made-up returns below reach those lines.
@@ -60,6 +68,7 @@ import {
   loadModules,
   scenarioNamed,
   toDafny,
+  unnoticedChanges,
   violationsOf,
   wholeReturn,
   type Evaluated,
@@ -101,6 +110,8 @@ interface Item {
   income: number;
   deductions: number;
   carried: number;
+  /* Before the federal limits, and after them. */
+  federalNow: number;
   federal: number;
 }
 
@@ -236,6 +247,7 @@ const itemToDafny = (item: Item) =>
     item.income,
     item.deductions,
     item.carried,
+    item.federalNow,
     item.federal,
   );
 
@@ -370,6 +382,8 @@ const check = (facts: PassiveFacts, snapshot: Snapshot): Violation[] =>
     ),
   );
 
+const netOfRow = ([income, loss, carried]: Row) => income - loss - carried;
+
 const texts = (found: Violation[]) => found.map(describeViolation).join("; ");
 
 /* === The facts of one return === */
@@ -444,6 +458,7 @@ const itemOf = (schedule: ScheduleName, net: number, federal: number, carried = 
   income: Math.max(0, net),
   deductions: Math.max(0, -net),
   carried,
+  federalNow: federal,
   federal,
 });
 
@@ -484,7 +499,8 @@ function rentalActivity(scenario: Scenario, result: Evaluated, property: Propert
   const royalty = value.propertyType === "royalties";
   const id = factKey.replace(/^rental\.property\./, "");
   const stated = factValue(scenario, `ca_passive.prior_year_unallowed_loss.${id}`);
-  const deductions = federalExpenses(scheduleE, property) + moreDeductionsInCalifornia(value);
+  const income = whole(value.rentsReceived) + whole(value.royaltiesReceived);
+  const federalDeductions = federalExpenses(scheduleE, property);
   const kind = royalty
     ? value.royaltyActivity === "portfolio"
       ? "PortfolioInvestment"
@@ -509,9 +525,10 @@ function rentalActivity(scenario: Scenario, result: Evaluated, property: Propert
     items: [
       {
         schedule: "ScheduleE",
-        income: whole(value.rentsReceived) + whole(value.royaltiesReceived),
-        deductions,
+        income,
+        deductions: federalDeductions + moreDeductionsInCalifornia(value),
         carried: whole(typeof stated === "number" ? stated : 0),
+        federalNow: income - federalDeductions,
         federal: 0,
       },
       ...salesOf(result, factKey),
@@ -813,46 +830,138 @@ function snapshotOf(result: Evaluated, facts: PassiveFacts): Snapshot {
   };
 }
 
-/* === The rows of Side 2 and Part VIII, which the module does not see === */
+/* === The amounts that the snapshot does not hold === */
 
-const WORKSHEET_ROWS = [1, 2, 3, 4, 5, 6, 7];
+const LINE_4 = `${FORM}.0.line.4_smaller_of_1d_or_3_loss`;
+const LINE_5 = `${FORM}.0.line.5_special_allowance_income_limit`;
+const LINE_7 = `${FORM}.0.line.7_limit_minus_modified_agi`;
+const CREDIT_LINE_11 = `${CREDIT_FORM}.0.line.11_limit_minus_modified_agi`;
+const CREDIT_LINE_13 = `${CREDIT_FORM}.0.line.13_ftb_3801_line_9_amount`;
+const CREDIT_LINE_21 = `${CREDIT_FORM}.1.line.21_unallowed_credit_reduced_basis`;
+
+/* The ids that the snapshot reads. */
+const isInSnapshot = (fieldId: string): boolean =>
+  [...Object.values(LINE), ...Object.values(WORKSHEET)].some(
+    (each) => each === fieldId && each !== LINE.line4,
+  ) ||
+  (fieldId !== CREDIT_LINE.line9 && Object.values(CREDIT_LINE).flat(2).includes(fieldId)) ||
+  /\.part6\.row\d_col_c_special_allowance$|\.part7\.row\d_col_c_unallowed_loss$/.test(fieldId);
+
+/* The module's row of an activity in Part IV or Part V. */
+function lawRow(facts: PassiveFacts, activity: Activity, part: "part4" | "part5"): Row {
+  const clause =
+    part === "part4" ? passive.__default.Clause__469__i__1__PartIV : passive.__default.PartV;
+  const row = clause(factsToDafny(facts), activityToDafny(activity));
+  return [row.dtor_income.toNumber(), row.dtor_loss.toNumber(), row.dtor_carried.toNumber()];
+}
+
+const COLUMNS_ABC = ["col_a_net_income", "col_b_net_loss", "col_c_prior_unallowed_loss"];
+const shortName = (name: string) =>
+  name.replace("Schedule E property", "property").split(", ").slice(0, 2).join(", ");
+
+/*
+ * What each of these amounts must be, by field id. A row is found by the name that it prints; an amount
+ * whose row is missing is a mistake too.
+ */
+function otherAmounts(result: Evaluated, facts: PassiveFacts, snapshot: Snapshot) {
+  const expected = new Map<string, number>();
+  const missing: string[] = [];
+  const form = linesOf(result, FORM);
+  const creditForm = linesOf(result, CREDIT_FORM);
+  const limit = facts.status === "married_filing_separately" ? 75_000 : 150_000;
+  const { form: lines, credits, results } = snapshot;
+  if (credits?.partII) {
+    const { line10 } = credits.partII;
+    expected.set(CREDIT_LINE.line9, limit);
+    expected.set(CREDIT_LINE_11, Math.max(0, limit - line10));
+    // With line 10 at or above line 9 the form skips line 13.
+    expected.set(CREDIT_LINE_13, line10 < limit ? (lines?.partII?.line9 ?? 0) : 0);
+  }
+  if (credits) expected.set(CREDIT_LINE_21, total(facts.credits.map(({ election }) => election)));
+  if (!lines) return { expected, missing, fields: creditForm };
+  if (lines.partII) {
+    expected.set(LINE_4, Math.min(-lines.line1d, -lines.line3));
+    expected.set(LINE_5, limit);
+    expected.set(LINE_7, Math.max(0, limit - lines.partII.line6));
+  }
+  const add = (part: string, name: string, amounts: Array<[column: string, amount: number]>) => {
+    const row = rowOf(form, part, name);
+    if (row === undefined) {
+      if (amounts.some(([, amount]) => amount !== 0)) missing.push(`${part}: no row for ${name}`);
+      return;
+    }
+    for (const [column, amount] of amounts) {
+      expected.set(`${row}_${column}`, amount);
+      const sum = `${FORM}.2.${part}.total_${column}`;
+      if (!/overall|ratio/.test(column)) expected.set(sum, (expected.get(sum) ?? 0) + amount);
+    }
+  };
+  const isLimited = lines.line3 < 0;
+  facts.activities.forEach((activity, index) => {
+    const { name, items } = activity;
+    const [item] = items;
+    const { unallowed, allowance } = results[index];
+    const net = item.income - item.deductions;
+    const side2 = `${FORM}.1.adjustment_worksheet.schedule_e_row${index + 1}`;
+    expected.set(`${side2}_california_amount_col_c`, net - item.carried + unallowed);
+    expected.set(`${side2}_federal_amount_col_d`, item.federal);
+    const rows = (["part4", "part5"] as const).map((part) => lawRow(facts, activity, part));
+    const [inPart4, inPart5] = rows.map(netOfRow);
+    rows.forEach((row, at) => {
+      const overall = netOfRow(row);
+      add(at === 0 ? "part4" : "part5", name, [
+        ...COLUMNS_ABC.map((column, each): [string, number] => [column, row[each]]),
+        ["col_d_overall_gain", Math.max(0, overall)],
+        ["col_e_overall_loss", Math.max(0, -overall)],
+      ]);
+    });
+    if (rows.some((row) => row.some((amount) => amount !== 0))) {
+      const row = [1, 2, 3, 4, 5, 6, 7]
+        .map((each) => `${FORM}.1.passive_worksheet.row${each}`)
+        .find((each) => str(form, `${each}_activity_description_col_a`) === shortName(name));
+      if (row === undefined) missing.push(`Passive Activity Worksheet: no row for ${name}`);
+      else {
+        expected.set(`${row}_federal_amount_col_d`, item.federalNow);
+        expected.set(`${row}_california_adjustment_col_e`, net - item.federalNow);
+        expected.set(`${row}_california_amount_col_f`, net);
+      }
+    }
+    if (!isLimited) return;
+    const rentalLoss = Math.max(0, -inPart4);
+    if ((lines.partII?.line9 ?? 0) > 0)
+      add("part6", name, [
+        ["col_a_loss", rentalLoss],
+        ["col_c_special_allowance", allowance],
+        ["col_d_loss_less_allowance", rentalLoss - allowance],
+      ]);
+    // Parts VII and VIII list the losses that the allowance leaves, when it leaves one on the return.
+    if (results.every((each) => each.unallowed === 0)) return;
+    const left = rentalLoss - allowance + Math.max(0, -inPart5);
+    const losses = left === 0 ? 0 : total(rows.map(([, loss, carried]) => loss + carried));
+    add("part7", name, [
+      ["col_a_loss", left],
+      ["col_c_unallowed_loss", unallowed],
+    ]);
+    add("part8", name, [
+      ["col_a_loss", losses],
+      ["col_b_unallowed_loss", unallowed],
+      ["col_c_allowed_loss", losses - unallowed],
+    ]);
+  });
+  return { expected, missing, fields: { ...form, ...creditForm } };
+}
 
 function wrongRows(result: Evaluated, facts: PassiveFacts, snapshot: Snapshot): string[] {
-  if (!files(result, FORM)) return [];
-  const form = linesOf(result, FORM);
-  const wrong: string[] = [];
-  const compare = (what: string, expected: number, shown: number | undefined) => {
-    if (expected !== (shown ?? 0)) wrong.push(`${what}: ${shown}, not ${expected}`);
-  };
-  const shortName = (name: string) => name.split(", ").slice(0, 2).join(", ");
-  facts.activities.forEach(({ name, items: [item] }, index) => {
-    const { unallowed } = snapshot.results[index];
-    const own = `${FORM}.1.adjustment_worksheet.schedule_e_row${index + 1}`;
-    const net = item.income - item.deductions;
-    compare(
-      `${name} column (c)`,
-      net - item.carried + unallowed,
-      optNum(form, `${own}_california_amount_col_c`),
-    );
-    compare(`${name} column (d)`, item.federal, optNum(form, `${own}_federal_amount_col_d`));
-    const listed = WORKSHEET_ROWS.map((row) => `${FORM}.1.passive_worksheet.row${row}`).find(
-      (row) => name.startsWith(str(form, `${row}_activity_description_col_a`) || "?"),
-    );
-    if (listed)
-      compare(
-        `${shortName(name)} column (f)`,
-        net,
-        optNum(form, `${listed}_california_amount_col_f`),
-      );
-    const partVIII = rowOf(form, "part8", name, [1, 2, 3, 4, 5]);
-    if (partVIII)
-      compare(
-        `${name} Part VIII column (c)`,
-        Math.max(0, -net) + item.carried - unallowed,
-        optNum(form, `${partVIII}_col_c_allowed_loss`),
-      );
+  const { expected, missing, fields } = otherAmounts(result, facts, snapshot);
+  const wrong = [...expected].flatMap(([fieldId, amount]) => {
+    const shown = optNum(fields, fieldId) ?? 0;
+    return shown === amount ? [] : [`${fieldId}: ${shown}, not ${amount}`];
   });
-  return wrong;
+  const unread = Object.keys(fields).filter(
+    (fieldId) =>
+      typeof fields[fieldId] === "number" && !expected.has(fieldId) && !isInSnapshot(fieldId),
+  );
+  return [...wrong, ...missing, ...unread.map((fieldId) => `nothing reads ${fieldId}`)];
 }
 
 /* Form FTB 3523 line 36 holds the research credits that form FTB 3801-CR allows. */
@@ -888,6 +997,9 @@ function read(scenario: Scenario, result: Evaluated): Checked {
       throw new Error(`blank with no reason: ${blank.join(", ")}`);
     if (blank.length > 0) throw new LeftOut(String(reason));
   }
+  const hasLimited = files(result, FORM) || files(result, CREDIT_FORM);
+  if (hasLimited && files(result, "schedule-rdp"))
+    throw new Error("registered domestic partners: the engine had no gap on form FTB 3801");
   const adjustment = blankLines(result, "schedule-ca", [ADJUSTMENT.b, ADJUSTMENT.c]);
   if (adjustment.reason?.startsWith("engine gap")) throw new LeftOut(adjustment.reason);
   const facts = factsOf(scenario, result);
@@ -1098,7 +1210,6 @@ interface Example {
 }
 
 const NO_ROW: Row = [0, 0, 0];
-const netOfRow = ([income, loss, carried]: Row) => income - loss - carried;
 
 /* The form's own sums, from its rows. */
 function linesFrom({
@@ -1137,7 +1248,11 @@ const snapshotFrom = ({ form, rows, schedules }: Omit<Example, "what" | "facts">
   unallowedCredits: [],
 });
 
-const onE = (federal: number): Partial<Item> => ({ schedule: "ScheduleE", federal });
+const onE = (federal: number): Partial<Item> => ({
+  schedule: "ScheduleE",
+  federalNow: federal,
+  federal,
+});
 const sheet = (california: number, federal: number): ScheduleResult => ({
   worksheet: { c: california, d: federal, e: california - federal },
   a: federal,
@@ -1161,12 +1276,19 @@ const TWO_BUSINESSES = {
     business(amounts(30_000, 0, 0, onE(30_000))),
   ],
 };
-/* A federal professional: one rental with a loss of $20,000 and $100,000 carried, one with $40,000 of income. */
+/*
+ * 26 CFR 1.469-9(j)(2): other income of $50,000, a rental X with a loss of $20,000 and $100,000 carried, and a
+ * rental Y with $40,000. The federal return allows $85,000 of X's losses: this year's $20,000, $40,000 against
+ * Y, and $25,000 of allowance.
+ */
 const PROFESSIONAL = {
   professional: true,
   activities: [
-    { ...rental(amounts(0, 20_000, 100_000, { federal: -20_000 })), material: true },
-    { ...rental(amounts(40_000, 0, 0, { federal: 40_000 })), active: false },
+    {
+      ...rental(amounts(0, 20_000, 100_000, { federalNow: -20_000, federal: -85_000 })),
+      material: true,
+    },
+    { ...rental(amounts(40_000, 0, 0, { federalNow: 40_000, federal: 40_000 })), active: false },
   ],
   agi: 5_000,
   federalAllowance: 25_000,
@@ -1257,6 +1379,28 @@ const EXAMPLES: Example[] = [
       [0, 0],
     ],
     rejects: "469(i)(1)/3801 L1b",
+  },
+  {
+    what: "the same professional with the losses of earlier years added back twice: $115,000 on line 6",
+    facts: PROFESSIONAL,
+    form: { line1: [0, 20_000, 100_000], line2: [40_000, 0, 0], partII: [115_000, 17_500, 17_500] },
+    rows: [
+      [17_500, 62_500],
+      [0, 0],
+    ],
+    rejects: "469(i)(3)(E)/3801 L6",
+  },
+  {
+    what: "§ 469(j)(10): a rented home with $5,000 of income and $3,000 carried from an earlier year. The $3,000 is carried on",
+    facts: { activities: [{ ...rental(amounts(5_000, 0, 3_000)), home: true }], agi: 200_000 },
+    form: { line1: [0, 0, 3_000], partII: [200_000, 0, 0] },
+    rows: [[0, 3_000]],
+  },
+  {
+    what: "the same home with its income set against the $3,000 (CA17561-HOME-INCOME)",
+    facts: { activities: [{ ...rental(amounts(5_000, 0, 3_000)), home: true }], agi: 200_000 },
+    rows: [[0, 0]],
+    rejects: "469(a)(1)/unallowed",
   },
   {
     what: "a professional deducts a rental loss of $30,000 in full on the California return",
@@ -1526,6 +1670,59 @@ function creditExamples(tracker: SweepTracker): void {
   }
 }
 
+/*
+ * CA3801CR-LINE13-NO-3801: income of $100,000, a rental loss of $20,000 that the allowance covers, so no form
+ * FTB 3801, and a research credit of $2,000 from the rental. $5,000 of the limit is left, a tax of $465.
+ */
+function limitUsedOnce(tracker: SweepTracker): void {
+  const taxableIncome = 80_000;
+  const credit: Credit = {
+    ...RESEARCH,
+    current: 2_000,
+    rental: true,
+    active: true,
+    activeThen: true,
+  };
+  const facts = withFacts({
+    activities: [rental(amounts(0, 20_000, 0, onE(-20_000)))],
+    credits: [credit],
+    agi: 80_000,
+    federalAllowance: 20_000,
+    taxableIncome,
+  });
+  const taxOn = (income: number) => caTaxOnTaxableIncome(income, "single") ?? 0;
+  const returnWith = (line14: number) => {
+    const line15 = taxOn(taxableIncome) - taxOn(taxableIncome - line14);
+    const line16 = Math.min(2_000, line15);
+    const none: CreditLine = [0, 0, 0];
+    const credits: CreditLines = {
+      lines: [[2_000, 0, 2_000], none, none, none],
+      line5: 2_000,
+      line6: 0,
+      line7: 2_000,
+      partII: { line8: 2_000, line10: 100_000, line12: 25_000, line14, line15, line16 },
+      line17: line16,
+    };
+    const schedules = { scheduleE: withoutSheet(-20_000, -20_000) };
+    const snapshot = {
+      ...snapshotFrom({ rows: [[0, 0]], schedules }),
+      credits,
+      unallowedCredits: [2_000 - line16],
+    };
+    return { line16, found: check(facts, snapshot) };
+  };
+  const [once, twice] = [returnWith(5_000), returnWith(25_000)];
+  if (once.found.length === 0 && once.line16 === 465) tracker.recordPass();
+  else tracker.recordFail(`the limit used once: ${once.line16}: ${texts(once.found)}`);
+  tracker.recordNeg(
+    twice.found.some(({ clause }) => clause === "469(a)(1)/3801-CR L17"),
+    `the limit used twice: ${texts(twice.found)}`,
+  );
+  console.log(
+    `  - no form FTB 3801, a covered rental loss of 20000 and a credit of 2000: line 17 is ${once.line16}, not ${twice.line16}`,
+  );
+}
+
 /* === The engine's own functions on many made-up returns === */
 
 /* The same numbers on each run. */
@@ -1772,6 +1969,8 @@ interface Edit {
   change?: Record<string, object>;
   add?: Record<string, unknown>;
   decide?: Record<string, unknown>;
+  /* Facts taken from another scenario, each with some values changed. */
+  copy?: { from: string; keys: string[]; change: object };
 }
 
 const CATEGORIES: Array<[RegExp, string]> = [
@@ -1780,7 +1979,7 @@ const CATEGORIES: Array<[RegExp, string]> = [
   [/^(rental|ca_passive)\./, "rental"],
 ];
 
-async function edited({ base, change = {}, add = {}, decide = {} }: Edit): Promise<Scenario> {
+async function edited({ base, change = {}, add = {}, decide = {}, copy }: Edit): Promise<Scenario> {
   const scenario = await scenarioNamed(base);
   for (const key of Object.keys(change))
     if (factValue(scenario, key) === undefined) throw new Error(`${base} has no fact ${key}`);
@@ -1801,7 +2000,24 @@ async function edited({ base, change = {}, add = {}, decide = {} }: Edit): Promi
   const decisions = scenario.decisions.map((each) =>
     each.decisionKey in decide ? { ...each, decision: decide[each.decisionKey] } : each,
   );
-  return { ...scenario, facts: [...facts, ...added], decisions } as Scenario;
+  const stated = new Set(decisions.map(({ decisionKey }) => decisionKey));
+  const decided = Object.entries(decide)
+    .filter(([key]) => !stated.has(key))
+    .map(([decisionKey, decision]) => ({
+      ...decisions[0],
+      id: decisionKey,
+      decisionKey,
+      decision,
+    }));
+  const other = copy === undefined ? undefined : await scenarioNamed(copy.from);
+  const copied = (other?.facts ?? [])
+    .filter(({ key }) => copy?.keys.includes(key))
+    .map((fact) => ({ ...fact, value: { ...(fact.value as object), ...copy?.change } }));
+  return {
+    ...scenario,
+    facts: [...facts, ...added, ...copied],
+    decisions: [...decisions, ...decided],
+  } as Scenario;
 }
 
 const ORIOLE = "rental.property.oriole-house";
@@ -1905,6 +2121,44 @@ const EDITS: Edit[] = [
   },
 ];
 
+/* The engine reports a gap on each, so no return prints a wrong amount. An entry with no gap fails. */
+const GAPS: Edit[] = [
+  {
+    what: "§ 17561(c): a rental sold in full with a carried loss",
+    base: "noal",
+    change: { [ORIOLE]: { disposedOfEntirely: true } },
+  },
+  {
+    what: "§ 17024.5(h)(2)(B): registered domestic partners with a rental loss",
+    base: "reanne",
+    copy: {
+      from: "noal",
+      keys: [ORIOLE],
+      change: { owner: "taxpayer", priorYearUnallowedLoss: 0 },
+    },
+    add: {
+      [`${CARRIED}.oriole-house`]: 0,
+      [PROFESSIONAL_KEY]: false,
+      "rental.payments_require_1099": false,
+    },
+  },
+];
+
+async function engineGaps(tracker: SweepTracker): Promise<void> {
+  console.log("The engine reports a gap:");
+  for (const edit of GAPS) {
+    const scenario = await edited(edit);
+    try {
+      read(scenario, await wholeReturn(scenario));
+      tracker.recordFail(`the engine reports no gap: ${edit.what}`);
+    } catch (error) {
+      if (!(error instanceof LeftOut)) throw error;
+      tracker.recordPass();
+      console.log(`  - ${edit.what} (${edit.base}): ${error.message.slice(0, 160)}`);
+    }
+  }
+}
+
 /*
  * Where the engine and the module differ. `amounts` must stay as listed: an entry that changes fails.
  *   - engine error: the law and the 2025 form agree, and the engine does something else.
@@ -1916,7 +2170,7 @@ interface KnownDifference extends Edit {
   amounts: Array<[clause: string, law: number, engine: number]>;
 }
 
-const LINE_5 = "17551(a)/Sch CA line 5 column";
+const ADJUSTMENT_CLAUSE = "17551(a)/Sch CA line 5 column";
 const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     side: "engine error",
@@ -1980,6 +2234,18 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
     amounts: [
       ["469(j)(4)/3801 Part VII", 10_362, 8_500],
       ["469(j)(4)/3801 Part VII", 5_638, 7_500],
+    ],
+  },
+  {
+    side: "2025 form",
+    what: "a decision not to file form FTB 3801, with a rental loss of $8,000 that the allowance covers, and credits",
+    base: "kiruna",
+    change: { [ALMADEN]: { rentsReceived: 12_000 } },
+    decide: { "decisions.scope.must_file_3801": false },
+    why: "CA3801CR-LINE13-NO-3801. The return does not need form FTB 3801, so line 13 has no amount to take. The loss uses $8,000 of the $16,000 limit first, by section 469(i)(3)(D)(i). The engine gives the credits the whole limit, and $744 too much. Without the decision it files form FTB 3801 and has the law's amount",
+    amounts: [
+      ["469(i)(3)(D)/3801-CR L14", 8_000, 16_000],
+      ["469(a)(1)/3801-CR L17", 6_243, 6_987],
     ],
   },
   {
@@ -2126,9 +2392,9 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]): void {
       "3801 Step 4/Sch CA line 5 (e)",
     );
     const { a, b, c } = noal.snapshot.scheduleE;
-    adjustment(`line 5 column A + ${by}`, { a: a + by }, `${LINE_5} A`);
-    adjustment(`line 5 column B + ${by}`, { b: b + by }, `${LINE_5} B`);
-    adjustment(`line 5 column C + ${by}`, { c: c + by }, `${LINE_5} C`);
+    adjustment(`line 5 column A + ${by}`, { a: a + by }, `${ADJUSTMENT_CLAUSE} A`);
+    adjustment(`line 5 column B + ${by}`, { b: b + by }, `${ADJUSTMENT_CLAUSE} B`);
+    adjustment(`line 5 column C + ${by}`, { c: c + by }, `${ADJUSTMENT_CLAUSE} C`);
   }
   form("without Part II", { partII: undefined }, "469(i)(5)(B)/3801 Part II");
   adjustment("without the worksheet", { worksheet: undefined }, "3801 Step 4/Sch CA line 5");
@@ -2304,12 +2570,32 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]): void {
   );
 }
 
+/* $1,000 more on each amount that the two forms print must not pass. */
+const CHANGED = ["noal", "olver", "kiruna", "leonin"];
+
+function changedAmounts(tracker: SweepTracker, kept: Map<string, [Scenario, Evaluated]>): void {
+  let amountsChanged = 0;
+  for (const name of CHANGED) {
+    const [scenario, result] = kept.get(name) as [Scenario, Evaluated];
+    const fields = { ...linesOf(result, FORM), ...linesOf(result, CREDIT_FORM) };
+    const ids = Object.keys(fields).filter((fieldId) => typeof fields[fieldId] === "number");
+    amountsChanged += ids.length;
+    const passing = unnoticedChanges(result, ids, (changed) => {
+      const { facts, snapshot, wrong } = read(scenario, changed);
+      return wrong.length + check(facts, snapshot).length > 0;
+    });
+    tracker.recordNeg(passing.length === 0, `${name}, $1,000 more passes on ${passing.join(", ")}`);
+  }
+  console.log(`Amounts of the two forms changed by $1,000, all noticed: ${amountsChanged}`);
+}
+
 /* === The sweep === */
 
 async function main(): Promise<void> {
   const tracker = new SweepTracker();
   const leftOut: string[] = [];
   const checked: Checked[] = [];
+  const kept = new Map<string, [Scenario, Evaluated]>();
   let untouched = 0;
   const total540 = await forEachReturn(
     [RETURN_FORM, "form-540nr"],
@@ -2332,6 +2618,7 @@ async function main(): Promise<void> {
           return;
         }
         checked.push(found);
+        if (CHANGED.includes(scenario.name)) kept.set(scenario.name, [scenario, result]);
         const violations = [
           ...check(found.facts, found.snapshot).map(describeViolation),
           ...found.wrong,
@@ -2355,9 +2642,12 @@ async function main(): Promise<void> {
   reportRules(checked);
   workedExamples(tracker);
   creditExamples(tracker);
+  limitUsedOnce(tracker);
   madeUpLosses(tracker);
   madeUpCredits(tracker);
   await editedReturns(tracker);
+  await engineGaps(tracker);
+  changedAmounts(tracker, kept);
   negativeTests(tracker, checked);
   tracker.finish("CA-17561");
 }
