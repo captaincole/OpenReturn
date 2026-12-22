@@ -123,10 +123,6 @@ module IrsChecker {
     IRC_164_SaltCap.DEFAULT_POLICY
   }
 
-  function DefaultPtcPolicy(): IRC_036B_PremiumTaxCredit.Policy {
-    IRC_036B_PremiumTaxCredit.Standard2025Policy()
-  }
-
   function DefaultEicPolicy(): IRC_032_EarnedIncome.Policy {
     IRC_032_EarnedIncome.DEFAULT_POLICY_IRS_TABLE
   }
@@ -140,11 +136,12 @@ module IrsChecker {
       IRC_164_SaltCap.ConflictRecord(),
       IRC_223_HSA.ConflictRecord(),
       IRC_3101_AdditionalMedicare.ConflictRecord(),
-      IRC_461l_ExcessBusinessLoss.ConflictRecord(),
-      IRC_469_PassiveLoss.ConflictRecord()
+      IRC_461l_ExcessBusinessLoss.ConflictRecord()
     ]
     + IRC_001g_KiddieTax.AllConflictRecords()
+    + IRC_025A_Education.ConflictRecords()
     + IRC_025C_025D_ResidentialEnergy.ConflictRecords()
+    + IRC_036B_PremiumTaxCredit.ConflictRecords()
     + IRC_038_GeneralBusinessCredit.ConflictRecords()
     + IRC_053_PriorYearAmtCredit.ConflictRecords()
     + IRC_055_AMT.ConflictRecords()
@@ -167,6 +164,7 @@ module IrsChecker {
     + IRC_453_InstallmentSale.ConflictRecords()
     + IRC_465_AtRisk.ConflictRecords()
     + IRC_469_PassiveCredits.ConflictRecords()
+    + IRC_469_PassiveLoss.ConflictRecords()
     + IRC_6038D_FATCA.ConflictRecords()
     + IRC_6654_EstimatedTaxPenalty.ConflictRecords()
     + IRC_901_904_ForeignTaxCredit.ConflictRecords()
