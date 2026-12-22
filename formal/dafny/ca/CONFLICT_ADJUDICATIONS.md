@@ -93,11 +93,19 @@ Module `CA_RTC_17052_10_PteCredit`. Each source linked here was opened and says 
 - **Not followed:** the instructions for form FTB 3804-CR, column (c), "applicable to the same taxable year", read as the year in which both years begin.
 - **Evidence:** § 17052.10(d), added in 2025, gives the credit for a fiscal year that begins in 2025 to the owner's year that begins in 2026. [Grant Thornton, July 24, 2025](https://www.grantthornton.com/insights/alerts/tax/2025/salt/a-e/ca-extends-pte-tax-amends-apportionment-for-banks-07-24): the owner of such an entity "is allowed the credit for its tax year beginning in 2026". [Spidell, California's Passthrough Entity Tax (2023)](https://spidell.com/spidellweb/public/webinars/materials/ca_passthrough_entity_2023_online.pdf), page 15: the owner claims the credit "in the tax year that the entity's fiscal year ends". Its example is an S corporation with a year that ends on June 30: the credit for the 2022 tax is on the 2023 return.
 
-### CA17052_10-UNPAID-BALANCE
+### CA17052_10-UNPAID-BALANCE (open for a tax professional)
 
-- **Followed:** the owner's credit stands when the entity made the June 15 payment and owes a balance. § 17052.10(b)(2) gives 9.3 percent of income "subject to the election". (e)(1)(A) and § 19904(b) name the June 15 payment only, and § 19900(b)(2) lets the state collect the rest from the entity.
-- **Not followed:** the instructions for form FTB 3804-CR. Column (c): an owner "can only claim a credit for payment of the tax made by the electing qualified PTE". General Information E: no credit when the entity "did not pay the elective tax as required".
-- **Evidence:** [Spidell (2023)](https://spidell.com/spidellweb/public/webinars/materials/ca_passthrough_entity_2023_online.pdf), pages 11 and 12: the entity that paid too little owes the rest "and the entity will be subject to late-payment penalties and interest". In its example the entity pays $2,790 more with its return, and each partner's credit goes up by $930. It does not discuss a balance that is never paid.
+**The question.** The entity elects, makes the June 15 payment, and never pays the balance that is due with its return. Do its owners keep the credit?
+
+- **Followed:** the owner's credit stands. § 17052.10(b)(2) gives 9.3 percent of income "subject to the election". (e)(1)(A) and § 19904(b) name the June 15 payment only, and § 19900(b)(2) lets the state collect the rest from the entity. The statute comes before the form.
+- **Not followed:** the instructions for form FTB 3804-CR. Column (c): an owner "can only claim a credit for payment of the tax made by the electing qualified PTE that is applicable to the same taxable year". General Information E: no credit when the entity "did not make the election, and did not pay the elective tax as required". They do not say whether a part of the tax that was paid gives a part of the credit.
+- **Evidence for a balance that is paid late:**
+  - [Spidell's questions and answers on AB 150](https://spidell.com/files/2021/ab150faq.pdf), page 4: when the entity paid less than 9.3 percent by the due date, "the remainder will be due with the return, and the entity will be subject to penalties and interest". It names the Board's help page as its source.
+  - [Spidell's update on AB 150](https://spidell.com/spidellweb/public/webinars/materials/update_ab150_qa.pdf), page 2: "The credit is taken for the year the election is made, regardless of when the tax is paid."
+  - [Spidell (2023)](https://spidell.com/spidellweb/public/webinars/materials/ca_passthrough_entity_2023_online.pdf), pages 11 and 12: the same penalties and interest for the entity.
+- **What is open:** none of these discusses a balance that is never paid.
+- **Not read:** the Board's page "Help with pass-through entity (PTE) elective tax". Its site refuses automated reading (error 403). A person must open it before this question is closed.
+- **Example:** an entity with $1,000,000 of income owes $93,000 and pays $60,000. Followed: each of two equal owners has $46,500. Not followed: $0. The engine takes the amount on the Schedule K-1 and does not ask whether the entity paid.
 
 ### CA-3804CR-OVERPAY-DISALLOW
 
