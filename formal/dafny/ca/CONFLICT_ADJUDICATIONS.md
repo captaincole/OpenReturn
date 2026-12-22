@@ -136,6 +136,10 @@ Sections 1 to 3 do not cover this module. The earlier entry on S corporations is
 
 **Real estate professionals are no conflict.** § 17561(a) says that IRC § 469(c)(7) "shall not apply", and the instructions say "all rental activities are passive activities". The Office of Tax Appeals applies it the same way in two opinions that are not precedents: [Appeal of Boodaie, 2020-OTA-282](https://ota.ca.gov/wp-content/uploads/sites/54/2020/10/18011178_Boodaie_Opinion_OTA_Revised_100220Swm.pdf), page 10, and [Appeal of Allen, 2026-OTA-200](https://ota.ca.gov/wp-content/uploads/sites/54/2026/05/C.-Allen-Decd-and-A.-Allen.pdf), pages 5 and 6. The election to group rentals as one activity "is not relevant" either.
 
+**A former passive activity that is sold is no conflict.** § 17561(c)(1) counts "any loss from that activity", also of a "former passive activity". Only the carried loss that is left was ever limited: IRC § 469(f)(1)(C) keeps that part "as arising from a passive activity", and a loss of a year with material participation, also from the sale, is no passive activity deduction ([26 CFR § 1.469-2T(d)(1) and (d)(5)(i)(B)](https://www.law.cornell.edu/cfr/text/26/1.469-2T)). The Form 8582 instructions say the same: "enter the prior-year unallowed loss (but not the current year loss)". So on line 6 of form FTB 3801-CR a sale takes the carried loss off net passive income, and not this year's loss. A loss of $10,000 with $40,000 carried, next to $60,000 of passive income, leaves $20,000.
+
+**Military pay comes off the income for the $25,000 limit.** § 17140.5(d)(2) and the instructions for line 6 of form FTB 3801 and line 10 of form FTB 3801-CR say so for a servicemember domiciled elsewhere. For a tribal member the module takes the choice of Schedule CA, `CA17140_5-TRIBAL-MILITARY-PAY` below. Income of $118,000 with $20,000 of such pay, and a rental loss of $20,000: all of it is allowed. The engine leaves the pay in and disallows $4,000.
+
 ### `CA17561-C-SALE-GAIN`: a whole activity sold at a gain
 
 - § 17561(c) sets the activity's loss "plus any loss realized on that disposition" against the net income "from all passive activities (determined without regard to losses described in paragraph (1))". It does not say where a gain on the sale goes.
@@ -198,7 +202,7 @@ Sections 1 to 3 do not cover this module. The earlier entry on S corporations is
 
 - **Followed:** [IRC § 469(j)(10)](https://www.law.cornell.edu/uscode/text/26/469): in a year when § 280A(c)(5) applies, the income of the use "shall not be taken into account for purposes of this section". [26 CFR § 1.469-2(c)(7)(vii)](https://www.law.cornell.edu/cfr/text/26/1.469-2) takes it out of passive activity gross income. So it does not absorb a loss of earlier years, and the loss is carried on.
 - **Not followed:** IRC § 469(f)(1)(A), read to cover the home as a former passive activity. The federal module `IRC_469_PassiveLoss` reads it so today.
-- **Dollars:** $5,000 of income and $3,000 carried, with income too high for the allowance. Followed: $3,000 is carried on. Not followed: it is deducted.
+- **Dollars:** $5,000 of income and $3,000 carried, with income too high for the allowance. Followed: $3,000 is carried on. Not followed: it is deducted. When the home is sold in full in that year, § 17561(c) releases the whole $3,000.
 
 ## §§ 17072 to 17280 on Schedule CA (540): California's differences from federal income and deductions
 
