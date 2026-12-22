@@ -19,11 +19,8 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
-import {
-  optNum as catOptNum,
-  SweepTracker,
-} from "../../scripts/sweepHelpers.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
+import { optNum as catOptNum, SweepTracker } from "../../scripts/sweepHelpers.js";
 
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
@@ -35,22 +32,27 @@ const bundlePath = resolve(__dirname, "../../generated/IrsChecker.js");
 const bundleCode = readFileSync(bundlePath, "utf8");
 const formalReq = createRequire(resolve(worktreeRoot, "formal/package.json"));
 
-const D: Record<string, any> = vm.runInNewContext(
+const dafny: Record<string, any> = vm.runInNewContext(
   `${bundleCode}\n;({ _dafny, BigNumber, TaxCore, IrsChecker, IRC__461l__ExcessBusinessLoss })`,
   { require: formalReq, console, process, Buffer },
 );
 
-const bn = (n: number) => new D.BigNumber(Math.trunc(n));
-const toSeq = (items: any[]) => D._dafny.Seq.of(...items);
-const toStr = (s: string) => D._dafny.Seq.UnicodeFromString(s);
+const bn = (amount: number) => new dafny.BigNumber(Math.trunc(amount));
+const toSeq = (items: any[]) => dafny._dafny.Seq.of(...items);
+const toStr = (scenarioStatus: string) => dafny._dafny.Seq.UnicodeFromString(scenarioStatus);
 
 function toDafnyStatus(status: string | undefined) {
   switch (status) {
-    case "married_filing_jointly": return D.TaxCore.FilingStatus.create_MFJ();
-    case "married_filing_separately": return D.TaxCore.FilingStatus.create_MFS();
-    case "head_of_household": return D.TaxCore.FilingStatus.create_HOH();
-    case "qualifying_surviving_spouse": return D.TaxCore.FilingStatus.create_QSS();
-    default: return D.TaxCore.FilingStatus.create_Single();
+    case "married_filing_jointly":
+      return dafny.TaxCore.FilingStatus.create_MFJ();
+    case "married_filing_separately":
+      return dafny.TaxCore.FilingStatus.create_MFS();
+    case "head_of_household":
+      return dafny.TaxCore.FilingStatus.create_HOH();
+    case "qualifying_surviving_spouse":
+      return dafny.TaxCore.FilingStatus.create_QSS();
+    default:
+      return dafny.TaxCore.FilingStatus.create_Single();
   }
 }
 
@@ -58,34 +60,47 @@ type FieldObj = Record<string, unknown>;
 const EMPTY_FIELDS: FieldObj = {};
 
 function fieldsOf(forms: Map<string, any>, id: string): FieldObj | undefined {
-  const f = forms.get(id);
-  if (!f) return undefined;
+  const formFields = forms.get(id);
+  if (!formFields) return undefined;
   const obj: FieldObj = {};
-  for (const fld of f.fields) if (fld.result?.ok) obj[fld.fieldId] = fld.result.value;
+  for (const fld of formFields.fields) if (fld.result?.ok) obj[fld.fieldId] = fld.result.value;
   return obj;
 }
-function num(f: FieldObj | undefined, id: string, fb = 0): number {
-  const v = catOptNum(f ?? EMPTY_FIELDS, id);
-  return v === undefined ? fb : Math.round(v);
+function num(formFields: FieldObj | undefined, id: string, fb = 0): number {
+  const amountValue = catOptNum(formFields ?? EMPTY_FIELDS, id);
+  return amountValue === undefined ? fb : Math.round(amountValue);
 }
 
-interface ParsedV { statute: string; clause: string; reason: string; expected: number; actual: number; }
+interface ParsedV {
+  statute: string;
+  clause: string;
+  reason: string;
+  expected: number;
+  actual: number;
+}
 function parseVs(seq: any): ParsedV[] {
   const out: ParsedV[] = [];
   for (let i = 0; i < seq.length; i++) {
-    const v = seq[i];
+    const amountValue = seq[i];
     out.push({
-      statute: v.dtor_statute.toVerbatimString(false),
-      clause: v.dtor_clause.toVerbatimString(false),
-      reason: v.dtor_reason.toVerbatimString(false),
-      expected: v.dtor_expected.toNumber(),
-      actual: v.dtor_actual.toNumber(),
+      statute: amountValue.dtor_statute.toVerbatimString(false),
+      clause: amountValue.dtor_clause.toVerbatimString(false),
+      reason: amountValue.dtor_reason.toVerbatimString(false),
+      expected: amountValue.dtor_expected.toNumber(),
+      actual: amountValue.dtor_actual.toNumber(),
     });
   }
   return out;
 }
 
-interface Stat { checked: number; passed: number; failed: number; skipped: number; us: number; viols: Array<{ scenario: string; vs: ParsedV[] }>; }
+interface Stat {
+  checked: number;
+  passed: number;
+  failed: number;
+  skipped: number;
+  us: number;
+  viols: Array<{ scenario: string; vs: ParsedV[] }>;
+}
 const stats: Record<string, Stat> = {
   IRC_461l_ExcessBusinessLoss: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
 };
@@ -106,27 +121,33 @@ function runCheck(id: string, scenario: string, fn: () => any) {
     st.failed += 1;
     st.viols.push({ scenario, vs });
     tracker.recordFail(
-      `${id} [${scenario}]: ${vs.map((v) => `${v.clause} exp=${v.expected} act=${v.actual} (${v.reason})`).join("; ")}`,
+      `${id} [${scenario}]: ${vs.map((amountValue) => `${amountValue.clause} exp=${amountValue.expected} act=${amountValue.actual} (${amountValue.reason})`).join("; ")}`,
     );
   }
 }
 
 async function main() {
   const all = await loadScenarios();
-  const ty2025 = all.filter((s) => s.taxYear === 2025 && !s.skip);
+  const ty2025 = all.filter(
+    (scenarioStatus) => scenarioStatus.taxYear === 2025 && !scenarioStatus.skip,
+  );
   const targetForms = new Set(["form-461"]);
-  const relevant = ty2025.filter((s) => s.forms.some((f) => targetForms.has(f.formId)));
+  const relevant = ty2025.filter((scenarioStatus) =>
+    scenarioStatus.forms.some((fact) => targetForms.has(fact.formId)),
+  );
   console.log(`Sweeping ${relevant.length} scenarios covering Form 461...\n`);
 
-  for (const s of relevant) {
-    const res = await evaluateScenarioForms(s);
+  for (const scenarioStatus of relevant) {
+    const res = await evaluateScenarioForms(scenarioStatus);
     const statusStr = (res as any).filingInfo?.filingStatus ?? "single";
     const status = toDafnyStatus(statusStr);
     const forms = res.forms;
 
-    // -----------------------------------------------------------------------
-    // 1. IRC § 461(l) Excess Business Loss (Form 461)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 1. IRC § 461(l) Excess Business Loss (Form 461)
+     * -----------------------------------------------------------------------
+     */
     const f461 = fieldsOf(forms, "form-461");
     if (f461 && forms.get("form-461")?.mustFile?.value === true) {
       const l2 = num(f461, "form-461.0.line.2_schedule_1_line_3");
@@ -144,27 +165,99 @@ async function main() {
       const l15 = num(f461, "form-461.0.line.15_threshold_amount");
       const l16 = num(f461, "form-461.0.line.16_excess_business_loss");
 
-      const Cat = D.IRC__461l__ExcessBusinessLoss.ActivityCategory;
-      const Item = D.IRC__461l__ExcessBusinessLoss.BusinessActivityItem;
+      const Cat = dafny.IRC__461l__ExcessBusinessLoss.ActivityCategory;
+      const Item = dafny.IRC__461l__ExcessBusinessLoss.BusinessActivityItem;
       const capLossAddback = l3 < 0 ? -l3 : 0;
       const extraNonBizLoss = Math.max(0, l11 - capLossAddback);
       const l5Biz = l5 - l10 + extraNonBizLoss;
       const acts: any[] = [];
-      if (l2 !== 0) acts.push(Item.create_BusinessActivityItem(toStr("schC"), Cat.create_Line2__ScheduleC(), bn(l2), true, false));
-      if (l3 !== 0) acts.push(Item.create_BusinessActivityItem(toStr("cap"), Cat.create_Line3__CapitalGainOrLoss(), bn(l3), true, false));
-      if (l4 !== 0) acts.push(Item.create_BusinessActivityItem(toStr("f4797"), Cat.create_Line4__Form4797(), bn(l4), true, false));
-      if (l5Biz !== 0) acts.push(Item.create_BusinessActivityItem(toStr("schE_biz"), Cat.create_Line5__ScheduleE(), bn(l5Biz), true, false));
-      if (l10 > 0) acts.push(Item.create_BusinessActivityItem(toStr("nb_inc"), Cat.create_Line5__ScheduleE(), bn(l10), false, false));
-      if (extraNonBizLoss > 0) acts.push(Item.create_BusinessActivityItem(toStr("nb_loss"), Cat.create_Line5__ScheduleE(), bn(-extraNonBizLoss), false, false));
-      if (l6 !== 0) acts.push(Item.create_BusinessActivityItem(toStr("schF"), Cat.create_Line6__ScheduleF(), bn(l6), true, false));
-      if (l8 !== 0) acts.push(Item.create_BusinessActivityItem(toStr("other"), Cat.create_Line8__OtherTradeOrBusiness(), bn(l8), true, false));
+      if (l2 !== 0)
+        acts.push(
+          Item.create_BusinessActivityItem(
+            toStr("schC"),
+            Cat.create_Line2__ScheduleC(),
+            bn(l2),
+            true,
+            false,
+          ),
+        );
+      if (l3 !== 0)
+        acts.push(
+          Item.create_BusinessActivityItem(
+            toStr("cap"),
+            Cat.create_Line3__CapitalGainOrLoss(),
+            bn(l3),
+            true,
+            false,
+          ),
+        );
+      if (l4 !== 0)
+        acts.push(
+          Item.create_BusinessActivityItem(
+            toStr("f4797"),
+            Cat.create_Line4__Form4797(),
+            bn(l4),
+            true,
+            false,
+          ),
+        );
+      if (l5Biz !== 0)
+        acts.push(
+          Item.create_BusinessActivityItem(
+            toStr("schE_biz"),
+            Cat.create_Line5__ScheduleE(),
+            bn(l5Biz),
+            true,
+            false,
+          ),
+        );
+      if (l10 > 0)
+        acts.push(
+          Item.create_BusinessActivityItem(
+            toStr("nb_inc"),
+            Cat.create_Line5__ScheduleE(),
+            bn(l10),
+            false,
+            false,
+          ),
+        );
+      if (extraNonBizLoss > 0)
+        acts.push(
+          Item.create_BusinessActivityItem(
+            toStr("nb_loss"),
+            Cat.create_Line5__ScheduleE(),
+            bn(-extraNonBizLoss),
+            false,
+            false,
+          ),
+        );
+      if (l6 !== 0)
+        acts.push(
+          Item.create_BusinessActivityItem(
+            toStr("schF"),
+            Cat.create_Line6__ScheduleF(),
+            bn(l6),
+            true,
+            false,
+          ),
+        );
+      if (l8 !== 0)
+        acts.push(
+          Item.create_BusinessActivityItem(
+            toStr("other"),
+            Cat.create_Line8__OtherTradeOrBusiness(),
+            bn(l8),
+            true,
+            false,
+          ),
+        );
 
       const sch1 = fieldsOf(forms, "schedule-1");
       const l8p = num(sch1, "schedule-1.0.line.8p");
       const ebl = l16 < 0 ? -l16 : 0;
 
       const bizCapGain = Math.max(0, l3);
-      const facts = D.IRC__461l__ExcessBusinessLoss.Facts.create_Facts(
+      const facts = dafny.IRC__461l__ExcessBusinessLoss.Facts.create_Facts(
         status,
         true,
         true,
@@ -173,59 +266,171 @@ async function main() {
         bn(bizCapGain),
         bn(bizCapGain),
       );
-      const snap = D.IRC__461l__ExcessBusinessLoss.ReturnSnapshot.create_ReturnSnapshot(
-        bn(l2), bn(l3), bn(l4), bn(l5), bn(l6), bn(l8), bn(l9),
-        bn(l10), bn(l11), bn(l12), bn(l13), bn(l14), bn(l15), bn(l16),
-        bn(l8p > 0 ? l8p : ebl), bn(ebl), bn(ebl),
+      const snap = dafny.IRC__461l__ExcessBusinessLoss.ReturnSnapshot.create_ReturnSnapshot(
+        bn(l2),
+        bn(l3),
+        bn(l4),
+        bn(l5),
+        bn(l6),
+        bn(l8),
+        bn(l9),
+        bn(l10),
+        bn(l11),
+        bn(l12),
+        bn(l13),
+        bn(l14),
+        bn(l15),
+        bn(l16),
+        bn(l8p > 0 ? l8p : ebl),
+        bn(ebl),
+        bn(ebl),
       );
-      const pol = D.IRC__461l__ExcessBusinessLoss.ThresholdRule.create_RevProc2024__40__2025();
-      runCheck("IRC_461l_ExcessBusinessLoss", s.name, () =>
-        D.IRC__461l__ExcessBusinessLoss.__default.Check__IRC__461l(facts, pol, snap),
+      const pol = dafny.IRC__461l__ExcessBusinessLoss.ThresholdRule.create_RevProc2024__40__2025();
+      runCheck("IRC_461l_ExcessBusinessLoss", scenarioStatus.name, () =>
+        dafny.IRC__461l__ExcessBusinessLoss.__default.Check__IRC__461l(facts, pol, snap),
       );
     }
   }
 
-  // -------------------------------------------------------------------------
-  // 2. Injected-Bug Witness Negative Tests
-  // -------------------------------------------------------------------------
-  const S = D.TaxCore.FilingStatus.create_Single();
+  /*
+   * -------------------------------------------------------------------------
+   * 2. Injected-Bug Witness Negative Tests
+   * -------------------------------------------------------------------------
+   */
+  const singleStatus = dafny.TaxCore.FilingStatus.create_Single();
   const negTests: Array<{ id: string; desc: string; run: () => any }> = [
     {
       id: "IRC_461l_ExcessBusinessLoss",
       desc: "Dropped $87,000 excess business loss addback on Single -$400k Sch C",
       run: () => {
-        const item = D.IRC__461l__ExcessBusinessLoss.BusinessActivityItem.create_BusinessActivityItem(toStr("c"), D.IRC__461l__ExcessBusinessLoss.ActivityCategory.create_Line2__ScheduleC(), bn(-400000), true, false);
-        const f = D.IRC__461l__ExcessBusinessLoss.Facts.create_Facts(S, true, true, true, toSeq([item]), bn(0), bn(0));
-        const r = D.IRC__461l__ExcessBusinessLoss.ReturnSnapshot.create_ReturnSnapshot(bn(-400000), bn(0), bn(0), bn(0), bn(0), bn(0), bn(-400000), bn(0), bn(0), bn(0), bn(0), bn(-400000), bn(313000), bn(-87000), bn(0), bn(0), bn(0));
-        return D.IRC__461l__ExcessBusinessLoss.__default.Check__IRC__461l(f, D.IRC__461l__ExcessBusinessLoss.ThresholdRule.create_RevProc2024__40__2025(), r);
+        const item =
+          dafny.IRC__461l__ExcessBusinessLoss.BusinessActivityItem.create_BusinessActivityItem(
+            toStr("c"),
+            dafny.IRC__461l__ExcessBusinessLoss.ActivityCategory.create_Line2__ScheduleC(),
+            bn(-400000),
+            true,
+            false,
+          );
+        const madeFacts = dafny.IRC__461l__ExcessBusinessLoss.Facts.create_Facts(
+          singleStatus,
+          true,
+          true,
+          true,
+          toSeq([item]),
+          bn(0),
+          bn(0),
+        );
+        const snapshot = dafny.IRC__461l__ExcessBusinessLoss.ReturnSnapshot.create_ReturnSnapshot(
+          bn(-400000),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(-400000),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(-400000),
+          bn(313000),
+          bn(-87000),
+          bn(0),
+          bn(0),
+          bn(0),
+        );
+        return dafny.IRC__461l__ExcessBusinessLoss.__default.Check__IRC__461l(
+          madeFacts,
+          dafny.IRC__461l__ExcessBusinessLoss.ThresholdRule.create_RevProc2024__40__2025(),
+          snapshot,
+        );
       },
     },
     {
       id: "IRC_461l_ExcessBusinessLoss",
       desc: "Allowed -$3,000 capital loss into Form 461 business loss without line 11 addback",
       run: () => {
-        const c = D.IRC__461l__ExcessBusinessLoss.BusinessActivityItem.create_BusinessActivityItem(toStr("c"), D.IRC__461l__ExcessBusinessLoss.ActivityCategory.create_Line2__ScheduleC(), bn(-350000), true, false);
-        const cap = D.IRC__461l__ExcessBusinessLoss.BusinessActivityItem.create_BusinessActivityItem(toStr("cap"), D.IRC__461l__ExcessBusinessLoss.ActivityCategory.create_Line3__CapitalGainOrLoss(), bn(-3000), true, false);
-        const f = D.IRC__461l__ExcessBusinessLoss.Facts.create_Facts(S, true, true, true, toSeq([c, cap]), bn(0), bn(0));
-        const r = D.IRC__461l__ExcessBusinessLoss.ReturnSnapshot.create_ReturnSnapshot(bn(-350000), bn(-3000), bn(0), bn(0), bn(0), bn(0), bn(-353000), bn(0), bn(0), bn(0), bn(0), bn(-353000), bn(313000), bn(-40000), bn(40000), bn(40000), bn(40000));
-        return D.IRC__461l__ExcessBusinessLoss.__default.Check__IRC__461l(f, D.IRC__461l__ExcessBusinessLoss.ThresholdRule.create_RevProc2024__40__2025(), r);
+        const code =
+          dafny.IRC__461l__ExcessBusinessLoss.BusinessActivityItem.create_BusinessActivityItem(
+            toStr("c"),
+            dafny.IRC__461l__ExcessBusinessLoss.ActivityCategory.create_Line2__ScheduleC(),
+            bn(-350000),
+            true,
+            false,
+          );
+        const cap =
+          dafny.IRC__461l__ExcessBusinessLoss.BusinessActivityItem.create_BusinessActivityItem(
+            toStr("cap"),
+            dafny.IRC__461l__ExcessBusinessLoss.ActivityCategory.create_Line3__CapitalGainOrLoss(),
+            bn(-3000),
+            true,
+            false,
+          );
+        const madeFacts = dafny.IRC__461l__ExcessBusinessLoss.Facts.create_Facts(
+          singleStatus,
+          true,
+          true,
+          true,
+          toSeq([code, cap]),
+          bn(0),
+          bn(0),
+        );
+        const snapshot = dafny.IRC__461l__ExcessBusinessLoss.ReturnSnapshot.create_ReturnSnapshot(
+          bn(-350000),
+          bn(-3000),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(-353000),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(-353000),
+          bn(313000),
+          bn(-40000),
+          bn(40000),
+          bn(40000),
+          bn(40000),
+        );
+        return dafny.IRC__461l__ExcessBusinessLoss.__default.Check__IRC__461l(
+          madeFacts,
+          dafny.IRC__461l__ExcessBusinessLoss.ThresholdRule.create_RevProc2024__40__2025(),
+          snapshot,
+        );
       },
     },
   ];
 
-  for (const t of negTests) {
-    const vs = parseVs(t.run());
-    tracker.recordNeg(vs.length > 0, `${t.id}: ${t.desc}`);
+  for (const time of negTests) {
+    const vs = parseVs(time.run());
+    tracker.recordNeg(vs.length > 0, `${time.id}: ${time.desc}`);
   }
 
   console.log("=== WITNESS STRESS-TEST LIVE SWEEP (UNVERIFIED ENGINE TERRITORY) ===");
-  console.log("Statute".padEnd(30) + "Checked".padStart(9) + "Passed".padStart(9) + "Viol.".padStart(8) + "Dafny ms".padStart(10));
+  console.log(
+    "Statute".padEnd(30) +
+      "Checked".padStart(9) +
+      "Passed".padStart(9) +
+      "Viol.".padStart(8) +
+      "Dafny ms".padStart(10),
+  );
   console.log("-".repeat(66));
   for (const [id, st] of Object.entries(stats)) {
-    console.log(id.padEnd(30) + String(st.checked).padStart(9) + String(st.passed).padStart(9) + String(st.failed).padStart(8) + (st.us / 1000).toFixed(2).padStart(10));
+    console.log(
+      id.padEnd(30) +
+        String(st.checked).padStart(9) +
+        String(st.passed).padStart(9) +
+        String(st.failed).padStart(8) +
+        (st.us / 1000).toFixed(2).padStart(10),
+    );
   }
 
   tracker.finish("IRS-Witnesses-2");
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((problem) => {
+  console.error(problem);
+  process.exit(1);
+});
