@@ -3,11 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Formal Lean 4 equivalence proofs linking OpenReturn TypeScript rules to Lexifina's CC0-1.0 US tax spec.",
+  "description": "Formal verification for OpenReturn: Lean 4 equivalence proofs (Lexifina) and Statute-Up Dafny 4.11 IRS & California return checkers.",
   "scripts": {
     "extract": "node scripts/extract.mjs",
     "extract:check": "node scripts/extract.mjs --check",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "dafny:verify": "node dafny/scripts/verify.mjs",
+    "dafny:source-ids": "node dafny/scripts/generateSourceIds.mjs",
+    "dafny:source-ids:check": "node dafny/scripts/generateSourceIds.mjs --check",
+    "dafny:wiring": "node dafny/scripts/checkWiring.mjs",
+    "dafny:numbers": "node dafny/scripts/checkNumbers.mjs",
+    "dafny:coverage": "node dafny/scripts/checkCoverage.mjs",
+    "dafny:evidence": "node dafny/scripts/checkEvidence.mjs",
+    "dafny:conflicts": "node dafny/scripts/listConflicts.mjs",
+    "dafny:sweep:irs": "tsx dafny/irs/sweepIrs.ts",
+    "dafny:sweep:ca": "tsx dafny/ca/sweepCa.ts"
   },
   "devDependencies": {
     "lemmascript": "0.6.22"
