@@ -9,15 +9,15 @@
  *   - `Check_IRC_911_f_MinimumTax` compares Form 6251 line 7, section 911(f)(1)(B).
  *
  * Section 911(f) needs three other modules, and calls them: IRC_001j_RateSchedule (the tax at the
- * rates), IRC_001h_CapitalGains (the lower rates for gains) and IRC_055_AMT (the minimum tax). A tax on
- * less than $100,000 comes from the Tax Table of section 3, which has no module: it is an input.
+ * rates, and the Tax Table under $100,000), IRC_001h_CapitalGains (the lower rates for gains) and
+ * IRC_055_AMT (the minimum tax). Each of the two taxes has two lawful amounts, and the checks take both and
+ * no other: the worksheet's lines with their cents and one rounding at the end, and each line rounded
+ * (1H-ROUND-ONCE of IRC_001h_CapitalGains).
  *
  * What the module does not cover:
  *   - Which place is a foreign country, where a home or an abode is, whether a residence is bona
  *     fide, whether an expense is reasonable, whether capital is material, and what a reasonable
  *     allowance for services is. These are inputs.
- *   - The regular tax of section 911(f)(1)(A) with gain taxed at 25 or 28 percent (Schedule D Tax Worksheet):
- *     IRC_001h_CapitalGains does not cover those rates. The engine figures it when no gain is in excess.
  *   - The part of a foreign tax credit that section 911(d)(6) denies (26 CFR 1.911-6(c), Form 1116
  *     line 12). The engine reports a gap for it.
  *   - Joint housing of two spouses with different periods, when the one with the shorter period claims it:
@@ -1481,56 +1481,70 @@ module IRC_911_ForeignEarnedIncome {
     Pos(dividends - Pos(excess - gain))
   }
 
-  // What the regular tax needs.
+  // What the regular tax needs. `gains` holds taxable income (Form 1040 line 15), the dividends, the gains
+  // at every rate and the election of § 163(d)(4)(B), as IRC_001h_CapitalGains takes them.
   datatype TaxedReturn = TaxedReturn(
-    filingStatus: FilingStatus,
-    taxableIncome: Dollars,         // Form 1040 line 15. Nothing checks the line as a whole
-    qualifiedDividends: Dollars,    // Form 1040 line 3a, § 1(h)(11)
-    netCapitalGain: Dollars,        // The smaller of Schedule D lines 15 and 16 (IRC_1211_1212_CapitalLossLimit), or Form 1040 line 7a
-    itemizedDisallowed: Dollars,    // § 911(d)(6). The engine reports a gap for an itemizer
-    // The Tax Table of § 3, for an amount under $100,000. It has no module, so nothing here checks it.
-    tableTaxOnOrdinaryPart: Dollars,
-    tableTaxOnIncomeAndExclusion: Dollars,
-    tableTaxOnExclusion: Dollars
+    gains: Gains.Facts,
+    itemizedDisallowed: Dollars     // § 911(d)(6). The engine reports a gap for an itemizer
   )
 
   predicate ValidTaxedReturn(t: TaxedReturn) {
-    && t.taxableIncome >= 0 && t.qualifiedDividends >= 0 && t.netCapitalGain >= 0 && t.itemizedDisallowed >= 0
-    && t.tableTaxOnOrdinaryPart >= 0 && t.tableTaxOnIncomeAndExclusion >= 0 && t.tableTaxOnExclusion >= 0
+    Gains.ValidFacts(t.gains) && t.itemizedDisallowed >= 0
   }
 
-  // The tax of § 1(j), or of the table of § 3.
-  opaque function TaxAtOrdinaryRates(status: FilingStatus, amount: Dollars, tableTax: Dollars): Dollars
-    ensures tableTax >= 0 ==> TaxAtOrdinaryRates(status, amount, tableTax) >= 0
+  // § 911(f)(2)(A)(iii): "adjusted net capital gain, unrecaptured section 1250 gain, and 28-percent rate gain
+  // shall each be determined after increasing the amount described in section 1(h)(4)(B) by such capital
+  // gain excess". Subparagraph (4)(B) is a sum of losses, and the carried loss is one of them.
+  function Clause_911_f_2_A_iii_MoreLoss(f: Gains.Facts, excess: Dollars): Gains.Facts
+    requires Gains.ValidFacts(f) && excess >= 0
+    ensures Gains.ValidFacts(Clause_911_f_2_A_iii_MoreLoss(f, excess))
   {
-    if 0 < amount < Rates.TAX_TABLE_CEILING_2025 then tableTax else Pos(Rates.Clause_1j_2_RegularTax(amount, status))
+    f.(longTermLossCarryover := f.longTermLossCarryover + excess)
+  }
+
+  // § 911(f)(2)(A): the gains for the tax with the exclusion. § 911(f)(2)(C): the terms are those of § 1(h),
+  // so they are the gains after the election.
+  function Clause_911_f_2_A_Gains(f: Gains.Facts): Gains.Gains
+    requires Gains.ValidFacts(f)
+    ensures Gains.ValidGains(Clause_911_f_2_A_Gains(f))
+  {
+    var g := Gains.GainsOf(f);
+    var excess := Clause_911_f_2_CapitalGainExcess(Gains.Clause_1_h_11_A_NetCapitalGain(g), f.taxableIncome);
+    var after := Gains.GainsOf(Clause_911_f_2_A_iii_MoreLoss(f, excess));
+    Gains.Gains(
+      Clause_911_f_2_A_ii_Dividends(g.dividends, g.gain, excess), Clause_911_f_2_A_i_Gain(g.gain, excess),
+      after.rate28, after.unrecaptured1250)
   }
 
   // § 911(f)(1)(A)(i): "if the taxpayer's taxable income were increased by the amount excluded". Lines 3 and 4.
-  function Clause_911_f_1_A_i_TaxWithTheExclusion(t: TaxedReturn, excluded: Dollars): Dollars
+  function Clause_911_f_1_A_i_TaxWithTheExclusion(t: TaxedReturn, excluded: Dollars, way: Gains.WholeDollars): Cents
     requires ValidTaxedReturn(t) && excluded >= 0
   {
-    var excess := Clause_911_f_2_CapitalGainExcess(t.netCapitalGain + t.qualifiedDividends, t.taxableIncome);
-    var gain := Clause_911_f_2_A_i_Gain(t.netCapitalGain, excess);
-    var dividends := Clause_911_f_2_A_ii_Dividends(t.qualifiedDividends, t.netCapitalGain, excess);
-    var income := t.taxableIncome + excluded;
-    Gains.Clause_1h_FinalTax(Gains.Facts(
-      t.filingStatus, income, dividends, gain,
-      TaxAtOrdinaryRates(t.filingStatus, Pos(income - dividends - gain), t.tableTaxOnOrdinaryPart),
-      TaxAtOrdinaryRates(t.filingStatus, income, t.tableTaxOnIncomeAndExclusion)))
+    Gains.Clause_1_h_1_TaxCents(t.gains.filingStatus, t.gains.taxableIncome + excluded, Clause_911_f_2_A_Gains(t.gains), way)
   }
 
   // § 911(f)(1)(A)(ii): "if the taxpayer's taxable income were equal to the amount excluded". Line 5.
-  function Clause_911_f_1_A_ii_TaxOnTheExclusion(t: TaxedReturn, excluded: Dollars): Dollars {
-    TaxAtOrdinaryRates(t.filingStatus, excluded, t.tableTaxOnExclusion)
+  function Clause_911_f_1_A_ii_TaxOnTheExclusion(t: TaxedReturn, excluded: Dollars, way: Gains.WholeDollars): Cents
+    requires excluded >= 0
+  {
+    Gains.Clause_6102_c_WorksheetLine(Rates.Clause_3_c_TaxCents(excluded, t.gains.filingStatus), way)
   }
 
-  // § 911(f)(1)(A): "if such taxpayer has taxable income ..., the excess (if any)". Line 6, for Form 1040 line 16.
-  function Clause_911_f_1_A_RegularTax(t: TaxedReturn, excluded: Dollars): Dollars
+  // § 911(f)(1)(A): "if such taxpayer has taxable income ..., the excess (if any)". Line 6, for Form 1040
+  // line 16.
+  function Clause_911_f_1_A_RegularTax(t: TaxedReturn, excluded: Dollars, way: Gains.WholeDollars): Dollars
     requires ValidTaxedReturn(t) && excluded >= 0
   {
-    if t.taxableIncome == 0 then 0
-    else Pos(Clause_911_f_1_A_i_TaxWithTheExclusion(t, excluded) - Clause_911_f_1_A_ii_TaxOnTheExclusion(t, excluded))
+    if t.gains.taxableIncome == 0 then 0
+    else Gains.Clause_6102_a_WholeDollars(
+      Pos(Clause_911_f_1_A_i_TaxWithTheExclusion(t, excluded, way) - Clause_911_f_1_A_ii_TaxOnTheExclusion(t, excluded, way)))
+  }
+
+  // A tax with two lawful amounts. The violation names the one of the better reading.
+  function CheckTax(line: string, text: string, once: Dollars, byLine: Dollars, actual: Dollars): seq<ClauseViolation>
+    ensures |CheckTax(line, text, once, byLine, actual)| == 0 <==> actual == once || actual == byLine
+  {
+    if actual == byLine then [] else CheckField(line, text, once, actual)
   }
 
   // `line45` and `line50` are Schedule 1 lines 8d and 24j of the return, which Check_IRC_911_Return checks.
@@ -1539,13 +1553,25 @@ module IRC_911_ForeignEarnedIncome {
   {
     var excluded := Clause_911_f_1_ExcludedAmount(line45, line50, t.itemizedDisallowed);
     if !ValidTaxedReturn(t) then CheckFacts("1040 line 16 facts", false)
-    else CheckField("1040 line 16", "911(f)(1)(A): tax on the income that is not excluded", Clause_911_f_1_A_RegularTax(t, excluded), line16)
+    else CheckTax("1040 line 16", "911(f)(1)(A): tax on the income that is not excluded",
+      Clause_911_f_1_A_RegularTax(t, excluded, Gains.ACTIVE_ROUNDING_RULE.chosen),
+      Clause_911_f_1_A_RegularTax(t, excluded, Gains.ACTIVE_ROUNDING_RULE.rejected), line16)
   }
+
+  // The lines that hold the two amounts already have the losses of § 1(h)(4)(B) in them. To take the excess
+  // off the 28 percent gain, and what is left of it off the section 1250 gain, is the same as (iii).
+  lemma TheExcessIsOneMoreLoss(gains28: Dollars, gains25: Dollars, losses: Dollars, excess: Dollars)
+    requires gains25 >= 0 && losses >= 0 && excess >= 0
+    ensures var line18 := Pos(gains28 - losses);
+            var line19 := Pos(gains25 - Pos(losses - gains28));
+            && Pos(line18 - excess) == Pos(gains28 - (losses + excess))
+            && Pos(line19 - Pos(excess - line18)) == Pos(gains25 - Pos(losses + excess - gains28))
+  {}
 
   // § 911(f)(2)(A) and (B)(i), on the facts of the minimum tax module: `income` in place of taxable income,
   // the gains reduced by the excess, and by (iii) "28-percent rate gain" and "unrecaptured section 1250
   // gain" figured after the excess is added to the losses of § 1(h)(4)(B). A loss there reduces the
-  // 28 percent gain first, and what is left of it the section 1250 gain (§ 1(h)(6)(A)(ii)).
+  // 28 percent gain first, and what is left of it the section 1250 gain (TheExcessIsOneMoreLoss).
   function Clause_911_f_2_A_iii_GainsAfterExcess(m: MinimumTax.Facts, excess: Dollars, income: Dollars): MinimumTax.Facts {
     var gain := MinimumTax.Clause_1_h_2_GainAfterElection(m);
     var dividends := MinimumTax.Clause_1_h_11_D_DividendsAfterElection(m);
@@ -1562,7 +1588,8 @@ module IRC_911_ForeignEarnedIncome {
   // § 911(f)(1)(B)(i): the 26 and 28 percent "if the taxpayer's taxable excess ... were increased by the
   // amount excluded", "subject to the limitation of section 55(b)(3)". § 911(f)(2)(B)(ii): the room at 0 and
   // at 15 percent is that of the regular tax "as determined under the rules of subparagraph (A)".
-  function Clause_911_f_1_B_i_TaxWithTheExclusion(m: MinimumTax.Facts, excluded: Dollars): Dollars {
+  // Lines 12 to 40 of Form 6251 Part III, which are on a form of the return, so each is in whole dollars.
+  function Clause_911_f_1_B_i_LimitForGain(m: MinimumTax.Facts, excluded: Dollars): Dollars {
     var gains := MinimumTax.Clause_1_h_11_A_NetCapitalGain(m);
     var taxableExcess := MinimumTax.Clause_55_b_1_B_TaxableExcess(m);
     var increased := taxableExcess + excluded;
@@ -1587,21 +1614,44 @@ module IRC_911_ForeignEarnedIncome {
       + RoundRatio(MinimumTax.GAIN_RATE_b3E.value * at25, PERCENT))
   }
 
-  // § 911(f)(1)(B)(ii).
-  function Clause_911_f_1_B_ii_TaxOnTheExclusion(m: MinimumTax.Facts, excluded: Dollars): Dollars {
-    MinimumTax.Clause_55_b_1_A_TaxAtRates(m.filingStatus, excluded)
+  // § 55(b)(1)(A)(i) and (ii): the 26 and 28 percent, in cents. IRC_055_AMT has them in whole dollars, for
+  // lines of Form 6251.
+  function Clause_55_b_1_A_RatesInCents(m: MinimumTax.Facts, amount: Dollars): Cents {
+    var step := MinimumTax.Clause_55_b_1_A_RateStep(m.filingStatus, TAX_YEAR);
+    MinimumTax.LOW_RATE_b1Ai.value * Min(Pos(amount), step) + MinimumTax.HIGH_RATE_b1Aii.value * Pos(amount - step)
   }
 
-  // § 911(f)(1)(B): "if such taxpayer has a taxable excess". Form 6251 line 7.
-  function Clause_911_f_1_B_MinimumTax(m: MinimumTax.Facts, excluded: Dollars): Dollars {
+  lemma TheRatesAreThoseOf55(m: MinimumTax.Facts, amount: Dollars)
+    ensures RoundRatio(Clause_55_b_1_A_RatesInCents(m, amount), PERCENT) == MinimumTax.Clause_55_b_1_A_TaxAtRates(m.filingStatus, amount)
+  {}
+
+  // Worksheet line 4, § 911(f)(1)(B)(i). With a dividend or a gain it is line 40 of Form 6251, in whole
+  // dollars. "All others" multiply on the worksheet, which is not filed.
+  function Clause_911_f_1_B_i_TaxWithTheExclusion(m: MinimumTax.Facts, excluded: Dollars, way: Gains.WholeDollars): Cents {
+    if m.netCapitalGain > 0 || m.qualifiedDividends > 0
+    then Rates.CENTS_PER_DOLLAR * Clause_911_f_1_B_i_LimitForGain(m, excluded)
+    else Gains.Clause_6102_c_WorksheetLine(
+      Clause_55_b_1_A_RatesInCents(m, MinimumTax.Clause_55_b_1_B_TaxableExcess(m) + excluded), way)
+  }
+
+  // Worksheet line 5, § 911(f)(1)(B)(ii).
+  function Clause_911_f_1_B_ii_TaxOnTheExclusion(m: MinimumTax.Facts, excluded: Dollars, way: Gains.WholeDollars): Cents {
+    Gains.Clause_6102_c_WorksheetLine(Clause_55_b_1_A_RatesInCents(m, excluded), way)
+  }
+
+  // § 911(f)(1)(B): "if such taxpayer has a taxable excess". Worksheet line 6 and Form 6251 line 7.
+  function Clause_911_f_1_B_MinimumTax(m: MinimumTax.Facts, excluded: Dollars, way: Gains.WholeDollars): Dollars {
     if MinimumTax.Clause_55_b_1_B_TaxableExcess(m) == 0 then 0
-    else Pos(Clause_911_f_1_B_i_TaxWithTheExclusion(m, excluded) - Clause_911_f_1_B_ii_TaxOnTheExclusion(m, excluded))
+    else Gains.Clause_6102_a_WholeDollars(
+      Pos(Clause_911_f_1_B_i_TaxWithTheExclusion(m, excluded, way) - Clause_911_f_1_B_ii_TaxOnTheExclusion(m, excluded, way)))
   }
 
   function Check_IRC_911_f_MinimumTax(m: MinimumTax.Facts, line45: Dollars, line50: Dollars, itemized: Dollars, line7: Dollars): seq<ClauseViolation> {
     var excluded := Clause_911_f_1_ExcludedAmount(line45, line50, itemized);
     CheckFacts("6251 line 7 facts", MinimumTax.ValidFacts(m))
-    + CheckField("6251 line 7", "911(f)(1)(B): minimum tax on the income that is not excluded", Clause_911_f_1_B_MinimumTax(m, excluded), line7)
+    + CheckTax("6251 line 7", "911(f)(1)(B): minimum tax on the income that is not excluded",
+        Clause_911_f_1_B_MinimumTax(m, excluded, Gains.ACTIVE_ROUNDING_RULE.chosen),
+        Clause_911_f_1_B_MinimumTax(m, excluded, Gains.ACTIVE_ROUNDING_RULE.rejected), line7)
   }
 
   // ---------------------------------------------------------------------------
@@ -1929,6 +1979,17 @@ module IRC_911_ForeignEarnedIncome {
         IrsSourceIds.USC_s911__f_2_A,
         IrsSourceIds.CORPUS_irs_1040_inst_2025__foreign_earned_income_tax_worksheet_line_16__b04
       ]),
+      ClauseCitation("Clause_911_f_2_A_iii_MoreLoss", [
+        IrsSourceIds.USC_s911__f_2_A,
+        IrsSourceIds.USC_s1__h_4,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__foreign_earned_income_tax_worksheet_line_16__b04
+      ]),
+      ClauseCitation("Clause_911_f_2_A_Gains", [
+        IrsSourceIds.USC_s911__f_2_A,
+        IrsSourceIds.USC_s911__f_2_C,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__foreign_earned_income_tax_worksheet_line_16__b03,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__foreign_earned_income_tax_worksheet_line_16__b04
+      ]),
       ClauseCitation("Clause_911_f_1_A_i_TaxWithTheExclusion", [
         IrsSourceIds.USC_s911__f_1_A,
         IrsSourceIds.CORPUS_irs_1040_inst_2025__foreign_earned_income_tax_worksheet_line_16__b01
@@ -1946,6 +2007,16 @@ module IRC_911_ForeignEarnedIncome {
         IrsSourceIds.USC_s911__f_2_B,
         IrsSourceIds.USC_s1__h_4,
         IrsSourceIds.USC_s1__h_6
+      ]),
+      ClauseCitation("Clause_55_b_1_A_RatesInCents", [
+        IrsSourceIds.USC_s55__b_1_A,
+        IrsSourceIds.CORPUS_irs_6251_inst_2025__foreign_earned_income_tax_worksheet_line_7__b02
+      ]),
+      ClauseCitation("Clause_911_f_1_B_i_LimitForGain", [
+        IrsSourceIds.USC_s911__f_1_B,
+        IrsSourceIds.USC_s911__f_2_B,
+        IrsSourceIds.CFR_s301_6102_1__a,
+        IrsSourceIds.CORPUS_irs_6251_inst_2025__foreign_earned_income_tax_worksheet_line_7__b02
       ]),
       ClauseCitation("Clause_911_f_1_B_i_TaxWithTheExclusion", [
         IrsSourceIds.USC_s911__f_1_B,

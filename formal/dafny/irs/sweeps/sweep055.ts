@@ -57,7 +57,6 @@ type FactsInput = Record<string, unknown>;
 type Snapshot = Record<string, number>;
 
 const TAX_YEAR = 2025;
-const TAX_TABLE_END = 100_000;
 const MUST_FILE_DECISION = "decisions.scope.must_file_6251";
 
 /* === The compiled module === */
@@ -65,7 +64,7 @@ const MUST_FILE_DECISION = "decisions.scope.must_file_6251";
 const here = dirname(fileURLToPath(import.meta.url));
 const bundle = readFileSync(resolve(here, "../../generated/IrsChecker.js"), "utf8");
 const dafny = vm.runInNewContext(
-  `${bundle}\n;({ BigNumber, TaxCore, IRC__055__AMT, IRC__001h__CapitalGains, IRC__001j__RateSchedule })`,
+  `${bundle}\n;({ BigNumber, TaxCore, IRC__055__AMT, IRC__001h__CapitalGains })`,
   {
     require: createRequire(resolve(here, "../../../package.json")),
     console,
@@ -389,30 +388,25 @@ function netCapitalGain(result: Evaluated): number {
   return Math.max(0, Math.min(longTerm, combined));
 }
 
-const ordinaryIncome = (result: Evaluated): number =>
-  line(result, "form-1040", "line.15") -
-  line(result, "form-1040", "line.3a") -
-  netCapitalGain(result);
-
 /*
  * § 55(c)(2): the tax without income averaging. With Schedule J, Form 1040 line 16 is the averaged
- * tax, so the modules of § 1(j) and § 1(h) figure the other one. The rate schedule starts at
- * $100,000 of ordinary income; below it the Tax Table applies (cannotCheck leaves such a return out).
+ * tax, so the module of § 1(h) figures the other one, at the rates of § 1(j) or by the Tax Table.
  */
 function taxWithoutAveraging(result: Evaluated, status: unknown): number {
   if (!files(result, "schedule-j")) return line(result, "form-1040", "line.16");
-  const income = line(result, "form-1040", "line.15");
-  const rates = dafny.IRC__001j__RateSchedule.__default;
-  const gains = dafny.IRC__001h__CapitalGains;
-  const facts = gains.Facts.create_Facts(
-    status,
-    toDafny(income),
-    toDafny(line(result, "form-1040", "line.3a")),
-    toDafny(netCapitalGain(result)),
-    rates.Clause__1j__2__RegularTax(toDafny(ordinaryIncome(result)), status),
-    rates.Clause__1j__2__RegularTax(toDafny(income), status),
+  const { Gains, __default: rules } = dafny.IRC__001h__CapitalGains;
+  const elected = line(result, "form-4952", "0.line.4g_elected_investment_income");
+  if (elected > 0) throw new Error("Schedule J with Form 4952 line 4g: split the election");
+  const gains = Gains.create_Gains(
+    ...[
+      line(result, "form-1040", "line.3a"),
+      netCapitalGain(result),
+      line(result, "schedule-d", "1.line.18_rate_gain_worksheet_amount"),
+      line(result, "schedule-d", "1.line.19_unrecaptured_sec1250_gain"),
+    ].map(toDafny),
   );
-  return gains.__default.Clause__1h__FinalTax(facts).toNumber();
+  const income = toDafny(line(result, "form-1040", "line.15"));
+  return rules.TaxWithGains(status, income, gains).toNumber();
 }
 
 /*
@@ -518,8 +512,6 @@ function cannotCheck(result: Evaluated): string | undefined {
     return reason;
   }
   if (files(result, "form-2555")) return "Form 2555 files: the module does not cover § 911(f)";
-  if (files(result, "schedule-j") && ordinaryIncome(result) < TAX_TABLE_END)
-    return "Schedule J files, and the Tax Table gives the tax without averaging (§ 55(c)(2))";
   return undefined;
 }
 
