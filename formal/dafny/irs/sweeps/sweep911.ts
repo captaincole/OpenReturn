@@ -29,8 +29,8 @@
  *     (IRC_1401_SelfEmployment).
  *   - Lines of a section with NO module, so nothing here proves them: Schedule 1 line 14, the moving
  *     expense deduction of § 217; for line 16, Form 1040 lines 15 and 3a and the gain (Schedule D lines
- *     15 and 16, or Form 1040 line 7a); the Tax Table of § 3 for an amount under $100,000, by the
- *     engine's own lookup; and the exchange rates of the engine's tables for amounts in a foreign currency.
+ *     15 and 16, or Form 1040 line 7a); and the exchange rates of the engine's tables for amounts in a
+ *     foreign currency.
  *   - Constants, because the engine has no input for them: no abode in the United States, no combat zone,
  *     no waiver (§ 911(d)(4)), no pay for 2024, no housing allowance of the United States, the general
  *     limit of § 911(c)(2)(A) for a place that Notice 2025-16 does not list, and not the limits of
@@ -49,7 +49,6 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 import ratesMod from "../../../../engine/src/currency/rates.js";
-import taxTableMod from "../../../../engine/src/data/taxTable.js";
 import engineMod from "../../../../engine/src/engine.js";
 import factsMod from "../../../../engine/src/facts/index.js";
 import registryMod from "../../../../engine/src/registry.js";
@@ -65,7 +64,6 @@ import {
 
 const { dailyRate, isoDayOf, yearlyAverageRate } =
   ratesMod as typeof import("../../../../engine/src/currency/rates.js");
-const { lookupTax } = taxTableMod as typeof import("../../../../engine/src/data/taxTable.js");
 const { makeDividendFactKey, makeForeignEarnedIncomeFactKey, makeW2FactKey, SPOUSE_KEYS } =
   factsMod as typeof import("../../../../engine/src/facts/index.js");
 const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
@@ -535,32 +533,15 @@ interface TaxInput {
   netCapitalGain: number;
 }
 
-/* The Tax Table of § 3 under $100,000. The amount of $100,000 or more takes the module's own rates. */
-function tableTax(status: string, amount: number): Dafny {
-  if (amount <= 0 || amount >= 100_000) return big(0);
-  const found = lookupTax("federal-2025", amount, status as Parameters<typeof lookupTax>[2]);
-  if (!found.ok) throw new Error(found.message);
-  return big(found.tax);
-}
-
-/* The amounts to look up are those of worksheet lines 3 and 5, and the ordinary part of line 3. */
-function taxedReturnOf(input: TaxInput, excluded: number): Dafny {
-  const { status, taxableIncome: income, qualifiedDividends, netCapitalGain } = input;
-  const preferred = Math.min(qualifiedDividends + netCapitalGain, income);
+function taxedReturnOf(input: TaxInput): Dafny {
   return law.TaxedReturn.create_TaxedReturn(
-    dafny.TaxCore.FilingStatus[`create_${STATUSES[status]}`](),
-    big(income),
-    big(qualifiedDividends),
-    big(netCapitalGain),
-    big(0),
-    tableTax(status, income + excluded - preferred),
-    tableTax(status, income + excluded),
-    tableTax(status, excluded),
+    dafny.TaxCore.FilingStatus[`create_${STATUSES[input.status]}`](),
+    ...[input.taxableIncome, input.qualifiedDividends, input.netCapitalGain, 0].map(big),
   );
 }
 
 function checkTax(input: TaxInput, line45: number, line50: number, line16: number): Violation[] {
-  const taxed = taxedReturnOf(input, Math.max(0, line45 + line50));
+  const taxed = taxedReturnOf(input);
   const amounts = [big(line45), big(line50), big(line16)];
   return violationsOf(checks.Check__IRC__911__f__RegularTax(taxed, ...amounts));
 }
@@ -1710,8 +1691,8 @@ function taxTests(): void {
   // The tax without § 911(f) would be $2,762.
   expectClause("no stacking", checkTax(income, 108_986, 15_257, 2_762), "1040 line 16");
   expectAccepted("no taxable income", checkTax({ ...single, taxableIncome: 0 }, 108_986, 0, 0));
-  const plain = tableTax("single", 25_000).toNumber();
-  expectAccepted("nothing excluded", checkTax(income, 0, 0, plain));
+  // The row 25,000 to 25,050 of the Tax Table.
+  expectAccepted("nothing excluded", checkTax(income, 0, 0, 2_765));
   const below = checkTax({ ...single, taxableIncome: -1 }, 0, 0, 0);
   expectClause("taxable income below 0", below, "1040 line 16 facts");
   // $100,000 of gain on $90,000 of taxable income: $10,000 of excess. $90,000 at 15 percent.

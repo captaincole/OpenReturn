@@ -9,15 +9,15 @@
  *   - `Check_IRC_911_f_MinimumTax` compares Form 6251 line 7, section 911(f)(1)(B).
  *
  * Section 911(f) needs three other modules, and calls them: IRC_001j_RateSchedule (the tax at the
- * rates), IRC_001h_CapitalGains (the lower rates for gains) and IRC_055_AMT (the minimum tax). A tax on
- * less than $100,000 comes from the Tax Table of section 3, which has no module: it is an input.
+ * rates, and the Tax Table under $100,000), IRC_001h_CapitalGains (the lower rates for gains) and
+ * IRC_055_AMT (the minimum tax).
  *
  * What the module does not cover:
  *   - Which place is a foreign country, where a home or an abode is, whether a residence is bona
  *     fide, whether an expense is reasonable, whether capital is material, and what a reasonable
  *     allowance for services is. These are inputs.
  *   - The regular tax of section 911(f)(1)(A) with gain taxed at 25 or 28 percent (Schedule D Tax Worksheet):
- *     IRC_001h_CapitalGains does not cover those rates. The engine figures it when no gain is in excess.
+ *     the inputs here have no such gain. The engine figures it when no gain is in excess.
  *   - The part of a foreign tax credit that section 911(d)(6) denies (26 CFR 1.911-6(c), Form 1116
  *     line 12). The engine reports a gap for it.
  *   - Joint housing of two spouses with different periods, when the one with the shorter period claims it:
@@ -1487,50 +1487,39 @@ module IRC_911_ForeignEarnedIncome {
     taxableIncome: Dollars,         // Form 1040 line 15. Nothing checks the line as a whole
     qualifiedDividends: Dollars,    // Form 1040 line 3a, § 1(h)(11)
     netCapitalGain: Dollars,        // The smaller of Schedule D lines 15 and 16 (IRC_1211_1212_CapitalLossLimit), or Form 1040 line 7a
-    itemizedDisallowed: Dollars,    // § 911(d)(6). The engine reports a gap for an itemizer
-    // The Tax Table of § 3, for an amount under $100,000. It has no module, so nothing here checks it.
-    tableTaxOnOrdinaryPart: Dollars,
-    tableTaxOnIncomeAndExclusion: Dollars,
-    tableTaxOnExclusion: Dollars
+    itemizedDisallowed: Dollars     // § 911(d)(6). The engine reports a gap for an itemizer
   )
 
   predicate ValidTaxedReturn(t: TaxedReturn) {
     && t.taxableIncome >= 0 && t.qualifiedDividends >= 0 && t.netCapitalGain >= 0 && t.itemizedDisallowed >= 0
-    && t.tableTaxOnOrdinaryPart >= 0 && t.tableTaxOnIncomeAndExclusion >= 0 && t.tableTaxOnExclusion >= 0
-  }
-
-  // The tax of § 1(j), or of the table of § 3.
-  opaque function TaxAtOrdinaryRates(status: FilingStatus, amount: Dollars, tableTax: Dollars): Dollars
-    ensures tableTax >= 0 ==> TaxAtOrdinaryRates(status, amount, tableTax) >= 0
-  {
-    if 0 < amount < Rates.TAX_TABLE_CEILING_2025 then tableTax else Pos(Rates.Clause_1j_2_RegularTax(amount, status))
   }
 
   // § 911(f)(1)(A)(i): "if the taxpayer's taxable income were increased by the amount excluded". Lines 3 and 4.
-  function Clause_911_f_1_A_i_TaxWithTheExclusion(t: TaxedReturn, excluded: Dollars): Dollars
+  function Clause_911_f_1_A_i_TaxWithTheExclusion(t: TaxedReturn, excluded: Dollars): Cents
     requires ValidTaxedReturn(t) && excluded >= 0
   {
     var excess := Clause_911_f_2_CapitalGainExcess(t.netCapitalGain + t.qualifiedDividends, t.taxableIncome);
     var gain := Clause_911_f_2_A_i_Gain(t.netCapitalGain, excess);
     var dividends := Clause_911_f_2_A_ii_Dividends(t.qualifiedDividends, t.netCapitalGain, excess);
-    var income := t.taxableIncome + excluded;
-    Gains.Clause_1h_FinalTax(Gains.Facts(
-      t.filingStatus, income, dividends, gain,
-      TaxAtOrdinaryRates(t.filingStatus, Pos(income - dividends - gain), t.tableTaxOnOrdinaryPart),
-      TaxAtOrdinaryRates(t.filingStatus, income, t.tableTaxOnIncomeAndExclusion)))
+    Gains.Clause_1_h_1_TaxCents(t.filingStatus, t.taxableIncome + excluded, Gains.Gains(dividends, gain, 0, 0))
   }
 
   // § 911(f)(1)(A)(ii): "if the taxpayer's taxable income were equal to the amount excluded". Line 5.
-  function Clause_911_f_1_A_ii_TaxOnTheExclusion(t: TaxedReturn, excluded: Dollars): Dollars {
-    TaxAtOrdinaryRates(t.filingStatus, excluded, t.tableTaxOnExclusion)
+  function Clause_911_f_1_A_ii_TaxOnTheExclusion(t: TaxedReturn, excluded: Dollars): Cents
+    requires excluded >= 0
+  {
+    Rates.Clause_3_c_TaxCents(excluded, t.filingStatus)
   }
 
-  // § 911(f)(1)(A): "if such taxpayer has taxable income ..., the excess (if any)". Line 6, for Form 1040 line 16.
+  // § 911(f)(1)(A): "if such taxpayer has taxable income ..., the excess (if any)". Line 6, for Form 1040
+  // line 16. Lines 4 and 5 are on a worksheet that is not filed, so they keep their cents (1H-ROUND-ONCE).
   function Clause_911_f_1_A_RegularTax(t: TaxedReturn, excluded: Dollars): Dollars
     requires ValidTaxedReturn(t) && excluded >= 0
   {
     if t.taxableIncome == 0 then 0
-    else Pos(Clause_911_f_1_A_i_TaxWithTheExclusion(t, excluded) - Clause_911_f_1_A_ii_TaxOnTheExclusion(t, excluded))
+    else RoundRatio(
+      Pos(Clause_911_f_1_A_i_TaxWithTheExclusion(t, excluded) - Clause_911_f_1_A_ii_TaxOnTheExclusion(t, excluded)),
+      Rates.CENTS_PER_DOLLAR)
   }
 
   // `line45` and `line50` are Schedule 1 lines 8d and 24j of the return, which Check_IRC_911_Return checks.
