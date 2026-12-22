@@ -65,6 +65,10 @@ module IRC_072t_4973_RetirementPenalties {
   const REDUCTION_STEP_219g2C := StatuteNumber(10, "not a multiple of $10 shall be rounded to the next lowest $10", IrsSourceIds.USC_s219__g_2)
   const REDUCED_LIMIT_FLOOR_219g2B := StatuteNumber(200, "No dollar limitation shall be reduced below $200", IrsSourceIds.USC_s219__g_2)
 
+  // Pub. 590-A, Worksheet 2-2, line 5: “rounded to at least three places”. The text prints a word, not a digit.
+  const ROTH_RATIO_PLACES_AT_LEAST: nat := 1 + 1 + 1
+  const DECIMAL_BASE: int := |"0123456789"|
+
   // § 4973(h): § 529A(b)(2)(B)(i) gives the limit as the § 2503(b) amount. The IRS prints the 2025 figure.
   const ABLE_LIMIT_2025 := StatuteNumber(19000, "may not exceed $19,000 plus", IrsSourceIds.CORPUS_irs_5329_inst_2025__line_50__b01)
 
@@ -87,6 +91,19 @@ module IRC_072t_4973_RetirementPenalties {
     IrsSourceIds.CORPUS_irs_5329_inst_2025__exceptions_to_the_additional_tax_on_early__b01,
     IrsSourceIds.USC_s72__t_2_A,
     "The statute excepts a distribution made “after separation from service after attainment of age 55”. The form's instructions say “in or after the year you reach age 55”. IRS Notice 87-13, Q&A-20, is the source of the form's rule, and Notice 98-49 keeps it in force. The conference report of 1986 reads the statute more strictly: “attained age 55 on or before separation from service”."
+  )
+
+  datatype ExceptedIncomeReading =
+    | IncomeBeforeBasis              // the excepted dollars cover the taxable part first
+    | SameShareOfIncome              // an excepted share of the distribution excepts that share of its income
+
+  const ACTIVE_EXCEPTED_INCOME_RULE: RuleChoice<ExceptedIncomeReading> := RuleChoice(
+    "72T2-EXCEPTED-INCOME-BEFORE-BASIS",
+    IncomeBeforeBasis,
+    SameShareOfIncome,
+    IrsSourceIds.CORPUS_irs_pub_970_2025__figuring_the_amount_not__b04,
+    IrsSourceIds.USC_s72__t_2_E,
+    "Paragraph (1) taxes the part of a distribution that is in income, and paragraph (2)(E) excepts distributions “to the extent such distributions do not exceed” the expenses. The statute does not say whether the excepted dollars are the taxable ones. Pub. 970 does: with a taxable part of $1,000 and expenses of $800, the tax is on $200, “the taxable part of their distribution ($1,000) that is more than their AQEE ($800)”. The other reading gives each excepted dollar the same share of income."
   )
 
   datatype MissingTinReading =
@@ -154,6 +171,19 @@ module IRC_072t_4973_RetirementPenalties {
     "The statute gives the higher threshold to “a taxpayer filing a joint return” and the lower one to “any other taxpayer”. A surviving spouse files no joint return. The form's instructions print $236,000 for a “qualifying surviving spouse”, and Notice 2024-80 sets that amount for “taxpayers filing as a qualifying widow(er)”."
   )
 
+  datatype RothRatioReading =
+    | RoundedDecimal                 // the places that the filer uses, 3 or more
+    | ExactRatio
+
+  const ACTIVE_ROTH_RATIO_RULE: RuleChoice<RothRatioReading> := RuleChoice(
+    "408AC3-ROTH-RATIO-PLACES",
+    RoundedDecimal,
+    ExactRatio,
+    IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_2_2_example_illustrated__b01,
+    IrsSourceIds.USC_s408a__c_3_A,
+    "The statute reduces the limit by “the same ratio” as the income over the start bears to the range, with no rounding. Worksheet 2-2 of Pub. 590-A enters that ratio “as a decimal (rounded to at least three places)”. The regulations under section 72 round the ratio of that section the same way. The filer picks the number of places, 3 or more; the check then requires the exact rounding to that number."
+  )
+
   datatype ArcherExcessReading =
     | NotDeductible                  // every own contribution that is not deductible
     | OverTheLimit                   // the own contributions over the limit
@@ -201,6 +231,8 @@ module IRC_072t_4973_RetirementPenalties {
     [
       ConflictRecordOf(ACTIVE_AGE_55_RULE, "partial_conflict", "SeparatedInOrAfterTheYear", "ReachedBeforeSeparation",
         "The person leaves the job in the year of the 55th birthday, before the birthday"),
+      ConflictRecordOf(ACTIVE_EXCEPTED_INCOME_RULE, "partial_conflict", "IncomeBeforeBasis", "SameShareOfIncome",
+        "A distribution with a part that is not taxable, when the exception covers less than the whole"),
       ConflictRecordOf(ACTIVE_CHILD_TIN_RULE, "partial_conflict", "TinIsRequired", "StatementThatTheChildDied",
         "The child died before a TIN was obtained"),
       ConflictRecordOf(ACTIVE_PRIOR_EXCESS_RULE, "partial_conflict", "AlwaysCarried", "CarriedOnlyWhenTaxed",
@@ -211,6 +243,8 @@ module IRC_072t_4973_RetirementPenalties {
         "Last year's Roth IRA excess, and contributions to a traditional IRA this year"),
       ConflictRecordOf(ACTIVE_SURVIVING_SPOUSE_RULE, "partial_conflict", "AsOnAJointReturn", "AsAnyOtherTaxpayer",
         "A qualifying surviving spouse with modified AGI over $150,000"),
+      ConflictRecordOf(ACTIVE_ROTH_RATIO_RULE, "form_mechanics", "RoundedDecimal", "ExactRatio",
+        "The income is inside the range where the Roth IRA limit goes down"),
       ConflictRecordOf(ACTIVE_ARCHER_EXCESS_RULE, "partial_conflict", "NotDeductible", "OverTheLimit",
         "The person and an employer both contributed to an Archer MSA"),
       ConflictRecordOf(ACTIVE_ARCHER_LIMIT_RULE, "partial_conflict", "MonthlyLimitsOnly", "CompensationToo",
@@ -225,7 +259,7 @@ module IRC_072t_4973_RetirementPenalties {
   // ---------------------------------------------------------------------------
 
   datatype PlanKind =
-    | IndividualRetirementPlan                 // an IRA, a SEP or a SIMPLE IRA
+    | IndividualRetirementPlan                 // an IRA, an IRA annuity, a SEP or a SIMPLE IRA
     | EmployerPlan(definedBenefit: bool)       // § 4974(c)(1) to (3): 401(a), 403(a), 403(b)
     | AnnuityContract                          // § 72(q): not from a retirement plan
     | ModifiedEndowmentContract                // § 72(v)
@@ -236,8 +270,6 @@ module IRC_072t_4973_RetirementPenalties {
     // The part in gross income under § 402, 403, 408(d) or 72(e). A part rolled over is not in it, nor
     // one converted to a Roth IRA (§ 408A(d)(3)(A)(ii): § 72(t) “shall not apply”).
     includible: Dollars,
-    // § 72(t)(2)(H)(v), (I)(vi), (K)(v), (L)(iv), (8)(F) and (11)(C): paid back in time to a plan.
-    repaid: Dollars,
     simpleInFirstTwoYears: bool      // § 72(t)(6)(A): Form 1099-R code S
   )
 
@@ -263,17 +295,22 @@ module IRC_072t_4973_RetirementPenalties {
     | BirthOrAdoption(child: string, nameAgeAndTinOnReturn: bool, childDiedBeforeTin: bool)
     // (2)(I), 23. `notMadeUp` is what an earlier such distribution of the last 3 years still lacks.
     | EmergencyExpense(vestedBalance: Dollars, notMadeUp: Dollars)
-    | DomesticAbuse(vestedBalance: Dollars)                         // (2)(K), 22
+    // (2)(K), 22. `treatedBefore` counts what earlier years took from the same plan.
+    | DomesticAbuse(plan: string, vestedBalance: Dollars, treatedBefore: Dollars)
     | TerminalIllness                                               // (2)(L), 20
     // (2)(M) and (11): Form 8915-F, not on Form 5329
     | DisasterRecovery(disaster: string, treatedInEarlierYears: Dollars)
+    // (8)(F) and § 402(c)(13): paid out for a home that a disaster kept the person from buying. Only the
+    // part paid back leaves the tax.
+    | HomeNotBoughtInDisaster
     | AnnuityInvestmentBeforeAugust1982                             // § 72(q)(2)(F), 16
     | WithdrawalFromAutomaticEnrollment                             // § 414(w)(1)(B), 18
     | EligibleDeferredCompensationPlan                              // § 72(t)(9) read with § 4974(c), 13
     | PaymentsElectedByMarch1986                                    // Tax Reform Act of 1986 § 1123(e)(3), 14
 
-  // One exception claimed for a part of one distribution. `amount` counts dollars distributed.
-  datatype Claim = Claim(distribution: int, exception: Exception, amount: Dollars)
+  // One exception claimed for a part of one distribution. `amount` counts dollars distributed, the taxable
+  // ones first. `repaid` is what the person paid back in time to a plan, of the dollars this claim excepts.
+  datatype Claim = Claim(distribution: int, exception: Exception, amount: Dollars, repaid: Dollars)
 
   // Last year's Form 5329: the excess, and whether the 6 percent tax on it was above 0.
   datatype PriorExcess = PriorExcess(amount: Dollars, wasTaxed: bool)
@@ -318,6 +355,7 @@ module IRC_072t_4973_RetirementPenalties {
     archerCompensation: Dollars,                 // § 220(b)(4): line 4
     archerOwnContributions: Dollars,
     archerEmployerContributions: Dollars,
+    archerSpouseHasEmployerContributions: bool,  // § 220(b)(5)(B): the spouse has the same health plan
     archerPrior: PriorExcess,
     archerDistributionsInIncome: Dollars,        // § 220(f)(2)
     archerValue: Dollars,
@@ -469,6 +507,14 @@ module IRC_072t_4973_RetirementPenalties {
     if taxYear > ABUSE_INDEXED_AFTER_t2K.value then ABUSE_LIMIT_2025.value else ABUSE_LIMIT_t2K.value
   }
 
+  // § 72(t)(2)(H)(v), (I)(vi), (K)(v), (L)(iv), (8)(F) and (11)(C): “to the extent of the amount of the
+  // contribution”, such a distribution counts as rolled over in time. It is then not in income.
+  function Clause_72t_2_H_v_PaidBack(c: Claim, excepted: Dollars): Dollars {
+    var mayBePaidBack := c.exception.BirthOrAdoption? || c.exception.EmergencyExpense? || c.exception.DomesticAbuse?
+      || c.exception.TerminalIllness? || c.exception.DisasterRecovery? || c.exception.HomeNotBoughtInDisaster?;
+    if mayBePaidBack then Min(Pos(c.repaid), excepted) else 0
+  }
+
   // What a claim can except on its own, before the limits that several claims share.
   function ClaimAlone(f: Facts, c: Claim): Dollars {
     if !(0 <= c.distribution < |f.distributions|) then 0 else
@@ -476,7 +522,7 @@ module IRC_072t_4973_RetirementPenalties {
     if !Clause_72t_3_ReachesPlan(c.exception, plan) || !ConditionsMet(c.exception, plan) then 0 else
     match c.exception
     case EmergencyExpense(vested, notMadeUp) => Min(Pos(c.amount), Clause_72t_2_I_EmergencyLimit(vested, notMadeUp))
-    case DomesticAbuse(vested) => Min(Pos(c.amount), Clause_72t_2_K_ii_HalfOfBenefit(vested))
+    case HomeNotBoughtInDisaster => Min(Pos(c.amount), Pos(c.repaid))
     case _ => Pos(c.amount)
   }
 
@@ -490,16 +536,16 @@ module IRC_072t_4973_RetirementPenalties {
       else ClaimAlone(f, f.claims[j]) <= ClaimAlone(f, f.claims[i])
   }
 
-  // A limit that several claims share: the claims it adds together, and its amount.
-  datatype SharedLimit = NoSharedLimit | UpTo(amount: Dollars)
+  // A limit on an aggregate amount. The claims with the same key count under it together.
+  datatype LimitKey =
+    | MedicalLimit
+    | FirstHomeLimit
+    | BirthLimit(child: string)
+    | AbuseDollarLimit
+    | AbusePlanLimit(plan: string)
+    | DisasterLimit(disaster: string)
 
-  predicate ShareALimit(a: Exception, b: Exception) {
-    || (a.MedicalExpenses? && b.MedicalExpenses?)
-    || (a.FirstHome? && b.FirstHome?)
-    || (a.DomesticAbuse? && b.DomesticAbuse?)
-    || (a.BirthOrAdoption? && b.BirthOrAdoption? && a.child == b.child)
-    || (a.DisasterRecovery? && b.DisasterRecovery? && a.disaster == b.disaster)
-  }
+  datatype Limit = Limit(key: LimitKey, amount: Dollars)
 
   // § 72(t)(2)(B): “to the extent such distributions do not exceed the amount allowable as a deduction
   // under section 213”.
@@ -518,16 +564,56 @@ module IRC_072t_4973_RetirementPenalties {
     Pos(DISASTER_LIMIT_t11B.value - Pos(treatedInEarlierYears))
   }
 
-  function LimitOf(f: Facts, exception: Exception): SharedLimit {
+  // § 72(t)(2)(K)(ii): “The aggregate amount which may be treated as an eligible distribution to a
+  // domestic abuse victim by any individual shall not exceed an amount equal to the lesser of” the dollar
+  // limit and half of the benefit under the plan. All draws count together, and those of earlier years.
+  function Clause_72t_2_K_ii_Limits(f: Facts, exception: Exception): seq<Limit>
+    requires exception.DomesticAbuse?
+  {
+    [
+      Limit(AbuseDollarLimit, Pos(Clause_72t_2_K_vii_DollarLimit(TAX_YEAR) - Pos(f.domesticAbuseTreatedBefore))),
+      Limit(AbusePlanLimit(exception.plan),
+        Pos(Clause_72t_2_K_ii_HalfOfBenefit(exception.vestedBalance) - Pos(exception.treatedBefore)))
+    ]
+  }
+
+  function LimitsOf(f: Facts, exception: Exception): seq<Limit> {
     match exception
-    case MedicalExpenses => UpTo(Clause_72t_2_B_MedicalLimit(f))
-    case FirstHome => UpTo(Clause_72t_8_B_FirstHomeLimit(f))
+    case MedicalExpenses => [Limit(MedicalLimit, Clause_72t_2_B_MedicalLimit(f))]
+    case FirstHome => [Limit(FirstHomeLimit, Clause_72t_8_B_FirstHomeLimit(f))]
     // (2)(H)(ii): “with respect to any birth or adoption”: one limit for each child.
-    case BirthOrAdoption(_, _, _) => UpTo(BIRTH_LIMIT_t2H.value)
-    // (2)(K)(ii): “The aggregate amount”, so the amounts of earlier years count.
-    case DomesticAbuse(_) => UpTo(Pos(Clause_72t_2_K_vii_DollarLimit(TAX_YEAR) - Pos(f.domesticAbuseTreatedBefore)))
-    case DisasterRecovery(_, earlier) => UpTo(Clause_72t_11_B_DisasterLimit(earlier))
-    case _ => NoSharedLimit
+    case BirthOrAdoption(child, _, _) => [Limit(BirthLimit(child), BIRTH_LIMIT_t2H.value)]
+    case DomesticAbuse(_, _, _) => Clause_72t_2_K_ii_Limits(f, exception)
+    case DisasterRecovery(disaster, earlier) => [Limit(DisasterLimit(disaster), Clause_72t_11_B_DisasterLimit(earlier))]
+    case _ => []
+  }
+
+  predicate CountsUnder(f: Facts, exception: Exception, key: LimitKey) {
+    exists limit | limit in LimitsOf(f, exception) :: limit.key == key
+  }
+
+  // § 72(t)(2)(B), (E) and (F): medical expenses take no dollar “described in subparagraph (A), (C), or
+  // (D)”, education takes none that those or medical expenses except, and a first home takes none that any
+  // of these except. So the claims count in this order, whatever order the person states them in. The law
+  // gives no place to the exceptions of (G) to (N): they count first here.
+  datatype Turn = OtherExceptions | MedicalTurn | EducationTurn | FirstHomeTurn
+
+  function Clause_72t_2_F_TurnOf(exception: Exception): Turn {
+    match exception
+    case MedicalExpenses => MedicalTurn
+    case HigherEducation => EducationTurn
+    case FirstHome => FirstHomeTurn
+    case _ => OtherExceptions
+  }
+
+  function ClaimsOfTurn(claims: seq<Claim>, turn: Turn): seq<Claim> {
+    if |claims| == 0 then []
+    else (if Clause_72t_2_F_TurnOf(claims[0].exception) == turn then [claims[0]] else []) + ClaimsOfTurn(claims[1..], turn)
+  }
+
+  function Clause_72t_2_F_InOrder(claims: seq<Claim>): seq<Claim> {
+    ClaimsOfTurn(claims, OtherExceptions) + ClaimsOfTurn(claims, MedicalTurn)
+    + ClaimsOfTurn(claims, EducationTurn) + ClaimsOfTurn(claims, FirstHomeTurn)
   }
 
   // The dollars that the first claims except on distribution `d`.
@@ -539,32 +625,36 @@ module IRC_072t_4973_RetirementPenalties {
     ExceptedOn(f, excepted[..last], d) + (if f.claims[last].distribution == d then excepted[last] else 0)
   }
 
-  // The dollars that the first claims except under the limit that `exception` shares.
-  function ExceptedUnderLimitOf(f: Facts, excepted: seq<Dollars>, exception: Exception): Dollars
+  // The dollars that the first claims except under one limit.
+  function ExceptedUnder(f: Facts, excepted: seq<Dollars>, key: LimitKey): Dollars
     requires |excepted| <= |f.claims|
   {
     if |excepted| == 0 then 0 else
     var last := |excepted| - 1;
-    ExceptedUnderLimitOf(f, excepted[..last], exception)
-    + (if ShareALimit(f.claims[last].exception, exception) then excepted[last] else 0)
+    ExceptedUnder(f, excepted[..last], key)
+    + (if CountsUnder(f, f.claims[last].exception, key) then excepted[last] else 0)
   }
 
-  // What is left of a distribution after the amounts paid back to a plan.
-  function AmountKept(f: Facts, d: int): Dollars {
-    if 0 <= d < |f.distributions| then Pos(f.distributions[d].amount - Pos(f.distributions[d].repaid)) else 0
+  function AmountOf(f: Facts, d: int): Dollars {
+    if 0 <= d < |f.distributions| then Pos(f.distributions[d].amount) else 0
   }
 
-  // What claim `|before|` excepts: no dollar twice, and no more than its limit leaves. The law does not say
-  // which distribution a shared limit covers first. The claims count in the order the person states them.
+  function WithinLimits(f: Facts, before: seq<Dollars>, amount: Dollars, limits: seq<Limit>): Dollars
+    requires |before| <= |f.claims|
+  {
+    if |limits| == 0 then amount
+    else Min(Pos(limits[0].amount - ExceptedUnder(f, before, limits[0].key)), WithinLimits(f, before, amount, limits[1..]))
+  }
+
+  // What claim `|before|` excepts: no dollar twice, and no more than its limits leave. The law does not say
+  // which distribution a limit covers first; the claims of one exception count in the order stated.
   function Clause_72t_2_ExceptedByNextClaim(f: Facts, before: seq<Dollars>): Dollars
     requires |before| < |f.claims|
   {
     var c := f.claims[|before|];
     var alone := if c.exception.EmergencyExpense? && !Clause_72t_2_I_ii_IsTheOneOfTheYear(f, |before|) then 0 else ClaimAlone(f, c);
-    var ofThisDistribution := Min(alone, Pos(AmountKept(f, c.distribution) - ExceptedOn(f, before, c.distribution)));
-    match LimitOf(f, c.exception)
-    case NoSharedLimit => ofThisDistribution
-    case UpTo(limit) => Min(ofThisDistribution, Pos(limit - ExceptedUnderLimitOf(f, before, c.exception)))
+    var ofThisDistribution := Min(alone, Pos(AmountOf(f, c.distribution) - ExceptedOn(f, before, c.distribution)));
+    WithinLimits(f, before, ofThisDistribution, LimitsOf(f, c.exception))
   }
 
   function ExceptedAmounts(f: Facts, n: int): seq<Dollars>
@@ -576,45 +666,44 @@ module IRC_072t_4973_RetirementPenalties {
     before + [Clause_72t_2_ExceptedByNextClaim(f, before)]
   }
 
-  // The same amounts, only for the disaster claims (the form leaves them off line 1).
-  function DisasterAmounts(f: Facts): seq<Dollars>
-    ensures |DisasterAmounts(f)| == |f.claims|
+  // The excepted dollars that the form leaves off line 1: a qualified disaster recovery distribution, and an
+  // amount paid back, which is not in income.
+  function Clause_72t_2_M_OffLine1(f: Facts): seq<Dollars>
+    ensures |Clause_72t_2_M_OffLine1(f)| == |f.claims|
   {
     var all := ExceptedAmounts(f, |f.claims|);
-    seq(|f.claims|, i requires 0 <= i < |f.claims| => if f.claims[i].exception.DisasterRecovery? then all[i] else 0)
+    seq(|f.claims|, i requires 0 <= i < |f.claims| =>
+      if f.claims[i].exception.DisasterRecovery? then all[i] else Clause_72t_2_H_v_PaidBack(f.claims[i], all[i]))
   }
 
-  // § 72(t)(11)(C), (8)(F)(i)(II) and (2)(H)(v)(III): an amount paid back counts as rolled over in time, so
-  // it is not in income.
-  function Clause_72t_11_C_IncomeAfterRepayment(distribution: Distribution): Dollars {
-    Pos(distribution.includible - Pos(distribution.repaid))
+  // The income that `part` of a distribution holds. § 72(t)(1) taxes only “the portion of such amount which
+  // is includible in gross income”.
+  function Clause_72t_1_IncomeExcepted(income: Dollars, part: Dollars, whole: Dollars, reading: ExceptedIncomeReading): Dollars {
+    match reading
+    case IncomeBeforeBasis => Min(Pos(income), Pos(part))
+    case SameShareOfIncome =>
+      if part <= 0 then 0 else if part >= whole then Pos(income) else RoundRatio(Pos(income) * part, whole)
   }
 
-  // § 72(t)(1) taxes “the portion of such amount which is includible in gross income”. When a part of the
-  // distribution is excepted, the same part of its income is.
-  function Clause_72t_1_IncomeOfPart(income: Dollars, part: Dollars, whole: Dollars): Dollars {
-    if part <= 0 then 0
-    else if part >= whole then income
-    else RoundRatio(income * part, whole)
+  // The income of distribution `d` that the excepted dollars do not cover.
+  function IncomeLeft(f: Facts, excepted: seq<Dollars>, d: int): Dollars
+    requires 0 <= d < |f.distributions| && |excepted| <= |f.claims|
+  {
+    var income := Pos(f.distributions[d].includible);
+    income - Clause_72t_1_IncomeExcepted(income, ExceptedOn(f, excepted, d), AmountOf(f, d), ACTIVE_EXCEPTED_INCOME_RULE.chosen)
   }
 
-  // Form 5329 line 1 for the first `n` distributions: the amounts in income, without the qualified disaster
-  // recovery distributions.
+  // Form 5329 line 1 for the first `n` distributions.
   function Clause_72t_1_Line1(f: Facts, n: int): Dollars
     requires 0 <= n <= |f.distributions|
   {
-    if n == 0 then 0 else
-    var income := Clause_72t_11_C_IncomeAfterRepayment(f.distributions[n - 1]);
-    Clause_72t_1_Line1(f, n - 1) + income
-    - Clause_72t_1_IncomeOfPart(income, ExceptedOn(f, DisasterAmounts(f), n - 1), AmountKept(f, n - 1))
+    if n == 0 then 0 else Clause_72t_1_Line1(f, n - 1) + IncomeLeft(f, Clause_72t_2_M_OffLine1(f), n - 1)
   }
 
-  // The income of distribution `d` that no exception covers.
   function Clause_72t_2_IncomeTaxed(f: Facts, d: int): Dollars
     requires 0 <= d < |f.distributions|
   {
-    var income := Clause_72t_11_C_IncomeAfterRepayment(f.distributions[d]);
-    income - Clause_72t_1_IncomeOfPart(income, ExceptedOn(f, ExceptedAmounts(f, |f.claims|), d), AmountKept(f, d))
+    IncomeLeft(f, ExceptedAmounts(f, |f.claims|), d)
   }
 
   function Clause_72t_2_Line3(f: Facts, n: int): Dollars
@@ -675,18 +764,38 @@ module IRC_072t_4973_RetirementPenalties {
       if joint then ROTH_START_JOINT_408Ac3.value else ROTH_START_OTHER_408Ac3.value
   }
 
+  // 10, 100, 1,000 for one, two, three places.
+  function DecimalScale(places: nat): int
+    ensures DecimalScale(places) > 0
+  {
+    if places == 0 then 1 else DECIMAL_BASE * DecimalScale(places - 1)
+  }
+
+  // The reduction before § 219(g)(2)(C) lowers it to a multiple of $10. The worksheet multiplies the limit
+  // by the rounded ratio, 1 at most.
+  function Clause_408A_c_3_A_Reduction(maximum: Dollars, over: Dollars, range: Dollars, places: nat, reading: RothRatioReading): Dollars
+    requires range > 0
+  {
+    var step := REDUCTION_STEP_219g2C.value;
+    match reading
+    case ExactRatio => FloorDiv(maximum * over, range * step) * step
+    case RoundedDecimal =>
+      var scale := DecimalScale(places);
+      FloorDiv(maximum * Min(scale, RoundRatio(over * scale, range)), scale * step) * step
+  }
+
   // § 408A(c)(3)(A): the maximum “reduced (but not below zero) by the amount which bears the same ratio to
   // such amount as” the income over the start bears to the range. § 219(g)(2)(C): the reduction goes down
   // to a multiple of $10. § 219(g)(2)(B): a limit that is not 0 is at least $200.
-  function Clause_408A_c_3_A_ReducedLimit(maximum: Dollars, income: Dollars, start: Dollars, range: Dollars): Dollars
+  function Clause_408A_c_3_A_ReducedLimit(maximum: Dollars, income: Dollars, start: Dollars, range: Dollars, places: nat, reading: RothRatioReading): Dollars
     requires range > 0
   {
     if income - start >= range then 0 else
-    var reduction := FloorDiv(Pos(maximum) * Pos(income - start), range * REDUCTION_STEP_219g2C.value) * REDUCTION_STEP_219g2C.value;
+    var reduction := Clause_408A_c_3_A_Reduction(Pos(maximum), Pos(income - start), range, places, reading);
     if income <= start then Pos(maximum) else Max(REDUCED_LIMIT_FLOOR_219g2B.value, Pos(maximum) - reduction)
   }
 
-  function Clause_408A_c_3_LimitForIncome(f: Facts): Dollars {
+  function Clause_408A_c_3_LimitForIncome(f: Facts, places: nat): Dollars {
     var maximum := Clause_219_b_1_Maximum(f);
     var income := f.rothAdjustedGrossIncome;
     var joint := match ACTIVE_SURVIVING_SPOUSE_RULE.chosen
@@ -694,18 +803,18 @@ module IRC_072t_4973_RetirementPenalties {
       case AsAnyOtherTaxpayer => f.filingStatus == MFJ;
     // (3)(C), with § 219(g)(4): a separate filer who lived apart all year is “not … married”.
     if f.filingStatus == MFS && !f.livedApartAllYear then
-      Clause_408A_c_3_A_ReducedLimit(maximum, income, 0, ROTH_RANGE_MARRIED_408Ac3.value)
+      Clause_408A_c_3_A_ReducedLimit(maximum, income, 0, ROTH_RANGE_MARRIED_408Ac3.value, places, ACTIVE_ROTH_RATIO_RULE.chosen)
     else if joint then
-      Clause_408A_c_3_A_ReducedLimit(maximum, income, Clause_408A_c_3_B_Start(TAX_YEAR, true), ROTH_RANGE_MARRIED_408Ac3.value)
+      Clause_408A_c_3_A_ReducedLimit(maximum, income, Clause_408A_c_3_B_Start(TAX_YEAR, true), ROTH_RANGE_MARRIED_408Ac3.value, places, ACTIVE_ROTH_RATIO_RULE.chosen)
     else
-      Clause_408A_c_3_A_ReducedLimit(maximum, income, Clause_408A_c_3_B_Start(TAX_YEAR, false), ROTH_RANGE_408Ac3.value)
+      Clause_408A_c_3_A_ReducedLimit(maximum, income, Clause_408A_c_3_B_Start(TAX_YEAR, false), ROTH_RANGE_408Ac3.value, places, ACTIVE_ROTH_RATIO_RULE.chosen)
   }
 
   // § 408A(c)(2): the maximum less the contributions to other IRAs, and not over the limit of (c)(3).
-  function Clause_408A_c_2_RothLimit(f: Facts): Dollars {
+  function Clause_408A_c_2_RothLimit(f: Facts, places: nat): Dollars {
     Min(
       Pos(Clause_219_b_1_Maximum(f) - Pos(f.traditionalContributions)),
-      Clause_408A_c_3_LimitForIncome(f)
+      Clause_408A_c_3_LimitForIncome(f, places)
     )
   }
 
@@ -758,11 +867,11 @@ module IRC_072t_4973_RetirementPenalties {
   }
 
   // § 4973(f)(2)(B): the room under the Roth IRA limit.
-  function Clause_4973_f_2_B_Room(f: Facts, reading: RothRoomReading): Dollars {
+  function Clause_4973_f_2_B_Room(f: Facts, places: nat, reading: RothRoomReading): Dollars {
     match reading
-    case TraditionalCountedOnce => Clause_408A_c_2_RothLimit(f) - Pos(f.rothContributions)
+    case TraditionalCountedOnce => Clause_408A_c_2_RothLimit(f, places) - Pos(f.rothContributions)
     case TraditionalCountedTwice =>
-      Clause_408A_c_2_RothLimit(f) - Pos(f.rothContributions) - Pos(f.traditionalContributions)
+      Clause_408A_c_2_RothLimit(f, places) - Pos(f.rothContributions) - Pos(f.traditionalContributions)
   }
 
   // § 4973(f)(2)(A): “the distributions out of the accounts for the taxable year”.
@@ -776,13 +885,13 @@ module IRC_072t_4973_RetirementPenalties {
   }
 
   // Part IV.
-  function Clause_4973_f_Roth(f: Facts): ExcessLines {
+  function Clause_4973_f_Roth(f: Facts, places: nat): ExcessLines {
     Clause_4973_b_Lines(
       Clause_4973_b_2_PriorExcess(f.rothPrior, ACTIVE_PRIOR_EXCESS_RULE.chosen),
-      Clause_4973_f_2_B_Room(f, ACTIVE_ROTH_ROOM_RULE.chosen),
+      Clause_4973_f_2_B_Room(f, places, ACTIVE_ROTH_ROOM_RULE.chosen),
       Clause_4973_f_2_A_Distributions(f, ACTIVE_ENTIRE_BALANCE_RULE.chosen),
       0,
-      Pos(f.rothContributions) - Clause_408A_c_2_RothLimit(f),
+      Pos(f.rothContributions) - Clause_408A_c_2_RothLimit(f, places),
       f.rothValue
     )
   }
@@ -809,13 +918,13 @@ module IRC_072t_4973_RetirementPenalties {
 
   // § 4973(d)(1): contributed, and neither excluded from income (§ 106(b): an employer's, up to the limit)
   // nor deductible (§ 220: the person's own, up to the limit and the compensation, and none when an
-  // employer contributed, § 220(b)(5)).
+  // employer contributed for the person or for a spouse with the same health plan, § 220(b)(5)).
   function Clause_4973_d_1_ArcherExcess(f: Facts, reading: ArcherExcessReading): Dollars {
     var deductible := Clause_220_b_ArcherLimit(f, CompensationToo);
     var own := Pos(f.archerOwnContributions);
     var employer := Pos(f.archerEmployerContributions);
     var ownExcess := match reading
-      case NotDeductible => if employer > 0 then own else Pos(own - deductible)
+      case NotDeductible => if employer > 0 || f.archerSpouseHasEmployerContributions then own else Pos(own - deductible)
       case OverTheLimit => Pos(own - deductible);
     ownExcess + Pos(employer - Clause_220_b_ArcherLimit(f, ACTIVE_ARCHER_LIMIT_RULE.chosen))
   }
@@ -888,7 +997,8 @@ module IRC_072t_4973_RetirementPenalties {
   // The return the law asks for, and the check of a return
   // ---------------------------------------------------------------------------
 
-  function ExpectedReturn(f: Facts): ReturnSnapshot {
+  function ExpectedReturn(facts: Facts, places: nat): ReturnSnapshot {
+    var f := facts.(claims := Clause_72t_2_F_InOrder(facts.claims));
     var n := |f.distributions|;
     var line1 := Clause_72t_1_Line1(f, n);
     var line3 := Clause_72t_2_Line3(f, n);
@@ -896,7 +1006,7 @@ module IRC_072t_4973_RetirementPenalties {
     ReturnSnapshot(
       line1, line1 - line3, line3, Clause_72t_1_Line4(f),
       Clause_4973_b_Traditional(f),
-      Clause_4973_f_Roth(f),
+      Clause_4973_f_Roth(f, places),
       Clause_4973_e_Coverdell(f),
       Clause_4973_d_Archer(f),
       Clause_4973_g_Hsa(f),
@@ -928,10 +1038,12 @@ module IRC_072t_4973_RetirementPenalties {
     + CheckLine(clause + "/tax", "6 percent tax mismatch", expected.tax, actual.tax)
   }
 
-  function Check_IRC_072t_4973(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
-    ensures |Check_IRC_072t_4973(f, r)| == 0 <==> r == ExpectedReturn(f)
+  // `places` is part of the return: the decimal places of the ratio in Worksheet 2-2 line 5.
+  function Check_IRC_072t_4973(f: Facts, places: nat, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_IRC_072t_4973(f, places, r)| == 0 <==> r == ExpectedReturn(f, places) && places >= ROTH_RATIO_PLACES_AT_LEAST
   {
-    var e := ExpectedReturn(f);
+    var e := ExpectedReturn(f, places);
+    CheckLine("408A(c)(3)/places", "Too few places in the ratio", Max(places, ROTH_RATIO_PLACES_AT_LEAST), places) +
     CheckLine("72(t)(1)/line1", "Early distributions in income mismatch", e.line1, r.line1)
     + CheckLine("72(t)(2)/line2", "Excepted amount mismatch", e.line2, r.line2)
     + CheckLine("72(t)(2)/line3", "Amount taxed mismatch", e.line3, r.line3)
@@ -953,20 +1065,20 @@ module IRC_072t_4973_RetirementPenalties {
   }
 
   // Every tax of one person's form.
-  function Clause_5329_PersonTax(f: Facts): Dollars {
-    var e := ExpectedReturn(f);
+  function Clause_5329_PersonTax(f: Facts, places: nat): Dollars {
+    var e := ExpectedReturn(f, places);
     e.line4 + e.traditional.tax + e.roth.tax + e.coverdell.tax + e.archer.tax + e.hsa.tax + e.line51 + e.line55
   }
 
   // Schedule 2 line 8: the taxes of each person on the return, added.
-  function Clause_5329_Schedule2Line8(people: seq<Facts>): Dollars {
-    if |people| == 0 then 0 else Clause_5329_PersonTax(people[0]) + Clause_5329_Schedule2Line8(people[1..])
+  function Clause_5329_Schedule2Line8(people: seq<Facts>, places: nat): Dollars {
+    if |people| == 0 then 0 else Clause_5329_PersonTax(people[0], places) + Clause_5329_Schedule2Line8(people[1..], places)
   }
 
-  function Check_IRC_072t_4973_Schedule2Line8(people: seq<Facts>, line8: Dollars): seq<ClauseViolation>
-    ensures |Check_IRC_072t_4973_Schedule2Line8(people, line8)| == 0 <==> line8 == Clause_5329_Schedule2Line8(people)
+  function Check_IRC_072t_4973_Schedule2Line8(people: seq<Facts>, places: nat, line8: Dollars): seq<ClauseViolation>
+    ensures |Check_IRC_072t_4973_Schedule2Line8(people, places, line8)| == 0 <==> line8 == Clause_5329_Schedule2Line8(people, places)
   {
-    CheckLine("72(t), 4973, 4974/schedule2-line8", "Schedule 2 line 8 mismatch", Clause_5329_Schedule2Line8(people), line8)
+    CheckLine("72(t), 4973, 4974/schedule2-line8", "Schedule 2 line 8 mismatch", Clause_5329_Schedule2Line8(people, places), line8)
   }
 
   // ---------------------------------------------------------------------------
@@ -1049,7 +1161,7 @@ module IRC_072t_4973_RetirementPenalties {
         IrsSourceIds.USC_s72__t_2_K_ii,
         IrsSourceIds.CORPUS_irs_5329_inst_2025__line_2__b01
       ]),
-      ClauseCitation("Clause_72t_11_C_IncomeAfterRepayment", [
+      ClauseCitation("Clause_72t_2_H_v_PaidBack", [
         IrsSourceIds.USC_s72__t_2_H_v_I,
         IrsSourceIds.USC_s72__t_2_H_v_II,
         IrsSourceIds.USC_s72__t_2_H_v_III,
@@ -1063,7 +1175,16 @@ module IRC_072t_4973_RetirementPenalties {
         IrsSourceIds.USC_s72__t_11_C_ii,
         IrsSourceIds.USC_s72__t_11_C_iii
       ]),
-      ClauseCitation("Clause_72t_1_IncomeOfPart", [IrsSourceIds.USC_s72__t_1]),
+      ClauseCitation("Clause_72t_1_IncomeExcepted", [
+        IrsSourceIds.USC_s72__t_1,
+        IrsSourceIds.USC_s72__t_2_E,
+        IrsSourceIds.CORPUS_irs_pub_970_2025__figuring_the_amount_not__b03,
+        IrsSourceIds.CORPUS_irs_pub_970_2025__figuring_the_amount_not__b04
+      ]),
+      ClauseCitation("Clause_72t_2_M_OffLine1", [IrsSourceIds.USC_s72__t_2_M, IrsSourceIds.CORPUS_irs_5329_inst_2025__line_1__b01]),
+      ClauseCitation("Clause_72t_2_K_ii_Limits", [IrsSourceIds.USC_s72__t_2_K_ii]),
+      ClauseCitation("Clause_72t_2_F_TurnOf", [IrsSourceIds.USC_s72__t_2_B, IrsSourceIds.USC_s72__t_2_E, IrsSourceIds.USC_s72__t_2_F]),
+      ClauseCitation("Clause_72t_2_F_InOrder", [IrsSourceIds.USC_s72__t_2_B, IrsSourceIds.USC_s72__t_2_E, IrsSourceIds.USC_s72__t_2_F]),
       ClauseCitation("Clause_72t_1_Line1", [
         IrsSourceIds.USC_s72__t_1,
         IrsSourceIds.USC_s72__t_2_M,
@@ -1099,6 +1220,11 @@ module IRC_072t_4973_RetirementPenalties {
         IrsSourceIds.USC_s408a__c_3_D,
         IrsSourceIds.CORPUS_irs_5329_inst_2025__line_19__b01
       ]),
+      ClauseCitation("Clause_408A_c_3_A_Reduction", [
+        IrsSourceIds.USC_s408a__c_3_A,
+        IrsSourceIds.USC_s219__g_2,
+        IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_2_2_example_illustrated__b01
+      ]),
       ClauseCitation("Clause_408A_c_3_A_ReducedLimit", [
         IrsSourceIds.USC_s408a__c_3_A,
         IrsSourceIds.USC_s219__g_2,
@@ -1120,6 +1246,8 @@ module IRC_072t_4973_RetirementPenalties {
         IrsSourceIds.USC_s4973__a,
         IrsSourceIds.USC_s4973__a_1,
         IrsSourceIds.USC_s4973__a_2,
+        // (a)(3): an individual retirement annuity is taxed with the IRAs. Its § 403(b)(7) accounts are not here.
+        IrsSourceIds.USC_s4973__a_3,
         IrsSourceIds.USC_s4973__a_4,
         IrsSourceIds.USC_s4973__a_5,
         IrsSourceIds.USC_s4973__a_6,
@@ -1367,7 +1495,6 @@ OutOfScopeFor([
         IrsSourceIds.USC_s72__t_11_D
       ], "Spreads the income of a disaster distribution over 3 years (Form 8915-F). The exception covers the whole distribution, so this tax is the same.")
       + OutOfScopeFor([
-        IrsSourceIds.USC_s4973__a_3,
         IrsSourceIds.USC_s4973__c
       ], "The tax on excess contributions to a § 403(b)(7) custodial account goes on Form 5330, not on Form 5329 or Form 1040.")
       + OutOfScopeFor([
@@ -1401,59 +1528,102 @@ OutOfScopeFor([
   lemma Theorem_FirstHomeLimitIsForLife(f: Facts, n: int)
     requires 0 <= n <= |f.claims|
     requires 0 <= f.firstHomeTreatedBefore <= FIRST_HOME_LIMIT_t8B.value
-    ensures f.firstHomeTreatedBefore + ExceptedUnderLimitOf(f, ExceptedAmounts(f, n), FirstHome) <= FIRST_HOME_LIMIT_t8B.value
+    ensures f.firstHomeTreatedBefore + ExceptedUnder(f, ExceptedAmounts(f, n), FirstHomeLimit) <= FIRST_HOME_LIMIT_t8B.value
   {
     if n > 0 {
       Theorem_FirstHomeLimitIsForLife(f, n - 1);
-      ExceptedAmountsArePrefixes(f, n);
+      NextClaimKeepsToItsLimits(f, n, FirstHomeLimit, Clause_72t_8_B_FirstHomeLimit(f));
     }
   }
 
   // § 72(t)(2)(H)(ii): the $5,000 holds for each child.
-  lemma Theorem_BirthLimitIsForEachChild(f: Facts, n: int, birth: Exception)
+  lemma Theorem_BirthLimitIsForEachChild(f: Facts, n: int, child: string)
     requires 0 <= n <= |f.claims|
-    requires birth.BirthOrAdoption?
-    ensures ExceptedUnderLimitOf(f, ExceptedAmounts(f, n), birth) <= BIRTH_LIMIT_t2H.value
+    ensures ExceptedUnder(f, ExceptedAmounts(f, n), BirthLimit(child)) <= BIRTH_LIMIT_t2H.value
   {
     if n > 0 {
-      Theorem_BirthLimitIsForEachChild(f, n - 1, birth);
-      ExceptedAmountsArePrefixes(f, n);
-      var before := ExceptedAmounts(f, n - 1);
-      var next := f.claims[n - 1].exception;
-      if ShareALimit(next, birth) {
-        SameChildSameLimit(f, before, next, birth);
-      }
+      Theorem_BirthLimitIsForEachChild(f, n - 1, child);
+      NextClaimKeepsToItsLimits(f, n, BirthLimit(child), BIRTH_LIMIT_t2H.value);
     }
   }
 
-  lemma SameChildSameLimit(f: Facts, excepted: seq<Dollars>, a: Exception, b: Exception)
-    requires |excepted| <= |f.claims|
-    requires a.BirthOrAdoption? && b.BirthOrAdoption? && a.child == b.child
-    ensures ExceptedUnderLimitOf(f, excepted, a) == ExceptedUnderLimitOf(f, excepted, b)
+  // § 72(t)(2)(K)(ii): the dollar limit holds for all the draws of a victim of domestic abuse together.
+  lemma Theorem_AbuseLimitIsOnTheAggregate(f: Facts, n: int)
+    requires 0 <= n <= |f.claims|
+    requires 0 <= f.domesticAbuseTreatedBefore <= ABUSE_LIMIT_2025.value
+    ensures f.domesticAbuseTreatedBefore + ExceptedUnder(f, ExceptedAmounts(f, n), AbuseDollarLimit) <= ABUSE_LIMIT_2025.value
   {
-    if |excepted| > 0 {
-      SameChildSameLimit(f, excepted[..|excepted| - 1], a, b);
+    if n > 0 {
+      Theorem_AbuseLimitIsOnTheAggregate(f, n - 1);
+      NextClaimKeepsToItsLimits(f, n, AbuseDollarLimit, ABUSE_LIMIT_2025.value - f.domesticAbuseTreatedBefore);
     }
   }
 
-  // No dollar of a distribution is excepted twice, so the taxed income is between 0 and the income.
+  lemma NextClaimKeepsToItsLimits(f: Facts, n: int, key: LimitKey, limit: Dollars)
+    requires 0 < n <= |f.claims| && limit >= 0
+    requires ExceptedUnder(f, ExceptedAmounts(f, n - 1), key) <= limit
+    requires forall each | each in LimitsOf(f, f.claims[n - 1].exception) :: each.key == key ==> each.amount == limit
+    ensures ExceptedUnder(f, ExceptedAmounts(f, n), key) <= limit
+  {
+    ExceptedAmountsArePrefixes(f, n);
+    var before := ExceptedAmounts(f, n - 1);
+    var c := f.claims[n - 1];
+    if CountsUnder(f, c.exception, key) {
+      var limits := LimitsOf(f, c.exception);
+      var i :| 0 <= i < |limits| && limits[i].key == key;
+      WithinEachLimit(f, before, Min(ClaimPart(f, before), Pos(AmountOf(f, c.distribution) - ExceptedOn(f, before, c.distribution))), limits, i);
+    }
+  }
+
+  ghost function ClaimPart(f: Facts, before: seq<Dollars>): Dollars
+    requires |before| < |f.claims|
+  {
+    var c := f.claims[|before|];
+    if c.exception.EmergencyExpense? && !Clause_72t_2_I_ii_IsTheOneOfTheYear(f, |before|) then 0 else ClaimAlone(f, c)
+  }
+
+  lemma WithinEachLimit(f: Facts, before: seq<Dollars>, amount: Dollars, limits: seq<Limit>, i: int)
+    requires |before| <= |f.claims| && 0 <= i < |limits|
+    ensures WithinLimits(f, before, amount, limits) <= Pos(limits[i].amount - ExceptedUnder(f, before, limits[i].key))
+  {
+    if i > 0 {
+      WithinEachLimit(f, before, amount, limits[1..], i - 1);
+    }
+  }
+
+  lemma WithinLimitsIsAPart(f: Facts, before: seq<Dollars>, amount: Dollars, limits: seq<Limit>)
+    requires |before| <= |f.claims| && amount >= 0
+    ensures 0 <= WithinLimits(f, before, amount, limits) <= amount
+  {
+    if |limits| > 0 {
+      WithinLimitsIsAPart(f, before, amount, limits[1..]);
+    }
+  }
+
+  // No dollar of a distribution is excepted twice.
   lemma Theorem_NoDollarIsExceptedTwice(f: Facts, n: int, d: int)
     requires 0 <= n <= |f.claims|
-    ensures 0 <= ExceptedOn(f, ExceptedAmounts(f, n), d) <= AmountKept(f, d)
+    ensures 0 <= ExceptedOn(f, ExceptedAmounts(f, n), d) <= AmountOf(f, d)
   {
     if n > 0 {
       Theorem_NoDollarIsExceptedTwice(f, n - 1, d);
       ExceptedAmountsArePrefixes(f, n);
-      var claim := f.claims[n - 1];
-      HalfIsNotNegative(claim.exception);
+      var before := ExceptedAmounts(f, n - 1);
+      var c := f.claims[n - 1];
+      Theorem_NoDollarIsExceptedTwice(f, n - 1, c.distribution);
+      WithinLimitsIsAPart(f, before,
+        Min(ClaimPart(f, before), Pos(AmountOf(f, c.distribution) - ExceptedOn(f, before, c.distribution))),
+        LimitsOf(f, c.exception));
     }
   }
 
-  lemma HalfIsNotNegative(exception: Exception)
-    ensures exception.DomesticAbuse? ==> Clause_72t_2_K_ii_HalfOfBenefit(exception.vestedBalance) >= 0
+  // § 72(t)(2)(B), (E) and (F): the order drops no claim and adds none.
+  lemma Theorem_TheOrderKeepsEveryClaim(claims: seq<Claim>)
+    ensures multiset(Clause_72t_2_F_InOrder(claims)) == multiset(claims)
   {
-    if exception.DomesticAbuse? {
-      RoundRatioNonNeg(Pos(exception.vestedBalance) * ABUSE_SHARE_t2K.value, PERCENT);
+    if |claims| > 0 {
+      Theorem_TheOrderKeepsEveryClaim(claims[1..]);
+      assert claims == [claims[0]] + claims[1..];
     }
   }
 
@@ -1478,6 +1648,22 @@ OutOfScopeFor([
 
   // Worked examples.
 
+  const EXAMPLE_IRA_PAID := StatuteNumber(3200, "(taxable part is $500) . . . . . . . . . . . . . . . . . . 3,200", IrsSourceIds.CORPUS_irs_pub_970_2025__figuring_the_amount_not__b03)
+  const EXAMPLE_IRA_TAXABLE := StatuteNumber(500, "taxable part of their IRA distribution ($500)", IrsSourceIds.CORPUS_irs_pub_970_2025__figuring_the_amount_not__b03)
+  const EXAMPLE_EXPENSES := StatuteNumber(800, "AQEE ($800) is more than", IrsSourceIds.CORPUS_irs_pub_970_2025__figuring_the_amount_not__b03)
+  const EXAMPLE_IRA_TAXABLE_2 := StatuteNumber(1000, "The taxable part of the teacher’s IRA distribution ($1,000)", IrsSourceIds.CORPUS_irs_pub_970_2025__figuring_the_amount_not__b04)
+  const EXAMPLE_IRA_TAXED_2 := StatuteNumber(200, "tional tax on $200, the taxable part", IrsSourceIds.CORPUS_irs_pub_970_2025__figuring_the_amount_not__b04)
+
+  // Pub. 970, chapter 8: $3,200 paid from an IRA and $800 of expenses. With $500 taxable, no part takes the
+  // tax. With $1,000 taxable, $200 does.
+  lemma Example_Pub970_EducationExpenses()
+    ensures Clause_72t_1_IncomeExcepted(EXAMPLE_IRA_TAXABLE.value, EXAMPLE_EXPENSES.value, EXAMPLE_IRA_PAID.value,
+              ACTIVE_EXCEPTED_INCOME_RULE.chosen) == EXAMPLE_IRA_TAXABLE.value
+    ensures EXAMPLE_IRA_TAXABLE_2.value
+              - Clause_72t_1_IncomeExcepted(EXAMPLE_IRA_TAXABLE_2.value, EXAMPLE_EXPENSES.value, EXAMPLE_IRA_PAID.value,
+                  ACTIVE_EXCEPTED_INCOME_RULE.chosen) == EXAMPLE_IRA_TAXED_2.value
+  {}
+
   const EXAMPLE_CONTRIBUTED := StatuteNumber(7500, "you contributed $7,500", IrsSourceIds.CORPUS_irs_pub_590a_2025__tax_on_excess_contributions__b01)
   const EXAMPLE_EXCESS_TAX := StatuteNumber(30, "$30", IrsSourceIds.CORPUS_irs_pub_590a_2025__tax_on_excess_contributions__b01)
 
@@ -1498,8 +1684,8 @@ OutOfScopeFor([
 
   // 26 CFR § 1.408A-3, A-3(d), Example 4: modified AGI of $100,000 in 1998, a limit of $1,340.
   lemma Example_Regulation_PhasedOutLimit()
-    ensures Clause_408A_c_3_A_ReducedLimit(EXAMPLE_1998_MAXIMUM.value, EXAMPLE_1998_INCOME.value,
-              ROTH_START_OTHER_408Ac3.value, ROTH_RANGE_408Ac3.value) == EXAMPLE_1998_LIMIT.value
+    ensures forall reading :: Clause_408A_c_3_A_ReducedLimit(EXAMPLE_1998_MAXIMUM.value, EXAMPLE_1998_INCOME.value,
+              ROTH_START_OTHER_408Ac3.value, ROTH_RANGE_408Ac3.value, ROTH_RATIO_PLACES_AT_LEAST, reading) == EXAMPLE_1998_LIMIT.value
   {}
 
   const EXAMPLE_2025_INCOME := StatuteNumber(151000, "1. 151,000", IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_2_2_example_illustrated__b01)
@@ -1508,8 +1694,8 @@ OutOfScopeFor([
   // Pub. 590-A, Worksheet 2-2: modified AGI of $151,000, a limit of $6,540. The text beside the worksheet
   // says $6,530; the statute gives the worksheet's amount.
   lemma Example_Pub590A_Worksheet2_2()
-    ensures Clause_408A_c_3_A_ReducedLimit(DEDUCTIBLE_AMOUNT_2025.value, EXAMPLE_2025_INCOME.value,
-              Clause_408A_c_3_B_Start(TAX_YEAR, false), ROTH_RANGE_408Ac3.value) == EXAMPLE_2025_LIMIT.value
+    ensures forall reading :: Clause_408A_c_3_A_ReducedLimit(DEDUCTIBLE_AMOUNT_2025.value, EXAMPLE_2025_INCOME.value,
+              Clause_408A_c_3_B_Start(TAX_YEAR, false), ROTH_RANGE_408Ac3.value, ROTH_RATIO_PLACES_AT_LEAST, reading) == EXAMPLE_2025_LIMIT.value
   {}
 
   // The published 2025 amounts follow the rules that index them.
@@ -1531,6 +1717,35 @@ OutOfScopeFor([
          == Clause_72t_2_A_v_SeparationQualifies(e, ReachedBeforeSeparation)
   {}
 
+  lemma Conflict_ExceptedIncome_DiffersOnlyForAPartWithBasis(income: Dollars, part: Dollars, whole: Dollars)
+    requires 0 <= income <= whole && 0 <= part <= whole
+    requires income == whole || part == whole || part == 0
+    ensures Clause_72t_1_IncomeExcepted(income, part, whole, IncomeBeforeBasis)
+         == Clause_72t_1_IncomeExcepted(income, part, whole, SameShareOfIncome)
+  {
+    if income == whole && 0 < part < whole {
+      assert RoundRatio(whole * part, whole) == part by { WholeTimesPart(whole, part); }
+    }
+  }
+
+  lemma WholeTimesPart(whole: int, part: int)
+    requires whole > 0
+    ensures RoundRatio(whole * part, whole) == part
+  {
+    var doubled := whole + whole;
+    assert (whole * part) + (whole * part) + whole == doubled * part + whole;
+    var sum := doubled * part + whole;
+    var quotient := sum / doubled;
+    assert doubled * quotient + sum % doubled == sum;
+    var gap := quotient - part;
+    assert doubled * gap == whole - sum % doubled;
+    if gap >= 1 {
+      assert doubled * gap >= doubled;
+    } else if gap <= -1 {
+      assert doubled * gap <= -doubled;
+    }
+  }
+
   lemma Conflict_PriorExcess_DiffersOnlyWithNoTaxLastYear(prior: PriorExcess)
     requires prior.wasTaxed || prior.amount <= 0
     ensures Clause_4973_b_2_PriorExcess(prior, AlwaysCarried) == Clause_4973_b_2_PriorExcess(prior, CarriedOnlyWhenTaxed)
@@ -1541,13 +1756,13 @@ OutOfScopeFor([
     ensures Clause_4973_f_2_A_Distributions(f, AmountDistributed) == Clause_4973_f_2_A_Distributions(f, AtLeastThePriorExcess)
   {}
 
-  lemma Conflict_RothRoom_DiffersOnlyWithTraditionalContributions(f: Facts)
+  lemma Conflict_RothRoom_DiffersOnlyWithTraditionalContributions(f: Facts, places: nat)
     requires f.traditionalContributions <= 0
-    ensures Clause_4973_f_2_B_Room(f, TraditionalCountedOnce) == Clause_4973_f_2_B_Room(f, TraditionalCountedTwice)
+    ensures Clause_4973_f_2_B_Room(f, places, TraditionalCountedOnce) == Clause_4973_f_2_B_Room(f, places, TraditionalCountedTwice)
   {}
 
   lemma Conflict_Archer_DiffersOnlyWithAnEmployerContribution(f: Facts)
-    requires f.archerEmployerContributions <= 0
+    requires f.archerEmployerContributions <= 0 && !f.archerSpouseHasEmployerContributions
     ensures Clause_4973_d_1_ArcherExcess(f, NotDeductible) == Clause_4973_d_1_ArcherExcess(f, OverTheLimit)
   {}
 

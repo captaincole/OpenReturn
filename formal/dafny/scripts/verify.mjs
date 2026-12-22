@@ -128,8 +128,10 @@ if (!skipWiring) {
   }
 }
 
-// 2. Parallel per-file Z3 verification. One small file per passed proof, named by its
-// hash, so that worktrees can read and write the record at the same time.
+/*
+ * 2. Parallel per-file Z3 verification. One small file per passed proof, named by its
+ * hash, so that worktrees can read and write the record at the same time.
+ */
 const gitDir = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
   cwd: dafnyRoot,
   encoding: "utf8",

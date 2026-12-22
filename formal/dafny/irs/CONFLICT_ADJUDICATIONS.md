@@ -6,7 +6,7 @@
 >
 > **Registry hygiene updates (post-PR #1174 review):**
 > - Renamed **`8606-1`** -> **`408D-PRIOR-15C-BASIS`** (`IRC_408_ProRataIraBasis.dfy`) and **`8959-F3`** -> **`1401B2B-SCRIVENER-3101`** (`IRC_3101_AdditionalMedicare.dfy`) so conflict IDs cite the controlling statute rather than form-box shorthand.
-> - Grounded `§ 38(c)(6)(E)` directly in `IRC_038_GeneralBusinessCredit.dfy` and removed two non-conflict `38-*` records (`IRC_038_GeneralBusinessCredit` now exports only `38-CARRYOVER-SCOPE`; total active records `81 -> 79`).
+> - Grounded `§ 38(c)(6)(E)` directly in `IRC_038_GeneralBusinessCredit.dfy` and removed two non-conflict `38-*` records (total active records `81 -> 79` at that time; section 4 lists the eight records of the module now).
 > - Updated **`170MT-B1B-OFFSET`** (`IRC_170_MultiTierCharity.dfy`) to `effective_date` (`No10PctOffset` under TY 2025 law vs `With10PctOffset` under OBBBA TY 2026+) and added **`1212b-SEC151-2025`** (`IRC_1211_1212_CapitalLossLimit.dfy`, `effective_date`) requiring add-back of the TY 2025–2028 OBBBA `§ 151(d)(5)(C)` senior deduction under `§ 1212(b)(2)(B)(ii)` for 2025->2026 capital loss carryovers.
 
 ## Scorecard
@@ -23,7 +23,7 @@
 
 | # | Conflict ID | Module | Flipped Default (`Before` -> `After`) | Primary Legal Authority |
 |---|---|---|---|---|
-| 1 | **`170MT-B1B-OFFSET`** *(reclassified `effective_date`)* | `IRC_170_MultiTierCharity.dfy` | `With10PctOffset` -> **`No10PctOffset`** *(TY 2025)* | **OBBBA Pub. L. 119-21 § 70425(b)(2)(B)(ii) & § 70425(c)** (effective TY 2026+); [26 U.S.C. § 170](https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title26-section170); [2025 IRS Pub. 526 WS 2 L19–24](https://www.irs.gov/publications/p526) |
+| 1 | **`170MT-B1B-OFFSET`** *(reclassified `effective_date`)* | `IRC_170_MultiTierCharity.dfy` | The library's text -> **the text in force for 2025** | See [the section on § 170](#section-170-gifts-to-charity) |
 | 2 | **`1202-AMT-PREFERENCE-XREF-MISSING`** | `IRC_1202_QSBS.dfy` | `AllNon100PctTiers` -> **`AcquiredOnOrBefore20100927Only`** (7% ONLY for `<= 2010-09-27`; `$0` for ALL post-Sep. 27, 2010 stock incl. OBBBA 3/4/5-yr tiers) | **OBBBA Pub. L. 119-21 § 70431(a)(4)(A)–(B)** amending [26 U.S.C. § 57(a)(7)](https://www.law.cornell.edu/uscode/text/26/57) (`IrsSourceIds.USC_s57__a_7`) & striking `§ 1202(a)(4)(C)` ([26 U.S.C. § 1202](https://www.law.cornell.edu/uscode/text/26/1202)) |
 | 3 | **`8621-1291C3-INTEREST-BASE`** | `IRC_1291_1296_PFIC.dfy` | `GrossIncrease1291c2` -> **`NetIncreaseLine16e`** | [26 U.S.C. § 1291(g)(1)(C)(ii)](https://www.law.cornell.edu/uscode/text/26/1291); `Prop. Treas. Reg. § 1.1291-5(b)–(c)`; [IRS Form 8621 Inst. L16e–16f](https://www.irs.gov/instructions/i8621) |
 | 4 | **`25D-FUELCELL-CAP`** | `IRC_025C_025D_ResidentialEnergy.dfy` | `ContinuousFormLine10` -> **`DiscreteHalfKwStatute`** | [26 U.S.C. § 25D(b)(1)](https://www.law.cornell.edu/uscode/text/26/25D); [2025 IRS Form 5695 Inst. Line 10](https://www.irs.gov/instructions/i5695) (*"may only be claimed in half kW increments"*); [IRS Notice 2013-70](https://www.irs.gov/pub/irs-drop/n-13-70.pdf) |
@@ -45,31 +45,188 @@
 |---|---|---|---|
 | **`164-MFS-1`** | `IRC_164_SaltCap` | `HalveAfterFloor` (effective 15% MFS phase-down over `$250k–$350k`, hitting `$5k` floor at `$350k`) | [26 U.S.C. § 164(b)(6)(B)/(b)(7)(A)–(B)](https://www.law.cornell.edu/uscode/text/26/164) (OBBBA P.L. 119-21 § 70120); [2025 Sch A Inst. SALT WS L1–10](https://www.irs.gov/instructions/i1040sca) |
 | **`163H3-F2-SCRIVENER`** | `IRC_163h3_MortgageInterest` | Apply `(F)(ii)(I)` refinancing grandfathering to `(i)(IV)` | [26 U.S.C. § 163(h)(3)(F)](https://www.law.cornell.edu/uscode/text/26/163) (P.L. 119-21 § 70108(a)(1) inserted MIP `(i)(III)` for TY 2026+ and omitted `(F)(ii)(I)` conforming edit); [2025 Pub. 936](https://www.irs.gov/publications/p936); *U.S. Nat'l Bank of Oregon*, 508 U.S. 439, 462 (1993) |
-| **`170MT-G-ORDER`** | `IRC_170_MultiTierCharity` | `Cash60First` (60% cash before 50% noncash) | [26 U.S.C. § 170(b)(1)(G)(iii)(II)](https://www.law.cornell.edu/uscode/text/26/170); [2025 IRS Pub. 526 WS 2 L12–17](https://www.irs.gov/publications/p526) (JCT Bluebook `JCS-1-18` technical correction was never enacted) |
+| **`170MT-G-ORDER`** | `IRC_170_MultiTierCharity` | Cash to public charities first (60%), then property (50%) | See [the section on § 170](#section-170-gifts-to-charity) |
 | **`179-LINE1-WS1-2025`** | `IRC_179_168_Depreciation` | `StatuteFlatMax` (`$2,500,000` on Form 4562 Line 1, preserving prior carryovers) | [26 U.S.C. § 179(b)(1)/(b)(3)(B)](https://www.law.cornell.edu/uscode/text/26/179); [26 C.F.R. § 1.179-3(a)–(c)](https://www.law.cornell.edu/cfr/text/26/1.179-3); [2025 Form 4562 Inst.](https://www.irs.gov/instructions/i4562) |
 | **`56B3-SAME-YEAR-DISP`** | `IRC_083_422_EquityComp` | `§ 56(b)(3)`: disposition & AMT inclusion in same tax year | [26 U.S.C. § 56(b)(3)](https://www.law.cornell.edu/uscode/text/26/56); [26 U.S.C. § 422(c)(2)](https://www.law.cornell.edu/uscode/text/26/422); [26 C.F.R. § 1.422-1(b)(3) Ex. 2](https://www.law.cornell.edu/cfr/text/26/1.422-1); [2025 Form 6251 Inst.](https://www.irs.gov/instructions/i6251) |
 | **`121-C1-JOINT-PARTIAL`** | `IRC_121_HomeSaleExclusion` | `PerSpouseSum` (`$250k`-base sum per spouse) | [26 U.S.C. § 121(b)(2)(B)/(c)(1)](https://www.law.cornell.edu/uscode/text/26/121); [26 C.F.R. § 1.121-2(a)(3)(ii)](https://www.law.cornell.edu/cfr/text/26/1.121-2); [26 C.F.R. § 1.121-3(g)](https://www.law.cornell.edu/cfr/text/26/1.121-3); [IRS Pub. 523 WS 1](https://www.irs.gov/publications/p523) |
 | **`152-B2-JOINT-REFUND-QR`** | `IRC_152_DependentEligibility` | `ApplyToBothQCAndQR` (refund-only joint-return exception covers QR too) | [26 U.S.C. § 152(b)(2)/(c)(1)(E)](https://www.law.cornell.edu/uscode/text/26/152); `Rev. Rul. 54-567` (1954-2 C.B. 108); `Rev. Rul. 65-34` (1965-1 C.B. 86); [Prop. Reg. 82 FR 6370](https://www.federalregister.gov/citation/82-FR-6370); [IRS Pub. 501](https://www.irs.gov/publications/p501) |
 | **`1366-ORD-1`** | `IRC_1366_704d_PassThroughBasis` | `Form7203Default` (nondeductible expenses reduce basis before losses unless `§ 1.1367-1(g)` elected) | [26 C.F.R. § 1.1367-1(f)–(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1) (`T.D. 8852`, 64 FR 71648); [26 C.F.R. § 1.1366-2](https://www.law.cornell.edu/cfr/text/26/1.1366-2); [Form 7203 Inst.](https://www.irs.gov/instructions/i7203) |
-| **`38-CARRYOVER-SCOPE`** | `IRC_038_GeneralBusinessCredit` | `StatuteCurrentYearOnly` (only current-year GBC can carry back 1 year; prior carryforwards stay forward-only) | [26 U.S.C. § 39(a)(1)](https://www.law.cornell.edu/uscode/text/26/39); [26 U.S.C. § 38(a)/(d)](https://www.law.cornell.edu/uscode/text/26/38); [Form 3800 Inst.](https://www.irs.gov/instructions/i3800) |
+| **`38-CARRYOVER-SCOPE`** | `IRC_038_GeneralBusinessCredit` | `CurrentYearCreditOnly` (only the credit of the year is unused credit of the year; an older carryforward is not). See section 4 | [26 U.S.C. § 39(a)(1)](https://www.law.cornell.edu/uscode/text/26/39); [26 U.S.C. § 38(a)/(d)](https://www.law.cornell.edu/uscode/text/26/38); [Form 3800 Inst.](https://www.irs.gov/instructions/i3800) |
 | **`53-L18-NEGATIVE-SIGN`** | `IRC_053_PriorYearAmtCredit` | `SignedAllowNegative` (negative Form 8801 Line 18 reduces prior MTC carryforward) | [26 U.S.C. § 53(b)/(d)(1)(B)(i)](https://www.law.cornell.edu/uscode/text/26/53); [Form 8801 Inst. L16–21](https://www.irs.gov/instructions/i8801) |
 | **`6654-PRIOR-ZERO-CITIZENSHIP`** | `IRC_6654_EstimatedTaxPenalty` | `EnforceE2CitizenshipForZeroTax` (NRA/dual-status cannot use `$0` prior-year safe harbor) | [26 U.S.C. § 6654(e)(2)(C)/(d)(1)(B)(ii)](https://www.law.cornell.edu/uscode/text/26/6654); [26 C.F.R. § 1.6654-2(a)(1)(i)](https://www.law.cornell.edu/cfr/text/26/1.6654-2); [Form 2210 Inst.](https://www.irs.gov/instructions/i2210); [Pub. 505](https://www.irs.gov/publications/p505) |
 | **`911-TRADE-BUSINESS-NET-PROFIT-BASIS`** | `IRC_911_ForeignEarnedIncome` | `AfterHalfSeTax` (30% cap applied after deducting 1/2 SE tax) | [26 U.S.C. § 911(d)(2)(B)](https://www.law.cornell.edu/uscode/text/26/911); [26 U.S.C. § 164(f)(2)](https://www.law.cornell.edu/uscode/text/26/164); [26 C.F.R. § 1.911-3(b)(2)](https://www.law.cornell.edu/cfr/text/26/1.911-3); [Form 2555 Inst. L20](https://www.irs.gov/instructions/i2555); [Pub. 54](https://www.irs.gov/publications/p54) |
 
+---
+
+## 4. The general business credit (`IRC_038_GeneralBusinessCredit`)
+
+Seven of the eight records follow the standard order: the statute decides. The eighth, `45F-MAXIMUM-2025`, departs from the text in the library and has published evidence.
+
+The first years of the specified credits (§ 38(c)(4)(B)) are dates, not conflicts. The notes to [26 U.S.C. § 38](https://www.law.cornell.edu/uscode/text/26/38) print Pub. L. 110-28 § 8214(b): the change applies to "credits determined under sections 45B and 51 ... in taxable years beginning after December 31, 2006". The notes to [26 U.S.C. § 48](https://www.law.cornell.edu/uscode/text/26/48) print Pub. L. 110-343 § 103(f)(2): "credits determined under section 46 ... in taxable years beginning after the date of the enactment of this Act" (October 3, 2008).
+
+### `38-CARRYOVER-SCOPE`
+
+- Statute, § 39(a)(1): the excess is carried only "to the extent attributable to the amount of the current year business credit".
+- Form 3800 instructions: unused credit is the carryforwards plus the current credits, less the credit allowed. The Form 6765 line 35 worksheet figures that amount.
+- Chosen: the statute. Example: a general carryforward of $30,000, of which $8,593 is used, and a specified research credit of $20,950, of which $19,882 is used. The unused credit of the year is $1,068. The worksheet gives $22,475.
+- Searched, and silent on the point: [Notice 2017-23](https://www.irs.gov/irb/2017-16_IRB) and the Joint Committee's [explanation of the 2015 Act](https://www.govinfo.gov/content/pkg/CPRT-114JPRT98305/html/CPRT-114JPRT98305.htm). Both repeat the statute: the carryforward "from the taxable year".
+
+### `38-PAYROLL-PORTION`
+
+- Statute, § 41(h)(1): the payroll tax credit portion "shall not be treated ... as a credit determined under subsection (a)".
+- Form 3800 line 37: the smaller of line 29 or line 36, and line 36 still holds the portion.
+- Chosen: the statute. The two agree while the class has at least the portion unused.
+
+### `41H-UNUSED-41G-EXCESS`
+
+- § 41(h)(2) allows a payroll tax credit of the least of (A) the election, (B) "the credit determined under subsection (a)" and (C) "the business credit carryforward under section 39 carried from the taxable year". § 41(g) limits the amount under subsection (a) to the tax on the business, so (B) is 0 for a business with a loss. Both readings agree on that.
+- Open point: whether (C) counts the excess over § 41(g). The second sentence of § 41(g) carries it "under the rules of section 39". But § 39(a)(1) defines a carryforward from the "current year business credit", and § 38(b)(4) counts the credit that § 41(g) has limited.
+- Chosen: the excess is not in (C). The Form 6765 worksheet does the same. The excess still goes to other years for income tax. Notice 2017-23 and the Joint Committee's explanation do not discuss § 41(g).
+
+### `38-PART-IV-COLUMN-G`
+
+- Statute, § 39(c), and the caption of the column: the amount applied against tax.
+- Instruction: line 7 of the column equals Part II lines 33, 34 and 35.
+- Chosen: the statute and the caption. The engine does the same.
+
+### `38-RECAPTURED-CARRYOVER`
+
+- Statute, § 50(a)(5): the carryovers "shall be adjusted" for a recapture.
+- Instruction for line 4: enter column (f), which is before the recapture in column (h).
+- Chosen: the statute. The engine does the same.
+
+### `38-LINE-14-AMT-FTC`
+
+- Statute, § 55(b)(1)(A): the tentative minimum tax is reduced by the alternative minimum tax foreign tax credit.
+- Form 6251 instructions: leave line 8 blank when line 10 is at least line 7, so line 9 has no reduction.
+- Chosen: the statute. The engine does the same.
+
+### `39-COLUMN-I-LAST-YEAR`
+
+- Statute, § 39(a)(1)(B): a carryforward "to each of the 20 taxable years following the unused credit year".
+- Form 3800 Part IV column (i), "Carryforward to 2026": a subtraction with no test of the year.
+- Chosen: the statute. Example: $13,449 of a 2005 credit is left after 2025. The statute carries $0 to 2026. The form prints $13,449. A credit of 2028 with a 3-year carryback does go on from 2025 to 2026 (§ 39(a)(2)(B) and (4)(B)), and both readings agree on it.
+
+### `45F-MAXIMUM-2025`
+
+- Statute as the library prints it, § 45F(b): "shall not exceed $500,000".
+- Form 3800 instructions, line 1k: $150,000.
+- Chosen: the instructions. This is an effective date, not a different rule. The notes to [26 U.S.C. § 45F](https://www.law.cornell.edu/uscode/text/26/45F) give the text before the amendment, "shall not exceed $150,000", and Pub. L. 119-21 § 70401(g): the amendments "shall apply to amounts paid or incurred after December 31, 2025".
+
+## Section 55: the minimum tax
+
+Three choices depart from the statute's text in our library, and each has published evidence. Three follow the standard order; they are listed because the texts differ.
+
+### `55-EFFDATE-2025`: the exemption phase-out for 2025
+
+Our library prints § 55(d)(4) with the 50 percent rate and the $1,000,000 amount. The module uses 25 percent and $1,252,700 ($626,350 for other filers) for 2025.
+
+- [Pub. L. 119-21, § 70107](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm). Subsection (c) adds the 50 percent rate. Subsection (d): "The amendments made by this section shall apply to taxable years beginning after December 31, 2025."
+- [Rev. Proc. 2024-40, § 2.11](https://www.irs.gov/pub/irs-drop/rp-24-40.pdf). It prints the 2025 exemption amounts, the 28 percent step, the threshold phaseout amounts and the complete phaseout amounts ($1,800,700, $978,750 and $900,350). The last ones hold only with a 25 percent rate.
+
+### `55C1-LUMP-SUM-TAX`: the Form 4972 tax is not regular tax
+
+§ 55(c)(1) says that the regular tax is the regular tax liability of § 26(b), and names no exception for the tax on a lump-sum distribution. Line 10 of Form 6251 leaves that tax out. The module follows line 10.
+
+- [Pub. L. 104-188, § 1401](https://www.govinfo.gov/content/pkg/PLAW-104publ188/html/PLAW-104publ188.htm). Subsection (b)(3) struck the words "shall not include any tax imposed by section 402(d) and" from § 55(c)(1). Subsection (c)(2): "The amendments made by this section shall not apply to any distribution for which the taxpayer is eligible to elect the benefits of section 1122(h) (3) or (5) of the Tax Reform Act of 1986." Form 4972 is for those distributions only, so the struck words still apply to them.
+
+### `55B3-GAIN-OVER-TAXABLE-INCOME`: gain above regular taxable income
+
+§ 55(b)(3)(B) gives the 0 percent rate to "an amount equal to the excess described in section 1(h)(1)(B)". Read alone, that excess is never more than taxable income. Line 21 of Form 6251 starts from the maximum zero rate amount itself, so it can be more. The module follows the form.
+
+- [Pub. L. 108-311, § 406(d)](https://www.govinfo.gov/content/pkg/PLAW-108publ311/html/PLAW-108publ311.htm). It struck "the amount on which a tax is determined under" from § 55(b)(3)(B) and inserted "an amount equal to the excess described in". The reading that stops at taxable income is the law before this change.
+- [H. Rept. 108-696, "Capital gains and AMT"](https://www.govinfo.gov/content/pkg/CRPT-108hrpt696/html/CRPT-108hrpt696.htm). The amount is "the excess of the maximum amount of taxable income that may be taxed at a rate of less than 25 percent under the regular tax ... over the taxable income reduced by the adjusted net capital gain". Its example has taxable income of $35,000, a gain of $82,000 and a taxable excess of $56,100. All $56,100 gets the lowest rate; before the change, $35,000 did. The report counts a negative ordinary income as zero, as line 20 does.
+- [IRS INFO 2007-0032](https://www.irs.gov/pub/irs-wd/07-0032.pdf). The change "increased the amount of AMT capital gain permitted to be taxed at the lowest capital gain rate". It helps a taxpayer with "capital gains in excess of taxable income".
+
+The 15 percent amount (line 29) is an inference. [Pub. L. 112-240, § 102(b)(2)](https://www.govinfo.gov/content/pkg/PLAW-112publ240/html/PLAW-112publ240.htm) wrote § 55(b)(3)(C)(ii) in the same words, "the excess described in section 1(h)(1)(C)(ii)", after the 2004 change, and line 29 treats both amounts the same way. No source was found that explains the 15 percent amount.
+
+### `55-L8-LEFT-BLANK`, `57A2E-PRODUCER-LIMIT` and `860EA4C-ATNOLD-BASE`
+
+The statute is followed in each. The reasons are in the records of `IRC_055_AMT.dfy`.
+
+## Section 170: gifts to charity
+
+Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-21 amended it. A 2025 return follows the text before that Act. Three conflicts come from this. Sources read for them:
+
+- The Act: [Pub. L. 119-21 § 70425](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm), 139 Stat. 235 to 237. Subsection (c): "The amendments made by this section shall apply to taxable years beginning after December 31, 2025."
+- The text before the Act: [26 U.S.C. § 170, 2023 edition](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec170.htm).
+
+### `170MT-G-ORDER`: cash or property first
+
+- **Followed:** cash to public charities first, up to 60%; then property, up to 50% less that cash. The text in force for 2025: cash "shall not exceed 60 percent of the taxpayer's contribution base" ((b)(1)(G)(i)), and (A) applies "by reducing (but not below zero) the contribution limitation ... by the aggregate contributions allowed under this subparagraph" ((G)(iii)(II)). [Pub. 526 (2025)](https://www.irs.gov/publications/p526) Worksheet 2 lines 12 to 17 does the same.
+- **Not followed:** the library's (G)(i), "60 percent ... over ... contributions taken into account under subparagraph (A)". [§ 70425(b)(1) of the Act](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) added those words for years after 2025.
+- **Also against it:** the Joint Committee wanted property first already for 2018 and wrote that "a technical correction may be needed to reflect this intent" ([JCS-1-18, footnote 253](https://www.govinfo.gov/content/pkg/CPRT-115JPRT33137/html/CPRT-115JPRT33137.htm)). Congress made the change for years after 2025 only.
+- **Dollars:** the Committee's example, income $100,000, property $50,000 and cash $10,000. Followed: $50,000. Not followed: $60,000.
+
+### `170MT-B1B-OFFSET`: cash and the room for other donees
+
+- **Followed:** all cash to public charities takes room from gifts to other donees. The text in force for 2025: (B)(ii) is "the excess of 50 percent ... over the amount of charitable contributions allowable under subparagraph (A)", and (G)(iii)(II) reads (A) there as "both subparagraph (A) and this subparagraph".
+- **Not followed:** the library's (B)(ii)(II), which leaves out cash up to 10% of the base. [§ 70425(b)(2)(B) of the Act](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) added it for years after 2025.
+- **Dollars:** income $100,000, cash $50,000 to a church and $10,000 to a foundation. Followed: $50,000. Not followed: $60,000.
+
+### `170MT-EFFDATE-FLOOR`: the 0.5 percent floor
+
+- **Followed:** no floor for 2025.
+- **Not followed:** the library's (b)(1)(I). [§ 70425(a)(1) of the Act](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) added it for years after 2025.
+- **Dollars:** income $100,000: $500 of every return's gifts.
+
+### `170-D1A-CAPITAL-GAIN-ROOM`: room for a 50 percent carryover
+
+- **Followed:** the regulation, [26 CFR § 1.170A-10(b)(2)](https://www.law.cornell.edu/cfr/text/26/1.170A-10): "the amount of charitable contributions of 30-percent capital gain property actually made in a taxable year succeeding the contribution year shall be determined by first applying the 30-percent limitation".
+- **Not followed:** the plain words of § 170(d)(1)(A)(i), "the sum of the charitable contributions described in subsection (b)(1)(A)", which take the whole contribution.
+- **Why it departs from the standard order:** the Treasury's regulation on this subsection answers this exact question, and it favors the taxpayer. The part above 30% is carried forward, so it is not deducted this year.
+- **Dollars:** income $100,000, stock $45,000 to a church, a property carryover of $20,000. Followed: $30,000 and $20,000, together $50,000. Not followed: $30,000 and $5,000.
+
+### `170-B1B-CARRIED-CAPITAL-GAIN`: a capital gain carryover and other donees
+
+- **Followed:** the whole carryover takes room from gifts to other donees, also the part above its own 30% limit. The regulation decides it: [26 CFR § 1.170A-8](https://www.law.cornell.edu/cfr/text/26/1.170A-8), paragraph (c)(2)(ii), "but without applying the 30-percent limitation", and paragraph (f) Example 12, where the cash is limited "to $0 ([50% of $40,000] −$20,000 carryover of 30-percent capital gain property from 1970)". Pub. 526, Carryovers, Example 2 subtracts "the sum of your current and carryover contributions" too.
+- **Not followed:** the words of § 170(d)(1)(A) alone, by which a carryover is a contribution of this year "only to the extent" that it is treated as paid this year.
+- **Dollars (Example 12):** income $40,000, a stock carryover of $20,000, cash of $5,000 to a foundation. Followed: $12,000 and $0. Not followed: $12,000 and $5,000.
+- **Correction:** an earlier version of this entry followed the other reading and said that no published source decides the case. Example 12 does.
+
+### `170-B1B-REGULATION-OUTDATED`: the 20 percent limit in the regulations
+
+- **Followed:** the statute, 30% with a carryover of 5 years. **Not followed:** 26 CFR § 1.170A-8(c)(2)(i), 20%, and § 1.170A-10(a)(1), no carryover. The regulations state the law of 1970.
+- **Dollars:** income $100,000, cash of $30,000 to a foundation. Followed: $30,000. Not followed: $20,000.
+
+### `170-B1C3-ELECTION-SCOPE`: which gifts the election reduces
+
+- **Followed:** the statute, "all contributions of capital gain property ... made by the taxpayer during the taxable year". The regulation says "all his charitable contributions of 30-percent capital gain property" (26 CFR § 1.170A-8(d)(2)(i)(A)). **Not followed:** Pub. 526, "all capital gain property contributed to 50% limit organizations". The engine follows Pub. 526.
+- **History:** Pub. L. 98-369 § 301(c)(2)(B) (1984) put "described in subparagraph (A)" in the heading and in clause (i) of (C), when Congress moved gifts to other donees to the new (D). It left clause (iii) unchanged ([amendment notes, 26 U.S.C. § 170, 2023 edition](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec170.htm)). That can mean that the election still reaches every donee, or that the change to (iii) was forgotten.
+- **OPEN: for a tax professional.** Searched: the statute, 26 CFR §§ 1.170A-8 and 1.170A-10 with every example, the 1984 amendment notes, Pub. 526, and the web for commentary. The regulations are older than 1984. No source found applies the election to another donee after 1984. *Estate of Bullard v. Commissioner* came up in the search and could not be opened; it concerns 1977.
+- **Dollars:** the election, and listed stock worth $10,000 with a basis of $2,000 given to a foundation. Followed: $2,000. Not followed: $10,000.
+
+### `170-F11B-500-TEST`: when Form 8283 is needed
+
+- **Followed:** the statute, more than $500 for one property with its similar items. **Not followed:** the header of Form 8283, more than $500 for all property. The engine files the form in both cases, which passes under both.
+- **Dollars:** none on Schedule A.
+
+---
+
 ## Sections 72(t), 4973 and 4974: retirement account penalties
 
-Three choices depart from statute, regulation, form. Each links a source outside the form that was opened and read.
+Five choices depart from statute, regulation, form. Each links a source outside the form that was opened and read.
 
 ### `72T2A5-YEAR-OF-AGE-55`: leaving a job in the year of the 55th birthday
 
 - **Statute,** § 72(t)(2)(A)(v): a distribution "made to an employee after separation from service after attainment of age 55".
 - **Form 5329, exception 01:** the separation "occurs in or after the year you reach age 55".
 - **Choice: the year.** IRS Notice 87-13, Q&A-20, is the source of the form's rule: the separation "occurred during or after the calendar year in which the employee attained age 55".
-  - No copy of the notice itself could be opened. A [2001 discussion between plan advisers](https://benefitslink.com/boards/topic/8580-exception-to-early-wd-penalty) quotes that sentence word for word.
+  - [Private letter ruling 200215032](https://www.irs.gov/pub/irs-wd/0215032.pdf), page 5, states the rule of the notice (1987-1 C.B. 432, 441) in almost the same words. It applies the rule to a person who planned to retire shortly before the 55th birthday, in the same calendar year: "no portion of the Plan distribution" takes the 10 percent tax.
   - [Notice 98-49](https://www.irs.gov/pub/irs-drop/n-98-49.pdf), Q&A C-2: the guidance on § 72(t) "was provided in Part D of Notice 87-13. These rules continue to apply except as modified above."
   - [The Tax Adviser, April 2011](https://www.thetaxadviser.com/issues/2011/apr/blankenship-apr2011/) states the rule as "at least age 55 during the calendar year of retirement" and cites the notice.
-- **Against it:** the [conference report on the Tax Reform Act of 1986](https://www.finance.senate.gov/imo/media/doc/Confrpt99-8412.pdf), pages II-456 and II-457: "In all cases, the exception applies only if the participant has attained age 55 on or before separation from service." The notice is more generous than Congress described. A taxpayer can rely on a published notice, and the IRS has kept this one since 1987.
+- **Against it:**
+  - The [conference report on the Tax Reform Act of 1986](https://www.finance.senate.gov/imo/media/doc/Confrpt99-8412.pdf), pages II-456 and II-457: "In all cases, the exception applies only if the participant has attained age 55 on or before separation from service."
+  - *Laue v. Commissioner*, T.C. Summ. Op. 2020-14: the participant "must have attained the age of 55 before separation from service". It is a summary opinion, so it is not a precedent. That taxpayer had left the job years before 55, and the opinion does not mention the notice. [Summary, University of Illinois tax workbook 2020, page B224](https://resources.taxschool.illinois.edu/taxbookarchive/2020/B4_Rulings_and_Cases.pdf).
+- The notice is more generous than Congress described. The IRS has applied it since 1987, and a taxpayer can rely on a published notice.
 - **Dollars:** a person leaves in March at age 54, turns 55 in November and takes $40,000 from the 401(k). Tax $0; under the other reading $4,000.
+
+### `72T2-EXCEPTED-INCOME-BEFORE-BASIS`: an exception for a part of a distribution with basis
+
+- **Statute,** § 72(t)(1) and (2)(E): the tax is on the part of a distribution that is in income. Distributions are excepted "to the extent such distributions do not exceed the qualified higher education expenses". The words do not say whether the excepted dollars are the taxable ones.
+- **Choice: the taxable dollars first.** [IRS Publication 970](https://www.irs.gov/publications/p970), chapter 8, example 2: $3,200 paid from an IRA, $1,000 of it taxable, and $800 of expenses. The tax is "on $200, the taxable part of their distribution ($1,000) that is more than their AQEE ($800)". In example 1, with $500 taxable, there is no tax. Both examples are proved in the module.
+- **Not followed:** an equal share of income in each excepted dollar. It gives $75 in example 2 and $38 in example 1.
+- **Reach:** the publication speaks of education only. The other exceptions use the same words or a limit on an amount, and no text gives another order for them, so the module uses one order for all. Searched: Pub. 575 and 590-B, Notices 2020-68 and 2024-55, 26 CFR § 1.408A-6 and the web.
 
 ### `4973F2B-TRADITIONAL-IRA-COUNTED-TWICE`: the room for last year's Roth IRA excess
 
@@ -84,6 +241,13 @@ Three choices depart from statute, regulation, form. Each links a source outside
 - **Form 5329, line 19:** $236,000 "if married filing jointly or qualifying surviving spouse".
 - **Choice: the higher threshold.** [Notice 2024-80](https://www.irs.gov/pub/irs-drop/n-24-80.pdf) sets the 2025 amount "for married taxpayers filing a joint return or for taxpayers filing as a qualifying widow(er)" at $236,000.
 - **Dollars:** a surviving spouse with $200,000 puts $7,000 in a Roth IRA. Tax $0; under the other reading all $7,000 is excess and the tax is $420.
+
+### `408AC3-ROTH-RATIO-PLACES`: the ratio that lowers the Roth IRA limit
+
+- **Statute,** § 408A(c)(3)(A): the limit goes down by "the same ratio" as the income over the start bears to the range, with no rounding.
+- **Worksheet 2-2,** [Pub. 590-A](https://www.irs.gov/publications/p590a), line 5: a decimal "rounded to at least three places".
+- **Choice: the rounded decimal.** The module takes the number of places from the return, 3 or more. [26 CFR § 1.72-4(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.72-4) rounds the ratio of § 72 the same way. See `IRC_408_ProRataIraBasis`, which decides the same question for Form 8606.
+- **Dollars:** modified AGI of $150,022 gives a limit of $7,000 with three places and $6,990 with the exact ratio: $1 of tax.
 
 ### The choices that follow the statute
 
