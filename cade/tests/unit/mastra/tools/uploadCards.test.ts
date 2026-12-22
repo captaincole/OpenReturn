@@ -12,6 +12,8 @@ import type { CadeRequestContext } from "../../../../src/mastra/server/requestCo
  */
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-upload-cards-test-"));
+/* With it on, request-document-upload makes no card for these documents. */
+delete process.env.REDACT_IDS;
 process.env.APP_DB_PATH = path.join(dir, "app.db");
 
 const filings = await import("../../../../src/mastra/db/filings");
