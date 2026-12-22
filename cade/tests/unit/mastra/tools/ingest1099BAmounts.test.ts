@@ -178,6 +178,17 @@ describe("ingest-1099-b keeps box 1g and box 4", () => {
     expect(await listFacts(scope)).toEqual([]);
   });
 
+  it("keeps an amount above the net loss of a row of several lots (VARIOUS)", async () => {
+    const value = await tradeValue({
+      ...SALE,
+      dateAcquired: "VARIOUS",
+      costBasis: 4000,
+      washSaleLossDisallowed: 300,
+    });
+    expect(value.adjustmentCode).toBe("W");
+    expect(value.adjustmentAmount).toBe(300);
+  });
+
   it("takes a wash sale equal to the whole loss", async () => {
     const value = await tradeValue({ ...SALE, washSaleLossDisallowed: 1000 });
     expect(value.adjustmentCode).toBe("W");

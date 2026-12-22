@@ -1,9 +1,10 @@
 import { zeroAmountAllowed } from "@openreturn/engine";
-import type { Form8949Box, TradeFactValue } from "@openreturn/engine/facts";
+import { isVariousDate, type Form8949Box, type TradeFactValue } from "@openreturn/engine/facts";
 
 /* The fields of one sale that its Form 8949 columns (f) and (g) come from. */
 export interface WashSaleInput {
   description: string;
+  dateAcquired?: string;
   dateSold: string;
   proceeds: number;
   costBasis?: number;
@@ -65,16 +66,24 @@ export function adjustmentWithWashSale(
   return { adjustmentCode: `${otherCode}${WASH_SALE_CODE}`, adjustmentAmount: other + wash };
 }
 
+/* A row with one printed acquisition date is one lot; VARIOUS or a blank date can hold several. */
+const isOneLot = (input: WashSaleInput): boolean =>
+  input.dateAcquired !== undefined &&
+  input.dateAcquired.trim() !== "" &&
+  !isVariousDate(input.dateAcquired);
+
 /*
  * Section 1091(a) disallows only a loss: "no deduction shall be allowed under
- * section 165" (usc-26-2025::sec::s1091::a). So the amount is never negative
- * and never more than the loss of the sale. With no basis (a noncovered sale)
- * the loss is not known yet, and the amount stands.
+ * section 165" (usc-26-2025::sec::s1091::a). So the amount is never negative,
+ * and for one lot it is never more than the loss of the sale. A row of
+ * several lots (VARIOUS) nets their gains and losses, so its disallowed loss
+ * can be more than the row's net loss: the amount stands. With no basis (a
+ * noncovered sale) the loss is not known yet, and the amount stands.
  */
 function washSaleFitsTheLoss(input: WashSaleInput): boolean {
   const wash = input.washSaleLossDisallowed ?? 0;
   if (wash < 0) return false;
-  if (wash === 0 || input.costBasis === undefined) return true;
+  if (wash === 0 || input.costBasis === undefined || !isOneLot(input)) return true;
   const loss = Math.max(0, cents(input.costBasis) - cents(input.proceeds));
   return cents(wash) <= loss;
 }
