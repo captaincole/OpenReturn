@@ -1600,7 +1600,8 @@ module IRC_911_ForeignEarnedIncome {
 
   function Check_IRC_911_f_MinimumTax(m: MinimumTax.Facts, line45: Dollars, line50: Dollars, itemized: Dollars, line7: Dollars): seq<ClauseViolation> {
     var excluded := Clause_911_f_1_ExcludedAmount(line45, line50, itemized);
-    CheckField("6251 line 7", "911(f)(1)(B): minimum tax on the income that is not excluded", Clause_911_f_1_B_MinimumTax(m, excluded), line7)
+    CheckFacts("6251 line 7 facts", MinimumTax.ValidFacts(m))
+    + CheckField("6251 line 7", "911(f)(1)(B): minimum tax on the income that is not excluded", Clause_911_f_1_B_MinimumTax(m, excluded), line7)
   }
 
   // ---------------------------------------------------------------------------
