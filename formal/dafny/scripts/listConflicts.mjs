@@ -98,20 +98,21 @@ if (onlySubstantive) {
   );
 }
 
-if (asJson) {
-  console.log(JSON.stringify(filtered, null, 2));
-  process.exit(0);
+function printList() {
+  const scopeTag = onlyIrs ? " [IRS]" : onlyCa ? " [CA]" : "";
+  console.log(
+    `Active in-code rule conflicts${scopeTag} (${filtered.length}${onlyIrsOverStatute ? " where IRS form/inst overrides literal USC text" : onlySubstantive ? " substantive legal conflicts for Neon High adjudication" : ` of ${records.length} total`}):\n`,
+  );
+
+  for (const record of filtered) {
+    console.log(`[${record.id}] ${record.moduleName} (${record.kind})`);
+    console.log(`  Follow:   ${record.chosenLabel}  <-- ${record.chosenSource}`);
+    console.log(`  Not:      ${record.rejectedLabel}  <-- ${record.rejectedSource}`);
+    console.log(`  When:     ${record.whenScope}`);
+    console.log(`  Reason:   ${record.reason}\n`);
+  }
 }
 
-const scopeTag = onlyIrs ? " [IRS]" : onlyCa ? " [CA]" : "";
-console.log(
-  `Active in-code rule conflicts${scopeTag} (${filtered.length}${onlyIrsOverStatute ? " where IRS form/inst overrides literal USC text" : onlySubstantive ? " substantive legal conflicts for Neon High adjudication" : ` of ${records.length} total`}):\n`,
-);
-
-for (const record of filtered) {
-  console.log(`[${record.id}] ${record.moduleName} (${record.kind})`);
-  console.log(`  Follow:   ${record.chosenLabel}  <-- ${record.chosenSource}`);
-  console.log(`  Not:      ${record.rejectedLabel}  <-- ${record.rejectedSource}`);
-  console.log(`  When:     ${record.whenScope}`);
-  console.log(`  Reason:   ${record.reason}\n`);
-}
+// No process.exit here: it cuts off output that a pipe has not taken yet.
+if (asJson) console.log(JSON.stringify(filtered, null, 2));
+else printList();
