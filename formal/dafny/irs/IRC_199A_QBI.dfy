@@ -263,7 +263,7 @@ module IRC_199A_QBI {
     isSpecifiedService: bool,             // the owner's answer, or the K-1 statement (§ 199A(d)(2))
     aggregation: int,                     // 0: not aggregated; else the number of its aggregation (Schedule B)
     netQualifiedItems: Cents,             // the net of its qualified items: Schedule C line 31 (IRC_061_103_ScheduleB_C),
-                                          // Schedule F, Schedule E (IRC_280A_HomeOfficeRental), the ordinary part of
+                                          // Schedule E (IRC_280A_HomeOfficeRental), Schedule F (no module), the ordinary part of
                                           // Form 4797 (IRC_1231_1245_1250_BusinessSales), or the K-1 statement
     lossIncurred: Cents,                  // for a loss: the whole loss of the business
     lossAllowed: Cents,                   // the part that §§ 704(d), 1366(d), 465, 469 and 461(l) allow this year
@@ -271,7 +271,7 @@ module IRC_199A_QBI {
     ownersSelfEmploymentDeduction: Dollars, // § 164(f) deduction of its owner (IRC_1401_SelfEmployment)
     selfEmploymentGrossIncome: Dollars,   // its gross income, when it is on its owner's Schedule SE
     ownersSelfEmploymentGrossIncome: Dollars, // the gross income of every business on that Schedule SE
-    healthInsuranceDeduction: Cents,      // § 162(l) deduction of its plan (IRC_062_Adjustments)
+    healthInsuranceDeduction: Cents,      // § 162(l) deduction of its plan (no module)
     retirementPlanDeduction: Cents,       // § 404 deduction for its owner's own plan (a stated fact)
     deductedTips: Cents,                  // its tips deducted under § 224 (IRC_OBBBA_Schedule1A)
     w2WagesPaid: Dollars,                 // stated, or on the K-1 statement
@@ -461,6 +461,8 @@ module IRC_199A_QBI {
 
   // § 199A(c)(1): "the net amount of qualified items of income, gain, deduction, and loss",
   // less the deductions of 26 CFR § 1.199A-3(b)(1)(vi) and the tips of § 199A(c)(4)(D).
+  // The health insurance deduction of a shareholder comes off the QBI of the S corporation's K-1
+  // too: the IRS says so in its questions and answers on § 199A (answer 39).
   // The amounts keep their cents, and the result is rounded once.
   function Clause_199A_c_1_QualifiedBusinessIncome(b: TradeOrBusiness): Dollars {
     var allowed := Clause_199A_c_3_A_ii_AllowedPart(b);

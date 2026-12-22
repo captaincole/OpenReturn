@@ -18,8 +18,8 @@
  *     Schedule SE line 13, Form 1040 lines 3a, 7a, 11a, 12e and 13b, Schedule D lines 15 and 16, and
  *     Schedule 1 line 4 (Form 4797's ordinary part, IRC_1231_1245_1250_BusinessSales), and Schedule
  *     1-A lines 5, 6 and 13 (tips, IRC_OBBBA_Schedule1A).
- *   - Engine lines that no module of ours checks: Schedule F lines 9 and 34, and the health
- *     insurance deduction of § 162(l) (Form 7206 line 14, or Schedule 1 line 17).
+ *   - Engine lines that no module of ours checks: Schedule F lines 9 and 34, Form 4835 lines 32 and
+ *     34c, and the health insurance deduction of § 162(l) (Form 7206 line 14, or Schedule 1 line 17).
  *   - The engine's own order of the properties, the plans and the people decides only which copy and
  *     column of a form to read. No amount comes from it.
  */
