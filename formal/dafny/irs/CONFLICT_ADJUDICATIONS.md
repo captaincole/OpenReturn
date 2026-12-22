@@ -219,6 +219,8 @@ The 15 percent amount (line 29) is an inference. [Pub. L. 112-240, § 102(b)(2)]
 
 The statute is followed in each. The reasons are in the records of `IRC_055_AMT.dfy`.
 
+For `55-L8-LEFT-BLANK`: a single filer with $640 of foreign tax and a $1,000 business credit. Form 6251 line 7 is $18,521 and line 10 is more, so line 8 is blank and line 9 repeats $18,521. The AMT foreign tax credit is $595, so Form 3800 line 14 takes $17,926. The engine does the same.
+
 ## Section 170: gifts to charity
 
 Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-21 amended it. A 2025 return follows the text before that Act. Three conflicts come from this. Sources read for them:

@@ -16,6 +16,10 @@
  *   - Deductions tied to private activity bond interest (§ 56(b)(1)(B)(ii), § 57(a)(5)(A)). They
  *     would lower line 2g and change line 2c. The engine has no fact for them, so it does not
  *     take them off either (engine/src/federal/6251/bindings.ts, line 2g).
+ *   - Net investment income with the other adjustments (§ 56(b)(1)(B)(iv)). Line 2c adds only the
+ *     bond interest of clause (ii). An AMT gain or expense that differs would change it too. The
+ *     engine has no fact for it, so its line 2c leaves it out as well. The sweep counts the returns
+ *     where that can matter.
  *   - Line 2h, the 7 percent of an excluded § 1202 gain (§ 57(a)(7)).
  */
 
@@ -64,8 +68,9 @@ module IRC_055_AMT {
   const NOT_MARRIED_SHARE_d4A := StatuteNumber(50, "substituting “50 percent of the dollar amount applicable under subparagraph (A)” for “$112,500”", IrsSourceIds.USC_s55__d_4_A)
   const PHASEOUT_RATE_d4A := StatuteNumber(50, "substituting “50 percent” for “25 percent”", IrsSourceIds.USC_s55__d_4_A)
   const LAST_YEAR_BEFORE_d4B := StatuteNumber(2018, "beginning in a calendar year after 2018", IrsSourceIds.USC_s55__d_4_B_i)
-  // The $1,000,000 is indexed from the prices of 2025, so it is the amount for 2026.
-  const LAST_YEAR_BEFORE_RESET_d4B := StatuteNumber(2025, "“calendar year 2025”, in the case of the $1,000,000 amount", IrsSourceIds.USC_s55__d_4_B_i)
+  // The present $1,000,000 is indexed in years after 2026, so 2026 is the first year that has it. The
+  // Act says the same (55-EFFDATE-2025), in a sentence that no block of the library prints.
+  const FIRST_YEAR_OF_RESET_d4B := StatuteNumber(2026, "after 2018 (2026, in the case of the $1,000,000 amount in subparagraph (A)(ii)(I))", IrsSourceIds.USC_s55__d_4_B_i)
   const ROUNDING_d4B := StatuteNumber(100, "nearest multiple of $100", IrsSourceIds.USC_s55__d_4_B_iii)
 
   // The indexed 2025 amounts, as the IRS prints them.
@@ -331,7 +336,8 @@ module IRC_055_AMT {
     partnerAdjustmentDecrease: Dollars,     // A negative Form 8978 line 14 (§ 6226), positive. Nothing checks it.
     foreignTaxCredit: Dollars,      // Schedule 3 line 1. IRC_901_904_ForeignTaxCredit checks it with Form 1116
     claimsCreditWithoutForm1116: bool,      // The election of § 904(j): the return holds no Form 1116
-    // § 59(a) with Form 1116. Nothing checks it: it is line 8 of the return under check.
+    // § 59(a) with Form 1116: line 35 of the AMT Forms 1116, also where line 8 stays blank.
+    // Nothing checks it: no module figures the AMT Forms 1116.
     amtCreditFromForm1116: Dollars
   )
 
@@ -443,7 +449,9 @@ module IRC_055_AMT {
 
   // § 56(b)(1)(B)(ii): private activity bond interest "shall be treated as includible in gross
   // income ... for purposes of applying section 163(d)". Line 2c is the regular deduction less the
-  // AMT one, each with its own carryover. It applies to interest deducted on Schedule A.
+  // AMT one, each with its own carryover. It applies to interest deducted on Schedule A. Clause (iv)
+  // is not covered: "the adjustments of this section and sections 57 and 58 shall apply in determining
+  // net investment income". So the AMT side here takes the regular gains and expenses.
   function Clause_56_b_1_B_InvestmentInterest(f: Facts): Dollars {
     if f.itemizes then
       InvestmentInterestAllowed(
@@ -568,29 +576,41 @@ module IRC_055_AMT {
     taxYear > LAST_YEAR_BEFORE_d4B.value
   }
 
+  // The library prints the indexed amounts of TAX_YEAR and of no other year. So a function that
+  // gives an amount takes TAX_YEAR, or a year before the indexing.
+  predicate HoldsAmountsOf(taxYear: int) {
+    taxYear == TAX_YEAR || !Clause_55_d_4_B_i_ExemptionsIndexed(taxYear)
+  }
+
   // Pub. L. 119-21, § 70107(d): the 50 percent rate and the restart at $1,000,000 begin in 2026.
   function Clause_55_d_4_A_ii_PhaseoutAmendmentApplies(taxYear: int): bool {
     match ACTIVE_PHASEOUT_AMENDMENT_RULE.chosen
-    case BeginsAfter2025 => taxYear > LAST_YEAR_BEFORE_RESET_d4B.value
+    case BeginsAfter2025 => taxYear >= FIRST_YEAR_OF_RESET_d4B.value
     case InEveryYearAfter2017 => Clause_55_d_4_A_Applies(taxYear)
   }
 
   // § 55(d)(1)(A): a joint return or a surviving spouse.
-  function Clause_55_d_1_A_JointExemption(taxYear: int): Dollars {
+  function Clause_55_d_1_A_JointExemption(taxYear: int): Dollars
+    requires HoldsAmountsOf(taxYear)
+  {
     if !Clause_55_d_4_A_Applies(taxYear) then EXEMPTION_JOINT_d1A.value
     else if Clause_55_d_4_B_i_ExemptionsIndexed(taxYear) then EXEMPTION_JOINT_2025.value
     else EXEMPTION_JOINT_d4A.value
   }
 
   // § 55(d)(1)(B): not married and not a surviving spouse.
-  function Clause_55_d_1_B_UnmarriedExemption(taxYear: int): Dollars {
+  function Clause_55_d_1_B_UnmarriedExemption(taxYear: int): Dollars
+    requires HoldsAmountsOf(taxYear)
+  {
     if !Clause_55_d_4_A_Applies(taxYear) then EXEMPTION_NOT_MARRIED_d1B.value
     else if Clause_55_d_4_B_i_ExemptionsIndexed(taxYear) then EXEMPTION_NOT_MARRIED_2025.value
     else EXEMPTION_NOT_MARRIED_d4A.value
   }
 
   // § 55(d)(1). Subparagraph (D), for an estate or trust, is not on Form 6251.
-  function Clause_55_d_1_ExemptionAmount(status: FilingStatus, taxYear: int): Dollars {
+  function Clause_55_d_1_ExemptionAmount(status: FilingStatus, taxYear: int): Dollars
+    requires HoldsAmountsOf(taxYear)
+  {
     match status
     case MFJ => Clause_55_d_1_A_JointExemption(taxYear)
     case QSS => Clause_55_d_1_A_JointExemption(taxYear)
@@ -599,15 +619,21 @@ module IRC_055_AMT {
     case HOH => Clause_55_d_1_B_UnmarriedExemption(taxYear)
   }
 
-  // § 55(d)(2)(A), with § 55(d)(4)(A)(ii)(I).
-  function Clause_55_d_2_A_JointThreshold(taxYear: int): Dollars {
+  // § 55(d)(2)(A), with § 55(d)(4)(A)(ii)(I). Before the 2025 Act the $1,000,000 was the amount of 2018,
+  // "increased" after 2018 like the exemptions. The Act starts it again at $1,000,000.
+  function Clause_55_d_2_A_JointThreshold(taxYear: int): Dollars
+    requires HoldsAmountsOf(taxYear)
+  {
     if !Clause_55_d_4_A_Applies(taxYear) then THRESHOLD_JOINT_d2A.value
-    else if Clause_55_d_4_A_ii_PhaseoutAmendmentApplies(taxYear) then THRESHOLD_JOINT_d4A.value
+    else if Clause_55_d_4_A_ii_PhaseoutAmendmentApplies(taxYear) || !Clause_55_d_4_B_i_ExemptionsIndexed(taxYear)
+    then THRESHOLD_JOINT_d4A.value
     else THRESHOLD_JOINT_2025.value
   }
 
   // § 55(d)(2)(A), (B) and (C), with § 55(d)(4)(A)(ii)(II).
-  function Clause_55_d_2_PhaseoutThreshold(status: FilingStatus, taxYear: int): Dollars {
+  function Clause_55_d_2_PhaseoutThreshold(status: FilingStatus, taxYear: int): Dollars
+    requires HoldsAmountsOf(taxYear)
+  {
     var joint := Clause_55_d_2_A_JointThreshold(taxYear);
     match status
     case MFJ => joint
@@ -673,8 +699,10 @@ module IRC_055_AMT {
 
   // § 55(b)(1)(A), indexed by § 55(d)(3)(B)(i) after 2012. § 55(d)(4)(B)(iv) does not turn this
   // indexing off: the $175,000 is not one of the substituted numbers. § 55(b)(1)(C): half of it
-  // for a separate return.
-  function Clause_55_b_1_A_RateStep(status: FilingStatus, taxYear: int): Dollars {
+  // for a separate return. The library prints the indexed amount of TAX_YEAR only.
+  function Clause_55_b_1_A_RateStep(status: FilingStatus, taxYear: int): Dollars
+    requires taxYear == TAX_YEAR || taxYear <= LAST_YEAR_BEFORE_d3.value
+  {
     var amount := if taxYear > LAST_YEAR_BEFORE_d3.value then RATE_STEP_2025.value else RATE_STEP_b1A.value;
     if status == MFS then RoundRatio(SEPARATE_SHARE_b1C.value * amount, PERCENT) else amount
   }
@@ -962,16 +990,43 @@ module IRC_055_AMT {
       )
   }
 
+  // Amounts that no form prints below 0, and parts that are not more than their whole.
+  predicate ValidFacts(f: Facts) {
+    && 0 <= f.seniorDeduction <= f.totalDeductions
+    && f.standardDeduction >= 0
+    && 0 <= f.transferTaxInItemizedTaxes
+    && (f.itemizes ==> f.transferTaxInItemizedTaxes <= f.itemizedTaxes)
+    && f.investmentInterestPaid >= 0 && f.investmentInterestCarryover >= 0
+    && f.amtInvestmentInterestCarryover >= 0
+    && f.netOperatingLossDeduction >= 0 && f.fuelCreditInIncome >= 0
+    && 0 <= f.atnolOutsideLimit <= f.atnolCarryover
+    && f.privateActivityBondInterest >= 0 && f.remicExcessInclusion >= 0
+    && f.qualifiedDividends >= 0 && f.netCapitalGain >= 0
+    && f.gainTaxedAt28Percent >= 0 && f.unrecaptured1250Gain >= 0
+    && f.gainElectedAsInvestmentIncome >= 0 && f.gainFromInvestmentProperty >= 0
+    && 0 <= f.lumpSumTax <= f.taxOnTaxableIncome
+    && f.partnerAdjustmentDecrease >= 0
+    && f.foreignTaxCredit >= 0 && f.amtCreditFromForm1116 >= 0
+  }
+
+  function CheckFacts(f: Facts): seq<ClauseViolation>
+    ensures |CheckFacts(f)| == 0 <==> ValidFacts(f)
+  {
+    if ValidFacts(f) then []
+    else [ClauseViolation("IRC 55", "facts", "An amount in the facts is below 0, or a part is more than its whole", 1, 0)]
+  }
+
   function CheckField(clause: string, reason: string, expected: Dollars, actual: Dollars): seq<ClauseViolation> {
     if expected == actual then [] else [ClauseViolation("IRC 55", clause, reason, expected, actual)]
   }
 
   // Parts I and II of a return with Form 6251.
   function Check_IRC_055(f: Facts, disasterStandardDeduction: bool, r: ReturnSnapshot): seq<ClauseViolation>
-    ensures |Check_IRC_055(f, disasterStandardDeduction, r)| == 0 <==> r == Expected(f, disasterStandardDeduction)
+    ensures |Check_IRC_055(f, disasterStandardDeduction, r)| == 0 <==> ValidFacts(f) && r == Expected(f, disasterStandardDeduction)
   {
     var e := Expected(f, disasterStandardDeduction);
-    CheckField("56(b)(1)(D)/L1a", "Deductions without the senior deduction", e.line1a, r.line1a)
+    CheckFacts(f)
+    + CheckField("56(b)(1)(D)/L1a", "Deductions without the senior deduction", e.line1a, r.line1a)
     + CheckField("55(b)(1)(D)/L1b", "Taxable income to start from", e.line1b, r.line1b)
     + CheckField("56(b)(1)(A),(D)/L2a", "Taxes or standard deduction", e.line2a, r.line2a)
     + CheckField("56(b)(1)(C)/L2b", "Tax refunds", e.line2b, r.line2b)
@@ -1005,10 +1060,11 @@ module IRC_055_AMT {
 
   // Part III of the same return.
   function Check_IRC_055_PartIII(f: Facts, r: PartIIISnapshot): seq<ClauseViolation>
-    ensures |Check_IRC_055_PartIII(f, r)| == 0 <==> r == ExpectedPartIII(f)
+    ensures |Check_IRC_055_PartIII(f, r)| == 0 <==> ValidFacts(f) && r == ExpectedPartIII(f)
   {
     var e := ExpectedPartIII(f);
-    CheckField("55(b)(1)(B)/L12", "Part III", e.line12, r.line12)
+    CheckFacts(f)
+    + CheckField("55(b)(1)(B)/L12", "Part III", e.line12, r.line12)
     + CheckField("1(h)(3)/L13", "Part III", e.line13, r.line13)
     + CheckField("1(h)(6)/L14", "Part III", e.line14, r.line14)
     + CheckField("55(b)(3)(A)/L15", "Part III", e.line15, r.line15)
@@ -1041,18 +1097,20 @@ module IRC_055_AMT {
 
   // A return without Form 6251 reports no alternative minimum tax.
   function Check_IRC_055_NoForm6251(f: Facts): seq<ClauseViolation>
-    ensures |Check_IRC_055_NoForm6251(f)| == 0 <==> Clause_55_a_MinimumTax(f) == 0
+    ensures |Check_IRC_055_NoForm6251(f)| == 0 <==> ValidFacts(f) && Clause_55_a_MinimumTax(f) == 0
   {
-    CheckField("55(a)/no form", "Alternative minimum tax on a return without Form 6251", Clause_55_a_MinimumTax(f), 0)
+    CheckFacts(f)
+    + CheckField("55(a)/no form", "Alternative minimum tax on a return without Form 6251", Clause_55_a_MinimumTax(f), 0)
   }
 
   // The tentative minimum tax that a credit form takes: Form 3800 line 14, Form 8801 line 23,
   // Form 8834 line 5 or Form 8911 line 8.
   function Check_IRC_055_TentativeTaxOnCreditForm(f: Facts, amount: Dollars): seq<ClauseViolation>
-    ensures |Check_IRC_055_TentativeTaxOnCreditForm(f, amount)| == 0 <==> amount == Clause_55_b_1_A_TentativeMinimumTax(f)
+    ensures |Check_IRC_055_TentativeTaxOnCreditForm(f, amount)| == 0 <==> ValidFacts(f) && amount == Clause_55_b_1_A_TentativeMinimumTax(f)
   {
-    CheckField("55(b)(1)(A)/credit form", "Tentative minimum tax on a credit form",
-               Clause_55_b_1_A_TentativeMinimumTax(f), amount)
+    CheckFacts(f)
+    + CheckField("55(b)(1)(A)/credit form", "Tentative minimum tax on a credit form",
+                 Clause_55_b_1_A_TentativeMinimumTax(f), amount)
   }
 
   // ---------------------------------------------------------------------------
@@ -1312,6 +1370,7 @@ module IRC_055_AMT {
       coveredSections := [IrsSourceIds.SEC_USC_s55, IrsSourceIds.SEC_USC_s56, IrsSourceIds.SEC_USC_s57],
       clauseCitations := ClauseCitations(),
       outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.USC_s56__b_1_B, "Clause (iv) only. Not covered: the other adjustments (a different AMT gain on line 2k, for example) also change the net investment income behind line 2c. The engine has no fact for it and leaves it out too."),
         OutOfScopeBlock(IrsSourceIds.USC_s55__b_2, "A corporation's tentative minimum tax. Form 6251 is for individuals."),
         OutOfScopeBlock(IrsSourceIds.USC_s56__a_1_A, "The module does not refigure depreciation. The taxpayer states the difference on line 2l, and the engine takes the same stated amount."),
         OutOfScopeBlock(IrsSourceIds.USC_s56__a_1_B, "Says which property has no depreciation adjustment. It shapes the amount the taxpayer states on line 2l."),
