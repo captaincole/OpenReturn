@@ -35,7 +35,7 @@
 | # | Conflict ID | Module | Safe Default | Unresolved Primary Clash |
 |---|---|---|---|---|
 | 1 | **`25C-B2-CATEGORY-VS-ITEM`** | `IRC_025C_025D_ResidentialEnergy.dfy` | `PerCategoryForm5695` | [26 U.S.C. § 25C(b)(2)](https://www.law.cornell.edu/uscode/text/26/25C) & [IRS FS-2025-01](https://www.irs.gov/newsroom/frequently-asked-questions-about-energy-efficient-home-improvements-and-residential-clean-energy-property-credits) cap residential energy property at `$600` **"per item"** (within `$1,200` annual cap), whereas [2025 Form 5695 Part II Sec. B](https://www.irs.gov/pub/irs-pdf/f5695.pdf) sums all units per category and prints *"Do not enter more than $600"* on Lines 22d/23d/24d/25e (enforced by IRS MeF). Escalate multi-unit same-category claims to CPA. |
-| 2 | **`408D-PRIOR-15C-BASIS`** *(formerly `8606-1`)* | `IRC_408_ProRataIraBasis.dfy` | `AddOnCurrentLine14` | [2025 Form 8606 Instructions](https://www.irs.gov/instructions/i8606) internally contradict each other on prior-year Line 15c Worksheet line 6 basis (excess SECURE 2.0 repayments under [§ 72(t)(2)(H)/(I)/(K)/(L)](https://www.law.cornell.edu/uscode/text/26/72)): the **Line 2 Total Basis Chart** adds it to **current Line 2** (sounder under [§ 408(d)(2)](https://www.law.cornell.edu/uscode/text/26/408)), whereas **Line 14 instructions** add it to **current Line 14** (conservative; matches prior Line 14). CPA must pick one path and ensure basis is counted once. |
+| 2 | **`408D-PRIOR-15C-BASIS`** *(formerly `8606-1`)* | `IRC_408_ProRataIraBasis.dfy` | `OnLine2` | Settled on 2026-12-21 by § 408(d)(2)(C); see the section on § 408 below. The engine decided the other way: decision `8606-1` in `engine/src/federal/8606/DECISIONS.md`. |
 
 ---
 
@@ -112,6 +112,59 @@ The first years of the specified credits (§ 38(c)(4)(B)) are dates, not conflic
 - Statute as the library prints it, § 45F(b): "shall not exceed $500,000".
 - Form 3800 instructions, line 1k: $150,000.
 - Chosen: the instructions. This is an effective date, not a different rule. The notes to [26 U.S.C. § 45F](https://www.law.cornell.edu/uscode/text/26/45F) give the text before the amendment, "shall not exceed $150,000", and Pub. L. 119-21 § 70401(g): the amendments "shall apply to amounts paid or incurred after December 31, 2025".
+
+## § 199A (`IRC_199A_QBI`)
+
+Eight places where the texts differ. Six choices depart from the statute's text in our library, and each has published evidence. Two follow the standard order: the patron floor, which stays an open question, and the rounding of shares.
+
+### `199A-EFFDATE-2026-RANGE`: the phase-in range for 2025
+
+Our library prints § 199A(b)(3)(B) and (d)(3) with a range of $75,000 ($150,000 on a joint return). The module uses $50,000 ($100,000) for 2025.
+
+- [Pub. L. 119-21, § 70105](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm). Subsection (a) strikes "$50,000 ($100,000 in the case of a joint return)" and inserts the larger amounts. Subsection (c): "The amendments made by this section shall apply to taxable years beginning after December 31, 2025." The same date covers the $400 minimum deduction of § 199A(i).
+
+### `199A-LOSS-NETTING`: the loss of one business and the wage limit of another
+
+§ 199A(b)(1)(A) adds the amounts of the businesses, so a loss is a negative amount after the wage limit. The module follows 26 CFR § 1.199A-1(d)(2)(iii): the losses reduce the QBI of the businesses with income, in proportion, before the wage limit. In Example 9 of the regulation the deduction is $140,000; the sum of separate amounts is $80,000 ($200,000, zero, and 20% of the $600,000 loss).
+
+- [T.D. 9847, 84 Fed. Reg. 2952](https://www.govinfo.gov/content/pkg/FR-2019-02-08/html/2019-01025.htm). "The statute does not address the ordering for how the W-2 wages and UBIA of qualified property limitations should be applied when taxpayers have both positive and negative QBI from different businesses. The final regulations clarify that in such cases the negative QBI should offset positive QBI prior to applying the wage and capital limitations."
+- The same preamble settles the order for a specified service business: its QBI "must be reduced by the applicable percentage before the application of the netting and carryover rules".
+- Against this choice: [JCS-1-18](https://www.govinfo.gov/content/pkg/CPRT-115JPRT33137/html/CPRT-115JPRT33137.htm), the Joint Committee's explanation of the 2017 Act, read the statute the other way before the final regulation (Examples 6 to 8: a loss "is a reduction to the deduction" of 20 percent, after the wage limit). The final regulation came later, and the forms follow it.
+
+### `199A-NEGATIVE-REIT-PTP`: a net loss from publicly traded partnerships
+
+§ 199A(b)(1)(B) adds 20 percent of the aggregate amount, also when it is below zero, and gives it no carryover. The module follows 26 CFR § 1.199A-1(d)(3)(iii): the component is zero, and the loss carries forward.
+
+- [T.D. 9847, 84 Fed. Reg. 2952](https://www.govinfo.gov/content/pkg/FR-2019-02-08/html/2019-01025.htm) prints the rule. Example 4 of 26 CFR § 1.199A-1(d)(4) applies it: a $10,000 partnership loss does not reduce the QBI component, and "F must also carry forward the ($10,000) qualified loss".
+
+### `199A-NET-CAPITAL-GAIN-ELECTION`: gains and dividends elected as investment income
+
+§ 199A(a)(2)(B) takes the net capital gain "as defined in section 1(h)", and § 1(h)(2) and (11)(D)(i) take out the amounts elected on Form 4952 line 4g. The module follows 26 CFR § 1.199A-1(b)(3), which leaves them in. An election of $10,000 changes the income limit by $2,000.
+
+- [T.D. 9847, 84 Fed. Reg. 2952](https://www.govinfo.gov/content/pkg/FR-2019-02-08/html/2019-01025.htm). "This reduction does not change the definition of net capital gain for purposes of section 1(h)." And: "Consequently, capital gains and qualified dividends treated as investment income are net capital gain for purposes of determining the section 199A deduction."
+
+### `199A-B7-NEGATIVE-QBI`: a loss allocable to a cooperative's qualified payments
+
+§ 199A(b)(7) takes the lesser of 9 percent of the QBI and 50 percent of the wages allocable to the payments. When that QBI is a loss, the lesser is below zero and would raise the deduction. The module gives no reduction.
+
+- [T.D. 9947, 86 Fed. Reg. 5544](https://www.govinfo.gov/content/pkg/FR-2021-01-19/html/2021-00667.htm). "Commenters also inquired as to how negative QBI allocable to qualified payments affects the section 199A(b)(7) reduction. The Treasury Department and the IRS considered this comment and determined that there would be no section 199A(b)(7) reduction in such a case." Its example has QBI of negative $10, "resulting in a $0 section 199A(b)(7) reduction".
+
+### `199A-B7-PATRON-FLOOR`: open question, the statute is followed
+
+§ 199A(b)(7) reduces the amount of a patron's business and prints no "not below zero". Line 15 of Form 8995-A says "If zero or less, enter zero", for each business. The two differ when the reduction is more than the amount. That can happen without any netting: a farm has QBI of $20,000, of which $100,000 from the cooperative and a loss of $80,000 from other sales, and $50,000 of wages for the cooperative's crop. Its amount is $4,000 and its reduction $9,000. With another business that gives $20,000, the statute's sum is $15,000 and the form's is $20,000. The engine follows the form.
+
+- For a floor on the sum, not on each business, see the next entry.
+- Searched on 2026-12-21, with nothing on a floor for each business: every example of 26 CFR §§ 1.199A-1 to -7, the preambles of T.D. 9847 and T.D. 9947, the proposed regulations of June 2019, JCS-1-18, JCX-6-18 and the web. A CPA should confirm this one.
+
+### `199A-B1A-SUM-FLOOR`: the sum of the amounts is not below zero
+
+§ 199A(b)(1)(A) adds the amounts of the businesses and prints no floor. A negative sum would reduce the 20 percent of REIT dividends and partnership income. The module stops the sum at zero.
+
+- [JCS-1-18](https://www.govinfo.gov/content/pkg/CPRT-115JPRT33137/html/CPRT-115JPRT33137.htm), note 166, on "the sum of the deductible amounts determined for each qualified trade or business": "This amount cannot be less than zero. A technical correction may be necessary to reflect this intent."
+
+### `199A-SHARE-ROUNDING`: percentages that share out the losses
+
+26 CFR § 1.199A-1(d)(2)(iii)(A) shares the losses "in proportion to the relative amounts of net QBI" and names no rounding. [Example 11 of 26 CFR § 1.199A-1(d)(4)](https://www.law.cornell.edu/cfr/text/26/1.199A-1) rounds the percentages to 57.14 and 42.86, and gets $45,722 and $34,278. The exact shares are $8 away. The module accepts both: exact shares, or percentages rounded to two places or more and then used exactly. The engine uses exact shares.
 
 ## Section 55: the minimum tax
 
@@ -202,6 +255,58 @@ Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-2
 - **Dollars:** none on Schedule A.
 
 ---
+
+## § 408 and § 408A (`IRC_408_ProRataIraBasis`)
+
+One choice departs from the statute's words (`408-LINE10-RATIO-PRECISION`) and has published evidence. The others follow the standard order. They are listed because the texts differ. `sweep408.ts` prints each case where the engine gives another result.
+
+Searched for each: every example of 26 CFR 1.408A-4, 1.408A-5 and 1.408A-6, 26 CFR 1.408-4 and 1.72-4, Pub. 590-A and 590-B, Notices 87-16, 2005-92, 2020-50, 2020-68 and 2024-55, and the 2024, 2025 and draft 2026 instructions for Form 8606.
+
+### `408-LINE10-RATIO-PRECISION`: a rounded decimal, not the exact fraction
+
+§ 72(e)(8)(B) gives the basis part "the same ratio" as basis bears to the balance. Line 10 of Form 8606 rounds the ratio "to at least 3 places". The module takes the number of places from the return, 3 or more, and requires the exact rounding to that number.
+
+- [26 CFR § 1.72-4(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.72-4). The regulation rounds the ratio of § 72 the same way: "79.1 percent (79.06 rounded to the nearest tenth)", which is 0.791, and applies the rounded ratio to the amount received.
+- [Notice 87-16](https://webarchive.library.unt.edu/eot2008/20090508061638/http://www.irs.gov/pub/irs-tege/notice87_16.pdf), part III. Its first example makes $1,714.30 of $5,000 nontaxable. That is 0.34286 × $5,000; the exact fraction gives $1,714.29.
+
+### `408D-PRIOR-15C-BASIS`: this year's line 2 (the engine: line 14, decision `8606-1`)
+
+Line 6 of an earlier Line 15c Worksheet is basis that a repayment put back. The Total Basis Chart adds it to line 2. The line 14 instructions add it to line 14, where it lowers tax from next year only. § 408(d)(2)(C) computes the investment in the contract "as of the close of the calendar year in which the taxable year begins", and by then the money is back in the IRA. Line 22 of the same instructions treats the Roth amount this way: it goes on this year's line.
+
+**What the engine decided:** decision `8606-1` in `engine/src/federal/8606/DECISIONS.md` (2026-11-29) follows the line 14 text, "the rule written for the amount". That decision was made without the statute: its row says "Not in the library: the federal law file is not installed." With $10,000 on line 2, a $1,000 carryover, $20,000 paid out and $80,000 left, the engine makes $2,000 nontaxable this year and the module $2,200. The drafts of the 2026 instructions keep both texts, so no later IRS text settles it.
+
+### `72T2H-REPAYMENT-ORDER`: a repayment to an IRA takes its share of the income (OPEN)
+
+**OPEN: for a tax professional.** The module follows the statute. The engine follows a published IRS worksheet.
+
+A birth or adoption, emergency, domestic abuse or terminal illness distribution can be repaid. § 72(t)(2)(H)(v)(IV) then treats it, "to the extent of the amount of the contribution", as a rollover under § 408(d)(3). Where the money goes decides the rest:
+
+- **To an IRA:** income and basis go back together, in their shares. The basis was never used, so line 14 of this year keeps it.
+- **To an employer plan:** § 408(d)(3)(H) treats that part "as from income on the contract". The income goes first, up to the income in the distribution.
+
+Line 3e of the Line 15c Worksheet takes every repayment off the income first, and line 6 carries the basis in it to the next form. Example 1 of the instructions: $12,500 paid out, $10,000 of it income, $3,000 of a $5,000 birth distribution repaid. Line 15c is $7,000 by the worksheet, $7,000 by the statute with a 401(k), and $7,600 by the statute with an IRA. In the last case $600 of basis stays on line 14.
+
+- For the share: [Notice 87-16](https://webarchive.library.unt.edu/eot2008/20090508061638/http://www.irs.gov/pub/irs-tege/notice87_16.pdf), question D3. May a person keep the basis and roll over only the taxable portion? No: "the amount withdrawn less the amount rolled over is the amount actually distributed. This amount would be used in the pro rata calculation".
+- For the share: [Pub. 590-B](https://www.irs.gov/publications/p590b), Early Distribution Repayments: "If you are repaying less than the full distribution, you must figure the part of the distribution that was taxable when distributed. This will be the amount you lower your income". Its ratio is another one: basis over the value at the end of the year, without the distributions.
+- Against it: [Notice 2020-50](https://www.irs.gov/pub/irs-drop/n-20-50.pdf) and [Notice 2005-92](https://www.irs.gov/pub/irs-drop/n-05-92.pdf), section 4.D of each. A recontribution of a coronavirus or a Katrina distribution reduces the amount in gross income by "the amount of the recontribution". No example in them has basis.
+
+The engine's facts do not say where a repayment went. The sweep takes an IRA, because the engine takes the repayment off the year-end value of the IRAs.
+
+### `408D9E-HSA-BASIS`: a transfer to a health savings account can use basis
+
+The line 7 instructions leave out the whole transfer. § 408(d)(9)(E) counts it as income only as far as all the IRAs hold income; the rest is basis. A $5,000 IRA with $3,000 of basis and a $4,300 transfer: $2,000 is income and not taxed, $2,300 of basis leaves, and $700 is left. By the instructions $3,000 of basis would stay for an IRA of $700. The engine leaves the whole transfer out.
+
+### `408D2C-WORKSHEET-1-1`: only the nondeductible part counts
+
+[Pub. 590-B](https://www.irs.gov/publications/p590b), Worksheet 1-1, counts every contribution for the year as basis when part of it may not be deductible. Its example (Rose) makes $460 of a $5,000 conversion nontaxable. By § 408(d)(2)(C), with her $800 of nondeductible contributions, it is $160. The engine reports a gap for this case.
+
+### `408O2-LINE1-LIMIT`: nothing above the yearly limit is basis
+
+The line 1 instructions subtract the deduction from the contributions. § 408(o)(2)(A) and (B) cap the result at what § 219 allows without its phase-out, less the deduction. [Notice 87-16](https://webarchive.library.unt.edu/eot2008/20090508061638/http://www.irs.gov/pub/irs-tege/notice87_16.pdf), part II, and Pub. 590-A ("the difference between your total permitted contributions and your IRA deduction") say the same.
+
+### `408O4-LINE14-FLOOR` and `408D2-REG-ZERO-BASIS`
+
+The statute is followed in both. The reasons are in the records of `IRC_408_ProRataIraBasis.dfy`.
 
 ## Sections 72(t), 4973 and 4974: retirement account penalties
 
