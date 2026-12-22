@@ -283,3 +283,66 @@ Module `CA_RTC_17072_ScheduleCA_Conformity`. Sections 1 to 3 above do not cover 
 - **CA17144_5-INSOLVENT-HOMEOWNER (closed):** California ended § 108(a)(1)(E) only. The insolvency exclusion of § 108(a)(1)(B) still applies to a home loan. The Franchise Tax Board says so for discharges of 2014 and later. Its page [Mortgage forgiveness debt relief](https://www.ftb.ca.gov/file/personal/income-types/mortgage-forgiveness-debt-relief.html) lists the conditions that keep the canceled debt out of income, and one is: "The taxpayer was insolvent when the discharge occurred." The site refuses automated reading, so the quote here comes from a search extract of the page and from the review that found it. The instructions for line 8c do not mention insolvency.
 - **CA17140_3-529-EARNINGS:** § 17140.3(d)(2)(C) and (f)(2) make the distribution income "in the manner as provided under Section 72", so only the earnings are income. FTB Pub. 1005 (2025) agrees: "the earnings portion of a non-qualified distribution from an IRC Section 529 account is includable in California taxable income". The instructions for line 8z add the whole amount.
 - **CA17140_5-STUDENT-LOAN-ZERO:** § 17140.5(d)(2) takes the military pay of a servicemember not domiciled in California off each limit based on adjusted gross income. The worksheet stops when the federal deduction is zero, also when only the military pay made it zero.
+
+---
+
+## 7. §§ 17551, 18031, 18031.5 and 18032: installment sales and like-kind exchanges
+
+Module `CA_RTC_18031_InstallmentLikeKind`. R&TC § 17551(a) adopts IRC § 453, and § 17024.5(d) adopts its regulations. Read for all: IRC §§ 453, 453A and 1239, the full text of [26 CFR § 15a.453-1](https://www.ecfr.gov/current/title-26/section-15a.453-1), 26 CFR § 1.453-9, IRS Pub. 537, the 2025 forms FTB 3805E and FTB 3840 with their instructions, and FTB Pub. 1100. Three conflicts depart from the standard order: the first two and `CA18032-PERSONAL-PROPERTY`.
+
+### CA3805E-GPR-ROUNDING
+
+- **Followed:** line 24 multiplies the payments by line 19, as the return prints it, with 4 or more places. **Not followed:** the exact proportion of IRC § 453(c), which names no rounding.
+- **Evidence:** [26 CFR § 15a.453-1(b)(5)](https://www.ecfr.gov/current/title-26/section-15a.453-1), example 4: "the gross profit ratio is 75.21547%. Accordingly, of the $500,000 cash down payment received by E in 1981, $376,077 (75.21547% of $500,000) is gain". So the regulation multiplies by a rounded ratio, of 7 places. IRS [Pub. 537](https://www.irs.gov/publications/p537), "Selling Price Reduced", also takes a rounded percentage of a payment, 46.67%.
+- **Dollars:** the engine always prints 4 places. In the regulation's example that gives $376,100, which is $23 more than the regulation. The FTB instructions allow both: "a decimal rounded to at least 4 digits".
+
+### CA3805E-DEBT-OVER-BASIS-RECAPTURE
+
+- **Followed:** the debt that the buyer takes over is compared with the basis, the selling expenses and the recapture income. **Not followed:** § 15a.453-1(b)(2)(iii) and (b)(3)(i), read alone: the basis and the selling expenses.
+- **Evidence:** IRS [Pub. 537](https://www.irs.gov/publications/p537), "Depreciation Recapture Income": "The recapture income reported in the year of sale is included in your installment sale basis in determining your gross profit". Its contract price adds the debts that "exceed your adjusted basis for installment sale purposes". The regulation is from 1981, and Congress added § 453(i) in 1984. No committee report on this point was found.
+- **Dollars:** price $200,000, basis $40,000, debt $100,000 and recapture $30,000. The debt is $60,000 above the basis. As followed, the year of sale has $30,000 of recapture and $30,000 of gain, which is the $60,000. With the regulation read alone it has $78,750. The gain of all years is $160,000 both ways.
+
+### CA3805E-MARKETABLE-RESALE-WINDOW
+
+- **Followed:** IRC § 453(e)(2)(A), which keeps the resale rule for marketable securities with no time limit. **Not followed:** line 3 of the form, "the year of sale and 2 years after". Line 29a agrees with the statute, and so does the engine.
+
+### CA3805E-LINE25-36-CAP
+
+- **Followed:** each line has its own limit, as the form's words "the part of line 24" say and as the federal instructions for line 25 say. **Not followed:** one limit for the two lines. The ordinary income of the year is the same.
+
+### CA18031_5-EXCHANGE-ACROSS-2025
+
+- **Followed:** § 18031.5(b)(1), "the taxable year in which the exchange begins", with (b)(2), which ends the income test "for taxable years beginning on or after January 1, 2025". An exchange of personal property that begins in December 2024 is tested, and its gain can be put off. It begins with the first transfer, also when the new property came first.
+- **Not followed:** the 2025 instructions for form FTB 3840 and the Board's [page on exchanges](https://www.ftb.ca.gov/file/personal/reporting-like-kind-exchanges.html): "completed before January 1, 2025".
+- **Searched for an explanation:** the Board's [analysis of SB 711](https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/SB711-FINAL.pdf), provision 2. It says that the bill adds "a sunset date" and repeats "the taxable year in which the exchange begins". It does not discuss an exchange across the year.
+
+### CA18032-PERSONAL-PROPERTY (open for a tax professional)
+
+- **Followed:** the Board's rule that a person who exchanged only personal property need not file. **Not followed:** § 18032(a), "the exchange of property in this state", as a duty.
+- **Evidence:** [FTB Pub. 1100](https://www.ftb.ca.gov/forms/2025/2025-1100-publication.pdf), page 6: "Taxpayers who exchange only personal property assets are not required to file form FTB 3840." The [2019](https://www.ftb.ca.gov/forms/2019/2019-3840-instructions.html) and [2024](https://www.ftb.ca.gov/forms/2024/2024-3840-instructions.html) instructions say the same. § 18032(a) lets the Board set the "form and manner", and (c) speaks of its rules under this section. None of the sources gives a reason.
+- While the question is open, the module accepts a return with the form and a return without it. No tax depends on the form.
+
+### CA18032-FINAL-FORM
+
+- **Followed:** § 18032(a), which asks for the return for each year "in which the gain or loss from that exchange has not been recognized". **Not followed:** the instructions for Question B, which ask for one more form, the Final form, in the year of recognition. The module accepts a return with it and one without it. The engine files it.
+
+### CA18032-NOTHING-PUT-OFF
+
+- **Followed:** § 18032(a), which asks for the return when gain or loss "is not recognized". **Not followed:** "All taxpayers who conduct an IRC Section 1031 exchange". The module accepts a form that shows nothing put off. The engine files one.
+
+### CA3840-LINE15-EXCLUDED-GAIN
+
+- **Followed:** IRC § 121(a) with § 1031(b): the excluded gain is not income, so only the rest can be recognized. [Rev. Proc. 2005-14](https://www.irs.gov/pub/irs-drop/rp-05-14.pdf), section 4.02(1). California adopts both sections, and R&TC § 17152 changes nothing here. The federal module chooses the same (`1031-HOME-EXCLUSION-GAIN-LEFT`).
+- **Not followed:** the Form 8824 instructions, "Property Used as Home", step 2, whose amount line 15 copies: the money less the exclusion, up to the whole gain. The engine follows them.
+- **Dollars:** $100,000 of gain, $150,000 of cash and $60,000 excluded: $40,000 is left, and the engine recognizes $90,000. Form 8824 line 20 has the same amount, so this one changes the tax of 2025.
+
+### CA3840-LINE8-EXCLUDED-GAIN
+
+- **Followed:** § 18032(a), gain not recognized "because of Section 1031 of the Internal Revenue Code". [Rev. Proc. 2005-14](https://www.irs.gov/pub/irs-drop/rp-05-14.pdf), section 4.02: "Section 121 must be applied to gain realized before applying § 1031", and money counts "only to the extent the boot exceeds the gain excluded".
+- **Not followed:** line 8 as "the amount from Side 1, line 19". Line 19 copies Form 8824 line 24, which still holds the excluded gain. The engine follows the instructions.
+- **Dollars:** a former home with $260,000 of gain, $230,000 of it excluded, and $10,000 of cash: $30,000 is put off, and the engine prints $260,000. It is an information line, so no tax of 2025 changes. A nonresident who later sells the property received would look at it. With a higher California basis the exclusion can be more than the California gain. It then takes only that gain, so nothing is put off: basis $200,000 and $230,000 for California, value $460,000, $250,000 excluded, line 8 is $0, and the engine prints $230,000.
+
+### One text, two readings
+
+- **CA3840-LINE3-CONSIDERATION:** line 3 is the price of the property given up. What the taxpayer added (cash, a debt, other property) bought the rest of what was received, so it comes off. In a sale through an intermediary that is the price on the closing statement. The engine does the same.
+- **CA3840-SAME-YEAR-FINAL:** an exchange whose gain is also recognized in 2025 is a Final form. The engine does the same.
