@@ -155,6 +155,8 @@ type HeldFund = PficFundFactValue & {
   purgedOn?: string;
   stoppedBeingPfic?: boolean;
   deemedDividend2025?: number;
+  /* January 1 when it is not stated. */
+  deemedDividendOn?: string;
 };
 
 /* The first day of the company's year that starts in `year`. */
@@ -221,7 +223,7 @@ function purgeOf(fund: HeldFund): unknown {
   if (fund.deemedDividend2025 !== undefined)
     return pfic.Purge.create_DeemedDividend(
       pfic.PurgeKind.create_BecomesQef(),
-      big(firstOfMonth(TAX_YEAR, 0)),
+      big(dayOf(fund.deemedDividendOn ?? "2025-01-01")),
       cents(fund.deemedDividend2025),
     );
   if (!isDeemedSale(fund) || fund.disposition === undefined) return pfic.Purge.create_NoPurge();
@@ -712,6 +714,23 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
       "Schedule 2 line 17p": [1_179, 1_432],
     },
   },
+  "case distributions before and after the deemed sale of a fiscal company": {
+    why: "§ 1291(b)(2)(A)(i) and (d)(1): the same rule for a purge in the middle of the year. The distribution of September 30 is outside section 1291, so the total of the year is $10,000 and not $20,000. The engine puts both in Part V (8621/partV.ts partVOf)",
+    lines: {
+      "8621 line 5a": [5_000, 15_000],
+      "8621 line 15a": [10_000, 20_000],
+      "8621 line 15e(1)": [5_000, 15_000],
+      "8621 line 15e(2)": [5_000, 15_000],
+      "8621 line 16b": [379, 2_065],
+      "8621 line 16c": [1_710, 4_786],
+      "8621 line 16e": [1_710, 4_786],
+      "8621 line 16f": [273, 763],
+      "Schedule 1 line 8z": [379, 2_065],
+      "1040 line 3b": [15_000, 5_000],
+      "1040 line 16 1291TAX": [1_710, 4_786],
+      "Schedule 2 line 17p": [273, 763],
+    },
+  },
   "case foreign tax that is not creditable": {
     why: "§ 1291(g)(2)(A): only a tax that is creditable under section 901 reduces the increase in tax. The facts say that the $1,500 withheld is not. The engine takes it off Form 1116 and still credits it on line 16d (8621/line15.ts reads the fund's fact alone)",
     lines: {
@@ -987,6 +1006,21 @@ const PURGED_IN_2023: Partial<PficFundFactValue> = {
   disposition: SALE,
 };
 
+/*
+ * The company's year starts on July 1. The holder makes it a QEF from July 1, 2025, with a deemed sale on that day.
+ * Over the three years before, $4,000 a year: a limit of $5,000.
+ */
+const PURGED_IN_JULY: Partial<PficFundFactValue> = {
+  ...{ fundTaxYearBegin: "2025-07-01", fundTaxYearEnd: "2026-06-30" },
+  ...{ regime: "qef", qefFirstYear: 2025, elections: { qef: true, deemedSale: true } },
+  qef: { ordinaryEarnings: 0, netCapitalGain: 0 },
+  disposition: { date: "2025-07-01", amountRealized: 50_000, adjustedBasis: 50_000 },
+  section1291: {
+    distributions: [paidOut("2025-03-31", 10_000), paidOut("2025-09-30", 10_000)],
+    precedingDistributions: 12_000,
+  },
+};
+
 /* Each takes the place of all the funds of a scenario: leane, a single person, or sheriam for a "joint" case. */
 const MADE_CASES: Record<string, Partial<PficFundFactValue>> = {
   "late QEF election, sold": {
@@ -1090,6 +1124,14 @@ const MADE_CASES: Record<string, Partial<PficFundFactValue>> = {
     valueAtYearEnd: 25_000,
     section1291: { distributions: [paidOut("2025-06-30", 1_000)], precedingDistributions: 3_000 },
   },
+  "bought on the last day of the year": { acquiredDate: "2025-12-31" },
+  "bought on the last day of the year, small": {
+    ...{ acquiredDate: "2025-12-31", valueAtYearEnd: 25_000 },
+  },
+  "bought and marked on the last day of the year": {
+    ...{ acquiredDate: "2025-12-31", regime: "mark_to_market", elections: { markToMarket: true } },
+    markToMarket: { adjustedBasisAtYearEnd: 49_000 },
+  },
   "holding of one dollar more": {
     valueAtYearEnd: 25_001,
     section1291: { distributions: [paidOut("2025-06-30", 1_000)], precedingDistributions: 3_000 },
@@ -1109,6 +1151,7 @@ const MADE_CASES: Record<string, Partial<PficFundFactValue>> = {
     disposition: { ...SALE, date: "2025-01-01" },
     section1291: { distributions: [paidOut("2025-06-30", 5_000)], precedingDistributions: 0 },
   },
+  "distributions before and after the deemed sale of a fiscal company": PURGED_IN_JULY,
   "foreign tax that is not creditable": {
     acquiredDate: "2021-03-15",
     section1291: {
@@ -1353,6 +1396,36 @@ function purgingExample(): void {
   expectAmount("The $100 after the purge", purged.lines.dtor_dividends, 100);
 }
 
+/*
+ * §§ 1291(b)(2)(A)(i) and (d)(1): the distribution of September 30 is outside section 1291, so it is not in the total
+ * of the year either. The excess of the one of March 31 is $10,000 less $5,000, not half of $20,000 less $5,000.
+ */
+function midYearPurge(): void {
+  const { form, lines } = expectedForm(PURGED_IN_JULY);
+  expectAmount("mid-year purge, line 15a", form.dtor_line15.dtor_line15a, 10_000);
+  expectAmount("mid-year purge, line 15e(2)", form.dtor_line15.dtor_line15e2, 5_000);
+  expectAmount("mid-year purge, dividends", lines.dtor_dividends, 15_000);
+  const alone = expectedForm({
+    ...PURGED_IN_JULY,
+    section1291: {
+      distributions: [paidOut("2025-03-31", 10_000)],
+      precedingDistributions: 12_000,
+    },
+  }).form;
+  const same = alone.dtor_line16.dtor_line16c.eq(form.dtor_line16.dtor_line16c);
+  tracker.recordNeg(same, "the tax on the first distribution changes with the one after the purge");
+}
+
+/*
+ * Bought and sold on one day. No day is in the holding period, so all of the gain is income of 2025. The engine
+ * reports a gap ("dated before the holding period starts").
+ */
+function sameDaySale(): void {
+  const { form, lines } = expectedForm({ ...SOLD_OUT, acquiredDate: SALE.date, disposition: SALE });
+  expectAmount("sold on the day of the purchase", lines.dtor_otherIncome, 20_000);
+  expectAmount("the same, no earlier year", form.dtor_line16.dtor_line16c, 0);
+}
+
 /* The method of the interest, by the examples of the regulations and the published factors. */
 function interestExamples(): void {
   // 26 CFR § 301.6622-1(c)(2): $1,424.66 at 16 percent from December 31, 1982 to March 1, 1983 is $1,462.62.
@@ -1409,6 +1482,12 @@ function deemedDividendExample(): void {
   expectAmount("deemed dividend, line 15e(2)", form.dtor_line15.dtor_line15e2, 10_000);
   expectAmount("deemed dividend, nothing in 2025", form.dtor_line16.dtor_line16b, 0);
   expectAmount("deemed dividend, 37 percent", form.dtor_line16.dtor_line16c, 3_700);
+  const both = expectedForm({
+    ...PURGED_IN_JULY,
+    ...{ elections: { qef: true }, deemedDividend2025: 10_000, deemedDividendOn: "2025-07-01" },
+  }).form;
+  expectAmount("deemed dividend and a distribution", both.dtor_line15.dtor_line15e2, 15_000);
+  expectAmount("the same on line 5a", both.dtor_line5a, 15_000);
 }
 
 /*
@@ -1477,6 +1556,8 @@ async function main(): Promise<void> {
   changeFacts();
   markToMarketExamples();
   purgingExample();
+  midYearPurge();
+  sameDaySale();
   interestExamples();
   proposedExample();
   deemedDividendExample();

@@ -872,6 +872,8 @@ Two earlier records are gone. They were not conflicts:
 
 The earlier `8621-1291B2-AVG-DIVISOR` is part of `1291B3C-SHORT-YEAR` now: line 15c prints "3.0", and its instructions divide by the number of years when there are fewer. `8621-WHOLE-DOLLAR-LINES` replaces `8621-1291B2-125PCT-ROUNDING`, and its choice is the other one, as in `36B-B2-WHOLE-DOLLARS`.
 
+**Not a conflict: distributions after a purging election in the same year.** § 1291(b)(2)(A)(i) counts "the amount of the distributions in respect of the stock received by the taxpayer during the taxable year". Section 1291(d)(1) says that "this section shall not apply with respect to any distribution" of a company that was a QEF in each PFIC year, and the purge starts the holding period again ([26 CFR § 1.1291-10(g)](https://www.law.cornell.edu/cfr/text/26/1.1291-10)). So a distribution after the purge is not in the total. Example: a limit of $5,000, $10,000 received on March 31, a deemed sale on July 1, and $10,000 received on September 30, 2025. The excess is $5,000. The engine counts both distributions, with an excess of $15,000.
+
 ### `1291B3C-SHORT-YEAR`: distributions of a part year
 
 - **The texts:** § 1291(b)(3) opens with "Under regulations prescribed by the Secretary". Its subparagraph (C) says that "if the taxpayer does not hold the stock during the entire taxable year, distributions received during such year shall be annualized".

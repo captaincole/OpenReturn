@@ -544,8 +544,14 @@ module IRC_1291_1296_PFIC {
   // Section 1291(b): the excess distribution
   // ---------------------------------------------------------------------------
 
-  function TotalDistributions(fund: Fund): Fine {
-    SumSeq(seq(|fund.distributions|, i requires 0 <= i < |fund.distributions| => fund.distributions[i].amount)) * FINE_CENT
+  // § 1291(b)(2)(A)(i): "the amount of the distributions in respect of the stock received by the taxpayer during the
+  // taxable year". Paragraph (d)(1) says that section 1291 "shall not apply with respect to any distribution" of a
+  // QEF from the first PFIC year, so a distribution after a purging election is not one of them. Line 15a asks for
+  // the distributions "from the section 1291 fund", which the company is no more (26 CFR § 1.1291-1(b)(2)(v)).
+  function Clause_1291_b_2_A_i_Distributions(f: Facts, fund: Fund): Fine {
+    SumSeq(seq(|fund.distributions|, i requires 0 <= i < |fund.distributions| =>
+      var paid := fund.distributions[i];
+      if Clause_1291_d_1_Applies(f, fund, paid.day) then paid.amount else 0)) * FINE_CENT
   }
 
   // § 1291(b)(2)(B): no excess "for the taxable year in which the taxpayer's holding period in such stock begins".
@@ -593,14 +599,14 @@ module IRC_1291_1296_PFIC {
   // § 1291(b)(2): "the total excess distribution", in the currency of the distributions (§ 1291(b)(3)(E)). Line 15e(1).
   function Clause_1291_b_2_TotalExcess(f: Facts, fund: Fund): Fine {
     if Clause_1291_b_2_B_FirstYear(f, fund) then 0
-    else Pos(Clause_6102_Line(TotalDistributions(fund)) - Clause_6102_Line(Clause_1291_b_2_A_Limit(f, fund)))
+    else Pos(Clause_6102_Line(Clause_1291_b_2_A_i_Distributions(f, fund)) - Clause_6102_Line(Clause_1291_b_2_A_Limit(f, fund)))
   }
 
   // § 1291(b)(1): one distribution's "ratable portion of the total excess distribution". 0 when section 1291 does not
   // tax the distribution.
   function Clause_1291_b_1_Excess(f: Facts, fund: Fund, paid: Distribution): Fine {
     if !Clause_1291_d_1_Applies(f, fund, paid.day) then 0
-    else Share(Clause_1291_b_2_TotalExcess(f, fund), paid.amount * FINE_CENT, TotalDistributions(fund))
+    else Share(Clause_1291_b_2_TotalExcess(f, fund), paid.amount * FINE_CENT, Clause_1291_b_2_A_i_Distributions(f, fund))
   }
 
   // § 301(c)(1): what is not an excess distribution is taxed "according to the general rules", a dividend up to the
@@ -886,11 +892,12 @@ module IRC_1291_1296_PFIC {
     var taxed := exists i :: 0 <= i < |fund.distributions| && Clause_1291_d_1_Applies(f, fund, fund.distributions[i].day);
     if fund.purge.DeemedDividend? && !taxed then ElectedDividend(Dollar(fund.purge.amount * FINE_CENT))
     else if !taxed then NoDistributions
-    else if Clause_1291_b_2_B_FirstYear(f, fund) then FirstYear(Dollar(TotalDistributions(fund)))
+    else if Clause_1291_b_2_B_FirstYear(f, fund) then FirstYear(Dollar(Clause_1291_b_2_A_i_Distributions(f, fund)))
     else
-      LaterYear(Dollar(TotalDistributions(fund)), Dollar(fund.precedingDistributions * FINE_CENT),
+      LaterYear(Dollar(Clause_1291_b_2_A_i_Distributions(f, fund)), Dollar(fund.precedingDistributions * FINE_CENT),
         Dollar(Clause_1291_b_2_A_Average(f, fund)), Dollar(Clause_1291_b_2_A_Limit(f, fund)),
-        Dollar(Clause_1291_b_2_TotalExcess(f, fund)), Dollar(AmountOf(DistributionEvents(f, fund, 0))))
+        Dollar(Clause_1291_b_2_TotalExcess(f, fund)),
+        Dollar(AmountOf(DistributionEvents(f, fund, 0)) + (if fund.purge.DeemedDividend? then fund.purge.amount * FINE_CENT else 0)))
   }
 
   // Line 15f: each gain and each loss. The year-end value of a first year of § 1296 gives only a gain.
@@ -1229,8 +1236,14 @@ module IRC_1291_1296_PFIC {
     YearStart(f.calendar, TAX_YEAR) <= day <= LastDayOf(f.calendar, TAX_YEAR)
   }
 
+  // The holding period starts the day after the purchase, but the holder owns the stock on the day of the purchase
+  // too: 26 CFR § 1.1298-1(c)(2)(i) asks for the value "on the last day" of the year, also of stock bought that day.
+  predicate OwnedOn(f: Facts, fund: Fund, day: Day) {
+    InThisYear(f, day) && Clause_1291_a_3_HoldingStart(f, fund) <= day + 1
+  }
+
   predicate ValidSale(f: Facts, fund: Fund, sale: Sale) {
-    && InThisYear(f, sale.day) && Clause_1291_a_3_HoldingStart(f, fund) <= sale.day
+    && OwnedOn(f, fund, sale.day)
     && sale.realized >= 0 && sale.basis >= 0 && sale.unreversed >= 0 && IsRate(sale.rate)
   }
 
@@ -1242,7 +1255,7 @@ module IRC_1291_1296_PFIC {
   }
 
   predicate ValidFund(f: Facts, fund: Fund) {
-    && fund.acquired < LastDayOf(f.calendar, TAX_YEAR)
+    && fund.acquired <= LastDayOf(f.calendar, TAX_YEAR)
     && (fund.periodStart.AfterEarlierPurge? ==> fund.periodStart.day <= YearStart(f.calendar, TAX_YEAR))
     && (fund.lastYearMarked == 0 || FIRST_PFIC_YEAR <= fund.lastYearMarked < TAX_YEAR)
     && (fund.pficThisYear || !fund.election.NoElection? ==> fund.pfic.PficFrom?)
@@ -1258,7 +1271,7 @@ module IRC_1291_1296_PFIC {
     && fund.qefAmounts.includedEarlier >= 0 && fund.qefAmounts.returnOfBasis >= 0 && fund.qefAmounts.onSharesSold >= 0
     && (forall i :: 0 <= i < |fund.distributions| ==>
           var paid := fund.distributions[i];
-          && InThisYear(f, paid.day) && Clause_1291_a_3_HoldingStart(f, fund) <= paid.day
+          && OwnedOn(f, fund, paid.day)
           && paid.amount > 0 && 0 <= paid.returnOfBasis <= paid.amount && 0 <= paid.foreignTax <= paid.amount && IsRate(paid.rate))
     && fund.precedingDistributions >= 0
     && (forall i :: 0 <= i < |fund.extensions| ==>
@@ -1336,7 +1349,7 @@ module IRC_1291_1296_PFIC {
     requires Clause_1291_b_2_B_FirstYear(f, fund)
     ensures Clause_1291_b_1_Excess(f, fund, paid) == 0
   {
-    var total := TotalDistributions(fund);
+    var total := Clause_1291_b_2_A_i_Distributions(f, fund);
     if total > 0 {
       ZeroShare(paid.amount * FINE_CENT, total);
     }
@@ -1446,6 +1459,7 @@ module IRC_1291_1296_PFIC {
       ClauseCitation("Clause_1296_a_Applies", [IrsSourceIds.USC_s1296__a, IrsSourceIds.USC_s1296__k, IrsSourceIds.CFR_s1_1296_1__h_2]),
       ClauseCitation("Clause_1295_a_IsQef", [IrsSourceIds.USC_s1295__a, IrsSourceIds.CFR_s1_1295_1__c_2_ii, IrsSourceIds.CORPUS_irs_8621_inst_2025__part_iii__b01]),
       ClauseCitation("Clause_6102_Line", [IrsSourceIds.USC_s6102__a, IrsSourceIds.CFR_s301_6102_1__a, IrsSourceIds.CORPUS_irs_8621_inst_2025__rounding_off_to_whole_dollars__b01]),
+      ClauseCitation("Clause_1291_b_2_A_i_Distributions", [IrsSourceIds.USC_s1291__b_2, IrsSourceIds.USC_s1291__d_1, IrsSourceIds.CFR_s1_1291_1__b_2, IrsSourceIds.CORPUS_irs_8621_face_2025__face_part_v__b01]),
       ClauseCitation("Clause_1291_b_2_B_FirstYear", [IrsSourceIds.USC_s1291__b_2, IrsSourceIds.CORPUS_irs_8621_inst_2025__line_15a__b01]),
       ClauseCitation("Clause_1291_b_2_A_Average", [IrsSourceIds.USC_s1291__b_2, IrsSourceIds.CORPUS_irs_8621_inst_2025__line_15c__b01]),
       ClauseCitation("Clause_1291_b_3_C_LimitForPartYear", [IrsSourceIds.USC_s1291__b_3, IrsSourceIds.USC_s1291__b_3_C]),
