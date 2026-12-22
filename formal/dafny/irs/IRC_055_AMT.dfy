@@ -328,8 +328,8 @@ module IRC_055_AMT {
     gainFromInvestmentProperty: Dollars,    // Form 4952 line 4e. Nothing checks it.
 
     // The regular tax, for § 55(c).
-    // Form 1040 line 16, without § 1301 averaging. IRC_001j_RateSchedule and IRC_001h_CapitalGains
-    // check it where the Tax Table does not apply and no gain is taxed at 25 or 28 percent.
+    // Form 1040 line 16, without § 1301 averaging. IRC_001j_RateSchedule and IRC_001h_CapitalGains check the
+    // tax on taxable income in it, and not the taxes of Forms 8814, 4972, 8621 and 8978 and § 962 that it adds.
     taxOnTaxableIncome: Dollars,
     lumpSumTax: Dollars,            // The Form 4972 tax in line 16. Nothing checks it.
     additionsToTax: Dollars,        // Schedule 2 line 1z. IRC_036B_PremiumTaxCredit checks only its line 1a

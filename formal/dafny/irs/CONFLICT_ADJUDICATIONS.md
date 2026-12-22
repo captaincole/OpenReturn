@@ -6,6 +6,37 @@
 |---|---|---|---|
 | **`911-TRADE-BUSINESS-NET-PROFIT-BASIS`** | `IRC_911_ForeignEarnedIncome` | `AfterHalfSeTax` (30% cap applied after deducting 1/2 SE tax) | [26 U.S.C. § 911(d)(2)(B)](https://www.law.cornell.edu/uscode/text/26/911); [26 U.S.C. § 164(f)(2)](https://www.law.cornell.edu/uscode/text/26/164); [26 C.F.R. § 1.911-3(b)(2)](https://www.law.cornell.edu/cfr/text/26/1.911-3); [Form 2555 Inst. L20](https://www.irs.gov/instructions/i2555); [Pub. 54](https://www.irs.gov/publications/p54) |
 
+## Sections 1(j), 3 and 1(h): the tax on taxable income
+
+Modules `IRC_001j_RateSchedule.dfy` (the rates and the Tax Table) and `IRC_001h_CapitalGains.dfy` (gains and dividends). Two conflicts, and both choices follow the order statute, regulation, form. One is open.
+
+### How the Tax Table is figured (not a conflict)
+
+- **The law:** § 3(a)(1), "the amounts of the tax shall be computed on the basis of the rates prescribed by section 1", in tables "in such form as he determines appropriate". No official text of 2025 was found that says how one amount stands for a row of $50. Searched: the Form 1040 instructions, Pub. 17 and Pub. 505 of 2025, 26 CFR § 1.3-1 (which speaks of the tables before 1971), and the web.
+- **The rule in the module:** the tax at the rates of § 1 on the middle of the row, to the nearest dollar.
+- **Its source:** the IRS on the table of 1985, in the [Statistics of Income Bulletin](https://www.irs.gov/pub/irs-soi/85inintxr.pdf): "The amount of tax shown in the Tax Table was equal to the tax on the midpoint of the income bracket (generally each bracket was $50 wide), as calculated from the appropriate tax rate schedule, rounded to the nearest whole dollar."
+- **The test:** `sweep001.ts` reads all 2,062 rows of the 2025 table from the instructions. The rule gives each of the four printed amounts of every row.
+- **Dollars:** single, $85,200. The table: $13,664. The rates alone: $13,658.
+
+### `1H-ROUND-ONCE`: line 16 has two lawful amounts
+
+- **The better reading:** the tax at each rate keeps its cents, and Form 1040 line 16 is rounded once. [26 U.S.C. § 6102(c)](https://www.law.cornell.edu/uscode/text/26/6102): the whole-dollar rule "shall not be applicable to items which must be taken into account in making the computations necessary to determine the amount required to be shown on a form, but shall be applicable only to such final amount". [26 CFR § 301.6102-1(c)](https://www.law.cornell.edu/cfr/text/26/301.6102-1) says the same. The two tax worksheets are kept "for your records" and are no form of the return. The instructions also say "include cents when adding the amounts and round off only the total".
+- **Also lawful:** each worksheet line in whole dollars, as the engine does. 26 CFR § 301.6102-1(a) leaves "the extent to which" amounts are rounded to the instructions, and they say that who rounds "must round all amounts". The IRS filled in this worksheet that way: in [Pub. 929 for 2004](https://www.irs.gov/pub/irs-prior/p929--2004.pdf), line 9 is 5% of $750, and prints 38; in [Pub. 929 for 2006](https://www.irs.gov/pub/irs-prior/p929--2006.pdf), 5% of $687 prints 34. In those examples both methods give the same total, so they show the practice and do not decide a dollar.
+- **The check accepts these two amounts and no other.** There is no tolerance. When they are $2 apart, the dollar between them is a violation.
+- **How far apart:** $1 or $2, and never more, which a lemma proves. It takes two or more parts with cents: $100,000 or more of ordinary income with gain, or gain at two rates on any income.
+- **Dollars:** three scenarios differ, by $1. A joint return with $112,762 of ordinary income and $9,350 of gain: $14,635.64 and $1,402.50 are $16,038.14, so $16,038. Line by line: $14,636 and $1,403, $16,039.
+- **Section 911(f):** both Foreign Earned Income Tax Worksheets are worksheets too, so `IRC_911_ForeignEarnedIncome` takes the same two amounts for each. Regular tax, single, $90,001 of taxable income and $126,001 excluded: $23,096 and $23,097. Minimum tax, $50,001 above the exemption and $100,005 excluded: $13,000 and $13,001.
+- **Form 6251, Part III, is not the same case.** Its lines print on a form of the return, so each is in whole dollars (§ 6102(a)), in `IRC_055_AMT` and also when section 911(f) uses that part.
+
+### `1J5-SEPARATE-15-PERCENT`: where the 15 percent rate ends on a separate return (OPEN)
+
+- **The text:** § 1(j)(5)(B)(ii)(I), "in the case of a joint return or surviving spouse, $479,000 (½ such amount in the case of a married individual filing a separate return)". Paragraph (C) raises "each of the dollar amounts in clauses (i) and (ii)" and rounds the increase down to a multiple of $50.
+- **Followed:** half of $479,000, raised by itself: $300,000. [Rev. Proc. 2024-40, section 2.03](https://www.irs.gov/pub/irs-drop/rp-24-40.pdf), and the worksheets.
+- **Not followed:** half of the raised joint amount: $600,050 / 2 = $300,025.
+- **For the choice:** for the zero rate the statute says "½ of the amount in effect for the taxable year under subclause (I)", and here only "½ such amount". The Secretary has printed the half raised by itself wherever the two differ since 2023: $276,900 beside $553,850 ([Rev. Proc. 2022-38](https://www.irs.gov/pub/irs-drop/rp-22-38.pdf)) and $291,850 beside $583,750 ([Rev. Proc. 2023-34](https://www.irs.gov/pub/irs-drop/rp-23-34.pdf)). One cost-of-living adjustment gives $300,000 and all other amounts of 2025, which a lemma proves.
+- **Against it:** for 2019 the Secretary printed the statute's words with the raised amount: "$488,850 in the case of a joint return or surviving spouse (½ such amount in the case of a married individual filing a separate return)" ([Rev. Proc. 2018-57, section 3.03](https://www.irs.gov/pub/irs-drop/rp-18-57.pdf)). No source found explains the change.
+- **OPEN.** The tax differs by $1.25 at most, 5 percent of $25. After rounding, line 16 differs by $1 or $2: a separate return with $250,601 of ordinary income and $60,000 of gain has $66,788 or $66,786.
+
 ## Section 24: the child tax credit
 
 Module `IRC_024_ChildTaxCredit.dfy`. The library holds § 24 as [Pub. L. 119-21 § 70104](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) amended it, for "taxable years beginning after December 31, 2024" (§ 70104(f)). For 2018 to 2024 the same law had $2,000 where it now has $2,200, and asked the filer for no social security number. So the module has the amounts of 2025 only, and reports a violation on a return for another year.
