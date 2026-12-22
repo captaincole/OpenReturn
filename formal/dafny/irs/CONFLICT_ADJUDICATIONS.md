@@ -6,6 +6,81 @@
 |---|---|---|---|
 | **`911-TRADE-BUSINESS-NET-PROFIT-BASIS`** | `IRC_911_ForeignEarnedIncome` | `AfterHalfSeTax` (30% cap applied after deducting 1/2 SE tax) | [26 U.S.C. § 911(d)(2)(B)](https://www.law.cornell.edu/uscode/text/26/911); [26 U.S.C. § 164(f)(2)](https://www.law.cornell.edu/uscode/text/26/164); [26 C.F.R. § 1.911-3(b)(2)](https://www.law.cornell.edu/cfr/text/26/1.911-3); [Form 2555 Inst. L20](https://www.irs.gov/instructions/i2555); [Pub. 54](https://www.irs.gov/publications/p54) |
 
+## Section 24: the child tax credit
+
+Module `IRC_024_ChildTaxCredit.dfy`. The library holds § 24 as [Pub. L. 119-21 § 70104](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) amended it, for "taxable years beginning after December 31, 2024" (§ 70104(f)). For 2018 to 2024 the same law had $2,000 where it now has $2,200, and asked the filer for no social security number. So the module has the amounts of 2025 only, and reports a violation on a return for another year.
+
+All nine choices follow the order statute, regulation, form, so none departs from it. Eight are open for a tax professional. The engine follows the form in each.
+
+Searched for each: the statute with its notes in the library's source file, 26 CFR § 1.24-1 (the only regulation), every regulation in the library that names the credit, the conference report and the Joint Committee's explanation of Pub. L. 115-97, Rev. Proc. 2024-40, the 2025 Schedule 8812 and its instructions, and the web.
+
+### `24-B1-HOUSING-DEDUCTION`: the foreign housing deduction (OPEN)
+
+- **Followed:** § 24(b)(1), "any amount excluded from gross income under section 911". The housing amount of a person with no employer-provided amounts is a deduction (§ 911(c)(4)(A)).
+- **Not followed:** Schedule 8812 line 2b, which adds Form 2555 line 50.
+- **Sources for both sides:** see `25A-D2-HOUSING-DEDUCTION`. It is the same question on the same words.
+- **Dollars:** head of household, income $195,058 and a housing deduction of $17,757, one child. Followed: $2,200. Not followed: $1,550.
+
+### `24-B1-DENIED-DEDUCTIONS`: the exclusion before or after the denied deductions (OPEN)
+
+- **Followed:** § 24(b)(1), the amount excluded. On Form 2555 that is line 43.
+- **Not followed:** lines 2a to 2c of Schedule 8812, which add the exclusion less the deductions that belong to it: Form 2555 line 45 is line 43 less line 44, and Form 4563 line 15 holds the net income of a business.
+- **For the statute's words:** Congress writes the subtraction when it means it. § 1411(d) adds "the amount excluded from gross income under section 911(a)(1), over" the deductions "disallowed under section 911(d)(6)" (`usc-26-2025::sec::s1411::d`).
+- **For the form:** adjusted gross income is already higher by the denied deductions, so the statute's words count them twice. No ruling or commentary found says that this decides § 24(b)(1).
+- **Dollars:** head of household, one child, $108,940 excluded and $21,197 of denied deductions. Followed: income $234,012, credit $450. Not followed: income $212,815, credit $1,550.
+
+### `24-H4-DEPENDENT-NUMBER`: a number for every dependent (OPEN)
+
+- **Followed:** § 24(h)(4)(A), $500 "for each dependent of the taxpayer (as defined in section 152)". § 24(e)(1) asks for a number only "with respect to any qualifying child", and § 24(c)(1) ends that term at age 17. 26 CFR § 1.24-1(a) says the same and names no number.
+- **Not followed:** the instructions, which ask for a number issued by the due date for each dependent.
+- **For the statute's words:** the National Taxpayer Advocate's [2025 Purple Book, recommendation 58](https://taxpayeradvocate.irs.gov/wp-content/uploads/2024/12/ARC24_PurpleBook_08_MiscRecs_58.pdf): "Congress did not require that the dependents have taxpayer identification numbers (TINs), but the IRS has imposed this requirement."
+- **For the instructions:** the Joint Committee's [explanation of Pub. L. 115-97](https://www.govinfo.gov/content/pkg/CPRT-115JPRT33137/pdf/CPRT-115JPRT33137.pdf), page 45: "the taxpayer must include such individual's TIN", with footnote 226, "A technical correction may be necessary to reflect this intent." The same Purple Book quotes the IRS Chief Counsel, who reads (e)(1) as reaching every dependent.
+- **Why the choice stands:** the correction was [drafted in 2018](https://republicans-waysandmeansforms.house.gov/UploadedFiles/Tax_Technical_and_Clerical_Corrections_Act_Discussion_Draft.pdf) as a new § 24(h)(4)(D) and not enacted. Pub. L. 119-21 amended (h) in 2025 and did not add it.
+- **Dollars:** a parent with no number. Followed: $500. Not followed: $0.
+
+### `24-H7-BORN-AND-DIED`: a child who was born and died in the year (OPEN)
+
+- **Followed:** § 24(h)(7)(A)(ii), no credit unless the return has "the social security number of such qualifying child".
+- **Not followed:** the instructions, which take a copy of the birth certificate, death certificate or hospital records instead.
+- **On the instructions:** the [2025 Purple Book, recommendation 57](https://taxpayeradvocate.irs.gov/wp-content/uploads/2024/12/ARC24_PurpleBook_08_MiscRecs_57.pdf), calls this "an administrative exception" and says that "it is unclear on what basis the IRS has the legal authority" for it. [PMTA 2019-02](https://www.irs.gov/pub/lanoa/pmta-2019-02.pdf) says that § 24(h)(7) requires all taxpayers to give the number, and does not speak of this case.
+- **In practice** the IRS allows the credit. A parent who follows the instructions gets it.
+- **Dollars:** one child. Followed: $0. Not followed: $2,200.
+
+### `24-H5-OTHER-DEPENDENTS`: which credit the reduction for income takes first (OPEN)
+
+- **Followed:** § 24(h)(5), "such subsection shall be applied without regard to paragraph (4)". The refundable amount starts from the credit for the children alone, less the whole reduction of (b)(1).
+- **Not followed:** Schedule 8812 line 16a, which starts from line 12. Line 12 has the $500 credits in it, so they take the reduction first.
+- **Published sources:** none found that names the difference. The conference report ([H.R. Rep. 115-466](https://www.congress.gov/115/crpt/hrpt466/CRPT-115hrpt466.pdf), page 227) calls the $500 credit nonrefundable and gives no order.
+- **Dollars:** single, one child and one parent, income $220,000, no tax. Followed: $2,200 less $1,000, so $1,200. Not followed: $1,700. They differ only with income over the threshold and less tax than the $500 credits. The lemma `OtherDependentsMatterOnlyWithAReduction` shows the first condition.
+
+### `24-H5-SUCH-SUBSECTION`: two readings of the same words (OPEN)
+
+- **Followed:** "such subsection" is the one just named, "subsection (d)(1)(A)". So the $500 is left out of the amount in (A), and still uses up tax in (B). Schedule 8812 has worked so since 2018.
+- **Not followed:** "such subsection" is all of subsection (d), so the $500 is left out of (B) too.
+- **Published sources:** none found for either.
+- **Dollars:** one child and one parent, tax $1,000, earned income $60,000. Followed: $1,000 against the tax and $1,700 refunded. Not followed: $1,200 refunded.
+
+### `24-D1B-THREE-CHILDREN`: a child without a social security number (OPEN)
+
+- **Followed:** § 24(d)(1)(B)(ii), "3 or more qualifying children". § 24(c) defines the term by age and citizenship. § 24(h)(7) allows no credit "with respect to any qualifying child" without the number, so it still calls the child one.
+- **Not followed:** Schedule 8812, which asks whether line 16b is $5,100 or more, three children with the number.
+- **Published sources:** none found.
+- **Dollars:** three children, one with an ITIN, wages of $4,000 and no earned income credit. Followed: $306, the social security taxes. Not followed: $225.
+
+### `24-D3-FORM-2555`: a filer of Form 2555 who excludes nothing
+
+- **Followed:** § 24(d)(3), a taxpayer who "elects to exclude any amount from gross income under section 911".
+- **Not followed:** Schedule 8812 and its instructions, "If you file Form 2555, you cannot claim the additional child tax credit". A self-employed person who claims only the housing deduction files that form.
+- **Published sources:** none found for this case.
+- **Dollars:** one child, $30,000 earned abroad, a housing deduction and no tax. Followed: $1,700. Not followed: $0.
+
+### `24-K3-AMERICAN-SAMOA`: a resident of American Samoa (OPEN)
+
+- **Followed:** § 24(k)(3)(C). In a year for which the Treasury approved American Samoa's plan, a person who is eligible under it has no credit here. In another year the resident has the credit, with rules like those for Puerto Rico, so also the social security taxes with fewer than three children. The [CRS report on the credit](https://www.congress.gov/crs_external_products/R/PDF/R41873/R41873.32.pdf), note 4, says the same.
+- **Not followed:** the [IRS page on American Samoa](https://www.irs.gov/individuals/bona-fide-residents-of-american-samoa-tax-credits): a resident "generally cannot claim" the credit on Form 1040. It names no year and no plan.
+- **OPEN, a fact:** no source found says whether a plan was approved for 2025. The engine does not ask. It allows the credit, and not the social security taxes.
+- **Dollars:** one child, tax $2,963. With no plan: $2,200. With a plan: $0. With U.S. wages of $4,000, no tax and no plan: $306, and the engine gives $225.
+
 ## Section 25A: the education credits
 
 Module `IRC_025A_Education.dfy`. The library holds § 25A as Pub. L. 119-21 amended it. That Act changed only the identification rule, (g)(1), for years after 2025.

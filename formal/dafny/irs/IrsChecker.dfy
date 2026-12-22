@@ -52,7 +52,8 @@ module IrsChecker {
 
   // Explicit registry of every active in-code Federal rule conflict / override.
   function ActiveRuleConflicts(): seq<RuleConflictRecord> {
-    IRC_025A_Education.ConflictRecords()
+    IRC_024_ChildTaxCredit.ConflictRecords()
+    + IRC_025A_Education.ConflictRecords()
     + IRC_036B_PremiumTaxCredit.ConflictRecords()
     + IRC_038_GeneralBusinessCredit.ConflictRecords()
     + IRC_055_AMT.ConflictRecords()
