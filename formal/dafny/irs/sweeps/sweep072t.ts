@@ -998,8 +998,8 @@ const child = (name: string, identified = true, died = false): unknown =>
   Exception.create_BirthOrAdoption(text(name), identified, died);
 const emergency = (vested: number, notMadeUp = 0): unknown =>
   Exception.create_EmergencyExpense(toDafny(vested), toDafny(notMadeUp));
-const abuse = (vested: number): unknown =>
-  Exception.create_DomesticAbuse(text("a plan"), toDafny(vested), toDafny(0));
+const abuse = (vested: number, treatedBefore = 0): unknown =>
+  Exception.create_DomesticAbuse(text("a plan"), toDafny(vested), toDafny(treatedBefore));
 const reservist = (days: number): unknown => Exception.create_Reservist(toDafny(days), false);
 const disaster = Exception.create_DisasterRecovery(text("a disaster"), toDafny(0));
 const firstHome = Exception.create_FirstHome();
@@ -1280,7 +1280,7 @@ const LIMITED_RETURN = "riley";
 const BROKEN_FACTS: ReadonlyArray<[scenario: string, change: FactsInput, clause: string]> = [
   [LIMITED_RETURN, { medicalDeduction: 2_899 }, "72(t)(2)/line2"],
   [LIMITED_RETURN, { claims: [] }, "72(t)(2)/line2"],
-  [FULL_RETURN, { distributions: [] }, "72(t)(1)/line1"],
+  [FULL_RETURN, { distributions: [], claims: [] }, "72(t)(1)/line1"],
   [FULL_RETURN, { attained50: true }, "4973(b)/room"],
   [FULL_RETURN, { traditionalContributions: 1_501 }, "4973(b)/room"],
   [FULL_RETURN, { traditionalPrior: 8_001 }, "4973(b)/prior"],
@@ -1297,6 +1297,58 @@ const BROKEN_FACTS: ReadonlyArray<[scenario: string, change: FactsInput, clause:
 
 const breaks = (violations: Violation[], clause: string): boolean =>
   violations.some((each) => each.clause === clause);
+
+/* The amounts that can be below 0 on a real return: an income, and wages less the deferred pay in them. */
+const SIGNED_FIELDS = ["compensation", "spouseCompensation", "rothAdjustedGrossIncome"];
+/* The fields that hold no plain amount. */
+const OTHER_FIELDS = Object.keys(NOTHING).filter((name) => typeof NOTHING[name] !== "number");
+const AMOUNT_FIELDS = FACT_FIELDS.filter(
+  (name) => !SIGNED_FIELDS.includes(name) && !OTHER_FIELDS.includes(name),
+);
+const oneClaim = (claim: unknown): FactsInput => ({
+  distributions: [paid(ira, 5_000)],
+  claims: [claim],
+});
+
+const NOT_VALID: ReadonlyArray<[name: string, facts: FactsInput]> = [
+  ...AMOUNT_FIELDS.map((name): [string, FactsInput] => [`${name} of -$1`, { [name]: -1 }]),
+  ["a distribution of -$1", { distributions: [paid(ira, -1, 0)] }],
+  ["an income of -$1 in a distribution", { distributions: [paid(ira, 100, -1)] }],
+  ["a claim on a second distribution", oneClaim(claimOf(1, firstHome, 5_000))],
+  ["a claim on distribution -1", oneClaim(claimOf(-1, firstHome, 5_000))],
+  ["a claim of -$1", oneClaim(claimOf(0, firstHome, -1))],
+  ["a repayment of -$1", oneClaim(claimOf(0, child("one"), 5_000, -1))],
+  ["a separation at the age of -1", oneClaim(claimOf(0, separated(-1, 55), 5_000))],
+  ["55 at the separation and 54 at the end of that year", oneClaim(claimOf(0, separated(55, 54), 5_000))], // prettier-ignore
+  ["-1 years of service", oneClaim(claimOf(0, separated(50, 50, true, -1), 5_000))],
+  ["-1 days of active duty", oneClaim(claimOf(0, reservist(-1), 5_000))],
+  ["-$1 vested, emergency", oneClaim(claimOf(0, emergency(-1), 5_000))],
+  ["-$1 not made up", oneClaim(claimOf(0, emergency(5_000, -1), 5_000))],
+  ["-$1 vested, domestic abuse", oneClaim(claimOf(0, abuse(-1), 5_000))],
+  ["-$1 of earlier abuse distributions", oneClaim(claimOf(0, abuse(5_000, -1), 5_000))],
+  [
+    "-$1 of earlier disaster distributions",
+    oneClaim(claimOf(0, Exception.create_DisasterRecovery(text("a disaster"), toDafny(-1)), 5_000)),
+  ],
+];
+
+/* Facts that are not valid: a return that repeats what the module figures from them must still be refused. */
+function invalidFacts(): void {
+  const ofBothChecks = (input: FactsInput): Violation[][] => {
+    const people = listOf([factsOf(input)]);
+    const line8: number = law.__default.Clause__5329__Schedule2Line8(people, PLACES).toNumber();
+    const own = law.__default.ExpectedReturn(factsOf(input), PLACES);
+    const form = law.__default.Check__IRC__072t__4973(factsOf(input), PLACES, own);
+    return [violationsOf(form), checkLine8([NOTHING, input], line8)];
+  };
+  for (const [name, bad] of NOT_VALID)
+    ofBothChecks({ ...NOTHING, ...bad }).forEach((found, index) =>
+      tracker.recordNeg(breaks(found, "facts"), `${name}, check ${index + 1}: passes in silence`),
+    );
+  for (const name of SIGNED_FIELDS)
+    for (const found of ofBothChecks({ ...NOTHING, [name]: -1 }))
+      tracker.recordNeg(found.length === 0, `${name} of -$1 is refused`);
+}
 
 /* === Where the engine differs from the module === */
 
@@ -1511,8 +1563,11 @@ async function runKnownDifferences(title: string, all: readonly KnownDifference[
       tracker.recordFail(`known difference: ${one.what}: ${read.why}`);
       continue;
     }
-    const people = listOf([factsOf(factsInput(variant, result, "taxpayer"))]);
+    const input = factsInput(variant, result, "taxpayer");
+    const people = listOf([factsOf(input)]);
     const tax: number = law.__default.Clause__5329__Schedule2Line8(people, PLACES).toNumber();
+    if (checkLine8([input], tax).length > 0)
+      tracker.recordFail(`known difference with facts that are not valid: ${one.what}`);
     console.log(`  - ${one.what}: engine $${read.line8}, module $${tax}. ${one.why}.`);
     if (tax === read.line8)
       tracker.recordFail(`known difference no longer differs, remove it: ${one.what}`);
@@ -1552,6 +1607,7 @@ await sweepScenarios();
 checkExamples();
 negativeTests();
 floorIsNotOverTheMaximum();
+invalidFacts();
 await runAgreements();
 
 console.log(

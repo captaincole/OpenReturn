@@ -397,6 +397,42 @@ module IRC_072t_4973_RetirementPenalties {
     waivedOther: Dollars
   )
 
+  predicate ValidException(exception: Exception) {
+    match exception
+    case SeparationFromService(ageAtSeparation, ageAtEndOfThatYear, _, yearsOfService) =>
+      0 <= ageAtSeparation <= ageAtEndOfThatYear && yearsOfService >= 0
+    case Reservist(daysOfActiveDuty, _) => daysOfActiveDuty >= 0
+    case EmergencyExpense(vestedBalance, notMadeUp) => vestedBalance >= 0 && notMadeUp >= 0
+    case DomesticAbuse(_, vestedBalance, treatedBefore) => vestedBalance >= 0 && treatedBefore >= 0
+    case DisasterRecovery(_, treatedInEarlierYears) => treatedInEarlierYears >= 0
+    case _ => true
+  }
+
+  // Whether the facts can be true. No amount is below 0, and each claim names a distribution of the list. Two kinds
+  // of amounts can be below 0 on a real return: the adjusted gross income, and the compensation (wages less the
+  // deferred pay in them).
+  predicate ValidFacts(f: Facts) {
+    && (forall i :: 0 <= i < |f.distributions| ==> f.distributions[i].amount >= 0 && f.distributions[i].includible >= 0)
+    && (forall i :: 0 <= i < |f.claims| ==>
+          && 0 <= f.claims[i].distribution < |f.distributions|
+          && f.claims[i].amount >= 0 && f.claims[i].repaid >= 0 && ValidException(f.claims[i].exception))
+    && f.medicalDeduction >= 0 && f.firstHomeTreatedBefore >= 0 && f.domesticAbuseTreatedBefore >= 0
+    && f.spouseIraContributions >= 0
+    && f.traditionalContributions >= 0 && f.traditionalPrior.amount >= 0 && f.traditionalDistributionsInIncome >= 0
+    && f.traditionalPriorReturned >= 0 && f.traditionalValue >= 0
+    && f.rothContributions >= 0 && f.rothPrior.amount >= 0 && f.rothDistributions >= 0 && f.rothValue >= 0
+    && f.coverdellContributions >= 0 && f.coverdellContributorsMaximum >= 0 && f.coverdellPrior.amount >= 0
+    && f.coverdellDistributions >= 0 && f.coverdellValue >= 0
+    && f.archerMonthlyLimit >= 0 && f.archerCompensation >= 0 && f.archerOwnContributions >= 0
+    && f.archerEmployerContributions >= 0 && f.archerPrior.amount >= 0 && f.archerDistributionsInIncome >= 0
+    && f.archerValue >= 0
+    && f.hsaLimit >= 0 && f.hsaFundingDistribution >= 0 && f.hsaOwnContributions >= 0
+    && f.hsaEmployerContributions >= 0 && f.hsaPrior.amount >= 0 && f.hsaDistributionsInIncome >= 0 && f.hsaValue >= 0
+    && f.ableContributions >= 0 && f.ableEmployedAmount >= 0 && f.ableValue >= 0
+    && f.requiredCorrected >= 0 && f.distributedCorrected >= 0 && f.waivedCorrected >= 0
+    && f.requiredOther >= 0 && f.distributedOther >= 0 && f.waivedOther >= 0
+  }
+
   // The lines of one excess-contribution part, in the order of the form (line 12 is in Part III only).
   datatype ExcessLines = ExcessLines(
     prior: Dollars,                  // 9, 18, 26, 34, 42
@@ -1077,10 +1113,16 @@ module IRC_072t_4973_RetirementPenalties {
     + CheckLine(clause + "/tax", "6 percent tax mismatch", expected.tax, actual.tax)
   }
 
+  function InvalidFacts(): seq<ClauseViolation> {
+    [ClauseViolation("IRC_072t_4973", "facts", "A fact is below 0, a claim is for a distribution that is not stated, or two ages contradict each other", 0, 0)]
+  }
+
   // `places` is part of the return: the decimal places of the ratio in Worksheet 2-2 line 5.
   function Check_IRC_072t_4973(f: Facts, places: nat, r: ReturnSnapshot): seq<ClauseViolation>
-    ensures |Check_IRC_072t_4973(f, places, r)| == 0 <==> r == ExpectedReturn(f, places) && places >= ROTH_RATIO_PLACES_AT_LEAST
+    ensures |Check_IRC_072t_4973(f, places, r)| == 0 <==>
+      ValidFacts(f) && r == ExpectedReturn(f, places) && places >= ROTH_RATIO_PLACES_AT_LEAST
   {
+    if !ValidFacts(f) then InvalidFacts() else
     var e := ExpectedReturn(f, places);
     CheckLine("408A(c)(3)/places", "Too few places in the ratio", Max(places, ROTH_RATIO_PLACES_AT_LEAST), places) +
     CheckLine("72(t)(1)/line1", "Early distributions in income mismatch", e.line1, r.line1)
@@ -1115,8 +1157,10 @@ module IRC_072t_4973_RetirementPenalties {
   }
 
   function Check_IRC_072t_4973_Schedule2Line8(people: seq<Facts>, places: nat, line8: Dollars): seq<ClauseViolation>
-    ensures |Check_IRC_072t_4973_Schedule2Line8(people, places, line8)| == 0 <==> line8 == Clause_5329_Schedule2Line8(people, places)
+    ensures |Check_IRC_072t_4973_Schedule2Line8(people, places, line8)| == 0 <==>
+      (forall i :: 0 <= i < |people| ==> ValidFacts(people[i])) && line8 == Clause_5329_Schedule2Line8(people, places)
   {
+    if exists i :: 0 <= i < |people| && !ValidFacts(people[i]) then InvalidFacts() else
     CheckLine("72(t), 4973, 4974/schedule2-line8", "Schedule 2 line 8 mismatch", Clause_5329_Schedule2Line8(people, places), line8)
   }
 
