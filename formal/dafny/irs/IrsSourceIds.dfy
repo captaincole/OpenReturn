@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       89 section IDs, 4243 block IDs
+ * Constants:       89 section IDs, 4244 block IDs
  */
 
 module IrsSourceIds {
@@ -978,14 +978,11 @@ module IrsSourceIds {
   const CORPUS_irs_8606_face_2025__face_part_iii__b02: string := "irs-8606-face-2025::sec::face-part-iii::b02"
   const CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b02: string := "irs-8606-inst-2025::sec::2025-line-15c-worksheet-2::b02"
   const CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b03: string := "irs-8606-inst-2025::sec::2025-line-15c-worksheet-2::b03"
-  const CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b06: string := "irs-8606-inst-2025::sec::2025-line-15c-worksheet-2::b06"
   const CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b07: string := "irs-8606-inst-2025::sec::2025-line-15c-worksheet-2::b07"
-  const CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet__b03: string := "irs-8606-inst-2025::sec::2025-line-15c-worksheet::b03"
   const CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet__b04: string := "irs-8606-inst-2025::sec::2025-line-15c-worksheet::b04"
   const CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet__b05: string := "irs-8606-inst-2025::sec::2025-line-15c-worksheet::b05"
   const CORPUS_irs_8606_inst_2025__2025_line_25c_worksheet_2__b01: string := "irs-8606-inst-2025::sec::2025-line-25c-worksheet-2::b01"
   const CORPUS_irs_8606_inst_2025__2025_line_25c_worksheet_2__b02: string := "irs-8606-inst-2025::sec::2025-line-25c-worksheet-2::b02"
-  const CORPUS_irs_8606_inst_2025__2025_line_25c_worksheet_2__b05: string := "irs-8606-inst-2025::sec::2025-line-25c-worksheet-2::b05"
   const CORPUS_irs_8606_inst_2025__example_1_in_february_2025_an_11_000__b01: string := "irs-8606-inst-2025::sec::example-1-in-february-2025-an-11-000::b01"
   const CORPUS_irs_8606_inst_2025__example_1_in_february_2025_an_11_000__b03: string := "irs-8606-inst-2025::sec::example-1-in-february-2025-an-11-000::b03"
   const CORPUS_irs_8606_inst_2025__line_14__b01: string := "irs-8606-inst-2025::sec::line-14::b01"
@@ -1157,9 +1154,13 @@ module IrsSourceIds {
   const CORPUS_irs_8995a_face_2025__face_part_iv__b02: string := "irs-8995a-face-2025::sec::face-part-iv::b02"
   const CORPUS_irs_8995a_scha_face_2025__face_part_i__b01: string := "irs-8995a-scha-face-2025::sec::face-part-i::b01"
   const CORPUS_irs_8995a_scha_face_2025__face_part_i__b02: string := "irs-8995a-scha-face-2025::sec::face-part-i::b02"
+  const CORPUS_irs_pub_590a_2025__nondeductible_contributions__b01: string := "irs-pub-590a-2025::sec::nondeductible-contributions::b01"
   const CORPUS_irs_pub_590b_2025__are_distributions_taxable__b03: string := "irs-pub-590b-2025::sec::are-distributions-taxable::b03"
   const CORPUS_irs_pub_590b_2025__are_distributions_taxable__b04: string := "irs-pub-590b-2025::sec::are-distributions-taxable::b04"
   const CORPUS_irs_pub_590b_2025__are_distributions_taxable__b05: string := "irs-pub-590b-2025::sec::are-distributions-taxable::b05"
+  const CORPUS_irs_pub_590b_2025__early_distribution_repayments_worksheet__b02: string := "irs-pub-590b-2025::sec::early-distribution-repayments-worksheet::b02"
+  const CORPUS_irs_pub_590b_2025__early_distribution_repayments_worksheet__b03: string := "irs-pub-590b-2025::sec::early-distribution-repayments-worksheet::b03"
+  const CORPUS_irs_pub_590b_2025__figuring_the_taxable_part_of_your_ira_distribution__b01: string := "irs-pub-590b-2025::sec::figuring-the-taxable-part-of-your-ira-distribution::b01"
   const USC_s1031__a_1: string := "usc-26-2025::sec::s1031::a-1"
   const USC_s1031__a_2: string := "usc-26-2025::sec::s1031::a-2"
   const USC_s1031__a_3: string := "usc-26-2025::sec::s1031::a-3"

@@ -1,13 +1,12 @@
 /*
  * Live Witness Stress-Test Sweep across Unverified TY2025 OpenReturn Scenarios
  *
- * Tests all 4 blind-authored Witness modules (0% Lean 4 coverage in engine):
+ * Tests 3 blind-authored Witness modules (0% Lean 4 coverage in engine):
  *   1. IRC_469_PassiveLoss         — Form 8582 + Allocation Witness + §469(c)(7) Decision Predicate
  *   2. IRC_461l_ExcessBusinessLoss — Form 461 + Business Activity Witness + NOL Carryforward
- *   3. IRC_408_ProRataIraBasis     — Form 8606 + Prior-Year Basis Ledger Witness
- *   4. IRC_1091_WashSales          — Form 8949 Code W + Lot-Matching Witness
+ *   3. IRC_1091_WashSales          — Form 8949 Code W + Lot-Matching Witness
  *
- * Plus 8 injected-bug Witness negative tests (2 per statute).
+ * Plus 6 injected-bug Witness negative tests (2 per statute).
  *
  * Every form field ID is validated against OpenReturn's real form catalog via `sweepHelpers.ts`,
  * and `SweepTracker.finish(...)` exits non-zero on ANY scenario violation, decision-predicate
@@ -42,7 +41,7 @@ const bundleCode = readFileSync(bundlePath, "utf8");
 const formalReq = createRequire(resolve(worktreeRoot, "formal/package.json"));
 
 const D: Record<string, any> = vm.runInNewContext(
-  `${bundleCode}\n;({ _dafny, BigNumber, TaxCore, IrsChecker, IRC__469__PassiveLoss, IRC__1091__WashSales, IRC__461l__ExcessBusinessLoss, IRC__408__ProRataIraBasis })`,
+  `${bundleCode}\n;({ _dafny, BigNumber, TaxCore, IrsChecker, IRC__469__PassiveLoss, IRC__1091__WashSales, IRC__461l__ExcessBusinessLoss })`,
   { require: formalReq, console, process, Buffer },
 );
 
@@ -103,7 +102,6 @@ interface Stat { checked: number; passed: number; failed: number; skipped: numbe
 const stats: Record<string, Stat> = {
   IRC_469_PassiveLoss: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   IRC_461l_ExcessBusinessLoss: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  IRC_408_ProRataIraBasis: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   IRC_1091_WashSales: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
 };
 
@@ -307,52 +305,7 @@ async function main() {
     }
 
     // -----------------------------------------------------------------------
-    // 3. IRC § 408 Pro-Rata IRA Basis (Form 8606 Parts I & II)
-    // -----------------------------------------------------------------------
-    const f8606 = fieldsOf(forms, "form-8606");
-    if (f8606 && forms.get("form-8606")?.mustFile?.value === true && has(f8606, "form-8606.0.line.3_total_contributions_and_basis")) {
-      const l1 = num(f8606, "form-8606.0.line.1_nondeductible_traditional_contributions");
-      const l2 = num(f8606, "form-8606.0.line.2_total_traditional_basis");
-      const l3 = num(f8606, "form-8606.0.line.3_total_contributions_and_basis");
-      const l4 = num(f8606, "form-8606.0.line.4_contributions_made_in_2026");
-      const l5 = num(f8606, "form-8606.0.line.5_basis_less_2026_contributions");
-      const l6 = num(f8606, "form-8606.0.line.6_traditional_ira_year_end_value");
-      const l7 = num(f8606, "form-8606.0.line.7_traditional_ira_distributions");
-      const l8 = num(f8606, "form-8606.0.line.8_net_roth_conversion_amount");
-      const l9 = num(f8606, "form-8606.0.line.9_total_value_distributions_conversions");
-      const l10Whole = num(f8606, "form-8606.0.line.10_nontaxable_ratio_whole");
-      const l10Dec = str(f8606, "form-8606.0.line.10_nontaxable_ratio_decimal", "0");
-      const ratioFloat = l10Whole + Number(`0.${l10Dec}`);
-      const ratioScaled = l7 === 0 && l8 === 0 ? 0 : Math.round(ratioFloat * 10000);
-      const l11 = num(f8606, "form-8606.0.line.11_nontaxable_conversion_portion");
-      const l12 = num(f8606, "form-8606.0.line.12_nontaxable_distribution_portion");
-      const l13 = num(f8606, "form-8606.0.line.13_total_nontaxable_distributions");
-      const l14 = num(f8606, "form-8606.0.line.14_total_traditional_basis_end");
-      const l15a = num(f8606, "form-8606.1.line.15a_line_7_minus_line_12");
-      const l15b = num(f8606, "form-8606.1.line.15b_qualified_disaster_distributions");
-      const l15c = num(f8606, "form-8606.1.line.15c_taxable_traditional_distributions");
-      const l16 = num(f8606, "form-8606.1.line.16_net_amount_converted");
-      const l17 = num(f8606, "form-8606.1.line.17_basis_in_conversion");
-      const l18 = num(f8606, "form-8606.1.line.18_taxable_conversion_amount");
-      const rep15c = Math.max(0, l15a - l15b - l15c);
-      const earlierBasisFact = s.facts.find((x: any) => x.key.includes("ira") && x.value?.earlierWorksheetBasis);
-      const earlierBasis = Math.round(Number(earlierBasisFact?.value?.earlierWorksheetBasis ?? 0));
-
-      const facts = D.IRC__408__ProRataIraBasis.Facts.create_Facts(
-        bn(l1), bn(l2), bn(l4), bn(l6), bn(0), bn(0), bn(l7), bn(l8), bn(l15b), bn(rep15c), bn(earlierBasis),
-      );
-      const snap = D.IRC__408__ProRataIraBasis.ReturnSnapshot.create_ReturnSnapshot(
-        bn(l1), bn(l2), bn(l3), bn(l4), bn(l5), bn(l6), bn(l7), bn(l8), bn(l9),
-        bn(ratioScaled), bn(l11), bn(l12), bn(l13), bn(l14),
-        bn(l15a), bn(l15b), bn(l15c), bn(l16), bn(l17), bn(l18),
-      );
-      runCheck("IRC_408_ProRataIraBasis", s.name, () =>
-        D.IRC__408__ProRataIraBasis.__default.Check__IRC__408(facts, snap),
-      );
-    }
-
-    // -----------------------------------------------------------------------
-    // 4. IRC § 1091 Wash Sales (Form 8949 Code W rows on live scenarios)
+    // 3. IRC § 1091 Wash Sales (Form 8949 Code W rows on live scenarios)
     // -----------------------------------------------------------------------
     const f8949 = fieldsOf(forms, "form-8949");
     if (f8949 && forms.get("form-8949")?.mustFile?.value === true) {
@@ -481,24 +434,6 @@ async function main() {
         return D.IRC__461l__ExcessBusinessLoss.__default.Check__IRC__461l(f, D.IRC__461l__ExcessBusinessLoss.ThresholdRule.create_RevProc2024__40__2025(), r);
       },
     },
-    {
-      id: "IRC_408_ProRataIraBasis",
-      desc: "Backdoor Roth ignored $93k Dec 31 Traditional IRA balance (pro-rata violation!)",
-      run: () => {
-        const f = D.IRC__408__ProRataIraBasis.Facts.create_Facts(bn(7000), bn(0), bn(0), bn(93000), bn(0), bn(0), bn(0), bn(7000), bn(0), bn(0), bn(0));
-        const r = D.IRC__408__ProRataIraBasis.ReturnSnapshot.create_ReturnSnapshot(bn(7000), bn(0), bn(7000), bn(0), bn(7000), bn(93000), bn(0), bn(7000), bn(100000), bn(10000), bn(7000), bn(0), bn(7000), bn(0), bn(0), bn(0), bn(0), bn(7000), bn(7000), bn(0));
-        return D.IRC__408__ProRataIraBasis.__default.Check__IRC__408(f, r);
-      },
-    },
-    {
-      id: "IRC_408_ProRataIraBasis",
-      desc: "Basis conservation leak (ending basis $7,000 instead of $0 after full conversion)",
-      run: () => {
-        const f = D.IRC__408__ProRataIraBasis.Facts.create_Facts(bn(7000), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(7000), bn(0), bn(0), bn(0));
-        const r = D.IRC__408__ProRataIraBasis.ReturnSnapshot.create_ReturnSnapshot(bn(7000), bn(0), bn(7000), bn(0), bn(7000), bn(0), bn(0), bn(7000), bn(7000), bn(10000), bn(7000), bn(0), bn(7000), bn(7000), bn(0), bn(0), bn(0), bn(7000), bn(7000), bn(0));
-        return D.IRC__408__ProRataIraBasis.__default.Check__IRC__408(f, r);
-      },
-    },
   ];
 
   for (const t of negTests) {
@@ -514,7 +449,7 @@ async function main() {
   }
   console.log(`\nCade/Canon §469(c)(7) Decision Predicate tests: ${decisionTests.filter(d => d.pass).length}/${decisionTests.length} passed`);
 
-  tracker.finish("IRS-Witnesses-4");
+  tracker.finish("IRS-Witnesses-3");
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

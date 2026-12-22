@@ -11,6 +11,7 @@
  *     repayment is in time. These are inputs here and in the engine.
  *   - An inherited IRA with the basis of the person who died: it needs a Form 8606 of its own. The
  *     engine has no fact for it either.
+ *   - The reduction of the charity limit for IRA deductions taken after age 70½ (section 408(d)(8)(A)).
  *   - The 10 percent tax on a converted amount taken out within 5 years (section 408A(d)(3)(F)).
  */
 
@@ -53,7 +54,7 @@ module IRC_408_ProRataIraBasis {
     rejected := ExactFraction,
     chosenSource := IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03,
     rejectedSource := IrsSourceIds.USC_s72__e_8_B,
-    reason := "Section 72(e)(8)(B) gives the basis part the same ratio as basis bears to the account balance, with no rounding. Line 10 says: enter the result as a decimal rounded to at least 3 places. The regulations under section 72 round their own ratio the same way (26 CFR 1.72-4(a)(2): 79.06 rounded to 79.1 percent, which is 0.791). The filer picks the number of places, 3 or more; the check then requires the exact rounding to that number."
+    reason := "Section 72(e)(8)(B) gives the basis part the same ratio as basis bears to the account balance, with no rounding. Line 10 says: enter the result as a decimal rounded to at least 3 places. The regulations under section 72 round their own ratio the same way (26 CFR 1.72-4(a)(2): 79.06 rounded to 79.1 percent, which is 0.791), and so do the first example of Notice 87-16, part III, and Worksheet 1-1 of Pub. 590-B (0.092). The filer picks the number of places, 3 or more; the check then requires the exact rounding to that number."
   )
 
   // Total Basis Chart (line 2) against the line 14 instructions. The engine's record is 8606-1.
@@ -64,18 +65,29 @@ module IRC_408_ProRataIraBasis {
     rejected := OnLine14,
     chosenSource := IrsSourceIds.USC_s408__d_2,
     rejectedSource := IrsSourceIds.CORPUS_irs_8606_inst_2025__line_14__b01,
-    reason := "Line 6 of last year's Line 15c Worksheet is basis that a repayment put back in the IRA. The Total Basis Chart adds it to line 2, where it lowers this year's tax. The line 14 instructions add it to line 14, where it counts from next year. Doing both counts it twice. Section 408(d)(2)(C) settles it: the investment in the contract is computed as of the close of this calendar year, and by then the money is back. The engine decided the other way (engine/src/federal/8606/DECISIONS.md, 8606-1: line 14)."
+    reason := "Line 6 of last year's Line 15c Worksheet is basis that a repayment put back in the IRA. The Total Basis Chart adds it to line 2, where it lowers this year's tax. The line 14 instructions add it to line 14, where it counts from next year. Doing both counts it twice. Section 408(d)(2)(C) settles it: the investment in the contract is computed as of the close of this calendar year, and by then the money is back. The Roth part of the same instructions does it so: line 22 of this year takes the amount of the earlier Line 25c Worksheet. The engine decided the other way (engine/src/federal/8606/DECISIONS.md, 8606-1: line 14)."
   )
 
   // Line 15c Worksheet line 3e against section 72(t)(2)(H)(v)(IV).
-  datatype RepaymentReading = IncomeFirst | ProRataShare
+  datatype RepaymentReading = ProRataShare | IncomeFirst
   const ACTIVE_REPAYMENT_RULE: RuleChoice<RepaymentReading> := RuleChoice(
     id := "72T2H-REPAYMENT-ORDER",
-    chosen := IncomeFirst,
-    rejected := ProRataShare,
-    chosenSource := IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b02,
-    rejectedSource := IrsSourceIds.USC_s72__t_2_H_v_IV,
-    reason := "A distribution is part income and part basis, and some of it is repaid. The statute treats the repaid amount as rolled over, so it leaves the distribution with its share of both parts. The worksheet takes the repayment off the income first, dollar for dollar. Notice 2020-50, section 4.D, reads the same words of the CARES Act as the worksheet does: the recontribution reduces the amount included in gross income by its own amount. The two agree when the whole distribution is repaid."
+    chosen := ProRataShare,
+    rejected := IncomeFirst,
+    chosenSource := IrsSourceIds.USC_s72__t_2_H_v_IV,
+    rejectedSource := IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b02,
+    reason := "A distribution is part income and part basis, and some of it is repaid. The statute treats the repaid amount as a rollover under section 408(d)(3). Notice 87-16, D3, says what a rollover of a part does: the rest is the amount distributed, and the pro rata rule applies to it; nobody can roll over only the income. So a repayment takes away its share of the income. Pub. 590-B, Early Distribution Repayments, says the same (repayment less repayment times the tax-free ratio). Line 3e of the Line 15c Worksheet takes the repayment off the income first, dollar for dollar. The two agree when the whole distribution is repaid. The engine follows the worksheet."
+  )
+
+  // Pub. 590-B Worksheet 1-1 against section 408(d)(2)(C).
+  datatype ContributionYearReading = NondeductiblePartOnly | EveryContribution
+  const ACTIVE_WORKSHEET_1_1_RULE: RuleChoice<ContributionYearReading> := RuleChoice(
+    id := "408D2C-WORKSHEET-1-1",
+    chosen := NondeductiblePartOnly,
+    rejected := EveryContribution,
+    chosenSource := IrsSourceIds.USC_s408__d_2,
+    rejectedSource := IrsSourceIds.CORPUS_irs_pub_590b_2025__figuring_the_taxable_part_of_your_ira_distribution__b01,
+    reason := "A person contributes and takes money out in the same year, and part of the contribution may not be deductible. The deduction depends on the taxable part, and the taxable part on the deduction. Worksheet 1-1 cuts the circle: it counts every contribution for the year as basis, deductible or not, and those paid after the year too. Under section 408(d)(2)(C) only the investment in the contract at the close of the year counts. In the example of Pub. 590-B (Rose), the worksheet makes $460 nontaxable and the statute $160. The engine reports a gap for this case."
   )
 
   // Form 8606 line 14 against section 408(o)(4)(B)(iii).
@@ -97,7 +109,7 @@ module IRC_408_ProRataIraBasis {
     rejected := AllThatWasNotDeducted,
     chosenSource := IrsSourceIds.USC_s408__o_2_A,
     rejectedSource := IrsSourceIds.CORPUS_irs_8606_inst_2025__line_1__b01,
-    reason := "The line 1 instructions take the contributions (at most the pay for the year) less the deduction. For a person who put in more than the yearly limit, that counts the excess as nondeductible. Section 408(o)(2)(A) says that nondeductible contributions shall not exceed the nondeductible limit, which section 408(o)(2)(B) sets at what section 219 allows without its phase-out, less the deduction. The excess is an excess contribution (section 4973), not basis on line 1."
+    reason := "The line 1 instructions take the contributions (at most the pay for the year) less the deduction. For a person who put in more than the yearly limit, that counts the excess as nondeductible. Section 408(o)(2)(A) says that nondeductible contributions shall not exceed the nondeductible limit, which section 408(o)(2)(B) sets at what section 219 allows without its phase-out, less the deduction. Notice 87-16, part II, and Pub. 590-A (total permitted contributions less the deduction) say the same. The excess is an excess contribution (section 4973), not basis on line 1."
   )
 
   // 26 CFR 1.408-4(a)(2) against section 408(d)(2) and (o).
@@ -108,7 +120,7 @@ module IRC_408_ProRataIraBasis {
     rejected := BasisIsZero,
     chosenSource := IrsSourceIds.USC_s408__d_2,
     rejectedSource := IrsSourceIds.CFR_s1_408_4__a,
-    reason := "The regulation says that the basis of any person in an IRA is zero. It is older than section 408(o), which lets a person make nondeductible contributions, and section 408(d)(2), which tells how to compute the investment in the contract. The statute is followed; Form 8606 does the same."
+    reason := "The regulation says that the basis of any person in an IRA is zero. It is older than section 408(o), which lets a person make nondeductible contributions, and section 408(d)(2), which tells how to compute the investment in the contract. The statute is followed, as in Notice 87-16, part III, and Form 8606."
   )
 
   function ConflictRecords(): seq<RuleConflictRecord> {
@@ -129,10 +141,17 @@ module IRC_408_ProRataIraBasis {
       ),
       RuleConflictRecord(
         ACTIVE_REPAYMENT_RULE.id, "IRC_408_ProRataIraBasis", "partial_conflict",
-        "IncomeFirst", "ProRataShare",
+        "ProRataShare", "IncomeFirst",
         ACTIVE_REPAYMENT_RULE.chosenSource, ACTIVE_REPAYMENT_RULE.rejectedSource,
         "The person has basis and repaid part, not all, of a repayable distribution",
         ACTIVE_REPAYMENT_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_WORKSHEET_1_1_RULE.id, "IRC_408_ProRataIraBasis", "partial_conflict",
+        "NondeductiblePartOnly", "EveryContribution",
+        ACTIVE_WORKSHEET_1_1_RULE.chosenSource, ACTIVE_WORKSHEET_1_1_RULE.rejectedSource,
+        "A distribution or a conversion in a year with contributions that are only partly deductible",
+        ACTIVE_WORKSHEET_1_1_RULE.reason
       ),
       RuleConflictRecord(
         ACTIVE_LINE14_FLOOR_RULE.id, "IRC_408_ProRataIraBasis", "partial_conflict",
@@ -415,7 +434,7 @@ module IRC_408_ProRataIraBasis {
   function Clause_72_e_8_B_Ratio(f: Facts, places: nat): Share
     ensures Clause_72_e_8_B_Ratio(f, places).whole > 0
   {
-    RatioByRule(ACTIVE_LINE10_RATIO_RULE.chosen, Clause_408_d_2_C_Investment(f), Clause_408_d_2_ContractValue(f), places)
+    RatioByRule(ACTIVE_LINE10_RATIO_RULE.chosen, Clause_408_d_2_C_InvestmentForRatio(f), Clause_408_d_2_ContractValue(f), places)
   }
 
   function RatioByRule(rule: RatioReading, investment: Dollars, value: Dollars, places: nat): Share
@@ -426,6 +445,16 @@ module IRC_408_ProRataIraBasis {
       match rule
       case RoundedDecimal => Share(RoundRatio(investment * DecimalScale(places), value), DecimalScale(places))
       case ExactFraction => Share(investment, value)
+  }
+
+  // The basis that counts for the ratio: line 5, or line 3 of Worksheet 1-1 in Pub. 590-B.
+  function Clause_408_d_2_C_InvestmentForRatio(f: Facts): Dollars {
+    match ACTIVE_WORKSHEET_1_1_RULE.chosen
+    case NondeductiblePartOnly => Clause_408_d_2_C_Investment(f)
+    case EveryContribution =>
+      if f.designation.ContributionsLessDeduction? && Clause_408_o_2_A_NondeductibleContributions(f) > 0
+      then Clause_408_o_4_B_BasisFromEarlierYears(f) + Clause_RoundToDollars(f.designation.contributed)
+      else Clause_408_d_2_C_Investment(f)
   }
 
   // Line 10 as the form prints it.
@@ -483,16 +512,17 @@ module IRC_408_ProRataIraBasis {
     DisasterShare(Clause_72_e_2_B_IncomePart(f, places), f.disasterFromTraditional, Clause_408_d_2_B_Distributions(f))
   }
 
-  // Line 15c Worksheet, lines 3a to 3e: how much of the income a repayment takes away.
+  // How much of the income on line 15a a repayment takes away. What it does not take away is basis
+  // put back: line 6 of the Line 15c Worksheet carries it to the next form.
   function IncomeRepaid(
     rule: RepaymentReading, line15a: Dollars, line7: Dollars, repayable: Dollars, repaid: Dollars
   ): Dollars {
     if line7 <= 0 then 0
     else
       match rule
+      case ProRataShare => ShareOf(line15a, Share(Min(repaid, line7), line7))
       // Line 3c is line 15a times line 3a over line 7; line 3e is the smaller of 3c and the repayment.
       case IncomeFirst => Min(ShareOf(line15a, Share(Min(repayable, line7), line7)), repaid)
-      case ProRataShare => ShareOf(line15a, Share(Min(repaid, line7), line7))
   }
 
   // § 72(t)(2)(H)(v)(IV): a repaid birth or adoption distribution is treated as rolled over. The
@@ -810,7 +840,8 @@ module IRC_408_ProRataIraBasis {
         IrsSourceIds.USC_s408__o_2_A,
         IrsSourceIds.USC_s408__o_2_C,
         IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b02,
-        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_1__b01
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__line_1__b01,
+        IrsSourceIds.CORPUS_irs_pub_590a_2025__nondeductible_contributions__b01
       ]),
       ClauseCitation("Clause_408_o_4_B_BasisFromEarlierYears", [
         IrsSourceIds.USC_s408__o_4_B,
@@ -894,6 +925,11 @@ module IRC_408_ProRataIraBasis {
         IrsSourceIds.CFR_s1_72_4__a_2,
         IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03
       ]),
+      ClauseCitation("Clause_408_d_2_C_InvestmentForRatio", [
+        IrsSourceIds.USC_s408__d_2,
+        IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03,
+        IrsSourceIds.CORPUS_irs_pub_590b_2025__figuring_the_taxable_part_of_your_ira_distribution__b01
+      ]),
       ClauseCitation("Clause_8606_Line10", [
         IrsSourceIds.CORPUS_irs_8606_face_2025__face_part_i__b03
       ]),
@@ -931,7 +967,9 @@ module IRC_408_ProRataIraBasis {
         IrsSourceIds.USC_s72__t_2_I_vi,
         IrsSourceIds.USC_s72__t_2_K_v,
         IrsSourceIds.USC_s72__t_2_L,
-        IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b02
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b02,
+        IrsSourceIds.CORPUS_irs_pub_590b_2025__early_distribution_repayments_worksheet__b02,
+        IrsSourceIds.CORPUS_irs_pub_590b_2025__early_distribution_repayments_worksheet__b03
       ]),
       ClauseCitation("Clause_408_d_1_TaxableDistributions", [
         IrsSourceIds.USC_s408__d_1,
@@ -1198,7 +1236,7 @@ module IRC_408_ProRataIraBasis {
     ensures DisasterShare(DISASTER_2_LINE15A.value, DISASTER_2_AMOUNT.value, DISASTER_2_LINE7.value) == DISASTER_2_LINE15B.value
   {}
 
-  // Line 15c Worksheet, Examples 1, 2 and 4.
+  // Line 15c Worksheet, Examples 1, 2 and 4: the reading that the module does not follow.
   const REPAID_LINE15A := StatuteNumber(10000, "Line 1: $10,000", IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet__b04)
   const REPAID_LINE7 := StatuteNumber(12500, "Line 2: $12,500", IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet__b04)
   const REPAID_ADOPTION := StatuteNumber(5000, "Line 3a: $5,000", IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet__b04)
@@ -1291,6 +1329,33 @@ module IRC_408_ProRataIraBasis {
   lemma PublishedCharityLimitFollowsTheRule()
     ensures CHARITY_LIMIT_2025.value >= CHARITY_LIMIT_d8A.value
     ensures CHARITY_LIMIT_2025.value % CHARITY_ROUNDING_d8G.value == 0
+  {}
+
+  // 26 CFR 1.408A-6 A-10, Example 5: $170,000 leaves a Roth IRA. $10,000 is regular contributions,
+  // $60,000 and $20,000 are conversions, and $80,000 is earnings and income.
+  const ROTH_PAID := StatuteNumber(170000, "balance in the account, $170,000", IrsSourceIds.CFR_s1_408a_6__qa10_ex5)
+  const ROTH_REGULAR := StatuteNumber(10000, "$10,000 of regular contributions", IrsSourceIds.CFR_s1_408a_6__qa10_ex5)
+  const ROTH_CONVERTED_TAXED := StatuteNumber(60000, "$60,000 of conversion contributions", IrsSourceIds.CFR_s1_408a_6__qa10_ex5)
+  const ROTH_CONVERTED_UNTAXED := StatuteNumber(20000, "$20,000 of conversion contributions", IrsSourceIds.CFR_s1_408a_6__qa10_ex5)
+  const ROTH_EARNINGS := StatuteNumber(80000, "the $80,000 allocable to earnings", IrsSourceIds.CFR_s1_408a_6__qa10_ex5)
+  // Example 4: of $85,000, nothing is income, because contributions and conversions cover it.
+  const ROTH_PAID_4 := StatuteNumber(85000, "distribution of $85,000", IrsSourceIds.CFR_s1_408a_6__qa10_ex4)
+
+  function RothOwner(paid: Dollars): Facts {
+    Facts(
+      StatedNondeductible(0), 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0,
+      0, 0, 0,
+      CENTS_PER_DOLLAR * paid, 0, 0, false, 0, 0, 0,
+      CENTS_PER_DOLLAR * ROTH_REGULAR.value, 0,
+      CENTS_PER_DOLLAR * (ROTH_CONVERTED_TAXED.value + ROTH_CONVERTED_UNTAXED.value), 0, 0
+    )
+  }
+
+  lemma Example_RothEarningsComeLast()
+    ensures Clause_408A_d_1_TaxableRothDistributions(RothOwner(ROTH_PAID.value)) == ROTH_EARNINGS.value
+    ensures Clause_408A_d_1_TaxableRothDistributions(RothOwner(ROTH_PAID_4.value)) == 0
   {}
 
   // ---------------------------------------------------------------------------

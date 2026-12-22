@@ -491,14 +491,11 @@
     "irs-8606-face-2025::sec::face-part-iii::b02",
     "irs-8606-inst-2025::sec::2025-line-15c-worksheet-2::b02",
     "irs-8606-inst-2025::sec::2025-line-15c-worksheet-2::b03",
-    "irs-8606-inst-2025::sec::2025-line-15c-worksheet-2::b06",
     "irs-8606-inst-2025::sec::2025-line-15c-worksheet-2::b07",
-    "irs-8606-inst-2025::sec::2025-line-15c-worksheet::b03",
     "irs-8606-inst-2025::sec::2025-line-15c-worksheet::b04",
     "irs-8606-inst-2025::sec::2025-line-15c-worksheet::b05",
     "irs-8606-inst-2025::sec::2025-line-25c-worksheet-2::b01",
     "irs-8606-inst-2025::sec::2025-line-25c-worksheet-2::b02",
-    "irs-8606-inst-2025::sec::2025-line-25c-worksheet-2::b05",
     "irs-8606-inst-2025::sec::example-1-in-february-2025-an-11-000::b01",
     "irs-8606-inst-2025::sec::example-1-in-february-2025-an-11-000::b03",
     "irs-8606-inst-2025::sec::line-14::b01",
@@ -658,8 +655,12 @@
     "irs-8995a-face-2025::sec::face-part-iv::b02",
     "irs-8995a-scha-face-2025::sec::face-part-i::b01",
     "irs-8995a-scha-face-2025::sec::face-part-i::b02",
+    "irs-pub-590a-2025::sec::nondeductible-contributions::b01",
     "irs-pub-590b-2025::sec::are-distributions-taxable::b03",
     "irs-pub-590b-2025::sec::are-distributions-taxable::b04",
-    "irs-pub-590b-2025::sec::are-distributions-taxable::b05"
+    "irs-pub-590b-2025::sec::are-distributions-taxable::b05",
+    "irs-pub-590b-2025::sec::early-distribution-repayments-worksheet::b02",
+    "irs-pub-590b-2025::sec::early-distribution-repayments-worksheet::b03",
+    "irs-pub-590b-2025::sec::figuring-the-taxable-part-of-your-ira-distribution::b01"
   ]
 }
