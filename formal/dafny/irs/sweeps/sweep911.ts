@@ -26,10 +26,11 @@
  * Where each `Facts` field comes from:
  *   - Scenario facts: `foreign_earned_income.*`, and for line 16 the filing status decision.
  *   - Lines of a section with its own module: Schedule 1 line 15, half of the self-employment tax
- *     (IRC_1401_SelfEmployment).
+ *     (IRC_1401_SelfEmployment); Form 1040 line 3a and Schedule D lines 18 and 19 (IRC_001h_CapitalGains;
+ *     sweep001.ts checks them on the scenarios with a Form 2555 too).
  *   - Lines of a section with NO module, so nothing here proves them: Schedule 1 line 14, the moving
- *     expense deduction of § 217; for line 16, Form 1040 lines 15 and 3a and the gain (Schedule D lines
- *     15 and 16, or Form 1040 line 7a); and the exchange rates of the engine's tables for amounts in a
+ *     expense deduction of § 217; for line 16, Form 1040 line 15, the gain (Schedule D lines 15 and 16, or
+ *     Form 1040 line 7a) and the election (Form 4952 lines 4e and 4g); and the exchange rates of the engine's tables for amounts in a
  *     foreign currency.
  *   - Constants, because the engine has no input for them: no abode in the United States, no combat zone,
  *     no waiver (§ 911(d)(4)), no pay for 2024, no housing allowance of the United States, the general
@@ -95,7 +96,7 @@ const FORM = "form-2555";
 const here = dirname(fileURLToPath(import.meta.url));
 const bundle = readFileSync(resolve(here, "../../generated/IrsChecker.js"), "utf8");
 const dafny = vm.runInNewContext(
-  `${bundle}\n;({ _dafny, BigNumber, TaxCore, IRC__055__AMT, IRC__911__ForeignEarnedIncome })`,
+  `${bundle}\n;({ _dafny, BigNumber, TaxCore, IRC__001h__CapitalGains, IRC__055__AMT, IRC__911__ForeignEarnedIncome })`,
   {
     require: createRequire(resolve(here, "../../../package.json")),
     console,
@@ -531,13 +532,36 @@ interface TaxInput {
   taxableIncome: number;
   qualifiedDividends: number;
   netCapitalGain: number;
+  /* Schedule D lines 18 and 19. */
+  gainAt28?: number;
+  gainAt25?: number;
+  /* Form 4952 lines 4g and 4e. */
+  elected?: number;
+  gainFromInvestmentProperty?: number;
 }
 
+/* The facts of the § 1(h) module. Lines 18 and 19 are its results, so their losses are already in them. */
 function taxedReturnOf(input: TaxInput): Dafny {
-  return law.TaxedReturn.create_TaxedReturn(
+  const gains = dafny.IRC__001h__CapitalGains;
+  const noBuildings = [seqOf([]), big(0), big(0), big(0)];
+  const facts = gains.Facts.create_Facts(
+    big(TAX_YEAR),
     dafny.TaxCore.FilingStatus[`create_${STATUSES[input.status]}`](),
-    ...[input.taxableIncome, input.qualifiedDividends, input.netCapitalGain, 0].map(big),
+    big(input.taxableIncome),
+    big(input.qualifiedDividends * 100),
+    big(input.netCapitalGain),
+    big(input.elected ?? 0),
+    big(input.gainFromInvestmentProperty ?? 0),
+    big(input.gainAt28 ?? 0),
+    seqOf([]),
+    big(0),
+    big(0),
+    gains.DepreciatedRealProperty.create_DepreciatedRealProperty(
+      ...noBuildings,
+      big(input.gainAt25 ?? 0),
+    ),
   );
+  return law.TaxedReturn.create_TaxedReturn(facts, big(0));
 }
 
 function checkTax(input: TaxInput, line45: number, line50: number, line16: number): Violation[] {
@@ -886,6 +910,14 @@ function taxInputOf(scenario: Scenario, result: Evaluated): TaxInput {
     netCapitalGain: filedOn(result, "schedule-d")
       ? Math.max(0, Math.min(...gains))
       : line(result, "form-1040", "line.7a"),
+    gainAt28: line(result, "schedule-d", "1.line.18_rate_gain_worksheet_amount"),
+    gainAt25: line(result, "schedule-d", "1.line.19_unrecaptured_sec1250_gain"),
+    elected: line(result, "form-4952", "0.line.4g_elected_investment_income"),
+    gainFromInvestmentProperty: line(
+      result,
+      "form-4952",
+      "0.line.4e_smaller_net_gain_or_capital_gain",
+    ),
   };
 }
 
@@ -927,23 +959,21 @@ function sweepReturn(scenario: Scenario, result: Evaluated, people: Person[]): v
     else leftOut.push(`${scenario.name} (Form 1040 line 16): engine gap: ${why.slice(0, 200)}`);
     return;
   }
-  const gainsAt25Or28 =
-    line(result, "schedule-d", "1.line.18_rate_gain_worksheet_amount") +
-    line(result, "schedule-d", "1.line.19_unrecaptured_sec1250_gain");
-  if (gainsAt25Or28 > 0) {
-    leftOut.push(
-      `${scenario.name} (Form 1040 line 16): gain at 25 or 28 percent, not in the module`,
-    );
-    return;
-  }
   if (!made.running) counts.taxes += 1;
   const line16 = line(result, "form-1040", "line.16");
-  const tax = checkTax(taxInputOf(scenario, result), line8d, line24j, line16);
+  const input = taxInputOf(scenario, result);
+  const tax = checkTax(input, line8d, line24j, line16);
   record(`${scenario.name} (Form 1040 line 16)`, tax);
 }
 
+/* The forms that line 16 reads when a made case adds gains or an election to a scenario without them. */
+const investmentForms = ({ facts }: Scenario): string[] => [
+  ...(facts.some(({ value }) => (value as { box2b?: number } | null)?.box2b) ? ["schedule-d"] : []),
+  ...(facts.some(({ key }) => key.startsWith("investment_interest.")) ? ["form-4952"] : []),
+];
+
 async function sweepScenario(scenario: Scenario): Promise<void> {
-  const needed = [FORM, "schedule-1", "form-1040"];
+  const needed = [FORM, "schedule-1", "form-1040", ...investmentForms(scenario)];
   const formIds = [...new Set([...scenario.forms.map(({ formId }) => formId), ...needed])];
   const owners = OWNERS.filter((owner) => answersOf(scenario, owner) !== undefined);
   const result = (await evaluateScenarioForms(scenario, formIds)) as Evaluated;
@@ -974,6 +1004,8 @@ interface MadeCase {
   facts?: Record<string, Record<string, unknown>>;
   /* Identity facts that the base does not have. */
   added?: Record<string, string>;
+  /* Investment interest facts that the base does not have. */
+  other?: Record<string, number>;
 }
 
 const NO_OTHER_PAY = {
@@ -1117,6 +1149,40 @@ const MADE_CASES: MadeCase[] = [
     answers: { ...NO_OTHER_PAY, wages: 120_000, housing: undefined },
     facts: { [W2]: { box1: 125_000 }, [DIVIDENDS]: { box1a: 90_000, box1b: 90_000 } },
   },
+  /* $30,000 of net capital gain: $6,000 of collectibles and $9,000 from depreciated buildings. */
+  {
+    name: "case gain at 25 and 28 percent",
+    base: "bair",
+    answers: { ...NO_OTHER_PAY, wages: 130_000, housing: undefined },
+    facts: {
+      [W2]: { box1: 330_000 },
+      [DIVIDENDS]: { box1a: 40_000, box1b: 10_000, box2a: 30_000, box2b: 9_000, box2d: 6_000 },
+    },
+  },
+  /* The capital gain excess with these gains: the engine must report a gap. */
+  {
+    name: "case gain at 25 and 28 percent above taxable income",
+    base: "bair",
+    answers: { ...NO_OTHER_PAY, wages: 120_000, housing: undefined },
+    facts: {
+      [W2]: { box1: 125_000 },
+      [DIVIDENDS]: { box1a: 10_000, box1b: 10_000, box2a: 60_000, box2b: 9_000, box2d: 6_000 },
+    },
+  },
+  {
+    name: "case investment income election",
+    base: "bair",
+    answers: { ...NO_OTHER_PAY, wages: 130_000, housing: undefined },
+    facts: {
+      [W2]: { box1: 330_000 },
+      [DIVIDENDS]: { box1a: 40_000, box1b: 10_000, box2a: 30_000 },
+    },
+    other: {
+      "investment_interest.expense_paid": 60_000,
+      "investment_interest.elected_qualified_dividends_and_gain": 35_000,
+      "investment_interest.investment_expenses": 0,
+    },
+  },
   {
     name: "case two spouses",
     base: "bair",
@@ -1197,7 +1263,11 @@ function madeScenario({ name, base, ...changes }: MadeCase, scenarios: Scenario[
       ? fact
       : { ...fact, value: { ...(fact.value as Record<string, unknown>), ...other } };
   });
-  if (changes.spouse === undefined) return { ...from, name, facts };
+  const interest = Object.entries(changes.other ?? {}).map(([key, value]) => ({
+    ...own,
+    ...{ id: `f-${key}`, category: "investment_income", key, value },
+  }));
+  if (changes.spouse === undefined) return { ...from, name, facts: [...facts, ...interest] };
   const key = makeForeignEarnedIncomeFactKey("spouse");
   const value = { ...(own.value as Record<string, unknown>), ...changes.spouse };
   const decisions = from.decisions.map((each) =>
@@ -1698,6 +1768,44 @@ function taxTests(): void {
   // $100,000 of gain on $90,000 of taxable income: $10,000 of excess. $90,000 at 15 percent.
   const gains = { ...single, taxableIncome: 90_000, netCapitalGain: 100_000 };
   expectAccepted("gain above taxable income", checkTax(gains, 130_000, 0, 13_500));
+  /*
+   * An election of all $40,000 of gain: the tax at the rates on $330,000, 35% less $30,452.75, less the tax
+   * on $130,000, $24,047. At the gain rate it would be $53,000.
+   */
+  const elected = {
+    ...{ ...single, taxableIncome: 200_000, netCapitalGain: 40_000 },
+    ...{ elected: 40_000, gainFromInvestmentProperty: 40_000 },
+  };
+  expectAccepted("an election of all gain", checkTax(elected, 130_000, 0, 61_000));
+  expectClause("no election", checkTax(elected, 130_000, 0, 53_000), "1040 line 16");
+  /* $210,000 at the rates is $44,263. $20,000 of gold at 28% is $5,600, or of a building at 25% $5,000. */
+  const gold = { ...single, taxableIncome: 100_000, netCapitalGain: 20_000 };
+  expectAccepted("28 percent", checkTax({ ...gold, gainAt28: 20_000 }, 130_000, 0, 25_816));
+  expectAccepted("25 percent", checkTax({ ...gold, gainAt25: 20_000 }, 130_000, 0, 25_216));
+  expectClause(
+    "15 percent",
+    checkTax({ ...gold, gainAt28: 20_000 }, 130_000, 0, 23_216),
+    "1040 line 16",
+  );
+  /*
+   * $30,000 of gain on $10,000 of taxable income: $20,000 of excess, which takes all $10,000 at 28 percent and
+   * $10,000 of the $15,000 at 25. $10,000 of gain is left: $5,000 at 25% and $5,000 at 15%.
+   */
+  const mixed = {
+    ...{ ...single, taxableIncome: 10_000, netCapitalGain: 30_000 },
+    ...{ gainAt28: 10_000, gainAt25: 15_000 },
+  };
+  expectAccepted("an excess with three rates", checkTax(mixed, 200_000, 0, 2_000));
+  expectClause("no excess taken", checkTax(mixed, 200_000, 0, 2_500), "1040 line 16");
+  /*
+   * 1H-ROUND-ONCE. 32% of $216,002 less $22,937 is $46,183.64, and 24% of $126,001 less $7,153 is $23,087.24.
+   * The difference is $23,096.40; in whole dollars line by line it is $23,097.
+   */
+  const uneven = { ...single, taxableIncome: 90_001 };
+  expectAccepted("regular tax rounded once", checkTax(uneven, 126_001, 0, 23_096));
+  expectAccepted("regular tax rounded by line", checkTax(uneven, 126_001, 0, 23_097));
+  for (const wrong of [23_095, 23_098])
+    expectClause(`regular tax ${wrong}`, checkTax(uneven, 126_001, 0, wrong), "1040 line 16");
 
   const status = dafny.TaxCore.FilingStatus.create_Single();
   const amt = (change: Record<string, unknown>, line45: number, line7: number): Violation[] =>
@@ -1713,6 +1821,21 @@ function taxTests(): void {
   // 28% of $248,200 less $4,782, less 26% of $148,200.
   expectAccepted("26 and 28 percent", amt(excess, 148_200, 26_182));
   expectClause("6251 line 7 + 1", amt(excess, 148_200, 26_183), "6251 line 7");
+  /*
+   * $50,001 above the exemption and $100,005 excluded: 26% of $150,006 is $39,001.56, and of $100,005
+   * $26,001.30. The difference is $13,000.26; line by line it is $13,001.
+   */
+  const unevenAmt = { adjustedGrossIncome: 138_101, taxableIncome: 122_351 };
+  expectAccepted("minimum tax rounded once", amt(unevenAmt, 100_005, 13_000));
+  expectAccepted("minimum tax rounded by line", amt(unevenAmt, 100_005, 13_001));
+  for (const wrong of [12_999, 13_002])
+    expectClause(`minimum tax ${wrong}`, amt(unevenAmt, 100_005, wrong), "6251 line 7");
+  /* The mixed gain above, with $10,000 above the exemption: again $5,000 at 25% and $5,000 at 15%. */
+  const mixedAmt = {
+    ...{ adjustedGrossIncome: 98_100, taxableIncome: 10_000, netCapitalGain: 30_000 },
+    ...{ gainTaxedAt28Percent: 10_000, unrecaptured1250Gain: 15_000 },
+  };
+  expectAccepted("minimum tax, an excess with three rates", amt(mixedAmt, 200_000, 2_000));
   const belowZero = amt({ ...excess, qualifiedDividends: -1 }, 130_000, 26_000);
   expectClause("dividends below 0", belowZero, "6251 line 7 facts");
   /*

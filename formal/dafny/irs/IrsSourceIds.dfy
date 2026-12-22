@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       160 section IDs, 6542 block IDs
+ * Constants:       160 section IDs, 6545 block IDs
  */
 
 module IrsSourceIds {
@@ -3845,6 +3845,8 @@ module IrsSourceIds {
   const CORPUS_irs_1040_inst_2025__foreign_earned_income_tax_worksheet_line_16__b02: string := "irs-1040-inst-2025::sec::foreign-earned-income-tax-worksheet-line-16::b02"
   const CORPUS_irs_1040_inst_2025__foreign_earned_income_tax_worksheet_line_16__b03: string := "irs-1040-inst-2025::sec::foreign-earned-income-tax-worksheet-line-16::b03"
   const CORPUS_irs_1040_inst_2025__foreign_earned_income_tax_worksheet_line_16__b04: string := "irs-1040-inst-2025::sec::foreign-earned-income-tax-worksheet-line-16::b04"
+  const CORPUS_irs_1040_inst_2025__line_16__b01: string := "irs-1040-inst-2025::sec::line-16::b01"
+  const CORPUS_irs_1040_inst_2025__line_16__b02: string := "irs-1040-inst-2025::sec::line-16::b02"
   const CORPUS_irs_1040_inst_2025__line_16__b03: string := "irs-1040-inst-2025::sec::line-16::b03"
   const CORPUS_irs_1040_inst_2025__line_3a__b01: string := "irs-1040-inst-2025::sec::line-3a::b01"
   const CORPUS_irs_1040_inst_2025__line_8__b01: string := "irs-1040-inst-2025::sec::line-8::b01"
@@ -3853,6 +3855,7 @@ module IrsSourceIds {
   const CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b03: string := "irs-1040-inst-2025::sec::qualified-dividends-and-capital-gain-tax-worksheet-line-16::b03"
   const CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b04: string := "irs-1040-inst-2025::sec::qualified-dividends-and-capital-gain-tax-worksheet-line-16::b04"
   const CORPUS_irs_1040_inst_2025__rounding_off_to_whole__b01: string := "irs-1040-inst-2025::sec::rounding-off-to-whole::b01"
+  const CORPUS_irs_1040_inst_2025__single_1__b02: string := "irs-1040-inst-2025::sec::single-1::b02"
   const CORPUS_irs_1040_inst_2025__tax_table_or_tax_computation_work__b01: string := "irs-1040-inst-2025::sec::tax-table-or-tax-computation-work::b01"
   const CORPUS_irs_1040s8_face_2025__face_part_i__b01: string := "irs-1040s8-face-2025::sec::face-part-i::b01"
   const CORPUS_irs_1040s8_face_2025__face_part_i__b02: string := "irs-1040s8-face-2025::sec::face-part-i::b02"

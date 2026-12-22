@@ -14,7 +14,9 @@
  *      checked instead of line 16:
  *        - Form 8615 (§ 1(g)): line 17, the tax on the child's taxable income;
  *        - Schedule J (§ 1301): line 4, the tax on the income without the elected farm income;
- *        - Form 2555 (§ 911(f)): no line of the return holds one. sweep911.ts checks line 16.
+ *        - Form 2555 (§ 911(f)): no line of the return holds one. sweep911.ts checks line 16, and this script
+ *          checks the other three lines.
+ *      Each run prints every tax that it takes off, and every return where another line is checked.
  *   3. Made returns through the engine, at each edge that few scenarios touch.
  *   4. The engine's two tax worksheets and its tax table on a grid of made amounts around every edge.
  *
@@ -31,9 +33,8 @@
  *     that no form prints.
  * Nothing here checks these amounts, nor the taxes that are taken off line 16.
  *
- * Known differences between the engine and the law are listed in KNOWN_DIFFERENCES. Each run prints them with
- * both amounts. They do not count as passed. An amount that changes, a difference that goes away, and any
- * other difference fail.
+ * Line 16 has two lawful amounts (1H-ROUND-ONCE): rounded once, and with each worksheet line rounded, as the
+ * engine does. Any other amount fails. The run names the returns where the two differ.
  */
 
 import { readFileSync } from "node:fs";
@@ -213,48 +214,24 @@ const textOf = (found: Violation[]): string =>
 
 const tracker = new SweepTracker();
 const leftOut: string[] = [];
-const counts = { scenarios: 0, line16: 0, line17: 0, line4: 0, made: 0, rows: 0, grid: 0 };
-/* Grid points where the engine's rounding gives another dollar (1H-ROUND-ONCE). */
-let roundedApart = 0;
-
-interface KnownDifference {
-  why: string;
-  lines: Record<string, [law: number, engine: number]>;
-}
+const counts = {
+  scenarios: 0,
+  line16: 0,
+  line17: 0,
+  line4: 0,
+  withForm2555: 0,
+  made: 0,
+  rows: 0,
+  grid: 0,
+};
+/* What is taken off line 16, and what is checked in its place. */
+const takenOff: string[] = [];
+const replaced: string[] = [];
+/* Returns, and grid points, where the engine has the second lawful amount and not the first. */
+const byLine: string[] = [];
+let gridByLine = 0;
 
 const LINE_16 = "1(h)(1)/1040 line 16";
-const ROUND_ONCE =
-  "1H-ROUND-ONCE: the engine rounds the tax at each rate, and the law rounds line 16 once";
-
-const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
-  becerra: {
-    why: `${ROUND_ONCE}. A joint return: 35% of $540,411 less $60,905.50 is $128,238.35, 15% of $27,176 is $4,076.40, and 25% of $1,052 is $263: $132,577.75`,
-    lines: { [LINE_16]: [132_578, 132_577] },
-  },
-  "tcb-ca-009": {
-    why: `${ROUND_ONCE}. A surviving spouse: 22% of $156,233 less $10,172 is $24,199.26, and 15% of $59,775 is $8,966.25: $33,165.51`,
-    lines: { [LINE_16]: [33_166, 33_165] },
-  },
-  morgan: {
-    why: `${ROUND_ONCE}. A joint return: 22% of $112,762 less $10,172 is $14,635.64, and 15% of $9,350 is $1,402.50: $16,038.14`,
-    lines: { [LINE_16]: [16_038, 16_039] },
-  },
-};
-const met = new Set<string>();
-
-function settleKnown(name: string, known: KnownDifference, found: Violation[]): void {
-  met.add(name);
-  console.log(`KNOWN DIFFERENCE ${name}: ${textOf(found)}. ${known.why}.`);
-  const isListed = ({ clause, law, engine }: Violation): boolean =>
-    known.lines[clause]?.[0] === law && known.lines[clause]?.[1] === engine;
-  const others = found.filter((each) => !isListed(each));
-  const gone = Object.keys(known.lines).filter(
-    (clause) => !found.some((each) => each.clause === clause),
-  );
-  if (others.length > 0) tracker.recordFail(`${name}: not a known difference: ${textOf(others)}`);
-  if (gone.length > 0)
-    tracker.recordFail(`${name}: the difference is gone, remove it: ${gone.join(", ")}`);
-}
 
 /* Which rules the checked returns reach, on scenarios and on made returns. */
 const RULES: ReadonlyArray<[rule: string, reached: (input: Input, parts: Parts) => boolean]> = [
@@ -330,6 +307,16 @@ function partsOf(status: Status, income: number, gains: Dafny): Parts {
     at28: parts.dtor_at28.toNumber(),
   };
 }
+
+/* The tax rounded once. */
+const lawTaxOf = (input: Input): number =>
+  gainsRules
+    .TaxWithGains(
+      statusOf(input.status),
+      big(input.taxableIncome),
+      gainsRules.GainsOf(factsOf(input)),
+    )
+    .toNumber();
 
 function countRules(input: Input, isMade: boolean): void {
   const parts = partsOf(input.status, input.taxableIncome, gainsRules.GainsOf(factsOf(input)));
@@ -669,25 +656,29 @@ function inputOf(scenario: Scenario, result: Evaluated): Input {
 }
 
 /* The amounts next to box 3 of line 16: "1291TAX 1,305; Form 8978 7,718". */
-function box3Taxes(result: Evaluated): number {
+function box3Taxes(result: Evaluated): [name: string, amount: number][] {
   const entries = str(linesOf(result, "form-1040"), "form-1040.line.16_other_form_number");
-  if (entries === "") return 0;
-  const amounts = entries.split("; ").map((entry) => {
-    const text = entry.slice(entry.lastIndexOf(" ") + 1);
+  if (entries === "") return [];
+  return entries.split("; ").map((entry) => {
+    const split = entry.lastIndexOf(" ");
+    const text = entry.slice(split + 1);
     const amount = numberIn(text.replaceAll(/[()-]/g, ""));
     if (Number.isNaN(amount)) throw new Error(`line 16 box 3 holds "${entry}"`);
-    return /[(-]/.test(text) ? -amount : amount;
+    return [entry.slice(0, split), /[(-]/.test(text) ? -amount : amount];
   });
-  return total(amounts);
 }
 
-/* The tax on taxable income in line 16. */
-const taxInLine16 = (result: Evaluated): number =>
-  line(result, "form-1040", "line.16") -
-  childrensForms(result, "line15") -
-  (lineOnEveryCopy(result, "form-4972", "line.30_tax_on_lump_sum_distribution") ||
-    lineOnEveryCopy(result, "form-4972", "line.7_capital_gain_tax")) -
-  box3Taxes(result);
+/* The taxes of other sections in line 16. */
+function otherTaxes(result: Evaluated): [name: string, amount: number][] {
+  const lumpSum =
+    lineOnEveryCopy(result, "form-4972", "line.30_tax_on_lump_sum_distribution") ||
+    lineOnEveryCopy(result, "form-4972", "line.7_capital_gain_tax");
+  const inBoxes: [string, number][] = [
+    ["Form 8814", childrensForms(result, "line15")],
+    ["Form 4972", lumpSum],
+  ];
+  return [...inBoxes, ...box3Taxes(result)].filter(([, amount]) => amount !== 0);
+}
 
 /* Why the engine leaves a line blank: a gap, or the answers it waits for. Undefined: it gives no reason. */
 function whyBlank(result: Evaluated, formId: string, fieldId: string): string | undefined {
@@ -714,24 +705,37 @@ interface Passing {
 const passing = new Map<string, Passing>();
 
 function record(name: string, found: Violation[], isMade: boolean): boolean {
-  const known = KNOWN_DIFFERENCES[name];
-  if (known !== undefined) settleKnown(name, known, found);
-  else if (found.length > 0) tracker.recordFail(`${name}: ${textOf(found)}`);
+  if (found.length > 0) tracker.recordFail(`${name}: ${textOf(found)}`);
   else if (isMade) counts.made += 1;
   else tracker.recordPass();
-  return known === undefined && found.length === 0;
+  return found.length === 0;
+}
+
+interface TaxLine {
+  count: "line16" | "line17" | "line4";
+  tax: number;
 }
 
 /* The amount to check, and the line it is on. Undefined: the return has none. */
-function taxLine(
-  result: Evaluated,
-): { count: "line16" | "line17" | "line4"; tax: number } | undefined {
+function taxLine(name: string, result: Evaluated): TaxLine | undefined {
+  const line16 = line(result, "form-1040", "line.16");
+  const inPlace = (count: TaxLine["count"], label: string, tax: number): TaxLine => {
+    replaced.push(`${name}: line 16 is $${line16}, not checked. ${label} is $${tax}, checked`);
+    return { count, tax };
+  };
   if (files(result, "form-2555")) return undefined;
-  if (files(result, "form-8615"))
-    return { count: "line17", tax: line(result, "form-8615", "0.line.17_tax_on_line_4") };
-  if (files(result, "schedule-j"))
-    return { count: "line4", tax: line(result, "schedule-j", "0.line.4_tax_on_line3_2025") };
-  return { count: "line16", tax: taxInLine16(result) };
+  if (files(result, "form-8615")) {
+    const tax = line(result, "form-8615", "0.line.17_tax_on_line_4");
+    return inPlace("line17", "Form 8615 line 17", tax);
+  }
+  if (files(result, "schedule-j")) {
+    const tax = line(result, "schedule-j", "0.line.4_tax_on_line3_2025");
+    return inPlace("line4", "Schedule J line 4", tax);
+  }
+  const others = otherTaxes(result);
+  for (const [tax, amount] of others)
+    takenOff.push(`${name}: ${tax}, $${amount} of the $${line16} on line 16`);
+  return { count: "line16", tax: line16 - total(others.map(([, amount]) => amount)) };
 }
 
 /* § 1301(a)(1)(A): Schedule J line 4 taxes the income without the elected farm income and its gain. */
@@ -760,18 +764,25 @@ function checkReturn(name: string, scenario: Scenario, result: Evaluated, isMade
     else leftOut.push(`${name}: ${why}`);
     return;
   }
-  const checked = taxLine(result);
-  if (checked === undefined) {
-    leftOut.push(`${name}: Form 2555 files, so § 911(f) gives line 16. sweep911.ts checks it`);
-    return;
-  }
+  const checked = taxLine(name, result);
   const input = withoutFarmIncome(inputOf(scenario, result), result);
+  const once = lawTaxOf(input);
   const snapshot = {
     line3a: num(form1040, "form-1040.line.3a"),
     line18: line(result, "schedule-d", "1.line.18_rate_gain_worksheet_amount"),
     line19: line(result, "schedule-d", "1.line.19_unrecaptured_sec1250_gain"),
-    tax: checked.tax,
+    tax: checked?.tax ?? once,
   };
+  if (checked === undefined) {
+    leftOut.push(
+      `${name}, line 16 only: Form 2555 files, so § 911(f) gives it. sweep911.ts checks it`,
+    );
+    record(`${name} (lines 3a, 18 and 19)`, checkGains(input, snapshot), isMade);
+    counts.withForm2555 += isMade ? 0 : 1;
+    return;
+  }
+  if (checked.tax !== once)
+    byLine.push(`${name}: $${checked.tax} in whole dollars line by line, $${once} rounded once`);
   if (!isMade) counts[checked.count] += 1;
   countRules(input, isMade);
   if (record(name, checkGains(input, snapshot), isMade)) passing.set(name, { input, snapshot });
@@ -1048,19 +1059,8 @@ function engineTax(status: Status, income: number, gains: GridGains): number {
   }).tax;
 }
 
-/* The tax at each rate rounded by itself: what 1H-ROUND-ONCE does not follow, and the engine does. */
-function roundedAtEachRate(status: Status, income: number, gains: GridGains): number {
-  const parts = partsOf(status, income, gainsWith(gains));
-  const ordinary = (amount: number): number =>
-    ratesRules.TaxOn(big(amount), statusOf(status)).toNumber();
-  const atRates = [
-    [15, parts.at15],
-    [20, parts.at20],
-    [25, parts.at25],
-    [28, parts.at28],
-  ].map(([rate, amount]) => wholeDollars(rate * amount));
-  return Math.min(ordinary(parts.ordinary) + total(atRates), ordinary(income));
-}
+const isLawful = (status: Status, income: number, gains: GridGains, tax: number): boolean =>
+  gainsRules.IsLawfulTax(statusOf(status), big(income), gainsWith(gains), big(tax));
 
 /* How a gain can be made up: dividends or gain, at each of the rates, and mixed. */
 const MIXES: ((gain: number) => GridGains)[] = [
@@ -1090,8 +1090,9 @@ function edgeIncomes(status: Status): number[] {
 }
 
 /*
- * At each point the total income is an edge, or the income that is no gain is one. A difference is only
- * the rounding of 1H-ROUND-ONCE: it is $1 or $2, and the engine's amount is the law's parts rounded one by one.
+ * At each point the total income is an edge, or the income that is no gain is one. The engine rounds each
+ * worksheet line, so it must have the second lawful amount, which is at most $2 from the first. Where they are
+ * $2 apart, the dollar between them must not pass.
  */
 function gridOfWorksheets(): void {
   for (const status of STATUSES)
@@ -1099,20 +1100,22 @@ function gridOfWorksheets(): void {
       for (const amount of GAIN_AMOUNTS)
         for (const mix of MIXES) {
           const gains = mix(amount);
-          for (const income of [edge, edge + gains.dividends + gains.gain]) {
-            const law = lawTax(status, income, gains);
-            const engine = engineTax(status, income, gains);
-            counts.grid += 1;
-            if (law === engine) continue;
-            const isRounding =
-              Math.abs(law - engine) <= 2 && engine === roundedAtEachRate(status, income, gains);
-            if (isRounding) roundedApart += 1;
-            else
-              tracker.recordFail(
-                `worksheet, ${status}, income ${income}, ${JSON.stringify(gains)}: law ${law}, engine ${engine}`,
-              );
-          }
+          for (const income of [edge, edge + gains.dividends + gains.gain])
+            checkPoint(status, income, gains);
         }
+}
+
+function checkPoint(status: Status, income: number, gains: GridGains): void {
+  const law = lawTax(status, income, gains);
+  const engine = engineTax(status, income, gains);
+  counts.grid += 1;
+  if (law === engine) return;
+  const where = `worksheet, ${status}, income ${income}, ${JSON.stringify(gains)}`;
+  fail(isLawful(status, income, gains, engine), `${where}: law ${law}, engine ${engine}`);
+  gridByLine += 1;
+  if (Math.abs(law - engine) !== 2) return;
+  const between = isLawful(status, income, gains, (law + engine) / 2);
+  tracker.recordNeg(!between, `${where}: the dollar between ${law} and ${engine} passes`);
 }
 
 /* === Negative tests === */
@@ -1248,7 +1251,25 @@ function amountsByHand(): void {
   /* 1H-ROUND-ONCE: 24% of $150,002 less $7,153 is $28,847.48, and 15% of $3,003 is $450.45: $29,297.93. */
   const cents = { ...none, gain: 3_003 };
   isTax("rounded once", lawTax("single", 153_005, cents), 29_298);
-  isTax("rounded at each rate", roundedAtEachRate("single", 153_005, cents), 29_297);
+  for (const [tax, right] of [
+    [29_296, false],
+    [29_297, true],
+    [29_298, true],
+    [29_299, false],
+  ] as const)
+    tracker.recordNeg(
+      isLawful("single", 153_005, cents, tax) === right,
+      `$${tax} is ${right ? "" : "not "}a lawful tax`,
+    );
+  /* Under $100,000 of ordinary income too, when gain is taxed at 15 and at 20 percent. */
+  const twoRates = { ...none, gain: 560_000 };
+  isTax("rounded once, two rates", lawTax("single", 600_003, twoRates), 90_643);
+  tracker.recordNeg(isLawful("single", 600_003, twoRates, 90_644), "$90,644 is a lawful tax");
+}
+
+function list(title: string, items: string[]): void {
+  console.log(`${title} (${items.length}):`);
+  for (const each of items) console.log(`  - ${each}`);
 }
 
 async function main(): Promise<void> {
@@ -1271,18 +1292,20 @@ async function main(): Promise<void> {
   changeOnPassingReturns();
   factsThatCannotBe();
   amountsByHand();
-  for (const name of Object.keys(KNOWN_DIFFERENCES))
-    fail(met.has(name), `${name}: a known difference, and it was not checked`);
 
   console.log(`Rows of printed tables that the module gives, at both ends: ${counts.rows}`);
   console.log(`2025 scenarios: ${counts.scenarios}`);
   console.log(`Returns with Form 1040 line 16 checked: ${counts.line16}`);
   console.log(`Returns with Form 8615 line 17 checked in its place: ${counts.line17}`);
   console.log(`Returns with Schedule J line 4 checked in its place: ${counts.line4}`);
+  console.log(`Returns with a Form 2555, lines 3a, 18 and 19 checked: ${counts.withForm2555}`);
   console.log(`Made returns through the engine that agree: ${counts.made}`);
   console.log(
-    `Made amounts in the engine's worksheets: ${counts.grid}. The engine's rounding is off by $1 or $2 on ${roundedApart} (1H-ROUND-ONCE)`,
+    `Made amounts in the engine's worksheets: ${counts.grid}, all lawful. On ${gridByLine} the engine has the amount rounded line by line`,
   );
+  list("Taxes of other sections taken off line 16, not checked here", takenOff);
+  list("Another line checked in the place of line 16", replaced);
+  list("The two lawful amounts differ (1H-ROUND-ONCE)", byLine);
   console.log("Returns that reach each rule (scenarios, made returns):");
   for (const [rule, count] of reached)
     console.log(
@@ -1290,7 +1313,6 @@ async function main(): Promise<void> {
     );
   console.log(`Left out (${ofScenarios} scenarios, ${leftOut.length - ofScenarios} made returns):`);
   for (const each of leftOut) console.log(`  - ${each}`);
-  console.log(`Known differences, not counted as passed: ${met.size}`);
   tracker.finish("IRC-001");
 }
 

@@ -9,9 +9,13 @@
  * lemmas prove that both give the statute's amounts.
  *
  * `TaxWithGains` is the tax of section 1 on any amount of income with gains. The modules of sections 55
- * and 911 can call it.
+ * and 911 can call it. Line 16 has two lawful amounts, and the check takes both and no other: the tax
+ * rounded once, and each worksheet line rounded (1H-ROUND-ONCE).
  *
  * What the module does not cover:
+ *   - The other taxes that Form 1040 line 16 adds: Form 8814 (section 1(g)(7)), Form 4972 (a lump-sum
+ *     distribution), Form 8621 (section 1291), Form 8978 (section 6226), section 962, section 965(i), and the
+ *     recapture of an education credit. The check is for the tax on taxable income without them.
  *   - Which dividends qualify, section 1(h)(11)(B) and (C): Form 1099-DIV and Schedule K-1 say it.
  *   - A loss on stock after an extraordinary dividend, which section 1(h)(11)(D)(ii) makes a long-term loss.
  *     The engine has no fact for such a dividend.
@@ -19,6 +23,9 @@
  *     property (section 1(h)(5)(B), 26 CFR 1.1(h)-1). The engine has no fact for such a sale.
  *   - The note on Form 4952 line 4e: a filer can take more of the investment income election from dividends
  *     and less from gain. The engine has no fact for it.
+ *   - A long-term loss that an estate or a trust passes on in its last year (Schedule K-1 of Form 1041, box 11
+ *     code D). The two gain worksheets add it to the carryover of Schedule D line 14. The engine reports a gap
+ *     for such a Schedule K-1.
  *   - The capital gain excess with Form 2555, section 911(f)(2): IRC_911_ForeignEarnedIncome.
  *
  * Where two texts differ, `ConflictRecords()` lists both readings. CONFLICT_ADJUDICATIONS.md has the
@@ -87,7 +94,7 @@ module IRC_001h_CapitalGains {
     rejected := RoundEachWorksheetLine,
     chosenSource := IrsSourceIds.USC_s6102__c,
     rejectedSource := IrsSourceIds.CORPUS_irs_1040_inst_2025__rounding_off_to_whole__b01,
-    reason := "Section 6102(c) and 26 CFR 301.6102-1(c) round only the amount that a form must show. They keep the cents of the items that go into it. Form 1040 line 16 is on the form. The two tax worksheets are not: the filer keeps them. So the tax at each rate stays in cents, and line 16 is rounded once. The instructions say the same of a sum, and also that who rounds must round all amounts, which the engine reads as each worksheet line. The two readings differ by $1 on some returns with gain and $100,000 or more of ordinary income."
+    reason := "Section 6102(c) and 26 CFR 301.6102-1(c) round only the amount that a form must show, and keep the cents of the items that go into it. Form 1040 line 16 is on the form. The two tax worksheets are not: the filer keeps them. So the better reading keeps the tax at each rate in cents and rounds line 16 once. The other method is lawful too, and the check accepts it: 26 CFR 301.6102-1(a) leaves the extent of rounding to the instructions, which tell a filer who rounds to round all amounts, and the IRS filled in this worksheet in whole dollars, line by line (Pub. 929 for 2004 and 2006). No other amount passes. The two differ by $1 or $2 when two or more parts of the tax have cents: $100,000 or more of ordinary income with gain, or gain at two rates on any income."
   )
 
   datatype SeparateReturnEnd = HalfThenIndexed | IndexedThenHalf
@@ -97,7 +104,7 @@ module IRC_001h_CapitalGains {
     rejected := IndexedThenHalf,
     chosenSource := IrsSourceIds.USC_s1__j_5_C,
     rejectedSource := IrsSourceIds.USC_s1__j_5_B,
-    reason := "Subsection (j)(5)(B)(ii)(I) gives a separate return half of $479,000, and (C) raises each of the dollar amounts and rounds the increase down to $50. Half of $479,000 raised by itself is $300,000. Half of the raised joint amount, $600,050, is $300,025. The Secretary prints $300,000 in Rev. Proc. 2024-40, section 2.03, and the worksheets follow it. For the zero rate the statute says in words half of the amount in effect for the taxable year, and here it does not. For 2019 the Secretary read it the other way (Rev. Proc. 2018-57). The difference is at most $1. Open for a tax professional."
+    reason := "Subsection (j)(5)(B)(ii)(I) gives a separate return half of $479,000, and (C) raises each of the dollar amounts and rounds the increase down to $50. Half of $479,000 raised by itself is $300,000. Half of the raised joint amount, $600,050, is $300,025. The Secretary prints $300,000 in Rev. Proc. 2024-40, section 2.03, and the worksheets follow it. For the zero rate the statute says in words half of the amount in effect for the taxable year, and here it does not. For 2019 the Secretary read it the other way (Rev. Proc. 2018-57). The tax differs by $1.25 at most, and so line 16 by $1 or $2. Open for a tax professional."
   )
 
   function RecordOf<T>(rule: RuleChoice<T>, kind: string, chosen: string, rejected: string, whenScope: string): RuleConflictRecord {
@@ -150,7 +157,7 @@ module IRC_001h_CapitalGains {
     collectibles: Dollars,                  // § 1(h)(5): the gain, less the loss, on collectibles held for more than one year
     smallBusinessStock: seq<SmallBusinessStock>,
     netShortTermLoss: Dollars,              // Schedule D line 7 (IRC_1211_1212_CapitalLossLimit)
-    longTermLossCarryover: Dollars,         // § 1212(b)(1)(B), Schedule D line 14
+    longTermLossCarryover: Dollars,         // § 1212(b)(1)(B), Schedule D line 14 (IRC_1211_1212_CapitalLossLimit)
     realProperty: DepreciatedRealProperty
   )
 
@@ -377,29 +384,34 @@ module IRC_001h_CapitalGains {
     Parts(ordinary, atZero, at15, at20, at25, income - ordinary - atZero - at15 - at20 - at25)
   }
 
+  // An amount on a worksheet line. By § 6102(c) it keeps its cents. By the instructions a filer who rounds
+  // rounds it.
+  function Clause_6102_c_WorksheetLine(amount: Cents, way: WholeDollars): Cents {
+    match way
+    case RoundTheTaxOnce => amount
+    case RoundEachWorksheetLine => CENTS_PER_DOLLAR * RoundRatio(amount, CENTS_PER_DOLLAR)
+  }
+
   // The sum of § 1(h)(1)(A) to (F), in cents. (A) is "a tax computed at the rates and in the same manner
   // as if this subsection had not been enacted", so on less than $100,000 it is the Tax Table's. The 0
   // percent of (B) adds nothing.
-  function Clause_1_h_1_SumCents(status: FilingStatus, p: Parts): Cents
+  function Clause_1_h_1_SumCents(status: FilingStatus, p: Parts, way: WholeDollars): Cents
     requires p.ordinary >= 0
   {
-    match ACTIVE_ROUNDING_RULE.chosen
-    case RoundTheTaxOnce =>
-      Rates.Clause_3_c_TaxCents(p.ordinary, status)
-      + RATE_h1C.value * p.at15 + RATE_h1D.value * p.at20 + RATE_h1E.value * p.at25 + RATE_h1F.value * p.at28
-    case RoundEachWorksheetLine =>
-      CENTS_PER_DOLLAR * (
-        Rates.TaxOn(p.ordinary, status)
-        + RoundRatio(RATE_h1C.value * p.at15, PERCENT) + RoundRatio(RATE_h1D.value * p.at20, PERCENT)
-        + RoundRatio(RATE_h1E.value * p.at25, PERCENT) + RoundRatio(RATE_h1F.value * p.at28, PERCENT))
+    Clause_6102_c_WorksheetLine(Rates.Clause_3_c_TaxCents(p.ordinary, status), way)
+    + Clause_6102_c_WorksheetLine(RATE_h1C.value * p.at15, way)
+    + Clause_6102_c_WorksheetLine(RATE_h1D.value * p.at20, way)
+    + Clause_6102_c_WorksheetLine(RATE_h1E.value * p.at25, way)
+    + Clause_6102_c_WorksheetLine(RATE_h1F.value * p.at28, way)
   }
 
   // § 1(h)(1): "the tax imposed by this section for such taxable year shall not exceed the sum". The
   // text asks for a net capital gain. With none, all income is in (A), and the two amounts are the same.
-  function Clause_1_h_1_TaxCents(status: FilingStatus, income: Dollars, g: Gains): Cents
+  function Clause_1_h_1_TaxCents(status: FilingStatus, income: Dollars, g: Gains, way: WholeDollars): Cents
     requires income >= 0 && ValidGains(g)
   {
-    Min(Rates.Clause_3_c_TaxCents(income, status), Clause_1_h_1_SumCents(status, Clause_1_h_1_Parts(status, income, g)))
+    Min(Clause_6102_c_WorksheetLine(Rates.Clause_3_c_TaxCents(income, status), way),
+        Clause_1_h_1_SumCents(status, Clause_1_h_1_Parts(status, income, g), way))
   }
 
   // § 6102(a)(2): half a dollar or more goes up.
@@ -407,11 +419,26 @@ module IRC_001h_CapitalGains {
     RoundRatio(tax, CENTS_PER_DOLLAR)
   }
 
+  function TaxByMethod(status: FilingStatus, income: Dollars, g: Gains, way: WholeDollars): Dollars
+    requires income >= 0 && ValidGains(g)
+  {
+    Clause_6102_a_WholeDollars(Clause_1_h_1_TaxCents(status, income, g, way))
+  }
+
   // The tax of §§ 1 and 3 on an amount of taxable income with these gains, as line 16 shows it.
   function TaxWithGains(status: FilingStatus, income: Dollars, g: Gains): Dollars
     requires income >= 0 && ValidGains(g)
   {
-    Clause_6102_a_WholeDollars(Clause_1_h_1_TaxCents(status, income, g))
+    TaxByMethod(status, income, g, ACTIVE_ROUNDING_RULE.chosen)
+  }
+
+  // 26 CFR § 301.6102-1(a): "The extent to which, and the conditions under which, such whole dollar amounts
+  // shall be entered on any form will be set forth in the instructions". So each method is lawful.
+  predicate IsLawfulTax(status: FilingStatus, income: Dollars, g: Gains, tax: Dollars)
+    requires income >= 0 && ValidGains(g)
+  {
+    || tax == TaxByMethod(status, income, g, ACTIVE_ROUNDING_RULE.chosen)
+    || tax == TaxByMethod(status, income, g, ACTIVE_ROUNDING_RULE.rejected)
   }
 
   // ---------------------------------------------------------------------------
@@ -432,12 +459,13 @@ module IRC_001h_CapitalGains {
     if f.netCapitalGain > 0 then amount else 0
   }
 
-  function Expected(f: Facts): ReturnSnapshot
-    requires ValidFacts(f)
-  {
-    ReturnSnapshot(
-      Clause_1_h_11_B_QualifiedDividends(f), GainsOf(f).rate28, GainsOf(f).unrecaptured1250,
-      TaxWithGains(f.filingStatus, f.taxableIncome, GainsOf(f)))
+  // The three lines, and one of the two lawful amounts of the tax.
+  predicate ReturnObeys_IRC_001h(f: Facts, r: ReturnSnapshot) {
+    && ValidFacts(f)
+    && r.form1040Line3a == Clause_1_h_11_B_QualifiedDividends(f)
+    && r.scheduleDLine18 == GainsOf(f).rate28
+    && r.scheduleDLine19 == GainsOf(f).unrecaptured1250
+    && IsLawfulTax(f.filingStatus, f.taxableIncome, GainsOf(f), r.tax)
   }
 
   function CheckLine(clause: string, reason: string, expected: Dollars, actual: Dollars): seq<ClauseViolation>
@@ -447,16 +475,17 @@ module IRC_001h_CapitalGains {
   }
 
   function Check_IRC_001h(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
-    ensures |Check_IRC_001h(f, r)| == 0 <==> ValidFacts(f) && r == Expected(f)
+    ensures |Check_IRC_001h(f, r)| == 0 <==> ReturnObeys_IRC_001h(f, r)
   {
     if !ValidFacts(f) then
       [ClauseViolation("IRC § 1(h)", "001h facts", "The facts are not those of a 2025 return", TAX_YEAR, f.taxYear)]
     else
-      var e := Expected(f);
-      CheckLine("1(h)(11)(B)/1040 line 3a", "Qualified dividends", e.form1040Line3a, r.form1040Line3a)
-      + CheckLine("1(h)(4)/Schedule D line 18", "28-percent rate gain", e.scheduleDLine18, r.scheduleDLine18)
-      + CheckLine("1(h)(6)/Schedule D line 19", "Unrecaptured section 1250 gain", e.scheduleDLine19, r.scheduleDLine19)
-      + CheckLine("1(h)(1)/1040 line 16", "Tax on taxable income", e.tax, r.tax)
+      var g := GainsOf(f);
+      CheckLine("1(h)(11)(B)/1040 line 3a", "Qualified dividends", Clause_1_h_11_B_QualifiedDividends(f), r.form1040Line3a)
+      + CheckLine("1(h)(4)/Schedule D line 18", "28-percent rate gain", g.rate28, r.scheduleDLine18)
+      + CheckLine("1(h)(6)/Schedule D line 19", "Unrecaptured section 1250 gain", g.unrecaptured1250, r.scheduleDLine19)
+      + (if IsLawfulTax(f.filingStatus, f.taxableIncome, g, r.tax) then []
+         else CheckLine("1(h)(1)/1040 line 16", "Tax on taxable income", TaxWithGains(f.filingStatus, f.taxableIncome, g), r.tax))
   }
 
   // ---------------------------------------------------------------------------
@@ -479,29 +508,116 @@ module IRC_001h_CapitalGains {
     ensures Clause_1_h_1_Parts(status, income, g).at28 <= g.rate28
   {}
 
-  // The subsection can only lower the tax.
-  lemma NeverMoreThanTheOrdinaryTax(status: FilingStatus, income: Dollars, g: Gains)
+  // The subsection can only lower the tax, by either method.
+  lemma NeverMoreThanTheOrdinaryTax(status: FilingStatus, income: Dollars, g: Gains, way: WholeDollars)
     requires income >= 0 && ValidGains(g)
-    ensures TaxWithGains(status, income, g) <= Rates.TaxOn(income, status)
+    ensures TaxByMethod(status, income, g, way) <= Rates.TaxOn(income, status)
   {
-    RoundRatioMonotone(Clause_1_h_1_TaxCents(status, income, g), Rates.Clause_3_c_TaxCents(income, status), CENTS_PER_DOLLAR);
+    var ordinary := Rates.Clause_3_c_TaxCents(income, status);
+    LinesStayWhole(ordinary, way);
+    RoundRatioMonotone(Clause_1_h_1_TaxCents(status, income, g, way), Clause_6102_c_WorksheetLine(ordinary, way), CENTS_PER_DOLLAR);
   }
+
+  // Rounding a line and then the total is rounding once.
+  lemma LinesStayWhole(amount: Cents, way: WholeDollars)
+    ensures RoundRatio(Clause_6102_c_WorksheetLine(amount, way), CENTS_PER_DOLLAR) == RoundRatio(amount, CENTS_PER_DOLLAR)
+  {}
 
   lemma NoGainIsAllOrdinary(status: FilingStatus, income: Dollars, rate28: Dollars, unrecaptured1250: Dollars)
     requires income >= 0 && rate28 >= 0 && unrecaptured1250 >= 0
     ensures Clause_1_h_1_Parts(status, income, Gains(0, 0, rate28, unrecaptured1250)) == Parts(income, 0, 0, 0, 0, 0)
   {}
 
-  // With no gain and no dividends the tax is that of the rates or the table.
-  lemma NoGainNoChange(status: FilingStatus, income: Dollars, rate28: Dollars, unrecaptured1250: Dollars)
+  // With no gain and no dividends the tax is that of the rates or the table, by either method.
+  lemma NoGainNoChange(status: FilingStatus, income: Dollars, rate28: Dollars, unrecaptured1250: Dollars, way: WholeDollars)
     requires income >= 0 && rate28 >= 0 && unrecaptured1250 >= 0
-    ensures TaxWithGains(status, income, Gains(0, 0, rate28, unrecaptured1250)) == Rates.TaxOn(income, status)
+    ensures TaxByMethod(status, income, Gains(0, 0, rate28, unrecaptured1250), way) == Rates.TaxOn(income, status)
   {
     NoGainIsAllOrdinary(status, income, rate28, unrecaptured1250);
+    LinesStayWhole(Rates.Clause_3_c_TaxCents(income, status), way);
+    ZeroStaysZero(way);
     hide *;
-    reveal TaxWithGains(), Clause_1_h_1_TaxCents(), Clause_1_h_1_SumCents(), Clause_6102_a_WholeDollars(), Rates.TaxOn();
-    reveal ACTIVE_ROUNDING_RULE, CENTS_PER_DOLLAR, Rates.CENTS_PER_DOLLAR, ValidGains(), Min();
+    reveal TaxByMethod(), Clause_1_h_1_TaxCents(), Clause_1_h_1_SumCents(), Clause_6102_a_WholeDollars(), Rates.TaxOn();
+    reveal CENTS_PER_DOLLAR, Rates.CENTS_PER_DOLLAR, ValidGains(), Min();
   }
+
+  lemma ZeroStaysZero(way: WholeDollars)
+    ensures Clause_6102_c_WorksheetLine(0, way) == 0
+  {}
+
+  // A rounded line is whole dollars, and at most 50 cents from the amount.
+  lemma RoundedLine(amount: Cents) returns (dollars: Dollars)
+    ensures Clause_6102_c_WorksheetLine(amount, RoundEachWorksheetLine) == CENTS_PER_DOLLAR * dollars
+    ensures -PERCENT <= HALVES * (CENTS_PER_DOLLAR * dollars - amount) <= PERCENT
+  {
+    dollars := RoundRatio(amount, CENTS_PER_DOLLAR);
+  }
+
+  // 20 percent of whole dollars ends in 0, 20, 40, 60 or 80 cents, so its rounding moves less than 50 cents.
+  lemma RoundedLineAt20Percent(gain: Dollars) returns (dollars: Dollars)
+    ensures Clause_6102_c_WorksheetLine(RATE_h1D.value * gain, RoundEachWorksheetLine) == CENTS_PER_DOLLAR * dollars
+    ensures -PERCENT < HALVES * (CENTS_PER_DOLLAR * dollars - RATE_h1D.value * gain) < PERCENT
+  {
+    dollars := RoundRatio(RATE_h1D.value * gain, CENTS_PER_DOLLAR);
+  }
+
+  const TWO_DOLLARS_AND_A_HALF: Cents := (HALVES + HALVES + 1) * PERCENT / HALVES
+
+  lemma SumsAreNear(status: FilingStatus, p: Parts) returns (dollars: Dollars)
+    requires p.ordinary >= 0
+    ensures Clause_1_h_1_SumCents(status, p, RoundEachWorksheetLine) == CENTS_PER_DOLLAR * dollars
+    ensures -TWO_DOLLARS_AND_A_HALF < CENTS_PER_DOLLAR * dollars - Clause_1_h_1_SumCents(status, p, RoundTheTaxOnce) < TWO_DOLLARS_AND_A_HALF
+  {
+    var ordinary := RoundedLine(Rates.Clause_3_c_TaxCents(p.ordinary, status));
+    var at15 := RoundedLine(RATE_h1C.value * p.at15);
+    var at20 := RoundedLineAt20Percent(p.at20);
+    var at25 := RoundedLine(RATE_h1E.value * p.at25);
+    var at28 := RoundedLine(RATE_h1F.value * p.at28);
+    dollars := ordinary + at15 + at20 + at25 + at28;
+    hide *;
+    reveal Clause_1_h_1_SumCents(), Clause_6102_c_WorksheetLine(), HALVES, PERCENT, CENTS_PER_DOLLAR, TWO_DOLLARS_AND_A_HALF;
+  }
+
+  // The two lawful amounts are never more than $2 apart.
+  lemma TheTwoMethodsAreNear(status: FilingStatus, income: Dollars, g: Gains)
+    requires income >= 0 && ValidGains(g)
+    ensures -HALVES <= TaxByMethod(status, income, g, RoundEachWorksheetLine) - TaxByMethod(status, income, g, RoundTheTaxOnce) <= HALVES
+  {
+    hide *;
+    reveal ValidGains();
+    EachDollarHasOneRate(status, income, g);
+    var sum := SumsAreNear(status, Clause_1_h_1_Parts(status, income, g));
+    var ordinary := RoundedLine(Rates.Clause_3_c_TaxCents(income, status));
+    var dollars := Min(ordinary, sum);
+    var once := Clause_1_h_1_TaxCents(status, income, g, RoundTheTaxOnce);
+    reveal HALVES, PERCENT, CENTS_PER_DOLLAR, TWO_DOLLARS_AND_A_HALF;
+    MinOfSums(status, income, g, ordinary, sum);
+    Near(dollars, once);
+    reveal TaxByMethod(), Clause_6102_a_WholeDollars();
+  }
+
+  // The smaller of two amounts moves no more than the two do.
+  lemma MinOfSums(status: FilingStatus, income: Dollars, g: Gains, ordinary: Dollars, sum: Dollars)
+    requires income >= 0 && ValidGains(g)
+    requires Clause_1_h_1_Parts(status, income, g).ordinary >= 0
+    requires var tax := Rates.Clause_3_c_TaxCents(income, status);
+             && Clause_6102_c_WorksheetLine(tax, RoundEachWorksheetLine) == CENTS_PER_DOLLAR * ordinary
+             && -PERCENT <= HALVES * (CENTS_PER_DOLLAR * ordinary - tax) <= PERCENT
+    requires var p := Clause_1_h_1_Parts(status, income, g);
+             && Clause_1_h_1_SumCents(status, p, RoundEachWorksheetLine) == CENTS_PER_DOLLAR * sum
+             && -TWO_DOLLARS_AND_A_HALF < CENTS_PER_DOLLAR * sum - Clause_1_h_1_SumCents(status, p, RoundTheTaxOnce) < TWO_DOLLARS_AND_A_HALF
+    ensures Clause_1_h_1_TaxCents(status, income, g, RoundEachWorksheetLine) == CENTS_PER_DOLLAR * Min(ordinary, sum)
+    ensures -TWO_DOLLARS_AND_A_HALF < CENTS_PER_DOLLAR * Min(ordinary, sum) - Clause_1_h_1_TaxCents(status, income, g, RoundTheTaxOnce) < TWO_DOLLARS_AND_A_HALF
+  {
+    hide *;
+    reveal Clause_1_h_1_TaxCents(), Clause_6102_c_WorksheetLine(), Min();
+    reveal HALVES, PERCENT, CENTS_PER_DOLLAR, TWO_DOLLARS_AND_A_HALF;
+  }
+
+  lemma Near(dollars: Dollars, once: Cents)
+    requires -TWO_DOLLARS_AND_A_HALF < CENTS_PER_DOLLAR * dollars - once < TWO_DOLLARS_AND_A_HALF
+    ensures -HALVES <= RoundRatio(CENTS_PER_DOLLAR * dollars, CENTS_PER_DOLLAR) - RoundRatio(once, CENTS_PER_DOLLAR) <= HALVES
+  {}
 
   // The losses of § 1(h)(4)(B) use up the gain at 28 percent first, then the gain at 25 percent, and each
   // dollar of loss counts once.
@@ -623,7 +739,7 @@ module IRC_001h_CapitalGains {
     Rates.Indexed(base, now, ROUNDING_j5C.value)
   }
 
-  // § 1(j)(5)(C) indexes these amounts from 2017, as § 1(j)(3)(B)(i) does the higher brackets. One
+  // § 1(j)(5)(C) indexes these amounts from 2017, as § 1(j)(3)(B)(i) did all brackets of 2025. One
   // adjustment gives all of them, and half of $479,000 raised by itself is among them.
   lemma TheAmountsOf2025AreTheIndexedOnes()
     ensures Rates.AllFromOneAdjustment(
@@ -633,7 +749,7 @@ module IRC_001h_CapitalGains {
        IndexedAmount(FIFTEEN_END_HEAD.value, FIFTEEN_END_HEAD_2025.value),
        IndexedAmount(FIFTEEN_END_OTHER.value, FIFTEEN_END_SINGLE_2025.value),
        IndexedAmount(FIFTEEN_END_JOINT.value / HALVES, FIFTEEN_END_SEPARATE_2025.value)]
-      + Rates.HigherEnds(MFJ) + Rates.HigherEnds(HOH) + Rates.HigherEnds(Single) + Rates.HigherEnds(MFS))
+      + Rates.IndexedEnds(MFJ) + Rates.IndexedEnds(HOH) + Rates.IndexedEnds(Single) + Rates.IndexedEnds(MFS))
   {}
 
   // ---------------------------------------------------------------------------
@@ -735,10 +851,14 @@ module IRC_001h_CapitalGains {
         IrsSourceIds.CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b04,
         IrsSourceIds.CORPUS_irs_1040sd_inst_2025__schedule_d_tax_worksheet_continued_keep_for_your_records__b03
       ]),
-      ClauseCitation("Clause_6102_a_WholeDollars", [
-        IrsSourceIds.USC_s6102__a,
+      ClauseCitation("Clause_6102_c_WorksheetLine", [
         IrsSourceIds.USC_s6102__c,
-        IrsSourceIds.CFR_s301_6102_1__c
+        IrsSourceIds.CFR_s301_6102_1__c,
+        IrsSourceIds.CFR_s301_6102_1__a,
+        IrsSourceIds.CORPUS_irs_1040_inst_2025__rounding_off_to_whole__b01
+      ]),
+      ClauseCitation("Clause_6102_a_WholeDollars", [
+        IrsSourceIds.USC_s6102__a
       ])
     ]
   }
@@ -750,12 +870,20 @@ module IRC_001h_CapitalGains {
   const NOT_AFTER_2017: string := "Subsection (j)(1)(A): subsection (i) shall not apply after 2017"
   const ESTATES: string := "The tax of an estate or a trust. The module is for an individual's return"
 
+  // What Form 1040 line 16 adds to the tax on taxable income.
+  const OTHER_TAXES_1: string := "Form 1040 line 16 adds the taxes of Forms 8814 and 4972, of section 962, of an education credit recapture and of section 1291 (Form 8621). The module gives the tax on taxable income only. The sweep takes each of them off line 16 and prints its amount"
+  const OTHER_TAXES_2: string := "Form 1040 line 16 also adds the tax of Form 8978 (section 6226). The sweep takes it off and prints its amount"
+  const OTHER_TAXES_3: string := "Form 1040 line 16 also adds a tax triggered under section 965(i). No scenario has one"
+
   function Coverage(): ModuleCoverage {
     ModuleCoverage(
       moduleName := "IRC_001h_CapitalGains",
       coveredSections := [IrsSourceIds.SEC_USC_s1],
       clauseCitations := ClauseCitations(),
       outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.CORPUS_irs_1040_inst_2025__line_16__b01, OTHER_TAXES_1),
+        OutOfScopeBlock(IrsSourceIds.CORPUS_irs_1040_inst_2025__line_16__b02, OTHER_TAXES_2),
+        OutOfScopeBlock(IrsSourceIds.CORPUS_irs_1040_inst_2025__single_1__b02, OTHER_TAXES_3),
         OutOfScopeBlock(IrsSourceIds.USC_s1__a, ORDINARY_RATES),
         OutOfScopeBlock(IrsSourceIds.USC_s1__b, ORDINARY_RATES),
         OutOfScopeBlock(IrsSourceIds.USC_s1__c, ORDINARY_RATES),

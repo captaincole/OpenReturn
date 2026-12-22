@@ -10,6 +10,9 @@
  *   - The tax on gains at the lower rates: IRC_001h_CapitalGains.
  *   - The tax of a child with unearned income, section 1(g), and income averaging, section 1301. Both take
  *     the tax on other amounts, which this module gives, and compare or add them by rules of their own.
+ *   - The other taxes that Form 1040 line 16 adds: Form 8814 (section 1(g)(7)), Form 4972 (a lump-sum
+ *     distribution), Form 8621 (section 1291), Form 8978 (section 6226), section 962, section 965(i), and the
+ *     recapture of an education credit. The check is for the tax on taxable income without them.
  *   - A return for less than 12 months after a change of the accounting period, section 3(b)(1). The
  *     engine has no fact for one.
  */
@@ -445,26 +448,21 @@ module IRC_001j_RateSchedule {
     Indexed(base, now, if status == Single || status == MFS then ROUNDING_f7B.value else ROUNDING_f7A.value)
   }
 
-  // The brackets that end at 10 and 12 percent, § 1(j)(3)(B).
-  function LowerEnds(status: FilingStatus): seq<Indexed> {
+  // Where the six rates end, with the amounts of 2018 and of 2025.
+  function IndexedEnds(status: FilingStatus): seq<Indexed> {
     var printed := Clause_1_j_2_Tables(status);
     var now := Clause_1_j_3_B_PrescribedTables(status);
-    [IndexedEnd(printed.end1, now.end1, status), IndexedEnd(printed.end2, now.end2, status)]
-  }
-
-  // The higher brackets, which § 1(j)(3)(B)(i) indexes from 2017.
-  function HigherEnds(status: FilingStatus): seq<Indexed> {
-    var printed := Clause_1_j_2_Tables(status);
-    var now := Clause_1_j_3_B_PrescribedTables(status);
-    [IndexedEnd(printed.end3, now.end3, status), IndexedEnd(printed.end4, now.end4, status),
+    [IndexedEnd(printed.end1, now.end1, status), IndexedEnd(printed.end2, now.end2, status),
+     IndexedEnd(printed.end3, now.end3, status), IndexedEnd(printed.end4, now.end4, status),
      IndexedEnd(printed.end5, now.end5, status), IndexedEnd(printed.end6, now.end6, status)]
   }
 
-  // The amounts of 2018 and of 2025 fit § 1(j)(3)(B): one adjustment gives every lower end, and one gives
-  // every higher end, for all four tables. A wrong digit in most of them would break this.
+  // The amounts of 2018 and of 2025 fit § 1(j)(3)(B): one adjustment, from 2017, gives all 24 ends of the four
+  // tables. A wrong digit in most of them would break this. The library prints (B)(i) with the words "solely
+  // for purposes of ... any rate bracket higher than 12 percent", which leave the lower brackets to another
+  // base year. Pub. L. 119-21, § 70101(b) and (c), put them in for taxable years after 2025.
   lemma TheTablesOf2025AreTheIndexedOnes()
-    ensures AllFromOneAdjustment(LowerEnds(MFJ) + LowerEnds(HOH) + LowerEnds(Single) + LowerEnds(MFS))
-    ensures AllFromOneAdjustment(HigherEnds(MFJ) + HigherEnds(HOH) + HigherEnds(Single) + HigherEnds(MFS))
+    ensures AllFromOneAdjustment(IndexedEnds(MFJ) + IndexedEnds(HOH) + IndexedEnds(Single) + IndexedEnds(MFS))
   {}
 
   // ---------------------------------------------------------------------------
@@ -531,12 +529,20 @@ module IRC_001j_RateSchedule {
   const NOT_AFTER_2017: string := "Subsection (j)(1)(A): subsection (i) shall not apply after 2017"
   const ESTATES: string := "The tax of an estate or a trust. The module is for an individual's return"
 
+  // What Form 1040 line 16 adds to the tax on taxable income.
+  const OTHER_TAXES_1: string := "Form 1040 line 16 adds the taxes of Forms 8814 and 4972, of section 962, of an education credit recapture and of section 1291 (Form 8621). The module gives the tax on taxable income only. The sweep takes each of them off line 16 and prints its amount"
+  const OTHER_TAXES_2: string := "Form 1040 line 16 also adds the tax of Form 8978 (section 6226). The sweep takes it off and prints its amount"
+  const OTHER_TAXES_3: string := "Form 1040 line 16 also adds a tax triggered under section 965(i). No scenario has one"
+
   function Coverage(): ModuleCoverage {
     ModuleCoverage(
       moduleName := "IRC_001j_RateSchedule",
       coveredSections := [IrsSourceIds.SEC_USC_s1, IrsSourceIds.SEC_USC_s3],
       clauseCitations := ClauseCitations(),
       outOfScope := [
+        OutOfScopeBlock(IrsSourceIds.CORPUS_irs_1040_inst_2025__line_16__b01, OTHER_TAXES_1),
+        OutOfScopeBlock(IrsSourceIds.CORPUS_irs_1040_inst_2025__line_16__b02, OTHER_TAXES_2),
+        OutOfScopeBlock(IrsSourceIds.CORPUS_irs_1040_inst_2025__single_1__b02, OTHER_TAXES_3),
         OutOfScopeBlock(IrsSourceIds.USC_s1__a, OTHER_TABLE),
         OutOfScopeBlock(IrsSourceIds.USC_s1__b, OTHER_TABLE),
         OutOfScopeBlock(IrsSourceIds.USC_s1__c, OTHER_TABLE),
