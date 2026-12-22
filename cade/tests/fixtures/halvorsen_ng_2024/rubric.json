@@ -9,6 +9,15 @@
     "value": "Married filing jointly"
   },
   {
+    "id": "form_1040_005",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Primary name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
     "id": "form_1040_006",
     "pdf": "f1040.pdf",
     "page": 1,
@@ -18,6 +27,15 @@
     "value": "666-47-3826"
   },
   {
+    "id": "form_1040_007",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Spouse name",
+    "bucket": "MUST_REDACT",
+    "type": "name_spouse",
+    "value": "Priya A. Halvorsen-Ng"
+  },
+  {
     "id": "form_1040_008",
     "pdf": "f1040.pdf",
     "page": 1,
@@ -25,6 +43,42 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-22-9518"
+  },
+  {
+    "id": "form_1040_009",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Home address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
+  },
+  {
+    "id": "form_1040_010",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Primary phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(720) 555-0101"
+  },
+  {
+    "id": "form_1040_011",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Primary email",
+    "bucket": "MUST_REDACT",
+    "type": "email",
+    "value": "magnus.hng@example.net"
+  },
+  {
+    "id": "form_1040_012",
+    "pdf": "f1040.pdf",
+    "page": 1,
+    "label": "Dependent name",
+    "bucket": "MUST_REDACT",
+    "type": "name_dependent",
+    "value": "Ingrid S. Halvorsen-Ng"
   },
   {
     "id": "form_1040_013",
@@ -252,6 +306,69 @@
     "value": "24,954."
   },
   {
+    "id": "form_1040_040",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Primary signature",
+    "bucket": "MUST_REDACT",
+    "type": "signature_name",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1040_041",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Spouse signature",
+    "bucket": "MUST_REDACT",
+    "type": "signature_name",
+    "value": "Priya A. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1040_042",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Primary occupation in signature block",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Biomedical Device Engineer"
+  },
+  {
+    "id": "form_1040_043",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Primary phone in signature block (p2)",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(720) 555-0101"
+  },
+  {
+    "id": "form_1040_044",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Primary email in signature block (p2)",
+    "bucket": "MUST_REDACT",
+    "type": "email",
+    "value": "magnus.hng@example.net"
+  },
+  {
+    "id": "form_1040_045",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Preparer name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Heather K. Whitcomb"
+  },
+  {
+    "id": "form_1040_046",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Preparer signature",
+    "bucket": "MUST_REDACT",
+    "type": "signature_name",
+    "value": "Heather K. Whitcomb"
+  },
+  {
     "id": "form_1040_047",
     "pdf": "f1040.pdf",
     "page": 2,
@@ -270,6 +387,24 @@
     "value": "284716"
   },
   {
+    "id": "form_1040_049",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Preparer firm name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Whitcomb & Associates Tax Advisors"
+  },
+  {
+    "id": "form_1040_050",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Preparer firm address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "1840 Larimer Street, Suite 410, Denver, CO 80202"
+  },
+  {
     "id": "form_1040_051",
     "pdf": "f1040.pdf",
     "page": 2,
@@ -277,6 +412,15 @@
     "bucket": "MUST_REDACT",
     "type": "ein",
     "value": "84-1729356"
+  },
+  {
+    "id": "form_1040_052",
+    "pdf": "f1040.pdf",
+    "page": 2,
+    "label": "Preparer firm phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(303) 555-0104"
   },
   {
     "id": "form_1095_a_003",
@@ -297,6 +441,15 @@
     "value": "POL-666-83-2024"
   },
   {
+    "id": "form_1095_a_005",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Recipient name (primary)",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
     "id": "form_1095_a_006",
     "pdf": "f1095a.pdf",
     "page": 1,
@@ -304,6 +457,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-47-3826"
+  },
+  {
+    "id": "form_1095_a_007",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Recipient DOB (primary)",
+    "bucket": "MUST_REDACT",
+    "type": "dob",
+    "value": "04/17/1982"
+  },
+  {
+    "id": "form_1095_a_008",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Spouse name",
+    "bucket": "MUST_REDACT",
+    "type": "name_spouse",
+    "value": "Priya A. Halvorsen-Ng"
   },
   {
     "id": "form_1095_a_009",
@@ -315,6 +486,51 @@
     "value": "666-22-9518"
   },
   {
+    "id": "form_1095_a_010",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Spouse DOB",
+    "bucket": "MUST_REDACT",
+    "type": "dob",
+    "value": "11/23/1985"
+  },
+  {
+    "id": "form_1095_a_011",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Marketplace issuer name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Mile-High Health Connect"
+  },
+  {
+    "id": "form_1095_a_012",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Marketplace issuer address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "4380 South Syracuse Street, Suite 100, Denver, CO 80237"
+  },
+  {
+    "id": "form_1095_a_013",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Part II Covered ind. primary name (table row)",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1095_a_014",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Part II Covered ind. dependent name (table row)",
+    "bucket": "MUST_REDACT",
+    "type": "name_dependent",
+    "value": "Ingrid S. Halvorsen-Ng"
+  },
+  {
     "id": "form_1095_a_015",
     "pdf": "f1095a.pdf",
     "page": 1,
@@ -322,6 +538,15 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-83-4192"
+  },
+  {
+    "id": "form_1095_a_016",
+    "pdf": "f1095a.pdf",
+    "page": 1,
+    "label": "Part II Covered ind. dependent DOB",
+    "bucket": "MUST_REDACT",
+    "type": "dob",
+    "value": "09/04/2008"
   },
   {
     "id": "form_1095_a_017",
@@ -351,6 +576,33 @@
     "value": "8,400."
   },
   {
+    "id": "form_1098_003",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "Lender name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Summit Peak Loan Servicing LLC"
+  },
+  {
+    "id": "form_1098_004",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "Lender address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "8400 East Crescent Parkway, Greenwood Village, CO 80111"
+  },
+  {
+    "id": "form_1098_005",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "Lender phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(303) 555-0113"
+  },
+  {
     "id": "form_1098_006",
     "pdf": "f1098.pdf",
     "page": 1,
@@ -367,6 +619,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-47-3826"
+  },
+  {
+    "id": "form_1098_008",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "Borrower name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1098_009",
+    "pdf": "f1098.pdf",
+    "page": 1,
+    "label": "Borrower address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "form_1098_010",
@@ -423,6 +693,24 @@
     "value": "Check #666473826"
   },
   {
+    "id": "form_1098_e_003",
+    "pdf": "f1098e.pdf",
+    "page": 1,
+    "label": "Servicer name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Beacon Education Loan Services"
+  },
+  {
+    "id": "form_1098_e_004",
+    "pdf": "f1098e.pdf",
+    "page": 1,
+    "label": "Servicer address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "100 Edison Place, Valhalla, NY 10595"
+  },
+  {
     "id": "form_1098_e_005",
     "pdf": "f1098e.pdf",
     "page": 1,
@@ -439,6 +727,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-22-9518"
+  },
+  {
+    "id": "form_1098_e_007",
+    "pdf": "f1098e.pdf",
+    "page": 1,
+    "label": "Borrower name (box)",
+    "bucket": "MUST_REDACT",
+    "type": "name_spouse",
+    "value": "Priya A. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1098_e_008",
+    "pdf": "f1098e.pdf",
+    "page": 1,
+    "label": "Borrower address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "form_1098_e_009",
@@ -459,6 +765,33 @@
     "value": "2,847."
   },
   {
+    "id": "form_1098_e_011",
+    "pdf": "f1098e.pdf",
+    "page": 1,
+    "label": "Borrower name in disclosure prose (full_middle_name)",
+    "bucket": "MUST_REDACT",
+    "type": "name_spouse",
+    "value": "Priya Anika Halvorsen-Ng"
+  },
+  {
+    "id": "form_1098_t_003",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "Filer (university) name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Larkspur Mesa Community College"
+  },
+  {
+    "id": "form_1098_t_004",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "Filer address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "7800 Larkspur Mesa Drive, Westminster, CO 80031"
+  },
+  {
     "id": "form_1098_t_005",
     "pdf": "f1098t.pdf",
     "page": 1,
@@ -475,6 +808,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "***-**-4192"
+  },
+  {
+    "id": "form_1098_t_007",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "Student name",
+    "bucket": "MUST_REDACT",
+    "type": "name_dependent",
+    "value": "Ingrid S. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1098_t_008",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "Student address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "form_1098_t_009",
@@ -504,6 +855,15 @@
     "value": "1,500."
   },
   {
+    "id": "form_1098_t_012",
+    "pdf": "f1098t.pdf",
+    "page": 1,
+    "label": "Student name in FERPA prose",
+    "bucket": "MUST_REDACT",
+    "type": "name_dependent",
+    "value": "Ingrid S. Halvorsen-Ng"
+  },
+  {
     "id": "form_1098_t_013",
     "pdf": "f1098t.pdf",
     "page": 1,
@@ -511,6 +871,33 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666834192"
+  },
+  {
+    "id": "form_1099_c_003",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "PAYER name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Granite Pass Recovery LLC"
+  },
+  {
+    "id": "form_1099_c_004",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "PAYER address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "9200 South Dadeland Boulevard, Suite 510, Miami, FL 33156"
+  },
+  {
+    "id": "form_1099_c_005",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "PAYER phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(305) 555-0117"
   },
   {
     "id": "form_1099_c_006",
@@ -531,6 +918,24 @@
     "value": "666-47-3826"
   },
   {
+    "id": "form_1099_c_008",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "RECIPIENT name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1099_c_009",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "RECIPIENT address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
+  },
+  {
     "id": "form_1099_c_010",
     "pdf": "f1099c.pdf",
     "page": 1,
@@ -549,6 +954,15 @@
     "value": "8,750."
   },
   {
+    "id": "form_1099_c_012",
+    "pdf": "f1099c.pdf",
+    "page": 1,
+    "label": "Co-applicant spouse name (last_first_caps) in letter prose",
+    "bucket": "MUST_REDACT",
+    "type": "name_spouse",
+    "value": "HALVORSEN-NG, PRIYA A"
+  },
+  {
     "id": "form_1099_c_013",
     "pdf": "f1099c.pdf",
     "page": 1,
@@ -556,6 +970,33 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-22-9518"
+  },
+  {
+    "id": "form_1099_div_003",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "PAYER name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Cascade Wealth Partners LLC"
+  },
+  {
+    "id": "form_1099_div_004",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "PAYER address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "1675 Broadway, 19th Floor, Denver, CO 80202"
+  },
+  {
+    "id": "form_1099_div_005",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "PAYER phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(303) 555-0111"
   },
   {
     "id": "form_1099_div_006",
@@ -574,6 +1015,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-47-3826"
+  },
+  {
+    "id": "form_1099_div_008",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "RECIPIENT name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1099_div_009",
+    "pdf": "f1099div.pdf",
+    "page": 1,
+    "label": "RECIPIENT address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "form_1099_div_010",
@@ -612,6 +1071,33 @@
     "value": "1,528."
   },
   {
+    "id": "form_1099_g_003",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "PAYER name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Centennial State Revenue Office"
+  },
+  {
+    "id": "form_1099_g_004",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "PAYER address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2600 Sandstone Ridge Parkway, Lakewood, CO 80214"
+  },
+  {
+    "id": "form_1099_g_005",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "PAYER phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(303) 555-0116"
+  },
+  {
     "id": "form_1099_g_006",
     "pdf": "f1099g.pdf",
     "page": 1,
@@ -628,6 +1114,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-47-3826"
+  },
+  {
+    "id": "form_1099_g_008",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "RECIPIENT name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "MAGNUS E HALVORSEN-NG"
+  },
+  {
+    "id": "form_1099_g_009",
+    "pdf": "f1099g.pdf",
+    "page": 1,
+    "label": "RECIPIENT address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "form_1099_g_010",
@@ -657,6 +1161,33 @@
     "value": "Case 666-47-3000"
   },
   {
+    "id": "form_1099_int_003",
+    "pdf": "f1099int.pdf",
+    "page": 1,
+    "label": "PAYER name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Mountain Crest Federal Credit Union"
+  },
+  {
+    "id": "form_1099_int_004",
+    "pdf": "f1099int.pdf",
+    "page": 1,
+    "label": "PAYER address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "9450 East Hampden Avenue, Denver, CO 80231"
+  },
+  {
+    "id": "form_1099_int_005",
+    "pdf": "f1099int.pdf",
+    "page": 1,
+    "label": "PAYER phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(303) 555-0112"
+  },
+  {
     "id": "form_1099_int_006",
     "pdf": "f1099int.pdf",
     "page": 1,
@@ -673,6 +1204,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "XXX-XX-3826"
+  },
+  {
+    "id": "form_1099_int_008",
+    "pdf": "f1099int.pdf",
+    "page": 1,
+    "label": "RECIPIENT name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1099_int_009",
+    "pdf": "f1099int.pdf",
+    "page": 1,
+    "label": "RECIPIENT address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "form_1099_int_010",
@@ -693,6 +1242,33 @@
     "value": "1,847."
   },
   {
+    "id": "form_1099_nec_003",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "PAYER name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Helio Systems Group LLC"
+  },
+  {
+    "id": "form_1099_nec_004",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "PAYER address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "525 University Avenue, Suite 1400, Palo Alto, CA 94301"
+  },
+  {
+    "id": "form_1099_nec_005",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "PAYER phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(650) 555-0122"
+  },
+  {
     "id": "form_1099_nec_006",
     "pdf": "f1099nec.pdf",
     "page": 1,
@@ -709,6 +1285,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "***-**-9518"
+  },
+  {
+    "id": "form_1099_nec_008",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "RECIPIENT name",
+    "bucket": "MUST_REDACT",
+    "type": "name_spouse",
+    "value": "Priya A. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1099_nec_009",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "RECIPIENT address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "form_1099_nec_010",
@@ -738,6 +1332,42 @@
     "value": "666-22-9518"
   },
   {
+    "id": "form_1099_nec_013",
+    "pdf": "f1099nec.pdf",
+    "page": 1,
+    "label": "Spouse name in disclosure prose",
+    "bucket": "MUST_REDACT",
+    "type": "name_spouse",
+    "value": "Priya A. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1099_r_003",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "PAYER name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Alpine Heritage Retirement Trust"
+  },
+  {
+    "id": "form_1099_r_004",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "PAYER address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "1700 Lincoln Street, Suite 2200, Denver, CO 80203"
+  },
+  {
+    "id": "form_1099_r_005",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "PAYER phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(303) 555-0114"
+  },
+  {
     "id": "form_1099_r_006",
     "pdf": "f1099r.pdf",
     "page": 1,
@@ -754,6 +1384,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-47-3826"
+  },
+  {
+    "id": "form_1099_r_008",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "RECIPIENT name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1099_r_009",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "RECIPIENT address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "form_1099_r_010",
@@ -801,6 +1449,15 @@
     "value": "1"
   },
   {
+    "id": "form_1099_r_015",
+    "pdf": "f1099r.pdf",
+    "page": 1,
+    "label": "Beneficiary name (dependent) in prose",
+    "bucket": "MUST_REDACT",
+    "type": "name_dependent",
+    "value": "Ingrid S. Halvorsen-Ng"
+  },
+  {
     "id": "form_1099_r_016",
     "pdf": "f1099r.pdf",
     "page": 1,
@@ -817,6 +1474,33 @@
     "bucket": "MUST_NOT_REDACT",
     "type": "near_miss_trap",
     "value": "Acct Ref 666-22-9519"
+  },
+  {
+    "id": "form_1099_s_003",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "PAYER name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Front Range Title & Escrow Co."
+  },
+  {
+    "id": "form_1099_s_004",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "PAYER address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "950 17th Street, Suite 1200, Denver, CO 80202"
+  },
+  {
+    "id": "form_1099_s_005",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "PAYER phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(303) 555-0118"
   },
   {
     "id": "form_1099_s_006",
@@ -837,6 +1521,24 @@
     "value": "666-47-3826"
   },
   {
+    "id": "form_1099_s_008",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "RECIPIENT name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1099_s_009",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "RECIPIENT address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
+  },
+  {
     "id": "form_1099_s_010",
     "pdf": "f1099s.pdf",
     "page": 1,
@@ -855,6 +1557,24 @@
     "value": "285,000."
   },
   {
+    "id": "form_1099_s_012",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "Box 3 Property address (sold)",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "418 Camino del Monte Sol, Santa Fe, NM 87505"
+  },
+  {
+    "id": "form_1099_s_013",
+    "pdf": "f1099s.pdf",
+    "page": 1,
+    "label": "Co-seller spouse name in prose",
+    "bucket": "MUST_REDACT",
+    "type": "name_spouse",
+    "value": "Priya A. Halvorsen-Ng"
+  },
+  {
     "id": "form_1099_s_014",
     "pdf": "f1099s.pdf",
     "page": 1,
@@ -862,6 +1582,33 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-22-9518"
+  },
+  {
+    "id": "form_1099_sa_003",
+    "pdf": "f1099sa.pdf",
+    "page": 1,
+    "label": "PAYER name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Vista Ridge HSA Trust"
+  },
+  {
+    "id": "form_1099_sa_004",
+    "pdf": "f1099sa.pdf",
+    "page": 1,
+    "label": "PAYER address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "150 East 7800 South, Draper, UT 84020"
+  },
+  {
+    "id": "form_1099_sa_005",
+    "pdf": "f1099sa.pdf",
+    "page": 1,
+    "label": "PAYER phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(801) 555-0115"
   },
   {
     "id": "form_1099_sa_006",
@@ -882,6 +1629,24 @@
     "value": "XXX-XX-3826"
   },
   {
+    "id": "form_1099_sa_008",
+    "pdf": "f1099sa.pdf",
+    "page": 1,
+    "label": "RECIPIENT name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "form_1099_sa_009",
+    "pdf": "f1099sa.pdf",
+    "page": 1,
+    "label": "RECIPIENT address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
+  },
+  {
     "id": "form_1099_sa_010",
     "pdf": "f1099sa.pdf",
     "page": 1,
@@ -900,6 +1665,33 @@
     "value": "3,200."
   },
   {
+    "id": "brokerage_statement_001",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Brokerage firm name (header)",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Cascade Wealth Partners LLC"
+  },
+  {
+    "id": "brokerage_statement_003",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Account holder name (p1 box)",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "brokerage_statement_004",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Account holder address (p1)",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
+  },
+  {
     "id": "brokerage_statement_005",
     "pdf": "fbrokerage.pdf",
     "page": 1,
@@ -916,6 +1708,33 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "***-**-3826"
+  },
+  {
+    "id": "brokerage_statement_007",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Account exec name (sidebar)",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Linnea B. Bjorklund"
+  },
+  {
+    "id": "brokerage_statement_008",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Account exec phone",
+    "bucket": "MUST_REDACT",
+    "type": "phone",
+    "value": "(720) 555-0105"
+  },
+  {
+    "id": "brokerage_statement_009",
+    "pdf": "fbrokerage.pdf",
+    "page": 1,
+    "label": "Account exec email",
+    "bucket": "MUST_REDACT",
+    "type": "email",
+    "value": "lbjorklund@cascadewp.example.com"
   },
   {
     "id": "brokerage_statement_010",
@@ -981,6 +1800,15 @@
     "value": "514,972.89"
   },
   {
+    "id": "brokerage_statement_018",
+    "pdf": "fbrokerage.pdf",
+    "page": 2,
+    "label": "Account holder name (p2 header)",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
     "id": "brokerage_statement_019",
     "pdf": "fbrokerage.pdf",
     "page": 2,
@@ -1033,6 +1861,15 @@
     "bucket": "MUST_NOT_REDACT",
     "type": "tax_value",
     "value": "12,840.00"
+  },
+  {
+    "id": "brokerage_statement_026",
+    "pdf": "fbrokerage.pdf",
+    "page": 3,
+    "label": "Account holder name (p3 header)",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
   },
   {
     "id": "brokerage_statement_027",
@@ -1089,6 +1926,15 @@
     "value": "CWP-AC-7948213"
   },
   {
+    "id": "brokerage_statement_034",
+    "pdf": "fbrokerage.pdf",
+    "page": 4,
+    "label": "Account holder name (p4 prose, full_middle_name)",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus Eirik Halvorsen-Ng"
+  },
+  {
     "id": "brokerage_statement_035",
     "pdf": "fbrokerage.pdf",
     "page": 4,
@@ -1096,6 +1942,15 @@
     "bucket": "MUST_NOT_REDACT",
     "type": "near_miss_trap",
     "value": "RT-053000196"
+  },
+  {
+    "id": "brokerage_statement_037",
+    "pdf": "fbrokerage.pdf",
+    "page": 4,
+    "label": "Brokerage firm name in ACH disclosure prose (p4)",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Cascade Wealth Partners LLC"
   },
   {
     "id": "schedule_k1_004",
@@ -1107,6 +1962,24 @@
     "value": "75-2849317"
   },
   {
+    "id": "schedule_k1_005",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "Part I-B Partnership name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Cottonwood Mineral Partners LP"
+  },
+  {
+    "id": "schedule_k1_006",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "Part I-B Partnership address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "300 East John Carpenter Freeway, Suite 800, Irving, TX 75062"
+  },
+  {
     "id": "schedule_k1_007",
     "pdf": "fk1.pdf",
     "page": 1,
@@ -1114,6 +1987,24 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666473826"
+  },
+  {
+    "id": "schedule_k1_008",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "Part II-F Partner name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus E. Halvorsen-Ng"
+  },
+  {
+    "id": "schedule_k1_009",
+    "pdf": "fk1.pdf",
+    "page": 1,
+    "label": "Part II-F Partner address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "schedule_k1_010",
@@ -1179,6 +2070,15 @@
     "value": "4,720."
   },
   {
+    "id": "schedule_k1_019",
+    "pdf": "fk1.pdf",
+    "page": 2,
+    "label": "Part II Partner name in supplemental prose",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "Magnus Eirik Halvorsen-Ng"
+  },
+  {
     "id": "schedule_k1_020",
     "pdf": "fk1.pdf",
     "page": 2,
@@ -1188,6 +2088,24 @@
     "value": "666-47-3826"
   },
   {
+    "id": "schedule_k1_021",
+    "pdf": "fk1.pdf",
+    "page": 2,
+    "label": "Partnership name in prose",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Cottonwood Mineral Partners LP"
+  },
+  {
+    "id": "form_ssa_1099_003",
+    "pdf": "fssa1099.pdf",
+    "page": 1,
+    "label": "Box 1 Beneficiary name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "MAGNUS E HALVORSEN-NG"
+  },
+  {
     "id": "form_ssa_1099_004",
     "pdf": "fssa1099.pdf",
     "page": 1,
@@ -1195,6 +2113,15 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-47-3826-A"
+  },
+  {
+    "id": "form_ssa_1099_005",
+    "pdf": "fssa1099.pdf",
+    "page": 1,
+    "label": "Beneficiary address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
   },
   {
     "id": "form_ssa_1099_006",
@@ -1269,6 +2196,24 @@
     "value": "9,207."
   },
   {
+    "id": "form_w2_010",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box c Employer name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Pinnacle MedTech Innovations Inc."
+  },
+  {
+    "id": "form_w2_011",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box c Employer address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "12500 Greenwood Plaza Boulevard, Greenwood Village, CO 80111"
+  },
+  {
     "id": "form_w2_012",
     "pdf": "fw2.pdf",
     "page": 1,
@@ -1314,6 +2259,24 @@
     "value": "1,485."
   },
   {
+    "id": "form_w2_017",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box e Employee name",
+    "bucket": "MUST_REDACT",
+    "type": "name_primary",
+    "value": "MAGNUS E HALVORSEN-NG"
+  },
+  {
+    "id": "form_w2_018",
+    "pdf": "fw2.pdf",
+    "page": 1,
+    "label": "Box f Employee address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
+  },
+  {
     "id": "form_w2_019",
     "pdf": "fw2.pdf",
     "page": 1,
@@ -1350,6 +2313,24 @@
     "value": "6,385."
   },
   {
+    "id": "form_w9_004",
+    "pdf": "fw9.pdf",
+    "page": 1,
+    "label": "W-9 Line 1 Name",
+    "bucket": "MUST_REDACT",
+    "type": "name_spouse",
+    "value": "Priya A. Halvorsen-Ng"
+  },
+  {
+    "id": "form_w9_005",
+    "pdf": "fw9.pdf",
+    "page": 1,
+    "label": "W-9 Line 2 Business name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Halvorsen-Ng UX Research"
+  },
+  {
     "id": "form_w9_006",
     "pdf": "fw9.pdf",
     "page": 1,
@@ -1359,6 +2340,33 @@
     "value": "Individual/sole proprietor"
   },
   {
+    "id": "form_w9_007",
+    "pdf": "fw9.pdf",
+    "page": 1,
+    "label": "W-9 Lines 5-6 Address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "2847 Stuart Street, Denver, CO 80212"
+  },
+  {
+    "id": "form_w9_008",
+    "pdf": "fw9.pdf",
+    "page": 1,
+    "label": "W-9 Requester name",
+    "bucket": "MUST_REDACT",
+    "type": "name_third_party",
+    "value": "Helio Systems Group LLC"
+  },
+  {
+    "id": "form_w9_009",
+    "pdf": "fw9.pdf",
+    "page": 1,
+    "label": "W-9 Requester address",
+    "bucket": "MUST_REDACT",
+    "type": "address",
+    "value": "525 University Avenue, Suite 1400, Palo Alto, CA 94301"
+  },
+  {
     "id": "form_w9_010",
     "pdf": "fw9.pdf",
     "page": 1,
@@ -1366,5 +2374,14 @@
     "bucket": "MUST_REDACT",
     "type": "ssn",
     "value": "666-22-9518"
+  },
+  {
+    "id": "form_w9_012",
+    "pdf": "fw9.pdf",
+    "page": 1,
+    "label": "W-9 Signature",
+    "bucket": "MUST_REDACT",
+    "type": "signature_name",
+    "value": "Priya A. Halvorsen-Ng"
   }
 ]

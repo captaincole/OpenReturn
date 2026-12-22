@@ -1,0 +1,118 @@
+import type { Page, Word } from "./page";
+import { unwrapped } from "./wraps";
+
+/*
+ * A page's words as text that keeps the page's look: a line for each line, and
+ * columns at their places, so a box number, its label and its value stay where a
+ * reader expects them. A model reads this in place of the page.
+ *
+ * The words of one phrase have one space between them, and two phrases side by
+ * side have at least two. Each phrase and word knows where it stands in the text, so what is
+ * found in the text can be traced to the page, and what is found on the page
+ * (boxes.ts) to the text.
+ */
+
+/* A word with its place in the layout's text. */
+export interface PlacedWord extends Word {
+  start: number;
+  end: number;
+}
+
+/* Words with no gap between them wider than a space: a label, a value, a line of prose. */
+export interface Phrase {
+  words: PlacedWord[];
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  start: number;
+  end: number;
+}
+
+export interface Layout {
+  text: string;
+  /* From top to bottom, each from left to right. */
+  lines: Phrase[][];
+}
+
+const height = ({ y0, y1 }: Word) => y1 - y0;
+const middle = ({ y0, y1 }: Word) => (y0 + y1) / 2;
+
+/* Words stand on one line when they share half the height of the lower one. */
+function linesOf(words: Word[]): Word[][] {
+  const lines: Word[][] = [];
+  for (const word of [...words].sort((left, right) => middle(left) - middle(right))) {
+    const first = lines.at(-1)?.[0];
+    const shared = first ? Math.min(first.y1, word.y1) - Math.max(first.y0, word.y0) : 0;
+    if (first && shared > Math.min(height(first), height(word)) / 2) lines.at(-1)!.push(word);
+    else lines.push([word]);
+  }
+  return lines.map((line) => line.sort((left, right) => left.x0 - right.x0));
+}
+
+/* A space in print is about a quarter of the letters' height, and up to half in a justified line. */
+const WIDE = 0.9;
+function phrasesOf(line: Word[]): Word[][] {
+  const phrases: Word[][] = [];
+  for (const word of line) {
+    const last = phrases.at(-1)?.at(-1);
+    const near = last && word.x0 - last.x1 < WIDE * Math.max(height(last), height(word));
+    if (near) phrases.at(-1)!.push(word);
+    else phrases.push([word]);
+  }
+  return phrases;
+}
+
+const textOf = (words: Word[]) => words.map((word) => word.text).join(" ");
+const widthOf = (words: Word[]) => words.at(-1)!.x1 - words[0].x0;
+
+/* The points one character of text stands for: the page's usual letter width, within reason. */
+function columnWidth(phrases: Word[][]): number {
+  const widths = phrases
+    .map((words) => widthOf(words) / textOf(words).length)
+    .sort((left, right) => left - right);
+  return Math.min(6, Math.max(3, widths[Math.floor(widths.length / 2)] ?? 5));
+}
+
+function placed(words: Word[], start: number): Phrase {
+  let at = start;
+  const own = words.map((word): PlacedWord => {
+    const from = at;
+    at += word.text.length + 1;
+    return { ...word, start: from, end: at - 1 };
+  });
+  return {
+    words: own,
+    x0: words[0].x0,
+    x1: Math.max(...words.map((word) => word.x1)),
+    y0: Math.min(...words.map((word) => word.y0)),
+    y1: Math.max(...words.map((word) => word.y1)),
+    start,
+    end: at - 1,
+  };
+}
+
+export function layOut(page: Page): Layout {
+  const rows = unwrapped(linesOf(page.words.filter((word) => word.text.trim())).map(phrasesOf));
+  const unit = columnWidth(rows.flat());
+  const left = Math.min(...page.words.map((word) => word.x0));
+  let text = "";
+  let below = 0;
+  const lines = rows.map((phrases) => {
+    const top = Math.min(...phrases.flat().map((word) => word.y0));
+    /* One empty line for any space wider than a line. */
+    if (text) text += top - below > height(phrases[0][0]) ? "\n\n" : "\n";
+    const lineStart = text.length;
+    const line = phrases.map((words, index) => {
+      const column = Math.round((words[0].x0 - left) / unit);
+      const gap = Math.max(index > 0 ? 2 : 0, column - (text.length - lineStart));
+      text += " ".repeat(gap);
+      const phrase = placed(words, text.length);
+      text += textOf(words);
+      return phrase;
+    });
+    below = Math.max(...line.map((phrase) => phrase.y1));
+    return line;
+  });
+  return { text, lines };
+}
