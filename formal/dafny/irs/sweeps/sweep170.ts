@@ -41,13 +41,11 @@ import giftCategoriesMod from "../../../../engine/src/federal/schedule-a/giftCat
 import type { GiftsByLimit } from "../../../../engine/src/federal/schedule-a/giftLimits.js";
 import giftLimitsMod from "../../../../engine/src/federal/schedule-a/giftLimits.js";
 import filingInfoMod from "../../../../engine/src/filingInfo.js";
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 const { resolveFilingInfo } =

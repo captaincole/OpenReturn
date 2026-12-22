@@ -35,6 +35,7 @@ formal/dafny/
 │   ├── generateSourceIds.mjs   # Generates *SourceIds.dfy + section-blocks.json from Canon SQLite DBs (--check)
 │   ├── checkWiring.mjs         # Static audit: reachable Clause_*, used Facts fields, wired conflicts, no raw block IDs
 │   ├── checkCoverage.mjs       # Exhaustive subdivision coverage audit via AllModuleCoverage() + section-blocks.json
+│   ├── savedReturns.ts         # Prepares each scenario's return once for all sweeps; SAVED_RETURNS=off runs the engine
 │   ├── sweepHelpers.ts         # Catalog-validated engine field readers + fail-closed SweepTracker
 │   ├── verify.mjs              # Escape-hatch audit + checkWiring + parallel SHA-256 cached Z3 + JS compile
 │   ├── listConflicts.mjs       # Prints active in-code conflicts from compiled JS (--irs, --ca, --substantive, --json)

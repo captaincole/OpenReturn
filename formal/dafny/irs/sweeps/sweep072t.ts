@@ -38,12 +38,10 @@ import vm from "node:vm";
 
 import factsMod from "../../../../engine/src/facts/index.js";
 import form8889Mod from "../../../../engine/src/federal/8889/results.js";
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import { assertCatalogFieldId, hasField, num, SweepTracker } from "../../scripts/sweepHelpers.js";
 
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 const facts = factsMod as typeof import("../../../../engine/src/facts/index.js");

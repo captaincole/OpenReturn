@@ -28,8 +28,8 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 import factsMod from "../../../../engine/src/facts/index.js";
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import {
   assertCatalogFieldId,
   bool,
@@ -38,8 +38,6 @@ import {
   SweepTracker,
 } from "../../scripts/sweepHelpers.js";
 
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 const { isDividendFactKey, isInterestFactKey, isIsoExerciseFactKey } =

@@ -47,10 +47,10 @@
 | **`163H3-F2-SCRIVENER`** | `IRC_163h3_MortgageInterest` | Apply `(F)(ii)(I)` refinancing grandfathering to `(i)(IV)` | [26 U.S.C. § 163(h)(3)(F)](https://www.law.cornell.edu/uscode/text/26/163) (P.L. 119-21 § 70108(a)(1) inserted MIP `(i)(III)` for TY 2026+ and omitted `(F)(ii)(I)` conforming edit); [2025 Pub. 936](https://www.irs.gov/publications/p936); *U.S. Nat'l Bank of Oregon*, 508 U.S. 439, 462 (1993) |
 | **`170MT-G-ORDER`** | `IRC_170_MultiTierCharity` | Cash to public charities first (60%), then property (50%) | See [the section on § 170](#section-170-gifts-to-charity) |
 | **`179-LINE1-WS1-2025`** | `IRC_179_168_Depreciation` | `StatuteFlatMax` (`$2,500,000` on Form 4562 Line 1, preserving prior carryovers) | [26 U.S.C. § 179(b)(1)/(b)(3)(B)](https://www.law.cornell.edu/uscode/text/26/179); [26 C.F.R. § 1.179-3(a)–(c)](https://www.law.cornell.edu/cfr/text/26/1.179-3); [2025 Form 4562 Inst.](https://www.irs.gov/instructions/i4562) |
-| **`56B3-SAME-YEAR-DISP`** | `IRC_083_422_EquityComp` | `§ 56(b)(3)`: disposition & AMT inclusion in same tax year | [26 U.S.C. § 56(b)(3)](https://www.law.cornell.edu/uscode/text/26/56); [26 U.S.C. § 422(c)(2)](https://www.law.cornell.edu/uscode/text/26/422); [26 C.F.R. § 1.422-1(b)(3) Ex. 2](https://www.law.cornell.edu/cfr/text/26/1.422-1); [2025 Form 6251 Inst.](https://www.irs.gov/instructions/i6251) |
+| **`56B3-SAME-YEAR-DISP`** | `IRC_083_422_EquityComp` | `SaleInYearOfInclusion` (the sale and the inclusion for the minimum tax are in one taxable year) | See [the section on shares received for work](#sections-83-421-to-424-and-56b3-shares-received-for-work) |
 | **`121-C1-JOINT-PARTIAL`** | `IRC_121_HomeSaleExclusion` | `PerSpouseSum` (`$250k`-base sum per spouse) | [26 U.S.C. § 121(b)(2)(B)/(c)(1)](https://www.law.cornell.edu/uscode/text/26/121); [26 C.F.R. § 1.121-2(a)(3)(ii)](https://www.law.cornell.edu/cfr/text/26/1.121-2); [26 C.F.R. § 1.121-3(g)](https://www.law.cornell.edu/cfr/text/26/1.121-3); [IRS Pub. 523 WS 1](https://www.irs.gov/publications/p523) |
 | **`152-B2-JOINT-REFUND-QR`** | `IRC_152_DependentEligibility` | `ApplyToBothQCAndQR` (refund-only joint-return exception covers QR too) | [26 U.S.C. § 152(b)(2)/(c)(1)(E)](https://www.law.cornell.edu/uscode/text/26/152); `Rev. Rul. 54-567` (1954-2 C.B. 108); `Rev. Rul. 65-34` (1965-1 C.B. 86); [Prop. Reg. 82 FR 6370](https://www.federalregister.gov/citation/82-FR-6370); [IRS Pub. 501](https://www.irs.gov/publications/p501) |
-| **`1366-ORD-1`** | `IRC_1366_704d_PassThroughBasis` | `Form7203Default` (nondeductible expenses reduce basis before losses unless `§ 1.1367-1(g)` elected) | [26 C.F.R. § 1.1367-1(f)–(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1) (`T.D. 8852`, 64 FR 71648); [26 C.F.R. § 1.1366-2](https://www.law.cornell.edu/cfr/text/26/1.1366-2); [Form 7203 Inst.](https://www.irs.gov/instructions/i7203) |
+| **`1366-ORD-1`** | `IRC_1366_704d_PassThroughBasis` | `AfterNondeductibles` (nondeductible expenses reduce stock basis before losses, unless elected) | See [the section on §§ 1366, 1367 and 704(d)](#sections-1366-1367-and-704d-basis-in-an-s-corporation-and-a-partnership) |
 | **`38-CARRYOVER-SCOPE`** | `IRC_038_GeneralBusinessCredit` | `CurrentYearCreditOnly` (only the credit of the year is unused credit of the year; an older carryforward is not). See section 4 | [26 U.S.C. § 39(a)(1)](https://www.law.cornell.edu/uscode/text/26/39); [26 U.S.C. § 38(a)/(d)](https://www.law.cornell.edu/uscode/text/26/38); [Form 3800 Inst.](https://www.irs.gov/instructions/i3800) |
 | **`53-L18-NEGATIVE-SIGN`** | `IRC_053_PriorYearAmtCredit` | `SignedAllowNegative` (negative Form 8801 Line 18 reduces prior MTC carryforward) | [26 U.S.C. § 53(b)/(d)(1)(B)(i)](https://www.law.cornell.edu/uscode/text/26/53); [Form 8801 Inst. L16–21](https://www.irs.gov/instructions/i8801) |
 | **`6654-PRIOR-ZERO-CITIZENSHIP`** | `IRC_6654_EstimatedTaxPenalty` | `EnforceE2CitizenshipForZeroTax` (NRA/dual-status cannot use `$0` prior-year safe harbor) | [26 U.S.C. § 6654(e)(2)(C)/(d)(1)(B)(ii)](https://www.law.cornell.edu/uscode/text/26/6654); [26 C.F.R. § 1.6654-2(a)(1)(i)](https://www.law.cornell.edu/cfr/text/26/1.6654-2); [Form 2210 Inst.](https://www.irs.gov/instructions/i2210); [Pub. 505](https://www.irs.gov/publications/p505) |
@@ -464,6 +464,151 @@ The line 1 instructions subtract the deduction from the contributions. § 408(o)
 
 The statute is followed in both. The reasons are in the records of `IRC_408_ProRataIraBasis.dfy`.
 
+## § 911 (`IRC_911_ForeignEarnedIncome`)
+
+Fourteen places where two texts differ. Five choices depart from the order statute, regulation, form; each has a source below. Two are open for a tax professional. The other records follow the order, and their reasons are in the module.
+
+### `911-RATIO-PLACES`: lines 36 and 40 take the fraction
+
+Lines 35 and 39 of Form 2555 print a decimal "rounded to at least three places", and lines 36 and 40 multiply by that line. The statute computes the limit "on a daily basis", and the regulations multiply by the fraction (26 CFR § 1.911-3(d)(2), § 1.911-4(d)(3)). The fraction is followed.
+
+- [26 CFR § 1.911-3(f)](https://www.law.cornell.edu/cfr/text/26/1.911-3), example 2: "$37,192 ($75,000 × 181/365)". Three places give $37,200.
+- IRS page [Figuring the foreign earned income exclusion](https://www.irs.gov/node/1480), for 2025: "Your maximum exclusion for 2025 is $49,863 (140/365 x $130,000)." Three places give $49,920.
+- The engine multiplies by three places (decision A28). For the made-up taxpayer `romanda`, 306 days: line 40 is $108,986 by the law and $108,940 in the engine.
+
+The same page has an example for line 44: "($130,000 ÷ $150,000) x ($50,000 + $7,065) = $49,456". It supports `911-LINE44-SHARE-PLACES` (the exact share; four places give $49,458) and `911-LINE44-SELF-EMPLOYMENT-TAX` (half of the self-employment tax is in it).
+
+### `911-DAILY-AMOUNT-CENTS`: $56.99 and $106.85 a day
+
+§ 911(c)(1) and (2) take a percentage of the amount "(computed on a daily basis)" and do not say that the amount for a day is rounded to the cent.
+
+- [Notice 2025-16](https://www.irs.gov/pub/irs-drop/n-25-16.pdf), section 3, by the authority of § 911(c)(2)(B): the table has a column "daily/365 days" in dollars and cents.
+- IRS practice unit [Foreign Housing Exclusion](https://www.irs.gov/pub/fatca/int_practice_units/jto9431.06_16.pdf), example 1: "$43.48 per day x 275 days" is $11,957, and "$81.53 per day x 275 days" is $22,421.
+- The examples of 26 CFR § 1.911-4(f) do not round the amount for a day (example 4: $39,689 × .16 × 124/365 is $2,157). They apply the older base amount, 16 percent of a salary, from before the statute said "computed on a daily basis".
+
+### `911-RESIDENCE-TEST-ALIENS`: resident aliens from treaty countries
+
+§ 911(d)(1)(A) names citizens only.
+
+- IRS practice unit [Foreign Housing Deduction](https://www.irs.gov/pub/fatca/int_practice_units/jto_p_09_06_06_17.pdf) states the rule for a citizen or national of a country with an income tax treaty, and cites Rev. Rul. 91-58 for it. The text of the ruling itself was not found online.
+- The unit [Tax Home for Purposes of IRC Section 911](https://www.irs.gov/pub/fatca/int_practice_units/JTO_C_009_06_05_10.pdf) says the same.
+
+### `911-REVOCATION-SCOPE`: which election a revocation bars
+
+§ 911(e)(2): the taxpayer "may not make another election under this section". [26 CFR § 1.911-7(b)(1)](https://www.law.cornell.edu/cfr/text/26/1.911-7): "A revocation must be made separately with respect to each election", and the individual may not "again make the same election until the sixth taxable year". § 911(a) makes the two elections separately, so the regulation says what "another election" is.
+
+### `911-NET-LOSS-NO-LIMIT`: material capital and a net loss
+
+§ 911(d)(2)(B) and 26 CFR § 1.911-3(b)(2) limit earned income to 30 percent of the net profits. Of no profits, that is 0.
+
+- [Brewster v. Commissioner, 67 T.C. 352 (1976)](https://case-law.vlex.com/vid/brewster-v-comm-r-895584423), on its first decision, 55 T.C. 251 (1970), affirmed 473 F.2d 160 (D.C. Cir. 1972): the limitation "only applies to a business realizing net profits". It read the same words in the law of that time. The regulation is later than the case and does not discuss a loss.
+- [Pub. 54](https://www.irs.gov/publications/p54), chapter 5, example 4: "Because you incurred a net loss, the earned income limit of 30% of your net profit does not apply."
+
+### `911F-HOUSING-DEDUCTION`: the housing deduction in the tax worksheets (OPEN)
+
+**OPEN: for a tax professional.** § 911(f)(1) figures the tax with "the amount excluded under subsection (a)" added to taxable income. The housing deduction is allowed by subsection (c)(4)(A). It is a deduction, and not an amount excluded under subsection (a). The worksheets of Form 1040 and Form 6251 add it too: "Form 2555, lines 45 and 50".
+
+- For the worksheets: [CCA 201313023](https://www.irs.gov/pub/irs-wd/1313023.pdf), on this question. The worksheet adds "the housing exclusion, housing deduction, and foreign earned income exclusion", so that the exclusion and the deduction give the same tax. A plain deduction "was not the intent of the statute". The advice does not quote § 911(f), and it is no precedent (§ 6110(k)(3)).
+- For the worksheets: IRS practice unit [Foreign Earned Income Exclusion - Audit Techniques](https://www.irs.gov/pub/fatca/int_practice_units/int_p_222.pdf), step 6: the rates "that would have applied had neither of the exclusion(s) nor the housing deduction been claimed".
+- Against them: the words of the statute. No court decision or regulation on § 911(f) was found.
+
+### `911-TAX-HOME-DURING-RESIDENCE`: a residence longer than the foreign tax home (OPEN)
+
+**OPEN: for a tax professional.** The module and the engine follow [26 CFR § 1.911-2(a)(1)](https://www.law.cornell.edu/cfr/text/26/1.911-2): the tax home is in a foreign country "throughout" the period of bona fide residence. The IRS page [Tax home in foreign country](https://www.irs.gov/node/356) says the same.
+
+- Against it: 26 CFR § 1.911-3(d)(3) and the line 31 instructions count the period during which both tests are met, and § 911(d)(1) has no "throughout". By that reading, the part of a residence with a foreign tax home counts when it includes an entire taxable year.
+- Example: a residence since November 15, 2023, and a foreign tax home since February 1, 2024. For 2025 there is no exclusion; by the other reading there are 365 days.
+- No text that settles the case was found. The practice units and the two IRS pages do not discuss it.
+
+### The housing limits of the next notice: the taxpayer's choice
+
+This is no conflict of texts. [Notice 2026-25](https://www.irs.gov/pub/irs-drop/n-26-25.pdf), section 4: a person with housing in 2025 "may apply" the limits for 2026 in place of those for 2025. The default is the limit for 2025. In the module the choice is an input (`usesNextNotice`). The engine never asks, and its return without the choice is right.
+
+- London: $67,000 by default, $68,600 with the choice.
+- Manchester has no row for 2025, so the default is $39,000. The 2026 table has $44,200 for all cities of the United Kingdom other than those it names, and Manchester is not named. For the made-up taxpayer `bair` the housing exclusion is $18,200 by default and $18,726 with the choice.
+- Section 4 speaks of locations where the 2026 limit is higher than the one "in the Table of Adjusted Limitations for 2025". A city with no row in that table is not named there; section 6 opens the 2026 limits with no such words.
+
+---
+
+## Sections 1366, 1367 and 704(d): basis in an S corporation and a partnership
+
+Module `IRC_1366_704d_PassThroughBasis.dfy`. Three choices depart from the words of the statute: `1366-ORD-1` and `704D2-REPAID`, where a regulation decides, and `1366-D1B-NONDEDUCTIBLES`, where the form and published guidance do. The other seven follow the standard order. `sweep1366.ts` prints each case where the engine gives another result.
+
+Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 1.1367-2 and 1.704-1(d), T.D. 8852, Rev. Rul. 2008-16, Form 7203 with its instructions, the instructions for both Schedules K-1, and the web for commentary.
+
+### `1366-ORD-1`: stock basis and nondeductible expenses
+
+- **Followed:** the regulation, [26 CFR § 1.1366-2(a)(4)(i)](https://www.law.cornell.edu/cfr/text/26/1.1366-2). The limit takes "decreases in basis under section 1367(a)(2) (A), (D) and (E)" into account. An election under [§ 1.1367-1(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1) turns the order round.
+- **Not followed:** the words of § 1366(d)(1)(A), "determined with regard to paragraphs (1) and (2)(A) of section 1367(a)". They leave out (D) and (E).
+- **Why it departs from the standard order:** the Treasury decided this point in [T.D. 8852, 64 FR 71641 (1999)](https://www.federalregister.gov/documents/full_text/text/1999/12/22/99-32697.txt), and commentary applies it: [The Tax Adviser, April 2010](https://www.thetaxadviser.com/issues/2010/apr/scorporationbasisreductionsfornondeductibleexpenses/), Example 1. No source found asks for the other reading. A shareholder can elect it.
+- **Dollars:** that example, stock basis $5,000, a loss of $9,000 and nondeductible expenses of $6,000. Followed: $0 of the loss. Not followed: $5,000.
+
+### `1366-D1B-NONDEDUCTIBLES`: debt basis and nondeductible expenses (OPEN)
+
+**OPEN: for a tax professional.** The words of the statute and of the regulation go one way. The form and every published source found go the other way.
+
+- **Followed:** Form 7203. Line 28 takes nondeductible expenses above stock basis off the loans, and the losses are limited to line 29.
+- **Not followed:** § 1366(d)(1)(B), debt basis "determined without regard to any adjustment under paragraph (2) of section 1367(b) for the taxable year". [26 CFR § 1.1366-2(a)(4)(ii)](https://www.law.cornell.edu/cfr/text/26/1.1366-2) says the same of § 1367(b)(2)(A), which holds the reduction for those expenses.
+- **Why it departs from the standard order:** three sources outside the form publish its order.
+  - The IRS, [S corporation stock and debt basis](https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-stock-and-debt-basis): "Non-deductible expenses reduce a shareholder's stock and/or debt basis before loss and deduction items."
+  - The University of Illinois Tax School, [2016 workbook, chapter 2](https://resources.taxschool.illinois.edu/taxbookarchive/2016/A2_S_Corporation_Shareholder_Issues.pdf), Example 10: the loan basis takes "nondeductible expenses in excess of stock basis" at tier 3 ($0 in the example) and the losses at tier 4.
+  - The California Franchise Tax Board, [S Corporation Manual, chapter 9](https://www.ftb.ca.gov/tax-pros/procedures/s-corp-handbook/s-corp-chapter-9.pdf), Problem 8b: expenses of $50,000 use $10,000 of stock basis and $10,000 of debt basis, and none of the losses is allowed.
+- **Still open:** none of the three discusses the words of § 1366(d)(1)(B), and T.D. 8852 does not either.
+- **Dollars:** stock basis $0, a note of $10,000 with its full basis, a loss of $10,000 and nondeductible expenses of $8,000. Followed: $2,000 of the loss. Not followed: $10,000. In both, the note has no basis left.
+- **Correction:** an earlier version of this entry followed the statute and said that no commentary was found. The first two sources were missed.
+
+### `50C-CREDIT-BEFORE-LOSSES`: a credit that reduces stock basis (OPEN)
+
+**OPEN: for a tax professional.** The module follows the regulation. The form and the engine take the credit first.
+
+- **Followed:** [26 CFR § 1.1366-2(a)(4)(i)](https://www.law.cornell.edu/cfr/text/26/1.1366-2): the limit takes "into account only increases in basis under section 1367(a)(1) ... and decreases in basis under section 1367(a)(2) (A), (D) and (E)". The reduction for a credit is under § 50(c)(5), so it does not lower the limit, with or without an election.
+- **Not followed:** Form 7203, which puts the credit on line 8c, ahead of the losses. Under an election the instructions move it to line 13, after the losses, and then the two agree.
+- **Against it:** read as strictly, the same "only" would leave out what the shareholder contributed in the year, and line 2 of the form counts that. No source on the point was found.
+- **Dollars:** stock basis $10,000, a credit reduction of $4,000, a loss of $10,000 and no election. Followed: $10,000. Not followed: $6,000.
+
+### `1366-D1B-RESTORATION`: basis that this year's income puts back
+
+- **Followed:** the statute, which leaves out "any adjustment" of § 1367(b)(2). **Not followed:** the regulation, which leaves out only the reduction in (2)(A).
+- **Dollars:** none when no shares were sold. A net increase then means that stock basis covers all the losses (`Theorem_NetIncreaseCoversTheLosses`). The readings can differ when shares sold took that basis. Example: no stock basis, a $10,000 note with no basis, 90 of 100 shares sold on September 27, income of $10,000, a loss of $2,000, and $6,000 paid later on the shares that are left. The note is restored by $2,000. Followed: $0 of the loss. Not followed: $2,000.
+
+### `1366-G-LINE28-1`: the election and the loans
+
+- **Followed:** [26 CFR § 1.1367-1(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1): losses first, and what carries over is the amount "in excess of the shareholder's basis in stock and indebtedness". The engine decided the same (`7203-1`).
+- **Not followed:** the line 28 instructions, "the portion of line 13 that is attributable to the ... election or line 27", ahead of line 30.
+- **Dollars:** stock basis $800, nondeductible expenses of $800, a note of $1,000 with its full basis. Followed: the note keeps $1,000. Not followed: $200, and the $800 reduced both.
+
+### `1367-B2-OTHER-SECTIONS`: credits and other amounts on Part I
+
+- **Followed:** § 1367(b)(2) and [26 CFR § 1.1367-2(b)(1) and (c)(1)](https://www.law.cornell.edu/cfr/text/26/1.1367-2). Only the items of § 1367(a) reduce or restore debt basis, and only the items of (a)(2)(D) and (E) carry over under the election.
+- **Not followed:** the formulas for lines 23 and 28 in the instructions, which use whole lines of Part I. Lines 3i, 3l, 3m, 8c and 13 also hold amounts of §§ 50(c) and 961, and the basis of shares sold. § 50(c)(5) adjusts "stock in an S corporation" and does not name a loan. The engine follows the formulas.
+- **Dollars:** income of $10,000, a credit that reduces stock basis by $4,000, and a $20,000 note with a basis of $12,000, of which $5,000 is repaid. Followed: the note is restored in full, and there is no gain. Not followed: $6,000 is restored, and the gain is $500.
+
+### `1367-D1-SOLD-SHARES`: shares sold in the year
+
+- **Followed:** [26 CFR § 1.1367-1(d)(1)](https://www.law.cornell.edu/cfr/text/26/1.1367-1): the adjustments to the shares sold "are effective immediately prior to the disposition". The engine decided the same (`7203-2`).
+- **Not followed:** Form 7203, which takes the basis of those shares off on line 13, after the losses on line 11.
+- **A loan in the same year:** debt basis "must be restored before any net increase is applied to restore the basis of a shareholder's stock" ([26 CFR § 1.1367-2(c)(1)](https://www.law.cornell.edu/cfr/text/26/1.1367-2), and Example 5). So the shares sold bear their part of line 12. No text says how the shares divide it; the module uses the part that § 1377(a) gives them of each item. Half of $10,000 of stock basis is sold on July 1, income is $10,000, and a $20,000 note has a basis of $5,000. The shares sold and the shares kept each stay at $5,000, and the note goes to $15,000. The engine gives $8,327, $10,000 and $6,673.
+
+### `704D3-GIFTS-AND-TAXES`: gifts and foreign taxes of a partnership
+
+- **Followed:** § 704(d)(3)(A). **Not followed:** 26 CFR § 1.704-1(d)(2), whose list of losses is older than that paragraph.
+- **Dollars:** basis $10,000, a loss of $10,000 and a cash gift of $5,000. Followed: $6,667 of the loss and $3,333 of the gift. Not followed: all of both.
+
+### `704D2-REPAID`: when a partner's carried loss is allowed
+
+- **Followed:** the regulation, [26 CFR § 1.704-1(d)(1)](https://www.law.cornell.edu/cfr/text/26/1.704-1): "to the extent that the partner's adjusted basis for his partnership interest at the end of any such year exceeds zero".
+- **Not followed:** the words of § 704(d)(2), "at the end of the partnership year in which such excess is repaid to the partnership".
+- **Why it departs from the standard order:** the regulation is on this subsection, and paragraph (d)(4) of it works both cases. Example 1 allows a carried loss from a share of income, and Example 2 from a share of new debt.
+- **Dollars:** Example 1, a carried loss of $4,000 and $3,000 of new basis from income. Followed: $3,000. Not followed: $0.
+
+### `704D1-DEPLETION-AND-CREDITS`: what comes off a partner's basis before the losses
+
+- **Followed:** § 704(d)(1), "the adjusted basis of such partner's interest in the partnership at the end of the partnership year". § 705(a)(3) lowers that basis by oil and gas depletion, and § 50(c)(5)(A) by a credit. The partner's worksheet takes depletion before the losses too (line 13). It has no line for the credit.
+- **Not followed:** 26 CFR § 1.704-1(d)(2), which names only § 705(a)(2) before the losses.
+- **Dollars:** basis $10,000, depletion of $4,000 and a loss of $10,000. Followed: $6,000 of the loss. Not followed: $10,000.
+
+---
+
 ## Sections 72(t), 4973 and 4974: retirement account penalties
 
 Five choices depart from statute, regulation, form. Each links a source outside the form that was opened and read.
@@ -520,6 +665,61 @@ These are in the standard order. No published source was found for the form's si
 - **`4973D1-ARCHER-EMPLOYER-BAR`:** with an employer contribution to an Archer MSA, the person can deduct nothing, so all of the person's own contribution is excess. The Form 5329 line 39 text counts only the part over the limit.
 - **`4973D2-ARCHER-COMPENSATION-CAP`:** the room for last year's Archer MSA excess is the limit of § 220(b)(1). The form also applies the cap at the compensation, § 220(b)(4).
 - **`4974D-WAIVER-ON-THE-TAX-LINE`:** the tax is 25 percent of the shortfall that is not waived. The instructions, read word for word, put that shortfall itself on the tax line.
+
+## Sections 83, 421 to 424 and 56(b)(3): shares received for work
+
+One choice departs from the statute's words, and a regulation decides it. Two are open questions. The others follow the standard order.
+
+### `422C2-SELLING-COSTS`: the commission on an early sale
+
+- **Statute,** § 422(c)(2): the wages "shall not exceed the excess (if any) of the amount realized on such sale or exchange over the adjusted basis". A commission lowers an amount realized ([26 CFR § 1.263(a)-1(e)](https://www.law.cornell.edu/cfr/text/26/1.263(a)-1)).
+- **Regulation,** [26 CFR § 1.422-1(b)(2)(i)](https://www.law.cornell.edu/cfr/text/26/1.422-1): "the amount includible (determined without reduction for brokerage fees or other costs paid in connection with the disposition)".
+- **Choice: the price before costs.** The costs are then a capital loss.
+  - [T.D. 9144](https://www.irs.gov/irb/2004-36_IRB/ar10.html) says the same of the uncapped amount: "without regard to any reduction for any brokerage fees or other costs". It does not discuss the limit itself.
+  - [myStockOptions, "Final ISO Regulations Affect Stock Plan Design, Optionholders, And Advisors (Part 1)"](https://www.mystockoptions.com/articles/final-iso-regulations-affect-stock-plan-design-optionholders-and-advisors-part-1): many companies once used "the normal use of the tax term 'amount realized'". Under the final regulations the wages are "based on the difference between the gross selling price and the exercise price".
+- **Dollars:** price $100, value at exercise $200, sold for $150 with a fee of $5. Wages $50 and a capital loss of $5; under the other reading wages $45 and no loss.
+
+### `422-UNVESTED-VALUE`: shares bought before they vest and sold early
+
+- **Regulation,** [26 CFR § 1.422-1(b)(3), Example 2](https://www.law.cornell.edu/cfr/text/26/1.422-1): § 83(a) measures the wages, with the value on the day the shares vest.
+- **Pub. 525,** "Holding period requirement not satisfied": "the amount by which the stock's FMV when you exercised the option exceeded the option price".
+- **Choice: the regulation** (standard order). [T.D. 9144](https://www.irs.gov/irb/2004-36_IRB/ar10.html), under the heading on disqualifying dispositions, keeps the rule against comments that asked for the value at exercise. It also says that an election under § 83(b) works for the minimum tax only. [KPMG, "Incentive Stock Options", May 2, 2016](https://assets.kpmg.com/content/dam/kpmg/pdf/2016/05/tnf-wnit-iso-may-2-2016.pdf), page 4, reads both the same way.
+- **Dollars:** the example has wages of $125. The publication's words give $100.
+
+### `422C2-LOSS-NOT-RECOGNIZED`: a wash sale, or a sale to a related person
+
+- **Statute,** § 422(c)(2)(B), and [26 CFR § 1.422-1(b)(2)(ii)](https://www.law.cornell.edu/cfr/text/26/1.422-1): the limit is only for a sale on which a loss would be recognized.
+- **Pub. 525:** "If you have a loss from the sale, it's a capital loss and you don't have any ordinary income."
+- **Choice: the statute.** Example 3(iii) of the regulation has a wash sale: wages of $100, where the publication's words give $50.
+
+### `56B3-SAME-YEAR-DISP`: which year counts for the minimum tax
+
+- **Statute,** [§ 56(b)(3)](https://www.law.cornell.edu/uscode/text/26/56): § 422(c)(2) applies when "the disposition and the inclusion for purposes of this part are within the same taxable year".
+- **Form 6251 instructions, line 2i:** no adjustment when "you disposed of that stock in the same year" as the exercise.
+- **Choice: the statute.** The two differ only for shares that vest in a later year than the exercise.
+- **Senate report:** [S. Rep. 100-445](https://www.finance.senate.gov/imo/media/doc/srpt100-445.pdf), pages 114 and 115 of the PDF, on the bill that became § 56(b)(3): "if a taxpayer acquires stock pursuant to the exercise of an incentive stock option and disposes of the stock in the same taxable year, the tax treatment under the regular tax and the minimum tax will be the same". The instructions use the same case. The report does not say what happens when the shares vest in a later year. It says only that for shares under a lapse restriction the amounts are included "in accordance with the rules of section 83".
+- **Dollars:** exercise in 2024 for $10,000, vested in 2025 at $50,000, sold early in 2025 for $30,000. The statute: wages of $20,000 for both taxes and no adjustment. The instructions: $40,000 on line 2i, and a capital loss of $20,000 for the minimum tax of which $3,000 counts.
+
+### `56B3-FORFEITED-IN-YEAR`: unvested shares bought back in the year of the exercise
+
+- **The case:** an early exercise with the election for the minimum tax. The corporation takes the shares back at cost in the same year.
+- **Limit applies:** § 56(b)(3) uses § 422(c)(2) when the disposition and the inclusion are in one year. § 422(c)(2) is for "a sale or exchange with respect to which a loss (if sustained) would be recognized". [26 CFR § 1.83-2(a)](https://www.law.cornell.edu/cfr/text/26/1.83-2): the forfeiture "shall be treated as a sale or exchange upon which there is realized a loss".
+- **Against it:** § 83(b)(1): "no deduction shall be allowed in respect of such forfeiture". A limit on the income is not a deduction, so the module does not read it as a bar. When the shares are taken back in a later year there is no limit, and the income of the election stays.
+- **Dollars:** $10,000 paid, worth $25,000, bought back for $10,000. Income for the minimum tax $0; under the other reading $15,000.
+
+### `422-LATE-VESTING-TERM` (OPEN): when the holding period starts
+
+The question is for a tax professional. Option shares vest after the exercise and are kept past both holding periods.
+
+- **From the exercise** (the module's choice): § 83(f) starts the period at the vesting only for property to which § 83(a) applies, and § 83(e)(1) takes a transaction under § 421 out of § 83. [Pub. 525](https://www.irs.gov/publications/p525), "Holding period requirement": "Your holding period for the property you acquire when you exercise an option begins on the day after you exercise the option."
+- **From the vesting:** [Morrison & Foerster, January 16, 2026](https://www.mofo.com/resources/insights/260116-early-exercise-of-isos-why-it-doesn-t-work): "we generally advise clients that the capital gains period for ISO shares acquired upon early exercise would not begin until the applicable vesting date". [T.D. 9144](https://www.irs.gov/irb/2004-36_IRB/ar10.html) says so for an early sale only.
+- **Dollars:** exercise in 2023, vested in April 2025, sold in August 2025 with a gain of $100,000. The gain is long-term, or short-term under the other reading.
+
+### `56B3-HOLDING-PERIOD-MET` (OPEN)
+
+The question is for a tax professional. Shares are bought before they vest, vest more than a year later, and are sold in the year they vest, after both holding periods. § 56(b)(3) says that § 422(c)(2) "shall apply in any case where the disposition and the inclusion ... are within the same taxable year". § 422(c)(2) is by its own words only for a sale inside the holding periods. The module applies it with its own conditions, so there is no limit here. Exercise at $10,000, vested at $50,000, sold at $30,000: line 2i is $40,000 and line 2k is -$23,000. With the limit, line 2i would be $20,000 and line 2k -$20,000. The difference is $17,000 of income for the minimum tax.
+
+Searched, with no answer: the regulations under §§ 56, 83 and 422 in our library, T.D. 9144, Pub. 525, the KPMG paper above, and the web.
 
 ## Section 469: passive activity losses
 
@@ -593,7 +793,10 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 
 ### `1091A-SPOUSE-PURCHASE`: the spouse buys the stock
 
-- **Followed:** § 1091(a) and 26 CFR § 1.1091-1(a): "the taxpayer has acquired". The [report of the New York State Bar Association Tax Section](https://nysba.org/wp-content/uploads/2022/01/1456-Report-on-Proposed-Wash-Sale-Rules.pdf) (No. 1456) says that "there is no related party wash sale rule under current law". [The Tax Adviser](https://www.thetaxadviser.com/issues/2012/mar/casestudy-mar2012/) says the same, and adds that the courts have often refused the loss.
+- **Followed:** § 1091(a) and 26 CFR § 1.1091-1(a): "the taxpayer has acquired".
+- **Published evidence:** [an article by KPMG authors, Journal of Taxation of Financial Products, 2022](https://golf.kpmg.us/kpmg-us/content/dam/kpmg/pdf/2022/wash-sale-transactions-current-law-and-proposals-jotfp-aug-2022.pdf), says that the courts read "taxpayer" without related parties. Its note 9 cites *Grummey v. Commissioner*, 26 B.T.A. 894 (1932): "a husband and wife are not the same taxpayer for federal tax purposes, even if they file a joint return". The [report of the New York State Bar Association Tax Section](https://nysba.org/wp-content/uploads/2022/01/1456-Report-on-Proposed-Wash-Sale-Rules.pdf) (No. 1456) says that "there is no related party wash sale rule under current law". The opinions themselves were not opened.
+- **The other way, on the facts:** note 10 of the article cites *Brochon*, 30 B.T.A. 404 (1934), and *Morse*, 34 B.T.A. 943 (1936). The husband bought through his own account, or the wife's account was in substance his. The loss was disallowed because one taxpayer did both. The module takes such a purchase as the taxpayer's own (an input).
+- **Community property:** each spouse owns half of a purchase made with community funds, which matters in California. [The Tax Adviser](https://www.thetaxadviser.com/issues/2012/mar/casestudy-mar2012/) says of an in-law's purchase in such a state that it "may be effective for only half of the loss". The module takes half of the shares for each spouse (an input). In the example below the loss is then $1,000.
 - **Not followed:** Pub. 550: "If you sell stock and your spouse or a corporation you control buys substantially identical stock, you also have a wash sale."
 - **OPEN: for a person.** The IRS prints its position every year. A planned purchase by a spouse can also lose the loss under § 267 (*McWilliams v. Commissioner*, 331 U.S. 694).
 - **Dollars:** stock bought for $10,000 and sold for $8,000, and the spouse buys the same number of shares the next day. Followed: a loss of $2,000. Not followed: $0, and $2,000 more basis for the spouse.
@@ -605,6 +808,98 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 
 ### `1091A-REPLACEMENT-ALREADY-SOLD`: a replacement that is not held any more
 
-- **Followed:** the letter of § 1091(a): the taxpayer "has acquired" the shares. No text asks whether the taxpayer still holds them. **Not followed:** only shares still held after the loss sale replace the ones sold.
-- **OPEN: for a person.** No ruling was found that decides it. [Fairmark](https://fairmark.com/investment-taxation/capital-gain/wash/wash-sales-and-replacement-stock/) argues that shares bought earlier than the ones sold should never count, and says that an IRS ruling (Rev. Rul. 71-316, which could not be opened) counts them.
-- **Dollars:** 100 shares bought on May 1 for $1,000 and 100 on May 10 for $900, all sold on May 20 for $800 each hundred. Followed: $200 and $300 are disallowed and added to basis, and the results are -$300 and $0. Not followed: -$200 and -$100. The total is -$300 in both (lemma `LossIsOnlyPostponed`), so the tax differs only when the two sales have a different term or year.
+**OPEN: for a person.** No ruling was found that decides it. The check accepts a return that follows any one of the three readings for all its sales, so it does not prove such a return right or wrong. A violation shows the amounts of the first reading.
+
+1. **The letter of § 1091(a):** the taxpayer "has acquired" the shares, held or not (`AcquiredIsEnough`, the recorded choice by the standard order).
+2. **The purpose in Rev. Rul. 56-602:** Congress wanted to stop a loss taken "while giving up his position in a security for only a few days or not at all". Only shares held after the day of the loss sale count (`HeldAfterThatDay`).
+3. **The order of 26 CFR § 1.1091-1(b):** the sales of one day come one after the other, and only shares still held at that moment count (`HeldInOrderOfSales`).
+
+| Two lots of 100 shares | Reading 1 | Reading 2 | Reading 3 |
+| --- | --- | --- | --- |
+| Bought May 1 ($1,000) and May 10 ($900), both sold on May 20 for $800 each | -$300 and $0 | -$200 and -$100 | $0 and -$300 |
+| Bought December 10 ($1,000), sold January 5 ($800); and bought December 20 ($900), sold December 30 ($850) | $0 in January, -$250 in December | -$250 in January, $0 in December | the same as reading 2 |
+
+The total is the same in all three (lemma `LossIsOnlyPostponed`). The tax can differ when the sales have a different term or fall in different years, as in the second row.
+
+[Fairmark](https://fairmark.com/investment-taxation/capital-gain/wash/wash-sales-and-replacement-stock/) argues for less than all three: shares bought earlier than the ones sold should never count. The page says that an IRS ruling on shares bought on margin counts them when they are still held. It names no number.
+
+### What a row of Form 8949 can show
+
+- One row can hold several lots: "you may report the sale on one row and enter 'VARIOUS' in column (b)" (Form 8949 instructions, column (b)). A lot with a loss of $500, all disallowed, and a lot with a gain of $1,500 give proceeds of $25,000, a basis of $24,000, $500 with code W, and a gain of $1,500. This is a right return.
+- So a code W amount above the loss of its row is not an error by itself. It is a question for the intake: which lot has the loss? The engine takes the amount as given.
+- Only the sign is tested, on a row with no other code: "enter the amount of the nondeductible loss as a positive number".
+
+## Section 1031: like-kind exchanges
+
+`IRC_1031_LikeKindExchange` records ten conflicts. Three depart from the standard order (`1031-EXCHANGE-EXPENSES-OFFSET`, `1031-LIABILITY-NETTING`, `1031-SEVERAL-PROPERTIES-NETTING`) and rest on the evidence below. Read for all: § 1031, §§ 1245(a), (b)(4), (d) and 1250(d)(4), (h), 26 CFR §§ 1.1031(a)-1 to 1.1031(k)-1 with the examples that decide a dollar, §§ 1.1245-1, 1.1245-4, 1.1245-5 and 1.1250-3(d), the 2025 Form 8824 with its instructions, and Pub. 544.
+
+### `1031-RECAPTURE-BOOT-CAP`: recapture above the money received
+
+- **Followed:** §§ 1245(b)(4) and 1250(d)(4)(A), which set limits above the money received. §§ 1245(d) and 1250(h) say that they apply "notwithstanding any other provision of this subtitle". **Not followed:** the limit of § 1031(b) alone. The form and the engine agree with the statute.
+- **Example of the regulation:** [26 CFR § 1.1245-5(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.1245-5): Jones receives no money and recognizes $2,500 under § 1245(a)(1).
+- **Case:** *Gerhardt v. Commissioner*, 160 T.C. No. 9 (2023): § 1245 taxed the gain on hog buildings and equipment that were exchanged for property without § 1245 parts, although § 1031 was met. The opinion was not opened. Read: [Boutin Jones](https://boutinjones.com/hog-buildings-are-like-kind-to-cape-property-yes-but-the-strange-nexus-of-section-1031-and-section-1245/), which reports the holding.
+
+### `1031-EXCHANGE-EXPENSES-OFFSET`: a broker's commission
+
+- § 1031(b) limits the gain to "the sum of such money". It does not name expenses.
+- **Followed:** expenses come off the money first, and the rest goes to basis. **Not followed:** the money counts in full.
+- **Published evidence:** [Pub. 544](https://www.irs.gov/publications/p544), "Exchange expenses": "subtract the expenses from the cash or FMV of the non-like-kind property". Its example has $10,000 of cash, $5,000 of expenses and a recognized gain of $5,000, not $10,000. The IRS ruled so in Rev. Rul. 72-456, 1972-2 C.B. 468. Its own text was not found online; a [practitioner's guide](https://www.ipx1031.com/resources/quartaro/reference-book.pdf) states it: commissions "are offset against cash received in computing gain and are added to the basis of the Replacement Property".
+
+### `1031-LIABILITY-NETTING`: mortgages on both sides
+
+- **Not followed:** § 1031(d), last sentence, read alone: a liability that the other party assumes is "money received by the taxpayer", with no offset.
+- **Followed:** [26 CFR § 1.1031(b)-1(c)](https://www.law.cornell.edu/cfr/text/26/1.1031(b)-1) and [§ 1.1031(d)-2](https://www.law.cornell.edu/cfr/text/26/1.1031(d)-2), Example 2: liabilities assumed, cash paid and other property given offset it. Cash received is not offset. The form and the engine do the same.
+- **Dollars (D in Example 2):** a mortgage of $80,000 given up, one of $150,000 taken over, and $40,000 of cash. Followed: $40,000 recognized. Not followed: $120,000.
+
+### `1031-SEVERAL-PROPERTIES-NETTING`: more than one property on a side
+
+- **Not followed:** § 1031(b), read alone: all the money and other property received.
+- **Followed:** [26 CFR § 1.1031(j)-1](https://www.law.cornell.edu/cfr/text/26/1.1031(j)-1): the gain is limited to the shortfall in like-kind value, so money and other property given offset what is received. Since 2018 only real property qualifies, so an exchange has one group, unless land in the United States and land abroad are both given and received.
+- **Dollars (U in Example 5):** U gives two properties and a grader, and receives one property and a railroad car worth $1,000. Followed: $0 on the land. By lines 15 to 20 of the form: $1,000. The form's instructions send such an exchange to an attached statement.
+- The engine's fact holds one property on each side, so it cannot describe this exchange. The results differ only when money or other property goes both ways (`Lemma_NettingMattersOnlyBothWays`).
+
+### `1031-HOME-EXCLUSION-GAIN-LEFT`: a former home, and money above the gain
+
+- **Followed:** § 121(a): the excluded gain is not income, so § 1031(b) can recognize only the rest. [Rev. Proc. 2005-14](https://bradfordtaxinstitute.com/Endnotes/Rev_Proc_2005-14.pdf), section 4.02(1): "Section 121 must be applied to gain realized before applying § 1031".
+- **Not followed:** the Form 8824 instructions, "Property Used as Home", step 2: the smaller of line 15 less the exclusion, or line 19 in full. The engine follows them.
+- **Dollars:** basis $200,000, land worth $180,000 and $300,000 of cash received, $250,000 excluded. The gain is $280,000, so $30,000 is left. Followed: $30,000 taxed. Not followed: $50,000, and a basis $20,000 above the value of the land. The six examples of the revenue procedure do not reach this case.
+
+### `1031-1245-PARTS-OWN-LIMIT`: recapture on the § 1245 parts
+
+- **Followed:** § 1245(a)(1) and [26 CFR § 1.1245-1(a)(1), (a)(5)](https://www.law.cornell.edu/cfr/text/26/1.1245-1): the gain is figured for the § 1245 property alone, on its share of the amount realized. [26 CFR § 1.1245-4(d)(4)](https://www.law.cornell.edu/cfr/text/26/1.1245-4): the § 1245 property given up is replaced first by the § 1245 property received. Its example (Smith) is a theorem of the module.
+- **Not followed:** Form 8824 line 21, which takes the gain of the whole exchange and all the property received that is not § 1245 property. The engine follows it (decision A4). Pub. 544 does too: its second example does not say what the § 1245 parts were worth.
+- **Dollars:** a building with § 1245 parts worth $55,000 ($35,000 of depreciation) for one with parts of the same value, and no money. Followed: nothing recognized. Not followed: $35,000 of ordinary income.
+- **Published commentary agrees:** the [Journal of Accountancy, August 2005](https://www.journalofaccountancy.com/issues/2005/aug/thebestofbothworlds/): Joan Brown gives $1 million of § 1245 property with $430,000 of depreciation, receives $700,000 of it, and recaptures $300,000, "the difference". By line 21 she recaptures $430,000. [The Tax Adviser, February 2021](https://www.thetaxadviser.com/newsletters/2021/feb/final-sec-1031-regulations-cost-segregation-studies/): the taxpayer avoids recapture "because there is at least an equal amount ($80,000) of five-year components in the replacement property".
+- **Money counts as property acquired.** The table in 26 CFR § 1.1250-3(d)(6)(iv), to which § 1.1245-4(d)(7) sends, lists cash under "Acquired".
+- **A loss on the whole, a gain on the parts:** basis $300,000, value $220,000, parts worth $55,000 with $35,000 of depreciation and no basis left. Followed: $35,000 of ordinary income, "determined separately for each item of section 1245 property" (§ 1.1245-1(a)(1)). Not followed: $0, because line 21 stops at line 19.
+- **Not decided:** scenarios `dobraine` and `kwamesa`. The engine does not ask what the bins were worth. Its $18,000 is right from $68,951 up, and line 21 is $0 up to $50,699. This is a question for the intake.
+
+### `1031-1245-BASIS-RESIDUE`: the basis of § 1245 property and other property
+
+- **Followed:** [26 CFR § 1.1245-5(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.1245-5): the property received that is not § 1245 property takes "the fair market value thereof, and the residue" goes to the § 1245 property. **Not followed:** the Form 8824 instructions, lines 25a to 25c, by fair market value. The engine follows them.
+- **Dollars (Jones, with a basis of $4,000 and $8,500 of depreciation):** $3,500 recognized and a basis of $7,500. Followed: $3,500 and $4,000. Not followed: $2,100 and $5,400. No tax this year.
+- **Scope:** the example gives § 1245 property alone. When other property is given up too, no text says how the residue is found, and the module shares by value. The other property never takes more than the whole basis.
+
+### `1031-F4-EXCEPTIONS`: a related person sold property into the exchange, and an exception applies
+
+- **Followed:** § 1031(f)(2) lists the exceptions "for purposes of paragraph (1)(C)", so a death or an involuntary conversion does not lift § 1031(f)(4). A showing that tax avoidance was not a principal purpose does: paragraph (4) asks whether the exchange was "structured to avoid the purposes of this subsection".
+- **Not followed:** the Form 8824 instructions, line 7, and the note on the form, which accept each exception of line 11. The engine follows them.
+- **OPEN: for a person.** The engine's fact says that the related person sold the property into the exchange. It does not say that the exchange was structured to avoid the subsection, and an estate may sell for other reasons. No commentary was found.
+- **Dollars:** a gain of $120,000, and a sister's estate sold the land into the exchange. Followed: $120,000. Not followed: $0.
+
+### Two facts that the engine does not ask
+
+These are not conflicts between texts. Each example has a gain of $120,000. The law taxes it, and the engine taxes $0.
+
+- **The new property came before the transfer.** 26 CFR § 1.1031(k)-1(a): the taxpayer transfers property "and subsequently receives" the other. [Pub. 544](https://www.irs.gov/publications/p544): the rules "do not generally apply" when the new property comes first, except through a titleholder under Rev. Proc. 2000-37, for 180 days at most. The module takes the arrangement as a fact.
+- **Land outside the United States.** § 1031(h). The engine prints the description, which names the country, and no rule reads it.
+
+### `1031-1250-BASIS-SPLIT`: the building's share of the basis
+
+- **Followed:** § 1250(d)(4)(D), last sentence, and [26 CFR § 1.1250-3(d)(4) with (d)(2)(iii)](https://www.law.cornell.edu/cfr/text/26/1.1250-3): the building counts for its value less the recapture put off. **Not followed:** the Form 8824 instructions, lines 25a to 25c, "proportionate to their FMVs". The engine follows them.
+- **Dollars (Finley in the instructions):** $5,000 is put off. Followed: line 25a $130,233 and line 25b $44,767. Not followed: $131,250 and $43,750. No tax this year. The 2026 [instructions](https://www.irs.gov/pub/irs-prior/i8824--2026.pdf) print the same example, and no text was found that explains it.
+
+### `1031-F1-EXCLUDED-GAIN`: a related person sells after the exchange of a former home
+
+- **Followed:** § 1031(f)(1) ends the "nonrecognition of gain or loss under this section". A gain that § 121 excluded was not put off under § 1031. **Not followed:** the Form 8824 instructions, line 7, "Report the deferred gain or (loss) from line 24": line 24 still holds the excluded gain. The engine follows them.
+- **Dollars (Example 1 of the revenue procedure, with a sale by a sister):** gain $280,000, $250,000 excluded. Followed: $30,000. Not followed: $280,000.
