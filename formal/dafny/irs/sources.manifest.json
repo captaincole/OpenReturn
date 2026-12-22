@@ -103,7 +103,11 @@
     "s1.170a-1",
     "s1.170a-8",
     "s1.170a-10",
-    "s1.170a-16"
+    "s1.170a-16",
+    "s1.469-1t",
+    "s1.469-2",
+    "s1.469-2t",
+    "s1.469-9"
   ],
   "corpusSections": [
     "irs-1040-inst-2025::sec::health-coverage-reporting",
@@ -235,6 +239,7 @@
     "irs-1040sd-inst-2025::sec::sale-of-your-home::b01",
     "irs-1040sd-inst-2025::sec::test-1::b01",
     "irs-1040sd-inst-2025::sec::test-2::b01",
+    "irs-1040se-inst-2025::sec::prior-year-unallowed-losses-from-a-passive::b01",
     "irs-1040sh-face-2025::sec::face-header::b01",
     "irs-1040sh-face-2025::sec::face-header::b02",
     "irs-1040sh-face-2025::sec::face-part-i::b01",
@@ -517,13 +522,22 @@
     "irs-8582-face-2025::sec::face-header::b02",
     "irs-8582-face-2025::sec::face-part-ii::b01",
     "irs-8582-face-2025::sec::face-part-iii::b01",
+    "irs-8582-inst-2025::sec::former-passive-activities::b02",
     "irs-8582-inst-2025::sec::line-4::b01",
     "irs-8582-inst-2025::sec::line-5::b01",
+    "irs-8582-inst-2025::sec::line-6::b01",
     "irs-8582-inst-2025::sec::part-iv-2::b01",
     "irs-8582-inst-2025::sec::part-iv-2::b02",
+    "irs-8582-inst-2025::sec::part-ix-activities-with-losses-reported-on-two::b03",
     "irs-8582-inst-2025::sec::part-v::b01",
     "irs-8582-inst-2025::sec::part-v::b02",
+    "irs-8582-inst-2025::sec::part-vi::b02",
+    "irs-8582-inst-2025::sec::part-vii-allocation-of-unallowed-losses::b01",
+    "irs-8582-inst-2025::sec::part-vii-allocation-of-unallowed-losses::b02",
     "irs-8582-inst-2025::sec::part-viii-allowed-losses::b02",
+    "irs-8582-inst-2025::sec::rental-activities::b01",
+    "irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b01",
+    "irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b03",
     "irs-8582cr-face-2025::sec::face-part-i::b01",
     "irs-8582cr-face-2025::sec::face-part-i::b02",
     "irs-8582cr-face-2025::sec::face-part-ii::b01",
@@ -691,6 +705,7 @@
     "irs-pub-526-2025::sec::capital-gain-property::b04",
     "irs-pub-526-2025::sec::cars-boats-and-airplanes::b05",
     "irs-pub-526-2025::sec::limit-based-on-20-of-agi::b01",
-    "irs-pub-526-2025::sec::preamble::b01"
+    "irs-pub-526-2025::sec::preamble::b01",
+    "irs-pub-925-2025::sec::rental-activities::b10"
   ]
 }

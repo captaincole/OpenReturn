@@ -142,8 +142,7 @@ module IrsChecker {
       IRC_3101_AdditionalMedicare.ConflictRecord(),
       IRC_408_ProRataIraBasis.ConflictRecord(),
       IRC_408_ProRataIraBasis.WorksheetBasisConflictRecord(),
-      IRC_461l_ExcessBusinessLoss.ConflictRecord(),
-      IRC_469_PassiveLoss.ConflictRecord()
+      IRC_461l_ExcessBusinessLoss.ConflictRecord()
     ]
     + IRC_001g_KiddieTax.AllConflictRecords()
     + IRC_025C_025D_ResidentialEnergy.ConflictRecords()
@@ -167,6 +166,7 @@ module IrsChecker {
     + IRC_453_InstallmentSale.ConflictRecords()
     + IRC_465_AtRisk.ConflictRecords()
     + IRC_469_PassiveCredits.ConflictRecords()
+    + IRC_469_PassiveLoss.ConflictRecords()
     + IRC_6038D_FATCA.ConflictRecords()
     + IRC_6654_EstimatedTaxPenalty.ConflictRecords()
     + IRC_901_904_ForeignTaxCredit.ConflictRecords()
