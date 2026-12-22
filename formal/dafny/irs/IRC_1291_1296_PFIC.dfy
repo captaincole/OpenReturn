@@ -164,8 +164,8 @@ module IRC_1291_1296_PFIC {
     WholeDollarsOnEachLine,
     CentsUntilTheLastAmount,
     IrsSourceIds.USC_s6102__a + "; " + IrsSourceIds.CFR_s301_6102_1__a,
-    IrsSourceIds.USC_s6102__c,
-    "Section 6102(a) and the regulation round each amount shown on a form as the instructions of the form say. Those of Form 8621 say to round all amounts to whole dollars or none, and lines 15c to 16e are figured from the lines above them. Section 6102(c) keeps cents in the items of a computation. The two differ by a dollar or two: an average of $450 gives a limit of $563 or $562.50. A holder may use cents on the whole form (section 6102(b)); the engine does not."
+    IrsSourceIds.USC_s6102__c + "; " + IrsSourceIds.CFR_s301_6102_1__c,
+    "Section 6102(a) and the regulation round each amount shown on a form as the instructions of the form say. Those of Form 8621 say to round all amounts to whole dollars or none, and lines 15c to 16e are figured from the lines above them. Section 6102(c), and paragraph (c) of the same regulation, keep cents in the items of a computation. The two differ by a dollar or two: an average of $450 gives a limit of $563 or $562.50. A holder may use cents on the whole form (section 6102(b)); the engine does not."
   )
 
   // § 1296(j)(1)(B): whether the election year itself is a year that must be a QEF year.
@@ -238,11 +238,15 @@ module IRC_1291_1296_PFIC {
   // A calendar quarter, with its underpayment rate in percent a year (§ 6621(a)(2), revenue rulings).
   datatype Quarter = Quarter(year: int, firstDay: Day, days: int, rate: int)
 
-  // Whether the company ever met § 1297(a) before or in 2025, and the first day of its first PFIC year. A day on
-  // which the holder was not a United States person is not a PFIC day (26 CFR § 1.1291-9(j)(1)).
+  // Whether the company ever met § 1297(a) before or in 2025, and the first day of its first PFIC year. After an
+  // earlier purge that ended its PFIC status, only a later PFIC year counts. A day on which the holder was not a United States person is not a PFIC day (26 CFR § 1.1291-9(j)(1)).
   datatype PficHistory = NeverPfic | PficFrom(day: Day)
 
-  // § 1295: the first day of the company's first year as a QEF for this holder. No year is missing after it.
+  // §§ 1291(d)(2)(C)(ii) and 1298(b)(1): whether a purging election of an earlier year started the holding period again.
+  datatype PeriodStart = AtPurchase | AfterEarlierPurge(day: Day)
+
+  // § 1295: the first day of the company's first year as a QEF for this holder. No year is missing after it. An
+  // election for the holder's year covers the company's year "ending with or within" it (26 CFR § 1.1295-1(c)(2)(i)).
   datatype QefHistory = NeverQef | QefFrom(day: Day)
 
   // The election in effect for 2025.
@@ -309,6 +313,7 @@ module IRC_1291_1296_PFIC {
 
   datatype Fund = Fund(
     acquired: Day,
+    periodStart: PeriodStart,
     lastYearMarked: int,           // The last year before 2025 that § 1296 applied; 0 for never
     pfic: PficHistory,
     pficThisYear: bool,            // The company meets § 1297(a) for its 2025 year
@@ -437,10 +442,14 @@ module IRC_1291_1296_PFIC {
   // ---------------------------------------------------------------------------
 
   // § 1291(a)(3)(A): the holding period of § 1223, which starts the day after the purchase. When § 1296 applied in
-  // an earlier year, it starts on the first day of the year after the last such year.
+  // an earlier year, it starts on the first day of the year after the last such year. After a purging election it
+  // starts on the day that the election frees.
   function Clause_1291_a_3_HoldingStart(f: Facts, fund: Fund): Day {
-    if fund.lastYearMarked == 0 then fund.acquired + 1
-    else Max(fund.acquired + 1, YearStart(f.calendar, fund.lastYearMarked + 1))
+    var purchased := match fund.periodStart
+      case AtPurchase => fund.acquired + 1
+      case AfterEarlierPurge(day) => Max(fund.acquired + 1, day);
+    if fund.lastYearMarked == 0 then purchased
+    else Max(purchased, YearStart(f.calendar, fund.lastYearMarked + 1))
   }
 
   // The first day of the holding period on which the company was a PFIC.
@@ -941,12 +950,14 @@ module IRC_1291_1296_PFIC {
   }
 
   // § 1298(f) and 26 CFR § 1.1298-1(c)(2)(i): each shareholder of a PFIC files, but for a small holding of a section
-  // 1291 fund with no excess distribution and no gain. An election on the form, and an extension of § 1294, also need it.
+  // 1291 fund with no excess distribution and no gain. An election on the form also needs it. So does an extension of
+  // § 1294, "for each year during which an election under this section is outstanding" (26 CFR § 1.1294-1T(h)), also
+  // when the company is no longer a PFIC: that is what ends the extension.
   predicate Clause_1298_f_Files(f: Facts, fund: Fund) {
     || fund.formElection
+    || |fund.extensions| > 0
     || (Clause_1298_b_1_TreatedAsPfic(f, fund)
         && (|| !fund.election.NoElection?
-            || |fund.extensions| > 0
             || |Events(f, fund)| > 0
             || AllPficStock(f) > (if f.joint then NO_REPORT_UP_TO_JOINT.value else NO_REPORT_UP_TO.value) * FINE_DOLLAR))
   }
@@ -1232,6 +1243,7 @@ module IRC_1291_1296_PFIC {
 
   predicate ValidFund(f: Facts, fund: Fund) {
     && fund.acquired < LastDayOf(f.calendar, TAX_YEAR)
+    && (fund.periodStart.AfterEarlierPurge? ==> fund.periodStart.day <= YearStart(f.calendar, TAX_YEAR))
     && (fund.lastYearMarked == 0 || FIRST_PFIC_YEAR <= fund.lastYearMarked < TAX_YEAR)
     && (fund.pficThisYear || !fund.election.NoElection? ==> fund.pfic.PficFrom?)
     && (fund.pfic.PficFrom? ==> fund.pfic.day <= LastDayOf(f.calendar, TAX_YEAR))
@@ -1292,6 +1304,14 @@ module IRC_1291_1296_PFIC {
   lemma PurgedOrPedigreedQefIsFree(f: Facts, fund: Fund, day: Day)
     requires fund.election.QefElection?
     requires QefFromFirstPficYear(f, fund) || (fund.purge.DeemedSale? && fund.purge.kind.BecomesQef? && fund.purge.at.day <= day)
+    ensures !Clause_1291_d_1_Applies(f, fund, day)
+  {}
+
+  // 26 CFR § 1.1291-10(g): the holding period "begins on the qualification date". A QEF from the day of an earlier
+  // purge is a QEF in each PFIC year that is left, so section 1291 is over also in the years after.
+  lemma EarlierPurgeStaysInForce(f: Facts, fund: Fund, day: Day)
+    requires fund.election.QefElection? && fund.pfic.PficFrom? && fund.qef.QefFrom?
+    requires fund.periodStart.AfterEarlierPurge? && fund.qef.day <= fund.periodStart.day
     ensures !Clause_1291_d_1_Applies(f, fund, day)
   {}
 
@@ -1418,7 +1438,7 @@ module IRC_1291_1296_PFIC {
 
   function ClauseCitations(): seq<ClauseCitation> {
     [
-      ClauseCitation("Clause_1291_a_3_HoldingStart", [IrsSourceIds.USC_s1291__a_3, IrsSourceIds.CFR_s1_1296_1__f, IrsSourceIds.CORPUS_irs_pub_550_2025__holding_period__b03]),
+      ClauseCitation("Clause_1291_a_3_HoldingStart", [IrsSourceIds.USC_s1291__a_3, IrsSourceIds.CFR_s1_1296_1__f, IrsSourceIds.CORPUS_irs_pub_550_2025__holding_period__b03, IrsSourceIds.USC_s1291__d_2_C, IrsSourceIds.CFR_s1_1291_9__g, IrsSourceIds.CFR_s1_1291_10__g]),
       ClauseCitation("Clause_1298_b_1_TreatedAsPfic", [IrsSourceIds.USC_s1298__b_1, IrsSourceIds.CFR_s1_1291_9__j_2_iv]),
       ClauseCitation("Clause_1296_j_1_FirstYearUnder1291", [IrsSourceIds.USC_s1296__j_1, IrsSourceIds.CFR_s1_1296_1__i_1]),
       ClauseCitation("Clause_1291_d_2_C_FreeFrom", [IrsSourceIds.USC_s1291__d_2_C, IrsSourceIds.USC_s1298__b_1, IrsSourceIds.CFR_s1_1291_9__g, IrsSourceIds.CFR_s1_1291_10__g, IrsSourceIds.CFR_s1_1297_3__b_6, IrsSourceIds.CFR_s1_1297_3__c_7, IrsSourceIds.CFR_s1_1298_3__b_6]),
@@ -1455,7 +1475,7 @@ module IRC_1291_1296_PFIC {
       ClauseCitation("Clause_1296_a_Ordinary", [IrsSourceIds.USC_s1296__a, IrsSourceIds.USC_s1296__c, IrsSourceIds.USC_s1296__d, IrsSourceIds.CFR_s1_1296_1__c_3, IrsSourceIds.CFR_s1_1296_1__c_4]),
       ClauseCitation("Clause_1296_c_1_B_OtherLoss", [IrsSourceIds.USC_s1296__c, IrsSourceIds.CFR_s1_1296_1__c_4]),
       ClauseCitation("Clause_1296_c_1_Ordinary", [IrsSourceIds.USC_s1296__c, IrsSourceIds.CFR_s1_1296_1__c_2]),
-      ClauseCitation("Clause_1298_f_Files", [IrsSourceIds.USC_s1298__f, IrsSourceIds.CFR_s1_1298_1__c_2_i, IrsSourceIds.CFR_s1_1298_1__c_2_ii, IrsSourceIds.CFR_s1_1298_1__c_2_iii]),
+      ClauseCitation("Clause_1298_f_Files", [IrsSourceIds.USC_s1298__f, IrsSourceIds.CFR_s1_1294_1t__h, IrsSourceIds.CFR_s1_1298_1__c_2_i, IrsSourceIds.CFR_s1_1298_1__c_2_ii, IrsSourceIds.CFR_s1_1298_1__c_2_iii]),
       ClauseCitation("Clause_1291_a_1_B_OtherIncome", [IrsSourceIds.USC_s1291__a_1]),
       ClauseCitation("Clause_1291_g_1_C_TaxFor901", [IrsSourceIds.USC_s1291__g_1, IrsSourceIds.CORPUS_irs_8621_inst_2025__line_16d__b01]),
       ClauseCitation("Clause_1297_a_MeetsATest", [IrsSourceIds.USC_s1297__a])

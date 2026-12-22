@@ -43,6 +43,7 @@ import coreMod from "../../../../engine/src/federal/8962/core.js";
 import engineMod from "../../../../engine/src/index.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
+import { savedEngineResult } from "../../scripts/savedReturns.js";
 import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 
 const {
@@ -564,10 +565,14 @@ interface Checked {
 type Outcome = Checked | { leftOut: string } | { failed: string };
 
 const figure = ({ facts, decisions }: Rows): Evaluated =>
-  evaluateScenario({
-    filing: { id: "sweep-036b", taxYear: TAX_YEAR },
-    facts: [...facts],
-    decisions: [...decisions],
+  savedEngineResult("evaluateScenario", { taxYear: TAX_YEAR, facts, decisions }, () => {
+    const { ctx, ...result } = evaluateScenario({
+      filing: { id: "sweep-036b", taxYear: TAX_YEAR },
+      facts: [...facts],
+      decisions: [...decisions],
+    });
+    void ctx;
+    return result as Evaluated;
   });
 
 function checkReturn(name: string, rows: Rows, result: Evaluated): Outcome {

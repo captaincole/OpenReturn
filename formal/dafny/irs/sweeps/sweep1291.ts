@@ -19,7 +19,10 @@
  *   - A mark-to-market fund with no Election C on the 2025 form: § 1296 also applied in 2024.
  *   - No `firstPficYear`: a PFIC for the whole holding period. No `qefFirstYear` on a QEF: a QEF for the whole
  *     holding period. The engine asks for that year only when a sale or a distribution needs it.
- *   - A company with a fiscal year: its year Y starts in calendar year Y.
+ *   - A company with a fiscal year: its year Y starts in calendar year Y. Election A on the 2025 form covers the
+ *     company's year that ends in 2025 (26 CFR § 1.1295-1(c)(2)(i)).
+ *   - No fact says that a purging election (D to H) was made in an earlier year. The engine does not ask, so a
+ *     holding period that started again is not seen, here or there. The run prints it as an intake gap.
  *
  * These are inputs here and in the engine, so nothing checks them: which companies are PFICs, the basis of the
  * stock, the unreversed inclusions of earlier years, line 15b (already reduced under the last sentence of
@@ -27,8 +30,11 @@
  *
  * The part of the foreign tax that is not creditable comes from `foreign_tax_credit.tax_not_creditable.<fund>`.
  *
- * Nothing here checks Form 8621 Part I lines 1 to 4, Part II, lines 9a to 9c, 17, 20 and 26 (the engine leaves 9, 20
- * and 26 open), the § 1(h) category of line 7c, or Form 8960.
+ * Not compared: Form 8621 Part I lines 1 to 4, Part II, lines 9a to 9c, 17, 20, 21 and 26 (the engine leaves 9, 20
+ * and 26 open), the § 1(h) category of line 7c, Form 1040 line 3a, and Form 8960.
+ *
+ * Lines 6a, 6b, 7a, 7b, 8b, 8c, 10a, 10b, 11, 13a, 13b, 14a, 15a, 15b, 18, 19 and 22 only repeat an input (rounded,
+ * converted to dollars, or a sum). Their check shows that the engine copies the fact to the right line.
  *
  * Only two scenarios have a fund, and they reach few rules. So made cases run through the engine too. They are
  * printed apart and do not count as passed returns. Known differences between the engine and the law are listed
@@ -47,8 +53,9 @@ import engineMod from "../../../../engine/src/engine.js";
 import type { PficFundFactValue } from "../../../../engine/src/facts/index.js";
 import factsMod from "../../../../engine/src/facts/index.js";
 import registryMod from "../../../../engine/src/registry.js";
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
+import type { EvaluatedReturn } from "../../scripts/savedReturns.js";
+import { evaluateScenarioForms, savedEngineResult } from "../../scripts/savedReturns.js";
 import {
   assertCatalogFieldId,
   bool,
@@ -64,16 +71,11 @@ const { FOREIGN_TAX_CREDIT_KEYS, getPficFundFacts, makeTaxNotCreditableKey } =
   factsMod as typeof import("../../../../engine/src/facts/index.js");
 const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
 const { getFormSpec } = registryMod as typeof import("../../../../engine/src/registry.js");
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 
 type Scenario = Awaited<ReturnType<typeof loadScenarios>>[number];
-/* The declared type of evaluateScenarioForms leaves out the context that it returns. */
-type Evaluated = Awaited<ReturnType<typeof evaluateScenarioForms>> & {
-  ctx: Parameters<typeof evaluateForm>[1];
-};
+type Evaluated = EvaluatedReturn;
 type EvaluatedForm = ReturnType<typeof evaluateForm>;
 type Fields = Record<string, unknown>;
 
@@ -145,6 +147,16 @@ const calendar = seqOf(quarters);
 
 /* === A fund fact as a Dafny Fund === */
 
+/* The fund's fact, and what is not in it. */
+type HeldFund = PficFundFactValue & {
+  /* The part of its foreign tax that another fact says is not creditable, in U.S. dollars. */
+  taxNotCreditable?: number;
+  /* For the examples. No fact of the engine states these. */
+  purgedOn?: string;
+  stoppedBeingPfic?: boolean;
+  deemedDividend2025?: number;
+};
+
 /* The first day of the company's year that starts in `year`. */
 function companyYearStart(fund: PficFundFactValue, year: number): number {
   const monthAndDay = fund.fundTaxYearBegin?.slice(5) ?? "01-01";
@@ -159,9 +171,21 @@ const pficHistory = (fund: PficFundFactValue): unknown => {
   return pfic.PficHistory.create_PficFrom(big(dayOf(fund.acquiredDate)));
 };
 
+/*
+ * 26 CFR § 1.1295-1(c)(2)(i): Election A on the 2025 form makes the company a QEF from its year "ending with or
+ * within" 2025. For a fiscal company that year started in 2024.
+ */
+const electedFrom = (fund: PficFundFactValue): number => {
+  const inThisYear = companyYearStart(fund, TAX_YEAR);
+  return inThisYear === firstOfMonth(TAX_YEAR, 0)
+    ? inThisYear
+    : companyYearStart(fund, TAX_YEAR - 1);
+};
+
 const qefHistory = (fund: PficFundFactValue): unknown => {
-  const year = fund.qefFirstYear ?? (fund.elections?.qef === true ? TAX_YEAR : undefined);
+  const { qefFirstYear: year } = fund;
   if (year !== undefined) return pfic.QefHistory.create_QefFrom(big(companyYearStart(fund, year)));
+  if (fund.elections?.qef === true) return pfic.QefHistory.create_QefFrom(big(electedFrom(fund)));
   if (fund.regime === "qef") return pfic.QefHistory.create_QefFrom(big(dayOf(fund.acquiredDate)));
   return pfic.QefHistory.create_NeverQef();
 };
@@ -193,7 +217,13 @@ const isDeemedSale = (fund: PficFundFactValue): boolean =>
  * Election F serves a company that stops being a PFIC and a holder of a controlled company. The fact does not say
  * which one. They differ only for the day of the sale itself.
  */
-function purgeOf(fund: PficFundFactValue): unknown {
+function purgeOf(fund: HeldFund): unknown {
+  if (fund.deemedDividend2025 !== undefined)
+    return pfic.Purge.create_DeemedDividend(
+      pfic.PurgeKind.create_BecomesQef(),
+      big(firstOfMonth(TAX_YEAR, 0)),
+      cents(fund.deemedDividend2025),
+    );
   if (!isDeemedSale(fund) || fund.disposition === undefined) return pfic.Purge.create_NoPurge();
   const kind =
     fund.elections?.deemedSale === true
@@ -248,9 +278,6 @@ function extensionOf(extension: ExtensionFact): unknown {
   );
 }
 
-/* The fund's fact, with the part of its foreign tax that another fact says is not creditable, in U.S. dollars. */
-type HeldFund = PficFundFactValue & { taxNotCreditable?: number };
-
 /* The part of the withheld tax that is creditable (§ 1291(g)(2)(A)): the same part of each distribution's tax. */
 function creditablePart(fund: HeldFund): number {
   const withheld = (fund.section1291?.distributions ?? [])
@@ -274,9 +301,12 @@ function fundOf(fund: HeldFund): unknown {
   const sold = fund.disposition !== undefined && !isDeemedSale(fund);
   return pfic.Fund.create_Fund(
     big(dayOf(fund.acquiredDate)),
+    fund.purgedOn === undefined
+      ? pfic.PeriodStart.create_AtPurchase()
+      : pfic.PeriodStart.create_AfterEarlierPurge(big(dayOf(fund.purgedOn))),
     big(continuesFrom2024(fund) ? TAX_YEAR - 1 : (fund.lastMarkToMarketYear ?? 0)),
     pficHistory(fund),
-    fund.qualifyingInsuranceElection !== true,
+    fund.qualifyingInsuranceElection !== true && fund.stoppedBeingPfic !== true,
     electionOf(fund),
     qefHistory(fund),
     fund.qualifyingInsuranceElection === true ||
@@ -544,25 +574,30 @@ const READ_SUFFIXES = [
 const READ_IDS = new Set(READ_SUFFIXES.map(field));
 
 /* Every Form 8621 that files. The first is on the return; the others are made as renderCopies does. */
-function copiesOf(result: Evaluated): EvaluatedForm[] {
+function copiesOf(scenario: Scenario, formIds: string[], result: Evaluated): EvaluatedForm[] {
   const first = result.forms.get(FORM);
   if (first === undefined || !filedOn(result, FORM)) return [];
   const spec = getFormSpec(FORM);
   const count = spec.copies?.count(result.ctx.filingInfo) ?? 1;
-  const shared = {
-    fieldResults: new Map(
-      [...result.forms].flatMap(([formId, form]) =>
-        formId === FORM ? [] : form.fields.map((each) => [each.fieldId, each.result] as const),
+  const { taxYear, preparer, facts, decisions } = scenario;
+  const input = { taxYear, preparer, facts, decisions, formIds };
+  const others = savedEngineResult("Form 8621, copies after the first", input, () => {
+    const { catalog } = result;
+    const shared = {
+      fieldResults: new Map(
+        [...result.forms].flatMap(([formId, form]) =>
+          formId === FORM ? [] : form.fields.map((each) => [each.fieldId, each.result] as const),
+        ),
       ),
-    ),
-    formMustFiles: new Map([...result.forms].map(([formId, form]) => [formId, form.mustFile])),
-    settling: true,
-  };
-  return Array.from({ length: count }, (_unused, index) => {
-    if (index === 0) return first;
-    const filingInfo = spec.copies?.select(result.ctx.filingInfo, index);
-    return evaluateForm(FORM, { ...result.ctx, filingInfo }, result.catalog, shared);
+      formMustFiles: new Map([...result.forms].map(([formId, form]) => [formId, form.mustFile])),
+      settling: true,
+    };
+    return Array.from({ length: count - 1 }, (_unused, index) => {
+      const filingInfo = spec.copies?.select(result.ctx.filingInfo, index + 1);
+      return evaluateForm(FORM, { ...result.ctx, filingInfo }, catalog, shared);
+    });
   });
+  return [first, ...others];
 }
 
 /* The lines that take a fund's amounts, for a gap. */
@@ -687,8 +722,25 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
       "Schedule 2 line 17p": [382, 227],
     },
   },
+  "case interest that ends in 49.95 cents": {
+    why: "the known rounding difference (pull request #1176): the interest is $1,133.4995, under 50 cents. The engine rounds to $1,133.50 first and then up (money.ts roundDollars). Any line of Form 8621 can differ by $1 this way",
+    lines: { "8621 line 16f": [1_133, 1_134], "Schedule 2 line 17p": [1_133, 1_134] },
+  },
+  "case Election A for a company with a fiscal year": {
+    why: "26 CFR § 1.1295-1(c)(2)(i): the company is a QEF for its year ending with or within 2025, so from July 1, 2024, before the purchase. It is a QEF for each PFIC year, and section 1291 does not tax the sale. The engine takes 2025 as the first QEF year and 2024 as the first PFIC year (8621/pedigree.ts qefFirstYearOf). It then leaves a sale outside section 1291 off the return",
+    lines: {
+      "8621 line 5a box": [0, 1],
+      "8621 line 5a": [0, 20_000],
+      "8621 line 15f present": [0, 1],
+      "8621 line 16": [0, 1],
+      "Schedule 1 line 8z": [1_000, 14_758],
+      "1040 line 16 1291TAX": [0, 2_310],
+      "Schedule 2 line 17p": [0, 166],
+      "Schedule D sales": [20_000, 0],
+    },
+  },
   "case company with a fiscal year": {
-    why: "1291A1B-FISCAL-COMPANY: the first PFIC year of the company starts on July 1, 2022. The days of 2022 before it are ordinary income. The engine puts all of 2022 in the PFIC years, and its fact has no day (8621/line16.ts line16Of)",
+    why: "1291A1B-FISCAL-COMPANY: the first PFIC year of the company starts on July 1, 2022. The days of 2022 before it are ordinary income. The engine puts all of 2022 in the PFIC years, and does not read the dates of the company's year (8621/line16.ts line16Of)",
     lines: {
       "8621 line 16b": [9_446, 7_359],
       "8621 line 16c": [3_905, 4_677],
@@ -878,8 +930,8 @@ async function sweepScenario(scenario: Scenario): Promise<void> {
     return;
   }
   const formIds = [...new Set([...scenario.forms.map(({ formId }) => formId), ...FORM_IDS])];
-  const result = (await evaluateScenarioForms(scenario, formIds)) as Evaluated;
-  const copies = copiesOf(result);
+  const result = await evaluateScenarioForms(scenario, formIds);
+  const copies = copiesOf(scenario, formIds, result);
   const formGap = copies.map((copy) => gapOf(copy, (id) => READ_IDS.has(id))).find((gap) => gap);
   if (formGap !== undefined) {
     leftOut.push(`${scenario.name}: engine gap on Form 8621: ${formGap}`);
@@ -929,6 +981,11 @@ const SOLD_OUT = { sharesAtYearEnd: 0, valueAtYearEnd: 0 };
 const QEF_YEAR = { ordinaryEarnings: 1_000, netCapitalGain: 500 };
 const SALE = { date: "2025-09-30", amountRealized: 50_000, adjustedBasis: 30_000 };
 const paidOut = (date: string, amount: number) => ({ date, amount });
+
+const PURGED_IN_2023: Partial<PficFundFactValue> = {
+  ...{ ...SOLD_OUT, acquiredDate: "2019-01-15", regime: "qef", qefFirstYear: 2023, qef: QEF_YEAR },
+  disposition: SALE,
+};
 
 /* Each takes the place of all the funds of a scenario: leane, a single person, or sheriam for a "joint" case. */
 const MADE_CASES: Record<string, Partial<PficFundFactValue>> = {
@@ -1059,9 +1116,18 @@ const MADE_CASES: Record<string, Partial<PficFundFactValue>> = {
       precedingDistributions: 9_600,
     },
   },
+  "QEF purged in an earlier year, which no fact states": PURGED_IN_2023,
+  "interest that ends in 49.95 cents": {
+    ...{ ...SOLD_OUT, disposition: { ...SALE, amountRealized: 54_000 } },
+  },
+  "Election A for a company with a fiscal year": {
+    ...{ ...SOLD_OUT, acquiredDate: "2024-08-01", regime: "qef", elections: { qef: true } },
+    ...{ fundTaxYearBegin: "2024-07-01", fundTaxYearEnd: "2025-06-30", qef: QEF_YEAR },
+    disposition: { ...SALE, date: "2025-12-01" },
+  },
   "company with a fiscal year": {
     ...{ ...SOLD_OUT, acquiredDate: "2020-12-31", disposition: SALE },
-    ...{ fundTaxYearBegin: "2025-07-01", fundTaxYearEnd: "2026-06-30" },
+    ...{ fundTaxYearBegin: "2024-07-01", fundTaxYearEnd: "2025-06-30" },
     section1291: { firstPficYear: 2022 },
   },
   "insurer election after PFIC years": {
@@ -1206,20 +1272,11 @@ function changeFacts(): void {
 
 /* === Worked examples, by the module alone === */
 
-/* The form the module expects, by line. */
-function expectedForm(fund: Partial<PficFundFactValue>, notPficThisYear = false): any {
-  const built: any = fundOf({ ...DEFAULTS, ...fund });
-  const given = notPficThisYear
-    ? pfic.Fund.create_Fund(
-        ...[built.dtor_acquired, built.dtor_lastYearMarked, built.dtor_pfic, false],
-        ...[built.dtor_election, built.dtor_qef, built.dtor_formElection, built.dtor_purge],
-        ...[built.dtor_yearEnd, built.dtor_sale, built.dtor_qefAmounts, built.dtor_distributions],
-        ...[built.dtor_precedingDistributions, built.dtor_extensions],
-      )
-    : built;
-  const facts = pfic.Facts.create_Facts(calendar, false, true, seqOf([given]));
+/* The form and the return lines that the module expects. */
+function expectedForm(fund: Partial<HeldFund>): any {
+  const facts: any = factsOf(false, [{ ...DEFAULTS, ...fund }]);
   if (!checks.ValidFacts(facts)) throw new Error("The facts of an example are not valid");
-  return { form: checks.FormOf(facts, given), lines: checks.LinesOf(facts) };
+  return { form: checks.FormOf(facts, facts.dtor_funds[0]), lines: checks.LinesOf(facts) };
 }
 
 function expectAmount(name: string, actual: { toNumber(): number }, expected: number): void {
@@ -1254,12 +1311,12 @@ function markToMarketExamples(): void {
       unreversedInclusions: 200,
     },
   });
-  const two = expectedForm(sold(1_500), true).lines;
+  const two = expectedForm({ ...sold(1_500), stoppedBeingPfic: true }).lines;
   expectAmount("Example 2: $300 is a capital gain", two.dtor_otherSales, 300);
   expectAmount("Example 2: none is ordinary", two.dtor_otherIncome, 0);
   const three = expectedForm(sold(1_100)).lines;
   expectAmount("Example 3: the $100 is ordinary", three.dtor_otherIncome, -100);
-  const four = expectedForm(sold(1_100), true).lines;
+  const four = expectedForm({ ...sold(1_100), stoppedBeingPfic: true }).lines;
   expectAmount("Example 4: the $100 is a capital loss", four.dtor_otherSales, -100);
   const five = expectedForm(sold(900)).lines;
   expectAmount("Example 5: $200 is ordinary", five.dtor_otherIncome, -200);
@@ -1346,27 +1403,46 @@ function proposedExample(): void {
 
 /* 26 CFR § 1.1291-9(a)(1): a deemed dividend goes only to days before the QEF year. The engine leaves it open. */
 function deemedDividendExample(): void {
-  const built: any = fundOf({
-    ...DEFAULTS,
-    regime: "qef",
-    elections: { qef: true },
-    qef: QEF_YEAR,
+  const { form } = expectedForm({
+    ...{ regime: "qef", elections: { qef: true }, qef: QEF_YEAR, deemedDividend2025: 10_000 },
   });
-  const dividend = pfic.Purge.create_DeemedDividend(
-    pfic.PurgeKind.create_BecomesQef(),
-    big(dayOf("2025-01-01")),
-    cents(10_000),
-  );
-  const fund = pfic.Fund.create_Fund(
-    ...[built.dtor_acquired, built.dtor_lastYearMarked, built.dtor_pfic, built.dtor_pficThisYear],
-    ...[built.dtor_election, built.dtor_qef, built.dtor_formElection, dividend],
-    ...[built.dtor_yearEnd, built.dtor_sale, built.dtor_qefAmounts, built.dtor_distributions],
-    ...[built.dtor_precedingDistributions, built.dtor_extensions],
-  );
-  const form = checks.FormOf(pfic.Facts.create_Facts(calendar, false, true, seqOf([fund])), fund);
   expectAmount("deemed dividend, line 15e(2)", form.dtor_line15.dtor_line15e2, 10_000);
   expectAmount("deemed dividend, nothing in 2025", form.dtor_line16.dtor_line16b, 0);
   expectAmount("deemed dividend, 37 percent", form.dtor_line16.dtor_line16c, 3_700);
+}
+
+/*
+ * 26 CFR § 1.1291-10(g): Election D on the 2023 return. The holding period starts on January 1, 2023, so the sale of
+ * 2025 is free of § 1291. The engine has no fact for it and does not ask, so it taxes the sale (the made case).
+ */
+function earlierPurge(): void {
+  const { form, lines } = expectedForm({ ...PURGED_IN_2023, purgedOn: "2023-01-01" });
+  tracker.recordNeg(form.dtor_line16.is_NoLine16, "the earlier purge does not free the sale");
+  expectAmount("the sale after an earlier purge", lines.dtor_otherSales, 20_000);
+  const without = expectedForm(PURGED_IN_2023).form.dtor_line16;
+  console.log(
+    "INTAKE GAP, not an engine difference: whether a purging election (D to H) was made in an earlier year. " +
+      "Bought in 2019, a QEF since 2023 with Election D on the 2023 return, sold in 2025 with a gain of $20,000: " +
+      `$0 of tax. Without the question, here and in the engine: $${without.dtor_line16e.toNumber()} of tax and ` +
+      `$${without.dtor_line16f.toNumber()} of interest.`,
+  );
+}
+
+/* 26 CFR § 1.1294-1T(e)(3) and (h): the company is no longer a PFIC, which ends the extension. A form files. */
+function extensionOfFormerPfic(): void {
+  const { form, lines } = expectedForm({
+    ...{ regime: "qef", qefFirstYear: 2021, stoppedBeingPfic: true },
+    prior1294Elections: [
+      {
+        ...{ taxYear: 2022, undistributedEarnings: 3_000, deferredTax: 1_110 },
+        ...{ terminatingEvent: "No longer a PFIC", completeTermination: true },
+      },
+    ],
+  });
+  tracker.recordNeg(form.is_Filed, "no form for an extension that ends");
+  expectAmount("the extended tax on Schedule 2 line 17z", lines.dtor_extendedTaxDue, 1_110);
+  if (form.is_Filed)
+    expectAmount("and on line 23", form.dtor_partVI[0].dtor_end.dtor_line23, 1_110);
 }
 
 /* § 1297(a): 75 percent of the income, or half of the assets. */
@@ -1404,6 +1480,8 @@ async function main(): Promise<void> {
   interestExamples();
   proposedExample();
   deemedDividendExample();
+  earlierPurge();
+  extensionOfFormerPfic();
   pficTests();
   console.log(`2025 scenarios: ${counts.scenarios}`);
   console.log(`With no fund fact, and no Form 8621: ${counts.noFund}`);

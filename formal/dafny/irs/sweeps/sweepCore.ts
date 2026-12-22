@@ -38,8 +38,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import {
   bool as catBool,
   hasField as catHasField,
@@ -48,17 +48,17 @@ import {
   SweepTracker,
 } from "../../scripts/sweepHelpers.js";
 
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const worktreeRoot = resolve(__dirname, "../../../..");
 
-// ---------------------------------------------------------------------------
-// 1. Load compiled Dafny JS bundle in-process
-// ---------------------------------------------------------------------------
+/*
+ * ---------------------------------------------------------------------------
+ * 1. Load compiled Dafny JS bundle in-process
+ * ---------------------------------------------------------------------------
+ */
 const bundlePath = resolve(__dirname, "../../generated/IrsChecker.js");
 const bundleCode = readFileSync(bundlePath, "utf8");
 const formalReq = createRequire(resolve(worktreeRoot, "formal/package.json"));
@@ -85,32 +85,32 @@ const moduleNames = [
   "IRC__OBBBA__Schedule1A",
 ];
 
-const D: Record<string, any> = vm.runInNewContext(
+const dafnyBundle: Record<string, any> = vm.runInNewContext(
   `${bundleCode}\n;({ ${moduleNames.join(", ")} })`,
   { require: formalReq, console, process, Buffer },
 );
 
-const bn = (n: number) => new D.BigNumber(Math.trunc(n));
-const toSeq = (items: any[]) => D._dafny.Seq.of(...items);
+const bn = (amount: number) => new dafnyBundle.BigNumber(Math.trunc(amount));
+const toSeq = (items: any[]) => dafnyBundle._dafny.Seq.of(...items);
 
 function toDafnyStatus(status: string | undefined) {
   switch (status) {
     case "single":
-      return D.TaxCore.FilingStatus.create_Single();
+      return dafnyBundle.TaxCore.FilingStatus.create_Single();
     case "married_filing_jointly":
     case "mfj":
-      return D.TaxCore.FilingStatus.create_MFJ();
+      return dafnyBundle.TaxCore.FilingStatus.create_MFJ();
     case "married_filing_separately":
     case "mfs":
-      return D.TaxCore.FilingStatus.create_MFS();
+      return dafnyBundle.TaxCore.FilingStatus.create_MFS();
     case "head_of_household":
     case "hoh":
-      return D.TaxCore.FilingStatus.create_HOH();
+      return dafnyBundle.TaxCore.FilingStatus.create_HOH();
     case "qualifying_surviving_spouse":
     case "qss":
-      return D.TaxCore.FilingStatus.create_QSS();
+      return dafnyBundle.TaxCore.FilingStatus.create_QSS();
     default:
-      return D.TaxCore.FilingStatus.create_Single();
+      return dafnyBundle.TaxCore.FilingStatus.create_Single();
   }
 }
 
@@ -125,21 +125,23 @@ interface ParsedViolation {
 function parseViolations(seq: any): ParsedViolation[] {
   const out: ParsedViolation[] = [];
   for (let i = 0; i < seq.length; i++) {
-    const v = seq[i];
+    const amountValue = seq[i];
     out.push({
-      statute: v.dtor_statute.toVerbatimString(false),
-      clause: v.dtor_clause.toVerbatimString(false),
-      reason: v.dtor_reason.toVerbatimString(false),
-      expected: v.dtor_expected.toNumber(),
-      actual: v.dtor_actual.toNumber(),
+      statute: amountValue.dtor_statute.toVerbatimString(false),
+      clause: amountValue.dtor_clause.toVerbatimString(false),
+      reason: amountValue.dtor_reason.toVerbatimString(false),
+      expected: amountValue.dtor_expected.toNumber(),
+      actual: amountValue.dtor_actual.toNumber(),
     });
   }
   return out;
 }
 
-// ---------------------------------------------------------------------------
-// 2. Catalog-validated form field helpers & raw scenario.facts readers
-// ---------------------------------------------------------------------------
+/*
+ * ---------------------------------------------------------------------------
+ * 2. Catalog-validated form field helpers & raw scenario.facts readers
+ * ---------------------------------------------------------------------------
+ */
 type FieldObj = Record<string, unknown>;
 const EMPTY_FIELDS: FieldObj = {};
 
@@ -155,41 +157,42 @@ function formFieldsObj(forms: Map<string, any>, formId: string): FieldObj | unde
   return obj;
 }
 
-function num(f: FieldObj | undefined, id: string, fallback = 0): number {
-  const v = catOptNum(f ?? EMPTY_FIELDS, id);
-  return v === undefined ? fallback : Math.round(v);
+function num(formFields: FieldObj | undefined, id: string, fallback = 0): number {
+  const amountValue = catOptNum(formFields ?? EMPTY_FIELDS, id);
+  return amountValue === undefined ? fallback : Math.round(amountValue);
 }
 
-function hasField(f: FieldObj | undefined, id: string): boolean {
-  return catHasField(f ?? EMPTY_FIELDS, id);
+function hasField(formFields: FieldObj | undefined, id: string): boolean {
+  return catHasField(formFields ?? EMPTY_FIELDS, id);
 }
 
-function bool(f: FieldObj | undefined, id: string, fallback = false): boolean {
-  const src = f ?? EMPTY_FIELDS;
+function bool(formFields: FieldObj | undefined, id: string, fallback = false): boolean {
+  const src = formFields ?? EMPTY_FIELDS;
   if (!catHasField(src, id)) return fallback;
   return catBool(src, id);
 }
 
-function str(f: FieldObj | undefined, id: string, fallback = ""): string {
-  const src = f ?? EMPTY_FIELDS;
+function str(formFields: FieldObj | undefined, id: string, fallback = ""): string {
+  const src = formFields ?? EMPTY_FIELDS;
   if (!catHasField(src, id)) return fallback;
   return catStr(src, id);
 }
 
 function factVal(scenario: any, key: string): any {
-  const f = scenario.facts.find((x: any) => x.key === key);
-  return f?.value;
+  const fact = scenario.facts.find((entry: any) => entry.key === key);
+  return fact?.value;
 }
 
 function factNum(scenario: any, key: string): number | undefined {
-  const v = factVal(scenario, key);
-  if (typeof v === "number" && Number.isFinite(v)) return Math.round(v);
+  const amountValue = factVal(scenario, key);
+  if (typeof amountValue === "number" && Number.isFinite(amountValue))
+    return Math.round(amountValue);
   return undefined;
 }
 
 function factBool(scenario: any, key: string): boolean | undefined {
-  const v = factVal(scenario, key);
-  return typeof v === "boolean" ? v : undefined;
+  const amountValue = factVal(scenario, key);
+  return typeof amountValue === "boolean" ? amountValue : undefined;
 }
 
 function parseDob(dob: unknown): { year: number; month: number; day: number } | undefined {
@@ -203,22 +206,24 @@ function parseDob(dob: unknown): { year: number; month: number; day: number } | 
 
 /* IRS TY 2025 age-65 rule: born before January 2, 1961 (i.e. on or before Jan 1, 1961). */
 function bornBeforeJan2_1961(dob: unknown): boolean | undefined {
-  const d = parseDob(dob);
-  if (!d) return undefined;
-  return d.year < 1961 || (d.year === 1961 && d.month === 1 && d.day === 1);
+  const date = parseDob(dob);
+  if (!date) return undefined;
+  return date.year < 1961 || (date.year === 1961 && date.month === 1 && date.day === 1);
 }
 
 /* Age at end of TY 2025 (on Dec 31, 2025; IRS treats Jan 1 birthday as turning age on Dec 31 prior year). */
 function ageAtEndOf2025(dob: unknown): number | undefined {
-  const d = parseDob(dob);
-  if (!d) return undefined;
-  const jan1Bonus = d.month === 1 && d.day === 1 ? 1 : 0;
-  return 2025 - d.year + jan1Bonus;
+  const date = parseDob(dob);
+  if (!date) return undefined;
+  const jan1Bonus = date.month === 1 && date.day === 1 ? 1 : 0;
+  return 2025 - date.year + jan1Bonus;
 }
 
-// ---------------------------------------------------------------------------
-// 3. Stats & fail-closed tracker
-// ---------------------------------------------------------------------------
+/*
+ * ---------------------------------------------------------------------------
+ * 3. Stats & fail-closed tracker
+ * ---------------------------------------------------------------------------
+ */
 interface StatuteStats {
   checked: number;
   passed: number;
@@ -270,17 +275,21 @@ function runCheck(statuteId: string, scenarioName: string, fn: () => any) {
     st.failed += 1;
     st.violations.push({ scenario: scenarioName, violations: vs });
     tracker.recordFail(
-      `${statuteId} [${scenarioName}]: ${vs.map((v) => `${v.clause} exp=${v.expected} act=${v.actual} (${v.reason})`).join("; ")}`,
+      `${statuteId} [${scenarioName}]: ${vs.map((amountValue) => `${amountValue.clause} exp=${amountValue.expected} act=${amountValue.actual} (${amountValue.reason})`).join("; ")}`,
     );
   }
 }
 
-// ---------------------------------------------------------------------------
-// 4. Per-statute scenario adapters
-// ---------------------------------------------------------------------------
+/*
+ * ---------------------------------------------------------------------------
+ * 4. Per-statute scenario adapters
+ * ---------------------------------------------------------------------------
+ */
 async function runSweep() {
   const allScenarios = await loadScenarios();
-  const ty2025 = allScenarios.filter((s) => s.taxYear === 2025 && !s.skip);
+  const ty2025 = allScenarios.filter(
+    (oneScenario) => oneScenario.taxYear === 2025 && !oneScenario.skip,
+  );
   console.log(`Loaded ${ty2025.length} active TY2025 scenarios.\n`);
 
   const engineT0 = performance.now();
@@ -323,7 +332,10 @@ async function runSweep() {
     const rawSpBlind = factBool(scenario, "identity.spouse.blind");
     const rawSsnIsItin = factBool(scenario, "identity.ssn_is_itin") ?? false;
     const rawSpouseItemizes = factBool(scenario, "filing_status.spouse_itemizes");
-    const rawLivedApartAllYear = factBool(scenario, "filing_status.lived_apart_from_spouse_all_year");
+    const rawLivedApartAllYear = factBool(
+      scenario,
+      "filing_status.lived_apart_from_spouse_all_year",
+    );
 
     const hasSpecialTaxCalc =
       forms.get("form-2555")?.mustFile?.value === true ||
@@ -339,9 +351,11 @@ async function runSweep() {
     const excl931 = num(f4563, "form-4563.0.line.15_total_exclusion");
     const excl933 = num(sch8812, "schedule-8812.0.line.2a_puerto_rico_income_excluded");
 
-    // -----------------------------------------------------------------------
-    // 1. IRC § 1(j) Rate Schedule (ordinary income scenarios >= $100k or $0)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 1. IRC § 1(j) Rate Schedule (ordinary income scenarios >= $100k or $0)
+     * -----------------------------------------------------------------------
+     */
     if (f1040 && hasField(f1040, "form-1040.line.15") && hasField(f1040, "form-1040.line.16")) {
       const ti = num(f1040, "form-1040.line.15");
       const qd = num(f1040, "form-1040.line.3a");
@@ -355,29 +369,35 @@ async function runSweep() {
       const line16 = num(f1040, "form-1040.line.16");
 
       if (!hasSpecialTaxCalc && !hasPreferential && (ti >= 100000 || ti === 0)) {
-        const facts = D.IRC__001j__RateSchedule.Facts.create_Facts(status, bn(ti));
+        const facts = dafnyBundle.IRC__001j__RateSchedule.Facts.create_Facts(status, bn(ti));
         runCheck("IRC_001j_RateSchedule", scenario.name, () =>
-          D.IRC__001j__RateSchedule.__default.Check__IRC__001j(facts, bn(line16)),
+          dafnyBundle.IRC__001j__RateSchedule.__default.Check__IRC__001j(facts, bn(line16)),
         );
       } else {
         stats.IRC_001j_RateSchedule.skipped += 1;
       }
 
-      // ---------------------------------------------------------------------
-      // 2. IRC § 1(h) Capital Gains (QDCG Worksheet cases without 25%/28% rates)
-      //    Uses 1-field ReturnSnapshot(reportedTax) — ZERO Clause_1h_* calls!
-      // ---------------------------------------------------------------------
-      const netCapGain = schD
-        ? Math.max(0, Math.min(schDLine15, schDLine16))
-        : Math.max(0, cg);
+      /*
+       * ---------------------------------------------------------------------
+       * 2. IRC § 1(h) Capital Gains (QDCG Worksheet cases without 25%/28% rates)
+       *    Uses 1-field ReturnSnapshot(reportedTax) — ZERO Clause_1h_* calls!
+       * ---------------------------------------------------------------------
+       */
+      const netCapGain = schD ? Math.max(0, Math.min(schDLine15, schDLine16)) : Math.max(0, cg);
       const uses28Or25 = schDLine18 > 0 || schDLine19 > 0 || schDLine20No;
       const pref = qd + netCapGain;
       const ordInc = Math.max(0, ti - pref);
       const noTableDelta = (ti === 0 || ti >= 100000) && (ordInc === 0 || ordInc >= 100000);
       if (!hasSpecialTaxCalc && hasPreferential && !uses28Or25 && noTableDelta) {
-        const ordTax = D.IRC__001j__RateSchedule.__default.Clause__1j__2__RegularTax(bn(ordInc), status);
-        const regTax = D.IRC__001j__RateSchedule.__default.Clause__1j__2__RegularTax(bn(ti), status);
-        const f001h = D.IRC__001h__CapitalGains.Facts.create_Facts(
+        const ordTax = dafnyBundle.IRC__001j__RateSchedule.__default.Clause__1j__2__RegularTax(
+          bn(ordInc),
+          status,
+        );
+        const regTax = dafnyBundle.IRC__001j__RateSchedule.__default.Clause__1j__2__RegularTax(
+          bn(ti),
+          status,
+        );
+        const f001h = dafnyBundle.IRC__001h__CapitalGains.Facts.create_Facts(
           status,
           bn(ti),
           bn(qd),
@@ -386,39 +406,48 @@ async function runSweep() {
           regTax,
         );
         runCheck("IRC_001h_CapitalGains", scenario.name, () =>
-          D.IRC__001h__CapitalGains.__default.Check__IRC__001h__FinalTax(f001h, bn(line16)),
+          dafnyBundle.IRC__001h__CapitalGains.__default.Check__IRC__001h__FinalTax(
+            f001h,
+            bn(line16),
+          ),
         );
       } else {
         stats.IRC_001h_CapitalGains.skipped += 1;
       }
     }
 
-    // -----------------------------------------------------------------------
-    // 3. IRC § 21 Dependent Care (Form 2441)
-    // -----------------------------------------------------------------------
-    if (f2441 && forms.get("form-2441")?.mustFile?.value === true && hasField(f2441, "form-2441.0.line.11_dependent_care_credit")) {
+    /*
+     * -----------------------------------------------------------------------
+     * 3. IRC § 21 Dependent Care (Form 2441)
+     * -----------------------------------------------------------------------
+     */
+    if (
+      f2441 &&
+      forms.get("form-2441")?.mustFile?.value === true &&
+      hasField(f2441, "form-2441.0.line.11_dependent_care_credit")
+    ) {
       const priorYr = num(f2441, "form-2441.0.line.9b_prior_year_expenses");
       const moreThan3 = bool(f2441, "form-2441.0.line.2_more_than_three_persons");
       if (priorYr === 0 && !moreThan3) {
         // Read raw dependent_care.qualifying_person.* from scenario.facts when available
-        const rawQpFacts = scenario.facts.filter((x: any) =>
-          x.key.startsWith("dependent_care.qualifying_person."),
+        const rawQpFacts = scenario.facts.filter((entry: any) =>
+          entry.key.startsWith("dependent_care.qualifying_person."),
         );
         let qCount = 0;
         let totalExp = 0;
         if (rawQpFacts.length > 0) {
           for (const qp of rawQpFacts) {
-            const e = Math.round(Number(qp.value?.expensesPaid ?? 0));
+            const problem = Math.round(Number(qp.value?.expensesPaid ?? 0));
             qCount += 1;
-            totalExp += e;
+            totalExp += problem;
           }
         } else {
-          for (const r of [1, 2, 3]) {
-            const fn = str(f2441, `form-2441.0.line.2_row_${r}_first_name`);
-            const e = num(f2441, `form-2441.0.line.2_row_${r}_expenses`);
-            if (fn || e > 0) {
+          for (const record of [1, 2, 3]) {
+            const fn = str(f2441, `form-2441.0.line.2_row_${record}_first_name`);
+            const problem = num(f2441, `form-2441.0.line.2_row_${record}_expenses`);
+            if (fn || problem > 0) {
               qCount += 1;
-              totalExp += e;
+              totalExp += problem;
             }
           }
         }
@@ -433,10 +462,12 @@ async function runSweep() {
         const mfsEx = bool(f2441, "form-2441.0.line.a_mfs_requirements_met");
         const limit = num(f2441, "form-2441.0.line.10_tax_liability_limit");
         const pctStr = str(f2441, "form-2441.0.line.8_decimal_amount", "20");
-        const pctInt = pctStr.includes(".") ? Math.round(Number(pctStr) * 100) : Math.round(Number(pctStr));
+        const pctInt = pctStr.includes(".")
+          ? Math.round(Number(pctStr) * 100)
+          : Math.round(Number(pctStr));
         const earnedCap = isMfj ? Math.min(tpEi, spEi) : tpEi;
 
-        const facts = D.IRC__021__DependentCare.Facts.create_Facts(
+        const facts = dafnyBundle.IRC__021__DependentCare.Facts.create_Facts(
           status,
           bn(qCount),
           bn(totalExp),
@@ -448,7 +479,7 @@ async function runSweep() {
           true,
           bn(limit),
         );
-        const snap = D.IRC__021__DependentCare.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = dafnyBundle.IRC__021__DependentCare.ReturnSnapshot.create_ReturnSnapshot(
           bn(capAfter),
           bn(num(f2441, "form-2441.0.line.3_qualified_expenses_total")),
           bn(earnedCap),
@@ -458,16 +489,18 @@ async function runSweep() {
           bn(num(f2441, "form-2441.0.line.11_dependent_care_credit")),
         );
         runCheck("IRC_021_DependentCare", scenario.name, () =>
-          D.IRC__021__DependentCare.__default.Check__IRC__021(facts, snap),
+          dafnyBundle.IRC__021__DependentCare.__default.Check__IRC__021(facts, snap),
         );
       } else {
         stats.IRC_021_DependentCare.skipped += 1;
       }
     }
 
-    // -----------------------------------------------------------------------
-    // 4. IRC § 24 Child Tax Credit (Schedule 8812)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 4. IRC § 24 Child Tax Credit (Schedule 8812)
+     * -----------------------------------------------------------------------
+     */
     if (sch8812 && forms.get("schedule-8812")?.mustFile?.value === true) {
       const agi = num(sch8812, "schedule-8812.0.line.1_form_1040_line_11a");
       const pr = num(sch8812, "schedule-8812.0.line.2a_puerto_rico_income_excluded");
@@ -484,7 +517,7 @@ async function runSweep() {
       const hasValidTaxpayerTIN = true;
       const hasValidTaxpayerSSN = !rawSsnIsItin;
 
-      const facts = D.IRC__024__ChildTaxCredit.Facts.create_Facts(
+      const facts = dafnyBundle.IRC__024__ChildTaxCredit.Facts.create_Facts(
         status,
         bn(agi),
         bn(f2555Ex),
@@ -504,7 +537,7 @@ async function runSweep() {
         false,
         false,
       );
-      const snap = D.IRC__024__ChildTaxCredit.ReturnSnapshot.create_ReturnSnapshot(
+      const snap = dafnyBundle.IRC__024__ChildTaxCredit.ReturnSnapshot.create_ReturnSnapshot(
         bn(num(sch8812, "schedule-8812.0.line.3_modified_agi")),
         bn(num(sch8812, "schedule-8812.0.line.5_qualifying_children_times_2200")),
         bn(num(sch8812, "schedule-8812.0.line.7_other_dependents_times_500")),
@@ -516,13 +549,15 @@ async function runSweep() {
         bn(num(sch8812, "schedule-8812.1.line.27_additional_child_tax_credit")),
       );
       runCheck("IRC_024_ChildTaxCredit", scenario.name, () =>
-        D.IRC__024__ChildTaxCredit.__default.Check__IRC__024(facts, snap),
+        dafnyBundle.IRC__024__ChildTaxCredit.__default.Check__IRC__024(facts, snap),
       );
     }
 
-    // -----------------------------------------------------------------------
-    // 6. IRC § 25B Saver's Credit (Form 8880)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 6. IRC § 25B Saver's Credit (Form 8880)
+     * -----------------------------------------------------------------------
+     */
     if (f8880 && forms.get("form-8880")?.mustFile?.value === true) {
       const p1 = num(f8880, "form-8880.0.line.1_ira_able_contributions_col_a");
       const p2 = num(f8880, "form-8880.0.line.2_elective_deferrals_col_a");
@@ -540,7 +575,7 @@ async function runSweep() {
       const limit11 = num(f8880, "form-8880.0.line.11_tax_liability_limitation");
       const credit12 = num(f8880, "form-8880.0.line.12_retirement_savings_credit");
 
-      const primary = D.IRC__025B__SaversCredit.IndividualFacts.create_IndividualFacts(
+      const primary = dafnyBundle.IRC__025B__SaversCredit.IndividualFacts.create_IndividualFacts(
         bn(rawTpAge ?? 35),
         false,
         bool(f1040, "form-1040.line.12a_you_as_dependent"),
@@ -548,7 +583,7 @@ async function runSweep() {
         bn(p2),
         bn(p4),
       );
-      const spouse = D.IRC__025B__SaversCredit.IndividualFacts.create_IndividualFacts(
+      const spouse = dafnyBundle.IRC__025B__SaversCredit.IndividualFacts.create_IndividualFacts(
         bn(rawSpAge ?? 35),
         false,
         bool(f1040, "form-1040.line.12a_spouse_as_dependent"),
@@ -556,7 +591,7 @@ async function runSweep() {
         bn(s2),
         bn(s4),
       );
-      const facts = D.IRC__025B__SaversCredit.Facts.create_Facts(
+      const facts = dafnyBundle.IRC__025B__SaversCredit.Facts.create_Facts(
         status,
         bn(agi8880),
         bn(0),
@@ -565,7 +600,7 @@ async function runSweep() {
         bn(limit11),
         bn(0),
       );
-      const snap = D.IRC__025B__SaversCredit.ReturnSnapshot.create_ReturnSnapshot(
+      const snap = dafnyBundle.IRC__025B__SaversCredit.ReturnSnapshot.create_ReturnSnapshot(
         bn(agi8880),
         bn(num(f8880, "form-8880.0.line.3_total_contributions_col_a")),
         bn(num(f8880, "form-8880.0.line.3_total_contributions_col_b")),
@@ -578,28 +613,35 @@ async function runSweep() {
         bn(credit12),
       );
       runCheck("IRC_025B_SaversCredit", scenario.name, () =>
-        D.IRC__025B__SaversCredit.__default.Check__IRC__025B(facts, snap),
+        dafnyBundle.IRC__025B__SaversCredit.__default.Check__IRC__025B(facts, snap),
       );
     }
 
-    // -----------------------------------------------------------------------
-    // 7. IRC § 32 Earned Income Credit (Form 1040 line 27a + Schedule EIC)
-    //    Default `Check_IRC_032` now uses `Irs50DollarTable` directly!
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 7. IRC § 32 Earned Income Credit (Form 1040 line 27a + Schedule EIC)
+     *    Default `Check_IRC_032` now uses `Irs50DollarTable` directly!
+     * -----------------------------------------------------------------------
+     */
     if (f1040 && num(f1040, "form-1040.line.27a") > 0) {
       let eicChildren = 0;
       if (schEic) {
-        for (const c of [1, 2, 3]) {
-          if (str(schEic, `schedule-eic.0.line.1_name_child_${c}`)) eicChildren += 1;
+        for (const code of [1, 2, 3]) {
+          if (str(schEic, `schedule-eic.0.line.1_name_child_${code}`)) eicChildren += 1;
         }
       } else if (sch8812) {
-        eicChildren = Math.min(3, num(sch8812, "schedule-8812.0.line.4_qualifying_children_under_17"));
+        eicChildren = Math.min(
+          3,
+          num(sch8812, "schedule-8812.0.line.4_qualifying_children_under_17"),
+        );
       }
       const agi = num(f1040, "form-1040.line.11a");
       const wages = num(f1040, "form-1040.line.1z");
       const schC = formFieldsObj(forms, "schedule-c");
       const schCNet = num(schC, "schedule-c.0.line.31");
-      const seLine3 = hasField(schSE, "schedule-se.0.line.3") ? num(schSE, "schedule-se.0.line.3") : schCNet;
+      const seLine3 = hasField(schSE, "schedule-se.0.line.3")
+        ? num(schSE, "schedule-se.0.line.3")
+        : schCNet;
       const seNet = seLine3 - num(schSE, "schedule-se.0.line.13");
       const earnedInc = wages + seNet;
       const invInc =
@@ -609,7 +651,7 @@ async function runSweep() {
         Math.max(0, num(f1040, "form-1040.line.7a"));
       const eicClaimed = num(f1040, "form-1040.line.27a");
 
-      const facts = D.IRC__032__EarnedIncome.Facts.create_Facts(
+      const facts = dafnyBundle.IRC__032__EarnedIncome.Facts.create_Facts(
         status,
         bn(eicChildren),
         bn(earnedInc),
@@ -620,7 +662,8 @@ async function runSweep() {
         forms.get("form-2555")?.mustFile?.value === true,
         factBool(scenario, "eic.nonresident_alien") ?? false,
         !rawSsnIsItin,
-        factBool(scenario, "eic.claimable_as_dependent") ?? bool(f1040, "form-1040.line.12a_you_as_dependent"),
+        factBool(scenario, "eic.claimable_as_dependent") ??
+          bool(f1040, "form-1040.line.12a_you_as_dependent"),
         factBool(scenario, "eic.qualifying_child_of_another") ?? false,
         factBool(scenario, "eic.main_home_in_us") ?? true,
         false,
@@ -628,13 +671,15 @@ async function runSweep() {
         factBool(scenario, "eic.barred_by_irs") ?? false,
       );
       runCheck("IRC_032_EarnedIncome", scenario.name, () =>
-        D.IRC__032__EarnedIncome.__default.Check__IRC__032(facts, bn(eicClaimed)),
+        dafnyBundle.IRC__032__EarnedIncome.__default.Check__IRC__032(facts, bn(eicClaimed)),
       );
     }
 
-    // -----------------------------------------------------------------------
-    // 10. IRC § 62/219/221 Adjustments (Schedule 1 lines 11, 20, 21)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 10. IRC § 62/219/221 Adjustments (Schedule 1 lines 11, 20, 21)
+     * -----------------------------------------------------------------------
+     */
     if (sch1) {
       const ed11 = num(sch1, "schedule-1.1.line.11");
       const ira20 = num(sch1, "schedule-1.1.line.20");
@@ -642,15 +687,19 @@ async function runSweep() {
       const rawEdTp = factNum(scenario, "adjustments.educator_expenses.taxpayer") ?? 0;
       const rawEdSp = factNum(scenario, "adjustments.educator_expenses.spouse") ?? 0;
       const rawSlFacts = scenario.facts
-        .filter((x: any) => x.key.endsWith(".student_loan_interest"))
-        .reduce((acc: number, x: any) => acc + Math.round(Number(x.value?.box1 ?? x.value ?? 0)), 0);
+        .filter((entry: any) => entry.key.endsWith(".student_loan_interest"))
+        .reduce(
+          (acc: number, entry: any) =>
+            acc + Math.round(Number(entry.value?.box1 ?? entry.value ?? 0)),
+          0,
+        );
       const rawSl = rawSlFacts || (factNum(scenario, "adjustments.student_loan_interest") ?? 0);
       if ((ed11 > 0 || rawEdTp > 0 || rawEdSp > 0 || sl21 > 0 || rawSl > 0) && ira20 === 0) {
         const agi1040 = num(f1040, "form-1040.line.11a");
         const slMagi = agi1040 + sl21 + excl911 + excl931 + excl933;
         const tpEdDed = Math.min(rawEdTp > 0 ? rawEdTp : ed11, 300);
         const spEdDed = isMfj ? Math.min(rawEdSp, 300) : 0;
-        const facts = D.IRC__062__Adjustments.Facts.create_Facts(
+        const facts = dafnyBundle.IRC__062__Adjustments.Facts.create_Facts(
           status,
           rawLivedApartAllYear ?? bool(sch1, "schedule-1.1.line.20_mfs_lived_apart"),
           rawEdTp > 0 || ed11 > 0,
@@ -670,11 +719,12 @@ async function runSweep() {
           bn(0),
           bn(0),
           bn(0),
-          factBool(scenario, "student_loan.claimed_as_dependent") ?? bool(f1040, "form-1040.line.12a_you_as_dependent"),
+          factBool(scenario, "student_loan.claimed_as_dependent") ??
+            bool(f1040, "form-1040.line.12a_you_as_dependent"),
           bn(rawSl > 0 ? rawSl : sl21),
           bn(slMagi),
         );
-        const snap = D.IRC__062__Adjustments.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = dafnyBundle.IRC__062__Adjustments.ReturnSnapshot.create_ReturnSnapshot(
           bn(tpEdDed),
           bn(spEdDed),
           bn(ed11),
@@ -685,14 +735,16 @@ async function runSweep() {
           bn(ed11 + sl21),
         );
         runCheck("IRC_062_Adjustments", scenario.name, () =>
-          D.IRC__062__Adjustments.__default.Check__IRC__062__Adjustments(facts, snap),
+          dafnyBundle.IRC__062__Adjustments.__default.Check__IRC__062__Adjustments(facts, snap),
         );
       }
     }
 
-    // -----------------------------------------------------------------------
-    // 11. IRC § 63 Standard Deduction (Form 1040 line 12e when not itemizing)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 11. IRC § 63 Standard Deduction (Form 1040 line 12e when not itemizing)
+     * -----------------------------------------------------------------------
+     */
     if (f1040 && hasField(f1040, "form-1040.line.12e")) {
       const schAFiled = forms.get("schedule-a")?.mustFile?.value === true;
       const line12e = num(f1040, "form-1040.line.12e");
@@ -700,19 +752,20 @@ async function runSweep() {
       const itemizing = schAFiled && schA17 === line12e && schA17 > 0;
       const youDep = bool(f1040, "form-1040.line.12a_you_as_dependent");
       const spDep = bool(f1040, "form-1040.line.12a_spouse_as_dependent");
-      const possessionProration =
-        forms.get("form-4563")?.mustFile?.value === true || excl933 > 0;
-      const disasterStdDed = str(schA, "schedule-a.0.line.16_other_itemized_deductions_description").includes(
-        "Standard Deduction Claimed With Qualified Disaster Loss",
-      );
+      const possessionProration = forms.get("form-4563")?.mustFile?.value === true || excl933 > 0;
+      const disasterStdDed = str(
+        schA,
+        "schedule-a.0.line.16_other_itemized_deductions_description",
+      ).includes("Standard Deduction Claimed With Qualified Disaster Loss");
       if (!itemizing && !youDep && !spDep && !possessionProration && !disasterStdDed) {
-        const spItemizes = rawSpouseItemizes ?? bool(f1040, "form-1040.line.12b_spouse_itemizes_separate");
+        const spItemizes =
+          rawSpouseItemizes ?? bool(f1040, "form-1040.line.12b_spouse_itemizes_separate");
         const dualAlien = bool(f1040, "form-1040.line.12b_dual_status_alien");
         const tp65 = rawTp65 ?? bool(f1040, "form-1040.line.12d_you_born_before_jan2_1961");
         const tpBlind = rawTpBlind ?? bool(f1040, "form-1040.line.12d_you_blind");
         const sp65 = rawSp65 ?? bool(f1040, "form-1040.line.12d_spouse_born_before_jan2_1961");
         const spBlind = rawSpBlind ?? bool(f1040, "form-1040.line.12d_spouse_blind");
-        const facts = D.IRC__063__StandardDeduction.Facts.create_Facts(
+        const facts = dafnyBundle.IRC__063__StandardDeduction.Facts.create_Facts(
           status,
           youDep,
           spDep,
@@ -737,40 +790,49 @@ async function runSweep() {
               ? 23625
               : 15750;
         const addl = disq ? 0 : Math.max(0, line12e - basic);
-        const snap = D.IRC__063__StandardDeduction.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = dafnyBundle.IRC__063__StandardDeduction.ReturnSnapshot.create_ReturnSnapshot(
           bn(basic),
           bn(addl),
           disq,
           bn(line12e),
         );
         runCheck("IRC_063_StandardDeduction", scenario.name, () =>
-          D.IRC__063__StandardDeduction.__default.Check__IRC__063(facts, snap),
+          dafnyBundle.IRC__063__StandardDeduction.__default.Check__IRC__063(facts, snap),
         );
       } else {
         stats.IRC_063_StandardDeduction.skipped += 1;
       }
     }
 
-    // -----------------------------------------------------------------------
-    // 12. IRC § 86 Social Security Benefits (Form 1040 lines 6a, 6b)
-    //     Uses `Check_IRC_086_Taxable` — ZERO Clause_86_* calls!
-    // -----------------------------------------------------------------------
-    if (f1040 && num(f1040, "form-1040.line.6a") > 0 && !bool(f1040, "form-1040.line.6c_lump_sum_election")) {
-      const rawSsFacts = scenario.facts.filter((x: any) => x.key.endsWith(".social_security"));
+    /*
+     * -----------------------------------------------------------------------
+     * 12. IRC § 86 Social Security Benefits (Form 1040 lines 6a, 6b)
+     *     Uses `Check_IRC_086_Taxable` — ZERO Clause_86_* calls!
+     * -----------------------------------------------------------------------
+     */
+    if (
+      f1040 &&
+      num(f1040, "form-1040.line.6a") > 0 &&
+      !bool(f1040, "form-1040.line.6c_lump_sum_election")
+    ) {
+      const rawSsFacts = scenario.facts.filter((entry: any) =>
+        entry.key.endsWith(".social_security"),
+      );
       const rawGrossSS = rawSsFacts.reduce(
-        (acc: number, x: any) => acc + Math.round(Number(x.value?.box5 ?? 0)),
+        (acc: number, entry: any) => acc + Math.round(Number(entry.value?.box5 ?? 0)),
         0,
       );
       const grossSS = rawSsFacts.length > 0 ? rawGrossSS : num(f1040, "form-1040.line.6a");
       const taxSS = num(f1040, "form-1040.line.6b");
-      const mfsLivedApart = rawLivedApartAllYear ?? bool(f1040, "form-1040.line.6d_mfs_lived_apart");
+      const mfsLivedApart =
+        rawLivedApartAllYear ?? bool(f1040, "form-1040.line.6d_mfs_lived_apart");
       const agi1040 = num(f1040, "form-1040.line.11a");
       const agiNoSS = agi1040 - taxSS;
       const taxExemptInt = num(f1040, "form-1040.line.2a");
       const slDed = num(sch1, "schedule-1.1.line.21");
       const addBack = slDed + excl911 + excl931 + excl933;
 
-      const facts = D.IRC__086__SocialSecurity.Facts.create_Facts(
+      const facts = dafnyBundle.IRC__086__SocialSecurity.Facts.create_Facts(
         status,
         isMfs ? !mfsLivedApart : false,
         bn(grossSS),
@@ -781,13 +843,15 @@ async function runSweep() {
         bn(taxExemptInt),
       );
       runCheck("IRC_086_SocialSecurity", scenario.name, () =>
-        D.IRC__086__SocialSecurity.__default.Check__IRC__086__Taxable(facts, bn(taxSS)),
+        dafnyBundle.IRC__086__SocialSecurity.__default.Check__IRC__086__Taxable(facts, bn(taxSS)),
       );
     }
 
-    // -----------------------------------------------------------------------
-    // 13. IRC § 1401 Self-Employment Tax (Schedule SE)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 13. IRC § 1401 Self-Employment Tax (Schedule SE)
+     * -----------------------------------------------------------------------
+     */
     if (schSE && forms.get("schedule-se")?.mustFile?.value === true) {
       const line3 = num(schSE, "schedule-se.0.line.3");
       const church = num(schSE, "schedule-se.0.line.5a");
@@ -804,8 +868,11 @@ async function runSweep() {
         const line13 = num(schSE, "schedule-se.0.line.13");
         const oasdiBase = line6 >= 400 ? Math.min(line6, line9) : 0;
 
-        const facts = D.IRC__1401__SelfEmployment.Facts.create_Facts(bn(line3), bn(line8d));
-        const snap = D.IRC__1401__SelfEmployment.ReturnSnapshot.create_ReturnSnapshot(
+        const facts = dafnyBundle.IRC__1401__SelfEmployment.Facts.create_Facts(
+          bn(line3),
+          bn(line8d),
+        );
+        const snap = dafnyBundle.IRC__1401__SelfEmployment.ReturnSnapshot.create_ReturnSnapshot(
           bn(line6),
           bn(line9),
           bn(oasdiBase),
@@ -815,16 +882,18 @@ async function runSweep() {
           bn(line13),
         );
         runCheck("IRC_1401_SelfEmployment", scenario.name, () =>
-          D.IRC__1401__SelfEmployment.__default.Check__IRC__1401(facts, snap),
+          dafnyBundle.IRC__1401__SelfEmployment.__default.Check__IRC__1401(facts, snap),
         );
       } else {
         stats.IRC_1401_SelfEmployment.skipped += 1;
       }
     }
 
-    // -----------------------------------------------------------------------
-    // 14. IRC § 1411 Net Investment Income Tax (Form 8960)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 14. IRC § 1411 Net Investment Income Tax (Form 8960)
+     * -----------------------------------------------------------------------
+     */
     if (f8960 && forms.get("form-8960")?.mustFile?.value === true) {
       const line8 = num(f8960, "form-8960.0.line.8");
       const line11 = num(f8960, "form-8960.0.line.11");
@@ -837,14 +906,14 @@ async function runSweep() {
       const agi1040 = num(f1040, "form-1040.line.11b", line13);
       const sec911Diff = Math.max(0, line13 - agi1040);
 
-      const item = D.IRC__1411__NIIT.NiiItem.create_NiiItem(
-        D.IRC__1411__NIIT.NiiItemKind.create_InterestDividendsAnnuitiesRoyaltiesRents(),
+      const item = dafnyBundle.IRC__1411__NIIT.NiiItem.create_NiiItem(
+        dafnyBundle.IRC__1411__NIIT.NiiItemKind.create_InterestDividendsAnnuitiesRoyaltiesRents(),
         bn(line8),
         false,
         false,
         false,
       );
-      const facts = D.IRC__1411__NIIT.Facts.create_Facts(
+      const facts = dafnyBundle.IRC__1411__NIIT.Facts.create_Facts(
         status,
         false,
         false,
@@ -855,7 +924,7 @@ async function runSweep() {
         toSeq([item]),
         bn(line11),
       );
-      const snap = D.IRC__1411__NIIT.ReturnSnapshot.create_ReturnSnapshot(
+      const snap = dafnyBundle.IRC__1411__NIIT.ReturnSnapshot.create_ReturnSnapshot(
         bn(line8),
         bn(line11),
         bn(line12),
@@ -867,29 +936,36 @@ async function runSweep() {
         true,
       );
       runCheck("IRC_1411_NIIT", scenario.name, () =>
-        D.IRC__1411__NIIT.__default.Check__IRC__1411(facts, snap),
+        dafnyBundle.IRC__1411__NIIT.__default.Check__IRC__1411(facts, snap),
       );
     }
 
-    // -----------------------------------------------------------------------
-    // 15. IRC § 164 SALT Cap (Schedule A lines 5a-5e)
-    //     Uses 2-field ReturnSnapshot(saltPaid5d, saltDeduction5e) — ZERO Clause_164_* calls!
-    // -----------------------------------------------------------------------
-    const schADisasterStdDed = str(schA, "schedule-a.0.line.16_other_itemized_deductions_description").includes(
-      "Standard Deduction Claimed With Qualified Disaster Loss",
-    );
+    /*
+     * -----------------------------------------------------------------------
+     * 15. IRC § 164 SALT Cap (Schedule A lines 5a-5e)
+     *     Uses 2-field ReturnSnapshot(saltPaid5d, saltDeduction5e) — ZERO Clause_164_* calls!
+     * -----------------------------------------------------------------------
+     */
+    const schADisasterStdDed = str(
+      schA,
+      "schedule-a.0.line.16_other_itemized_deductions_description",
+    ).includes("Standard Deduction Claimed With Qualified Disaster Loss");
     if (schA && forms.get("schedule-a")?.mustFile?.value === true && !schADisasterStdDed) {
       const agi = hasField(schA, "schedule-a.0.line.2_agi_from_1040")
         ? num(schA, "schedule-a.0.line.2_agi_from_1040")
         : num(f1040, "form-1040.line.11b");
       const l5a = num(schA, "schedule-a.0.line.5a_state_local_income_or_sales_tax");
-      const l5b = factNum(scenario, "state_local_tax.real_estate") ?? num(schA, "schedule-a.0.line.5b_real_estate_taxes");
-      const l5c = factNum(scenario, "state_local_tax.personal_property") ?? num(schA, "schedule-a.0.line.5c_personal_property_taxes");
+      const l5b =
+        factNum(scenario, "state_local_tax.real_estate") ??
+        num(schA, "schedule-a.0.line.5b_real_estate_taxes");
+      const l5c =
+        factNum(scenario, "state_local_tax.personal_property") ??
+        num(schA, "schedule-a.0.line.5c_personal_property_taxes");
       const l5d = num(schA, "schedule-a.0.line.5d_total_state_local_taxes");
       const l5e = num(schA, "schedule-a.0.line.5e_salt_cap");
-      const policy = D.IrsChecker.__default.DefaultSaltPolicy();
+      const policy = dafnyBundle.IrsChecker.__default.DefaultSaltPolicy();
 
-      const facts = D.IRC__164__SaltCap.Facts.create_Facts(
+      const facts = dafnyBundle.IRC__164__SaltCap.Facts.create_Facts(
         status,
         bn(agi),
         bn(excl911),
@@ -899,19 +975,23 @@ async function runSweep() {
         bn(l5b),
         bn(l5c),
       );
-      const snap = D.IRC__164__SaltCap.ReturnSnapshot.create_ReturnSnapshot(
+      const snap = dafnyBundle.IRC__164__SaltCap.ReturnSnapshot.create_ReturnSnapshot(
         bn(l5d),
         bn(l5e),
       );
       runCheck("IRC_164_SaltCap", scenario.name, () =>
-        D.IRC__164__SaltCap.__default.Check__IRC__164(facts, snap, policy),
+        dafnyBundle.IRC__164__SaltCap.__default.Check__IRC__164(facts, snap, policy),
       );
 
-      // ---------------------------------------------------------------------
-      // 16. IRC §§ 213 & 170 Medical & Cash Charity (Schedule A lines 1-4, 11-14)
-      //     Uses 3-field ReturnSnapshot(medFloor3, medDed4, charDed14) — ZERO Clause_* calls!
-      // ---------------------------------------------------------------------
-      const med1 = factNum(scenario, "medical.expenses_total") ?? num(schA, "schedule-a.0.line.1_medical_dental_expenses");
+      /*
+       * ---------------------------------------------------------------------
+       * 16. IRC §§ 213 & 170 Medical & Cash Charity (Schedule A lines 1-4, 11-14)
+       *     Uses 3-field ReturnSnapshot(medFloor3, medDed4, charDed14) — ZERO Clause_* calls!
+       * ---------------------------------------------------------------------
+       */
+      const med1 =
+        factNum(scenario, "medical.expenses_total") ??
+        num(schA, "schedule-a.0.line.1_medical_dental_expenses");
       const med3 = num(schA, "schedule-a.0.line.3_agi_multiplied");
       const med4 = num(schA, "schedule-a.0.line.4_net_medical_dental");
       const rawDirectCash = factNum(scenario, "charitable.cash");
@@ -927,14 +1007,18 @@ async function runSweep() {
       const total14 = num(schA, "schedule-a.0.line.14_total_gifts");
 
       if (nonCash12 === 0 && carry13 === 0) {
-        const f213 = D.IRC__213__170__MedicalCharity.Facts.create_Facts(bn(agi), bn(med1), bn(cash11));
-        const r213 = D.IRC__213__170__MedicalCharity.ReturnSnapshot.create_ReturnSnapshot(
+        const f213 = dafnyBundle.IRC__213__170__MedicalCharity.Facts.create_Facts(
+          bn(agi),
+          bn(med1),
+          bn(cash11),
+        );
+        const r213 = dafnyBundle.IRC__213__170__MedicalCharity.ReturnSnapshot.create_ReturnSnapshot(
           bn(med3),
           bn(med4),
           bn(total14),
         );
         runCheck("IRC_213_170_MedicalCharity", scenario.name, () =>
-          D.IRC__213__170__MedicalCharity.__default.Check__IRC__213__170(f213, r213),
+          dafnyBundle.IRC__213__170__MedicalCharity.__default.Check__IRC__213__170(f213, r213),
         );
       } else {
         stats.IRC_213_170_MedicalCharity.skipped += 1;
@@ -944,9 +1028,11 @@ async function runSweep() {
       stats.IRC_213_170_MedicalCharity.skipped += 1;
     }
 
-    // -----------------------------------------------------------------------
-    // 18. IRC § 3101 Additional Medicare Tax (Form 8959)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 18. IRC § 3101 Additional Medicare Tax (Form 8959)
+     * -----------------------------------------------------------------------
+     */
     if (f8959 && forms.get("form-8959")?.mustFile?.value === true) {
       const l1 = num(f8959, "form-8959.0.line.1_medicare_wages_tips");
       const l2 = num(f8959, "form-8959.0.line.2_unreported_tips");
@@ -969,7 +1055,7 @@ async function runSweep() {
       const l23 = num(f8959, "form-8959.0.line.23_additional_medicare_tax_withholding_rrta");
       const l24 = num(f8959, "form-8959.0.line.24_total_additional_medicare_tax_withholding");
 
-      const facts = D.IRC__3101__AdditionalMedicare.Facts.create_Facts(
+      const facts = dafnyBundle.IRC__3101__AdditionalMedicare.Facts.create_Facts(
         status,
         bn(l1),
         bn(l2),
@@ -989,7 +1075,7 @@ async function runSweep() {
           : isMfs
             ? 125000
             : 200000;
-      const snap = D.IRC__3101__AdditionalMedicare.ReturnSnapshot.create_ReturnSnapshot(
+      const snap = dafnyBundle.IRC__3101__AdditionalMedicare.ReturnSnapshot.create_ReturnSnapshot(
         bn(l4),
         bn(expL5),
         bn(l6),
@@ -1006,13 +1092,15 @@ async function runSweep() {
         bn(l24),
       );
       runCheck("IRC_3101_AdditionalMedicare", scenario.name, () =>
-        D.IRC__3101__AdditionalMedicare.__default.Check__IRC__3101(facts, snap),
+        dafnyBundle.IRC__3101__AdditionalMedicare.__default.Check__IRC__3101(facts, snap),
       );
     }
 
-    // -----------------------------------------------------------------------
-    // 19. OBBBA Schedule 1-A (Tips, Overtime, Car Loan Interest, Senior)
-    // -----------------------------------------------------------------------
+    /*
+     * -----------------------------------------------------------------------
+     * 19. OBBBA Schedule 1-A (Tips, Overtime, Car Loan Interest, Senior)
+     * -----------------------------------------------------------------------
+     */
     if (sch1A && forms.get("schedule-1-a")?.mustFile?.value === true) {
       const magi = num(sch1A, "schedule-1-a.0.line.3_modified_agi");
       const tips = num(sch1A, "schedule-1-a.0.line.6_total_qualified_tips");
@@ -1021,7 +1109,7 @@ async function runSweep() {
       const tp65 = rawTp65 ?? bool(f1040, "form-1040.line.12d_you_born_before_jan2_1961");
       const sp65 = rawSp65 ?? bool(f1040, "form-1040.line.12d_spouse_born_before_jan2_1961");
 
-      const facts = D.IRC__OBBBA__Schedule1A.Facts.create_Facts(
+      const facts = dafnyBundle.IRC__OBBBA__Schedule1A.Facts.create_Facts(
         bn(2025),
         status,
         bn(magi),
@@ -1040,7 +1128,7 @@ async function runSweep() {
         sp65,
         true,
       );
-      const snap = D.IRC__OBBBA__Schedule1A.ReturnSnapshot.create_ReturnSnapshot(
+      const snap = dafnyBundle.IRC__OBBBA__Schedule1A.ReturnSnapshot.create_ReturnSnapshot(
         bn(num(sch1A, "schedule-1-a.0.line.13_qualified_tips_deduction")),
         bn(num(sch1A, "schedule-1-a.0.line.21_qualified_overtime_deduction")),
         bn(num(sch1A, "schedule-1-a.1.line.30_car_loan_interest_deduction")),
@@ -1048,27 +1136,29 @@ async function runSweep() {
         bn(num(sch1A, "schedule-1-a.1.line.38_total_additional_deductions")),
       );
       runCheck("IRC_OBBBA_Schedule1A", scenario.name, () =>
-        D.IRC__OBBBA__Schedule1A.__default.Check__IRC__OBBBA__Schedule1A(facts, snap),
+        dafnyBundle.IRC__OBBBA__Schedule1A.__default.Check__IRC__OBBBA__Schedule1A(facts, snap),
       );
     }
   }
 
   const engineMs = Math.round(performance.now() - engineT0);
 
-  // -------------------------------------------------------------------------
-  // 5. 19 Injected-Bug Negative Tests (1 per statute; ZERO self-copied fields)
-  // -------------------------------------------------------------------------
-  const S = D.TaxCore.FilingStatus.create_Single();
-  const M = D.TaxCore.FilingStatus.create_MFJ();
-  const MFS = D.TaxCore.FilingStatus.create_MFS();
+  /*
+   * -------------------------------------------------------------------------
+   * 5. 19 Injected-Bug Negative Tests (1 per statute; ZERO self-copied fields)
+   * -------------------------------------------------------------------------
+   */
+  const singleStatus = dafnyBundle.TaxCore.FilingStatus.create_Single();
+  const checkerModule = dafnyBundle.TaxCore.FilingStatus.create_MFJ();
+  const MFS = dafnyBundle.TaxCore.FilingStatus.create_MFS();
 
   const negativeTests: Array<{ id: string; desc: string; run: () => any }> = [
     {
       id: "IRC_001j_RateSchedule",
       desc: "Wrong bracket math ($1 off on Single $100k)",
       run: () =>
-        D.IRC__001j__RateSchedule.__default.Check__IRC__001j(
-          D.IRC__001j__RateSchedule.Facts.create_Facts(S, bn(100000)),
+        dafnyBundle.IRC__001j__RateSchedule.__default.Check__IRC__001j(
+          dafnyBundle.IRC__001j__RateSchedule.Facts.create_Facts(singleStatus, bn(100000)),
           bn(16915),
         ),
     },
@@ -1076,37 +1166,128 @@ async function runSweep() {
       id: "IRC_001h_CapitalGains",
       desc: "Taxed 0%-bracket LTCG at 15%",
       run: () => {
-        const f = D.IRC__001h__CapitalGains.Facts.create_Facts(S, bn(40000), bn(0), bn(10000), bn(3362), bn(4562));
-        return D.IRC__001h__CapitalGains.__default.Check__IRC__001h__FinalTax(f, bn(4862));
+        const madeFacts = dafnyBundle.IRC__001h__CapitalGains.Facts.create_Facts(
+          singleStatus,
+          bn(40000),
+          bn(0),
+          bn(10000),
+          bn(3362),
+          bn(4562),
+        );
+        return dafnyBundle.IRC__001h__CapitalGains.__default.Check__IRC__001h__FinalTax(
+          madeFacts,
+          bn(4862),
+        );
       },
     },
     {
       id: "IRC_021_DependentCare",
       desc: "MFS without §21(e)(4) exception claims $600 credit",
       run: () =>
-        D.IRC__021__DependentCare.__default.Check__IRC__021(
-          D.IRC__021__DependentCare.Facts.create_Facts(MFS, bn(1), bn(3000), bn(0), bn(50000), bn(50000), bn(50000), false, true, bn(5000)),
-          D.IRC__021__DependentCare.ReturnSnapshot.create_ReturnSnapshot(bn(3000), bn(3000), bn(50000), bn(3000), bn(20), bn(600), bn(600)),
+        dafnyBundle.IRC__021__DependentCare.__default.Check__IRC__021(
+          dafnyBundle.IRC__021__DependentCare.Facts.create_Facts(
+            MFS,
+            bn(1),
+            bn(3000),
+            bn(0),
+            bn(50000),
+            bn(50000),
+            bn(50000),
+            false,
+            true,
+            bn(5000),
+          ),
+          dafnyBundle.IRC__021__DependentCare.ReturnSnapshot.create_ReturnSnapshot(
+            bn(3000),
+            bn(3000),
+            bn(50000),
+            bn(3000),
+            bn(20),
+            bn(600),
+            bn(600),
+          ),
         ),
     },
     {
       id: "IRC_024_ChildTaxCredit",
       desc: "Forgot $50/thousand phaseout above $400k MFJ",
       run: () =>
-        D.IRC__024__ChildTaxCredit.__default.Check__IRC__024(
-          D.IRC__024__ChildTaxCredit.Facts.create_Facts(M, bn(405000), bn(0), bn(0), bn(0), bn(1), bn(0), bn(50000), bn(405000), bn(0), bn(0), false, false, true, true, true, false, false),
-          D.IRC__024__ChildTaxCredit.ReturnSnapshot.create_ReturnSnapshot(bn(405000), bn(2200), bn(0), bn(2200), bn(400000), bn(0), bn(2200), bn(2200), bn(0)),
+        dafnyBundle.IRC__024__ChildTaxCredit.__default.Check__IRC__024(
+          dafnyBundle.IRC__024__ChildTaxCredit.Facts.create_Facts(
+            checkerModule,
+            bn(405000),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(1),
+            bn(0),
+            bn(50000),
+            bn(405000),
+            bn(0),
+            bn(0),
+            false,
+            false,
+            true,
+            true,
+            true,
+            false,
+            false,
+          ),
+          dafnyBundle.IRC__024__ChildTaxCredit.ReturnSnapshot.create_ReturnSnapshot(
+            bn(405000),
+            bn(2200),
+            bn(0),
+            bn(2200),
+            bn(400000),
+            bn(0),
+            bn(2200),
+            bn(2200),
+            bn(0),
+          ),
         ),
     },
     {
       id: "IRC_025B_SaversCredit",
       desc: "Full-time student claimed $1,000 Saver's Credit (§25B(c)(2)(B))",
       run: () => {
-        const ind = D.IRC__025B__SaversCredit.IndividualFacts.create_IndividualFacts(bn(22), true, false, bn(2000), bn(0), bn(0));
-        const empty = D.IRC__025B__SaversCredit.IndividualFacts.create_IndividualFacts(bn(0), false, false, bn(0), bn(0), bn(0));
-        return D.IRC__025B__SaversCredit.__default.Check__IRC__025B(
-          D.IRC__025B__SaversCredit.Facts.create_Facts(S, bn(20000), bn(0), ind, empty, bn(2000), bn(0)),
-          D.IRC__025B__SaversCredit.ReturnSnapshot.create_ReturnSnapshot(bn(20000), bn(2000), bn(0), bn(2000), bn(0), bn(2000), bn(50), bn(1000), bn(2000), bn(1000)),
+        const ind = dafnyBundle.IRC__025B__SaversCredit.IndividualFacts.create_IndividualFacts(
+          bn(22),
+          true,
+          false,
+          bn(2000),
+          bn(0),
+          bn(0),
+        );
+        const empty = dafnyBundle.IRC__025B__SaversCredit.IndividualFacts.create_IndividualFacts(
+          bn(0),
+          false,
+          false,
+          bn(0),
+          bn(0),
+          bn(0),
+        );
+        return dafnyBundle.IRC__025B__SaversCredit.__default.Check__IRC__025B(
+          dafnyBundle.IRC__025B__SaversCredit.Facts.create_Facts(
+            singleStatus,
+            bn(20000),
+            bn(0),
+            ind,
+            empty,
+            bn(2000),
+            bn(0),
+          ),
+          dafnyBundle.IRC__025B__SaversCredit.ReturnSnapshot.create_ReturnSnapshot(
+            bn(20000),
+            bn(2000),
+            bn(0),
+            bn(2000),
+            bn(0),
+            bn(2000),
+            bn(50),
+            bn(1000),
+            bn(2000),
+            bn(1000),
+          ),
         );
       },
     },
@@ -1114,8 +1295,25 @@ async function runSweep() {
       id: "IRC_032_EarnedIncome",
       desc: "Claimed EIC despite investment income > $11,950 (§32(i))",
       run: () =>
-        D.IRC__032__EarnedIncome.__default.Check__IRC__032(
-          D.IRC__032__EarnedIncome.Facts.create_Facts(S, bn(1), bn(15000), bn(27000), bn(12000), bn(30), bn(0), false, false, true, false, false, true, false, true, false),
+        dafnyBundle.IRC__032__EarnedIncome.__default.Check__IRC__032(
+          dafnyBundle.IRC__032__EarnedIncome.Facts.create_Facts(
+            singleStatus,
+            bn(1),
+            bn(15000),
+            bn(27000),
+            bn(12000),
+            bn(30),
+            bn(0),
+            false,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+          ),
           bn(3745),
         ),
     },
@@ -1123,45 +1321,143 @@ async function runSweep() {
       id: "IRC_062_Adjustments",
       desc: "Deducted $500 single educator expenses over $300 cap (§62(a)(2)(D))",
       run: () =>
-        D.IRC__062__Adjustments.__default.Check__IRC__062__Adjustments(
-          D.IRC__062__Adjustments.Facts.create_Facts(S, false, true, bn(500), false, bn(0), false, false, bn(0), bn(0), bn(0), bn(0), bn(0), false, false, bn(0), bn(0), bn(0), bn(0), false, bn(0), bn(0)),
-          D.IRC__062__Adjustments.ReturnSnapshot.create_ReturnSnapshot(bn(500), bn(0), bn(500), bn(0), bn(0), bn(0), bn(0), bn(500)),
+        dafnyBundle.IRC__062__Adjustments.__default.Check__IRC__062__Adjustments(
+          dafnyBundle.IRC__062__Adjustments.Facts.create_Facts(
+            singleStatus,
+            false,
+            true,
+            bn(500),
+            false,
+            bn(0),
+            false,
+            false,
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            false,
+            false,
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            false,
+            bn(0),
+            bn(0),
+          ),
+          dafnyBundle.IRC__062__Adjustments.ReturnSnapshot.create_ReturnSnapshot(
+            bn(500),
+            bn(0),
+            bn(500),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(500),
+          ),
         ),
     },
     {
       id: "IRC_063_StandardDeduction",
       desc: "Allowed standard deduction when MFS spouse itemizes (§63(c)(6)(A))",
       run: () =>
-        D.IRC__063__StandardDeduction.__default.Check__IRC__063(
-          D.IRC__063__StandardDeduction.Facts.create_Facts(MFS, false, false, bn(50000), true, false, false, false, false, false, false, false, false, false),
-          D.IRC__063__StandardDeduction.ReturnSnapshot.create_ReturnSnapshot(bn(15750), bn(0), false, bn(15750)),
+        dafnyBundle.IRC__063__StandardDeduction.__default.Check__IRC__063(
+          dafnyBundle.IRC__063__StandardDeduction.Facts.create_Facts(
+            MFS,
+            false,
+            false,
+            bn(50000),
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+          ),
+          dafnyBundle.IRC__063__StandardDeduction.ReturnSnapshot.create_ReturnSnapshot(
+            bn(15750),
+            bn(0),
+            false,
+            bn(15750),
+          ),
         ),
     },
     {
       id: "IRC_086_SocialSecurity",
       desc: "Applied $25k base instead of $0 for MFS living with spouse (§86(c)(1)(C))",
       run: () => {
-        const f = D.IRC__086__SocialSecurity.Facts.create_Facts(MFS, true, bn(20000), bn(0), bn(0), bn(10000), bn(0), bn(0));
-        return D.IRC__086__SocialSecurity.__default.Check__IRC__086__Taxable(f, bn(0));
+        const madeFacts = dafnyBundle.IRC__086__SocialSecurity.Facts.create_Facts(
+          MFS,
+          true,
+          bn(20000),
+          bn(0),
+          bn(0),
+          bn(10000),
+          bn(0),
+          bn(0),
+        );
+        return dafnyBundle.IRC__086__SocialSecurity.__default.Check__IRC__086__Taxable(
+          madeFacts,
+          bn(0),
+        );
       },
     },
     {
       id: "IRC_1401_SelfEmployment",
       desc: "Ignored $176,100 OASDI wage base cap on SE tax",
       run: () =>
-        D.IRC__1401__SelfEmployment.__default.Check__IRC__1401(
-          D.IRC__1401__SelfEmployment.Facts.create_Facts(bn(100000), bn(176100)),
-          D.IRC__1401__SelfEmployment.ReturnSnapshot.create_ReturnSnapshot(bn(92350), bn(0), bn(92350), bn(11451), bn(2678), bn(14129), bn(7065)),
+        dafnyBundle.IRC__1401__SelfEmployment.__default.Check__IRC__1401(
+          dafnyBundle.IRC__1401__SelfEmployment.Facts.create_Facts(bn(100000), bn(176100)),
+          dafnyBundle.IRC__1401__SelfEmployment.ReturnSnapshot.create_ReturnSnapshot(
+            bn(92350),
+            bn(0),
+            bn(92350),
+            bn(11451),
+            bn(2678),
+            bn(14129),
+            bn(7065),
+          ),
         ),
     },
     {
       id: "IRC_1411_NIIT",
       desc: "8960-F1: Dropped passive rental from NII base",
       run: () => {
-        const rent = D.IRC__1411__NIIT.NiiItem.create_NiiItem(D.IRC__1411__NIIT.NiiItemKind.create_InterestDividendsAnnuitiesRoyaltiesRents(), bn(40000), false, true, false);
-        return D.IRC__1411__NIIT.__default.Check__IRC__1411(
-          D.IRC__1411__NIIT.Facts.create_Facts(M, false, false, false, bn(300000), bn(0), bn(0), toSeq([rent]), bn(0)),
-          D.IRC__1411__NIIT.ReturnSnapshot.create_ReturnSnapshot(bn(0), bn(0), bn(0), bn(300000), bn(250000), bn(50000), bn(0), bn(0), false),
+        const rent = dafnyBundle.IRC__1411__NIIT.NiiItem.create_NiiItem(
+          dafnyBundle.IRC__1411__NIIT.NiiItemKind.create_InterestDividendsAnnuitiesRoyaltiesRents(),
+          bn(40000),
+          false,
+          true,
+          false,
+        );
+        return dafnyBundle.IRC__1411__NIIT.__default.Check__IRC__1411(
+          dafnyBundle.IRC__1411__NIIT.Facts.create_Facts(
+            checkerModule,
+            false,
+            false,
+            false,
+            bn(300000),
+            bn(0),
+            bn(0),
+            toSeq([rent]),
+            bn(0),
+          ),
+          dafnyBundle.IRC__1411__NIIT.ReturnSnapshot.create_ReturnSnapshot(
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(300000),
+            bn(250000),
+            bn(50000),
+            bn(0),
+            bn(0),
+            false,
+          ),
         );
       },
     },
@@ -1169,49 +1465,112 @@ async function runSweep() {
       id: "IRC_164_SaltCap",
       desc: "Used old $10,000 TCJA SALT cap instead of 2025 OBBBA $40,000 cap",
       run: () =>
-        D.IRC__164__SaltCap.__default.Check__IRC__164(
-          D.IRC__164__SaltCap.Facts.create_Facts(M, bn(300000), bn(0), bn(0), bn(0), bn(25000), bn(15000), bn(0)),
-          D.IRC__164__SaltCap.ReturnSnapshot.create_ReturnSnapshot(bn(40000), bn(10000)),
-          D.IrsChecker.__default.DefaultSaltPolicy(),
+        dafnyBundle.IRC__164__SaltCap.__default.Check__IRC__164(
+          dafnyBundle.IRC__164__SaltCap.Facts.create_Facts(
+            checkerModule,
+            bn(300000),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(25000),
+            bn(15000),
+            bn(0),
+          ),
+          dafnyBundle.IRC__164__SaltCap.ReturnSnapshot.create_ReturnSnapshot(bn(40000), bn(10000)),
+          dafnyBundle.IrsChecker.__default.DefaultSaltPolicy(),
         ),
     },
     {
       id: "IRC_213_170_MedicalCharity",
       desc: "Allowed $5,000 cash charity with negative AGI (-$10k)",
       run: () =>
-        D.IRC__213__170__MedicalCharity.__default.Check__IRC__213__170(
-          D.IRC__213__170__MedicalCharity.Facts.create_Facts(bn(-10000), bn(0), bn(5000)),
-          D.IRC__213__170__MedicalCharity.ReturnSnapshot.create_ReturnSnapshot(bn(0), bn(0), bn(5000)),
+        dafnyBundle.IRC__213__170__MedicalCharity.__default.Check__IRC__213__170(
+          dafnyBundle.IRC__213__170__MedicalCharity.Facts.create_Facts(bn(-10000), bn(0), bn(5000)),
+          dafnyBundle.IRC__213__170__MedicalCharity.ReturnSnapshot.create_ReturnSnapshot(
+            bn(0),
+            bn(0),
+            bn(5000),
+          ),
         ),
     },
     {
       id: "IRC_3101_AdditionalMedicare",
       desc: "Applied Single $200k threshold to MFS ($125k threshold)",
       run: () =>
-        D.IRC__3101__AdditionalMedicare.__default.Check__IRC__3101(
-          D.IRC__3101__AdditionalMedicare.Facts.create_Facts(MFS, bn(180000), bn(0), bn(0), bn(0), bn(0), bn(2610), bn(0)),
-          D.IRC__3101__AdditionalMedicare.ReturnSnapshot.create_ReturnSnapshot(bn(180000), bn(200000), bn(0), bn(0), bn(0), bn(20000), bn(0), bn(0), bn(0), bn(0), bn(0), bn(2610), bn(0), bn(0)),
+        dafnyBundle.IRC__3101__AdditionalMedicare.__default.Check__IRC__3101(
+          dafnyBundle.IRC__3101__AdditionalMedicare.Facts.create_Facts(
+            MFS,
+            bn(180000),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(2610),
+            bn(0),
+          ),
+          dafnyBundle.IRC__3101__AdditionalMedicare.ReturnSnapshot.create_ReturnSnapshot(
+            bn(180000),
+            bn(200000),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(20000),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(2610),
+            bn(0),
+            bn(0),
+          ),
         ),
     },
     {
       id: "IRC_OBBBA_Schedule1A",
       desc: "Allowed $25,000 Tips deduction on MFS return",
       run: () =>
-        D.IRC__OBBBA__Schedule1A.__default.Check__IRC__OBBBA__Schedule1A(
-          D.IRC__OBBBA__Schedule1A.Facts.create_Facts(bn(2025), MFS, bn(80000), bn(25000), true, bn(0), false, bn(0), false, false, false, false, false, false, true, false, false),
-          D.IRC__OBBBA__Schedule1A.ReturnSnapshot.create_ReturnSnapshot(bn(25000), bn(0), bn(0), bn(0), bn(25000)),
+        dafnyBundle.IRC__OBBBA__Schedule1A.__default.Check__IRC__OBBBA__Schedule1A(
+          dafnyBundle.IRC__OBBBA__Schedule1A.Facts.create_Facts(
+            bn(2025),
+            MFS,
+            bn(80000),
+            bn(25000),
+            true,
+            bn(0),
+            false,
+            bn(0),
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+          ),
+          dafnyBundle.IRC__OBBBA__Schedule1A.ReturnSnapshot.create_ReturnSnapshot(
+            bn(25000),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(25000),
+          ),
         ),
     },
   ];
 
-  for (const t of negativeTests) {
-    const vs = parseViolations(t.run());
-    tracker.recordNeg(vs.length > 0, `${t.id}: ${t.desc}`);
+  for (const trade of negativeTests) {
+    const vs = parseViolations(trade.run());
+    tracker.recordNeg(vs.length > 0, `${trade.id}: ${trade.desc}`);
   }
 
-  // -------------------------------------------------------------------------
-  // 6. Print Report & Fail-Closed Exit
-  // -------------------------------------------------------------------------
+  /*
+   * -------------------------------------------------------------------------
+   * 6. Print Report & Fail-Closed Exit
+   * -------------------------------------------------------------------------
+   */
   let totalChecked = 0;
   let totalPassed = 0;
   let totalFailed = 0;
@@ -1228,18 +1587,18 @@ async function runSweep() {
   );
   console.log("-".repeat(73));
   for (const id of STATUTE_IDS) {
-    const s = stats[id];
-    totalChecked += s.checked;
-    totalPassed += s.passed;
-    totalFailed += s.failed;
-    totalDafnyUs += s.dafnyUs;
+    const scenarioStatus = stats[id];
+    totalChecked += scenarioStatus.checked;
+    totalPassed += scenarioStatus.passed;
+    totalFailed += scenarioStatus.failed;
+    totalDafnyUs += scenarioStatus.dafnyUs;
     console.log(
       id.padEnd(30) +
-        String(s.checked).padStart(9) +
-        String(s.passed).padStart(9) +
-        String(s.failed).padStart(8) +
-        String(s.skipped).padStart(7) +
-        (s.dafnyUs / 1000).toFixed(2).padStart(10),
+        String(scenarioStatus.checked).padStart(9) +
+        String(scenarioStatus.passed).padStart(9) +
+        String(scenarioStatus.failed).padStart(8) +
+        String(scenarioStatus.skipped).padStart(7) +
+        (scenarioStatus.dafnyUs / 1000).toFixed(2).padStart(10),
     );
   }
   console.log("-".repeat(73));

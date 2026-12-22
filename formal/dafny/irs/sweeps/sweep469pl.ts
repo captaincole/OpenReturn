@@ -58,17 +58,15 @@ import type { PartnerK1FactValue } from "../../../../engine/src/facts/kinds/sche
 import allocationMod from "../../../../engine/src/federal/8582/allocation.js";
 import dwellingUseMod from "../../../../engine/src/federal/rentals/dwellingUse.js";
 import type { resolveFilingInfo } from "../../../../engine/src/filingInfo.js";
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 
 const { allocateAllLosses, lossAllocation } =
   allocationMod as typeof import("../../../../engine/src/federal/8582/allocation.js");
 const { dwellingUseOf } =
   dwellingUseMod as typeof import("../../../../engine/src/federal/rentals/dwellingUse.js");
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 
@@ -1257,6 +1255,24 @@ const EXAMPLES: Example[] = [
     rows: [[0, 9_000]],
   },
   {
+    what: "section 469(j)(10): a vacation home with income of $5,000 and $3,000 carried. The $3,000 is carried on",
+    facts: {
+      activities: [{ ...rental(amounts(5_000, 0, 3_000)), home: true, active: false }],
+      agi: 200_000,
+    },
+    form8582: only3(-3_000, 0),
+    rows: [[0, 3_000]],
+  },
+  {
+    what: "the same vacation home, with the $3,000 deducted from its own income",
+    facts: {
+      activities: [{ ...rental(amounts(5_000, 0, 3_000)), home: true, active: false }],
+      agi: 200_000,
+    },
+    rows: [[0, 0]],
+    rejects: "469(a)(1)/unallowed",
+  },
+  {
     what: "a vacation home that section 280A(c)(5) limits is not passive",
     facts: { activities: [{ ...rental(amounts(9_000, 9_000)), home: true }], agi: 60_000 },
     rows: [[0, 0]],
@@ -1572,6 +1588,23 @@ async function readEdit(scenarios: Scenario[], edit: Edit): Promise<Checked> {
   const found = await read(editedScenario(scenarios, edit));
   if (found === undefined) throw new Error(`${edit.what}: no activity`);
   return found;
+}
+
+/*
+ * § 469(j)(10) with a carried loss: the engine gives no amount. It asks for the rental again and leaves Schedule E
+ * line 22 and Form 8582 line 3 blank. Not a different amount, so it is checked here and not in KNOWN_DIFFERENCES.
+ */
+async function homeWithCarriedLoss(tracker: SweepTracker, scenarios: Scenario[]) {
+  const change = { [DAVIS]: withRent(14_400, { personalUseDays: 60, fairRentalDays: 300 }) };
+  const result = await evaluate(editedScenario(scenarios, { what: "", base: "noal", change }));
+  const waits =
+    result.forms.get(FORM)?.missingInputs.includes(DAVIS) === true &&
+    field(result, FORM_LINES.line3) === undefined;
+  if (waits) tracker.recordPass();
+  else tracker.recordFail("the engine now figures a home with a carried loss: compare it");
+  console.log(
+    "NOT FIGURED by the engine: a home that section 280A(c)(5) limits, with a carried loss (469-J10-HOME-INCOME). The return waits for good, and the law carries the whole loss on.",
+  );
 }
 
 /* The same numbers on each run. */
@@ -1894,6 +1927,7 @@ async function main() {
   workedExamples(tracker);
   madeUpShares(tracker);
   await editedReturns(tracker, scenarios);
+  await homeWithCarriedLoss(tracker, scenarios);
   negativeTests(tracker, checked);
   professionalHours(tracker);
   tracker.finish("IRC 469 losses");

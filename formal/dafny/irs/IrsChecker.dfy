@@ -131,7 +131,6 @@ module IrsChecker {
   function ActiveRuleConflicts(): seq<RuleConflictRecord> {
     [
       IRC_032_EarnedIncome.ConflictRecord(),
-      IRC_083_422_EquityComp.ConflictRecord(),
       IRC_121_HomeSaleExclusion.ConflictRecord(),
       IRC_164_SaltCap.ConflictRecord(),
       IRC_223_HSA.ConflictRecord(),
@@ -147,8 +146,10 @@ module IrsChecker {
     + IRC_055_AMT.ConflictRecords()
     + IRC_061_103_ScheduleB_C.ConflictRecords()
     + IRC_072t_4973_RetirementPenalties.ModuleConflictRecords()
+    + IRC_083_422_EquityComp.ConflictRecords()
     + IRC_1031_LikeKindExchange.ConflictRecords()
     + IRC_408_ProRataIraBasis.ConflictRecords()
+    + IRC_1091_WashSales.ConflictRecords()
     + IRC_1202_QSBS.ConflictRecords()
     + IRC_1211_1212_CapitalLossLimit.AllConflictRecords()
     + IRC_1256_MarkToMarket.ConflictRecords()
