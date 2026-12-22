@@ -161,6 +161,7 @@ module IrsChecker {
     + IRC_163h3_MortgageInterest.ConflictRecords()
     + IRC_170_MultiTierCharity.AllConflictRecords()
     + IRC_179_168_Depreciation.ConflictRecords()
+    + IRC_199A_QBI.ConflictRecords()
     + IRC_280A_HomeOfficeRental.ConflictRecords()
     + IRC_3121_3510_HouseholdTax.ConflictRecords()
     + IRC_453_InstallmentSale.ConflictRecords()

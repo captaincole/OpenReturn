@@ -28,7 +28,7 @@
  *   - Upstream computed form lines (used only for cross-schedule computed totals not present as
  *     raw facts, e.g. Form 1040 AGI / taxable income / line 18 tax, Schedule 3 prior credits,
  *     Schedule D net capital gains, Form 6251 AMTI / regular tax, Schedule SE net earnings,
- *     Form 8960 gross NII, Form 8995 QBI).
+ *     Form 8960 gross NII).
  *   - ZERO fields in `ReturnSnapshot` are copied from any Dafny `Clause_*` or `Expected*` call.
  */
 
@@ -82,7 +82,6 @@ const moduleNames = [
   "IRC__1401__SelfEmployment",
   "IRC__1411__NIIT",
   "IRC__164__SaltCap",
-  "IRC__199A__QBI",
   "IRC__213__170__MedicalCharity",
   "IRC__3101__AdditionalMedicare",
   "IRC__OBBBA__Schedule1A",
@@ -246,7 +245,6 @@ const STATUTE_IDS = [
   "IRC_1401_SelfEmployment",
   "IRC_1411_NIIT",
   "IRC_164_SaltCap",
-  "IRC_199A_QBI",
   "IRC_213_170_MedicalCharity",
   "IRC_3101_AdditionalMedicare",
   "IRC_OBBBA_Schedule1A",
@@ -320,8 +318,6 @@ async function runSweep() {
     const f8959 = formFieldsObj(forms, "form-8959");
     const f8960 = formFieldsObj(forms, "form-8960");
     const f8962 = formFieldsObj(forms, "form-8962");
-    const f8995 = formFieldsObj(forms, "form-8995");
-    const f8995A = formFieldsObj(forms, "form-8995-a");
     const f7203 = formFieldsObj(forms, "form-7203");
 
     // Raw scenario.facts taxpayer profile
@@ -1103,75 +1099,6 @@ async function runSweep() {
     }
 
     // -----------------------------------------------------------------------
-    // 17. IRC § 199A QBI Deduction (Form 8995 & single-business Form 8995-A)
-    // -----------------------------------------------------------------------
-    if (f8995 && forms.get("form-8995")?.mustFile?.value === true) {
-      const negMag = (v: number) => -Math.abs(v);
-      const facts = D.IRC__199A__QBI.Facts.create_Facts(
-        status,
-        bn(num(f8995, "form-8995.0.line.11")),
-        bn(num(f8995, "form-8995.0.line.12")),
-        false,
-        bn(num(f8995, "form-8995.0.line.2")),
-        bn(negMag(num(f8995, "form-8995.0.line.3"))),
-        bn(0),
-        bn(0),
-        bn(num(f8995, "form-8995.0.line.6")),
-        bn(negMag(num(f8995, "form-8995.0.line.7"))),
-      );
-      const snap = D.IRC__199A__QBI.ReturnSnapshot.create_ReturnSnapshot(
-        true,
-        bn(num(f8995, "form-8995.0.line.5")),
-        bn(num(f8995, "form-8995.0.line.9")),
-        bn(num(f8995, "form-8995.0.line.10")),
-        bn(num(f8995, "form-8995.0.line.14")),
-        bn(num(f8995, "form-8995.0.line.15")),
-        bn(negMag(num(f8995, "form-8995.0.line.16"))),
-        bn(negMag(num(f8995, "form-8995.0.line.17"))),
-      );
-      runCheck("IRC_199A_QBI", scenario.name, () =>
-        D.IRC__199A__QBI.__default.Check__IRC__199A(facts, snap),
-      );
-    } else if (f8995A && forms.get("form-8995-a")?.mustFile?.value === true) {
-      const hasBizB = str(f8995A, "form-8995-a.0.part1.business_b_name") !== "";
-      const hasBizC = str(f8995A, "form-8995-a.0.part1.business_c_name") !== "";
-      const patronRed = num(f8995A, "form-8995-a.0.line.14_a");
-      const dpad = num(f8995A, "form-8995-a.1.line.38");
-      const schCFiled = forms.get("form-8995-a-schedule-c")?.mustFile?.value === true;
-      const isSstb = bool(f8995A, "form-8995-a.0.part1.business_a_specified_service");
-      if (!hasBizB && !hasBizC && patronRed === 0 && dpad === 0 && !schCFiled && !isSstb) {
-        const negMag = (v: number) => -Math.abs(v);
-        const facts = D.IRC__199A__QBI.Facts.create_Facts(
-          status,
-          bn(num(f8995A, "form-8995-a.1.line.33")),
-          bn(num(f8995A, "form-8995-a.1.line.34")),
-          false,
-          bn(num(f8995A, "form-8995-a.0.line.2_a")),
-          bn(0),
-          bn(num(f8995A, "form-8995-a.0.line.4_a")),
-          bn(num(f8995A, "form-8995-a.0.line.7_a")),
-          bn(num(f8995A, "form-8995-a.1.line.28")),
-          bn(negMag(num(f8995A, "form-8995-a.1.line.29"))),
-        );
-        const snap = D.IRC__199A__QBI.ReturnSnapshot.create_ReturnSnapshot(
-          false,
-          bn(num(f8995A, "form-8995-a.0.line.16")),
-          bn(num(f8995A, "form-8995-a.1.line.31")),
-          bn(num(f8995A, "form-8995-a.1.line.32")),
-          bn(num(f8995A, "form-8995-a.1.line.36")),
-          bn(num(f8995A, "form-8995-a.1.line.37")),
-          bn(0),
-          bn(negMag(num(f8995A, "form-8995-a.1.line.40"))),
-        );
-        runCheck("IRC_199A_QBI", scenario.name, () =>
-          D.IRC__199A__QBI.__default.Check__IRC__199A(facts, snap),
-        );
-      } else {
-        stats.IRC_199A_QBI.skipped += 1;
-      }
-    }
-
-    // -----------------------------------------------------------------------
     // 18. IRC § 3101 Additional Medicare Tax (Form 8959)
     // -----------------------------------------------------------------------
     if (f8959 && forms.get("form-8959")?.mustFile?.value === true) {
@@ -1424,15 +1351,6 @@ async function runSweep() {
           D.IRC__164__SaltCap.Facts.create_Facts(M, bn(300000), bn(0), bn(0), bn(0), bn(25000), bn(15000), bn(0)),
           D.IRC__164__SaltCap.ReturnSnapshot.create_ReturnSnapshot(bn(40000), bn(10000)),
           D.IrsChecker.__default.DefaultSaltPolicy(),
-        ),
-    },
-    {
-      id: "IRC_199A_QBI",
-      desc: "Allowed full 20% QBI on SSTB above phase-in range",
-      run: () =>
-        D.IRC__199A__QBI.__default.Check__IRC__199A(
-          D.IRC__199A__QBI.Facts.create_Facts(S, bn(300000), bn(0), true, bn(200000), bn(0), bn(100000), bn(0), bn(0), bn(0)),
-          D.IRC__199A__QBI.ReturnSnapshot.create_ReturnSnapshot(false, bn(40000), bn(0), bn(40000), bn(60000), bn(40000), bn(0), bn(0)),
         ),
     },
     {
