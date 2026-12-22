@@ -732,7 +732,7 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 
 ## Section 1091: wash sales
 
-`IRC_1091_WashSales` records seven conflicts. Four follow a ruling or a procedure of the IRS against the letter of the statute. Three follow the statute. None changes a line of the engine, which takes the disallowed loss as stated. Read for all: § 1091 with its amendments, 26 CFR §§ 1.1091-1 and 1.1091-2 with every example, § 1223(3), Pub. 550, and the 2025 instructions for Schedule D, Form 8949 and Form 1099-B.
+`IRC_1091_WashSales` records eight conflicts. Four follow a ruling or a procedure of the IRS against the letter of the statute. Three follow the statute. One is open (`1091A-REPLACEMENT-ALREADY-SOLD`). None changes a line of the engine, which takes the disallowed loss as stated. Read for all: § 1091 with its amendments, 26 CFR §§ 1.1091-1 and 1.1091-2 with every example, § 1223(3), Pub. 550, and the 2025 instructions for Schedule D, Form 8949 and Form 1099-B.
 
 ### `1091A-SAME-PURCHASE`: shares do not replace themselves
 
@@ -756,7 +756,8 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 ### `1091A-SPOUSE-PURCHASE`: the spouse buys the stock
 
 - **Followed:** § 1091(a) and 26 CFR § 1.1091-1(a): "the taxpayer has acquired".
-- **Published evidence:** [an article by KPMG authors, Journal of Taxation of Financial Products, 2022](https://golf.kpmg.us/kpmg-us/content/dam/kpmg/pdf/2022/wash-sale-transactions-current-law-and-proposals-jotfp-aug-2022.pdf), says that the courts read "taxpayer" without related parties. Its note 9 cites *Grummey v. Commissioner*, 26 B.T.A. 894 (1932): "a husband and wife are not the same taxpayer for federal tax purposes, even if they file a joint return". The [report of the New York State Bar Association Tax Section](https://nysba.org/wp-content/uploads/2022/01/1456-Report-on-Proposed-Wash-Sale-Rules.pdf) (No. 1456) says that "there is no related party wash sale rule under current law". The opinions themselves were not opened.
+- **Published evidence:** [*Gummey v. Commissioner*, 26 B.T.A. 894 (1932)](https://cetient.com/case/4492755/gummey-v-commissioner), on the wash sale rule of 1928: "In computing the tax due under a single joint return filed by husband and wife, each should be treated as an individual taxpayer in applying the provisions of section 118".
+- **Commentary:** [an article by KPMG authors, Journal of Taxation of Financial Products, 2022](https://golf.kpmg.us/kpmg-us/content/dam/kpmg/pdf/2022/wash-sale-transactions-current-law-and-proposals-jotfp-aug-2022.pdf), says that the courts read "taxpayer" without related parties. Its note 9 cites the same case, misspelled as "Grummey": "a husband and wife are not the same taxpayer for federal tax purposes, even if they file a joint return". The [report of the New York State Bar Association Tax Section](https://nysba.org/wp-content/uploads/2022/01/1456-Report-on-Proposed-Wash-Sale-Rules.pdf) (No. 1456) says that "there is no related party wash sale rule under current law". Of the opinions named here, only *Gummey* was opened.
 - **The other way, on the facts:** note 10 of the article cites *Brochon*, 30 B.T.A. 404 (1934), and *Morse*, 34 B.T.A. 943 (1936). The husband bought through his own account, or the wife's account was in substance his. The loss was disallowed because one taxpayer did both. The module takes such a purchase as the taxpayer's own (an input).
 - **Community property:** each spouse owns half of a purchase made with community funds, which matters in California. [The Tax Adviser](https://www.thetaxadviser.com/issues/2012/mar/casestudy-mar2012/) says of an in-law's purchase in such a state that it "may be effective for only half of the loss". The module takes half of the shares for each spouse (an input). In the example below the loss is then $1,000.
 - **Not followed:** Pub. 550: "If you sell stock and your spouse or a corporation you control buys substantially identical stock, you also have a wash sale."
@@ -772,18 +773,27 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 
 **OPEN: for a person.** No ruling was found that decides it. The check accepts a return that follows any one of the three readings for all its sales, so it does not prove such a return right or wrong. A violation shows the amounts of the first reading.
 
-1. **The letter of § 1091(a):** the taxpayer "has acquired" the shares, held or not (`AcquiredIsEnough`, the recorded choice by the standard order).
-2. **The purpose in Rev. Rul. 56-602:** Congress wanted to stop a loss taken "while giving up his position in a security for only a few days or not at all". Only shares held after the day of the loss sale count (`HeldAfterThatDay`).
+1. **The purpose in Rev. Rul. 56-602:** Congress wanted to stop a loss taken "while giving up his position in a security for only a few days or not at all". Only shares held after the day of the loss sale count (`HeldAfterThatDay`, the recorded choice).
+2. **The letter of § 1091(a):** the taxpayer "has acquired" the shares, held or not (`AcquiredIsEnough`).
 3. **The order of 26 CFR § 1.1091-1(b):** the sales of one day come one after the other, and only shares still held at that moment count (`HeldInOrderOfSales`).
 
 | Two lots of 100 shares | Reading 1 | Reading 2 | Reading 3 |
 | --- | --- | --- | --- |
-| Bought May 1 ($1,000) and May 10 ($900), both sold on May 20 for $800 each | -$300 and $0 | -$200 and -$100 | $0 and -$300 |
-| Bought December 10 ($1,000), sold January 5 ($800); and bought December 20 ($900), sold December 30 ($850) | $0 in January, -$250 in December | -$250 in January, $0 in December | the same as reading 2 |
+| Bought May 1 ($1,000) and May 10 ($900), both sold on May 20 for $800 each | -$200 and -$100 | -$300 and $0 | $0 and -$300 |
+| Bought December 10 ($1,000), sold January 5 ($800); and bought December 20 ($900), sold December 30 ($850) | -$250 in January, $0 in December | $0 in January, -$250 in December | the same as reading 1 |
+
+**Why not the letter.** The letter was the recorded choice before. It contradicts itself in both rows, because the two lots replace each other. In the second row the December sale has a loss of $50, which goes into the basis of the January lot. The January loss is then $250, and it goes into the basis of the December lot. That raises the December loss to $300, in a year that is closed, and $250 of it is deducted. But by the same letter the December lot was replaced, so "no deduction shall be allowed" for any of it. To disallow all $300 raises the January loss again, and so on: no amounts satisfy § 1091(a) and (d) together. Under reading 1 this cannot happen: the whole loss of a replaced share is always disallowed (lemma `WholeLossIsDisallowed`).
 
 The total is the same in all three (lemma `LossIsOnlyPostponed`). The tax can differ when the sales have a different term or fall in different years, as in the second row.
 
 [Fairmark](https://fairmark.com/investment-taxation/capital-gain/wash/wash-sales-and-replacement-stock/) argues for less than all three: shares bought earlier than the ones sold should never count. The page says that an IRS ruling on shares bought on margin counts them when they are still held. It names no number.
+
+### `8949-LINE-2-CENTS`: cents in the totals
+
+- **Followed:** each column adds the cents and rounds the total once. [26 U.S.C. § 6102(c)](https://www.law.cornell.edu/uscode/text/26/6102) keeps the cents of "items which must be taken into account in making the computations". [26 CFR § 301.6102-1(c)](https://www.law.cornell.edu/cfr/text/26/301.6102-1) gives this case: "each item of receipt must be taken into account at its exact amount, including cents, in computing the amount of total receipts". The 2025 Schedule D instructions say "include cents when adding the amounts and round off only the total".
+- **Not followed:** the letter of Form 8949, line 2: "Add the amounts in columns (d), (e), (g), and (h)". The rows print whole dollars.
+- **What follows from it:** column (h) of line 2 is (d) less (e) plus (g) of the totals, as the Form 8949 instructions for line 2 ask. The engine does the same (its decision 8949-3).
+- **Dollars:** two sales for $10.40 each print $10 and $10. Followed: a total of $21. Not followed: $20.
 
 ### What a row of Form 8949 can show
 
