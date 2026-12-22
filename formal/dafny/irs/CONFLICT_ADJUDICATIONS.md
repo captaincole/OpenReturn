@@ -775,6 +775,67 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 - **Reading:** the carried loss itself still counts among the passive losses of the year, so other passive income or the allowance can use it. It arose in a year when § 280A(c)(5) did not apply.
 - **Dollars:** $5,000 of income and $3,000 carried. Followed: the $3,000 is carried on. Not followed: it is deducted. The engine gives no amount: it asks for the rental again, and the return stays unfinished.
 
+## Section 1091: wash sales
+
+`IRC_1091_WashSales` records seven conflicts. Four follow a ruling or a procedure of the IRS against the letter of the statute. Three follow the statute. None changes a line of the engine, which takes the disallowed loss as stated. Read for all: § 1091 with its amendments, 26 CFR §§ 1.1091-1 and 1.1091-2 with every example, § 1223(3), Pub. 550, and the 2025 instructions for Schedule D, Form 8949 and Form 1099-B.
+
+### `1091A-SAME-PURCHASE`: shares do not replace themselves
+
+- **Followed:** Rev. Rul. 56-602, [Cumulative Bulletin 1956-2, pages 527 and 528](https://www.govinfo.gov/content/pkg/GOVPUB-T22-e5a7b9df0e427aee17af4db3c5f552fc/pdf/GOVPUB-T22-e5a7b9df0e427aee17af4db3c5f552fc-2.pdf) (page 545 of the file): a loss on part of the shares "purchased in one lot by the taxpayer less than 30 days before the sale will not be disallowed ... merely because the sale is of a part of that lot". Its example: 200 shares are bought and 100 are sold at a loss. The loss is allowed unless the person acquires "additional shares".
+- **Not followed:** the letter of § 1091(a), by which the purchase of the sold shares is itself an acquisition in the 30 days before the sale.
+- **What the ruling does not cover:** it speaks of one lot, so the module takes two purchases on one day as two lots. When one order is filled in parts, the person states one `purchase`.
+- **Dollars:** 100 shares bought for $10,000 and sold 14 days later for $7,000, with no other purchase. Followed: a loss of $3,000. Not followed: $0.
+
+### `1091A-IRA-PURCHASE` and `1091D-IRA-BASIS`: the IRA buys the stock
+
+- **Followed:** [Rev. Rul. 2008-5](https://www.irs.gov/irb/2008-03_IRB): "The loss on the Sale of stock is disallowed under § 1091. A's basis in the individual retirement account or Roth IRA is not increased by virtue of § 1091(d)."
+- **Not followed:** the letter of § 1091(a), "the taxpayer has acquired", and of § 1091(d), which has no exception for the basis.
+- **Dollars (the ruling's example):** a loss of $400 is disallowed, and the basis in the account stays $600. The $400 is never deducted.
+
+### `1091A-MONEY-MARKET-FUND`: a redemption at a loss
+
+- **Followed:** [Rev. Proc. 2023-35](https://www.irs.gov/pub/irs-drop/rp-23-35.pdf), section 4: "the IRS will not treat the redemption as part of a wash sale". Section 3 covers every money market fund.
+- **Not followed:** § 1091(a), which has no exception.
+- The 2025 Schedule D instructions still say "a floating-NAV (net asset value) money market fund". That is the scope of [Rev. Proc. 2014-45](https://www.irs.gov/pub/irs-drop/rp-14-45.pdf), which the 2023 procedure superseded.
+
+### `1091A-SPOUSE-PURCHASE`: the spouse buys the stock
+
+- **Followed:** § 1091(a) and 26 CFR § 1.1091-1(a): "the taxpayer has acquired".
+- **Published evidence:** [an article by KPMG authors, Journal of Taxation of Financial Products, 2022](https://golf.kpmg.us/kpmg-us/content/dam/kpmg/pdf/2022/wash-sale-transactions-current-law-and-proposals-jotfp-aug-2022.pdf), says that the courts read "taxpayer" without related parties. Its note 9 cites *Grummey v. Commissioner*, 26 B.T.A. 894 (1932): "a husband and wife are not the same taxpayer for federal tax purposes, even if they file a joint return". The [report of the New York State Bar Association Tax Section](https://nysba.org/wp-content/uploads/2022/01/1456-Report-on-Proposed-Wash-Sale-Rules.pdf) (No. 1456) says that "there is no related party wash sale rule under current law". The opinions themselves were not opened.
+- **The other way, on the facts:** note 10 of the article cites *Brochon*, 30 B.T.A. 404 (1934), and *Morse*, 34 B.T.A. 943 (1936). The husband bought through his own account, or the wife's account was in substance his. The loss was disallowed because one taxpayer did both. The module takes such a purchase as the taxpayer's own (an input).
+- **Community property:** each spouse owns half of a purchase made with community funds, which matters in California. [The Tax Adviser](https://www.thetaxadviser.com/issues/2012/mar/casestudy-mar2012/) says of an in-law's purchase in such a state that it "may be effective for only half of the loss". The module takes half of the shares for each spouse (an input). In the example below the loss is then $1,000.
+- **Not followed:** Pub. 550: "If you sell stock and your spouse or a corporation you control buys substantially identical stock, you also have a wash sale."
+- **OPEN: for a person.** The IRS prints its position every year. A planned purchase by a spouse can also lose the loss under § 267 (*McWilliams v. Commissioner*, 331 U.S. 694).
+- **Dollars:** stock bought for $10,000 and sold for $8,000, and the spouse buys the same number of shares the next day. Followed: a loss of $2,000. Not followed: $0, and $2,000 more basis for the spouse.
+
+### `1091A-TRADER`: a trader who is not a dealer
+
+- **Followed:** § 1091(a): only a dealer, in the ordinary course of that business, is exempt. **Not followed:** 26 CFR § 1.1091-1(a)(1), which exempts any sale "in connection with the taxpayer's trade or business" of a person who is not a corporation.
+- The regulation is older than the statute's text. [Pub. L. 98-369, § 106(b)](https://www.law.cornell.edu/uscode/text/26/1091) (see "Amendments, 1984") replaced the sentence for sales after December 31, 1984.
+
+### `1091A-REPLACEMENT-ALREADY-SOLD`: a replacement that is not held any more
+
+**OPEN: for a person.** No ruling was found that decides it. The check accepts a return that follows any one of the three readings for all its sales, so it does not prove such a return right or wrong. A violation shows the amounts of the first reading.
+
+1. **The letter of § 1091(a):** the taxpayer "has acquired" the shares, held or not (`AcquiredIsEnough`, the recorded choice by the standard order).
+2. **The purpose in Rev. Rul. 56-602:** Congress wanted to stop a loss taken "while giving up his position in a security for only a few days or not at all". Only shares held after the day of the loss sale count (`HeldAfterThatDay`).
+3. **The order of 26 CFR § 1.1091-1(b):** the sales of one day come one after the other, and only shares still held at that moment count (`HeldInOrderOfSales`).
+
+| Two lots of 100 shares | Reading 1 | Reading 2 | Reading 3 |
+| --- | --- | --- | --- |
+| Bought May 1 ($1,000) and May 10 ($900), both sold on May 20 for $800 each | -$300 and $0 | -$200 and -$100 | $0 and -$300 |
+| Bought December 10 ($1,000), sold January 5 ($800); and bought December 20 ($900), sold December 30 ($850) | $0 in January, -$250 in December | -$250 in January, $0 in December | the same as reading 2 |
+
+The total is the same in all three (lemma `LossIsOnlyPostponed`). The tax can differ when the sales have a different term or fall in different years, as in the second row.
+
+[Fairmark](https://fairmark.com/investment-taxation/capital-gain/wash/wash-sales-and-replacement-stock/) argues for less than all three: shares bought earlier than the ones sold should never count. The page says that an IRS ruling on shares bought on margin counts them when they are still held. It names no number.
+
+### What a row of Form 8949 can show
+
+- One row can hold several lots: "you may report the sale on one row and enter 'VARIOUS' in column (b)" (Form 8949 instructions, column (b)). A lot with a loss of $500, all disallowed, and a lot with a gain of $1,500 give proceeds of $25,000, a basis of $24,000, $500 with code W, and a gain of $1,500. This is a right return.
+- So a code W amount above the loss of its row is not an error by itself. It is a question for the intake: which lot has the loss? The engine takes the amount as given.
+- Only the sign is tested, on a row with no other code: "enter the amount of the nondeductible loss as a positive number".
+
 ## Section 1031: like-kind exchanges
 
 `IRC_1031_LikeKindExchange` records ten conflicts. Three depart from the standard order (`1031-EXCHANGE-EXPENSES-OFFSET`, `1031-LIABILITY-NETTING`, `1031-SEVERAL-PROPERTIES-NETTING`) and rest on the evidence below. Read for all: § 1031, §§ 1245(a), (b)(4), (d) and 1250(d)(4), (h), 26 CFR §§ 1.1031(a)-1 to 1.1031(k)-1 with the examples that decide a dollar, §§ 1.1245-1, 1.1245-4, 1.1245-5 and 1.1250-3(d), the 2025 Form 8824 with its instructions, and Pub. 544.

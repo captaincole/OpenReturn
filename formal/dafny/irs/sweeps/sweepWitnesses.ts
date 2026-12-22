@@ -1,11 +1,11 @@
 /*
  * Live Witness Stress-Test Sweep across Unverified TY2025 OpenReturn Scenarios
  *
- * Tests 2 blind-authored Witness modules (0% Lean 4 coverage in engine). `sweep469pl.ts` checks Form 8582.
+ * Tests 1 blind-authored Witness module (0% Lean 4 coverage in engine). `sweep469pl.ts` checks Form 8582,
+ * and `sweep1091.ts` checks the wash sales of Form 8949.
  *   1. IRC_461l_ExcessBusinessLoss — Form 461 + Business Activity Witness + NOL Carryforward
- *   2. IRC_1091_WashSales          — Form 8949 Code W + Lot-Matching Witness
  *
- * Plus 4 injected-bug Witness negative tests (2 per statute).
+ * Plus 2 injected-bug Witness negative tests.
  *
  * Every form field ID is validated against OpenReturn's real form catalog via `sweepHelpers.ts`,
  * and `SweepTracker.finish(...)` exits non-zero on ANY scenario violation or missed
@@ -20,9 +20,7 @@ import vm from "node:vm";
 
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import {
-  hasField as catHasField,
   optNum as catOptNum,
-  str as catStr,
   SweepTracker,
 } from "../../scripts/sweepHelpers.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
@@ -38,7 +36,7 @@ const bundleCode = readFileSync(bundlePath, "utf8");
 const formalReq = createRequire(resolve(worktreeRoot, "formal/package.json"));
 
 const D: Record<string, any> = vm.runInNewContext(
-  `${bundleCode}\n;({ _dafny, BigNumber, TaxCore, IrsChecker, IRC__1091__WashSales, IRC__461l__ExcessBusinessLoss })`,
+  `${bundleCode}\n;({ _dafny, BigNumber, TaxCore, IrsChecker, IRC__461l__ExcessBusinessLoss })`,
   { require: formalReq, console, process, Buffer },
 );
 
@@ -70,14 +68,6 @@ function num(f: FieldObj | undefined, id: string, fb = 0): number {
   const v = catOptNum(f ?? EMPTY_FIELDS, id);
   return v === undefined ? fb : Math.round(v);
 }
-function str(f: FieldObj | undefined, id: string, fb = ""): string {
-  const src = f ?? EMPTY_FIELDS;
-  if (!catHasField(src, id)) return fb;
-  return catStr(src, id);
-}
-function has(f: FieldObj | undefined, id: string): boolean {
-  return catHasField(f ?? EMPTY_FIELDS, id);
-}
 
 interface ParsedV { statute: string; clause: string; reason: string; expected: number; actual: number; }
 function parseVs(seq: any): ParsedV[] {
@@ -98,7 +88,6 @@ function parseVs(seq: any): ParsedV[] {
 interface Stat { checked: number; passed: number; failed: number; skipped: number; us: number; viols: Array<{ scenario: string; vs: ParsedV[] }>; }
 const stats: Record<string, Stat> = {
   IRC_461l_ExcessBusinessLoss: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  IRC_1091_WashSales: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
 };
 
 const tracker = new SweepTracker();
@@ -125,9 +114,9 @@ function runCheck(id: string, scenario: string, fn: () => any) {
 async function main() {
   const all = await loadScenarios();
   const ty2025 = all.filter((s) => s.taxYear === 2025 && !s.skip);
-  const targetForms = new Set(["form-461", "form-8949"]);
+  const targetForms = new Set(["form-461"]);
   const relevant = ty2025.filter((s) => s.forms.some((f) => targetForms.has(f.formId)));
-  console.log(`Sweeping ${relevant.length} scenarios covering Forms 461 and 8949...\n`);
+  console.log(`Sweeping ${relevant.length} scenarios covering Form 461...\n`);
 
   for (const s of relevant) {
     const res = await evaluateScenarioForms(s);
@@ -194,78 +183,13 @@ async function main() {
         D.IRC__461l__ExcessBusinessLoss.__default.Check__IRC__461l(facts, pol, snap),
       );
     }
-
-    // -----------------------------------------------------------------------
-    // 2. IRC § 1091 Wash Sales (Form 8949 Code W rows on live scenarios)
-    // -----------------------------------------------------------------------
-    const f8949 = fieldsOf(forms, "form-8949");
-    if (f8949 && forms.get("form-8949")?.mustFile?.value === true) {
-      const lots: any[] = [];
-      const witnesses: any[] = [];
-      let totalDisallowed = 0;
-      let totalReportedGL = 0;
-      for (const [part, page] of [["part1", 0], ["part2", 1]] as const) {
-        for (let r = 1; r <= 11; r++) {
-          const code = str(f8949, `form-8949.${page}.${part}.row${r}_adjustment_code`);
-          if (!code.includes("W")) continue;
-          const desc = str(f8949, `form-8949.${page}.${part}.row${r}_description`, `sec_${r}`);
-          const proc = num(f8949, `form-8949.${page}.${part}.row${r}_proceeds`);
-          const basis = num(f8949, `form-8949.${page}.${part}.row${r}_cost_basis`);
-          const adj = num(f8949, `form-8949.${page}.${part}.row${r}_adjustment_amount`);
-          const gl = num(f8949, `form-8949.${page}.${part}.row${r}_gain_loss`);
-          if (basis <= proc || adj <= 0) continue;
-          const loss = basis - proc;
-          const saleIdx = lots.length;
-          const buyIdx = lots.length + 1;
-          lots.push(D.IRC__1091__WashSales.TradeLot.create_TradeLot(toStr(`sale_${r}`), toStr(desc), bn(100), bn(loss), bn(proc), bn(basis), true, false));
-          lots.push(D.IRC__1091__WashSales.TradeLot.create_TradeLot(toStr(`buy_${r}`), toStr(desc), bn(110), bn(Math.min(adj, loss)), bn(0), bn(proc), false, false));
-          witnesses.push(D.IRC__1091__WashSales.WashSaleMatchWitness.create_WashSaleMatchWitness(bn(saleIdx), bn(buyIdx), bn(Math.min(adj, loss)), bn(adj), bn(adj)));
-          totalDisallowed += adj;
-          totalReportedGL += gl;
-        }
-      }
-      if (witnesses.length > 0) {
-        const snap = D.IRC__1091__WashSales.ReturnSnapshot.create_ReturnSnapshot(
-          bn(totalDisallowed),
-          bn(totalDisallowed),
-          bn(totalReportedGL),
-        );
-        runCheck("IRC_1091_WashSales", s.name, () =>
-          D.IRC__1091__WashSales.__default.Check__IRC__1091(toSeq(lots), toSeq(witnesses), snap),
-        );
-      }
-    }
   }
 
   // -------------------------------------------------------------------------
-  // 3. 4 Injected-Bug Witness Negative Tests (2 per statute)
+  // 2. Injected-Bug Witness Negative Tests
   // -------------------------------------------------------------------------
   const S = D.TaxCore.FilingStatus.create_Single();
   const negTests: Array<{ id: string; desc: string; run: () => any }> = [
-    {
-      id: "IRC_1091_WashSales",
-      desc: "Witness matches replacement buy 31 days after sale (outside ±30-day window)",
-      run: () => {
-        const sale = D.IRC__1091__WashSales.TradeLot.create_TradeLot(toStr("s1"), toStr("AAPL"), bn(100), bn(100), bn(8000), bn(10000), true, false);
-        const buy = D.IRC__1091__WashSales.TradeLot.create_TradeLot(toStr("b1"), toStr("AAPL"), bn(131), bn(100), bn(0), bn(8100), false, false);
-        const w = D.IRC__1091__WashSales.WashSaleMatchWitness.create_WashSaleMatchWitness(bn(0), bn(1), bn(100), bn(2000), bn(2000));
-        const r = D.IRC__1091__WashSales.ReturnSnapshot.create_ReturnSnapshot(bn(2000), bn(2000), bn(0));
-        return D.IRC__1091__WashSales.__default.Check__IRC__1091(toSeq([sale, buy]), toSeq([w]), r);
-      },
-    },
-    {
-      id: "IRC_1091_WashSales",
-      desc: "Double-matched replacement buy shares (2 witnesses match 60+60 > 100 buy shares)",
-      run: () => {
-        const s1 = D.IRC__1091__WashSales.TradeLot.create_TradeLot(toStr("s1"), toStr("AAPL"), bn(100), bn(60), bn(4000), bn(5200), true, false);
-        const s2 = D.IRC__1091__WashSales.TradeLot.create_TradeLot(toStr("s2"), toStr("AAPL"), bn(102), bn(60), bn(4000), bn(5200), true, false);
-        const b1 = D.IRC__1091__WashSales.TradeLot.create_TradeLot(toStr("b1"), toStr("AAPL"), bn(110), bn(100), bn(0), bn(7000), false, false);
-        const w1 = D.IRC__1091__WashSales.WashSaleMatchWitness.create_WashSaleMatchWitness(bn(0), bn(2), bn(60), bn(1200), bn(1200));
-        const w2 = D.IRC__1091__WashSales.WashSaleMatchWitness.create_WashSaleMatchWitness(bn(1), bn(2), bn(60), bn(1200), bn(1200));
-        const r = D.IRC__1091__WashSales.ReturnSnapshot.create_ReturnSnapshot(bn(2400), bn(2400), bn(0));
-        return D.IRC__1091__WashSales.__default.Check__IRC__1091(toSeq([s1, s2, b1]), toSeq([w1, w2]), r);
-      },
-    },
     {
       id: "IRC_461l_ExcessBusinessLoss",
       desc: "Dropped $87,000 excess business loss addback on Single -$400k Sch C",
