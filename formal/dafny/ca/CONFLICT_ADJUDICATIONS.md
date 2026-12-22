@@ -56,6 +56,7 @@ Modules `CA_RTC_17041_TaxBrackets` and `CA_RTC_17041_NR_NonresidentRatio`. Each 
 ### CA17048-LUMP-SUM
 
 - **Followed:** § 17048(b)(1), which takes a person with the tax on a lump-sum distribution out of the tax table. **Not followed:** the instructions for line 31, which send every income of $100,000 or less to the table.
+- **The boxes of line 31 follow the method:** "check the matching box(es)". So a return with Schedule G-1 checks the box of the Tax Rate Schedules at any income, on Form 540 and on Form 540NR. The engine checks the box of the table. On scenario `tuon` the tax is $27 from both. On $50,040 (single) the brackets give $1,537 and the table $1,535.
 - **Evidence for the instructions:** none found. Searched: the 2025 instructions for Form 540, Form 540NR and Schedule G-1, FTB Pub. 1100, and the web. The former regulation on tax tables, 18 CCR § 17048, is repealed.
 
 ### Settled by the statute

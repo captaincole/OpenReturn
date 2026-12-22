@@ -21,7 +21,7 @@
  *   - every amount of the printed 2025 tax table and of Schedules X, Y and Z, against the module;
  *   - the engine's tax function against the module, on both ends of each row of the table and on
  *     incomes above $100,000 in every bracket;
- *   - the known difference between the engine and the law, which is printed.
+ *   - the known differences between the engine and the law, which are printed.
  */
 
 import { DatabaseSync } from "node:sqlite";
@@ -212,6 +212,7 @@ function linesOnForm(result: Evaluated): Lines {
 const tracker = new SweepTracker();
 const leftOut: string[] = [];
 const passing = new Map<string, [TaxFacts, Lines]>();
+let checkedReturns = 0;
 
 /* Which rules the checked returns reach. */
 const SEPARATE_OR_SINGLE = ["single", "married_filing_separately"];
@@ -259,9 +260,33 @@ const CHANGED_LINES = [
 ];
 const unnoticed = new Map<string, number>();
 
-function countUnnoticed(scenario: Scenario, result: Evaluated): void {
-  const isNoticed = (changed: Evaluated) =>
-    check(factsOf(scenario, changed), linesOnForm(changed)).length > 0;
+/*
+ * The differences between the engine and the law on a scenario. tuon files Schedule G-1 with $2,694 of
+ * taxable income. § 17048(b)(1) takes it out of the table, so the brackets give its tax and the box of
+ * the Tax Rate Schedules is the one to check. The engine checks the box of the table. The tax is $27
+ * from both. The sweep fails when a difference here changes or goes away.
+ */
+const KNOWN_ON_SCENARIOS: Record<string, string[]> = {
+  tuon: ["540/L31 Tax Table: law 0, return 1", "540/L31 Tax Rate Schedule: law 1, return 0"],
+};
+const knownSeen: string[] = [];
+
+/* The violations that no known difference explains. A listed difference that is gone is a failure. */
+function unexplained(name: string, found: string[]): string[] {
+  const known = KNOWN_ON_SCENARIOS[name] ?? [];
+  for (const each of known) {
+    if (!found.includes(each))
+      tracker.recordFail(`${name}: the known difference changed or went away: ${each}`);
+    knownSeen.push(`${name}, ${each}`);
+  }
+  return found.filter((each) => !known.includes(each));
+}
+
+function countUnnoticed(scenario: Scenario, result: Evaluated, found: string[]): void {
+  const isNoticed = (changed: Evaluated) => {
+    const now = check(factsOf(scenario, changed), linesOnForm(changed)).map(describeViolation);
+    return now.join() !== found.join();
+  };
   for (const fieldId of unnoticedChanges(result, CHANGED_LINES, isNoticed))
     unnoticed.set(fieldId, (unnoticed.get(fieldId) ?? 0) + 1);
 }
@@ -280,14 +305,16 @@ function sweepReturn(scenario: Scenario, result: Evaluated): void {
   const facts = factsOf(scenario, result);
   const lines = linesOnForm(result);
   countRules(facts, lines);
-  const violations = check(facts, lines);
+  const found = check(facts, lines).map(describeViolation);
+  const violations = unexplained(scenario.name, found);
+  checkedReturns += 1;
   if (violations.length > 0) {
-    tracker.recordFail(`${scenario.name}: ${violations.map(describeViolation).join("; ")}`);
+    tracker.recordFail(`${scenario.name}: ${violations.join("; ")}`);
     return;
   }
   tracker.recordPass();
-  passing.set(scenario.name, [facts, lines]);
-  countUnnoticed(scenario, result);
+  if (found.length === 0) passing.set(scenario.name, [facts, lines]);
+  countUnnoticed(scenario, result, found);
 }
 
 /* === The printed table and schedules === */
@@ -412,34 +439,65 @@ function compareEngineTax(): void {
 
 /*
  * A return with a lump-sum tax and $50,040 of taxable income: scenario tuon with more interest.
- * § 17048(b)(1) takes it out of the table. The engine uses the table (540/tax.ts).
+ * § 17048(b)(1) takes it out of the table, so the law has the box of the Tax Rate Schedules and the tax
+ * from them. The engine uses the table and checks its box (540/tax.ts). Lines 33 and 35 follow.
  */
 const LUMP_SUM_INTEREST = 55_746;
-const LUMP_SUM_DIFFERENCE = { income: 50_040, engine: 1535, law: 1537 };
+const LUMP_SUM_TAX = { engine: 1535, law: 1537 };
+const LUMP_SUM_DIFFERENCE = {
+  income: 50_040,
+  clauses: [
+    "540/L31 Tax Table: law 0, return 1",
+    "540/L31 Tax Rate Schedule: law 1, return 0",
+    "17041, 17048/L31: law 1537, return 1535",
+    "540/L33: law 1231, return 1229",
+    "540/L35: law 2201, return 2199",
+  ],
+};
 
-async function lumpSumReturn(): Promise<{ income: number; engine: number; law: number }> {
+async function lumpSumReturn(): Promise<[TaxFacts, Lines]> {
   const scenario = await scenarioNamed("tuon");
   const facts = scenario.facts.map((fact) => {
     const value = fact.value as { box1?: number } | null;
     return value?.box1 === 8400 ? { ...fact, value: { ...value, box1: LUMP_SUM_INTEREST } } : fact;
   });
-  const result = await wholeReturn({ ...scenario, facts } as Scenario);
-  const income = line(result, FORM, "line.19_taxable_income");
-  return {
-    income,
-    engine: line(result, FORM, "line.31_tax_amount"),
-    law: lawTax("single", income, files(result, "schedule-g-1")),
+  const changed = { ...scenario, facts } as Scenario;
+  const result = await wholeReturn(changed);
+  return [factsOf(changed, result), linesOnForm(result)];
+}
+
+/* The same return as the law has it passes. With the box of the table and the law's tax, it does not. */
+function lumpSumMethods(facts: TaxFacts, lines: Lines): void {
+  const more = LUMP_SUM_TAX.law - LUMP_SUM_TAX.engine;
+  const lawful = {
+    ...lines,
+    taxTableBox: false,
+    rateScheduleBox: true,
+    line31: LUMP_SUM_TAX.law,
+    line33: Number(lines.line33) + more,
+    line35: Number(lines.line35) + more,
   };
+  const found = check(facts, lawful);
+  if (found.length === 0) tracker.recordPass();
+  else tracker.recordFail(`Schedule G-1, lawful: ${found.map(describeViolation).join("; ")}`);
+  const twoMethods = { ...lawful, taxTableBox: true, rateScheduleBox: false };
+  expectClause("Schedule G-1, table box", check(facts, twoMethods), "/L31 Tax Table");
+  expectClause("Schedule G-1, no schedule box", check(facts, twoMethods), "/L31 Tax Rate Schedule");
 }
 
 async function reportKnownDifference(): Promise<void> {
+  console.log("KNOWN DIFFERENCES between the engine and the law on scenarios (no dollars):");
+  for (const each of knownSeen) console.log(`  - ${each}`);
   console.log("KNOWN DIFFERENCE between the engine and the law. No scenario reaches it:");
-  const lump = await lumpSumReturn();
+  const [facts, lines] = await lumpSumReturn();
+  const found = { income: lines.line19, clauses: check(facts, lines).map(describeViolation) };
   console.log(
-    `  - Form 540 line 31, single with Schedule G-1, $${lump.income}: engine $${lump.engine} (tax table), law $${lump.law} (brackets). § 17048(b)(1) takes the return out of the table (CA17048-LUMP-SUM).`,
+    `  - Form 540, single with Schedule G-1, taxable income $${found.income}. § 17048(b)(1) takes the return out of the table (CA17048-LUMP-SUM):`,
   );
-  if (JSON.stringify(lump) !== JSON.stringify(LUMP_SUM_DIFFERENCE))
+  for (const each of found.clauses) console.log(`      ${each}`);
+  if (JSON.stringify(found) !== JSON.stringify(LUMP_SUM_DIFFERENCE))
     tracker.recordFail("the known difference CA17048-LUMP-SUM changed or went away: update it");
+  lumpSumMethods(facts, lines);
 }
 
 /* === Negative tests === */
@@ -481,6 +539,8 @@ function negativeTests(name: string): void {
     [{ itemizedDeductions: 1_000_000 }, "/L18"],
     [{ personalExemptions: facts.personalExemptions + 1 }, "/L11"],
     [{ otherTax: facts.otherTax + 1000 }, "/L35"],
+    [{ personalExemptions: -1 }, "/facts"],
+    [{ otherTax: -1 }, "/facts"],
   ];
   for (const [change, suffix] of wrongFacts)
     expectClause(`${name} ${Object.keys(change)}`, check({ ...facts, ...change }, lines), suffix);
@@ -489,7 +549,9 @@ function negativeTests(name: string): void {
 async function main(): Promise<void> {
   const total = await forEachReturn([FORM, FORM_2EZ], tracker, leftOut, sweepReturn);
   console.log(`2025 scenarios: ${total}`);
-  console.log(`Returns with Form 540 checked, ${LINE_NAMES.length} answers each: ${passing.size}`);
+  console.log(
+    `Returns with Form 540 checked, ${LINE_NAMES.length} answers each: ${checkedReturns}`,
+  );
   console.log("Checked returns that reach each rule:");
   for (const [rule, found] of [...reached].sort())
     console.log(`  ${String(found).padStart(4)}  ${rule}`);
