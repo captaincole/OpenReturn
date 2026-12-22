@@ -401,7 +401,8 @@ function allowableWithoutPhaseOut(scenario: Scenario, result: Evaluated, owner: 
     .Clause__219__b__1__Maximum(big(cents(limit)), big(compensation))
     .toNumber();
   const left = Math.max(0, maximum - planDeductionInCents(own));
-  return Math.floor(Math.min(cents(own.traditionalContributions), left) / 100);
+  /* A line of whole dollars, rounded once (§ 6102). */
+  return Math.round(Math.min(cents(own.traditionalContributions), left) / 100);
 }
 
 function contributionFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInput {
@@ -756,7 +757,6 @@ const payment = (box1: number, box7: string): unknown => ({
 const PAYMENT_KEY = "payer.made-case.distributions.first";
 const ANSWERS_KEY = "retirement.traditional_ira.taxpayer";
 
-/* Each takes the place of all the IRA facts of a scenario. */
 /* $6,000 of pay, a plan at work, and an income over the range of § 219(g), so nothing is deductible. */
 const smallPay = (more: Record<string, unknown>): Record<string, unknown> => ({
   "employer.made-case": {
@@ -771,7 +771,14 @@ const smallPay = (more: Record<string, unknown>): Record<string, unknown> => ({
   [ANSWERS_KEY]: { contributions: 6_000 },
 });
 
+/* Each takes the place of all the IRA facts of a scenario. */
 const MADE_CASES: MadeCase[] = [
+  {
+    name: "case cents",
+    base: "malenarin",
+    onlyIdentity: true,
+    facts: { ...smallPay({}), [ANSWERS_KEY]: { contributions: 1_234.56 } },
+  },
   {
     name: "case deferred pay",
     base: "malenarin",

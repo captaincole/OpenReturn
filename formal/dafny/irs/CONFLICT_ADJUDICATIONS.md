@@ -629,6 +629,7 @@ The statute is followed in both. The reasons are in the records of `IRC_408_ProR
 - **Followed:** the profit (Schedule SE line 3), less the deductible part of the tax and less the plan deduction. § 401(c)(2)(A)(vi) takes net earnings "with regard to the deduction allowed to the taxpayer by section 164(f)", and § 1402(a)(12) has its 7.65 percent "in lieu of" that deduction. So a person has one of the two.
 - **Not followed:** worksheet line 9 read with the lines of Schedule SE: 92.35 percent of the profit, less the deductible part again.
 - **Support:** Pub. 590-A ("the net earnings from your trade or business ... reduced by" the two deductions), and the IRS page [Calculating your own retirement plan contribution](https://www.irs.gov/retirement-plans/self-employed-individuals-calculating-your-own-retirement-plan-contribution-and-deduction), whose example subtracts half of the tax from a Schedule C net profit of $100,000.
+- **With earnings that § 911 excludes,** only the part of the two deductions that belongs to the other earnings comes off: § 401(c)(2)(A)(iv) leaves out "the deductions properly allocable to" excluded items. [26 CFR § 1.911-6(a)](https://www.law.cornell.edu/cfr/text/26/1.911-6) shares them pro rata. A profit of $50,000, $40,000 of it excluded, and $3,532 on line 15: $10,000 less $706, so the full $7,000 can be deducted. Line 15 in full would leave $6,468.
 - **Dollars:** a profit of $7,500 and no other pay, contribution $7,000. Followed: $6,970. Not followed, and the engine's line 20: $6,396. The engine's Form 5329 follows Pub. 590-A (its decision `5329-4`).
 
 ### `219B1-PLAN-CONTRIBUTIONS`: a § 501(c)(18) plan and the IRA limit
@@ -636,7 +637,7 @@ The statute is followed in both. The reasons are in the records of `IRC_408_ProR
 - **Followed:** § 219(b)(1) limits the deduction "under subsection (a)", which by (e)(2) holds the plan contributions too, and (b)(3) lets those have their own limit "notwithstanding paragraph (1)". The IRA contributions have what is left. [Pub. 590-A](https://www.irs.gov/publications/p590a): "This limit is reduced by any contributions made to a section 501(c)(18) plan on your behalf."
 - **Not followed:** the IRA Deduction Worksheet, which has no line for it. The engine has none either.
 - **Dollars:** wages of $40,000, $1,000 to such a plan and $7,000 to an IRA. Followed: $6,000 on line 20. Not followed: $7,000.
-- **The same limit elsewhere:** `IRC_072t_4973_RetirementPenalties` (§§ 4973(b) and 408A(c)(2) read the maximum of § 219) and the sweep of Form 8606 take the plan contributions off too. In the example $1,000 of the $7,000 is excess and the tax is $60.
+- **The same limit elsewhere:** for this year's traditional IRA contributions, § 4973(b)(1)(B) (`IRC_072t_4973_RetirementPenalties`) and the sweep of Form 8606 take the plan contributions off too. The Roth IRA limit has other words: `408AC2-PLAN-CONTRIBUTIONS`. In the example $1,000 of the $7,000 is excess and the tax is $60.
 - **A couple,** § 219(c)(1)(B)(ii)(I): "the amount allowed as a deduction under subsection (a) to such spouse" holds the spouse's plan contributions, for the same reason. One spouse has $12,000 of pay, $3,000 to the plan and $4,000 to an IRA. The other has no pay and contributes $7,000, and can deduct $5,000. Pub. 590-A takes off "the IRA deduction" of the spouse, which would leave $8,000.
 
 ### `219C-WORKSHEET-LINE-10`: the compensation of a couple
@@ -896,12 +897,20 @@ Five choices depart from statute, regulation, form. Each links a source outside 
 - **Choice: the higher threshold.** [Notice 2024-80](https://www.irs.gov/pub/irs-drop/n-24-80.pdf) sets the 2025 amount "for married taxpayers filing a joint return or for taxpayers filing as a qualifying widow(er)" at $236,000.
 - **Dollars:** a surviving spouse with $200,000 puts $7,000 in a Roth IRA. Tax $0; under the other reading all $7,000 is excess and the tax is $420.
 
+### `408AC2-PLAN-CONTRIBUTIONS`: a § 501(c)(18) plan and the Roth IRA limit
+
+- **Followed:** § 408A(c)(2): "the maximum amount allowable as a deduction under section 219 with respect to such individual", less the contributions "to all other individual retirement plans". That maximum holds the plan contributions (§ 219(e)(2)), and such a plan is not an individual retirement plan. So the plan does not lower the Roth IRA limit.
+- **The regulation,** [26 CFR § 1.408A-3](https://www.law.cornell.edu/cfr/text/26/1.408A-3), A-3(a): the dollar amount "or, if less, that individual's compensation for the year". Chapter 2 of [Pub. 590-A](https://www.irs.gov/publications/p590a) says the same. Neither names the plan.
+- **Not followed:** the instructions for Form 5329, line 19, start from the "contribution limit for traditional IRAs", and chapter 1 of Pub. 590-A reduces that limit by the plan contributions. The regulation's "the same as the maximum for traditional IRAs" can be read that way too.
+- **Last year's excess,** § 4973(b)(2)(C), has the words of § 408A(c)(2)(A), so it gets the whole maximum as its room. This year's contributions have what the plan leaves, because § 4973(b)(1)(B) takes the deduction "for such contributions". No published source was found on either point.
+- **Dollars:** $40,000 of wages, $1,000 to the plan, $7,000 to a Roth IRA. Followed, and the engine: no tax. Not followed: $60.
+
 ### `408AC3-WORKSHEET-2-1`: the income for the Roth IRA limit
 
-- **Followed:** § 408A(c)(3)(B)(i), "in the same manner as under section 219(g)(3), except that any amount included in gross income under subsection (d)(3) shall not be taken into account". [26 CFR § 1.408A-3](https://www.law.cornell.edu/cfr/text/26/1.408A-3), A-5, says the same. So the module takes the income of § 219(g)(3)(A) from `IRC_062_Adjustments`, with the conversions out first: § 86 applies without the IRA deduction, and every deduction of § 219 is left out. See `219G3A-WORKSHEET-1-1`.
-- **Not followed:** Worksheet 2-1 of [Pub. 590-A](https://www.irs.gov/publications/p590a), which starts from line 11a as filed and adds back Schedule 1 lines 20 and 21. Its note lets a filer figure the income again for social security, only when it is over the end of the range.
+- **Followed:** § 408A(c)(3)(B)(i), "in the same manner as under section 219(g)(3), except that any amount included in gross income under subsection (d)(3) shall not be taken into account". [26 CFR § 1.408A-3](https://www.law.cornell.edu/cfr/text/26/1.408A-3), A-5, says the same. So the module takes the income of § 219(g)(3)(A) from `IRC_062_Adjustments`, with the conversions out first: § 86 applies without the IRA deduction, and every deduction of § 219 is left out. Line 4b is figured again too, with each contribution of the year as basis, and a conversion comes out at its part of that amount. See `219G3A-WORKSHEET-1-1`.
+- **Not followed:** Worksheet 2-1 of [Pub. 590-A](https://www.irs.gov/publications/p590a), which starts from line 11a, with lines 4b and 6b as filed, and adds back Schedule 1 lines 20 and 21. Its note lets a filer figure the income again for social security, only when it is over the end of the range.
 - **Dollars, § 86:** a separate filer who lived with the spouse, $3,000 of wages, $10,000 of benefits, $2,000 deducted for a traditional IRA, $500 to a Roth IRA. Followed: income $9,800, a limit of $200, a tax of $18. Not followed: $8,100, $570 and $0. For every other filer the range starts so high that 85 percent of any usual benefits is in income by both. The engine reports a gap on such a return.
-- **Dollars, § 501(c)(18):** single, $150,500 of wages, $1,000 of it to the plan, $6,000 to a Roth IRA. Followed: a tax of $11. Not followed, and the engine: $0.
+- **Dollars, § 501(c)(18):** single, $150,500 of wages, $1,000 of it to the plan, $7,000 to a Roth IRA. Followed: a limit of $6,770 and a tax of $14. Not followed, and the engine: $0.
 
 ### `408AC3-ROTH-RATIO-PLACES`: the ratio that lowers the Roth IRA limit
 
@@ -996,10 +1005,10 @@ The earlier record `469-I3A-ROUNDING` is gone. It was not a conflict: the statut
 - **Correction:** an earlier version of this entry said that the IRS took the item off for 2026. That text was on an IRS web page last updated on December 3, 2026. The final documents do not have it.
 - **Dollars:** a rental loss of $20,000, other income of $118,000 and a self-employment profit of $20,000. Followed: income of $136,587 and an allowance of $6,707. Not followed: $138,000 and $6,000.
 
-### § 469(i)(3)(E): two amounts that depend on another item
+### `469-I3E-IRA-DISTRIBUTIONS`, and the educator expenses: two amounts that depend on another item
 
 - **Educator expenses:** without § 135 nothing is "excludable under section 135", so § 62(d)(2) lowers no educator expenses. The module takes back what Form 8815 took off Schedule 1 line 11, as the engine does. A joint return with two educators, $300 each, and $1,000 of excluded bond interest: income $138,400 and an allowance of $5,800. With line 11 as filed it would be $139,000 and $5,500.
-- **IRA distributions:** line 4b stays as filed. [Pub. 590-B](https://www.irs.gov/publications/p590b), Worksheet 1-1, counts each contribution of the year as basis, but only to find the income of § 219(g)(3)(A), before the deduction is known. § 469(i)(3)(E)(iii) puts back an amount that is known, "the amounts allowable as a deduction", and basis is what the return designates (§ 408(o)(2)(C)). The Form 8582 [instructions](https://www.irs.gov/instructions/i8582), line 6, take "all the amounts used to figure adjusted gross income" and leave out only the deductible contributions. Example: $10,000 paid out of an IRA with $4,000 of basis and $20,000 left, and $7,000 contributed and deducted. Line 4b is $8,667 and the income $126,667, in the module and in the engine. By the worksheet they would be $6,333 and $124,333.
+- **IRA distributions, `469-I3E-IRA-DISTRIBUTIONS`:** line 4b stays as filed. [Pub. 590-B](https://www.irs.gov/publications/p590b), Worksheet 1-1, counts each contribution of the year as basis, but only to find the income of § 219(g)(3)(A), before the deduction is known. § 469(i)(3)(E)(iii) puts back an amount that is known, "the amounts allowable as a deduction", and basis is what the return designates (§ 408(o)(2)(C)). The Form 8582 [instructions](https://www.irs.gov/instructions/i8582), line 6, take "all the amounts used to figure adjusted gross income" and leave out only the deductible contributions. Example: $10,000 paid out of an IRA with $4,000 of basis and $20,000 left, and $7,000 contributed and deducted. Line 4b is $8,667 and the income $126,667, in the module and in the engine. By the worksheet they would be $6,333 and $124,333.
 
 ### `469-I1-ATTRIBUTABLE`: the rentals' part of the loss
 

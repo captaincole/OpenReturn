@@ -66,6 +66,7 @@ import {
   NOTHING,
   readerOf,
   readFacts,
+  refiguredDistributions,
   STATUSES,
   TAXED_BENEFITS,
   TOTAL_INCOME,
@@ -281,6 +282,7 @@ interface Checked {
 }
 /* A return with what the engine gave for it. */
 interface Swept extends Checked {
+  scenario: Scenario;
   result: Evaluated;
   reader: Reader;
 }
@@ -291,13 +293,13 @@ const passing = new Map<string, Checked>();
  *   - a blank total income;
  *   - the plan of the spouse of a separate filer;
  *   - with Form 2555, the part of the pay that § 911 excludes, and the denied deductions;
- *   - line 4b without the IRA deduction (Pub. 590-B, Worksheet 1-1): anything from 0 to line 4a.
+ *   - line 4b without the IRA deduction (Pub. 590-B, Worksheet 1-1), when the facts do not settle it: anything from 0
+ *     to line 4a.
  */
 function unknownInputs(
   facts: ReturnFacts,
   lines: Lines,
-  result: Evaluated,
-  reader: Reader,
+  { scenario, result, reader }: Omit<Swept, keyof Checked>,
 ): string[] {
   const ira = lines["20"] !== undefined;
   const deducts = ira && contributes(facts, () => true);
@@ -306,6 +308,7 @@ function unknownInputs(
   const noIncome = reader.amount(TOTAL_INCOME) === undefined;
   const form2555 = result.filingInfo.mustFile?.["form-2555"]?.value === true;
   const paidOut = reader.orZero("form-1040.line.4a");
+  const isRefigured = refiguredDistributions(scenario.facts) !== undefined;
   const changesLine20 = (one: Partial<ReturnFacts>, other: Partial<ReturnFacts>): boolean =>
     amountsOf({ ...facts, ...one })["20"] !== amountsOf({ ...facts, ...other })["20"];
   const problems: Array<[isUnknown: boolean, problem: string]> = [
@@ -319,6 +322,7 @@ function unknownInputs(
     [
       ira &&
         paidOut > 0 &&
+        !isRefigured &&
         changesLine20(
           { iraDistributionsWithoutTheDeduction: 0 },
           { iraDistributionsWithoutTheDeduction: paidOut },
@@ -445,7 +449,7 @@ async function sweepScenario(scenario: Scenario, made = false): Promise<Swept | 
   const { name } = scenario;
   if (!M.__default.ValidFacts(factsOf(facts)))
     tracker.recordFail(`${name}: the facts are not valid`);
-  for (const problem of unknownInputs(facts, lines, result, reader))
+  for (const problem of unknownInputs(facts, lines, { scenario, result, reader }))
     tracker.recordFail(`${name}: ${problem}`);
   sweepBenefits(name, facts, reader);
   const found = check(facts, lines);
@@ -457,7 +461,7 @@ async function sweepScenario(scenario: Scenario, made = false): Promise<Swept | 
     passing.set(name, { facts, lines });
   }
   if (!made) countReturn(name, facts, lines, reader);
-  return { facts, lines, result, reader };
+  return { facts, lines, scenario, result, reader };
 }
 
 function countReturn(name: string, facts: ReturnFacts, lines: Lines, reader: Reader): void {
@@ -808,7 +812,7 @@ async function runMadeReturns(scenarios: Scenario[]): Promise<void> {
       tracker.recordFail(`${each.name}: not figured`);
       continue;
     }
-    const { facts, lines, result, reader } = checked;
+    const { facts, lines } = checked;
     const gaps = LINES.filter((line) => lines[line] === undefined);
     if (gaps.join() !== (MADE_GAPS[each.name] ?? []).join())
       tracker.recordFail(`${each.name}: gaps on lines ${gaps.join() || "none"}`);
@@ -816,7 +820,7 @@ async function runMadeReturns(scenarios: Scenario[]): Promise<void> {
     if (NEEDS_THE_GAP.includes(each.name))
       for (const line of gaps)
         tracker.recordNeg(
-          unknownInputs(facts, { ...lines, [line]: 0 }, result, reader).length > 0,
+          unknownInputs(facts, { ...lines, [line]: 0 }, checked).length > 0,
           `${each.name}: line ${line} with an amount and an unknown input`,
         );
     const law = amountsOf(facts);
@@ -1169,7 +1173,23 @@ const BY_HAND: Array<[name: string, facts: ReturnFacts, line: LineName, law: num
       ),
     }),
     "20",
-    6_468,
+    7_000,
+  ],
+  /* § 401(c)(2)(A)(iv): $7,500 of $50,000 counts, with $530 of the $3,532. All of line 15 would leave $3,968. */
+  [
+    "a profit mostly excluded under section 911",
+    facts({
+      foreignEarnedIncome: { excluded: 42_500, denied: 0 },
+      taxpayer: person(
+        saver(0, 7_000, {
+          businessProfit: 50_000,
+          businessProfitExcluded: 42_500,
+          selfEmploymentTaxDeduction: 3_532,
+        }),
+      ),
+    }),
+    "20",
+    6_970,
   ],
   /* 219G4-HEAD-OF-HOUSEHOLD: $79,000 to $89,000. By the words the range is over at $10,000. */
   [
@@ -1423,6 +1443,8 @@ function invalidFactTests(): void {
     check(facts({ taxpayer: tooMuch }), zero),
     "facts",
   );
+  const profit = person({ businessProfit: 1_000, businessProfitExcluded: 1_001 });
+  expectClause("more profit excluded than made", check(facts({ taxpayer: profit }), zero), "facts");
   const denied = facts({ samoaIncome: { excluded: 1_000, denied: 1_001 } });
   expectClause("more denied than excluded", check(denied, zero), "facts");
   const earnings = facts({ studentLoanInterest: 100, interestPaidFromTuitionProgram: 101 });

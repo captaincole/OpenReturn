@@ -49,6 +49,7 @@ import {
   NOBODY,
   readerOf,
   readFacts,
+  refiguredDistributions,
   STATUSES,
   type Person,
   type ReturnFacts,
@@ -107,7 +108,7 @@ const FACT_FIELDS = [
   ...["distributions", "claims", "medicalDeduction", "firstHomeTreatedBefore"],
   ...["domesticAbuseTreatedBefore", "filingStatus", "livedApartAllYear", "attained50"],
   ...["compensation", "spouseCompensation", "spouseIraContributions", "planDeduction"],
-  ...["adjustments", "conversionIncome"],
+  ...["adjustments", "conversionIncome", "conversionIncomeFiled"],
   ...["traditionalContributions", "traditionalPrior", "traditionalDistributionsInIncome"],
   ...["traditionalPriorReturned", "traditionalValue", "rothContributions", "rothPrior"],
   ...["rothDistributions", "rothEntireBalanceWithdrawn", "rothValue", "coverdellContributions"],
@@ -639,10 +640,11 @@ const rothOf = (scenario: Scenario, owner: Owner): number =>
   0;
 
 /*
- * § 408A(d)(3): the income of the conversions and of the plan rollovers to a Roth IRA. The engine reports a gap on a
- * conversion with basis, so a converted amount is all income here.
+ * § 408A(d)(3): the income of the conversions and of the plan rollovers to a Roth IRA. As filed: the engine reports a
+ * gap on a conversion with basis, so a converted amount is all income there. Without the IRA deduction, a contribution
+ * of the year is basis (Pub. 590-B, Worksheet 1-1), and less of a conversion is income.
  */
-function conversionIncome(scenario: Scenario): number {
+function conversionIncome(scenario: Scenario): { filed: number; withoutTheDeduction: number } {
   const converted = ownersOf(scenario).map(
     (owner) => facts.readTraditionalIraFact(factMap(scenario), owner)?.convertedToRoth,
   );
@@ -650,7 +652,11 @@ function conversionIncome(scenario: Scenario): number {
     .flatMap((fact) => facts.parseRetirementDistributionFact(fact) ?? [])
     .filter((row) => !isIra(row) && hasDistributionCode(row.distribution, ["G"]))
     .map(inIncome);
-  return total(converted) + total(planToRoth);
+  const refigured = refiguredDistributions(scenario.facts)?.converted ?? total(converted);
+  return {
+    filed: total(converted) + total(planToRoth),
+    withoutTheDeduction: refigured + total(planToRoth),
+  };
 }
 
 function iraFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInput {
@@ -664,6 +670,7 @@ function iraFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInp
   if (rothOf(scenario, owner) > 0 && files(result, "form-2555"))
     throw new LeftOut("Roth IRA contributions with Form 2555: § 911 amounts are not read here");
   const adjustments = adjustmentsOf(scenario, result);
+  const conversions = conversionIncome(scenario);
   return {
     filingStatus: dafny.TaxCore.FilingStatus[`create_${STATUS_NAMES[statusOf(scenario)]}`](),
     livedApartAllYear: factValue(scenario, facts.SPOUSE_KEYS.livedApartAllYear) === true,
@@ -677,7 +684,8 @@ function iraFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInp
       : 0,
     planDeduction: planDeductionOf(adjustments, owner),
     adjustments,
-    conversionIncome: conversionIncome(scenario),
+    conversionIncome: conversions.withoutTheDeduction,
+    conversionIncomeFiled: conversions.filed,
     traditionalContributions: traditionalOf(scenario, owner),
     traditionalPrior: accounts.traditionalIraPriorExcess ?? 0,
     traditionalDistributionsInIncome: Math.max(0, total(ira.map(inIncome)) - returned),
@@ -777,8 +785,8 @@ function otherAccounts(scenario: Scenario, owner: Owner, accounts: Accounts): Fa
 }
 
 /*
- * Line 4b without the IRA deduction (Pub. 590-B, Worksheet 1-1) is not known. It is from 0 to line 4a. A return whose
- * Roth IRA lines depend on it cannot be checked.
+ * When the facts do not settle line 4b without the IRA deduction (Pub. 590-B, Worksheet 1-1), it is from 0 to line 4a. A
+ * return whose Roth IRA lines depend on it cannot be checked.
  */
 function requireKnownDistributions(input: FactsInput, result: Evaluated): void {
   const adjustments = input.adjustments as ReturnFacts;
@@ -801,7 +809,8 @@ function requireKnownDistributions(input: FactsInput, result: Evaluated): void {
 
 function factsInput(scenario: Scenario, result: Evaluated, owner: Owner): FactsInput {
   const input = readInput(scenario, result, owner);
-  requireKnownDistributions(input, result);
+  if (refiguredDistributions(scenario.facts) === undefined)
+    requireKnownDistributions(input, result);
   return input;
 }
 
@@ -846,6 +855,7 @@ const COMMON_FIELDS = [
   ...[
     "adjustments",
     "conversionIncome",
+    "conversionIncomeFiled",
     "coverdellContributorsMaximum",
     "hsaLimit",
     "archerMonthlyLimit",
@@ -1287,6 +1297,7 @@ const EXAMPLES: ReadonlyArray<[name: string, input: FactsInput, tax: number]> = 
         benefitsInTotalIncome: 8_500,
       },
       conversionIncome: 50_000,
+      conversionIncomeFiled: 50_000,
       rothContributions: 2_000,
       rothValue: 60_000,
     },
@@ -1579,7 +1590,16 @@ const ENGINE_ERRORS: readonly KnownDifference[] = [
 ];
 
 /* Made returns on which both sides must agree: the lines of Form 5329 and Schedule 2 line 8. */
-const AGREE: ReadonlyArray<{ what: string; tax: number; facts: KnownDifference["facts"] }> = [
+type MadeReturn = Omit<KnownDifference, "why"> & { tax: number };
+
+const AGREE: readonly MadeReturn[] = [
+  {
+    what: "$1,000 to a § 501(c)(18) plan and $7,000 to a Roth IRA (408AC2-PLAN-CONTRIBUTIONS)",
+    tax: 0,
+    wages: 40_000,
+    codeH: 1_000,
+    facts: [accountFact({ rothIraContributions: 7_000, rothIraYearEndValue: 9_000 })],
+  },
   {
     what: "a first home: $6,000 from a Roth IRA and $10,000 from an IRA, so $4,000 is left for the IRA",
     tax: 600,
@@ -1591,13 +1611,71 @@ const AGREE: ReadonlyArray<{ what: string; tax: number; facts: KnownDifference["
   },
 ];
 
+/*
+ * Made returns that the engine does not figure. The facts settle the law's tax, by hand in `tax`, and Form 1040 lines 4b
+ * and 9, which are blank behind the gap. The run requires the engine's gap, and the module's tax.
+ */
+interface GapReturn extends MadeReturn {
+  line4b: number;
+  line9: number;
+}
+
+const ENGINE_REPORTS_A_GAP: readonly GapReturn[] = [
+  {
+    /*
+     * The contribution is basis without its deduction: $47,000 of the conversion is income, and all of it comes out. The
+     * limit at $158,000 is $3,270, and $730 is excess.
+     */
+    what: "$158,000 of wages, a whole IRA of $50,000 converted, $3,000 contributed and deducted, and $4,000 to a Roth IRA",
+    tax: 44,
+    line4b: 50_000,
+    line9: 208_000,
+    wages: 158_000,
+    facts: [
+      form1099R("conversion", 50_000, true, { box7: "2" }),
+      [
+        "retirement",
+        "retirement.traditional_ira.taxpayer",
+        { contributions: 3_000, convertedToRoth: 50_000, basisPriorYears: 0, yearEndValue: 0 },
+      ],
+      accountFact({ rothIraContributions: 4_000, rothIraYearEndValue: 60_000 }),
+    ],
+  },
+];
+
+async function runGaps(): Promise<void> {
+  const base = (await loadScenarios()).find(({ name }) => name === LIMITED_RETURN);
+  if (base === undefined) throw new Error(`no scenario ${LIMITED_RETURN}`);
+  console.log("NOT FIGURED by the engine, and checked by hand:");
+  for (const one of ENGINE_REPORTS_A_GAP) {
+    const variant = variantOf(base, one);
+    const result = await wholeReturn(variant);
+    const read = line8Of(result);
+    const asRead = factsInput(variant, result, "taxpayer");
+    const input = {
+      ...asRead,
+      adjustments: {
+        ...(asRead.adjustments as ReturnFacts),
+        totalIncome: one.line9,
+        iraDistributionsInTotalIncome: one.line4b,
+      },
+    };
+    const people = listOf([factsOf(input)]);
+    const tax: number = law.__default.Clause__5329__Schedule2Line8(people, PLACES).toNumber();
+    const why = "why" in read ? read.why : "no gap";
+    console.log(`  - ${one.what}: module $${tax}. ${why}`);
+    tracker.recordNeg(tax === one.tax, `${one.what}: module $${tax}, by hand $${one.tax}`);
+    if (!("why" in read)) tracker.recordFail(`${one.what}: the engine reports no gap`);
+  }
+}
+
 const ENGINE_FOLLOWS_THE_FORM: readonly KnownDifference[] = [
   {
-    what: "$150,500 of wages, $1,000 of it to a § 501(c)(18) plan, and $6,000 to a Roth IRA",
-    why: "408AC3-WORKSHEET-2-1: the income is without the deductions of § 219, so $150,500, and the $6,000 that the plan leaves goes down to $5,810. Worksheet 2-1 leaves the plan deduction in, so $149,500",
+    what: "$150,500 of wages, $1,000 of it to a § 501(c)(18) plan, and $7,000 to a Roth IRA",
+    why: "408AC3-WORKSHEET-2-1: the income is without the deductions of § 219, so $150,500, and the limit of $7,000 goes down to $6,770. Worksheet 2-1 leaves the plan deduction in, so $149,500",
     wages: 150_500,
     codeH: 1_000,
-    facts: [accountFact({ rothIraContributions: 6_000, rothIraYearEndValue: 9_000 })],
+    facts: [accountFact({ rothIraContributions: 7_000, rothIraYearEndValue: 9_000 })],
   },
   {
     what: "$1,000 to a § 501(c)(18) plan and $7,000 to an IRA",
@@ -1767,6 +1845,7 @@ negativeTests();
 floorIsNotOverTheMaximum();
 invalidFacts();
 await runAgreements();
+await runGaps();
 
 console.log(
   `Returns checked: ${counts.returns} (${counts.people} people). ${counts.withFacts} hold a fact that this module uses; ` +

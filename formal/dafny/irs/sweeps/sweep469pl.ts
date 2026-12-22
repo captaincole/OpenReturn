@@ -67,6 +67,7 @@ import {
   adjustmentDatatypes,
   readFacts as readAdjustmentFacts,
   readerOf,
+  refiguredDistributions,
 } from "./adjustmentFacts.js";
 
 const { allocateAllLosses, lossAllocation } =
@@ -143,6 +144,8 @@ interface PassiveFacts {
   socialSecurity: number;
   bondInterest: number;
   educatorLost: number;
+  /* Line 4b with each contribution as basis, less line 4b. */
+  iraRefigured: number;
   adoption: number;
   retirement: number;
   studentLoan: number;
@@ -224,6 +227,7 @@ const factsOf = (facts: PassiveFacts) =>
     int(facts.bondInterest),
     int(facts.educatorLost),
     int(facts.adoption),
+    int(facts.iraRefigured),
     int(facts.retirement),
     int(facts.studentLoan),
     int(0),
@@ -557,6 +561,9 @@ function readFacts(scenario: Scenario, result: Evaluated, activities: Activity[]
       : 0,
     educatorLost: educatorExpensesLost(scenario, result),
     adoption: has("form-8839") ? line(result, "form-8839.1.line.30_total_excluded_benefits") : 0,
+    iraRefigured:
+      (refiguredDistributions(scenario.facts)?.inIncome ?? line(result, "form-1040.line.4b")) -
+      line(result, "form-1040.line.4b"),
     retirement: line(result, "schedule-1.1.line.20") + line(result, "schedule-1.1.line.24f"),
     studentLoan: line(result, "schedule-1.1.line.21"),
     halfSeTax: line(result, "schedule-1.1.line.15"),
@@ -960,6 +967,7 @@ const EMPTY: PassiveFacts = {
   socialSecurity: 0,
   bondInterest: 0,
   educatorLost: 0,
+  iraRefigured: 0,
   adoption: 0,
   retirement: 0,
   studentLoan: 0,

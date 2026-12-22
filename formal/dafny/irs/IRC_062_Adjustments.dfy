@@ -351,7 +351,7 @@ module IRC_062_Adjustments {
   )
 
   predicate ValidCompensation(c: Compensation) {
-    && c.wages >= 0 && 0 <= c.statutoryEmployeeExpenses <= c.wages && c.businessProfitExcluded >= 0 && c.deferredPay >= 0 && c.wagesExcludedFromIncome >= 0 && c.combatPay >= 0
+    && c.wages >= 0 && 0 <= c.statutoryEmployeeExpenses <= c.wages && 0 <= c.businessProfitExcluded <= Pos(c.businessProfit) && c.deferredPay >= 0 && c.wagesExcludedFromIncome >= 0 && c.combatPay >= 0
     && c.graduateStudyPay >= 0 && c.alimonyUnderOldAgreement >= 0
     && c.selfEmploymentTaxDeduction >= 0 && c.ownPlanDeduction >= 0
   }
@@ -450,11 +450,20 @@ module IRC_062_Adjustments {
 
   // § 219(f)(1) with § 401(c)(2)(A)(iv) to (vi): the earnings of an own business that are in gross income, less
   // the plan deduction and the deduction for self-employment tax. A loss does not lower the wages (Pub. 590-A).
+  // With earnings that § 911 excludes, the deductions that belong to them go too: (iv) leaves out "the deductions
+  // properly allocable to" them, and § 911(d)(6) does not allow them (Form 2555 line 44). 26 CFR § 1.911-6(a) shares
+  // them pro rata. Lines 15 and 16 of the return show them in full.
+  function Clause_401_c_2_A_iv_DeductionsThatCount(c: Compensation): Dollars {
+    var deductions := c.selfEmploymentTaxDeduction + c.ownPlanDeduction;
+    if c.businessProfitExcluded <= 0 || c.businessProfit <= 0 then deductions
+    else RoundRatio(deductions * (c.businessProfit - c.businessProfitExcluded), c.businessProfit)
+  }
+
   function Clause_219_f_1_BusinessEarnings(c: Compensation): Dollars {
     var earnings := match ACTIVE_BUSINESS_EARNINGS_RULE.chosen
       case ProfitLessTheDeductions => c.businessProfit
       case ScheduleSEEarningsLessTheDeductions => c.scheduleSEEarnings;
-    Pos(earnings - c.businessProfitExcluded - c.selfEmploymentTaxDeduction - c.ownPlanDeduction)
+    Pos(earnings - c.businessProfitExcluded - Clause_401_c_2_A_iv_DeductionsThatCount(c))
   }
 
   // § 219(b)(1)(B): "the compensation includible in the individual's gross income"; (f)(1): not "any amount
@@ -776,6 +785,7 @@ module IRC_062_Adjustments {
       ClauseCitation("Clause_62_219_221_YearOfTheseAmounts", [IrsSourceIds.USC_s62__d_3, IrsSourceIds.USC_s219__b_5_C, IrsSourceIds.USC_s219__b_cont, IrsSourceIds.USC_s219__g_8, IrsSourceIds.USC_s221__f]),
       ClauseCitation("Clause_62_a_2_D_OneEducator", [IrsSourceIds.USC_s62__a_2_D, IrsSourceIds.USC_s62__d_3, IrsSourceIds.CORPUS_irs_1040_inst_2025__adjustments_to__b01]),
       ClauseCitation("Clause_62_d_2_EducatorDeduction", [IrsSourceIds.USC_s62__d_2, IrsSourceIds.CORPUS_irs_1040_inst_2025__adjustments_to__b02]),
+      ClauseCitation("Clause_401_c_2_A_iv_DeductionsThatCount", [IrsSourceIds.USC_s401__c_2_A_iv, IrsSourceIds.USC_s911__d_6, IrsSourceIds.CFR_s1_911_6__a_p3, IrsSourceIds.CORPUS_irs_2555_inst_2025__line_44__b01]),
       ClauseCitation("Clause_219_f_1_BusinessEarnings", [IrsSourceIds.USC_s219__f_1, IrsSourceIds.USC_s401__c_2_A_iv, IrsSourceIds.USC_s401__c_2_A_v, IrsSourceIds.USC_s401__c_2_A_vi, IrsSourceIds.CORPUS_irs_pub_590a_2025__what_is_compensation__b03, IrsSourceIds.CORPUS_irs_pub_560_2025__definitions_you_need_to__b09]),
       ClauseCitation("Clause_219_f_1_Compensation", [IrsSourceIds.USC_s219__f_1, IrsSourceIds.USC_s219__f_5, IrsSourceIds.USC_s219__f_7, IrsSourceIds.CFR_s1_408a_3__qa4, IrsSourceIds.CORPUS_irs_pub_590a_2025__what_is_compensation__b01, IrsSourceIds.CORPUS_irs_pub_590a_2025__what_isn_t_compensation__b01, IrsSourceIds.CORPUS_irs_1040_inst_2025__use_the_ira_deduction_worksheet_to__b02]),
       ClauseCitation("Clause_219_b_3_PlanDeduction", [IrsSourceIds.USC_s219__b_3, IrsSourceIds.USC_s219__e, IrsSourceIds.CORPUS_irs_pub_525_2025__elective_deferrals__b05, IrsSourceIds.CORPUS_irs_pub_525_2025__elective_deferrals__b09, IrsSourceIds.CORPUS_irs_1040_inst_2025__line_24f__b01]),

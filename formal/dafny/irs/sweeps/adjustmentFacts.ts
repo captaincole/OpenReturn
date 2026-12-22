@@ -13,6 +13,7 @@ import { assertCatalogFieldId } from "../../scripts/sweepHelpers.js";
 import { puertoRicoIncome, samoaIncome } from "./excludedIncome.js";
 
 const {
+  isRetirementDistributionFactKey,
   isW2FactKey,
   readSaversCreditFact,
   readTaxFavoredAccountsFact,
@@ -328,6 +329,41 @@ export function personFrom(
 
 export const NOTHING: Exclusion = { excluded: 0, denied: 0 };
 
+/* Form 1099-R box 7 of an ordinary distribution from a traditional IRA. */
+const ORDINARY_CODES = /^[127]$/;
+
+interface RefiguredDistributions {
+  /* Form 1040 line 4b with each contribution of the year as basis, and the part of it that was converted. */
+  inIncome: number;
+  converted: number;
+}
+
+/*
+ * Pub. 590-B, Worksheet 1-1. Undefined when the facts do not settle it: two persons with IRAs, a payment with another
+ * code, a rollover or a repayment, or no value at the end of the year.
+ */
+export function refiguredDistributions(rows: FactRow[]): RefiguredDistributions | undefined {
+  const byKey = new Map(rows.map((row) => [row.key, row.value]));
+  const paid = rows
+    .filter((row) => isRetirementDistributionFactKey(row.key))
+    .map((row) => row.value as { box1: number; box7: string; box7IraSepSimple: boolean })
+    .filter((row) => row.box7IraSepSimple);
+  const holders = (["taxpayer", "spouse"] as const).flatMap(
+    (owner) => readTraditionalIraFact(byKey, owner) ?? [],
+  );
+  const [holder] = holders;
+  if (holders.length !== 1 || holder.yearEndValue === undefined) return undefined;
+  const unusual = [holder.rolledOver, holder.repaymentsIn2025, holder.earlierWorksheetBasis];
+  if (total(unusual.map((amount) => amount ?? 0)) > 0) return undefined;
+  if (!paid.every((row) => ORDINARY_CODES.test(row.box7))) return undefined;
+  const all = total(paid.map((row) => row.box1));
+  const converted = holder.convertedToRoth ?? 0;
+  if (all === 0 || converted > all) return undefined;
+  const basis = (holder.basisPriorYears ?? 0) + (holder.contributions ?? 0);
+  const share = Math.max(0, 1 - basis / (holder.yearEndValue + all));
+  return { inIncome: Math.round(all * share), converted: Math.round(converted * share) };
+}
+
 export function readFacts(scenario: Scenario, result: Evaluated, reader: Reader): ReturnFacts {
   const rows = scenario.facts;
   const byKey = new Map(rows.map((row) => [row.key, row.value]));
@@ -350,7 +386,8 @@ export function readFacts(scenario: Scenario, result: Evaluated, reader: Reader)
     benefitsInTotalIncome: orZero(TAXED_BENEFITS),
     taxExemptInterest: orZero("form-1040.line.2a"),
     iraDistributionsInTotalIncome: orZero("form-1040.line.4b"),
-    iraDistributionsWithoutTheDeduction: orZero("form-1040.line.4b"),
+    iraDistributionsWithoutTheDeduction:
+      refiguredDistributions(rows)?.inIncome ?? orZero("form-1040.line.4b"),
     savingsBondInterestExcluded: orZero("form-8815.0.line.14_excludable_bond_interest"),
     adoptionBenefitsExcluded: orZero("form-8839.1.line.30_total_excluded_benefits"),
     foreignEarnedIncome: { excluded: Math.abs(orZero("schedule-1.0.line.8d")), denied: 0 },
