@@ -60,9 +60,9 @@ module IRC_025A_Education {
   const AGE_152c3Ai := StatuteNumber(19, "has not attained the age of 19", IrsSourceIds.USC_s152__c_3)
   const AGE_152c3Aii := StatuteNumber(24, "is a student who has not attained the age of 24", IrsSourceIds.USC_s152__c_3)
 
-  // Pub. L. 119-21 § 70606(c): "shall apply to taxable years beginning after December 31, 2025".
-  // The 2025 instructions still print the rule of before.
-  const LAST_YEAR_BEFORE_ACT := StatuteNumber(2025, "2025 Instructions for Form 8863", IrsSourceIds.CORPUS_irs_8863_inst_2025__preamble__b01)
+  // Pub. L. 119-21 § 70606(c): "shall apply to taxable years beginning after December 31, 2025". The
+  // library does not hold that sentence. Pub. 970 states the first year of the new rule.
+  const FIRST_YEAR_OF_ACT := StatuteNumber(2026, "Identification requirement. Beginning in 2026", IrsSourceIds.CORPUS_irs_pub_970_2025__what_s_new_for_tax_year_2026__b01)
 
   // Lines 6 and 17 say "rounded to at least three places", in words, and print a full share as
   // 1.000: these digits after the point.
@@ -164,6 +164,16 @@ module IRC_025A_Education {
     reason := "Section 1(g)(2) asks what age the child has attained before the close of the year, and does not say on which day a person attains an age. The instructions for Form 8615, which apply section 1(g), count a birthday on January 1 as the day before. 26 CFR 1.151-1(c)(2) states that rule, but for the age of 65 only. Against it: section 1(g)(2)(A)(ii)(I) borrows the ages of section 152(c)(3), and Rev. Rul. 2003-72 counts the birthday itself for the same age tests, which were in section 151 then. The ruling does not name section 1, and the instructions are newer. Open for a tax professional."
   )
 
+  datatype StatementReading = OneStatementIsEnough | StatementFromEachSchool
+  const ACTIVE_STATEMENT_RULE: RuleChoice<StatementReading> := RuleChoice(
+    id := "25A-G8-STATEMENT-EACH-SCHOOL",
+    chosen := OneStatementIsEnough,
+    rejected := StatementFromEachSchool,
+    chosenSource := IrsSourceIds.USC_s25a__g_8,
+    rejectedSource := IrsSourceIds.CORPUS_irs_8863_face_2025__face_part_iii__b01,
+    reason := "A student paid two schools, and only one sent a Form 1098-T. Subsection (g)(8) asks that the taxpayer receive a statement, and not one for each payment. The paragraph for the employer number, (g)(1)(B), says any institution to which the taxpayer paid; (g)(8) has no such words. The instructions let the filer count expenses that are not reported on Form 1098-T, with proof of payment. The other reading: a statement holds the payments of one school (section 6050S(b)(2)), and line 22(2) asks about each school. So the expenses of a school with no statement and no excuse would not count. OPEN: for a tax professional. No final regulation, ruling or case found decides it."
+  )
+
   datatype CreditAmounts = StatuteAmounts | RegulationAmounts
   const ACTIVE_AMOUNTS_RULE: RuleChoice<CreditAmounts> := RuleChoice(
     id := "25A-B1-REGULATION-OUTDATED",
@@ -199,6 +209,8 @@ module IRC_025A_Education {
         "A filer aged 18 to 23 whose earned income is exactly half of the support"),
       RecordOf(ACTIVE_AGE_RULE, "choice", "OnTheDayBeforeTheBirthday", "OnTheBirthday",
         "A filer born on January 1 who turns 18, 19 or 24 the day after the year ends"),
+      RecordOf(ACTIVE_STATEMENT_RULE, "choice", "OneStatementIsEnough", "StatementFromEachSchool",
+        "A student who paid two schools, one of which sent no Form 1098-T and has no excuse"),
       RecordOf(ACTIVE_AMOUNTS_RULE, "partial_conflict", "StatuteAmounts", "RegulationAmounts",
         "Every American opportunity credit")
     ]
@@ -214,6 +226,7 @@ module IRC_025A_Education {
 
   datatype Institution = Institution(
     statementReceived: bool,       // Form 1098-T, line 22(2)
+    statementExcused: bool,        // the school need not furnish one, or was asked for it
     employerNumberOnReturn: bool   // line 22(4)
   )
 
@@ -223,6 +236,7 @@ module IRC_025A_Education {
 
   // One academic period that began in 2025, or in the first 3 months of 2026 when paid in 2025.
   datatype AcademicPeriod = AcademicPeriod(
+    school: nat,                    // the place of its school in `institutions`
     tuitionAndFees: Cents,          // required for enrollment or attendance; the engine states every fee that counts in it
     nonacademicFees: seq<RequiredFee>,
     courseMaterials: Cents,         // needed for the course, and not paid to the school as a condition of enrollment
@@ -239,7 +253,6 @@ module IRC_025A_Education {
     who: StudentIs,
     number: IdNumber,
     institutions: seq<Institution>,
-    statementExcused: bool,          // the school need not furnish a Form 1098-T, or was asked for it
     creditInFourPriorYears: bool,    // line 23
     halfTimeInDegreeProgram: bool,   // line 24
     completedFirstFourYears: bool,   // line 25
@@ -302,6 +315,25 @@ module IRC_025A_Education {
     form8862Attached: bool
   )
 
+  predicate ValidPeriod(s: Student, p: AcademicPeriod) {
+    && p.school < |s.institutions|
+    && p.tuitionAndFees >= 0 && p.courseMaterials >= 0
+    && p.taxFreeAssistance >= 0 && p.assistanceBeforeFiling >= 0 && p.refunds >= 0
+    && forall i :: 0 <= i < |p.nonacademicFees| ==> p.nonacademicFees[i].amount >= 0
+  }
+
+  // One number for each filer, and a school for each student. Without them "every filer has a number" and
+  // "every school is named" would be true of nobody.
+  predicate ValidFacts(f: Facts) {
+    && |f.filerNumbers| == (if f.filingStatus == MFJ then 1 + 1 else 1)
+    && f.excludedForeignIncome >= 0 && f.foreignHousingDeduction >= 0
+    && f.excludedSamoaIncome >= 0 && f.excludedPuertoRicoIncome >= 0
+    && f.taxBeforeCredits >= 0 && f.creditsTakenFirst >= 0
+    && forall i :: 0 <= i < |f.students| ==>
+        && |f.students[i].institutions| > 0
+        && forall j :: 0 <= j < |f.students[i].periods| ==> ValidPeriod(f.students[i], f.students[i].periods[j])
+  }
+
   // ---------------------------------------------------------------------------
   // Who can take a credit
   // ---------------------------------------------------------------------------
@@ -326,7 +358,7 @@ module IRC_025A_Education {
   // Pub. L. 119-21 § 70606(c): from which year the return needs a social security number.
   predicate Clause_70606_c_SocialSecurityNumberNeeded(taxYear: int) {
     match ACTIVE_NUMBER_RULE.chosen
-    case TaxpayerNumberThrough2025 => taxYear > LAST_YEAR_BEFORE_ACT.value
+    case TaxpayerNumberThrough2025 => taxYear >= FIRST_YEAR_OF_ACT.value
     case SocialSecurityNumberAlways => true
   }
 
@@ -381,8 +413,23 @@ module IRC_025A_Education {
 
   // § 25A(g)(8): no credit "unless the taxpayer receives a statement", "except as otherwise provided by
   // the Secretary". The instructions excuse a filer whose school need not furnish it, or was asked.
+  predicate StatementOrExcuse(i: Institution) {
+    i.statementReceived || i.statementExcused
+  }
+
   predicate Clause_25A_g_8_StatementReceived(s: Student) {
-    s.statementExcused || exists i :: i in s.institutions && i.statementReceived
+    exists i :: i in s.institutions && StatementOrExcuse(i)
+  }
+
+  // Which expenses the statement opens: all of the student's, or those of its own school.
+  predicate Clause_25A_g_8_PeriodCounts(s: Student, p: AcademicPeriod) {
+    PeriodCountsByReading(s, p, ACTIVE_STATEMENT_RULE.chosen)
+  }
+
+  predicate PeriodCountsByReading(s: Student, p: AcademicPeriod, reading: StatementReading) {
+    match reading
+    case OneStatementIsEnough => Clause_25A_g_8_StatementReceived(s)
+    case StatementFromEachSchool => p.school < |s.institutions| && StatementOrExcuse(s.institutions[p.school])
   }
 
   // § 25A(g)(1)(B): the employer identification number of any institution that was paid.
@@ -466,13 +513,15 @@ module IRC_025A_Education {
     Pos(Clause_25A_f_1_D_ExpensesPaid(p, credit) - p.taxFreeAssistance - p.assistanceBeforeFiling - p.refunds)
   }
 
-  // A conviction takes the period out of the American opportunity credit only.
+  // A period of a school with no Form 1098-T can be out of both credits. A conviction takes the period out of
+  // the American opportunity credit only.
   function ExpensesOfPeriods(s: Student, periods: seq<AcademicPeriod>, credit: Credit): Cents
     ensures ExpensesOfPeriods(s, periods, credit) >= 0
   {
     if |periods| == 0 then 0
     else
-      var counts := credit.Lifetime? || Clause_25A_b_2_D_PeriodCounts(s, periods[0]);
+      var counts := Clause_25A_g_8_PeriodCounts(s, periods[0])
+        && (credit.Lifetime? || Clause_25A_b_2_D_PeriodCounts(s, periods[0]));
       (if counts then Clause_25A_g_2_AdjustedExpenses(periods[0], credit) else 0) + ExpensesOfPeriods(s, periods[1..], credit)
   }
 
@@ -857,7 +906,7 @@ module IRC_025A_Education {
   }
 
   predicate ReturnObeys_IRC_025A(f: Facts, r: ReturnSnapshot) {
-    FormObeys(f, r) && Clause_25A_b_4_B_Form8862(f, r)
+    ValidFacts(f) && FormObeys(f, r) && Clause_25A_b_4_B_Form8862(f, r)
   }
 
   function CheckForm(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
@@ -880,7 +929,9 @@ module IRC_025A_Education {
   function Check_IRC_025A(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
     ensures |Check_IRC_025A(f, r)| == 0 <==> ReturnObeys_IRC_025A(f, r)
   {
-    CheckForm(f, r)
+    (if ValidFacts(f) then [] else
+        [ClauseViolation("IRC_025A", "facts", "The facts are out of range, or a filer's number or a student's school is missing", 1, 0)])
+    + CheckForm(f, r)
     + (if Clause_25A_b_4_B_Form8862(f, r) then [] else
         [ClauseViolation("IRC_025A", "25A(b)(4)(B)", "The credit was denied before: Form 8862 is needed", 1, 0)])
   }
@@ -894,7 +945,7 @@ module IRC_025A_Education {
       ClauseCitation("Clause_25A_g_6_JointReturnIfMarried", [IrsSourceIds.USC_s25a__g_6, IrsSourceIds.CFR_s1_25a_1__g]),
       ClauseCitation("Clause_25A_g_3_A_NotClaimedByAnother", [IrsSourceIds.USC_s25a__g_3, IrsSourceIds.CFR_s1_25a_1__f_1]),
       ClauseCitation("Clause_25A_g_7_NotNonresident", [IrsSourceIds.USC_s25a__g_7, IrsSourceIds.CFR_s1_25a_1__h]),
-      ClauseCitation("Clause_70606_c_SocialSecurityNumberNeeded", [IrsSourceIds.USC_s25a__g_1, IrsSourceIds.CORPUS_irs_8863_inst_2025__payments_for__b01]),
+      ClauseCitation("Clause_70606_c_SocialSecurityNumberNeeded", [IrsSourceIds.USC_s25a__g_1, IrsSourceIds.CORPUS_irs_pub_970_2025__what_s_new_for_tax_year_2026__b01]),
       ClauseCitation("Clause_25A_g_1_NumberForOpportunity", [
         IrsSourceIds.USC_s25a__g_1, IrsSourceIds.USC_s24__h_7, IrsSourceIds.CFR_s1_25a_1__e,
         IrsSourceIds.CORPUS_irs_8863_inst_2025__american_opportunity_credit__b05
@@ -909,6 +960,11 @@ module IRC_025A_Education {
         IrsSourceIds.USC_s25a__g_8,
         IrsSourceIds.CORPUS_irs_8863_inst_2025__future_developments__b02,
         IrsSourceIds.CORPUS_irs_8863_inst_2025__future_developments__b03
+      ]),
+      ClauseCitation("Clause_25A_g_8_PeriodCounts", [
+        IrsSourceIds.USC_s25a__g_8,
+        IrsSourceIds.CORPUS_irs_8863_inst_2025__future_developments__b04,
+        IrsSourceIds.CORPUS_irs_8863_face_2025__face_part_iii__b01
       ]),
       ClauseCitation("Clause_25A_g_1_B_InstitutionsNamed", [
         IrsSourceIds.USC_s25a__g_1,
@@ -1056,10 +1112,21 @@ module IRC_025A_Education {
     ensures Clause_25A_b_1_OpportunityLines(expenses, Clause_25A_b_1_Tiers(StatuteAmounts)).line30 >= Clause_25A_c_1_LifetimeCredit(expenses)
   {}
 
+  // 25A-G8-STATEMENT-EACH-SCHOOL: the readings differ only for a period of a school that sent no statement
+  // and has no excuse, when another school of the student did or has.
+  lemma StatementReadingsDiffer(s: Student, p: AcademicPeriod)
+    requires p.school < |s.institutions|
+    ensures PeriodCountsByReading(s, p, StatementFromEachSchool) ==> PeriodCountsByReading(s, p, OneStatementIsEnough)
+    ensures PeriodCountsByReading(s, p, OneStatementIsEnough) && !PeriodCountsByReading(s, p, StatementFromEachSchool)
+      <==> !StatementOrExcuse(s.institutions[p.school]) && Clause_25A_g_8_StatementReceived(s)
+  {
+    assert s.institutions[p.school] in s.institutions;
+  }
+
   // Pub. L. 119-21 § 70606(c): an ITIN issued in time is enough through 2025, and not after it.
   lemma ItinIsEnoughThrough2025(taxYear: int)
-    ensures Clause_25A_g_1_NumberForOpportunity(IdNumber(false, true), taxYear) <==> taxYear <= LAST_YEAR_BEFORE_ACT.value
-    ensures Clause_25A_g_1_NumberForLifetime(IdNumber(false, true), taxYear) <==> taxYear <= LAST_YEAR_BEFORE_ACT.value
+    ensures Clause_25A_g_1_NumberForOpportunity(IdNumber(false, true), taxYear) <==> taxYear < FIRST_YEAR_OF_ACT.value
+    ensures Clause_25A_g_1_NumberForLifetime(IdNumber(false, true), taxYear) <==> taxYear < FIRST_YEAR_OF_ACT.value
   {}
 
   // At the limit or over it, no part of either credit is left: lines 7 and 18 are 0, and then lines 8,

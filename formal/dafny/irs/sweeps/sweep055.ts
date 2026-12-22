@@ -15,8 +15,11 @@
  *     bond interest (Forms 1099-INT and 1099-DIV, and each child on Form 8814), the trust's box 12
  *     code A, the REMIC excess inclusion, and last year's investment interest carryovers. The check
  *     of lines 2d and 2i to 2s compares these with what the form prints.
- *   - Engine lines: the rest, 25 fields. The comment at each field in IRC_055_AMT.dfy says which
+ *   - Engine lines: the rest, 24 fields. The comment at each field in IRC_055_AMT.dfy says which
  *     module checks the amount, or that nothing does.
+ *   - The engine's AMT Forms 1116 (6251/amtForeignTaxCredit.ts): the AMT foreign tax credit. No line
+ *     of the return holds it when line 10 is at least line 7, because line 8 is then blank. Nothing
+ *     checks it.
  *
  * A wrong amount in an engine line that nothing checks passes here.
  */
@@ -28,6 +31,7 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 import factsMod from "../../../../engine/src/facts/index.js";
+import amtCreditMod from "../../../../engine/src/federal/6251/amtForeignTaxCredit.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import {
@@ -40,6 +44,8 @@ import {
 
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
+const { amtForeignTaxCreditOf } =
+  amtCreditMod as typeof import("../../../../engine/src/federal/6251/amtForeignTaxCredit.js");
 const { isDividendFactKey, isInterestFactKey, isIsoExerciseFactKey } =
   factsMod as typeof import("../../../../engine/src/facts/index.js");
 
@@ -409,6 +415,24 @@ function taxWithoutAveraging(result: Evaluated, status: unknown): number {
   return gains.__default.Clause__1h__FinalTax(facts).toNumber();
 }
 
+/*
+ * § 59(a)(1) with Form 1116: line 35 of the engine's AMT Forms 1116. A return without Form 6251 has no
+ * lines to figure them from, so the credit is 0 there: that check is stricter, not weaker. Undefined
+ * when the engine waits for an answer or reports a gap.
+ */
+function amtCredit(result: Evaluated): number | undefined {
+  if (!files(result, "form-1116") || !files(result, "form-6251")) return 0;
+  const every: Fields = Object.assign(
+    {},
+    ...[...result.forms.keys()].map((formId) => linesOf(result, formId)),
+  );
+  const { filingInfo } = result as unknown as {
+    filingInfo: Parameters<typeof amtForeignTaxCreditOf>[1];
+  };
+  const credit = amtForeignTaxCreditOf(every, filingInfo);
+  return typeof credit === "number" ? credit : undefined;
+}
+
 function gainsAndTax(result: Evaluated, status: unknown): FactsInput {
   return {
     taxableIncome: line(result, "form-1040", "line.15"),
@@ -433,7 +457,7 @@ function gainsAndTax(result: Evaluated, status: unknown): FactsInput {
     ),
     foreignTaxCredit: line(result, "schedule-3", "0.line.1"),
     claimsCreditWithoutForm1116: !files(result, "form-1116"),
-    amtCreditFromForm1116: line(result, "form-6251", "0.line.8_amt_foreign_tax_credit"),
+    amtCreditFromForm1116: amtCredit(result) ?? 0,
   };
 }
 
@@ -518,6 +542,12 @@ function record(name: string, violations: Violation[]): boolean {
   return violations.length === 0;
 }
 
+/* The lines of §§ 56 to 58 that can change investment income: lines 2d and 2j to 2t. */
+const OTHER_ADJUSTMENTS = [..."djklmnopqrst"].map((letter) => `line2${letter}`);
+
+/* Returns whose AMT foreign tax credit is unknown. Only a credit form reads it when line 8 is blank. */
+const creditUnknown: string[] = [];
+
 /* Which rules the checked forms reach. A rule with 0 is checked by the theorems and tests only. */
 const RULES: ReadonlyArray<[rule: string, reached: (input: Amounts, lines: Snapshot) => boolean]> =
   [
@@ -543,6 +573,13 @@ const RULES: ReadonlyArray<[rule: string, reached: (input: Amounts, lines: Snaps
       (input, lines) => lines.line5 === 0 && input.separate > 0,
     ],
     ["§ 56(b)(1)(B) line 2c", (_, lines) => lines.line2c !== 0],
+    [
+      "§ 56(b)(1)(B)(iv), NOT COVERED: another adjustment, and investment interest on Schedule A",
+      (input, lines) =>
+        Boolean(input.itemizes) &&
+        input.investmentInterestPaid + input.investmentInterestCarryover > 0 &&
+        OTHER_ADJUSTMENTS.some((name) => lines[name] !== 0),
+    ],
     ["§ 56(d) line 2f", (_, lines) => lines.line2f > 0],
     ["§ 57(a)(2) line 2t", (_, lines) => lines.line2t > 0],
     ["§ 860E(a)(4) excess inclusion", (input) => input.remicExcessInclusion > 0],
@@ -570,6 +607,10 @@ function checkCreditForms(name: string, result: Evaluated, input: FactsInput): v
   for (const [formId, suffix] of CREDIT_FORM_LINES) {
     const lines = linesOf(result, formId);
     if (!hasField(lines, `${formId}.${suffix}`)) continue;
+    if (amtCredit(result) === undefined) {
+      leftOut.push(`${name} (${formId}): the engine has no AMT foreign tax credit for it`);
+      continue;
+    }
     counts.creditForms += 1;
     const amount = toDafny(num(lines, `${formId}.${suffix}`));
     const found = checks.Check__IRC__055__TentativeTaxOnCreditForm(factsOf(input), amount);
@@ -598,6 +639,7 @@ function checkForm(scenario: Scenario, result: Evaluated, group: "files" | "aske
   if (record(label, checkReturn(input, disaster, snapshot)))
     passing.push({ name: scenario.name, input, disaster, snapshot });
   checkCreditForms(label, result, input);
+  if (amtCredit(result) === undefined) creditUnknown.push(label);
 }
 
 /* A scenario lists the forms it locks. The return also holds each form that the engine must file. */
@@ -614,6 +656,40 @@ async function wholeReturn(scenario: Scenario): Promise<[Evaluated, string[]]> {
   const whole =
     formIds.length === listed.length ? first : await evaluateScenarioForms(scenario, formIds);
   return [whole, formIds];
+}
+
+/*
+ * 55-L8-LEFT-BLANK with Form 1116, which no scenario reaches: a filer with foreign tax also carries a
+ * general business credit into the year. Line 8 is blank, and Form 3800 line 14 still takes the credit.
+ */
+async function creditFormWithForm1116(scenarios: readonly Scenario[]): Promise<void> {
+  const base = scenarios.find(({ name }) => name === "thom");
+  if (base === undefined) throw new Error("no scenario thom");
+  const carryover = {
+    ...base.facts[0],
+    category: "other",
+    key: "general_business_credit.carryover.sweep-1h-2024",
+    value: { line: "1h", sourceForm: "8820", originYear: 2024, amount: 1_000, passive: false },
+  };
+  const scenario = { ...base, facts: [...base.facts, carryover] } as Scenario;
+  const [result] = await wholeReturn(scenario);
+  const input = factsInput(scenario, result);
+  const lines = linesOf(result, "form-6251");
+  const line7 = num(lines, "form-6251.0.line.7_tax_on_line_6");
+  const line14 = line(result, "form-3800", "0.line.14_tentative_minimum_tax");
+  const credit = Number(input.amtCreditFromForm1116);
+  console.log(
+    `thom with a $1,000 business credit: Form 6251 line 7 $${line7}, line 8 blank, AMT foreign ` +
+      `tax credit $${credit}, Form 3800 line 14 $${line14}`,
+  );
+  const reaches = !hasField(lines, "form-6251.0.line.8_amt_foreign_tax_credit") && credit > 0;
+  tracker.recordNeg(reaches && line14 < line7, "thom with a business credit: line 8 is not blank");
+  checkForm(scenario, result, "files");
+  const uncredited = checks.Check__IRC__055__TentativeTaxOnCreditForm(
+    factsOf(input),
+    toDafny(line7),
+  );
+  expectClause("Form 3800 line 14 without the credit", violationsOf(uncredited), "/credit form");
 }
 
 async function sweepScenario(scenario: Scenario): Promise<void> {
@@ -705,6 +781,19 @@ function conferenceReportExample(blankInput: FactsInput): void {
   );
 }
 
+/* The phase-out before the 2025 Act: $1,000,000 as printed for 2018, and 25 percent through 2025. */
+function phaseOutByYear(): void {
+  const threshold = (year: number): number =>
+    checks.Clause__55__d__2__A__JointThreshold(toDafny(year)).toNumber();
+  const rate = (year: number): number =>
+    checks.Clause__55__d__2__PhaseoutRate(toDafny(year)).toNumber();
+  const found = [threshold(2018), threshold(2025), rate(2018), rate(2025), rate(2026)].join(", ");
+  tracker.recordNeg(
+    found === "1000000, 1252700, 25, 25, 50",
+    `phase-out amounts of 2018 and 2025, and rates of 2018, 2025 and 2026: ${found}`,
+  );
+}
+
 /* A made-up single filer: $300,000 of income before the exemption, $100,000 of it long-term gain. */
 function gainLimitTests(): void {
   const none = Object.fromEntries(FACT_FIELDS.map((name) => [name, 0]));
@@ -735,6 +824,9 @@ function gainLimitTests(): void {
     expectClause("Part III skipped", checkReturn(input, false, skipped), suffix);
   }
   conferenceReportExample(input);
+  phaseOutByYear();
+  const notValid = { ...input, amtCreditFromForm1116: -1 };
+  expectClause("a credit below 0", checkReturn(notValid, false, right), "facts");
   const amtWithNoForm = checks.Check__IRC__055__NoForm6251(
     factsOf({ ...input, taxOnTaxableIncome: 40_000 }),
   );
@@ -750,6 +842,7 @@ async function main(): Promise<void> {
         tracker.recordFail(`${scenario.name}: ${String(error)}`);
       });
   }
+  await creditFormWithForm1116(scenarios);
   negativeTests();
   gainLimitTests();
   console.log(`2025 scenarios: ${scenarios.length}`);
@@ -760,6 +853,9 @@ async function main(): Promise<void> {
   );
   console.log(`Checked forms that complete Part III: ${counts.withGain}`);
   console.log(`Tentative minimum tax on a credit form: ${counts.creditForms}`);
+  console.log(
+    `AMT foreign tax credit unknown, taken as 0 (the lines are still checked): ${creditUnknown.join(", ") || "none"}`,
+  );
   console.log("Checked forms that reach each rule:");
   for (const [rule, count] of reached) console.log(`  ${String(count).padStart(4)}  ${rule}`);
   console.log(`Left out (${leftOut.length}):`);

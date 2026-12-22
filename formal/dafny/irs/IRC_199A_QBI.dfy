@@ -65,9 +65,10 @@ module IRC_199A_QBI {
   const JOINT_RANGE_b3B := StatuteNumber(150000, "($150,000 in the case of a joint return)", IrsSourceIds.USC_s199a__b_3_B_i)
   const RANGE_d3A := StatuteNumber(75000, "the threshold amount plus $75,000", IrsSourceIds.USC_s199a__d_3_A)
   const JOINT_RANGE_d3A := StatuteNumber(150000, "($150,000 in the case of a joint return)", IrsSourceIds.USC_s199a__d_3_A)
-  // The same section of the Act wrote the wider range and subsection (i), and one effective date
-  // covers both. Subsection (i) counts inflation from this year.
-  const LAST_YEAR_BEFORE_2025_ACT := StatuteNumber(2025, "by substituting “calendar year 2025” for", IrsSourceIds.USC_s199a__i_3)
+  // One section of the Act wrote the wider range and subsection (i), and one effective date covers both
+  // (199A-EFFDATE-2026-RANGE quotes it; no block of the library prints it). The $400 of subsection (i)
+  // is indexed in years after 2026, so 2026 is the first year that has it, and the wider range too.
+  const FIRST_YEAR_OF_2025_ACT := StatuteNumber(2026, "beginning after 2026, the $400 amount in paragraph (1)(B)", IrsSourceIds.USC_s199a__i_3)
 
   // 26 CFR § 1.199A-3(b)(1)(iv)(A): losses of older years never count.
   const FIRST_QUALIFIED_YEAR := StatuteNumber(2018, "taxable years ending before January 1, 2018", IrsSourceIds.CFR_s1_199a_3__b_1_iv_A)
@@ -220,6 +221,17 @@ module IRC_199A_QBI {
     reason         := "§ 199A(b)(7) reduces the amount of the business and prints no floor, and (b)(1)(A) adds the amounts. Line 15 of Form 8995-A stops at zero for each business. The reduction is more than the amount when the QBI from the payments is more than the QBI of the whole business, or when other losses are netted. The Joint Committee puts a floor on the sum of the amounts, not on each one. No published source was found for a floor on each business."
   )
 
+  // Whether a patron's wages count when the netting leaves the business no QBI.
+  datatype PatronWagesAtZeroQbi = WagesOfTheBusiness | ZeroWithTheQbi
+  const ACTIVE_PATRON_WAGES_RULE: RuleChoice<PatronWagesAtZeroQbi> := RuleChoice(
+    id             := "199A-B7-WAGES-AT-ZERO-QBI",
+    chosen         := WagesOfTheBusiness,
+    rejected       := ZeroWithTheQbi,
+    chosenSource   := IrsSourceIds.USC_s199a__b_7,
+    rejectedSource := IrsSourceIds.CORPUS_irs_8995a_inst_2025__line_4_2__b01,
+    reason         := "§ 199A(b)(7)(B) takes 50 percent of the W-2 wages of the business that belong to the payments, with no condition. Line 4 of Schedule D (Form 8995-A) takes them from line 4 of Form 8995-A, which is zero when the QBI on line 2 is zero, so lines 4 to 6 are zero. The instructions for Schedule C give the reason: such wages are not allowed in computing the QBI limitations. The patron reduction is not one of those. The regulation, 26 CFR § 1.199A-1(e)(7), repeats the statute. No published source was found for the form's zero. With 199A-B7-PATRON-FLOOR the choice changes a deduction only when the QBI of the business is exactly zero before the netting, or when rounding makes its share zero."
+  )
+
   // Whether the sum of the amounts of the businesses can be negative.
   datatype SumFloor = SumNotBelowZero | SumAsAdded
   const ACTIVE_SUM_FLOOR_RULE: RuleChoice<SumFloor> := RuleChoice(
@@ -282,6 +294,10 @@ module IRC_199A_QBI {
         "The patron reduction applies in full (statute)", "The amount of each business stops at zero (form)",
         ACTIVE_PATRON_FLOOR_RULE.chosenSource, ACTIVE_PATRON_FLOOR_RULE.rejectedSource,
         "a patron whose reduction is more than the amount of the business", ACTIVE_PATRON_FLOOR_RULE.reason),
+      ConflictRecord_(ACTIVE_PATRON_WAGES_RULE.id, "partial_conflict",
+        "The patron's wages count (statute)", "The wages are zero when the QBI is zero (form)",
+        ACTIVE_PATRON_WAGES_RULE.chosenSource, ACTIVE_PATRON_WAGES_RULE.rejectedSource,
+        "a patron's business with no QBI left after the losses are netted", ACTIVE_PATRON_WAGES_RULE.reason),
       ConflictRecord_(ACTIVE_SUM_FLOOR_RULE.id, "partial_conflict",
         "The sum of the businesses' amounts is not below zero", "A negative sum reduces the combined amount",
         ACTIVE_SUM_FLOOR_RULE.chosenSource, ACTIVE_SUM_FLOOR_RULE.rejectedSource,
@@ -451,8 +467,14 @@ module IRC_199A_QBI {
   }
 
   // § 199A(e)(2): $157,500, twice that on a joint return, "increased" for years beginning after
-  // 2018. The IRS prints the result for 2025, and the module holds no other year's.
-  function Clause_199A_e_2_Threshold(status: FilingStatus, taxYear: int): Dollars {
+  // 2018. The IRS prints the result for TAX_YEAR, and the module holds no other year's.
+  predicate HoldsThresholdOf(taxYear: int) {
+    taxYear == TAX_YEAR || taxYear <= LAST_YEAR_BEFORE_e2B.value
+  }
+
+  function Clause_199A_e_2_Threshold(status: FilingStatus, taxYear: int): Dollars
+    requires HoldsThresholdOf(taxYear)
+  {
     if taxYear > LAST_YEAR_BEFORE_e2B.value then
       if status == MFJ then JOINT_THRESHOLD_2025.value else THRESHOLD_2025.value
     else if status == MFJ then PercentOf(THRESHOLD_e2A.value, JOINT_THRESHOLD_e2A)
@@ -461,7 +483,7 @@ module IRC_199A_QBI {
 
   function Clause_199A_WiderRangeApplies(taxYear: int): bool {
     match ACTIVE_RANGE_RULE.chosen
-    case WiderRangeAfter2025 => taxYear > LAST_YEAR_BEFORE_2025_ACT.value
+    case WiderRangeAfter2025 => taxYear >= FIRST_YEAR_OF_2025_ACT.value
     case WiderRangeInEveryYear => true
   }
 
@@ -494,6 +516,7 @@ module IRC_199A_QBI {
   )
 
   function PositionOf(status: FilingStatus, income: Dollars, taxYear: int): IncomePosition
+    requires HoldsThresholdOf(taxYear)
     ensures PositionOf(status, income, taxYear).limitRange > 0
     ensures PositionOf(status, income, taxYear).serviceRange > 0
   {
@@ -776,6 +799,16 @@ module IRC_199A_QBI {
     else limit
   }
 
+  // § 199A(b)(7)(B): "so much of the W-2 wages with respect to such trade or business as are so
+  // allocable". 26 CFR § 1.199A-1(d)(2)(iii)(A): the wages of a business with a loss "are not taken into
+  // account". Schedule D lines 4, 5 and 6 and the amount of the business all take the wages from here.
+  function Clause_199A_b_7_B_PatronWages(each: Listed, adjustedQbi: Dollars): Dollars {
+    if each.qbi < 0 then 0
+    else match ACTIVE_PATRON_WAGES_RULE.chosen
+      case WagesOfTheBusiness => each.wagesForQualifiedPayments
+      case ZeroWithTheQbi => if adjustedQbi <= 0 then 0 else each.wagesForQualifiedPayments
+  }
+
   // § 199A(b)(7): "reduced by the lesser of" 9 percent of the QBI and 50 percent of the wages
   // allocable to the qualified payments.
   function Clause_199A_b_7_PatronReduction(qbiFromPayments: Dollars, wagesForPayments: Dollars): Dollars {
@@ -792,7 +825,7 @@ module IRC_199A_QBI {
   }
 
   // The amount of one listed business. 26 CFR § 1.199A-1(d)(2)(iii)(A): the wages and the property
-  // of a business with a loss "are not taken into account".
+  // of a business with a loss "are not taken into account", so nothing reduces its amount either.
   function Clause_199A_b_1_A_Component(each: Listed, adjustedQbi: Dollars, at: IncomePosition): Dollars
     requires at.limitRange > 0
   {
@@ -800,7 +833,8 @@ module IRC_199A_QBI {
     else
       Clause_199A_b_7_AmountAfterReduction(
         Clause_199A_b_2_Amount(adjustedQbi, Clause_199A_b_2_B_Limit(each.wages, each.ubia), at),
-        Clause_199A_b_7_PatronReduction(each.qbiFromQualifiedPayments, each.wagesForQualifiedPayments)
+        Clause_199A_b_7_PatronReduction(
+          each.qbiFromQualifiedPayments, Clause_199A_b_7_B_PatronWages(each, adjustedQbi))
       )
   }
 
@@ -1013,7 +1047,7 @@ module IRC_199A_QBI {
   {
     var wages := if adjusted <= 0 then 0 else each.wages;
     var property := if adjusted <= 0 then 0 else each.ubia;
-    var patronWages := if adjusted <= 0 then 0 else each.wagesForQualifiedPayments;
+    var patronWages := Clause_199A_b_7_B_PatronWages(each, adjusted);
     var twenty := PercentOf(adjusted, QBI_RATE_b2A);
     var limit := LimitOf(each, adjusted);
     var phased := CompletesPartIII(each, adjusted, at);
@@ -1031,9 +1065,7 @@ module IRC_199A_QBI {
     case LesserAmount => Min(twenty, limit)
     case AmountPhasedIn => if phased then twenty - reduction else 0
     case AmountBeforePatron => Clause_199A_b_2_Amount(adjusted, limit, at)
-    case PatronReduction =>
-      if each.qbi < 0 then 0
-      else Clause_199A_b_7_PatronReduction(each.qbiFromQualifiedPayments, each.wagesForQualifiedPayments)
+    case PatronReduction => Clause_199A_b_7_PatronReduction(each.qbiFromQualifiedPayments, patronWages)
     case PartIIITwentyPercent => if phased then twenty else 0
     case PartIIILimit => if phased then limit else 0
     case PartIIIExcess => if phased then twenty - limit else 0
@@ -1226,15 +1258,22 @@ module IRC_199A_QBI {
         Clause_199A_b_1_A_Sum(r.componentOfEach, earlierLosses), r.qbiComponent)
   }
 
+  function CheckFacts(f: Facts): seq<ClauseViolation>
+    ensures |CheckFacts(f)| == 0 <==> ValidFacts(f)
+  {
+    if ValidFacts(f) then []
+    else [ClauseViolation("IRC 199A", "facts", "An amount in the facts is below 0, or two facts do not fit together", 1, 0)]
+  }
+
   function Check_IRC_199A(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
-    requires ValidFacts(f)
-    ensures |Check_IRC_199A(f, r)| == 0 ==> ReturnObeys_IRC_199A(f, r)
+    ensures |Check_IRC_199A(f, r)| == 0 ==> ValidFacts(f) && ReturnObeys_IRC_199A(f, r)
   {
     var at := PositionOfReturn(f);
     var qbi := QbiOfEach(ListedBusinesses(f.businesses, at));
     var earlierLosses := Clause_199A_c_2_EarlierLosses(f);
     var reitPtp := Clause_199A_1_d_3_i_CombinedReitPtp(f, at);
-    (if r.usesForm8995 && !Clause_Form8995_MayBeUsed(f, at)
+    CheckFacts(f)
+    + (if r.usesForm8995 && !Clause_Form8995_MayBeUsed(f, at)
      then [ClauseViolation("IRC 199A", "Form 8995", "The return needs Form 8995-A", 0, 1)] else [])
     + CheckEach("199A(c)(1)", "The QBI of a business", qbi, r.qbiOfEach)
     + (if r.usesForm8995
@@ -1288,6 +1327,7 @@ module IRC_199A_QBI {
       ClauseCitation("Clause_199A_b_3_B_ii_Reduction", [IrsSourceIds.USC_s199a__b_3_B_ii, IrsSourceIds.USC_s199a__b_3_B_iii, IrsSourceIds.CFR_s1_199a_1__b_9, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_iii__b01]),
       ClauseCitation("Clause_199A_b_2_Amount", [IrsSourceIds.USC_s199a__b_2, IrsSourceIds.USC_s199a__b_3_A, IrsSourceIds.USC_s199a__b_3_B_i, IrsSourceIds.USC_s199a__b_3_B_cont, IrsSourceIds.CFR_s1_199a_1__d_2_iv_B]),
       ClauseCitation("Clause_199A_b_7_PatronReduction", [IrsSourceIds.USC_s199a__b_7, IrsSourceIds.CFR_s1_199a_1__e_7, IrsSourceIds.CORPUS_irs_8995a_schd_face_2025__face_page_1__b01]),
+      ClauseCitation("Clause_199A_b_7_B_PatronWages", [IrsSourceIds.USC_s199a__b_7, IrsSourceIds.CFR_s1_199a_1__d_2_iii_A, IrsSourceIds.CORPUS_irs_8995a_inst_2025__line_4_2__b01, IrsSourceIds.CORPUS_irs_8995a_inst_2025__line_4_3__b01]),
       ClauseCitation("Clause_199A_b_7_AmountAfterReduction", [IrsSourceIds.USC_s199a__b_7, IrsSourceIds.CORPUS_irs_8995a_inst_2025__line_15__b01]),
       ClauseCitation("Clause_199A_b_1_A_Component", [IrsSourceIds.USC_s199a__b_1, IrsSourceIds.CFR_s1_199a_1__d_2_iii_A, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01]),
       ClauseCitation("Clause_199A_b_1_A_Sum", [IrsSourceIds.USC_s199a__b_1, IrsSourceIds.CFR_s1_199a_1__d_2_iv_A, IrsSourceIds.CORPUS_irs_8995a_face_2025__face_part_ii__b01]),

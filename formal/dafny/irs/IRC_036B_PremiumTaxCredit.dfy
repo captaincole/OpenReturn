@@ -104,10 +104,12 @@ module IRC_036B_PremiumTaxCredit {
   const LIMIT_400_UNMARRIED_2025 := StatuteNumber(1625, "400 . . . . . . . . . . . . . . . . . $1,625 $3,250", IrsSourceIds.CORPUS_irs_8962_inst_2025__table_5_repayment_limitation__b01)
   const LIMIT_400_OTHER_2025 := StatuteNumber(3250, "400 . . . . . . . . . . . . . . . . . $1,625 $3,250", IrsSourceIds.CORPUS_irs_8962_inst_2025__table_5_repayment_limitation__b01)
 
-  // The last year of the law before the Act. Its §§ 71302(b) and 71305(c) read "taxable years
-  // beginning after December 31, 2025". No block prints that sentence, so the number cites the
-  // instructions that state the rules for 2025 returns. The ledger links the Act.
-  const LAST_YEAR_BEFORE_ACT := StatuteNumber(2025, "2025 Instructions for Form 8962", IrsSourceIds.CORPUS_irs_8962_inst_2025__preamble__b01)
+  // The last year of two rules that the Act repealed. Its §§ 71302(b) and 71305(c) read "taxable years
+  // beginning after December 31, 2025". No block prints that sentence. Each number quotes the text that
+  // still states its rule for 2025: the credit below 100 percent of the poverty line, and the limit on the
+  // repayment. That 2025 is the last year is in the Act, which the ledger links.
+  const LAST_YEAR_BEFORE_71302 := StatuteNumber(2025, "Your household income for 2025 is at least 100% of the federal poverty line for your family size (see Line 4, later). However, having household income below 100% of the federal poverty line will not disqualify you", IrsSourceIds.CORPUS_irs_8962_inst_2025__who_can_take_the_ptc__b02)
+  const LAST_YEAR_BEFORE_71305 := StatuteNumber(2025, "The excess APTC you must repay may be limited to the amounts in Table 5. Enter the appropriate amount from Table 5 on line 28. If you were married at the end of 2025", IrsSourceIds.CORPUS_irs_8962_inst_2025__line_28__b01)
 
   // One dollar is 100 cents. One percent is 100 basis points, and a tenth of it is ten.
   const CENTS_PER_DOLLAR: int := PERCENT
@@ -655,9 +657,9 @@ module IRC_036B_PremiumTaxCredit {
   // ---------------------------------------------------------------------------
 
   // The Act changes a rule from a date. The library prints the changed rule.
-  function ActApplies(reading: AmendmentReading, taxYear: int): bool {
+  function ActApplies(reading: AmendmentReading, lastYearBefore: int, taxYear: int): bool {
     match reading
-    case FromTheActsEffectiveDate => taxYear > LAST_YEAR_BEFORE_ACT.value
+    case FromTheActsEffectiveDate => taxYear > lastYearBefore
     case AtOnce => true
   }
 
@@ -680,7 +682,7 @@ module IRC_036B_PremiumTaxCredit {
   // not eligible for the medicaid program". 26 CFR § 1.36B-2(b)(5): the taxpayer "or a member of the
   // taxpayer's family".
   function Clause_36B_c_1_B_AlienWithoutMedicaid(f: Facts, taxYear: int): bool {
-    !ActApplies(ACTIVE_ALIEN_REPEAL_RULE.chosen, taxYear) &&
+    !ActApplies(ACTIVE_ALIEN_REPEAL_RULE.chosen, LAST_YEAR_BEFORE_71302.value, taxYear) &&
     (match ACTIVE_ALIEN_RULE.chosen
      case TaxpayerOrFamilyMember => f.taxpayerAlienWithoutMedicaid || f.memberAlienWithoutMedicaid
      case TaxpayerOnly => f.taxpayerAlienWithoutMedicaid)
@@ -953,7 +955,7 @@ module IRC_036B_PremiumTaxCredit {
   function Clause_36B_f_2_B_Limitation(
     box: BoxReading, f: Facts, taxYear: int, p: IncomePercent, applicable: bool, contribution: Cents, income: Dollars
   ): Limitation {
-    if ActApplies(ACTIVE_LIMIT_REPEAL_RULE.chosen, taxYear) || AtLeast(p, LIMIT_TIER_400.value) then NoLimitation
+    if ActApplies(ACTIVE_LIMIT_REPEAL_RULE.chosen, LAST_YEAR_BEFORE_71305.value, taxYear) || AtLeast(p, LIMIT_TIER_400.value) then NoLimitation
     else
       var table := Clause_36B_f_2_B_Table(taxYear, f.filingStatus, p);
       match ACTIVE_LIMIT_SCOPE_RULE.chosen
@@ -1161,8 +1163,16 @@ module IRC_036B_PremiumTaxCredit {
   }
 
   function Check_IRC_036B(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
+    ensures |Check_IRC_036B(f, r)| == 0 ==> ValidFacts(f) && ReturnObeys_IRC_036B(f, r)
+  {
+    if !ValidFacts(f) then
+      [ClauseViolation("IRC_036B", "facts", "The facts are out of range, or a month is missing", 1, 0)]
+    else CheckLines(f, r)
+  }
+
+  function CheckLines(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
     requires ValidFacts(f)
-    ensures |Check_IRC_036B(f, r)| == 0 ==> ReturnObeys_IRC_036B(f, r)
+    ensures |CheckLines(f, r)| == 0 ==> ReturnObeys_IRC_036B(f, r)
   {
     var e := Expected_IRC_036B(f);
     var percent := PercentOfPovertyLine(f);

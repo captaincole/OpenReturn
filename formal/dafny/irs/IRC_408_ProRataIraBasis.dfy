@@ -13,6 +13,8 @@
  *     engine has no fact for it either.
  *   - Basis in a disaster distribution that is repaid. Form 8915-F takes only the income part of
  *     the repayment, and no fact here or in the engine says how much of a repayment is for a disaster.
+ *   - How much of a Roth IRA distribution may be repaid. The engine does not ask, so the facts are
+ *     tested only against all the nonqualified distributions of the year.
  *   - The reduction of the charity limit for IRA deductions taken after age 70½ (section 408(d)(8)(A)).
  *   - The 10 percent tax on a converted amount taken out within 5 years (section 408A(d)(3)(F)).
  */
@@ -78,7 +80,7 @@ module IRC_408_ProRataIraBasis {
     rejected := IncomeFirst,
     chosenSource := IrsSourceIds.USC_s72__t_2_H_v_IV,
     rejectedSource := IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b02,
-    reason := "OPEN: for a tax professional. A distribution is part income and part basis, and some of it is repaid. The statute treats the repaid amount as a rollover under section 408(d)(3). Repaid to an IRA, it takes its share of both parts: Notice 87-16, D3, says that after a rollover of a part the rest is the amount distributed, that the pro rata rule applies to it, and that nobody can roll over only the income. The basis in the repaid amount never left, so line 14 of this year keeps it. Repaid to an employer plan, it comes from the income first (section 408(d)(3)(H)), which is the answer of the Line 15c Worksheet. The worksheet gives that answer for every repayment: line 3e takes the repayment off the income dollar for dollar, and line 6 carries the basis in it to the next form. Pub. 590-B, Early Distribution Repayments, also takes a share, with another ratio: basis over the year-end value alone, without the distributions. Against the statute's reading: Notice 2020-50, section 4.D, and Notice 2005-92, section 4.D, reduce income by the whole recontribution, but no example there has basis. The readings agree when all of the distribution is repaid. The engine follows the published worksheet."
+    reason := "OPEN: for a tax professional. A distribution is part income and part basis, and some of it is repaid. The statute treats the repaid amount as a rollover under section 408(d)(3). It takes its share of both parts: Notice 87-16, D3, says that after a rollover of a part the rest is the amount distributed, that the pro rata rule applies to it, and that nobody can roll over only the income. The basis in the repaid amount never left, so line 14 of this year keeps it. (Income goes first under section 408(d)(3)(H) in a rollover to an employer plan. Section 72(t)(2)(H)(v)(II) does not let these IRA distributions be repaid to one.) In the Line 15c Worksheet, line 3e takes the repayment off the income dollar for dollar, and line 6 carries the basis in it to the next form. Pub. 590-B, Early Distribution Repayments, also takes a share, with another ratio: basis over the year-end value alone, without the distributions. Against the statute's reading: Notice 2020-50, section 4.D, and Notice 2005-92, section 4.D, reduce income by the whole recontribution, but no example there has basis. The readings agree when all of the distribution is repaid. The engine follows the published worksheet."
   )
 
   // Pub. 590-B Worksheet 1-1 against section 408(d)(2)(C).
@@ -156,7 +158,7 @@ module IRC_408_ProRataIraBasis {
         ACTIVE_REPAYMENT_RULE.id, "IRC_408_ProRataIraBasis", "partial_conflict",
         "ProRataShare", "IncomeFirst",
         ACTIVE_REPAYMENT_RULE.chosenSource, ACTIVE_REPAYMENT_RULE.rejectedSource,
-        "The person has basis and repaid to an IRA part, not all, of a repayable distribution",
+        "The person has basis and repaid part, not all, of a repayable distribution",
         ACTIVE_REPAYMENT_RULE.reason
       ),
       RuleConflictRecord(
@@ -235,8 +237,10 @@ module IRC_408_ProRataIraBasis {
     // Distributions that may be repaid
     disasterFromTraditional: Dollars,   // Form 8915-F Part I, traditional IRAs, section 72(t)(11): no module
     repayable: Cents,                   // Birth or adoption, emergency, domestic abuse, terminal illness
-    repaidToIra: Cents,                 // What was repaid of those to an IRA, within 3 years
-    repaidToPlan: Cents,                // What was repaid of those to an employer plan, within 3 years
+    // What was repaid of those within 3 years, always to an IRA. § 72(t)(2)(H)(v)(II): what a person repays
+    // to a plan "which is not an individual retirement plan shall not exceed" the distributions "made from
+    // such plan". A distribution from an IRA is not one.
+    repaidToIra: Cents,
 
     // Money out of Roth IRAs in 2025: Form 1099-R box 1
     distributedFromRoth: Cents,
@@ -250,7 +254,7 @@ module IRC_408_ProRataIraBasis {
     earlierRothWorksheetBasis: Cents,   // Line 5 of the last Line 25c Worksheet
     rothConversionsBefore2025: Cents,   // Conversions and plan rollovers not yet taken out
     disasterFromRoth: Dollars,          // Form 8915-F Part I, Roth IRAs, section 72(t)(11): no module
-    rothRepaid: Cents
+    rothRepaid: Cents                   // Repaid of those four kinds, to a Roth IRA for the same reason
   )
 
   predicate ValidFacts(f: Facts) {
@@ -266,11 +270,13 @@ module IRC_408_ProRataIraBasis {
     && f.yearEndValue >= 0 && f.repaidIn2025 >= 0
     && f.disasterFromTraditional >= 0
     // Section 72(t)(2)(H)(v)(I): repayments "in an aggregate amount not to exceed the amount of such distribution".
-    && f.repaidToIra >= 0 && f.repaidToPlan >= 0 && f.repaidToIra + f.repaidToPlan <= f.repayable
+    && 0 <= f.repaidToIra <= f.repayable <= Clause_408_d_3_DistributionsUnderSection72(f)
     && f.distributedFromRoth >= 0 && f.qualifiedByPayer >= 0 && f.afterAge59DeathOrDisability >= 0
     && f.rothNotOnLine19 >= 0 && f.firstHomeCosts >= 0 && f.firstHomeInEarlierYears >= 0
     && f.rothContributions >= 0 && f.earlierRothWorksheetBasis >= 0 && f.rothConversionsBefore2025 >= 0
-    && f.disasterFromRoth >= 0 && f.rothRepaid >= 0
+    && f.disasterFromRoth >= 0
+    // The same rule. The Line 25c Worksheet takes repayments "for the distributions on line 1", line 19.
+    && 0 <= f.rothRepaid <= Clause_408A_d_1_NonqualifiedCents(f)
   }
 
   // Line 10 is `decimal` with `places` digits after the point: 0.12500 is Decimal(12500, 5).
@@ -428,7 +434,6 @@ module IRC_408_ProRataIraBasis {
 
   // § 408(d)(2)(A) and (C): the value of all IRAs at the close of the year. An amount repaid to
   // an IRA is back in the accounts while its distribution stays on line 7, so line 6 takes it off.
-  // One repaid to an employer plan is not in the accounts.
   function Clause_408_d_2_C_YearEndValue(f: Facts): Dollars {
     Clause_RoundToDollars(Pos(f.yearEndValue - f.repaidIn2025))
   }
@@ -454,8 +459,7 @@ module IRC_408_ProRataIraBasis {
   }
 
   // "You do not need to file 2025 Form 8606 if your only distributions made in 2025 were" of the four
-  // repayable kinds "and you repaid them in full in 2025". The filer may still file. (Known here for
-  // repayments to an IRA only: `repaidIn2025` does not hold repayments to a plan.)
+  // repayable kinds "and you repaid them in full in 2025". The filer may still file.
   predicate Clause_8606_MayLeaveOutPartI(f: Facts) {
     var line7 := Clause_408_d_2_B_Distributions(f);
     && Clause_408_o_2_A_NondeductibleContributions(f) == 0
@@ -571,20 +575,14 @@ module IRC_408_ProRataIraBasis {
   }
 
   // How much of the income on line 15a the repayments take away.
-  function IncomeRepaid(
-    rule: RepaymentReading, line15a: Dollars, line7: Dollars, repayable: Dollars, toIra: Dollars, toPlan: Dollars
-  ): Dollars {
+  function IncomeRepaid(rule: RepaymentReading, line15a: Dollars, line7: Dollars, repayable: Dollars, repaid: Dollars): Dollars {
     if line7 <= 0 then 0
     else
       match rule
-      case ProRataShare =>
-        // To an IRA: a rollover of income and basis together.
-        var fromIraPart := ShareOf(line15a, Share(Min(toIra, line7), line7));
-        // § 408(d)(3)(H)(ii)(II): what goes to an employer plan "shall be treated as from income on
-        // the contract". The rollover is at most the income in the distribution (§ 408(d)(3)(A)(ii)).
-        fromIraPart + Min(toPlan, Pos(IncomeInRepayable(line15a, line7, repayable) - fromIraPart))
+      // A rollover of income and basis together.
+      case ProRataShare => ShareOf(line15a, Share(Min(repaid, line7), line7))
       // Line 3e of the worksheet: the smaller of line 3c and the repayments.
-      case IncomeFirst => Min(IncomeInRepayable(line15a, line7, repayable), toIra + toPlan)
+      case IncomeFirst => Min(IncomeInRepayable(line15a, line7, repayable), repaid)
   }
 
   // § 72(t)(2)(H)(v)(IV): a repaid birth or adoption distribution is treated as rolled over. The
@@ -595,8 +593,7 @@ module IRC_408_ProRataIraBasis {
       Clause_72_e_2_B_IncomePart(f, places),
       Clause_408_d_2_B_Distributions(f),
       Clause_RoundToDollars(f.repayable),
-      Clause_RoundToDollars(f.repaidToIra),
-      Clause_RoundToDollars(f.repaidToPlan)
+      Clause_RoundToDollars(f.repaidToIra)
     )
   }
 
@@ -606,10 +603,7 @@ module IRC_408_ProRataIraBasis {
   function Clause_72_t_2_H_v_BasisRepaid(f: Facts, places: nat): Dollars {
     match ACTIVE_REPAYMENT_RULE.chosen
     case ProRataShare =>
-      Min(
-        Clause_RoundToDollars(f.repaidToIra) + Clause_RoundToDollars(f.repaidToPlan),
-        Clause_408_d_2_B_Distributions(f)
-      ) - Clause_72_t_2_H_v_IncomeRepaid(f, places)
+      Min(Clause_RoundToDollars(f.repaidToIra), Clause_408_d_2_B_Distributions(f)) - Clause_72_t_2_H_v_IncomeRepaid(f, places)
     case IncomeFirst => 0
   }
 
@@ -650,11 +644,13 @@ module IRC_408_ProRataIraBasis {
     f.qualifiedByPayer + (if f.fiveYearPeriodOver then f.afterAge59DeathOrDisability else 0)
   }
 
+  function Clause_408A_d_1_NonqualifiedCents(f: Facts): Cents {
+    Pos(f.distributedFromRoth - Clause_408A_d_2_QualifiedDistributions(f) - f.rothNotOnLine19)
+  }
+
   // Line 19.
   function Clause_408A_d_1_NonqualifiedDistributions(f: Facts): Dollars {
-    Clause_RoundToDollars(Pos(
-      f.distributedFromRoth - Clause_408A_d_2_QualifiedDistributions(f) - f.rothNotOnLine19
-    ))
+    Clause_RoundToDollars(Clause_408A_d_1_NonqualifiedCents(f))
   }
 
   // § 408A(d)(5) and § 72(t)(8)(B): a first home, at most $10,000 over a lifetime, once the 5-year
@@ -869,9 +865,15 @@ module IRC_408_ProRataIraBasis {
     else [ClauseViolation("IRC_408", "8606 line 10 places", "Line 10: a decimal rounded to at least 3 places", RATIO_PLACES_AT_LEAST.value, places)]
   }
 
+  // A check on facts that cannot be true says so, and does not pass.
+  function InvalidFacts(): seq<ClauseViolation> {
+    [ClauseViolation("IRC_408", "facts", "An amount is below 0, or more was repaid than the distribution that it repays", 0, 0)]
+  }
+
   function Check_IRC_408(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
-    ensures |Check_IRC_408(f, r)| == 0 <==> ReturnObeys_IRC_408(f, r)
+    ensures |Check_IRC_408(f, r)| == 0 <==> ValidFacts(f) && ReturnObeys_IRC_408(f, r)
   {
+    if !ValidFacts(f) then InvalidFacts() else
     var need := RequiredForm(f, r);
     CheckPlaces(PlacesUsed(r))
     + CheckPartI(need.partI, r.partI)
@@ -900,8 +902,11 @@ module IRC_408_ProRataIraBasis {
   }
 
   function Check_IRC_408_Line4b(people: seq<Person>, otherIncome: Dollars, line4b: Dollars): seq<ClauseViolation>
-    ensures |Check_IRC_408_Line4b(people, otherIncome, line4b)| == 0 <==> line4b == Clause_408_d_1_Line4b(people, otherIncome)
+    ensures |Check_IRC_408_Line4b(people, otherIncome, line4b)| == 0 <==>
+      && (forall person :: person in people ==> ValidFacts(person.facts))
+      && line4b == Clause_408_d_1_Line4b(people, otherIncome)
   {
+    if exists person :: person in people && !ValidFacts(person.facts) then InvalidFacts() else
     CheckField("1040 line 4b", "408(d)(1): taxable IRA distributions of the return",
       Clause_408_d_1_Line4b(people, otherIncome), line4b)
   }
@@ -1062,12 +1067,12 @@ module IRC_408_ProRataIraBasis {
       ]),
       ClauseCitation("Clause_72_t_2_H_v_IncomeRepaid", [
         IrsSourceIds.USC_s72__t_2_H_v_I,
+        IrsSourceIds.USC_s72__t_2_H_v_II,
         IrsSourceIds.USC_s72__t_2_H_v_IV,
         IrsSourceIds.USC_s72__t_2_I_vi,
         IrsSourceIds.USC_s72__t_2_K_v,
         IrsSourceIds.USC_s72__t_2_L,
         IrsSourceIds.USC_s408__d_3_A,
-        IrsSourceIds.USC_s408__d_3_H,
         IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b02,
         IrsSourceIds.CORPUS_irs_pub_590b_2025__early_distribution_repayments_worksheet__b02,
         IrsSourceIds.CORPUS_irs_pub_590b_2025__early_distribution_repayments_worksheet__b03
@@ -1097,6 +1102,11 @@ module IRC_408_ProRataIraBasis {
         IrsSourceIds.USC_s408a__d_2_B,
         IrsSourceIds.CORPUS_irs_8606_inst_2025__line_19__b01,
         IrsSourceIds.CORPUS_irs_8606_inst_2025__line_19__b02
+      ]),
+      ClauseCitation("Clause_408A_d_1_NonqualifiedCents", [
+        IrsSourceIds.USC_s408a__d_1,
+        IrsSourceIds.USC_s72__t_2_H_v_I,
+        IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_25c_worksheet_2__b02
       ]),
       ClauseCitation("Clause_408A_d_1_NonqualifiedDistributions", [
         IrsSourceIds.USC_s408a__d,
@@ -1354,41 +1364,22 @@ module IRC_408_ProRataIraBasis {
   const REPAID_4_LINE5 := StatuteNumber(5000, "Line 5: $5,000", IrsSourceIds.CORPUS_irs_8606_inst_2025__2025_line_15c_worksheet_2__b07)
 
   lemma Example_Line15cWorksheet()
-    ensures REPAID_LINE15A.value - IncomeRepaid(IncomeFirst, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, REPAID_1.value, 0) == REPAID_1_LINE5.value
-    ensures REPAID_LINE15A.value - IncomeRepaid(IncomeFirst, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, REPAID_2.value, 0) == REPAID_2_LINE5.value
-    ensures REPAID_4_LINE15A.value - IncomeRepaid(IncomeFirst, REPAID_4_LINE15A.value, REPAID_LINE7.value, REPAID_4_BOTH.value, REPAID_4.value, 0) == REPAID_4_LINE5.value
+    ensures REPAID_LINE15A.value - IncomeRepaid(IncomeFirst, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, REPAID_1.value) == REPAID_1_LINE5.value
+    ensures REPAID_LINE15A.value - IncomeRepaid(IncomeFirst, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, REPAID_2.value) == REPAID_2_LINE5.value
+    ensures REPAID_4_LINE15A.value - IncomeRepaid(IncomeFirst, REPAID_4_LINE15A.value, REPAID_LINE7.value, REPAID_4_BOTH.value, REPAID_4.value) == REPAID_4_LINE5.value
   {}
 
-  // 72T2H-REPAYMENT-ORDER. Repaid to an employer plan, § 408(d)(3)(H) gives the worksheet's answers.
-  lemma Example_RepaidToPlanIsIncomeFirst()
-    ensures REPAID_LINE15A.value - IncomeRepaid(ProRataShare, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, 0, REPAID_1.value) == REPAID_1_LINE5.value
-    ensures REPAID_LINE15A.value - IncomeRepaid(ProRataShare, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, 0, REPAID_2.value) == REPAID_2_LINE5.value
-  {}
-
-  lemma Conflict_Repayment_AgreesForAPlan(line15a: Dollars, line7: Dollars, repayable: Dollars, toPlan: Dollars)
-    requires 0 <= line15a <= line7 && 0 <= repayable && 0 <= toPlan
-    ensures IncomeRepaid(ProRataShare, line15a, line7, repayable, 0, toPlan)
-         == IncomeRepaid(IncomeFirst, line15a, line7, repayable, 0, toPlan)
-  {
-    if line7 > 0 {
-      ShareIsWithin(line15a, Share(Min(repayable, line7), line7));
-      ShareIsWithin(line15a, Share(0, line7));
-      ShareIsWithin(0, Share(line15a, line7));
-      assert line15a * 0 == 0 * line15a;
-    }
-  }
-
-  // Repaid to an IRA, the two readings differ in Example 1, a repayment of a part...
+  // 72T2H-REPAYMENT-ORDER: the two readings differ in Example 1, a repayment of a part...
   lemma Conflict_Repayment_DiffersForAPart()
-    ensures IncomeRepaid(ProRataShare, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, REPAID_1.value, 0)
-          < IncomeRepaid(IncomeFirst, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, REPAID_1.value, 0)
+    ensures IncomeRepaid(ProRataShare, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, REPAID_1.value)
+          < IncomeRepaid(IncomeFirst, REPAID_LINE15A.value, REPAID_LINE7.value, REPAID_ADOPTION.value, REPAID_1.value)
   {}
 
   // ...and agree when all of it is repaid.
   lemma Conflict_Repayment_AgreesForTheWhole(line15a: Dollars, line7: Dollars, repaid: Dollars)
     requires 0 <= line15a <= line7
     requires 0 <= repaid <= line7
-    ensures IncomeRepaid(ProRataShare, line15a, line7, repaid, repaid, 0) == IncomeRepaid(IncomeFirst, line15a, line7, repaid, repaid, 0)
+    ensures IncomeRepaid(ProRataShare, line15a, line7, repaid, repaid) == IncomeRepaid(IncomeFirst, line15a, line7, repaid, repaid)
   {
     if line7 > 0 {
       ShareIsWithin(repaid, Share(line15a, line7));
@@ -1407,7 +1398,7 @@ module IRC_408_ProRataIraBasis {
       DECIMAL_BASE * CENTS_PER_DOLLAR * (REPAID_LINE7.value - REPAID_LINE15A.value), 0,
       paid, if rolled then part else 0, 0, 0, 0, 0, 0, 0,
       (DECIMAL_BASE - 1) * paid + part, entered,
-      0, CENTS_PER_DOLLAR * REPAID_ADOPTION.value, entered, 0,
+      0, CENTS_PER_DOLLAR * REPAID_ADOPTION.value, entered,
       0, 0, 0, false, 0, 0, 0, 0, 0, 0, 0, 0
     )
   }
@@ -1421,9 +1412,9 @@ module IRC_408_ProRataIraBasis {
     requires Clause_72_e_8_B_Ratio(f, places) == share
     requires f.disasterFromTraditional == 0
     requires Clause_RoundToDollars(f.repayable) == repayable
-    requires Clause_RoundToDollars(f.repaidToIra) == toIra && Clause_RoundToDollars(f.repaidToPlan) == 0
+    requires Clause_RoundToDollars(f.repaidToIra) == toIra
     ensures var line15a := line7 - ShareOf(line7, share);
-            var income := IncomeRepaid(ProRataShare, line15a, line7, repayable, toIra, 0);
+            var income := IncomeRepaid(ProRataShare, line15a, line7, repayable, toIra);
             && Clause_408_d_1_TaxableDistributions(f, places) == Pos(line15a - income)
             && Clause_408_o_4_B_BasisForNextYear(f, places)
                == Pos(total - ShareOf(line7, share) + Min(toIra, line7) - income)
@@ -1445,7 +1436,6 @@ module IRC_408_ProRataIraBasis {
     ensures Example1(rolled).disasterFromTraditional == 0
     ensures Clause_RoundToDollars(Example1(rolled).repayable) == REPAID_ADOPTION.value
     ensures Clause_RoundToDollars(Example1(rolled).repaidToIra) == (if rolled then 0 else REPAID_1.value)
-    ensures Clause_RoundToDollars(Example1(rolled).repaidToPlan) == 0
   {
     reveal Example1();
   }
@@ -1487,7 +1477,7 @@ module IRC_408_ProRataIraBasis {
       CENTS_PER_DOLLAR * AMY_PAID.value, 0, 0, 0, 0,
       CENTS_PER_DOLLAR * AMY_PAID.value, 0, 0,
       CENTS_PER_DOLLAR * (AMY_VALUE.value - AMY_PAID.value), 0,
-      0, 0, 0, 0,
+      0, 0, 0,
       0, 0, 0, false, 0, 0, 0, 0, 0, 0, 0, 0
     )
   }
@@ -1499,7 +1489,7 @@ module IRC_408_ProRataIraBasis {
     ensures Clause_72_e_8_B_Ratio(Amy(), places) == Share(1, 1)
     ensures Clause_408_o_TotalBasis(Amy()) == AMY_BASIS.value
     ensures Clause_408A_d_3_C_Converted(Amy()) == 0
-    ensures Amy().repaidToIra == 0 && Amy().repaidToPlan == 0 && Amy().earlierWorksheetBasis == 0
+    ensures Amy().repaidToIra == 0 && Amy().earlierWorksheetBasis == 0
   {
     reveal Amy();
     var amy := Amy();
@@ -1512,7 +1502,7 @@ module IRC_408_ProRataIraBasis {
   lemma AllBasisWhenRatioIsOne(f: Facts, places: nat)
     requires Clause_72_e_8_B_Ratio(f, places) == Share(1, 1)
     requires Clause_408A_d_3_C_Converted(f) == 0 && Clause_408_d_2_B_Distributions(f) > 0
-    requires f.repaidToIra == 0 && f.repaidToPlan == 0
+    requires f.repaidToIra == 0
     ensures Clause_72_e_2_B_IncomePart(f, places) == 0
     ensures Clause_408_o_4_B_BasisForNextYear(f, places)
          == Pos(Clause_408_o_TotalBasis(f) - Clause_408_d_2_B_Distributions(f))
@@ -1551,7 +1541,7 @@ module IRC_408_ProRataIraBasis {
       StatedNondeductible(0), 0, 0, 0, 0, 0,
       0, 0, 0, 0, 0, 0, 0, 0,
       0, 0,
-      0, 0, 0, 0,
+      0, 0, 0,
       CENTS_PER_DOLLAR * paid, 0, 0, false, 0, 0, 0,
       CENTS_PER_DOLLAR * ROTH_REGULAR.value, 0,
       CENTS_PER_DOLLAR * (ROTH_CONVERTED_TAXED.value + ROTH_CONVERTED_UNTAXED.value), 0, 0
@@ -1649,7 +1639,7 @@ module IRC_408_ProRataIraBasis {
   lemma RepaymentIsIncomeAndBasis(f: Facts, places: nat)
     ensures Clause_72_t_2_H_v_IncomeRepaid(f, places) + Clause_72_t_2_H_v_BasisRepaid(f, places)
          == Min(
-              Clause_RoundToDollars(f.repaidToIra) + Clause_RoundToDollars(f.repaidToPlan),
+              Clause_RoundToDollars(f.repaidToIra),
               Clause_408_d_2_B_Distributions(f)
             )
   {}

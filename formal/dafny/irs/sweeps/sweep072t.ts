@@ -411,6 +411,8 @@ function exceptionOf(part: ExceptionPart, row: Early): unknown {
   return byNumber[part.number]?.();
 }
 
+const paid = (plan: unknown, amount: number, includible = amount, simple = false): unknown =>
+  law.Distribution.create_Distribution(plan, toDafny(amount), toDafny(includible), simple);
 const claimOf = (index: number, exception: unknown, amount: number, repaid = 0): unknown =>
   law.Claim.create_Claim(toDafny(index), exception, toDafny(amount), toDafny(repaid));
 
@@ -492,6 +494,20 @@ function checkRothStaysInBasis(scenario: Scenario, owner: Owner, own: Early[]): 
     throw new LeftOut("a Roth IRA distribution over the contributions: Form 8606 Part III");
 }
 
+/*
+ * A first home paid from a Roth IRA. The Form 5329 instructions put it on lines 1 and 2 with exception 09, so it is a
+ * distribution with a claim of its own, and it uses up the $10,000 before the claims on other IRAs. Form 8606 line 20:
+ * the expenses, when the person put money in a Roth IRA for 2020 or earlier, and never more than was paid out.
+ */
+function firstHomeFromRoth(scenario: Scenario, owner: Owner, own: Early[]): number {
+  const roth = facts.readRothIraFact(factMap(scenario), owner);
+  if (roth?.contributionFor2020OrEarlier !== true) return 0;
+  const rows = own.filter((row) => hasDistributionCode(row.distribution, ["J", "T"]));
+  const distributed = total(rows.map((row) => row.distribution.box1)) - (roth.notOnLine19 ?? 0);
+  const left = Math.max(0, 10_000 - (roth.priorFirstTimeHomebuyerDistributions ?? 0));
+  return Math.min(roth.firstTimeHomebuyerExpenses ?? 0, left, Math.max(0, distributed));
+}
+
 function distributionFacts(scenario: Scenario, owner: Owner): FactsInput {
   const own = distributionsOf(scenario, owner);
   checkRothStaysInBasis(scenario, owner, own);
@@ -520,6 +536,11 @@ function distributionFacts(scenario: Scenario, owner: Owner): FactsInput {
   const largest = (read: (part: ExceptionPart) => number | undefined): number =>
     Math.max(0, ...stated.map(({ part }) => read(part) ?? 0));
   const roth = facts.readRothIraFact(map, owner);
+  const home = firstHomeFromRoth(scenario, owner, own);
+  if (home > 0) {
+    claims.unshift(claimOf(distributions.length, Exception.create_FirstHome(), home));
+    distributions.push(paid(PlanKind.create_IndividualRetirementPlan(), home));
+  }
   return {
     distributions,
     claims: [...disasterClaims(rows, disasters), ...homeClaims(rows, disasters), ...claims],
@@ -962,8 +983,6 @@ const plan401k = PlanKind.create_EmployerPlan(false);
 const pension = PlanKind.create_EmployerPlan(true);
 const ira = PlanKind.create_IndividualRetirementPlan();
 
-const paid = (plan: unknown, amount: number, includible = amount, simple = false): unknown =>
-  law.Distribution.create_Distribution(plan, toDafny(amount), toDafny(includible), simple);
 const one = (plan: unknown, exception: unknown, amount: number): FactsInput => ({
   distributions: [paid(plan, amount)],
   claims: [claimOf(0, exception, amount)],
@@ -979,8 +998,8 @@ const child = (name: string, identified = true, died = false): unknown =>
   Exception.create_BirthOrAdoption(text(name), identified, died);
 const emergency = (vested: number, notMadeUp = 0): unknown =>
   Exception.create_EmergencyExpense(toDafny(vested), toDafny(notMadeUp));
-const abuse = (vested: number): unknown =>
-  Exception.create_DomesticAbuse(text("a plan"), toDafny(vested), toDafny(0));
+const abuse = (vested: number, treatedBefore = 0): unknown =>
+  Exception.create_DomesticAbuse(text("a plan"), toDafny(vested), toDafny(treatedBefore));
 const reservist = (days: number): unknown => Exception.create_Reservist(toDafny(days), false);
 const disaster = Exception.create_DisasterRecovery(text("a disaster"), toDafny(0));
 const firstHome = Exception.create_FirstHome();
@@ -989,6 +1008,12 @@ const single = { attained50: false, compensation: 100_000 };
 const status = (name: string) => ({
   filingStatus: dafny.TaxCore.FilingStatus[`create_${name}`](),
 });
+
+const HALFWAY: FactsInput = {
+  attained50: false,
+  rothAdjustedGrossIncome: 157_500,
+  rothValue: 9_000,
+};
 
 const EXAMPLES: ReadonlyArray<[name: string, input: FactsInput, tax: number]> = [
   // Age 55: Notice 87-13, Q&A-20, and the example at age 52 in the 1986 conference report.
@@ -1139,6 +1164,26 @@ const EXAMPLES: ReadonlyArray<[name: string, input: FactsInput, tax: number]> = 
     { ...single, rothAdjustedGrossIncome: 151_000, rothContributions: 7_000, rothValue: 9_000 },
     28,
   ],
+  /*
+   * 408AC3-TEN-DOLLAR-ROUNDING: half of the range, and $3,339 of compensation. The reduction of $1,669.50 goes down
+   * to $1,660, so the limit is $1,679. By the regulation and the worksheet it is $1,670.
+   */
+  [
+    "Roth IRA, a limit of $1,679 on $3,339 of compensation",
+    {
+      ...HALFWAY,
+      compensation: 3_339,
+      rothContributions: 1_779,
+    },
+    6,
+  ],
+  [
+    "Roth IRA, exactly that limit",
+    { ...HALFWAY, compensation: 3_339, rothContributions: 1_679 },
+    0,
+  ],
+  // § 219(g)(2)(B): the $200 does not lift a limit that the compensation sets lower.
+  ["Roth IRA, $150 of compensation", { ...HALFWAY, compensation: 150, rothContributions: 250 }, 6],
   [
     "Roth IRA, a surviving spouse with $200,000",
     {
@@ -1204,6 +1249,28 @@ function checkExamples(): void {
   }
 }
 
+/*
+ * § 408A(c)(3)(A) by itself: the income reduces the limit and never lifts it. § 408A(c)(2) caps the limit again, so no
+ * return shows this.
+ */
+function floorIsNotOverTheMaximum(): void {
+  const ratio = law.__default.ACTIVE__ROTH__RATIO__RULE.dtor_chosen;
+  const tens = law.__default.ACTIVE__ROTH__TEN__DOLLAR__RULE.dtor_chosen;
+  const amounts: Array<[maximum: number, limit: number]> = [
+    [0, 0],
+    [150, 150],
+    [300, 200],
+    [3_339, 1_679],
+  ];
+  for (const [maximum, limit] of amounts) {
+    const range = [157_500, 150_000, 15_000].map(toDafny);
+    const found = law.__default
+      .Clause__408A__c__3__A__ReducedLimit(toDafny(maximum), ...range, PLACES, ratio, tens)
+      .toNumber();
+    tracker.recordNeg(found === limit, `§ 408A(c)(3)(A) on $${maximum}: $${found}, not $${limit}`);
+  }
+}
+
 /* === Negative tests: a wrong line or a wrong fact must break the clause that rules on it === */
 
 /* `gabrelle` has an amount in every part; `riley` has an exception with a limit. */
@@ -1213,7 +1280,7 @@ const LIMITED_RETURN = "riley";
 const BROKEN_FACTS: ReadonlyArray<[scenario: string, change: FactsInput, clause: string]> = [
   [LIMITED_RETURN, { medicalDeduction: 2_899 }, "72(t)(2)/line2"],
   [LIMITED_RETURN, { claims: [] }, "72(t)(2)/line2"],
-  [FULL_RETURN, { distributions: [] }, "72(t)(1)/line1"],
+  [FULL_RETURN, { distributions: [], claims: [] }, "72(t)(1)/line1"],
   [FULL_RETURN, { attained50: true }, "4973(b)/room"],
   [FULL_RETURN, { traditionalContributions: 1_501 }, "4973(b)/room"],
   [FULL_RETURN, { traditionalPrior: 8_001 }, "4973(b)/prior"],
@@ -1231,6 +1298,58 @@ const BROKEN_FACTS: ReadonlyArray<[scenario: string, change: FactsInput, clause:
 const breaks = (violations: Violation[], clause: string): boolean =>
   violations.some((each) => each.clause === clause);
 
+/* The amounts that can be below 0 on a real return: an income, and wages less the deferred pay in them. */
+const SIGNED_FIELDS = ["compensation", "spouseCompensation", "rothAdjustedGrossIncome"];
+/* The fields that hold no plain amount. */
+const OTHER_FIELDS = Object.keys(NOTHING).filter((name) => typeof NOTHING[name] !== "number");
+const AMOUNT_FIELDS = FACT_FIELDS.filter(
+  (name) => !SIGNED_FIELDS.includes(name) && !OTHER_FIELDS.includes(name),
+);
+const oneClaim = (claim: unknown): FactsInput => ({
+  distributions: [paid(ira, 5_000)],
+  claims: [claim],
+});
+
+const NOT_VALID: ReadonlyArray<[name: string, facts: FactsInput]> = [
+  ...AMOUNT_FIELDS.map((name): [string, FactsInput] => [`${name} of -$1`, { [name]: -1 }]),
+  ["a distribution of -$1", { distributions: [paid(ira, -1, 0)] }],
+  ["an income of -$1 in a distribution", { distributions: [paid(ira, 100, -1)] }],
+  ["a claim on a second distribution", oneClaim(claimOf(1, firstHome, 5_000))],
+  ["a claim on distribution -1", oneClaim(claimOf(-1, firstHome, 5_000))],
+  ["a claim of -$1", oneClaim(claimOf(0, firstHome, -1))],
+  ["a repayment of -$1", oneClaim(claimOf(0, child("one"), 5_000, -1))],
+  ["a separation at the age of -1", oneClaim(claimOf(0, separated(-1, 55), 5_000))],
+  ["55 at the separation and 54 at the end of that year", oneClaim(claimOf(0, separated(55, 54), 5_000))], // prettier-ignore
+  ["-1 years of service", oneClaim(claimOf(0, separated(50, 50, true, -1), 5_000))],
+  ["-1 days of active duty", oneClaim(claimOf(0, reservist(-1), 5_000))],
+  ["-$1 vested, emergency", oneClaim(claimOf(0, emergency(-1), 5_000))],
+  ["-$1 not made up", oneClaim(claimOf(0, emergency(5_000, -1), 5_000))],
+  ["-$1 vested, domestic abuse", oneClaim(claimOf(0, abuse(-1), 5_000))],
+  ["-$1 of earlier abuse distributions", oneClaim(claimOf(0, abuse(5_000, -1), 5_000))],
+  [
+    "-$1 of earlier disaster distributions",
+    oneClaim(claimOf(0, Exception.create_DisasterRecovery(text("a disaster"), toDafny(-1)), 5_000)),
+  ],
+];
+
+/* Facts that are not valid: a return that repeats what the module figures from them must still be refused. */
+function invalidFacts(): void {
+  const ofBothChecks = (input: FactsInput): Violation[][] => {
+    const people = listOf([factsOf(input)]);
+    const line8: number = law.__default.Clause__5329__Schedule2Line8(people, PLACES).toNumber();
+    const own = law.__default.ExpectedReturn(factsOf(input), PLACES);
+    const form = law.__default.Check__IRC__072t__4973(factsOf(input), PLACES, own);
+    return [violationsOf(form), checkLine8([NOTHING, input], line8)];
+  };
+  for (const [name, bad] of NOT_VALID)
+    ofBothChecks({ ...NOTHING, ...bad }).forEach((found, index) =>
+      tracker.recordNeg(breaks(found, "facts"), `${name}, check ${index + 1}: passes in silence`),
+    );
+  for (const name of SIGNED_FIELDS)
+    for (const found of ofBothChecks({ ...NOTHING, [name]: -1 }))
+      tracker.recordNeg(found.length === 0, `${name} of -$1 is refused`);
+}
+
 /* === Where the engine differs from the module === */
 
 /*
@@ -1240,6 +1359,8 @@ const breaks = (violations: Violation[], clause: string): boolean =>
 interface KnownDifference {
   what: string;
   why: string;
+  /* Box 1 of the W-2, when the case needs other wages. */
+  wages?: number;
   facts: ReadonlyArray<readonly [category: string, key: string, value: unknown]>;
 }
 
@@ -1262,6 +1383,17 @@ const exceptionFact = (id: string, value: unknown) =>
   ["retirement", facts.makeEarlyDistributionExceptionKey(PAYER, id), value] as const;
 const accountFact = (value: Accounts) =>
   ["retirement", facts.makeTaxFavoredAccountsFactKey("taxpayer"), value] as const;
+const rothHome = (expenses: number, paidOut: number) =>
+  [
+    form1099R("roth", paidOut, false, { box2a: 0, box7: "J" }),
+    ["retirement", facts.makeRothContributionFor2020OrEarlierKey("taxpayer"), true],
+    [
+      "retirement",
+      facts.makeRothIraFactKey("taxpayer"),
+      { contributionBasis: 20_000, firstTimeHomebuyerExpenses: expenses },
+    ],
+  ] as const;
+
 const half = { number: "22", amount: 4_000, accountValue: 8_000 };
 
 const ENGINE_ERRORS: readonly KnownDifference[] = [
@@ -1306,7 +1438,38 @@ const ENGINE_ERRORS: readonly KnownDifference[] = [
   },
 ];
 
+/* Made returns on which both sides must agree: the lines of Form 5329 and Schedule 2 line 8. */
+const AGREE: ReadonlyArray<{ what: string; tax: number; facts: KnownDifference["facts"] }> = [
+  {
+    what: "a first home: $6,000 from a Roth IRA and $10,000 from an IRA, so $4,000 is left for the IRA",
+    tax: 600,
+    facts: [
+      ...rothHome(6_000, 6_000),
+      form1099R("one", 10_000, true),
+      exceptionFact("one", { number: "09", amount: 10_000 }),
+    ],
+  },
+];
+
 const ENGINE_FOLLOWS_THE_FORM: readonly KnownDifference[] = [
+  {
+    what: "a first home of $10,000: $3,000 from a Roth IRA and $7,000 from an IRA",
+    why: "§ 72(t)(8)(A): a homebuyer distribution is what was paid out and used, so the Roth IRA's is $3,000 and $7,000 is left. The instructions for Form 8606 line 20 say to enter the expenses, and the engine enters all $10,000 (8606/partIII.ts line20Of)",
+    facts: [
+      ...rothHome(10_000, 3_000),
+      form1099R("one", 7_000, true),
+      exceptionFact("one", { number: "09", amount: 7_000 }),
+    ],
+  },
+  {
+    what: "half of the Roth IRA range, $3,339 of wages and $1,679 contributed",
+    why: "408AC3-TEN-DOLLAR-ROUNDING: the statute rounds the reduction down and leaves $1,679, the worksheet rounds the limit to $1,670",
+    wages: 3_339,
+    facts: [
+      ["other", facts.OTHER_INCOME_KEYS.prizesAndAwards, 154_161],
+      accountFact({ rothIraContributions: 1_679, rothIraYearEndValue: 9_000 }),
+    ],
+  },
   {
     what: "last year's Roth IRA excess of $1,000, the last $800 withdrawn, then $7,000 contributed",
     why: "4973F2A-ROTH-ENTIRE-BALANCE: the statute takes off the $800, the instructions for line 20 all $1,000",
@@ -1337,17 +1500,22 @@ const ENGINE_FOLLOWS_THE_FORM: readonly KnownDifference[] = [
   },
 ];
 
-function variantOf(base: Scenario, { facts: added }: KnownDifference): Scenario {
+function variantOf(
+  base: Scenario,
+  { facts: added, wages: box1 }: Pick<KnownDifference, "facts" | "wages">,
+): Scenario {
   const kept = base.facts.filter(
     ({ key }) =>
       !facts.isRetirementDistributionFactKey(key) &&
       !key.startsWith("retirement.early_distribution_exception."),
   );
   const employerPays = added.some(([, key]) => key === facts.ARCHER_MSA_KEYS.compensation);
+  const change = {
+    ...(employerPays ? { box12: [{ code: "R", amount: 500 }] } : {}),
+    ...(box1 === undefined ? {} : { box1, box3: box1, box5: box1 }),
+  };
   const wages = kept.map((fact) =>
-    employerPays && fact.category === "wages"
-      ? { ...fact, value: { ...(fact.value as Wages), box12: [{ code: "R", amount: 500 }] } }
-      : fact,
+    fact.category === "wages" ? { ...fact, value: { ...(fact.value as Wages), ...change } } : fact,
   );
   const template = base.facts[0];
   const rows = added.map(([category, key, value]) => ({
@@ -1358,6 +1526,29 @@ function variantOf(base: Scenario, { facts: added }: KnownDifference): Scenario 
     value,
   }));
   return { ...base, facts: [...wages, ...rows] as Scenario["facts"] };
+}
+
+async function runAgreements(): Promise<void> {
+  const base = (await loadScenarios()).find(({ name }) => name === LIMITED_RETURN);
+  if (base === undefined) throw new Error(`no scenario ${LIMITED_RETURN}`);
+  for (const one of AGREE) {
+    const { what, tax } = one;
+    const variant = { ...variantOf(base, one), name: `made: ${what}` };
+    const result = await wholeReturn(variant);
+    const read = line8Of(result);
+    if ("why" in read) {
+      tracker.recordFail(`${variant.name}: ${read.why}`);
+      continue;
+    }
+    const input = factsInput(variant, result, "taxpayer");
+    const found = [
+      ...checkLine8([input], read.line8),
+      ...checkForm(input, readSnapshot(linesOf(result, FORM))),
+      ...checkLine8([input], tax),
+    ];
+    record(variant.name, found);
+    tracker.recordNeg(checkLine8([input], tax + 1).length > 0, `${variant.name}, $1 more`);
+  }
 }
 
 async function runKnownDifferences(title: string, all: readonly KnownDifference[]): Promise<void> {
@@ -1372,8 +1563,11 @@ async function runKnownDifferences(title: string, all: readonly KnownDifference[
       tracker.recordFail(`known difference: ${one.what}: ${read.why}`);
       continue;
     }
-    const people = listOf([factsOf(factsInput(variant, result, "taxpayer"))]);
+    const input = factsInput(variant, result, "taxpayer");
+    const people = listOf([factsOf(input)]);
     const tax: number = law.__default.Clause__5329__Schedule2Line8(people, PLACES).toNumber();
+    if (checkLine8([input], tax).length > 0)
+      tracker.recordFail(`known difference with facts that are not valid: ${one.what}`);
     console.log(`  - ${one.what}: engine $${read.line8}, module $${tax}. ${one.why}.`);
     if (tax === read.line8)
       tracker.recordFail(`known difference no longer differs, remove it: ${one.what}`);
@@ -1412,6 +1606,9 @@ function negativeTests(): void {
 await sweepScenarios();
 checkExamples();
 negativeTests();
+floorIsNotOverTheMaximum();
+invalidFacts();
+await runAgreements();
 
 console.log(
   `Returns checked: ${counts.returns} (${counts.people} people). ${counts.withFacts} hold a fact that this module uses; ` +

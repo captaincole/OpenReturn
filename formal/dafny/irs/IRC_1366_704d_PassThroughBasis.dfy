@@ -11,6 +11,13 @@
  *
  * Shares in proportion: no text says how to round them. This module rounds each running total, so
  * that the shares add up to the amount that is shared. `Prorate` is the one place that does it.
+ *
+ * Distributions of a partnership: the facts give their order, and not the date of income, a contribution
+ * or a new share of debt. So the basis before the first distribution is line 7 of the worksheet, with all
+ * the increases of the year. Regulations § 1.705-1(a)(1) finds basis "ordinarily ... as of the end of a
+ * partnership taxable year". For a distribution early in the year that is no advance of income,
+ * § 731(a)(1), "immediately before the distribution", can leave a later increase out. This module does not
+ * check that, and the engine does not figure it.
  */
 
 include "../shared/TaxCore.dfy"
@@ -52,7 +59,7 @@ module IRC_1366_704d_PassThroughBasis {
     Line8cBeforeLosses,
     IrsSourceIds.CFR_s1_1366_2__a_4_i,
     IrsSourceIds.CORPUS_irs_7203_face_2025__face_part_i__b02,
-    "The regulation takes into account only increases under § 1367(a)(1) and decreases under § 1367(a)(2)(A), (D) and (E). The reduction for a credit is under § 50(c)(5). Form 7203 puts it on line 8c, ahead of the losses, and under an election on line 13, after them. The regulation is followed. OPEN for a tax professional: read as strictly, the same word would leave out this year's contributions, which the form counts."
+    "The regulation takes into account only increases under § 1367(a)(1) and decreases under § 1367(a)(2)(A), (D) and (E). The reduction for a credit is under § 50(c)(5). Form 7203 puts it on line 8c, ahead of the losses, and under an election on line 13, after them. The regulation is followed: when the losses or a loan need the basis that the credit takes, this module puts the credit on line 13. OPEN for a tax professional: read as strictly, the same word would leave out this year's contributions, which the form counts."
   )
 
   // § 1366(d)(1)(B): is the debt basis for the loss limit taken before or after nondeductible expenses?
@@ -151,6 +158,19 @@ module IRC_1366_704d_PassThroughBasis {
     "§ 704(d)(1) limits a loss to the adjusted basis of the interest at the end of the year. § 705(a)(3) lowers that basis by oil and gas depletion, and § 50(c)(5)(A) by a credit. The regulation lists only the decreases of § 705(a)(2) before the losses. The statute is followed. The partner's worksheet takes depletion first too, on line 13."
   )
 
+  // §§ 731(a)(1) and 732(a)(2): does money that is no part of a property distribution come off basis before
+  // the property or after it?
+  datatype LaterMoneyReading = InOrderOfTime | MoneyOfTheYearFirst
+
+  const ACTIVE_LATER_MONEY_RULE: RuleChoice<LaterMoneyReading> := RuleChoice(
+    "731-LATER-MONEY",
+    InOrderOfTime,
+    MoneyOfTheYearFirst,
+    IrsSourceIds.CFR_s1_731_1__a_1_ii,
+    IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_8c__b01,
+    "§ 732(a)(2) takes only the money of the same transaction off the basis before property, and § 731(a)(1) tests each payment of money against the basis immediately before it. The regulation puts advances and drawings on the last day of the year, so they come after property of an earlier day. The worksheet has one line for the money of the year, 8a, and gives property the remaining basis on line 8c. Its instructions say that a distribution can need the basis at its own point in time. The order of time is followed. OPEN for a tax professional: when the property is itself an advance, both are on the last day, and no text says whether they are one transaction. The facts state it (moneyWithIt)."
+  )
+
   // The readings in force. The clauses take them as an argument, so that a theorem can compare two.
   datatype Readings = Readings(
     stockLimit: StockLimitReading,
@@ -162,7 +182,8 @@ module IRC_1366_704d_PassThroughBasis {
     soldShares: SoldSharesReading,
     giftsAndTaxes: GiftsAndTaxesReading,
     carriedLoss: CarriedLossReading,
-    partnerDecreases: PartnerDecreasesReading
+    partnerDecreases: PartnerDecreasesReading,
+    laterMoney: LaterMoneyReading
   )
 
   const CHOSEN: Readings := Readings(
@@ -175,7 +196,8 @@ module IRC_1366_704d_PassThroughBasis {
     ACTIVE_SOLD_SHARES_RULE.chosen,
     ACTIVE_GIFTS_AND_TAXES_RULE.chosen,
     ACTIVE_CARRIED_LOSS_RULE.chosen,
-    ACTIVE_PARTNER_DECREASES_RULE.chosen
+    ACTIVE_PARTNER_DECREASES_RULE.chosen,
+    ACTIVE_LATER_MONEY_RULE.chosen
   )
 
   function RecordOf<T>(rule: RuleChoice<T>, kind: string, chosen: string, rejected: string, when: string): RuleConflictRecord {
@@ -216,7 +238,10 @@ module IRC_1366_704d_PassThroughBasis {
         "A partner's loss carried from an earlier year, and basis that rises by anything but a contribution"),
       RecordOf(ACTIVE_PARTNER_DECREASES_RULE, "partial_conflict",
         "EveryDecreaseOfBasis (§§ 704(d)(1), 705(a)(3) and 50(c)(5)(A))", "OnlySection705a2 (26 CFR § 1.704-1(d)(2))",
-        "A partner's oil and gas depletion or a credit's reduction, and losses above the basis that is left")
+        "A partner's oil and gas depletion or a credit's reduction, and losses above the basis that is left"),
+      RecordOf(ACTIVE_LATER_MONEY_RULE, "partial_conflict",
+        "InOrderOfTime (§ 731(a)(1) and 26 CFR § 1.731-1(a)(1)(ii))", "MoneyOfTheYearFirst (the order of worksheet lines 8a and 8c)",
+        "Property and, in another transaction, money or a smaller share of liabilities, together above the partner's basis")
     ]
   }
 
@@ -483,12 +508,22 @@ module IRC_1366_704d_PassThroughBasis {
     if f.electsLossesFirst || Clause_1367a2A_BasisAfterDistributions(f) == 0 then 0 else amount
   }
 
-  function Line9(f: Facts): Dollars {
-    OnLine8(f, f.nondeductible) + OnLine8(f, f.oilGasDepletion) + OnLine8(f, f.creditReduction)
+  // Line 8c, or 0 when the credit goes on line 13.
+  function Line9(f: Facts, line8c: Dollars): Dollars {
+    OnLine8(f, f.nondeductible) + OnLine8(f, f.oilGasDepletion) + line8c
   }
 
-  function Line10(f: Facts): Dollars {
-    Pos(Clause_1367a2A_BasisAfterDistributions(f) - Line9(f))
+  function Line10(f: Facts, line8c: Dollars): Dollars {
+    Pos(Clause_1367a2A_BasisAfterDistributions(f) - Line9(f, line8c))
+  }
+
+  // § 50(c)(5) and 26 CFR § 1.1366-2(a)(4)(i): the credit does not lower the limit for the losses. The form
+  // prints it on line 8c, and line 11 "can't exceed the amount on line 10". So line 8c holds it as long as
+  // line 10 still covers the losses and the basis that goes to the loans. When it does not, the credit comes
+  // after them, on line 13, where the form puts it under an election for the same reason.
+  function Clause_50c5_OnLine8c(f: Facts, r: Readings, taken: Dollars): Dollars {
+    var line8c := OnLine8(f, f.creditReduction);
+    if r.credit == Line8cBeforeLosses || taken <= Line10(f, line8c) then line8c else 0
   }
 
   // § 1366(d)(1): the losses allowed from stock basis.
@@ -500,10 +535,9 @@ module IRC_1366_704d_PassThroughBasis {
     LossesFromStock(f, r, BasisOfSharesSold(f, r))
   }
 
-  // Lines 12 to 14: "If the result is zero or less, enter -0-, skip lines 11 through 14". Line 11 is what the
-  // law allows: under 50C-CREDIT-BEFORE-LOSSES it can be above line 10.
-  function AfterLine10(f: Facts, amount: Dollars): Dollars {
-    if Line10(f) == 0 then 0 else amount
+  // Lines 12 and 13: "If the result is zero or less, enter -0-, skip lines 11 through 14".
+  function AfterLine10(line10: Dollars, amount: Dollars): Dollars {
+    if line10 == 0 then 0 else amount
   }
 
   // § 1367(a)(2): "decreased for any period (but not below zero)".
@@ -514,14 +548,16 @@ module IRC_1366_704d_PassThroughBasis {
   // Part I. `restored` is the net increase that goes to the loans, line 12; `sold` is on line 13.
   function PartIOf(f: Facts, r: Readings, sold: Dollars, restored: Dollars): PartI {
     var line11 := LossesFromStock(f, r, sold);
-    var line12 := AfterLine10(f, restored);
-    var onLine13 := if f.electsLossesFirst then Clause_1367a2DE_Nondeductibles(f) + f.creditReduction else 0;
-    var line13 := AfterLine10(f, f.otherDecreases + sold + onLine13);
+    var line8c := Clause_50c5_OnLine8c(f, r, line11 + restored);
+    var line10 := Line10(f, line8c);
+    var line12 := AfterLine10(line10, restored);
+    var elected := if f.electsLossesFirst then Clause_1367a2DE_Nondeductibles(f) else 0;
+    var line13 := AfterLine10(line10, f.otherDecreases + sold + elected + f.creditReduction - line8c);
     PartI(
       f.stockBasisAtStart, f.contributed, Line4(f), Clause_1368d_BasisBeforeDistributions(f), f.distributions,
       Clause_1367a2A_BasisAfterDistributions(f), OnLine8(f, f.nondeductible), OnLine8(f, f.oilGasDepletion),
-      OnLine8(f, f.creditReduction), Line9(f), Line10(f), line11, line12, line13, line11 + line12 + line13,
-      Clause_1367a2_StockBasisAtEnd(Line10(f), line11 + line12 + line13)
+      line8c, Line9(f, line8c), line10, line11, line12, line13, line11 + line12 + line13,
+      Clause_1367a2_StockBasisAtEnd(line10, line11 + line12 + line13)
     )
   }
 
@@ -884,9 +920,13 @@ module IRC_1366_704d_PassThroughBasis {
   // carryover on a sale) are a gap of the engine. Lines 3d and 9b (liabilities assumed), 5 (gain on a
   // contribution) and 8b (§ 737) have no fact in the engine. OutOfScope lists them.
 
-  // Property of one or more distributions in the year, with the money of the same transactions.
-  datatype Property = NoProperty | Property(
-    basisToPartnership: Dollars, moneyWithIt: Dollars, inLiquidation: bool
+  // Property that the partnership distributed on one day. The facts list the days in order. The money is a
+  // part of line 8a or of line 9a, or of both.
+  datatype PropertyDistribution = PropertyDistribution(
+    moneyBefore: Dollars,         // Paid after the day before and ahead of this one, and no advance of income
+    moneyWithIt: Dollars,         // Of the same transaction. Both hold deemed money of § 752(b)
+    basisToPartnership: Dollars,
+    inLiquidation: bool           // It ends the partner's whole interest
   )
 
   datatype PartnerFacts = PartnerFacts(
@@ -897,17 +937,28 @@ module IRC_1366_704d_PassThroughBasis {
     increases: seq<IncreaseLine>,     // Lines 4a to 4l
     excessDepletion: Dollars,         // Line 6. The engine takes no such fact for a partner
     moneyDistributed: Dollars,        // Line 8a: box 19 code A
-    property: Property,               // Line 8c: box 19 code C and the partnership's statement
+    properties: seq<PropertyDistribution>, // Line 8c: box 19 code C and the partnership's statement
     nondeductible: Dollars,           // Line 12: box 18 code C
     oilGasDepletion: Dollars,         // Line 13. The engine takes no such fact for a partner
     creditReduction: Dollars,         // § 50(c)(5)(A). No line, and the engine takes no such fact
     losses: seq<LossLine>             // Lines 15a to 15p, one entry for each item
   )
 
+  // Nothing follows the distribution that ends the interest.
+  predicate ValidProperties(ds: seq<PropertyDistribution>) {
+    forall i :: 0 <= i < |ds| ==>
+      && ds[i].moneyBefore >= 0 && ds[i].moneyWithIt >= 0 && ds[i].basisToPartnership >= 0
+      && (ds[i].inLiquidation ==> i == |ds| - 1)
+  }
+
+  function MoneyStated(ds: seq<PropertyDistribution>): Dollars {
+    if |ds| == 0 then 0 else ds[0].moneyBefore + ds[0].moneyWithIt + MoneyStated(ds[1..])
+  }
+
   predicate ValidPartnerFacts(p: PartnerFacts) {
     && p.basisAtStart >= 0 && p.contributed >= 0 && p.liabilitiesAtStart >= 0 && p.liabilitiesAtEnd >= 0
     && ValidIncreases(p.increases) && p.excessDepletion >= 0 && p.moneyDistributed >= 0
-    && (p.property.Property? ==> p.property.basisToPartnership >= 0 && p.property.moneyWithIt >= 0)
+    && ValidProperties(p.properties) && MoneyStated(p.properties) <= Clause_752b_MoneyOfTheYear(p)
     && p.nondeductible >= 0 && p.oilGasDepletion >= 0 && p.creditReduction >= 0
     && ValidLosses(p.losses)
   }
@@ -934,32 +985,89 @@ module IRC_1366_704d_PassThroughBasis {
     p.basisAtStart + p.contributed + Clause_752_DeemedMoney(p).0 + SumSeq(IncreaseLines(p.increases)) + p.excessDepletion
   }
 
-  // § 732(a): the partnership's basis in the property, which "shall not exceed the adjusted basis of such
-  // partner's interest in the partnership reduced by any money distributed in the same transaction". (b): in
-  // liquidation, all of that reduced basis. The basis is the worksheet's line 7 (26 CFR § 1.705-1(a)(1)).
-  function Clause_732_PropertyBasis(p: PartnerFacts): Dollars {
-    match p.property
-    case NoProperty => 0
-    case Property(basis, money, inLiquidation) =>
-      var left := Pos(Clause_705a1_BasisBeforeDecreases(p) - money);
-      if inLiquidation then left else Min(basis, left)
+  // Lines 8a and 9a. § 752(b): a smaller share of liabilities is "considered as a distribution of money".
+  function Clause_752b_MoneyOfTheYear(p: PartnerFacts): Dollars {
+    p.moneyDistributed + Clause_752_DeemedMoney(p).1
   }
 
-  // § 733: money, and the basis of other property to the partner.
-  function Clause_733_Distributions(p: PartnerFacts): Dollars {
-    p.moneyDistributed + Clause_732_PropertyBasis(p) + Clause_752_DeemedMoney(p).1
+  // One distribution, or the money and the property of one transaction.
+  datatype Transaction = Transaction(money: Dollars, basisToPartnership: Dollars, inLiquidation: bool)
+
+  // The distributions of the year, in the order in which they take basis. 26 CFR § 1.731-1(a)(1)(ii):
+  // "advances or drawings of money ... shall be treated as current distributions made on the last day of the
+  // partnership taxable year". Rev. Rul. 94-4 says the same of deemed money, up to the partner's share of
+  // income (as Rev. Rul. 2003-56 restates it). So money that the facts put with no property, and not ahead of one, comes last.
+  function Clause_Reg731_1a1ii_InOrder(p: PartnerFacts, r: Readings): seq<Transaction> {
+    var all := Clause_752b_MoneyOfTheYear(p);
+    match r.laterMoney
+    case InOrderOfTime => ByDay(p.properties, all - MoneyStated(p.properties))
+    case MoneyOfTheYearFirst => [Transaction(all, 0, false)] + PropertyOnly(p.properties)
+  }
+
+  function ByDay(ds: seq<PropertyDistribution>, later: Dollars): seq<Transaction> {
+    if |ds| == 0 then [Transaction(later, 0, false)]
+    else if ds[0].inLiquidation then [Clause_Reg761_1d_Liquidation(ds[0], later)]
+    else [Transaction(ds[0].moneyBefore, 0, false), Transaction(ds[0].moneyWithIt, ds[0].basisToPartnership, false)] + ByDay(ds[1..], later)
+  }
+
+  // § 761(d) and 26 CFR § 1.761-1(d): a liquidation can be "a series of distributions", and "the interest will
+  // not be considered as liquidated until the final distribution has been made". So no money of the year comes
+  // after it: a partner who is out has no share of income to draw on, and no share of liabilities.
+  function Clause_Reg761_1d_Liquidation(d: PropertyDistribution, later: Dollars): Transaction {
+    Transaction(d.moneyBefore + d.moneyWithIt + later, d.basisToPartnership, true)
+  }
+
+  function PropertyOnly(ds: seq<PropertyDistribution>): seq<Transaction> {
+    seq(|ds|, i requires 0 <= i < |ds| => Transaction(0, ds[i].basisToPartnership, ds[i].inLiquidation))
+  }
+
+  // § 732(a): the partnership's basis in the property, which "shall not exceed the adjusted basis of such
+  // partner's interest in the partnership reduced by any money distributed in the same transaction". (b): in
+  // liquidation, all of that reduced basis.
+  function Clause_732_PropertyBasis(basis: Dollars, t: Transaction): Dollars {
+    var left := Pos(basis - t.money);
+    if t.inLiquidation then left else Min(t.basisToPartnership, left)
+  }
+
+  // § 733: "reduced (but not below zero) by" the money and the basis of the property to the partner.
+  function Clause_733_BasisLeft(basis: Dollars, t: Transaction): Dollars {
+    Pos(basis - t.money - Clause_732_PropertyBasis(basis, t))
+  }
+
+  // Line 8c: what all the property takes.
+  function PropertyBasisTaken(basis: Dollars, ts: seq<Transaction>): Dollars
+    decreases |ts|
+  {
+    if |ts| == 0 then 0
+    else Clause_732_PropertyBasis(basis, ts[0]) + PropertyBasisTaken(Clause_733_BasisLeft(basis, ts[0]), ts[1..])
+  }
+
+  // § 731(a)(1): gain only "to the extent that any money distributed exceeds the adjusted basis of such
+  // partner's interest in the partnership immediately before the distribution".
+  function Clause_731a1_Gain(basis: Dollars, ts: seq<Transaction>): Dollars
+    decreases |ts|
+  {
+    if |ts| == 0 then 0
+    else Pos(ts[0].money - basis) + Clause_731a1_Gain(Clause_733_BasisLeft(basis, ts[0]), ts[1..])
+  }
+
+  function Line8c(p: PartnerFacts, r: Readings): Dollars {
+    PropertyBasisTaken(Clause_705a1_BasisBeforeDecreases(p), Clause_Reg731_1a1ii_InOrder(p, r))
+  }
+
+  function Line11b(p: PartnerFacts, r: Readings): Dollars {
+    Clause_731a1_Gain(Clause_705a1_BasisBeforeDecreases(p), Clause_Reg731_1a1ii_InOrder(p, r))
+  }
+
+  // Line 10: money, and the basis of other property to the partner.
+  function Clause_733_Distributions(p: PartnerFacts, r: Readings): Dollars {
+    Clause_752b_MoneyOfTheYear(p) + Line8c(p, r)
   }
 
   // § 705(a)(2): "decreased (but not below zero) by distributions by the partnership as provided in
   // section 733".
-  function Clause_705a2_BasisAfterDistributions(p: PartnerFacts): Dollars {
-    Pos(Clause_705a1_BasisBeforeDecreases(p) - Clause_733_Distributions(p))
-  }
-
-  // § 731(a)(1): gain "to the extent that any money distributed exceeds the adjusted basis". Property
-  // takes no more basis than is left (§ 732(a)(2)), so an excess is money.
-  function Clause_731a1_Gain(p: PartnerFacts): Dollars {
-    Pos(Clause_733_Distributions(p) - Clause_705a1_BasisBeforeDecreases(p))
+  function Clause_705a2_BasisAfterDistributions(p: PartnerFacts, r: Readings): Dollars {
+    Pos(Clause_705a1_BasisBeforeDecreases(p) - Clause_733_Distributions(p, r))
   }
 
   // § 705(a)(2)(B) and (a)(3): nondeductible expenses, and oil and gas depletion, "but not below zero".
@@ -967,7 +1075,7 @@ module IRC_1366_704d_PassThroughBasis {
   // the engine reports a gap for it.
   function Clause_705a_OtherDecreases(p: PartnerFacts, r: Readings): Dollars {
     var depletion := if r.partnerDecreases == EveryDecreaseOfBasis then p.oilGasDepletion else 0;
-    Min(p.nondeductible + depletion, Clause_705a2_BasisAfterDistributions(p))
+    Min(p.nondeductible + depletion, Clause_705a2_BasisAfterDistributions(p, r))
   }
 
   // § 50(c)(5)(A): the basis of "a partner's interest in a partnership ... shall be appropriately adjusted" for
@@ -979,7 +1087,7 @@ module IRC_1366_704d_PassThroughBasis {
   // § 704(d)(1), "the adjusted basis of such partner's interest in the partnership at the end of the partnership
   // year"; 26 CFR § 1.704-1(d)(1): "before reduction by current year's losses".
   function Clause_704d1_BasisForLosses(p: PartnerFacts, r: Readings): Dollars {
-    Pos(Clause_705a2_BasisAfterDistributions(p) - Clause_705a_OtherDecreases(p, r) - Clause_50c5A_CreditReduction(p, r))
+    Pos(Clause_705a2_BasisAfterDistributions(p, r) - Clause_705a_OtherDecreases(p, r) - Clause_50c5A_CreditReduction(p, r))
   }
 
   // § 704(d)(3)(A): the amounts of § 702(a)(4) and (6) count. (B): not "to the extent of the partner's
@@ -1042,8 +1150,8 @@ module IRC_1366_704d_PassThroughBasis {
     PartnerSnapshot(
       p.basisAtStart, p.contributed, p.liabilitiesAtEnd, p.liabilitiesAtStart, Clause_752_DeemedMoney(p).0,
       IncreaseLines(p.increases), SumSeq(IncreaseLines(p.increases)), Clause_705a1_BasisBeforeDecreases(p),
-      p.moneyDistributed, Clause_732_PropertyBasis(p), Clause_752_DeemedMoney(p).1, Clause_733_Distributions(p),
-      Clause_705a2_BasisAfterDistributions(p), Clause_731a1_Gain(p), Clause_705a_OtherDecreases(p, r), line14,
+      p.moneyDistributed, Line8c(p, r), Clause_752_DeemedMoney(p).1, Clause_733_Distributions(p, r),
+      Clause_705a2_BasisAfterDistributions(p, r), Line11b(p, r), Clause_705a_OtherDecreases(p, r), line14,
       rows, AllowedInRows(rows), Clause_705a2A_BasisAtEnd(p, r, line14 - AllowedInRows(rows))
     )
   }
@@ -1217,9 +1325,15 @@ module IRC_1366_704d_PassThroughBasis {
     seq(|lines|, i requires 0 <= i < |lines| => lines[i].line)
   }
 
+  // A check on facts that cannot be true says so, and does not pass.
+  function InvalidFacts(): seq<ClauseViolation> {
+    [ClauseViolation("IRC_1366_704d", "facts", "An amount is below 0, or two facts contradict each other", 0, 0)]
+  }
+
   function Check_IRC_1366(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
-    ensures |Check_IRC_1366(f, r)| == 0 <==> ReturnObeys_IRC_1366(f, r)
+    ensures |Check_IRC_1366(f, r)| == 0 <==> ValidFacts(f) && ReturnObeys_IRC_1366(f, r)
   {
+    if !ValidFacts(f) then InvalidFacts() else
     var columns := ExpectedColumns(f, CHOSEN);
     var rows := ExpectedPartIII(f, CHOSEN);
     var printed := Printed(LineNames(f.losses), rows);
@@ -1238,10 +1352,12 @@ module IRC_1366_704d_PassThroughBasis {
   function Check_IRC_1366_SharesSold(f: Facts, line3: seq<Dollars>, partI: PartI, partIII: seq<LossRow>): seq<ClauseViolation>
     requires f.sale != NoSale
     ensures |Check_IRC_1366_SharesSold(f, line3, partI, partIII)| == 0 <==>
+      && ValidFacts(f)
       && line3 == IncreaseLines(SharesSold(f).increases)
       && partI == PartIOf(SharesSold(f), CHOSEN, 0, Clause_1377a1_PartOfSharesSold(f.sale, SumSeq(Restored(f, CHOSEN))))
       && partIII == Printed(LineNames(f.losses), RowsOfSharesSold(f, CHOSEN)).1
   {
+    if !ValidFacts(f) then InvalidFacts() else
     var sold := SharesSold(f);
     var printed := Printed(LineNames(f.losses), RowsOfSharesSold(f, CHOSEN));
     CheckAmounts("7203 line", "Increases, § 1367(a)(1)", IncreaseNames(sold.increases), IncreaseLines(sold.increases), line3)
@@ -1253,8 +1369,9 @@ module IRC_1366_704d_PassThroughBasis {
   // amounts carried to next year.
   function Check_IRC_1366_Items(f: Facts, deducted: seq<Dollars>, carried: seq<Dollars>): seq<ClauseViolation>
     ensures |Check_IRC_1366_Items(f, deducted, carried)| == 0 <==>
-      deducted == ExpectedDeductions(f, CHOSEN) && carried == ExpectedCarryovers(f, CHOSEN)
+      ValidFacts(f) && deducted == ExpectedDeductions(f, CHOSEN) && carried == ExpectedCarryovers(f, CHOSEN)
   {
+    if !ValidFacts(f) then InvalidFacts() else
     CheckAmounts("1366(d) allowed", "Deducted this year", LineNames(f.losses), ExpectedDeductions(f, CHOSEN), deducted)
     + CheckAmounts("1366(d) carried", "Carried to next year", LineNames(f.losses), ExpectedCarryovers(f, CHOSEN), carried)
   }
@@ -1279,8 +1396,9 @@ module IRC_1366_704d_PassThroughBasis {
   }
 
   function Check_IRC_704d(p: PartnerFacts, r: PartnerSnapshot): seq<ClauseViolation>
-    ensures |Check_IRC_704d(p, r)| == 0 <==> ReturnObeys_IRC_704d(p, r)
+    ensures |Check_IRC_704d(p, r)| == 0 <==> ValidPartnerFacts(p) && ReturnObeys_IRC_704d(p, r)
   {
+    if !ValidPartnerFacts(p) then InvalidFacts() else
     var e := ExpectedPartnerReturn(p, CHOSEN);
     CheckField("worksheet line 1", "Basis at the start", e.line1, r.line1)
     + CheckField("worksheet line 2", "Contributions", e.line2, r.line2)
@@ -1305,8 +1423,9 @@ module IRC_1366_704d_PassThroughBasis {
 
   function Check_IRC_704d_Items(p: PartnerFacts, deducted: seq<Dollars>, carried: seq<Dollars>): seq<ClauseViolation>
     ensures |Check_IRC_704d_Items(p, deducted, carried)| == 0 <==>
-      deducted == ExpectedPartnerDeductions(p, CHOSEN) && carried == ExpectedPartnerCarryovers(p, CHOSEN)
+      ValidPartnerFacts(p) && deducted == ExpectedPartnerDeductions(p, CHOSEN) && carried == ExpectedPartnerCarryovers(p, CHOSEN)
   {
+    if !ValidPartnerFacts(p) then InvalidFacts() else
     CheckAmounts("704(d) allowed", "Deducted this year", LineNames(p.losses), ExpectedPartnerDeductions(p, CHOSEN), deducted)
     + CheckAmounts("704(d) carried", "Carried to next year", LineNames(p.losses), ExpectedPartnerCarryovers(p, CHOSEN), carried)
   }
@@ -1374,15 +1493,31 @@ module IRC_1366_704d_PassThroughBasis {
       ClauseCitation("Clause_705a1_BasisBeforeDecreases", [
         IrsSourceIds.USC_s705__a, IrsSourceIds.USC_s705__a_1, IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_7__b01
       ]),
+      ClauseCitation("Clause_50c5_OnLine8c", [
+        IrsSourceIds.USC_s50__c_5, IrsSourceIds.CFR_s1_1366_2__a_4_i, IrsSourceIds.CORPUS_irs_7203_face_2025__face_part_i__b02,
+        IrsSourceIds.CORPUS_irs_7203_inst_2025__line_11__b01, IrsSourceIds.CORPUS_irs_7203_inst_2025__line_13__b01
+      ]),
+      ClauseCitation("Clause_752b_MoneyOfTheYear", [IrsSourceIds.USC_s752__b, IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_8a__b01]),
+      ClauseCitation("Clause_Reg731_1a1ii_InOrder", [
+        IrsSourceIds.CFR_s1_731_1__a_1_i, IrsSourceIds.CFR_s1_731_1__a_1_ii,
+        IrsSourceIds.CORPUS_irs_1065k1_inst_2025__partnership_basis_worksheet_specific__b01
+      ]),
+      ClauseCitation("Clause_Reg761_1d_Liquidation", [IrsSourceIds.CFR_s1_761_1__d, IrsSourceIds.USC_s732__b]),
+      ClauseCitation("Clause_733_BasisLeft", [IrsSourceIds.USC_s733__text, IrsSourceIds.USC_s733__1, IrsSourceIds.USC_s733__2]),
       ClauseCitation("Clause_733_Distributions", [IrsSourceIds.USC_s733__text, IrsSourceIds.USC_s733__1, IrsSourceIds.USC_s733__2]),
       ClauseCitation("Clause_705a2_BasisAfterDistributions", [IrsSourceIds.USC_s705__a_2]),
-      ClauseCitation("Clause_731a1_Gain", [IrsSourceIds.USC_s731__a, IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_11b__b01]),
+      ClauseCitation("Clause_731a1_Gain", [
+        IrsSourceIds.USC_s731__a, IrsSourceIds.CFR_s1_731_1__a_1_i, IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_11b__b01
+      ]),
       ClauseCitation("Clause_705a_OtherDecreases", [
         IrsSourceIds.USC_s705__a_2, IrsSourceIds.USC_s705__a_3, IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_12_4__b01
       ]),
       ClauseCitation("Clause_704d1_BasisForLosses", [IrsSourceIds.USC_s704__d, IrsSourceIds.CFR_s1_704_1__d_1, IrsSourceIds.CFR_s1_704_1__d_2]),
       ClauseCitation("Clause_50c5A_CreditReduction", [IrsSourceIds.USC_s50__c_5]),
-      ClauseCitation("Clause_732_PropertyBasis", [IrsSourceIds.USC_s732__a, IrsSourceIds.USC_s732__b, IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_8c__b01]),
+      ClauseCitation("Clause_732_PropertyBasis", [
+        IrsSourceIds.USC_s732__a, IrsSourceIds.USC_s732__b, IrsSourceIds.CFR_s1_732_1__a, IrsSourceIds.CFR_s1_732_1__b,
+        IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_8c__b01
+      ]),
       ClauseCitation("Clause_705a2A_BasisAtEnd", [IrsSourceIds.USC_s705__a_2, IrsSourceIds.USC_s705__a_3, IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_18__b01]),
       ClauseCitation("Clause_1377a1_PartOfSharesSold", [IrsSourceIds.USC_s1377__a_1, IrsSourceIds.CFR_s1_1377_1__a_1, IrsSourceIds.CFR_s1_1377_1__a_2_ii]),
       ClauseCitation("Clause_704d3_Counts", [
@@ -1452,6 +1587,18 @@ module IRC_1366_704d_PassThroughBasis {
     + ForOneReason([
       IrsSourceIds.CORPUS_irs_1065k1_inst_2025__line_8b__b01
     ], "Not covered: a distribution under § 737. The engine reports a gap for it.")
+    + ForOneReason([
+      IrsSourceIds.USC_s731__c_1
+    ], "Not covered: marketable securities that count as money at their value (worksheet line 8a). The engine reports a gap for them.")
+    + ForOneReason([
+      IrsSourceIds.USC_s732__e
+    ], "Not covered: the part of a distribution that § 751(b) treats as a sale. The engine reports a gap for it.")
+    + ForOneReason([
+      IrsSourceIds.CFR_s1_732_1__c_3
+    ], "Not covered: in a liquidation, unrealized receivables and inventory take no more than the partnership's basis, and the rest is a loss. The engine reports a gap for it.")
+    + ForOneReason([
+      IrsSourceIds.CFR_s1_705_1__a_1
+    ], "Covered in part. Not covered: the basis on the day of a distribution, when income or a contribution of the year came later. The facts have no dates for these, and the engine takes the basis of the year end.")
     + ForOneReason([
       IrsSourceIds.USC_s1367__b_1
     ], "Not covered: income raises basis only as far as the owner reports it. The engine reports each Schedule K-1 item it counts.")
@@ -1760,6 +1907,38 @@ module IRC_1366_704d_PassThroughBasis {
     SumOfOne(1);
   }
 
+  // "This amount can't exceed the amount on line 10": lines 11 and 12 together never do, with a credit too.
+  lemma Theorem_Line10CoversTheLosses(f: Facts)
+    requires ValidFacts(f)
+    ensures ExpectedPartI(f, CHOSEN).line11 <= ExpectedPartI(f, CHOSEN).line10
+    ensures f.sale == NoSale ==> ExpectedPartI(f, CHOSEN).line11 + ExpectedPartI(f, CHOSEN).line12 <= ExpectedPartI(f, CHOSEN).line10
+  {
+    LossFacts(f, CHOSEN);
+    SumOfIncreases(f.increases);
+    RestoredWithinNetIncrease(f, CHOSEN);
+    SoldBasisNonNegative(f, CHOSEN);
+  }
+
+  lemma RestoredWithinNetIncrease(f: Facts, r: Readings)
+    requires ValidFacts(f)
+    ensures 0 <= SumSeq(Restored(f, r)) <= Clause_1367b2B_NetIncrease(f, r)
+  {
+    var loans := Netted(f.loans);
+    var netIncrease := Clause_1367b2B_NetIncrease(f, r);
+    var repaid := Reductions(loans, true);
+    var others := Reductions(loans, false);
+    SumSeqNonNeg(repaid);
+    SumSeqNonNeg(others);
+    var first := Min(netIncrease, SumSeq(repaid));
+    Theorem_SharesAddUp(first, repaid);
+    Theorem_SharesAddUp(Min(netIncrease - first, SumSeq(others)), others);
+    SumOfPlus(Prorate(first, repaid), Prorate(Min(netIncrease - first, SumSeq(others)), others));
+  }
+
+  lemma SoldBasisNonNegative(f: Facts, r: Readings)
+    ensures BasisOfSharesSold(f, r) >= 0
+  {}
+
   // One note with its full basis: the two limits in plain amounts.
   lemma OneLoanLimits(f: Facts, r: Readings)
     requires ValidFacts(f) && |f.loans| == 1 && !f.electsLossesFirst
@@ -1900,7 +2079,105 @@ module IRC_1366_704d_PassThroughBasis {
     AllowedInRowsIsSum(ExpectedPartnerRows(p, CHOSEN), shares);
   }
 
-  const NO_PARTNER_FACTS := PartnerFacts(0, 0, 0, 0, [], 0, 0, NoProperty, 0, 0, 0, [])
+  // --- Distributions of a partnership ---
+
+  function MoneyIn(ts: seq<Transaction>): Dollars {
+    if |ts| == 0 then 0 else ts[0].money + MoneyIn(ts[1..])
+  }
+
+  predicate ValidTransactions(ts: seq<Transaction>) {
+    forall i :: 0 <= i < |ts| ==> ts[i].money >= 0 && ts[i].basisToPartnership >= 0
+  }
+
+  // The gains of the year, day by day, are what line 11b prints: line 10 above line 7. § 731(a)(1): no gain
+  // is more than the money, so property alone never makes one.
+  lemma Theorem_GainIsMoneyAboveBasis(basis: Dollars, ts: seq<Transaction>)
+    requires basis >= 0 && ValidTransactions(ts)
+    ensures Clause_731a1_Gain(basis, ts) == Pos(MoneyIn(ts) + PropertyBasisTaken(basis, ts) - basis)
+    ensures 0 <= Clause_731a1_Gain(basis, ts) <= MoneyIn(ts)
+    ensures 0 <= PropertyBasisTaken(basis, ts) <= basis && 0 <= MoneyIn(ts)
+    decreases |ts|
+  {
+    if |ts| > 0 {
+      var left := Clause_733_BasisLeft(basis, ts[0]);
+      Theorem_GainIsMoneyAboveBasis(left, ts[1..]);
+      assert 0 <= Clause_732_PropertyBasis(basis, ts[0]) <= Pos(basis - ts[0].money);
+      assert left == Pos(basis - ts[0].money) - Clause_732_PropertyBasis(basis, ts[0]);
+      assert MoneyIn(ts) == ts[0].money + MoneyIn(ts[1..]);
+    }
+  }
+
+  lemma ByDayFacts(ds: seq<PropertyDistribution>, later: Dollars)
+    requires ValidProperties(ds) && later >= 0
+    ensures ValidTransactions(ByDay(ds, later)) && MoneyIn(ByDay(ds, later)) == MoneyStated(ds) + later
+    decreases |ds|
+  {
+    if |ds| > 0 {
+      if ds[0].inLiquidation {
+        assert ds[1..] == [];
+        assert MoneyStated(ds[1..]) == 0;
+      } else {
+        forall i | 0 <= i < |ds[1..]| ensures ds[1..][i] == ds[i + 1] {}
+        ByDayFacts(ds[1..], later);
+        var first := Transaction(ds[0].moneyBefore, 0, false);
+        var second := Transaction(ds[0].moneyWithIt, ds[0].basisToPartnership, false);
+        var rest := ByDay(ds[1..], later);
+        assert ByDay(ds, later) == [first, second] + rest;
+        assert ByDay(ds, later)[1..] == [second] + rest;
+        assert ByDay(ds, later)[1..][1..] == rest;
+      }
+    }
+  }
+
+  // Line 11b against lines 7 and 10 of the worksheet.
+  lemma Theorem_PartnerGain(p: PartnerFacts)
+    requires ValidPartnerFacts(p)
+    ensures Line11b(p, CHOSEN) == Pos(Clause_733_Distributions(p, CHOSEN) - Clause_705a1_BasisBeforeDecreases(p))
+    ensures Line11b(p, CHOSEN) <= Clause_752b_MoneyOfTheYear(p)
+  {
+    SumOfIncreases(p.increases);
+    ByDayFacts(p.properties, Clause_752b_MoneyOfTheYear(p) - MoneyStated(p.properties));
+    Theorem_GainIsMoneyAboveBasis(Clause_705a1_BasisBeforeDecreases(p), Clause_Reg731_1a1ii_InOrder(p, CHOSEN));
+  }
+
+  // 731-LATER-MONEY: $1 of basis, property with a basis of $1, and $1 drawn later. In the order of time the
+  // property takes the basis and the money is gain. With the money first, neither.
+  lemma Theorem_LaterMoneyReadings()
+    ensures ByDay([PropertyDistribution(0, 0, 1, false)], 1) == [Transaction(0, 0, false), Transaction(0, 1, false), Transaction(1, 0, false)]
+    ensures PropertyBasisTaken(1, ByDay([PropertyDistribution(0, 0, 1, false)], 1)) == 1
+    ensures Clause_731a1_Gain(1, ByDay([PropertyDistribution(0, 0, 1, false)], 1)) == 1
+    ensures PropertyBasisTaken(1, [Transaction(1, 0, false)] + PropertyOnly([PropertyDistribution(0, 0, 1, false)])) == 0
+    ensures Clause_731a1_Gain(1, [Transaction(1, 0, false)] + PropertyOnly([PropertyDistribution(0, 0, 1, false)])) == 0
+  {
+    var ds := [PropertyDistribution(0, 0, 1, false)];
+    var none := Transaction(0, 0, false);
+    var land := Transaction(0, 1, false);
+    var draw := Transaction(1, 0, false);
+    assert ds[1..] == [];
+    assert ByDay(ds, 1) == [none, land, draw];
+    assert [none, land, draw][1..] == [land, draw];
+    assert [land, draw][1..] == [draw];
+    assert [draw][1..] == [];
+    assert [draw] + PropertyOnly(ds) == [draw, land];
+    assert [draw, land][1..] == [land];
+    assert [land][1..] == [];
+  }
+
+  lemma NoProperty(p: PartnerFacts, r: Readings)
+    requires p.properties == []
+    ensures Line8c(p, r) == 0
+  {
+    var basis := Clause_705a1_BasisBeforeDecreases(p);
+    var money := Transaction(Clause_752b_MoneyOfTheYear(p), 0, false);
+    assert PropertyOnly(p.properties) == [];
+    assert Clause_Reg731_1a1ii_InOrder(p, r) == [money];
+    assert [money][1..] == [];
+    assert Clause_732_PropertyBasis(basis, money) == 0;
+    assert PropertyBasisTaken(Clause_733_BasisLeft(basis, money), []) == 0;
+    assert PropertyBasisTaken(basis, [money]) == 0;
+  }
+
+  const NO_PARTNER_FACTS := PartnerFacts(0, 0, 0, 0, [], 0, 0, [], 0, 0, 0, [])
 
   // 704D3-GIFTS-AND-TAXES: by the list of the regulation a gift or a foreign tax is allowed in full, above any
   // basis, and takes no basis from the losses. By the statute it is one of the amounts of Theorem_PartnerLimit.
@@ -2307,6 +2584,34 @@ module IRC_1366_704d_PassThroughBasis {
     OneShare(Clause_704d1_Allowed(q, CHOSEN), whole);
   }
 
+  // 26 CFR § 1.731-1(a)(1)(i): a basis of $10,000. Cash of $8,000 with property is no gain; cash of $11,000 is
+  // a gain of $1,000.
+  const D1_BASIS := StatuteNumber(10000, "a partner with a basis for his interest of $10,000", IrsSourceIds.CFR_s1_731_1__a_1_i)
+  const D1_CASH := StatuteNumber(8000, "receives a distribution of cash of $8,000", IrsSourceIds.CFR_s1_731_1__a_1_i)
+  const D1_MORE_CASH := StatuteNumber(11000, "If $11,000 cash were distributed", IrsSourceIds.CFR_s1_731_1__a_1_i)
+  const D1_GAIN := StatuteNumber(1000, "gain would be recognized to the extent of $1,000", IrsSourceIds.CFR_s1_731_1__a_1_i)
+  // 26 CFR § 1.732-1(a) Example 2: $4,000 of cash and property with a basis of $8,000 to the partnership.
+  const D2_BASIS := StatuteNumber(10000, "an adjusted basis of $10,000 for his partnership interest", IrsSourceIds.CFR_s1_732_1__a_ex2)
+  const D2_CASH := StatuteNumber(4000, "a current distribution of $4,000 cash", IrsSourceIds.CFR_s1_732_1__a_ex2)
+  const D2_PROPERTY := StatuteNumber(8000, "an adjusted basis to the partnership of $8,000", IrsSourceIds.CFR_s1_732_1__a_ex2)
+  const D2_LIMITED := StatuteNumber(6000, "limited to $6,000", IrsSourceIds.CFR_s1_732_1__a_ex2)
+  // 26 CFR § 1.732-1(b): a liquidation. The land takes all the basis that the cash leaves.
+  const D3_BASIS := StatuteNumber(12000, "an adjusted basis to him of $12,000", IrsSourceIds.CFR_s1_732_1__b)
+  const D3_CASH := StatuteNumber(2000, "receives cash of $2,000", IrsSourceIds.CFR_s1_732_1__b)
+  const D3_PROPERTY := StatuteNumber(6000, "an adjusted basis to the partnership of $6,000", IrsSourceIds.CFR_s1_732_1__b)
+  const D3_TAKEN := StatuteNumber(10000, "The basis of the real property to B is $10,000", IrsSourceIds.CFR_s1_732_1__b)
+
+  lemma Examples_731_And_732()
+    ensures Clause_731a1_Gain(D1_BASIS.value, [Transaction(D1_CASH.value, D1_BASIS.value, false)]) == 0
+    ensures Clause_731a1_Gain(D1_BASIS.value, [Transaction(D1_MORE_CASH.value, 0, false)]) == D1_GAIN.value
+    ensures Clause_732_PropertyBasis(D2_BASIS.value, Transaction(D2_CASH.value, D2_PROPERTY.value, false)) == D2_LIMITED.value
+    ensures Clause_732_PropertyBasis(D3_BASIS.value, Transaction(D3_CASH.value, D3_PROPERTY.value, true)) == D3_TAKEN.value
+  {
+    var none: seq<Transaction> := [];
+    assert [Transaction(D1_CASH.value, D1_BASIS.value, false)][1..] == none;
+    assert [Transaction(D1_MORE_CASH.value, 0, false)][1..] == none;
+  }
+
   // Example 3: $5,000 of basis for a long-term loss of $4,000 and a short-term loss of $2,000.
   const P3_LONG := StatuteNumber(4000, "Long-term capital loss, $4,000", IrsSourceIds.CFR_s1_704_1__d_4_ex3)
   const P3_SHORT := StatuteNumber(2000, "short-term capital loss, $2,000", IrsSourceIds.CFR_s1_704_1__d_4_ex3)
@@ -2336,6 +2641,7 @@ module IRC_1366_704d_PassThroughBasis {
     SumOfTwo(0, 0);
     OneIncrease(P3_INCOME.value);
     SharesOfTwo(basis, P3_LONG.value, P3_SHORT.value);
+    NoProperty(p, CHOSEN);
     assert Clause_704d1_Allowed(p, CHOSEN) == basis;
   }
 }

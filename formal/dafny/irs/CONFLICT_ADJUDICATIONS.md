@@ -85,7 +85,7 @@ Searched for each: the statute with its notes in the library's source file, 26 C
 
 Module `IRC_025A_Education.dfy`. The library holds § 25A as Pub. L. 119-21 amended it. That Act changed only the identification rule, (g)(1), for years after 2025.
 
-Six choices depart from the order statute, regulation, form. Four of them have a published source outside the forms. For `25A-D1-RATIO-PRECISION` the form is the only support, and `25A-I-JANUARY-1-BIRTHDAY` has a ruling against it; both entries say so. The other four choices follow the order; they are listed because the texts differ. Two are open for a tax professional: `25A-D2-HOUSING-DEDUCTION` and `25A-I-JANUARY-1-BIRTHDAY`.
+Six choices depart from the order statute, regulation, form. Four of them have a published source outside the forms. For `25A-D1-RATIO-PRECISION` the form is the only support, and `25A-I-JANUARY-1-BIRTHDAY` has a ruling against it; both entries say so. The other five choices follow the order; they are listed because the texts differ or can be read in two ways. Three are open for a tax professional: `25A-D2-HOUSING-DEDUCTION`, `25A-G8-STATEMENT-EACH-SCHOOL` and `25A-I-JANUARY-1-BIRTHDAY`.
 
 Searched for each: the statute with its notes in the library's source file, every example of 26 CFR 1.25A-1 to 1.25A-5, T.D. 9034, Pub. 970 (2025), Pub. 1321, Pub. 570, the 2025 instructions for Forms 8863 and 8615, and the web.
 
@@ -151,13 +151,21 @@ Searched for each: the statute with its notes in the library's source file, ever
 - **OPEN: for a tax professional.**
 - **Dollars:** a full-time student born on January 1, 2002, with little earned income and a living parent: $1,000 of a $2,500 credit is refundable. By the birthday itself: $0.
 
+### `25A-G8-STATEMENT-EACH-SCHOOL`: two schools, and one Form 1098-T (OPEN)
+
+- **Followed:** one statement is enough for all of the student's expenses. [§ 25A(g)(8)](https://www.law.cornell.edu/uscode/text/26/25A): no credit "unless the taxpayer receives a statement". The rule for the employer number, (g)(1)(B), names "any institution to which the taxpayer paid" expenses. Paragraph (8) has no such words.
+- **Support:** the Form 8863 instructions: "You may include qualified tuition and related expenses that are not reported on Form 1098-T", with proof of payment. The [proposed regulations of 2016](https://www.govinfo.gov/content/pkg/FR-2016-08-02/html/2016-18032.htm), § 1.25A-1(f)(1), have the same sentence, and ask for "a statement furnished by an eligible educational institution". Their rule for the employer number asks for that of "each eligible educational institution". They are not final.
+- **Not followed:** the expenses of a school that sent no statement, and has no excuse, do not count. For it: a statement holds the payments of one school (§ 6050S(b)(2) and (d)), Form 8863 line 22(2) asks "from this institution", and the steps for a missing form are steps with that school.
+- **OPEN: for a tax professional.** No text speaks of a student with two schools. Searched: § 25A and § 6050S, 26 CFR 1.25A-1 to 1.25A-5 and 1.6050S-1, the proposed regulations of 2016 and their examples (each has one school), Pub. 970, the Form 8863 instructions, and the web.
+- **Dollars:** $2,000 to each of two schools, one Form 1098-T, no request to the other school. Followed: $2,500. Not followed: $2,000. The engine follows the same reading (`8863/QUESTIONS.md`, item 7).
+
 ### `25A-B1-REGULATION-OUTDATED`: the amounts of 2002
 
 - **Followed:** the statute, 100 percent of $2,000 and 25 percent of the next $2,000. **Not followed:** 26 CFR § 1.25A-3(a)(1), 100 percent of $1,000 and 50 percent of the next $1,000. The regulation is older than Pub. L. 111-5 and Pub. L. 115-141.
 
 ## Section 38: the general business credit (`IRC_038_GeneralBusinessCredit`)
 
-Seven of the eight records follow the standard order: the statute decides. The eighth, `45F-MAXIMUM-2025`, departs from the text in the library and has published evidence.
+Nine of the ten records follow the standard order: the statute decides. The tenth, `45F-MAXIMUM-2025`, departs from the text in the library and has published evidence. One is open for a tax professional: `41G-SUM-OF-FRACTIONS`.
 
 The first years of the specified credits (§ 38(c)(4)(B)) are dates, not conflicts. The notes to [26 U.S.C. § 38](https://www.law.cornell.edu/uscode/text/26/38) print Pub. L. 110-28 § 8214(b): the change applies to "credits determined under sections 45B and 51 ... in taxable years beginning after December 31, 2006". The notes to [26 U.S.C. § 48](https://www.law.cornell.edu/uscode/text/26/48) print Pub. L. 110-343 § 103(f)(2): "credits determined under section 46 ... in taxable years beginning after the date of the enactment of this Act" (October 3, 2008).
 
@@ -192,6 +200,21 @@ The first years of the specified credits (§ 38(c)(4)(B)) are dates, not conflic
 - Instruction for line 4: enter column (f), which is before the recapture in column (h).
 - Chosen: the statute. The engine does the same.
 
+### `38-PASSIVE-RECAPTURE-ONCE`
+
+- Statute, § 50(a)(5): the carryovers "shall be adjusted" for a recapture. Form 8582-CR instructions, prior year unallowed credits: "You must adjust a prior year unallowed credit if you had to recapture any part of the credit". So the passive limit starts from what is left, and Form 3800 Part IV column (e) is after the recapture.
+- Form 3800 instructions, Part IV column (i): subtract columns (g) and (h) from columns (e) and (f). Column (h) is the same recapture again.
+- Chosen: the statute, one adjustment. Example: a passive carryover of $10,000 with $4,000 recaptured, and all of the other $6,000 allowed under § 469. $6,000 meets the limit of § 38(c). With no limit left, $6,000 goes to 2026; column (i) gives $2,000. The engine reports a gap for such a return.
+
+### `41G-SUM-OF-FRACTIONS` (OPEN)
+
+- When it matters: two businesses have a profit and something else has a loss, so the incomes of the businesses add to more than the taxable income.
+- Statute, § 41(g): each credit is limited to the tax on "that portion of a person's taxable income" that belongs to the business. Portions of one income are not more than the whole. Form 3800 instructions, lines 1c and 4i: "The sum of the fractions used for determining the limits can't exceed 1".
+- Not followed: [26 CFR § 1.53-3(c)](https://www.law.cornell.edu/cfr/text/26/1.53-3), which § 1.41-7(c) applies to § 41(g). It figures the fraction of each entity by itself and names no stop. Its examples each have one entity.
+- Chosen: the sum stops at 1, and each fraction is cut in proportion. The stop follows the statute. The proportion does not come from a text: a filer could also cut the fractions in another way, for example in the order of the credits. The engine cuts in proportion too (`3800/QUESTIONS.md`, item 6).
+- Example: taxable income $500,000, tax $125,000, two businesses with $300,000 each and a credit of $70,000 each. In proportion: a limit of $62,500 each, $125,000 in all. Each by itself: $75,000 each, so $140,000 in all, more than the tax.
+- **OPEN: for a tax professional.** Searched, with nothing on the point: 26 CFR 1.41-7 and 1.53-3 with every example, the instructions for Forms 3800 and 6765, and the web ([The Tax Adviser, May 2012](https://www.thetaxadviser.com/issues/2012/may/clinic-story-03.html), has one entity).
+
 ### `38-LINE-14-AMT-FTC`
 
 - Statute, § 55(b)(1)(A): the tentative minimum tax is reduced by the alternative minimum tax foreign tax credit.
@@ -212,7 +235,7 @@ The first years of the specified credits (§ 38(c)(4)(B)) are dates, not conflic
 
 ## § 199A (`IRC_199A_QBI`)
 
-Eight places where the texts differ. Six choices depart from the statute's text in our library, and each has published evidence. Two follow the standard order: the patron floor, which stays an open question, and the rounding of shares.
+Nine places where the texts differ. Six choices depart from the statute's text in our library, and each has published evidence. Three follow the standard order: the patron floor and the patron's wages at zero QBI, which stay open questions, and the rounding of shares.
 
 ### `199A-EFFDATE-2026-RANGE`: the phase-in range for 2025
 
@@ -252,6 +275,16 @@ Our library prints § 199A(b)(3)(B) and (d)(3) with a range of $75,000 ($150,000
 
 - For a floor on the sum, not on each business, see the next entry.
 - Searched on 2026-12-21, with nothing on a floor for each business: every example of 26 CFR §§ 1.199A-1 to -7, the preambles of T.D. 9847 and T.D. 9947, the proposed regulations of June 2019, JCS-1-18, JCX-6-18 and the web. A CPA should confirm this one.
+
+### `199A-B7-WAGES-AT-ZERO-QBI`: open question, the statute is followed
+
+The losses of other businesses can use up all the QBI of a patron's business. § 199A(b)(7)(B) still takes 50 percent of the wages that belong to the cooperative's payments, and 26 CFR § 1.199A-1(e)(7) repeats it. Line 4 of Schedule D (Form 8995-A) is "the portion of W-2 wages from Form 8995-A, line 4", and that line is zero when the QBI on line 2 is zero. So on the form lines 4, 5 and 6 are all zero. The module follows the statute on all three lines. (Before this entry it printed zero on lines 4 and 5 and $900 on line 6, which no reading allows.)
+
+- The instructions for Schedule C, line 1, column (c), give the form's reason: such wages "aren't allowed in computing your QBI limitations". The patron reduction is not one of those limitations.
+- A farm with QBI of $50,000, of which $10,000 from the cooperative with $25,000 of wages, and a loss of $60,000 carried in: lines 4 to 6 are $25,000, $12,500 and $900, or $0, $0 and $0. The deduction is $0 both ways, because the sum of the amounts stops at zero.
+- Dollars differ when the farm's own QBI is exactly zero. A farm that breaks even, with $11,500 of QBI from the cooperative, next to a business that gives $20,000: $18,965 by the statute and $20,000 by the form. The engine follows the form.
+- A business whose own QBI is a loss has no reduction here: 26 CFR § 1.199A-1(d)(2)(iii)(A) says that its wages "are not taken into account".
+- Searched on 2026-12-22, with nothing on this point: 26 CFR §§ 1.199A-1 and 1.199A-7 with their examples, the part of the preamble of T.D. 9947 on § 199A(b)(7), and the instructions for Form 8995-A. A CPA should confirm it together with the floor above.
 
 ### `199A-B1A-SUM-FLOOR`: the sum of the amounts is not below zero
 
@@ -293,6 +326,8 @@ The 15 percent amount (line 29) is an inference. [Pub. L. 112-240, § 102(b)(2)]
 ### `55-L8-LEFT-BLANK`, `57A2E-PRODUCER-LIMIT` and `860EA4C-ATNOLD-BASE`
 
 The statute is followed in each. The reasons are in the records of `IRC_055_AMT.dfy`.
+
+For `55-L8-LEFT-BLANK`: a single filer with $640 of foreign tax and a $1,000 business credit. Form 6251 line 7 is $18,521 and line 10 is more, so line 8 is blank and line 9 repeats $18,521. The AMT foreign tax credit is $595, so Form 3800 line 14 takes $17,926. The engine does the same.
 
 ## Section 170: gifts to charity
 
@@ -350,6 +385,15 @@ Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-2
 
 - **Followed:** the statute, more than $500 for one property with its similar items. **Not followed:** the header of Form 8283, more than $500 for all property. The engine files the form in both cases, which passes under both.
 - **Dollars:** none on Schedule A.
+
+### `170-F12A-CLAIMED-VALUE`: which vehicles need Form 1098-C
+
+- **The question:** § 170(f)(12)(A) starts for a vehicle "the claimed value of which exceeds $500". The words can mean the deduction claimed or the fair market value.
+- **Followed:** the deduction claimed. [Notice 2005-44](https://www.irs.gov/pub/irs-drop/n-05-44.pdf) sorts vehicles into "Deductions in excess of $500" (section 3) and "Deductions of $500 or less" (section 4). In its Example 4 a car worth $800 is sold for $400. With only the acknowledgment of § 170(f)(8), the donor "may be allowed a deduction not to exceed $500". The [Instructions for Form 1098-C](https://www.irs.gov/pub/irs-pdf/i1098c.pdf) say that without the acknowledgment of § 170(f)(12) "the donor cannot claim a deduction of more than $500 for that vehicle".
+- **Not followed:** Pub. 526, Cars, Boats, and Airplanes: "a claimed FMV of more than $500", and "If you don't attach Form 1098-C (or other statement), you can't deduct your contribution".
+- **What the module does:** with no form it allows at most $500, not zero. A taxpayer can always claim less; the module checks the most that the law allows, as it does for a low sale price.
+- **Dollars:** a car worth $800 with a basis of $400, sold by the church for $300, and no form. Followed: $400. Not followed: $0. The engine asks for the form and gives no amount.
+- **Not in the facts:** a gift of $250 or more needs the acknowledgment of § 170(f)(8). Neither the module nor the engine asks for it.
 
 ## Section 36B: the premium tax credit
 
@@ -454,22 +498,19 @@ Line 6 of an earlier Line 15c Worksheet is basis that a repayment put back. The 
 
 **What the engine decided:** decision `8606-1` in `engine/src/federal/8606/DECISIONS.md` (2026-11-29) follows the line 14 text, "the rule written for the amount". That decision was made without the statute: its row says "Not in the library: the federal law file is not installed." With $10,000 on line 2, a $1,000 carryover, $20,000 paid out and $80,000 left, the engine makes $2,000 nontaxable this year and the module $2,200. The drafts of the 2026 instructions keep both texts, so no later IRS text settles it.
 
-### `72T2H-REPAYMENT-ORDER`: a repayment to an IRA takes its share of the income (OPEN)
+### `72T2H-REPAYMENT-ORDER`: a repayment takes its share of the income (OPEN)
 
 **OPEN: for a tax professional.** The module follows the statute. The engine follows a published IRS worksheet.
 
-A birth or adoption, emergency, domestic abuse or terminal illness distribution can be repaid. § 72(t)(2)(H)(v)(IV) then treats it, "to the extent of the amount of the contribution", as a rollover under § 408(d)(3). Where the money goes decides the rest:
+A birth or adoption, emergency, domestic abuse or terminal illness distribution can be repaid. § 72(t)(2)(H)(v)(IV) then treats it, "to the extent of the amount of the contribution", as a rollover under § 408(d)(3). Income and basis go back together, in their shares. The basis was never used, so line 14 of this year keeps it.
 
-- **To an IRA:** income and basis go back together, in their shares. The basis was never used, so line 14 of this year keeps it.
-- **To an employer plan:** § 408(d)(3)(H) treats that part "as from income on the contract". The income goes first, up to the income in the distribution.
+Line 3e of the Line 15c Worksheet takes every repayment off the income first, and line 6 carries the basis in it to the next form. Example 1 of the instructions: $12,500 paid out, $10,000 of it income, $3,000 of a $5,000 birth distribution repaid. Line 15c is $7,000 by the worksheet and $7,600 by the statute. By the statute $600 of basis stays on line 14.
 
-Line 3e of the Line 15c Worksheet takes every repayment off the income first, and line 6 carries the basis in it to the next form. Example 1 of the instructions: $12,500 paid out, $10,000 of it income, $3,000 of a $5,000 birth distribution repaid. Line 15c is $7,000 by the worksheet, $7,000 by the statute with a 401(k), and $7,600 by the statute with an IRA. In the last case $600 of basis stays on line 14.
+**An IRA distribution is repaid to an IRA only. This is not open.** § 72(t)(2)(H)(v)(II) limits what a person repays to a plan "which is not an individual retirement plan" to the distributions "made from such plan". (I)(vi), (K)(v) and (L)(iv) take over the rule. [Notice 2020-68](https://www.irs.gov/pub/irs-drop/n-20-68.pdf), part D, says the same: "not to exceed the aggregate amount of all qualified birth and adoption distributions made to the individual from the plan". So the module has no repayment of IRA money to an employer plan. In a common rollover to a plan § 408(d)(3)(A)(ii) also stops at the part "includible in gross income", so basis never goes there. An earlier version let a repayment to a plan put basis back on line 14: with $10,000 paid out, $8,000 of it income, and $10,000 "repaid" to a 401(k), it gave line 15c $0 and $2,000 of basis back. Now line 15c is $8,000 and no basis comes back. The engine does not ask where a repayment went.
 
 - For the share: [Notice 87-16](https://webarchive.library.unt.edu/eot2008/20090508061638/http://www.irs.gov/pub/irs-tege/notice87_16.pdf), question D3. May a person keep the basis and roll over only the taxable portion? No: "the amount withdrawn less the amount rolled over is the amount actually distributed. This amount would be used in the pro rata calculation".
 - For the share: [Pub. 590-B](https://www.irs.gov/publications/p590b), Early Distribution Repayments: "If you are repaying less than the full distribution, you must figure the part of the distribution that was taxable when distributed. This will be the amount you lower your income". Its ratio is another one: basis over the value at the end of the year, without the distributions.
 - Against it: [Notice 2020-50](https://www.irs.gov/pub/irs-drop/n-20-50.pdf) and [Notice 2005-92](https://www.irs.gov/pub/irs-drop/n-05-92.pdf), section 4.D of each. A recontribution of a coronavirus or a Katrina distribution reduces the amount in gross income by "the amount of the recontribution". No example in them has basis.
-
-The engine's facts do not say where a repayment went. The sweep takes an IRA, because the engine takes the repayment off the year-end value of the IRAs.
 
 ### `408D9E-HSA-BASIS`: a transfer to a health savings account can use basis
 
@@ -526,6 +567,7 @@ The same page has an example for line 44: "($130,000 ÷ $150,000) x ($50,000 + $
 
 - [Brewster v. Commissioner, 67 T.C. 352 (1976)](https://case-law.vlex.com/vid/brewster-v-comm-r-895584423), on its first decision, 55 T.C. 251 (1970), affirmed 473 F.2d 160 (D.C. Cir. 1972): the limitation "only applies to a business realizing net profits". It read the same words in the law of that time. The regulation is later than the case and does not discuss a loss.
 - [Pub. 54](https://www.irs.gov/publications/p54), chapter 5, example 4: "Because you incurred a net loss, the earned income limit of 30% of your net profit does not apply."
+- "Net profits" are one amount in both rules, after half of the self-employment tax (`911-TRADE-BUSINESS-NET-PROFIT-BASIS`). By an optional method of Schedule SE that half can be more than the profit. Example: gross income $10,000, expenses $9,800, half of the tax $510, a reasonable allowance of $5,000. No net profits are left, so the $5,000 is earned income. A limit of 30 percent of nothing would give $0. The engine reports a gap when capital is material.
 
 ### `911F-HOUSING-DEDUCTION`: the housing deduction in the tax worksheets (OPEN)
 
@@ -555,9 +597,9 @@ This is no conflict of texts. [Notice 2026-25](https://www.irs.gov/pub/irs-drop/
 
 ## Sections 1366, 1367 and 704(d): basis in an S corporation and a partnership
 
-Module `IRC_1366_704d_PassThroughBasis.dfy`. Three choices depart from the words of the statute: `1366-ORD-1` and `704D2-REPAID`, where a regulation decides, and `1366-D1B-NONDEDUCTIBLES`, where the form and published guidance do. The other seven follow the standard order. `sweep1366.ts` prints each case where the engine gives another result.
+Module `IRC_1366_704d_PassThroughBasis.dfy`. Three choices depart from the words of the statute: `1366-ORD-1` and `704D2-REPAID`, where a regulation decides, and `1366-D1B-NONDEDUCTIBLES`, where the form and published guidance do. The other eight follow the standard order. `sweep1366.ts` prints each case where the engine gives another result.
 
-Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 1.1367-2 and 1.704-1(d), T.D. 8852, Rev. Rul. 2008-16, Form 7203 with its instructions, the instructions for both Schedules K-1, and the web for commentary.
+Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 1.1367-2, 1.704-1(d), 1.705-1, 1.731-1, 1.732-1 and 1.752-1, T.D. 8852, Rev. Rul. 2008-16, Form 7203 with its instructions, the instructions for both Schedules K-1, and the web for commentary.
 
 ### `1366-ORD-1`: stock basis and nondeductible expenses
 
@@ -585,6 +627,7 @@ Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 
 **OPEN: for a tax professional.** The module follows the regulation. The form and the engine take the credit first.
 
 - **Followed:** [26 CFR § 1.1366-2(a)(4)(i)](https://www.law.cornell.edu/cfr/text/26/1.1366-2): the limit takes "into account only increases in basis under section 1367(a)(1) ... and decreases in basis under section 1367(a)(2) (A), (D) and (E)". The reduction for a credit is under § 50(c)(5), so it does not lower the limit, with or without an election.
+- **On the form:** line 11 "can't exceed the amount on line 10". So the credit stays on line 8c only while line 10 still covers the losses and the basis that goes to the loans. When it does not, the module puts the credit on line 13, after them, as the instructions do under an election. An earlier version kept it on line 8c, and then line 11 could be above line 10.
 - **Not followed:** Form 7203, which puts the credit on line 8c, ahead of the losses. Under an election the instructions move it to line 13, after the losses, and then the two agree.
 - **Against it:** read as strictly, the same "only" would leave out what the shareholder contributed in the year, and line 2 of the form counts that. No source on the point was found.
 - **Dollars:** stock basis $10,000, a credit reduction of $4,000, a loss of $10,000 and no election. Followed: $10,000. Not followed: $6,000.
@@ -629,6 +672,17 @@ Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 
 - **Followed:** § 704(d)(1), "the adjusted basis of such partner's interest in the partnership at the end of the partnership year". § 705(a)(3) lowers that basis by oil and gas depletion, and § 50(c)(5)(A) by a credit. The partner's worksheet takes depletion before the losses too (line 13). It has no line for the credit.
 - **Not followed:** 26 CFR § 1.704-1(d)(2), which names only § 705(a)(2) before the losses.
 - **Dollars:** basis $10,000, depletion of $4,000 and a loss of $10,000. Followed: $6,000 of the loss. Not followed: $10,000.
+
+### `731-LATER-MONEY`: property, and money of another day (OPEN in part)
+
+- **Followed:** the order of time. § 732(a)(2) takes off, ahead of the property, only the money "distributed in the same transaction". § 731(a)(1) tests money against the basis "immediately before the distribution", and § 733 has by then taken off earlier property. [26 CFR § 1.731-1(a)(1)(ii)](https://www.law.cornell.edu/cfr/text/26/1.731-1) puts "advances or drawings of money or property" on "the last day of the partnership taxable year", so a draw comes after property of an earlier day.
+- **Not followed:** the order of the worksheet, all the money of the year on line 8a and then property with the "remaining outside basis" on line 8c. Its own instructions say that some distributions need the basis "at the point in time of the transaction or distribution rather than in the order and amounts specified".
+- **A smaller share of debt** is money too (§ 752(b)). [Rev. Rul. 2003-56](https://www.irs.gov/pub/irs-drop/rr-03-56.pdf) restates Rev. Rul. 94-4: it is an advance or drawing "to the extent of the partner's distributive share of income", "taken into account at the end of the partnership taxable year". The California Franchise Tax Board, [Partnership Technical Manual, section 5060](https://www.ftb.ca.gov/tax-pros/procedures/partnership-manual/chapter-5000.pdf), works an example: of $50, the $40 up to the income share counts on December 31, and $10 on June 30, with a gain of $10.
+- **A liquidation:** the interest "will not be considered as liquidated until the final distribution has been made" ([26 CFR § 1.761-1(d)](https://www.law.cornell.edu/cfr/text/26/1.761-1)). So no money of the year comes after the property that ends it.
+- **Property alone is never a gain** (`Theorem_GainIsMoneyAboveBasis`). It uses basis that a later payment of money then does not have.
+- **Dollars:** basis $10,000, land with a basis of $5,000 to the partnership in June, and $7,000 drawn. Followed: the land takes $5,000 and $2,000 of the draw is gain. Not followed: the land takes $3,000 and there is no gain. When the $7,000 is paid ahead of the land or with it, both readings give $3,000 and no gain. The engine follows the order of time too (`moneyBefore` in the Form 7217 facts).
+- **OPEN:** property can itself be an advance of income. Then it and the draw are both on the last day, and no text found says whether they are one transaction. The facts state it. Searched: the examples of the sections above, Pub. 541, the instructions for Form 7217 and for Schedule K-1, and the web.
+- **Not checked:** the income of the year. For a distribution that is no advance, "immediately before" can leave out income that the partner has only at the year end, as in the Franchise Tax Board's example. The facts have no dates for income, and the engine uses the basis of the year end (its decision `passThrough-1`).
 
 ---
 
@@ -677,6 +731,13 @@ Five choices depart from statute, regulation, form. Each links a source outside 
 - **Worksheet 2-2,** [Pub. 590-A](https://www.irs.gov/publications/p590a), line 5: a decimal "rounded to at least three places".
 - **Choice: the rounded decimal.** The module takes the number of places from the return, 3 or more. [26 CFR § 1.72-4(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.72-4) rounds the ratio of § 72 the same way. See `IRC_408_ProRataIraBasis`, which decides the same question for Form 8606.
 - **Dollars:** modified AGI of $150,022 gives a limit of $7,000 with three places and $6,990 with the exact ratio: $1 of tax.
+
+### `408AC3-TEN-DOLLAR-ROUNDING`: which amount goes to a multiple of $10
+
+- **Followed:** § 408A(c)(3)(A), which applies § 219(g)(2)(C) "to any reduction under this subparagraph". An amount of the reduction that is not a multiple of $10 "shall be rounded to the next lowest $10". This is the standard order.
+- **Not followed:** [26 CFR § 1.408A-3](https://www.law.cornell.edu/cfr/text/26/1.408A-3), A-3(b): "the maximum amount is rounded up to the next higher multiple of $10". Worksheet 2-2 of [Pub. 590-A](https://www.irs.gov/publications/p590a), line 8, rounds the limit up too. The engine follows the worksheet.
+- **When they differ:** only when the compensation sets the maximum and is not a multiple of $10 (lemma `Conflict_TenDollars_DiffersOnlyForAnOddMaximum`). The regulation is from the time of a $2,000 maximum, and no example of it has such a compensation. Searched for more: the conference report of 1986 on § 219(g) was not found, and Notice 87-16 could not be read.
+- **Dollars:** wages of $3,339 and modified AGI of $157,500, the middle of the range. Followed: a limit of $1,679. Not followed: $1,670. With $1,679 contributed the tax is $0 or $1.
 
 ### The choices that follow the statute
 
@@ -800,7 +861,7 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 
 ## Section 1091: wash sales
 
-`IRC_1091_WashSales` records seven conflicts. Four follow a ruling or a procedure of the IRS against the letter of the statute. Three follow the statute. None changes a line of the engine, which takes the disallowed loss as stated. Read for all: § 1091 with its amendments, 26 CFR §§ 1.1091-1 and 1.1091-2 with every example, § 1223(3), Pub. 550, and the 2025 instructions for Schedule D, Form 8949 and Form 1099-B.
+`IRC_1091_WashSales` records eight conflicts. Four follow a ruling or a procedure of the IRS against the letter of the statute. Three follow the statute. One is open (`1091A-REPLACEMENT-ALREADY-SOLD`). None changes a line of the engine, which takes the disallowed loss as stated. Read for all: § 1091 with its amendments, 26 CFR §§ 1.1091-1 and 1.1091-2 with every example, § 1223(3), Pub. 550, and the 2025 instructions for Schedule D, Form 8949 and Form 1099-B.
 
 ### `1091A-SAME-PURCHASE`: shares do not replace themselves
 
@@ -824,7 +885,8 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 ### `1091A-SPOUSE-PURCHASE`: the spouse buys the stock
 
 - **Followed:** § 1091(a) and 26 CFR § 1.1091-1(a): "the taxpayer has acquired".
-- **Published evidence:** [an article by KPMG authors, Journal of Taxation of Financial Products, 2022](https://golf.kpmg.us/kpmg-us/content/dam/kpmg/pdf/2022/wash-sale-transactions-current-law-and-proposals-jotfp-aug-2022.pdf), says that the courts read "taxpayer" without related parties. Its note 9 cites *Grummey v. Commissioner*, 26 B.T.A. 894 (1932): "a husband and wife are not the same taxpayer for federal tax purposes, even if they file a joint return". The [report of the New York State Bar Association Tax Section](https://nysba.org/wp-content/uploads/2022/01/1456-Report-on-Proposed-Wash-Sale-Rules.pdf) (No. 1456) says that "there is no related party wash sale rule under current law". The opinions themselves were not opened.
+- **Published evidence:** [*Gummey v. Commissioner*, 26 B.T.A. 894 (1932)](https://cetient.com/case/4492755/gummey-v-commissioner), on the wash sale rule of 1928: "In computing the tax due under a single joint return filed by husband and wife, each should be treated as an individual taxpayer in applying the provisions of section 118".
+- **Commentary:** [an article by KPMG authors, Journal of Taxation of Financial Products, 2022](https://golf.kpmg.us/kpmg-us/content/dam/kpmg/pdf/2022/wash-sale-transactions-current-law-and-proposals-jotfp-aug-2022.pdf), says that the courts read "taxpayer" without related parties. Its note 9 cites the same case, misspelled as "Grummey": "a husband and wife are not the same taxpayer for federal tax purposes, even if they file a joint return". The [report of the New York State Bar Association Tax Section](https://nysba.org/wp-content/uploads/2022/01/1456-Report-on-Proposed-Wash-Sale-Rules.pdf) (No. 1456) says that "there is no related party wash sale rule under current law". Of the opinions named here, only *Gummey* was opened.
 - **The other way, on the facts:** note 10 of the article cites *Brochon*, 30 B.T.A. 404 (1934), and *Morse*, 34 B.T.A. 943 (1936). The husband bought through his own account, or the wife's account was in substance his. The loss was disallowed because one taxpayer did both. The module takes such a purchase as the taxpayer's own (an input).
 - **Community property:** each spouse owns half of a purchase made with community funds, which matters in California. [The Tax Adviser](https://www.thetaxadviser.com/issues/2012/mar/casestudy-mar2012/) says of an in-law's purchase in such a state that it "may be effective for only half of the loss". The module takes half of the shares for each spouse (an input). In the example below the loss is then $1,000.
 - **Not followed:** Pub. 550: "If you sell stock and your spouse or a corporation you control buys substantially identical stock, you also have a wash sale."
@@ -840,18 +902,27 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 
 **OPEN: for a person.** No ruling was found that decides it. The check accepts a return that follows any one of the three readings for all its sales, so it does not prove such a return right or wrong. A violation shows the amounts of the first reading.
 
-1. **The letter of § 1091(a):** the taxpayer "has acquired" the shares, held or not (`AcquiredIsEnough`, the recorded choice by the standard order).
-2. **The purpose in Rev. Rul. 56-602:** Congress wanted to stop a loss taken "while giving up his position in a security for only a few days or not at all". Only shares held after the day of the loss sale count (`HeldAfterThatDay`).
+1. **The purpose in Rev. Rul. 56-602:** Congress wanted to stop a loss taken "while giving up his position in a security for only a few days or not at all". Only shares held after the day of the loss sale count (`HeldAfterThatDay`, the recorded choice).
+2. **The letter of § 1091(a):** the taxpayer "has acquired" the shares, held or not (`AcquiredIsEnough`).
 3. **The order of 26 CFR § 1.1091-1(b):** the sales of one day come one after the other, and only shares still held at that moment count (`HeldInOrderOfSales`).
 
 | Two lots of 100 shares | Reading 1 | Reading 2 | Reading 3 |
 | --- | --- | --- | --- |
-| Bought May 1 ($1,000) and May 10 ($900), both sold on May 20 for $800 each | -$300 and $0 | -$200 and -$100 | $0 and -$300 |
-| Bought December 10 ($1,000), sold January 5 ($800); and bought December 20 ($900), sold December 30 ($850) | $0 in January, -$250 in December | -$250 in January, $0 in December | the same as reading 2 |
+| Bought May 1 ($1,000) and May 10 ($900), both sold on May 20 for $800 each | -$200 and -$100 | -$300 and $0 | $0 and -$300 |
+| Bought December 10 ($1,000), sold January 5 ($800); and bought December 20 ($900), sold December 30 ($850) | -$250 in January, $0 in December | $0 in January, -$250 in December | the same as reading 1 |
+
+**Why not the letter.** The letter was the recorded choice before. It contradicts itself in both rows, because the two lots replace each other. In the second row the December sale has a loss of $50, which goes into the basis of the January lot. The January loss is then $250, and it goes into the basis of the December lot. That raises the December loss to $300, in a year that is closed, and $250 of it is deducted. But by the same letter the December lot was replaced, so "no deduction shall be allowed" for any of it. To disallow all $300 raises the January loss again, and so on: no amounts satisfy § 1091(a) and (d) together. Under reading 1 this cannot happen: the whole loss of a replaced share is always disallowed (lemma `WholeLossIsDisallowed`).
 
 The total is the same in all three (lemma `LossIsOnlyPostponed`). The tax can differ when the sales have a different term or fall in different years, as in the second row.
 
 [Fairmark](https://fairmark.com/investment-taxation/capital-gain/wash/wash-sales-and-replacement-stock/) argues for less than all three: shares bought earlier than the ones sold should never count. The page says that an IRS ruling on shares bought on margin counts them when they are still held. It names no number.
+
+### `8949-LINE-2-CENTS`: cents in the totals
+
+- **Followed:** each column adds the cents and rounds the total once. [26 U.S.C. § 6102(c)](https://www.law.cornell.edu/uscode/text/26/6102) keeps the cents of "items which must be taken into account in making the computations". [26 CFR § 301.6102-1(c)](https://www.law.cornell.edu/cfr/text/26/301.6102-1) gives this case: "each item of receipt must be taken into account at its exact amount, including cents, in computing the amount of total receipts". The 2025 Schedule D instructions say "include cents when adding the amounts and round off only the total".
+- **Not followed:** the letter of Form 8949, line 2: "Add the amounts in columns (d), (e), (g), and (h)". The rows print whole dollars.
+- **What follows from it:** column (h) of line 2 is (d) less (e) plus (g) of the totals, as the Form 8949 instructions for line 2 ask. The engine does the same (its decision 8949-3).
+- **Dollars:** two sales for $10.40 each print $10 and $10. Followed: a total of $21. Not followed: $20.
 
 ### What a row of Form 8949 can show
 
@@ -946,6 +1017,8 @@ Two earlier records are gone. They were not conflicts:
 - `8621-1296J-FIRST-YEAR-MTM`: § 1296(j)(1) is an exception that the statute writes for its own subsection (a). The regulation and the instructions say the same.
 
 The earlier `8621-1291B2-AVG-DIVISOR` is part of `1291B3C-SHORT-YEAR` now: line 15c prints "3.0", and its instructions divide by the number of years when there are fewer. `8621-WHOLE-DOLLAR-LINES` replaces `8621-1291B2-125PCT-ROUNDING`, and its choice is the other one, as in `36B-B2-WHOLE-DOLLARS`.
+
+**Not a conflict: distributions after a purging election in the same year.** § 1291(b)(2)(A)(i) counts "the amount of the distributions in respect of the stock received by the taxpayer during the taxable year". Section 1291(d)(1) says that "this section shall not apply with respect to any distribution" of a company that was a QEF in each PFIC year, and the purge starts the holding period again ([26 CFR § 1.1291-10(g)](https://www.law.cornell.edu/cfr/text/26/1.1291-10)). So a distribution after the purge is not in the total. Example: a limit of $5,000, $10,000 received on March 31, a deemed sale on July 1, and $10,000 received on September 30, 2025. The excess is $5,000. The engine counts both distributions, with an excess of $15,000.
 
 ### `1291B3C-SHORT-YEAR`: distributions of a part year
 

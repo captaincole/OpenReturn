@@ -521,7 +521,7 @@ const answerOf = (answer: Answer): unknown =>
 const checkMatching = (blocks: BlockInput[], answer: Answer, orderKnown = false): Violation[] =>
   violationsOf(checks.Check__IRC__1091(factsOf(blocks, orderKnown), answerOf(answer)));
 
-/* The module's own answer by its first reading, for the limits. */
+/* The module's own answer by the reading that it chose, for the limits. */
 const disallowedBy = (blocks: BlockInput[]): number[] => {
   const facts = factsOf(blocks);
   if (!checks.ValidFacts(facts)) throw new Error("disallowedBy: the facts are not valid");
@@ -952,24 +952,24 @@ const EXAMPLES: Example[] = [
   {
     name: "OPEN: two recent lots sold on one day",
     blocks: TWO_LOTS,
-    /* By the letter: -$300 and $0. */
-    answer: [whole(200, 100, 1_300, 29), whole(300, 100, 1_100, 19)],
+    /* Only shares held after that day: -$200 and -$100. */
+    answer: [whole(0, 100, 1_000, 0), whole(0, 100, 900, 0)],
     otherReadings: [
-      /* Only shares held after that day: -$200 and -$100. */
-      [whole(0, 100, 1_000, 0), whole(0, 100, 900, 0)],
+      /* By the letter: -$300 and $0. */
+      [whole(200, 100, 1_300, 29), whole(300, 100, 1_100, 19)],
       /* Shares still held in the order of the sales: $0 and -$300. */
       [whole(200, 100, 1_000, 0), whole(0, 100, 1_100, 19)],
     ],
     /* The loss is disallowed and is in no basis. */
-    wrong: { answer: [whole(200, 100, 1_000, 0), whole(0, 100, 900, 0)], clause: "1091(d)" },
+    wrong: { answer: [whole(200, 100, 1_000, 0), whole(0, 100, 900, 0)], clause: "1091(a)" },
   },
   {
     name: "OPEN: two recent lots sold on December 30 and January 5",
     blocks: TWO_LOTS_ACROSS_YEARS,
+    /* Only shares held after that day, or in the order of the sales: -$250 in January, $0 in December. */
+    answer: [whole(0, 100, 1_050, 10), whole(50, 100, 900, 0)],
     /* By the letter: $0 in January, -$250 in December. */
-    answer: [whole(250, 100, 1_050, 10), whole(50, 100, 1_150, 36)],
-    /* Both other readings: -$250 in January, $0 in December. */
-    otherReadings: [[whole(0, 100, 1_050, 10), whole(50, 100, 900, 0)]],
+    otherReadings: [[whole(250, 100, 1_050, 10), whole(50, 100, 1_150, 36)]],
     wrong: { answer: [whole(0, 100, 1_000, 0), whole(0, 100, 900, 0)], clause: "1091(a)" },
   },
   {
@@ -1005,6 +1005,41 @@ function runExamples(): void {
     const refused = checkMatching(blocks, wrong.answer, orderKnown);
     expectClause(`${name}: the wrong answer`, refused, wrong.clause);
   }
+}
+
+/*
+ * § 1091(a): "no deduction shall be allowed" for the loss of a share that is replaced. So the amount not deductible is
+ * 0 or the whole loss, with the basis that § 1091(d) gives. True when the reading does this for every sale.
+ */
+function disallowsWholeLosses(blocks: BlockInput[], reading: unknown): boolean {
+  const results = checks.RequiredReturn(factsOf(blocks), reading);
+  return blocks.every(({ sold, price }, index) => {
+    const loss: number = results[index].dtor_disallowed.toNumber();
+    const basis: number = results[index].dtor_parts[0].dtor_basis.toNumber();
+    return sold === undefined || loss === 0 || loss === basis - (price ?? 0);
+  });
+}
+
+/* Two lots that replace each other: the letter of the statute gives amounts that contradict § 1091(a). */
+function openQuestion(): void {
+  const chosen = checks.ACTIVE__SOLD__REPLACEMENT__RULE.dtor_chosen;
+  const byTheLetter = wash.SoldReplacementReading.create_AcquiredIsEnough();
+  for (const blocks of [TWO_LOTS, TWO_LOTS_ACROSS_YEARS]) {
+    const sale = `two lots, the first sold ${blocks[0].sold}`;
+    tracker.recordNeg(disallowsWholeLosses(blocks, chosen), `${sale}: a part of a loss is left`);
+    tracker.recordNeg(!disallowsWholeLosses(blocks, byTheLetter), `${sale}: the letter fits`);
+  }
+}
+
+/* 8949-LINE-2-CENTS: two rows of $10.40 print $10 each, and their total is $21. */
+function totalKeepsTheCents(): void {
+  const row: Row = { proceeds: 10.4, basis: 0, codes: "", adjustment: 0 };
+  const totals = (sum: number): Violation[] =>
+    checkTotals([row, row], { d: sum, e: 0, g: 0, h: sum });
+  record("a total of two rows of $10.40", totals(21));
+  expectClause("the printed rows added", totals(20), "Schedule D (d)");
+  const rule = checks.ACTIVE__TOTAL__ROUNDING__RULE;
+  tracker.recordNeg(rule?.dtor_id.toVerbatimString(false) === "8949-LINE-2-CENTS", "no record");
 }
 
 /* A sale at a loss of $2,000 and one other block. True when the loss is disallowed. */
@@ -1243,6 +1278,8 @@ async function main(): Promise<void> {
   changeOnPassingReturn();
   await runMadeCases(scenarios);
   runExamples();
+  openQuestion();
+  totalKeepsTheCents();
   limitTests();
   changeEachAmount();
   console.log(`Published examples and made matchings checked: ${EXAMPLES.length}`);

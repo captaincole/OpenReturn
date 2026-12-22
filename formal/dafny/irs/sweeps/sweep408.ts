@@ -19,9 +19,8 @@
  *     and line 4 column (b), the qualified disaster distributions of § 72(t)(11), and line 26, their
  *     income of the year, which line 4b adds.
  *
- * An assumption: the engine's facts do not say where a repayment went (an IRA or an employer plan).
- * The sweep takes an IRA. The engine's line 6 takes the repayment off the December 31 value of the
- * IRAs, which is right only for money that went back into one.
+ * The engine's facts do not say where a repayment went. It went to an IRA: § 72(t)(2)(H)(v)(II) does not
+ * let a distribution from an IRA be repaid to an employer plan.
  *
  * Known differences between the engine and the law are listed in KNOWN_DIFFERENCES. Each run prints
  * them with both amounts. They do not count as passed. An amount that changes, a difference that goes
@@ -95,7 +94,6 @@ const FACT_FIELDS = [
     "disasterFromTraditional",
     "repayable",
     "repaidToIra",
-    "repaidToPlan",
     "distributedFromRoth",
     "qualifiedByPayer",
   ],
@@ -485,7 +483,6 @@ function factsInput(scenario: Scenario, result: Evaluated, owner: Owner): FactsI
     repaidIn2025: cents(own.repaymentsIn2025),
     repayable: cents(own.repayableDistributions),
     repaidToIra: cents(own.repaymentsOfRepayableDistributions),
-    repaidToPlan: 0,
     distributedFromRoth: total(fromRoth, /./),
     qualifiedByPayer: total(fromRoth, /Q/),
     afterAge59DeathOrDisability: total(fromRoth, /T/),
@@ -1031,8 +1028,25 @@ function repaymentTests(): void {
     less.line15c === share.line15c && less.line14 === share.line14,
     "rolled over and repaid give different tax or basis",
   );
-  const toPlan = { ...example, yearEndValue: cents(87_500), repaidToPlan: cents(3_000) };
-  expectAccepted("repaid to a 401(k)", checkPerson(toPlan, { ...lines, line15c: 7_000 }));
+
+  /*
+   * $10,000 paid out for two adoptions, $2,000 of it basis. All of it goes to a 401(k), which § 72(t)(2)(H)(v)(II)
+   * does not allow: nothing is repaid, $8,000 is income, and the $2,000 of basis is used.
+   */
+  const adoptions = {
+    ...example,
+    distributedFromTraditional: cents(10_000),
+    yearEndValue: cents(90_000),
+    repayable: cents(10_000),
+  };
+  const none = madeUpLines({
+    ...{ basis: 20_000, yearEnd: 90_000, paid: 10_000, converted: 0 },
+    ...{ line10: 200, places: 3 },
+  });
+  expectAccepted("not repaid", checkPerson(adoptions, { ...none, line15c: 8_000, line14: 18_000 }));
+  const phantom = checkPerson(adoptions, { ...none, line15c: 0, line14: 20_000 });
+  expectClause("repaid to a 401(k), no income", phantom, "8606 line 15c");
+  expectClause("repaid to a 401(k), basis comes back", phantom, "8606 line 14");
 
   // All repaid in 2025: "you do not need to file", and a person may still file.
   const all = {
@@ -1046,6 +1060,38 @@ function repaymentTests(): void {
   const filed = madeUpLines({ ...whole, line10: 200, places: 3 });
   expectAccepted("all repaid, no form", checkPerson(all, {}));
   expectAccepted("all repaid, form", checkPerson(all, { ...filed, line15c: 0, line14: 20_000 }));
+}
+
+/* Facts that cannot be true: each is on a form that agrees with it line by line. */
+function invalidFactTests(): void {
+  // A Roth IRA paid $17,000, all of it regular contributions, and $18,000 is repaid.
+  const roth = {
+    ...NOBODY,
+    distributedFromRoth: cents(17_000),
+    rothContributions: cents(17_000),
+    rothRepaid: cents(18_000),
+  };
+  const rothLines = {
+    ...{ line19: 17_000, line20: 0, line21: 17_000, line22: 17_000, line23: 0 },
+    ...{ line24: 0, line25a: 0, line25b: 0, line25c: 0 },
+  };
+  expectClause("Roth: more repaid than paid out", checkPerson(roth, rothLines), "facts");
+  const enough = { ...roth, rothRepaid: cents(17_000) };
+  expectAccepted("Roth: all repaid", checkPerson(enough, rothLines));
+  // $5,000 was paid out, and the facts say that $6,000 of it may be repaid.
+  const more = {
+    ...NOBODY,
+    distributedFromTraditional: cents(5_000),
+    yearEndValue: cents(50_000),
+    repayable: cents(6_000),
+  };
+  expectClause("more may be repaid than was paid out", checkPerson(more, {}), "facts");
+  const line4b = checks.Check__IRC__408__Line4b(
+    dafny._dafny.Seq.of(ira.Person.create_Person(factsOf(more), big(3))),
+    big(0),
+    big(5_000),
+  );
+  tracker.recordNeg(line4b.length === 1, "line 4b on facts that are not valid");
 }
 
 /* What the form must show in the made cases where the engine files none. */
@@ -1085,6 +1131,7 @@ async function main(): Promise<void> {
   disasterTest();
   rothEarningsTest();
   repaymentTests();
+  invalidFactTests();
   basisThatLeavesTests();
   console.log(`2025 scenarios: ${counts.scenarios}`);
   console.log(`With no IRA fact, and no Form 8606: ${counts.noIra}`);
