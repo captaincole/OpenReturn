@@ -149,6 +149,7 @@ module IrsChecker {
     + IRC_072t_4973_RetirementPenalties.ModuleConflictRecords()
     + IRC_1031_LikeKindExchange.ConflictRecords()
     + IRC_408_ProRataIraBasis.ConflictRecords()
+    + IRC_1091_WashSales.ConflictRecords()
     + IRC_1202_QSBS.ConflictRecords()
     + IRC_1211_1212_CapitalLossLimit.AllConflictRecords()
     + IRC_1256_MarkToMarket.ConflictRecords()

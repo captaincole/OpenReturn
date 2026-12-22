@@ -567,3 +567,44 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 - **Not followed:** column (g) for this year's loss, as the engine does. The heading of the column, "Passive loss allowed", is the only text for it.
 - **OPEN: for a person,** as a second part of row 1.
 - **Dollars:** none. Scenario `bayle`: $6,000 of this year in column (g), and scenario `mahan`: $198.
+
+## Section 1091: wash sales
+
+`IRC_1091_WashSales` records seven conflicts. Four follow a ruling or a procedure of the IRS against the letter of the statute. Three follow the statute. None changes a line of the engine, which takes the disallowed loss as stated. Read for all: § 1091 with its amendments, 26 CFR §§ 1.1091-1 and 1.1091-2 with every example, § 1223(3), Pub. 550, and the 2025 instructions for Schedule D, Form 8949 and Form 1099-B.
+
+### `1091A-SAME-PURCHASE`: shares do not replace themselves
+
+- **Followed:** Rev. Rul. 56-602, [Cumulative Bulletin 1956-2, pages 527 and 528](https://www.govinfo.gov/content/pkg/GOVPUB-T22-e5a7b9df0e427aee17af4db3c5f552fc/pdf/GOVPUB-T22-e5a7b9df0e427aee17af4db3c5f552fc-2.pdf) (page 545 of the file): a loss on part of the shares "purchased in one lot by the taxpayer less than 30 days before the sale will not be disallowed ... merely because the sale is of a part of that lot". Its example: 200 shares are bought and 100 are sold at a loss. The loss is allowed unless the person acquires "additional shares".
+- **Not followed:** the letter of § 1091(a), by which the purchase of the sold shares is itself an acquisition in the 30 days before the sale.
+- **What the ruling does not cover:** it speaks of one lot, so the module takes two purchases on one day as two lots. When one order is filled in parts, the person states one `purchase`.
+- **Dollars:** 100 shares bought for $10,000 and sold 14 days later for $7,000, with no other purchase. Followed: a loss of $3,000. Not followed: $0.
+
+### `1091A-IRA-PURCHASE` and `1091D-IRA-BASIS`: the IRA buys the stock
+
+- **Followed:** [Rev. Rul. 2008-5](https://www.irs.gov/irb/2008-03_IRB): "The loss on the Sale of stock is disallowed under § 1091. A's basis in the individual retirement account or Roth IRA is not increased by virtue of § 1091(d)."
+- **Not followed:** the letter of § 1091(a), "the taxpayer has acquired", and of § 1091(d), which has no exception for the basis.
+- **Dollars (the ruling's example):** a loss of $400 is disallowed, and the basis in the account stays $600. The $400 is never deducted.
+
+### `1091A-MONEY-MARKET-FUND`: a redemption at a loss
+
+- **Followed:** [Rev. Proc. 2023-35](https://www.irs.gov/pub/irs-drop/rp-23-35.pdf), section 4: "the IRS will not treat the redemption as part of a wash sale". Section 3 covers every money market fund.
+- **Not followed:** § 1091(a), which has no exception.
+- The 2025 Schedule D instructions still say "a floating-NAV (net asset value) money market fund". That is the scope of [Rev. Proc. 2014-45](https://www.irs.gov/pub/irs-drop/rp-14-45.pdf), which the 2023 procedure superseded.
+
+### `1091A-SPOUSE-PURCHASE`: the spouse buys the stock
+
+- **Followed:** § 1091(a) and 26 CFR § 1.1091-1(a): "the taxpayer has acquired". The [report of the New York State Bar Association Tax Section](https://nysba.org/wp-content/uploads/2022/01/1456-Report-on-Proposed-Wash-Sale-Rules.pdf) (No. 1456) says that "there is no related party wash sale rule under current law". [The Tax Adviser](https://www.thetaxadviser.com/issues/2012/mar/casestudy-mar2012/) says the same, and adds that the courts have often refused the loss.
+- **Not followed:** Pub. 550: "If you sell stock and your spouse or a corporation you control buys substantially identical stock, you also have a wash sale."
+- **OPEN: for a person.** The IRS prints its position every year. A planned purchase by a spouse can also lose the loss under § 267 (*McWilliams v. Commissioner*, 331 U.S. 694).
+- **Dollars:** stock bought for $10,000 and sold for $8,000, and the spouse buys the same number of shares the next day. Followed: a loss of $2,000. Not followed: $0, and $2,000 more basis for the spouse.
+
+### `1091A-TRADER`: a trader who is not a dealer
+
+- **Followed:** § 1091(a): only a dealer, in the ordinary course of that business, is exempt. **Not followed:** 26 CFR § 1.1091-1(a)(1), which exempts any sale "in connection with the taxpayer's trade or business" of a person who is not a corporation.
+- The regulation is older than the statute's text. [Pub. L. 98-369, § 106(b)](https://www.law.cornell.edu/uscode/text/26/1091) (see "Amendments, 1984") replaced the sentence for sales after December 31, 1984.
+
+### `1091A-REPLACEMENT-ALREADY-SOLD`: a replacement that is not held any more
+
+- **Followed:** the letter of § 1091(a): the taxpayer "has acquired" the shares. No text asks whether the taxpayer still holds them. **Not followed:** only shares still held after the loss sale replace the ones sold.
+- **OPEN: for a person.** No ruling was found that decides it. [Fairmark](https://fairmark.com/investment-taxation/capital-gain/wash/wash-sales-and-replacement-stock/) argues that shares bought earlier than the ones sold should never count, and says that an IRS ruling (Rev. Rul. 71-316, which could not be opened) counts them.
+- **Dollars:** 100 shares bought on May 1 for $1,000 and 100 on May 10 for $900, all sold on May 20 for $800 each hundred. Followed: $200 and $300 are disallowed and added to basis, and the results are -$300 and $0. Not followed: -$200 and -$100. The total is -$300 in both (lemma `LossIsOnlyPostponed`), so the tax differs only when the two sales have a different term or year.

@@ -6,6 +6,24 @@
     "lawSha256": "83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02"
   },
   "sections": {
+    "cfr-26-2025::sec::s1.1091-1": [
+      "cfr-26-2025::sec::s1.1091-1::a",
+      "cfr-26-2025::sec::s1.1091-1::b",
+      "cfr-26-2025::sec::s1.1091-1::c",
+      "cfr-26-2025::sec::s1.1091-1::d",
+      "cfr-26-2025::sec::s1.1091-1::e",
+      "cfr-26-2025::sec::s1.1091-1::f",
+      "cfr-26-2025::sec::s1.1091-1::g",
+      "cfr-26-2025::sec::s1.1091-1::h",
+      "cfr-26-2025::sec::s1.1091-1::h-ex1",
+      "cfr-26-2025::sec::s1.1091-1::h-ex2",
+      "cfr-26-2025::sec::s1.1091-1::h-ex2-p2",
+      "cfr-26-2025::sec::s1.1091-1::h-ex3"
+    ],
+    "cfr-26-2025::sec::s1.1091-2": [
+      "cfr-26-2025::sec::s1.1091-2::a",
+      "cfr-26-2025::sec::s1.1091-2::b"
+    ],
     "cfr-26-2025::sec::s1.1411-4": [
       "cfr-26-2025::sec::s1.1411-4::a",
       "cfr-26-2025::sec::s1.1411-4::b",
@@ -1864,6 +1882,14 @@
       "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b03",
       "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b04"
     ],
+    "irs-1040sd-inst-2025::sec::wash-sales": [
+      "irs-1040sd-inst-2025::sec::wash-sales::b01",
+      "irs-1040sd-inst-2025::sec::wash-sales::b02"
+    ],
+    "irs-1099b-inst-2025::sec::box-1g-wash-sale-loss-disallowed": [
+      "irs-1099b-inst-2025::sec::box-1g-wash-sale-loss-disallowed::b01",
+      "irs-1099b-inst-2025::sec::box-1g-wash-sale-loss-disallowed::b02"
+    ],
     "irs-1116-face-2025::sec::face-part-i": [
       "irs-1116-face-2025::sec::face-part-i::b01",
       "irs-1116-face-2025::sec::face-part-i::b02"
@@ -1994,6 +2020,18 @@
       "irs-pub-526-2025::sec::worksheet-2-applying-the-deduction-limits::b13",
       "irs-pub-526-2025::sec::worksheet-2-applying-the-deduction-limits::b14",
       "irs-pub-526-2025::sec::worksheet-2-applying-the-deduction-limits::b15"
+    ],
+    "irs-pub-550-2025::sec::wash-sales": [
+      "irs-pub-550-2025::sec::wash-sales::b01",
+      "irs-pub-550-2025::sec::wash-sales::b02",
+      "irs-pub-550-2025::sec::wash-sales::b03",
+      "irs-pub-550-2025::sec::wash-sales::b04",
+      "irs-pub-550-2025::sec::wash-sales::b05",
+      "irs-pub-550-2025::sec::wash-sales::b06",
+      "irs-pub-550-2025::sec::wash-sales::b07",
+      "irs-pub-550-2025::sec::wash-sales::b08",
+      "irs-pub-550-2025::sec::wash-sales::b09",
+      "irs-pub-550-2025::sec::wash-sales::b10"
     ],
     "usc-26-2025::sec::s1": [
       "usc-26-2025::sec::s1::a",
@@ -2210,6 +2248,24 @@
       "usc-26-2025::sec::s1212::c-5",
       "usc-26-2025::sec::s1212::c-6",
       "usc-26-2025::sec::s1212::c-7"
+    ],
+    "usc-26-2025::sec::s1223": [
+      "usc-26-2025::sec::s1223::1",
+      "usc-26-2025::sec::s1223::10",
+      "usc-26-2025::sec::s1223::11",
+      "usc-26-2025::sec::s1223::12",
+      "usc-26-2025::sec::s1223::13",
+      "usc-26-2025::sec::s1223::14",
+      "usc-26-2025::sec::s1223::15",
+      "usc-26-2025::sec::s1223::2",
+      "usc-26-2025::sec::s1223::3",
+      "usc-26-2025::sec::s1223::4",
+      "usc-26-2025::sec::s1223::5",
+      "usc-26-2025::sec::s1223::6",
+      "usc-26-2025::sec::s1223::7",
+      "usc-26-2025::sec::s1223::8",
+      "usc-26-2025::sec::s1223::9",
+      "usc-26-2025::sec::s1223::text"
     ],
     "usc-26-2025::sec::s1231": [
       "usc-26-2025::sec::s1231::a-1",
@@ -4882,6 +4938,32 @@
       "usc-26-2025::sec::s469::k-3",
       "usc-26-2025::sec::s469::k-4",
       "usc-26-2025::sec::s469::l"
+    ],
+    "usc-26-2025::sec::s475": [
+      "usc-26-2025::sec::s475::a",
+      "usc-26-2025::sec::s475::b-1",
+      "usc-26-2025::sec::s475::b-2",
+      "usc-26-2025::sec::s475::b-3",
+      "usc-26-2025::sec::s475::b-4",
+      "usc-26-2025::sec::s475::c",
+      "usc-26-2025::sec::s475::c-1",
+      "usc-26-2025::sec::s475::c-2",
+      "usc-26-2025::sec::s475::c-3",
+      "usc-26-2025::sec::s475::c-4",
+      "usc-26-2025::sec::s475::d",
+      "usc-26-2025::sec::s475::d-1",
+      "usc-26-2025::sec::s475::d-2",
+      "usc-26-2025::sec::s475::d-3",
+      "usc-26-2025::sec::s475::e-1",
+      "usc-26-2025::sec::s475::e-2",
+      "usc-26-2025::sec::s475::e-3",
+      "usc-26-2025::sec::s475::f-1-A",
+      "usc-26-2025::sec::s475::f-1-B",
+      "usc-26-2025::sec::s475::f-1-C",
+      "usc-26-2025::sec::s475::f-1-D",
+      "usc-26-2025::sec::s475::f-2",
+      "usc-26-2025::sec::s475::f-3",
+      "usc-26-2025::sec::s475::g"
     ],
     "usc-26-2025::sec::s4973": [
       "usc-26-2025::sec::s4973::a",
