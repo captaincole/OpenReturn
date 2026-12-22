@@ -34,7 +34,7 @@ Consistent with [../README.md](../README.md):
 
 ## Live Scenario Sweep (`npx tsx formal/dafny/ca/sweepCa.ts`)
 
-Sweeps **10** live California FTB checkers across all **113** applicable TY 2025 OpenReturn scenarios (`form-540`, `form-540nr` + `schedule-ca-540nr`, `schedule-p`, `schedule-s`, `form-3461` + `schedule-ca`, `form-3526` + `schedule-ca`, `form-3510` + `schedule-p`) plus **11** injected-bug negative tests:
+Sweeps **11** live California FTB checkers across all **113** applicable TY 2025 OpenReturn scenarios (`form-540`, `form-540nr` + `schedule-ca-540nr`, `schedule-p`, `schedule-s`, `form-3461` + `schedule-ca`, `form-3526` + `schedule-ca`, `form-3510` + `schedule-p`) plus **11** injected-bug negative tests:
 
 | Checker Module | Engine Forms Checked | Checked | Passed | Viol. | Skip | Notes |
 |---|---|---:|---:|---:|---:|---|
@@ -48,7 +48,8 @@ Sweeps **10** live California FTB checkers across all **113** applicable TY 2025
 | `CA_RTC_17551_ExcessBusinessLoss` | `form-3461`, `schedule-ca` | 3 | 3 | 0 | 0 | Reads printed `schedule-ca` L8p col C & L8z col B directly |
 | `CA_RTC_17201_InvestmentInterest` | `form-3526`, `schedule-ca` | 2 | 2 | 0 | 0 | Passes under `DEFAULT_POLICY` after Pass-3 adjudication; reads `schedule-ca` Part II L9 direction |
 | `CA_RTC_17063_PriorYearAmtCredit` | `form-3510`, `schedule-p` | 3 | 3 | 0 | 0 | 33 printed fields including `schedule-p` Part III L10 cols A/B/D |
-| **TOTAL (10 Checkers)** | | **466** | **466** | **0** | | |
+| `CA_RTC_17561_PassiveLoss` | `form-3801`, `form-3801-cr`, `schedule-ca` line 5 | 10 | 10 | 0 | 1 | Own sweep, `sweeps/sweep17561.ts`: 3 returns with FTB 3801 and 3 with FTB 3801-CR; 5 named known differences that no scenario reaches; `rianna` files Form 540NR |
+| **TOTAL (11 Checkers)** | | **476** | **476** | **0** | | |
 
 ### Real Engine Divergence Caught by Fail-Closed Sweep (`rianna`)
 
