@@ -121,6 +121,18 @@ module IRC_469_PassiveLoss {
     "The part of the released loss that arose this year. The Schedule E instructions send only prior-year unallowed losses to column (g), and send nonpassive and passive amounts of this year to the applicable column. The statute makes the loss nonpassive above the net income of the other passive activities, so it goes in column (i), as in Example 2 of the Form 8582 instructions. The heading of column (g), passive loss allowed, is the only text for the other reading. No line after the columns differs."
   )
 
+  // § 469(j)(10): the income of a home that § 280A(c)(5) limits, next to a loss carried from an earlier year.
+  datatype HomeIncomeReading = NotTakenIntoAccount | OffsetsItsOwnCarriedLoss
+
+  const ACTIVE_HOME_INCOME_RULE: RuleChoice<HomeIncomeReading> := RuleChoice(
+    "469-J10-HOME-INCOME",
+    NotTakenIntoAccount,
+    OffsetsItsOwnCarriedLoss,
+    IrsSourceIds.USC_s469__j_10,
+    IrsSourceIds.USC_s469__f_1,
+    "In a year when section 280A(c)(5) applies to a home, (j)(10) says that any income allocable to its use shall not be taken into account for purposes of this section. (f)(1)(A) sets the carried loss of a former passive activity against the income from such activity, and the home is not passive this year. (j)(10) is the rule for this case, and it covers (f)(1), which is a part of the same section. 26 CFR 1.469-2(c)(7)(vii) takes the income out of passive activity gross income too. So the income does not absorb the carried loss."
+  )
+
   function Conflict<T>(rule: RuleChoice<T>, kind: string, chosen: string, rejected: string, scope: string): RuleConflictRecord {
     RuleConflictRecord(rule.id, "IRC_469_PassiveLoss", kind, chosen, rejected, rule.chosenSource, rule.rejectedSource, scope, rule.reason)
   }
@@ -144,7 +156,10 @@ module IRC_469_PassiveLoss {
         "The carried loss of a partnership interest that was sold in full, with an overall loss"),
       Conflict(ACTIVE_THIS_YEARS_COLUMN_RULE, "partial_conflict",
         "Schedule E line 28 column (i)", "Schedule E line 28 column (g)",
-        "This year's loss of a partnership interest that was sold in full, with an overall loss")
+        "This year's loss of a partnership interest that was sold in full, with an overall loss"),
+      Conflict(ACTIVE_HOME_INCOME_RULE, "partial_conflict",
+        "The home's income does not count", "The home's income offsets its own carried loss",
+        "A vacation home with a passive loss carried from a year when section 280A(c)(5) did not apply")
     ]
   }
 
@@ -276,8 +291,11 @@ module IRC_469_PassiveLoss {
   // Amounts of one activity
   // ---------------------------------------------------------------------------
 
-  function NetOfThisYear(a: Activity): Dollars {
-    SumSeq(seq(|a.items|, i requires 0 <= i < |a.items| => a.items[i].income - a.items[i].deductions))
+  // § 469(j)(10): for a home that § 280A(c)(5) limits, "any income, deduction, gain, or loss allocable to
+  // such use shall not be taken into account for purposes of this section for such taxable year".
+  function Clause_469_j_10_NetOfThisYear(a: Activity): Dollars {
+    if a.homeUnder280A && ACTIVE_HOME_INCOME_RULE.chosen.NotTakenIntoAccount? then 0
+    else SumSeq(seq(|a.items|, i requires 0 <= i < |a.items| => a.items[i].income - a.items[i].deductions))
   }
 
   // § 469(b): a disallowed loss is "a deduction ... allocable to such activity in the next taxable year".
@@ -286,7 +304,7 @@ module IRC_469_PassiveLoss {
   }
 
   function Net(a: Activity): Dollars {
-    NetOfThisYear(a) - Clause_469_b_CarriedLoss(a)
+    Clause_469_j_10_NetOfThisYear(a) - Clause_469_b_CarriedLoss(a)
   }
 
   // § 469(g)(3): "the same ratio to all such losses as the gain recognized on such sale during such
@@ -331,7 +349,7 @@ module IRC_469_PassiveLoss {
   // § 469(f)(1): the carried loss of a former passive activity is "offset against the income from such
   // activity", and what remains "shall continue to be treated as arising from a passive activity".
   function Clause_469_f_1_RemainingLoss(a: Activity): Dollars {
-    Pos(Clause_469_b_CarriedLoss(a) - Pos(NetOfThisYear(a)))
+    Pos(Clause_469_b_CarriedLoss(a) - Pos(Clause_469_j_10_NetOfThisYear(a)))
   }
 
   /*
@@ -402,7 +420,7 @@ module IRC_469_PassiveLoss {
     else if !Clause_469_c_IsPassive(f, a) || (a.disposition.SoldInFull? && Net(a) < 0) then 0
     else if ReleasedLoss(a) > 0 then
       // An installment sale releases the same part of each loss.
-      NetOfThisYear(a) + Clause_469_g_1_ReleasedPart(a, Pos(-NetOfThisYear(a)))
+      Clause_469_j_10_NetOfThisYear(a) + Clause_469_g_1_ReleasedPart(a, Pos(-Clause_469_j_10_NetOfThisYear(a)))
     else Clause_469_d_1_PassiveNet(f, a) + carried
   }
 
@@ -447,7 +465,7 @@ module IRC_469_PassiveLoss {
   function Clause_469_i_3_E_ProfessionalLosses(f: Facts): Dollars {
     SumSeq(seq(|f.activities|, i requires 0 <= i < |f.activities| =>
       var a := f.activities[i];
-      if Clause_469_c_7_A_ProfessionalRental(f, a) && a.materiallyParticipated then Pos(-NetOfThisYear(a)) else 0))
+      if Clause_469_c_7_A_ProfessionalRental(f, a) && a.materiallyParticipated then Pos(-Clause_469_j_10_NetOfThisYear(a)) else 0))
   }
 
   /*
@@ -575,7 +593,7 @@ module IRC_469_PassiveLoss {
    */
   function PassiveIncomeOnForm(f: Facts, a: Activity): Dollars {
     if a.disposition.SoldInFull? && (Net(a) < 0 || !Clause_469_c_IsPassive(f, a)) then 0
-    else if !Clause_469_c_IsPassive(f, a) then Min(Pos(NetOfThisYear(a)), Clause_469_b_CarriedLoss(a))
+    else if !Clause_469_c_IsPassive(f, a) then Min(Pos(Clause_469_j_10_NetOfThisYear(a)), Clause_469_b_CarriedLoss(a))
     else if a.incomeRule.NetIncomeIsNonpassive? && Net(a) > 0 then 0
     else if a.incomeRule.SignificantParticipation? && Clause_SignificantParticipationExcess(f) > 0 && Net(a) > 0 then
       Net(a) + Clause_469_b_CarriedLoss(a)
@@ -939,6 +957,14 @@ module IRC_469_PassiveLoss {
     }
   }
 
+  // § 469(j)(10): a home that § 280A(c)(5) limits, with any income, carries its whole earlier loss into the
+  // passive losses of the year. Income of $5,000 and $3,000 carried leave a loss of $3,000.
+  lemma HomeIncomeLeavesTheCarriedLoss(f: Facts, a: Activity)
+    requires ValidActivity(a) && a.homeUnder280A && a.disposition.Kept?
+    requires Clause_469_b_CarriedLoss(a) >= 0
+    ensures Clause_469_d_1_PassiveNet(f, a) == -Clause_469_b_CarriedLoss(a)
+  {}
+
   // 26 CFR § 1.469-1T(f)(2)(i)(D) Example 1.
   lemma RegulationExample1()
     ensures var losses := EXAMPLE_LOSS_A.value + EXAMPLE_LOSS_B.value;
@@ -956,6 +982,7 @@ module IRC_469_PassiveLoss {
       ClauseCitation("Clause_469_j_8_IsRentalActivity", [IrsSourceIds.USC_s469__j_8, IrsSourceIds.CFR_s1_469_1t__e_3_ii_A, IrsSourceIds.CFR_s1_469_1t__e_3_ii_B]),
       ClauseCitation("Clause_469_c_7_A_ProfessionalRental", [IrsSourceIds.USC_s469__c_7_A, IrsSourceIds.CFR_s1_469_9__e_1]),
       ClauseCitation("Clause_469_c_IsPassive", [IrsSourceIds.USC_s469__c, IrsSourceIds.USC_s469__c_1, IrsSourceIds.USC_s469__c_2, IrsSourceIds.USC_s469__c_4, IrsSourceIds.USC_s469__e_1, IrsSourceIds.USC_s469__j_10]),
+      ClauseCitation("Clause_469_j_10_NetOfThisYear", [IrsSourceIds.USC_s469__j_10, IrsSourceIds.CFR_s1_469_2__c_dup2_7]),
       ClauseCitation("Clause_469_b_CarriedLoss", [IrsSourceIds.USC_s469__b]),
       ClauseCitation("Clause_469_g_3_InstallmentPart", [IrsSourceIds.USC_s469__g_3, IrsSourceIds.CORPUS_irs_8582_inst_2025__former_passive_activities__b02]),
       ClauseCitation("Clause_469_g_1_ReleasedPart", [IrsSourceIds.USC_s469__g, IrsSourceIds.USC_s469__g_1, IrsSourceIds.CFR_s1_469_2t__d_2_v, IrsSourceIds.CORPUS_irs_8582_inst_2025__reporting_an_entire_disposition_on_form_4797_or__b01, IrsSourceIds.CORPUS_irs_1040se_inst_2025__line_28__b01]),
