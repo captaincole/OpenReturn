@@ -490,8 +490,8 @@ async function main() {
       const has5870a = forms.get("form-5870a")?.mustFile?.value === true;
       if (!has5870a) {
         runCheck("CA_RTC_17043_MentalHealthTax", sName, () => {
-          const moduleOf = dafny.CA__RTC__17043__MentalHealthTax;
-          const facts = moduleOf.Facts.create_Facts(
+          const checkerModule = dafny.CA__RTC__17043__MentalHealthTax;
+          const facts = checkerModule.Facts.create_Facts(
             bn(2025),
             caStatus,
             bn(l19),
@@ -500,8 +500,12 @@ async function main() {
             bn(l61),
             bn(l63),
           );
-          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(bn(l48), bn(l62), bn(l64));
-          return moduleOf.__default.Check__CA17043__Default(facts, snap);
+          const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
+            bn(l48),
+            bn(l62),
+            bn(l64),
+          );
+          return checkerModule.__default.Check__CA17043__Default(facts, snap);
         });
       } else {
         stats.CA_RTC_17043_MentalHealthTax.skipped += 1;
@@ -518,8 +522,8 @@ async function main() {
           ),
         );
         runCheck("CA_RTC_17054_ExemptionCredits", sName, () => {
-          const moduleOf = dafny.CA__RTC__17054__ExemptionCredits;
-          const facts = moduleOf.Facts.create_Facts(
+          const checkerModule = dafny.CA__RTC__17054__ExemptionCredits;
+          const facts = checkerModule.Facts.create_Facts(
             status,
             bn(l13),
             rawPrimaryDep,
@@ -532,7 +536,7 @@ async function main() {
             toSeq(deps),
             bn(l31),
           );
-          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+          const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
             line6Checked,
             bn(l7c),
             bn(l7a),
@@ -546,7 +550,7 @@ async function main() {
             bn(l32),
             bn(l33),
           );
-          return moduleOf.__default.Check__CA__RTC__17054(facts, snap);
+          return checkerModule.__default.Check__CA__RTC__17054(facts, snap);
         });
       } else {
         stats.CA_RTC_17054_ExemptionCredits.skipped += 1;
@@ -568,8 +572,8 @@ async function main() {
         l16 >= 0
       ) {
         runCheck("CA_RTC_17073_5_StandardDeduction", sName, () => {
-          const moduleOf = dafny.CA__RTC__17073__5__StandardDeduction;
-          const facts = moduleOf.Facts.create_Facts(
+          const checkerModule = dafny.CA__RTC__17073__5__StandardDeduction;
+          const facts = checkerModule.Facts.create_Facts(
             status,
             bn(l13),
             false,
@@ -593,7 +597,7 @@ async function main() {
             bn(0),
             bn(ca17077Threshold(statusStr)),
           );
-          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+          const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
             bn(l15),
             bn(l17),
             bn(caStd),
@@ -603,10 +607,10 @@ async function main() {
             bn(l18),
             bn(l19),
           );
-          return moduleOf.__default.Check__CaStandardDeduction(
+          return checkerModule.__default.Check__CaStandardDeduction(
             facts,
             snap,
-            moduleOf.__default.DEFAULT__POLICY,
+            checkerModule.__default.DEFAULT__POLICY,
           );
         });
       } else {
@@ -646,11 +650,11 @@ async function main() {
       const isItem = p1 === 0 && (p2 > 0 || p3 > 0 || p4 > 0 || p5 > 0 || p18 < 0);
       if (p17 === 0 && p15 >= 0 && p2 === 0 && p16 >= 0 && p20 >= 0 && p6 <= 0) {
         runCheck("CA_RTC_17062_AMT", sName, () => {
-          const moduleOf = dafny.CA__RTC__17062__AMT;
+          const checkerModule = dafny.CA__RTC__17062__AMT;
           const fedAgi = dollars(f540, "form-540.line.13_federal_agi");
           const caAgi = dollars(f540, "form-540.line.17_ca_agi");
           const caDed = dollars(f540, "form-540.line.18_deductions");
-          const other13 = moduleOf.OtherAdjustments13.create_OtherAdjustments13(
+          const other13 = checkerModule.OtherAdjustments13.create_OtherAdjustments13(
             bn(dollars(schP, "schedule-p.0.line.13a_circulation_expenditures")),
             bn(dollars(schP, "schedule-p.0.line.13b_depletion")),
             bn(dollars(schP, "schedule-p.0.line.13c_installment_sales")),
@@ -664,7 +668,7 @@ async function main() {
             bn(dollars(schP, "schedule-p.0.line.13k_tax_shelter_farm_activities")),
             bn(dollars(schP, "schedule-p.0.line.13l_related_adjustments")),
           );
-          const facts = moduleOf.Facts.create_Facts(
+          const facts = checkerModule.Facts.create_Facts(
             bn(2025),
             status,
             isItem,
@@ -717,9 +721,9 @@ async function main() {
             bn(0),
             bn(0),
           );
-          const pol = moduleOf.__default.DEFAULT__POLICY;
+          const pol = checkerModule.__default.DEFAULT__POLICY;
           // 20 printed Schedule P (540) Parts I & II fields only
-          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+          const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
             bn(p1),
             bn(p2),
             bn(p3),
@@ -741,7 +745,7 @@ async function main() {
             bn(p25),
             bn(p26),
           );
-          return moduleOf.__default.Check__CA__AMT(facts, snap, pol);
+          return checkerModule.__default.Check__CA__AMT(facts, snap, pol);
         });
       } else {
         stats.CA_RTC_17062_AMT.skipped += 1;
@@ -779,15 +783,15 @@ async function main() {
           f540nr !== undefined &&
           forms.get("form-540nr")?.mustFile?.value === true);
       runCheck("CA_RTC_18001_OtherStateTaxCredit", sName, () => {
-        const moduleOf = dafny.CA__RTC__18001__OtherStateTaxCredit;
+        const checkerModule = dafny.CA__RTC__18001__OtherStateTaxCredit;
         const residency = isNr
-          ? moduleOf.CaResidency.create_CaNonresident()
-          : moduleOf.CaResidency.create_CaResident();
-        const facts = moduleOf.Facts.create_Facts(
+          ? checkerModule.CaResidency.create_CaNonresident()
+          : checkerModule.CaResidency.create_CaResident();
+        const facts = checkerModule.Facts.create_Facts(
           bn(2025),
           residency,
           toStr(otherSt),
-          moduleOf.OtherStateTaxKind.create_NetIncomeTax(),
+          checkerModule.OtherStateTaxKind.create_NetIncomeTax(),
           false,
           false,
           false,
@@ -813,11 +817,11 @@ async function main() {
           bn(l9),
           bn(l9),
         );
-        const pol = moduleOf.__default.DEFAULT__POLICY;
+        const pol = checkerModule.__default.DEFAULT__POLICY;
         // Engine filed Schedule S (eligible=true); unused credit = max(0, otherStateTaxPaid - allowedCredit)
         const engineEligible = forms.get("schedule-s")?.mustFile?.value === true;
         const engineUnused = Math.max(0, l7 - l12);
-        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
           engineEligible,
           bn(l2),
           bn(l3),
@@ -835,7 +839,7 @@ async function main() {
           bn(engineUnused),
           bn(0),
         );
-        return moduleOf.__default.Check__CA__OSTC(facts, pol, snap);
+        return checkerModule.__default.Check__CA__OSTC(facts, pol, snap);
       });
     }
 
@@ -869,13 +873,13 @@ async function main() {
       const b8zSub = dollars(schCa, "schedule-ca.1.line.b8z_subtractions");
       const mustAttach3461 = forms.get("form-3461")?.mustFile?.value === true;
       runCheck("CA_RTC_17551_ExcessBusinessLoss", sName, () => {
-        const moduleOf = dafny.CA__RTC__17551__ExcessBusinessLoss;
+        const checkerModule = dafny.CA__RTC__17551__ExcessBusinessLoss;
         const scl = (amountValue: number) =>
-          moduleOf.SchCALine.create_SchCALine(bn(amountValue), bn(0), bn(0));
-        const facts = moduleOf.Facts.create_Facts(
+          checkerModule.SchCALine.create_SchCALine(bn(amountValue), bn(0), bn(0));
+        const facts = checkerModule.Facts.create_Facts(
           status,
-          moduleOf.TaxpayerKind.create_IndividualOrJoint(),
-          moduleOf.ReturnForm.create_Form540(),
+          checkerModule.TaxpayerKind.create_IndividualOrJoint(),
+          checkerModule.ReturnForm.create_Form540(),
           isRdp && isCaJoint,
           true,
           true,
@@ -896,8 +900,8 @@ async function main() {
           bn(-Math.abs(l14b)),
           bn(Math.abs(l14b)),
         );
-        const pol = moduleOf.__default.DEFAULT__POLICY;
-        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+        const pol = checkerModule.__default.DEFAULT__POLICY;
+        const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
           bn(0),
           bn(l2),
           bn(l3),
@@ -924,7 +928,7 @@ async function main() {
           bn(0),
           false,
         );
-        return moduleOf.__default.Check__CA3461(facts, pol, snap);
+        return checkerModule.__default.Check__CA3461(facts, pol, snap);
       });
     }
 
@@ -955,8 +959,8 @@ async function main() {
       const i9Sub = dollars(schCa, "schedule-ca.4.page2.interest_9_subtractions");
       const i9Add = dollars(schCa, "schedule-ca.4.page2.interest_9_additions");
       runCheck("CA_RTC_17201_InvestmentInterest", sName, () => {
-        const moduleOf = dafny.CA__RTC__17201__InvestmentInterest;
-        const facts = moduleOf.Facts.create_Facts(
+        const checkerModule = dafny.CA__RTC__17201__InvestmentInterest;
+        const facts = checkerModule.Facts.create_Facts(
           bn(l1),
           bn(0),
           false,
@@ -987,14 +991,14 @@ async function main() {
           bn(0),
           bn(0),
         );
-        const pol = moduleOf.__default.DEFAULT__POLICY;
+        const pol = checkerModule.__default.DEFAULT__POLICY;
         const engineCol =
           i9Add > 0
-            ? moduleOf.CaAdjColumn.create_ColumnC__Addition()
+            ? checkerModule.CaAdjColumn.create_ColumnC__Addition()
             : i9Sub > 0
-              ? moduleOf.CaAdjColumn.create_ColumnB__Subtraction()
-              : moduleOf.CaAdjColumn.create_NoAdjustment();
-        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+              ? checkerModule.CaAdjColumn.create_ColumnB__Subtraction()
+              : checkerModule.CaAdjColumn.create_NoAdjustment();
+        const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
           bn(l1),
           bn(l2),
           bn(l3),
@@ -1013,7 +1017,7 @@ async function main() {
           engineCol,
           bn(0),
         );
-        return moduleOf.__default.Check__CaInvestmentInterest(facts, pol, snap);
+        return checkerModule.__default.Check__CaInvestmentInterest(facts, pol, snap);
       });
     }
 
@@ -1089,11 +1093,11 @@ async function main() {
         : l39;
 
       runCheck("CA_RTC_17063_PriorYearAmtCredit", sName, () => {
-        const moduleOf = dafny.CA__RTC__17063__PriorYearAmtCredit;
+        const checkerModule = dafny.CA__RTC__17063__PriorYearAmtCredit;
         const formType = usedSecB
-          ? moduleOf.CaFormType.create_Form540NR()
-          : moduleOf.CaFormType.create_Form540();
-        const facts = moduleOf.Facts.create_Facts(
+          ? checkerModule.CaFormType.create_Form540NR()
+          : checkerModule.CaFormType.create_Form540();
+        const facts = checkerModule.Facts.create_Facts(
           bn(2025),
           formType,
           caStatus,
@@ -1119,9 +1123,9 @@ async function main() {
           bn(0),
           bn(l36),
         );
-        const pol = moduleOf.__default.DEFAULT__POLICY;
+        const pol = checkerModule.__default.DEFAULT__POLICY;
         // 33 printed fields only (dropped 2 unprinted Line 4 sub-step fields; zero ComputeExpected calls)
-        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
           bn(l4),
           bn(l5),
           bn(l6),
@@ -1156,7 +1160,7 @@ async function main() {
           bn(sp10ColB),
           bn(sp10ColD),
         );
-        return moduleOf.__default.Check__PriorYearAmtCredit(facts, pol, snap);
+        return checkerModule.__default.Check__PriorYearAmtCredit(facts, pol, snap);
       });
     }
   }
@@ -1212,8 +1216,8 @@ async function main() {
   };
 
   checkNeg("CA_17043 MFJ $1.5M zero surtax bug", () => {
-    const moduleOf = dafny.CA__RTC__17043__MentalHealthTax;
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.CA__RTC__17043__MentalHealthTax;
+    const madeFacts = checkerModule.Facts.create_Facts(
       bn(2025),
       dafny.TaxCore.FilingStatus.create_MFJ(),
       bn(1500000),
@@ -1222,13 +1226,13 @@ async function main() {
       bn(0),
       bn(0),
     );
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(bn(120000), bn(0), bn(120000));
-    return moduleOf.__default.Check__CA17043__Default(madeFacts, bad);
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(bn(120000), bn(0), bn(120000));
+    return checkerModule.__default.Check__CA17043__Default(madeFacts, bad);
   });
 
   checkNeg("CA_17073_5 illegal senior std ded add-on", () => {
-    const moduleOf = dafny.CA__RTC__17073__5__StandardDeduction;
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.CA__RTC__17073__5__StandardDeduction;
+    const madeFacts = checkerModule.Facts.create_Facts(
       dafny.TaxCore.FilingStatus.create_Single(),
       bn(80000),
       false,
@@ -1252,7 +1256,7 @@ async function main() {
       bn(0),
       bn(252203),
     );
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       bn(80000),
       bn(80000),
       bn(7706),
@@ -1262,16 +1266,16 @@ async function main() {
       bn(7706),
       bn(72294),
     );
-    return moduleOf.__default.Check__CaStandardDeduction(
+    return checkerModule.__default.Check__CaStandardDeduction(
       madeFacts,
       bad,
-      moduleOf.__default.DEFAULT__POLICY,
+      checkerModule.__default.DEFAULT__POLICY,
     );
   });
 
   checkNeg("CA_17054 skipped AGI phaseout (12-arg printed snapshot)", () => {
-    const moduleOf = dafny.CA__RTC__17054__ExemptionCredits;
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.CA__RTC__17054__ExemptionCredits;
+    const madeFacts = checkerModule.Facts.create_Facts(
       dafny.TaxCore.FilingStatus.create_Single(),
       bn(400000),
       false,
@@ -1284,7 +1288,7 @@ async function main() {
       toSeq([]),
       bn(30000),
     );
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       false,
       bn(1),
       bn(153),
@@ -1298,12 +1302,12 @@ async function main() {
       bn(153),
       bn(29847),
     );
-    return moduleOf.__default.Check__CA__RTC__17054(madeFacts, bad);
+    return checkerModule.__default.Check__CA__RTC__17054(madeFacts, bad);
   });
 
   checkNeg("CA_17062 wrong AMT rate (20-arg printed snapshot, zero ExpectedReturn)", () => {
-    const moduleOf = dafny.CA__RTC__17062__AMT;
-    const z13 = moduleOf.OtherAdjustments13.create_OtherAdjustments13(
+    const checkerModule = dafny.CA__RTC__17062__AMT;
+    const z13 = checkerModule.OtherAdjustments13.create_OtherAdjustments13(
       bn(0),
       bn(0),
       bn(0),
@@ -1317,7 +1321,7 @@ async function main() {
       bn(0),
       bn(0),
     );
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const madeFacts = checkerModule.Facts.create_Facts(
       bn(2025),
       dafny.TaxCore.FilingStatus.create_Single(),
       false,
@@ -1370,7 +1374,7 @@ async function main() {
       bn(0),
       bn(0),
     );
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       bn(5706),
       bn(0),
       bn(0),
@@ -1392,16 +1396,20 @@ async function main() {
       bn(14000),
       bn(85999),
     );
-    return moduleOf.__default.Check__CA__AMT(madeFacts, bad, moduleOf.__default.DEFAULT__POLICY);
+    return checkerModule.__default.Check__CA__AMT(
+      madeFacts,
+      bad,
+      checkerModule.__default.DEFAULT__POLICY,
+    );
   });
 
   checkNeg("CA_18001 illegal AZ reverse credit for resident", () => {
-    const moduleOf = dafny.CA__RTC__18001__OtherStateTaxCredit;
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.CA__RTC__18001__OtherStateTaxCredit;
+    const madeFacts = checkerModule.Facts.create_Facts(
       bn(2025),
-      moduleOf.CaResidency.create_CaResident(),
+      checkerModule.CaResidency.create_CaResident(),
       toStr("AZ"),
-      moduleOf.OtherStateTaxKind.create_NetIncomeTax(),
+      checkerModule.OtherStateTaxKind.create_NetIncomeTax(),
       false,
       false,
       false,
@@ -1427,7 +1435,7 @@ async function main() {
       bn(50000),
       bn(50000),
     );
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       true,
       bn(10000),
       bn(50000),
@@ -1445,21 +1453,25 @@ async function main() {
       bn(0),
       bn(0),
     );
-    return moduleOf.__default.Check__CA__OSTC(madeFacts, moduleOf.__default.DEFAULT__POLICY, bad);
+    return checkerModule.__default.Check__CA__OSTC(
+      madeFacts,
+      checkerModule.__default.DEFAULT__POLICY,
+      bad,
+    );
   });
 
   checkNeg("CA_17551 illegal NOL conversion", () => {
-    const moduleOf = dafny.CA__RTC__17551__ExcessBusinessLoss;
-    const none = moduleOf.SchCALine.create_SchCALine(bn(0), bn(0), bn(0));
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.CA__RTC__17551__ExcessBusinessLoss;
+    const none = checkerModule.SchCALine.create_SchCALine(bn(0), bn(0), bn(0));
+    const madeFacts = checkerModule.Facts.create_Facts(
       dafny.TaxCore.FilingStatus.create_Single(),
-      moduleOf.TaxpayerKind.create_IndividualOrJoint(),
-      moduleOf.ReturnForm.create_Form540(),
+      checkerModule.TaxpayerKind.create_IndividualOrJoint(),
+      checkerModule.ReturnForm.create_Form540(),
       false,
       true,
       true,
       true,
-      moduleOf.SchCALine.create_SchCALine(bn(-500000), bn(0), bn(0)),
+      checkerModule.SchCALine.create_SchCALine(bn(-500000), bn(0), bn(0)),
       none,
       none,
       none,
@@ -1475,7 +1487,7 @@ async function main() {
       bn(0),
       bn(0),
     );
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       bn(0),
       bn(-500000),
       bn(0),
@@ -1502,12 +1514,16 @@ async function main() {
       bn(187000),
       true,
     );
-    return moduleOf.__default.Check__CA3461(madeFacts, moduleOf.__default.DEFAULT__POLICY, bad);
+    return checkerModule.__default.Check__CA3461(
+      madeFacts,
+      checkerModule.__default.DEFAULT__POLICY,
+      bad,
+    );
   });
 
   checkNeg("CA_17201 wrong Schedule CA column direction", () => {
-    const moduleOf = dafny.CA__RTC__17201__InvestmentInterest;
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.CA__RTC__17201__InvestmentInterest;
+    const madeFacts = checkerModule.Facts.create_Facts(
       bn(5000),
       bn(0),
       false,
@@ -1539,7 +1555,7 @@ async function main() {
       bn(0),
     );
     // Line 8 = 3000 > Line 9 = 2000 => ColumnC_Addition, NOT ColumnB_Subtraction
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       bn(5000),
       bn(0),
       bn(5000),
@@ -1555,21 +1571,21 @@ async function main() {
       bn(3000),
       bn(2000),
       bn(1000),
-      moduleOf.CaAdjColumn.create_ColumnB__Subtraction(),
+      checkerModule.CaAdjColumn.create_ColumnB__Subtraction(),
       bn(0),
     );
-    return moduleOf.__default.Check__CaInvestmentInterest(
+    return checkerModule.__default.Check__CaInvestmentInterest(
       madeFacts,
-      moduleOf.__default.DEFAULT__POLICY,
+      checkerModule.__default.DEFAULT__POLICY,
       bad,
     );
   });
 
   checkNeg("CA_17063 credit exceeds regular-minus-TMT limit (33-arg snapshot)", () => {
-    const moduleOf = dafny.CA__RTC__17063__PriorYearAmtCredit;
-    const madeFacts = moduleOf.Facts.create_Facts(
+    const checkerModule = dafny.CA__RTC__17063__PriorYearAmtCredit;
+    const madeFacts = checkerModule.Facts.create_Facts(
       bn(2025),
-      moduleOf.CaFormType.create_Form540(),
+      checkerModule.CaFormType.create_Form540(),
       dafny.TaxCore.FilingStatus.create_Single(),
       bn(100000),
       bn(0),
@@ -1594,7 +1610,7 @@ async function main() {
       bn(12000),
     );
     // Limit = 15000 - 153 - 12000 = 2847; claiming full 10000 violates § 17063(c)
-    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+    const bad = checkerModule.ReturnSnapshot.create_ReturnSnapshot(
       bn(100000),
       bn(87285),
       bn(327323),
@@ -1629,9 +1645,9 @@ async function main() {
       bn(10000),
       bn(0),
     );
-    return moduleOf.__default.Check__PriorYearAmtCredit(
+    return checkerModule.__default.Check__PriorYearAmtCredit(
       madeFacts,
-      moduleOf.__default.DEFAULT__POLICY,
+      checkerModule.__default.DEFAULT__POLICY,
       bad,
     );
   });

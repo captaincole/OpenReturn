@@ -12,8 +12,8 @@ import vm from "node:vm";
 
 import filingInfoMod from "../../../../engine/src/filingInfo.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
-import { hasField, num, type SweepTracker } from "../../scripts/sweepHelpers.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
+import { hasField, num, type SweepTracker } from "../../scripts/sweepHelpers.js";
 
 const { resolveFilingInfo } =
   filingInfoMod as typeof import("../../../../engine/src/filingInfo.js");
