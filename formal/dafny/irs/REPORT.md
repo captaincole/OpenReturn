@@ -2,7 +2,7 @@
 
 Each module writes one federal tax rule in Dafny and checks a finished return against it. [../README.md](../README.md) says what each gate proves.
 
-| Module | Rule | Scenario checks passed | Planted errors caught |
+| Module | Rule | Checks passed (scenarios and made-up returns) | Planted errors caught |
 | --- | --- | ---: | ---: |
 | `024_ChildTaxCredit` | Child tax credit, credit for other dependents | 91 | 65 |
 | `025A_Education` | Education credits | 65 | 68 |
