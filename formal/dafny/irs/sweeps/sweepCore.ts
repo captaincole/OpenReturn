@@ -38,7 +38,6 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import {
   bool as catBool,
@@ -47,9 +46,8 @@ import {
   str as catStr,
   SweepTracker,
 } from "../../scripts/sweepHelpers.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 

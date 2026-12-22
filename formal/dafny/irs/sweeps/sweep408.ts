@@ -37,7 +37,6 @@ import vm from "node:vm";
 import engineMod from "../../../../engine/src/engine.js";
 import factsMod from "../../../../engine/src/facts/index.js";
 import registryMod from "../../../../engine/src/registry.js";
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import {
   assertCatalogFieldId,
@@ -46,13 +45,12 @@ import {
   str,
   SweepTracker,
 } from "../../scripts/sweepHelpers.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 
 const { isRetirementDistributionFactKey, isW2FactKey, SPOUSE_KEYS } =
   factsMod as typeof import("../../../../engine/src/facts/index.js");
 const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
 const { getFormSpec } = registryMod as typeof import("../../../../engine/src/registry.js");
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 

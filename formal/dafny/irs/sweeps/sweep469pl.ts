@@ -58,17 +58,15 @@ import type { PartnerK1FactValue } from "../../../../engine/src/facts/kinds/sche
 import allocationMod from "../../../../engine/src/federal/8582/allocation.js";
 import dwellingUseMod from "../../../../engine/src/federal/rentals/dwellingUse.js";
 import type { resolveFilingInfo } from "../../../../engine/src/filingInfo.js";
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
 import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 
 const { allocateAllLosses, lossAllocation } =
   allocationMod as typeof import("../../../../engine/src/federal/8582/allocation.js");
 const { dwellingUseOf } =
   dwellingUseMod as typeof import("../../../../engine/src/federal/rentals/dwellingUse.js");
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 

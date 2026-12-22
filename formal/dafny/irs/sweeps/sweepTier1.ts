@@ -26,7 +26,6 @@ import vm from "node:vm";
 
 import form1116CopiesMod from "../../../../engine/src/federal/1116/copies.js";
 import form1116LimMod from "../../../../engine/src/federal/1116/limitation.js";
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import {
   bool as catBool,
@@ -34,13 +33,12 @@ import {
   optNum as catOptNum,
   SweepTracker,
 } from "../../scripts/sweepHelpers.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 
 const { form1116Set } =
   form1116CopiesMod as typeof import("../../../../engine/src/federal/1116/copies.js");
 const { limitationOf } =
   form1116LimMod as typeof import("../../../../engine/src/federal/1116/limitation.js");
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 
