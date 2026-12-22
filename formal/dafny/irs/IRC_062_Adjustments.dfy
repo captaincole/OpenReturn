@@ -12,6 +12,9 @@
  * Amounts that a person paid or received are in cents, and one rounding to a whole dollar comes last, on
  * the line (§ 6102(c)).
  *
+ * The income of § 219(g)(3)(A) needs § 86 applied without the IRA deduction, so the module figures the social
+ * security benefits in that income from § 86(a) to (c). It does not check Form 1040 line 6b.
+ *
  * Where two official texts differ, `ConflictRecords()` lists both readings. CONFLICT_ADJUDICATIONS.md
  * has the evidence for each.
  */
@@ -71,7 +74,19 @@ module IRC_062_Adjustments {
   const LOAN_START_OTHER_2025 := StatuteNumber(85000, "Single, head of household, or qualifying surviving spouse—$85,000", IrsSourceIds.CORPUS_irs_1040_inst_2025__line_24e__b02)
   const LOAN_START_JOINT_2025 := StatuteNumber(170000, "Married filing jointly—$170,000", IrsSourceIds.CORPUS_irs_1040_inst_2025__line_24e__b02)
 
+  // § 86(a) and (c): how much of the social security benefits is in the income of § 219(g)(3)(A).
+  const BENEFITS_RATE_86a2 := StatuteNumber(85, "85 percent of such excess", IrsSourceIds.USC_s86__a)
+  const BENEFITS_MAXIMUM_86a2B := StatuteNumber(85, "85 percent of the social security benefits received", IrsSourceIds.USC_s86__a)
+  const BASE_86c1 := StatuteNumber(25000, "(A) except as otherwise provided in this paragraph, $25,000", IrsSourceIds.USC_s86__c)
+  const BASE_JOINT_86c1 := StatuteNumber(32000, "$32,000 in the case of a joint return", IrsSourceIds.USC_s86__c)
+  const ADJUSTED_BASE_86c2 := StatuteNumber(34000, "(A) except as otherwise provided in this paragraph, $34,000", IrsSourceIds.USC_s86__c)
+  const ADJUSTED_BASE_JOINT_86c2 := StatuteNumber(44000, "$44,000 in the case of a joint return", IrsSourceIds.USC_s86__c)
+
   // Published examples, for the lemmas.
+  const EXAMPLE_BENEFITS_INCOME := StatuteNumber(118000, "1. 118,000", IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_1_2__b01)
+  const EXAMPLE_BENEFITS := StatuteNumber(12000, "2. 12,000", IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_1_2__b01)
+  const EXAMPLE_BENEFITS_IN_INCOME := StatuteNumber(10200, "17. 10,200", IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_1_2__b04)
+  const EXAMPLE_BENEFITS_LIMIT := StatuteNumber(7120, "4. 7,120", IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_1_2__b06)
   const EXAMPLE_IRA_INCOME := StatuteNumber(238500, "a large capital gain from the sale of stock is $238,500", IrsSourceIds.CORPUS_irs_pub_590a_2025__examples_worksheet_for_reduced__b03)
   const EXAMPLE_IRA_LIMIT := StatuteNumber(5250, "4. 5,250", IrsSourceIds.CORPUS_irs_pub_590a_2025__keep_for_your_records__b10)
   const EXAMPLE_LOAN_INTEREST := StatuteNumber(800, "you paid $800 of interest", IrsSourceIds.CORPUS_irs_pub_970_2025__effect_of_magi_on_student_loan__b02)
@@ -82,9 +97,10 @@ module IRC_062_Adjustments {
 
   const CENTS_PER_DOLLAR: int := PERCENT
 
-  // Line 7 of the worksheet for § 221 says "rounded to at least three places", in words: thousandths.
+  // Line 7 of the worksheet for § 221 says "rounded to at least three places", in words, and prints a full
+  // share as 1.000: these digits after the point.
+  const RATIO_PLACES_AT_LEAST: int := |"000"|
   const DECIMAL_BASE: int := |"0123456789"|
-  const THREE_PLACES: int := DECIMAL_BASE * DECIMAL_BASE * DECIMAL_BASE
 
   // ---------------------------------------------------------------------------
   // Places where two official texts differ. The code selects each rule from `.chosen`.
@@ -108,6 +124,26 @@ module IRC_062_Adjustments {
     chosenSource := "Notice 87-16, Q&A A5; Notice 2024-80; " + IrsSourceIds.CORPUS_irs_pub_590a_2025__deduction_phaseout__b04,
     rejectedSource := IrsSourceIds.USC_s219__g_3,
     reason := "Subsection (g)(3)(B) gives the higher amount to a taxpayer filing a joint return and the lower one to any other taxpayer, and (g)(2)(A)(ii) gives the wider range in the case of a joint return. A surviving spouse files no joint return. The IRS has read it otherwise since the first year of the phase-out: Notice 87-16 lets a survivor who meets section 2(a) use the same applicable dollar limitation as married taxpayers filing jointly, and Notice 2024-80 sets $126,000 for taxpayers filing as a qualifying widow(er). 408AC3-SURVIVING-SPOUSE is the same question for the Roth IRA. Section 221 uses the same words, and there the IRS gives a surviving spouse the lower amount."
+  )
+
+  datatype HeadOfHousehold = NotMarriedHere | MarriedOnASeparateReturn
+  const ACTIVE_HEAD_OF_HOUSEHOLD_RULE: RuleChoice<HeadOfHousehold> := RuleChoice(
+    id := "219G4-HEAD-OF-HOUSEHOLD",
+    chosen := NotMarriedHere,
+    rejected := MarriedOnASeparateReturn,
+    chosenSource := "Notice 2024-80; " + IrsSourceIds.CORPUS_irs_pub_590a_2025__deduction_phaseout__b03,
+    rejectedSource := IrsSourceIds.USC_s219__g_4,
+    reason := "Section 7703(b) lets a married person who keeps a home for a child and lives apart for the last 6 months file as head of household. It says that such a person is not married for the provisions that refer to it, and section 219(g) does not refer to it. By the words of (g)(3)(B)(iii) and (g)(4), that person is a married individual who files a separate return, and only spouses who live apart all year are not treated as married. Then the range starts at zero, and the spouse's plan counts. Notice 2024-80 and Table 1-2 give every head of household $79,000 to $89,000."
+  )
+
+  datatype StatutoryEmployee = BoxOneInFull | NetEarningsOfTheBusiness
+  const ACTIVE_STATUTORY_EMPLOYEE_RULE: RuleChoice<StatutoryEmployee> := RuleChoice(
+    id := "219F1-STATUTORY-EMPLOYEE",
+    chosen := BoxOneInFull,
+    rejected := NetEarningsOfTheBusiness,
+    chosenSource := "Rev. Proc. 91-18; " + IrsSourceIds.CORPUS_irs_pub_590a_2025__what_is_compensation__b01,
+    rejectedSource := IrsSourceIds.USC_s401__c_2_A_iii,
+    reason := "A statutory employee has Form W-2 with box 13 checked and takes the expenses on Schedule C. Section 401(c)(2)(A)(iii) makes the pay of such a driver, home worker or salesperson earned income after those expenses. Rev. Proc. 91-18 treats the amount properly shown as wages, tips, other compensation on Form W-2, less the nonqualified plans, as compensation, as a safe harbor. It makes no exception for a statutory employee, and Pub. 590-A repeats it."
   )
 
   datatype OldAlimony = CountedUnderOldAgreements | NotCompensation
@@ -167,7 +203,7 @@ module IRC_062_Adjustments {
     rejected := LimitBeforeThePhaseOut,
     chosenSource := IrsSourceIds.USC_s219__f_6_A,
     rejectedSource := IrsSourceIds.CORPUS_irs_5329_inst_2025__line_10__b01,
-    reason := "The room of subsection (f)(6)(A) is under the maximum amount allowable as a deduction under this section, so after the reduction of subsection (g). Form 5329 line 10 uses the limit before it, as section 4973(b) says for its own purposes, and the instructions carry that room to the IRA Deduction Worksheet. The two give one deduction unless the person has a plan at work, income in the range and a Roth IRA contribution. Open for a tax professional."
+    reason := "The room of subsection (f)(6)(A) is under the maximum amount allowable as a deduction under this section. This section holds subsection (g), so the reduction comes first. Section 4973(b) had to say without regard to section 219(g) to get the other result, and says it for its own purposes. Worksheet 1-5 of Pub. 590-A starts from the maximum deduction for the year. The instructions for Form 5329 line 10 carry the room before the reduction to the IRA Deduction Worksheet. The two give one deduction unless the person has a plan at work, income in the range and a Roth IRA contribution."
   )
 
   datatype IraIncome = WithoutTheNamedSections | AdjustedGrossIncomePlusTheWorksheetLines
@@ -190,14 +226,14 @@ module IRC_062_Adjustments {
     reason := "Subsection (b)(2)(C)(i) figures adjusted gross income without regard to sections 911, 931 and 933. Then the income is in, the deductions that those sections deny are allowed, and the foreign housing deduction of section 911(c)(4) is gone. So the income rises by the exclusion less the denied deductions, and by the housing deduction, as Worksheet 4-1 of Pub. 970 has it. The regulation increases it by any amount excluded. Those are the words of sections 24, 25A and 36B, where the modules follow them (24-B1-DENIED-DEDUCTIONS, 24-B1-HOUSING-DEDUCTION). This statute has other words, so the result is another one."
   )
 
-  datatype LoanRatio = ExactRatio | ThreePlaces
-  const ACTIVE_LOAN_RATIO_RULE: RuleChoice<LoanRatio> := RuleChoice(
+  datatype LoanRatioRule = TheFilersDecimal | ExactRatioOnly
+  const ACTIVE_LOAN_RATIO_RULE: RuleChoice<LoanRatioRule> := RuleChoice(
     id := "221-B2B-RATIO-PLACES",
-    chosen := ExactRatio,
-    rejected := ThreePlaces,
-    chosenSource := IrsSourceIds.USC_s221__b,
-    rejectedSource := IrsSourceIds.CORPUS_irs_1040_inst_2025__line_24e__b02,
-    reason := "Subsection (b)(2)(B) takes the same ratio, with no rounding. Line 7 of the worksheet asks for a decimal rounded to at least three places. 25A-D1-RATIO-PRECISION and 408AC3-ROTH-RATIO-PLACES accept a rounded decimal, because Form 8863 prints it and Form 5329 has the number of places in its result. This worksheet stays with the filer, so the return does not show how many places were used. The exact ratio is what more places come to, and the engine uses it."
+    chosen := TheFilersDecimal,
+    rejected := ExactRatioOnly,
+    chosenSource := IrsSourceIds.CORPUS_irs_1040_inst_2025__line_24e__b02,
+    rejectedSource := IrsSourceIds.USC_s221__b,
+    reason := "Subsection (b)(2)(B) takes the same ratio, with no rounding. Line 7 of the worksheet enters it as a decimal rounded to at least three places. The filer picks the number of places, three or more, or keeps the exact ratio. The check takes that from the return and requires the exact rounding to that number. 25A-D1-RATIO-PRECISION, 408-LINE10-RATIO-PRECISION and 408AC3-ROTH-RATIO-PLACES decide the same words the same way. The engine keeps the exact ratio."
   )
 
   function RecordOf<T>(rule: RuleChoice<T>, kind: string, chosen: string, rejected: string, whenScope: string): RuleConflictRecord {
@@ -211,6 +247,10 @@ module IRC_062_Adjustments {
         "A joint return with two educators, one of them with more than $300 of expenses, and excluded savings bond interest"),
       RecordOf(ACTIVE_SURVIVING_SPOUSE_RULE, "partial_conflict", "AsOnAJointReturn", "AsAnyOtherTaxpayer",
         "A qualifying surviving spouse with a plan at work and modified income over $79,000"),
+      RecordOf(ACTIVE_HEAD_OF_HOUSEHOLD_RULE, "partial_conflict", "NotMarriedHere", "MarriedOnASeparateReturn",
+        "A married head of household who lived with the spouse in the first half of the year, when one of them has a plan at work"),
+      RecordOf(ACTIVE_STATUTORY_EMPLOYEE_RULE, "partial_conflict", "BoxOneInFull", "NetEarningsOfTheBusiness",
+        "A statutory employee whose pay after expenses is under the IRA contribution"),
       RecordOf(ACTIVE_OLD_ALIMONY_RULE, "effective_date", "CountedUnderOldAgreements", "NotCompensation",
         "Alimony under an agreement made before 2019, and other compensation under the dollar limit"),
       RecordOf(ACTIVE_BUSINESS_EARNINGS_RULE, "partial_conflict", "ProfitLessTheDeductions", "ScheduleSEEarningsLessTheDeductions",
@@ -227,7 +267,7 @@ module IRC_062_Adjustments {
         "A person with a plan at work and income in the range, who contributed to a section 501(c)(18) plan or has educator expenses reduced by excluded savings bond interest"),
       RecordOf(ACTIVE_LOAN_INCOME_RULE, "partial_conflict", "WithoutThoseSections", "IncreasedByTheAmountsExcluded",
         "Income excluded under section 911, 931 or 933 with deductions that belong to it, or a foreign housing deduction"),
-      RecordOf(ACTIVE_LOAN_RATIO_RULE, "partial_conflict", "ExactRatio", "ThreePlaces",
+      RecordOf(ACTIVE_LOAN_RATIO_RULE, "partial_conflict", "TheFilersDecimal", "ExactRatioOnly",
         "Income inside the range of section 221: $1 or $2")
     ]
   }
@@ -238,13 +278,19 @@ module IRC_062_Adjustments {
 
   // What § 219(f)(1) counts for one person.
   datatype Compensation = Compensation(
-    wages: Cents,                        // Forms W-2 box 1
+    wages: Cents,                        // Forms W-2 box 1, and pay that is on no Form W-2 (Form 1040 line 1h)
+    statutoryEmployeeExpenses: Cents,    // Schedule C expenses against box 1 of a statutory employee's Form W-2
     deferredPay: Cents,                  // Form W-2 box 11 and box 12 code Z: in box 1, and deferred compensation
-    wagesExcludedFromIncome: Cents,      // in box 1 and not in gross income: Medicaid waiver payments (Schedule 1 line 8s)
+    // The part of `wages` that is not in gross income: Medicaid waiver payments (Schedule 1 line 8s), and foreign
+    // earned income that § 911 excludes.
+    wagesExcludedFromIncome: Cents,
     combatPay: Cents,                    // Form W-2 box 12 code Q, excluded by § 112
     graduateStudyPay: Cents,             // taxable, and on no Form W-2
     alimonyUnderOldAgreement: Dollars,   // Schedule 1 line 2a: in income only when the agreement is older than 2019
-    businessProfit: Dollars,             // Schedule SE line 3: can be a loss
+    // Schedule SE line 3: can be a loss. With earnings that a religious exemption keeps off Schedule SE, which
+    // (f)(1) counts. § 401(c)(2)(A)(iv): the part that § 911 excludes is in the next field.
+    businessProfit: Dollars,
+    businessProfitExcluded: Dollars,     // earnings in it that are not in gross income (§ 911), less their expenses
     scheduleSEEarnings: Dollars,         // Schedule SE line 6, § 1402(a) with (a)(12)
     selfEmploymentTaxDeduction: Dollars, // Schedule 1 line 15, § 164(f)
     ownPlanDeduction: Dollars            // Schedule 1 line 16, § 404
@@ -278,9 +324,20 @@ module IRC_062_Adjustments {
     livedApartAllYear: bool,             // (g)(4), a separate return
     taxpayer: Person,
     spouse: Spouse,
-    // The income of § 61 and the other deductions of § 62(a), each with its own section.
+    marriedHeadOfHousehold: bool,        // § 7703(b): married, and apart for the last 6 months
+    // The income of § 61 and the other deductions of § 62(a), each with its own section, as the return has them.
+    // § 469 figures its $25,000 without these deductions (§ 469(i)(3)(E)), so its losses are right as filed. Two
+    // deductions test the income themselves: a performing artist's (line 12) and an athlete's medals (line 24c).
     totalIncome: Dollars,                // Form 1040 line 9
     otherAdjustments: Dollars,           // Schedule 1 lines 12 to 19a, 23 and 25, without line 24f
+    // Two parts of line 9 depend on the IRA deduction, and § 219(g)(3)(A) wants them without it.
+    socialSecurityBenefits: Dollars,     // Form 1040 line 6a, § 86(d)
+    benefitsInTotalIncome: Dollars,      // Form 1040 line 6b, figured after the IRA deduction
+    taxExemptInterest: Dollars,          // Form 1040 line 2a, § 86(b)(2)(B)
+    iraDistributionsInTotalIncome: Dollars, // Form 1040 line 4b
+    // Line 4b again, with every contribution for the year as basis: Pub. 590-B, Worksheet 1-1.
+    // IRC_408_ProRataIraBasis has the rules of line 4b, and does not figure this amount.
+    iraDistributionsWithoutTheDeduction: Dollars,
     savingsBondInterestExcluded: Dollars,// § 135, Form 8815 line 14
     adoptionBenefitsExcluded: Dollars,   // § 137, Form 8839 line 30
     foreignEarnedIncome: Excluded,       // § 911(a), Form 2555 lines 43 and 44 (IRC_911_ForeignEarnedIncome)
@@ -294,7 +351,7 @@ module IRC_062_Adjustments {
   )
 
   predicate ValidCompensation(c: Compensation) {
-    && c.wages >= 0 && c.deferredPay >= 0 && c.wagesExcludedFromIncome >= 0 && c.combatPay >= 0
+    && c.wages >= 0 && 0 <= c.statutoryEmployeeExpenses <= c.wages && c.businessProfitExcluded >= 0 && c.deferredPay >= 0 && c.wagesExcludedFromIncome >= 0 && c.combatPay >= 0
     && c.graduateStudyPay >= 0 && c.alimonyUnderOldAgreement >= 0
     && c.selfEmploymentTaxDeduction >= 0 && c.ownPlanDeduction >= 0
   }
@@ -304,7 +361,7 @@ module IRC_062_Adjustments {
     && p.educatorExpenses >= 0
     && 0 <= p.designatedNondeductible <= p.traditionalContributions
     && p.rothContributions >= 0 && p.earlierExcess >= 0 && p.earlierExcessTakenOut >= 0
-    && p.planContributions >= 0 && p.payFromPlanEmployer >= 0
+    && p.planContributions >= 0 && 0 <= p.payFromPlanEmployer <= p.compensation.wages
   }
 
   predicate ValidExcluded(e: Excluded) {
@@ -317,6 +374,9 @@ module IRC_062_Adjustments {
     && (f.spouse.OnTheReturn? ==> ValidPerson(f.spouse.person))
     && f.savingsBondInterestExcluded >= 0 && f.adoptionBenefitsExcluded >= 0 && f.foreignHousingDeduction >= 0
     && ValidExcluded(f.foreignEarnedIncome) && ValidExcluded(f.samoaIncome) && ValidExcluded(f.puertoRicoIncome)
+    && 0 <= f.benefitsInTotalIncome <= f.socialSecurityBenefits && f.taxExemptInterest >= 0
+    && f.iraDistributionsInTotalIncome >= 0 && f.iraDistributionsWithoutTheDeduction >= 0
+    && (f.marriedHeadOfHousehold ==> f.filingStatus == HOH)
     && 0 <= f.interestPaidFromTuitionProgram <= f.studentLoanInterest
   }
 
@@ -324,10 +384,14 @@ module IRC_062_Adjustments {
   // amount to check. A blank line is an amount of 0.
   datatype Line = Amount(dollars: Dollars) | NotFigured
 
+  // How the filer figured the ratio of § 221(b)(2)(B).
+  datatype LoanRatio = ExactRatio | RoundedTo(places: nat)
+
   datatype ReturnSnapshot = ReturnSnapshot(
     line11: Line,    // educator expenses
     line20: Line,    // the IRA deduction, both spouses
     line21: Line,    // student loan interest
+    loanRatio: LoanRatio,
     line24f: Line    // contributions to § 501(c)(18) plans, both spouses
   )
 
@@ -384,19 +448,22 @@ module IRC_062_Adjustments {
   // § 219(f): compensation
   // ---------------------------------------------------------------------------
 
-  // § 219(f)(1) with § 401(c)(2)(A)(v) and (vi): the earnings of an own business, less the plan deduction and
-  // the deduction for self-employment tax. A loss does not lower the wages (Pub. 590-A).
+  // § 219(f)(1) with § 401(c)(2)(A)(iv) to (vi): the earnings of an own business that are in gross income, less
+  // the plan deduction and the deduction for self-employment tax. A loss does not lower the wages (Pub. 590-A).
   function Clause_219_f_1_BusinessEarnings(c: Compensation): Dollars {
     var earnings := match ACTIVE_BUSINESS_EARNINGS_RULE.chosen
       case ProfitLessTheDeductions => c.businessProfit
       case ScheduleSEEarningsLessTheDeductions => c.scheduleSEEarnings;
-    Pos(earnings - c.selfEmploymentTaxDeduction - c.ownPlanDeduction)
+    Pos(earnings - c.businessProfitExcluded - c.selfEmploymentTaxDeduction - c.ownPlanDeduction)
   }
 
   // § 219(b)(1)(B): "the compensation includible in the individual's gross income"; (f)(1): not "any amount
   // received as deferred compensation", and pay for graduate study; (f)(7): "without regard to section 112".
   function Clause_219_f_1_Compensation(c: Compensation): Cents {
-    Pos(c.wages - c.deferredPay - c.wagesExcludedFromIncome) + c.combatPay + c.graduateStudyPay
+    var statutoryExpenses := match ACTIVE_STATUTORY_EMPLOYEE_RULE.chosen
+      case BoxOneInFull => 0
+      case NetEarningsOfTheBusiness => c.statutoryEmployeeExpenses;
+    Pos(c.wages - statutoryExpenses - c.deferredPay - c.wagesExcludedFromIncome) + c.combatPay + c.graduateStudyPay
     + CENTS_PER_DOLLAR * (match ACTIVE_OLD_ALIMONY_RULE.chosen
                           case CountedUnderOldAgreements => c.alimonyUnderOldAgreement
                           case NotCompensation => 0)
@@ -409,39 +476,95 @@ module IRC_062_Adjustments {
 
   // § 219(b)(3): "the lesser of" $7,000 and "25 percent of the compensation (as defined in section
   // 415(c)(3))", the compensation "from the employer".
-  function Clause_219_b_3_PlanDeduction(p: Person): Cents {
-    Min(p.planContributions,
+  function Clause_219_b_3_PlanDeduction(contributions: Cents, payFromPlanEmployer: Cents): Cents {
+    Min(contributions,
         Min(CENTS_PER_DOLLAR * PLAN_LIMIT_219b3A.value,
-            RoundRatio(PLAN_RATE_219b3B.value * p.payFromPlanEmployer, PERCENT)))
+            RoundRatio(PLAN_RATE_219b3B.value * payFromPlanEmployer, PERCENT)))
+  }
+
+  function PlanDeduction(p: Person): Cents {
+    Clause_219_b_3_PlanDeduction(p.planContributions, p.payFromPlanEmployer)
   }
 
   function PlanDeductions(f: Facts): Cents {
-    Clause_219_b_3_PlanDeduction(f.taxpayer)
-    + (if f.spouse.OnTheReturn? then Clause_219_b_3_PlanDeduction(f.spouse.person) else 0)
+    PlanDeduction(f.taxpayer)
+    + (if f.spouse.OnTheReturn? then PlanDeduction(f.spouse.person) else 0)
   }
 
   // ---------------------------------------------------------------------------
   // § 219(g): the phase-out for a person with a plan at work
   // ---------------------------------------------------------------------------
 
-  // § 219(g)(3)(A): adjusted gross income "after application of sections 86 and 469", and "without regard to
-  // sections 85(c), 135, 137, 221, and 911 or the deduction allowable under this section". § 85(c) was for
-  // 2020. Without § 911 the excluded income is in, the deductions that § 911(d)(6) denied are allowed, and
-  // the housing deduction is gone. §§ 931 and 933 are not on the list.
-  function Clause_219_g_3_A_Income(f: Facts): Dollars {
-    var others := f.totalIncome - f.otherAdjustments
-      + f.savingsBondInterestExcluded + f.adoptionBenefitsExcluded
-      + f.foreignEarnedIncome.amount - f.foreignEarnedIncome.deductionsDenied + f.foreignHousingDeduction;
+  // § 86(c): the base amount, and the adjusted base amount. A surviving spouse files no joint return. (1)(C):
+  // zero for a separate filer who did not "live apart from his spouse at all times".
+  datatype BenefitBases = BenefitBases(base: Dollars, adjusted: Dollars)
+  function Clause_86_c_Bases(status: FilingStatus, livedApartAllYear: bool): BenefitBases {
+    if status == MFJ then BenefitBases(BASE_JOINT_86c1.value, ADJUSTED_BASE_JOINT_86c2.value)
+    else if status == MFS && !livedApartAllYear then BenefitBases(0, 0)
+    else BenefitBases(BASE_86c1.value, ADJUSTED_BASE_86c2.value)
+  }
+
+  // § 86(a) and (b)(1), from the income of (b)(2). Exact in units of a dollar over 100 times 100, and then
+  // rounded once. (e), the election for a lump sum of earlier years, is left out: see OutOfScopeSubdivisions.
+  function Clause_86_a_BenefitsInIncome(bases: BenefitBases, benefits: Dollars, income: Dollars): Dollars {
+    var unit := PERCENT * PERCENT;
+    var half := 1 + 1;
+    var halfOfBenefits := benefits * unit / half;
+    var excess := income * unit + halfOfBenefits - bases.base * unit;
+    if excess <= 0 then 0
+    else
+      var step := (bases.adjusted - bases.base) * unit;
+      var underOne := Min(halfOfBenefits, excess / half);
+      if excess <= step then RoundRatio(underOne, unit)
+      else RoundRatio(
+        Min(BENEFITS_RATE_86a2.value * (excess - step) / PERCENT + Min(underOne, step / half),
+            BENEFITS_MAXIMUM_86a2B.value * benefits * unit / PERCENT),
+        unit)
+  }
+
+  // Adjusted gross income with no social security benefits in it, and without §§ 135, 137, 221 and the deductions
+  // of § 219: what §§ 86(b)(2) and 219(g)(3)(A)(ii) both start from. The IRA distributions change too, because
+  // without the deduction each contribution is basis.
+  function IncomeWithoutBenefits(f: Facts): Dollars {
+    var others := f.totalIncome - f.benefitsInTotalIncome
+      - f.iraDistributionsInTotalIncome + f.iraDistributionsWithoutTheDeduction
+      - f.otherAdjustments + f.savingsBondInterestExcluded + f.adoptionBenefitsExcluded;
     match ACTIVE_IRA_INCOME_RULE.chosen
     case WithoutTheNamedSections => others - WholeDollars(Clause_62_d_2_EducatorDeduction(f, 0))
     case AdjustedGrossIncomePlusTheWorksheetLines => others - Line11(f) - WholeDollars(PlanDeductions(f))
   }
 
+  // Without § 911 the excluded income is in, the deductions that § 911(d)(6) denied are allowed, and the housing
+  // deduction is gone.
+  function WithoutSection911(f: Facts): Dollars {
+    f.foreignEarnedIncome.amount - f.foreignEarnedIncome.deductionsDenied + f.foreignHousingDeduction
+  }
+
+  // § 86(b)(2): adjusted gross income "determined without regard to this section and sections 85(c), 135, 137, 221,
+  // 911, 931, and 933", and "increased by" the tax-exempt interest. `deducted`: the deductions of § 219.
+  function Clause_86_b_2_Income(f: Facts, deducted: Dollars): Dollars {
+    IncomeWithoutBenefits(f) - deducted + WithoutSection911(f)
+    + f.samoaIncome.amount - f.samoaIncome.deductionsDenied + f.puertoRicoIncome.amount - f.puertoRicoIncome.deductionsDenied
+    + f.taxExemptInterest
+  }
+
+  // § 219(g)(3)(A): adjusted gross income "(i) after application of sections 86 and 469, and (ii) without regard to
+  // sections 85(c), 135, 137, 221, and 911 or the deduction allowable under this section". So § 86 applies to the
+  // income without the deduction, and not as line 6b has it. § 85(c) was for 2020. §§ 931 and 933 are not on the list.
+  function Clause_219_g_3_A_Income(f: Facts): Dollars {
+    IncomeWithoutBenefits(f) + WithoutSection911(f)
+    + Clause_86_a_BenefitsInIncome(
+        Clause_86_c_Bases(f.filingStatus, f.livedApartAllYear), f.socialSecurityBenefits, Clause_86_b_2_Income(f, 0))
+  }
+
   datatype PhaseOut = NoPhaseOut | From(start: Dollars, range: Dollars)
 
-  // § 219(g)(4): spouses who file separate returns and "live apart at all times" are not married here.
-  predicate Clause_219_g_4_MarriedHere(f: Facts) {
-    f.filingStatus == MFJ || (f.filingStatus == MFS && !f.livedApartAllYear)
+  // § 219(g)(3)(B)(iii) and (4): a married person on a separate return, except spouses who "live apart at all
+  // times" in the year.
+  predicate Clause_219_g_4_MarriedOnASeparateReturn(f: Facts) {
+    && !f.livedApartAllYear
+    && (f.filingStatus == MFS
+        || (f.marriedHeadOfHousehold && ACTIVE_HEAD_OF_HOUSEHOLD_RULE.chosen == MarriedOnASeparateReturn))
   }
 
   // § 219(g)(1): "an individual or the individual's spouse is an active participant". (3)(B) has the start,
@@ -450,8 +573,9 @@ module IRC_062_Adjustments {
   function Clause_219_g_PhaseOutFor(f: Facts, active: bool, spouseActive: bool): PhaseOut {
     var likeAJointReturn := f.filingStatus == MFJ
       || (f.filingStatus == QSS && ACTIVE_SURVIVING_SPOUSE_RULE.chosen == AsOnAJointReturn);
-    if !active && !(Clause_219_g_4_MarriedHere(f) && spouseActive) then NoPhaseOut
-    else if f.filingStatus == MFS && !f.livedApartAllYear then From(0, RANGE_219g2A.value)
+    var separate := Clause_219_g_4_MarriedOnASeparateReturn(f);
+    if !active && !((f.filingStatus == MFJ || separate) && spouseActive) then NoPhaseOut
+    else if separate then From(0, RANGE_219g2A.value)
     else if !active then From(START_SPOUSE_ONLY_2025.value, RANGE_SPOUSE_ONLY_219g7B.value)
     else if likeAJointReturn then From(START_JOINT_2025.value, RANGE_JOINT_219g2A.value)
     else From(START_OTHER_2025.value, RANGE_219g2A.value)
@@ -482,7 +606,7 @@ module IRC_062_Adjustments {
   // ---------------------------------------------------------------------------
 
   // § 219(c)(1)(B) and (2): on a joint return, the spouse with less compensation adds the other's, "reduced by"
-  // the other's deduction, nondeductible contribution and Roth IRA contribution. All in one unit.
+  // the other's deduction "under subsection (a)", nondeductible contribution and Roth IRA contribution. All in one unit.
   function Clause_219_c_CompLimit(status: FilingStatus, own: int, others: int, othersDeduction: int, othersNondeductible: int, othersRoth: int): int {
     if status == MFJ && own < others
     then own + Pos(others - othersDeduction - othersNondeductible - othersRoth)
@@ -500,7 +624,7 @@ module IRC_062_Adjustments {
       Clause_219_b_5_DeductibleAmount(p.attained50), Clause_219_g_3_A_Income(f), Clause_219_g_PhaseOutFor(f, p.activeParticipant, spouseActive));
     Pos(Clause_219_b_1_Maximum(CENTS_PER_DOLLAR * limit, compensation)
         - (match ACTIVE_PLAN_CONTRIBUTIONS_RULE.chosen
-           case TakenOffTheIraLimit => Clause_219_b_3_PlanDeduction(p)
+           case TakenOffTheIraLimit => PlanDeduction(p)
            case IraLimitUnchanged => 0))
   }
 
@@ -532,7 +656,9 @@ module IRC_062_Adjustments {
     if ACTIVE_JOINT_COMPENSATION_RULE.chosen == BothTogetherForEachSpouse && own + others >= theirLimits then own + others
     else Clause_219_c_CompLimit(
       f.filingStatus, own, others,
-      Clause_219_a_Deduction(f, spouse, p.activeParticipant, others), spouse.designatedNondeductible, spouse.rothContributions)
+      // (e)(2): the deduction under (a) holds the contributions to a § 501(c)(18) plan too.
+      Clause_219_a_Deduction(f, spouse, p.activeParticipant, others) + PlanDeduction(spouse),
+      spouse.designatedNondeductible, spouse.rothContributions)
   }
 
   // § 219(f)(2): "computed separately for each individual". Line 20 has the total.
@@ -591,21 +717,29 @@ module IRC_062_Adjustments {
     if joint then RANGE_JOINT_221b2B.value else RANGE_OTHER_221b2B.value
   }
 
+  // 10, 100, 1,000 for one, two, three places.
+  function DecimalScale(places: nat): int
+    ensures DecimalScale(places) > 0
+  {
+    if places == 0 then 1 else DECIMAL_BASE * DecimalScale(places - 1)
+  }
+
   // § 221(b)(2)(A) and (B): "reduced (but not below zero)" by "the same ratio" as the income over the start
   // bears to the range. In whole dollars, rounded once.
-  function Clause_221_b_2_AfterReduction(interest: Cents, income: Dollars, joint: bool, reading: LoanRatio): Dollars
+  function Clause_221_b_2_AfterReduction(interest: Cents, income: Dollars, joint: bool, ratio: LoanRatio): Dollars
   {
     var range := Clause_221_b_2_B_Range(joint);
     var over := Min(range, Pos(income - Clause_221_b_2_B_Start(joint)));
-    match reading
-    case ExactRatio => RoundRatio(interest * (range - over), range * CENTS_PER_DOLLAR)
-    case ThreePlaces => RoundRatio(interest * (THREE_PLACES - RoundRatio(over * THREE_PLACES, range)), THREE_PLACES * CENTS_PER_DOLLAR)
+    if ratio.RoundedTo? && ACTIVE_LOAN_RATIO_RULE.chosen == TheFilersDecimal then
+      var scale := DecimalScale(ratio.places);
+      RoundRatio(interest * (scale - RoundRatio(over * scale, range)), scale * CENTS_PER_DOLLAR)
+    else RoundRatio(interest * (range - over), range * CENTS_PER_DOLLAR)
   }
 
   // § 221(a).
-  function Clause_221_a_Deduction(f: Facts): Dollars {
+  function Clause_221_a_Deduction(f: Facts, ratio: LoanRatio): Dollars {
     Clause_221_b_2_AfterReduction(
-      Clause_221_b_1_InterestUpToTheMaximum(f), Clause_221_b_2_C_Income(f), f.filingStatus == MFJ, ACTIVE_LOAN_RATIO_RULE.chosen)
+      Clause_221_b_1_InterestUpToTheMaximum(f), Clause_221_b_2_C_Income(f), f.filingStatus == MFJ, ratio)
   }
 
   // ---------------------------------------------------------------------------
@@ -624,9 +758,12 @@ module IRC_062_Adjustments {
     else if !ValidFacts(f) then
       [ClauseViolation("IRC_062", "facts", "The facts are not valid", 1, 0)]
     else
-      Differs("Schedule 1 line 11", "62(a)(2)(D) and (d)(2): educator expenses", Line11(f), r.line11)
+      (if r.loanRatio.RoundedTo? && r.loanRatio.places < RATIO_PLACES_AT_LEAST then
+         [ClauseViolation("IRC_062", "Schedule 1 line 21 places", "The worksheet asks for at least three places", RATIO_PLACES_AT_LEAST, r.loanRatio.places)]
+       else [])
+      + Differs("Schedule 1 line 11", "62(a)(2)(D) and (d)(2): educator expenses", Line11(f), r.line11)
       + Differs("Schedule 1 line 20", "219(a): the IRA deduction", Line20(f), r.line20)
-      + Differs("Schedule 1 line 21", "221(a): student loan interest", Clause_221_a_Deduction(f), r.line21)
+      + Differs("Schedule 1 line 21", "221(a): student loan interest", Clause_221_a_Deduction(f, r.loanRatio), r.line21)
       + Differs("Schedule 1 line 24f", "219(b)(3): section 501(c)(18) plans", Line24f(f), r.line24f)
   }
 
@@ -639,11 +776,14 @@ module IRC_062_Adjustments {
       ClauseCitation("Clause_62_219_221_YearOfTheseAmounts", [IrsSourceIds.USC_s62__d_3, IrsSourceIds.USC_s219__b_5_C, IrsSourceIds.USC_s219__b_cont, IrsSourceIds.USC_s219__g_8, IrsSourceIds.USC_s221__f]),
       ClauseCitation("Clause_62_a_2_D_OneEducator", [IrsSourceIds.USC_s62__a_2_D, IrsSourceIds.USC_s62__d_3, IrsSourceIds.CORPUS_irs_1040_inst_2025__adjustments_to__b01]),
       ClauseCitation("Clause_62_d_2_EducatorDeduction", [IrsSourceIds.USC_s62__d_2, IrsSourceIds.CORPUS_irs_1040_inst_2025__adjustments_to__b02]),
-      ClauseCitation("Clause_219_f_1_BusinessEarnings", [IrsSourceIds.USC_s219__f_1, IrsSourceIds.USC_s401__c_2_A_v, IrsSourceIds.USC_s401__c_2_A_vi, IrsSourceIds.CORPUS_irs_pub_590a_2025__what_is_compensation__b03, IrsSourceIds.CORPUS_irs_pub_560_2025__definitions_you_need_to__b09]),
+      ClauseCitation("Clause_219_f_1_BusinessEarnings", [IrsSourceIds.USC_s219__f_1, IrsSourceIds.USC_s401__c_2_A_iv, IrsSourceIds.USC_s401__c_2_A_v, IrsSourceIds.USC_s401__c_2_A_vi, IrsSourceIds.CORPUS_irs_pub_590a_2025__what_is_compensation__b03, IrsSourceIds.CORPUS_irs_pub_560_2025__definitions_you_need_to__b09]),
       ClauseCitation("Clause_219_f_1_Compensation", [IrsSourceIds.USC_s219__f_1, IrsSourceIds.USC_s219__f_5, IrsSourceIds.USC_s219__f_7, IrsSourceIds.CFR_s1_408a_3__qa4, IrsSourceIds.CORPUS_irs_pub_590a_2025__what_is_compensation__b01, IrsSourceIds.CORPUS_irs_pub_590a_2025__what_isn_t_compensation__b01, IrsSourceIds.CORPUS_irs_1040_inst_2025__use_the_ira_deduction_worksheet_to__b02]),
       ClauseCitation("Clause_219_b_3_PlanDeduction", [IrsSourceIds.USC_s219__b_3, IrsSourceIds.USC_s219__e, IrsSourceIds.CORPUS_irs_pub_525_2025__elective_deferrals__b05, IrsSourceIds.CORPUS_irs_pub_525_2025__elective_deferrals__b09, IrsSourceIds.CORPUS_irs_1040_inst_2025__line_24f__b01]),
-      ClauseCitation("Clause_219_g_3_A_Income", [IrsSourceIds.USC_s219__g_3, IrsSourceIds.USC_s911__c_4_A, IrsSourceIds.USC_s911__d_6, IrsSourceIds.CORPUS_irs_pub_590a_2025__nondeductible_contributions__b03, IrsSourceIds.CORPUS_irs_pub_590a_2025__nondeductible_contributions__b04, IrsSourceIds.CORPUS_irs_1040_inst_2025__your_ira_spouse_s_ira__b02]),
-      ClauseCitation("Clause_219_g_4_MarriedHere", [IrsSourceIds.USC_s219__g_4]),
+      ClauseCitation("Clause_219_g_3_A_Income", [IrsSourceIds.USC_s219__g_3, IrsSourceIds.USC_s911__c_4_A, IrsSourceIds.USC_s911__d_6, IrsSourceIds.CORPUS_irs_pub_590a_2025__nondeductible_contributions__b03, IrsSourceIds.CORPUS_irs_pub_590a_2025__nondeductible_contributions__b04, IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_1__b04, IrsSourceIds.CORPUS_irs_pub_590b_2025__figuring_the_taxable_part_of_your_ira_distribution__b01, IrsSourceIds.CORPUS_irs_1040_inst_2025__your_ira_spouse_s_ira__b02]),
+      ClauseCitation("Clause_219_g_4_MarriedOnASeparateReturn", [IrsSourceIds.USC_s219__g_3, IrsSourceIds.USC_s219__g_4]),
+      ClauseCitation("Clause_86_c_Bases", [IrsSourceIds.USC_s86__c, IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_1__b02]),
+      ClauseCitation("Clause_86_a_BenefitsInIncome", [IrsSourceIds.USC_s86__a, IrsSourceIds.USC_s86__b, IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_1__b03, IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_1__b04]),
+      ClauseCitation("Clause_86_b_2_Income", [IrsSourceIds.USC_s86__b, IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_1__b01]),
       ClauseCitation("Clause_219_g_PhaseOutFor", [IrsSourceIds.USC_s219__g_1, IrsSourceIds.USC_s219__g_2, IrsSourceIds.USC_s219__g_3, IrsSourceIds.USC_s219__g_7, IrsSourceIds.USC_s219__g_8, IrsSourceIds.CORPUS_irs_pub_590a_2025__deduction_phaseout__b04, IrsSourceIds.CORPUS_irs_pub_590a_2025__deduction_phaseout__b05]),
       ClauseCitation("Clause_219_b_5_DeductibleAmount", [IrsSourceIds.USC_s219__b_5, IrsSourceIds.USC_s219__b_5_A, IrsSourceIds.USC_s219__b_5_B, IrsSourceIds.USC_s219__b_5_C, IrsSourceIds.CORPUS_irs_1040_inst_2025__your_ira_spouse_s_ira__b01]),
       ClauseCitation("Clause_219_g_2_ReducedLimit", [IrsSourceIds.USC_s219__g_1, IrsSourceIds.USC_s219__g_2, IrsSourceIds.CORPUS_irs_1040_inst_2025__your_ira_spouse_s_ira__b03, IrsSourceIds.CORPUS_irs_1040_inst_2025__ira_deduction_worksheet_continued__b01]),
@@ -672,11 +812,12 @@ module IRC_062_Adjustments {
     )
   }
 
-  // The first two are parts of a subdivision that the module covers in its other parts.
+  // The first three are parts of a subdivision that the module covers in its other parts.
   function OutOfScopeSubdivisions(): seq<OutOfScopeBlock> {
     [
       OutOfScopeBlock(IrsSourceIds.USC_s221__e, "Only two parts. (1), other deductions and section 127: no deduction for interest that another provision deducts or that an employer paid tax-free. The engine asks no question about either, so neither the module nor the engine covers them. (3): marital status under section 7703 is in the filing status."),
       OutOfScopeBlock(IrsSourceIds.USC_s219__e, "Only the words paid in cash and by or on behalf of an individual. The engine asks for the contributions that count."),
+      OutOfScopeBlock(IrsSourceIds.USC_s219__g_3, "Only one case of section 86: the election of section 86(e) for a lump sum of earlier years. The engine reports a gap for it, and the module figures the benefits without it."),
       OutOfScopeBlock(IrsSourceIds.USC_s62__a, "The definition of adjusted gross income, the sum of all these deductions. The module checks three of them, not Schedule 1 line 26 or Form 1040 line 11a."),
       OutOfScopeBlock(IrsSourceIds.USC_s62__a_1, "Trade or business deductions. The engine takes them on Schedules C and F and on lines 15 to 17. They are inputs here."),
       OutOfScopeBlock(IrsSourceIds.USC_s62__a_2_A, "Reimbursed expenses of an employee. They are not in Form W-2 box 1, so they never reach the return."),
@@ -785,14 +926,28 @@ module IRC_062_Adjustments {
               Clause_219_c_CompLimit(MFS, EXAMPLE_LOW_PAY.value, EXAMPLE_HIGH_PAY.value, LIMIT_AT_50_2025.value, 0, 0)) == EXAMPLE_LOW_PAY.value
   {}
 
-  // Pub. 970, chapter 4, Example 1: $800 of interest and $185,000 on a joint return: $400, by both readings.
-  lemma PublishedLoanExample()
-    ensures forall reading ::
-      Clause_221_b_2_AfterReduction(CENTS_PER_DOLLAR * EXAMPLE_LOAN_INTEREST.value, EXAMPLE_LOAN_INCOME.value, true, reading) == EXAMPLE_LOAN_DEDUCTION.value
+  // Pub. 590-A, Appendix B, the comprehensive example (joint, 50 or older, $12,000 of benefits): $10,200 of the
+  // benefits is in the income of $128,200, and the deduction is $7,120. (Its first page says $7,200.)
+  lemma PublishedBenefitsExample()
+    ensures Clause_86_a_BenefitsInIncome(Clause_86_c_Bases(MFJ, false), EXAMPLE_BENEFITS.value, EXAMPLE_BENEFITS_INCOME.value)
+         == EXAMPLE_BENEFITS_IN_INCOME.value
+    ensures Clause_219_g_2_ReducedLimit(LIMIT_AT_50_2025.value, EXAMPLE_BENEFITS_INCOME.value + EXAMPLE_BENEFITS_IN_INCOME.value,
+              From(START_JOINT_2025.value, RANGE_JOINT_219g2A.value)) == EXAMPLE_BENEFITS_LIMIT.value
+  {}
+
+  // § 86(a): never more than 85 percent of the benefits.
+  lemma BenefitsInIncomeStayUnderTheMaximum(bases: BenefitBases, benefits: Dollars, income: Dollars)
+    requires benefits >= 0 && 0 <= bases.base <= bases.adjusted
+    ensures 0 <= Clause_86_a_BenefitsInIncome(bases, benefits, income) <= RoundRatio(BENEFITS_MAXIMUM_86a2B.value * benefits, PERCENT)
   {
-    assert Clause_221_b_2_AfterReduction(CENTS_PER_DOLLAR * EXAMPLE_LOAN_INTEREST.value, EXAMPLE_LOAN_INCOME.value, true, ExactRatio) == EXAMPLE_LOAN_DEDUCTION.value;
-    assert Clause_221_b_2_AfterReduction(CENTS_PER_DOLLAR * EXAMPLE_LOAN_INTEREST.value, EXAMPLE_LOAN_INCOME.value, true, ThreePlaces) == EXAMPLE_LOAN_DEDUCTION.value;
+    var unit := PERCENT * PERCENT;
+    assert BENEFITS_MAXIMUM_86a2B.value * benefits * unit / PERCENT == BENEFITS_MAXIMUM_86a2B.value * benefits * PERCENT;
   }
+
+  // Pub. 970, chapter 4, Example 1: $800 of interest and $185,000 on a joint return: $400.
+  lemma PublishedLoanExample()
+    ensures Clause_221_b_2_AfterReduction(CENTS_PER_DOLLAR * EXAMPLE_LOAN_INTEREST.value, EXAMPLE_LOAN_INCOME.value, true, ExactRatio) == EXAMPLE_LOAN_DEDUCTION.value
+  {}
 
   // § 219(g)(2)(C) rounds the reduction down, and line 7 of the worksheet rounds the limit up. For a limit that
   // is a multiple of $10, as both limits are, that is one amount. (408AC3-TEN-DOLLAR-ROUNDING: a Roth IRA's
@@ -852,6 +1007,8 @@ module IRC_062_Adjustments {
   lemma DeductionWithinTheMaximum(f: Facts, p: Person, spouseActive: bool, compensation: Cents)
     requires ValidPerson(p) && compensation >= 0
     ensures 0 <= Clause_219_a_Deduction(f, p, spouseActive, compensation) <= compensation
+    ensures ACTIVE_PLAN_CONTRIBUTIONS_RULE.chosen == TakenOffTheIraLimit && PlanDeduction(p) <= compensation
+      ==> Clause_219_a_Deduction(f, p, spouseActive, compensation) + PlanDeduction(p) <= compensation
     ensures Clause_219_a_Deduction(f, p, spouseActive, compensation) <= CENTS_PER_DOLLAR * Clause_219_b_5_DeductibleAmount(p.attained50)
   {
     var phaseOut := Clause_219_g_PhaseOutFor(f, p.activeParticipant, spouseActive);
@@ -861,18 +1018,26 @@ module IRC_062_Adjustments {
     RoundRatioNonNeg(PLAN_RATE_219b3B.value * p.payFromPlanEmployer, PERCENT);
   }
 
-  // § 219(b)(1)(B) and (c)(1)(B): together, a couple never deducts more than the compensation of both.
+  // § 219(b)(1)(B) and (c)(1)(B): together, a couple never deducts more than the compensation of both, with the
+  // contributions to § 501(c)(18) plans counted. A spouse's plan deduction is a quarter of the pay at most, so it
+  // is over the compensation only when most of the pay is excluded from income.
   lemma DeductionsNeverPassTheCouplesCompensation(f: Facts)
     requires ValidFacts(f) && f.spouse.OnTheReturn?
     requires ACTIVE_JOINT_COMPENSATION_RULE.chosen == EachSpousesOwnLimit
-    ensures 0 <= Clause_219_f_2_BothDeductions(f)
+    requires ACTIVE_PLAN_CONTRIBUTIONS_RULE.chosen == TakenOffTheIraLimit
+    requires PlanDeduction(f.taxpayer) <= Clause_219_f_1_Compensation(f.taxpayer.compensation)
+    requires PlanDeduction(f.spouse.person) <= Clause_219_f_1_Compensation(f.spouse.person.compensation)
+    ensures 0 <= Clause_219_f_2_BothDeductions(f) + PlanDeductions(f)
          <= Clause_219_f_1_Compensation(f.taxpayer.compensation) + Clause_219_f_1_Compensation(f.spouse.person.compensation)
   {
     var (one, two) := (f.taxpayer, f.spouse.person);
-    DeductionWithinTheMaximum(f, one, two.activeParticipant, Clause_219_f_1_Compensation(one.compensation));
-    DeductionWithinTheMaximum(f, two, one.activeParticipant, Clause_219_f_1_Compensation(two.compensation));
+    var (ownOne, ownTwo) := (Clause_219_f_1_Compensation(one.compensation), Clause_219_f_1_Compensation(two.compensation));
+    DeductionWithinTheMaximum(f, one, two.activeParticipant, ownOne);
+    DeductionWithinTheMaximum(f, two, one.activeParticipant, ownTwo);
     DeductionWithinTheMaximum(f, one, two.activeParticipant, Clause_219_c_JointCompensation(f, one, two));
     DeductionWithinTheMaximum(f, two, one.activeParticipant, Clause_219_c_JointCompensation(f, two, one));
+    RoundRatioNonNeg(PLAN_RATE_219b3B.value * one.payFromPlanEmployer, PERCENT);
+    RoundRatioNonNeg(PLAN_RATE_219b3B.value * two.payFromPlanEmployer, PERCENT);
   }
 
   // § 219(b)(1) and (3): the two kinds of contributions together stay under the dollar limit, except that the
@@ -880,8 +1045,8 @@ module IRC_062_Adjustments {
   lemma PlanContributionsUseUpTheLimit(f: Facts, p: Person, spouseActive: bool, compensation: Cents)
     requires ValidPerson(p) && compensation >= 0
     requires ACTIVE_PLAN_CONTRIBUTIONS_RULE.chosen == TakenOffTheIraLimit
-    ensures Clause_219_a_Deduction(f, p, spouseActive, compensation) + Clause_219_b_3_PlanDeduction(p)
-         <= Max(CENTS_PER_DOLLAR * Clause_219_b_5_DeductibleAmount(p.attained50), Clause_219_b_3_PlanDeduction(p))
+    ensures Clause_219_a_Deduction(f, p, spouseActive, compensation) + PlanDeduction(p)
+         <= Max(CENTS_PER_DOLLAR * Clause_219_b_5_DeductibleAmount(p.attained50), PlanDeduction(p))
   {
     var phaseOut := Clause_219_g_PhaseOutFor(f, p.activeParticipant, spouseActive);
     if phaseOut.From? {

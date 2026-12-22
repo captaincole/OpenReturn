@@ -16,7 +16,9 @@
  *   - Engine lines, each with the module that checks it:
  *       rothAdjustedGrossIncome   Form 1040 line 11a, Schedule 1 lines 20 and 21, Form 8815 line 14,
  *                                 Form 8839 line 30 (IRC_062; nothing checks 8815 and 8839)
- *       compensation              Schedule SE line 3, Schedule 1 lines 15 and 16 (IRC_1401, IRC_062)
+ *       compensation              Schedule SE line 3, Schedule 1 lines 15 and 16 (nothing checks these)
+ *   - By the clause of IRC_062_Adjustments: planDeduction, the deduction for a § 501(c)(18) plan, from
+ *     Form W-2 box 12 code H and box 1.
  *       hsa*                      Form 8889 lines 2, 8, 9, 10 and 16 (IRC_223_HSA)
  *       archer*                   Form 8853 lines 1 to 4 and 8: nothing checks these
  *   - Not stated by any fact: that an employer's plan is not a defined benefit plan, and that last
@@ -70,7 +72,7 @@ const LINE_8 = "schedule-2.0.line.8_additional_tax_iras_tax_favored_accounts";
 const here = dirname(fileURLToPath(import.meta.url));
 const bundle = readFileSync(resolve(here, "../../generated/IrsChecker.js"), "utf8");
 const dafny = vm.runInNewContext(
-  `${bundle}\n;({ _dafny, BigNumber, TaxCore, law: IRC__072t__4973__RetirementPenalties })`,
+  `${bundle}\n;({ _dafny, BigNumber, TaxCore, law: IRC__072t__4973__RetirementPenalties, IRC__062__Adjustments })`,
   { require: createRequire(resolve(here, "../../../package.json")), console, process, Buffer },
 );
 const law = dafny.law;
@@ -85,7 +87,8 @@ const listOf = (items: unknown[]): unknown => dafny._dafny.Seq.of(...items);
 const FACT_FIELDS = [
   ...["distributions", "claims", "medicalDeduction", "firstHomeTreatedBefore"],
   ...["domesticAbuseTreatedBefore", "filingStatus", "livedApartAllYear", "attained50"],
-  ...["compensation", "spouseCompensation", "spouseIraContributions", "rothAdjustedGrossIncome"],
+  ...["compensation", "spouseCompensation", "spouseIraContributions", "planDeduction"],
+  ...["rothAdjustedGrossIncome"],
   ...["traditionalContributions", "traditionalPrior", "traditionalDistributionsInIncome"],
   ...["traditionalPriorReturned", "traditionalValue", "rothContributions", "rothPrior"],
   ...["rothDistributions", "rothEntireBalanceWithdrawn", "rothValue", "coverdellContributions"],
@@ -585,6 +588,21 @@ function compensationOf(scenario: Scenario, result: Evaluated, owner: Owner): nu
   return total(wages) + Math.max(0, profit - total(adjustments)) + alimony;
 }
 
+/* § 219(b)(3), by the clause of IRC_062_Adjustments: Form W-2 box 12 code H, and box 1 of the same forms. */
+function planDeductionOf(scenario: Scenario, owner: Owner): number {
+  const inCents = (dollars: number): unknown => new dafny.BigNumber(Math.round(dollars * 100));
+  const withCodeH = wagesOf(scenario, owner)
+    .map((w2) => ({ w2, deferred: (w2.box12 ?? []).filter(({ code }) => code === "H") }))
+    .filter(({ deferred }) => deferred.length > 0);
+  const paidIn = total(withCodeH.flatMap(({ deferred }) => deferred.map(({ amount }) => amount)));
+  const pay = total(withCodeH.map(({ w2 }) => w2.box1));
+  return (
+    dafny.IRC__062__Adjustments.__default
+      .Clause__219__b__3__PlanDeduction(inCents(paidIn), inCents(pay))
+      .toNumber() / 100
+  );
+}
+
 const accountsFact = (scenario: Scenario, owner: Owner): Accounts =>
   facts.readTaxFavoredAccountsFact(factMap(scenario), owner) ?? {};
 const saverFact = (scenario: Scenario, owner: Owner) =>
@@ -635,7 +653,10 @@ function iraFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInp
     attained50: (birthDate(scenario, owner) ?? Infinity) <= FIFTY_BY_YEAR_END,
     compensation: compensationOf(scenario, result, owner),
     spouseCompensation: joint ? compensationOf(scenario, result, other) : 0,
-    spouseIraContributions: joint ? traditionalOf(scenario, other) + rothOf(scenario, other) : 0,
+    spouseIraContributions: joint
+      ? traditionalOf(scenario, other) + rothOf(scenario, other) + planDeductionOf(scenario, other)
+      : 0,
+    planDeduction: planDeductionOf(scenario, owner),
     rothAdjustedGrossIncome: rothIncome(scenario, result),
     traditionalContributions: traditionalOf(scenario, owner),
     traditionalPrior: accounts.traditionalIraPriorExcess ?? 0,
@@ -775,6 +796,7 @@ const COMMON_FIELDS = [
   ...["filingStatus", "livedApartAllYear", "attained50", "compensation", "spouseCompensation"],
   ...["rothAdjustedGrossIncome", "coverdellContributorsMaximum", "hsaLimit", "archerMonthlyLimit"],
   ...["archerCompensation", "traditionalDistributionsInIncome", "spouseIraContributions"],
+  "planDeduction",
 ];
 const holdsAFact = (input: FactsInput): boolean =>
   FACT_FIELDS.filter((name) => !COMMON_FIELDS.includes(name)).some((name) => {
@@ -1125,6 +1147,16 @@ const EXAMPLES: ReadonlyArray<[name: string, input: FactsInput, tax: number]> = 
     24,
   ],
   [
+    "IRA, $7,000, and $1,000 to a § 501(c)(18) plan",
+    { ...single, planDeduction: 1_000, traditionalContributions: 7_000, traditionalValue: 9_000 },
+    60,
+  ],
+  [
+    "IRA, exactly the $6,000 that the plan leaves",
+    { ...single, planDeduction: 1_000, traditionalContributions: 6_000, traditionalValue: 9_000 },
+    0,
+  ],
+  [
     "IRA on the spouse's wages, § 219(c)",
     {
       ...status("MFJ"),
@@ -1361,6 +1393,8 @@ interface KnownDifference {
   why: string;
   /* Box 1 of the W-2, when the case needs other wages. */
   wages?: number;
+  /* Form W-2 box 12 code H: contributions to a § 501(c)(18) plan. */
+  codeH?: number;
   facts: ReadonlyArray<readonly [category: string, key: string, value: unknown]>;
 }
 
@@ -1453,6 +1487,16 @@ const AGREE: ReadonlyArray<{ what: string; tax: number; facts: KnownDifference["
 
 const ENGINE_FOLLOWS_THE_FORM: readonly KnownDifference[] = [
   {
+    what: "$1,000 to a § 501(c)(18) plan and $7,000 to an IRA",
+    why: "219B1-PLAN-CONTRIBUTIONS: the plan leaves $6,000 of the limit, so $1,000 is excess. Pub. 590-A says so; the instructions for line 15 do not name the plan",
+    wages: 40_000,
+    codeH: 1_000,
+    facts: [
+      ["retirement", "retirement.traditional_ira.taxpayer", { contributions: 7_000 }],
+      accountFact({ traditionalIraYearEndValue: 9_000 }),
+    ],
+  },
+  {
     what: "a first home of $10,000: $3,000 from a Roth IRA and $7,000 from an IRA",
     why: "§ 72(t)(8)(A): a homebuyer distribution is what was paid out and used, so the Roth IRA's is $3,000 and $7,000 is left. The instructions for Form 8606 line 20 say to enter the expenses, and the engine enters all $10,000 (8606/partIII.ts line20Of)",
     facts: [
@@ -1502,7 +1546,7 @@ const ENGINE_FOLLOWS_THE_FORM: readonly KnownDifference[] = [
 
 function variantOf(
   base: Scenario,
-  { facts: added, wages: box1 }: Pick<KnownDifference, "facts" | "wages">,
+  { facts: added, wages: box1, codeH }: Pick<KnownDifference, "facts" | "wages" | "codeH">,
 ): Scenario {
   const kept = base.facts.filter(
     ({ key }) =>
@@ -1512,6 +1556,7 @@ function variantOf(
   const employerPays = added.some(([, key]) => key === facts.ARCHER_MSA_KEYS.compensation);
   const change = {
     ...(employerPays ? { box12: [{ code: "R", amount: 500 }] } : {}),
+    ...(codeH === undefined ? {} : { box12: [{ code: "H", amount: codeH }] }),
     ...(box1 === undefined ? {} : { box1, box3: box1, box5: box1 }),
   };
   const wages = kept.map((fact) =>

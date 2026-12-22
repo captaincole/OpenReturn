@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       161 section IDs, 6903 block IDs
+ * Constants:       162 section IDs, 6921 block IDs
  */
 
 module IrsSourceIds {
@@ -168,6 +168,7 @@ module IrsSourceIds {
   const SEC_USC_s733: string := "usc-26-2025::sec::s733"
   const SEC_USC_s752: string := "usc-26-2025::sec::s752"
   const SEC_USC_s83: string := "usc-26-2025::sec::s83"
+  const SEC_USC_s86: string := "usc-26-2025::sec::s86"
   const SEC_USC_s860e: string := "usc-26-2025::sec::s860e"
   const SEC_USC_s911: string := "usc-26-2025::sec::s911"
 
@@ -4383,6 +4384,14 @@ module IrsSourceIds {
   const CORPUS_irs_pub_590a_2025__what_is_compensation__b01: string := "irs-pub-590a-2025::sec::what-is-compensation::b01"
   const CORPUS_irs_pub_590a_2025__what_is_compensation__b03: string := "irs-pub-590a-2025::sec::what-is-compensation::b03"
   const CORPUS_irs_pub_590a_2025__what_isn_t_compensation__b01: string := "irs-pub-590a-2025::sec::what-isn-t-compensation::b01"
+  const CORPUS_irs_pub_590a_2025__worksheet_1_2__b01: string := "irs-pub-590a-2025::sec::worksheet-1-2::b01"
+  const CORPUS_irs_pub_590a_2025__worksheet_1_2__b04: string := "irs-pub-590a-2025::sec::worksheet-1-2::b04"
+  const CORPUS_irs_pub_590a_2025__worksheet_1_2__b06: string := "irs-pub-590a-2025::sec::worksheet-1-2::b06"
+  const CORPUS_irs_pub_590a_2025__worksheet_1__b01: string := "irs-pub-590a-2025::sec::worksheet-1::b01"
+  const CORPUS_irs_pub_590a_2025__worksheet_1__b02: string := "irs-pub-590a-2025::sec::worksheet-1::b02"
+  const CORPUS_irs_pub_590a_2025__worksheet_1__b03: string := "irs-pub-590a-2025::sec::worksheet-1::b03"
+  const CORPUS_irs_pub_590a_2025__worksheet_1__b04: string := "irs-pub-590a-2025::sec::worksheet-1::b04"
+  const CORPUS_irs_pub_590a_2025__worksheet_1__b12: string := "irs-pub-590a-2025::sec::worksheet-1::b12"
   const CORPUS_irs_pub_590a_2025__worksheet_2_2_example_illustrated__b01: string := "irs-pub-590a-2025::sec::worksheet-2-2-example-illustrated::b01"
   const CORPUS_irs_pub_590a_2025__worksheet_2_2_example_illustrated__b02: string := "irs-pub-590a-2025::sec::worksheet-2-2-example-illustrated::b02"
   const CORPUS_irs_pub_590b_2025__age_591_2_rule__b24: string := "irs-pub-590b-2025::sec::age-591-2-rule::b24"
@@ -7034,6 +7043,16 @@ module IrsSourceIds {
   const USC_s860e__e_7: string := "usc-26-2025::sec::s860e::e-7"
   const USC_s860e__e_8: string := "usc-26-2025::sec::s860e::e-8"
   const USC_s860e__f: string := "usc-26-2025::sec::s860e::f"
+  const USC_s86__a: string := "usc-26-2025::sec::s86::a"
+  const USC_s86__b: string := "usc-26-2025::sec::s86::b"
+  const USC_s86__c: string := "usc-26-2025::sec::s86::c"
+  const USC_s86__d_1: string := "usc-26-2025::sec::s86::d-1"
+  const USC_s86__d_2: string := "usc-26-2025::sec::s86::d-2"
+  const USC_s86__d_3: string := "usc-26-2025::sec::s86::d-3"
+  const USC_s86__d_4: string := "usc-26-2025::sec::s86::d-4"
+  const USC_s86__d_5: string := "usc-26-2025::sec::s86::d-5"
+  const USC_s86__e: string := "usc-26-2025::sec::s86::e"
+  const USC_s86__f: string := "usc-26-2025::sec::s86::f"
   const USC_s911__a: string := "usc-26-2025::sec::s911::a"
   const USC_s911__b_1: string := "usc-26-2025::sec::s911::b-1"
   const USC_s911__b_2_A: string := "usc-26-2025::sec::s911::b-2-A"

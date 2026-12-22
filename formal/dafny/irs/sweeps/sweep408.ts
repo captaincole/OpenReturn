@@ -383,10 +383,16 @@ const statusOf = (scenario: Scenario): string =>
     )
   ] ?? "Single";
 
+interface W2 {
+  owner?: Owner;
+  box1?: number;
+  box12?: Array<{ code: string; amount: number }>;
+}
+
 const wagesOf = (scenario: Scenario, owner: Owner): number =>
   scenario.facts
     .filter(({ key }) => isW2FactKey(key))
-    .map(({ value }) => value as { owner?: Owner; box1?: number })
+    .map(({ value }) => value as W2)
     .filter((w2) => (w2.owner ?? "taxpayer") === owner)
     .reduce((sum, w2) => sum + Math.round(w2.box1 ?? 0), 0);
 
@@ -397,7 +403,27 @@ function isAge50(scenario: Scenario, owner: Owner): boolean {
   return year !== undefined && TAX_YEAR - Number(year) >= 50;
 }
 
-/* What § 219 allows without § 219(g), by the clauses of IRC_062_Adjustments. */
+/* § 219(b)(3): the deduction for a § 501(c)(18) plan, Form W-2 box 12 code H, in dollars. */
+function planDeduction(scenario: Scenario, owner: Owner): number {
+  const withCodeH = scenario.facts
+    .filter(({ key }) => isW2FactKey(key))
+    .map(({ value }) => value as W2)
+    .filter((w2) => (w2.owner ?? "taxpayer") === owner)
+    .map((w2) => ({ w2, paidIn: (w2.box12 ?? []).filter(({ code }) => code === "H") }))
+    .filter(({ paidIn }) => paidIn.length > 0);
+  const paidIn = withCodeH.flatMap((each) => each.paidIn.map(({ amount }) => amount));
+  const add = (amounts: number[]): number => amounts.reduce((sum, amount) => sum + amount, 0);
+  const inCents = section219.Clause__219__b__3__PlanDeduction(
+    big(cents(add(paidIn))),
+    big(cents(add(withCodeH.map(({ w2 }) => w2.box1 ?? 0)))),
+  );
+  return Math.round(inCents.toNumber() / 100);
+}
+
+/*
+ * What § 219 allows without § 219(g), by the clauses of IRC_062_Adjustments. Contributions to a § 501(c)(18) plan
+ * use up a part of it (219B1-PLAN-CONTRIBUTIONS).
+ */
 function allowableWithoutPhaseOut(scenario: Scenario, result: Evaluated, owner: Owner): number {
   const own = answersOf(scenario, "traditional", owner);
   const other: Owner = owner === "taxpayer" ? "spouse" : "taxpayer";
@@ -414,15 +440,13 @@ function allowableWithoutPhaseOut(scenario: Scenario, result: Evaluated, owner: 
     status,
     big(pay),
     big(wagesOf(scenario, other)),
-    big(others.contributions ?? 0),
+    big((others.contributions ?? 0) + planDeduction(scenario, other)),
     big(others.nondeductibleContributions ?? 0),
     big(0),
   );
   const limit = section219.Clause__219__b__5__DeductibleAmount(isAge50(scenario, owner));
-  return Math.min(
-    contributed,
-    section219.Clause__219__b__1__Maximum(limit, compensation).toNumber(),
-  );
+  const maximum = section219.Clause__219__b__1__Maximum(limit, compensation).toNumber();
+  return Math.min(contributed, Math.max(0, maximum - planDeduction(scenario, owner)));
 }
 
 function contributionFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInput {
@@ -563,6 +587,14 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
     why: "408O2-LINE1-LIMIT: $9,000 contributed where $8,000 is allowed and deducted. The engine writes the $1,000 excess on lines 1 and 14 as basis (schedule-1/iraDeduction.ts nondeductibleLeftover)",
     lines: { "8606 Part I": [0, 1] },
     form: { line1: 1_000, line2: 0, line3: 1_000, line14: 1_000 },
+  },
+  "case plan (taxpayer)": {
+    why: "219B1-PLAN-CONTRIBUTIONS: $1,000 to a § 501(c)(18) plan leaves $7,000 of the $8,000, so $7,000 can be nondeductible. The engine writes $8,000 on line 1",
+    lines: {
+      "8606 line 1": [7_000, 8_000],
+      "8606 line 3": [7_000, 8_000],
+      "8606 line 14": [7_000, 8_000],
+    },
   },
   "case line 14 below 0 (taxpayer)": {
     why: "408O4-LINE14-FLOOR: 0.30000 of $295,352 rounds to $1 more than the $88,605 of basis (8606/lines.ts partIFigures)",
@@ -790,6 +822,21 @@ const MADE_CASES: MadeCase[] = [
     facts: { [ANSWERS_KEY]: { contributions: 9_000 } },
   },
   {
+    name: "case plan",
+    base: "malenarin",
+    facts: {
+      [ANSWERS_KEY]: { contributions: 8_000 },
+      "employer.made-case": {
+        owner: "taxpayer",
+        employerName: "Made Case Employer",
+        box1: 200_000,
+        box2: 0,
+        box12: [{ code: "H", amount: 1_000 }],
+        box13: { retirementPlan: true },
+      },
+    },
+  },
+  {
     name: "case line 14 below 0",
     base: "tcb-us-003",
     facts: {
@@ -830,7 +877,7 @@ function madeScenario({ name, base, facts }: MadeCase, scenarios: Scenario[]): S
   const added = Object.entries(facts).map(([key, value]) => ({
     ...from.facts[0],
     id: key,
-    category: "retirement",
+    category: isW2FactKey(key) ? "wages" : "retirement",
     key,
     value,
   }));

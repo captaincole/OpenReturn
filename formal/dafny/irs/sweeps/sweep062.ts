@@ -15,18 +15,24 @@
  *     named:
  *       totalIncome: Form 1040 line 9 (§ 61).
  *       otherAdjustments: Schedule 1 lines 12 to 19a, 23 and 25, less line 24f (§ 62(a)).
+ *       socialSecurityBenefits, benefitsInTotalIncome, taxExemptInterest: Form 1040 lines 6a, 6b and 2a. § 219(g)
+ *       wants the benefits figured without the IRA deduction, and the module does that from § 86. This run also
+ *       compares its clauses with line 6b of every return.
+ *       iraDistributionsInTotalIncome: Form 1040 line 4b (IRC_408_ProRataIraBasis).
  *       alimonyUnderOldAgreement: Schedule 1 line 2a (the former § 71).
  *       businessProfit, scheduleSEEarnings, selfEmploymentTaxDeduction: each person's Schedule SE lines 3,
  *       6 and 13 (§§ 1402 and 164(f)).
  *       earlierExcessTakenOut: Form 5329 lines 11 and 12 (IRC_072t_4973_RetirementPenalties).
  *       savingsBondInterestExcluded: Form 8815 line 14 (§ 135).
  *       adoptionBenefitsExcluded: Form 8839 line 30 (§ 137).
- *       foreignEarnedIncome, foreignHousingDeduction: Schedule 1 lines 8d and 24j (IRC_911_ForeignEarnedIncome).
- *       Line 8d is after the denied deductions, so deductionsDenied is 0 here. The engine reports a gap on
- *       lines 20 and 21 of every return with Form 2555, so no checked line depends on it.
- *   - Constants, because the engine asks no question: graduateStudyPay and interestPaidFromTuitionProgram
- *     are 0. The spouse of a separate filer has no plan at work; when that answer would change line 20, the
- *     engine reports a gap, and the run requires it.
+ *       foreignEarnedIncome, foreignHousingDeduction: Schedule 1 lines 8d and 24j (IRC_911_ForeignEarnedIncome),
+ *       after the denied deductions, so deductionsDenied is 0 here.
+ *   - Constants, because the engine asks no question: graduateStudyPay, statutoryEmployeeExpenses and
+ *     interestPaidFromTuitionProgram are 0, and marriedHeadOfHousehold is false. The expenses and the marital
+ *     status change nothing by the chosen readings (219F1-STATUTORY-EMPLOYEE and 219G4-HEAD-OF-HOUSEHOLD).
+ *   - Not known, and nothing here checks them: the plan of a separate filer's spouse, the pay and profit that
+ *     § 911 excludes, and line 4b without the IRA deduction. The engine reports a gap on each return where one of
+ *     them would change a line. The run fails when that gap is gone (`unknownInputs`).
  *
  * What is checked (`ReturnSnapshot`) comes from the engine's lines. A line that the engine reports as a gap is
  * not checked, and the run lists it. Few scenarios reach a limit, so the run also figures made-up returns
@@ -120,6 +126,7 @@ function cents(dollars: number): unknown {
 
 const PAY_IN_CENTS = [
   "wages",
+  "statutoryEmployeeExpenses",
   "deferredPay",
   "wagesExcludedFromIncome",
   "combatPay",
@@ -128,6 +135,7 @@ const PAY_IN_CENTS = [
 const PAY_IN_DOLLARS = [
   "alimonyUnderOldAgreement",
   "businessProfit",
+  "businessProfitExcluded",
   "scheduleSEEarnings",
   "selfEmploymentTaxDeduction",
   "ownPlanDeduction",
@@ -163,8 +171,14 @@ interface ReturnFacts {
   /* Only on a joint return. */
   spouse?: Person;
   spouseActive: boolean;
+  marriedHeadOfHousehold: boolean;
   totalIncome: number;
   otherAdjustments: number;
+  socialSecurityBenefits: number;
+  benefitsInTotalIncome: number;
+  taxExemptInterest: number;
+  iraDistributionsInTotalIncome: number;
+  iraDistributionsWithoutTheDeduction: number;
   savingsBondInterestExcluded: number;
   adoptionBenefitsExcluded: number;
   foreignEarnedIncome: Exclusion;
@@ -205,8 +219,14 @@ const factsOf = (facts: ReturnFacts): unknown =>
     facts.spouse === undefined
       ? M.Spouse.create_NotOnTheReturn(facts.spouseActive)
       : M.Spouse.create_OnTheReturn(personOf(facts.spouse)),
+    facts.marriedHeadOfHousehold,
     int(facts.totalIncome),
     int(facts.otherAdjustments),
+    int(facts.socialSecurityBenefits),
+    int(facts.benefitsInTotalIncome),
+    int(facts.taxExemptInterest),
+    int(facts.iraDistributionsInTotalIncome),
+    int(facts.iraDistributionsWithoutTheDeduction),
     int(facts.savingsBondInterestExcluded),
     int(facts.adoptionBenefitsExcluded),
     excludedOf(facts.foreignEarnedIncome),
@@ -218,12 +238,19 @@ const factsOf = (facts: ReturnFacts): unknown =>
     cents(facts.interestPaidFromTuitionProgram),
   );
 
-const linesOf = (lines: Lines): unknown =>
+const lineOf = (amount: number | undefined): unknown =>
+  amount === undefined ? M.Line.create_NotFigured() : M.Line.create_Amount(int(amount));
+
+/* `places`: how the filer rounded the ratio of § 221(b)(2)(B). The engine keeps the exact ratio. */
+const linesOf = (lines: Lines, places?: number): unknown =>
   M.ReturnSnapshot.create_ReturnSnapshot(
-    ...LINES.map((name) => {
-      const amount = lines[name];
-      return amount === undefined ? M.Line.create_NotFigured() : M.Line.create_Amount(int(amount));
-    }),
+    lineOf(lines["11"]),
+    lineOf(lines["20"]),
+    lineOf(lines["21"]),
+    places === undefined
+      ? M.LoanRatio.create_ExactRatio()
+      : M.LoanRatio.create_RoundedTo(int(places)),
+    lineOf(lines["24f"]),
   );
 
 interface Violation {
@@ -232,8 +259,8 @@ interface Violation {
   engine: number;
 }
 
-function check(facts: ReturnFacts, lines: Lines): Violation[] {
-  const found = M.__default.Check__IRC__062(factsOf(facts), linesOf(lines));
+function check(facts: ReturnFacts, lines: Lines, places?: number): Violation[] {
+  const found = M.__default.Check__IRC__062(factsOf(facts), linesOf(lines, places));
   return Array.from({ length: found.length }, (_, index) => ({
     clause: found[index].dtor_clause.toVerbatimString(false),
     law: found[index].dtor_expected.toNumber(),
@@ -245,9 +272,9 @@ const textOf = (found: Violation[]): string =>
   found.map(({ clause, law, engine }) => `${clause}: law ${law}, return ${engine}`).join("; ");
 
 /* The amounts of the law: what the module expects of a return with other amounts. */
-function amountsOf(facts: ReturnFacts): Record<LineName, number> {
+function amountsOf(facts: ReturnFacts, places?: number): Record<LineName, number> {
   const impossible = { "11": -1, "20": -1, "21": -1, "24f": -1 };
-  const found = new Map(check(facts, impossible).map(({ clause, law }) => [clause, law]));
+  const found = new Map(check(facts, impossible, places).map(({ clause, law }) => [clause, law]));
   return Object.fromEntries(
     LINES.map((name) => [name, found.get(clauseOf(name)) ?? Number.NaN]),
   ) as Record<LineName, number>;
@@ -295,6 +322,7 @@ const LINE_IDS: Record<LineName, string> = {
 };
 const OTHER_ADJUSTMENTS = ["12", "13", "14", "15", "16", "17", "18", "19a", "23", "25"];
 const TOTAL_INCOME = "form-1040.line.9";
+const TAXED_BENEFITS = "form-1040.line.6b";
 
 /* A blank line is 0, and a line with a gap has no amount. */
 const readLines = (reader: Reader): Lines =>
@@ -364,6 +392,7 @@ function payOf(
     : 0;
   return {
     wages: money(w2s.map((w2) => w2.box1)),
+    statutoryEmployeeExpenses: 0,
     deferredPay: Math.max(boxEleven, pensionInBox1),
     wagesExcludedFromIncome: first
       ? amountFact(byKey, OTHER_INCOME_KEYS.medicaidWaiverInW2Box1)
@@ -372,6 +401,7 @@ function payOf(
     graduateStudyPay: 0,
     alimonyUnderOldAgreement: first ? reader.orZero("schedule-1.0.line.2a") : 0,
     businessProfit: Math.round(business?.line3 ?? 0),
+    businessProfitExcluded: 0,
     scheduleSEEarnings: Math.round(business?.line6 ?? 0),
     selfEmploymentTaxDeduction: line13 ?? 0,
     ownPlanDeduction: first ? reader.orZero("schedule-1.1.line.16") : 0,
@@ -435,8 +465,14 @@ function readFacts(scenario: Scenario, result: Evaluated, reader: Reader): Retur
     taxpayer: person("taxpayer"),
     spouse: status === "MFJ" ? person("spouse") : undefined,
     spouseActive: false,
+    marriedHeadOfHousehold: false,
     totalIncome: orZero(TOTAL_INCOME),
     otherAdjustments: total(adjustments) - orZero(LINE_IDS["24f"]),
+    socialSecurityBenefits: orZero("form-1040.line.6a"),
+    benefitsInTotalIncome: orZero(TAXED_BENEFITS),
+    taxExemptInterest: orZero("form-1040.line.2a"),
+    iraDistributionsInTotalIncome: orZero("form-1040.line.4b"),
+    iraDistributionsWithoutTheDeduction: orZero("form-1040.line.4b"),
     savingsBondInterestExcluded: orZero("form-8815.0.line.14_excludable_bond_interest"),
     adoptionBenefitsExcluded: orZero("form-8839.1.line.30_total_excluded_benefits"),
     foreignEarnedIncome: { excluded: Math.abs(orZero("schedule-1.0.line.8d")), denied: 0 },
@@ -540,10 +576,15 @@ const reached = new Map<string, string[]>(RULES.map(([rule]) => [rule, []]));
 
 const tracker = new SweepTracker();
 const leftOut: string[] = [];
-const counts = { scenarios: 0, returns: 0, lines: 0, amounts: 0 };
+const counts = { scenarios: 0, returns: 0, lines: 0, amounts: 0, benefits: 0 };
 interface Checked {
   facts: ReturnFacts;
   lines: Lines;
+}
+/* A return with what the engine gave for it. */
+interface Swept extends Checked {
+  result: Evaluated;
+  reader: Reader;
 }
 const passing = new Map<string, Checked>();
 
@@ -557,22 +598,76 @@ const NOBODY: Person = {
 };
 
 /*
- * A line that needs an answer the run does not have must be a gap in the engine too: a blank total income,
- * and the plan of the spouse of a separate filer.
+ * Inputs that the run does not have. Each would change a line, so the engine must report a gap on that line:
+ *   - a blank total income;
+ *   - the plan of the spouse of a separate filer;
+ *   - with Form 2555, the part of the pay that § 911 excludes, and the denied deductions;
+ *   - line 4b without the IRA deduction (Pub. 590-B, Worksheet 1-1): anything from 0 to line 4a.
  */
-function unknownInputs(facts: ReturnFacts, lines: Lines, reader: Reader): string[] {
-  const { taxpayer } = facts;
-  const ira = lines["20"] !== undefined && contributes(facts, () => true);
+function unknownInputs(
+  facts: ReturnFacts,
+  lines: Lines,
+  result: Evaluated,
+  reader: Reader,
+): string[] {
+  const ira = lines["20"] !== undefined;
+  const deducts = ira && contributes(facts, () => true);
   const covered = people(facts).some((person) => person.activeParticipant);
   const loan = lines["21"] !== undefined && facts.studentLoanInterest > 0;
   const noIncome = reader.amount(TOTAL_INCOME) === undefined;
-  const separate = facts.filingStatus === "MFS" && !facts.livedApartAllYear;
-  return [
-    ...(noIncome && ((ira && covered) || loan) ? ["Form 1040 line 9 is blank"] : []),
-    ...(ira && separate && !taxpayer.activeParticipant
-      ? ["the plan of a separate filer's spouse is not known, and line 20 has an amount"]
-      : []),
+  const form2555 = result.filingInfo.mustFile?.["form-2555"]?.value === true;
+  const paidOut = reader.orZero("form-1040.line.4a");
+  const changesLine20 = (one: Partial<ReturnFacts>, other: Partial<ReturnFacts>): boolean =>
+    amountsOf({ ...facts, ...one })["20"] !== amountsOf({ ...facts, ...other })["20"];
+  const problems: Array<[isUnknown: boolean, problem: string]> = [
+    [noIncome && ((deducts && covered) || loan), "Form 1040 line 9 is blank"],
+    [
+      ira && facts.filingStatus === "MFS" && changesLine20({}, { spouseActive: true }),
+      "line 20 depends on the plan of a separate filer's spouse, which is not known",
+    ],
+    [deducts && form2555, "line 20 has an amount with Form 2555"],
+    [loan && form2555, "line 21 has an amount with Form 2555"],
+    [
+      ira &&
+        paidOut > 0 &&
+        changesLine20(
+          { iraDistributionsWithoutTheDeduction: 0 },
+          { iraDistributionsWithoutTheDeduction: paidOut },
+        ),
+      "line 20 depends on line 4b without the deduction, which is not known",
+    ],
   ];
+  return problems.filter(([isUnknown]) => isUnknown).map(([, problem]) => problem);
+}
+
+/*
+ * § 86, against the engine's line 6b: the module figures the benefits in the income of § 219(g)(3)(A), and here
+ * the same clauses must give the line, after the deductions of § 219.
+ */
+function sweepBenefits(name: string, facts: ReturnFacts, reader: Reader): void {
+  if (reader.amount("form-1040.line.6a") === undefined) return;
+  const filed = reader.amount(TAXED_BENEFITS);
+  if (filed === undefined) {
+    const gap = reader.gap(TAXED_BENEFITS);
+    if (gap === undefined) tracker.recordFail(`${name}: Form 1040 line 6b is blank with no reason`);
+    else leftOut.push(`${name} Form 1040 line 6b: engine gap: ${gap.slice(0, 160)}`);
+    return;
+  }
+  const law = M.__default;
+  const deducted = reader.orZero(LINE_IDS["20"]) + reader.orZero(LINE_IDS["24f"]);
+  const figured = law
+    .Clause__86__a__BenefitsInIncome(
+      law.Clause__86__c__Bases(
+        T.FilingStatus[`create_${facts.filingStatus}`](),
+        facts.livedApartAllYear,
+      ),
+      int(facts.socialSecurityBenefits),
+      law.Clause__86__b__2__Income(factsOf(facts), int(deducted)),
+    )
+    .toNumber();
+  counts.benefits += 1;
+  if (figured !== filed)
+    tracker.recordFail(`${name}: § 86 gives ${figured}, Form 1040 line 6b is ${filed}`);
 }
 
 interface KnownDifference {
@@ -601,11 +696,23 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
     lines: { "20": [2_500, 4_200] },
   },
   "earlier excess, a Roth IRA and a plan": {
-    why: "219F6-PHASED-OUT-LIMIT (OPEN): the limit is $3,500, and $1,000 and $2,000 were contributed, so $500 of the earlier excess counts. The engine takes the room of Form 5329 line 10, $4,000",
+    why: "219F6-PHASED-OUT-LIMIT: the limit is $3,500, and $1,000 and $2,000 were contributed, so $500 of the earlier excess counts. The engine takes the room of Form 5329 line 10, $4,000",
     lines: { "20": [1_500, 3_500] },
   },
+  "joint IRA, the spouse's": {
+    why: "ENGINE ERROR. The spouse contributes $7,000, and the taxpayer's pay covers it (§ 219(c)). The engine reads the taxpayer's contributions only (schedule-1/answers.ts iraAnswers) and leaves line 20 blank, with no gap and no question",
+    lines: { "20": [7_000, 0] },
+  },
+  "joint IRA, the spouse's, 200000": {
+    why: "the same. The taxpayer has a plan at work and the spouse has none, so § 219(g)(7) starts at $236,000",
+    lines: { "20": [7_000, 0] },
+  },
+  "joint IRA, the spouse's, inside the range": {
+    why: "the same. The spouse has a plan, and $136,000 is the middle of the joint range",
+    lines: { "20": [3_500, 0] },
+  },
   "loan, 85003": {
-    why: "§ 6102(c): $2,499.50 goes to $2,500. The engine rounds the reduction of $0.50 to $1 first (schedule-1/adjustmentsCore.ts studentLoanInterestWholeDollars); with cents in the interest it rounds once, at the end",
+    why: "§ 6102(c): $2,499.50 goes to $2,500. The engine rounds the reduction of $0.50 to $1 first (schedule-1/adjustmentsCore.ts studentLoanInterestWholeDollars); with cents in the interest it rounds once, at the end. A filer who rounds each line of the worksheet also gets $2,499",
     lines: { "21": [2_500, 2_499] },
   },
   "loan, 799.99": {
@@ -637,7 +744,7 @@ function settleKnown(name: string, known: KnownDifference, found: Violation[]): 
     );
 }
 
-async function sweepScenario(scenario: Scenario, made = false): Promise<Checked | undefined> {
+async function sweepScenario(scenario: Scenario, made = false): Promise<Swept | undefined> {
   const result = await evaluate(scenario);
   if (result.filingInfo.filingStatus === undefined) {
     leftOut.push(`${scenario.name}: the scenario states no filing status`);
@@ -649,8 +756,9 @@ async function sweepScenario(scenario: Scenario, made = false): Promise<Checked 
   const { name } = scenario;
   if (!M.__default.ValidFacts(factsOf(facts)))
     tracker.recordFail(`${name}: the facts are not valid`);
-  for (const problem of unknownInputs(facts, lines, reader))
+  for (const problem of unknownInputs(facts, lines, result, reader))
     tracker.recordFail(`${name}: ${problem}`);
+  sweepBenefits(name, facts, reader);
   const found = check(facts, lines);
   const known = KNOWN_DIFFERENCES[name];
   if (known !== undefined) settleKnown(name, known, found);
@@ -660,7 +768,7 @@ async function sweepScenario(scenario: Scenario, made = false): Promise<Checked 
     passing.set(name, { facts, lines });
   }
   if (!made) countReturn(name, facts, lines, reader);
-  return { facts, lines };
+  return { facts, lines, result, reader };
 }
 
 function countReturn(name: string, facts: ReturnFacts, lines: Lines, reader: Reader): void {
@@ -714,6 +822,28 @@ const gives = (contributions: number, more: Record<string, number> = {}): NewFac
   "retirement",
   "retirement.traditional_ira.taxpayer",
   { contributions, ...more },
+];
+const spouseGives = (contributions: number): NewFact => [
+  "retirement",
+  "retirement.traditional_ira.spouse",
+  { contributions },
+];
+const benefits = (box5: number): NewFact => [
+  "retirement",
+  "payer.ssa.social_security",
+  { payerName: "Social Security Administration", box3: box5, box5 },
+];
+const paidOutOfAnIra = (box1: number): NewFact => [
+  "retirement",
+  "payer.made-up-ira.distributions.first",
+  {
+    payerName: "Made-up Trust",
+    owner: "taxpayer",
+    box1,
+    box2a: box1,
+    box7: "7",
+    box7IraSepSimple: true,
+  },
 ];
 const born = (year: number): NewFact => ["identity", "identity.dob", `06/15/${year}`];
 const interest = (box1: number): NewFact[] => [
@@ -877,7 +1007,37 @@ const MADE_RETURNS: MadeReturn[] = [
     },
   ]),
   as(JOINT, "two educators", wages(60_000), educator("taxpayer", 500), educator("spouse", 199.5)),
-  as(JOINT, "joint IRA", wages(60_000), gives(7_000)),
+  as(JOINT, "joint IRA, the taxpayer's", wages(60_000), gives(7_000)),
+  as(JOINT, "joint IRA, both spouses'", wages(60_000), gives(7_000), spouseGives(7_000)),
+  as(JOINT, "joint IRA, the spouse's", wages(60_000), spouseGives(7_000)),
+  as(JOINT, "joint IRA, the spouse's, 200000", wages(200_000, covered), spouseGives(7_000)),
+  as(
+    JOINT,
+    "joint IRA, the spouse's, inside the range",
+    wages(76_000),
+    wages(60_000, covered, "spouse"),
+    spouseGives(7_000),
+  ),
+  single(
+    "Social Security and a plan",
+    wages(45_000, covered),
+    benefits(50_000),
+    gives(8_000),
+    born(1958),
+  ),
+  single("Social Security, no plan", wages(45_000), benefits(50_000), gives(8_000), born(1958)),
+  single(
+    "an IRA paid out, and a plan",
+    wages(75_000, covered),
+    paidOutOfAnIra(10_000),
+    gives(7_000, { basisPriorYears: 4_000, yearEndValue: 20_000 }),
+    born(1962),
+  ),
+  {
+    ...single("foreign income and an IRA", gives(7_000), ...interest(2_500)),
+    base: "romanda",
+    keep: true,
+  },
   {
     ...as(
       JOINT,
@@ -935,9 +1095,21 @@ function madeScenario(
 const MADE_GAPS: Record<string, LineName[]> = {
   "separate and together, no plan": ["20"],
   "old alimony": ["20"],
-  "joint IRA": ["20"],
+  "joint IRA, the taxpayer's": ["20"],
+  "joint IRA, both spouses'": ["20"],
+  "Social Security and a plan": ["20"],
+  "an IRA paid out, and a plan": ["20"],
+  "foreign income and an IRA": ["20", "21"],
   "savings bonds and a covered IRA": ["20"],
 };
+
+/* Of these, the returns that depend on an input that the run does not have (`unknownInputs`). */
+const NEEDS_THE_GAP = [
+  "separate and together, no plan",
+  "Social Security and a plan",
+  "an IRA paid out, and a plan",
+  "foreign income and an IRA",
+];
 
 async function runMadeReturns(scenarios: Scenario[]): Promise<void> {
   console.log(`Made-up returns, figured by the engine (${MADE_RETURNS.length}):`);
@@ -947,15 +1119,27 @@ async function runMadeReturns(scenarios: Scenario[]): Promise<void> {
       tracker.recordFail(`${each.name}: not figured`);
       continue;
     }
-    const { facts, lines } = checked;
+    const { facts, lines, result, reader } = checked;
     const gaps = LINES.filter((line) => lines[line] === undefined);
     if (gaps.join() !== (MADE_GAPS[each.name] ?? []).join())
       tracker.recordFail(`${each.name}: gaps on lines ${gaps.join() || "none"}`);
+    /* With an amount in place of the gap, the run must say that it does not have the input. */
+    if (NEEDS_THE_GAP.includes(each.name))
+      for (const line of gaps)
+        tracker.recordNeg(
+          unknownInputs(facts, { ...lines, [line]: 0 }, result, reader).length > 0,
+          `${each.name}: line ${line} with an amount and an unknown input`,
+        );
     const law = amountsOf(facts);
-    const shown = LINES.filter((line) => law[line] > 0 || lines[line] !== 0).map(
-      (line) => `line ${line} law ${law[line]}, engine ${lines[line] ?? "gap"}`,
+    const shown = LINES.filter(
+      (line) => lines[line] === undefined || law[line] > 0 || lines[line] !== 0,
     );
-    console.log(`  ${each.name}: ${shown.join("; ") || "nothing"}`);
+    const text = shown.map((line) =>
+      lines[line] === undefined
+        ? `line ${line} engine gap`
+        : `line ${line} law ${law[line]}, engine ${lines[line]}`,
+    );
+    console.log(`  ${each.name}: ${text.join("; ") || "nothing"}`);
   }
   for (const name of Object.keys(KNOWN_DIFFERENCES))
     if (!met.has(name)) tracker.recordFail(`${name}: a known difference that no check reached`);
@@ -969,8 +1153,14 @@ const NO_FACTS: ReturnFacts = {
   livedApartAllYear: false,
   taxpayer: NOBODY,
   spouseActive: false,
+  marriedHeadOfHousehold: false,
   totalIncome: 0,
   otherAdjustments: 0,
+  socialSecurityBenefits: 0,
+  benefitsInTotalIncome: 0,
+  taxExemptInterest: 0,
+  iraDistributionsInTotalIncome: 0,
+  iraDistributionsWithoutTheDeduction: 0,
   savingsBondInterestExcluded: 0,
   adoptionBenefitsExcluded: 0,
   foreignEarnedIncome: NOTHING,
@@ -1233,6 +1423,109 @@ const BY_HAND: Array<[name: string, facts: ReturnFacts, line: LineName, law: num
     "20",
     14_500,
   ],
+  /* § 219(c)(1)(B)(ii)(I): the other's deduction holds the $3,000 to a § 501(c)(18) plan. $4,000 + $5,000. */
+  [
+    "spouse with no pay, a plan of section 501(c)(18)",
+    joint(
+      saver(12_000, 4_000, { planContributions: 3_000, payFromPlanEmployer: 12_000 }),
+      saver(0, 7_000),
+    ),
+    "20",
+    9_000,
+  ],
+  /* § 219(g)(3)(A)(i): $35,100 of the benefits without the deduction, so $80,100. Line 6b is $29,048. */
+  [
+    "Social Security and a plan",
+    facts({
+      totalIncome: 74_048,
+      socialSecurityBenefits: 50_000,
+      benefitsInTotalIncome: 29_048,
+      taxpayer: person(saver(45_000, 8_000, { attained50: true, activeParticipant: true })),
+    }),
+    "20",
+    7_120,
+  ],
+  /* A return that deducted $8,000, with its own line 6b of $28,300: the law is still $7,120. */
+  [
+    "Social Security, too much deducted",
+    facts({
+      totalIncome: 73_300,
+      socialSecurityBenefits: 50_000,
+      benefitsInTotalIncome: 28_300,
+      taxpayer: person(saver(45_000, 8_000, { attained50: true, activeParticipant: true })),
+    }),
+    "20",
+    7_120,
+  ],
+  /* $48,000 of pay: $37,650 of the benefits, so $85,650 and 8,000 x 0.335 = $2,680. */
+  [
+    "Social Security, 48000",
+    facts({
+      totalIncome: 83_372,
+      socialSecurityBenefits: 50_000,
+      benefitsInTotalIncome: 35_372,
+      taxpayer: person(saver(48_000, 8_000, { attained50: true, activeParticipant: true })),
+    }),
+    "20",
+    2_680,
+  ],
+  /* Pub. 590-B, Worksheet 1-1: line 4b is $9,000 as filed, and $7,000 with all $7,000 as basis: $82,000. */
+  [
+    "an IRA paid out",
+    facts({
+      totalIncome: 84_000,
+      iraDistributionsInTotalIncome: 9_000,
+      iraDistributionsWithoutTheDeduction: 7_000,
+      taxpayer: person(saver(75_000, 7_000, { activeParticipant: true })),
+    }),
+    "20",
+    4_900,
+  ],
+  /* § 219(b)(1)(B): pay and profit that § 911 excludes are not in gross income. */
+  [
+    "all pay excluded under section 911",
+    facts({
+      foreignEarnedIncome: { excluded: 50_000, denied: 0 },
+      taxpayer: person(saver(50_000, 7_000, { wagesExcludedFromIncome: 50_000 })),
+    }),
+    "20",
+    0,
+  ],
+  [
+    "a profit partly excluded under section 911",
+    facts({
+      foreignEarnedIncome: { excluded: 40_000, denied: 0 },
+      taxpayer: person(
+        saver(0, 7_000, {
+          businessProfit: 50_000,
+          businessProfitExcluded: 40_000,
+          selfEmploymentTaxDeduction: 3_532,
+        }),
+      ),
+    }),
+    "20",
+    6_468,
+  ],
+  /* 219G4-HEAD-OF-HOUSEHOLD: $79,000 to $89,000. By the words the range is over at $10,000. */
+  [
+    "219G4-HEAD-OF-HOUSEHOLD",
+    facts({
+      filingStatus: "HOH",
+      marriedHeadOfHousehold: true,
+      spouseActive: true,
+      totalIncome: 84_000,
+      taxpayer: person(saver(84_000, 7_000, { activeParticipant: true })),
+    }),
+    "20",
+    3_500,
+  ],
+  /* 219F1-STATUTORY-EMPLOYEE: box 1 of $6,000 in full, with $2,500 of expenses on Schedule C. */
+  [
+    "219F1-STATUTORY-EMPLOYEE",
+    facts({ taxpayer: person(saver(6_000, 7_000, { statutoryEmployeeExpenses: 2_500 })) }),
+    "20",
+    6_000,
+  ],
   /* § 408(o)(2)(B)(ii): the choice not to deduct. */
   [
     "deducts less by choice",
@@ -1357,6 +1650,40 @@ function byHandTests(): void {
   }
 }
 
+/*
+ * The Student Loan Interest Deduction Worksheet with a ratio of three, four and five places, figured here from
+ * its text: line 7 rounded, line 8 the product, line 9 the rest.
+ */
+function ratioPlacesGrid(): number {
+  let compared = 0;
+  for (const places of [3, 4, 5])
+    for (const totalIncome of incomesOf(85_000, 15_000)) {
+      const over = Math.min(15_000, Math.max(0, totalIncome - 85_000));
+      const scale = 10 ** places;
+      const line7 = Math.floor((2 * over * scale + 15_000) / 30_000);
+      const inCents = 200_000 * (scale - line7);
+      const line9 = Math.floor((2 * inCents + 100 * scale) / (200 * scale));
+      const law = amountsOf(facts({ totalIncome, studentLoanInterest: 2_000 }), places)["21"];
+      if (law !== line9)
+        tracker.recordFail(
+          `loan at ${totalIncome}, ${places} places: law ${law}, worksheet ${line9}`,
+        );
+      compared += 1;
+    }
+  return compared;
+}
+
+/* 221-B2B-RATIO-PLACES: interest of $2,000 and income of $90,600. The ratio is 0.37333, or 0.373. */
+function ratioPlacesTests(): void {
+  const loan = facts({ totalIncome: 90_600, studentLoanInterest: 2_000 });
+  const lines = (amount: number): Lines => ({ "11": 0, "20": 0, "21": amount, "24f": 0 });
+  tracker.recordNeg(check(loan, lines(1_253)).length === 0, "the exact ratio, $1,253");
+  tracker.recordNeg(check(loan, lines(1_254), 3).length === 0, "0.373, $1,254");
+  expectClause("0.373, $1,255", check(loan, lines(1_255), 3), clauseOf("21"));
+  expectClause("0.373, $1,253", check(loan, lines(1_253), 3), clauseOf("21"));
+  expectClause("0.37, two places", check(loan, lines(1_260), 2), "Schedule 1 line 21 places");
+}
+
 /* === Negative tests === */
 
 function expectClause(name: string, found: Violation[], clause: string): void {
@@ -1446,6 +1773,7 @@ async function main(): Promise<void> {
   }
   console.log(`2025 scenarios: ${counts.scenarios}. Returns checked: ${counts.returns}`);
   console.log(`Lines checked: ${counts.lines}, of them ${counts.amounts} above 0`);
+  console.log(`Form 1040 line 6b, by the clauses of § 86: ${counts.benefits} returns agree`);
   console.log("Scenarios that reach each rule:");
   for (const [rule, names] of reached)
     console.log(
@@ -1462,7 +1790,9 @@ async function main(): Promise<void> {
   console.log(`  KNOWN DIFFERENCE of $1, as in "loan, 85003": ${loans.halves} loan deductions`);
   console.log(`  KNOWN DIFFERENCE of $1, as in "loan, 799.99": ${withCents.twice} loan deductions`);
   console.log(`The joint worksheet, from its text: ${jointWorksheetGrid()} returns`);
+  console.log(`The loan worksheet with 3, 4 and 5 places: ${ratioPlacesGrid()} returns`);
   byHandTests();
+  ratioPlacesTests();
   changeOnPassingReturns();
   breakOneInput();
   invalidFactTests();

@@ -346,7 +346,8 @@ module IRC_072t_4973_RetirementPenalties {
     attained50: bool,                        // § 219(b)(5)(B): before the close of the taxable year
     compensation: Dollars,                   // § 219(b)(1)(B) and (f)(1)
     spouseCompensation: Dollars,             // § 219(c): a joint return only
-    spouseIraContributions: Dollars,         // § 219(c)(1)(B)(ii)(I) to (III)
+    spouseIraContributions: Dollars,         // § 219(c)(1)(B)(ii)(I) to (III), with the spouse's § 501(c)(18) deduction
+    planDeduction: Dollars,                  // § 219(b)(3): the person's § 501(c)(18) deduction, IRC_062_Adjustments
     rothAdjustedGrossIncome: Dollars,        // § 408A(c)(3)(B)(i): AGI (§ 62) as §§ 219(g)(3)(A) and 408A(d)(3) adjust it
 
     // Each contribution counts neither a rollover nor an amount returned in time with its income
@@ -417,7 +418,7 @@ module IRC_072t_4973_RetirementPenalties {
           && 0 <= f.claims[i].distribution < |f.distributions|
           && f.claims[i].amount >= 0 && f.claims[i].repaid >= 0 && ValidException(f.claims[i].exception))
     && f.medicalDeduction >= 0 && f.firstHomeTreatedBefore >= 0 && f.domesticAbuseTreatedBefore >= 0
-    && f.spouseIraContributions >= 0
+    && f.spouseIraContributions >= 0 && f.planDeduction >= 0
     && f.traditionalContributions >= 0 && f.traditionalPrior.amount >= 0 && f.traditionalDistributionsInIncome >= 0
     && f.traditionalPriorReturned >= 0 && f.traditionalValue >= 0
     && f.rothContributions >= 0 && f.rothPrior.amount >= 0 && f.rothDistributions >= 0 && f.rothValue >= 0
@@ -804,9 +805,11 @@ module IRC_072t_4973_RetirementPenalties {
   }
 
   // § 219(b)(1): the lesser of the deductible amount and the compensation. § 4973(b) reads it “without
-  // regard to section 219(g)”, the reduction for a person with a plan at work.
+  // regard to section 219(g)”, the reduction for a person with a plan at work. Contributions to a § 501(c)(18)
+  // plan are deducted under subsection (a) too, so they use up a part of it: 219B1-PLAN-CONTRIBUTIONS, the
+  // choice of IRC_062_Adjustments.
   function Clause_219_b_1_Maximum(f: Facts): Dollars {
-    Min(Clause_219_b_5_DeductibleAmount(TAX_YEAR, f.attained50), Clause_219_c_Compensation(f))
+    Pos(Min(Clause_219_b_5_DeductibleAmount(TAX_YEAR, f.attained50), Clause_219_c_Compensation(f)) - Pos(f.planDeduction))
   }
 
   // § 408A(c)(3)(B)(ii) and (D): where the reduction of the Roth IRA limit starts.
@@ -1297,7 +1300,7 @@ module IRC_072t_4973_RetirementPenalties {
         IrsSourceIds.CORPUS_irs_5329_inst_2025__line_10__b01
       ]),
       ClauseCitation("Clause_219_c_Compensation", [IrsSourceIds.USC_s219__c_1, IrsSourceIds.USC_s219__c_2]),
-      ClauseCitation("Clause_219_b_1_Maximum", [IrsSourceIds.USC_s219__b_1, IrsSourceIds.USC_s4973__b_cont]),
+      ClauseCitation("Clause_219_b_1_Maximum", [IrsSourceIds.USC_s219__b_1, IrsSourceIds.USC_s219__b_3, IrsSourceIds.USC_s4973__b_cont, IrsSourceIds.CORPUS_irs_pub_590a_2025__general_limit__b01]),
       ClauseCitation("Clause_408A_c_3_B_Start", [
         IrsSourceIds.USC_s408a__c_3_B,
         IrsSourceIds.USC_s408a__c_3_D,
@@ -1699,11 +1702,22 @@ OutOfScopeFor([
       var before := ExceptedAmounts(f, n - 1);
       var c := f.claims[n - 1];
       Theorem_NoDollarIsExceptedTwice(f, n - 1, c.distribution);
-      WithinLimitsIsAPart(f, before,
-        Min(ClaimPart(f, before), Pos(AmountOf(f, c.distribution) - ExceptedOn(f, before, c.distribution))),
-        LimitsOf(f, c.exception));
+      var left := AmountOf(f, c.distribution) - ExceptedOn(f, before, c.distribution);
+      var part := Min(ClaimPart(f, before), Pos(left));
+      ClaimPartIsNotNegative(f, before);
+      WithinLimitsIsAPart(f, before, part, LimitsOf(f, c.exception));
+      var next := Clause_72t_2_ExceptedByNextClaim(f, before);
+      assert 0 <= next <= left;
+      var all := ExceptedAmounts(f, n);
+      assert all[..n - 1] == before && all[n - 1] == next;
+      assert ExceptedOn(f, all, d) == ExceptedOn(f, before, d) + (if c.distribution == d then next else 0);
     }
   }
+
+  lemma ClaimPartIsNotNegative(f: Facts, before: seq<Dollars>)
+    requires |before| < |f.claims|
+    ensures ClaimPart(f, before) >= 0
+  {}
 
   // § 72(t)(2)(B), (E) and (F): the order drops no claim and adds none.
   lemma Theorem_TheOrderKeepsEveryClaim(claims: seq<Claim>)
