@@ -112,6 +112,9 @@ function annualNoAptcNeedsSlcsp(info: Info): boolean {
   );
 }
 
+const monthsShowAdvance = (info: Info): boolean =>
+  info.marketplaceMonthlyTotals?.some((month) => (month.advancePayment ?? 0) > 0) === true;
+
 interface RowSpec {
   line: number;
   row: (form: Form, info: Info) => Row | undefined;
@@ -214,9 +217,9 @@ function columnBindings(spec: RowSpec): Record<string, Fn> {
     [`${key}f`]: (form, info) => {
       const amounts = spec.row(form, info);
       if (amounts === undefined) return undefined;
-      return roundDollars(
-        spec.blankAdvanceIsZero ? sum(amounts.advancePayment) : amounts.advancePayment,
-      );
+      // A blank line 33 column C is $0 only when no month shows one; else the 1095-A is asked again (8962-1, resolveInfo.ts).
+      const blankIsZero = spec.blankAdvanceIsZero && !monthsShowAdvance(info);
+      return roundDollars(blankIsZero ? sum(amounts.advancePayment) : amounts.advancePayment);
     },
   };
 }

@@ -75,6 +75,17 @@ Decisions are in `DECISIONS.md`.
    the TaxCalcBench key of tcb-us-005 does. Default: a joint column stays one column;
    the joint return's totals are the same either way. A split by each spouse's
    interest needs the shares, which the fact does not hold.
+12. **Line 3 below a linked Form 1099-MISC box 1 (issue #1146).** The engine asks for a
+   property's rent when a 1099-MISC names it and the fact states none
+   (`resolveInfo.ts missingMiscAmount`), but it does not compare a stated rent with box 1.
+   Line 3 says only "report the income on line 3"
+   (`irs-1040se-inst-2025::sec::line-3::b01`), with no rule to match a Form 1099-MISC or
+   1099-K. Line 4 says "the payer should send you a Form 1099-MISC ... Report this amount
+   on line 4" (`::line-4::b01`). A lower rent can be right: "If you own a part interest
+   in a rental real estate property, report only your part"
+   (`::income-or-loss-from-rental-real::b01`). Not now: a hard check would block a correct return. A warning for
+   Cade to confirm the difference needs a place in the state for a soft check, which the
+   engine does not have.
 
 ## Pattern change
 

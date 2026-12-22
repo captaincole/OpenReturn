@@ -42,6 +42,7 @@ export {
   rentalDepreciationGap,
   rentalLine21Gap,
   rents,
+  rentsUnstated,
   royalties,
   totalExpenses,
 } from "./rentalLines.js";

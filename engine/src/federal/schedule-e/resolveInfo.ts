@@ -30,7 +30,12 @@ import {
 } from "../rentals/passive.js";
 import { qualifiedJointVentureOpen, rentalColumnsOf } from "./columns.js";
 import type { ScheduleEFilingInfo } from "./filingInfo.js";
-import { deductionChoiceNeeded, netIncomeOrLoss, personalUseUnknown } from "./lines.js";
+import {
+  deductionChoiceNeeded,
+  netIncomeOrLoss,
+  personalUseUnknown,
+  rentsUnstated,
+} from "./lines.js";
 import { homeCarryoversOpen } from "./personalUse.js";
 import { homeParticipation } from "./totals.js";
 
@@ -39,7 +44,8 @@ const MUST_FILE_KEY = "decisions.scope.must_file_schedule_e";
 /*
  * Lines 1a, 1b and 2 for rental real estate: the address, a type-8 description
  * and the fair-rental days (irs-1040se-inst-2025::sec::line-1a::b01, ::line-1b::b01,
- * ::line-2::b01). A royalty has none of them.
+ * ::line-2::b01), and line 3's rents once it was rented some days (rentsUnstated).
+ * A royalty has none of them.
  */
 function missingPropertyAnswer(value: RentalFactValue): boolean {
   // Line 19: an "other" expense needs its description (irs-1040se-inst-2025::sec::line-19::b01).
@@ -48,6 +54,7 @@ function missingPropertyAnswer(value: RentalFactValue): boolean {
   return (
     value.address === undefined ||
     value.fairRentalDays === undefined ||
+    rentsUnstated(value) ||
     (value.propertyType === "other" && value.otherTypeDescription === undefined)
   );
 }

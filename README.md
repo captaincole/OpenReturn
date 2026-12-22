@@ -44,6 +44,10 @@ Provisionally, Yes! We are still validating our results, but we have a 100% comp
 
 [Form support](#form-support) has the details.
 
+### Formal verification
+
+The core TY2025 federal tax calculations in OpenReturn's TypeScript engine ([19 IRC provisions, 79 universal theorems](formal/proofs/)) are mechanically extracted via [LemmaScript](https://github.com/midspiral/LemmaScript) and formally proved in [Lean 4](https://lean-lang.org) against [Lexifina's open-source TY2025 U.S. tax code formalization](https://github.com/lexifina/lean-tax-models) on every pull request. See [formal/README.md](formal/README.md) for the pipeline and how to run `npm run formal:verify` locally.
+
 ## Features
 
 - **A conversation, not a form.** Cade asks one question at a time. It reads W-2s, 1099s and photos of them directly.
