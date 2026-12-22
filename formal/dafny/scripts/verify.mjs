@@ -8,9 +8,11 @@
  *    `{:axiom}`, `{:extern}`, `expect`, `real`).
  *  - Runs `checkWiring.mjs` to enforce clause reachability, `Facts` field usage,
  *    `RuleChoice`/`RuleOverride` wiring, `ClauseCitations()` validity, and zero raw block-ID literals.
- *  - Verifies every `.dfy` file in parallel across up to 8 workers.
- *  - Caches per-file Z3 pass keyed by SHA-256(TaxCore.dfy + jurisdiction *SourceIds.dfy + file)
- *    in `.dafny-cache/`.
+ *  - Verifies the `.dfy` files in parallel: 4 Dafny processes with 2 solvers each. Set
+ *    DAFNY_WORKERS to change the number of processes.
+ *  - Remembers each file that passed, by the SHA-256 of what its proof depends on: the
+ *    file, the files it includes, and only the source ids it names. All worktrees share
+ *    the record (`dafny-cache/` in the repository's git folder), so a file is proved once.
  *  - Compiles `irs/IrsChecker.dfy` -> `generated/IrsChecker.js` and/or
  *    `ca/CaChecker.dfy` -> `generated/CaChecker.js` whenever present.
  *
@@ -36,7 +38,8 @@ const dafnyBin = process.env.DAFNY_BIN || "/opt/homebrew/bin/dafny";
 const noCache = process.argv.includes("--no-cache");
 const skipWiring = process.argv.includes("--skip-wiring");
 const scopeArg = process.argv.find((arg) => arg.startsWith("--scope="))?.split("=")[1] ?? "all";
-const workers = Math.max(1, Math.min(8, cpus().length));
+const workers = Number(process.env.DAFNY_WORKERS) || Math.min(4, cpus().length);
+const SOLVERS_PER_WORKER = 2;
 
 if (!["all", "irs", "ca"].includes(scopeArg)) {
   console.error(`Unknown --scope=${scopeArg} (expected all, irs, or ca)`);
@@ -125,33 +128,45 @@ if (!skipWiring) {
   }
 }
 
-// 2. Parallel per-file Z3 verification with SHA-256 cache
-const cacheDir = join(dafnyRoot, ".dafny-cache");
+// 2. Parallel per-file Z3 verification. One small file per passed proof, named by its
+// hash, so that worktrees can read and write the record at the same time.
+const gitDir = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
+  cwd: dafnyRoot,
+  encoding: "utf8",
+}).trim();
+const cacheDir = join(gitDir, "dafny-cache");
 mkdirSync(cacheDir, { recursive: true });
-const cachePath = join(cacheDir, "verified.json");
-const cache = !noCache && existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, "utf8")) : {};
 
-const taxCoreSrc = fileContents.get(join(dafnyRoot, "shared/TaxCore.dfy")) ?? "";
-const irsSourceIdsFile = join(dafnyRoot, "irs/IrsSourceIds.dfy");
-const caSourceIdsFile = join(dafnyRoot, "ca/CaSourceIds.dfy");
-const irsSourceIdsSrc = fileContents.get(irsSourceIdsFile) ?? "";
-const caSourceIdsSrc = fileContents.get(caSourceIdsFile) ?? "";
 const entrypointFiles = new Set(ENTRYPOINTS.map((entry) => entry.file));
+
+/* The source-id constants a module names, each with its value. */
+function namedSourceIds(moduleSource, idsSource) {
+  if (/import\s+opened\s+\w*SourceIds/.test(moduleSource)) return idsSource;
+  const names = new Set([...moduleSource.matchAll(/SourceIds\.(\w+)/g)].map(([, name]) => name));
+  const lines = idsSource.split("\n");
+  return lines.filter((line) => names.has(line.match(/^\s*const (\w+)/)?.[1])).join("\n");
+}
+
+/* What the proof of a file depends on: its text and the text of its includes. */
+function proofInputs(file, seen = new Set()) {
+  if (seen.has(file)) return [];
+  seen.add(file);
+  const source = fileContents.get(file) ?? readFileSync(file, "utf8");
+  const includes = [...source.matchAll(/^\s*include\s+"([^"]+)"/gm)].map(([, path]) =>
+    join(dirname(file), path),
+  );
+  const included = includes.flatMap((path) =>
+    path.endsWith("SourceIds.dfy")
+      ? [namedSourceIds(source, readFileSync(path, "utf8"))]
+      : proofInputs(path, seen),
+  );
+  return [source, ...included];
+}
 
 function fileHash(file) {
   const hash = createHash("sha256");
-  hash.update("dafny-4.11:");
-  hash.update(taxCoreSrc);
-  hash.update("\0");
-  const rel = relative(dafnyRoot, file);
-  if (rel.startsWith("irs/") && irsSourceIdsSrc && file !== irsSourceIdsFile) {
-    hash.update(irsSourceIdsSrc);
-    hash.update("\0");
-  } else if (rel.startsWith("ca/") && caSourceIdsSrc && file !== caSourceIdsFile) {
-    hash.update(caSourceIdsSrc);
-    hash.update("\0");
-  }
-  hash.update(fileContents.get(file) ?? "");
+  hash.update("dafny-4.11\0");
+  for (const input of proofInputs(file)) hash.update(input).update("\0");
   return hash.digest("hex");
 }
 
@@ -171,15 +186,16 @@ async function worker() {
     const file = toVerify[i];
     const rel = relative(dafnyRoot, file);
     const hash = fileHash(file);
-    if (cache[rel]?.hash === hash) {
-      verifiedGoals += cache[rel].goals;
+    const recordPath = join(cacheDir, `${hash}.json`);
+    if (!noCache && existsSync(recordPath)) {
+      verifiedGoals += JSON.parse(readFileSync(recordPath, "utf8")).goals;
       cachedFiles += 1;
       continue;
     }
     try {
       const { stdout } = await execFileAsync(
         dafnyBin,
-        ["verify", "--verification-time-limit:60", file],
+        ["verify", "--verification-time-limit:60", `--cores=${SOLVERS_PER_WORKER}`, file],
         {
           encoding: "utf8",
           maxBuffer: 10 * 1024 * 1024,
@@ -187,7 +203,7 @@ async function worker() {
       );
       const summary = stdout.match(/(\d+)\s+verified,\s+0\s+errors/);
       const goals = summary ? Number(summary[1]) : 0;
-      cache[rel] = { hash, goals };
+      writeFileSync(recordPath, JSON.stringify({ file: rel, goals }));
       verifiedGoals += goals;
       freshFiles += 1;
     } catch (err) {
@@ -207,7 +223,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-writeFileSync(cachePath, JSON.stringify(cache, null, 2));
 console.log(
   `Z3 verify (${verifyMs} ms, ${workers} workers): ${verifiedGoals} verified, 0 errors (${freshFiles} fresh, ${cachedFiles} cached)`,
 );

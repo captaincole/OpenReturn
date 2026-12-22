@@ -273,6 +273,20 @@ module IRC_213_170_MedicalCharity {
   // Machine-checked Z3 theorems
   // ---------------------------------------------------------------------------
 
+  // The two halves of Theorem 1. Proved as one, the solver can run out of time.
+  lemma Lemma_NegativeAgiMedical(f: Facts)
+    requires ValidFacts(f) && f.agi <= 0
+    ensures Clause_213_a_Floor(f.agi) == 0
+    ensures Clause_213_a_Deductible(f) == f.medicalExpenses
+  {}
+
+  lemma Lemma_NegativeAgiCharity(f: Facts)
+    requires ValidFacts(f) && f.agi <= 0
+    ensures Clause_170_b_1_G_i_CashCap(f.agi) == 0
+    ensures Clause_170_b_1_G_i_Deductible(f) == 0
+    ensures Clause_170_b_1_G_ii_Carryforward(f) == f.cashCharity
+  {}
+
   // Theorem 1: Negative (or zero) AGI floors the 7.5% medical threshold at $0
   // (making all medical expenses deductible) and caps cash charity at $0
   // (carrying the entire cash contribution forward).
@@ -284,9 +298,8 @@ module IRC_213_170_MedicalCharity {
     ensures Clause_170_b_1_G_i_Deductible(f) == 0
     ensures Clause_170_b_1_G_ii_Carryforward(f) == f.cashCharity
   {
-    assert Pos(f.agi) == 0;
-    assert RoundRatio(0, MEDICAL_FLOOR_DEN) == 0;
-    assert RoundRatio(0, CHARITY_CASH_CAP_DEN) == 0;
+    Lemma_NegativeAgiMedical(f);
+    Lemma_NegativeAgiCharity(f);
   }
 
   // Theorem 2: Statutory bounds on the § 213(a) medical expense deduction.
