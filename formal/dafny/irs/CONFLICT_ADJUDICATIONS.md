@@ -50,9 +50,48 @@
 | **`56B3-SAME-YEAR-DISP`** | `IRC_083_422_EquityComp` | `§ 56(b)(3)`: disposition & AMT inclusion in same tax year | [26 U.S.C. § 56(b)(3)](https://www.law.cornell.edu/uscode/text/26/56); [26 U.S.C. § 422(c)(2)](https://www.law.cornell.edu/uscode/text/26/422); [26 C.F.R. § 1.422-1(b)(3) Ex. 2](https://www.law.cornell.edu/cfr/text/26/1.422-1); [2025 Form 6251 Inst.](https://www.irs.gov/instructions/i6251) |
 | **`121-C1-JOINT-PARTIAL`** | `IRC_121_HomeSaleExclusion` | `PerSpouseSum` (`$250k`-base sum per spouse) | [26 U.S.C. § 121(b)(2)(B)/(c)(1)](https://www.law.cornell.edu/uscode/text/26/121); [26 C.F.R. § 1.121-2(a)(3)(ii)](https://www.law.cornell.edu/cfr/text/26/1.121-2); [26 C.F.R. § 1.121-3(g)](https://www.law.cornell.edu/cfr/text/26/1.121-3); [IRS Pub. 523 WS 1](https://www.irs.gov/publications/p523) |
 | **`152-B2-JOINT-REFUND-QR`** | `IRC_152_DependentEligibility` | `ApplyToBothQCAndQR` (refund-only joint-return exception covers QR too) | [26 U.S.C. § 152(b)(2)/(c)(1)(E)](https://www.law.cornell.edu/uscode/text/26/152); `Rev. Rul. 54-567` (1954-2 C.B. 108); `Rev. Rul. 65-34` (1965-1 C.B. 86); [Prop. Reg. 82 FR 6370](https://www.federalregister.gov/citation/82-FR-6370); [IRS Pub. 501](https://www.irs.gov/publications/p501) |
-| **`5329-PRIOR-EXCESS-CARRY`** | `IRC_072t_4973_RetirementPenalties` | `CarryUnconditionalPerStatute` (`$0` year-end FMV caps tax, not excess carryforward) | [26 U.S.C. § 4973(a)/(b)(2)/(f)(2)](https://www.law.cornell.edu/uscode/text/26/4973); *Zimmerman v. Comm'r*, 71 T.C. 367, 371 (1978), aff'd 614 F.2d 1294 (2d Cir. 1979); [Form 5329 Inst.](https://www.irs.gov/instructions/i5329) |
 | **`1366-ORD-1`** | `IRC_1366_704d_PassThroughBasis` | `Form7203Default` (nondeductible expenses reduce basis before losses unless `§ 1.1367-1(g)` elected) | [26 C.F.R. § 1.1367-1(f)–(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1) (`T.D. 8852`, 64 FR 71648); [26 C.F.R. § 1.1366-2](https://www.law.cornell.edu/cfr/text/26/1.1366-2); [Form 7203 Inst.](https://www.irs.gov/instructions/i7203) |
 | **`38-CARRYOVER-SCOPE`** | `IRC_038_GeneralBusinessCredit` | `StatuteCurrentYearOnly` (only current-year GBC can carry back 1 year; prior carryforwards stay forward-only) | [26 U.S.C. § 39(a)(1)](https://www.law.cornell.edu/uscode/text/26/39); [26 U.S.C. § 38(a)/(d)](https://www.law.cornell.edu/uscode/text/26/38); [Form 3800 Inst.](https://www.irs.gov/instructions/i3800) |
 | **`53-L18-NEGATIVE-SIGN`** | `IRC_053_PriorYearAmtCredit` | `SignedAllowNegative` (negative Form 8801 Line 18 reduces prior MTC carryforward) | [26 U.S.C. § 53(b)/(d)(1)(B)(i)](https://www.law.cornell.edu/uscode/text/26/53); [Form 8801 Inst. L16–21](https://www.irs.gov/instructions/i8801) |
 | **`6654-PRIOR-ZERO-CITIZENSHIP`** | `IRC_6654_EstimatedTaxPenalty` | `EnforceE2CitizenshipForZeroTax` (NRA/dual-status cannot use `$0` prior-year safe harbor) | [26 U.S.C. § 6654(e)(2)(C)/(d)(1)(B)(ii)](https://www.law.cornell.edu/uscode/text/26/6654); [26 C.F.R. § 1.6654-2(a)(1)(i)](https://www.law.cornell.edu/cfr/text/26/1.6654-2); [Form 2210 Inst.](https://www.irs.gov/instructions/i2210); [Pub. 505](https://www.irs.gov/publications/p505) |
 | **`911-TRADE-BUSINESS-NET-PROFIT-BASIS`** | `IRC_911_ForeignEarnedIncome` | `AfterHalfSeTax` (30% cap applied after deducting 1/2 SE tax) | [26 U.S.C. § 911(d)(2)(B)](https://www.law.cornell.edu/uscode/text/26/911); [26 U.S.C. § 164(f)(2)](https://www.law.cornell.edu/uscode/text/26/164); [26 C.F.R. § 1.911-3(b)(2)](https://www.law.cornell.edu/cfr/text/26/1.911-3); [Form 2555 Inst. L20](https://www.irs.gov/instructions/i2555); [Pub. 54](https://www.irs.gov/publications/p54) |
+
+## Sections 72(t), 4973 and 4974: retirement account penalties
+
+Three choices depart from statute, regulation, form. Each links a source outside the form that was opened and read.
+
+### `72T2A5-YEAR-OF-AGE-55`: leaving a job in the year of the 55th birthday
+
+- **Statute,** § 72(t)(2)(A)(v): a distribution "made to an employee after separation from service after attainment of age 55".
+- **Form 5329, exception 01:** the separation "occurs in or after the year you reach age 55".
+- **Choice: the year.** IRS Notice 87-13, Q&A-20, is the source of the form's rule: the separation "occurred during or after the calendar year in which the employee attained age 55".
+  - No copy of the notice itself could be opened. A [2001 discussion between plan advisers](https://benefitslink.com/boards/topic/8580-exception-to-early-wd-penalty) quotes that sentence word for word.
+  - [Notice 98-49](https://www.irs.gov/pub/irs-drop/n-98-49.pdf), Q&A C-2: the guidance on § 72(t) "was provided in Part D of Notice 87-13. These rules continue to apply except as modified above."
+  - [The Tax Adviser, April 2011](https://www.thetaxadviser.com/issues/2011/apr/blankenship-apr2011/) states the rule as "at least age 55 during the calendar year of retirement" and cites the notice.
+- **Against it:** the [conference report on the Tax Reform Act of 1986](https://www.finance.senate.gov/imo/media/doc/Confrpt99-8412.pdf), pages II-456 and II-457: "In all cases, the exception applies only if the participant has attained age 55 on or before separation from service." The notice is more generous than Congress described. A taxpayer can rely on a published notice, and the IRS has kept this one since 1987.
+- **Dollars:** a person leaves in March at age 54, turns 55 in November and takes $40,000 from the 401(k). Tax $0; under the other reading $4,000.
+
+### `4973F2B-TRADITIONAL-IRA-COUNTED-TWICE`: the room for last year's Roth IRA excess
+
+- **Statute,** § 4973(f)(2)(B): the Roth IRA limit "over the amount contributed by the individual to all individual retirement plans". The limit of § 408A(c)(2) already had the traditional IRA contributions taken off, so the words take them off twice.
+- **Regulation,** [26 CFR § 1.408A-3](https://www.law.cornell.edu/cfr/text/26/1.408A-3), A-7: the excess is a deemed Roth IRA contribution in a later year "to the extent that the Roth IRA owner does not actually make regular IRA contributions". That takes them off once.
+- **Choice: once,** as the regulation and the form do.
+- **Dollars:** last year's excess is $5,000, and this year the person puts $1,500 in a traditional IRA. Once: the room is $5,500 and the tax is $0. Twice: the room is $4,000, $1,000 of excess stays, and the tax is $60.
+
+### `408AC3-SURVIVING-SPOUSE`: the Roth IRA income limit of a surviving spouse
+
+- **Statute,** § 408A(c)(3)(B)(ii): the higher threshold is for "a taxpayer filing a joint return", the lower one for "any other taxpayer". A surviving spouse files no joint return.
+- **Form 5329, line 19:** $236,000 "if married filing jointly or qualifying surviving spouse".
+- **Choice: the higher threshold.** [Notice 2024-80](https://www.irs.gov/pub/irs-drop/n-24-80.pdf) sets the 2025 amount "for married taxpayers filing a joint return or for taxpayers filing as a qualifying widow(er)" at $236,000.
+- **Dollars:** a surviving spouse with $200,000 puts $7,000 in a Roth IRA. Tax $0; under the other reading all $7,000 is excess and the tax is $420.
+
+### The choices that follow the statute
+
+These are in the standard order. No published source was found for the form's side.
+
+- **`5329-PRIOR-EXCESS-CARRY`:** the statute carries last year's excess with no condition; the form carries it only when last year's tax was above $0. An earlier version of this ledger cited *Zimmerman v. Commissioner*, 71 T.C. 367, for this point. That opinion could not be opened, so it is not used.
+- **`4973F2A-ROTH-ENTIRE-BALANCE`:** the statute takes off what the Roth IRAs paid out. The form takes off all of last year's excess when the person withdrew everything, also after a loss. Example: excess $1,000, the last $800 withdrawn, then $7,000 contributed for the year. Statute: $200 stays, tax $12. Form: $0.
+- **`72T2H-TIN-OF-A-CHILD-WHO-DIED`:** the statute requires the child's TIN. The form accepts a statement when the child died before a TIN was obtained. [Notice 2020-68](https://www.irs.gov/pub/irs-drop/n-20-68.pdf), Q&A D-2, repeats the statute and gives no exception. On $5,000 the statute's result is $500 and the form's is $0.
+- **`4973D1-ARCHER-EMPLOYER-BAR`:** with an employer contribution to an Archer MSA, the person can deduct nothing, so all of the person's own contribution is excess. The Form 5329 line 39 text counts only the part over the limit.
+- **`4973D2-ARCHER-COMPENSATION-CAP`:** the room for last year's Archer MSA excess is the limit of § 220(b)(1). The form also applies the cap at the compensation, § 220(b)(4).
+- **`4974D-WAIVER-ON-THE-TAX-LINE`:** the tax is 25 percent of the shortfall that is not waived. The instructions, read word for word, put that shortfall itself on the tax line.
