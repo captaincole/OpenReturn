@@ -126,16 +126,28 @@ module CA_RTC_18031_InstallmentLikeKind {
     "Section 453(e)(2)(A) ends the rule after 2 years \"except in the case of marketable securities\". Line 3 asks for Part III only in the year of sale and the 2 years after it, for every property. Line 29a keeps the exception for securities."
   )
 
-  // An exchange of personal property that began in 2024 and ended in 2025.
-  datatype AcrossTheYearReading = YearTheExchangeBegins | YearTheExchangeEnds
+  // An exchange of personal property given up in 2024 and received in 2025.
+  datatype AcrossTheYearReading = YearOfTheGain | YearTheExchangeEnds
 
   const ACTIVE_ACROSS_2025_RULE: RuleChoice<AcrossTheYearReading> := RuleChoice(
     "CA18031_5-EXCHANGE-ACROSS-2025",
-    YearTheExchangeBegins,
+    YearOfTheGain,
     YearTheExchangeEnds,
-    CaSourceIds.CA_RTC_s18031_5__b,
+    CaSourceIds.CA_RTC_s18031_5__b + "; " + CaSourceIds.CA_RTC_s17010__text,
     CaSourceIds.CORPUS_ca_3840_inst_2025__what_s_new__b01,
-    "The income test is for \"the taxable year in which the exchange begins\", and paragraph (2) ends it \"for taxable years beginning on or after January 1, 2025\". An exchange that begins in 2024 belongs to taxable year 2024. The instructions allow it only when it was completed before January 1, 2025."
+    "Paragraph (2) ends the income test \"for taxable years beginning on or after January 1, 2025\", and § 17010 defines the taxable year as the year \"upon the basis of which the taxable income is computed\". The gain on property given up in 2024 belongs to the income of 2024, so the test still applies to it. The instructions allow the exchange only when it was completed before January 1, 2025."
+  )
+
+  // The same with the new property received in 2024, and the old property given up in 2025.
+  datatype ReceivedFirstReading = YearOfTheGivenUpProperty | YearTheExchangeBegins
+
+  const ACTIVE_RECEIVED_FIRST_RULE: RuleChoice<ReceivedFirstReading> := RuleChoice(
+    "CA18031_5-RECEIVED-FIRST",
+    YearOfTheGivenUpProperty,
+    YearTheExchangeBegins,
+    CaSourceIds.CA_RTC_s18031_5__b + "; " + CaSourceIds.CA_RTC_s17010__text + "; " + CaSourceIds.CORPUS_ca_3840_inst_2025__what_s_new__b01,
+    CaSourceIds.CA_RTC_s18031_5__b,
+    "The gain arises when the old property is given up, so it is income of taxable year 2025, for which paragraph (2) ends the income test. The instructions agree: the exchange was not completed before January 1, 2025. The other reading takes \"the taxable year in which the exchange begins\" from paragraph (1). Those words say whose income is measured, not for which taxable years the subdivision applies."
   )
 
   // OPEN, for a tax professional. Must a person who exchanged only personal property file form FTB 3840?
@@ -237,8 +249,10 @@ module CA_RTC_18031_InstallmentLikeKind {
         "Recapture left above line 24, in a year when a related buyer resells"),
       Conflict(ACTIVE_RESALE_WINDOW_RULE, "partial_conflict", "Until all payments are received", "The year of sale and 2 years after it",
         "Marketable securities sold to a related person, who resells more than 2 years after the year of sale"),
-      Conflict(ACTIVE_ACROSS_2025_RULE, "partial_conflict", "The year the exchange begins", "The year the exchange ends",
+      Conflict(ACTIVE_ACROSS_2025_RULE, "partial_conflict", "The year of the gain", "The year the exchange ends",
         "Personal property given up in 2024 and received in 2025"),
+      Conflict(ACTIVE_RECEIVED_FIRST_RULE, "choice", "The year the old property is given up", "The year the exchange begins",
+        "Personal property received in 2024 for property given up in 2025, with income below the limit"),
       Conflict(ACTIVE_PROPERTY_RULE, "partial_conflict", "Real property only", "Any property",
         "An exchange of personal property only, whose gain is still put off"),
       Conflict(ACTIVE_FINAL_FORM_RULE, "partial_conflict", "Not due once the gain is recognized", "One more form, the Final form",
@@ -312,7 +326,9 @@ module CA_RTC_18031_InstallmentLikeKind {
   )
 
   // What was exchanged. The engine's fact is for real property. For personal property, § 18031.5 looks at the
-  // day it was received, and at the filing status and AGI of the year in which the exchange began.
+  // day it was received, and at the filing status and AGI of the year in which the exchange began. Property that
+  // an exchange accommodation titleholder held is received when the titleholder transfers it to the taxpayer
+  // (Rev. Proc. 2000-37, section 3.01).
   datatype ExchangedProperty =
     | RealProperty
     | PersonalProperty(dateReceived: Date, filingStatus: FilingStatus, adjustedGrossIncome: Dollars)
@@ -749,14 +765,18 @@ module CA_RTC_18031_InstallmentLikeKind {
     After(e.dateGivenUp, lastDay) && After(e.property.dateReceived, lastDay)
   }
 
-  // § 18031.5(b)(2): the income test ends for taxable years from 2025. Then the section applies to everyone.
-  // An exchange begins with the first transfer, also when the new property came first.
+  // § 18031.5(b)(2): the income test ends "for taxable years beginning on or after January 1, 2025". Then the
+  // section applies to everyone. The taxable year is the one whose income the gain is in (§ 17010).
   predicate Clause_18031_5_b_2_NoIncomeTest(e: Exchange)
     requires e.property.PersonalProperty?
   {
-    var year := match ACTIVE_ACROSS_2025_RULE.chosen
-      case YearTheExchangeBegins => Min(e.dateGivenUp.year, e.property.dateReceived.year)
-      case YearTheExchangeEnds => Max(e.dateGivenUp.year, e.property.dateReceived.year);
+    var givenUp := e.dateGivenUp.year;
+    var received := e.property.dateReceived.year;
+    var year :=
+      if received >= givenUp then
+        (match ACTIVE_ACROSS_2025_RULE.chosen case YearOfTheGain => givenUp case YearTheExchangeEnds => received)
+      else
+        (match ACTIVE_RECEIVED_FIRST_RULE.chosen case YearOfTheGivenUpProperty => givenUp case YearTheExchangeBegins => received);
     year >= NO_AGI_TEST_FROM_b2.value
   }
 
@@ -1218,7 +1238,7 @@ module CA_RTC_18031_InstallmentLikeKind {
     [
       ClauseCitation("Clause_18031_5_b_1_AgiLimit", [CaSourceIds.CA_RTC_s18031_5__b]),
       ClauseCitation("Clause_18031_5_c_AfterTheDate", [CaSourceIds.CA_RTC_s18031_5__c]),
-      ClauseCitation("Clause_18031_5_b_2_NoIncomeTest", [CaSourceIds.CA_RTC_s18031_5__b]),
+      ClauseCitation("Clause_18031_5_b_2_NoIncomeTest", [CaSourceIds.CA_RTC_s18031_5__b, CaSourceIds.CA_RTC_s17010__text]),
       ClauseCitation("Clause_18031_5_a_RealPropertyOnly", [CaSourceIds.CA_RTC_s18031_5__a]),
       ClauseCitation("Clause_18031_Section1031Applies", [CaSourceIds.CA_RTC_s18031__text, CaSourceIds.CA_RTC_s18031_5__a]),
       ClauseCitation("Clause_18031_AmountRealized", [CaSourceIds.CA_RTC_s18031__text]),

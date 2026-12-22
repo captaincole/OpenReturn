@@ -277,9 +277,19 @@ Module `CA_RTC_18031_InstallmentLikeKind`. R&TC § 17551(a) adopts IRC § 453, a
 
 ### CA18031_5-EXCHANGE-ACROSS-2025
 
-- **Followed:** § 18031.5(b)(1), "the taxable year in which the exchange begins", with (b)(2), which ends the income test "for taxable years beginning on or after January 1, 2025". An exchange of personal property that begins in December 2024 is tested, and its gain can be put off. It begins with the first transfer, also when the new property came first.
+- The old property is given up in 2024 and the new property is received in 2025.
+- **Followed:** § 18031.5(b)(2) ends the income test "for taxable years beginning on or after January 1, 2025". § 17010 defines the taxable year as the year "upon the basis of which the taxable income is computed". The gain on property given up in December 2024 belongs to 2024, so the test of (b)(1) still applies, and the gain can be put off.
 - **Not followed:** the 2025 instructions for form FTB 3840 and the Board's [page on exchanges](https://www.ftb.ca.gov/file/personal/reporting-like-kind-exchanges.html): "completed before January 1, 2025".
 - **Searched for an explanation:** the Board's [analysis of SB 711](https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/SB711-FINAL.pdf), provision 2. It says that the bill adds "a sunset date" and repeats "the taxable year in which the exchange begins". It does not discuss an exchange across the year.
+
+### CA18031_5-RECEIVED-FIRST
+
+- The new property is received in 2024 and the old property is given up in 2025.
+- **Followed:** the same two sections. The gain is income of 2025, and for that year there is no income test, so the gain on personal property is taxed. The instructions give the same answer: the exchange was not completed before January 1, 2025.
+- **Not followed:** the year in which the exchange begins, 2024. Those words are in (b)(1), and they say whose income is measured.
+- **It is rare.** In a reverse exchange under [Rev. Proc. 2000-37](https://www.irs.gov/pub/irs-drop/rp-00-37.pdf) a titleholder holds the new property and is treated as its owner. The taxpayer receives it from the titleholder, usually in the year the old property is given up, and then both readings agree.
+- **Searched:** the web, Rev. Proc. 2000-37 and the instructions. No source on § 18031.5 names a reverse exchange.
+- **Dollars:** a single person with income of $100,000 and a gain of $80,000 on equipment. Followed: $80,000 is taxed in 2025. Not followed: nothing is.
 
 ### CA18032-PERSONAL-PROPERTY (open for a tax professional)
 

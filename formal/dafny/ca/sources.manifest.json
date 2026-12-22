@@ -3,6 +3,7 @@
   "lawDb": "ca.db",
   "lawDocId": "ca-rtc-2025",
   "statuteSections": [
+    "s17010",
     "s17024.5",
     "s17039",
     "s17039.4",
