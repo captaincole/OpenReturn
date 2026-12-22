@@ -379,22 +379,19 @@ Line 6 of an earlier Line 15c Worksheet is basis that a repayment put back. The 
 
 **What the engine decided:** decision `8606-1` in `engine/src/federal/8606/DECISIONS.md` (2026-11-29) follows the line 14 text, "the rule written for the amount". That decision was made without the statute: its row says "Not in the library: the federal law file is not installed." With $10,000 on line 2, a $1,000 carryover, $20,000 paid out and $80,000 left, the engine makes $2,000 nontaxable this year and the module $2,200. The drafts of the 2026 instructions keep both texts, so no later IRS text settles it.
 
-### `72T2H-REPAYMENT-ORDER`: a repayment to an IRA takes its share of the income (OPEN)
+### `72T2H-REPAYMENT-ORDER`: a repayment takes its share of the income (OPEN)
 
 **OPEN: for a tax professional.** The module follows the statute. The engine follows a published IRS worksheet.
 
-A birth or adoption, emergency, domestic abuse or terminal illness distribution can be repaid. § 72(t)(2)(H)(v)(IV) then treats it, "to the extent of the amount of the contribution", as a rollover under § 408(d)(3). Where the money goes decides the rest:
+A birth or adoption, emergency, domestic abuse or terminal illness distribution can be repaid. § 72(t)(2)(H)(v)(IV) then treats it, "to the extent of the amount of the contribution", as a rollover under § 408(d)(3). Income and basis go back together, in their shares. The basis was never used, so line 14 of this year keeps it.
 
-- **To an IRA:** income and basis go back together, in their shares. The basis was never used, so line 14 of this year keeps it.
-- **To an employer plan:** § 408(d)(3)(H) treats that part "as from income on the contract". The income goes first, up to the income in the distribution.
+Line 3e of the Line 15c Worksheet takes every repayment off the income first, and line 6 carries the basis in it to the next form. Example 1 of the instructions: $12,500 paid out, $10,000 of it income, $3,000 of a $5,000 birth distribution repaid. Line 15c is $7,000 by the worksheet and $7,600 by the statute. By the statute $600 of basis stays on line 14.
 
-Line 3e of the Line 15c Worksheet takes every repayment off the income first, and line 6 carries the basis in it to the next form. Example 1 of the instructions: $12,500 paid out, $10,000 of it income, $3,000 of a $5,000 birth distribution repaid. Line 15c is $7,000 by the worksheet, $7,000 by the statute with a 401(k), and $7,600 by the statute with an IRA. In the last case $600 of basis stays on line 14.
+**An IRA distribution is repaid to an IRA only. This is not open.** § 72(t)(2)(H)(v)(II) limits what a person repays to a plan "which is not an individual retirement plan" to the distributions "made from such plan". (I)(vi), (K)(v) and (L)(iv) take over the rule. [Notice 2020-68](https://www.irs.gov/pub/irs-drop/n-20-68.pdf), part D, says the same: "not to exceed the aggregate amount of all qualified birth and adoption distributions made to the individual from the plan". So the module has no repayment of IRA money to an employer plan. In a common rollover to a plan § 408(d)(3)(A)(ii) also stops at the part "includible in gross income", so basis never goes there. An earlier version let a repayment to a plan put basis back on line 14: with $10,000 paid out, $8,000 of it income, and $10,000 "repaid" to a 401(k), it gave line 15c $0 and $2,000 of basis back. Now line 15c is $8,000 and no basis comes back. The engine does not ask where a repayment went.
 
 - For the share: [Notice 87-16](https://webarchive.library.unt.edu/eot2008/20090508061638/http://www.irs.gov/pub/irs-tege/notice87_16.pdf), question D3. May a person keep the basis and roll over only the taxable portion? No: "the amount withdrawn less the amount rolled over is the amount actually distributed. This amount would be used in the pro rata calculation".
 - For the share: [Pub. 590-B](https://www.irs.gov/publications/p590b), Early Distribution Repayments: "If you are repaying less than the full distribution, you must figure the part of the distribution that was taxable when distributed. This will be the amount you lower your income". Its ratio is another one: basis over the value at the end of the year, without the distributions.
 - Against it: [Notice 2020-50](https://www.irs.gov/pub/irs-drop/n-20-50.pdf) and [Notice 2005-92](https://www.irs.gov/pub/irs-drop/n-05-92.pdf), section 4.D of each. A recontribution of a coronavirus or a Katrina distribution reduces the amount in gross income by "the amount of the recontribution". No example in them has basis.
-
-The engine's facts do not say where a repayment went. The sweep takes an IRA, because the engine takes the repayment off the year-end value of the IRAs.
 
 ### `408D9E-HSA-BASIS`: a transfer to a health savings account can use basis
 
