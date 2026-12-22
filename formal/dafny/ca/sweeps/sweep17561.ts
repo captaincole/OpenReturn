@@ -9,7 +9,7 @@
  *   - The scenario's facts and decisions: filingStatus, livedApartAllYear, federalProfessional; in each
  *     activity the kind, the customer use, participation, the self-rental rule and the sale; its rents,
  *     royalties, stated expenses, older depreciation and the California carried loss; in each credit the
- *     stated kind, amounts, activity and election.
+ *     stated kind, amounts, activity and election; tribalMilitary (form FTB 3504 line 4).
  *   - Engine lines that belong to another section with a module:
  *       depreciation that Form 4562 and form FTB 3885A figure (IRC_179_168, CA_RTC_17250_Depreciation)
  *       the expenses of a rental with personal use, Schedule E line 20 (IRC_280A_HomeOfficeRental)
@@ -23,7 +23,8 @@
  *         and gitara any amount passes.
  *       excludedBondInterest (Form 8815 line 14) and excludedAdoptionBenefits (Form 8839 line 30).
  *       the low-income housing credits that form FTB 3521 figures (R&TC § 17058 has no module).
- *   - Constants: section250Deduction is 0, and no scenario here is a publicly traded partnership.
+ *   - Constants: section250Deduction is 0, and no scenario here is a publicly traded partnership. The military
+ *     pay of a person domiciled elsewhere is 0: the engine asks for it with Form 540NR only.
  *   - homeUnder280A is the engine's own test of the days (rentals/dwellingUse.ts).
  *
  * The snapshot is every amount of the two forms that the module takes: form FTB 3801 lines 1a to 3, 6 and 8 to
@@ -76,6 +77,7 @@ import {
   type Scenario,
   type Violation,
 } from "./californiaReturns.js";
+import { tribalIncome } from "./scheduleCaFacts.js";
 
 const { allocateLosses } =
   allocationMod as typeof import("../../../../engine/src/federal/8582/allocation.js");
@@ -156,6 +158,8 @@ interface PassiveFacts {
   activities: Activity[];
   credits: Credit[];
   agi: number;
+  military: number;
+  tribalMilitary: number;
   federalAllowance: number;
   socialSecurity: number;
   bondInterest: number;
@@ -294,6 +298,8 @@ const factsToDafny = (facts: PassiveFacts) =>
     seq(facts.activities.map(activityToDafny)),
     seq(facts.credits.map(creditToDafny)),
     facts.agi,
+    facts.military,
+    facts.tribalMilitary,
     facts.federalAllowance,
     facts.socialSecurity,
     facts.bondInterest,
@@ -644,6 +650,8 @@ function factsOf(scenario: Scenario, result: Evaluated): PassiveFacts {
     activities: activitiesOf(scenario, result),
     credits: creditsOf(scenario, result),
     agi: num(form1040, "form-1040.line.11b"),
+    military: 0,
+    tribalMilitary: tribalIncome(scenario, ["military"]),
     federalAllowance: hasPassiveLoss
       ? num(linesOf(result, "form-8582"), "form-8582.0.line.9_special_allowance")
       : 0,
@@ -1186,6 +1194,8 @@ const NO_FACTS: PassiveFacts = {
   activities: [],
   credits: [],
   agi: 0,
+  military: 0,
+  tribalMilitary: 0,
   federalAllowance: 0,
   socialSecurity: 0,
   bondInterest: 0,
@@ -1293,6 +1303,9 @@ const PROFESSIONAL = {
   agi: 5_000,
   federalAllowance: 25_000,
 };
+
+/* A rental loss of $30,000. With nothing allowed the federal amount is $130,000. */
+const RENTAL_LOSS_AT_130_000 = { activities: [rental(amounts(0, 30_000))], agi: 130_000 };
 
 const EXAMPLES: Example[] = [
   {
@@ -1586,6 +1599,31 @@ const EXAMPLES: Example[] = [
     form: { line1: [0, 31_000, 0], partII: [120_000, 15_000, 15_000] },
     rows: [[15_000, 16_000]],
   },
+  {
+    what: "§ 17140.5(d)(2): a tribal member with $30,000 of military pay in income of $130,000. The limit does not fall",
+    facts: { ...RENTAL_LOSS_AT_130_000, tribalMilitary: 30_000 },
+    form: { line1: [0, 30_000, 0], partII: [100_000, 25_000, 25_000] },
+    rows: [[25_000, 5_000]],
+  },
+  {
+    what: "the same with $30,000 of community pay of a spouse domiciled in another state",
+    facts: {
+      ...RENTAL_LOSS_AT_130_000,
+      status: "married_filing_separately",
+      livedApart: true,
+      agi: 80_000,
+      military: 30_000,
+    },
+    form: { line1: [0, 30_000, 0], partII: [50_000, 12_500, 12_500] },
+    rows: [[12_500, 17_500]],
+  },
+  {
+    what: "the tribal member with the military pay left in the income of the limit",
+    facts: { ...RENTAL_LOSS_AT_130_000, tribalMilitary: 30_000 },
+    form: { line1: [0, 30_000, 0], partII: [130_000, 10_000, 10_000] },
+    rows: [[10_000, 20_000]],
+    rejects: "469(i)(3)(E)/3801 L6",
+  },
 ];
 
 function workedExamples(tracker: SweepTracker): void {
@@ -1667,6 +1705,87 @@ function creditExamples(tracker: SweepTracker): void {
       what,
     );
     console.log(`  - ${what}`);
+  }
+}
+
+/*
+ * Line 6 of form FTB 3801-CR after the sale of an activity that is not passive this year, next to $60,000 of
+ * passive income. "Reduce net passive income ... to the extent of the loss": of the carried loss only.
+ */
+const FORMER = { ...BUSINESS, material: true, items: [amounts(0, 10_000, 40_000)] };
+const NOT_PASSIVE_THIS_YEAR: Array<
+  [what: string, sold: Activity, carriedOn: number, passiveIncome: number, wrong: number]
+> = [
+  [
+    "a former passive activity with a loss of $10,000 and $40,000 carried, sold in full",
+    { ...FORMER, disposition: "SoldInFull" },
+    0,
+    20_000,
+    10_000,
+  ],
+  [
+    "the same with $15,000 of income and $5,000 of expenses: $30,000 of the carried loss is left",
+    { ...FORMER, disposition: "SoldInFull", items: [amounts(15_000, 5_000, 40_000)] },
+    0,
+    30_000,
+    20_000,
+  ],
+  [
+    "the former passive activity sold on installments, 20% of the gain this year",
+    { ...FORMER, disposition: { gainThisYear: 2_000, gainLeft: 10_000 } },
+    32_000,
+    20_000,
+    18_000,
+  ],
+  [
+    "a home of § 280A(c)(5) with $5,000 of income and $3,000 carried, sold in full",
+    { ...RENTAL, home: true, disposition: "SoldInFull", items: [amounts(5_000, 0, 3_000)] },
+    0,
+    57_000,
+    60_000,
+  ],
+];
+
+function soldWhenNotPassive(tracker: SweepTracker): void {
+  const taxOn = (income: number) => caTaxOnTaxableIncome(income, "single") ?? 0;
+  const none: CreditLine = [0, 0, 0];
+  const credit = { ...RESEARCH, current: 9_000 };
+  for (const [what, sold, carriedOn, passiveIncome, wrong] of NOT_PASSIVE_THIS_YEAR) {
+    const facts = withFacts({
+      activities: [sold, business(amounts(60_000, 0))],
+      credits: [credit],
+      taxableIncome: ABOVE_THE_TABLE,
+    });
+    const line6Of = (net: number) => taxOn(ABOVE_THE_TABLE) - taxOn(ABOVE_THE_TABLE - net);
+    const found = (net: number) => {
+      const line6 = line6Of(net);
+      const credits: CreditLines = {
+        lines: [none, none, none, [9_000, 0, 9_000]],
+        line5: 9_000,
+        line6,
+        line7: 9_000 - line6,
+        line17: line6,
+      };
+      const form = carriedOn > 0 ? { line2: [60_000, 0, carriedOn] as Row } : undefined;
+      const rows: Example["rows"] = [
+        [0, 0],
+        [0, 0],
+      ];
+      return check(facts, {
+        ...snapshotFrom({ form, rows }),
+        credits,
+        unallowedCredits: [9_000 - line6],
+      });
+    };
+    const text = `${what}: net passive income ${passiveIncome}, line 6 ${line6Of(passiveIncome)}`;
+    const right = found(passiveIncome);
+    if (right.length === 0) tracker.recordPass();
+    else tracker.recordFail(`${text}: ${texts(right)}`);
+    tracker.recordNeg(
+      found(wrong).some(({ clause }) => clause === "469(d)(2)/3801-CR L6"),
+      `${text}, not ${line6Of(wrong)}`,
+    );
+    console.log(`  - ${text}, not ${line6Of(wrong)}`);
   }
 }
 
@@ -2170,8 +2289,34 @@ interface KnownDifference extends Edit {
   amounts: Array<[clause: string, law: number, engine: number]>;
 }
 
+/* Form FTB 3504: an enrolled member who lives on the reservation, with pay that is in the wages of kiruna. */
+const TRIBAL_SERVICEMEMBER = {
+  tribeName: "Example Rancheria",
+  enrollmentNumber: "0001",
+  federallyRecognizedCaliforniaTribe: true,
+  residesInOwnTribesIndianCountry: true,
+  residences: [{ reservation: "Example Rancheria", from: "2025-01-01", to: "2025-12-31" }],
+  designee: { name: "Example Designee", title: "Chair" },
+  exemptIncome: [{ source: "U.S. Navy", type: "military", amount: 20_000 }],
+  propertiesOutsideIndianCountry: [],
+};
+
 const ADJUSTMENT_CLAUSE = "17551(a)/Sch CA line 5 column";
 const KNOWN_DIFFERENCES: KnownDifference[] = [
+  {
+    side: "engine error",
+    what: "a tribal member with $20,000 of military pay from a reservation in income of $118,000, a rental loss of $20,000 and credits",
+    base: "kiruna",
+    change: { [ALMADEN]: NO_RENT },
+    add: { "ca_tribal_member.taxpayer": TRIBAL_SERVICEMEMBER },
+    why: "§ 17140.5(d)(2) with CA17140_5-TRIBAL-MILITARY-PAY: FTB Pub. 1001 takes the pay off federal adjusted gross income before each percentage of it. The engine does so for the medical deduction only (schedule-ca/tribalExemption.ts), and says nothing on form FTB 3801. The whole loss is allowed; the engine disallows $4,000 of it, and $767 of the credits",
+    amounts: [
+      ["469(i)(3)(E)/3801 L6", 98_000, 118_000],
+      ["469(i)(1)/3801 L9", 20_000, 16_000],
+      ["469(a)(1)/unallowed", 0, 4_000],
+      ["469(a)(1)/3801-CR L17", 6_267, 5_500],
+    ],
+  },
   {
     side: "engine error",
     what: "a professional's rental with $3,000 on Schedule E and a loss of $20,000 on the sale of its furniture",
@@ -2419,6 +2564,9 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]): void {
       clause,
     );
   facts("federal AGI + 1,000", { agi: noal.facts.agi + 1_000 }, "469(i)(3)(E)/3801 L6");
+  facts("military pay of another state", { military: 1_000 }, "469(i)(3)(E)/3801 L6");
+  facts("tribal military pay", { tribalMilitary: 1_000 }, "469(i)(3)(E)/3801 L6");
+  facts("a negative amount of military pay", { military: -1 }, "facts");
   facts("an IRA deduction", { retirement: 1_000 }, "469(i)(3)(E)/3801 L6");
   facts("the federal allowance", { federalAllowance: 0 }, "469(i)(3)(E)/3801 L6");
   facts("a separate return", { status: "married_filing_separately" }, "469(i)(5)(B)/3801 Part II");
@@ -2642,6 +2790,7 @@ async function main(): Promise<void> {
   reportRules(checked);
   workedExamples(tracker);
   creditExamples(tracker);
+  soldWhenNotPassive(tracker);
   limitUsedOnce(tracker);
   madeUpLosses(tracker);
   madeUpCredits(tracker);

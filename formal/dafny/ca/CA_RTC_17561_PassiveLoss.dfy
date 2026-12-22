@@ -31,11 +31,13 @@
 include "../shared/TaxCore.dfy"
 include "CaSourceIds.dfy"
 include "CA_RTC_17041_TaxBrackets.dfy"
+include "CA_RTC_17072_ScheduleCA_Conformity.dfy"
 
 module CA_RTC_17561_PassiveLoss {
   import opened TaxCore
   import CaSourceIds
   import TaxBrackets = CA_RTC_17041_TaxBrackets
+  import ScheduleCA = CA_RTC_17072_ScheduleCA_Conformity
 
   // ---------------------------------------------------------------------------
   // Numbers, each as its own block prints it (checked by checkNumbers.mjs)
@@ -329,6 +331,10 @@ module CA_RTC_17561_PassiveLoss {
     // activities and the adjustments below must then come from that return. The engine figures none of it:
     // every amount of forms FTB 3801 and FTB 3801-CR is a gap on such a filing.
     federalAgi: Dollars,
+    // In federal adjusted gross income: the pay of a servicemember not domiciled in California. Form 540 can hold
+    // it: a resident spouse who files separately has half of it as community income (FTB Pub. 1032).
+    militaryPayOutsideCalifornia: Dollars,
+    tribalMilitaryPay: Dollars,         // Also in it: of a tribal member domiciled on a reservation (§ 17140.5(c)(4))
     federalAllowance: Dollars,          // Form 8582 line 9 (IRC_469_PassiveLoss)
     taxableSocialSecurity: Dollars,     // IRC § 86 (IRC_086_SocialSecurity)
     excludedBondInterest: Dollars,      // IRC § 135, Form 8815. No module figures it
@@ -409,7 +415,7 @@ module CA_RTC_17561_PassiveLoss {
   predicate ValidFacts(f: Facts) {
     && (forall i :: 0 <= i < |f.activities| ==> ValidActivity(f.activities[i]))
     && (forall i :: 0 <= i < |f.credits| ==> ValidCredit(f.credits[i]))
-    && f.taxableIncome >= 0
+    && f.taxableIncome >= 0 && f.militaryPayOutsideCalifornia >= 0 && f.tribalMilitaryPay >= 0
   }
 
   // ---------------------------------------------------------------------------
@@ -476,11 +482,27 @@ module CA_RTC_17561_PassiveLoss {
     case SoldOnInstallments(now, left) => Clause_469_g_3_InstallmentPart(loss, now, left)
   }
 
-  // § 17561(c)(1): "Any loss from that activity ... plus any loss realized on that disposition".
+  /*
+   * IRC § 469(f)(1)(A), for an activity that is not passive this year: a carried loss "shall be offset against
+   * the income from such activity". The income of a home of § 280A(c)(5) is not taken into account, so it
+   * offsets nothing (§ 469(j)(10)).
+   */
+  function Clause_469_f_1_A_OffsetByItsIncome(a: Activity): Dollars {
+    if a.homeUnder280A && ACTIVE_HOME_INCOME_RULE.chosen == NotTakenIntoAccount then 0
+    else Min(Pos(NetOfThisYear(a)), Clause_469_b_CarriedLoss(a))
+  }
+
+  /*
+   * § 17561(c)(1): "Any loss from that activity ... plus any loss realized on that disposition".
+   * An activity that is not passive this year, a "former passive activity" or a home, has one passive loss: the
+   * carried loss that is left (§ 469(f)(1)(C)). Its loss of this year, also from the sale, was never limited (26
+   * CFR § 1.469-2T(d)(1)(i) and (d)(5)(i)(B)), and a home's is not taken into account.
+   */
   function Clause_17561_c_1_LossOfTheActivity(a: Activity): Dollars {
-    match ACTIVE_SALE_GAIN_RULE.chosen
-    case PartOfTheActivitysLoss => Pos(-Net(a))
-    case IncomeForAllActivities => LossesOnForms(a) + Clause_469_b_CarriedLoss(a)
+    if !Clause_17561_a_IsPassive(a) then Clause_469_b_CarriedLoss(a) - Clause_469_f_1_A_OffsetByItsIncome(a)
+    else match ACTIVE_SALE_GAIN_RULE.chosen
+      case PartOfTheActivitysLoss => Pos(-Net(a))
+      case IncomeForAllActivities => LossesOnForms(a) + Clause_469_b_CarriedLoss(a)
   }
 
   /*
@@ -515,9 +537,8 @@ module CA_RTC_17561_PassiveLoss {
   /*
    * What the activity adds to the income and the losses of IRC § 469(d)(1): its columns (a) to (c) of Part IV
    * or V.
-   *   - Not passive this year: a carried loss, "offset against the income from such activity" (§ 469(f)(1)).
-   *     § 17561(c) covers a "former passive activity" too, so a sale releases what is left. The income of a
-   *     home of § 280A(c)(5) is not taken into account, so it offsets nothing (§ 469(j)(10)).
+   *   - Not passive this year: a carried loss, and the income of the activity that it offsets (§ 469(f)(1)).
+   *     § 17561(c) covers a "former passive activity" too, so a sale releases what is left.
    *   - Sold: the part of the loss that § 17561(c) does not release. An installment sale releases the same
    *     part of this year's loss and of the carried loss.
    *   - Net income that the regulations treat as nonpassive: none of it.
@@ -529,10 +550,8 @@ module CA_RTC_17561_PassiveLoss {
     var carried := Clause_469_b_CarriedLoss(a);
     var released := Clause_17561_c_ReleasedLoss(a);
     if !Clause_17561_a_IsPassive(a) then
-      var isOut := a.homeUnder280A && ACTIVE_HOME_INCOME_RULE.chosen == NotTakenIntoAccount;
-      var covered := if isOut then 0 else Min(Pos(NetOfThisYear(a)), carried);
-      if carried == 0 || a.disposition.SoldInFull? then NOTHING
-      else Row(covered, 0, carried - ReleasedPart(a, carried - covered))
+      if a.disposition.SoldInFull? then NOTHING
+      else Row(Clause_469_f_1_A_OffsetByItsIncome(a), 0, carried - released)
     else if released > 0 then
       var ofThisYear := ReleasedPart(a, Pos(-NetOfThisYear(a)));
       if a.disposition.SoldInFull? then Row(Pos(Net(a) + released), 0, 0)
@@ -708,12 +727,22 @@ module CA_RTC_17561_PassiveLoss {
       Pos(-SumSeq(seq(|f.activities|, i requires 0 <= i < |f.activities| => PassiveInFederalAgi(f.activities[i]))))
   }
 
+  // § 17140.5(d)(2): that amount "reduced by the amount of the compensation for military service ... of a
+  // servicemember not domiciled in this state". FTB Pub. 1001 does the same for a tribal member, by the choice
+  // that Schedule CA makes (CA17140_5-TRIBAL-MILITARY-PAY).
+  function Clause_17140_5_d_2_MilitaryPay(f: Facts): Dollars {
+    f.militaryPayOutsideCalifornia
+    + (match ScheduleCA.ACTIVE_TRIBAL_AGI_RULE.chosen
+       case LeftOutOfTheAgi => f.tribalMilitaryPay
+       case InTheAgi => 0)
+  }
+
   /*
    * § 17024.5(h)(2)(A): the adjusted gross income of a limit is "the amount required to be shown ... on the
    * federal tax return". IRC § 469(i)(3)(E) determines it "without regard to" each amount it lists.
    */
   function Clause_469_i_3_E_ModifiedAgi(f: Facts): Dollars {
-    f.federalAgi
+    f.federalAgi - Clause_17140_5_d_2_MilitaryPay(f)
     - f.taxableSocialSecurity
     + f.excludedBondInterest + f.excludedAdoptionBenefits
     + f.retirementDeduction + f.studentLoanInterest + f.section250Deduction
@@ -849,8 +878,7 @@ module CA_RTC_17561_PassiveLoss {
   {
     Pos(Combined(f) - SumSeq(seq(|f.activities|, i requires 0 <= i < |f.activities| =>
       var a := f.activities[i];
-      if Clause_17561_f_AppliedSeparately(a, TAX_YEAR) || (!Clause_17561_a_IsPassive(a) && Clause_469_b_CarriedLoss(a) == 0) then 0
-      else Clause_17561_c_ReleasedLoss(a))))
+      if Clause_17561_f_AppliedSeparately(a, TAX_YEAR) then 0 else Clause_17561_c_ReleasedLoss(a))))
   }
 
   // The tax of Form 540 line 31 less the tax without `amount` of the taxable income.
@@ -1285,6 +1313,7 @@ module CA_RTC_17561_PassiveLoss {
     requires f.activities[0].materiallyParticipated && !f.activities[1].materiallyParticipated
     requires f.activities[0].items[0].federalOfThisYear == -loss
     requires f.federalAllowance == allowance && f.federalAgi == other - loss - income - allowance + income
+    requires f.militaryPayOutsideCalifornia == 0 && f.tribalMilitaryPay == 0
     requires f.taxableSocialSecurity == 0 && f.excludedBondInterest == 0 && f.excludedAdoptionBenefits == 0
     requires f.retirementDeduction == 0 && f.studentLoanInterest == 0 && f.section250Deduction == 0
     ensures Clause_469_i_3_E_ModifiedAgi(f) == other
@@ -1334,6 +1363,16 @@ module CA_RTC_17561_PassiveLoss {
     ensures var released := Pos(loss - Pos(netOfOthers));
       Pos(-(netOfOthers - (loss - released))) == Pos(-netOfOthers)
   {}
+
+  // IRC § 469(f)(1)(C) and § 17561(c): an activity that is not passive this year keeps or releases its carried
+  // loss, and no more. What the sale releases is the same whatever the activity loses this year.
+  lemma ANonpassiveLossIsNotReleased(a: Activity)
+    requires ValidActivity(a) && !Clause_17561_a_IsPassive(a) && NetOfThisYear(a) <= 0 && a.disposition.SoldInFull?
+    ensures Clause_17561_c_ReleasedLoss(a) == Clause_469_b_CarriedLoss(a)
+  {
+    var carried := seq(|a.items|, i requires 0 <= i < |a.items| => a.items[i].carriedLoss);
+    SumSeqNonNeg(carried);
+  }
 
   // § 17561(d): with only housing credits on the return, all of them are allowed, whatever the income is and
   // whatever the loss used. Spouses who file separately and lived together are the exception.
@@ -1388,6 +1427,8 @@ module CA_RTC_17561_PassiveLoss {
       ClauseCitation("Clause_17561_f_AppliedSeparately", [CaSourceIds.CA_RTC_s17561__f, CaSourceIds.CORPUS_ca_3801_inst_2025__passive_activity_loss_rules_for_partners_in_ptps__b01]),
       ClauseCitation("Clause_17561_f_PartnershipUnallowed", [CaSourceIds.CA_RTC_s17561__f, CaSourceIds.CORPUS_ca_3801_inst_2025__passive_activity_loss_rules_for_partners_in_ptps__b01]),
       ClauseCitation("Clause_469_d_1_Row", [CaSourceIds.CORPUS_ca_3801_face_2025__face_part_iv__b01, CaSourceIds.CORPUS_ca_3801_face_2025__face_part_v__b01, CaSourceIds.CORPUS_irs_8582_inst_2025__former_passive_activities__b02]),
+      ClauseCitation("Clause_469_f_1_A_OffsetByItsIncome", [CaSourceIds.CORPUS_irs_8582_inst_2025__former_passive_activities__b01, CaSourceIds.CORPUS_irs_8582_inst_2025__former_passive_activities__b02]),
+      ClauseCitation("Clause_17140_5_d_2_MilitaryPay", [CaSourceIds.CA_RTC_s17140_5__d, CaSourceIds.CORPUS_ca_3801_inst_2025__part_ii__b01, CaSourceIds.CORPUS_ca_3801cr_inst_2025__line_10__b01, CaSourceIds.CORPUS_ftb_pub_1001_2025__item_differences_between_federal__b02]),
       ClauseCitation("Clause_469_i_2_DollarLimit", [CaSourceIds.CORPUS_ca_3801_face_2025__face_part_ii__b01, CaSourceIds.CORPUS_ca_3801cr_face_2025__face_part_ii__b01]),
       ClauseCitation("Clause_469_i_3_E_ModifiedAgi", [CaSourceIds.CORPUS_ca_3801_inst_2025__part_ii__b02, CaSourceIds.CORPUS_ca_3801cr_inst_2025__line_10__b01, CaSourceIds.CORPUS_irs_8582_inst_2025__line_6__b01]),
       ClauseCitation("Clause_469_i_3_E_LossesThatGoBack", [CaSourceIds.CORPUS_ca_3801_inst_2025__part_ii__b02, CaSourceIds.CORPUS_irs_8582_inst_2025__line_6__b01]),

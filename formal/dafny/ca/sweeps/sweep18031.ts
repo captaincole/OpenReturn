@@ -959,13 +959,19 @@ const INCOME_TEST: Array<[string, string, Partial<PersonalProperty>, boolean]> =
     "single, AGI $100,000, received in December 2024 and given up in January 2025",
     "2025-01-20",
     { filingStatus: "Single", adjustedGrossIncome: 100_000, dateReceived: "2024-12-20" },
-    true,
+    false,
   ],
   [
     "single, AGI $300,000, received in December 2024 and given up in January 2025",
     "2025-01-20",
     { filingStatus: "Single", adjustedGrossIncome: 300_000, dateReceived: "2024-12-20" },
     false,
+  ],
+  [
+    "single, AGI $100,000, received in December 2023 and given up in January 2024",
+    "2024-01-20",
+    { filingStatus: "Single", adjustedGrossIncome: 100_000, dateReceived: "2023-12-20" },
+    true,
   ],
   [
     "single, AGI $100,000, given up in 2025",

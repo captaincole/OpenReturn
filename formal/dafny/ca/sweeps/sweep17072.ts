@@ -9,10 +9,11 @@
  *   - The scenario's facts: tribal earnings, military pay, the contractor's amounts, employer payments to
  *     a health savings account, its earnings, moves, U.S. interest, alimony, canceled home loans, cannabis
  *     expenses, the stated differences, loss carryovers, home loans, gifts and their credits, lines 19 to
- *     21 and 27, the standard deduction's answers, and a partner's stated amounts.
+ *     21 and 27, the standard deduction's answers, a partner's stated amounts, and the California amounts of
+ *     Schedules K-1.
  *   - Federal lines (column A): Form 1040, Schedules 1, A, B and E, and Forms 8889 and 4797.
- *   - Lines of other California forms, with a module: FTB 3461 and 3526, which sweepCore.ts checks, and
- *     FTB 3885A and 3801, Schedule D (540) and Schedule CA line 29, which no sweep checks yet.
+ *   - Lines of other California forms: FTB 3801, whose limit sweep17561.ts checks, and FTB 3461, 3526 and
+ *     3885A, Schedule D (540) and Schedule CA line 29, which nothing in this folder checks.
  *   - Lines with no module, so nothing checks them: Schedule D-1 and Schedule G-1, FTB 3805Z, 3807 and
  *     3809 (line 9b3), the federal credits that reduce a deduction (Forms 5884, 6765, 8820, 8826 and
  *     8941) and the California ones (FTB 3523, 3547, 3548, 3814, 3820 and 3831).
@@ -182,6 +183,7 @@ const incomeFacts = (facts: ScheduleFacts): unknown[] => [
 const otherFacts = (facts: ScheduleFacts): unknown[] => [
   businessOf(facts.business),
   businessOf(facts.rentalsAndEntities),
+  columnsOf(facts.trustsAndRemics),
   businessOf(facts.farm),
   mapOf(facts.stated),
   mapOf(facts.fromOtherForms),
@@ -565,6 +567,7 @@ function lawSuspends(sample: ScheduleFacts, amounts: Record<string, number>, agi
       sumOfPartnersAgi: agi,
       business: { ...NO_PARTS, otherForms: columns("b3") },
       rentalsAndEntities: NO_PARTS,
+      trustsAndRemics: NO_COLUMNS,
       farm: { ...NO_PARTS, otherForms: columns("b6") },
       fromOtherForms: { B4: columns("b4") },
       partnerAmounts: {},
@@ -635,6 +638,20 @@ function workedExamples(facts: ScheduleFacts): void {
     otherDebt: 0,
     valueOfHome: 1_500_000,
   };
+  /* Business income near $1,000,000, and an estate's or trust's difference of $50,000 on line 5. */
+  const withTrust = (businessIncome: number, trustsAndRemics: Columns): ScheduleFacts => ({
+    ...business,
+    lossCarryovers: [loss],
+    federal: { ...business.federal, businessIncome },
+    trustsAndRemics,
+  });
+  const borrower = (agiShown: number, change: Partial<ScheduleFacts["federal"]>) => ({
+    ...facts,
+    status: "single",
+    federal: { ...facts.federal, agi: agiShown, ...change },
+    sumOfPartnersAgi: agiShown,
+    studentLoanInterestPaid: 2500,
+  });
   const examples: Array<[what: string, changed: ScheduleFacts, name: LineName, expected: Columns]> =
     [
       [
@@ -665,6 +682,46 @@ function workedExamples(facts: ScheduleFacts): void {
         },
         "P8a",
         { ...NO_COLUMNS, additions: 17_500 },
+      ],
+      [
+        "business income of $980,000, and $50,000 more from a trust for California: the loss counts",
+        withTrust(980_000, { subtractions: 0, additions: 50_000 }),
+        "B9b2",
+        { ...NO_COLUMNS, subtractions: 80_000 },
+      ],
+      [
+        "business income of $1,000,000, and $50,000 less from a trust for California: it does not",
+        withTrust(1_000_000, { subtractions: 50_000, additions: 0 }),
+        "B9b2",
+        NO_COLUMNS,
+      ],
+      [
+        "a tribal servicemember with $95,000, $40,000 of it military pay: the whole $2,500, not $833",
+        { ...borrower(94_167, { studentLoanInterest: 833 }), tribalMilitaryPay: 40_000 },
+        "C21",
+        { ...NO_COLUMNS, additions: 1667 },
+      ],
+      [
+        "a servicemember of another state with $10,000 of military pay and $40,000 excluded under § 911: $90,000 counts",
+        {
+          ...borrower(60_000, { studentLoanInterest: 0, foreignExclusion: 40_000 }),
+          militaryPayOutsideCalifornia: 10_000,
+        },
+        "C21",
+        { ...NO_COLUMNS, additions: 1667 },
+      ],
+      [
+        "the same with $40,000 of a foreign housing deduction and of possession income",
+        {
+          ...borrower(60_000, {
+            studentLoanInterest: 0,
+            foreignHousing: 15_000,
+            possessionsExclusion: 25_000,
+          }),
+          militaryPayOutsideCalifornia: 10_000,
+        },
+        "C21",
+        { ...NO_COLUMNS, additions: 1667 },
       ],
       [
         "retirement pay of both spouses, one limit",
@@ -757,6 +814,42 @@ function servicemember(facts: Scenario["facts"], wages: number): Scenario["facts
   return setFact(answer, "ca_540nr.military_pay", 40_000, "wages");
 }
 
+/* Zarine, a tribal member on a reservation, with income of $95,000: $40,000 of it is military pay. */
+function tribalServicemember(facts: Scenario["facts"]): Scenario["facts"] {
+  const paid = changeFact(facts, "employer.cedar-hollow-casino", { box1: 65_050 });
+  const statement = { lenderName: "Example Servicing", box1: 2500, box2: false };
+  const loan = setFact(paid, "lender.example.student_loan_interest", statement, "education");
+  const answer = setFact(loan, "student_loan.claimed_as_dependent", false, "education");
+  return changeFact(answer, "ca_tribal_member.taxpayer", {
+    exemptIncome: [{ source: "U.S. Navy", type: "military", amount: 40_000 }],
+  });
+}
+
+/* A beneficiary of a trust with a business, whose California Schedule K-1 (541) shows $1,000 more income. */
+function beneficiary(facts: Scenario["facts"]): Scenario["facts"] {
+  const k1 = {
+    form: "1041",
+    entityName: "Example Family Trust",
+    entityEin: "00-0004104",
+    finalK1: false,
+    amendedK1: false,
+    isEstate: false,
+    boxes: [{ box: "6", amount: 12_000 }],
+  };
+  const holding = {
+    owner: "taxpayer",
+    materiallyParticipated: true,
+    allInvestmentAtRisk: true,
+    californiaScheduleEAdjustment: 1000,
+  };
+  return setFact(
+    setFact(facts, "k1.trust.example-family", k1, "k1"),
+    "k1.holding.example-family",
+    holding,
+    "k1",
+  );
+}
+
 /* Returns that no scenario has, where the engine and the module agree on each line. */
 const AGREED_RETURNS: Array<
   [what: string, scenario: string, change: Change, name: LineName, amount: number]
@@ -780,6 +873,7 @@ const AGREED_RETURNS: Array<
     "A1h",
     4300,
   ],
+  ["$1,000 more from a trust for California", "jordan", beneficiary, "B5", 1000],
 ];
 
 async function checkAgreedReturns(): Promise<void> {
@@ -899,6 +993,16 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
     engine: 0,
     kind: "engine follows the worksheet",
   },
+  {
+    title:
+      "Line 21: a tribal servicemember with income of $95,000, $40,000 of it military pay, and $2,500 of student loan interest. FTB Pub. 1001: the pay comes off first",
+    scenario: "zarine",
+    change: tribalServicemember,
+    clause: "17140.5(d)(2)/C-L21",
+    law: 1667,
+    engine: 0,
+    kind: "engine error",
+  },
 ];
 
 async function reportKnownDifferences(): Promise<void> {
@@ -1010,6 +1114,22 @@ function negativeFacts(name: string, facts: ScheduleFacts, lines: ScheduleLines)
       "17207.14(c)/B-L9b1",
     ],
   ];
+  // Facts that the module does not accept: it must say so.
+  const loss = { amount: 1000, disaster: false, freeOfSuspension: false };
+  changes.push(
+    [{ stated: { A6b: { subtractions: 100, additions: 0 } } }, "facts"],
+    [{ fromOtherForms: { A1a: { subtractions: 100, additions: 0 } } }, "facts"],
+    [
+      {
+        lossCarryovers: [
+          { year: 2022, ...loss },
+          { year: 2020, ...loss },
+        ],
+      },
+      "facts",
+    ],
+    [{ tribalMilitaryPay: -1 }, "facts"],
+  );
   for (const [change, clause] of changes)
     expectClause(`${name} ${Object.keys(change)}`, check({ ...facts, ...change }, lines), clause);
 }

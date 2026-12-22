@@ -4,11 +4,12 @@
  * Source manifest: formal/dafny/ca/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-ca.db (sha256: ffddcb98a3351b8f0634b34c19482118a51448494736717008ec8d61cfeeccc7)
- * Constants:       69 section IDs, 684 block IDs
+ * Constants:       70 section IDs, 686 block IDs
  */
 
 module CaSourceIds {
   // Covered section identifiers
+  const SEC_CA_RTC_s17010: string := "ca-rtc-2025::sec::s17010"
   const SEC_CA_RTC_s17024_5: string := "ca-rtc-2025::sec::s17024.5"
   const SEC_CA_RTC_s17039: string := "ca-rtc-2025::sec::s17039"
   const SEC_CA_RTC_s17039_4: string := "ca-rtc-2025::sec::s17039.4"
@@ -254,6 +255,7 @@ module CaSourceIds {
   const CORPUS_ca_540nr_sched_p_inst_2025__column_a_through_column_d_instructions__b01: string := "ca-540nr-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01"
   const CORPUS_ca_541_sched_k1_inst_2025__line_13d_other_credits__b02: string := "ca-541-sched-k1-inst-2025::sec::line-13d-other-credits::b02"
   const CORPUS_ca_565_sched_k1_inst_2025__e_unitary_partners__b02: string := "ca-565-sched-k1-inst-2025::sec::e-unitary-partners::b02"
+  const CA_RTC_s17010__text: string := "ca-rtc-2025::sec::s17010::text"
   const CA_RTC_s17024_5__a_1: string := "ca-rtc-2025::sec::s17024.5::a-1"
   const CA_RTC_s17024_5__a_1_cont: string := "ca-rtc-2025::sec::s17024.5::a-1-cont"
   const CA_RTC_s17024_5__a_1_cont_p2: string := "ca-rtc-2025::sec::s17024.5::a-1-cont-p2"
@@ -729,6 +731,7 @@ module CaSourceIds {
   const CA_RTC_s19904__b: string := "ca-rtc-2025::sec::s19904::b"
   const CA_RTC_s19904__c: string := "ca-rtc-2025::sec::s19904::c"
   const CA_RTC_s19904__d: string := "ca-rtc-2025::sec::s19904::d"
+  const CORPUS_ftb_pub_1001_2025__adjustments_to_income__b05: string := "ftb-pub-1001-2025::sec::adjustments-to-income::b05"
   const CORPUS_ftb_pub_1001_2025__health_savings_account_hsa__b01: string := "ftb-pub-1001-2025::sec::health-savings-account-hsa::b01"
   const CORPUS_ftb_pub_1001_2025__health_savings_account_hsa__b03: string := "ftb-pub-1001-2025::sec::health-savings-account-hsa::b03"
   const CORPUS_ftb_pub_1001_2025__item_differences_between_federal__b02: string := "ftb-pub-1001-2025::sec::item-differences-between-federal::b02"

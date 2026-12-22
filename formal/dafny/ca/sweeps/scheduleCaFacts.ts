@@ -282,6 +282,7 @@ export interface FederalReturn {
   unemployment: number;
   netOperatingLoss: number;
   foreignExclusion: number;
+  possessionsExclusion: number;
   hsaIncome: number;
   hsaDistributions: number;
   subpartFIncome: number;
@@ -326,6 +327,7 @@ export interface ScheduleFacts {
   section1231: { gain: number; lossesOfEarlierYears: number };
   business: BusinessParts;
   rentalsAndEntities: BusinessParts;
+  trustsAndRemics: Columns;
   farm: BusinessParts;
   stated: ColumnsByLine;
   fromOtherForms: ColumnsByLine;
@@ -420,6 +422,7 @@ function federalOf(result: Evaluated): FederalReturn {
     unemployment: schedule1("0.line.7", "0.line.b7_federal"),
     netOperatingLoss: schedule1("0.line.8a", "1.line.b8a_federal"),
     foreignExclusion: schedule1("0.line.8d", "1.line.b8d_federal"),
+    possessionsExclusion: line(result, "form-4563", "0.line.15_total_exclusion"),
     hsaIncome: schedule1("0.line.8f", "1.line.b8f_federal"),
     hsaDistributions: overCopies(result, "form-8889", "line.16_taxable_hsa_distributions"),
     subpartFIncome: schedule1("0.line.8n", "1.line.b8n_federal"),
@@ -457,7 +460,7 @@ interface TribalMember {
 }
 
 /* The exempt income of tribal members, of the given types (form FTB 3504 line 4). */
-const tribalIncome = (scenario: Scenario, types: string[]): number =>
+export const tribalIncome = (scenario: Scenario, types: string[]): number =>
   total(
     valuesOf<TribalMember>(scenario, "ca_tribal_member.")
       .flatMap(({ exemptIncome }) => exemptIncome ?? [])
@@ -649,6 +652,29 @@ const depreciation = (result: Evaluated): Columns => ({
     line(result, "form-3885a", "0.line.14b_california_less"),
 });
 
+/*
+ * Column (c) of the California Schedules K-1, as the owner states it, for the K-1s whose fact key has one of the
+ * kinds. Form FTB 3801 holds it when that form files, and no fact divides the form's worksheet.
+ */
+function k1Adjustment(scenario: Scenario, result: Evaluated, kinds: string[]): number {
+  if (files(result, "form-3801")) return 0;
+  const entities = scenario.facts.flatMap(({ key }) => {
+    const [, kind, id] = /^k1\.(\w+)\.([^.]+)$/.exec(key) ?? [];
+    return kinds.includes(kind ?? "") ? [id] : [];
+  });
+  const holdings = entities.map(
+    (id) =>
+      factValue(scenario, `k1.holding.${id}`) as
+        { californiaScheduleEAdjustment?: number } | undefined,
+  );
+  return Math.round(total(holdings.map((each) => each?.californiaScheduleEAdjustment ?? 0)));
+}
+
+const addColumns = (first: Columns, second: Columns): Columns => ({
+  subtractions: first.subtractions + second.subtractions,
+  additions: first.additions + second.additions,
+});
+
 function businessParts(scenario: Scenario, result: Evaluated) {
   const farmOnly = files(result, "schedule-f") && !files(result, "schedule-c");
   const credits = {
@@ -677,9 +703,21 @@ function businessParts(scenario: Scenario, result: Evaluated) {
   const rentalsAndEntities: BusinessParts = {
     ...NO_PARTS,
     californiaCredits: line(result, "form-3547", "0.line.3_pass_through_credit_k1"),
-    otherForms: files(result, "form-3801") ? signed(worksheet) : depreciation(result),
+    otherForms: files(result, "form-3801")
+      ? signed(worksheet)
+      : addColumns(
+          depreciation(result),
+          signed(
+            k1Adjustment(scenario, result, ["partnership", "foreign_partnership", "s_corporation"]),
+          ),
+        ),
   };
-  return { business, rentalsAndEntities, farm: { ...NO_PARTS, ...(farmOnly ? credits : {}) } };
+  return {
+    business,
+    rentalsAndEntities,
+    trustsAndRemics: signed(k1Adjustment(scenario, result, ["trust"])),
+    farm: { ...NO_PARTS, ...(farmOnly ? credits : {}) },
+  };
 }
 
 /* === Stated amounts, and amounts of other forms === */

@@ -6,6 +6,9 @@
     "lawSha256": "ffddcb98a3351b8f0634b34c19482118a51448494736717008ec8d61cfeeccc7"
   },
   "sections": {
+    "ca-rtc-2025::sec::s17010": [
+      "ca-rtc-2025::sec::s17010::text"
+    ],
     "ca-rtc-2025::sec::s17024.5": [
       "ca-rtc-2025::sec::s17024.5::a-1",
       "ca-rtc-2025::sec::s17024.5::a-1-cont",

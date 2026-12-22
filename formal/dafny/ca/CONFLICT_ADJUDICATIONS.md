@@ -163,6 +163,10 @@ Sections 1 to 3 do not cover this module. The earlier entry on S corporations is
 
 **Real estate professionals are no conflict.** § 17561(a) says that IRC § 469(c)(7) "shall not apply", and the instructions say "all rental activities are passive activities". The Office of Tax Appeals applies it the same way in two opinions that are not precedents: [Appeal of Boodaie, 2020-OTA-282](https://ota.ca.gov/wp-content/uploads/sites/54/2020/10/18011178_Boodaie_Opinion_OTA_Revised_100220Swm.pdf), page 10, and [Appeal of Allen, 2026-OTA-200](https://ota.ca.gov/wp-content/uploads/sites/54/2026/05/C.-Allen-Decd-and-A.-Allen.pdf), pages 5 and 6. The election to group rentals as one activity "is not relevant" either.
 
+**A former passive activity that is sold is no conflict.** § 17561(c)(1) counts "any loss from that activity", also of a "former passive activity". Only the carried loss that is left was ever limited: IRC § 469(f)(1)(C) keeps that part "as arising from a passive activity", and a loss of a year with material participation, also from the sale, is no passive activity deduction ([26 CFR § 1.469-2T(d)(1) and (d)(5)(i)(B)](https://www.law.cornell.edu/cfr/text/26/1.469-2T)). The Form 8582 instructions say the same: "enter the prior-year unallowed loss (but not the current year loss)". So on line 6 of form FTB 3801-CR a sale takes the carried loss off net passive income, and not this year's loss. A loss of $10,000 with $40,000 carried, next to $60,000 of passive income, leaves $20,000.
+
+**Military pay comes off the income for the $25,000 limit.** § 17140.5(d)(2) and the instructions for line 6 of form FTB 3801 and line 10 of form FTB 3801-CR say so for a servicemember domiciled elsewhere. For a tribal member the module takes the choice of Schedule CA, `CA17140_5-TRIBAL-MILITARY-PAY` below. Income of $118,000 with $20,000 of such pay, and a rental loss of $20,000: all of it is allowed. The engine leaves the pay in and disallows $4,000.
+
 ### `CA17561-C-SALE-GAIN`: a whole activity sold at a gain
 
 - § 17561(c) sets the activity's loss "plus any loss realized on that disposition" against the net income "from all passive activities (determined without regard to losses described in paragraph (1))". It does not say where a gain on the sale goes.
@@ -225,7 +229,7 @@ Sections 1 to 3 do not cover this module. The earlier entry on S corporations is
 
 - **Followed:** [IRC § 469(j)(10)](https://www.law.cornell.edu/uscode/text/26/469): in a year when § 280A(c)(5) applies, the income of the use "shall not be taken into account for purposes of this section". [26 CFR § 1.469-2(c)(7)(vii)](https://www.law.cornell.edu/cfr/text/26/1.469-2) takes it out of passive activity gross income. So it does not absorb a loss of earlier years, and the loss is carried on.
 - **Not followed:** IRC § 469(f)(1)(A), read to cover the home as a former passive activity. The federal module `IRC_469_PassiveLoss` reads it so today.
-- **Dollars:** $5,000 of income and $3,000 carried, with income too high for the allowance. Followed: $3,000 is carried on. Not followed: it is deducted.
+- **Dollars:** $5,000 of income and $3,000 carried, with income too high for the allowance. Followed: $3,000 is carried on. Not followed: it is deducted. When the home is sold in full in that year, § 17561(c) releases the whole $3,000.
 
 ## §§ 17072 to 17280 on Schedule CA (540): California's differences from federal income and deductions
 
@@ -238,7 +242,16 @@ Module `CA_RTC_17072_ScheduleCA_Conformity`. Sections 1 to 3 above do not cover 
 - **Followed:** a tribal member who lives on a reservation takes military pay off federal adjusted gross income before each percentage limit.
 - **Not followed:** § 17024.5(h)(2)(A) read alone, which uses the amount on the federal return. § 17140.5(d)(2) takes military pay off it, but only for a servicemember "not domiciled in this state".
 - **Evidence:** [50 U.S.C. § 4001](https://www.law.cornell.edu/uscode/text/50/4001)(f): "An Indian servicemember whose legal residence or domicile is a Federal Indian reservation shall be taxed by the laws applicable to Federal Indian reservations and not the State where the reservation is located." It is federal law, so it is above the state section. § 17140.5(c)(4) repeats it: that pay is "deemed to be income derived wholly from federal Indian reservation sources". FTB Pub. 1001 (2025), in its table of differences, states the result: these persons "must refigure any AGI percentage calculation(s) by first subtracting military compensation from federal AGI".
-- No scenario reaches it.
+- **Where it applies:** the percentages of Part II, the student loan deduction on line 21, and the $25,000 limit of form FTB 3801. The instructions for line 21 name only the spouse of a servicemember domiciled elsewhere. No source names line 21 or form FTB 3801 for a tribal member.
+- **Dollars:** income of $95,000, $40,000 of it military pay, and $2,500 of student loan interest. Followed: the whole $2,500, so $1,667 more than the federal $833. The engine adds nothing. No scenario reaches it.
+
+### CA17140_5-STUDENT-LOAN-INCOME
+
+- **Followed:** the income for the student loan limit takes back what IRC §§ 911, 931 and 933 exclude. § 221(b)(2)(C)(i) figures it "without regard to" them.
+- **Not followed:** California's worksheet for line 21, whose line 3 adds back the student loan deduction only. § 17024.5(b)(7), "a reference to ... Section 911" is "not applicable", could be read the same way.
+- **Evidence:** FTB Pub. 1001 (2025): "California conforms to federal law regarding student loan interest deduction except for non-California domiciled military taxpayers", and that exception takes only the military pay off. Federal law adds the exclusions: [IRS Pub. 970](https://www.irs.gov/publications/p970), Worksheet 4-1, lines 5 to 8, for a person "filing Form 2555 or 4563". Without the addition, $1 of military pay would raise the deduction by the effect of the whole foreign exclusion.
+- **Dollars:** federal income of $60,000 after an exclusion of $40,000, with $10,000 of military pay and $2,500 of interest. Followed: $1,667. Not followed: $2,500. The engine reports a gap for student loan interest with Form 2555.
+- **Searched:** the web, the instructions for both Schedules CA, and FTB Pubs. 1001 and 1032. Nothing on the two rules together was found.
 
 ### CA17225-DEBT-ABOVE-1000000
 
@@ -258,6 +271,7 @@ Module `CA_RTC_17072_ScheduleCA_Conformity`. Sections 1 to 3 above do not cover 
 - **CA17053_87-COLLEGE-ACCESS:** no deduction for the contribution, so column B takes out what the federal deduction holds of it.
 - **CA17024_5-PARTNERS-AGI:** § 17024.5(h)(2)(B) names the income of one federal return for both partners.
 - **CA17276_24-DISASTER-LOSS:** § 17207.14(c) frees the loss from the disaster, not the taxpayer's other losses.
+- **Business income for the suspension (no conflict):** § 17276.24(d)(1) and (3) count a partnership and an S corporation, and the instructions for form FTB 3805V name Schedule E lines 26, 32 and 40. A California difference on line 5 from an estate, a trust or a REMIC (lines 37 and 39) is outside it. The engine reports a gap when line 5 has any difference. Line 26 also holds royalties that no business earns; the instructions count them, and so does the module, although the statute names only a trade or business, rentals and farming.
 - **CA17144_5-INSOLVENT-HOMEOWNER (closed):** California ended § 108(a)(1)(E) only. The insolvency exclusion of § 108(a)(1)(B) still applies to a home loan. The Franchise Tax Board says so for discharges of 2014 and later. Its page [Mortgage forgiveness debt relief](https://www.ftb.ca.gov/file/personal/income-types/mortgage-forgiveness-debt-relief.html) lists the conditions that keep the canceled debt out of income, and one is: "The taxpayer was insolvent when the discharge occurred." The site refuses automated reading, so the quote here comes from a search extract of the page and from the review that found it. The instructions for line 8c do not mention insolvency.
 - **CA17140_3-529-EARNINGS:** § 17140.3(d)(2)(C) and (f)(2) make the distribution income "in the manner as provided under Section 72", so only the earnings are income. FTB Pub. 1005 (2025) agrees: "the earnings portion of a non-qualified distribution from an IRC Section 529 account is includable in California taxable income". The instructions for line 8z add the whole amount.
 - **CA17140_5-STUDENT-LOAN-ZERO:** § 17140.5(d)(2) takes the military pay of a servicemember not domiciled in California off each limit based on adjusted gross income. The worksheet stops when the federal deduction is zero, also when only the military pay made it zero.
@@ -290,9 +304,19 @@ Module `CA_RTC_18031_InstallmentLikeKind`. R&TC § 17551(a) adopts IRC § 453, a
 
 ### CA18031_5-EXCHANGE-ACROSS-2025
 
-- **Followed:** § 18031.5(b)(1), "the taxable year in which the exchange begins", with (b)(2), which ends the income test "for taxable years beginning on or after January 1, 2025". An exchange of personal property that begins in December 2024 is tested, and its gain can be put off. It begins with the first transfer, also when the new property came first.
+- The old property is given up in 2024 and the new property is received in 2025.
+- **Followed:** § 18031.5(b)(2) ends the income test "for taxable years beginning on or after January 1, 2025". § 17010 defines the taxable year as the year "upon the basis of which the taxable income is computed". The gain on property given up in December 2024 belongs to 2024, so the test of (b)(1) still applies, and the gain can be put off.
 - **Not followed:** the 2025 instructions for form FTB 3840 and the Board's [page on exchanges](https://www.ftb.ca.gov/file/personal/reporting-like-kind-exchanges.html): "completed before January 1, 2025".
 - **Searched for an explanation:** the Board's [analysis of SB 711](https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/SB711-FINAL.pdf), provision 2. It says that the bill adds "a sunset date" and repeats "the taxable year in which the exchange begins". It does not discuss an exchange across the year.
+
+### CA18031_5-RECEIVED-FIRST
+
+- The new property is received in 2024 and the old property is given up in 2025.
+- **Followed:** the same two sections. The gain is income of 2025, and for that year there is no income test, so the gain on personal property is taxed. The instructions give the same answer: the exchange was not completed before January 1, 2025.
+- **Not followed:** the year in which the exchange begins, 2024. Those words are in (b)(1), and they say whose income is measured.
+- **It is rare.** In a reverse exchange under [Rev. Proc. 2000-37](https://www.irs.gov/pub/irs-drop/rp-00-37.pdf) a titleholder holds the new property and is treated as its owner. The taxpayer receives it from the titleholder, usually in the year the old property is given up, and then both readings agree.
+- **Searched:** the web, Rev. Proc. 2000-37 and the instructions. No source on § 18031.5 names a reverse exchange.
+- **Dollars:** a single person with income of $100,000 and a gain of $80,000 on equipment. Followed: $80,000 is taxed in 2025. Not followed: nothing is.
 
 ### CA18032-PERSONAL-PROPERTY (open for a tax professional)
 
