@@ -177,6 +177,29 @@ module IRC_036B_PremiumTaxCredit {
     "Household income is a sum, and the statute sets no floor. Line 3 of the form shows 0 when the sum is less than zero. No tax differs: the percentage is 0 up to 150 percent of the poverty line, and both amounts are below 100 percent (Theorem_NegativeIncomeChangesNoCredit)."
   )
 
+  // Paragraph (d)(2)(B)(i): what is added back for section 911.
+  datatype HousingDeductionReading = AddNoDeduction | AddHousingDeduction
+
+  const ACTIVE_HOUSING_RULE: RuleChoice<HousingDeductionReading> := RuleChoice(
+    "36B-D2-HOUSING-DEDUCTION",
+    AddNoDeduction,
+    AddHousingDeduction,
+    IrsSourceIds.USC_s36b__d_2,
+    IrsSourceIds.CORPUS_irs_8962_inst_2025__worksheet_1_1_taxpayer_s_modified_agi_line_2a__b01,
+    "Clause (B)(i) adds any amount excluded from gross income under section 911, and 26 CFR 1.36B-1(e)(2)(i) says the same. The foreign housing deduction is not excluded: section 911(c)(4)(A) makes it a deduction. Line 3 of Worksheet 1-1 adds it (Form 2555 line 50). 25A-D2-HOUSING-DEDUCTION is the same question on the same words, and its entry has the full discussion. OPEN: for a tax professional."
+  )
+
+  datatype AddedBackReading = AmountExcluded | AmountExcludedLessDeniedDeductions
+
+  const ACTIVE_ADD_BACK_RULE: RuleChoice<AddedBackReading> := RuleChoice(
+    "36B-D2-DENIED-DEDUCTIONS",
+    AmountExcluded,
+    AmountExcludedLessDeniedDeductions,
+    IrsSourceIds.USC_s36b__d_2,
+    IrsSourceIds.CORPUS_irs_8962_inst_2025__worksheet_1_1_taxpayer_s_modified_agi_line_2a__b01,
+    "Clause (B)(i) adds any amount excluded from gross income under section 911, and 26 CFR 1.36B-1(e)(2)(i) says the same. Line 3 of Worksheet 1-1 adds Form 2555 line 45, which is less by the deductions that section 911(d)(6) denies. 24-B1-DENIED-DEDUCTIONS is the same question on the same words, and its entry has the full discussion. OPEN: for a tax professional."
+  )
+
   // Paragraph (d)(2): the income of a child whom the parent reports on Form 8814.
   datatype ElectedChildReading = ChildsWholeIncomeCounts | OnlyWhatIsInAgi
 
@@ -298,6 +321,12 @@ module IRC_036B_PremiumTaxCredit {
         "A monthly amount that is not a whole dollar"),
       Conflict(ACTIVE_INCOME_FLOOR_RULE, "form_mechanics",
         "At least 0", "The sum, also below 0", "Household income below 0"),
+      Conflict(ACTIVE_HOUSING_RULE, "partial_conflict",
+        "Only excluded income is added", "The housing deduction is added too",
+        "A person with a foreign housing deduction"),
+      Conflict(ACTIVE_ADD_BACK_RULE, "partial_conflict",
+        "The whole amount excluded", "The amount excluded, less the denied deductions",
+        "Income excluded under section 911 with deductions that belong to it"),
       Conflict(ACTIVE_ELECTED_CHILD_RULE, "partial_conflict",
         "The child's whole income counts", "Only the part in the parent's adjusted gross income",
         "A parent who reports a child's interest and dividends on Form 8814"),
@@ -382,7 +411,9 @@ module IRC_036B_PremiumTaxCredit {
     claimedDependents: int,               // Dependents on the return (IRC_152_DependentEligibility)
     residences: seq<PovertyRegion>,       // Each region where the taxpayer or the spouse lived in the year
     adjustedGrossIncome: Dollars,         // Form 1040 line 11a. No module checks this line.
-    foreignIncomeExcluded: Dollars,       // § 911 (IRC_911_ForeignEarnedIncome)
+    foreignIncomeExcluded: Dollars,       // § 911, Form 2555 line 43 (IRC_911_ForeignEarnedIncome)
+    foreignDeductionsDenied: Dollars,     // § 911(d)(6), Form 2555 line 44
+    foreignHousingDeduction: Dollars,     // § 911(c)(4), Form 2555 line 50
     taxExemptInterest: Dollars,           // Form 1040 line 2a. No module checks this line.
     socialSecurityBenefits: Dollars,      // Form 1040 line 6a. No module checks this line.
     taxableSocialSecurity: Dollars,       // Form 1040 line 6b (IRC_086_SocialSecurity checks it)
@@ -410,6 +441,7 @@ module IRC_036B_PremiumTaxCredit {
   // A family of size 0 (Form 8962 line 1 is 0) only repays; the module does not check that return.
   predicate ValidFacts(f: Facts) {
     && f.claimedDependents >= 0
+    && f.foreignIncomeExcluded >= 0 && f.foreignDeductionsDenied >= 0 && f.foreignHousingDeduction >= 0
     && Clause_36B_d_1_FamilySize(f) >= 1
     && |f.residences| >= 1
     && |f.months| == MONTHS_b2.value
@@ -487,10 +519,21 @@ module IRC_036B_PremiumTaxCredit {
     + f.claimedDependents
   }
 
+  // § 36B(d)(2)(B)(i): "any amount excluded from gross income under section 911".
+  function Clause_36B_d_2_B_i_ForeignIncome(f: Facts): Dollars {
+    f.foreignIncomeExcluded
+    - (match ACTIVE_ADD_BACK_RULE.chosen
+       case AmountExcluded => 0
+       case AmountExcludedLessDeniedDeductions => f.foreignDeductionsDenied)
+    + (match ACTIVE_HOUSING_RULE.chosen
+       case AddNoDeduction => 0
+       case AddHousingDeduction => f.foreignHousingDeduction)
+  }
+
   // § 36B(d)(2)(B): "adjusted gross income increased by" the § 911 exclusion, tax-exempt interest, and
   // social security benefits "not included in gross income under section 86".
   function Clause_36B_d_2_B_ModifiedAgi(f: Facts): Dollars {
-    f.adjustedGrossIncome + f.foreignIncomeExcluded + f.taxExemptInterest
+    f.adjustedGrossIncome + Clause_36B_d_2_B_i_ForeignIncome(f) + f.taxExemptInterest
     + Pos(f.socialSecurityBenefits - f.taxableSocialSecurity)
   }
 
@@ -1208,6 +1251,7 @@ module IRC_036B_PremiumTaxCredit {
   function ClauseCitations(): seq<ClauseCitation> {
     [
       ClauseCitation("Clause_36B_d_1_FamilySize", [IrsSourceIds.USC_s36b__d, IrsSourceIds.USC_s36b__d_1, IrsSourceIds.CFR_s1_36b_1__d]),
+      ClauseCitation("Clause_36B_d_2_B_i_ForeignIncome", [IrsSourceIds.USC_s36b__d_2, IrsSourceIds.CFR_s1_36b_1__e, IrsSourceIds.CORPUS_irs_8962_inst_2025__worksheet_1_1_taxpayer_s_modified_agi_line_2a__b01]),
       ClauseCitation("Clause_36B_d_2_B_ModifiedAgi", [IrsSourceIds.USC_s36b__d_2, IrsSourceIds.CFR_s1_36b_1__e, IrsSourceIds.CORPUS_irs_8962_inst_2025__worksheet_1_1_taxpayer_s_modified_agi_line_2a__b01]),
       ClauseCitation("Clause_36B_reg_1_e_1_i_ElectedChildren", [IrsSourceIds.CFR_s1_36b_1__e, IrsSourceIds.CORPUS_irs_8962_inst_2025__line_2b__b01]),
       ClauseCitation("Clause_36B_f8962_2b_DependentsIncome", [IrsSourceIds.USC_s36b__d_2, IrsSourceIds.CORPUS_irs_8962_inst_2025__line_2b__b01]),

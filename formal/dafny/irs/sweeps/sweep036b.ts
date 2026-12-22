@@ -18,7 +18,7 @@
  *     6a passes here.
  *   - Constants:
  *       An alien without Medicaid (no), the Exchange's estimate (no), a dependent's income and a child
- *       on Form 8814 (none), the section 911 exclusion (0). The engine reports a gap on a return with a
+ *       on Form 8814 (none), the section 911 amounts (0). The engine reports a gap on a return with a
  *       dependent, with Form 2555, or with income below 100 percent of the poverty line, so these never
  *       hide a difference.
  *       Refunded or unpaid premiums (none), a month in which the issuer gave no coverage (none), people
@@ -132,6 +132,8 @@ interface CreditFacts {
   residences: Region[];
   adjustedGrossIncome: number;
   foreignIncomeExcluded: number;
+  foreignDeductionsDenied: number;
+  foreignHousingDeduction: number;
   taxExemptInterest: number;
   socialSecurityBenefits: number;
   taxableSocialSecurity: number;
@@ -177,6 +179,8 @@ const NOBODY: CreditFacts = {
   residences: ["Contiguous48"],
   adjustedGrossIncome: 0,
   foreignIncomeExcluded: 0,
+  foreignDeductionsDenied: 0,
+  foreignHousingDeduction: 0,
   taxExemptInterest: 0,
   socialSecurityBenefits: 0,
   taxableSocialSecurity: 0,
@@ -228,6 +232,8 @@ const factsOf = (value: CreditFacts) =>
     seq(value.residences.map((region) => M.PovertyRegion[`create_${region}`]())),
     int(value.adjustedGrossIncome),
     int(value.foreignIncomeExcluded),
+    int(value.foreignDeductionsDenied),
+    int(value.foreignHousingDeduction),
     int(value.taxExemptInterest),
     int(value.socialSecurityBenefits),
     int(value.taxableSocialSecurity),
@@ -1590,6 +1596,27 @@ const EXAMPLES_2025: ReadonlyArray<
       ],
     },
     { credit: 5 * 393, advances: 1500, net: 465 },
+  ],
+  [
+    /*
+     * $30,000 + $6,000 is 239 percent of $15,060, and 3.56 percent of $36,000 is $1,282, so $10,800 - $1,282.
+     * With line 3 of Worksheet 1-1, $6,000 - $1,000 + $3,000, the income is $38,000.
+     */
+    "36B-D2-DENIED-DEDUCTIONS and 36B-D2-HOUSING-DEDUCTION: $6,000 excluded under section 911, $1,000 of its deductions denied, and a housing deduction of $3,000",
+    {
+      adjustedGrossIncome: 30_000,
+      foreignIncomeExcluded: 6000,
+      foreignDeductionsDenied: 1000,
+      foreignHousingDeduction: 3000,
+      months: times(12, month(900, 900)),
+    },
+    { percentage: 356, annualContribution: 1282, credit: 9518 },
+  ],
+  [
+    // The reading not followed: 252 percent of $15,060, and 4.08 percent of $38,000 is $1,550.
+    "the same person by line 3 of Worksheet 1-1, as an income of $38,000",
+    { adjustedGrossIncome: 38_000, months: times(12, month(900, 900)) },
+    { percentage: 408, annualContribution: 1550, credit: 9250 },
   ],
   [
     "an income of -$5,000 that the Exchange estimated higher",

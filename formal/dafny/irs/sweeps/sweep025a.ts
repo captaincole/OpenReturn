@@ -8,10 +8,9 @@
  *   - Scenario facts and decisions: filingStatus, filerNumbers (is the number an ITIN), claimedAsDependent,
  *     nonresidentAlien (`eic.nonresident_alien`), barredFromOpportunity, opportunityDeniedBefore,
  *     birthDate, fullTimeStudent, earnedIncome, parentAlive, residentOfPossession,
- *     excludedPuertoRicoIncome, and each student (`education.credit_student.*` and the Forms 1098-T).
+ *     excludedSamoaIncome, excludedPuertoRicoIncome, deductionsDenied, and each student (`education.credit_student.*` and the Forms 1098-T).
  *   - Engine amounts, because another section computes them:
  *       agi: Form 1040 line 11b (§ 62). No module checks this line.
- *       excludedSamoaIncome: Form 4563 line 15 (§ 931). No module checks it.
  *       taxBeforeCredits: Form 1040 line 18 (§§ 1 and 55, and recaptured credits). No module checks all of it.
  *       creditsTakenFirst: Schedule 3 lines 1, 2, 6d and 6l (§§ 901, 21, 22 and 6227). No module checks
  *       lines 6d and 6l.
@@ -42,7 +41,6 @@ import vm from "node:vm";
 import engineMod from "../../../../engine/src/engine.js";
 import type { EducationCreditStudentFactValue } from "../../../../engine/src/facts/index.js";
 import factsMod from "../../../../engine/src/facts/index.js";
-import samoaMod from "../../../../engine/src/federal/4563/results.js";
 import type { PhaseOutLines } from "../../../../engine/src/federal/8863/lines.js";
 import linesMod from "../../../../engine/src/federal/8863/lines.js";
 import filingInfoMod from "../../../../engine/src/filingInfo.js";
@@ -52,12 +50,11 @@ import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
+import { puertoRicoIncome, samoaIncome } from "./excludedIncome.js";
 
 const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
 const { getDependentFacts, getEducationCreditStudentFacts, isClaimedDependent, readForm1098TFact } =
   factsMod as typeof import("../../../../engine/src/facts/index.js");
-const { withForm4563Line15 } =
-  samoaMod as typeof import("../../../../engine/src/federal/4563/results.js");
 const { creditLimitLines, partILines, partIILines } =
   linesMod as typeof import("../../../../engine/src/federal/8863/lines.js");
 const { resolveFilingInfo } =
@@ -171,6 +168,7 @@ interface CreditFacts {
   foreignHousingDeduction: number;
   excludedSamoaIncome: number;
   excludedPuertoRicoIncome: number;
+  deductionsDenied: number;
   taxBeforeCredits: number;
   creditsTakenFirst: number;
   students: Student[];
@@ -271,6 +269,7 @@ const factsOf = (facts: CreditFacts) =>
     int(facts.foreignHousingDeduction),
     int(facts.excludedSamoaIncome),
     int(facts.excludedPuertoRicoIncome),
+    int(facts.deductionsDenied),
     int(facts.taxBeforeCredits),
     int(facts.creditsTakenFirst),
     seq(facts.students.map(studentOf)),
@@ -451,10 +450,7 @@ const STATUSES: Record<string, Status> = {
 };
 
 /* The amounts that other sections compute. */
-type OtherSections = Pick<
-  CreditFacts,
-  "agi" | "excludedSamoaIncome" | "taxBeforeCredits" | "creditsTakenFirst"
->;
+type OtherSections = Pick<CreditFacts, "agi" | "taxBeforeCredits" | "creditsTakenFirst">;
 
 function readFacts(
   rows: FactRow[],
@@ -470,7 +466,8 @@ function readFacts(
     boolean | undefined
   >;
   const less = answers.earnedIncomeLessThanHalfOfSupport;
-  const puertoRico = byKey.get("puerto_rico.residence") as { excludedIncome: number } | undefined;
+  const puertoRico = puertoRicoIncome(rows);
+  const samoa = samoaIncome(rows);
   const filers = status === "MFJ" ? ["identity", "identity.spouse"] : ["identity"];
   return {
     filingStatus: status,
@@ -500,7 +497,9 @@ function readFacts(
     residentOfPossession: puertoRico !== undefined || info.mustFile?.["form-4563"]?.value === true,
     excludedForeignIncome: 0,
     foreignHousingDeduction: 0,
-    excludedPuertoRicoIncome: Math.round(puertoRico?.excludedIncome ?? 0),
+    excludedSamoaIncome: samoa?.excluded ?? 0,
+    excludedPuertoRicoIncome: puertoRico?.excluded ?? 0,
+    deductionsDenied: (samoa?.denied ?? 0) + (puertoRico?.denied ?? 0),
     ...others,
     students: getEducationCreditStudentFacts(rows).map((fact) =>
       studentFrom(fact.value, rows, byKey, reading.nextYear),
@@ -671,8 +670,6 @@ function readOtherSections(result: Evaluated): OtherSections {
   const { skipped } = readerFor(result, "schedule-3");
   return {
     agi: must(AGI),
-    excludedSamoaIncome:
-      withForm4563Line15(0, result.filingInfo as Parameters<typeof withForm4563Line15>[1]) ?? 0,
     taxBeforeCredits: must(TAX),
     creditsTakenFirst: CREDITS_FIRST.reduce((total, id) => total + skipped(id), 0),
   };
@@ -780,22 +777,33 @@ function madeUpReturns(base: Scenario, lini: Scenario, berylla: Scenario) {
   const linisStudent = lini.facts.find((fact) => fact.key.startsWith("education.credit_student."))!;
   const samoa = berylla.facts.find((fact) => fact.key.includes("samoa"))!;
   const denied: Changes = { "aotc.denied_in_earlier_year": true };
+  /* Berylla as a graduate student, with this income from American Samoa. */
+  const inSamoa = (name: string, income: Changes) =>
+    variantOf(berylla, name, {
+      [samoa.key]: { ...(samoa.value as object), ...income },
+      [STUDENT]: {
+        ...graduate,
+        studentSsn: berylla.facts.find((fact) => fact.key === "identity.ssn")!.value,
+        institutions: [COLLEGE],
+      },
+      "student_loan.claimed_as_dependent": false,
+    });
   return {
     addBacks: [
       variantOf(lini, "a resident of Puerto Rico, a graduate student, income in the range", {
         "puerto_rico.residence": puertoRico(35000),
         [linisStudent.key]: { ...(linisStudent.value as object), completedFirstFourYears: true },
       }),
-      variantOf(berylla, "a resident of American Samoa, a graduate student, income in the range", {
-        [samoa.key]: { ...(samoa.value as object), wages: { amount: 37000, medicareWages: 37000 } },
-        [STUDENT]: {
-          ...graduate,
-          studentSsn: berylla.facts.find((fact) => fact.key === "identity.ssn")!.value,
-          institutions: [COLLEGE],
-        },
-        "student_loan.claimed_as_dependent": false,
+      inSamoa("a resident of American Samoa, a graduate student, income in the range", {
+        wages: { amount: 42000, medicareWages: 42000 },
+        business: undefined,
+        rentalAndRoyalties: undefined,
+        farm: undefined,
       }),
     ],
+    samoaWithDeductions: inSamoa("a resident of American Samoa with a business", {
+      wages: { amount: 37000, medicareWages: 37000 },
+    }),
     pass: [
       made("denied before, income in the range", { ...denied, ...receipts(65234) }),
       made("denied before, income over the limit", { ...denied, ...receipts(90000) }),
@@ -858,8 +866,20 @@ function knownDifferences(
   returns: ReturnType<typeof madeUpReturns>,
   withStandardDeduction: Scenario,
 ): KnownDifference[] {
-  const { made, young } = returns;
+  const { made, young, samoaWithDeductions } = returns;
   return [
+    {
+      what: "a resident of American Samoa whose excluded income has $5,450 of denied deductions",
+      why: "25A-D2-DENIED-DEDUCTIONS: section 25A(d)(2) adds the amount excluded, and the engine adds the net income",
+      scenario: samoaWithDeductions,
+      differs: {
+        "8863 Part II income": [89154, 83704],
+        "8863 Part II room": [846, 6296],
+        "8863 Part II ratio": [85, 630],
+        "8863 line 18": [68, 504],
+        "8863 line 19": [68, 504],
+      },
+    },
     {
       what: "a bona fide resident of Puerto Rico with $4,000 of tuition",
       why: "25A-I-POSSESSION-RESIDENT: Pub. L. 111-5 § 1004(c)(2) gives such a filer no refundable part, and Pub. 1321 says that Puerto Rico pays it. The engine makes 40 percent refundable (8863/refund.ts asks no question about it)",
@@ -1176,7 +1196,7 @@ function manyFilers(tracker: SweepTracker): CheckedReturn[] {
           TAXES[index % TAXES.length],
           TAXES[4],
         ]) {
-          const others = { agi, excludedSamoaIncome: 0, taxBeforeCredits, creditsTakenFirst };
+          const others = { agi, taxBeforeCredits, creditsTakenFirst };
           const facts = readFacts(rows, info, others, READINGS[0]);
           const lines = engineLines(info, others);
           const found = check(facts, lines);
@@ -1320,6 +1340,7 @@ const FILER: CreditFacts = {
   foreignHousingDeduction: 0,
   excludedSamoaIncome: 0,
   excludedPuertoRicoIncome: 0,
+  deductionsDenied: 0,
   taxBeforeCredits: 50000,
   creditsTakenFirst: 0,
   students: [],
@@ -1547,6 +1568,16 @@ const RULES: Example[] = [
   {
     source: "(d)(2): income $78,000, and $5,000 excluded under section 911",
     facts: { agi: 78000, excludedForeignIncome: 5000, students: [student([tuition(4000)])] },
+    gives: { line7: 1750 },
+  },
+  {
+    source: "25A-D2-DENIED-DEDUCTIONS: $5,000 excluded, and $2,000 of its deductions denied",
+    facts: {
+      agi: 78000,
+      excludedForeignIncome: 5000,
+      deductionsDenied: 2000,
+      students: [student([tuition(4000)])],
+    },
     gives: { line7: 1750 },
   },
   {
