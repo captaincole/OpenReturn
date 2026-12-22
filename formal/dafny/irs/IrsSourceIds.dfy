@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       151 section IDs, 6331 block IDs
+ * Constants:       151 section IDs, 6333 block IDs
  */
 
 module IrsSourceIds {
@@ -4073,6 +4073,8 @@ module IrsSourceIds {
   const CORPUS_irs_8995a_inst_2025__line_15__b01: string := "irs-8995a-inst-2025::sec::line-15::b01"
   const CORPUS_irs_8995a_inst_2025__line_2__b01: string := "irs-8995a-inst-2025::sec::line-2::b01"
   const CORPUS_irs_8995a_inst_2025__line_34__b01: string := "irs-8995a-inst-2025::sec::line-34::b01"
+  const CORPUS_irs_8995a_inst_2025__line_4_2__b01: string := "irs-8995a-inst-2025::sec::line-4-2::b01"
+  const CORPUS_irs_8995a_inst_2025__line_4_3__b01: string := "irs-8995a-inst-2025::sec::line-4-3::b01"
   const CORPUS_irs_8995a_inst_2025__schedule_c_form_8995_a_loss_netting_and__b01: string := "irs-8995a-inst-2025::sec::schedule-c-form-8995-a-loss-netting-and::b01"
   const CORPUS_irs_8995a_inst_2025__specific_instructions__b01: string := "irs-8995a-inst-2025::sec::specific-instructions::b01"
   const CORPUS_irs_8995a_scha_face_2025__face_part_i__b01: string := "irs-8995a-scha-face-2025::sec::face-part-i::b01"
