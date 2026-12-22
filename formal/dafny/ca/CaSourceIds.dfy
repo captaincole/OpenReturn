@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/ca/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-ca.db (sha256: ffddcb98a3351b8f0634b34c19482118a51448494736717008ec8d61cfeeccc7)
- * Constants:       40 section IDs, 597 block IDs
+ * Constants:       41 section IDs, 616 block IDs
  */
 
 module CaSourceIds {
@@ -44,6 +44,7 @@ module CaSourceIds {
   const SEC_CA_RTC_s18031: string := "ca-rtc-2025::sec::s18031"
   const SEC_CA_RTC_s18032: string := "ca-rtc-2025::sec::s18032"
   const SEC_CA_RTC_s18151: string := "ca-rtc-2025::sec::s18151"
+  const SEC_CA_RTC_s18572: string := "ca-rtc-2025::sec::s18572"
   const SEC_CA_RTC_s18623: string := "ca-rtc-2025::sec::s18623"
   const SEC_CA_RTC_s19136: string := "ca-rtc-2025::sec::s19136"
   const SEC_CA_RTC_s19900: string := "ca-rtc-2025::sec::s19900"
@@ -330,6 +331,7 @@ module CaSourceIds {
   const CORPUS_ca_540nr_face_2025__face_page_3__b01: string := "ca-540nr-face-2025::sec::face-page-3::b01"
   const CORPUS_ca_540nr_sched_p_face_2025__face_part_iii__b02: string := "ca-540nr-sched-p-face-2025::sec::face-part-iii::b02"
   const CORPUS_ca_540nr_sched_p_inst_2025__column_a_through_column_d_instructions__b01: string := "ca-540nr-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01"
+  const CORPUS_ca_541_sched_k1_inst_2025__line_13d_other_credits__b02: string := "ca-541-sched-k1-inst-2025::sec::line-13d-other-credits::b02"
   const CORPUS_ca_565_sched_k1_inst_2025__e_unitary_partners__b02: string := "ca-565-sched-k1-inst-2025::sec::e-unitary-partners::b02"
   const CORPUS_ca_5805_face_2025__face_header__b01: string := "ca-5805-face-2025::sec::face-header::b01"
   const CORPUS_ca_5805_face_2025__face_header__b02: string := "ca-5805-face-2025::sec::face-header::b02"
@@ -618,6 +620,24 @@ module CaSourceIds {
   const CA_RTC_s18032__c: string := "ca-rtc-2025::sec::s18032::c"
   const CA_RTC_s18032__d: string := "ca-rtc-2025::sec::s18032::d"
   const CA_RTC_s18151__text: string := "ca-rtc-2025::sec::s18151::text"
+  const CA_RTC_s18572__a: string := "ca-rtc-2025::sec::s18572::a"
+  const CA_RTC_s18572__b: string := "ca-rtc-2025::sec::s18572::b"
+  const CA_RTC_s18572__c: string := "ca-rtc-2025::sec::s18572::c"
+  const CA_RTC_s18572__d_1: string := "ca-rtc-2025::sec::s18572::d-1"
+  const CA_RTC_s18572__d_2: string := "ca-rtc-2025::sec::s18572::d-2"
+  const CA_RTC_s18572__d_2_A: string := "ca-rtc-2025::sec::s18572::d-2-A"
+  const CA_RTC_s18572__d_2_B: string := "ca-rtc-2025::sec::s18572::d-2-B"
+  const CA_RTC_s18572__d_2_C: string := "ca-rtc-2025::sec::s18572::d-2-C"
+  const CA_RTC_s18572__d_2_D: string := "ca-rtc-2025::sec::s18572::d-2-D"
+  const CA_RTC_s18572__d_2_E: string := "ca-rtc-2025::sec::s18572::d-2-E"
+  const CA_RTC_s18572__d_2_E_i: string := "ca-rtc-2025::sec::s18572::d-2-E-i"
+  const CA_RTC_s18572__d_2_E_ii: string := "ca-rtc-2025::sec::s18572::d-2-E-ii"
+  const CA_RTC_s18572__d_2_E_iii: string := "ca-rtc-2025::sec::s18572::d-2-E-iii"
+  const CA_RTC_s18572__d_2_E_iv: string := "ca-rtc-2025::sec::s18572::d-2-E-iv"
+  const CA_RTC_s18572__d_2_E_v: string := "ca-rtc-2025::sec::s18572::d-2-E-v"
+  const CA_RTC_s18572__d_2_E_vi: string := "ca-rtc-2025::sec::s18572::d-2-E-vi"
+  const CA_RTC_s18572__e: string := "ca-rtc-2025::sec::s18572::e"
+  const CA_RTC_s18572__f: string := "ca-rtc-2025::sec::s18572::f"
   const CA_RTC_s18623__a: string := "ca-rtc-2025::sec::s18623::a"
   const CA_RTC_s18623__b: string := "ca-rtc-2025::sec::s18623::b"
   const CA_RTC_s18623__c: string := "ca-rtc-2025::sec::s18623::c"

@@ -4,12 +4,17 @@
  * line 21 and the credit with code 242 on Form 540 lines 43 to 45, on each 2025 scenario that files
  * form FTB 3804-CR.
  *
- *   npx tsx formal/dafny/ca/sweeps/sweep17053.ts
+ *   npx tsx formal/dafny/ca/sweeps/sweep17052.ts
  *
  * Where each field of `Facts` comes from:
  *   - The scenario's facts: entityCredits (`ca_pte_elective_credit.*`), carryovers
  *     (`prior_year.ca_pte_elective_credit_carryover` and its answer about an LLC) and llcs
  *     (`ca_disregarded_entity.tax_on_income`).
+ *   - llcs also has what the other credits of the LLC use: the facts say which credits came through it,
+ *     and the engine's lines what they use.
+ *   - A constant: the spouses' part of a credit on a separate return is always "the whole of the stated
+ *     amount". The engine takes one stated part and does not ask how the spouses divided the credit, so a
+ *     division that § 17039(e)(3) does not allow passes.
  *   - Engine lines:
  *       netTax: Form 540 line 35. sweep17041.ts checks it.
  *       tentativeMinimumTax: Schedule P (540) Part III line 2 (CA_RTC_17062_AMT). It changes no result
@@ -36,6 +41,7 @@ import {
   loadModules,
   scenarioNamed,
   toDafny,
+  unnoticedChanges,
   violationsOf,
   wholeReturn,
   type Evaluated,
@@ -59,8 +65,8 @@ const LLC_TAXES = "ca_disregarded_entity.tax_on_income";
 
 /* === The compiled module === */
 
-const dafny = loadModules(["CA__RTC__17053__98__PteCredit"]);
-const pte = dafny.CA__RTC__17053__98__PteCredit;
+const dafny = loadModules(["CA__RTC__17052__10__PteCredit"]);
+const pte = dafny.CA__RTC__17052__10__PteCredit;
 const rules = pte.__default;
 const int = (value: number) => toDafny(dafny, value);
 const sequence = (values: unknown[]) => dafny._dafny.Seq.of(...values);
@@ -75,6 +81,8 @@ interface CreditFacts {
   entityCredits: Array<{ cents: number; llc: Llc }>;
   carryovers: Array<{ creditYear: number; amount: number; llc: Llc }>;
   llcTaxes: number[];
+  /* What the other credits that came through the LLC use, before this credit. */
+  otherCreditsOfTheLlc: number;
 }
 
 const holding = (llc: Llc) =>
@@ -93,6 +101,7 @@ const factsToDafny = (facts: CreditFacts): unknown =>
         pte.EntityCredit.create_EntityCredit(
           holding(llc),
           pte.CreditSource.create_ReportedOnK1(int(cents)),
+          pte.SpousesPart.create_WholeCredit(),
         ),
       ),
     ),
@@ -101,9 +110,13 @@ const factsToDafny = (facts: CreditFacts): unknown =>
         pte.Carryover.create_Carryover(int(creditYear), int(amount), holding(llc)),
       ),
     ),
-    // The other credits of the LLC are read only by the reading that is not followed.
     sequence(
-      facts.llcTaxes.map((tax) => pte.DisregardedLlc.create_DisregardedLlc(int(tax), int(0))),
+      facts.llcTaxes.map((tax, llc) =>
+        pte.DisregardedLlc.create_DisregardedLlc(
+          int(tax),
+          int(llc === 0 ? facts.otherCreditsOfTheLlc : 0),
+        ),
+      ),
     ),
   );
 
@@ -182,6 +195,8 @@ const creditsApplied = (result: Evaluated): Array<{ code: string; used: number }
     ? schedulePCredits(linesOf(result, SCHEDULE_P))
     : form540Credits(linesOf(result, "form-540"));
 
+type Fact = Scenario["facts"][number];
+
 interface StatedCredit {
   credit: number;
   throughDisregardedSmllc?: boolean;
@@ -198,6 +213,29 @@ const statedLlcTaxes = (scenario: Scenario): number[] =>
   ((factValue(scenario, LLC_TAXES) ?? []) as Array<{ taxOnIncome: number }>).map(
     ({ taxOnIncome }) => taxOnIncome,
   );
+
+/* The facts of the other credits that can come through an LLC in this sweep, and their codes. */
+const COLLEGE_ACCESS = { facts: /^ca_college_access/, code: "235" };
+
+/* True for a fact that says that its credit, or its carryover, came through a disregarded LLC. */
+const saysThroughLlc = ({ key, value }: Fact): boolean =>
+  /"throughDisregarded(Smllc|Entity)":true/.test(JSON.stringify(value) ?? "") ||
+  (value === true && /disregarded|through_smllc/.test(key));
+
+/*
+ * § 17039(g): the other credits of the LLC take its limit first. Only a return where all of a credit
+ * came through the LLC tells how much of its use is the LLC's, so any other case is an error here.
+ */
+function otherCreditsOfTheLlc(scenario: Scenario, applied: Array<{ code: string; used: number }>) {
+  const isPte = ({ key }: Fact) => key.startsWith(CREDIT_PREFIX) || key === CARRYOVER_THROUGH_LLC;
+  const through = scenario.facts.filter((fact) => saysThroughLlc(fact) && !isPte(fact));
+  if (through.length === 0) return 0;
+  const credits = scenario.facts.filter(({ key }) => COLLEGE_ACCESS.facts.test(key));
+  const stated = credits.filter(({ value }) => typeof value === "object");
+  if (through.some((fact) => !credits.includes(fact)) || !stated.every(saysThroughLlc))
+    throw new Error("another credit came through an LLC, and this sweep cannot tell what it uses");
+  return sum(applied.filter(({ code }) => code === COLLEGE_ACCESS.code).map(({ used }) => used));
+}
 
 /*
  * The one LLC of a credit is number 0. Several LLCs are a gap of the engine, because no fact names the
@@ -222,6 +260,7 @@ function factsOf(scenario: Scenario, result: Evaluated): CreditFacts {
     })),
     carryovers: carryover === 0 ? [] : [{ creditYear: 2024, amount: carryover, llc: carryoverLlc }],
     llcTaxes: statedLlcTaxes(scenario),
+    otherCreditsOfTheLlc: otherCreditsOfTheLlc(scenario, before),
   };
 }
 
@@ -286,6 +325,19 @@ const tracker = new SweepTracker();
 const leftOut: string[] = [];
 const passing = new Map<string, [CreditFacts, Lines]>();
 const seen = new Set<string>();
+const unnoticed = new Map<string, number>();
+const INPUT_LINES = [
+  "form-540.line.35_total_tax_after_credits",
+  "form-540.line.40_child_dependent_care_credit",
+  "form-540.line.43_credit_amount",
+  "form-540.line.44_credit_amount",
+  "form-540.line.45_schedule_p_credits",
+  "form-540.line.46_renters_credit",
+  `${SCHEDULE_P}.1.part3.2_tentative_minimum_tax`,
+  `${SCHEDULE_P}.2.part3.6_credit_used_col_b`,
+  `${SCHEDULE_P}.3.part3.16_credit_used_col_b`,
+  `${SCHEDULE_P}.3.part3.20_other_state_tax_credit_used_col_b`,
+];
 const reached = new Map<string, number>();
 const count = (rule: string, isReached: boolean) =>
   reached.set(rule, (reached.get(rule) ?? 0) + (isReached ? 1 : 0));
@@ -350,6 +402,30 @@ function sweepReturn(scenario: Scenario, result: Evaluated): void {
   }
   tracker.recordPass();
   passing.set(scenario.name, [facts, lines]);
+  const isNoticed = (changed: Evaluated) => {
+    const now = checkReturn(scenario, changed);
+    return typeof now === "string" || now.length > 0;
+  };
+  const inputs = [...INPUT_LINES, ...Object.values(PART_II), ...LINE_21];
+  for (const fieldId of unnoticedChanges(result, inputs, isNoticed))
+    unnoticed.set(fieldId, (unnoticed.get(fieldId) ?? 0) + 1);
+}
+
+/* The return of a wrong input, with every later line figured from it: does a clause notice? */
+function wrongInputsThatPass(): void {
+  const lawful = (facts: CreditFacts): Violation[] => {
+    const given = factsToDafny(facts);
+    return violationsOf(rules.Check__CA__RTC__17052__10(given, rules.LawfulReturn(given)));
+  };
+  const inputs = ["netTax", "creditsBefore", "filmCredit"] as const;
+  for (const name of inputs) {
+    const passes = [...passing.values()].filter(
+      ([facts]) => lawful({ ...facts, [name]: facts[name] + 1000 }).length === 0,
+    );
+    console.log(
+      `NOT CHECKED: ${name}. $1,000 too much, carried through to every later line, passes on ${passes.length} of ${passing.size} returns.${name === "netTax" ? " sweep17041.ts checks it." : " No sweep checks all of it."}`,
+    );
+  }
 }
 
 /* A scenario with the credit's facts must have the form. */
@@ -367,15 +443,14 @@ async function everyStatedCreditIsOnAForm(): Promise<void> {
 
 /* === The engine on facts that no scenario has === */
 
-type Fact = Scenario["facts"][number];
-
 /* The scenario with facts replaced or added; an undefined value takes the fact out. */
 function withFacts(scenario: Scenario, changes: Record<string, unknown>): Scenario {
   const kept = scenario.facts.filter(({ key }) => !(key in changes));
   const added = Object.entries(changes)
     .filter(([, value]) => value !== undefined)
     .map(([key, value]): Fact => {
-      const category = key.startsWith(CREDIT_PREFIX) ? "state_local_tax" : "other";
+      const isK1Credit = /^ca_(pte_elective_credit|college_access_pass_through)\./.test(key);
+      const category = isK1Credit ? "state_local_tax" : "other";
       return { ...scenario.facts[0], id: `sweep-${key}`, category, key, value } as Fact;
     });
   return { ...scenario, facts: [...kept, ...added] };
@@ -521,6 +596,7 @@ async function twoLlcs(): Promise<void> {
     ],
     carryovers: [{ creditYear: 2023, amount: 2500, llc: 1 }],
     llcTaxes: [1000, 2000],
+    otherCreditsOfTheLlc: 0,
   };
   const used = lawAmount("Clause__3804CR__PartII__Line4", facts);
   console.log(
@@ -528,6 +604,68 @@ async function twoLlcs(): Promise<void> {
   );
   if (used === 3000 && typeof found === "string") tracker.recordPass();
   else tracker.recordFail(`two LLCs: law ${used}, and the engine's gap must be there`);
+}
+
+/*
+ * One LLC adds $3,000 of tax. A $2,500 college access credit (FTB 3592) and a $2,000 credit of this
+ * section come through it. The engine gives each credit the whole limit (its decision facts-6).
+ */
+const SHARED_LIMIT = { line4: 2000, bothCredits: 4500, law: 500, lawBothCredits: 3000 };
+
+async function sharedLimit(): Promise<void> {
+  const domon = await scenarioNamed("domon");
+  const noOtherState = domon.facts
+    .filter(({ key }) => key.startsWith("other_state_tax."))
+    .map(({ key }) => [key, undefined]);
+  const scenario = withCredits(domon, [{ credit: 2000, throughDisregardedSmllc: true }], {
+    ...llcs(3000),
+    ...Object.fromEntries(noOtherState),
+    "ca_college_access_pass_through.made-up": {
+      entityName: "Made-up LLC",
+      entityIdType: "sos_file_number",
+      entityId: "202100000009",
+      credit: 2500,
+      throughDisregardedSmllc: true,
+    },
+    "prior_year.ca_college_access_credit_carryover": 0,
+    "ca_college_access.federal_cash_gift_deducted": 0,
+  });
+  const result = await wholeReturn(scenario);
+  const facts = factsOf(scenario, result);
+  const { line4 } = linesOnReturn(result);
+  const law = lawAmount("Clause__3804CR__PartII__Line4", facts);
+  const found = {
+    line4,
+    bothCredits: line4 + facts.otherCreditsOfTheLlc,
+    law,
+    lawBothCredits: law + facts.otherCreditsOfTheLlc,
+  };
+  console.log("KNOWN DIFFERENCE between the engine and the law. No scenario reaches it:");
+  console.log(
+    `  - One LLC adds $3,000 of tax, with a $2,500 credit (FTB 3592) and a $2,000 credit (3804-CR): the engine uses $${found.bothCredits} (line 4 $${line4}), the law $${found.lawBothCredits} (line 4 $${law}). The Form 568 booklet has one limit "on all LLC credits" (CA17039-G-ONE-LIMIT). The engine's decision facts-6 reads § 17039(g)(2) for each credit.`,
+  );
+  if (JSON.stringify(found) !== JSON.stringify(SHARED_LIMIT))
+    tracker.recordFail(`the known difference changed or went away: ${JSON.stringify(found)}`);
+}
+
+/* § 17052.10(c): the credit of a year, and the returns that can use it. The engine asks for no year. */
+function checkCarryoverYears(): void {
+  const cases: Array<[creditYear: number, taxYear: number, isAllowed: boolean]> = [
+    ...[2020, 2021, 2022, 2023, 2024].map((year): [number, number, boolean] => [year, 2025, true]),
+    [2019, 2025, false],
+    [2025, 2025, false],
+    [2021, 2026, true],
+    [2021, 2027, false],
+  ];
+  for (const [creditYear, taxYear, isAllowed] of cases) {
+    const one = pte.Carryover.create_Carryover(int(creditYear), int(1000), holding(undefined));
+    const amount = rules.Clause__17052__10__c__Carryover(int(taxYear), one).toNumber();
+    if (amount === (isAllowed ? 1000 : 0)) tracker.recordPass();
+    else tracker.recordFail(`a carryover of ${creditYear} on the ${taxYear} return: ${amount}`);
+  }
+  console.log(
+    `Carryover years: ${cases.length} cases. A credit of 2021 is used up to 2026 and is lost in 2027. In 2025 no carryover has ended, because the credit began in 2021.`,
+  );
 }
 
 /* === The entity's rules, against amounts worked out by hand === */
@@ -544,7 +682,10 @@ const ELECTION = {
   yearEnds: 2025,
   qualifiedNetIncome: 1_000_000,
   priorYearElectiveTax: 80_000,
+  yearHasAJune15: true,
+  deadlinePostponed: false,
   paidByJune15: 40_000,
+  paidByThePostponedDate: 40_000,
   paidInAll: 93_000,
   ownerConsented: true,
   guaranteedPayments: 0,
@@ -569,6 +710,25 @@ const ELECTIONS: Array<[what: string, Partial<Election>, in2025: number, in2026:
     46_500,
     0,
   ],
+  [
+    "formed in July 2025, no payment in 2025",
+    { yearHasAJune15: false, priorYearElectiveTax: 0, paidByJune15: 0, paidByThePostponedDate: 0 },
+    46_500,
+    0,
+  ],
+  [
+    "in Los Angeles County, half of last year's tax paid by October 15",
+    { deadlinePostponed: true, paidByJune15: 0 },
+    46_500,
+    0,
+  ],
+  [
+    "in Los Angeles County, $39,999 by October 15",
+    { deadlinePostponed: true, paidByJune15: 0, paidByThePostponedDate: 39_999 },
+    0,
+    0,
+  ],
+  ["elsewhere, the same payment by October 15", { paidByJune15: 0 }, 0, 0],
   ["it pays $95,000, too much", { paidInAll: 95_000 }, 46_500, 0],
   ["it pays $60,000 and owes the balance", { paidInAll: 60_000 }, 46_500, 0],
   ["the owner does not consent", { ownerConsented: false }, 0, 0],
@@ -604,6 +764,31 @@ function checkElections(): void {
   const tax = rules.Clause__19900__a__ElectiveTax(electionToDafny(ELECTION)).toNumber();
   if (tax === 93_000) tracker.recordPass();
   else tracker.recordFail(`the entity's tax is ${tax}, by hand 93,000`);
+}
+
+/* A trust's beneficiary, a partner of a partner, and spouses who file separately: $1,000 on the K-1. */
+function checkHoldersAndSpouses(): void {
+  const { Holding, SpousesPart } = pte;
+  const [whole, half, none] = [
+    SpousesPart.create_WholeCredit(),
+    SpousesPart.create_HalfOfTheCredit(),
+    SpousesPart.create_TheSpouseHasTheCredit(),
+  ];
+  const cases: Array<[what: string, holding: unknown, part: unknown, credit: number]> = [
+    ["a trust passes the credit to the filer", Holding.create_HeldByTrust(), whole, 1000],
+    ["the filer is a partner of the owner", Holding.create_HeldByPartnership(), whole, 0],
+    ["another disregarded entity", Holding.create_HeldByOtherDisregardedEntity(), whole, 0],
+    ["separate returns, divided equally", holding(undefined), half, 500],
+    ["separate returns, the spouse has it", holding(undefined), none, 0],
+  ];
+  for (const [what, held, part, credit] of cases) {
+    const source = pte.CreditSource.create_ReportedOnK1(int(100_000));
+    const row = pte.EntityCredit.create_EntityCredit(held, source, part);
+    const amount = rules.Clause__3804CR__ColumnC(int(2025), row).toNumber();
+    console.log(`  - ${what}: $${amount} of $1,000`);
+    if (amount === credit) tracker.recordPass();
+    else tracker.recordFail(`${what}: ${amount}, by hand ${credit}`);
+  }
 }
 
 /* === Negative tests === */
@@ -697,13 +882,21 @@ async function main(): Promise<void> {
   for (const [rule, found] of reached) console.log(`  ${String(found).padStart(4)}  ${rule}`);
   console.log(`Left out (${leftOut.length}):`);
   for (const each of leftOut) console.log(`  - ${each}`);
+  console.log(
+    "Lines where $1,000 more, on that line alone, passes, and on how many returns (inputs that nothing repeats):",
+  );
+  for (const [fieldId, found] of unnoticed)
+    console.log(`  ${String(found).padStart(4)}  ${fieldId}`);
+  wrongInputsThatPass();
   await checkMadeUpReturns();
   await minimumTaxStays();
   await twoLlcs();
+  await sharedLimit();
+  checkCarryoverYears();
   checkElections();
-  console.log("KNOWN DIFFERENCES between the engine and the law: none found.");
+  checkHoldersAndSpouses();
   for (const name of ["teslyn", "domon"]) negativeTests(name);
-  tracker.finish("CA-17053");
+  tracker.finish("CA-17052");
 }
 
 main().catch((error: unknown) => {

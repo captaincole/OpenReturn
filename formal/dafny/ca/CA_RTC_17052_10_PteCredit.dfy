@@ -2,8 +2,8 @@
  * California R&TC § 17052.10: the pass-through entity elective tax credit for tax year 2025, on form
  * FTB 3804-CR, Schedule P (540) line 21 and Form 540 lines 43 to 45.
  *
- * The name of this module is not right: § 17053.98 is a motion picture credit, and § 17039.4 holds the
- * $5,000,000 limit on business credits. § 17039.4(c)(5) leaves this credit out of that limit.
+ * The $5,000,000 limit on business credits is in § 17039.4, and its subdivision (c)(5) leaves this
+ * credit out of the limit.
  *
  * A partnership or S corporation elects to pay a tax of 9.3 percent on its owners' income (§ 19900).
  * Each owner who consents has a credit of 9.3 percent of the owner's own share (§ 17052.10(b)(2)).
@@ -28,7 +28,7 @@
 include "../shared/TaxCore.dfy"
 include "CaSourceIds.dfy"
 
-module CA_RTC_17053_98_PteCredit {
+module CA_RTC_17052_10_PteCredit {
   import opened TaxCore
   import CaSourceIds
 
@@ -74,6 +74,9 @@ module CA_RTC_17053_98_PteCredit {
   // § 18623(a)(2): a half dollar or more is a whole dollar.
   const HALF_DOLLAR_a2 := StatuteNumber(50, "one-half dollar ($0.50) or more", CaSourceIds.CA_RTC_s18623__a)
 
+  // § 17039(e)(3): the credit "may be taken by either or equally divided between them".
+  const EQUAL_PARTS_e3: int := 1 + 1
+
   // The text writes this number as a word: "in the following taxable year, and succeeding four years".
   const SUCCEEDING_YEARS_c: int := 1 + 1 + 1 + 1
   // The base of the tenth in "9.3 percent".
@@ -101,8 +104,8 @@ module CA_RTC_17053_98_PteCredit {
     chosen         := OwnersCreditStands,
     rejected       := NoCreditUntilPaid,
     chosenSource   := CaSourceIds.CA_RTC_s17052_10__b_2 + "; " + CaSourceIds.CA_RTC_s17052_10__e + "; " + CaSourceIds.CA_RTC_s19904__b,
-    rejectedSource := CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01,
-    reason         := "The credit is a percentage of income \"subject to the election\", not of tax paid. § 17052.10(e)(1)(A) names one payment, that of § 19904(b), which is the June 15 payment. The state collects the balance from the entity (§ 19900(b)(2)). The form gives no credit when the entity \"did not pay the elective tax as required\", which can also mean the June 15 payment."
+    rejectedSource := CaSourceIds.CORPUS_ca_3804cr_inst_2025__line_1_column_c_pte_elective_tax_credit_s__b01 + "; " + CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01,
+    reason         := "The credit is a percentage of income \"subject to the election\", not of tax paid. § 17052.10(e)(1)(A) names one payment, that of § 19904(b), which is the June 15 payment. The state collects the balance from the entity (§ 19900(b)(2)). The form says that an owner \"can only claim a credit for payment of the tax made by the electing qualified PTE\", and gives none when the entity \"did not pay the elective tax as required\"."
   )
 
   // The entity pays more than its tax. § 17052.10(e)(1)(B) names this case and does not say how much of
@@ -140,18 +143,40 @@ module CA_RTC_17053_98_PteCredit {
   )
 
   // Two credits of different sections come through one disregarded LLC. Do they share its limit?
-  datatype LlcLimit = EachCreditOnItsOwn | AllCreditsTogether
+  datatype LlcLimit = AllCreditsTogether | EachCreditOnItsOwn
   const ACTIVE_LLC_LIMIT_RULE: RuleChoice<LlcLimit> := RuleChoice(
     id             := "CA17039-G-ONE-LIMIT",
-    chosen         := EachCreditOnItsOwn,
-    rejected       := AllCreditsTogether,
-    chosenSource   := CaSourceIds.CA_RTC_s17039__g_2 + "; " + CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01,
-    rejectedSource := CaSourceIds.CA_RTC_s17039__g_1,
-    reason         := "Paragraph (2) limits \"the amount of any credit\". Where the Code means a total it says so: \"the total of all business credits\" (§ 17039.4(a)). Each credit form states the limit for its own credit. Open for a tax professional: paragraph (1) can be read as one limit for the entity, because the credits together then take no more than the tax on its income."
+    chosen         := AllCreditsTogether,
+    rejected       := EachCreditOnItsOwn,
+    chosenSource   := CaSourceIds.CA_RTC_s17039__g_1 + "; " + CaSourceIds.CA_RTC_s17039__g_2 + "; FTB Form 568 booklet, 2025, page 13",
+    rejectedSource := CaSourceIds.CA_RTC_s17039__g_2 + "; " + CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01,
+    reason         := "Paragraph (2) limits \"the amount of any credit\", and can mean each credit or all of them. The Board's booklet for Form 568 decides it. In its example the tax with the LLC's income is $2,000 more, \"which is the C corporation's credit limitation on all LLC credits\". (§ 23036(i) has the same words for a corporation.) The credits take the limit in the order of § 17039(a), so this one takes what the others leave."
+  )
+
+  // An entity's taxable year has no June 15: it was formed in July.
+  datatype NoJune15 = NoPaymentIsRequired | NoElection
+  const ACTIVE_NO_JUNE_15_RULE: RuleChoice<NoJune15> := RuleChoice(
+    id             := "CA19904-NO-JUNE-15",
+    chosen         := NoPaymentIsRequired,
+    rejected       := NoElection,
+    chosenSource   := CaSourceIds.CA_RTC_s19904__a_2 + "; Spidell, California's Passthrough Entity Tax (2023), page 14",
+    rejectedSource := CaSourceIds.CA_RTC_s19904__b,
+    reason         := "§ 19904(a)(2)(A) asks for the payment by \"June 15th during the taxable year of the election\". A taxable year with no June 15 has no such date, so no payment is \"required in subparagraph (A)\" and (b) takes no election away. Read alone, (b) ends the election \"if no payment is made\"."
+  )
+
+  // A trust owns the interest, and passes the credit to a beneficiary.
+  datatype TrustsCredit = PassesToTheBeneficiary | StaysWithTheTrust
+  const ACTIVE_TRUST_RULE: RuleChoice<TrustsCredit> := RuleChoice(
+    id             := "CA17052_10-TRUST-BENEFICIARY",
+    chosen         := PassesToTheBeneficiary,
+    rejected       := StaysWithTheTrust,
+    chosenSource   := CaSourceIds.CORPUS_ca_3804cr_inst_2025__b_definitions__b02 + "; " + CaSourceIds.CORPUS_ca_541_sched_k1_inst_2025__line_13d_other_credits__b02 + "; Spidell, California's Passthrough Entity Tax (2023), page 5",
+    rejectedSource := CaSourceIds.CA_RTC_s17052_10__b_3_A,
+    reason         := "§ 17052.10(b)(3)(A) gives the credit to the \"partner, shareholder, or member\", which is the trust. The form says that a trust \"may pass-through all or a part of its credit to one or more of its beneficiaries\", and the Board has confirmed it."
   )
 
   function ConflictRecords(): seq<RuleConflictRecord> {
-    var name := "CA_RTC_17053_98_PteCredit";
+    var name := "CA_RTC_17052_10_PteCredit";
     [
       RuleConflictRecord(
         ACTIVE_OWNERS_YEAR_RULE.id, name, "partial_conflict",
@@ -185,10 +210,22 @@ module CA_RTC_17053_98_PteCredit {
         ACTIVE_MINIMUM_TAX_RULE.reason
       ),
       RuleConflictRecord(
-        ACTIVE_LLC_LIMIT_RULE.id, name, "choice", "EachCreditOnItsOwn", "AllCreditsTogether",
+        ACTIVE_LLC_LIMIT_RULE.id, name, "choice", "AllCreditsTogether", "EachCreditOnItsOwn",
         ACTIVE_LLC_LIMIT_RULE.chosenSource, ACTIVE_LLC_LIMIT_RULE.rejectedSource,
         "Two credits or more through one disregarded LLC, together above the tax on its income",
         ACTIVE_LLC_LIMIT_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_NO_JUNE_15_RULE.id, name, "choice", "NoPaymentIsRequired", "NoElection",
+        ACTIVE_NO_JUNE_15_RULE.chosenSource, ACTIVE_NO_JUNE_15_RULE.rejectedSource,
+        "An electing entity whose taxable year has no June 15",
+        ACTIVE_NO_JUNE_15_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_TRUST_RULE.id, name, "partial_conflict", "PassesToTheBeneficiary", "StaysWithTheTrust",
+        ACTIVE_TRUST_RULE.chosenSource, ACTIVE_TRUST_RULE.rejectedSource,
+        "A credit that a trust reports to the filer on Schedule K-1 (541)",
+        ACTIVE_TRUST_RULE.reason
       )
     ]
   }
@@ -202,6 +239,7 @@ module CA_RTC_17053_98_PteCredit {
     | HeldDirectly
     | HeldByLlc(llc: nat)              // A disregarded LLC of the filer: its place in Facts.llcs
     | HeldByOtherDisregardedEntity     // Any other disregarded business entity
+    | HeldByTrust                      // The filer is a beneficiary: Schedule K-1 (541), line 13d
     | HeldByPartnership                // The filer is a partner in a partnership that is the owner
 
   // The election and the owner's part of it, as the entity knows them. The engine does not take these
@@ -217,7 +255,11 @@ module CA_RTC_17053_98_PteCredit {
     yearEnds: int,                     // and ends. For a 52-53-week year, as IRC § 441(f)(2) counts it.
     qualifiedNetIncome: Dollars,       // The whole entity's, for all consenting owners
     priorYearElectiveTax: Dollars,     // What the entity paid for the year before
+    yearHasAJune15: bool,              // No for a first year that starts after it, or a last year that ends before
+    deadlinePostponed: bool,           // § 18572: for a business in Los Angeles County, June 15, 2025, is
+                                       // October 15, 2025
     paidByJune15: Dollars,
+    paidByThePostponedDate: Dollars,   // The same payments and any more until that date
     paidInAll: Dollars,
     ownerConsented: bool,
     guaranteedPayments: Dollars,       // The owner's, and the owner's share: only what Part 10 taxes
@@ -225,12 +267,16 @@ module CA_RTC_17053_98_PteCredit {
   )
 
   datatype CreditSource =
-    | ReportedOnK1(credit: Cents)      // As the Schedule K-1 for this year reports it. On a separate
-                                       // return, the part that this return claims (§ 17039(e)(3)).
+    | ReportedOnK1(credit: Cents)      // As the Schedule K-1 for this year reports it
     | FromElection(election: Election)
 
+  // § 17039(e)(3): spouses who file separate returns. On any other return, WholeCredit. The engine takes
+  // the part that this return claims as one stated amount and does not ask how it was divided. So the
+  // sweep passes WholeCredit, and a wrong division (70 percent and 30 percent) is not noticed.
+  datatype SpousesPart = WholeCredit | HalfOfTheCredit | TheSpouseHasTheCredit
+
   // One row of form FTB 3804-CR, Part I.
-  datatype EntityCredit = EntityCredit(holding: Holding, source: CreditSource)
+  datatype EntityCredit = EntityCredit(holding: Holding, source: CreditSource, part: SpousesPart)
 
   // A credit of an earlier year that is not used yet.
   datatype Carryover = Carryover(creditYear: int, amount: Dollars, holding: Holding)
@@ -238,7 +284,8 @@ module CA_RTC_17053_98_PteCredit {
   // § 17039(g)(2). The filer states the first amount to the engine.
   datatype DisregardedLlc = DisregardedLlc(
     addedTax: int,                     // The regular tax with the LLC's income, less the tax without it
-    otherCreditsUsed: Dollars          // Credits of other sections that came through it, as used this year
+    otherCreditsUsed: Dollars          // What the credits of other sections that came through it use this
+                                       // year, before this credit. No module covers them.
   )
 
   // Schedule P (540), line 24. CA_RTC_17062_AMT figures it.
@@ -263,6 +310,9 @@ module CA_RTC_17053_98_PteCredit {
     && (forall i :: 0 <= i < |f.entityCredits| ==> KnownLlc(f.entityCredits[i].holding, f.llcs))
     && (forall i :: 0 <= i < |f.entityCredits| ==>
           f.entityCredits[i].source.ReportedOnK1? ==> f.entityCredits[i].source.credit >= 0)
+    // A trust reports what it passes on, so a beneficiary's credit is not figured from the election.
+    && (forall i :: 0 <= i < |f.entityCredits| ==>
+          f.entityCredits[i].holding.HeldByTrust? ==> f.entityCredits[i].source.ReportedOnK1?)
     && (forall i :: 0 <= i < |f.carryovers| ==>
           KnownLlc(f.carryovers[i].holding, f.llcs) && f.carryovers[i].amount >= 0)
   }
@@ -293,11 +343,20 @@ module CA_RTC_17053_98_PteCredit {
     && !e.inCombinedReport
   }
 
+  // § 18572(a) and (b): what the entity paid by its June 15 date, or by the date to which the state
+  // postpones it after a disaster.
+  function Clause_18572_PaidInTime(e: Election): Dollars {
+    if e.deadlinePostponed then e.paidByThePostponedDate else e.paidByJune15
+  }
+
   // § 19904(a)(2)(A): "either 50 percent of the elective tax paid the prior taxable year or one
   // thousand dollars ($1,000), whichever is greater".
   predicate Clause_19904_a_2_JunePaymentMade(e: Election) {
-    && e.paidByJune15 >= JUNE_LEAST_a2A.value
-    && e.paidByJune15 * PERCENT >= JUNE_SHARE_a2A.value * e.priorYearElectiveTax
+    var paid := Clause_18572_PaidInTime(e);
+    if !e.yearHasAJune15 && ACTIVE_NO_JUNE_15_RULE.chosen == NoPaymentIsRequired then true
+    else
+      && paid >= JUNE_LEAST_a2A.value
+      && paid * PERCENT >= JUNE_SHARE_a2A.value * e.priorYearElectiveTax
   }
 
   // § 19904(b): "if no payment is made as required ... the qualified entity may not make the election".
@@ -333,6 +392,7 @@ module CA_RTC_17053_98_PteCredit {
     case HeldDirectly => true
     case HeldByLlc(_) => true
     case HeldByOtherDisregardedEntity => false
+    case HeldByTrust => ACTIVE_TRUST_RULE.chosen == PassesToTheBeneficiary
     case HeldByPartnership => false
   }
 
@@ -399,12 +459,22 @@ module CA_RTC_17053_98_PteCredit {
   // Form FTB 3804-CR, Part I and Part II lines 1 to 3
   // ---------------------------------------------------------------------------
 
+  // § 17039(e)(3): "In the case of spouses who file separate returns, the credit may be taken by either
+  // or equally divided between them".
+  function Clause_17039_e_3_ThisReturnsPart(credit: Dollars, part: SpousesPart): Dollars {
+    match part
+    case WholeCredit => credit
+    case HalfOfTheCredit => RoundRatio(credit, EQUAL_PARTS_e3)
+    case TheSpouseHasTheCredit => 0
+  }
+
   function Clause_3804CR_ColumnC(taxYear: int, row: EntityCredit): Dollars {
     if !Clause_17052_10_b_3_QualifiedTaxpayer(row.holding) then 0
     else
-      match row.source
-      case ReportedOnK1(credit) => Clause_18623_a_WholeDollars(credit)
-      case FromElection(election) => Clause_17052_10_Credit(taxYear, election)
+      var credit := match row.source
+        case ReportedOnK1(credit) => Clause_18623_a_WholeDollars(credit)
+        case FromElection(election) => Clause_17052_10_Credit(taxYear, election);
+      Clause_17039_e_3_ThisReturnsPart(credit, row.part)
   }
 
   function ColumnC(f: Facts): seq<Dollars> {
@@ -596,6 +666,7 @@ module CA_RTC_17053_98_PteCredit {
         CaSourceIds.CA_RTC_s19902__b,
         CaSourceIds.CA_RTC_s17052_10__b_1
       ]),
+      ClauseCitation("Clause_18572_PaidInTime", [CaSourceIds.CA_RTC_s18572__a, CaSourceIds.CA_RTC_s18572__b]),
       ClauseCitation("Clause_19904_a_2_JunePaymentMade", [CaSourceIds.CA_RTC_s19904__a_2]),
       ClauseCitation("Clause_19904_b_MayElect", [CaSourceIds.CA_RTC_s19904__b]),
       ClauseCitation("Clause_19900_ElectionMade", [
@@ -608,7 +679,13 @@ module CA_RTC_17053_98_PteCredit {
         CaSourceIds.CA_RTC_s17052_10__b_3,
         CaSourceIds.CA_RTC_s17052_10__b_3_A,
         CaSourceIds.CA_RTC_s17052_10__b_3_B,
-        CaSourceIds.CA_RTC_s17052_10__b_3_C
+        CaSourceIds.CA_RTC_s17052_10__b_3_C,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__b_definitions__b02,
+        CaSourceIds.CORPUS_ca_541_sched_k1_inst_2025__line_13d_other_credits__b02
+      ]),
+      ClauseCitation("Clause_17039_e_3_ThisReturnsPart", [
+        CaSourceIds.CA_RTC_s17039__e,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01
       ]),
       ClauseCitation("Clause_17851_InTheOwnersYear", [
         CaSourceIds.CA_RTC_s17851__text,
@@ -620,7 +697,10 @@ module CA_RTC_17053_98_PteCredit {
       ClauseCitation("Clause_17052_10_d_FiscalYear", [CaSourceIds.CA_RTC_s17052_10__d, CaSourceIds.CA_RTC_s17052_10__j]),
       ClauseCitation("Clause_17052_10_b_2_QualifiedAmount", [CaSourceIds.CA_RTC_s17052_10__b_2]),
       ClauseCitation("Clause_17052_10_e_1_B_LosesTheCredit", [CaSourceIds.CA_RTC_s17052_10__e]),
-      ClauseCitation("Clause_3804CR_E_LosesTheCredit", [CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01]),
+      ClauseCitation("Clause_3804CR_E_LosesTheCredit", [
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01,
+        CaSourceIds.CORPUS_ca_3804cr_inst_2025__line_1_column_c_pte_elective_tax_credit_s__b01
+      ]),
       ClauseCitation("Clause_17052_10_Credit", [
         CaSourceIds.CA_RTC_s17052_10__a,
         CaSourceIds.CA_RTC_s17052_10__b_3_A,
@@ -728,15 +808,27 @@ module CA_RTC_17053_98_PteCredit {
     ]
   }
 
+  function OtherWordsOnPostponement(): seq<string> {
+    [
+      CaSourceIds.CA_RTC_s18572__c, CaSourceIds.CA_RTC_s18572__d_1, CaSourceIds.CA_RTC_s18572__d_2,
+      CaSourceIds.CA_RTC_s18572__d_2_A, CaSourceIds.CA_RTC_s18572__d_2_B, CaSourceIds.CA_RTC_s18572__d_2_C,
+      CaSourceIds.CA_RTC_s18572__d_2_D, CaSourceIds.CA_RTC_s18572__d_2_E, CaSourceIds.CA_RTC_s18572__d_2_E_i,
+      CaSourceIds.CA_RTC_s18572__d_2_E_ii, CaSourceIds.CA_RTC_s18572__d_2_E_iii, CaSourceIds.CA_RTC_s18572__d_2_E_iv,
+      CaSourceIds.CA_RTC_s18572__d_2_E_v, CaSourceIds.CA_RTC_s18572__d_2_E_vi, CaSourceIds.CA_RTC_s18572__e,
+      CaSourceIds.CA_RTC_s18572__f
+    ]
+  }
+
   function Coverage(): ModuleCoverage {
     ModuleCoverage(
-      moduleName := "CA_RTC_17053_98_PteCredit",
+      moduleName := "CA_RTC_17052_10_PteCredit",
       coveredSections := [
         CaSourceIds.SEC_CA_RTC_s17052_10,
         CaSourceIds.SEC_CA_RTC_s17039,
         CaSourceIds.SEC_CA_RTC_s17039_4,
         CaSourceIds.SEC_CA_RTC_s17851,
         CaSourceIds.SEC_CA_RTC_s17087_5,
+        CaSourceIds.SEC_CA_RTC_s18572,
         CaSourceIds.SEC_CA_RTC_s19900,
         CaSourceIds.SEC_CA_RTC_s19902,
         CaSourceIds.SEC_CA_RTC_s19904
@@ -756,7 +848,6 @@ module CA_RTC_17053_98_PteCredit {
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17039__b, "The order inside one paragraph of (a). This credit is the only one in its paragraph."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17039__c_2, "A credit that the minimum tax denies. This credit is not one, by (c)(1)(AD)."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17039__d, "Carryovers of repealed credits. What they use is in creditsBefore, an input that no module covers."),
-        OutOfScopeBlock(CaSourceIds.CA_RTC_s17039__e, "Not checked: spouses who file separately choose who takes the credit, and the filer states the part of this return."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17039__f, "A credit figured at the partnership. The law figures this one from each owner's own share (§ 17052.10(b)(2))."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17039__h, "A credit of an entity's fiscal year after the credit has ended. For 2025 this credit has not ended."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17039__i, "The dates of the 2022 amendments to this section, which include 2025."),
@@ -771,6 +862,7 @@ module CA_RTC_17053_98_PteCredit {
         OutOfScopeBlock(CaSourceIds.CA_RTC_s19904__d, "It lets the Board adopt regulations. The Board has adopted none that changes an amount here.")
       ] + OutOfScope(OtherCreditsBelowTheMinimum(), "Another credit. What it uses is in creditsBefore or filmCredit, or it comes after this one.")
       + OutOfScope(LimitOnBusinessCredits(), "Not covered: the $5,000,000 limit on business credits. It changes what they use, an input here, and not this credit.")
+      + OutOfScope(OtherWordsOnPostponement(), "How the state sets a postponement, and who can ask for more time. The result is an input, deadlinePostponed.")
     )
   }
 
@@ -818,17 +910,29 @@ module CA_RTC_17053_98_PteCredit {
     ensures Clause_17052_10_c_Carryover(TAX_YEAR + 1, one) == one.amount
   {}
 
+  // An entity that did not exist on June 15, or whose date the state postponed, can elect.
+  lemma Theorem_ElectionWithNoPaymentByJune15(e: Election)
+    requires e.paidByJune15 == 0 && e.priorYearElectiveTax == 0
+    requires !e.yearHasAJune15 || (e.deadlinePostponed && e.paidByThePostponedDate >= JUNE_LEAST_a2A.value)
+    ensures Clause_19904_b_MayElect(e)
+  {}
+
   lemma RowsNotBelowZero(f: Facts)
     requires ValidFacts(f)
     ensures AllNonNeg(ColumnC(f)) && AllNonNeg(CarryoverAmounts(f))
   {
     forall i | 0 <= i < |f.entityCredits| ensures ColumnC(f)[i] >= 0 {
-      match f.entityCredits[i].source
-      case ReportedOnK1(credit) => RoundRatioNonNeg(credit, HALF_DOLLAR_a2.value + HALF_DOLLAR_a2.value);
-      case FromElection(e) =>
+      var row := f.entityCredits[i];
+      var whole := row.(part := WholeCredit);
+      if row.source.ReportedOnK1? {
+        RoundRatioNonNeg(row.source.credit, HALF_DOLLAR_a2.value + HALF_DOLLAR_a2.value);
+      } else {
+        var e := row.source.election;
         RoundRatioNonNeg(
           (CREDIT_RATE_b2.value * TENTHS + CREDIT_RATE_TENTHS_b2.value) * Pos(e.guaranteedPayments + e.shareOfIncome),
           PERCENT * TENTHS);
+      }
+      RoundRatioNonNeg(Clause_3804CR_ColumnC(TAX_YEAR, whole), EQUAL_PARTS_e3);
     }
   }
 
@@ -846,13 +950,13 @@ module CA_RTC_17053_98_PteCredit {
     SumSeqNonNeg(CarryoverAmounts(f));
   }
 
-  // § 17039(g)(2): when all the credits came through one LLC, carryovers too, the return uses no more
-  // than the tax on that LLC's income, and nothing when the LLC has a loss.
+  // § 17039(g): when all the credits came through one LLC, carryovers too, this credit and the others
+  // together use no more than the tax on that LLC's income, and nothing when the LLC has a loss.
   lemma Theorem_OneLlcsLimit(f: Facts)
     requires |f.llcs| == 1
     requires Clause_17039_g_2_CreditsOfTheLlc(f, 0) == Clause_3804CR_PartII_Line3(f)
-    ensures Clause_3804CR_PartII_Line4(f) <= Pos(f.llcs[0].addedTax)
-    ensures f.llcs[0].addedTax <= 0 ==> Clause_3804CR_PartII_Line4(f) <= 0
+    requires 0 <= f.llcs[0].otherCreditsUsed <= Pos(f.llcs[0].addedTax)
+    ensures Clause_3804CR_PartII_Line4(f) + f.llcs[0].otherCreditsUsed <= Pos(f.llcs[0].addedTax)
   {
     var held := seq(|f.llcs|, i requires 0 <= i < |f.llcs| =>
       Pos(Clause_17039_g_2_CreditsOfTheLlc(f, i) - Clause_17039_g_2_Limit(f.llcs[i])));

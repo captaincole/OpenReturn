@@ -371,6 +371,26 @@
     "ca-rtc-2025::sec::s18151": [
       "ca-rtc-2025::sec::s18151::text"
     ],
+    "ca-rtc-2025::sec::s18572": [
+      "ca-rtc-2025::sec::s18572::a",
+      "ca-rtc-2025::sec::s18572::b",
+      "ca-rtc-2025::sec::s18572::c",
+      "ca-rtc-2025::sec::s18572::d-1",
+      "ca-rtc-2025::sec::s18572::d-2",
+      "ca-rtc-2025::sec::s18572::d-2-A",
+      "ca-rtc-2025::sec::s18572::d-2-B",
+      "ca-rtc-2025::sec::s18572::d-2-C",
+      "ca-rtc-2025::sec::s18572::d-2-D",
+      "ca-rtc-2025::sec::s18572::d-2-E",
+      "ca-rtc-2025::sec::s18572::d-2-E-i",
+      "ca-rtc-2025::sec::s18572::d-2-E-ii",
+      "ca-rtc-2025::sec::s18572::d-2-E-iii",
+      "ca-rtc-2025::sec::s18572::d-2-E-iv",
+      "ca-rtc-2025::sec::s18572::d-2-E-v",
+      "ca-rtc-2025::sec::s18572::d-2-E-vi",
+      "ca-rtc-2025::sec::s18572::e",
+      "ca-rtc-2025::sec::s18572::f"
+    ],
     "ca-rtc-2025::sec::s18623": [
       "ca-rtc-2025::sec::s18623::a",
       "ca-rtc-2025::sec::s18623::b",
