@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       135 section IDs, 6621 block IDs
+ * Constants:       136 section IDs, 6637 block IDs
  */
 
 module IrsSourceIds {
@@ -62,6 +62,7 @@ module IrsSourceIds {
   const SEC_USC_s121: string := "usc-26-2025::sec::s121"
   const SEC_USC_s1211: string := "usc-26-2025::sec::s1211"
   const SEC_USC_s1212: string := "usc-26-2025::sec::s1212"
+  const SEC_USC_s1222: string := "usc-26-2025::sec::s1222"
   const SEC_USC_s1231: string := "usc-26-2025::sec::s1231"
   const SEC_USC_s1245: string := "usc-26-2025::sec::s1245"
   const SEC_USC_s1250: string := "usc-26-2025::sec::s1250"
@@ -2914,10 +2915,12 @@ module IrsSourceIds {
   const CORPUS_irs_8824_face_2025__face_part_iii__b01: string := "irs-8824-face-2025::sec::face-part-iii::b01"
   const CORPUS_irs_8824_face_2025__face_part_iii__b02: string := "irs-8824-face-2025::sec::face-part-iii::b02"
   const CORPUS_irs_8824_inst_2025__general_instructions__b01: string := "irs-8824-inst-2025::sec::general-instructions::b01"
+  const CORPUS_irs_8824_inst_2025__line_14__b01: string := "irs-8824-inst-2025::sec::line-14::b01"
   const CORPUS_irs_8824_inst_2025__line_18__b01: string := "irs-8824-inst-2025::sec::line-18::b01"
   const CORPUS_irs_8824_inst_2025__line_19__b02: string := "irs-8824-inst-2025::sec::line-19::b02"
   const CORPUS_irs_8824_inst_2025__line_20__b01: string := "irs-8824-inst-2025::sec::line-20::b01"
   const CORPUS_irs_8824_inst_2025__line_21__b01: string := "irs-8824-inst-2025::sec::line-21::b01"
+  const CORPUS_irs_8824_inst_2025__line_22__b01: string := "irs-8824-inst-2025::sec::line-22::b01"
   const CORPUS_irs_8824_inst_2025__line_24__b01: string := "irs-8824-inst-2025::sec::line-24::b01"
   const CORPUS_irs_8824_inst_2025__line_24__b02: string := "irs-8824-inst-2025::sec::line-24::b02"
   const CORPUS_irs_8824_inst_2025__line_24__b03: string := "irs-8824-inst-2025::sec::line-24::b03"
@@ -3109,6 +3112,8 @@ module IrsSourceIds {
   const CORPUS_irs_pub_526_2025__worksheet_2_applying_the_deduction_limits__b13: string := "irs-pub-526-2025::sec::worksheet-2-applying-the-deduction-limits::b13"
   const CORPUS_irs_pub_526_2025__worksheet_2_applying_the_deduction_limits__b14: string := "irs-pub-526-2025::sec::worksheet-2-applying-the-deduction-limits::b14"
   const CORPUS_irs_pub_526_2025__worksheet_2_applying_the_deduction_limits__b15: string := "irs-pub-526-2025::sec::worksheet-2-applying-the-deduction-limits::b15"
+  const CORPUS_irs_pub_544_2025__like_kind_exchanges_using_qualified__b01: string := "irs-pub-544-2025::sec::like-kind-exchanges-using-qualified::b01"
+  const CORPUS_irs_pub_544_2025__like_kind_exchanges_using_qualified__b05: string := "irs-pub-544-2025::sec::like-kind-exchanges-using-qualified::b05"
   const CORPUS_irs_pub_544_2025__like_kind_exchanges__b05: string := "irs-pub-544-2025::sec::like-kind-exchanges::b05"
   const CORPUS_irs_pub_544_2025__partially_nontaxable_exchanges__b02: string := "irs-pub-544-2025::sec::partially-nontaxable-exchanges::b02"
   const CORPUS_irs_pub_544_2025__partially_nontaxable_exchanges__b05: string := "irs-pub-544-2025::sec::partially-nontaxable-exchanges::b05"
@@ -3267,6 +3272,18 @@ module IrsSourceIds {
   const USC_s121__e: string := "usc-26-2025::sec::s121::e"
   const USC_s121__f: string := "usc-26-2025::sec::s121::f"
   const USC_s121__g: string := "usc-26-2025::sec::s121::g"
+  const USC_s1222__1: string := "usc-26-2025::sec::s1222::1"
+  const USC_s1222__10: string := "usc-26-2025::sec::s1222::10"
+  const USC_s1222__11: string := "usc-26-2025::sec::s1222::11"
+  const USC_s1222__2: string := "usc-26-2025::sec::s1222::2"
+  const USC_s1222__3: string := "usc-26-2025::sec::s1222::3"
+  const USC_s1222__4: string := "usc-26-2025::sec::s1222::4"
+  const USC_s1222__5: string := "usc-26-2025::sec::s1222::5"
+  const USC_s1222__6: string := "usc-26-2025::sec::s1222::6"
+  const USC_s1222__7: string := "usc-26-2025::sec::s1222::7"
+  const USC_s1222__8: string := "usc-26-2025::sec::s1222::8"
+  const USC_s1222__9: string := "usc-26-2025::sec::s1222::9"
+  const USC_s1222__text: string := "usc-26-2025::sec::s1222::text"
   const USC_s1231__a_1: string := "usc-26-2025::sec::s1231::a-1"
   const USC_s1231__a_2: string := "usc-26-2025::sec::s1231::a-2"
   const USC_s1231__a_3: string := "usc-26-2025::sec::s1231::a-3"

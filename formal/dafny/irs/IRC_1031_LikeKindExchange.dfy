@@ -22,7 +22,9 @@
  *   - The number and value of properties identified (26 CFR § 1.1031(k)-1(c)(4)). The engine does not ask.
  *   - The depreciation that the property received carries on (§ 1250(d)(4)(E), 26 CFR § 1.1245-2(c)(4)). No
  *     line of 2025 shows it. A later sale needs it.
- *   - Which line of Schedule D or Form 4797 the gain goes on. The module checks the total.
+ *   - What the titleholder of a parking arrangement must do (Rev. Proc. 2000-37). The module takes as a fact
+ *     that the arrangement qualifies, and tests its 180 days. The engine does not ask, and lets each property
+ *     received before the transfer pass.
  *   - Whether a loss is allowed, once it is recognized: § 267(a)(1) denies the loss of a sale to a related
  *     person, and § 165(c) the loss on a home.
  *   - Form 8824 Part IV (§ 1043).
@@ -41,6 +43,9 @@ module IRC_1031_LikeKindExchange {
 
   const IDENTIFICATION_DAYS_a3A := StatuteNumber(45, "the day which is 45 days after the date on which the taxpayer transfers", IrsSourceIds.USC_s1031__a_3)
   const RECEIPT_DAYS_a3Bi := StatuteNumber(180, "the day which is 180 days after the date on which the taxpayer transfers", IrsSourceIds.USC_s1031__a_3)
+
+  // Rev. Proc. 2000-37, section 4.02(6), as Publication 544 prints it: a property held by a titleholder.
+  const PARKING_DAYS := StatuteNumber(180, "not be longer than 180 days", IrsSourceIds.CORPUS_irs_pub_544_2025__like_kind_exchanges_using_qualified__b05)
 
   // ---------------------------------------------------------------------------
   // Conflicts between the official texts
@@ -118,6 +123,30 @@ module IRC_1031_LikeKindExchange {
     "Section 1245(a)(1) compares the adjustments with the gain on the section 1245 property, and 26 CFR 1.1245-1(a)(1) and (a)(5) figure it for that property alone. 26 CFR 1.1245-4(d)(4) treats section 1245 property received as paid for the section 1245 property given up first. Line 21 uses the gain of the whole exchange and all the other property received."
   )
 
+  // § 1245 property given for § 1245 property and other property: the basis of each.
+  datatype PartsBasisReading = OtherPropertyTakesItsValue | EachTakesItsShare
+
+  const ACTIVE_PARTS_BASIS_RULE: RuleChoice<PartsBasisReading> := RuleChoice(
+    "1031-1245-BASIS-RESIDUE",
+    OtherPropertyTakesItsValue,
+    EachTakesItsShare,
+    IrsSourceIds.CFR_s1_1245_5__a,
+    IrsSourceIds.CORPUS_irs_8824_inst_2025__lines_25a_25b_and_25c__b01,
+    "26 CFR 1.1245-5(a)(2) gives the property received that is not section 1245 property a basis of its fair market value, and the residue to the section 1245 property. The Form 8824 instructions share the basis by fair market value. The regulation's example gives section 1245 property alone. When other property was given up too, no text says how the residue is found, and the module shares by value."
+  )
+
+  // § 1031(f)(2) lists what does not count "for purposes of paragraph (1)(C)". The form uses the list for (f)(4) too.
+  datatype StructuredExceptionReading = OnlyNoTaxAvoidance | AnyLine11Box
+
+  const ACTIVE_STRUCTURED_EXCEPTION_RULE: RuleChoice<StructuredExceptionReading> := RuleChoice(
+    "1031-F4-EXCEPTIONS",
+    OnlyNoTaxAvoidance,
+    AnyLine11Box,
+    IrsSourceIds.USC_s1031__f_2 + ";" + IrsSourceIds.USC_s1031__f_4,
+    IrsSourceIds.CORPUS_irs_8824_inst_2025__line_7__b03,
+    "Paragraph (2) takes a death or an involuntary conversion out of paragraph (1)(C) only. Paragraph (4) asks whether the exchange was structured to avoid the subsection, so a showing that tax avoidance was not a principal purpose answers it, and a death does not. The instructions for line 7 let each exception of line 11 save an exchange into which a related person sold property."
+  )
+
   // § 1250 recapture that was put off: the basis of the building received.
   datatype BasisSplitReading = PutOffRecaptureLowersTheBuilding | ByFairMarketValue
 
@@ -166,6 +195,12 @@ module IRC_1031_LikeKindExchange {
       Conflict(ACTIVE_PARTS_RULE, "partial_conflict",
         "The § 1245 parts by themselves", "The whole exchange",
         "§ 1245 parts and other property given up, and § 1245 property received, or parts worth less than their depreciation"),
+      Conflict(ACTIVE_PARTS_BASIS_RULE, "partial_conflict",
+        "Other property takes its value, § 1245 property the residue", "By fair market value",
+        "§ 1245 property alone given up, for § 1245 property and other real property"),
+      Conflict(ACTIVE_STRUCTURED_EXCEPTION_RULE, "partial_conflict",
+        "Only a showing of no tax avoidance", "Each exception of line 11",
+        "A related person sold property into the exchange, and line 11a or 11b is checked"),
       Conflict(ACTIVE_BASIS_SPLIT_RULE, "partial_conflict",
         "The building's value less the recapture put off", "Fair market value",
         "§ 1250 recapture that is put off, and other like-kind property received with the building"),
@@ -179,7 +214,7 @@ module IRC_1031_LikeKindExchange {
   // Facts and return
   // ---------------------------------------------------------------------------
 
-  datatype PropertyUse = BusinessOrInvestment | HeldForSale | PersonalResidence
+  datatype PropertyUse = BusinessOrRental | Investment | HeldForSale | PersonalResidence
 
   // Days are counted from the day the taxpayer transferred the property given up (day 0), the first one if
   // there are several: 26 CFR § 1.1031(k)-1(b)(2)(iii). A day before it is negative.
@@ -192,6 +227,9 @@ module IRC_1031_LikeKindExchange {
     inUnitedStates: bool,
     identification: Identification,
     dayReceived: int,
+    // Received before the transfer: held by a titleholder under Rev. Proc. 2000-37, as changed by 2004-51.
+    // The day received is then the day that the titleholder took it.
+    parked: bool,
     // Parts of the fair market value, for lines 21 and 25a to 25c. Land is in none of them.
     section1250Value: Dollars,
     section1245Value: Dollars,
@@ -226,6 +264,7 @@ module IRC_1031_LikeKindExchange {
     severalGivenUp: bool,
     givenUpIsRealProperty: bool,
     givenUpUse: PropertyUse,
+    givenUpHeldMoreThanOneYear: bool,
     givenUpInUnitedStates: bool,
     adjustedBasis: Dollars,
     recapture: Recapture,
@@ -240,6 +279,8 @@ module IRC_1031_LikeKindExchange {
     cashPaid: Dollars,
     otherPropertyGivenValue: Dollars,
     otherPropertyGivenBasis: Dollars,
+    otherPropertyGivenUse: PropertyUse,
+    otherPropertyGivenHeldMoreThanOneYear: bool,
     exchangeExpenses: Dollars,
     // § 121, figured by IRC_121_HomeSaleExclusion. It leaves out the gain from depreciation (§ 121(d)(6)).
     homeGainExcluded: Dollars,
@@ -285,10 +326,12 @@ module IRC_1031_LikeKindExchange {
   // § 1031(a), (f)(4) and (h): does the section apply, and to which property received
   // ---------------------------------------------------------------------------
 
+  predicate ForBusinessOrInvestment(use: PropertyUse) { use == BusinessOrRental || use == Investment }
+
   // (a)(1): real property held for productive use in a trade or business or for investment.
   // (a)(2): not property held primarily for sale. A home alone is not such property.
   predicate Clause_1031_a_1_and_2_GivenUpQualifies(f: Facts) {
-    f.givenUpIsRealProperty && f.givenUpUse == BusinessOrInvestment
+    f.givenUpIsRealProperty && ForBusinessOrInvestment(f.givenUpUse)
   }
 
   // (a)(3)(A): identified on or before day 45. 26 CFR § 1.1031(k)-1(c)(1): property received before the
@@ -303,6 +346,13 @@ module IRC_1031_LikeKindExchange {
     p.dayReceived <= Min(RECEIPT_DAYS_a3Bi.value, f.dayReturnIsDue)
   }
 
+  // 26 CFR § 1.1031(k)-1(a): the taxpayer transfers property "and subsequently receives" the replacement.
+  // Pub. 544: the rules "do not generally apply" when the new property comes first, except through a
+  // titleholder, who may hold it for 180 days at most. A trade on one day is an exchange.
+  predicate Clause_1031_k_1_a_ReceivedInTheExchange(p: ReplacementProperty) {
+    p.dayReceived >= 0 || (p.parked && -p.dayReceived <= PARKING_DAYS.value)
+  }
+
   // (h): real property in the United States and real property outside it are not of a like kind.
   predicate Clause_1031_h_SameSideOfTheBorder(f: Facts, p: ReplacementProperty) {
     f.givenUpInUnitedStates == p.inUnitedStates
@@ -311,8 +361,9 @@ module IRC_1031_LikeKindExchange {
   // (a)(3) is applied "separately to each replacement property": 26 CFR § 1.1031(k)-1(d)(1).
   predicate Clause_1031_a_LikeKind(f: Facts, p: ReplacementProperty) {
     p.isRealProperty
-    && p.use == BusinessOrInvestment
+    && ForBusinessOrInvestment(p.use)
     && Clause_1031_h_SameSideOfTheBorder(f, p)
+    && Clause_1031_k_1_a_ReceivedInTheExchange(p)
     && Clause_1031_a_3_A_Identified(p)
     && Clause_1031_a_3_B_ReceivedInTime(f, p)
   }
@@ -334,8 +385,14 @@ module IRC_1031_LikeKindExchange {
 
   // (f)(4): the section does not apply to an exchange structured to avoid subsection (f). The engine asks
   // whether the related person sold the replacement property into the exchange, and for a line 11 exception.
+  predicate Clause_1031_f_4_NotStructured(exception: DispositionException) {
+    match ACTIVE_STRUCTURED_EXCEPTION_RULE.chosen
+    case OnlyNoTaxAvoidance => exception == NoTaxAvoidance
+    case AnyLine11Box => exception != NoException
+  }
+
   predicate Clause_1031_f_4_StructuredToAvoid(f: Facts) {
-    f.otherParty.Related? && f.otherParty.soldReplacementIntoExchange && f.otherParty.exception == NoException
+    f.otherParty.Related? && f.otherParty.soldReplacementIntoExchange && !Clause_1031_f_4_NotStructured(f.otherParty.exception)
   }
 
   predicate Clause_1031_a_SectionApplies(f: Facts) {
@@ -549,6 +606,41 @@ module IRC_1031_LikeKindExchange {
     Share(basis, partValue, allValue - section1250Value + Clause_1250_d_4_D_ReducedValue(section1250Value, putOff))
   }
 
+  // 26 CFR § 1.1245-5(a)(2): § 1245 property alone was given up, for § 1245 property and other property.
+  predicate OtherPropertyTakesItsValueFirst(f: Facts) {
+    ACTIVE_PARTS_BASIS_RULE.chosen == OtherPropertyTakesItsValue
+    && f.recapture.Section1245Parts? && f.recapture.valueOfTheRest == 0
+    && Received1245(LikeKindOf(f, f.received)) > 0
+  }
+
+  // The basis of all the like-kind property that is not § 1245 property. It cannot take more than there is.
+  function Clause_1245_5_a_BasisOfOtherProperty(basis: Dollars, otherValue: Dollars): Dollars {
+    Min(Pos(basis), otherValue)
+  }
+
+  datatype BasisOfParts = BasisOfParts(line25a: Dollars, line25b: Dollars, line25c: Dollars)
+
+  function BasisByPart(f: Facts): BasisOfParts
+    requires ValidRecapture(f.recapture)
+  {
+    var likeKind := LikeKindOf(f, f.received);
+    var basis := Clause_1031_d_Basis(f);
+    var building := Received1250(likeKind);
+    if OtherPropertyTakesItsValueFirst(f) then
+      var otherValue := Line16(f) - Received1245(likeKind);
+      var other := Clause_1245_5_a_BasisOfOtherProperty(basis, otherValue);
+      BasisOfParts(
+        Share(other, building, otherValue),
+        basis - other + Share(other, Received1252To1255(likeKind), otherValue),
+        Share(other, ReceivedIntangible(likeKind), otherValue))
+    else
+      var putOff := PutOffRecapture(f);
+      BasisOfParts(
+        Clause_1031_d_BasisOfSection1250(basis, building, putOff, Line16(f)),
+        Clause_1031_d_BasisOfOtherPart(basis, Received1245(likeKind) + Received1252To1255(likeKind), building, putOff, Line16(f)),
+        Clause_1031_d_BasisOfOtherPart(basis, ReceivedIntangible(likeKind), building, putOff, Line16(f)))
+  }
+
   // ---------------------------------------------------------------------------
   // § 1031(f): a related person, and the gain of this year
   // ---------------------------------------------------------------------------
@@ -589,6 +681,51 @@ module IRC_1031_LikeKindExchange {
       + (if Clause_1031_f_1_Triggered(f) then Clause_1031_f_1_GainNoLongerPutOff(f) else 0)
   }
 
+  // The ordinary income of a sale: § 1245(a)(1) and § 1250(a), with no limit from an exchange.
+  function OrdinaryIncomeOfASale(f: Facts): Dollars
+    requires ValidRecapture(f.recapture)
+  {
+    match f.recapture
+    case NoRecapture => 0
+    case Section1245Parts(_, _, _, _) => Clause_1245_a_1_OrdinaryIncomeOfASale(f, f.recapture)
+    case AllSection1250(income) => income
+  }
+
+  // The part of the year's gain that is recapture. §§ 1245(b)(4) and 1250(d)(4) limit it only while gain is
+  // not recognized under § 1031, so a sale outside § 1031 has all of it, and so has an exchange that a
+  // related person's disposition ends.
+  function Clause_1245_1250_RecaptureOfTheYear(f: Facts): Dollars
+    requires ValidRecapture(f.recapture)
+  {
+    var thisYear := f.yearOfTransfer == TAX_YEAR;
+    if f.yearOfTransfer > TAX_YEAR then 0
+    else if !Clause_1031_a_SectionApplies(f) then (if thisYear then OrdinaryIncomeOfASale(f) else 0)
+    else
+      (if thisYear then Line21(f) else 0)
+      + (if Clause_1031_f_1_Triggered(f) then OrdinaryIncomeOfASale(f) - Line21(f) else 0)
+  }
+
+  // The four lines that a gain of an exchange can reach.
+  datatype Gains = Gains(
+    shortTerm: Dollars,    // Schedule D line 4
+    longTerm: Dollars,     // Schedule D line 11
+    section1231: Dollars,  // Form 4797 line 5
+    ordinary: Dollars      // Form 4797 line 16
+  )
+
+  function Add(a: Gains, b: Gains): Gains {
+    Gains(a.shortTerm + b.shortTerm, a.longTerm + b.longTerm, a.section1231 + b.section1231, a.ordinary + b.ordinary)
+  }
+
+  // §§ 1222(1) to (4) for a capital asset, and § 1231(b)(1) for real property used in a trade or business.
+  // Business property held for 1 year or less, and property held for sale, is neither: its gain is ordinary.
+  function Clause_1222_1231_KindOfGain(use: PropertyUse, moreThanOneYear: bool, amount: Dollars): Gains {
+    match use
+    case Investment | PersonalResidence => if moreThanOneYear then Gains(0, amount, 0, 0) else Gains(amount, 0, 0, 0)
+    case BusinessOrRental => if moreThanOneYear then Gains(0, 0, amount, 0) else Gains(0, 0, 0, amount)
+    case HeldForSale => Gains(0, 0, 0, amount)
+  }
+
   // Part III is completed in the year of the exchange, and in a later year of a disposition that counts.
   predicate Clause_8824_CompletesPartIII(f: Facts) {
     Clause_1031_a_SectionApplies(f)
@@ -600,18 +737,12 @@ module IRC_1031_LikeKindExchange {
   {
     if !Clause_8824_CompletesPartIII(f) then NotCompleted
     else
-      var likeKind := LikeKindOf(f, f.received);
-      var basis := Clause_1031_d_Basis(f);
-      var building := Received1250(likeKind);
-      var putOff := PutOffRecapture(f);
+      var parts := BasisByPart(f);
       Completed(
         f.otherPropertyGivenValue, f.otherPropertyGivenBasis, Clause_1031_d_1_e_OtherPropertyGivenGain(f),
         Line15(f), Line16(f), Line15(f) + Line16(f), Line18(f), Line19(f),
         Clause_1031_b_c_GainRecognized(f), Line21(f), Line22(f), Line23(f), Line24(f),
-        basis,
-        Clause_1031_d_BasisOfSection1250(basis, building, putOff, Line16(f)),
-        Clause_1031_d_BasisOfOtherPart(basis, Received1245(likeKind) + Received1252To1255(likeKind), building, putOff, Line16(f)),
-        Clause_1031_d_BasisOfOtherPart(basis, ReceivedIntangible(likeKind), building, putOff, Line16(f)))
+        Clause_1031_d_Basis(f), parts.line25a, parts.line25b, parts.line25c)
   }
 
   // ---------------------------------------------------------------------------
@@ -653,24 +784,36 @@ module IRC_1031_LikeKindExchange {
         + Dollar("8824 line 25c", "Basis of the intangible property received", law.line25c, r.line25c)
   }
 
-  function GainOfTheYear(exchanges: seq<Facts>): Dollars
-    requires forall i :: 0 <= i < |exchanges| ==> ValidFacts(exchanges[i])
+  // One exchange: its recapture, the rest of its gain, and the other property given up.
+  function GainsOfExchange(f: Facts): Gains
+    requires ValidFacts(f)
   {
-    if |exchanges| == 0 then 0
-    else
-      assert ValidFacts(exchanges[0]);
-      Clause_1031_GainOfTheYear(exchanges[0])
-      + (if exchanges[0].yearOfTransfer == TAX_YEAR then Clause_1031_d_1_e_OtherPropertyGivenGain(exchanges[0]) else 0)
-      + GainOfTheYear(exchanges[1..])
+    var recapture := Clause_1245_1250_RecaptureOfTheYear(f);
+    var rest := Clause_1031_GainOfTheYear(f) - recapture;
+    var other := if f.yearOfTransfer == TAX_YEAR then Clause_1031_d_1_e_OtherPropertyGivenGain(f) else 0;
+    Add(Gains(0, 0, 0, recapture),
+      Add(Clause_1222_1231_KindOfGain(f.givenUpUse, f.givenUpHeldMoreThanOneYear, rest),
+        Clause_1222_1231_KindOfGain(f.otherPropertyGivenUse, f.otherPropertyGivenHeldMoreThanOneYear, other)))
   }
 
-  // All the exchanges of a return, against what Schedule D lines 4 and 11 and Form 4797 lines 5 and 16
-  // report. `fromOtherForms` is what those lines take from another form or from Part IV of this one.
-  function Check_IRC_1031_Return(exchanges: seq<Facts>, fromOtherForms: Dollars, onReturn: Dollars): seq<ClauseViolation> {
+  function GainsOfReturn(exchanges: seq<Facts>): Gains
+    requires forall i :: 0 <= i < |exchanges| ==> ValidFacts(exchanges[i])
+  {
+    if |exchanges| == 0 then Gains(0, 0, 0, 0)
+    else Add(GainsOfExchange(exchanges[0]), GainsOfReturn(exchanges[1..]))
+  }
+
+  // All the exchanges of a return, line by line. `fromElsewhere` is what the same lines take from another
+  // form, or from Part IV of this one.
+  function Check_IRC_1031_Return(exchanges: seq<Facts>, fromElsewhere: Gains, onReturn: Gains): seq<ClauseViolation> {
     if !(forall i :: 0 <= i < |exchanges| ==> ValidFacts(exchanges[i])) then
       [ClauseViolation("IRC_1031", "facts", "The facts of an exchange are not valid", 0, 0)]
     else
-      Dollar("1031 gain on the return", "1031(b), (c) and (f)(1): gain taken into account this year", GainOfTheYear(exchanges) + fromOtherForms, onReturn)
+      var law := Add(GainsOfReturn(exchanges), fromElsewhere);
+      Dollar("Schedule D line 4", "1031(b), (c) and (f)(1): short-term capital gain of this year", law.shortTerm, onReturn.shortTerm)
+      + Dollar("Schedule D line 11", "1031(b), (c) and (f)(1): long-term capital gain of this year", law.longTerm, onReturn.longTerm)
+      + Dollar("Form 4797 line 5", "1031(b), (c) and (f)(1): section 1231 gain of this year", law.section1231, onReturn.section1231)
+      + Dollar("Form 4797 line 16", "1245(a)(1), (b)(4) and 1250(d)(4): ordinary income of this year", law.ordinary, onReturn.ordinary)
   }
 
   // ---------------------------------------------------------------------------
@@ -749,6 +892,14 @@ module IRC_1031_LikeKindExchange {
     ensures PutOffRecapture(f) <= Pos(Received1250(LikeKindOf(f, f.received)))
   {}
 
+  // The four lines of the return hold the whole gain of the year, and no more.
+  lemma Lemma_TheFourLinesHoldTheWholeGain(f: Facts)
+    requires ValidFacts(f) && f.yearOfTransfer == TAX_YEAR
+    ensures var g := GainsOfExchange(f);
+      g.shortTerm + g.longTerm + g.section1231 + g.ordinary
+      == Clause_1031_GainOfTheYear(f) + Clause_1031_d_1_e_OtherPropertyGivenGain(f)
+  {}
+
   // The instructions never take less than the law on line 20, and take more only when the money is above the gain.
   lemma Lemma_InstructionsLine20ForAHome(f: Facts)
     requires ValidFacts(f)
@@ -757,11 +908,13 @@ module IRC_1031_LikeKindExchange {
       && (Line15(f) <= Line19(f) ==> Clause_1031_b_c_GainRecognized(f) == form)
   {}
 
-  // § 1031(a)(3) and 26 CFR § 1.1031(k)-1(b)(1): with no property on time there is no exchange under
-  // § 1031. All the gain is recognized, and a loss too.
-  lemma Lemma_LateExchangeIsASale(f: Facts, p: ReplacementProperty)
+  // § 1031(a)(3) and (h), and 26 CFR § 1.1031(k)-1(a) and (b)(1): when the one property received comes too
+  // late, too early or from across the border, there is no exchange under § 1031. All the gain is recognized, and a loss too.
+  lemma Lemma_FailedExchangeIsASale(f: Facts, p: ReplacementProperty)
     requires ValidFacts(f) && f.received == [p] && f.yearOfTransfer == TAX_YEAR
     requires p.dayReceived > RECEIPT_DAYS_a3Bi.value || p.dayReceived > f.dayReturnIsDue
+      || (p.dayReceived < 0 && !p.parked) || -p.dayReceived > PARKING_DAYS.value
+      || f.givenUpInUnitedStates != p.inUnitedStates
       || (p.dayReceived > IDENTIFICATION_DAYS_a3A.value
           && (p.identification.NotIdentified? || p.identification.day > IDENTIFICATION_DAYS_a3A.value))
     ensures ExpectedPartIII(f) == NotCompleted
@@ -810,13 +963,13 @@ module IRC_1031_LikeKindExchange {
   // ---------------------------------------------------------------------------
 
   function Land(value: Dollars): ReplacementProperty {
-    ReplacementProperty(value, true, BusinessOrInvestment, true, NotIdentified, 0, 0, 0, 0, 0)
+    ReplacementProperty(value, true, Investment, true, NotIdentified, 0, false, 0, 0, 0, 0)
   }
 
   // Land for land on one day, between strangers.
   function Swap(basis: Dollars, value: Dollars): Facts {
-    Facts(TAX_YEAR, false, true, BusinessOrInvestment, true, basis, NoRecapture, RECEIPT_DAYS_a3Bi.value,
-      [Land(value)], 0, 0, 0, 0, 0, 0, 0, 0, 0, Unrelated)
+    Facts(TAX_YEAR, false, true, Investment, true, true, basis, NoRecapture, RECEIPT_DAYS_a3Bi.value,
+      [Land(value)], 0, 0, 0, 0, 0, 0, 0, Investment, true, 0, 0, Unrelated)
   }
 
   lemma OneProperty(f: Facts, p: ReplacementProperty)
@@ -929,10 +1082,13 @@ module IRC_1031_LikeKindExchange {
   lemma Lemma_FinleyOfTheInstructions()
     ensures var f := Finley();
       Line21(f) == FINLEY_LINE_21.value && Line22(f) == 0 && PutOffRecapture(f) == FINLEY_PUT_OFF.value
+  { OneProperty(Finley(), Building(D_HOUSE.value, TAYLOR_PARTS_VALUE.value)); }
+
+  lemma Lemma_FinleysBasisInTheInstructions()
     ensures RoundRatio(E_NEW_BASIS.value * TAYLOR_REST.value, D_HOUSE.value) == FINLEY_LINE_25A.value
     ensures Clause_1031_d_BasisOfSection1250(E_NEW_BASIS.value, TAYLOR_REST.value, FINLEY_PUT_OFF.value, D_HOUSE.value)
       < FINLEY_LINE_25A.value
-  { OneProperty(Finley(), Building(D_HOUSE.value, TAYLOR_PARTS_VALUE.value)); }
+  {}
 
   // 26 CFR § 1.1250-3(d)(2)(v), Example 1: $90,000 of property for a basis of $30,000, with $10,000 put off.
   const SPLIT_BASIS := StatuteNumber(30000, "the total basis of the acquired properties (other than the stock) is $30,000", IrsSourceIds.CFR_s1_1250_3__d_2_v_ex1)
@@ -983,18 +1139,25 @@ module IRC_1031_LikeKindExchange {
   const JONES_RECOGNIZED := StatuteNumber(2500, "Upon the exchange $2,500 gain is recognized under section 1245(a)(1)", IrsSourceIds.CFR_s1_1245_5__a)
   const JONES_NEW_BASIS := StatuteNumber(12500, "the basis of the properties received in the exchange is $12,500", IrsSourceIds.CFR_s1_1245_5__a)
 
+  // Jones, with the basis of the example or a lower one. With a lower basis, B takes over the basis of A, and C has its value.
+  function Jones(basis: Dollars, adjustments: Dollars): Facts {
+    var all := JONES_B_VALUE.value + JONES_C_VALUE.value;
+    Swap(basis, 0).(received := [Building(all, JONES_B_VALUE.value)], recapture := Section1245Parts(adjustments, basis, all, 0))
+  }
+
   lemma Lemma_RecaptureWithNoMoney(adjustments: Dollars)
     requires adjustments >= JONES_RECOGNIZED.value
-    ensures var all := JONES_B_VALUE.value + JONES_C_VALUE.value;
-      var jones := Swap(JONES_BASIS.value, 0).(received := [Building(all, JONES_B_VALUE.value)],
-        recapture := Section1245Parts(adjustments, JONES_BASIS.value, all, 0));
+    ensures var jones := Jones(JONES_BASIS.value, adjustments);
       Line20IsZero(jones) && Line23(jones) == JONES_RECOGNIZED.value && Clause_1031_d_Basis(jones) == JONES_NEW_BASIS.value
-      && Clause_1031_d_BasisOfSection1250(JONES_NEW_BASIS.value, JONES_C_VALUE.value, 0, all) == JONES_C_VALUE.value
-  {
-    var all := JONES_B_VALUE.value + JONES_C_VALUE.value;
-    OneProperty(Swap(JONES_BASIS.value, 0).(received := [Building(all, JONES_B_VALUE.value)],
-      recapture := Section1245Parts(adjustments, JONES_BASIS.value, all, 0)), Building(all, JONES_B_VALUE.value));
-  }
+      && BasisByPart(jones) == BasisOfParts(JONES_C_VALUE.value, JONES_B_VALUE.value, 0)
+  { OneProperty(Jones(JONES_BASIS.value, adjustments), Building(JONES_B_VALUE.value + JONES_C_VALUE.value, JONES_B_VALUE.value)); }
+
+  lemma Lemma_OtherPropertyTakesItsValue(basis: Dollars, adjustments: Dollars)
+    requires 0 <= basis <= JONES_B_VALUE.value && adjustments >= JONES_B_VALUE.value + JONES_C_VALUE.value - basis
+    ensures var jones := Jones(basis, adjustments);
+      Line21(jones) == JONES_C_VALUE.value
+      && BasisByPart(jones) == BasisOfParts(JONES_C_VALUE.value, basis, 0)
+  { OneProperty(Jones(basis, adjustments), Building(JONES_B_VALUE.value + JONES_C_VALUE.value, JONES_B_VALUE.value)); }
 
   predicate Line20IsZero(f: Facts) { Clause_1031_b_c_GainRecognized(f) == 0 }
 
@@ -1049,7 +1212,7 @@ module IRC_1031_LikeKindExchange {
     var b := Swap(DEFERRED_BASIS.value, 0).(received := [late]);
     assert b.received[1..] == [];
     assert ValueOf(b.received) == DEFERRED_VALUE.value;
-    Lemma_LateExchangeIsASale(b, late);
+    Lemma_FailedExchangeIsASale(b, late);
   }
 
   // 26 CFR § 1.1031(j)-1(d), Example 5: U gives two properties and a grader for one property and a railroad
@@ -1129,9 +1292,14 @@ module IRC_1031_LikeKindExchange {
       ClauseCitation("Clause_1031_d_BasisOfSection1250", [IrsSourceIds.USC_s1031__d, IrsSourceIds.CFR_s1_1250_3__d_4]),
       ClauseCitation("Clause_1031_d_BasisOfOtherPart", [IrsSourceIds.USC_s1031__d, IrsSourceIds.CFR_s1_1250_3__d_4]),
       ClauseCitation("Clause_1250_d_4_D_ReducedValue", [IrsSourceIds.USC_s1250__d_4_D, IrsSourceIds.CFR_s1_1250_3__d_2_iii]),
+      ClauseCitation("Clause_1031_k_1_a_ReceivedInTheExchange", [IrsSourceIds.CFR_s1_1031_k__1__a, IrsSourceIds.CORPUS_irs_pub_544_2025__like_kind_exchanges_using_qualified__b01]),
+      ClauseCitation("Clause_1245_5_a_BasisOfOtherProperty", [IrsSourceIds.CFR_s1_1245_5__a]),
+      ClauseCitation("Clause_1245_1250_RecaptureOfTheYear", [IrsSourceIds.USC_s1245__a_1, IrsSourceIds.USC_s1245__b_4, IrsSourceIds.USC_s1250__d_4_A]),
+      ClauseCitation("Clause_1222_1231_KindOfGain", [IrsSourceIds.USC_s1222__1, IrsSourceIds.USC_s1222__3, IrsSourceIds.USC_s1231__b_1, IrsSourceIds.CORPUS_irs_8824_inst_2025__line_22__b01]),
       ClauseCitation("Clause_1031_f_1_Triggered", [IrsSourceIds.USC_s1031__f_1, IrsSourceIds.USC_s1031__f_3]),
       ClauseCitation("Clause_1031_f_1_GainNoLongerPutOff", [IrsSourceIds.USC_s1031__f_1]),
       ClauseCitation("Clause_1031_f_2_DoesNotCount", [IrsSourceIds.USC_s1031__f_2]),
+      ClauseCitation("Clause_1031_f_4_NotStructured", [IrsSourceIds.USC_s1031__f_2, IrsSourceIds.USC_s1031__f_4]),
       ClauseCitation("Clause_1031_f_4_StructuredToAvoid", [IrsSourceIds.USC_s1031__f_4, IrsSourceIds.CORPUS_irs_8824_inst_2025__line_7__b03]),
       ClauseCitation("Clause_1031_GainOfTheYear", [IrsSourceIds.USC_s1031__f_1]),
       ClauseCitation("Clause_1031_h_SameSideOfTheBorder", [IrsSourceIds.USC_s1031__h]),
