@@ -115,3 +115,38 @@ Modules `CA_RTC_17041_TaxBrackets` and `CA_RTC_17041_NR_NonresidentRatio`. Secti
 - **CA17041-START-AMOUNT:** § 17041(h) makes the Board recompute the brackets, so its printed start amounts, to the cent, are the brackets.
 - **CA17041-SCHEDULE-CENTS:** the texts agree. Step 4 of the Board's schedules rounds the amount from step 3 to the cent, and then the tax to the dollar. The [schedules for Form 540](https://www.ftb.ca.gov/forms/2025/2025-540-tax-rate-schedules.pdf) print the same step. § 18623(c) keeps the whole-dollar rule for the final amount and says nothing about cents. So the tax on $100,020 (single) is $5,741. No text rounds another product to the cent.
 - **A nonresident alien keeps the standard deduction:** IRC § 63(c)(6)(B) gives none, but § 17024.5(b)(10) makes a reference to nonresident aliens "not applicable for purposes of this part".
+
+---
+
+## 5. §§ 17072 to 17280 on Schedule CA (540): California's differences from federal income and deductions
+
+Module `CA_RTC_17072_ScheduleCA_Conformity`. Sections 1 to 3 above do not cover it. Each source linked here was opened and says what the entry quotes.
+
+**The date of the Code.** § 17024.5(a)(1)(Q): "For taxable years beginning on or after January 1, 2025 | January 1, 2025". The federal act of July 4, 2025 (Public Law 119-21) came later, so it does not apply. Many sections written for the act of 2017 still say that a federal change "shall not apply", for example §§ 17076(c), 17204, 17220(c), 17225(b) and 17250.1(b).
+
+### CA17140_5-TRIBAL-MILITARY-PAY
+
+- **Followed:** a tribal member who lives on a reservation takes military pay off federal adjusted gross income before each percentage limit.
+- **Not followed:** § 17024.5(h)(2)(A) read alone, which uses the amount on the federal return. § 17140.5(d)(2) takes military pay off it, but only for a servicemember "not domiciled in this state".
+- **Evidence:** [50 U.S.C. § 4001](https://www.law.cornell.edu/uscode/text/50/4001)(f): "An Indian servicemember whose legal residence or domicile is a Federal Indian reservation shall be taxed by the laws applicable to Federal Indian reservations and not the State where the reservation is located." It is federal law, so it is above the state section. § 17140.5(c)(4) repeats it: that pay is "deemed to be income derived wholly from federal Indian reservation sources". FTB Pub. 1001 (2025), in its table of differences, states the result: these persons "must refigure any AGI percentage calculation(s) by first subtracting military compensation from federal AGI".
+- No scenario reaches it.
+
+### CA17225-DEBT-ABOVE-1000000
+
+- **Followed:** the part of a loan to buy the home above $1,000,000 is home equity debt, up to $100,000. **Not followed:** *Pau v. Commissioner*, T.C. Memo. 1997-43.
+- **Evidence:** [Rev. Rul. 2010-25](https://www.irs.gov/pub/irs-drop/rr-2010-25.pdf): "Indebtedness incurred by a taxpayer to acquire, construct, or substantially improve a qualified residence can constitute home equity indebtedness to the extent it exceeds $1 million". "The Internal Revenue Service will not follow the decisions in Pau v. Commissioner and Catalano v. Commissioner." California keeps the two debt limits of § 163(h)(3)(B) and (C), because § 17225(b) takes subparagraph (F) away. No California source on the ruling was found.
+
+### CA17132_9-JOINT-RETURN (open for a tax professional)
+
+- **Followed:** one limit of $20,000 for a joint return, for each of the two kinds of military pay. **Not followed:** one limit for each spouse.
+- **Evidence:** the text does not settle it. § 17132.9(a) limits what "a qualified taxpayer" receives, and (b)(1)(A) defines that taxpayer "in the case of a surviving spouse or spouses filing a joint return". The [act](https://www.castandcrew.com/wp-content/uploads/2025/07/CA-SB-132-Chaptered.pdf) (Stats. 2025, SB 132, §§ 12 and 13) has the same words. FTB Pub. 1032 (2025) reads it as one limit: "The exclusion is capped at $20,000 for a surviving spouse, spouses filing a joint return, and any other individual". No ruling was found.
+
+### Settled by the statute
+
+- **CA17220-LINE-5E-COLUMN-A:** column A is the federal amount, which falls above $500,000 of income. The face prints the $40,000 only. California's deduction is the same.
+- **CA17215_4-HSA-MEDICAL-FLOOR, CA17215_4-LINE-8F, CA17215_4-HSA-DIVIDENDS:** § 17215.4 takes section 223 away. So a bill that the account paid is an ordinary medical expense, under one floor. All of line 8f leaves income, also the income of Form 8889, Part III. Pub. 1001 says that the amount "less interest and dividend income previously taxed by California" is not taxable; the statute has no such exception.
+- **CA17250_1-CONSERVATION-LIMIT:** the 30 percent limit is the one for capital gain property. The instructions state it for every conservation gift.
+- **CA17053_87-COLLEGE-ACCESS:** no deduction for the contribution, so column B takes out what the federal deduction holds of it.
+- **CA17024_5-PARTNERS-AGI:** § 17024.5(h)(2)(B) names the income of one federal return for both partners.
+- **CA17276_24-DISASTER-LOSS:** § 17207.14(c) frees the loss from the disaster, not the taxpayer's other losses.
+- **CA17144_5-INSOLVENT-HOMEOWNER:** California ended § 108(a)(1)(E) only. The insolvency exclusion of § 108(a)(1)(B) still applies to a home loan. No California source on this point was found; the instructions for line 8c do not mention insolvency.
