@@ -1,7 +1,7 @@
 /*
  * Tier-1 Federal IRS Live Sweep across TY 2025 OpenReturn Scenarios
  *
- * Sweeps 9 Tier-1 Federal IRS Dafny checkers compiled into `generated/IrsChecker.js`
+ * Sweeps 8 Tier-1 Federal IRS Dafny checkers compiled into `generated/IrsChecker.js`
  * against live OpenReturn TypeScript engine outputs, plus 7 injected-bug negative tests:
  *   1. IRC_163d_InvestmentInterest     -> form-4952
  *   2. IRC_1211_1212_CapitalLossLimit  -> schedule-d
@@ -10,8 +10,7 @@
  *   5. IRC_1256_MarkToMarket           -> form-6781
  *   6. IRC_053_PriorYearAmtCredit      -> form-8801
  *   7. IRC_469_PassiveCredits          -> form-8582-cr
- *   8. IRC_1366_704d_PassThroughBasis  -> form-7203
- *   9. IRC_901_904_ForeignTaxCredit    -> form-1116 (all baskets + Part IV)
+ *   8. IRC_901_904_ForeignTaxCredit    -> form-1116 (all baskets + Part IV)
  *
  * Every form field ID is validated against OpenReturn's real form catalog via `sweepHelpers.ts`.
  * ZERO fields in `ReturnSnapshot` are copied from any Dafny `Clause_*` / `Expected*` call.
@@ -60,7 +59,6 @@ const D: Record<string, any> = vm.runInNewContext(
     IRC__1256__MarkToMarket,
     IRC__053__PriorYearAmtCredit,
     IRC__469__PassiveCredits,
-    IRC__1366__704d__PassThroughBasis,
     IRC__901__904__ForeignTaxCredit
   })`,
   { require: formalReq, console, process, Buffer },
@@ -136,7 +134,6 @@ const stats: Record<string, Stat> = {
   IRC_1256_MarkToMarket:           { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   IRC_053_PriorYearAmtCredit:      { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   IRC_469_PassiveCredits:          { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  IRC_1366_704d_PassThroughBasis:  { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
   IRC_901_904_ForeignTaxCredit:    { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
 };
 
@@ -177,7 +174,7 @@ async function main() {
   const ty2025 = all.filter((s) => s.taxYear === 2025 && !s.skip);
   const targetForms = new Set([
     "form-4952", "schedule-d", "form-6252", "form-8824", "form-6781",
-    "form-8801", "form-8582-cr", "form-7203", "form-1116",
+    "form-8801", "form-8582-cr", "form-1116",
   ]);
   const relevant = ty2025.filter((s) => s.forms.some((f) => targetForms.has(f.formId)));
   console.log(`Loaded ${ty2025.length} active TY2025 scenarios; sweeping ${relevant.length} scenarios with Tier-1 Federal forms...\n`);
@@ -526,54 +523,7 @@ async function main() {
       });
     }
 
-    // 8. IRC §§ 1366/1367 S-Corp Stock & Debt Basis (Form 7203)
-    //    Uses `Check_IRC_1366_Form7203` — checks all printed Form 7203 lines, ZERO ExpectedReturn calls!
-    const f7203 = fieldsOf(forms, "form-7203");
-    if (f7203 && forms.get("form-7203")?.mustFile?.value === true) {
-      const l1 = num(f7203, "form-7203.0.line.1_stock_basis_beginning");
-      const l2 = num(f7203, "form-7203.0.line.2_capital_contributions_additional_stock");
-      const l4 = num(f7203, "form-7203.0.line.4_total_basis_increases");
-      const l5 = num(f7203, "form-7203.0.line.5_stock_basis_before_distributions");
-      const l6 = num(f7203, "form-7203.0.line.6_distributions");
-      const l7 = num(f7203, "form-7203.0.line.7_stock_basis_after_distributions");
-      const l8a = num(f7203, "form-7203.0.line.8a_nondeductible_expenses");
-      const l8b = num(f7203, "form-7203.0.line.8b_depletion_oil_gas");
-      const l8c = num(f7203, "form-7203.0.line.8c_business_credits");
-      const l9 = num(f7203, "form-7203.0.line.9_total_basis_decreases");
-      const l10 = num(f7203, "form-7203.0.line.10_stock_basis_before_loss_items");
-      const l11 = num(f7203, "form-7203.0.line.11_allowable_loss_deduction_items");
-      const l12 = num(f7203, "form-7203.0.line.12_debt_basis_restoration");
-      const l13 = num(f7203, "form-7203.0.line.13_other_items_decrease_basis");
-      const l14 = num(f7203, "form-7203.0.line.14_total_loss_restoration_other");
-      const l15 = num(f7203, "form-7203.0.line.15_stock_basis_end");
-      const l16 = num(f7203, "form-7203.0.line.16_loan_balance_beginning_col_d", num(f7203, "form-7203.0.line.16_loan_balance_beginning_col_a"));
-      const l17 = num(f7203, "form-7203.0.line.17_additional_loans_col_d", num(f7203, "form-7203.0.line.17_additional_loans_col_a"));
-      const l47a = num(f7203, "form-7203.1.line.47_total_loss_col_a");
-      const l47b = num(f7203, "form-7203.1.line.47_total_loss_col_b");
-      const l47e = num(f7203, "form-7203.1.line.47_total_loss_col_e");
-      if (l16 === 0 && l17 === 0) {
-        runCheck("IRC_1366_704d_PassThroughBasis", sName, () => {
-          const M = D.IRC__1366__704d__PassThroughBasis;
-          const elecG = l9 === 0 && (l8a + l8b + l8c) > 0;
-          const facts = M.Facts.create_Facts(
-            bn(l1), bn(l2), bn(l4), bn(l6), bn(l8a), bn(l8b), bn(l8c), bn(elecG ? 0 : l13), elecG,
-            bn(0), bn(0), bn(0), bn(0), false,
-            bn(l47a), bn(l47b), bn(0),
-          );
-          const snap = M.ReturnSnapshot.create_ReturnSnapshot(
-            bn(l4), bn(l5), bn(0), bn(l7), bn(l9), bn(l10), bn(l11),
-            bn(l12), bn(l13), bn(l14), bn(l15),
-            bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), false,
-            bn(l47a + l47b), bn(l47e), bn(0), bn(0),
-          );
-          return M.__default.Check__IRC__1366__Form7203(facts, snap);
-        });
-      } else {
-        stats.IRC_1366_704d_PassThroughBasis.skipped += 1;
-      }
-    }
-
-    // 9. IRC §§ 901/904 Foreign Tax Credit (Form 1116 — all baskets + Part IV)
+    // 8. IRC §§ 901/904 Foreign Tax Credit (Form 1116 — all baskets + Part IV)
     const f1116 = fieldsOf(forms, "form-1116");
     if (f1116 && forms.get("form-1116")?.mustFile?.value === true) {
       // Validate primary summary copy Form 1116 catalog field IDs on every scenario
@@ -721,7 +671,7 @@ async function main() {
   }
   console.log("-----------------------------------------------------------------------------");
   console.log(
-    `TOTAL (9 TIER-1 FEDERAL CHECKERS)   ${String(totChecked).padStart(7)}  ${String(totPassed).padStart(7)}  ${String(totFailed).padStart(6)}         ${(totUs / 1000).toFixed(2).padStart(8)}`,
+    `TOTAL (8 TIER-1 FEDERAL CHECKERS)   ${String(totChecked).padStart(7)}  ${String(totPassed).padStart(7)}  ${String(totFailed).padStart(6)}         ${(totUs / 1000).toFixed(2).padStart(8)}`,
   );
   console.log(`\nWall time: ${Math.round(totalMs)} ms | Dafny JS checker total: ${(totUs / 1000).toFixed(2)} ms`);
   if (f1116ExactDeltas.length > 0) {
@@ -799,7 +749,7 @@ async function main() {
   });
 
   console.log(`IrsChecker manifest: Modules=${D.IrsChecker.__default.ModuleCount().toNumber()}, ActiveConflicts=${D.IrsChecker.__default.ActiveRuleConflicts().length}`);
-  tracker.finish("IRS-Tier1-9");
+  tracker.finish("IRS-Tier1-8");
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

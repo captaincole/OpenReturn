@@ -51,7 +51,7 @@
 | **`121-C1-JOINT-PARTIAL`** | `IRC_121_HomeSaleExclusion` | `PerSpouseSum` (`$250k`-base sum per spouse) | [26 U.S.C. § 121(b)(2)(B)/(c)(1)](https://www.law.cornell.edu/uscode/text/26/121); [26 C.F.R. § 1.121-2(a)(3)(ii)](https://www.law.cornell.edu/cfr/text/26/1.121-2); [26 C.F.R. § 1.121-3(g)](https://www.law.cornell.edu/cfr/text/26/1.121-3); [IRS Pub. 523 WS 1](https://www.irs.gov/publications/p523) |
 | **`152-B2-JOINT-REFUND-QR`** | `IRC_152_DependentEligibility` | `ApplyToBothQCAndQR` (refund-only joint-return exception covers QR too) | [26 U.S.C. § 152(b)(2)/(c)(1)(E)](https://www.law.cornell.edu/uscode/text/26/152); `Rev. Rul. 54-567` (1954-2 C.B. 108); `Rev. Rul. 65-34` (1965-1 C.B. 86); [Prop. Reg. 82 FR 6370](https://www.federalregister.gov/citation/82-FR-6370); [IRS Pub. 501](https://www.irs.gov/publications/p501) |
 | **`5329-PRIOR-EXCESS-CARRY`** | `IRC_072t_4973_RetirementPenalties` | `CarryUnconditionalPerStatute` (`$0` year-end FMV caps tax, not excess carryforward) | [26 U.S.C. § 4973(a)/(b)(2)/(f)(2)](https://www.law.cornell.edu/uscode/text/26/4973); *Zimmerman v. Comm'r*, 71 T.C. 367, 371 (1978), aff'd 614 F.2d 1294 (2d Cir. 1979); [Form 5329 Inst.](https://www.irs.gov/instructions/i5329) |
-| **`1366-ORD-1`** | `IRC_1366_704d_PassThroughBasis` | `Form7203Default` (nondeductible expenses reduce basis before losses unless `§ 1.1367-1(g)` elected) | [26 C.F.R. § 1.1367-1(f)–(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1) (`T.D. 8852`, 64 FR 71648); [26 C.F.R. § 1.1366-2](https://www.law.cornell.edu/cfr/text/26/1.1366-2); [Form 7203 Inst.](https://www.irs.gov/instructions/i7203) |
+| **`1366-ORD-1`** | `IRC_1366_704d_PassThroughBasis` | `AfterNondeductibles` (nondeductible expenses reduce stock basis before losses, unless elected) | See [the section on §§ 1366, 1367 and 704(d)](#sections-1366-1367-and-704d-basis-in-an-s-corporation-and-a-partnership) |
 | **`38-CARRYOVER-SCOPE`** | `IRC_038_GeneralBusinessCredit` | `CurrentYearCreditOnly` (only the credit of the year is unused credit of the year; an older carryforward is not). See section 4 | [26 U.S.C. § 39(a)(1)](https://www.law.cornell.edu/uscode/text/26/39); [26 U.S.C. § 38(a)/(d)](https://www.law.cornell.edu/uscode/text/26/38); [Form 3800 Inst.](https://www.irs.gov/instructions/i3800) |
 | **`53-L18-NEGATIVE-SIGN`** | `IRC_053_PriorYearAmtCredit` | `SignedAllowNegative` (negative Form 8801 Line 18 reduces prior MTC carryforward) | [26 U.S.C. § 53(b)/(d)(1)(B)(i)](https://www.law.cornell.edu/uscode/text/26/53); [Form 8801 Inst. L16–21](https://www.irs.gov/instructions/i8801) |
 | **`6654-PRIOR-ZERO-CITIZENSHIP`** | `IRC_6654_EstimatedTaxPenalty` | `EnforceE2CitizenshipForZeroTax` (NRA/dual-status cannot use `$0` prior-year safe harbor) | [26 U.S.C. § 6654(e)(2)(C)/(d)(1)(B)(ii)](https://www.law.cornell.edu/uscode/text/26/6654); [26 C.F.R. § 1.6654-2(a)(1)(i)](https://www.law.cornell.edu/cfr/text/26/1.6654-2); [Form 2210 Inst.](https://www.irs.gov/instructions/i2210); [Pub. 505](https://www.irs.gov/publications/p505) |
@@ -308,3 +308,61 @@ The line 1 instructions subtract the deduction from the contributions. § 408(o)
 ### `408O4-LINE14-FLOOR` and `408D2-REG-ZERO-BASIS`
 
 The statute is followed in both. The reasons are in the records of `IRC_408_ProRataIraBasis.dfy`.
+
+---
+
+## Sections 1366, 1367 and 704(d): basis in an S corporation and a partnership
+
+Module `IRC_1366_704d_PassThroughBasis.dfy`. Two choices depart from the words of the statute (`1366-ORD-1` and `704D2-REPAID`). In each, a regulation on that subsection decides, and it has published evidence. The other six follow the standard order. `sweep1366.ts` prints each case where the engine gives another result.
+
+Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 1.1367-2 and 1.704-1(d), T.D. 8852, Rev. Rul. 2008-16, Form 7203 with its instructions, the instructions for both Schedules K-1, and the web for commentary.
+
+### `1366-ORD-1`: stock basis and nondeductible expenses
+
+- **Followed:** the regulation, [26 CFR § 1.1366-2(a)(4)(i)](https://www.law.cornell.edu/cfr/text/26/1.1366-2). The limit takes "decreases in basis under section 1367(a)(2) (A), (D) and (E)" into account. An election under [§ 1.1367-1(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1) turns the order round.
+- **Not followed:** the words of § 1366(d)(1)(A), "determined with regard to paragraphs (1) and (2)(A) of section 1367(a)". They leave out (D) and (E).
+- **Why it departs from the standard order:** the Treasury decided this point in [T.D. 8852, 64 FR 71641 (1999)](https://www.federalregister.gov/documents/full_text/text/1999/12/22/99-32697.txt), and commentary applies it: [The Tax Adviser, April 2010](https://www.thetaxadviser.com/issues/2010/apr/scorporationbasisreductionsfornondeductibleexpenses/), Example 1. No source found asks for the other reading. A shareholder can elect it.
+- **Dollars:** that example, stock basis $5,000, a loss of $9,000 and nondeductible expenses of $6,000. Followed: $0 of the loss. Not followed: $5,000.
+
+### `1366-D1B-NONDEDUCTIBLES`: debt basis and nondeductible expenses (OPEN)
+
+**OPEN: for a tax professional.** The module follows the statute and the regulation. The form and the engine do not.
+
+- **Followed:** § 1366(d)(1)(B), debt basis "determined without regard to any adjustment under paragraph (2) of section 1367(b) for the taxable year". [26 CFR § 1.1366-2(a)(4)(ii)](https://www.law.cornell.edu/cfr/text/26/1.1366-2) says the same of § 1367(b)(2)(A), which is the reduction for losses and for nondeductible expenses above stock basis. For stock the regulation adds (D) and (E); for debt, in the next sentence, it does not.
+- **Not followed:** Form 7203. Line 28 takes those expenses off line 27, and the losses are limited to line 29.
+- **Against it:** the California Franchise Tax Board's [S Corporation Manual, chapter 9](https://www.ftb.ca.gov/tax-pros/procedures/s-corp-handbook/s-corp-chapter-9.pdf), Problem 8b, uses the order of the form. It cites § 1.1367-1(f) and § 1.1367-2(b), and neither gives an order for debt. T.D. 8852 does not discuss the point. No ruling and no commentary on the difference was found.
+- **Dollars:** stock basis $0, a note of $10,000 with its full basis, a loss of $10,000 and nondeductible expenses of $8,000. Followed: $10,000 of loss. By the form: $2,000. In both, the note has no basis left.
+
+### `1366-D1B-RESTORATION`: basis that this year's income puts back
+
+- **Followed:** the statute, which leaves out "any adjustment" of § 1367(b)(2). **Not followed:** the regulation, which leaves out only the reduction in (2)(A).
+- **Dollars:** none on almost every return. A net increase means that stock basis covers all the losses (`Theorem_NetIncreaseCoversTheLosses`). The readings differ only when § 50(c) or a sale of shares takes that stock basis: no stock basis, $1,000 of income, a credit reduction of $2,000, a loss of $300, and a note of $1,000 with no basis. Followed: $0 of the loss. Not followed: $300.
+
+### `1366-G-LINE28-1`: the election and the loans
+
+- **Followed:** [26 CFR § 1.1367-1(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1): losses first, and what carries over is the amount "in excess of the shareholder's basis in stock and indebtedness". The engine decided the same (`7203-1`).
+- **Not followed:** the line 28 instructions, "the portion of line 13 that is attributable to the ... election or line 27", ahead of line 30.
+- **Dollars:** stock basis $800, nondeductible expenses of $800, a note of $1,000 with its full basis. Followed: the note keeps $1,000. Not followed: $200, and the $800 reduced both.
+
+### `1367-B2-OTHER-SECTIONS`: credits and other amounts on Part I
+
+- **Followed:** § 1367(b)(2) and [26 CFR § 1.1367-2(b)(1) and (c)(1)](https://www.law.cornell.edu/cfr/text/26/1.1367-2). Only the items of § 1367(a) reduce or restore debt basis.
+- **Not followed:** the instructions for lines 23 and 28, which use whole lines of Part I. Lines 3i, 3l, 3m, 8c and 13 also hold amounts of §§ 50(c) and 961, and the basis of shares sold. § 50(c)(5) adjusts "stock in an S corporation" and does not name a loan. The engine follows the instructions.
+- **Dollars:** income of $10,000, a credit that reduces stock basis by $4,000, and a $20,000 note with a basis of $12,000, of which $5,000 is repaid. Followed: the note is restored in full, and there is no gain. Not followed: $6,000 is restored, and the gain is $500.
+
+### `1367-D1-SOLD-SHARES`: shares sold in the year
+
+- **Followed:** [26 CFR § 1.1367-1(d)(1)](https://www.law.cornell.edu/cfr/text/26/1.1367-1): the adjustments to the shares sold "are effective immediately prior to the disposition". The engine decided the same (`7203-2`).
+- **Not followed:** Form 7203, which takes the basis of those shares off on line 13, after the losses on line 11.
+
+### `704D3-GIFTS-AND-TAXES`: gifts and foreign taxes of a partnership
+
+- **Followed:** § 704(d)(3)(A). **Not followed:** 26 CFR § 1.704-1(d)(2), whose list of losses is older than that paragraph.
+- **Dollars:** basis $10,000, a loss of $10,000 and a cash gift of $5,000. Followed: $6,667 of the loss and $3,333 of the gift. Not followed: all of both.
+
+### `704D2-REPAID`: when a partner's carried loss is allowed
+
+- **Followed:** the regulation, [26 CFR § 1.704-1(d)(1)](https://www.law.cornell.edu/cfr/text/26/1.704-1): "to the extent that the partner's adjusted basis for his partnership interest at the end of any such year exceeds zero". Example 1 allows a loss from a share of income, and Example 2 from a share of new debt.
+- **Not followed:** the words of § 704(d)(2), "at the end of the partnership year in which such excess is repaid to the partnership".
+- **Why it departs from the standard order:** the regulation is on this subsection and works both cases. Commentary applies it: [The Tax Adviser, March 2012](https://www.thetaxadviser.com/issues/2012/mar/clinic-story-04-mar-2012/).
+- **Dollars:** Example 1, a carried loss of $4,000 and $3,000 of new basis from income. Followed: $3,000. Not followed: $0.
