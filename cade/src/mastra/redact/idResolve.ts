@@ -139,7 +139,9 @@ export async function resolveDeep<T>(
     const words = row?.family === "word";
     const rest = text.replace(PLACEHOLDER_RE, (token) => (byToken.has(token) ? "" : token));
     const alone = rest !== text && !/[\p{L}\d]/u.test(rest);
-    const resolved = text.replace(PLACEHOLDER_RE, (token) => {
+    /* What the model put around the token goes, and the value stays whole: "+44 20 7946 0958". */
+    const own = row && !words && alone ? text.replace(/^[^[]+|[^\]]+$/g, "") : text;
+    const resolved = own.replace(PLACEHOLDER_RE, (token) => {
       const entry = byToken.get(token);
       if (!entry) return token;
       if (expected && alike(expected, "TIN") && isLastFour(entry.value)) {
@@ -156,10 +158,11 @@ export async function resolveDeep<T>(
       return real;
     });
     const copied = words ? TOKEN_ALONE : KIND_WORD_ALONE;
-    const miscopied = /[[\]]/.test(rest) || (rest === text && copied.test(text));
+    /* "id1@example.com" starts like a token's name and is an address. */
+    const contact = row?.family === "contact" && row.fits(text);
+    const miscopied = /[[\]]/.test(rest) || (rest === text && copied.test(text) && !contact);
     if (expected && miscopied) throw new Error(notAToken(field));
-    const trimmed = row && !words && alone;
-    return trimmed ? resolved.replace(/^[^a-z0-9*]+|[^a-z0-9*]+$/gi, "") : resolved;
+    return resolved;
   });
   return { value: value as T, used: [...used.values()] };
 }
