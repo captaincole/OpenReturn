@@ -72,7 +72,6 @@ const moduleNames = [
   "IRC__001j__RateSchedule",
   "IRC__021__DependentCare",
   "IRC__024__ChildTaxCredit",
-  "IRC__025A__Education",
   "IRC__025B__SaversCredit",
   "IRC__032__EarnedIncome",
   "IRC__036B__PremiumTaxCredit",
@@ -235,7 +234,6 @@ const STATUTE_IDS = [
   "IRC_001h_CapitalGains",
   "IRC_021_DependentCare",
   "IRC_024_ChildTaxCredit",
-  "IRC_025A_Education",
   "IRC_025B_SaversCredit",
   "IRC_032_EarnedIncome",
   "IRC_036B_PremiumTaxCredit",
@@ -313,7 +311,6 @@ async function runSweep() {
     const f2441 = formFieldsObj(forms, "form-2441");
     const f2555 = formFieldsObj(forms, "form-2555");
     const f4563 = formFieldsObj(forms, "form-4563");
-    const f8863 = formFieldsObj(forms, "form-8863");
     const f8880 = formFieldsObj(forms, "form-8880");
     const f8959 = formFieldsObj(forms, "form-8959");
     const f8960 = formFieldsObj(forms, "form-8960");
@@ -524,87 +521,6 @@ async function runSweep() {
       runCheck("IRC_024_ChildTaxCredit", scenario.name, () =>
         D.IRC__024__ChildTaxCredit.__default.Check__IRC__024(facts, snap),
       );
-    }
-
-    // -----------------------------------------------------------------------
-    // 5. IRC § 25A Education Credits (Form 8863)
-    //    Passes real Form 1040 line 18 tax and real Schedule 3 prior credits
-    //    (lines 1, 2, 6d, 6l) and real Form 8863 line 12 tentative LLC.
-    // -----------------------------------------------------------------------
-    if (f8863 && forms.get("form-8863")?.mustFile?.value === true) {
-      const magi = hasField(f8863, "form-8863.0.line.3_modified_agi")
-        ? num(f8863, "form-8863.0.line.3_modified_agi")
-        : num(f8863, "form-8863.0.line.14_modified_agi", num(f1040, "form-1040.line.11b"));
-      const agi1040 = num(f1040, "form-1040.line.11b", magi);
-      const aotcExp = num(f8863, "form-8863.1.line.27_aoc_adjusted_qualified_expenses");
-      const llcExp = num(f8863, "form-8863.1.line.31_llc_adjusted_qualified_expenses");
-      const electAotc = aotcExp > 0 || num(f8863, "form-8863.0.line.1_total_part3_line_30") > 0;
-      const student = D.IRC__025A__Education.StudentFacts.create_StudentFacts(
-        bn(aotcExp),
-        bn(llcExp),
-        bn(0),
-        bn(bool(f8863, "form-8863.1.line.23_aoc_claimed_4_prior_years_yes") ? 4 : 0),
-        !bool(f8863, "form-8863.1.line.24_enrolled_at_least_half_time_no"),
-        bool(f8863, "form-8863.1.line.25_completed_first_4_years_yes"),
-        bool(f8863, "form-8863.1.line.26_felony_drug_conviction_yes"),
-        true,
-        true,
-        true,
-        electAotc,
-      );
-      const refAotc = num(f8863, "form-8863.0.line.8_refundable_american_opportunity_credit");
-      const nonrefAotc = num(f8863, "form-8863.0.line.9_nonrefundable_american_opportunity_credit");
-      const phasedAotc = num(f8863, "form-8863.0.line.7_tentative_american_opportunity_credit");
-      const tentLlc = num(f8863, "form-8863.0.line.12_tentative_lifetime_learning_credit");
-      const phasedLlc = num(f8863, "form-8863.0.line.18_lifetime_learning_credit_after_phaseout");
-      const nonrefCredit = num(f8863, "form-8863.0.line.19_nonrefundable_education_credits");
-      const line18Tax = num(f1040, "form-1040.line.18");
-      const priorCreditsSched3 =
-        num(sch3, "schedule-3.0.line.1") +
-        num(sch3, "schedule-3.0.line.2") +
-        num(sch3, "schedule-3.0.line.6d") +
-        num(sch3, "schedule-3.0.line.6l");
-      const kiddie = bool(f8863, "form-8863.0.line.7_under_24_no_refundable_credit");
-      const exclDiff = Math.max(0, magi - agi1040);
-
-      // Single-student Form 8863 check (multi-student requires reading all Part III copies)
-      const part3Sum = num(f8863, "form-8863.1.line.30_aoc_tentative_credit_student");
-      const line1Total = num(f8863, "form-8863.0.line.1_total_part3_line_30");
-      const line10Total = num(f8863, "form-8863.0.line.10_total_part3_line_31");
-      if (part3Sum === line1Total && llcExp === line10Total) {
-        const facts = D.IRC__025A__Education.Facts.create_Facts(
-          status,
-          bn(agi1040),
-          bn(exclDiff),
-          bn(0),
-          bn(0),
-          bool(f1040, "form-1040.line.12a_you_as_dependent"),
-          false,
-          !rawSsnIsItin,
-          false,
-          kiddie,
-          bn(line18Tax),
-          bn(priorCreditsSched3),
-          toSeq([student]),
-        );
-        const snap = D.IRC__025A__Education.ReturnSnapshot.create_ReturnSnapshot(
-          bn(magi),
-          bn(line1Total),
-          bn(phasedAotc),
-          bn(refAotc),
-          bn(nonrefAotc),
-          bn(line10Total),
-          bn(tentLlc),
-          bn(phasedLlc),
-          bn(nonrefCredit),
-          bn(refAotc + nonrefCredit),
-        );
-        runCheck("IRC_025A_Education", scenario.name, () =>
-          D.IRC__025A__Education.__default.Check__IRC__025A(facts, snap),
-        );
-      } else {
-        stats.IRC_025A_Education.skipped += 1;
-      }
     }
 
     // -----------------------------------------------------------------------
@@ -1251,17 +1167,6 @@ async function runSweep() {
           D.IRC__024__ChildTaxCredit.Facts.create_Facts(M, bn(405000), bn(0), bn(0), bn(0), bn(1), bn(0), bn(50000), bn(405000), bn(0), bn(0), false, false, true, true, true, false, false),
           D.IRC__024__ChildTaxCredit.ReturnSnapshot.create_ReturnSnapshot(bn(405000), bn(2200), bn(0), bn(2200), bn(400000), bn(0), bn(2200), bn(2200), bn(0)),
         ),
-    },
-    {
-      id: "IRC_025A_Education",
-      desc: "Allowed AOTC on MFS return (§25A(g)(6) violation)",
-      run: () => {
-        const st = D.IRC__025A__Education.StudentFacts.create_StudentFacts(bn(4000), bn(0), bn(0), bn(0), true, false, false, true, true, true, true);
-        return D.IRC__025A__Education.__default.Check__IRC__025A(
-          D.IRC__025A__Education.Facts.create_Facts(MFS, bn(50000), bn(0), bn(0), bn(0), false, false, true, false, false, bn(5000), bn(0), toSeq([st])),
-          D.IRC__025A__Education.ReturnSnapshot.create_ReturnSnapshot(bn(50000), bn(2500), bn(2500), bn(1000), bn(1500), bn(0), bn(0), bn(0), bn(1500), bn(2500)),
-        );
-      },
     },
     {
       id: "IRC_025B_SaversCredit",

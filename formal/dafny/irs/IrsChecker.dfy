@@ -144,6 +144,7 @@ module IrsChecker {
       IRC_469_PassiveLoss.ConflictRecord()
     ]
     + IRC_001g_KiddieTax.AllConflictRecords()
+    + IRC_025A_Education.ConflictRecords()
     + IRC_025C_025D_ResidentialEnergy.ConflictRecords()
     + IRC_038_GeneralBusinessCredit.ConflictRecords()
     + IRC_053_PriorYearAmtCredit.ConflictRecords()
