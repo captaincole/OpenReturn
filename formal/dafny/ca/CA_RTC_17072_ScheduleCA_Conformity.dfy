@@ -56,8 +56,9 @@
  *     (FTB 3526), CA_RTC_18031_InstallmentLikeKind.
  * Not covered here, although the engine figures it: Schedule D-1 (line 4), a child's income on form FTB
  * 3803, a trust distribution on form FTB 5870A and an exemption by treaty (line 8z), the zone losses of
- * forms FTB 3805Z, 3807 and 3809 (line 9b3), the lump sum of Schedule G-1 (line 5b), dependent care
- * benefits (line 1e), and a K-1's California amounts (line 5). `fromOtherForms` holds these amounts.
+ * forms FTB 3805Z, 3807 and 3809 (line 9b3), the lump sum of Schedule G-1 (line 5b) and dependent care
+ * benefits (line 1e). `fromOtherForms` holds these amounts. The California amounts of a Schedule K-1 (line 5)
+ * are the owner's own figures: `rentalsAndEntities`, or `trustsAndRemics` for an estate or a trust.
  * Not covered, and the engine has no fact for them: the expenses of a professional gambler above the
  * winnings (line 3, § 17204.2) and the other items that the sections on line 8z leave out of income.
  * A gift carried over from an earlier year (line 13) is a stated amount, and no limit tests it here. The
@@ -299,6 +300,17 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     reason         := "§ 17140.5(d)(2) takes military pay off adjusted gross income for each limit based on it, and the limit of § 221(b)(2) is one. The worksheet says of a federal amount of zero: \"STOP. You are not allowed a deduction for California\". That is right for a person who cannot have the deduction, and wrong when only the military pay brought it to zero."
   )
 
+  // The income for that limit, when the federal return excludes foreign income.
+  datatype StudentLoanIncome = ExcludedIncomeComesBack | ExcludedIncomeStaysOut
+  const ACTIVE_STUDENT_LOAN_INCOME_RULE: RuleChoice<StudentLoanIncome> := RuleChoice(
+    id             := "CA17140_5-STUDENT-LOAN-INCOME",
+    chosen         := ExcludedIncomeComesBack,
+    rejected       := ExcludedIncomeStaysOut,
+    chosenSource   := "IRC § 221(b)(2)(C)(i); " + CaSourceIds.CORPUS_ftb_pub_1001_2025__adjustments_to_income__b05,
+    rejectedSource := CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05 + "; " + CaSourceIds.CA_RTC_s17024_5__b_7,
+    reason         := "§ 221(b)(2)(C)(i) figures the income \"without regard to\" §§ 911, 931 and 933, and the federal deduction in column A follows it. Pub. 1001: \"California conforms to federal law regarding student loan interest deduction except for\" military taxpayers, whose pay comes off. California's worksheet adds back the student loan deduction only. § 17024.5(b)(7) says that a reference to § 911 is not applicable, which could also mean no addition; but then $1 of military pay would change the deduction by the whole foreign exclusion."
+  )
+
   function ConflictRecords(): seq<RuleConflictRecord> {
     var name := "CA_RTC_17072_ScheduleCA_Conformity";
     [
@@ -353,7 +365,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
       RuleConflictRecord(
         ACTIVE_TRIBAL_AGI_RULE.id, name, "partial_conflict", "LeftOutOfTheAgi", "InTheAgi",
         ACTIVE_TRIBAL_AGI_RULE.chosenSource, ACTIVE_TRIBAL_AGI_RULE.rejectedSource,
-        "A tribal member domiciled on a reservation, with military pay, who itemizes",
+        "A tribal member domiciled on a reservation, with military pay, who itemizes, has student loan interest or has a passive rental loss",
         ACTIVE_TRIBAL_AGI_RULE.reason
       ),
       RuleConflictRecord(
@@ -385,6 +397,12 @@ module CA_RTC_17072_ScheduleCA_Conformity {
         ACTIVE_STUDENT_LOAN_RULE.chosenSource, ACTIVE_STUDENT_LOAN_RULE.rejectedSource,
         "A servicemember not domiciled in California whose federal student loan deduction is phased out to 0",
         ACTIVE_STUDENT_LOAN_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_STUDENT_LOAN_INCOME_RULE.id, name, "partial_conflict", "ExcludedIncomeComesBack", "ExcludedIncomeStaysOut",
+        ACTIVE_STUDENT_LOAN_INCOME_RULE.chosenSource, ACTIVE_STUDENT_LOAN_INCOME_RULE.rejectedSource,
+        "Student loan interest, military pay that is out of the limit, and foreign income that the federal return excludes",
+        ACTIVE_STUDENT_LOAN_INCOME_RULE.reason
       )
     ]
   }
@@ -430,6 +448,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     unemployment: Dollars,               // Schedule 1 line 7
     netOperatingLoss: Dollars,           // Schedule 1 line 8a
     foreignExclusion: Dollars,           // Schedule 1 line 8d
+    possessionsExclusion: Dollars,       // Income that IRC §§ 931 and 933 exclude: Form 4563 line 15, and Puerto Rico
     hsaIncome: Dollars,                  // Schedule 1 line 8f
     hsaDistributions: Dollars,           // The part of line 8f from Form 8889 line 16
     subpartFIncome: Dollars,             // Schedule 1 line 8n
@@ -490,7 +509,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     federalCredits: Dollars,             // What federal credits took off the deductions (IRC § 280C)
     cannabisExpenses: Dollars,           // What IRC § 280E took off, of a licensed business
     californiaCredits: Dollars,          // California credits for costs that the federal return deducts
-    otherForms: Columns                  // FTB 3885A, FTB 3801 and Schedule D-1, Part IV
+    otherForms: Columns                  // FTB 3885A, FTB 3801, Schedule D-1, Part IV, and Schedules K-1
   )
 
   // Form 4797 in California amounts (Schedule D-1): line 7, and line 8.
@@ -560,7 +579,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     studentLoanInterestPaid: Cents,      // 0 for a person who is someone's dependent (IRC § 221(c))
     section1231: Section1231,
     business: BusinessDifferences,       // Line 3
-    rentalsAndEntities: BusinessDifferences, // Line 5
+    rentalsAndEntities: BusinessDifferences, // Line 5: Schedule E lines 26, 32 and 40
+    trustsAndRemics: Columns,            // Line 5: Schedule E lines 37 and 39, an estate, a trust or a REMIC
     farm: BusinessDifferences,           // Line 6
     stated: map<Line, Columns>,          // What the taxpayer states for a line (`MayBeStated`)
     fromOtherForms: map<Line, Columns>,  // What another form figures for a line (`FromAnotherForm`)
@@ -609,6 +629,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
           && NotNegative(f.partnerAmounts[line]))
     && (forall i :: 0 <= i < |f.lossCarryovers| ==> f.lossCarryovers[i].amount >= 0)
     && (forall i :: 0 < i < |f.lossCarryovers| ==> f.lossCarryovers[i - 1].year <= f.lossCarryovers[i].year)
+    && NotNegative(f.trustsAndRemics)
+    && f.militaryPayOutsideCalifornia >= 0 && f.tribalMilitaryPay >= 0 && f.studentLoanInterestPaid >= 0
   }
 
   datatype ReturnSnapshot = ReturnSnapshot(
@@ -923,22 +945,30 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     AlimonyAddition(f.alimonyPaid, LAST_YEAR_OF_ALIMONY_17201_3b.value)
   }
 
+  // IRC § 221(b)(2)(C): the income "determined without regard to this section and sections ... 911, 931, and
+  // 933". So the student loan deduction and the income that those sections exclude come back.
+  function Clause_221_b_2_C_ModifiedAgi(f: Facts): Dollars {
+    Clause_17024_5_h_2_LimitationAgi(f) + f.federal.studentLoanInterest
+    + (match ACTIVE_STUDENT_LOAN_INCOME_RULE.chosen
+       case ExcludedIncomeComesBack => f.federal.foreignExclusion + f.federal.foreignHousing + f.federal.possessionsExclusion
+       case ExcludedIncomeStaysOut => 0)
+  }
+
   // IRC § 221(b): at most $2,500, less the part that income above $85,000 ($170,000 on a joint return)
   // bears to $15,000 ($30,000). § 17140.5(d)(2) takes the military pay off that income. § 221(e)(2): a
   // married person has the deduction on a joint return only.
   function Clause_17140_5_d_2_StudentLoanDeduction(f: Facts): Dollars {
     var joint := f.filingStatus == MFJ;
     var range := if joint then STUDENT_LOAN_RANGE_JOINT.value else STUDENT_LOAN_RANGE.value;
-    var income := Clause_17024_5_h_2_LimitationAgi(f) + f.federal.studentLoanInterest;
-    var above := Pos(income - (if joint then STUDENT_LOAN_START_JOINT.value else STUDENT_LOAN_START.value));
+    var above := Pos(Clause_221_b_2_C_ModifiedAgi(f) - (if joint then STUDENT_LOAN_START_JOINT.value else STUDENT_LOAN_START.value));
     var interest := Min(f.studentLoanInterestPaid, STUDENT_LOAN_MAXIMUM.value * PERCENT);
     if f.filingStatus == MFS then 0 else RoundRatio(interest * Pos(range - above), range * PERCENT)
   }
 
-  // Line 21, column C: only a servicemember's return differs from the federal one.
+  // Line 21, column C: only a return with military pay that is out of the limit differs from the federal one.
   function Clause_17140_5_d_2_StudentLoanAddition(f: Facts): Dollars {
     var stops := f.federal.studentLoanInterest == 0 && ACTIVE_STUDENT_LOAN_RULE.chosen == NoDeduction;
-    if f.militaryPayOutsideCalifornia == 0 || stops then 0
+    if Clause_17140_5_d_2_MilitaryPay(f) == 0 || stops then 0
     else Pos(Clause_17140_5_d_2_StudentLoanDeduction(f) - f.federal.studentLoanInterest)
   }
 
@@ -1232,7 +1262,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     case B1 => Out(Clause_17142_TaxRefund(f))
     case B2a => In(Clause_17091_AlimonyReceived(f))
     case B3 => Clause_SchCA_BusinessLine(f.business)
-    case B5 => Clause_SchCA_BusinessLine(f.rentalsAndEntities)
+    case B5 => Plus(Clause_SchCA_BusinessLine(f.rentalsAndEntities), f.trustsAndRemics)
     case B6 => Clause_SchCA_BusinessLine(f.farm)
     case B7 => Out(Clause_17083_Unemployment(f))
     case B8a => In(Clause_17276_FederalLoss(f))
@@ -1281,8 +1311,13 @@ module CA_RTC_17072_ScheduleCA_Conformity {
   // § 17276.24(d)(1): "Income from a trade or business", "from rental activity" and "attributable to a
   // farming business", in California amounts. FTB 3805V adds "the federal Form 4797 ..., line 9, using
   // California amounts": the gain on business property held for more than a year. A loss is in line 4.
+  // Of Schedule E it names lines 26, 32 and 40: a passthrough entity is "a partnership or an 'S' corporation"
+  // ((d)(3)), so what an estate, a trust or a REMIC adds to line 5 is no business income. The whole amount that a
+  // registered domestic partner states for line 5 counts here, because no fact divides it. So do royalties, which
+  // are on line 26 also when no business earns them.
   function Clause_17276_24_d_1_BusinessIncome(f: Facts): Dollars {
-    var adjustments := Plus(Plus(PartIColumns(f, B3), PartIColumns(f, B4)), Plus(PartIColumns(f, B5), PartIColumns(f, B6)));
+    var line5 := Plus(Given(f, B5), Clause_SchCA_BusinessLine(f.rentalsAndEntities));
+    var adjustments := Plus(Plus(PartIColumns(f, B3), PartIColumns(f, B4)), Plus(line5, PartIColumns(f, B6)));
     f.federal.businessIncome - adjustments.subtraction + adjustments.addition
     + Pos(f.section1231.gain - f.section1231.lossesOfEarlierYears)
   }
@@ -1436,15 +1471,16 @@ module CA_RTC_17072_ScheduleCA_Conformity {
       + CheckLine("SchCA/II-L28", "Line 26 plus line 27", Clause_SchCA_L28(f, a), r.line28)
   }
 
-  function Check_CA_RTC_17072(f: Facts, r: ReturnSnapshot): seq<ClauseViolation>
-    requires ValidFacts(f)
-  {
-    CheckLine("SchCA/B-L10", "column A", f.federal.agi + f.federal.adjustments, r.line10A)
-    + CheckLine("SchCA/C-L26", "column A", f.federal.adjustments, r.line26A)
-    + CheckLine("17072(a)/C-L27", "column A is federal adjusted gross income", f.federal.agi, r.line27A)
-    + CheckColumns(f, r, ALL_LINES)
-    + CheckPartII(f, r)
-    + CheckLine("17073.5/II-L30", "The larger of line 29 and the standard deduction", Clause_SchCA_L30(f), r.line30)
+  function Check_CA_RTC_17072(f: Facts, r: ReturnSnapshot): seq<ClauseViolation> {
+    if !ValidFacts(f) then
+      [ClauseViolation("Schedule CA", "facts", "A line that takes no stated amount, an amount below 0, or losses out of order", 0, 1)]
+    else
+      CheckLine("SchCA/B-L10", "column A", f.federal.agi + f.federal.adjustments, r.line10A)
+      + CheckLine("SchCA/C-L26", "column A", f.federal.adjustments, r.line26A)
+      + CheckLine("17072(a)/C-L27", "column A is federal adjusted gross income", f.federal.agi, r.line27A)
+      + CheckColumns(f, r, ALL_LINES)
+      + CheckPartII(f, r)
+      + CheckLine("17073.5/II-L30", "The larger of line 29 and the standard deduction", Clause_SchCA_L30(f), r.line30)
   }
 
   // ---------------------------------------------------------------------------
@@ -1519,6 +1555,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
       ClauseCitation("Clause_17140_3_EducationAccount", [
         CaSourceIds.CA_RTC_s17140_3__d_2_A, CaSourceIds.CA_RTC_s17140_3__d_2_B, CaSourceIds.CA_RTC_s17140_3__d_2_C,
         CaSourceIds.CA_RTC_s17140_3__f]),
+      ClauseCitation("Clause_221_b_2_C_ModifiedAgi", [
+        CaSourceIds.CA_RTC_s17140_5__d, CaSourceIds.CORPUS_ftb_pub_1001_2025__adjustments_to_income__b05]),
       ClauseCitation("Clause_17140_5_d_2_StudentLoanDeduction", [
         CaSourceIds.CA_RTC_s17140_5__d, CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05]),
       ClauseCitation("Clause_17140_5_d_2_StudentLoanAddition", [

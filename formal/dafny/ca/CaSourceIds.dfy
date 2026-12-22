@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/ca/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-ca.db (sha256: ffddcb98a3351b8f0634b34c19482118a51448494736717008ec8d61cfeeccc7)
- * Constants:       69 section IDs, 683 block IDs
+ * Constants:       69 section IDs, 684 block IDs
  */
 
 module CaSourceIds {
@@ -728,6 +728,7 @@ module CaSourceIds {
   const CA_RTC_s19904__b: string := "ca-rtc-2025::sec::s19904::b"
   const CA_RTC_s19904__c: string := "ca-rtc-2025::sec::s19904::c"
   const CA_RTC_s19904__d: string := "ca-rtc-2025::sec::s19904::d"
+  const CORPUS_ftb_pub_1001_2025__adjustments_to_income__b05: string := "ftb-pub-1001-2025::sec::adjustments-to-income::b05"
   const CORPUS_ftb_pub_1001_2025__health_savings_account_hsa__b01: string := "ftb-pub-1001-2025::sec::health-savings-account-hsa::b01"
   const CORPUS_ftb_pub_1001_2025__health_savings_account_hsa__b03: string := "ftb-pub-1001-2025::sec::health-savings-account-hsa::b03"
   const CORPUS_ftb_pub_1001_2025__item_differences_between_federal__b02: string := "ftb-pub-1001-2025::sec::item-differences-between-federal::b02"
