@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/ca/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-ca.db (sha256: ffddcb98a3351b8f0634b34c19482118a51448494736717008ec8d61cfeeccc7)
- * Constants:       33 section IDs, 470 block IDs
+ * Constants:       33 section IDs, 480 block IDs
  */
 
 module CaSourceIds {
@@ -194,6 +194,8 @@ module CaSourceIds {
   const CORPUS_ca_540_inst_2025__line_10_dependent_exemptions__b01: string := "ca-540-inst-2025::sec::line-10-dependent-exemptions::b01"
   const CORPUS_ca_540_inst_2025__line_10_dependent_exemptions__b02: string := "ca-540-inst-2025::sec::line-10-dependent-exemptions::b02"
   const CORPUS_ca_540_inst_2025__line_11_exemption_amount__b01: string := "ca-540-inst-2025::sec::line-11-exemption-amount::b01"
+  const CORPUS_ca_540_inst_2025__line_14_california_adjustments_subtractions_from_schedule_ca_540_part_i_line_27_column_b__b01: string := "ca-540-inst-2025::sec::line-14-california-adjustments-subtractions-from-schedule-ca-540-part-i-line-27-column-b::b01"
+  const CORPUS_ca_540_inst_2025__line_16_california_adjustments_additions_from_schedule_ca_540_part_i_line_27_column_c__b01: string := "ca-540-inst-2025::sec::line-16-california-adjustments-additions-from-schedule-ca-540-part-i-line-27-column-c::b01"
   const CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01: string := "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b01"
   const CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b02: string := "ca-540-inst-2025::sec::line-18-california-itemized-deductions-or-california-standard-deduction::b02"
   const CORPUS_ca_540_inst_2025__line_31_tax__b01: string := "ca-540-inst-2025::sec::line-31-tax::b01"
@@ -216,6 +218,7 @@ module CaSourceIds {
   const CORPUS_ca_540_sched_ca_inst_2025__general_information__b21: string := "ca-540-sched-ca-inst-2025::sec::general-information::b21"
   const CORPUS_ca_540_sched_ca_inst_2025__general_information__b22: string := "ca-540-sched-ca-inst-2025::sec::general-information::b22"
   const CORPUS_ca_540_sched_ca_inst_2025__h_other_earned_income__b02: string := "ca-540-sched-ca-inst-2025::sec::h-other-earned-income::b02"
+  const CORPUS_ca_540_sched_ca_inst_2025__line_11_through_line_25__b08: string := "ca-540-sched-ca-inst-2025::sec::line-11-through-line-25::b08"
   const CORPUS_ca_540_sched_ca_inst_2025__line_2_taxable_interest__b01: string := "ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b01"
   const CORPUS_ca_540_sched_ca_inst_2025__line_2_taxable_interest__b03: string := "ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b03"
   const CORPUS_ca_540_sched_ca_inst_2025__line_27_total__b01: string := "ca-540-sched-ca-inst-2025::sec::line-27-total::b01"
@@ -275,9 +278,13 @@ module CaSourceIds {
   const CORPUS_ca_540nr_booklet_2025__head_of_household_2__b01: string := "ca-540nr-booklet-2025::sec::head-of-household-2::b01"
   const CORPUS_ca_540nr_booklet_2025__how_nonresidents_and_part_year_residents_are_taxed__b01: string := "ca-540nr-booklet-2025::sec::how-nonresidents-and-part-year-residents-are-taxed::b01"
   const CORPUS_ca_540nr_booklet_2025__if_your_taxable__b01: string := "ca-540nr-booklet-2025::sec::if-your-taxable::b01"
+  const CORPUS_ca_540nr_booklet_2025__line_13__b01: string := "ca-540nr-booklet-2025::sec::line-13::b01"
+  const CORPUS_ca_540nr_booklet_2025__line_14_california_adjustments_subtractions__b01: string := "ca-540nr-booklet-2025::sec::line-14-california-adjustments-subtractions::b01"
+  const CORPUS_ca_540nr_booklet_2025__line_16_california_adjustments_additions__b01: string := "ca-540nr-booklet-2025::sec::line-16-california-adjustments-additions::b01"
   const CORPUS_ca_540nr_booklet_2025__line_18_california_itemized_deductions_or_california__b01: string := "ca-540nr-booklet-2025::sec::line-18-california-itemized-deductions-or-california::b01"
   const CORPUS_ca_540nr_booklet_2025__line_27_total_3__b01: string := "ca-540nr-booklet-2025::sec::line-27-total-3::b01"
   const CORPUS_ca_540nr_booklet_2025__line_3_deduction_percentage__b01: string := "ca-540nr-booklet-2025::sec::line-3-deduction-percentage::b01"
+  const CORPUS_ca_540nr_booklet_2025__line_30_amount_from_line_29_or_standard_deduction__b01: string := "ca-540nr-booklet-2025::sec::line-30-amount-from-line-29-or-standard-deduction::b01"
   const CORPUS_ca_540nr_booklet_2025__line_31_tax__b01: string := "ca-540nr-booklet-2025::sec::line-31-tax::b01"
   const CORPUS_ca_540nr_booklet_2025__line_32_ca_adjusted_gross_income__b01: string := "ca-540nr-booklet-2025::sec::line-32-ca-adjusted-gross-income::b01"
   const CORPUS_ca_540nr_booklet_2025__line_36_ca_tax_rate__b01: string := "ca-540nr-booklet-2025::sec::line-36-ca-tax-rate::b01"
@@ -294,6 +301,7 @@ module CaSourceIds {
   const CORPUS_ca_540nr_booklet_2025__line_72_behavioral_health_services_tax__b01: string := "ca-540nr-booklet-2025::sec::line-72-behavioral-health-services-tax::b01"
   const CORPUS_ca_540nr_booklet_2025__part_i__b01: string := "ca-540nr-booklet-2025::sec::part-i::b01"
   const CORPUS_ca_540nr_booklet_2025__part_ii__b01: string := "ca-540nr-booklet-2025::sec::part-ii::b01"
+  const CORPUS_ca_540nr_booklet_2025__part_iv_california_taxable_income__b01: string := "ca-540nr-booklet-2025::sec::part-iv-california-taxable-income::b01"
   const CORPUS_ca_540nr_booklet_2025__schedule_p_540nr__b01: string := "ca-540nr-booklet-2025::sec::schedule-p-540nr::b01"
   const CORPUS_ca_540nr_booklet_2025__schedule_x__b01: string := "ca-540nr-booklet-2025::sec::schedule-x::b01"
   const CORPUS_ca_540nr_booklet_2025__your_filing_status_enter_on_line_18__b01: string := "ca-540nr-booklet-2025::sec::your-filing-status-enter-on-line-18::b01"
@@ -301,6 +309,8 @@ module CaSourceIds {
   const CORPUS_ca_540nr_face_2025__face_page_2__b01: string := "ca-540nr-face-2025::sec::face-page-2::b01"
   const CORPUS_ca_540nr_face_2025__face_page_2__b02: string := "ca-540nr-face-2025::sec::face-page-2::b02"
   const CORPUS_ca_540nr_face_2025__face_page_3__b01: string := "ca-540nr-face-2025::sec::face-page-3::b01"
+  const CORPUS_ca_540nr_sched_p_face_2025__face_part_iii__b02: string := "ca-540nr-sched-p-face-2025::sec::face-part-iii::b02"
+  const CORPUS_ca_540nr_sched_p_inst_2025__column_a_through_column_d_instructions__b01: string := "ca-540nr-sched-p-inst-2025::sec::column-a-through-column-d-instructions::b01"
   const CORPUS_ca_5805_face_2025__face_header__b01: string := "ca-5805-face-2025::sec::face-header::b01"
   const CORPUS_ca_5805_face_2025__face_header__b02: string := "ca-5805-face-2025::sec::face-header::b02"
   const CORPUS_ca_5805_face_2025__face_part_i__b01: string := "ca-5805-face-2025::sec::face-part-i::b01"

@@ -1,6 +1,7 @@
 /*
  * California R&TC § 17041 and § 17048: the income tax of a resident for tax year 2025, on Form 540
- * lines 19, 31, 33 and 35. CA_RTC_17041_NR_NonresidentRatio (Form 540NR) uses the same tax.
+ * lines 11 to 35. CA_RTC_17041_NR_NonresidentRatio (Form 540NR) uses the same tax, the same standard
+ * deduction and the same exemption credits.
  *
  * Two ways to figure the tax on taxable income:
  *   - § 17048(a): the Franchise Tax Board's tax table, up to $100,000. No text says how the Board
@@ -12,10 +13,11 @@
  *
  * Not covered here:
  *   - Form 540 2EZ. It has its own table, which already takes off the standard deduction and credits.
- *   - The amount of the exemption credits on line 32 (CA_RTC_17054_ExemptionCredits), and with it the
- *     $252,203, $504,411 and $378,310 of § 17054.1. Form 540 prints no answer about that limit.
+ *   - The itemized deductions (Schedule CA (540), line 29) and the columns of Schedule CA (540), line 27.
  *   - The tax of a child on form FTB 3800 and the election on form FTB 3803
  *     (CA_RTC_19136_17041g_EstTaxKiddie). Their amounts are inputs.
+ *   - A return for less than 12 months after a change of accounting period (§ 17048(b)(2)). It uses the
+ *     brackets, not the table. The engine figures calendar years only, and no fact states such a year.
  */
 
 include "../shared/TaxCore.dfy"
@@ -92,6 +94,26 @@ module CA_RTC_17041_TaxBrackets {
   const TABLE_FIRST_ROW_END := StatuteNumber(50, "$1 $50 $0 $0 $0", CaSourceIds.CORPUS_ca_540nr_booklet_2025__if_your_taxable__b01)
   const TABLE_END := StatuteNumber(100000, "$100,000 or less, use the tax table", CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01)
 
+  // § 17073.5: the standard deduction, as the Franchise Tax Board recomputes it for 2025.
+  const STANDARD_SINGLE_2025 := StatuteNumber(5706, "Single or married/RDP filing separately. See instructions $5,706", CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10)
+  const STANDARD_JOINT_2025 := StatuteNumber(11412, "Married/RDP filing jointly, head of household, or qualifying surviving spouse/RDP $11,412", CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10)
+  // § 17073.5(c)(2) keeps IRC § 63(c)(5): a dependent of another gets the greater of an amount, or an
+  // addition to earned income. These are its 2025 amounts.
+  const DEPENDENT_MINIMUM_2025 := StatuteNumber(1350, "Minimum standard deduction $1,350.00", CaSourceIds.CORPUS_ca_540nr_booklet_2025__california_standard_deduction_worksheet_for_dependents__b01)
+  const DEPENDENT_ADDITION_2025 := StatuteNumber(450, "Add $450 to your earned income", CaSourceIds.CORPUS_irs_1040_inst_2025__line_16__b03)
+
+  // § 17054: the exemption credits, as the 2025 form prints them.
+  const PERSONAL_EXEMPTION_2025 := StatuteNumber(153, "8 X $153 =", CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_1__b02)
+  const DEPENDENT_EXEMPTION_2025 := StatuteNumber(475, "10 X $475 =", CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_1__b02)
+
+  // § 17054.1: the credits get smaller above an income limit.
+  const LIMIT_REDUCTION_a1 := StatuteNumber(6, "reduced by six dollars ($6) for each", CaSourceIds.CA_RTC_s17054_1__a)
+  const LIMIT_STEP_a1 := StatuteNumber(2500, "two thousand five hundred dollars ($2,500), or fraction thereof", CaSourceIds.CA_RTC_s17054_1__a)
+  const LIMIT_STEP_SEPARATE_a3 := StatuteNumber(1250, "substituting “one thousand two hundred fifty dollars ($1,250).”", CaSourceIds.CA_RTC_s17054_1__a)
+  const LIMIT_SINGLE_2025 := StatuteNumber(252203, "Single or married/RDP filing separately $252,203", CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b01)
+  const LIMIT_JOINT_2025 := StatuteNumber(504411, "Married/RDP filing jointly or qualifying surviving spouse/RDP . . . . . $504,411", CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b01)
+  const LIMIT_HEAD_2025 := StatuteNumber(378310, "Head of household $378,310", CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b01)
+
   // The Board's worked example, used by a theorem at the end.
   const EXAMPLE_INCOME := StatuteNumber(125000, "their taxable income. $ 125,000 $", CaSourceIds.CORPUS_ca_540nr_booklet_2025__example_your_income__b01)
   const EXAMPLE_TAX := StatuteNumber(4768, "they will enter $4,768 on", CaSourceIds.CORPUS_ca_540nr_booklet_2025__example_your_income__b01)
@@ -148,15 +170,17 @@ module CA_RTC_17041_TaxBrackets {
     reason         := "§ 17041(h) makes the Franchise Tax Board recompute the brackets, and its schedules are the result. The rates alone, or twice the tax on half of a joint income, give a start that differs by at most half a cent for each bracket. That changes a tax by $1 at some incomes above $371,479."
   )
 
-  // Step 4 of the Board's method rounds the amount to the cent before the dollar.
-  datatype CentsBeforeDollars = RoundedOnce | RoundedToTheCentFirst
-  const ACTIVE_CENTS_RULE: RuleChoice<CentsBeforeDollars> := RuleChoice(
-    id             := "CA17041-ROUND-ONCE",
-    chosen         := RoundedOnce,
-    rejected       := RoundedToTheCentFirst,
-    chosenSource   := CaSourceIds.CA_RTC_s18623__a + "; " + CaSourceIds.CA_RTC_s18623__c,
-    rejectedSource := CaSourceIds.CORPUS_ca_540nr_booklet_2025__example_your_income__b01,
-    reason         := "§ 18623(c) rounds \"only\" the \"final amount\", and (a)(2) disregards the fraction of a dollar \"unless it amounts to one-half dollar ($0.50) or more\". A tax of $5,740.498 has a smaller fraction, so it is $5,740. The Board's step 4 rounds it to $5,740.50 first, which gives $5,741."
+  // Step 4 of the Board's schedules: "They round the amount from Step 3 to two decimals (if necessary)
+  // and add it to the tax amount for their income range." Then the whole dollar. § 18623(c) keeps the
+  // whole-dollar rule for the final amount and says nothing about cents, so the texts agree.
+  datatype ScheduleCents = RoundedInStep4 | KeptToTheEnd
+  const ACTIVE_SCHEDULE_CENTS_RULE: RuleChoice<ScheduleCents> := RuleChoice(
+    id             := "CA17041-SCHEDULE-CENTS",
+    chosen         := RoundedInStep4,
+    rejected       := KeptToTheEnd,
+    chosenSource   := CaSourceIds.CA_RTC_s17041__h + "; " + CaSourceIds.CORPUS_ca_540nr_booklet_2025__example_your_income__b01,
+    rejectedSource := CaSourceIds.CA_RTC_s18623__a + "; " + CaSourceIds.CA_RTC_s18623__c,
+    reason         := "The step belongs to the schedules that § 17041(h) makes the Board publish. On $100,020 the tax is $5,740.498: step 4 makes it $5,740.50, and the return shows $5,741. Without the step it is $5,740. The step is for this tax only, so no other product is rounded to the cent."
   )
 
   function ConflictRecords(): seq<RuleConflictRecord> {
@@ -191,11 +215,11 @@ module CA_RTC_17041_TaxBrackets {
         ACTIVE_START_AMOUNT_RULE.reason
       ),
       RuleConflictRecord(
-        ACTIVE_CENTS_RULE.id, name, "partial_conflict",
-        "RoundedOnce", "RoundedToTheCentFirst",
-        ACTIVE_CENTS_RULE.chosenSource, ACTIVE_CENTS_RULE.rejectedSource,
+        ACTIVE_SCHEDULE_CENTS_RULE.id, name, "choice",
+        "RoundedInStep4", "KeptToTheEnd",
+        ACTIVE_SCHEDULE_CENTS_RULE.chosenSource, ACTIVE_SCHEDULE_CENTS_RULE.rejectedSource,
         "A tax from the brackets with a fraction from 49.5 up to 50 cents",
-        ACTIVE_CENTS_RULE.reason
+        ACTIVE_SCHEDULE_CENTS_RULE.reason
       )
     ]
   }
@@ -209,20 +233,37 @@ module CA_RTC_17041_TaxBrackets {
 
   datatype Facts = Facts(
     filingStatus: FilingStatus,        // The California status (a registered domestic partner's can differ)
-    californiaAgi: Dollars,            // Line 17 (§ 17072: CA_RTC_17072_ScheduleCA_Conformity)
-    deductions: Dollars,               // Line 18 (§ 17073.5: CA_RTC_17073_5_StandardDeduction; Schedule CA)
-    childTax: ChildTax,                // § 17041(g): CA_RTC_19136_17041g_EstTaxKiddie
-    parentsElectionTax: Dollars,       // Form FTB 3803, line 9 (the same module)
-    exemptionCredits: Dollars,         // Line 32 (§ 17054: CA_RTC_17054_ExemptionCredits)
+    federalAgi: Dollars,               // Form 1040 line 11b (IRC § 62), or Schedule RDP line 27, column D
+    scheduleCaColumnB: Dollars,        // Schedule CA (540) line 27, column B (§ 17072). No sweep checks it.
+    scheduleCaColumnC: Dollars,        // The same line, column C (§ 17072). No sweep checks it.
+    itemizedDeductions: Dollars,       // Schedule CA (540) line 29; 0 with none. No sweep checks it.
+    dependentOfAnother: bool,          // Line 6: another taxpayer can claim the filer (or the joint spouse)
+    earnedIncome: Dollars,             // IRC § 63(c)(5)(B): read only when dependentOfAnother
+    spouseItemizes: bool,              // IRC § 63(c)(6)(A): the spouse's separate return itemizes
+    personalExemptions: int,           // The counts on lines 7, 8 and 9 (§ 17054(a) to (c), (e) and (f))
+    dependentExemptions: int,          // The count on line 10 (§ 17054(d))
+    childTax: ChildTax,                // § 17041(g). No sweep checks form FTB 3800.
+    parentsElectionTax: Dollars,       // § 17041(g): form FTB 3803, line 9. No sweep checks it.
     hasLumpSumTax: bool,               // § 17504(b) applies: Schedule G-1 files
-    otherTax: Dollars                  // Line 34: Schedule G-1 (§ 17504) and form FTB 5870A. No module checks it.
+    otherTax: Dollars                  // Line 34: Schedule G-1 (§ 17504) and form FTB 5870A. No module covers it.
   )
 
   datatype ReturnSnapshot = ReturnSnapshot(
+    lines7to9: Dollars,
+    line10: Dollars,
+    line11: Dollars,
+    line13: Dollars,
+    line14: Dollars,
+    line15: Dollars,
+    line16: Dollars,
+    line17: Dollars,
+    scheduleCaLine30: Dollars,         // Schedule CA (540), Part II; line 18 again when it does not file
+    line18: Dollars,
     line19: Dollars,
     taxTableBox: bool,
     rateScheduleBox: bool,
     line31: Dollars,
+    line32: Dollars,
     line33: Dollars,
     line35: Dollars
   )
@@ -264,7 +305,10 @@ module CA_RTC_17041_TaxBrackets {
   }
 
   // Cal. Const., art. XIII, § 36(f)(2) and (3): the rows it adds. Subparagraph (B): their brackets
-  // "shall be recomputed, as otherwise provided in subdivision (h) of Section 17041".
+  // "shall be recomputed, as otherwise provided in subdivision (h) of Section 17041". The rows are for
+  // taxable years from 2012 to 2030 only. These two years are not a test here, because the library has
+  // no block that prints them for these rates, and each number must cite its block. The module figures
+  // 2025 only (TAX_YEAR), which is inside the range.
   function Clause_36_f_TopRows(over7: Dollars, over8: Dollars, over9: Dollars, added: BasisPoints): seq<Bracket> {
     match ACTIVE_TOP_RATES_RULE.chosen
     case OfTheCodeAsPrinted => []
@@ -364,11 +408,12 @@ module CA_RTC_17041_TaxBrackets {
     TaxInBrackets(brackets, income, |brackets| - 1, ACTIVE_START_AMOUNT_RULE.chosen)
   }
 
-  // § 18623(a)(2) and (c): the final amount in whole dollars, one-half dollar or more going up.
+  // § 18623(a)(2): the tax in whole dollars, one-half dollar or more going up. The start of a bracket
+  // is in whole cents, so to round the tax to the cent is to round the amount from step 3.
   function Clause_18623_a_WholeDollars(hundredthsOfCents: int): Dollars {
-    match ACTIVE_CENTS_RULE.chosen
-    case RoundedOnce => RoundRatio(hundredthsOfCents, PERCENT * PERCENT)
-    case RoundedToTheCentFirst => RoundRatio(RoundRatio(hundredthsOfCents, PERCENT), PERCENT)
+    match ACTIVE_SCHEDULE_CENTS_RULE.chosen
+    case RoundedInStep4 => RoundRatio(RoundRatio(hundredthsOfCents, PERCENT), PERCENT)
+    case KeptToTheEnd => RoundRatio(hundredthsOfCents, PERCENT * PERCENT)
   }
 
   // ---------------------------------------------------------------------------
@@ -402,7 +447,8 @@ module CA_RTC_17041_TaxBrackets {
   }
 
   // § 17048(a): "individuals with taxable income of such amounts as prescribed by the Franchise Tax
-  // Board", less the individuals of (b)(1).
+  // Board", less the individuals of (b)(1). Paragraph (b)(2) also takes out a return for less than 12
+  // months, and (b)(3) an estate or trust: the engine figures neither, so no fact here states them.
   predicate Clause_17048_TableApplies(income: Dollars, hasLumpSumTax: bool) {
     && ACTIVE_TABLE_RULE.chosen == TableEntry
     && income <= TABLE_END.value
@@ -418,12 +464,97 @@ module CA_RTC_17041_TaxBrackets {
   }
 
   // ---------------------------------------------------------------------------
-  // Form 540, lines 19 and 31 to 35
+  // Deductions and exemption credits, the same on Form 540 and Form 540NR
   // ---------------------------------------------------------------------------
+
+  // Schedule CA line 27: "If column B is a negative number, transfer the amount as a positive number
+  // to" the line for column C, and the other way.
+  function Clause_540_FromScheduleCa(own: Dollars, other: Dollars): Dollars {
+    Pos(own) + Pos(-other)
+  }
+
+  // § 17073.5(a), with IRC § 63(c)(5) and (6)(A), which § 17073.5(c)(2) keeps. IRC § 63(c)(6)(B) gives a
+  // nonresident alien no standard deduction. It is not California's rule: § 17024.5(b)(10) says that a
+  // reference to nonresident aliens "is not applicable for purposes of this part" unless "specifically
+  // provided". Paragraphs (C) and (D) are for a short year and for an estate or trust.
+  function Clause_17073_5_StandardDeduction(
+    status: FilingStatus,
+    dependentOfAnother: bool,
+    earnedIncome: Dollars,
+    spouseItemizes: bool
+  ): Dollars {
+    var amount := match status
+      case Single => STANDARD_SINGLE_2025.value
+      case MFS => STANDARD_SINGLE_2025.value
+      case MFJ => STANDARD_JOINT_2025.value
+      case HOH => STANDARD_JOINT_2025.value
+      case QSS => STANDARD_JOINT_2025.value;
+    if status == MFS && spouseItemizes then 0
+    else if dependentOfAnother then
+      Min(amount, Max(DEPENDENT_MINIMUM_2025.value, earnedIncome + DEPENDENT_ADDITION_2025.value))
+    else amount
+  }
+
+  // Lines 7 to 9 and line 10: "Multiply the number you enter in the box by the pre-printed dollar
+  // amount for that line." Line 11 adds them.
+  function Clause_17054_a_Personal(personal: int): Dollars {
+    personal * PERSONAL_EXEMPTION_2025.value
+  }
+
+  function Clause_17054_d_Dependents(dependents: int): Dollars {
+    dependents * DEPENDENT_EXEMPTION_2025.value
+  }
+
+  function Clause_17054_Exemptions(personal: int, dependents: int): Dollars {
+    Clause_17054_a_Personal(personal) + Clause_17054_d_Dependents(dependents)
+  }
+
+  // § 17054.1(b), as recomputed under (f).
+  function Clause_17054_1_b_Threshold(status: FilingStatus): Dollars {
+    match status
+    case Single => LIMIT_SINGLE_2025.value
+    case MFS => LIMIT_SINGLE_2025.value
+    case MFJ => LIMIT_JOINT_2025.value
+    case QSS => LIMIT_JOINT_2025.value
+    case HOH => LIMIT_HEAD_2025.value
+  }
+
+  // § 17054.1(a): $6 for each $2,500 "or fraction thereof". Paragraph (2) makes it $12 for the credit
+  // of a joint return. The form counts that credit as two, so each count takes $6.
+  function Clause_17054_1_a_Reduction(status: FilingStatus, federalAgi: Dollars): Dollars {
+    var step := if status == MFS then LIMIT_STEP_SEPARATE_a3.value else LIMIT_STEP_a1.value;
+    CeilDiv(Pos(federalAgi - Clause_17054_1_b_Threshold(status)), step) * LIMIT_REDUCTION_a1.value
+  }
+
+  // § 17054.1(a)(4): no credit goes "below zero".
+  function Clause_17054_1_ExemptionCredits(status: FilingStatus, federalAgi: Dollars, personal: int, dependents: int): Dollars {
+    var reduction := Clause_17054_1_a_Reduction(status, federalAgi);
+    Pos(PERSONAL_EXEMPTION_2025.value - reduction) * personal
+    + Pos(DEPENDENT_EXEMPTION_2025.value - reduction) * dependents
+  }
+
+  // ---------------------------------------------------------------------------
+  // Form 540, lines 14 to 35
+  // ---------------------------------------------------------------------------
+
+  function Clause_540_Line15(f: Facts): Dollars {
+    f.federalAgi - Clause_540_FromScheduleCa(f.scheduleCaColumnB, f.scheduleCaColumnC)
+  }
+
+  // "California adjusted gross income. Combine line 15 and line 16."
+  function Clause_540_Line17(f: Facts): Dollars {
+    Clause_540_Line15(f) + Clause_540_FromScheduleCa(f.scheduleCaColumnC, f.scheduleCaColumnB)
+  }
+
+  // "Enter the larger of Your California itemized deductions ... OR Your California standard deduction"
+  function Clause_540_Line18(f: Facts): Dollars {
+    Max(f.itemizedDeductions,
+      Clause_17073_5_StandardDeduction(f.filingStatus, f.dependentOfAnother, f.earnedIncome, f.spouseItemizes))
+  }
 
   // "Subtract line 18 from line 17. This is your taxable income. If less than zero, enter -0-"
   function Clause_540_Line19(f: Facts): Dollars {
-    Pos(f.californiaAgi - f.deductions)
+    Pos(Clause_540_Line17(f) - Clause_540_Line18(f))
   }
 
   // The boxes of line 31 follow the instructions: "$100,000 or less, use the tax table", "over
@@ -441,9 +572,13 @@ module CA_RTC_17041_TaxBrackets {
     tax + f.parentsElectionTax
   }
 
+  function Clause_540_Line32(f: Facts): Dollars {
+    Clause_17054_1_ExemptionCredits(f.filingStatus, f.federalAgi, f.personalExemptions, f.dependentExemptions)
+  }
+
   // "Subtract line 32 from line 31. If less than zero, enter -0-"
   function Clause_540_Line33(f: Facts): Dollars {
-    Pos(Clause_540_Line31(f) - f.exemptionCredits)
+    Pos(Clause_540_Line31(f) - Clause_540_Line32(f))
   }
 
   // "Add line 33 and line 34". § 17039(a): the credits do not go below the tax of § 17504.
@@ -456,10 +591,21 @@ module CA_RTC_17041_TaxBrackets {
   // ---------------------------------------------------------------------------
 
   predicate ReturnObeys_CA_RTC_17041(f: Facts, r: ReturnSnapshot) {
+    && r.lines7to9 == Clause_17054_a_Personal(f.personalExemptions)
+    && r.line10 == Clause_17054_d_Dependents(f.dependentExemptions)
+    && r.line11 == Clause_17054_Exemptions(f.personalExemptions, f.dependentExemptions)
+    && r.line13 == f.federalAgi
+    && r.line14 == Clause_540_FromScheduleCa(f.scheduleCaColumnB, f.scheduleCaColumnC)
+    && r.line15 == Clause_540_Line15(f)
+    && r.line16 == Clause_540_FromScheduleCa(f.scheduleCaColumnC, f.scheduleCaColumnB)
+    && r.line17 == Clause_540_Line17(f)
+    && r.scheduleCaLine30 == Clause_540_Line18(f)
+    && r.line18 == Clause_540_Line18(f)
     && r.line19 == Clause_540_Line19(f)
     && r.taxTableBox == Clause_540_Line31_TaxTableBox(f)
     && r.rateScheduleBox == !Clause_540_Line31_TaxTableBox(f)
     && r.line31 == Clause_540_Line31(f)
+    && r.line32 == Clause_540_Line32(f)
     && r.line33 == Clause_540_Line33(f)
     && r.line35 == Clause_540_Line35(f)
   }
@@ -477,10 +623,21 @@ module CA_RTC_17041_TaxBrackets {
     ensures |Check_CA_RTC_17041(f, r)| == 0 <==> ReturnObeys_CA_RTC_17041(f, r)
   {
     var table := Clause_540_Line31_TaxTableBox(f);
-    CheckLine("540/L19", "Taxable income is line 17 less line 18, not below 0", Clause_540_Line19(f), r.line19)
+    CheckLine("17054(a)/L7 to 9", "Personal, blind and senior exemption credits", Clause_17054_a_Personal(f.personalExemptions), r.lines7to9)
+    + CheckLine("17054(d)/L10", "Dependent exemption credits", Clause_17054_d_Dependents(f.dependentExemptions), r.line10)
+    + CheckLine("17054/L11", "Exemption credits on lines 7 to 10, added", Clause_17054_Exemptions(f.personalExemptions, f.dependentExemptions), r.line11)
+    + CheckLine("540/L13", "Federal AGI", f.federalAgi, r.line13)
+    + CheckLine("540/L14", "Subtractions from Schedule CA, line 27", Clause_540_FromScheduleCa(f.scheduleCaColumnB, f.scheduleCaColumnC), r.line14)
+    + CheckLine("540/L15", "Line 13 less line 14", Clause_540_Line15(f), r.line15)
+    + CheckLine("540/L16", "Additions from Schedule CA, line 27", Clause_540_FromScheduleCa(f.scheduleCaColumnC, f.scheduleCaColumnB), r.line16)
+    + CheckLine("540/L17", "Line 15 plus line 16", Clause_540_Line17(f), r.line17)
+    + CheckLine("17073.5/Schedule CA L30", "The larger of itemized deductions and the standard deduction", Clause_540_Line18(f), r.scheduleCaLine30)
+    + CheckLine("17073.5/L18", "The larger of itemized deductions and the standard deduction", Clause_540_Line18(f), r.line18)
+    + CheckLine("540/L19", "Taxable income is line 17 less line 18, not below 0", Clause_540_Line19(f), r.line19)
     + CheckLine("540/L31 Tax Table", "The box is checked when line 19 is $100,000 or less", AsNumber(table), AsNumber(r.taxTableBox))
     + CheckLine("540/L31 Tax Rate Schedule", "The box is checked when line 19 is over $100,000", AsNumber(!table), AsNumber(r.rateScheduleBox))
     + CheckLine("17041, 17048/L31", "Tax on line 19", Clause_540_Line31(f), r.line31)
+    + CheckLine("17054.1/L32", "Exemption credits after the limit", Clause_540_Line32(f), r.line32)
     + CheckLine("540/L33", "Line 31 less the exemption credits, not below 0", Clause_540_Line33(f), r.line33)
     + CheckLine("540/L35", "Line 33 plus line 34", Clause_540_Line35(f), r.line35)
   }
@@ -509,7 +666,10 @@ module CA_RTC_17041_TaxBrackets {
       ]),
       ClauseCitation("Clause_17045_JointBrackets", [CaSourceIds.CA_RTC_s17045__text]),
       ClauseCitation("Clause_17041_BracketTax", [CaSourceIds.CA_RTC_s17041__a, CaSourceIds.CA_RTC_s17041__c_1]),
-      ClauseCitation("Clause_18623_a_WholeDollars", [CaSourceIds.CA_RTC_s18623__a, CaSourceIds.CA_RTC_s18623__c]),
+      ClauseCitation("Clause_18623_a_WholeDollars", [
+        CaSourceIds.CA_RTC_s18623__a,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__example_your_income__b01
+      ]),
       ClauseCitation("Clause_17048_a_Row", [
         CaSourceIds.CA_RTC_s17048__a,
         CaSourceIds.CORPUS_ca_540nr_booklet_2025__if_your_taxable__b01
@@ -519,6 +679,39 @@ module CA_RTC_17041_TaxBrackets {
         CaSourceIds.CA_RTC_s17048__a,
         CaSourceIds.CA_RTC_s17048__b,
         CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01
+      ]),
+      ClauseCitation("Clause_540_FromScheduleCa", [
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_11_through_line_25__b08,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_14_california_adjustments_subtractions__b01,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_16_california_adjustments_additions__b01
+      ]),
+      ClauseCitation("Clause_17073_5_StandardDeduction", [
+        CaSourceIds.CA_RTC_s17073_5__a,
+        CaSourceIds.CA_RTC_s17073_5__c,
+        CaSourceIds.CA_RTC_s17073_5__d,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__california_standard_deduction_worksheet_for_dependents__b01,
+        CaSourceIds.CORPUS_irs_1040_inst_2025__line_16__b03
+      ]),
+      ClauseCitation("Clause_17054_a_Personal", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_17054_d_Dependents", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_17054_Exemptions", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_1__b02]),
+      ClauseCitation("Clause_17054_1_b_Threshold", [
+        CaSourceIds.CA_RTC_s17054_1__b,
+        CaSourceIds.CA_RTC_s17054_1__f,
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b01
+      ]),
+      ClauseCitation("Clause_17054_1_a_Reduction", [CaSourceIds.CA_RTC_s17054_1__a]),
+      ClauseCitation("Clause_17054_1_ExemptionCredits", [CaSourceIds.CA_RTC_s17054_1__a]),
+      ClauseCitation("Clause_540_Line15", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_540_Line17", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01]),
+      ClauseCitation("Clause_540_Line18", [
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b01,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_18_california_itemized_deductions_or_california_standard_deduction__b01
+      ]),
+      ClauseCitation("Clause_540_Line32", [
+        CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02,
+        CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01
       ]),
       ClauseCitation("Clause_540_Line19", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02]),
       ClauseCitation("Clause_540_Line31_TaxTableBox", [CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01]),

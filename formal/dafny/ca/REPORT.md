@@ -39,7 +39,7 @@ Sweeps **10** live California FTB checkers across all **113** applicable TY 2025
 | Checker Module | Engine Forms Checked | Checked | Passed | Viol. | Skip | Notes |
 |---|---|---:|---:|---:|---:|---|
 | `CA_RTC_17043_MentalHealthTax` | `form-540` | 102 | 102 | 0 | 2 | Skips Form 5870A |
-| `CA_RTC_17041_TaxBrackets` | `form-540` | 104 | 104 | 0 | 3 | Own sweep, `sweeps/sweep17041.ts`: the tax table and the schedules; the 3 left out file Form 540 2EZ |
+| `CA_RTC_17041_TaxBrackets` | `form-540`, `schedule-ca` | 104 | 104 | 0 | 3 | Own sweep, `sweeps/sweep17041.ts`: the tax table and the schedules; the 3 left out file Form 540 2EZ |
 | `CA_RTC_17054_ExemptionCredits` | `form-540` | 102 | 102 | 0 | 2 | 12 printed Form 540 fields; raw `scenario.facts` for DOB/blind/claimable; skips RDP |
 | `CA_RTC_17073_5_StandardDeduction` | `form-540` | 94 | 94 | 0 | 10 | Raw `scenario.facts` for DOB/blind/claimable/MFS-itemizes; skips itemized/dependent/RDP |
 | `CA_RTC_17041_NR_NonresidentRatio` | `form-540nr`, `schedule-ca-540nr` | 9 | 9 | 0 | 0 | Own sweep, `sweeps/sweep17041nr.ts`; `rianna` line 39 is a named known difference |

@@ -130,11 +130,17 @@ function formsOf(scenario: Scenario): string[] {
   return [...new Set([...scenario.forms.map(({ formId }) => formId), ...formsToFile(mustFile)])];
 }
 
+/* The filing information of a figured return. The type of evaluateScenarioForms leaves it out. */
+export const filingInfoOf = (result: Evaluated): object =>
+  (result as unknown as { filingInfo: object }).filingInfo;
+
 /* The figured return with every form that it must file, also a form that files by its own lines. */
 export async function wholeReturn(scenario: Scenario): Promise<Evaluated> {
   const formIds = formsOf(scenario);
   const first = await evaluateScenarioForms(scenario, formIds);
-  const more = formsToFile(first.filingInfo.mustFile).filter((formId) => !formIds.includes(formId));
+  const more = formsToFile((filingInfoOf(first) as { mustFile?: MustFile }).mustFile).filter(
+    (formId) => !formIds.includes(formId),
+  );
   return more.length === 0 ? first : evaluateScenarioForms(scenario, [...formIds, ...more]);
 }
 
@@ -188,6 +194,113 @@ export async function forEachReturn(
     }
   }
   return scenarios.length;
+}
+
+/* === Facts that Form 540 and Form 540NR share === */
+
+const isTrue = (scenario: Scenario, key: string): boolean => factValue(scenario, key) === true;
+
+const JOINT = "married_filing_jointly";
+
+/* Line 6: the answers that someone can claim the filer, and on a joint return the spouse. */
+function claimable(scenario: Scenario): { filer: boolean; spouse: boolean } {
+  const joint = californiaStatus(scenario) === JOINT;
+  const keys = ["ca_return", "child_unearned_income", "clean_vehicle_credit", "ca_health_coverage"];
+  const answers = keys.map((name) => `${name}.claimable_as_dependent`);
+  const notJoint = joint ? [] : ["eic.claimable_as_dependent", "student_loan.claimed_as_dependent"];
+  return {
+    filer: [...answers, ...notJoint].some((key) => isTrue(scenario, key)),
+    spouse: joint && isTrue(scenario, "ca_return.spouse_claimable_as_dependent"),
+  };
+}
+
+export const dependentOfAnother = (scenario: Scenario): boolean =>
+  Object.values(claimable(scenario)).includes(true);
+
+/* Line 9: "65 or older" at the end of 2025, so born before January 2, 1961. Dates are MM/DD/YYYY. */
+function isSenior(birthDate: unknown): boolean {
+  const [month, day, year] = String(birthDate).split("/").map(Number);
+  return Date.UTC(year, month - 1, day) < Date.UTC(1961, 0, 2);
+}
+
+/*
+ * The counts of lines 7, 8 and 9, added: each person on the return, plus one when blind and one when
+ * 65 or older. A person whom someone can claim has none. A surviving spouse takes the credit of a
+ * joint return (§ 17054(b)). A separate return can take a blind spouse with no income (§ 17054(f)).
+ */
+export function personalExemptions(scenario: Scenario): number {
+  const status = californiaStatus(scenario);
+  const canBeClaimed = claimable(scenario);
+  const own = (blind: string, born: string, basic: number) =>
+    basic + (isTrue(scenario, blind) ? 1 : 0) + (isSenior(factValue(scenario, born)) ? 1 : 0);
+  const filer = own(
+    "identity.blind",
+    "identity.dob",
+    status === "qualifying_surviving_spouse" ? 2 : 1,
+  );
+  const spouse = own("identity.spouse.blind", "identity.spouse.dob", 1);
+  const blindSpouse =
+    status === "married_filing_separately" &&
+    isTrue(scenario, "identity.spouse.blind") &&
+    isTrue(scenario, "filing_status.spouse_no_income_no_return") &&
+    !isTrue(scenario, "ca_return.spouse_claimable_as_dependent");
+  return (
+    (canBeClaimed.filer ? 0 : filer) +
+    (status === JOINT && !canBeClaimed.spouse ? spouse : 0) +
+    (blindSpouse ? 1 : 0)
+  );
+}
+
+const sumOf = (fields: Fields, fieldIds: string[]): number =>
+  fieldIds.reduce((total, fieldId) => total + num(fields, fieldId), 0);
+
+/* IRC § 63(c)(5)(B), "earned income", as irs-1040-inst-2025::sec::line-16::b04 adds the lines. */
+export function earnedIncome(result: Evaluated): number {
+  const schedule1 = linesOf(result, "schedule-1");
+  const added = ["3", "6", "8r", "8t", "8u"].map((name) => `schedule-1.0.line.${name}`);
+  return (
+    line(result, "form-1040", "line.1z") +
+    sumOf(schedule1, added) -
+    num(schedule1, "schedule-1.1.line.15")
+  );
+}
+
+/* Line 13's source: Form 1040 line 11b, or Schedule RDP line 27, column D, of domestic partners. */
+export const federalAgi = (result: Evaluated): number =>
+  files(result, "schedule-rdp")
+    ? line(result, "schedule-rdp", "1.part1_section_c.27_federal_agi_col_d")
+    : line(result, "form-1040", "line.11b");
+
+/* === A return with one changed line === */
+
+export function withLine(result: Evaluated, fieldId: string, value: number): Evaluated {
+  const formId = [...result.forms.keys()].find((id) => fieldId.startsWith(`${id}.`));
+  const form = formId === undefined ? undefined : result.forms.get(formId);
+  if (formId === undefined || form === undefined) throw new Error(`no form holds ${fieldId}`);
+  const fields = form.fields.map((field) =>
+    field.fieldId === fieldId ? { ...field, result: { ...field.result, value } } : field,
+  );
+  const forms = new Map(result.forms).set(formId, { ...form, fields } as typeof form);
+  return { ...result, forms };
+}
+
+/*
+ * Adds $1,000 to each amount of the checked lines of a return, one at a time, and returns the lines
+ * where no clause notices. These amounts are inputs that no other line of the return repeats.
+ */
+export function unnoticedChanges(
+  result: Evaluated,
+  fieldIds: string[],
+  isNoticed: (changed: Evaluated) => boolean,
+): string[] {
+  const amounts = Object.assign(
+    {},
+    ...[...result.forms.keys()].map((formId) => linesOf(result, formId)),
+  ) as Fields;
+  return fieldIds.filter((fieldId) => {
+    const amount = amounts[fieldId];
+    return typeof amount === "number" && !isNoticed(withLine(result, fieldId, amount + 1000));
+  });
 }
 
 export async function scenarioNamed(name: string): Promise<Scenario> {

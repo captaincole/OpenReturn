@@ -1,23 +1,27 @@
 /*
- * California R&TC §§ 17041 and 17048, the tax of a resident: checks Form 540 lines 19, 31, 33 and 35,
+ * California R&TC §§ 17041 and 17048, the tax of a resident: checks Form 540 lines 7 to 11 and 13 to 35,
  * with the two method boxes of line 31, on each 2025 scenario that files Form 540.
  *
  *   npx tsx formal/dafny/ca/sweeps/sweep17041.ts
  *
  * Where each field of `Facts` comes from:
- *   - The scenario: filingStatus (the decision, or the fact `filing_status.california`).
+ *   - The scenario's facts and decisions: filingStatus, dependentOfAnother, spouseItemizes and
+ *     personalExemptions (from the dates of birth and the answers on blindness and line 6).
  *   - The engine says that Schedule G-1 files: hasLumpSumTax.
- *   - Engine lines, because another section figures them. CA_RTC_17041_TaxBrackets.dfy names the
- *     module that checks each one.
- *       californiaAgi: Form 540 line 17.       deductions: line 18.
+ *   - Engine lines. No California sweep checks these amounts, so a wrong one passes here:
+ *       federalAgi: Form 1040 line 11b, or Schedule RDP line 27, column D.
+ *       scheduleCaColumnB, scheduleCaColumnC: Schedule CA (540) line 27.
+ *       itemizedDeductions: Schedule CA (540) line 29.
+ *       dependentExemptions: the count on Form 540 line 10.
+ *       earnedIncome: the federal lines of the Standard Deduction Worksheet for Dependents.
  *       childTax: form FTB 3800 line 18.       parentsElectionTax: form FTB 3803 line 9, each child.
- *       exemptionCredits: line 32.             otherTax: line 34. No module checks line 34.
+ *       otherTax: Form 540 line 34.
  *
  * Three checks do not need a scenario:
  *   - every amount of the printed 2025 tax table and of Schedules X, Y and Z, against the module;
  *   - the engine's tax function against the module, on both ends of each row of the table and on
  *     incomes above $100,000 in every bracket;
- *   - the known differences between the engine and the law, which are printed.
+ *   - the known difference between the engine and the law, which is printed.
  */
 
 import { DatabaseSync } from "node:sqlite";
@@ -30,14 +34,21 @@ import {
   blankLines,
   californiaStatus,
   dafnyStatus,
+  dependentOfAnother,
   describeViolation,
+  earnedIncome,
+  factValue,
+  federalAgi,
   files,
+  filingInfoOf,
   forEachReturn,
   line,
   linesOf,
   loadModules,
+  personalExemptions,
   scenarioNamed,
   toDafny,
+  unnoticedChanges,
   violationsOf,
   wholeReturn,
   type Evaluated,
@@ -58,51 +69,79 @@ const dafny = loadModules(["CA__RTC__17041__TaxBrackets"]);
 const module17041 = dafny.CA__RTC__17041__TaxBrackets;
 const int = (value: number) => toDafny(dafny, value);
 
+const FACT_ORDER = [
+  ...["filingStatus", "federalAgi", "scheduleCaColumnB", "scheduleCaColumnC", "itemizedDeductions"],
+  ...["dependentOfAnother", "earnedIncome", "spouseItemizes", "personalExemptions"],
+  ...["dependentExemptions", "childTax", "parentsElectionTax", "hasLumpSumTax", "otherTax"],
+];
+
 interface TaxFacts {
   status: string;
-  californiaAgi: number;
-  deductions: number;
+  federalAgi: number;
+  scheduleCaColumnB: number;
+  scheduleCaColumnC: number;
+  itemizedDeductions: number;
+  dependentOfAnother: boolean;
+  earnedIncome: number;
+  spouseItemizes: boolean;
+  personalExemptions: number;
+  dependentExemptions: number;
   /* Undefined: form FTB 3800 does not file. */
   childTax: number | undefined;
   parentsElectionTax: number;
-  exemptionCredits: number;
   hasLumpSumTax: boolean;
   otherTax: number;
 }
 
-interface Lines {
-  line19: number;
-  taxTableBox: boolean;
-  rateScheduleBox: boolean;
-  line31: number;
-  line33: number;
-  line35: number;
-}
+/*
+ * The checked lines, in the order of the Dafny snapshot. `lines7to9` adds three amounts, and
+ * `scheduleCaLine30` is line 18 again on a return with no Schedule CA (540).
+ */
+const LINE_IDS = {
+  lines7to9: "form-540.line.7_personal_exemption_amount",
+  line10: "form-540.line.10_dependent_exemption_amount",
+  line11: "form-540.line.11_total_exemption_amount",
+  line13: "form-540.line.13_federal_agi",
+  line14: "form-540.line.14_ca_adjustments_subtractions",
+  line15: "form-540.line.15_ca_agi_before_additions",
+  line16: "form-540.line.16_ca_adjustments_additions",
+  line17: "form-540.line.17_ca_agi",
+  scheduleCaLine30: "schedule-ca.5.page2.total_itemized_30_standard_or_itemized",
+  line18: "form-540.line.18_deductions",
+  line19: "form-540.line.19_taxable_income",
+  taxTableBox: "form-540.line.31_tax_from_tax_table",
+  rateScheduleBox: "form-540.line.31_tax_from_rate_schedule",
+  line31: "form-540.line.31_tax_amount",
+  line32: "form-540.line.32_exemption_credits",
+  line33: "form-540.line.33_tax_after_exemption_credits",
+  line35: "form-540.line.35_total_tax_after_credits",
+} as const;
+type LineName = keyof typeof LINE_IDS;
+const LINE_NAMES = Object.keys(LINE_IDS) as LineName[];
+const AMOUNT_NAMES = LINE_NAMES.filter((name) => !name.endsWith("Box"));
+const MAY_BE_BLANK = ["line10", "scheduleCaLine30"];
+const KEY_LINES = AMOUNT_NAMES.filter((name) => !MAY_BE_BLANK.includes(name)).map(
+  (name) => LINE_IDS[name],
+);
+
+type Lines = Record<LineName, number | boolean>;
 
 function check(facts: TaxFacts, lines: Lines): Violation[] {
-  const childTax =
-    facts.childTax === undefined
+  const { status, childTax, ...rest } = facts;
+  const child =
+    childTax === undefined
       ? module17041.ChildTax.create_NoForm3800()
-      : module17041.ChildTax.create_OnForm3800(int(facts.childTax));
+      : module17041.ChildTax.create_OnForm3800(int(childTax));
+  const values: Record<string, unknown> = {
+    ...rest,
+    filingStatus: dafnyStatus(dafny, status),
+    childTax: child,
+  };
   return violationsOf(
     module17041.__default.Check__CA__RTC__17041(
-      module17041.Facts.create_Facts(
-        dafnyStatus(dafny, facts.status),
-        int(facts.californiaAgi),
-        int(facts.deductions),
-        childTax,
-        int(facts.parentsElectionTax),
-        int(facts.exemptionCredits),
-        facts.hasLumpSumTax,
-        int(facts.otherTax),
-      ),
+      module17041.Facts.create_Facts(...FACT_ORDER.map((name) => toDafny(dafny, values[name]))),
       module17041.ReturnSnapshot.create_ReturnSnapshot(
-        int(lines.line19),
-        lines.taxTableBox,
-        lines.rateScheduleBox,
-        int(lines.line31),
-        int(lines.line33),
-        int(lines.line35),
+        ...LINE_NAMES.map((name) => toDafny(dafny, lines[name])),
       ),
     ),
   );
@@ -115,26 +154,13 @@ const lawTax = (status: string, income: number, hasLumpSumTax = false): number =
 
 /* === One return === */
 
-const LINE_IDS = {
-  line19: "form-540.line.19_taxable_income",
-  line31: "form-540.line.31_tax_amount",
-  line33: "form-540.line.33_tax_after_exemption_credits",
-  line35: "form-540.line.35_total_tax_after_credits",
-};
-const KEY_LINES = [
-  "form-540.line.17_ca_agi",
-  "form-540.line.18_deductions",
-  "form-540.line.32_exemption_credits",
-  ...Object.values(LINE_IDS),
-];
-
 /*
  * Form FTB 3803 line 9, added for each child's form. The return holds the lines of the first child's
  * form only, so the total is the one that the engine keeps in its filing information.
  */
 function parentsElectionTax(result: Evaluated): number {
   if (!files(result, "form-3803")) return 0;
-  const { form3803Totals } = result.filingInfo as { form3803Totals?: { line9?: number } };
+  const { form3803Totals } = filingInfoOf(result) as { form3803Totals?: { line9?: number } };
   if (form3803Totals?.line9 === undefined)
     throw new Error("form FTB 3803 files with no total of line 9");
   return form3803Totals.line9;
@@ -147,25 +173,37 @@ function factsOf(scenario: Scenario, result: Evaluated): TaxFacts {
     throw new Error("form FTB 3800 files with line 18 blank");
   return {
     status: californiaStatus(scenario),
-    californiaAgi: line(result, FORM, "line.17_ca_agi"),
-    deductions: line(result, FORM, "line.18_deductions"),
+    federalAgi: federalAgi(result),
+    scheduleCaColumnB: line(result, "schedule-ca", "3.line.c27_subtractions"),
+    scheduleCaColumnC: line(result, "schedule-ca", "3.line.c27_additions"),
+    itemizedDeductions: line(result, "schedule-ca", "5.page2.total_itemized_29"),
+    dependentOfAnother: dependentOfAnother(scenario),
+    earnedIncome: earnedIncome(result),
+    spouseItemizes: factValue(scenario, "filing_status.spouse_itemizes") === true,
+    personalExemptions: personalExemptions(scenario),
+    dependentExemptions: line(result, FORM, "line.10_dependent_exemption_count"),
     childTax: files(result, "form-3800-ca") ? num(child, childLine) : undefined,
     parentsElectionTax: parentsElectionTax(result),
-    exemptionCredits: line(result, FORM, "line.32_exemption_credits"),
     hasLumpSumTax: files(result, "schedule-g-1"),
     otherTax: line(result, FORM, "line.34_tax_amount"),
   };
 }
 
+const BLIND_AND_SENIOR = [
+  "form-540.line.8_blind_exemption_amount",
+  "form-540.line.9_senior_exemption_amount",
+];
+
 function linesOnForm(result: Evaluated): Lines {
-  const fields = linesOf(result, FORM);
+  const fields = { ...linesOf(result, FORM), ...linesOf(result, "schedule-ca") };
+  const read = (name: LineName) =>
+    name.endsWith("Box") ? bool(fields, LINE_IDS[name]) : num(fields, LINE_IDS[name]);
+  const lines = Object.fromEntries(LINE_NAMES.map((name) => [name, read(name)])) as Lines;
+  const others = BLIND_AND_SENIOR.reduce((total, fieldId) => total + num(fields, fieldId), 0);
   return {
-    line19: num(fields, LINE_IDS.line19),
-    taxTableBox: bool(fields, "form-540.line.31_tax_from_tax_table"),
-    rateScheduleBox: bool(fields, "form-540.line.31_tax_from_rate_schedule"),
-    line31: num(fields, LINE_IDS.line31),
-    line33: num(fields, LINE_IDS.line33),
-    line35: num(fields, LINE_IDS.line35),
+    ...lines,
+    lines7to9: Number(lines.lines7to9) + others,
+    scheduleCaLine30: files(result, "schedule-ca") ? lines.scheduleCaLine30 : lines.line18,
   };
 }
 
@@ -195,16 +233,37 @@ function bracketOf(status: string, income: number): string {
 }
 
 function countRules(facts: TaxFacts, lines: Lines): void {
-  const method = lines.line19 <= TABLE_END ? "tax table" : "rate schedule";
-  count(`${method}, ${statusGroup(facts.status)}`);
-  if (lines.line19 > TABLE_END) count(`above $100,000, ${bracketOf(facts.status, lines.line19)}`);
-  if (facts.childTax !== undefined) count("a child's tax from form FTB 3800");
-  if (facts.parentsElectionTax > 0) count("tax from form FTB 3803");
-  if (facts.hasLumpSumTax) count("§ 17048(b)(1), a return with Schedule G-1");
-  if (facts.hasLumpSumTax && lines.line19 <= TABLE_END)
-    count("§ 17048(b)(1), with $100,000 or less of taxable income");
-  if (facts.exemptionCredits > lines.line31)
-    count("exemption credits above the tax (line 33 is 0)");
+  const [income, tax, credits] = [lines.line19, lines.line31, lines.line32].map(Number);
+  const reaches: Array<[rule: string, isReached: boolean]> = [
+    [`${income <= TABLE_END ? "tax table" : "rate schedule"}, ${statusGroup(facts.status)}`, true],
+    [`above $100,000, ${bracketOf(facts.status, income)}`, income > TABLE_END],
+    ["a child's tax from form FTB 3800", facts.childTax !== undefined],
+    ["tax from form FTB 3803", facts.parentsElectionTax > 0],
+    ["§ 17048(b)(1), a return with Schedule G-1", facts.hasLumpSumTax],
+    ["itemized deductions on line 18", facts.itemizedDeductions === lines.line18],
+    ["§ 17054.1, exemption credits limited", credits < Number(lines.line11)],
+    ["exemption credits above the tax (line 33 is 0)", credits > tax],
+  ];
+  for (const [rule, isReached] of reaches) if (isReached) count(rule);
+}
+
+/* Each amount from line 7 to line 35, and the lines of Schedule CA (540) that the facts read. */
+const CHANGED_LINES = [
+  ...Object.values(LINE_IDS),
+  ...BLIND_AND_SENIOR,
+  "form-540.line.10_dependent_exemption_count",
+  "form-540.line.34_tax_amount",
+  "schedule-ca.3.line.c27_subtractions",
+  "schedule-ca.3.line.c27_additions",
+  "schedule-ca.5.page2.total_itemized_29",
+];
+const unnoticed = new Map<string, number>();
+
+function countUnnoticed(scenario: Scenario, result: Evaluated): void {
+  const isNoticed = (changed: Evaluated) =>
+    check(factsOf(scenario, changed), linesOnForm(changed)).length > 0;
+  for (const fieldId of unnoticedChanges(result, CHANGED_LINES, isNoticed))
+    unnoticed.set(fieldId, (unnoticed.get(fieldId) ?? 0) + 1);
 }
 
 function sweepReturn(scenario: Scenario, result: Evaluated): void {
@@ -228,6 +287,7 @@ function sweepReturn(scenario: Scenario, result: Evaluated): void {
   }
   tracker.recordPass();
   passing.set(scenario.name, [facts, lines]);
+  countUnnoticed(scenario, result);
 }
 
 /* === The printed table and schedules === */
@@ -320,26 +380,21 @@ function checkPrintedSchedules(): void {
 /* === The engine's tax function === */
 
 /*
- * Above $100,000 the engine rounds the tax to the cent and then to the dollar (roundDollars in
- * engine/src/money.ts), as step 4 of the booklet does. § 18623(c) rounds the final amount only
- * (CA17041-ROUND-ONCE). So the engine's tax can be $1 more, and never differs in another way.
- * Pull request #1176 makes roundDollars round once. Remove this list then.
+ * The incomes above $100,000 hold ones where step 4 of the schedules, which rounds to the cent before
+ * the dollar, changes the tax: $100,020 single is $5,740.498, so $5,741 (CA17041-SCHEDULE-CENTS). The
+ * engine does it in roundDollars (engine/src/money.ts). Pull request #1176 makes roundDollars round
+ * once, which would make the engine's tax $5,740 and fail this check. The tax from the schedules must
+ * keep the step then.
  */
-const ENGINE_ROUNDS_CENTS_FIRST = {
-  status: "single" as FilingStatus,
-  income: 100_020,
-  engine: 5741,
-};
+const STEP_4_EXAMPLE = { income: 100_020, tax: 5741 };
 
 function compareEngineTax(): void {
-  let same = 0;
-  let oneDollarMore = 0;
+  let compared = 0;
   const compare = (status: FilingStatus, income: number) => {
-    const engine = caTaxOnTaxableIncome(income, status);
-    const law = lawTax(status, income);
-    if (engine === law) same += 1;
-    else if (income > TABLE_END && engine === law + 1) oneDollarMore += 1;
-    else tracker.recordFail(`engine tax, ${status}, ${income}: engine ${engine}, law ${law}`);
+    const [engine, law] = [caTaxOnTaxableIncome(income, status), lawTax(status, income)];
+    compared += 1;
+    if (engine !== law)
+      tracker.recordFail(`engine tax, ${status}, ${income}: engine ${engine}, law ${law}`);
   };
   for (const status of STATUSES) {
     for (const [low, high] of printedTable()) {
@@ -348,8 +403,11 @@ function compareEngineTax(): void {
     }
     for (let income = TABLE_END + 1; income < 2_000_000; income += 997) compare(status, income);
   }
+  compare("single", STEP_4_EXAMPLE.income);
+  if (lawTax("single", STEP_4_EXAMPLE.income) !== STEP_4_EXAMPLE.tax)
+    tracker.recordFail(`the tax on $100,020 is not $${STEP_4_EXAMPLE.tax}`);
   tracker.recordPass();
-  console.log(`Engine tax function: ${same} incomes equal, ${oneDollarMore} with $1 more (below)`);
+  console.log(`Engine tax function: ${compared} incomes compared with the module`);
 }
 
 /*
@@ -374,15 +432,8 @@ async function lumpSumReturn(): Promise<{ income: number; engine: number; law: n
   };
 }
 
-async function reportKnownDifferences(): Promise<void> {
-  console.log("KNOWN DIFFERENCES between the engine and the law. No scenario reaches them:");
-  const { status, income, engine } = ENGINE_ROUNDS_CENTS_FIRST;
-  const cents = { engine: caTaxOnTaxableIncome(income, status), law: lawTax(status, income) };
-  console.log(
-    `  - Form 540 line 31, ${status}, $${income}: engine $${cents.engine}, law $${cents.law}. The tax is $5,740.498, and the engine rounds it to $5,740.50 first (CA17041-ROUND-ONCE; pull request #1176).`,
-  );
-  if (cents.engine !== engine || cents.law !== engine - 1)
-    tracker.recordFail("the known difference CA17041-ROUND-ONCE changed or went away: update it");
+async function reportKnownDifference(): Promise<void> {
+  console.log("KNOWN DIFFERENCE between the engine and the law. No scenario reaches it:");
   const lump = await lumpSumReturn();
   console.log(
     `  - Form 540 line 31, single with Schedule G-1, $${lump.income}: engine $${lump.engine} (tax table), law $${lump.law} (brackets). § 17048(b)(1) takes the return out of the table (CA17048-LUMP-SUM).`,
@@ -400,6 +451,11 @@ function expectClause(what: string, found: Violation[], suffix: string): void {
   );
 }
 
+const suffixOf = (name: LineName): string => {
+  if (name === "scheduleCaLine30") return "/Schedule CA L30";
+  return name === "lines7to9" ? "/L7 to 9" : `/L${name.slice("line".length)}`;
+};
+
 /* Each checked line of a passing return, changed by $1,000 and by $1, then two wrong facts. */
 function negativeTests(name: string): void {
   const found = passing.get(name);
@@ -408,40 +464,54 @@ function negativeTests(name: string): void {
     return;
   }
   const [facts, lines] = found;
-  for (const key of ["line19", "line31", "line33", "line35"] as const) {
+  for (const key of AMOUNT_NAMES) {
     for (const change of [1000, 1, -1]) {
-      const wrong = { ...lines, [key]: lines[key] + change };
-      expectClause(`${name} ${key} ${change}`, check(facts, wrong), `/L${key.slice(4)}`);
+      const wrong = { ...lines, [key]: Number(lines[key]) + change };
+      expectClause(`${name} ${key} ${change}`, check(facts, wrong), suffixOf(key));
     }
   }
   const boxes = { ...lines, taxTableBox: !lines.taxTableBox, rateScheduleBox: lines.taxTableBox };
   expectClause(`${name} method box`, check(facts, boxes), "/L31 Tax Table");
   expectClause(`${name} schedule box`, check(facts, boxes), "/L31 Tax Rate Schedule");
   const status = facts.status === "head_of_household" ? "single" : "head_of_household";
-  expectClause(`${name} filing status`, check({ ...facts, status }, lines), "/L31");
-  const income = { ...facts, californiaAgi: facts.californiaAgi + 1000 };
-  expectClause(`${name} California AGI`, check(income, lines), "/L19");
+  const wrongFacts: Array<[Partial<TaxFacts>, string]> = [
+    [{ status }, "/L31"],
+    [{ federalAgi: facts.federalAgi + 1000 }, "/L13"],
+    [{ scheduleCaColumnB: facts.scheduleCaColumnB + 1000 }, "/L14"],
+    [{ itemizedDeductions: 1_000_000 }, "/L18"],
+    [{ personalExemptions: facts.personalExemptions + 1 }, "/L11"],
+    [{ otherTax: facts.otherTax + 1000 }, "/L35"],
+  ];
+  for (const [change, suffix] of wrongFacts)
+    expectClause(`${name} ${Object.keys(change)}`, check({ ...facts, ...change }, lines), suffix);
 }
 
 async function main(): Promise<void> {
   const total = await forEachReturn([FORM, FORM_2EZ], tracker, leftOut, sweepReturn);
   console.log(`2025 scenarios: ${total}`);
-  console.log(`Returns with Form 540 checked, 6 answers each: ${passing.size}`);
+  console.log(`Returns with Form 540 checked, ${LINE_NAMES.length} answers each: ${passing.size}`);
   console.log("Checked returns that reach each rule:");
   for (const [rule, found] of [...reached].sort())
     console.log(`  ${String(found).padStart(4)}  ${rule}`);
   console.log(`Left out (${leftOut.length}):`);
   for (const each of leftOut) console.log(`  - ${each}`);
+  console.log(
+    "Lines where $1,000 more passes, and on how many returns (inputs that nothing repeats):",
+  );
+  for (const [fieldId, found] of unnoticed)
+    console.log(`  ${String(found).padStart(4)}  ${fieldId}`);
   checkPrintedTable();
   checkPrintedSchedules();
   compareEngineTax();
-  await reportKnownDifferences();
+  await reportKnownDifference();
   const samples = [...passing];
   const onTable = samples.find(
     ([, [facts, lines]]) =>
-      lines.taxTableBox && lines.line33 > 1000 && facts.childTax === undefined,
+      lines.taxTableBox && Number(lines.line33) > 1000 && facts.childTax === undefined,
   );
-  const onSchedule = samples.find(([, [, lines]]) => lines.rateScheduleBox && lines.line33 > 1000);
+  const onSchedule = samples.find(
+    ([, [, lines]]) => lines.rateScheduleBox && Number(lines.line33) > 1000,
+  );
   for (const sample of [onTable, onSchedule]) negativeTests(sample?.[0] ?? "no return");
   tracker.finish("CA-17041");
 }

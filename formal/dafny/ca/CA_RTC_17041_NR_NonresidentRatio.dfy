@@ -1,6 +1,6 @@
 /*
  * California R&TC § 17041(b), (d) and (i): the income tax of a nonresident or part-year resident for
- * tax year 2025, on Form 540NR (lines 11 to 74) and Schedule CA (540NR), Part IV.
+ * tax year 2025, on Form 540NR (lines 11 to 74) and Schedule CA (540NR), Part III line 30 and Part IV.
  *
  * The tax is figured in three steps (Appeal of Williams, 2023-OTA-041P, which is precedential):
  *   1. The deductions are allowed in the ratio of California AGI to total AGI (§ 17304).
@@ -8,7 +8,8 @@
  *      The rate applies to California taxable income (§ 17041(b)(2) and (d)(2)).
  *   3. The credits are allowed in the ratio of California taxable income to total taxable income
  *      (§ 17055).
- * The tax on total taxable income comes from CA_RTC_17041_TaxBrackets (§§ 17041 and 17048).
+ * The tax on total taxable income, the standard deduction and the exemption credits come from
+ * CA_RTC_17041_TaxBrackets.
  *
  * Not covered here:
  *   - California AGI, Schedule CA (540NR), line 27, column E (§§ 17041(i) and 17301.3). It is the
@@ -29,27 +30,6 @@ module CA_RTC_17041_NR_NonresidentRatio {
   // ---------------------------------------------------------------------------
   // Numbers, each as its own block prints it (checked by checkNumbers.mjs)
   // ---------------------------------------------------------------------------
-
-  // § 17073.5: the standard deduction, as the Franchise Tax Board recomputes it for 2025.
-  // CA_RTC_17073_5_StandardDeduction checks it on Form 540.
-  const STANDARD_SINGLE_2025 := StatuteNumber(5706, "Single or married/RDP filing separately. See instructions $5,706", CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10)
-  const STANDARD_JOINT_2025 := StatuteNumber(11412, "Married/RDP filing jointly, head of household, or qualifying surviving spouse/RDP $11,412", CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10)
-  // § 17073.5(c)(2) keeps IRC § 63(c)(5): a dependent of another gets the greater of an amount, or an
-  // addition to earned income. These are its 2025 amounts.
-  const DEPENDENT_MINIMUM_2025 := StatuteNumber(1350, "Minimum standard deduction $1,350.00", CaSourceIds.CORPUS_ca_540nr_booklet_2025__california_standard_deduction_worksheet_for_dependents__b01)
-  const DEPENDENT_ADDITION_2025 := StatuteNumber(450, "Add $450 to your earned income", CaSourceIds.CORPUS_irs_1040_inst_2025__line_16__b03)
-
-  // § 17054: the exemption credits, as the 2025 form prints them (CA_RTC_17054_ExemptionCredits).
-  const PERSONAL_EXEMPTION_2025 := StatuteNumber(153, "8 X $153 =", CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_1__b02)
-  const DEPENDENT_EXEMPTION_2025 := StatuteNumber(475, "10 X $475 =", CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_1__b02)
-
-  // § 17054.1: the credits get smaller above an income limit.
-  const LIMIT_REDUCTION_a1 := StatuteNumber(6, "reduced by six dollars ($6) for each", CaSourceIds.CA_RTC_s17054_1__a)
-  const LIMIT_STEP_a1 := StatuteNumber(2500, "two thousand five hundred dollars ($2,500), or fraction thereof", CaSourceIds.CA_RTC_s17054_1__a)
-  const LIMIT_STEP_SEPARATE_a3 := StatuteNumber(1250, "substituting “one thousand two hundred fifty dollars ($1,250).”", CaSourceIds.CA_RTC_s17054_1__a)
-  const LIMIT_SINGLE_2025 := StatuteNumber(252203, "Single or married/RDP filing separately $252,203", CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b01)
-  const LIMIT_JOINT_2025 := StatuteNumber(504411, "Married/RDP filing jointly or qualifying surviving spouse/RDP . . . . . $504,411", CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b01)
-  const LIMIT_HEAD_2025 := StatuteNumber(378310, "Head of household $378,310", CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b01)
 
   // § 17054.5: joint custody head of household, and dependent parent. The maximum is recomputed.
   const CUSTODY_RATE_a1 := StatuteNumber(30, "an amount equal to 30 percent of the net tax", CaSourceIds.CA_RTC_s17054_5__a)
@@ -121,6 +101,7 @@ module CA_RTC_17041_NR_NonresidentRatio {
     reason         := "The Board \"rounds the tax rate to four digits\". Williams has 0.6329 for $75,581 / $119,429 = 0.63285, and 0.0707 for $8,146 / $115,300 = 0.07065. Cut off, they are 0.6328 and 0.0706."
   )
 
+  // OPEN, for a tax professional: no ruling settles this one.
   // California taxable income is more than total taxable income when a loss comes from another state.
   // Lines 38 and 54 say "If more than 1, enter 1.0000". § 17055(a) has no such limit. § 17304 has
   // one, "not to exceed 1.00", in the same Act (Stats. 2001, ch. 920).
@@ -131,18 +112,22 @@ module CA_RTC_17041_NR_NonresidentRatio {
     rejected       := NotMoreThanOne,
     chosenSource   := CaSourceIds.CA_RTC_s17055__a + "; FTB Tax News, September/October 2002, page 7",
     rejectedSource := CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_38_ca_exemption_credit_percentage__b01 + "; " + CaSourceIds.CORPUS_ca_540nr_booklet_2025__part_i__b01,
-    reason         := "When the Act was new, the Board wrote: \"For prorated credits, the ratio is not limited to 1.00. However, the actual prorated credit amount cannot exceed the specific dollar limit applicable to the credit.\" That explains why Part II still compares each prorated credit with $610 or $1,860, which a ratio of 1 or less never reaches. Lines 38 and 54 print 1.0000; the credit on line 55 uses the ratio."
+    reason         := "When the Act was new, the Board wrote: \"For prorated credits, the ratio is not limited to 1.00. However, the actual prorated credit amount cannot exceed the specific dollar limit applicable to the credit.\" That explains why Part II still compares each prorated credit with $610 or $1,860, which a ratio of 1 or less never reaches. The dollar limit is the most that the credit's section gives a full-year resident. Lines 38 and 54 print 1.0000; the credit on line 55 uses the ratio. Open for a tax professional: the form has had its limit since 2015 or before, and no ruling was found."
   )
 
-  // § 17054.7 sets an AGI limit and no maximum. The worksheet for line 53 has a maximum of $1,860.
-  datatype SeniorMaximum = NoMaximum | MaximumOfTheWorksheet
+  // OPEN, for a tax professional: the Board and the Legislative Analyst state a maximum.
+  // § 17054.7 as first enacted (Stats. 1990, ch. 1154) had one, $750, and indexed it. Stats. 1993,
+  // ch. 877, § 12, took out the amount and its indexing. The worksheet for line 53 has $1,860.
+  // With no stated maximum, the most that the section gives is 2 percent of the AGI limit, because
+  // taxable income is not more than AGI.
+  datatype SeniorMaximum = TwoPercentOfTheAgiLimit | MaximumOfTheWorksheet
   const ACTIVE_SENIOR_MAXIMUM_RULE: RuleChoice<SeniorMaximum> := RuleChoice(
     id             := "CA17054_7-SENIOR-MAXIMUM",
-    chosen         := NoMaximum,
+    chosen         := TwoPercentOfTheAgiLimit,
     rejected       := MaximumOfTheWorksheet,
-    chosenSource   := CaSourceIds.CA_RTC_s17054_7__a + "; " + CaSourceIds.CA_RTC_s17054_7__b,
+    chosenSource   := CaSourceIds.CA_RTC_s17054_7__a + "; " + CaSourceIds.CA_RTC_s17054_7__b + "; Stats. 1993, ch. 877, § 12",
     rejectedSource := CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_53_credit_for_senior_head_of_household_code_163__b02,
-    reason         := "The credit is \"2 percent of the taxable income\", and § 17054.7(b) recomputes only the AGI limit. The $1,860 is about 2 percent of that limit less the standard deduction, so it matters only when the deductions are smaller, as on a separate return when the spouse itemizes."
+    reason         := "The Legislature struck the maximum in 1993. The Board's indexing memorandum says so: \"the stated dollar amount and the related indexing provision were eliminated\". It still publishes one. The Legislative Analyst (1999) repeats the Board's amount. Open for a tax professional. It matters only above $93,000 of taxable income, as on a separate return when the spouse itemizes."
   )
 
   function ConflictRecords(): seq<RuleConflictRecord> {
@@ -179,7 +164,7 @@ module CA_RTC_17041_NR_NonresidentRatio {
         ACTIVE_CREDIT_ABOVE_ONE_RULE.reason
       ),
       RuleConflictRecord(
-        ACTIVE_SENIOR_MAXIMUM_RULE.id, name, "partial_conflict", "NoMaximum", "MaximumOfTheWorksheet",
+        ACTIVE_SENIOR_MAXIMUM_RULE.id, name, "partial_conflict", "TwoPercentOfTheAgiLimit", "MaximumOfTheWorksheet",
         ACTIVE_SENIOR_MAXIMUM_RULE.chosenSource, ACTIVE_SENIOR_MAXIMUM_RULE.rejectedSource,
         "Senior head of household with total taxable income above $93,000",
         ACTIVE_SENIOR_MAXIMUM_RULE.reason
@@ -193,29 +178,35 @@ module CA_RTC_17041_NR_NonresidentRatio {
 
   datatype Facts = Facts(
     filingStatus: FilingStatus,
-    federalAgi: Dollars,                 // Line 13 (IRC § 62)
-    subtractions: Dollars,               // Line 14: Schedule CA (540NR), line 27, column B (§ 17072)
-    additions: Dollars,                  // Line 16: the same line, column C (§ 17072)
-    californiaAgi: Dollars,              // The same line, column E (§ 17301.3). No module checks it.
-    itemizedDeductions: Dollars,         // Schedule CA (540NR), Part III, line 29; 0 with none. No module checks it.
+    federalAgi: Dollars,                 // Form 1040 line 11b (IRC § 62)
+    scheduleCaColumnB: Dollars,          // Schedule CA (540NR) line 27, column B (§ 17072). No sweep checks it.
+    scheduleCaColumnC: Dollars,          // The same line, column C (§ 17072). No sweep checks it.
+    californiaAgi: Dollars,              // The same line, column E (§ 17301.3). No module covers it.
+    itemizedDeductions: Dollars,         // Schedule CA (540NR), Part III, line 29; 0 with none. No sweep checks it.
     dependentOfAnother: bool,            // Line 6: another taxpayer can claim the filer (or the joint spouse)
     earnedIncome: Dollars,               // IRC § 63(c)(5)(B): read only when dependentOfAnother
     spouseItemizes: bool,                // IRC § 63(c)(6)(A): the spouse's separate return itemizes
-    personalExemptions: int,             // The counts on lines 7, 8 and 9 (CA_RTC_17054_ExemptionCredits)
-    dependentExemptions: int,            // The count on line 10 (CA_RTC_17054_ExemptionCredits)
-    otherTax: Dollars,                   // Line 41: Schedule G-1 and form FTB 5870A. No module checks it.
+    personalExemptions: int,             // The counts on lines 7, 8 and 9 (§ 17054(a) to (c), (e) and (f))
+    dependentExemptions: int,            // The count on line 10 (§ 17054(d))
+    otherTax: Dollars,                   // Line 41: Schedule G-1 and form FTB 5870A. No module covers it.
     jointCustodyHeadOfHousehold: bool,   // § 17054.5(c), other than the filing status
     dependentParent: bool,               // § 17054.5(e), other than the filing status
     seniorHeadOfHousehold: bool,         // § 17054.7(c), other than the AGI limit
     creditsOnScheduleP: bool,            // Schedule P (540NR) files, so lines 51 to 54 stay blank
-    otherCredits: Dollars,               // Lines 50 and 58 to 61 added: § 17053.5 and others. No module checks them.
-    minimumTax: Dollars,                 // Line 71 (§ 17062). CA_RTC_17062_AMT checks it on Form 540 only.
-    otherTaxesAndRecapture: Dollars      // Line 73: § 17085 and credit recapture. No module checks it here.
+    creditsUsedBefore: Dollars,          // Schedule P (540NR), Part III, lines 4 to 10, column (b). No module covers it.
+    otherCredits: Dollars,               // Lines 50 and 58 to 61 added: § 17053.5 and others. No module covers them.
+    minimumTax: Dollars,                 // Line 71 (§ 17062). No sweep checks it on Form 540NR.
+    otherTaxesAndRecapture: Dollars      // Line 73: § 17085 and credit recapture. No sweep checks it.
   )
 
   datatype ReturnSnapshot = ReturnSnapshot(
+    lines7to9: Dollars,
+    line10: Dollars,
     line11: Dollars,
+    line13: Dollars,
+    line14: Dollars,
     line15: Dollars,
+    line16: Dollars,
     line17: Dollars,
     line18: Dollars,
     line19: Dollars,
@@ -223,8 +214,12 @@ module CA_RTC_17041_NR_NonresidentRatio {
     rateScheduleBox: bool,
     line31: Dollars,
     line32: Dollars,
+    partIIILine30: Dollars,
+    partIVLine1: Dollars,
+    partIVLine2: Dollars,
     partIVLine3: BasisPoints,            // A ratio, in hundredths of a percent: .6329 is 6329
     partIVLine4: Dollars,
+    partIVLine5: Dollars,
     line35: Dollars,
     line36: BasisPoints,
     line37: Dollars,
@@ -271,32 +266,28 @@ module CA_RTC_17041_NR_NonresidentRatio {
   // Total taxable income, and the tax on it as if the person were a resident
   // ---------------------------------------------------------------------------
 
+  // Lines 14 and 16: Schedule CA (540NR) line 27, columns B and C.
+  function Clause_540NR_Line14(f: Facts): Dollars {
+    TaxBrackets.Clause_540_FromScheduleCa(f.scheduleCaColumnB, f.scheduleCaColumnC)
+  }
+
+  function Clause_540NR_Line16(f: Facts): Dollars {
+    TaxBrackets.Clause_540_FromScheduleCa(f.scheduleCaColumnC, f.scheduleCaColumnB)
+  }
+
   function Clause_540NR_Line15(f: Facts): Dollars {
-    f.federalAgi - f.subtractions
+    f.federalAgi - Clause_540NR_Line14(f)
   }
 
   // § 17301.4: "adjusted gross income for the entire year ... regardless of source".
   function Clause_540NR_Line17_TotalAgi(f: Facts): Dollars {
-    Clause_540NR_Line15(f) + f.additions
-  }
-
-  // § 17073.5(a), with IRC § 63(c)(5) and (6), which § 17073.5(c)(2) keeps.
-  function Clause_17073_5_StandardDeduction(f: Facts): Dollars {
-    var amount := match f.filingStatus
-      case Single => STANDARD_SINGLE_2025.value
-      case MFS => STANDARD_SINGLE_2025.value
-      case MFJ => STANDARD_JOINT_2025.value
-      case HOH => STANDARD_JOINT_2025.value
-      case QSS => STANDARD_JOINT_2025.value;
-    if f.filingStatus == MFS && f.spouseItemizes then 0
-    else if f.dependentOfAnother then
-      Min(amount, Max(DEPENDENT_MINIMUM_2025.value, f.earnedIncome + DEPENDENT_ADDITION_2025.value))
-    else amount
+    Clause_540NR_Line15(f) + Clause_540NR_Line16(f)
   }
 
   // "Enter the larger of: Your California itemized deductions ... OR Your California standard deduction"
   function Clause_540NR_Line18(f: Facts): Dollars {
-    Max(f.itemizedDeductions, Clause_17073_5_StandardDeduction(f))
+    Max(f.itemizedDeductions, TaxBrackets.Clause_17073_5_StandardDeduction(
+      f.filingStatus, f.dependentOfAnother, f.earnedIncome, f.spouseItemizes))
   }
 
   // § 17301.5: total taxable income is "taxable income for the entire year ... regardless of source".
@@ -368,32 +359,9 @@ module CA_RTC_17041_NR_NonresidentRatio {
   // The credits: § 17054 with § 17054.1, §§ 17054.5 and 17054.7, and the proportion of § 17055
   // ---------------------------------------------------------------------------
 
-  function Clause_540NR_Line11(f: Facts): Dollars {
-    f.personalExemptions * PERSONAL_EXEMPTION_2025.value + f.dependentExemptions * DEPENDENT_EXEMPTION_2025.value
-  }
-
-  // § 17054.1(b), as recomputed under (f).
-  function Clause_17054_1_b_Threshold(status: FilingStatus): Dollars {
-    match status
-    case Single => LIMIT_SINGLE_2025.value
-    case MFS => LIMIT_SINGLE_2025.value
-    case MFJ => LIMIT_JOINT_2025.value
-    case QSS => LIMIT_JOINT_2025.value
-    case HOH => LIMIT_HEAD_2025.value
-  }
-
-  // § 17054.1(a): $6 for each $2,500 "or fraction thereof". Paragraph (2) makes it $12 for the credit
-  // of a joint return. The form counts that credit as two, so each count takes $6.
-  function Clause_17054_1_a_Reduction(f: Facts): Dollars {
-    var step := if f.filingStatus == MFS then LIMIT_STEP_SEPARATE_a3.value else LIMIT_STEP_a1.value;
-    CeilDiv(Pos(f.federalAgi - Clause_17054_1_b_Threshold(f.filingStatus)), step) * LIMIT_REDUCTION_a1.value
-  }
-
-  // § 17054.1(d): the reduction comes "prior to proration". Paragraph (a)(4): no credit "below zero".
-  function Clause_17054_1_ExemptionCredits(f: Facts): Dollars {
-    var reduction := Clause_17054_1_a_Reduction(f);
-    Pos(PERSONAL_EXEMPTION_2025.value - reduction) * f.personalExemptions
-    + Pos(DEPENDENT_EXEMPTION_2025.value - reduction) * f.dependentExemptions
+  // § 17054.1(d): the limit of § 17054.1 applies "prior to proration of those credits".
+  function Clause_17054_1_d_ExemptionCredits(f: Facts): Dollars {
+    TaxBrackets.Clause_17054_1_ExemptionCredits(f.filingStatus, f.federalAgi, f.personalExemptions, f.dependentExemptions)
   }
 
   // Line 38: "Divide line 35 by line 19. If more than 1, enter 1.0000".
@@ -417,7 +385,7 @@ module CA_RTC_17041_NR_NonresidentRatio {
 
   // Line 39. The dollar limit of an exemption credit is its own amount in § 17054.
   function Clause_17055_a_ExemptionCredits(f: Facts): Dollars {
-    var credits := Clause_17054_1_ExemptionCredits(f);
+    var credits := Clause_17054_1_d_ExemptionCredits(f);
     Min(credits, Clause_17055_a_InProportion(f, credits))
   }
 
@@ -434,7 +402,7 @@ module CA_RTC_17041_NR_NonresidentRatio {
   // less the credits of § 17054, plus the tax of § 17504, and not below the last. Before proration it
   // is the tax of a resident (the worksheet for line 51).
   function Clause_17054_5_a_Credit(f: Facts): Dollars {
-    var netTax := Pos(Clause_17041_b_2_TaxAsAResident(f) - Clause_17054_1_ExemptionCredits(f)) + f.otherTax;
+    var netTax := Pos(Clause_17041_b_2_TaxAsAResident(f) - Clause_17054_1_d_ExemptionCredits(f)) + f.otherTax;
     Min(CUSTODY_MAXIMUM_2025.value, RoundRatio(CUSTODY_RATE_a1.value * netTax, PERCENT))
   }
 
@@ -454,16 +422,18 @@ module CA_RTC_17041_NR_NonresidentRatio {
     else 0
   }
 
-  function WithinSeniorMaximum(credit: Dollars): Dollars {
+  // The most that § 17054.7 gives a full-year resident.
+  function Clause_17054_7_Largest(): Dollars {
     match ACTIVE_SENIOR_MAXIMUM_RULE.chosen
-    case NoMaximum => credit
-    case MaximumOfTheWorksheet => Min(SENIOR_MAXIMUM_2025.value, credit)
+    case TwoPercentOfTheAgiLimit => RoundRatio(SENIOR_RATE_a.value * SENIOR_AGI_LIMIT_2025.value, PERCENT)
+    case MaximumOfTheWorksheet => SENIOR_MAXIMUM_2025.value
   }
 
   // § 17054.7(a) and (c)(3): 2 percent of taxable income, when AGI "does not exceed" the limit.
   function Clause_17054_7_SeniorCredit(f: Facts): Dollars {
     if f.seniorHeadOfHousehold && Clause_540NR_Line17_TotalAgi(f) <= SENIOR_AGI_LIMIT_2025.value then
-      WithinSeniorMaximum(RoundRatio(SENIOR_RATE_a.value * Clause_17301_5_TotalTaxableIncome(f), PERCENT))
+      Min(Clause_17054_7_Largest(),
+        RoundRatio(SENIOR_RATE_a.value * Clause_17301_5_TotalTaxableIncome(f), PERCENT))
     else 0
   }
 
@@ -482,13 +452,14 @@ module CA_RTC_17041_NR_NonresidentRatio {
   }
 
   // Line 55, Part II: each credit times the percentage, up to its own limit, then added. On Schedule P
-  // (540NR) a credit is also not more than the tax left, which starts at line 42.
+  // (540NR) these credits take only the tax that is left after Section A: line 11 is the tax balance
+  // after lines 4 to 10, and column (b) is "the smaller of" the credit and that balance.
   function Clause_17055_a_HouseholdCredits(f: Facts): Dollars {
     var credits :=
       Min(CUSTODY_MAXIMUM_2025.value, Clause_17055_a_InProportion(f, Clause_17054_5_c_JointCustodyCredit(f)))
       + Min(CUSTODY_MAXIMUM_2025.value, Clause_17055_a_InProportion(f, Clause_17054_5_e_DependentParentCredit(f)))
-      + WithinSeniorMaximum(Clause_17055_a_InProportion(f, Clause_17054_7_SeniorCredit(f)));
-    if f.creditsOnScheduleP then Min(Clause_540NR_Line42(f), credits) else credits
+      + Min(Clause_17054_7_Largest(), Clause_17055_a_InProportion(f, Clause_17054_7_SeniorCredit(f)));
+    if f.creditsOnScheduleP then Min(Pos(Clause_540NR_Line42(f) - f.creditsUsedBefore), credits) else credits
   }
 
   // § 17055(b) allows some credits in full; the form adds them on lines 50 and 58 to 61.
@@ -517,8 +488,13 @@ module CA_RTC_17041_NR_NonresidentRatio {
 
   function LawfulReturn(f: Facts): ReturnSnapshot {
     ReturnSnapshot(
-      line11 := Clause_540NR_Line11(f),
+      lines7to9 := TaxBrackets.Clause_17054_a_Personal(f.personalExemptions),
+      line10 := TaxBrackets.Clause_17054_d_Dependents(f.dependentExemptions),
+      line11 := TaxBrackets.Clause_17054_Exemptions(f.personalExemptions, f.dependentExemptions),
+      line13 := f.federalAgi,
+      line14 := Clause_540NR_Line14(f),
       line15 := Clause_540NR_Line15(f),
+      line16 := Clause_540NR_Line16(f),
       line17 := Clause_540NR_Line17_TotalAgi(f),
       line18 := Clause_540NR_Line18(f),
       line19 := Clause_17301_5_TotalTaxableIncome(f),
@@ -526,8 +502,12 @@ module CA_RTC_17041_NR_NonresidentRatio {
       rateScheduleBox := !Clause_540NR_Line31_TaxTableBox(f),
       line31 := Clause_17041_b_2_TaxAsAResident(f),
       line32 := f.californiaAgi,
+      partIIILine30 := Clause_540NR_Line18(f),
+      partIVLine1 := f.californiaAgi,
+      partIVLine2 := Clause_540NR_Line18(f),
       partIVLine3 := Clause_17304_DeductionRatio(f),
       partIVLine4 := Clause_17304_CaliforniaDeductions(f),
+      partIVLine5 := Clause_17041_i_1_CaliforniaTaxableIncome(f),
       line35 := Clause_17041_i_1_CaliforniaTaxableIncome(f),
       line36 := Clause_17041_b_2_Rate(f),
       line37 := Clause_17041_b_2_CaliforniaTax(f),
@@ -561,7 +541,12 @@ module CA_RTC_17041_NR_NonresidentRatio {
   }
 
   function CheckTotalIncome(e: ReturnSnapshot, r: ReturnSnapshot): seq<ClauseViolation> {
-    CheckLine("17054/L11", "Exemption credits on lines 7 to 10, added", e.line11, r.line11)
+    CheckLine("17054(a)/L7 to 9", "Personal, blind and senior exemption credits", e.lines7to9, r.lines7to9)
+    + CheckLine("17054(d)/L10", "Dependent exemption credits", e.line10, r.line10)
+    + CheckLine("17054/L11", "Exemption credits on lines 7 to 10, added", e.line11, r.line11)
+    + CheckLine("540NR/L13", "Federal AGI", e.line13, r.line13)
+    + CheckLine("540NR/L14", "Subtractions from Schedule CA (540NR), line 27", e.line14, r.line14)
+    + CheckLine("540NR/L16", "Additions from Schedule CA (540NR), line 27", e.line16, r.line16)
     + CheckLine("540NR/L15", "Line 13 less line 14", e.line15, r.line15)
     + CheckLine("17301.4/L17", "Total AGI: line 15 plus line 16", e.line17, r.line17)
     + CheckLine("17073.5/L18", "The larger of itemized deductions and the standard deduction", e.line18, r.line18)
@@ -573,8 +558,12 @@ module CA_RTC_17041_NR_NonresidentRatio {
 
   function CheckCaliforniaTax(e: ReturnSnapshot, r: ReturnSnapshot): seq<ClauseViolation> {
     CheckLine("17301.3/L32", "California AGI", e.line32, r.line32)
+    + CheckLine("17073.5/Part III L30", "The larger of itemized deductions and the standard deduction", e.partIIILine30, r.partIIILine30)
+    + CheckLine("17301.3/Part IV L1", "California AGI", e.partIVLine1, r.partIVLine1)
+    + CheckLine("17073.5/Part IV L2", "Deductions from Part III, line 30", e.partIVLine2, r.partIVLine2)
     + CheckLine("17304/Part IV L3", "California AGI divided by total AGI, from 0 to 1, four digits", e.partIVLine3, r.partIVLine3)
     + CheckLine("17304/Part IV L4", "Deductions in that ratio", e.partIVLine4, r.partIVLine4)
+    + CheckLine("17041(i)(1)/Part IV L5", "California taxable income", e.partIVLine5, r.partIVLine5)
     + CheckLine("17041(i)(1)/L35", "California taxable income", e.line35, r.line35)
     + CheckLine("17041(b)(2)/L36", "Line 31 divided by line 19, four digits", e.line36, r.line36)
     + CheckLine("17041(b)(2)/L37", "California taxable income times the rate", e.line37, r.line37)
@@ -614,13 +603,10 @@ module CA_RTC_17041_NR_NonresidentRatio {
         CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_36_ca_tax_rate__b01,
         CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_3_deduction_percentage__b01
       ]),
+      ClauseCitation("Clause_540NR_Line14", [CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_14_california_adjustments_subtractions__b01]),
+      ClauseCitation("Clause_540NR_Line16", [CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_16_california_adjustments_additions__b01]),
       ClauseCitation("Clause_540NR_Line15", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01]),
       ClauseCitation("Clause_540NR_Line17_TotalAgi", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01]),
-      ClauseCitation("Clause_17073_5_StandardDeduction", [
-        CaSourceIds.CORPUS_ca_540nr_booklet_2025__ca_amounts_4__b10,
-        CaSourceIds.CORPUS_ca_540nr_booklet_2025__california_standard_deduction_worksheet_for_dependents__b01,
-        CaSourceIds.CORPUS_irs_1040_inst_2025__line_16__b03
-      ]),
       ClauseCitation("Clause_540NR_Line18", [
         CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b01,
         CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_18_california_itemized_deductions_or_california__b01
@@ -657,15 +643,7 @@ module CA_RTC_17041_NR_NonresidentRatio {
         CaSourceIds.CA_RTC_s17041__d,
         CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_2__b02
       ]),
-      ClauseCitation("Clause_540NR_Line11", [CaSourceIds.CORPUS_ca_540nr_face_2025__face_page_1__b02]),
-      ClauseCitation("Clause_17054_1_b_Threshold", [
-        CaSourceIds.CA_RTC_s17054_1__b,
-        CaSourceIds.CA_RTC_s17054_1__f,
-        CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_39_ca_prorated_exemption_credits__b01
-      ]),
-      ClauseCitation("Clause_17054_1_a_Reduction", [CaSourceIds.CA_RTC_s17054_1__a]),
-      ClauseCitation("Clause_17054_1_ExemptionCredits", [
-        CaSourceIds.CA_RTC_s17054_1__a,
+      ClauseCitation("Clause_17054_1_d_ExemptionCredits", [
         CaSourceIds.CA_RTC_s17054_1__d,
         CaSourceIds.CORPUS_ca_540nr_booklet_2025__agi_limitation_worksheet__b02
       ]),
@@ -691,6 +669,7 @@ module CA_RTC_17041_NR_NonresidentRatio {
         CaSourceIds.CA_RTC_s17054_5__e,
         CaSourceIds.CORPUS_ca_540nr_booklet_2025__line_52_credit_for_dependent_parent_code_173__b01
       ]),
+      ClauseCitation("Clause_17054_7_Largest", [CaSourceIds.CA_RTC_s17054_7__a, CaSourceIds.CA_RTC_s17054_7__c]),
       ClauseCitation("Clause_17054_7_SeniorCredit", [
         CaSourceIds.CA_RTC_s17054_7__a,
         CaSourceIds.CA_RTC_s17054_7__b,
@@ -703,7 +682,9 @@ module CA_RTC_17041_NR_NonresidentRatio {
       ]),
       ClauseCitation("Clause_17055_a_HouseholdCredits", [
         CaSourceIds.CA_RTC_s17055__a,
-        CaSourceIds.CORPUS_ca_540nr_booklet_2025__part_ii__b01
+        CaSourceIds.CORPUS_ca_540nr_booklet_2025__part_ii__b01,
+        CaSourceIds.CORPUS_ca_540nr_sched_p_face_2025__face_part_iii__b02,
+        CaSourceIds.CORPUS_ca_540nr_sched_p_inst_2025__column_a_through_column_d_instructions__b01
       ]),
       ClauseCitation("Clause_540NR_Line62", [
         CaSourceIds.CA_RTC_s17055__b,
@@ -803,6 +784,22 @@ module CA_RTC_17041_NR_NonresidentRatio {
     assert (top + top + whole) == (whole + whole) * WHOLE_RATIO + whole;
     assert (top + top + whole) / (whole + whole) == WHOLE_RATIO;
   }
+
+  // § 17055(a) with a ratio above 1: a prorated exemption credit is never more than the credit itself,
+  // and the other credits are never more than the most that their sections give a full-year resident.
+  lemma Theorem_NoCreditAboveAResidents(f: Facts)
+    ensures Clause_17055_a_ExemptionCredits(f) <= Clause_17054_1_d_ExemptionCredits(f)
+    ensures !f.jointCustodyHeadOfHousehold && !f.dependentParent ==>
+      Clause_17055_a_HouseholdCredits(f) <= Clause_17054_7_Largest()
+    ensures !f.seniorHeadOfHousehold ==> Clause_17055_a_HouseholdCredits(f) <= CUSTODY_MAXIMUM_2025.value
+    ensures Clause_17055_a_HouseholdCredits(f) <= CUSTODY_MAXIMUM_2025.value + Clause_17054_7_Largest()
+  {
+    NothingInProportion(f);
+  }
+
+  lemma NothingInProportion(f: Facts)
+    ensures Clause_17055_a_InProportion(f, 0) == 0
+  {}
 
   // No California AGI: no California tax before the lines that other rules add.
   lemma Theorem_NoCaliforniaIncomeNoTax(f: Facts)

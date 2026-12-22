@@ -1,24 +1,25 @@
 /*
  * California R&TC § 17041(b), (d) and (i), the tax of a nonresident or part-year resident: checks
- * Form 540NR lines 11 to 74 and Schedule CA (540NR), Part IV, on each 2025 scenario that files Form
- * 540NR.
+ * Form 540NR lines 7 to 74, and Schedule CA (540NR) Part III line 30 and Part IV lines 1 to 5, on each
+ * 2025 scenario that files Form 540NR.
  *
  *   npx tsx formal/dafny/ca/sweeps/sweep17041nr.ts
  *
  * Where each field of `Facts` comes from:
- *   - The scenario: filingStatus, dependentOfAnother, spouseItemizes, and the three household credits
- *     (`ca_household_credits.qualification`).
+ *   - The scenario's facts and decisions: filingStatus, dependentOfAnother, spouseItemizes,
+ *     personalExemptions (from the dates of birth and the answers on blindness and line 6), and the
+ *     three household credits (`ca_household_credits.qualification`).
  *   - The engine says that Schedule P (540NR) files: creditsOnScheduleP.
- *   - Engine lines, because another section figures them:
- *       federalAgi, subtractions, additions: lines 13, 14 and 16.
- *       personalExemptions, dependentExemptions: the counts on lines 7 to 10.
- *       earnedIncome: the federal lines of the Standard Deduction Worksheet for Dependents.
- *       minimumTax: line 71.
- *   - Engine lines that no module checks. A wrong amount there passes here:
- *       californiaAgi: Schedule CA (540NR) line 27, column E, which adds the taxpayer's statements.
+ *   - Engine lines. No California sweep checks these amounts, so a wrong one passes here:
+ *       federalAgi: Form 1040 line 11b.
+ *       scheduleCaColumnB, scheduleCaColumnC, californiaAgi: Schedule CA (540NR) line 27, columns B, C
+ *         and E. Column E adds the taxpayer's statements.
  *       itemizedDeductions: Schedule CA (540NR) line 29.
+ *       dependentExemptions: the count on line 10.
+ *       earnedIncome: the federal lines of the Standard Deduction Worksheet for Dependents.
  *       otherTax: line 41 (always blank: the engine reports a gap when a return needs it).
- *       otherCredits: lines 50 and 58 to 61.   otherTaxesAndRecapture: line 73.
+ *       creditsUsedBefore: Schedule P (540NR), Part III, lines 4 to 10, column (b).
+ *       otherCredits: lines 50 and 58 to 61.   minimumTax: line 71.   otherTaxesAndRecapture: line 73.
  *
  * Every scenario is single, and none has a loss from another state. So the limits for the other
  * statuses, the worksheet for dependents and a ratio above 1 are compared with the engine's own
@@ -36,14 +37,18 @@ import {
   blankLines,
   californiaStatus,
   dafnyStatus,
+  dependentOfAnother,
   describeViolation,
+  earnedIncome,
   factValue,
+  federalAgi,
   files,
   forEachReturn,
-  line,
   linesOf,
   loadModules,
+  personalExemptions,
   toDafny,
+  unnoticedChanges,
   violationsOf,
   type Evaluated,
   type Fields,
@@ -77,8 +82,8 @@ const int = (value: number) => toDafny(dafny, value);
 interface NonresidentFacts {
   status: string;
   federalAgi: number;
-  subtractions: number;
-  additions: number;
+  scheduleCaColumnB: number;
+  scheduleCaColumnC: number;
   californiaAgi: number;
   itemizedDeductions: number;
   dependentOfAnother: boolean;
@@ -91,6 +96,7 @@ interface NonresidentFacts {
   dependentParent: boolean;
   seniorHead: boolean;
   creditsOnScheduleP: boolean;
+  creditsUsedBefore: number;
   otherCredits: number;
   minimumTax: number;
   otherTaxesAndRecapture: number;
@@ -106,13 +112,21 @@ const factsToDafny = (facts: NonresidentFacts): unknown => {
 
 /* The checked lines, in the order of the Dafny snapshot. A ratio is in ten-thousandths. */
 const AMOUNT_LINES = {
+  line10: `${FORM}.0.line.10_dependent_exemption_amount`,
   line11: `${FORM}.1.line.11_total_exemption_amount`,
+  line13: `${FORM}.1.line.13_federal_agi`,
+  line14: `${FORM}.1.line.14_ca_adjustments_subtractions`,
+  line16: `${FORM}.1.line.16_ca_adjustments_additions`,
   line15: `${FORM}.1.line.15_agi_before_additions`,
   line17: `${FORM}.1.line.17_agi_all_sources`,
   line18: `${FORM}.1.line.18_deductions`,
   line19: `${FORM}.1.line.19_total_taxable_income`,
   line31: `${FORM}.1.line.31_tax_amount`,
   line32: `${FORM}.1.line.32_ca_agi`,
+  partIIILine30: `${SCHEDULE}.4.part3.30_itemized_or_standard_deduction`,
+  partIVLine1: `${SCHEDULE}.4.part4.1_california_agi`,
+  partIVLine2: `${SCHEDULE}.4.part4.2_deductions_from_line_30`,
+  partIVLine5: `${SCHEDULE}.4.part4.5_california_taxable_income`,
   partIVLine4: `${SCHEDULE}.4.part4.4_california_deductions_prorated`,
   line35: `${FORM}.1.line.35_ca_taxable_income`,
   line37: `${FORM}.1.line.37_ca_tax_before_exemption_credits`,
@@ -134,17 +148,28 @@ const RATIO_LINES = {
   line38: `${FORM}.1.line.38_exemption_credit_percentage`,
   line54: `${FORM}.1.line.54_credit_percentage`,
 } as const;
+const PERSONAL_AMOUNTS = ["7_personal", "8_blind", "9_senior"].map(
+  (name) => `${FORM}.0.line.${name}_exemption_amount`,
+);
 const SNAPSHOT_ORDER = [
-  ...["line11", "line15", "line17", "line18", "line19", "taxTableBox", "rateScheduleBox"],
-  ...["line31", "line32", "partIVLine3", "partIVLine4", "line35", "line36", "line37", "line38"],
-  ...["line39", "line40", "line42", "line51", "line52", "line53", "line54", "line55", "line62"],
-  ...["line63", "line72", "line74"],
+  ...["lines7to9", "line10", "line11", "line13", "line14", "line15", "line16", "line17", "line18"],
+  ...["line19", "taxTableBox", "rateScheduleBox", "line31", "line32", "partIIILine30"],
+  ...[
+    "partIVLine1",
+    "partIVLine2",
+    "partIVLine3",
+    "partIVLine4",
+    "partIVLine5",
+    "line35",
+    "line36",
+  ],
+  ...["line37", "line38", "line39", "line40", "line42", "line51", "line52", "line53", "line54"],
+  ...["line55", "line62", "line63", "line72", "line74"],
 ];
 
 /* A return prints these. The other checked lines are blank when they are 0. */
-const MAY_BE_BLANK = ["line51", "line52", "line53", "line55", "line62", "line72"];
+const MAY_BE_BLANK = ["line10", "line51", "line52", "line53", "line55", "line62", "line72"];
 const KEY_LINES = [
-  `${FORM}.1.line.13_federal_agi`,
   ...Object.entries(AMOUNT_LINES)
     .filter(([name]) => !MAY_BE_BLANK.includes(name))
     .map(([, fieldId]) => fieldId),
@@ -152,7 +177,7 @@ const KEY_LINES = [
   `${FORM}.1.line.38_exemption_credit_percentage_decimal_digits`,
 ];
 const SCHEDULE_KEY_LINES = [
-  AMOUNT_LINES.partIVLine4,
+  ...Object.values(AMOUNT_LINES).filter((fieldId) => fieldId.startsWith(SCHEDULE)),
   `${SCHEDULE}.3.line.c27_ca_amounts`,
   `${SCHEDULE}.4.part4.3_deduction_percentage_decimal_digits`,
 ];
@@ -180,6 +205,7 @@ function linesOnReturn(fields: Fields): Lines {
   const ratios = Object.entries(RATIO_LINES).map(([name, stem]) => [name, ratioOf(fields, stem)]);
   return {
     ...Object.fromEntries([...amounts, ...ratios]),
+    lines7to9: sumOf(fields, PERSONAL_AMOUNTS),
     taxTableBox: bool(fields, `${FORM}.1.line.31_tax_from_tax_table`),
     rateScheduleBox: bool(fields, `${FORM}.1.line.31_tax_from_rate_schedule`),
   };
@@ -188,60 +214,46 @@ function linesOnReturn(fields: Fields): Lines {
 const sumOf = (fields: Fields, fieldIds: string[]): number =>
   fieldIds.reduce((total, fieldId) => total + num(fields, fieldId), 0);
 
-/* IRC § 63(c)(5)(B), "earned income", as irs-1040-inst-2025::sec::line-16::b04 adds the lines. */
-function earnedIncome(result: Evaluated): number {
-  const schedule1 = linesOf(result, "schedule-1");
-  const added = ["3", "6", "8r", "8t", "8u"].map((name) => `schedule-1.0.line.${name}`);
-  return (
-    line(result, "form-1040", "line.1z") +
-    sumOf(schedule1, added) -
-    num(schedule1, "schedule-1.1.line.15")
-  );
-}
-
-/* Any answer that another person can claim the filer, or on a joint return the spouse. */
-function dependentOfAnother(scenario: Scenario): boolean {
-  const joint = californiaStatus(scenario) === "married_filing_jointly";
-  return scenario.facts.some(
-    ({ key, value }) =>
-      value === true &&
-      (key.endsWith(".claimable_as_dependent") ||
-        (joint && key.endsWith(".spouse_claimable_as_dependent"))),
-  );
-}
-
 interface HouseholdAnswers {
   jointCustodyHeadOfHousehold?: boolean;
   dependentParent?: boolean;
   seniorHeadOfHousehold?: boolean;
 }
 
+/* Schedule P (540NR), Part III, Section A: what these credits use, column (b). */
+const SECTION_A_CREDITS = [
+  "4_prison_inmate_labor_credit_col_b",
+  "5_child_dependent_care_credit_col_b",
+  "6_credit_used_col_b",
+  "7_credit_used_col_b",
+  "8_credit_used_col_b",
+  "9_credit_used_col_b",
+  "10_prior_year_amt_credit_used_col_b",
+].map((name) => `schedule-p-540nr.2.part3.${name}`);
+
 function factsOf(scenario: Scenario, result: Evaluated): NonresidentFacts {
   const fields = linesOf(result, FORM);
   const schedule = linesOf(result, SCHEDULE);
   const household = (factValue(scenario, "ca_household_credits.qualification") ??
     {}) as HouseholdAnswers;
-  const counts = ["7_personal", "8_blind", "9_senior"];
   return {
     status: californiaStatus(scenario),
-    federalAgi: num(fields, `${FORM}.1.line.13_federal_agi`),
-    subtractions: num(fields, `${FORM}.1.line.14_ca_adjustments_subtractions`),
-    additions: num(fields, `${FORM}.1.line.16_ca_adjustments_additions`),
+    federalAgi: federalAgi(result),
+    scheduleCaColumnB: num(schedule, `${SCHEDULE}.3.line.c27_subtractions`),
+    scheduleCaColumnC: num(schedule, `${SCHEDULE}.3.line.c27_additions`),
     californiaAgi: num(schedule, `${SCHEDULE}.3.line.c27_ca_amounts`),
     itemizedDeductions: num(schedule, `${SCHEDULE}.4.part3.29_itemized_after_agi_limit`),
     dependentOfAnother: dependentOfAnother(scenario),
     earnedIncome: earnedIncome(result),
     spouseItemizes: factValue(scenario, "filing_status.spouse_itemizes") === true,
-    personalExemptions: sumOf(
-      fields,
-      counts.map((name) => `${FORM}.0.line.${name}_exemption_count`),
-    ),
+    personalExemptions: personalExemptions(scenario),
     dependentExemptions: num(fields, `${FORM}.0.line.10_dependent_exemption_count`),
     otherTax: num(fields, `${FORM}.1.line.41_tax_amount`),
     jointCustody: household.jointCustodyHeadOfHousehold === true,
     dependentParent: household.dependentParent === true,
     seniorHead: household.seniorHeadOfHousehold === true,
     creditsOnScheduleP: files(result, "schedule-p-540nr"),
+    creditsUsedBefore: sumOf(linesOf(result, "schedule-p-540nr"), SECTION_A_CREDITS),
     otherCredits: sumOf(fields, [
       `${FORM}.1.line.50_child_dependent_care_credit`,
       `${FORM}.2.line.58_credit_amount`,
@@ -285,13 +297,13 @@ const count = (rule: string, isReached: boolean) =>
   reached.set(rule, (reached.get(rule) ?? 0) + (isReached ? 1 : 0));
 
 function countRules(facts: NonresidentFacts, lines: Lines): void {
-  const reduction = lawAmount("Clause__17054__1__a__Reduction", facts);
+  const limited = lawAmount("Clause__17054__1__d__ExemptionCredits", facts) < Number(lines.line11);
   count("single", facts.status === "single");
   count("any other filing status", facts.status !== "single");
   count("tax table on line 31", lines.taxTableBox === true);
   count("rate schedule on line 31", lines.rateScheduleBox === true);
   count("itemized deductions on line 18", facts.itemizedDeductions === lines.line18);
-  count("§ 17054.1, federal AGI above the limit", reduction > 0);
+  count("§ 17054.1, exemption credits limited", limited);
   count(
     "§ 17054.5, joint custody or dependent parent",
     facts.jointCustody || facts.dependentParent,
@@ -327,6 +339,23 @@ function unexplained(name: string, found: Violation[]): Violation[] {
   return found.filter((violation) => !known.some((one) => isSame(one, violation)));
 }
 
+/* Each amount from line 7 to line 74, and the lines of Schedule CA (540NR) that the module reads. */
+const CHANGED_LINES = [
+  ...Object.values(AMOUNT_LINES),
+  ...PERSONAL_AMOUNTS,
+  `${FORM}.0.line.10_dependent_exemption_count`,
+  `${FORM}.1.line.41_tax_amount`,
+  `${FORM}.1.line.50_child_dependent_care_credit`,
+  `${FORM}.2.line.61_renters_credit`,
+  `${FORM}.2.line.71_alternative_minimum_tax`,
+  `${FORM}.2.line.73_other_taxes_credit_recapture`,
+  `${SCHEDULE}.3.line.c27_subtractions`,
+  `${SCHEDULE}.3.line.c27_additions`,
+  `${SCHEDULE}.3.line.c27_ca_amounts`,
+  `${SCHEDULE}.4.part3.29_itemized_after_agi_limit`,
+];
+const unnoticed = new Map<string, number>();
+
 function sweepReturn(scenario: Scenario, result: Evaluated): void {
   if (!files(result, FORM)) return;
   const fields = { ...linesOf(result, FORM), ...linesOf(result, SCHEDULE) };
@@ -353,6 +382,13 @@ function sweepReturn(scenario: Scenario, result: Evaluated): void {
     tracker.recordFail(`${scenario.name}: ${violations.map(describeViolation).join("; ")}`);
   else tracker.recordPass();
   if (found.length === 0) passing.set(scenario.name, [facts, lines]);
+  const isNoticed = (changed: Evaluated) => {
+    const changedFields = { ...linesOf(changed, FORM), ...linesOf(changed, SCHEDULE) };
+    const now = check(factsOf(scenario, changed), linesOnReturn(changedFields));
+    return now.length !== found.length || JSON.stringify(now) !== JSON.stringify(found);
+  };
+  for (const fieldId of unnoticedChanges(result, CHANGED_LINES, isNoticed))
+    unnoticed.set(fieldId, (unnoticed.get(fieldId) ?? 0) + 1);
 }
 
 /* === The engine's functions on amounts that no scenario has === */
@@ -368,8 +404,8 @@ const STATUSES: FilingStatus[] = [
 const NO_FACTS: NonresidentFacts = {
   status: "single",
   federalAgi: 0,
-  subtractions: 0,
-  additions: 0,
+  scheduleCaColumnB: 0,
+  scheduleCaColumnC: 0,
   californiaAgi: 0,
   itemizedDeductions: 0,
   dependentOfAnother: false,
@@ -382,6 +418,7 @@ const NO_FACTS: NonresidentFacts = {
   dependentParent: false,
   seniorHead: false,
   creditsOnScheduleP: false,
+  creditsUsedBefore: 0,
   otherCredits: 0,
   minimumTax: 0,
   otherTaxesAndRecapture: 0,
@@ -405,7 +442,7 @@ function compareExemptionLimit(): number {
         dependentAmount: dependentExemptions * 475,
       });
       const facts = { status, federalAgi, personalExemptions, dependentExemptions };
-      const law = lawAmount("Clause__17054__1__ExemptionCredits", facts);
+      const law = lawAmount("Clause__17054__1__d__ExemptionCredits", facts);
       compared += 1;
       if (engine !== law)
         tracker.recordFail(
@@ -423,7 +460,7 @@ function compareDependentDeduction(): number {
     for (let earned = 0; earned <= 12_000; earned += 150) {
       const engine = dependentStandardDeduction(earned, status);
       const facts = { status, dependentOfAnother: true, earnedIncome: earned };
-      const law = lawAmount("Clause__17073__5__StandardDeduction", facts);
+      const law = lawAmount("Clause__540NR__Line18", facts);
       compared += 1;
       if (engine !== law)
         tracker.recordFail(`dependent's deduction, ${status}, ${earned}: ${engine}, law ${law}`);
@@ -452,6 +489,28 @@ function williamsOpinion(): void {
   console.log("Appeal of Williams: deduction $2,613, tax $5,159 and credit $70, module and engine");
 }
 
+/*
+ * Schedule P (540NR), Part III: Section A comes before Section B1. With $1,639 on line 42 and $1,500
+ * used by the child care credit on line 5, $139 is left for the credits on lines 12 to 14.
+ */
+function scheduleOrderExample(): void {
+  const facts = {
+    federalAgi: 55_706,
+    californiaAgi: 55_706,
+    personalExemptions: 0,
+    jointCustody: true,
+  };
+  const onScheduleP = { ...facts, creditsOnScheduleP: true };
+  const line42 = lawAmount("Clause__540NR__Line42", facts);
+  const used = (creditsUsedBefore: number) =>
+    lawAmount("Clause__17055__a__HouseholdCredits", { ...onScheduleP, creditsUsedBefore });
+  const amounts = [used(0), used(line42 - 139), used(line42)];
+  if (JSON.stringify(amounts) === JSON.stringify([Math.min(610, amounts[0]), 139, 0]))
+    tracker.recordPass();
+  else tracker.recordFail(`Schedule P (540NR) order: line 42 ${line42}, line 55 ${amounts}`);
+  console.log(`Schedule P (540NR) order: line 42 ${line42}, line 55 ${amounts.join(", ")}`);
+}
+
 /* A made-up return for each known difference that no scenario reaches, with the engine's amount. */
 interface KnownDifference {
   what: string;
@@ -474,20 +533,21 @@ const engineLossElsewhere = (): number => {
   return proratedHouseholdCredits({ jointCustody: credit }, caShare(40_000, 32_000));
 };
 
+const LOSS_IN_BOTH = { federalAgi: -100_000, californiaAgi: -50_000 };
 const NEGATIVE_TOTAL = { federalAgi: -100_000, californiaAgi: 2_000_000 };
 const SENIOR = { status: "married_filing_separately", spouseItemizes: true, seniorHead: true };
 
 const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     what: "line 55, joint custody credit, California taxable income $40,000 of a total of $32,000",
-    why: "§ 17055(a) does not limit the ratio to 1. FTB Tax News, September/October 2002: only the credit's own limit applies ($610). The engine multiplies by line 54, which the form limits to 1.0000 (CA17055-RATIO-ABOVE-ONE)",
+    why: "§ 17055(a) does not limit the ratio to 1. FTB Tax News, September/October 2002: only the credit's own limit applies ($610). The engine multiplies by line 54, which the form limits to 1.0000 (CA17055-RATIO-ABOVE-ONE, open for a tax professional)",
     engine: engineLossElsewhere,
     law: () => lawAmount("Clause__17055__a__HouseholdCredits", LOSS_ELSEWHERE),
     amounts: [147, 184],
   },
   {
     what: "line 53, senior head of household, separate return, spouse itemizes, AGI $98,000 with no deductions",
-    why: "§ 17054.7 gives 2 percent of taxable income with no maximum. The engine takes the $1,860 of the worksheet (CA17054_7-SENIOR-MAXIMUM)",
+    why: "Stats. 1993, ch. 877, took the maximum out of § 17054.7. The engine takes the $1,860 of the worksheet (CA17054_7-SENIOR-MAXIMUM, open for a tax professional)",
     engine: () => seniorHouseholdCredit(98_000, 98_000),
     law: () => lawAmount("Clause__17054__7__SeniorCredit", { ...SENIOR, federalAgi: 98_000 }),
     amounts: [1860, 1960],
@@ -502,6 +562,13 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
     law: () => lawAmount("Clause__17043__a__BehavioralHealthTax", NEGATIVE_TOTAL),
     amounts: [9943, 10_000],
   },
+  {
+    what: "Schedule CA (540NR) Part IV line 3, California AGI -$50,000 and total AGI -$100,000, in ten-thousandths",
+    why: "The line divides column E by column D, which is .5000. The engine's caShare enters 0 when the total is not above 0. No tax changes: California taxable income is 0",
+    engine: () => Math.round(caShare(-50_000, -100_000) * 10_000),
+    law: () => lawAmount("Clause__17304__DeductionRatio", LOSS_IN_BOTH),
+    amounts: [0, 5000],
+  },
 ];
 
 function reportKnownDifferences(): void {
@@ -510,7 +577,7 @@ function reportKnownDifferences(): void {
   console.log("KNOWN DIFFERENCES that no scenario reaches:");
   for (const { what, why, engine, law, amounts } of KNOWN_DIFFERENCES) {
     const found = [engine(), law()];
-    console.log(`  - ${what}: engine $${found[0]}, law $${found[1]}. ${why}.`);
+    console.log(`  - ${what}: engine ${found[0]}, law ${found[1]}. ${why}.`);
     if (found[0] !== amounts[0] || found[1] !== amounts[1])
       tracker.recordFail(`the known difference changed or went away: ${what} (${found})`);
   }
@@ -525,8 +592,11 @@ function expectClause(what: string, found: Violation[], suffix: string): void {
   );
 }
 
-const suffixOf = (name: string): string =>
-  name.startsWith("partIV") ? `/Part IV L${name.at(-1)}` : `/L${name.slice("line".length)}`;
+const suffixOf = (name: string): string => {
+  if (name === "partIIILine30") return "/Part III L30";
+  if (name.startsWith("partIV")) return `/Part IV L${name.at(-1)}`;
+  return name === "lines7to9" ? "/L7 to 9" : `/L${name.slice("line".length)}`;
+};
 
 /* Each checked line of a passing return, changed by 1,000 and by 1, then wrong facts. */
 function negativeTests(name: string): void {
@@ -536,7 +606,7 @@ function negativeTests(name: string): void {
     return;
   }
   const [facts, lines] = found;
-  for (const key of [...Object.keys(AMOUNT_LINES), ...Object.keys(RATIO_LINES)]) {
+  for (const key of SNAPSHOT_ORDER.filter((name) => !name.endsWith("Box"))) {
     for (const change of [1000, 1]) {
       const wrong = { ...lines, [key]: Number(lines[key]) + change };
       expectClause(`${name} ${key} + ${change}`, check(facts, wrong), suffixOf(key));
@@ -547,7 +617,8 @@ function negativeTests(name: string): void {
   expectClause(`${name} schedule box`, check(facts, boxes), "/L31 Tax Rate Schedule");
   const wrongFacts: Array<[Partial<NonresidentFacts>, string]> = [
     [{ californiaAgi: facts.californiaAgi + 1000 }, "/L35"],
-    [{ federalAgi: facts.federalAgi + 1000 }, "/L19"],
+    [{ federalAgi: facts.federalAgi + 1000 }, "/L13"],
+    [{ scheduleCaColumnB: facts.scheduleCaColumnB + 1000 }, "/L14"],
     [{ status: "head_of_household" }, "/L31"],
     [{ personalExemptions: facts.personalExemptions + 1 }, "/L39"],
     [{ jointCustody: !facts.jointCustody }, "/L55"],
@@ -568,6 +639,12 @@ async function main(): Promise<void> {
   for (const [rule, found] of reached) console.log(`  ${String(found).padStart(4)}  ${rule}`);
   console.log(`Left out (${leftOut.length}):`);
   for (const each of leftOut) console.log(`  - ${each}`);
+  console.log(
+    "Lines where $1,000 more passes, and on how many returns (inputs that nothing repeats):",
+  );
+  for (const [fieldId, found] of unnoticed)
+    console.log(`  ${String(found).padStart(4)}  ${fieldId}`);
+  scheduleOrderExample();
   console.log(`Exemption credits after the AGI limit: ${compareExemptionLimit()} returns compared`);
   console.log(`Standard deduction of a dependent: ${compareDependentDeduction()} returns compared`);
   williamsOpinion();
