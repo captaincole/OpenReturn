@@ -12,8 +12,8 @@
  *     21 and 27, the standard deduction's answers, a partner's stated amounts, and the California amounts of
  *     Schedules K-1.
  *   - Federal lines (column A): Form 1040, Schedules 1, A, B and E, and Forms 8889 and 4797.
- *   - Lines of other California forms, with a module: FTB 3461 and 3526, which sweepCore.ts checks, and
- *     FTB 3885A and 3801, Schedule D (540) and Schedule CA line 29, which no sweep checks yet.
+ *   - Lines of other California forms: FTB 3801, whose limit sweep17561.ts checks, and FTB 3461, 3526 and
+ *     3885A, Schedule D (540) and Schedule CA line 29, which nothing in this folder checks.
  *   - Lines with no module, so nothing checks them: Schedule D-1 and Schedule G-1, FTB 3805Z, 3807 and
  *     3809 (line 9b3), the federal credits that reduce a deduction (Forms 5884, 6765, 8820, 8826 and
  *     8941) and the California ones (FTB 3523, 3547, 3548, 3814, 3820 and 3831).
