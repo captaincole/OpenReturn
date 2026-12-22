@@ -468,7 +468,7 @@ The statute is followed in both. The reasons are in the records of `IRC_408_ProR
 
 ## Sections 1366, 1367 and 704(d): basis in an S corporation and a partnership
 
-Module `IRC_1366_704d_PassThroughBasis.dfy`. Two choices depart from the words of the statute (`1366-ORD-1` and `704D2-REPAID`). In each, a regulation on that subsection decides, and it has published evidence. The other six follow the standard order. `sweep1366.ts` prints each case where the engine gives another result.
+Module `IRC_1366_704d_PassThroughBasis.dfy`. Three choices depart from the words of the statute: `1366-ORD-1` and `704D2-REPAID`, where a regulation decides, and `1366-D1B-NONDEDUCTIBLES`, where the form and published guidance do. The other seven follow the standard order. `sweep1366.ts` prints each case where the engine gives another result.
 
 Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 1.1367-2 and 1.704-1(d), T.D. 8852, Rev. Rul. 2008-16, Form 7203 with its instructions, the instructions for both Schedules K-1, and the web for commentary.
 
@@ -481,17 +481,31 @@ Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 
 
 ### `1366-D1B-NONDEDUCTIBLES`: debt basis and nondeductible expenses (OPEN)
 
-**OPEN: for a tax professional.** The module follows the statute and the regulation. The form and the engine do not.
+**OPEN: for a tax professional.** The words of the statute and of the regulation go one way. The form and every published source found go the other way.
 
-- **Followed:** § 1366(d)(1)(B), debt basis "determined without regard to any adjustment under paragraph (2) of section 1367(b) for the taxable year". [26 CFR § 1.1366-2(a)(4)(ii)](https://www.law.cornell.edu/cfr/text/26/1.1366-2) says the same of § 1367(b)(2)(A), which is the reduction for losses and for nondeductible expenses above stock basis. For stock the regulation adds (D) and (E); for debt, in the next sentence, it does not.
-- **Not followed:** Form 7203. Line 28 takes those expenses off line 27, and the losses are limited to line 29.
-- **Against it:** the California Franchise Tax Board's [S Corporation Manual, chapter 9](https://www.ftb.ca.gov/tax-pros/procedures/s-corp-handbook/s-corp-chapter-9.pdf), Problem 8b, uses the order of the form. It cites § 1.1367-1(f) and § 1.1367-2(b), and neither gives an order for debt. T.D. 8852 does not discuss the point. No ruling and no commentary on the difference was found.
-- **Dollars:** stock basis $0, a note of $10,000 with its full basis, a loss of $10,000 and nondeductible expenses of $8,000. Followed: $10,000 of loss. By the form: $2,000. In both, the note has no basis left.
+- **Followed:** Form 7203. Line 28 takes nondeductible expenses above stock basis off the loans, and the losses are limited to line 29.
+- **Not followed:** § 1366(d)(1)(B), debt basis "determined without regard to any adjustment under paragraph (2) of section 1367(b) for the taxable year". [26 CFR § 1.1366-2(a)(4)(ii)](https://www.law.cornell.edu/cfr/text/26/1.1366-2) says the same of § 1367(b)(2)(A), which holds the reduction for those expenses.
+- **Why it departs from the standard order:** three sources outside the form publish its order.
+  - The IRS, [S corporation stock and debt basis](https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-stock-and-debt-basis): "Non-deductible expenses reduce a shareholder's stock and/or debt basis before loss and deduction items."
+  - The University of Illinois Tax School, [2016 workbook, chapter 2](https://resources.taxschool.illinois.edu/taxbookarchive/2016/A2_S_Corporation_Shareholder_Issues.pdf), Example 10: the loan basis takes "nondeductible expenses in excess of stock basis" at tier 3 ($0 in the example) and the losses at tier 4.
+  - The California Franchise Tax Board, [S Corporation Manual, chapter 9](https://www.ftb.ca.gov/tax-pros/procedures/s-corp-handbook/s-corp-chapter-9.pdf), Problem 8b: expenses of $50,000 use $10,000 of stock basis and $10,000 of debt basis, and none of the losses is allowed.
+- **Still open:** none of the three discusses the words of § 1366(d)(1)(B), and T.D. 8852 does not either.
+- **Dollars:** stock basis $0, a note of $10,000 with its full basis, a loss of $10,000 and nondeductible expenses of $8,000. Followed: $2,000 of the loss. Not followed: $10,000. In both, the note has no basis left.
+- **Correction:** an earlier version of this entry followed the statute and said that no commentary was found. The first two sources were missed.
+
+### `50C-CREDIT-BEFORE-LOSSES`: a credit that reduces stock basis (OPEN)
+
+**OPEN: for a tax professional.** The module follows the regulation. The form and the engine take the credit first.
+
+- **Followed:** [26 CFR § 1.1366-2(a)(4)(i)](https://www.law.cornell.edu/cfr/text/26/1.1366-2): the limit takes "into account only increases in basis under section 1367(a)(1) ... and decreases in basis under section 1367(a)(2) (A), (D) and (E)". The reduction for a credit is under § 50(c)(5), so it does not lower the limit, with or without an election.
+- **Not followed:** Form 7203, which puts the credit on line 8c, ahead of the losses. Under an election the instructions move it to line 13, after the losses, and then the two agree.
+- **Against it:** read as strictly, the same "only" would leave out what the shareholder contributed in the year, and line 2 of the form counts that. No source on the point was found.
+- **Dollars:** stock basis $10,000, a credit reduction of $4,000, a loss of $10,000 and no election. Followed: $10,000. Not followed: $6,000.
 
 ### `1366-D1B-RESTORATION`: basis that this year's income puts back
 
 - **Followed:** the statute, which leaves out "any adjustment" of § 1367(b)(2). **Not followed:** the regulation, which leaves out only the reduction in (2)(A).
-- **Dollars:** none on almost every return. A net increase means that stock basis covers all the losses (`Theorem_NetIncreaseCoversTheLosses`). The readings differ only when § 50(c) or a sale of shares takes that stock basis: no stock basis, $1,000 of income, a credit reduction of $2,000, a loss of $300, and a note of $1,000 with no basis. Followed: $0 of the loss. Not followed: $300.
+- **Dollars:** none when no shares were sold. A net increase then means that stock basis covers all the losses (`Theorem_NetIncreaseCoversTheLosses`). The readings can differ when shares sold took that basis. Example: no stock basis, a $10,000 note with no basis, 90 of 100 shares sold on September 27, income of $10,000, a loss of $2,000, and $6,000 paid later on the shares that are left. The note is restored by $2,000. Followed: $0 of the loss. Not followed: $2,000.
 
 ### `1366-G-LINE28-1`: the election and the loans
 
@@ -501,14 +515,15 @@ Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 
 
 ### `1367-B2-OTHER-SECTIONS`: credits and other amounts on Part I
 
-- **Followed:** § 1367(b)(2) and [26 CFR § 1.1367-2(b)(1) and (c)(1)](https://www.law.cornell.edu/cfr/text/26/1.1367-2). Only the items of § 1367(a) reduce or restore debt basis.
-- **Not followed:** the instructions for lines 23 and 28, which use whole lines of Part I. Lines 3i, 3l, 3m, 8c and 13 also hold amounts of §§ 50(c) and 961, and the basis of shares sold. § 50(c)(5) adjusts "stock in an S corporation" and does not name a loan. The engine follows the instructions.
+- **Followed:** § 1367(b)(2) and [26 CFR § 1.1367-2(b)(1) and (c)(1)](https://www.law.cornell.edu/cfr/text/26/1.1367-2). Only the items of § 1367(a) reduce or restore debt basis, and only the items of (a)(2)(D) and (E) carry over under the election.
+- **Not followed:** the formulas for lines 23 and 28 in the instructions, which use whole lines of Part I. Lines 3i, 3l, 3m, 8c and 13 also hold amounts of §§ 50(c) and 961, and the basis of shares sold. § 50(c)(5) adjusts "stock in an S corporation" and does not name a loan. The engine follows the formulas.
 - **Dollars:** income of $10,000, a credit that reduces stock basis by $4,000, and a $20,000 note with a basis of $12,000, of which $5,000 is repaid. Followed: the note is restored in full, and there is no gain. Not followed: $6,000 is restored, and the gain is $500.
 
 ### `1367-D1-SOLD-SHARES`: shares sold in the year
 
 - **Followed:** [26 CFR § 1.1367-1(d)(1)](https://www.law.cornell.edu/cfr/text/26/1.1367-1): the adjustments to the shares sold "are effective immediately prior to the disposition". The engine decided the same (`7203-2`).
 - **Not followed:** Form 7203, which takes the basis of those shares off on line 13, after the losses on line 11.
+- **A loan in the same year:** debt basis "must be restored before any net increase is applied to restore the basis of a shareholder's stock" ([26 CFR § 1.1367-2(c)(1)](https://www.law.cornell.edu/cfr/text/26/1.1367-2), and Example 5). So the shares sold bear their part of line 12. No text says how the shares divide it; the module uses the part that § 1377(a) gives them of each item. Half of $10,000 of stock basis is sold on July 1, income is $10,000, and a $20,000 note has a basis of $5,000. The shares sold and the shares kept each stay at $5,000, and the note goes to $15,000. The engine gives $8,327, $10,000 and $6,673.
 
 ### `704D3-GIFTS-AND-TAXES`: gifts and foreign taxes of a partnership
 
@@ -517,10 +532,16 @@ Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 
 
 ### `704D2-REPAID`: when a partner's carried loss is allowed
 
-- **Followed:** the regulation, [26 CFR § 1.704-1(d)(1)](https://www.law.cornell.edu/cfr/text/26/1.704-1): "to the extent that the partner's adjusted basis for his partnership interest at the end of any such year exceeds zero". Example 1 allows a loss from a share of income, and Example 2 from a share of new debt.
+- **Followed:** the regulation, [26 CFR § 1.704-1(d)(1)](https://www.law.cornell.edu/cfr/text/26/1.704-1): "to the extent that the partner's adjusted basis for his partnership interest at the end of any such year exceeds zero".
 - **Not followed:** the words of § 704(d)(2), "at the end of the partnership year in which such excess is repaid to the partnership".
-- **Why it departs from the standard order:** the regulation is on this subsection and works both cases. Commentary applies it: [The Tax Adviser, March 2012](https://www.thetaxadviser.com/issues/2012/mar/clinic-story-04-mar-2012/).
+- **Why it departs from the standard order:** the regulation is on this subsection, and paragraph (d)(4) of it works both cases. Example 1 allows a carried loss from a share of income, and Example 2 from a share of new debt.
 - **Dollars:** Example 1, a carried loss of $4,000 and $3,000 of new basis from income. Followed: $3,000. Not followed: $0.
+
+### `704D1-DEPLETION-AND-CREDITS`: what comes off a partner's basis before the losses
+
+- **Followed:** § 704(d)(1), "the adjusted basis of such partner's interest in the partnership at the end of the partnership year". § 705(a)(3) lowers that basis by oil and gas depletion, and § 50(c)(5)(A) by a credit. The partner's worksheet takes depletion before the losses too (line 13). It has no line for the credit.
+- **Not followed:** 26 CFR § 1.704-1(d)(2), which names only § 705(a)(2) before the losses.
+- **Dollars:** basis $10,000, depletion of $4,000 and a loss of $10,000. Followed: $6,000 of the loss. Not followed: $10,000.
 
 ---
 

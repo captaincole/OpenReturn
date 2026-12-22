@@ -3,23 +3,27 @@
  * corporation or a partnership.
  *
  * What is checked:
- *   - S corporation: every amount line of each Form 7203, each loan column, line 25, each line of Part
- *     III, lines 3a to 3m against the boxes of the K-1, the two results that the form has no line for
- *     (the gain on a distribution and the nondeductible expenses carried), and what leaves the basis
- *     limit for the other limits (basisLimit in passThrough/limits.ts).
+ *   - S corporation: every amount line of each Form 7203, lines 3a to 3m and line 25 included, each loan
+ *     column (also one that no loan explains), each line of Part III, the gain on a distribution and the
+ *     nondeductible expenses carried, which the form has no line for, and the first of two forms when
+ *     part of the stock is sold.
  *   - S corporation with no Form 7203: the K-1 has nothing that the basis limits.
- *   - Partnership: the Partner's Basis Worksheet. No form prints it, so the lines come from the engine's
- *     own computation, figurePartnerBasis in passThrough/partnerBasis.ts.
+ *   - Partnership: the Partner's Basis Worksheet, lines 1 to 18. No form prints it, so the lines come
+ *     from the engine's own computation, figurePartnerBasis in passThrough/partnerBasis.ts.
+ *   - Both: what the basis stage (basisLimit in passThrough/limits.ts) sends to the other limits and
+ *     carries to next year, item by item: short-term apart from long-term, this year apart from earlier.
  *
- * Where each fact comes from: the K-1 boxes (`k1.s_corporation.*`, `k1.partnership.*`), the owner's
- * answers (`k1.holding.*`) and the Form 7203 answers (`stock_basis.*`). This script has its own table
- * of boxes. Two amounts are lines of the engine, and NO module checks them:
- *   - line 8c of the partner's worksheet, the basis of property received (§ 732, Form 7217);
- *   - line 15 of the first of two Forms 7203 when part of the stock is sold (the share-days of
- *     § 1377(a)). No scenario has a sale.
+ * Every fact comes from the scenario's facts: the K-1 boxes (`k1.s_corporation.*`, `k1.partnership.*`),
+ * the owner's answers (`k1.holding.*`), the Form 7203 answers (`stock_basis.*`) and the property that a
+ * partnership distributed (`k1.property_distribution.*`). This script has its own table of boxes.
  *
- * What the engine cannot say: the K-1 states the corporation's basis in property that it gave to
- * charity, and the engine has no fact for it. A scenario with such a gift is left out. None has one.
+ * NOT checked: the header of Form 7203 (name, items A to E, the boxes for the kind of loan); more than
+ * three loans; the character and the return line of a gain, which the engine reports as a gap; worksheet
+ * lines 3c, 8d and 9c, which the engine does not figure as lines; and lines 3d, 4n, 5, 8b, 9b, 13, 15n,
+ * 15q, 15r and 17, for which the engine has no amount.
+ *
+ * What the engine cannot say: the entity's basis in property that it gave to charity, and a partner's
+ * depletion and credit reduction. A scenario with one of these is left out. None has one.
  *
  * Known differences between the engine and the law are listed in KNOWN_DIFFERENCES. Each run prints
  * them with both amounts. They do not count as passed. An amount that changes, a difference that goes
@@ -126,6 +130,7 @@ interface Holding extends Record<string, unknown> {
   carriedLosses?: { basis?: Amounts };
   disposedOfEntirely?: boolean;
   disposedToSpouse?: boolean;
+  partialDisposal?: { date: string; basisAtStart: number; distributions: number };
 }
 
 interface Answers {
@@ -204,83 +209,144 @@ const DEDUCTION_LINES = new Set([
 ]);
 const GIFT_AND_TAX_LINES = new Set(["15d", "15j"]);
 
-/* The holding's losses of earlier years, by line of Form 7203 and of the worksheet. */
-const CARRIED: Record<string, [form7203: string, worksheet: string]> = {
-  ordinaryBusinessLoss: ["35", "15a"],
-  netRentalRealEstateLoss: ["36", "15b"],
-  otherNetRentalLoss: ["37", "15c"],
-  netShortTermCapitalLoss: ["38", "15e"],
-  netLongTermCapitalLoss: ["38", "15f"],
-  netSection1231Loss: ["39", "15g"],
-  otherLoss: ["40", "15h"],
-  section179Deduction: ["41", "15i"],
-  cashCharitableContributions: ["42", "15j"],
-  otherCharitableContributions: ["42", "15j"],
-  investmentInterestExpense: ["43", "15k"],
-  section59eExpenditures: ["44", "15m"],
-  otherDeductions: ["45", "15p"],
-  foreignTaxes: ["46", "15d"],
+/*
+ * The holding's losses of earlier years: the line of Form 7203 and of the worksheet, each with the K-1 box
+ * that such a loss comes from.
+ */
+type CarriedFrom = [line: string, box: string];
+const CARRIED: Record<string, [form7203: CarriedFrom, worksheet: CarriedFrom]> = {
+  ordinaryBusinessLoss: [
+    ["35", "1"],
+    ["15a", "1"],
+  ],
+  netRentalRealEstateLoss: [
+    ["36", "2"],
+    ["15b", "2"],
+  ],
+  otherNetRentalLoss: [
+    ["37", "3"],
+    ["15c", "3"],
+  ],
+  netShortTermCapitalLoss: [
+    ["38", "7"],
+    ["15e", "8"],
+  ],
+  netLongTermCapitalLoss: [
+    ["38", "8a"],
+    ["15f", "9a"],
+  ],
+  netSection1231Loss: [
+    ["39", "9"],
+    ["15g", "10"],
+  ],
+  otherLoss: [
+    ["40", "10ZZ"],
+    ["15h", "11ZZ"],
+  ],
+  section179Deduction: [
+    ["41", "11"],
+    ["15i", "12"],
+  ],
+  cashCharitableContributions: [
+    ["42", "12A"],
+    ["15j", "13A"],
+  ],
+  otherCharitableContributions: [
+    ["42", "12"],
+    ["15j", "13"],
+  ],
+  investmentInterestExpense: [
+    ["43", "12H"],
+    ["15k", "13H"],
+  ],
+  section59eExpenditures: [
+    ["44", "12J"],
+    ["15m", "13J"],
+  ],
+  otherDeductions: [
+    ["45", "12ZZ"],
+    ["15p", "13ZZ"],
+  ],
+  foreignTaxes: [
+    ["46", "16F"],
+    ["15d", "21"],
+  ],
 };
 
-/* The amounts of one K-1: income and losses by line, and the named amounts. */
+/* One loss or deduction: an amount of this year, or one carried from an earlier year ("*" after its box). */
+interface LossFact {
+  line: string;
+  key: string;
+  thisYear: number;
+  carriedIn: number;
+  appreciation: number;
+}
+
+/* The amounts of one K-1: income by line, each loss, and the named amounts. */
 interface Read {
   income: Amounts;
-  losses: Map<string, { thisYear: number; carriedIn: number }>;
+  losses: LossFact[];
   named: Amounts;
 }
 
 const add = (to: Amounts, key: string, amount: number): void => {
   to[key] = (to[key] ?? 0) + amount;
 };
-
-function readK1(k1: K1, table: Record<string, Use>): Read {
-  const income: Amounts = {};
-  const losses = new Map<string, { thisYear: number; carriedIn: number }>();
-  const named: Amounts = {};
-  for (const { box, code, amount = 0 } of k1.boxes) {
-    const use = table[`${box}${code ?? ""}`] ?? table[box];
-    if (use === undefined || amount === 0) continue;
-    if (use.amount !== undefined) add(named, use.amount, amount);
-    const isLoss = use.loss !== undefined && (DEDUCTION_LINES.has(use.loss) || amount < 0);
-    if (use.income !== undefined && amount > 0) add(income, use.income, amount);
-    if (isLoss) {
-      const row = losses.get(use.loss as string) ?? { thisYear: 0, carriedIn: 0 };
-      losses.set(use.loss as string, { ...row, thisYear: row.thisYear + Math.abs(amount) });
-    }
-  }
-  return { income, losses, named };
-}
-
-function addCarried(read: Read, holding: Holding, column: 0 | 1): void {
-  for (const [name, amount] of Object.entries(holding.carriedLosses?.basis ?? {})) {
-    if (amount === 0) continue;
-    const line = CARRIED[name][column];
-    const row = read.losses.get(line) ?? { thisYear: 0, carriedIn: 0 };
-    read.losses.set(line, { ...row, carriedIn: row.carriedIn + amount });
-  }
-}
-
 const total = (amounts: Iterable<number>): number =>
   [...amounts].reduce((sum, amount) => sum + amount, 0);
 
-interface LossFact {
-  line: string;
-  thisYear: number;
-  carriedIn: number;
-  appreciation: number;
+/*
+ * Amounts that the law needs and no fact of the engine holds. A made case states them for the module only:
+ * the part of a gift of property above the entity's basis, by box, and a partner's depletion and credit.
+ */
+interface Unstated {
+  appreciation?: Amounts;
+  oilGasDepletion?: number;
+  creditReduction?: number;
 }
 
-/* The losses in the order of the form. `appreciation` is stated by a made case only. */
-const lossFacts = (read: Read, appreciation: Amounts): LossFact[] =>
-  [...read.losses]
-    .map(([line, row]) => ({ line, ...row, appreciation: appreciation[line] ?? 0 }))
-    .sort((first, second) => first.line.localeCompare(second.line));
+function readK1(k1: K1, holding: Holding, column: 0 | 1, unstated: Unstated): Read {
+  const table = column === 0 ? S_BOXES : PARTNER_BOXES;
+  const income: Amounts = {};
+  const byKey = new Map<string, LossFact>();
+  const named: Amounts = {};
+  const lose = (line: string, key: string, thisYear: number, carriedIn: number): void => {
+    const row = byKey.get(key) ?? { line, key, thisYear: 0, carriedIn: 0, appreciation: 0 };
+    const appreciation = carriedIn > 0 ? 0 : (unstated.appreciation?.[key] ?? 0);
+    const amounts = {
+      thisYear: row.thisYear + thisYear,
+      carriedIn: row.carriedIn + carriedIn,
+      appreciation,
+    };
+    byKey.set(key, { ...row, ...amounts });
+  };
+  for (const { box, code = "", amount = 0 } of k1.boxes) {
+    const use = table[`${box}${code}`] ?? table[box];
+    if (use === undefined || amount === 0) continue;
+    if (use.amount !== undefined) add(named, use.amount, amount);
+    if (use.income !== undefined && amount > 0) add(income, use.income, amount);
+    if (use.loss !== undefined && (DEDUCTION_LINES.has(use.loss) || amount < 0))
+      lose(use.loss, `${box}${code}`, Math.abs(amount), 0);
+  }
+  for (const [name, places] of Object.entries(CARRIED)) {
+    const amount = holding.carriedLosses?.basis?.[name] ?? 0;
+    const [line, box] = places[column];
+    if (amount !== 0) lose(line, `${box}*`, 0, amount);
+  }
+  /* The order of the form; items of one line keep the order of the K-1, those of earlier years last. */
+  const losses = [...byKey.values()].sort((first, second) =>
+    first.line.localeCompare(second.line, "en"),
+  );
+  return { income, losses, named };
+}
+
+const dafnyString = (text: string): unknown => dafny._dafny.Seq.UnicodeFromString(text);
 
 const lossesToDafny = (losses: LossFact[]): unknown =>
   seqOf(
     losses.map(({ line, thisYear, carriedIn, appreciation }) =>
       basis.LossLine.create_LossLine(
-        dafny._dafny.Seq.UnicodeFromString(line),
+        dafnyString(line),
         big(thisYear),
         big(carriedIn),
         big(appreciation),
@@ -289,20 +355,53 @@ const lossesToDafny = (losses: LossFact[]): unknown =>
     ),
   );
 
+interface Increase {
+  line: string;
+  item: number;
+  other: number;
+}
+
+const increasesToDafny = (increases: Increase[]): unknown =>
+  seqOf(
+    increases.map(({ line, item, other }) =>
+      basis.IncreaseLine.create_IncreaseLine(dafnyString(line), big(item), big(other)),
+    ),
+  );
+
 /* === An S corporation === */
 
 type StockAtYearEnd = "Held" | "GivenToSpouse" | "Gone";
 
+interface Sale {
+  basisAtStart: number;
+  distributions: number;
+  sharesAtStart: number;
+  sharesAtEnd: number;
+  dayOfSale: number;
+}
+
 interface SFacts {
   amounts: Amounts;
+  increases: Increase[];
   election: boolean;
   carriedNondeductible: number;
   loans: Loan[];
   losses: LossFact[];
-  sold: number;
+  sale?: Sale;
   stock: StockAtYearEnd;
-  /* Lines 3a to 3m, which the form prints one by one. */
-  line3: Amounts;
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+const DAYS_IN_2025 = 365;
+
+/* A sale of part of the stock, for the form of the shares sold. */
+function saleOf(k1: K1, { partialDisposal }: Holding): Sale | undefined {
+  const { sharesAtStart = 0, sharesAtEnd = 0 } = k1;
+  if (partialDisposal === undefined || sharesAtEnd === 0 || sharesAtEnd >= sharesAtStart)
+    return undefined;
+  const { date, basisAtStart, distributions } = partialDisposal;
+  const dayOfSale = (Date.parse(date) - Date.UTC(TAX_YEAR, 0, 1)) / DAY + 1;
+  return { basisAtStart, distributions, sharesAtStart, sharesAtEnd, dayOfSale };
 }
 
 /* The loans of the answers, else the holding's one total. One loan takes the K-1's repayment. */
@@ -331,50 +430,39 @@ function stockAtYearEnd(k1: K1, holding: Holding): StockAtYearEnd {
   return holding.disposedToSpouse === true ? "GivenToSpouse" : "Gone";
 }
 
-function sFactsOf(
-  k1: K1,
-  holding: Holding,
-  answers: Answers,
-  sold: number,
-  appreciation: Amounts,
-): SFacts {
-  const read = readK1(k1, S_BOXES);
-  addCarried(read, holding, 0);
+const LINES_3 = ["3a", "3b", "3c", "3d", "3e", "3f", "3g", "3h", "3i", "3j", "3k", "3l", "3m"];
+
+function sFactsOf(k1: K1, holding: Holding, answers: Answers, unstated: Unstated): SFacts {
+  const read = readK1(k1, holding, 0, unstated);
   const stated = answers.adjustments ?? {};
-  const inclusions = stated.cfcInclusions ?? 0;
+  const items: Amounts = { ...read.income, "3j": stated.excessDepletion ?? 0 };
+  const others: Amounts = {
+    "3i": stated.cfcInclusions ?? 0,
+    "3l": stated.creditRecapture ?? 0,
+    "3m": stated.otherIncreases ?? 0,
+  };
   const election = answers.section1367Election === true;
   return {
     amounts: {
       stockBasisAtStart: holding.stockBasisAtStart ?? 0,
       contributed: holding.capitalContributions ?? 0,
-      income: total(Object.values(read.income)),
-      excessDepletion: stated.excessDepletion ?? 0,
-      increasesOfOtherSections:
-        inclusions + (stated.creditRecapture ?? 0) + (stated.otherIncreases ?? 0),
       distributions: read.named.distributions ?? 0,
       nondeductible: read.named.nondeductible ?? 0,
       oilGasDepletion: stated.oilAndGasDepletion ?? 0,
       creditReduction: stated.businessCreditReduction ?? 0,
       otherDecreases: stated.otherDecreases ?? 0,
     },
+    increases: LINES_3.map((line) => ({ line, item: items[line] ?? 0, other: others[line] ?? 0 })),
     election,
     carriedNondeductible: election ? (answers.carriedNondeductibleExpenses ?? 0) : 0,
     loans: loansOf(holding, answers, read.named.repaid ?? 0),
-    losses: lossFacts(read, appreciation),
-    sold,
+    losses: read.losses,
+    sale: saleOf(k1, holding),
     stock: stockAtYearEnd(k1, holding),
-    line3: {
-      ...read.income,
-      "3i": (read.income["3i"] ?? 0) + inclusions,
-      "3j": stated.excessDepletion ?? 0,
-      "3l": stated.creditRecapture ?? 0,
-      "3m": stated.otherIncreases ?? 0,
-    },
   };
 }
 
 const S_AMOUNTS = [
-  ...["stockBasisAtStart", "contributed", "income", "excessDepletion", "increasesOfOtherSections"],
   ...["distributions", "nondeductible", "oilGasDepletion", "creditReduction", "otherDecreases"],
 ];
 
@@ -389,14 +477,28 @@ const loanToDafny = (loan: Loan): unknown =>
     big(loan.debtBasisAtStart),
   );
 
+const saleToDafny = (sale: Sale | undefined): unknown =>
+  sale === undefined
+    ? basis.Sale.create_NoSale()
+    : basis.Sale.create_Sale(
+        big(sale.basisAtStart),
+        big(sale.distributions),
+        big(sale.sharesAtStart),
+        big(sale.sharesAtEnd),
+        big(sale.dayOfSale),
+        big(DAYS_IN_2025),
+      );
+
 const sToDafny = (facts: SFacts): unknown =>
   basis.Facts.create_Facts(
+    ...numbersOf(["stockBasisAtStart", "contributed"], facts.amounts),
+    increasesToDafny(facts.increases),
     ...numbersOf(S_AMOUNTS, facts.amounts),
     facts.election,
     big(facts.carriedNondeductible),
     seqOf(facts.loans.map(loanToDafny)),
     lossesToDafny(facts.losses),
-    big(facts.sold),
+    saleToDafny(facts.sale),
     basis.StockAtYearEnd[`create_${facts.stock}`](),
   );
 
@@ -491,7 +593,6 @@ interface Form {
   line47: Amounts;
   gain: number;
   carriedOut: number;
-  /* Lines 3a to 3m, compared with the K-1 by this script. */
   line3: Amounts;
   blank: string[];
 }
@@ -506,7 +607,12 @@ function readForm(fields: Fields, facts: SFacts, results: Pick<Form, "gain" | "c
   const read = (list: ReadonlyArray<[string, string]>, end = ""): Amounts =>
     Object.fromEntries(list.map(([line, stem]) => [line, num(fields, id(`${stem}${end}`))]));
   const partI = read(PART_I);
-  const columns = LOAN_COLUMNS.slice(0, facts.loans.length);
+  /* Every stated loan, and any other column that holds an amount. */
+  const columns = LOAN_COLUMNS.filter(
+    (column, index) =>
+      index < facts.loans.length ||
+      Object.values(read(PART_II, `_col_${column}`)).some((amount) => amount !== 0),
+  );
   const rows = Object.entries(PART_III)
     .map(([line, stem]) => ({ line, amounts: rowOf(fields, stem) }))
     .filter(
@@ -559,18 +665,25 @@ function ratioToDafny(printed: string): unknown {
   return basis.Ratio.create_Ratio(big(Number(whole + decimals)), big(10 ** decimals.length));
 }
 
+const line3ToDafny = ({ line3 }: Form): unknown => seqOf(numbersOf(LINES_3, line3));
+const partIToDafny = ({ partI }: Form): unknown =>
+  basis.PartI.create_PartI(
+    ...numbersOf(
+      PART_I.map(([line]) => line),
+      partI,
+    ),
+  );
+const rowsToDafny = ({ rows }: Form): unknown =>
+  seqOf(rows.map(({ amounts }) => rowToDafny(amounts)));
+
 const formToDafny = (form: Form): unknown =>
   basis.ReturnSnapshot.create_ReturnSnapshot(
-    basis.PartI.create_PartI(
-      ...numbersOf(
-        PART_I.map(([line]) => line),
-        form.partI,
-      ),
-    ),
+    line3ToDafny(form),
+    partIToDafny(form),
     seqOf(form.loans.map(columnToDafny)),
     columnToDafny(form.allLoans),
     seqOf(form.ratios.map(ratioToDafny)),
-    seqOf(form.rows.map(({ amounts }) => rowToDafny(amounts))),
+    rowsToDafny(form),
     rowToDafny(form.line47),
     big(form.gain),
     big(form.carriedOut),
@@ -599,82 +712,129 @@ const violationsOf = (found: { length: number; [index: number]: any }): Violatio
 
 /* === A partnership === */
 
+interface Property {
+  partnershipBasis: number;
+  money: number;
+  inLiquidation: boolean;
+}
+
 interface PartnerFacts {
   amounts: Amounts;
+  increases: Increase[];
+  property?: Property;
   losses: LossFact[];
 }
 
-const PARTNER_AMOUNTS = [
-  ...["basisAtStart", "contributed", "liabilitiesAtStart", "liabilitiesAtEnd", "income"],
-  ...["excessDepletion", "money", "propertyBasis", "nondeductible", "oilGasDepletion"],
-];
+const LINES_4 = ["4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4k", "4l"];
 
 function partnerFactsOf(
   k1: K1,
   holding: Holding,
-  propertyBasis: number,
-  appreciation: Amounts,
+  property: Property | undefined,
+  unstated: Unstated,
 ): PartnerFacts {
-  const read = readK1(k1, PARTNER_BOXES);
-  addCarried(read, holding, 1);
+  const read = readK1(k1, holding, 1, unstated);
   return {
     amounts: {
       basisAtStart: holding.partnershipBasisAtStart ?? 0,
       contributed: holding.capitalContributions ?? 0,
       liabilitiesAtStart: total(Object.values(k1.liabilitiesAtStart ?? {})),
       liabilitiesAtEnd: total(Object.values(k1.liabilitiesAtEnd ?? {})),
-      income: total(Object.values(read.income)),
       money: read.named.money ?? 0,
-      propertyBasis,
       nondeductible: read.named.nondeductible ?? 0,
+      oilGasDepletion: unstated.oilGasDepletion ?? 0,
+      creditReduction: unstated.creditReduction ?? 0,
     },
-    losses: lossFacts(read, appreciation),
+    increases: LINES_4.map((line) => ({ line, item: read.income[line] ?? 0, other: 0 })),
+    property,
+    losses: read.losses,
   };
 }
 
-const partnerToDafny = ({ amounts, losses }: PartnerFacts): unknown =>
+interface PropertyFact {
+  k1Key: string;
+  completeLiquidation: boolean;
+  money?: number;
+  moneyBefore?: number;
+  properties: Array<{ partnershipBasis: number }>;
+}
+
+/* The property that one partnership distributed in the year, all dates together. */
+function propertyOf(scenario: Scenario, key: string): Property | undefined {
+  const facts = scenario.facts
+    .filter((fact) => fact.key.startsWith("k1.property_distribution."))
+    .map(({ value }) => value as PropertyFact)
+    .filter(({ k1Key }) => k1Key === key);
+  if (facts.length === 0) return undefined;
+  return {
+    partnershipBasis: total(
+      facts.flatMap(({ properties }) => properties.map((each) => each.partnershipBasis)),
+    ),
+    money: total(facts.map(({ money = 0, moneyBefore = 0 }) => money + moneyBefore)),
+    inLiquidation: facts.some(({ completeLiquidation }) => completeLiquidation),
+  };
+}
+
+const partnerToDafny = ({ amounts, increases, property, losses }: PartnerFacts): unknown =>
   basis.PartnerFacts.create_PartnerFacts(
-    ...numbersOf(PARTNER_AMOUNTS, amounts),
+    ...numbersOf(
+      ["basisAtStart", "contributed", "liabilitiesAtStart", "liabilitiesAtEnd"],
+      amounts,
+    ),
+    increasesToDafny(increases),
+    big(0),
+    big(amounts.money),
+    property === undefined
+      ? basis.Property.create_NoProperty()
+      : basis.Property.create_Property(
+          big(property.partnershipBasis),
+          big(property.money),
+          property.inLiquidation,
+        ),
+    ...numbersOf(["nondeductible", "oilGasDepletion", "creditReduction"], amounts),
     lossesToDafny(losses),
   );
 
-const WORKSHEET = ["line7", "line10", "line11a", "line11b", "line12", "line14", "line16", "line18"];
+/* The lines of the worksheet, in the order of the Dafny datatype: before and after 4a to 4l, and after 15. */
+const WORKSHEET_TOP = ["line1", "line2", "line3a", "line3b", "line3e"];
+const WORKSHEET_MIDDLE = [
+  ...["line4o", "line7", "line8a", "line8c", "line9a", "line10", "line11a", "line11b", "line12"],
+  "line14",
+];
+const WORKSHEET_END = ["line16", "line18"];
+const WORKSHEET = [...WORKSHEET_TOP, ...WORKSHEET_MIDDLE, ...WORKSHEET_END];
 const WORKSHEET_ROW = ["currentYear", "carriedIn", "allowed", "carriedOut"];
 
 interface Worksheet {
   lines: Amounts;
+  increases: Amounts;
   rows: Array<{ line: string; amounts: Amounts }>;
 }
 
-/* The engine's rows are one for each item; the worksheet has one for each line. */
+/* One row for each item, as the engine figures them. */
 function worksheetOf({ lines, rows }: PartnerFigures): Worksheet {
-  const byLine = new Map<string, Amounts>();
-  for (const { line, current, carriedIn, allowed, carriedOut } of rows) {
-    const row = byLine.get(line) ?? {};
-    add(row, "currentYear", current);
-    add(row, "carriedIn", carriedIn);
-    add(row, "allowed", allowed);
-    add(row, "carriedOut", carriedOut);
-    byLine.set(line, row);
-  }
   const figured = lines as unknown as Amounts;
   return {
     lines: Object.fromEntries(WORKSHEET.map((name) => [name, figured[name]])),
-    rows: [...byLine]
-      .map(([line, amounts]) => ({ line, amounts }))
-      .sort((first, second) => first.line.localeCompare(second.line)),
+    increases: { ...lines.increases },
+    rows: rows.map(({ line, current, carriedIn, allowed, carriedOut }) => ({
+      line,
+      amounts: { currentYear: current, carriedIn, allowed, carriedOut },
+    })),
   };
 }
 
-const worksheetToDafny = ({ lines, rows }: Worksheet): unknown =>
+const worksheetToDafny = ({ lines, increases, rows }: Worksheet): unknown =>
   basis.PartnerSnapshot.create_PartnerSnapshot(
-    ...numbersOf(WORKSHEET.slice(0, 6), lines),
+    ...numbersOf(WORKSHEET_TOP, lines),
+    seqOf(numbersOf(LINES_4, increases)),
+    ...numbersOf(WORKSHEET_MIDDLE, lines),
     seqOf(
       rows.map(({ amounts }) =>
         basis.PartnerRow.create_PartnerRow(...numbersOf(WORKSHEET_ROW, amounts)),
       ),
     ),
-    ...numbersOf(WORKSHEET.slice(6), lines),
+    ...numbersOf(WORKSHEET_END, lines),
   );
 
 /* === Checks === */
@@ -682,39 +842,49 @@ const worksheetToDafny = ({ lines, rows }: Worksheet): unknown =>
 const checkForm = (facts: SFacts, form: Form): Violation[] =>
   violationsOf(checks.Check__IRC__1366(sToDafny(facts), formToDafny(form)));
 
+/* The first of two forms: Part I and Part III of the shares sold. It has no Part II. */
+const checkSharesSold = (facts: SFacts, form: Form): Violation[] =>
+  violationsOf(
+    checks.Check__IRC__1366__SharesSold(
+      sToDafny(facts),
+      line3ToDafny(form),
+      partIToDafny(form),
+      rowsToDafny(form),
+    ),
+  );
+
 const checkWorksheet = (facts: PartnerFacts, worksheet: Worksheet): Violation[] =>
   violationsOf(checks.Check__IRC__704d(partnerToDafny(facts), worksheetToDafny(worksheet)));
 
-/* Lines 3a to 3m, which the module takes as one amount. */
-const checkLine3 = (facts: SFacts, form: Form): Violation[] =>
-  LINE_3.map(([line]) => ({
-    clause: `7203 line ${line}`,
-    law: facts.line3[line] ?? 0,
-    engine: form.line3[line] ?? 0,
-  })).filter(({ law, engine }) => law !== engine);
+interface Items {
+  deducted: number[];
+  carried: number[];
+}
 
-/* What leaves the basis limit for each line, from the engine's basis stage. */
-function deductedByEngine(entity: Entity, losses: LossFact[], column: 0 | 1): number[] | string {
+const checkItems = (facts: SFacts | PartnerFacts, { deducted, carried }: Items): Violation[] => {
+  const amounts = [seqOf(deducted.map(big)), seqOf(carried.map(big))];
+  return violationsOf(
+    "loans" in facts
+      ? checks.Check__IRC__1366__Items(sToDafny(facts), ...amounts)
+      : checks.Check__IRC__704d__Items(partnerToDafny(facts), ...amounts),
+  );
+};
+
+/*
+ * What the engine's basis stage sends on, item by item: the amounts for the other limits and the return,
+ * and the amounts carried to next year. A text when the stage stops the K-1.
+ */
+function itemsByEngine(entity: Entity, losses: LossFact[]): Items | string {
   const outcome = basisLimit([{ entity, items: entity.items }], {}).get(entity.key);
-  if (outcome?.kind !== "applied") {
+  if (outcome?.kind !== "applied")
     return outcome?.kind === "unsupported" ? outcome.reason : "the basis stage waits";
-  }
-  const table = column === 0 ? S_BOXES : PARTNER_BOXES;
-  const byLine: Amounts = {};
-  for (const { box, code, amount = 0 } of outcome.allowed) {
-    const line = (table[`${box}${code ?? ""}`] ?? table[box])?.loss;
-    if (line === undefined) continue;
-    if (DEDUCTION_LINES.has(line) || amount < 0) add(byLine, line, Math.abs(amount));
-  }
-  /* A carried gift of another kind has no code: it is on the line of every gift. */
-  const gifts = column === 0 ? "42" : "15j";
-  for (const { type, code, amount = 0 } of outcome.allowed) {
-    if (type === "charitable_contribution" && code === undefined) {
-      add(byLine, gifts, Math.abs(amount));
-      add(byLine, column === 0 ? "45" : "15p", -Math.abs(amount));
-    }
-  }
-  return losses.map(({ line }) => byLine[line] ?? 0);
+  const byKey = (items: typeof outcome.allowed): number[] => {
+    const amounts: Amounts = {};
+    for (const { box, code = "", fromPriorYear, amount = 0 } of items)
+      add(amounts, `${box}${code}${fromPriorYear === true ? "*" : ""}`, Math.abs(amount));
+    return losses.map(({ key }) => amounts[key] ?? 0);
+  };
+  return { deducted: byKey(outcome.allowed), carried: byKey(outcome.carried) };
 }
 
 /* === Readers of a scenario and of its figured return === */
@@ -795,26 +965,44 @@ const oneLoan = (lines: Differences): Differences =>
   );
 
 const PROPERTY_GIFT =
-  "the engine takes the whole K-1 amount of a gift of property against basis. The K-1 instructions say to use the corporation's or partnership's basis in it, from the statement; the engine has no fact for that basis (basisComputation.ts partIIIRows, partnerBasis.ts lossRows)";
+  "ENGINE ERROR: a gift of property counts against basis at the entity's basis in it (§§ 1367(a)(2) and 704(d)(3)(B)), which the statement of the K-1 gives. The engine has no fact for it and takes the whole K-1 amount (basisComputation.ts partIIIRows, partnerBasis.ts lossRows)";
+const NO_DEPLETION =
+  "ENGINE ERROR: oil and gas depletion lowers a partner's basis (§ 705(a)(3), worksheet line 13). A K-1 with box 20 code T, or box 17 code C for line 6, passes with no question and no gap (partnerBasis.ts unknownEffect)";
+const NO_CREDIT =
+  "ENGINE ERROR: a credit that reduced the basis of the partnership's property lowers the partner's basis (§ 50(c)(5)(A)). The engine asks an S corporation shareholder for the amount, and a partner never (partnerBasis.ts)";
+const SOLD_SHARES =
+  "ENGINE ERROR: income of $10,000 is the net increase, and it restores the loan before it raises the basis of any share (26 CFR 1.1367-2(c)(1)). The shares sold and the shares kept each stay at $5,000. The engine subtracts the basis of the shares sold from the net increase, and leaves $3,327 of the income in that basis (basisComputation.ts figureDebt, disposal.ts)";
+const FOUR_PLACES =
+  "ENGINE ERROR: the form sets no places for line 25. The engine's own four, 0.3333, leave $100 of basis in a loan that is repaid in full, and overstate the gain by $100 (debtBasis.ts REPAYMENT_RATIO_PLACES)";
+const CREDIT_FIRST =
+  "50C-CREDIT-BEFORE-LOSSES (OPEN, for a tax professional): 26 CFR 1.1366-2(a)(4)(i) counts only the items of § 1367(a) in the limit. The engine takes the $4,000 of line 8c first, as the form does";
 const HALF_CENT_WHY =
   "$10,000 x 9,000 / 20,300 is $4,433.4975. The engine rounds to $4,433.50 first and then up (money.ts roundDollars)";
-const EXPENSES_FIRST =
-  "1366-D1B-NONDEDUCTIBLES: § 1366(d)(1)(B) and 26 CFR 1.1366-2(a)(4)(ii) find the debt basis before the $8,000 of nondeductible expenses. The engine follows line 29 of the form (basisComputation.ts figureDebt)";
 
 const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
-  "case nondeductible expenses above stock basis": {
-    why: EXPENSES_FIRST,
+  "case half of the stock sold, a loan restored, shares sold": {
+    why: SOLD_SHARES,
     lines: {
-      ...oneLoan({ "30": [10_000, 2_000] }),
-      "7203 line 35 (d)": [10_000, 2_000],
-      "7203 line 35 (e)": [0, 8_000],
-      "7203 line 47 (d)": [10_000, 2_000],
-      "7203 line 47 (e)": [0, 8_000],
+      "7203 line 12": [3_327, 0],
+      "7203 line 14": [3_327, 0],
+      "7203 line 15": [5_000, 8_327],
     },
   },
-  "case nondeductible expenses above stock basis, deducted": {
-    why: EXPENSES_FIRST,
-    lines: { "1366(d) line 35": [10_000, 2_000] },
+  "case half of the stock sold, a loan restored": {
+    why: SOLD_SHARES,
+    lines: {
+      "7203 line 12": [10_000, 1_673],
+      "7203 line 13": [5_000, 8_327],
+      "7203 line 14": [15_000, 10_000],
+      "7203 line 15": [5_000, 10_000],
+      ...oneLoan({
+        "23": [10_000, 1_673],
+        "24": [15_000, 6_673],
+        "27": [15_000, 6_673],
+        "29": [15_000, 6_673],
+        "31": [15_000, 6_673],
+      }),
+    },
   },
   "case land given to charity: Rev. Rul. 2008-16": {
     why: PROPERTY_GIFT,
@@ -828,9 +1016,93 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
       "7203 line 47 (e)": [45_000, 135_000],
     },
   },
-  "case land given to charity: Rev. Rul. 2008-16, deducted": {
+  "case land given to charity: Rev. Rul. 2008-16, items": {
     why: PROPERTY_GIFT,
-    lines: { "1366(d) line 38": [16_000, 9_302], "1366(d) line 42": [154_000, 70_698] },
+    lines: {
+      "1366(d) allowed 38": [16_000, 9_302],
+      "1366(d) allowed 42": [154_000, 70_698],
+      "1366(d) carried 38": [9_000, 15_698],
+      "1366(d) carried 42": [36_000, 119_302],
+    },
+  },
+  "case credit above stock basis": {
+    why: "1367-B2-OTHER-SECTIONS (the form's formula): a credit reduces the basis of the stock (§ 50(c)(5)), not of a loan. The engine takes line 9 less line 7, as the line 28 instructions say, and line 9 holds the credit",
+    lines: {
+      ...oneLoan({ "28": [0, 3_000], "29": [10_000, 7_000], "31": [9_000, 6_000] }),
+    },
+  },
+  "case credit in the net increase": {
+    why: "1367-B2-OTHER-SECTIONS (the form's formula): income of $10,000 is the net increase of § 1367(b)(2)(B). The engine subtracts the $4,000 on line 8c, as the line 23 instructions say, restores $2,000 less, and finds a gain of $500",
+    lines: {
+      "7203 line 12": [8_000, 6_000],
+      "7203 line 14": [8_000, 6_000],
+      "7203 line 25 (a)": [1, 0],
+      ...oneLoan({
+        "23": [8_000, 6_000],
+        "24": [20_000, 18_000],
+        "26": [5_000, 4_500],
+        "27": [15_000, 13_500],
+        "29": [15_000, 13_500],
+        "31": [15_000, 13_500],
+        "33": [5_000, 4_500],
+        "34": [0, 500],
+      }),
+    },
+  },
+  "case credit before the losses": {
+    why: CREDIT_FIRST,
+    lines: {
+      "7203 line 11": [10_000, 6_000],
+      "7203 line 14": [10_000, 6_000],
+      "7203 line 35 (c)": [10_000, 6_000],
+      "7203 line 35 (e)": [0, 4_000],
+      "7203 line 47 (c)": [10_000, 6_000],
+      "7203 line 47 (e)": [0, 4_000],
+    },
+  },
+  "case credit before the losses, items": {
+    why: CREDIT_FIRST,
+    lines: {
+      "1366(d) allowed 35": [10_000, 6_000],
+      "1366(d) carried 35": [0, 4_000],
+    },
+  },
+  "case credit under the election": {
+    why: "1367-B2-OTHER-SECTIONS (the form's formula): the election carries nondeductible expenses and depletion to next year, not a credit",
+    lines: {
+      "1.1367-1(g)": [0, 4_000],
+    },
+  },
+  "case four places on line 25": {
+    why: FOUR_PLACES,
+    lines: {
+      ...oneLoan({
+        "26": [1_000_000, 999_900],
+        "27": [0, 100],
+        "29": [0, 100],
+        "31": [0, 100],
+        "33": [1_000_000, 999_900],
+        "34": [2_000_000, 2_000_100],
+      }),
+    },
+  },
+  "case half a cent": {
+    why: HALF_CENT_WHY,
+    lines: {
+      "7203 line 35 (c)": [4_433, 4_434],
+      "7203 line 35 (e)": [4_567, 4_566],
+      "7203 line 39 (c)": [5_567, 5_566],
+      "7203 line 39 (e)": [5_733, 5_734],
+    },
+  },
+  "case half a cent, items": {
+    why: HALF_CENT_WHY,
+    lines: {
+      "1366(d) allowed 35": [4_433, 4_434],
+      "1366(d) allowed 39": [5_567, 5_566],
+      "1366(d) carried 35": [4_567, 4_566],
+      "1366(d) carried 39": [5_733, 5_734],
+    },
   },
   "case a partner's land given to charity": {
     why: PROPERTY_GIFT,
@@ -842,74 +1114,47 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
       "worksheet line 15j E": [1_667, 22_500],
     },
   },
-  "case a partner's land given to charity, deducted": {
+  "case a partner's land given to charity, items": {
     why: PROPERTY_GIFT,
-    lines: { "704(d) line 15a": [6_667, 2_500], "704(d) line 15j": [28_333, 7_500] },
-  },
-  "case credit above stock basis": {
-    why: "1367-B2-OTHER-SECTIONS: a credit reduces the basis of the stock (§ 50(c)(5)), not of a loan. The engine takes line 9 less line 7, and line 9 holds the credit",
-    lines: oneLoan({ "28": [0, 3_000], "29": [10_000, 7_000], "31": [9_000, 6_000] }),
-  },
-  "case credit in the net increase": {
-    why: "1367-B2-OTHER-SECTIONS: income of $10,000 is the net increase of § 1367(b)(2)(B). The engine subtracts the $4,000 on line 8c, restores $2,000 less, and finds a gain of $500",
     lines: {
-      "7203 line 12": [8_000, 6_000],
-      "7203 line 14": [8_000, 6_000],
-      "7203 line 25 (a)": [1, 0],
-      ...oneLoan({
-        ...{ "23": [8_000, 6_000], "24": [20_000, 18_000], "26": [5_000, 4_500] },
-        ...{ "27": [15_000, 13_500], "29": [15_000, 13_500], "31": [15_000, 13_500] },
-        ...{ "33": [5_000, 4_500], "34": [0, 500] },
-      }),
+      "704(d) allowed 15a": [6_667, 2_500],
+      "704(d) allowed 15j": [28_333, 7_500],
+      "704(d) carried 15a": [3_333, 7_500],
+      "704(d) carried 15j": [1_667, 22_500],
     },
   },
-  "case credit under the election": {
-    why: "1367-B2-OTHER-SECTIONS: the election moves nondeductible expenses and depletion after the losses, not a credit. The engine moves the $4,000 of line 8c too, allows $4,000 more loss and carries the credit to next year",
+  "case a partner's oil depletion": {
+    why: NO_DEPLETION,
     lines: {
-      "7203 line 11": [6_000, 10_000],
-      "7203 line 14": [10_000, 14_000],
-      "7203 line 35 (c)": [6_000, 10_000],
-      "7203 line 35 (e)": [4_000, 0],
-      "7203 line 47 (c)": [6_000, 10_000],
-      "7203 line 47 (e)": [4_000, 0],
-      "1.1367-1(g)": [0, 4_000],
+      "worksheet lines 12 and 13": [4_000, 0],
+      "worksheet line 14": [6_000, 10_000],
+      "worksheet line 15a D": [6_000, 10_000],
+      "worksheet line 15a E": [4_000, 0],
+      "worksheet line 16": [6_000, 10_000],
     },
   },
-  "case credit under the election, deducted": {
-    why: "1367-B2-OTHER-SECTIONS: the same $4,000",
-    lines: { "1366(d) line 35": [6_000, 10_000] },
-  },
-  "case half of the stock sold, a loan restored": {
-    why: "1367-B2-OTHER-SECTIONS: income of $10,000 is the net increase. The engine subtracts line 13, which holds the $8,327 of basis that the shares sold took with them",
+  "case a partner's oil depletion, items": {
+    why: NO_DEPLETION,
     lines: {
-      "7203 line 12": [10_000, 1_673],
-      "7203 line 14": [18_327, 10_000],
-      "7203 line 15": [1_673, 10_000],
-      ...oneLoan({
-        ...{ "23": [10_000, 1_673], "24": [15_000, 6_673], "27": [15_000, 6_673] },
-        ...{ "29": [15_000, 6_673], "31": [15_000, 6_673] },
-      }),
+      "704(d) allowed 15a": [6_000, 10_000],
+      "704(d) carried 15a": [4_000, 0],
     },
   },
-  "case four places on line 25": {
-    why: "the engine multiplies line 19 by a ratio of 4 places, 0.3333. The basis of $1,000,000 is recovered in full when the loan is repaid in full (debtBasis.ts REPAYMENT_RATIO_PLACES)",
-    lines: oneLoan({
-      ...{ "26": [1_000_000, 999_900], "27": [0, 100], "29": [0, 100], "31": [0, 100] },
-      ...{ "33": [1_000_000, 999_900], "34": [2_000_000, 2_000_100] },
-    }),
-  },
-  "case half a cent": {
-    why: HALF_CENT_WHY,
+  "case a partner's investment credit": {
+    why: NO_CREDIT,
     lines: {
-      "7203 line 35 (c)": [4_433, 4_434],
-      "7203 line 35 (e)": [4_567, 4_566],
-      "7203 line 39 (c)": [5_567, 5_566],
-      "7203 line 39 (e)": [5_733, 5_734],
+      "worksheet line 14": [6_000, 10_000],
+      "worksheet line 15a D": [6_000, 10_000],
+      "worksheet line 15a E": [4_000, 0],
+      "worksheet line 16": [6_000, 10_000],
     },
   },
-  "case half a cent, deducted": {
-    why: HALF_CENT_WHY,
-    lines: { "1366(d) line 35": [4_433, 4_434], "1366(d) line 39": [5_567, 5_566] },
+  "case a partner's investment credit, items": {
+    why: NO_CREDIT,
+    lines: {
+      "704(d) allowed 15a": [6_000, 10_000],
+      "704(d) carried 15a": [4_000, 0],
+    },
   },
 };
 
@@ -924,13 +1169,16 @@ const counts = {
   noForm: 0,
   worksheets: 0,
   noWorksheet: 0,
-  deductions: 0,
+  items: 0,
+  sharesSold: 0,
 };
 const forms = new Map<string, { facts: SFacts; form: Form }>();
+const sharesSold = new Map<string, { facts: SFacts; form: Form }>();
 const worksheets = new Map<string, { facts: PartnerFacts; worksheet: Worksheet }>();
+const passedItems = new Map<string, Items>();
 const met = new Set<string>();
 /* While the made cases run: what is right there does not count as a passed return. */
-const made: { running: boolean; appreciation: Amounts } = { running: false, appreciation: {} };
+const made: { running: boolean; unstated: Unstated } = { running: false, unstated: {} };
 
 function settleKnown(name: string, known: KnownDifference, found: Violation[]): void {
   met.add(name);
@@ -987,13 +1235,20 @@ const S_RULES: ReadonlyArray<[rule: string, reached: (facts: SFacts, form: Form)
   ["line 28: nondeductible expenses above stock basis", (_facts, form) => form.allLoans["28"] > 0],
   ["an open account that is netted", (facts) => facts.loans.some(isNetted)],
   ["an open account above $25,000", (facts) => facts.loans.some(isOldAccount)],
+  [
+    "50C-CREDIT-BEFORE-LOSSES: a credit on line 8c, and losses above line 10",
+    ({ amounts }, form) => amounts.creditReduction > 0 && form.line47.e > 0,
+  ],
   ["1366-G-LINE28-1: an election", (facts) => facts.election],
   [
     "1367-B2-OTHER-SECTIONS: an amount on line 3l, 3m, 8c or 13",
-    ({ amounts }) =>
-      amounts.increasesOfOtherSections + amounts.creditReduction + amounts.otherDecreases > 0,
+    ({ amounts, increases }) =>
+      total(increases.map(({ other }) => other)) +
+        amounts.creditReduction +
+        amounts.otherDecreases >
+      0,
   ],
-  ["1367-D1-SOLD-SHARES: part of the stock sold", (facts) => facts.sold > 0],
+  ["1367-D1-SOLD-SHARES: part of the stock sold", (facts) => facts.sale !== undefined],
   ["all of the stock gone", (facts) => facts.stock !== "Held"],
 ];
 const isNetted = ({ kind, balanceAtStart, newLoans, principalRepaid }: Loan): boolean =>
@@ -1008,7 +1263,7 @@ const PARTNER_RULES: ReadonlyArray<
   [rule: string, reached: (facts: PartnerFacts, worksheet: Worksheet) => boolean]
 > = [
   ["§ 733: money distributed", ({ amounts }) => amounts.money > 0],
-  ["§ 733: property distributed", ({ amounts }) => amounts.propertyBasis > 0],
+  ["§ 733: property distributed", ({ property }) => property !== undefined],
   [
     "§ 752: a change in the share of liabilities",
     ({ amounts }) => amounts.liabilitiesAtStart !== amounts.liabilitiesAtEnd,
@@ -1042,49 +1297,52 @@ const answersOf = (scenario: Scenario, entity: Entity): [K1, Holding, Answers] =
 const hasPropertyGift = (k1: K1, box: string): boolean =>
   k1.boxes.some((each) => each.box === box && /^[C-F]$/.test(each.code ?? "")) && !made.running;
 
-/* Depletion moves a partner's basis (§ 705(a)(1)(C) and (3)), and the engine asks a partner for no amount. */
-const hasDepletion = (k1: K1): boolean =>
-  k1.boxes.some(
-    ({ box: where, code }) => `${where}${code ?? ""}` === "20T" || where + code === "17C",
-  );
+/*
+ * What moves a partner's basis and has no fact in the engine: depletion (box 20 code T, box 17 code C) and
+ * the credits of § 50(c) (box 15 codes E and P to U, box 20 codes D, E and AS to AV).
+ */
+const NO_FACT_BOXES = new Set([
+  ...["20T", "17C", "15E", "15P", "15Q", "15R", "15S", "15T", "15U"],
+  ...["20D", "20E", "20AS", "20AT", "20AU", "20AV"],
+]);
+const hasUnstated = (k1: K1): boolean =>
+  k1.boxes.some(({ box, code = "" }) => NO_FACT_BOXES.has(`${box}${code}`)) && !made.running;
 
 const LEFT_OUT_GIFT = "a gift of property: the engine has no fact for its basis";
 
-function sweepDeductions(
-  name: string,
-  entity: Entity,
-  facts: SFacts | PartnerFacts,
-  column: 0 | 1,
-): void {
-  const amounts = deductedByEngine(entity, facts.losses, column);
-  if (typeof amounts === "string") {
-    leftOut.push(`${name}, what is deducted: engine gap: ${amounts.slice(0, 160)}`);
+function sweepItems(name: string, entity: Entity, facts: SFacts | PartnerFacts): void {
+  const items = itemsByEngine(entity, facts.losses);
+  if (typeof items === "string") {
+    leftOut.push(`${name}, what leaves the basis limit: engine gap: ${items.slice(0, 160)}`);
     return;
   }
-  const deducted = seqOf(amounts.map(big));
-  const found =
-    column === 0
-      ? checks.Check__IRC__1366__Deductions(sToDafny(facts as SFacts), deducted)
-      : checks.Check__IRC__704d__Deductions(partnerToDafny(facts as PartnerFacts), deducted);
-  if (!made.running) counts.deductions += 1;
-  record(`${name}, deducted`, violationsOf(found));
+  if (!made.running) counts.items += 1;
+  if (record(`${name}, items`, checkItems(facts, items))) passedItems.set(name, items);
+}
+
+/* The first of two forms: the shares sold, to the day of the sale. */
+function sweepSharesSold(name: string, facts: SFacts, evaluated: EvaluatedForm): void {
+  const results = { gain: 0, carriedOut: 0 };
+  const form = readForm(fieldsOf(evaluated), { ...facts, loans: [] }, results);
+  if (form.blank.length > 0) tracker.recordFail(`${name}: blank: ${form.blank.join(", ")}`);
+  if (!made.running) counts.sharesSold += 1;
+  if (record(`${name}, shares sold`, checkSharesSold(facts, form)))
+    sharesSold.set(name, { facts, form });
 }
 
 function sweepForm(scenario: Scenario, copy: Copy, evaluated: EvaluatedForm): void {
   const { entity } = copy;
   const name = made.running ? scenario.name : `${scenario.name} (${entity.name})`;
   const [k1, holding, answers] = answersOf(scenario, entity);
-  if (copy.period === "to_disposal") {
-    leftOut.push(`${name}, the shares sold: no module checks their days of each item (§ 1377(a))`);
-    return;
-  }
   if (hasPropertyGift(k1, "12")) {
     leftOut.push(`${name}: ${LEFT_OUT_GIFT}`);
     return;
   }
-  const first = figureDisposalBasis(entity);
-  const sold = first.kind === "figured" ? first.figures.stock.line15 : 0;
-  const facts = sFactsOf(k1, holding, answers, sold, made.appreciation);
+  const facts = sFactsOf(k1, holding, answers, made.unstated);
+  if (copy.period === "to_disposal") {
+    sweepSharesSold(name, facts, evaluated);
+    return;
+  }
   const outcome = figureBasis(entity);
   const gap = engineGap(evaluated);
   if (outcome.kind !== "figured" || gap !== undefined) {
@@ -1105,15 +1363,14 @@ function sweepForm(scenario: Scenario, copy: Copy, evaluated: EvaluatedForm): vo
     counts.forms += 1;
     for (const [rule, isReached] of S_RULES) if (isReached(facts, form)) reach(rule);
   }
-  const right = record(name, [...checkForm(facts, form), ...checkLine3(facts, form)]);
-  if (right) forms.set(name, { facts, form });
-  sweepDeductions(name, entity, facts, 0);
+  if (record(name, checkForm(facts, form))) forms.set(name, { facts, form });
+  sweepItems(name, entity, facts);
 }
 
 /* An S corporation K-1 with no Form 7203: nothing on it may meet the limit. */
 function sweepNoForm(scenario: Scenario, entity: Entity): void {
   const name = made.running ? scenario.name : `${scenario.name} (${entity.name})`;
-  const facts = sFactsOf(...answersOf(scenario, entity), 0, {});
+  const facts = sFactsOf(...answersOf(scenario, entity), {});
   const repaid = facts.loans.some(({ principalRepaid = 0 }) => principalRepaid > 0);
   if (facts.losses.length > 0 || facts.amounts.distributions > 0 || repaid)
     tracker.recordFail(`${name}: a loss, a distribution or a repayment, and no Form 7203`);
@@ -1128,13 +1385,16 @@ function sweepPartnership(scenario: Scenario, entity: Entity): void {
     leftOut.push(`${name}: ${LEFT_OUT_GIFT}`);
     return;
   }
-  if (hasDepletion(k1)) {
-    leftOut.push(`${name}: depletion: the engine has no fact for a partner's amount`);
+  if (hasUnstated(k1)) {
+    leftOut.push(
+      `${name}: depletion or an investment credit: the engine has no fact for the amount`,
+    );
     return;
   }
+  const facts = partnerFactsOf(k1, holding, propertyOf(scenario, entity.key), made.unstated);
   const outcome = figurePartnerBasis(entity);
   if (outcome.kind === "waiting") {
-    const { amounts, losses } = partnerFactsOf(k1, holding, 0, {});
+    const { amounts, losses } = facts;
     const decrease = amounts.liabilitiesAtEnd < amounts.liabilitiesAtStart;
     if (losses.length > 0 || amounts.money > 0 || decrease)
       tracker.recordFail(`${name}: a loss or a distribution, and no basis to limit it`);
@@ -1146,7 +1406,6 @@ function sweepPartnership(scenario: Scenario, entity: Entity): void {
     return;
   }
   const worksheet = worksheetOf(outcome.figures);
-  const facts = partnerFactsOf(k1, holding, outcome.figures.lines.line8c, made.appreciation);
   if (!checks.ValidPartnerFacts(partnerToDafny(facts))) {
     tracker.recordFail(`${name}: the facts are not valid (ValidPartnerFacts)`);
     return;
@@ -1156,7 +1415,7 @@ function sweepPartnership(scenario: Scenario, entity: Entity): void {
     for (const [rule, isReached] of PARTNER_RULES) if (isReached(facts, worksheet)) reach(rule);
   }
   if (record(name, checkWorksheet(facts, worksheet))) worksheets.set(name, { facts, worksheet });
-  sweepDeductions(name, entity, facts, 1);
+  sweepItems(name, entity, facts);
 }
 
 async function sweepScenario(scenario: Scenario): Promise<void> {
@@ -1185,7 +1444,7 @@ interface MadeCase {
   k1?: Record<string, unknown>;
   holding: Holding;
   answers?: Answers;
-  appreciation?: Amounts;
+  unstated?: Unstated;
 }
 
 /* $10,000 of basis: 9,000 of 20,300 is $4,433.4975. The engine rounds to cents first (money.ts roundDollars). */
@@ -1204,6 +1463,32 @@ const box = (where: string, amount: number, code?: string): K1["boxes"][number] 
 });
 
 const S_CASES: MadeCase[] = [
+  {
+    // Problem 8b of the California S Corporation Manual: $50,000 of expenses take both bases of $10,000.
+    name: "expenses above both bases",
+    boxes: [
+      ...[box("1", -50_000), box("4", 10_000), box("8a", -100_000), box("12", 10_000, "A")],
+      ...[box("16", 50_000, "C"), box("16", 10_000, "D")],
+    ],
+    holding: { stockBasisAtStart: 10_000 },
+    answers: { loans: [note(10_000, 10_000)] },
+  },
+  {
+    // University of Illinois Tax School, 2016 workbook, chapter 2, example 10.
+    name: "losses from a new loan",
+    boxes: [box("1", -15_000), box("16", 1_500, "C")],
+    holding: { stockBasisAtStart: 0, capitalContributions: 10_000 },
+    answers: { loans: [{ ...note(0, 0), newLoans: 20_000 }] },
+  },
+  {
+    // Short-term and long-term losses of two years share line 38, each with its own part.
+    name: "four items on line 38",
+    boxes: [box("7", -3_000), box("8a", -5_000)],
+    holding: {
+      stockBasisAtStart: 6_000,
+      carriedLosses: { basis: { netShortTermCapitalLoss: 1_000, netLongTermCapitalLoss: 7_000 } },
+    },
+  },
   {
     name: "two notes, the one with basis repaid",
     boxes: [box("16", 100_000, "E")],
@@ -1289,7 +1574,7 @@ const S_CASES: MadeCase[] = [
     name: "land given to charity: Rev. Rul. 2008-16",
     boxes: [box("1", 30_000), box("8a", -25_000), box("12", 190_000, "C")],
     holding: { stockBasisAtStart: 50_000 },
-    appreciation: { "42": 90_000 },
+    unstated: { appreciation: { "12C": 90_000 } },
   },
   {
     name: "credit above stock basis",
@@ -1305,6 +1590,12 @@ const S_CASES: MadeCase[] = [
       adjustments: { businessCreditReduction: 4_000 },
       loans: [note(20_000, 12_000, 5_000)],
     },
+  },
+  {
+    name: "credit before the losses",
+    boxes: [box("1", -10_000), box("13", 4_000, "J")],
+    holding: { stockBasisAtStart: 10_000 },
+    answers: { adjustments: { businessCreditReduction: 4_000 } },
   },
   {
     name: "credit under the election",
@@ -1349,7 +1640,19 @@ const PARTNER_CASES: MadeCase[] = [
     name: "a partner's land given to charity",
     boxes: [box("1", -10_000), box("13", 30_000, "C")],
     holding: { partnershipBasisAtStart: 10_000 },
-    appreciation: { "15j": 25_000 },
+    unstated: { appreciation: { "13C": 25_000 } },
+  },
+  {
+    name: "a partner's oil depletion",
+    boxes: [box("1", -10_000), box("20", 4_000, "T")],
+    holding: { partnershipBasisAtStart: 10_000 },
+    unstated: { oilGasDepletion: 4_000 },
+  },
+  {
+    name: "a partner's investment credit",
+    boxes: [box("1", -10_000), box("15", 4_000, "T")],
+    holding: { partnershipBasisAtStart: 10_000 },
+    unstated: { creditReduction: 4_000 },
   },
 ];
 
@@ -1383,7 +1686,7 @@ async function runMadeCases(scenarios: Scenario[]): Promise<void> {
     ...PARTNER_CASES.map((each) => ({ each, scenario: madeScenario(each, "1065", scenarios) })),
   ];
   for (const { each, scenario } of cases) {
-    made.appreciation = each.appreciation ?? {};
+    made.unstated = each.unstated ?? {};
     await sweepScenario(scenario);
   }
   for (const each of leftOut.slice(before)) console.log(`NOT CHECKED ${each}`);
@@ -1402,7 +1705,7 @@ function expectClause(name: string, found: Violation[], clause: string): void {
 
 const plus = (amounts: Amounts, key: string, change: number): Amounts => ({
   ...amounts,
-  [key]: amounts[key] + change,
+  [key]: (amounts[key] ?? 0) + change,
 });
 
 /* Each amount of one part of a form, by the clause that must reject it. */
@@ -1418,6 +1721,10 @@ function slotsOf(form: Form): Slot[] {
     ...Object.keys(form.partI).map((line) => ({
       clause: `7203 line ${line}`,
       wrong: (change: number) => ({ ...form, partI: plus(form.partI, line, change) }),
+    })),
+    ...LINES_3.map((line) => ({
+      clause: `7203 line ${line}`,
+      wrong: (change: number) => ({ ...form, line3: plus(form.line3, line, change) }),
     })),
     ...form.loans.flatMap((loan, index) =>
       Object.keys(loan).map((line) => ({
@@ -1473,8 +1780,6 @@ function changeForms(): void {
     expectClause(`${name}, a loan left out`, checkForm(facts, fewer), "7203 Part II");
     const noRow = { ...form, rows: form.rows.slice(1) };
     expectClause(`${name}, a loss left out`, checkForm(facts, noRow), "7203 Part III");
-    const line3 = plus(form.line3, "3a", 1);
-    expectClause(`${name}, line 3a`, checkLine3(facts, { ...form, line3 }), "7203 line 3a");
   }
 }
 
@@ -1498,6 +1803,59 @@ function changeFormFacts(): void {
   expectClause("one column", checkForm({ ...facts, loans: [joined] }, form), "7203 Part II");
 }
 
+/* A form with no loan: an amount in any loan column, or in column (d), is a violation. */
+function changeUnusedColumns(): void {
+  const sample = forms.get("elaida (White Tower Glassworks, Inc.)");
+  if (sample === undefined) {
+    tracker.recordNeg(false, "elaida did not pass, so it is no sample");
+    return;
+  }
+  const { facts, form } = sample;
+  const loan = { ...form.allLoans, "34": 1 };
+  const extra = { ...form, loans: [loan], ratios: [""] };
+  expectClause("a loan that is not stated", checkForm(facts, extra), "7203 Part II");
+  for (const line of Object.keys(form.allLoans))
+    expectClause(
+      "column (d) with no loan",
+      checkForm(facts, { ...form, allLoans: plus(form.allLoans, line, 1) }),
+      `7203 line ${line} (d)`,
+    );
+}
+
+/* The first of two forms: each line of Part I, lines 3a to 3m, and Part III columns (a) and (c). */
+function changeSharesSold(): void {
+  const sample = sharesSold.get("case half of the stock sold, a loss");
+  if (sample === undefined) {
+    tracker.recordNeg(false, "the case of a sale did not pass, so it is no sample");
+    return;
+  }
+  const { facts, form } = sample;
+  const inPartIOr3 = slotsOf(form).filter(
+    ({ clause }) => !/\(|47/.test(clause) || /line 35 \([ac]\)/.test(clause),
+  );
+  for (const { clause, wrong } of inPartIOr3.filter(({ clause }) => clause.startsWith("7203")))
+    expectClause("the shares sold", checkSharesSold(facts, wrong(1)), clause);
+}
+
+/* Each item that leaves the basis limit, allowed and carried. */
+function changeItems(): void {
+  const { facts } = forms.get("case four items on line 38") ?? {};
+  const amounts = passedItems.get("case four items on line 38");
+  if (facts === undefined || amounts === undefined) {
+    tracker.recordNeg(false, "the case of line 38 did not pass, so it is no sample");
+    return;
+  }
+  const change = (list: number[], index: number, by: number): number[] =>
+    list.map((each, position) => (position === index ? each + by : each));
+  // A dollar moved from the short-term loss to the long-term loss leaves line 38 as it is.
+  const moved = { ...amounts, deducted: change(change(amounts.deducted, 0, 1), 1, -1) };
+  expectClause("short and long", checkItems(facts, moved), "1366(d) allowed 38");
+  facts.losses.forEach((_loss, index) => {
+    const carried = { ...amounts, carried: change(amounts.carried, index, 1) };
+    expectClause("carried", checkItems(facts, carried), "1366(d) carried 38");
+  });
+}
+
 function changeWorksheets(): void {
   for (const name of ["ituralde (Kandor Ridge Cattle LLC)", "case a partner's cash gift"]) {
     const sample = worksheets.get(name);
@@ -1509,8 +1867,15 @@ function changeWorksheets(): void {
     for (const change of [1_000, 1]) {
       for (const line of WORKSHEET) {
         const wrong = { ...worksheet, lines: plus(worksheet.lines, line, change) };
-        const clause = `worksheet line ${line.slice("line".length)}`;
+        const clause =
+          line === "line12"
+            ? "worksheet lines 12 and 13"
+            : `worksheet line ${line.slice("line".length)}`;
         expectClause(`${name} + ${change}`, checkWorksheet(facts, wrong), clause);
+      }
+      for (const line of LINES_4) {
+        const wrong = { ...worksheet, increases: plus(worksheet.increases, line, change) };
+        expectClause(`${name} + ${change}`, checkWorksheet(facts, wrong), `worksheet line ${line}`);
       }
       WORKSHEET_ROW.forEach((column, index) => {
         const [first, ...others] = worksheet.rows;
@@ -1549,7 +1914,8 @@ async function main(): Promise<void> {
   console.log(`S corporation K-1s that rightly file no Form 7203: ${counts.noForm}`);
   console.log(`Partner's Basis Worksheets, every line checked: ${counts.worksheets}`);
   console.log(`Partnership K-1s with nothing to limit and no basis stated: ${counts.noWorksheet}`);
-  console.log(`K-1s with the deducted amounts checked: ${counts.deductions}`);
+  console.log(`K-1s with each item allowed and carried checked: ${counts.items}`);
+  console.log(`First forms of a sale of shares: ${counts.sharesSold}`);
   console.log("Checked K-1s that reach each rule:");
   for (const [rule, count] of reached) console.log(`  ${String(count).padStart(4)}  ${rule}`);
   console.log(`Left out (${leftOut.length}):`);
@@ -1557,6 +1923,9 @@ async function main(): Promise<void> {
   await runMadeCases(scenarios);
   changeForms();
   changeFormFacts();
+  changeUnusedColumns();
+  changeSharesSold();
+  changeItems();
   changeWorksheets();
   console.log(`Known differences, not counted as passed: ${met.size}`);
   tracker.finish("IRC-1366-704d");
