@@ -184,6 +184,19 @@ module IRC_072t_4973_RetirementPenalties {
     "The statute reduces the limit by “the same ratio” as the income over the start bears to the range, with no rounding. Worksheet 2-2 of Pub. 590-A enters that ratio “as a decimal (rounded to at least three places)”. The regulations under section 72 round the ratio of that section the same way. The filer picks the number of places, 3 or more; the check then requires the exact rounding to that number."
   )
 
+  datatype TenDollarReading =
+    | ReductionRoundedDown           // the reduction goes down to a multiple of $10
+    | LimitRoundedUp                 // the reduced limit goes up to a multiple of $10
+
+  const ACTIVE_ROTH_TEN_DOLLAR_RULE: RuleChoice<TenDollarReading> := RuleChoice(
+    "408AC3-TEN-DOLLAR-ROUNDING",
+    ReductionRoundedDown,
+    LimitRoundedUp,
+    IrsSourceIds.USC_s408a__c_3_A + "; " + IrsSourceIds.USC_s219__g_2,
+    IrsSourceIds.CFR_s1_408a_3__qa3_b + "; " + IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_2_2_example_illustrated__b02,
+    "Section 408A(c)(3)(A) applies section 219(g)(2)(C) “to any reduction”: an amount of the reduction that is not a multiple of $10 “shall be rounded to the next lowest $10”. The regulation says that “the maximum amount is rounded up to the next higher multiple of $10”, and Worksheet 2-2 rounds the limit after the reduction. The two give one amount when the maximum is a multiple of $10. They differ by less than $10 when the compensation sets the maximum and is not one."
+  )
+
   datatype ArcherExcessReading =
     | NotDeductible                  // every own contribution that is not deductible
     | OverTheLimit                   // the own contributions over the limit
@@ -245,6 +258,8 @@ module IRC_072t_4973_RetirementPenalties {
         "A qualifying surviving spouse with modified AGI over $150,000"),
       ConflictRecordOf(ACTIVE_ROTH_RATIO_RULE, "form_mechanics", "RoundedDecimal", "ExactRatio",
         "The income is inside the range where the Roth IRA limit goes down"),
+      ConflictRecordOf(ACTIVE_ROTH_TEN_DOLLAR_RULE, "partial_conflict", "ReductionRoundedDown", "LimitRoundedUp",
+        "The income is inside the range, and the compensation is less than the dollar limit and no multiple of $10"),
       ConflictRecordOf(ACTIVE_ARCHER_EXCESS_RULE, "partial_conflict", "NotDeductible", "OverTheLimit",
         "The person and an employer both contributed to an Archer MSA"),
       ConflictRecordOf(ACTIVE_ARCHER_LIMIT_RULE, "partial_conflict", "MonthlyLimitsOnly", "CompensationToo",
@@ -320,7 +335,9 @@ module IRC_072t_4973_RetirementPenalties {
     claims: seq<Claim>,
     // § 213(a) amount, itemized or not: module IRC_213_170_MedicalCharity. The engine takes the claim as stated.
     medicalDeduction: Dollars,
-    firstHomeTreatedBefore: Dollars,         // § 72(t)(8)(B)(ii), with this year's Form 8606 line 20
+    // § 72(t)(8)(B)(ii): prior years only. This year's Form 8606 line 20, a first home paid from a Roth IRA, is a
+    // Distribution with its own FirstHome claim: the Form 5329 instructions put it on lines 1 and 2.
+    firstHomeTreatedBefore: Dollars,
     domesticAbuseTreatedBefore: Dollars,
 
     // §§ 219 and 408A: the person's IRA contribution limits
@@ -771,28 +788,50 @@ module IRC_072t_4973_RetirementPenalties {
     if places == 0 then 1 else DECIMAL_BASE * DecimalScale(places - 1)
   }
 
-  // The reduction before § 219(g)(2)(C) lowers it to a multiple of $10. The worksheet multiplies the limit
-  // by the rounded ratio, 1 at most.
-  function Clause_408A_c_3_A_Reduction(maximum: Dollars, over: Dollars, range: Dollars, places: nat, reading: RothRatioReading): Dollars
-    requires range > 0
+  datatype Ratio = Ratio(part: int, whole: int)
+
+  predicate IsFromZeroToOne(ratio: Ratio) {
+    0 <= ratio.part <= ratio.whole && ratio.whole > 0
+  }
+
+  // The income over the start, as a part of the range. The worksheet rounds it to a decimal, 1 at most.
+  function Clause_408A_c_3_A_Ratio(over: Dollars, range: Dollars, places: nat, reading: RothRatioReading): Ratio
+    requires 0 <= over < range
+    ensures IsFromZeroToOne(Clause_408A_c_3_A_Ratio(over, range, places, reading))
   {
-    var step := REDUCTION_STEP_219g2C.value;
     match reading
-    case ExactRatio => FloorDiv(maximum * over, range * step) * step
+    case ExactRatio => Ratio(over, range)
     case RoundedDecimal =>
       var scale := DecimalScale(places);
-      FloorDiv(maximum * Min(scale, RoundRatio(over * scale, range)), scale * step) * step
+      assert over * scale >= 0;
+      RoundRatioNonNeg(over * scale, range);
+      Ratio(Min(scale, RoundRatio(over * scale, range)), scale)
+  }
+
+  // The maximum less its reduction, with the $10 of § 219(g)(2)(C).
+  function Clause_219_g_2_C_Reduced(maximum: Dollars, ratio: Ratio, reading: TenDollarReading): Dollars
+    requires maximum >= 0 && IsFromZeroToOne(ratio)
+  {
+    var step := REDUCTION_STEP_219g2C.value;
+    assert maximum * (ratio.whole - ratio.part) >= 0;
+    match reading
+    case ReductionRoundedDown => maximum - FloorDiv(maximum * ratio.part, ratio.whole * step) * step
+    case LimitRoundedUp => CeilDiv(maximum * (ratio.whole - ratio.part), ratio.whole * step) * step
   }
 
   // § 408A(c)(3)(A): the maximum “reduced (but not below zero) by the amount which bears the same ratio to
-  // such amount as” the income over the start bears to the range. § 219(g)(2)(C): the reduction goes down
-  // to a multiple of $10. § 219(g)(2)(B): a limit that is not 0 is at least $200.
-  function Clause_408A_c_3_A_ReducedLimit(maximum: Dollars, income: Dollars, start: Dollars, range: Dollars, places: nat, reading: RothRatioReading): Dollars
+  // such amount as” the income over the start bears to the range. § 219(g)(2)(B): no limit is “reduced below
+  // $200” until it is 0. A maximum under $200 is not lifted to $200.
+  function Clause_408A_c_3_A_ReducedLimit(
+    maximum: Dollars, income: Dollars, start: Dollars, range: Dollars, places: nat, reading: RothRatioReading, rounding: TenDollarReading
+  ): Dollars
     requires range > 0
   {
-    if income - start >= range then 0 else
-    var reduction := Clause_408A_c_3_A_Reduction(Pos(maximum), Pos(income - start), range, places, reading);
-    if income <= start then Pos(maximum) else Max(REDUCED_LIMIT_FLOOR_219g2B.value, Pos(maximum) - reduction)
+    if income - start >= range then 0
+    else if income <= start then Pos(maximum)
+    else
+      var ratio := Clause_408A_c_3_A_Ratio(income - start, range, places, reading);
+      Max(Min(Pos(maximum), REDUCED_LIMIT_FLOOR_219g2B.value), Clause_219_g_2_C_Reduced(Pos(maximum), ratio, rounding))
   }
 
   function Clause_408A_c_3_LimitForIncome(f: Facts, places: nat): Dollars {
@@ -803,11 +842,11 @@ module IRC_072t_4973_RetirementPenalties {
       case AsAnyOtherTaxpayer => f.filingStatus == MFJ;
     // (3)(C), with § 219(g)(4): a separate filer who lived apart all year is “not … married”.
     if f.filingStatus == MFS && !f.livedApartAllYear then
-      Clause_408A_c_3_A_ReducedLimit(maximum, income, 0, ROTH_RANGE_MARRIED_408Ac3.value, places, ACTIVE_ROTH_RATIO_RULE.chosen)
+      Clause_408A_c_3_A_ReducedLimit(maximum, income, 0, ROTH_RANGE_MARRIED_408Ac3.value, places, ACTIVE_ROTH_RATIO_RULE.chosen, ACTIVE_ROTH_TEN_DOLLAR_RULE.chosen)
     else if joint then
-      Clause_408A_c_3_A_ReducedLimit(maximum, income, Clause_408A_c_3_B_Start(TAX_YEAR, true), ROTH_RANGE_MARRIED_408Ac3.value, places, ACTIVE_ROTH_RATIO_RULE.chosen)
+      Clause_408A_c_3_A_ReducedLimit(maximum, income, Clause_408A_c_3_B_Start(TAX_YEAR, true), ROTH_RANGE_MARRIED_408Ac3.value, places, ACTIVE_ROTH_RATIO_RULE.chosen, ACTIVE_ROTH_TEN_DOLLAR_RULE.chosen)
     else
-      Clause_408A_c_3_A_ReducedLimit(maximum, income, Clause_408A_c_3_B_Start(TAX_YEAR, false), ROTH_RANGE_408Ac3.value, places, ACTIVE_ROTH_RATIO_RULE.chosen)
+      Clause_408A_c_3_A_ReducedLimit(maximum, income, Clause_408A_c_3_B_Start(TAX_YEAR, false), ROTH_RANGE_408Ac3.value, places, ACTIVE_ROTH_RATIO_RULE.chosen, ACTIVE_ROTH_TEN_DOLLAR_RULE.chosen)
   }
 
   // § 408A(c)(2): the maximum less the contributions to other IRAs, and not over the limit of (c)(3).
@@ -1220,10 +1259,15 @@ module IRC_072t_4973_RetirementPenalties {
         IrsSourceIds.USC_s408a__c_3_D,
         IrsSourceIds.CORPUS_irs_5329_inst_2025__line_19__b01
       ]),
-      ClauseCitation("Clause_408A_c_3_A_Reduction", [
+      ClauseCitation("Clause_408A_c_3_A_Ratio", [
         IrsSourceIds.USC_s408a__c_3_A,
-        IrsSourceIds.USC_s219__g_2,
         IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_2_2_example_illustrated__b01
+      ]),
+      ClauseCitation("Clause_219_g_2_C_Reduced", [
+        IrsSourceIds.USC_s219__g_2,
+        IrsSourceIds.USC_s408a__c_3_A,
+        IrsSourceIds.CFR_s1_408a_3__qa3_b,
+        IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_2_2_example_illustrated__b02
       ]),
       ClauseCitation("Clause_408A_c_3_A_ReducedLimit", [
         IrsSourceIds.USC_s408a__c_3_A,
@@ -1684,8 +1728,8 @@ OutOfScopeFor([
 
   // 26 CFR § 1.408A-3, A-3(d), Example 4: modified AGI of $100,000 in 1998, a limit of $1,340.
   lemma Example_Regulation_PhasedOutLimit()
-    ensures forall reading :: Clause_408A_c_3_A_ReducedLimit(EXAMPLE_1998_MAXIMUM.value, EXAMPLE_1998_INCOME.value,
-              ROTH_START_OTHER_408Ac3.value, ROTH_RANGE_408Ac3.value, ROTH_RATIO_PLACES_AT_LEAST, reading) == EXAMPLE_1998_LIMIT.value
+    ensures forall reading, rounding :: Clause_408A_c_3_A_ReducedLimit(EXAMPLE_1998_MAXIMUM.value, EXAMPLE_1998_INCOME.value,
+              ROTH_START_OTHER_408Ac3.value, ROTH_RANGE_408Ac3.value, ROTH_RATIO_PLACES_AT_LEAST, reading, rounding) == EXAMPLE_1998_LIMIT.value
   {}
 
   const EXAMPLE_2025_INCOME := StatuteNumber(151000, "1. 151,000", IrsSourceIds.CORPUS_irs_pub_590a_2025__worksheet_2_2_example_illustrated__b01)
@@ -1694,8 +1738,8 @@ OutOfScopeFor([
   // Pub. 590-A, Worksheet 2-2: modified AGI of $151,000, a limit of $6,540. The text beside the worksheet
   // says $6,530; the statute gives the worksheet's amount.
   lemma Example_Pub590A_Worksheet2_2()
-    ensures forall reading :: Clause_408A_c_3_A_ReducedLimit(DEDUCTIBLE_AMOUNT_2025.value, EXAMPLE_2025_INCOME.value,
-              Clause_408A_c_3_B_Start(TAX_YEAR, false), ROTH_RANGE_408Ac3.value, ROTH_RATIO_PLACES_AT_LEAST, reading) == EXAMPLE_2025_LIMIT.value
+    ensures forall reading, rounding :: Clause_408A_c_3_A_ReducedLimit(DEDUCTIBLE_AMOUNT_2025.value, EXAMPLE_2025_INCOME.value,
+              Clause_408A_c_3_B_Start(TAX_YEAR, false), ROTH_RANGE_408Ac3.value, ROTH_RATIO_PLACES_AT_LEAST, reading, rounding) == EXAMPLE_2025_LIMIT.value
   {}
 
   // The published 2025 amounts follow the rules that index them.
@@ -1707,7 +1751,65 @@ OutOfScopeFor([
     ensures (ROTH_START_OTHER_2025.value - ROTH_START_OTHER_408Ac3.value) % ROTH_INDEX_ROUNDING_408Ac3.value == 0
   {}
 
+  // § 408A(c)(3)(A): “reduced”. The income never lifts the limit, also when the compensation is under $200.
+  lemma Theorem_TheReducedLimitIsNotOverTheMaximum(maximum: Dollars, income: Dollars, start: Dollars, range: Dollars, places: nat, reading: RothRatioReading)
+    requires range > 0
+    ensures Clause_408A_c_3_A_ReducedLimit(maximum, income, start, range, places, reading, ReductionRoundedDown) <= Pos(maximum)
+  {
+    if start < income < start + range {
+      var ratio := Clause_408A_c_3_A_Ratio(income - start, range, places, reading);
+      DivideNonNeg(Pos(maximum) * ratio.part, ratio.whole * REDUCTION_STEP_219g2C.value);
+    }
+  }
+
+  lemma DivideNonNeg(n: int, d: int)
+    requires n >= 0 && d > 0
+    ensures FloorDiv(n, d) >= 0
+  {}
+
   // Where the two readings of a conflict agree.
+
+  // With 10 times `tens` as the maximum, to round the reduction down is to round the limit up.
+  lemma Conflict_TenDollars_DiffersOnlyForAnOddMaximum(tens: nat, ratio: Ratio)
+    requires IsFromZeroToOne(ratio)
+    ensures Clause_219_g_2_C_Reduced(tens * REDUCTION_STEP_219g2C.value, ratio, ReductionRoundedDown)
+         == Clause_219_g_2_C_Reduced(tens * REDUCTION_STEP_219g2C.value, ratio, LimitRoundedUp)
+  {
+    var step := REDUCTION_STEP_219g2C.value;
+    var whole := ratio.whole * step;
+    var off := tens * step * ratio.part;
+    var left := tens * step * (ratio.whole - ratio.part);
+    assert left == tens * whole - off;
+    assert left >= 0;
+    CeilOfTheRest(tens, off, whole);
+    assert CeilDiv(left, whole) * step == (tens - FloorDiv(off, whole)) * step;
+  }
+
+  lemma CeilOfTheRest(q: int, off: int, d: int)
+    requires d > 0 && q * d - off >= 0
+    ensures CeilDiv(q * d - off, d) == q - FloorDiv(off, d)
+  {
+    var down := off / d;
+    var rest := off % d;
+    assert off == down * d + rest;
+    assert (q - down) * d == q * d - down * d;
+    QuotientIs(q * d - off + d - 1, d, q - down, d - 1 - rest);
+  }
+
+  lemma QuotientIs(n: int, d: int, q: int, rest: int)
+    requires d > 0 && n == q * d + rest && 0 <= rest < d
+    ensures n / d == q
+  {
+    var other := n / d;
+    assert n == other * d + n % d && 0 <= n % d < d;
+    if other > q {
+      assert (other - q - 1) * d >= 0;
+      assert (other - q) * d == (other - q - 1) * d + d;
+    } else if other < q {
+      assert (q - other - 1) * d >= 0;
+      assert (q - other) * d == (q - other - 1) * d + d;
+    }
+  }
 
   lemma Conflict_Age55_DiffersOnlyInTheYearOfTheBirthday(e: Exception)
     requires e.SeparationFromService? && !e.publicSafetyOrFirefighter

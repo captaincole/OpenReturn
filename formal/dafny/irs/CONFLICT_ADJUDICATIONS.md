@@ -603,6 +603,13 @@ Five choices depart from statute, regulation, form. Each links a source outside 
 - **Choice: the rounded decimal.** The module takes the number of places from the return, 3 or more. [26 CFR § 1.72-4(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.72-4) rounds the ratio of § 72 the same way. See `IRC_408_ProRataIraBasis`, which decides the same question for Form 8606.
 - **Dollars:** modified AGI of $150,022 gives a limit of $7,000 with three places and $6,990 with the exact ratio: $1 of tax.
 
+### `408AC3-TEN-DOLLAR-ROUNDING`: which amount goes to a multiple of $10
+
+- **Followed:** § 408A(c)(3)(A), which applies § 219(g)(2)(C) "to any reduction under this subparagraph". An amount of the reduction that is not a multiple of $10 "shall be rounded to the next lowest $10". This is the standard order.
+- **Not followed:** [26 CFR § 1.408A-3](https://www.law.cornell.edu/cfr/text/26/1.408A-3), A-3(b): "the maximum amount is rounded up to the next higher multiple of $10". Worksheet 2-2 of [Pub. 590-A](https://www.irs.gov/publications/p590a), line 8, rounds the limit up too. The engine follows the worksheet.
+- **When they differ:** only when the compensation sets the maximum and is not a multiple of $10 (lemma `Conflict_TenDollars_DiffersOnlyForAnOddMaximum`). The regulation is from the time of a $2,000 maximum, and no example of it has such a compensation. Searched for more: the conference report of 1986 on § 219(g) was not found, and Notice 87-16 could not be read.
+- **Dollars:** wages of $3,339 and modified AGI of $157,500, the middle of the range. Followed: a limit of $1,679. Not followed: $1,670. With $1,679 contributed the tax is $0 or $1.
+
 ### The choices that follow the statute
 
 These are in the standard order. No published source was found for the form's side.
