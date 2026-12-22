@@ -29,6 +29,7 @@ import vm from "node:vm";
 
 import factsMod from "../../../../engine/src/facts/index.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import {
   assertCatalogFieldId,
   bool,
@@ -36,7 +37,6 @@ import {
   num,
   SweepTracker,
 } from "../../scripts/sweepHelpers.js";
-import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");

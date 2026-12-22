@@ -48,8 +48,8 @@ import registryMod from "../../../../engine/src/registry.js";
 import type { DerivationContext } from "../../../../engine/src/types.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
-import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
+import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 
 const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
 const { getDependentFacts, getEducationCreditStudentFacts, isClaimedDependent, readForm1098TFact } =

@@ -43,8 +43,8 @@ import giftLimitsMod from "../../../../engine/src/federal/schedule-a/giftLimits.
 import filingInfoMod from "../../../../engine/src/filingInfo.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
-import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
+import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");

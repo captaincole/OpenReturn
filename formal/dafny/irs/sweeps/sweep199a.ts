@@ -45,8 +45,8 @@ import factsMod from "../../../../engine/src/facts/index.js";
 import scheduleSECopiesMod from "../../../../engine/src/federal/schedule-se/copies.js";
 import registryMod from "../../../../engine/src/registry.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
-import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
+import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 
 const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
 const {

@@ -60,8 +60,8 @@ import dwellingUseMod from "../../../../engine/src/federal/rentals/dwellingUse.j
 import type { resolveFilingInfo } from "../../../../engine/src/filingInfo.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
-import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
+import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
 
 const { allocateAllLosses, lossAllocation } =
   allocationMod as typeof import("../../../../engine/src/federal/8582/allocation.js");
