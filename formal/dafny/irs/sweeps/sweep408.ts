@@ -14,7 +14,7 @@
  *   - Lines of a section with its own module: Schedule 1 line 20, the deduction of § 219
  *     (IRC_062_Adjustments). What § 219 allows without its phase-out is figured by that module's
  *     clauses, from the W-2 wages and birth dates, plus Schedule 1 lines 2a, 15 and 16 and Schedule SE
- *     line 6 for other pay.
+ *     line 3 for other pay (219F1-SELF-EMPLOYMENT-EARNINGS).
  *   - Lines of a section with NO module, so nothing here proves them: Form 8915-F line 3 column (b)
  *     and line 4 column (b), the qualified disaster distributions of § 72(t)(11), and line 26, their
  *     income of the year, which line 4b adds.
@@ -404,7 +404,7 @@ function allowableWithoutPhaseOut(scenario: Scenario, result: Evaluated, owner: 
   const others = answersOf(scenario, "traditional", other);
   const otherPay =
     line(result, "schedule-1", "0.line.2a") +
-    line(result, "schedule-se", "0.line.6") -
+    line(result, "schedule-se", "0.line.3") -
     line(result, "schedule-1", "1.line.15") -
     line(result, "schedule-1", "1.line.16");
   const pay = wagesOf(scenario, owner) + (owner === "taxpayer" ? Math.max(0, otherPay) : 0);
@@ -419,9 +419,10 @@ function allowableWithoutPhaseOut(scenario: Scenario, result: Evaluated, owner: 
     big(0),
   );
   const limit = section219.Clause__219__b__5__DeductibleAmount(isAge50(scenario, owner));
-  return section219
-    .Clause__219__IndividualDeduction(big(contributed), compensation, limit)
-    .toNumber();
+  return Math.min(
+    contributed,
+    section219.Clause__219__b__1__Maximum(limit, compensation).toNumber(),
+  );
 }
 
 function contributionFacts(scenario: Scenario, result: Evaluated, owner: Owner): FactsInput {

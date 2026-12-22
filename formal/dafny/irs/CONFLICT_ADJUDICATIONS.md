@@ -562,6 +562,92 @@ The line 1 instructions subtract the deduction from the contributions. § 408(o)
 
 The statute is followed in both. The reasons are in the records of `IRC_408_ProRataIraBasis.dfy`.
 
+## Sections 62(a)(2)(D), 219 and 221: educator expenses, the IRA deduction and student loan interest (`IRC_062_Adjustments`)
+
+26 CFR § 1.219-1 and § 1.219-2 describe the law of 1980: 15 percent of compensation, $1,500, and no deduction at all for a person with a plan. The statute replaced those rules. What still holds there is the meaning of compensation (§ 1.219-1(c)(1)).
+
+### `219G-SURVIVING-SPOUSE`: the income range of a surviving spouse
+
+- **Statute,** § 219(g)(3)(B) and (g)(2)(A)(ii): the higher start is for "a taxpayer filing a joint return", the lower one for "any other taxpayer", and the range is $20,000 "in the case of a joint return". A surviving spouse files no joint return.
+- **Worksheet line 2 and Pub. 590-A,** Table 1-2: $126,000 to $146,000 for a "qualifying surviving spouse".
+- **Choice: the joint range.** The IRS read it so in the first year of the rule. [Notice 87-16](https://www.tzlcpas.com/not8716a.htm), Q&A A5: "in those cases in which the survivor meets the filing status requirements under section 2(a) of the Code, the survivor will use the same $40,000 applicable dollar limitation used by married taxpayers filing jointly". [Notice 2024-80](https://www.irs.gov/pub/irs-drop/n-24-80.pdf) sets the amount for 2025 "for taxpayers who are active participants filing a joint return or as a qualifying widow(er)" at $126,000. Neither notice names the width of the range; the worksheet does.
+- **Searched:** the amendments of § 219(g) ([notes](https://www.law.cornell.edu/uscode/text/26/219)): none names a surviving spouse. The regulations have nothing on § 219(g). No committee report on the point was found.
+- **The neighbors:** `408AC3-SURVIVING-SPOUSE` decides the same question the same way. Section 221(b)(2)(B) also says "in the case of a joint return", and there the worksheet gives a surviving spouse the $85,000 of a single person, as the words do.
+- **Dollars:** a surviving spouse with a plan at work, $100,000 of income and a $7,000 contribution. Followed: $7,000. By the words: $0.
+
+### `219F1-OLD-ALIMONY`: alimony as compensation
+
+- **Followed:** alimony under an agreement made before 2019 is compensation. Section 11051(b)(3)(C) of Pub. L. 115-97 struck the sentence that said so, and applies to an agreement "executed after Dec. 31, 2018", or modified later to say so ([effective date note](https://www.law.cornell.edu/uscode/text/26/219)). [26 CFR § 1.408A-3](https://www.law.cornell.edu/cfr/text/26/1.408A-3), A-4, and Pub. 590-A count it.
+- **Not followed:** the library's § 219(f)(1), which no longer has the sentence.
+- **Dollars:** wages of $1,000 and alimony of $5,000, contribution $7,000. Followed: $6,000. Not followed: $1,000.
+
+### `219F1-SELF-EMPLOYMENT-EARNINGS`: a business profit as compensation
+
+- **Followed:** the profit (Schedule SE line 3), less the deductible part of the tax and less the plan deduction. § 401(c)(2)(A)(vi) takes net earnings "with regard to the deduction allowed to the taxpayer by section 164(f)", and § 1402(a)(12) has its 7.65 percent "in lieu of" that deduction. So a person has one of the two.
+- **Not followed:** worksheet line 9 read with the lines of Schedule SE: 92.35 percent of the profit, less the deductible part again.
+- **Support:** Pub. 590-A ("the net earnings from your trade or business ... reduced by" the two deductions), and the IRS page [Calculating your own retirement plan contribution](https://www.irs.gov/retirement-plans/self-employed-individuals-calculating-your-own-retirement-plan-contribution-and-deduction), whose example subtracts half of the tax from a Schedule C net profit of $100,000.
+- **Dollars:** a profit of $7,500 and no other pay, contribution $7,000. Followed: $6,970. Not followed, and the engine's line 20: $6,396. The engine's Form 5329 follows Pub. 590-A (its decision `5329-4`).
+
+### `219B1-PLAN-CONTRIBUTIONS`: a § 501(c)(18) plan and the IRA limit
+
+- **Followed:** § 219(b)(1) limits the deduction "under subsection (a)", which by (e)(2) holds the plan contributions too, and (b)(3) lets those have their own limit "notwithstanding paragraph (1)". The IRA contributions have what is left. [Pub. 590-A](https://www.irs.gov/publications/p590a): "This limit is reduced by any contributions made to a section 501(c)(18) plan on your behalf."
+- **Not followed:** the IRA Deduction Worksheet, which has no line for it. The engine has none either.
+- **Dollars:** wages of $40,000, $1,000 to such a plan and $7,000 to an IRA. Followed: $6,000 on line 20. Not followed: $7,000.
+
+### `219C-WORKSHEET-LINE-10`: the compensation of a couple
+
+- **Followed:** § 219(c)(2)(B), only the spouse with less compensation counts the other's.
+- **Not followed:** worksheet line 10, the compensation of both for each spouse, when it is at least their two limits. Worksheet 1-2 of Pub. 590-A follows the statute.
+- **Dollars:** both have $7,500, one is 50 or older, and they contribute $8,000 and $7,000. Followed: $14,500. Not followed: $15,000. The engine reports a gap on line 20 of every joint return with a contribution.
+
+### `219F6-ROTH-CONTRIBUTIONS`: Roth IRA contributions and an excess of an earlier year (OPEN)
+
+- **Followed:** the room under the limit is what is left after the contributions to every IRA. § 219(f)(6)(A) says "contributions to an individual retirement plan", and § 408A(a) treats a Roth IRA as one. The instructions for Form 5329, line 10, do the same.
+- **Not followed:** Worksheet 1-5 of Pub. 590-A, which takes off "amounts contributed to your traditional IRAs".
+- **For the choice:** § 4973(b)(2)(C) takes off the Roth IRA contributions when it lowers the excess. By the other reading a part is deducted now and stays in the excess of the next year, when it could be deducted again.
+- **Against it:** § 4973(b)(2)(C) names the Roth IRA, and § 219(f)(6) does not. No ruling or commentary found decides it.
+- **Dollars:** $6,000 of an earlier excess is left, and $1,500 went to a traditional IRA and $2,000 to a Roth IRA. Followed, and the engine: $5,000. Not followed: $7,000.
+
+### `219F6-PHASED-OUT-LIMIT`: which limit the earlier excess fills (OPEN)
+
+- **Followed:** § 219(f)(6)(A), "the maximum amount allowable as a deduction under this section", so after the reduction of (g). Worksheet 1-5 of Pub. 590-A starts from "Maximum IRA deduction for the current year".
+- **Not followed:** Form 5329 line 10, the limit before that reduction, which § 4973(b) prescribes for its own purposes only. Its instructions carry the amount to the IRA Deduction Worksheet. No published source found speaks of the difference.
+- **Dollars:** a plan at work, income $84,000, $5,000 of an earlier excess, $1,000 to a traditional IRA and $2,000 to a Roth IRA. Followed: $1,500. Not followed, and the engine: $3,500. With no Roth IRA contribution the two agree.
+
+### `219G3A-WORKSHEET-1-1`: what comes back into the income
+
+- **Followed:** § 219(g)(3)(A)(ii), "without regard to sections 85(c), 135, 137, 221, and 911 or the deduction allowable under this section". The deduction for a § 501(c)(18) plan (line 24f) is a deduction of § 219. Without § 135 nothing reduces the educator expenses.
+- **Not followed:** Worksheet 1-1 of Pub. 590-A, which adds back line 20 and leaves line 24f and the reduced line 11 as they are.
+- **Section 911:** the words are "without regard to", so the income goes up by the exclusion less the denied deductions, and by the housing deduction. Worksheet 1-1, lines 3 and 4, says the same. Sections 24, 25A and 36B have other words: see `221-B2C-REGULATION`.
+- **Dollars:** a plan at work and $84,000 of wages, $1,000 of it paid to a § 501(c)(18) plan. Followed: a limit of $3,500. Not followed, and the engine: $4,200.
+
+### `221-B2C-REGULATION`: income excluded under §§ 911, 931 and 933
+
+- **Followed:** § 221(b)(2)(C)(i), adjusted gross income "without regard to ... sections 85(c) 911, 931, and 933". Without them the income is in, the deductions that they deny are allowed, and the foreign housing deduction of § 911(c)(4) is gone. Worksheet 4-1 of Pub. 970 has these amounts.
+- **Not followed:** [26 CFR § 1.221-1(d)(2)](https://www.law.cornell.edu/cfr/text/26/1.221-1), adjusted gross income "increased by any amount excluded from gross income under section 911, 931, or 933".
+- **The neighbors:** those are the words of §§ 24(b)(1), 25A(d)(2) and 36B(d)(2)(B)(i), and there the modules follow them: the gross amount, and no housing deduction (`24-B1-DENIED-DEDUCTIONS`, `24-B1-HOUSING-DEDUCTION`). Sections 219 and 221 say something else, so the result differs. The rule is the same: the words of the statute.
+- **Dollars:** income of $80,000 after a housing deduction of $1,000, $12,000 excluded and $2,000 denied, interest $2,500. Followed: income $91,000, deduction $1,500. By the regulation: $92,000 and $1,333.
+
+### `221-B2B-RATIO-PLACES`: the ratio that lowers the deduction
+
+- **Followed:** § 221(b)(2)(B), "the same ratio", with no rounding. **Not followed:** worksheet line 7, a decimal "rounded to at least three places".
+- **The neighbors:** `25A-D1-RATIO-PRECISION`, `408-LINE10-RATIO-PRECISION` and `408AC3-ROTH-RATIO-PLACES` accept the filer's decimal, because the return shows its places or an amount that depends on them. This worksheet is not filed, so the check cannot know them. A return with three places can be $1 or $2 away, and the check rejects it. The ratio of § 219(g)(2) has no such line: the worksheet multiplies by 70 or 35 percent, which is exact.
+- **Dollars:** interest $2,000, income $90,600. Followed, and the engine: $1,253. With 0.373: $1,254.
+
+### `62D2-JOINT-EXCLUSION`: two educators and one exclusion (OPEN)
+
+- **The question:** § 62(d)(2) allows expenses "only to the extent the amount of such expenses exceeds the amount excludable under section 135". A joint return has one exclusion, and neither the statute nor the line 11 instructions say whose expenses it reduces.
+- **Followed, and the engine:** it comes off the expenses of both together, once. **Not followed:** off each educator's own expenses.
+- **Dollars:** $500 and $300 of expenses and $200 excluded. Followed: $600. Not followed: $400. No published source was found.
+
+### Points with one answer
+
+- **The rounding to $10,** § 219(g)(2)(C): the statute rounds the reduction down and the worksheet rounds the limit up. For $7,000 and $8,000 that is one amount (lemma `RoundingTheReductionDownRoundsTheLimitUp`). `408AC3-TEN-DOLLAR-ROUNDING` differs because a Roth IRA's maximum can be an odd amount of compensation.
+- **Pub. 590-A, Worksheet 1-2, Example 1** prints $6,825 for a joint income of $126,500. Its own line 4 says to go up to a multiple of $10, so $6,830, as the statute gives.
+- **Nontaxable pay in Form W-2 box 1** is not compensation: § 219(b)(1)(B) counts what is includible in gross income. [IRS information letter 2015-0026](https://www.irs.gov/pub/irs-wd/15-0026.pdf) says so of Medicaid waiver payments. The engine counts them.
+- **Cents:** § 6102(c) and 26 CFR § 301.6102-1(c) round the amount of the line and nothing before it. The engine is $1 low on an exact 50 cents and $1 high just under it.
+- **Born on January 1, 1976:** the sweeps take age 50 from the birthday, so this person is 49 at the end of 2025. `25A-I-JANUARY-1-BIRTHDAY` shows that the texts on such a birthday differ. No scenario has one.
+
 ## § 911 (`IRC_911_ForeignEarnedIncome`)
 
 Fourteen places where two texts differ. Five choices depart from the order statute, regulation, form; each has a source below. Two are open for a tax professional. The other records follow the order, and their reasons are in the module.

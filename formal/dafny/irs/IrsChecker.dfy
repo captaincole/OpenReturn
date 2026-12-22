@@ -57,6 +57,7 @@ module IrsChecker {
     + IRC_036B_PremiumTaxCredit.ConflictRecords()
     + IRC_038_GeneralBusinessCredit.ConflictRecords()
     + IRC_055_AMT.ConflictRecords()
+    + IRC_062_Adjustments.ConflictRecords()
     + IRC_072t_4973_RetirementPenalties.ModuleConflictRecords()
     + IRC_083_422_EquityComp.ConflictRecords()
     + IRC_1031_LikeKindExchange.ConflictRecords()
