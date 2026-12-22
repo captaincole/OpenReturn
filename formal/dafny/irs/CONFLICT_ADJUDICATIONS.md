@@ -35,7 +35,7 @@
 | # | Conflict ID | Module | Safe Default | Unresolved Primary Clash |
 |---|---|---|---|---|
 | 1 | **`25C-B2-CATEGORY-VS-ITEM`** | `IRC_025C_025D_ResidentialEnergy.dfy` | `PerCategoryForm5695` | [26 U.S.C. § 25C(b)(2)](https://www.law.cornell.edu/uscode/text/26/25C) & [IRS FS-2025-01](https://www.irs.gov/newsroom/frequently-asked-questions-about-energy-efficient-home-improvements-and-residential-clean-energy-property-credits) cap residential energy property at `$600` **"per item"** (within `$1,200` annual cap), whereas [2025 Form 5695 Part II Sec. B](https://www.irs.gov/pub/irs-pdf/f5695.pdf) sums all units per category and prints *"Do not enter more than $600"* on Lines 22d/23d/24d/25e (enforced by IRS MeF). Escalate multi-unit same-category claims to CPA. |
-| 2 | **`408D-PRIOR-15C-BASIS`** *(formerly `8606-1`)* | `IRC_408_ProRataIraBasis.dfy` | `AddOnCurrentLine14` | [2025 Form 8606 Instructions](https://www.irs.gov/instructions/i8606) internally contradict each other on prior-year Line 15c Worksheet line 6 basis (excess SECURE 2.0 repayments under [§ 72(t)(2)(H)/(I)/(K)/(L)](https://www.law.cornell.edu/uscode/text/26/72)): the **Line 2 Total Basis Chart** adds it to **current Line 2** (sounder under [§ 408(d)(2)](https://www.law.cornell.edu/uscode/text/26/408)), whereas **Line 14 instructions** add it to **current Line 14** (conservative; matches prior Line 14). CPA must pick one path and ensure basis is counted once. |
+| 2 | **`408D-PRIOR-15C-BASIS`** *(formerly `8606-1`)* | `IRC_408_ProRataIraBasis.dfy` | `OnLine2` | Settled on 2026-12-21 by § 408(d)(2)(C); see the section on § 408 below. The engine decided the other way: decision `8606-1` in `engine/src/federal/8606/DECISIONS.md`. |
 
 ---
 
@@ -201,3 +201,57 @@ Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-2
 
 - **Followed:** the statute, more than $500 for one property with its similar items. **Not followed:** the header of Form 8283, more than $500 for all property. The engine files the form in both cases, which passes under both.
 - **Dollars:** none on Schedule A.
+
+---
+
+## § 408 and § 408A (`IRC_408_ProRataIraBasis`)
+
+One choice departs from the statute's words (`408-LINE10-RATIO-PRECISION`) and has published evidence. The others follow the standard order. They are listed because the texts differ. `sweep408.ts` prints each case where the engine gives another result.
+
+Searched for each: every example of 26 CFR 1.408A-4, 1.408A-5 and 1.408A-6, 26 CFR 1.408-4 and 1.72-4, Pub. 590-A and 590-B, Notices 87-16, 2005-92, 2020-50, 2020-68 and 2024-55, and the 2024, 2025 and draft 2026 instructions for Form 8606.
+
+### `408-LINE10-RATIO-PRECISION`: a rounded decimal, not the exact fraction
+
+§ 72(e)(8)(B) gives the basis part "the same ratio" as basis bears to the balance. Line 10 of Form 8606 rounds the ratio "to at least 3 places". The module takes the number of places from the return, 3 or more, and requires the exact rounding to that number.
+
+- [26 CFR § 1.72-4(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.72-4). The regulation rounds the ratio of § 72 the same way: "79.1 percent (79.06 rounded to the nearest tenth)", which is 0.791, and applies the rounded ratio to the amount received.
+- [Notice 87-16](https://webarchive.library.unt.edu/eot2008/20090508061638/http://www.irs.gov/pub/irs-tege/notice87_16.pdf), part III. Its first example makes $1,714.30 of $5,000 nontaxable. That is 0.34286 × $5,000; the exact fraction gives $1,714.29.
+
+### `408D-PRIOR-15C-BASIS`: this year's line 2 (the engine: line 14, decision `8606-1`)
+
+Line 6 of an earlier Line 15c Worksheet is basis that a repayment put back. The Total Basis Chart adds it to line 2. The line 14 instructions add it to line 14, where it lowers tax from next year only. § 408(d)(2)(C) computes the investment in the contract "as of the close of the calendar year in which the taxable year begins", and by then the money is back in the IRA. Line 22 of the same instructions treats the Roth amount this way: it goes on this year's line.
+
+**What the engine decided:** decision `8606-1` in `engine/src/federal/8606/DECISIONS.md` (2026-11-29) follows the line 14 text, "the rule written for the amount". That decision was made without the statute: its row says "Not in the library: the federal law file is not installed." With $10,000 on line 2, a $1,000 carryover, $20,000 paid out and $80,000 left, the engine makes $2,000 nontaxable this year and the module $2,200. The drafts of the 2026 instructions keep both texts, so no later IRS text settles it.
+
+### `72T2H-REPAYMENT-ORDER`: a repayment to an IRA takes its share of the income (OPEN)
+
+**OPEN: for a tax professional.** The module follows the statute. The engine follows a published IRS worksheet.
+
+A birth or adoption, emergency, domestic abuse or terminal illness distribution can be repaid. § 72(t)(2)(H)(v)(IV) then treats it, "to the extent of the amount of the contribution", as a rollover under § 408(d)(3). Where the money goes decides the rest:
+
+- **To an IRA:** income and basis go back together, in their shares. The basis was never used, so line 14 of this year keeps it.
+- **To an employer plan:** § 408(d)(3)(H) treats that part "as from income on the contract". The income goes first, up to the income in the distribution.
+
+Line 3e of the Line 15c Worksheet takes every repayment off the income first, and line 6 carries the basis in it to the next form. Example 1 of the instructions: $12,500 paid out, $10,000 of it income, $3,000 of a $5,000 birth distribution repaid. Line 15c is $7,000 by the worksheet, $7,000 by the statute with a 401(k), and $7,600 by the statute with an IRA. In the last case $600 of basis stays on line 14.
+
+- For the share: [Notice 87-16](https://webarchive.library.unt.edu/eot2008/20090508061638/http://www.irs.gov/pub/irs-tege/notice87_16.pdf), question D3. May a person keep the basis and roll over only the taxable portion? No: "the amount withdrawn less the amount rolled over is the amount actually distributed. This amount would be used in the pro rata calculation".
+- For the share: [Pub. 590-B](https://www.irs.gov/publications/p590b), Early Distribution Repayments: "If you are repaying less than the full distribution, you must figure the part of the distribution that was taxable when distributed. This will be the amount you lower your income". Its ratio is another one: basis over the value at the end of the year, without the distributions.
+- Against it: [Notice 2020-50](https://www.irs.gov/pub/irs-drop/n-20-50.pdf) and [Notice 2005-92](https://www.irs.gov/pub/irs-drop/n-05-92.pdf), section 4.D of each. A recontribution of a coronavirus or a Katrina distribution reduces the amount in gross income by "the amount of the recontribution". No example in them has basis.
+
+The engine's facts do not say where a repayment went. The sweep takes an IRA, because the engine takes the repayment off the year-end value of the IRAs.
+
+### `408D9E-HSA-BASIS`: a transfer to a health savings account can use basis
+
+The line 7 instructions leave out the whole transfer. § 408(d)(9)(E) counts it as income only as far as all the IRAs hold income; the rest is basis. A $5,000 IRA with $3,000 of basis and a $4,300 transfer: $2,000 is income and not taxed, $2,300 of basis leaves, and $700 is left. By the instructions $3,000 of basis would stay for an IRA of $700. The engine leaves the whole transfer out.
+
+### `408D2C-WORKSHEET-1-1`: only the nondeductible part counts
+
+[Pub. 590-B](https://www.irs.gov/publications/p590b), Worksheet 1-1, counts every contribution for the year as basis when part of it may not be deductible. Its example (Rose) makes $460 of a $5,000 conversion nontaxable. By § 408(d)(2)(C), with her $800 of nondeductible contributions, it is $160. The engine reports a gap for this case.
+
+### `408O2-LINE1-LIMIT`: nothing above the yearly limit is basis
+
+The line 1 instructions subtract the deduction from the contributions. § 408(o)(2)(A) and (B) cap the result at what § 219 allows without its phase-out, less the deduction. [Notice 87-16](https://webarchive.library.unt.edu/eot2008/20090508061638/http://www.irs.gov/pub/irs-tege/notice87_16.pdf), part II, and Pub. 590-A ("the difference between your total permitted contributions and your IRA deduction") say the same.
+
+### `408O4-LINE14-FLOOR` and `408D2-REG-ZERO-BASIS`
+
+The statute is followed in both. The reasons are in the records of `IRC_408_ProRataIraBasis.dfy`.
