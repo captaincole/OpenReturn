@@ -1078,22 +1078,22 @@ function exactShares(amounts: readonly number[], netted: number): number[] {
 
 function lawfulSnapshot(input: FactsInput, usesForm8995: boolean): Snapshot {
   const facts = factsOf(input);
-  const at = M.PositionOfReturn(facts);
-  const listed = M.ListedBusinesses(facts.dtor_businesses, at);
-  const ofEach = M.QbiOfEach(listed);
-  const earlier = M.Clause__199A__c__2__EarlierLosses(facts);
-  const netted = M.Clause__199A__1__d__2__iii__LossesNetted(ofEach, earlier);
+  const at = rules.PositionOfReturn(facts);
+  const listed = rules.ListedBusinesses(facts.dtor_businesses, at);
+  const ofEach = rules.QbiOfEach(listed);
+  const earlier = rules.Clause__199A__c__2__EarlierLosses(facts);
+  const netted = rules.Clause__199A__1__d__2__iii__LossesNetted(ofEach, earlier);
   const adjusted = exactShares(amountsOf(ofEach), netted.toNumber());
-  const components = M.ComponentOfEach(listed, toSeq(adjusted), at);
+  const components = rules.ComponentOfEach(listed, toSeq(adjusted), at);
   const component = usesForm8995
-    ? M.Clause__199A__1__c__1__SimplifiedComponent(ofEach, earlier)
-    : M.Clause__199A__b__1__A__Sum(components, earlier);
-  const reitPtp = M.Clause__199A__1__d__3__i__CombinedReitPtp(facts, at);
-  const reitPtpComponent = M.Clause__199A__b__1__B__ReitPtpComponent(reitPtp);
+    ? rules.Clause__199A__1__c__1__SimplifiedComponent(ofEach, earlier)
+    : rules.Clause__199A__b__1__A__Sum(components, earlier);
+  const reitPtp = rules.Clause__199A__1__d__3__i__CombinedReitPtp(facts, at);
+  const reitPtpComponent = rules.Clause__199A__b__1__B__ReitPtpComponent(reitPtp);
   const combined = component.plus(reitPtpComponent);
-  const limit = M.Clause__199A__a__2__IncomeLimit(facts);
-  const deduction = M.Clause__199A__a__Deduction(combined, limit);
-  const cooperative = M.Clause__199A__g__2__CooperativeDeduction(facts, deduction);
+  const limit = rules.Clause__199A__a__2__IncomeLimit(facts);
+  const deduction = rules.Clause__199A__a__Deduction(combined, limit);
+  const cooperative = rules.Clause__199A__g__2__CooperativeDeduction(facts, deduction);
   return {
     usesForm8995,
     qbiOfEach: amountsOf(ofEach),
@@ -1106,8 +1106,8 @@ function lawfulSnapshot(input: FactsInput, usesForm8995: boolean): Snapshot {
     deduction: deduction.toNumber(),
     cooperativeDeduction: cooperative.toNumber(),
     totalDeduction: deduction.plus(cooperative).toNumber(),
-    lossCarryforward: M.Clause__199A__c__2__CarryforwardOut(ofEach, earlier).toNumber(),
-    reitPtpCarryforward: M.Clause__199A__1__d__3__iii__ReitPtpCarryforward(reitPtp).toNumber(),
+    lossCarryforward: rules.Clause__199A__c__2__CarryforwardOut(ofEach, earlier).toNumber(),
+    reitPtpCarryforward: rules.Clause__199A__1__d__3__iii__ReitPtpCarryforward(reitPtp).toNumber(),
     printed: [],
   };
 }
