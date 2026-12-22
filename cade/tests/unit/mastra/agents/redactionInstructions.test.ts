@@ -63,7 +63,9 @@ describe.each(conversations)(
       expect(rules).toContain("`[SSN-1]`");
       expect(rules).toContain("`[SSN-1b]` is `[SSN-1]`");
       expect(rules).toContain(`pass it to tools exactly as written`);
-      expect(rules).toContain(`never show a token to the ${person}`);
+      /* web/lib/tokens.ts puts the value in when it draws the text. */
+      expect(rules).toContain(`Write it the same way to the ${person}, brackets included`);
+      expect(rules).toContain("only its last four digits");
       /* The words the text of a document has (documents/forModel.ts). */
       expect(rules).toMatch(/a line that starts `\[Document`.*`\[End of document`/);
       expect(rules).toContain(`\`${UNSURE.trim()}\` was hard to read`);
