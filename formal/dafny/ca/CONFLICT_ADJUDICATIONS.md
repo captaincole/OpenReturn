@@ -36,6 +36,23 @@ Modules `CA_RTC_17041_TaxBrackets` and `CA_RTC_17041_NR_NonresidentRatio`. Each 
 - **Followed:** the fourth digit is rounded. **Not followed:** "Carry the decimal to four places" read as cutting off the other digits.
 - **Evidence:** in [Appeal of Williams](https://ota.ca.gov/wp-content/uploads/sites/54/2023/02/21047552-Williams-Opinion-112222wm-1.pdf) the quotients are 0.63285 and 0.07065, and the opinion uses 0.6329 and 0.0707.
 
+### CA17304-TOTAL-BELOW-ZERO (open for a tax professional)
+
+**The question.** A loss from another state makes total AGI negative, and California AGI is above 0. What part of the deductions does § 17304 allow?
+
+- **Followed:** none. Schedule CA (540NR), Part IV, line 3, divides California AGI by total AGI: "If less than zero, enter -0-". The instructions for line 19a give the same answer for the alimony ratio, which § 17302(a) states in the same words as § 17304.
+- **Not followed:** every deduction. The engine does this.
+- **What the statute says:** the deductions are allowed "in the ratio (not to exceed 1.00) that California adjusted gross income ... bears to total adjusted gross income". It has an upper limit and says nothing of a ratio below 0. §§ 17041(b) and (i), 17055 and 17301.5 do not say it either.
+- **Against it:** the Board gave the reason for the limit in Tax News, September/October 2002, [page 6 of a copy](https://www.taxtopics.net/AB1115.pdf): "so that the allowable California deductions do not exceed what was actually incurred by the nonresident or part-year resident". That reason fits a loss from another state of any size. With $1 of total AGI every deduction is allowed, and with -$1 none is.
+- **Example:** California AGI of $2,000,000, total AGI of -$100,000 and the standard deduction of $5,706. Followed: line 72 is $10,000. Not followed: $9,943. Line 37 is 0 in both, because there is no tax on a total taxable income of 0.
+- **Searched, and nothing found:** FTB Pub. 1100 ("the result cannot exceed 1.0", and no example with a negative total), the 2025 booklet for Form 540NR and the instructions for Schedule CA (540NR), Tax News on Assembly Bill 1115, Appeal of Williams, and the web for opinions of the Office of Tax Appeals.
+
+**The other pairs of signs.** They are in the code, at `Clause_17304_Share`.
+
+- **Total above 0:** the statute decides from 0 to 1.00, and the form's 0 decides a California loss.
+- **Total of 0, California AGI above 0:** no text says it, and the form's division has no result. The module allows every deduction, as the limit of 1.00 does for a small total above 0. The engine does too.
+- **Both below 0:** the quotient is above 0, so -$50,000 and -$100,000 give .5000 in both readings of the digits. The engine enters 0. No tax changes, because California taxable income is 0.
+
 ### CA17055-RATIO-ABOVE-ONE (open for a tax professional)
 
 - **Followed:** § 17055(a), which does not limit the ratio to 1. **Not followed:** lines 38 and 54, "If more than 1, enter 1.0000".

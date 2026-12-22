@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/ca/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-ca.db (sha256: ffddcb98a3351b8f0634b34c19482118a51448494736717008ec8d61cfeeccc7)
- * Constants:       69 section IDs, 683 block IDs
+ * Constants:       69 section IDs, 684 block IDs
  */
 
 module CaSourceIds {
@@ -247,6 +247,7 @@ module CaSourceIds {
   const CORPUS_ca_540nr_face_2025__face_page_2__b01: string := "ca-540nr-face-2025::sec::face-page-2::b01"
   const CORPUS_ca_540nr_face_2025__face_page_2__b02: string := "ca-540nr-face-2025::sec::face-page-2::b02"
   const CORPUS_ca_540nr_face_2025__face_page_3__b01: string := "ca-540nr-face-2025::sec::face-page-3::b01"
+  const CORPUS_ca_540nr_sched_ca_face_2025__face_part_iv__b01: string := "ca-540nr-sched-ca-face-2025::sec::face-part-iv::b01"
   const CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05: string := "ca-540nr-sched-ca-inst-2025::sec::line-11-through-line-25::b05"
   const CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b06: string := "ca-540nr-sched-ca-inst-2025::sec::line-11-through-line-25::b06"
   const CORPUS_ca_540nr_sched_p_face_2025__face_part_iii__b02: string := "ca-540nr-sched-p-face-2025::sec::face-part-iii::b02"

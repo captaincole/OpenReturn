@@ -9,7 +9,8 @@
  *   - The scenario's facts and decisions: filingStatus, dependentOfAnother, spouseItemizes,
  *     personalExemptions (from the dates of birth and the answers on blindness and line 6), and the
  *     three household credits (`ca_household_credits.qualification`).
- *   - The engine says that Schedule P (540NR) files: creditsOnScheduleP.
+ *   - The engine says that a form files: creditsOnScheduleP (Schedule P (540NR)) and hasLumpSumTax
+ *     (Schedule G-1). No checked return has Schedule G-1, because the engine reports a gap there.
  *   - Engine lines. No California sweep checks these amounts, so a wrong one passes here:
  *       federalAgi: Form 1040 line 11b.
  *       scheduleCaColumnB, scheduleCaColumnC, californiaAgi: Schedule CA (540NR) line 27, columns B, C
@@ -91,6 +92,7 @@ interface NonresidentFacts {
   spouseItemizes: boolean;
   personalExemptions: number;
   dependentExemptions: number;
+  hasLumpSumTax: boolean;
   otherTax: number;
   jointCustody: boolean;
   dependentParent: boolean;
@@ -248,6 +250,7 @@ function factsOf(scenario: Scenario, result: Evaluated): NonresidentFacts {
     spouseItemizes: factValue(scenario, "filing_status.spouse_itemizes") === true,
     personalExemptions: personalExemptions(scenario),
     dependentExemptions: num(fields, `${FORM}.0.line.10_dependent_exemption_count`),
+    hasLumpSumTax: files(result, "schedule-g-1"),
     otherTax: num(fields, `${FORM}.1.line.41_tax_amount`),
     jointCustody: household.jointCustodyHeadOfHousehold === true,
     dependentParent: household.dependentParent === true,
@@ -413,6 +416,7 @@ const NO_FACTS: NonresidentFacts = {
   spouseItemizes: false,
   personalExemptions: 1,
   dependentExemptions: 0,
+  hasLumpSumTax: false,
   otherTax: 0,
   jointCustody: false,
   dependentParent: false,
@@ -533,6 +537,62 @@ const engineLossElsewhere = (): number => {
   return proratedHouseholdCredits({ jointCustody: credit }, caShare(40_000, 32_000));
 };
 
+/*
+ * § 17304: the ratio of Part IV, line 3, in ten-thousandths, and the deductions of line 4 in both
+ * readings of the digits, by hand, for each pair of signs. The deductions are $5,706.
+ */
+const SIGNS: Array<[total: number, california: number, ratio: number, deductions: number]> = [
+  [100_000, 50_000, 5000, 2853],
+  [100_000, 200_000, 10_000, 5706],
+  [100_000, -50_000, 0, 0],
+  [1, 2_000_000, 10_000, 5706],
+  [0, 2_000_000, 10_000, 5706],
+  [0, -50_000, 0, 0],
+  [-1, 2_000_000, 0, 0],
+  [-100_000, 2_000_000, 0, 0],
+  [-100_000, -50_000, 5000, 2853],
+  [-100_000, -200_000, 10_000, 5706],
+  [-100_000, 0, 0, 0],
+];
+
+function checkSignsOfTheRatio(): void {
+  const { create_FourDigits, create_Exact } = nonresident.RatioDigits;
+  console.log("§ 17304 for each pair of signs, with deductions of $5,706:");
+  for (const [total, california, ratio, deductions] of SIGNS) {
+    const share = rules.Clause__17304__Share(int(california), int(total));
+    const allowed = [create_FourDigits(), create_Exact()].map((digits) =>
+      rules.DeductionsInTheShare(int(5706), share, digits).toNumber(),
+    );
+    const facts = { federalAgi: total, californiaAgi: california };
+    const [line3, line4] = ["DeductionRatio", "CaliforniaDeductions"].map((name) =>
+      lawAmount(`Clause__17304__${name}`, facts),
+    );
+    const what = `total AGI ${total}, California AGI ${california}`;
+    console.log(`  - ${what}: ratio ${line3}, deductions ${line4} (exact ratio: ${allowed[1]})`);
+    if (line3 === ratio && [line4, ...allowed].every((amount) => amount === deductions))
+      tracker.recordPass();
+    else
+      tracker.recordFail(
+        `${what}: ${line3}, ${line4}, ${allowed}; by hand ${ratio}, ${deductions}`,
+      );
+  }
+}
+
+/* § 17048(b)(1): with Schedule G-1 the tax on $50,040 is $1,537 from the brackets, not $1,535. */
+function lumpSumExample(): void {
+  const facts = { federalAgi: 55_746, californiaAgi: 55_746 };
+  const found = [false, true].map((hasLumpSumTax) => {
+    const given = { ...facts, hasLumpSumTax };
+    const isTable = rules.Clause__540NR__Line31__TaxTableBox(
+      factsToDafny({ ...NO_FACTS, ...given }),
+    );
+    return `${isTable ? "table" : "brackets"} ${lawAmount("Clause__17041__b__2__TaxAsAResident", given)}`;
+  });
+  console.log(`Schedule G-1 on Form 540NR, total taxable income $50,040: ${found.join(", ")}`);
+  if (found.join() === "table 1535,brackets 1537") tracker.recordPass();
+  else tracker.recordFail(`Schedule G-1 on Form 540NR: ${found}`);
+}
+
 const LOSS_IN_BOTH = { federalAgi: -100_000, californiaAgi: -50_000 };
 const NEGATIVE_TOTAL = { federalAgi: -100_000, californiaAgi: 2_000_000 };
 const SENIOR = { status: "married_filing_separately", spouseItemizes: true, seniorHead: true };
@@ -554,7 +614,7 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
   },
   {
     what: "line 72, California AGI $2,000,000 and total AGI -$100,000",
-    why: "Part IV line 3 says 'If less than zero, enter 0', so no deduction is California's. The engine takes the whole deduction (caShare in 540nr/lines.ts)",
+    why: "An open question (CA17304-TOTAL-BELOW-ZERO), and not a sure error of the engine. The module follows Part IV line 3, 'If less than zero, enter -0-'. The engine allows the whole deduction (caShare in 540nr/lines.ts)",
     engine: () =>
       behavioralHealthServicesTax(
         californiaTaxableIncome(2_000_000, prorated(5706, caShare(2_000_000, -100_000))),
@@ -624,7 +684,10 @@ function negativeTests(name: string): void {
     [{ jointCustody: !facts.jointCustody }, "/L55"],
     [{ minimumTax: facts.minimumTax + 1000 }, "/L74"],
     [{ otherTaxesAndRecapture: facts.otherTaxesAndRecapture + 1000 }, "/L74"],
+    [{ dependentExemptions: -1 }, "/facts"],
+    [{ otherCredits: -1 }, "/facts"],
   ];
+  if (lines.taxTableBox === true) wrongFacts.push([{ hasLumpSumTax: true }, "/L31 Tax Table"]);
   for (const [change, suffix] of wrongFacts)
     expectClause(`${name} ${Object.keys(change)}`, check({ ...facts, ...change }, lines), suffix);
 }
@@ -648,6 +711,8 @@ async function main(): Promise<void> {
   console.log(`Exemption credits after the AGI limit: ${compareExemptionLimit()} returns compared`);
   console.log(`Standard deduction of a dependent: ${compareDependentDeduction()} returns compared`);
   williamsOpinion();
+  checkSignsOfTheRatio();
+  lumpSumExample();
   reportKnownDifferences();
   for (const name of ["malind", "pevin"]) negativeTests(name);
   tracker.finish("CA-17041-NR");
