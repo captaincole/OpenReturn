@@ -50,7 +50,6 @@
 | **`56B3-SAME-YEAR-DISP`** | `IRC_083_422_EquityComp` | `§ 56(b)(3)`: disposition & AMT inclusion in same tax year | [26 U.S.C. § 56(b)(3)](https://www.law.cornell.edu/uscode/text/26/56); [26 U.S.C. § 422(c)(2)](https://www.law.cornell.edu/uscode/text/26/422); [26 C.F.R. § 1.422-1(b)(3) Ex. 2](https://www.law.cornell.edu/cfr/text/26/1.422-1); [2025 Form 6251 Inst.](https://www.irs.gov/instructions/i6251) |
 | **`121-C1-JOINT-PARTIAL`** | `IRC_121_HomeSaleExclusion` | `PerSpouseSum` (`$250k`-base sum per spouse) | [26 U.S.C. § 121(b)(2)(B)/(c)(1)](https://www.law.cornell.edu/uscode/text/26/121); [26 C.F.R. § 1.121-2(a)(3)(ii)](https://www.law.cornell.edu/cfr/text/26/1.121-2); [26 C.F.R. § 1.121-3(g)](https://www.law.cornell.edu/cfr/text/26/1.121-3); [IRS Pub. 523 WS 1](https://www.irs.gov/publications/p523) |
 | **`152-B2-JOINT-REFUND-QR`** | `IRC_152_DependentEligibility` | `ApplyToBothQCAndQR` (refund-only joint-return exception covers QR too) | [26 U.S.C. § 152(b)(2)/(c)(1)(E)](https://www.law.cornell.edu/uscode/text/26/152); `Rev. Rul. 54-567` (1954-2 C.B. 108); `Rev. Rul. 65-34` (1965-1 C.B. 86); [Prop. Reg. 82 FR 6370](https://www.federalregister.gov/citation/82-FR-6370); [IRS Pub. 501](https://www.irs.gov/publications/p501) |
-| **`5329-PRIOR-EXCESS-CARRY`** | `IRC_072t_4973_RetirementPenalties` | `CarryUnconditionalPerStatute` (`$0` year-end FMV caps tax, not excess carryforward) | [26 U.S.C. § 4973(a)/(b)(2)/(f)(2)](https://www.law.cornell.edu/uscode/text/26/4973); *Zimmerman v. Comm'r*, 71 T.C. 367, 371 (1978), aff'd 614 F.2d 1294 (2d Cir. 1979); [Form 5329 Inst.](https://www.irs.gov/instructions/i5329) |
 | **`1366-ORD-1`** | `IRC_1366_704d_PassThroughBasis` | `Form7203Default` (nondeductible expenses reduce basis before losses unless `§ 1.1367-1(g)` elected) | [26 C.F.R. § 1.1367-1(f)–(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1) (`T.D. 8852`, 64 FR 71648); [26 C.F.R. § 1.1366-2](https://www.law.cornell.edu/cfr/text/26/1.1366-2); [Form 7203 Inst.](https://www.irs.gov/instructions/i7203) |
 | **`38-CARRYOVER-SCOPE`** | `IRC_038_GeneralBusinessCredit` | `CurrentYearCreditOnly` (only the credit of the year is unused credit of the year; an older carryforward is not). See section 4 | [26 U.S.C. § 39(a)(1)](https://www.law.cornell.edu/uscode/text/26/39); [26 U.S.C. § 38(a)/(d)](https://www.law.cornell.edu/uscode/text/26/38); [Form 3800 Inst.](https://www.irs.gov/instructions/i3800) |
 | **`53-L18-NEGATIVE-SIGN`** | `IRC_053_PriorYearAmtCredit` | `SignedAllowNegative` (negative Form 8801 Line 18 reduces prior MTC carryforward) | [26 U.S.C. § 53(b)/(d)(1)(B)(i)](https://www.law.cornell.edu/uscode/text/26/53); [Form 8801 Inst. L16–21](https://www.irs.gov/instructions/i8801) |
@@ -58,6 +57,80 @@
 | **`911-TRADE-BUSINESS-NET-PROFIT-BASIS`** | `IRC_911_ForeignEarnedIncome` | `AfterHalfSeTax` (30% cap applied after deducting 1/2 SE tax) | [26 U.S.C. § 911(d)(2)(B)](https://www.law.cornell.edu/uscode/text/26/911); [26 U.S.C. § 164(f)(2)](https://www.law.cornell.edu/uscode/text/26/164); [26 C.F.R. § 1.911-3(b)(2)](https://www.law.cornell.edu/cfr/text/26/1.911-3); [Form 2555 Inst. L20](https://www.irs.gov/instructions/i2555); [Pub. 54](https://www.irs.gov/publications/p54) |
 
 ---
+
+## Section 25A: the education credits
+
+Module `IRC_025A_Education.dfy`. The library holds § 25A as Pub. L. 119-21 amended it. That Act changed only the identification rule, (g)(1), for years after 2025.
+
+Six choices depart from the order statute, regulation, form. Four of them have a published source outside the forms. For `25A-D1-RATIO-PRECISION` the form is the only support, and `25A-I-JANUARY-1-BIRTHDAY` has a ruling against it; both entries say so. The other four choices follow the order; they are listed because the texts differ. Two are open for a tax professional: `25A-D2-HOUSING-DEDUCTION` and `25A-I-JANUARY-1-BIRTHDAY`.
+
+Searched for each: the statute with its notes in the library's source file, every example of 26 CFR 1.25A-1 to 1.25A-5, T.D. 9034, Pub. 970 (2025), Pub. 1321, Pub. 570, the 2025 instructions for Forms 8863 and 8615, and the web.
+
+### `25A-G1-EFFDATE-SSN`: a social security number, from 2026
+
+- **Followed:** a taxpayer identification number, so an ITIN is enough for 2025. [Pub. L. 119-21 § 70606](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm), subsection (c): "The amendments made by this section shall apply to taxable years beginning after December 31, 2025."
+- **The text for 2025:** [26 U.S.C. § 25A, 2023 edition](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec25A.htm), (g)(1)(A) and (B). The IRS also [dates the new rule to tax year 2026](https://www.irs.gov/tax-professionals/eitc-central/new-social-security-number-requirements-for-education-tax-credits).
+- **Not followed:** the library's (g)(1)(A), a social security number.
+- **Dollars:** a filer and a student with an ITIN, income $50,000, tuition $4,000. Followed: $2,500. Not followed: $0.
+
+### `25A-G1-LIFETIME-TIN-DATE`: when the student's number was issued
+
+- **Followed:** the lifetime learning credit needs the student's name and number on the return (26 CFR § 1.25A-1(e)). The [text for 2025](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec25A.htm) asks for a number issued by the due date only "with respect to the American Opportunity Tax Credit" ((g)(1)(B)(i)).
+- **Not followed:** Table 1 of the Form 8863 instructions, which asks for it for both credits. The list of who cannot claim the lifetime learning credit in chapter 3 of Pub. 970 has no such rule.
+- **Dollars:** tuition of $4,000 and a number issued after the due date. Followed: $800. Not followed: $0. The engine does not ask when a number was issued.
+
+### `25A-D1-RATIO-PRECISION`: a rounded decimal, not the exact ratio
+
+- **Followed:** lines 6 and 17, "a decimal (rounded to at least three places)". The module takes the number of places from the return, three or more, and requires the exact rounding to that number.
+- **Not followed:** § 25A(d)(1), "the same ratio", with no rounding.
+- **Support:** only the form. No regulation, ruling or case found speaks of rounding this ratio. [26 CFR § 301.6102-1](https://www.law.cornell.edu/cfr/text/26/301.6102-1) does not settle it: paragraph (a) lets a form ask for whole dollars, which covers lines 7 and 18, and paragraph (c) leaves out "items which must be taken into account in making the computations", which a ratio is.
+- **Why the choice stands:** the form takes nothing from the statute. The range is $10,000 or $20,000, so five places always give the exact ratio (the lemma `FivePlacesAreExact`), and the check accepts five places. A return with three places is one that the IRS asks for, so the check must accept it too.
+- **Dollars:** single, income $81,234, credit $2,500. Three places: 0.877, so $2,193. Four places give the exact ratio, 0.8766: $2,191.50, so $2,192.
+
+### `25A-D2-HOUSING-DEDUCTION`: income added back
+
+- **Followed:** § 25A(d)(2), "any amount excluded from gross income under section 911", with the same words in 26 CFR § 1.25A-1(c)(2). § 911(c)(4)(A) makes the housing amount of a person with no employer-provided amounts "a deduction allowable in computing adjusted gross income". A deduction is not an exclusion.
+- **Not followed:** Worksheets 2-1 and 3-1 of Pub. 970, which also add back the foreign housing deduction (Form 2555 line 50).
+- **The contrary view:** [CCA 201313023](https://www.irs.gov/pub/irs-wd/1313023.pdf): the forms "work together to ensure that the housing deduction and housing exclusion are effectively treated the same", and another result "was not the intent of the statute". It is about the tax rates of § 911(f). It does not speak of § 25A or of modified adjusted gross income.
+- **On § 24(b)(1), which has the same words:** the [IRS practice unit JTO/P/09_06_06-17](https://www.irs.gov/pub/fatca/int_practice_units/jto_p_09_06_06_17.pdf) says that "the excluded amount must be added back" when a person "excludes foreign earned income". It does not name the deduction.
+- **OPEN: for a tax professional.** No source found applies the CCA's reason to § 25A or § 24.
+- **Dollars:** single, income $78,000 and a housing deduction of $5,000, credit $2,500. Followed: $2,500. Not followed: $1,750. The engine reports a gap on every return with Form 2555.
+
+### `25A-B2D-CONVICTION-YEAR`: a drug conviction after the year ends
+
+- **Followed:** [26 CFR § 1.25A-3(d)(1)(iv)](https://www.law.cornell.edu/cfr/text/26/1.25A-3), no conviction "as of the end of the taxable year for which the credit is claimed". The example in paragraph (e)(2) decides the case: tuition paid in December 1998 for a term that begins in January 1999, and the student is eligible if not convicted "as of December 31, 1998".
+- **Not followed:** § 25A(b)(2)(D), "before the end of the taxable year with or within which such period ends", which is 2026 for a term of early 2026.
+- **Dollars:** up to $2,500 for a student convicted in 2026.
+
+### `25A-F1C-NONACADEMIC-FEES`: a required activity fee
+
+- **Followed:** [26 CFR § 1.25A-2(d)(2)(iii) and (d)(6) Example 3](https://www.law.cornell.edu/cfr/text/26/1.25A-2): a student activity fee counts when it is required for enrollment or attendance. [T.D. 9034](https://www.govinfo.gov/content/pkg/FR-2002-12-26/pdf/02-32453.pdf) kept this test after comments.
+- **Its limit:** paragraph (d)(3) of the same section. Room and board, insurance, medical expenses "(including student health fees)" and transportation never count, "regardless of whether the fee must be paid".
+- **Not followed:** § 25A(f)(1)(C), "does not include student activity fees, athletic fees, insurance expenses, or other expenses unrelated to an individual's academic course of instruction".
+- **Dollars:** tuition of $3,000 and a required activity fee of $500. Followed: $2,375. Not followed: $2,250. With a required health fee of $500: $2,250 in both.
+
+### `25A-I-POSSESSION-RESIDENT`: no refundable part for a resident of a possession
+
+- **Followed:** Pub. L. 111-5 § 1004(c)(2), as amended, printed as a note under [26 U.S.C. § 25A](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec25A.htm): the refundable part "shall not apply to a bona fide resident of any possession of the United States". [Pub. 1321](https://www.irs.gov/pub/irs-pdf/p1321.pdf): "Bona fide residents of Puerto Rico will receive the refundable part of this credit from the Puerto Rico Treasury Department."
+- **Not followed:** § 25A(i) alone, which names only a child under § 1(g). Form 8863 and its instructions do not name the resident either.
+- **Stricter still:** an [IRS page](https://www.irs.gov/individuals/bona-fide-residents-of-the-commonwealth-of-puerto-rico-tax-credits) says that such a resident "generally cannot claim AOTC" on Form 1040 at all. The Act takes away only the refundable part, so the module keeps the credit against the tax.
+- **Dollars:** tuition of $4,000. Followed: $0 refundable, and up to $2,500 against the tax. The engine: $1,000 refundable.
+
+### `25A-I-HALF-OF-SUPPORT`: earned income of exactly half
+
+- **Followed:** § 1(g)(2)(A)(ii)(II), earned income that "does not exceed one-half" of the support. **Not followed:** the line 7 instructions, "less than one-half". The Form 8615 instructions follow the statute. **Dollars:** up to $1,000 refundable, only when it is exactly half.
+
+### `25A-I-JANUARY-1-BIRTHDAY`: the age at the end of the year
+
+- **Followed:** a person born on January 1 attains an age on the day before. The 2025 instructions for Form 8615, the form of § 1(g), print it ("January 1, 2002 ... 24"). [26 CFR § 1.151-1(c)(2)](https://www.law.cornell.edu/cfr/text/26/1.151-1) states the same rule, but only for the age of 65.
+- **Not followed:** the birthday itself.
+- **The contrary view:** [Rev. Rul. 2003-72](https://www.irs.gov/pub/irs-drop/rr-03-72.pdf): "a child attains a given age on the anniversary of the date that the child was born". It covers § 151, whose age tests (19, and 24 for a student) are now in § 152(c)(3), and § 1(g)(2)(A)(ii)(I) borrows them. The ruling does not name § 1. The Form 8615 instructions are newer than the ruling, are written for § 1(g), and favor the filer.
+- **OPEN: for a tax professional.**
+- **Dollars:** a full-time student born on January 1, 2002, with little earned income and a living parent: $1,000 of a $2,500 credit is refundable. By the birthday itself: $0.
+
+### `25A-B1-REGULATION-OUTDATED`: the amounts of 2002
+
+- **Followed:** the statute, 100 percent of $2,000 and 25 percent of the next $2,000. **Not followed:** 26 CFR § 1.25A-3(a)(1), 100 percent of $1,000 and 50 percent of the next $1,000. The regulation is older than Pub. L. 111-5 and Pub. L. 115-141.
 
 ## 4. The general business credit (`IRC_038_GeneralBusinessCredit`)
 
@@ -308,6 +381,63 @@ The line 1 instructions subtract the deduction from the contributions. § 408(o)
 ### `408O4-LINE14-FLOOR` and `408D2-REG-ZERO-BASIS`
 
 The statute is followed in both. The reasons are in the records of `IRC_408_ProRataIraBasis.dfy`.
+
+## Sections 72(t), 4973 and 4974: retirement account penalties
+
+Five choices depart from statute, regulation, form. Each links a source outside the form that was opened and read.
+
+### `72T2A5-YEAR-OF-AGE-55`: leaving a job in the year of the 55th birthday
+
+- **Statute,** § 72(t)(2)(A)(v): a distribution "made to an employee after separation from service after attainment of age 55".
+- **Form 5329, exception 01:** the separation "occurs in or after the year you reach age 55".
+- **Choice: the year.** IRS Notice 87-13, Q&A-20, is the source of the form's rule: the separation "occurred during or after the calendar year in which the employee attained age 55".
+  - [Private letter ruling 200215032](https://www.irs.gov/pub/irs-wd/0215032.pdf), page 5, states the rule of the notice (1987-1 C.B. 432, 441) in almost the same words. It applies the rule to a person who planned to retire shortly before the 55th birthday, in the same calendar year: "no portion of the Plan distribution" takes the 10 percent tax.
+  - [Notice 98-49](https://www.irs.gov/pub/irs-drop/n-98-49.pdf), Q&A C-2: the guidance on § 72(t) "was provided in Part D of Notice 87-13. These rules continue to apply except as modified above."
+  - [The Tax Adviser, April 2011](https://www.thetaxadviser.com/issues/2011/apr/blankenship-apr2011/) states the rule as "at least age 55 during the calendar year of retirement" and cites the notice.
+- **Against it:**
+  - The [conference report on the Tax Reform Act of 1986](https://www.finance.senate.gov/imo/media/doc/Confrpt99-8412.pdf), pages II-456 and II-457: "In all cases, the exception applies only if the participant has attained age 55 on or before separation from service."
+  - *Laue v. Commissioner*, T.C. Summ. Op. 2020-14: the participant "must have attained the age of 55 before separation from service". It is a summary opinion, so it is not a precedent. That taxpayer had left the job years before 55, and the opinion does not mention the notice. [Summary, University of Illinois tax workbook 2020, page B224](https://resources.taxschool.illinois.edu/taxbookarchive/2020/B4_Rulings_and_Cases.pdf).
+- The notice is more generous than Congress described. The IRS has applied it since 1987, and a taxpayer can rely on a published notice.
+- **Dollars:** a person leaves in March at age 54, turns 55 in November and takes $40,000 from the 401(k). Tax $0; under the other reading $4,000.
+
+### `72T2-EXCEPTED-INCOME-BEFORE-BASIS`: an exception for a part of a distribution with basis
+
+- **Statute,** § 72(t)(1) and (2)(E): the tax is on the part of a distribution that is in income. Distributions are excepted "to the extent such distributions do not exceed the qualified higher education expenses". The words do not say whether the excepted dollars are the taxable ones.
+- **Choice: the taxable dollars first.** [IRS Publication 970](https://www.irs.gov/publications/p970), chapter 8, example 2: $3,200 paid from an IRA, $1,000 of it taxable, and $800 of expenses. The tax is "on $200, the taxable part of their distribution ($1,000) that is more than their AQEE ($800)". In example 1, with $500 taxable, there is no tax. Both examples are proved in the module.
+- **Not followed:** an equal share of income in each excepted dollar. It gives $75 in example 2 and $38 in example 1.
+- **Reach:** the publication speaks of education only. The other exceptions use the same words or a limit on an amount, and no text gives another order for them, so the module uses one order for all. Searched: Pub. 575 and 590-B, Notices 2020-68 and 2024-55, 26 CFR § 1.408A-6 and the web.
+
+### `4973F2B-TRADITIONAL-IRA-COUNTED-TWICE`: the room for last year's Roth IRA excess
+
+- **Statute,** § 4973(f)(2)(B): the Roth IRA limit "over the amount contributed by the individual to all individual retirement plans". The limit of § 408A(c)(2) already had the traditional IRA contributions taken off, so the words take them off twice.
+- **Regulation,** [26 CFR § 1.408A-3](https://www.law.cornell.edu/cfr/text/26/1.408A-3), A-7: the excess is a deemed Roth IRA contribution in a later year "to the extent that the Roth IRA owner does not actually make regular IRA contributions". That takes them off once.
+- **Choice: once,** as the regulation and the form do.
+- **Dollars:** last year's excess is $5,000, and this year the person puts $1,500 in a traditional IRA. Once: the room is $5,500 and the tax is $0. Twice: the room is $4,000, $1,000 of excess stays, and the tax is $60.
+
+### `408AC3-SURVIVING-SPOUSE`: the Roth IRA income limit of a surviving spouse
+
+- **Statute,** § 408A(c)(3)(B)(ii): the higher threshold is for "a taxpayer filing a joint return", the lower one for "any other taxpayer". A surviving spouse files no joint return.
+- **Form 5329, line 19:** $236,000 "if married filing jointly or qualifying surviving spouse".
+- **Choice: the higher threshold.** [Notice 2024-80](https://www.irs.gov/pub/irs-drop/n-24-80.pdf) sets the 2025 amount "for married taxpayers filing a joint return or for taxpayers filing as a qualifying widow(er)" at $236,000.
+- **Dollars:** a surviving spouse with $200,000 puts $7,000 in a Roth IRA. Tax $0; under the other reading all $7,000 is excess and the tax is $420.
+
+### `408AC3-ROTH-RATIO-PLACES`: the ratio that lowers the Roth IRA limit
+
+- **Statute,** § 408A(c)(3)(A): the limit goes down by "the same ratio" as the income over the start bears to the range, with no rounding.
+- **Worksheet 2-2,** [Pub. 590-A](https://www.irs.gov/publications/p590a), line 5: a decimal "rounded to at least three places".
+- **Choice: the rounded decimal.** The module takes the number of places from the return, 3 or more. [26 CFR § 1.72-4(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.72-4) rounds the ratio of § 72 the same way. See `IRC_408_ProRataIraBasis`, which decides the same question for Form 8606.
+- **Dollars:** modified AGI of $150,022 gives a limit of $7,000 with three places and $6,990 with the exact ratio: $1 of tax.
+
+### The choices that follow the statute
+
+These are in the standard order. No published source was found for the form's side.
+
+- **`5329-PRIOR-EXCESS-CARRY`:** the statute carries last year's excess with no condition; the form carries it only when last year's tax was above $0. An earlier version of this ledger cited *Zimmerman v. Commissioner*, 71 T.C. 367, for this point. That opinion could not be opened, so it is not used.
+- **`4973F2A-ROTH-ENTIRE-BALANCE`:** the statute takes off what the Roth IRAs paid out. The form takes off all of last year's excess when the person withdrew everything, also after a loss. Example: excess $1,000, the last $800 withdrawn, then $7,000 contributed for the year. Statute: $200 stays, tax $12. Form: $0.
+- **`72T2H-TIN-OF-A-CHILD-WHO-DIED`:** the statute requires the child's TIN. The form accepts a statement when the child died before a TIN was obtained. [Notice 2020-68](https://www.irs.gov/pub/irs-drop/n-20-68.pdf), Q&A D-2, repeats the statute and gives no exception. On $5,000 the statute's result is $500 and the form's is $0.
+- **`4973D1-ARCHER-EMPLOYER-BAR`:** with an employer contribution to an Archer MSA, the person can deduct nothing, so all of the person's own contribution is excess. The Form 5329 line 39 text counts only the part over the limit.
+- **`4973D2-ARCHER-COMPENSATION-CAP`:** the room for last year's Archer MSA excess is the limit of § 220(b)(1). The form also applies the cap at the compensation, § 220(b)(4).
+- **`4974D-WAIVER-ON-THE-TAX-LINE`:** the tax is 25 percent of the shortfall that is not waived. The instructions, read word for word, put that shortfall itself on the tax line.
 
 ## Section 469: passive activity losses
 
