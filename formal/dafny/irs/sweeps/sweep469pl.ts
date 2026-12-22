@@ -11,30 +11,40 @@
  *   onScheduleELine28, and the first item: rents, royalties, stated expenses, Schedule K-1 boxes 1 to 3,
  *   the gain on a sold partnership, and the carried loss.
  *
+ * homeUnder280A comes from the engine's own test of those days (rentals/dwellingUse.ts), which
+ * IRC_280A_HomeOfficeRental checks. No scenario of this sweep has such a home.
+ *
  * Facts that come from a line of the engine, because the amount belongs to another section:
  *   deductions, the depreciation part  Schedule E line 18, when Form 4562 figures it (IRC_179_168)
  *   an item for each part of Form 4797 the net gain or loss of the rental's sales (IRC_1231_1245_1250)
- *   a farm rental's or a Schedule C business's net (Form 4835 line 32, Schedule C line 31; IRC_061_103)
- *   adjustedGrossIncome, retirementDeduction, studentLoanInterest  (IRC_062)
+ *   a Schedule C business              lines 7, 28 and 30 (IRC_061_103)
+ *   retirementDeduction, studentLoanInterest  Schedule 1 lines 20 and 21 (IRC_062)
  *   taxableSocialSecurity (IRC_086), halfSelfEmploymentTax (IRC_1401)
  *
  * Nothing checks these amounts. They can be wrong here and in the engine alike:
- *   excludedBondInterest (Form 8815 line 14) and excludedAdoptionBenefits (Form 8839 line 30). No module
- *   figures them. Both are 0 on each scenario that takes the allowance.
+ *   adjustedGrossIncome                Form 1040 line 11b. No module figures the total
+ *   a farm rental's income and expenses  Form 4835 lines 7 and 31. No module has the form
+ *   excludedBondInterest (Form 8815 line 14), excludedAdoptionBenefits (Form 8839 line 30) and the
+ *   § 501(c)(18) part of retirementDeduction (Schedule 1 line 24f). All 0 where the allowance is taken
  *
  * Constant: section250Deduction is 0. The engine has that deduction only inside the § 962 tax, so adjusted
  * gross income never holds it.
  *
- * Two answers are taken as the engine takes them. "Disposed of entirely" counts as a fully taxable sale
- * to an unrelated person, and never as an installment sale: the engine asks for neither. No fact tells a sale
- * from a gift or an exchange.
+ * "Disposed of entirely" is taken as a fully taxable sale to an unrelated person. The engine's fact means
+ * that for a partnership. For a rental the fact says only that the interest is gone: a gift, an exchange, an
+ * installment sale or a sale to a related person looks the same, here and in the engine.
  *
- * The snapshot is Form 8582 lines 1d, 3, 6, 8, 9 and 11, Parts VI and VII, Part IX, and Schedule E
- * lines 21, 22, 26, 28 and 40. Part IX prints one activity on each copy. The engine's own allocation
- * gives the activities of a later copy.
+ * The snapshot is Form 8582 lines 1d, 3, 6, 8, 9, 10 and 11, Parts VI, VII and IX, and Schedule E lines 21,
+ * 22, 26, 28 and 40, or Schedule 1 line 3 for a business. Part IX prints one activity on each copy. The
+ * engine's own allocation gives the activities of a later copy. Form 4797 lines 2 and 10 must print each
+ * loss of a rental less its unallowed part.
  *
- * Nothing here checks Form 8582 lines 1a to 2c and 10 each alone (line 11 checks their sum), the ratio
- * columns, or the allowed loss as Form 4797 prints it.
+ * Nothing here checks:
+ *   - whether the return needs Form 8582 when no loss is disallowed (Form 8582 instructions, Who Must File)
+ *   - Form 8582 lines 1a to 2c each alone (lines 1d, 3 and 10 check their sums), lines 4, 5 and 7, Parts IV
+ *     and V row by row, and the ratio columns
+ *   - Schedule E lines 23a to 25, and how a Schedule K-1 loss is reduced under §§ 704(d) and 465: a
+ *     partnership's boxes count as printed, so a return where those sections bind would fail here
  */
 
 import { readFileSync } from "node:fs";
@@ -141,7 +151,10 @@ interface Lines {
   line1d: number;
   line3: number;
   partII?: { line6: number; line8: number; line9: number };
+  line10: number;
   line11: number;
+  /* 100,000 for ratios of five places. Undefined when the shares come from the exact fractions. */
+  ratioParts?: number;
 }
 
 interface Snapshot {
@@ -208,11 +221,13 @@ const factsOf = (facts: PassiveFacts) =>
 
 function formOf(lines: Lines | undefined) {
   if (lines === undefined) return M.Form8582.create_NotFiled();
-  const { line1d, line3, partII, line11 } = lines;
+  const { line1d, line3, partII, line10, line11, ratioParts } = lines;
   const second = partII
     ? M.PartII.create_Completed(int(partII.line6), int(partII.line8), int(partII.line9))
     : M.PartII.create_Skipped();
-  return M.Form8582.create_Filed(int(line1d), int(line3), second, int(line11));
+  const ratios =
+    ratioParts === undefined ? M.Ratios.create_Exact() : M.Ratios.create_RoundedTo(int(ratioParts));
+  return M.Form8582.create_Filed(int(line1d), int(line3), second, int(line10), int(line11), ratios);
 }
 
 const snapshotOf = (snapshot: Snapshot) =>
@@ -233,6 +248,8 @@ const snapshotOf = (snapshot: Snapshot) =>
 
 interface Violation {
   clause: string;
+  law: number;
+  engine: number;
   text: string;
 }
 
@@ -242,10 +259,9 @@ function check(facts: PassiveFacts, snapshot: Snapshot): Violation[] {
     const one = found[index];
     const clause = one.dtor_clause.toVerbatimString(false);
     const reason = one.dtor_reason.toVerbatimString(false);
-    return {
-      clause,
-      text: `${clause} ${reason}: expected ${one.dtor_expected.toNumber()}, actual ${one.dtor_actual.toNumber()}`,
-    };
+    const law = one.dtor_expected.toNumber();
+    const engine = one.dtor_actual.toNumber();
+    return { clause, law, engine, text: `${clause} ${reason}: expected ${law}, actual ${engine}` };
   });
 }
 
@@ -260,7 +276,8 @@ const FORMS = [FORM, "schedule-e", "form-4797", "schedule-1", "form-1040"];
 
 async function evaluate(scenario: Scenario): Promise<Evaluated> {
   const business = scenario.facts.some(({ key }) => /^business\.[^.]+$/.test(key));
-  const more = business ? ["schedule-c", "schedule-se"] : [];
+  const farm = scenario.facts.some(({ key }) => /^farm_rental\.[^.]+$/.test(key));
+  const more = [...(business ? ["schedule-c", "schedule-se"] : []), ...(farm ? ["form-4835"] : [])];
   const listed = scenario.forms.map(({ formId }) => formId);
   const formIds = [...new Set([...listed, ...FORMS, ...more])];
   return (await evaluateScenarioForms(scenario, formIds)) as Evaluated;
@@ -415,14 +432,12 @@ function partnershipActivity(scenario: Scenario, key: string): Activity | undefi
 
 const NET_FARM_RENT = "schedule-e.1.line.40_net_farm_rental_income";
 
-/* Schedule E line 40 is the one farm's Form 4835 line 32 or 34c. */
+/* One farm, so that Schedule E line 40 is its net. */
 function farmActivities(scenario: Scenario, result: Evaluated): Activity[] {
   const farms = scenario.facts.filter(({ key }) => /^farm_rental\.[^.]+$/.test(key));
   if (farms.length > 1) throw new LeftOut("more than one farm rental on Schedule E line 40");
   return farms.map(({ key, value }) => {
     const farm = value as Record<string, unknown>;
-    const own = result.filingInfo.farmRentals?.[0]?.net;
-    if (typeof own !== "number") throw new LeftOut("the farm rental's Form 4835 has no net amount");
     return {
       ...BUSINESS,
       key,
@@ -430,7 +445,13 @@ function farmActivities(scenario: Scenario, result: Evaluated): Activity[] {
       kind: "UseOfRealEstate" as const,
       material: farm.materiallyParticipated === true,
       active: farm.activelyParticipated === true,
-      items: [itemOf(own, whole(Number(farm.priorYearUnallowedLoss ?? 0)))],
+      items: [
+        {
+          income: keyLine(result, "form-4835.0.line.7_gross_farm_rental_income"),
+          deductions: keyLine(result, "form-4835.0.line.31_total_expenses"),
+          carried: whole(Number(farm.priorYearUnallowedLoss ?? 0)),
+        },
+      ],
     };
   });
 }
@@ -452,7 +473,7 @@ const BUSINESS: Activity = {
   items: [],
 };
 
-/* A Schedule C business with line G "No". Its net is the one Schedule C of the return, line 31. */
+/* A Schedule C business with line G "No", the one Schedule C of the return. */
 function passiveBusinesses(scenario: Scenario, result: Evaluated): Activity[] {
   const businesses = scenario.facts.filter(({ key }) => /^business\.[^.]+$/.test(key));
   const passive = businesses.filter(
@@ -465,7 +486,13 @@ function passiveBusinesses(scenario: Scenario, result: Evaluated): Activity[] {
     ...BUSINESS,
     key,
     name: key,
-    items: [itemOf(keyLine(result, "schedule-1.0.line.3"))],
+    items: [
+      {
+        income: keyLine(result, "schedule-c.0.line.7"),
+        deductions: line(result, "schedule-c.0.line.28") + line(result, "schedule-c.0.line.30"),
+        carried: 0,
+      },
+    ],
   }));
 }
 
@@ -515,8 +542,17 @@ const FORM_LINES = {
   line6: "form-8582.0.line.6_modified_agi",
   line8: "form-8582.0.line.8_half_of_line7",
   line9: "form-8582.0.line.9_special_allowance",
+  line10: "form-8582.0.line.10_income_lines_1a_2a",
   line11: "form-8582.0.line.11_total_losses_allowed",
 };
+
+/* How the form rounds its ratios, from the first one it prints ("0.85119" has five places). */
+function ratioPartsOf(result: Evaluated): number | undefined {
+  const printed = ["part6", "part7"]
+    .map((part) => field(result, `form-8582.1.${part}.row_1_col_b_ratio`))
+    .find((ratio) => typeof ratio === "string");
+  return typeof printed === "string" ? 10 ** (printed.split(".")[1]?.length ?? 0) : undefined;
+}
 
 function linesOf(result: Evaluated): Lines | undefined {
   if (!files(result, FORM)) return undefined;
@@ -533,7 +569,9 @@ function linesOf(result: Evaluated): Lines | undefined {
     line1d: line(result, FORM_LINES.line1d),
     line3: keyLine(result, FORM_LINES.line3),
     partII,
+    line10: line(result, FORM_LINES.line10),
     line11: line(result, FORM_LINES.line11),
+    ratioParts: ratioPartsOf(result),
   };
 }
 
@@ -642,7 +680,54 @@ function readSnapshot(result: Evaluated, activities: Activity[]): Snapshot {
   };
 }
 
+const LINE_OF_PART: Record<string, string> = { form4797_part_i: "2", form4797_part_ii: "10" };
+
+/*
+ * Form 4797 lines 2 and 10 print each loss of a passive rental less its unallowed part. Each entry is a
+ * rental and a part: what its rows show, and what they must show.
+ */
+interface Form4797Line {
+  name: string;
+  shown: number;
+  allowed: number;
+}
+
+function form4797Lines(
+  scenario: Scenario,
+  result: Evaluated,
+  activities: Activity[],
+  snapshot: Snapshot,
+): Form4797Line[] {
+  const section1231 = result.filingInfo.form4797Activities?.section1231 ?? [];
+  return activities.flatMap((activity, index) => {
+    const names = scenario.facts
+      .map(({ value }) => value as { rentalId?: string; description?: string } | null)
+      .filter((sale) => sale?.rentalId && activity.key === `rental.property.${sale.rentalId}`)
+      .map((sale) => sale?.description ?? "");
+    const hasPartI = section1231.some(({ key, amount }) => key === activity.key && amount !== 0);
+    const parts = FORM_4797_PARTS.slice(hasPartI ? 0 : 1);
+    return activity.items.slice(1).flatMap((item, at) => {
+      if (names.length === 0 || item.deductions === 0) return [];
+      const start = `form-4797.0.line.${LINE_OF_PART[parts[at]]}_row`;
+      const printed = ROWS.slice(0, 4).filter((row) =>
+        names.some((name) => String(field(result, `${start}${row}_col_a`) ?? "").endsWith(name)),
+      );
+      const shown = total(printed.map((row) => line(result, `${start}${row}_col_g`)));
+      const allowed = snapshot.results[index].byItem[at + 1] - item.deductions;
+      return {
+        name: `Form 4797 line ${LINE_OF_PART[parts[at]]} of ${activity.key}`,
+        shown,
+        allowed,
+      };
+    });
+  });
+}
+
 interface Checked {
+  /* The rentals' losses on Form 4797, and the totals that a difference within an activity moves. */
+  form4797: Form4797Line[];
+  scheduleE: number;
+  form4797Net: number;
   name: string;
   facts: PassiveFacts;
   snapshot: Snapshot;
@@ -653,10 +738,14 @@ async function read(scenario: Scenario): Promise<Checked | undefined> {
   const result = await evaluate(scenario);
   const activities = activitiesOf(scenario, result);
   if (activities.length === 0) return undefined;
+  const snapshot = readSnapshot(result, activities);
   return {
     name: scenario.name,
     facts: readFacts(scenario, result, activities),
-    snapshot: readSnapshot(result, activities),
+    snapshot,
+    form4797: form4797Lines(scenario, result, activities, snapshot),
+    scheduleE: line(result, "schedule-e.0.line.26_total_income_or_loss"),
+    form4797Net: line(result, "form-4797.0.line.18b_redetermined_ordinary_gain_loss"),
   };
 }
 
@@ -673,14 +762,17 @@ const some =
     facts.activities.some((activity) => test(activity, facts));
 const isRental = (one: Activity) => one.kind === "UseOfRealEstate";
 
-const LIMITS: ReadonlyArray<{ name: string; test: Test; taxpayer?: string }> = [
+interface Reach {
+  name: string;
+  test: Test;
+  taxpayer?: string;
+}
+
+/* The limits: how many returns each one binds. */
+const LIMITS: Reach[] = [
   {
     name: "§ 469(a)(1), a disallowed loss",
     test: ({ snapshot }) => snapshot.results.some(({ unallowed }) => unallowed > 0),
-  },
-  {
-    name: "§ 469(i)(1), a loss that the allowance lets through",
-    test: (checked) => (secondPart(checked)?.line9 ?? 0) > 0,
   },
   {
     name: "§ 469(i)(1), the allowance stops at the loss of the rentals",
@@ -708,6 +800,23 @@ const LIMITS: ReadonlyArray<{ name: string; test: Test; taxpayer?: string }> = [
     taxpayer: "files separately, lived apart all year, and has a rental loss",
   },
   {
+    name: "§ 469(j)(4), a disallowed loss shared by two activities",
+    test: ({ snapshot }) => snapshot.results.filter(({ unallowed }) => unallowed > 0).length > 1,
+  },
+  {
+    name: "§ 469(j)(4), the allowance shared by two activities",
+    test: ({ snapshot }) => snapshot.results.filter(({ allowance }) => allowance > 0).length > 1,
+    taxpayer: "has losses from two rentals and takes the allowance",
+  },
+];
+
+/* The other rules: how many returns have the case. */
+const REACHED: Reach[] = [
+  {
+    name: "§ 469(i)(1), a loss that the allowance lets through",
+    test: (checked) => (secondPart(checked)?.line9 ?? 0) > 0,
+  },
+  {
     name: "§ 469(i)(5)(B), no allowance for spouses who did not live apart",
     test: (checked) =>
       checked.facts.status === "married_filing_separately" &&
@@ -724,15 +833,6 @@ const LIMITS: ReadonlyArray<{ name: string; test: Test; taxpayer?: string }> = [
       );
     },
     taxpayer: "takes the allowance and has an IRA deduction or taxable social security",
-  },
-  {
-    name: "§ 469(j)(4), a disallowed loss shared by two activities",
-    test: ({ snapshot }) => snapshot.results.filter(({ unallowed }) => unallowed > 0).length > 1,
-  },
-  {
-    name: "§ 469(j)(4), the allowance shared by two activities",
-    test: ({ snapshot }) => snapshot.results.filter(({ allowance }) => allowance > 0).length > 1,
-    taxpayer: "has losses from two rentals and takes the allowance",
   },
   {
     name: "§ 469(j)(4), an unallowed loss shared by two forms",
@@ -797,15 +897,18 @@ const LIMITS: ReadonlyArray<{ name: string; test: Test; taxpayer?: string }> = [
 ];
 
 function reportReach(checked: Checked[]) {
-  const passive = checked.filter((one) => lossOf(one) > 0).length;
-  console.log(`Returns with a passive activity loss: ${passive}. Returns that each rule reaches:`);
-  for (const { name, test, taxpayer } of LIMITS) {
-    const names = checked.filter(test).map((one) => one.name);
-    const found = names.length > 0 ? `${names.length} (${names.join(", ")})` : "NONE";
-    console.log(
-      `  - ${name}: ${found}${taxpayer ? `. It reaches a taxpayer who ${taxpayer}` : ""}`,
-    );
-  }
+  const report = (title: string, rules: Reach[]) => {
+    console.log(title);
+    for (const { name, test, taxpayer } of rules) {
+      const names = checked.filter(test).map((one) => one.name);
+      const found = names.length > 0 ? `${names.length} (${names.join(", ")})` : "0";
+      console.log(
+        `  - ${name}: ${found}${taxpayer ? `. It takes a taxpayer who ${taxpayer}` : ""}`,
+      );
+    }
+  };
+  report("Returns that each limit binds:", LIMITS);
+  report("Returns that each other rule reaches:", REACHED);
 }
 
 // Worked examples of the regulations and the IRS
@@ -850,7 +953,8 @@ function resultsOf(activities: Activity[], rows: Array<[number, number, number[]
 interface Example {
   what: string;
   facts: Partial<PassiveFacts> & { activities: Activity[] };
-  form8582?: Lines;
+  /* Line 10 is line 11 less line 9, and the shares are the exact fractions. */
+  form8582?: Omit<Lines, "line10" | "ratioParts">;
   rows: Array<[number, number, number[]?]>;
   columnG?: number[];
   /* A clause that must reject the return: a wrong answer. */
@@ -859,7 +963,7 @@ interface Example {
 
 const business = (...items: Item[]): Activity => ({ ...BUSINESS, items });
 const rental = (...items: Item[]): Activity => ({ ...RENTAL, items });
-const only3 = (line3: number, line11: number, line1d = 0): Lines => ({ line1d, line3, line11 });
+const only3 = (line3: number, line11: number, line1d = 0) => ({ line1d, line3, line11 });
 
 const TEN_EACH = [
   rental(amounts(0, 10_000)),
@@ -895,7 +999,7 @@ const EXAMPLES: Example[] = [
         business(amounts(10_000, 8_000)),
       ],
     },
-    form8582: only3(-8_000, 2_000),
+    form8582: only3(-8_000, 7_000),
     rows: [
       [0, 0],
       [0, 0],
@@ -1044,7 +1148,7 @@ const EXAMPLES: Example[] = [
     rejects: "469(j)(4)/Part VII",
   },
   {
-    what: "Form 8582 instructions, Example 2: a partnership sold with an overall loss of $2,445",
+    what: "Form 8582 instructions, Example 2: a partnership sold with an overall loss of $2,445. The $1,115 of earlier years is in column (g), as the Schedule E instructions say",
     facts: {
       activities: [
         {
@@ -1055,7 +1159,7 @@ const EXAMPLES: Example[] = [
       ],
     },
     rows: [[0, 0, [0, 0]]],
-    columnG: [4_445],
+    columnG: [1_115],
   },
   {
     what: "Form 8582 instructions, Example 1: a rental sold with an overall gain of $75",
@@ -1077,7 +1181,7 @@ const EXAMPLES: Example[] = [
         },
       ],
     },
-    form8582: only3(-8_000, 0),
+    form8582: only3(-8_000, 2_000),
     rows: [[0, 8_000]],
   },
   {
@@ -1090,7 +1194,7 @@ const EXAMPLES: Example[] = [
         },
       ],
     },
-    form8582: only3(-6_000, 0),
+    form8582: only3(-6_000, 2_000),
     rows: [[0, 6_000]],
   },
   {
@@ -1100,6 +1204,51 @@ const EXAMPLES: Example[] = [
     },
     form8582: only3(-5_000, 0),
     rows: [[0, 5_000]],
+  },
+  {
+    what: "a related person buys a rental with a loss of $3,000 and $2,000 carried from an inactive year: the allowance still applies",
+    facts: {
+      activities: [
+        {
+          ...rental(amounts(0, 3_000, 2_000)),
+          activeThen: false,
+          disposition: "SoldToRelatedPerson",
+        },
+      ],
+      agi: 47_000,
+    },
+    form8582: {
+      line1d: -3_000,
+      line3: -5_000,
+      partII: { line6: 50_000, line8: 25_000, line9: 3_000 },
+      line11: 3_000,
+    },
+    rows: [[3_000, 2_000]],
+  },
+  {
+    what: "a sale to a related person with income of $5,000 and $8,000 carried",
+    facts: {
+      activities: [{ ...business(amounts(5_000, 0, 8_000)), disposition: "SoldToRelatedPerson" }],
+    },
+    form8582: only3(-3_000, 5_000),
+    rows: [[0, 3_000]],
+  },
+  {
+    what: "H.R. Rep. 99-841, II-141: a rental gain of $25,000 against a rental loss of $25,000 leaves no allowance for another passive loss",
+    facts: {
+      activities: [
+        rental(amounts(0, 25_000)),
+        rental(amounts(25_000, 0)),
+        business(amounts(0, 5_000)),
+      ],
+      agi: 60_000,
+    },
+    form8582: only3(-5_000, 25_000),
+    rows: [
+      [0, 4_167],
+      [0, 0],
+      [0, 833],
+    ],
   },
   {
     what: "a house rented to guests for 6 days on average, no material participation: no allowance",
@@ -1123,7 +1272,11 @@ function workedExamples(tracker: SweepTracker) {
       ...result,
       columnG: columnG?.[index] ?? 0,
     }));
-    const found = check(factsWith(facts), { form8582, results });
+    const lines = form8582 && {
+      ...form8582,
+      line10: form8582.line11 - (form8582.partII?.line9 ?? 0),
+    };
+    const found = check(factsWith(facts), { form8582: lines, results });
     if (rejects) {
       tracker.recordNeg(
         found.some(({ clause }) => clause === rejects),
@@ -1219,30 +1372,55 @@ const EDITS: Edit[] = [
   },
 ];
 
-/* Where the engine differs from the law. An entry that no longer differs fails: remove it. */
+/*
+ * Where the engine and the module differ. An entry that no longer differs fails: remove it.
+ *   - engine error: the law and the 2025 form agree, and the engine does something else.
+ *   - 2025 form: the engine follows the form or its instructions, and the module follows the law.
+ */
+type Side = "engine error" | "2025 form";
+
 interface KnownDifference extends Edit {
+  side: Side;
   clause: string;
   why: string;
+  /* The return by the law, which must pass: the AGI, the lines, and [allowance, unallowed] of each activity. */
+  law?: {
+    agi: number;
+    form8582: Omit<Lines, "ratioParts">;
+    rows: Array<[number, number]>;
+    columnG?: number[];
+  };
 }
+
 const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
+    side: "engine error",
     what: "a passive Schedule C profit of $10,000 next to passive rental losses",
     base: "noal",
     add: {
       "business.sweep": { ...CONSULTING, materiallyParticipated: false, grossReceipts: 10_000 },
     },
     clause: "469(d)(1)/line 3",
-    why: "section 469(d)(1) counts the income of every passive activity. The engine leaves the business off Form 8582, so its profit frees no rental loss.",
+    why: "section 469(d)(1) counts the income of every passive activity. The engine leaves the business off Form 8582 and disallows $11,000. The law disallows $0. (The $646 below is not the law's amount: it starts from the engine's adjusted gross income, which is $11,000 too high.)",
+    law: {
+      agi: 135_293,
+      form8582: {
+        line1d: -7_000,
+        line3: -2_000,
+        partII: { line6: 137_293, line8: 6_354, line9: 2_000 },
+        line10: 19_600,
+        line11: 21_600,
+      },
+      rows: [
+        [2_000, 0],
+        [0, 0],
+        [0, 0],
+        [0, 0],
+      ],
+    },
   },
   {
-    what: "a rental loss of $20,000, $118,000 of other income and $20,000 of self-employment profit",
-    base: "arram",
-    change: { [ARRAM]: withRent(10_000) },
-    add: { "business.sweep": { ...CONSULTING, grossReceipts: 20_000 } },
-    clause: "469(i)(3)(E)/line 6",
-    why: "section 469(i)(3)(E) does not leave out half of self-employment tax. The engine follows the 2025 Form 8582 instructions (469-I3E-SELF-EMPLOYMENT-TAX).",
-  },
-  {
+    side: "engine error",
     what: "two partnerships with significant participation: income of $12,000 and a loss of $8,000",
     base: "cadsuane",
     change: {
@@ -1264,16 +1442,19 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
       }),
     },
     clause: "469(d)(1)/line 3",
-    why: "26 CFR 1.469-2T(f)(2)(i) makes only the $4,000 above the loss nonpassive. The engine sorts each Schedule K-1 alone, treats the whole $12,000 as nonpassive and disallows the $8,000.",
+    why: "26 CFR 1.469-2T(f)(2)(i) makes only the $4,000 above the loss nonpassive, so the whole $8,000 is allowed. The engine sorts each Schedule K-1 alone, treats the whole $12,000 as nonpassive and disallows the $8,000.",
+    law: {
+      agi: 0,
+      form8582: { line1d: 0, line3: 0, line10: 0, line11: 0 },
+      rows: [
+        [0, 0],
+        [0, 0],
+      ],
+      columnG: [8_000, 0],
+    },
   },
   {
-    what: "a rental with income of $9,000 and $10,000 carried from a year without active participation, next to another loss",
-    base: "noal",
-    change: { [ORIOLE]: withRent(36_100), [DAVIS]: withRent(0) },
-    clause: "469(j)(4)/Part VII",
-    why: "26 CFR 1.469-1T(f)(2)(i)(B) shares by the net loss of the activity. The engine follows Form 8582 Part VII, which takes the loss of Part V alone (469-J4-LOSS-FROM-AN-ACTIVITY).",
-  },
-  {
+    side: "engine error",
     what: "a real estate professional sells a rental with $4,600 of income and $2,500 carried, and has a loss from a passive rental",
     base: "noal",
     change: {
@@ -1282,9 +1463,110 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
       [DAVIS]: withRent(14_400, { materiallyParticipated: true, disposedOfEntirely: true }),
     },
     clause: "469(i)(3)(E)/line 6",
-    why: "section 469(i)(3)(E) starts from adjusted gross income, which already deducts the $2,500. The engine's line 6 leaves that deduction out.",
+    why: "section 469(i)(3)(E) starts from adjusted gross income, which already deducts the $2,500. The engine's line 6 leaves that deduction out. The allowance is $4,950, not $3,700.",
+    law: {
+      agi: 135_150,
+      form8582: {
+        line1d: -9_100,
+        line3: -14_100,
+        partII: { line6: 140_100, line8: 4_950, line9: 4_950 },
+        line10: 5_000,
+        line11: 9_950,
+      },
+      rows: [
+        [4_950, 9_150],
+        [0, 0],
+        [0, 0],
+      ],
+    },
+  },
+  {
+    side: "2025 form",
+    what: "a rental loss of $20,000, $118,000 of other income and $20,000 of self-employment profit",
+    base: "arram",
+    change: { [ARRAM]: withRent(10_000) },
+    add: { "business.sweep": { ...CONSULTING, grossReceipts: 20_000 } },
+    clause: "469(i)(3)(E)/line 6",
+    why: "section 469(i)(3)(E) does not leave out half of self-employment tax, and the 2025 instructions for line 6 do (469-I3E-SELF-EMPLOYMENT-TAX, open for a person). The allowance is $6,707 by the statute and $6,000 in the engine.",
+  },
+  {
+    side: "2025 form",
+    what: "a rental with income of $9,000 and $10,000 carried from a year without active participation, next to another loss",
+    base: "noal",
+    change: { [ORIOLE]: withRent(36_100), [DAVIS]: withRent(0) },
+    clause: "469(j)(4)/Part VII",
+    why: "26 CFR 1.469-1T(f)(2)(i)(B) shares by the net loss of the activity. Form 8582 Part VII takes the loss of Part V alone (469-J4-LOSS-FROM-AN-ACTIVITY).",
   },
 ];
+
+/*
+ * Scenarios on which the engine and the module differ, all by a convention of the form or schedule. Each
+ * amount must stay as listed, [clause, the law, the engine]. No adjusted gross income and no tax differs.
+ */
+interface KnownOnScenario {
+  why: string;
+  amounts: Array<[clause: string, law: number, engine: number]>;
+  /* Schedule E line 26 and Form 4797 line 18b, [the law, the engine]. */
+  scheduleE?: [number, number];
+  form4797?: [number, number];
+}
+
+const WITHIN = "469(j)(4)/within the activity";
+const COLUMN_G = "469(g)(1)(A)/line 28";
+const THIS_YEARS_COLUMN =
+  "469-G1-THIS-YEARS-LOSS-COLUMN: the engine puts this year's released loss in column (g), with the prior-year part. It is a nonpassive loss, for column (i). Schedule E line 32 is the same";
+
+const KNOWN_ON_SCENARIOS: Record<string, KnownOnScenario> = {
+  mierin: {
+    why: "469-J4-WITHIN-ACTIVITY: two rentals have a loss on Schedule E and on Form 4797. 26 CFR 1.469-1T(f)(2)(ii)(A) disallows the same part of each deduction. The engine shares by the net loss on each form, as Form 8582 Part IX does. First the condo (Schedule E, Form 4797 line 2, line 10), then the cottage (Schedule E, line 2)",
+    amounts: [
+      [WITHIN, 6_881, 6_285],
+      [WITHIN, 397, 786],
+      [WITHIN, 212, 419],
+      [WITHIN, 1_039, 0],
+      [WITHIN, 271, 1_310],
+    ],
+    scheduleE: [2_420, 785],
+    form4797: [-2_420, -785],
+  },
+  bayle: { why: THIS_YEARS_COLUMN, amounts: [[COLUMN_G, 9_000, 15_000]] },
+  mahan: { why: THIS_YEARS_COLUMN, amounts: [[COLUMN_G, 142, 340]] },
+};
+
+function settleKnown(tracker: SweepTracker, checked: Checked, found: Violation[]) {
+  const { why, amounts: listed, scheduleE, form4797 } = KNOWN_ON_SCENARIOS[checked.name];
+  const shown = found.map(({ clause, law, engine }) => [clause, law, engine]);
+  // What the law disallows on Schedule E, above the engine: the amounts of the first items.
+  const moved = total(
+    found
+      .filter(({ clause }, index) => clause === WITHIN && (index === 0 || index === 3))
+      .map(({ law, engine }) => law - engine),
+  );
+  const totals = {
+    scheduleE: [checked.scheduleE + moved, checked.scheduleE],
+    form4797: [checked.form4797Net - moved, checked.form4797Net],
+  };
+  const same = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other);
+  const agrees =
+    same(shown, listed) &&
+    (scheduleE === undefined || same(totals.scheduleE, scheduleE)) &&
+    (form4797 === undefined || same(totals.form4797, form4797));
+  console.log(`KNOWN DIFFERENCE on ${checked.name}, a form convention. ${why}.`);
+  for (const [clause, law, engine] of shown) {
+    console.log(`      ${clause}: the law ${law}, the engine ${engine}`);
+  }
+  if (scheduleE && form4797) {
+    console.log(
+      `      Schedule E line 26: the law ${totals.scheduleE[0]}, the engine ${totals.scheduleE[1]}. ` +
+        `Form 4797 line 18b: the law ${totals.form4797[0]}, the engine ${totals.form4797[1]}`,
+    );
+  }
+  if (!agrees) {
+    tracker.recordFail(
+      `${checked.name}: the known difference changed: ${texts(found)} ${JSON.stringify(totals)}`,
+    );
+  }
+}
 
 async function readEdit(scenarios: Scenario[], edit: Edit): Promise<Checked> {
   const found = await read(editedScenario(scenarios, edit));
@@ -1292,33 +1574,69 @@ async function readEdit(scenarios: Scenario[], edit: Edit): Promise<Checked> {
   return found;
 }
 
-/*
- * The largest distance, in dollars, between the engine's share of a disallowed loss and the exact one.
- * The engine multiplies ratios of five places, and the last activity takes what is left.
- */
-function largestShareError(losses: number[], disallowed: number): number {
-  const rows = losses.map((netLoss, index) => ({
-    factKey: String(index),
-    name: String(index),
-    part: "part5" as const,
-    netIncome: 0,
-    netLoss,
-    priorUnallowedLoss: 0,
-  }));
-  const all = total(losses);
-  rows.push({
-    factKey: "income",
-    name: "income",
-    part: "part5" as const,
-    netIncome: all - disallowed,
-    netLoss: 0,
-    priorUnallowedLoss: 0,
+/* The same numbers on each run. */
+function numbersFrom(seed: number) {
+  let state = seed;
+  return (below: number) => {
+    state = (state * 48_271) % 2_147_483_647;
+    return state % below;
+  };
+}
+
+/* The engine's Part VII for losses with no other amount, and passive income that leaves `disallowed`. */
+function engineShares(losses: number[], disallowed: number): number[] {
+  const row = (key: string, netIncome: number, netLoss: number) => ({
+    ...{ factKey: key, name: key, part: "part5" as const },
+    ...{ netIncome, netLoss, priorUnallowedLoss: 0 },
   });
-  const allocation = allocateAllLosses({ part4: [], part5: rows }, -disallowed, 0);
-  const errors = (allocation?.part7 ?? []).map(({ unallowed }, index) =>
-    Math.abs(unallowed - (disallowed * losses[index]) / all),
+  const part5 = [
+    ...losses.map((loss, index) => row(String(index), 0, loss)),
+    row("income", total(losses) - disallowed, 0),
+  ];
+  const allocation = allocateAllLosses({ part4: [], part5 }, -disallowed, 0);
+  return (allocation?.part7 ?? []).map(({ unallowed }) => unallowed);
+}
+
+/*
+ * Made-up returns with two to five losing activities. The module must accept shares from exact fractions, where
+ * any one activity takes the rest, and the engine's shares from ratios of five places. It must reject shares
+ * that are $10 off between two activities.
+ */
+function madeUpShares(tracker: SweepTracker) {
+  const next = numbersFrom(469);
+  let accepted = 0;
+  for (const count of [2, 3, 4, 5]) {
+    for (let round = 0; round < 60; round += 1) {
+      const losses = Array.from({ length: count }, () => 1 + next(200_000));
+      const all = total(losses);
+      const disallowed = 1 + next(all);
+      const rest = next(count);
+      const exact = losses.map((loss) => Math.floor((2 * disallowed * loss + all) / (2 * all)));
+      exact[rest] += disallowed - total(exact);
+      const verdict = (shares: number[], ratioParts?: number) => {
+        const activities = [
+          ...losses.map((loss) => business(amounts(0, loss))),
+          business(amounts(all - disallowed, 0)),
+        ];
+        const line10 = all - disallowed;
+        const form8582 = { line1d: 0, line3: -disallowed, line10, line11: line10, ratioParts };
+        const rows = [...shares, 0].map((share): [number, number] => [0, share]);
+        return check(factsWith({ activities }), { form8582, results: resultsOf(activities, rows) });
+      };
+      const wrong = exact.map((share, at) => share + (at === 0 ? 10 : at === 1 ? -10 : 0));
+      const cases = [verdict(exact), verdict(engineShares(losses, disallowed), 100_000)];
+      if (cases.every((found) => found.length === 0)) accepted += 1;
+      else
+        tracker.recordFail(
+          `shares of ${disallowed} for ${losses.join(", ")}: ${cases.map(texts).join(" / ")}`,
+        );
+      tracker.recordNeg(verdict(wrong).length > 0, `shares $10 off for ${losses.join(", ")}`);
+    }
+  }
+  console.log(
+    `Made-up returns with shared losses: ${accepted} of 240 accepted, with exact and with the engine's ratios.`,
   );
-  return Math.max(...errors);
+  if (accepted === 240) tracker.recordPass();
 }
 
 async function editedReturns(tracker: SweepTracker, scenarios: Scenario[]) {
@@ -1329,7 +1647,7 @@ async function editedReturns(tracker: SweepTracker, scenarios: Scenario[]) {
     else tracker.recordFail(`${edit.what}: ${texts(found)}`);
   }
   console.log("KNOWN DIFFERENCES between the engine and the law that no scenario reaches:");
-  for (const { clause, why, ...edit } of KNOWN_DIFFERENCES) {
+  for (const { side, clause, why, law, ...edit } of KNOWN_DIFFERENCES) {
     const { facts, snapshot } = await readEdit(scenarios, edit);
     const found = check(facts, snapshot);
     if (!found.some((one) => one.clause === clause)) {
@@ -1337,14 +1655,17 @@ async function editedReturns(tracker: SweepTracker, scenarios: Scenario[]) {
         `known difference no longer differs, remove it: ${edit.what}: ${texts(found)}`,
       );
     }
-    console.log(`  - ${edit.what} (${edit.base} with changed facts): ${why}`);
+    console.log(`  - ${side}: ${edit.what} (${edit.base} with changed facts): ${why}`);
     for (const { text } of found) console.log(`      ${text}`);
+    if (law === undefined) continue;
+    const results = resultsOf(facts.activities, law.rows).map((result, index) => ({
+      ...result,
+      columnG: law.columnG?.[index] ?? 0,
+    }));
+    const byLaw = check({ ...facts, agi: law.agi }, { form8582: law.form8582, results });
+    if (byLaw.length === 0) tracker.recordPass();
+    else tracker.recordFail(`${edit.what}, the return by the law: ${texts(byLaw)}`);
   }
-  const thirds = [500_000, 500_000, 500_000];
-  console.log(
-    `  - the ratio of Form 8582 Parts VI, VII and IX has five places. Three equal losses that share ` +
-      `$500,000: a share is $${largestShareError(thirds, 500_000).toFixed(2)} away from the exact one.`,
-  );
 }
 
 // Returns that must fail
@@ -1394,6 +1715,7 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]) {
       "469(i)(3)(A)/line 8",
     );
     form(`line 9 + ${by}`, { partII: { ...second, line9: second.line9 + by } }, "469(i)(1)/line 9");
+    form(`line 10 + ${by}`, { line10: lines.line10 + by }, "469(d)(1)/line 10");
     form(`line 11 + ${by}`, { line11: lines.line11 + by }, "469(d)(1)/line 11");
     const [first] = noal.snapshot.results;
     row(`allowance share + ${by}`, { allowance: first.allowance + by }, "469(j)(4)/Part VI");
@@ -1452,7 +1774,12 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]) {
     "469(j)(4)/Part VII",
   );
 
-  // bayle sold a partnership. The released loss is in column (g).
+  // tam has no Form 8582, so no share of an allowance.
+  const tam = find("tam");
+  const withShare = tam.snapshot.results.map((one) => ({ ...one, allowance: 1 }));
+  rejects("tam allowance", tam.facts, { ...tam.snapshot, results: withShare }, "469(j)(4)/Part VI");
+
+  // bayle sold a partnership. The loss of earlier years is in column (g).
   const bayle = find("bayle");
   const inColumnI = bayle.snapshot.results.map((one) => ({ ...one, columnG: 0 }));
   rejects(
@@ -1536,7 +1863,12 @@ async function main() {
       }
       checked.push(found);
       const violations = check(found.facts, found.snapshot);
-      if (violations.length === 0) tracker.recordPass();
+      for (const { name, shown, allowed } of found.form4797) {
+        if (shown !== allowed)
+          tracker.recordFail(`${found.name}: ${name}: ${shown}, not ${allowed}`);
+      }
+      if (KNOWN_ON_SCENARIOS[found.name]) settleKnown(tracker, found, violations);
+      else if (violations.length === 0) tracker.recordPass();
       else tracker.recordFail(`${found.name}: ${texts(violations)}`);
     } catch (error) {
       if (error instanceof LeftOut) {
@@ -1552,8 +1884,15 @@ async function main() {
     `${scenarios.length} scenarios: ${checked.length} returns checked, ${with8582} of them with Form 8582; ` +
       `${leftOut} left out; ${untouched} with no rental, royalty, farm rental, passive business or passive partnership.`,
   );
+  const on4797 = checked.flatMap(({ form4797 }) => form4797);
+  console.log(`Losses of passive rentals compared on Form 4797: ${on4797.length}.`);
+  if (on4797.length === 0) tracker.recordFail("no return compares a loss on Form 4797");
+  for (const name of Object.keys(KNOWN_ON_SCENARIOS)) {
+    if (!checked.some((one) => one.name === name)) tracker.recordFail(`no return ${name}`);
+  }
   reportReach(checked);
   workedExamples(tracker);
+  madeUpShares(tracker);
   await editedReturns(tracker, scenarios);
   negativeTests(tracker, checked);
   professionalHours(tracker);

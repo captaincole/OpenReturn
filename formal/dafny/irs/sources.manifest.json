@@ -759,6 +759,9 @@
     "irs-8582-inst-2025::sec::rental-activities::b01",
     "irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b01",
     "irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b03",
-    "irs-pub-925-2025::sec::rental-activities::b10"
+    "irs-pub-925-2025::sec::rental-activities::b10",
+    "irs-1040se-face-2025::sec::face-part-ii::b02",
+    "irs-pub-925-2025::sec::totals::b01",
+    "irs-1040se-inst-2025::sec::line-28::b01"
   ]
 }

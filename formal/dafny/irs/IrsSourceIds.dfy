@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       112 section IDs, 5666 block IDs
+ * Constants:       112 section IDs, 5669 block IDs
  */
 
 module IrsSourceIds {
@@ -1679,6 +1679,8 @@ module IrsSourceIds {
   const CORPUS_irs_1040sd_inst_2025__schedule_d_tax_worksheet__b04: string := "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b04"
   const CORPUS_irs_1040sd_inst_2025__test_1__b01: string := "irs-1040sd-inst-2025::sec::test-1::b01"
   const CORPUS_irs_1040sd_inst_2025__test_2__b01: string := "irs-1040sd-inst-2025::sec::test-2::b01"
+  const CORPUS_irs_1040se_face_2025__face_part_ii__b02: string := "irs-1040se-face-2025::sec::face-part-ii::b02"
+  const CORPUS_irs_1040se_inst_2025__line_28__b01: string := "irs-1040se-inst-2025::sec::line-28::b01"
   const CORPUS_irs_1040se_inst_2025__prior_year_unallowed_losses_from_a_passive__b01: string := "irs-1040se-inst-2025::sec::prior-year-unallowed-losses-from-a-passive::b01"
   const CORPUS_irs_1040sh_face_2025__face_header__b01: string := "irs-1040sh-face-2025::sec::face-header::b01"
   const CORPUS_irs_1040sh_face_2025__face_header__b02: string := "irs-1040sh-face-2025::sec::face-header::b02"
@@ -2256,6 +2258,7 @@ module IrsSourceIds {
   const CORPUS_irs_pub_590b_2025__early_distribution_repayments_worksheet__b03: string := "irs-pub-590b-2025::sec::early-distribution-repayments-worksheet::b03"
   const CORPUS_irs_pub_590b_2025__figuring_the_taxable_part_of_your_ira_distribution__b01: string := "irs-pub-590b-2025::sec::figuring-the-taxable-part-of-your-ira-distribution::b01"
   const CORPUS_irs_pub_925_2025__rental_activities__b10: string := "irs-pub-925-2025::sec::rental-activities::b10"
+  const CORPUS_irs_pub_925_2025__totals__b01: string := "irs-pub-925-2025::sec::totals::b01"
   const USC_s1031__a_1: string := "usc-26-2025::sec::s1031::a-1"
   const USC_s1031__a_2: string := "usc-26-2025::sec::s1031::a-2"
   const USC_s1031__a_3: string := "usc-26-2025::sec::s1031::a-3"

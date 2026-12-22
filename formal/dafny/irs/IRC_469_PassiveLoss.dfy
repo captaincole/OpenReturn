@@ -6,6 +6,10 @@
  * them, figures the allowance with modified adjusted gross income, shares the allowance and the
  * disallowed loss, and compares each amount with the return.
  *
+ * Not covered: a commercial revitalization deduction that an earlier year disallowed (§ 1400I). Form 8582 adds
+ * it on line 3, with its own worksheet for line 9. The engine asks for no such amount. The blocks that
+ * OutOfScopeBlocks lists as "Not covered" are the rest.
+ *
  * `IRC_469_PassiveCredits` checks the credits of § 469 (Form 8582-CR). The two modules share
  * §§ 469(a), (b), (d), (i)(1), (i)(2), (i)(3)(A), (i)(3)(E) and (i)(5). By § 469(i)(3)(D) the loss uses the
  * $25,000 first, and that module takes the amount used here, Form 8582 line 9, as an input.
@@ -57,7 +61,7 @@ module IRC_469_PassiveLoss {
     AlsoHalfOfSelfEmploymentTax,
     IrsSourceIds.USC_s469__i_3_E,
     IrsSourceIds.CORPUS_irs_8582_inst_2025__line_6__b01,
-    "The statute leaves out the deductions under sections 219, 221 and 250. The 2025 instructions also leave out the deduction for half of self-employment tax, section 164(f), which the statute does not list. No regulation adds it. The IRS took it off the list for 2026 and later years, and names no change of the law. The instructions give a higher modified adjusted gross income, so a smaller allowance."
+    "The statute leaves out the deductions under sections 219, 221 and 250. The 2025 instructions, line 6, and Pub. 925 also leave out the deduction for half of self-employment tax, section 164(f), which the statute does not list. No regulation adds it. The instructions give a higher modified adjusted gross income, so a smaller allowance. OPEN: for a person to decide."
   )
 
   // § 469(i)(1): the part of the passive activity loss that is attributable to rental real estate.
@@ -69,7 +73,7 @@ module IRC_469_PassiveLoss {
     RatableShareOfTheLoss,
     IrsSourceIds.USC_s469__i_1,
     IrsSourceIds.USC_s469__i_1,
-    "The statute does not say how much of the loss is attributable to the rentals when another activity has a loss too. Form 8582 lines 1d, 3 and 4 net the rentals with active participation first, then use other passive income against them, and take the smaller amount. A ratable share is the other reading. The regulations point to rules to be contained in 1.469-9T, and the library holds no such section."
+    "The statute does not say how much of the loss is attributable to the rentals when another activity has a loss too. The conference report on the 1986 Act says it (H.R. Rep. 99-841, page II-141): the allowance is applied by first netting income and loss from all of the taxpayer's rental real estate activities in which he actively participates, and net passive income from other activities is then applied against a net loss. Form 8582 lines 1d, 3 and 4 do the same. A ratable share is the other reading of the words."
   )
 
   // § 469(j)(4), between activities: a loss of this year and a carried loss of one activity.
@@ -96,7 +100,7 @@ module IRC_469_PassiveLoss {
     "The regulation disallows the same part of each deduction of the activity. Form 8582 Part IX first takes the activity's income on a form off the losses on that form, and shares by what is left. The total is the same. The parts differ when the activity has income on one of the forms."
   )
 
-  // § 469(g)(1)(A): the column of Schedule E line 28 for a loss that a full disposition releases.
+  // § 469(g)(1)(A): the columns of Schedule E line 28 for a loss that a full disposition releases.
   datatype ReleasedLossColumn = PassiveColumnG | NonpassiveColumnI
 
   const ACTIVE_RELEASED_COLUMN_RULE: RuleChoice<ReleasedLossColumn> := RuleChoice(
@@ -105,7 +109,16 @@ module IRC_469_PassiveLoss {
     NonpassiveColumnI,
     IrsSourceIds.CORPUS_irs_1040se_inst_2025__prior_year_unallowed_losses_from_a_passive__b01,
     IrsSourceIds.USC_s469__g_1,
-    "The statute treats the released loss as a loss that is not from a passive activity, and the worked example of the Form 8582 instructions enters it in column (i), nonpassive loss. The Schedule E instructions put the prior-year part in column (g), passive loss. No line after the columns differs. The statute names no column, and section 6011(a) leaves the entries on a return to the forms, so the instructions of Schedule E decide the entry."
+    "The part of the released loss that earlier years disallowed. The statute treats it as a loss that is not from a passive activity, and Example 2 of the Form 8582 instructions enters it in column (i), nonpassive loss. The Schedule E instructions put it in column (g), passive loss. No line after the columns differs. The statute names no column, and section 6011(a) leaves the entries on a return to the forms, so the instructions of Schedule E decide the entry."
+  )
+
+  const ACTIVE_THIS_YEARS_COLUMN_RULE: RuleChoice<ReleasedLossColumn> := RuleChoice(
+    "469-G1-THIS-YEARS-LOSS-COLUMN",
+    NonpassiveColumnI,
+    PassiveColumnG,
+    IrsSourceIds.USC_s469__g_1,
+    IrsSourceIds.CORPUS_irs_1040se_face_2025__face_part_ii__b02,
+    "The part of the released loss that arose this year. The Schedule E instructions send only prior-year unallowed losses to column (g), and send nonpassive and passive amounts of this year to the applicable column. The statute makes the loss nonpassive above the net income of the other passive activities, so it goes in column (i), as in Example 2 of the Form 8582 instructions. The heading of column (g), passive loss allowed, is the only text for the other reading. No line after the columns differs."
   )
 
   function Conflict<T>(rule: RuleChoice<T>, kind: string, chosen: string, rejected: string, scope: string): RuleConflictRecord {
@@ -128,7 +141,10 @@ module IRC_469_PassiveLoss {
         "An activity with income on Schedule E and a loss on Form 4797"),
       Conflict(ACTIVE_RELEASED_COLUMN_RULE, "form_mechanics",
         "Schedule E line 28 column (g)", "Schedule E line 28 column (i)",
-        "A partnership interest that was sold in full, with an overall loss")
+        "The carried loss of a partnership interest that was sold in full, with an overall loss"),
+      Conflict(ACTIVE_THIS_YEARS_COLUMN_RULE, "partial_conflict",
+        "Schedule E line 28 column (i)", "Schedule E line 28 column (g)",
+        "This year's loss of a partnership interest that was sold in full, with an overall loss")
     ]
   }
 
@@ -150,14 +166,14 @@ module IRC_469_PassiveLoss {
 
   datatype Disposition =
     | Kept
-    | SoldInFull                                                    // § 469(g)(1)(A): all gain or loss recognized
-    | SoldToRelatedPerson                                           // § 469(g)(1)(B)
+    | SoldInFull                                                    // § 469(g)(1)(A): fully taxable, to an unrelated person
+    | SoldToRelatedPerson                                           // § 469(g)(1)(B): fully taxable
     | SoldOnInstallments(gainThisYear: Dollars, gainNotYetRecognized: Dollars)  // § 469(g)(3), at the start of the year
 
   // One item for each form that reports a part of the activity. The first is its own schedule.
   datatype Item = Item(
     income: Dollars,
-    deductions: Dollars,        // Of this year, after §§ 704(d), 1366(d) and 465 (IRC_1366_704d, IRC_465)
+    deductions: Dollars,        // Of this year, as §§ 704(d), 1366(d) and 465 allow them
     carriedLoss: Dollars        // Disallowed under § 469 in earlier years (§ 469(b))
   )
 
@@ -166,14 +182,14 @@ module IRC_469_PassiveLoss {
     customerUse: CustomerUse,
     significantServices: bool,          // With an average use of 30 days or less
     otherRentalException: bool,         // 26 CFR § 1.469-1T(e)(3)(ii)(C) to (F), a stated answer
-    homeUnder280A: bool,                // § 280A(d)(1); IRC_280A_HomeOfficeRental checks the days
+    homeUnder280A: bool,                // § 280A(c)(5) applies; IRC_280A_HomeOfficeRental has the test
     materiallyParticipated: bool,
     activelyParticipated: bool,
     activelyParticipatedThen: bool,     // Also in the year the carried loss arose
     limitedPartner: bool,
     incomeRule: IncomeRule,
     disposition: Disposition,
-    onScheduleELine28: bool,            // A partnership, whose losses line 28 puts in column (g) or (i)
+    onScheduleELine28: bool,            // A partnership: line 28 puts its losses in column (g) or (i)
     items: seq<Item>
   )
 
@@ -182,13 +198,13 @@ module IRC_469_PassiveLoss {
     livedApartAllYear: bool,
     realEstateProfessional: bool,       // § 469(c)(7)(B), the stated answer of the taxpayer or spouse
     activities: seq<Activity>,
-    adjustedGrossIncome: Dollars,       // As the return reports it (IRC_062_Adjustments)
+    adjustedGrossIncome: Dollars,       // Form 1040 line 11. No module figures this total
     taxableSocialSecurity: Dollars,     // § 86 (IRC_086_SocialSecurity)
-    excludedBondInterest: Dollars,      // § 135, Form 8815
-    excludedAdoptionBenefits: Dollars,  // § 137, Form 8839
-    retirementDeduction: Dollars,       // § 219, with § 501(c)(18) plans by § 219(e)(2)
-    studentLoanInterest: Dollars,       // § 221
-    section250Deduction: Dollars,       // § 250
+    excludedBondInterest: Dollars,      // § 135, Form 8815. No module figures it
+    excludedAdoptionBenefits: Dollars,  // § 137, Form 8839. No module figures it
+    retirementDeduction: Dollars,       // § 219 (IRC_062_Adjustments); § 219(e)(2) adds § 501(c)(18) plans
+    studentLoanInterest: Dollars,       // § 221 (IRC_062_Adjustments)
+    section250Deduction: Dollars,       // § 250. No module figures it
     halfSelfEmploymentTax: Dollars      // § 164(f) (IRC_1401_SelfEmployment)
   )
 
@@ -197,7 +213,11 @@ module IRC_469_PassiveLoss {
 
   datatype Form8582 =
     | NotFiled
-    | Filed(rentalNet: Dollars, combined: Dollars, partII: PartII, allowed: Dollars)  // Lines 1d, 3, 6 to 9, 11
+    // Lines 1d, 3, 6 to 9, 10 and 11, and how the return rounds the ratios of Parts VI to IX.
+    | Filed(rentalNet: Dollars, combined: Dollars, partII: PartII, passiveIncome: Dollars, allowed: Dollars, ratios: Ratios)
+
+  // The ratio columns "must equal 1.00", with no number of places. RoundedTo(100) is two places.
+  datatype Ratios = Exact | RoundedTo(parts: int)
 
   // What the return shows for one activity.
   datatype Result = Result(
@@ -278,17 +298,23 @@ module IRC_469_PassiveLoss {
     RoundRatio(loss * gainThisYear, gainNotYetRecognized)
   }
 
-  // § 469(g)(1)(A) and (B): the loss that a disposition of the entire interest takes out of this section.
-  // The statute releases the loss above the net income of the other passive activities. The loss up to
-  // that income is allowed against it, so the whole loss is allowed (see ReleaseLeavesTheSameLoss).
-  function Clause_469_g_1_ReleasedLoss(a: Activity): Dollars
+  // § 469(g)(1)(A) and (B): the part of `loss` that a disposition of the entire interest takes out of this
+  // section. The statute releases the loss above the net income of the other passive activities. The loss
+  // up to that income is allowed against it, so the whole loss is allowed (see ReleaseLeavesTheSameLoss).
+  function Clause_469_g_1_ReleasedPart(a: Activity, loss: Dollars): Dollars
     requires ValidActivity(a)
   {
     match a.disposition
     case Kept => 0
     case SoldToRelatedPerson => 0
-    case SoldInFull => Pos(-Net(a))
-    case SoldOnInstallments(now, left) => Clause_469_g_3_InstallmentPart(Pos(-Net(a)), now, left)
+    case SoldInFull => loss
+    case SoldOnInstallments(now, left) => Clause_469_g_3_InstallmentPart(loss, now, left)
+  }
+
+  function ReleasedLoss(a: Activity): Dollars
+    requires ValidActivity(a)
+  {
+    Clause_469_g_1_ReleasedPart(a, Pos(-Net(a)))
   }
 
   // ---------------------------------------------------------------------------
@@ -311,7 +337,7 @@ module IRC_469_PassiveLoss {
   /*
    * What the activity adds to the income (above 0) or the losses (below 0) of subsection (d)(1).
    *   - Not passive this year: only the rest of a carried loss.
-   *   - Sold in full with a loss: the part that subsection (g) does not release.
+   *   - Sold with a loss: the part that subsection (g) does not release.
    *   - Net income that the regulations treat as nonpassive: none of it.
    *   - Significant participation activities with an excess: together they have neither income nor a loss
    *     (26 CFR § 1.469-1T(f)(2)(i)(C)).
@@ -319,10 +345,8 @@ module IRC_469_PassiveLoss {
   function Clause_469_d_1_PassiveNet(f: Facts, a: Activity): Dollars
     requires ValidActivity(a)
   {
-    if !a.disposition.Kept? && Net(a) < 0 then
-      if Clause_469_c_IsPassive(f, a) || Clause_469_b_CarriedLoss(a) > 0
-      then Clause_469_g_1_ReleasedLoss(a) + Net(a)
-      else 0
+    if ReleasedLoss(a) > 0 then
+      if Clause_469_c_IsPassive(f, a) || Clause_469_b_CarriedLoss(a) > 0 then Net(a) + ReleasedLoss(a) else 0
     else if !Clause_469_c_IsPassive(f, a) then
       -Clause_469_f_1_RemainingLoss(a)
     else if a.incomeRule.NetIncomeIsNonpassive? then
@@ -375,7 +399,10 @@ module IRC_469_PassiveLoss {
     var carried := Clause_469_b_CarriedLoss(a);
     if !Clause_469_i_6_ActivelyParticipates(f, a) then 0
     else if carried == 0 || a.activelyParticipatedThen then Clause_469_d_1_PassiveNet(f, a)
-    else if !Clause_469_c_IsPassive(f, a) || (!a.disposition.Kept? && Net(a) < 0) then 0
+    else if !Clause_469_c_IsPassive(f, a) || (a.disposition.SoldInFull? && Net(a) < 0) then 0
+    else if ReleasedLoss(a) > 0 then
+      // An installment sale releases the same part of each loss.
+      NetOfThisYear(a) + Clause_469_g_1_ReleasedPart(a, Pos(-NetOfThisYear(a)))
     else Clause_469_d_1_PassiveNet(f, a) + carried
   }
 
@@ -389,7 +416,7 @@ module IRC_469_PassiveLoss {
   function RentalLosses(f: Facts): Dollars
     requires ValidFacts(f)
   {
-    SumSeq(seq(|f.activities|, i requires 0 <= i < |f.activities| => Pos(-Clause_469_i_1_AllowancePart(f, f.activities[i]))))
+    SumSeq(RentalPartsOfActivities(f))
   }
 
   // § 469(i)(1): "that portion of the passive activity loss ... which is attributable to all rental real
@@ -460,11 +487,29 @@ module IRC_469_PassiveLoss {
 
   /*
    * `printed` is the ratable share `part` / `whole` of `total`, in whole dollars. The law gives an exact
-   * fraction, so a share may be rounded up or down, but it is never a dollar away.
+   * fraction, and a return prints whole dollars that add up to `total`. So each share may be rounded, and one
+   * share takes what the others leave. With n shares:
+   *   - a rounded share is off by at most 1/2 dollar, and by total / (2 * parts) when the return rounds its
+   *     ratios to one of `parts`;
+   *   - the share that takes the rest is off by at most n - 1 times that.
+   * Form 8582 sets no number of places for the ratios (see RoundedSharesPass).
    */
-  predicate IsRatableShare(printed: Dollars, total: Dollars, part: Dollars, whole: Dollars) {
-    if whole <= 0 then printed == 0
-    else -whole < printed * whole - total * part < whole
+  predicate IsRatableShare(printed: Dollars, total: Dollars, part: Dollars, whole: Dollars, sharing: nat, ratios: Ratios) {
+    if part <= 0 || whole <= 0 then printed == 0
+    else
+      var off := Abs(printed * whole - total * part);
+      var steps := Max(1, sharing - 1);
+      match ratios
+      case Exact => (1 + 1) * off <= steps * whole
+      case RoundedTo(parts) => parts > 0 && (1 + 1) * parts * off <= steps * (parts + total) * whole
+  }
+
+  function Abs(x: int): int {
+    if x < 0 then -x else x
+  }
+
+  function CountPositive(xs: seq<Dollars>): nat {
+    if |xs| == 0 then 0 else (if xs[0] > 0 then 1 else 0) + CountPositive(xs[1..])
   }
 
   // 26 CFR § 1.469-1T(f)(2)(i)(B): the "loss from an activity".
@@ -477,6 +522,12 @@ module IRC_469_PassiveLoss {
     case OneLossForEachPartOfForm8582 =>
       var part := Clause_469_i_1_AllowancePart(f, a);
       Pos(-part) + Pos(part - net)
+  }
+
+  function RentalPartsOfActivities(f: Facts): seq<Dollars>
+    requires ValidFacts(f)
+  {
+    seq(|f.activities|, i requires 0 <= i < |f.activities| => Pos(-Clause_469_i_1_AllowancePart(f, f.activities[i])))
   }
 
   function LossesOfActivities(f: Facts): seq<Dollars>
@@ -506,26 +557,34 @@ module IRC_469_PassiveLoss {
     match r.form8582
     // With no Form 8582 the return shows only what it did not deduct.
     case NotFiled => Clause_469_d_1_PassiveActivityLoss(f) - TotalUnallowed(r)
-    case Filed(_, _, Skipped, _) => 0
-    case Filed(_, _, Completed(_, _, allowance), _) => allowance
+    case Filed(_, _, Skipped, _, _, _) => 0
+    case Filed(_, _, Completed(_, _, allowance), _, _, _) => allowance
   }
 
   function TotalUnallowed(r: ReturnSnapshot): Dollars {
     SumSeq(seq(|r.results|, i requires 0 <= i < |r.results| => r.results[i].unallowed))
   }
 
-  // Form 8582 line 10: the net income of each activity on the form, one amount for each form that reports it.
-  // An activity that was sold with a loss, or a former passive activity that was sold, is not on the form.
+  /*
+   * Form 8582 line 10: the net income of each activity on the form, one amount for each form that reports it.
+   *   - Sold in full with a loss, or a former passive activity sold in full: not on the form.
+   *   - A former passive activity: its income up to the carried loss.
+   *   - Net income that is nonpassive: not on the form (Pub. 925).
+   *   - Significant participation activities with an excess: their net income and the losses it covers, less
+   *     the excess (Pub. 925 Worksheet B column (d)). Line10 takes the excess off once for all of them.
+   */
   function PassiveIncomeOnForm(f: Facts, a: Activity): Dollars {
-    if !a.disposition.Kept? && (Net(a) < 0 || !Clause_469_c_IsPassive(f, a)) then 0
+    if a.disposition.SoldInFull? && (Net(a) < 0 || !Clause_469_c_IsPassive(f, a)) then 0
     else if !Clause_469_c_IsPassive(f, a) then Min(Pos(NetOfThisYear(a)), Clause_469_b_CarriedLoss(a))
     else if a.incomeRule.NetIncomeIsNonpassive? && Net(a) > 0 then 0
-    else if a.incomeRule.SignificantParticipation? && Clause_SignificantParticipationExcess(f) > 0 then 0
+    else if a.incomeRule.SignificantParticipation? && Clause_SignificantParticipationExcess(f) > 0 && Net(a) > 0 then
+      Net(a) + Clause_469_b_CarriedLoss(a)
     else SumSeq(seq(|a.items|, i requires 0 <= i < |a.items| => Pos(a.items[i].income - a.items[i].deductions)))
   }
 
   function Line10(f: Facts): Dollars {
     SumSeq(seq(|f.activities|, i requires 0 <= i < |f.activities| => PassiveIncomeOnForm(f, f.activities[i])))
+    - Clause_SignificantParticipationExcess(f)
   }
 
   function Dollar(clause: string, reason: string, expected: Dollars, actual: Dollars): seq<ClauseViolation> {
@@ -544,10 +603,13 @@ module IRC_469_PassiveLoss {
     case NotFiled =>
       Rule("469(a)(1)/Form 8582", "A loss is disallowed, and the return has no Form 8582",
         Clause_469_d_1_PassiveActivityLoss(f) <= allowance, Clause_469_d_1_PassiveActivityLoss(f) - allowance)
-    case Filed(rentalNet, combined, partII, allowed) =>
+    case Filed(rentalNet, combined, partII, passiveIncome, allowed, _) =>
       Dollar("469(i)(1)/line 1d", "Rentals with active participation, combined", RentalNet(f), rentalNet)
       + Dollar("469(d)(1)/line 3", "All passive activities, combined", Combined(f), combined)
       + CheckPartII(f, partII, allowance)
+      // The form stops at line 3 when it is not a loss, so lines 10 and 11 are then blank.
+      + Dollar("469(d)(1)/line 10", "The income of the passive activities",
+          if Combined(f) < 0 then Line10(f) else 0, passiveIncome)
       + Dollar("469(d)(1)/line 11", "Losses allowed: the passive income and the allowance",
           if Combined(f) < 0 then Line10(f) + AllowanceOnReturn(f, r) else 0, allowed)
   }
@@ -567,9 +629,15 @@ module IRC_469_PassiveLoss {
   }
 
   // A share that is off. The expected amount is the exact share, rounded to the nearest dollar.
-  function Share(clause: string, reason: string, printed: Dollars, total: Dollars, part: Dollars, whole: Dollars): seq<ClauseViolation> {
-    if IsRatableShare(printed, total, part, whole) then []
-    else [ClauseViolation("IRC_469", clause, reason, if whole > 0 then RoundRatio(total * part, whole) else 0, printed)]
+  function Share(
+    clause: string, reason: string, printed: Dollars, total: Dollars, part: Dollars, whole: Dollars, sharing: nat, ratios: Ratios
+  ): seq<ClauseViolation> {
+    if IsRatableShare(printed, total, part, whole, sharing, ratios) then []
+    else [ClauseViolation("IRC_469", clause, reason, if part > 0 && whole > 0 then RoundRatio(total * part, whole) else 0, printed)]
+  }
+
+  function RatiosOf(r: ReturnSnapshot): Ratios {
+    if r.form8582.Filed? then r.form8582.ratios else Exact
   }
 
   // One activity's share of the allowance and of the disallowed loss.
@@ -578,49 +646,66 @@ module IRC_469_PassiveLoss {
   {
     var allowance := AllowanceOnReturn(f, r);
     var disallowed := Clause_469_d_1_PassiveActivityLoss(f) - Clause_469_i_Allowance(f, allowance);
-    (if r.form8582.NotFiled? then [] else
-      Share("469(j)(4)/Part VI", "The activity's ratable share of the allowance",
-        result.allowance, allowance, Pos(-Clause_469_i_1_AllowancePart(f, a)), RentalLosses(f))
-      + Share("469(j)(4)/Part VII", "The activity's ratable share of the disallowed loss",
-          result.unallowed, disallowed, Clause_469_j_4_LossFromActivity(f, a) - result.allowance, SumSeq(LossesOfActivities(f)) - allowance))
-    + CheckItems(f, a, result)
+    var losses := LossesOfActivities(f);
+    (if r.form8582.NotFiled? then
+       Dollar("469(j)(4)/Part VI", "A share of an allowance with no Form 8582", 0, result.allowance)
+     else
+       Share("469(j)(4)/Part VI", "The activity's ratable share of the allowance",
+         result.allowance, allowance, Pos(-Clause_469_i_1_AllowancePart(f, a)), RentalLosses(f),
+         CountPositive(RentalPartsOfActivities(f)), RatiosOf(r))
+       + Share("469(j)(4)/Part VII", "The activity's ratable share of the disallowed loss",
+           result.unallowed, disallowed, Clause_469_j_4_LossFromActivity(f, a) - result.allowance, SumSeq(losses) - allowance,
+           CountPositive(losses), RatiosOf(r)))
+    + CheckItems(f, a, result, RatiosOf(r))
   }
 
-  function CheckItems(f: Facts, a: Activity, result: Result): seq<ClauseViolation>
+  function CheckItems(f: Facts, a: Activity, result: Result, ratios: Ratios): seq<ClauseViolation>
     requires ValidFacts(f) && ValidActivity(a)
   {
     if |result.unallowedOfItem| != |a.items| then
       [ClauseViolation("IRC_469", "facts/items", "One unallowed amount for each item", |a.items|, |result.unallowedOfItem|)]
     else
       var own := a.items[0];
+      var bases := BasesOfItems(a);
       Dollar("469(j)(4)/activity total", "The items' unallowed amounts", result.unallowed, SumSeq(result.unallowedOfItem))
-      + CheckItemShares(result.unallowed, result.unallowedOfItem, BasesOfItems(a), SumSeq(BasesOfItems(a)))
+      + CheckItemShares(result.unallowed, result.unallowedOfItem, bases, SumSeq(bases), CountPositive(bases), ratios)
       + Dollar("469(a)(1)/schedule", "Income less the allowed losses on the activity's own schedule",
           own.income - own.deductions - own.carriedLoss + result.unallowedOfItem[0], result.netOnSchedule)
       + Dollar("469(g)(1)(A)/line 28", "Passive losses in column (g)",
           PassiveLossColumn(f, a, result.unallowedOfItem[0]), result.passiveLossColumn)
   }
 
-  function CheckItemShares(total: Dollars, printed: seq<Dollars>, bases: seq<Dollars>, whole: Dollars): seq<ClauseViolation>
+  function CheckItemShares(
+    total: Dollars, printed: seq<Dollars>, bases: seq<Dollars>, whole: Dollars, sharing: nat, ratios: Ratios
+  ): seq<ClauseViolation>
     requires |printed| == |bases|
   {
     if |printed| == 0 then []
     else
-      Share("469(j)(4)/within the activity", "The item's ratable share of the activity's unallowed loss", printed[0], total, bases[0], whole)
-      + CheckItemShares(total, printed[1..], bases[1..], whole)
+      Share("469(j)(4)/within the activity", "The item's ratable share of the activity's unallowed loss",
+        printed[0], total, bases[0], whole, sharing, ratios)
+      + CheckItemShares(total, printed[1..], bases[1..], whole, sharing, ratios)
   }
 
   // Schedule E line 28 column (g). A loss that is not passive is in column (i).
   function PassiveLossColumn(f: Facts, a: Activity, unallowed: Dollars): Dollars
     requires ValidFacts(f) && ValidActivity(a)
   {
-    var allowed := Pos(a.items[0].deductions - a.items[0].income) + a.items[0].carriedLoss - unallowed;
+    var thisYear := Pos(a.items[0].deductions - a.items[0].income);
     if !a.onScheduleELine28 || !Clause_469_c_IsPassive(f, a) || (a.incomeRule.NetIncomeIsNonpassive? && Net(a) > 0) then 0
-    else if Clause_469_g_1_ReleasedLoss(a) == 0 then allowed
-    else match ACTIVE_RELEASED_COLUMN_RULE.chosen
-      case PassiveColumnG => allowed
-      // The released loss is the part above the net income of the other passive activities.
-      case NonpassiveColumnI => Min(allowed, Pos(Combined(f)))
+    else if ReleasedLoss(a) == 0 then thisYear + a.items[0].carriedLoss - unallowed
+    else
+      ColumnG(f, ACTIVE_THIS_YEARS_COLUMN_RULE.chosen, thisYear)
+      + ColumnG(f, ACTIVE_RELEASED_COLUMN_RULE.chosen, a.items[0].carriedLoss - unallowed)
+  }
+
+  // The statute releases the part of the loss above the net income of the other passive activities.
+  function ColumnG(f: Facts, column: ReleasedLossColumn, loss: Dollars): Dollars
+    requires ValidFacts(f)
+  {
+    match column
+    case PassiveColumnG => loss
+    case NonpassiveColumnI => Min(loss, Pos(Combined(f)))
   }
 
   function CheckResults(f: Facts, r: ReturnSnapshot, i: nat): seq<ClauseViolation>
@@ -719,30 +804,146 @@ module IRC_469_PassiveLoss {
     }
   }
 
+  // How far a printed share is from the exact one, times `whole`.
+  opaque function Off(printed: Dollars, part: Dollars, total: Dollars, whole: Dollars): int {
+    printed * whole - total * part
+  }
+
+  lemma OffsOfTwoParts(first: int, rest: int, firstPart: int, restParts: int, total: int, whole: int)
+    ensures Off(first, firstPart, total, whole) + Off(rest, restParts, total, whole)
+         == Off(first + rest, firstPart + restParts, total, whole)
+  {
+    reveal Off();
+  }
+
+  lemma NothingIsOff(total: Dollars, whole: Dollars)
+    ensures Off(0, 0, total, whole) == 0 && Off(total, whole, total, whole) == 0
+  {
+    reveal Off();
+  }
+
+  function Offs(printed: seq<Dollars>, parts: seq<Dollars>, total: Dollars, whole: Dollars): (offs: seq<int>)
+    requires |printed| == |parts|
+    ensures |offs| == |parts|
+    ensures forall i :: 0 <= i < |parts| ==> offs[i] == Off(printed[i], parts[i], total, whole)
+  {
+    if |parts| == 0 then []
+    else [Off(printed[0], parts[0], total, whole)] + Offs(printed[1..], parts[1..], total, whole)
+  }
+
+  lemma OffsAddUp(printed: seq<Dollars>, parts: seq<Dollars>, total: Dollars, whole: Dollars)
+    requires |printed| == |parts|
+    ensures SumSeq(Offs(printed, parts, total, whole)) == Off(SumSeq(printed), SumSeq(parts), total, whole)
+  {
+    NothingIsOff(total, whole);
+    if |parts| > 0 {
+      OffsAddUp(printed[1..], parts[1..], total, whole);
+      OffsOfTwoParts(printed[0], SumSeq(printed[1..]), parts[0], SumSeq(parts[1..]), total, whole);
+      assert Offs(printed, parts, total, whole)[1..] == Offs(printed[1..], parts[1..], total, whole);
+    }
+  }
+
+  // Numbers that are each off by at most `bound`, except the one at `rest`.
+  lemma SumWithoutOne(xs: seq<int>, rest: int, bound: int)
+    requires bound >= 0
+    requires forall i :: 0 <= i < |xs| && i != rest ==> -bound <= xs[i] <= bound
+    ensures 0 <= rest < |xs| ==> -(|xs| - 1) * bound <= SumSeq(xs) - xs[rest] <= (|xs| - 1) * bound
+    ensures !(0 <= rest < |xs|) ==> -|xs| * bound <= SumSeq(xs) <= |xs| * bound
+  {
+    if |xs| > 0 {
+      SumWithoutOne(xs[1..], rest - 1, bound);
+      assert 0 < rest < |xs| ==> xs[1..][rest - 1] == xs[rest];
+      assert (|xs| - 1) * bound == (|xs| - 1 - 1) * bound + bound;
+      assert |xs| * bound == (|xs| - 1) * bound + bound;
+    }
+  }
+
+  // Offs that add up to 0: the one at `rest` is at most the sum of the others.
+  lemma TheRestIsBounded(offs: seq<int>, rest: int, whole: int)
+    requires 0 <= rest < |offs| && whole > 0 && SumSeq(offs) == 0
+    requires forall i :: 0 <= i < |offs| && i != rest ==> (1 + 1) * Abs(offs[i]) <= whole
+    ensures (1 + 1) * Abs(offs[rest]) <= (|offs| - 1) * whole
+  {
+    var doubled := seq(|offs|, i requires 0 <= i < |offs| => offs[i] + offs[i]);
+    DoubledSum(offs);
+    SumWithoutOne(doubled, rest, whole);
+  }
+
+  lemma ProductAtLeast0(a: int, b: int)
+    requires a >= 0 && b >= 0
+    ensures a * b >= 0
+  {}
+
+  lemma AtLeastOnce(times: int, whole: int)
+    requires whole > 0
+    ensures Max(1, times) * whole >= whole && Max(1, times) * whole >= times * whole
+  {
+    if times > 1 {
+      ProductAtLeast0(times - 1, whole);
+      assert times * whole == (times - 1) * whole + whole;
+    } else {
+      ProductAtLeast0(1 - times, whole);
+      assert times * whole == whole - (1 - times) * whole;
+    }
+  }
+
+  /*
+   * § 469(j)(4): the usual way to fill the ratio columns passes, in any order. Each share but one is the exact
+   * share rounded to the nearest dollar, and the one at `rest` takes what is left.
+   */
+  lemma RoundedSharesPass(printed: seq<Dollars>, parts: seq<Dollars>, total: Dollars, whole: Dollars, rest: int)
+    requires |printed| == |parts| && 0 <= rest < |parts|
+    requires forall i :: 0 <= i < |parts| ==> parts[i] > 0
+    requires whole > 0 && SumSeq(parts) == whole && SumSeq(printed) == total
+    requires forall i :: 0 <= i < |parts| && i != rest ==> (1 + 1) * Abs(Off(printed[i], parts[i], total, whole)) <= whole
+    ensures forall i :: 0 <= i < |parts| ==> IsRatableShare(printed[i], total, parts[i], whole, |parts|, Exact)
+  {
+    var offs := Offs(printed, parts, total, whole);
+    OffsAddUp(printed, parts, total, whole);
+    NothingIsOff(total, whole);
+    TheRestIsBounded(offs, rest, whole);
+    AtLeastOnce(|parts| - 1, whole);
+    forall i | 0 <= i < |parts|
+      ensures IsRatableShare(printed[i], total, parts[i], whole, |parts|, Exact)
+    {
+      assert offs[i] == Off(printed[i], parts[i], total, whole);
+      assert (1 + 1) * Abs(offs[i]) <= Max(1, |parts| - 1) * whole;
+      reveal Off();
+    }
+  }
+
+  lemma DoubledSum(xs: seq<int>)
+    ensures SumSeq(seq(|xs|, i requires 0 <= i < |xs| => xs[i] + xs[i])) == SumSeq(xs) + SumSeq(xs)
+  {
+    if |xs| > 0 {
+      DoubledSum(xs[1..]);
+      assert seq(|xs|, i requires 0 <= i < |xs| => xs[i] + xs[i])[1..]
+          == seq(|xs[1..]|, i requires 0 <= i < |xs[1..]| => xs[1..][i] + xs[1..][i]);
+    }
+  }
+
   // § 469(j)(4): two activities with the same loss carry the same amount, to the dollar.
   lemma EqualLossesShareEqually(first: Dollars, second: Dollars, total: Dollars, loss: Dollars)
     requires loss > 0 && first + second == total
-    requires IsRatableShare(first, total, loss, loss + loss) && IsRatableShare(second, total, loss, loss + loss)
+    requires IsRatableShare(first, total, loss, loss + loss, 1 + 1, Exact)
     ensures -1 <= first - second <= 1
   {
     assert first * (loss + loss) - total * loss == (first - second) * loss;
     if first - second > 1 {
-      var more := first - second - 1 - 1;
-      assert more * loss >= 0;
-      assert (first - second) * loss == more * loss + loss + loss;
+      assert (first - second - 1) * loss > 0;
+      assert (first - second) * loss == (first - second - 1) * loss + loss;
     }
     if first - second < -1 {
-      var more := second - first - 1 - 1;
-      assert more * loss >= 0;
-      assert (first - second) * loss == -(more * loss + loss + loss);
+      assert (second - first - 1) * loss > 0;
+      assert (second - first) * loss == (second - first - 1) * loss + loss;
     }
   }
 
   // 26 CFR § 1.469-1T(f)(2)(i)(D) Example 1.
   lemma RegulationExample1()
     ensures var losses := EXAMPLE_LOSS_A.value + EXAMPLE_LOSS_B.value;
-      && IsRatableShare(EXAMPLE_SHARE_A.value, EXAMPLE_DISALLOWED.value, EXAMPLE_LOSS_A.value, losses)
-      && IsRatableShare(EXAMPLE_SHARE_B.value, EXAMPLE_DISALLOWED.value, EXAMPLE_LOSS_B.value, losses)
+      && IsRatableShare(EXAMPLE_SHARE_A.value, EXAMPLE_DISALLOWED.value, EXAMPLE_LOSS_A.value, losses, 1 + 1, Exact)
+      && IsRatableShare(EXAMPLE_SHARE_B.value, EXAMPLE_DISALLOWED.value, EXAMPLE_LOSS_B.value, losses, 1 + 1, Exact)
       && EXAMPLE_SHARE_A.value + EXAMPLE_SHARE_B.value == EXAMPLE_DISALLOWED.value
   {}
 
@@ -757,8 +958,8 @@ module IRC_469_PassiveLoss {
       ClauseCitation("Clause_469_c_IsPassive", [IrsSourceIds.USC_s469__c, IrsSourceIds.USC_s469__c_1, IrsSourceIds.USC_s469__c_2, IrsSourceIds.USC_s469__c_4, IrsSourceIds.USC_s469__e_1, IrsSourceIds.USC_s469__j_10]),
       ClauseCitation("Clause_469_b_CarriedLoss", [IrsSourceIds.USC_s469__b]),
       ClauseCitation("Clause_469_g_3_InstallmentPart", [IrsSourceIds.USC_s469__g_3, IrsSourceIds.CORPUS_irs_8582_inst_2025__former_passive_activities__b02]),
-      ClauseCitation("Clause_469_g_1_ReleasedLoss", [IrsSourceIds.USC_s469__g, IrsSourceIds.USC_s469__g_1, IrsSourceIds.CFR_s1_469_2t__d_2_v, IrsSourceIds.CORPUS_irs_8582_inst_2025__reporting_an_entire_disposition_on_form_4797_or__b01]),
-      ClauseCitation("Clause_SignificantParticipationExcess", [IrsSourceIds.CFR_s1_469_2t__f_2_i, IrsSourceIds.CFR_s1_469_1t__f_2_i_C]),
+      ClauseCitation("Clause_469_g_1_ReleasedPart", [IrsSourceIds.USC_s469__g, IrsSourceIds.USC_s469__g_1, IrsSourceIds.CFR_s1_469_2t__d_2_v, IrsSourceIds.CORPUS_irs_8582_inst_2025__reporting_an_entire_disposition_on_form_4797_or__b01, IrsSourceIds.CORPUS_irs_1040se_inst_2025__line_28__b01]),
+      ClauseCitation("Clause_SignificantParticipationExcess", [IrsSourceIds.CFR_s1_469_2t__f_2_i, IrsSourceIds.CFR_s1_469_1t__f_2_i_C, IrsSourceIds.CORPUS_irs_pub_925_2025__totals__b01]),
       ClauseCitation("Clause_469_f_1_RemainingLoss", [IrsSourceIds.USC_s469__f, IrsSourceIds.USC_s469__f_1, IrsSourceIds.USC_s469__f_3, IrsSourceIds.CFR_s1_469_9__e_2]),
       ClauseCitation("Clause_469_d_1_PassiveNet", [IrsSourceIds.USC_s469__d, IrsSourceIds.CFR_s1_469_2__f_6, IrsSourceIds.CFR_s1_469_2t__f_3]),
       ClauseCitation("Clause_469_d_1_PassiveActivityLoss", [IrsSourceIds.USC_s469__a, IrsSourceIds.USC_s469__d]),
@@ -807,7 +1008,7 @@ module IRC_469_PassiveLoss {
       OutOfScopeBlock(IrsSourceIds.USC_s469__j_2, "Defines a personal service corporation, which files Form 8810."),
       OutOfScopeBlock(IrsSourceIds.USC_s469__j_3, "Defines the tax for the passive activity credit, in IRC_469_PassiveCredits."),
       OutOfScopeBlock(IrsSourceIds.USC_s469__j_5, "Turns a credit into a deduction equivalent, in IRC_469_PassiveCredits."),
-      OutOfScopeBlock(IrsSourceIds.USC_s469__j_6, "Not covered. A gift of the interest adds the unused loss to its basis and ends the deduction. The engine asks only whether the owner disposed of the entire interest, so it takes a gift as a sale."),
+      OutOfScopeBlock(IrsSourceIds.USC_s469__j_6, "Not covered. A gift of the interest adds the unused loss to its basis and ends the deduction. For a rental the engine asks only whether the owner disposed of the entire interest, so it takes a gift as a sale. For a partnership its answer means a fully taxable sale to an unrelated person."),
       OutOfScopeBlock(IrsSourceIds.USC_s469__j_7, "Qualified residence interest is on Schedule A, so no activity in the facts holds it."),
       OutOfScopeBlock(IrsSourceIds.USC_s469__j_9, "Not covered. An election to add an unused credit to the basis of property that is sold (Form 8582-CR line 38). It changes a gain, not a loss of this module."),
       OutOfScopeBlock(IrsSourceIds.USC_s469__j_11, "Applies to an affiliated group that files a consolidated return."),
@@ -816,7 +1017,7 @@ module IRC_469_PassiveLoss {
       OutOfScopeBlock(IrsSourceIds.USC_s469__k_2, "Defines a publicly traded partnership, for (k)(1)."),
       OutOfScopeBlock(IrsSourceIds.USC_s469__k_3, "The disposition rule of a publicly traded partnership, for (k)(1)."),
       OutOfScopeBlock(IrsSourceIds.USC_s469__k_4, "Applies to regulated investment companies."),
-      OutOfScopeBlock(IrsSourceIds.USC_s469__l, "Tells the Secretary to write regulations. The clauses above cite the ones that decide an amount.")
+      OutOfScopeBlock(IrsSourceIds.USC_s469__l, "Tells the Secretary to write regulations. The clauses cite the ones that this module has. Two that decide an amount are not covered: § 1.469-2T(f)(4), equity-financed lending (the engine reports a gap for it), and § 1.469-2T(f)(8), the limit when two of the rules in (f)(2) to (f)(4) fit one activity (each activity here has one rule).")
     ]
   }
 

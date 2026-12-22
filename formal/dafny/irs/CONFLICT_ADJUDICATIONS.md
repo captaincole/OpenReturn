@@ -311,22 +311,22 @@ The statute is followed in both. The reasons are in the records of `IRC_408_ProR
 
 ## Section 469: passive activity losses
 
-`IRC_469_PassiveLoss` records five conflicts. Four follow the standard order. `469-G1-SCHEDULE-E-COLUMN` departs from it, and changes no tax. Read for all five: § 469, 26 CFR §§ 1.469-1 to 1.469-11 with every example, the 2025 Form 8582 with its instructions, and Pub. 925.
+`IRC_469_PassiveLoss` records six conflicts. Five follow the standard order. `469-G1-SCHEDULE-E-COLUMN` departs from it, and changes no tax. Read for all: § 469, 26 CFR §§ 1.469-1 to 1.469-11 with every example, the 2025 Form 8582 with its instructions, and Pub. 925.
 
 The earlier record `469-I3A-ROUNDING` is gone. It was not a conflict: the statute and Form 8582 line 8 give the same amount when the result is rounded once. Income of $100,001 leaves $24,999.50, which is $25,000 on the return.
 
 ### `469-I3E-SELF-EMPLOYMENT-TAX`: modified adjusted gross income
 
-- **Followed:** § 469(i)(3)(E)(iii), "the amounts allowable as a deduction under sections 219, 221, and 250". **Not followed:** the 2025 Form 8582 instructions, line 6, which also leave out "the deduction allowed for the deductible part of self-employment taxes". That deduction is § 164(f). The engine follows the instructions.
-- **Published evidence for the statute:** the IRS took the item off its own list. The [Instructions for Form 8582 (2026)](https://www.irs.gov/instructions/i8582), What's New, say that "for 2026 and future years, the deduction allowed for the deductible part of self-employment tax has been removed from the list of items excluded from the modified adjusted gross income (MAGI) calculation on Form 8582, line 6". They name no change of the law.
-- **OPEN: for a tax professional.** The IRS made the change "for 2026 and future years". A 2025 return on the statute's reading departs from the 2025 instructions, in the taxpayer's favor.
+- **Followed:** § 469(i)(3)(E)(iii), "the amounts allowable as a deduction under sections 219, 221, and 250". **Not followed:** the 2025 Form 8582 instructions, line 6, and Pub. 925, which also leave out "the deduction allowed for the deductible part of self-employment taxes". That deduction is § 164(f). The engine follows the instructions.
+- **OPEN: for a person.** The statute stands by the standard order only. No regulation, ruling or commentary was found that decides it. The IRS keeps the item on its list: the 2026 [instructions](https://www.irs.gov/pub/irs-pdf/i8582.pdf) (line 6) and the 2026 [Pub. 925](https://www.irs.gov/pub/irs-pdf/p925.pdf), both dated December 15, 2026, print "Deductible part of self-employment tax".
+- **Correction:** an earlier version of this entry said that the IRS took the item off for 2026. That text was on an IRS web page last updated on December 3, 2026. The final documents do not have it.
 - **Dollars:** a rental loss of $20,000, other income of $118,000 and a self-employment profit of $20,000. Followed: income of $136,587 and an allowance of $6,707. Not followed: $138,000 and $6,000.
 
 ### `469-I1-ATTRIBUTABLE`: the rentals' part of the loss
 
 - § 469(i)(1) covers the part of the passive activity loss "attributable to" the rentals with active participation. It does not say how to find that part when another activity has a loss too.
-- **Followed:** Form 8582 lines 1d, 3 and 4: the net loss of the rentals, up to the whole passive activity loss. **Not followed:** a ratable share.
-- Searched: the statute, the regulations (they point to § 1.469-9T for these rules, and the library holds no such section), and the web for the 1986 committee reports. One result, a law school outline, seems to describe the netting that the form does. It could not be opened, so it is not linked.
+- **Followed:** the net loss of the rentals, up to the whole passive activity loss, as Form 8582 lines 1d, 3 and 4 do. **Not followed:** a ratable share.
+- **Published evidence:** the conference report on the Tax Reform Act of 1986, [H.R. Rep. 99-841, volume II, page II-141](https://www.finance.senate.gov/imo/media/doc/Confrpt99-8412.pdf): "The $25,000 allowance is applied by first netting income and loss from all of the taxpayer's rental real estate activities in which he actively participates. If there is a net loss for the year from such activities, net passive income (if any) from other activities is then applied against it, in determining the amount eligible for the $25,000 allowance." Its example is in the sweep.
 - **Dollars:** a rental loss of $10,000, another passive loss of $10,000 and other passive income of $10,000. Followed: an allowance of $10,000. Not followed: $5,000.
 
 ### `469-J4-LOSS-FROM-AN-ACTIVITY`: shares between activities
@@ -336,17 +336,22 @@ The earlier record `469-I3A-ROUNDING` is gone. It was not a conflict: the statut
 
 ### `469-J4-WITHIN-ACTIVITY`: shares between two forms of one activity
 
-- **Followed:** 26 CFR § 1.469-1T(f)(2)(ii)(A), "a ratable portion of each passive activity deduction". [26 CFR § 1.163(j)-3(c)(5)(v)](https://www.law.cornell.edu/cfr/text/26/1.163(j)-3) works it out: with income of $500, deductions of $60 and $600 and a loss of $160, $14.55 and $145.45 are disallowed. **Not followed:** Form 8582 Part IX, which first takes the income on a form off the losses on that form. The engine follows the form.
-- Pub. 925 prints the regulation's rule and then says to use Part IX. No source was found that discusses the difference.
-- **Dollars (scenario `mierin`, the cottage):** rents of $12,000, Schedule E deductions of $11,500, a section 1231 loss of $3,000, and $1,310 disallowed. Followed: $1,039 on Schedule E and $271 on Form 4797. Not followed: $0 and $1,310. Adjusted gross income is the same. With other section 1231 gains, $1,039 moves between ordinary income and capital gain.
+- **Followed:** [26 CFR § 1.469-1T(f)(2)(ii)(A)](https://www.law.cornell.edu/cfr/text/26/1.469-1T) decides it: "a ratable portion of each passive activity deduction ... is disallowed", by the amount of the deduction over all deductions of the activity. [26 CFR § 1.163(j)-3(c)(5)(v)](https://www.law.cornell.edu/cfr/text/26/1.163(j)-3) works it out: with income of $500, deductions of $60 and $600 and a loss of $160, $14.55 and $145.45 are disallowed.
+- **Not followed:** Form 8582 Part IX, which first takes the income on a form off the losses on that form. Pub. 925 prints the regulation's rule and then says to use Part IX. The engine follows the form. It is a convention of the form, not an error of the engine.
+- **Dollars (scenario `mierin`), disallowed:** the condo $6,881 on Schedule E, $397 on Form 4797 line 2 and $212 on line 10, against $6,285, $786 and $419 on the form. The cottage $1,039 on Schedule E and $271 on Form 4797 line 2, against $0 and $1,310. Schedule E line 26 is $2,420 against $785, and Form 4797 line 18b is -$2,420 against -$785. Adjusted gross income is the same.
 
-### `469-G1-SCHEDULE-E-COLUMN`: the released loss of a sold partnership
+### `469-G1-SCHEDULE-E-COLUMN`: the released loss of earlier years
 
-This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`.
+This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is about the part of the loss that earlier years disallowed.
 
-- **Followed:** the Schedule E instructions: "Enter on a separate line in column (g) of line 28 your total prior-year unallowed losses not reported on Form 8582". Column (g) is "Passive loss allowed". The engine does the same.
-- **Not followed:** § 469(g)(1)(A), by which the loss above the net income of the other passive activities "shall be treated as a loss which is not from a passive activity". A nonpassive loss goes in column (i). Example 2 of the Form 8582 instructions enters $4,445 there, this year's loss and the carried loss together.
+- **Followed:** the Schedule E instructions: "Enter on a separate line in column (g) of line 28 your total prior-year unallowed losses not reported on Form 8582". Column (g) is "Passive loss allowed". A person decided this on 2026-11-24, and the engine does it.
+- **Not followed:** § 469(g)(1)(A), by which the loss above the net income of the other passive activities "shall be treated as a loss which is not from a passive activity", which is column (i). Example 2 of the Form 8582 instructions enters it there.
 - **Why it departs from the standard order:** the statute names no column, and lines 32 and 41 are the same. [26 U.S.C. § 6011(a)](https://www.law.cornell.edu/uscode/text/26/6011) has each person make a return "according to the forms and regulations prescribed by the Secretary", so the instructions of the schedule decide its entries.
-- A person decided row 1 on 2026-11-24, with the example in view.
-- **OPEN: for a person.** The Schedule E sentence is about the prior-year part only. The engine also puts this year's loss in column (g), $6,000 in scenario `bayle`, and row 1 does not speak to that part.
 - **Dollars:** none.
+
+### `469-G1-THIS-YEARS-LOSS-COLUMN`: the released loss of this year
+
+- **Followed:** § 469(g)(1)(A): the loss is not from a passive activity, so it goes in column (i). Example 2 of the Form 8582 instructions enters this year's $3,330 there. The Schedule E instructions send only the prior-year part to column (g).
+- **Not followed:** column (g) for this year's loss, as the engine does. The heading of the column, "Passive loss allowed", is the only text for it.
+- **OPEN: for a person,** as a second part of row 1.
+- **Dollars:** none. Scenario `bayle`: $6,000 of this year in column (g), and scenario `mahan`: $198.
