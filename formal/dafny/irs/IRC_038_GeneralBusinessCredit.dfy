@@ -10,6 +10,7 @@
  *   - Corporations, estates and trusts. An estate's $25,000 is reduced (§ 38(c)(6)(D)) and a
  *     corporation has other limits (§ 38(c)(6)(E)). The module is for Form 1040 only.
  *   - The elective payment (§ 6417, Form 3800 Part III columns (h) and (j)). The engine reports a gap.
+ *   - A year that is not the calendar year. The dates of § 38(c)(4)(B) are read by the credit's tax year.
  *   - Which taxes are "regular tax liability" (§ 26(b)). No module covers it. The amount is an input.
  *   - Credits that § 38(b) no longer lists (most of Form 3800 Part IV line 2, and lines 1zz, 4y, 4z).
  *     The engine does figure these carryforwards.
@@ -42,6 +43,17 @@ module IRC_038_GeneralBusinessCredit {
   const ALL_YEARS_a2A := StatuteNumber(21, "the earliest of the 21 taxable years", IrsSourceIds.USC_s39__a_2)
   const ALL_YEARS_a3C := StatuteNumber(25, "substituting “25 taxable years” for “21 taxable years”", IrsSourceIds.USC_s39__a_3)
   const ALL_YEARS_a4C := StatuteNumber(23, "substituting “23 taxable years” for “21 taxable years”", IrsSourceIds.USC_s39__a_4)
+
+  // § 38(c)(4)(B): the first year of some specified credits. The dates are in the effective date notes of the
+  // Acts that added the clauses. The form prints them in the names of its Part IV lines 2j, 2l and 2m.
+  const FIRST_YEAR_51 := StatuteNumber(2007, "Form 5884 (pre-2007)", IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_iv_2__b01)
+  const FIRST_YEAR_45B := StatuteNumber(2007, "Form 8846 (pre-2007)", IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_iv_2__b01)
+  const FIRST_YEAR_45G := StatuteNumber(2008, "Form 8900 (pre-2008)", IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_iv_2__b01)
+
+  // § 41(h)(4)(B)(i): the largest payroll tax credit election.
+  const ELECTION_41h4B := StatuteNumber(250000, "shall not exceed $250,000", IrsSourceIds.USC_s41__h_4_B)
+  const ELECTION_INCREASE_41h4B := StatuteNumber(250000, "shall be increased by $250,000", IrsSourceIds.USC_s41__h_4_B)
+  const LAST_YEAR_BEFORE_INCREASE := StatuteNumber(2022, "beginning after December 31, 2022", IrsSourceIds.USC_s41__h_4_B)
 
   // The yearly maximum of two credits, which Form 3800 applies to the total from all sources.
   const RATE_44a := StatuteNumber(50, "50 percent of so much of the eligible access expenditures", IrsSourceIds.USC_s44__a)
@@ -169,7 +181,8 @@ module IRC_038_GeneralBusinessCredit {
 
   datatype LastYearReading = OnlyTheTwentyYears | AlwaysToNextYear
   // A credit of 2005 has its last year in 2025, so nothing of it goes to 2026. A credit of 2026 that was
-  // carried back to 2025 is not carried forward to 2026 either.
+  // carried back to 2025 was already used in 2026 as far as the limit let it, so it goes on to 2027. A credit
+  // of 2028 with a 3-year carryback does go from 2025 to 2026: both readings agree on it.
   const ACTIVE_LAST_YEAR_RULE: RuleChoice<LastYearReading> := RuleChoice(
     "39-COLUMN-I-LAST-YEAR",
     OnlyTheTwentyYears,
@@ -177,6 +190,21 @@ module IRC_038_GeneralBusinessCredit {
     IrsSourceIds.USC_s39__a_1,
     IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_iv__b01,
     "The statute stops after 20 years. Column (i) is a subtraction with no test of the year."
+  )
+
+  datatype ExcessReading = OnlyTheCreditInTheLimit | ExcessToo
+  // § 39(a)(1) defines the business credit carryforward from the "current year business credit", and § 38(b)(4)
+  // counts the research credit "determined under section 41(a)", which § 41(g) limits. The second sentence of
+  // § 41(g) carries the excess "under the rules of section 39", and can be read to make it a carryforward
+  // "under section 39" too. The Form 6765 worksheet starts from Form 3800 lines 6, 25 and 36, which do not
+  // hold the excess.
+  const ACTIVE_EXCESS_RULE: RuleChoice<ExcessReading> := RuleChoice(
+    "41H-UNUSED-41G-EXCESS",
+    OnlyTheCreditInTheLimit,
+    ExcessToo,
+    IrsSourceIds.USC_s39__a_1,
+    IrsSourceIds.USC_s41__g,
+    "§ 39(a)(1) counts the credit that § 41(g) has limited. The Form 6765 worksheet does the same."
   )
 
   datatype ChildCareReading = MaximumBefore2026 | MaximumAsAmended
@@ -221,7 +249,12 @@ module IRC_038_GeneralBusinessCredit {
         ACTIVE_LAST_YEAR_RULE.id, "IRC_038_GeneralBusinessCredit", "partial_conflict",
         "Only to a year within the 20 years", "Always to 2026",
         ACTIVE_LAST_YEAR_RULE.chosenSource, ACTIVE_LAST_YEAR_RULE.rejectedSource,
-        "a carryover of 2005, or a carryback from 2026 or later", ACTIVE_LAST_YEAR_RULE.reason),
+        "a carryover of 2005, or a carryback from 2026", ACTIVE_LAST_YEAR_RULE.reason),
+      RuleConflictRecord(
+        ACTIVE_EXCESS_RULE.id, "IRC_038_GeneralBusinessCredit", "choice",
+        "Only the credit within the limit of § 41(g)", "The excess over § 41(g) too",
+        ACTIVE_EXCESS_RULE.chosenSource, ACTIVE_EXCESS_RULE.rejectedSource,
+        "a payroll tax credit election, and a research credit over § 41(g)", ACTIVE_EXCESS_RULE.reason),
       RuleConflictRecord(
         ACTIVE_CHILD_CARE_RULE.id, "IRC_038_GeneralBusinessCredit", "effective_date",
         "$150,000 for 2025", "$500,000, as amended for 2026",
@@ -239,7 +272,7 @@ module IRC_038_GeneralBusinessCredit {
   // The credits of § 38(b). An argument is the fact that § 38(c)(4)(B) puts on the credit.
   datatype CreditKind =
     | Rehabilitation47(spentAfter2007: bool)  // § 38(b)(1), § 46(1)
-    | Energy48  // § 38(b)(1), § 46(2)
+    | Energy48(yearBeganAfterOctober2008: bool)  // § 38(b)(1), § 46(2)
     | AdvancedCoal48A  // § 38(b)(1), § 46(3)
     | Gasification48B  // § 38(b)(1), § 46(4)
     | AdvancedEnergyProject48C  // § 38(b)(1), § 46(5)
@@ -252,7 +285,7 @@ module IRC_038_GeneralBusinessCredit {
     | EnhancedOilRecovery43  // § 38(b)(6)
     | DisabledAccess44  // § 38(b)(7)
     | RenewableElectricity45(inFirstFourYears: bool)  // § 38(b)(8)
-    | IndianCoal45  // § 38(b)(8)
+    | IndianCoal45(yearBeganAfter2015: bool)  // § 38(b)(8)
     | EmpowermentZone1396  // § 38(b)(9)
     | IndianEmployment45A  // § 38(b)(10)
     | EmployerSocialSecurity45B  // § 38(b)(11)
@@ -287,19 +320,24 @@ module IRC_038_GeneralBusinessCredit {
     | CleanFuelProduction45Z  // § 38(b)(40)
     | MilitarySpousePlan45AA  // § 38(b)(41)
 
-  // One credit of one tax year, from one business or from all sources of its kind.
+  // One credit of one tax year. Each comment names the module whose sweep checks the amount, or says that
+  // nothing does. An unchecked amount can be wrong here and in the engine alike.
   datatype BusinessCredit = BusinessCredit(
     kind: CreditKind,
-    originYear: int,                   // the unused credit year; 2025 is a current year credit
-    amount: Dollars,                   // determined under its own section; no module yet for §§ 40 to 51, 1396, 5011
-    sold: Dollars,                     // § 6418: transferred to another taxpayer
-    purchased: Dollars,                // § 6418: transferred from another taxpayer
-    recapturedOrAdjusted: Dollars,     // a carryover only: Form 3800 Part IV column (h)
-    payrollTaxPortion: Dollars,        // § 41(h)(2), Form 6765 line 36; no module yet
-    businessTaxableIncome: Dollars,    // § 41(g): taxable income of the business that earned a research credit
-    facilityPlacedAfter2022: bool,     // §§ 45 and 45Q only: § 6417(b)(2) and (3)
-    passive: bool,                     // § 469(d)(2)
-    allowedUnder469: Dollars           // a passive credit only: IRC_469_PassiveCredits
+    originYear: int,                   // The unused credit year; 2025 is a credit of this year
+    sources: int,                      // How many businesses, facilities or entities the amount is from
+    amount: Dollars,                   // Stated, or on a Schedule K-1. A credit of the taxpayer's own business is
+                                       // the line of its credit form (§§ 40 to 51, 1396, 5011): nothing checks it
+    sold: Dollars,                     // Stated: § 6418, transferred to another taxpayer
+    purchased: Dollars,                // Stated: § 6418, transferred from another taxpayer
+    recapturedOrAdjusted: Dollars,     // Stated, for a carryover: Form 3800 Part IV column (h)
+    payrollTaxElected: Dollars,        // Stated: the amount specified in the election of § 41(h)(4)
+    payrollTaxPortion: Dollars,        // Form 6765 line 36, checked here against § 41(h)(2)
+    businessTaxableIncome: Dollars,    // Stated: § 41(g), taxable income of the business of a research credit
+    facilityPlacedAfter2022: bool,     // Stated: §§ 45 and 45Q only, § 6417(b)(2) and (3)
+    passive: bool,                     // Stated: § 469(d)(2)
+    allowedUnder469: Dollars           // A passive credit only. IRC_469_PassiveCredits checks the total of all
+                                       // passive credits (Form 8582-CR line 37). Nothing checks each one
   )
 
   // A line of the return. NotFigured is a line that waits for a form the return does not need.
@@ -308,25 +346,44 @@ module IRC_038_GeneralBusinessCredit {
   datatype Facts = Facts(
     filingStatus: FilingStatus,
     spouseHasBusinessCredit: bool,          // § 38(c)(6)(A), second sentence; a separate return only
-    regularTaxLiability: Dollars,           // § 26(b); no module covers it
-    alternativeMinimumTax: Dollars,         // § 55(a): IRC_055_AMT
-    minimumTaxBeforeForeignCredit: Entry,   // § 55(b)(1)(A), first sentence: IRC_055_AMT
-    amtForeignTaxCredit: Dollars,           // § 59(a): IRC_901_904_ForeignTaxCredit
-    foreignTaxCredit: Dollars,              // § 27, in subpart B: IRC_901_904_ForeignTaxCredit
-    otherSubpartAandBCredits: Dollars,      // IRC_021, IRC_024, IRC_025A, IRC_025B, IRC_025C_025D and others
-    taxableIncome: Dollars,                 // § 63: IRC_063_StandardDeduction
-    credits: seq<BusinessCredit>            // in the order of use: see InOrderOfUse
+    regularTaxLiability: Dollars,           // § 26(b). Nothing checks it; IRC_001j_RateSchedule and
+                                            // IRC_001h_CapitalGains check parts of Form 1040 line 16
+    alternativeMinimumTax: Dollars,         // Form 6251 line 11. IRC_055_AMT checks it
+    minimumTaxBeforeForeignCredit: Entry,   // Form 6251 line 7. IRC_055_AMT checks it
+    amtForeignTaxCredit: Dollars,           // § 59(a). Nothing checks it; IRC_055_AMT takes it as an input too
+    foreignTaxCredit: Dollars,              // Schedule 3 line 1. IRC_901_904_ForeignTaxCredit checks it with
+                                            // Form 1116
+    otherSubpartAandBCredits: Dollars,      // IRC_021, IRC_024, IRC_025A and IRC_025B check their credits.
+                                            // Nothing checks the others on Schedule 3 lines 5a to 7, or the total
+    taxableIncome: Dollars,                 // Form 1040 line 15. Nothing checks it
+    credits: seq<BusinessCredit>            // In the order of use: see InOrderOfUse
   )
 
   // ---------------------------------------------------------------------------
   // The completed return
   // ---------------------------------------------------------------------------
 
-  // What the return says about one kind of credit of one year (Form 3800 Parts III to VI).
-  datatype CreditUse = CreditUse(kind: CreditKind, originYear: int, used: Dollars, left: Entry)
+  // Some of the credits: the ones that one printed row or total of Form 3800 Parts III to VI holds.
+  datatype Selection =
+    | KindOnReturn(ofThisYear: bool, kindOnLine: CreditKind, pool: CreditClass)  // a row of Part III or IV
+    | KindOfYear(kind: CreditKind, year: int)                     // the rows of Part V or VI for one kind and year
+    | TotalOfClass(ofThisYear: bool, classOnLine: CreditClass)     // Part III lines 2, 3, 5; Part IV lines 6, 3, 5
+    | TotalOfAll(ofThisYear: bool)                                // Part III line 6; Part IV line 7
 
-  // One column of Form 3800 Part IV: line 6, line 3 and line 5, then the total on line 7.
-  datatype PartIVColumn = PartIVColumn(general: Entry, empowermentZone: Entry, specified: Entry, total: Entry)
+  // The columns of such a row. Part III names them (d), (e), (f), (g) and (i), and Part V adds (k).
+  // Part IV and Part VI name them (d), (e), (f), (h), (g) and (i).
+  datatype Columns<T> = Columns(
+    beforePassiveLimit: T,   // III (d), IV (d)
+    afterPassiveLimit: T,    // IV (e)
+    notPassive: T,           // III (e), IV (f)
+    transferred: T,          // III (f)
+    combined: T,             // III (g)
+    recaptured: T,           // IV (h)
+    used: T,                 // III (i), V (i)(1), IV (g)
+    left: T                  // V (k), IV (i)
+  )
+
+  datatype TableRow = TableRow(selection: Selection, columns: Columns<Entry>)
 
   datatype ReturnSnapshot = ReturnSnapshot(
     line1: Entry, line2: Entry, line3: Entry, line4: Entry, line5: Entry, line6: Entry,
@@ -337,9 +394,7 @@ module IRC_038_GeneralBusinessCredit {
     line27: Entry, line28: Entry, line29: Entry, line30: Entry, line32: Entry, line33: Entry, line34: Entry,
     line35: Entry, line36: Entry, line37: Entry, line38: Entry,
     schedule3Line6a: Entry,
-    partIVColumnG: PartIVColumn,
-    partIVColumnI: PartIVColumn,
-    uses: seq<CreditUse>,
+    tables: seq<TableRow>,
     form6765Line35: Entry                   // Blank when there is no payroll tax credit election
   )
 
@@ -348,22 +403,28 @@ module IRC_038_GeneralBusinessCredit {
   // ---------------------------------------------------------------------------
 
   // § 38(c)(4)(B): "the term 'specified credits' means" the twelve credits of clauses (i) to (xii).
-  // Clause (i) needs a credit of a year after 2004. A credit of an earlier year no longer reaches 2025.
-  function Clause_38c4B_Class(kind: CreditKind): CreditClass {
-    match kind
+  // Some clauses came later than the credit. The Act that added a clause says from which year it counts:
+  // §§ 45B and 51 from years beginning after December 31, 2006 (Pub. L. 110-28 § 8214(b)), § 45G after
+  // December 31, 2007 (Pub. L. 110-343 § 316(c)(2)), § 48 after October 3, 2008 (Pub. L. 110-343 § 103(f)(2)),
+  // Indian coal after December 31, 2015 (Pub. L. 114-113 § 186(e)(3)). A credit of an earlier year is a
+  // general credit. Clause (i) needs a year after 2004, and §§ 45R and 45S are newer than their dates, so no
+  // credit that still reaches 2025 fails those. The research credit counts after 2015 (Pub. L. 114-113
+  // § 121(d)(2)), and this module takes no older research credit.
+  function Clause_38c4B_Class(c: BusinessCredit): CreditClass {
+    match c.kind
     case EmpowermentZone1396 => EmpowermentZone
     case Biofuel40 => Specified
     case Research41(eligibleSmallBusiness) => if eligibleSmallBusiness then Specified else General
     case LowIncomeHousing42(placedInServiceAfter2007) => if placedInServiceAfter2007 then Specified else General
     case RenewableElectricity45(inFirstFourYears) => if inFirstFourYears then Specified else General
-    case IndianCoal45 => Specified
-    case EmployerSocialSecurity45B => Specified
-    case RailroadTrack45G => Specified
+    case IndianCoal45(yearBeganAfter2015) => if yearBeganAfter2015 then Specified else General
+    case EmployerSocialSecurity45B => if c.originYear >= FIRST_YEAR_45B.value then Specified else General
+    case RailroadTrack45G => if c.originYear >= FIRST_YEAR_45G.value then Specified else General
     case SmallEmployerHealth45R => Specified
     case PaidFamilyLeave45S => Specified
-    case Energy48 => Specified
+    case Energy48(yearBeganAfterOctober2008) => if yearBeganAfterOctober2008 then Specified else General
     case Rehabilitation47(spentAfter2007) => if spentAfter2007 then Specified else General
-    case WorkOpportunity51 => Specified
+    case WorkOpportunity51 => if c.originYear >= FIRST_YEAR_51.value then Specified else General
     case _ => General
   }
 
@@ -371,7 +432,7 @@ module IRC_038_GeneralBusinessCredit {
   function Clause_38d1_Place(kind: CreditKind): int {
     match kind
     case Rehabilitation47(_) => PLACE_b1.value
-    case Energy48 => PLACE_b1.value
+    case Energy48(_) => PLACE_b1.value
     case AdvancedCoal48A => PLACE_b1.value
     case Gasification48B => PLACE_b1.value
     case AdvancedEnergyProject48C => PLACE_b1.value
@@ -384,7 +445,7 @@ module IRC_038_GeneralBusinessCredit {
     case EnhancedOilRecovery43 => PLACE_b6.value
     case DisabledAccess44 => PLACE_b7.value
     case RenewableElectricity45(_) => PLACE_b8.value
-    case IndianCoal45 => PLACE_b8.value
+    case IndianCoal45(_) => PLACE_b8.value
     case EmpowermentZone1396 => PLACE_b9.value
     case IndianEmployment45A => PLACE_b10.value
     case EmployerSocialSecurity45B => PLACE_b11.value
@@ -424,7 +485,7 @@ module IRC_038_GeneralBusinessCredit {
   function Clause_38d2_PlaceInSection46(kind: CreditKind): int {
     match kind
     case Rehabilitation47(_) => PLACE_46_1.value
-    case Energy48 => PLACE_46_2.value
+    case Energy48(_) => PLACE_46_2.value
     case AdvancedCoal48A => PLACE_46_3.value
     case Gasification48B => PLACE_46_4.value
     case AdvancedEnergyProject48C => PLACE_46_5.value
@@ -461,7 +522,7 @@ module IRC_038_GeneralBusinessCredit {
     case AdvancedManufacturingProduction45X => true
     case CleanElectricityProduction45Y => true
     case CleanFuelProduction45Z => true
-    case Energy48 => true
+    case Energy48(_) => true
     case AdvancedEnergyProject48C => true
     case CleanElectricityInvestment48E => true
     case _ => false
@@ -477,6 +538,13 @@ module IRC_038_GeneralBusinessCredit {
   // § 39(a)(1)(B): "a business credit carryforward to each of the 20 taxable years following".
   predicate Clause_39a1B_CarriedForwardTo(c: BusinessCredit, taxYear: int) {
     c.originYear < taxYear <= c.originYear + YEARS_FORWARD_a1B.value
+  }
+
+  // § 39(a)(2)(B): the unused credit goes to "each of the other" years "to the extent that such unused credit
+  // may not be taken into account" in an earlier one. The other years are after the credit year, or before it
+  // when the credit has a longer carryback: a credit of 2028 with 3 years back goes to 2025, then to 2026.
+  predicate Clause_39a2_GoesOnTo(c: BusinessCredit, taxYear: int) {
+    c.originYear != taxYear && Clause_38a_BelongsTo(c, taxYear)
   }
 
   // § 38(a): the carryforwards, the current year credit and the carrybacks of the year.
@@ -608,10 +676,10 @@ module IRC_038_GeneralBusinessCredit {
   }
 
   // § 41(h)(1): the payroll portion "shall not be treated ... as a credit determined under" § 41(a).
-  function Clause_41h1_CreditLeft(c: BusinessCredit): Dollars {
+  function Clause_41h1_NotInTheLimit(c: BusinessCredit): Dollars {
     match ACTIVE_PAYROLL_RULE.chosen
-    case NotABusinessCredit => Pos(c.amount - c.payrollTaxPortion)
-    case InTheLimitOnly => c.amount
+    case NotABusinessCredit => c.payrollTaxPortion
+    case InTheLimitOnly => 0
   }
 
   // The amount Form 3800 enters on lines 1, 3 to 5, 22, 24, 30 and 33 to 35.
@@ -635,7 +703,7 @@ module IRC_038_GeneralBusinessCredit {
     else if c.originYear != TAX_YEAR then
       Clause_50a5_AfterRecapture(c, if c.passive then c.allowedUnder469 else c.amount)
     else if c.passive then Pos(c.allowedUnder469)
-    else Pos(Clause_6418a_OwnedCredit(c, Clause_38b_AfterOwnLimit(f, c, Clause_41h1_CreditLeft(c))))
+    else Pos(Clause_6418a_OwnedCredit(c, Clause_38b_AfterOwnLimit(f, c, c.amount)) - Clause_41h1_NotInTheLimit(c))
   }
 
   // § 38(c)(2)(A)(i) and (c)(4)(A)(i): each class is on its own. The available credits of one class
@@ -645,7 +713,7 @@ module IRC_038_GeneralBusinessCredit {
   {
     if n == 0 then 0
     else Clause_38c_AvailableBefore(f, pool, n - 1)
-         + (if Clause_38c4B_Class(f.credits[n - 1].kind) == pool
+         + (if Clause_38c4B_Class(f.credits[n - 1]) == pool
             then Clause_38a_AvailableAmount(f, f.credits[n - 1]) else 0)
   }
 
@@ -727,7 +795,7 @@ module IRC_038_GeneralBusinessCredit {
   function Clause_39bc_Used(f: Facts, i: nat): Dollars
     requires i < |f.credits|
   {
-    var pool := Clause_38c4B_Class(f.credits[i].kind);
+    var pool := Clause_38c4B_Class(f.credits[i]);
     Min(Clause_38a_AvailableAmount(f, f.credits[i]),
         Pos(Allowed(f, pool) - Clause_38c_AvailableBefore(f, pool, i)))
   }
@@ -736,16 +804,15 @@ module IRC_038_GeneralBusinessCredit {
   // under the rules of section 39".
   function Clause_41g_Excess(f: Facts, c: BusinessCredit): Dollars {
     if c.kind.Research41? && !c.passive && c.originYear == TAX_YEAR
-    then Pos(Clause_41h1_CreditLeft(c) - Clause_41g_Limit(f, c))
+    then Pos(c.amount - Clause_41g_Limit(f, c))
     else 0
   }
 
-  // § 39(a)(1): the unused part of a credit of this year.
-  // Form 3800 Part V column (k) prints it, without the § 41(g) excess.
+  // § 39(a)(1): the part of a credit of this year that the limit of § 38(c) leaves.
   function Clause_39a1_UnusedCurrentCredit(f: Facts, i: nat): Dollars
     requires i < |f.credits|
   {
-    Clause_38a_AvailableAmount(f, f.credits[i]) - Clause_39bc_Used(f, i) + Clause_41g_Excess(f, f.credits[i])
+    Clause_38a_AvailableAmount(f, f.credits[i]) - Clause_39bc_Used(f, i)
   }
 
   // § 39(a)(2)(B): a carryover goes to the next year "to the extent that such unused credit may not be
@@ -761,14 +828,16 @@ module IRC_038_GeneralBusinessCredit {
   {
     var left := Clause_38a_AvailableAmount(f, f.credits[i]) - Clause_39bc_Used(f, i);
     match reading
-    case OnlyTheTwentyYears => if Clause_39a1B_CarriedForwardTo(f.credits[i], TAX_YEAR + 1) then left else 0
+    case OnlyTheTwentyYears => if Clause_39a2_GoesOnTo(f.credits[i], TAX_YEAR + 1) then left else 0
     case AlwaysToNextYear => left
   }
 
+  // Form 3800 Part V column (k) and Part IV column (i).
   function LeftOf(f: Facts, i: nat): Dollars
     requires i < |f.credits|
   {
-    if f.credits[i].originYear == TAX_YEAR then Clause_39a1_UnusedCurrentCredit(f, i)
+    if f.credits[i].originYear == TAX_YEAR
+    then Clause_39a1_UnusedCurrentCredit(f, i) + Clause_41g_Excess(f, f.credits[i])
     else Clause_39a2_CarriedToNextYear(f, i)
   }
 
@@ -789,7 +858,7 @@ module IRC_038_GeneralBusinessCredit {
     if n == 0 then 0
     else var c := f.credits[n - 1];
          EnteredNonpassive(f, pool, timing, n - 1)
-         + (if Clause_38c4B_Class(c.kind) == pool && !c.passive && TimingOf(c) == timing
+         + (if Clause_38c4B_Class(c) == pool && !c.passive && TimingOf(c) == timing
             then Clause_38a_EnteredAmount(f, c) else 0)
   }
 
@@ -799,7 +868,7 @@ module IRC_038_GeneralBusinessCredit {
     if n == 0 then 0
     else var c := f.credits[n - 1];
          PassiveAllowed(f, pool, n - 1)
-         + (if Clause_38c4B_Class(c.kind) == pool && c.passive then Clause_38a_EnteredAmount(f, c) else 0)
+         + (if Clause_38c4B_Class(c) == pool && c.passive then Clause_38a_EnteredAmount(f, c) else 0)
   }
 
   function PassiveBeforeLimit(f: Facts, pool: CreditClass, n: nat): Dollars
@@ -808,43 +877,58 @@ module IRC_038_GeneralBusinessCredit {
     if n == 0 then 0
     else var c := f.credits[n - 1];
          PassiveBeforeLimit(f, pool, n - 1)
-         + (if Clause_38c4B_Class(c.kind) == pool && c.passive then Clause_38a_BeforePassiveLimit(f, c) else 0)
+         + (if Clause_38c4B_Class(c) == pool && c.passive then Clause_38a_BeforePassiveLimit(f, c) else 0)
   }
 
-  function CarryoversUsed(f: Facts, pool: CreditClass, n: nat): Dollars
+  predicate IsSelected(selection: Selection, c: BusinessCredit) {
+    match selection
+    case KindOnReturn(ofThisYear, kind, pool) =>
+      c.kind == kind && Clause_38c4B_Class(c) == pool && (c.originYear == TAX_YEAR) == ofThisYear
+    case KindOfYear(kind, year) => c.kind == kind && c.originYear == year
+    case TotalOfClass(ofThisYear, pool) => Clause_38c4B_Class(c) == pool && (c.originYear == TAX_YEAR) == ofThisYear
+    case TotalOfAll(ofThisYear) => (c.originYear == TAX_YEAR) == ofThisYear
+  }
+
+  predicate IsOfThisYear(selection: Selection) {
+    if selection.KindOfYear? then selection.year == TAX_YEAR else selection.ofThisYear
+  }
+
+  // Parts III to VI for one credit.
+  function ColumnsOf(f: Facts, i: nat): Columns<Dollars>
+    requires i < |f.credits|
+  {
+    var c := f.credits[i];
+    var used := Clause_39bc_Used(f, i);
+    var left := LeftOf(f, i);
+    if c.originYear == TAX_YEAR then
+      var figured := Clause_38b_AfterOwnLimit(f, c, c.amount);
+      Columns(if c.passive then figured else 0, 0, if c.passive then 0 else figured,
+              c.purchased - c.sold, Clause_38a_EnteredAmount(f, c), 0, used, left)
+    else
+      Columns(if c.passive then c.amount else 0, c.allowedUnder469, if c.passive then 0 else c.amount,
+              0, 0, c.recapturedOrAdjusted, used, left)
+  }
+
+  function Plus(x: Columns<Dollars>, y: Columns<Dollars>): Columns<Dollars> {
+    Columns(x.beforePassiveLimit + y.beforePassiveLimit, x.afterPassiveLimit + y.afterPassiveLimit,
+            x.notPassive + y.notPassive, x.transferred + y.transferred, x.combined + y.combined,
+            x.recaptured + y.recaptured, x.used + y.used, x.left + y.left)
+  }
+
+  function SumOfColumns(f: Facts, selection: Selection, n: nat): Columns<Dollars>
+    requires n <= |f.credits|
+  {
+    if n == 0 then Columns(0, 0, 0, 0, 0, 0, 0, 0)
+    else
+      var before := SumOfColumns(f, selection, n - 1);
+      if IsSelected(selection, f.credits[n - 1]) then Plus(before, ColumnsOf(f, n - 1)) else before
+  }
+
+  function SourcesOf(f: Facts, selection: Selection, n: nat): int
     requires n <= |f.credits|
   {
     if n == 0 then 0
-    else var c := f.credits[n - 1];
-         CarryoversUsed(f, pool, n - 1)
-         + (if Clause_38c4B_Class(c.kind) == pool && c.originYear != TAX_YEAR then Clause_39bc_Used(f, n - 1) else 0)
-  }
-
-  function CarryoversLeft(f: Facts, pool: CreditClass, n: nat): Dollars
-    requires n <= |f.credits|
-  {
-    if n == 0 then 0
-    else var c := f.credits[n - 1];
-         CarryoversLeft(f, pool, n - 1)
-         + (if Clause_38c4B_Class(c.kind) == pool && c.originYear != TAX_YEAR
-            then Clause_39a2_CarriedToNextYear(f, n - 1) else 0)
-  }
-
-  function UsedOf(f: Facts, kind: CreditKind, year: int, n: nat): Dollars
-    requires n <= |f.credits|
-  {
-    if n == 0 then 0
-    else UsedOf(f, kind, year, n - 1)
-         + (if f.credits[n - 1].kind == kind && f.credits[n - 1].originYear == year
-            then Clause_39bc_Used(f, n - 1) else 0)
-  }
-
-  function LeftOfKind(f: Facts, kind: CreditKind, year: int, n: nat): Dollars
-    requires n <= |f.credits|
-  {
-    if n == 0 then 0
-    else LeftOfKind(f, kind, year, n - 1)
-         + (if f.credits[n - 1].kind == kind && f.credits[n - 1].originYear == year then LeftOf(f, n - 1) else 0)
+    else SourcesOf(f, selection, n - 1) + (if IsSelected(selection, f.credits[n - 1]) then f.credits[n - 1].sources else 0)
   }
 
   function UnusedCurrent(f: Facts, n: nat): Dollars
@@ -872,6 +956,12 @@ module IRC_038_GeneralBusinessCredit {
   // ---------------------------------------------------------------------------
 
   // "determined before the application of this subsection to the taxable year".
+  function TotalExcess(f: Facts, n: nat): Dollars
+    requires n <= |f.credits|
+  {
+    if n == 0 then 0 else TotalExcess(f, n - 1) + Clause_41g_Excess(f, f.credits[n - 1])
+  }
+
   function WithoutPayrollElection(f: Facts): Facts {
     f.(credits := seq(|f.credits|, i requires 0 <= i < |f.credits| => f.credits[i].(payrollTaxPortion := 0)))
   }
@@ -882,7 +972,11 @@ module IRC_038_GeneralBusinessCredit {
 
   function UnusedCreditByReading(before: Facts, reading: UnusedCreditReading): Dollars {
     match reading
-    case CurrentYearCreditOnly => UnusedCurrent(before, |before.credits|)
+    case CurrentYearCreditOnly =>
+      UnusedCurrent(before, |before.credits|)
+      + (match ACTIVE_EXCESS_RULE.chosen
+         case OnlyTheCreditInTheLimit => 0
+         case ExcessToo => TotalExcess(before, |before.credits|))
     case CarryforwardsToo =>
       Pos(Clause_38a_EnteredInClass(before, General) + Clause_38a_EnteredInClass(before, EmpowermentZone)
           + Clause_38a_EnteredInClass(before, Specified) - Clause_38a_AllowedCredit(before) - Carrybacks(before))
@@ -892,10 +986,29 @@ module IRC_038_GeneralBusinessCredit {
     if |credits| == 0 then 0 else credits[0].payrollTaxPortion + PayrollPortion(credits[1..])
   }
 
-  // § 41(h)(2)(C): the portion is at most "the business credit carryforward under section 39 carried
-  // from the taxable year".
-  predicate Clause_41h2C_PortionWithinUnused(f: Facts) {
-    PayrollPortion(f.credits) <= Clause_39a1_UnusedCreditOfTheYear(f)
+  // § 41(h)(4)(B)(i): "$250,000", and "increased by $250,000" for years after 2022 (Form 6765 line 34).
+  function Clause_41h4B_LargestElection(taxYear: int): Dollars {
+    if taxYear > LAST_YEAR_BEFORE_INCREASE.value then ELECTION_41h4B.value + ELECTION_INCREASE_41h4B.value
+    else ELECTION_41h4B.value
+  }
+
+  // § 41(h)(2): "the least of" (A) the amount specified in the election, (B) "the credit determined under
+  // subsection (a)", which § 41(g) limits, and (C) the business credit carryforward from the year.
+  function Clause_41h2_PayrollPortion(f: Facts, c: BusinessCredit): Dollars {
+    Min(Min(c.payrollTaxElected, Clause_41h4B_LargestElection(TAX_YEAR)),
+        Min(Clause_38b_AfterOwnLimit(f, c, c.amount), Clause_39a1_UnusedCreditOfTheYear(f)))
+  }
+
+  function ExpectedPortion(f: Facts, n: nat): Dollars
+    requires n <= |f.credits|
+  {
+    if n == 0 then 0
+    else ExpectedPortion(f, n - 1)
+         + (if f.credits[n - 1].payrollTaxElected > 0 then Clause_41h2_PayrollPortion(f, f.credits[n - 1]) else 0)
+  }
+
+  function Elections(credits: seq<BusinessCredit>): nat {
+    if |credits| == 0 then 0 else (if credits[0].payrollTaxElected > 0 then 1 else 0) + Elections(credits[1..])
   }
 
   // ---------------------------------------------------------------------------
@@ -908,7 +1021,7 @@ module IRC_038_GeneralBusinessCredit {
 
   predicate HasPassiveCredit(f: Facts, pool: CreditClass) {
     exists i :: 0 <= i < |f.credits| && f.credits[i].passive && f.credits[i].amount > 0
-                && Clause_38c4B_Class(f.credits[i].kind) == pool
+                && Clause_38c4B_Class(f.credits[i]) == pool
   }
 
   predicate HasTransfer(f: Facts) {
@@ -945,8 +1058,7 @@ module IRC_038_GeneralBusinessCredit {
   function TotalUsedByReading(f: Facts, reading: ColumnGReading): Dollars {
     var n := |f.credits|;
     match reading
-    case AmountUsedAgainstTax =>
-      CarryoversUsed(f, General, n) + CarryoversUsed(f, EmpowermentZone, n) + CarryoversUsed(f, Specified, n)
+    case AmountUsedAgainstTax => SumOfColumns(f, TotalOfAll(false), n).used
     case SumOfLines33To35 =>
       PassiveAllowed(f, Specified, n) + EnteredNonpassive(f, Specified, Carryforward, n)
       + EnteredNonpassive(f, Specified, Carryback, n)
@@ -961,7 +1073,9 @@ module IRC_038_GeneralBusinessCredit {
     && 0 <= c.sold <= c.amount
     && 0 <= c.recapturedOrAdjusted <= c.amount
     && 0 <= c.payrollTaxPortion <= c.amount
-    && (c.payrollTaxPortion > 0 ==> c.kind.Research41?)
+    && c.sources >= 0 && c.payrollTaxElected >= 0
+    && (c.payrollTaxPortion > 0 ==> c.payrollTaxElected > 0)
+    && (c.payrollTaxElected > 0 ==> c.kind.Research41?)
     && (c.recapturedOrAdjusted > 0 ==> c.originYear != TAX_YEAR)
     && (c.allowedUnder469 > 0 ==> c.passive)
     && (c.kind.Research41? ==> c.originYear == TAX_YEAR)
@@ -975,6 +1089,7 @@ module IRC_038_GeneralBusinessCredit {
     && f.otherSubpartAandBCredits >= 0
     && (forall i :: 0 <= i < |f.credits| ==> ValidCredit(f.credits[i]))
     && InOrderOfUse(f.credits)
+    && Elections(f.credits) <= 1
     && (match f.minimumTaxBeforeForeignCredit
         case Amount(before) => before >= 0
         case NotFigured => Clause_38a_EnteredInClass(f, General) == 0 && Clause_38a_EnteredInClass(f, EmpowermentZone) == 0
@@ -1066,62 +1181,76 @@ module IRC_038_GeneralBusinessCredit {
     ]
   }
 
-  function PartIV(f: Facts, r: ReturnSnapshot): seq<LineCheck> {
-    var n := |f.credits|;
-    var g := r.partIVColumnG;
-    var i := r.partIVColumnI;
-    [
-      Dollar("39(c)/part IV line 6(g)", "general carryovers used", CarryoversUsed(f, General, n), g.general),
-      Dollar("39(c)/part IV line 3(g)", "empowerment zone carryovers used", CarryoversUsed(f, EmpowermentZone, n), g.empowermentZone),
-      Dollar("39(c)/part IV line 5(g)", "specified carryovers used", CarryoversUsed(f, Specified, n), g.specified),
-      Dollar("39(c)/part IV line 7(g)", "carryovers used", Clause_PartIV_TotalUsed(f), g.total),
-      Dollar("39(a)(2)/part IV line 6(i)", "general carryforward to the next year", CarryoversLeft(f, General, n), i.general),
-      Dollar("39(a)(2)/part IV line 3(i)", "empowerment zone carryforward to the next year", CarryoversLeft(f, EmpowermentZone, n), i.empowermentZone),
-      Dollar("39(a)(2)/part IV line 5(i)", "specified carryforward to the next year", CarryoversLeft(f, Specified, n), i.specified),
-      Dollar("39(a)(2)/part IV line 7(i)", "carryforward to the next year",
-        CarryoversLeft(f, General, n) + CarryoversLeft(f, EmpowermentZone, n) + CarryoversLeft(f, Specified, n), i.total)
-    ]
-  }
-
-  // Each row the return prints for one kind and year.
-  function UseRows(f: Facts, uses: seq<CreditUse>): seq<LineCheck> {
-    if |uses| == 0 then []
+  // One printed row or total. A column that its table does not have is not looked at.
+  function TableChecks(f: Facts, row: TableRow): seq<LineCheck> {
+    var selection := row.selection;
+    var expected := SumOfColumns(f, selection, |f.credits|);
+    var used := if selection == TotalOfAll(false) then Clause_PartIV_TotalUsed(f) else expected.used;
+    var printed := row.columns;
+    if IsOfThisYear(selection) then
+      [
+        Dollar("38(b)/III(d)", "credit of this year, passive, before the limit of § 469", expected.beforePassiveLimit, printed.beforePassiveLimit),
+        Dollar("38(b)/III(e)", "credit of this year, not passive", expected.notPassive, printed.notPassive),
+        Dollar("6418(a)/III(f)", "credit bought less credit sold", expected.transferred, printed.transferred),
+        Dollar("38(a)(2)/III(g)", "credit of this year after transfers and § 469", expected.combined, printed.combined)
+      ]
+      + (if selection.KindOfYear? || HasTransfer(f)
+         then [Dollar("38(d)/III(i)", "credit of this year used in the order of use", used, printed.used)]
+         else [Exactly("38(d)/III(i)", "column (i) is for a return with a transfer or an elective payment", Blank, printed.used)])
+      + (if selection.KindOfYear?
+         then [Dollar("39(a)(1)/V(k)", "credit of this year left after use", expected.left, printed.left)] else [])
     else
-      var row := uses[0];
-      var n := |f.credits|;
-      [LineCheck("38(d)/used", "credit of one kind and year used in the order of use",
-         row.used == UsedOf(f, row.kind, row.originYear, n), UsedOf(f, row.kind, row.originYear, n), row.used),
-       LineCheck("39(a)/left", "credit of one kind and year left after use",
-         row.left == Amount(LeftOfKind(f, row.kind, row.originYear, n)) || (row.left.Blank? && row.originYear == TAX_YEAR),
-         LeftOfKind(f, row.kind, row.originYear, n), DollarsOf(row.left))]
-      + UseRows(f, uses[1..])
+      [
+        Dollar("39(a)/IV(d)", "carryover, passive, before the limit of § 469", expected.beforePassiveLimit, printed.beforePassiveLimit),
+        Dollar("39(a)/IV(e)", "passive carryover allowed", expected.afterPassiveLimit, printed.afterPassiveLimit),
+        Dollar("39(a)/IV(f)", "carryover, not passive", expected.notPassive, printed.notPassive),
+        Dollar("39(c)/IV(g)", "carryover used in the order of use", used, printed.used),
+        Dollar("50(a)(5)/IV(h)", "carryover recaptured or adjusted", expected.recaptured, printed.recaptured),
+        Dollar("39(a)(2)/IV(i)", "carryover to the next year", expected.left, printed.left)
+      ]
   }
 
-  predicate HasRow(uses: seq<CreditUse>, c: BusinessCredit) {
-    exists i :: 0 <= i < |uses| && uses[i].kind == c.kind && uses[i].originYear == c.originYear
+  function AllTableChecks(f: Facts, rows: seq<TableRow>): seq<LineCheck> {
+    if |rows| == 0 then [] else TableChecks(f, rows[0]) + AllTableChecks(f, rows[1..])
   }
 
-  // The return must print a row for each carryover. It prints one for each credit of the year when it
-  // buys or sells a credit: "Complete columns (b), (c), (f), (h), (i), and (j) of Part III ... only if".
-  predicate Clause_PartIII_RowsArePrinted(f: Facts, uses: seq<CreditUse>) {
-    forall i :: 0 <= i < |f.credits| && (f.credits[i].originYear != TAX_YEAR || HasTransfer(f))
-      ==> HasRow(uses, f.credits[i])
+  predicate HasRow(rows: seq<TableRow>, selection: Selection) {
+    exists i :: 0 <= i < |rows| && rows[i].selection == selection
+  }
+
+  // A row with no amount may stay blank: a research credit that § 41(g) limits to 0.
+  predicate Prints(sum: Columns<Dollars>) {
+    sum.beforePassiveLimit != 0 || sum.notPassive != 0 || sum.transferred != 0
+  }
+
+  // Each credit has a row in Part III or IV. "If any of the amounts entered in Part III (aside from totals)
+  // are aggregate figures from more than one facility or more than one pass-through entity, provide
+  // breakdowns" in Part V, and in Part VI for more than one year.
+  predicate Clause_PartV_RowsArePrinted(f: Facts, rows: seq<TableRow>) {
+    && (forall i :: 0 <= i < |f.credits| ==>
+          var c := f.credits[i];
+          var line := KindOnReturn(c.originYear == TAX_YEAR, c.kind, Clause_38c4B_Class(c));
+          (Prints(SumOfColumns(f, line, |f.credits|)) ==> HasRow(rows, line)) && (SourcesOf(f, line, |f.credits|) > 1 ==> HasRow(rows, KindOfYear(c.kind, c.originYear))))
+    && HasRow(rows, TotalOfAll(true)) && HasRow(rows, TotalOfAll(false))
+    && HasRow(rows, TotalOfClass(true, General)) && HasRow(rows, TotalOfClass(false, General))
+    && HasRow(rows, TotalOfClass(true, Specified)) && HasRow(rows, TotalOfClass(false, Specified))
+    && HasRow(rows, TotalOfClass(false, EmpowermentZone))
   }
 
   function Others(f: Facts, r: ReturnSnapshot): seq<LineCheck> {
     [
       LineCheck("facts", "the facts are out of range, or the credits are not in the order of use", ValidFacts(f), 1, 0),
-      LineCheck("39(a)/rows", "a credit has no row on the return", Clause_PartIII_RowsArePrinted(f, r.uses), 1, 0),
-      LineCheck("41(h)(2)(C)", "the payroll portion is more than the unused credit of the year",
-        Clause_41h2C_PortionWithinUnused(f), Clause_39a1_UnusedCreditOfTheYear(f), PayrollPortion(f.credits)),
-      LineCheck("39(a)(1)/form 6765 line 35", "unused credit of the year",
-        r.form6765Line35.Blank? || r.form6765Line35 == Amount(Clause_39a1_UnusedCreditOfTheYear(f)),
-        Clause_39a1_UnusedCreditOfTheYear(f), DollarsOf(r.form6765Line35))
+      LineCheck("39(a)/rows", "a credit or a total has no row on the return", Clause_PartV_RowsArePrinted(f, r.tables), 1, 0),
+      LineCheck("41(h)(2)/form 6765 line 36", "payroll tax credit portion",
+        PayrollPortion(f.credits) == ExpectedPortion(f, |f.credits|), ExpectedPortion(f, |f.credits|), PayrollPortion(f.credits)),
+      if Elections(f.credits) > 0
+      then Exactly("39(a)(1)/form 6765 line 35", "unused credit of the year", Amount(Clause_39a1_UnusedCreditOfTheYear(f)), r.form6765Line35)
+      else Dollar("39(a)(1)/form 6765 line 35", "no payroll tax credit election", 0, r.form6765Line35)
     ]
   }
 
   function LineChecks(f: Facts, r: ReturnSnapshot): seq<LineCheck> {
-    Others(f, r) + PartIAndSectionA(f, r) + SectionB(f, r) + SectionsCAndD(f, r) + PartIV(f, r) + UseRows(f, r.uses)
+    Others(f, r) + PartIAndSectionA(f, r) + SectionB(f, r) + SectionsCAndD(f, r) + AllTableChecks(f, r.tables)
   }
 
   predicate ReturnObeys_IRC_038(f: Facts, r: ReturnSnapshot) {
@@ -1164,7 +1293,7 @@ module IRC_038_GeneralBusinessCredit {
   {
     if n == 0 then 0
     else UsedInClass(f, pool, n - 1)
-         + (if Clause_38c4B_Class(f.credits[n - 1].kind) == pool then Clause_39bc_Used(f, n - 1) else 0)
+         + (if Clause_38c4B_Class(f.credits[n - 1]) == pool then Clause_39bc_Used(f, n - 1) else 0)
   }
 
   lemma Lemma_UsedSoFar(f: Facts, pool: CreditClass, n: nat)
@@ -1191,7 +1320,7 @@ module IRC_038_GeneralBusinessCredit {
   // When the general limit is 0, every general carryforward stays, whatever the specified credits use.
   lemma Theorem_NoGeneralLimitNoGeneralUse(f: Facts, i: nat)
     requires i < |f.credits|
-    requires Clause_38c4B_Class(f.credits[i].kind) == General
+    requires Clause_38c4B_Class(f.credits[i]) == General
     requires Clause_38c1_Limit(f) == 0
     ensures Clause_39bc_Used(f, i) == 0
   {
@@ -1264,7 +1393,7 @@ module IRC_038_GeneralBusinessCredit {
   // ---------------------------------------------------------------------------
 
   function Credit(kind: CreditKind, year: int, amount: Dollars): BusinessCredit {
-    BusinessCredit(kind, year, amount, 0, 0, 0, 0, 0, false, false, 0)
+    BusinessCredit(kind, year, 1, amount, 0, 0, 0, 0, 0, 0, false, false, 0)
   }
 
   // Regular tax and tentative minimum tax are equal, so the general limit is 0.
@@ -1326,11 +1455,13 @@ module IRC_038_GeneralBusinessCredit {
     assert Clause_38c_AvailableBefore(f, General, 1) == carryforward;
     assert Clause_38c1_Limit(f) == tax;
     assert Clause_39bc_Used(f, 0) == carryforward;
-    assert forall pool: CreditClass :: CarryoversUsed(f, pool, 0) == 0 && PassiveAllowed(f, pool, 0) == 0;
+    assert SumOfColumns(f, TotalOfAll(false), 0).used == 0;
+    assert forall pool: CreditClass :: PassiveAllowed(f, pool, 0) == 0;
     assert forall pool: CreditClass, timing: Timing :: EnteredNonpassive(f, pool, timing, 0) == 0;
     assert forall pool: CreditClass :: PassiveAllowed(f, pool, |f.credits|) == 0;
     assert forall pool: CreditClass, timing: Timing :: pool != General ==> EnteredNonpassive(f, pool, timing, |f.credits|) == 0;
-    assert forall pool: CreditClass :: CarryoversUsed(f, pool, |f.credits|) == (if pool == General then carryforward else 0);
+    assert SumOfColumns(f, TotalOfAll(false), 1).used == carryforward;
+    assert SumOfColumns(f, TotalOfAll(false), |f.credits|).used == carryforward;
   }
 
   // 39-COLUMN-I-LAST-YEAR: a credit in its twentieth year is not carried further.
@@ -1345,6 +1476,22 @@ module IRC_038_GeneralBusinessCredit {
     assert Clause_38c1_Limit(f) == 0;
     Theorem_NoGeneralLimitNoGeneralUse(f, 0);
   }
+
+  // § 39(a)(4)(B) and (a)(2)(B): a § 48 credit of 2028 that 2025 cannot use goes on to 2026. Both readings of
+  // 39-COLUMN-I-LAST-YEAR agree on it.
+  lemma Theorem_ThreeYearCarrybackGoesOn(f: Facts, i: nat)
+    requires i < |f.credits|
+    requires f.credits[i].kind == Energy48(true)
+    requires f.credits[i].originYear == TAX_YEAR + YEARS_BACK_a4B.value
+    ensures CarriedByReading(f, i, OnlyTheTwentyYears) == CarriedByReading(f, i, AlwaysToNextYear)
+  {}
+
+  // § 41(h)(2)(B) with § 41(g): a business with no taxable income has no payroll tax credit.
+  lemma Theorem_NoIncomeNoPayrollCredit(f: Facts, c: BusinessCredit)
+    requires c.kind.Research41? && c.businessTaxableIncome <= 0 && c.payrollTaxElected >= 0
+    requires Clause_39a1_UnusedCreditOfTheYear(f) >= 0 && c.amount >= 0
+    ensures Clause_41h2_PayrollPortion(f, c) == 0
+  {}
 
   // 38-LINE-14-AMT-FTC: the readings agree unless line 8 is left blank and there is a credit.
   lemma Lemma_MinimumTaxReadings(f: Facts)
@@ -1374,7 +1521,8 @@ module IRC_038_GeneralBusinessCredit {
         IrsSourceIds.USC_s38__c_4_B_ii, IrsSourceIds.USC_s38__c_4_B_iii, IrsSourceIds.USC_s38__c_4_B_iv,
         IrsSourceIds.USC_s38__c_4_B_v, IrsSourceIds.USC_s38__c_4_B_vi, IrsSourceIds.USC_s38__c_4_B_vii,
         IrsSourceIds.USC_s38__c_4_B_viii, IrsSourceIds.USC_s38__c_4_B_ix, IrsSourceIds.USC_s38__c_4_B_x,
-        IrsSourceIds.USC_s38__c_4_B_xi, IrsSourceIds.USC_s38__c_4_B_xii
+        IrsSourceIds.USC_s38__c_4_B_xi, IrsSourceIds.USC_s38__c_4_B_xii,
+        IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_iv_2__b01
       ]),
       ClauseCitation("Clause_38d1_Place", [IrsSourceIds.USC_s38__d, IrsSourceIds.USC_s38__b, IrsSourceIds.USC_s38__b_1, IrsSourceIds.USC_s38__b_2, IrsSourceIds.USC_s38__b_3, IrsSourceIds.USC_s38__b_4, IrsSourceIds.USC_s38__b_5, IrsSourceIds.USC_s38__b_6, IrsSourceIds.USC_s38__b_7, IrsSourceIds.USC_s38__b_8, IrsSourceIds.USC_s38__b_9, IrsSourceIds.USC_s38__b_10, IrsSourceIds.USC_s38__b_11, IrsSourceIds.USC_s38__b_12, IrsSourceIds.USC_s38__b_13, IrsSourceIds.USC_s38__b_14, IrsSourceIds.USC_s38__b_15, IrsSourceIds.USC_s38__b_16, IrsSourceIds.USC_s38__b_17, IrsSourceIds.USC_s38__b_18, IrsSourceIds.USC_s38__b_19, IrsSourceIds.USC_s38__b_20, IrsSourceIds.USC_s38__b_21, IrsSourceIds.USC_s38__b_22, IrsSourceIds.USC_s38__b_23, IrsSourceIds.USC_s38__b_24, IrsSourceIds.USC_s38__b_25, IrsSourceIds.USC_s38__b_26, IrsSourceIds.USC_s38__b_27, IrsSourceIds.USC_s38__b_28, IrsSourceIds.USC_s38__b_29, IrsSourceIds.USC_s38__b_30, IrsSourceIds.USC_s38__b_31, IrsSourceIds.USC_s38__b_32, IrsSourceIds.USC_s38__b_33, IrsSourceIds.USC_s38__b_34, IrsSourceIds.USC_s38__b_35, IrsSourceIds.USC_s38__b_36, IrsSourceIds.USC_s38__b_37, IrsSourceIds.USC_s38__b_38, IrsSourceIds.USC_s38__b_39, IrsSourceIds.USC_s38__b_40, IrsSourceIds.USC_s38__b_41]),
       ClauseCitation("Clause_38d2_PlaceInSection46", [
@@ -1414,7 +1562,7 @@ module IRC_038_GeneralBusinessCredit {
       ClauseCitation("Clause_38b_AfterOwnLimit", [IrsSourceIds.USC_s38__b, IrsSourceIds.USC_s41__g, IrsSourceIds.USC_s44__a]),
       ClauseCitation("Clause_6418a_OwnedCredit", [IrsSourceIds.USC_s6418__a]),
       ClauseCitation("Clause_50a5_AfterRecapture", [IrsSourceIds.USC_s50__a_5, IrsSourceIds.CORPUS_irs_3800_inst_2025__carryback_and_carryforward_of__b01]),
-      ClauseCitation("Clause_41h1_CreditLeft", [IrsSourceIds.USC_s41__h_1, IrsSourceIds.CORPUS_irs_3800_inst_2025__carryback_and_carryforward_of__b04]),
+      ClauseCitation("Clause_41h1_NotInTheLimit", [IrsSourceIds.USC_s41__h_1, IrsSourceIds.CORPUS_irs_3800_inst_2025__carryback_and_carryforward_of__b04]),
       ClauseCitation("Clause_38a_EnteredAmount", [IrsSourceIds.USC_s38__a, IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_i__b01]),
       ClauseCitation("Clause_38a_BeforePassiveLimit", [IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_i__b01]),
       ClauseCitation("Clause_38a_AvailableAmount", [IrsSourceIds.USC_s38__a]),
@@ -1436,8 +1584,12 @@ module IRC_038_GeneralBusinessCredit {
       ]),
       ClauseCitation("Clause_39a1_UnusedCurrentCredit", [IrsSourceIds.USC_s39__a_1, IrsSourceIds.CORPUS_irs_3800_inst_2025__part_v_3__b04]),
       ClauseCitation("Clause_39a2_CarriedToNextYear", [IrsSourceIds.USC_s39__a_1, IrsSourceIds.USC_s39__a_2, IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_iv__b01]),
-      ClauseCitation("Clause_39a1_UnusedCreditOfTheYear", [IrsSourceIds.USC_s39__a_1, IrsSourceIds.CORPUS_irs_6765_inst_2025__line_44__b01]),
-      ClauseCitation("Clause_41h2C_PortionWithinUnused", [IrsSourceIds.USC_s41__h_2]),
+      ClauseCitation("Clause_39a1_UnusedCreditOfTheYear", [IrsSourceIds.USC_s39__a_1, IrsSourceIds.USC_s41__g, IrsSourceIds.CORPUS_irs_6765_inst_2025__line_44__b01]),
+      ClauseCitation("Clause_41h2_PayrollPortion", [
+        IrsSourceIds.USC_s41__h_2, IrsSourceIds.USC_s41__g, IrsSourceIds.CORPUS_irs_6765_face_2025__face_page_2__b03
+      ]),
+      ClauseCitation("Clause_41h4B_LargestElection", [IrsSourceIds.USC_s41__h_4_B]),
+      ClauseCitation("Clause_39a2_GoesOnTo", [IrsSourceIds.USC_s39__a_2, IrsSourceIds.USC_s39__a_3, IrsSourceIds.USC_s39__a_4]),
       ClauseCitation("Clause_PartII_SkippedWithNoTax", [IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_ii__b01]),
       ClauseCitation("Clause_PartII_NeedsMinimumTax", [IrsSourceIds.CORPUS_irs_6251_inst_2025__who_must_file__b01]),
       ClauseCitation("Clause_PartII_SectionB", [IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_ii_2__b01]),
@@ -1446,7 +1598,9 @@ module IRC_038_GeneralBusinessCredit {
         IrsSourceIds.CORPUS_irs_3800_inst_2025__line_33__b01
       ]),
       ClauseCitation("Clause_PartIV_TotalUsed", [IrsSourceIds.USC_s39__c, IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_iv_3__b01]),
-      ClauseCitation("Clause_PartIII_RowsArePrinted", [IrsSourceIds.CORPUS_irs_3800_inst_2025__part_iii_4__b01])
+      ClauseCitation("Clause_PartV_RowsArePrinted", [
+        IrsSourceIds.CORPUS_irs_3800_inst_2025__part_v_3__b01, IrsSourceIds.CORPUS_irs_3800_inst_2025__part_iii_4__b01
+      ])
     ]
   }
 

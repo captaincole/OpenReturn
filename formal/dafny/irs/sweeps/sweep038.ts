@@ -2,31 +2,42 @@
  * Checks Form 3800 of every TY 2025 scenario against IRC_038_GeneralBusinessCredit.dfy.
  *
  * Facts that come from scenario.facts:
- *   filingStatus; in each credit: kind, originYear, sold, purchased,
- *   recapturedOrAdjusted, businessTaxableIncome, facilityPlacedAfter2022, and passive. amount too, for a
- *   stated credit, a carryover and a Schedule K-1 credit.
+ *   filingStatus; in each credit: kind, originYear, sold, purchased, recapturedOrAdjusted,
+ *   payrollTaxElected, businessTaxableIncome, facilityPlacedAfter2022 and passive. amount too, for a stated
+ *   credit, a carryover and a Schedule K-1 credit.
  *
  * Facts that come from a line of the engine, because the amount belongs to another section:
- *   regularTaxLiability            Form 1040 line 16 + Schedule 2 line 1z (§ 26(b); no module)
- *   alternativeMinimumTax          Form 6251 line 11 (IRC_055_AMT)
- *   minimumTaxBeforeForeignCredit  Form 6251 line 7 (IRC_055_AMT)
- *   amtForeignTaxCredit            Form 6251 line 8 (IRC_901_904_ForeignTaxCredit)
- *   foreignTaxCredit               Schedule 3 line 1 (IRC_901_904_ForeignTaxCredit)
- *   otherSubpartAandBCredits       Form 1040 line 19 and Schedule 3 lines 2 to 7, less 6a, 6b and 6k
- *                                  (IRC_021, IRC_024, IRC_025A, IRC_025B, IRC_025C_025D and others)
+ *   alternativeMinimumTax          Form 6251 line 11. sweep055 checks it
+ *   minimumTaxBeforeForeignCredit  Form 6251 line 7. sweep055 checks it
+ *   foreignTaxCredit               Schedule 3 line 1. sweepTier1 checks it with Form 1116
+ *
+ * Nothing checks these amounts. They can be wrong here and in the engine alike:
+ *   regularTaxLiability            Form 1040 line 16 + Schedule 2 line 1z (§ 26(b))
+ *   amtForeignTaxCredit            Form 6251 line 8 (§ 59(a))
+ *   otherSubpartAandBCredits       Form 1040 line 19 and Schedule 3 lines 2 to 7, less 6a, 6b and 6k. sweepCore
+ *                                  checks line 19 and Schedule 3 lines 2, 3 and 4 only
  *   taxableIncome                  Form 1040 line 15 (§ 63)
- *   credits[].amount               a credit of the taxpayer's own business: the line of its credit form
- *                                  before the Schedule K-1 credits (§§ 40 to 51; no modules yet)
- *   credits[].allowedUnder469      Form 3800 Part III column (g) and Part IV column (e), which hold what
- *                                  Form 8582-CR allows (IRC_469_PassiveCredits). Form 8582-CR prints the
- *                                  total only, and the sweep checks the sum against its line 37.
- *   credits[].payrollTaxPortion    Form 6765 line 36 (§ 41(h); no module)
+ *   credits[].amount               a credit of the taxpayer's own business: the line of its credit form before the
+ *                                  Schedule K-1 credits (§§ 40 to 51)
+ *   credits[].allowedUnder469      each passive credit allowed. Only Form 3800 prints it, in Part III column (g)
+ *                                  and Part IV column (e). So those columns, and lines 3, 24 and 33, are not
+ *                                  checked for one passive credit: they add up, and their sum is Form 8582-CR
+ *                                  line 37, which sweepTier1 checks
+ *
+ * credits[].payrollTaxPortion is Form 6765 line 36. The module figures it from the election and compares.
  *
  * Constants: spouseHasBusinessCredit is true. No fact states it, and it matters on a separate return only,
  * where the engine reports a gap. A credit of the taxpayer's own business is not passive, and a low-income
  * housing building is. The engine must agree, or lines 1 and 2 (30 and 32) differ.
  *
  * The snapshot comes from the engine's Form 3800, Schedule 3 line 6a and Form 6765 line 35.
+ *
+ * Form 3800 lines that nothing here checks:
+ *   - the header and its boxes, and the boxes "changed or revised" on lines 4 and 34
+ *   - Part III columns (a), (b) and (c), and Part IV columns (a) and (c): counts, numbers and EINs
+ *   - Part III columns (h) and (j), and Part V (h)(1), (i)(2) and (j): the elective payment, a gap in the engine
+ *   - each row of Part V alone. The rows of one credit are checked by their sum
+ *   - what one credit with one source left unused: no line prints it
  */
 
 import { readFileSync } from "node:fs";
@@ -78,7 +89,7 @@ const dafnyEntry = (entry: Entry) =>
 // Form 3800 lines and Schedule K-1 codes
 
 /* The credit of each Part III and Part IV line (irs-3800-face-2025, Parts III and IV). */
-const KIND_OF_LINE: Readonly<Record<string, () => any>> = {
+const KIND_OF_LINE: Readonly<Record<string, (originYear: number) => any>> = {
   "1a": () => gbc.CreditKind.create_AdvancedCoal48A(),
   "1b": () => gbc.CreditKind.create_AdvancedManufacturingProduction45X(),
   "1c": () => gbc.CreditKind.create_Research41(false),
@@ -115,9 +126,15 @@ const KIND_OF_LINE: Readonly<Record<string, () => any>> = {
   "2d": () => gbc.CreditKind.create_NonconventionalSource45K(),
   "2f": () => gbc.CreditKind.create_MineRescueTraining45N(),
   "2h": () => gbc.CreditKind.create_AgriculturalChemicals45O(),
+  // Section 38(b) lists these credits. Their years are before § 38(c)(4)(B) counts them.
+  "2j": () => gbc.CreditKind.create_WorkOpportunity51(),
+  "2k": () => gbc.CreditKind.create_Biofuel40(),
+  "2l": () => gbc.CreditKind.create_EmployerSocialSecurity45B(),
+  "2m": () => gbc.CreditKind.create_RailroadTrack45G(),
   "2x": () => gbc.CreditKind.create_AlternativeMotorVehicle30B(),
   "3": () => gbc.CreditKind.create_EmpowermentZone1396(),
-  "4a": () => gbc.CreditKind.create_Energy48(),
+  // § 38(c)(4)(B)(x): years beginning after October 3, 2008 (Pub. L. 110-343 § 103(f)(2)).
+  "4a": (originYear) => gbc.CreditKind.create_Energy48(originYear > 2008),
   "4b": () => gbc.CreditKind.create_WorkOpportunity51(),
   "4c": () => gbc.CreditKind.create_Biofuel40(),
   "4d": () => gbc.CreditKind.create_LowIncomeHousing42(true),
@@ -325,10 +342,12 @@ const sumOf = (values: number[]): number => values.reduce((total, value) => tota
 interface Credit {
   line: string;
   originYear: number;
+  sources: number;
   amount: number;
   sold: number;
   purchased: number;
   recaptured: number;
+  elected: number;
   payroll: number;
   businessIncome: number;
   after2022: boolean;
@@ -340,9 +359,11 @@ const credit = (line: string, amount: number, more: Partial<Credit> = {}): Credi
   line,
   amount: Math.round(amount),
   originYear: TAX_YEAR,
+  sources: 1,
   sold: 0,
   purchased: 0,
   recaptured: 0,
+  elected: 0,
   payroll: 0,
   businessIncome: 0,
   after2022: false,
@@ -438,6 +459,7 @@ function ownResearchCredit(scenario: Scenario, result: Result): Credit[] {
   return [
     credit(small ? "4i" : "1c", amountOf(lines, "form-6765.1.line.28_subtract_27_from_13_or_26"), {
       businessIncome: fact.attributableTaxableIncome,
+      elected: Math.round(fact.payrollTaxElection?.amount ?? 0),
       payroll: amountOf(lines, "form-6765.1.line.36_payroll_tax_credit_amount"),
     }),
   ];
@@ -475,12 +497,24 @@ const soldOnLine = (scenario: Scenario, line: string): number =>
       .map((value) => Math.round((value.transfer ?? value.credit?.transfer)?.amount ?? 0)),
   );
 
+/* Lines whose credit form prints one amount for each investment. */
+const COUNT_ROWS = ["1i"];
+/* Form 8586 line 1: the number of buildings (Forms 8609-A). */
+const SOURCES_OF_LINE: Readonly<Record<string, (copies: Lines[]) => number>> = {
+  "4d": (copies) =>
+    sumOf(copies.map((lines) => amountOf(lines, "form-8586.0.line.1_forms_8609a_attached"))),
+};
+
 function ownCredits(scenario: Scenario, result: Result): Credit[] {
   const fromForms = OWN_CREDIT_LINES.map(({ line, form, plus, less = [] }) => {
     const copies = copiesOf(result, form).map(linesOf);
     const total = (ids: string[]) =>
       sumOf(copies.flatMap((lines) => ids.map((id) => amountOf(lines, `${form}.${id}`))));
+    const filled = copies.map((lines) => plus.filter((id) => amountOf(lines, `${form}.${id}`)));
+    const rows = COUNT_ROWS.includes(line);
+    const counted = sumOf(filled.map((ids) => (rows ? ids.length : Math.min(ids.length, 1))));
     return credit(line, total(plus) - total(less), {
+      sources: SOURCES_OF_LINE[line]?.(copies) ?? counted,
       sold: soldOnLine(scenario, line),
       // A building the taxpayer rents out is passive, unless they are a real estate professional.
       passive: line === "4d",
@@ -522,6 +556,7 @@ function withPassiveAllowed(credits: Credit[], form3800: Lines): Credit[] {
         : tableField(form3800, "part4", line, "e");
     return {
       ...group[0],
+      sources: sumOf(group.map((each) => each.sources)),
       amount: sumOf(group.map((each) => each.amount)),
       sold: sumOf(group.map((each) => each.sold)),
       purchased: sumOf(group.map((each) => each.purchased)),
@@ -532,21 +567,24 @@ function withPassiveAllowed(credits: Credit[], form3800: Lines): Credit[] {
   return [...nonpassive, ...passive];
 }
 
-const kindOf = (line: string) => {
+const kindOf = (line: string, originYear: number) => {
   const kind = KIND_OF_LINE[line];
-  if (kind === undefined)
-    throw new LeftOut(`line ${line} holds a credit that § 38(b) does not list`);
-  return kind();
+  if (kind === undefined) {
+    throw new LeftOut(`line ${line}: the module has no kind for this credit (see KIND_OF_LINE)`);
+  }
+  return kind(originYear);
 };
 
 const dafnyCredit = (each: Credit) =>
   gbc.BusinessCredit.create_BusinessCredit(
-    kindOf(each.line),
+    kindOf(each.line, each.originYear),
     bn(each.originYear),
+    bn(each.sources),
     bn(each.amount),
     bn(each.sold),
     bn(each.purchased),
     bn(each.recaptured),
+    bn(each.elected),
     bn(each.payroll),
     bn(each.businessIncome),
     each.after2022,
@@ -558,7 +596,7 @@ const dafnyCredit = (each: Credit) =>
 function inOrderOfUse(credits: Credit[]): Credit[] {
   const place = (each: Credit) =>
     [gbc.__default.Clause__38d1__Place, gbc.__default.Clause__38d2__PlaceInSection46].map((rule) =>
-      rule(kindOf(each.line)).toNumber(),
+      rule(kindOf(each.line, each.originYear)).toNumber(),
     );
   const keyed = credits.map((each) => ({ each, key: [each.originYear, ...place(each)] }));
   return keyed
@@ -668,19 +706,76 @@ function taxFactsOf(scenario: Scenario, result: Result): TaxFacts {
 
 // The snapshot
 
-interface Use {
-  line: string;
-  year: number;
-  used: number;
-  left: Entry;
+/* The columns of the module's `Columns` type. */
+const COLUMNS = [
+  "beforePassiveLimit",
+  "afterPassiveLimit",
+  "notPassive",
+  "transferred",
+  "combined",
+  "recaptured",
+  "used",
+  "left",
+] as const;
+type Column = (typeof COLUMNS)[number];
+type Cells = Partial<Record<Column, Entry>>;
+
+/* The column letters of each part of Form 3800, and the clause that checks each one. */
+const PART_III: Cells3800 = {
+  beforePassiveLimit: "d",
+  notPassive: "e",
+  transferred: "f",
+  combined: "g",
+  used: "i",
+};
+const PART_IV: Cells3800 = {
+  beforePassiveLimit: "d",
+  afterPassiveLimit: "e",
+  notPassive: "f",
+  recaptured: "h",
+  used: "g",
+  left: "i",
+};
+type Cells3800 = Partial<Record<Column, string>>;
+const CLAUSES: Readonly<Record<"now" | "carried", Partial<Record<Column, RegExp>>>> = {
+  now: {
+    beforePassiveLimit: /\/III\(d\)$/,
+    notPassive: /\/III\(e\)$/,
+    transferred: /\/III\(f\)$/,
+    combined: /\/III\(g\)$/,
+    used: /\/III\(i\)$/,
+    left: /\/V\(k\)$/,
+  },
+  carried: {
+    beforePassiveLimit: /\/IV\(d\)$/,
+    afterPassiveLimit: /\/IV\(e\)$/,
+    notPassive: /\/IV\(f\)$/,
+    recaptured: /\/IV\(h\)$/,
+    used: /\/IV\(g\)$/,
+    left: /\/IV\(i\)$/,
+  },
+};
+
+type Tier = "General" | "EmpowermentZone" | "Specified";
+/* The class that the form gives a line: lines 1 and 2, line 3, and lines 4a to 4z. */
+const tierOf = (line: string): Tier =>
+  line === "3" ? "EmpowermentZone" : line.startsWith("4") ? "Specified" : "General";
+
+type Selection =
+  | { of: "line"; now: boolean; line: string; year: number }
+  | { of: "year"; line: string; year: number }
+  | { of: "class"; now: boolean; tier: Tier }
+  | { of: "all"; now: boolean };
+
+interface Row {
+  selection: Selection;
+  cells: Cells;
 }
 
 interface Snapshot {
   lines: Record<string, Entry>;
   schedule3Line6a: Entry;
-  columnG: Entry[];
-  columnI: Entry[];
-  uses: Use[];
+  rows: Row[];
   form6765Line35: Entry;
 }
 
@@ -707,6 +802,16 @@ const PART_I_AND_II_LINES = [
   ...["27", "28", "29", "30", "32", "33", "34", "35", "36", "37", "38"],
 ];
 
+const isNow = (selection: Selection): boolean =>
+  selection.of === "year" ? selection.year === TAX_YEAR : selection.now;
+
+const nameOf = (selection: Selection): string => {
+  const part = isNow(selection) ? "this year" : "carryovers";
+  if (selection.of === "all") return `all, ${part}`;
+  if (selection.of === "class") return `${selection.tier}, ${part}`;
+  return `line ${selection.line}, ${selection.of === "year" ? selection.year : part}`;
+};
+
 function printedLine(lines: Lines, line: string): Entry {
   const id = new RegExp(`^${FORM}\\.[01]\\.line\\.${line}_`);
   const found = [...lines].filter(([key]) => id.test(key) && !key.endsWith("_changed_or_revised"));
@@ -714,83 +819,131 @@ function printedLine(lines: Lines, line: string): Entry {
   return found[0][1];
 }
 
-const addUse = (uses: Use[], next: Use): Use[] => {
-  const same = uses.find((use) => use.line === next.line && use.year === next.year);
-  if (same === undefined) return [...uses, next];
-  const merged: Use = {
-    ...same,
-    used: same.used + next.used,
-    left:
-      typeof same.left === "number" && typeof next.left === "number"
-        ? same.left + next.left
-        : "blank",
-  };
-  return uses.map((use) => (use === same ? merged : use));
-};
-
-const numberIn = (entry: Entry, where: string): number => {
+/* A gap in a table is a gap of the engine: the return is left out, and the reason is printed. */
+const notGap = (entry: Entry, where: string): Entry => {
   if (entry === "gap") throw new LeftOut(`the engine reports a gap on ${where}`);
-  if (entry === "blank") throw new Error(`${where} is blank`);
   return entry;
 };
 
-/* Rows of the breakdown parts, on every copy of the form. */
-function breakdownRows(copies: EvaluatedForm[], page: string, count: number, columns: string[]) {
-  return copies.flatMap((form) => {
-    const lines = linesOf(form);
-    return Array.from({ length: count }, (_, index) => `${FORM}.${page}.${index + 1}_breakdown_col`)
-      .map((row) => ({
-        line: textOf(form, `${row}_a`),
-        year: page.endsWith("part6") ? Number(textOf(form, `${row}_b`)) : TAX_YEAR,
-        cells: columns.map((column) => lines.get(`${row}_${column}`) ?? "blank"),
-      }))
-      .filter((row): row is typeof row & { line: string } => row.line !== undefined);
-  });
+const plus = (first: Entry, second: Entry): Entry =>
+  typeof first === "number" && typeof second === "number"
+    ? first + second
+    : typeof first === "number"
+      ? first
+      : second;
+
+const isEmpty = (cells: Cells) => Object.values(cells).every((entry) => entry === "blank");
+
+/* One row or total of Part III or Part IV. */
+function tableRow(lines: Lines, part: string, letters: Cells3800, line: string): Cells {
+  return Object.fromEntries(
+    Object.entries(letters).map(([column, letter]) => {
+      const id = new RegExp(`^${FORM}\\.\\d\\.${part}\\.${line}_.*_col_${letter}$`);
+      const found = [...lines].filter(([key]) => id.test(key));
+      // Shaded cells have no field: column (f) of a credit that cannot be transferred.
+      if (found.length > 1) throw new Error(`${part} line ${line} (${letter}): ${found.length}`);
+      return [column, found.length === 0 ? "blank" : notGap(found[0][1], found[0][0])];
+    }),
+  );
 }
 
-/* What the return says each credit used and left (Parts III to VI). */
-function usesOf(copies: EvaluatedForm[]): Use[] {
+/* The rows of Part V or Part VI, on every copy of the form, added by line and year. */
+function breakdownRows(copies: EvaluatedForm[]): Row[] {
+  const read = (page: string, count: number, cellsOf: (cell: (column: string) => Entry) => Cells) =>
+    copies.flatMap((form) => {
+      const lines = linesOf(form);
+      return Array.from({ length: count }, (_, index) => {
+        const row = `${FORM}.${page}.${index + 1}_breakdown_col`;
+        const line = textOf(form, `${row}_a`);
+        if (line === undefined) return undefined;
+        const year = page.endsWith("part6") ? Number(textOf(form, `${row}_b`)) : TAX_YEAR;
+        const cell = (column: string) =>
+          notGap(lines.get(`${row}_${column}`) ?? "blank", `${row}_${column}`);
+        return { line, year, cells: cellsOf(cell) };
+      }).filter((row) => row !== undefined);
+    });
+  const less = (bought: Entry, sold: Entry): Entry =>
+    bought === "blank" && sold === "blank" ? "blank" : Number(bought || 0) - Number(sold || 0);
+  const amount = (entry: Entry): Entry => (entry === "blank" ? 0 : entry);
+  const partV = read("7.part5", 15, (cell) => ({
+    beforePassiveLimit: cell("d1"),
+    notPassive: cell("e"),
+    transferred: less(
+      plus(amount(cell("d3")), amount(cell("f2"))),
+      plus(amount(cell("d2")), amount(cell("f1"))),
+    ),
+    combined: cell("g"),
+    used: cell("i1"),
+    left: cell("k"),
+  }));
+  const partVI = read("8.part6", 35, (cell) =>
+    Object.fromEntries(Object.entries(PART_IV).map(([column, letter]) => [column, cell(letter)])),
+  );
+  const added = new Map<string, Row>();
+  for (const { line, year, cells } of [...partV, ...partVI]) {
+    const key = `${line}|${year}`;
+    const before = added.get(key)?.cells ?? {};
+    const sum = Object.entries(cells).map(([column, entry]) => [
+      column,
+      plus(before[column as Column] ?? "blank", entry),
+    ]);
+    added.set(key, { selection: { of: "year", line, year }, cells: Object.fromEntries(sum) });
+  }
+  return [...added.values()];
+}
+
+function rowsOf(copies: EvaluatedForm[]): Row[] {
   const [first] = copies;
   const lines = linesOf(first);
-  const partV = breakdownRows(copies, "7.part5", 15, ["i1", "k"]);
-  const partVI = breakdownRows(copies, "8.part6", 35, ["g", "i"]);
-  const rowsOf = (part: string, column: string) =>
-    [...lines].flatMap(([id, entry]) => {
-      const match = id.match(new RegExp(`\\.${part}\\.([0-9a-z]+)_(.*)_col_${column}$`));
-      return match === null || match[2].startsWith("add_lines") || entry === "blank"
-        ? []
-        : [{ line: match[1], entry, id }];
+  const linesOfPart = (part: string) => {
+    const names = [...lines.keys()].flatMap((id) => {
+      const match = id.match(new RegExp(`\\.${part}\\.([0-9a-z]+)_(.*)_col_`));
+      return match === null || match[2].startsWith("add_lines") ? [] : [match[1]];
     });
-  const single = rowsOf("part4", "g")
-    .filter(({ line }) => !partVI.some((row) => row.line === line))
-    .map(({ line, entry, id }): Use => ({
-      line,
-      year: Number(textOf(first, id.replace(/_g$/, "_b"))),
-      used: numberIn(entry, id),
-      left: lines.get(id.replace(/_g$/, "_i")) ?? "blank",
-    }));
-  const elected = rowsOf("part3", "i")
-    .filter(({ line }) => !partV.some((row) => row.line === line))
-    .map(({ line, entry, id }): Use => ({
-      line,
-      year: TAX_YEAR,
-      used: numberIn(entry, id),
-      left: "blank",
-    }));
-  const broken = [...partV, ...partVI].map(({ line, year, cells }): Use => ({
-    line,
-    year,
-    used: numberIn(cells[0], `the breakdown of line ${line}`),
-    left: cells[1],
-  }));
-  return [...single, ...elected, ...broken].reduce(addUse, [] as Use[]);
+    return [...new Set(names)];
+  };
+  const yearOf = (line: string) => {
+    const [, entry] = first.fields
+      .filter(({ fieldId }) => new RegExp(`\\.part4\\.${line}_.*_col_b$`).test(fieldId))
+      .map(({ fieldId }) => ["", textOf(first, fieldId)])[0];
+    return Number(entry);
+  };
+  const table = (part: "part3" | "part4") => {
+    const now = part === "part3";
+    const letters = now ? PART_III : PART_IV;
+    const printed = linesOfPart(part)
+      .map((line) => ({ line, cells: tableRow(lines, part, letters, line) }))
+      .filter(({ cells }) => !isEmpty(cells))
+      .map(({ line, cells }): Row => ({
+        selection: { of: "line", now, line, year: now ? TAX_YEAR : yearOf(line) },
+        cells,
+      }));
+    const totals: [string, Selection][] = now
+      ? [
+          ["2", { of: "class", now, tier: "General" }],
+          ["5", { of: "class", now, tier: "Specified" }],
+          ["6", { of: "all", now }],
+        ]
+      : [
+          ["6", { of: "class", now, tier: "General" }],
+          ["3", { of: "class", now, tier: "EmpowermentZone" }],
+          ["5", { of: "class", now, tier: "Specified" }],
+          ["7", { of: "all", now }],
+        ];
+    return [
+      ...printed,
+      ...totals.map(([line, selection]) => ({
+        selection,
+        cells: tableRow(lines, part, letters, line),
+      })),
+    ];
+  };
+  return [...table("part3"), ...table("part4"), ...breakdownRows(copies)];
 }
 
 function snapshotOf(result: Result): Snapshot {
   const copies = copiesOf(result, FORM);
   const lines = linesOf(copies[0]);
-  const total = (line: string, column: string) => tableField(lines, "part4", line, column);
-  const column = (name: string) => ["6", "3", "5", "7"].map((line) => total(line, name));
   const schedule3 = result.forms.get("schedule-3");
   const [form6765] = copiesOf(result, "form-6765");
   return {
@@ -798,26 +951,43 @@ function snapshotOf(result: Result): Snapshot {
     schedule3Line6a: schedule3
       ? (linesOf(schedule3).get("schedule-3.0.line.6a") ?? "blank")
       : "blank",
-    columnG: column("g"),
-    columnI: column("i"),
-    uses: usesOf(copies),
+    rows: rowsOf(copies),
     form6765Line35: form6765 ? (linesOf(form6765).get(FORM_6765_LINE_35) ?? "blank") : "blank",
   };
+}
+
+function dafnySelection(selection: Selection) {
+  const tierValue = (tier: Tier) => gbc.CreditClass[`create_${tier}`]();
+  switch (selection.of) {
+    case "line":
+      return gbc.Selection.create_KindOnReturn(
+        selection.now,
+        kindOf(selection.line, selection.year),
+        tierValue(tierOf(selection.line)),
+      );
+    case "year":
+      return gbc.Selection.create_KindOfYear(
+        kindOf(selection.line, selection.year),
+        bn(selection.year),
+      );
+    case "class":
+      return gbc.Selection.create_TotalOfClass(selection.now, tierValue(selection.tier));
+    default:
+      return gbc.Selection.create_TotalOfAll(selection.now);
+  }
 }
 
 const dafnySnapshot = (snapshot: Snapshot) =>
   gbc.ReturnSnapshot.create_ReturnSnapshot(
     ...PART_I_AND_II_LINES.map((line) => dafnyEntry(snapshot.lines[line])),
     dafnyEntry(snapshot.schedule3Line6a),
-    gbc.PartIVColumn.create_PartIVColumn(...snapshot.columnG.map(dafnyEntry)),
-    gbc.PartIVColumn.create_PartIVColumn(...snapshot.columnI.map(dafnyEntry)),
     bundle._dafny.Seq.of(
-      ...snapshot.uses.map((use) =>
-        gbc.CreditUse.create_CreditUse(
-          kindOf(use.line),
-          bn(use.year),
-          bn(use.used),
-          dafnyEntry(use.left),
+      ...snapshot.rows.map(({ selection, cells }) =>
+        gbc.TableRow.create_TableRow(
+          dafnySelection(selection),
+          gbc.Columns.create_Columns(
+            ...COLUMNS.map((column) => dafnyEntry(cells[column] ?? "blank")),
+          ),
         ),
       ),
     ),
@@ -826,6 +996,8 @@ const dafnySnapshot = (snapshot: Snapshot) =>
 
 interface Violation {
   clause: string;
+  expected: number;
+  actual: number;
   text: string;
 }
 
@@ -835,10 +1007,9 @@ function check(facts: CheckFacts, snapshot: Snapshot): Violation[] {
     const violation = found[index];
     const clause = violation.dtor_clause.toVerbatimString(false);
     const reason = violation.dtor_reason.toVerbatimString(false);
-    return {
-      clause,
-      text: `${clause}: ${reason}, expected ${violation.dtor_expected}, return has ${violation.dtor_actual}`,
-    };
+    const [expected, actual] = [violation.dtor_expected, violation.dtor_actual].map(Number);
+    const text = `${clause}: ${reason}, expected ${expected}, return has ${actual}`;
+    return { clause, expected, actual, text };
   });
 }
 
@@ -858,9 +1029,7 @@ function factsOf(scenario: Scenario, result: Result): CheckFacts {
     ? amountOf(linesOf(f8582cr), "form-8582-cr.1.line.37_passive_activity_credit_allowed")
     : 0;
   if (allowed !== line37) {
-    throw new Error(
-      `passive credits allowed: Form 3800 has ${allowed}, Form 8582-CR has ${line37}`,
-    );
+    throw new Error(`passive credits allowed: Form 3800 ${allowed}, Form 8582-CR ${line37}`);
   }
   return { ...taxFactsOf(scenario, result), credits };
 }
@@ -873,8 +1042,9 @@ interface Checked {
 
 type Outcome = { filed: false } | { filed: true; leftOut: string } | ({ filed: true } & Checked);
 
-async function evaluate(scenario: Scenario): Promise<Outcome> {
-  const result = await evaluateScenarioForms(scenario);
+async function evaluate(scenario: Scenario, more: string[] = []): Promise<Outcome> {
+  const formIds = [...new Set([...scenario.forms.map(({ formId }) => formId), ...more])];
+  const result = await evaluateScenarioForms(scenario, formIds);
   if ((result as any).filingInfo.mustFile?.[FORM]?.value !== true) return { filed: false };
   if (!result.forms.has(FORM))
     return { filed: true, leftOut: "the scenario does not list the form" };
@@ -887,28 +1057,358 @@ async function evaluate(scenario: Scenario): Promise<Outcome> {
   }
 }
 
-/* Every reached rule, so that the output says which ones no scenario reaches. */
+/* A scenario with some facts changed or added. No scenario file changes. */
+interface Edit {
+  what: string;
+  base: string;
+  /* A new value for a fact of the scenario, by its key. */
+  change?: Record<string, (value: any) => unknown>;
+  add?: Record<string, unknown>;
+}
+
+const editedScenario = (scenarios: Scenario[], { base, change = {}, add = {} }: Edit): Scenario => {
+  const scenario = scenarios.find(({ name }) => name === base);
+  if (scenario === undefined) throw new Error(`no scenario ${base}`);
+  const [template] = scenario.facts;
+  const facts = scenario.facts.map((fact) =>
+    change[fact.key] ? { ...fact, value: change[fact.key](fact.value) } : fact,
+  );
+  const added = Object.entries(add).map(([key, value]) => ({
+    ...template,
+    id: key,
+    category: "other",
+    key,
+    value,
+  }));
+  return { ...scenario, facts: [...facts, ...added] as Scenario["facts"] };
+};
+
+async function evaluateEdit(scenarios: Scenario[], edit: Edit): Promise<Checked> {
+  const outcome = await evaluate(editedScenario(scenarios, edit), ["form-6251", FORM]);
+  if (!outcome.filed || "leftOut" in outcome) {
+    throw new Error(`${edit.what}: ${outcome.filed ? outcome.leftOut : "Form 3800 does not file"}`);
+  }
+  return outcome;
+}
+
+const carryover = (line: string, sourceForm: string, originYear: number, amount: number) => ({
+  [`general_business_credit.carryover.sweep-${line}-${originYear}`]: {
+    ...{ line, sourceForm, originYear, amount },
+    passive: false,
+  },
+});
+const ELECTION = {
+  amount: 20_000,
+  differentEin: false,
+  grossReceipts: 3_900_000,
+  firstYearWithGrossReceipts: 2022,
+  priorElections: 0,
+};
+
+/* Rules that no scenario reaches. The engine and the module must agree on each. */
+const EDITS: Edit[] = [
+  {
+    what: "a general carryforward that the minimum tax stops, next to a specified credit",
+    base: "ragan",
+    add: carryover("1h", "8820", 2024, 30_000),
+  },
+  {
+    what: "a section 48 credit of 2028, carried back 3 years and then on to 2026",
+    base: "kenly",
+    add: carryover("4a", "3468 Part VI", 2028, 80_000),
+  },
+  {
+    what: "a work opportunity credit of 2006, which is a general credit (line 2j)",
+    base: "eward",
+    add: carryover("2j", "5884 pre-2007", 2006, 9_000),
+  },
+  {
+    what: "a payroll tax credit election of a business with no taxable income",
+    base: "dena",
+    change: { research_credit: (value) => ({ ...value, attributableTaxableIncome: 0 }) },
+  },
+  {
+    what: "an empowerment zone carryforward over its limit",
+    base: "jaret",
+    add: carryover("3", "8844", 2023, 40_000),
+  },
+  {
+    what: "a specified carryforward over the net income tax",
+    base: "daved",
+    add: carryover("4b", "5884", 2022, 30_000),
+  },
+  {
+    what: "a credit bought under section 6418",
+    base: "eward",
+    add: {
+      "general_business_credit.current.sweep-bought": {
+        ...{ line: "1q", sourceForm: "7218 Part II", amount: 0, passive: false },
+        transfer: {
+          direction: "purchased",
+          amount: 7_000,
+          registrationNumber: "TEST-1",
+          transferorEin: "00-0000001",
+        },
+      },
+    },
+  },
+];
+
+/* Where the engine differs from the law. An entry that no longer differs fails: remove it. */
+interface KnownDifference extends Edit {
+  clause: RegExp;
+  why: string;
+}
+const KNOWN_DIFFERENCES: KnownDifference[] = [
+  {
+    what: "a payroll tax credit of $20,000, a specified research credit, and a general carryforward of $30,000",
+    base: "ragan",
+    add: carryover("1h", "8820", 2024, 30_000),
+    change: { research_credit: (value) => ({ ...value, payrollTaxElection: ELECTION }) },
+    clause: /form 6765 line 36$/,
+    why: "38-CARRYOVER-SCOPE and 38-PAYROLL-PORTION: the Form 6765 worksheet counts the unused carryforward, so the same research credit offsets income tax and payroll tax",
+  },
+  {
+    what: "a carryforward of 2005, in its last year",
+    base: "eward",
+    add: carryover("1h", "8820", 2005, 30_000),
+    clause: /\/IV\(i\)$/,
+    why: "39-COLUMN-I-LAST-YEAR: § 39(a)(1)(B) stops after 20 years",
+  },
+  {
+    what: "a carryback from 2026 that 2025 cannot use",
+    base: "eward",
+    add: carryover("1h", "8820", 2026, 30_000),
+    clause: /\/IV\(i\)$/,
+    why: "39-COLUMN-I-LAST-YEAR: a credit of 2026 is not carried to 2026. It goes on to 2027",
+  },
+  {
+    what: "a work opportunity credit of 2006, stated on line 4b and not on line 2j",
+    base: "eward",
+    add: carryover("4b", "5884", 2006, 9_000),
+    clause: /line 34$/,
+    why: "Pub. L. 110-28 § 8214(b): a credit of a year before 2007 is a general credit. The engine takes the line as stated",
+  },
+  {
+    what: "two research credits, both over the tax on their business",
+    base: "renald",
+    change: {
+      "k1.partnership.riverbend-clinic-partners": (value) => ({
+        ...value,
+        boxes: [...value.boxes, { box: "15", code: "M", amount: 9_000 }],
+      }),
+    },
+    add: {
+      "general_business_credit.k1_research.k1.partnership.riverbend-clinic-partners": {
+        eligibleSmallBusiness: false,
+        attributableTaxableIncome: 24_000,
+      },
+    },
+    clause: /\/V\(k\)$/,
+    why: "§ 41(g), second sentence, carries the excess to other years. The engine drops it from Part V column (k)",
+  },
+];
+
+/* Limits that neither a scenario nor the engine reaches: the module against amounts worked by hand. */
+function handWorkedLimits(tracker: SweepTracker) {
+  const facts: CheckFacts = {
+    status: "single",
+    spouseHasCredit: true,
+    regularTax: 125_000,
+    amt: 0,
+    minimumTax: 20_000,
+    amtForeignTaxCredit: 0,
+    foreignTaxCredit: 0,
+    otherCredits: 0,
+    taxableIncome: 500_000,
+    credits: [credit("1h", 110_000)],
+  };
+  const separate = { ...facts, status: "married_filing_separately", regularTax: 32_500 };
+  const childcare = { ...facts, credits: [credit("1k", 80_000), credit("1k", 80_000)] };
+  const rules = gbc.__default;
+  const cases: [string, any, number][] = [
+    // $125,000 less 25% of $100,000.
+    [
+      "the 25 percent limit on general credits",
+      rules.Clause__38c1__Limit(dafnyFacts(facts)),
+      100_000,
+    ],
+    // 25% of ($32,500 less $12,500).
+    [
+      "line 13 on a separate return",
+      rules.Clause__38c1B__QuarterOfExcess(dafnyFacts(separate)),
+      5_000,
+    ],
+    // 25% of ($32,500 less $25,000).
+    [
+      "line 13 on a separate return, spouse with no credit",
+      rules.Clause__38c1B__QuarterOfExcess(dafnyFacts({ ...separate, spouseHasCredit: false })),
+      1_875,
+    ],
+    // $160,000 of childcare credit from two entities.
+    [
+      "line 1k over $150,000",
+      rules.Clause__38a__EnteredInClass(dafnyFacts(childcare), gbc.CreditClass.create_General()),
+      150_000,
+    ],
+  ];
+  console.log("Limits worked by hand, on the module only:");
+  for (const [what, value, expected] of cases) {
+    console.log(`  - ${what}: $${value}`);
+    if (Number(value) === expected) tracker.recordPass();
+    else tracker.recordFail(`${what}: module ${value}, by hand ${expected}`);
+  }
+}
+
+async function editedReturns(tracker: SweepTracker, scenarios: Scenario[]) {
+  console.log("Rules that no scenario reaches, on a scenario with changed facts:");
+  for (const edit of EDITS) {
+    const { facts, snapshot } = await evaluateEdit(scenarios, edit);
+    const violations = check(facts, snapshot);
+    const { 38: allowed } = snapshot.lines;
+    const next = snapshot.rows.find(({ selection }) => selection.of === "all" && !selection.now);
+    console.log(
+      `  - ${edit.base} with ${edit.what}: credit allowed $${allowed}, carryovers to 2026 $${next?.cells.left}`,
+    );
+    if (violations.length === 0) tracker.recordPass();
+    else tracker.recordFail(`${edit.what}: ${violations.map((each) => each.text).join("; ")}`);
+  }
+  console.log("KNOWN DIFFERENCES between the engine and the law. No scenario reaches them:");
+  for (const { clause, why, ...edit } of KNOWN_DIFFERENCES) {
+    const { facts, snapshot } = await evaluateEdit(scenarios, edit);
+    const found = check(facts, snapshot).find((violation) => clause.test(violation.clause));
+    if (found === undefined) {
+      tracker.recordFail(`known difference no longer differs, remove it: ${edit.what}`);
+      continue;
+    }
+    console.log(
+      `  - ${edit.what}: engine $${found.actual}, module $${found.expected} (${found.clause}). ${why}.`,
+    );
+  }
+}
+
+// Which rules and limits the scenarios reach
+
+const amountIn = (snapshot: Snapshot, line: string): number => Number(snapshot.lines[line]) || 0;
+const isResearch = ({ line }: Credit) => line === "1c" || line === "4i";
+const totalOnLine = ({ credits }: CheckFacts, line: string) =>
+  sumOf(
+    credits
+      .filter((each) => each.line === line && each.originYear === TAX_YEAR)
+      .map(({ amount }) => amount),
+  );
+
+interface Limit {
+  name: string;
+  binds: (checked: Checked) => boolean;
+  taxpayer: string;
+}
+const LIMITS: Limit[] = [
+  {
+    name: "§ 38(c)(1)(A), the tentative minimum tax, on general credits",
+    binds: ({ snapshot }) =>
+      amountIn(snapshot, "14") > amountIn(snapshot, "13") &&
+      amountIn(snapshot, "6") > amountIn(snapshot, "16"),
+    taxpayer: "has general credits above regular tax less minimum tax",
+  },
+  {
+    name: "§ 38(c)(1)(B), 25 percent of the excess, on general credits",
+    binds: ({ snapshot }) =>
+      amountIn(snapshot, "13") >= amountIn(snapshot, "14") &&
+      amountIn(snapshot, "13") > 0 &&
+      amountIn(snapshot, "6") > amountIn(snapshot, "16"),
+    taxpayer:
+      "has a tentative minimum tax below line 13, from an AMT foreign tax credit (regular tax $125,000, minimum tax $20,000, general credits above $100,000; worked by hand below)",
+  },
+  {
+    name: "§ 38(c)(2), the empowerment zone limit",
+    binds: ({ snapshot }) => amountIn(snapshot, "25") > amountIn(snapshot, "21"),
+    taxpayer:
+      "has an empowerment zone credit above line 21 (jaret with a $40,000 carryforward, run below)",
+  },
+  {
+    name: "§ 38(c)(4) with 25 percent of the excess, on specified credits",
+    binds: ({ snapshot }) =>
+      amountIn(snapshot, "13") > 0 && amountIn(snapshot, "36") > amountIn(snapshot, "29"),
+    taxpayer: "has specified credits above line 29",
+  },
+  {
+    name: "§ 38(c)(4) with no excess: the net income tax, on specified credits",
+    binds: ({ snapshot }) =>
+      amountIn(snapshot, "13") === 0 && amountIn(snapshot, "36") > amountIn(snapshot, "29"),
+    taxpayer:
+      "has a tax of $25,000 or less and larger specified credits (daved with a $30,000 carryforward, run below)",
+  },
+  {
+    name: "§ 38(c)(6)(A), $12,500 on a separate return",
+    binds: ({ facts }) => facts.status === "married_filing_separately",
+    taxpayer:
+      "is married, files separately, and has a spouse with a business credit (worked by hand below; the engine reports a gap)",
+  },
+  {
+    name: "§ 41(g), the tax on the research business",
+    binds: ({ facts, snapshot }) => {
+      const entered = snapshot.rows
+        .filter(({ selection: row }) => row.of === "line" && row.now && isResearch(row as never))
+        .map(({ cells }) => Number(cells.notPassive) || 0);
+      return totalOnLine(facts, "1c") + totalOnLine(facts, "4i") > sumOf(entered);
+    },
+    taxpayer: "has a research credit above the tax on that business",
+  },
+  {
+    name: "§ 44(a), $5,000 of disabled access credit",
+    binds: ({ facts }) => totalOnLine(facts, "1e") > 5_000,
+    taxpayer: "has disabled access credits above $5,000 from more than one source",
+  },
+  {
+    name: "§ 45F(b), $150,000 of childcare credit",
+    binds: ({ facts }) => totalOnLine(facts, "1k") > 150_000,
+    taxpayer: "has childcare credits of $160,000 from two entities (worked by hand below)",
+  },
+  {
+    name: "§ 41(h)(2), the least of the election, the credit and the unused credit",
+    binds: ({ facts }) => facts.credits.some(({ elected, payroll }) => payroll < elected),
+    taxpayer: "elects more payroll tax credit than the unused credit of the year",
+  },
+  {
+    name: "§ 39(a), a carryforward that the limit leaves for 2026",
+    binds: ({ snapshot }) =>
+      snapshot.rows.some(({ selection, cells }) => !isNow(selection) && Number(cells.left) > 0),
+    taxpayer: "has a carryforward above the limit (ragan with $30,000, run below)",
+  },
+];
+
 const REACHED: ReadonlyArray<[string, (checked: Checked) => boolean]> = [
-  ["a general credit", ({ snapshot }) => Number(snapshot.lines["17"]) > 0],
-  ["Section B, the empowerment zone credit", ({ snapshot }) => snapshot.lines["18"] !== "blank"],
-  ["a specified credit", ({ snapshot }) => Number(snapshot.lines["37"]) > 0],
+  ["a general credit", ({ snapshot }) => amountIn(snapshot, "17") > 0],
+  ["an empowerment zone credit (Section B)", ({ snapshot }) => snapshot.lines["18"] !== "blank"],
+  ["a specified credit", ({ snapshot }) => amountIn(snapshot, "37") > 0],
   ["a carryforward", ({ facts }) => facts.credits.some((each) => each.originYear < TAX_YEAR)],
-  [
-    "a carryforward that is not fully used",
-    ({ snapshot }) => snapshot.columnI.some((entry) => Number(entry) > 0),
-  ],
   ["a carryback", ({ facts }) => facts.credits.some((each) => each.originYear > TAX_YEAR)],
   ["a recaptured carryover", ({ facts }) => facts.credits.some((each) => each.recaptured > 0)],
   ["a passive credit", ({ facts }) => facts.credits.some((each) => each.passive)],
   ["a credit sold under § 6418", ({ facts }) => facts.credits.some((each) => each.sold > 0)],
   ["a credit bought under § 6418", ({ facts }) => facts.credits.some((each) => each.purchased > 0)],
-  ["a payroll tax credit portion", ({ facts }) => facts.credits.some((each) => each.payroll > 0)],
   ["alternative minimum tax", ({ facts }) => facts.amt > 0],
   ["a foreign tax credit", ({ facts }) => facts.foreignTaxCredit > 0],
   ["another subpart A or B credit", ({ facts }) => facts.otherCredits > 0],
   ["no net income tax (lines 12 to 15 skipped)", ({ snapshot }) => snapshot.lines["11"] === 0],
-  ["a separate return", ({ facts }) => facts.status === "married_filing_separately"],
 ];
+
+function reportReach(checked: Checked[]) {
+  console.log("Scenarios with:");
+  for (const [rule, test] of REACHED) {
+    console.log(`  - ${rule}: ${checked.filter(test).length || "NONE"}`);
+  }
+  console.log("Scenarios on which each limit binds:");
+  for (const { name, binds, taxpayer } of LIMITS) {
+    const names = checked.filter(binds).map((each) => each.name);
+    const found =
+      names.length > 0
+        ? `${names.length} (${names.join(", ")})`
+        : `NONE. It binds on a taxpayer who ${taxpayer}`;
+    console.log(`  - ${name}: ${found}`);
+  }
+}
 
 // Negative tests
 
@@ -945,24 +1445,38 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]) {
   }
   const schedule3Line6a = wrong(snapshot.schedule3Line6a, 1000);
   expectClause(`${name} 6a`, facts, { ...snapshot, schedule3Line6a }, /schedule 3 line 6a$/);
-  ["6", "3", "5", "7"].forEach((line, index) => {
-    const change = (column: Entry[]) =>
-      column.map((entry, at) => (at === index ? wrong(entry, 1000) : entry));
-    const used = { ...snapshot, columnG: change(snapshot.columnG) };
-    const left = { ...snapshot, columnI: change(snapshot.columnI) };
-    expectClause(`${name} part IV line ${line}(g)`, facts, used, new RegExp(`line ${line}\\(g\\)`));
-    expectClause(`${name} part IV line ${line}(i)`, facts, left, new RegExp(`line ${line}\\(i\\)`));
-  });
-  snapshot.uses.forEach((use, index) => {
-    const change = (next: Partial<Use>) => ({
-      ...snapshot,
-      uses: snapshot.uses.map((each, at) => (at === index ? { ...each, ...next } : each)),
+
+  /*
+   * Every cell of Parts III to VI: $1,000 more, then blank. renald has carryforwards and breakdowns,
+   * dain and nela sell credits, and arram has passive credits.
+   */
+  for (const table of ["renald", "dain", "nela", "arram"].map(find)) {
+    table.snapshot.rows.forEach(({ selection, cells }, at) => {
+      const clauses = CLAUSES[isNow(selection) ? "now" : "carried"];
+      for (const [column, clause] of Object.entries(clauses) as [Column, RegExp][]) {
+        // Part III has no column for the unused credit.
+        if (column === "left" && isNow(selection) && selection.of !== "year") continue;
+        const change = (entry: Entry): Snapshot => ({
+          ...table.snapshot,
+          rows: table.snapshot.rows.map((row, index) =>
+            index === at ? { selection, cells: { ...cells, [column]: entry } } : row,
+          ),
+        });
+        const entry = cells[column] ?? "blank";
+        const what = `${table.name} ${nameOf(selection)} ${column}`;
+        expectClause(`${what} +1000`, table.facts, change(wrong(entry, 1000)), clause);
+        if (typeof entry === "number" && entry !== 0) {
+          expectClause(`${what} blank`, table.facts, change("blank"), clause);
+        }
+      }
+      const without = table.snapshot.rows.filter((_, index) => index !== at);
+      const single = selection.of === "year" && !isNow(selection);
+      if (!single) {
+        const what = `${table.name} without ${nameOf(selection)}`;
+        expectClause(what, table.facts, { ...table.snapshot, rows: without }, /^39\(a\)\/rows$/);
+      }
     });
-    const what = `${name} line ${use.line} of ${use.year}`;
-    expectClause(`${what} used`, facts, change({ used: use.used + 1000 }), /^38\(d\)\/used$/);
-    expectClause(`${what} left`, facts, change({ left: wrong(use.left, 1000) }), /^39\(a\)\/left$/);
-  });
-  expectClause(`${name} with no rows`, facts, { ...snapshot, uses: [] }, /^39\(a\)\/rows$/);
+  }
 
   // One wrong input fact at a time.
   const minimumTax = wrong(facts.minimumTax, 1000);
@@ -980,6 +1494,15 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]) {
     snapshot,
     /line 4$/,
   );
+  const old = facts.credits.map((each) =>
+    each.originYear === 2021 ? { ...each, originYear: 2006 } : each,
+  );
+  expectClause(
+    `${name} work opportunity credit of 2006`,
+    { ...facts, credits: old },
+    snapshot,
+    /line 34$/,
+  );
 
   // Lines the form says to skip, on a return with no empowerment zone credit.
   const skipping = find("elam");
@@ -989,51 +1512,22 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]) {
     expectClause(`elam fills line ${line}`, skipping.facts, filled, CLAUSE_OF_LINE(line));
   }
 
-  // The unused credit of the year, with a payroll tax credit election.
+  // The payroll tax credit election.
   const payroll = find("dena");
-  const form6765Line35 = wrong(payroll.snapshot.form6765Line35, 1000);
-  const changed = { ...payroll.snapshot, form6765Line35 };
-  expectClause("dena Form 6765 line 35", payroll.facts, changed, /form 6765 line 35$/);
-}
-
-/*
- * A made-up return with the defect that this module had: regular tax and minimum tax $100,000, a general
- * carryforward of $10,000 and a specified credit of the year of $5,000. The general limit is 0, so the
- * carryforward stays, and the specified credit is used. One pool for all classes gives $5,000.
- */
-function separateClassesExample(tracker: SweepTracker) {
-  const facts: CheckFacts = {
-    status: "single",
-    spouseHasCredit: false,
-    regularTax: 100_000,
-    amt: 0,
-    minimumTax: 100_000,
-    amtForeignTaxCredit: 0,
-    foreignTaxCredit: 0,
-    otherCredits: 0,
-    taxableIncome: 400_000,
-    credits: [credit("1h", 10_000, { originYear: 2024 }), credit("4b", 5_000)],
-  };
-  const amounts: Record<string, Entry> = {
-    ...{ 4: 10_000, 6: 10_000, 7: 100_000, 9: 100_000, 11: 100_000, 12: 100_000, 13: 18_750 },
-    ...{ 14: 100_000, 15: 100_000, 16: 0, 17: 0, 26: 0, 27: 81_250, 28: 0, 29: 81_250 },
-    ...{ 30: 5_000, 36: 5_000, 37: 5_000, 38: 5_000 },
-  };
-  const withCarryforward = (left: number): Snapshot => ({
-    lines: Object.fromEntries(PART_I_AND_II_LINES.map((line) => [line, amounts[line] ?? "blank"])),
-    schedule3Line6a: 5_000,
-    columnG: [10_000 - left, 0, 0, 10_000 - left],
-    columnI: [left, 0, 0, left],
-    uses: [{ line: "1h", year: 2024, used: 10_000 - left, left }],
-    form6765Line35: "blank",
-  });
-  const right = check(facts, withCarryforward(10_000));
-  if (right.length === 0) tracker.recordPass();
-  else tracker.recordFail(`separate classes: ${right.map((each) => each.text).join("; ")}`);
-  tracker.recordNeg(
-    check(facts, withCarryforward(5_000)).some((each) => each.clause === "39(a)/left"),
-    "one pool for all classes",
+  for (const form6765Line35 of [wrong(payroll.snapshot.form6765Line35, 1000), "blank" as const]) {
+    const changed = { ...payroll.snapshot, form6765Line35 };
+    const what = `dena Form 6765 line 35 ${form6765Line35}`;
+    expectClause(what, payroll.facts, changed, /form 6765 line 35$/);
+  }
+  const credits = payroll.facts.credits.map((each) => ({ ...each, payroll: each.payroll + 1000 }));
+  expectClause(
+    "dena line 36",
+    { ...payroll.facts, credits },
+    payroll.snapshot,
+    /form 6765 line 36$/,
   );
+  const unelected = wrong(snapshot.form6765Line35, 1000);
+  expectClause(`${name} line 35`, facts, { ...snapshot, form6765Line35: unelected }, /line 35$/);
 }
 
 async function main() {
@@ -1064,11 +1558,9 @@ async function main() {
     `${active.length} scenarios: ${checked.length} returns with Form 3800 checked, ` +
       `${leftOut} left out, ${notFiled} without Form 3800.`,
   );
-  for (const [rule, test] of REACHED) {
-    const names = checked.filter(test).map((each) => each.name);
-    console.log(`  ${rule}: ${names.length === 0 ? "NO SCENARIO" : names.length}`);
-  }
-  separateClassesExample(tracker);
+  reportReach(checked);
+  handWorkedLimits(tracker);
+  await editedReturns(tracker, active);
   negativeTests(tracker, checked);
   tracker.finish("IRC 038");
 }

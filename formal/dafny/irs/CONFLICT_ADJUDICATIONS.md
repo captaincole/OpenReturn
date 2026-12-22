@@ -6,7 +6,7 @@
 >
 > **Registry hygiene updates (post-PR #1174 review):**
 > - Renamed **`8606-1`** -> **`408D-PRIOR-15C-BASIS`** (`IRC_408_ProRataIraBasis.dfy`) and **`8959-F3`** -> **`1401B2B-SCRIVENER-3101`** (`IRC_3101_AdditionalMedicare.dfy`) so conflict IDs cite the controlling statute rather than form-box shorthand.
-> - Grounded `§ 38(c)(6)(E)` directly in `IRC_038_GeneralBusinessCredit.dfy` and removed two non-conflict `38-*` records (total active records `81 -> 79` at that time; section 4 lists the seven records of the module now).
+> - Grounded `§ 38(c)(6)(E)` directly in `IRC_038_GeneralBusinessCredit.dfy` and removed two non-conflict `38-*` records (total active records `81 -> 79` at that time; section 4 lists the eight records of the module now).
 > - Updated **`170MT-B1B-OFFSET`** (`IRC_170_MultiTierCharity.dfy`) to `effective_date` (`No10PctOffset` under TY 2025 law vs `With10PctOffset` under OBBBA TY 2026+) and added **`1212b-SEC151-2025`** (`IRC_1211_1212_CapitalLossLimit.dfy`, `effective_date`) requiring add-back of the TY 2025–2028 OBBBA `§ 151(d)(5)(C)` senior deduction under `§ 1212(b)(2)(B)(ii)` for 2025->2026 capital loss carryovers.
 
 ## Scorecard
@@ -61,19 +61,28 @@
 
 ## 4. The general business credit (`IRC_038_GeneralBusinessCredit`)
 
-Six of the seven records follow the standard order: the statute decides. The seventh, `45F-MAXIMUM-2025`, departs from the text in the library and has published evidence.
+Seven of the eight records follow the standard order: the statute decides. The eighth, `45F-MAXIMUM-2025`, departs from the text in the library and has published evidence.
+
+The first years of the specified credits (§ 38(c)(4)(B)) are dates, not conflicts. The notes to [26 U.S.C. § 38](https://www.law.cornell.edu/uscode/text/26/38) print Pub. L. 110-28 § 8214(b): the change applies to "credits determined under sections 45B and 51 ... in taxable years beginning after December 31, 2006". The notes to [26 U.S.C. § 48](https://www.law.cornell.edu/uscode/text/26/48) print Pub. L. 110-343 § 103(f)(2): "credits determined under section 46 ... in taxable years beginning after the date of the enactment of this Act" (October 3, 2008).
 
 ### `38-CARRYOVER-SCOPE`
 
 - Statute, § 39(a)(1): the excess is carried only "to the extent attributable to the amount of the current year business credit".
 - Form 3800 instructions: unused credit is the carryforwards plus the current credits, less the credit allowed. The Form 6765 line 35 worksheet figures that amount.
 - Chosen: the statute. Example: a general carryforward of $30,000, of which $8,593 is used, and a specified research credit of $20,950, of which $19,882 is used. The unused credit of the year is $1,068. The worksheet gives $22,475.
+- Searched, and silent on the point: [Notice 2017-23](https://www.irs.gov/irb/2017-16_IRB) and the Joint Committee's [explanation of the 2015 Act](https://www.govinfo.gov/content/pkg/CPRT-114JPRT98305/html/CPRT-114JPRT98305.htm). Both repeat the statute: the carryforward "from the taxable year".
 
 ### `38-PAYROLL-PORTION`
 
 - Statute, § 41(h)(1): the payroll tax credit portion "shall not be treated ... as a credit determined under subsection (a)".
 - Form 3800 line 37: the smaller of line 29 or line 36, and line 36 still holds the portion.
 - Chosen: the statute. The two agree while the class has at least the portion unused.
+
+### `41H-UNUSED-41G-EXCESS`
+
+- § 41(h)(2) allows a payroll tax credit of the least of (A) the election, (B) "the credit determined under subsection (a)" and (C) "the business credit carryforward under section 39 carried from the taxable year". § 41(g) limits the amount under subsection (a) to the tax on the business, so (B) is 0 for a business with a loss. Both readings agree on that.
+- Open point: whether (C) counts the excess over § 41(g). The second sentence of § 41(g) carries it "under the rules of section 39". But § 39(a)(1) defines a carryforward from the "current year business credit", and § 38(b)(4) counts the credit that § 41(g) has limited.
+- Chosen: the excess is not in (C). The Form 6765 worksheet does the same. The excess still goes to other years for income tax. Notice 2017-23 and the Joint Committee's explanation do not discuss § 41(g).
 
 ### `38-PART-IV-COLUMN-G`
 
@@ -97,7 +106,7 @@ Six of the seven records follow the standard order: the statute decides. The sev
 
 - Statute, § 39(a)(1)(B): a carryforward "to each of the 20 taxable years following the unused credit year".
 - Form 3800 Part IV column (i), "Carryforward to 2026": a subtraction with no test of the year.
-- Chosen: the statute. Example: $13,449 of a 2005 credit is left after 2025. The statute carries $0 to 2026. The form prints $13,449.
+- Chosen: the statute. Example: $13,449 of a 2005 credit is left after 2025. The statute carries $0 to 2026. The form prints $13,449. A credit of 2028 with a 3-year carryback does go on from 2025 to 2026 (§ 39(a)(2)(B) and (4)(B)), and both readings agree on it.
 
 ### `45F-MAXIMUM-2025`
 
