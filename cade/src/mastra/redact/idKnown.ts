@@ -1,7 +1,7 @@
 import { amountByWords, SURE_ACCOUNT_DIGITS } from "./idAccounts";
 import { otherFieldBefore } from "./idEvidence";
 import { isNarrative } from "./idFields";
-import { compact, read, type Reading, spelling, writtenAsAmount } from "./idText";
+import { compact, type Reading, spelling, writtenAsAmount } from "./idText";
 import { type Kind, KINDS } from "./kinds";
 
 /*
@@ -158,16 +158,4 @@ export function knownNumbers(
     ...(digits ? digitSpans(reading, index, context) : []),
     ...(index.words.size > 0 ? wordSpans(reading, index) : []),
   ];
-}
-
-/*
- * Where numbers already in the vault appear in `text`, with the kind they were
- * kept as. `context` is the field the text came from.
- */
-export function findKnownValues(text: string, known: ReadonlyArray<KnownId>, context = ""): Span[] {
-  if (known.length === 0 || !/[\d\uFF10-\uFF19]/.test(text)) return [];
-  const reading = read(text);
-  return knownNumbers(reading, known, context)
-    .map(({ start, end, kind }) => ({ ...reading.span(start, end), kind }))
-    .sort((left, right) => left.start - right.start);
 }

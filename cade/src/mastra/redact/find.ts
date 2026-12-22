@@ -51,6 +51,18 @@ const freshIn = (reading: Reading, context: string) =>
 const knownIn = (reading: Reading, known: ReadonlyArray<KnownId>, context: string) =>
   known.length > 0 ? SWEEPERS.flatMap((sweep) => sweep(reading, known, context)) : [];
 
+/*
+ * Where values already in the vault appear in `text`, with the kind they were
+ * kept as. `context` is the field the text came from.
+ */
+export function findKnownValues(text: string, known: ReadonlyArray<KnownId>, context = ""): Span[] {
+  if (known.length === 0) return [];
+  const reading = read(text);
+  return knownIn(reading, known, context)
+    .map(({ start, end, kind }) => ({ ...reading.span(start, end), kind }))
+    .sort((left, right) => left.start - right.start);
+}
+
 /* Fresh matches and known spans as one list in text order; overlapping ones become one span. */
 function merged(text: string, reading: Reading, fresh: Found[], known: Span[]): IdMatch[] {
   const all = [

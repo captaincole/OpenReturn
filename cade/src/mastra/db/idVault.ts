@@ -1,7 +1,6 @@
 import { placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
-import { findAllIds, withTokens, type IdMatch, type OnPage } from "../redact/find";
+import { findAllIds, findKnownValues, withTokens, type IdMatch, type OnPage } from "../redact/find";
 import { isIdField, labelFromKey } from "../redact/idFields";
-import { findKnownValues } from "../redact/idKnown";
 import { KINDS } from "../redact/kinds";
 import { nextToken } from "../redact/tokens";
 import { asStr, ensureAppSchema, getAppDb, nowIso, type Scope } from "./appDb";

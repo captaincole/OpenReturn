@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
+import { findAllIds, findIds, findKnownValues, maskIds } from "../../../../src/mastra/redact/find";
 import { isIdField, labelFromKey, tokenFitsField } from "../../../../src/mastra/redact/idFields";
-import { findKnownValues } from "../../../../src/mastra/redact/idKnown";
 import {
   abaChecksumValid,
   plainNumber,
