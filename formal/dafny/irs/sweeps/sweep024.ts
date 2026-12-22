@@ -7,7 +7,7 @@
  *
  * Where each field of `Facts` comes from:
  *   - Scenario facts and decisions: taxYear, filingStatus, filerNumbers, barredByEarlierClaim,
- *     deniedBefore, residence, electsToExcludeForeignIncome, each dependent's year of birth, death,
+ *     deniedBefore, residence, electsToExcludeForeignIncome, each dependent's dates of birth and death,
  *     citizenship, adoption and number, the income excluded under §§ 931 and 933 with its denied
  *     deductions, the combat pay, and the taxes withheld on Forms W-2, 499R-2/W-2PR and CT-2.
  *   - Engine amounts, because another section computes them:
@@ -39,22 +39,25 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
+import engineMod from "../../../../engine/src/engine.js";
 import factsMod from "../../../../engine/src/facts/index.js";
 import form2555Mod from "../../../../engine/src/federal/2555/results.js";
-import coreMod from "../../../../engine/src/federal/schedule-8812/core.js";
 import worksheetBMod from "../../../../engine/src/federal/schedule-8812/worksheetB.js";
 import eicMod from "../../../../engine/src/federal/schedule-eic/outcome.js";
+import filingInfoMod from "../../../../engine/src/filingInfo.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
+import { puertoRicoIncome, rounded, samoaIncome } from "./excludedIncome.js";
 
+const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
+const { resolveFilingInfo } =
+  filingInfoMod as typeof import("../../../../engine/src/filingInfo.js");
 const { claimantOf, dependentStatus, getClaimedDependentFacts, isW2FactKey } =
   factsMod as typeof import("../../../../engine/src/facts/index.js");
 const { exclusionTotal, housingDeductionTotal, line43ByOwner } =
   form2555Mod as typeof import("../../../../engine/src/federal/2555/results.js");
-const { actcForm, ctcAfterPhaseout, ctcNonrefundable } =
-  coreMod as typeof import("../../../../engine/src/federal/schedule-8812/core.js");
 const { scheduleOneAndTwoTaxes, withheldSocialSecurityAndMedicare, worksheetBLine14 } =
   worksheetBMod as typeof import("../../../../engine/src/federal/schedule-8812/worksheetB.js");
 const { ownLine1z } =
@@ -111,8 +114,6 @@ function cents(dollars: number) {
   return int(amount);
 }
 
-const rounded = (dollars: number) => Math.floor(dollars + 0.5 + 1e-9);
-
 /*
  * ---------------------------------------------------------------------------
  * Facts and lines, first as plain values in dollars, then as the module's datatypes
@@ -125,10 +126,13 @@ interface IdNumber {
   issued: Issued;
 }
 
+/* Year, month and day. */
+type Day = [number, number, number];
+
 interface Person {
   status: "QualifyingChildUnder152c" | "QualifyingRelativeUnder152d";
-  yearOfBirth: number;
-  diedInTheYear: boolean;
+  born: Day;
+  died?: Day;
   citizenNationalOrResident: boolean;
   adoptedByCitizen: boolean;
   number?: IdNumber;
@@ -242,11 +246,13 @@ const idNumber = (number: IdNumber | undefined) =>
     ? M.IdNumber.create_NoNumber()
     : M.IdNumber.create_IdNumber(number.validForWork, M.Issued[`create_${number.issued}`]());
 
+const dateOf = (day: Day) => M.Date.create_Date(...day.map(int));
+
 const personOf = (person: Person) =>
   M.Dependent.create_Dependent(
     M.DependentIs[`create_${person.status}`](),
-    int(person.yearOfBirth),
-    person.diedInTheYear,
+    dateOf(person.born),
+    person.died === undefined ? M.Life.create_Living() : M.Life.create_DiedOn(dateOf(person.died)),
     person.citizenNationalOrResident,
     person.adoptedByCitizen,
     idNumber(person.number),
@@ -376,12 +382,16 @@ const PART_IIB_LINES = [
   "26_larger_of_line20_line25",
 ].map((name) => PART_II + name);
 
-function readerOf(result: Evaluated) {
-  const fields = new Map<string, FieldResult>(
-    [...result.forms.values()].flatMap((form) =>
-      form.fields.map((field) => [field.fieldId, field.result as FieldResult] as const),
+const readerOf = (result: Evaluated) =>
+  readerOfFields(
+    new Map(
+      [...result.forms.values()].flatMap((form) =>
+        form.fields.map((field) => [field.fieldId, field.result as FieldResult] as const),
+      ),
     ),
   );
+
+function readerOfFields(fields: ReadonlyMap<string, FieldResult>) {
   const read = (id: string): unknown => {
     assertCatalogFieldId(id);
     const found = fields.get(id);
@@ -486,13 +496,11 @@ const STATUSES: Record<string, Status> = {
   qualifying_surviving_spouse: "QSS",
 };
 
-function yearOf(date: string | undefined): number {
-  const year = (date ?? "")
-    .split(/[/-]/)
-    .map(Number)
-    .find((part) => part > 1000);
-  if (year === undefined) throw new Error("A dependent's date of birth is not stated");
-  return year;
+function dayOf(date: string | undefined): Day {
+  const parts = (date ?? "").split(/[/-]/).map(Number);
+  if (parts.length !== 3) throw new Error("A dependent's date of birth or death is not stated");
+  const [first, second, third] = parts;
+  return first > 1000 ? [first, second, third] : [third, first, second];
 }
 
 function socialSecurityNumber(notValid: boolean, reading: Reading): IdNumber {
@@ -521,41 +529,7 @@ function filerNumber(
   return socialSecurityNumber(byKey.get(`${who}.ssn_not_valid_for_employment`) === true, reading);
 }
 
-interface SamoaPart {
-  amount?: number;
-  grossIncome?: number;
-}
-interface Samoa {
-  bonaFideResidentAllYear?: boolean;
-  wages?: SamoaPart;
-  interest?: number;
-  dividends?: number;
-  business?: SamoaPart;
-  capitalGain?: SamoaPart;
-  rentalAndRoyalties?: SamoaPart;
-  farm?: SamoaPart;
-  otherIncome?: SamoaPart[];
-}
-
 const sumOf = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
-
-/* The income that § 931 excludes, each kind in whole dollars: gross, and after its own deductions. */
-function samoaIncome(samoa: Samoa) {
-  const parts: SamoaPart[] = [
-    samoa.wages ?? {},
-    { amount: samoa.interest },
-    { amount: samoa.dividends },
-    samoa.business ?? {},
-    samoa.capitalGain ?? {},
-    samoa.rentalAndRoyalties ?? {},
-    samoa.farm ?? {},
-    ...(samoa.otherIncome ?? []),
-  ];
-  return {
-    net: sumOf(parts.map((part) => rounded(part.amount ?? 0))),
-    gross: sumOf(parts.map((part) => rounded(part.grossIncome ?? part.amount ?? 0))),
-  };
-}
 
 interface Wages {
   box4?: number;
@@ -675,9 +649,8 @@ function readDependents(scenario: Scenario, byKey: ReadonlyMap<string, unknown>,
           status === "qualifying_child"
             ? "QualifyingChildUnder152c"
             : "QualifyingRelativeUnder152d",
-        yearOfBirth: yearOf(dependent.dob),
-        diedInTheYear:
-          dependent.dateOfDeath !== undefined && yearOf(dependent.dateOfDeath) === scenario.taxYear,
+        born: dayOf(dependent.dob),
+        died: dependent.dateOfDeath === undefined ? undefined : dayOf(dependent.dateOfDeath),
         citizenNationalOrResident: dependent.usCitizenOrResident === true,
         adoptedByCitizen: dependent.adoptedByCitizen === true,
         number: dependentNumber(dependent, reading),
@@ -697,15 +670,9 @@ function readFacts(
   const { filingInfo: info } = result;
   const status = STATUSES[info.filingStatus ?? ""];
   if (status === undefined) throw new Error("The filing status is not known");
-  const samoa = rows
-    .filter((row) => row.key.startsWith("american_samoa_exclusion."))
-    .map((row) => row.value as Samoa)
-    .filter((one) => one.bonaFideResidentAllYear === true)
-    .map(samoaIncome);
-  const puertoRico = byKey.get("puerto_rico.residence") as PuertoRicoFact | undefined;
+  const samoa = samoaIncome(rows);
+  const puertoRico = puertoRicoIncome(rows);
   const foreign = foreignIncome(rows, result, reader);
-  const samoaGross = sumOf(samoa.map((one) => one.gross));
-  const puertoRicoGross = rounded(puertoRico?.excludedGrossIncome ?? 0);
   const filers = status === "MFJ" ? ["identity", "identity.spouse"] : ["identity"];
   return {
     taxYear: scenario.taxYear,
@@ -718,7 +685,7 @@ function readFacts(
     residence:
       puertoRico !== undefined
         ? "PuertoRico"
-        : samoa.length === 0
+        : samoa === undefined
           ? "None"
           : reading.samoaPlan
             ? "SamoaWithPlan"
@@ -728,12 +695,9 @@ function readFacts(
     excluded: {
       under911: foreign.line43,
       housingDeduction: foreign.line50,
-      under931: samoaGross,
-      under933: puertoRicoGross,
-      deductionsDenied:
-        foreign.line44 +
-        (samoaGross - sumOf(samoa.map((one) => one.net))) +
-        (puertoRicoGross - rounded(puertoRico?.excludedIncome ?? 0)),
+      under931: samoa?.excluded ?? 0,
+      under933: puertoRico?.excluded ?? 0,
+      deductionsDenied: foreign.line44 + (samoa?.denied ?? 0) + (puertoRico?.denied ?? 0),
     },
     filesForm2555: foreign.filesForm2555,
     electsToExcludeForeignIncome: foreign.elects,
@@ -781,6 +745,7 @@ const CATEGORIES: Record<string, FactRow["category"]> = {
   home_energy: "home_energy",
   account: "investment_income",
   business: "self_employment",
+  filing_status: "filing_status",
 };
 
 /* A change to undefined takes the fact away. */
@@ -1112,6 +1077,23 @@ function knownDifferences(makers: Makers): KnownDifference[] {
       },
     },
     {
+      what: "a child born on December 12, 2008 who died on March 1, 2025",
+      why: "24-C1-DIED-BEFORE-17: section 24(c)(1) asks for a child who has not attained age 17, and this child never did. The engine takes the year of birth only",
+      scenario: plain("died before 17", 60000, [
+        child("12/12/2008", { dateOfDeath: "03/01/2025", monthsLivedWithYou: 2 }),
+      ]),
+      differs: {
+        "8812 line 4": [1, 0],
+        "8812 line 5": [2200, 0],
+        "8812 line 6": [0, 1],
+        "8812 line 7": [0, 500],
+        "8812 line 8": [2200, 500],
+        "8812 line 12": [2200, 500],
+        "8812 line 14": [2200, 500],
+        "1040 line 19": [2200, 500],
+      },
+    },
+    {
       what: "three children, one with an ITIN, wages of $4,000",
       why: "24-D1B-THREE-CHILDREN: the third child is a qualifying child under section 24(c), so (d)(1)(B)(ii) applies. The form counts only children with a social security number",
       scenario: plain("two with a number", 4000, [young(), young(), itinChild()], NO_EIC),
@@ -1235,7 +1217,7 @@ const KNOWN_ON_SCENARIOS: Record<
   { why: string; differs: Record<string, [number, number]> }
 > = {
   berylla: {
-    why: "24-B1-DENIED-DEDUCTIONS: Form 4563 line 15 holds the net income of the business, the rental and the farm. The $5,450 more is their denied deductions. The income is under the threshold, so no credit changes",
+    why: "24-B1-DENIED-DEDUCTIONS: the engine puts the net income of the business, the rental and the farm on Form 4563, which does not say net. The $5,450 more is their denied deductions. The income is under the threshold, so no credit changes",
     differs: { "8812 line 3": [101474, 96024] },
   },
 };
@@ -1252,7 +1234,7 @@ function unstated(found: Violation[], differs: Record<string, [number, number]>)
 
 /*
  * ---------------------------------------------------------------------------
- * The engine's functions for this schedule, on many made-up filers
+ * The engine's Schedule 8812, on many made-up filers
  * ---------------------------------------------------------------------------
  */
 
@@ -1262,13 +1244,12 @@ const ON_DUE_DATE: IdNumber = { validForWork: true, issued: "OnDueDate" };
 
 const CHILD: Person = {
   status: "QualifyingChildUnder152c",
-  yearOfBirth: 2015,
-  diedInTheYear: false,
+  born: [2015, 3, 3],
   citizenNationalOrResident: true,
   adoptedByCitizen: false,
   number: SSN,
 };
-const RELATIVE: Person = { ...CHILD, status: "QualifyingRelativeUnder152d", yearOfBirth: 1950 };
+const RELATIVE: Person = { ...CHILD, status: "QualifyingRelativeUnder152d", born: [1950, 4, 4] };
 
 const FILER: CreditFacts = {
   taxYear: 2025,
@@ -1302,6 +1283,7 @@ function required(facts: CreditFacts) {
     reduction: rules.Clause__24__b__1__Reduction(law).toNumber(),
     line12: rules.Clause__24__b__1__CreditAfterReduction(law).toNumber(),
     line14: rules.Clause__24__26__a__CreditAgainstTax(law).toNumber(),
+    line17: rules.Clause__24__d__1__UpToTheMaximum(law).toNumber(),
     line21: rules.Clause__24__d__2__A__Line21(law.dtor_payrollTaxes).toNumber(),
     line22: rules.Clause__24__d__2__A__Line22(law.dtor_payrollTaxes).toNumber(),
     line27: rules.Clause__24__d__1__RefundablePart(law).toNumber(),
@@ -1311,88 +1293,206 @@ function required(facts: CreditFacts) {
 
 type Required = ReturnType<typeof required>;
 
-const ENGINE_STATUS = {
+const STATUS_FACTS: Record<Status, string> = {
   Single: "single",
   MFJ: "married_filing_jointly",
   MFS: "married_filing_separately",
   HOH: "head_of_household",
   QSS: "qualifying_surviving_spouse",
-} as const;
+};
 const INCOMES = [0, 60000, 200000, 200001, 201000, 201001, 220000, 243500, 400000, 400425, 444000];
 const TAX_LEFT = [0, 250, 700, 1700, 3100, 50000];
-/* Earned income, social security taxes and earned income credit. */
+/* Earned income, social security tax withheld and special refund. */
 const EARNINGS: Array<[number, number, number]> = [
   [0, 0, 0],
-  [2500, 191, 0],
-  [2503, 191, 0],
+  [2500, 191.25, 0],
+  [2503, 191.48, 0],
   [4000, 306, 0],
-  [12345, 944, 5000],
-  [17000, 1301, 0],
-  [40000, 9000, 1200],
+  [12345, 4944.4, 1200],
+  [17000, 1300.5, 0],
+  [40000, 9000, 500],
   [300000, 15000, 0],
 ];
 
-function manyFilers(tracker: SweepTracker) {
+/* What one made-up filer is, before the income, the tax and the pay. */
+interface Family {
+  name: string;
+  status: Status;
+  persons: Person[];
+  info: Info;
+}
+
+/* The lines that Form 8812 takes from the rest of the return. */
+interface Rest {
+  agi: number;
+  taxLeft: number;
+  earned: number;
+  withheld: number;
+  refund: number;
+}
+
+/*
+ * The engine's own form, as it files it (schedule-8812/bindings.ts), with these lines of the other forms.
+ * The two lines of Form 1040 copy it here: the returns above check them.
+ */
+function schedule8812(base: Evaluated, { info }: Family, rest: Rest): Lines {
+  const others: Record<string, number> = {
+    "form-1040.line.11a": rest.agi,
+    "form-1040.line.11b": rest.agi,
+    "form-1040.line.1z": rest.earned,
+    "form-1040.line.18": rest.taxLeft + 400,
+    "schedule-3.0.line.3": 400,
+    "schedule-3.0.line.11": rest.refund,
+  };
+  Object.keys(others).forEach(assertCatalogFieldId);
+  const fields = new Map<string, FieldResult>(
+    Object.entries(others).map(([id, value]) => [id, { ok: true, value }]),
+  );
+  const filingInfo = { ...info, w2SocialSecurityTaxWithheld: rest.withheld } as Info;
+  const form = evaluateForm(
+    "schedule-8812",
+    { ...base.ctx, filingInfo } as DerivationContext,
+    base.catalog,
+    { fieldResults: fields, formMustFiles: new Map(), settling: true } as unknown as Parameters<
+      typeof evaluateForm
+    >[3],
+  );
+  for (const field of form.fields) fields.set(field.fieldId, field.result as FieldResult);
+  const reader = readerOfFields(fields);
+  const partI = PART_I_LINES.map(reader.must);
+  const partIIA = readPartIIA(reader);
+  const result = { forms: new Map([["schedule-8812", form]]), filingInfo } as unknown as Evaluated;
+  return {
+    schedule8812: { partI, partIIA },
+    worksheetB: readWorksheetB(result, reader),
+    form1040Line19: partI[PART_I_NAMES.indexOf(14)],
+    form1040Line28: partIIA?.line27 ?? 0,
+    form8862: false,
+  };
+}
+
+const factsOfFiler = ({ status, persons }: Family, rest: Rest): CreditFacts => ({
+  ...FILER,
+  filingStatus: status,
+  filerNumbers: status === "MFJ" ? [SSN, SSN] : [SSN],
+  dependents: persons,
+  agi: rest.agi,
+  taxBeforeCredits: rest.taxLeft + 400,
+  otherCredits: { ...FILER.otherCredits, education: 400 },
+  earned: { ...zeros(EARNED), employeePay: rest.earned },
+  payrollTaxes: { ...zeros(PAYROLL), withheldFromWages: rest.withheld, specialRefund: rest.refund },
+});
+
+/*
+ * Where 24-H5-OTHER-DEPENDENTS changes an amount: the module's amount, and the amount by the reading that
+ * the form follows. Empty when the two readings agree.
+ */
+function byTheFormsReading(facts: CreditFacts): Record<string, [number, number]> {
+  const rules = M.__default;
+  const law = factsOf(facts);
+  const need = required(facts);
+  const amount = rules
+    .Clause__24__d__1__A__CreditWithoutTaxLimit(law, M.RefundableAmount.create_OtherDependentsToo())
+    .toNumber();
+  const added = rules.Clause__24__d__1__B__AddedToTheLimit(law).toNumber();
+  const line17 = Math.min(amount, need.line12 - need.line14);
+  const line27 = Math.min(line17, added);
+  const pairs: Array<[string, number, number]> = [
+    ["8812 line 17", need.line17, line17],
+    ["8812 line 27", need.line27, line27],
+    ["1040 line 28", need.line27, line27],
+    ["Worksheet B line 14", need.worksheetB, Math.max(0, need.line12 - Math.min(amount, added))],
+  ];
+  return Object.fromEntries(
+    pairs
+      .filter(([, module, form]) => module !== form)
+      .map(([clause, module, form]) => [clause, [module, form]]),
+  );
+}
+
+function families({ plain, young }: Makers): Family[] {
+  const older = () => child("03/03/2008");
+  const counts = [0, 1, 2, 3].flatMap((children) => [0, 1, 3].map((others) => [children, others]));
+  return (Object.keys(STATUS_FACTS) as Status[]).flatMap((status) =>
+    counts
+      .filter(([children, others]) => children + others > 0)
+      .map(([children, others]) => {
+        const name = `${status}, ${children} children, ${others} others`;
+        const list = [
+          ...Array.from({ length: children }, young),
+          ...Array.from({ length: others }, older),
+        ];
+        const more = {
+          ...NO_EIC,
+          ...(status === "MFJ" ? SPOUSE : {}),
+          ...(status === "MFS"
+            ? { "filing_status.lived_apart_from_spouse_last_6_months": true }
+            : {}),
+        };
+        const scenario = plain(name, 0, list, more, STATUS_FACTS[status]);
+        const byKey = new Map(scenario.facts.map((row) => [row.key, row.value]));
+        return {
+          name,
+          status,
+          persons: readDependents(scenario, byKey, DEFAULT),
+          info: resolveFilingInfo({
+            facts: scenario.facts,
+            decisions: scenario.decisions,
+          } as Parameters<typeof resolveFilingInfo>[0]) as Info,
+        };
+      }),
+  );
+}
+
+async function manyFilers(makers: Makers, tracker: SweepTracker) {
+  const base = await evaluate(makers.takima);
   let count = 0;
-  let ordering = 0;
+  let partIIB = 0;
+  const ordering: Array<{ facts: CreditFacts; lines: Lines }> = [];
   const failures: string[] = [];
-  for (const [status, name] of Object.entries(ENGINE_STATUS) as Array<
-    [Status, (typeof ENGINE_STATUS)[Status]]
-  >) {
-    for (const children of [0, 1, 2, 3, 5]) {
-      for (const others of [0, 1, 3]) {
-        for (const agi of INCOMES) {
-          for (const [index, taxLeft] of TAX_LEFT.entries()) {
-            const [earned, taxes, credit] = EARNINGS[(index + children + others) % EARNINGS.length];
-            const need = required({
-              ...FILER,
-              filingStatus: status,
-              filerNumbers: status === "MFJ" ? [SSN, SSN] : [SSN],
-              dependents: [
-                ...Array<Person>(children).fill(CHILD),
-                ...Array<Person>(others).fill(RELATIVE),
-              ],
-              agi,
-              taxBeforeCredits: taxLeft,
-              earned: { ...zeros(EARNED), employeePay: earned },
-              payrollTaxes: { ...zeros(PAYROLL), withheldFromWages: taxes },
-              earnedIncomeCredit: credit,
-            });
-            const engine = {
-              line12: ctcAfterPhaseout(name, agi, children, others),
-              line14: ctcNonrefundable(name, agi, children, others, taxLeft),
-              line27: actcForm(name, agi, children, others, taxLeft, earned, taxes, credit),
-            };
-            count += 1;
-            /* 24-H5-OTHER-DEPENDENTS: only with a reduction and another dependent, and never less. */
-            const byOrdering =
-              need.reduction > 0 && others > 0 && need.line27 < engine.line27 && children > 0;
-            if (byOrdering) ordering += 1;
-            const wrong = (["line12", "line14", "line27"] as const).filter(
-              (line) => need[line] !== engine[line] && !(line === "line27" && byOrdering),
-            );
-            if (wrong.length > 0) {
-              failures.push(
-                `${status}, ${children} children, ${others} others, income ${agi}, tax ${taxLeft}: ${wrong.map((line) => describe(line, need[line], engine[line])).join("; ")}`,
-              );
-            }
-          }
+  for (const [at, family] of families(makers).entries()) {
+    for (const agi of INCOMES) {
+      for (const [index, taxLeft] of TAX_LEFT.entries()) {
+        const [earned, withheld, refund] = EARNINGS[(index + at) % EARNINGS.length];
+        const rest = { agi, taxLeft, earned, withheld, refund };
+        const facts = factsOfFiler(family, rest);
+        const lines = schedule8812(base, family, rest);
+        const differs = byTheFormsReading(facts);
+        const wrong = unstated(check(facts, lines), differs);
+        count += 1;
+        if (lines.schedule8812?.partIIA?.partIIB) partIIB += 1;
+        if ("8812 line 27" in differs) ordering.push({ facts, lines });
+        if (wrong.length > 0) {
+          failures.push(
+            `${family.name}, income ${agi}, tax ${taxLeft}, pay ${earned}: ${wrong.join("; ")}`,
+          );
         }
       }
     }
   }
-  if (failures.length === 0 && ordering > 0) tracker.recordPass();
+  if (failures.length === 0) tracker.recordPass();
   for (const failure of failures.slice(0, 20)) tracker.recordFail(`made-up filer, ${failure}`);
   if (failures.length > 20) tracker.recordFail(`and ${failures.length - 20} more made-up filers`);
-  if (ordering === 0) tracker.recordFail("no made-up filer shows 24-H5-OTHER-DEPENDENTS");
+  if (partIIB === 0) tracker.recordFail("no made-up filer completes Part II-B");
+  if (ordering.length === 0) throw new Error("No made-up filer shows 24-H5-OTHER-DEPENDENTS");
   console.log(
-    `Made-up filers through the engine's functions for lines 12, 14 and 27: ${count}. On ${ordering} of them line 27 is less by 24-H5-OTHER-DEPENDENTS.`,
+    `Made-up filers through the engine's Schedule 8812 and Worksheet B, every line to the dollar: ${count}, ${partIIB} with Part II-B. On ${ordering.length} of them line 27 is the form's amount, and the module's is less by 24-H5-OTHER-DEPENDENTS.`,
   );
+  /* An error of $1 on a row where the two readings differ. */
+  const { facts, lines } = ordering[0];
+  const form = lines.schedule8812!;
+  const partIIA = { ...form.partIIA!, line27: form.partIIA!.line27 + 1 };
+  const found = unstated(
+    check(facts, { ...lines, schedule8812: { ...form, partIIA } }),
+    byTheFormsReading(facts),
+  );
+  tracker.recordNeg(found.length > 0, "line 27 + $1 on a row with the form's reading");
 }
 
 /* Lines 21 and 22 with every kind of payroll tax, through the engine's functions. */
 function manyPayrolls(tracker: SweepTracker) {
   let count = 0;
+  const before = tracker.failed;
   const wage = [0, 1234.5, 9876.54];
   const small = [0, 77, 301];
   for (const [first, boxes] of wage.entries()) {
@@ -1454,9 +1554,9 @@ function manyPayrolls(tracker: SweepTracker) {
       }
     }
   }
-  tracker.recordPass();
+  if (tracker.failed === before) tracker.recordPass();
   console.log(
-    `Made-up payroll taxes through the engine's functions for lines 21 and 22: ${count}.`,
+    `Made-up payroll taxes through the two functions that fill lines 21 and 22: ${count}.`,
   );
 }
 
@@ -1489,7 +1589,7 @@ const EXAMPLES: Example[] = [
   {
     source:
       "2025 Schedule 8812 instructions, example 1: a child who turned 17 on December 30, 2025",
-    facts: { dependents: [{ ...CHILD, yearOfBirth: 2008 }] },
+    facts: { dependents: [{ ...CHILD, born: [2008, 12, 30] }] },
     gives: { children: 0, others: 1, line14: 500 },
   },
   {
@@ -1509,7 +1609,7 @@ const EXAMPLES: Example[] = [
   },
   {
     source: "Rev. Rul. 2003-72: born on January 1, 2009, so 17 on January 1, 2026",
-    facts: { dependents: [{ ...CHILD, yearOfBirth: 2009 }] },
+    facts: { dependents: [{ ...CHILD, born: [2009, 1, 1] }] },
     gives: { children: 1, line14: 2200 },
   },
 ];
@@ -1524,6 +1624,16 @@ const RULES: Example[] = [
       earned: { ...zeros(EARNED), employeePay: 100000 },
     },
     gives: { line12: 1700, line14: 0, line27: 1200 },
+  },
+  {
+    source: "24-C1-DIED-BEFORE-17: born on December 12, 2008, died on March 1, 2025",
+    facts: { dependents: [{ ...CHILD, born: [2008, 12, 12], died: [2025, 3, 1] }] },
+    gives: { children: 1, others: 0, line14: 2200 },
+  },
+  {
+    source: "24-C1-DIED-BEFORE-17: the same child, who died on the 17th birthday",
+    facts: { dependents: [{ ...CHILD, born: [2008, 12, 12], died: [2025, 12, 12] }] },
+    gives: { children: 0, others: 1, line14: 500 },
   },
   {
     source: "24-H5-SUCH-SUBSECTION: one child, one parent, tax $1,000",
@@ -1931,7 +2041,7 @@ async function main() {
     console.log(`  - ${one.name}: $${one.lines.form1040Line19}, $${one.lines.form1040Line28}`);
   }
 
-  manyFilers(tracker);
+  await manyFilers(makers, tracker);
   manyPayrolls(tracker);
   reportLimits(checked, madeUp, tracker);
   runExamples(EXAMPLES, tracker);
@@ -1953,7 +2063,7 @@ async function main() {
     "  - the adoption credit with a child under 17: the engine reports a gap, because its Form 8839 does not read Worksheet B.",
   );
   console.log(
-    "  - a special refund on Part II-B, (d)(2)(B): it needs wages over $176,100 and almost no tax. A rule case checks it.",
+    "  - a special refund on Part II-B, (d)(2)(B): it needs wages over $176,100 and almost no tax. The made-up filers check it on Schedule 8812 alone.",
   );
   console.log("KNOWN DIFFERENCES between the engine and the law. No scenario reaches them:");
   await reportDifferences(knownDifferences(makers), tracker);

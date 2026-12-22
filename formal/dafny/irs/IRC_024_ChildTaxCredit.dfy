@@ -55,6 +55,16 @@ module IRC_024_ChildTaxCredit {
   // Places where two official texts differ. The code selects each rule from `.chosen`.
   // ---------------------------------------------------------------------------
 
+  datatype AgeReading = AgeTheChildReached | AgeByTheEndOfTheYear
+  const ACTIVE_AGE_RULE: RuleChoice<AgeReading> := RuleChoice(
+    id := "24-C1-DIED-BEFORE-17",
+    chosen := AgeTheChildReached,
+    rejected := AgeByTheEndOfTheYear,
+    chosenSource := IrsSourceIds.USC_s24__c,
+    rejectedSource := IrsSourceIds.CORPUS_irs_1040s8_inst_2025__credits_for_qualifying_children__b01,
+    reason := "Subsection (c)(1) asks for a child who has not attained age 17. A child who died before the 17th birthday never attained it. The instructions ask for a child under age 17 at the end of 2025, and do not speak of a child who died; by the year of birth alone such a child counts as 17. The nearest rule is 26 CFR 1.151-1(c)(2), on the age of 65: a spouse who dies before attaining that age does not have it, even though the spouse would have attained it before the close of the year. No authority on section 24 itself was found. Open for a tax professional."
+  )
+
   datatype HousingDeduction = AddNoDeduction | AddHousingDeduction
   const ACTIVE_HOUSING_RULE: RuleChoice<HousingDeduction> := RuleChoice(
     id := "24-B1-HOUSING-DEDUCTION",
@@ -62,7 +72,7 @@ module IRC_024_ChildTaxCredit {
     rejected := AddHousingDeduction,
     chosenSource := IrsSourceIds.USC_s24__b,
     rejectedSource := IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b01,
-    reason := "Subsection (b)(1) adds back any amount excluded from gross income under section 911. The foreign housing deduction is not excluded: section 911(c)(4)(A) makes it a deduction in computing adjusted gross income. Line 2b adds it back (Form 2555 line 50). 25A-D2-HOUSING-DEDUCTION is the same question on the same words. Open for a tax professional."
+    reason := "Subsection (b)(1) adds back any amount excluded from gross income under section 911. The foreign housing deduction is not excluded: section 911(c)(4)(A) makes it a deduction in computing adjusted gross income. Line 2b adds it back (Form 2555 line 50). 25A-D2-HOUSING-DEDUCTION and 36B-D2-HOUSING-DEDUCTION are the same question on the same words. Open for a tax professional."
   )
 
   datatype AddedBack = AmountExcluded | AmountExcludedLessDeniedDeductions
@@ -72,7 +82,7 @@ module IRC_024_ChildTaxCredit {
     rejected := AmountExcludedLessDeniedDeductions,
     chosenSource := IrsSourceIds.USC_s24__b,
     rejectedSource := IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b01,
-    reason := "Subsection (b)(1) adds any amount excluded from gross income under section 911, 931 or 933. Lines 2a to 2c add it after the deductions that those sections deny because they belong to the excluded income: line 45 of Form 2555 is line 43 less line 44, and Form 4563 line 15 holds the net income of a business. Congress writes that subtraction when it means it: section 1411(d) adds the amount excluded over the deductions disallowed under section 911(d)(6). Open for a tax professional."
+    reason := "Subsection (b)(1) adds any amount excluded from gross income under section 911, 931 or 933. Line 2b adds Form 2555 line 45, which is that amount (line 43) less the deductions that section 911(d)(6) denies because they belong to it (line 44). Congress writes that subtraction when it means it, and limits it: section 911(f)(1) reduces the amount excluded by those deductions for purposes of this paragraph, and section 1411(d) does the same for its own tax. 25A-D2-DENIED-DEDUCTIONS and 36B-D2-DENIED-DEDUCTIONS are the same question on the same words. Open for a tax professional."
   )
 
   datatype DependentNumber = NoNumberNeeded | NumberByTheDueDate
@@ -82,7 +92,7 @@ module IRC_024_ChildTaxCredit {
     rejected := NumberByTheDueDate,
     chosenSource := IrsSourceIds.USC_s24__h_4,
     rejectedSource := IrsSourceIds.CORPUS_irs_1040s8_inst_2025__credits_for_qualifying_children__b02,
-    reason := "Subsection (h)(4)(A) gives $500 for each dependent as defined in section 152, and neither section asks for the dependent's number. Subsection (e)(1) asks for it only for a qualifying child, who is under 17 by (c)(1). The instructions ask for a number, issued by the due date, for every dependent. The Joint Committee says that Congress meant that and that a technical correction may be necessary. Congress did not make it, and wrote (h) again in 2025 without it. Open for a tax professional."
+    reason := "Subsection (h)(4)(A) gives $500 for each dependent as defined in section 152, and neither section asks for the dependent's number. Subsection (e)(1) asks for it only for a qualifying child, who is under 17 by (c)(1). The instructions ask for a number, issued by the due date, for every dependent. The House bill of 2017 asked for it, and the conference agreement did not take that over. The Joint Committee wrote later that Congress meant it and that a technical correction may be necessary. None was made, also not when Congress amended (h) in 2025. Open for a tax professional."
   )
 
   datatype BornAndDied = NumberStillNeeded | CertificateInstead
@@ -102,7 +112,7 @@ module IRC_024_ChildTaxCredit {
     rejected := OtherDependentsToo,
     chosenSource := IrsSourceIds.USC_s24__h_5,
     rejectedSource := IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b03,
-    reason := "Subsection (h)(5) figures the amount of (d)(1)(A) without regard to paragraph (4), the $500 for other dependents. So the whole reduction for income falls on the credit for the children before the refundable part is figured. Line 16a starts from line 12, which has the $500 in it, so on the form the $500 takes the reduction first. They differ only with other dependents, income over the threshold and almost no tax. Open for a tax professional."
+    reason := "Subsection (h)(5) figures the amount of (d)(1)(A) without regard to paragraph (4), the $500 for other dependents. So the whole reduction for income falls on the credit for the children before the refundable part is figured. Line 16a starts from line 12, which has the $500 in it, so on the form the $500 takes the reduction first. For 2021 the statute used the same words in subsection (i)(1)(B), and lines 14a and 14b of the 2021 schedule gave them this reading: the $500 credits stay whole, and the reduction comes off the rest. They differ only with other dependents, income over the threshold and almost no tax. Open for a tax professional."
   )
 
   datatype SuchSubsection = ParagraphOneA | AllOfSubsectionD
@@ -122,7 +132,7 @@ module IRC_024_ChildTaxCredit {
     rejected := ChildrenWithTheCredit,
     chosenSource := IrsSourceIds.USC_s24__d_1_B,
     rejectedSource := IrsSourceIds.CORPUS_irs_1040s8_face_2025__face_part_i__b03,
-    reason := "Subsection (d)(1)(B)(ii) asks for 3 or more qualifying children, a term that (c) defines by age and citizenship. A child without a social security number is still one: (h)(7) allows no credit with respect to such a qualifying child. The form asks whether line 16b is $5,100 or more, so it counts only children with the number. Open for a tax professional."
+    reason := "Subsection (d)(1)(B)(ii) asks for 3 or more qualifying children, a term that (c) defines by age and citizenship. A child without a social security number is still one: (h)(7) allows no credit with respect to such a qualifying child. The form asks whether line 16b is $5,100 or more, so it counts only children with the number. For the form: (h)(4)(C) treats such a child as a dependent to whom (h)(4)(A) applies, and (A) is about dependents other than a qualifying child. It does so for the $500 only. Open for a tax professional."
   )
 
   datatype ForeignIncomeBar = ElectsToExclude | FilesForm2555
@@ -132,17 +142,17 @@ module IRC_024_ChildTaxCredit {
     rejected := FilesForm2555,
     chosenSource := IrsSourceIds.USC_s24__d_3,
     rejectedSource := IrsSourceIds.CORPUS_irs_1040s8_inst_2025__part_ii_a_additional_child_tax_credit__b01,
-    reason := "Subsection (d)(3) takes the refundable part from a taxpayer who elects to exclude any amount from gross income under section 911. The form and its instructions take it from everyone who files Form 2555. A self-employed person who claims only the foreign housing deduction files that form and excludes nothing."
+    reason := "Subsection (d)(3) takes the refundable part from a taxpayer who elects to exclude any amount from gross income under section 911. The form and its instructions take it from everyone who files Form 2555. A self-employed person who claims only the foreign housing deduction files that form and excludes nothing. Section 32(c)(1)(C) shows the wider words, a person who claims the benefits of section 911, and section 24 does not use them."
   )
 
-  datatype SamoaCredit = CreditUnlessPlanApproved | NoCreditOnForm1040
+  datatype SamoaCredit = CreditUnlessPlanApproved | NoRefundAndNo500
   const ACTIVE_SAMOA_RULE: RuleChoice<SamoaCredit> := RuleChoice(
     id := "24-K3-AMERICAN-SAMOA",
     chosen := CreditUnlessPlanApproved,
-    rejected := NoCreditOnForm1040,
+    rejected := NoRefundAndNo500,
     chosenSource := IrsSourceIds.USC_s24__k_3_C,
     rejectedSource := "IRS web page, Bona fide residents of American Samoa: Tax credits",
-    reason := "Subsection (k)(3)(C) takes the credit from a person who is eligible for a payment under American Samoa's own approved plan. With no approved plan for the year, a bona fide resident has the credit under rules similar to those for Puerto Rico. The IRS page says that a resident generally cannot claim it on Form 1040, and does not name a year or a plan. Schedule 8812 and its instructions do not speak of it. Whether a plan was approved for 2025 was not found, so it is a fact here."
+    reason := "Subsection (k)(3)(C) takes the credit from a person who is eligible for a payment under American Samoa's own approved plan. With no approved plan for the year, a bona fide resident has the credit under rules similar to those for Puerto Rico. The IRS page says that a resident generally cannot claim the additional child tax credit or the credit for other dependents on Form 1040. It has no section on the $2,200 credit, and names no year and no plan. Schedule 8812 and its instructions do not speak of it. Whether a plan was approved for 2025 was not found, so it is a fact here."
   )
 
   function RecordOf<T>(rule: RuleChoice<T>, kind: string, chosen: string, rejected: string, whenScope: string): RuleConflictRecord {
@@ -152,6 +162,8 @@ module IRC_024_ChildTaxCredit {
 
   function ConflictRecords(): seq<RuleConflictRecord> {
     [
+      RecordOf(ACTIVE_AGE_RULE, "partial_conflict", "AgeTheChildReached", "AgeByTheEndOfTheYear",
+        "A child born in 2008 who died in 2025 before the 17th birthday"),
       RecordOf(ACTIVE_HOUSING_RULE, "partial_conflict", "AddNoDeduction", "AddHousingDeduction",
         "A filer with a foreign housing deduction and income near the threshold"),
       RecordOf(ACTIVE_ADD_BACK_RULE, "partial_conflict", "AmountExcluded", "AmountExcludedLessDeniedDeductions",
@@ -168,7 +180,7 @@ module IRC_024_ChildTaxCredit {
         "Three children under 17, one of them without a social security number valid for work"),
       RecordOf(ACTIVE_FOREIGN_BAR_RULE, "partial_conflict", "ElectsToExclude", "FilesForm2555",
         "A self-employed filer who claims the foreign housing deduction and no exclusion"),
-      RecordOf(ACTIVE_SAMOA_RULE, "partial_conflict", "CreditUnlessPlanApproved", "NoCreditOnForm1040",
+      RecordOf(ACTIVE_SAMOA_RULE, "partial_conflict", "CreditUnlessPlanApproved", "NoRefundAndNo500",
         "A bona fide resident of American Samoa in a year with no approved plan")
     ]
   }
@@ -190,10 +202,13 @@ module IRC_024_ChildTaxCredit {
   // Form 8332 already applied. A person who is neither is not on the list.
   datatype DependentIs = QualifyingChildUnder152c | QualifyingRelativeUnder152d
 
+  datatype Date = Date(year: int, month: int, day: int)
+  datatype Life = Living | DiedOn(date: Date)
+
   datatype Dependent = Dependent(
     status: DependentIs,
-    yearOfBirth: int,
-    diedInTheYear: bool,
+    born: Date,
+    life: Life,
     citizenNationalOrResident: bool,  // of the United States
     adoptedByCitizen: bool,           // an adopted child of a U.S. citizen or national, in the household all year, § 152(b)(3)(B)
     number: IdNumber
@@ -208,7 +223,7 @@ module IRC_024_ChildTaxCredit {
   // The income that §§ 911, 931 and 933 exclude (IRC_911_ForeignEarnedIncome has the first), and the
   // deductions that they deny because they belong to it.
   datatype ExcludedIncome = ExcludedIncome(
-    under911: Dollars,           // Form 2555 line 43
+    under911: Dollars,           // Form 2555 line 43, before the denied deductions, as the next two
     housingDeduction: Dollars,   // Form 2555 line 50, § 911(c)(4)
     under931: Dollars,
     under933: Dollars,
@@ -284,8 +299,12 @@ module IRC_024_ChildTaxCredit {
     && (f.electsToExcludeForeignIncome || f.excluded.under911 > 0 || f.excluded.housingDeduction > 0 ==> f.filesForm2555)
     && (f.excluded.under911 > 0 ==> f.electsToExcludeForeignIncome)
     && f.taxBeforeCredits >= 0
+    && (forall i :: 0 <= i < |f.dependents| && f.dependents[i].life.DiedOn? ==> !Before(f.dependents[i].life.date, f.dependents[i].born))
     && f.earned.employeePay >= 0 && f.earned.combatPayExcluded >= 0 && f.earned.selfEmploymentTaxDeduction >= 0
     && f.payrollTaxes.withheldFromWages >= 0 && f.payrollTaxes.railroadTierOne >= 0
+    && f.payrollTaxes.additionalMedicareOnWages >= 0 && f.payrollTaxes.additionalMedicareOnRailroadPay >= 0
+    && f.payrollTaxes.additionalMedicareWithheld >= 0 && f.payrollTaxes.additionalMedicareOnSelfEmployment >= 0
+    && f.payrollTaxes.additionalMedicareOfRepresentative >= 0
     && f.payrollTaxes.uncollectedOnTipsAndWages >= 0 && f.payrollTaxes.halfOfSelfEmploymentTax >= 0
     && f.payrollTaxes.representativeTierOne >= 0 && f.payrollTaxes.specialRefund >= 0
     && f.earnedIncomeCredit >= 0
@@ -359,8 +378,12 @@ module IRC_024_ChildTaxCredit {
   // § 24(k)(1)(B) and (k)(3)(C)(i): no credit here for a person who has it from a possession.
   predicate Clause_24_k_NoCreditFromPossession(f: Facts) {
     && !f.creditInMirrorCodePossession
-    && (f.residence.AmericanSamoa? ==>
-          !f.residence.eligibleUnderApprovedPlan && ACTIVE_SAMOA_RULE.chosen == CreditUnlessPlanApproved)
+    && (f.residence.AmericanSamoa? ==> !f.residence.eligibleUnderApprovedPlan)
+  }
+
+  // The IRS page on American Samoa, which 24-K3-AMERICAN-SAMOA does not follow.
+  predicate BarredByTheSamoaPage(f: Facts) {
+    f.residence.AmericanSamoa? && ACTIVE_SAMOA_RULE.chosen == NoRefundAndNo500
   }
 
   // § 24(e)(2), (f), (g)(1) and (k): the conditions on the filer, for every credit of the section.
@@ -379,17 +402,30 @@ module IRC_024_ChildTaxCredit {
     d.citizenNationalOrResident || d.adoptedByCitizen
   }
 
-  // § 24(c): a qualifying child under § 152(c) "who has not attained age 17". A child attains an age on
-  // the birthday, also on January 1 (Rev. Rul. 2003-72), so the age at the end of the year decides.
+  predicate Before(a: Date, b: Date) {
+    a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day < b.day)))
+  }
+
+  // § 24(c)(1): "has not attained age 17". A child attains an age on the birthday, also on January 1
+  // (Rev. Rul. 2003-72). A child who died before that birthday did not attain it.
+  predicate Clause_24_c_1_Attained17(d: Dependent, taxYear: int) {
+    var birthday := Date(d.born.year + AGE_c1.value, d.born.month, d.born.day);
+    && birthday.year <= taxYear
+    && match ACTIVE_AGE_RULE.chosen
+       case AgeTheChildReached => d.life.Living? || !Before(d.life.date, birthday)
+       case AgeByTheEndOfTheYear => true
+  }
+
+  // § 24(c): a qualifying child under § 152(c) "who has not attained age 17".
   predicate Clause_24_c_QualifyingChild(d: Dependent, taxYear: int) {
-    d.status.QualifyingChildUnder152c? && taxYear - d.yearOfBirth < AGE_c1.value && Clause_24_c_2_CitizenOrResident(d)
+    d.status.QualifyingChildUnder152c? && !Clause_24_c_1_Attained17(d, taxYear) && Clause_24_c_2_CitizenOrResident(d)
   }
 
   // § 24(h)(7)(A)(ii): "the social security number of such qualifying child".
   predicate Clause_24_h_7_A_ii_ChildNumber(d: Dependent, taxYear: int) {
     || Clause_24_h_7_B_SocialSecurityNumber(d.number)
     || (ACTIVE_BORN_AND_DIED_RULE.chosen == CertificateInstead
-        && d.number.NoNumber? && d.yearOfBirth == taxYear && d.diedInTheYear)
+        && d.number.NoNumber? && d.born.year == taxYear && d.life.DiedOn? && d.life.date.year == taxYear)
   }
 
   datatype CreditFor = ChildCredit | OtherDependentCredit | NoCredit
@@ -401,8 +437,9 @@ module IRC_024_ChildTaxCredit {
     if !Clause_24_FilerCanHaveTheCredit(f) || !Clause_24_c_2_CitizenOrResident(d) then NoCredit
     else if Clause_24_c_QualifyingChild(d, f.taxYear) then
       if Clause_24_h_7_A_i_FilerSocialSecurityNumber(f) && Clause_24_h_7_A_ii_ChildNumber(d, f.taxYear) then ChildCredit
-      else if NumberInTime(d.number) then OtherDependentCredit
+      else if NumberInTime(d.number) && !BarredByTheSamoaPage(f) then OtherDependentCredit
       else NoCredit
+    else if BarredByTheSamoaPage(f) then NoCredit
     else match ACTIVE_DEPENDENT_NUMBER_RULE.chosen
       case NoNumberNeeded => OtherDependentCredit
       case NumberByTheDueDate => if NumberInTime(d.number) then OtherDependentCredit else NoCredit
@@ -482,9 +519,10 @@ module IRC_024_ChildTaxCredit {
     ChildrenWithCredit(f) * REFUNDABLE_MAX_2025.value
   }
 
-  // § 24(d)(1)(A) with (h)(5): the credit with no limit based on tax, up to the maximum.
-  function Clause_24_d_1_A_CreditWithoutTaxLimit(f: Facts): Dollars {
-    match ACTIVE_REFUNDABLE_RULE.chosen
+  // § 24(d)(1)(A) with (h)(5): the credit with no limit based on tax, up to the maximum. The reading is an
+  // argument, so that the sweep can figure the form's amount too.
+  function Clause_24_d_1_A_CreditWithoutTaxLimit(f: Facts, reading: RefundableAmount): Dollars {
+    match reading
     case ChildrenOnly => Min(ChildCreditAfterReduction(f), Clause_24_h_5_Maximum(f))
     case OtherDependentsToo => Min(Clause_24_b_1_CreditAfterReduction(f), Clause_24_h_5_Maximum(f))
   }
@@ -520,7 +558,7 @@ module IRC_024_ChildTaxCredit {
   }
 
   // § 24(d)(2)(A)(i) and (ii): the taxes that no employer withheld, and half of the self-employment tax
-  // (line 22). (C), taxes paid for work for a foreign affiliate under § 3121(l), has no line and no fact.
+  // (line 22). (C) is left out: see OutOfScopeSubdivisions.
   function Clause_24_d_2_A_Line22(p: PayrollTaxes): Dollars {
     p.halfOfSelfEmploymentTax + p.uncollectedOnTipsAndWages
   }
@@ -569,7 +607,7 @@ module IRC_024_ChildTaxCredit {
   // (the text after § 24(d)(1)(B)). Forms 5695 Part I, 8396, 8839 and 8859 leave this much tax for it.
   function Clause_24_d_1_WorksheetB(f: Facts): Dollars {
     Pos(Clause_24_b_1_CreditAfterReduction(f)
-        - Min(Clause_24_d_1_A_CreditWithoutTaxLimit(f), Clause_24_d_1_B_AddedToTheLimit(f)))
+        - Min(Clause_24_d_1_A_CreditWithoutTaxLimit(f, ACTIVE_REFUNDABLE_RULE.chosen), Clause_24_d_1_B_AddedToTheLimit(f)))
   }
 
   // Worksheet B is for a filer with a child on line 4 who can have the refundable part.
@@ -612,12 +650,12 @@ module IRC_024_ChildTaxCredit {
 
   // § 24(d)(1): "the lesser of" (A) and (B), before the amount of (i) or (ii) (line 17).
   function Clause_24_d_1_UpToTheMaximum(f: Facts): Dollars {
-    Min(Clause_24_d_1_A_CreditWithoutTaxLimit(f), Clause_24_d_1_B_UnusedCredit(f))
+    Min(Clause_24_d_1_A_CreditWithoutTaxLimit(f, ACTIVE_REFUNDABLE_RULE.chosen), Clause_24_d_1_B_UnusedCredit(f))
   }
 
   // § 24(d)(1): the refundable part (line 27).
   function Clause_24_d_1_RefundablePart(f: Facts): Dollars {
-    if Clause_24_d_3_NoRefundablePart(f) then 0
+    if Clause_24_d_3_NoRefundablePart(f) || BarredByTheSamoaPage(f) then 0
     else Min(Clause_24_d_1_UpToTheMaximum(f), Clause_24_d_1_B_AddedToTheLimit(f))
   }
 
@@ -717,6 +755,7 @@ module IRC_024_ChildTaxCredit {
       ClauseCitation("Clause_24_k_NoCreditFromPossession", [IrsSourceIds.USC_s24__k_1_B, IrsSourceIds.USC_s24__k_3_C]),
       ClauseCitation("Clause_24_FilerCanHaveTheCredit", [IrsSourceIds.USC_s24__f, IrsSourceIds.USC_s24__g, IrsSourceIds.CORPUS_irs_1040s8_inst_2025__improper_claims__b01]),
       ClauseCitation("Clause_24_c_2_CitizenOrResident", [IrsSourceIds.USC_s24__c, IrsSourceIds.USC_s24__h_4, IrsSourceIds.USC_s152__b_3]),
+      ClauseCitation("Clause_24_c_1_Attained17", [IrsSourceIds.USC_s24__c, IrsSourceIds.CORPUS_irs_1040s8_inst_2025__credits_for_qualifying_children__b01, IrsSourceIds.CFR_s1_151_1__c_2]),
       ClauseCitation("Clause_24_c_QualifyingChild", [IrsSourceIds.USC_s24__c]),
       ClauseCitation("Clause_24_h_7_A_ii_ChildNumber", [IrsSourceIds.USC_s24__h_7, IrsSourceIds.CORPUS_irs_1040s8_inst_2025__taxpayer_identification_number__b02]),
       ClauseCitation("Clause_24_h_4_CreditFor", [IrsSourceIds.USC_s24__e, IrsSourceIds.USC_s24__h_4, IrsSourceIds.USC_s24__h_7, IrsSourceIds.CFR_s1_24_1__a, IrsSourceIds.CORPUS_irs_1040s8_inst_2025__credits_for_qualifying_children__b02]),
@@ -771,8 +810,11 @@ module IRC_024_ChildTaxCredit {
     )
   }
 
+  // The first two are parts of a subdivision that the module covers in its other parts.
   function OutOfScopeSubdivisions(): seq<OutOfScopeBlock> {
     [
+      OutOfScopeBlock(IrsSourceIds.USC_s24__d_2, "Only (C): amounts equal to social security taxes that an American employer paid for work for a foreign affiliate, under an agreement of section 3121(l). Schedule 8812 has no line for them, and the engine asks no question."),
+      OutOfScopeBlock(IrsSourceIds.USC_s24__d_1_B, "Only the choice about Medicaid waiver payments: a filer can count payments that are excluded from income as earned income, or leave them out (Earned Income Worksheet line 4). No fact holds the choice, and the engine reports a gap when there are such payments."),
       OutOfScopeBlock(IrsSourceIds.USC_s24__j_1, "Reduces the credit by the advance payments of section 7527A. Those were paid in 2021 only, so a 2025 return has none."),
       OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_A, "Takes back advance payments over the credit. No advance payment was made in 2025."),
       OutOfScopeBlock(IrsSourceIds.USC_s24__j_2_B_i, "The safe harbor for advance payments over the credit. No advance payment was made in 2025."),
@@ -831,7 +873,7 @@ module IRC_024_ChildTaxCredit {
     SameCounts(f, without, ChildCredit, f.dependents);
     SameCounts(f, without, OtherDependentCredit, f.dependents);
     assert Clause_24_b_1_CreditAfterReduction(f) == Clause_24_b_1_CreditAfterReduction(without);
-    assert Clause_24_d_1_A_CreditWithoutTaxLimit(f) == Clause_24_d_1_A_CreditWithoutTaxLimit(without);
+    assert Clause_24_d_1_A_CreditWithoutTaxLimit(f, ACTIVE_REFUNDABLE_RULE.chosen) == Clause_24_d_1_A_CreditWithoutTaxLimit(without, ACTIVE_REFUNDABLE_RULE.chosen);
     assert Clause_24_d_1_B_AddedToTheLimit(f) == Clause_24_d_1_B_AddedToTheLimit(without);
   }
 
