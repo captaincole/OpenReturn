@@ -47,7 +47,7 @@
 | **`163H3-F2-SCRIVENER`** | `IRC_163h3_MortgageInterest` | Apply `(F)(ii)(I)` refinancing grandfathering to `(i)(IV)` | [26 U.S.C. § 163(h)(3)(F)](https://www.law.cornell.edu/uscode/text/26/163) (P.L. 119-21 § 70108(a)(1) inserted MIP `(i)(III)` for TY 2026+ and omitted `(F)(ii)(I)` conforming edit); [2025 Pub. 936](https://www.irs.gov/publications/p936); *U.S. Nat'l Bank of Oregon*, 508 U.S. 439, 462 (1993) |
 | **`170MT-G-ORDER`** | `IRC_170_MultiTierCharity` | Cash to public charities first (60%), then property (50%) | See [the section on § 170](#section-170-gifts-to-charity) |
 | **`179-LINE1-WS1-2025`** | `IRC_179_168_Depreciation` | `StatuteFlatMax` (`$2,500,000` on Form 4562 Line 1, preserving prior carryovers) | [26 U.S.C. § 179(b)(1)/(b)(3)(B)](https://www.law.cornell.edu/uscode/text/26/179); [26 C.F.R. § 1.179-3(a)–(c)](https://www.law.cornell.edu/cfr/text/26/1.179-3); [2025 Form 4562 Inst.](https://www.irs.gov/instructions/i4562) |
-| **`56B3-SAME-YEAR-DISP`** | `IRC_083_422_EquityComp` | `§ 56(b)(3)`: disposition & AMT inclusion in same tax year | [26 U.S.C. § 56(b)(3)](https://www.law.cornell.edu/uscode/text/26/56); [26 U.S.C. § 422(c)(2)](https://www.law.cornell.edu/uscode/text/26/422); [26 C.F.R. § 1.422-1(b)(3) Ex. 2](https://www.law.cornell.edu/cfr/text/26/1.422-1); [2025 Form 6251 Inst.](https://www.irs.gov/instructions/i6251) |
+| **`56B3-SAME-YEAR-DISP`** | `IRC_083_422_EquityComp` | `SaleInYearOfInclusion` (the sale and the inclusion for the minimum tax are in one taxable year) | See [the section on shares received for work](#sections-83-421-to-424-and-56b3-shares-received-for-work) |
 | **`121-C1-JOINT-PARTIAL`** | `IRC_121_HomeSaleExclusion` | `PerSpouseSum` (`$250k`-base sum per spouse) | [26 U.S.C. § 121(b)(2)(B)/(c)(1)](https://www.law.cornell.edu/uscode/text/26/121); [26 C.F.R. § 1.121-2(a)(3)(ii)](https://www.law.cornell.edu/cfr/text/26/1.121-2); [26 C.F.R. § 1.121-3(g)](https://www.law.cornell.edu/cfr/text/26/1.121-3); [IRS Pub. 523 WS 1](https://www.irs.gov/publications/p523) |
 | **`152-B2-JOINT-REFUND-QR`** | `IRC_152_DependentEligibility` | `ApplyToBothQCAndQR` (refund-only joint-return exception covers QR too) | [26 U.S.C. § 152(b)(2)/(c)(1)(E)](https://www.law.cornell.edu/uscode/text/26/152); `Rev. Rul. 54-567` (1954-2 C.B. 108); `Rev. Rul. 65-34` (1965-1 C.B. 86); [Prop. Reg. 82 FR 6370](https://www.federalregister.gov/citation/82-FR-6370); [IRS Pub. 501](https://www.irs.gov/publications/p501) |
 | **`1366-ORD-1`** | `IRC_1366_704d_PassThroughBasis` | `Form7203Default` (nondeductible expenses reduce basis before losses unless `§ 1.1367-1(g)` elected) | [26 C.F.R. § 1.1367-1(f)–(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1) (`T.D. 8852`, 64 FR 71648); [26 C.F.R. § 1.1366-2](https://www.law.cornell.edu/cfr/text/26/1.1366-2); [Form 7203 Inst.](https://www.irs.gov/instructions/i7203) |
@@ -584,6 +584,61 @@ These are in the standard order. No published source was found for the form's si
 - **`4973D1-ARCHER-EMPLOYER-BAR`:** with an employer contribution to an Archer MSA, the person can deduct nothing, so all of the person's own contribution is excess. The Form 5329 line 39 text counts only the part over the limit.
 - **`4973D2-ARCHER-COMPENSATION-CAP`:** the room for last year's Archer MSA excess is the limit of § 220(b)(1). The form also applies the cap at the compensation, § 220(b)(4).
 - **`4974D-WAIVER-ON-THE-TAX-LINE`:** the tax is 25 percent of the shortfall that is not waived. The instructions, read word for word, put that shortfall itself on the tax line.
+
+## Sections 83, 421 to 424 and 56(b)(3): shares received for work
+
+One choice departs from the statute's words, and a regulation decides it. Two are open questions. The others follow the standard order.
+
+### `422C2-SELLING-COSTS`: the commission on an early sale
+
+- **Statute,** § 422(c)(2): the wages "shall not exceed the excess (if any) of the amount realized on such sale or exchange over the adjusted basis". A commission lowers an amount realized ([26 CFR § 1.263(a)-1(e)](https://www.law.cornell.edu/cfr/text/26/1.263(a)-1)).
+- **Regulation,** [26 CFR § 1.422-1(b)(2)(i)](https://www.law.cornell.edu/cfr/text/26/1.422-1): "the amount includible (determined without reduction for brokerage fees or other costs paid in connection with the disposition)".
+- **Choice: the price before costs.** The costs are then a capital loss.
+  - [T.D. 9144](https://www.irs.gov/irb/2004-36_IRB/ar10.html) says the same of the uncapped amount: "without regard to any reduction for any brokerage fees or other costs". It does not discuss the limit itself.
+  - [myStockOptions, "Final ISO Regulations Affect Stock Plan Design, Optionholders, And Advisors (Part 1)"](https://www.mystockoptions.com/articles/final-iso-regulations-affect-stock-plan-design-optionholders-and-advisors-part-1): many companies once used "the normal use of the tax term 'amount realized'". Under the final regulations the wages are "based on the difference between the gross selling price and the exercise price".
+- **Dollars:** price $100, value at exercise $200, sold for $150 with a fee of $5. Wages $50 and a capital loss of $5; under the other reading wages $45 and no loss.
+
+### `422-UNVESTED-VALUE`: shares bought before they vest and sold early
+
+- **Regulation,** [26 CFR § 1.422-1(b)(3), Example 2](https://www.law.cornell.edu/cfr/text/26/1.422-1): § 83(a) measures the wages, with the value on the day the shares vest.
+- **Pub. 525,** "Holding period requirement not satisfied": "the amount by which the stock's FMV when you exercised the option exceeded the option price".
+- **Choice: the regulation** (standard order). [T.D. 9144](https://www.irs.gov/irb/2004-36_IRB/ar10.html), under the heading on disqualifying dispositions, keeps the rule against comments that asked for the value at exercise. It also says that an election under § 83(b) works for the minimum tax only. [KPMG, "Incentive Stock Options", May 2, 2016](https://assets.kpmg.com/content/dam/kpmg/pdf/2016/05/tnf-wnit-iso-may-2-2016.pdf), page 4, reads both the same way.
+- **Dollars:** the example has wages of $125. The publication's words give $100.
+
+### `422C2-LOSS-NOT-RECOGNIZED`: a wash sale, or a sale to a related person
+
+- **Statute,** § 422(c)(2)(B), and [26 CFR § 1.422-1(b)(2)(ii)](https://www.law.cornell.edu/cfr/text/26/1.422-1): the limit is only for a sale on which a loss would be recognized.
+- **Pub. 525:** "If you have a loss from the sale, it's a capital loss and you don't have any ordinary income."
+- **Choice: the statute.** Example 3(iii) of the regulation has a wash sale: wages of $100, where the publication's words give $50.
+
+### `56B3-SAME-YEAR-DISP`: which year counts for the minimum tax
+
+- **Statute,** [§ 56(b)(3)](https://www.law.cornell.edu/uscode/text/26/56): § 422(c)(2) applies when "the disposition and the inclusion for purposes of this part are within the same taxable year".
+- **Form 6251 instructions, line 2i:** no adjustment when "you disposed of that stock in the same year" as the exercise.
+- **Choice: the statute.** The two differ only for shares that vest in a later year than the exercise.
+- **Senate report:** [S. Rep. 100-445](https://www.finance.senate.gov/imo/media/doc/srpt100-445.pdf), pages 114 and 115 of the PDF, on the bill that became § 56(b)(3): "if a taxpayer acquires stock pursuant to the exercise of an incentive stock option and disposes of the stock in the same taxable year, the tax treatment under the regular tax and the minimum tax will be the same". The instructions use the same case. The report does not say what happens when the shares vest in a later year. It says only that for shares under a lapse restriction the amounts are included "in accordance with the rules of section 83".
+- **Dollars:** exercise in 2024 for $10,000, vested in 2025 at $50,000, sold early in 2025 for $30,000. The statute: wages of $20,000 for both taxes and no adjustment. The instructions: $40,000 on line 2i, and a capital loss of $20,000 for the minimum tax of which $3,000 counts.
+
+### `56B3-FORFEITED-IN-YEAR`: unvested shares bought back in the year of the exercise
+
+- **The case:** an early exercise with the election for the minimum tax. The corporation takes the shares back at cost in the same year.
+- **Limit applies:** § 56(b)(3) uses § 422(c)(2) when the disposition and the inclusion are in one year. § 422(c)(2) is for "a sale or exchange with respect to which a loss (if sustained) would be recognized". [26 CFR § 1.83-2(a)](https://www.law.cornell.edu/cfr/text/26/1.83-2): the forfeiture "shall be treated as a sale or exchange upon which there is realized a loss".
+- **Against it:** § 83(b)(1): "no deduction shall be allowed in respect of such forfeiture". A limit on the income is not a deduction, so the module does not read it as a bar. When the shares are taken back in a later year there is no limit, and the income of the election stays.
+- **Dollars:** $10,000 paid, worth $25,000, bought back for $10,000. Income for the minimum tax $0; under the other reading $15,000.
+
+### `422-LATE-VESTING-TERM` (OPEN): when the holding period starts
+
+The question is for a tax professional. Option shares vest after the exercise and are kept past both holding periods.
+
+- **From the exercise** (the module's choice): § 83(f) starts the period at the vesting only for property to which § 83(a) applies, and § 83(e)(1) takes a transaction under § 421 out of § 83. [Pub. 525](https://www.irs.gov/publications/p525), "Holding period requirement": "Your holding period for the property you acquire when you exercise an option begins on the day after you exercise the option."
+- **From the vesting:** [Morrison & Foerster, January 16, 2026](https://www.mofo.com/resources/insights/260116-early-exercise-of-isos-why-it-doesn-t-work): "we generally advise clients that the capital gains period for ISO shares acquired upon early exercise would not begin until the applicable vesting date". [T.D. 9144](https://www.irs.gov/irb/2004-36_IRB/ar10.html) says so for an early sale only.
+- **Dollars:** exercise in 2023, vested in April 2025, sold in August 2025 with a gain of $100,000. The gain is long-term, or short-term under the other reading.
+
+### `56B3-HOLDING-PERIOD-MET` (OPEN)
+
+The question is for a tax professional. Shares are bought before they vest, vest more than a year later, and are sold in the year they vest, after both holding periods. § 56(b)(3) says that § 422(c)(2) "shall apply in any case where the disposition and the inclusion ... are within the same taxable year". § 422(c)(2) is by its own words only for a sale inside the holding periods. The module applies it with its own conditions, so there is no limit here. Exercise at $10,000, vested at $50,000, sold at $30,000: line 2i is $40,000 and line 2k is -$23,000. With the limit, line 2i would be $20,000 and line 2k -$20,000. The difference is $17,000 of income for the minimum tax.
+
+Searched, with no answer: the regulations under §§ 56, 83 and 422 in our library, T.D. 9144, Pub. 525, the KPMG paper above, and the web.
 
 ## Section 469: passive activity losses
 
