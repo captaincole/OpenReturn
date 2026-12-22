@@ -116,15 +116,15 @@ module IRC_170_MultiTierCharity {
   )
 
   // § 170(b)(1)(B)(ii): how much carried-over capital gain property takes room from other donees.
-  datatype CarriedCapitalGainReading = AmountTreatedAsPaid | WholeCarryover
+  datatype CarriedCapitalGainReading = WholeCarryover | AmountTreatedAsPaid
 
   const ACTIVE_CARRIED_GAIN_RULE: RuleChoice<CarriedCapitalGainReading> := RuleChoice(
     "170-B1B-CARRIED-CAPITAL-GAIN",
-    AmountTreatedAsPaid,
     WholeCarryover,
+    AmountTreatedAsPaid,
+    IrsSourceIds.CFR_s1_170a_8__f_ex12_p3,
     IrsSourceIds.USC_s170__d_1_A,
-    IrsSourceIds.CORPUS_irs_pub_526_2025__worksheet_2_applying_the_deduction_limits__b12,
-    "The limit for other donees subtracts the contributions allowable under (A) without regard to (C). A carryover is a contribution of this year only to the extent that (d)(1)(A) treats it as paid this year, which for capital gain property is what fits in the 30 percent limit (26 CFR 1.170A-10(c)(2)). Pub. 526 Example 2 subtracts the sum of current and carryover contributions. The example gives one result under both readings; they differ when the carryover is more than the 30 percent limit."
+    "The limit for other donees subtracts the contributions allowable under (A) without regard to (C). The regulation decides the case: it subtracts them without applying the 30-percent limitation (1.170A-8(c)(2)(ii)), and in Example 12 the whole carryover of $20,000 fills the 50 percent of a $40,000 base, although only $12,000 of it is deducted. Pub. 526, Carryovers, Example 2 also subtracts the sum of current and carryover contributions. By the words of (d)(1)(A) alone, a carryover is a contribution of this year only to the extent that it is treated as paid this year."
   )
 
   // § 170(b)(1)(B) as the regulations state it: the law before the Tax Reform Act of 1984.
@@ -148,7 +148,7 @@ module IRC_170_MultiTierCharity {
     OnlyGiftsToPublicCharities,
     IrsSourceIds.USC_s170__b_1_C_iii,
     IrsSourceIds.CORPUS_irs_pub_526_2025__how_to_figure_your_deduction_when__b04,
-    "The election applies subsection (e)(1) to all contributions of capital gain property made during the year. Pub. 526 says that the choice applies to all capital gain property contributed to 50 percent limit organizations. They differ when the taxpayer also gives appreciated property to another donee."
+    "The election applies subsection (e)(1) to all contributions of capital gain property made during the year. Pub. 526 says that the choice applies to all capital gain property contributed to 50 percent limit organizations. They differ when the taxpayer also gives appreciated property to another donee. Pub. L. 98-369 section 301(c)(2)(B) limited the heading and clause (i) of (C) to contributions described in subparagraph (A) in 1984, and left clause (iii) unchanged. No court or ruling was found that applies clause (iii) to another donee after 1984. OPEN: for a tax professional to confirm."
   )
 
   // § 170(f)(11)(B): the $500 test for Form 8283.
@@ -191,7 +191,7 @@ module IRC_170_MultiTierCharity {
       ),
       RuleConflictRecord(
         ACTIVE_CARRIED_GAIN_RULE.id, "IRC_170_MultiTierCharity", "partial_conflict",
-        "Count the carryover treated as paid this year", "Count the whole carryover",
+        "Count the whole carryover", "Count the carryover treated as paid this year",
         ACTIVE_CARRIED_GAIN_RULE.chosenSource, ACTIVE_CARRIED_GAIN_RULE.rejectedSource,
         "A gift to another donee, and a capital gain carryover above 30 percent of the base",
         ACTIVE_CARRIED_GAIN_RULE.reason
@@ -225,7 +225,8 @@ module IRC_170_MultiTierCharity {
   // ---------------------------------------------------------------------------
 
   datatype PropertyKind =
-    | PubliclyTradedSecurity     // § 6050L(a)(2)(B)
+    | ListedStock                // § 6050L(a)(2)(B), and § 170(e)(5)(B): "any stock of a corporation"
+    | OtherListedSecurity        // § 6050L(a)(2)(B): a listed bond, for example
     | QualifiedVehicle           // § 170(f)(12)(E): a car, a boat or an airplane
     | ClothingOrHouseholdItem    // § 170(f)(16)
     | Inventory                  // § 1221(a)(1)
@@ -285,9 +286,12 @@ module IRC_170_MultiTierCharity {
     conservation: seq<Carryover>                // § 170(b)(1)(E)(ii)
   )
 
+  // 26 CFR § 1.170A-1(h)(3)(i) also reduces "a payment" of cash by a state tax credit. The engine takes
+  // the cash as one amount (`charitable.cash`) and asks for no credit on it, so the two cash fields hold
+  // the amount after that reduction. Nothing in this module or in the engine checks it.
   datatype Facts = Facts(
     contributionBase: Dollars,          // § 170(b)(1)(H): adjusted gross income (IRC_062_Adjustments), before any loss carryback
-    cashToPublicCharities: Cents,
+    cashToPublicCharities: Cents,       // Both cash amounts are after any state tax credit (see below)
     cashToOtherDonees: Cents,           // To other organizations, or for the use of any
     cashFromEntities: Cents,            // Schedule K-1 cash gifts to public charities that the basis limit allows (IRC_1366_704d_PassThroughBasis)
     propertyStatedAsTotal: Cents,       // Property to public charities stated as one amount, with no list of gifts
@@ -384,8 +388,10 @@ module IRC_170_MultiTierCharity {
     g.toPrivateFoundation && !g.toPublicCharity && !Clause_170e5B_QualifiedAppreciatedStock(g)
   }
 
+  // § 170(e)(5)(B): "any stock of a corporation" with market quotations that is capital gain property. A
+  // bond is a listed security and is not stock.
   predicate Clause_170e5B_QualifiedAppreciatedStock(g: PropertyGift) {
-    g.kind == PubliclyTradedSecurity && Clause_170b1Civ_CapitalGainProperty(g)
+    g.kind == ListedStock && Clause_170b1Civ_CapitalGainProperty(g)
   }
 
   // § 170(e)(1)(B): the cases that lose the long-term gain too. Clause (iv), taxidermy by the donor,
@@ -470,7 +476,7 @@ module IRC_170_MultiTierCharity {
 
   // § 170(f)(11)(A)(ii)(I): readily valued property, to which (C) and (D) do not apply.
   predicate Clause_170f11AiiI_ReadilyValued(g: PropertyGift) {
-    g.kind == PubliclyTradedSecurity || g.kind == Inventory || g.kind == IntellectualProperty
+    g.kind == ListedStock || g.kind == OtherListedSecurity || g.kind == Inventory || g.kind == IntellectualProperty
       || (g.kind == QualifiedVehicle && g.vehicleUse.SoldByDonee? && g.vehicleAcknowledged)
   }
 
@@ -675,14 +681,15 @@ module IRC_170_MultiTierCharity {
   }
 
   // § 170(b)(1)(B)(ii)(I): the contributions "allowable under subparagraph (A) (determined without
-  // regard to subparagraph (C))": capital gain property counts above its 30 percent limit too.
+  // regard to subparagraph (C))": capital gain property counts above its 30 percent limit too, this
+  // year's and carried over (26 CFR § 1.170A-8(c)(2)(ii) and (f) Example 12).
   function Clause_170b1BiiI_AllowableUnderA(
     p: Pools, public: PublicCharityGifts, limit: Cents, reading: CarriedCapitalGainReading
   ): Cents {
     var gainCarried :=
       match reading
-      case AmountTreatedAsPaid => public.capitalGain.carried
-      case WholeCarryover => p.capitalGain.carried;
+      case WholeCarryover => p.capitalGain.carried
+      case AmountTreatedAsPaid => public.capitalGain.carried;
     Min(limit, public.property.now + p.capitalGain.now + public.property.carried + gainCarried)
   }
 
@@ -745,7 +752,7 @@ module IRC_170_MultiTierCharity {
     var other := Clause_170d1A_Take(p.other, limitB);
     var otherGain := Clause_170d1A_Take(p.otherGain,
       Clause_170b1D_CapitalGainLimit(
-        base, p.capitalGain.now + public.capitalGain.carried, limitB - Taken(other)));
+        base, Taken(p.capitalGain), limitB - Taken(other)));
     var conservation := Clause_170d1A_Take(p.conservation,
       Clause_170b1E_ConservationLimit(
         base,
@@ -1029,7 +1036,11 @@ module IRC_170_MultiTierCharity {
         IrsSourceIds.CFR_s1_170a_10__c_2_i,
         IrsSourceIds.CFR_s1_170a_10__c_2_ii
       ]),
-      ClauseCitation("Clause_170b1BiiI_AllowableUnderA", [IrsSourceIds.USC_s170__b_1_B]),
+      ClauseCitation("Clause_170b1BiiI_AllowableUnderA", [
+        IrsSourceIds.USC_s170__b_1_B,
+        IrsSourceIds.CFR_s1_170a_8__c_2_ii,
+        IrsSourceIds.CFR_s1_170a_8__f_ex12_p3
+      ]),
       ClauseCitation("Clause_170b1Bi_Limit", [IrsSourceIds.USC_s170__b_1_B]),
       ClauseCitation("Clause_170b1B_CarryoverAllowed", [IrsSourceIds.USC_s170__b_1_B, IrsSourceIds.CFR_s1_170a_10__a_1]),
       ClauseCitation("Clause_170b1Bii_Room", [IrsSourceIds.USC_s170__b_1_B]),
@@ -1336,6 +1347,16 @@ module IRC_170_MultiTierCharity {
     ensures Clause_170b1_CategoryOf(g, elects) == CapitalGainToOtherDonee
   {}
 
+  // § 170(e)(5)(B): listed stock given to a private foundation deducts its value, and a listed bond its basis.
+  lemma Theorem_OnlyStockIsQualifiedAppreciatedStock(g: PropertyGift)
+    requires g.toPrivateFoundation && !g.toPublicCharity
+    requires g.fraction == FirstOrOnlyGift && g.amountReceived == 0
+    requires g.heldOverOneYear && !g.madeByDonor && g.ordinaryGainOnSale == 0
+    requires 0 <= g.basis < g.fairMarketValue
+    ensures g.kind == ListedStock ==> Clause_170e1_ReducedContribution(g, false) == g.fairMarketValue
+    ensures g.kind == OtherListedSecurity ==> Clause_170e1_ReducedContribution(g, false) == g.basis
+  {}
+
   const NO_GIFTS := Pools(Pool(0, 0), Pool(0, 0), Pool(0, 0), Pool(0, 0), Pool(0, 0), Pool(0, 0))
 
   predicate Empty(p: Pool) { p.now == 0 && p.carried == 0 }
@@ -1353,7 +1374,7 @@ module IRC_170_MultiTierCharity {
       && t.other == Clause_170d1A_Take(p.other,
           Min(Clause_170b1H_PercentOfBase(LIMIT_b1Bi.value, base),
               Pos(Clause_170b1H_PercentOfBase(LIMIT_b1Bii.value, base)
-                  - (Clause_170b1BiiI_AllowableUnderA(p, public, limitA, AmountTreatedAsPaid) + Taken(t.cash)))))
+                  - (Clause_170b1BiiI_AllowableUnderA(p, public, limitA, WholeCarryover) + Taken(t.cash)))))
   {
     hide Min, Max, Pos, Clause_170d1A_Take, Clause_170b1C_PublicCharityGifts, Clause_170b1BiiI_AllowableUnderA, Taken;
   }
@@ -1377,21 +1398,21 @@ module IRC_170_MultiTierCharity {
   }
 
   // Pub. 526, Carryovers: "A carryover of a contribution to a 50% limit organization must be used before
-  // contributions in the current year to organizations other than 50% limit organizations."
+  // contributions in the current year to organizations other than 50% limit organizations." The whole
+  // carryover takes the room, also the part above its own 30 percent limit that is not deducted.
   lemma {:isolate_assertions} Theorem_CarryoverBeforeOtherDonees(p: Pools, base: Dollars)
     requires NonNegativePools(p)
     requires Empty(p.property) && Empty(p.otherGain) && Empty(p.conservation)
     requires p.cash.carried == 0 && p.capitalGain.now == 0 && p.other.carried == 0
-    requires p.capitalGain.carried <= Clause_170b1H_PercentOfBase(LIMIT_b1Ci.value, base)
     requires p.other.now <= Clause_170b1H_PercentOfBase(LIMIT_b1Bi.value, base)
     requires p.cash.now + p.capitalGain.carried
       <= Clause_170b1H_PercentOfBase(LIMIT_b1A.value, base)
       <= p.cash.now + p.capitalGain.carried + p.other.now
     ensures
       var t := Clause_170b1_Limits(p, base, TAX_YEAR);
-      && t.capitalGain.carried == p.capitalGain.carried
+      && t.capitalGain.carried == Min(p.capitalGain.carried, Clause_170b1H_PercentOfBase(LIMIT_b1Ci.value, base))
       && t.other.now == Clause_170b1H_PercentOfBase(LIMIT_b1A.value, base) - p.cash.now - p.capitalGain.carried
-      && TotalTaken(t) == Clause_170b1H_PercentOfBase(LIMIT_b1A.value, base)
+      && TotalTaken(t) == p.cash.now + t.capitalGain.carried + t.other.now
   {
     var t := Clause_170b1_Limits(p, base, TAX_YEAR);
     LimitsInTens(base);
@@ -1399,8 +1420,9 @@ module IRC_170_MultiTierCharity {
     Theorem_NothingAboveWhatWasGiven(p, base);
     hide Clause_170b1_Limits;
     assert t.cash == p.cash;
-    assert t.capitalGain == p.capitalGain;
     assert Empty(t.property);
+    assert t.capitalGain.now == 0;
+    assert t.capitalGain.carried == Min(p.capitalGain.carried, Clause_170b1H_PercentOfBase(LIMIT_b1Ci.value, base));
   }
 
   // This year's gifts to public charities come before property carried over, and that before capital gain
@@ -1456,7 +1478,7 @@ module IRC_170_MultiTierCharity {
   }
 
   // Another donee's gift takes what property to public charities leaves of the 50 percent.
-  lemma Theorem_OtherDoneeTakesWhatIsLeft(p: Pools, base: Dollars)
+  lemma {:isolate_assertions} Theorem_OtherDoneeTakesWhatIsLeft(p: Pools, base: Dollars)
     requires NonNegativePools(p)
     requires Empty(p.capitalGain) && Empty(p.otherGain) && Empty(p.conservation)
     requires p.cash.carried == 0 && p.property.carried == 0 && p.other.carried == 0
@@ -1760,6 +1782,39 @@ module IRC_170_MultiTierCharity {
       reveal Clause_170b1H_PercentOfBase();
     }
     Theorem_OrderOfPublicCharityGifts(Reg8Example(), REG8_BASE.value);
+  }
+
+  // 26 CFR § 1.170A-8(f) Example 12, the year 1971: the whole carryover fills the 50 percent, so the
+  // foundation's cash deducts nothing, although only 30 percent of the base is deducted.
+  const REG12_BASE := StatuteNumber(40000, "For 1971, B's contribution base is $40,000", IrsSourceIds.CFR_s1_170a_8__f_ex12)
+  const REG12_OTHER := StatuteNumber(5000, "a charitable contribution of $5,000 in cash to such private foundation", IrsSourceIds.CFR_s1_170a_8__f_ex12)
+  const REG12_CARRIED := StatuteNumber(20000, "B is allowed a carryover to 1971 of $20,000", IrsSourceIds.CFR_s1_170a_8__f_ex12_p2)
+  const REG12_ALLOWED := StatuteNumber(12000, "a deduction for 1971 of $12,000 of 30-percent capital gain property", IrsSourceIds.CFR_s1_170a_8__f_ex12_p2)
+  const REG12_CARRIED_ON := StatuteNumber(8000, "B is allowed a carryover to 1972 of $8,000", IrsSourceIds.CFR_s1_170a_8__f_ex12_p3)
+
+  function Reg12Example(): Pools {
+    NO_GIFTS.(other := Pool(Cents_(REG12_OTHER), 0), capitalGain := Pool(0, Cents_(REG12_CARRIED)))
+  }
+
+  lemma Example_Reg170A8_Example12()
+    ensures
+      var t := Clause_170b1_Limits(Reg12Example(), REG12_BASE.value, TAX_YEAR);
+      && t.other.now == 0
+      && t.capitalGain.carried == Cents_(REG12_ALLOWED)
+      && TotalTaken(t) == Cents_(REG12_ALLOWED)
+      && Reg12Example().capitalGain.carried - t.capitalGain.carried == Cents_(REG12_CARRIED_ON)
+  {
+    hide Clause_170b1_Limits;
+    assert Clause_170b1H_PercentOfBase(LIMIT_b1A.value, REG12_BASE.value) == Cents_(REG12_CARRIED) by {
+      reveal Clause_170b1H_PercentOfBase();
+    }
+    assert Clause_170b1H_PercentOfBase(LIMIT_b1Ci.value, REG12_BASE.value) == Cents_(REG12_ALLOWED) by {
+      reveal Clause_170b1H_PercentOfBase();
+    }
+    assert Clause_170b1H_PercentOfBase(LIMIT_b1Bi.value, REG12_BASE.value) == Cents_(REG12_ALLOWED) by {
+      reveal Clause_170b1H_PercentOfBase();
+    }
+    Theorem_CarryoverBeforeOtherDonees(Reg12Example(), REG12_BASE.value);
   }
 
   // 26 CFR § 1.170A-10(c)(2) Example, the year 1974: property carried over, then two years of capital

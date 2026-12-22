@@ -94,9 +94,10 @@ Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-2
 
 ### `170-B1B-CARRIED-CAPITAL-GAIN`: a capital gain carryover and other donees
 
-- **Followed:** the standard order. A carryover is a contribution of this year "only to the extent" of § 170(d)(1)(A), so only the part that fits in the 30% limit takes room.
-- **Not followed:** Pub. 526, Carryovers, Example 2, which subtracts "the sum of your current and carryover contributions". The example gives the same result under both.
-- **Dollars:** income $100,000, a stock carryover of $45,000, cash of $20,000 to a foundation. Followed: $30,000 and $20,000. Not followed: $30,000 and $5,000. No published source decides this case; the point is open.
+- **Followed:** the whole carryover takes room from gifts to other donees, also the part above its own 30% limit. The regulation decides it: [26 CFR § 1.170A-8](https://www.law.cornell.edu/cfr/text/26/1.170A-8), paragraph (c)(2)(ii), "but without applying the 30-percent limitation", and paragraph (f) Example 12, where the cash is limited "to $0 ([50% of $40,000] −$20,000 carryover of 30-percent capital gain property from 1970)". Pub. 526, Carryovers, Example 2 subtracts "the sum of your current and carryover contributions" too.
+- **Not followed:** the words of § 170(d)(1)(A) alone, by which a carryover is a contribution of this year "only to the extent" that it is treated as paid this year.
+- **Dollars (Example 12):** income $40,000, a stock carryover of $20,000, cash of $5,000 to a foundation. Followed: $12,000 and $0. Not followed: $12,000 and $5,000.
+- **Correction:** an earlier version of this entry followed the other reading and said that no published source decides the case. Example 12 does.
 
 ### `170-B1B-REGULATION-OUTDATED`: the 20 percent limit in the regulations
 
@@ -106,6 +107,8 @@ Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-2
 ### `170-B1C3-ELECTION-SCOPE`: which gifts the election reduces
 
 - **Followed:** the statute, "all contributions of capital gain property ... made by the taxpayer during the taxable year". The regulation says "all his charitable contributions of 30-percent capital gain property" (26 CFR § 1.170A-8(d)(2)(i)(A)). **Not followed:** Pub. 526, "all capital gain property contributed to 50% limit organizations". The engine follows Pub. 526.
+- **History:** Pub. L. 98-369 § 301(c)(2)(B) (1984) put "described in subparagraph (A)" in the heading and in clause (i) of (C), when Congress moved gifts to other donees to the new (D). It left clause (iii) unchanged ([amendment notes, 26 U.S.C. § 170, 2023 edition](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec170.htm)). That can mean that the election still reaches every donee, or that the change to (iii) was forgotten.
+- **OPEN: for a tax professional.** Searched: the statute, 26 CFR §§ 1.170A-8 and 1.170A-10 with every example, the 1984 amendment notes, Pub. 526, and the web for commentary. The regulations are older than 1984. No source found applies the election to another donee after 1984. *Estate of Bullard v. Commissioner* came up in the search and could not be opened; it concerns 1977.
 - **Dollars:** the election, and listed stock worth $10,000 with a basis of $2,000 given to a foundation. Followed: $2,000. Not followed: $10,000.
 
 ### `170-F11B-500-TEST`: when Form 8283 is needed

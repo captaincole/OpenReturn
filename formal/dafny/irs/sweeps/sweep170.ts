@@ -18,6 +18,14 @@
  * An answer that the scenario does not state is not guessed. The check runs once for each value the
  * answer can have (`READINGS`), and each run must pass. The return is one the answer does not change.
  *
+ * What the scenarios do not reach. No limit of § 170(b)(1) binds on any scenario: each checked return
+ * deducts every gift in full. So a scenario that passes says that the engine adds the gifts right, not
+ * that its limits are right. The limits are compared on made-up mixes of gifts only. The run prints
+ * the count for each limit, and the known differences between the engine and the law.
+ *
+ * Nothing checks these: a state tax credit received for a cash gift (26 CFR § 1.170A-1(h)(3)(i)), which
+ * the engine does not ask, and whether a listed security is stock or a bond, which no fact says.
+ *
  * What is checked (`ReturnSnapshot`) comes from the engine's lines, and from whether Form 8283 files.
  */
 
@@ -29,6 +37,7 @@ import vm from "node:vm";
 
 import type { NoncashGiftFactValue } from "../../../../engine/src/facts/index.js";
 import receiptsMod from "../../../../engine/src/federal/passThrough/receipts.js";
+import giftCategoriesMod from "../../../../engine/src/federal/schedule-a/giftCategories.js";
 import type { GiftsByLimit } from "../../../../engine/src/federal/schedule-a/giftLimits.js";
 import giftLimitsMod from "../../../../engine/src/federal/schedule-a/giftLimits.js";
 import filingInfoMod from "../../../../engine/src/filingInfo.js";
@@ -45,6 +54,8 @@ const { resolveFilingInfo } =
   filingInfoMod as typeof import("../../../../engine/src/filingInfo.js");
 const { pub526Worksheet2 } =
   giftLimitsMod as typeof import("../../../../engine/src/federal/schedule-a/giftLimits.js");
+const { giftLimitInputs } =
+  giftCategoriesMod as typeof import("../../../../engine/src/federal/schedule-a/giftCategories.js");
 const { receivedAmounts } =
   receiptsMod as typeof import("../../../../engine/src/federal/passThrough/receipts.js");
 
@@ -119,6 +130,14 @@ const CATEGORIES: Category[] = [
   "conservation",
 ];
 
+/* An unused amount of an earlier year. The last two are for the election of § 170(b)(1)(C)(iii). */
+interface Carried {
+  year: number;
+  amount: number;
+  afterReduction?: number;
+  deductedBefore?: number;
+}
+
 interface GiftFacts {
   contributionBase: number;
   cashToPublicCharities: number;
@@ -127,7 +146,7 @@ interface GiftFacts {
   propertyStatedAsTotal: number;
   gifts: Gift[];
   electsReduction: boolean;
-  carryovers: Partial<Record<Category, number>>;
+  carryovers: Partial<Record<Category, Carried[]>>;
   carryoverOfForm8283Gift: boolean;
 }
 
@@ -154,7 +173,7 @@ function wholeDollars(value: number) {
 }
 
 /* The year before: no scenario states the year of its carryover, and no line of the return prints it. */
-const CARRYOVER_YEAR = 2024;
+const LAST_YEAR = 2024;
 
 const giftOf = (gift: Gift) =>
   M.PropertyGift.create_PropertyGift(
@@ -186,22 +205,19 @@ const giftOf = (gift: Gift) =>
   );
 
 function carryoversOf(carryovers: GiftFacts["carryovers"]) {
-  const list = (category: Category) => {
-    const amount = carryovers[category] ?? 0;
-    if (amount === 0) return seq([]);
-    if (category !== "capitalGain") {
-      return seq([M.Carryover.create_Carryover(int(CARRYOVER_YEAR), cents(amount))]);
-    }
-    /* The last two amounts are read only with the election, which no scenario makes. */
-    return seq([
-      M.CapitalGainCarryover.create_CapitalGainCarryover(
-        int(CARRYOVER_YEAR),
-        cents(amount),
-        cents(amount),
-        int(0),
+  const list = (category: Category) =>
+    seq(
+      (carryovers[category] ?? []).map(({ year, amount, afterReduction, deductedBefore }) =>
+        category === "capitalGain"
+          ? M.CapitalGainCarryover.create_CapitalGainCarryover(
+              int(year),
+              cents(amount),
+              cents(afterReduction ?? amount),
+              cents(deductedBefore ?? 0),
+            )
+          : M.Carryover.create_Carryover(int(year), cents(amount)),
       ),
-    ]);
-  };
+    );
   return M.Carryovers.create_Carryovers(...CATEGORIES.map(list));
 }
 
@@ -257,13 +273,17 @@ interface Reading {
   donee: boolean;
   basisIsValue: boolean;
   held: boolean;
+  stock: boolean;
   carryover: Category;
 }
 
-const READINGS: Reading[] = [true, false].flatMap((donee) =>
-  [true, false].flatMap((basisIsValue) =>
-    [true, false].flatMap((held) =>
-      CATEGORIES.map((carryover) => ({ donee, basisIsValue, held, carryover })),
+const EITHER = [true, false];
+const READINGS: Reading[] = EITHER.flatMap((donee) =>
+  EITHER.flatMap((basisIsValue) =>
+    EITHER.flatMap((held) =>
+      EITHER.flatMap((stock) =>
+        CATEGORIES.map((carryover) => ({ donee, basisIsValue, held, stock, carryover })),
+      ),
     ),
   ),
 );
@@ -276,8 +296,11 @@ function amount(scenario: Scenario, key: string): number {
   return typeof value === "number" ? value : 0;
 }
 
-const KINDS: Record<NoncashGiftFactValue["propertyType"], string> = {
-  publicly_traded_security: "PubliclyTradedSecurity",
+/* A listed security can be stock or a bond, and the fact does not say which: the reading does. */
+const KINDS: Record<
+  Exclude<NoncashGiftFactValue["propertyType"], "publicly_traded_security">,
+  string
+> = {
   other_security: "OtherProperty",
   vehicle: "QualifiedVehicle",
   clothing_household: "ClothingOrHouseholdItem",
@@ -290,6 +313,11 @@ const KINDS: Record<NoncashGiftFactValue["propertyType"], string> = {
   intellectual_property: "IntellectualProperty",
   inventory: "Inventory",
   conservation: "ConservationContribution",
+};
+
+const kindOf = ({ propertyType }: NoncashGiftFactValue, reading: Reading): string => {
+  if (propertyType !== "publicly_traded_security") return KINDS[propertyType];
+  return reading.stock ? "ListedStock" : "OtherListedSecurity";
 };
 
 const dayNumber = (text: string): number | undefined => {
@@ -332,7 +360,7 @@ function giftsOf(scenario: Scenario, reading: Reading): Gift[] {
         factValue(scenario, ALL_PUBLIC) === true ||
         (gift.fiftyPercentOrganization ?? reading.donee);
       return {
-        kind: KINDS[gift.propertyType],
+        kind: kindOf(gift, reading),
         toPublicCharity,
         toPrivateFoundation: gift.privateNonoperatingFoundation === true,
         fairMarketValue: gift.fairMarketValue,
@@ -373,6 +401,11 @@ function readFacts(
   const other =
     allPublic === true ? 0 : typeof stated === "number" ? stated : reading.donee ? 0 : cash;
   const gifts = giftsOf(scenario, reading);
+  const reduced = "charitable.carryover_after_nol_carryback";
+  const carried = amount(
+    scenario,
+    factValue(scenario, reduced) === undefined ? "charitable.carryover" : reduced,
+  );
   const received = receivedAmounts(result.filingInfo.passThroughCharitable);
   return {
     contributionBase,
@@ -387,12 +420,7 @@ function readFacts(
         decision.decisionKey === "decisions.charitable.capital_gain_fifty_percent_election" &&
         decision.decision === true,
     ),
-    carryovers: {
-      [reading.carryover]:
-        factValue(scenario, "charitable.carryover_after_nol_carryback") === undefined
-          ? amount(scenario, "charitable.carryover")
-          : amount(scenario, "charitable.carryover_after_nol_carryback"),
-    },
+    carryovers: carried > 0 ? { [reading.carryover]: [{ year: LAST_YEAR, amount: carried }] } : {},
     carryoverOfForm8283Gift:
       factValue(scenario, "charitable.carryover_from_form_8283_gift") === true,
   };
@@ -648,7 +676,7 @@ const PAINTING: Gift = {
 };
 const STOCK: Gift = {
   ...PAINTING,
-  kind: "PubliclyTradedSecurity",
+  kind: "ListedStock",
   fairMarketValue: 30000,
   basis: 0,
 };
@@ -671,7 +699,7 @@ function workedExamples(tracker: SweepTracker) {
     contributionBase: 24000,
     cashToPublicCharities: 6000,
     cashToOtherDonees: 3000,
-    carryovers: { capitalGain: 5000 },
+    carryovers: { capitalGain: [{ year: LAST_YEAR, amount: 5000 }] },
   };
   accepts("Pub. 526 Example 2", example2, lines(7000, 0, 5000), carries);
   mustReject(
@@ -686,7 +714,11 @@ function workedExamples(tracker: SweepTracker) {
   );
 
   /* The carryover is part of the deduction. */
-  const small = { ...base, cashToPublicCharities: 5000, carryovers: { property: 10000 } };
+  const small = {
+    ...base,
+    cashToPublicCharities: 5000,
+    carryovers: { property: [{ year: LAST_YEAR, amount: 10000 }] },
+  };
   accepts("cash $5,000, carryover $10,000", small, lines(5000, 0, 10000));
   mustReject(
     tracker,
@@ -701,12 +733,16 @@ function workedExamples(tracker: SweepTracker) {
     ...base,
     propertyStatedAsTotal: 10000,
     gifts: [STOCK],
-    carryovers: { property: 20000 },
+    carryovers: { property: [{ year: LAST_YEAR, amount: 20000 }] },
   };
   accepts("stock $30,000, carryover $20,000", withStock, lines(0, 40000, 10000));
 
   /* The carryover comes before this year's gift to a foundation. */
-  const foundation = { ...base, cashToOtherDonees: 30000, carryovers: { property: 40000 } };
+  const foundation = {
+    ...base,
+    cashToOtherDonees: 30000,
+    carryovers: { property: [{ year: LAST_YEAR, amount: 40000 }] },
+  };
   accepts("foundation $30,000, carryover $40,000", foundation, lines(10000, 0, 40000));
 
   /* A gift with no appraisal deducts nothing. */
@@ -720,6 +756,561 @@ function workedExamples(tracker: SweepTracker) {
     noAppraisal,
     lines(0, 20000, 0),
   );
+}
+
+/*
+ * The examples of 26 CFR §§ 1.170A-8(f) and 1.170A-10, with the year of the example as 2025. The
+ * regulations state the law of 1970, so each example runs only where 2025 law gives the same deduction:
+ *   - Cash to a church is property here where 1970's 50 percent limit bound it, because cash now has a
+ *     limit of 60 percent.
+ *   - Examples 9, 10, 11, 14 and 15 reduce a gift by half its gain. The law now removes all of it, so
+ *     these examples start from the reduced amounts that the regulation states.
+ *   - Gifts to a foundation now have a carryover, so `otherDonees` differs from the regulation's "no
+ *     carryover". Every other amount is the regulation's.
+ * Left out, because the module takes a carryover as a stated amount and does not compute these:
+ *   - 1.170A-10(b)(2) Example 2: a year with the standard deduction uses up a carryover.
+ *   - 1.170A-10(d)(1) Examples 1 to 3: a net operating loss reduces a carryover.
+ *   - 1.170A-10(d)(4): the division of a joint carryover between spouses, and a spouse's death. The two
+ *     separate returns of its example run here, from the divided amounts.
+ */
+interface RegulationExample {
+  name: string;
+  base: number;
+  cash?: number;
+  property?: number;
+  stock?: number;
+  foundation?: number;
+  otherStock?: number;
+  gifts?: Gift[];
+  elects?: boolean;
+  carried?: GiftFacts["carryovers"];
+  /* Lines 11, 12 and 13. */
+  deducts: [number, number, number];
+  next?: Partial<Record<Category, number>>;
+}
+
+const ago = (years: number, amount: number): Carried => ({ year: 2025 - years, amount });
+
+function regulationExamples(): RegulationExample[] {
+  const recapture: Gift = {
+    ...PAINTING,
+    kind: "OtherProperty",
+    fairMarketValue: 60000,
+    basis: 10000,
+    ordinaryGainOnSale: 20000,
+  };
+  const refigured = (amount: number, deductedBefore: number) => ({
+    capitalGain: [{ year: 2024, amount, afterReduction: 35000, deductedBefore }],
+  });
+  return [
+    {
+      name: "8(f) Ex. 1",
+      base: 100000,
+      cash: 40000,
+      foundation: 30000,
+      deducts: [50000, 0, 0],
+      next: { otherDonees: 20000 },
+    },
+    {
+      name: "8(f) Ex. 2",
+      base: 100000,
+      stock: 40000,
+      foundation: 30000,
+      deducts: [10000, 30000, 0],
+      next: { capitalGain: 10000, otherDonees: 20000 },
+    },
+    {
+      name: "8(f) Ex. 3, 1971",
+      base: 10000,
+      cash: 1000,
+      stock: 11000,
+      deducts: [1000, 3000, 0],
+      next: { capitalGain: 8000 },
+    },
+    {
+      name: "8(f) Ex. 4, 1971",
+      base: 10000,
+      cash: 3000,
+      stock: 11000,
+      deducts: [3000, 2000, 0],
+      next: { capitalGain: 9000 },
+    },
+    {
+      name: "8(f) Ex. 5",
+      base: 20000,
+      cash: 3000,
+      stock: 5000,
+      otherStock: 8500,
+      deducts: [3000, 6000, 0],
+      next: { otherDoneesCapitalGain: 7500 },
+    },
+    {
+      name: "8(f) Ex. 6",
+      base: 10000,
+      cash: 5000,
+      stock: 3000,
+      deducts: [5000, 0, 0],
+      next: { capitalGain: 3000 },
+    },
+    {
+      name: "8(f) Ex. 7",
+      base: 20000,
+      property: 2000,
+      stock: 8000,
+      deducts: [0, 8000, 0],
+      next: { capitalGain: 2000 },
+    },
+    {
+      name: "8(f) Ex. 8",
+      base: 11000,
+      cash: 1000,
+      stock: 3000,
+      foundation: 2000,
+      carried: { property: [ago(1, 5000)], capitalGain: [ago(1, 6000)] },
+      deducts: [1000, 3000, 1500],
+      next: { property: 3500, capitalGain: 6000, otherDonees: 2000 },
+    },
+    {
+      name: "8(f) Ex. 9, 1971",
+      base: 60000,
+      property: 10500,
+      elects: true,
+      carried: refigured(45000, 15000),
+      deducts: [0, 10500, 19500],
+      next: { property: 500 },
+    },
+    {
+      name: "8(f) Ex. 10, 1971",
+      base: 62000,
+      property: 10500,
+      foundation: 2000,
+      elects: true,
+      carried: refigured(45000, 15000),
+      deducts: [500, 10500, 20000],
+      next: { otherDonees: 1500 },
+    },
+    {
+      name: "8(f) Ex. 11, 1971",
+      base: 60000,
+      property: 10500,
+      elects: true,
+      carried: refigured(24000, 36000),
+      deducts: [0, 10500, 0],
+    },
+    {
+      name: "8(f) Ex. 12, 1970",
+      base: 100000,
+      stock: 50000,
+      foundation: 20000,
+      deducts: [0, 30000, 0],
+      next: { capitalGain: 20000, otherDonees: 20000 },
+    },
+    {
+      name: "8(f) Ex. 12, 1971",
+      base: 40000,
+      foundation: 5000,
+      carried: { capitalGain: [ago(1, 20000)] },
+      deducts: [0, 0, 12000],
+      next: { capitalGain: 8000, otherDonees: 5000 },
+    },
+    {
+      name: "8(f) Ex. 13",
+      base: 100000,
+      gifts: [recapture],
+      deducts: [0, 30000, 0],
+      next: { capitalGain: 10000 },
+    },
+    {
+      name: "8(f) Ex. 14",
+      base: 50000,
+      cash: 2000,
+      property: 35000,
+      foundation: 3000,
+      deducts: [2000, 23000, 0],
+      next: { property: 12000, otherDonees: 3000 },
+    },
+    {
+      name: "8(f) Ex. 15(a)",
+      base: 100000,
+      property: 30500,
+      foundation: 23000,
+      deducts: [19500, 30500, 0],
+      next: { otherDonees: 3500 },
+    },
+    {
+      name: "8(f) Ex. 15(b)",
+      base: 100000,
+      stock: 40000,
+      foundation: 23000,
+      deducts: [10000, 30000, 0],
+      next: { capitalGain: 10000, otherDonees: 13000 },
+    },
+    {
+      name: "10(b)(1) Ex. 1, 1970",
+      base: 50000,
+      property: 26500,
+      foundation: 1000,
+      deducts: [0, 25000, 0],
+      next: { property: 1500, otherDonees: 1000 },
+    },
+    {
+      name: "10(b)(1) Ex. 1, 1971",
+      base: 40000,
+      property: 19000,
+      foundation: 600,
+      carried: { property: [ago(1, 1500)] },
+      deducts: [0, 19000, 1000],
+      next: { property: 500, otherDonees: 600 },
+    },
+    {
+      name: "10(b)(1) Ex. 2, 1971",
+      base: 42000,
+      property: 19000,
+      foundation: 600,
+      carried: { property: [ago(1, 1500)] },
+      deducts: [500, 19000, 1500],
+      next: { otherDonees: 100 },
+    },
+    {
+      name: "10(b)(2) Ex. 1, 1970",
+      base: 20000,
+      property: 12000,
+      deducts: [0, 10000, 0],
+      next: { property: 2000 },
+    },
+    {
+      name: "10(b)(2) Ex. 1, 1971",
+      base: 30000,
+      property: 13500,
+      carried: { property: [ago(1, 2000)] },
+      deducts: [0, 13500, 1500],
+      next: { property: 500 },
+    },
+    {
+      name: "10(b)(2) Ex. 3, 1972",
+      base: 15000,
+      property: 8000,
+      carried: { property: [ago(2, 1000), ago(1, 900)] },
+      deducts: [0, 7500, 0],
+      next: { property: 2400 },
+    },
+    {
+      name: "10(b)(2) Ex. 3, 1973",
+      base: 10000,
+      property: 3000,
+      carried: { property: [ago(3, 1000), ago(2, 900), ago(1, 500)] },
+      deducts: [0, 3000, 2000],
+      next: { property: 400 },
+    },
+    {
+      name: "10(b)(2) Ex. 3, 1974",
+      base: 9000,
+      property: 1500,
+      carried: { property: [ago(2, 400)] },
+      deducts: [0, 1500, 400],
+    },
+    {
+      name: "10(c)(1) Ex. 1, 1970",
+      base: 50000,
+      cash: 20000,
+      stock: 13000,
+      deducts: [20000, 5000, 0],
+      next: { capitalGain: 8000 },
+    },
+    {
+      name: "10(c)(1) Ex. 1, 1971",
+      base: 40000,
+      cash: 5000,
+      stock: 10000,
+      carried: { capitalGain: [ago(1, 8000)] },
+      deducts: [5000, 10000, 2000],
+      next: { capitalGain: 6000 },
+    },
+    {
+      name: "10(c)(1) Ex. 2, 1970",
+      base: 50000,
+      stock: 33000,
+      deducts: [0, 15000, 0],
+      next: { capitalGain: 18000 },
+    },
+    {
+      name: "10(c)(1) Ex. 2, 1971",
+      base: 40000,
+      cash: 5000,
+      stock: 10000,
+      carried: { capitalGain: [ago(1, 18000)] },
+      deducts: [5000, 10000, 2000],
+      next: { capitalGain: 16000 },
+    },
+    {
+      name: "10(c)(2) Ex., 1970",
+      base: 10000,
+      property: 2000,
+      stock: 5000,
+      deducts: [0, 5000, 0],
+      next: { capitalGain: 2000 },
+    },
+    {
+      name: "10(c)(2) Ex., 1971",
+      base: 15000,
+      property: 8500,
+      carried: { capitalGain: [ago(1, 2000)] },
+      deducts: [0, 7500, 0],
+      next: { property: 1000, capitalGain: 2000 },
+    },
+    {
+      name: "10(c)(2) Ex., 1972",
+      base: 20000,
+      stock: 7800,
+      carried: { property: [ago(1, 1000)], capitalGain: [ago(2, 2000)] },
+      deducts: [0, 6000, 1000],
+      next: { capitalGain: 3800 },
+    },
+    {
+      name: "10(c)(2) Ex., 1973",
+      base: 15000,
+      property: 14000,
+      carried: { capitalGain: [ago(3, 2000), ago(1, 1800)] },
+      deducts: [0, 7500, 0],
+      next: { property: 6500, capitalGain: 3800 },
+    },
+    {
+      name: "10(c)(2) Ex., 1974",
+      base: 33000,
+      property: 700,
+      stock: 6400,
+      carried: { property: [ago(1, 6500)], capitalGain: [ago(4, 2000), ago(2, 1800)] },
+      deducts: [0, 7100, 9400],
+      next: { capitalGain: 900 },
+    },
+    {
+      name: "10(d)(4) Ex., H 1973",
+      base: 70000,
+      property: 14000,
+      carried: { property: [ago(3, 6000)] },
+      deducts: [0, 14000, 6000],
+    },
+    {
+      name: "10(d)(4) Ex., W 1973",
+      base: 50000,
+      property: 10000,
+      carried: { property: [ago(3, 4000)] },
+      deducts: [0, 10000, 4000],
+    },
+  ];
+}
+
+function runRegulationExamples(tracker: SweepTracker): number {
+  const examples = regulationExamples();
+  for (const one of examples) {
+    const shares = (value: number | undefined, toPublicCharity: boolean): Gift[] =>
+      value === undefined ? [] : [{ ...STOCK, fairMarketValue: value, basis: 0, toPublicCharity }];
+    const facts: GiftFacts = {
+      ...NO_GIFTS,
+      contributionBase: one.base,
+      cashToPublicCharities: one.cash ?? 0,
+      cashToOtherDonees: one.foundation ?? 0,
+      propertyStatedAsTotal: one.property ?? 0,
+      gifts: [...(one.gifts ?? []), ...shares(one.stock, true), ...shares(one.otherStock, false)],
+      electsReduction: one.elects === true,
+      carryovers: one.carried ?? {},
+    };
+    const next = M.NextYear.create_Stated(
+      M.NextYearTotals.create_NextYearTotals(
+        ...CATEGORIES.map((category) => cents(one.next?.[category] ?? 0)),
+      ),
+    );
+    const found = check(facts, lines(...one.deducts), next);
+    if (found.length === 0) tracker.recordPass();
+    else
+      tracker.recordFail(`26 CFR 1.170A-${one.name}: ${found.map(({ text }) => text).join("; ")}`);
+  }
+  return examples.length;
+}
+
+/*
+ * The limits of § 170(b)(1), with a made-up taxpayer whom each one binds: income of $100,000 and one
+ * gift. No scenario has such a taxpayer.
+ */
+interface Limit {
+  name: string;
+  pool: "cash" | "property" | "capitalGain" | "other" | "otherGain" | "conservation";
+  taxpayer: string;
+  facts: Partial<GiftFacts>;
+  deducts: [number, number, number];
+}
+
+const LIMITS: Limit[] = [
+  {
+    name: "60%, cash to public charities, (G)",
+    pool: "cash",
+    taxpayer: "gives $70,000 in cash to a church and deducts $60,000",
+    facts: { cashToPublicCharities: 70000 },
+    deducts: [60000, 0, 0],
+  },
+  {
+    name: "50%, property to public charities, (A)",
+    pool: "property",
+    taxpayer: "gives a museum a $55,000 painting that cost $55,000 and deducts $50,000",
+    facts: { gifts: [{ ...PAINTING, fairMarketValue: 55000, basis: 55000 }] },
+    deducts: [0, 50000, 0],
+  },
+  {
+    name: "30%, capital gain property to public charities, (C)",
+    pool: "capitalGain",
+    taxpayer: "gives a church listed stock worth $40,000, held for years, and deducts $30,000",
+    facts: { gifts: [{ ...STOCK, fairMarketValue: 40000 }] },
+    deducts: [0, 30000, 0],
+  },
+  {
+    name: "30%, other gifts to other donees, (B)",
+    pool: "other",
+    taxpayer: "gives $35,000 in cash to a private foundation and deducts $30,000",
+    facts: { cashToOtherDonees: 35000 },
+    deducts: [30000, 0, 0],
+  },
+  {
+    name: "20%, capital gain property to other donees, (D)",
+    pool: "otherGain",
+    taxpayer: "gives a private foundation listed stock worth $25,000 and deducts $20,000",
+    facts: {
+      gifts: [
+        { ...STOCK, fairMarketValue: 25000, toPublicCharity: false, toPrivateFoundation: true },
+      ],
+    },
+    deducts: [0, 20000, 0],
+  },
+  {
+    name: "50%, conservation contributions, (E)",
+    pool: "conservation",
+    taxpayer: "gives a land trust an easement worth $60,000 and deducts $50,000",
+    facts: {
+      gifts: [{ ...PAINTING, kind: "ConservationContribution", fairMarketValue: 60000, basis: 0 }],
+    },
+    deducts: [0, 50000, 0],
+  },
+];
+
+/* The limit binds when the category deducts less than was given or carried into it. */
+function binds(facts: GiftFacts, pool: Limit["pool"]): boolean {
+  const built = factsOf(facts);
+  const given = M.__default.PoolsOf(built)[`dtor_${pool}`];
+  const taken = M.__default.Clause__170b1__Limits(
+    M.__default.PoolsOf(built),
+    built.dtor_contributionBase,
+    int(2025),
+  )[`dtor_${pool}`];
+  const total = (one: typeof given) => one.dtor_now.plus(one.dtor_carried).toNumber();
+  return total(taken) < total(given);
+}
+
+function reportLimits(tracker: SweepTracker, checked: CheckedReturn[]) {
+  console.log("Scenarios on which each limit of section 170(b)(1) binds:");
+  for (const limit of LIMITS) {
+    const bound = checked.filter(({ facts }) => binds(facts, limit.pool)).map(({ name }) => name);
+    console.log(
+      `  - ${limit.name}: ${bound.length}${bound.length > 0 ? ` (${bound.join(", ")})` : ""}. Binds on a taxpayer with income of $100,000 who ${limit.taxpayer}.`,
+    );
+    const facts = { ...NO_GIFTS, contributionBase: 100000, ...limit.facts };
+    const found = check(facts, lines(...limit.deducts));
+    if (found.length === 0 && binds(facts, limit.pool)) tracker.recordPass();
+    else tracker.recordFail(`limit ${limit.name}: ${found.map(({ text }) => text).join("; ")}`);
+  }
+}
+
+/*
+ * Where the engine differs from the module. No scenario reaches them, so no scenario fails. Each one
+ * runs here on both sides, with income of $100,000. An entry that no longer differs fails: remove it.
+ */
+interface KnownDifference {
+  what: string;
+  why: string;
+  gift: Partial<NoncashGiftFactValue>;
+  kind: string;
+  elects: boolean;
+}
+
+const KNOWN_DIFFERENCES: KnownDifference[] = [
+  {
+    what: "land held for years, value $60,000, basis $25,000, to a private foundation",
+    why: "section 170(b)(1)(D)(i): capital gain property to a foundation is under 20%, also when it deducts its basis. The engine uses 30% (giftCategories.ts isCapitalGainAtFmv)",
+    gift: { propertyType: "real_estate", fairMarketValue: 60000, costBasis: 25000 },
+    kind: "OtherProperty",
+    elects: false,
+  },
+  {
+    what: "a listed bond held for years, value $10,000, basis $2,000, to a private foundation",
+    why: 'section 170(e)(5)(B): only "stock of a corporation" deducts its value. The engine treats every listed security as stock (reductions.ts toPrivateFoundation), and its fact does not tell them apart',
+    gift: { propertyType: "publicly_traded_security", fairMarketValue: 10000, costBasis: 2000 },
+    kind: "OtherListedSecurity",
+    elects: false,
+  },
+  {
+    what: "listed stock held for years, value $10,000, basis $2,000, to a private foundation, with the 50% election",
+    why: "OPEN, for a tax professional (170-B1C3-ELECTION-SCOPE): the statute reduces all capital gain property, and Pub. 526 only gifts to 50% limit organizations",
+    gift: { propertyType: "publicly_traded_security", fairMarketValue: 10000, costBasis: 2000 },
+    kind: "ListedStock",
+    elects: true,
+  },
+];
+
+const KNOWN_INCOME = 100000;
+
+/* Schedule A line 12 as the engine figures it for one gift to a private foundation. */
+function engineLine12({ gift, elects }: KnownDifference): number {
+  const value: Partial<NoncashGiftFactValue> = {
+    contributionDate: "06/01/2025",
+    dateAcquired: "01/01/2010",
+    depreciationRecapture: 0,
+    fiftyPercentOrganization: false,
+    privateNonoperatingFoundation: true,
+    ...gift,
+  };
+  const facts = [{ key: `${GIFT_KEY}known`, category: "charitable", value }];
+  const inputs = {
+    facts,
+    factByKey: new Map<string, unknown>([
+      ...facts.map((one) => [one.key, one.value] as const),
+      [ALL_PUBLIC, false],
+      ["charitable.cash", 0],
+    ]),
+    decisionByKey: new Map<string, unknown>([
+      ["decisions.charitable.capital_gain_fifty_percent_election", elects],
+    ]),
+  } as unknown as Parameters<typeof giftLimitInputs>[0];
+  const { gifts } = giftLimitInputs(inputs);
+  if (!gifts) throw new Error("The engine did not sort the gift");
+  return roundHalfUp(pub526Worksheet2(gifts, KNOWN_INCOME).noncash);
+}
+
+function moduleLine12({ gift, kind, elects }: KnownDifference): number {
+  const facts = factsOf({
+    ...NO_GIFTS,
+    contributionBase: KNOWN_INCOME,
+    electsReduction: elects,
+    gifts: [
+      {
+        ...PAINTING,
+        kind,
+        toPublicCharity: false,
+        toPrivateFoundation: true,
+        fairMarketValue: gift.fairMarketValue ?? 0,
+        basis: gift.costBasis ?? 0,
+      },
+    ],
+  });
+  const deduction = M.__default.Clause__170a1__Deduction(facts, int(2025));
+  return M.__default.Line12(facts, deduction).toNumber();
+}
+
+function reportKnownDifferences(tracker: SweepTracker) {
+  console.log("KNOWN DIFFERENCES between the engine and the law. No scenario reaches them:");
+  for (const one of KNOWN_DIFFERENCES) {
+    const [engine, law] = [engineLine12(one), moduleLine12(one)];
+    console.log(`  - ${one.what}: engine $${engine}, module $${law}. ${one.why}.`);
+    if (engine === law)
+      tracker.recordFail(`known difference no longer differs, remove it: ${one.what}`);
+  }
 }
 
 /* Every mix of these amounts, as a part of the base. The odd base gives limits with cents. */
@@ -828,22 +1419,19 @@ async function main() {
   console.log(`  ${checked.map((one) => one.name).join(", ")}`);
   console.log(`Left out (${leftOut.length}):`);
   for (const line of leftOut) console.log(`  - ${line}`);
-  const over = checked.filter(
-    ({ facts, lines: printed }) => printed.line14 > facts.contributionBase * 0.2,
-  );
-  console.log(
-    `Above 20% of income, where a limit can apply: ${over.map((one) => one.name).join(", ")}`,
-  );
-
+  reportLimits(tracker, checked);
   const unlisted = checked.filter(({ facts }) => facts.propertyStatedAsTotal > 500);
   console.log(
     `Property over $500 stated as one total, so Form 8283 is not tested (the engine asks for each gift): ${unlisted.map((one) => one.name).join(", ") || "none"}`,
   );
 
+  const beforeExamples = tracker.passed;
   workedExamples(tracker);
-  console.log(`Worked examples passed: ${tracker.passed - returnsPassed}.`);
+  console.log(`Worked examples passed: ${tracker.passed - beforeExamples}.`);
+  console.log(`Regulation examples run: ${runRegulationExamples(tracker)}.`);
   console.log(`Worksheet 2 portfolios compared: ${worksheetPortfolios(tracker)}.`);
   negativeTests(tracker, checked);
+  reportKnownDifferences(tracker);
   tracker.finish("IRC 170");
 }
 
