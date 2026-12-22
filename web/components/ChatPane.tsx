@@ -6,6 +6,7 @@ import { Markdown } from "@/components/Markdown";
 import { PlanRail } from "@/components/PlanRail";
 import { useStickToBottom } from "@/components/useStickToBottom";
 import { cn } from "@/lib/cn";
+import { type SentFile } from "@/lib/documents";
 import { type TaxReturn } from "@/lib/returns";
 import { withoutCutToken, withValues } from "@/lib/tokens";
 import { type FormEvent, useEffect, useRef, useState } from "react";
@@ -73,7 +74,7 @@ interface MessageBubbleProps {
 }
 
 function MessageBubble({ msg, cadeBusy, isLast }: MessageBubbleProps) {
-  const { tokenValues } = useAppShell();
+  const { tokenValues, state } = useAppShell();
   const arriving = cadeBusy && isLast && tokenValues !== null;
   const content = arriving ? withoutCutToken(msg.content) : msg.content;
   return (
@@ -87,18 +88,9 @@ function MessageBubble({ msg, cadeBusy, isLast }: MessageBubbleProps) {
             : "max-w-full pt-0.5 text-[14px] leading-relaxed text-ink-primary",
         )}
       >
-        {msg.attachmentName && (
-          <div
-            className={
-              msg.role === "user"
-                ? "mb-1.5 flex items-center gap-1.5 text-xs opacity-80"
-                : "mb-1.5 flex items-center gap-1.5 text-xs text-ink-muted"
-            }
-          >
-            <span>📎</span>
-            <span className="truncate">{msg.attachmentName}</span>
-          </div>
-        )}
+        {msg.files?.map((file, index) => (
+          <FileChip key={index} file={file} />
+        ))}
         {msg.attachmentError && (
           <div role="alert" className="mb-1.5 rounded-md bg-bg-panel px-2 py-1 text-xs text-danger">
             Not saved to your documents: {msg.attachmentError}
@@ -110,10 +102,29 @@ function MessageBubble({ msg, cadeBusy, isLast }: MessageBubbleProps) {
           ) : (
             withValues(content, tokenValues)
           )
+        ) : cadeBusy && msg.awaitsFile && state?.redacting ? (
+          <span role="status" className="animate-pulse-soft text-ink-muted">
+            Reading your document…
+          </span>
         ) : (
           cadeBusy && <TypingDots />
         )}
       </div>
+    </div>
+  );
+}
+
+function FileChip({ file }: { file: SentFile }) {
+  const { tokenValues } = useAppShell();
+  return (
+    <div className="mb-1.5 text-xs">
+      <div className="flex items-center gap-1.5 opacity-80">
+        <span>📎</span>
+        <span className="truncate">{withValues(file.name, tokenValues)}</span>
+      </div>
+      {file.problem && (
+        <div className="mt-1 rounded-md bg-bg-panel px-2 py-1 text-warn">{file.problem}</div>
+      )}
     </div>
   );
 }

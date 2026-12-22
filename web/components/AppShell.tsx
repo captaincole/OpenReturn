@@ -110,7 +110,10 @@ export function AppShell({
 
   /* Every text the page shows that can hold a token. */
   const withTokens = [
-    ...chat.messages.map((message) => message.content),
+    ...chat.messages.flatMap(({ content, files = [] }) => [
+      content,
+      ...files.map((file) => file.name),
+    ]),
     ...(state?.plan ?? []).map((item) => item.title),
   ];
   const tokenValues = useTokenValues(state?.redacting ?? false, withTokens.join("\n"));

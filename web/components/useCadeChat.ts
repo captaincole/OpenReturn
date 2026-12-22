@@ -4,20 +4,14 @@
 
 import { UnauthorizedError } from "@/lib/api";
 import { getUserId } from "@/lib/auth";
+import { chatMessagesOf, type ChatMessage } from "@/lib/chatMessages";
 import { DEDUCTIONS_CONVERSATION, RETURN_CONVERSATION, type Conversation } from "@/lib/chatSession";
 import { makeMastraClient } from "@/lib/mastraClient";
 import { type TaxReturn } from "@/lib/returns";
 import { uploadDocument } from "@/lib/uploads";
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 
-export interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  attachmentName?: string;
-  /* Why the attachment is not in the filing's documents, when its upload failed. */
-  attachmentError?: string;
-}
+export type { ChatMessage };
 
 export interface SendChatOpts {
   text?: string;
@@ -76,36 +70,6 @@ async function buildPayload(text: string, file: File | undefined): Promise<unkno
   ];
 }
 
-function convertThreadMessages(
-  messages: Array<{
-    id: string;
-    role: string;
-    content?: {
-      parts?: Array<{ type: string; text?: string }>;
-      experimental_attachments?: Array<{ name?: string }>;
-    };
-  }>,
-): ChatMessage[] {
-  const converted: ChatMessage[] = [];
-  for (const message of messages) {
-    if (message.role !== "user" && message.role !== "assistant") continue;
-    const parts = message.content?.parts ?? [];
-    const text = parts
-      .filter((part): part is { type: "text"; text: string } => part.type === "text")
-      .map((part) => part.text)
-      .join("");
-    const attachmentName = message.content?.experimental_attachments?.[0]?.name ?? undefined;
-    if (!text && !attachmentName) continue;
-    converted.push({
-      id: message.id,
-      role: message.role,
-      content: text || (attachmentName ? `Uploaded ${attachmentName}` : ""),
-      attachmentName,
-    });
-  }
-  return converted;
-}
-
 interface ChatCtx {
   conversation: Conversation;
   userId: string;
@@ -131,7 +95,7 @@ async function loadChatHistoryImpl(ctx: ChatCtx): Promise<void> {
       agentId: ctx.conversation.agentId,
     });
     const res = await thread.listMessages({ perPage: 200 });
-    const converted = convertThreadMessages(res.messages);
+    const converted = chatMessagesOf(res.messages);
     ctx.setMessages((current) => (current.length > 0 ? current : converted));
   } catch {
     // No thread yet, or the request failed: keep the buffer empty.
@@ -151,6 +115,10 @@ async function streamTurn(
       resource: freshUserId,
     },
   });
+  /* The server answers once the message's file is read. */
+  ctx.setMessages((prev) =>
+    prev.map((msg) => (msg.id === assistantId ? { ...msg, awaitsFile: false } : msg)),
+  );
   await stream.processDataStream({
     onChunk: async (chunk) => {
       if (chunk.type === "text-delta") {
@@ -211,9 +179,14 @@ async function sendChatImpl(ctx: ChatCtx, sendOpts: SendChatOpts): Promise<void>
     id: freshId("u"),
     role: "user",
     content: text || (file ? `Uploaded ${file.name}` : ""),
-    attachmentName: file?.name,
+    files: file && [{ name: file.name }],
   };
-  const assistantMsg: ChatMessage = { id: freshId("a"), role: "assistant", content: "" };
+  const assistantMsg: ChatMessage = {
+    id: freshId("a"),
+    role: "assistant",
+    content: "",
+    awaitsFile: Boolean(file),
+  };
   ctx.setMessages((prev) => [...prev, userMsg, assistantMsg]);
 
   if (file && !sendOpts.skipUpload) {
