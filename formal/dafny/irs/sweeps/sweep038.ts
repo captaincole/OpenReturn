@@ -9,20 +9,20 @@
  * Facts that come from a line of the engine, because the amount belongs to another section:
  *   alternativeMinimumTax          Form 6251 line 11. sweep055 checks it
  *   minimumTaxBeforeForeignCredit  Form 6251 line 7. sweep055 checks it
- *   foreignTaxCredit               Schedule 3 line 1. sweepTier1 checks it with Form 1116
  *
- * Nothing checks these amounts. They can be wrong here and in the engine alike:
+ * Nothing in this folder checks these amounts. They can be wrong here and in the engine alike:
+ *   foreignTaxCredit               Schedule 3 line 1 (§ 901 and Form 1116)
  *   regularTaxLiability            Form 1040 line 16 + Schedule 2 line 1z (§ 26(b))
  *   amtForeignTaxCredit            Form 6251 line 8 (§ 59(a))
- *   otherSubpartAandBCredits       Form 1040 line 19 and Schedule 3 lines 2 to 7, less 6a, 6b and 6k. sweepCore
- *                                  checks line 19 and Schedule 3 lines 2, 3 and 4 only
+ *   otherSubpartAandBCredits       Form 1040 line 19 and Schedule 3 lines 2 to 7, less 6a, 6b and 6k. Only
+ *                                  line 19 (sweep024) and Schedule 3 line 3 (sweep025a) are checked
  *   taxableIncome                  Form 1040 line 15 (§ 63)
  *   credits[].amount               a credit of the taxpayer's own business: the line of its credit form before the
  *                                  Schedule K-1 credits (§§ 40 to 51)
  *   credits[].allowedUnder469      each passive credit allowed. Only Form 3800 prints it, in Part III column (g)
  *                                  and Part IV column (e). So those columns, and lines 3, 24 and 33, are not
  *                                  checked for one passive credit: they add up, and their sum is Form 8582-CR
- *                                  line 37, which sweepTier1 checks
+ *                                  line 37, which nothing here checks
  *
  * credits[].payrollTaxPortion is Form 6765 line 36. The module figures it from the election and compares.
  *
