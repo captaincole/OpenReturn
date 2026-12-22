@@ -288,6 +288,15 @@ Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-2
 - **Followed:** the statute, more than $500 for one property with its similar items. **Not followed:** the header of Form 8283, more than $500 for all property. The engine files the form in both cases, which passes under both.
 - **Dollars:** none on Schedule A.
 
+### `170-F12A-CLAIMED-VALUE`: which vehicles need Form 1098-C
+
+- **The question:** § 170(f)(12)(A) starts for a vehicle "the claimed value of which exceeds $500". The words can mean the deduction claimed or the fair market value.
+- **Followed:** the deduction claimed. [Notice 2005-44](https://www.irs.gov/pub/irs-drop/n-05-44.pdf) sorts vehicles into "Deductions in excess of $500" (section 3) and "Deductions of $500 or less" (section 4). In its Example 4 a car worth $800 is sold for $400. With only the acknowledgment of § 170(f)(8), the donor "may be allowed a deduction not to exceed $500". The [Instructions for Form 1098-C](https://www.irs.gov/pub/irs-pdf/i1098c.pdf) say that without the acknowledgment of § 170(f)(12) "the donor cannot claim a deduction of more than $500 for that vehicle".
+- **Not followed:** Pub. 526, Cars, Boats, and Airplanes: "a claimed FMV of more than $500", and "If you don't attach Form 1098-C (or other statement), you can't deduct your contribution".
+- **What the module does:** with no form it allows at most $500, not zero. A taxpayer can always claim less; the module checks the most that the law allows, as it does for a low sale price.
+- **Dollars:** a car worth $800 with a basis of $400, sold by the church for $300, and no form. Followed: $400. Not followed: $0. The engine asks for the form and gives no amount.
+- **Not in the facts:** a gift of $250 or more needs the acknowledgment of § 170(f)(8). Neither the module nor the engine asks for it.
+
 ## Section 36B: the premium tax credit
 
 Module `IRC_036B_PremiumTaxCredit.dfy`. The module follows another text than the plain words of § 36B in our library in each conflict below but the last, and gives the source. Sources read for the two effective dates:
