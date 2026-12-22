@@ -767,3 +767,78 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 - **Not followed:** column (g) for this year's loss, as the engine does. The heading of the column, "Passive loss allowed", is the only text for it.
 - **OPEN: for a person,** as a second part of row 1.
 - **Dollars:** none. Scenario `bayle`: $6,000 of this year in column (g), and scenario `mahan`: $198.
+
+## Section 1031: like-kind exchanges
+
+`IRC_1031_LikeKindExchange` records ten conflicts. Three depart from the standard order (`1031-EXCHANGE-EXPENSES-OFFSET`, `1031-LIABILITY-NETTING`, `1031-SEVERAL-PROPERTIES-NETTING`) and rest on the evidence below. Read for all: § 1031, §§ 1245(a), (b)(4), (d) and 1250(d)(4), (h), 26 CFR §§ 1.1031(a)-1 to 1.1031(k)-1 with the examples that decide a dollar, §§ 1.1245-1, 1.1245-4, 1.1245-5 and 1.1250-3(d), the 2025 Form 8824 with its instructions, and Pub. 544.
+
+### `1031-RECAPTURE-BOOT-CAP`: recapture above the money received
+
+- **Followed:** §§ 1245(b)(4) and 1250(d)(4)(A), which set limits above the money received. §§ 1245(d) and 1250(h) say that they apply "notwithstanding any other provision of this subtitle". **Not followed:** the limit of § 1031(b) alone. The form and the engine agree with the statute.
+- **Example of the regulation:** [26 CFR § 1.1245-5(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.1245-5): Jones receives no money and recognizes $2,500 under § 1245(a)(1).
+- **Case:** *Gerhardt v. Commissioner*, 160 T.C. No. 9 (2023): § 1245 taxed the gain on hog buildings and equipment that were exchanged for property without § 1245 parts, although § 1031 was met. The opinion was not opened. Read: [Boutin Jones](https://boutinjones.com/hog-buildings-are-like-kind-to-cape-property-yes-but-the-strange-nexus-of-section-1031-and-section-1245/), which reports the holding.
+
+### `1031-EXCHANGE-EXPENSES-OFFSET`: a broker's commission
+
+- § 1031(b) limits the gain to "the sum of such money". It does not name expenses.
+- **Followed:** expenses come off the money first, and the rest goes to basis. **Not followed:** the money counts in full.
+- **Published evidence:** [Pub. 544](https://www.irs.gov/publications/p544), "Exchange expenses": "subtract the expenses from the cash or FMV of the non-like-kind property". Its example has $10,000 of cash, $5,000 of expenses and a recognized gain of $5,000, not $10,000. The IRS ruled so in Rev. Rul. 72-456, 1972-2 C.B. 468. Its own text was not found online; a [practitioner's guide](https://www.ipx1031.com/resources/quartaro/reference-book.pdf) states it: commissions "are offset against cash received in computing gain and are added to the basis of the Replacement Property".
+
+### `1031-LIABILITY-NETTING`: mortgages on both sides
+
+- **Not followed:** § 1031(d), last sentence, read alone: a liability that the other party assumes is "money received by the taxpayer", with no offset.
+- **Followed:** [26 CFR § 1.1031(b)-1(c)](https://www.law.cornell.edu/cfr/text/26/1.1031(b)-1) and [§ 1.1031(d)-2](https://www.law.cornell.edu/cfr/text/26/1.1031(d)-2), Example 2: liabilities assumed, cash paid and other property given offset it. Cash received is not offset. The form and the engine do the same.
+- **Dollars (D in Example 2):** a mortgage of $80,000 given up, one of $150,000 taken over, and $40,000 of cash. Followed: $40,000 recognized. Not followed: $120,000.
+
+### `1031-SEVERAL-PROPERTIES-NETTING`: more than one property on a side
+
+- **Not followed:** § 1031(b), read alone: all the money and other property received.
+- **Followed:** [26 CFR § 1.1031(j)-1](https://www.law.cornell.edu/cfr/text/26/1.1031(j)-1): the gain is limited to the shortfall in like-kind value, so money and other property given offset what is received. Since 2018 only real property qualifies, so an exchange has one group, unless land in the United States and land abroad are both given and received.
+- **Dollars (U in Example 5):** U gives two properties and a grader, and receives one property and a railroad car worth $1,000. Followed: $0 on the land. By lines 15 to 20 of the form: $1,000. The form's instructions send such an exchange to an attached statement.
+- The engine's fact holds one property on each side, so it cannot describe this exchange. The results differ only when money or other property goes both ways (`Lemma_NettingMattersOnlyBothWays`).
+
+### `1031-HOME-EXCLUSION-GAIN-LEFT`: a former home, and money above the gain
+
+- **Followed:** § 121(a): the excluded gain is not income, so § 1031(b) can recognize only the rest. [Rev. Proc. 2005-14](https://bradfordtaxinstitute.com/Endnotes/Rev_Proc_2005-14.pdf), section 4.02(1): "Section 121 must be applied to gain realized before applying § 1031".
+- **Not followed:** the Form 8824 instructions, "Property Used as Home", step 2: the smaller of line 15 less the exclusion, or line 19 in full. The engine follows them.
+- **Dollars:** basis $200,000, land worth $180,000 and $300,000 of cash received, $250,000 excluded. The gain is $280,000, so $30,000 is left. Followed: $30,000 taxed. Not followed: $50,000, and a basis $20,000 above the value of the land. The six examples of the revenue procedure do not reach this case.
+
+### `1031-1245-PARTS-OWN-LIMIT`: recapture on the § 1245 parts
+
+- **Followed:** § 1245(a)(1) and [26 CFR § 1.1245-1(a)(1), (a)(5)](https://www.law.cornell.edu/cfr/text/26/1.1245-1): the gain is figured for the § 1245 property alone, on its share of the amount realized. [26 CFR § 1.1245-4(d)(4)](https://www.law.cornell.edu/cfr/text/26/1.1245-4): the § 1245 property given up is replaced first by the § 1245 property received. Its example (Smith) is a theorem of the module.
+- **Not followed:** Form 8824 line 21, which takes the gain of the whole exchange and all the property received that is not § 1245 property. The engine follows it (decision A4). Pub. 544 does too: its second example does not say what the § 1245 parts were worth.
+- **Dollars:** a building with § 1245 parts worth $55,000 ($35,000 of depreciation) for one with parts of the same value, and no money. Followed: nothing recognized. Not followed: $35,000 of ordinary income.
+- **Published commentary agrees:** the [Journal of Accountancy, August 2005](https://www.journalofaccountancy.com/issues/2005/aug/thebestofbothworlds/): Joan Brown gives $1 million of § 1245 property with $430,000 of depreciation, receives $700,000 of it, and recaptures $300,000, "the difference". By line 21 she recaptures $430,000. [The Tax Adviser, February 2021](https://www.thetaxadviser.com/newsletters/2021/feb/final-sec-1031-regulations-cost-segregation-studies/): the taxpayer avoids recapture "because there is at least an equal amount ($80,000) of five-year components in the replacement property".
+- **Money counts as property acquired.** The table in 26 CFR § 1.1250-3(d)(6)(iv), to which § 1.1245-4(d)(7) sends, lists cash under "Acquired".
+- **A loss on the whole, a gain on the parts:** basis $300,000, value $220,000, parts worth $55,000 with $35,000 of depreciation and no basis left. Followed: $35,000 of ordinary income, "determined separately for each item of section 1245 property" (§ 1.1245-1(a)(1)). Not followed: $0, because line 21 stops at line 19.
+- **Not decided:** scenarios `dobraine` and `kwamesa`. The engine does not ask what the bins were worth. Its $18,000 is right from $68,951 up, and line 21 is $0 up to $50,699. This is a question for the intake.
+
+### `1031-1245-BASIS-RESIDUE`: the basis of § 1245 property and other property
+
+- **Followed:** [26 CFR § 1.1245-5(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.1245-5): the property received that is not § 1245 property takes "the fair market value thereof, and the residue" goes to the § 1245 property. **Not followed:** the Form 8824 instructions, lines 25a to 25c, by fair market value. The engine follows them.
+- **Dollars (Jones, with a basis of $4,000 and $8,500 of depreciation):** $3,500 recognized and a basis of $7,500. Followed: $3,500 and $4,000. Not followed: $2,100 and $5,400. No tax this year.
+- **Scope:** the example gives § 1245 property alone. When other property is given up too, no text says how the residue is found, and the module shares by value. The other property never takes more than the whole basis.
+
+### `1031-F4-EXCEPTIONS`: a related person sold property into the exchange, and an exception applies
+
+- **Followed:** § 1031(f)(2) lists the exceptions "for purposes of paragraph (1)(C)", so a death or an involuntary conversion does not lift § 1031(f)(4). A showing that tax avoidance was not a principal purpose does: paragraph (4) asks whether the exchange was "structured to avoid the purposes of this subsection".
+- **Not followed:** the Form 8824 instructions, line 7, and the note on the form, which accept each exception of line 11. The engine follows them.
+- **OPEN: for a person.** The engine's fact says that the related person sold the property into the exchange. It does not say that the exchange was structured to avoid the subsection, and an estate may sell for other reasons. No commentary was found.
+- **Dollars:** a gain of $120,000, and a sister's estate sold the land into the exchange. Followed: $120,000. Not followed: $0.
+
+### Two facts that the engine does not ask
+
+These are not conflicts between texts. Each example has a gain of $120,000. The law taxes it, and the engine taxes $0.
+
+- **The new property came before the transfer.** 26 CFR § 1.1031(k)-1(a): the taxpayer transfers property "and subsequently receives" the other. [Pub. 544](https://www.irs.gov/publications/p544): the rules "do not generally apply" when the new property comes first, except through a titleholder under Rev. Proc. 2000-37, for 180 days at most. The module takes the arrangement as a fact.
+- **Land outside the United States.** § 1031(h). The engine prints the description, which names the country, and no rule reads it.
+
+### `1031-1250-BASIS-SPLIT`: the building's share of the basis
+
+- **Followed:** § 1250(d)(4)(D), last sentence, and [26 CFR § 1.1250-3(d)(4) with (d)(2)(iii)](https://www.law.cornell.edu/cfr/text/26/1.1250-3): the building counts for its value less the recapture put off. **Not followed:** the Form 8824 instructions, lines 25a to 25c, "proportionate to their FMVs". The engine follows them.
+- **Dollars (Finley in the instructions):** $5,000 is put off. Followed: line 25a $130,233 and line 25b $44,767. Not followed: $131,250 and $43,750. No tax this year. The 2026 [instructions](https://www.irs.gov/pub/irs-prior/i8824--2026.pdf) print the same example, and no text was found that explains it.
+
+### `1031-F1-EXCLUDED-GAIN`: a related person sells after the exchange of a former home
+
+- **Followed:** § 1031(f)(1) ends the "nonrecognition of gain or loss under this section". A gain that § 121 excluded was not put off under § 1031. **Not followed:** the Form 8824 instructions, line 7, "Report the deferred gain or (loss) from line 24": line 24 still holds the excluded gain. The engine follows them.
+- **Dollars (Example 1 of the revenue procedure, with a sale by a sister):** gain $280,000, $250,000 excluded. Followed: $30,000. Not followed: $280,000.
