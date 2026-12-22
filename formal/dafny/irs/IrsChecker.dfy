@@ -123,10 +123,6 @@ module IrsChecker {
     IRC_164_SaltCap.DEFAULT_POLICY
   }
 
-  function DefaultAmtPolicy(): IRC_055_AMT.Policy {
-    IRC_055_AMT.DefaultPolicy2025()
-  }
-
   function DefaultPtcPolicy(): IRC_036B_PremiumTaxCredit.Policy {
     IRC_036B_PremiumTaxCredit.Standard2025Policy()
   }
@@ -139,7 +135,6 @@ module IrsChecker {
   function ActiveRuleConflicts(): seq<RuleConflictRecord> {
     [
       IRC_032_EarnedIncome.ConflictRecord(),
-      IRC_055_AMT.ConflictRecord(),
       IRC_083_422_EquityComp.ConflictRecord(),
       IRC_121_HomeSaleExclusion.ConflictRecord(),
       IRC_164_SaltCap.ConflictRecord(),
@@ -154,6 +149,7 @@ module IrsChecker {
     + IRC_025C_025D_ResidentialEnergy.ConflictRecords()
     + IRC_038_GeneralBusinessCredit.ConflictRecords()
     + IRC_053_PriorYearAmtCredit.ConflictRecords()
+    + IRC_055_AMT.ConflictRecords()
     + IRC_061_103_ScheduleB_C.ConflictRecords()
     + IRC_072t_4973_RetirementPenalties.ModuleConflictRecords()
     + IRC_1031_LikeKindExchange.ConflictRecords()
