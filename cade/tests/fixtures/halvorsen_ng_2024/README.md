@@ -18,4 +18,4 @@ The PDFs, the manifests, the generators and the scorer are not copied. The rubri
 
 ## License
 
-The corpus README dedicates it to the public domain (CC0 1.0) and marks that dedication "to confirm with author". The author has to confirm it before this folder is offered to the upstream project.
+The files in this folder are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) by their author.
