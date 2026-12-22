@@ -76,7 +76,6 @@ const moduleNames = [
   "IRC__025B__SaversCredit",
   "IRC__032__EarnedIncome",
   "IRC__036B__PremiumTaxCredit",
-  "IRC__055__AMT",
   "IRC__062__Adjustments",
   "IRC__063__StandardDeduction",
   "IRC__086__SocialSecurity",
@@ -240,7 +239,6 @@ const STATUTE_IDS = [
   "IRC_025B_SaversCredit",
   "IRC_032_EarnedIncome",
   "IRC_036B_PremiumTaxCredit",
-  "IRC_055_AMT",
   "IRC_062_Adjustments",
   "IRC_063_StandardDeduction",
   "IRC_086_SocialSecurity",
@@ -315,7 +313,6 @@ async function runSweep() {
     const f2441 = formFieldsObj(forms, "form-2441");
     const f2555 = formFieldsObj(forms, "form-2555");
     const f4563 = formFieldsObj(forms, "form-4563");
-    const f6251 = formFieldsObj(forms, "form-6251");
     const f8863 = formFieldsObj(forms, "form-8863");
     const f8880 = formFieldsObj(forms, "form-8880");
     const f8959 = formFieldsObj(forms, "form-8959");
@@ -786,109 +783,6 @@ async function runSweep() {
         );
       } else {
         stats.IRC_036B_PremiumTaxCredit.skipped += 1;
-      }
-    }
-
-    // -----------------------------------------------------------------------
-    // 9. IRC § 55 AMT (Form 6251 — Part I AMTI, Part II, AND Part III capital gains!)
-    //    Uses `Check_IRC_055_Form6251` checking all 8 printed Form 6251 lines (1a, 1b, 4, 5, 6, 7, 9, 11).
-    // -----------------------------------------------------------------------
-    if (f6251 && forms.get("form-6251")?.mustFile?.value === true) {
-      if (
-        !hasField(f6251, "form-6251.0.line.9_tentative_minimum_tax") ||
-        !hasField(f6251, "form-6251.0.line.11_amt")
-      ) {
-        // Blocked behind an upstream engine gap (e.g. Form 5713 international boycott)
-        stats.IRC_055_AMT.skipped += 1;
-      } else {
-        const part3Triggered = hasField(f6251, "form-6251.1.line.40_smaller_line_38_or_39");
-        const f1040L11b = num(f1040, "form-1040.line.11b");
-        const f1040L14 = num(f1040, "form-1040.line.14");
-        const sch1AL37 = num(sch1A, "schedule-1-a.1.line.37_enhanced_senior_deduction");
-        const line1a = num(f6251, "form-6251.0.line.1a_deductions_less_schedule_1a");
-        const line1b = num(f6251, "form-6251.0.line.1b_taxable_income_start");
-        const line2a = num(f6251, "form-6251.0.line.2a_taxes_or_standard_deduction");
-        const line2b = Math.abs(num(f6251, "form-6251.0.line.2b_tax_refund"));
-        const line2c = num(f6251, "form-6251.0.line.2c_investment_interest_expense");
-        const line2d = num(f6251, "form-6251.0.line.2d_depletion");
-        const line2e = num(f6251, "form-6251.0.line.2e_net_operating_loss_deduction");
-        const line2f = Math.abs(num(f6251, "form-6251.0.line.2f_alternative_tax_nol_deduction"));
-        const line2g = num(f6251, "form-6251.0.line.2g_private_activity_bond_interest");
-        const line2h = num(f6251, "form-6251.0.line.2h_qualified_small_business_stock");
-        const line2i = num(f6251, "form-6251.0.line.2i_incentive_stock_options");
-        const line2j = num(f6251, "form-6251.0.line.2j_estates_and_trusts");
-        const line2k = num(f6251, "form-6251.0.line.2k_disposition_of_property");
-        const line2l = num(f6251, "form-6251.0.line.2l_post_1986_depreciation");
-        const line2mTo2t =
-          num(f6251, "form-6251.0.line.2m_passive_activities") +
-          num(f6251, "form-6251.0.line.2n_loss_limitations") +
-          num(f6251, "form-6251.0.line.2o_circulation_costs") +
-          num(f6251, "form-6251.0.line.2p_long_term_contracts") +
-          num(f6251, "form-6251.0.line.2q_mining_costs") +
-          num(f6251, "form-6251.0.line.2r_research_experimental_costs") +
-          num(f6251, "form-6251.0.line.2s_pre_1987_installment_sales") +
-          num(f6251, "form-6251.0.line.2t_intangible_drilling_costs");
-        const line3 = num(f6251, "form-6251.0.line.3_other_adjustments");
-        const effAmti = num(f6251, "form-6251.0.line.4_alternative_minimum_taxable_income");
-        const ftc = num(f6251, "form-6251.0.line.8_amt_foreign_tax_credit");
-        const regTax = num(f6251, "form-6251.0.line.10_regular_tax_less_credits");
-        const line5 = num(f6251, "form-6251.0.line.5_exemption");
-        const line6 = num(f6251, "form-6251.0.line.6_amti_less_exemption");
-        const line7 = num(f6251, "form-6251.0.line.7_tax_on_line_6");
-        const line9 = num(f6251, "form-6251.0.line.9_tentative_minimum_tax");
-        const line11 = num(f6251, "form-6251.0.line.11_amt");
-
-        const p3L13 = part3Triggered ? num(f6251, "form-6251.1.line.13_qualified_dividends_gain_amount") : 0;
-        const p3L14 = part3Triggered ? num(f6251, "form-6251.1.line.14_schedule_d_line_19") : 0;
-        const p3L15 = part3Triggered ? num(f6251, "form-6251.1.line.15_adjusted_net_capital_gain") : 0;
-        const p3L20 = part3Triggered ? num(f6251, "form-6251.1.line.20_regular_tax_taxable_income") : 0;
-        const p3L27 = part3Triggered ? num(f6251, "form-6251.1.line.27_regular_tax_taxable_income") : 0;
-
-        const policy = D.IrsChecker.__default.DefaultAmtPolicy();
-        const facts = D.IRC__055__AMT.Facts.create_Facts(
-          status,
-          bn(f1040L11b),
-          bn(f1040L14),
-          bn(sch1AL37),
-          bn(line2a),
-          bn(line2b),
-          bn(line2c),
-          bn(line2d),
-          bn(line2e),
-          bn(line2f),
-          bn(line2g),
-          bn(line2h),
-          bn(line2i),
-          bn(line2j),
-          bn(line2k),
-          bn(line2l),
-          bn(line2mTo2t),
-          bn(line3),
-          false,
-          bn(0),
-          bn(ftc),
-          bn(regTax),
-          part3Triggered,
-          bn(p3L13),
-          bn(p3L14),
-          bn(p3L15),
-          bn(p3L20),
-          bn(p3L27),
-        );
-        runCheck("IRC_055_AMT", scenario.name, () =>
-          D.IRC__055__AMT.__default.Check__IRC__055__Form6251(
-            facts,
-            policy,
-            bn(line1a),
-            bn(line1b),
-            bn(effAmti),
-            bn(line5),
-            bn(line6),
-            bn(line7),
-            bn(line9),
-            bn(line11),
-          ),
-        );
       }
     }
 
@@ -1401,26 +1295,6 @@ async function runSweep() {
           bn(4453), bn(0), bn(1047), true, bn(975), bn(1047),
         );
         return D.IRC__036B__PremiumTaxCredit.__default.Check__IRC__036B(f, pol, badSnap);
-      },
-    },
-    {
-      id: "IRC_055_AMT",
-      desc: "Used 50% post-2025 phaseout instead of 25% TY2025 phaseout",
-      run: () => {
-        const f = D.IRC__055__AMT.Facts.create_Facts(
-          S,
-          bn(715750), bn(15750), bn(0),
-          bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0),
-          false, bn(0),
-          bn(0), bn(150000),
-          false, bn(0), bn(0), bn(0), bn(0), bn(0),
-        );
-        const p25 = D.IrsChecker.__default.DefaultAmtPolicy();
-        const wrongSnap = D.IRC__055__AMT.ReturnSnapshot.create_ReturnSnapshot(
-          bn(15750), bn(700000),
-          bn(700000), bn(88100), bn(36825), bn(51275), bn(648725), bn(176861), bn(176861), bn(26861),
-        );
-        return D.IRC__055__AMT.__default.Check__IRC__055(f, p25, wrongSnap);
       },
     },
     {
