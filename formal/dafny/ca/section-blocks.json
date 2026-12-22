@@ -1,0 +1,623 @@
+{
+  "generatedFrom": {
+    "corpusVersion": "corpus-v24",
+    "corpusSha256": "625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8",
+    "lawVersion": "law-v3",
+    "lawSha256": "ffddcb98a3351b8f0634b34c19482118a51448494736717008ec8d61cfeeccc7"
+  },
+  "sections": {
+    "ca-rtc-2025::sec::s17024.5": [
+      "ca-rtc-2025::sec::s17024.5::a-1",
+      "ca-rtc-2025::sec::s17024.5::a-1-cont",
+      "ca-rtc-2025::sec::s17024.5::a-1-cont-p2",
+      "ca-rtc-2025::sec::s17024.5::a-2",
+      "ca-rtc-2025::sec::s17024.5::a-3",
+      "ca-rtc-2025::sec::s17024.5::b",
+      "ca-rtc-2025::sec::s17024.5::b-1",
+      "ca-rtc-2025::sec::s17024.5::b-10",
+      "ca-rtc-2025::sec::s17024.5::b-11",
+      "ca-rtc-2025::sec::s17024.5::b-12",
+      "ca-rtc-2025::sec::s17024.5::b-13",
+      "ca-rtc-2025::sec::s17024.5::b-2",
+      "ca-rtc-2025::sec::s17024.5::b-3",
+      "ca-rtc-2025::sec::s17024.5::b-4",
+      "ca-rtc-2025::sec::s17024.5::b-5",
+      "ca-rtc-2025::sec::s17024.5::b-6",
+      "ca-rtc-2025::sec::s17024.5::b-7",
+      "ca-rtc-2025::sec::s17024.5::b-8",
+      "ca-rtc-2025::sec::s17024.5::b-9",
+      "ca-rtc-2025::sec::s17024.5::c",
+      "ca-rtc-2025::sec::s17024.5::d",
+      "ca-rtc-2025::sec::s17024.5::e",
+      "ca-rtc-2025::sec::s17024.5::e-1",
+      "ca-rtc-2025::sec::s17024.5::e-2",
+      "ca-rtc-2025::sec::s17024.5::e-3-A",
+      "ca-rtc-2025::sec::s17024.5::e-3-B-i",
+      "ca-rtc-2025::sec::s17024.5::e-3-B-ii",
+      "ca-rtc-2025::sec::s17024.5::e-3-B-iii",
+      "ca-rtc-2025::sec::s17024.5::f",
+      "ca-rtc-2025::sec::s17024.5::g",
+      "ca-rtc-2025::sec::s17024.5::h",
+      "ca-rtc-2025::sec::s17024.5::h-1",
+      "ca-rtc-2025::sec::s17024.5::h-2",
+      "ca-rtc-2025::sec::s17024.5::h-3",
+      "ca-rtc-2025::sec::s17024.5::h-4",
+      "ca-rtc-2025::sec::s17024.5::h-5",
+      "ca-rtc-2025::sec::s17024.5::h-6",
+      "ca-rtc-2025::sec::s17024.5::h-7",
+      "ca-rtc-2025::sec::s17024.5::h-8",
+      "ca-rtc-2025::sec::s17024.5::i"
+    ],
+    "ca-rtc-2025::sec::s17039": [
+      "ca-rtc-2025::sec::s17039::a",
+      "ca-rtc-2025::sec::s17039::a-1",
+      "ca-rtc-2025::sec::s17039::a-10",
+      "ca-rtc-2025::sec::s17039::a-11",
+      "ca-rtc-2025::sec::s17039::a-12",
+      "ca-rtc-2025::sec::s17039::a-2",
+      "ca-rtc-2025::sec::s17039::a-3",
+      "ca-rtc-2025::sec::s17039::a-4",
+      "ca-rtc-2025::sec::s17039::a-5",
+      "ca-rtc-2025::sec::s17039::a-6",
+      "ca-rtc-2025::sec::s17039::a-7",
+      "ca-rtc-2025::sec::s17039::a-8",
+      "ca-rtc-2025::sec::s17039::a-9",
+      "ca-rtc-2025::sec::s17039::b",
+      "ca-rtc-2025::sec::s17039::c-1",
+      "ca-rtc-2025::sec::s17039::c-1-A",
+      "ca-rtc-2025::sec::s17039::c-1-AA",
+      "ca-rtc-2025::sec::s17039::c-1-AB",
+      "ca-rtc-2025::sec::s17039::c-1-AC",
+      "ca-rtc-2025::sec::s17039::c-1-AD",
+      "ca-rtc-2025::sec::s17039::c-1-AE",
+      "ca-rtc-2025::sec::s17039::c-1-AF",
+      "ca-rtc-2025::sec::s17039::c-1-AG",
+      "ca-rtc-2025::sec::s17039::c-1-AH",
+      "ca-rtc-2025::sec::s17039::c-1-AI",
+      "ca-rtc-2025::sec::s17039::c-1-B",
+      "ca-rtc-2025::sec::s17039::c-1-C",
+      "ca-rtc-2025::sec::s17039::c-1-D",
+      "ca-rtc-2025::sec::s17039::c-1-E",
+      "ca-rtc-2025::sec::s17039::c-1-F",
+      "ca-rtc-2025::sec::s17039::c-1-G",
+      "ca-rtc-2025::sec::s17039::c-1-H",
+      "ca-rtc-2025::sec::s17039::c-1-I",
+      "ca-rtc-2025::sec::s17039::c-1-J",
+      "ca-rtc-2025::sec::s17039::c-1-K",
+      "ca-rtc-2025::sec::s17039::c-1-L",
+      "ca-rtc-2025::sec::s17039::c-1-M",
+      "ca-rtc-2025::sec::s17039::c-1-N",
+      "ca-rtc-2025::sec::s17039::c-1-O",
+      "ca-rtc-2025::sec::s17039::c-1-P",
+      "ca-rtc-2025::sec::s17039::c-1-Q",
+      "ca-rtc-2025::sec::s17039::c-1-R",
+      "ca-rtc-2025::sec::s17039::c-1-S",
+      "ca-rtc-2025::sec::s17039::c-1-T",
+      "ca-rtc-2025::sec::s17039::c-1-U",
+      "ca-rtc-2025::sec::s17039::c-1-V",
+      "ca-rtc-2025::sec::s17039::c-1-W",
+      "ca-rtc-2025::sec::s17039::c-1-X",
+      "ca-rtc-2025::sec::s17039::c-1-Y",
+      "ca-rtc-2025::sec::s17039::c-1-Z",
+      "ca-rtc-2025::sec::s17039::c-2",
+      "ca-rtc-2025::sec::s17039::d",
+      "ca-rtc-2025::sec::s17039::e",
+      "ca-rtc-2025::sec::s17039::f",
+      "ca-rtc-2025::sec::s17039::g-1",
+      "ca-rtc-2025::sec::s17039::g-2",
+      "ca-rtc-2025::sec::s17039::g-3",
+      "ca-rtc-2025::sec::s17039::h",
+      "ca-rtc-2025::sec::s17039::i",
+      "ca-rtc-2025::sec::s17039::j"
+    ],
+    "ca-rtc-2025::sec::s17039.4": [
+      "ca-rtc-2025::sec::s17039.4::a",
+      "ca-rtc-2025::sec::s17039.4::b",
+      "ca-rtc-2025::sec::s17039.4::c",
+      "ca-rtc-2025::sec::s17039.4::c-1",
+      "ca-rtc-2025::sec::s17039.4::c-10",
+      "ca-rtc-2025::sec::s17039.4::c-11",
+      "ca-rtc-2025::sec::s17039.4::c-12",
+      "ca-rtc-2025::sec::s17039.4::c-2",
+      "ca-rtc-2025::sec::s17039.4::c-3",
+      "ca-rtc-2025::sec::s17039.4::c-4",
+      "ca-rtc-2025::sec::s17039.4::c-5",
+      "ca-rtc-2025::sec::s17039.4::c-6",
+      "ca-rtc-2025::sec::s17039.4::c-7",
+      "ca-rtc-2025::sec::s17039.4::c-8",
+      "ca-rtc-2025::sec::s17039.4::c-9",
+      "ca-rtc-2025::sec::s17039.4::d",
+      "ca-rtc-2025::sec::s17039.4::e",
+      "ca-rtc-2025::sec::s17039.4::f",
+      "ca-rtc-2025::sec::s17039.4::g",
+      "ca-rtc-2025::sec::s17039.4::h",
+      "ca-rtc-2025::sec::s17039.4::i",
+      "ca-rtc-2025::sec::s17039.4::j",
+      "ca-rtc-2025::sec::s17039.4::k",
+      "ca-rtc-2025::sec::s17039.4::l",
+      "ca-rtc-2025::sec::s17039.4::m",
+      "ca-rtc-2025::sec::s17039.4::n",
+      "ca-rtc-2025::sec::s17039.4::o"
+    ],
+    "ca-rtc-2025::sec::s17041": [
+      "ca-rtc-2025::sec::s17041::a",
+      "ca-rtc-2025::sec::s17041::b",
+      "ca-rtc-2025::sec::s17041::c-1",
+      "ca-rtc-2025::sec::s17041::c-2",
+      "ca-rtc-2025::sec::s17041::d",
+      "ca-rtc-2025::sec::s17041::e",
+      "ca-rtc-2025::sec::s17041::f",
+      "ca-rtc-2025::sec::s17041::g",
+      "ca-rtc-2025::sec::s17041::h",
+      "ca-rtc-2025::sec::s17041::i-1",
+      "ca-rtc-2025::sec::s17041::i-2",
+      "ca-rtc-2025::sec::s17041::i-3"
+    ],
+    "ca-rtc-2025::sec::s17043": [
+      "ca-rtc-2025::sec::s17043::a",
+      "ca-rtc-2025::sec::s17043::b",
+      "ca-rtc-2025::sec::s17043::c"
+    ],
+    "ca-rtc-2025::sec::s17045": [
+      "ca-rtc-2025::sec::s17045::text"
+    ],
+    "ca-rtc-2025::sec::s17048": [
+      "ca-rtc-2025::sec::s17048::a",
+      "ca-rtc-2025::sec::s17048::b"
+    ],
+    "ca-rtc-2025::sec::s17052.10": [
+      "ca-rtc-2025::sec::s17052.10::a",
+      "ca-rtc-2025::sec::s17052.10::b",
+      "ca-rtc-2025::sec::s17052.10::b-1",
+      "ca-rtc-2025::sec::s17052.10::b-2",
+      "ca-rtc-2025::sec::s17052.10::b-3",
+      "ca-rtc-2025::sec::s17052.10::b-3-A",
+      "ca-rtc-2025::sec::s17052.10::b-3-B",
+      "ca-rtc-2025::sec::s17052.10::b-3-C",
+      "ca-rtc-2025::sec::s17052.10::c",
+      "ca-rtc-2025::sec::s17052.10::d",
+      "ca-rtc-2025::sec::s17052.10::e",
+      "ca-rtc-2025::sec::s17052.10::f",
+      "ca-rtc-2025::sec::s17052.10::g",
+      "ca-rtc-2025::sec::s17052.10::h",
+      "ca-rtc-2025::sec::s17052.10::i",
+      "ca-rtc-2025::sec::s17052.10::j",
+      "ca-rtc-2025::sec::s17052.10::k"
+    ],
+    "ca-rtc-2025::sec::s17053.12": [
+      "ca-rtc-2025::sec::s17053.12::a",
+      "ca-rtc-2025::sec::s17053.12::b",
+      "ca-rtc-2025::sec::s17053.12::c",
+      "ca-rtc-2025::sec::s17053.12::d"
+    ],
+    "ca-rtc-2025::sec::s17053.30": [
+      "ca-rtc-2025::sec::s17053.30::a",
+      "ca-rtc-2025::sec::s17053.30::b",
+      "ca-rtc-2025::sec::s17053.30::c",
+      "ca-rtc-2025::sec::s17053.30::d",
+      "ca-rtc-2025::sec::s17053.30::e"
+    ],
+    "ca-rtc-2025::sec::s17053.64": [
+      "ca-rtc-2025::sec::s17053.64::a",
+      "ca-rtc-2025::sec::s17053.64::b",
+      "ca-rtc-2025::sec::s17053.64::b-1",
+      "ca-rtc-2025::sec::s17053.64::b-2",
+      "ca-rtc-2025::sec::s17053.64::b-3",
+      "ca-rtc-2025::sec::s17053.64::b-3-A",
+      "ca-rtc-2025::sec::s17053.64::b-3-B",
+      "ca-rtc-2025::sec::s17053.64::b-3-C",
+      "ca-rtc-2025::sec::s17053.64::b-4",
+      "ca-rtc-2025::sec::s17053.64::c",
+      "ca-rtc-2025::sec::s17053.64::d",
+      "ca-rtc-2025::sec::s17053.64::e",
+      "ca-rtc-2025::sec::s17053.64::f",
+      "ca-rtc-2025::sec::s17053.64::g",
+      "ca-rtc-2025::sec::s17053.64::h",
+      "ca-rtc-2025::sec::s17053.64::i",
+      "ca-rtc-2025::sec::s17053.64::j"
+    ],
+    "ca-rtc-2025::sec::s17053.80": [
+      "ca-rtc-2025::sec::s17053.80::a-1",
+      "ca-rtc-2025::sec::s17053.80::a-2",
+      "ca-rtc-2025::sec::s17053.80::b",
+      "ca-rtc-2025::sec::s17053.80::b-1",
+      "ca-rtc-2025::sec::s17053.80::b-2",
+      "ca-rtc-2025::sec::s17053.80::b-3",
+      "ca-rtc-2025::sec::s17053.80::b-4",
+      "ca-rtc-2025::sec::s17053.80::b-5",
+      "ca-rtc-2025::sec::s17053.80::b-6",
+      "ca-rtc-2025::sec::s17053.80::b-7",
+      "ca-rtc-2025::sec::s17053.80::b-8",
+      "ca-rtc-2025::sec::s17053.80::c-1",
+      "ca-rtc-2025::sec::s17053.80::c-2",
+      "ca-rtc-2025::sec::s17053.80::c-3",
+      "ca-rtc-2025::sec::s17053.80::c-4",
+      "ca-rtc-2025::sec::s17053.80::c-5",
+      "ca-rtc-2025::sec::s17053.80::d-1",
+      "ca-rtc-2025::sec::s17053.80::d-2",
+      "ca-rtc-2025::sec::s17053.80::d-3",
+      "ca-rtc-2025::sec::s17053.80::e",
+      "ca-rtc-2025::sec::s17053.80::f",
+      "ca-rtc-2025::sec::s17053.80::g",
+      "ca-rtc-2025::sec::s17053.80::h"
+    ],
+    "ca-rtc-2025::sec::s17053.87": [
+      "ca-rtc-2025::sec::s17053.87::a",
+      "ca-rtc-2025::sec::s17053.87::b-1",
+      "ca-rtc-2025::sec::s17053.87::b-2-A",
+      "ca-rtc-2025::sec::s17053.87::b-2-B",
+      "ca-rtc-2025::sec::s17053.87::c",
+      "ca-rtc-2025::sec::s17053.87::d-1",
+      "ca-rtc-2025::sec::s17053.87::d-1-A",
+      "ca-rtc-2025::sec::s17053.87::d-1-B",
+      "ca-rtc-2025::sec::s17053.87::d-1-C",
+      "ca-rtc-2025::sec::s17053.87::d-1-D",
+      "ca-rtc-2025::sec::s17053.87::d-2",
+      "ca-rtc-2025::sec::s17053.87::e"
+    ],
+    "ca-rtc-2025::sec::s17053.88.5": [
+      "ca-rtc-2025::sec::s17053.88.5::a",
+      "ca-rtc-2025::sec::s17053.88.5::b",
+      "ca-rtc-2025::sec::s17053.88.5::b-1",
+      "ca-rtc-2025::sec::s17053.88.5::b-2",
+      "ca-rtc-2025::sec::s17053.88.5::b-3",
+      "ca-rtc-2025::sec::s17053.88.5::c",
+      "ca-rtc-2025::sec::s17053.88.5::d",
+      "ca-rtc-2025::sec::s17053.88.5::e",
+      "ca-rtc-2025::sec::s17053.88.5::f",
+      "ca-rtc-2025::sec::s17053.88.5::g",
+      "ca-rtc-2025::sec::s17053.88.5::h",
+      "ca-rtc-2025::sec::s17053.88.5::i",
+      "ca-rtc-2025::sec::s17053.88.5::j"
+    ],
+    "ca-rtc-2025::sec::s17054.1": [
+      "ca-rtc-2025::sec::s17054.1::a",
+      "ca-rtc-2025::sec::s17054.1::b",
+      "ca-rtc-2025::sec::s17054.1::c",
+      "ca-rtc-2025::sec::s17054.1::d",
+      "ca-rtc-2025::sec::s17054.1::e",
+      "ca-rtc-2025::sec::s17054.1::f",
+      "ca-rtc-2025::sec::s17054.1::g"
+    ],
+    "ca-rtc-2025::sec::s17054.5": [
+      "ca-rtc-2025::sec::s17054.5::a",
+      "ca-rtc-2025::sec::s17054.5::b",
+      "ca-rtc-2025::sec::s17054.5::c",
+      "ca-rtc-2025::sec::s17054.5::d",
+      "ca-rtc-2025::sec::s17054.5::e"
+    ],
+    "ca-rtc-2025::sec::s17054.7": [
+      "ca-rtc-2025::sec::s17054.7::a",
+      "ca-rtc-2025::sec::s17054.7::b",
+      "ca-rtc-2025::sec::s17054.7::c"
+    ],
+    "ca-rtc-2025::sec::s17055": [
+      "ca-rtc-2025::sec::s17055::a",
+      "ca-rtc-2025::sec::s17055::b"
+    ],
+    "ca-rtc-2025::sec::s17072": [
+      "ca-rtc-2025::sec::s17072::a",
+      "ca-rtc-2025::sec::s17072::b",
+      "ca-rtc-2025::sec::s17072::c"
+    ],
+    "ca-rtc-2025::sec::s17073.5": [
+      "ca-rtc-2025::sec::s17073.5::a",
+      "ca-rtc-2025::sec::s17073.5::b",
+      "ca-rtc-2025::sec::s17073.5::c",
+      "ca-rtc-2025::sec::s17073.5::d"
+    ],
+    "ca-rtc-2025::sec::s17076": [
+      "ca-rtc-2025::sec::s17076::a",
+      "ca-rtc-2025::sec::s17076::b",
+      "ca-rtc-2025::sec::s17076::c"
+    ],
+    "ca-rtc-2025::sec::s17083": [
+      "ca-rtc-2025::sec::s17083::text"
+    ],
+    "ca-rtc-2025::sec::s17087": [
+      "ca-rtc-2025::sec::s17087::a",
+      "ca-rtc-2025::sec::s17087::b",
+      "ca-rtc-2025::sec::s17087::c"
+    ],
+    "ca-rtc-2025::sec::s17087.5": [
+      "ca-rtc-2025::sec::s17087.5::a",
+      "ca-rtc-2025::sec::s17087.5::b"
+    ],
+    "ca-rtc-2025::sec::s17091": [
+      "ca-rtc-2025::sec::s17091::a",
+      "ca-rtc-2025::sec::s17091::b"
+    ],
+    "ca-rtc-2025::sec::s17131.11": [
+      "ca-rtc-2025::sec::s17131.11::text"
+    ],
+    "ca-rtc-2025::sec::s17131.4": [
+      "ca-rtc-2025::sec::s17131.4::a",
+      "ca-rtc-2025::sec::s17131.4::b"
+    ],
+    "ca-rtc-2025::sec::s17131.7": [
+      "ca-rtc-2025::sec::s17131.7::a",
+      "ca-rtc-2025::sec::s17131.7::b"
+    ],
+    "ca-rtc-2025::sec::s17132.10": [
+      "ca-rtc-2025::sec::s17132.10::a",
+      "ca-rtc-2025::sec::s17132.10::b",
+      "ca-rtc-2025::sec::s17132.10::c"
+    ],
+    "ca-rtc-2025::sec::s17132.9": [
+      "ca-rtc-2025::sec::s17132.9::a",
+      "ca-rtc-2025::sec::s17132.9::b",
+      "ca-rtc-2025::sec::s17132.9::c"
+    ],
+    "ca-rtc-2025::sec::s17133": [
+      "ca-rtc-2025::sec::s17133::text"
+    ],
+    "ca-rtc-2025::sec::s17140.3": [
+      "ca-rtc-2025::sec::s17140.3::a",
+      "ca-rtc-2025::sec::s17140.3::b",
+      "ca-rtc-2025::sec::s17140.3::c",
+      "ca-rtc-2025::sec::s17140.3::d-1",
+      "ca-rtc-2025::sec::s17140.3::d-2-A",
+      "ca-rtc-2025::sec::s17140.3::d-2-B",
+      "ca-rtc-2025::sec::s17140.3::d-2-C",
+      "ca-rtc-2025::sec::s17140.3::d-2-D",
+      "ca-rtc-2025::sec::s17140.3::e",
+      "ca-rtc-2025::sec::s17140.3::f",
+      "ca-rtc-2025::sec::s17140.3::text"
+    ],
+    "ca-rtc-2025::sec::s17140.5": [
+      "ca-rtc-2025::sec::s17140.5::a",
+      "ca-rtc-2025::sec::s17140.5::b",
+      "ca-rtc-2025::sec::s17140.5::c",
+      "ca-rtc-2025::sec::s17140.5::d",
+      "ca-rtc-2025::sec::s17140.5::e",
+      "ca-rtc-2025::sec::s17140.5::f"
+    ],
+    "ca-rtc-2025::sec::s17142": [
+      "ca-rtc-2025::sec::s17142::text"
+    ],
+    "ca-rtc-2025::sec::s17143": [
+      "ca-rtc-2025::sec::s17143::text"
+    ],
+    "ca-rtc-2025::sec::s17144.5": [
+      "ca-rtc-2025::sec::s17144.5::a",
+      "ca-rtc-2025::sec::s17144.5::b",
+      "ca-rtc-2025::sec::s17144.5::c",
+      "ca-rtc-2025::sec::s17144.5::d",
+      "ca-rtc-2025::sec::s17144.5::e"
+    ],
+    "ca-rtc-2025::sec::s17151": [
+      "ca-rtc-2025::sec::s17151::a",
+      "ca-rtc-2025::sec::s17151::b",
+      "ca-rtc-2025::sec::s17151::b-1",
+      "ca-rtc-2025::sec::s17151::b-2",
+      "ca-rtc-2025::sec::s17151::b-2-A",
+      "ca-rtc-2025::sec::s17151::b-2-B",
+      "ca-rtc-2025::sec::s17151::b-2-C",
+      "ca-rtc-2025::sec::s17151::b-2-D",
+      "ca-rtc-2025::sec::s17151::b-2-E",
+      "ca-rtc-2025::sec::s17151::b-3",
+      "ca-rtc-2025::sec::s17151::c",
+      "ca-rtc-2025::sec::s17151::d",
+      "ca-rtc-2025::sec::s17151::e",
+      "ca-rtc-2025::sec::s17151::f"
+    ],
+    "ca-rtc-2025::sec::s17158.5": [
+      "ca-rtc-2025::sec::s17158.5::text"
+    ],
+    "ca-rtc-2025::sec::s17201": [
+      "ca-rtc-2025::sec::s17201::a",
+      "ca-rtc-2025::sec::s17201::b",
+      "ca-rtc-2025::sec::s17201::c"
+    ],
+    "ca-rtc-2025::sec::s17201.1": [
+      "ca-rtc-2025::sec::s17201.1::a",
+      "ca-rtc-2025::sec::s17201.1::b",
+      "ca-rtc-2025::sec::s17201.1::c",
+      "ca-rtc-2025::sec::s17201.1::d"
+    ],
+    "ca-rtc-2025::sec::s17201.3": [
+      "ca-rtc-2025::sec::s17201.3::a",
+      "ca-rtc-2025::sec::s17201.3::b"
+    ],
+    "ca-rtc-2025::sec::s17204": [
+      "ca-rtc-2025::sec::s17204::a",
+      "ca-rtc-2025::sec::s17204::b",
+      "ca-rtc-2025::sec::s17204::c",
+      "ca-rtc-2025::sec::s17204::d",
+      "ca-rtc-2025::sec::s17204::e"
+    ],
+    "ca-rtc-2025::sec::s17204.2": [
+      "ca-rtc-2025::sec::s17204.2::text"
+    ],
+    "ca-rtc-2025::sec::s17207.14": [
+      "ca-rtc-2025::sec::s17207.14::a",
+      "ca-rtc-2025::sec::s17207.14::b",
+      "ca-rtc-2025::sec::s17207.14::c",
+      "ca-rtc-2025::sec::s17207.14::d",
+      "ca-rtc-2025::sec::s17207.14::e"
+    ],
+    "ca-rtc-2025::sec::s17209": [
+      "ca-rtc-2025::sec::s17209::a",
+      "ca-rtc-2025::sec::s17209::b",
+      "ca-rtc-2025::sec::s17209::c"
+    ],
+    "ca-rtc-2025::sec::s17215": [
+      "ca-rtc-2025::sec::s17215::a",
+      "ca-rtc-2025::sec::s17215::b",
+      "ca-rtc-2025::sec::s17215::c"
+    ],
+    "ca-rtc-2025::sec::s17215.1": [
+      "ca-rtc-2025::sec::s17215.1::text"
+    ],
+    "ca-rtc-2025::sec::s17215.4": [
+      "ca-rtc-2025::sec::s17215.4::text"
+    ],
+    "ca-rtc-2025::sec::s17220": [
+      "ca-rtc-2025::sec::s17220::a",
+      "ca-rtc-2025::sec::s17220::b",
+      "ca-rtc-2025::sec::s17220::c",
+      "ca-rtc-2025::sec::s17220::d"
+    ],
+    "ca-rtc-2025::sec::s17225": [
+      "ca-rtc-2025::sec::s17225::a",
+      "ca-rtc-2025::sec::s17225::b",
+      "ca-rtc-2025::sec::s17225::c"
+    ],
+    "ca-rtc-2025::sec::s17241": [
+      "ca-rtc-2025::sec::s17241::text"
+    ],
+    "ca-rtc-2025::sec::s17250.1": [
+      "ca-rtc-2025::sec::s17250.1::a",
+      "ca-rtc-2025::sec::s17250.1::b",
+      "ca-rtc-2025::sec::s17250.1::c"
+    ],
+    "ca-rtc-2025::sec::s17270": [
+      "ca-rtc-2025::sec::s17270::a",
+      "ca-rtc-2025::sec::s17270::b",
+      "ca-rtc-2025::sec::s17270::c",
+      "ca-rtc-2025::sec::s17270::d"
+    ],
+    "ca-rtc-2025::sec::s17275.5": [
+      "ca-rtc-2025::sec::s17275.5::a",
+      "ca-rtc-2025::sec::s17275.5::b",
+      "ca-rtc-2025::sec::s17275.5::c",
+      "ca-rtc-2025::sec::s17275.5::d",
+      "ca-rtc-2025::sec::s17275.5::e",
+      "ca-rtc-2025::sec::s17275.5::f"
+    ],
+    "ca-rtc-2025::sec::s17276": [
+      "ca-rtc-2025::sec::s17276::a",
+      "ca-rtc-2025::sec::s17276::b-1",
+      "ca-rtc-2025::sec::s17276::b-2",
+      "ca-rtc-2025::sec::s17276::b-3",
+      "ca-rtc-2025::sec::s17276::b-3-A",
+      "ca-rtc-2025::sec::s17276::b-3-B",
+      "ca-rtc-2025::sec::s17276::b-3-C",
+      "ca-rtc-2025::sec::s17276::b-4",
+      "ca-rtc-2025::sec::s17276::b-4-A",
+      "ca-rtc-2025::sec::s17276::b-4-B",
+      "ca-rtc-2025::sec::s17276::b-4-C",
+      "ca-rtc-2025::sec::s17276::b-5",
+      "ca-rtc-2025::sec::s17276::b-6",
+      "ca-rtc-2025::sec::s17276::b-7",
+      "ca-rtc-2025::sec::s17276::c",
+      "ca-rtc-2025::sec::s17276::c-1",
+      "ca-rtc-2025::sec::s17276::c-2",
+      "ca-rtc-2025::sec::s17276::c-3",
+      "ca-rtc-2025::sec::s17276::d-1",
+      "ca-rtc-2025::sec::s17276::d-2",
+      "ca-rtc-2025::sec::s17276::d-3",
+      "ca-rtc-2025::sec::s17276::d-4",
+      "ca-rtc-2025::sec::s17276::e",
+      "ca-rtc-2025::sec::s17276::f",
+      "ca-rtc-2025::sec::s17276::f-1",
+      "ca-rtc-2025::sec::s17276::f-1-A",
+      "ca-rtc-2025::sec::s17276::f-1-B",
+      "ca-rtc-2025::sec::s17276::f-2",
+      "ca-rtc-2025::sec::s17276::f-3",
+      "ca-rtc-2025::sec::s17276::f-4",
+      "ca-rtc-2025::sec::s17276::f-5",
+      "ca-rtc-2025::sec::s17276::f-6",
+      "ca-rtc-2025::sec::s17276::f-7-A",
+      "ca-rtc-2025::sec::s17276::f-7-B",
+      "ca-rtc-2025::sec::s17276::g",
+      "ca-rtc-2025::sec::s17276::h",
+      "ca-rtc-2025::sec::s17276::i",
+      "ca-rtc-2025::sec::s17276::j",
+      "ca-rtc-2025::sec::s17276::text"
+    ],
+    "ca-rtc-2025::sec::s17276.24": [
+      "ca-rtc-2025::sec::s17276.24::a",
+      "ca-rtc-2025::sec::s17276.24::b",
+      "ca-rtc-2025::sec::s17276.24::c",
+      "ca-rtc-2025::sec::s17276.24::d",
+      "ca-rtc-2025::sec::s17276.24::e"
+    ],
+    "ca-rtc-2025::sec::s17301.5": [
+      "ca-rtc-2025::sec::s17301.5::text"
+    ],
+    "ca-rtc-2025::sec::s17304": [
+      "ca-rtc-2025::sec::s17304::text"
+    ],
+    "ca-rtc-2025::sec::s17551": [
+      "ca-rtc-2025::sec::s17551::a",
+      "ca-rtc-2025::sec::s17551::b",
+      "ca-rtc-2025::sec::s17551::c",
+      "ca-rtc-2025::sec::s17551::d",
+      "ca-rtc-2025::sec::s17551::e",
+      "ca-rtc-2025::sec::s17551::f",
+      "ca-rtc-2025::sec::s17551::g",
+      "ca-rtc-2025::sec::s17551::h"
+    ],
+    "ca-rtc-2025::sec::s17561": [
+      "ca-rtc-2025::sec::s17561::a",
+      "ca-rtc-2025::sec::s17561::b",
+      "ca-rtc-2025::sec::s17561::c",
+      "ca-rtc-2025::sec::s17561::d",
+      "ca-rtc-2025::sec::s17561::e",
+      "ca-rtc-2025::sec::s17561::f"
+    ],
+    "ca-rtc-2025::sec::s17851": [
+      "ca-rtc-2025::sec::s17851::text"
+    ],
+    "ca-rtc-2025::sec::s18031": [
+      "ca-rtc-2025::sec::s18031::text"
+    ],
+    "ca-rtc-2025::sec::s18031.5": [
+      "ca-rtc-2025::sec::s18031.5::a",
+      "ca-rtc-2025::sec::s18031.5::b",
+      "ca-rtc-2025::sec::s18031.5::c"
+    ],
+    "ca-rtc-2025::sec::s18032": [
+      "ca-rtc-2025::sec::s18032::a",
+      "ca-rtc-2025::sec::s18032::b",
+      "ca-rtc-2025::sec::s18032::c",
+      "ca-rtc-2025::sec::s18032::d"
+    ],
+    "ca-rtc-2025::sec::s18572": [
+      "ca-rtc-2025::sec::s18572::a",
+      "ca-rtc-2025::sec::s18572::b",
+      "ca-rtc-2025::sec::s18572::c",
+      "ca-rtc-2025::sec::s18572::d-1",
+      "ca-rtc-2025::sec::s18572::d-2",
+      "ca-rtc-2025::sec::s18572::d-2-A",
+      "ca-rtc-2025::sec::s18572::d-2-B",
+      "ca-rtc-2025::sec::s18572::d-2-C",
+      "ca-rtc-2025::sec::s18572::d-2-D",
+      "ca-rtc-2025::sec::s18572::d-2-E",
+      "ca-rtc-2025::sec::s18572::d-2-E-i",
+      "ca-rtc-2025::sec::s18572::d-2-E-ii",
+      "ca-rtc-2025::sec::s18572::d-2-E-iii",
+      "ca-rtc-2025::sec::s18572::d-2-E-iv",
+      "ca-rtc-2025::sec::s18572::d-2-E-v",
+      "ca-rtc-2025::sec::s18572::d-2-E-vi",
+      "ca-rtc-2025::sec::s18572::e",
+      "ca-rtc-2025::sec::s18572::f"
+    ],
+    "ca-rtc-2025::sec::s18623": [
+      "ca-rtc-2025::sec::s18623::a",
+      "ca-rtc-2025::sec::s18623::b",
+      "ca-rtc-2025::sec::s18623::c"
+    ],
+    "ca-rtc-2025::sec::s19900": [
+      "ca-rtc-2025::sec::s19900::a",
+      "ca-rtc-2025::sec::s19900::b",
+      "ca-rtc-2025::sec::s19900::c",
+      "ca-rtc-2025::sec::s19900::d",
+      "ca-rtc-2025::sec::s19900::e"
+    ],
+    "ca-rtc-2025::sec::s19902": [
+      "ca-rtc-2025::sec::s19902::a",
+      "ca-rtc-2025::sec::s19902::b",
+      "ca-rtc-2025::sec::s19902::c"
+    ],
+    "ca-rtc-2025::sec::s19904": [
+      "ca-rtc-2025::sec::s19904::a",
+      "ca-rtc-2025::sec::s19904::a-1",
+      "ca-rtc-2025::sec::s19904::a-2",
+      "ca-rtc-2025::sec::s19904::b",
+      "ca-rtc-2025::sec::s19904::c",
+      "ca-rtc-2025::sec::s19904::d"
+    ]
+  }
+}
