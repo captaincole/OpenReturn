@@ -17,10 +17,13 @@
  * the owner's answers (`k1.holding.*`), the Form 7203 answers (`stock_basis.*`) and the property that a
  * partnership distributed (`k1.property_distribution.*`). This script has its own table of boxes.
  *
+ * Checked with worksheets that this script writes: the order of a partnership's money and property.
+ *
  * NOT checked: the header of Form 7203 (name, items A to E, the boxes for the kind of loan); more than
  * three loans; the character and the return line of a gain, which the engine reports as a gap; worksheet
  * lines 3c, 8d and 9c, which the engine does not figure as lines; and lines 3d, 4n, 5, 8b, 9b, 13, 15n,
- * 15q, 15r and 17, for which the engine has no amount.
+ * 15q, 15r and 17, for which the engine has no amount; and the day of income, of a contribution or of a new
+ * share of debt, which no fact gives (the basis before a distribution is that of the year end).
  *
  * What the engine cannot say: the entity's basis in property that it gave to charity, and a partner's
  * depletion and credit reduction. A scenario with one of these is left out. None has one.
@@ -710,16 +713,18 @@ const violationsOf = (found: { length: number; [index: number]: any }): Violatio
 
 /* === A partnership === */
 
+/* The property of one day, with the money of that transaction and the money paid ahead of it. */
 interface Property {
-  partnershipBasis: number;
+  moneyBefore: number;
   money: number;
+  partnershipBasis: number;
   inLiquidation: boolean;
 }
 
 interface PartnerFacts {
   amounts: Amounts;
   increases: Increase[];
-  property?: Property;
+  properties: Property[];
   losses: LossFact[];
 }
 
@@ -728,7 +733,7 @@ const LINES_4 = ["4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4k
 function partnerFactsOf(
   k1: K1,
   holding: Holding,
-  property: Property | undefined,
+  properties: Property[],
   unstated: Unstated,
 ): PartnerFacts {
   const read = readK1(k1, holding, 1, unstated);
@@ -744,36 +749,43 @@ function partnerFactsOf(
       creditReduction: unstated.creditReduction ?? 0,
     },
     increases: LINES_4.map((line) => ({ line, item: read.income[line] ?? 0, other: 0 })),
-    property,
+    properties,
     losses: read.losses,
   };
 }
 
 interface PropertyFact {
   k1Key: string;
+  date: string;
   completeLiquidation: boolean;
   money?: number;
   moneyBefore?: number;
   properties: Array<{ partnershipBasis: number }>;
 }
 
-/* The property that one partnership distributed in the year, all dates together. */
-function propertyOf(scenario: Scenario, key: string): Property | undefined {
-  const facts = scenario.facts
+/* The property that one partnership distributed in the year, day by day. */
+const propertiesOf = (scenario: Scenario, key: string): Property[] =>
+  scenario.facts
     .filter((fact) => fact.key.startsWith("k1.property_distribution."))
     .map(({ value }) => value as PropertyFact)
-    .filter(({ k1Key }) => k1Key === key);
-  if (facts.length === 0) return undefined;
-  return {
-    partnershipBasis: total(
-      facts.flatMap(({ properties }) => properties.map((each) => each.partnershipBasis)),
-    ),
-    money: total(facts.map(({ money = 0, moneyBefore = 0 }) => money + moneyBefore)),
-    inLiquidation: facts.some(({ completeLiquidation }) => completeLiquidation),
-  };
-}
+    .filter(({ k1Key }) => k1Key === key)
+    .sort((first, second) => first.date.localeCompare(second.date))
+    .map(({ moneyBefore = 0, money = 0, properties, completeLiquidation }) => ({
+      moneyBefore,
+      money,
+      partnershipBasis: total(properties.map((each) => each.partnershipBasis)),
+      inLiquidation: completeLiquidation,
+    }));
 
-const partnerToDafny = ({ amounts, increases, property, losses }: PartnerFacts): unknown =>
+const propertyToDafny = (each: Property): unknown =>
+  basis.PropertyDistribution.create_PropertyDistribution(
+    big(each.moneyBefore),
+    big(each.money),
+    big(each.partnershipBasis),
+    each.inLiquidation,
+  );
+
+const partnerToDafny = ({ amounts, increases, properties, losses }: PartnerFacts): unknown =>
   basis.PartnerFacts.create_PartnerFacts(
     ...numbersOf(
       ["basisAtStart", "contributed", "liabilitiesAtStart", "liabilitiesAtEnd"],
@@ -782,13 +794,7 @@ const partnerToDafny = ({ amounts, increases, property, losses }: PartnerFacts):
     increasesToDafny(increases),
     big(0),
     big(amounts.money),
-    property === undefined
-      ? basis.Property.create_NoProperty()
-      : basis.Property.create_Property(
-          big(property.partnershipBasis),
-          big(property.money),
-          property.inLiquidation,
-        ),
+    seqOf(properties.map(propertyToDafny)),
     ...numbersOf(["nondeductible", "oilGasDepletion", "creditReduction"], amounts),
     lossesToDafny(losses),
   );
@@ -973,7 +979,9 @@ const SOLD_SHARES =
 const FOUR_PLACES =
   "ENGINE ERROR: the form sets no places for line 25. The engine's own four, 0.3333, leave $100 of basis in a loan that is repaid in full, and overstate the gain by $100 (debtBasis.ts REPAYMENT_RATIO_PLACES)";
 const CREDIT_FIRST =
-  "50C-CREDIT-BEFORE-LOSSES (OPEN, for a tax professional): 26 CFR 1.1366-2(a)(4)(i) counts only the items of § 1367(a) in the limit. The engine takes the $4,000 of line 8c first, as the form does";
+  "50C-CREDIT-BEFORE-LOSSES (OPEN, for a tax professional): 26 CFR 1.1366-2(a)(4)(i) counts only the items of § 1367(a) in the limit. So the credit comes after the losses, on line 13. The engine takes it first, on line 8c, as the form does";
+const LIQUIDATION =
+  "ENGINE ERROR: the interest ended, so the $3,000 drawn and the $4,000 share of debt that fell away came before the land or with it (26 CFR 1.761-1(d)), and the land takes $13,000 (§ 732(b)). The engine puts money that Form 7217 line 5a does not state after the land: Form 7217 line 10 gives the land $20,000, and the worksheet shows a gain of $7,000, which the engine reports as a gap (7217/lines.ts, partnerBasis.ts)";
 const HALF_CENT_WHY =
   "$10,000 x 9,000 / 20,300 is $4,433.4975. The engine rounds to $4,433.50 first and then up (money.ts roundDollars)";
 
@@ -1030,10 +1038,14 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
     },
   },
   "case credit in the net increase": {
-    why: "1367-B2-OTHER-SECTIONS (the form's formula): income of $10,000 is the net increase of § 1367(b)(2)(B). The engine subtracts the $4,000 on line 8c, as the line 23 instructions say, restores $2,000 less, and finds a gain of $500",
+    why: "1367-B2-OTHER-SECTIONS (the form's formula): income of $10,000 is the net increase of § 1367(b)(2)(B). The engine subtracts the $4,000 on line 8c, as the line 23 instructions say, restores $2,000 less, and finds a gain of $500. The loan needs $8,000 of the basis on line 10, so the credit goes on line 13",
     lines: {
+      "7203 line 8c": [0, 4_000],
+      "7203 line 9": [0, 4_000],
+      "7203 line 10": [10_000, 6_000],
       "7203 line 12": [8_000, 6_000],
-      "7203 line 14": [8_000, 6_000],
+      "7203 line 13": [4_000, 0],
+      "7203 line 14": [12_000, 6_000],
       "7203 line 25 (a)": [1, 0],
       ...oneLoan({
         "23": [8_000, 6_000],
@@ -1050,8 +1062,12 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
   "case credit before the losses": {
     why: CREDIT_FIRST,
     lines: {
+      "7203 line 8c": [0, 4_000],
+      "7203 line 9": [0, 4_000],
+      "7203 line 10": [10_000, 6_000],
       "7203 line 11": [10_000, 6_000],
-      "7203 line 14": [10_000, 6_000],
+      "7203 line 13": [4_000, 0],
+      "7203 line 14": [14_000, 6_000],
       "7203 line 35 (c)": [10_000, 6_000],
       "7203 line 35 (e)": [0, 4_000],
       "7203 line 47 (c)": [10_000, 6_000],
@@ -1063,6 +1079,36 @@ const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
     lines: {
       "1366(d) allowed 35": [10_000, 6_000],
       "1366(d) carried 35": [0, 4_000],
+    },
+  },
+  "case credit of the whole stock basis": {
+    why: CREDIT_FIRST,
+    lines: {
+      "7203 line 8c": [0, 10_000],
+      "7203 line 9": [0, 10_000],
+      "7203 line 10": [10_000, 0],
+      "7203 line 11": [6_000, 0],
+      "7203 line 13": [10_000, 0],
+      "7203 line 14": [16_000, 0],
+      "7203 line 35 (c)": [6_000, 0],
+      "7203 line 35 (e)": [0, 6_000],
+      "7203 line 47 (c)": [6_000, 0],
+      "7203 line 47 (e)": [0, 6_000],
+    },
+  },
+  "case credit of the whole stock basis, items": {
+    why: CREDIT_FIRST,
+    lines: {
+      "1366(d) allowed 35": [6_000, 0],
+      "1366(d) carried 35": [0, 6_000],
+    },
+  },
+  "case land in liquidation, with money that is not stated for it": {
+    why: LIQUIDATION,
+    lines: {
+      "worksheet line 8c": [13_000, 20_000],
+      "worksheet line 10": [20_000, 27_000],
+      "worksheet line 11b": [0, 7_000],
     },
   },
   "case credit under the election": {
@@ -1261,7 +1307,7 @@ const PARTNER_RULES: ReadonlyArray<
   [rule: string, reached: (facts: PartnerFacts, worksheet: Worksheet) => boolean]
 > = [
   ["§ 733: money distributed", ({ amounts }) => amounts.money > 0],
-  ["§ 733: property distributed", ({ property }) => property !== undefined],
+  ["§ 733: property distributed", ({ properties }) => properties.length > 0],
   [
     "§ 752: a change in the share of liabilities",
     ({ amounts }) => amounts.liabilitiesAtStart !== amounts.liabilitiesAtEnd,
@@ -1389,7 +1435,7 @@ function sweepPartnership(scenario: Scenario, entity: Entity): void {
     );
     return;
   }
-  const facts = partnerFactsOf(k1, holding, propertyOf(scenario, entity.key), made.unstated);
+  const facts = partnerFactsOf(k1, holding, propertiesOf(scenario, entity.key), made.unstated);
   const outcome = figurePartnerBasis(entity);
   if (outcome.kind === "waiting") {
     const { amounts, losses } = facts;
@@ -1443,6 +1489,7 @@ interface MadeCase {
   holding: Holding;
   answers?: Answers;
   unstated?: Unstated;
+  distributions?: Array<Omit<PropertyFact, "k1Key" | "properties"> & { basis: number }>;
 }
 
 /* $10,000 of basis: 9,000 of 20,300 is $4,433.4975. The engine rounds to cents first (money.ts roundDollars). */
@@ -1596,6 +1643,12 @@ const S_CASES: MadeCase[] = [
     answers: { adjustments: { businessCreditReduction: 4_000 } },
   },
   {
+    name: "credit of the whole stock basis",
+    boxes: [box("1", -6_000), box("13", 10_000, "J")],
+    holding: { stockBasisAtStart: 10_000 },
+    answers: { adjustments: { businessCreditReduction: 10_000 } },
+  },
+  {
     name: "credit under the election",
     boxes: [box("1", -10_000), box("13", 4_000, "J")],
     holding: { stockBasisAtStart: 10_000 },
@@ -1652,6 +1705,43 @@ const PARTNER_CASES: MadeCase[] = [
     holding: { partnershipBasisAtStart: 10_000 },
     unstated: { creditReduction: 4_000 },
   },
+  {
+    // The land is distributed in June. A draw counts on the last day (26 CFR 1.731-1(a)(1)(ii)).
+    name: "land in June, and $7,000 drawn",
+    boxes: [box("19", 7_000, "A"), box("19", 5_000, "C")],
+    holding: { partnershipBasisAtStart: 10_000 },
+    distributions: [{ date: "2025-06-02", completeLiquidation: false, basis: 5_000 }],
+  },
+  {
+    name: "$7,000 paid ahead of the land",
+    boxes: [box("19", 7_000, "A"), box("19", 5_000, "C")],
+    holding: { partnershipBasisAtStart: 10_000 },
+    distributions: [
+      { date: "2025-06-02", completeLiquidation: false, moneyBefore: 7_000, basis: 5_000 },
+    ],
+  },
+  {
+    name: "$7,000 paid with the land",
+    boxes: [box("19", 7_000, "A"), box("19", 5_000, "C")],
+    holding: { partnershipBasisAtStart: 10_000 },
+    distributions: [{ date: "2025-06-02", completeLiquidation: false, money: 7_000, basis: 5_000 }],
+  },
+  {
+    name: "land in March, and land with $7,000 in June",
+    boxes: [box("19", 7_000, "A"), box("19", 12_000, "C")],
+    holding: { partnershipBasisAtStart: 10_000 },
+    distributions: [
+      { date: "2025-06-02", completeLiquidation: false, money: 7_000, basis: 4_000 },
+      { date: "2025-03-03", completeLiquidation: false, basis: 8_000 },
+    ],
+  },
+  {
+    name: "land in liquidation, with money that is not stated for it",
+    boxes: [box("19", 3_000, "A"), box("19", 5_000, "C")],
+    k1: { liabilitiesAtStart: { recourse: 4_000 }, liabilitiesAtEnd: { recourse: 0 } },
+    holding: { partnershipBasisAtStart: 20_000 },
+    distributions: [{ date: "2025-06-02", completeLiquidation: true, basis: 5_000 }],
+  },
 ];
 
 /* The K-1 of the case takes the place of every K-1 fact of a scenario. */
@@ -1668,6 +1758,13 @@ function madeScenario(each: MadeCase, form: "1120-S" | "1065", scenarios: Scenar
     "k1.holding.made-case": { ...owner, ...each.holding },
     [`stock_basis.k1.${kind}.made-case`]: each.answers ?? {},
   };
+  each.distributions?.forEach(({ basis: partnershipBasis, ...stated }, index) => {
+    const land = { description: "Land", kind: "other", partnershipBasis, fairMarketValue: 30_000 };
+    added[`k1.property_distribution.made-case-${index}`] = {
+      ...{ k1Key: `k1.${kind}.made-case`, section751bSale: false },
+      ...{ ...stated, properties: [land] },
+    };
+  });
   const kept = from.facts.filter(({ key }) => !/^(k1|stock_basis)\./.test(key));
   const facts = Object.entries(added).map(([key, value]) => ({
     ...from.facts[0],
@@ -1899,6 +1996,88 @@ function changeWorksheets(): void {
   expectClause("partner's facts", checkWorksheet(more, gift.worksheet), "worksheet line 7");
 }
 
+const sheet = (lines: Amounts): Worksheet => ({ lines, increases: {}, rows: [] });
+
+/* The order of a partnership's distributions, on worksheets that this script writes. */
+function distributionTests(): void {
+  const ofCase = (name: string): PartnerFacts | undefined => worksheets.get(name)?.facts;
+  const june = worksheets.get("case land in June, and $7,000 drawn");
+  const twice = worksheets.get("case land in March, and land with $7,000 in June");
+  if (june === undefined || twice === undefined) {
+    tracker.recordNeg(false, "a case of land did not pass, so it is no sample");
+    return;
+  }
+  const lineOf = (worksheet: Worksheet, ...names: string[]): string =>
+    names.map((name) => worksheet.lines[name]).join(" ");
+  // $10,000 of basis: the land takes $5,000, and $2,000 of the later $7,000 is gain.
+  tracker.recordNeg(lineOf(june.worksheet, "line8c", "line11b") === "5000 2000", "land in June");
+  // The land of March takes $8,000. In June $5,000 of the money is gain, and the land takes nothing.
+  tracker.recordNeg(lineOf(twice.worksheet, "line8c", "line11b") === "8000 5000", "land twice");
+  const moneyFirst = {
+    ...june.worksheet,
+    lines: { ...june.worksheet.lines, line8c: 3_000, line10: 10_000, line11b: 0 },
+  };
+  for (const clause of ["worksheet line 8c", "worksheet line 11b"])
+    expectClause("later money first", checkWorksheet(june.facts, moneyFirst), clause);
+  for (const name of ["case $7,000 paid ahead of the land", "case $7,000 paid with the land"]) {
+    const facts = ofCase(name);
+    tracker.recordNeg(
+      facts !== undefined && checkWorksheet(facts, moneyFirst).length === 0,
+      `${name}: the land takes $3,000 and there is no gain`,
+    );
+  }
+  // The land of a liquidation takes what the draw and the share of debt leave of $20,000.
+  const ended: PartnerFacts = {
+    ...june.facts,
+    amounts: {
+      ...june.facts.amounts,
+      ...{ basisAtStart: 20_000, liabilitiesAtStart: 4_000, money: 3_000 },
+    },
+    properties: [{ moneyBefore: 0, money: 0, partnershipBasis: 5_000, inLiquidation: true }],
+  };
+  const right = sheet({
+    ...{ line1: 20_000, line3b: 4_000, line7: 20_000, line8a: 3_000, line8c: 13_000 },
+    ...{ line9a: 4_000, line10: 20_000 },
+  });
+  tracker.recordNeg(checkWorksheet(ended, right).length === 0, "a liquidation: land of $13,000");
+  const gain = sheet({ ...right.lines, line8c: 20_000, line10: 27_000, line11b: 7_000 });
+  expectClause("a liquidation, money last", checkWorksheet(ended, gain), "worksheet line 8c");
+}
+
+/* Facts that cannot be true, on forms that agree with them line by line. */
+function invalidFactTests(): void {
+  const sample = forms.get("case four items on line 38");
+  const partner = worksheets.get("case a partner's cash gift");
+  if (sample === undefined || partner === undefined) {
+    tracker.recordNeg(false, "no sample for the facts that are not valid");
+    return;
+  }
+  // $1,000 of basis moved from line 2, which goes below 0, to line 1.
+  const moved = (amounts: Amounts, one: string, two: string): Amounts =>
+    plus(plus(amounts, one, 1_000), two, -1_000);
+  const facts = {
+    ...sample.facts,
+    amounts: moved(sample.facts.amounts, "stockBasisAtStart", "contributed"),
+  };
+  const form = { ...sample.form, partI: moved(sample.form.partI, "1", "2") };
+  expectClause("a contribution below 0", checkForm(facts, form), "facts");
+  const items = passedItems.get("case four items on line 38");
+  if (items !== undefined) expectClause("items", checkItems(facts, items), "facts");
+  const owner = {
+    ...partner.facts,
+    amounts: moved(partner.facts.amounts, "basisAtStart", "contributed"),
+  };
+  const worksheet = {
+    ...partner.worksheet,
+    lines: moved(partner.worksheet.lines, "line1", "line2"),
+  };
+  expectClause("a partner's contribution below 0", checkWorksheet(owner, worksheet), "facts");
+  // Money stated with property that is on no K-1 line.
+  const land = { moneyBefore: 0, money: 500, partnershipBasis: 0, inLiquidation: false };
+  const unpaid = { ...partner.facts, properties: [land] };
+  expectClause("money that was not paid", checkWorksheet(unpaid, partner.worksheet), "facts");
+}
+
 async function main(): Promise<void> {
   const scenarios = (await loadScenarios()).filter(({ taxYear }) => taxYear === TAX_YEAR);
   counts.scenarios = scenarios.length;
@@ -1925,6 +2104,8 @@ async function main(): Promise<void> {
   changeSharesSold();
   changeItems();
   changeWorksheets();
+  distributionTests();
+  invalidFactTests();
   console.log(`Known differences, not counted as passed: ${met.size}`);
   tracker.finish("IRC-1366-704d");
 }

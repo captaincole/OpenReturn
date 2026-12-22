@@ -400,22 +400,19 @@ Line 6 of an earlier Line 15c Worksheet is basis that a repayment put back. The 
 
 **What the engine decided:** decision `8606-1` in `engine/src/federal/8606/DECISIONS.md` (2026-11-29) follows the line 14 text, "the rule written for the amount". That decision was made without the statute: its row says "Not in the library: the federal law file is not installed." With $10,000 on line 2, a $1,000 carryover, $20,000 paid out and $80,000 left, the engine makes $2,000 nontaxable this year and the module $2,200. The drafts of the 2026 instructions keep both texts, so no later IRS text settles it.
 
-### `72T2H-REPAYMENT-ORDER`: a repayment to an IRA takes its share of the income (OPEN)
+### `72T2H-REPAYMENT-ORDER`: a repayment takes its share of the income (OPEN)
 
 **OPEN: for a tax professional.** The module follows the statute. The engine follows a published IRS worksheet.
 
-A birth or adoption, emergency, domestic abuse or terminal illness distribution can be repaid. § 72(t)(2)(H)(v)(IV) then treats it, "to the extent of the amount of the contribution", as a rollover under § 408(d)(3). Where the money goes decides the rest:
+A birth or adoption, emergency, domestic abuse or terminal illness distribution can be repaid. § 72(t)(2)(H)(v)(IV) then treats it, "to the extent of the amount of the contribution", as a rollover under § 408(d)(3). Income and basis go back together, in their shares. The basis was never used, so line 14 of this year keeps it.
 
-- **To an IRA:** income and basis go back together, in their shares. The basis was never used, so line 14 of this year keeps it.
-- **To an employer plan:** § 408(d)(3)(H) treats that part "as from income on the contract". The income goes first, up to the income in the distribution.
+Line 3e of the Line 15c Worksheet takes every repayment off the income first, and line 6 carries the basis in it to the next form. Example 1 of the instructions: $12,500 paid out, $10,000 of it income, $3,000 of a $5,000 birth distribution repaid. Line 15c is $7,000 by the worksheet and $7,600 by the statute. By the statute $600 of basis stays on line 14.
 
-Line 3e of the Line 15c Worksheet takes every repayment off the income first, and line 6 carries the basis in it to the next form. Example 1 of the instructions: $12,500 paid out, $10,000 of it income, $3,000 of a $5,000 birth distribution repaid. Line 15c is $7,000 by the worksheet, $7,000 by the statute with a 401(k), and $7,600 by the statute with an IRA. In the last case $600 of basis stays on line 14.
+**An IRA distribution is repaid to an IRA only. This is not open.** § 72(t)(2)(H)(v)(II) limits what a person repays to a plan "which is not an individual retirement plan" to the distributions "made from such plan". (I)(vi), (K)(v) and (L)(iv) take over the rule. [Notice 2020-68](https://www.irs.gov/pub/irs-drop/n-20-68.pdf), part D, says the same: "not to exceed the aggregate amount of all qualified birth and adoption distributions made to the individual from the plan". So the module has no repayment of IRA money to an employer plan. In a common rollover to a plan § 408(d)(3)(A)(ii) also stops at the part "includible in gross income", so basis never goes there. An earlier version let a repayment to a plan put basis back on line 14: with $10,000 paid out, $8,000 of it income, and $10,000 "repaid" to a 401(k), it gave line 15c $0 and $2,000 of basis back. Now line 15c is $8,000 and no basis comes back. The engine does not ask where a repayment went.
 
 - For the share: [Notice 87-16](https://webarchive.library.unt.edu/eot2008/20090508061638/http://www.irs.gov/pub/irs-tege/notice87_16.pdf), question D3. May a person keep the basis and roll over only the taxable portion? No: "the amount withdrawn less the amount rolled over is the amount actually distributed. This amount would be used in the pro rata calculation".
 - For the share: [Pub. 590-B](https://www.irs.gov/publications/p590b), Early Distribution Repayments: "If you are repaying less than the full distribution, you must figure the part of the distribution that was taxable when distributed. This will be the amount you lower your income". Its ratio is another one: basis over the value at the end of the year, without the distributions.
 - Against it: [Notice 2020-50](https://www.irs.gov/pub/irs-drop/n-20-50.pdf) and [Notice 2005-92](https://www.irs.gov/pub/irs-drop/n-05-92.pdf), section 4.D of each. A recontribution of a coronavirus or a Katrina distribution reduces the amount in gross income by "the amount of the recontribution". No example in them has basis.
-
-The engine's facts do not say where a repayment went. The sweep takes an IRA, because the engine takes the repayment off the year-end value of the IRAs.
 
 ### `408D9E-HSA-BASIS`: a transfer to a health savings account can use basis
 
@@ -501,9 +498,9 @@ This is no conflict of texts. [Notice 2026-25](https://www.irs.gov/pub/irs-drop/
 
 ## Sections 1366, 1367 and 704(d): basis in an S corporation and a partnership
 
-Module `IRC_1366_704d_PassThroughBasis.dfy`. Three choices depart from the words of the statute: `1366-ORD-1` and `704D2-REPAID`, where a regulation decides, and `1366-D1B-NONDEDUCTIBLES`, where the form and published guidance do. The other seven follow the standard order. `sweep1366.ts` prints each case where the engine gives another result.
+Module `IRC_1366_704d_PassThroughBasis.dfy`. Three choices depart from the words of the statute: `1366-ORD-1` and `704D2-REPAID`, where a regulation decides, and `1366-D1B-NONDEDUCTIBLES`, where the form and published guidance do. The other eight follow the standard order. `sweep1366.ts` prints each case where the engine gives another result.
 
-Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 1.1367-2 and 1.704-1(d), T.D. 8852, Rev. Rul. 2008-16, Form 7203 with its instructions, the instructions for both Schedules K-1, and the web for commentary.
+Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 1.1367-2, 1.704-1(d), 1.705-1, 1.731-1, 1.732-1 and 1.752-1, T.D. 8852, Rev. Rul. 2008-16, Form 7203 with its instructions, the instructions for both Schedules K-1, and the web for commentary.
 
 ### `1366-ORD-1`: stock basis and nondeductible expenses
 
@@ -531,6 +528,7 @@ Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 
 **OPEN: for a tax professional.** The module follows the regulation. The form and the engine take the credit first.
 
 - **Followed:** [26 CFR § 1.1366-2(a)(4)(i)](https://www.law.cornell.edu/cfr/text/26/1.1366-2): the limit takes "into account only increases in basis under section 1367(a)(1) ... and decreases in basis under section 1367(a)(2) (A), (D) and (E)". The reduction for a credit is under § 50(c)(5), so it does not lower the limit, with or without an election.
+- **On the form:** line 11 "can't exceed the amount on line 10". So the credit stays on line 8c only while line 10 still covers the losses and the basis that goes to the loans. When it does not, the module puts the credit on line 13, after them, as the instructions do under an election. An earlier version kept it on line 8c, and then line 11 could be above line 10.
 - **Not followed:** Form 7203, which puts the credit on line 8c, ahead of the losses. Under an election the instructions move it to line 13, after the losses, and then the two agree.
 - **Against it:** read as strictly, the same "only" would leave out what the shareholder contributed in the year, and line 2 of the form counts that. No source on the point was found.
 - **Dollars:** stock basis $10,000, a credit reduction of $4,000, a loss of $10,000 and no election. Followed: $10,000. Not followed: $6,000.
@@ -575,6 +573,17 @@ Searched for each: every example of 26 CFR §§ 1.1366-1 to 1.1366-5, 1.1367-1, 
 - **Followed:** § 704(d)(1), "the adjusted basis of such partner's interest in the partnership at the end of the partnership year". § 705(a)(3) lowers that basis by oil and gas depletion, and § 50(c)(5)(A) by a credit. The partner's worksheet takes depletion before the losses too (line 13). It has no line for the credit.
 - **Not followed:** 26 CFR § 1.704-1(d)(2), which names only § 705(a)(2) before the losses.
 - **Dollars:** basis $10,000, depletion of $4,000 and a loss of $10,000. Followed: $6,000 of the loss. Not followed: $10,000.
+
+### `731-LATER-MONEY`: property, and money of another day (OPEN in part)
+
+- **Followed:** the order of time. § 732(a)(2) takes off, ahead of the property, only the money "distributed in the same transaction". § 731(a)(1) tests money against the basis "immediately before the distribution", and § 733 has by then taken off earlier property. [26 CFR § 1.731-1(a)(1)(ii)](https://www.law.cornell.edu/cfr/text/26/1.731-1) puts "advances or drawings of money or property" on "the last day of the partnership taxable year", so a draw comes after property of an earlier day.
+- **Not followed:** the order of the worksheet, all the money of the year on line 8a and then property with the "remaining outside basis" on line 8c. Its own instructions say that some distributions need the basis "at the point in time of the transaction or distribution rather than in the order and amounts specified".
+- **A smaller share of debt** is money too (§ 752(b)). [Rev. Rul. 2003-56](https://www.irs.gov/pub/irs-drop/rr-03-56.pdf) restates Rev. Rul. 94-4: it is an advance or drawing "to the extent of the partner's distributive share of income", "taken into account at the end of the partnership taxable year". The California Franchise Tax Board, [Partnership Technical Manual, section 5060](https://www.ftb.ca.gov/tax-pros/procedures/partnership-manual/chapter-5000.pdf), works an example: of $50, the $40 up to the income share counts on December 31, and $10 on June 30, with a gain of $10.
+- **A liquidation:** the interest "will not be considered as liquidated until the final distribution has been made" ([26 CFR § 1.761-1(d)](https://www.law.cornell.edu/cfr/text/26/1.761-1)). So no money of the year comes after the property that ends it.
+- **Property alone is never a gain** (`Theorem_GainIsMoneyAboveBasis`). It uses basis that a later payment of money then does not have.
+- **Dollars:** basis $10,000, land with a basis of $5,000 to the partnership in June, and $7,000 drawn. Followed: the land takes $5,000 and $2,000 of the draw is gain. Not followed: the land takes $3,000 and there is no gain. When the $7,000 is paid ahead of the land or with it, both readings give $3,000 and no gain. The engine follows the order of time too (`moneyBefore` in the Form 7217 facts).
+- **OPEN:** property can itself be an advance of income. Then it and the draw are both on the last day, and no text found says whether they are one transaction. The facts state it. Searched: the examples of the sections above, Pub. 541, the instructions for Form 7217 and for Schedule K-1, and the web.
+- **Not checked:** the income of the year. For a distribution that is no advance, "immediately before" can leave out income that the partner has only at the year end, as in the Franchise Tax Board's example. The facts have no dates for income, and the engine uses the basis of the year end (its decision `passThrough-1`).
 
 ---
 
