@@ -62,6 +62,9 @@ describe("nextToken", () => {
     expect(tokens(["SSN", "XXX-XX-3826"], ["ITIN", "912-70-3826"], ["SSN", "***-**-3826"])).toEqual(
       ["[SSN-1]", "[SSN-1b]", "[SSN-1c]"],
     );
+    expect(tokens(["SSN", "666-47-3826"], ["SSN", "\u2022\u2022\u2022-\u2022\u2022-3826"])).toEqual(
+      ["[SSN-1]", "[SSN-1b]"],
+    );
     /* Two people whose numbers end alike: the masked one could be either, so it is neither. */
     expect(tokens(["SSN", "666-47-3826"], ["SSN", "666-22-3826"], ["SSN", "XXX-XX-3826"])).toEqual([
       "[SSN-1]",

@@ -105,6 +105,8 @@ describe("findIds finds ID numbers", () => {
     /* Masked to its last four: the whole form is one token, so the digits that still identify are covered. */
     ["SSN ***-**-1234", ["SSN:***-**-1234"]],
     ["SSN XXX-XX-1234", ["SSN:XXX-XX-1234"]],
+    /* As the web page shows one, and a person may paste back. */
+    ["yes, \u2022\u2022\u2022-\u2022\u2022-1234", ["SSN:\u2022\u2022\u2022-\u2022\u2022-1234"]],
     ["Account ***-**-4455", ["SSN:***-**-4455"]],
     /* A control, policy or claim NUMBER is a labeled identifier, whatever its shape. */
     ["Employee W-2 control number 666345678", ["ID:666345678"]],

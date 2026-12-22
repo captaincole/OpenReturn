@@ -49,7 +49,8 @@ const nineDigits = (value: string) => NINE.test(plainNumber(value));
  * An SSN of which a form prints only the last four digits ("XXX-XX-3826"). It
  * names the same person as the full number, but it is no number to file with.
  */
-export const isMasked = (value: string) => /^[*x]{3}[- ]?[*x]{2}[- ]?\d{4}$/i.test(value);
+export const isMasked = (value: string) =>
+  /^[*x]{3}[- ]?[*x]{2}[- ]?\d{4}$/i.test(plainNumber(value));
 
 /* A masked number is the full one that ends in the same four digits. */
 function sameTaxId(left: string, right: string): boolean {

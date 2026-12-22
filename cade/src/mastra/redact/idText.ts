@@ -24,9 +24,10 @@ export const UNSURE = " (?)";
 export const TOKEN_NAME = new RegExp(`^(?:${KINDS}|bank)[-_ ]?\\d{1,3}[a-z]?$`, "i");
 
 /*
- * Dash, space and digit look-alikes as ASCII, one character for one, so offsets
- * in the result are offsets in the original: an en dash, the minus sign, a
- * no-break or thin space, full-width digits. An em dash stays: it joins the
+ * Dash, space, star and digit look-alikes as ASCII, one character for one, so
+ * offsets in the result are offsets in the original: an en dash, the minus sign,
+ * a no-break or thin space, the bullets of a masked number (our own page shows
+ * "•••-••-3826"), full-width digits. An em dash stays: it joins the
  * groups of a number (gapBetween), but next to one it is punctuation
  * ("666-12-3456\u2014that's it").
  */
@@ -35,6 +36,7 @@ export function plainText(text: string): string {
     .replaceAll(TOKEN_CHAR, " ")
     .replace(/[\u2010-\u2013\u2212\uFE58\uFE63\uFF0D]/g, "-")
     .replace(/[\u00A0\u2002-\u200A\u202F\u205F\u3000]/g, " ")
+    .replace(/[\u2022\u25CF]/g, "*")
     .replace(/[\uFF10-\uFF19]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0));
 }
 
