@@ -92,10 +92,36 @@ export function findIds(text: string, context = ""): IdMatch[] {
   return findAllIds(text, [], context);
 }
 
+/* What a page says of its text beyond the words (documents/forModel.ts). */
+export interface OnPage {
+  /* Values that its boxes give away, as spans of the text. */
+  boxed: ReadonlyArray<Found>;
+  /* Whether what stands in the text as one value is one on the page, and not two columns. */
+  whole(value: string): boolean;
+}
+
 /* The same, plus every value in `known` (the vault's entries) wherever it appears. */
-export function findAllIds(text: string, known: ReadonlyArray<KnownId>, context = ""): IdMatch[] {
+export function findAllIds(
+  text: string,
+  known: ReadonlyArray<KnownId>,
+  context = "",
+  page?: OnPage,
+): IdMatch[] {
   const reading = read(text, context);
-  return merged(text, reading, freshIn(reading, context), knownIn(reading, known, context));
+  const fresh = freshIn(reading, context);
+  const held = knownIn(reading, known, context);
+  if (!page) return merged(text, reading, fresh, held);
+  const whole = ({ start, end }: Span) => {
+    const at = reading.span(start, end);
+    return page.whole(text.slice(at.start, at.end));
+  };
+  const boxed = page.boxed.map((found) => ({
+    ...found,
+    start: reading.at(found.start),
+    end: reading.at(found.end),
+  }));
+  /* Not the known ones: the same nine digits do not meet by chance, in columns or not. */
+  return merged(text, reading, [...fresh.filter(whole), ...boxed], held);
 }
 
 /* `text` with a token in place of each span. The spans are in order and do not overlap. */

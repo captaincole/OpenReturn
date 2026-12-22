@@ -6,9 +6,11 @@ import type {
   Processor,
 } from "@mastra/core/processors";
 import { createTokenizer, type Tokenizer } from "../db/idVault";
+import { documentMessage } from "../documents/forModel";
 import { redactIds } from "../models";
 import {
   ATTACHMENT_WITHHELD,
+  fileOf,
   isFilePart,
   withholdDataUrls,
   withholdFiles,
@@ -18,8 +20,9 @@ import { stopIfHeldIdsRemain } from "../redact/outboundCheck";
 import { requireUserContext } from "../tools/core/userContext";
 
 /*
- * Keeps ID numbers and files away from the model while REDACT_IDS is on. It has
- * three hooks, and each one is needed.
+ * Keeps ID numbers and files away from the model while REDACT_IDS is on. A file
+ * is read on this computer, and the model gets its text with tokens in it. It
+ * has three hooks, and each one is needed.
  *
  * processInput and processInputStep rewrite the messages themselves, which is
  * also what Mastra saves. They run while the context is richest: Cade's question
@@ -34,9 +37,11 @@ import { requireUserContext } from "../tools/core/userContext";
  * the system text, working memory and what Mastra adds while it converts the
  * messages: attachment notices, stored tool outputs, a file passed as context.
  *
- * A file is never sent, new or replayed. Its part becomes a line that says it
- * was withheld (redact/attachments.ts) and the turn carries on with the text
- * typed with it. Tools turn tokens back into numbers in redact/withIdTokens.ts.
+ * A file is never sent, new or replayed. Its part becomes the text read from it
+ * (documents/forModel.ts), or a line that says why it was not read, and that is
+ * what Mastra saves: a later turn replays the text, not the file. A file in a
+ * tool's result is withheld (redact/attachments.ts). Tools turn tokens back into
+ * numbers in redact/withIdTokens.ts.
  */
 
 type Part = Record<string, unknown> & { type?: string; providerOptions?: unknown };
@@ -50,6 +55,7 @@ const scopeOf = async (args: { requestContext?: unknown }) =>
 async function tokenizerFor(args: { requestContext?: unknown }): Promise<Tokenizer> {
   const tokenizer = await createTokenizer(await scopeOf(args));
   return {
+    ...tokenizer,
     text: (text, context) => tokenizer.text(withholdDataUrls(text), context),
     deep: (value) => tokenizer.deep(withholdFiles(value) as typeof value),
     modelWrote: (value) => tokenizer.modelWrote(withholdFiles(value) as typeof value),
@@ -107,7 +113,7 @@ async function tokenizeResult(part: Part, tokenizer: Tokenizer): Promise<Part> {
 
 /*
  * A message's parts include tool calls and reasoning, so a file is known by its
- * type name. A tool result's content list holds text and media only: there,
+ * type name, and read. A tool result's content list holds text and media only: there,
  * whatever is not text is withheld, including a media type added after this was written.
  */
 async function tokenizePart(
@@ -116,9 +122,9 @@ async function tokenizePart(
   context: string,
   textOnly: boolean,
 ): Promise<Part | null> {
-  if (textOnly ? part.type !== "text" : isFilePart(part)) {
-    return { type: "text", text: ATTACHMENT_WITHHELD };
-  }
+  if (textOnly && part.type !== "text") return { type: "text", text: ATTACHMENT_WITHHELD };
+  if (isFilePart(part))
+    return { type: "text", text: await documentMessage(tokenizer, fileOf(part)) };
   switch (part.type) {
     case "text": {
       const text = String(part.text ?? "");
@@ -163,13 +169,22 @@ const textOf = (parts: Part[]) =>
     .map((part) => String(part.text ?? ""))
     .join("\n");
 
+/*
+ * A stored message lists its files a second time, in an older shape. Mastra makes
+ * a file part again from that list when the parts hold none, so then it counts.
+ */
+const legacyFiles = ({ parts, experimental_attachments: listed }: MastraDBMessage["content"]) =>
+  ((parts ?? []) as unknown as Part[]).some(isFilePart)
+    ? []
+    : (listed ?? []).map(({ name, url }): Part => ({ type: "file", filename: name, data: url }));
+
 async function tokenizeMessage(
   message: MastraDBMessage,
   tokenizer: Tokenizer,
   context: string,
 ): Promise<MastraDBMessage> {
   const content = message.content;
-  const parts = (content.parts ?? []) as unknown as Part[];
+  const parts = [...((content.parts ?? []) as unknown as Part[]), ...legacyFiles(content)];
   const nextParts = await tokenizeParts(parts, tokenizer, context);
   let changed = nextParts !== parts;
   const next = { ...content, parts: nextParts } as typeof content;
@@ -194,7 +209,7 @@ async function tokenizeMessage(
     next.toolInvocations = updated as unknown as typeof content.toolInvocations;
     changed ||= updated.some((each, index) => each !== invocations[index]);
   }
-  /* Mastra makes a file part again from this legacy list when the parts hold none. */
+  /* The files are read by now. */
   if (content.experimental_attachments?.length) {
     delete next.experimental_attachments;
     changed = true;
@@ -235,7 +250,7 @@ function withoutMastraMetadata<T extends { providerOptions?: unknown }>(item: T)
 export class IdRedactor implements Processor {
   readonly id = "id-redactor";
   readonly description =
-    "Replaces ID numbers with vault tokens and withholds files before the model sees them";
+    "Replaces ID numbers with vault tokens and files with their text before the model sees them";
 
   async processInput(args: ProcessInputArgs) {
     if (!redactIds()) return args.messages;

@@ -1,0 +1,119 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { NOTES, REFUSALS } from "../../../../src/mastra/documents/page";
+import { pageOf, type Print } from "./pages";
+
+/* What a model is sent for a page: its text, a token for each value, and marks for what may be wrong. */
+
+const dir = mkdtempSync(path.join(tmpdir(), "openreturn-for-model-test-"));
+process.env.APP_DB_PATH = path.join(dir, "app.db");
+
+const filings = await import("../../../../src/mastra/db/filings");
+const { createTokenizer } = await import("../../../../src/mastra/db/idVault");
+const { documentMessage, withPageTokens } =
+  await import("../../../../src/mastra/documents/forModel");
+
+const newTokenizer = async () => {
+  const scope = { userId: `owner-${crypto.randomUUID()}`, filingId: crypto.randomUUID() };
+  await filings.createOwnerFiling({ ...scope, taxYear: 2025 });
+  return createTokenizer(scope);
+};
+const shown = async (...pages: Print[][]) =>
+  (
+    await withPageTokens(
+      await newTokenizer(),
+      pages.map((lines, index) => pageOf(lines, index + 1)),
+    )
+  ).map((page) => page.text);
+
+describe("a page with tokens", () => {
+  it("covers a value by the label of its box, with the columns to its right in place", async () => {
+    const [text] = await shown([
+      [40, 100, 6, "Policy number"],
+      [200, 100, 6, "1 Wages"],
+      [40, 118, 9, "PN98765432101"],
+      [200, 118, 9, "148,500.00"],
+      [40, 136, 9, "Total"],
+      [200, 136, 9, "148,500.00"],
+    ]);
+    expect(text).toContain("[ID-1]");
+    expect(text).not.toContain("PN98765432101");
+    const [first, second] = text.split("\n").filter((line) => line.includes("148,500.00"));
+    expect(first.indexOf("148,500.00")).toBe(second.indexOf("148,500.00"));
+  });
+
+  it("does not join the digits of two columns or two lines into a number", async () => {
+    const [text] = await shown([
+      [40, 100, 9, "Social security wages and tips"],
+      [40, 112, 9, "248"],
+      [200, 112, 9, "139"],
+      [40, 124, 9, "500"],
+    ]);
+    expect(text.split(/\s+/).slice(-3)).toEqual(["248", "139", "500"]);
+  });
+
+  it("covers an SSN printed with each group in a cell of its own", async () => {
+    const [text] = await shown([
+      [40, 100, 6, "Your social security number"],
+      [40, 112, 9, "666"],
+      [80, 112, 9, "47"],
+      [110, 112, 9, "3826"],
+    ]);
+    expect(text).toMatch(/\n\[SSN-1\]$/);
+  });
+
+  it("covers an SSN that a line of prose breaks in two", async () => {
+    const [text] = await shown([
+      [40, 100, 9, "for the borrower, taxpayer identification number 666 47"],
+      [40, 111, 9, "3826, in connection with the loan"],
+    ]);
+    expect(text).toMatch(/ identification number \[SSN-1\],\n +in connection with the loan$/);
+  });
+
+  it("covers a known SSN whose groups stand in two columns", async () => {
+    const [text] = await shown([
+      [40, 100, 9, "SSN: 666-47-3826"],
+      [40, 200, 9, "66647"],
+      [200, 200, 9, "3826"],
+    ]);
+    expect(text).toMatch(/^SSN: \[SSN-1\]\n\n\[SSN-1b\]$/);
+  });
+
+  it("covers a number on the first page that only the second one names", async () => {
+    const [first, second] = await shown(
+      [[40, 100, 9, "See 0012345678 for details"]],
+      [[40, 100, 9, "Account number: 0012345678"]],
+    );
+    expect(first).toBe("See [ACCT-1] for details");
+    expect(second).toBe("Account number: [ACCT-1]");
+  });
+
+  it("marks what was hard to read, after its token or after the word", async () => {
+    const [text] = await shown([
+      [40, 100, 9, "SSN 666-47-3826?"],
+      [40, 112, 9, "Tips 20.00, wages 148,500.00?"],
+    ]);
+    expect(text).toBe("SSN [SSN-1] (?)\nTips 20.00, wages 148,500.00 (?)");
+  });
+
+  it("says what else stands on the page", async () => {
+    const page = { ...pageOf([[40, 100, 9, "Statement"]]), notes: ["picture" as const] };
+    const [{ text }] = await withPageTokens(await newTokenizer(), [page]);
+    expect(text).toBe(`Statement\n[${NOTES.picture}]`);
+  });
+});
+
+describe("documentMessage", () => {
+  it("says why a file was not read, with its name covered and on one line", async () => {
+    const tokenizer = await newTokenizer();
+    const name = 'my "W-2"\n666-47-3826.txt';
+    expect(await documentMessage(tokenizer, { bytes: Buffer.from("plain text"), name })).toBe(
+      `[Document "my  W-2 [SSN-1].txt" was not read. ${REFUSALS.type}]`,
+    );
+    expect(await documentMessage(tokenizer, { name: "w2.pdf" })).toBe(
+      `[Document "w2.pdf" was not read. ${REFUSALS.link}]`,
+    );
+  });
+});

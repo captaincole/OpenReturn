@@ -1,6 +1,6 @@
 import { identifierLike } from "./idAccounts";
-import { type Claims, type Reading, TOKEN_NAME } from "./idText";
-import { alike, fieldKind, type Kind, KINDS } from "./kinds";
+import { type Claims, type Reading, ssnFamilyKind, TOKEN_NAME } from "./idText";
+import { alike, fieldKind, isMasked, type Kind, KINDS } from "./kinds";
 
 /*
  * IDs in structured values: a tool's field, a serialized field inside text
@@ -18,6 +18,19 @@ export function labelFromKey(key: string): string {
     .toLowerCase()
     .trim();
 }
+
+/*
+ * "b Employer's identification number (EIN)" → "employers identification number":
+ * a label as a form prints it, without its box number and remarks.
+ */
+export const labelFromPrint = (printed: string): string =>
+  printed
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/['\u2019]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/^(?:[a-z]|\d{1,2}[a-z]?) (?=\S)/, "");
 
 /*
  * A labeled identifier (a control number) fits only a field that is no tax or
@@ -85,8 +98,13 @@ function valueKind(value: string, label: string): Kind | undefined {
     const account = value.length <= 34 && /\d/.test(value) && ONE_VALUE.test(value);
     return account && !NOT_AN_ACCOUNT.test(value) ? kind : undefined;
   }
-  /* A payer's TIN may be an EIN with its distinctive 2-7 grouping. */
-  if (KINDS.TIN.fits(value)) return kind === "TIN" && /^\d{2}-\d{7}$/.test(value) ? "EIN" : kind;
+  if (isMasked(value) && alike(kind, "SSN")) return "SSN";
+  /* A TIN says by its grouping whose it is: 2-7 is a business's, 3-2-4 a person's. */
+  if (KINDS.TIN.fits(value)) {
+    if (kind === "TIN" && /^\d{2}-\d{7}$/.test(value)) return "EIN";
+    const person = kind === "TIN" && /^\d{3}[- ]\d{2}[- ]\d{4}$/.test(value);
+    return person ? ssnFamilyKind(value.replace(/\D/g, "")) : kind;
+  }
   /* A foreign tax ID or a control number has no fixed shape. */
   const loose = (kind === "TIN" || kind === "ID") && ONE_VALUE.test(value);
   return loose && identifierLike(value) ? kind : undefined;

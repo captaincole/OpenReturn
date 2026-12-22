@@ -421,12 +421,23 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
   });
 
   it.each([
-    { type: "file", mediaType: "application/pdf", filename: "statement.pdf", data: "JVBERi0xLjQ=" },
-    { type: "file", mediaType: "image/png", filename: "photo.png", data: "iVBORw0KGgo=" },
-    { type: "image", image: "data:image/png;base64,iVBORw0KGgo=" },
+    [
+      "statement.pdf",
+      {
+        type: "file",
+        mediaType: "application/pdf",
+        filename: "statement.pdf",
+        data: "JVBERi0xLjQ=",
+      },
+    ],
+    [
+      "photo.png",
+      { type: "file", mediaType: "image/png", filename: "photo.png", data: "iVBORw0KGgo=" },
+    ],
+    ["file", { type: "image", image: "data:image/png;base64,iVBORw0KGgo=" }],
   ])(
-    "withholds a new $type attachment and runs the turn on the text typed with it",
-    async (part) => {
+    "says that it could not read %s and runs the turn on the text typed with it",
+    async (name, part) => {
       const before = prompts.length;
       const result = await cade.stream(
         [{ role: "user", content: [{ type: "text", text: "Read this." }, part] }] as never,
@@ -437,20 +448,20 @@ describe("REDACT_IDS: the model sees tokens, the return keeps the numbers", () =
       );
       const chunks = [];
       for await (const chunk of result.fullStream) chunks.push(chunk.type);
-      /* No tripwire: Cade gets the turn, and his instructions say what a withheld file means. */
+      /* No tripwire: Cade gets the turn, and his instructions say what an unread file means. */
       expect(chunks).not.toContain("tripwire");
       expect(prompts).toHaveLength(before + 1);
       const prompt = JSON.parse(prompts[before]) as Prompt;
       expect(prompt.filter(({ role }) => role === "user").at(-1)?.content).toMatchObject([
         { type: "text", text: "Read this." },
-        { type: "text", text: "[Attachment withheld for ID redaction.]" },
+        { type: "text", text: expect.stringMatching(`^\\[Document "${name}" was not read\\. `) },
       ]);
       expect(prompts[before]).not.toMatch(/JVBERi0xLjQ|iVBORw0KGgo|"type":"(?:file|image)"/);
       expect(textOf(prompt[0])).toContain("## ID redaction is on");
     },
   );
 
-  it("keeps text and working memory safe while withholding prior files on replay", async () => {
+  it("keeps text and working memory safe, and prior files out, on replay", async () => {
     const memory = await cade.getMemory();
     if (!memory) throw new Error("missing Cade memory");
     await memory.updateWorkingMemory({

@@ -18,6 +18,8 @@ export const TOKEN_CHAR = "\uE000";
 const KINDS = PLACEHOLDER_KINDS.join("|");
 const TOKEN = new RegExp(`\\[(?:${KINDS})-[1-9]\\d{0,3}[a-z]{0,2}\\]`, "gi");
 const RUN = new RegExp(`\\d+|${TOKEN_CHAR}+`, "g");
+/* After a value of a document that was hard to read. Cade asks the taxpayer to confirm it. */
+export const UNSURE = " (?)";
 /* A token's name without its brackets, as a model may copy it: "ACCT-1", "ssn 2". */
 export const TOKEN_NAME = new RegExp(`^(?:${KINDS}|bank)[-_ ]?\\d{1,3}[a-z]?$`, "i");
 
@@ -70,6 +72,8 @@ export interface Reading {
   runs: Run[];
   /* A span of src as a span of the original text. */
   span(start: number, end: number): { start: number; end: number };
+  /* Where a place in the original text stands in src. */
+  at(place: number): number;
 }
 
 function gapBetween(src: string, from: number, to: number): Gap {
@@ -112,7 +116,9 @@ export function read(text: string, context = ""): Reading {
         end: positions[end - 1 - from] + 1,
       })
     : (start: number, end: number) => ({ start: start - from, end: end - from });
-  return { src, from, runs, span };
+  const at = (place: number) =>
+    from + (positions ? positions.filter((each) => each < place).length : place);
+  return { src, from, runs, span, at };
 }
 
 export interface Value {

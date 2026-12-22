@@ -1,19 +1,16 @@
 import { redactIds } from "../models";
 
 /*
- * Redaction covers text only: the matcher cannot see a number inside a PDF, a
- * photo or their base64. So with REDACT_IDS on no model gets a file. A chat
- * message keeps its text, and this line stands where the file was.
+ * With REDACT_IDS on no model gets a file. One that a person sends with a message
+ * is read on this computer (documents/forModel.ts). One that turns up anywhere
+ * else, in a tool's result or written out as text, is not: this line stands
+ * where it was.
  */
 export const ATTACHMENT_WITHHELD = "[Attachment withheld for ID redaction.]";
 
 /* What the taxpayer reads where nothing can carry on without the file (prior-year import). */
 export const ATTACHMENT_NOTICE =
-  "ID redaction is on. Cade can't read attachments because PDFs and photos can show unmasked IDs. Please type the relevant details in chat instead.";
-
-/* What the model reads when it asks for an upload of a document it could not read. */
-export const UPLOAD_REFUSAL =
-  "ID redaction is on, so an uploaded document can't be read and no upload card was created. Ask for the values you need from the document, typed in chat. Only a document the return must include (an attachment. key) can be requested.";
+  "ID redaction is on, and the import of last year's return sends its pages to the model as pictures. Please type the relevant details in chat instead.";
 
 /* Every model call that carries file bytes or rendered pages calls this first. */
 export function requireVisionAllowed(): void {
@@ -25,6 +22,21 @@ const FILE_PART = /^(?:file|image|audio|media|source-document|(?:image|file)-(?:
 
 export const isFilePart = (part: { type?: unknown }) =>
   typeof part.type === "string" && FILE_PART.test(part.type);
+
+/*
+ * The bytes and the name of a file part, in each shape Mastra, the AI SDK and
+ * the providers give one. No bytes for a link: it is never followed.
+ */
+export function fileOf(part: Record<string, unknown>): { bytes?: Uint8Array; name?: string } {
+  const { data, image, url, filename } = part;
+  const name = typeof filename === "string" ? filename : undefined;
+  const held = [data, image, url].find((each) => !!each);
+  if (held instanceof Uint8Array) return { bytes: held, name };
+  if (typeof held !== "string") return { name };
+  const comma = /^data:/i.test(held) ? held.indexOf(",") : -1;
+  if (comma < 0 && /^[a-z][a-z0-9+.-]*:/i.test(held)) return { name };
+  return { bytes: Buffer.from(held.slice(comma + 1), "base64"), name };
+}
 
 /*
  * A file written out as text: `data:<type>;base64,` and its bytes, also wrapped

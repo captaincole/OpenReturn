@@ -805,3 +805,22 @@ describe("maskIds", () => {
     expect(maskIds(["no numbers"]).restore("still [SSN-1]")).toBe("still [SSN-1]");
   });
 });
+
+describe("a page, which knows more than its text", () => {
+  const values = (text: string, whole: (value: string) => boolean) =>
+    findAllIds(text, [], "", { boxed: [], whole }).map(({ value }) => value);
+
+  it("drops digits that only stand beside each other there", () => {
+    const row = "SSN  248  139\n500";
+    expect(values(row, () => true)).toEqual(["248  139\n500"]);
+    expect(values(row, (value) => !/ {2}|\n/.test(value))).toEqual([]);
+  });
+
+  it("takes what a box gives away, with the kind the box says", () => {
+    const text = "Pay 0012345678 now";
+    const boxed = [{ kind: "ACCT" as const, start: 4, end: 14, explicit: true }];
+    expect(findAllIds(text, [], "", { boxed, whole: () => true })).toMatchObject([
+      { kind: "ACCT", value: "0012345678", explicit: true },
+    ]);
+  });
+});

@@ -15,7 +15,7 @@ const { cadeInstructions } = await import("../../../../src/mastra/agents/cade.in
 const { cadeDeductionsInstructions } =
   await import("../../../../src/mastra/agents/cadeDeductions.instructions");
 const { redactionRules } = await import("../../../../src/mastra/agents/redaction.instructions");
-const { ATTACHMENT_WITHHELD } = await import("../../../../src/mastra/redact/attachments");
+const { UNSURE } = await import("../../../../src/mastra/redact/idText");
 
 const conversations = [
   { conversation: "return", agent: cade, instructions: cadeInstructions, person: "user" },
@@ -38,11 +38,11 @@ afterEach(() => {
 describe.each(conversations)(
   "the $conversation conversation's instructions",
   ({ conversation, agent, instructions, person }) => {
-    it("say nothing of tokens, redaction or withheld files with REDACT_IDS off", async () => {
+    it("say nothing of tokens, redaction or read documents with REDACT_IDS off", async () => {
       vi.stubEnv("REDACT_IDS", "");
       const off = await promptOf(agent);
       expect(off).toBe(instructions());
-      expect(off).not.toMatch(/\[SSN-1\]|\[ACCT-1\]|ID redaction|Attachment withheld/i);
+      expect(off).not.toMatch(/\[SSN-1\]|\[ACCT-1\]|ID redaction|\[Document/i);
     });
 
     it("are the same text plus one paragraph with REDACT_IDS on", async () => {
@@ -58,24 +58,17 @@ describe.each(conversations)(
       expect(await promptOf(agent)).toBe(off);
     });
 
-    it("tell Cade what a token is, that no file reaches him, and what to do instead", () => {
+    it("tell Cade what a token is, how a document reaches him, and what to do about its gaps", () => {
       const rules = redactionRules(conversation);
       expect(rules).toContain("`[SSN-1]`");
+      expect(rules).toContain("`[SSN-1b]` is `[SSN-1]`");
       expect(rules).toContain(`pass it to tools exactly as written`);
       expect(rules).toContain(`never show a token to the ${person}`);
-      expect(rules).toContain(
-        `\`${ATTACHMENT_WITHHELD}\` in a message means the ${person} tried to send a file`,
-      );
-      expect(rules).toMatch(/ask them to type the values you need/);
-      expect(rules).toMatch(/never call `request-document-upload`/);
-      expect(rules).toMatch(/close it with `dismiss-requested-action` and ask for the typed/);
+      /* The words the text of a document has (documents/forModel.ts). */
+      expect(rules).toMatch(/a line that starts `\[Document`.*`\[End of document`/);
+      expect(rules).toContain(`\`${UNSURE.trim()}\` was hard to read`);
+      expect(rules).toMatch(/says `not read` did not reach you: .*copy that can be read/);
+      expect(rules).toMatch(/close it with `dismiss-requested-action`/);
     });
   },
 );
-
-describe("the one upload that still works", () => {
-  it("is named only where attach-document exists: the return conversation", () => {
-    expect(redactionRules("return")).toMatch(/`attachment\.` key.*`attach-document`/s);
-    expect(redactionRules("deductions")).not.toContain("attach-document");
-  });
-});

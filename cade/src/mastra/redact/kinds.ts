@@ -77,6 +77,16 @@ export const KINDS: Record<Kind, KindRow> = {
   ITIN: taxId("an ITIN", "itin"),
   ATIN: taxId("an ATIN", "atin"),
   EIN: taxId("an EIN", "ein|fein|employer id"),
+  /* Before the TIN: "state ID number" is no taxpayer ID number. */
+  ID: {
+    family: "number",
+    name: "an identifier such as a control or policy number",
+    field: field(
+      `(?:${ID_LABELS.numbered.join("|")}) (?:number|no|num|id)|${ID_LABELS.alone.join("|")}`,
+    ),
+    fits: () => true,
+    same: sameNumber,
+  },
   TIN: taxId(
     "a taxpayer ID number",
     "tin|ptin|tax id|id number|identifying number|identification number",
@@ -99,15 +109,6 @@ export const KINDS: Record<Kind, KindRow> = {
       const plain = plainNumber(value);
       return plain.length >= 4 && plain.length <= 22 && /\d/.test(plain);
     },
-    same: sameNumber,
-  },
-  ID: {
-    family: "number",
-    name: "an identifier such as a control or policy number",
-    field: field(
-      `(?:${ID_LABELS.numbered.join("|")}) (?:number|no|num|id)|${ID_LABELS.alone.join("|")}`,
-    ),
-    fits: () => true,
     same: sameNumber,
   },
 };

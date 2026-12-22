@@ -62,7 +62,7 @@ The core TY2025 federal tax calculations in OpenReturn's TypeScript engine ([19 
 ## Before you use this — read honestly
 
 - **Your tax data goes to your model.** Every conversation turn and every background check sends your tax facts to the model you configured. A local model or your own private infrastructure keeps the data with you; a cloud API (Anthropic, OpenAI) does not.
-- **Optional ID redaction.** Set `REDACT_IDS=1` and restart Cade. The model is then shown a token such as `[SSN-1]` in place of a tax ID, a bank routing or account number and a labeled identifier (a W-2 control number), and no attachment reaches it: you type the values in chat. Names, addresses, phone numbers, emails and dates of birth are not covered, and your data on disk stays plain text. [What it covers and what it does not](cade/README.md#id-redaction).
+- **Optional ID redaction.** Set `REDACT_IDS=1` and restart Cade. The model is then shown a token such as `[SSN-1]` in place of a tax ID, a bank routing or account number and a labeled identifier (a W-2 control number), and an uploaded PDF is read on your computer and reaches it as text; a scan or a photo is refused. Names, addresses, phone numbers, emails and dates of birth are not covered, and your data on disk stays plain text. [What it covers and what it does not](cade/README.md#id-redaction).
 - **This is not tax advice.** OpenReturn is in beta and produces *drafts*. Have a CPA check the work.
 - **Coverage is narrow** — see [what OpenReturn supports](docs/testing-with-your-return.md#what-openreturn-supports). Outside it, Cade says "we don't handle that yet" rather than guess.
 

@@ -2,7 +2,7 @@ import { PLACEHOLDER_KINDS, PLACEHOLDER_RE } from "@openreturn/engine";
 import type { Scope } from "../db/appDb";
 import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
 import { labelFromKey, valueFitsField } from "./idFields";
-import { compact, plainNumber } from "./idText";
+import { compact, plainNumber, UNSURE } from "./idText";
 import { alike, fieldKind, isMasked, type Kind, KINDS } from "./kinds";
 
 /*
@@ -78,6 +78,9 @@ const notAToken = (field: string) =>
   `The value for ${field} is not a token from this conversation. Nothing was done. ` +
   `Pass the token exactly as it was shown, brackets included, or ask the taxpayer for the value.`;
 
+/* The mark after a token says how well its value was read; it is no part of the value. */
+const MARKED = new RegExp(`(${PLACEHOLDER_RE.source})${UNSURE.replace(/[()?]/g, "\\$&")}`, "g");
+
 /* One swap this call made: the token the model wrote and the text the tool got for it. */
 export interface Substitution {
   token: string;
@@ -128,8 +131,9 @@ export async function resolveDeep<T>(
   if (redacting && unknown.length > 0) throw new UnknownTokenError(unknown);
   if (!redacting && unknown.length === tokens.size) return { value: input, used: [] };
   const said = saidByNumber(entries);
+  const unmarked = (await mapStrings(input, (text) => text.replace(MARKED, "$1"))) as T;
   const used = new Map<string, Substitution>();
-  const value = await mapStrings(factAmounts(input, byToken), (text, field) => {
+  const value = await mapStrings(factAmounts(unmarked, byToken), (text, field) => {
     const expected = fieldKind(labelFromKey(field));
     const row = expected && KINDS[expected];
     const words = row?.family === "word";

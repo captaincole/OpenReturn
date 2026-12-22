@@ -323,6 +323,24 @@ describe("one value written in several ways", () => {
   });
 });
 
+describe("a token marked as hard to read", () => {
+  it("resolves to its value alone, in an ID field, in an amount and in a sentence", async () => {
+    const mine = await newFiling();
+    await tokenizeText(mine, "SSN 666-47-3826, account number 12500");
+    expect(
+      await resolve(mine, {
+        ssn: "[SSN-1] (?)",
+        note: "The scan shows [SSN-1] (?) in box a. (?)",
+        facts: [{ key: "wages.other", value: "[ACCT-1] (?)" }],
+      }),
+    ).toEqual({
+      ssn: "666-47-3826",
+      note: "The scan shows 666-47-3826 in box a. (?)",
+      facts: [{ key: "wages.other", value: 12500 }],
+    });
+  });
+});
+
 describe("resolving a token into a structured field", () => {
   const scope = { userId: "token-types", filingId: crypto.randomUUID() };
   beforeAll(async () => {

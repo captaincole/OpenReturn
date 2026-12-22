@@ -18,8 +18,6 @@ import {
  * stored messages stay as they were. Synthetic bytes; SSNs use area 666.
  */
 
-const { ATTACHMENT_WITHHELD } = await import("../../src/mastra/redact/attachments");
-
 const bytes = (tag: string) => base64(`%PDF-1.4 REPLAY-${tag} SSN 666-12-3456 and more bytes`);
 const say = (text: string) => ({ type: "text", text });
 const user = (...parts: unknown[]) => ({ role: "user" as const, content: { parts } });
@@ -167,7 +165,7 @@ describe("a turn that calls a tool", () => {
         expect(prompt).not.toContain(held);
         expect(fileParts(prompt)).toEqual([]);
         expect(prompt).toContain("old upload");
-        expect(JSON.stringify(conversationOf(prompt))).toContain(ATTACHMENT_WITHHELD);
+        expect(JSON.stringify(conversationOf(prompt))).toContain("was not read.");
       }
     } finally {
       setScript(() => reply("Understood."));

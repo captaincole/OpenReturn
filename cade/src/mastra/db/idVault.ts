@@ -1,5 +1,5 @@
 import { placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
-import { findAllIds, withTokens, type IdMatch } from "../redact/find";
+import { findAllIds, withTokens, type IdMatch, type OnPage } from "../redact/find";
 import { isIdField, labelFromKey } from "../redact/idFields";
 import { findKnownValues } from "../redact/idKnown";
 import { KINDS } from "../redact/kinds";
@@ -75,21 +75,21 @@ async function entryFor(
   let entries = known ?? (await allValues(scope));
   let entry = entries.find((each) => each.value === value);
   while (!entry) {
+    const seen = entries.length;
     const next = nextToken(kind, value, entries);
     const { rowsAffected } = await db.execute({
       sql: `INSERT INTO id_vault (filing_id, user_id, kind, token, value, said, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
       args: [...owner, next.kind, next.token, value, said ? kind : "", nowIso()],
     });
-    if (rowsAffected > 0) entry = { ...next, value, said: said ? [kind] : [] };
-    else {
-      const before = entries.length;
-      entries = await allValues(scope);
-      entry = entries.find((each) => each.value === value);
-      /* What took the value or its token must be in view now: another owner's row never is. */
-      if (entries.length === before)
-        throw new Error(`id_vault: no token stored for a ${kind} value`);
+    if (rowsAffected > 0) {
+      entry = { ...next, value, said: said ? [kind] : [] };
+      continue;
     }
+    entries = await allValues(scope);
+    entry = entries.find((each) => each.value === value);
+    /* What took the value or its token is in view now, unless another owner's row did. */
+    if (entries.length <= seen) throw new Error(`id_vault: no token stored for a ${kind} value`);
   }
   /* After an insert too: of two calls at once for a new value, one insert wins and the other's kind is added here. */
   if (said && !entry.said.includes(kind) && KINDS[kind].fits(value)) {
@@ -201,6 +201,11 @@ export function assertNoTokenValue(
  */
 export interface Tokenizer {
   text(text: string, context?: string): Promise<string>;
+  /*
+   * What `text` would replace, in order, for a caller that knows more of the text
+   * than its words (documents/forModel.ts).
+   */
+  spans(text: string, page: OnPage): Promise<Array<{ start: number; end: number; token: string }>>;
   deep<T>(value: T): Promise<T>;
   /*
    * The same as `deep`, for the arguments of a tool call as the model wrote
@@ -230,11 +235,17 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
     return entry.token;
   }
 
-  async function text(input: string, context = "", labels = true): Promise<string> {
+  async function spansOf(matches: IdMatch[], labels = true) {
     const spans = [];
-    for (const match of findAllIds(input, known, context)) {
-      spans.push({ ...match, token: await tokenOf(match, labels) });
+    for (const match of matches) {
+      const { start, end } = match;
+      spans.push({ start, end, token: await tokenOf(match, labels) });
     }
+    return spans;
+  }
+
+  async function text(input: string, context = "", labels = true): Promise<string> {
+    const spans = await spansOf(findAllIds(input, known, context), labels);
     return spans.length > 0 ? withTokens(input, spans) : input;
   }
 
@@ -256,6 +267,7 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
 
   return {
     text: (input, context) => text(input, context),
+    spans: (input, page) => spansOf(findAllIds(input, known, "", page)),
     deep: (value) => deep(value),
     modelWrote: (value) => deep(value, false),
   };

@@ -13,6 +13,7 @@ const filings = await import("../../../../src/mastra/db/filings");
 const vault = await import("../../../../src/mastra/db/idVault");
 const { IdRedactor } = await import("../../../../src/mastra/agents/idRedactor");
 const { ATTACHMENT_WITHHELD } = await import("../../../../src/mastra/redact/attachments");
+const { REFUSALS } = await import("../../../../src/mastra/documents/page");
 
 /* A new taxpayer for each test, so its tokens count from 1 whatever ran before. */
 let scope: { userId: string; filingId: string };
@@ -95,7 +96,7 @@ describe("IdRedactor", () => {
   });
 
   it.each(["processInput", "processInputStep"] as const)(
-    "%s puts a line where a file was and keeps the text typed with it",
+    "%s puts a line where a file that can't be read was, and keeps the text typed with it",
     async (hook) => {
       process.env.REDACT_IDS = "1";
       const messages = history();
@@ -113,7 +114,7 @@ describe("IdRedactor", () => {
       expect(messages).toEqual(before);
       expect(out[2].content.parts).toEqual([
         before[2].content.parts[0],
-        { type: "text", text: ATTACHMENT_WITHHELD },
+        { type: "text", text: `[Document "file" was not read. ${REFUSALS.damaged}]` },
       ]);
       expect(sent(out)).not.toContain("JVBERi0xLjQ=");
     },
@@ -257,7 +258,7 @@ describe("IdRedactor", () => {
     expect(sent(out)).not.toContain(JSON.stringify(data));
     expect(sent(out)).not.toContain('"type":"image"');
     expect(sent(out)).not.toContain('"type":"file"');
-    expect(sent(out)).toContain("withheld");
+    expect(sent(out)).toContain("was not read");
     expect(sent(prompt)).toContain("666-47-2001");
   });
 

@@ -12,14 +12,16 @@ import {
 } from "./attachmentHarness";
 
 /*
- * REDACT_IDS on, and the user sends a file with a message. The turn must run:
+ * REDACT_IDS on, and the user sends a file that can't be read. The turn must run:
  * the model gets the text typed with the file and a line where the file was,
  * and the file reaches no prompt and is not saved with the message. Each case
  * is one shape a request can give a file, in both of Cade's conversations.
  * Synthetic bytes only; the SSN in them uses area 666, never issued.
  */
 
-const { ATTACHMENT_WITHHELD } = await import("../../src/mastra/redact/attachments");
+const { REFUSALS } = await import("../../src/mastra/documents/page");
+/* These bytes only start like a PDF. A file that can be read is in documentUpload.test.ts. */
+const NOT_READ = `[Document "w2.pdf" was not read. ${REFUSALS.damaged}]`;
 
 interface Shape {
   name: string;
@@ -239,8 +241,7 @@ describe.each<ConversationName>(["return", "deductions"])(
         const turn = await send(conversation, "A plain follow-up.", { mode });
         expect(turn.tripwire).toBe(false);
         expect(turn.sent).toHaveLength(1);
-        /* Not in the whole prompt: the instructions name the line too. */
-        expect(JSON.stringify(conversationOf(turn.sent[0]))).toContain(ATTACHMENT_WITHHELD);
+        expect(JSON.stringify(conversationOf(turn.sent[0]))).toContain("was not read.");
         for (const file of files) expect(turn.sent[0]).not.toContain(file);
         expect(fileParts(turn.sent[0])).toEqual([]);
       }
@@ -263,7 +264,7 @@ describe("the text typed with a file", () => {
       role: "user",
       content: [
         { type: "text", text: sentence },
-        { type: "text", text: ATTACHMENT_WITHHELD },
+        { type: "text", text: NOT_READ },
       ],
     });
     const saved = (await storedMessages()).filter((content) => content.includes(sentence));
@@ -271,7 +272,7 @@ describe("the text typed with a file", () => {
     expect(JSON.parse(saved[0])).toMatchObject({
       parts: [
         { type: "text", text: sentence },
-        { type: "text", text: ATTACHMENT_WITHHELD },
+        { type: "text", text: NOT_READ },
       ],
     });
     expect(saved[0]).not.toMatch(/experimental_attachments|"type":"file"/);
@@ -286,7 +287,7 @@ describe("the text typed with a file", () => {
       expect(turn.sent).toHaveLength(1);
       expect(conversationOf(turn.sent[0]).at(-1)?.content).toMatchObject([
         { type: "text", text: sentence },
-        { type: "text", text: ATTACHMENT_WITHHELD },
+        { type: "text", text: NOT_READ },
       ]);
       expect(turn.sent[0]).not.toContain(file);
       expect((await storedMessages()).join("\n")).not.toContain(file);
@@ -322,9 +323,12 @@ describe.each<ConversationName>(["return", "deductions"])(
     };
     const localModel = { CADE_MODEL: "ollama/test-model", CADE_MODEL_URL: "http://localhost/v1" };
 
-    it("is withheld before anything renders it, for a model that cannot read PDFs", async () => {
+    it("is read as text before anything renders it, for a model that cannot read PDFs", async () => {
       const shown = await shownWith(localModel);
-      expect(shown).toMatchObject([say(sentence), say(ATTACHMENT_WITHHELD)]);
+      expect(shown).toMatchObject([
+        say(sentence),
+        say(expect.stringContaining(`[Document "w2.pdf", 1 page, read`) as unknown as string),
+      ]);
       expect(shown).toHaveLength(2);
     });
 
