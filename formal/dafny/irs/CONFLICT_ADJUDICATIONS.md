@@ -723,7 +723,7 @@ Searched, with no answer: the regulations under §§ 56, 83 and 422 in our libra
 
 ## Section 469: passive activity losses
 
-`IRC_469_PassiveLoss` records six conflicts. Five follow the standard order. `469-G1-SCHEDULE-E-COLUMN` departs from it, and changes no tax. Read for all: § 469, 26 CFR §§ 1.469-1 to 1.469-11 with every example, the 2025 Form 8582 with its instructions, and Pub. 925.
+`IRC_469_PassiveLoss` records seven conflicts. Six follow the standard order. `469-G1-SCHEDULE-E-COLUMN` departs from it, and changes no tax. Read for all: § 469, 26 CFR §§ 1.469-1 to 1.469-11 with every example, the 2025 Form 8582 with its instructions, and Pub. 925.
 
 The earlier record `469-I3A-ROUNDING` is gone. It was not a conflict: the statute and Form 8582 line 8 give the same amount when the result is rounded once. Income of $100,001 leaves $24,999.50, which is $25,000 on the return.
 
@@ -767,6 +767,13 @@ This is row 1 of `docs/rule-decisions.md` and of `docs/law-findings.md`. It is a
 - **Not followed:** column (g) for this year's loss, as the engine does. The heading of the column, "Passive loss allowed", is the only text for it.
 - **OPEN: for a person,** as a second part of row 1.
 - **Dollars:** none. Scenario `bayle`: $6,000 of this year in column (g), and scenario `mahan`: $198.
+
+### `469-J10-HOME-INCOME`: a rented home with a carried loss
+
+- **Followed:** § 469(j)(10): in a year when § 280A(c)(5) applies to the home, "any income, deduction, gain, or loss allocable to such use shall not be taken into account for purposes of this section". [26 CFR § 1.469-2(c)(7)(vii)](https://www.law.cornell.edu/cfr/text/26/1.469-2) takes the income out of passive activity gross income too. So the income does not absorb a loss of earlier years.
+- **Not followed:** § 469(f)(1)(A), which sets the carried loss of a former passive activity against the income from the activity. Paragraph (j)(10) is the special rule for the home, and "this section" includes (f)(1). An earlier version of the module followed (f)(1).
+- **Reading:** the carried loss itself still counts among the passive losses of the year, so other passive income or the allowance can use it. It arose in a year when § 280A(c)(5) did not apply.
+- **Dollars:** $5,000 of income and $3,000 carried. Followed: the $3,000 is carried on. Not followed: it is deducted. The engine gives no amount: it asks for the rental again, and the return stays unfinished.
 
 ## Section 1031: like-kind exchanges
 
