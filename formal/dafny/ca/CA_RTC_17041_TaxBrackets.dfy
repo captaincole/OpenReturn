@@ -248,6 +248,15 @@ module CA_RTC_17041_TaxBrackets {
     otherTax: Dollars                  // Line 34: Schedule G-1 (§ 17504) and form FTB 5870A. No module covers it.
   )
 
+  // Counts and taxes that are not below 0. A return cannot be right on other facts.
+  predicate ValidFacts(f: Facts) {
+    && f.personalExemptions >= 0
+    && f.dependentExemptions >= 0
+    && (f.childTax.OnForm3800? ==> f.childTax.tax >= 0)
+    && f.parentsElectionTax >= 0
+    && f.otherTax >= 0
+  }
+
   datatype ReturnSnapshot = ReturnSnapshot(
     lines7to9: Dollars,
     line10: Dollars,
@@ -557,10 +566,11 @@ module CA_RTC_17041_TaxBrackets {
     Pos(Clause_540_Line17(f) - Clause_540_Line18(f))
   }
 
-  // The boxes of line 31 follow the instructions: "$100,000 or less, use the tax table", "over
-  // $100,000, use the tax rate schedule". They print no dollar amount.
+  // The boxes of line 31: "use one or more of the following methods and check the matching box(es)". So
+  // the box names the method of § 17048 that gives the tax. A return with Schedule G-1 has the box of
+  // the Tax Rate Schedules, whatever its income (CA17048-LUMP-SUM).
   predicate Clause_540_Line31_TaxTableBox(f: Facts) {
-    Clause_540_Line19(f) <= TABLE_END.value
+    Clause_17048_TableApplies(Clause_540_Line19(f), f.hasLumpSumTax)
   }
 
   // Line 31: a child's tax from form FTB 3800, else the tax on line 19; plus "the amount of tax, if
@@ -591,6 +601,7 @@ module CA_RTC_17041_TaxBrackets {
   // ---------------------------------------------------------------------------
 
   predicate ReturnObeys_CA_RTC_17041(f: Facts, r: ReturnSnapshot) {
+    && ValidFacts(f)
     && r.lines7to9 == Clause_17054_a_Personal(f.personalExemptions)
     && r.line10 == Clause_17054_d_Dependents(f.dependentExemptions)
     && r.line11 == Clause_17054_Exemptions(f.personalExemptions, f.dependentExemptions)
@@ -623,7 +634,8 @@ module CA_RTC_17041_TaxBrackets {
     ensures |Check_CA_RTC_17041(f, r)| == 0 <==> ReturnObeys_CA_RTC_17041(f, r)
   {
     var table := Clause_540_Line31_TaxTableBox(f);
-    CheckLine("17054(a)/L7 to 9", "Personal, blind and senior exemption credits", Clause_17054_a_Personal(f.personalExemptions), r.lines7to9)
+    CheckLine("540/facts", "No count or tax in the facts is below 0", 1, AsNumber(ValidFacts(f)))
+    + CheckLine("17054(a)/L7 to 9", "Personal, blind and senior exemption credits", Clause_17054_a_Personal(f.personalExemptions), r.lines7to9)
     + CheckLine("17054(d)/L10", "Dependent exemption credits", Clause_17054_d_Dependents(f.dependentExemptions), r.line10)
     + CheckLine("17054/L11", "Exemption credits on lines 7 to 10, added", Clause_17054_Exemptions(f.personalExemptions, f.dependentExemptions), r.line11)
     + CheckLine("540/L13", "Federal AGI", f.federalAgi, r.line13)
@@ -634,8 +646,8 @@ module CA_RTC_17041_TaxBrackets {
     + CheckLine("17073.5/Schedule CA L30", "The larger of itemized deductions and the standard deduction", Clause_540_Line18(f), r.scheduleCaLine30)
     + CheckLine("17073.5/L18", "The larger of itemized deductions and the standard deduction", Clause_540_Line18(f), r.line18)
     + CheckLine("540/L19", "Taxable income is line 17 less line 18, not below 0", Clause_540_Line19(f), r.line19)
-    + CheckLine("540/L31 Tax Table", "The box is checked when line 19 is $100,000 or less", AsNumber(table), AsNumber(r.taxTableBox))
-    + CheckLine("540/L31 Tax Rate Schedule", "The box is checked when line 19 is over $100,000", AsNumber(!table), AsNumber(r.rateScheduleBox))
+    + CheckLine("540/L31 Tax Table", "The box is checked when the tax table gives the tax: line 19 is $100,000 or less, with no Schedule G-1", AsNumber(table), AsNumber(r.taxTableBox))
+    + CheckLine("540/L31 Tax Rate Schedule", "The box is checked when the brackets give the tax: line 19 is over $100,000, or Schedule G-1 files", AsNumber(!table), AsNumber(r.rateScheduleBox))
     + CheckLine("17041, 17048/L31", "Tax on line 19", Clause_540_Line31(f), r.line31)
     + CheckLine("17054.1/L32", "Exemption credits after the limit", Clause_540_Line32(f), r.line32)
     + CheckLine("540/L33", "Line 31 less the exemption credits, not below 0", Clause_540_Line33(f), r.line33)
@@ -714,7 +726,10 @@ module CA_RTC_17041_TaxBrackets {
         CaSourceIds.CORPUS_ca_540_inst_2025__agi_limitation_worksheet__b01
       ]),
       ClauseCitation("Clause_540_Line19", [CaSourceIds.CORPUS_ca_540_face_2025__face_page_2__b02]),
-      ClauseCitation("Clause_540_Line31_TaxTableBox", [CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01]),
+      ClauseCitation("Clause_540_Line31_TaxTableBox", [
+        CaSourceIds.CA_RTC_s17048__b,
+        CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01
+      ]),
       ClauseCitation("Clause_540_Line31", [
         CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b01,
         CaSourceIds.CORPUS_ca_540_inst_2025__line_31_tax__b02
@@ -816,6 +831,15 @@ module CA_RTC_17041_TaxBrackets {
   lemma ProductNotBelowZero(a: int, b: int)
     requires a >= 0 && b >= 0
     ensures a * b >= 0
+  {}
+
+  // § 17048(b)(1): with Schedule G-1 the box and the tax both come from the brackets, at every income.
+  // The box and the amount cannot name two methods.
+  lemma Theorem_LumpSumReturnUsesTheBrackets(f: Facts)
+    requires f.hasLumpSumTax && f.childTax.NoForm3800?
+    ensures !Clause_540_Line31_TaxTableBox(f)
+    ensures Clause_540_Line31(f) - f.parentsElectionTax
+      == Clause_18623_a_WholeDollars(Clause_17041_BracketTax(f.filingStatus, Clause_540_Line19(f)))
   {}
 
   // The Board's example: Chris and Pat Smith, a joint return, $125,000 of taxable income, $4,768 of tax.

@@ -36,6 +36,24 @@ Modules `CA_RTC_17041_TaxBrackets` and `CA_RTC_17041_NR_NonresidentRatio`. Each 
 - **Followed:** the fourth digit is rounded. **Not followed:** "Carry the decimal to four places" read as cutting off the other digits.
 - **Evidence:** in [Appeal of Williams](https://ota.ca.gov/wp-content/uploads/sites/54/2023/02/21047552-Williams-Opinion-112222wm-1.pdf) the quotients are 0.63285 and 0.07065, and the opinion uses 0.6329 and 0.0707.
 
+### CA17304-TOTAL-BELOW-ZERO (open for a tax professional)
+
+**The question.** A loss from another state makes total AGI negative, and California AGI is above 0. What part of the deductions does § 17304 allow?
+
+- **Followed:** none. Schedule CA (540NR), Part IV, line 3, divides California AGI by total AGI: "If less than zero, enter -0-". The instructions for line 19a give the same answer for the alimony ratio, which § 17302(a) states in the same words as § 17304.
+- **Not followed:** every deduction. The engine does this.
+- **What the statute says:** the deductions are allowed "in the ratio (not to exceed 1.00) that California adjusted gross income ... bears to total adjusted gross income". It has an upper limit and says nothing of a ratio below 0. §§ 17041(b) and (i), 17055 and 17301.5 do not say it either.
+- **Against it:** the Board gave the reason for the limit in Tax News, September/October 2002, [page 6 of a copy](https://www.taxtopics.net/AB1115.pdf): "so that the allowable California deductions do not exceed what was actually incurred by the nonresident or part-year resident". That reason fits a loss from another state of any size. With $1 of total AGI every deduction is allowed, and with -$1 none is.
+- **Example:** California AGI of $2,000,000, total AGI of -$100,000 and the standard deduction of $5,706. Followed: line 72 is $10,000. Not followed: $9,943. Line 37 is 0 in both, because there is no tax on a total taxable income of 0.
+- **Searched, and nothing found:** FTB Pub. 1100 ("the result cannot exceed 1.0", and no example with a negative total), the 2025 booklet for Form 540NR and the instructions for Schedule CA (540NR), Tax News on Assembly Bill 1115, Appeal of Williams, and the web for opinions of the Office of Tax Appeals.
+- **Not searched:** a regulation of the Board on the share of deductions. § 17301 leaves that share to its regulations. Look there before this question is closed.
+
+**The other pairs of signs.** They are in the code, at `Clause_17304_Share`.
+
+- **Total above 0:** the statute decides from 0 to 1.00, and the form's 0 decides a California loss.
+- **Total of 0, California AGI above 0:** no text says it, and the form's division has no result. The module allows every deduction, as the limit of 1.00 does for a small total above 0. The engine does too.
+- **Both below 0:** the quotient is above 0, so -$50,000 and -$100,000 give .5000 in both readings of the digits. The engine enters 0. No tax changes, because California taxable income is 0.
+
 ### CA17055-RATIO-ABOVE-ONE (open for a tax professional)
 
 - **Followed:** § 17055(a), which does not limit the ratio to 1. **Not followed:** lines 38 and 54, "If more than 1, enter 1.0000".
@@ -56,6 +74,7 @@ Modules `CA_RTC_17041_TaxBrackets` and `CA_RTC_17041_NR_NonresidentRatio`. Each 
 ### CA17048-LUMP-SUM
 
 - **Followed:** § 17048(b)(1), which takes a person with the tax on a lump-sum distribution out of the tax table. **Not followed:** the instructions for line 31, which send every income of $100,000 or less to the table.
+- **The boxes of line 31 follow the method:** "check the matching box(es)". So a return with Schedule G-1 checks the box of the Tax Rate Schedules at any income, on Form 540 and on Form 540NR. The engine checks the box of the table. On scenario `tuon` the tax is $27 from both. On $50,040 (single) the brackets give $1,537 and the table $1,535.
 - **Evidence for the instructions:** none found. Searched: the 2025 instructions for Form 540, Form 540NR and Schedule G-1, FTB Pub. 1100, and the web. The former regulation on tax tables, 18 CCR § 17048, is repealed.
 
 ### Settled by the statute
@@ -75,11 +94,19 @@ Module `CA_RTC_17052_10_PteCredit`. Each source linked here was opened and says 
 - **Not followed:** the instructions for form FTB 3804-CR, column (c), "applicable to the same taxable year", read as the year in which both years begin.
 - **Evidence:** § 17052.10(d), added in 2025, gives the credit for a fiscal year that begins in 2025 to the owner's year that begins in 2026. [Grant Thornton, July 24, 2025](https://www.grantthornton.com/insights/alerts/tax/2025/salt/a-e/ca-extends-pte-tax-amends-apportionment-for-banks-07-24): the owner of such an entity "is allowed the credit for its tax year beginning in 2026". [Spidell, California's Passthrough Entity Tax (2023)](https://spidell.com/spidellweb/public/webinars/materials/ca_passthrough_entity_2023_online.pdf), page 15: the owner claims the credit "in the tax year that the entity's fiscal year ends". Its example is an S corporation with a year that ends on June 30: the credit for the 2022 tax is on the 2023 return.
 
-### CA17052_10-UNPAID-BALANCE
+### CA17052_10-UNPAID-BALANCE (open for a tax professional)
 
-- **Followed:** the owner's credit stands when the entity made the June 15 payment and owes a balance. § 17052.10(b)(2) gives 9.3 percent of income "subject to the election". (e)(1)(A) and § 19904(b) name the June 15 payment only, and § 19900(b)(2) lets the state collect the rest from the entity.
-- **Not followed:** the instructions for form FTB 3804-CR. Column (c): an owner "can only claim a credit for payment of the tax made by the electing qualified PTE". General Information E: no credit when the entity "did not pay the elective tax as required".
-- **Evidence:** [Spidell (2023)](https://spidell.com/spidellweb/public/webinars/materials/ca_passthrough_entity_2023_online.pdf), pages 11 and 12: the entity that paid too little owes the rest "and the entity will be subject to late-payment penalties and interest". In its example the entity pays $2,790 more with its return, and each partner's credit goes up by $930. It does not discuss a balance that is never paid.
+**The question.** The entity elects, makes the June 15 payment, and never pays the balance that is due with its return. Do its owners keep the credit?
+
+- **Followed:** the owner's credit stands. § 17052.10(b)(2) gives 9.3 percent of income "subject to the election". (e)(1)(A) and § 19904(b) name the June 15 payment only, and § 19900(b)(2) lets the state collect the rest from the entity. The statute comes before the form.
+- **Not followed:** the instructions for form FTB 3804-CR. Column (c): an owner "can only claim a credit for payment of the tax made by the electing qualified PTE that is applicable to the same taxable year". General Information E: no credit when the entity "did not make the election, and did not pay the elective tax as required". They do not say whether a part of the tax that was paid gives a part of the credit.
+- **Evidence for a balance that is paid late:**
+  - [Spidell's questions and answers on AB 150](https://spidell.com/files/2021/ab150faq.pdf), page 4: when the entity paid less than 9.3 percent by the due date, "the remainder will be due with the return, and the entity will be subject to penalties and interest". It names the Board's help page as its source.
+  - [Spidell's update on AB 150](https://spidell.com/spidellweb/public/webinars/materials/update_ab150_qa.pdf), page 2: "The credit is taken for the year the election is made, regardless of when the tax is paid."
+  - [Spidell (2023)](https://spidell.com/spidellweb/public/webinars/materials/ca_passthrough_entity_2023_online.pdf), pages 11 and 12: the same penalties and interest for the entity.
+- **What is open:** none of these discusses a balance that is never paid.
+- **Not read:** the Board's page "Help with pass-through entity (PTE) elective tax". Its site refuses automated reading (error 403). A person must open it before this question is closed.
+- **Example:** an entity with $1,000,000 of income owes $93,000 and pays $60,000. Followed: each of two equal owners has $46,500. Not followed: $0. The engine takes the amount on the Schedule K-1 and does not ask whether the entity paid.
 
 ### CA-3804CR-OVERPAY-DISALLOW
 

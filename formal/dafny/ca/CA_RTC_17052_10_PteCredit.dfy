@@ -97,15 +97,16 @@ module CA_RTC_17052_10_PteCredit {
     reason         := "The credit is on the owner's share of income \"as determined under this part\", and an owner includes the share for the entity's year \"ending within or with\" the owner's year. § 17052.10(d) says the same: the credit for a fiscal year that begins in 2025 is on the 2026 return. The form's \"applicable to the same taxable year\" does not say which year is the same. By the first day of the year, that entity's credit is on both returns."
   )
 
+  // OPEN, for a tax professional: no text or commentary was found on a balance that is never paid.
   // The entity elects and pays on June 15, and does not pay the balance.
   datatype UnpaidBalance = OwnersCreditStands | NoCreditUntilPaid
   const ACTIVE_UNPAID_BALANCE_RULE: RuleChoice<UnpaidBalance> := RuleChoice(
     id             := "CA17052_10-UNPAID-BALANCE",
     chosen         := OwnersCreditStands,
     rejected       := NoCreditUntilPaid,
-    chosenSource   := CaSourceIds.CA_RTC_s17052_10__b_2 + "; " + CaSourceIds.CA_RTC_s17052_10__e + "; " + CaSourceIds.CA_RTC_s19904__b,
+    chosenSource   := CaSourceIds.CA_RTC_s17052_10__b_2 + "; " + CaSourceIds.CA_RTC_s17052_10__e + "; " + CaSourceIds.CA_RTC_s19904__b + "; " + CaSourceIds.CA_RTC_s19900__b,
     rejectedSource := CaSourceIds.CORPUS_ca_3804cr_inst_2025__line_1_column_c_pte_elective_tax_credit_s__b01 + "; " + CaSourceIds.CORPUS_ca_3804cr_inst_2025__e_limitations__b01,
-    reason         := "The credit is a percentage of income \"subject to the election\", not of tax paid. § 17052.10(e)(1)(A) names one payment, that of § 19904(b), which is the June 15 payment. The state collects the balance from the entity (§ 19900(b)(2)). The form says that an owner \"can only claim a credit for payment of the tax made by the electing qualified PTE\", and gives none when the entity \"did not pay the elective tax as required\"."
+    reason         := "The credit is a percentage of income \"subject to the election\", not of tax paid. § 17052.10(e)(1)(A) names one payment, that of § 19904(b), which is the June 15 payment. The state collects the balance from the entity (§ 19900(b)(2)). The form says that an owner \"can only claim a credit for payment of the tax made by the electing qualified PTE\", and gives none when the entity \"did not make the election, and did not pay the elective tax as required\". The statute comes before the form, so the credit stands. Open for a tax professional: nothing published says it for a balance that is never paid, and the Board's help page on this tax could not be read."
   )
 
   // The entity pays more than its tax. § 17052.10(e)(1)(B) names this case and does not say how much of
@@ -306,15 +307,33 @@ module CA_RTC_17052_10_PteCredit {
     holding.HeldByLlc? ==> holding.llc < |llcs|
   }
 
+  // A taxable year ends in the calendar year in which it begins, or in the next one. What the entity
+  // paid by a later date is not less than what it paid by an earlier one.
+  predicate ValidElection(e: Election) {
+    && e.yearBegins <= e.yearEnds <= e.yearBegins + 1
+    && e.priorYearElectiveTax >= 0
+    && 0 <= e.paidByJune15 <= e.paidByThePostponedDate <= e.paidInAll
+  }
+
+  predicate ValidEntityCredit(row: EntityCredit, llcs: seq<DisregardedLlc>) {
+    && KnownLlc(row.holding, llcs)
+    && match row.source
+       case ReportedOnK1(credit) => credit >= 0
+       // A trust reports what it passes on, so a beneficiary's credit is not figured from the election.
+       case FromElection(election) => ValidElection(election) && !row.holding.HeldByTrust?
+  }
+
+  // Each LLC that a credit names is on the list, and no amount that cannot be below 0 is. Without the
+  // first, a credit through an LLC that is not listed would have no limit (§ 17039(g)).
   predicate ValidFacts(f: Facts) {
-    && (forall i :: 0 <= i < |f.entityCredits| ==> KnownLlc(f.entityCredits[i].holding, f.llcs))
-    && (forall i :: 0 <= i < |f.entityCredits| ==>
-          f.entityCredits[i].source.ReportedOnK1? ==> f.entityCredits[i].source.credit >= 0)
-    // A trust reports what it passes on, so a beneficiary's credit is not figured from the election.
-    && (forall i :: 0 <= i < |f.entityCredits| ==>
-          f.entityCredits[i].holding.HeldByTrust? ==> f.entityCredits[i].source.ReportedOnK1?)
+    && f.netTax >= 0
+    && f.creditsBefore >= 0
+    && f.filmCredit >= 0
+    && (f.tentativeMinimumTax.OnScheduleP? ==> f.tentativeMinimumTax.amount >= 0)
+    && (forall i :: 0 <= i < |f.entityCredits| ==> ValidEntityCredit(f.entityCredits[i], f.llcs))
     && (forall i :: 0 <= i < |f.carryovers| ==>
           KnownLlc(f.carryovers[i].holding, f.llcs) && f.carryovers[i].amount >= 0)
+    && (forall i :: 0 <= i < |f.llcs| ==> f.llcs[i].otherCreditsUsed >= 0)
   }
 
   datatype SchedulePLine21 = NotFiled | Line21(a: Dollars, b: Dollars, c: Dollars, d: Dollars)
@@ -606,7 +625,7 @@ module CA_RTC_17052_10_PteCredit {
   }
 
   predicate ReturnObeys_CA_RTC_17052_10(f: Facts, r: ReturnSnapshot) {
-    r == LawfulReturn(f)
+    ValidFacts(f) && r == LawfulReturn(f)
   }
 
   function CheckLine(clause: string, reason: string, expected: Dollars, actual: Dollars): seq<ClauseViolation> {
@@ -644,7 +663,8 @@ module CA_RTC_17052_10_PteCredit {
     ensures |Check_CA_RTC_17052_10(f, r)| == 0 <==> ReturnObeys_CA_RTC_17052_10(f, r)
   {
     var e := LawfulReturn(f);
-    CheckRows(e.columnC, r.columnC)
+    CheckLine("17052.10/facts", "Each LLC is on the list, and no amount is below 0", 1, if ValidFacts(f) then 1 else 0)
+    + CheckRows(e.columnC, r.columnC)
     + CheckLine("3804-CR/I.2", "The amounts in column (c) added", e.partILine2, r.partILine2)
     + CheckLine("3804-CR/II.1", "Part I line 2 of every copy", e.line1, r.line1)
     + CheckLine("17052.10(c)/II.2", "The carryovers of the five years before", e.line2, r.line2)

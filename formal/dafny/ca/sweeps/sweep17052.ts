@@ -144,9 +144,7 @@ const linesToDafny = (lines: Lines): unknown =>
   );
 
 function check(facts: CreditFacts, lines: Lines): Violation[] {
-  const given = factsToDafny(facts);
-  if (!rules.ValidFacts(given)) throw new Error("the facts are not valid for the module");
-  return violationsOf(rules.Check__CA__RTC__17052__10(given, linesToDafny(lines)));
+  return violationsOf(rules.Check__CA__RTC__17052__10(factsToDafny(facts), linesToDafny(lines)));
 }
 
 const lawAmount = (clause: string, facts: CreditFacts): number =>
@@ -411,16 +409,18 @@ function sweepReturn(scenario: Scenario, result: Evaluated): void {
     unnoticed.set(fieldId, (unnoticed.get(fieldId) ?? 0) + 1);
 }
 
+/* The violations of the return that the module figures from these facts, right or wrong. */
+function figuredReturn(facts: CreditFacts): Violation[] {
+  const given = factsToDafny(facts);
+  return violationsOf(rules.Check__CA__RTC__17052__10(given, rules.LawfulReturn(given)));
+}
+
 /* The return of a wrong input, with every later line figured from it: does a clause notice? */
 function wrongInputsThatPass(): void {
-  const lawful = (facts: CreditFacts): Violation[] => {
-    const given = factsToDafny(facts);
-    return violationsOf(rules.Check__CA__RTC__17052__10(given, rules.LawfulReturn(given)));
-  };
   const inputs = ["netTax", "creditsBefore", "filmCredit"] as const;
   for (const name of inputs) {
     const passes = [...passing.values()].filter(
-      ([facts]) => lawful({ ...facts, [name]: facts[name] + 1000 }).length === 0,
+      ([facts]) => figuredReturn({ ...facts, [name]: facts[name] + 1000 }).length === 0,
     );
     console.log(
       `NOT CHECKED: ${name}. $1,000 too much, carried through to every later line, passes on ${passes.length} of ${passing.size} returns.${name === "netTax" ? " sweep17041.ts checks it." : " No sweep checks all of it."}`,
@@ -730,7 +730,13 @@ const ELECTIONS: Array<[what: string, Partial<Election>, in2025: number, in2026:
   ],
   ["elsewhere, the same payment by October 15", { paidByJune15: 0 }, 0, 0],
   ["it pays $95,000, too much", { paidInAll: 95_000 }, 46_500, 0],
-  ["it pays $60,000 and owes the balance", { paidInAll: 60_000 }, 46_500, 0],
+  /* Open for a tax professional (CA17052_10-UNPAID-BALANCE). The other reading gives $0. */
+  [
+    "it pays $60,000 and owes the balance (open for a tax professional)",
+    { paidInAll: 60_000 },
+    46_500,
+    0,
+  ],
   ["the owner does not consent", { ownerConsented: false }, 0, 0],
   ["the return is late", { onOriginalTimelyReturn: false }, 0, 0],
   ["a publicly traded partnership", { publiclyTraded: true }, 0, 0],
@@ -809,6 +815,38 @@ const CLAUSE_OF: Record<AmountName, string> = {
   line5: "/II.5",
   creditOnForm540: "/L43 to 45",
 };
+
+/*
+ * Facts that no return can have. The first is a $3,000 credit through LLC 1, when the only LLC is number
+ * 0 and adds $1,000 of tax: with no guard the whole $3,000 passes. Each return here is the one that the
+ * module figures from the facts, so only the guard can notice.
+ */
+function impossibleFacts(): void {
+  const through = (llc: number, cents = 300_000): CreditFacts => ({
+    netTax: 10_000,
+    creditsBefore: 0,
+    filmCredit: 0,
+    tentativeMinimumTax: undefined,
+    entityCredits: [{ cents, llc }],
+    carryovers: [],
+    llcTaxes: [1000],
+    otherCreditsOfTheLlc: 0,
+  });
+  const possible = through(0);
+  if (figuredReturn(possible).length === 0) tracker.recordPass();
+  else tracker.recordFail("a $3,000 credit through the LLC on the list does not pass");
+  const cases: Array<[what: string, facts: CreditFacts]> = [
+    ["an LLC that is not on the list", through(1)],
+    [
+      "a carryover through an LLC that is not on the list",
+      { ...possible, carryovers: [{ creditYear: 2024, amount: 500, llc: 1 }] },
+    ],
+    ["a credit below 0", through(0, -300_000)],
+    ["other credits below 0", { ...possible, creditsBefore: -1000 }],
+    ["other credits of the LLC below 0", { ...possible, otherCreditsOfTheLlc: -1000 }],
+  ];
+  for (const [what, facts] of cases) expectClause(what, figuredReturn(facts), "/facts");
+}
 
 /* Each checked line of a passing return, changed by $1,000 and by $1, then wrong facts. */
 function negativeTests(name: string): void {
@@ -895,6 +933,7 @@ async function main(): Promise<void> {
   checkCarryoverYears();
   checkElections();
   checkHoldersAndSpouses();
+  impossibleFacts();
   for (const name of ["teslyn", "domon"]) negativeTests(name);
   tracker.finish("CA-17052");
 }
