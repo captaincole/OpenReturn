@@ -996,6 +996,11 @@ The earlier record `469-I3A-ROUNDING` is gone. It was not a conflict: the statut
 - **Correction:** an earlier version of this entry said that the IRS took the item off for 2026. That text was on an IRS web page last updated on December 3, 2026. The final documents do not have it.
 - **Dollars:** a rental loss of $20,000, other income of $118,000 and a self-employment profit of $20,000. Followed: income of $136,587 and an allowance of $6,707. Not followed: $138,000 and $6,000.
 
+### § 469(i)(3)(E): two amounts that depend on another item
+
+- **Educator expenses:** without § 135 nothing is "excludable under section 135", so § 62(d)(2) lowers no educator expenses. The module takes back what Form 8815 took off Schedule 1 line 11, as the engine does. A joint return with two educators, $300 each, and $1,000 of excluded bond interest: income $138,400 and an allowance of $5,800. With line 11 as filed it would be $139,000 and $5,500.
+- **IRA distributions:** line 4b stays as filed. [Pub. 590-B](https://www.irs.gov/publications/p590b), Worksheet 1-1, counts each contribution of the year as basis, but only to find the income of § 219(g)(3)(A), before the deduction is known. § 469(i)(3)(E)(iii) puts back an amount that is known, "the amounts allowable as a deduction", and basis is what the return designates (§ 408(o)(2)(C)). The Form 8582 [instructions](https://www.irs.gov/instructions/i8582), line 6, take "all the amounts used to figure adjusted gross income" and leave out only the deductible contributions. Example: $10,000 paid out of an IRA with $4,000 of basis and $20,000 left, and $7,000 contributed and deducted. Line 4b is $8,667 and the income $126,667, in the module and in the engine. By the worksheet they would be $6,333 and $124,333.
+
 ### `469-I1-ATTRIBUTABLE`: the rentals' part of the loss
 
 - § 469(i)(1) covers the part of the passive activity loss "attributable to" the rentals with active participation. It does not say how to find that part when another activity has a loss too.

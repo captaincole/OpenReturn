@@ -19,6 +19,7 @@
  *   an item for each part of Form 4797 the net gain or loss of the rental's sales (IRC_1231_1245_1250)
  *   a Schedule C business              lines 7, 28 and 30 (IRC_061_103)
  *   retirementDeduction, studentLoanInterest  Schedule 1 lines 20 and 21 (IRC_062)
+ *   educatorExpensesLost  how much Form 8815 lowers Schedule 1 line 11, by the clauses of IRC_062_Adjustments
  *   taxableSocialSecurity (IRC_086), halfSelfEmploymentTax (IRC_1401)
  *
  * Nothing checks these amounts. They can be wrong here and in the engine alike:
@@ -62,6 +63,11 @@ import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import { assertCatalogFieldId, SweepTracker } from "../../scripts/sweepHelpers.js";
+import {
+  adjustmentDatatypes,
+  readFacts as readAdjustmentFacts,
+  readerOf,
+} from "./adjustmentFacts.js";
 
 const { allocateAllLosses, lossAllocation } =
   allocationMod as typeof import("../../../../engine/src/federal/8582/allocation.js");
@@ -76,9 +82,9 @@ const FORM = "form-8582";
 // The compiled module
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { M, TaxCore, _dafny, BigNumber } = vm.runInNewContext(
+const { M, Adjustments, TaxCore, _dafny, BigNumber } = vm.runInNewContext(
   `${readFileSync(resolve(here, "../../generated/IrsChecker.js"), "utf8")}
-  ;({ M: IRC__469__PassiveLoss, TaxCore, _dafny, BigNumber })`,
+  ;({ M: IRC__469__PassiveLoss, Adjustments: IRC__062__Adjustments, TaxCore, _dafny, BigNumber })`,
   {
     require: createRequire(resolve(here, "../../../package.json")),
     console,
@@ -92,6 +98,11 @@ function int(value: number) {
   return new BigNumber(value);
 }
 const seq = (items: unknown[]) => _dafny.Seq.of(...items);
+const { factsOf: adjustmentFactsOf } = adjustmentDatatypes({
+  M: Adjustments,
+  T: TaxCore,
+  BigNumber,
+});
 
 // Plain values, then the module's datatypes
 
@@ -131,6 +142,7 @@ interface PassiveFacts {
   agi: number;
   socialSecurity: number;
   bondInterest: number;
+  educatorLost: number;
   adoption: number;
   retirement: number;
   studentLoan: number;
@@ -210,6 +222,7 @@ const factsOf = (facts: PassiveFacts) =>
     int(facts.agi),
     int(facts.socialSecurity),
     int(facts.bondInterest),
+    int(facts.educatorLost),
     int(facts.adoption),
     int(facts.retirement),
     int(facts.studentLoan),
@@ -270,7 +283,17 @@ type Evaluated = Awaited<ReturnType<typeof evaluateScenarioForms>> & {
 };
 
 /* The forms this sweep reads, also when the scenario does not list them. */
-const FORMS = [FORM, "schedule-e", "form-4797", "schedule-1", "form-1040"];
+const FORMS = [
+  FORM,
+  "schedule-e",
+  "form-4797",
+  "schedule-1",
+  "form-1040",
+  "schedule-b",
+  "form-8815",
+  "form-8606",
+  "form-5329",
+];
 
 async function evaluate(scenario: Scenario): Promise<Evaluated> {
   const business = scenario.facts.some(({ key }) => /^business\.[^.]+$/.test(key));
@@ -506,6 +529,14 @@ function activitiesOf(scenario: Scenario, result: Evaluated): Activity[] {
   ];
 }
 
+/* § 62(d)(2), by the clauses of IRC_062_Adjustments: line 11 without the bond interest, less line 11 with it. */
+function educatorExpensesLost(scenario: Scenario, result: Evaluated): number {
+  const facts = adjustmentFactsOf(readAdjustmentFacts(scenario, result, readerOf(result)));
+  const { Line11, WholeDollars, Clause__62__d__2__EducatorDeduction } = Adjustments.__default;
+  const whole = WholeDollars(Clause__62__d__2__EducatorDeduction(facts, int(0)));
+  return whole.minus(Line11(facts)).toNumber();
+}
+
 function readFacts(scenario: Scenario, result: Evaluated, activities: Activity[]): PassiveFacts {
   const status = scenario.decisions.find(
     ({ decisionKey }) => decisionKey === "decisions.scope.filing_status",
@@ -524,6 +555,7 @@ function readFacts(scenario: Scenario, result: Evaluated, activities: Activity[]
     bondInterest: has("form-8815")
       ? line(result, "form-8815.0.line.14_excludable_bond_interest")
       : 0,
+    educatorLost: educatorExpensesLost(scenario, result),
     adoption: has("form-8839") ? line(result, "form-8839.1.line.30_total_excluded_benefits") : 0,
     retirement: line(result, "schedule-1.1.line.20") + line(result, "schedule-1.1.line.24f"),
     studentLoan: line(result, "schedule-1.1.line.21"),
@@ -927,6 +959,7 @@ const EMPTY: PassiveFacts = {
   agi: 0,
   socialSecurity: 0,
   bondInterest: 0,
+  educatorLost: 0,
   adoption: 0,
   retirement: 0,
   studentLoan: 0,
@@ -1312,8 +1345,16 @@ interface Edit {
   add?: Record<string, unknown>;
 }
 
+const EDITED_CATEGORIES: ReadonlyArray<[start: string, category: string]> = [
+  ["business.", "self_employment"],
+  ["account.", "investment_income"],
+  ["education.", "education"],
+  ["adjustments.", "other"],
+  ["payer.", "retirement"],
+  ["retirement.", "retirement"],
+];
 const EDITED_CATEGORY = (key: string) =>
-  key.startsWith("business.") ? "self_employment" : "rental";
+  EDITED_CATEGORIES.find(([start]) => key.startsWith(start))?.[1] ?? "rental";
 
 function editedScenario(scenarios: Scenario[], { base, change = {}, add = {} }: Edit): Scenario {
   const scenario = scenarios.find(({ name }) => name === base);
@@ -1359,6 +1400,48 @@ const withRent =
 
 /* The engine and the module must agree on each. */
 const EDITS: Edit[] = [
+  {
+    what: "two educators and $1,000 of excluded bond interest: income of $138,400, and an allowance of $5,800",
+    base: "noal",
+    add: {
+      "account.sweep.interest": { payerName: "U.S. Treasury", box3: 1_000 },
+      "education.savings_bond.sweep": {
+        series: "I",
+        format: "electronic",
+        issueDate: "2015-06-01",
+        faceValue: 4_000,
+        proceeds: 5_000,
+        ownerQualifies: true,
+      },
+      "education.savings_bond_expense.sweep": {
+        studentName: "A student",
+        institutionName: "A college",
+        institutionAddress: "1 Main Street",
+        qualifiedExpenses: 6_000,
+      },
+      "adjustments.educator_expenses.taxpayer": 300,
+      "adjustments.educator_expenses.spouse": 300,
+    },
+  },
+  {
+    what: "an IRA paid out with basis, and a deducted contribution: line 4b as filed",
+    base: "arram",
+    add: {
+      "payer.sweep.distributions.ira": {
+        payerName: "A trust company",
+        owner: "taxpayer",
+        box1: 10_000,
+        box2a: 10_000,
+        box7: "7",
+        box7IraSepSimple: true,
+      },
+      "retirement.traditional_ira.taxpayer": {
+        contributions: 7_000,
+        basisPriorYears: 4_000,
+        yearEndValue: 20_000,
+      },
+    },
+  },
   {
     what: "the reduced limit: a rental loss of $20,000 with modified adjusted gross income of $118,000",
     base: "arram",
@@ -1777,6 +1860,8 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]) {
       clause,
     );
   facts("AGI + 1,000", { agi: noal.facts.agi + 1_000 }, "469(i)(3)(E)/line 6");
+  facts("bond interest", { bondInterest: 1_000, educatorLost: 300 }, "469(i)(3)(E)/line 6");
+  facts("more educator expenses lost than bond interest", { educatorLost: 1 }, "facts");
   facts("an IRA deduction", { retirement: 1_000 }, "469(i)(3)(E)/line 6");
   facts("a separate return", { status: "married_filing_separately" }, "469(i)(5)(B)/Part II");
   activity("no active participation", { active: false }, "469(i)(1)/line 1d");
