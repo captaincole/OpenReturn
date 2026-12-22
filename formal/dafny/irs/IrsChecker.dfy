@@ -123,10 +123,6 @@ module IrsChecker {
     IRC_164_SaltCap.DEFAULT_POLICY
   }
 
-  function DefaultPtcPolicy(): IRC_036B_PremiumTaxCredit.Policy {
-    IRC_036B_PremiumTaxCredit.Standard2025Policy()
-  }
-
   function DefaultEicPolicy(): IRC_032_EarnedIncome.Policy {
     IRC_032_EarnedIncome.DEFAULT_POLICY_IRS_TABLE
   }
@@ -146,6 +142,7 @@ module IrsChecker {
     + IRC_001g_KiddieTax.AllConflictRecords()
     + IRC_025A_Education.ConflictRecords()
     + IRC_025C_025D_ResidentialEnergy.ConflictRecords()
+    + IRC_036B_PremiumTaxCredit.ConflictRecords()
     + IRC_038_GeneralBusinessCredit.ConflictRecords()
     + IRC_053_PriorYearAmtCredit.ConflictRecords()
     + IRC_055_AMT.ConflictRecords()

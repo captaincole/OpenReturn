@@ -328,7 +328,89 @@ Module `IRC_170_MultiTierCharity.dfy`. The library holds § 170 as Pub. L. 119-2
 - **Followed:** the statute, more than $500 for one property with its similar items. **Not followed:** the header of Form 8283, more than $500 for all property. The engine files the form in both cases, which passes under both.
 - **Dollars:** none on Schedule A.
 
----
+## Section 36B: the premium tax credit
+
+Module `IRC_036B_PremiumTaxCredit.dfy`. The module follows another text than the plain words of § 36B in our library in each conflict below but the last, and gives the source. Sources read for the two effective dates:
+
+- The Act: [Pub. L. 119-21](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm), §§ 71301 to 71305, 139 Stat. 321 to 325.
+- The text before the Act: [26 U.S.C. § 36B, 2023 edition](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.htm).
+
+### `36B-C1B-ALIEN-RULE`: income below the poverty line, and an alien who cannot get Medicaid
+
+- **Followed:** the credit is allowed for 2025. [The Act, § 71302(b)](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm): the repeal of (c)(1)(B) "shall apply to taxable years beginning after December 31, 2025". The regulation still states the rule: [26 CFR § 1.36B-2(b)(5)](https://www.law.cornell.edu/cfr/text/26/1.36B-2).
+- **Not followed:** the library's text, which shows (c)(1)(B) as repealed.
+- **Dollars:** income $14,000, a policy of $500 and a benchmark of $550 a month. Followed: $6,000. Not followed: $0.
+
+### `36B-C1B-FAMILY-MEMBER`: which alien
+
+- **Followed:** [26 CFR § 1.36B-2(b)(5)](https://www.law.cornell.edu/cfr/text/26/1.36B-2), "the taxpayer or a member of the taxpayer's family is an alien lawfully present in the United States". It is in the final regulation of 2012 in the same words ([T.D. 9590](https://www.govinfo.gov/content/pkg/FR-2012-05-23/html/2012-12421.htm)).
+- **Not followed:** the [statute before the Act](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.htm), (c)(1)(B)(ii): "the taxpayer is an alien lawfully present in the United States".
+- **Dollars:** a citizen with income of $14,000, a child who is such an alien, and a policy of $500 a month. Followed: $6,000. Not followed: $0.
+
+### `36B-F2B-REPAYMENT-LIMIT`: the limit on the repayment
+
+- **Followed:** the limits of 2025. [The Act, § 71305(c)](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm): the repeal of (f)(2)(B) "shall apply to taxable years beginning after December 31, 2025". [Rev. Proc. 2024-40, § 2.07](https://www.irs.gov/pub/irs-drop/rp-24-40.pdf) prints the 2025 amounts: $375, $975 and $1,625 for an unmarried person, and $750, $1,950 and $3,250 for all others.
+- **Not followed:** the library's (f)(2), which has no limit.
+- **Dollars:** a single person at 200 percent of the poverty line with an excess of $1,500. Followed: $975. Not followed: $1,500.
+
+### `36B-B3A-WHOLE-PERCENT`: decimals of the percent of the poverty line
+
+- **Followed:** Worksheet 2 of the instructions, "drop any numbers after the decimal point". The statute and the regulation do not say how to round. The regulation's examples use whole percents: in [26 CFR § 1.36B-4(b)(5) Example 1](https://www.law.cornell.edu/cfr/text/26/1.36B-4), $35,000 for a family of three is "183 percent", with a percentage of 5.52. The [2012 poverty line](https://www.govinfo.gov/content/pkg/FR-2012-01-26/html/2012-1603.htm) for three was $19,090, so the exact figure is 183.34 percent, which gives 5.53.
+- **Not followed:** the exact percent, by the words "on a sliding scale in a linear manner" of (b)(3)(A)(i).
+- **What the examples do not settle:** most of them drop the decimals (277.5 is 277 in Example 4), and some round up (244.5 is 245 in Example 5). Worksheet 2 is the only text that states a rule. § 36B does not delegate a table.
+- **Dollars:** income $36,100, one person (239.7 percent). Followed: a yearly share of $1,285. Not followed: $1,296.
+
+### `36B-B2-WHOLE-DOLLARS`: cents in the monthly amounts
+
+- **Followed:** whole dollars on lines 8a and 8b and in every column. [26 CFR § 301.6102-1(a)](https://www.law.cornell.edu/cfr/text/26/301.6102-1): "any amount required to be reported on such form shall be entered at the nearest whole dollar amount", to the extent that the form's instructions set. The instructions of lines 8a and 8b round, and they say that the electronic form takes "entries of dollars only". [26 U.S.C. § 6102(a)](https://www.law.cornell.edu/uscode/text/26/6102) gives the authority.
+- **Not followed:** exact amounts until the total. [26 CFR § 1.36B-4(a)(4) Example 7](https://www.law.cornell.edu/cfr/text/26/1.36B-4) figures that way.
+- **Contrary text:** 26 CFR § 301.6102-1(c) says that paragraph (a) does not apply "to items which must be taken into account in making the computations", as § 6102(c) does. A taxpayer may choose cents under § 6102(b).
+- **Dollars:** Example 7 gives $5,521. In whole dollars it gives $5,516. The first example of the sweep gives $4,158 in whole dollars and $4,159 in cents.
+
+### `36B-D2-NEGATIVE-INCOME`: household income below zero
+
+- **Followed:** 0 on line 3 ([instructions](https://www.irs.gov/instructions/i8962)). **Not followed:** the plain sum of (d)(2)(A), which can be below zero.
+- **Dollars:** none, so no source outside the form is needed. `Theorem_NegativeIncomeChangesNoCredit` proves it: the 2025 percentage is 0 for every income below the poverty line.
+
+### `36B-D2-ELECTED-CHILD`: a child's income on Form 8814
+
+- **Followed:** [26 CFR § 1.36B-1(e)(1)(i)](https://www.law.cornell.edu/cfr/text/26/1.36B-1), "including the modified adjusted gross income of a child for whom an election under section 1(g)(7) is made". Line 2b of the instructions adds the first $2,700, the child's tax-exempt interest and nontaxable social security.
+- **Not followed:** the words of (d)(2). The first $2,700 is not in the parent's adjusted gross income, and the child is not "required to file a return".
+- **Dollars:** a head of household with one child, income of $42,000, a premium and a benchmark premium of $900 a month, and $2,700 left out. Followed: $9,584. Not followed: $9,876.
+
+### `36B-C1C-SEPARATE-RETURN`: a victim of abuse who files a separate return
+
+- **Followed:** [26 CFR § 1.36B-2(b)(2)(ii) to (v)](https://www.law.cornell.edu/cfr/text/26/1.36B-2), which treats a victim of domestic abuse or abandonment as meeting the joint return rule. **Not followed:** (c)(1)(C), "only if the taxpayer and the taxpayer's spouse file a joint return".
+- **Dollars:** the whole credit.
+
+### `36B-C1A-EXCHANGE-ESTIMATE`: income that turns out below the poverty line
+
+- **Followed:** [26 CFR § 1.36B-2(b)(6)](https://www.law.cornell.edu/cfr/text/26/1.36B-2): the Exchange's estimate at enrollment counts when advance payments were made. **Not followed:** (c)(1)(A), household income that "equals or exceeds 100 percent" for the taxable year.
+- **Dollars:** income $14,000, advance payments of $6,000 for a policy of $6,000. Followed: a credit of $6,000 and no repayment. Not followed: no credit and a repayment of $375.
+
+### `36B-C2A-EVENT-DATE`: a child born during the month
+
+- **Followed:** [26 CFR § 1.36B-3(c)(2)](https://www.law.cornell.edu/cfr/text/26/1.36B-3): enrollment from the date of a birth, an adoption, a placement or a court order counts "as of the first day of that month". **Not followed:** (c)(2)(A)(i), covered "as of the first day of such month".
+- **Dollars:** one month of the credit.
+
+### `36B-C2A-PART-PAYMENT`: a month paid only in part
+
+- **Followed:** [26 CFR § 1.36B-3(c)(1)(ii) and (c)(4)](https://www.law.cornell.edu/cfr/text/26/1.36B-3): the month counts when the amount paid "is sufficient to avoid termination of the individual's coverage", for example in the first month of a grace period. The unpaid part comes off the premium ((d)(1)(i)(B)). The rule applies to years from 2025 ((n)(3) and (4)).
+- **Not followed:** (c)(2)(A)(ii), the premium "for such month is paid by the taxpayer (or through advance payment of the credit ...)".
+- **Dollars:** a premium of $450 with $400 unpaid in the first month of a grace period, and $420 of room under the benchmark plan. Followed: $50. Not followed: $0.
+
+### `36B-C4C-SELF-ONLY-BENEFIT`: the test of an affordable small employer arrangement
+
+- **Followed:** [Notice 2017-67, Answer 65](https://www.irs.gov/pub/irs-drop/n-17-67.pdf): the self-only benefit "is used to determine whether the QSEHRA constitutes affordable coverage, regardless of whether the permitted benefit provided to a particular eligible employee is for self-only or family coverage". Answer 66 reduces the credit by the benefit that the employee gets. **Not followed:** (c)(4)(C)(i)(II), "1/12 of the employee's permitted benefit".
+- **Dollars (Answer 65's example):** premium $500, self-only benefit $330 and family benefit $670 a month, income $20,000. Followed: not affordable, so the credit is reduced by $670. Not followed: affordable, so there is no credit.
+
+### `36B-F2B-NOT-LAWFULLY-PRESENT`: advance payments for a person who is not lawfully present
+
+- **Followed:** the limit covers the whole excess. The [statute before the Act](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.htm), (f)(2)(B)(i): the increase "shall in no event exceed" the amount of the table for a taxpayer below 400 percent. 26 CFR § 1.36B-4(a)(3)(i) says the same and names no exception. This is the standard order.
+- **Not followed:** [Pub. 974](https://www.irs.gov/publications/p974), Worksheet B, and line 28 of the instructions: "the repayment limitation does not apply to APTC paid for individuals who are not lawfully present".
+- **OPEN: for a tax professional.** No source found gives the legal ground of the exception. Searched: the preambles of T.D. 9590 (2012) and of the 2026 proposed regulations, 26 CFR §§ 1.36B-1 to 1.36B-4 with every example, and the web. [42 U.S.C. § 18082(d)](https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap157-subchapIV-partB-sec18082.htm) allows no "Federal payments, credits, or cost-sharing reductions" for these people. It says nothing about repayment.
+- **Dollars (Pub. 974, Andrew and Anne):** an excess of $2,232 and a Table 5 amount of $1,950. Followed: $1,950. Not followed: a limit of $2,850, because $900 is for Anne, so $2,232.
+- **An error in that example:** Pub. 974 prints a credit of $4,336 and an excess of $2,400. The credit leaves out September through December. Its own amounts give $42 for each of those months ($400 less $358), so the credit is $4,504 and the excess is $2,232.
 
 ## § 408 and § 408A (`IRC_408_ProRataIraBasis`)
 
