@@ -62,6 +62,32 @@ module IRC_199A_QBI {
   const LAST_YEAR_BEFORE_2025_ACT := StatuteNumber(2025, "by substituting “calendar year 2025” for", IrsSourceIds.USC_s199a__i_3)
 
   // Amounts that only the theorems at the end use: the regulations' own examples.
+  const EXC1_QBI := StatuteNumber(100000, "The business's QBI is $100,000", IrsSourceIds.CFR_s1_199a_1__c_3_i)
+  const EXC1_TAXABLE_INCOME := StatuteNumber(81000, "total taxable income for 2018 is $81,000", IrsSourceIds.CFR_s1_199a_1__c_3_i)
+  const EXC1_DEDUCTION := StatuteNumber(16200, "section 199A deduction for 2018 is equal to $16,200", IrsSourceIds.CFR_s1_199a_1__c_3_i)
+  const EXC2_GAIN := StatuteNumber(7000, "$7,000 in net capital gain for 2018", IrsSourceIds.CFR_s1_199a_1__c_3_ii)
+  const EXC2_TAXABLE_INCOME := StatuteNumber(74000, "taxable income for 2018 is $74,000", IrsSourceIds.CFR_s1_199a_1__c_3_ii)
+  const EXC2_DEDUCTION := StatuteNumber(13400, "section 199A deduction is equal to $13,400", IrsSourceIds.CFR_s1_199a_1__c_3_ii)
+  const EXC3_TAXABLE_INCOME := StatuteNumber(270000, "total taxable income for 2018 is $270,000", IrsSourceIds.CFR_s1_199a_1__c_3_iii)
+  const EXC3_DEDUCTION := StatuteNumber(20000, "section 199A deduction is equal to $20,000", IrsSourceIds.CFR_s1_199a_1__c_3_iii_p2)
+  const EXC4_REIT_AND_PTP := StatuteNumber(1500, "qualified REIT dividends and qualified PTP income ($1,500", IrsSourceIds.CFR_s1_199a_1__c_3_iv)
+  const EXC4_TAXABLE_INCOME := StatuteNumber(271500, "increasing taxable income to $271,500", IrsSourceIds.CFR_s1_199a_1__c_3_iv)
+  const EXC4_DEDUCTION := StatuteNumber(20300, "section 199A deduction is equal to $20,300", IrsSourceIds.CFR_s1_199a_1__c_3_iv)
+  const EX1_QBI := StatuteNumber(1000000, "generates $1,000,000 of QBI in 2018", IrsSourceIds.CFR_s1_199a_1__d_4_i)
+  const EX1_TAXABLE_INCOME := StatuteNumber(980000, "total taxable income for 2018 is $980,000", IrsSourceIds.CFR_s1_199a_1__d_4_i)
+  const EX2_QBI := StatuteNumber(4000000, "reports $4,000,000 of QBI for 2020", IrsSourceIds.CFR_s1_199a_1__d_4_ii)
+  const EX2_TAXABLE_INCOME := StatuteNumber(3980000, "total taxable income for 2020 is $3,980,000", IrsSourceIds.CFR_s1_199a_1__d_4_ii)
+  const EX3_QBI := StatuteNumber(900000, "E reports $900,000 of QBI from the LLC", IrsSourceIds.CFR_s1_199a_1__d_4_iii)
+  const EX3_WAGES := StatuteNumber(300000, "share of the LLC's wages ($300,000)", IrsSourceIds.CFR_s1_199a_1__d_4_iii)
+  const EX3_UBIA := StatuteNumber(30000, "share of UBIA of qualified property ($30,000)", IrsSourceIds.CFR_s1_199a_1__d_4_iii)
+  const EX3_TAXABLE_INCOME := StatuteNumber(880000, "taxable income is $880,000", IrsSourceIds.CFR_s1_199a_1__d_4_iii)
+  const EX3_DEDUCTION := StatuteNumber(150000, "section 199A deduction is $150,000 for 2018", IrsSourceIds.CFR_s1_199a_1__d_4_iii_p2)
+  const EX4_QBI := StatuteNumber(3000000, "F reports $3,000,000 of QBI from Z", IrsSourceIds.CFR_s1_199a_1__d_4_iv)
+  const EX4_WAGES := StatuteNumber(1000000, "share of Z's W-2 wages ($1,000,000) or $500,000", IrsSourceIds.CFR_s1_199a_1__d_4_iv)
+  const EX4_UBIA := StatuteNumber(100000, "share of UBIA of qualified property ($100,000)", IrsSourceIds.CFR_s1_199a_1__d_4_iv)
+  const EX4_PARTNERSHIP_LOSS := StatuteNumber(10000, "deductible qualified net loss from a PTP of ($10,000)", IrsSourceIds.CFR_s1_199a_1__d_4_iv)
+  const EX4_TAXABLE_INCOME := StatuteNumber(1880000, "taxable income is $1,880,000", IrsSourceIds.CFR_s1_199a_1__d_4_iv)
+  const EX4_DEDUCTION := StatuteNumber(376000, "section 199A deduction is $376,000 for 2018", IrsSourceIds.CFR_s1_199a_1__d_4_iv_p2)
   const EX5_TAXABLE_INCOME := StatuteNumber(375000, "taxable income for 2018 is $375,000", IrsSourceIds.CFR_s1_199a_1__d_4_v)
   const EX5_QBI := StatuteNumber(300000, "B's share of the M's QBI is $300,000", IrsSourceIds.CFR_s1_199a_1__d_4_v)
   const EX5_WAGES := StatuteNumber(40000, "W-2 wages from M in 2018 is $40,000", IrsSourceIds.CFR_s1_199a_1__d_4_v)
@@ -82,6 +108,23 @@ module IRC_199A_QBI {
   const EX10_DEDUCTION := StatuteNumber(280000, "section 199A deduction for 2018 is $280,000", IrsSourceIds.CFR_s1_199a_1__d_4_x)
   const EX11_LOSS := StatuteNumber(2150000, "a loss that results in ($2,150,000) of negative QBI", IrsSourceIds.CFR_s1_199a_1__d_4_xi_A)
   const EX11_CARRYFORWARD := StatuteNumber(150000, "the negative combined QBI of ($150,000) carries forward", IrsSourceIds.CFR_s1_199a_1__d_4_xi_A)
+  const EX11_NEXT_INCOME_X := StatuteNumber(200000, "Business X generates $200,000 of net QBI", IrsSourceIds.CFR_s1_199a_1__d_4_xi_B)
+  const EX11_NEXT_INCOME_Y := StatuteNumber(150000, "Business Y generates $150,000 of net QBI", IrsSourceIds.CFR_s1_199a_1__d_4_xi_B)
+  const EX11_NEXT_LOSS_Z := StatuteNumber(120000, "a loss that results in ($120,000) of negative QBI", IrsSourceIds.CFR_s1_199a_1__d_4_xi_B)
+  const EX11_NEXT_NET := StatuteNumber(80000, "F has overall net QBI of $80,000", IrsSourceIds.CFR_s1_199a_1__d_4_xi_B)
+  const EX12_NEXT_QBI := StatuteNumber(230000, "F will have QBI of $230,000", IrsSourceIds.CFR_s1_199a_1__d_4_xii_B)
+  const EX12_NEXT_WAGES := StatuteNumber(100500, "W-2 wages of $100,500 from the aggregated trade or business", IrsSourceIds.CFR_s1_199a_1__d_4_xii_B)
+  const EX12_NEXT_TAXABLE_INCOME := StatuteNumber(960000, "taxable income is $960,000", IrsSourceIds.CFR_s1_199a_1__d_4_xii_B)
+  const EX12_NEXT_DEDUCTION := StatuteNumber(16000, "section 199A deduction for 2019 is $16,000", IrsSourceIds.CFR_s1_199a_1__d_4_xii_C)
+  // 26 CFR § 1.199A-3(b)(1)(iv)(D): losses that another section suspends.
+  const LOSS_EX1_LOSS := StatuteNumber(100000, "share of loss from LLC is $100,000 of which $80,000 is negative QBI", IrsSourceIds.CFR_s1_199a_3__b_1_iv_D_cont)
+  const LOSS_EX1_NEGATIVE_QBI := StatuteNumber(80000, "share of loss from LLC is $100,000 of which $80,000 is negative QBI", IrsSourceIds.CFR_s1_199a_3__b_1_iv_D_cont)
+  const LOSS_EX1_ALLOWED := StatuteNumber(60000, "$60,000 of the allocable loss is allowed", IrsSourceIds.CFR_s1_199a_3__b_1_iv_D_cont)
+  const LOSS_EX1_QBI := StatuteNumber(48000, "A will include $48,000 of the allowed loss in negative QBI", IrsSourceIds.CFR_s1_199a_3__b_1_iv_D_cont)
+  const LOSS_EX2_TAXABLE_INCOME := StatuteNumber(177500, "taxable income for 2018 is $177,500", IrsSourceIds.CFR_s1_199a_3__b_1_iv_D_cont_p2)
+  const LOSS_EX2_NEGATIVE_QBI := StatuteNumber(100000, "share of negative QBI is also $100,000", IrsSourceIds.CFR_s1_199a_3__b_1_iv_D_cont_p2)
+  const LOSS_EX2_COUNTED := StatuteNumber(60000, "B will have $60,000 (60% of $100,000) of negative QBI", IrsSourceIds.CFR_s1_199a_3__b_1_iv_D_cont_p3)
+  // 26 CFR § 1.199A-7(g): patrons.
   const PATRON_EX1_TAXABLE_INCOME := StatuteNumber(75000, "taxable income of $75,000 for 2021", IrsSourceIds.CFR_s1_199a_7__g_1_ii)
   const PATRON_EX1_QBI := StatuteNumber(50000, "grain trade or business for 2021 is $50,000", IrsSourceIds.CFR_s1_199a_7__g_1_ii)
   const PATRON_EX1_ALLOCABLE_QBI := StatuteNumber(10000, "received from C during 2021 is $10,000", IrsSourceIds.CFR_s1_199a_7__g_1_iii)
@@ -89,6 +132,16 @@ module IRC_199A_QBI {
   const PATRON_EX1_COMBINED := StatuteNumber(9100, "the combined QBI amount is also $9,100", IrsSourceIds.CFR_s1_199a_7__g_1_iv)
   const PATRON_EX1_PASSED_THROUGH := StatuteNumber(1000, "P's deduction passed through from C of $1,000", IrsSourceIds.CFR_s1_199a_7__g_1_v)
   const PATRON_EX1_DEDUCTION := StatuteNumber(10100, "deduction under section 199A for 2021 is $10,100", IrsSourceIds.CFR_s1_199a_7__g_1_v)
+  const PATRON_EX2_COMBINED := StatuteNumber(10000, "or $10,000", IrsSourceIds.CFR_s1_199a_7__g_2)
+  const PATRON_EX3_TAXABLE_INCOME := StatuteNumber(90000, "P has taxable income of $90,000", IrsSourceIds.CFR_s1_199a_7__g_3_ii)
+  const PATRON_EX3_QBI := StatuteNumber(45000, "grain trade or business is $45,000", IrsSourceIds.CFR_s1_199a_7__g_3_ii)
+  const PATRON_EX3_ALLOCABLE_QBI := StatuteNumber(25000, "qualified payments received from C is $25,000", IrsSourceIds.CFR_s1_199a_7__g_3_iii)
+  const PATRON_EX3_ALLOCABLE_WAGES := StatuteNumber(18000, "(including $18,000 of W-2 wages)", IrsSourceIds.CFR_s1_199a_7__g_3_iii)
+  const PATRON_EX3_COMBINED := StatuteNumber(6750, "the combined QBI amount is $6,750", IrsSourceIds.CFR_s1_199a_7__g_3_iv)
+  const PATRON_EX5_TAXABLE_INCOME := StatuteNumber(100000, "taxable income of $100,000 for 2021", IrsSourceIds.CFR_s1_199a_7__g_5_i)
+  const PATRON_EX5_ALLOCABLE_QBI := StatuteNumber(5000, "received from C during 2021 is $5,000", IrsSourceIds.CFR_s1_199a_7__g_5_iii)
+  const PATRON_EX5_ALLOCABLE_WAGES := StatuteNumber(5000, "(including $5,000 of W-2 wages)", IrsSourceIds.CFR_s1_199a_7__g_5_iii)
+  const PATRON_EX5_COMBINED := StatuteNumber(9550, "the combined QBI amount is also $9,550", IrsSourceIds.CFR_s1_199a_7__g_5_iv)
 
   // ---------------------------------------------------------------------------
   // Conflicts between the texts. The code selects each rule from `.chosen`.
@@ -115,7 +168,7 @@ module IRC_199A_QBI {
     rejected       := EachBusinessAlone,
     chosenSource   := "26 CFR § 1.199A-1(d)(2)(iii)(A)",
     rejectedSource := IrsSourceIds.USC_s199a__b_1,
-    reason         := "§ 199A(b)(1)(A) adds the amount of each business, and a loss has a negative amount, taken after the wage limit. The regulation sets the losses against the QBI of the businesses with income, in proportion, before the wage limit. T.D. 9847 says that the statute does not address the order and gives the reason for this one."
+    reason         := "§ 199A(b)(1)(A) adds the amount of each business, and a loss has a negative amount, taken after the wage limit. The regulation sets the losses against the QBI of the businesses with income, in proportion, before the wage limit. The Joint Committee's 2018 explanation (JCS-1-18, Examples 6 to 8) read the statute the first way; T.D. 9847 chose the second and gives its reason. The regulation is final, and the forms follow it."
   )
 
   // What a net loss from publicly traded partnerships does.
@@ -141,14 +194,25 @@ module IRC_199A_QBI {
   )
 
   // Whether the reduction of a patron can make the amount of a business negative.
-  datatype PatronFloor = ReductionInFull | NotBelowZero
+  datatype PatronFloor = NotBelowZero | ReductionInFull
   const ACTIVE_PATRON_FLOOR_RULE: RuleChoice<PatronFloor> := RuleChoice(
     id             := "199A-B7-PATRON-FLOOR",
-    chosen         := ReductionInFull,
-    rejected       := NotBelowZero,
-    chosenSource   := IrsSourceIds.USC_s199a__b_7,
-    rejectedSource := IrsSourceIds.CORPUS_irs_8995a_inst_2025__line_15__b01,
-    reason         := "§ 199A(b)(7) reduces the amount of the business and does not say \"not below zero\", as (d)(3)(B) does. Line 15 of Form 8995-A stops at zero. The two differ only when the losses of other businesses leave little QBI. No regulation, ruling or commentary was found on it, so the statute stands."
+    chosen         := NotBelowZero,
+    rejected       := ReductionInFull,
+    chosenSource   := "Form 8995-A, line 15; JCS-1-18, note 166",
+    rejectedSource := IrsSourceIds.USC_s199a__b_7,
+    reason         := "§ 199A(b)(7) reduces the amount of the business and prints no floor. The amount of a business on its own is never less than the reduction (Theorem_PatronReductionNeedsNoFloorAlone). Only the regulation's loss netting makes it less, when the loss of another business lowers the QBI. Line 15 of Form 8995-A stops at zero there. The Joint Committee says that the sum of the amounts cannot be less than zero."
+  )
+
+  // What a loss allocable to the qualified payments does.
+  datatype PatronLoss = NoReduction | ReductionBelowZero
+  const ACTIVE_PATRON_LOSS_RULE: RuleChoice<PatronLoss> := RuleChoice(
+    id             := "199A-B7-NEGATIVE-QBI",
+    chosen         := NoReduction,
+    rejected       := ReductionBelowZero,
+    chosenSource   := "T.D. 9947, 86 Fed. Reg. 5544, comments on § 199A(b)(7)",
+    rejectedSource := IrsSourceIds.USC_s199a__b_7,
+    reason         := "§ 199A(b)(7) takes the lesser of two amounts. With a loss allocable to the payments, 9 percent of it is below zero, and a negative reduction would raise the deduction. T.D. 9947 decides that there is no reduction in that case, and gives an example."
   )
 
   function ConflictRecord_(
@@ -177,9 +241,13 @@ module IRC_199A_QBI {
         ACTIVE_NET_CAPITAL_GAIN_RULE.chosenSource, ACTIVE_NET_CAPITAL_GAIN_RULE.rejectedSource,
         "an election on Form 4952 line 4g, and the 20% income limit decides", ACTIVE_NET_CAPITAL_GAIN_RULE.reason),
       ConflictRecord_(ACTIVE_PATRON_FLOOR_RULE.id, "partial_conflict",
-        "The patron reduction applies in full (statute)", "Line 15 stops at zero (form)",
+        "The amount of a patron's business stops at zero (form)", "The patron reduction applies in full",
         ACTIVE_PATRON_FLOOR_RULE.chosenSource, ACTIVE_PATRON_FLOOR_RULE.rejectedSource,
-        "a patron whose QBI is mostly offset by losses of other businesses", ACTIVE_PATRON_FLOOR_RULE.reason)
+        "a patron whose QBI is mostly offset by losses of other businesses", ACTIVE_PATRON_FLOOR_RULE.reason),
+      ConflictRecord_(ACTIVE_PATRON_LOSS_RULE.id, "partial_conflict",
+        "No reduction when the QBI from the payments is a loss", "A negative reduction raises the amount",
+        ACTIVE_PATRON_LOSS_RULE.chosenSource, ACTIVE_PATRON_LOSS_RULE.rejectedSource,
+        "a loss allocable to a cooperative's qualified payments", ACTIVE_PATRON_LOSS_RULE.reason)
     ]
   }
 
@@ -209,7 +277,7 @@ module IRC_199A_QBI {
     w2WagesPaid: Dollars,                 // stated, or on the K-1 statement
     wageExpenseCountsInQbi: bool,         // false when § 280E disallows the wages
     ubia: Dollars,                        // stated, or on the K-1 statement (§ 199A(b)(6))
-    qbiFromQualifiedPayments: Dollars,    // patron: the QBI allocable to a cooperative's qualified payments
+    qbiFromQualifiedPayments: Dollars,    // patron: the QBI allocable to a cooperative's qualified payments, signed
     wagesForQualifiedPayments: Dollars,   // patron: the W-2 wages allocable to them
     cooperativeDeduction: Dollars         // the § 199A(g) deduction the cooperative passed through
   )
@@ -242,10 +310,7 @@ module IRC_199A_QBI {
     && 0 <= b.selfEmploymentGrossIncome <= b.ownersSelfEmploymentGrossIncome
     && b.w2WagesPaid >= 0
     && b.ubia >= 0
-    // A loss allocable to the payments is not covered: no text says whether the reduction can
-    // then add to the deduction. The engine reports a gap there.
-    && b.qbiFromQualifiedPayments >= 0
-    && 0 <= b.wagesForQualifiedPayments
+    && b.wagesForQualifiedPayments >= 0
     && b.cooperativeDeduction >= 0
   }
 
@@ -612,7 +677,10 @@ module IRC_199A_QBI {
   // § 199A(b)(7): "reduced by the lesser of" 9 percent of the QBI and 50 percent of the wages
   // allocable to the qualified payments.
   function Clause_199A_b_7_PatronReduction(qbiFromPayments: Dollars, wagesForPayments: Dollars): Dollars {
-    Min(PercentOf(qbiFromPayments, PATRON_QBI_RATE_b7A), PercentOf(wagesForPayments, PATRON_WAGE_RATE_b7B))
+    var lesser := Min(PercentOf(qbiFromPayments, PATRON_QBI_RATE_b7A), PercentOf(wagesForPayments, PATRON_WAGE_RATE_b7B));
+    match ACTIVE_PATRON_LOSS_RULE.chosen
+    case NoReduction => Pos(lesser)
+    case ReductionBelowZero => lesser
   }
 
   function Clause_199A_b_7_AmountAfterReduction(amount: Dollars, reduction: Dollars): Dollars {
@@ -733,7 +801,7 @@ module IRC_199A_QBI {
   // ---------------------------------------------------------------------------
 
   predicate IsPatron(b: TradeOrBusiness) {
-    b.qbiFromQualifiedPayments > 0 || b.cooperativeDeduction > 0
+    b.qbiFromQualifiedPayments != 0 || b.cooperativeDeduction > 0
   }
 
   // Form 8995: "if your taxable income ... is at or below" the threshold "and you aren't a patron of
@@ -1024,7 +1092,79 @@ module IRC_199A_QBI {
       Pos(Clause_199A_e_1_TaxableIncome(f) - Clause_199A_1_b_3_NetCapitalGain(f)) * INCOME_RATE_a2.value, PERCENT);
   }
 
-  // The regulations' examples. Each business has only the amounts the example gives.
+  lemma PercentOfMonotone(low: Dollars, high: Dollars, rate: StatuteNumber)
+    requires 0 <= low <= high && rate.value >= 0
+    ensures 0 <= PercentOf(low, rate) <= PercentOf(high, rate)
+  {
+    assert low * rate.value <= high * rate.value;
+    RoundRatioNonNeg(low * rate.value, PERCENT);
+    RoundRatioMonotone(low * rate.value, high * rate.value, PERCENT);
+  }
+
+  lemma AtLeastOneTimes(times: int, divisor: int)
+    requires times >= 1 && divisor > 0
+    ensures times * divisor >= divisor
+  {}
+
+  lemma QuotientOf(whole: int, rest: int, divisor: int)
+    requires 0 <= rest < divisor
+    ensures (whole * divisor + rest) / divisor == whole
+  {
+    var top := whole * divisor + rest;
+    var quotient := top / divisor;
+    var gap := quotient - whole;
+    assert top == quotient * divisor + top % divisor;
+    assert quotient * divisor == gap * divisor + whole * divisor;
+    if gap >= 1 { AtLeastOneTimes(gap, divisor); }
+    if gap <= -1 {
+      AtLeastOneTimes(-gap, divisor);
+      assert (-gap) * divisor == -(gap * divisor);
+    }
+  }
+
+  lemma RoundRatioOfAMultiple(amount: int, bottom: int)
+    requires bottom > 0
+    ensures RoundRatio(amount * bottom, bottom) == amount
+  {
+    assert amount * (bottom + bottom) == amount * bottom + amount * bottom;
+    QuotientOf(amount, bottom, bottom + bottom);
+  }
+
+  // A part of an amount is not more than the amount.
+  lemma PartOfAtMostAll(amount: Dollars, share: Share)
+    requires amount >= 0 && 0 <= share.top <= share.bottom && share.bottom > 0
+    ensures 0 <= PartOf(amount, share) <= amount
+  {
+    assert 0 <= amount * share.top <= amount * share.bottom;
+    RoundRatioNonNeg(amount * share.top, share.bottom);
+    RoundRatioMonotone(amount * share.top, amount * share.bottom, share.bottom);
+    RoundRatioOfAMultiple(amount, share.bottom);
+  }
+
+  // § 199A(b)(7): on its own, a patron's business has an amount of at least the reduction, because
+  // the payments' QBI and wages are part of its own. So the statute needs no "not below zero".
+  lemma Theorem_PatronReductionNeedsNoFloorAlone(each: Listed, at: IncomePosition)
+    requires at.limitRange > 0
+    requires 0 <= each.qbiFromQualifiedPayments <= each.qbi
+    requires 0 <= each.wagesForQualifiedPayments <= each.wages
+    requires each.ubia >= 0
+    ensures Clause_199A_b_7_PatronReduction(each.qbiFromQualifiedPayments, each.wagesForQualifiedPayments)
+      <= Clause_199A_b_2_Amount(each.qbi, Clause_199A_b_2_B_Limit(each.wages, each.ubia), at)
+  {
+    PercentOfMonotone(each.qbiFromQualifiedPayments, each.qbi, PATRON_QBI_RATE_b7A);
+    PercentOfMonotone(each.wagesForQualifiedPayments, each.wages, PATRON_WAGE_RATE_b7B);
+    assert each.qbi * PATRON_QBI_RATE_b7A.value <= each.qbi * QBI_RATE_b2A.value;
+    RoundRatioMonotone(each.qbi * PATRON_QBI_RATE_b7A.value, each.qbi * QBI_RATE_b2A.value, PERCENT);
+    var twenty := PercentOf(each.qbi, QBI_RATE_b2A);
+    var limit := Clause_199A_b_2_B_Limit(each.wages, each.ubia);
+    if at.threshold < at.income <= at.threshold + at.limitRange && twenty > limit {
+      PartOfAtMostAll(twenty - limit, Share(at.income - at.threshold, at.limitRange));
+    }
+  }
+
+  // The regulations' examples. Each business has only the amounts the example gives. The
+  // percentages of Example 11's second year are rounded in the regulation (57.14 and 42.86), so
+  // its shares are $8 from the exact ones; the theorem there proves the total.
   function ExampleBusiness(isService: bool, aggregation: int, qbi: Dollars, wages: Dollars): TradeOrBusiness {
     TradeOrBusiness(isService, aggregation, qbi * PERCENT, 0, 0, 0, 0, 0, 0, 0, 0, wages, true, 0, 0, 0, 0)
   }
@@ -1040,6 +1180,61 @@ module IRC_199A_QBI {
     assert RoundSigned(qbi * PERCENT, PERCENT) == qbi;
     assert PartOf(qbi, Share(1, 1)) == qbi && PartOf(wages, Share(1, 1)) == wages;
   }
+
+  // A business of an example that is not a specified service, with no loss to net.
+  function ExampleComponent(qbi: Dollars, wages: Dollars, ubia: Dollars, at: IncomePosition): Dollars
+    requires at.limitRange > 0
+  {
+    Clause_199A_b_1_A_Component(Listed(qbi, wages, ubia, 0, 0), qbi, at)
+  }
+
+  function ExampleIncomeLimit(taxableIncome: Dollars, netCapitalGain: Dollars): Dollars {
+    PercentOf(Pos(taxableIncome - netCapitalGain), INCOME_RATE_a2)
+  }
+
+  // Examples 1 to 4 of 26 CFR § 1.199A-1(c)(3): income at or below the threshold.
+  lemma Theorem_RegulationExamplesBelowTheThreshold()
+    ensures Clause_199A_a_Deduction(Clause_199A_1_c_1_SimplifiedComponent([EXC1_QBI.value], 0),
+      ExampleIncomeLimit(EXC1_TAXABLE_INCOME.value, 0)) == EXC1_DEDUCTION.value
+    ensures Clause_199A_a_Deduction(Clause_199A_1_c_1_SimplifiedComponent([EXC1_QBI.value], 0),
+      ExampleIncomeLimit(EXC2_TAXABLE_INCOME.value, EXC2_GAIN.value)) == EXC2_DEDUCTION.value
+    ensures Clause_199A_a_Deduction(Clause_199A_1_c_1_SimplifiedComponent([EXC1_QBI.value], 0),
+      ExampleIncomeLimit(EXC3_TAXABLE_INCOME.value, 0)) == EXC3_DEDUCTION.value
+    ensures Clause_199A_a_Deduction(
+      Clause_199A_1_c_1_SimplifiedComponent([EXC1_QBI.value], 0)
+        + Clause_199A_b_1_B_ReitPtpComponent(EXC4_REIT_AND_PTP.value),
+      ExampleIncomeLimit(EXC4_TAXABLE_INCOME.value, 0)) == EXC4_DEDUCTION.value
+  {
+    assert [EXC1_QBI.value][1..] == [];
+    assert SumSeq([EXC1_QBI.value]) == EXC1_QBI.value;
+  }
+
+  // Examples 1 and 2 of 26 CFR § 1.199A-1(d)(4): a business with no wages and no property gives no
+  // deduction, and one with property gives 2.5 percent of its basis.
+  lemma Theorem_RegulationExamples1And2()
+    ensures Clause_199A_a_Deduction(ExampleComponent(EX1_QBI.value, 0, 0, Example7Position(EX1_TAXABLE_INCOME.value)),
+      ExampleIncomeLimit(EX1_TAXABLE_INCOME.value, 0)) == 0
+    ensures Clause_199A_a_Deduction(
+      ExampleComponent(EX2_QBI.value, 0, UBIA_RATE_BOTTOM.value, Example7Position(EX2_TAXABLE_INCOME.value)),
+      ExampleIncomeLimit(EX2_TAXABLE_INCOME.value, 0)) == UBIA_RATE_TOP.value
+  {}
+
+  // Example 3: a partner's share of the income, the wages and the property.
+  lemma Theorem_RegulationExample3()
+    ensures Clause_199A_a_Deduction(
+      ExampleComponent(EX3_QBI.value, EX3_WAGES.value, EX3_UBIA.value, Example7Position(EX3_TAXABLE_INCOME.value)),
+      ExampleIncomeLimit(EX3_TAXABLE_INCOME.value, 0)) == EX3_DEDUCTION.value
+  {}
+
+  // Example 4: the loss of a publicly traded partnership does not reduce the QBI component. It
+  // carries forward.
+  lemma Theorem_RegulationExample4()
+    ensures Clause_199A_a_Deduction(
+      ExampleComponent(EX4_QBI.value, EX4_WAGES.value, EX4_UBIA.value, Example7Position(EX4_TAXABLE_INCOME.value))
+        + Clause_199A_b_1_B_ReitPtpComponent(-EX4_PARTNERSHIP_LOSS.value),
+      ExampleIncomeLimit(EX4_TAXABLE_INCOME.value, 0)) == EX4_DEDUCTION.value
+    ensures Clause_199A_1_d_3_iii_ReitPtpCarryforward(-EX4_PARTNERSHIP_LOSS.value) == EX4_PARTNERSHIP_LOSS.value
+  {}
 
   // The position of Examples 5 and 6: 60 percent through the range of a joint return in 2018.
   function Example5Position(): IncomePosition
@@ -1184,14 +1379,64 @@ module IRC_199A_QBI {
     IncomesAndLossesOfThree(EX7_INCOME.value, EX7_INCOME.value, -EX11_LOSS.value);
   }
 
-  // Example 1 of 26 CFR § 1.199A-7(g): a patron below the threshold, with the deduction that the
-  // cooperative passes through.
-  lemma Theorem_PatronExample1()
+  // The second year of Example 11: the loss of the year and the carryforward both reduce the
+  // incomes, and nothing is left to carry.
+  lemma Theorem_RegulationExample11NextYear()
     ensures
-      var at := PositionOf(MFJ, PATRON_EX1_TAXABLE_INCOME.value, TAX_YEAR);
-      var grain := Listed(PATRON_EX1_QBI.value, PATRON_EX1_QBI.value, 0,
-        PATRON_EX1_ALLOCABLE_QBI.value, PATRON_EX1_ALLOCABLE_WAGES.value);
-      && Clause_199A_b_1_A_Component(grain, grain.qbi, at) == PATRON_EX1_COMBINED.value
-      && PATRON_EX1_COMBINED.value + PATRON_EX1_PASSED_THROUGH.value == PATRON_EX1_DEDUCTION.value
+      var qbi := [EX11_NEXT_INCOME_X.value, EX11_NEXT_INCOME_Y.value, -EX11_NEXT_LOSS_Z.value];
+      var netted := Clause_199A_1_d_2_iii_LossesNetted(qbi, EX11_CARRYFORWARD.value);
+      && Clause_199A_1_d_2_iii_AdjustedTotal(qbi, netted) == EX11_NEXT_NET.value
+      && Clause_199A_c_2_CarryforwardOut(qbi, EX11_CARRYFORWARD.value) == 0
+  {
+    IncomesAndLossesOfThree(EX11_NEXT_INCOME_X.value, EX11_NEXT_INCOME_Y.value, -EX11_NEXT_LOSS_Z.value);
+  }
+
+  // The second year of Example 12: the carryforward reduces the aggregated business.
+  lemma Theorem_RegulationExample12NextYear(adjusted: Dollars)
+    requires
+      var qbi := [EX12_NEXT_QBI.value];
+      SharesConform(qbi, [adjusted], Clause_199A_1_d_2_iii_LossesNetted(qbi, EX11_CARRYFORWARD.value), Incomes(qbi))
+    ensures adjusted == EX11_NEXT_NET.value
+    ensures Clause_199A_b_1_A_Component(Listed(EX12_NEXT_QBI.value, EX12_NEXT_WAGES.value, 0, 0, 0), adjusted,
+      Example7Position(EX12_NEXT_TAXABLE_INCOME.value)) == EX12_NEXT_DEDUCTION.value
+  {
+    var qbi := [EX12_NEXT_QBI.value];
+    assert qbi[1..] == [];
+    assert Incomes(qbi) == EX12_NEXT_QBI.value && Losses(qbi) == 0;
+    assert Clause_199A_1_d_2_iii_LossesNetted(qbi, EX11_CARRYFORWARD.value) == EX11_CARRYFORWARD.value;
+    assert Clause_199A_1_d_2_iii_ShareConforms(qbi[0], [adjusted][0], EX11_CARRYFORWARD.value, EX12_NEXT_QBI.value);
+  }
+
+  // Example 1 of 26 CFR § 1.199A-3(b)(1)(iv)(D): § 465 allows 60 percent of a loss, so 60 percent of
+  // its negative QBI counts.
+  lemma Theorem_SuspendedLossExample1()
+    ensures
+      var b := ExampleBusiness(false, 0, -LOSS_EX1_NEGATIVE_QBI.value, 0)
+        .(lossIncurred := LOSS_EX1_LOSS.value * PERCENT, lossAllowed := LOSS_EX1_ALLOWED.value * PERCENT);
+      Clause_199A_c_1_QualifiedBusinessIncome(b) == -LOSS_EX1_QBI.value
+  {}
+
+  // Example 2 there: a specified service business at 60 percent, in the year of the loss.
+  lemma Theorem_SuspendedLossExample2()
+    ensures PartOf(-LOSS_EX2_NEGATIVE_QBI.value,
+      Clause_199A_d_3_B_ApplicablePercentage(Example7Position(LOSS_EX2_TAXABLE_INCOME.value))) == -LOSS_EX2_COUNTED.value
+  {}
+
+  // The examples of 26 CFR § 1.199A-7(g): patrons below the threshold on a joint return.
+  function PatronExampleAmount(qbi: Dollars, qbiFromPayments: Dollars, wagesForPayments: Dollars, income: Dollars): Dollars {
+    Clause_199A_b_1_A_Component(Listed(qbi, 0, 0, qbiFromPayments, wagesForPayments), qbi, PositionOf(MFJ, income, TAX_YEAR))
+  }
+
+  lemma Theorem_PatronExamples()
+    ensures PatronExampleAmount(PATRON_EX1_QBI.value, PATRON_EX1_ALLOCABLE_QBI.value, PATRON_EX1_ALLOCABLE_WAGES.value,
+      PATRON_EX1_TAXABLE_INCOME.value) == PATRON_EX1_COMBINED.value
+    ensures PATRON_EX1_COMBINED.value + PATRON_EX1_PASSED_THROUGH.value == PATRON_EX1_DEDUCTION.value
+    // Example 2: with no wages there is no reduction.
+    ensures PatronExampleAmount(PATRON_EX1_QBI.value, PATRON_EX1_ALLOCABLE_QBI.value, 0,
+      PATRON_EX1_TAXABLE_INCOME.value) == PATRON_EX2_COMBINED.value
+    ensures PatronExampleAmount(PATRON_EX3_QBI.value, PATRON_EX3_ALLOCABLE_QBI.value, PATRON_EX3_ALLOCABLE_WAGES.value,
+      PATRON_EX3_TAXABLE_INCOME.value) == PATRON_EX3_COMBINED.value
+    ensures PatronExampleAmount(PATRON_EX1_QBI.value, PATRON_EX5_ALLOCABLE_QBI.value, PATRON_EX5_ALLOCABLE_WAGES.value,
+      PATRON_EX5_TAXABLE_INCOME.value) == PATRON_EX5_COMBINED.value
   {}
 }

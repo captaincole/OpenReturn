@@ -56,3 +56,48 @@
 | **`53-L18-NEGATIVE-SIGN`** | `IRC_053_PriorYearAmtCredit` | `SignedAllowNegative` (negative Form 8801 Line 18 reduces prior MTC carryforward) | [26 U.S.C. § 53(b)/(d)(1)(B)(i)](https://www.law.cornell.edu/uscode/text/26/53); [Form 8801 Inst. L16–21](https://www.irs.gov/instructions/i8801) |
 | **`6654-PRIOR-ZERO-CITIZENSHIP`** | `IRC_6654_EstimatedTaxPenalty` | `EnforceE2CitizenshipForZeroTax` (NRA/dual-status cannot use `$0` prior-year safe harbor) | [26 U.S.C. § 6654(e)(2)(C)/(d)(1)(B)(ii)](https://www.law.cornell.edu/uscode/text/26/6654); [26 C.F.R. § 1.6654-2(a)(1)(i)](https://www.law.cornell.edu/cfr/text/26/1.6654-2); [Form 2210 Inst.](https://www.irs.gov/instructions/i2210); [Pub. 505](https://www.irs.gov/publications/p505) |
 | **`911-TRADE-BUSINESS-NET-PROFIT-BASIS`** | `IRC_911_ForeignEarnedIncome` | `AfterHalfSeTax` (30% cap applied after deducting 1/2 SE tax) | [26 U.S.C. § 911(d)(2)(B)](https://www.law.cornell.edu/uscode/text/26/911); [26 U.S.C. § 164(f)(2)](https://www.law.cornell.edu/uscode/text/26/164); [26 C.F.R. § 1.911-3(b)(2)](https://www.law.cornell.edu/cfr/text/26/1.911-3); [Form 2555 Inst. L20](https://www.irs.gov/instructions/i2555); [Pub. 54](https://www.irs.gov/publications/p54) |
+
+---
+
+## § 199A (`IRC_199A_QBI`)
+
+Six places where the texts differ. Each choice departs from the statute's text in our library, and each has published evidence. The evidence for one of them (`199A-B7-PATRON-FLOOR`) covers only part of the question.
+
+### `199A-EFFDATE-2026-RANGE`: the phase-in range for 2025
+
+Our library prints § 199A(b)(3)(B) and (d)(3) with a range of $75,000 ($150,000 on a joint return). The module uses $50,000 ($100,000) for 2025.
+
+- [Pub. L. 119-21, § 70105](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm). Subsection (a) strikes "$50,000 ($100,000 in the case of a joint return)" and inserts the larger amounts. Subsection (c): "The amendments made by this section shall apply to taxable years beginning after December 31, 2025." The same date covers the $400 minimum deduction of § 199A(i).
+
+### `199A-LOSS-NETTING`: the loss of one business and the wage limit of another
+
+§ 199A(b)(1)(A) adds the amounts of the businesses, so a loss is a negative amount after the wage limit. The module follows 26 CFR § 1.199A-1(d)(2)(iii): the losses reduce the QBI of the businesses with income, in proportion, before the wage limit. In Example 9 of the regulation the deduction is $140,000; the sum of separate amounts is $80,000 ($200,000, zero, and 20% of the $600,000 loss).
+
+- [T.D. 9847, 84 Fed. Reg. 2952](https://www.govinfo.gov/content/pkg/FR-2019-02-08/html/2019-01025.htm). "The statute does not address the ordering for how the W-2 wages and UBIA of qualified property limitations should be applied when taxpayers have both positive and negative QBI from different businesses. The final regulations clarify that in such cases the negative QBI should offset positive QBI prior to applying the wage and capital limitations."
+- The same preamble settles the order for a specified service business: its QBI "must be reduced by the applicable percentage before the application of the netting and carryover rules".
+- Against this choice: [JCS-1-18](https://www.govinfo.gov/content/pkg/CPRT-115JPRT33137/html/CPRT-115JPRT33137.htm), the Joint Committee's explanation of the 2017 Act, read the statute the other way before the final regulation (Examples 6 to 8: a loss "is a reduction to the deduction" of 20 percent, after the wage limit). The final regulation came later, and the forms follow it.
+
+### `199A-NEGATIVE-REIT-PTP`: a net loss from publicly traded partnerships
+
+§ 199A(b)(1)(B) adds 20 percent of the aggregate amount, also when it is below zero, and gives it no carryover. The module follows 26 CFR § 1.199A-1(d)(3)(iii): the component is zero, and the loss carries forward.
+
+- [T.D. 9847, 84 Fed. Reg. 2952](https://www.govinfo.gov/content/pkg/FR-2019-02-08/html/2019-01025.htm) prints the rule. Example 4 of 26 CFR § 1.199A-1(d)(4) applies it: a $10,000 partnership loss does not reduce the QBI component, and "F must also carry forward the ($10,000) qualified loss".
+
+### `199A-NET-CAPITAL-GAIN-ELECTION`: gains and dividends elected as investment income
+
+§ 199A(a)(2)(B) takes the net capital gain "as defined in section 1(h)", and § 1(h)(2) and (11)(D)(i) take out the amounts elected on Form 4952 line 4g. The module follows 26 CFR § 1.199A-1(b)(3), which leaves them in. An election of $10,000 changes the income limit by $2,000.
+
+- [T.D. 9847, 84 Fed. Reg. 2952](https://www.govinfo.gov/content/pkg/FR-2019-02-08/html/2019-01025.htm). "This reduction does not change the definition of net capital gain for purposes of section 1(h)." And: "Consequently, capital gains and qualified dividends treated as investment income are net capital gain for purposes of determining the section 199A deduction."
+
+### `199A-B7-NEGATIVE-QBI`: a loss allocable to a cooperative's qualified payments
+
+§ 199A(b)(7) takes the lesser of 9 percent of the QBI and 50 percent of the wages allocable to the payments. When that QBI is a loss, the lesser is below zero and would raise the deduction. The module gives no reduction.
+
+- [T.D. 9947, 86 Fed. Reg. 5544](https://www.govinfo.gov/content/pkg/FR-2021-01-19/html/2021-00667.htm). "Commenters also inquired as to how negative QBI allocable to qualified payments affects the section 199A(b)(7) reduction. The Treasury Department and the IRS considered this comment and determined that there would be no section 199A(b)(7) reduction in such a case." Its example has QBI of negative $10, "resulting in a $0 section 199A(b)(7) reduction".
+
+### `199A-B7-PATRON-FLOOR`: the floor on the amount of a patron's business
+
+§ 199A(b)(7) prints no "not below zero". Line 15 of Form 8995-A says "If zero or less, enter zero", and the module follows it. On its own, a patron's business always has an amount of at least the reduction, so the statute needs no floor (the module proves this). Only the regulation's loss netting makes a floor matter: another business's loss lowers the QBI, and the reduction stays.
+
+- [JCS-1-18](https://www.govinfo.gov/content/pkg/CPRT-115JPRT33137/html/CPRT-115JPRT33137.htm), note 166, on "the sum of the deductible amounts determined for each qualified trade or business": "This amount cannot be less than zero. A technical correction may be necessary to reflect this intent."
+- What stays open: the Joint Committee speaks of the sum, and line 15 puts the floor on each business. The two differ when the taxpayer also has another business with income. Searched on 2026-12-21, with nothing on it: every example of 26 CFR §§ 1.199A-1 to -7, the preambles of T.D. 9847 and T.D. 9947, the proposed regulations of June 2019, JCX-6-18 and the web. A CPA should confirm this one.
