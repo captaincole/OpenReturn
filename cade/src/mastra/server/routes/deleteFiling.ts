@@ -29,14 +29,16 @@ export const deleteFilingRoute = registerApiRoute("/app/filings/:filingId", {
      * that token to another number: then a failure here stops the deletion.
      * Each thread on its own: a filing made before the deductions thread has only the first.
      */
-    const memory = await cade.getMemory().catch(() => undefined);
+    const stopIfTokens = (error: unknown) => {
+      if (redactIds()) throw error;
+      return undefined;
+    };
+    const memory = await cade.getMemory().catch(stopIfTokens);
     for (const threadId of [
       mainThreadId(callerId, taxYear),
       deductionsThreadId(callerId, taxYear),
     ]) {
-      await memory?.deleteThread(threadId).catch((error: unknown) => {
-        if (redactIds()) throw error;
-      });
+      await memory?.deleteThread(threadId).catch(stopIfTokens);
     }
 
     await deleteFilingBlobs(filingId);

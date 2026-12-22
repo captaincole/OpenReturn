@@ -99,6 +99,16 @@ describe("a reply", () => {
     ["you're right 44556677889", "Can you double-check that number?", "44556677889"],
     ["you're right 1234 5678 9012", "Can you double-check that number?", "1234 5678 9012"],
     ["Chase 1234 5678 9012", "What are your bank details for the refund?", "1234 5678 9012"],
+    [
+      "the one for my estimated payments, Chase 1234 5678 9012",
+      "Which account should the refund go to?",
+      "1234 5678 9012",
+    ],
+    [
+      "sorry, 000123456",
+      "That account number looks one digit short. Can you double-check it?",
+      "000123456",
+    ],
   ])("%j to %j is the account number %j", (reply, message, number) => {
     expect(values(reply, message)).toEqual([`ACCT:${number}`]);
   });
@@ -108,6 +118,8 @@ describe("a reply", () => {
     ["12345678, 87654321", "What's the control number (box d) on each W-2?", 2],
     ["A123456", "What's your member ID?", 1],
     ["10121985", "What's the policy number?", 1],
+    ["0012345678\n0098765432", "What are the policy numbers on your two 1095-As?", 2],
+    ["12345678, 87654321", "What are the control numbers on your W-2s?", 2],
   ])("%j to %j is covered whole", (reply, message, count) => {
     const wanted = reply.split(/[\n,] ?/).map((value) => `ID:${value}`);
     expect(wanted).toHaveLength(count);
@@ -148,6 +160,22 @@ describe("a reply", () => {
     ],
     ["125000", "What are the wages in box 1? Also, is there a control number in box d?", []],
     [
+      "policy 0012345678, premium 512",
+      "What's the policy number and premium on your 1095-A?",
+      ["ID:0012345678"],
+    ],
+    [
+      "policy 0012345678 and 0098765432, premium 512",
+      "What are the policy numbers and the premium on your 1095-As?",
+      ["ID:0012345678", "ID:0098765432"],
+    ],
+    ["loan 250000, interest 9100", "What's the loan number and box 1 interest on the 1098?", []],
+    [
+      "4455667788\n1250 1250 1300 1300",
+      "How much were the four estimated payments, and what's your account number?",
+      ["ACCT:4455667788"],
+    ],
+    [
       "123456789012\n1250 1400 900",
       "What's the policy number on your 1095-A, and the monthly premium?",
       ["ID:123456789012"],
@@ -167,11 +195,45 @@ describe("a reply", () => {
     expect(values("1250", "What premium does policy number [ID-1] show?")).toEqual([]);
   });
 
+  it("to a question for loan numbers can say what they are", () => {
+    expect(
+      values("my loan numbers are 0012345678 and 0098765432", "What are the loan numbers?"),
+    ).toEqual(["ID:0012345678", "ID:0098765432"]);
+  });
+
   it("that gives a routing number nobody asked for keeps both fields open to it", () => {
     const found = findIds("021000021 4455667788", replyContext("What's your account number?"));
     expect(found.map(({ kind, also }) => [kind, also])).toEqual([
       ["RTN", "ACCT"],
       ["ACCT", undefined],
+    ]);
+  });
+
+  /* Most routing numbers have an SSN's shape, and neither side has to name a bank. */
+  it.each([
+    ["Chase 322271627 4455667788", "Where should we send your refund?"],
+    ["322271627 / 4455667788", "How would you like to receive your refund?"],
+    ["4455667788, 021000021", "Where should your refund go?"],
+    ["send it to 322271627 4455667788", "You have a refund coming. Ready to file?"],
+  ])("%j to %j covers the account number", (reply, message) => {
+    expect(values(reply, message)).toContain("ACCT:4455667788");
+  });
+
+  it("with a number that could be a routing number keeps the amounts and dates beside it", () => {
+    expect(values("Lily 322271627 01152015", "Who are your dependents?")).toEqual([
+      "SSN:322271627",
+    ]);
+    expect(values("Jane 322271627 85000 9000", "What does your W-2 say?")).toEqual([
+      "SSN:322271627",
+    ]);
+  });
+
+  /* "Direct deposit" labels a routing number, but this one's checksum says it is none. */
+  it("tells the routing number from an account number that comes first", () => {
+    const message = "Would you like your refund by direct deposit? If so, which account?";
+    expect(values("Yes. Ally. 445006778, 021000021", message)).toEqual([
+      "ACCT:445006778",
+      "RTN:021000021",
     ]);
   });
 

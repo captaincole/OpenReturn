@@ -134,8 +134,8 @@ describe("what a number is called later is added to what it may be", () => {
 
   it("a routing and an account number typed bare, then named", async () => {
     const scope = await newFiling();
-    /* Nothing says the second number is an ID, so only the first is covered (an unlabeled bank number). */
-    expect(await typed(scope, ["322271627 / 4455667788"])).toEqual(["[SSN-1]"]);
+    /* The first is taken for an SSN, but it passes the bank checksum, and that makes the second its account. */
+    expect(await typed(scope, ["322271627 / 4455667788"])).toEqual(["[SSN-1]", "[ACCT-1]"]);
     const [routing, account] = await typed(scope, ["routing 322271627 account 4455667788"]);
     expect([routing, account]).toEqual(["[SSN-1]", "[ACCT-1]"]);
     const value = { routingNumber: routing, accountNumber: account, accountType: "checking" };

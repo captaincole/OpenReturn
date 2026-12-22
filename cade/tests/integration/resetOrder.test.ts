@@ -71,12 +71,14 @@ describe("deleting a filing", () => {
     const memory = (await cade.getMemory())!;
     vi.spyOn(memory, "deleteThread").mockRejectedValueOnce(new Error("storage is down"));
     await expect(remove(scope)).rejects.toThrow("storage is down");
+    vi.spyOn(cade, "getMemory").mockRejectedValueOnce(new Error("no memory"));
+    await expect(remove(scope)).rejects.toThrow("no memory");
     expect(await vault.allValues(scope)).toEqual(HELD);
     expect(await remove(scope)).toEqual({ status: 200 });
     expect(await vault.allValues(scope)).toEqual([]);
   });
 
-  it("goes on without it when REDACT_IDS is off, since no thread holds a token", async () => {
+  it("goes on when a thread could not be deleted, with REDACT_IDS off", async () => {
     vi.stubEnv("REDACT_IDS", "0");
     const { scope } = await newTaxpayer();
     const memory = (await cade.getMemory())!;

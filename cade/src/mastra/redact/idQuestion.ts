@@ -95,7 +95,7 @@ const CLAUSES =
 
 const ASKS_IDENTIFIER = [
   new RegExp(
-    `\\b(?:(?:${ID_LABELS.numbered.join("|")})(?: (?:number|no|id)\\b| ?#)|${ID_LABELS.alone.join("|")})(?!\\s*(?:is\\s+)?\\[)`,
+    `\\b(?:(?:${ID_LABELS.numbered.join("|")})(?: (?:numbers?|nos?|ids?)\\b| ?#)|${ID_LABELS.alone.join("|")})(?!\\s*(?:is\\s+)?\\[)`,
     "i",
   ),
 ];

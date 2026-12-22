@@ -1,5 +1,6 @@
 import { PLACEHOLDER_RE, type PlaceholderKind } from "@openreturn/engine";
 import {
+  type Account,
   accountAfterRouting,
   accountsNamedAfter,
   labeledValues,
@@ -197,7 +198,8 @@ function bareNine(candidate: Candidate, scene: Scene, seen: Seen): Id | undefine
   const { own, bank } = seen;
   const ssa = ssaShapeValid(digits);
   const aba = abaChecksumValid(digits);
-  if ((own === "rtn" || bank === "routing") && (aba || !ssa)) return said("RTN");
+  const routing = own === "rtn" || bank === "routing";
+  if (routing && aba) return said("RTN");
   /* "Direct deposit to 011000015 4455667788": the first of the pair is the routing number. */
   if (own === "acct" && aba && accountAfterRouting(src, end)) return said("RTN");
   if (own === "acct" || bank === "account") return said("ACCT");
@@ -206,6 +208,7 @@ function bareNine(candidate: Candidate, scene: Scene, seen: Seen): Id | undefine
     if (!aba) return said("ACCT");
     return scene.mayRoute ? said("RTN", "ACCT") : said("ACCT", "RTN");
   }
+  if (routing && !ssa) return said("RTN");
   if (seen.labeledId) return said("ID");
   if (!own && !seen.named) {
     if (writtenAsAmount(src, start, end)) return undefined;
@@ -331,9 +334,15 @@ function freshIds(reading: Reading, context: string): Found[] {
       if (account) add({ kind: "ACCT", explicit: id.explicit }, account);
     }
   }
-  for (const reply of replies) add(said(reply.kind), reply);
-  const accounts = [...accountsNamedAfter(reading), ...sureAccounts(reading, context)];
-  for (const account of accounts) add(said("ACCT"), account);
+  for (const reply of replies) if (!reply.unsure) add(said(reply.kind), reply);
+  const accounts: Account[] = [...accountsNamedAfter(reading), ...sureAccounts(reading, context)];
+  for (const account of accounts) if (!account.unsure) add(said("ACCT"), account);
+  /* "Dana 01152015, account 4455667788": what could be a date is the account only where nothing else is, a token included. */
+  const held =
+    found.some(({ kind }) => kind === "ACCT") ||
+    reading.runs.some(({ token, start }) => token && start >= from);
+  for (const last of held ? [] : [...replies, ...accounts])
+    if (last.unsure) add(said("ACCT"), last);
   return found;
 }
 

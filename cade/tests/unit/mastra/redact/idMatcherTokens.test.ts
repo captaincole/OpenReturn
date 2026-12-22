@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findIds } from "../../../../src/mastra/redact/idMatcher";
+import { replyContext } from "../../../../src/mastra/redact/idQuestion";
 import pages from "../../../fixtures/halvorsen_ng_2024/pages.json";
 
 /*
@@ -108,6 +109,29 @@ describe("tokenizing again", () => {
     expect(second).toEqual(first);
     expect(third).toEqual(first);
     expect(first[0]).not.toBe(text);
+  });
+
+  /* A date typed without separators reads like an eight-digit account until the account itself is a token. */
+  it.each([
+    [
+      "Dana 01152015, account 4455667788",
+      "What's your dependent's date of birth? And your account number?",
+      "Dana 01152015, account [ACCT-1]",
+    ],
+    [
+      "01151980, 4455667788",
+      "What are your date of birth and your account number?",
+      "01151980, [ACCT-1]",
+    ],
+    [
+      "Lily 01152015, routing 021000021, account 4455667788",
+      "",
+      "Lily 01152015, routing [RTN-1], account [ACCT-1]",
+    ],
+    ["Chase 10121985", "What's your account number?", "Chase [ACCT-1]"],
+  ])("keeps a date beside an account number: %j to %j", async (text, message, shown) => {
+    const [, ...later] = await passes([text], [replyContext(message)]);
+    expect(later).toEqual([[shown], [shown], [shown]]);
   });
 
   it("keeps the amounts typed after a tax ID", async () => {

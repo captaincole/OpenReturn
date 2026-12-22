@@ -76,7 +76,7 @@ const LINK = /(?:(?<![a-z])(?:is|was)(?![a-z])|[:=#-])[^\S\n]*/gi;
 const LINK_REACH = 30;
 /* What ends an introduction: another number, a line, an amount, a sentence. */
 const LINK_ENDS = new RegExp(`[\\d\\n$${TOKEN_CHAR}]|[.?!]\\s`);
-export const OTHER_SUBJECT = new RegExp(
+const OTHER_SUBJECT = new RegExp(
   `(?<![a-z])(?:${alternation([...MONEY_WORDS, ...OTHER_FIELD_LABELS])})(?![a-z])`,
   "i",
 );

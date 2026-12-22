@@ -1,4 +1,6 @@
 import {
+  addressBefore,
+  attached,
   bankNamedAfter,
   fieldLike,
   type Hit,
@@ -6,7 +8,7 @@ import {
   otherFieldBefore,
   valueAfter,
 } from "./idEvidence";
-import { MONEY_WORDS } from "./idLabels";
+import { ID_LABELS, MONEY_WORDS } from "./idLabels";
 import {
   aboutBank,
   asksAgain,
@@ -15,6 +17,7 @@ import {
   takesAccount,
 } from "./idQuestion";
 import {
+  abaChecksumValid,
   dateLike,
   type Reading,
   type Run,
@@ -121,6 +124,14 @@ export const identifierLike = (raw: string) =>
 
 export interface Labeled extends Value {
   kind: "ACCT" | "ID";
+}
+
+/*
+ * An account number. `unsure`: it could also be a date ("10121985") or a row of
+ * payments ("1250 1250 1300"), so it counts only where the text has no other account.
+ */
+export interface Account extends Value {
+  unsure?: boolean;
 }
 
 /*
@@ -255,43 +266,38 @@ const BANK_FOLLOWS = new RegExp(
   "i",
 );
 const ROUTING = /\b(?:routing|rtn|aba)\b/i;
+/* Nine digits that start as a bank's number does. */
+const ROUTING_NUMBER = /(?<![\w-])(?:0[1-9]|1[0-2]|2[1-9]|3[0-2])\d{7}(?![\w-])/g;
+/* A routing number says "bank" as well as the word: "Chase 322271627 4455667788". */
+const nearBank = (text: string) =>
+  aboutBank(text) ||
+  [...text.matchAll(ROUTING_NUMBER)].some(([digits]) => abaChecksumValid(digits));
 /* "Opened 01152024", "DOB 01151980". */
 const DATED =
   /\b(?:on|opened|closed|since|from|until|dated?|as of|dob|born|birth(?:day)?|started?|moved|effective|debit(?:ed)?)\b[^\d\n]{0,12}$/i;
-/*
- * Whether eight digits that read as a date are one: a word before them says so,
- * or the text has another number that is the account ("Dana 01152015, account
- * 4455667788"). Nine digits are no sign: that is the routing number or an SSN.
- */
-const isDate = ({ src, from, runs }: Reading, start: number, end: number) =>
-  dateLike(src.slice(start, end)) &&
-  (DATED.test(src.slice(Math.max(from, start - 48), start)) ||
-    runs.some((run) => {
-      const length = run.end - run.start;
-      const other = run.start >= from && run.start !== start && length >= 7 && length !== 9;
-      return other && !run.token && !dateLike(src.slice(run.start, run.end));
-    }));
+const dated = ({ src, from }: Reading, start: number) =>
+  DATED.test(src.slice(Math.max(from, start - 48), start));
 /* "Estimated payments 1255 1255 1310": a row of amounts, but "payments to Chase 1234 5678 9012" is no row. */
 const ROW_BEFORE =
   /\b(?:estimate[sd]|payments|premiums|deposits|donations|contributions|installments)\b(?:(?!\bto\b)[^\n]){0,40}$/i;
 
 /*
- * The numbers that are long enough to be sure, with a bank word near. Nine
- * digits are left to the nine-digit rules, which cover them anyway. In groups
- * they could also be a row of amounts, so there the message has to ask for the
- * number, a bank word stands beside it, a routing number is near, or its zero
- * in front says it is no amount.
+ * The numbers that are long enough to be sure, with a bank word or a routing
+ * number near. In groups they could also be a row of amounts, so there the
+ * message has to ask for the number, a bank word stands beside it, the word
+ * "routing" is near, or its zero in front says it is no amount. Of nine digits,
+ * those the nine-digit rules leave are here ("000123456" is no SSN).
  *
  * Eight digits that could be a date are an account number when the message asks
  * for one or a routing number is on the same line ("Chase 10121985, routing …").
  * "Savings at Chase 10121985" could be either: it stays, since a date behind a
  * token is lost to the model.
  */
-export function sureAccounts(reading: Reading, context: string): Value[] {
+export function sureAccounts(reading: Reading, context: string): Account[] {
   const { src, from, runs } = reading;
   /* A field's name is no message: idFields.ts reads the value of an account field. */
   const replied = !fieldLike(context) && (aboutBank(context) || asksAgain(context));
-  if (!replied && !aboutBank(src)) return [];
+  if (!replied && !nearBank(src)) return [];
   const asked = replied && asksForAccount(context);
   const routed = (start: number, end: number) =>
     ROUTING.test(
@@ -300,38 +306,42 @@ export function sureAccounts(reading: Reading, context: string): Value[] {
         .split("\n")
         .at(-1) ?? "",
     ) || ROUTING.test(src.slice(end, end + NEAR).split("\n")[0]);
-  const found: Value[] = [];
-  const add = (value: Value) => {
+  const found: Account[] = [];
+  const add = (value: Account) => {
     const { start, end } = value;
     const before = src.slice(Math.max(from, start - 48), start);
     if (writtenAsAmount(src, start, end) || amountByWords(before)) return;
     if (otherFieldBefore(before) || negativeBefore(src, start)) return;
-    if (!replied && !aboutBank(src.slice(Math.max(from, start - NEAR), end + NEAR))) return;
+    if (!replied && !nearBank(src.slice(Math.max(from, start - NEAR), end + NEAR))) return;
     found.push(value);
   };
   for (const run of runs) {
     const { start, end } = run;
     const length = end - start;
-    if (run.token || start < from || length < SURE_ACCOUNT_DIGITS || length === 9) continue;
+    if (run.token || start < from || length < SURE_ACCOUNT_DIGITS) continue;
+    /* The nine-digit rules leave a part of a code and a ZIP+4 on purpose. */
+    if (length === 9 && (attached(src, start, end) || addressBefore(src, start))) continue;
     const raw = src.slice(start, end);
-    if (length > MAX_LENGTH || isDate(reading, start, end)) continue;
-    if (dateLike(raw) && !asked && !routed(start, end)) continue;
+    const unsure = dateLike(raw);
+    if (length > MAX_LENGTH || (unsure && dated(reading, start))) continue;
+    if (unsure && !asked && !routed(start, end)) continue;
     /* Whole, with the code or the suffix it is written with ("CHK-44556677", "44556677-01"). */
     const value = wordEndingWith(src, from, run);
     const whole = value && value.start <= start && value.end >= end && numberLike(value.raw);
-    add(whole ? value : { start, end, raw });
+    add({ ...(whole ? value : { start, end, raw }), unsure });
   }
   for (const { 0: raw, index: start } of src.matchAll(GROUPED)) {
     const sure = digitCount(raw) >= 10 && numberLike(raw) && oneNumber(raw.replaceAll("-", " "));
-    if (start < from || !sure || (!asked && PAYMENTS.test(raw))) continue;
+    const unsure =
+      PAYMENTS.test(raw) || ROW_BEFORE.test(src.slice(Math.max(from, start - 60), start));
+    if (start < from || !sure || (!asked && unsure)) continue;
     const end = start + raw.length;
-    if (ROW_BEFORE.test(src.slice(Math.max(from, start - 60), start))) continue;
     const beside =
       BANK_LEADS.test(src.slice(Math.max(from, start - 48), start)) ||
       BANK_FOLLOWS.test(src.slice(end, end + 48)) ||
       ROUTING.test(src.slice(Math.max(from, start - NEAR), end + NEAR));
     if (asked || beside || (replied && takesAccount(context)) || raw.startsWith("0"))
-      add({ start, end, raw });
+      add({ start, end, raw, unsure });
   }
   return found;
 }
@@ -339,8 +349,11 @@ export function sureAccounts(reading: Reading, context: string): Value[] {
 /* The whole reply is the number ("87654321", "It's B-0721"): four digits are enough. */
 const BARE_REPLY =
   /^(\s*(?:(?:it['’]?s|ok(?:ay)?|sure|yes|yep|yeah)[,:.]?\s+)?#?)([a-z0-9]+(?:-[a-z0-9]+)*|\d{2,6}(?: \d{2,6}){1,4})[.!]?\s*$/i;
-/* In a longer reply, where the number that answers stands: first on a line, or after "is", "it's" or punctuation. */
-const ANSWERS = /(?:(?<![a-z])(?:is|it['’]?s|says)|[.!?,;:]|^)[^\S\n]*#?/gim;
+/* In a longer reply, where the number that answers stands: first on a line, or after "is", "are", "it's" or punctuation. */
+const ANSWERS = /(?:(?<![a-z])(?:is|are|it['’]?s|says)|[.!?,;:]|^)[^\S\n]*#?/gim;
+
+/* To a question that asks for it, the word alone is label enough: "policy 0012345678 and 0098765432, premium 512". */
+const ID_WORD = new RegExp(`\\b(?:${ID_LABELS.numbered.join("|")}|and)[^\\S\\n]+#?`, "gi");
 
 /*
  * What answers a question for a policy or a control number: not a value that
@@ -363,7 +376,7 @@ function answersIdentifier(raw: string, context: string, alone: boolean): boolea
  * amount, so "1250" stays. A question for a policy or a control number works the
  * same way.
  */
-export function repliedNumbers(reading: Reading, context: string): Labeled[] {
+export function repliedNumbers(reading: Reading, context: string): Array<Labeled & Account> {
   const { src, from } = reading;
   if (fieldLike(context)) return [];
   const reply = src.slice(from);
@@ -374,14 +387,20 @@ export function repliedNumbers(reading: Reading, context: string): Labeled[] {
   if (asksForAccount(context)) {
     return places.flatMap((place) => {
       const value = accountAt(src, from + place);
-      if (!value || !oneNumber(value.raw) || isDate(reading, value.start, value.end)) return [];
-      const { raw } = value;
+      if (!value || !oneNumber(value.raw)) return [];
+      const { raw, start } = value;
+      /* "Also my phone is 7135550123". */
+      if (otherFieldBefore(src.slice(Math.max(from, start - 48), start))) return [];
+      const date = dateLike(raw.replaceAll(" ", ""));
+      if (date && dated(reading, start)) return [];
+      const unsure = date || PAYMENTS.test(raw);
       const fits = bare ? numberLike(raw) && digitCount(raw) >= 4 : accountLike(raw, false);
-      return fits ? [{ ...value, kind: "ACCT" as const }] : [];
+      return fits ? [{ ...value, kind: "ACCT" as const, unsure }] : [];
     });
   }
   if (!asksForIdentifier(context)) return [];
-  return places.flatMap((place) => {
+  const named = [...reply.matchAll(ID_WORD)].map((word) => word.index + word[0].length);
+  return [...places, ...named].flatMap((place) => {
     const value = valueAt(src, from + place);
     const fits = value && answersIdentifier(value.raw, context, !!bare);
     return fits ? [{ ...value, kind: "ID" as const }] : [];

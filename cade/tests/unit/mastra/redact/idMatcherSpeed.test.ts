@@ -10,11 +10,11 @@ import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/idMa
  * 750 KB; this one takes tens of milliseconds.
  */
 
-const lots = (count: number) =>
+const lots = (count: number, acquired = "2023-01-15", sold = "2024-11-05") =>
   Array.from(
     { length: count },
     (_, index) =>
-      `Lot ${index + 1}: 100.${String(index).padStart(4, "0")} sh AAPL acquired 2023-01-15 sold 2024-11-05 ` +
+      `Lot ${index + 1}: 100.${String(index).padStart(4, "0")} sh AAPL acquired ${acquired} sold ${sold} ` +
       `proceeds 1${String((index * 7) % 100000).padStart(5, "0")}.${String(index % 100).padStart(2, "0")} ` +
       `cost 9${String((index * 3) % 10000).padStart(4, "0")}.00`,
   ).join("\n");
@@ -56,6 +56,13 @@ describe("matcher time on a long paste", () => {
     expect(best(() => findIds(text))).toBeLessThan(1000);
     expect(best(() => maskIds([text]))).toBeLessThan(1000);
     expect(best(() => findAllIds(text, vault))).toBeLessThan(1000);
+  });
+
+  /* A broker's export writes 20230115: eight digits, which could be an account number. */
+  it("reads dates without separators as fast, under the word account", () => {
+    const text = `Brokerage account, all trades\n${lots(4000, "20230115", "20241105")}`;
+    expect(best(() => findIds(text))).toBeLessThan(1000);
+    expect(findIds(text)).toEqual([]);
   });
 
   it("does not slow down with the number of IDs on file", () => {

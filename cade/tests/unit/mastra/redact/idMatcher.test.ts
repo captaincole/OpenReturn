@@ -746,6 +746,9 @@ describe("an account number long enough to be sure", () => {
     ["021000021 44556677-checking", "44556677"],
     ["Refund to Chase 10121985, routing 021000021", "10121985"],
     ["send payments to checking 1234 5678 9012", "1234 5678 9012"],
+    /* Nine digits that are no SSN and no routing number. */
+    ["checking at Chase, 000123456", "000123456"],
+    ["Refund to Chase 445006778, routing 021000021", "445006778"],
   ])("%j", (text, number) => expect(kinds(text)).toContain(`ACCT:${number}`));
 
   it.each([

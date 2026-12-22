@@ -380,9 +380,7 @@ Off by default. With `REDACT_IDS=1` a model is shown a token (`[SSN-1]`) in plac
 - **Ask and grounding** send Canon tokens (`workflows/askTurn/index.ts`, `workflows/reviewDecision/steps.ts`). An Ask thread has no filing: its tokens are numbered for one call. Both put the numbers back into Canon's reply before it is stored or shown.
 - **The last check** (`redact/outboundCheck.ts`) reads the finished request of a conversation and shares no code with the matcher. If the request still holds a tax ID or routing number the vault knows, or a known all-digit account number of eight digits or more, nothing is sent: the turn fails with a message that gives a count, and one console line gives the same count. It is there to catch a fault in the matcher.
 - **Logs and traces.** No trace exporter runs (`server/observability.ts`), and `ConsoleLogger` writes "Details withheld (REDACT_IDS)", with the error's class when it is given the error itself. The processor's own spans show in Studio's traces with the flag off too.
-- **Two changes hold with the flag off too.** `record-tax-facts` refuses an SSN given as a number instead of a string. Two engine errors no longer quote a fact's value: a field that will not fill gives the value's length, and a fact of the wrong type gives its type.
-
-`id_vault` gained `said` with no migration. A database that an earlier build of this feature made lacks the column, and the vault's queries fail on it: wipe it as "Data-model iteration" above says.
+- **These hold with the flag off too.** `record-tax-facts` refuses an SSN given as a number instead of a string. A fact, assumption or decision with a literal token in it is refused. Two engine errors no longer quote a fact's value: a field that will not fill gives the value's length, and a fact of the wrong type gives its type. Deleting a filing deletes its threads first. The web chat shows the server's error when a turn fails.
 
 **When you add code:**
 

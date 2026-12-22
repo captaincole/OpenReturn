@@ -119,7 +119,7 @@ export interface Value {
 
 /* A word of letters and digits joined by single dashes, or digit groups joined by single spaces. */
 const WORD = /[a-z0-9]+(?:-[a-z0-9]+)*/iy;
-const GROUPS = /\d{2,6}(?: \d{2,6}){1,4}(?:-\d+)?(?!\w)/y;
+const GROUPS = /\d{2,6}(?: \d{2,6}){1,4}(?:-\d+)?(?!\w|-\d)/y;
 
 /*
  * The word that starts at `at`, whole, as a possible account number or labeled
