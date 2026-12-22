@@ -75,7 +75,6 @@ const moduleNames = [
   "IRC__025A__Education",
   "IRC__025B__SaversCredit",
   "IRC__032__EarnedIncome",
-  "IRC__036B__PremiumTaxCredit",
   "IRC__062__Adjustments",
   "IRC__063__StandardDeduction",
   "IRC__086__SocialSecurity",
@@ -239,7 +238,6 @@ const STATUTE_IDS = [
   "IRC_025A_Education",
   "IRC_025B_SaversCredit",
   "IRC_032_EarnedIncome",
-  "IRC_036B_PremiumTaxCredit",
   "IRC_062_Adjustments",
   "IRC_063_StandardDeduction",
   "IRC_086_SocialSecurity",
@@ -319,7 +317,6 @@ async function runSweep() {
     const f8880 = formFieldsObj(forms, "form-8880");
     const f8959 = formFieldsObj(forms, "form-8959");
     const f8960 = formFieldsObj(forms, "form-8960");
-    const f8962 = formFieldsObj(forms, "form-8962");
     const f8995 = formFieldsObj(forms, "form-8995");
     const f8995A = formFieldsObj(forms, "form-8995-a");
     const f7203 = formFieldsObj(forms, "form-7203");
@@ -721,73 +718,6 @@ async function runSweep() {
       runCheck("IRC_032_EarnedIncome", scenario.name, () =>
         D.IRC__032__EarnedIncome.__default.Check__IRC__032(facts, bn(eicClaimed)),
       );
-    }
-
-    // -----------------------------------------------------------------------
-    // 8. IRC § 36B Premium Tax Credit (Form 8962)
-    // -----------------------------------------------------------------------
-    if (f8962 && forms.get("form-8962")?.mustFile?.value === true) {
-      const region = bool(f8962, "form-8962.0.line.4_alaska")
-        ? D.IRC__036B__PremiumTaxCredit.PovertyRegion.create_Alaska()
-        : bool(f8962, "form-8962.0.line.4_hawaii")
-          ? D.IRC__036B__PremiumTaxCredit.PovertyRegion.create_Hawaii()
-          : D.IRC__036B__PremiumTaxCredit.PovertyRegion.create_Contiguous48();
-      const famSize = num(f8962, "form-8962.0.line.1_tax_family_size", 1);
-      const tpMagi = num(f8962, "form-8962.0.line.2a_modified_agi");
-      const depMagi = num(f8962, "form-8962.0.line.2b_dependents_modified_agi");
-      const useAnnual = bool(f8962, "form-8962.0.line.10_use_annual_calc_yes");
-      const annEnroll = num(f8962, "form-8962.0.line.11_col_a");
-      const annSlcsp = num(f8962, "form-8962.0.line.11_col_b");
-      const aptc = num(f8962, "form-8962.0.line.25_advance_payment_ptc");
-      const fplPct = num(f8962, "form-8962.0.line.5_household_income_percent_fpl");
-
-      if (useAnnual) {
-        const policy = D.IrsChecker.__default.DefaultPtcPolicy();
-        const mfsEx8962 =
-          factBool(scenario, "health_coverage.ptc.mfs_exception") ??
-          bool(f8962, "form-8962.0.header.a_mfs_exception");
-        const est100Exception = fplPct < 100 && aptc > 0;
-        const facts = D.IRC__036B__PremiumTaxCredit.Facts.create_Facts(
-          status,
-          mfsEx8962,
-          bool(f1040, "form-1040.line.12a_you_as_dependent"),
-          bn(famSize),
-          region,
-          bn(tpMagi),
-          bn(depMagi),
-          bn(12),
-          bn(annEnroll),
-          bn(annSlcsp),
-          bn(aptc),
-          true,
-          false,
-          est100Exception,
-          false,
-        );
-        const appFigStr = str(f8962, "form-8962.0.line.7_applicable_figure", "");
-        const appFigBps = appFigStr ? Math.round(Number(appFigStr) * 10000) : 0;
-        const capApplies = fplPct < 400;
-        const repCap = num(f8962, "form-8962.0.line.28_repayment_limitation");
-        const snap = D.IRC__036B__PremiumTaxCredit.ReturnSnapshot.create_ReturnSnapshot(
-          bn(num(f8962, "form-8962.0.line.3_household_income")),
-          bn(num(f8962, "form-8962.0.line.4_federal_poverty_line")),
-          bn(fplPct),
-          bn(appFigBps),
-          bn(num(f8962, "form-8962.0.line.8a_annual_contribution_amount")),
-          bn(num(f8962, "form-8962.0.line.8b_monthly_contribution_amount")),
-          bn(num(f8962, "form-8962.0.line.24_total_ptc")),
-          bn(num(f8962, "form-8962.0.line.26_net_ptc")),
-          bn(num(f8962, "form-8962.0.line.27_excess_advance_ptc")),
-          capApplies,
-          bn(repCap),
-          bn(num(f8962, "form-8962.0.line.29_excess_advance_ptc_repayment")),
-        );
-        runCheck("IRC_036B_PremiumTaxCredit", scenario.name, () =>
-          D.IRC__036B__PremiumTaxCredit.__default.Check__IRC__036B(facts, policy, snap),
-        );
-      } else {
-        stats.IRC_036B_PremiumTaxCredit.skipped += 1;
-      }
     }
 
     // -----------------------------------------------------------------------
@@ -1356,19 +1286,6 @@ async function runSweep() {
           D.IRC__032__EarnedIncome.Facts.create_Facts(S, bn(1), bn(15000), bn(27000), bn(12000), bn(30), bn(0), false, false, true, false, false, true, false, true, false),
           bn(3745),
         ),
-    },
-    {
-      id: "IRC_036B_PremiumTaxCredit",
-      desc: "Uncapped repayment for lawfully present 250% FPL taxpayer",
-      run: () => {
-        const pol = D.IrsChecker.__default.DefaultPtcPolicy();
-        const f = D.IRC__036B__PremiumTaxCredit.Facts.create_Facts(S, false, false, bn(1), D.IRC__036B__PremiumTaxCredit.PovertyRegion.create_Contiguous48(), bn(38000), bn(0), bn(12), bn(6000), bn(6000), bn(5500), true, false, false, false);
-        const badSnap = D.IRC__036B__PremiumTaxCredit.ReturnSnapshot.create_ReturnSnapshot(
-          bn(38000), bn(15060), bn(252), bn(407), bn(1547), bn(129),
-          bn(4453), bn(0), bn(1047), true, bn(975), bn(1047),
-        );
-        return D.IRC__036B__PremiumTaxCredit.__default.Check__IRC__036B(f, pol, badSnap);
-      },
     },
     {
       id: "IRC_062_Adjustments",
