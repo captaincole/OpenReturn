@@ -27,9 +27,12 @@
  *     8e, 8f   medical and health savings accounts                            §§ 17215.1, 17215.4
  *     8n, 8o   income of a controlled foreign corporation               out   § 17024.5(b)(8)
  *     8p       excess business loss                                           § 17560.5
+ *     8z       section 529 accounts: school before college, a Roth IRA  in    § 17140.3(d) and (f)
+ *     8z       federal relief payments for a wildfire or East Palestine in    §§ 17158.5, 17131.11
  *     11       educator expenses                                        out   § 17072(b)
  *     13       health savings account deduction                         out   § 17215.4
  *     14       moving expenses                                          in    § 17201.1(b)
+ *     21       student loan interest, with military pay                 in    § 17140.5(d)(2)
  *     24i      attorney fees of a whistleblower                         out   § 17072(c)
  *   Part II
  *     4        expenses that a health savings account paid              in    § 17215.4
@@ -55,6 +58,8 @@
  * 3803, a trust distribution on form FTB 5870A and an exemption by treaty (line 8z), the zone losses of
  * forms FTB 3805Z, 3807 and 3809 (line 9b3), the lump sum of Schedule G-1 (line 5b), dependent care
  * benefits (line 1e), and a K-1's California amounts (line 5). `fromOtherForms` holds these amounts.
+ * Not covered, and the engine has no fact for them: the expenses of a professional gambler above the
+ * winnings (line 3, § 17204.2) and the other items that the sections on line 8z leave out of income.
  * A gift carried over from an earlier year (line 13) is a stated amount, and no limit tests it here. The
  * net operating loss of a nonresident follows California income (§ 17041(i)), so lines 9b1 and 9b2 are
  * right for Schedule CA (540) only. The income for these losses leaves out line 5 of form FTB 3805V,
@@ -94,6 +99,13 @@ module CA_RTC_17072_ScheduleCA_Conformity {
   // IRC § 217, without the suspension: the tests and the mileage rate of form FTB 3913.
   const MOVE_DISTANCE := StatuteNumber(50, "must be at least 50 miles farther from your old home", CaSourceIds.CORPUS_ca_3913_inst_2025__distance_test__b01)
   const MOVE_CENTS_A_MILE := StatuteNumber(21, "Mileage at the rate of 21 cents a mile", CaSourceIds.CORPUS_ca_3913_inst_2025__line_2__b01)
+
+  // IRC § 221(b), student loan interest, with the 2025 amounts.
+  const STUDENT_LOAN_MAXIMUM := StatuteNumber(2500, "on qualified student loans but not more than $2,500", CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05)
+  const STUDENT_LOAN_START := StatuteNumber(85000, "or qualifying surviving spouse/RDP – $85,000", CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05)
+  const STUDENT_LOAN_START_JOINT := StatuteNumber(170000, "Married/RDP filing jointly – $170,000", CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05)
+  const STUDENT_LOAN_RANGE := StatuteNumber(15000, "by $15,000 ($30,000 if married/RDP filing jointly)", CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05)
+  const STUDENT_LOAN_RANGE_JOINT := StatuteNumber(30000, "by $15,000 ($30,000 if married/RDP filing jointly)", CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05)
 
   // § 17276.24: no net operating loss deduction for 2024 to 2026.
   const SUSPENSION_FIRST_YEAR_a := StatuteNumber(2024, "beginning on or after January 1, 2024, and before January 1, 2027", CaSourceIds.CA_RTC_s17276_24__a)
@@ -262,7 +274,29 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     rejected       := WholeDischarge,
     chosenSource   := CaSourceIds.CA_RTC_s17144_5__a + "; IRC § 108(a)(1)(B) and (a)(2)(C)",
     rejectedSource := CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b01,
-    reason         := "California ended only the exclusion for home loans, § 108(a)(1)(E), for discharges after 2014. § 108(a)(2)(C) turns off the insolvency exclusion only for \"a discharge to which paragraph (1)(E) applies\", and for California (1)(E) applies to none. The instructions add \"the amount of discharge\" and do not mention insolvency."
+    reason         := "California ended only the exclusion for home loans, § 108(a)(1)(E), for discharges after 2014. § 108(a)(2)(C) turns off the insolvency exclusion only for \"a discharge to which paragraph (1)(E) applies\", and for California (1)(E) applies to none. The instructions add \"the amount of discharge\" and do not mention insolvency. The Franchise Tax Board's page on mortgage relief does: \"The taxpayer was insolvent when the discharge occurred.\""
+  )
+
+  // Money from a section 529 account for a purpose that only federal law accepts.
+  datatype EducationAccountIncome = EarningsPart | WholeAmount
+  const ACTIVE_529_RULE: RuleChoice<EducationAccountIncome> := RuleChoice(
+    id             := "CA17140_3-529-EARNINGS",
+    chosen         := EarningsPart,
+    rejected       := WholeAmount,
+    chosenSource   := CaSourceIds.CA_RTC_s17140_3__d_2_C + "; " + CaSourceIds.CA_RTC_s17140_3__f + "; " + CaSourceIds.CORPUS_ftb_pub_1005_2025__qualified_higher_education_expenses_of_irc_section__b01,
+    rejectedSource := CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b06 + "; " + CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b08,
+    reason         := "The distribution is income \"in the manner as provided under Section 72\", so what the owner paid in comes back free. Pub. 1005: \"the earnings portion of a non-qualified distribution ... is includable in California taxable income\". The instructions for line 8z add \"the amount distributed\"."
+  )
+
+  // Student loan interest of a servicemember not domiciled in California, when the federal deduction is 0.
+  datatype FederalDeductionOfZero = FigureItAgain | NoDeduction
+  const ACTIVE_STUDENT_LOAN_RULE: RuleChoice<FederalDeductionOfZero> := RuleChoice(
+    id             := "CA17140_5-STUDENT-LOAN-ZERO",
+    chosen         := FigureItAgain,
+    rejected       := NoDeduction,
+    chosenSource   := CaSourceIds.CA_RTC_s17140_5__d + "; IRC § 221(b)(2)",
+    rejectedSource := CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05,
+    reason         := "§ 17140.5(d)(2) takes military pay off adjusted gross income for each limit based on it, and the limit of § 221(b)(2) is one. The worksheet says of a federal amount of zero: \"STOP. You are not allowed a deduction for California\". That is right for a person who cannot have the deduction, and wrong when only the military pay brought it to zero."
   )
 
   function ConflictRecords(): seq<RuleConflictRecord> {
@@ -339,6 +373,18 @@ module CA_RTC_17072_ScheduleCA_Conformity {
         ACTIVE_HOME_DEBT_RULE.chosenSource, ACTIVE_HOME_DEBT_RULE.rejectedSource,
         "A home loan canceled while the person was insolvent",
         ACTIVE_HOME_DEBT_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_529_RULE.id, name, "partial_conflict", "EarningsPart", "WholeAmount",
+        ACTIVE_529_RULE.chosenSource, ACTIVE_529_RULE.rejectedSource,
+        "A section 529 distribution for school before college, a credential, or a Roth IRA",
+        ACTIVE_529_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_STUDENT_LOAN_RULE.id, name, "partial_conflict", "FigureItAgain", "NoDeduction",
+        ACTIVE_STUDENT_LOAN_RULE.chosenSource, ACTIVE_STUDENT_LOAN_RULE.rejectedSource,
+        "A servicemember not domiciled in California whose federal student loan deduction is phased out to 0",
+        ACTIVE_STUDENT_LOAN_RULE.reason
       )
     ]
   }
@@ -393,6 +439,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     hsaDeduction: Dollars,               // Schedule 1 line 13
     whistleblowerFees: Dollars,          // Schedule 1 line 24i
     foreignHousing: Dollars,             // Schedule 1 line 24j
+    studentLoanInterest: Dollars,        // Schedule 1 line 21
     businessIncome: Dollars              // Schedule 1 lines 3, 4 and 6, and Schedule E lines 26, 32 and 40
   )
 
@@ -446,6 +493,13 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     otherForms: Columns                  // FTB 3885A, FTB 3801 and Schedule D-1, Part IV
   )
 
+  // Form 4797 in California amounts (Schedule D-1): line 7, and line 8.
+  datatype Section1231 = Section1231(gain: Dollars, lossesOfEarlierYears: Dollars)
+
+  // Money from a section 529 account that federal law leaves out of income and California does not: for
+  // school before college, for a credential (IRC § 529(f)), or moved to a Roth IRA.
+  datatype EducationAccount = EducationAccount(distributed: Cents, earnings: Cents)
+
   datatype CanceledHomeLoan = CanceledHomeLoan(
     excludedByFederalLaw: Dollars,       // Form 982, the part of line 2 from line 1e
     insolvency: Dollars                  // Debts above assets just before, less what other debts used
@@ -487,7 +541,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     tribalMilitaryPay: Dollars,          // Exempt under § 17140.5(c)(4)
     tribalEarnings: Dollars,             // Exempt wages under § 17131.7
     contractor: Contractor,
-    employerHsaPayments: Cents,          // Form W-2, box 12, code W, less what is federal income already
+    employerHsaPayments: Cents,          // Form W-2, box 12, code W, less an excess that is federal income already
     hsaInterest: Cents,
     hsaDividends: Cents,
     moves: seq<Move>,
@@ -501,6 +555,10 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     canceledHomeLoan: CanceledHomeLoan,
     employerStudentLoanPayments: Cents,
     msaRolledIntoHsa: Cents,
+    federalReliefPayments: Cents,        // For a wildfire or East Palestine, with no California exclusion
+    educationAccount: EducationAccount,
+    studentLoanInterestPaid: Cents,      // 0 for a person who is someone's dependent (IRC § 221(c))
+    section1231: Section1231,
     business: BusinessDifferences,       // Line 3
     rentalsAndEntities: BusinessDifferences, // Line 5
     farm: BusinessDifferences,           // Line 6
@@ -509,6 +567,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     partnerAmounts: map<Line, Columns>,  // The other registered domestic partner's part of a Part I line, as stated
     lossCarryovers: seq<LossCarryover>,  // Form FTB 3805V, Part III, earliest year first
     hsaPaidMedicalExpenses: Dollars,     // Form 8889 line 15
+    hsaPaidButNotDeductible: Dollars,    // The part of it for medicine without a prescription, or bills of an earlier year
     homeLoans: HomeLoans,
     investmentInterest: Dollars,         // Form FTB 3526 line 8 (CA_RTC_17201_InvestmentInterest)
     gifts: Gifts,
@@ -816,6 +875,19 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     if line == B8n then f.federal.subpartFIncome else f.federal.globalIntangibleIncome
   }
 
+  // §§ 17158.5 and 17131.11: sections 3 and 4 of the Federal Disaster Tax Relief Act of 2023, "relating to
+  // exclusion from gross income", "shall not apply".
+  function Clause_17158_5_ReliefPayments(f: Facts): Dollars {
+    WholeDollars(f.federalReliefPayments)
+  }
+
+  // § 17140.3(d)(2)(C) and (f)(2): the distribution is income "in the manner as provided under Section 72".
+  function Clause_17140_3_EducationAccount(f: Facts): Dollars {
+    match ACTIVE_529_RULE.chosen
+    case EarningsPart => WholeDollars(f.educationAccount.earnings)
+    case WholeAmount => WholeDollars(f.educationAccount.distributed)
+  }
+
   // Line 8p: the federal adjustment is out. Form FTB 3461 figures California's (§ 17560.5).
   function Clause_SchCA_L8p_FederalExcessLoss(f: Facts): Dollars {
     f.federal.excessBusinessLoss
@@ -851,6 +923,25 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     AlimonyAddition(f.alimonyPaid, LAST_YEAR_OF_ALIMONY_17201_3b.value)
   }
 
+  // IRC § 221(b): at most $2,500, less the part that income above $85,000 ($170,000 on a joint return)
+  // bears to $15,000 ($30,000). § 17140.5(d)(2) takes the military pay off that income. § 221(e)(2): a
+  // married person has the deduction on a joint return only.
+  function Clause_17140_5_d_2_StudentLoanDeduction(f: Facts): Dollars {
+    var joint := f.filingStatus == MFJ;
+    var range := if joint then STUDENT_LOAN_RANGE_JOINT.value else STUDENT_LOAN_RANGE.value;
+    var income := Clause_17024_5_h_2_LimitationAgi(f) + f.federal.studentLoanInterest;
+    var above := Pos(income - (if joint then STUDENT_LOAN_START_JOINT.value else STUDENT_LOAN_START.value));
+    var interest := Min(f.studentLoanInterestPaid, STUDENT_LOAN_MAXIMUM.value * PERCENT);
+    if f.filingStatus == MFS then 0 else RoundRatio(interest * Pos(range - above), range * PERCENT)
+  }
+
+  // Line 21, column C: only a servicemember's return differs from the federal one.
+  function Clause_17140_5_d_2_StudentLoanAddition(f: Facts): Dollars {
+    var stops := f.federal.studentLoanInterest == 0 && ACTIVE_STUDENT_LOAN_RULE.chosen == NoDeduction;
+    if f.militaryPayOutsideCalifornia == 0 || stops then 0
+    else Pos(Clause_17140_5_d_2_StudentLoanDeduction(f) - f.federal.studentLoanInterest)
+  }
+
   // ---------------------------------------------------------------------------
   // Part II: itemized deductions
   // ---------------------------------------------------------------------------
@@ -862,14 +953,20 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     Pos(RoundRatio(Clause_17024_5_h_2_LimitationAgi(f) * twiceTheRate, PERCENT + PERCENT))
   }
 
+  // IRC § 213(a): expenses "paid during the taxable year"; (b): medicine "only if such medicine or drug
+  // is a prescribed drug or is insulin". A health savings account can pay for more (§ 223(d)(2)).
+  function Clause_17215_4_HsaBills(f: Facts): Dollars {
+    Pos(f.hsaPaidMedicalExpenses - f.hsaPaidButNotDeductible)
+  }
+
   // Line 4. The federal deduction leaves out what a health savings account paid, and the health
   // insurance of a contractor.
   function Clause_17215_4_MedicalDeduction(f: Facts, a: ScheduleA): Dollars {
     var expenses := a.medicalExpenses + Clause_SchCA_ContractorDeductions(f, C17);
     var floor := Clause_17241_MedicalFloor(f);
     match ACTIVE_HSA_MEDICAL_RULE.chosen
-    case OneFloorForAllExpenses => Pos(expenses + f.hsaPaidMedicalExpenses - floor)
-    case FloorOnTheAccountsPayments => Pos(expenses - floor) + Pos(f.hsaPaidMedicalExpenses - floor)
+    case OneFloorForAllExpenses => Pos(expenses + Clause_17215_4_HsaBills(f) - floor)
+    case FloorOnTheAccountsPayments => Pos(expenses - floor) + Pos(Clause_17215_4_HsaBills(f) - floor)
   }
 
   // Column A of line 5e.
@@ -1146,12 +1243,14 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     case B8n => Out(Clause_17024_5_b_8_ForeignCorporation(f, B8n))
     case B8o => Out(Clause_17024_5_b_8_ForeignCorporation(f, B8o))
     case B8p => Out(Clause_SchCA_L8p_FederalExcessLoss(f))
+    case B8z => In(Clause_17158_5_ReliefPayments(f) + Clause_17140_3_EducationAccount(f))
     case C11 => Out(Clause_17072_b_Educators(f))
     case C13 => Out(Clause_17215_4_HsaDeduction(f))
     case C14 => In(Clause_17201_1_b_Moves(f.moves).addition)
     case C15 => Out(Clause_SchCA_ContractorDeductions(f, C15))
     case C17 => Out(Clause_SchCA_ContractorDeductions(f, C17))
     case C19a => In(Clause_17201_3_AlimonyPaid(f))
+    case C21 => In(Clause_17140_5_d_2_StudentLoanAddition(f))
     case C24i => Out(Clause_17072_c_Whistleblowers(f))
     case C24j => Out(Clause_17024_5_b_7_ForeignHousing(f))
     case _ => NONE
@@ -1180,10 +1279,12 @@ module CA_RTC_17072_ScheduleCA_Conformity {
   // ---------------------------------------------------------------------------
 
   // § 17276.24(d)(1): "Income from a trade or business", "from rental activity" and "attributable to a
-  // farming business", in California amounts.
+  // farming business", in California amounts. FTB 3805V adds "the federal Form 4797 ..., line 9, using
+  // California amounts": the gain on business property held for more than a year. A loss is in line 4.
   function Clause_17276_24_d_1_BusinessIncome(f: Facts): Dollars {
     var adjustments := Plus(Plus(PartIColumns(f, B3), PartIColumns(f, B4)), Plus(PartIColumns(f, B5), PartIColumns(f, B6)));
     f.federal.businessIncome - adjustments.subtraction + adjustments.addition
+    + Pos(f.section1231.gain - f.section1231.lossesOfEarlierYears)
   }
 
   // § 17276.24(d)(2): the federal amount of § 17024.5(h)(2), "determined without regard to the deduction
@@ -1284,7 +1385,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     case B3 => "17270(b)/B-L3" case B5 => "17270(b)/B-L5" case B6 => "17270(b)/B-L6" case B7 => "17083/B-L7"
     case B8a => "17276/B-L8a" case B8c => "17144.5(a)/B-L8c" case B8d => "17024.5(b)(7)/B-L8d"
     case B8e => "17215.1/B-L8e" case B8f => "17215.4/B-L8f" case B8n => "17024.5(b)(8)/B-L8n"
-    case B8o => "17024.5(b)(8)/B-L8o" case B8p => "SchCA/B-L8p"
+    case B8o => "17024.5(b)(8)/B-L8o" case B8p => "SchCA/B-L8p" case B8z => "17158.5, 17140.3/B-L8z"
     case B9b1 => "17207.14(c)/B-L9b1" case B9b2 => "17276.24/B-L9b2"
     case C11 => "17072(b)/C-L11" case C13 => "17215.4/C-L13" case C14 => "17201.1(b)/C-L14"
     case C19a => "17201.3/C-L19a" case C24i => "17072(c)/C-L24i" case C24j => "17024.5(b)(7)/C-L24j"
@@ -1296,7 +1397,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
     case C26 => "SchCA/C-L26" case P7 => "SchCA/II-L7" case P8e => "SchCA/II-L8e" case P10 => "SchCA/II-L10"
     case P14 => "SchCA/II-L14" case P17 => "SchCA/II-L17"
     case C15 | C17 => "SchCA/C-L15 or L17"
-    case A7a | B4 | B8z | B9b3 | C12 | P9 => "SchCA/from another form"
+    case C21 => "17140.5(d)(2)/C-L21"
+    case A7a | B4 | B9b3 | C12 | P9 => "SchCA/from another form"
     case _ => "SchCA/stated line"
   }
 
@@ -1411,6 +1513,18 @@ module CA_RTC_17072_ScheduleCA_Conformity {
         CaSourceIds.CA_RTC_s17215_4__text, CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b03,
         CaSourceIds.CORPUS_ftb_pub_1001_2025__health_savings_account_hsa__b03]),
       ClauseCitation("Clause_17024_5_b_8_ForeignCorporation", [CaSourceIds.CA_RTC_s17024_5__b_8]),
+      ClauseCitation("Clause_17158_5_ReliefPayments", [
+        CaSourceIds.CA_RTC_s17158_5__text, CaSourceIds.CA_RTC_s17131_11__text,
+        CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b07]),
+      ClauseCitation("Clause_17140_3_EducationAccount", [
+        CaSourceIds.CA_RTC_s17140_3__d_2_A, CaSourceIds.CA_RTC_s17140_3__d_2_B, CaSourceIds.CA_RTC_s17140_3__d_2_C,
+        CaSourceIds.CA_RTC_s17140_3__f]),
+      ClauseCitation("Clause_17140_5_d_2_StudentLoanDeduction", [
+        CaSourceIds.CA_RTC_s17140_5__d, CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b05]),
+      ClauseCitation("Clause_17140_5_d_2_StudentLoanAddition", [
+        CaSourceIds.CORPUS_ca_540nr_sched_ca_inst_2025__line_11_through_line_25__b06]),
+      ClauseCitation("Clause_17215_4_HsaBills", [
+        CaSourceIds.CA_RTC_s17215_4__text, CaSourceIds.CORPUS_irs_8889_inst_2025__line_15__b01]),
       ClauseCitation("Clause_SchCA_L8p_FederalExcessLoss", [
         CaSourceIds.CORPUS_ca_540_sched_ca_inst_2025__line_8_other_income__b04]),
       ClauseCitation("Clause_17072_b_Educators", [
@@ -1506,6 +1620,8 @@ module CA_RTC_17072_ScheduleCA_Conformity {
         CaSourceIds.SEC_CA_RTC_s17132_10, CaSourceIds.SEC_CA_RTC_s17133, CaSourceIds.SEC_CA_RTC_s17140_5,
         CaSourceIds.SEC_CA_RTC_s17142, CaSourceIds.SEC_CA_RTC_s17143, CaSourceIds.SEC_CA_RTC_s17144_5,
         CaSourceIds.SEC_CA_RTC_s17201_1, CaSourceIds.SEC_CA_RTC_s17201_3, CaSourceIds.SEC_CA_RTC_s17204,
+        CaSourceIds.SEC_CA_RTC_s17131_11, CaSourceIds.SEC_CA_RTC_s17140_3, CaSourceIds.SEC_CA_RTC_s17158_5,
+        CaSourceIds.SEC_CA_RTC_s17204_2,
         CaSourceIds.SEC_CA_RTC_s17207_14, CaSourceIds.SEC_CA_RTC_s17209, CaSourceIds.SEC_CA_RTC_s17215,
         CaSourceIds.SEC_CA_RTC_s17215_1, CaSourceIds.SEC_CA_RTC_s17215_4, CaSourceIds.SEC_CA_RTC_s17220,
         CaSourceIds.SEC_CA_RTC_s17225, CaSourceIds.SEC_CA_RTC_s17241, CaSourceIds.SEC_CA_RTC_s17250_1,
@@ -1515,7 +1631,7 @@ module CA_RTC_17072_ScheduleCA_Conformity {
       outOfScope      := [
         // § 17024.5
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17024_5__a_1_cont, "The Code dates for the years before 1996. The next block has the date for 2025."),
-        OutOfScopeBlock(CaSourceIds.CA_RTC_s17024_5__a_2, "Provisions of federal acts that are not in the Code apply to the same years. No line here comes from one."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17024_5__a_2, "Provisions of federal acts that are not in the Code apply to the same years. California rejects two of them that change line 8z, in sections 17131.11 and 17158.5."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17024_5__a_3, "Technical corrections of a federal act of 1990."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17024_5__b, "The sentence that opens the list of references. The entries that change a line are cited one by one."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17024_5__b_1, otherReferences),
@@ -1565,6 +1681,14 @@ module CA_RTC_17072_ScheduleCA_Conformity {
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17207_14__e, "The section is repealed on December 1, 2029."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17215__b, "The additional tax of 12.5 percent on an Archer MSA, on form FTB 3805P (CA_RTC_17085_EarlyDistPenalty)."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17215__c, "The years to which that rate applies."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17140_3__text, "Section 529 accounts follow federal law except as the subdivisions say."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17140_3__a, "Changes of words in § 529(a). It sets no amount."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17140_3__b, "A report that the program files."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17140_3__c, "Federal changes of 2015 that California follows, so there is no difference."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17140_3__d_1, "A federal change on ABLE accounts that California follows, so there is no difference."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17140_3__d_2_D, "The status of the program. It sets no amount of an individual."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17140_3__e, "Apprenticeships and student loans paid from the account. California follows them, so there is no difference."),
+        OutOfScopeBlock(CaSourceIds.CA_RTC_s17204_2__text, "Expenses of a professional gambler above the winnings (line 3, column B). Neither the module nor the engine has a fact for them."),
         // §§ 17225 to 17276.24
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17225__a, "Mortgage insurance premiums. The federal deduction ended after 2021 and starts again in 2026, so neither return has one."),
         OutOfScopeBlock(CaSourceIds.CA_RTC_s17225__c, "The federal limit on business interest (line 3, 5 or 6). Neither the module nor the engine figures the difference."),

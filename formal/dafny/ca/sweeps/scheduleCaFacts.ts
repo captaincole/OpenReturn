@@ -291,6 +291,7 @@ export interface FederalReturn {
   hsaDeduction: number;
   whistleblowerFees: number;
   foreignHousing: number;
+  studentLoanInterest: number;
   businessIncome: number;
 }
 
@@ -319,6 +320,10 @@ export interface ScheduleFacts {
   canceledHomeLoan: { excludedByFederalLaw: number; insolvency: number };
   employerStudentLoanPayments: number;
   msaRolledIntoHsa: number;
+  federalReliefPayments: number;
+  educationAccount: { distributed: number; earnings: number };
+  studentLoanInterestPaid: number;
+  section1231: { gain: number; lossesOfEarlierYears: number };
   business: BusinessParts;
   rentalsAndEntities: BusinessParts;
   farm: BusinessParts;
@@ -327,6 +332,7 @@ export interface ScheduleFacts {
   partnerAmounts: ColumnsByLine;
   lossCarryovers: LossCarryover[];
   hsaPaidMedicalExpenses: number;
+  hsaPaidButNotDeductible: number;
   homeLoans: { interest: number; toBuyOrImprove: number; otherDebt: number; valueOfHome: number };
   investmentInterest: number;
   gifts: Gifts;
@@ -371,14 +377,40 @@ const overCopies = (result: Evaluated, formId: string, suffix: string): number =
 
 const isPartnersReturn = (result: Evaluated): boolean => files(result, "schedule-rdp");
 
+/* Reads a federal line, by its form and its place in column A of Schedule CA. */
+export type ReadLine = (formId: string, suffix: string, columnA?: string) => number;
+
+/* The federal lines that form FTB 3805V, Part III, adds: Schedule 1 lines 3, 4 and 6, and Schedule E. */
+export const federalBusinessIncome = (read: ReadLine): number =>
+  total([
+    read("schedule-1", "0.line.3", "0.line.b3_federal"),
+    read("schedule-1", "0.line.4", "0.line.b4_federal"),
+    read("schedule-1", "0.line.6", "0.line.b6_federal"),
+    read("schedule-e", "0.line.26_total_income_or_loss"),
+    read("schedule-e", "1.line.32_total_partnership_s_corp_income"),
+    read("schedule-e", "1.line.40_net_farm_rental_income"),
+  ]);
+
+/* Form 4797 lines 7 and 8 in California amounts: Schedule D-1 when it files. */
+function section1231Of(result: Evaluated) {
+  const formId = files(result, "schedule-d-1") ? "schedule-d-1" : "form-4797";
+  return {
+    gain: line(result, formId, "0.line.7_net_section_1231_gain_loss"),
+    lossesOfEarlierYears: Math.abs(
+      line(result, formId, "0.line.8_nonrecaptured_section_1231_losses"),
+    ),
+  };
+}
+
 function federalOf(result: Evaluated): FederalReturn {
   const schedule = scheduleFields(result);
   const partners = isPartnersReturn(result);
   /* Of two partners, column A is Schedule RDP's column D: both returns, combined. */
-  const read = (formId: string, suffix: string, columnA: string) =>
-    partners ? num(schedule, `schedule-ca.${columnA}`) : line(result, formId, suffix);
+  const read: ReadLine = (formId, suffix, columnA) =>
+    partners && columnA !== undefined
+      ? num(schedule, `schedule-ca.${columnA}`)
+      : line(result, formId, suffix);
   const schedule1 = (suffix: string, columnA: string) => read("schedule-1", suffix, columnA);
-  const entities = ["0.line.26_total_income_or_loss", "1.line.32_total_partnership_s_corp_income"];
   return {
     agi: federalAgi(result),
     adjustments: schedule1("1.line.26", "3.line.c26_federal"),
@@ -397,15 +429,8 @@ function federalOf(result: Evaluated): FederalReturn {
     hsaDeduction: schedule1("1.line.13", "2.line.c13_federal"),
     whistleblowerFees: schedule1("1.line.24i", "3.line.c24i_federal"),
     foreignHousing: schedule1("1.line.24j", "3.line.c24j_federal"),
-    businessIncome:
-      schedule1("0.line.3", "0.line.b3_federal") +
-      schedule1("0.line.4", "0.line.b4_federal") +
-      schedule1("0.line.6", "0.line.b6_federal") +
-      total(
-        [...entities, "1.line.40_net_farm_rental_income"].map((suffix) =>
-          line(result, "schedule-e", suffix),
-        ),
-      ),
+    studentLoanInterest: schedule1("1.line.21", "2.line.c21_federal"),
+    businessIncome: federalBusinessIncome(read),
   };
 }
 
@@ -444,13 +469,25 @@ interface WageStatement {
   box12?: Array<{ code: string; amount: number }>;
 }
 
-const employerHsaPayments = (scenario: Scenario): number =>
-  total(
+/*
+ * Employer payments, less an excess that federal income holds already: Form 8889 line 9 above line 8 less
+ * line 10 (irs-8889-inst-2025, Excess Employer Contributions).
+ */
+function employerHsaPayments(scenario: Scenario, result: Evaluated): number {
+  const paid = total(
     valuesOf<WageStatement>(scenario, "employer.")
       .flatMap(({ box12 }) => box12 ?? [])
       .filter(({ code }) => code === "W")
       .map(({ amount }) => amount),
   );
+  const form8889 = linesOf(result, "form-8889");
+  const excess = [0, 1].map((copy) => {
+    const read = (suffix: string) => Number(form8889[`form-8889.${copy}.line.${suffix}`] ?? 0);
+    const limit = read("8_add_lines_6_and_7") - read("10_qualified_hsa_funding_distributions");
+    return Math.max(0, read("9_employer_contributions") - Math.max(0, limit));
+  });
+  return paid - total(excess);
+}
 
 interface WorkMove {
   milesOldHomeToNewWorkplace: number;
@@ -890,9 +927,10 @@ function hsaFacts(scenario: Scenario, result: Evaluated) {
     valuesOf<{ interest: number; dividends: number }>(scenario, `ca_540.schedule_ca.${name}`),
   );
   return {
-    employerHsaPayments: employerHsaPayments(scenario),
+    employerHsaPayments: employerHsaPayments(scenario, result),
     hsaInterest: total(earnings.map(({ interest }) => interest)),
     hsaDividends: total(earnings.map(({ dividends }) => dividends)),
+    hsaPaidButNotDeductible: 0,
     hsaPaidMedicalExpenses: overCopies(result, "form-8889", "line.15_qualified_medical_expenses"),
   };
 }
@@ -907,6 +945,16 @@ function contractorOf(scenario: Scenario): ScheduleFacts["contractor"] {
       }
     : undefined;
 }
+
+/* Form 1098-E box 1. A person who is someone's dependent has no deduction (IRC § 221(c)). */
+const studentLoanInterestPaid = (scenario: Scenario): number =>
+  factValue(scenario, "student_loan.claimed_as_dependent") === true
+    ? 0
+    : total(
+        scenario.facts
+          .filter(({ key }) => /^lender\..*\.student_loan_interest$/.test(key))
+          .map(({ value }) => (value as { box1?: number }).box1 ?? 0),
+      );
 
 /* Two partners' federal returns, added; else the federal amount. */
 const sumOfPartnersAgi = (scenario: Scenario, result: Evaluated): number =>
@@ -959,6 +1007,10 @@ export function factsOf(scenario: Scenario, result: Evaluated): ScheduleFacts {
     canceledHomeLoan: canceledHomeLoanOf(scenario),
     employerStudentLoanPayments: 0,
     msaRolledIntoHsa: amountOf(scenario, "hsa.archer_msa.ca_rollover_part"),
+    federalReliefPayments: 0,
+    educationAccount: { distributed: 0, earnings: 0 },
+    studentLoanInterestPaid: studentLoanInterestPaid(scenario),
+    section1231: section1231Of(result),
     ...businessParts(scenario, result),
     stated: statedLines(scenario),
     fromOtherForms: linesOfOtherForms(scenario, result),

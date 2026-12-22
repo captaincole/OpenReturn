@@ -19,21 +19,24 @@
  *   - Schedule CA's own line, so the check of that line says nothing: line 8z less a tribal member's
  *     payments and an earlier excess business loss (a child's income, a trust distribution, a treaty), and
  *     line 12.
- *   - Constants, because no fact of the engine has them: military retirement pay, survivor annuities,
- *     Tier 2 railroad benefits and an employer's student loan payments are 0, and each home is worth its
- *     loans.
+ *   - Constants, because no fact of the engine has them. These are 0: military retirement pay, survivor
+ *     annuities, Tier 2 railroad benefits, an employer's student loan payments, federal relief payments,
+ *     section 529 money that California taxes, and medical bills that a health savings account can pay
+ *     and that are not deductible. Each home is worth its loans.
  *
  * Two checks do not need a scenario: the limits on gifts against the engine's California worksheet, and
- * the suspension test against the engine's. The run prints, for each limit, how many returns it binds on,
- * and the known differences between the engine and the law.
+ * the suspension test against the engine's, built from its 13 lines. The run prints, for each limit, how
+ * many returns it binds on, the columns that no return reaches, the lines where the engine is compared
+ * with itself, and the known differences between the engine and the law.
  */
 
-import nolMod from "../../../../engine/src/state/ca/3805v/lines.js";
+import nolMod from "../../../../engine/src/state/ca/3805v/figures.js";
 import giftLimitsMod from "../../../../engine/src/state/ca/schedule-ca/californiaGiftLimits.js";
 import { hasField, SweepTracker } from "../../scripts/sweepHelpers.js";
 import {
   dafnyStatus,
   describeViolation,
+  filingInfoOf,
   forEachReturn,
   loadModules,
   scenarioNamed,
@@ -49,6 +52,7 @@ import {
   AMOUNT_FIELDS,
   columnField,
   factsOf,
+  federalBusinessIncome,
   fieldOnSchedule,
   LINE_NAMES,
   linesOnSchedule,
@@ -63,13 +67,14 @@ import {
   type ColumnsByLine,
   type Gifts,
   type LineName,
+  type ReadLine,
   type ScheduleFacts,
   type ScheduleLines,
 } from "./scheduleCaFacts.js";
 
 const { californiaAllowedGifts } =
   giftLimitsMod as typeof import("../../../../engine/src/state/ca/schedule-ca/californiaGiftLimits.js");
-const { nolSuspended } = nolMod as typeof import("../../../../engine/src/state/ca/3805v/lines.js");
+const { suspendedOf } = nolMod as typeof import("../../../../engine/src/state/ca/3805v/figures.js");
 
 /* === The compiled module === */
 
@@ -165,6 +170,13 @@ const incomeFacts = (facts: ScheduleFacts): unknown[] => [
   record("CanceledHomeLoan", Object.values(facts.canceledHomeLoan)),
   cents(facts.employerStudentLoanPayments),
   cents(facts.msaRolledIntoHsa),
+  cents(facts.federalReliefPayments),
+  record("EducationAccount", [
+    cents(facts.educationAccount.distributed),
+    cents(facts.educationAccount.earnings),
+  ]),
+  cents(facts.studentLoanInterestPaid),
+  record("Section1231", [facts.section1231.gain, facts.section1231.lossesOfEarlierYears]),
 ];
 
 const otherFacts = (facts: ScheduleFacts): unknown[] => [
@@ -180,6 +192,7 @@ const otherFacts = (facts: ScheduleFacts): unknown[] => [
     ),
   ),
   facts.hsaPaidMedicalExpenses,
+  facts.hsaPaidButNotDeductible,
   record("HomeLoans", Object.values(facts.homeLoans)),
   facts.investmentInterest,
   giftsOf(facts.gifts),
@@ -216,7 +229,7 @@ function check(facts: ScheduleFacts, lines: ScheduleLines): Violation[] {
 
 const tracker = new SweepTracker();
 const leftOut: string[] = [];
-const passing = new Map<string, [ScheduleFacts, ScheduleLines]>();
+const passing = new Map<string, [ScheduleFacts, ScheduleLines, Evaluated]>();
 const reached = new Map<string, string[]>();
 
 /*
@@ -340,6 +353,68 @@ function countUnnoticed(scenario: Scenario, result: Evaluated): void {
     unnoticed.set(fieldId, (unnoticed.get(fieldId) ?? 0) + 1);
 }
 
+/*
+ * Lines that the facts take from the schedule itself. $1,000 more on the line and on each total that
+ * repeats it, at once, passes on every return in the count: the check compares the engine with itself.
+ */
+const LINE_8Z_TOTALS = ["1.line.b8z", "2.line.b9a", "2.line.b10", "3.line.c27"];
+const SELF_CHECKS: Array<[what: string, plus: string[], minus: string[]]> = [
+  [
+    "line 8z, column B, with lines 9a, 10 and 27",
+    LINE_8Z_TOTALS.map((stem) => `${stem}_subtractions`),
+    [],
+  ],
+  [
+    "line 8z, column C, with lines 9a, 10 and 27",
+    LINE_8Z_TOTALS.map((stem) => `${stem}_additions`),
+    [],
+  ],
+  [
+    "line 12, column B, with lines 26 and 27",
+    ["2.line.c12_subtractions", "3.line.c26_subtractions"],
+    ["3.line.c27_subtractions"],
+  ],
+  [
+    "line 12, column C, with lines 26 and 27",
+    ["2.line.c12_additions", "3.line.c26_additions"],
+    ["3.line.c27_additions"],
+  ],
+  [
+    "Part II line 29 with line 30, where line 30 is line 29",
+    ["5.page2.total_itemized_29", "5.page2.total_itemized_30_standard_or_itemized"],
+    [],
+  ],
+];
+const selfChecked = new Map<string, string[]>();
+
+/* The return with $1,000 more on each box, also on a blank one. */
+function withMore(result: Evaluated, changes: Map<string, number>): Evaluated {
+  const formId = scheduleOf(result) ?? "";
+  const form = result.forms.get(formId);
+  if (form === undefined) return result;
+  const fields = form.fields.map((field) => {
+    const change = changes.get(field.fieldId);
+    if (change === undefined) return field;
+    const amount = field.result?.ok ? Number(field.result.value) : 0;
+    return { ...field, result: { ok: true, value: amount + change } };
+  });
+  const forms = new Map(result.forms).set(formId, { ...form, fields } as typeof form);
+  return { ...result, forms };
+}
+
+function countSelfChecks(scenario: Scenario, result: Evaluated): void {
+  const { line30 } = linesOnSchedule(result).amounts;
+  const itemized = line30 === factsOf(scenario, result).itemizedAfterTheLimit;
+  for (const [what, plus, minus] of SELF_CHECKS) {
+    if (what.startsWith("Part II") && !itemized) continue;
+    const change = (stems: string[], amount: number): Array<[string, number]> =>
+      stems.map((stem) => [fieldOnSchedule(result, `schedule-ca.${stem}`), amount]);
+    const changed = withMore(result, new Map([...change(plus, 1000), ...change(minus, -1000)]));
+    const passes = check(factsOf(scenario, changed), linesOnSchedule(changed)).length === 0;
+    if (passes) selfChecked.set(what, [...(selfChecked.get(what) ?? []), scenario.name]);
+  }
+}
+
 function sweepReturn(scenario: Scenario, result: Evaluated): void {
   const formId = scheduleOf(result);
   if (formId === undefined) {
@@ -367,11 +442,14 @@ function sweepReturn(scenario: Scenario, result: Evaluated): void {
     return;
   }
   tracker.recordPass();
-  passing.set(scenario.name, [facts, lines]);
+  passing.set(scenario.name, [facts, lines, result]);
   countUnnoticed(scenario, result);
+  countSelfChecks(scenario, result);
 }
 
 /* === The engine's functions, without a scenario === */
+
+const NO_COLUMNS: Columns = { subtractions: 0, additions: 0 };
 
 /* Gifts from 0 to 70 percent of an income, in each kind, against the engine's California worksheet. */
 const GIFT_BASE = 100_000;
@@ -440,44 +518,94 @@ function compareGiftLimits(sample: ScheduleFacts): void {
   console.log(`Gift limits: ${mixes.length} mixes compared with californiaGiftLimits.ts`);
 }
 
-/* Around $1,000,000 of each amount: only both at or above it suspend the deduction. */
-function compareSuspension(sample: ScheduleFacts): void {
-  const amounts = [0, 999_999, 1_000_000, 1_000_001, 1_500_000];
-  const none = { subtractions: 0, additions: 0 };
-  const parts: BusinessParts = {
-    contractor: none,
-    federalCredits: 0,
-    cannabisExpenses: 0,
-    californiaCredits: 0,
-    otherForms: none,
+/*
+ * The suspension test from its parts: the engine reads each line from the return, and the module gets
+ * the same lines through the functions that build its facts. `read` holds the engine's field ids.
+ */
+const BUSINESS_PARTS: Array<[what: string, field: string]> = [
+  ["Schedule 1 line 3", "schedule-ca.0.line.b3_federal"],
+  ["line 3, column B", "schedule-ca.0.line.b3_subtractions"],
+  ["line 3, column C", "schedule-ca.0.line.b3_additions"],
+  ["Schedule 1 line 4", "schedule-ca.0.line.b4_federal"],
+  ["line 4, column B", "schedule-ca.0.line.b4_subtractions"],
+  ["line 4, column C", "schedule-ca.0.line.b4_additions"],
+  ["Schedule 1 line 6", "schedule-ca.0.line.b6_federal"],
+  ["line 6, column B", "schedule-ca.0.line.b6_subtractions"],
+  ["line 6, column C", "schedule-ca.0.line.b6_additions"],
+  ["Schedule E line 26", "schedule-e.0.line.26_total_income_or_loss"],
+  ["Schedule E line 32", "schedule-e.1.line.32_total_partnership_s_corp_income"],
+  ["Schedule E line 40", "schedule-e.1.line.40_net_farm_rental_income"],
+  ["the gain of Form 4797", "gain"],
+];
+
+const NO_PARTS: BusinessParts = {
+  contractor: NO_COLUMNS,
+  federalCredits: 0,
+  cannabisExpenses: 0,
+  californiaCredits: 0,
+  otherForms: NO_COLUMNS,
+};
+
+function lawSuspends(sample: ScheduleFacts, amounts: Record<string, number>, agi: number): boolean {
+  const read: ReadLine = (_formId, suffix, columnA) =>
+    amounts[columnA === undefined ? `schedule-e.${suffix}` : `schedule-ca.${columnA}`] ?? 0;
+  const columns = (name: string): Columns => ({
+    subtractions: amounts[`schedule-ca.0.line.${name}_subtractions`] ?? 0,
+    additions: amounts[`schedule-ca.0.line.${name}_additions`] ?? 0,
+  });
+  return law.Clause__17276__24__a__Suspended(
+    dafnyFacts({
+      ...sample,
+      federal: {
+        ...sample.federal,
+        agi,
+        netOperatingLoss: 0,
+        businessIncome: federalBusinessIncome(read),
+      },
+      sumOfPartnersAgi: agi,
+      business: { ...NO_PARTS, otherForms: columns("b3") },
+      rentalsAndEntities: NO_PARTS,
+      farm: { ...NO_PARTS, otherForms: columns("b6") },
+      fromOtherForms: { B4: columns("b4") },
+      partnerAmounts: {},
+      stated: {},
+      militaryPayOutsideCalifornia: 0,
+      tribalMilitaryPay: 0,
+      section1231: { gain: amounts.gain ?? 0, lossesOfEarlierYears: 0 },
+    }),
+    int(2025),
+  );
+}
+
+function compareSuspension(sample: ScheduleFacts, result: Evaluated): void {
+  let compared = 0;
+  const compare = (what: string, amounts: Record<string, number>, agi: number) => {
+    const engine = suspendedOf({ ...amounts, "form-1040.line.11b": agi }, {
+      ...filingInfoOf(result),
+      californiaSection1231Gain: { gain: amounts.gain ?? 0, waits: false, differs: false },
+    } as unknown as Parameters<typeof suspendedOf>[1]);
+    const suspended = lawSuspends(sample, amounts, agi);
+    compared += 1;
+    if (engine !== suspended)
+      tracker.recordFail(`suspension, ${what}, AGI ${agi}: engine ${engine}, law ${suspended}`);
   };
-  for (const businessIncome of amounts) {
-    for (const agi of amounts) {
-      const facts: ScheduleFacts = {
-        ...sample,
-        federal: { ...sample.federal, agi, netOperatingLoss: 0, businessIncome },
-        sumOfPartnersAgi: agi,
-        business: parts,
-        rentalsAndEntities: parts,
-        farm: parts,
-        fromOtherForms: {},
-        partnerAmounts: {},
-        stated: {},
-        militaryPayOutsideCalifornia: 0,
-        tribalMilitaryPay: 0,
+  const base = "schedule-ca.0.line.b3_federal";
+  for (const [what, field] of BUSINESS_PARTS) {
+    for (const amount of [399_999, 400_000, 500_000]) {
+      const amounts = {
+        [base]: 600_000,
+        ...(field === base ? { [base]: 600_000 + amount } : { [field]: amount }),
       };
-      const suspended = law.Clause__17276__24__a__Suspended(dafnyFacts(facts), int(2025));
-      if (suspended !== nolSuspended(businessIncome, agi))
-        tracker.recordFail(`suspension with business income ${businessIncome} and AGI ${agi}`);
+      for (const agi of [999_999, 1_000_000, 1_500_000]) compare(`${what} ${amount}`, amounts, agi);
     }
   }
   tracker.recordPass();
-  console.log(`Suspension test: ${amounts.length ** 2} pairs compared with 3805v/lines.ts`);
+  console.log(
+    `Suspension test: ${compared} mixes of ${BUSINESS_PARTS.length} lines compared with 3805v/figures.ts`,
+  );
 }
 
 /* === Worked examples, for rules that no scenario reaches === */
-
-const NO_COLUMNS: Columns = { subtractions: 0, additions: 0 };
 
 function workedExamples(facts: ScheduleFacts): void {
   const columns = (changed: ScheduleFacts, name: LineName): Columns => {
@@ -579,9 +707,21 @@ function columnsNotReached(): string[] {
 
 type Change = (facts: Scenario["facts"]) => Scenario["facts"];
 
-const setFact = (facts: Scenario["facts"], key: string, value: unknown): Scenario["facts"] => {
-  const like = facts.find((fact) => fact.key === key) ?? facts[0];
-  return [...facts.filter((fact) => fact.key !== key), { ...like, key, value } as typeof like];
+/* A new fact takes the category that the engine reads it in, when the engine checks one. */
+const setFact = (
+  facts: Scenario["facts"],
+  key: string,
+  value: unknown,
+  category?: string,
+): Scenario["facts"] => {
+  const like = facts.find((fact) => fact.key === key) ?? {
+    ...facts[0],
+    ...(category === undefined ? {} : { category }),
+  };
+  return [
+    ...facts.filter((fact) => fact.key !== key),
+    { ...like, key, value } as (typeof facts)[0],
+  ];
 };
 const changeFact = (facts: Scenario["facts"], key: string, change: object): Scenario["facts"] =>
   setFact(facts, key, { ...(facts.find((fact) => fact.key === key)?.value as object), ...change });
@@ -598,9 +738,64 @@ interface KnownDifference {
   clause: string;
   law: number;
   engine: number;
+  /*
+   * An error; a rule that the engine does not have, does not ask about and does not report; or a place
+   * where the engine follows the form and the module follows the statute (a recorded conflict).
+   */
+  kind: "engine error" | "rule that the engine does not have" | "engine follows the worksheet";
 }
 
 const HERITAGE_GIFT = "charitable.noncash_gift.deer-creek-parcel";
+
+/* Malind as a servicemember of Oregon with $40,000 of military pay and $2,500 of student loan interest. */
+function servicemember(facts: Scenario["facts"], wages: number): Scenario["facts"] {
+  const residency = changeFact(facts, "ca_residency.taxpayer", { militaryStationState: "CA" });
+  const paid = changeFact(residency, "employer.valley-orchard", { box1: wages });
+  const statement = { lenderName: "Example Servicing", box1: 2500, box2: false };
+  const loan = setFact(paid, "lender.example.student_loan_interest", statement, "education");
+  const answer = setFact(loan, "student_loan.claimed_as_dependent", false, "education");
+  return setFact(answer, "ca_540nr.military_pay", 40_000, "wages");
+}
+
+/* Returns that no scenario has, where the engine and the module agree on each line. */
+const AGREED_RETURNS: Array<
+  [what: string, scenario: string, change: Change, name: LineName, amount: number]
+> = [
+  [
+    "a servicemember's student loan interest",
+    "malind",
+    (facts) => servicemember(facts, 75_000),
+    "C21",
+    917,
+  ],
+  [
+    "an employer's excess payments to a health savings account",
+    "jordan",
+    (facts) =>
+      setFact(
+        changeFact(facts, "employer.example-corp", { box12: [{ code: "W", amount: 6000 }] }),
+        "hsa.excess_employer_in_wages",
+        false,
+      ),
+    "A1h",
+    4300,
+  ],
+];
+
+async function checkAgreedReturns(): Promise<void> {
+  for (const [what, name, change, lineName, expected] of AGREED_RETURNS) {
+    const scenario = await scenarioNamed(name);
+    const changed = { ...scenario, facts: change(scenario.facts) } as Scenario;
+    const result = await wholeReturn(changed);
+    const lines = linesOnSchedule(result);
+    const found = check(factsOf(changed, result), lines);
+    const amount = lines.columns[lineName]?.additions ?? 0;
+    if (found.length > 0 || amount !== expected)
+      tracker.recordFail(`${what}: ${found.map(describeViolation).join("; ")} (amount ${amount})`);
+    else tracker.recordPass();
+    console.log(`Agreed: ${what}, ${lineName} column C $${amount} (${name} with other facts)`);
+  }
+}
 
 const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
@@ -611,6 +806,7 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
     clause: "17250.1(b)/II-L11",
     law: 15_500,
     engine: 0,
+    kind: "engine error",
   },
   {
     title: "Line 12: an easement of $120,000 with AGI of $320,000. § 17250.1(c): 30 percent",
@@ -624,6 +820,7 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
     clause: "17250.1(c)/II-L12",
     law: 24_000,
     engine: 0,
+    kind: "engine error",
   },
   {
     title: "Line 5b: military retirement pay of $10,300 with AGI of $17,800. § 17132.9(a)",
@@ -632,6 +829,7 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
     clause: "17087(b)/L5b",
     law: 10_300,
     engine: 0,
+    kind: "rule that the engine does not have",
   },
   {
     title:
@@ -646,6 +844,7 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
     clause: "17144.5(a)/B-L8c",
     law: 22_100,
     engine: 25_000,
+    kind: "engine error",
   },
   {
     title: "Line 8f: income of Form 8889, Part III. § 17215.4",
@@ -659,6 +858,46 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
     clause: "17215.4/B-L8f",
     law: 2430,
     engine: 855,
+    kind: "engine error",
+  },
+  {
+    title:
+      "Part II line 4: $800 of the $2,400 that the account paid is for medicine without a prescription. IRC § 213(b)",
+    scenario: "jisao",
+    moduleOnly: { hsaPaidButNotDeductible: 800 },
+    clause: "17215.4/II-L4",
+    law: 1600,
+    engine: 2400,
+    kind: "rule that the engine does not have",
+  },
+  {
+    title: "Line 8z: a federal wildfire relief payment of $5,000. § 17158.5",
+    scenario: "morgase",
+    moduleOnly: { federalReliefPayments: 5000 },
+    clause: "17158.5, 17140.3/B-L8z",
+    law: 5000,
+    engine: 0,
+    kind: "rule that the engine does not have",
+  },
+  {
+    title:
+      "Line 8z: $10,000 from a 529 account for a grade school, $3,000 of it earnings. § 17140.3(d)",
+    scenario: "morgase",
+    moduleOnly: { educationAccount: { distributed: 10_000, earnings: 3000 } },
+    clause: "17158.5, 17140.3/B-L8z",
+    law: 3000,
+    engine: 0,
+    kind: "rule that the engine does not have",
+  },
+  {
+    title:
+      "Line 21: a servicemember of another state, $2,500 of student loan interest, and a federal deduction of 0 because of $40,000 of military pay. § 17140.5(d)(2)",
+    scenario: "malind",
+    change: (facts) => servicemember(facts, 105_000),
+    clause: "17140.5(d)(2)/C-L21",
+    law: 2500,
+    engine: 0,
+    kind: "engine follows the worksheet",
   },
 ];
 
@@ -675,7 +914,7 @@ async function reportKnownDifferences(): Promise<void> {
     );
     const line = found.find(({ clause }) => clause === known.clause);
     console.log(
-      `  - ${known.title}: law $${line?.expected}, engine $${line?.actual} (${known.scenario}).`,
+      `  - ${known.title}: law $${line?.expected}, engine $${line?.actual} (${known.scenario}). ${known.kind}.`,
     );
     if (line?.expected !== known.law || line.actual !== known.engine)
       tracker.recordFail(
@@ -799,12 +1038,12 @@ function negativeTests(): void {
     tracker.recordNeg(false, `${NEGATIVE_SAMPLE}, the sample for the negative tests, did not pass`);
     return;
   }
-  negativeLines(NEGATIVE_SAMPLE, ...found);
-  negativeFacts(NEGATIVE_SAMPLE, ...found);
+  negativeLines(NEGATIVE_SAMPLE, found[0], found[1]);
+  negativeFacts(NEGATIVE_SAMPLE, found[0], found[1]);
   negativeSpouse();
   workedExamples(found[0]);
   compareGiftLimits(found[0]);
-  compareSuspension(found[0]);
+  compareSuspension(found[0], found[2]);
 }
 
 async function main(): Promise<void> {
@@ -823,11 +1062,19 @@ async function main(): Promise<void> {
     );
   console.log(`Left out (${leftOut.length}):`);
   for (const each of leftOut) console.log(`  - ${each}`);
-  console.log("Lines where $1,000 more passes, and on how many returns:");
+  console.log(`Single lines where $1,000 more passes: ${unnoticed.size}`);
   for (const [fieldId, found] of unnoticed)
     console.log(`  ${String(found).padStart(4)}  ${fieldId}`);
-  console.log(`Columns that are 0 on each return: ${columnsNotReached().join(", ")}`);
+  console.log("The engine compared with itself: $1,000 more on these lines together passes:");
+  for (const [what, names] of selfChecked)
+    console.log(
+      `  ${String(names.length).padStart(4)}  ${what}${names.length < 12 ? ` (${names.join(", ")})` : ""}`,
+    );
+  console.log("  A line that comes from another form passes when that form has the same error.");
+  const notReached = columnsNotReached();
+  console.log(`Columns that are 0 on each return (${notReached.length}): ${notReached.join(", ")}`);
   await reportKnownDifferences();
+  await checkAgreedReturns();
   negativeTests();
   tracker.finish("CA-17072");
 }

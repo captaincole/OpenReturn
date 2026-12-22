@@ -120,7 +120,7 @@ Modules `CA_RTC_17041_TaxBrackets` and `CA_RTC_17041_NR_NonresidentRatio`. Secti
 
 ## 5. §§ 17072 to 17280 on Schedule CA (540): California's differences from federal income and deductions
 
-Module `CA_RTC_17072_ScheduleCA_Conformity`. Sections 1 to 3 above do not cover it. Each source linked here was opened and says what the entry quotes.
+Module `CA_RTC_17072_ScheduleCA_Conformity`. Sections 1 to 3 above do not cover it. Each source linked here was opened and says what the entry quotes, except the one marked in CA17144_5-INSOLVENT-HOMEOWNER.
 
 **The date of the Code.** § 17024.5(a)(1)(Q): "For taxable years beginning on or after January 1, 2025 | January 1, 2025". The federal act of July 4, 2025 (Public Law 119-21) came later, so it does not apply. Many sections written for the act of 2017 still say that a federal change "shall not apply", for example §§ 17076(c), 17204, 17220(c), 17225(b) and 17250.1(b).
 
@@ -149,4 +149,6 @@ Module `CA_RTC_17072_ScheduleCA_Conformity`. Sections 1 to 3 above do not cover 
 - **CA17053_87-COLLEGE-ACCESS:** no deduction for the contribution, so column B takes out what the federal deduction holds of it.
 - **CA17024_5-PARTNERS-AGI:** § 17024.5(h)(2)(B) names the income of one federal return for both partners.
 - **CA17276_24-DISASTER-LOSS:** § 17207.14(c) frees the loss from the disaster, not the taxpayer's other losses.
-- **CA17144_5-INSOLVENT-HOMEOWNER:** California ended § 108(a)(1)(E) only. The insolvency exclusion of § 108(a)(1)(B) still applies to a home loan. No California source on this point was found; the instructions for line 8c do not mention insolvency.
+- **CA17144_5-INSOLVENT-HOMEOWNER (closed):** California ended § 108(a)(1)(E) only. The insolvency exclusion of § 108(a)(1)(B) still applies to a home loan. The Franchise Tax Board says so for discharges of 2014 and later. Its page [Mortgage forgiveness debt relief](https://www.ftb.ca.gov/file/personal/income-types/mortgage-forgiveness-debt-relief.html) lists the conditions that keep the canceled debt out of income, and one is: "The taxpayer was insolvent when the discharge occurred." The site refuses automated reading, so the quote here comes from a search extract of the page and from the review that found it. The instructions for line 8c do not mention insolvency.
+- **CA17140_3-529-EARNINGS:** § 17140.3(d)(2)(C) and (f)(2) make the distribution income "in the manner as provided under Section 72", so only the earnings are income. FTB Pub. 1005 (2025) agrees: "the earnings portion of a non-qualified distribution from an IRC Section 529 account is includable in California taxable income". The instructions for line 8z add the whole amount.
+- **CA17140_5-STUDENT-LOAN-ZERO:** § 17140.5(d)(2) takes the military pay of a servicemember not domiciled in California off each limit based on adjusted gross income. The worksheet stops when the federal deduction is zero, also when only the military pay made it zero.
