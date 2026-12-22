@@ -78,6 +78,9 @@ module IRC_036B_PremiumTaxCredit {
   const POVERTY_LINE_ONE_HAWAII := StatuteNumber(17310, "1 $17,310", IrsSourceIds.CORPUS_irs_8962_inst_2025__table_1_3_federal_poverty_line_for_hawaii__b01)
   const POVERTY_LINE_NEXT_HAWAII := StatuteNumber(6190, "add $6,190 for each additional person", IrsSourceIds.CORPUS_irs_8962_inst_2025__table_1_3_federal_poverty_line_for_hawaii__b01)
 
+  // Form 8814: the part of a child's income that stays off the parent's return.
+  const ELECTION_BASE_8814 := StatuteNumber(2700, "5 Base amount 5 $2,700", IrsSourceIds.CORPUS_irs_8814_face_2025__face_part_i__b01)
+
   // Form 8962 line 5, Worksheet 2.
   const ABOVE_CEILING_L5 := StatuteNumber(401, "Enter 401 here and on line 5 of Form 8962", IrsSourceIds.CORPUS_irs_8962_inst_2025__worksheet_2_household_income_as_a_percentage__b01)
   const CEILING_L5 := StatuteNumber(400, "more than 400% of the federal poverty line", IrsSourceIds.CORPUS_irs_8962_inst_2025__worksheet_2_household_income_as_a_percentage__b01)
@@ -143,9 +146,9 @@ module IRC_036B_PremiumTaxCredit {
     "36B-B3A-WHOLE-PERCENT",
     WholePercentDecimalsDropped,
     ExactPercent,
-    IrsSourceIds.CORPUS_irs_8962_inst_2025__worksheet_2_household_income_as_a_percentage__b01,
+    "26 CFR § 1.36B-4(b)(5) Example 1; 2025 Form 8962 instructions, Worksheet 2",
     IrsSourceIds.USC_s36b__b_3_A_i,
-    "The percentage that sets the taxpayer's share grows in a linear manner with the income as a percent of the poverty line. By those words, 183.34 percent stays 183.34. Worksheet 2 drops the decimals, and Table 2 has one figure for each whole percent. The regulation's own examples use whole percents: income of $35,000 for a family of three is 183 percent, with a percentage of 5.52 (26 CFR 1.36B-4(b)(5), Example 1). The poverty line of 2012 for three was $19,090, so the exact percent is 183.34 and gives 5.53. The statute and the regulation do not say which way to round. The examples do not agree on it, and Worksheet 2 does."
+    "The percentage that sets the taxpayer's share grows in a linear manner with the income as a percent of the poverty line. By those words, 183.34 percent stays 183.34. The regulation rounds the resulting percentage to one-hundredth of one percent and does not say how to round the percent of the poverty line. Its examples use whole percents: income of $35,000 for a family of three is 183 percent, with a percentage of 5.52. The poverty line of 2012 for three was $19,090, so the exact percent is 183.34 and gives 5.53. The examples round both ways. Worksheet 2, which drops the decimals, is the only text that states a rule; section 36B does not delegate a table."
   )
 
   // Paragraph (b)(2): cents.
@@ -155,9 +158,9 @@ module IRC_036B_PremiumTaxCredit {
     "36B-B2-WHOLE-DOLLARS",
     WholeDollarBoxes,
     CentsKept,
-    IrsSourceIds.CORPUS_irs_8962_inst_2025__line_8b__b01,
+    "26 CFR § 301.6102-1(a); 2025 Form 8962 instructions, lines 8a and 8b",
     IrsSourceIds.USC_s36b__b_2,
-    "Whether each box of Form 8962 holds whole dollars. The statute sums exact monthly amounts, and 26 CFR 1.36B-4(a)(4) Example 7 keeps the cents of the monthly premiums. The instructions round lines 8a and 8b and every monthly amount, and the electronic form takes dollars only. Section 6102(a) lets the Secretary require whole dollars for an amount shown on a form. A taxpayer who elects cents under section 6102(b) uses the other reading. The two differ by a few dollars a year: Example 7 gives $5,521 in cents and $5,516 in whole dollars."
+    "Whether each box of Form 8962 holds whole dollars. 26 CFR 301.6102-1(a): any amount required to be reported on a form shall be entered at the nearest whole dollar amount, to the extent that the form's instructions say. The instructions round lines 8a and 8b and every monthly amount. Contrary text: the statute sums exact monthly amounts, 26 CFR 1.36B-4(a)(4) Example 7 keeps the cents of the monthly premiums, and 26 CFR 301.6102-1(c) says that paragraph (a) does not apply to items which must be taken into account in making the computations. A taxpayer who elects cents under section 6102(b) uses the other reading. The two differ by a few dollars a year: Example 7 gives $5,521 in cents and $5,516 in whole dollars."
   )
 
   // Paragraph (d)(2): an income below zero.
@@ -170,6 +173,30 @@ module IRC_036B_PremiumTaxCredit {
     IrsSourceIds.CORPUS_irs_8962_inst_2025__line_3__b01,
     IrsSourceIds.USC_s36b__d_2,
     "Household income is a sum, and the statute sets no floor. Line 3 of the form shows 0 when the sum is less than zero. No tax differs: the percentage is 0 up to 150 percent of the poverty line, and both amounts are below 100 percent (Theorem_NegativeIncomeChangesNoCredit)."
+  )
+
+  // Paragraph (d)(2): the income of a child whom the parent reports on Form 8814.
+  datatype ElectedChildReading = ChildsWholeIncomeCounts | OnlyWhatIsInAgi
+
+  const ACTIVE_ELECTED_CHILD_RULE: RuleChoice<ElectedChildReading> := RuleChoice(
+    "36B-D2-ELECTED-CHILD",
+    ChildsWholeIncomeCounts,
+    OnlyWhatIsInAgi,
+    IrsSourceIds.CFR_s1_36b_1__e,
+    IrsSourceIds.USC_s36b__d_2,
+    "With the election of section 1(g)(7), the parent's adjusted gross income holds only the child's income above $2,700, and the child is not required to file a return. By the words of (d)(2), the first $2,700 and the child's tax-exempt income then count nowhere. The regulation counts the modified adjusted gross income of a child for whom the election is made, and line 2b of the instructions adds the parts that are not on the parent's return."
+  )
+
+  // Subparagraph (c)(1)(B) before the Act: which alien.
+  datatype AlienReading = TaxpayerOrFamilyMember | TaxpayerOnly
+
+  const ACTIVE_ALIEN_RULE: RuleChoice<AlienReading> := RuleChoice(
+    "36B-C1B-FAMILY-MEMBER",
+    TaxpayerOrFamilyMember,
+    TaxpayerOnly,
+    IrsSourceIds.CFR_s1_36b_2__b_5,
+    "IRC § 36B(c)(1)(B)(ii) before Pub. L. 119-21",
+    "Below 100 percent of the poverty line, the statute before the Act gives the credit when the taxpayer is an alien lawfully present who cannot get Medicaid because of that status. The regulation gives it when the taxpayer or a member of the taxpayer's family is one. They differ for a citizen with such a spouse on a separate return, or with such a child."
   )
 
   // Subparagraph (c)(1)(C): a married victim of abuse who files a separate return.
@@ -208,6 +235,18 @@ module IRC_036B_PremiumTaxCredit {
     "The statute counts a month only when the person is covered on its first day. The regulation treats an enrollment that takes effect on the date of a birth, an adoption, a placement or a court order as an enrollment from the first day of that month."
   )
 
+  // Subparagraph (c)(2)(A): a month whose premium is paid only in part.
+  datatype PartPaymentReading = EnoughToKeepTheCoverage | FullPremiumOnly
+
+  const ACTIVE_PART_PAYMENT_RULE: RuleChoice<PartPaymentReading> := RuleChoice(
+    "36B-C2A-PART-PAYMENT",
+    EnoughToKeepTheCoverage,
+    FullPremiumOnly,
+    IrsSourceIds.CFR_s1_36b_3__c_1,
+    IrsSourceIds.USC_s36b__c_2_A,
+    "The statute counts a month when the premium for the month is paid by the taxpayer or through advance payment. For years from 2025 the regulation also counts a month with a part unpaid, when the amount paid is sufficient to avoid the end of the coverage under one of three cases (1.36B-3(c)(4)). The unpaid part then comes off the premium (1.36B-3(d)(1)(i)(B))."
+  )
+
   // Subparagraph (c)(4)(C): the benefit in the test of an affordable arrangement.
   datatype PermittedBenefitReading = SelfOnlyBenefit | BenefitProvided
 
@@ -221,15 +260,15 @@ module IRC_036B_PremiumTaxCredit {
   )
 
   // The repealed subparagraph (f)(2)(B): payments for a person who is not lawfully present.
-  datatype LimitScopeReading = PaymentsForThoseLawfullyPresent | WholeExcess
+  datatype LimitScopeReading = WholeExcess | PaymentsForThoseLawfullyPresent
 
   const ACTIVE_LIMIT_SCOPE_RULE: RuleChoice<LimitScopeReading> := RuleChoice(
     "36B-F2B-NOT-LAWFULLY-PRESENT",
-    PaymentsForThoseLawfullyPresent,
     WholeExcess,
-    "42 U.S.C. § 18082(d); 2025 Form 8962 instructions, line 28; 2025 Pub. 974, Worksheet B",
-    IrsSourceIds.CFR_s1_36b_4__a_3_i,
-    "Whether the limit on the repayment covers advance payments for a person who is not lawfully present. The regulation limits the additional tax of a taxpayer below 400 percent of the poverty line and makes no exception. The instructions and Pub. 974 require full repayment of that part. Section 1412(d) of the Affordable Care Act, 42 U.S.C. 18082(d), says that nothing in its subtitle allows Federal payments or credits for individuals who are not lawfully present."
+    PaymentsForThoseLawfullyPresent,
+    "IRC § 36B(f)(2)(B)(i) before Pub. L. 119-21; 26 CFR § 1.36B-4(a)(3)(i)",
+    IrsSourceIds.CORPUS_irs_8962_inst_2025__line_28__b01,
+    "Whether the limit on the repayment covers advance payments for a person who is not lawfully present. The statute before the Act: the increase shall in no event exceed the amount of the table, for a taxpayer below 400 percent of the poverty line. The regulation limits the additional tax in the same way. Neither has an exception. The instructions and Worksheet B of Pub. 974 require full repayment of that part. No published source was found that gives the legal ground for the exception. OPEN: for a tax professional to confirm."
   )
 
   function Conflict<T>(
@@ -249,7 +288,7 @@ module IRC_036B_PremiumTaxCredit {
       Conflict(ACTIVE_LIMIT_REPEAL_RULE, "effective_date",
         "The Act's repeal applies to years after 2025", "The repeal applies to 2025",
         "Excess advance payments, and income below 400 percent of the poverty line"),
-      Conflict(ACTIVE_PERCENT_RULE, "delegated_table",
+      Conflict(ACTIVE_PERCENT_RULE, "choice",
         "A whole percent, decimals dropped", "The exact percent",
         "Income between 150 and 400 percent of the poverty line that is not a whole percent"),
       Conflict(ACTIVE_BOX_RULE, "form_mechanics",
@@ -257,6 +296,12 @@ module IRC_036B_PremiumTaxCredit {
         "A monthly amount that is not a whole dollar"),
       Conflict(ACTIVE_INCOME_FLOOR_RULE, "form_mechanics",
         "At least 0", "The sum, also below 0", "Household income below 0"),
+      Conflict(ACTIVE_ELECTED_CHILD_RULE, "partial_conflict",
+        "The child's whole income counts", "Only the part in the parent's adjusted gross income",
+        "A parent who reports a child's interest and dividends on Form 8814"),
+      Conflict(ACTIVE_ALIEN_RULE, "partial_conflict",
+        "The taxpayer or a family member", "The taxpayer only",
+        "Income below 100 percent of the poverty line, and an alien in the family who is not the taxpayer"),
       Conflict(ACTIVE_SEPARATE_RETURN_RULE, "partial_conflict",
         "Abuse and abandonment are excepted", "A joint return always",
         "A married victim of abuse or abandonment who files a separate return"),
@@ -266,11 +311,14 @@ module IRC_036B_PremiumTaxCredit {
       Conflict(ACTIVE_EVENT_DATE_RULE, "partial_conflict",
         "Covered from the first of the month", "Covered only when enrolled on the first",
         "Coverage that starts on the day of a birth, an adoption, a placement or a court order"),
+      Conflict(ACTIVE_PART_PAYMENT_RULE, "partial_conflict",
+        "Enough is paid to keep the coverage", "The whole premium is paid",
+        "A month with a part of the premium unpaid at the due date of the return"),
       Conflict(ACTIVE_PERMITTED_BENEFIT_RULE, "partial_conflict",
         "The self-only benefit", "The benefit the employee gets",
         "An employee with a family benefit under a small employer arrangement"),
       Conflict(ACTIVE_LIMIT_SCOPE_RULE, "partial_conflict",
-        "The limit covers payments for people lawfully present", "The limit covers the whole excess",
+        "The limit covers the whole excess", "The limit covers payments for people lawfully present",
         "Advance payments for a person who is not lawfully present")
     ]
   }
@@ -300,7 +348,7 @@ module IRC_036B_PremiumTaxCredit {
 
   datatype Month = Month(
     enrollment: Enrollment,
-    // § 36B(c)(2)(B) and (C): the family's covered members can get Medicare, Medicaid, affordable
+    // § 36B(c)(2)(B) and (C): all of the family's covered members can get Medicare, Medicaid, affordable
     // employer coverage or the like. When only some of them can, benchmarkPremium leaves them out.
     eligibleForOtherCoverage: bool,
     enrollmentPremiums: seq<Cents>,       // Form 1095-A column A, one for each policy
@@ -309,11 +357,19 @@ module IRC_036B_PremiumTaxCredit {
     paidEnoughToKeepCoverage: bool,       // One of the three cases of 26 CFR § 1.36B-3(c)(4)
     benchmarkPremium: Cents,              // Applicable second lowest cost silver plan (column B)
     advancePayments: seq<Cents>,          // Form 1095-A column C, one for each policy
+    coverageNotProvided: bool,            // 26 CFR § 1.36B-4(a)(1)(iii): the issuer gave no coverage
     // § 36B(e)(1)(A): of the premiums above, the part for people who are not lawfully present, and
     // the benchmark premium as it would be with them.
     premiumNotLawfullyPresent: Cents,
     benchmarkPremiumOfAll: Cents,
     arrangement: Arrangement
+  )
+
+  // A child whose interest and dividends the parent reports on Form 8814 (§ 1(g)(7)).
+  datatype ElectedChild = ElectedChild(
+    interestAndDividends: Dollars,        // Form 8814 line 4
+    taxExemptInterest: Dollars,           // Form 8814 line 1b
+    nontaxableSocialSecurity: Dollars
   )
 
   datatype Facts = Facts(
@@ -323,13 +379,15 @@ module IRC_036B_PremiumTaxCredit {
     spouseClaimable: bool,                // The same, for the spouse on a joint return
     claimedDependents: int,               // Dependents on the return (IRC_152_DependentEligibility)
     residences: seq<PovertyRegion>,       // Each region where the taxpayer or the spouse lived in the year
-    adjustedGrossIncome: Dollars,         // Form 1040 line 11a (IRC_062_Adjustments)
+    adjustedGrossIncome: Dollars,         // Form 1040 line 11a. No module checks this line.
     foreignIncomeExcluded: Dollars,       // § 911 (IRC_911_ForeignEarnedIncome)
-    taxExemptInterest: Dollars,           // Form 1040 line 2a (§ 103, IRC_061_103_ScheduleB_C)
-    socialSecurityBenefits: Dollars,      // Form 1040 line 6a
-    taxableSocialSecurity: Dollars,       // Form 1040 line 6b (IRC_086_SocialSecurity)
+    taxExemptInterest: Dollars,           // Form 1040 line 2a. No module checks this line.
+    socialSecurityBenefits: Dollars,      // Form 1040 line 6a. No module checks this line.
+    taxableSocialSecurity: Dollars,       // Form 1040 line 6b (IRC_086_SocialSecurity checks it)
     dependentsIncome: Dollars,            // Modified AGI of dependents who must file a return
-    alienWithoutMedicaid: bool,           // 26 CFR § 1.36B-2(b)(5)(i)
+    electedChildren: seq<ElectedChild>,   // 26 CFR § 1.36B-1(e)(1)(i)
+    taxpayerAlienWithoutMedicaid: bool,   // Lawfully present, and no Medicaid because of that status
+    memberAlienWithoutMedicaid: bool,     // The same, for another member of the family
     exchangeEstimatedPovertyLine: bool,   // 26 CFR § 1.36B-2(b)(6)(i)(B)
     disregardedTheFacts: bool,            // 26 CFR § 1.36B-2(b)(6)(ii)
     months: seq<Month>                    // January first
@@ -356,26 +414,40 @@ module IRC_036B_PremiumTaxCredit {
     && forall i :: 0 <= i < |f.months| ==> ValidMonth(f.months[i])
   }
 
-  // One line of Form 8962 Part II, columns (a), (b), (d), (e) and (f). Column (c) repeats line 8a or 8b.
+  // One line of Form 8962 Part II, columns (a) to (f).
   datatype Row = Row(
     enrollmentPremium: int,
     benchmarkPremium: int,
+    contribution: int,
     maximumAssistance: int,
     credit: int,
     advancePayment: int
+  )
+
+  // The boxes to check on Form 8962: true when checked.
+  datatype CheckBoxes = CheckBoxes(
+    separateReturnException: bool,        // Item A
+    alaska: bool,                         // Line 4a
+    hawaii: bool,                         // Line 4b
+    other48States: bool,                  // Line 4c
+    allocatesYes: bool,                   // Line 9
+    allocatesNo: bool,
+    annualYes: bool,                      // Line 10
+    annualNo: bool
   )
 
   // Every amount in dollars. A line that the form leaves blank is 0.
   datatype ReturnSnapshot = ReturnSnapshot(
     familySize: int,                      // Line 1
     modifiedAgi: Dollars,                 // Line 2a
+    dependentsIncome: Dollars,            // Line 2b
     householdIncome: Dollars,             // Line 3
     povertyLine: Dollars,                 // Line 4
     incomePercent: int,                   // Line 5
     applicableFigure: BasisPoints,        // Line 7
     annualContribution: Dollars,          // Line 8a
     monthlyContribution: Dollars,         // Line 8b
-    usesAnnualLine: bool,                 // Line 10
+    boxes: CheckBoxes,                    // Item A and lines 4, 9 and 10
     rows: seq<Row>,                       // Line 11, or lines 12 to 23
     totalCredit: Dollars,                 // Line 24
     advancePayments: Dollars,             // Line 25
@@ -424,8 +496,30 @@ module IRC_036B_PremiumTaxCredit {
   // the family who was "required to file a return of tax".
   function Clause_36B_d_2_A_HouseholdIncome(f: Facts): Dollars {
     AtLeastZeroOnForm(
-      ACTIVE_INCOME_FLOOR_RULE.chosen, Clause_36B_d_2_B_ModifiedAgi(f) + f.dependentsIncome
+      ACTIVE_INCOME_FLOOR_RULE.chosen,
+      Clause_36B_d_2_B_ModifiedAgi(f) + Clause_36B_f8962_2b_DependentsIncome(f)
     )
+  }
+
+  // 26 CFR § 1.36B-1(e)(1)(i): "the modified adjusted gross income of a child for whom an election under
+  // section 1(g)(7) is made". The part above the base amount is already in the parent's income, so this
+  // adds the rest: "the tax-exempt interest from Form 8814, line 1b; the lesser of Form 8814, line 4 or
+  // line 5; and any nontaxable social security benefits".
+  function Clause_36B_reg_1_e_1_i_ElectedChildren(children: seq<ElectedChild>): Dollars {
+    if |children| == 0 then 0
+    else
+      var child := children[0];
+      child.taxExemptInterest + Min(child.interestAndDividends, ELECTION_BASE_8814.value)
+      + child.nontaxableSocialSecurity
+      + Clause_36B_reg_1_e_1_i_ElectedChildren(children[1..])
+  }
+
+  // Form 8962 line 2b: the dependents who must file a return, and the children on Form 8814.
+  function Clause_36B_f8962_2b_DependentsIncome(f: Facts): Dollars {
+    f.dependentsIncome +
+    (match ACTIVE_ELECTED_CHILD_RULE.chosen
+     case ChildsWholeIncomeCounts => Clause_36B_reg_1_e_1_i_ElectedChildren(f.electedChildren)
+     case OnlyWhatIsInAgi => 0)
   }
 
   function AtLeastZeroOnForm(reading: IncomeFloorReading, total: Dollars): Dollars {
@@ -444,17 +538,29 @@ module IRC_036B_PremiumTaxCredit {
     case Hawaii => POVERTY_LINE_ONE_HAWAII.value + POVERTY_LINE_NEXT_HAWAII.value * (familySize - 1)
   }
 
+  // 26 CFR § 1.36B-1(h): after a move, or with spouses in two states, "the higher Federal poverty
+  // guideline". Form 8962 line 4, boxes a to c.
+  function Clause_36B_reg_1_h_Region(residences: seq<PovertyRegion>, familySize: int): PovertyRegion
+    requires |residences| >= 1 && familySize >= 1
+    ensures Clause_36B_reg_1_h_Region(residences, familySize) in residences
+    ensures forall region :: region in residences ==>
+      PovertyGuideline(region, familySize) <= PovertyGuideline(Clause_36B_reg_1_h_Region(residences, familySize), familySize)
+    decreases |residences|
+  {
+    if |residences| == 1 then residences[0]
+    else
+      var rest := Clause_36B_reg_1_h_Region(residences[1..], familySize);
+      assert forall region :: region in residences ==> region == residences[0] || region in residences[1..];
+      if PovertyGuideline(residences[0], familySize) >= PovertyGuideline(rest, familySize) then residences[0] else rest
+  }
+
   // § 36B(d)(3)(B): "the most recently published poverty line as of the 1st day of the regular
-  // enrollment period". 26 CFR § 1.36B-1(h): after a move, or with spouses in two states, "the higher
-  // Federal poverty guideline".
+  // enrollment period".
   function Clause_36B_d_3_PovertyLine(residences: seq<PovertyRegion>, familySize: int): Dollars
     requires |residences| >= 1 && familySize >= 1
     ensures Clause_36B_d_3_PovertyLine(residences, familySize) > 0
-    decreases |residences|
   {
-    var first := PovertyGuideline(residences[0], familySize);
-    if |residences| == 1 then first
-    else Max(first, Clause_36B_d_3_PovertyLine(residences[1..], familySize))
+    PovertyGuideline(Clause_36B_reg_1_h_Region(residences, familySize), familySize)
   }
 
   // ---------------------------------------------------------------------------
@@ -570,9 +676,14 @@ module IRC_036B_PremiumTaxCredit {
     !f.taxpayerClaimable || (f.filingStatus == MFJ && !f.spouseClaimable)
   }
 
-  // § 36B(c)(1)(B) before the Act, and 26 CFR § 1.36B-2(b)(5).
+  // § 36B(c)(1)(B) before the Act: "the taxpayer is an alien lawfully present in the United States, but is
+  // not eligible for the medicaid program". 26 CFR § 1.36B-2(b)(5): the taxpayer "or a member of the
+  // taxpayer's family".
   function Clause_36B_c_1_B_AlienWithoutMedicaid(f: Facts, taxYear: int): bool {
-    !ActApplies(ACTIVE_ALIEN_REPEAL_RULE.chosen, taxYear) && f.alienWithoutMedicaid
+    !ActApplies(ACTIVE_ALIEN_REPEAL_RULE.chosen, taxYear) &&
+    (match ACTIVE_ALIEN_RULE.chosen
+     case TaxpayerOrFamilyMember => f.taxpayerAlienWithoutMedicaid || f.memberAlienWithoutMedicaid
+     case TaxpayerOnly => f.taxpayerAlienWithoutMedicaid)
   }
 
   // 26 CFR § 1.36B-2(b)(6): the Exchange estimated at least 100 percent at enrollment, and "Advance
@@ -613,6 +724,7 @@ module IRC_036B_PremiumTaxCredit {
 
   // § 36B(c)(2)(A)(i): covered "as of the first day of such month".
   function Clause_36B_c_2_A_i_CoveredOnTheFirst(m: Month): bool {
+    !m.coverageNotProvided &&
     match m.enrollment
     case FromTheFirst => true
     case OnAnEventDate => ACTIVE_EVENT_DATE_RULE.chosen == CoveredFromTheFirst
@@ -623,7 +735,10 @@ module IRC_036B_PremiumTaxCredit {
   // § 36B(c)(2)(A)(ii): the premium "is paid by the taxpayer (or through advance payment of the
   // credit)". 26 CFR § 1.36B-3(c)(1)(ii): or enough is paid to avoid the end of the coverage.
   function Clause_36B_c_2_A_ii_PremiumPaid(m: Month): bool {
-    m.premiumUnpaid == 0 || m.paidEnoughToKeepCoverage
+    m.premiumUnpaid == 0 ||
+    (match ACTIVE_PART_PAYMENT_RULE.chosen
+     case EnoughToKeepTheCoverage => m.paidEnoughToKeepCoverage
+     case FullPremiumOnly => false)
   }
 
   // § 36B(c)(2)(A) and (B): a month does not count for a person who "is eligible for minimum essential
@@ -678,18 +793,25 @@ module IRC_036B_PremiumTaxCredit {
       if Clause_36B_c_4_C_Affordable(m.arrangement, income) then credit else Min(credit, parts * benefit)
   }
 
+  // 26 CFR § 1.36B-4(a)(1)(iii): "a taxpayer does not have an advance credit payment for a month if the
+  // issuer of the qualified health plan ... does not provide coverage for that month".
+  function Clause_36B_reg_4_a_1_iii_Advance(m: Month): Cents {
+    if m.coverageNotProvided then 0 else SumSeq(m.advancePayments)
+  }
+
   // Lines 12 to 23: one month. The boxes of a month that is no coverage month are blank or 0, except
-  // the advance payment.
+  // the advance payment. Column (c) is blank only when (a) and (b) are: a month with no enrollment.
   function Clause_36B_b_2_MonthRow(box: BoxReading, m: Month, applicable: bool, contribution: Cents, income: Dollars): Row {
-    var advance := InBox(box, SumSeq(m.advancePayments), 1);
-    if !applicable || !Clause_36B_c_2_CoverageMonth(m) then Row(0, 0, 0, 0, advance)
+    var advance := InBox(box, Clause_36B_reg_4_a_1_iii_Advance(m), 1);
+    if !applicable || m.enrollment == NotEnrolled then Row(0, 0, 0, 0, 0, advance)
+    else if !Clause_36B_c_2_CoverageMonth(m) then Row(0, 0, contribution, 0, 0, advance)
     else
       var premium := InBox(box, Clause_36B_e_1_A_EnrollmentPremium(m), 1);
       var benchmark := InBox(box, m.benchmarkPremium, 1);
       var maximum := Clause_36B_b_2_B_MaximumAssistance(benchmark, contribution);
       var credit := Clause_36B_b_2_PremiumAssistance(premium, maximum);
       Row(
-        premium, benchmark, maximum,
+        premium, benchmark, contribution, maximum,
         InBox(box, credit - Clause_36B_c_4_B_Reduction(m, credit, 1, income), 1),
         advance
       )
@@ -708,7 +830,7 @@ module IRC_036B_PremiumTaxCredit {
   }
 
   function RawAdvances(months: seq<Month>): Cents {
-    if |months| == 0 then 0 else SumSeq(months[0].advancePayments) + RawAdvances(months[1..])
+    if |months| == 0 then 0 else Clause_36B_reg_4_a_1_iii_Advance(months[0]) + RawAdvances(months[1..])
   }
 
   function Reductions(months: seq<Month>, credit: Cents, income: Dollars): int {
@@ -731,14 +853,14 @@ module IRC_036B_PremiumTaxCredit {
   // Worksheet Q Parts II and III).
   function Clause_36B_f8962_11_AnnualRow(box: BoxReading, months: seq<Month>, applicable: bool, contribution: Cents, income: Dollars): Row {
     var advance := InBox(box, RawAdvances(months), 1);
-    if !applicable then Row(0, 0, 0, 0, advance)
+    if !applicable then Row(0, 0, 0, 0, 0, advance)
     else
       var premium := InBox(box, RawPremiums(months), 1);
       var benchmark := InBox(box, RawBenchmarks(months), 1);
       var maximum := Clause_36B_b_2_B_MaximumAssistance(benchmark, contribution);
       var credit := Clause_36B_b_2_PremiumAssistance(premium, maximum);
       Row(
-        premium, benchmark, maximum,
+        premium, benchmark, contribution, maximum,
         InBox(box, MONTHS_b2.value * credit - Reductions(months, credit, income), MONTHS_b2.value),
         advance
       )
@@ -924,6 +1046,7 @@ module IRC_036B_PremiumTaxCredit {
   predicate SameRow(expected: Row, actual: Row) {
     && SameAmount(expected.enrollmentPremium, actual.enrollmentPremium)
     && SameAmount(expected.benchmarkPremium, actual.benchmarkPremium)
+    && SameAmount(expected.contribution, actual.contribution)
     && SameAmount(expected.maximumAssistance, actual.maximumAssistance)
     && SameAmount(expected.credit, actual.credit)
     && SameAmount(expected.advancePayment, actual.advancePayment)
@@ -943,13 +1066,14 @@ module IRC_036B_PremiumTaxCredit {
     var increase := Clause_36B_f_2_TaxIncrease(excess, e.limit);
     && r.familySize == Clause_36B_d_1_FamilySize(f)
     && r.modifiedAgi == Clause_36B_d_2_B_ModifiedAgi(f)
+    && r.dependentsIncome == Clause_36B_f8962_2b_DependentsIncome(f)
     && r.householdIncome == Clause_36B_d_2_A_HouseholdIncome(f)
     && r.povertyLine == Clause_36B_d_3_PovertyLine(f.residences, Clause_36B_d_1_FamilySize(f))
     && r.incomePercent * percent.denominator == percent.numerator
     && r.applicableFigure == e.percentage
     && SameAmount(e.annualContribution, r.annualContribution)
     && SameAmount(e.monthlyContribution, r.monthlyContribution)
-    && r.usesAnnualLine == e.usesAnnualLine
+    && r.boxes == ExpectedBoxes(f, e.usesAnnualLine)
     && SameRows(e.rows, r.rows)
     && r.totalCredit == e.credit
     && r.advancePayments == e.advances
@@ -959,6 +1083,37 @@ module IRC_036B_PremiumTaxCredit {
     && r.repayment == increase
     && r.creditOnReturn == net
     && r.taxIncrease == increase
+  }
+
+  // Item A certifies the exception of 26 CFR § 1.36B-2(b)(2)(ii). Line 9 is No on every return that the
+  // module covers: a Yes needs Part IV or Part V.
+  function ExpectedBoxes(f: Facts, usesAnnualLine: bool): CheckBoxes
+    requires ValidFacts(f)
+  {
+    var region := Clause_36B_reg_1_h_Region(f.residences, Clause_36B_d_1_FamilySize(f));
+    CheckBoxes(
+      f.filingStatus == MFS && f.abuseOrAbandonment,
+      region == Alaska, region == Hawaii, region == Contiguous48,
+      false, true,
+      usesAnnualLine, !usesAnnualLine
+    )
+  }
+
+  function CheckFlag(clause: string, reason: string, expected: bool, actual: bool): seq<ClauseViolation> {
+    CheckField(clause, reason, if expected then 1 else 0, if actual then 1 else 0)
+  }
+
+  function CheckAllBoxes(e: CheckBoxes, a: CheckBoxes): seq<ClauseViolation>
+    ensures |CheckAllBoxes(e, a)| == 0 ==> e == a
+  {
+    CheckFlag("36B(c)(1)(C)/Item A", "Exception for a separate return", e.separateReturnException, a.separateReturnException)
+    + CheckFlag("36B(d)(3)/L4a", "Alaska", e.alaska, a.alaska)
+    + CheckFlag("36B(d)(3)/L4b", "Hawaii", e.hawaii, a.hawaii)
+    + CheckFlag("36B(d)(3)/L4c", "Other 48 states and DC", e.other48States, a.other48States)
+    + CheckFlag("36B(h)/L9 Yes", "Allocation or year of marriage", e.allocatesYes, a.allocatesYes)
+    + CheckFlag("36B(h)/L9 No", "No allocation, no year of marriage", e.allocatesNo, a.allocatesNo)
+    + CheckFlag("36B(b)(1)/L10 Yes", "One line for the year", e.annualYes, a.annualYes)
+    + CheckFlag("36B(b)(1)/L10 No", "One line for each month", e.annualNo, a.annualNo)
   }
 
   function CheckField(clause: string, reason: string, expected: int, actual: int): seq<ClauseViolation> {
@@ -976,6 +1131,7 @@ module IRC_036B_PremiumTaxCredit {
   {
     CheckBox("36B(b)(2)(A)/col a", "Enrollment premium", expected.enrollmentPremium, actual.enrollmentPremium)
     + CheckBox("36B(b)(2)(B)(i)/col b", "Benchmark premium", expected.benchmarkPremium, actual.benchmarkPremium)
+    + CheckBox("36B(b)(2)(B)(ii)/col c", "Contribution", expected.contribution, actual.contribution)
     + CheckBox("36B(b)(2)(B)/col d", "Benchmark premium over the contribution", expected.maximumAssistance, actual.maximumAssistance)
     + CheckBox("36B(b)(2)/col e", "Premium assistance amount", expected.credit, actual.credit)
     + CheckBox("36B(f)(1)/col f", "Advance payment", expected.advancePayment, actual.advancePayment)
@@ -1015,13 +1171,14 @@ module IRC_036B_PremiumTaxCredit {
     var increase := Clause_36B_f_2_TaxIncrease(excess, e.limit);
     CheckField("36B(d)(1)/L1", "Family size", Clause_36B_d_1_FamilySize(f), r.familySize)
     + CheckField("36B(d)(2)(B)/L2a", "Modified adjusted gross income", Clause_36B_d_2_B_ModifiedAgi(f), r.modifiedAgi)
+    + CheckField("36B(d)(2)(A)(ii)/L2b", "Income of dependents and of children on Form 8814", Clause_36B_f8962_2b_DependentsIncome(f), r.dependentsIncome)
     + CheckField("36B(d)(2)(A)/L3", "Household income", Clause_36B_d_2_A_HouseholdIncome(f), r.householdIncome)
     + CheckField("36B(d)(3)/L4", "Poverty line", Clause_36B_d_3_PovertyLine(f.residences, Clause_36B_d_1_FamilySize(f)), r.povertyLine)
     + CheckField("36B(c)(1)(A)/L5", "Income as a percent of the poverty line", percent.numerator, r.incomePercent * percent.denominator)
     + CheckField("36B(b)(3)(A)/L7", "Applicable percentage, in basis points", e.percentage, r.applicableFigure)
     + CheckBox("36B(b)(2)(B)(ii)/L8a", "Annual contribution", e.annualContribution, r.annualContribution)
     + CheckBox("36B(b)(2)(B)(ii)/L8b", "Monthly contribution", e.monthlyContribution, r.monthlyContribution)
-    + CheckField("36B(b)(1)/L10", "One line for the year (1) or one for each month (0)", if e.usesAnnualLine then 1 else 0, if r.usesAnnualLine then 1 else 0)
+    + CheckAllBoxes(ExpectedBoxes(f, e.usesAnnualLine), r.boxes)
     + (if |e.rows| == |r.rows| then CheckRows(e.rows, r.rows)
        else CheckField("36B(b)(1)/rows", "Number of lines of Part II", |e.rows|, |r.rows|))
     + CheckField("36B(b)(1)/L24", "Total credit", e.credit, r.totalCredit)
@@ -1042,6 +1199,10 @@ module IRC_036B_PremiumTaxCredit {
     [
       ClauseCitation("Clause_36B_d_1_FamilySize", [IrsSourceIds.USC_s36b__d, IrsSourceIds.USC_s36b__d_1, IrsSourceIds.CFR_s1_36b_1__d]),
       ClauseCitation("Clause_36B_d_2_B_ModifiedAgi", [IrsSourceIds.USC_s36b__d_2, IrsSourceIds.CFR_s1_36b_1__e, IrsSourceIds.CORPUS_irs_8962_inst_2025__worksheet_1_1_taxpayer_s_modified_agi_line_2a__b01]),
+      ClauseCitation("Clause_36B_reg_1_e_1_i_ElectedChildren", [IrsSourceIds.CFR_s1_36b_1__e, IrsSourceIds.CORPUS_irs_8962_inst_2025__line_2b__b01]),
+      ClauseCitation("Clause_36B_f8962_2b_DependentsIncome", [IrsSourceIds.USC_s36b__d_2, IrsSourceIds.CORPUS_irs_8962_inst_2025__line_2b__b01]),
+      ClauseCitation("Clause_36B_reg_1_h_Region", [IrsSourceIds.CFR_s1_36b_1__h]),
+      ClauseCitation("Clause_36B_reg_4_a_1_iii_Advance", [IrsSourceIds.CFR_s1_36b_4__a_1_iii]),
       ClauseCitation("Clause_36B_d_2_A_HouseholdIncome", [IrsSourceIds.USC_s36b__d_2, IrsSourceIds.CORPUS_irs_8962_inst_2025__line_3__b01]),
       ClauseCitation("Clause_36B_d_3_PovertyLine", [IrsSourceIds.USC_s36b__d_3, IrsSourceIds.CFR_s1_36b_1__h, IrsSourceIds.CORPUS_irs_8962_inst_2025__line_4__b01]),
       ClauseCitation("Clause_36B_c_1_IncomePercent", [IrsSourceIds.USC_s36b__c_1, IrsSourceIds.USC_s36b__e_1_B, IrsSourceIds.CFR_s1_36b_3__l_1, IrsSourceIds.CFR_s1_36b_3__l_2, IrsSourceIds.CORPUS_irs_8962_inst_2025__worksheet_2_household_income_as_a_percentage__b01]),
@@ -1097,11 +1258,11 @@ module IRC_036B_PremiumTaxCredit {
         OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_C, "Adjusts the benchmark premium for the ages of the members. The adjusted premium is the fact on Form 1095-A column B."),
         OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_D, "Leaves out premiums for benefits that are not essential. Form 1095-A reports the premiums without them (26 CFR 1.36B-5(c)(1)(viii)(A))."),
         OutOfScopeBlock(IrsSourceIds.USC_s36b__b_3_E, "Adds the part of a dental plan's premium for children. Form 1095-A column A includes it (26 CFR 1.36B-5(c)(1)(viii)(B))."),
-        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C, "Employer coverage. Not covered: whether a person can get affordable employer coverage in a month is a fact here (eligibleForOtherCoverage). The engine does not ask it."),
-        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_i, "The test of affordable employer coverage, 9.02 percent of household income for 2025. Not covered: its answer is a fact here, and the engine does not ask it."),
-        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_cont, "The same test for a member of the employee's family. Not covered: its answer is a fact here, and the engine does not ask it."),
-        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_ii, "The test of minimum value, 60 percent of the costs. Not covered: its answer is a fact here, and the engine does not ask it."),
-        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_iii, "Enrollment in the employer plan ends the month's credit. Not covered: it is part of the fact eligibleForOtherCoverage, and the engine does not ask it."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C, "Employer coverage. Not covered: whether a person can get affordable employer coverage in a month is a fact here (eligibleForOtherCoverage). The engine takes only its effect, a benchmark premium of 0 that the taxpayer states, and does not ask by default."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_i, "The test of affordable employer coverage, 9.02 percent of household income for 2025. Not covered: its answer is a fact here, and the engine takes only its effect, when the taxpayer states a benchmark premium of 0."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_cont, "The same test for a member of the employee's family. Not covered: its answer is a fact here, and the engine takes only its effect, when the taxpayer states a benchmark premium of 0."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_ii, "The test of minimum value, 60 percent of the costs. Not covered: its answer is a fact here, and the engine takes only its effect, when the taxpayer states a benchmark premium of 0."),
+        OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_iii, "Enrollment in the employer plan ends the month's credit. Not covered: it is part of the fact eligibleForOtherCoverage, and the engine takes only its effect."),
         OutOfScopeBlock(IrsSourceIds.USC_s36b__c_2_C_iv, "Indexes the percentage of the test of employer coverage, which is a fact here."),
         OutOfScopeBlock(IrsSourceIds.USC_s36b__c_3_A_i, "Which plans qualify. A Marketplace reports only those on Form 1095-A."),
         OutOfScopeBlock(IrsSourceIds.USC_s36b__c_3_A_ii, "Plans of an Exchange with no check before enrollment. Pub. L. 119-21 section 71303(c) starts it with taxable years beginning after December 31, 2027."),
@@ -1240,7 +1401,7 @@ module IRC_036B_PremiumTaxCredit {
   const REG_D2_MAXIMUM := StatuteNumber(420, "Q's monthly enrollment premium, and $420", IrsSourceIds.CFR_s1_36b_3__d_2_ex1)
 
   function PlainMonth(premium: Cents, benchmark: Cents): Month {
-    Month(FromTheFirst, false, [premium], 0, 0, false, benchmark, [], 0, benchmark, NoArrangement)
+    Month(FromTheFirst, false, [premium], 0, 0, false, benchmark, [], false, 0, benchmark, NoArrangement)
   }
 
   lemma Example_LesserOfTwoAmounts(box: BoxReading, income: Dollars)

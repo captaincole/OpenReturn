@@ -772,6 +772,9 @@
     "irs-pub-590b-2025::sec::are-distributions-taxable::b05",
     "irs-pub-590b-2025::sec::early-distribution-repayments-worksheet::b02",
     "irs-pub-590b-2025::sec::early-distribution-repayments-worksheet::b03",
-    "irs-pub-590b-2025::sec::figuring-the-taxable-part-of-your-ira-distribution::b01"
+    "irs-pub-590b-2025::sec::figuring-the-taxable-part-of-your-ira-distribution::b01",
+    "irs-8814-face-2025::sec::face-part-i::b01",
+    "irs-8962-inst-2025::sec::line-2b::b01",
+    "irs-8962-face-2025::sec::face-header::b01"
   ]
 }

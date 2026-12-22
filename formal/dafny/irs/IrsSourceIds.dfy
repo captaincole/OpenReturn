@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       111 section IDs, 5419 block IDs
+ * Constants:       111 section IDs, 5422 block IDs
  */
 
 module IrsSourceIds {
@@ -1831,6 +1831,7 @@ module IrsSourceIds {
   const CORPUS_irs_8801_inst_2025__line_22__b01: string := "irs-8801-inst-2025::sec::line-22::b01"
   const CORPUS_irs_8801_inst_2025__line_4__b01: string := "irs-8801-inst-2025::sec::line-4::b01"
   const CORPUS_irs_8801_inst_2025__part_i_net_minimum_tax_on_exclusion__b01: string := "irs-8801-inst-2025::sec::part-i-net-minimum-tax-on-exclusion::b01"
+  const CORPUS_irs_8814_face_2025__face_part_i__b01: string := "irs-8814-face-2025::sec::face-part-i::b01"
   const CORPUS_irs_8824_face_2025__face_part_ii__b01: string := "irs-8824-face-2025::sec::face-part-ii::b01"
   const CORPUS_irs_8824_face_2025__face_part_iii__b01: string := "irs-8824-face-2025::sec::face-part-iii::b01"
   const CORPUS_irs_8824_face_2025__face_part_iii__b02: string := "irs-8824-face-2025::sec::face-part-iii::b02"
@@ -1917,6 +1918,7 @@ module IrsSourceIds {
   const CORPUS_irs_8960_face_2025__face_part_i__b01: string := "irs-8960-face-2025::sec::face-part-i::b01"
   const CORPUS_irs_8960_face_2025__face_part_ii__b01: string := "irs-8960-face-2025::sec::face-part-ii::b01"
   const CORPUS_irs_8960_face_2025__face_part_iii__b01: string := "irs-8960-face-2025::sec::face-part-iii::b01"
+  const CORPUS_irs_8962_face_2025__face_header__b01: string := "irs-8962-face-2025::sec::face-header::b01"
   const CORPUS_irs_8962_face_2025__face_part_i__b01: string := "irs-8962-face-2025::sec::face-part-i::b01"
   const CORPUS_irs_8962_face_2025__face_part_ii__b01: string := "irs-8962-face-2025::sec::face-part-ii::b01"
   const CORPUS_irs_8962_face_2025__face_part_ii__b02: string := "irs-8962-face-2025::sec::face-part-ii::b02"
@@ -1928,6 +1930,7 @@ module IrsSourceIds {
   const CORPUS_irs_8962_inst_2025__line_10__b01: string := "irs-8962-inst-2025::sec::line-10::b01"
   const CORPUS_irs_8962_inst_2025__line_28__b01: string := "irs-8962-inst-2025::sec::line-28::b01"
   const CORPUS_irs_8962_inst_2025__line_28__b02: string := "irs-8962-inst-2025::sec::line-28::b02"
+  const CORPUS_irs_8962_inst_2025__line_2b__b01: string := "irs-8962-inst-2025::sec::line-2b::b01"
   const CORPUS_irs_8962_inst_2025__line_3__b01: string := "irs-8962-inst-2025::sec::line-3::b01"
   const CORPUS_irs_8962_inst_2025__line_4__b01: string := "irs-8962-inst-2025::sec::line-4::b01"
   const CORPUS_irs_8962_inst_2025__line_8a__b01: string := "irs-8962-inst-2025::sec::line-8a::b01"

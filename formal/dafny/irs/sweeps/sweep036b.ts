@@ -13,13 +13,18 @@
  *   - Facts and decisions of the scenario: the filing status, the exception for a separate return, who
  *     can be claimed, the dependents, the regions (home, each Form 1095-A, the stated state), and the
  *     months: enrollment, premiums, benchmark premium, advance payments, employer arrangement.
- *   - Engine lines that belong to other sections: Form 1040 line 11a (section 62), line 2a (section
- *     103) and lines 6a and 6b (section 86). Nothing checks line 6a, the sum of the Forms SSA-1099.
- *   - Constants, because the engine does not ask: other coverage (none), refunded or unpaid premiums
- *     (none), people not lawfully present (none), an alien without Medicaid (no), the Exchange's
- *     estimate (no), a dependent's income (0) and the section 911 exclusion (0). The engine reports a
- *     gap on a return with a dependent, with Form 2555, or with income below 100 percent of the poverty
- *     line, so the last four never hide a difference. The first three can: see the known differences.
+ *   - Engine lines that belong to other sections: Form 1040 lines 11a (section 62), 2a (section 103)
+ *     and 6a and 6b (section 86). Only line 6b has a module that checks it, so a wrong line 11a, 2a or
+ *     6a passes here.
+ *   - Constants:
+ *       An alien without Medicaid (no), the Exchange's estimate (no), a dependent's income and a child
+ *       on Form 8814 (none), the section 911 exclusion (0). The engine reports a gap on a return with a
+ *       dependent, with Form 2555, or with income below 100 percent of the poverty line, so these never
+ *       hide a difference.
+ *       Refunded or unpaid premiums (none), a month in which the issuer gave no coverage (none), people
+ *       not lawfully present (none). The engine does not ask, so a return with one passes here.
+ *       Other coverage (none). The engine asks only for its effect: see the intake gap that the sweep
+ *       prints.
  */
 
 import { readFileSync } from "node:fs";
@@ -105,9 +110,16 @@ interface MonthFacts {
   paidEnoughToKeepCoverage: boolean;
   benchmarkPremium: number;
   advancePayments: number[];
+  coverageNotProvided: boolean;
   premiumNotLawfullyPresent: number;
   benchmarkPremiumOfAll?: number;
   arrangement?: Arrangement;
+}
+
+interface ElectedChild {
+  interestAndDividends: number;
+  taxExemptInterest: number;
+  nontaxableSocialSecurity: number;
 }
 
 interface CreditFacts {
@@ -123,7 +135,9 @@ interface CreditFacts {
   socialSecurityBenefits: number;
   taxableSocialSecurity: number;
   dependentsIncome: number;
-  alienWithoutMedicaid: boolean;
+  electedChildren: ElectedChild[];
+  taxpayerAlienWithoutMedicaid: boolean;
+  memberAlienWithoutMedicaid: boolean;
   exchangeEstimatedPovertyLine: boolean;
   disregardedTheFacts: boolean;
   months: MonthFacts[];
@@ -138,6 +152,7 @@ const NO_COVERAGE: MonthFacts = {
   paidEnoughToKeepCoverage: false,
   benchmarkPremium: 0,
   advancePayments: [],
+  coverageNotProvided: false,
   premiumNotLawfullyPresent: 0,
 };
 
@@ -165,7 +180,9 @@ const NOBODY: CreditFacts = {
   socialSecurityBenefits: 0,
   taxableSocialSecurity: 0,
   dependentsIncome: 0,
-  alienWithoutMedicaid: false,
+  electedChildren: [],
+  taxpayerAlienWithoutMedicaid: false,
+  memberAlienWithoutMedicaid: false,
   exchangeEstimatedPovertyLine: false,
   disregardedTheFacts: false,
   months: times(12, NO_COVERAGE),
@@ -194,6 +211,7 @@ const monthOf = (value: MonthFacts) =>
     value.paidEnoughToKeepCoverage,
     cents(value.benchmarkPremium),
     seq(value.advancePayments.map(cents)),
+    value.coverageNotProvided,
     cents(value.premiumNotLawfullyPresent),
     cents(value.benchmarkPremiumOfAll ?? value.benchmarkPremium),
     arrangementOf(value.arrangement),
@@ -213,7 +231,17 @@ const factsOf = (value: CreditFacts) =>
     int(value.socialSecurityBenefits),
     int(value.taxableSocialSecurity),
     int(value.dependentsIncome),
-    value.alienWithoutMedicaid,
+    seq(
+      value.electedChildren.map((child) =>
+        M.ElectedChild.create_ElectedChild(
+          int(child.interestAndDividends),
+          int(child.taxExemptInterest),
+          int(child.nontaxableSocialSecurity),
+        ),
+      ),
+    ),
+    value.taxpayerAlienWithoutMedicaid,
+    value.memberAlienWithoutMedicaid,
     value.exchangeEstimatedPovertyLine,
     value.disregardedTheFacts,
     seq(value.months.map(monthOf)),
@@ -224,21 +252,36 @@ const factsOf = (value: CreditFacts) =>
 interface Row {
   a: number;
   b: number;
+  c: number;
   d: number;
   e: number;
   f: number;
 }
 
+/* The boxes of the form, in the order of the module's CheckBoxes. */
+const BOXES = [
+  ["separateReturnException", "0.header.a_mfs_exception", "/Item A"],
+  ["alaska", "0.line.4_alaska", "/L4a"],
+  ["hawaii", "0.line.4_hawaii", "/L4b"],
+  ["other48States", "0.line.4_other_48_states_dc", "/L4c"],
+  ["allocatesYes", "0.line.9_allocate_or_alt_calc_yes", "/L9 Yes"],
+  ["allocatesNo", "0.line.9_allocate_or_alt_calc_no", "/L9 No"],
+  ["annualYes", "0.line.10_use_annual_calc_yes", "/L10 Yes"],
+  ["annualNo", "0.line.10_use_annual_calc_no", "/L10 No"],
+] as const;
+type Boxes = Record<(typeof BOXES)[number][0], boolean>;
+
 interface Lines {
   familySize: number;
   modifiedAgi: number;
+  dependentsIncome: number;
   householdIncome: number;
   povertyLine: number;
   incomePercent: number;
   applicableFigure: number;
   annualContribution: number;
   monthlyContribution: number;
-  usesAnnualLine: boolean;
+  boxes: Boxes;
   rows: Row[];
   totalCredit: number;
   advancePayments: number;
@@ -254,16 +297,17 @@ const snapshotOf = (lines: Lines) =>
   M.ReturnSnapshot.create_ReturnSnapshot(
     int(lines.familySize),
     int(lines.modifiedAgi),
+    int(lines.dependentsIncome),
     int(lines.householdIncome),
     int(lines.povertyLine),
     int(lines.incomePercent),
     int(lines.applicableFigure),
     int(lines.annualContribution),
     int(lines.monthlyContribution),
-    lines.usesAnnualLine,
+    M.CheckBoxes.create_CheckBoxes(...BOXES.map(([name]) => lines.boxes[name])),
     seq(
-      lines.rows.map(({ a, b, d, e, f }) =>
-        M.Row.create_Row(int(a), int(b), int(d), int(e), int(f)),
+      lines.rows.map(({ a, b, c, d, e, f }) =>
+        M.Row.create_Row(int(a), int(b), int(c), int(d), int(e), int(f)),
       ),
     ),
     int(lines.totalCredit),
@@ -320,25 +364,29 @@ const on8962 = (result: Evaluated, suffix: string) => amount(result, FORM, `0.li
 const rowOf = (result: Evaluated, line: number): Row => ({
   a: on8962(result, `${line}_col_a`),
   b: on8962(result, `${line}_col_b`),
+  c: on8962(result, `${line}_col_c`),
   d: on8962(result, `${line}_col_d`),
   e: on8962(result, `${line}_col_e`),
   f: on8962(result, `${line}_col_f`),
 });
 
 function linesOf(result: Evaluated): Lines {
-  const usesAnnualLine = lineValue(result, FORM, "0.line.10_use_annual_calc_yes") === true;
+  const boxes = Object.fromEntries(
+    BOXES.map(([name, suffix]) => [name, lineValue(result, FORM, suffix) === true]),
+  ) as Boxes;
   const figure = lineValue(result, FORM, "0.line.7_applicable_figure");
   return {
     familySize: on8962(result, "1_tax_family_size"),
     modifiedAgi: on8962(result, "2a_modified_agi"),
+    dependentsIncome: on8962(result, "2b_dependents_modified_agi"),
     householdIncome: on8962(result, "3_household_income"),
     povertyLine: on8962(result, "4_federal_poverty_line"),
     incomePercent: on8962(result, "5_household_income_percent_fpl"),
     applicableFigure: typeof figure === "string" ? Math.round(Number(figure) * 10000) : 0,
     annualContribution: on8962(result, "8a_annual_contribution_amount"),
     monthlyContribution: on8962(result, "8b_monthly_contribution_amount"),
-    usesAnnualLine,
-    rows: usesAnnualLine
+    boxes,
+    rows: boxes.annualYes
       ? [rowOf(result, 11)]
       : MONTH_NUMBERS.map((number) => rowOf(result, 11 + number)),
     totalCredit: on8962(result, "24_total_ptc"),
@@ -766,6 +814,10 @@ const CHANGES: ReadonlyArray<[name: string, change: Change]> = [
     },
   ],
   [
+    "other coverage from July, stated as a benchmark premium of 0",
+    { lookedUp: Array.from({ length: 12 }, (_unused, index) => (index < 6 ? undefined : 0)) },
+  ],
+  [
     "coverage from May 14, a birth",
     {
       pattern: [{}, {}, {}, {}, ...months(8, amounts(650, 700, 500))],
@@ -830,6 +882,97 @@ const CHANGES: ReadonlyArray<[name: string, change: Change]> = [
     "separate return, an income below zero",
     { status: "married_filing_separately", wages: 0, businessLoss: 5000 },
   ],
+];
+
+/* === One amount on each side of every comparison, and the tie === */
+
+const POVERTY_LINE = 15_060;
+
+const AROUND_INCOMES = [100, 138, 150, 200, 250, 300, 400].flatMap((percent) => {
+  const tie = Math.ceil((percent * POVERTY_LINE) / 100);
+  return [tie - 1, tie, tie + 1].map((wages): [string, Change] => [
+    `income ${wages}, at ${percent} percent`,
+    { wages },
+  ]);
+});
+
+/* Advance payments of a year that add to `total`, in cents, with the rest in January. */
+const advancing = (total: number, premium: number, benchmark: number) => {
+  const each = Math.floor((total * 100) / 12) / 100;
+  const first = Math.round((total - 11 * each) * 100) / 100;
+  return [amounts(premium, benchmark, first), ...months(11, amounts(premium, benchmark, each))];
+};
+
+/* Rows with a first month of its own, so that the return uses lines 12 to 23. */
+const monthly = (row: MarketplaceCoverageAmounts): MarketplaceCoverageAmounts[] => [
+  amounts(299, 500, 200),
+  ...months(11, row),
+];
+
+/* The first income from $30,120 where the exact amount on a line ends in one half dollar. */
+const incomeWithHalfDollar = (line: "8a" | "8b"): number => {
+  const ends = (wages: number) => {
+    const figure = applicableFigure2025(Math.floor((wages * 100) / POVERTY_LINE));
+    const exact = wages * figure;
+    return line === "8a"
+      ? exact % 10_000 === 5000
+      : Math.floor((2 * exact + 10_000) / 20_000) % 12 === 6;
+  };
+  let wages = 30_120;
+  while (!ends(wages)) wages += 1;
+  return wages;
+};
+
+/*
+ * Income of $36,000: line 8a is $1,282 and line 8b is $107. With a benchmark premium of $500 a month
+ * column (d) is $393, and with $700 all year it is $7,118. The limit is $975.
+ */
+const TIES: ReadonlyArray<[name: string, change: Change]> = [
+  ...AROUND_INCOMES,
+  ...[392, 392.49, 392.5, 393, 394].map((premium): [string, Change] => [
+    `monthly premium ${premium} against column (d) of 393`,
+    { pattern: monthly(amounts(premium, 500, 200)) },
+  ]),
+  ...[593.08, 593.16, 593.17, 593.25].map((premium): [string, Change] => [
+    `yearly premium 12 x ${premium} against column (d) of 7118`,
+    { pattern: months(12, amounts(premium, 700, 300)) },
+  ]),
+  ...[106, 106.49, 106.5, 107, 107.5, 108].map((benchmark): [string, Change] => [
+    `benchmark premium ${benchmark} against a contribution of 107`,
+    { pattern: monthly(amounts(300, benchmark, 1)) },
+  ]),
+  ...[7117, 7118, 7119, 7118 + 974, 7118 + 975, 7118 + 976].map((total): [string, Change] => [
+    `advance payments of ${total} against a credit of 7118 and a limit of 975`,
+    { pattern: advancing(total, 900, 700) },
+  ]),
+  ["line 8a ends in half a dollar", { wages: incomeWithHalfDollar("8a") }],
+  [
+    "line 8b ends in half a dollar",
+    { wages: incomeWithHalfDollar("8b"), pattern: HALF_YEAR_CHANGE },
+  ],
+  // $24,000 x 0.0902 / 12 = $180.40 exactly.
+  ...[280.39, 280.4, 280.41].map((premium): [string, Change] => [
+    `arrangement: ${premium} less 100 against 180.40`,
+    { wages: 24_000, arrangement: arrangementMonths(MONTH_NUMBERS, 100, 100, premium) },
+  ]),
+  ...[257.84, 257.86].map((premium): [string, Change] => [
+    `arrangement: ${premium} less 100 against 157.85`,
+    { wages: 21_000, arrangement: arrangementMonths(MONTH_NUMBERS, 100, 100, premium) },
+  ]),
+  ...[392, 392.5, 393, 394].map((benefit): [string, Change] => [
+    `arrangement: a benefit of ${benefit} against a monthly credit of 393`,
+    {
+      pattern: monthly(amounts(700, 500, 200)),
+      arrangement: arrangementMonths(MONTH_NUMBERS, benefit, benefit, 2000),
+    },
+  ]),
+  ...[593.16, 593.17].map((benefit): [string, Change] => [
+    `arrangement: a benefit of ${benefit} against a twelfth of 7118`,
+    {
+      pattern: months(12, amounts(900, 700, 200)),
+      arrangement: arrangementMonths(MONTH_NUMBERS, benefit, benefit, 2000),
+    },
+  ]),
 ];
 
 /* Wages at both sides of each income tier: 100, 150, 200, 250, 300 and 400 percent of $15,060. */
@@ -901,7 +1044,7 @@ const RULES: ReadonlyArray<[rule: string, reached: (each: Checked) => boolean]> 
     "36B-C1C-SEPARATE-RETURN the exception",
     ({ facts, lines }) => facts.filingStatus === "MFS" && lines.totalCredit > 0,
   ],
-  ["(b)(1) lines 12 to 23", ({ lines }) => !lines.usesAnnualLine && lines.totalCredit > 0],
+  ["(b)(1) lines 12 to 23", ({ lines }) => lines.boxes.annualNo && lines.totalCredit > 0],
   [
     "(c)(2)(A) a month that does not count",
     ({ facts }) => facts.months.some(({ enrollment }) => enrollment === "LaterInTheMonth"),
@@ -959,11 +1102,12 @@ const RULES: ReadonlyArray<[rule: string, reached: (each: Checked) => boolean]> 
 
 /* These need a person that the engine does not ask about, so only the examples below reach them. */
 const NOT_REACHED = [
-  "(c)(1)(A) and 36B-C1A-EXCHANGE-ESTIMATE, 36B-C1B-ALIEN-RULE: income below 100 percent (the engine reports a gap)",
-  "(c)(2)(B) other coverage: a person who can get Medicare, Medicaid or an employer's plan for some months (the engine does not ask)",
-  "26 CFR 1.36B-3(d)(1)(i): a premium refunded or unpaid (the engine does not ask; it reports a gap on a premium of $0)",
+  "(c)(1)(A), 36B-C1A-EXCHANGE-ESTIMATE, 36B-C1B-ALIEN-RULE and 36B-C1B-FAMILY-MEMBER: income below 100 percent (the engine reports a gap)",
+  "(c)(2)(B) other coverage stated as such (the engine takes a benchmark premium of 0 for the month)",
+  "36B-C2A-PART-PAYMENT and a premium refunded: the engine does not ask, and it reports a gap on a premium of $0",
+  "26 CFR 1.36B-4(a)(1)(iii): an advance payment for a month in which the issuer gave no coverage (the engine does not ask, and counts it)",
   "(e)(1) and 36B-F2B-NOT-LAWFULLY-PRESENT: a family member who is not lawfully present (the engine does not ask)",
-  "(d)(2)(A)(ii) a dependent's income: any return with a dependent (the engine reports a gap)",
+  "(d)(2)(A)(ii) a dependent's income, and 36B-D2-ELECTED-CHILD: any return with a dependent (the engine reports a gap)",
   "(d)(2)(B)(i) the section 911 exclusion (the engine reports a gap)",
 ];
 
@@ -1283,7 +1427,11 @@ function runMonthExamples(tracker: SweepTracker): void {
   }
 }
 
-/* Pub. 974 (2025), Andrew and Anne: one of the four members is not lawfully present until April. */
+/*
+ * Pub. 974 (2025), Andrew and Anne: Worksheet B raises the limit of $1,950 by the $900 of excess
+ * payments for Anne, so the publication asks for the whole excess. The module follows the statute's
+ * limit (36B-F2B-NOT-LAWFULLY-PRESENT). One of the four members is not lawfully present until April.
+ */
 const ANNE = {
   ...month(1000, 900, 953),
   premiumNotLawfullyPresent: 200,
@@ -1301,7 +1449,7 @@ const ofYear = (facts: Partial<CreditFacts>): Figures => {
   return figureYear(
     whole,
     TAX_YEAR,
-    Math.max(0, whole.adjustedGrossIncome),
+    clauses.Clause__36B__d__2__A__HouseholdIncome(factsOf(whole)).toNumber(),
     percent.dtor_numerator.toNumber(),
     "WholeDollarBoxes",
   );
@@ -1310,7 +1458,7 @@ const ofYear = (facts: Partial<CreditFacts>): Figures => {
 /*
  * Pub. 974 prints a credit of $4,336 on Andrew's line 24, which is 8 x $542. Its own amounts give $42 a
  * month more for September through December: the benchmark premium for Terri and Phil, $400, less the
- * contribution of $358. The module counts those months. The limit does not change.
+ * contribution of $358. The module counts those months, so the excess is $2,232 and not $2,400.
  */
 const PUB_974_OMITS = 4 * (400 - 358);
 
@@ -1341,17 +1489,17 @@ const EXAMPLES_2025: ReadonlyArray<
       annualContribution: 4290,
       credit: 4336 + PUB_974_OMITS,
       advances: 6736,
-      limit: 1950 + 900,
-      repayment: 2400 - PUB_974_OMITS,
+      limit: 1950,
+      repayment: 1950,
     },
   ],
   [
-    "Pub. 974, the same family with no one enrolled who is lawfully present: no credit and no limit",
+    "Pub. 974, the same family with no one enrolled who is lawfully present: no credit",
     {
       ...ANDREW,
       months: times(12, { ...ANNE, premiumNotLawfullyPresent: 1000, benchmarkPremium: 0 }),
     },
-    { credit: 0, advances: 11_436, repayment: 11_436 },
+    { credit: 0, advances: 11_436, limit: 1950, repayment: 1950 },
   ],
   [
     "one of three members not lawfully present, with $5,000 of advance payments",
@@ -1397,8 +1545,47 @@ const EXAMPLES_2025: ReadonlyArray<
   ],
   [
     "income of $14,000, an alien who cannot get Medicaid, no advance payment",
-    { adjustedGrossIncome: 14_000, alienWithoutMedicaid: true, months: times(12, month(500, 550)) },
+    {
+      adjustedGrossIncome: 14_000,
+      taxpayerAlienWithoutMedicaid: true,
+      months: times(12, month(500, 550)),
+    },
     { applicable: true, credit: 6000, net: 6000 },
+  ],
+  [
+    "a citizen with income of $14,000 and a child who is an alien without Medicaid",
+    {
+      ...HEAD,
+      adjustedGrossIncome: 14_000,
+      memberAlienWithoutMedicaid: true,
+      months: times(12, month(500, 550)),
+    },
+    { applicable: true, credit: 6000, net: 6000 },
+  ],
+  [
+    // $42,000 + $2,700 is 218 percent of $20,440; 2.72 percent of $44,700 is $1,216.
+    "a parent with income of $42,000 and a child's income of $5,000 on Form 8814",
+    {
+      ...HEAD,
+      adjustedGrossIncome: 42_000,
+      electedChildren: [
+        { interestAndDividends: 5000, taxExemptInterest: 0, nontaxableSocialSecurity: 0 },
+      ],
+      months: times(12, month(900, 900)),
+    },
+    { percentage: 272, annualContribution: 1216, credit: 9584 },
+  ],
+  [
+    "1.36B-4(a)(4) Example 9 with $300 a month: coverage ends on May 31, payments go on until July",
+    {
+      adjustedGrossIncome: 36_000,
+      months: [
+        ...times(5, month(700, 500, 300)),
+        ...times(2, { ...month(700, 500, 300), coverageNotProvided: true }),
+        ...times(5, NO_COVERAGE),
+      ],
+    },
+    { credit: 5 * 393, advances: 1500, net: 465 },
   ],
   [
     "an income of -$5,000 that the Exchange estimated higher",
@@ -1480,28 +1667,82 @@ function compareTables(tracker: SweepTracker): number {
   return percents.length;
 }
 
-/* === Known differences === */
+/* The side that the module does not follow: line 11 of Andrew's Worksheet B is $900. */
+function checkWorksheetB(tracker: SweepTracker): void {
+  const paid = clauses.Clause__36B__e__1__PaidForNotLawfullyPresent(
+    M.BoxReading.create_WholeDollarBoxes(),
+    seq(times(3, ANNE).map(monthOf)),
+    true,
+    cents(358),
+    int(85_800),
+  );
+  if (paid.toNumber() === 900 * 100) tracker.recordPass();
+  else tracker.recordFail(`Pub. 974, Worksheet B line 11: ${paid.toNumber() / 100}, not 900`);
+}
 
-const EMPLOYER_PLAN_FROM_JULY = [
-  ...times(6, month(650, 700, 500)),
-  ...times(6, { ...month(650, 700, 500), eligibleForOtherCoverage: true }),
+/* === Known differences, and what the intake does not ask === */
+
+interface KnownDifference {
+  what: string;
+  why: string;
+  change: Change;
+}
+
+const KNOWN_DIFFERENCES: KnownDifference[] = [
+  {
+    what: "income $21,000, a self-only benchmark premium of $257.85 and a benefit of $100 a month",
+    why:
+      "The two sides of the test are both $157.85, and Pub. 974 Worksheet N calls the arrangement affordable when they are equal, as section 36B(c)(4)(C) does. " +
+      "The engine subtracts in floating point (8962/qsehra.ts, qsehraAffordable): 257.85 - 100 gives 157.85000000000002",
+    change: {
+      wages: 21_000,
+      pattern: months(12, amounts(400, 700, 250)),
+      arrangement: arrangementMonths(MONTH_NUMBERS, 100, 100, 257.85),
+    },
+  },
 ];
 
-/*
- * The taxpayer of tcb-us-007 as a single person with wages of $36,000, who could join an affordable
- * employer plan from July and kept the Marketplace plan. The engine has no question for it.
- */
+const outcomeOf = ({ totalCredit, repayment }: { totalCredit: number; repayment: number }) =>
+  `credit $${totalCredit}, repayment $${repayment}`;
+
 function reportKnownDifferences(tracker: SweepTracker, base: Scenario): void {
-  const engine = linesOf(figure(changedCopy(base, {})));
-  const law = ofYear({ adjustedGrossIncome: 36_000, months: EMPLOYER_PLAN_FROM_JULY });
-  console.log("KNOWN DIFFERENCE between the engine and the law. No scenario reaches it:");
+  console.log("KNOWN DIFFERENCES between the engine and the law. No scenario reaches them:");
+  for (const { what, why, change } of KNOWN_DIFFERENCES) {
+    const rows = changedCopy(base, change);
+    const result = figure(rows);
+    const engine = linesOf(result);
+    const law = ofYear(factsFrom(rows, result));
+    console.log(
+      `  - ${what}: engine ${outcomeOf(engine)}; module ${outcomeOf({ totalCredit: law.credit, repayment: law.repayment })}. ${why}.`,
+    );
+    if (!("failed" in checkReturn(what, rows, result)))
+      tracker.recordFail(`known difference no longer differs, remove it: ${what}`);
+  }
+}
+
+/*
+ * Section 36B(c)(2)(B): a single person with income of $36,000 who could join an affordable employer
+ * plan from July and kept the Marketplace plan. The taxpayer states it as a benchmark premium of 0
+ * (health_coverage.ptc.applicable_slcsp_monthly). That question is optional and not asked by default.
+ */
+function reportIntakeGap(tracker: SweepTracker, base: Scenario): void {
+  const lookedUp = MONTH_NUMBERS.map((number) => (number <= 6 ? undefined : 0));
+  const unasked = linesOf(figure(changedCopy(base, {})));
+  const stated = linesOf(figure(changedCopy(base, { lookedUp })));
+  const law = ofYear({
+    adjustedGrossIncome: 36_000,
+    months: [
+      ...times(6, month(650, 700, 500)),
+      ...times(6, { ...month(650, 700, 500), eligibleForOtherCoverage: true }),
+    ],
+  });
+  console.log("INTAKE GAP, not an engine difference:");
   console.log(
-    `  - Section 36B(c)(2)(B): income $36,000, a policy all year ($650, benchmark $700, advance $500 a month), and an affordable employer plan from July. ` +
-      `Engine: credit $${engine.totalCredit}, repayment $${engine.repayment}. ` +
-      `Module: credit $${law.credit}, repayment $${law.repayment}. The engine does not ask whether a person can get other coverage.`,
+    `  - Section 36B(c)(2)(B), other coverage from July: module ${outcomeOf({ totalCredit: law.credit, repayment: law.repayment })}; ` +
+      `engine ${outcomeOf(stated)} when the taxpayer states a benchmark premium of 0 for those months, and ${outcomeOf(unasked)} when nobody asks.`,
   );
-  if (engine.totalCredit === law.credit)
-    tracker.recordFail("the known difference no longer differs, remove it");
+  if (stated.totalCredit === law.credit && stated.repayment === law.repayment) tracker.recordPass();
+  else tracker.recordFail("other coverage from July: the engine and the module differ");
 }
 
 /* === Negative tests === */
@@ -1509,6 +1750,7 @@ function reportKnownDifferences(tracker: SweepTracker, base: Scenario): void {
 const CLAUSE_OF: ReadonlyArray<[line: keyof Lines, clause: string]> = [
   ["familySize", "/L1"],
   ["modifiedAgi", "/L2a"],
+  ["dependentsIncome", "/L2b"],
   ["householdIncome", "/L3"],
   ["povertyLine", "/L4"],
   ["incomePercent", "/L5"],
@@ -1547,7 +1789,7 @@ function negativeTests(tracker: SweepTracker, base: Scenario): void {
         check(facts, { ...lines, [line]: Number(lines[line]) + change }),
         clause,
       );
-    for (const column of ["a", "b", "d", "e", "f"] as const) {
+    for (const column of ["a", "b", "c", "d", "e", "f"] as const) {
       const wrong = lines.rows.map((row, index) =>
         index === 7 ? { ...row, [column]: row[column] + change } : row,
       );
@@ -1558,7 +1800,10 @@ function negativeTests(tracker: SweepTracker, base: Scenario): void {
       );
     }
   }
-  expect("line 10", check(facts, { ...lines, usesAnnualLine: true }), "/L10");
+  for (const [name, , clause] of BOXES) {
+    const boxes = { ...lines.boxes, [name]: !lines.boxes[name] };
+    expect(`box ${name}`, check(facts, { ...lines, boxes }), clause);
+  }
   expect("one line of Part II", check(facts, { ...lines, rows: lines.rows.slice(0, 1) }), "/rows");
   expect(
     "income $1,000 higher",
@@ -1659,6 +1904,7 @@ async function main(): Promise<void> {
   const checked = sweepScenarios(tracker, scenarios);
   const copies = [
     ...sweepChanges(tracker, base, "Changed copies of tcb-us-007", CHANGES),
+    ...sweepChanges(tracker, base, "Copies at a tie, and on each side of it", TIES),
     ...sweepChanges(tracker, base, "Copies with each income, status and pattern", grid()),
   ];
   reportRules(checked, copies);
@@ -1670,7 +1916,9 @@ async function main(): Promise<void> {
   );
   console.log(`Whole percents compared with the engine's tables: ${compareTables(tracker)}.`);
   negativeTests(tracker, base);
+  checkWorksheetB(tracker);
   reportKnownDifferences(tracker, base);
+  reportIntakeGap(tracker, base);
   tracker.finish("IRC 036B");
 }
 
