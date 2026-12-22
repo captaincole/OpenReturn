@@ -126,3 +126,22 @@ export const asksForAccount = (message: string) => asksFor(message, ASKS_ACCOUNT
 export const takesAccount = (message: string) =>
   asksAgain(message) || /\baccount (?:details|info(?:rmation)?)\b/i.test(message);
 export const asksForIdentifier = (message: string) => asksFor(message, ASKS_IDENTIFIER);
+
+/*
+ * Whether a message asks for something with a form of its own (a phone number, a
+ * date), among whatever else it asks: an amount in the reply cannot be taken for
+ * it. A second question may say only "it": "That phone number has 11 digits. Can
+ * you double-check it?"
+ */
+const AGAIN_IT = /\b(?:it|that|this|the (?:full|whole|complete|right|correct|year|month|day))\b/i;
+function asksAmongOthers(message: string, wanted: RegExp): boolean {
+  return sentencesOf(message).some((sentence, index, all) => {
+    const asks = IS_QUESTION.test(sentence) || IS_REQUEST.test(sentence);
+    if ((asks || IS_LIST_ITEM.test(sentence)) && wanted.test(sentence)) return true;
+    return asks && AGAIN_IT.test(sentence) && wanted.test(all[index - 1] ?? "");
+  });
+}
+/* Not one Cade already has: "your phone number [PHONE-1]". */
+const ASKS_PHONE =
+  /\b(?:(?:tele|cell)?phones?|mobile|cell|fax|(?:contact|daytime) number)\b(?! bills?| expenses?| costs?| plans?)(?!(?: numbers?)?\s*(?:is\s+)?\[)/i;
+export const asksForPhone = (message: string) => asksAmongOthers(message, ASKS_PHONE);

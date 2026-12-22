@@ -1,4 +1,5 @@
 import { PLACEHOLDER_RE } from "@openreturn/engine";
+import { findContacts, knownContacts } from "./contacts";
 import type { Found } from "./idFields";
 import { type KnownId, knownNumbers, type Span } from "./idKnown";
 import { findNumbers } from "./idMatcher";
@@ -22,8 +23,8 @@ import { type Held, nextToken } from "./tokens";
 export type Finder = (reading: Reading, context: string) => Found[];
 export type Sweeper = (reading: Reading, known: ReadonlyArray<KnownId>, context: string) => Span[];
 
-const FINDERS: Finder[] = [findNumbers];
-const SWEEPERS: Sweeper[] = [knownNumbers];
+const FINDERS: Finder[] = [findNumbers, findContacts];
+const SWEEPERS: Sweeper[] = [knownNumbers, knownContacts];
 
 export interface IdMatch {
   kind: Kind;

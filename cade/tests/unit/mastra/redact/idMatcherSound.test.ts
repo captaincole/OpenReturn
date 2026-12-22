@@ -73,7 +73,6 @@ describe("what is not an ID is left alone", () => {
     [
       "wages $85,000.00 and withholding 12000",
       "Oakland, CA 94606-1234",
-      "call 555-123-4567",
       "born 01/02/1980, filed 2024-04-15",
       "CUSIP 037833100",
       "Form 1040 line 35a, Form 8888, box 12a code D",
@@ -153,7 +152,7 @@ describe("structured values and keys round-trip", () => {
     expect(masked.employee).toEqual({ ssn: "[SSN-1]" });
     expect(masked.boxes).toEqual({ box1: 85000, box2: 12000.55, code: "A1B2 12345" });
     expect(masked.ssnLast4).toBe("3456");
-    expect(masked.phone).toBe("5551234567");
+    expect(masked.phone).toBe("[PHONE-1]");
   });
   it("IDs inside serialized JSON and error text are covered", async () => {
     const { tokenizer } = await freshTokenizer();

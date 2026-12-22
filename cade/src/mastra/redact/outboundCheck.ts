@@ -15,11 +15,20 @@ import { allValues } from "../db/idVault";
  *
  * - a nine-digit number (a tax ID or a routing number): run together, or grouped
  *   as an SSN (3-2-4) or an EIN (2-7);
- * - an all-digit number of eight digits or more (an account): run together.
+ * - an all-digit number of eight digits or more (an account): run together;
+ * - a phone number of ten digits, with or without its 1: run together, or in its
+ *   three groups;
+ * - an email address, in either case.
  *
  * A shorter account can equal an amount, and stopping a turn over an amount
  * would be a fault of its own.
  */
+
+/* What the check reads of a vault entry. A phone number and an address were called so, or have the form. */
+interface HeldValue {
+  value: string;
+  kind?: string;
+}
 
 /* A whole run of digits, or nine digits in one of the two groupings, with no digit on either side. */
 const DIGITS = /(?<!\d)(?:\d{3}-\d{2}-\d{4}|\d{2}-\d{7}|\d+)(?!\d)/g;
@@ -35,18 +44,41 @@ export class OutboundIdError extends Error {
   }
 }
 
-/* How many times a number from `held` is written out under `request`, in any string, key or number. */
-export function heldIdsIn(request: unknown, held: ReadonlyArray<{ value: string }>): number {
+const TEN_DIGITS = /(?<!\d)\(?\d{3}\)?[-. ]{0,2}\d{3}[-. ]?\d{4}(?!\d)/g;
+/* Counts the phone numbers and addresses on file in a text; undefined when none are. */
+function contactsIn(held: ReadonlyArray<HeldValue>): ((text: string) => number) | undefined {
+  const phones = new Set<string>();
+  const addresses = new Set<string>();
+  for (const { kind, value } of held) {
+    if (kind === "EMAIL") addresses.add(value.replace(/\s/g, "").toLowerCase());
+    if (kind !== "PHONE") continue;
+    const groups = /^\D*1?\D*(\d{3})\D*(\d{3})\D*(\d{4})(?:\D|$)/.exec(value);
+    if (groups) phones.add(groups.slice(1).join(""));
+  }
+  if (phones.size + addresses.size === 0) return undefined;
+  return (text) => {
+    const numbers = text.match(TEN_DIGITS) ?? [];
+    const lower = text.includes("@") ? text.toLowerCase() : "";
+    return (
+      numbers.filter((number) => phones.has(number.replace(/\D/g, ""))).length +
+      [...addresses].filter((address) => lower.includes(address)).length
+    );
+  };
+}
+
+/* How many times a value from `held` is written out under `request`, in any string, key or number. */
+export function heldIdsIn(request: unknown, held: ReadonlyArray<HeldValue>): number {
   const numbers = new Set<string>();
   for (const { value } of held) {
     const digits = value.replace(/[^a-z0-9]/gi, "");
     if (/^\d{9}$/.test(digits)) numbers.add(digits);
     else if (/^\d{8,}$/.test(value)) numbers.add(value);
   }
-  if (numbers.size === 0) return 0;
+  const contacts = contactsIn(held);
+  if (numbers.size === 0 && !contacts) return 0;
 
   const inText = (text: string) => {
-    let found = 0;
+    let found = contacts?.(text) ?? 0;
     for (const [written] of text.matchAll(DIGITS)) {
       if (numbers.has(written.replaceAll("-", ""))) found += 1;
     }

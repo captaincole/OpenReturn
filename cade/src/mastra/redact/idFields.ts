@@ -29,6 +29,7 @@ const REMARK =
 export const labelFromPrint = (printed: string): string =>
   printed
     .toLowerCase()
+    .replace(/\be-(?=mail)/g, "e")
     .replace(/\([^)]*(?:\)|$)/g, " ")
     .replace(/['\u2019]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
@@ -101,7 +102,9 @@ function valueKind(value: string, label: string): Kind | undefined {
   if (TOKEN_NAME.test(value)) return undefined;
   if (SLUG_LABELS.has(label)) return slugKind(value);
   const kind = fieldKind(label);
-  if (!kind || (kind === "ID" && isClaimNumber(value))) return undefined;
+  /* A phone number or a date is read by its own finder (contacts.ts). */
+  if (!kind || KINDS[kind].family !== "number") return undefined;
+  if (kind === "ID" && isClaimNumber(value)) return undefined;
   if (kind === "ACCT") {
     const account = value.length <= 34 && /\d/.test(value) && ONE_VALUE.test(value);
     return account && !NOT_AN_ACCOUNT.test(value) ? kind : undefined;

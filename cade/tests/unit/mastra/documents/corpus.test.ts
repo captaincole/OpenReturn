@@ -76,8 +76,10 @@ const NUMBERS = {
   state_id: 1,
 };
 
+const CONTACTS = { phone: 13, email: 3 };
+
 describe("the synthetic corpus, from its PDFs", () => {
-  it.each(Object.entries(NUMBERS))("sends no %s (%i rows)", (type, total) => {
+  it.each(Object.entries({ ...NUMBERS, ...CONTACTS }))("sends no %s (%i rows)", (type, total) => {
     const rows = rowsOf("MUST_REDACT", [type]);
     expect(rows).toHaveLength(total);
     /* On the page before, so that a value the reader lost does not count as covered. */

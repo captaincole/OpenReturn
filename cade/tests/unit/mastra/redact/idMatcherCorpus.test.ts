@@ -12,8 +12,8 @@ import traps from "../../../fixtures/halvorsen_ng_2024/traps.json";
  * so this is the input that matters. Each document is masked as one paste: a
  * number found on one page is known on the others.
  *
- * Only ID numbers are graded. Names, addresses, phones, emails and dates of
- * birth are outside REDACT_IDS and reach the model.
+ * Only ID numbers are graded. The other kinds are graded on the PDFs themselves
+ * (documents/corpus.test.ts), where a box has its label.
  */
 
 type Extraction = keyof typeof pages;

@@ -1,6 +1,7 @@
 import type { PlaceholderKind } from "@openreturn/engine";
 import { ID_LABELS } from "./idLabels";
-import { abaChecksumValid, compact, plainNumber } from "./idText";
+import { abaChecksumValid, compact, plainNumber, spelling } from "./idText";
+import { phoneDigits, phoneForField, phoneLike } from "./phones";
 
 /*
  * What a kind of value is, one row each: how a refusal names it, which fields
@@ -37,7 +38,11 @@ export interface KindRow {
    * written, and the model sees that both forms name the same person.
    */
   same(left: string, right: string): boolean;
-  /* What a field of this kind gets, when it takes one form only and a document may use another. */
+  /*
+   * What a field of this kind gets, when it takes one form only and a document may
+   * use another. A value that cannot be given in that form is refused: it throws,
+   * in words that tell the model what to ask and hold nothing of the value.
+   */
   inField?(value: string): string;
 }
 
@@ -116,6 +121,25 @@ export const KINDS: Record<Kind, KindRow> = {
     same: sameNumber,
     /* A form may print its groups in cells, far apart. */
     inField: (value) => value.replace(/\s+/g, " "),
+  },
+  PHONE: {
+    family: "contact",
+    name: "a phone number",
+    field: field(
+      "(?:(?:tele|cell)?phone|mobile|cell phone|fax|tel)(?: number| no| num)?|(?:cell|contact|daytime) number",
+    ),
+    fits: phoneLike,
+    same: (left, right) => phoneDigits(left) === phoneDigits(right),
+    inField: phoneForField,
+  },
+  EMAIL: {
+    family: "contact",
+    name: "an email address",
+    field: field("e ?mail(?: address)?"),
+    fits: (value) => /^\S+ ?@ ?\S+$/.test(value),
+    same: (left, right) => spelling(left) === spelling(right),
+    /* A scan may part it: "dana @example.com". */
+    inField: (value) => value.replace(/\s+/g, ""),
   },
 };
 

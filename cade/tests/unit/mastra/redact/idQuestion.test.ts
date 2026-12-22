@@ -134,7 +134,8 @@ describe("a reply", () => {
     ["DD-14500", "What's the control number? And what's in box 12?"],
     ["7300", "Please share your HSA account info: contributions and distributions."],
   ])("%j to %j is no account number", (reply, message) => {
-    expect(values(reply, message)).toEqual([]);
+    /* A date of birth and a phone number are tokens of their own kind. */
+    expect(values(reply, message).filter((value) => !/^(?:DOB|PHONE):/.test(value))).toEqual([]);
   });
 
   it.each([

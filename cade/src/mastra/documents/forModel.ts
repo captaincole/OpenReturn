@@ -70,9 +70,10 @@ function cusipsOn(text: string, boxes: Box[]): Set<string> {
 /*
  * A value is one phrase on the page. Digits that only stand beside each other,
  * in two columns or two lines, are no number, but an SSN or EIN may be printed
- * with each group in a cell of its own.
+ * with each group in a cell of its own, and a wide gap may follow an area code.
  */
-const CELLS = /^(?:\d{3} +(?:[-|] +)?\d{2} +(?:[-|] +)?\d{4}|\d{2} +(?:[-|] +)?\d{7})$/;
+const CELLS =
+  /^(?:\d{3} +(?:[-|] +)?\d{2} +(?:[-|] +)?\d{4}|\d{2} +(?:[-|] +)?\d{7}|\(\d{3}\) +\d{3}[-. ]\d{4})$/;
 const isWhole = (value: string) => !/ {2}|\n/.test(value) || CELLS.test(value);
 
 /* A token and the space after it, so that the columns to its right stay in place. */

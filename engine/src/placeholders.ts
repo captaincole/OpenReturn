@@ -24,6 +24,8 @@ export const PLACEHOLDER_KINDS = [
   "RTN",
   "ACCT",
   "ID",
+  "PHONE",
+  "EMAIL",
 ] as const;
 export type PlaceholderKind = (typeof PLACEHOLDER_KINDS)[number];
 
