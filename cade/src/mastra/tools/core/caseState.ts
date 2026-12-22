@@ -33,7 +33,13 @@ type EvaluatedFormSummary = {
   }>;
 };
 
-/* Null when the line is blank, never 0: a real $0 must stay distinct from blank. */
+/*
+ * Null when the line is blank, never 0: a real $0 must stay distinct from blank.
+ * Withholding is Form 1040 line 25d, "Add lines 25a through 25c". The refund is
+ * the part of the overpayment refunded (line 35a, Form 540 line 115), not the
+ * overpayment: the rest goes to next year's estimated tax (line 36, line 98).
+ * Form 540's amount owed is line 114, "your total amount due".
+ */
 function extractMoney(
   form1040: EvaluatedForm<BaseFormField>,
   form540: EvaluatedForm<BaseFormField>,
@@ -43,13 +49,18 @@ function extractMoney(
     federalAgi: numericField(form1040.fields, "form-1040.line.11a"),
     federalTaxableIncome: numericField(form1040.fields, "form-1040.line.15"),
     federalTax: numericField(form1040.fields, "form-1040.line.24"),
-    federalWithholding: numericField(form1040.fields, "form-1040.line.25a"),
-    federalRefund: numericField(form1040.fields, "form-1040.line.34"),
+    federalWithholding: numericField(form1040.fields, "form-1040.line.25d"),
+    federalRefund: numericField(form1040.fields, "form-1040.line.35a"),
+    federalAppliedToNextYear: numericField(form1040.fields, "form-1040.line.36"),
     federalOwed: numericField(form1040.fields, "form-1040.line.37"),
     stateTax: numericField(form540.fields, "form-540.line.64_total_tax"),
     stateWithholding: numericField(form540.fields, "form-540.line.71_ca_income_tax_withheld"),
     stateRefund: numericField(form540.fields, "form-540.line.115_refund_or_no_amount_due"),
-    stateOwed: numericField(form540.fields, "form-540.line.111_amount_you_owe"),
+    stateAppliedToNextYear: numericField(
+      form540.fields,
+      "form-540.line.98_applied_to_2026_estimated_tax",
+    ),
+    stateOwed: numericField(form540.fields, "form-540.line.114_total_amount_due"),
   };
 }
 
@@ -191,10 +202,12 @@ export const getCaseState = createTool({
         federalTax: moneyLine,
         federalWithholding: moneyLine,
         federalRefund: moneyLine,
+        federalAppliedToNextYear: moneyLine,
         federalOwed: moneyLine,
         stateTax: moneyLine,
         stateWithholding: moneyLine,
         stateRefund: moneyLine,
+        stateAppliedToNextYear: moneyLine,
         stateOwed: moneyLine,
       })
       .nullable()
