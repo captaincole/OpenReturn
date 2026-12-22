@@ -145,8 +145,6 @@ module IrsChecker {
       IRC_164_SaltCap.ConflictRecord(),
       IRC_223_HSA.ConflictRecord(),
       IRC_3101_AdditionalMedicare.ConflictRecord(),
-      IRC_408_ProRataIraBasis.ConflictRecord(),
-      IRC_408_ProRataIraBasis.WorksheetBasisConflictRecord(),
       IRC_461l_ExcessBusinessLoss.ConflictRecord(),
       IRC_469_PassiveLoss.ConflictRecord()
     ]
@@ -157,6 +155,7 @@ module IrsChecker {
     + IRC_061_103_ScheduleB_C.ConflictRecords()
     + IRC_072t_4973_RetirementPenalties.ModuleConflictRecords()
     + IRC_1031_LikeKindExchange.ConflictRecords()
+    + IRC_408_ProRataIraBasis.ConflictRecords()
     + IRC_1202_QSBS.ConflictRecords()
     + IRC_1211_1212_CapitalLossLimit.AllConflictRecords()
     + IRC_1256_MarkToMarket.ConflictRecords()
