@@ -308,3 +308,58 @@ The line 1 instructions subtract the deduction from the contributions. § 408(o)
 ### `408O4-LINE14-FLOOR` and `408D2-REG-ZERO-BASIS`
 
 The statute is followed in both. The reasons are in the records of `IRC_408_ProRataIraBasis.dfy`.
+
+## § 911 (`IRC_911_ForeignEarnedIncome`)
+
+Fourteen places where two texts differ. Six choices depart from the order statute, regulation, form; each has a source below. Two are open for a tax professional. The other records follow the order, and their reasons are in the module.
+
+### `911-RATIO-PLACES`: the decimals of Form 2555 lines 35 and 39
+
+The regulations multiply by a fraction (26 CFR § 1.911-3(d)(2), § 1.911-4(d)(3)). The form says "rounded to at least three places". The filer picks the places, and the check requires the exact rounding to them. With 200 days: $71,240 with three places, $71,233 with the fraction. The regulations do not say that a filer may round; this is the weakest of the six.
+
+- [26 CFR § 1.911-7(a)(1)](https://www.law.cornell.edu/cfr/text/26/1.911-7): the elections "may be made on Form 2555 or on a comparable form". So the regulation leaves the computation to the form.
+- [26 CFR § 1.72-4(a)(2)](https://www.law.cornell.edu/cfr/text/26/1.72-4) rounds a ratio of its own (79.06 to 79.1 percent).
+
+### `911-DAILY-AMOUNT-CENTS`: $56.99 and $106.85 a day
+
+§ 911(c)(1) and (2) take a percentage of the amount "(computed on a daily basis)" and do not say that the amount for a day is rounded to the cent.
+
+- [Notice 2025-16](https://www.irs.gov/pub/irs-drop/n-25-16.pdf), section 3, by the authority of § 911(c)(2)(B): the table has a column "daily/365 days" in dollars and cents.
+- IRS practice unit [Foreign Housing Exclusion](https://www.irs.gov/pub/fatca/int_practice_units/jto9431.06_16.pdf), example 1: "$43.48 per day x 275 days" is $11,957, and "$81.53 per day x 275 days" is $22,421.
+
+### `911-RESIDENCE-TEST-ALIENS`: resident aliens from treaty countries
+
+§ 911(d)(1)(A) names citizens only.
+
+- IRS practice unit [Foreign Housing Deduction](https://www.irs.gov/pub/fatca/int_practice_units/jto_p_09_06_06_17.pdf) states the rule for a citizen or national of a country with an income tax treaty, and cites Rev. Rul. 91-58 for it. The text of the ruling itself was not found online.
+- The unit [Tax Home for Purposes of IRC Section 911](https://www.irs.gov/pub/fatca/int_practice_units/JTO_C_009_06_05_10.pdf) says the same.
+
+### `911-REVOCATION-SCOPE`: which election a revocation bars
+
+§ 911(e)(2): the taxpayer "may not make another election under this section". [26 CFR § 1.911-7(b)(1)](https://www.law.cornell.edu/cfr/text/26/1.911-7): "A revocation must be made separately with respect to each election", and the individual may not "again make the same election until the sixth taxable year". § 911(a) makes the two elections separately, so the regulation says what "another election" is.
+
+### `911-NET-LOSS-NO-LIMIT`: material capital and a net loss
+
+§ 911(d)(2)(B) and 26 CFR § 1.911-3(b)(2) limit earned income to 30 percent of the net profits. Of no profits, that is 0.
+
+- [Brewster v. Commissioner, 67 T.C. 352 (1976)](https://case-law.vlex.com/vid/brewster-v-comm-r-895584423), on its first decision, 55 T.C. 251 (1970), affirmed 473 F.2d 160 (D.C. Cir. 1972): the limitation "only applies to a business realizing net profits". It read the same words in the law of that time. The regulation is later than the case and does not discuss a loss.
+- [Pub. 54](https://www.irs.gov/publications/p54), chapter 5, example 4: "Because you incurred a net loss, the earned income limit of 30% of your net profit does not apply."
+
+### `911F-HOUSING-DEDUCTION`: the housing deduction in the tax worksheets (OPEN)
+
+**OPEN: for a tax professional.** § 911(f)(1) figures the tax with "the amount excluded under subsection (a)" added to taxable income. The housing deduction is allowed by subsection (c)(4)(A). It is a deduction, and not an amount excluded under subsection (a). The worksheets of Form 1040 and Form 6251 add it too: "Form 2555, lines 45 and 50".
+
+- For the worksheets: [CCA 201313023](https://www.irs.gov/pub/irs-wd/1313023.pdf), on this question. The worksheet adds "the housing exclusion, housing deduction, and foreign earned income exclusion", so that the exclusion and the deduction give the same tax. A plain deduction "was not the intent of the statute". The advice does not quote § 911(f), and it is no precedent (§ 6110(k)(3)).
+- For the worksheets: IRS practice unit [Foreign Earned Income Exclusion - Audit Techniques](https://www.irs.gov/pub/fatca/int_practice_units/int_p_222.pdf), step 6: the rates "that would have applied had neither of the exclusion(s) nor the housing deduction been claimed".
+- Against them: the words of the statute. No court decision or regulation on § 911(f) was found.
+
+### `911-TAX-HOME-DURING-RESIDENCE`: a residence longer than the foreign tax home (OPEN)
+
+**OPEN: for a tax professional.** The choice follows § 911(d)(1) and 26 CFR § 1.911-3(d)(3). Against it: 26 CFR § 1.911-2(a)(1), a foreign tax home "throughout" the period of bona fide residence.
+
+- For the choice: the same practice unit [int_p_222](https://www.irs.gov/pub/fatca/int_practice_units/int_p_222.pdf), step 6: "A 'qualifying day' is a day that falls within a period during which the individual has a tax home in a foreign country and is either a bona fide resident of a foreign country or meets the physical presence test."
+- The engine first decided this way (decision A32) and changed on 2026-12-07 to the strict reading.
+
+### The housing limits of the next notice
+
+This is no conflict of texts, but the form cannot show it. [Notice 2026-25](https://www.irs.gov/pub/irs-drop/n-26-25.pdf), section 4, lets a person use the 2026 limits for housing in 2025. It came out on April 7, 2026, after the instructions, which only expected it. In the module it is an input (`usesNextNotice`). The engine does not ask. London is $68,600 in place of $67,000.
