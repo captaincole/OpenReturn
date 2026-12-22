@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       96 section IDs, 4637 block IDs
+ * Constants:       96 section IDs, 4638 block IDs
  */
 
 module IrsSourceIds {
@@ -1290,6 +1290,7 @@ module IrsSourceIds {
   const CORPUS_irs_8606_inst_2025__line_8__b01: string := "irs-8606-inst-2025::sec::line-8::b01"
   const CORPUS_irs_8606_inst_2025__repayments_in_2025_of_certain_2025_retirement__b01: string := "irs-8606-inst-2025::sec::repayments-in-2025-of-certain-2025-retirement::b01"
   const CORPUS_irs_8606_inst_2025__total_basis_chart_line_2__b01: string := "irs-8606-inst-2025::sec::total-basis-chart-line-2::b01"
+  const CORPUS_irs_8606_inst_2025__who_must_file__b01: string := "irs-8606-inst-2025::sec::who-must-file::b01"
   const CORPUS_irs_8615_face_2025__face_part_i__b01: string := "irs-8615-face-2025::sec::face-part-i::b01"
   const CORPUS_irs_8615_face_2025__face_part_ii__b01: string := "irs-8615-face-2025::sec::face-part-ii::b01"
   const CORPUS_irs_8615_face_2025__face_part_ii__b02: string := "irs-8615-face-2025::sec::face-part-ii::b02"

@@ -18,6 +18,14 @@
  *   - Lines of a section with NO module, so nothing here proves them: Form 8915-F line 3 column (b)
  *     and line 4 column (b), the qualified disaster distributions of § 72(t)(11), and line 26, their
  *     income of the year, which line 4b adds.
+ *
+ * An assumption: the engine's facts do not say where a repayment went (an IRA or an employer plan).
+ * The sweep takes an IRA. The engine's line 6 takes the repayment off the December 31 value of the
+ * IRAs, which is right only for money that went back into one.
+ *
+ * Known differences between the engine and the law are listed in KNOWN_DIFFERENCES. Each run prints
+ * them with both amounts. They do not count as passed. An amount that changes, a difference that goes
+ * away, and any other difference fail.
  */
 
 import { readFileSync } from "node:fs";
@@ -85,7 +93,14 @@ const FACT_FIELDS = [
   ...["basisFromEarlierYears", "earlierWorksheetBasis", "distributedFromTraditional", "rolledOver"],
   ...["returnedContributions", "recharacterized", "inherited", "paidToCharity"],
   ...["paidToHealthSavings", "convertedToRoth", "yearEndValue", "repaidIn2025"],
-  ...["disasterFromTraditional", "repayable", "repaid", "distributedFromRoth", "qualifiedByPayer"],
+  ...[
+    "disasterFromTraditional",
+    "repayable",
+    "repaidToIra",
+    "repaidToPlan",
+    "distributedFromRoth",
+    "qualifiedByPayer",
+  ],
   ...["afterAge59DeathOrDisability", "fiveYearPeriodOver", "rothNotOnLine19", "firstHomeCosts"],
   ...["firstHomeInEarlierYears", "rothContributions", "earlierRothWorksheetBasis"],
   ...["rothConversionsBefore2025", "disasterFromRoth", "rothRepaid"],
@@ -210,15 +225,21 @@ function snapshotOf(lines: Lines): unknown {
 
 interface Violation {
   clause: string;
-  text: string;
+  law: number;
+  engine: number;
 }
+
+const textOf = (found: Violation[]): string =>
+  found.map(({ clause, law, engine }) => `${clause}: law ${law}, return ${engine}`).join("; ");
 
 const violationsOf = (found: { length: number; [index: number]: any }): Violation[] =>
   Array.from({ length: found.length }, (_unused, index) => {
     const each = found[index];
-    const clause: string = each.dtor_clause.toVerbatimString(false);
-    const amounts = `statute ${each.dtor_expected.toString()}, return ${each.dtor_actual.toString()}`;
-    return { clause, text: `${clause}: ${amounts}` };
+    return {
+      clause: each.dtor_clause.toVerbatimString(false),
+      law: each.dtor_expected.toNumber(),
+      engine: each.dtor_actual.toNumber(),
+    };
   });
 
 const checkPerson = (input: FactsInput, lines: Lines): Violation[] =>
@@ -465,7 +486,8 @@ function factsInput(scenario: Scenario, result: Evaluated, owner: Owner): FactsI
     yearEndValue: cents(own.yearEndValue),
     repaidIn2025: cents(own.repaymentsIn2025),
     repayable: cents(own.repayableDistributions),
-    repaid: cents(own.repaymentsOfRepayableDistributions),
+    repaidToIra: cents(own.repaymentsOfRepayableDistributions),
+    repaidToPlan: 0,
     distributedFromRoth: total(fromRoth, /./),
     qualifiedByPayer: total(fromRoth, /Q/),
     afterAge59DeathOrDisability: total(fromRoth, /T/),
@@ -487,10 +509,117 @@ const leftOut: string[] = [];
 const counts = { scenarios: 0, noIra: 0, forms: 0, noForm: 0, line4b: 0 };
 const passing = new Map<string, Person>();
 
-function record(name: string, violations: Violation[]): boolean {
-  if (violations.length === 0) tracker.recordPass();
-  else tracker.recordFail(`${name}: ${violations.map(({ text }) => text).join("; ")}`);
-  return violations.length === 0;
+/* === Known differences between the engine and the law === */
+
+interface KnownDifference {
+  why: string;
+  /* Each line that differs: what the law gives, and what the engine gives. */
+  lines: Record<string, [law: number, engine: number]>;
+  /* For a form that should not be there: the lines the engine writes on it. */
+  form?: Lines;
+}
+
+const ZERO_FORM: Lines = { line1: 0, line2: 0, line3: 0, line14: 0 };
+const NO_FORM_NEEDED =
+  "§ 408(o)(4)(A) and Part I of the form: only for nondeductible contributions. All of this contribution is deducted, so the form is not needed. No tax changes (8606/resolveInfo.ts worksheetLine1)";
+
+const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
+  "aeron (taxpayer)": {
+    why: "408D-PRIOR-15C-BASIS: the $400 from last year's worksheet belongs on line 2, and the engine puts it on line 14 (decision 8606-1). 72T2H-REPAYMENT-ORDER (OPEN, for a tax professional): the $2,000 repaid takes its share of the income, and the engine takes it off the income first, as the Line 15c Worksheet does",
+    lines: {
+      "8606 line 2": [18_400, 18_000],
+      "8606 line 3": [26_400, 26_000],
+      "8606 line 5": [23_400, 23_000],
+      "8606 line 10": [12_513, 12_299],
+      "8606 line 11": [2_503, 2_460],
+      "8606 line 12": [2_127, 2_091],
+      "8606 line 13": [4_630, 4_551],
+      "8606 line 14": [22_020, 21_849],
+      "8606 line 15a": [14_873, 14_909],
+      "8606 line 15c": [13_123, 12_909],
+      "8606 line 17": [2_503, 2_460],
+      "8606 line 18": [17_497, 17_540],
+    },
+  },
+  "aeron (Form 1040 line 4b)": {
+    why: "the two rules of aeron's Form 8606",
+    lines: { "1040 line 4b": [30_670, 30_499] },
+  },
+  "bera (taxpayer)": { why: NO_FORM_NEEDED, lines: { "8606 Part I": [0, 1] }, form: ZERO_FORM },
+  "malenarin (taxpayer)": {
+    why: NO_FORM_NEEDED,
+    lines: { "8606 Part I": [0, 1] },
+    form: ZERO_FORM,
+  },
+  "case charity (taxpayer)": {
+    why: "Pub. 590-B, the example of Amy: $25,000 of a $30,000 IRA with $10,000 of basis goes to a charity. $20,000 is a qualified charitable distribution and $5,000 is basis, so she files Form 8606. The engine leaves the whole code Y payment off line 7 and files no form (8606/resolveInfo.ts)",
+    lines: { "8606 Part I": [1, 0] },
+  },
+  "case charity (Form 1040 line 4b)": {
+    why: "Pub. 590-B: Amy enters -0-. With her qualified charitable distribution stated as $20,000, as the publication counts it, the engine taxes the $5,000 of basis",
+    lines: { "1040 line 4b": [0, 5_000] },
+  },
+  "case repaid without basis (Form 1040 line 4b)": {
+    why: "§ 72(t)(2)(H)(v)(IV): of $5,000 for a birth, $3,000 is repaid and treated as rolled over. The engine reads the repayment on Form 8606 only, and a person without basis files none",
+    lines: { "1040 line 4b": [2_000, 5_000] },
+  },
+  "case above the limit (taxpayer)": {
+    why: "408O2-LINE1-LIMIT: $9,000 contributed where $8,000 is allowed and deducted. The engine writes the $1,000 excess on lines 1 and 14 as basis (schedule-1/iraDeduction.ts nondeductibleLeftover)",
+    lines: { "8606 Part I": [0, 1] },
+    form: { line1: 1_000, line2: 0, line3: 1_000, line14: 1_000 },
+  },
+  "case line 14 below 0 (taxpayer)": {
+    why: "408O4-LINE14-FLOOR: 0.30000 of $295,352 rounds to $1 more than the $88,605 of basis (8606/lines.ts partIFigures)",
+    lines: { "8606 line 14": [0, -1] },
+  },
+  "case rounding (taxpayer)": {
+    why: "0.61205 of $14,199 is $8,690.498, under 50 cents. The engine rounds to $8,690.50 first and then up (money.ts roundDollars)",
+    lines: {
+      "8606 line 11": [8_690, 8_691],
+      "8606 line 13": [10_063, 10_064],
+      "8606 line 14": [4_172, 4_171],
+      "8606 line 17": [8_690, 8_691],
+      "8606 line 18": [5_509, 5_508],
+    },
+  },
+  "case rounding (Form 1040 line 4b)": {
+    why: "the same dollar, from line 18",
+    lines: { "1040 line 4b": [6_380, 6_379] },
+  },
+  "case health savings (taxpayer)": {
+    why: "408D9E-HSA-BASIS: a $5,000 IRA with $3,000 of basis and a $4,300 transfer. $2,300 of basis leaves, so the person files Form 8606. The engine leaves the whole transfer off line 7 and files no form (8606/resolveInfo.ts); its line 4b is a gap",
+    lines: { "8606 Part I": [1, 0] },
+  },
+};
+const met = new Set<string>();
+/* True while the made cases run: what is right there does not count as a passed return. */
+const made = { running: false };
+
+function settleKnown(name: string, known: KnownDifference, found: Violation[], form: Lines): void {
+  met.add(name);
+  console.log(`KNOWN DIFFERENCE ${name}: ${textOf(found)}. ${known.why}.`);
+  const isListed = ({ clause, law, engine }: Violation): boolean =>
+    known.lines[clause]?.[0] === law && known.lines[clause]?.[1] === engine;
+  const others = found.filter((each) => !isListed(each));
+  const gone = Object.keys(known.lines).filter(
+    (clause) => !found.some((each) => each.clause === clause),
+  );
+  const changed = Object.entries(known.form ?? {}).filter(
+    ([line, amount]) => form[line] !== amount,
+  );
+  if (others.length > 0) tracker.recordFail(`${name}: not a known difference: ${textOf(others)}`);
+  if (gone.length > 0)
+    tracker.recordFail(`${name}: the difference is gone, remove it: ${gone.join(", ")}`);
+  if (changed.length > 0)
+    tracker.recordFail(`${name}: the engine's form changed: ${JSON.stringify(form)}`);
+}
+
+function record(name: string, violations: Violation[], form: Lines = {}): boolean {
+  const known = KNOWN_DIFFERENCES[name];
+  if (known !== undefined) settleKnown(name, known, violations, form);
+  else if (violations.length > 0) tracker.recordFail(`${name}: ${textOf(violations)}`);
+  else if (!made.running) tracker.recordPass();
+  return known === undefined && violations.length === 0;
 }
 
 const amountOf = (input: FactsInput, name: string): number => Number(input[name]);
@@ -512,7 +641,7 @@ const RULES: ReadonlyArray<[rule: string, reached: (person: Person) => boolean]>
   ["line 10 held at 1.000", ({ lines }) => lines.places > 0 && lines.line10 === 10 ** lines.places],
   ["408O4-LINE14-FLOOR: line 13 above line 3", ({ lines }) => lines.line13 > lines.line3],
   ["line 15b: disaster share", ({ lines }) => lines.line15b > 0],
-  ["72T2H-REPAYMENT-ORDER", ({ input }) => amountOf(input, "repaid") > 0],
+  ["72T2H-REPAYMENT-ORDER", ({ input }) => amountOf(input, "repaidToIra") > 0],
   [
     "408D2C-WORKSHEET-1-1: line 1 from the worksheet, with a distribution",
     ({ input, lines }) => "contributed" in Object(input.designation) && lines.line7 >= 0,
@@ -569,7 +698,7 @@ function sweepPerson(
   }
   counts[form === undefined ? "noForm" : "forms"] += 1;
   countRules(person);
-  if (record(label, checkPerson(person.input, lines)))
+  if (record(label, checkPerson(person.input, lines), lines))
     passing.set(`${scenario.name}/${owner}`, person);
   return person;
 }
@@ -615,6 +744,110 @@ async function sweepScenario(scenario: Scenario): Promise<void> {
   else leftOut.push(`${scenario.name} (Form 1040 line 4b): a person's form was left out`);
 }
 
+/* === Made cases, through the engine === */
+
+interface MadeCase {
+  name: string;
+  base: string;
+  facts: Record<string, unknown>;
+}
+
+const payment = (box1: number, box7: string): unknown => ({
+  payerName: "Made Case Trust",
+  owner: "taxpayer",
+  box1,
+  box2a: box1,
+  box7,
+  box7IraSepSimple: true,
+});
+const PAYMENT_KEY = "payer.made-case.distributions.first";
+const ANSWERS_KEY = "retirement.traditional_ira.taxpayer";
+
+/* Each takes the place of all the IRA facts of a scenario. */
+const MADE_CASES: MadeCase[] = [
+  {
+    name: "case charity",
+    base: "tcb-us-003",
+    facts: {
+      [PAYMENT_KEY]: payment(25_000, "7Y"),
+      [ANSWERS_KEY]: { basisPriorYears: 10_000, yearEndValue: 5_000 },
+      "federal_return.qcd.taxpayer": 20_000,
+    },
+  },
+  {
+    name: "case repaid without basis",
+    base: "tcb-us-003",
+    facts: {
+      [PAYMENT_KEY]: payment(5_000, "7"),
+      [ANSWERS_KEY]: {
+        basisPriorYears: 0,
+        yearEndValue: 50_000,
+        repaymentsIn2025: 3_000,
+        repayableDistributions: 5_000,
+        repaymentsOfRepayableDistributions: 3_000,
+      },
+    },
+  },
+  {
+    name: "case above the limit",
+    base: "malenarin",
+    facts: { [ANSWERS_KEY]: { contributions: 9_000 } },
+  },
+  {
+    name: "case line 14 below 0",
+    base: "tcb-us-003",
+    facts: {
+      [PAYMENT_KEY]: payment(295_352, "7"),
+      [ANSWERS_KEY]: { basisPriorYears: 88_605, yearEndValue: 0 },
+    },
+  },
+  {
+    name: "case rounding",
+    base: "tcb-us-003",
+    facts: {
+      [PAYMENT_KEY]: payment(16_443, "7"),
+      [ANSWERS_KEY]: { basisPriorYears: 14_235, yearEndValue: 6_815, convertedToRoth: 14_199 },
+    },
+  },
+  {
+    name: "case health savings",
+    base: "tcb-us-003",
+    facts: {
+      [PAYMENT_KEY]: payment(4_300, "7"),
+      [ANSWERS_KEY]: { basisPriorYears: 3_000, yearEndValue: 700 },
+      "hsa.qualified_funding_distribution": 4_300,
+    },
+  },
+];
+
+function madeScenario({ name, base, facts }: MadeCase, scenarios: Scenario[]): Scenario {
+  const from = scenarios.find((scenario) => scenario.name === base);
+  if (from === undefined) throw new Error(`No scenario ${base}`);
+  const kept = from.facts.filter(
+    ({ key, value }) =>
+      !key.startsWith("retirement.traditional_ira.") &&
+      !(
+        isRetirementDistributionFactKey(key) &&
+        (value as { box7IraSepSimple: boolean }).box7IraSepSimple
+      ),
+  );
+  const added = Object.entries(facts).map(([key, value]) => ({
+    ...from.facts[0],
+    id: key,
+    category: "retirement",
+    key,
+    value,
+  }));
+  return { ...from, name, facts: [...kept, ...added] };
+}
+
+async function runMadeCases(scenarios: Scenario[]): Promise<void> {
+  made.running = true;
+  for (const each of MADE_CASES) await sweepScenario(madeScenario(each, scenarios));
+  for (const name of Object.keys(KNOWN_DIFFERENCES))
+    if (!met.has(name)) tracker.recordFail(`${name}: a known difference that no check reached`);
+}
+
 /* === Negative tests === */
 
 const clauseOf = (name: string): string =>
@@ -628,7 +861,7 @@ function expectClause(name: string, found: Violation[], clause: string): void {
 }
 
 function expectAccepted(name: string, found: Violation[]): void {
-  tracker.recordNeg(found.length === 0, `${name}: ${found.map(({ text }) => text).join("; ")}`);
+  tracker.recordNeg(found.length === 0, `${name}: ${textOf(found)}`);
 }
 
 /* Every line of a right form, changed by $1,000 and by $1. */
@@ -771,9 +1004,54 @@ function rothEarningsTest(): void {
   );
 }
 
-/* Cases that no scenario reaches, where the statute and the engine give different amounts. */
-function unreachedCases(): void {
-  // Pub. 590-B, "Amy": $25,000 of a $30,000 IRA to a charity, $10,000 basis. $5,000 of basis is left.
+/* A form with Part I that the module must accept, and the same form with one line of the engine's. */
+function repaymentTests(): void {
+  // Example 1 of the Line 15c Worksheet with $20,000 of basis, in an account of $100,000.
+  const example = {
+    ...NOBODY,
+    basisFromEarlierYears: cents(20_000),
+    distributedFromTraditional: cents(12_500),
+    repayable: cents(5_000),
+  };
+  const amounts = { basis: 20_000, yearEnd: 87_500, paid: 12_500, converted: 0 };
+  const lines = madeUpLines({ ...amounts, line10: 200, places: 3 });
+  const toIra = {
+    ...example,
+    yearEndValue: cents(90_500),
+    repaidIn2025: cents(3_000),
+    repaidToIra: cents(3_000),
+  };
+  const share = { ...lines, line15c: 7_600, line14: 18_100 };
+  expectAccepted("repaid to an IRA", checkPerson(toIra, share));
+  const worksheet = checkPerson(toIra, { ...lines, line15c: 7_000, line14: 17_500 });
+  expectClause("repaid to an IRA, income first", worksheet, "8606 line 15c");
+  expectClause("repaid to an IRA, basis lost", worksheet, "8606 line 14");
+  const rolled = { ...example, yearEndValue: cents(90_500), rolledOver: cents(3_000) };
+  const less = madeUpLines({ ...amounts, yearEnd: 90_500, paid: 9_500, line10: 200, places: 3 });
+  expectAccepted("the same, rolled over", checkPerson(rolled, less));
+  tracker.recordNeg(
+    less.line15c === share.line15c && less.line14 === share.line14,
+    "rolled over and repaid give different tax or basis",
+  );
+  const toPlan = { ...example, yearEndValue: cents(87_500), repaidToPlan: cents(3_000) };
+  expectAccepted("repaid to a 401(k)", checkPerson(toPlan, { ...lines, line15c: 7_000 }));
+
+  // All repaid in 2025: "you do not need to file", and a person may still file.
+  const all = {
+    ...example,
+    distributedFromTraditional: cents(5_000),
+    yearEndValue: cents(100_000),
+    repaidIn2025: cents(5_000),
+    repaidToIra: cents(5_000),
+  };
+  const whole = { basis: 20_000, yearEnd: 95_000, paid: 5_000, converted: 0 };
+  const filed = madeUpLines({ ...whole, line10: 200, places: 3 });
+  expectAccepted("all repaid, no form", checkPerson(all, {}));
+  expectAccepted("all repaid, form", checkPerson(all, { ...filed, line15c: 0, line14: 20_000 }));
+}
+
+/* What the form must show in the made cases where the engine files none. */
+function basisThatLeavesTests(): void {
   const amy = {
     ...NOBODY,
     basisFromEarlierYears: cents(10_000),
@@ -781,48 +1059,20 @@ function unreachedCases(): void {
     distributedFromTraditional: cents(25_000),
     paidToCharity: cents(25_000),
   };
-  const amounts = { basis: 10_000, yearEnd: 5_000, paid: 5_000, converted: 0 };
-  const amyLines = madeUpLines({ ...amounts, line10: 1000, places: 3 });
+  const kept = { basis: 10_000, yearEnd: 5_000, paid: 5_000, converted: 0 };
+  const amyLines = madeUpLines({ ...kept, line10: 1000, places: 3 });
   expectAccepted("charity takes income first", checkPerson(amy, amyLines));
-  expectAccepted(
-    "Amy's line 4b",
-    checkLine4b([{ owner: "taxpayer", input: amy, lines: amyLines }], 0, 0),
-  );
-
-  // $5,000 for a birth, $3,000 of it repaid, no basis: $2,000 is income.
-  const repaid = {
+  const savings = {
     ...NOBODY,
-    yearEndValue: cents(50_000),
-    distributedFromTraditional: cents(5_000),
-    repaidIn2025: cents(3_000),
-    repayable: cents(5_000),
-    repaid: cents(3_000),
+    basisFromEarlierYears: cents(3_000),
+    yearEndValue: cents(700),
+    distributedFromTraditional: cents(4_300),
+    paidToHealthSavings: cents(4_300),
   };
-  const noForm: Person = { owner: "taxpayer", input: repaid, lines: {} };
-  expectAccepted("repaid, no basis", checkPerson(repaid, {}));
-  expectAccepted("repaid, no basis, line 4b", checkLine4b([noForm], 0, 2_000));
-
-  // $9,000 contributed where the limit is $8,000, and $8,000 deducted: nothing is left for line 1.
-  const above = {
-    ...NOBODY,
-    designation: ira.Designation.create_ContributionsLessDeduction(big(cents(9_000))),
-    allowableWithoutPhaseOut: 8_000,
-    deductionTaken: 8_000,
-  };
-  const excess = { line1: 1_000, line2: 0, line3: 1_000, line14: 1_000 };
-  expectAccepted("contributions above the limit", checkPerson(above, {}));
-  expectClause("excess as basis", checkPerson(above, excess), "8606 Part I");
-
-  // All of a $295,352 IRA with $88,605 of basis: 0.30000 makes line 13 $88,606. Line 14 is 0, not -$1.
-  const allOut = {
-    ...NOBODY,
-    basisFromEarlierYears: cents(88_605),
-    distributedFromTraditional: cents(295_352),
-  };
-  const all = { basis: 88_605, yearEnd: 0, paid: 295_352, converted: 0 };
-  const below = madeUpLines({ ...all, line10: 30_000, places: 5 });
-  expectAccepted("line 14 of 0", checkPerson(allOut, { ...below, line14: 0 }));
-  expectClause("line 14 below 0", checkPerson(allOut, below), "8606 line 14");
+  const left = { basis: 3_000, yearEnd: 700, paid: 2_300, converted: 0 };
+  const savingsLines = madeUpLines({ ...left, line10: 1000, places: 3 });
+  expectAccepted("health savings takes income first", checkPerson(savings, savingsLines));
+  expectClause("basis of $3,000 for $700", checkPerson(savings, {}), "8606 Part I");
 }
 
 async function main(): Promise<void> {
@@ -836,7 +1086,8 @@ async function main(): Promise<void> {
   ratioTests();
   disasterTest();
   rothEarningsTest();
-  unreachedCases();
+  repaymentTests();
+  basisThatLeavesTests();
   console.log(`2025 scenarios: ${counts.scenarios}`);
   console.log(`With no IRA fact, and no Form 8606: ${counts.noIra}`);
   console.log(`Persons with a Form 8606, every line checked: ${counts.forms}`);
@@ -846,6 +1097,8 @@ async function main(): Promise<void> {
   for (const [rule, count] of reached) console.log(`  ${String(count).padStart(4)}  ${rule}`);
   console.log(`Left out (${leftOut.length}):`);
   for (const each of leftOut) console.log(`  - ${each}`);
+  await runMadeCases(scenarios);
+  console.log(`Known differences, not counted as passed: ${met.size}`);
   tracker.finish("IRC-408");
 }
 
