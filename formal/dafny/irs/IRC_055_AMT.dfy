@@ -13,6 +13,10 @@
  *   - The AMT foreign tax credit of § 59(a) with a Form 1116. Its amount is an input.
  *   - A return with Form 2555 (§ 911(f)). The engine reports a gap on line 7 there too.
  *   - Capital gains that differ for the AMT (line 2k with Part III). The engine reports a gap.
+ *   - Deductions tied to private activity bond interest (§ 56(b)(1)(B)(ii), § 57(a)(5)(A)). They
+ *     would lower line 2g and change line 2c. The engine has no fact for them, so it does not
+ *     take them off either (engine/src/federal/6251/bindings.ts, line 2g).
+ *   - Line 2h, the 7 percent of an excluded § 1202 gain (§ 57(a)(7)).
  */
 
 include "../shared/TaxCore.dfy"
@@ -118,14 +122,19 @@ module IRC_055_AMT {
   )
 
   // How much gain the 0 and 15 percent rates can take when the gain is more than taxable income.
-  datatype GainRoom = ExcessInSection1h | Form6251Lines21And29
+  // Pub. L. 108-311, § 406(d), struck "the amount on which a tax is determined under" from
+  // § 55(b)(3)(B) and put in "an amount equal to the excess described in". H. Rept. 108-696
+  // (conference report, "Capital gains and AMT") gives the meaning: "the excess of the maximum
+  // amount of taxable income that may be taxed at a rate of less than 25 percent under the regular
+  // tax ... over the taxable income reduced by the adjusted net capital gain".
+  datatype GainRoom = UpToTheMaximumAmount | UpToTaxableIncome
   const ACTIVE_GAIN_ROOM_RULE: RuleChoice<GainRoom> := RuleChoice(
     id             := "55B3-GAIN-OVER-TAXABLE-INCOME",
-    chosen         := ExcessInSection1h,
-    rejected       := Form6251Lines21And29,
-    chosenSource   := IrsSourceIds.USC_s55__b_3_B,
-    rejectedSource := IrsSourceIds.CORPUS_irs_6251_face_2025__face_part_iii__b03,
-    reason         := "§ 55(b)(3)(B) and (C) use the excess described in § 1(h)(1), which starts from the part of taxable income below the maximum amount (line 16 of the Schedule D Tax Worksheet takes the smaller of the two). Lines 21 and 29 of Form 6251 start from the maximum amount itself. They agree unless adjusted net capital gain is more than regular taxable income. No published source was found for the form's rule, so the statute stands."
+    chosen         := UpToTheMaximumAmount,
+    rejected       := UpToTaxableIncome,
+    chosenSource   := "Pub. L. 108-311, § 406(d); H. Rept. 108-696; Form 6251, lines 21 and 29",
+    rejectedSource := IrsSourceIds.USC_s55__b_3_B,
+    reason         := "Read alone, the excess described in § 1(h)(1)(B) cannot be more than taxable income. That was the law before the 2004 Act, which changed § 55(b)(3)(B) so that the AMT can tax more gain at the lowest rate than the regular tax does. Line 21 follows the Act. For the 15 percent amount (line 29) this is an inference: the 2012 Act wrote § 55(b)(3)(C)(ii) with the same words, and no source explains them."
   )
 
   // Whether the tentative minimum tax is reduced by the credit when the regular tax is higher.
@@ -189,8 +198,8 @@ module IRC_055_AMT {
         id             := ACTIVE_GAIN_ROOM_RULE.id,
         moduleName     := "IRC_055_AMT",
         kind           := "partial_conflict",
-        chosenLabel    := "0% and 15% room limited by regular taxable income (statute)",
-        rejectedLabel  := "0% and 15% room up to the full bracket amount (form)",
+        chosenLabel    := "0% and 15% room up to the full bracket amount (2004 Act, form)",
+        rejectedLabel  := "0% and 15% room limited by regular taxable income (words read alone)",
         chosenSource   := ACTIVE_GAIN_ROOM_RULE.chosenSource,
         rejectedSource := ACTIVE_GAIN_ROOM_RULE.rejectedSource,
         whenScope      := "adjusted net capital gain is more than regular taxable income, and there is a taxable excess",
@@ -259,20 +268,22 @@ module IRC_055_AMT {
     filingStatus: FilingStatus,
     itemizes: bool,                 // The decision to itemize
 
-    // The regular return. Each amount belongs to another section with its own module.
-    adjustedGrossIncome: Dollars,   // Form 1040 line 11b (IRC_062_Adjustments)
-    totalDeductions: Dollars,       // Form 1040 line 14 (IRC_063, IRC_199A, IRC_OBBBA_Schedule1A)
-    seniorDeduction: Dollars,       // Schedule 1-A line 37 (IRC_OBBBA_Schedule1A)
-    standardDeduction: Dollars,     // Without a disaster loss (IRC_063_StandardDeduction); 0 for an itemizer
-    itemizedTaxes: Dollars,         // Schedule A line 7 (IRC_164_SaltCap)
-    taxRefundInIncome: Dollars,     // Schedule 1 line 1 (IRC_061_103_ScheduleB_C)
-    investmentInterestPaid: Dollars,        // Form 4952 line 1 (IRC_163d_InvestmentInterest)
-    investmentInterestCarryover: Dollars,   // Form 4952 line 2 (IRC_163d_InvestmentInterest)
-    investmentIncome: Dollars,      // Form 4952 line 4h (IRC_163d_InvestmentInterest)
-    investmentExpenses: Dollars,    // Form 4952 line 5 (IRC_163d_InvestmentInterest)
-    // These two belong to sections with no module, and the engine figures them.
-    netOperatingLossDeduction: Dollars,     // Schedule 1 line 8a, as a positive amount (§ 172)
-    fuelCreditInIncome: Dollars,    // Form 8864 line 9 (§ 87)
+    // The regular return. Each comment names the module whose sweep checks the amount, or says
+    // that nothing does. An unchecked amount can be wrong here and in the engine alike.
+    adjustedGrossIncome: Dollars,   // Form 1040 line 11b. Nothing checks it.
+    totalDeductions: Dollars,       // Form 1040 line 14. Nothing checks the total; three parts are checked:
+                                    // IRC_063_StandardDeduction, IRC_199A_QBI and IRC_OBBBA_Schedule1A
+    seniorDeduction: Dollars,       // Schedule 1-A line 37. IRC_OBBBA_Schedule1A checks it.
+    standardDeduction: Dollars,     // Without a disaster loss; 0 for an itemizer. IRC_063_StandardDeduction
+                                    // checks it, but not with a disaster loss or for a dependent
+    itemizedTaxes: Dollars,         // Schedule A line 7. Nothing checks it; IRC_164_SaltCap checks lines 5d, 5e
+    taxRefundInIncome: Dollars,     // Schedule 1 line 1. Nothing checks it.
+    investmentInterestPaid: Dollars,        // Form 4952 line 1. Nothing checks it.
+    investmentInterestCarryover: Dollars,   // Stated: last year's Form 4952 line 7
+    investmentIncome: Dollars,      // Form 4952 line 4h. IRC_163d_InvestmentInterest checks its arithmetic
+    investmentExpenses: Dollars,    // Form 4952 line 5. Nothing checks it.
+    netOperatingLossDeduction: Dollars,     // Schedule 1 line 8a (§ 172), positive. Nothing checks it.
+    fuelCreditInIncome: Dollars,    // Form 8864 line 9 (§ 87). Nothing checks it.
 
     // Adjustments and preferences.
     transferTaxInItemizedTaxes: Dollars,    // Stated: generation-skipping transfer tax in Schedule A line 7
@@ -281,8 +292,9 @@ module IRC_055_AMT {
     depletion: Dollars,             // Stated
     atnolCarryover: Dollars,        // Stated: every alternative tax net operating loss carried to the year
     atnolOutsideLimit: Dollars,     // Stated: the part that § 56(d)(1)(A)(ii) describes
-    privateActivityBondInterest: Dollars,   // Forms 1099-INT box 9 and 1099-DIV box 13, less allocable deductions
-    incentiveStockOptionSpread: Dollars,    // From Forms 3921, or stated (IRC_083_422_EquityComp)
+    // Forms 1099-INT box 9 and 1099-DIV box 13, and Form 8814. No deduction is taken off (see the top).
+    privateActivityBondInterest: Dollars,
+    incentiveStockOptionSpread: Dollars,    // From Forms 3921, or stated. The sweep figures it from the boxes
     estateOrTrustAdjustment: Dollars,       // Schedule K-1 (Form 1041) box 12 code A
     dispositionOfProperty: Dollars, // Stated
     depreciation: Dollars,          // Stated
@@ -300,47 +312,94 @@ module IRC_055_AMT {
     otherAdjustments: Dollars,      // Stated
     remicExcessInclusion: Dollars,  // Schedule Q line 2c, all REMICs
 
-    // Net capital gain, for § 55(b)(3) (IRC_001h_CapitalGains, IRC_1231_1245_1250_BusinessSales).
-    taxableIncome: Dollars,         // Form 1040 line 15, for the regular tax
-    qualifiedDividends: Dollars,    // Form 1040 line 3a
-    netCapitalGain: Dollars,        // The smaller of Schedule D lines 15 and 16, or Form 1040 line 7a with no Schedule D
-    gainTaxedAt28Percent: Dollars,  // Schedule D line 18
-    unrecaptured1250Gain: Dollars,  // Schedule D line 19
-    gainElectedAsInvestmentIncome: Dollars, // Form 4952 line 4g (IRC_163d_InvestmentInterest)
-    gainFromInvestmentProperty: Dollars,    // Form 4952 line 4e (IRC_163d_InvestmentInterest)
+    // Net capital gain, for § 55(b)(3).
+    taxableIncome: Dollars,         // Form 1040 line 15. Nothing checks it.
+    qualifiedDividends: Dollars,    // Form 1040 line 3a. Nothing checks it.
+    netCapitalGain: Dollars,        // The smaller of Schedule D lines 15 and 16, which IRC_1211_1212_CapitalLossLimit
+                                    // adds up; or Form 1040 line 7a with no Schedule D, which nothing checks
+    gainTaxedAt28Percent: Dollars,  // Schedule D line 18. Nothing checks it.
+    unrecaptured1250Gain: Dollars,  // Schedule D line 19. Nothing checks it.
+    gainElectedAsInvestmentIncome: Dollars, // Form 4952 line 4g. Nothing checks it.
+    gainFromInvestmentProperty: Dollars,    // Form 4952 line 4e. Nothing checks it.
 
     // The regular tax, for § 55(c).
-    taxOnTaxableIncome: Dollars,    // Form 1040 line 16, without § 1301 averaging (IRC_001j, IRC_001h)
-    lumpSumTax: Dollars,            // The Form 4972 tax in line 16
-    additionsToTax: Dollars,        // Schedule 2 line 1z (IRC_036B_PremiumTaxCredit and the credits it repays)
-    partnerAdjustmentDecrease: Dollars,     // A negative Form 8978 line 14, as a positive amount (§ 6226)
-    foreignTaxCredit: Dollars,      // Schedule 3 line 1 (IRC_901_904_ForeignTaxCredit)
-    claimsCreditWithoutForm1116: bool,      // The election of § 904(j)
-    // § 59(a) has no module: with Form 1116 this is line 8 of the return under check.
+    // Form 1040 line 16, without § 1301 averaging. IRC_001j_RateSchedule and IRC_001h_CapitalGains
+    // check it where the Tax Table does not apply and no gain is taxed at 25 or 28 percent.
+    taxOnTaxableIncome: Dollars,
+    lumpSumTax: Dollars,            // The Form 4972 tax in line 16. Nothing checks it.
+    additionsToTax: Dollars,        // Schedule 2 line 1z. IRC_036B_PremiumTaxCredit checks only its line 1a
+    partnerAdjustmentDecrease: Dollars,     // A negative Form 8978 line 14 (§ 6226), positive. Nothing checks it.
+    foreignTaxCredit: Dollars,      // Schedule 3 line 1. IRC_901_904_ForeignTaxCredit checks it with Form 1116
+    claimsCreditWithoutForm1116: bool,      // The election of § 904(j): the return holds no Form 1116
+    // § 59(a) with Form 1116. Nothing checks it: it is line 8 of the return under check.
     amtCreditFromForm1116: Dollars
   )
 
-  // The lines of Form 6251 that this module checks. A blank line is 0.
+  // Parts I and II of Form 6251, every line but 2h. A blank line is 0.
   datatype ReturnSnapshot = ReturnSnapshot(
     line1a: Dollars,
     line1b: Dollars,
     line2a: Dollars,
     line2b: Dollars,                // Positive; the form subtracts it
     line2c: Dollars,
+    line2d: Dollars,
+    line2e: Dollars,
     line2f: Dollars,                // Positive; the form subtracts it
+    line2g: Dollars,
+    line2i: Dollars,
+    line2j: Dollars,
+    line2k: Dollars,
+    line2l: Dollars,
+    line2m: Dollars,
+    line2n: Dollars,
+    line2o: Dollars,
+    line2p: Dollars,
+    line2q: Dollars,
+    line2r: Dollars,
+    line2s: Dollars,                // Positive; the form subtracts it
     line2t: Dollars,
     line3: Dollars,
     line4: Dollars,
     line5: Dollars,
     line6: Dollars,
     line7: Dollars,
+    line8: Dollars,
     line9: Dollars,
     line10: Dollars,
-    line11: Dollars,
-    line23: Dollars,                // Part III: the amount taxed at 0 percent
-    line30: Dollars,                // At 15 percent
-    line33: Dollars,                // At 20 percent
-    line36: Dollars                 // At 25 percent
+    line11: Dollars
+  )
+
+  // Part III of Form 6251, every line. A blank line is 0.
+  datatype PartIIISnapshot = PartIIISnapshot(
+    line12: Dollars,
+    line13: Dollars,
+    line14: Dollars,
+    line15: Dollars,
+    line16: Dollars,
+    line17: Dollars,
+    line18: Dollars,
+    line19: Dollars,
+    line20: Dollars,
+    line21: Dollars,
+    line22: Dollars,
+    line23: Dollars,
+    line24: Dollars,
+    line25: Dollars,
+    line26: Dollars,
+    line27: Dollars,
+    line28: Dollars,
+    line29: Dollars,
+    line30: Dollars,
+    line31: Dollars,
+    line32: Dollars,
+    line33: Dollars,
+    line34: Dollars,
+    line35: Dollars,
+    line36: Dollars,
+    line37: Dollars,
+    line38: Dollars,
+    line39: Dollars,
+    line40: Dollars
   )
 
   // ---------------------------------------------------------------------------
@@ -697,11 +756,12 @@ module IRC_055_AMT {
 
   // § 1(h)(1)(B), read with § 1(j)(5)(A)(i): "the excess (if any) of— (i) the amount of taxable
   // income below the maximum zero rate amount, over (ii) the taxable income reduced by the adjusted
-  // net capital gain". The form starts from the maximum amount, not from taxable income below it.
+  // net capital gain". For the AMT the excess starts from the maximum amount itself
+  // (55B3-GAIN-OVER-TAXABLE-INCOME). H. Rept. 108-696 counts a negative (ii) as 0, as line 20 does.
   function Clause_1_h_1_B_ZeroRateExcess(f: Facts, room: GainRoom): Dollars {
     var income := Pos(f.taxableIncome);
     var maximum := Clause_1_j_5_B_i_MaximumZeroRateAmount(f.filingStatus);
-    var start := match room case ExcessInSection1h => Min(income, maximum) case Form6251Lines21And29 => maximum;
+    var start := match room case UpToTheMaximumAmount => maximum case UpToTaxableIncome => Min(income, maximum);
     Pos(start - Pos(income - Clause_1_h_3_AdjustedNetCapitalGain(f)))
   }
 
@@ -711,7 +771,7 @@ module IRC_055_AMT {
   function Clause_1_h_1_C_FifteenRateExcess(f: Facts, room: GainRoom): Dollars {
     var income := Pos(f.taxableIncome);
     var maximum := Clause_1_j_5_B_ii_Maximum15PercentAmount(f.filingStatus);
-    var start := match room case ExcessInSection1h => Min(income, maximum) case Form6251Lines21And29 => maximum;
+    var start := match room case UpToTheMaximumAmount => maximum case UpToTaxableIncome => Min(income, maximum);
     Pos(start - (Clause_1_h_1_A_OrdinaryAmount(f) + Clause_1_h_1_B_ZeroRateExcess(f, room)))
   }
 
@@ -808,37 +868,105 @@ module IRC_055_AMT {
   function Expected(f: Facts, disasterStandardDeduction: bool): ReturnSnapshot {
     var standard := Clause_56_b_1_D_StandardDeduction(f);
     var line4 := Clause_860E_a_4_B_Line4(f);
-    var line6 := Clause_55_b_1_B_TaxableExcess(f);
-    var parts := Clause_55_b_3_Parts(f, line6, ACTIVE_GAIN_ROOM_RULE.chosen);
+    var line7 := Clause_55_b_3_TaxBeforeCredit(f);
     ReturnSnapshot(
       line1a := Clause_56_b_1_D_DeductionsWithoutSeniorDeduction(f),
       line1b := Clause_55_b_1_D_TaxableIncomeStart(f),
       line2a := Clause_56_b_1_A_ItemizedTaxes(f) + (if disasterStandardDeduction then 0 else standard),
       line2b := Clause_56_b_1_C_TaxRecoveries(f),
       line2c := Clause_56_b_1_B_InvestmentInterest(f),
+      line2d := f.depletion,
+      line2e := f.netOperatingLossDeduction,
       line2f := Clause_56_d_1_A_AlternativeTaxNol(f),
+      line2g := f.privateActivityBondInterest,
+      line2i := f.incentiveStockOptionSpread,
+      line2j := f.estateOrTrustAdjustment,
+      line2k := f.dispositionOfProperty,
+      line2l := f.depreciation,
+      line2m := f.passiveActivities,
+      line2n := f.lossLimitations,
+      line2o := f.circulationCosts,
+      line2p := f.longTermContracts,
+      line2q := f.miningCosts,
+      line2r := f.researchCosts,
+      line2s := f.installmentSaleIncome,
       line2t := Clause_57_a_2_E_DrillingPreferenceOfProducer(f),
       line3 := (if disasterStandardDeduction then standard else 0)
                - Clause_56_a_7_FuelCreditIncome(f) + Clause_56_e_MortgageInterest(f) + f.otherAdjustments,
       line4 := line4,
       line5 := Clause_55_d_2_ReducedExemption(f.filingStatus, line4),
-      line6 := line6,
-      line7 := Clause_55_b_3_TaxBeforeCredit(f),
+      line6 := Clause_55_b_1_B_TaxableExcess(f),
+      line7 := line7,
+      line8 := if line7 <= Clause_55_c_1_RegularTax(f) then 0 else Clause_59_a_1_AmtForeignTaxCredit(f),
       line9 := Clause_Form6251_Line9Box(f),
       line10 := Clause_55_c_1_RegularTax(f),
-      line11 := Clause_55_a_MinimumTax(f),
-      line23 := parts.atZero,
-      line30 := parts.at15,
-      line33 := parts.at20,
-      line36 := parts.at25
+      line11 := Clause_55_a_MinimumTax(f)
     )
+  }
+
+  // Line 7: Part III is for a filer with qualified dividends or a net capital gain. Line 6: with no
+  // taxable excess, go to line 10.
+  function Clause_Form6251_CompletesPartIII(f: Facts): bool {
+    Clause_55_b_1_B_TaxableExcess(f) > 0 && (f.qualifiedDividends > 0 || f.netCapitalGain > 0)
+  }
+
+  function ExpectedPartIII(f: Facts): PartIIISnapshot {
+    if !Clause_Form6251_CompletesPartIII(f) then
+      PartIIISnapshot(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    else
+      var room := ACTIVE_GAIN_ROOM_RULE.chosen;
+      var line12 := Clause_55_b_1_B_TaxableExcess(f);
+      var parts := Clause_55_b_3_Parts(f, line12, room);
+      var adjusted := Clause_1_h_3_AdjustedNetCapitalGain(f);
+      var line14 := Pos(f.unrecaptured1250Gain);
+      var line15 := Min(adjusted + line14, Clause_1_h_11_A_NetCapitalGain(f));
+      var line18 := Clause_55_b_1_A_TaxAtRates(f.filingStatus, parts.ordinary);
+      var line21 := Clause_1_h_1_B_ZeroRateExcess(f, room);
+      var line27 := Clause_1_h_1_A_OrdinaryAmount(f);
+      var line32 := parts.atZero + parts.at15;
+      var line31 := RoundRatio(GAIN_RATE_b3C.value * parts.at15, PERCENT);
+      var line34 := RoundRatio(GAIN_RATE_b3D.value * parts.at20, PERCENT);
+      var line37 := RoundRatio(GAIN_RATE_b3E.value * parts.at25, PERCENT);
+      PartIIISnapshot(
+        line12 := line12,
+        line13 := adjusted,
+        line14 := line14,
+        line15 := line15,
+        line16 := Min(line12, line15),
+        line17 := parts.ordinary,
+        line18 := line18,
+        line19 := Clause_1_j_5_B_i_MaximumZeroRateAmount(f.filingStatus),
+        line20 := Pos(Pos(f.taxableIncome) - adjusted),
+        line21 := line21,
+        line22 := Min(line12, adjusted),
+        line23 := parts.atZero,
+        line24 := parts.at15 + parts.at20,
+        line25 := Clause_1_j_5_B_ii_Maximum15PercentAmount(f.filingStatus),
+        line26 := line21,
+        line27 := line27,
+        line28 := line21 + line27,
+        line29 := Clause_1_h_1_C_FifteenRateExcess(f, room),
+        line30 := parts.at15,
+        line31 := line31,
+        line32 := line32,
+        line33 := parts.at20,
+        line34 := line34,
+        // "If lines 32 and 12 are the same, skip lines 33 through 37"; "If line 14 is zero or
+        // blank, skip lines 35 through 37".
+        line35 := if line32 == line12 || line14 == 0 then 0 else parts.ordinary + line32 + parts.at20,
+        line36 := parts.at25,
+        line37 := line37,
+        line38 := line18 + line31 + line34 + line37,
+        line39 := Clause_55_b_1_A_TaxAtRates(f.filingStatus, line12),
+        line40 := Clause_55_b_3_TaxBeforeCredit(f)
+      )
   }
 
   function CheckField(clause: string, reason: string, expected: Dollars, actual: Dollars): seq<ClauseViolation> {
     if expected == actual then [] else [ClauseViolation("IRC 55", clause, reason, expected, actual)]
   }
 
-  // A return with Form 6251.
+  // Parts I and II of a return with Form 6251.
   function Check_IRC_055(f: Facts, disasterStandardDeduction: bool, r: ReturnSnapshot): seq<ClauseViolation>
     ensures |Check_IRC_055(f, disasterStandardDeduction, r)| == 0 <==> r == Expected(f, disasterStandardDeduction)
   {
@@ -848,20 +976,67 @@ module IRC_055_AMT {
     + CheckField("56(b)(1)(A),(D)/L2a", "Taxes or standard deduction", e.line2a, r.line2a)
     + CheckField("56(b)(1)(C)/L2b", "Tax refunds", e.line2b, r.line2b)
     + CheckField("56(b)(1)(B)/L2c", "Investment interest", e.line2c, r.line2c)
+    + CheckField("57(a)(1)/L2d", "Depletion", e.line2d, r.line2d)
+    + CheckField("56(a)(4)/L2e", "Regular net operating loss deduction", e.line2e, r.line2e)
     + CheckField("56(d)(1)(A)/L2f", "Alternative tax net operating loss deduction", e.line2f, r.line2f)
+    + CheckField("57(a)(5)/L2g", "Private activity bond interest", e.line2g, r.line2g)
+    + CheckField("56(b)(3)/L2i", "Incentive stock options", e.line2i, r.line2i)
+    + CheckField("59(c)/L2j", "Estates and trusts", e.line2j, r.line2j)
+    + CheckField("56(a)(6)/L2k", "Disposition of property", e.line2k, r.line2k)
+    + CheckField("56(a)(1)/L2l", "Depreciation", e.line2l, r.line2l)
+    + CheckField("58(b)/L2m", "Passive activities", e.line2m, r.line2m)
+    + CheckField("59(h)/L2n", "Loss limitations", e.line2n, r.line2n)
+    + CheckField("56(b)(2)/L2o", "Circulation costs", e.line2o, r.line2o)
+    + CheckField("56(a)(3)/L2p", "Long-term contracts", e.line2p, r.line2p)
+    + CheckField("56(a)(2)/L2q", "Mining costs", e.line2q, r.line2q)
+    + CheckField("56(b)(2)/L2r", "Research costs", e.line2r, r.line2r)
+    + CheckField("56/L2s", "Installment sales before 1987", e.line2s, r.line2s)
     + CheckField("57(a)(2)/L2t", "Intangible drilling costs", e.line2t, r.line2t)
     + CheckField("56(a),(b)/L3", "Other adjustments", e.line3, r.line3)
     + CheckField("55(b)(1)(D)/L4", "Alternative minimum taxable income", e.line4, r.line4)
     + CheckField("55(d)/L5", "Exemption", e.line5, r.line5)
     + CheckField("55(b)(1)(B)/L6", "Taxable excess", e.line6, r.line6)
     + CheckField("55(b)(3)/L7", "Tax on the taxable excess", e.line7, r.line7)
+    + CheckField("59(a)/L8", "AMT foreign tax credit", e.line8, r.line8)
     + CheckField("55(b)(1)(A)/L9", "Tentative minimum tax", e.line9, r.line9)
     + CheckField("55(c)/L10", "Regular tax", e.line10, r.line10)
     + CheckField("55(a)/L11", "Alternative minimum tax", e.line11, r.line11)
-    + CheckField("55(b)(3)(B)/L23", "Gain taxed at 0 percent", e.line23, r.line23)
-    + CheckField("55(b)(3)(C)/L30", "Gain taxed at 15 percent", e.line30, r.line30)
-    + CheckField("55(b)(3)(D)/L33", "Gain taxed at 20 percent", e.line33, r.line33)
-    + CheckField("55(b)(3)(E)/L36", "Gain taxed at 25 percent", e.line36, r.line36)
+  }
+
+  // Part III of the same return.
+  function Check_IRC_055_PartIII(f: Facts, r: PartIIISnapshot): seq<ClauseViolation>
+    ensures |Check_IRC_055_PartIII(f, r)| == 0 <==> r == ExpectedPartIII(f)
+  {
+    var e := ExpectedPartIII(f);
+    CheckField("55(b)(1)(B)/L12", "Part III", e.line12, r.line12)
+    + CheckField("1(h)(3)/L13", "Part III", e.line13, r.line13)
+    + CheckField("1(h)(6)/L14", "Part III", e.line14, r.line14)
+    + CheckField("55(b)(3)(A)/L15", "Part III", e.line15, r.line15)
+    + CheckField("55(b)(3)(A)/L16", "Part III", e.line16, r.line16)
+    + CheckField("55(b)(3)(A)/L17", "Part III", e.line17, r.line17)
+    + CheckField("55(b)(3)(A)/L18", "Part III", e.line18, r.line18)
+    + CheckField("1(j)(5)(B)(i)/L19", "Part III", e.line19, r.line19)
+    + CheckField("1(h)(1)(B)(ii)/L20", "Part III", e.line20, r.line20)
+    + CheckField("55(b)(3)(B)/L21", "Part III", e.line21, r.line21)
+    + CheckField("55(b)(3)(B)/L22", "Part III", e.line22, r.line22)
+    + CheckField("55(b)(3)(B)/L23", "Part III", e.line23, r.line23)
+    + CheckField("55(b)(3)(C)/L24", "Part III", e.line24, r.line24)
+    + CheckField("1(j)(5)(B)(ii)/L25", "Part III", e.line25, r.line25)
+    + CheckField("55(b)(3)(C)/L26", "Part III", e.line26, r.line26)
+    + CheckField("1(h)(1)(A)/L27", "Part III", e.line27, r.line27)
+    + CheckField("55(b)(3)(C)/L28", "Part III", e.line28, r.line28)
+    + CheckField("55(b)(3)(C)/L29", "Part III", e.line29, r.line29)
+    + CheckField("55(b)(3)(C)/L30", "Part III", e.line30, r.line30)
+    + CheckField("55(b)(3)(C)/L31", "Part III", e.line31, r.line31)
+    + CheckField("55(b)(3)(D)/L32", "Part III", e.line32, r.line32)
+    + CheckField("55(b)(3)(D)/L33", "Part III", e.line33, r.line33)
+    + CheckField("55(b)(3)(D)/L34", "Part III", e.line34, r.line34)
+    + CheckField("55(b)(3)(E)/L35", "Part III", e.line35, r.line35)
+    + CheckField("55(b)(3)(E)/L36", "Part III", e.line36, r.line36)
+    + CheckField("55(b)(3)(E)/L37", "Part III", e.line37, r.line37)
+    + CheckField("55(b)(3)/L38", "Part III", e.line38, r.line38)
+    + CheckField("55(b)(1)(A)/L39", "Part III", e.line39, r.line39)
+    + CheckField("55(b)(3)/L40", "Part III", e.line40, r.line40)
   }
 
   // A return without Form 6251 reports no alternative minimum tax.
@@ -1118,6 +1293,9 @@ module IRC_055_AMT {
         IrsSourceIds.USC_s55__b_1_A,
         IrsSourceIds.USC_s26__c
       ]),
+      ClauseCitation("Clause_Form6251_CompletesPartIII", [
+        IrsSourceIds.CORPUS_irs_6251_face_2025__face_part_ii__b01
+      ]),
       ClauseCitation("Clause_Form6251_Line9Box", [
         IrsSourceIds.CORPUS_irs_6251_inst_2025__line_8_alternative_minimum_tax_foreign_tax__b01,
         IrsSourceIds.CORPUS_irs_6251_face_2025__face_part_ii__b02
@@ -1165,7 +1343,7 @@ module IRC_055_AMT {
         OutOfScopeBlock(IrsSourceIds.USC_s57__a_5_C_v, "A rule for bonds of August 1986. The payer applies it in Form 1099-INT box 9 and Form 1099-DIV box 13."),
         OutOfScopeBlock(IrsSourceIds.USC_s57__a_5_C_vi, "A rule for bonds of 2009 and 2010. The payer applies it in Form 1099-INT box 9 and Form 1099-DIV box 13."),
         OutOfScopeBlock(IrsSourceIds.USC_s57__a_6, "Property placed in service before 1987. The taxpayer states the amount on line 3, and the engine takes the same stated amount."),
-        OutOfScopeBlock(IrsSourceIds.USC_s57__a_7, "The module does not cover line 2h. The engine claims no section 1202 exclusion, so it has no such item; IRC_1202_QSBS covers the 7 percent rule."),
+        OutOfScopeBlock(IrsSourceIds.USC_s57__a_7, "The module does not cover line 2h, and the sweep fails a return that prints it. The engine claims no section 1202 exclusion, so it has no such item; IRC_1202_QSBS covers the 7 percent rule."),
         OutOfScopeBlock(IrsSourceIds.USC_s57__b, "How the drilling costs would be recovered. It shapes the excess costs that the taxpayer states.")
       ]
     )
@@ -1239,22 +1417,27 @@ module IRC_055_AMT {
     assert p.at15 == 0 && p.at20 == 0 && p.at25 == 0;
   }
 
-  // 55B3-GAIN-OVER-TAXABLE-INCOME: the statute and the form agree while the adjusted net capital
-  // gain is within taxable income.
+  // 55B3-GAIN-OVER-TAXABLE-INCOME: the two readings agree while the adjusted net capital gain is
+  // within taxable income.
   lemma Theorem_GainRoomReadingsAgreeWithinTaxableIncome(f: Facts, taxableExcess: Dollars)
     requires taxableExcess >= 0
     requires f.taxableIncome >= Clause_1_h_3_AdjustedNetCapitalGain(f)
-    ensures Clause_55_b_3_Parts(f, taxableExcess, ExcessInSection1h)
-         == Clause_55_b_3_Parts(f, taxableExcess, Form6251Lines21And29)
+    ensures Clause_55_b_3_Parts(f, taxableExcess, UpToTheMaximumAmount)
+         == Clause_55_b_3_Parts(f, taxableExcess, UpToTaxableIncome)
   {}
 
-  // The same conflict: with no regular taxable income the statute gives the gain no 0 percent
-  // amount, and the form gives it all of the maximum zero rate amount.
-  lemma Theorem_GainRoomReadingsDiffer(f: Facts, taxableExcess: Dollars)
-    requires f.taxableIncome == 0
-    requires Clause_1_h_3_AdjustedNetCapitalGain(f) == Clause_1_j_5_B_i_MaximumZeroRateAmount(f.filingStatus) <= taxableExcess
-    ensures Clause_55_b_3_Parts(f, taxableExcess, ExcessInSection1h).atZero == 0
-    ensures Clause_55_b_3_Parts(f, taxableExcess, Form6251Lines21And29).atZero == Clause_1_h_3_AdjustedNetCapitalGain(f)
+  // The example of H. Rept. 108-696, for any amounts of its kind. There a joint return for 2003 has
+  // taxable income of $35,000, adjusted net capital gain of $82,000, a taxable excess of $56,100
+  // and a maximum amount of $56,800. "Under present law, $35,000 is taxed at five percent"; "Under
+  // the provision ... $56,100 is taxed at five percent". (No text in the library prints these 2003
+  // amounts, so they cannot be numbers here. sweep055.ts runs the example with them.)
+  lemma Theorem_ConferenceReportExample(f: Facts, taxableExcess: Dollars)
+    requires 0 <= f.taxableIncome <= taxableExcess
+    requires taxableExcess <= Clause_1_h_3_AdjustedNetCapitalGain(f)
+    requires taxableExcess <= Clause_1_j_5_B_i_MaximumZeroRateAmount(f.filingStatus)
+    ensures Clause_55_b_3_Parts(f, taxableExcess, UpToTheMaximumAmount).atZero == taxableExcess
+    ensures Clause_55_b_3_Parts(f, taxableExcess, UpToTaxableIncome).atZero == f.taxableIncome
+    ensures Clause_55_b_3_LimitForGain(f, taxableExcess) == 0
   {}
 
   // § 56(d)(1)(A): the deduction never takes alternative minimum taxable income below zero.

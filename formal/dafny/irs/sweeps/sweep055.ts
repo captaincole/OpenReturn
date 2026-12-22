@@ -1,25 +1,24 @@
 /*
  * Runs the § 55 module (Form 6251) on every 2025 scenario.
  *
- * Two groups of returns:
- *   - "files": the scenario's own return holds Form 6251.
- *   - "asked": the return does not hold it. The module must find no minimum tax there. Then the
- *     return is figured again with the decision `decisions.scope.must_file_6251`, which makes the
- *     engine print the form, and each line is checked. No fact changes.
+ * Each return is figured with every form that the engine says it must file. Two groups:
+ *   - "files": the return holds Form 6251.
+ *   - "asked": it does not. The module must find no minimum tax there. Then the return is figured
+ *     again with the decision `decisions.scope.must_file_6251`, which makes the engine print the
+ *     form. No fact changes.
+ * On both, every line of Form 6251 is checked except line 2h, which must be blank: the engine claims
+ * no § 1202 exclusion.
  *
  * Where each `Facts` field comes from:
  *   - Scenario decisions and facts: the filing status, the choice to itemize, every stated
  *     adjustment (`amt.*`), the wells, the option spread (Forms 3921 or stated), private activity
  *     bond interest (Forms 1099-INT and 1099-DIV, and each child on Form 8814), the trust's box 12
- *     code A, the REMIC excess inclusion, and last year's investment interest carryovers.
- *   - Engine lines that belong to another section with its own module: Form 1040 lines 3a, 11b,
- *     12e, 14, 15 and 16, Schedule 1-A line 37, Schedule A line 7, Schedule 1 line 1, Form 4952
- *     lines 1, 4e, 4g, 4h and 5, Schedule D lines 15, 16, 18 and 19, Form 1040 line 7a,
- *     Schedule 2 line 1z and Schedule 3 line 1. With Schedule J, the tax of line 16 comes from the
- *     modules of § 1(j) and § 1(h) instead.
- *   - Engine lines that belong to a section with NO module, so nothing here proves them: Schedule 1
- *     line 8a (§ 172), Form 8864 line 9 (§ 87), Form 4972 lines 7 and 30, Form 8978 line 14
- *     (§ 6226), Form 4684 line 15 (§ 165), and line 8 of Form 6251 when Form 1116 files (§ 59(a)).
+ *     code A, the REMIC excess inclusion, and last year's investment interest carryovers. The check
+ *     of lines 2d and 2i to 2s compares these with what the form prints.
+ *   - Engine lines: the rest, 25 fields. The comment at each field in IRC_055_AMT.dfy says which
+ *     module checks the amount, or that nothing does.
+ *
+ * A wrong amount in an engine line that nothing checks passes here.
  */
 
 import { readFileSync } from "node:fs";
@@ -98,28 +97,77 @@ const FACT_FIELDS = [
   ...["claimsCreditWithoutForm1116", "amtCreditFromForm1116"],
 ];
 
-/* Each line of the snapshot, with its field on Form 6251 and its sign there. */
-const LINES: ReadonlyArray<[name: string, fieldId: string, sign: 1 | -1]> = [
+type Line = [name: string, fieldId: string, sign: 1 | -1];
+
+/* Parts I and II, in the order of the Dafny snapshot, with the sign the form prints. */
+const LINES: ReadonlyArray<Line> = [
   ["line1a", "form-6251.0.line.1a_deductions_less_schedule_1a", 1],
   ["line1b", "form-6251.0.line.1b_taxable_income_start", 1],
   ["line2a", "form-6251.0.line.2a_taxes_or_standard_deduction", 1],
   ["line2b", "form-6251.0.line.2b_tax_refund", -1],
   ["line2c", "form-6251.0.line.2c_investment_interest_expense", 1],
+  ["line2d", "form-6251.0.line.2d_depletion", 1],
+  ["line2e", "form-6251.0.line.2e_net_operating_loss_deduction", 1],
   ["line2f", "form-6251.0.line.2f_alternative_tax_nol_deduction", -1],
+  ["line2g", "form-6251.0.line.2g_private_activity_bond_interest", 1],
+  ["line2i", "form-6251.0.line.2i_incentive_stock_options", 1],
+  ["line2j", "form-6251.0.line.2j_estates_and_trusts", 1],
+  ["line2k", "form-6251.0.line.2k_disposition_of_property", 1],
+  ["line2l", "form-6251.0.line.2l_post_1986_depreciation", 1],
+  ["line2m", "form-6251.0.line.2m_passive_activities", 1],
+  ["line2n", "form-6251.0.line.2n_loss_limitations", 1],
+  ["line2o", "form-6251.0.line.2o_circulation_costs", 1],
+  ["line2p", "form-6251.0.line.2p_long_term_contracts", 1],
+  ["line2q", "form-6251.0.line.2q_mining_costs", 1],
+  ["line2r", "form-6251.0.line.2r_research_experimental_costs", 1],
+  ["line2s", "form-6251.0.line.2s_pre_1987_installment_sales", -1],
   ["line2t", "form-6251.0.line.2t_intangible_drilling_costs", 1],
   ["line3", "form-6251.0.line.3_other_adjustments", 1],
   ["line4", "form-6251.0.line.4_alternative_minimum_taxable_income", 1],
   ["line5", "form-6251.0.line.5_exemption", 1],
   ["line6", "form-6251.0.line.6_amti_less_exemption", 1],
   ["line7", "form-6251.0.line.7_tax_on_line_6", 1],
+  ["line8", "form-6251.0.line.8_amt_foreign_tax_credit", 1],
   ["line9", "form-6251.0.line.9_tentative_minimum_tax", 1],
   ["line10", "form-6251.0.line.10_regular_tax_less_credits", 1],
   ["line11", "form-6251.0.line.11_amt", 1],
-  ["line23", "form-6251.1.line.23_amount_taxed_at_zero", 1],
-  ["line30", "form-6251.1.line.30_smaller_line_24_or_29", 1],
-  ["line33", "form-6251.1.line.33_line_22_minus_32", 1],
-  ["line36", "form-6251.1.line.36_line_12_minus_35", 1],
 ];
+
+/* Part III. */
+const PART_III_LINES: ReadonlyArray<Line> = [
+  ["line12", "form-6251.1.line.12_amount_from_line_6", 1],
+  ["line13", "form-6251.1.line.13_qualified_dividends_gain_amount", 1],
+  ["line14", "form-6251.1.line.14_schedule_d_line_19", 1],
+  ["line15", "form-6251.1.line.15_adjusted_net_capital_gain", 1],
+  ["line16", "form-6251.1.line.16_smaller_line_12_or_15", 1],
+  ["line17", "form-6251.1.line.17_line_12_minus_16", 1],
+  ["line18", "form-6251.1.line.18_tax_on_line_17", 1],
+  ["line19", "form-6251.1.line.19_zero_rate_threshold", 1],
+  ["line20", "form-6251.1.line.20_regular_tax_taxable_income", 1],
+  ["line21", "form-6251.1.line.21_line_19_minus_20", 1],
+  ["line22", "form-6251.1.line.22_smaller_line_12_or_13", 1],
+  ["line23", "form-6251.1.line.23_amount_taxed_at_zero", 1],
+  ["line24", "form-6251.1.line.24_line_22_minus_23", 1],
+  ["line25", "form-6251.1.line.25_fifteen_rate_threshold", 1],
+  ["line26", "form-6251.1.line.26_amount_from_line_21", 1],
+  ["line27", "form-6251.1.line.27_regular_tax_taxable_income", 1],
+  ["line28", "form-6251.1.line.28_add_lines_26_27", 1],
+  ["line29", "form-6251.1.line.29_line_25_minus_28", 1],
+  ["line30", "form-6251.1.line.30_smaller_line_24_or_29", 1],
+  ["line31", "form-6251.1.line.31_tax_at_fifteen_percent", 1],
+  ["line32", "form-6251.1.line.32_add_lines_23_30", 1],
+  ["line33", "form-6251.1.line.33_line_22_minus_32", 1],
+  ["line34", "form-6251.1.line.34_tax_at_twenty_percent", 1],
+  ["line35", "form-6251.1.line.35_add_lines_17_32_33", 1],
+  ["line36", "form-6251.1.line.36_line_12_minus_35", 1],
+  ["line37", "form-6251.1.line.37_tax_at_twenty_five_percent", 1],
+  ["line38", "form-6251.1.line.38_add_lines_18_31_34_37", 1],
+  ["line39", "form-6251.1.line.39_tax_on_line_12", 1],
+  ["line40", "form-6251.1.line.40_smaller_line_38_or_39", 1],
+];
+
+const LINE_2H = "form-6251.0.line.2h_qualified_small_business_stock";
+const LINE_40 = "form-6251.1.line.40_smaller_line_38_or_39";
 
 /* A filed form prints these lines. Line 5 is blank when the exemption is 0. */
 const KEY_LINES = LINES.filter(([name]) =>
@@ -134,6 +182,10 @@ const factsOf = (input: FactsInput): unknown =>
 
 const snapshotOf = (snapshot: Snapshot): unknown =>
   amt.ReturnSnapshot.create_ReturnSnapshot(...LINES.map(([name]) => toDafny(snapshot[name])));
+const partIIIOf = (snapshot: Snapshot): unknown =>
+  amt.PartIIISnapshot.create_PartIIISnapshot(
+    ...PART_III_LINES.map(([name]) => toDafny(snapshot[name])),
+  );
 
 interface Violation {
   clause: string;
@@ -151,8 +203,10 @@ function violationsOf(found: { length: number; [index: number]: any }): Violatio
   });
 }
 
-const checkReturn = (input: FactsInput, disaster: boolean, snapshot: Snapshot): Violation[] =>
-  violationsOf(checks.Check__IRC__055(factsOf(input), disaster, snapshotOf(snapshot)));
+const checkReturn = (input: FactsInput, disaster: boolean, snapshot: Snapshot): Violation[] => [
+  ...violationsOf(checks.Check__IRC__055(factsOf(input), disaster, snapshotOf(snapshot))),
+  ...violationsOf(checks.Check__IRC__055__PartIII(factsOf(input), partIIIOf(snapshot))),
+];
 
 /* === Readers of a scenario and of its figured return === */
 
@@ -395,32 +449,23 @@ function factsInput(scenario: Scenario, result: Evaluated): FactsInput {
 }
 
 const readSnapshot = (fields: Fields): Snapshot =>
-  Object.fromEntries(LINES.map(([name, fieldId, sign]) => [name, sign * num(fields, fieldId) + 0]));
+  Object.fromEntries(
+    [...LINES, ...PART_III_LINES].map(([name, fieldId, sign]) => [
+      name,
+      sign * num(fields, fieldId) + 0,
+    ]),
+  );
 
 /* === Returns that cannot be checked, each with its reason === */
 
-function cannotCheck(scenario: Scenario, result: Evaluated): string | undefined {
-  const lines1040 = linesOf(result, "form-1040");
-  if (STATUS_NAMES[String(decisionOf(scenario, "decisions.scope.filing_status"))] === undefined)
-    return "the scenario states no filing status";
-  const blank = [
-    "form-1040.line.11b",
-    "form-1040.line.14",
-    "form-1040.line.15",
-    "form-1040.line.16",
-  ]
-    .filter((fieldId) => !hasField(lines1040, fieldId))
-    .map((fieldId) => fieldId.replace("form-1040.", ""));
-  if (blank.length > 0) return `Form 1040 ${blank.join(", ")} is blank`;
-  if (files(result, "form-2555")) return "Form 2555 files: the module does not cover § 911(f)";
-  if (files(result, "schedule-j") && ordinaryIncome(result) < TAX_TABLE_END)
-    return "Schedule J files, and the Tax Table gives the tax without averaging (§ 55(c)(2))";
-  return undefined;
-}
+const REGULAR_LINES = ["11b", "14", "15", "16"].map((name) => `form-1040.line.${name}`);
 
-/* The reason the engine gives for a line it does not figure; undefined when it gives none. */
-function engineGap(result: Evaluated, fieldIds: string[]): string | undefined {
-  for (const field of result.forms.get("form-6251")?.fields ?? []) {
+/*
+ * Why the engine leaves lines of a form blank: the gap it reports there, else the answers that the
+ * return's forms still wait for. Undefined when it gives neither: the caller fails the return.
+ */
+function whyBlank(result: Evaluated, formId: string, fieldIds: string[]): string | undefined {
+  for (const field of result.forms.get(formId)?.fields ?? []) {
     const found = field.result;
     if (!fieldIds.includes(field.fieldId) || found === undefined || found.ok) continue;
     const { unsupported, behindGap, reason } = found as {
@@ -428,8 +473,31 @@ function engineGap(result: Evaluated, fieldIds: string[]): string | undefined {
       behindGap?: unknown;
       reason?: string;
     };
-    if (unsupported === true || behindGap !== undefined) return reason ?? "no reason";
+    if (unsupported === true || behindGap !== undefined)
+      return `engine gap at ${field.fieldId}: ${(reason ?? "no reason").slice(0, 220)}`;
   }
+  const waiting = [...result.forms.values()].flatMap((form) =>
+    files(result, form.formId) ? form.missingInputs.map((key) => `${key} (${form.formId})`) : [],
+  );
+  return waiting.length > 0 ? `the engine waits for ${waiting.join(", ")}` : undefined;
+}
+
+/* Undefined: the return can be checked. A blank line with no reason throws, and the sweep fails. */
+function cannotCheck(result: Evaluated): string | undefined {
+  if (!files(result, "form-1040")) {
+    const held = [...result.forms.keys()].filter((formId) => files(result, formId));
+    return `the return holds no Form 1040, only ${held.join(", ")}`;
+  }
+  const lines1040 = linesOf(result, "form-1040");
+  const blank = REGULAR_LINES.filter((fieldId) => !hasField(lines1040, fieldId));
+  if (blank.length > 0) {
+    const reason = whyBlank(result, "form-1040", blank);
+    if (reason === undefined) throw new Error(`${blank.join(", ")} blank, and no reason given`);
+    return reason;
+  }
+  if (files(result, "form-2555")) return "Form 2555 files: the module does not cover § 911(f)";
+  if (files(result, "schedule-j") && ordinaryIncome(result) < TAX_TABLE_END)
+    return "Schedule J files, and the Tax Table gives the tax without averaging (§ 55(c)(2))";
   return undefined;
 }
 
@@ -516,26 +584,43 @@ function checkForm(scenario: Scenario, result: Evaluated, group: "files" | "aske
   const fields = linesOf(result, "form-6251");
   const blank = KEY_LINES.filter((fieldId) => !hasField(fields, fieldId));
   if (blank.length > 0) {
-    const gap = engineGap(result, blank);
-    if (gap === undefined)
+    const reason = whyBlank(result, "form-6251", blank);
+    if (reason === undefined)
       tracker.recordFail(`${label}: blank with no reason: ${blank.join(", ")}`);
-    else leftOut.push(`${label}: engine gap: ${gap.slice(0, 160)}`);
+    else leftOut.push(`${label}: ${reason}`);
     return;
   }
+  if (hasField(fields, LINE_2H)) tracker.recordFail(`${label}: line 2h holds an amount`);
   const input = factsInput(scenario, result);
   const disaster = isDisasterStandard(scenario, result);
   const snapshot = readSnapshot(fields);
   counts[group] += 1;
   countRules(scenario, input, snapshot);
-  if (snapshot.line23 + snapshot.line30 + snapshot.line33 > 0) counts.withGain += 1;
+  if (hasField(fields, LINE_40)) counts.withGain += 1;
   if (record(label, checkReturn(input, disaster, snapshot)))
     passing.push({ name: scenario.name, input, disaster, snapshot });
   checkCreditForms(label, result, input);
 }
 
+/* A scenario lists the forms it locks. The return also holds each form that the engine must file. */
+async function wholeReturn(scenario: Scenario): Promise<[Evaluated, string[]]> {
+  const listed = scenario.forms.map(({ formId }) => formId);
+  const first = await evaluateScenarioForms(scenario);
+  const { filingInfo } = first as unknown as {
+    filingInfo: { mustFile?: Record<string, { value?: unknown }> };
+  };
+  const mustFile = Object.entries(filingInfo.mustFile ?? {})
+    .filter(([, resolution]) => resolution.value === true)
+    .map(([formId]) => formId);
+  const formIds = [...new Set([...listed, ...mustFile])];
+  const whole =
+    formIds.length === listed.length ? first : await evaluateScenarioForms(scenario, formIds);
+  return [whole, formIds];
+}
+
 async function sweepScenario(scenario: Scenario): Promise<void> {
-  const result = await evaluateScenarioForms(scenario);
-  const reason = cannotCheck(scenario, result);
+  const [result, formIds] = await wholeReturn(scenario);
+  const reason = cannotCheck(result);
   if (reason !== undefined) {
     leftOut.push(`${scenario.name}: ${reason}`);
     return;
@@ -554,14 +639,14 @@ async function sweepScenario(scenario: Scenario): Promise<void> {
       ...scenario.decisions,
     ],
   };
-  const formIds = [...new Set([...scenario.forms.map(({ formId }) => formId), "form-6251"])];
-  checkForm(scenario, await evaluateScenarioForms(asked, formIds), "asked");
+  const withForm = [...new Set([...formIds, "form-6251"])];
+  checkForm(scenario, await evaluateScenarioForms(asked, withForm), "asked");
 }
 
 /* === Negative tests === */
 
 const CLAUSE_SUFFIX: Record<string, string> = Object.fromEntries(
-  LINES.map(([name]) => [name, `/L${name.slice("line".length)}`]),
+  [...LINES, ...PART_III_LINES].map(([name]) => [name, `/L${name.slice("line".length)}`]),
 );
 
 function expectClause(name: string, found: Violation[], suffix: string): void {
@@ -579,7 +664,7 @@ function negativeTests(): void {
     return;
   }
   const { input, disaster, snapshot } = sample;
-  for (const [name] of LINES) {
+  for (const [name] of [...LINES, ...PART_III_LINES]) {
     for (const change of [1000, 1]) {
       const wrong = { ...snapshot, [name]: snapshot[name] + change };
       expectClause(`${name} + ${change}`, checkReturn(input, disaster, wrong), CLAUSE_SUFFIX[name]);
@@ -589,6 +674,37 @@ function negativeTests(): void {
   expectClause("regular tax input", checkReturn(more, disaster, snapshot), "/L10");
   const spread = { ...input, incentiveStockOptionSpread: 0 };
   expectClause("option spread input", checkReturn(spread, disaster, snapshot), "/L4");
+}
+
+/* Part III of the made-up return below: 26% of $111,900 and 15% of $100,000. */
+const PART_III_EXAMPLE: Snapshot = {
+  ...{ line12: 211_900, line13: 100_000, line15: 100_000, line16: 100_000, line17: 111_900 },
+  ...{ line18: 29_094, line19: 48_350, line20: 200_000, line22: 100_000, line24: 100_000 },
+  ...{ line25: 533_400, line27: 200_000, line28: 200_000, line29: 333_400, line30: 100_000 },
+  ...{ line31: 15_000, line32: 100_000, line38: 44_094, line39: 55_094, line40: 44_094 },
+};
+
+/*
+ * H. Rept. 108-696, "Capital gains and AMT": taxable income $35,000, adjusted net capital gain
+ * $82,000, taxable excess $56,100. "$56,100 is taxed at five percent", where the law before the 2004
+ * Act gave $35,000. (https://www.govinfo.gov/content/pkg/CRPT-108hrpt696/html/CRPT-108hrpt696.htm)
+ * The 2003 maximum amount was $56,800 and the 2025 one is higher, so neither limits this return.
+ */
+function conferenceReportExample(blankInput: FactsInput): void {
+  const facts = factsOf({
+    ...blankInput,
+    filingStatus: dafny.TaxCore.FilingStatus.create_MFJ(),
+    taxableIncome: 35_000,
+    netCapitalGain: 82_000,
+  });
+  const lowest = (room: unknown): number =>
+    checks.Clause__55__b__3__Parts(facts, toDafny(56_100), room).dtor_atZero.toNumber();
+  const after = lowest(checks.ACTIVE__GAIN__ROOM__RULE.dtor_chosen);
+  const before = lowest(checks.ACTIVE__GAIN__ROOM__RULE.dtor_rejected);
+  tracker.recordNeg(
+    after === 56_100 && before === 35_000,
+    `H. Rept. 108-696 example: ${after} at the lowest rate, and ${before} before the 2004 Act`,
+  );
 }
 
 /* A made-up single filer: $300,000 of income before the exemption, $100,000 of it long-term gain. */
@@ -609,9 +725,10 @@ function gainLimitTests(): void {
     claimsCreditWithoutForm1116: false,
   };
   const right: Snapshot = {
-    ...Object.fromEntries(LINES.map(([name]) => [name, 0])),
+    ...Object.fromEntries([...LINES, ...PART_III_LINES].map(([name]) => [name, 0])),
+    ...PART_III_EXAMPLE,
     ...{ line1b: 300_000, line4: 300_000, line5: 88_100, line6: 211_900 },
-    ...{ line7: 44_094, line9: 44_094, line10: 52_250, line30: 100_000 },
+    ...{ line7: 44_094, line9: 44_094, line10: 52_250 },
   };
   const accepted = checkReturn(input, false, right);
   tracker.recordNeg(accepted.length === 0, `the gain limit example: ${JSON.stringify(accepted)}`);
@@ -619,6 +736,7 @@ function gainLimitTests(): void {
   for (const suffix of ["/L7", "/L11", "/L30"]) {
     expectClause("Part III skipped", checkReturn(input, false, skipped), suffix);
   }
+  conferenceReportExample(input);
   const amtWithNoForm = checks.Check__IRC__055__NoForm6251(
     factsOf({ ...input, taxOnTaxableIncome: 40_000 }),
   );
@@ -629,15 +747,20 @@ async function main(): Promise<void> {
   const scenarios = (await loadScenarios()).filter(({ taxYear }) => taxYear === TAX_YEAR);
   for (const scenario of scenarios) {
     if (scenario.skip) leftOut.push(`${scenario.name}: the scenario is marked skip`);
-    else await sweepScenario(scenario);
+    else
+      await sweepScenario(scenario).catch((error: unknown) => {
+        tracker.recordFail(`${scenario.name}: ${String(error)}`);
+      });
   }
   negativeTests();
   gainLimitTests();
   console.log(`2025 scenarios: ${scenarios.length}`);
-  console.log(`Returns with Form 6251 on file, every line checked: ${counts.files}`);
+  console.log(`Returns with Form 6251 on file, every line but 2h checked: ${counts.files}`);
   console.log(`Returns without it, no minimum tax: ${counts.noForm}`);
-  console.log(`The same returns with the form asked for, every line checked: ${counts.asked}`);
-  console.log(`Checked forms with net capital gain in Part III: ${counts.withGain}`);
+  console.log(
+    `The same returns with the form asked for, every line but 2h checked: ${counts.asked}`,
+  );
+  console.log(`Checked forms that complete Part III: ${counts.withGain}`);
   console.log(`Tentative minimum tax on a credit form: ${counts.creditForms}`);
   console.log("Checked forms that reach each rule:");
   for (const [rule, count] of reached) console.log(`  ${String(count).padStart(4)}  ${rule}`);
