@@ -9,7 +9,7 @@ include "../shared/TaxCore.dfy"
 include "CA_RTC_17041_NR_NonresidentRatio.dfy"
 include "CA_RTC_17041_TaxBrackets.dfy"
 include "CA_RTC_17043_MentalHealthTax.dfy"
-include "CA_RTC_17053_98_PteCredit.dfy"
+include "CA_RTC_17052_10_PteCredit.dfy"
 include "CA_RTC_17054_ExemptionCredits.dfy"
 include "CA_RTC_17062_AMT.dfy"
 include "CA_RTC_17063_PriorYearAmtCredit.dfy"
@@ -31,7 +31,7 @@ module CaChecker {
   import CA_RTC_17041_NR_NonresidentRatio
   import CA_RTC_17041_TaxBrackets
   import CA_RTC_17043_MentalHealthTax
-  import CA_RTC_17053_98_PteCredit
+  import CA_RTC_17052_10_PteCredit
   import CA_RTC_17054_ExemptionCredits
   import CA_RTC_17062_AMT
   import CA_RTC_17063_PriorYearAmtCredit
@@ -55,7 +55,7 @@ module CaChecker {
       CA_RTC_17041_NR_NonresidentRatio.Coverage(),
       CA_RTC_17041_TaxBrackets.Coverage(),
       CA_RTC_17043_MentalHealthTax.Coverage(),
-      CA_RTC_17053_98_PteCredit.Coverage(),
+      CA_RTC_17052_10_PteCredit.Coverage(),
       CA_RTC_17054_ExemptionCredits.Coverage(),
       CA_RTC_17062_AMT.Coverage(),
       CA_RTC_17063_PriorYearAmtCredit.Coverage(),
@@ -78,7 +78,7 @@ module CaChecker {
     CA_RTC_17041_NR_NonresidentRatio.ConflictRecords()
     + CA_RTC_17041_TaxBrackets.ConflictRecords()
     + CA_RTC_17043_MentalHealthTax.ConflictRecords()
-    + CA_RTC_17053_98_PteCredit.ConflictRecords()
+    + CA_RTC_17052_10_PteCredit.ConflictRecords()
     + CA_RTC_17054_ExemptionCredits.ConflictRecords()
     + CA_RTC_17062_AMT.ConflictRecords()
     + CA_RTC_17063_PriorYearAmtCredit.ConflictRecords()
