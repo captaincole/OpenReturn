@@ -19,7 +19,20 @@
  *   - figures the sales of scenarios outside California as if the seller lived in California,
  *   - compares the engine's own functions with the module on thousands of made-up sales and exchanges, and
  *     prints how many of them each limit decides,
- *   - runs made-up returns through the engine for each known difference.
+ *   - runs made-up taxpayers through the engine for each known difference.
+ *
+ * What it does not test:
+ *   - FTB 3840 lines 10 and 16. They copy Form 8824 lines 15 and 21, and the engine figures both forms with one
+ *     function, so the comparison is of an amount with itself. The federal sweep checks the function.
+ *   - Where a made-up sale's gain goes. Its totals come from the module. Only the four scenarios and the dairy
+ *     cows below test Schedule D (540) line 1 and Schedule D-1 lines 4 and 15, and nothing tests line 10.
+ *   - The rule for a debt above the basis with recapture (CA3805E-DEBT-OVER-BASIS-RECAPTURE) in the year of sale.
+ *     The engine reports a gap for a 2025 sale with depreciation. A later year tests it through line 19 only.
+ *   - A sale reported in full (`ReportedInFull`). It would be on Schedule D (540) with no mark, and the sweep
+ *     never reads one from a return. The module says only what the gain is, and that FTB 3805E is wrong.
+ *   - Whether a sale that is paid in full in its year is an installment sale (IRC § 453(b)(1)). The engine
+ *     takes that as given, because the fact says so. The module tests it.
+ *   - The interest of IRC § 453A on Form 540 line 63, which the engine figures.
  */
 
 import engineMod from "../../../../engine/src/engine.js";
@@ -31,7 +44,6 @@ import type {
 import saleMod from "../../../../engine/src/federal/6252/sale.js";
 import datesMod from "../../../../engine/src/federal/8824/exchange.js";
 import type { FormSpec } from "../../../../engine/src/formSpec.js";
-import indexMod from "../../../../engine/src/index.js";
 import registryMod from "../../../../engine/src/registry.js";
 import inputsMod from "../../../../engine/src/resolverInputs.js";
 import californiaSaleMod from "../../../../engine/src/state/ca/3805e/sale.js";
@@ -45,6 +57,7 @@ import {
   forEachReturn,
   linesOf,
   scenarioNamed,
+  wholeReturn,
   type Evaluated,
   type Fields,
   type Scenario,
@@ -55,11 +68,12 @@ import {
   blankLines3840,
   check,
   EXCHANGE_LINES,
+  exchangeAsInstructed,
   exchangeOf,
+  isPutOff,
   lawfulExchange,
   lawfulSale,
   lawfulTotals,
-  mustFile3840,
   NO_TOTALS,
   percentageOf,
   readForm3805E,
@@ -81,7 +95,6 @@ import {
 
 const { evaluateForm } = engineMod as typeof import("../../../../engine/src/engine.js");
 const { getFormSpec } = registryMod as typeof import("../../../../engine/src/registry.js");
-const { evaluateScenario } = indexMod as typeof import("../../../../engine/src/index.js");
 const { makeResolverInputs } =
   inputsMod as typeof import("../../../../engine/src/resolverInputs.js");
 const { moneyLine } = saleMod as typeof import("../../../../engine/src/federal/6252/sale.js");
@@ -179,8 +192,8 @@ function countSale(reached: Reached, sale: Sale, form: SaleOnReturn | undefined)
   );
   count(
     reached,
-    "453(e)(1): the final payment came this year",
-    ruleOf("Clause__3805E__PartIII__FinalPayment", sale) && resale !== undefined,
+    "453(e)(1)(B): all payments have come, so no Part III",
+    ruleOf("Clause__453__e__1__B__AllPaymentsReceived", sale) && resale !== undefined,
   );
   count(
     reached,
@@ -255,7 +268,6 @@ function printReached(title: string, reached: Reached): void {
 
 /* === The forms of a return === */
 
-type Figured = Pick<Evaluated, "forms" | "ctx">;
 type EvaluatedForm = NonNullable<ReturnType<Evaluated["forms"]["get"]>>;
 
 /* Every copy of a form. The first is on the return; the others are made as the renderer makes them. */
@@ -298,8 +310,8 @@ function gapOf(form: EvaluatedForm): string | undefined {
 
 const LINE_1_DESCRIPTION = /^schedule-d-ca\.\d\.line\.1[a-v]\.description$/;
 /* What the forms FTB 3805E sent on. Schedule D (540) marks its rows "(FTB 3805E)", Schedule D-1 "FTB 3805E". */
-function totalsOf(result: Figured): Totals {
-  const lines = (formId: string) => linesOf(result as Evaluated, formId);
+function totalsOf(result: Evaluated): Totals {
+  const lines = (formId: string) => linesOf(result, formId);
   const scheduleD = lines("schedule-d-ca");
   const scheduleD1 = lines("schedule-d-1");
   const rowsOfLine1 = Object.keys(scheduleD)
@@ -336,7 +348,7 @@ interface FilingInfo {
     }>;
   };
 }
-const infoOf = (result: Figured): FilingInfo => result.ctx.filingInfo as unknown as FilingInfo;
+const infoOf = (result: Evaluated): FilingInfo => result.ctx.filingInfo as unknown as FilingInfo;
 
 type SalePair = Checked["sales"][number];
 type ExchangePair = Checked["exchanges"][number];
@@ -546,7 +558,7 @@ function madeUpSale(random: Numbers): InstallmentSaleFactValue {
     expensesOfSale: share(0.08),
     excludedGain: chance(0.2) ? Math.min(share(0.8), 250_000) : undefined,
     paymentsThisYear: chance(0.9) ? share(0.6) : 0,
-    paymentsPriorYears: later ? share(0.5) : undefined,
+    paymentsPriorYears: later ? (chance(0.15) ? price : share(0.5)) : undefined,
     paymentsTreatedAsReceivedEarlier: later && chance(0.2) ? share(0.4) : undefined,
     remainingRecapture: later && chance(0.3) ? share(0.4) : undefined,
     relatedParty: chance(0.6) ? madeUpBuyer(random, year) : undefined,
@@ -586,15 +598,32 @@ function isRoundedTwice(found: Violation[], onReturn: SaleOnReturn | undefined):
   );
 }
 
+/* All payments have come, and the engine still files the form or completes Part III. It adds no income then. */
+function isPaidOff(facts: Sale, found: Violation[], onReturn: SaleOnReturn | undefined): boolean {
+  return (
+    ruleOf("Clause__453__e__1__B__AllPaymentsReceived", facts) &&
+    found.every(({ clause }) => ["453(b)/method", "453(e)/Part III"].includes(clause)) &&
+    (onReturn?.partIII?.line34 ?? 0) === 0 &&
+    (lawfulSale(facts).kind === "form" || onReturn?.lines.line24 === 0)
+  );
+}
+
 /*
  * The module and the engine's californiaSaleForm on made-up sales. They differ in three known cases, which
- * KNOWN_DIFFERENCES shows with dollars: § 453(g), a sale that is paid in full in its year, and an amount that
- * the engine rounds twice. Every other difference is a failure.
+ * KNOWN_DIFFERENCES shows: § 453(g), an amount that the engine rounds twice, and a sale that is paid off. Every
+ * other difference is a failure, but for facts that § 453(b)(1) does not call an installment sale.
  */
 function compareSales(howMany: number): void {
   const random = numbers(18_031);
   const reached: Reached = new Map();
-  const outcome = { same: 0, gap: 0, depreciableToEntity: 0, paidInItsYear: 0, roundedTwice: 0 };
+  const outcome = {
+    same: 0,
+    gap: 0,
+    depreciableToEntity: 0,
+    paidInItsYear: 0,
+    roundedTwice: 0,
+    paidOff: 0,
+  };
   for (let index = 0; index < howMany; index += 1) {
     const value = madeUpSale(random);
     const facts = saleOf(value);
@@ -614,6 +643,7 @@ function compareSales(howMany: number): void {
       !ruleOf("Clause__453__b__1__PaymentAfterTheYear", facts)
     )
       outcome.paidInItsYear += 1;
+    else if (isPaidOff(facts, found, engine.onReturn)) outcome.paidOff += 1;
     else
       tracker.recordFail(
         `made-up sale ${index}: ${found.map(describeViolation).join("; ")} ${JSON.stringify(value)}`,
@@ -623,7 +653,10 @@ function compareSales(howMany: number): void {
     `Made-up sales, module and engine: ${howMany}. The same on every line: ${outcome.same}. Left out, the engine reports a gap or waits: ${outcome.gap}.`,
   );
   console.log(
-    `  Known differences: ${outcome.depreciableToEntity} under § 453(g), ${outcome.paidInItsYear} paid in full in the year of sale, ${outcome.roundedTwice} rounded twice.`,
+    `  Known differences: ${outcome.depreciableToEntity} under § 453(g), ${outcome.roundedTwice} rounded twice, ${outcome.paidOff} with a form or a Part III after the last payment ($0).`,
+  );
+  console.log(
+    `  No installment sale by § 453(b)(1), because it is paid in full in its year, which the engine takes as given: ${outcome.paidInItsYear}.`,
   );
   printReached("Made-up sales that reach each rule:", reached);
 }
@@ -766,35 +799,63 @@ function form8824Of(federal: LikeKindExchangeFactValue): { line15: number; line2
   return { line15: part.realized.line15, line21: part.recognized?.line21 ?? 0 };
 }
 
+/* The lines of the engine's form that are not those of `form`, without lines 8 and 10 when they are a gap. */
+const otherLines = (
+  form: ExchangeOnReturn,
+  engine: ExchangeOnReturn,
+  line8IsGap: boolean,
+): string[] =>
+  EXCHANGE_LINES.filter(
+    (line) =>
+      form.lines[line] !== engine.lines[line] &&
+      !(line8IsGap && ["scheduleALine8", "scheduleALine10"].includes(line)),
+  );
+
 /*
- * On lines 8 and 10 the engine reports a gap when the California basis changes the recognized gain, and it
- * keeps an excluded gain (a known difference below). The other lines are still compared then.
+ * On lines 8 and 10 the engine reports a gap when the California basis changes the recognized gain; the other
+ * lines are still compared then. For a former home the engine follows the instructions, so each of its lines
+ * must be the module's under the two readings that the module does not choose.
  */
 function compareExchanges(howMany: number): void {
   const random = numbers(3840);
   const reached: Reached = new Map();
-  const outcome = { same: 0, gap: 0, excluded: 0 };
+  const outcome = { same: 0, gap: 0, homes: 0, homeGaps: 0, line8: 0, line15: 0 };
   for (let index = 0; index < howMany; index += 1) {
     const [federal, california] = madeUpExchange(random);
     const form8824 = form8824Of(federal);
     const facts = exchangeOf(federal, california, form8824, form8824.line21);
     const { onReturn, gapOnLine8 } = engineExchange(federal, california);
+    const line8IsGap = gapOnLine8 !== undefined;
     countExchange(reached, facts, onReturn);
-    const excluded = facts.homeGainExcluded > 0 && onReturn !== undefined;
+    if (facts.homeGainExcluded > 0 && onReturn !== undefined) {
+      const wrong = otherLines(exchangeAsInstructed(facts), onReturn, line8IsGap);
+      const changed = otherLines(lawfulExchange(facts), onReturn, line8IsGap);
+      outcome.homes += 1;
+      if (line8IsGap) outcome.homeGaps += 1;
+      if (changed.includes("scheduleALine8")) outcome.line8 += 1;
+      if (changed.includes("line15")) outcome.line15 += 1;
+      if (wrong.length > 0 || !isPutOff(facts))
+        tracker.recordFail(
+          `made-up home ${index}: not as the instructions say on ${wrong} ${JSON.stringify([federal, california])}`,
+        );
+      continue;
+    }
     const isLine8 = (clause: string) => clause.endsWith("A L8") || clause.endsWith("A L10");
     const found = checkExchange(facts, onReturn).filter(
-      ({ clause }) => !(isLine8(clause) && (excluded || gapOnLine8 !== undefined)),
+      ({ clause }) => !(line8IsGap && isLine8(clause)),
     );
     if (found.length > 0)
       tracker.recordFail(
         `made-up exchange ${index}: ${found.map(describeViolation).join("; ")} ${JSON.stringify([federal, california])}`,
       );
-    else if (excluded) outcome.excluded += 1;
-    else if (gapOnLine8 !== undefined) outcome.gap += 1;
+    else if (line8IsGap) outcome.gap += 1;
     else outcome.same += 1;
   }
   console.log(
-    `Made-up exchanges, module and engine: ${howMany}. The same on every line: ${outcome.same}. The same but for lines 8 and 10: ${outcome.gap} where the engine reports a gap, ${outcome.excluded} with an excluded gain.`,
+    `Made-up exchanges, module and engine: ${howMany}. The same on every line: ${outcome.same}. The same but for lines 8 and 10, where the engine reports a gap: ${outcome.gap}.`,
+  );
+  console.log(
+    `  Former homes: ${outcome.homes}, ${outcome.homeGaps} of them with a gap on line 8. Every other engine line is what the instructions say. The law differs on line 8 in ${outcome.line8} and on line 15 in ${outcome.line15} (known differences below).`,
   );
   printReached("Made-up exchanges that reach each rule:", reached);
 }
@@ -826,7 +887,7 @@ const BASE_EXCHANGE: Exchange = {
   apportionmentPercentage: 0,
 };
 
-/* Personal property with $80,000 of gain: is the gain still put off, so that form FTB 3840 is due for 2025? */
+/* Personal property with $80,000 of gain: does § 1031 still put the gain off in California? */
 const INCOME_TEST: Array<[string, string, Partial<PersonalProperty>, boolean]> = [
   [
     "single, AGI $249,999",
@@ -895,6 +956,18 @@ const INCOME_TEST: Array<[string, string, Partial<PersonalProperty>, boolean]> =
     true,
   ],
   [
+    "single, AGI $100,000, received in December 2024 and given up in January 2025",
+    "2025-01-20",
+    { filingStatus: "Single", adjustedGrossIncome: 100_000, dateReceived: "2024-12-20" },
+    true,
+  ],
+  [
+    "single, AGI $300,000, received in December 2024 and given up in January 2025",
+    "2025-01-20",
+    { filingStatus: "Single", adjustedGrossIncome: 300_000, dateReceived: "2024-12-20" },
+    false,
+  ],
+  [
     "single, AGI $100,000, given up in 2025",
     "2025-01-02",
     { filingStatus: "Single", adjustedGrossIncome: 100_000, dateReceived: "2025-02-01" },
@@ -910,9 +983,12 @@ function incomeTest(): void {
       adjustedGrossIncome: 0,
       ...personal,
     } as PersonalProperty;
-    const due = mustFile3840({ ...BASE_EXCHANGE, dateGivenUp, personalProperty });
-    if (due === expected) tracker.recordPass();
-    else tracker.recordFail(`§ 18031.5, ${what}: form FTB 3840 due ${due}`);
+    const facts = { ...BASE_EXCHANGE, dateGivenUp, personalProperty };
+    // With the gain put off, a return with the form and one without it both pass. Else the form is wrong.
+    const withForm = checkExchange(facts, lawfulExchange(facts)).length === 0;
+    const without = checkExchange(facts, undefined).length === 0;
+    if (isPutOff(facts) === expected && withForm === expected && without) tracker.recordPass();
+    else tracker.recordFail(`§ 18031.5, ${what}: with a form ${withForm}, without one ${without}`);
   }
   console.log(
     `§ 18031.5 on personal property, on both sides of each limit: ${INCOME_TEST.length} cases, module only (the engine has no such fact)`,
@@ -1016,11 +1092,24 @@ const TO_AN_ENTITY: InstallmentSaleFactValue = {
   },
 };
 
-const PAID_IN_ITS_YEAR: InstallmentSaleFactValue = {
+/* Securities sold to a brother in 1990, not traded on an exchange (§ 453(k)(2)), and paid off by 1995. */
+const PAID_OFF: InstallmentSaleFactValue = {
   ...LOT,
-  sellingPrice: 90_000,
-  costOrOtherBasis: 30_000,
-  paymentsThisYear: 90_000,
+  description: "Securities with a market, but not on an exchange",
+  dateAcquired: "1985-01-10",
+  dateSold: "1990-03-14",
+  sellingPrice: 100_000,
+  costOrOtherBasis: 40_000,
+  paymentsThisYear: 0,
+  paymentsPriorYears: 100_000,
+  relatedParty: {
+    name: "Brother",
+    address: "1 Main Street",
+    identifyingNumber: "400-00-0000",
+    marketableSecurities: true,
+    depreciableInBuyersHands: false,
+    resoldThisYear: false,
+  },
 };
 
 const ROUNDED_TWICE: InstallmentSaleFactValue = { ...LOT, paymentsThisYear: 44_862 };
@@ -1072,10 +1161,37 @@ const lawfulGain = (value: InstallmentSaleFactValue): number => {
   const law = lawfulSale(saleOf(value));
   return law.kind === "whole" ? law.gain : law.kind === "form" ? law.form.lines.line24 : 0;
 };
-const formerHome = (): Exchange => exchangeOf(FORMER_HOME, TO_NEVADA, form8824Of(FORMER_HOME), 0);
+/* One line of FTB 3840 on both sides. The California basis is the federal one when it is not stated. */
+function homeLine(
+  federal: LikeKindExchangeFactValue,
+  line: string,
+  californiaAdjustedBasis?: number,
+): number[] {
+  const california = { ...TO_NEVADA, givenUp: { ...TO_NEVADA.givenUp, californiaAdjustedBasis } };
+  const engine = engineExchange(federal, california);
+  const law = lawfulExchange(exchangeOf(federal, california, form8824Of(federal), 0));
+  const isGap = engine.gapOnLine8 !== undefined && line === "scheduleALine8";
+  return [isGap ? NaN : (engine.onReturn?.lines[line] ?? NaN), law.lines[line]];
+}
+
+/* Basis $210,000 for a house worth $160,000 and $150,000 of cash: more money than the $100,000 of gain. */
+const HOME_FOR_CASH: LikeKindExchangeFactValue = {
+  ...FORMER_HOME,
+  received: { ...FORMER_HOME.received, fairMarketValue: 160_000 },
+  cashReceived: 150_000,
+  section121Exclusion: 60_000,
+};
+
+/* Basis $200,000, and $230,000 for California. The exclusion is less than the federal gain only. */
+const HIGHER_BASIS: LikeKindExchangeFactValue = {
+  ...FORMER_HOME,
+  givenUp: { ...FORMER_HOME.givenUp, adjustedBasis: 200_000 },
+  cashReceived: undefined,
+  section121Exclusion: 250_000,
+};
 
 /* A whole return: a scenario with its sales and exchanges taken out and another sale put in. */
-async function returnWith(slug: string, value: InstallmentSaleFactValue): Promise<Figured> {
+async function returnWith(slug: string, value: InstallmentSaleFactValue): Promise<Evaluated> {
   const base = await scenarioNamed("joline");
   const kept = base.facts.filter(({ key }) => !key.startsWith("installment_sale."));
   const row = {
@@ -1085,12 +1201,7 @@ async function returnWith(slug: string, value: InstallmentSaleFactValue): Promis
     key: `installment_sale.${slug}`,
     value,
   };
-  return evaluateScenario({
-    filing: { id: slug, taxYear: TAX_YEAR },
-    facts: [...kept, row],
-    decisions: base.decisions,
-    authEmail: null,
-  });
+  return wholeReturn({ ...base, facts: [...kept, row] });
 }
 
 interface KnownDifference {
@@ -1103,15 +1214,9 @@ interface KnownDifference {
 const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     what: "gain of 2025 from a building sold for $300,000 (basis $100,000, $60,000 paid) to a company the seller controls",
-    why: "IRC § 453(g)(1): the installment method does not apply to property the buyer can depreciate, and all payments count in 2025. The law is right. Federal Form 6252 tests this and reports a gap, so Form 540 has no AGI and the return cannot be finished. But form FTB 3805E and Schedule D (540) line 1 print the wrong amount: they do not read the answers (3805e/sale.ts)",
+    why: "IRC § 453(g)(1): the installment method does not apply to property the buyer can depreciate, and all payments count in 2025. An engine error on the state forms only: form FTB 3805E and Schedule D (540) line 1 do not read the answers (3805e/sale.ts). Federal Form 6252 does, and its gap stops the whole return, so no wrong tax is filed",
     found: () => [engineLine24(TO_AN_ENTITY), lawfulGain(TO_AN_ENTITY)],
     amounts: [40_002, 200_000],
-  },
-  {
-    what: "gain of 2025 from a lot sold for $90,000 (basis $30,000), all of it paid in 2025",
-    why: "IRC § 453(b)(1): with no payment after the year it is not an installment sale. The engine does not test it. Only the rounding of line 19 changes the gain",
-    found: () => [engineLine24(PAID_IN_ITS_YEAR), lawfulGain(PAID_IN_ITS_YEAR)],
-    amounts: [60_003, 60_000],
   },
   {
     what: "line 24, a payment of $44,862 at 0.6667, which is $29,909.4954",
@@ -1134,11 +1239,29 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     what: "FTB 3840 Schedule A line 8, a former home with $230,000 of excluded gain and $260,000 of gain",
     why: '§ 18032(a) follows gain that is put off "because of Section 1031". The engine copies Form 8824 line 24, which still holds the excluded gain (CA3840-LINE8-EXCLUDED-GAIN). No tax of 2025 depends on it',
-    found: () => [
-      engineExchange(FORMER_HOME, TO_NEVADA).onReturn?.lines.scheduleALine8 ?? NaN,
-      lawfulExchange(formerHome()).lines.scheduleALine8,
-    ],
+    found: () => homeLine(FORMER_HOME, "scheduleALine8"),
     amounts: [260_000, 30_000],
+  },
+  {
+    what: "the same line, federal basis $200,000, California basis $230,000, value $460,000 and $250,000 excluded",
+    why: "IRC § 121(a) excludes gain, so no more than the $230,000 of California gain, and nothing is put off. No form is required",
+    found: () => homeLine(HIGHER_BASIS, "scheduleALine8", 230_000),
+    amounts: [230_000, 0],
+  },
+  {
+    what: "FTB 3840 line 15, a former home with $100,000 of gain, $150,000 of cash and $60,000 excluded",
+    why: "Rev. Proc. 2005-14, section 4.02(1): § 121 applies first, and $40,000 of gain is left (CA3840-LINE15-EXCLUDED-GAIN). The engine follows the Form 8824 instructions. Form 8824 line 20 has the same amount, so the tax of 2025 changes there",
+    found: () => homeLine(HOME_FOR_CASH, "line15"),
+    amounts: [90_000, 40_000],
+  },
+  {
+    what: "number of forms FTB 3805E for securities sold to a brother in 1990 and paid off by 1995",
+    why: "IRC § 453(e)(1)(B): the resale rule ends when the seller has received all payments. The engine still files the form for Part III, with no income",
+    found: () => [
+      Object.keys(engineSale(PAID_OFF)).length,
+      lawfulSale(saleOf(PAID_OFF)).kind === "nothing" ? 0 : 1,
+    ],
+    amounts: [1, 0],
   },
 ];
 

@@ -543,17 +543,30 @@ export function lawfulSale(facts: Sale, places = PLACES): LawfulSale {
   };
 }
 
-export const mustFile3840 = (facts: Exchange): boolean =>
-  rules.Clause__18032__a__MustFile(exchangeToDafny(facts));
+/* California property for property outside the state, and § 1031 puts the gain off in California. */
+export const isPutOff = (facts: Exchange): boolean =>
+  rules.Clause__18032__a__OutOfCalifornia(exchangeToDafny(facts));
 
-export function lawfulExchange(facts: Exchange): ExchangeOnReturn {
-  const law = rules.LawfulForm3840(exchangeToDafny(facts));
-  const type = law.dtor_questionB;
+function toForm3840(form: Record<string, any>): ExchangeOnReturn {
+  const type = form.dtor_questionB;
   return {
     questionB: type.is_Initial ? "Initial" : type.is_Annual ? "Annual" : "Final",
-    lines: numbersOf(law, EXCHANGE_LINES),
+    lines: numbersOf(form, EXCHANGE_LINES),
   };
 }
+
+export const lawfulExchange = (facts: Exchange): ExchangeOnReturn =>
+  toForm3840(rules.LawfulForm3840(exchangeToDafny(facts)));
+
+/* The form under the two readings for a former home that the module does not choose: the instructions'. */
+export const exchangeAsInstructed = (facts: Exchange): ExchangeOnReturn =>
+  toForm3840(
+    rules.Form3840Read(
+      exchangeToDafny(facts),
+      module18031.HomeLimitReading.create_ExclusionComesOffTheMoneyOnly(),
+      module18031.ExcludedGainReading.create_AllOfSide1Line19(),
+    ),
+  );
 
 /* What one sale sends on, with the module's own routing. */
 export function lawfulTotals(sales: Array<{ facts: Sale; onReturn?: SaleOnReturn }>): Totals {

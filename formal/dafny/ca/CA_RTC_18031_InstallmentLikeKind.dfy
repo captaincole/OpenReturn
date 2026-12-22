@@ -14,8 +14,8 @@
  * The database for California holds no federal text, so the notes name IRC and CFR sections by number.
  *
  * Decided before this module, and not tested here. The engine's facts state an installment sale or an exchange:
- *   - The sale is not a dealer's, not of inventory or publicly traded stock, and no one elected out
- *     (IRC § 453(b)(2), (d), (k) and (l)).
+ *   - The sale is not a dealer's, not of inventory, not of stock traded on an exchange, and no one elected out
+ *     (IRC § 453(b)(2), (d), (k)(2) and (l)).
  *   - The property was exchanged for property of like kind in time: IRC_1031_LikeKindExchange.
  *
  * Not covered here:
@@ -23,8 +23,10 @@
  *   - A selling price that changes after the sale, and a note received in an exchange (IRC § 453(f)(6)).
  *   - A note that is sold, cancelled or given away (IRC § 453B). The engine has no fact for it.
  *   - A note pledged for a loan (IRC § 453A(d)). The taxpayer states the loan as a payment.
- *   - Interest on the deferred tax (IRC §§ 453A(c) and 453(l)(3); R&TC § 17560(d) and (e)). It is not on form
- *     FTB 3805E. The engine takes it as an answer for Form 540 line 63 and does not figure it.
+ *   - Interest on the deferred tax of large sales (IRC § 453A(c), R&TC § 17560(e)), on Form 540 line 63. The
+ *     engine figures it, at 12.3 percent (`installmentInterest` in 540/otherTaxAnswers.ts), and no module or
+ *     sweep checks it. The interest on timeshares and residential lots (§ 453(l)(3), R&TC § 17560(d)) is the
+ *     taxpayer's own figure.
  *   - A buyer whose risk of loss was reduced, which stops the 2 years (IRC § 453(e)(2)(B)). The engine does not ask.
  *   - Payments to a person who moved into or out of California. The engine figures full-year residents only here.
  *   - Several properties on one side of an exchange. The engine's fact has one on each side.
@@ -136,16 +138,17 @@ module CA_RTC_18031_InstallmentLikeKind {
     "The income test is for \"the taxable year in which the exchange begins\", and paragraph (2) ends it \"for taxable years beginning on or after January 1, 2025\". An exchange that begins in 2024 belongs to taxable year 2024. The instructions allow it only when it was completed before January 1, 2025."
   )
 
-  // Must a person who exchanged only personal property file form FTB 3840?
-  datatype PropertyReading = AnyProperty | RealPropertyOnly
+  // OPEN, for a tax professional. Must a person who exchanged only personal property file form FTB 3840?
+  // The module accepts a return with the form and a return without it.
+  datatype PropertyReading = RealPropertyOnly | AnyProperty
 
   const ACTIVE_PROPERTY_RULE: RuleChoice<PropertyReading> := RuleChoice(
     "CA18032-PERSONAL-PROPERTY",
-    AnyProperty,
     RealPropertyOnly,
-    CaSourceIds.CA_RTC_s18032__a,
+    AnyProperty,
     CaSourceIds.CORPUS_ftb_pub_1100_2025__page_6_ftb_pub_1100_2025__b01 + "; " + CaSourceIds.CORPUS_ca_3840_inst_2025__b_who_must_file__b01,
-    "Section 18032(a) speaks of \"the exchange of property in this state\". The Board asks only for exchanges of real property, and Pub. 1100 says that a person who exchanged only personal property is not required to file. No tax depends on it."
+    CaSourceIds.CA_RTC_s18032__a,
+    "Section 18032(a) speaks of \"the exchange of property in this state\". Pub. 1100 says that taxpayers who exchanged only personal property \"are not required to file form FTB 3840\", and subdivision (a) leaves the form and manner to the Board. So a return without the form is lawful. A person who files one has the statute's words for it. No tax depends on it."
   )
 
   // An exchange where all the gain is taxed at once.
@@ -158,6 +161,30 @@ module CA_RTC_18031_InstallmentLikeKind {
     CaSourceIds.CA_RTC_s18032__a,
     CaSourceIds.CORPUS_ca_3840_inst_2025__b_who_must_file__b01,
     "Section 18032(a) asks for the return when \"gain or loss ... is not recognized\". The instructions ask it of \"all taxpayers who conduct an IRC Section 1031 exchange\". The module does not require a form with nothing put off, and accepts one."
+  )
+
+  // The year in which the gain is recognized.
+  datatype FinalFormReading = NotDueOnceRecognized | DueInTheYearOfRecognition
+
+  const ACTIVE_FINAL_FORM_RULE: RuleChoice<FinalFormReading> := RuleChoice(
+    "CA18032-FINAL-FORM",
+    NotDueOnceRecognized,
+    DueInTheYearOfRecognition,
+    CaSourceIds.CA_RTC_s18032__a,
+    CaSourceIds.CORPUS_ca_3840_inst_2025__general_question_a_through_question_c__b02,
+    "Section 18032(a) asks for the return for each year \"in which the gain or loss from that exchange has not been recognized\". The instructions ask for one more, the Final form, for the year in which it is recognized. The module accepts a return with it and one without it."
+  )
+
+  // A former home, and money above the gain that is left after the exclusion.
+  datatype HomeLimitReading = ExclusionFirst | ExclusionComesOffTheMoneyOnly
+
+  const ACTIVE_HOME_LIMIT_RULE: RuleChoice<HomeLimitReading> := RuleChoice(
+    "CA3840-LINE15-EXCLUDED-GAIN",
+    ExclusionFirst,
+    ExclusionComesOffTheMoneyOnly,
+    "IRC §§ 121(a) and 1031(b), adopted by " + CaSourceIds.CA_RTC_s18031__text + "; Rev. Proc. 2005-14, section 4.02(1)",
+    CaSourceIds.CORPUS_irs_8824_inst_2025__property_used_as_home__b01 + "; " + CaSourceIds.CORPUS_ca_3840_inst_2025__part_ii_realized_gain_or_loss_recognized_gain_and_basis_of_like_kind_property_received__b01,
+    "Section 121(a) takes the excluded gain out of income, so only the rest can be recognized under section 1031(b). The Form 8824 instructions, whose amounts line 15 copies, take the exclusion off the money and compare the result with the whole gain. They differ when the money is more than the gain. The federal module records the same choice (1031-HOME-EXCLUSION-GAIN-LEFT)."
   )
 
   // A former home: part of its gain is excluded, not put off.
@@ -212,8 +239,12 @@ module CA_RTC_18031_InstallmentLikeKind {
         "Marketable securities sold to a related person, who resells more than 2 years after the year of sale"),
       Conflict(ACTIVE_ACROSS_2025_RULE, "partial_conflict", "The year the exchange begins", "The year the exchange ends",
         "Personal property given up in 2024 and received in 2025"),
-      Conflict(ACTIVE_PROPERTY_RULE, "partial_conflict", "Any property", "Real property only",
+      Conflict(ACTIVE_PROPERTY_RULE, "partial_conflict", "Real property only", "Any property",
         "An exchange of personal property only, whose gain is still put off"),
+      Conflict(ACTIVE_FINAL_FORM_RULE, "partial_conflict", "Not due once the gain is recognized", "One more form, the Final form",
+        "A later year in which the gain or loss is recognized"),
+      Conflict(ACTIVE_HOME_LIMIT_RULE, "partial_conflict", "The gain left after the exclusion", "The money above the exclusion, up to the whole gain",
+        "A former home, with money received above the realized gain"),
       Conflict(ACTIVE_NOTHING_PUT_OFF_RULE, "partial_conflict", "Only when gain or loss is put off", "Every exchange",
         "An exchange with no gain or loss, or with all of it taxed at once"),
       Conflict(ACTIVE_EXCLUDED_GAIN_RULE, "partial_conflict", "Line 19 less the excluded gain", "All of line 19",
@@ -259,7 +290,7 @@ module CA_RTC_18031_InstallmentLikeKind {
         depreciableForBuyer: bool,           // § 453(f)(7): the buyer can depreciate the property
         controlledEntity: bool,              // §§ 453(g)(3) and 1239(b): an entity the seller controls, a trust or an estate
         saleNotToAvoidTax: bool,             // § 453(g)(2): the seller has shown it
-        marketableSecurities: bool,          // § 453(f)(2)
+        marketableSecurities: bool,          // § 453(f)(2). Stock traded on an exchange is out: § 453(k)(2).
         resale: Resale
       )
 
@@ -533,14 +564,16 @@ module CA_RTC_18031_InstallmentLikeKind {
         || (s.buyer.marketableSecurities && ACTIVE_RESALE_WINDOW_RULE.chosen == UntilAllPaymentsAreReceived))
   }
 
-  // "Do not complete this part if you received the final installment payment this taxable year."
-  predicate Clause_3805E_PartIII_FinalPayment(s: Sale) {
-    Clause_3805E_Line21(s) > 0
-    && Clause_3805E_Line22(s) + s.paymentsBeforeThisYear >= Clause_3805E_Line18_ContractPrice(s)
+  // § 453(e)(1)(B): the rule is for a resale "before the person making the first disposition receives all
+  // payments". Part III: not after "the final installment payment". An amount that was treated as received and
+  // is not paid yet is no payment here.
+  predicate Clause_453_e_1_B_AllPaymentsReceived(s: Sale) {
+    var stillToBePaid := s.treatedAsReceivedNotYetPaid - Clause_453_e_5_AlreadyTaxed(s.paymentsThisYear, s.treatedAsReceivedNotYetPaid);
+    Clause_3805E_Line22(s) + s.paymentsBeforeThisYear - stillToBePaid >= Clause_3805E_Line18_ContractPrice(s)
   }
 
   predicate PartIIIApplies(s: Sale) {
-    Clause_3805E_PartIII_Years(s) && !Clause_3805E_PartIII_FinalPayment(s)
+    Clause_3805E_PartIII_Years(s) && !Clause_453_e_1_B_AllPaymentsReceived(s)
   }
 
   // § 453(e)(2)(A), line 29a: "not more than 2 years after the date of the first disposition", except
@@ -717,11 +750,12 @@ module CA_RTC_18031_InstallmentLikeKind {
   }
 
   // § 18031.5(b)(2): the income test ends for taxable years from 2025. Then the section applies to everyone.
+  // An exchange begins with the first transfer, also when the new property came first.
   predicate Clause_18031_5_b_2_NoIncomeTest(e: Exchange)
     requires e.property.PersonalProperty?
   {
     var year := match ACTIVE_ACROSS_2025_RULE.chosen
-      case YearTheExchangeBegins => e.dateGivenUp.year
+      case YearTheExchangeBegins => Min(e.dateGivenUp.year, e.property.dateReceived.year)
       case YearTheExchangeEnds => Max(e.dateGivenUp.year, e.property.dateReceived.year);
     year >= NO_AGI_TEST_FROM_b2.value
   }
@@ -756,23 +790,44 @@ module CA_RTC_18031_InstallmentLikeKind {
 
   function CaliforniaRealizedGain(e: Exchange): Dollars { Clause_18031_AmountRealized(e) - e.californiaBasis }
 
-  // Form 8824 line 20 with a home's exclusion: "Line 15 minus the exclusion, or Line 19", not below 0.
-  function Clause_3840_Line15(e: Exchange): Dollars {
-    Pos(Min(e.form8824Line15 - e.homeGainExcluded, FederalRealizedGain(e)))
+  // IRC § 121(a) excludes gain, so not more than the gain. It does not exclude gain from depreciation
+  // (§ 121(d)(6)), so not the recapture either.
+  function Clause_17152_ExcludedHomeGain(e: Exchange, gain: Dollars, recapture: Dollars): Dollars {
+    Min(e.homeGainExcluded, Pos(gain - recapture))
   }
 
-  function Clause_3840_Line17(e: Exchange): Dollars { Pos(Clause_3840_Line15(e) - e.form8824Line21) }
+  // IRC § 1031(b): the gain is recognized up to the money received. For a former home, the exclusion first.
+  function RecognizedUpToTheMoney(e: Exchange, gain: Dollars, recapture: Dollars, reading: HomeLimitReading): Dollars {
+    match reading
+    case ExclusionFirst => Pos(Min(e.form8824Line15, gain) - Clause_17152_ExcludedHomeGain(e, gain, recapture))
+    case ExclusionComesOffTheMoneyOnly => Pos(Min(e.form8824Line15 - e.homeGainExcluded, gain))
+  }
 
-  function Clause_3840_Line18_Recognized(e: Exchange): Dollars { e.form8824Line21 + Clause_3840_Line17(e) }
+  function Clause_3840_Line15(e: Exchange, reading: HomeLimitReading): Dollars {
+    RecognizedUpToTheMoney(e, FederalRealizedGain(e), e.form8824Line21, reading)
+  }
 
-  function Clause_3840_Line19_PutOff(e: Exchange): Dollars { FederalRealizedGain(e) - Clause_3840_Line18_Recognized(e) }
+  function Clause_3840_Line17(e: Exchange, reading: HomeLimitReading): Dollars {
+    Pos(Clause_3840_Line15(e, reading) - e.form8824Line21)
+  }
+
+  function Clause_3840_Line18_Recognized(e: Exchange, reading: HomeLimitReading): Dollars {
+    e.form8824Line21 + Clause_3840_Line17(e, reading)
+  }
+
+  function Clause_3840_Line19_PutOff(e: Exchange, reading: HomeLimitReading): Dollars {
+    FederalRealizedGain(e) - Clause_3840_Line18_Recognized(e, reading)
+  }
 
   // Line 12 less line 14: the basis, what was added, and the expenses that line 10 did not use.
   function Clause_3840_Line13(e: Exchange): Dollars { e.form8824Line15 + e.valueReceived - FederalRealizedGain(e) }
 
   // IRC § 1031(d). The excluded gain adds to the basis (Form 8824 line 25).
-  function Clause_3840_Line20_Basis(e: Exchange): Dollars {
-    Clause_3840_Line13(e) + Clause_3840_Line18_Recognized(e) - e.form8824Line15 + e.homeGainExcluded
+  function Clause_3840_Line20_Basis(e: Exchange, reading: HomeLimitReading): Dollars {
+    var excluded := match reading
+      case ExclusionFirst => Clause_17152_ExcludedHomeGain(e, FederalRealizedGain(e), e.form8824Line21)
+      case ExclusionComesOffTheMoneyOnly => e.homeGainExcluded;
+    Clause_3840_Line13(e) + Clause_3840_Line18_Recognized(e, reading) - e.form8824Line15 + excluded
   }
 
   // Schedule A line 3.
@@ -789,18 +844,17 @@ module CA_RTC_18031_InstallmentLikeKind {
   // Line 8: line 19 "adjusted for differences between federal and California law". That is line 19 again, with
   // the California basis and the California recapture. IRC § 1031(b) and (c) limit the gain to the money
   // received, and recognize no loss.
-  function PutOffInCalifornia(e: Exchange, reading: ExcludedGainReading): Dollars {
+  function PutOffInCalifornia(e: Exchange, reading: ExcludedGainReading, limit: HomeLimitReading): Dollars {
     var gain := CaliforniaRealizedGain(e);
+    var putOffOrExcluded := gain - Max(e.californiaLine21, RecognizedUpToTheMoney(e, gain, e.californiaLine21, limit));
     match reading
-    case OnlyTheGainPutOffBySection1031 =>
-      var limited := Pos(Min(e.form8824Line15, gain) - e.homeGainExcluded);
-      gain - e.homeGainExcluded - Max(e.californiaLine21, limited)
-    case AllOfSide1Line19 =>
-      var limited := Pos(Min(e.form8824Line15 - e.homeGainExcluded, gain));
-      gain - Max(e.californiaLine21, limited)
+    case OnlyTheGainPutOffBySection1031 => putOffOrExcluded - Clause_17152_ExcludedHomeGain(e, gain, e.californiaLine21)
+    case AllOfSide1Line19 => putOffOrExcluded
   }
 
-  function Clause_18032_a_GainOrLossPutOff(e: Exchange): Dollars { PutOffInCalifornia(e, ACTIVE_EXCLUDED_GAIN_RULE.chosen) }
+  function Clause_18032_a_GainOrLossPutOff(e: Exchange): Dollars {
+    PutOffInCalifornia(e, ACTIVE_EXCLUDED_GAIN_RULE.chosen, ACTIVE_HOME_LIMIT_RULE.chosen)
+  }
 
   // ---------------------------------------------------------------------------
   // § 18032: the information return
@@ -832,11 +886,10 @@ module CA_RTC_18031_InstallmentLikeKind {
     Clause_18032_a_OutOfCalifornia(e)
     && (Clause_18032_a_GainOrLossPutOff(e) != 0 || ACTIVE_NOTHING_PUT_OFF_RULE.chosen == EveryExchange)
     && (e.property.RealProperty? || ACTIVE_PROPERTY_RULE.chosen == AnyProperty)
-    && (e.dateGivenUp.year == TAX_YEAR || !RecognizedThisYear(e))
+    && (e.dateGivenUp.year == TAX_YEAR || !RecognizedThisYear(e) || ACTIVE_FINAL_FORM_RULE.chosen == DueInTheYearOfRecognition)
   }
 
-  // Question B. The Final form is for the year in which the gain or loss is recognized. The statute does not ask
-  // for it, so a return without one is not wrong here.
+  // Question B. The Final form is for the year in which the gain or loss is recognized.
   function Clause_3840_QuestionB(e: Exchange): FilingType {
     var thisYear := e.dateGivenUp.year == TAX_YEAR;
     if RecognizedThisYear(e) && !(thisYear && ACTIVE_SAME_YEAR_RULE.chosen == InitialForm) then Final
@@ -848,6 +901,13 @@ module CA_RTC_18031_InstallmentLikeKind {
   function LawfulForm3840(e: Exchange): ExchangeOnReturn
     ensures LawfulForm3840(e).OnForm3840?
   {
+    Form3840Read(e, ACTIVE_HOME_LIMIT_RULE.chosen, ACTIVE_EXCLUDED_GAIN_RULE.chosen)
+  }
+
+  // The same form under given readings for a former home. The sweep compares the engine with the ones not chosen.
+  function Form3840Read(e: Exchange, limit: HomeLimitReading, excluded: ExcludedGainReading): ExchangeOnReturn
+    ensures Form3840Read(e, limit, excluded).OnForm3840?
+  {
     OnForm3840(
       questionB := Clause_3840_QuestionB(e),
       line7 := e.otherPropertyGivenValue,
@@ -858,25 +918,25 @@ module CA_RTC_18031_InstallmentLikeKind {
       line12 := e.form8824Line15 + e.valueReceived,
       line13 := Clause_3840_Line13(e),
       line14 := FederalRealizedGain(e),
-      line15 := Clause_3840_Line15(e),
+      line15 := Clause_3840_Line15(e, limit),
       line16 := e.form8824Line21,
-      line17 := Clause_3840_Line17(e),
-      line18 := Clause_3840_Line18_Recognized(e),
-      line19 := Clause_3840_Line19_PutOff(e),
-      line20 := Clause_3840_Line20_Basis(e),
+      line17 := Clause_3840_Line17(e, limit),
+      line18 := Clause_3840_Line18_Recognized(e, limit),
+      line19 := Clause_3840_Line19_PutOff(e, limit),
+      line20 := Clause_3840_Line20_Basis(e, limit),
       scheduleALine3 := Clause_3840_ScheduleALine3(e),
       scheduleALine4 := e.exchangeExpenses,
       scheduleALine5 := Clause_3840_ScheduleALine5(e),
       scheduleALine6 := e.californiaBasis,
       scheduleALine7 := Clause_3840_ScheduleALine7(e),
-      scheduleALine8 := Clause_18032_a_GainOrLossPutOff(e),
-      scheduleALine10 := Clause_3840_ScheduleALine10(e),
+      scheduleALine8 := PutOffInCalifornia(e, excluded, limit),
+      scheduleALine10 := Clause_3840_ScheduleALine10(PutOffInCalifornia(e, excluded, limit)),
       scheduleALine11 := e.apportionmentPercentage
     )
   }
 
   // "If only one property was received in the exchange, enter the amount from Schedule A, Part I, line 8".
-  function Clause_3840_ScheduleALine10(e: Exchange): Dollars { Clause_18032_a_GainOrLossPutOff(e) }
+  function Clause_3840_ScheduleALine10(line8: Dollars): Dollars { line8 }
 
   // ===========================================================================
   // Checks
@@ -1125,7 +1185,10 @@ module CA_RTC_18031_InstallmentLikeKind {
       ]),
       ClauseCitation("Clause_3805E_Line22", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_ii__b01]),
       ClauseCitation("Clause_3805E_PartIII_Years", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_header__b01]),
-      ClauseCitation("Clause_3805E_PartIII_FinalPayment", [CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b01]),
+      ClauseCitation("Clause_453_e_1_B_AllPaymentsReceived", [
+        CaSourceIds.CA_RTC_s17551__a,
+        CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b01
+      ]),
       ClauseCitation("Clause_453_e_2_A_TooLate", [CaSourceIds.CA_RTC_s17551__a, CaSourceIds.CORPUS_ca_3805e_face_2025__face_part_iii__b01]),
       ClauseCitation("Clause_453_e_1_ResaleCounts", [
         CaSourceIds.CA_RTC_s17551__a,
@@ -1159,6 +1222,7 @@ module CA_RTC_18031_InstallmentLikeKind {
       ClauseCitation("Clause_18031_5_a_RealPropertyOnly", [CaSourceIds.CA_RTC_s18031_5__a]),
       ClauseCitation("Clause_18031_Section1031Applies", [CaSourceIds.CA_RTC_s18031__text, CaSourceIds.CA_RTC_s18031_5__a]),
       ClauseCitation("Clause_18031_AmountRealized", [CaSourceIds.CA_RTC_s18031__text]),
+      ClauseCitation("Clause_17152_ExcludedHomeGain", [CaSourceIds.CORPUS_irs_8824_inst_2025__property_used_as_home__b01]),
       ClauseCitation("Clause_3840_Line13", [CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01]),
       ClauseCitation("Clause_3840_Line15", [
         CaSourceIds.CORPUS_ca_3840_face_2025__face_part_ii__b01,
@@ -1334,23 +1398,39 @@ module CA_RTC_18031_InstallmentLikeKind {
     assert PowerOfTen(LEAST_DIGITS.value) == TEN * TEN * TEN * TEN;
   }
 
-  // Every dollar of the California gain is excluded, recognized or put off. The gain put off is never below 0,
-  // and never more than the gain left after the exclusion.
+  // The gain put off is never below 0, and never more than the gain left after the exclusion, whatever the
+  // taxpayer states as excluded.
   lemma Theorem_CaliforniaGainPutOff(e: Exchange)
-    requires ValidExchange(e) && e.homeGainExcluded + e.californiaLine21 <= CaliforniaRealizedGain(e)
-    ensures 0 <= PutOffInCalifornia(e, OnlyTheGainPutOffBySection1031) <= CaliforniaRealizedGain(e) - e.homeGainExcluded
+    requires ValidExchange(e) && 0 <= e.californiaLine21 <= CaliforniaRealizedGain(e)
+    ensures 0 <= Clause_18032_a_GainOrLossPutOff(e)
+      <= CaliforniaRealizedGain(e) - Clause_17152_ExcludedHomeGain(e, CaliforniaRealizedGain(e), e.californiaLine21)
   {}
 
   // IRC § 1031(c): a loss is put off in full, also when money was received.
   lemma Theorem_LossIsPutOffInFull(e: Exchange)
-    requires ValidExchange(e) && CaliforniaRealizedGain(e) < 0 && e.homeGainExcluded == 0 && e.californiaLine21 == 0
+    requires ValidExchange(e) && CaliforniaRealizedGain(e) < 0 && e.californiaLine21 == 0
     ensures Clause_18032_a_GainOrLossPutOff(e) == CaliforniaRealizedGain(e)
   {}
 
   // With the same basis and recapture on both returns, and no excluded gain, line 8 is Side 1 line 19.
-  lemma Theorem_Line8IsLine19(e: Exchange)
+  lemma Theorem_Line8IsLine19(e: Exchange, limit: HomeLimitReading)
     requires ValidExchange(e) && e.californiaBasis == e.federalBasis && e.californiaLine21 == e.form8824Line21
     requires e.homeGainExcluded == 0
-    ensures Clause_18032_a_GainOrLossPutOff(e) == Clause_3840_Line19_PutOff(e)
+    ensures Clause_18032_a_GainOrLossPutOff(e) == Clause_3840_Line19_PutOff(e, limit)
+  {}
+
+  // The two readings of line 15 agree when the money is not more than the gain.
+  lemma Theorem_HomeReadingsAgree(e: Exchange)
+    requires ValidExchange(e) && e.form8824Line15 <= FederalRealizedGain(e)
+    requires e.homeGainExcluded + e.form8824Line21 <= FederalRealizedGain(e)
+    ensures Clause_3840_Line15(e, ExclusionFirst) == Clause_3840_Line15(e, ExclusionComesOffTheMoneyOnly)
+  {}
+
+  // § 453(e)(1)(B): a sale that was paid in full before this year has nothing on the 2025 return.
+  lemma Theorem_PaidOffBeforeThisYear(s: Sale, places: int)
+    requires ValidSale(s) && places >= 0 && s.dateSold.year < TAX_YEAR
+    requires s.paymentsThisYear == 0 && s.treatedAsReceivedNotYetPaid == 0
+    requires s.paymentsBeforeThisYear >= Clause_3805E_Line18_ContractPrice(s)
+    ensures LawfulSale(s, places) == NothingThisYear
   {}
 }
