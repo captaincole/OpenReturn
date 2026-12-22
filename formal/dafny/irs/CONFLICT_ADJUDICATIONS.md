@@ -6,7 +6,7 @@
 >
 > **Registry hygiene updates (post-PR #1174 review):**
 > - Renamed **`8606-1`** -> **`408D-PRIOR-15C-BASIS`** (`IRC_408_ProRataIraBasis.dfy`) and **`8959-F3`** -> **`1401B2B-SCRIVENER-3101`** (`IRC_3101_AdditionalMedicare.dfy`) so conflict IDs cite the controlling statute rather than form-box shorthand.
-> - Grounded `§ 38(c)(6)(E)` directly in `IRC_038_GeneralBusinessCredit.dfy` and removed two non-conflict `38-*` records (`IRC_038_GeneralBusinessCredit` now exports only `38-CARRYOVER-SCOPE`; total active records `81 -> 79`).
+> - Grounded `§ 38(c)(6)(E)` directly in `IRC_038_GeneralBusinessCredit.dfy` and removed two non-conflict `38-*` records (total active records `81 -> 79` at that time; section 4 lists the seven records of the module now).
 > - Updated **`170MT-B1B-OFFSET`** (`IRC_170_MultiTierCharity.dfy`) to `effective_date` (`No10PctOffset` under TY 2025 law vs `With10PctOffset` under OBBBA TY 2026+) and added **`1212b-SEC151-2025`** (`IRC_1211_1212_CapitalLossLimit.dfy`, `effective_date`) requiring add-back of the TY 2025–2028 OBBBA `§ 151(d)(5)(C)` senior deduction under `§ 1212(b)(2)(B)(ii)` for 2025->2026 capital loss carryovers.
 
 ## Scorecard
@@ -52,7 +52,55 @@
 | **`152-B2-JOINT-REFUND-QR`** | `IRC_152_DependentEligibility` | `ApplyToBothQCAndQR` (refund-only joint-return exception covers QR too) | [26 U.S.C. § 152(b)(2)/(c)(1)(E)](https://www.law.cornell.edu/uscode/text/26/152); `Rev. Rul. 54-567` (1954-2 C.B. 108); `Rev. Rul. 65-34` (1965-1 C.B. 86); [Prop. Reg. 82 FR 6370](https://www.federalregister.gov/citation/82-FR-6370); [IRS Pub. 501](https://www.irs.gov/publications/p501) |
 | **`5329-PRIOR-EXCESS-CARRY`** | `IRC_072t_4973_RetirementPenalties` | `CarryUnconditionalPerStatute` (`$0` year-end FMV caps tax, not excess carryforward) | [26 U.S.C. § 4973(a)/(b)(2)/(f)(2)](https://www.law.cornell.edu/uscode/text/26/4973); *Zimmerman v. Comm'r*, 71 T.C. 367, 371 (1978), aff'd 614 F.2d 1294 (2d Cir. 1979); [Form 5329 Inst.](https://www.irs.gov/instructions/i5329) |
 | **`1366-ORD-1`** | `IRC_1366_704d_PassThroughBasis` | `Form7203Default` (nondeductible expenses reduce basis before losses unless `§ 1.1367-1(g)` elected) | [26 C.F.R. § 1.1367-1(f)–(g)](https://www.law.cornell.edu/cfr/text/26/1.1367-1) (`T.D. 8852`, 64 FR 71648); [26 C.F.R. § 1.1366-2](https://www.law.cornell.edu/cfr/text/26/1.1366-2); [Form 7203 Inst.](https://www.irs.gov/instructions/i7203) |
-| **`38-CARRYOVER-SCOPE`** | `IRC_038_GeneralBusinessCredit` | `StatuteCurrentYearOnly` (only current-year GBC can carry back 1 year; prior carryforwards stay forward-only) | [26 U.S.C. § 39(a)(1)](https://www.law.cornell.edu/uscode/text/26/39); [26 U.S.C. § 38(a)/(d)](https://www.law.cornell.edu/uscode/text/26/38); [Form 3800 Inst.](https://www.irs.gov/instructions/i3800) |
+| **`38-CARRYOVER-SCOPE`** | `IRC_038_GeneralBusinessCredit` | `CurrentYearCreditOnly` (only the credit of the year is unused credit of the year; an older carryforward is not). See section 4 | [26 U.S.C. § 39(a)(1)](https://www.law.cornell.edu/uscode/text/26/39); [26 U.S.C. § 38(a)/(d)](https://www.law.cornell.edu/uscode/text/26/38); [Form 3800 Inst.](https://www.irs.gov/instructions/i3800) |
 | **`53-L18-NEGATIVE-SIGN`** | `IRC_053_PriorYearAmtCredit` | `SignedAllowNegative` (negative Form 8801 Line 18 reduces prior MTC carryforward) | [26 U.S.C. § 53(b)/(d)(1)(B)(i)](https://www.law.cornell.edu/uscode/text/26/53); [Form 8801 Inst. L16–21](https://www.irs.gov/instructions/i8801) |
 | **`6654-PRIOR-ZERO-CITIZENSHIP`** | `IRC_6654_EstimatedTaxPenalty` | `EnforceE2CitizenshipForZeroTax` (NRA/dual-status cannot use `$0` prior-year safe harbor) | [26 U.S.C. § 6654(e)(2)(C)/(d)(1)(B)(ii)](https://www.law.cornell.edu/uscode/text/26/6654); [26 C.F.R. § 1.6654-2(a)(1)(i)](https://www.law.cornell.edu/cfr/text/26/1.6654-2); [Form 2210 Inst.](https://www.irs.gov/instructions/i2210); [Pub. 505](https://www.irs.gov/publications/p505) |
 | **`911-TRADE-BUSINESS-NET-PROFIT-BASIS`** | `IRC_911_ForeignEarnedIncome` | `AfterHalfSeTax` (30% cap applied after deducting 1/2 SE tax) | [26 U.S.C. § 911(d)(2)(B)](https://www.law.cornell.edu/uscode/text/26/911); [26 U.S.C. § 164(f)(2)](https://www.law.cornell.edu/uscode/text/26/164); [26 C.F.R. § 1.911-3(b)(2)](https://www.law.cornell.edu/cfr/text/26/1.911-3); [Form 2555 Inst. L20](https://www.irs.gov/instructions/i2555); [Pub. 54](https://www.irs.gov/publications/p54) |
+
+---
+
+## 4. The general business credit (`IRC_038_GeneralBusinessCredit`)
+
+Six of the seven records follow the standard order: the statute decides. The seventh, `45F-MAXIMUM-2025`, departs from the text in the library and has published evidence.
+
+### `38-CARRYOVER-SCOPE`
+
+- Statute, § 39(a)(1): the excess is carried only "to the extent attributable to the amount of the current year business credit".
+- Form 3800 instructions: unused credit is the carryforwards plus the current credits, less the credit allowed. The Form 6765 line 35 worksheet figures that amount.
+- Chosen: the statute. Example: a general carryforward of $30,000, of which $8,593 is used, and a specified research credit of $20,950, of which $19,882 is used. The unused credit of the year is $1,068. The worksheet gives $22,475.
+
+### `38-PAYROLL-PORTION`
+
+- Statute, § 41(h)(1): the payroll tax credit portion "shall not be treated ... as a credit determined under subsection (a)".
+- Form 3800 line 37: the smaller of line 29 or line 36, and line 36 still holds the portion.
+- Chosen: the statute. The two agree while the class has at least the portion unused.
+
+### `38-PART-IV-COLUMN-G`
+
+- Statute, § 39(c), and the caption of the column: the amount applied against tax.
+- Instruction: line 7 of the column equals Part II lines 33, 34 and 35.
+- Chosen: the statute and the caption. The engine does the same.
+
+### `38-RECAPTURED-CARRYOVER`
+
+- Statute, § 50(a)(5): the carryovers "shall be adjusted" for a recapture.
+- Instruction for line 4: enter column (f), which is before the recapture in column (h).
+- Chosen: the statute. The engine does the same.
+
+### `38-LINE-14-AMT-FTC`
+
+- Statute, § 55(b)(1)(A): the tentative minimum tax is reduced by the alternative minimum tax foreign tax credit.
+- Form 6251 instructions: leave line 8 blank when line 10 is at least line 7, so line 9 has no reduction.
+- Chosen: the statute. The engine does the same.
+
+### `39-COLUMN-I-LAST-YEAR`
+
+- Statute, § 39(a)(1)(B): a carryforward "to each of the 20 taxable years following the unused credit year".
+- Form 3800 Part IV column (i), "Carryforward to 2026": a subtraction with no test of the year.
+- Chosen: the statute. Example: $13,449 of a 2005 credit is left after 2025. The statute carries $0 to 2026. The form prints $13,449.
+
+### `45F-MAXIMUM-2025`
+
+- Statute as the library prints it, § 45F(b): "shall not exceed $500,000".
+- Form 3800 instructions, line 1k: $150,000.
+- Chosen: the instructions. This is an effective date, not a different rule. The notes to [26 U.S.C. § 45F](https://www.law.cornell.edu/uscode/text/26/45F) give the text before the amendment, "shall not exceed $150,000", and Pub. L. 119-21 § 70401(g): the amendments "shall apply to amounts paid or incurred after December 31, 2025".
