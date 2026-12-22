@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/ca/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-ca.db (sha256: ffddcb98a3351b8f0634b34c19482118a51448494736717008ec8d61cfeeccc7)
- * Constants:       41 section IDs, 616 block IDs
+ * Constants:       41 section IDs, 638 block IDs
  */
 
 module CaSourceIds {
@@ -109,18 +109,33 @@ module CaSourceIds {
   const CORPUS_ca_3801_face_2025__face_part_iii__b01: string := "ca-3801-face-2025::sec::face-part-iii::b01"
   const CORPUS_ca_3801_face_2025__face_part_iii__b03: string := "ca-3801-face-2025::sec::face-part-iii::b03"
   const CORPUS_ca_3801_face_2025__face_part_iv__b01: string := "ca-3801-face-2025::sec::face-part-iv::b01"
+  const CORPUS_ca_3801_face_2025__face_part_ix__b01: string := "ca-3801-face-2025::sec::face-part-ix::b01"
   const CORPUS_ca_3801_face_2025__face_part_v__b01: string := "ca-3801-face-2025::sec::face-part-v::b01"
+  const CORPUS_ca_3801_face_2025__face_part_vii__b01: string := "ca-3801-face-2025::sec::face-part-vii::b01"
+  const CORPUS_ca_3801_inst_2025__b_who_must_file__b01: string := "ca-3801-inst-2025::sec::b-who-must-file::b01"
   const CORPUS_ca_3801_inst_2025__completing_the_form_the_second_time_part_year_residents__b01: string := "ca-3801-inst-2025::sec::completing-the-form-the-second-time-part-year-residents::b01"
   const CORPUS_ca_3801_inst_2025__expense_treatment_for_small_business_irc_section_179_b_1__b01: string := "ca-3801-inst-2025::sec::expense-treatment-for-small-business-irc-section-179-b-1::b01"
   const CORPUS_ca_3801_inst_2025__individuals__b01: string := "ca-3801-inst-2025::sec::individuals::b01"
+  const CORPUS_ca_3801_inst_2025__material_participation_in_real_property_business_irc_section_469_c_7__b01: string := "ca-3801-inst-2025::sec::material-participation-in-real-property-business-irc-section-469-c-7::b01"
   const CORPUS_ca_3801_inst_2025__part_i__b01: string := "ca-3801-inst-2025::sec::part-i::b01"
   const CORPUS_ca_3801_inst_2025__part_ii__b01: string := "ca-3801-inst-2025::sec::part-ii::b01"
+  const CORPUS_ca_3801_inst_2025__part_ii__b02: string := "ca-3801-inst-2025::sec::part-ii::b02"
+  const CORPUS_ca_3801_inst_2025__passive_activity_loss_rules_for_partners_in_ptps__b01: string := "ca-3801-inst-2025::sec::passive-activity-loss-rules-for-partners-in-ptps::b01"
+  const CORPUS_ca_3801_inst_2025__passive_activity_loss_rules_for_partners_in_ptps__b04: string := "ca-3801-inst-2025::sec::passive-activity-loss-rules-for-partners-in-ptps::b04"
   const CORPUS_ca_3801_inst_2025__s_corporations_2__b01: string := "ca-3801-inst-2025::sec::s-corporations-2::b01"
   const CORPUS_ca_3801_inst_2025__s_corporations__b01: string := "ca-3801-inst-2025::sec::s-corporations::b01"
+  const CORPUS_ca_3801_inst_2025__step_4_figuring_the_california_adjustment__b02: string := "ca-3801-inst-2025::sec::step-4-figuring-the-california-adjustment::b02"
   const CORPUS_ca_3801_inst_2025__step_4__b01: string := "ca-3801-inst-2025::sec::step-4::b01"
   const CORPUS_ca_3801cr_face_2025__face_header__b01: string := "ca-3801cr-face-2025::sec::face-header::b01"
   const CORPUS_ca_3801cr_face_2025__face_part_ii__b01: string := "ca-3801cr-face-2025::sec::face-part-ii::b01"
   const CORPUS_ca_3801cr_face_2025__face_part_iii__b01: string := "ca-3801cr-face-2025::sec::face-part-iii::b01"
+  const CORPUS_ca_3801cr_inst_2025__c_who_must_file__b01: string := "ca-3801cr-inst-2025::sec::c-who-must-file::b01"
+  const CORPUS_ca_3801cr_inst_2025__dispositions__b01: string := "ca-3801cr-inst-2025::sec::dispositions::b01"
+  const CORPUS_ca_3801cr_inst_2025__line_10__b01: string := "ca-3801cr-inst-2025::sec::line-10::b01"
+  const CORPUS_ca_3801cr_inst_2025__line_15__b01: string := "ca-3801cr-inst-2025::sec::line-15::b01"
+  const CORPUS_ca_3801cr_inst_2025__line_6__b01: string := "ca-3801cr-inst-2025::sec::line-6::b01"
+  const CORPUS_ca_3801cr_inst_2025__line_7__b01: string := "ca-3801cr-inst-2025::sec::line-7::b01"
+  const CORPUS_ca_3801cr_inst_2025__rental_real_estate_activities__b01: string := "ca-3801cr-inst-2025::sec::rental-real-estate-activities::b01"
   const CORPUS_ca_3803_face_2025__face_part_i__b01: string := "ca-3803-face-2025::sec::face-part-i::b01"
   const CORPUS_ca_3803_face_2025__face_part_ii__b01: string := "ca-3803-face-2025::sec::face-part-ii::b01"
   const CORPUS_ca_3803_inst_2025__a_purpose__b01: string := "ca-3803-inst-2025::sec::a-purpose::b01"
@@ -667,5 +682,12 @@ module CaSourceIds {
   const CA_RTC_s19904__d: string := "ca-rtc-2025::sec::s19904::d"
   const CORPUS_ftb_pub_1100_2025__example_1__b01: string := "ftb-pub-1100-2025::sec::example-1::b01"
   const CORPUS_ftb_pub_1100_2025__page_4_ftb_pub_1100_2025__b01: string := "ftb-pub-1100-2025::sec::page-4-ftb-pub-1100-2025::b01"
+  const CORPUS_ftb_pub_737_2025__line_5__b01: string := "ftb-pub-737-2025::sec::line-5::b01"
   const CORPUS_irs_1040_inst_2025__line_16__b03: string := "irs-1040-inst-2025::sec::line-16::b03"
+  const CORPUS_irs_8582_inst_2025__former_passive_activities__b01: string := "irs-8582-inst-2025::sec::former-passive-activities::b01"
+  const CORPUS_irs_8582_inst_2025__former_passive_activities__b02: string := "irs-8582-inst-2025::sec::former-passive-activities::b02"
+  const CORPUS_irs_8582_inst_2025__line_6__b01: string := "irs-8582-inst-2025::sec::line-6::b01"
+  const CORPUS_irs_8582_inst_2025__part_vii_allocation_of_unallowed_losses__b01: string := "irs-8582-inst-2025::sec::part-vii-allocation-of-unallowed-losses::b01"
+  const CORPUS_irs_8582_inst_2025__rental_activities__b01: string := "irs-8582-inst-2025::sec::rental-activities::b01"
+  const CORPUS_irs_8582_inst_2025__reporting_an_entire_disposition_on_form_4797_or__b01: string := "irs-8582-inst-2025::sec::reporting-an-entire-disposition-on-form-4797-or::b01"
 }

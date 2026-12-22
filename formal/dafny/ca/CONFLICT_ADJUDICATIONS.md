@@ -10,7 +10,7 @@
 |---|---:|---|
 | **`FLIP_DEFAULT`** | **3** | Flipped `ACTIVE_*_RULE` default in `.dfy` + re-verified Z3 (Form 3526 now passes `sweepCa.ts` directly under `DEFAULT_POLICY`) |
 | **`CONFIRMED` + Statutory Refinement** | **1** | Refined `CA-17085-ROTH-AGE595-2025` to `Age595CompletelyExempt` (`Treas. Reg. § 1.408A-6, Q&A-5(b)`) |
-| **`CONFIRMED`** | **14** | Verified blind Pass-1 default against primary external authority |
+| **`CONFIRMED`** | **12** | Verified blind Pass-1 default against primary external authority |
 
 ---
 
@@ -32,7 +32,7 @@
 
 ---
 
-## 3. Fourteen `CONFIRMED` Defaults
+## 3. Twelve `CONFIRMED` Defaults
 
 | Conflict ID | Module | Confirmed Rule | Authoritative Primary Citations |
 |---|---|---|---|
@@ -43,8 +43,6 @@
 | **`ca-17054-MFS-BLIND-SPOUSE`** | `CA_RTC_17054_ExemptionCredits` | `RequireStatuteSpouseBlindTest` (MFS blind spouse must have no gross income and not be a dependent) | [Cal. R&TC § 17054(e)–(f)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17054.); [2025 FTB 540 Inst. L8](https://www.ftb.ca.gov/forms/2025/2025-540-instructions.html) |
 | **`CA3461-CARRYOVER-14B-VS-15`** | `CA_RTC_17551_ExcessBusinessLoss` | `AllowCarryoverUpToIncomePlusThreshold` (prevents Spidell's "disappearing carryover" flaw) | [Cal. R&TC § 17560.5(b)(3)–(5)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17560.5); [2025 FTB 3461 Inst.](https://www.ftb.ca.gov/forms/2025/2025-3461-instructions.pdf); [2025 Sch CA Inst. L8p/8z](https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html) |
 | **`CA3461-FILING-THRESHOLD-QSS`** | `CA_RTC_17551_ExcessBusinessLoss` | `QssUsesSingleThreshold313k` (`$313,000` for QSS in TY 2025; `$626,000` strictly for MFJ/RDP joint) | [26 U.S.C. § 461(l)(3)(A)(ii)(II)](https://www.law.cornell.edu/uscode/text/26/461); [Cal. R&TC § 17046](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17046); [Rev. Proc. 2024-40 § 2.32](https://www.irs.gov/pub/irs-drop/rp-24-40.pdf); [2025 FTB 3461 Inst. L15](https://www.ftb.ca.gov/forms/2025/2025-3461-instructions.pdf) |
-| **`CA3801-SCORP-ALLOWANCE`** | `CA_RTC_17561_PassiveLoss` | `AllowSCorp25k` (CA uniquely grants Form 100S S-Corps individual-style `§ 469` + `$25k` rental allowance) | [Cal. R&TC § 23802(f)(3)(A)–(B)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=23802); [2025 FTB 3801 Inst.](https://www.ftb.ca.gov/forms/2025/2025-3801-instructions.html); [2025 FTB 3801-CR Inst.](https://www.ftb.ca.gov/forms/2025/2025-3801-cr-instructions.html) |
-| **`CA3801-MFS-CAP`** | `CA_RTC_17561_PassiveLoss` | `Cap12500Irc469i5` (`$12,500` cap for MFS living apart all year) | [26 U.S.C. § 469(i)(5)(A)–(B)](https://www.law.cornell.edu/uscode/text/26/469); [Cal. R&TC § 17561](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17561); [2025 FTB 3801 Inst.](https://www.ftb.ca.gov/forms/2025/2025-3801-instructions.html); [2025 IRS Form 8582 Inst. L8](https://www.irs.gov/pub/irs-pdf/i8582.pdf) |
 | **`CA3885A-MFS-SPLIT`** | `CA_RTC_17250_Depreciation` | `AggregateThenHalveLimit` (aggregate both spouses' costs against `$200k` first, then split `$25k` 50/50) | [Cal. R&TC § 17255(a)–(b)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17255); [26 U.S.C. § 179(b)(4)](https://www.law.cornell.edu/uscode/text/26/179); [26 C.F.R. § 1.179-2(b)(6)(i)–(ii)](https://www.law.cornell.edu/cfr/text/26/1.179-2); [2025 FTB 3885A Inst.](https://www.ftb.ca.gov/forms/2025/2025-3885a-instructions.html) |
 | **`CA-18001-RESIDENT-OTHER-TAX-RATIO`** | `CA_RTC_18001_OtherStateTaxCredit` | `ApplyOtherStateRatioToResidents` (Sch S L8–11 isolates double-taxed CA-source income in other state) | [Cal. R&TC § 18001(a)/(a)(1)/(a)(3)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=18001.); [18 CCR §§ 18001-1, 18001-2](https://www.law.cornell.edu/regulations/california/18-CCR-18001-2); [2025 FTB Sch S Inst. L8–11](https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html) |
 | **`CA-18001-DENOMINATOR-BASE`** | `CA_RTC_18001_OtherStateTaxCredit` | `AdjustedGrossIncome` (CA AGI & Other-State AGI, not taxable income) | *Appeal of John H. & Olivia A. Poole*, SBE (Oct. 1, 1963) & *Appeal of Lowell D. & Mary E. Mead*, SBE (Dec. 16, 1964) ([OTA Opinions](https://ota.ca.gov/opinions/)); [18 CCR § 18001-2(c)](https://www.law.cornell.edu/regulations/california/18-CCR-18001-2); [2025 FTB Sch S Inst. L4/L9](https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html) |
@@ -176,3 +174,77 @@ Module `CA_RTC_17052_10_PteCredit`. Each source linked here was opened and says 
 - **The $5,000,000 limit on business credits:** § 17039.4(c)(5) leaves this credit out.
 - **A postponed June 15 payment:** § 18572 adopts IRC § 7508A. For a business in Los Angeles County the state moved the payments due on March 15 and June 15, 2025, to October 15, 2025 ([BDO](https://www.bdo.com/insights/tax/california-announces-tax-relief-for-those-affected-by-la-county-wildfires); [Western CPE](https://www.westerncpe.com/etax-alerts/irs-state-of-california-fires-tax-relief-california-los-angeles-county-fire-wind-disaster-january-2025/)).
 - **Spouses who file separate returns:** § 17039(e)(3) allows the credit to one of them, or half to each. The engine takes the part of this return as stated and does not check it.
+
+---
+
+## 5. § 17561: passive activity losses and credits
+
+`CA_RTC_17561_PassiveLoss` records twelve conflicts. No choice departs from the standard order. Read for all: § 17561, § 17024.5, IRC § 469 with its amendments, 26 CFR §§ 1.469-1T to 1.469-3T, the 2025 forms FTB 3801 and FTB 3801-CR with their instructions, federal Form 8582 with its instructions, and FTB Pubs. 737, 1001, 1031 and 1100. No amendment of 2025 changes IRC § 469, so its text on January 1, 2025 is the text in our copy. Each source linked here was opened and says what the entry quotes.
+
+Sections 1 to 3 do not cover this module. The earlier entry on S corporations is gone: they file Form 100S, which the module does not cover.
+
+**Real estate professionals are no conflict.** § 17561(a) says that IRC § 469(c)(7) "shall not apply", and the instructions say "all rental activities are passive activities". The Office of Tax Appeals applies it the same way in two opinions that are not precedents: [Appeal of Boodaie, 2020-OTA-282](https://ota.ca.gov/wp-content/uploads/sites/54/2020/10/18011178_Boodaie_Opinion_OTA_Revised_100220Swm.pdf), page 10, and [Appeal of Allen, 2026-OTA-200](https://ota.ca.gov/wp-content/uploads/sites/54/2026/05/C.-Allen-Decd-and-A.-Allen.pdf), pages 5 and 6. The election to group rentals as one activity "is not relevant" either.
+
+### `CA17561-C-SALE-GAIN`: a whole activity sold at a gain
+
+- § 17561(c) sets the activity's loss "plus any loss realized on that disposition" against the net income "from all passive activities (determined without regard to losses described in paragraph (1))". It does not say where a gain on the sale goes.
+- **Followed:** the gain first reduces the loss of the activity that was sold. **Not followed:** the gain is income of all passive activities, so the whole carried loss is released and the gain also covers losses of other activities.
+- **Published evidence:** these are the words of IRC § 469(g)(1)(A) from 1988 to 1996. Congress replaced them for all years after 1986. [H.R. Rep. 104-586](https://www.govinfo.gov/content/pkg/CRPT-104hrpt586/html/CRPT-104hrpt586.htm), on section 1704(e): the language "is not entirely clear where the activity is disposed of at a gain", and the loss is figured "taking into account all income, gain, and loss, including gain or loss recognized on the disposition". [26 CFR § 1.469-2T(c)(2)(i)(A)(1)](https://www.law.cornell.edu/cfr/text/26/1.469-2T), which § 17024.5(d) applies: the gain "is treated as gross income from such activity". Form FTB 3801 uses the federal instructions, which do that.
+- **Against it:** California kept the old words when it moved to the federal law of 1998 and later. No ruling, bill analysis or decision on § 17561(c) was found. Searched: the web, three opinions of the Office of Tax Appeals that apply § 17561, and two analyses of Senate Bill 711, the 2025 conformity act.
+- **Dollars:** a gain of $20,000, $60,000 carried, and another passive loss of $50,000. Followed: $50,000 disallowed. Not followed: $30,000. With no other passive loss the two agree.
+
+### `CA17561-A-PROFESSIONAL-AGI`: the income limit of a real estate professional
+
+- The $25,000 allowance goes down with federal adjusted gross income (§ 17024.5(h)(2)(A)), figured "without regard to ... any passive activity loss or any loss allowable by reason of subsection (c)(7)" (IRC § 469(i)(3)(E)(iv)).
+- **Followed:** each rental loss of this year that the federal return allowed the professional goes back, and each rental profit stays in. [26 CFR § 1.469-9(j)(1)](https://www.law.cornell.edu/cfr/text/26/1.469-9): such losses "are not taken into account in determining adjusted gross income for purposes of section 469(i)(3)". Line 6 of form FTB 3801 takes this amount from federal Form 8582, and the engine does the same. A carried loss does not go back: in the regulation's example (j)(2), line 6 is $50,000 and the allowance $25,000. The module proves the example for any amounts.
+- **Not followed:** § 17561(a) takes subsection (c)(7) out of California law. The rentals are then passive, and only the net loss of all the passive activities goes back.
+- **OPEN: for a person.** No California ruling or commentary was found.
+- **Dollars:** wages of $138,000, a passive royalty of $5,000, a rental loss of $18,100 and a rental profit of $12,000. Followed: $155,000 and no allowance. Not followed: $138,000 and $6,000.
+
+### `CA3801-LINE6-SELF-EMPLOYMENT-TAX`: modified adjusted gross income
+
+- **Followed:** IRC § 469(i)(3)(E)(iii), "the amounts allowable as a deduction under sections 219, 221, and 250". **Not followed:** line 6, which takes the amount of federal Form 8582, whose instructions also leave out "the deduction allowed for the deductible part of self-employment taxes". The engine follows the instructions.
+- **OPEN: for a person,** with the federal entry `469-I3E-SELF-EMPLOYMENT-TAX`. The statute stands by the standard order only.
+- **Dollars:** a self-employment profit of $20,000, wages of $90,000 and rental losses of $36,000. Followed: income of $108,587 and an allowance of $20,707. Not followed: $110,000 and $20,000.
+
+### `CA3801-MFS-CAP`: line 8 of a separate return
+
+- **Followed:** [IRC § 469(i)(5)(A)(i)](https://www.law.cornell.edu/uscode/text/26/469), $12,500 for spouses who lived apart all year. **Not followed:** line 8 of form FTB 3801, "Do not enter more than $25,000". Line 12 of form FTB 3801-CR has $12,500. The engine uses $12,500.
+
+### `CA3801-LINE4-ATTRIBUTABLE`: the rentals' part of the loss
+
+- IRC § 469(i)(1) covers the part of the loss "attributable to" the rentals and does not say how to find it.
+- **Followed:** the net loss of the rentals, up to the whole passive activity loss, as lines 1d, 3 and 4 do. **Not followed:** a ratable share.
+- **Published evidence:** [H.R. Rep. 99-841, volume II, page II-141](https://www.finance.senate.gov/imo/media/doc/Confrpt99-8412.pdf): "The $25,000 allowance is applied by first netting income and loss from all of the taxpayer's rental real estate activities in which he actively participates."
+
+### `CA3801-PART-VII-LOSS` and `CA3801-PART-IX-ITEMS`: shares of the disallowed loss
+
+- § 17024.5(d) applies the federal regulations. **Followed:** [26 CFR § 1.469-1T(f)(2)](https://www.law.cornell.edu/cfr/text/26/1.469-1T): between activities, by the net loss of each; within an activity, "a ratable portion of each passive activity deduction". **Not followed:** Part VII, which takes the loss of each part of the form, and Part IX, which takes the net loss on each form. The engine follows Part VII. It puts no activity with losses on two forms on form FTB 3801, and leaves Part IX blank.
+- **Dollars:** a rental with $4,600 of income and $12,000 carried from an inactive year, next to a rental loss of $16,600. They share $16,000. Followed: $5,638 and $10,362. Not followed: $7,500 and $8,500. The total is the same.
+
+### `CA3801-LINE3-INCOME`: lines 10 and 11 when line 3 is not a loss
+
+- **Followed:** the instructions for line 3, "all of your losses are allowed", so the form stops there. **Not followed:** the words on line 3, "Otherwise, enter -0- on line 9 and go to line 10".
+- **Dollars:** none. The rejected reading prints more losses allowed than there are.
+
+### `CA3801CR-LIHC-17561D`: the low-income housing credit
+
+- **Followed:** § 17561(d)(1): the dollar limit of IRC § 469(i)(2) "for the credit allowed under Section 17058 ... shall not apply". The instructions repeat it. **Not followed:** line 17, "Add line 6 and line 16", which has no place for it. The engine follows the statute.
+- **Dollars:** a credit of $9,000 with a tax of $1,000 on passive income. Followed: $9,000. Not followed: $1,000.
+
+### `CA3801CR-LINE7-ZERO`: more tax on passive income than credits
+
+- **Followed:** IRC § 469(d)(2) and the instructions for line 7: "enter the amount from line 5 on line 17". **Not followed:** the words on line 17, which give line 6. The engine follows the instructions.
+- **Dollars:** credits of $1,000 and $5,000 on line 6. Followed: $1,000. Not followed: $5,000.
+
+### `CA3801CR-LINE13-NO-3801`: one limit for losses and credits
+
+- A return does not need form FTB 3801 when the allowance covers a rental loss in full (General Information B). Line 13 of form FTB 3801-CR then has no amount to take from it.
+- **Followed:** [IRC § 469(i)(2) and (i)(3)(D)(i)](https://www.law.cornell.edu/uscode/text/26/469): the limit is for "the aggregate amount", and applies "first, to the passive activity loss". **Not followed:** line 13, "Enter the amount, if any, from line 9 of form FTB 3801", read word for word.
+- **Dollars:** income of $100,000, a rental loss of $20,000, a research credit of $2,000 from the rental and taxable income of $80,000. Followed: $5,000 of the limit is left, and $465 of the credit is allowed. Not followed: $2,000. The engine files form FTB 3801 for every passive loss, so its line 13 has the amount. With a decision not to file that form it follows the words of line 13: in the sweep's example it allows $744 too much credit.
+
+### `CA17561-HOME-INCOME`: a rented home with a carried loss
+
+- **Followed:** [IRC § 469(j)(10)](https://www.law.cornell.edu/uscode/text/26/469): in a year when § 280A(c)(5) applies, the income of the use "shall not be taken into account for purposes of this section". [26 CFR § 1.469-2(c)(7)(vii)](https://www.law.cornell.edu/cfr/text/26/1.469-2) takes it out of passive activity gross income. So it does not absorb a loss of earlier years, and the loss is carried on.
+- **Not followed:** IRC § 469(f)(1)(A), read to cover the home as a former passive activity. The federal module `IRC_469_PassiveLoss` reads it so today.
+- **Dollars:** $5,000 of income and $3,000 carried, with income too high for the allowance. Followed: $3,000 is carried on. Not followed: it is deducted.
