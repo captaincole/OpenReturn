@@ -46,8 +46,8 @@
  *   - Residual interests in a REMIC, with a period of 6 months (section 860F(d)), and straddles
  *     (26 CFR 1.1092(b)-1T).
  *   - Fund shares with an average basis (26 CFR 1.1012-1(e)).
- *   - A disallowed loss that goes to shares already sold. The module adds it to their basis, so it is
- *     deductible on that sale. It does not test that added part again.
+ *   - With the reading `AcquiredIsEnough` only: a disallowed loss that goes to shares already sold. The module
+ *     adds it to their basis and does not test that added part again. No amounts would satisfy that reading.
  */
 
 include "../shared/TaxCore.dfy"
@@ -108,7 +108,7 @@ module IRC_1091_WashSales {
     rejected := SpouseToo,
     chosenSource := IrsSourceIds.USC_s1091__a,
     rejectedSource := IrsSourceIds.CORPUS_irs_pub_550_2025__wash_sales__b01,
-    reason := "Section 1091(a) and 26 CFR 1.1091-1(a) disallow the loss when the taxpayer has acquired the stock. Neither names a spouse. Grummey v. Commissioner, 26 B.T.A. 894, held that spouses are separate taxpayers here, also on a joint return. Pub. 550 says that a purchase by the spouse, or by a corporation the person controls, is a wash sale too, and cites nothing. When the spouse's account is in substance the seller's, the loss is disallowed (Brochon, 30 B.T.A. 404; Morse, 34 B.T.A. 943): that is an input here. A planned purchase by a spouse can lose the deduction under section 267, which is another section."
+    reason := "Section 1091(a) and 26 CFR 1.1091-1(a) disallow the loss when the taxpayer has acquired the stock. Neither names a spouse. Gummey v. Commissioner, 26 B.T.A. 894, held that spouses are separate taxpayers here, also on a joint return. Pub. 550 says that a purchase by the spouse, or by a corporation the person controls, is a wash sale too, and cites nothing. When the spouse's account is in substance the seller's, the loss is disallowed (Brochon, 30 B.T.A. 404; Morse, 34 B.T.A. 943): that is an input here. A planned purchase by a spouse can lose the deduction under section 267, which is another section."
   )
 
   datatype TraderReading = DealersOnly | AnyTradeOrBusiness
@@ -136,11 +136,21 @@ module IRC_1091_WashSales {
   datatype SoldReplacementReading = AcquiredIsEnough | HeldAfterThatDay | HeldInOrderOfSales
   const ACTIVE_SOLD_REPLACEMENT_RULE: RuleChoice<SoldReplacementReading> := RuleChoice(
     id := "1091A-REPLACEMENT-ALREADY-SOLD",
-    chosen := AcquiredIsEnough,
-    rejected := HeldAfterThatDay,
+    chosen := HeldAfterThatDay,
+    rejected := AcquiredIsEnough,
     chosenSource := IrsSourceIds.USC_s1091__a,
     rejectedSource := IrsSourceIds.USC_s1091__a,
-    reason := "OPEN. The statute asks whether the taxpayer has acquired the replacement within the period, not whether the taxpayer still holds it. By the letter, shares bought in another purchase and sold on or before the day of the loss sale count. The purpose stated in Rev. Rul. 56-602, a position given up for only a few days, points to shares that are held after the day of the loss sale. A third reading, HeldInOrderOfSales, takes the sales of one day one after the other, as 26 CFR 1.1091-1(b) orders them, and counts the shares held at that moment. The total of the results is the same under all three. Which sale shows the loss, its term and its year can differ. The check accepts all three."
+    reason := "OPEN. The statute asks whether the taxpayer has acquired the replacement within the period, not whether the taxpayer still holds it. Read that way, two lots bought within 30 days and both sold at a loss replace each other. The loss of each goes into the basis of the other (section 1091(d)), so it raises a loss that was figured before, also of a closed year, and that larger loss is then not disallowed as section 1091(a) says. No amounts satisfy both subsections. The purpose stated in Rev. Rul. 56-602, a position given up for only a few days, points to shares that are held after the day of the loss sale. That reading always disallows the whole loss of a share that is replaced (WholeLossIsDisallowed), so the module chose it. A third reading, HeldInOrderOfSales, takes the sales of one day one after the other, as 26 CFR 1.1091-1(b) orders them, and counts the shares held at that moment. The total of the results is the same under all three. Which sale shows the loss, its term and its year can differ. No ruling decides it, and the check accepts all three."
+  )
+
+  datatype TotalReading = CentsUntilTheTotal | PrintedRowsAdded
+  const ACTIVE_TOTAL_ROUNDING_RULE: RuleChoice<TotalReading> := RuleChoice(
+    id := "8949-LINE-2-CENTS",
+    chosen := CentsUntilTheTotal,
+    rejected := PrintedRowsAdded,
+    chosenSource := IrsSourceIds.USC_s6102__c + "; " + IrsSourceIds.CFR_s301_6102_1__c,
+    rejectedSource := IrsSourceIds.CORPUS_irs_8949_face_2025__face_part_i__b02,
+    reason := "Line 2 of Form 8949 says to add the amounts in columns (d), (e), (g) and (h), and its instructions round all amounts. Read by the letter, the total adds the whole dollars that the rows print. Section 6102(c) keeps the cents of the items of a computation and rounds only the final amount. The regulation gives the case: each item of receipt counts at its exact amount, including cents, in the total receipts. The 2025 Schedule D instructions say the same for a line that adds amounts. So two rows that each print $10 for $10.40 can have a total of $21."
   )
 
   function ConflictRecords(): seq<RuleConflictRecord> {
@@ -189,10 +199,17 @@ module IRC_1091_WashSales {
       ),
       RuleConflictRecord(
         ACTIVE_SOLD_REPLACEMENT_RULE.id, "IRC_1091_WashSales", "choice",
-        "AcquiredIsEnough", "HeldAfterThatDay or HeldInOrderOfSales",
+        "HeldAfterThatDay", "AcquiredIsEnough or HeldInOrderOfSales",
         ACTIVE_SOLD_REPLACEMENT_RULE.chosenSource, ACTIVE_SOLD_REPLACEMENT_RULE.rejectedSource,
         "Shares of another purchase in the period were sold on or before the day of the loss sale",
         ACTIVE_SOLD_REPLACEMENT_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_TOTAL_ROUNDING_RULE.id, "IRC_1091_WashSales", "form_mechanics",
+        "CentsUntilTheTotal", "PrintedRowsAdded",
+        ACTIVE_TOTAL_ROUNDING_RULE.chosenSource, ACTIVE_TOTAL_ROUNDING_RULE.rejectedSource,
+        "Two or more sales with cents on one page of Form 8949 or one line of Schedule D",
+        ACTIVE_TOTAL_ROUNDING_RULE.reason
       )
     ]
   }
@@ -705,13 +722,19 @@ module IRC_1091_WashSales {
     if |rows| == 0 then 0 else amount(rows[0]) + SumOf(rows[1..], amount)
   }
 
+  // One column of line 2.
+  function Clause_6102_c_Total(rows: seq<RowFacts>, amount: RowFacts -> Cents): Dollars {
+    match ACTIVE_TOTAL_ROUNDING_RULE.chosen
+    case CentsUntilTheTotal => Clause_8949_WholeDollars(SumOf(rows, amount))
+    case PrintedRowsAdded => SumOf(rows, row => Clause_8949_WholeDollars(amount(row)))
+  }
+
   // "The total of the amounts in column (h) of line 2 of all your Forms 8949 should equal the amount you get by
-  // combining columns (d), (e), and (g) on the corresponding line of Schedule D". Each column adds the cents and
-  // rounds once.
+  // combining columns (d), (e), and (g) on the corresponding line of Schedule D".
   function Clause_8949_Line2(rows: seq<RowFacts>): TotalLines {
-    var columnD := Clause_8949_WholeDollars(SumOf(rows, (row: RowFacts) => row.proceeds));
-    var columnE := Clause_8949_WholeDollars(SumOf(rows, (row: RowFacts) => row.basis));
-    var columnG := Clause_8949_WholeDollars(SumOf(rows, (row: RowFacts) => row.adjustment));
+    var columnD := Clause_6102_c_Total(rows, (row: RowFacts) => row.proceeds);
+    var columnE := Clause_6102_c_Total(rows, (row: RowFacts) => row.basis);
+    var columnG := Clause_6102_c_Total(rows, (row: RowFacts) => row.adjustment);
     TotalLines(columnD, columnE, columnG, Clause_8949_h_GainOrLoss(columnD, columnE, columnG))
   }
 
@@ -759,6 +782,7 @@ module IRC_1091_WashSales {
       ClauseCitation("Clause_8949_WholeDollars", [IrsSourceIds.CORPUS_irs_8949_inst_2025__rounding_off_to_whole_dollars__b01]),
       ClauseCitation("Clause_8949_g_IsNotNegative", [IrsSourceIds.CORPUS_irs_8949_inst_2025__part_ii__b38, IrsSourceIds.CORPUS_irs_8949_inst_2025__part_ii__b16, IrsSourceIds.CORPUS_irs_8949_inst_2025__part_ii__b29]),
       ClauseCitation("Clause_8949_h_GainOrLoss", [IrsSourceIds.CORPUS_irs_8949_inst_2025__part_ii__b40, IrsSourceIds.CORPUS_irs_8949_face_2025__face_part_i__b02]),
+      ClauseCitation("Clause_6102_c_Total", [IrsSourceIds.USC_s6102__c, IrsSourceIds.CFR_s301_6102_1__c, IrsSourceIds.CORPUS_irs_8949_face_2025__face_part_i__b02]),
       ClauseCitation("Clause_8949_Line2", [IrsSourceIds.CORPUS_irs_8949_inst_2025__line_2__b01, IrsSourceIds.CORPUS_irs_8949_face_2025__face_part_i__b02])
     ]
   }
@@ -1155,5 +1179,55 @@ module IRC_1091_WashSales {
     {}
     SalesStayWithinTheLoss(how, shares, m, order);
     assert WithinTheLoss(shares, MatchAll(how, shares), i);
+  }
+
+  // ---------------------------------------------------------------------------
+  // The whole loss of a share that is replaced
+  // ---------------------------------------------------------------------------
+
+  // Section 1091(a): "no deduction shall be allowed". None of the loss, or, when no share replaces it, all of it.
+  predicate IsAllOrNothing(shares: seq<Share>, m: Matching, s: int)
+    requires Fits(shares, m) && 0 <= s < |shares| && shares[s].sale.Sold?
+  {
+    m.disallowed[s] == 0 || m.disallowed[s] == Clause_1091_a_LossClaimed(shares, m, s)
+  }
+
+  // A replacement held after the day of the loss sale is sold later, so its basis is complete before its own sale.
+  // With AcquiredIsEnough it can be a share whose sale was figured before: then only a part of that loss is
+  // disallowed (the sweep has the example).
+  lemma WholeLossIsDisallowed(orderKnown: bool, shares: seq<Share>, s: int)
+    requires AreValid(shares) && 0 <= s < |shares| && shares[s].sale.Sold?
+    ensures IsAllOrNothing(shares, MatchAll(Method(HeldAfterThatDay, orderKnown), shares), s)
+  {
+    var order := SalesInOrder(orderKnown, shares, 0);
+    SalesAreInOrder(orderKnown, shares, 0);
+    LaterSalesChangeNoEarlierOne(orderKnown, shares, NothingMatched(shares), order, s);
+  }
+
+  lemma LaterSalesChangeNoEarlierOne(orderKnown: bool, shares: seq<Share>, m: Matching, order: seq<int>, s: int)
+    requires AreValid(shares) && Fits(shares, m) && AreSales(shares, order) && EarliestFirst(shares, order)
+    requires 0 <= s < |shares| && shares[s].sale.Sold? && IsAllOrNothing(shares, m, s)
+    requires s in order ==> m.disallowed[s] == 0 && multiset(order)[s] == 1
+    requires s !in order ==> forall k :: 0 <= k < |order| ==> shares[s].sale.day <= shares[order[k]].sale.day
+    ensures IsAllOrNothing(shares, AfterSales(Method(HeldAfterThatDay, orderKnown), shares, m, order), s)
+    decreases |order|
+  {
+    if |order| > 0 {
+      var how := Method(HeldAfterThatDay, orderKnown);
+      var first := order[0];
+      var next := Clause_1_1091_1_c_d_Match(how, shares, m, first);
+      assert order == [first] + order[1..];
+      assert multiset(order) == multiset{first} + multiset(order[1..]);
+      if first == s {
+        assert s !in multiset(order[1..]);
+        assert s !in order[1..];
+      }
+      forall k | 0 <= k < |order[1..]| && s !in order[1..]
+        ensures shares[s].sale.day <= shares[order[1..][k]].sale.day
+      {
+        assert order[1..][k] == order[k + 1];
+      }
+      LaterSalesChangeNoEarlierOne(orderKnown, shares, next, order[1..], s);
+    }
   }
 }
