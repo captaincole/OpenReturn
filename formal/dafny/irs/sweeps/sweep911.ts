@@ -1732,6 +1732,8 @@ function taxTests(): void {
   // 28% of $248,200 less $4,782, less 26% of $148,200.
   expectAccepted("26 and 28 percent", amt(excess, 148_200, 26_182));
   expectClause("6251 line 7 + 1", amt(excess, 148_200, 26_183), "6251 line 7");
+  const belowZero = amt({ ...excess, qualifiedDividends: -1 }, 130_000, 26_000);
+  expectClause("dividends below 0", belowZero, "6251 line 7 facts");
   /*
    * $30,000 of dividends, $20,000 above the exemption: $10,000 of excess. 26% of $130,000, and 15% of
    * $20,000, less 26% of $130,000.
