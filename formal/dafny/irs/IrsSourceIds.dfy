@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       158 section IDs, 6446 block IDs
+ * Constants:       159 section IDs, 6472 block IDs
  */
 
 module IrsSourceIds {
@@ -43,6 +43,7 @@ module IrsSourceIds {
   const SEC_CFR_s1_199a_3: string := "cfr-26-2025::sec::s1.199a-3"
   const SEC_CFR_s1_199a_4: string := "cfr-26-2025::sec::s1.199a-4"
   const SEC_CFR_s1_199a_7: string := "cfr-26-2025::sec::s1.199a-7"
+  const SEC_CFR_s1_24_1: string := "cfr-26-2025::sec::s1.24-1"
   const SEC_CFR_s1_25a_1: string := "cfr-26-2025::sec::s1.25a-1"
   const SEC_CFR_s1_25a_2: string := "cfr-26-2025::sec::s1.25a-2"
   const SEC_CFR_s1_25a_3: string := "cfr-26-2025::sec::s1.25a-3"
@@ -1588,6 +1589,8 @@ module IrsSourceIds {
   const CFR_s1_199a_7__h_1: string := "cfr-26-2025::sec::s1.199a-7::h-1"
   const CFR_s1_199a_7__h_2: string := "cfr-26-2025::sec::s1.199a-7::h-2"
   const CFR_s1_199a_7__h_3: string := "cfr-26-2025::sec::s1.199a-7::h-3"
+  const CFR_s1_24_1__a: string := "cfr-26-2025::sec::s1.24-1::a"
+  const CFR_s1_24_1__b: string := "cfr-26-2025::sec::s1.24-1::b"
   const CFR_s1_25a_1__a: string := "cfr-26-2025::sec::s1.25a-1::a"
   const CFR_s1_25a_1__b_1: string := "cfr-26-2025::sec::s1.25a-1::b-1"
   const CFR_s1_25a_1__b_2: string := "cfr-26-2025::sec::s1.25a-1::b-2"
@@ -3843,8 +3846,32 @@ module IrsSourceIds {
   const CORPUS_irs_1040_inst_2025__qualified_dividends_and_capital_gain_tax_worksheet_line_16__b02: string := "irs-1040-inst-2025::sec::qualified-dividends-and-capital-gain-tax-worksheet-line-16::b02"
   const CORPUS_irs_1040_inst_2025__rounding_off_to_whole__b01: string := "irs-1040-inst-2025::sec::rounding-off-to-whole::b01"
   const CORPUS_irs_1040s8_face_2025__face_part_i__b01: string := "irs-1040s8-face-2025::sec::face-part-i::b01"
+  const CORPUS_irs_1040s8_face_2025__face_part_i__b02: string := "irs-1040s8-face-2025::sec::face-part-i::b02"
   const CORPUS_irs_1040s8_face_2025__face_part_i__b03: string := "irs-1040s8-face-2025::sec::face-part-i::b03"
+  const CORPUS_irs_1040s8_face_2025__face_part_i__b04: string := "irs-1040s8-face-2025::sec::face-part-i::b04"
+  const CORPUS_irs_1040s8_face_2025__face_part_i__b05: string := "irs-1040s8-face-2025::sec::face-part-i::b05"
+  const CORPUS_irs_1040s8_inst_2025__additional_medicare_tax_and_rrta_tax_worksheet__b01: string := "irs-1040s8-inst-2025::sec::additional-medicare-tax-and-rrta-tax-worksheet::b01"
+  const CORPUS_irs_1040s8_inst_2025__additional_medicare_tax_and_rrta_tax_worksheet__b02: string := "irs-1040s8-inst-2025::sec::additional-medicare-tax-and-rrta-tax-worksheet::b02"
+  const CORPUS_irs_1040s8_inst_2025__additional_medicare_tax_and_rrta_tax_worksheet__b03: string := "irs-1040s8-inst-2025::sec::additional-medicare-tax-and-rrta-tax-worksheet::b03"
+  const CORPUS_irs_1040s8_inst_2025__bona_fide_residents_of_puerto_rico__b01: string := "irs-1040s8-inst-2025::sec::bona-fide-residents-of-puerto-rico::b01"
+  const CORPUS_irs_1040s8_inst_2025__credit_limit_worksheet_b_continued__b01: string := "irs-1040s8-inst-2025::sec::credit-limit-worksheet-b-continued::b01"
+  const CORPUS_irs_1040s8_inst_2025__credit_limit_worksheet_b_continued__b02: string := "irs-1040s8-inst-2025::sec::credit-limit-worksheet-b-continued::b02"
+  const CORPUS_irs_1040s8_inst_2025__credit_limit_worksheet_b_keep_for_your_records__b01: string := "irs-1040s8-inst-2025::sec::credit-limit-worksheet-b-keep-for-your-records::b01"
+  const CORPUS_irs_1040s8_inst_2025__credit_limit_worksheet_b_keep_for_your_records__b02: string := "irs-1040s8-inst-2025::sec::credit-limit-worksheet-b-keep-for-your-records::b02"
+  const CORPUS_irs_1040s8_inst_2025__credit_limit_worksheet_b_keep_for_your_records__b03: string := "irs-1040s8-inst-2025::sec::credit-limit-worksheet-b-keep-for-your-records::b03"
+  const CORPUS_irs_1040s8_inst_2025__credits_for_qualifying_children__b01: string := "irs-1040s8-inst-2025::sec::credits-for-qualifying-children::b01"
+  const CORPUS_irs_1040s8_inst_2025__credits_for_qualifying_children__b02: string := "irs-1040s8-inst-2025::sec::credits-for-qualifying-children::b02"
+  const CORPUS_irs_1040s8_inst_2025__earned_income_worksheet__b01: string := "irs-1040s8-inst-2025::sec::earned-income-worksheet::b01"
+  const CORPUS_irs_1040s8_inst_2025__earned_income_worksheet__b04: string := "irs-1040s8-inst-2025::sec::earned-income-worksheet::b04"
+  const CORPUS_irs_1040s8_inst_2025__improper_claims__b01: string := "irs-1040s8-inst-2025::sec::improper-claims::b01"
   const CORPUS_irs_1040s8_inst_2025__limits_on_the_ctc_and_odc__b01: string := "irs-1040s8-inst-2025::sec::limits-on-the-ctc-and-odc::b01"
+  const CORPUS_irs_1040s8_inst_2025__line_13__b01: string := "irs-1040s8-inst-2025::sec::line-13::b01"
+  const CORPUS_irs_1040s8_inst_2025__line_21__b02: string := "irs-1040s8-inst-2025::sec::line-21::b02"
+  const CORPUS_irs_1040s8_inst_2025__line_21__b03: string := "irs-1040s8-inst-2025::sec::line-21::b03"
+  const CORPUS_irs_1040s8_inst_2025__part_ii_a_additional_child_tax_credit__b01: string := "irs-1040s8-inst-2025::sec::part-ii-a-additional-child-tax-credit::b01"
+  const CORPUS_irs_1040s8_inst_2025__taxpayer_identification_number__b01: string := "irs-1040s8-inst-2025::sec::taxpayer-identification-number::b01"
+  const CORPUS_irs_1040s8_inst_2025__taxpayer_identification_number__b02: string := "irs-1040s8-inst-2025::sec::taxpayer-identification-number::b02"
+  const CORPUS_irs_1040s8_inst_2025__tin_required_by_due_date_of_your_return_to__b01: string := "irs-1040s8-inst-2025::sec::tin-required-by-due-date-of-your-return-to::b01"
   const CORPUS_irs_1040s8_inst_2025__what_s_new__b02: string := "irs-1040s8-inst-2025::sec::what-s-new::b02"
   const CORPUS_irs_1040sd_inst_2025__schedule_d_tax_worksheet__b01: string := "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b01"
   const CORPUS_irs_1040sd_inst_2025__schedule_d_tax_worksheet__b02: string := "irs-1040sd-inst-2025::sec::schedule-d-tax-worksheet::b02"

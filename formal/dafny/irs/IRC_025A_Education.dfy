@@ -114,6 +114,16 @@ module IRC_025A_Education {
     reason := "Subsection (d)(2) adds back any amount excluded from gross income under section 911. The foreign housing deduction is not such an amount: section 911(c)(4)(A) makes it a deduction in computing adjusted gross income. Worksheets 2-1 and 3-1 of Pub. 970 add it back (Form 2555 line 50). The regulation, 26 CFR 1.25A-1(c)(2), and the instructions for line 3 speak of excluded income only, as the statute does. The contrary view: CCA 201313023 says that the tax forms treat the deduction and the exclusion the same, as the statute intends, but it speaks of the tax rates of section 911(f), not of section 25A. Open for a tax professional."
   )
 
+  datatype AddedBack = AmountExcluded | AmountExcludedLessDeniedDeductions
+  const ACTIVE_ADD_BACK_RULE: RuleChoice<AddedBack> := RuleChoice(
+    id := "25A-D2-DENIED-DEDUCTIONS",
+    chosen := AmountExcluded,
+    rejected := AmountExcludedLessDeniedDeductions,
+    chosenSource := IrsSourceIds.USC_s25a__d,
+    rejectedSource := IrsSourceIds.CORPUS_irs_pub_970_2025__magi_for_the_american__b01,
+    reason := "Subsection (d)(2) adds back any amount excluded from gross income under section 911, 931 or 933, and 26 CFR 1.25A-1(c)(2) has the same words. Worksheets 2-1 and 3-1 of Pub. 970 add Form 2555 line 45, which is less by the deductions that section 911(d)(6) denies. 24-B1-DENIED-DEDUCTIONS is the same question on the same words, and its entry has the full discussion. Open for a tax professional."
+  )
+
   datatype ConvictionYear = YearOfTheCredit | YearThePeriodEnds
   const ACTIVE_CONVICTION_RULE: RuleChoice<ConvictionYear> := RuleChoice(
     id := "25A-B2D-CONVICTION-YEAR",
@@ -199,6 +209,8 @@ module IRC_025A_Education {
         "Income inside the phase-out range, with a ratio of more places than the filer used"),
       RecordOf(ACTIVE_MAGI_RULE, "partial_conflict", "ExcludedIncomeOnly", "HousingDeductionToo",
         "A filer with a foreign housing deduction and income near the phase-out"),
+      RecordOf(ACTIVE_ADD_BACK_RULE, "partial_conflict", "AmountExcluded", "AmountExcludedLessDeniedDeductions",
+        "Excluded income with deductions that belong to it, and income near the phase-out"),
       RecordOf(ACTIVE_CONVICTION_RULE, "partial_conflict", "YearOfTheCredit", "YearThePeriodEnds",
         "A period paid for in 2025 that ends in 2026, and a conviction in 2026"),
       RecordOf(ACTIVE_FEE_RULE, "partial_conflict", "CountWhenRequired", "NeverCount",
@@ -277,10 +289,12 @@ module IRC_025A_Education {
     parentAlive: bool,                    // at the end of the year
     residentOfPossession: bool,           // a bona fide resident
     agi: Dollars,                         // Form 1040 line 11b (section 62); no module checks this line
-    excludedForeignIncome: Dollars,       // section 911 (IRC_911_ForeignEarnedIncome)
+    // The amounts excluded, before the deductions that belong to them.
+    excludedForeignIncome: Dollars,       // section 911, Form 2555 line 43 (IRC_911_ForeignEarnedIncome)
     foreignHousingDeduction: Dollars,     // section 911(c)(4) (IRC_911_ForeignEarnedIncome)
-    excludedSamoaIncome: Dollars,         // section 931, Form 4563; no module computes it
+    excludedSamoaIncome: Dollars,         // section 931, as the filer states it
     excludedPuertoRicoIncome: Dollars,    // section 933, as the filer states it
+    deductionsDenied: Dollars,            // sections 911(d)(6), 931(b)(1) and 933(1)
     // Form 1040 line 18. IRC_001j, IRC_001h and IRC_055 check the tax on income and the minimum tax. No
     // module checks the rest of it: a recaptured education credit and other taxes on line 16, and
     // Schedule 2 line 1z.
@@ -327,7 +341,7 @@ module IRC_025A_Education {
   predicate ValidFacts(f: Facts) {
     && |f.filerNumbers| == (if f.filingStatus == MFJ then 1 + 1 else 1)
     && f.excludedForeignIncome >= 0 && f.foreignHousingDeduction >= 0
-    && f.excludedSamoaIncome >= 0 && f.excludedPuertoRicoIncome >= 0
+    && f.excludedSamoaIncome >= 0 && f.excludedPuertoRicoIncome >= 0 && f.deductionsDenied >= 0
     && f.taxBeforeCredits >= 0 && f.creditsTakenFirst >= 0
     && forall i :: 0 <= i < |f.students| ==>
         && |f.students[i].institutions| > 0
@@ -591,7 +605,11 @@ module IRC_025A_Education {
 
   // § 25A(d)(2). Lines 3 and 14.
   function Clause_25A_d_2_ModifiedAgi(f: Facts): Dollars {
-    f.agi + f.excludedForeignIncome + f.excludedSamoaIncome + f.excludedPuertoRicoIncome + Clause_25A_d_2_HousingDeduction(f)
+    f.agi + f.excludedForeignIncome + f.excludedSamoaIncome + f.excludedPuertoRicoIncome
+    - (match ACTIVE_ADD_BACK_RULE.chosen
+       case AmountExcluded => 0
+       case AmountExcludedLessDeniedDeductions => f.deductionsDenied)
+    + Clause_25A_d_2_HousingDeduction(f)
   }
 
   function Clause_25A_d_2_HousingDeduction(f: Facts): Dollars {
