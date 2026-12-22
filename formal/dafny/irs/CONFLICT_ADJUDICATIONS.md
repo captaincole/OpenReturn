@@ -523,7 +523,7 @@ These are in the standard order. No published source was found for the form's si
 
 ## Sections 83, 421 to 424 and 56(b)(3): shares received for work
 
-One choice departs from the statute's words, and a regulation decides it. One is an open question. Three follow the standard order.
+One choice departs from the statute's words, and a regulation decides it. Two are open questions. The others follow the standard order.
 
 ### `422C2-SELLING-COSTS`: the commission on an early sale
 
@@ -540,7 +540,6 @@ One choice departs from the statute's words, and a regulation decides it. One is
 - **Pub. 525,** "Holding period requirement not satisfied": "the amount by which the stock's FMV when you exercised the option exceeded the option price".
 - **Choice: the regulation** (standard order). [T.D. 9144](https://www.irs.gov/irb/2004-36_IRB/ar10.html), under the heading on disqualifying dispositions, keeps the rule against comments that asked for the value at exercise. It also says that an election under § 83(b) works for the minimum tax only. [KPMG, "Incentive Stock Options", May 2, 2016](https://assets.kpmg.com/content/dam/kpmg/pdf/2016/05/tnf-wnit-iso-may-2-2016.pdf), page 4, reads both the same way.
 - **Dollars:** the example has wages of $125. The publication's words give $100.
-- **Not settled by a text:** shares that vest late and are then held past both holding periods. The module starts the long-term period at the exercise, as Pub. 525 says for every option. [Morrison & Foerster, January 16, 2026](https://www.mofo.com/resources/insights/260116-early-exercise-of-isos-why-it-doesn-t-work) advises its clients to start it when the shares vest.
 
 ### `422C2-LOSS-NOT-RECOGNIZED`: a wash sale, or a sale to a related person
 
@@ -553,7 +552,23 @@ One choice departs from the statute's words, and a regulation decides it. One is
 - **Statute,** [§ 56(b)(3)](https://www.law.cornell.edu/uscode/text/26/56): § 422(c)(2) applies when "the disposition and the inclusion for purposes of this part are within the same taxable year".
 - **Form 6251 instructions, line 2i:** no adjustment when "you disposed of that stock in the same year" as the exercise.
 - **Choice: the statute.** The two differ only for shares that vest in a later year than the exercise.
+- **Senate report:** [S. Rep. 100-445](https://www.finance.senate.gov/imo/media/doc/srpt100-445.pdf), pages 114 and 115 of the PDF, on the bill that became § 56(b)(3): "if a taxpayer acquires stock pursuant to the exercise of an incentive stock option and disposes of the stock in the same taxable year, the tax treatment under the regular tax and the minimum tax will be the same". The instructions use the same case. The report does not say what happens when the shares vest in a later year. It says only that for shares under a lapse restriction the amounts are included "in accordance with the rules of section 83".
 - **Dollars:** exercise in 2024 for $10,000, vested in 2025 at $50,000, sold early in 2025 for $30,000. The statute: wages of $20,000 for both taxes and no adjustment. The instructions: $40,000 on line 2i, and a capital loss of $20,000 for the minimum tax of which $3,000 counts.
+
+### `56B3-FORFEITED-IN-YEAR`: unvested shares bought back in the year of the exercise
+
+- **The case:** an early exercise with the election for the minimum tax. The corporation takes the shares back at cost in the same year.
+- **Limit applies:** § 56(b)(3) uses § 422(c)(2) when the disposition and the inclusion are in one year. § 422(c)(2) is for "a sale or exchange with respect to which a loss (if sustained) would be recognized". [26 CFR § 1.83-2(a)](https://www.law.cornell.edu/cfr/text/26/1.83-2): the forfeiture "shall be treated as a sale or exchange upon which there is realized a loss".
+- **Against it:** § 83(b)(1): "no deduction shall be allowed in respect of such forfeiture". A limit on the income is not a deduction, so the module does not read it as a bar. When the shares are taken back in a later year there is no limit, and the income of the election stays.
+- **Dollars:** $10,000 paid, worth $25,000, bought back for $10,000. Income for the minimum tax $0; under the other reading $15,000.
+
+### `422-LATE-VESTING-TERM` (OPEN): when the holding period starts
+
+The question is for a tax professional. Option shares vest after the exercise and are kept past both holding periods.
+
+- **From the exercise** (the module's choice): § 83(f) starts the period at the vesting only for property to which § 83(a) applies, and § 83(e)(1) takes a transaction under § 421 out of § 83. [Pub. 525](https://www.irs.gov/publications/p525), "Holding period requirement": "Your holding period for the property you acquire when you exercise an option begins on the day after you exercise the option."
+- **From the vesting:** [Morrison & Foerster, January 16, 2026](https://www.mofo.com/resources/insights/260116-early-exercise-of-isos-why-it-doesn-t-work): "we generally advise clients that the capital gains period for ISO shares acquired upon early exercise would not begin until the applicable vesting date". [T.D. 9144](https://www.irs.gov/irb/2004-36_IRB/ar10.html) says so for an early sale only.
+- **Dollars:** exercise in 2023, vested in April 2025, sold in August 2025 with a gain of $100,000. The gain is long-term, or short-term under the other reading.
 
 ### `56B3-HOLDING-PERIOD-MET` (OPEN)
 

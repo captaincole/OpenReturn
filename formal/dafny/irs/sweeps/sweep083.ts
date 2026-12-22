@@ -4,13 +4,17 @@
  *
  *   npx tsx formal/dafny/irs/sweeps/sweep083.ts
  *
- * What is checked against the engine:
- *   - Form 6251 line 2i, on each scenario that files Form 6251 or has an incentive option exercise.
+ * What tests the engine:
+ *   - Form 6251 line 2i, on each scenario that lists Form 6251 or has an incentive option exercise.
+ *     The engine reads line 2i from the option facts only (isoSpread.ts), so a scenario with neither
+ *     is not run. The run prints how many.
  *   - The same line on made cases: the facts of one scenario with another Form 3921 or other answers.
- *   - Form 8949 rows and Schedule 1 line 8k on made cases with a sale. The engine takes the wages and
- *     the column (g) correction as stated, so these show that it prints them in the right place and
- *     adds the row, with the right Part. They do not show that it figures the wages: it does not.
- *   - Form 6251 line 2k on one made case. The engine prints the stated amount.
+ *
+ * What tests the module, and not the engine:
+ *   - The published examples (`EXAMPLES`, `MINIMUM_TAX`).
+ *   - The sales on Form 8949. There the wages and the column (g) correction are typed in from the
+ *     example's own answer. The engine only adds the row and puts it in the right Part. It figures
+ *     neither the wages nor the basis.
  *
  * Where each `Facts` field comes from:
  *   - Scenario facts: grantDate (Form 3921 box 1), transferDate (box 2), amountPaid (box 3 times box 5,
@@ -19,20 +23,22 @@
  *   - No field comes from an engine line.
  *   - Constants, because no scenario fact states them. A Form 3921 is for "an incentive stock option
  *     described in section 422(b)", so the terms of the option are met and the job had not ended. The
- *     value at grant is the option price, the most that § 422(b)(4) lets it be. No other option first
- *     became exercisable in the same year. No election, no deferral, no dividends.
+ *     value at grant is the option price, the most that § 422(b)(4) lets it be. The form does not say
+ *     when the shares became exercisable: the sweep puts at most $100,000 in each year from the grant
+ *     to the exercise, and fails when they do not fit. No election, no deferral, no dividends, paid in
+ *     money.
  *   - A spread that is only stated, with no Form 3921, becomes a lot with a price of 0. That check
  *     shows only that the engine prints the stated amount.
  *
- * Nothing checks these:
+ * Nothing checks these (the run prints them):
  *   - The part of Form W-2 box 1 that comes from shares. The wages are one number.
- *   - The $46 of stock option income that scenario tcb-ca-007 states for Schedule 1 line 8k, and the
- *     amount that scenario ulin states for Form 6251 line 2k. No fact says which shares they are from.
- *   - The rules that no engine line shows. They run on published examples only (`EXAMPLES`), and the
- *     run prints for each rule how many scenarios, made cases and examples reach it.
+ *   - Schedule 1 line 8k of scenario tcb-ca-007, and Form 6251 line 2k of scenario ulin.
  *
- * Known differences and gaps of the engine are listed in KNOWN_DIFFERENCES and printed on each run. An
- * amount that changes, or a difference that goes away, fails.
+ * Differences are of two kinds, both printed on each run with their amounts (`KNOWN_DIFFERENCES`):
+ *   - "engine": the engine reports a gap, or never asks for an amount that its own line needs.
+ *   - "intake": the engine is right for the facts it takes, and nobody asks the question that would
+ *     show that the facts are wrong.
+ * An amount that changes, or a difference that goes away, fails.
  */
 
 import { readFileSync } from "node:fs";
@@ -67,6 +73,7 @@ const TAX_YEAR = 2025;
 const LINE_2I = "form-6251.0.line.2i_incentive_stock_options";
 const LINE_2K = "form-6251.0.line.2k_disposition_of_property";
 const LINE_8K = "schedule-1.0.line.8k";
+const AMT_LINE = "form-6251.0.line.11_amt";
 
 /* === The compiled module === */
 
@@ -83,24 +90,34 @@ const checks = shares.__default;
 
 const big = (value: number): unknown => new dafny.BigNumber(Math.trunc(value));
 const cents = (dollars: number): unknown => big(Math.round(dollars * 100));
+const seq = (items: unknown[]): unknown => dafny._dafny.Seq.of(...items);
 
 /* === Facts of a lot, in dollars and plain dates === */
 
 /* "2025-06-12" */
 type Date8 = string;
 
+/* The shares that first became exercisable in one year, at their value at grant. */
+interface YearStep {
+  year: number;
+  value: number;
+  earlier?: number;
+  boughtBefore?: number;
+}
+
 interface OptionTerms {
   planApproved?: boolean;
   planDate?: Date8;
   expires?: Date8;
   optionPrice?: number;
-  valueAtGrant: number;
+  /* Exercisable at once: one step, in the year of the grant. */
+  valueAtGrant?: number;
+  /* Or the steps, one for each year in which shares first became exercisable. */
+  steps?: YearStep[];
   valuedInGoodFaith?: boolean;
   movesOnlyAtDeath?: boolean;
   ownsOverTenPercent?: boolean;
   termsSayNotIncentive?: boolean;
-  earlierGrantsInYear?: number;
-  boughtBeforeInYear?: number;
 }
 
 type Award =
@@ -127,6 +144,8 @@ interface Lot {
   transferred: Date8;
   paid: number;
   value: number;
+  /* Left out: paid in money. */
+  oldShares?: { basis: number; heldFrom: Date8 };
   /* Left out: vested at the transfer. */
   vests?: { on: Date8; value: number } | "not yet";
   electedAfterDays?: number;
@@ -144,7 +163,16 @@ function day(text: Date8): unknown {
   return shares.Day.create_Day(big(year), big(month), big(date));
 }
 
-function awardOf(award: Award): unknown {
+const stepsOf = ({ steps, valueAtGrant = 0 }: OptionTerms, granted: Date8): YearStep[] =>
+  steps ?? [{ year: Number(granted.slice(0, 4)), value: valueAtGrant }];
+
+const valueOfSteps = (steps: YearStep[]): number =>
+  steps.reduce((total, { value }) => total + value, 0);
+
+const stepOf = ({ year, value, earlier = 0, boughtBefore = 0 }: YearStep): unknown =>
+  shares.YearStep.create_YearStep(big(year), cents(value), cents(earlier), cents(boughtBefore));
+
+function awardOf(award: Award, granted: Date8): unknown {
   if (award.kind === "stock") return shares.Award.create_RestrictedStock();
   if (award.kind === "unit") return shares.Award.create_RestrictedStockUnit();
   if (award.kind === "nonstatutory") return shares.Award.create_NonstatutoryOption();
@@ -153,19 +181,18 @@ function awardOf(award: Award): unknown {
       cents(award.valueAtGrant),
       cents(award.priceAtGrant),
     );
+  const steps = stepsOf(award, granted);
   return shares.Award.create_IncentiveStockOption(
     shares.OptionTerms.create_OptionTerms(
       award.planApproved ?? true,
       day(award.planDate ?? "2015-01-02"),
       day(award.expires ?? "2025-12-31"),
-      cents(award.optionPrice ?? award.valueAtGrant),
-      cents(award.valueAtGrant),
+      cents(award.optionPrice ?? valueOfSteps(steps)),
       award.valuedInGoodFaith ?? false,
       award.movesOnlyAtDeath ?? true,
       award.ownsOverTenPercent ?? false,
       award.termsSayNotIncentive ?? false,
-      cents(award.earlierGrantsInYear ?? 0),
-      cents(award.boughtBeforeInYear ?? 0),
+      seq(steps.map(stepOf)),
     ),
   );
 }
@@ -200,10 +227,13 @@ function jobOf(left: Lot["left"]): unknown {
 
 function factsOf(lot: Lot): unknown {
   return shares.Facts.create_Facts(
-    awardOf(lot.award),
+    awardOf(lot.award, lot.granted),
     day(lot.granted),
     day(lot.transferred),
     cents(lot.paid),
+    lot.oldShares === undefined
+      ? shares.Payment.create_Money()
+      : shares.Payment.create_OldShares(cents(lot.oldShares.basis), day(lot.oldShares.heldFrom)),
     cents(lot.value),
     vestingOf(lot.vests),
     electionOf(lot.electedAfterDays),
@@ -263,7 +293,6 @@ function validFacts(name: string, lot: Lot): unknown {
   return facts;
 }
 
-const seq = (items: unknown[]): unknown => dafny._dafny.Seq.of(...items);
 const lotsOf = (name: string, lots: Lot[]): unknown =>
   seq(lots.map((lot) => validFacts(name, lot)));
 
@@ -300,6 +329,11 @@ const checkLine2k = (
 const RULES: ReadonlyArray<[rule: string, reached: (lot: Lot) => boolean]> = [
   ["incentive option", ({ award }) => award.kind === "incentive"],
   ["§ 422(d): over $100,000", (lot) => partsOf(lot) > 1 || isWhollyOver(lot)],
+  [
+    "§ 422(d): exercisable over several years",
+    ({ award }) => award.kind === "incentive" && (award.steps?.length ?? 0) > 1,
+  ],
+  ["26 CFR 1.422-5: paid for with old shares", ({ oldShares }) => oldShares !== undefined],
   ["§ 422(b): another term not met", (lot) => failsTerms(lot)],
   ["§ 422(a)(2), § 423(a)(2): the job had ended", ({ left }) => left !== undefined],
   ["not vested at the transfer", ({ vests }) => vests !== undefined],
@@ -323,9 +357,11 @@ const RULES: ReadonlyArray<[rule: string, reached: (lot: Lot) => boolean]> = [
 const partsOf = (lot: Lot): number =>
   checks.Clause__422__d__1__Parts(validFacts("rules", lot)).length;
 
-function isWhollyOver({ award }: Lot): boolean {
+function isWhollyOver({ award, granted }: Lot): boolean {
   if (award.kind !== "incentive") return false;
-  return (award.earlierGrantsInYear ?? 0) + (award.boughtBeforeInYear ?? 0) >= 100_000;
+  return stepsOf(award, granted).every(
+    ({ earlier = 0, boughtBefore = 0 }) => earlier + boughtBefore >= 100_000,
+  );
 }
 
 function failsTerms(lot: Lot): boolean {
@@ -363,7 +399,7 @@ function countRules(lots: Lot[], source: Source): void {
 
 const tracker = new SweepTracker();
 const leftOut: string[] = [];
-const counts = { scenarios: 0, noForm: 0, fromForms: 0, stated: 0, noExercise: 0 };
+const counts = { scenarios: 0, notRun: 0, fromForms: 0, stated: 0, noExercise: 0 };
 const passing = new Map<string, { lots: Lot[]; line2i: number }>();
 
 const factValue = (scenario: Scenario, key: string): unknown =>
@@ -429,6 +465,18 @@ function vestingFrom(terms: ExerciseTerms | undefined, { box5 }: Form3921): Lot[
   return { on: "2025-12-31", value: (terms.fmvPerShareWhenVested ?? 0) * box5 };
 }
 
+/* At most $100,000 in each year from the grant to the exercise, as the form implies. */
+function stepsWithinLimit(value: number, from: Date8, to: Date8): YearStep[] {
+  const first = Number(from.slice(0, 4));
+  const years = Math.ceil(value / 100_000);
+  if (first + years - 1 > Number(to.slice(0, 4)))
+    throw new Error("Form 3921: more than $100,000 a year since the grant");
+  return Array.from({ length: years }, (_unused, index) => ({
+    year: first + index,
+    value: Math.min(100_000, value - 100_000 * index),
+  }));
+}
+
 function lotOfForm(form: Form3921, terms: ExerciseTerms | undefined): Lot {
   const price = form.box3 * form.box5;
   const granted = isoDate(form.box1);
@@ -438,7 +486,7 @@ function lotOfForm(form: Form3921, terms: ExerciseTerms | undefined): Lot {
       planDate: granted,
       expires: tenYearsLater(granted),
       optionPrice: price,
-      valueAtGrant: price,
+      steps: stepsWithinLimit(price, granted, isoDate(form.box2)),
     },
     granted,
     transferred: isoDate(form.box2),
@@ -480,6 +528,7 @@ function lotsIn(scenario: Scenario): LotsFound {
 /* === Known differences between the engine and the law === */
 
 interface KnownDifference {
+  kind: "engine" | "intake";
   why: string;
   clause: string;
   law: number;
@@ -487,39 +536,86 @@ interface KnownDifference {
 }
 
 const KNOWN_DIFFERENCES: Record<string, KnownDifference> = {
+  "case sold in the year of exercise": {
+    kind: "engine",
+    why: "§ 56(b)(3): all shares were sold early in the year of the exercise, so both taxes have the same wages and line 2i is 0. The engine reports a gap (ISO_SOLD_IN_YEAR_UNSUPPORTED; 6251/QUESTIONS.md, Should we do this now, item 5)",
+    clause: "6251 line 2i",
+    law: 0,
+    engine: "gap",
+  },
+  "case shares of an earlier year sold": {
+    kind: "engine",
+    why: "The example of the line 2k instructions: shares from a 2024 exercise are sold in 2025. The basis for the minimum tax is higher, and line 2k is negative. The engine never asks for it: the line is blank, and no missing input names it",
+    clause: "6251 line 2k",
+    law: -118_000,
+    engine: 0,
+  },
   "case over the limit, one form for all shares": {
-    why: "§ 422(d): $250,000 of value at grant first exercisable in one year. $120,000 of the $300,000 spread is on line 2i, and $180,000 is wages. The engine takes the boxes of the form as they are and asks nothing about the limit (isoSpread.ts). A form for the incentive part only gives the right line (the case before this one)",
+    kind: "intake",
+    why: "§ 422(d): $250,000 of value at grant, all exercisable in the first year. $120,000 of the $300,000 spread is on line 2i, and $180,000 is wages. Form 3921 is only for the incentive part, and with such a form the engine is right (the case before this one). Nobody asks when the shares became exercisable",
     clause: "6251 line 2i",
     law: 120_000,
     engine: 300_000,
   },
   "case job ended six months before": {
-    why: "§ 422(a)(2): the option was exercised more than 3 months after the job ended, so the $90,000 is wages of 2025 for both taxes. The engine does not ask when the job ended",
+    kind: "intake",
+    why: "§ 422(a)(2): the option was exercised more than 3 months after the job ended, so the $90,000 is wages of 2025 for both taxes. The engine takes the form as an exercise under § 421. Nobody asks when the job ended",
     clause: "6251 line 2i",
     law: 0,
     engine: 90_000,
   },
-  "case sold in the year of exercise": {
-    why: "§ 56(b)(3): both taxes have the same wages, so line 2i is 0. The engine reports a gap (ISO_SOLD_IN_YEAR_UNSUPPORTED; 6251/QUESTIONS.md, Should we do this now, item 5)",
-    clause: "6251 line 2i",
-    law: 0,
-    engine: "gap",
+  "case unit wages taxed twice": {
+    kind: "intake",
+    why: "Shares from a unit, worth $20,000 when delivered, are in Form W-2 box 1 and are sold for $21,000. Form 1099-B prints a basis of $0. The right basis is $20,000. The engine takes the printed basis, and nobody asks about it",
+    clause: "8949 gain",
+    law: 1_000,
+    engine: 21_000,
+  },
+  "case option wages taxed twice": {
+    kind: "intake",
+    why: "Pub. 525, Example 8: $200 of wages are in Form W-2. Form 1099-B prints only the price paid, $1,000, as basis",
+    clause: "8949 gain",
+    law: 300,
+    engine: 500,
+  },
+  "case purchase plan wages taxed twice": {
+    kind: "intake",
+    why: "Pub. 525, Example 10: $200 of wages are in Form W-2. Form 1099-B prints only the price paid, $2,000, as basis",
+    clause: "8949 gain",
+    law: 800,
+    engine: 1_000,
   },
 };
 const met = new Set<string>();
 
+const UNCHECKED: string[] = [];
+
+/* Amounts that a scenario states, with no fact on the shares they come from. */
+function listUnchecked(scenario: Scenario): void {
+  const stated: Array<[key: string, where: string]> = [
+    [OTHER_INCOME_KEYS.stockOptions, "Schedule 1 line 8k"],
+    [AMT_ADJUSTMENT_KEYS.dispositionOfProperty, "Form 6251 line 2k"],
+  ];
+  for (const [key, where] of stated) {
+    const amount = factValue(scenario, key);
+    if (typeof amount === "number") UNCHECKED.push(`${scenario.name}, ${where}: ${amount}, stated`);
+  }
+}
+
 function settleKnown(name: string, known: KnownDifference, found: Violation[], gap?: string): void {
   met.add(name);
   const shown = known.engine === "gap" ? `a gap ("${gap?.slice(0, 90)}...")` : known.engine;
-  console.log(`KNOWN DIFFERENCE ${name}: law ${known.law}, engine ${shown}. ${known.why}.`);
-  const [first] = found;
+  const kind = known.kind === "engine" ? "KNOWN DIFFERENCE" : "INTAKE GAP";
+  console.log(`${kind} ${name}: ${known.clause}: law ${known.law}, engine ${shown}. ${known.why}.`);
+  const differs = found.find(({ clause }) => clause === known.clause);
   const same =
     known.engine === "gap"
       ? gap !== undefined && found.length === 0
-      : found.length === 1 &&
-        first.clause === known.clause &&
-        first.law === known.law &&
-        first.found === known.engine;
+      : differs !== undefined &&
+        differs.law === known.law &&
+        differs.found === known.engine &&
+        /* A wrong basis and the gain it makes are one difference. */
+        found.every(({ clause }) => clause === known.clause || clause === "8949 basis");
   if (!same) tracker.recordFail(`${name}: the known difference changed: ${textOf(found) || gap}`);
 }
 
@@ -544,15 +640,18 @@ const line2iOf = (result: Evaluated): number => line(result, LINE_2I) ?? 0;
 
 async function sweepScenario(scenario: Scenario): Promise<void> {
   const found = lotsIn(scenario);
+  const listed = scenario.forms.some(({ formId }) => formId === "form-6251");
+  if (found.from === "nothing" && !listed) {
+    counts.notRun += 1;
+    return;
+  }
   const result = await evaluate(scenario);
   if (found.from === "unanswered") {
     leftOut.push(`${scenario.name}: ${found.reason}`);
     return;
   }
   if (!files(result, "form-6251")) {
-    counts.noForm += 1;
-    if (found.lots.length > 0)
-      tracker.recordFail(`${scenario.name}: an option exercise, and no Form 6251`);
+    tracker.recordFail(`${scenario.name}: no Form 6251`);
     return;
   }
   const gap = engineGap(result, LINE_2I);
@@ -919,6 +1018,65 @@ const PUBLISHED: Example[] = [
   },
 ];
 
+/* 26 CFR 1.422-5(e): 100 shares bought with 40 old ones, and 75 of them sold. */
+const SWAP: Lot = {
+  award: { kind: "incentive", valueAtGrant: 600 },
+  granted: "2024-06-01",
+  transferred: "2025-06-01",
+  paid: 0,
+  value: 1_500,
+};
+const SWAPPED: Lot = {
+  ...{ ...SWAP, award: { kind: "incentive", valueAtGrant: 150 }, paid: 375, value: 375 },
+  oldShares: { basis: 75, heldFrom: "2022-06-01" },
+};
+const MORE_PUBLISHED: Example[] = [
+  {
+    name: "26 CFR 1.422-5(e) Example 2, 60 shares with nothing paid",
+    lot: { ...SWAP, gone: soldOn("2025-09-01", 1_800) },
+    parts: [{ wages: 1_500, sale: { basis: 1_500, gain: 300, longTerm: false } }],
+  },
+  {
+    name: "26 CFR 1.422-5(e) Example 2, 15 shares for old shares",
+    lot: { ...SWAPPED, gone: soldOn("2025-09-01", 450) },
+    parts: [{ wages: 0, sale: { basis: 75, gain: 375, longTerm: true } }],
+  },
+  {
+    name: "26 CFR 1.422-5(e) Example 3",
+    lot: { ...SWAP, gone: { kind: "given", on: "2025-09-01", value: 1_800, received: 0 } },
+    parts: [{ wages: 1_500 }],
+  },
+  {
+    name: "26 CFR 1.422-5(e) Example 4",
+    lot: { ...SWAP, award: { kind: "nonstatutory" }, value: 750 },
+    parts: [{ wages: 750 }],
+  },
+  {
+    name: "26 CFR 1.422-5(e) Example 5",
+    lot: {
+      ...{ ...SWAP, award: { kind: "nonstatutory" }, paid: 200, value: 900, vests: "not yet" },
+      gone: soldOn("2025-06-01", 1_000),
+    },
+    parts: [{ wages: 800, sale: { basis: 1_000, gain: 0, longTerm: false } }],
+  },
+  {
+    name: "26 CFR 1.424-1(c)(4) Example 2",
+    lot: {
+      ...{ ...REG, award: { kind: "incentive", valueAtGrant: 10_000 }, paid: 10_000 },
+      ...{ value: 12_000, granted: "2023-06-01", gone: soldOn("2025-08-02", 13_000) },
+    },
+    parts: [{ sale: { basis: 10_000, gain: 3_000, longTerm: true } }],
+  },
+  {
+    name: "26 CFR 1.424-1(c)(4) Example 9",
+    lot: {
+      ...{ ...REG, award: { kind: "incentive", valueAtGrant: 5 }, paid: 5, value: 10 },
+      gone: soldOn("2025-01-01", 25),
+    },
+    parts: [{ wages: 5, sale: { basis: 10, gain: 15, longTerm: false } }],
+  },
+];
+
 /* The sales of Pub. 525, which also run through the engine. */
 const PUBLISHED_SALES: Example[] = [
   {
@@ -994,7 +1152,46 @@ const UNPUBLISHED_SALES: Example[] = [
 ];
 
 const JOB = { ...LATE_EXERCISE.award } as Award;
+const FOUR_YEARS: Lot = {
+  award: {
+    kind: "incentive",
+    planDate: "2021-01-04",
+    expires: "2031-03-01",
+    steps: [2022, 2023, 2024, 2025].map((year) => ({ year, value: 90_000 })),
+  },
+  granted: "2021-03-01",
+  transferred: EXERCISE,
+  paid: 360_000,
+  value: 720_000,
+};
+/* The same exercise with $30,000 a year of options granted before it. */
+const FOUR_YEARS_WITH_EARLIER = withEarlierValue(FOUR_YEARS, 30_000);
+
+function withEarlierValue(lot: Lot, earlier: number): Lot {
+  if (lot.award.kind !== "incentive") return lot;
+  const steps = stepsOf(lot.award, lot.granted).map((step) => ({ ...step, earlier }));
+  return { ...lot, award: { ...lot.award, steps } };
+}
+
 const UNPUBLISHED: Example[] = [
+  {
+    name: "§ 422(d): $90,000 a year for four years, all exercised in 2025",
+    lot: FOUR_YEARS,
+    parts: [{}],
+  },
+  {
+    name: "§ 422(d): the same with $30,000 a year granted before it: $20,000 a year is over",
+    lot: FOUR_YEARS_WITH_EARLIER,
+    parts: [{}, { wages: 80_000 }],
+  },
+  {
+    name: "422-LATE-VESTING-TERM: held long enough, sold 4 months after the vesting",
+    lot: {
+      ...{ ...VESTED_LATER, granted: "2022-01-03", transferred: "2023-02-01" },
+      gone: soldOn("2025-08-01", 110_000),
+    },
+    parts: [{ sale: { basis: 10_000, gain: 100_000, longTerm: true } }],
+  },
   {
     name: "§ 422(d): $250,000 at grant, a spread of $300,000",
     lot: OVER_THE_LIMIT,
@@ -1224,7 +1421,13 @@ const UNPUBLISHED: Example[] = [
   },
 ];
 
-const EXAMPLES = [...PUBLISHED, ...PUBLISHED_SALES, ...UNPUBLISHED_SALES, ...UNPUBLISHED];
+const EXAMPLES = [
+  ...PUBLISHED,
+  ...MORE_PUBLISHED,
+  ...PUBLISHED_SALES,
+  ...UNPUBLISHED_SALES,
+  ...UNPUBLISHED,
+];
 
 /* 26 CFR 1.422-4(d): value of the option, of the earlier options in the year, and within the limit. */
 const YEAR_LIMIT_EXAMPLES: ReadonlyArray<
@@ -1264,6 +1467,17 @@ const LINE_2K_LOTS: Lot[] = [
 const HELD_LONG: Lot = {
   ...{ ...VESTED_LATER, granted: "2022-01-03", transferred: "2023-02-01" },
   gone: soldOn("2025-06-01", 30_000),
+};
+
+const BOUGHT_BACK: Lot = {
+  award: { kind: "incentive", valueAtGrant: 10_000 },
+  granted: "2025-01-02",
+  transferred: "2025-02-03",
+  paid: 10_000,
+  value: 25_000,
+  vests: "not yet",
+  amtElectedAfterDays: 10,
+  gone: { kind: "forfeited", on: "2025-10-01", received: 10_000 },
 };
 
 const MINIMUM_TAX: MinimumTaxExample[] = [
@@ -1313,6 +1527,24 @@ const MINIMUM_TAX: MinimumTaxExample[] = [
     line2i: 120_000,
     line2k: 0,
   },
+  {
+    name: "§ 422(d): $90,000 a year for four years, a spread of $360,000",
+    lots: [FOUR_YEARS],
+    line2i: 360_000,
+    line2k: 0,
+  },
+  {
+    name: "56B3-FORFEITED-IN-YEAR: bought back at cost after the election",
+    lots: [BOUGHT_BACK],
+    line2i: 0,
+    line2k: 0,
+  },
+  {
+    name: "bought back in 2025, elected in 2024: the income of 2024 stays",
+    lots: [{ ...BOUGHT_BACK, transferred: "2024-05-05", granted: "2024-01-02" }],
+    line2i: 0,
+    line2k: 0,
+  },
   { name: "exercised in 2024, vests in 2025", lots: [VESTED_LATER], line2i: 40_000, line2k: 0 },
   {
     name: "56B3-SAME-YEAR-DISP: vested and sold early in 2025",
@@ -1351,13 +1583,21 @@ const MINIMUM_TAX: MinimumTaxExample[] = [
   },
 ];
 
+/* A test touches the engine when it starts from a line that the engine figured. */
+const tests = { engine: 0, module: 0, running: "module" as "engine" | "module" };
+
+function recordTest(right: boolean, message: string): void {
+  tests[tests.running] += 1;
+  tracker.recordNeg(right, message);
+}
+
 function expectClause(name: string, found: Violation[], clause: string): void {
   const caught = found.some((each) => each.clause === clause);
-  tracker.recordNeg(caught, `${name}: no violation from ${clause} (${textOf(found)})`);
+  recordTest(caught, `${name}: no violation from ${clause} (${textOf(found)})`);
 }
 
 function expectAccepted(name: string, found: Violation[]): void {
-  tracker.recordNeg(found.length === 0, `${name}: ${textOf(found)}`);
+  recordTest(found.length === 0, `${name}: ${textOf(found)}`);
 }
 
 /* Every amount of one part, changed by $1 and by $1,000, and the term turned around. */
@@ -1401,8 +1641,8 @@ function runExamples(): void {
     });
   }
   const oneRow = [{ wages: 300_000 }];
-  const [limit] = UNPUBLISHED;
-  expectClause("§ 422(d) as one part", checkParts(limit.name, limit.lot, oneRow), "422(d) parts");
+  const whole = "§ 422(d) as one part";
+  expectClause(whole, checkParts(whole, OVER_THE_LIMIT, oneRow), "422(d) parts");
   for (const { name, lots, line2i, line2k, others } of MINIMUM_TAX) {
     countRules(lots, "examples");
     if (line2i !== undefined) {
@@ -1415,12 +1655,9 @@ function runExamples(): void {
     }
   }
   for (const [name, value, earlier, within] of YEAR_LIMIT_EXAMPLES) {
-    const facts = validFacts(name, {
-      ...LATE_EXERCISE,
-      award: { kind: "incentive", valueAtGrant: value, earlierGrantsInYear: earlier },
-    }) as { dtor_award: { dtor_terms: unknown } };
-    const found = checks.Clause__422__d__ValueWithinLimit(facts.dtor_award.dtor_terms).toNumber();
-    tracker.recordNeg(found === within * 100, `1.422-4(d) ${name}: ${found / 100}, not ${within}`);
+    const step = stepOf({ year: 2025, value, earlier });
+    const found = checks.Clause__422__d__StepWithinLimit(step).toNumber();
+    recordTest(found === within * 100, `1.422-4(d) ${name}: ${found / 100}, not ${within}`);
   }
 }
 
@@ -1474,11 +1711,102 @@ async function runSale(example: Example, scenarios: Scenario[]): Promise<void> {
   const result = await evaluate(scenario, ["form-8949", "schedule-1", "schedule-d"]);
   countRules([lot], "made cases");
   const part = partFrom(result);
-  record(`${name} (engine)`, checkParts(name, lot, [part]), true);
+  record(`${name} (row added by the engine)`, checkParts(name, lot, [part]), true);
   if (part.sale === undefined) return;
   const gain = part.sale.gain + 1;
   const wrong = checkParts(name, lot, [{ ...part, sale: { ...part.sale, gain } }]);
-  expectClause(`${name} (engine) gain + 1`, wrong, "8949 gain");
+  tests.running = "engine";
+  expectClause(`${name} (row added by the engine) gain + 1`, wrong, "8949 gain");
+  tests.running = "module";
+}
+
+/* === Sales whose wages are in Form W-2, with the basis that the broker prints === */
+
+const TAXED_TWICE: Array<Example & { printedBasis: number }> = [
+  {
+    name: "case unit wages taxed twice",
+    lot: {
+      award: { kind: "unit" },
+      granted: "2023-03-03",
+      transferred: "2025-03-03",
+      paid: 0,
+      value: 20_000,
+      gone: soldOn("2025-08-04", 21_000),
+    },
+    parts: [{ wages: 20_000, sale: { basis: 20_000, gain: 1_000, longTerm: false } }],
+    printedBasis: 0,
+  },
+  { ...PUBLISHED_SALES[0], name: "case option wages taxed twice", printedBasis: 1_000 },
+  { ...PUBLISHED_SALES[1], name: "case purchase plan wages taxed twice", printedBasis: 2_000 },
+];
+
+const SALE_FORMS = ["form-8949", "schedule-1", "schedule-d", "form-1040"];
+const TOTAL_TAX = "form-1040.line.24";
+
+/* The wages are part of the W-2 that the base scenario has. */
+async function runTaxedTwice(
+  { name, lot, parts, printedBasis }: (typeof TAXED_TWICE)[number],
+  scenarios: Scenario[],
+): Promise<void> {
+  const [part] = parts;
+  const wages = part.wages ?? 0;
+  const { [OTHER_INCOME_KEYS.stockOptions]: _onSchedule1, ...right } = saleFacts({
+    name,
+    lot: { ...lot, paid: printedBasis },
+    parts,
+  });
+  const key = "account.made.trades.t1";
+  const corrected = right[key] as Record<string, unknown>;
+  const asPrinted = { ...corrected, adjustmentCode: undefined, adjustmentAmount: undefined };
+  const wrong = await evaluate(madeScenario(name, { [key]: asPrinted }, scenarios), SALE_FORMS);
+  const fixed = await evaluate(madeScenario(name, { [key]: corrected }, scenarios), SALE_FORMS);
+  countRules([lot], "made cases");
+  record(name, checkParts(name, lot, [{ ...partFrom(wrong), wages }]), true);
+  record(`${name}, corrected`, checkParts(name, lot, [{ ...partFrom(fixed), wages }]), true);
+  console.log(
+    `  Total tax (Form 1040 line 24) on ${BASE}'s return with this sale: ${line(wrong, TOTAL_TAX)} as printed, ${line(fixed, TOTAL_TAX)} with the right basis.`,
+  );
+}
+
+/* === Shares of a 2024 exercise sold in 2025, on a return with an exercise in 2025 === */
+
+const saleOf = (tradeId: string, on: Date8, proceeds: number, wages: number): unknown => ({
+  tradeId,
+  description: "100 shares MADE CASE INC",
+  quantity: 100,
+  dateAcquired: shortDate(LOT_2K.transferred),
+  dateSold: shortDate(on),
+  proceeds,
+  costBasis: LOT_2K.paid,
+  ...(wages > 0 ? { adjustmentCode: "B", adjustmentAmount: -wages } : {}),
+});
+
+const missingInputsOf = (result: Evaluated): string[] => {
+  const { filingInfo } = result as unknown as {
+    filingInfo: { missingInputs?: Record<string, string[]> };
+  };
+  return Object.values(filingInfo.missingInputs ?? {}).flat();
+};
+
+async function runEarlierYearSale(scenarios: Scenario[]): Promise<void> {
+  const name = "case shares of an earlier year sold";
+  const facts = {
+    [FORM_KEY]: form3921(8, 58, 4_000),
+    ...VESTED,
+    "account.made.trades.t1": saleOf("t1", "2025-01-18", 75_000, 65_000),
+    "account.made.trades.t2": saleOf("t2", "2025-04-21", 60_000, 0),
+  };
+  const result = await evaluate(madeScenario(name, facts, scenarios), SALE_FORMS);
+  if (missingInputsOf(result).includes(AMT_ADJUSTMENT_KEYS.dispositionOfProperty))
+    tracker.recordFail(`${name}: the engine now asks for line 2k`);
+  const net = line(result, "schedule-d.1.line.16_combined_gain_loss") ?? 0;
+  const others = { gain: net - 50_000, amtGain: net - 50_000 };
+  record(name, checkLine2k(name, LINE_2K_LOTS, line(result, LINE_2K) ?? 0, others), true);
+  const stated = { ...facts, [AMT_ADJUSTMENT_KEYS.dispositionOfProperty]: -118_000 };
+  const told = await evaluate(madeScenario(name, stated, scenarios), SALE_FORMS);
+  console.log(
+    `  Minimum tax on ${BASE}'s return with these sales: ${line(result, AMT_LINE)}; with line 2k stated: ${line(told, AMT_LINE) ?? engineGap(told, AMT_LINE) ?? "blank"}. Other gains: ${others.gain}.`,
+  );
 }
 
 /* Line 2k: the engine prints what the taxpayer states, here the amount of the instructions. */
@@ -1494,8 +1822,12 @@ async function runStatedLine2k(scenarios: Scenario[]): Promise<void> {
 
 /* === Negative tests on passing returns === */
 
+/* $90,000 of other options in each year of the lot. */
+const withEarlierGrants = (lot: Lot): Lot => withEarlierValue(lot, 90_000);
+
 function changePassingReturns(): void {
-  if (passing.size === 0) tracker.recordNeg(false, "no scenario with a Form 3921 passed");
+  tests.running = "engine";
+  if (passing.size === 0) recordTest(false, "no scenario with a Form 3921 passed");
   for (const [name, { lots, line2i }] of passing) {
     for (const change of [1, -1, 1_000, -1_000]) {
       const found = checkLine2i(name, lots, line2i + change);
@@ -1508,10 +1840,7 @@ function changePassingReturns(): void {
       ["exercised last year", { ...first, transferred: "2024-12-30" }],
       ["job ended", { ...first, left: { on: "2024-06-30" } }],
       ["not vested", { ...first, vests: "not yet" }],
-      [
-        "over the limit",
-        { ...first, award: { ...first.award, earlierGrantsInYear: 90_000 } as Award },
-      ],
+      ["over the limit", withEarlierGrants(first)],
     ];
     for (const [what, lot] of broken)
       expectClause(`${name}, ${what}`, checkLine2i(name, [lot, ...others], line2i), "6251 line 2i");
@@ -1521,7 +1850,7 @@ function changePassingReturns(): void {
 function report(): void {
   const checked = counts.fromForms + counts.stated + counts.noExercise;
   console.log(`2025 scenarios: ${counts.scenarios}, with line 2i checked on ${checked}`);
-  console.log(`No Form 6251 and no option exercise: ${counts.noForm}`);
+  console.log(`Not run, no option exercise and Form 6251 not listed: ${counts.notRun}`);
   console.log(`Line 2i checked, from Forms 3921: ${counts.fromForms}`);
   console.log(`Line 2i checked, from a stated spread (the engine prints it): ${counts.stated}`);
   console.log(`Line 2i checked, Form 6251 with no exercise in 2025 (blank): ${counts.noExercise}`);
@@ -1530,6 +1859,12 @@ function report(): void {
     const shown = SOURCES.map((source) => String(count[source]).padStart(4)).join("");
     console.log(`${shown}  ${rule}`);
   }
+  console.log(
+    `Tests that start from a line of the engine: ${tests.engine}. Tests of the module alone: ${tests.module}.`,
+  );
+  console.log("Nothing checks these:");
+  console.log("  - the part of Form W-2 box 1 that comes from shares, on every scenario");
+  for (const each of UNCHECKED) console.log(`  - ${each}`);
   console.log(`Left out (${leftOut.length}):`);
   for (const each of leftOut) console.log(`  - ${each}`);
 }
@@ -1539,16 +1874,19 @@ async function main(): Promise<void> {
   counts.scenarios = scenarios.length;
   for (const scenario of scenarios) {
     if (scenario.skip) leftOut.push(`${scenario.name}: the scenario is marked skip`);
-    else await sweepScenario(scenario);
+    else {
+      listUnchecked(scenario);
+      await sweepScenario(scenario);
+    }
   }
   for (const made of MADE_CASES) await runMadeCase(made, scenarios);
   for (const sale of [...PUBLISHED_SALES, ...UNPUBLISHED_SALES]) await runSale(sale, scenarios);
   await runStatedLine2k(scenarios);
+  for (const each of TAXED_TWICE) await runTaxedTwice(each, scenarios);
+  await runEarlierYearSale(scenarios);
   for (const name of Object.keys(KNOWN_DIFFERENCES))
     if (!met.has(name)) tracker.recordFail(`${name}: a known difference that no check reached`);
-  console.log(
-    `Made cases through the engine: ${MADE_CASES.length + PUBLISHED_SALES.length + UNPUBLISHED_SALES.length + 1}`,
-  );
+  console.log(`Made cases for line 2i through the engine: ${MADE_CASES.length}`);
   runExamples();
   changePassingReturns();
   report();

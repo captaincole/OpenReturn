@@ -2,8 +2,13 @@
  * Shares received for work: restricted stock, restricted stock units, stock options and employee
  * stock purchase plans, for tax year 2025. Sections 83, 421, 422, 423, 424 and 56(b)(3).
  *
- * One `Facts` value is one lot: shares of one award that passed to the employee on one day, became
- * vested on one day, and left on one day. A grant that vests in four steps is four lots.
+ * One `Facts` value is one lot: shares of one award that passed to the employee on one day, were paid
+ * for in one way, became vested on one day, and left on one day. A grant that vests in four steps
+ * after the transfer is four lots.
+ *
+ * An option can become exercisable in steps, and section 422(d) has a limit of $100,000 for each
+ * calendar year of those steps. A lot can hold shares from several steps, so an incentive option
+ * states its value at grant only by the year in which the shares first became exercisable.
  *
  * Three checks:
  *   - `Check_IRC_083_Shares`: the wages of the year from the lot, and its row on Form 8949.
@@ -15,7 +20,8 @@
  *     adds up a Form 8949 row.
  *   - It takes as given the wages of Form W-2 (box 1 should hold the income of a lot), the income on
  *     Schedule 1 line 8k, the basis correction in column (g) of Form 8949, and line 2k. It reads no
- *     Form 3922. It asks no question about the $100,000 limit, the day a job ended, or the grant.
+ *     Form 3922. It asks no question about the $100,000 limit, the day a job ended, the grant, or
+ *     shares from an earlier year that were sold (line 2k).
  *   So most rules here can only be compared with amounts that a person states.
  *
  * How this module fits with IRC_055_AMT: that module takes the spread of line 2i, and line 2k, as
@@ -25,13 +31,15 @@
  *   - Property with a value known at grant, and an option that is sold instead of exercised
  *     (26 CFR 1.83-7(a), second half).
  *   - The removal of a restriction that was never to end (section 83(d)(2)).
- *   - A purchase paid for with other shares (section 424(c)(3), 26 CFR 1.422-5(b)): the basis then
- *     moves from the old shares.
+ *   - Shares bought with other shares and then forfeited.
  *   - The estate or heir who exercises an option (section 421(c)).
  *   - A gain on a transfer to a relative for money, and the loss that sections 267 and 1091 refuse.
  *     IRC_1091_WashSales has the second.
- *   - Whether the amounts for the minimum tax are long-term. IRC_055_AMT and the engine do not
- *     figure gains that differ for the minimum tax either.
+ *   - The rate of the minimum tax on a gain that differs from the regular one. On most sales of
+ *     incentive option shares from an earlier year the gain itself differs, not only its term: the
+ *     basis for the minimum tax is higher. Line 2k carries the difference of the amounts, and this
+ *     module figures it. Part III of Form 6251 then needs the gain and its term for the minimum tax:
+ *     this module, IRC_055_AMT and the engine do not have them.
  */
 
 include "../shared/TaxCore.dfy"
@@ -85,7 +93,7 @@ module IRC_083_422_EquityComp {
     rejected := SaleInYearOfExercise,
     chosenSource := IrsSourceIds.USC_s56__b_3,
     rejectedSource := IrsSourceIds.CORPUS_irs_6251_inst_2025__line_2i_exercise_of_incentive_stock_options__b02,
-    reason := "The instructions drop the adjustment when the shares are sold in the year of the exercise. Section 56(b)(3) looks at the year of the inclusion: section 422(c)(2) applies when the sale and the inclusion are in the same taxable year. The years differ only for shares that were not vested at exercise. Example: exercise in 2024 for $10, vested in 2025 at $50, sold in 2025 for $30 inside the holding period. The regular tax has $20 of wages. The statute gives the minimum tax the same $20. The instructions give $40 on line 2i and a capital loss of $20, which the $3,000 limit can hold back."
+    reason := "The instructions drop the adjustment when the shares are sold in the year of the exercise. Section 56(b)(3) looks at the year of the inclusion: section 422(c)(2) applies when the sale and the inclusion are in the same taxable year. The years differ only for shares that were not vested at exercise. Example: exercise in 2024 for $10, vested in 2025 at $50, sold in 2025 for $30 inside the holding period. The regular tax has $20 of wages. The statute gives the minimum tax the same $20. The instructions give $40 on line 2i and a capital loss of $20, which the $3,000 limit can hold back. The Senate report on the bill has an example of shares bought and sold in the same taxable year, where both taxes are the same. It says nothing on shares that vest in a later year than the exercise."
   )
 
   // One text, two readings: section 56(b)(3) and the condition inside section 422(c)(2)(A).
@@ -132,6 +140,29 @@ module IRC_083_422_EquityComp {
     reason := "Section 422(c)(2) limits the wages to the amount realized less the basis. A commission lowers an amount realized (26 CFR 1.263(a)-1(e)). The regulation on this section says that the wages are determined without reduction for brokerage fees or other costs of the sale. So the limit uses the price before costs, and the costs are a capital loss. Example: option price $100, sold for $150 with a fee of $5. Wages $50 and a capital loss of $5; the statute's term read alone gives wages of $45 and no loss."
   )
 
+  // One text, two readings: a buy-back of unvested shares after the election for the minimum tax.
+  datatype ForfeitureReading = ForfeitureIsASale | ForfeitureIsNoSale
+  const ACTIVE_FORFEITURE_RULE: RuleChoice<ForfeitureReading> := RuleChoice(
+    id := "56B3-FORFEITED-IN-YEAR",
+    chosen := ForfeitureIsASale,
+    rejected := ForfeitureIsNoSale,
+    chosenSource := IrsSourceIds.USC_s56__b_3,
+    rejectedSource := IrsSourceIds.USC_s83__b,
+    reason := "Unvested shares are bought back in the year of the exercise and of the election for the minimum tax. Section 56(b)(3) applies section 422(c)(2) when the disposition and the inclusion are in one year. That section limits the income of a sale or exchange on which a loss would be recognized. 26 CFR 1.83-2(a) treats such a forfeiture as a sale or exchange upon which there is realized a loss, so the limit applies. Section 83(b)(1) allows no deduction for a forfeiture, but a limit on the income is not a deduction. Example: $10,000 paid, worth $25,000, bought back for $10,000. The income is $0. Without the limit it is $15,000. In a later year there is no limit, and the $15,000 stays."
+  )
+
+  // When the holding period starts for option shares that vest after the transfer and are kept past
+  // both holding periods.
+  datatype LateVestingReading = HeldFromTransfer | HeldFromVesting
+  const ACTIVE_LATE_VESTING_RULE: RuleChoice<LateVestingReading> := RuleChoice(
+    id := "422-LATE-VESTING-TERM",
+    chosen := HeldFromTransfer,
+    rejected := HeldFromVesting,
+    chosenSource := IrsSourceIds.USC_s83__e,
+    rejectedSource := "Morrison & Foerster, Early Exercise of ISOs (January 16, 2026)",
+    reason := "OPEN: for a tax professional. Section 83(f) starts the period at the vesting, for property to which section 83(a) applies. Section 83(e)(1) takes a transaction under section 421 out of section 83, and Publication 525 starts the period for option shares on the day after the exercise. The regulation starts it at the vesting only for an early sale (26 CFR 1.422-1(b)(3), Example 2). The law firm advises its clients to start it at the vesting in every case, because the election under section 83(b) counts only for the minimum tax. The choice changes the rate: exercise in 2023, vested in April 2025, sold in August 2025 with a gain of $100,000. The gain is long-term, or short-term under the other reading."
+  )
+
   function ConflictRecords(): seq<RuleConflictRecord> {
     [
       RuleConflictRecord(
@@ -173,6 +204,22 @@ module IRC_083_422_EquityComp {
         ACTIVE_SELLING_COST_RULE.chosenSource, ACTIVE_SELLING_COST_RULE.rejectedSource,
         "An early sale with a commission, for less than the value at exercise plus the commission",
         ACTIVE_SELLING_COST_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_FORFEITURE_RULE.id, "IRC_083_422_EquityComp", "choice",
+        "A buy-back in the year of the inclusion limits the income",
+        "The income of the election stays whole",
+        ACTIVE_FORFEITURE_RULE.chosenSource, ACTIVE_FORFEITURE_RULE.rejectedSource,
+        "Incentive option shares that the corporation takes back in the year of the inclusion",
+        ACTIVE_FORFEITURE_RULE.reason
+      ),
+      RuleConflictRecord(
+        ACTIVE_LATE_VESTING_RULE.id, "IRC_083_422_EquityComp", "choice",
+        "Long-term from the transfer, also for shares that vest later",
+        "Long-term from the vesting",
+        ACTIVE_LATE_VESTING_RULE.chosenSource, ACTIVE_LATE_VESTING_RULE.rejectedSource,
+        "Option shares that vest after the transfer, sold after both holding periods and within 1 year of the vesting",
+        ACTIVE_LATE_VESTING_RULE.reason
       )
     ]
   }
@@ -202,23 +249,37 @@ module IRC_083_422_EquityComp {
 
   // What section 422(b) asks of the option. A Form 3921 is the corporation's statement that all of it
   // is met ("an incentive stock option described in section 422(b)"), and the engine takes it so.
+  // The shares of the lot that first became exercisable in one calendar year.
+  datatype YearStep = YearStep(
+    year: int,
+    valueAtGrant: Cents,            // (d)(3)
+    // (d)(2): the value at grant of the incentive options that were granted before this one and
+    // first became exercisable in the same calendar year. 26 CFR 1.422-4(b) says which ones count.
+    earlierGrants: Cents,
+    // The value at grant of the shares already bought from this option out of the same year's step.
+    // The first shares bought are the ones within the limit: 26 CFR 1.422-4(c)(2).
+    boughtBefore: Cents
+  )
+
   datatype OptionTerms = OptionTerms(
     planApproved: bool,             // (b)(1): the plan, and the stockholders' vote on it
     planDate: Day,                  // (b)(2): the day of adoption or of the vote, whichever came first
     expires: Day,                   // (b)(3)
     optionPrice: Cents,             // (b)(4), without anything paid for the option
-    valueAtGrant: Cents,            // (b)(4) and (d)(3)
     valuedInGoodFaith: bool,        // (c)(1)
     movesOnlyAtDeath: bool,         // (b)(5)
     ownsOverTenPercent: bool,       // (b)(6), with the shares that section 424(d) counts
     termsSayNotIncentive: bool,     // last sentences of (b)
-    // (d)(2): the value at grant of the incentive options that were granted before this one and
-    // first became exercisable in the same calendar year. 26 CFR 1.422-4(b) says which ones count.
-    earlierGrantsInYear: Cents,
-    // The value at grant of the shares already bought from this option out of the same year's part.
-    // The first shares bought are the ones within the limit: 26 CFR 1.422-4(c)(2).
-    boughtBeforeInYear: Cents
+    // (d)(1): "exercisable for the 1st time ... during any calendar year". One step for each year,
+    // the earliest first. An option that could be exercised at once has one step, also when the shares
+    // vest later.
+    steps: seq<YearStep>
   )
+
+  // The value at grant of the lot's shares, (b)(4): there is no other place to state it.
+  function ValueOfSteps(steps: seq<YearStep>): Cents {
+    if |steps| == 0 then 0 else steps[0].valueAtGrant + ValueOfSteps(steps[1..])
+  }
 
   datatype Award =
     | RestrictedStock               // Shares, or any property for work, that section 83(a) covers
@@ -250,16 +311,24 @@ module IRC_083_422_EquityComp {
     | StillHeld                     // Also a pledge, a move to a spouse, a tax-free exchange: section 424(c)
     // `lossCounts`: a loss, if there were one, would be recognized. False for a wash sale.
     | Sold(on: Day, price: Cents, sellingCosts: Cents, lossCounts: bool, excuse: Excuse)
-    // A gift, or a transfer that is not at arm's length. `received`: money and vested property.
+    // A gift, or a transfer that is not at arm's length. `received`: money and vested property. Also
+    // option shares used too early to pay for an incentive option (section 424(c)(3)): `received` 0.
     | GivenAway(on: Day, value: Cents, received: Cents)
     | DiedOwning(on: Day, value: Cents)
     | Forfeited(on: Day, received: Cents)
+
+  // `OldShares`: the lot came in exchange for shares of the same corporation (section 1036). `basis` is
+  // the basis of the old shares, and `heldFrom` the start of their holding period. The amount paid is
+  // then their value on the day of the exchange, and the lot has as many shares as were given up. The
+  // other shares of the same exercise are a second lot with nothing paid: 26 CFR 1.422-5(b)(3).
+  datatype Payment = Money | OldShares(basis: Cents, heldFrom: Day)
 
   datatype Facts = Facts(
     award: Award,
     grantDate: Day,
     transferDate: Day,              // The day the shares passed to the employee: exercise, or delivery
     amountPaid: Cents,              // The price, and anything paid for the option: 26 CFR 1.83-3(g)
+    payment: Payment,
     valueAtTransfer: Cents,         // Without regard to a restriction that will lapse
     vesting: Vesting,
     election83b: Election,
@@ -286,16 +355,29 @@ module IRC_083_422_EquityComp {
   }
 
   predicate ValidTerms(t: OptionTerms) {
-    t.optionPrice >= 0 && t.valueAtGrant > 0 && t.earlierGrantsInYear >= 0 && t.boughtBeforeInYear >= 0
+    && t.optionPrice >= 0
+    && |t.steps| > 0
+    && (forall i :: 0 <= i < |t.steps| ==>
+          t.steps[i].valueAtGrant > 0 && t.steps[i].earlierGrants >= 0 && t.steps[i].boughtBefore >= 0)
+    && (forall i, j :: 0 <= i < j < |t.steps| ==> t.steps[i].year < t.steps[j].year)
+  }
+
+  // The option was granted in or before the year of its first step, and no share was bought before the
+  // year in which it could be.
+  predicate StepsFitTheDays(f: Facts, steps: seq<YearStep>) {
+    forall i :: 0 <= i < |steps| ==> f.grantDate.year <= steps[i].year <= f.transferDate.year
   }
 
   predicate ValidFacts(f: Facts) {
     && f.amountPaid >= 0 && f.valueAtTransfer >= 0 && f.dividendsBeforeVesting >= 0
     && !IsAfter(f.grantDate, f.transferDate)
     && (match f.award
-        case IncentiveStockOption(terms) => ValidTerms(terms)
+        case IncentiveStockOption(terms) => ValidTerms(terms) && StepsFitTheDays(f, terms.steps)
         case PurchasePlanOption(valueAtGrant, priceAtGrant) => valueAtGrant >= 0 && priceAtGrant >= 0
         case _ => true)
+    && (match f.payment
+        case Money => true
+        case OldShares(basis, heldFrom) => basis >= 0 && !IsAfter(heldFrom, f.transferDate) && !f.disposition.Forfeited?)
     && (match f.vesting
         case Later(on, value) => IsAfter(on, f.transferDate) && value >= 0
         case _ => true)
@@ -331,14 +413,14 @@ module IRC_083_422_EquityComp {
 
   // (b)(4), and (c)(1): a price below the value stands after an attempt in good faith.
   predicate Clause_422_b_4_PriceHighEnough(t: OptionTerms) {
-    t.optionPrice >= t.valueAtGrant || t.valuedInGoodFaith
+    t.optionPrice >= ValueOfSteps(t.steps) || t.valuedInGoodFaith
   }
 
   // (b)(6), and (c)(5): an owner of more than 10 percent needs a price of 110 percent and a term of
   // 5 years. Good faith does not help here: 26 CFR 1.422-2(f)(1).
   predicate Clause_422_b_6_OwnerRuleMet(f: Facts, t: OptionTerms) {
     !t.ownsOverTenPercent
-    || (PERCENT * t.optionPrice >= OWNER_PRICE_422c5.value * t.valueAtGrant
+    || (PERCENT * t.optionPrice >= OWNER_PRICE_422c5.value * ValueOfSteps(t.steps)
         && !IsAfter(t.expires, Anniversary(f.grantDate, OWNER_TERM_YEARS_422c5.value)))
   }
 
@@ -357,10 +439,16 @@ module IRC_083_422_EquityComp {
   // (d): "To the extent that the aggregate fair market value of stock with respect to which incentive
   // stock options ... are exercisable for the 1st time by any individual during any calendar year ...
   // exceeds $100,000, such options shall be treated as options which are not incentive stock options."
-  // This is the value at grant of the lot's shares that stay within the limit.
-  function Clause_422_d_ValueWithinLimit(t: OptionTerms): Cents {
-    var room := Pos(CENTS_PER_DOLLAR * YEAR_LIMIT_422d1.value - t.earlierGrantsInYear);
-    Min(t.valueAtGrant, Pos(room - t.boughtBeforeInYear))
+  // This is the value at grant of one step's shares that stay within the limit of their year.
+  function Clause_422_d_StepWithinLimit(step: YearStep): Cents {
+    var room := Pos(CENTS_PER_DOLLAR * YEAR_LIMIT_422d1.value - step.earlierGrants);
+    Min(step.valueAtGrant, Pos(room - step.boughtBefore))
+  }
+
+  // The same for the lot: each calendar year has its own limit.
+  function Clause_422_d_ValueWithinLimit(steps: seq<YearStep>): Cents {
+    if |steps| == 0 then 0
+    else Clause_422_d_StepWithinLimit(steps[0]) + Clause_422_d_ValueWithinLimit(steps[1..])
   }
 
   // One share of an option costs and is worth the same as the next, so every amount is shared out
@@ -398,17 +486,33 @@ module IRC_083_422_EquityComp {
     case Forfeited(on, received) => Forfeited(on, ShareOrRest(received, part, whole, theRest))
   }
 
+  function ShareOfPayment(p: Payment, part: Cents, whole: Cents, theRest: bool): Payment
+    requires whole > 0
+  {
+    match p
+    case Money => p
+    case OldShares(basis, heldFrom) => OldShares(ShareOrRest(basis, part, whole, theRest), heldFrom)
+  }
+
   function ShareOfLot(f: Facts, award: Award, part: Cents, whole: Cents, theRest: bool): Facts
     requires whole > 0
   {
     f.(
       award := award,
       amountPaid := ShareOrRest(f.amountPaid, part, whole, theRest),
+      payment := ShareOfPayment(f.payment, part, whole, theRest),
       valueAtTransfer := ShareOrRest(f.valueAtTransfer, part, whole, theRest),
       vesting := ShareOfVesting(f.vesting, part, whole, theRest),
       dividendsBeforeVesting := ShareOrRest(f.dividendsBeforeVesting, part, whole, theRest),
       disposition := ShareOfDisposition(f.disposition, part, whole, theRest)
     )
+  }
+
+  lemma StepsHaveValue(steps: seq<YearStep>)
+    requires |steps| > 0 && forall i :: 0 <= i < |steps| ==> steps[i].valueAtGrant > 0
+    ensures ValueOfSteps(steps) > 0
+  {
+    if |steps| > 1 { StepsHaveValue(steps[1..]); }
   }
 
   // The parts of a lot, each with the award that decides its tax. An option over the limit is "in part,
@@ -419,12 +523,14 @@ module IRC_083_422_EquityComp {
   {
     match f.award
     case IncentiveStockOption(t) =>
-      var within := Clause_422_d_ValueWithinLimit(t);
+      var within := Clause_422_d_ValueWithinLimit(t.steps);
+      var whole := ValueOfSteps(t.steps);
+      StepsHaveValue(t.steps);
       if !Clause_422_b_IsIncentiveOption(f, t) || within == 0 then [f.(award := NonstatutoryOption)]
-      else if within == t.valueAtGrant then [f]
+      else if within == whole then [f]
       else [
-        ShareOfLot(f, f.award, within, t.valueAtGrant, false),
-        ShareOfLot(f, NonstatutoryOption, within, t.valueAtGrant, true)
+        ShareOfLot(f, f.award, within, whole, false),
+        ShareOfLot(f, NonstatutoryOption, within, whole, true)
       ]
     case PurchasePlanOption(_, _) => [if f.deferral == NoDeferral then f else f.(award := NonstatutoryOption)]
     case _ => [f]
@@ -631,13 +737,15 @@ module IRC_083_422_EquityComp {
     Clause_421_a_OptionCounts(f) && Clause_422_a_1_LeftTooSoon(f) && !Clause_422_c_3_Excused(f)
   }
 
-  // What a sale brought in, for the wages: see 422C2-SELLING-COSTS.
+  // What a sale brought in, for the wages: see 422C2-SELLING-COSTS. A corporation that takes the shares
+  // back pays `received`.
   function Clause_1_422_1_b_2_i_PriceForWages(f: Facts): Cents {
     match f.disposition
     case Sold(_, price, sellingCosts, _, _) =>
       (match ACTIVE_SELLING_COST_RULE.chosen
        case PriceBeforeCosts => price
        case AmountRealizedAfterCosts => price - sellingCosts)
+    case Forfeited(_, received) => received
     case _ => 0
   }
 
@@ -646,16 +754,27 @@ module IRC_083_422_EquityComp {
   // It is for incentive options. A purchase plan has no such limit: "This ordinary income isn't limited
   // to your gain" (Pub. 525).
   function Clause_422_c_2_Limited(f: Facts, wages: Cents): Cents {
-    match f.disposition
-    case Sold(_, _, _, lossCounts, _) =>
-      var limited := Min(wages, Pos(Clause_1_422_1_b_2_i_PriceForWages(f) - f.amountPaid));
-      if !IsIncentivePart(f) then wages
-      else (
-        match ACTIVE_REFUSED_LOSS_RULE.chosen
-        case NoLimitWhenLossIsRefused => if lossCounts then limited else wages
-        case LimitForEverySale => limited
-      )
-    case _ => wages
+    var limited := Min(wages, Pos(Clause_1_422_1_b_2_i_PriceForWages(f) - BasisOfPayment(f)));
+    if !IsIncentivePart(f) then wages
+    else
+      match f.disposition
+      case Sold(_, _, _, lossCounts, _) =>
+        (match ACTIVE_REFUSED_LOSS_RULE.chosen
+         case NoLimitWhenLossIsRefused => if lossCounts then limited else wages
+         case LimitForEverySale => limited)
+      case Forfeited(_, _) =>
+        (match ACTIVE_FORFEITURE_RULE.chosen
+         case ForfeitureIsASale => limited
+         case ForfeitureIsNoSale => wages)
+      case _ => wages
+  }
+
+  // The basis before any wages: the money paid, or the basis of the old shares given for these
+  // (26 CFR 1.422-5(b)(3)(i)).
+  function BasisOfPayment(f: Facts): Cents {
+    match f.payment
+    case Money => f.amountPaid
+    case OldShares(basis, _) => basis
   }
 
   // The wages of an early disposition, "determined under section 83(a)" (26 CFR 1.422-1(b)(2)(i)).
@@ -710,9 +829,9 @@ module IRC_083_422_EquityComp {
   datatype Result = Result(ordinary: Cents, capital: Cents)
 
   // The basis: "the amount paid for the property increased by the amount included in gross income"
-  // (26 CFR 1.83-2(a), 1.83-4(b)(1)). For the sale of the shares every inclusion comes before it.
+  // (26 CFR 1.83-2(a), 1.83-4(b)(1), 1.422-5(b)(3)). For the sale of the shares every inclusion comes before it.
   function Clause_1_83_4_b_Basis(f: Facts, wages: seq<Income>): Cents {
-    f.amountPaid + Total(wages)
+    BasisOfPayment(f) + Total(wages)
   }
 
   // Shares that go back to the corporation.
@@ -748,16 +867,21 @@ module IRC_083_422_EquityComp {
   }
 
   // Section 83(f) and 26 CFR 1.83-4(a): the period starts when the shares vest, or at the transfer
-  // after an election. Section 83 does not reach shares under section 421, so there it starts at the
-  // transfer: "the day after you exercise the option" (Pub. 525). On an early sale it starts when the
-  // shares vest (26 CFR 1.422-1(b)(3), Example 2). Some advisers start it there in every case: see
-  // 422-UNVESTED-VALUE in CONFLICT_ADJUDICATIONS.md.
+  // after an election. On an early sale of option shares it starts when they vest (26 CFR
+  // 1.422-1(b)(3), Example 2). For option shares held long enough, see 422-LATE-VESTING-TERM. Shares
+  // that came for old shares take over the old period (26 CFR 1.422-5(b)(3)(i), section 1223).
   function Clause_83_f_HeldFrom(f: Facts): When {
     var counts := Clause_421_a_OptionCounts(f);
-    if counts && !Clause_421_b_Disqualified(f) then On(f.transferDate)
-    else if !counts && Clause_83_b_2_ElectionCounts(f, f.election83b) then On(f.transferDate)
-    else if LeftBeforeVesting(f) then Never
-    else VestedOn(f)
+    match f.payment
+    case OldShares(_, heldFrom) => On(heldFrom)
+    case Money =>
+      if counts && !Clause_421_b_Disqualified(f) then
+        match ACTIVE_LATE_VESTING_RULE.chosen
+        case HeldFromTransfer => On(f.transferDate)
+        case HeldFromVesting => VestedOn(f)
+      else if !counts && Clause_83_b_2_ElectionCounts(f, f.election83b) then On(f.transferDate)
+      else if LeftBeforeVesting(f) then Never
+      else VestedOn(f)
   }
 
   // Section 1222(3): "held for more than 1 year".
@@ -1008,14 +1132,45 @@ module IRC_083_422_EquityComp {
   // Theorems: what the rules mean together
   // ---------------------------------------------------------------------------
 
-  // Section 422(d): the shares within the limit are never worth more than $100,000 at grant, together
-  // with the options granted before.
-  lemma Theorem_YearLimit(t: OptionTerms)
-    requires ValidTerms(t)
-    ensures 0 <= Clause_422_d_ValueWithinLimit(t) <= t.valueAtGrant
-    ensures Clause_422_d_ValueWithinLimit(t) > 0
-      ==> t.earlierGrantsInYear + t.boughtBeforeInYear + Clause_422_d_ValueWithinLimit(t) <= CENTS_PER_DOLLAR * YEAR_LIMIT_422d1.value
+  // Section 422(d): in each year the shares within the limit are worth at most $100,000 at grant,
+  // together with the options granted before.
+  lemma Theorem_YearLimit(step: YearStep)
+    requires step.valueAtGrant > 0 && step.earlierGrants >= 0 && step.boughtBefore >= 0
+    ensures 0 <= Clause_422_d_StepWithinLimit(step) <= step.valueAtGrant
+    ensures Clause_422_d_StepWithinLimit(step) > 0
+      ==> step.earlierGrants + step.boughtBefore + Clause_422_d_StepWithinLimit(step) <= CENTS_PER_DOLLAR * YEAR_LIMIT_422d1.value
   {}
+
+  predicate WithinEachYear(steps: seq<YearStep>) {
+    forall i :: 0 <= i < |steps| ==>
+      steps[i].earlierGrants + steps[i].boughtBefore + steps[i].valueAtGrant <= CENTS_PER_DOLLAR * YEAR_LIMIT_422d1.value
+  }
+
+  lemma EachYearHasItsOwnLimit(steps: seq<YearStep>)
+    requires forall i :: 0 <= i < |steps| ==> steps[i].valueAtGrant > 0 && steps[i].earlierGrants >= 0 && steps[i].boughtBefore >= 0
+    requires WithinEachYear(steps)
+    ensures Clause_422_d_ValueWithinLimit(steps) == ValueOfSteps(steps)
+  {
+    if |steps| > 0 { EachYearHasItsOwnLimit(steps[1..]); }
+  }
+
+  // The usual schedule: a grant becomes exercisable over several years, never more than $100,000 in one
+  // year, and all of it is exercised in one year. However large the grant is, no share is over the
+  // limit. There are no wages, and line 2i has the whole spread.
+  // Example: $90,000 a year for four years and a spread of $360,000. The sweep runs it.
+  lemma Theorem_GrantExercisableOverYears(f: Facts, t: OptionTerms)
+    requires ValidFacts(f) && f.award == IncentiveStockOption(t) && Clause_422_b_IsIncentiveOption(f, t)
+    requires WithinEachYear(t.steps)
+    requires Clause_422_a_2_WorkedLongEnough(f) && f.vesting == AtTransfer && f.amtElection == NoElection
+    requires f.disposition == StillHeld
+    ensures Clause_422_d_1_Parts(f) == [f]
+    ensures RegularWages(f) == []
+    ensures Clause_56_b_3_Line2i(f, f.transferDate.year) == Pos(f.valueAtTransfer - f.amountPaid)
+  {
+    EachYearHasItsOwnLimit(t.steps);
+    StepsHaveValue(t.steps);
+    OneIncome(Income(Pos(f.valueAtTransfer - f.amountPaid), f.transferDate.year), f.transferDate.year);
+  }
 
   // The split of an option over the limit loses no cent: price paid, value and proceeds add up.
   lemma Theorem_PartsAddUp(f: Facts)
@@ -1055,12 +1210,12 @@ module IRC_083_422_EquityComp {
     ensures Clause_56_b_3_AmtGain(f) == RegularGain(f)
   {}
 
-  // Over all years, a sale brings the same total to both taxes: the price less costs and the amount
-  // paid. The minimum tax only moves income between years, and between wages and gain.
+  // Over all years, a sale brings the same total to both taxes: the price less costs and the basis of
+  // what was paid. The minimum tax only moves income between years, and between wages and gain.
   lemma Theorem_SameTotalForBothTaxes(f: Facts)
     requires f.disposition.Sold?
-    ensures Total(RegularWages(f)) + RegularGain(f).capital == Clause_1001_b_AmountRealized(f) - f.amountPaid
-    ensures Total(Clause_56_b_3_AmtIncome(f)) + Clause_56_b_3_AmtGain(f).capital == Clause_1001_b_AmountRealized(f) - f.amountPaid
+    ensures Total(RegularWages(f)) + RegularGain(f).capital == Clause_1001_b_AmountRealized(f) - BasisOfPayment(f)
+    ensures Total(Clause_56_b_3_AmtIncome(f)) + Clause_56_b_3_AmtGain(f).capital == Clause_1001_b_AmountRealized(f) - BasisOfPayment(f)
   {}
 
   // Vested shares of an incentive option, bought and sold in one year: no line 2i and no line 2k.
@@ -1080,7 +1235,7 @@ module IRC_083_422_EquityComp {
   // costs, so wages never come with a capital loss larger than the costs.
   lemma Theorem_WagesNeverAboveGain(f: Facts)
     requires ValidFacts(f) && IsIncentivePart(f) && Clause_421_b_Disqualified(f)
-    requires f.disposition.Sold? && f.disposition.lossCounts
+    requires f.disposition.Sold? && f.disposition.lossCounts && f.payment == Money
     ensures 0 <= Total(RegularWages(f)) <= Pos(f.disposition.price - f.amountPaid)
     ensures f.disposition.price >= f.amountPaid ==> RegularGain(f).capital >= -f.disposition.sellingCosts
   {}
@@ -1134,7 +1289,7 @@ module IRC_083_422_EquityComp {
 
   predicate IsEarlySaleOfTheExample(f: Facts, vesting: Vesting, price: StatuteNumber, lossCounts: bool) {
     && ValidFacts(f) && IsIncentivePart(f) && f.job == InTheJob
-    && f.amountPaid == InCents(EX_PRICE) && f.valueAtTransfer == InCents(EX_VALUE) && f.vesting == vesting
+    && f.payment == Money && f.amountPaid == InCents(EX_PRICE) && f.valueAtTransfer == InCents(EX_VALUE) && f.vesting == vesting
     && f.disposition.Sold? && f.disposition.price == InCents(price) && f.disposition.sellingCosts == 0
     && f.disposition.lossCounts == lossCounts && f.disposition.excuse == NoExcuse
     && Clause_422_a_1_LeftTooSoon(f)
@@ -1178,12 +1333,12 @@ module IRC_083_422_EquityComp {
   const EX4_SECOND := StatuteNumber(50000, "Option 2's $50,000", IrsSourceIds.CFR_s1_422_4__d_ex3_p2)
   const EX4_SECOND_WITHIN := StatuteNumber(40000, "an incentive stock option for stock with a fair market value of $40,000", IrsSourceIds.CFR_s1_422_4__d_ex3_p2)
 
-  lemma Theorem_1_422_4_d_Example3(t: OptionTerms)
-    requires t.boughtBeforeInYear == 0
-    ensures t.valueAtGrant == InCents(EX4_SECOND) && t.earlierGrantsInYear == InCents(EX4_FIRST)
-      ==> Clause_422_d_ValueWithinLimit(t) == InCents(EX4_SECOND_WITHIN)
-    ensures t.valueAtGrant >= 0 && t.earlierGrantsInYear == InCents(EX4_FIRST) + InCents(EX4_SECOND)
-      ==> Clause_422_d_ValueWithinLimit(t) == 0
+  lemma Theorem_1_422_4_d_Example3(step: YearStep)
+    requires step.boughtBefore == 0
+    ensures step.valueAtGrant == InCents(EX4_SECOND) && step.earlierGrants == InCents(EX4_FIRST)
+      ==> Clause_422_d_StepWithinLimit(step) == InCents(EX4_SECOND_WITHIN)
+    ensures step.valueAtGrant >= 0 && step.earlierGrants == InCents(EX4_FIRST) + InCents(EX4_SECOND)
+      ==> Clause_422_d_StepWithinLimit(step) == 0
   {}
 
   // 26 CFR 1.423-2(k)(3), Examples 1 to 3: a purchase plan share worth $100 at grant.
@@ -1201,7 +1356,7 @@ module IRC_083_422_EquityComp {
 
   predicate IsLateSaleOfPlanShare(f: Facts, paid: StatuteNumber, priceAtGrant: StatuteNumber, price: StatuteNumber) {
     && f.award == PurchasePlanOption(InCents(PLAN_VALUE), InCents(priceAtGrant)) && f.job == InTheJob
-    && f.amountPaid == InCents(paid) && f.disposition.Sold? && f.disposition.price == InCents(price)
+    && f.payment == Money && f.amountPaid == InCents(paid) && f.disposition.Sold? && f.disposition.price == InCents(price)
     && f.disposition.sellingCosts == 0 && !Clause_422_a_1_LeftTooSoon(f)
   }
 
@@ -1235,7 +1390,7 @@ module IRC_083_422_EquityComp {
 
   lemma Theorem_1_83_3_c_4_Example4(f: Facts, on: Day)
     requires f.award == RestrictedStock && f.election83b == NoElection && f.deferral == NoDeferral
-    requires f.amountPaid == 0 && f.vesting == AtTransfer && f.valueAtTransfer == InCents(TAKEN_BACK_BASIS)
+    requires f.payment == Money && f.amountPaid == 0 && f.vesting == AtTransfer && f.valueAtTransfer == InCents(TAKEN_BACK_BASIS)
     requires f.disposition == Forfeited(on, InCents(TAKEN_BACK_PAYMENT))
     ensures RegularGain(f) == Result(-InCents(TAKEN_BACK_LOSS), 0)
   {
@@ -1266,7 +1421,7 @@ module IRC_083_422_EquityComp {
 
   predicate IsLotOfLine2kExample(f: Facts, price: StatuteNumber) {
     && ValidFacts(f) && IsIncentivePart(f) && f.job == InTheJob && f.deferral == NoDeferral && f.amtElection == NoElection
-    && f.amountPaid == InCents(L2K_PAID) && f.valueAtTransfer == InCents(L2K_VALUE) && f.vesting == AtTransfer
+    && f.payment == Money && f.amountPaid == InCents(L2K_PAID) && f.valueAtTransfer == InCents(L2K_VALUE) && f.vesting == AtTransfer
     && f.transferDate.year < TAX_YEAR && f.disposition.Sold? && f.disposition.on.year == TAX_YEAR
     && f.disposition.price == InCents(price) && f.disposition.sellingCosts == 0
     && f.disposition.lossCounts && f.disposition.excuse == NoExcuse
@@ -1294,6 +1449,95 @@ module IRC_083_422_EquityComp {
     assert CapitalOfAll([late], TAX_YEAR, false) == InCents(L2K_SECOND_SOLD) - InCents(L2K_PAID);
   }
 
+  // The corporation takes unvested shares back at cost in the year of the exercise. The election for the
+  // minimum tax then brings no income, as section 56(b)(3) limits it.
+  lemma Theorem_TakenBackInYearOfElection(f: Facts, on: Day)
+    requires ValidFacts(f) && IsIncentivePart(f) && f.job == InTheJob && f.vesting == NotYet
+    requires Clause_83_b_2_ElectionCounts(f, f.amtElection) && on.year == f.transferDate.year
+    requires f.disposition == Forfeited(on, f.amountPaid)
+    ensures RegularWages(f) == [] && RegularGain(f) == Result(0, 0)
+    ensures Clause_56_b_3_Line2i(f, on.year) == 0 && Clause_56_b_3_Line2kOrdinary(f, on.year) == 0
+    ensures Clause_56_b_3_AmtGain(f) == Result(0, 0)
+  {
+    assert Clause_422_a_1_LeftTooSoon(f);
+    OneIncome(Income(0, on.year), on.year);
+  }
+
+  // 26 CFR 1.422-5(e): 100 shares bought at $10 with 40 old shares of $5 basis, worth $25 each. The
+  // sale of 75 shares at $30 is 60 shares with nothing paid and 15 that came for old shares.
+  const SWAP_VALUE_75 := StatuteNumber(1875, "$1,875 (75 shares at $25 per share)", IrsSourceIds.CFR_s1_422_5__e_ex2)
+  const SWAP_PAID_15 := StatuteNumber(375, "$375 (60 shares at $0 per share plus 15 shares at $25 per share)", IrsSourceIds.CFR_s1_422_5__e_ex2)
+  const SWAP_WAGES := StatuteNumber(1500, "disqualifying disposition of 75 shares is $1,500", IrsSourceIds.CFR_s1_422_5__e_ex2)
+  const SWAP_SOLD_15 := StatuteNumber(450, "$450, the amount realized from the sale of 15 shares", IrsSourceIds.CFR_s1_422_5__e_ex2_p2)
+  const SWAP_BASIS_15 := StatuteNumber(75, "less A's basis of $75", IrsSourceIds.CFR_s1_422_5__e_ex2_p2)
+  const SWAP_GAIN_15 := StatuteNumber(375, "which consists of $375", IrsSourceIds.CFR_s1_422_5__e_ex2_p2)
+  const SWAP_SOLD_60 := StatuteNumber(1800, "$1,800, the amount realized from the sale of 60 shares", IrsSourceIds.CFR_s1_422_5__e_ex2_p2)
+  const SWAP_GAIN_60 := StatuteNumber(300, "plus $300", IrsSourceIds.CFR_s1_422_5__e_ex2_p2)
+
+  predicate IsEarlySwapLot(f: Facts) {
+    ValidFacts(f) && IsIncentivePart(f) && f.job == InTheJob && f.vesting == AtTransfer && Clause_422_a_1_LeftTooSoon(f)
+  }
+
+  lemma Theorem_1_422_5_e_Example2(free: Facts, swapped: Facts, on: Day, heldFrom: Day)
+    requires IsEarlySwapLot(free) && free.payment == Money && free.amountPaid == 0
+    requires free.valueAtTransfer == InCents(SWAP_VALUE_75) - InCents(SWAP_PAID_15)
+    requires free.disposition == Sold(on, InCents(SWAP_SOLD_60), 0, true, NoExcuse)
+    requires IsEarlySwapLot(swapped) && swapped.payment == OldShares(InCents(SWAP_BASIS_15), heldFrom)
+    requires swapped.amountPaid == InCents(SWAP_PAID_15) && swapped.valueAtTransfer == InCents(SWAP_PAID_15)
+    requires swapped.disposition == Sold(on, InCents(SWAP_SOLD_15), 0, true, NoExcuse)
+    ensures Total(RegularWages(free)) + Total(RegularWages(swapped)) == InCents(SWAP_WAGES)
+    ensures RegularGain(free) == Result(0, InCents(SWAP_GAIN_60))
+    ensures RegularGain(swapped) == Result(0, InCents(SWAP_GAIN_15))
+    ensures Clause_83_f_HeldFrom(swapped) == On(heldFrom)
+  {
+    OneIncome(Income(InCents(SWAP_WAGES), on.year), on.year);
+    OneIncome(Income(0, on.year), on.year);
+  }
+
+  // Example 3: the same 75 shares pay for another incentive option instead. The wages are the same, and
+  // no gain is recognized. Example 4: they pay for a nonstatutory option, which is no disposition, and
+  // the 25 further shares are wages of $750. Example 5: unvested shares are given for vested ones.
+  const SWAP4_WAGES := StatuteNumber(750, "$750 (25 shares at $30 per share)", IrsSourceIds.CFR_s1_422_5__e_ex4)
+  const SWAP5_REALIZED := StatuteNumber(1000, "the amount realized upon such disposition, $1,000", IrsSourceIds.CFR_s1_422_5__e_ex5_p2)
+  const SWAP5_PAID := StatuteNumber(200, "the amount paid for the stock, $200", IrsSourceIds.CFR_s1_422_5__e_ex5_p2)
+  const SWAP5_WAGES := StatuteNumber(800, "as compensation $800", IrsSourceIds.CFR_s1_422_5__e_ex5_p2)
+
+  lemma Theorem_1_422_5_e_Examples3To5(f: Facts, on: Day, value: Cents)
+    ensures IsEarlySwapLot(f) && f.payment == Money && f.amountPaid == 0
+      && f.valueAtTransfer == InCents(SWAP_WAGES) && f.disposition == GivenAway(on, value, 0)
+      ==> RegularWages(f) == [Income(InCents(SWAP_WAGES), on.year)] && RegularGain(f) == Result(0, 0)
+    ensures f.award == NonstatutoryOption && f.election83b == NoElection && f.deferral == NoDeferral
+      && f.vesting == AtTransfer && f.amountPaid == 0 && f.payment == Money && f.valueAtTransfer == InCents(SWAP4_WAGES)
+      && f.disposition == StillHeld
+      ==> RegularWages(f) == [Income(InCents(SWAP4_WAGES), f.transferDate.year)]
+    ensures f.award == NonstatutoryOption && f.election83b == NoElection && f.deferral == NoDeferral
+      && f.vesting == NotYet && f.payment == Money && f.amountPaid == InCents(SWAP5_PAID)
+      && f.disposition == Sold(on, InCents(SWAP5_REALIZED), 0, true, NoExcuse)
+      ==> RegularWages(f) == [Income(InCents(SWAP5_WAGES), on.year)]
+  {}
+
+  // 26 CFR 1.424-1(c)(4), Example 2: held long enough. Example 9: half a share sold too early in a merger.
+  const KEPT_PAID := StatuteNumber(10000, "($13,000 minus E's basis of $10,000)", IrsSourceIds.CFR_s1_424_1__c_4_ex2)
+  const KEPT_SOLD := StatuteNumber(13000, "E sells the 100 shares of X Corporation stock for $13,000", IrsSourceIds.CFR_s1_424_1__c_4_ex2)
+  const KEPT_GAIN := StatuteNumber(3000, "E realizes a gain of $3,000", IrsSourceIds.CFR_s1_424_1__c_4_ex2)
+  const HALF_SOLD := StatuteNumber(25, "purchases E's one-half share for $25", IrsSourceIds.CFR_s1_424_1__c_4_ex9)
+  const HALF_WAGES := StatuteNumber(5, "E must recognize compensation income of $5", IrsSourceIds.CFR_s1_424_1__c_4_ex9_p2)
+  const HALF_VALUE := StatuteNumber(10, "the date of exercise of the option, or $10", IrsSourceIds.CFR_s1_424_1__c_4_ex9_p2)
+  const HALF_PAID := StatuteNumber(5, "one-half of the exercise price per share, or $5", IrsSourceIds.CFR_s1_424_1__c_4_ex9_p2)
+  const HALF_GAIN := StatuteNumber(15, "E recognizes an additional gain of $15", IrsSourceIds.CFR_s1_424_1__c_4_ex9_p2)
+
+  lemma Theorem_1_424_1_c_4_Examples(f: Facts, on: Day)
+    requires ValidFacts(f) && IsIncentivePart(f) && f.job == InTheJob && f.vesting == AtTransfer && f.payment == Money
+    ensures !Clause_422_a_1_LeftTooSoon(f) && f.amountPaid == InCents(KEPT_PAID)
+      && f.disposition == Sold(on, InCents(KEPT_SOLD), 0, true, NoExcuse)
+      ==> RegularWages(f) == [] && RegularGain(f) == Result(0, InCents(KEPT_GAIN))
+    ensures Clause_422_a_1_LeftTooSoon(f) && f.amountPaid == InCents(HALF_PAID) && f.valueAtTransfer == InCents(HALF_VALUE)
+      && f.disposition == Sold(on, InCents(HALF_SOLD), 0, true, NoExcuse)
+      ==> RegularWages(f) == [Income(InCents(HALF_WAGES), on.year)] && RegularGain(f) == Result(0, InCents(HALF_GAIN))
+  {
+    OneIncome(Income(InCents(HALF_WAGES), on.year), on.year);
+  }
+
   // ---------------------------------------------------------------------------
   // Coverage of the text
   // ---------------------------------------------------------------------------
@@ -1301,6 +1545,8 @@ module IRC_083_422_EquityComp {
   function ClauseCitations(): seq<ClauseCitation> {
     [
       ClauseCitation("Clause_83_a_IncomeWhenVested", [
+        IrsSourceIds.CFR_s1_422_5__e_ex4,
+        IrsSourceIds.CFR_s1_422_5__e_ex4_p2,
         IrsSourceIds.USC_s83__a,
         IrsSourceIds.USC_s83__c,
         IrsSourceIds.USC_s83__e,
@@ -1367,10 +1613,26 @@ module IRC_083_422_EquityComp {
         IrsSourceIds.CFR_s1_83_2__a_p2,
         IrsSourceIds.USC_s423__c_cont,
         IrsSourceIds.CORPUS_irs_8949_inst_2025__part_ii__b23,
-        IrsSourceIds.CORPUS_irs_8949_inst_2025__part_ii__b31
+        IrsSourceIds.CORPUS_irs_8949_inst_2025__part_ii__b31,
+        IrsSourceIds.USC_s422__c_4,
+        IrsSourceIds.CFR_s1_422_5__b_1,
+        IrsSourceIds.CFR_s1_422_5__b_3,
+        IrsSourceIds.CFR_s1_422_5__b_3_i,
+        IrsSourceIds.CFR_s1_422_5__b_3_ii,
+        IrsSourceIds.CFR_s1_422_5__e_ex1,
+        IrsSourceIds.CFR_s1_422_5__e_ex1_p2,
+        IrsSourceIds.CFR_s1_422_5__e_ex2,
+        IrsSourceIds.CFR_s1_422_5__e_ex2_p2,
+        IrsSourceIds.CFR_s1_422_5__e_ex5,
+        IrsSourceIds.CFR_s1_422_5__e_ex5_p2,
+        IrsSourceIds.CFR_s1_424_1__c_4_ex1,
+        IrsSourceIds.CFR_s1_424_1__c_4_ex2,
+        IrsSourceIds.CFR_s1_424_1__c_4_ex7
       ]),
       ClauseCitation("Clause_83_f_HeldFrom", [
+        IrsSourceIds.USC_s83__e,
         IrsSourceIds.USC_s83__f,
+        IrsSourceIds.CFR_s1_422_5__e_ex3_p3,
         IrsSourceIds.CFR_s1_83_4__a,
         IrsSourceIds.CFR_s1_422_1__b_3_ex2,
         IrsSourceIds.CORPUS_irs_pub_525_2025__statutory_stock_options__b05
@@ -1406,14 +1668,19 @@ module IRC_083_422_EquityComp {
         IrsSourceIds.USC_s422__b_cont,
         IrsSourceIds.CORPUS_irs_3921_inst_2025__specific_instructions_for_form_3921__b01
       ]),
-      ClauseCitation("Clause_422_d_ValueWithinLimit", [
+      ClauseCitation("Clause_422_d_StepWithinLimit", [
         IrsSourceIds.USC_s422__d,
         IrsSourceIds.CFR_s1_422_4__a,
         IrsSourceIds.CFR_s1_422_4__b_2,
         IrsSourceIds.CFR_s1_422_4__b_3,
-        IrsSourceIds.CFR_s1_422_4__d_ex1,
+        IrsSourceIds.CFR_s1_422_4__c,
         IrsSourceIds.CFR_s1_422_4__d_ex3,
         IrsSourceIds.CFR_s1_422_4__d_ex3_p2
+      ]),
+      ClauseCitation("Clause_422_d_ValueWithinLimit", [
+        IrsSourceIds.USC_s422__d,
+        IrsSourceIds.CFR_s1_422_4__a,
+        IrsSourceIds.CFR_s1_422_4__d_ex1
       ]),
       ClauseCitation("Clause_422_d_1_Parts", [
         IrsSourceIds.USC_s422__d,
@@ -1444,6 +1711,17 @@ module IRC_083_422_EquityComp {
         IrsSourceIds.USC_s422__a,
         IrsSourceIds.USC_s423__a,
         IrsSourceIds.USC_s424__c_1,
+        IrsSourceIds.USC_s424__c_3,
+        IrsSourceIds.USC_s424__c_4,
+        IrsSourceIds.CFR_s1_424_1__c_1,
+        IrsSourceIds.CFR_s1_424_1__c_3,
+        IrsSourceIds.CFR_s1_424_1__c_4_ex3,
+        IrsSourceIds.CFR_s1_424_1__c_4_ex4,
+        IrsSourceIds.CFR_s1_424_1__c_4_ex5,
+        IrsSourceIds.CFR_s1_424_1__c_4_ex6,
+        IrsSourceIds.CFR_s1_422_5__b_2,
+        IrsSourceIds.CFR_s1_422_5__e_ex3,
+        IrsSourceIds.CFR_s1_422_5__e_ex4,
         IrsSourceIds.CFR_s1_421_2__b_1_ii_ex1,
         IrsSourceIds.CFR_s1_421_2__b_2,
         IrsSourceIds.CFR_s1_421_2__d,
@@ -1462,6 +1740,11 @@ module IRC_083_422_EquityComp {
         IrsSourceIds.CFR_s1_421_2__b_1_i
       ]),
       ClauseCitation("Clause_421_b_Income", [
+        IrsSourceIds.CFR_s1_424_1__c_4_ex8,
+        IrsSourceIds.CFR_s1_424_1__c_4_ex9,
+        IrsSourceIds.CFR_s1_424_1__c_4_ex9_p2,
+        IrsSourceIds.CFR_s1_422_5__e_ex3,
+        IrsSourceIds.CFR_s1_422_5__e_ex3_p2,
         IrsSourceIds.USC_s421__b,
         IrsSourceIds.CFR_s1_421_2__b_1_i,
         IrsSourceIds.CFR_s1_421_2__b_1_i_p2,
@@ -1478,6 +1761,7 @@ module IRC_083_422_EquityComp {
       ]),
       ClauseCitation("Clause_422_c_2_Limited", [
         IrsSourceIds.USC_s422__c_2,
+        IrsSourceIds.CFR_s1_83_2__a_p2,
         IrsSourceIds.CFR_s1_422_1__b_2_i,
         IrsSourceIds.CFR_s1_422_1__b_2_ii,
         IrsSourceIds.CFR_s1_422_1__b_3_ex3,
@@ -1558,7 +1842,9 @@ module IRC_083_422_EquityComp {
         IrsSourceIds.SEC_CFR_s1_421_2,
         IrsSourceIds.SEC_CFR_s1_422_1,
         IrsSourceIds.SEC_CFR_s1_422_4,
-        IrsSourceIds.SEC_CFR_s1_423_1
+        IrsSourceIds.SEC_CFR_s1_422_5,
+        IrsSourceIds.SEC_CFR_s1_423_1,
+        IrsSourceIds.SEC_CFR_s1_424_1
       ],
       ClauseCitations(),
       [
@@ -1586,7 +1872,6 @@ module IRC_083_422_EquityComp {
         OutOfScopeBlock(IrsSourceIds.USC_s421__c_1, "An option that the estate or an heir exercises. Not covered here. The engine has no fact for it."),
         OutOfScopeBlock(IrsSourceIds.USC_s421__c_2, "An option that the estate or an heir exercises. Not covered here. The engine has no fact for it."),
         OutOfScopeBlock(IrsSourceIds.USC_s421__c_3, "An option that the estate or an heir exercises. Not covered here. The engine has no fact for it."),
-        OutOfScopeBlock(IrsSourceIds.USC_s422__c_4, "Terms an incentive option may have. Paying with other shares moves basis between shares (26 CFR 1.422-5(b)): not covered yet, and the engine has no fact for it."),
         OutOfScopeBlock(IrsSourceIds.USC_s423__b, "A term that the purchase plan must have. The corporation files Form 3922 for a plan that meets section 423(b), and no fact here or in the engine holds plan terms."),
         OutOfScopeBlock(IrsSourceIds.USC_s423__b_1, "A term that the purchase plan must have. The corporation files Form 3922 for a plan that meets section 423(b), and no fact here or in the engine holds plan terms."),
         OutOfScopeBlock(IrsSourceIds.USC_s423__b_2, "A term that the purchase plan must have. The corporation files Form 3922 for a plan that meets section 423(b), and no fact here or in the engine holds plan terms."),
@@ -1601,8 +1886,6 @@ module IRC_083_422_EquityComp {
         OutOfScopeBlock(IrsSourceIds.USC_s424__a, "A new corporation takes over an option, or the stockholders vote later. The grant date is a fact, stated with these rules."),
         OutOfScopeBlock(IrsSourceIds.USC_s424__b, "Shares received in a split or a tax-free exchange count as the shares bought. The facts state the lot after it."),
         OutOfScopeBlock(IrsSourceIds.USC_s424__c_2, "Joint ownership is not a disposition until it ends for the other owner. The disposition is a fact here."),
-        OutOfScopeBlock(IrsSourceIds.USC_s424__c_3, "Paying for an incentive option with option shares held too short is a disposition of those shares. The basis then moves between shares: not covered yet, and the engine has no fact for it."),
-        OutOfScopeBlock(IrsSourceIds.USC_s424__c_4, "A transfer to a spouse is not a disposition and the spouse goes on with the same facts: `StillHeld`."),
         OutOfScopeBlock(IrsSourceIds.USC_s424__d, "Whose shares count for the 10 percent rule, and which corporations are related. Both are facts that the corporation knows."),
         OutOfScopeBlock(IrsSourceIds.USC_s424__e, "Whose shares count for the 10 percent rule, and which corporations are related. Both are facts that the corporation knows."),
         OutOfScopeBlock(IrsSourceIds.USC_s424__f, "Whose shares count for the 10 percent rule, and which corporations are related. Both are facts that the corporation knows."),
@@ -1679,7 +1962,7 @@ module IRC_083_422_EquityComp {
         OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__c, "Reserved: no text."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_83_7__d, "An effective date or an old transition rule. It changes nothing for 2025."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_421_2__b_1_ii, "The heading of the paragraphs or examples below it."),
-        OutOfScopeBlock(IrsSourceIds.CFR_s1_421_2__b_3, "A pointer to the rules on paying with other shares."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_421_2__b_3, "A pointer to the rules on paying with other shares, which `OldShares` covers."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_421_2__c_1, "An option that the estate or an heir exercises. Not covered here. The engine has no fact for it."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_421_2__c_1_p2, "An option that the estate or an heir exercises. Not covered here. The engine has no fact for it."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_421_2__c_1_p3, "An option that the estate or an heir exercises. Not covered here. The engine has no fact for it."),
@@ -1704,11 +1987,11 @@ module IRC_083_422_EquityComp {
         OutOfScopeBlock(IrsSourceIds.CFR_s1_421_2__f, "An effective date or an old transition rule. It changes nothing for 2025."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_422_1__b_3, "The heading of the paragraphs or examples below it."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b, "The heading of the paragraphs or examples below it."),
-        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_1, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrantsInYear`."),
-        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_4, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrantsInYear`."),
-        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_4_p2, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrantsInYear`."),
-        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_5, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrantsInYear`."),
-        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_6, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrantsInYear`."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_1, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrants`."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_4, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrants`."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_4_p2, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrants`."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_5, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrants`."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__b_6, "Which earlier options count in a year. The value of those that count is a fact, `earlierGrants`."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__d, "The heading of the paragraphs or examples below it."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__d_ex2, "An example on which options count in a year. The arithmetic is that of Example 3; the sweep runs each amount."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__d_ex2_p2, "An example on which options count in a year. The arithmetic is that of Example 3; the sweep runs each amount."),
@@ -1717,8 +2000,81 @@ module IRC_083_422_EquityComp {
         OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__d_ex5, "An example on which options count in a year. The arithmetic is that of Example 3; the sweep runs each amount."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__d_ex5_p2, "An example on which options count in a year. The arithmetic is that of Example 3; the sweep runs each amount."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_422_4__d_ex5_p3, "An example on which options count in a year. The arithmetic is that of Example 3; the sweep runs each amount."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_5__a, "Terms that an incentive option may have, or that end it. Whether the option is one is a fact, from Form 3921."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_5__c, "Extra pay at the exercise is ordinary wages (section 61), beside the shares. Form W-2 has it."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_5__d_1, "Terms that an incentive option may have, or that end it. Whether the option is one is a fact, from Form 3921."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_5__d_2, "Terms that an incentive option may have, or that end it. Whether the option is one is a fact, from Form 3921."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_5__d_3, "Terms that an incentive option may have, or that end it. Whether the option is one is a fact, from Form 3921."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_5__e, "The heading of the examples below it."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_5__f_1, "An effective date or an old transition rule. It changes nothing for 2025."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_422_5__f_2, "An effective date or an old transition rule. It changes nothing for 2025."),
         OutOfScopeBlock(IrsSourceIds.CFR_s1_423_1__b, "Pointers to other sections."),
-        OutOfScopeBlock(IrsSourceIds.CFR_s1_423_1__c, "An effective date or an old transition rule. It changes nothing for 2025.")
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_423_1__c, "An effective date or an old transition rule. It changes nothing for 2025."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_1, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex1, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex10, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex11, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex11_p2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex2_p2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex3, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex3_p2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex4, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex4_p2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex5, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex6, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex6_p2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex7, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex7_p2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex8, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex8_p2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex9, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_10_ex9_p2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_3, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_4_i, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_4_ii, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_4_iii, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_5, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_5_i, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_5_ii, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_5_iii, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_5_iv, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_5_v, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_6, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_7, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_8, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_9, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__a_9_p2, "A new corporation takes over an option after a merger or a split. The grant date, price and value at grant are facts, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__b_1, "Shares received in a split or a tax-free exchange count as the shares bought. The facts state the lot after it."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__b_2, "Shares received in a split or a tax-free exchange count as the shares bought. The facts state the lot after it."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__c_2, "Joint ownership is not a disposition until it ends for the other owner. The disposition is a fact here."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__c_2_p2, "Joint ownership is not a disposition until it ends for the other owner. The disposition is a fact here."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__c_4, "The heading of the examples below it."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__d, "Whose shares count for the 10 percent rule. The answer is a fact, `ownsOverTenPercent`."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_1, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_2, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_3, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_4_i, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_4_ii, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_4_iii, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_4_iii_p2, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_4_iv, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_4_v, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_4_vi, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_4_vii, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_4_viii, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_5, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_6, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_7, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_7_ex1, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_7_ex2, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__e_7_ex3, "When a changed option is a new grant. The grant date and the value at grant (for a purchase plan the highest of the values) are facts, stated after the change."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__f, "Which corporations are related. The job is a fact here, stated with this rule."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__g_1, "An effective date or an old transition rule. It changes nothing for 2025."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__g_2, "An effective date or an old transition rule. It changes nothing for 2025."),
+        OutOfScopeBlock(IrsSourceIds.CFR_s1_424_1__g_3, "An effective date or an old transition rule. It changes nothing for 2025.")
       ]
     )
   }
