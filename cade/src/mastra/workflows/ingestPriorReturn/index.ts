@@ -3,6 +3,8 @@
  * PDF without overloading Cade's chat context:
  *   inspect (page count / encryption check) → chunked vision triage →
  *   per-form-group stateless vision extraction → atomic tax_facts write.
+ * With REDACT_IDS on the same steps get the pages' text in place of pictures,
+ * read on this computer and with tokens in it (pageTexts.ts).
  */
 
 import { createStep, createWorkflow } from "@mastra/core/workflows";
@@ -17,9 +19,12 @@ import {
 } from "../../db/priorYearIngestRuns";
 import { recordFacts } from "../../db/taxFacts";
 import { getDocumentById } from "../../db/userDocuments";
-import { requireVisionAllowed } from "../../redact/attachments";
+import { redactIds } from "../../models";
+import { ImportError, withoutDetails } from "./errors";
 import { extractAllGroups } from "./extractors";
-import { inspectPdf } from "./pdfPages";
+import { returnTexts } from "./pageTexts";
+import { returnPictures } from "./pdfPages";
+import type { ReturnPages } from "./returnPages";
 import { buildPriorYearTaxFacts } from "./toFacts";
 import { triagePriorReturnPdf } from "./triage";
 
@@ -48,13 +53,13 @@ async function saveRunResult(params: {
   scope: Scope;
   runId: string;
   started: number;
-  pageCount: number;
+  pages: ReturnPages;
   plan: Awaited<ReturnType<typeof triagePriorReturnPdf>>;
   extracted: Awaited<ReturnType<typeof extractAllGroups>>;
   filingTaxYear: number;
   filename: string;
 }): Promise<IngestPriorReturnOutput> {
-  const { scope, runId, started, pageCount, plan, extracted, filingTaxYear, filename } = params;
+  const { scope, runId, started, pages, plan, extracted, filingTaxYear, filename } = params;
   await updatePriorYearProgress(scope, runId, { stage: "saving" });
   const facts = buildPriorYearTaxFacts(
     scope,
@@ -64,22 +69,25 @@ async function saveRunResult(params: {
     plan.groups,
     plan.formsDetected,
   );
+  const warnings = [...plan.warnings, ...pages.warnings];
+  /* The card shows a run's warnings with the return it read. With no return to show, they are why. */
+  if (facts.length === 0 && pages.warnings.length > 0) throw new ImportError(warnings.join(" "));
   if (facts.length > 0) await recordFacts(scope, facts);
   const factsWritten = facts.map((fact) => fact.key);
   const durationMs = Date.now() - started;
   await completePriorYearRun(scope, runId, {
     formsDetected: plan.formsDetected,
     factsWritten,
-    warnings: plan.warnings,
+    warnings,
     durationMs,
   });
   return {
     runId,
     status: "completed",
-    pageCount,
+    pageCount: pages.count,
     formsDetected: plan.formsDetected,
     factsWritten,
-    warnings: plan.warnings,
+    warnings,
     tokens: {
       input: plan.tokens.input + extracted.tokens.input,
       output: plan.tokens.output + extracted.tokens.output,
@@ -88,21 +96,23 @@ async function saveRunResult(params: {
   };
 }
 
-/* Core runner shared by the Mastra workflow and the prior-year eval harness. */
-export async function runPriorReturnIngestFromBytes(params: {
+export interface IngestFromBytesParams {
   scope: Scope;
   runId: string;
   filingTaxYear: number;
   filename: string;
   bytes: Uint8Array;
-}): Promise<IngestPriorReturnOutput> {
+}
+
+async function ingest(params: IngestFromBytesParams): Promise<IngestPriorReturnOutput> {
   const started = Date.now();
   const { scope, runId, filingTaxYear, filename, bytes } = params;
   const expectedPriorYear = filingTaxYear - 1;
-  const { pageCount } = await inspectPdf(bytes);
+  const pages = redactIds() ? await returnTexts(scope, bytes) : await returnPictures(bytes);
+  const pageCount = pages.count;
   await updatePriorYearProgress(scope, runId, { stage: "triaging", pageCount, pagesTriaged: 0 });
 
-  const plan = await triagePriorReturnPdf(bytes, pageCount, {
+  const plan = await triagePriorReturnPdf(pages, {
     expectedPriorYear,
     onBatchDone: async (pagesTriaged) => {
       await updatePriorYearProgress(scope, runId, { pagesTriaged });
@@ -117,19 +127,30 @@ export async function runPriorReturnIngestFromBytes(params: {
   });
 
   const targetYear = plan.detectedReturnYear ?? expectedPriorYear;
-  const extracted = await extractAllGroups(plan.groups, bytes, targetYear, async (completed) => {
+  const extracted = await extractAllGroups(plan.groups, pages, targetYear, async (completed) => {
     await updatePriorYearProgress(scope, runId, { groupsCompleted: completed });
   });
   return saveRunResult({
     scope,
     runId,
     started,
-    pageCount,
+    pages,
     plan,
     extracted,
     filingTaxYear,
     filename,
   });
+}
+
+/* Core runner shared by the Mastra workflow and the prior-year eval harness. */
+export async function runPriorReturnIngestFromBytes(
+  params: IngestFromBytesParams,
+): Promise<IngestPriorReturnOutput> {
+  try {
+    return await ingest(params);
+  } catch (error) {
+    throw withoutDetails(error);
+  }
 }
 
 const runStep = createStep({
@@ -172,8 +193,6 @@ export async function startPriorReturnIngest(
   scope: Scope,
   input: { filingTaxYear: number; documentId: string; filename: string },
 ): Promise<string> {
-  /* Before a run row exists: with ID redaction on the run could only fail. */
-  requireVisionAllowed();
   const runId = await createPriorYearRun(scope, {
     documentId: input.documentId,
     filename: input.filename,

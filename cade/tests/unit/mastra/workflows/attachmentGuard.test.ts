@@ -1,159 +1,159 @@
-import { PDFDocument } from "@cantoo/pdf-lib";
+import { PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
 import { Agent } from "@mastra/core/agent";
-import { MASTRA_RESOURCE_ID_KEY, RequestContext } from "@mastra/core/request-context";
-import { Hono } from "hono";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ExtractionGroup } from "../../../../src/mastra/workflows/ingestPriorReturn/triage";
+import { z } from "zod";
+import { extractFormGroup } from "../../../../src/mastra/workflows/ingestPriorReturn/extractors";
+import { TEXT_RULES } from "../../../../src/mastra/workflows/ingestPriorReturn/pageTexts";
+import {
+  renderPagesToPng,
+  returnPictures,
+  slicePdfPages,
+} from "../../../../src/mastra/workflows/ingestPriorReturn/pdfPages";
+import {
+  type ExtractionGroup,
+  triagePriorReturnPdf,
+} from "../../../../src/mastra/workflows/ingestPriorReturn/triage";
+import { runVisionJudge } from "../../../../src/mastra/workflows/ingestPriorReturn/visionJudge";
 
 /*
- * Prior-year import reads a PDF with a vision model. With REDACT_IDS on no page
- * of it may reach a model, from any way in: the route, the helper that starts a
- * run, the workflow started directly, or bytes handed to a step. The user is
- * told why. Every model call of the import is Agent.generate, so the tests
- * watch that one method.
+ * What the prior-year import's one model call may carry. With REDACT_IDS on it is
+ * text or nothing, whoever built the request (tests/integration/priorYearRedacted.test.ts
+ * runs the import itself). With it off the requests are the ones they always
+ * were. Every model call of the import is Agent.generate, so the tests watch
+ * that one method.
  */
 
-const dir = mkdtempSync(path.join(tmpdir(), "openreturn-attachment-guard-test-"));
-process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
-process.env.DOCUMENTS_PATH = path.join(dir, "documents");
-
-const { Mastra } = await import("@mastra/core");
-const { createStorage } = await import("../../../../src/mastra/server/storage");
-const filings = await import("../../../../src/mastra/db/filings");
-const runs = await import("../../../../src/mastra/db/priorYearIngestRuns");
-const { createDocument } = await import("../../../../src/mastra/db/userDocuments");
-const { startPriorYearIngestRoute } =
-  await import("../../../../src/mastra/server/routes/priorYear");
-const { ingestPriorReturnWorkflow, runPriorReturnIngestFromBytes, startPriorReturnIngest } =
-  await import("../../../../src/mastra/workflows/ingestPriorReturn");
-const { extractFormGroup } =
-  await import("../../../../src/mastra/workflows/ingestPriorReturn/extractors");
-const { triageBatchSchema } =
-  await import("../../../../src/mastra/workflows/ingestPriorReturn/schemas");
-const { triagePriorReturnPdf } =
-  await import("../../../../src/mastra/workflows/ingestPriorReturn/triage");
-const { runVisionJudge } =
-  await import("../../../../src/mastra/workflows/ingestPriorReturn/visionJudge");
-
-const userId = "owner-test";
-const scope = { userId, filingId: crypto.randomUUID() };
-const filename = "return-2024.pdf";
 const group: ExtractionGroup = {
   id: "one",
   kind: "federal_schedule_1",
-  pages: [1],
+  pages: [2],
   formCodes: ["schedule_1"],
 };
-const notice = /ID redaction.*type.*chat/i;
-
-/* A real one-page PDF: the import can parse and render it, so only the guard stops it. */
 let bytes: Uint8Array;
-let documentId: string;
 
 beforeAll(async () => {
-  new Mastra({
-    workflows: { ingestPriorReturn: ingestPriorReturnWorkflow },
-    storage: await createStorage(),
-    logger: false,
-  });
-  await filings.createOwnerFiling({ ...scope, taxYear: 2025 });
   const pdf = await PDFDocument.create();
-  pdf.addPage([50, 50]);
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  for (const text of ["Form 1040 2024", "Schedule 1 2024"]) {
+    pdf.addPage([200, 100]).drawText(text, { x: 10, y: 50, size: 10, font });
+  }
   bytes = await pdf.save();
-  const stored = await createDocument({
-    ...scope,
-    category: "uploads",
-    filename,
-    storageSlug: "return-2024",
-    extension: "pdf",
-    bytes,
-    mimeType: "application/pdf",
-  });
-  documentId = stored.id;
 });
 
+const answer = { pages: [], schedule1Lines: [] };
 beforeEach(() => {
-  vi.stubEnv("REDACT_IDS", "1");
   vi.stubEnv("CADE_MODEL", "anthropic/scripted");
   vi.stubEnv("CADE_MODEL_URL", "");
-  vi.spyOn(Agent.prototype, "generate").mockResolvedValue({
-    object: { pages: [], schedule1Lines: [] },
-    usage: {},
-  } as never);
+  vi.spyOn(Agent.prototype, "generate").mockResolvedValue({ object: answer, usage: {} } as never);
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
-describe("prior-year import with REDACT_IDS on", () => {
-  it("is refused at the route with the reason, and starts no run", async () => {
-    const app = new Hono();
-    const route = startPriorYearIngestRoute as unknown as {
-      path: string;
-      handler: (ctx: never) => Response;
-    };
-    app.post(route.path, (ctx) => {
-      const requestContext = new RequestContext([[MASTRA_RESOURCE_ID_KEY, userId]]);
-      ctx.set("requestContext" as never, requestContext as never);
-      return route.handler(ctx as never);
-    });
-    const response = await app.request(route.path, {
-      method: "POST",
-      body: JSON.stringify({ documentId }),
-    });
-    expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: expect.stringMatching(notice) });
-    expect(await runs.listPriorYearRuns(scope)).toEqual([]);
+describe("a model call of the import with REDACT_IDS on", () => {
+  beforeEach(() => vi.stubEnv("REDACT_IDS", "1"));
+  const judge = (content: unknown) =>
+    runVisionJudge("test", "test", [{ role: "user", content }], z.object({}));
+
+  it.each([
+    ["a PDF", { type: "file", data: "JVBERi0=", mediaType: "application/pdf" }],
+    ["a picture's bytes", { type: "image", image: new Uint8Array([137, 80]) }],
+    ["a link", { type: "image", image: new URL("https://files.example.com/w2.png") }],
+    ["a part of a type nobody has heard of", { type: "hologram", data: "JVBERi0=" }],
+    ["no part at all", null],
+  ])("is stopped when it holds %s", async (_, part) => {
+    await expect(judge([{ type: "text", text: "Page 1" }, part])).rejects.toThrow(
+      /nothing was sent.*something other than text/,
+    );
     expect(Agent.prototype.generate).not.toHaveBeenCalled();
   });
 
-  it("is refused by the helper that starts a run, before a run exists", async () => {
-    await expect(
-      startPriorReturnIngest(scope, { filingTaxYear: 2025, documentId, filename }),
-    ).rejects.toThrow(notice);
-    expect(await runs.listPriorYearRuns(scope)).toEqual([]);
-    expect(Agent.prototype.generate).not.toHaveBeenCalled();
+  it("goes out when it holds text", async () => {
+    await judge([{ type: "text", text: "Page 1" }]);
+    await judge("Page 1");
+    expect(Agent.prototype.generate).toHaveBeenCalledTimes(2);
   });
 
-  it("sends no page when the PDF's bytes are handed to any step of the import", async () => {
-    const ingest = { scope, runId: "none", filingTaxYear: 2025, filename };
-    await expect(runPriorReturnIngestFromBytes({ ...ingest, bytes })).rejects.toThrow(notice);
-    await expect(triagePriorReturnPdf(bytes, 1)).rejects.toThrow(notice);
-    await expect(extractFormGroup(group, bytes, 2024)).rejects.toThrow(notice);
-    const pages = [{ role: "user" as const, content: [{ type: "file", data: "JVBERi0=" }] }];
-    await expect(runVisionJudge("test", "test", pages, triageBatchSchema)).rejects.toThrow(notice);
-    expect(Agent.prototype.generate).not.toHaveBeenCalled();
-  });
-
-  it("fails with the reason when the workflow is started directly on a stored PDF", async () => {
-    const runId = await runs.createPriorYearRun(scope, { documentId, filename });
-    const run = await ingestPriorReturnWorkflow.createRun({ resourceId: userId });
-    const result = await run.start({
-      inputData: { runId, ...scope, filingTaxYear: 2025, documentId },
-    });
-    expect(result.status).toBe("failed");
-    /* The run's row is what the web app shows the user. */
-    expect(await runs.listPriorYearRuns(scope)).toMatchObject([
-      { id: runId, status: "failed", error: expect.stringMatching(notice) },
-    ]);
+  it("is stopped when a step is given the return as pictures", async () => {
+    const pages = await returnPictures(bytes);
+    await expect(triagePriorReturnPdf(pages)).rejects.toThrow(/nothing was sent/);
+    await expect(extractFormGroup(group, pages, 2024)).rejects.toThrow(/nothing was sent/);
     expect(Agent.prototype.generate).not.toHaveBeenCalled();
   });
 });
 
-describe("prior-year import with REDACT_IDS off", () => {
-  it("still builds PNG triage and native PDF extraction requests", async () => {
+describe("the import's requests with REDACT_IDS off", () => {
+  beforeEach(() => {
     vi.stubEnv("REDACT_IDS", "0");
-    await triagePriorReturnPdf(bytes, 1);
-    await extractFormGroup(group, bytes, 2024);
-    const calls = vi.mocked(Agent.prototype.generate).mock.calls;
-    expect(calls).toHaveLength(2);
-    expect(JSON.stringify(calls[0][0])).toContain("image/png");
-    expect(JSON.stringify(calls[1][0])).toContain("application/pdf");
+    /* A saved PDF holds the time it was made. */
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-01-02T03:04:05Z") });
+  });
+  const base64 = (part: Uint8Array) => Buffer.from(part).toString("base64");
+  const picture = async (page: number, scale: number, label: string) => {
+    const [{ base64Png }] = await renderPagesToPng(bytes, [page], scale);
+    return [
+      { type: "text", text: `--- Original Page ${page} ---` },
+      {
+        type: "file",
+        data: base64Png,
+        mediaType: "image/png",
+        filename: `${label}-p${page}.png`,
+      },
+    ];
+  };
+  const sent = () => {
+    const { calls, contexts } = vi.mocked(Agent.prototype.generate).mock;
+    const instructions = contexts.map((agent) => (agent as unknown as Agent).getInstructions());
+    expect(JSON.stringify(instructions)).toContain("tax");
+    expect(JSON.stringify(instructions)).not.toContain(TEXT_RULES.slice(0, 40));
+    return calls.map(([messages]) => messages);
+  };
+  const triagePrompt =
+    "Classify these 2 tax return pages (Original Pages 1, 2). Return one entry per page.";
+  const extractPrompt = "Extract from tax year 2024 forms (schedule_1) on pages 2.";
+
+  it("are labeled pictures for triage and a slice of the PDF for a model that reads PDFs", async () => {
+    const pages = await returnPictures(bytes);
+    await triagePriorReturnPdf(pages);
+    await extractFormGroup(group, pages, 2024);
+    const triage = [
+      { type: "text", text: triagePrompt },
+      ...(await picture(1, 0.9, "triage-p1-2")),
+      ...(await picture(2, 0.9, "triage-p1-2")),
+    ];
+    const extract = [
+      { type: "text", text: extractPrompt },
+      { type: "text", text: "Attached PDF contains original pages: 2." },
+      {
+        type: "file",
+        data: base64(await slicePdfPages(bytes, [2])),
+        mediaType: "application/pdf",
+        filename: "one.pdf",
+      },
+    ];
+    expect(sent()).toEqual([
+      [{ role: "user", content: triage }],
+      [{ role: "user", content: extract }],
+    ]);
+  });
+
+  it("are pictures for both steps with any other model", async () => {
+    vi.stubEnv("CADE_MODEL_URL", "http://localhost:9/v1");
+    await extractFormGroup(group, await returnPictures(bytes), 2024);
+    const extract = [{ type: "text", text: extractPrompt }, ...(await picture(2, 1.5, "one"))];
+    expect(sent()).toEqual([[{ role: "user", content: extract }]]);
+  });
+
+  it("give back the answer as the model wrote it, whatever its texts look like", async () => {
+    const schema = z.object({ payers: z.array(z.string()) });
+    const object = { payers: ["Bank [SSN-1] (?)", ""] };
+    vi.mocked(Agent.prototype.generate).mockResolvedValue({ object, usage: {} } as never);
+    const { ask } = await returnPictures(bytes);
+    const request = { step: "extract", id: "one", label: "one", instructions: "", prompt: "" };
+    const judged = await ask({ ...request, step: "extract", pages: [1], schema });
+    expect(judged.output).toEqual(object);
   });
 });

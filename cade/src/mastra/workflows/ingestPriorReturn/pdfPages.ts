@@ -5,9 +5,12 @@
  */
 
 import { PDFDocument } from "@cantoo/pdf-lib";
+import { modelReadsPdf } from "../../models";
+import type { ReturnPages } from "./returnPages";
+import { runVisionJudge } from "./visionJudge";
 
-export const TRIAGE_RENDER_SCALE = 0.9;
-export const EXTRACT_RENDER_SCALE = 1.5;
+const TRIAGE_RENDER_SCALE = 0.9;
+const EXTRACT_RENDER_SCALE = 1.5;
 
 export interface PdfInspection {
   pageCount: number;
@@ -125,4 +128,23 @@ export async function buildVisionMessages(
     }
   }
   return [{ role: "user" as const, content: parts }];
+}
+
+/* The return as pictures: what the model steps are shown unless REDACT_IDS is on. */
+export async function returnPictures(bytes: Uint8Array): Promise<ReturnPages> {
+  const { pageCount } = await inspectPdf(bytes);
+  return {
+    count: pageCount,
+    readable: Array.from({ length: pageCount }, (_, index) => index + 1),
+    warnings: [],
+    ask: async ({ step, id, label, instructions, prompt, pages, schema }) => {
+      /* Always render labeled PNGs for triage so original 1-based page numbers never drift. */
+      const opts =
+        step === "triage"
+          ? { scale: TRIAGE_RENDER_SCALE, useNativePdf: false, label }
+          : { scale: EXTRACT_RENDER_SCALE, useNativePdf: modelReadsPdf("cade"), label };
+      const messages = await buildVisionMessages(prompt, bytes, pages, opts);
+      return runVisionJudge(id, instructions, messages, schema);
+    },
+  };
 }

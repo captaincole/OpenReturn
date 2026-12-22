@@ -8,20 +8,35 @@ import { redactIds } from "../models";
  */
 export const ATTACHMENT_WITHHELD = "[Attachment withheld for ID redaction.]";
 
-/* What the taxpayer reads where nothing can carry on without the file (prior-year import). */
-export const ATTACHMENT_NOTICE =
-  "ID redaction is on, and the import of last year's return sends its pages to the model as pictures. Please type the relevant details in chat instead.";
-
-/* Every model call that carries file bytes or rendered pages calls this first. */
-export function requireVisionAllowed(): void {
-  if (redactIds()) throw new Error(ATTACHMENT_NOTICE);
-}
-
 /* The part types that carry a file, as Mastra, the AI SDK and the providers name them. */
 const FILE_PART = /^(?:file|image|audio|media|source-document|(?:image|file)-(?:data|url))$/;
 
 export const isFilePart = (part: { type?: unknown }) =>
   typeof part.type === "string" && FILE_PART.test(part.type);
+
+export class OutboundFileError extends Error {
+  constructor() {
+    super(
+      "The request to the model was stopped and nothing was sent: it held something other than " +
+        "text. This is a fault in REDACT_IDS, not in your file. Please report it.",
+    );
+    this.name = "OutboundFileError";
+  }
+}
+
+/*
+ * A model call outside a conversation has no IdRedactor, so one that can carry a
+ * file checks its messages here first: with REDACT_IDS on they hold text or
+ * nothing is sent. Text is the only part let through, so a kind of file part that
+ * no list knows is stopped too.
+ */
+export function stopIfFilesRemain(messages: ReadonlyArray<{ content: unknown }>): void {
+  if (!redactIds()) return;
+  const isText = (part: unknown) =>
+    typeof part === "string" || (part as { type?: unknown } | null)?.type === "text";
+  const parts = messages.flatMap(({ content }) => content);
+  if (!parts.every(isText)) throw new OutboundFileError();
+}
 
 /*
  * The bytes and the name of a file part, in each shape Mastra, the AI SDK and

@@ -4,9 +4,8 @@
  * and groups relevant pages into focused <=6-page form-group extraction jobs.
  */
 
-import { buildVisionMessages, TRIAGE_RENDER_SCALE } from "./pdfPages";
+import type { ReturnPages } from "./returnPages";
 import { triageBatchSchema, type FormCode, type TriagedPage } from "./schemas";
-import { runVisionJudge } from "./visionJudge";
 
 export const TRIAGE_BATCH_SIZE = 8;
 export const MAX_GROUP_PAGES = 6;
@@ -181,30 +180,25 @@ export function planExtractionGroups(
 }
 
 export async function triagePriorReturnPdf(
-  bytes: Uint8Array,
-  pageCount: number,
+  pages: ReturnPages,
   opts?: { expectedPriorYear?: number; onBatchDone?: (pagesTriaged: number) => Promise<void> },
 ): Promise<TriagePlan> {
-  const allPages = Array.from({ length: pageCount }, (_, index) => index + 1);
-  const batches = chunkArray(allPages, TRIAGE_BATCH_SIZE);
+  const batches = chunkArray(pages.readable, TRIAGE_BATCH_SIZE);
   let triagedCount = 0;
   let inputTokens = 0;
   let outputTokens = 0;
 
   const batchOutputs = await runWithConcurrency(batches, TRIAGE_CONCURRENCY, async (batch) => {
     const prompt = `Classify these ${batch.length} tax return pages (Original Pages ${batch.join(", ")}). Return one entry per page.`;
-    /* Always render labeled PNGs for triage so original 1-based page numbers never drift. */
-    const messages = await buildVisionMessages(prompt, bytes, batch, {
-      scale: TRIAGE_RENDER_SCALE,
-      useNativePdf: false,
+    const judged = await pages.ask({
+      step: "triage",
+      id: "prior-year-triage",
       label: `triage-p${batch[0]}-${batch[batch.length - 1]}`,
+      instructions: TRIAGE_INSTRUCTIONS,
+      prompt,
+      pages: batch,
+      schema: triageBatchSchema,
     });
-    const judged = await runVisionJudge(
-      "prior-year-triage",
-      TRIAGE_INSTRUCTIONS,
-      messages,
-      triageBatchSchema,
-    );
     inputTokens += judged.inputTokens;
     outputTokens += judged.outputTokens;
     triagedCount += batch.length;

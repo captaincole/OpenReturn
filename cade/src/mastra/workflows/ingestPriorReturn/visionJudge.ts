@@ -2,12 +2,14 @@
  * Stateless vision judge helper (same pattern as canon/src/mastra/judge.ts):
  * one request with strict structured output, no memory, no tools, and no
  * second structuring pass — reliable on both Anthropic/Google and local Gemma 4.
+ * It is the import's only model call. With REDACT_IDS on it carries text only.
  */
 
 import { Agent } from "@mastra/core/agent";
 import type { z } from "zod";
-import { modelFor, reasoningOptions } from "../../models";
-import { requireVisionAllowed } from "../../redact/attachments";
+import { modelFor, reasoningOptions, redactIds } from "../../models";
+import { stopIfFilesRemain } from "../../redact/attachments";
+import { ConsoleLogger } from "../../server/consoleLogger";
 
 /* High ceiling so thinking/reasoning models reading multi-page scans never truncate JSON output. */
 const MAX_OUTPUT_TOKENS = 16_384;
@@ -24,14 +26,15 @@ export async function runVisionJudge<Schema extends z.ZodType>(
   messages: Array<{ role: "user"; content: unknown }>,
   schema: Schema,
 ): Promise<VisionJudgeResult<z.infer<Schema>>> {
-  /* The import's only model call: with ID redaction on, no page or PDF reaches it. */
-  requireVisionAllowed();
+  stopIfFilesRemain(messages);
   const agent = new Agent({
     id,
     name: id,
     instructions,
     model: modelFor("cade"),
   });
+  /* An agent of its own logs with Mastra's logger, which prints a failed request in full. */
+  if (redactIds()) agent.__setLogger(new ConsoleLogger({ name: "openreturn", level: "info" }));
 
   const result = await agent.generate(messages as never, {
     structuredOutput: { schema, errorStrategy: "strict" },

@@ -5,7 +5,6 @@
  */
 
 import { createTool } from "@mastra/core/tools";
-import { priorYearWorkpaper } from "@openreturn/engine";
 import {
   makeDependentFactKey,
   PRIOR_YEAR_RETURN_KEYS,
@@ -19,6 +18,7 @@ import { listPriorYearRuns } from "../../db/priorYearIngestRuns";
 import { listFacts, recordFacts, type TaxFact } from "../../db/taxFacts";
 import { loadAndEvaluateScenario } from "../../loadScenario";
 import { cadeRequestContextSchema } from "../../server/requestContext";
+import { workpaperOf } from "../../workflows/ingestPriorReturn/workpaper";
 import { recordAndReview } from "../core/aiDecisions";
 import { requireUserContext } from "../core/userContext";
 import { slugify } from "./ingestShared";
@@ -192,7 +192,7 @@ export const getPriorYearSummary = createTool({
       listPriorYearRuns(scope, 5),
     ]);
     return {
-      workpaper: priorYearWorkpaper(scenario),
+      workpaper: workpaperOf(scenario, runs),
       latestRun: runs[0] ?? null,
     };
   },
