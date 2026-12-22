@@ -15,6 +15,10 @@
  *   - Credits that § 38(b) no longer lists (most of Form 3800 Part IV line 2, and lines 1zz, 4y, 4z).
  *     The engine does figure these carryforwards.
  *   - A research credit carryover. It shares the § 41(g) limit. The engine reports a gap.
+ *   - A payroll tax credit election on a passive research credit (§§ 41(h) and 469). No text says how Form
+ *     8582-CR treats the elected portion. `ValidFacts` refuses such a credit. The engine does figure it.
+ *   - What the taxpayer has left of a passive credit: the part that § 469 disallows, and the excess of a
+ *     passive research credit over § 41(g). Form 8582-CR carries the first. No line prints the second.
  *   - A joint return with a carryover from another filing status or spouse. The engine reports a gap.
  *   - How much of the unused 2025 credit the 2024 return can use (§ 39(b)). That is another return.
  */
@@ -155,6 +159,18 @@ module IRC_038_GeneralBusinessCredit {
     "§ 50(a)(5) adjusts the carryovers for a recapture. Line 4 enters column (f), which is before it."
   )
 
+  datatype PassiveRecaptureReading = AdjustedOnce | SubtractedAgain
+  // Form 8582-CR lowers a passive carryover by a recapture before its limit, so column (e) holds what is
+  // left after it. Column (i) then subtracts column (h), the same recapture, from column (e).
+  const ACTIVE_PASSIVE_RECAPTURE_RULE: RuleChoice<PassiveRecaptureReading> := RuleChoice(
+    "38-PASSIVE-RECAPTURE-ONCE",
+    AdjustedOnce,
+    SubtractedAgain,
+    IrsSourceIds.USC_s50__a_5 + "; " + IrsSourceIds.CORPUS_irs_8582cr_inst_2025__prior_year_unallowed_credits__b01,
+    IrsSourceIds.CORPUS_irs_3800_inst_2025__part_iv_2__b04,
+    "§ 50(a)(5) adjusts a carryover for a recapture, one time. The Form 8582-CR instructions adjust the prior year credit before the passive limit. Column (i) of Part IV would take the same amount off again."
+  )
+
   datatype PayrollReading = NotABusinessCredit | InTheLimitOnly
   // Form 3800 line 37 is the smaller of line 29 or line 36, and line 36 holds the whole research credit.
   // The two readings agree while the class has at least the portion unused.
@@ -207,6 +223,18 @@ module IRC_038_GeneralBusinessCredit {
     "§ 39(a)(1) counts the credit that § 41(g) has limited. The Form 6765 worksheet does the same."
   )
 
+  datatype FractionReading = PartsOfOneIncome | EachFractionAlone
+  // Two businesses with a profit and a loss elsewhere: their incomes add to more than the taxable income.
+  // The instructions stop the sum of the fractions at 1. They do not say how to cut the fractions.
+  const ACTIVE_FRACTION_RULE: RuleChoice<FractionReading> := RuleChoice(
+    "41G-SUM-OF-FRACTIONS",
+    PartsOfOneIncome,
+    EachFractionAlone,
+    IrsSourceIds.USC_s41__g + "; " + IrsSourceIds.CORPUS_irs_3800_inst_2025__lines_1c_and_4i__b02,
+    IrsSourceIds.CFR_s1_53_3__c,
+    "OPEN: for a tax professional. § 41(g) limits each credit to the tax on 'that portion of a person's taxable income' that belongs to the business. Portions of one income are not more than the whole, and the instructions say that the sum of the fractions can't exceed 1. The regulation figures each fraction by itself and names no such stop. No text says how to cut the fractions. The module cuts them in proportion, as the engine does."
+  )
+
   datatype ChildCareReading = MaximumBefore2026 | MaximumAsAmended
   // The library prints § 45F(b) as Pub. L. 119-21 § 70401 amended it.
   const ACTIVE_CHILD_CARE_RULE: RuleChoice<ChildCareReading> := RuleChoice(
@@ -236,6 +264,11 @@ module IRC_038_GeneralBusinessCredit {
         ACTIVE_RECAPTURE_RULE.chosenSource, ACTIVE_RECAPTURE_RULE.rejectedSource,
         "Part IV column (h) holds an amount", ACTIVE_RECAPTURE_RULE.reason),
       RuleConflictRecord(
+        ACTIVE_PASSIVE_RECAPTURE_RULE.id, "IRC_038_GeneralBusinessCredit", "partial_conflict",
+        "The recapture comes off once, before the limit of § 469", "Column (i) subtracts it again",
+        ACTIVE_PASSIVE_RECAPTURE_RULE.chosenSource, ACTIVE_PASSIVE_RECAPTURE_RULE.rejectedSource,
+        "a passive carryover with an amount in Part IV column (h)", ACTIVE_PASSIVE_RECAPTURE_RULE.reason),
+      RuleConflictRecord(
         ACTIVE_PAYROLL_RULE.id, "IRC_038_GeneralBusinessCredit", "partial_conflict",
         "The payroll portion is not a business credit", "The payroll portion stays in the limit",
         ACTIVE_PAYROLL_RULE.chosenSource, ACTIVE_PAYROLL_RULE.rejectedSource,
@@ -255,6 +288,11 @@ module IRC_038_GeneralBusinessCredit {
         "Only the credit within the limit of § 41(g)", "The excess over § 41(g) too",
         ACTIVE_EXCESS_RULE.chosenSource, ACTIVE_EXCESS_RULE.rejectedSource,
         "a payroll tax credit election, and a research credit over § 41(g)", ACTIVE_EXCESS_RULE.reason),
+      RuleConflictRecord(
+        ACTIVE_FRACTION_RULE.id, "IRC_038_GeneralBusinessCredit", "choice",
+        "Fractions cut in proportion, so that they add to 1", "Each fraction by itself",
+        ACTIVE_FRACTION_RULE.chosenSource, ACTIVE_FRACTION_RULE.rejectedSource,
+        "research credits of two businesses whose incomes add to more than the taxable income", ACTIVE_FRACTION_RULE.reason),
       RuleConflictRecord(
         ACTIVE_CHILD_CARE_RULE.id, "IRC_038_GeneralBusinessCredit", "effective_date",
         "$150,000 for 2025", "$500,000, as amended for 2026",
@@ -337,7 +375,8 @@ module IRC_038_GeneralBusinessCredit {
     facilityPlacedAfter2022: bool,     // Stated: §§ 45 and 45Q only, § 6417(b)(2) and (3)
     passive: bool,                     // Stated: § 469(d)(2)
     allowedUnder469: Dollars           // A passive credit only. IRC_469_PassiveCredits checks the total of all
-                                       // passive credits (Form 8582-CR line 37). Nothing checks each one
+                                       // passive credits (Form 8582-CR line 37). Nothing checks each one.
+                                       // Form 8582-CR starts from a carryover after its recapture
   )
 
   // A line of the return. NotFigured is a line that waits for a form the return does not need.
@@ -645,7 +684,14 @@ module IRC_038_GeneralBusinessCredit {
   // allocable or apportionable to the person's interest in such trade or business or entity". The tax
   // is net income tax (Form 3800 line 11), and "the sum of the fractions ... can't exceed 1".
   function Clause_41g_Limit(f: Facts, c: BusinessCredit): Dollars {
-    var whole := Max(f.taxableIncome, TotalBusinessIncome(f.credits));
+    ResearchLimitByReading(f, c, ACTIVE_FRACTION_RULE.chosen)
+  }
+
+  function ResearchLimitByReading(f: Facts, c: BusinessCredit, reading: FractionReading): Dollars {
+    var incomes := match reading
+      case PartsOfOneIncome => TotalBusinessIncome(f.credits)
+      case EachFractionAlone => Pos(c.businessTaxableIncome);
+    var whole := Max(f.taxableIncome, incomes);
     if f.taxableIncome <= 0 || whole <= 0 then 0
     else RoundRatio(Clause_38c1_NetIncomeTax(f) * Pos(c.businessTaxableIncome), whole)
   }
@@ -697,12 +743,12 @@ module IRC_038_GeneralBusinessCredit {
     else c.amount
   }
 
-  // § 38(a): the amount that the limit of § 38(c) is applied to. Never below 0.
+  // § 38(a): the amount that the limit of § 38(c) is applied to. Never below 0. What § 469 allows of a passive
+  // carryover is already after its recapture.
   function Clause_38a_AvailableAmount(f: Facts, c: BusinessCredit): Dollars {
     if !Clause_38a_BelongsTo(c, TAX_YEAR) then 0
-    else if c.originYear != TAX_YEAR then
-      Clause_50a5_AfterRecapture(c, if c.passive then c.allowedUnder469 else c.amount)
     else if c.passive then Pos(c.allowedUnder469)
+    else if c.originYear != TAX_YEAR then Clause_50a5_AfterRecapture(c, c.amount)
     else Pos(Clause_6418a_OwnedCredit(c, Clause_38b_AfterOwnLimit(f, c, c.amount)) - Clause_41h1_NotInTheLimit(c))
   }
 
@@ -826,10 +872,22 @@ module IRC_038_GeneralBusinessCredit {
   function CarriedByReading(f: Facts, i: nat, reading: LastYearReading): Dollars
     requires i < |f.credits|
   {
-    var left := Clause_38a_AvailableAmount(f, f.credits[i]) - Clause_39bc_Used(f, i);
+    var left := Clause_50a5_LeftAfterUse(
+      f.credits[i], Clause_38a_AvailableAmount(f, f.credits[i]) - Clause_39bc_Used(f, i));
     match reading
     case OnlyTheTwentyYears => if Clause_39a2_GoesOnTo(f.credits[i], TAX_YEAR + 1) then left else 0
     case AlwaysToNextYear => left
+  }
+
+  // § 50(a)(5): a passive carryover has its recapture behind it when the limit of § 38(c) applies.
+  function Clause_50a5_LeftAfterUse(c: BusinessCredit, left: Dollars): Dollars {
+    LeftByReading(c, left, ACTIVE_PASSIVE_RECAPTURE_RULE.chosen)
+  }
+
+  function LeftByReading(c: BusinessCredit, left: Dollars, reading: PassiveRecaptureReading): Dollars {
+    match reading
+    case AdjustedOnce => left
+    case SubtractedAgain => if c.passive then left - c.recapturedOrAdjusted else left
   }
 
   // Form 3800 Part V column (k) and Part IV column (i).
@@ -1078,6 +1136,8 @@ module IRC_038_GeneralBusinessCredit {
     && (c.payrollTaxElected > 0 ==> c.kind.Research41?)
     && (c.recapturedOrAdjusted > 0 ==> c.originYear != TAX_YEAR)
     && (c.allowedUnder469 > 0 ==> c.passive)
+    && c.allowedUnder469 <= c.amount - c.recapturedOrAdjusted - c.sold + c.purchased
+    && !(c.passive && c.payrollTaxElected > 0)
     && (c.kind.Research41? ==> c.originYear == TAX_YEAR)
   }
 
@@ -1503,6 +1563,21 @@ module IRC_038_GeneralBusinessCredit {
       ==> MinimumTaxByReading(f, ReducedByForeignTaxCredit) == MinimumTaxByReading(f, Line8LeftBlank)
   {}
 
+  // § 50(a)(5): a recapture comes off one time. The limit starts from the same amount as lines 3 to 5, and that
+  // is never more than the carryover less the recapture.
+  lemma Theorem_RecaptureComesOffOnce(f: Facts, c: BusinessCredit)
+    requires ValidCredit(c) && Clause_38a_BelongsTo(c, TAX_YEAR) && c.originYear != TAX_YEAR && c.sold == c.purchased
+    ensures Clause_38a_AvailableAmount(f, c) == Clause_38a_EnteredAmount(f, c)
+    ensures Clause_38a_AvailableAmount(f, c) <= c.amount - c.recapturedOrAdjusted
+  {}
+
+  // 41G-SUM-OF-FRACTIONS: the readings agree while the incomes of the businesses add to no more than the
+  // taxable income.
+  lemma Lemma_FractionReadings(f: Facts, c: BusinessCredit)
+    requires TotalBusinessIncome(f.credits) <= f.taxableIncome && Pos(c.businessTaxableIncome) <= f.taxableIncome
+    ensures ResearchLimitByReading(f, c, PartsOfOneIncome) == ResearchLimitByReading(f, c, EachFractionAlone)
+  {}
+
   // 38-RECAPTURED-CARRYOVER: the readings differ by the recaptured amount.
   lemma Lemma_RecaptureReadingsDiverge(c: BusinessCredit, amount: Dollars)
     requires 0 <= c.recapturedOrAdjusted <= amount
@@ -1556,12 +1631,17 @@ module IRC_038_GeneralBusinessCredit {
       ClauseCitation("Clause_45Fb_Maximum", [IrsSourceIds.USC_s45f__b, IrsSourceIds.CORPUS_irs_3800_inst_2025__line_1k__b01]),
       ClauseCitation("Clause_41g_Limit", [
         IrsSourceIds.USC_s41__g, IrsSourceIds.CORPUS_irs_3800_inst_2025__lines_1c_and_4i__b01,
-        IrsSourceIds.CORPUS_irs_3800_inst_2025__lines_1c_and_4i__b02
+        IrsSourceIds.CORPUS_irs_3800_inst_2025__lines_1c_and_4i__b02,
+        IrsSourceIds.CFR_s1_41_7__c, IrsSourceIds.CFR_s1_53_3__c
       ]),
       ClauseCitation("Clause_41g_Excess", [IrsSourceIds.USC_s41__g]),
       ClauseCitation("Clause_38b_AfterOwnLimit", [IrsSourceIds.USC_s38__b, IrsSourceIds.USC_s41__g, IrsSourceIds.USC_s44__a]),
       ClauseCitation("Clause_6418a_OwnedCredit", [IrsSourceIds.USC_s6418__a]),
       ClauseCitation("Clause_50a5_AfterRecapture", [IrsSourceIds.USC_s50__a_5, IrsSourceIds.CORPUS_irs_3800_inst_2025__carryback_and_carryforward_of__b01]),
+      ClauseCitation("Clause_50a5_LeftAfterUse", [
+        IrsSourceIds.USC_s50__a_5, IrsSourceIds.CORPUS_irs_8582cr_inst_2025__prior_year_unallowed_credits__b01,
+        IrsSourceIds.CORPUS_irs_3800_inst_2025__part_iv_2__b04
+      ]),
       ClauseCitation("Clause_41h1_NotInTheLimit", [IrsSourceIds.USC_s41__h_1, IrsSourceIds.CORPUS_irs_3800_inst_2025__carryback_and_carryforward_of__b04]),
       ClauseCitation("Clause_38a_EnteredAmount", [IrsSourceIds.USC_s38__a, IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_i__b01]),
       ClauseCitation("Clause_38a_BeforePassiveLimit", [IrsSourceIds.CORPUS_irs_3800_face_2025__face_part_i__b01]),

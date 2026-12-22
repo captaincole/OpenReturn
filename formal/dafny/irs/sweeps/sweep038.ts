@@ -27,8 +27,9 @@
  * credits[].payrollTaxPortion is Form 6765 line 36. The module figures it from the election and compares.
  *
  * Constants: spouseHasBusinessCredit is true. No fact states it, and it matters on a separate return only,
- * where the engine reports a gap. A credit of the taxpayer's own business is not passive, and a low-income
- * housing building is. The engine must agree, or lines 1 and 2 (30 and 32) differ.
+ * where the engine reports a gap. A credit of the taxpayer's own business is not passive, but for two: a
+ * low-income housing building is, and a research credit is when its Schedule C fact says that the taxpayer did
+ * not materially participate. The engine must agree, or lines 1 and 2 (30 and 32) differ.
  *
  * The snapshot comes from the engine's Form 3800, Schedule 3 line 6a and Form 6765 line 35.
  *
@@ -451,12 +452,17 @@ function ownResearchCredit(scenario: Scenario, result: Result): Credit[] {
   const [form] = copiesOf(result, "form-6765");
   if (fact === undefined || form === undefined) return [];
   const lines = linesOf(form);
+  const passive = factOf(scenario, fact.businessKey)?.materiallyParticipated === false;
+  if (passive && fact.payrollTaxElection !== undefined) {
+    throw new LeftOut("a payroll tax credit election on a passive research credit is not covered");
+  }
   const receipts: number[] =
     fact.section448cGrossReceiptsPriorYears ?? fact.grossReceiptsPriorYears;
   const small = sumOf(receipts) / receipts.length <= SMALL_BUSINESS_RECEIPTS;
   return [
     credit(small ? "4i" : "1c", amountOf(lines, "form-6765.1.line.28_subtract_27_from_13_or_26"), {
       businessIncome: fact.attributableTaxableIncome,
+      passive,
       elected: Math.round(fact.payrollTaxElection?.amount ?? 0),
       payroll: amountOf(lines, "form-6765.1.line.36_payroll_tax_credit_amount"),
     }),
@@ -1103,6 +1109,25 @@ const ELECTION = {
   priorElections: 0,
 };
 
+/* A second K-1 research credit for renald, with the taxable income that belongs to its business. */
+const secondResearchCredit = (
+  amount: number,
+  attributableTaxableIncome: number,
+): Pick<Edit, "change" | "add"> => ({
+  change: {
+    "k1.partnership.riverbend-clinic-partners": (value) => ({
+      ...value,
+      boxes: [...value.boxes, { box: "15", code: "M", amount }],
+    }),
+  },
+  add: {
+    "general_business_credit.k1_research.k1.partnership.riverbend-clinic-partners": {
+      eligibleSmallBusiness: false,
+      attributableTaxableIncome,
+    },
+  },
+});
+
 /* Rules that no scenario reaches. The engine and the module must agree on each. */
 const EDITS: Edit[] = [
   {
@@ -1124,6 +1149,18 @@ const EDITS: Edit[] = [
     what: "a payroll tax credit election of a business with no taxable income",
     base: "dena",
     change: { research_credit: (value) => ({ ...value, attributableTaxableIncome: 0 }) },
+  },
+  {
+    what: "a research credit of the taxpayer's own passive business",
+    base: "dena",
+    change: {
+      "business.tarrowfield-battery-works": (value) => ({
+        ...value,
+        materiallyParticipated: false,
+        priorYearUnallowedLoss: 0,
+      }),
+      research_credit: (value) => ({ ...value, payrollTaxElection: undefined }),
+    },
   },
   {
     what: "an empowerment zone carryforward over its limit",
@@ -1156,6 +1193,8 @@ const EDITS: Edit[] = [
 interface KnownDifference extends Edit {
   clause: RegExp;
   why: string;
+  /* No other clause may report a violation. */
+  only?: boolean;
 }
 const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
@@ -1190,20 +1229,18 @@ const KNOWN_DIFFERENCES: KnownDifference[] = [
   {
     what: "two research credits, both over the tax on their business",
     base: "renald",
-    change: {
-      "k1.partnership.riverbend-clinic-partners": (value) => ({
-        ...value,
-        boxes: [...value.boxes, { box: "15", code: "M", amount: 9_000 }],
-      }),
-    },
-    add: {
-      "general_business_credit.k1_research.k1.partnership.riverbend-clinic-partners": {
-        eligibleSmallBusiness: false,
-        attributableTaxableIncome: 24_000,
-      },
-    },
+    ...secondResearchCredit(9_000, 24_000),
     clause: /\/V\(k\)$/,
+    only: true,
     why: "§ 41(g), second sentence, carries the excess to other years. The engine drops it from Part V column (k)",
+  },
+  {
+    what: "two research credits, on businesses whose incomes add to more than the taxable income",
+    base: "renald",
+    ...secondResearchCredit(60_000, 480_000),
+    clause: /\/V\(k\)$/,
+    only: true,
+    why: "the same excess. Both cut the two limits in proportion (41G-SUM-OF-FRACTIONS), so lines 1c, 6 and 38 agree",
   },
 ];
 
@@ -1223,7 +1260,28 @@ function handWorkedLimits(tracker: SweepTracker) {
   };
   const separate = { ...facts, status: "married_filing_separately", regularTax: 32_500 };
   const childcare = { ...facts, credits: [credit("1k", 80_000), credit("1k", 80_000)] };
+  /*
+   * A passive carryover of $10,000, $4,000 of it recaptured. Form 8582-CR starts from the $6,000 that is left
+   * (prior-year-unallowed-credits::b01) and allows all of it. The engine reports a gap for such a return.
+   */
+  const recapturedCarryover = credit("1h", 10_000, {
+    ...{ originYear: 2023, passive: true, recaptured: 4_000, allowedUnder469: 6_000 },
+  });
+  const passive = { ...facts, credits: [recapturedCarryover] };
+  const noLimit = { ...passive, minimumTax: 125_000 };
+  /*
+   * Two businesses with $300,000 of taxable income each and a loss elsewhere: taxable income of $500,000,
+   * tax of $125,000. In proportion each limit is $62,500. Each fraction by itself gives $75,000.
+   */
+  const research = (attributable: number) => credit("1c", 70_000, { businessIncome: attributable });
+  const two = { ...facts, credits: [research(300_000), research(300_000)] };
   const rules = gbc.__default;
+  const limitBy = (reading: string) =>
+    rules.ResearchLimitByReading(
+      dafnyFacts(two),
+      dafnyCredit(two.credits[0]),
+      gbc.FractionReading[`create_${reading}`](),
+    );
   const cases: [string, any, number][] = [
     // $125,000 less 25% of $100,000.
     [
@@ -1249,6 +1307,28 @@ function handWorkedLimits(tracker: SweepTracker) {
       rules.Clause__38a__EnteredInClass(dafnyFacts(childcare), gbc.CreditClass.create_General()),
       150_000,
     ],
+    [
+      "a passive carryover after its recapture, allowed",
+      rules.Clause__38c1__AllowedGeneral(dafnyFacts(passive)),
+      6_000,
+    ],
+    [
+      "the same carryover on line 6",
+      rules.Clause__38a__EnteredInClass(dafnyFacts(passive), gbc.CreditClass.create_General()),
+      6_000,
+    ],
+    [
+      "the same carryover with no limit left for it, carried to 2026",
+      rules.Clause__39a2__CarriedToNextYear(dafnyFacts(noLimit), bn(0)),
+      6_000,
+    ],
+    ["41G-SUM-OF-FRACTIONS, in proportion", limitBy("PartsOfOneIncome"), 62_500],
+    ["41G-SUM-OF-FRACTIONS, each by itself", limitBy("EachFractionAlone"), 75_000],
+    [
+      "41G-SUM-OF-FRACTIONS, two credits of $70,000 on line 1",
+      rules.Clause__38a__EnteredInClass(dafnyFacts(two), gbc.CreditClass.create_General()),
+      125_000,
+    ],
   ];
   console.log("Limits worked by hand, on the module only:");
   for (const [what, value, expected] of cases) {
@@ -1272,12 +1352,17 @@ async function editedReturns(tracker: SweepTracker, scenarios: Scenario[]) {
     else tracker.recordFail(`${edit.what}: ${violations.map((each) => each.text).join("; ")}`);
   }
   console.log("KNOWN DIFFERENCES between the engine and the law. No scenario reaches them:");
-  for (const { clause, why, ...edit } of KNOWN_DIFFERENCES) {
+  for (const { clause, why, only, ...edit } of KNOWN_DIFFERENCES) {
     const { facts, snapshot } = await evaluateEdit(scenarios, edit);
-    const found = check(facts, snapshot).find((violation) => clause.test(violation.clause));
+    const violations = check(facts, snapshot);
+    const found = violations.find((violation) => clause.test(violation.clause));
     if (found === undefined) {
       tracker.recordFail(`known difference no longer differs, remove it: ${edit.what}`);
       continue;
+    }
+    const others = violations.filter((violation) => !clause.test(violation.clause));
+    if (only && others.length > 0) {
+      tracker.recordFail(`${edit.what}: ${others.map((each) => each.text).join("; ")}`);
     }
     console.log(
       `  - ${edit.what}: engine $${found.actual}, module $${found.expected} (${found.clause}). ${why}.`,
@@ -1500,6 +1585,23 @@ function negativeTests(tracker: SweepTracker, checked: Checked[]) {
     { ...facts, credits: old },
     snapshot,
     /line 34$/,
+  );
+
+  // Facts that the module does not take must be a violation, not a pass.
+  const refuse = (what: string, refused: Credit) =>
+    expectClause(what, { ...facts, credits: [refused] }, snapshot, /^facts$/);
+  const passiveCarryover = { originYear: 2023, passive: true, recaptured: 4_000 };
+  refuse(
+    "a passive carryover allowed before its recapture",
+    credit("1h", 10_000, { ...passiveCarryover, allowedUnder469: 10_000 }),
+  );
+  refuse(
+    "a payroll tax credit election on a passive credit",
+    credit("1c", 20_000, { passive: true, allowedUnder469: 20_000, elected: 5_000 }),
+  );
+  refuse(
+    "more of a passive credit allowed than there is",
+    credit("1h", 10_000, { passive: true, allowedUnder469: 10_001 }),
   );
 
   // Lines the form says to skip, on a return with no empowerment zone credit.
