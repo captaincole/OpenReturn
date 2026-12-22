@@ -18,7 +18,7 @@
 
 | # | Conflict ID | Module | Flipped Default (`Before` -> `After`) | Primary Legal Authority |
 |---|---|---|---|---|
-| 1 | **`CA-3804CR-SMLLC-CAP`** | `CA_RTC_17053_98_PteCredit.dfy` | `StatuteNoSmllcCap` -> **`InstructionSmllcCap`** | [Cal. R&TC § 23038(b)(2)(B)(iii)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=23038.); [Cal. R&TC § 17039(g)(1)–(3)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17039.); [2025 FTB 3804-CR Inst. E](https://www.ftb.ca.gov/forms/2025/2025-3804-cr-instructions.html) |
+| 1 | **`CA-3804CR-SMLLC-CAP`** (removed: § 17039(g) and the form agree, see section 5) | `CA_RTC_17053_98_PteCredit.dfy` | `StatuteNoSmllcCap` -> **`InstructionSmllcCap`** | [Cal. R&TC § 23038(b)(2)(B)(iii)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=23038.); [Cal. R&TC § 17039(g)(1)–(3)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17039.); [2025 FTB 3804-CR Inst. E](https://www.ftb.ca.gov/forms/2025/2025-3804-cr-instructions.html) |
 | 2 | **`CA3461-LINE11-CAP-LOSS-MFS`** | `CA_RTC_17551_ExcessBusinessLoss.dfy` | `Flat3000PerInstruction` -> **`HalveTo1500ForMFS`** | [26 U.S.C. § 1211(b)(1)](https://www.law.cornell.edu/uscode/text/26/1211); [Cal. R&TC § 18151](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=18151); [2025 CA Sch D (540) Inst. L9](https://www.ftb.ca.gov/forms/2025/2025-540-d-instructions.html) |
 | 3 | **`CA3526-CAPGAIN-AUTO`** | `CA_RTC_17201_InvestmentInterest.dfy` | `AutoIncludeAllCapGain` -> **`RequireExplicitElection`** | [Cal. R&TC § 17201(a)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17201.); [26 U.S.C. § 163(d)(4)(B)(iii)](https://www.law.cornell.edu/uscode/text/26/163); [2025 FTB Form 3526 Inst. L4e](https://www.ftb.ca.gov/forms/2025/2025-3526.pdf) |
 
@@ -115,3 +115,49 @@ Modules `CA_RTC_17041_TaxBrackets` and `CA_RTC_17041_NR_NonresidentRatio`. Secti
 - **CA17041-START-AMOUNT:** § 17041(h) makes the Board recompute the brackets, so its printed start amounts, to the cent, are the brackets.
 - **CA17041-SCHEDULE-CENTS:** the texts agree. Step 4 of the Board's schedules rounds the amount from step 3 to the cent, and then the tax to the dollar. The [schedules for Form 540](https://www.ftb.ca.gov/forms/2025/2025-540-tax-rate-schedules.pdf) print the same step. § 18623(c) keeps the whole-dollar rule for the final amount and says nothing about cents. So the tax on $100,020 (single) is $5,741. No text rounds another product to the cent.
 - **A nonresident alien keeps the standard deduction:** IRC § 63(c)(6)(B) gives none, but § 17024.5(b)(10) makes a reference to nonresident aliens "not applicable for purposes of this part".
+
+## 5. § 17052.10: the pass-through entity elective tax credit
+
+Module `CA_RTC_17053_98_PteCredit`. Each source linked here was opened and says what the entry quotes. The Franchise Tax Board's site refused to open for this work, so its help page is not used as evidence. Its forms and instructions are in the library.
+
+### CA17052_10-FISCAL-YEAR
+
+- **Followed:** the credit is on the owner's return for the year in which the entity's year ends. § 17052.10(b)(2) gives it on the share of income "as determined under this part". §§ 17851 and 17087.5 adopt IRC §§ 706(a) and 1366(a)(1): the entity's year "ending within or with" the owner's year. 26 CFR § 1.706-1(a)(2) has the example of a year that ends on May 31, 2002, and is on the 2002 return.
+- **Not followed:** the instructions for form FTB 3804-CR, column (c), "applicable to the same taxable year", read as the year in which both years begin.
+- **Evidence:** § 17052.10(d), added in 2025, gives the credit for a fiscal year that begins in 2025 to the owner's year that begins in 2026. [Grant Thornton, July 24, 2025](https://www.grantthornton.com/insights/alerts/tax/2025/salt/a-e/ca-extends-pte-tax-amends-apportionment-for-banks-07-24): the owner of such an entity "is allowed the credit for its tax year beginning in 2026". No source was found that states the rule for a fiscal year that begins in 2024. The sections above decide it.
+
+### CA17052_10-UNPAID-BALANCE
+
+- **Followed:** the owner's credit stands when the entity made the June 15 payment and owes a balance. § 17052.10(e)(1)(A) and § 19904(b) name the June 15 payment only, and § 19900(b)(2) lets the state collect the rest from the entity.
+- **Not followed:** the instructions for form FTB 3804-CR, General Information E: no credit when the entity "did not pay the elective tax as required". The words can also mean the June 15 payment, and then the texts agree.
+- **Evidence for the instructions:** none found. Searched: the 2025 instructions for forms FTB 3804-CR and Schedule P (540), and the web. [HCVT](https://www.hcvt.com/alertarticle-changes-california-pass-through-entity-tax) says of the June 15 payment for 2022 to 2025 that missing it invalidates the election, and names no such result for the balance.
+
+### CA-3804CR-OVERPAY-DISALLOW
+
+- **Followed:** an entity that pays too much does not end its owners' credits. The amount is 9.3 percent of each owner's share (§ 17052.10(b)(2)). Subdivision (e) says how the Board assesses a disallowance and takes no credit away.
+- **Not followed:** (e)(1)(B) read as the loss of the whole credit.
+- The payments and the tax are the entity's. An S corporation with $1,000,000 of income pays $93,000, and each of two equal owners has $46,500. Nobody has paid too much.
+
+### CA17039-FILM-CREDIT-ORDER
+
+- **Followed:** the motion picture credit of § 17053.98.1 (code 248) comes before this credit. § 17039.4(j): "Notwithstanding anything to the contrary in this part", the credits listed in subdivision (c) "shall be applied after any business credits". This credit is in (c)(5). § 17053.98.1 is in Chapter 2 and not on the list, so it is a business credit.
+- **Not followed:** § 17039(a), which has this credit in (7) and that one in (10).
+- **It explains the form:** Schedule P (540) puts code 248 in Section B2 and this credit in Section B4. Its instructions repeat the rule of § 17039.4(j).
+- **From 2030** the limit of § 17039.4 ends, and the order of § 17039(a) decides again.
+- It moves no tax in the year. It decides which credit is carried over.
+
+### CA17039-PTE-MINIMUM-TAX
+
+- **Followed:** § 17039(c)(1)(AD): this credit can take the tax below the tentative minimum tax. Form FTB 3804-CR and Schedule P (540) say the same.
+- **Not followed:** the instructions for Form 540, "the total amount you may claim for all credits is limited by tentative minimum tax". They are a general sentence before the list of credits.
+
+### CA17039-G-ONE-LIMIT (open for a tax professional)
+
+- **Followed:** each section's credit has the whole limit of § 17039(g)(2) for a disregarded LLC. The paragraph says "any credit", and each credit form states the limit for its own credit. Inside this section, the credits of the year and the carryovers from one LLC share one limit.
+- **Not followed:** one limit for all the credits of the LLC.
+- **Example:** an LLC adds $3,000 of tax, and $2,500 and $2,000 of credits of two sections come through it. Followed: $4,500. Not followed: $3,000. No ruling was found.
+
+### Settled by the statute
+
+- **A disregarded LLC's credit:** § 17039(g)(2) and form FTB 3804-CR state the same limit, and it reaches "any credit carryover from prior years". The old record `CA-3804CR-SMLLC-CAP` compared the form with § 17052.10 alone.
+- **The $5,000,000 limit on business credits:** § 17039.4(c)(5) leaves this credit out.
