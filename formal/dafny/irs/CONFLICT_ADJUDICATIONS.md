@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | 1 | **`170MT-B1B-OFFSET`** *(reclassified `effective_date`)* | `IRC_170_MultiTierCharity.dfy` | The library's text -> **the text in force for 2025** | See [the section on § 170](#section-170-gifts-to-charity) |
 | 2 | **`1202-AMT-PREFERENCE-XREF-MISSING`** | `IRC_1202_QSBS.dfy` | `AllNon100PctTiers` -> **`AcquiredOnOrBefore20100927Only`** (7% ONLY for `<= 2010-09-27`; `$0` for ALL post-Sep. 27, 2010 stock incl. OBBBA 3/4/5-yr tiers) | **OBBBA Pub. L. 119-21 § 70431(a)(4)(A)–(B)** amending [26 U.S.C. § 57(a)(7)](https://www.law.cornell.edu/uscode/text/26/57) (`IrsSourceIds.USC_s57__a_7`) & striking `§ 1202(a)(4)(C)` ([26 U.S.C. § 1202](https://www.law.cornell.edu/uscode/text/26/1202)) |
-| 3 | **`8621-1291C3-INTEREST-BASE`** | `IRC_1291_1296_PFIC.dfy` | `GrossIncrease1291c2` -> **`NetIncreaseLine16e`** | [26 U.S.C. § 1291(g)(1)(C)(ii)](https://www.law.cornell.edu/uscode/text/26/1291); `Prop. Treas. Reg. § 1.1291-5(b)–(c)`; [IRS Form 8621 Inst. L16e–16f](https://www.irs.gov/instructions/i8621) |
+| 3 | **`8621-1291C3-INTEREST-BASE`** *(record removed)* | `IRC_1291_1296_PFIC.dfy` | Not a conflict: the statute and the form agree | See [the section on §§ 1291 to 1298](#sections-1291-to-1298-passive-foreign-investment-companies) |
 | 4 | **`25D-FUELCELL-CAP`** | `IRC_025C_025D_ResidentialEnergy.dfy` | `ContinuousFormLine10` -> **`DiscreteHalfKwStatute`** | [26 U.S.C. § 25D(b)(1)](https://www.law.cornell.edu/uscode/text/26/25D); [2025 IRS Form 5695 Inst. Line 10](https://www.irs.gov/instructions/i5695) (*"may only be claimed in half kW increments"*); [IRS Notice 2013-70](https://www.irs.gov/pub/irs-drop/n-13-70.pdf) |
 
 ---
@@ -910,3 +910,51 @@ These are not conflicts between texts. Each example has a gain of $120,000. The 
 
 - **Followed:** § 1031(f)(1) ends the "nonrecognition of gain or loss under this section". A gain that § 121 excluded was not put off under § 1031. **Not followed:** the Form 8824 instructions, line 7, "Report the deferred gain or (loss) from line 24": line 24 still holds the excluded gain. The engine follows them.
 - **Dollars (Example 1 of the revenue procedure, with a sale by a sister):** gain $280,000, $250,000 excluded. Followed: $30,000. Not followed: $280,000.
+
+## Sections 1291 to 1298: passive foreign investment companies
+
+`IRC_1291_1296_PFIC` records five conflicts. Four follow the standard order. `1296J1B-ELECTION-YEAR` departs from it, and changes no tax. Read for all: §§ 1291 to 1298, 6621 and 6622, the final regulations with their examples (26 CFR §§ 1.1291-1, -9, -10, 1.1293-1, 1.1294-1T, 1.1295-1, 1.1296-1, 1.1297-3, 1.1298-1, 1.1298-3, 301.6621-1, 301.6622-1), and the 2025 Form 8621 with its instructions.
+
+**The proposed regulations of 1992 are not law.** The main rules for § 1291 (sections 1.1291-1 to -8 of [57 Fed. Reg. 11024, April 1, 1992](https://www.govinfo.gov/content/pkg/FR-1992-04-01/pdf/FR-1992-04-01.pdf)) were for the most part never made final. This section quotes them only to show how the Treasury read the statute then.
+
+Two earlier records are gone. They were not conflicts:
+
+- `8621-1291C3-INTEREST-BASE`: § 1291(g)(1)(C)(ii) itself reduces the increase in tax by the foreign tax, so the interest runs on the net increase. The form says the same.
+- `8621-1296J-FIRST-YEAR-MTM`: § 1296(j)(1) is an exception that the statute writes for its own subsection (a). The regulation and the instructions say the same.
+
+The earlier `8621-1291B2-AVG-DIVISOR` is part of `1291B3C-SHORT-YEAR` now: line 15c prints "3.0", and its instructions divide by the number of years when there are fewer. `8621-WHOLE-DOLLAR-LINES` replaces `8621-1291B2-125PCT-ROUNDING`, and its choice is the other one, as in `36B-B2-WHOLE-DOLLARS`.
+
+### `1291B3C-SHORT-YEAR`: distributions of a part year
+
+- **The texts:** § 1291(b)(3) opens with "Under regulations prescribed by the Secretary". Its subparagraph (C) says that "if the taxpayer does not hold the stock during the entire taxable year, distributions received during such year shall be annualized".
+- **Followed:** no adjustment. No regulation is final, so no text says how to annualize. The [Form 8621 instructions](https://www.irs.gov/instructions/i8621), line 15c, divide by the number of tax years of the holding period, a part year included. They name § 1291(b)(3) "for adjustments" and give no method.
+- **Not followed:** to extrapolate the distributions of a part year to a whole year.
+- **What the Treasury proposed (not law):** 57 Fed. Reg. at 11027 calls extrapolation a method that was "rejected because they tended to produce distorted results". Section 1.1291-2(d)(1) would let the holder count what the fund paid in the whole year of purchase, "No other annualization rule will apply", so none for the year of a sale. A holder can state that amount on line 15b, here and in the engine.
+- **OPEN:** whether subparagraph (C) binds without a regulation. No ruling or case on this paragraph was found.
+- **Dollars:** stock bought on December 31, 2021, a yearly average of $4,000, $5,000 received on March 31 and all sold on June 30, 2025. Followed: no excess distribution. Not followed: a limit of $2,479, an excess of $2,521, and $862 of tax plus $137 of interest on it.
+
+### `8621-WHOLE-DOLLAR-LINES`: cents between the lines
+
+- **Followed:** whole dollars on each line, and the next line from the printed one. [26 CFR § 301.6102-1(a)](https://www.law.cornell.edu/cfr/text/26/301.6102-1) rounds an amount on a form as its instructions say, under [26 U.S.C. § 6102(a)](https://www.law.cornell.edu/uscode/text/26/6102). Those of Form 8621 say to "round off all amounts" or to use cents for all. The shares of each day and year are on a separate statement, and keep their cents.
+- **Not followed:** § 6102(c), by which subsection (a) does not apply "to items which must be taken into account in making the computations".
+- **Contrary text:** paragraph (c) of the same regulation says it too: paragraph (a) does "not apply to items which must be taken into account in making the computations necessary to determine such amounts". The form prints each line and figures the next one from it, so each is an amount to report. A holder may use cents on the whole form under § 6102(b).
+- **Dollars:** an average of $450 and $3,000 received. Followed: a limit of $563 and an excess of $2,437. Not followed: $562.50 and $2,438.
+
+### `1296J1B-ELECTION-YEAR`: is the election year a year that must be a QEF year
+
+- **Followed:** [26 CFR § 1.1296-1(i)(1)](https://www.law.cornell.edu/cfr/text/26/1.1296-1): § 1291 takes the first year of the election "if such foreign corporation was a PFIC for any taxable year, prior to such first taxable year, during the United States person's holding period". Example 1 of paragraph (c)(7) has stock bought in 1990 of a company that is a PFIC from 2005. The election for 2005 gives $200 of gain under § 1296, not under § 1291.
+- **Not followed:** § 1296(j)(1)(B), word for word. It asks for a QEF in each PFIC year that includes a part of the holding period. The election year is such a year, and marked stock is never a QEF then (26 CFR § 1.1295-1(i)(3)).
+- **Why it departs from the standard order:** the regulation is final, it says when the statute's rule starts, and its example decides this case.
+- **Dollars:** none in total. With no earlier PFIC year, § 1291(a)(1)(B) makes the whole gain ordinary income of the year, as § 1296(c)(1)(A) does. Only the lines of the form differ (10c, or 15f and 16b).
+
+### `1296J1B-EACH-PFIC-YEAR`: a QEF election that came late
+
+- **Followed:** § 1296(j)(1)(B) and [26 CFR § 1.1296-1(i)(1)](https://www.law.cornell.edu/cfr/text/26/1.1296-1): a QEF in each PFIC year of the holding period.
+- **Not followed:** the Form 8621 instructions, Election C, which name § 1291 only when "no QEF election is in effect". They say "in general", and point to the statute and the regulation. The engine follows the statute.
+- **Dollars:** stock bought on December 31, 2021, a QEF from 2023, marked for 2025 with a gain of $20,000. Followed: $4,997 of ordinary income, $5,551 of tax and $885 of interest. Not followed: $20,000 of ordinary income.
+
+### `1291A1B-FISCAL-COMPANY`: a company with a fiscal year
+
+- **Followed:** § 1291(a)(1)(B)(ii): ordinary income for "any period in the taxpayer's holding period before the 1st day of the 1st taxable year of the company ... for which it was a passive foreign investment company". The proposed definition of a year before the PFIC years, "a taxable year (or portion thereof) of the shareholder", reads it the same way (section 1.1291-1(b)(3), not law).
+- **Not followed:** the Form 8621 instructions, which speak of "the shareholder's tax years in its holding period before the foreign corporation qualified as a PFIC". The engine takes whole years of the holder. Its fact states the first PFIC year, and the dates of the company's year for a fiscal company. The sweep takes the day from those dates; the engine only prints them.
+- **Dollars:** stock bought on December 31, 2020 and sold on September 30, 2025 with a gain of $20,000. The company's years start on July 1, and its first PFIC year in 2022. Followed: $9,446 of ordinary income, $3,905 of tax and $554 of interest. The engine: $7,359, $4,677 and $746.
