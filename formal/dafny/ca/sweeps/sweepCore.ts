@@ -38,22 +38,20 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
-import runScenarioMod from "../../../../engine/tests/golden/runScenario.js";
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
+import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import {
   assertCatalogFieldId,
-  bool as helperBool,
   hasField,
+  bool as helperBool,
+  str as helperStr,
   instNum,
   instOptNum,
   optNum,
-  str as helperStr,
   sumInstNum,
   SweepTracker,
 } from "../../scripts/sweepHelpers.js";
 
-const { evaluateScenarioForms } =
-  runScenarioMod as typeof import("../../../../engine/tests/golden/runScenario.js");
 const { loadScenarios } =
   scenariosMod as typeof import("../../../../engine/tests/scenarios/index.js");
 
@@ -63,7 +61,7 @@ const bundlePath = resolve(__dirname, "../../generated/CaChecker.js");
 const bundleCode = readFileSync(bundlePath, "utf8");
 const formalReq = createRequire(resolve(worktreeRoot, "formal/package.json"));
 
-const D: Record<string, any> = vm.runInNewContext(
+const dafny: Record<string, any> = vm.runInNewContext(
   `${bundleCode}\n;({
     _dafny, BigNumber, TaxCore, CaChecker,
     CA__RTC__17043__MentalHealthTax,
@@ -78,52 +76,69 @@ const D: Record<string, any> = vm.runInNewContext(
   { require: formalReq, console, process, Buffer },
 );
 
-const bn = (n: number) => new D.BigNumber(Math.trunc(n));
-const toSeq = (items: any[]) => D._dafny.Seq.of(...items);
-const toStr = (s: string) => D._dafny.Seq.UnicodeFromString(s);
+const bn = (amount: number) => new dafny.BigNumber(Math.trunc(amount));
+const toSeq = (items: any[]) => dafny._dafny.Seq.of(...items);
+const toStr = (scenarioStatus: string) => dafny._dafny.Seq.UnicodeFromString(scenarioStatus);
 
 function toDafnyStatus(status: string | undefined) {
   switch (status) {
-    case "married_filing_jointly": return D.TaxCore.FilingStatus.create_MFJ();
-    case "married_filing_separately": return D.TaxCore.FilingStatus.create_MFS();
-    case "head_of_household": return D.TaxCore.FilingStatus.create_HOH();
-    case "qualifying_surviving_spouse": return D.TaxCore.FilingStatus.create_QSS();
-    default: return D.TaxCore.FilingStatus.create_Single();
+    case "married_filing_jointly":
+      return dafny.TaxCore.FilingStatus.create_MFJ();
+    case "married_filing_separately":
+      return dafny.TaxCore.FilingStatus.create_MFS();
+    case "head_of_household":
+      return dafny.TaxCore.FilingStatus.create_HOH();
+    case "qualifying_surviving_spouse":
+      return dafny.TaxCore.FilingStatus.create_QSS();
+    default:
+      return dafny.TaxCore.FilingStatus.create_Single();
   }
 }
 
 type FieldRecord = Record<string, unknown>;
 
 function fieldsOf(forms: Map<string, any>, id: string): FieldRecord | undefined {
-  const f = forms.get(id);
-  if (!f) return undefined;
+  const formFields = forms.get(id);
+  if (!formFields) return undefined;
   const rec: FieldRecord = {};
-  for (const fld of f.fields) {
+  for (const fld of formFields.fields) {
     if (fld.result?.ok) rec[fld.fieldId] = fld.result.value;
   }
   return rec;
 }
 
-// Catalog-validated whole-dollar, raw-numeric, boolean, string, and multi-instance readers.
-// Every reader checks `assertCatalogFieldId` even when `fields` is undefined so misspelled
-// field IDs fail immediately rather than silently returning 0/false.
+/*
+ * Catalog-validated whole-dollar, raw-numeric, boolean, string, and multi-instance readers.
+ * Every reader checks `assertCatalogFieldId` even when `fields` is undefined so misspelled
+ * field IDs fail immediately rather than silently returning 0/false.
+ */
 function dollars(fields: FieldRecord | undefined, id: string): number {
   assertCatalogFieldId(id);
   if (!fields) return 0;
-  const v = optNum(fields, id);
-  return v === undefined ? 0 : Math.round(v);
+  const amountValue = optNum(fields, id);
+  return amountValue === undefined ? 0 : Math.round(amountValue);
 }
 
-function instDollars(fields: FieldRecord | undefined, formId: string, idx: number, suffix: string): number {
+function instDollars(
+  fields: FieldRecord | undefined,
+  formId: string,
+  idx: number,
+  suffix: string,
+): number {
   if (!fields) {
     assertCatalogFieldId(`${formId}.${idx}.${suffix}`);
     return 0;
   }
-  const v = instOptNum(fields, formId, idx, suffix);
-  return v === undefined ? 0 : Math.round(v);
+  const amountValue = instOptNum(fields, formId, idx, suffix);
+  return amountValue === undefined ? 0 : Math.round(amountValue);
 }
 
-function instRawNum(fields: FieldRecord | undefined, formId: string, idx: number, suffix: string): number {
+function instRawNum(
+  fields: FieldRecord | undefined,
+  formId: string,
+  idx: number,
+  suffix: string,
+): number {
   if (!fields) {
     assertCatalogFieldId(`${formId}.${idx}.${suffix}`);
     return 0;
@@ -151,9 +166,11 @@ function text(fields: FieldRecord | undefined, id: string): string {
   return helperStr(fields, id);
 }
 
-// ---------------------------------------------------------------------------
-// Raw scenario.facts & scenario.decisions extractors
-// ---------------------------------------------------------------------------
+/*
+ * ---------------------------------------------------------------------------
+ * Raw scenario.facts & scenario.decisions extractors
+ * ---------------------------------------------------------------------------
+ */
 
 interface FactRow {
   key: string;
@@ -167,43 +184,47 @@ interface DecisionRow {
 }
 
 function rawFactMap(scenario: any): Map<string, unknown> {
-  const m = new Map<string, unknown>();
+  const matched = new Map<string, unknown>();
   const facts: FactRow[] = scenario.facts ?? [];
   for (const row of facts) {
-    if (!m.has(row.key)) m.set(row.key, row.value);
+    if (!matched.has(row.key)) matched.set(row.key, row.value);
   }
-  return m;
+  return matched;
 }
 
 function rawDecisionMap(scenario: any): Map<string, unknown> {
-  const m = new Map<string, unknown>();
+  const matched = new Map<string, unknown>();
   const decisions: DecisionRow[] = scenario.decisions ?? [];
   for (const row of decisions) {
-    if (!m.has(row.decisionKey)) m.set(row.decisionKey, row.decision);
+    if (!matched.has(row.decisionKey)) matched.set(row.decisionKey, row.decision);
   }
-  return m;
+  return matched;
 }
 
 function rawBoolFact(facts: Map<string, unknown>, key: string): boolean | undefined {
-  const v = facts.get(key);
-  return typeof v === "boolean" ? v : undefined;
+  const amountValue = facts.get(key);
+  return typeof amountValue === "boolean" ? amountValue : undefined;
 }
 
 function rawStrFact(facts: Map<string, unknown>, key: string): string | undefined {
-  const v = facts.get(key);
-  return typeof v === "string" && v.trim() !== "" ? v.trim() : undefined;
+  const amountValue = facts.get(key);
+  return typeof amountValue === "string" && amountValue.trim() !== ""
+    ? amountValue.trim()
+    : undefined;
 }
 
-// Per 2025 Form 540 Line 9 & R&TC § 17054(c): age 65+ at end of TY 2025 means
-// born before January 2, 1961 (i.e. on or before 01/01/1961).
+/*
+ * Per 2025 Form 540 Line 9 & R&TC § 17054(c): age 65+ at end of TY 2025 means
+ * born before January 2, 1961 (i.e. on or before 01/01/1961).
+ */
 function isBornBeforeJan2_1961(dob: string | undefined): boolean | undefined {
   if (!dob) return undefined;
-  const s = dob.trim();
+  const scenarioStatus = dob.trim();
   let year: number;
   let month: number;
   let day: number;
-  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
-  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(scenarioStatus);
+  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(scenarioStatus);
   if (iso) {
     year = Number(iso[1]);
     month = Number(iso[2]);
@@ -235,9 +256,11 @@ function rawSpouseClaimable(facts: Map<string, unknown>): boolean {
   return rawBoolFact(facts, "ca_return.spouse_claimable_as_dependent") === true;
 }
 
-// ---------------------------------------------------------------------------
-// Violation parsing & per-checker statistics backed by SweepTracker
-// ---------------------------------------------------------------------------
+/*
+ * ---------------------------------------------------------------------------
+ * Violation parsing & per-checker statistics backed by SweepTracker
+ * ---------------------------------------------------------------------------
+ */
 
 interface ParsedV {
   statute: string;
@@ -250,13 +273,13 @@ interface ParsedV {
 function parseVs(seq: any): ParsedV[] {
   const out: ParsedV[] = [];
   for (let i = 0; i < seq.length; i++) {
-    const v = seq[i];
+    const amountValue = seq[i];
     out.push({
-      statute: v.dtor_statute.toVerbatimString(false),
-      clause: v.dtor_clause.toVerbatimString(false),
-      reason: v.dtor_reason.toVerbatimString(false),
-      expected: v.dtor_expected.toNumber(),
-      actual: v.dtor_actual.toNumber(),
+      statute: amountValue.dtor_statute.toVerbatimString(false),
+      clause: amountValue.dtor_clause.toVerbatimString(false),
+      reason: amountValue.dtor_reason.toVerbatimString(false),
+      expected: amountValue.dtor_expected.toNumber(),
+      actual: amountValue.dtor_actual.toNumber(),
     });
   }
   return out;
@@ -272,14 +295,49 @@ interface Stat {
 }
 
 const stats: Record<string, Stat> = {
-  CA_RTC_17043_MentalHealthTax:     { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  CA_RTC_17054_ExemptionCredits:    { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  CA_RTC_17073_5_StandardDeduction: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  CA_RTC_17062_AMT:                 { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  CA_RTC_18001_OtherStateTaxCredit: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  CA_RTC_17551_ExcessBusinessLoss:  { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  CA_RTC_17201_InvestmentInterest:  { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
-  CA_RTC_17063_PriorYearAmtCredit:  { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
+  CA_RTC_17043_MentalHealthTax: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
+  CA_RTC_17054_ExemptionCredits: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
+  CA_RTC_17073_5_StandardDeduction: {
+    checked: 0,
+    passed: 0,
+    failed: 0,
+    skipped: 0,
+    us: 0,
+    viols: [],
+  },
+  CA_RTC_17062_AMT: { checked: 0, passed: 0, failed: 0, skipped: 0, us: 0, viols: [] },
+  CA_RTC_18001_OtherStateTaxCredit: {
+    checked: 0,
+    passed: 0,
+    failed: 0,
+    skipped: 0,
+    us: 0,
+    viols: [],
+  },
+  CA_RTC_17551_ExcessBusinessLoss: {
+    checked: 0,
+    passed: 0,
+    failed: 0,
+    skipped: 0,
+    us: 0,
+    viols: [],
+  },
+  CA_RTC_17201_InvestmentInterest: {
+    checked: 0,
+    passed: 0,
+    failed: 0,
+    skipped: 0,
+    us: 0,
+    viols: [],
+  },
+  CA_RTC_17063_PriorYearAmtCredit: {
+    checked: 0,
+    passed: 0,
+    failed: 0,
+    skipped: 0,
+    us: 0,
+    viols: [],
+  },
 };
 
 const tracker = new SweepTracker();
@@ -304,24 +362,35 @@ function runCheck(id: string, scenario: string, fn: () => any) {
           (vs.length > 1 ? ` (+${vs.length - 1} more)` : ""),
       );
     }
-  } catch (e: any) {
+  } catch (problem: any) {
     // Catalog field-ID validation errors must propagate immediately (never hidden as a soft stat)
-    if (String(e?.message || e).includes("Unknown OpenReturn catalog fieldId")) {
-      throw e;
+    if (String(problem?.message || problem).includes("Unknown OpenReturn catalog fieldId")) {
+      throw problem;
     }
     st.us += (performance.now() - t0) * 1000;
     st.checked += 1;
     st.failed += 1;
     st.viols.push({
       scenario,
-      vs: [{ statute: id, clause: "RUNTIME_EXCEPTION", reason: String(e?.message || e), expected: 0, actual: 0 }],
+      vs: [
+        {
+          statute: id,
+          clause: "RUNTIME_EXCEPTION",
+          reason: String(problem?.message || problem),
+          expected: 0,
+          actual: 0,
+        },
+      ],
     });
-    tracker.recordFail(`${id} on ${scenario}: RUNTIME_EXCEPTION ${String(e?.message || e)}`);
+    tracker.recordFail(
+      `${id} on ${scenario}: RUNTIME_EXCEPTION ${String(problem?.message || problem)}`,
+    );
   }
 }
 
 function ca17077Threshold(statusStr: string): number {
-  if (statusStr === "married_filing_jointly" || statusStr === "qualifying_surviving_spouse") return 504411;
+  if (statusStr === "married_filing_jointly" || statusStr === "qualifying_surviving_spouse")
+    return 504411;
   if (statusStr === "head_of_household") return 378310;
   return 252203;
 }
@@ -329,18 +398,30 @@ function ca17077Threshold(statusStr: string): number {
 async function main() {
   const tStart = performance.now();
   const all = await loadScenarios();
-  const ty2025 = all.filter((s) => s.taxYear === 2025 && !s.skip);
+  const ty2025 = all.filter(
+    (scenarioStatus) => scenarioStatus.taxYear === 2025 && !scenarioStatus.skip,
+  );
   const targetForms = new Set([
-    "form-540", "form-540nr", "schedule-p", "schedule-s", "form-3461", "form-3526", "form-3510",
+    "form-540",
+    "form-540nr",
+    "schedule-p",
+    "schedule-s",
+    "form-3461",
+    "form-3526",
+    "form-3510",
   ]);
-  const relevant = ty2025.filter((s) => s.forms.some((f) => targetForms.has(f.formId)));
-  console.log(`Loaded ${ty2025.length} active TY2025 scenarios; sweeping ${relevant.length} scenarios with California FTB forms...\n`);
+  const relevant = ty2025.filter((scenarioStatus) =>
+    scenarioStatus.forms.some((fact) => targetForms.has(fact.formId)),
+  );
+  console.log(
+    `Loaded ${ty2025.length} active TY2025 scenarios; sweeping ${relevant.length} scenarios with California FTB forms...\n`,
+  );
 
-  for (const s of relevant) {
-    const sName = (s as any).name ?? (s as any).id ?? "unknown";
-    const res = await evaluateScenarioForms(s);
-    const factsMap = rawFactMap(s);
-    const decMap = rawDecisionMap(s);
+  for (const scenarioStatus of relevant) {
+    const sName = (scenarioStatus as any).name ?? (scenarioStatus as any).id ?? "unknown";
+    const res = await evaluateScenarioForms(scenarioStatus);
+    const factsMap = rawFactMap(scenarioStatus);
+    const decMap = rawDecisionMap(scenarioStatus);
 
     // Raw filing status & RDP provenance from scenario.decisions / scenario.facts
     const rawFedStatus = decMap.get("decisions.scope.filing_status");
@@ -366,10 +447,12 @@ async function main() {
     const rawSpouseDep = rawSpouseClaimable(factsMap);
     const rawPrimaryBlind = rawBoolFact(factsMap, "identity.blind") === true;
     const rawSpouseBlind = rawBoolFact(factsMap, "identity.spouse.blind") === true;
-    const rawSpouseNoGrossIncome = rawBoolFact(factsMap, "filing_status.spouse_no_income_no_return") === true;
+    const rawSpouseNoGrossIncome =
+      rawBoolFact(factsMap, "filing_status.spouse_no_income_no_return") === true;
     const rawMfsSpouseItemizes = rawBoolFact(factsMap, "filing_status.spouse_itemizes") === true;
     const rawPrimarySenior = isBornBeforeJan2_1961(rawStrFact(factsMap, "identity.dob")) === true;
-    const rawSpouseSenior = isBornBeforeJan2_1961(rawStrFact(factsMap, "identity.spouse.dob")) === true;
+    const rawSpouseSenior =
+      isBornBeforeJan2_1961(rawStrFact(factsMap, "identity.spouse.dob")) === true;
     const rawCaResidency = decMap.get("decisions.scope.ca_residency");
 
     const f540 = fieldsOf(forms, "form-540");
@@ -407,10 +490,18 @@ async function main() {
       const has5870a = forms.get("form-5870a")?.mustFile?.value === true;
       if (!has5870a) {
         runCheck("CA_RTC_17043_MentalHealthTax", sName, () => {
-          const M = D.CA__RTC__17043__MentalHealthTax;
-          const facts = M.Facts.create_Facts(bn(2025), caStatus, bn(l19), bn(l35), bn(l47), bn(l61), bn(l63));
-          const snap = M.ReturnSnapshot.create_ReturnSnapshot(bn(l48), bn(l62), bn(l64));
-          return M.__default.Check__CA17043__Default(facts, snap);
+          const moduleOf = dafny.CA__RTC__17043__MentalHealthTax;
+          const facts = moduleOf.Facts.create_Facts(
+            bn(2025),
+            caStatus,
+            bn(l19),
+            bn(l35),
+            bn(l47),
+            bn(l61),
+            bn(l63),
+          );
+          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(bn(l48), bn(l62), bn(l64));
+          return moduleOf.__default.Check__CA17043__Default(facts, snap);
         });
       } else {
         stats.CA_RTC_17043_MentalHealthTax.skipped += 1;
@@ -419,21 +510,43 @@ async function main() {
       // 3. CA R&TC § 17054 Exemption Credits & AGI Phaseout (12 printed Form 540 fields; zero ComputeExpectedSnapshot)
       if (!isRdp) {
         const deps = Array.from({ length: l10c }, () =>
-          D.CA__RTC__17054__ExemptionCredits.DependentInfo.create_DependentInfo(true, true, false, false),
+          dafny.CA__RTC__17054__ExemptionCredits.DependentInfo.create_DependentInfo(
+            true,
+            true,
+            false,
+            false,
+          ),
         );
         runCheck("CA_RTC_17054_ExemptionCredits", sName, () => {
-          const M = D.CA__RTC__17054__ExemptionCredits;
-          const facts = M.Facts.create_Facts(
-            status, bn(l13), rawPrimaryDep, rawSpouseDep,
-            rawPrimaryBlind, rawSpouseBlind, rawSpouseNoGrossIncome,
-            rawPrimarySenior, rawSpouseSenior, toSeq(deps), bn(l31),
+          const moduleOf = dafny.CA__RTC__17054__ExemptionCredits;
+          const facts = moduleOf.Facts.create_Facts(
+            status,
+            bn(l13),
+            rawPrimaryDep,
+            rawSpouseDep,
+            rawPrimaryBlind,
+            rawSpouseBlind,
+            rawSpouseNoGrossIncome,
+            rawPrimarySenior,
+            rawSpouseSenior,
+            toSeq(deps),
+            bn(l31),
           );
-          const snap = M.ReturnSnapshot.create_ReturnSnapshot(
+          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
             line6Checked,
-            bn(l7c), bn(l7a), bn(l8c), bn(l8a), bn(l9c), bn(l9a), bn(l10c), bn(l10a), bn(l11),
-            bn(l32), bn(l33),
+            bn(l7c),
+            bn(l7a),
+            bn(l8c),
+            bn(l8a),
+            bn(l9c),
+            bn(l9a),
+            bn(l10c),
+            bn(l10a),
+            bn(l11),
+            bn(l32),
+            bn(l33),
           );
-          return M.__default.Check__CA__RTC__17054(facts, snap);
+          return moduleOf.__default.Check__CA__RTC__17054(facts, snap);
         });
       } else {
         stats.CA_RTC_17054_ExemptionCredits.skipped += 1;
@@ -446,19 +559,55 @@ async function main() {
         caStatusStr === "qualifying_surviving_spouse"
           ? 11412
           : 5706;
-      if (!isRdp && l18 === caStd && !rawPrimaryDep && !(isCaJoint && rawSpouseDep) && l14 >= 0 && l16 >= 0) {
+      if (
+        !isRdp &&
+        l18 === caStd &&
+        !rawPrimaryDep &&
+        !(isCaJoint && rawSpouseDep) &&
+        l14 >= 0 &&
+        l16 >= 0
+      ) {
         runCheck("CA_RTC_17073_5_StandardDeduction", sName, () => {
-          const M = D.CA__RTC__17073__5__StandardDeduction;
-          const facts = M.Facts.create_Facts(
-            status, bn(l13), false, bn(l13), bn(l14), bn(l16),
-            rawPrimaryDep, bn(0), rawMfsSpouseItemizes, false,
-            rawPrimarySenior, rawPrimaryBlind, rawSpouseSenior, rawSpouseBlind,
-            false, false, bn(0), bn(0), bn(0), bn(0), bn(0), bn(ca17077Threshold(statusStr)),
+          const moduleOf = dafny.CA__RTC__17073__5__StandardDeduction;
+          const facts = moduleOf.Facts.create_Facts(
+            status,
+            bn(l13),
+            false,
+            bn(l13),
+            bn(l14),
+            bn(l16),
+            rawPrimaryDep,
+            bn(0),
+            rawMfsSpouseItemizes,
+            false,
+            rawPrimarySenior,
+            rawPrimaryBlind,
+            rawSpouseSenior,
+            rawSpouseBlind,
+            false,
+            false,
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(ca17077Threshold(statusStr)),
           );
-          const snap = M.ReturnSnapshot.create_ReturnSnapshot(
-            bn(l15), bn(l17), bn(caStd), bn(0), bn(0), false, bn(l18), bn(l19),
+          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+            bn(l15),
+            bn(l17),
+            bn(caStd),
+            bn(0),
+            bn(0),
+            false,
+            bn(l18),
+            bn(l19),
           );
-          return M.__default.Check__CaStandardDeduction(facts, snap, M.__default.DEFAULT__POLICY);
+          return moduleOf.__default.Check__CaStandardDeduction(
+            facts,
+            snap,
+            moduleOf.__default.DEFAULT__POLICY,
+          );
         });
       } else {
         stats.CA_RTC_17073_5_StandardDeduction.skipped += 1;
@@ -497,11 +646,11 @@ async function main() {
       const isItem = p1 === 0 && (p2 > 0 || p3 > 0 || p4 > 0 || p5 > 0 || p18 < 0);
       if (p17 === 0 && p15 >= 0 && p2 === 0 && p16 >= 0 && p20 >= 0 && p6 <= 0) {
         runCheck("CA_RTC_17062_AMT", sName, () => {
-          const M = D.CA__RTC__17062__AMT;
+          const moduleOf = dafny.CA__RTC__17062__AMT;
           const fedAgi = dollars(f540, "form-540.line.13_federal_agi");
           const caAgi = dollars(f540, "form-540.line.17_ca_agi");
           const caDed = dollars(f540, "form-540.line.18_deductions");
-          const other13 = M.OtherAdjustments13.create_OtherAdjustments13(
+          const other13 = moduleOf.OtherAdjustments13.create_OtherAdjustments13(
             bn(dollars(schP, "schedule-p.0.line.13a_circulation_expenditures")),
             bn(dollars(schP, "schedule-p.0.line.13b_depletion")),
             bn(dollars(schP, "schedule-p.0.line.13c_installment_sales")),
@@ -515,28 +664,84 @@ async function main() {
             bn(dollars(schP, "schedule-p.0.line.13k_tax_shelter_farm_activities")),
             bn(dollars(schP, "schedule-p.0.line.13l_related_adjustments")),
           );
-          const facts = M.Facts.create_Facts(
-            bn(2025), status, isItem, false,
-            bn(p15), bn(caAgi), bn(caDed), bn(p1), bn(fedAgi),
-            bn(0), bn(p3), bn(p4), bn(p5), bn(Math.abs(p6)),
-            bn(p7), bn(p8), bn(p9), bn(p10), false, bn(0), bn(0), false,
-            bn(p11), bn(p12), other13, bn(0),
-            false, bn(0), bn(0), bn(0),
-            bn(p16), bn(Math.abs(p18)), bn(p20), bn(0),
-            bn(30), false, bn(0), true, false, false,
-            bn(p25), bn(0),
+          const facts = moduleOf.Facts.create_Facts(
+            bn(2025),
+            status,
+            isItem,
+            false,
+            bn(p15),
+            bn(caAgi),
+            bn(caDed),
+            bn(p1),
+            bn(fedAgi),
+            bn(0),
+            bn(p3),
+            bn(p4),
+            bn(p5),
+            bn(Math.abs(p6)),
+            bn(p7),
+            bn(p8),
+            bn(p9),
+            bn(p10),
+            false,
+            bn(0),
+            bn(0),
+            false,
+            bn(p11),
+            bn(p12),
+            other13,
+            bn(0),
+            false,
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(p16),
+            bn(Math.abs(p18)),
+            bn(p20),
+            bn(0),
+            bn(30),
+            false,
+            bn(0),
+            true,
+            false,
+            false,
+            bn(p25),
+            bn(0),
             bn(dollars(schP, "schedule-p.1.part3.1_tax_from_form_540_line_35")),
-            bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
+            bn(0),
           );
-          const pol = M.__default.DEFAULT__POLICY;
+          const pol = moduleOf.__default.DEFAULT__POLICY;
           // 20 printed Schedule P (540) Parts I & II fields only
-          const snap = M.ReturnSnapshot.create_ReturnSnapshot(
-            bn(p1), bn(p2), bn(p3), bn(p4), bn(p5), bn(Math.abs(p6)),
-            bn(p13), bn(p14), bn(p15), bn(p16), bn(p17), bn(Math.abs(p18)),
-            bn(p19), bn(p20), bn(p21),
-            bn(p22), bn(p23), bn(p24), bn(p25), bn(p26),
+          const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+            bn(p1),
+            bn(p2),
+            bn(p3),
+            bn(p4),
+            bn(p5),
+            bn(Math.abs(p6)),
+            bn(p13),
+            bn(p14),
+            bn(p15),
+            bn(p16),
+            bn(p17),
+            bn(Math.abs(p18)),
+            bn(p19),
+            bn(p20),
+            bn(p21),
+            bn(p22),
+            bn(p23),
+            bn(p24),
+            bn(p25),
+            bn(p26),
           );
-          return M.__default.Check__CA__AMT(facts, snap, pol);
+          return moduleOf.__default.Check__CA__AMT(facts, snap, pol);
         });
       } else {
         stats.CA_RTC_17062_AMT.skipped += 1;
@@ -549,38 +754,88 @@ async function main() {
       const l2 = instDollars(schS, "schedule-s", 0, "line.2_california_tax_liability");
       const l3 = instDollars(schS, "schedule-s", 0, "line.3_double_taxed_income_california");
       const l4 = instDollars(schS, "schedule-s", 0, "line.4_california_adjusted_gross_income");
-      const l5 = Math.round(instRawNum(schS, "schedule-s", 0, "line.5_california_income_ratio") * 10000);
+      const l5 = Math.round(
+        instRawNum(schS, "schedule-s", 0, "line.5_california_income_ratio") * 10000,
+      );
       const l6 = instDollars(schS, "schedule-s", 0, "line.6_california_tax_on_double_taxed_income");
-      const otherSt = text(schS, "schedule-s.0.line.7_other_state_abbreviation").trim().toUpperCase() || "NY";
+      const otherSt =
+        text(schS, "schedule-s.0.line.7_other_state_abbreviation").trim().toUpperCase() || "NY";
       const l7 = instDollars(schS, "schedule-s", 0, "line.7_tax_paid_to_other_state");
       const l8 = instDollars(schS, "schedule-s", 0, "line.8_double_taxed_income_other_state");
       const l9 = instDollars(schS, "schedule-s", 0, "line.9_other_state_adjusted_gross_income");
-      const l10 = Math.round(instRawNum(schS, "schedule-s", 0, "line.10_other_state_income_ratio") * 10000);
-      const l11 = instDollars(schS, "schedule-s", 0, "line.11_other_state_tax_on_double_taxed_income");
+      const l10 = Math.round(
+        instRawNum(schS, "schedule-s", 0, "line.10_other_state_income_ratio") * 10000,
+      );
+      const l11 = instDollars(
+        schS,
+        "schedule-s",
+        0,
+        "line.11_other_state_tax_on_double_taxed_income",
+      );
       const l12 = instDollars(schS, "schedule-s", 0, "line.12_other_state_tax_credit");
       const isNr =
         rawCaResidency === "non_resident" ||
-        (rawCaResidency !== "full_year" && f540nr !== undefined && forms.get("form-540nr")?.mustFile?.value === true);
+        (rawCaResidency !== "full_year" &&
+          f540nr !== undefined &&
+          forms.get("form-540nr")?.mustFile?.value === true);
       runCheck("CA_RTC_18001_OtherStateTaxCredit", sName, () => {
-        const M = D.CA__RTC__18001__OtherStateTaxCredit;
-        const residency = isNr ? M.CaResidency.create_CaNonresident() : M.CaResidency.create_CaResident();
-        const facts = M.Facts.create_Facts(
-          bn(2025), residency, toStr(otherSt), M.OtherStateTaxKind.create_NetIncomeTax(),
-          false, false, false, true, false, false, false,
-          false, true, false, true, false, bn(0), bn(0),
-          bn(l2), bn(0), bn(0), bn(l3), bn(l4), bn(l4), bn(l7), bn(l8), bn(l9), bn(l9),
+        const moduleOf = dafny.CA__RTC__18001__OtherStateTaxCredit;
+        const residency = isNr
+          ? moduleOf.CaResidency.create_CaNonresident()
+          : moduleOf.CaResidency.create_CaResident();
+        const facts = moduleOf.Facts.create_Facts(
+          bn(2025),
+          residency,
+          toStr(otherSt),
+          moduleOf.OtherStateTaxKind.create_NetIncomeTax(),
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          bn(0),
+          bn(0),
+          bn(l2),
+          bn(0),
+          bn(0),
+          bn(l3),
+          bn(l4),
+          bn(l4),
+          bn(l7),
+          bn(l8),
+          bn(l9),
+          bn(l9),
         );
-        const pol = M.__default.DEFAULT__POLICY;
+        const pol = moduleOf.__default.DEFAULT__POLICY;
         // Engine filed Schedule S (eligible=true); unused credit = max(0, otherStateTaxPaid - allowedCredit)
         const engineEligible = forms.get("schedule-s")?.mustFile?.value === true;
         const engineUnused = Math.max(0, l7 - l12);
-        const snap = M.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
           engineEligible,
-          bn(l2), bn(l3), bn(l4), bn(l5), bn(l6),
-          bn(l7), bn(l8), bn(l9), bn(l10), bn(l11),
-          bn(l12), bn(l12), bn(0), bn(engineUnused), bn(0),
+          bn(l2),
+          bn(l3),
+          bn(l4),
+          bn(l5),
+          bn(l6),
+          bn(l7),
+          bn(l8),
+          bn(l9),
+          bn(l10),
+          bn(l11),
+          bn(l12),
+          bn(l12),
+          bn(0),
+          bn(engineUnused),
+          bn(0),
         );
-        return M.__default.Check__CA__OSTC(facts, pol, snap);
+        return moduleOf.__default.Check__CA__OSTC(facts, pol, snap);
       });
     }
 
@@ -598,7 +853,12 @@ async function main() {
       const l10 = instDollars(f3461, "form-3461", 0, "line.10_nonbusiness_income_or_gain");
       const l11 = instDollars(f3461, "form-3461", 0, "line.11_nonbusiness_losses_or_deductions");
       const l12 = instDollars(f3461, "form-3461", 0, "line.12_net_nonbusiness_amount");
-      const l13 = instDollars(f3461, "form-3461", 0, "line.13_nonbusiness_adjustment_sign_reversed");
+      const l13 = instDollars(
+        f3461,
+        "form-3461",
+        0,
+        "line.13_nonbusiness_adjustment_sign_reversed",
+      );
       const l14a = instDollars(f3461, "form-3461", 0, "line.14a_business_income_or_loss");
       const l14b = instDollars(f3461, "form-3461", 0, "line.14b_prior_year_excess_loss_carryover");
       const l14c = instDollars(f3461, "form-3461", 0, "line.14c_total_business_losses");
@@ -609,26 +869,62 @@ async function main() {
       const b8zSub = dollars(schCa, "schedule-ca.1.line.b8z_subtractions");
       const mustAttach3461 = forms.get("form-3461")?.mustFile?.value === true;
       runCheck("CA_RTC_17551_ExcessBusinessLoss", sName, () => {
-        const M = D.CA__RTC__17551__ExcessBusinessLoss;
-        const scl = (v: number) => M.SchCALine.create_SchCALine(bn(v), bn(0), bn(0));
-        const facts = M.Facts.create_Facts(
-          status, M.TaxpayerKind.create_IndividualOrJoint(), M.ReturnForm.create_Form540(), isRdp && isCaJoint,
-          true, true, true,
-          scl(l2), scl(l3), scl(l4), scl(l5), scl(l6), bn(l8),
-          bn(l10), bn(l11), bn(0), bn(0), bn(0), false, bn(0),
-          bn(-Math.abs(l14b)), bn(Math.abs(l14b)),
+        const moduleOf = dafny.CA__RTC__17551__ExcessBusinessLoss;
+        const scl = (amountValue: number) =>
+          moduleOf.SchCALine.create_SchCALine(bn(amountValue), bn(0), bn(0));
+        const facts = moduleOf.Facts.create_Facts(
+          status,
+          moduleOf.TaxpayerKind.create_IndividualOrJoint(),
+          moduleOf.ReturnForm.create_Form540(),
+          isRdp && isCaJoint,
+          true,
+          true,
+          true,
+          scl(l2),
+          scl(l3),
+          scl(l4),
+          scl(l5),
+          scl(l6),
+          bn(l8),
+          bn(l10),
+          bn(l11),
+          bn(0),
+          bn(0),
+          bn(0),
+          false,
+          bn(0),
+          bn(-Math.abs(l14b)),
+          bn(Math.abs(l14b)),
         );
-        const pol = M.__default.DEFAULT__POLICY;
-        const snap = M.ReturnSnapshot.create_ReturnSnapshot(
-          bn(0), bn(l2), bn(l3), bn(l4), bn(l5), bn(l6), bn(0), bn(l8), bn(l9),
-          bn(l10), bn(l11), bn(l12), bn(l13),
-          bn(l14a), bn(l14b), bn(l14c), bn(l15), bn(l16), bn(l17),
+        const pol = moduleOf.__default.DEFAULT__POLICY;
+        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+          bn(0),
+          bn(l2),
+          bn(l3),
+          bn(l4),
+          bn(l5),
+          bn(l6),
+          bn(0),
+          bn(l8),
+          bn(l9),
+          bn(l10),
+          bn(l11),
+          bn(l12),
+          bn(l13),
+          bn(l14a),
+          bn(l14b),
+          bn(l14c),
+          bn(l15),
+          bn(l16),
+          bn(l17),
           mustAttach3461,
           bn(b8pAdd),
           bn(b8zSub),
-          bn(Math.abs(Math.min(0, l16))), bn(0), false,
+          bn(Math.abs(Math.min(0, l16))),
+          bn(0),
+          false,
         );
-        return M.__default.Check__CA3461(facts, pol, snap);
+        return moduleOf.__default.Check__CA3461(facts, pol, snap);
       });
     }
 
@@ -641,7 +937,12 @@ async function main() {
       const l3 = instDollars(f3526, "form-3526", 0, "line.3_total_investment_interest");
       const l4a = instDollars(f3526, "form-3526", 0, "line.4a_gross_investment_income");
       const l4b = instDollars(f3526, "form-3526", 0, "line.4b_net_gain_investment_property");
-      const l4c = instDollars(f3526, "form-3526", 0, "line.4c_net_capital_gain_investment_property");
+      const l4c = instDollars(
+        f3526,
+        "form-3526",
+        0,
+        "line.4c_net_capital_gain_investment_property",
+      );
       const l4d = instDollars(f3526, "form-3526", 0, "line.4d_net_gain_less_capital_gain");
       const l4e = instDollars(f3526, "form-3526", 0, "line.4e_elected_net_capital_gain");
       const l4f = instDollars(f3526, "form-3526", 0, "line.4f_investment_income");
@@ -654,26 +955,65 @@ async function main() {
       const i9Sub = dollars(schCa, "schedule-ca.4.page2.interest_9_subtractions");
       const i9Add = dollars(schCa, "schedule-ca.4.page2.interest_9_additions");
       runCheck("CA_RTC_17201_InvestmentInterest", sName, () => {
-        const M = D.CA__RTC__17201__InvestmentInterest;
-        const facts = M.Facts.create_Facts(
-          bn(l1), bn(0), false, bn(0), bn(0), bn(0), bn(0), bn(l2),
-          bn(l4a), bn(0), bn(0), bn(0), bn(0), bn(0),
-          bn(l4b), bn(l4c), bn(l4e),
-          true, bn(0), bn(0), bn(0), false, bn(0), bn(l5),
-          bn(0), false, bn(l9), bn(0), bn(0),
+        const moduleOf = dafny.CA__RTC__17201__InvestmentInterest;
+        const facts = moduleOf.Facts.create_Facts(
+          bn(l1),
+          bn(0),
+          false,
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(l2),
+          bn(l4a),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(0),
+          bn(l4b),
+          bn(l4c),
+          bn(l4e),
+          true,
+          bn(0),
+          bn(0),
+          bn(0),
+          false,
+          bn(0),
+          bn(l5),
+          bn(0),
+          false,
+          bn(l9),
+          bn(0),
+          bn(0),
         );
-        const pol = M.__default.DEFAULT__POLICY;
+        const pol = moduleOf.__default.DEFAULT__POLICY;
         const engineCol =
           i9Add > 0
-            ? M.CaAdjColumn.create_ColumnC__Addition()
+            ? moduleOf.CaAdjColumn.create_ColumnC__Addition()
             : i9Sub > 0
-              ? M.CaAdjColumn.create_ColumnB__Subtraction()
-              : M.CaAdjColumn.create_NoAdjustment();
-        const snap = M.ReturnSnapshot.create_ReturnSnapshot(
-          bn(l1), bn(l2), bn(l3), bn(l4a), bn(l4b), bn(l4c), bn(l4d), bn(l4e), bn(l4f),
-          bn(l5), bn(l6), bn(l7), bn(l8), bn(l9), bn(Math.abs(l10)), engineCol, bn(0),
+              ? moduleOf.CaAdjColumn.create_ColumnB__Subtraction()
+              : moduleOf.CaAdjColumn.create_NoAdjustment();
+        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+          bn(l1),
+          bn(l2),
+          bn(l3),
+          bn(l4a),
+          bn(l4b),
+          bn(l4c),
+          bn(l4d),
+          bn(l4e),
+          bn(l4f),
+          bn(l5),
+          bn(l6),
+          bn(l7),
+          bn(l8),
+          bn(l9),
+          bn(Math.abs(l10)),
+          engineCol,
+          bn(0),
         );
-        return M.__default.Check__CaInvestmentInterest(facts, pol, snap);
+        return moduleOf.__default.Check__CaInvestmentInterest(facts, pol, snap);
       });
     }
 
@@ -708,13 +1048,27 @@ async function main() {
       const l15nr = instDollars(f3510, "form-3510", 0, "line.15_schedule_p_540nr_line_35");
       const l16nr = instDollars(f3510, "form-3510", 0, "line.16_total_amt_agi_exclusions");
       const l17nr = instDollars(f3510, "form-3510", 0, "line.17_schedule_p_540nr_line_28");
-      const l18nr = instDollars(f3510, "form-3510", 0, "line.18_ca_exclusion_adjustments_preferences");
+      const l18nr = instDollars(
+        f3510,
+        "form-3510",
+        0,
+        "line.18_ca_exclusion_adjustments_preferences",
+      );
       const l20nr = instDollars(f3510, "form-3510", 0, "line.20_ca_amt_agi_exclusions");
-      const l21nr = Math.round(instRawNum(f3510, "form-3510", 0, "line.21_amt_itemized_deduction_percentage") * 10000);
+      const l21nr = Math.round(
+        instRawNum(f3510, "form-3510", 0, "line.21_amt_itemized_deduction_percentage") * 10000,
+      );
       const l22nr = instDollars(f3510, "form-3510", 0, "line.22_prorated_amt_itemized_deductions");
       const l23nr = instDollars(f3510, "form-3510", 0, "line.23_ca_amti_on_exclusions");
-      const l24nr = Math.round(instRawNum(f3510, "form-3510", 0, "line.24_ca_amt_rate_exclusions") * 10000);
-      const l25nr = instDollars(f3510, "form-3510", 0, "line.25_ca_tentative_minimum_tax_exclusions");
+      const l24nr = Math.round(
+        instRawNum(f3510, "form-3510", 0, "line.24_ca_amt_rate_exclusions") * 10000,
+      );
+      const l25nr = instDollars(
+        f3510,
+        "form-3510",
+        0,
+        "line.25_ca_tentative_minimum_tax_exclusions",
+      );
       const l26nr = instDollars(f3510, "form-3510", 0, "line.26_regular_tax_540nr");
       const l27nr = instDollars(f3510, "form-3510", 0, "line.27_net_amt_on_exclusions_540nr");
       const usedSecB = l16nr > 0 || l25nr > 0;
@@ -735,25 +1089,74 @@ async function main() {
         : l39;
 
       runCheck("CA_RTC_17063_PriorYearAmtCredit", sName, () => {
-        const M = D.CA__RTC__17063__PriorYearAmtCredit;
-        const formType = usedSecB ? M.CaFormType.create_Form540NR() : M.CaFormType.create_Form540();
-        const facts = M.Facts.create_Facts(
-          bn(2025), formType, caStatus,
-          bn(l1), bn(l2), bn(Math.abs(l3)), bn(0), bn(l5), bn(l6), false, bn(0), bn(l12),
-          l15nr > 0, bn(l15nr), bn(l17nr), bn(l18nr), bn(l26nr),
-          bn(l28), bn(l31), bn(l33), bn(l34), bn(0), bn(0), bn(l36),
+        const moduleOf = dafny.CA__RTC__17063__PriorYearAmtCredit;
+        const formType = usedSecB
+          ? moduleOf.CaFormType.create_Form540NR()
+          : moduleOf.CaFormType.create_Form540();
+        const facts = moduleOf.Facts.create_Facts(
+          bn(2025),
+          formType,
+          caStatus,
+          bn(l1),
+          bn(l2),
+          bn(Math.abs(l3)),
+          bn(0),
+          bn(l5),
+          bn(l6),
+          false,
+          bn(0),
+          bn(l12),
+          l15nr > 0,
+          bn(l15nr),
+          bn(l17nr),
+          bn(l18nr),
+          bn(l26nr),
+          bn(l28),
+          bn(l31),
+          bn(l33),
+          bn(l34),
+          bn(0),
+          bn(0),
+          bn(l36),
         );
-        const pol = M.__default.DEFAULT__POLICY;
+        const pol = moduleOf.__default.DEFAULT__POLICY;
         // 33 printed fields only (dropped 2 unprinted Line 4 sub-step fields; zero ComputeExpected calls)
-        const snap = M.ReturnSnapshot.create_ReturnSnapshot(
+        const snap = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
           bn(l4),
-          bn(l5), bn(l6), bn(l7), bn(l8), bn(l9), bn(l10), bn(l11), bn(l12),
+          bn(l5),
+          bn(l6),
+          bn(l7),
+          bn(l8),
+          bn(l9),
+          bn(l10),
+          bn(l11),
+          bn(l12),
           usedSecB ? bn(0) : bn(l13),
-          bn(l16nr), bn(l20nr), bn(l21nr), bn(l22nr), bn(l23nr), bn(l24nr), bn(l25nr), bn(l27nr),
-          bn(l28), bn(l29), bn(l30), bn(l31), bn(l32), bn(l33), bn(l34), bn(l35), bn(l36), bn(l37), bn(l38), bn(l39),
-          bn(sp10ColA), bn(sp10ColB), bn(sp10ColD),
+          bn(l16nr),
+          bn(l20nr),
+          bn(l21nr),
+          bn(l22nr),
+          bn(l23nr),
+          bn(l24nr),
+          bn(l25nr),
+          bn(l27nr),
+          bn(l28),
+          bn(l29),
+          bn(l30),
+          bn(l31),
+          bn(l32),
+          bn(l33),
+          bn(l34),
+          bn(l35),
+          bn(l36),
+          bn(l37),
+          bn(l38),
+          bn(l39),
+          bn(sp10ColA),
+          bn(sp10ColB),
+          bn(sp10ColD),
         );
-        return M.__default.Check__PriorYearAmtCredit(facts, pol, snap);
+        return moduleOf.__default.Check__PriorYearAmtCredit(facts, pol, snap);
       });
     }
   }
@@ -762,7 +1165,10 @@ async function main() {
   console.log("=== CALIFORNIA FTB LIVE SWEEP ===");
   console.log("Statute                             Checked   Passed   Viol.   Skip  Dafny ms");
   console.log("-----------------------------------------------------------------------------");
-  let totChecked = 0, totPassed = 0, totFailed = 0, totUs = 0;
+  let totChecked = 0,
+    totPassed = 0,
+    totFailed = 0,
+    totUs = 0;
   for (const [id, st] of Object.entries(stats)) {
     totChecked += st.checked;
     totPassed += st.passed;
@@ -776,148 +1182,467 @@ async function main() {
   console.log(
     `TOTAL (8 CALIFORNIA CHECKERS)       ${String(totChecked).padStart(7)}  ${String(totPassed).padStart(7)}  ${String(totFailed).padStart(6)}         ${(totUs / 1000).toFixed(2).padStart(8)}`,
   );
-  console.log(`\nWall time: ${Math.round(totalMs)} ms | Dafny JS checker total: ${(totUs / 1000).toFixed(2)} ms`);
+  console.log(
+    `\nWall time: ${Math.round(totalMs)} ms | Dafny JS checker total: ${(totUs / 1000).toFixed(2)} ms`,
+  );
 
   for (const [id, st] of Object.entries(stats)) {
     if (st.viols.length === 0) continue;
     console.log(`\n>>> VIOLATIONS IN ${id} (${st.viols.length} scenarios):`);
     for (const item of st.viols.slice(0, 6)) {
       console.log(`  Scenario: ${item.scenario}`);
-      for (const v of item.vs.slice(0, 4)) {
-        console.log(`    [${v.clause}] ${v.reason} (expected=${v.expected}, actual=${v.actual})`);
+      for (const amountValue of item.vs.slice(0, 4)) {
+        console.log(
+          `    [${amountValue.clause}] ${amountValue.reason} (expected=${amountValue.expected}, actual=${amountValue.actual})`,
+        );
       }
       if (item.vs.length > 4) console.log(`    ... (+${item.vs.length - 4} more clauses)`);
     }
   }
   if (totFailed === 0) console.log("\nZERO VIOLATIONS across all 8 California FTB checkers!");
 
-  // ---------------------------------------------------------------------------
-  // 8 Injected-Bug Negative Tests (one per swept checker)
-  // ---------------------------------------------------------------------------
+  /*
+   * ---------------------------------------------------------------------------
+   * 8 Injected-Bug Negative Tests (one per swept checker)
+   * ---------------------------------------------------------------------------
+   */
   const checkNeg = (name: string, fn: () => any) => {
     const vs = parseVs(fn());
     tracker.recordNeg(vs.length > 0, name);
   };
 
   checkNeg("CA_17043 MFJ $1.5M zero surtax bug", () => {
-    const M = D.CA__RTC__17043__MentalHealthTax;
-    const f = M.Facts.create_Facts(bn(2025), D.TaxCore.FilingStatus.create_MFJ(), bn(1500000), bn(120000), bn(0), bn(0), bn(0));
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(bn(120000), bn(0), bn(120000));
-    return M.__default.Check__CA17043__Default(f, bad);
+    const moduleOf = dafny.CA__RTC__17043__MentalHealthTax;
+    const madeFacts = moduleOf.Facts.create_Facts(
+      bn(2025),
+      dafny.TaxCore.FilingStatus.create_MFJ(),
+      bn(1500000),
+      bn(120000),
+      bn(0),
+      bn(0),
+      bn(0),
+    );
+    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(bn(120000), bn(0), bn(120000));
+    return moduleOf.__default.Check__CA17043__Default(madeFacts, bad);
   });
 
   checkNeg("CA_17073_5 illegal senior std ded add-on", () => {
-    const M = D.CA__RTC__17073__5__StandardDeduction;
-    const f = M.Facts.create_Facts(
-      D.TaxCore.FilingStatus.create_Single(), bn(80000), false, bn(80000), bn(0), bn(0),
-      false, bn(0), false, false, true, false, false, false, false, false,
-      bn(0), bn(0), bn(0), bn(0), bn(0), bn(252203),
+    const moduleOf = dafny.CA__RTC__17073__5__StandardDeduction;
+    const madeFacts = moduleOf.Facts.create_Facts(
+      dafny.TaxCore.FilingStatus.create_Single(),
+      bn(80000),
+      false,
+      bn(80000),
+      bn(0),
+      bn(0),
+      false,
+      bn(0),
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(252203),
     );
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(bn(80000), bn(80000), bn(7706), bn(0), bn(0), false, bn(7706), bn(72294));
-    return M.__default.Check__CaStandardDeduction(f, bad, M.__default.DEFAULT__POLICY);
+    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+      bn(80000),
+      bn(80000),
+      bn(7706),
+      bn(0),
+      bn(0),
+      false,
+      bn(7706),
+      bn(72294),
+    );
+    return moduleOf.__default.Check__CaStandardDeduction(
+      madeFacts,
+      bad,
+      moduleOf.__default.DEFAULT__POLICY,
+    );
   });
 
   checkNeg("CA_17054 skipped AGI phaseout (12-arg printed snapshot)", () => {
-    const M = D.CA__RTC__17054__ExemptionCredits;
-    const f = M.Facts.create_Facts(
-      D.TaxCore.FilingStatus.create_Single(), bn(400000), false, false,
-      false, false, false, false, false, toSeq([]), bn(30000),
+    const moduleOf = dafny.CA__RTC__17054__ExemptionCredits;
+    const madeFacts = moduleOf.Facts.create_Facts(
+      dafny.TaxCore.FilingStatus.create_Single(),
+      bn(400000),
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      toSeq([]),
+      bn(30000),
     );
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(
-      false, bn(1), bn(153), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(153), bn(153), bn(29847),
+    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+      false,
+      bn(1),
+      bn(153),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(153),
+      bn(153),
+      bn(29847),
     );
-    return M.__default.Check__CA__RTC__17054(f, bad);
+    return moduleOf.__default.Check__CA__RTC__17054(madeFacts, bad);
   });
 
   checkNeg("CA_17062 wrong AMT rate (20-arg printed snapshot, zero ExpectedReturn)", () => {
-    const M = D.CA__RTC__17062__AMT;
-    const z13 = M.OtherAdjustments13.create_OtherAdjustments13(
-      bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0),
+    const moduleOf = dafny.CA__RTC__17062__AMT;
+    const z13 = moduleOf.OtherAdjustments13.create_OtherAdjustments13(
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
     );
-    const f = M.Facts.create_Facts(
-      bn(2025), D.TaxCore.FilingStatus.create_Single(), false, false,
-      bn(200000), bn(205706), bn(5706), bn(5706), bn(205706),
-      bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(50000), false, bn(0), bn(0), false,
-      bn(0), bn(0), z13, bn(0), false, bn(0), bn(0), bn(0),
-      bn(0), bn(0), bn(0), bn(0), bn(30), false, bn(0), true, false, false,
-      bn(14000), bn(0), bn(14000), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0),
+    const madeFacts = moduleOf.Facts.create_Facts(
+      bn(2025),
+      dafny.TaxCore.FilingStatus.create_Single(),
+      false,
+      false,
+      bn(200000),
+      bn(205706),
+      bn(5706),
+      bn(5706),
+      bn(205706),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(50000),
+      false,
+      bn(0),
+      bn(0),
+      false,
+      bn(0),
+      bn(0),
+      z13,
+      bn(0),
+      false,
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(30),
+      false,
+      bn(0),
+      true,
+      false,
+      false,
+      bn(14000),
+      bn(0),
+      bn(14000),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
     );
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(
-      bn(5706), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(55706), bn(200000),
-      bn(0), bn(0), bn(0), bn(255706), bn(0), bn(255706),
-      bn(90000), bn(165706), bn(99999), bn(14000), bn(85999),
+    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+      bn(5706),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(55706),
+      bn(200000),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(255706),
+      bn(0),
+      bn(255706),
+      bn(90000),
+      bn(165706),
+      bn(99999),
+      bn(14000),
+      bn(85999),
     );
-    return M.__default.Check__CA__AMT(f, bad, M.__default.DEFAULT__POLICY);
+    return moduleOf.__default.Check__CA__AMT(madeFacts, bad, moduleOf.__default.DEFAULT__POLICY);
   });
 
   checkNeg("CA_18001 illegal AZ reverse credit for resident", () => {
-    const M = D.CA__RTC__18001__OtherStateTaxCredit;
-    const f = M.Facts.create_Facts(
-      bn(2025), M.CaResidency.create_CaResident(), toStr("AZ"), M.OtherStateTaxKind.create_NetIncomeTax(),
-      false, false, false, true, false, false, false,
-      false, true, false, true, false, bn(0), bn(0),
-      bn(10000), bn(0), bn(0), bn(50000), bn(100000), bn(100000), bn(2000), bn(50000), bn(50000), bn(50000),
+    const moduleOf = dafny.CA__RTC__18001__OtherStateTaxCredit;
+    const madeFacts = moduleOf.Facts.create_Facts(
+      bn(2025),
+      moduleOf.CaResidency.create_CaResident(),
+      toStr("AZ"),
+      moduleOf.OtherStateTaxKind.create_NetIncomeTax(),
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      bn(0),
+      bn(0),
+      bn(10000),
+      bn(0),
+      bn(0),
+      bn(50000),
+      bn(100000),
+      bn(100000),
+      bn(2000),
+      bn(50000),
+      bn(50000),
+      bn(50000),
     );
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(
-      true, bn(10000), bn(50000), bn(100000), bn(5000), bn(5000),
-      bn(2000), bn(50000), bn(50000), bn(10000), bn(2000), bn(2000), bn(2000), bn(0), bn(0), bn(0),
+    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+      true,
+      bn(10000),
+      bn(50000),
+      bn(100000),
+      bn(5000),
+      bn(5000),
+      bn(2000),
+      bn(50000),
+      bn(50000),
+      bn(10000),
+      bn(2000),
+      bn(2000),
+      bn(2000),
+      bn(0),
+      bn(0),
+      bn(0),
     );
-    return M.__default.Check__CA__OSTC(f, M.__default.DEFAULT__POLICY, bad);
+    return moduleOf.__default.Check__CA__OSTC(madeFacts, moduleOf.__default.DEFAULT__POLICY, bad);
   });
 
   checkNeg("CA_17551 illegal NOL conversion", () => {
-    const M = D.CA__RTC__17551__ExcessBusinessLoss;
-    const z = M.SchCALine.create_SchCALine(bn(0), bn(0), bn(0));
-    const f = M.Facts.create_Facts(
-      D.TaxCore.FilingStatus.create_Single(), M.TaxpayerKind.create_IndividualOrJoint(), M.ReturnForm.create_Form540(), false,
-      true, true, true, M.SchCALine.create_SchCALine(bn(-500000), bn(0), bn(0)), z, z, z, z, bn(0),
-      bn(0), bn(0), bn(0), bn(0), bn(0), false, bn(0), bn(0), bn(0),
+    const moduleOf = dafny.CA__RTC__17551__ExcessBusinessLoss;
+    const none = moduleOf.SchCALine.create_SchCALine(bn(0), bn(0), bn(0));
+    const madeFacts = moduleOf.Facts.create_Facts(
+      dafny.TaxCore.FilingStatus.create_Single(),
+      moduleOf.TaxpayerKind.create_IndividualOrJoint(),
+      moduleOf.ReturnForm.create_Form540(),
+      false,
+      true,
+      true,
+      true,
+      moduleOf.SchCALine.create_SchCALine(bn(-500000), bn(0), bn(0)),
+      none,
+      none,
+      none,
+      none,
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      false,
+      bn(0),
+      bn(0),
+      bn(0),
     );
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(
-      bn(0), bn(-500000), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(-500000),
-      bn(0), bn(0), bn(0), bn(0), bn(-500000), bn(0), bn(-500000), bn(313000), bn(-187000), bn(0),
-      true, bn(187000), bn(0), bn(0), bn(187000), true,
+    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+      bn(0),
+      bn(-500000),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(-500000),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(-500000),
+      bn(0),
+      bn(-500000),
+      bn(313000),
+      bn(-187000),
+      bn(0),
+      true,
+      bn(187000),
+      bn(0),
+      bn(0),
+      bn(187000),
+      true,
     );
-    return M.__default.Check__CA3461(f, M.__default.DEFAULT__POLICY, bad);
+    return moduleOf.__default.Check__CA3461(madeFacts, moduleOf.__default.DEFAULT__POLICY, bad);
   });
 
   checkNeg("CA_17201 wrong Schedule CA column direction", () => {
-    const M = D.CA__RTC__17201__InvestmentInterest;
-    const f = M.Facts.create_Facts(
-      bn(5000), bn(0), false, bn(0), bn(0), bn(0), bn(0), bn(0),
-      bn(3000), bn(0), bn(0), bn(0), bn(0), bn(0),
-      bn(0), bn(0), bn(0),
-      true, bn(0), bn(0), bn(0), false, bn(0), bn(0),
-      bn(0), false, bn(2000), bn(0), bn(0),
+    const moduleOf = dafny.CA__RTC__17201__InvestmentInterest;
+    const madeFacts = moduleOf.Facts.create_Facts(
+      bn(5000),
+      bn(0),
+      false,
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(3000),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      true,
+      bn(0),
+      bn(0),
+      bn(0),
+      false,
+      bn(0),
+      bn(0),
+      bn(0),
+      false,
+      bn(2000),
+      bn(0),
+      bn(0),
     );
     // Line 8 = 3000 > Line 9 = 2000 => ColumnC_Addition, NOT ColumnB_Subtraction
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(
-      bn(5000), bn(0), bn(5000), bn(3000), bn(0), bn(0), bn(0), bn(0), bn(3000),
-      bn(0), bn(3000), bn(2000), bn(3000), bn(2000), bn(1000), M.CaAdjColumn.create_ColumnB__Subtraction(), bn(0),
+    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+      bn(5000),
+      bn(0),
+      bn(5000),
+      bn(3000),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(3000),
+      bn(0),
+      bn(3000),
+      bn(2000),
+      bn(3000),
+      bn(2000),
+      bn(1000),
+      moduleOf.CaAdjColumn.create_ColumnB__Subtraction(),
+      bn(0),
     );
-    return M.__default.Check__CaInvestmentInterest(f, M.__default.DEFAULT__POLICY, bad);
+    return moduleOf.__default.Check__CaInvestmentInterest(
+      madeFacts,
+      moduleOf.__default.DEFAULT__POLICY,
+      bad,
+    );
   });
 
   checkNeg("CA_17063 credit exceeds regular-minus-TMT limit (33-arg snapshot)", () => {
-    const M = D.CA__RTC__17063__PriorYearAmtCredit;
-    const f = M.Facts.create_Facts(
-      bn(2025), M.CaFormType.create_Form540(), D.TaxCore.FilingStatus.create_Single(),
-      bn(100000), bn(0), bn(0), bn(0), bn(87285), bn(327323), false, bn(0), bn(5000),
-      false, bn(0), bn(0), bn(0), bn(0),
-      bn(10000), bn(0), bn(15000), bn(153), bn(0), bn(0), bn(12000),
+    const moduleOf = dafny.CA__RTC__17063__PriorYearAmtCredit;
+    const madeFacts = moduleOf.Facts.create_Facts(
+      bn(2025),
+      moduleOf.CaFormType.create_Form540(),
+      dafny.TaxCore.FilingStatus.create_Single(),
+      bn(100000),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(87285),
+      bn(327323),
+      false,
+      bn(0),
+      bn(5000),
+      false,
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(10000),
+      bn(0),
+      bn(15000),
+      bn(153),
+      bn(0),
+      bn(0),
+      bn(12000),
     );
     // Limit = 15000 - 153 - 12000 = 2847; claiming full 10000 violates § 17063(c)
-    const bad = M.ReturnSnapshot.create_ReturnSnapshot(
-      bn(100000), bn(87285), bn(327323), bn(0), bn(0), bn(87285), bn(12715), bn(890), bn(5000), bn(0),
-      bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0), bn(0),
-      bn(10000), bn(0), bn(10000), bn(0), bn(10000), bn(15000), bn(153), bn(14847), bn(12000), bn(2847), bn(10000), bn(0),
-      bn(10000), bn(10000), bn(0),
+    const bad = moduleOf.ReturnSnapshot.create_ReturnSnapshot(
+      bn(100000),
+      bn(87285),
+      bn(327323),
+      bn(0),
+      bn(0),
+      bn(87285),
+      bn(12715),
+      bn(890),
+      bn(5000),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(0),
+      bn(10000),
+      bn(0),
+      bn(10000),
+      bn(0),
+      bn(10000),
+      bn(15000),
+      bn(153),
+      bn(14847),
+      bn(12000),
+      bn(2847),
+      bn(10000),
+      bn(0),
+      bn(10000),
+      bn(10000),
+      bn(0),
     );
-    return M.__default.Check__PriorYearAmtCredit(f, M.__default.DEFAULT__POLICY, bad);
+    return moduleOf.__default.Check__PriorYearAmtCredit(
+      madeFacts,
+      moduleOf.__default.DEFAULT__POLICY,
+      bad,
+    );
   });
 
-  console.log(`CaChecker manifest: Modules=${D.CaChecker.__default.ModuleCount().toNumber()}, ActiveConflicts=${D.CaChecker.__default.ActiveRuleConflicts().length}`);
+  console.log(
+    `CaChecker manifest: Modules=${dafny.CaChecker.__default.ModuleCount().toNumber()}, ActiveConflicts=${dafny.CaChecker.__default.ActiveRuleConflicts().length}`,
+  );
   tracker.finish("CA-FTB-18");
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((problem) => {
+  console.error(problem);
+  process.exit(1);
+});
