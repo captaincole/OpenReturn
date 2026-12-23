@@ -44,6 +44,27 @@ describe("a page with tokens", () => {
     expect(first.indexOf("148,500.00")).toBe(second.indexOf("148,500.00"));
   });
 
+  it("leaves the box numbers that stand under an account number", async () => {
+    const tokenizer = await newTokenizer();
+    const page = pageOf([
+      [40, 100, 8, "Account number (see instructions)"],
+      [40, 112, 8, "4827-IRA-91035"],
+      [40, 124, 8, "1"],
+      [60, 124, 8, "Gross distribution"],
+      [40, 136, 8, "2b"],
+      [60, 136, 8, "Taxable amount not determined"],
+    ]);
+    const [{ text }] = await withPageTokens(tokenizer, [page]);
+    expect(
+      text
+        .split("\n")
+        .slice(1)
+        .map((line) => line.trim().split(/ +/)[0]),
+    ).toEqual(["[ACCT-1]", "1", "2b"]);
+    const later = "Form 1040 line 2b is 45";
+    expect(await messageText(tokenizer, later, "")).toBe(later);
+  });
+
   /* Under Repairs and under Insurance, with nothing under Rents: only its place says what an amount is. */
   it("keeps an amount under its heading after several values on one line", async () => {
     const head: Print[] = [

@@ -106,7 +106,7 @@ function valueKind(value: string, label: string): Kind | undefined {
   if (!kind || KINDS[kind].family !== "number") return undefined;
   if (kind === "ID" && isClaimNumber(value)) return undefined;
   if (kind === "ACCT") {
-    const account = value.length <= 34 && /\d/.test(value) && ONE_VALUE.test(value);
+    const account = KINDS.ACCT.fits(value) && ONE_VALUE.test(value);
     return account && !NOT_AN_ACCOUNT.test(value) ? kind : undefined;
   }
   if (isMasked(value) && alike(kind, "SSN")) return "SSN";

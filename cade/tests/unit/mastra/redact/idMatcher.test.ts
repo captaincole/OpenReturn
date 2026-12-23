@@ -329,9 +329,13 @@ describe("structured identifiers", () => {
     (field) => expect(isIdField(field)).toBe(false),
   );
 
-  it.each(["08", "A0052", "46271", "AB-761", "80808888"])(
+  it.each(["A0052", "46271", "AB-761", "80808888", "MT84MALT011000012345MTLCAST001SX"])(
     "covers short and mixed account %s in an account-number field",
     (value) => expect(kinds(value, "account number")).toEqual(["ACCT:" + value]),
+  );
+  /* Under this label on a page stand the numbers of the form's boxes, too. */
+  it.each(["08", "7", "2b", "12a"])("leaves %s there, which is too short to be one", (value) =>
+    expect(kinds(value, "account number")).toEqual([]),
   );
 
   /* A slug is a name the model or a tool chose: only a run of four digits makes it a number. */

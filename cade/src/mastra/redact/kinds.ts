@@ -148,10 +148,10 @@ export const KINDS: Record<Kind, KindRow> = {
     family: "number",
     name: "an account number",
     field: field("(?:account|acct)(?: or [a-z]+)?(?: numbers?| nos?| num)|acct"),
-    /* 4 to 22 characters with a digit. */
+    /* An IBAN has up to 34 characters. Under four, what stands by the label is a form's box number: "2b". */
     fits: (value) => {
       const plain = plainNumber(value);
-      return plain.length >= 4 && plain.length <= 22 && /\d/.test(plain);
+      return plain.length >= 4 && plain.length <= 34 && /\d/.test(plain);
     },
     keys: digitKeys,
     /* A form may print its groups in cells, far apart. */
