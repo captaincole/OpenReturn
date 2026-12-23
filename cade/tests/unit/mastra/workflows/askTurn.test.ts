@@ -114,7 +114,7 @@ describe("askTurn workflow", () => {
     expect(sent).toEqual([
       "Can [NAME-1] deduct the home office? [NAME-2] and [NAME-1] live apart.",
       "[NAME-1] is my last name after the divorce.",
-      "Adeyemi is my last name after the divorce.",
+      "[NAME-1] is my last name after the divorce.",
     ]);
   });
 
