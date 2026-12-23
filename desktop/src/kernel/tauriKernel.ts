@@ -8,7 +8,6 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import type {
   CorpusLibrary,
-  CorpusSearchResponse,
   CorpusStatus,
   DesktopKernel,
   DocumentSourcePayload,
@@ -115,14 +114,8 @@ export function createTauriKernel(): DesktopKernel {
       async status(): Promise<CorpusStatus> {
         return invoke<CorpusStatus>("corpus_status");
       },
-      async search(args): Promise<CorpusSearchResponse> {
-        return invoke<CorpusSearchResponse>("corpus_search", {
-          query: args.query,
-          library: args.library ?? "corpus",
-          jurisdictions: args.jurisdictions ?? null,
-          queryEmbedding: args.queryEmbedding ?? null,
-          limit: args.limit ?? 10,
-        });
+      async query(library, sql, params) {
+        return invoke<Record<string, unknown>[]>("corpus_query", { library, sql, params });
       },
       async listDocuments(library: CorpusLibrary = "corpus"): Promise<LibraryDocument[]> {
         return invoke<LibraryDocument[]>("corpus_list_documents", { library });

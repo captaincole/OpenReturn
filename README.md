@@ -97,6 +97,7 @@ Each top-level folder builds and runs on its own, and each has its own README.
 | [`web/`](web/) | The web app: chat, documents, forms, Ask The Tax Code, the reference library. Next.js 16. | [web/README.md](web/README.md) |
 | [`cade/`](cade/) | **Cade, your AI CPA.** The conversational agent: intake, document reading, facts, decisions, form generation. Mastra, port 4111. | [cade/README.md](cade/README.md) |
 | [`canon/`](canon/) | **Canon, your tax attorney.** The IRS and FTB reference library, hybrid search, Ask The Tax Code, and the judges that ground Cade's decisions. Mastra and an MCP server, port 4112. | [canon/README.md](canon/README.md) |
+| [`desktop/`](desktop/) | OpenReturn as one native app for one person: the same Cade, Canon and engine with no servers and no login. Tauri. Early: it runs from a checkout. | [desktop/README.md](desktop/README.md) |
 | [`engine/`](engine/) | The form engine: facts and decisions in, evaluated and filled tax forms out. Pure TypeScript, no AI, no I/O. | [engine/README.md](engine/README.md) |
 | [`engine/builder/`](engine/builder/) | Dev-time tools that build the engine's assets from blank IRS and FTB PDFs. | [engine/builder/README.md](engine/builder/README.md) |
 | [`sources/`](sources/) | The documents the IRS and FTB publish, by tax year: blank forms, tax tables and the sidecars for the reference library. | [sources/README.md](sources/README.md) |

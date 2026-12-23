@@ -1,25 +1,23 @@
 import { useEffect, useState } from "react";
-import { runAskTaxCode } from "../core/canon";
-import type { AskThreadRecord, AskTurnRecord, FilingStore } from "../core/filingStore";
-import type { ModelConfig } from "../core/llm";
-import type { DesktopKernel, Jurisdiction } from "../kernel/types";
+import type { Jurisdiction } from "../../../cade/src/mastra/canon/jurisdictions";
+import { askQuestion, readAskThread, type AskTurn } from "../core/askTurn";
+import type { AskThreadRecord, FilingStore } from "../core/filingStore";
+import { AskAnswer } from "./AskAnswer";
 import { modelErrorText } from "./format";
 import { IconPlus } from "./Icons";
-import { Markdown } from "./Markdown";
 
 export function AskView(props: {
-  kernel: DesktopKernel;
   store: FilingStore;
-  judgeModel: ModelConfig;
+  /** Canon has a judge model and the reference library. */
+  canonReady: boolean;
 }) {
-  const { kernel, store, judgeModel } = props;
+  const { store, canonReady } = props;
   const [threads, setThreads] = useState<AskThreadRecord[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
-  const [turns, setTurns] = useState<AskTurnRecord[]>([]);
+  const [turns, setTurns] = useState<AskTurn[]>([]);
   const [question, setQuestion] = useState("");
   const [federalOn, setFederalOn] = useState(true);
   const [caOn, setCaOn] = useState(true);
-  const [includeLaw, setIncludeLaw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState("");
   const [steps, setSteps] = useState<string[]>([]);
@@ -48,8 +46,8 @@ export function AskView(props: {
       setTurns([]);
       return;
     }
-    void store.listAskTurns(activeThreadId).then(setTurns);
-  }, [activeThreadId, store]);
+    void readAskThread(activeThreadId).then((thread) => setTurns(thread?.turns ?? []));
+  }, [activeThreadId]);
 
   const activeJurisdictions = (): Jurisdiction[] => {
     const out: Jurisdiction[] = [];
@@ -61,7 +59,7 @@ export function AskView(props: {
   async function submitQuestion(event: React.FormEvent) {
     event.preventDefault();
     const trimmed = question.trim();
-    if (!trimmed || busy) return;
+    if (!trimmed || busy || !canonReady) return;
     setBusy(true);
     setAsked(trimmed);
     setSteps([]);
@@ -69,50 +67,15 @@ export function AskView(props: {
     setQuestion("");
 
     try {
-      const jurisdictions = activeJurisdictions();
-      let threadId = activeThreadId;
-      if (!threadId) {
-        const created = await store.createAskThread(trimmed, jurisdictions);
-        threadId = created.id;
-        setActiveThreadId(threadId);
-        setThreads((prev) => [created, ...prev]);
-      }
-
-      const priorTurns = turns
-        .filter((turn) => turn.answer)
-        .map((turn) => ({ question: turn.question, answer: turn.answer! }));
-
-      const result = await runAskTaxCode({
-        kernel,
-        judgeModel,
+      const thread = await askQuestion({
+        threadId: activeThreadId,
         question: trimmed,
-        jurisdictions,
-        priorTurns,
-        includeLaw,
-        onStage: (stage) => setSteps((earlier) => [...earlier, stage]),
+        jurisdictions: activeJurisdictions(),
+        onStage: (words) => setSteps((earlier) => [...earlier, words]),
       });
-      setSteps((earlier) => [...earlier, "Saving the answer"]);
-
-      await store.saveAskTurn({
-        threadId,
-        turnIndex: turns.length,
-        question: trimmed,
-        status: "completed",
-        answer: result.answer,
-        coverage: result.coverage,
-        citations: result.citations,
-        jurisdictions,
-        log: {
-          queriesUsed: result.queriesUsed,
-          retrievedBlockCount: result.retrievedBlockCount,
-          searchElapsedMs: result.searchElapsedMs,
-          droppedCitationCount: result.droppedCitationCount,
-        },
-        durationMs: result.durationMs,
-      });
-
-      const updated = await store.listAskTurns(threadId);
-      setTurns(updated);
+      setTurns(thread.turns);
+      setActiveThreadId(thread.id);
+      await refreshThreads();
     } catch (err) {
       setError(modelErrorText(err));
     } finally {
@@ -165,8 +128,9 @@ export function AskView(props: {
                 className="mt-1.5 text-[14.5px] leading-relaxed"
                 style={{ color: "var(--text-secondary)" }}
               >
-                Canon answers from the IRS and California texts on this computer. Each quote is
-                checked against the text before you see it.
+                Canon answers from the IRS and California texts on this computer, and reads the law
+                itself when those texts conflict. Each quote is checked before you see it.
+                {!canonReady && " Connect a model for Canon in Settings first."}
               </p>
               <div className="mt-4 flex flex-col items-start gap-2">
                 {[
@@ -209,45 +173,7 @@ export function AskView(props: {
           )}
 
           {turns.map((turn) => (
-            <article key={turn.id} className="space-y-3 border-b pb-6 last:border-b-0">
-              <div className="text-[17px] font-semibold">{turn.question}</div>
-              <div className="flex items-center gap-2.5 text-[12.5px]">
-                <span
-                  className="rounded-md px-2 py-0.5 font-semibold uppercase"
-                  style={{ background: "var(--bg-active)", color: "var(--accent-fg)" }}
-                >
-                  {turn.coverage ?? "answered"}
-                </span>
-                <span style={{ color: "var(--text-tertiary)" }}>
-                  {turn.jurisdictions.join(" + ")} · {turn.citations.length} verified citations ·{" "}
-                  {turn.durationMs} ms
-                </span>
-              </div>
-              <div className="text-[15px] leading-[1.68]">
-                <Markdown>{turn.answer ?? ""}</Markdown>
-              </div>
-              {turn.citations.length > 0 && (
-                <div className="space-y-2 pt-2">
-                  {turn.citations.map((citation) => (
-                    <div
-                      key={`${turn.id}-${citation.blockId}`}
-                      className="rounded-xl border px-4 py-3 text-[13.5px]"
-                      style={{ background: "var(--bg-panel)" }}
-                    >
-                      <div className="font-semibold" style={{ color: "var(--accent-fg)" }}>
-                        {citation.citation}
-                      </div>
-                      <div
-                        className="mt-1 leading-relaxed"
-                        style={{ color: "var(--text-secondary)" }}
-                      >
-                        &ldquo;{citation.quote}&rdquo;
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </article>
+            <AskAnswer key={turn.id} turn={turn} />
           ))}
 
           {busy && (
@@ -302,7 +228,7 @@ export function AskView(props: {
             />
             <button
               type="submit"
-              disabled={busy || !question.trim()}
+              disabled={busy || !canonReady || !question.trim()}
               className="desktop-btn desktop-btn-primary h-9 px-4"
             >
               {busy ? "Researching…" : "Ask Canon"}
@@ -328,14 +254,6 @@ export function AskView(props: {
                 onChange={(event) => setCaOn(event.target.checked)}
               />
               <span>California (FTB)</span>
-            </label>
-            <label className="flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                checked={includeLaw}
-                onChange={(event) => setIncludeLaw(event.target.checked)}
-              />
-              <span>Also the statutes</span>
             </label>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { runGroundDecision } from "../core/canon";
+import { enqueueReview } from "../../../cade/src/mastra/workflows/reviewDecision";
 import type {
   FilingRecord,
   FilingStore,
@@ -7,16 +7,13 @@ import type {
   ReviewRunRecord,
   StoredDecisionRow,
 } from "../core/filingStore";
-import type { ModelConfig } from "../core/llm";
 import type { PlanItem } from "../core/memory";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
-import type { DesktopKernel } from "../kernel/types";
 import type { NavSection } from "./App";
 import { formatMoney, formatValuePreview, verdictMeta } from "./format";
 
 export function InspectorPane(props: {
   section: NavSection;
-  kernel: DesktopKernel;
   store: FilingStore;
   filing: FilingRecord | null;
   summary: EngineEvaluationSummary | null;
@@ -25,12 +22,12 @@ export function InspectorPane(props: {
   decisions: StoredDecisionRow[];
   selectedDecisionId: string | null;
   selectedFormId: string;
-  judgeModel: ModelConfig;
+  /** Canon has a judge model and the reference library. */
+  canonReady: boolean;
   onMutated: () => Promise<void>;
 }) {
   const {
     section,
-    kernel,
     store,
     filing,
     summary,
@@ -39,7 +36,7 @@ export function InspectorPane(props: {
     decisions,
     selectedDecisionId,
     selectedFormId,
-    judgeModel,
+    canonReady,
     onMutated,
   } = props;
 
@@ -57,28 +54,16 @@ export function InspectorPane(props: {
     void store.getReviewRuns(selectedDecision.id).then(setReviewRuns);
   }, [store, selectedDecision]);
 
+  /* The review of the web app, on demand: the same queue that a new decision goes in. */
   async function triggerCanonReview() {
     if (!selectedDecision || !filing || reviewing) return;
     setReviewing(true);
     try {
-      const facts = await store.listFacts(filing.id);
-      const summaryText = facts
-        .slice(0, 20)
-        .map((fact) => `${fact.key} = ${JSON.stringify(fact.value)}`)
-        .join("\n");
-      await runGroundDecision({
-        kernel,
-        store,
-        judgeModel,
-        filingId: filing.id,
-        decisionId: selectedDecision.id,
-        decisionKey: selectedDecision.decisionKey,
-        decisionValue: selectedDecision.decision,
-        rationale: selectedDecision.rationale,
-        supportingFactsSummary: summaryText,
-      });
+      const scope = { userId: filing.ownerId, filingId: filing.id };
+      await enqueueReview(scope, selectedDecision.id);
       await onMutated();
-      setReviewRuns(await store.getReviewRuns(selectedDecision.id));
+    } catch {
+      /* Already in the queue: its own run stamps the decision. */
     } finally {
       setReviewing(false);
     }
@@ -143,12 +128,22 @@ export function InspectorPane(props: {
               <div className="mt-1 text-[13.5px] leading-relaxed">
                 {selectedDecision.verdictReason}
               </div>
+              {selectedDecision.authorityCitations?.map((citation) => (
+                <div
+                  key={citation.blockId}
+                  className="mt-2 border-t pt-2 text-[13px] leading-relaxed"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  {citation.quote && <div>&ldquo;{citation.quote}&rdquo;</div>}
+                  <div className="font-mono text-[11.5px] break-all">{citation.blockId}</div>
+                </div>
+              ))}
             </div>
           )}
 
           <button
             onClick={() => void triggerCanonReview()}
-            disabled={reviewing}
+            disabled={reviewing || !canonReady || selectedDecision.verdict === "pending"}
             className="desktop-btn desktop-btn-primary w-full"
           >
             {reviewing ? "Running Canon Audit…" : "Run Canon Grounding Review"}
@@ -160,7 +155,7 @@ export function InspectorPane(props: {
                 className="text-[12px] font-semibold tracking-wider uppercase"
                 style={{ color: "var(--text-tertiary)" }}
               >
-                Audit Trail ({reviewRuns[0].durationMs} ms)
+                Audit Trail
               </div>
               {reviewRuns[0].steps.map((step) => (
                 <div

@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from "react";
+import { searchLibrary, type LibraryHit } from "../canonHost/librarySearch";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
-import type { CorpusSearchHit, DesktopKernel } from "../kernel/types";
 import type { NavSection } from "./App";
 
 export function CommandPalette(props: {
   open: boolean;
   onClose: () => void;
-  kernel: DesktopKernel;
   summary: EngineEvaluationSummary | null;
   onNavigate: (section: NavSection) => void;
   onSelectForm: (formId: string) => void;
 }) {
-  const { open, onClose, kernel, summary, onNavigate, onSelectForm } = props;
+  const { open, onClose, summary, onNavigate, onSelectForm } = props;
   const [query, setQuery] = useState("");
-  const [corpusHits, setCorpusHits] = useState<CorpusSearchHit[]>([]);
+  const [corpusHits, setCorpusHits] = useState<LibraryHit[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -30,13 +29,12 @@ export function CommandPalette(props: {
       return;
     }
     const timer = setTimeout(() => {
-      void kernel.corpus
-        .search({ query: query.trim(), limit: 5 })
-        .then((res) => setCorpusHits(res.hits))
+      void searchLibrary({ query: query.trim(), limit: 5, mode: "fts" })
+        .then(setCorpusHits)
         .catch(() => setCorpusHits([]));
     }, 150);
     return () => clearTimeout(timer);
-  }, [open, query, kernel]);
+  }, [open, query]);
 
   if (!open) return null;
 
@@ -170,7 +168,7 @@ export function CommandPalette(props: {
                 className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
                 style={{ color: "var(--text-tertiary)" }}
               >
-                Instant IRS/FTB Corpus Search (Rust FTS5)
+                IRS and FTB texts
               </div>
               {corpusHits.map((hit) => (
                 <button
@@ -188,7 +186,7 @@ export function CommandPalette(props: {
                     className="line-clamp-1 text-[13px]"
                     style={{ color: "var(--text-secondary)" }}
                   >
-                    {hit.snippet}
+                    {hit.text.slice(0, 200)}
                   </div>
                 </button>
               ))}

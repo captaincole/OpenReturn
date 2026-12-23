@@ -15,7 +15,7 @@ import { resolveUploads } from "../../../cade/src/mastra/db/requestedActions";
 import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
 import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
-import type { DesktopKernel, Jurisdiction, ProviderId } from "../kernel/types";
+import type { DesktopKernel, ProviderId } from "../kernel/types";
 import { forgetFactDeletions } from "./draftStatus";
 
 /* The person at this computer: Ask threads are theirs, not a return's. */
@@ -105,21 +105,6 @@ export interface ReviewRunRecord {
 export interface AskThreadRecord {
   id: string;
   title: string;
-  jurisdictions: Jurisdiction[];
-  createdAt: string;
-}
-
-export interface AskTurnRecord {
-  id: string;
-  threadId: string;
-  turnIndex: number;
-  question: string;
-  status: string;
-  answer: string | null;
-  coverage: "covered" | "partial" | "not_covered" | null;
-  citations: Array<{ blockId: string; quote: string; citation: string }>;
-  jurisdictions: Jurisdiction[];
-  durationMs: number;
   createdAt: string;
 }
 
@@ -177,13 +162,6 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
 
 function makeId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function jurisdictionsOf(rawLog: unknown): Jurisdiction[] {
-  const log = parseJsonSafe<{ jurisdictions?: Jurisdiction[] } | null>(rawLog, null);
-  return Array.isArray(log?.jurisdictions) && log.jurisdictions.length > 0
-    ? log.jurisdictions
-    : ["federal", "CA"];
 }
 
 function parseJsonSafe<T>(raw: unknown, fallback: T): T {
@@ -288,8 +266,6 @@ export class FilingStore {
         supportingFactKeys: decision.supportingFactKeys ?? [],
         confidence: decision.confidence ?? "high",
         sourceNote: decision.sourceNote ?? "Initial scoping",
-        verdict: "supported",
-        verdictReason: "Verified against 2025 IRS Form 1040 & FTB 540 filing rules.",
       });
     }
     return filing;
@@ -310,7 +286,6 @@ export class FilingStore {
       value: parseJsonSafe(row.fact_value, row.fact_value),
       sourceNote: String(row.source_note ?? ""),
       createdAt: String(row.created_at ?? ""),
-      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -356,7 +331,6 @@ export class FilingStore {
       value: parseJsonSafe(row.fact_value, row.fact_value),
       sourceNote: String(row.source_note ?? ""),
       createdAt: String(row.created_at ?? ""),
-      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -386,7 +360,8 @@ export class FilingStore {
   async listDecisions(filingId: string): Promise<StoredDecisionRow[]> {
     const rows = await this.kernel.db.query(
       `SELECT id, user_id, tax_year, decision_key, decision, rationale, supporting_fact_keys,
-              confidence, source_note, created_at, verdict, verdict_reason, verdict_at, latest_review_run_id
+              confidence, source_note, created_at, verdict, verdict_reason, verdict_at,
+              latest_review_run_id, authority_citations
        FROM ai_decisions WHERE filing_id = ? ORDER BY created_at DESC, rowid DESC`,
       [filingId],
     );
@@ -400,7 +375,7 @@ export class FilingStore {
       supportingFactKeys: parseJsonSafe<string[]>(row.supporting_fact_keys, []),
       confidence: String(row.confidence ?? "high") as AIDecisionRow["confidence"],
       dissentingConsiderations: null,
-      authorityCitations: null,
+      authorityCitations: parseJsonSafe(row.authority_citations, null),
       sourceNote: String(row.source_note ?? ""),
       createdAt: String(row.created_at ?? ""),
       verdict: row.verdict == null ? null : (String(row.verdict) as AIDecisionRow["verdict"]),
@@ -446,69 +421,6 @@ export class FilingStore {
       ],
     );
     return id;
-  }
-
-  async setDecisionVerdict(
-    decisionId: string,
-    verdict: string,
-    reason: string,
-    reviewRunId: string | null,
-  ): Promise<void> {
-    await this.kernel.db.execute(
-      `UPDATE ai_decisions
-       SET verdict = ?, verdict_reason = ?, latest_review_run_id = ?, verdict_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-       WHERE id = ?`,
-      [verdict, reason, reviewRunId, decisionId],
-    );
-  }
-
-  async saveReviewRun(args: {
-    filingId: string;
-    decisionId: string;
-    status: "completed" | "failed";
-    finalVerdict: string;
-    durationMs: number;
-    steps: Array<{
-      iteration: number;
-      stepKind: string;
-      input: unknown;
-      output: unknown;
-      durationMs: number;
-    }>;
-  }): Promise<string> {
-    const runId = makeId("rev");
-    await this.kernel.db.execute(
-      `INSERT INTO review_runs (id, decision_id, user_id, filing_id, status, final_verdict, iteration_count, duration_ms)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        runId,
-        args.decisionId,
-        await this.owner(args.filingId),
-        args.filingId,
-        args.status,
-        args.finalVerdict,
-        1,
-        Math.round(args.durationMs),
-      ],
-    );
-    for (const step of args.steps) {
-      await this.kernel.db.execute(
-        `INSERT INTO review_run_steps (id, run_id, user_id, filing_id, iteration, step_kind, input_json, output_json, duration_ms)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          makeId("rstep"),
-          runId,
-          await this.owner(args.filingId),
-          args.filingId,
-          step.iteration,
-          step.stepKind,
-          JSON.stringify(step.input),
-          JSON.stringify(step.output),
-          Math.round(step.durationMs),
-        ],
-      );
-    }
-    return runId;
   }
 
   async getReviewRuns(decisionId: string): Promise<ReviewRunRecord[]> {
@@ -603,7 +515,6 @@ export class FilingStore {
       documentType: row.document_type == null ? null : String(row.document_type),
       status: String(row.status),
       createdAt: String(row.created_at ?? ""),
-      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -669,7 +580,6 @@ export class FilingStore {
       mimeType: String(row.mime_type ?? "application/pdf"),
       createdAt: String(row.created_at ?? ""),
       formId: parseJsonSafe<{ formId?: string } | null>(row.metadata, null)?.formId ?? null,
-      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
 
@@ -714,93 +624,17 @@ export class FilingStore {
     };
   }
 
-  /* Ask threads in Cade's tables; a turn's jurisdictions live in its log_json, as Cade stores them. */
+  /* The list of Ask threads. Cade's db/askThreads.ts reads and writes the turns. */
   async listAskThreads(): Promise<AskThreadRecord[]> {
     const rows = await this.kernel.db.query(
-      `SELECT t.id, t.title, t.created_at,
-              (SELECT log_json FROM ask_turns WHERE thread_id = t.id ORDER BY turn_index DESC LIMIT 1) AS last_log
-       FROM ask_threads t WHERE t.user_id = ? ORDER BY t.created_at DESC`,
+      `SELECT id, title, created_at FROM ask_threads WHERE user_id = ? ORDER BY created_at DESC`,
       [LOCAL_USER_ID],
     );
     return rows.map((row) => ({
       id: String(row.id),
       title: String(row.title),
-      jurisdictions: jurisdictionsOf(row.last_log),
       createdAt: String(row.created_at ?? ""),
-      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
-  }
-
-  async createAskThread(title: string, jurisdictions: Jurisdiction[]): Promise<AskThreadRecord> {
-    const id = crypto.randomUUID();
-    await this.kernel.db.execute(`INSERT INTO ask_threads (id, user_id, title) VALUES (?, ?, ?)`, [
-      id,
-      LOCAL_USER_ID,
-      title.slice(0, 80),
-    ]);
-    return { id, title: title.slice(0, 80), jurisdictions, createdAt: new Date().toISOString() };
-  }
-
-  async listAskTurns(threadId: string): Promise<AskTurnRecord[]> {
-    const rows = await this.kernel.db.query(
-      `SELECT id, thread_id, turn_index, question, status, answer, coverage,
-              citations_json, log_json, duration_ms, created_at
-       FROM ask_turns WHERE thread_id = ? ORDER BY turn_index ASC, created_at ASC`,
-      [threadId],
-    );
-    return rows.map((row) => ({
-      id: String(row.id),
-      threadId: String(row.thread_id),
-      turnIndex: Number(row.turn_index ?? 0),
-      question: String(row.question),
-      status: String(row.status),
-      answer: row.answer == null ? null : String(row.answer),
-      coverage: row.coverage == null ? null : (String(row.coverage) as AskTurnRecord["coverage"]),
-      citations: parseJsonSafe(row.citations_json, []),
-      jurisdictions: jurisdictionsOf(row.log_json),
-      durationMs: Number(row.duration_ms ?? 0),
-      createdAt: String(row.created_at ?? ""),
-      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
-    }));
-  }
-
-  async saveAskTurn(turn: {
-    threadId: string;
-    turnIndex: number;
-    question: string;
-    status: "completed" | "failed";
-    answer: string;
-    coverage: "covered" | "partial" | "not_covered";
-    citations: Array<{ blockId: string; quote: string; citation: string }>;
-    jurisdictions: Jurisdiction[];
-    log: unknown;
-    durationMs: number;
-  }): Promise<string> {
-    const id = crypto.randomUUID();
-    const log =
-      turn.log && typeof turn.log === "object"
-        ? { ...turn.log, jurisdictions: turn.jurisdictions }
-        : { jurisdictions: turn.jurisdictions };
-    await this.kernel.db.execute(
-      `INSERT INTO ask_turns (
-         id, thread_id, user_id, turn_index, question, status, answer, coverage,
-         citations_json, log_json, duration_ms, completed_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))`,
-      [
-        id,
-        turn.threadId,
-        LOCAL_USER_ID,
-        turn.turnIndex,
-        turn.question,
-        turn.status,
-        turn.answer,
-        turn.coverage,
-        JSON.stringify(turn.citations),
-        JSON.stringify(log),
-        Math.round(turn.durationMs),
-      ],
-    );
-    return id;
   }
 
   async listPriorYearRuns(filingId: string): Promise<PriorYearRunRecord[]> {

@@ -4,6 +4,8 @@ An engineering log of findings, measurements, gotchas, and working proofs from t
 
 ---
 
+> The architecture and the measurements below are from the first version (2026-12-12). `desktop/README.md` describes the app as it is now, and the later findings say what changed.
+
 ## Architecture Proven
 
 ```
@@ -81,6 +83,14 @@ Replacing the dark web-dashboard prototype with native desktop chrome (adaptive 
 ### Finding 6 — What a merge from `main` brings, and what it does not
 
 Cade's tools, skills, instructions, database code and the engine are imported, so a change there arrives with the merge. The screens, `engine.worker.ts` and `filingStore.ts` are the desktop's own: after a merge, compare them with each change to `web/`. The desktop also deletes facts, which the web never does, so a rule that reads the newest write must read `desktop_fact_deletions` too (`core/draftStatus.ts`).
+
+### Finding 7 — Canon runs in the page, unchanged
+
+The first version had its own short copy of Canon (`core/canon.ts`) and its own search in Rust. Both had drifted: the copy had no risk step, no statute round and other verdict names, and no caller sent the search a vector, so it was keyword search. Now the page runs `canon/src` itself. What it took:
+
+- **Two SQL functions.** Canon's vector query calls libSQL's `vector32` and `vector_distance_cos`. Registered in `rusqlite`, they let the same SQL run. A scan of 32,000 vectors takes about 50 ms in a release build with the file in memory, and about 1 s when it is not.
+- **Claude's native output format for the judges** (`canonHost/judgeCall.ts`), with a Zod schema turned into what the API takes: `anyOf` for `oneOf`, no value limits.
+- **An empty `process.env`** (`shims/processEnv.ts`). A WebView has no `process`, so `record-ai-decision` wrote its row and then failed. Tests in Node cannot see this kind of error: the window tests are for it.
 
 ---
 

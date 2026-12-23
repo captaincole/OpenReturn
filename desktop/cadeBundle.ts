@@ -1,11 +1,12 @@
 /*
- * How the desktop bundles Cade's own code (cade/src/mastra) for the WebView.
+ * How the desktop bundles Cade's and Canon's own code (cade/src/mastra, canon/src) for the
+ * WebView.
  *
- * - Mastra's tool, skill, processor, request-context and workflow modules
- *   become the small stand-ins in src/shims/mastra.
- * - Cade's modules that need Node (files, the Canon MCP client) become the
- *   files in src/cadeHost with the same exports.
- * - Node built-ins imported by cade/ or engine/ become stubs: they are only
+ * - Mastra's agent, tool, skill, processor, request-context and workflow
+ *   modules become the small stand-ins in src/shims/mastra.
+ * - Modules that need Node (files, the Canon MCP client, the library files)
+ *   become the files in src/cadeHost and src/canonHost with the same exports.
+ * - Node built-ins imported by cade/, canon/ or engine/ become stubs: they are only
  *   read for default paths that the desktop never uses.
  *
  * Shared by vite.config.ts and vitest.config.ts.
@@ -18,8 +19,11 @@ const repo = resolve(desktop, "..");
 const cade = resolve(repo, "cade/src/mastra");
 const shims = resolve(desktop, "src/shims");
 const host = resolve(desktop, "src/cadeHost");
+const canon = resolve(repo, "canon/src");
+const canonHost = resolve(desktop, "src/canonHost");
 
 const bareModules: Record<string, string> = {
+  "@mastra/core/agent": resolve(shims, "mastra/agent.ts"),
   "@mastra/core/tools": resolve(shims, "mastra/tools.ts"),
   "@mastra/core/skills": resolve(shims, "mastra/skills.ts"),
   "@mastra/core/processors": resolve(shims, "mastra/processors.ts"),
@@ -35,14 +39,15 @@ const nodeModulesForShared: Record<string, string> = {
   "@libsql/client": resolve(shims, "libsqlStub.ts"),
 };
 
-/* Cade's file (without extension) → the desktop's file with the same exports. */
-export const replacedCadeModules: Record<string, string> = {
+/* A file of Cade or Canon (without extension) → the desktop's file with the same exports. */
+const replacedModules: Record<string, string> = {
   [resolve(cade, "db/blobStore")]: resolve(host, "blobStore.ts"),
   [resolve(cade, "formAssets")]: resolve(host, "formAssets.ts"),
   [resolve(cade, "canon/client")]: resolve(host, "canonClient.ts"),
+  [resolve(canon, "db/libsql")]: resolve(canonHost, "libraryDb.ts"),
 };
 
-const sharedRoots = [resolve(repo, "cade/"), resolve(repo, "engine/")];
+const sharedRoots = ["cade/", "canon/", "engine/"].map((folder) => `${resolve(repo, folder)}/`);
 const stripExt = (id: string) => id.replace(/\?.*$/, "").replace(/\.(ts|tsx|js|mjs)$/, "");
 
 export function cadeBundlePlugin(): Plugin {
@@ -59,7 +64,7 @@ export function cadeBundlePlugin(): Plugin {
       if (!importer || !source.startsWith(".")) return null;
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
       if (!resolved) return null;
-      return replacedCadeModules[stripExt(resolved.id)] ?? null;
+      return replacedModules[stripExt(resolved.id)] ?? null;
     },
   };
 }

@@ -43,33 +43,6 @@ export interface PickedFiles {
 export type CorpusLibrary = "corpus" | "law:federal" | "law:CA";
 export type Jurisdiction = "federal" | "CA";
 
-export interface CorpusSearchHit {
-  blockId: string;
-  docId: string;
-  documentTitle: string;
-  publisher: string;
-  format: string;
-  published: string | null;
-  sectionHeading: string | null;
-  pageNum: number;
-  blockType: string;
-  text: string;
-  snippet: string;
-  score: number;
-  ftsRank: number | null;
-  vectorDistance: number | null;
-  citation: string;
-}
-
-export interface CorpusSearchResponse {
-  hits: CorpusSearchHit[];
-  elapsedMs: number;
-  ftsElapsedMs: number;
-  vectorElapsedMs: number;
-  scannedVectors: number;
-  library: CorpusLibrary;
-}
-
 export interface CorpusStatus {
   corpusPath: string;
   corpusExists: boolean;
@@ -136,13 +109,12 @@ export interface DocumentSourcePayload {
 
 export interface CorpusAdapter {
   status(): Promise<CorpusStatus>;
-  search(args: {
-    query: string;
-    library?: CorpusLibrary;
-    jurisdictions?: Jurisdiction[];
-    queryEmbedding?: number[];
-    limit?: number;
-  }): Promise<CorpusSearchResponse>;
+  /** One read-only query on a library file, with libSQL's vector functions. Canon's code writes the SQL. */
+  query(
+    library: CorpusLibrary,
+    sql: string,
+    params: SqlValue[],
+  ): Promise<Record<string, unknown>[]>;
   listDocuments(library?: CorpusLibrary): Promise<LibraryDocument[]>;
   getSections(docId: string, library?: CorpusLibrary, limit?: number): Promise<LibrarySection[]>;
   getBlocks(

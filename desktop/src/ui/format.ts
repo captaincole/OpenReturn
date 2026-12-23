@@ -28,16 +28,18 @@ export function verdictMeta(verdict: string | null): {
   fg: string;
 } {
   switch (verdict) {
-    case "supported":
-      return { label: "Supported", bg: "var(--positive-bg)", fg: "var(--positive-fg)" };
-    case "flagged":
-      return { label: "Flagged", bg: "var(--danger-bg)", fg: "var(--danger-fg)" };
+    case "accurate":
+      return { label: "Accurate", bg: "var(--positive-bg)", fg: "var(--positive-fg)" };
+    case "inaccurate":
+      return { label: "Inaccurate", bg: "var(--danger-bg)", fg: "var(--danger-fg)" };
     case "needs_more_facts":
       return { label: "Needs Facts", bg: "var(--warning-bg)", fg: "var(--warning-fg)" };
-    case "review_unreached":
-      return { label: "Not Reviewed", bg: "var(--bg-subtle)", fg: "var(--text-secondary)" };
+    case "review_failed":
+      return { label: "Review Failed", bg: "var(--warning-bg)", fg: "var(--warning-fg)" };
+    case "pending":
+      return { label: "In Review", bg: "var(--bg-subtle)", fg: "var(--text-tertiary)" };
     default:
-      return { label: "Pending", bg: "var(--bg-subtle)", fg: "var(--text-tertiary)" };
+      return { label: "Not Reviewed", bg: "var(--bg-subtle)", fg: "var(--text-secondary)" };
   }
 }
 

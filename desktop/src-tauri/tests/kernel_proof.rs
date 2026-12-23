@@ -54,155 +54,76 @@ fn proves_unified_app_db_without_mastra_db() {
     let _ = std::fs::remove_file(&tmp);
 }
 
+/* The vector query of canon/src/db/corpusSearch.ts, without its filters. */
+const VECTOR_SQL: &str = "SELECT block_id, vector_distance_cos(embedding, vector32(?)) AS distance
+     FROM ref_blocks WHERE embedding IS NOT NULL ORDER BY distance ASC LIMIT ?";
+
+fn blob_of(values: &[f32]) -> Vec<u8> {
+    values.iter().flat_map(|v| v.to_le_bytes()).collect()
+}
+
+/* A small library file, so this runs where no corpus.db is installed (GitHub's runners). */
 #[test]
-fn proves_native_rust_fts5_and_f32_blob_vector_search_on_real_corpus_db() {
+fn runs_canons_vector_sql_on_a_library_file_and_refuses_a_write() {
+    let path = std::env::temp_dir().join(format!("openreturn-library-{}.db", std::process::id()));
+    let _ = std::fs::remove_file(&path);
+    let conn = rusqlite::Connection::open(&path).expect("create library");
+    conn.execute_batch("CREATE TABLE ref_blocks (block_id TEXT, embedding BLOB)").unwrap();
+    for (id, vector) in [("same", [2.0, 0.0]), ("across", [0.0, 1.0]), ("opposite", [-1.0, 0.0])] {
+        conn.execute(
+            "INSERT INTO ref_blocks VALUES (?1, ?2)",
+            rusqlite::params![id, blob_of(&vector)],
+        )
+        .unwrap();
+    }
+    drop(conn);
+
+    let rows = corpus::query_library_file(&path, VECTOR_SQL, &[json!("[1,0]"), json!(3)])
+        .expect("vector query");
+    let found: Vec<(&str, f64)> = rows
+        .iter()
+        .map(|row| (row["block_id"].as_str().unwrap(), row["distance"].as_f64().unwrap()))
+        .collect();
+    assert_eq!(found, vec![("same", 0.0), ("across", 1.0), ("opposite", 2.0)]);
+
+    assert!(corpus::query_library_file(&path, "DELETE FROM ref_blocks", &[]).is_err());
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn finds_a_stored_block_by_its_own_vector_on_the_real_corpus_db() {
     let corpus_path = data_repo_root().join("canon/.data/corpus.db");
     if !corpus_path.exists() {
-        eprintln!("Skipping real corpus.db proof (file not present locally).");
+        eprintln!("Skipping: corpus.db is not installed here.");
         return;
     }
-
-    // 1. FTS5 search filtered to federal only
-    let fed_res = corpus::search_library_file(
-        &corpus_path,
-        "corpus",
-        "standard deduction filing status single 2025",
-        Some(&["federal".to_string()]),
-        None,
-        5,
-    )
-    .expect("federal FTS5 search");
-
-    assert!(!fed_res.hits.is_empty(), "expected IRS hits for standard deduction");
-    for hit in &fed_res.hits {
-        assert_eq!(hit.publisher, "IRS", "federal filter must exclude FTB docs");
-    }
-    println!(
-        "[PROOF] Real 501MB corpus.db FTS5 (federal): {} hits in {:.1} ms (top: {})",
-        fed_res.hits.len(),
-        fed_res.elapsed_ms,
-        fed_res.hits[0].citation
-    );
-
-    // 2. FTS5 search filtered to CA only
-    let ca_res = corpus::search_library_file(
-        &corpus_path,
-        "corpus",
-        "California Form 540 renter credit AGI limit",
-        Some(&["CA".to_string()]),
-        None,
-        5,
-    )
-    .expect("CA FTS5 search");
-
-    assert!(!ca_res.hits.is_empty(), "expected FTB hits for CA renter credit");
-    for hit in &ca_res.hits {
-        assert_eq!(hit.publisher, "FTB", "CA filter must exclude IRS docs");
-    }
-    println!(
-        "[PROOF] Real 501MB corpus.db FTS5 (CA): {} hits in {:.1} ms (top: {})",
-        ca_res.hits.len(),
-        ca_res.elapsed_ms,
-        ca_res.hits[0].citation
-    );
-
-    // 3. Hybrid FTS5 + brute-force F32_BLOB(768) cosine scan directly in Rust!
-    // Read one real stored 768-dim embedding from corpus.db and verify exact self-match (distance ~0.0).
     let conn = rusqlite::Connection::open_with_flags(
         &corpus_path,
         rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
     )
     .expect("open corpus.db");
-    let (sample_block_id, sample_blob): (String, Vec<u8>) = conn
+    let (block_id, blob): (String, Vec<u8>) = conn
         .query_row(
             "SELECT block_id, embedding FROM ref_blocks WHERE embedding IS NOT NULL LIMIT 1",
             [],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )
-        .expect("read one real F32_BLOB(768) embedding");
-
-    assert_eq!(
-        sample_blob.len() % 4,
-        0,
-        "expected IEEE-754 f32 little-endian bytes"
-    );
-    let dim = sample_blob.len() / 4;
-    let query_vec: Vec<f32> = sample_blob
+        .expect("read one stored vector");
+    let vector: Vec<f32> = blob
         .chunks_exact(4)
         .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
         .collect();
 
-    let hybrid = corpus::search_library_file(
+    let started = std::time::Instant::now();
+    let rows = corpus::query_library_file(
         &corpus_path,
-        "corpus",
-        "taxable income",
-        None,
-        Some(&query_vec),
-        5,
+        VECTOR_SQL,
+        &[json!(serde_json::to_string(&vector).unwrap()), json!(5)],
     )
-    .expect("hybrid FTS5 + F32_BLOB cosine search");
-
-    assert!(hybrid.scanned_vectors > 1000, "expected thousands of real embeddings scanned");
-    let self_hit = hybrid
-        .hits
-        .iter()
-        .find(|h| h.block_id == sample_block_id)
-        .expect("exact self-embedding should appear in top hits");
-    let dist = self_hit.vector_distance.expect("vector distance present");
-    assert!(dist.abs() < 1e-4, "expected ~0.0 cosine distance for self-match, got {dist}");
-
-    println!(
-        "[PROOF] Real corpus.db HYBRID (FTS5 + brute-force {dim}-dim cosine over {} vectors): total {:.1} ms (FTS5: {:.1} ms, Vector: {:.1} ms, self-dist: {:.6})",
-        hybrid.scanned_vectors,
-        hybrid.elapsed_ms,
-        hybrid.fts_elapsed_ms,
-        hybrid.vector_elapsed_ms,
-        dist
-    );
-}
-
-#[test]
-fn proves_native_rust_search_on_real_law_dbs() {
-    let law_dir = data_repo_root().join("canon/.data/law");
-    let fed_law = law_dir.join("federal.db");
-    if fed_law.exists() {
-        let res = corpus::search_library_file(
-            &fed_law,
-            "law:federal",
-            "section 121 exclusion gain sale principal residence",
-            Some(&["federal".to_string()]),
-            None,
-            5,
-        )
-        .expect("federal law search");
-        assert!(!res.hits.is_empty());
-        println!(
-            "[PROOF] Real 906MB law/federal.db FTS5: {} hits in {:.1} ms (top: {})",
-            res.hits.len(),
-            res.elapsed_ms,
-            res.hits[0].citation
-        );
-    }
-
-    let ca_law = law_dir.join("ca.db");
-    if ca_law.exists() {
-        let res = corpus::search_library_file(
-            &ca_law,
-            "law:CA",
-            "revenue taxation code 17041 california",
-            Some(&["CA".to_string()]),
-            None,
-            5,
-        )
-        .expect("CA law search");
-        assert!(!res.hits.is_empty());
-        println!(
-            "[PROOF] Real 57MB law/ca.db FTS5: {} hits in {:.1} ms (top: {})",
-            res.hits.len(),
-            res.elapsed_ms,
-            res.hits[0].citation
-        );
-    }
+    .expect("vector query");
+    println!("[PROOF] vector scan of corpus.db: {:?}", started.elapsed());
+    assert_eq!(rows[0]["block_id"], json!(block_id));
+    assert!(rows[0]["distance"].as_f64().unwrap().abs() < 1e-4);
 }
 
 #[test]

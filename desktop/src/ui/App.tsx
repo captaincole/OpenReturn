@@ -19,10 +19,9 @@ import type { PlanItem } from "../core/memory";
 import { cadeModelOf, judgeModelOf, PROVIDERS } from "../core/modelConfig";
 import { ingestPriorYearReturnPdf } from "../core/priorYearIngest";
 import { ProtectedEngineClient, type EngineEvaluationSummary } from "../engine/engineClient";
-import { withLibrarySwitches, type LibrarySwitches } from "../kernel/librarySwitches";
 import { createMemoryKernel } from "../kernel/nodeKernel";
 import { createTauriKernel, isTauriRuntime } from "../kernel/tauriKernel";
-import type { CorpusLibrary, CorpusStatus, DesktopKernel } from "../kernel/types";
+import type { CorpusStatus, DesktopKernel } from "../kernel/types";
 import { AnalyzeView } from "./AnalyzeView";
 import { AskView } from "./AskView";
 import { ChatWorkspace } from "./ChatWorkspace";
@@ -39,6 +38,7 @@ import { OverviewView } from "./OverviewView";
 import { SettingsView } from "./SettingsView";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
+import { useCanon } from "./useCanon";
 
 export type NavSection =
   | "home"
@@ -85,14 +85,9 @@ const SHORTCUT_SECTIONS: Record<string, NavSection> = {
 };
 
 export function App() {
-  const librarySwitches = useMemo<LibrarySwitches>(() => ({ off: new Set<CorpusLibrary>() }), []);
   const kernel: DesktopKernel = useMemo(
-    () =>
-      withLibrarySwitches(
-        isTauriRuntime() ? createTauriKernel() : createMemoryKernel(),
-        librarySwitches,
-      ),
-    [librarySwitches],
+    () => (isTauriRuntime() ? createTauriKernel() : createMemoryKernel()),
+    [],
   );
   const store = useMemo(() => new FilingStore(kernel), [kernel]);
   const shelf = useMemo(() => new DocumentShelf(kernel), [kernel]);
@@ -110,6 +105,7 @@ export function App() {
   const [shelfPicture, setShelfPicture] = useState<TaxPictureData | null>(null);
   const [keysVersion, setKeysVersion] = useState(0);
   const [modelReady, setModelReady] = useState(true);
+  const [judgeReady, setJudgeReady] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -267,28 +263,25 @@ export function App() {
     };
   }, [kernel, store, engineClient, cardEngine]);
 
-  /* The law libraries a person switched off are not searched. */
-  useEffect(() => {
-    librarySwitches.off.clear();
-    if (!settings.lawFederalOn) librarySwitches.off.add("law:federal");
-    if (!settings.lawCaOn) librarySwitches.off.add("law:CA");
-  }, [settings.lawFederalOn, settings.lawCaOn, librarySwitches]);
-
   /* A model is connected when its provider has what it needs: a key, or an address. */
   useEffect(() => {
     let active = true;
-    const needsKey =
-      PROVIDERS.find((provider) => provider.id === settings.provider)?.needsKey ?? false;
-    const check = needsKey
-      ? kernel.keychain.hasKey(settings.provider).catch(() => false)
-      : Promise.resolve(settings.provider === "custom" ? settings.customUrl.trim() !== "" : true);
-    void check.then((ready) => {
-      if (active) setModelReady(ready);
-    });
+    const ready = (provider: DesktopSettings["provider"]) => {
+      const needsKey = PROVIDERS.find((known) => known.id === provider)?.needsKey ?? false;
+      if (needsKey) return kernel.keychain.hasKey(provider).catch(() => false);
+      return Promise.resolve(provider === "custom" ? settings.customUrl.trim() !== "" : true);
+    };
+    void Promise.all([ready(settings.provider), ready(settings.judgeProvider)]).then(
+      ([cadeIsReady, judgeIsReady]) => {
+        if (!active) return;
+        setModelReady(cadeIsReady);
+        setJudgeReady(judgeIsReady);
+      },
+    );
     return () => {
       active = false;
     };
-  }, [kernel, settings.provider, settings.customUrl, keysVersion]);
+  }, [kernel, settings.provider, settings.judgeProvider, settings.customUrl, keysVersion]);
 
   /* Home shows each return's numbers: evaluate them when Home opens. */
   useEffect(() => {
@@ -355,6 +348,19 @@ export function App() {
     };
   }, [shelf, shelfProfile, activeFiling, shelfVersion]);
   const judgeModel = useMemo(() => judgeModelOf(settings), [settings]);
+  const refreshActive = useCallback(
+    () => refreshFilingState(activeFiling),
+    [refreshFilingState, activeFiling],
+  );
+  const canonModel = settingsLoaded && judgeReady && corpusStatus?.corpusExists ? judgeModel : null;
+  useCanon({
+    kernel,
+    judgeModel: canonModel,
+    settings,
+    filing: activeFiling,
+    decisions,
+    refresh: refreshActive,
+  });
 
   const firstNameFact = facts.find(
     (fact) => fact.key === "identity.name.first" || fact.key === "name.first",
@@ -663,9 +669,7 @@ export function App() {
                   onMovedToOwn={() => setShelfVersion((previous) => previous + 1)}
                 />
               )}
-              {section === "ask" && (
-                <AskView kernel={kernel} store={store} judgeModel={judgeModel} />
-              )}
+              {section === "ask" && <AskView store={store} canonReady={canonModel !== null} />}
               {section === "library" && <LibraryView kernel={kernel} corpusStatus={corpusStatus} />}
               {section === "settings" && (
                 <SettingsView
@@ -682,7 +686,6 @@ export function App() {
             {showInspector && (
               <InspectorPane
                 section={section}
-                kernel={kernel}
                 store={store}
                 filing={activeFiling}
                 summary={summary}
@@ -691,7 +694,7 @@ export function App() {
                 decisions={decisions}
                 selectedDecisionId={selectedDecisionId}
                 selectedFormId={selectedFormId}
-                judgeModel={judgeModel}
+                canonReady={canonModel !== null}
                 onMutated={async () => {
                   await refreshFilingState(activeFiling);
                 }}
@@ -716,7 +719,6 @@ export function App() {
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
-        kernel={kernel}
         summary={summary}
         onNavigate={setSection}
         onSelectForm={setSelectedFormId}

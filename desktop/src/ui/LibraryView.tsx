@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { searchLibrary, type LibraryHit } from "../canonHost/librarySearch";
 import type {
   CorpusLibrary,
-  CorpusSearchResponse,
   CorpusStatus,
   DesktopKernel,
   Jurisdiction,
@@ -15,7 +15,7 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
   const [library, setLibrary] = useState<CorpusLibrary>("corpus");
   const [searchQuery, setSearchQuery] = useState("");
   const [jurisdictionFilter, setJurisdictionFilter] = useState<"all" | Jurisdiction>("all");
-  const [searchRes, setSearchRes] = useState<CorpusSearchResponse | null>(null);
+  const [searchHits, setSearchHits] = useState<LibraryHit[] | null>(null);
   const [searching, setSearching] = useState(false);
 
   const [docs, setDocs] = useState<LibraryDocument[]>([]);
@@ -30,7 +30,7 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
     setSelectedDoc(null);
     setSections([]);
     setBlocks([]);
-    setSearchRes(null);
+    setSearchHits(null);
     setError(null);
     setSourcePdfUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
@@ -75,20 +75,20 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
   async function runSearch(event: React.FormEvent) {
     event.preventDefault();
     if (!searchQuery.trim()) {
-      setSearchRes(null);
+      setSearchHits(null);
       return;
     }
     setSearching(true);
     setError(null);
     try {
-      const res = await kernel.corpus.search({
+      const hits = await searchLibrary({
         query: searchQuery.trim(),
         library,
         jurisdictions:
           library === "corpus" && jurisdictionFilter !== "all" ? [jurisdictionFilter] : undefined,
         limit: 18,
       });
-      setSearchRes(res);
+      setSearchHits(hits);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -279,7 +279,7 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
               value={searchQuery}
               onChange={(event) => {
                 setSearchQuery(event.target.value);
-                setSearchRes(null);
+                setSearchHits(null);
               }}
               placeholder="Type to find a document by title. Press Enter to search the text."
               className="desktop-input min-w-0 flex-1"
@@ -303,20 +303,20 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
           </div>
         )}
 
-        {searchRes ? (
+        {searchHits ? (
           <div className="space-y-4">
             <div
               className="flex items-center justify-between gap-3 text-[14px]"
               style={{ color: "var(--text-secondary)" }}
             >
               <span>
-                {searchRes.hits.length} passages found for &ldquo;{searchQuery.trim()}&rdquo;
+                {searchHits.length} passages found for &ldquo;{searchQuery.trim()}&rdquo;
               </span>
-              <button type="button" onClick={() => setSearchRes(null)} className="hover:underline">
+              <button type="button" onClick={() => setSearchHits(null)} className="hover:underline">
                 Back to the documents
               </button>
             </div>
-            {searchRes.hits.map((hit) => (
+            {searchHits.map((hit) => (
               <article
                 key={hit.blockId}
                 className="rounded-xl border p-4"
@@ -329,9 +329,6 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
                   >
                     {hit.citation}
                   </div>
-                  <span className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-                    {hit.publisher}
-                  </span>
                 </div>
                 <p
                   className="text-[14.5px] leading-relaxed whitespace-pre-wrap"

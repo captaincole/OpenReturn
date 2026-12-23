@@ -133,7 +133,7 @@ pub fn run() {
             db::db_batch,
             db::db_export_backup,
             corpus::corpus_status,
-            corpus::corpus_search,
+            corpus::corpus_query,
             corpus::corpus_list_documents,
             corpus::corpus_get_sections,
             corpus::corpus_get_blocks,

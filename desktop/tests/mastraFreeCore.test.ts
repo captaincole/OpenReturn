@@ -1,16 +1,11 @@
 /*
- * Proof Test 2: Full Mastra-free Cade + Canon + Single-User FilingStore Core.
- * Proves:
- * 1. Lazy ingest tools stay out of the prompt until `load_skill` + `load_tool` activate them.
- * 2. Multi-step streaming Anthropic SSE tool-use loop records facts + working memory plan in app.db.
- * 3. Canon `runAskTaxCode` formulates queries, retrieves blocks, and drops hallucinated citations.
- * 4. Canon `runGroundDecision` audits an AI decision, persists review_runs + steps, and stamps verdict.
+ * Cade's turn loop and the single-user store: a skill and a reader tool load on demand, and a
+ * W-2 becomes facts and a plan. Canon's tests are in canon.test.ts.
  */
 
 import { describe, expect, it } from "vitest";
 import { runAgentTurn } from "../src/core/agent";
 import { cadeAgent, connectCade } from "../src/core/cade";
-import { runAskTaxCode, runGroundDecision } from "../src/core/canon";
 import { FilingStore } from "../src/core/filingStore";
 import { ThreadMemoryStore } from "../src/core/memory";
 import { createSqliteKernel } from "./support/sqliteKernel";
@@ -41,7 +36,7 @@ function anthropicTextSse(text: string): string[] {
   ];
 }
 
-describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
+describe("Cade's turn loop and the store", () => {
   it("runs Cade's W-2 skill and tool through the desktop loop: skill -> load_tool -> ingest -> plan -> reply", async () => {
     const seenToolSets: string[][] = [];
     let turnNumber = 0;
@@ -130,180 +125,6 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
     expect(facts.some((fact) => fact.key === "employer.brightside-logistics")).toBe(true);
     const wm = await memory.getWorkingMemory(threadId);
     expect(wm.plan).toEqual([{ id: "w2", title: "Record Brightside W-2", status: "done" }]);
-  });
-
-  it("runs Canon Ask pipeline and drops hallucinated citations", async () => {
-    let callIdx = 0;
-    const kernel = await createSqliteKernel({
-      corpusHits: [
-        {
-          blockId: "irs-1040-inst::p34::b12",
-          docId: "irs-1040-inst-2025",
-          documentTitle: "2025 Form 1040 Instructions",
-          publisher: "IRS",
-          format: "pdf",
-          published: "2026-01-15",
-          sectionHeading: "Standard Deduction",
-          pageNum: 34,
-          blockType: "paragraph",
-          text: "For 2025, the standard deduction for Single filers is $15,750.",
-          snippet: "For 2025, the standard deduction for Single filers is $15,750.",
-          score: 0.032,
-          ftsRank: 9.4,
-          vectorDistance: null,
-          citation: "2025 Form 1040 Instructions, § Standard Deduction, p. 34",
-        },
-      ],
-      onJsonRequest: async () => {
-        callIdx += 1;
-        if (callIdx === 1) {
-          return {
-            status: 200,
-            body: JSON.stringify({
-              content: [
-                { type: "tool_use", input: { queries: ["2025 single standard deduction"] } },
-              ],
-            }),
-          };
-        }
-        return {
-          status: 200,
-          body: JSON.stringify({
-            content: [
-              {
-                type: "tool_use",
-                input: {
-                  answer: "For 2025, the single standard deduction is $15,750.",
-                  coverage: "covered",
-                  citations: [
-                    {
-                      blockId: "irs-1040-inst::p34::b12",
-                      quote: "the standard deduction for Single filers is $15,750",
-                      citation: "ignored-model-string",
-                    },
-                    {
-                      blockId: "hallucinated::p99::b999",
-                      quote: "made up quote",
-                      citation: "Fake Doc",
-                    },
-                  ],
-                  followUpQueries: [],
-                },
-              },
-            ],
-          }),
-        };
-      },
-    });
-    await connectCade(kernel);
-
-    const out = await runAskTaxCode({
-      kernel,
-      judgeModel: { provider: "anthropic", model: "claude-haiku-4-5" },
-      question: "What is the 2025 standard deduction for a single filer?",
-      jurisdictions: ["federal"],
-    });
-
-    expect(out.coverage).toBe("covered");
-    expect(out.citations).toHaveLength(1);
-    expect(out.citations[0].blockId).toBe("irs-1040-inst::p34::b12");
-    expect(out.droppedCitationCount).toBe(1);
-  });
-
-  it("runs Canon Ground Decision review and persists verdict + audit trail in app.db", async () => {
-    let callIdx = 0;
-    const kernel = await createSqliteKernel({
-      corpusHits: [
-        {
-          blockId: "ftb-540::p6::b2",
-          docId: "ftb-540-2025",
-          documentTitle: "2025 California Form 540 Booklet",
-          publisher: "FTB",
-          format: "pdf",
-          published: "2026-01-10",
-          sectionHeading: "Who Must File",
-          pageNum: 6,
-          blockType: "paragraph",
-          text: "Full-year California residents with gross income over the threshold must file Form 540.",
-          snippet: "Full-year California residents must file Form 540.",
-          score: 0.03,
-          ftsRank: 8.1,
-          vectorDistance: null,
-          citation: "2025 California Form 540 Booklet, § Who Must File, p. 6",
-        },
-      ],
-      onJsonRequest: async () => {
-        callIdx += 1;
-        if (callIdx === 1) {
-          return {
-            status: 200,
-            body: JSON.stringify({
-              content: [
-                {
-                  type: "tool_use",
-                  input: { queries: ["California Form 540 residency filing requirement"] },
-                },
-              ],
-            }),
-          };
-        }
-        return {
-          status: 200,
-          body: JSON.stringify({
-            content: [
-              {
-                type: "tool_use",
-                input: {
-                  verdict: "supported",
-                  reason: "Full-year CA resident with $79k wages exceeds Form 540 threshold.",
-                  citations: [
-                    {
-                      blockId: "ftb-540::p6::b2",
-                      quote:
-                        "Full-year California residents with gross income over the threshold must file Form 540.",
-                      citation: "ignored",
-                    },
-                  ],
-                  followUpQuestion: null,
-                },
-              },
-            ],
-          }),
-        };
-      },
-    });
-    await connectCade(kernel);
-
-    const store = new FilingStore(kernel);
-    const filing = await store.createFiling(2025, "2025 Return");
-    const decisionId = await store.recordDecision(filing.id, 2025, {
-      decisionKey: "decisions.ca.540_must_file",
-      decision: true,
-      rationale: "Taxpayer lived in Oakland, CA all year with $79,000 wages.",
-    });
-
-    const review = await runGroundDecision({
-      kernel,
-      store,
-      judgeModel: { provider: "anthropic", model: "claude-haiku-4-5" },
-      filingId: filing.id,
-      decisionId,
-      decisionKey: "decisions.ca.540_must_file",
-      decisionValue: true,
-      rationale: "Taxpayer lived in Oakland, CA all year with $79,000 wages.",
-      supportingFactsSummary: "identity.address.state = CA\nwages = 79000",
-    });
-
-    expect(review.verdict).toBe("supported");
-    expect(review.jurisdictions).toEqual(["CA"]);
-    expect(review.citations).toHaveLength(1);
-
-    const updatedDecisions = await store.listDecisions(filing.id);
-    expect(updatedDecisions[0].verdict).toBe("supported");
-
-    const runs = await store.getReviewRuns(decisionId);
-    expect(runs).toHaveLength(1);
-    expect(runs[0].steps.map((step) => step.stepKind)).toEqual(["formulate", "gather", "rule"]);
   });
 
   it("confirms unchanged prior-year carryforward fields without overwriting existing 2025 facts", async () => {

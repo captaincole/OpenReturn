@@ -1,6 +1,6 @@
 /*
  * Replaces cade/src/mastra/canon/client.ts in the desktop bundle: the same
- * exports and error types, but Canon's tools run in-process (core/canonHost.ts
+ * exports and error types, but Canon's tools run in-process (canonHost/index.ts
  * registers them) instead of over MCP. With nothing registered, a call fails
  * as unreachable, so a review is stamped review_unreached as on the web.
  */
@@ -43,9 +43,21 @@ export type CanonToolRunner = (input: unknown) => Promise<unknown>;
 
 let canonTools: Record<string, CanonToolRunner> = {};
 
-/* core/canonHost.ts registers Canon's tools once the corpus is open. */
+/* canonHost/index.ts registers Canon's tools once a judge model is connected. */
 export function setCanonTools(tools: Record<string, CanonToolRunner>): void {
   canonTools = tools;
+}
+
+/* Cade's own cap on a call (CANON_TIMEOUT_MS). Reviews run one at a time: a hung one stops the rest. */
+const CALL_TIMEOUT_MS = 300_000;
+
+function withTimeout<T>(call: Promise<T>, name: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const expired = new Promise<never>((_, reject) => {
+    const late = new CanonUnreachableError(`Canon ${name} did not answer in 5 minutes`);
+    timer = setTimeout(() => reject(late), CALL_TIMEOUT_MS);
+  });
+  return Promise.race([call, expired]).finally(() => clearTimeout(timer));
 }
 
 export async function callCanon<S extends z.ZodType>(
@@ -57,8 +69,9 @@ export async function callCanon<S extends z.ZodType>(
   if (!run) throw new CanonUnreachableError(`Canon is not running in this app: no tool "${name}"`);
   let raw: unknown;
   try {
-    raw = await run(input);
+    raw = await withTimeout(run(input), name);
   } catch (err) {
+    if (isCanonUnreachable(err)) throw err;
     throw new CanonToolError(`Canon ${name} failed: ${errorMessage(err)}`);
   }
   const parsed = schema.safeParse(raw);

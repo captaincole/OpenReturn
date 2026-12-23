@@ -1,46 +1,15 @@
-//! Native Rust hybrid search, document listing, section browsing, and embedded PDF/HTML serving
-//! over OpenReturn's prebuilt corpus.db and law DB files.
+//! The library files (corpus.db and the law files): Canon's queries on them, document listing,
+//! section browsing, and the embedded source files. The search itself is Canon's own code
+//! (canon/src/db/corpusSearch.ts), which runs in the page and sends its SQL here.
 
+use crate::db::run_query;
 use crate::KernelState;
+use rusqlite::functions::FunctionFlags;
 use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use serde_json::{Map, Value as JsonValue};
 use std::path::{Path, PathBuf};
-use std::time::Instant;
 use tauri::State;
-
-const RRF_K: f64 = 60.0;
-
-#[derive(Debug, Serialize, Deserialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct CorpusSearchHit {
-    pub block_id: String,
-    pub doc_id: String,
-    pub document_title: String,
-    pub publisher: String,
-    pub format: String,
-    pub published: Option<String>,
-    pub section_heading: Option<String>,
-    pub page_num: i64,
-    pub block_type: String,
-    pub text: String,
-    pub snippet: String,
-    pub score: f64,
-    pub fts_rank: Option<f64>,
-    pub vector_distance: Option<f64>,
-    pub citation: String,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CorpusSearchResponse {
-    pub hits: Vec<CorpusSearchHit>,
-    pub elapsed_ms: f64,
-    pub fts_elapsed_ms: f64,
-    pub vector_elapsed_ms: f64,
-    pub scanned_vectors: usize,
-    pub library: String,
-}
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -119,77 +88,6 @@ pub struct DocumentSourcePayload {
     pub bytes: Vec<u8>,
 }
 
-/// Mirrors canon/src/jurisdiction.ts publisher table.
-fn publishers_for_jurisdictions(jurisdictions: Option<&[String]>) -> Option<Vec<&'static str>> {
-    let list = jurisdictions?;
-    if list.is_empty() {
-        return None;
-    }
-    let has_fed = list.iter().any(|j| j.eq_ignore_ascii_case("federal"));
-    let has_ca = list.iter().any(|j| j.eq_ignore_ascii_case("CA"));
-    if has_fed && has_ca {
-        return None;
-    }
-    let mut out = Vec::new();
-    if has_fed {
-        out.extend(["IRS", "OLRC", "OFR"]);
-    }
-    if has_ca {
-        out.extend(["FTB", "Legislative Counsel of California"]);
-    }
-    Some(out)
-}
-
-/// Mirrors canon/src/db/corpusSearch.ts `toFtsMatchQuery`: quotes alphanumeric tokens joined with OR.
-fn to_fts_match_query(raw: &str) -> Option<String> {
-    let mut tokens = Vec::new();
-    let mut current = String::new();
-    for ch in raw.chars() {
-        if ch.is_ascii_alphanumeric() {
-            current.push(ch.to_ascii_lowercase());
-        } else if !current.is_empty() {
-            tokens.push(std::mem::take(&mut current));
-        }
-    }
-    if !current.is_empty() {
-        tokens.push(current);
-    }
-    if tokens.is_empty() {
-        return None;
-    }
-    Some(
-        tokens
-            .into_iter()
-            .map(|tok| format!("\"{tok}\""))
-            .collect::<Vec<_>>()
-            .join(" OR "),
-    )
-}
-
-fn build_citation(title: &str, section: Option<&str>, page_num: i64, format: &str) -> String {
-    let mut parts = vec![title.to_string()];
-    if let Some(heading) = section {
-        if !heading.is_empty() && heading != "(Preamble)" {
-            parts.push(format!("§ {heading}"));
-        }
-    }
-    if format == "pdf" {
-        parts.push(format!("p. {page_num}"));
-    }
-    parts.join(", ")
-}
-
-fn make_snippet(text: &str, max_chars: usize) -> String {
-    let collapsed: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    if collapsed.chars().count() <= max_chars {
-        collapsed
-    } else {
-        let mut s: String = collapsed.chars().take(max_chars).collect();
-        s.push('…');
-        s
-    }
-}
-
 /// Exact cosine distance (1 - cos_sim) between query f32 slice and raw little-endian F32_BLOB bytes.
 pub fn cosine_distance_f32_blob(query: &[f32], query_norm: f32, blob: &[u8]) -> Option<f64> {
     if blob.len() != query.len() * 4 || query_norm == 0.0 {
@@ -228,203 +126,56 @@ fn count_table(path: &Path, table: &str) -> i64 {
         .unwrap_or(0)
 }
 
-pub fn search_library_file(
-    db_path: &Path,
-    library_name: &str,
-    query: &str,
-    jurisdictions: Option<&[String]>,
-    query_embedding: Option<&[f32]>,
-    limit: usize,
-) -> Result<CorpusSearchResponse, String> {
-    let t_total = Instant::now();
-    let conn = open_readonly(db_path)?;
-    let match_count = (limit * 3).max(20);
-    let publishers = publishers_for_jurisdictions(jurisdictions);
-
-    // 1. FTS5 leg (BM25)
-    let t_fts = Instant::now();
-    let mut fts_ranks: Vec<(String, f64)> = Vec::new();
-    if let Some(fts_query) = to_fts_match_query(query) {
-        let (sql, pub_filter) = match &publishers {
-            Some(pubs) => {
-                let placeholders = vec!["?"; pubs.len()].join(",");
-                (
-                    format!(
-                        "SELECT f.block_id, -bm25(ref_blocks_fts) AS rank
-                         FROM ref_blocks_fts f
-                         JOIN ref_documents d ON d.doc_id = f.doc_id
-                         WHERE ref_blocks_fts MATCH ?
-                           AND d.publisher IN ({placeholders})
-                         ORDER BY rank DESC
-                         LIMIT ?"
-                    ),
-                    Some(pubs.clone()),
-                )
-            }
-            None => (
-                "SELECT block_id, -bm25(ref_blocks_fts) AS rank
-                 FROM ref_blocks_fts
-                 WHERE ref_blocks_fts MATCH ?
-                 ORDER BY rank DESC
-                 LIMIT ?"
-                    .to_string(),
-                None,
-            ),
-        };
-
-        let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
-        let mut params: Vec<rusqlite::types::Value> = vec![fts_query.into()];
-        if let Some(pubs) = pub_filter {
-            for p in pubs {
-                params.push(p.to_string().into());
-            }
-        }
-        params.push((match_count as i64).into());
-
-        let rows = stmt
-            .query_map(rusqlite::params_from_iter(params), |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, f64>(1)?))
-            })
-            .map_err(|e| e.to_string())?;
-        for row in rows {
-            fts_ranks.push(row.map_err(|e| e.to_string())?);
-        }
-    }
-    let fts_elapsed_ms = t_fts.elapsed().as_secs_f64() * 1000.0;
-
-    // 2. Brute-force F32_BLOB cosine leg in Rust
-    let t_vec = Instant::now();
-    let mut vec_distances: Vec<(String, f64)> = Vec::new();
-    let mut scanned_vectors: usize = 0;
-
-    if let Some(q_vec) = query_embedding {
-        let q_norm: f32 = q_vec.iter().map(|v| v * v).sum::<f32>().sqrt();
-        if q_norm > 0.0 {
-            let (sql, pub_filter) = match &publishers {
-                Some(pubs) => {
-                    let placeholders = vec!["?"; pubs.len()].join(",");
-                    (
-                        format!(
-                            "SELECT b.block_id, b.embedding
-                             FROM ref_blocks b
-                             JOIN ref_documents d ON d.doc_id = b.doc_id
-                             WHERE b.embedding IS NOT NULL
-                               AND d.publisher IN ({placeholders})"
-                        ),
-                        Some(pubs.clone()),
-                    )
-                }
-                None => (
-                    "SELECT block_id, embedding FROM ref_blocks WHERE embedding IS NOT NULL"
-                        .to_string(),
-                    None,
-                ),
-            };
-            let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
-            let params: Vec<rusqlite::types::Value> = pub_filter
-                .unwrap_or_default()
-                .into_iter()
-                .map(|p| p.to_string().into())
-                .collect();
-
-            let mut rows = stmt
-                .query(rusqlite::params_from_iter(params))
-                .map_err(|e| e.to_string())?;
-            while let Some(row) = rows.next().map_err(|e| e.to_string())? {
-                let block_id: String = row.get(0).map_err(|e| e.to_string())?;
-                let blob: &[u8] = row
-                    .get_ref(1)
-                    .map_err(|e| e.to_string())?
-                    .as_blob()
-                    .unwrap_or(&[]);
-                scanned_vectors += 1;
-                if let Some(dist) = cosine_distance_f32_blob(q_vec, q_norm, blob) {
-                    vec_distances.push((block_id, dist));
-                }
-            }
-            vec_distances.sort_by(|a, b| a.1.total_cmp(&b.1));
-            vec_distances.truncate(match_count);
-        }
-    }
-    let vector_elapsed_ms = t_vec.elapsed().as_secs_f64() * 1000.0;
-
-    // 3. Reciprocal Rank Fusion (RRF)
-    let mut scores: HashMap<String, f64> = HashMap::new();
-    let mut fts_map: HashMap<String, f64> = HashMap::new();
-    let mut vec_map: HashMap<String, f64> = HashMap::new();
-    let mut candidate_ids: HashSet<String> = HashSet::new();
-
-    for (rank_idx, (id, rank_val)) in fts_ranks.iter().enumerate() {
-        *scores.entry(id.clone()).or_insert(0.0) += 1.0 / (RRF_K + (rank_idx + 1) as f64);
-        fts_map.insert(id.clone(), *rank_val);
-        candidate_ids.insert(id.clone());
-    }
-    for (rank_idx, (id, dist_val)) in vec_distances.iter().enumerate() {
-        *scores.entry(id.clone()).or_insert(0.0) += 1.0 / (RRF_K + (rank_idx + 1) as f64);
-        vec_map.insert(id.clone(), *dist_val);
-        candidate_ids.insert(id.clone());
-    }
-
-    let mut ranked: Vec<(String, f64)> = scores.into_iter().collect();
-    ranked.sort_by(|a, b| b.1.total_cmp(&a.1));
-    ranked.truncate(limit);
-
-    // 4. Hydrate winning blocks
-    let mut hits = Vec::with_capacity(ranked.len());
-    if !ranked.is_empty() {
-        let mut stmt = conn
-            .prepare(
-                "SELECT b.block_id, b.doc_id, b.page_num, b.block_type, b.text,
-                        d.title, d.publisher, d.format, d.published, s.heading
-                 FROM ref_blocks b
-                 JOIN ref_documents d ON d.doc_id = b.doc_id
-                 LEFT JOIN ref_sections s ON s.section_id = b.section_id
-                 WHERE b.block_id = ? LIMIT 1",
-            )
-            .map_err(|e| e.to_string())?;
-
-        for (block_id, score) in ranked {
-            if let Ok(hit) = stmt.query_row([&block_id], |row| {
-                let title: String = row.get(5)?;
-                let publisher: String = row.get(6)?;
-                let format: String = row.get(7)?;
-                let published: Option<String> = row.get(8)?;
-                let section_heading: Option<String> = row.get(9)?;
-                let page_num: i64 = row.get(2)?;
-                let text: String = row.get(4)?;
-                let citation = build_citation(&title, section_heading.as_deref(), page_num, &format);
-                let snippet = make_snippet(&text, 280);
-                Ok(CorpusSearchHit {
-                    block_id: row.get(0)?,
-                    doc_id: row.get(1)?,
-                    document_title: title,
-                    publisher,
-                    format,
-                    published,
-                    section_heading,
-                    page_num,
-                    block_type: row.get(3)?,
-                    text,
-                    snippet,
-                    score,
-                    fts_rank: fts_map.get(&block_id).copied(),
-                    vector_distance: vec_map.get(&block_id).copied(),
-                    citation,
-                })
-            }) {
-                hits.push(hit);
-            }
-        }
-    }
-
-    Ok(CorpusSearchResponse {
-        hits,
-        elapsed_ms: (t_total.elapsed().as_secs_f64() * 10000.0).round() / 10.0,
-        fts_elapsed_ms: (fts_elapsed_ms * 10.0).round() / 10.0,
-        vector_elapsed_ms: (vector_elapsed_ms * 10.0).round() / 10.0,
-        scanned_vectors,
-        library: library_name.to_string(),
+/// The two vector functions of libSQL that Canon's SQL calls, so its queries run here
+/// unchanged. `vector32('[1,2]')` is the text of a vector as little-endian f32 bytes, and
+/// `vector_distance_cos(a, b)` is their cosine distance.
+fn add_vector_functions(conn: &Connection) -> rusqlite::Result<()> {
+    let flags = FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC;
+    conn.create_scalar_function("vector32", 1, flags, |ctx| {
+        let text = ctx.get_raw(0).as_str().map_err(user_error)?;
+        let values: Vec<f32> = serde_json::from_str(text).map_err(user_error)?;
+        Ok(values.iter().flat_map(|value| value.to_le_bytes()).collect::<Vec<u8>>())
+    })?;
+    conn.create_scalar_function("vector_distance_cos", 2, flags, |ctx| {
+        let stored = ctx.get_raw(0).as_blob().map_err(user_error)?;
+        /* The query vector is the same for each row: read its bytes and its length once. */
+        let query = ctx.get_or_create_aux(1, |value| -> rusqlite::Result<QueryVector> {
+            Ok(QueryVector::from_bytes(value.as_blob().map_err(user_error)?))
+        })?;
+        Ok(cosine_distance_f32_blob(&query.values, query.norm, stored))
     })
+}
+
+struct QueryVector {
+    values: Vec<f32>,
+    norm: f32,
+}
+
+impl QueryVector {
+    fn from_bytes(bytes: &[u8]) -> Self {
+        let values: Vec<f32> = bytes
+            .chunks_exact(4)
+            .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+            .collect();
+        let norm = values.iter().map(|v| v * v).sum::<f32>().sqrt();
+        Self { values, norm }
+    }
+}
+
+fn user_error<E: std::error::Error + Send + Sync + 'static>(err: E) -> rusqlite::Error {
+    rusqlite::Error::UserFunctionError(Box::new(err))
+}
+
+/// Runs one query of Canon's on a library file. The file is opened read-only, so a
+/// statement that writes fails.
+pub fn query_library_file(
+    db_path: &Path,
+    sql: &str,
+    params: &[JsonValue],
+) -> Result<Vec<Map<String, JsonValue>>, String> {
+    let conn = open_readonly(db_path)?;
+    add_vector_functions(&conn).map_err(|e| e.to_string())?;
+    run_query(&conn, sql, params)
 }
 
 pub fn list_library_documents_file(db_path: &Path) -> Result<Vec<LibraryDocument>, String> {
@@ -708,25 +459,16 @@ pub fn corpus_status(state: State<'_, KernelState>) -> CorpusStatus {
     }
 }
 
-#[tauri::command]
-pub fn corpus_search(
+/// Off the main thread: a vector scan takes a few hundred milliseconds.
+#[tauri::command(async)]
+pub fn corpus_query(
     state: State<'_, KernelState>,
-    query: String,
-    library: Option<String>,
-    jurisdictions: Option<Vec<String>>,
-    query_embedding: Option<Vec<f32>>,
-    limit: Option<usize>,
-) -> Result<CorpusSearchResponse, String> {
-    let lib = library.unwrap_or_else(|| "corpus".to_string());
-    let db_path = resolve_library_path(&state, &lib);
-    search_library_file(
-        &db_path,
-        &lib,
-        &query,
-        jurisdictions.as_deref(),
-        query_embedding.as_deref(),
-        limit.unwrap_or(10).min(40),
-    )
+    library: String,
+    sql: String,
+    params: Vec<JsonValue>,
+) -> Result<Vec<Map<String, JsonValue>>, String> {
+    known_library(&library)?;
+    query_library_file(&resolve_library_path(&state, &library), &sql, &params)
 }
 
 #[tauri::command]
