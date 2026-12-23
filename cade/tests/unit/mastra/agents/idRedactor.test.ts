@@ -355,6 +355,21 @@ describe("IdRedactor", () => {
     ]);
   });
 
+  it("withholds a part of a type that no list names, whatever it holds", async () => {
+    process.env.REDACT_IDS = "1";
+    const approval = { type: "tool-approval-response", approvalId: "a1", approved: true };
+    const content = [
+      { type: "text", text: "see" },
+      { type: "input_image", image_url: "data:image/png;base64,iVBORw0KGgo=" },
+      { type: "reasoning-file", mediaType: "image/png", data: "iVBORw0KGgo=" },
+      approval,
+    ];
+    const prompt = [{ role: "user", content }];
+    const out = await new IdRedactor().processLLMRequest({ prompt, requestContext } as never);
+    const withheld = { type: "text", text: ATTACHMENT_WITHHELD };
+    expect(out?.prompt[0].content).toEqual([content[0], withheld, withheld, approval]);
+  });
+
   it("withholds a file that arrives as text: a data URL, or an image inside a tool's JSON", async () => {
     process.env.REDACT_IDS = "1";
     const bytes = "JVBERi0xLjQgU1NOIDY2Ni0xMi0zNDU2";

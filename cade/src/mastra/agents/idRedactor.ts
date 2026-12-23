@@ -251,6 +251,13 @@ function withoutMastraMetadata<T extends { providerOptions?: unknown }>(item: T)
   return { ...item, providerOptions };
 }
 
+/*
+ * All that a finished request may hold besides a file, whose text goes in its place. A
+ * part of another type is withheld: a type that a later provider adds may carry a file.
+ */
+const PROMPT_PARTS = /^(?:text|reasoning|tool-(?:call|result|approval-(?:request|response)))$/;
+const isKnownPart = (part: Part) => PROMPT_PARTS.test(part.type ?? "") || isFilePart(part);
+
 async function tokenizePrompt(entries: Prompt, tokenizer: Tokenizer): Promise<Prompt> {
   const prompt: Prompt = [];
   for (const entry of entries) {
@@ -262,7 +269,9 @@ async function tokenizePrompt(entries: Prompt, tokenizer: Tokenizer): Promise<Pr
       continue;
     }
     /* A bare reply needs no label here: the message hooks stored it as tokens. */
-    const parts = (message.content as unknown as Part[]).map(withoutMastraMetadata);
+    const parts = (message.content as unknown as Part[])
+      .map(withoutMastraMetadata)
+      .map((part) => (isKnownPart(part) ? part : { type: "text", text: ATTACHMENT_WITHHELD }));
     const content = await tokenizeParts(parts, tokenizer, "");
     /* A message whose only part was a reasoning block with an ID has nothing left to send. */
     if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
