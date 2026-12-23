@@ -28,7 +28,7 @@
  *     `scenario.decisions` wherever provided; computed upstream totals (e.g.
  *     Federal AGI, CA AGI, Schedule CA totals, eligible dependent count after
  *     FTB 3568 ID screening) are read from their printed upstream form lines.
- *   - Fail-closed exit: `SweepTracker.finish("CA-FTB-18")` exits non-zero (1) on
+ *   - Fail-closed exit: `SweepTracker.finish("CA-Core-8")` exits non-zero (1) on
  *     ANY scenario violation OR ANY missed negative injected-bug test.
  */
 
@@ -1655,7 +1655,7 @@ async function main() {
   console.log(
     `CaChecker manifest: Modules=${dafny.CaChecker.__default.ModuleCount().toNumber()}, ActiveConflicts=${dafny.CaChecker.__default.ActiveRuleConflicts().length}`,
   );
-  tracker.finish("CA-FTB-18");
+  tracker.finish("CA-Core-8");
 }
 
 main().catch((problem) => {
