@@ -44,6 +44,24 @@ export function getAppDb(): Client {
   return cached;
 }
 
+/*
+ * REDACT_IDS: each ID number the model saw as a token ([SSN-1]) and its real value
+ * as written (idVault.ts). Plaintext like tax_facts. One token per value in a filing.
+ * `kind` is the kind in the token's text. `said` lists the kinds the number was
+ * called outright ("SSN,ACCT"); empty when its kind was only assumed.
+ */
+const idVaultDdl = (table: string) => `CREATE TABLE IF NOT EXISTS ${table} (
+           filing_id  TEXT NOT NULL REFERENCES filings(id) ON DELETE CASCADE,
+           user_id    TEXT NOT NULL,
+           kind       TEXT NOT NULL,
+           token      TEXT NOT NULL,
+           value      TEXT NOT NULL,
+           said       TEXT NOT NULL DEFAULT '',
+           created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+           UNIQUE (filing_id, value),
+           UNIQUE (filing_id, token)
+         )`;
+
 const APP_SCHEMA_DDL: string[] = [
   /*
    * The people of this instance. The web app writes the rows (its /setup screen);
@@ -236,24 +254,28 @@ const APP_SCHEMA_DDL: string[] = [
            duration_ms         INTEGER
          )`,
   `CREATE INDEX IF NOT EXISTS idx_prior_year_runs_filing ON prior_year_ingest_runs(filing_id, started_at)`,
-  /*
-   * REDACT_IDS: each ID number the model saw as a token ([SSN-1]) and its real value
-   * as written (idVault.ts). Plaintext like tax_facts. One token per value in a filing.
-   * `kind` is the kind in the token's text. `said` lists the kinds the number was
-   * called outright ("SSN,ACCT"); empty when its kind was only assumed.
-   */
-  `CREATE TABLE IF NOT EXISTS id_vault (
-           filing_id  TEXT NOT NULL REFERENCES filings(id) ON DELETE CASCADE,
-           user_id    TEXT NOT NULL,
-           kind       TEXT NOT NULL,
-           token      TEXT NOT NULL,
-           value      TEXT NOT NULL,
-           said       TEXT NOT NULL DEFAULT '',
-           created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-           UNIQUE (filing_id, value),
-           UNIQUE (filing_id, token)
-         )`,
+  idVaultDdl("id_vault"),
 ];
+
+/*
+ * The vault's first table named its kinds in a CHECK, so it takes no name or address.
+ * SQLite can't drop a CHECK: the rows move to a table without one. Of two processes that
+ * start at once, the second waits and only copies them once more.
+ */
+async function dropVaultCheck(db: Client): Promise<void> {
+  const { rows } = await db.execute("SELECT sql FROM sqlite_master WHERE name = 'id_vault'");
+  if (!asStr(rows[0]?.sql).includes("CHECK")) return;
+  const columns = "filing_id, user_id, kind, token, value, said, created_at";
+  await db.batch(
+    [
+      idVaultDdl("id_vault_next"),
+      `INSERT INTO id_vault_next (${columns}) SELECT ${columns} FROM id_vault ORDER BY rowid`,
+      "DROP TABLE id_vault",
+      "ALTER TABLE id_vault_next RENAME TO id_vault",
+    ],
+    "write",
+  );
+}
 
 export function ensureAppSchema(): Promise<void> {
   if (schemaReady) return schemaReady;
@@ -261,7 +283,10 @@ export function ensureAppSchema(): Promise<void> {
     const db = getAppDb();
     // FK ON DELETE CASCADE (domain rows → filings) needs this per connection.
     await db.execute("PRAGMA foreign_keys = ON");
+    /* Another process may be writing, or moving the vault's rows: wait for it instead of failing. */
+    await db.execute("PRAGMA busy_timeout = 5000");
     await db.batch(APP_SCHEMA_DDL, "write");
+    await dropVaultCheck(db);
   })();
   return schemaReady;
 }
