@@ -35,7 +35,7 @@ Every field has a rule since 2026-12-02; the `unsupported` list is empty. Block 
 
 ## Pattern change
 
-1. **Line 39 rounding, and any amount times a four-place ratio.** Before: `roundDollars` (`money.ts`) snaps an amount to cents and then rounds, so 153 × .2843 = 43.4979 becomes $43.50 and prints $44 (rianna's line 39; one dollar on lines 40 to 124). After: the rule would round the exact product, which is under 50 cents and prints $43; a trial with a finer snap changed no other scenario of the golden suite, but the change is to the one money module of the engine, so a person decides.
+1. **Line 39 rounding, and any amount times a four-place ratio.** Done: `roundDollars` (`money.ts`) now uses `FLOAT_TOLERANCE = 1e-9` instead of intermediate cent snapping, so 153 × .2843 = 43.4979 rounds once to $43 (`rianna` line 39; lines 40–124 updated by $1). No other scenario of the golden suite changed.
 2. **The credit forms on Form 540NR (proposal 1).** Before: a credit form figured for Form 540 only makes the Form 540NR line that takes it a named gap. After: each form gets its Form 540NR line numbers and the prorated credit, one form at a time.
 3. **Schedule P's credit count (proposal 2).** Before: Schedule P (540)'s count puts the household credits toward "more than two credits". After: the count leaves out Form 540NR's own lines 51 to 53.
 
