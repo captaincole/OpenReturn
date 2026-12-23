@@ -179,6 +179,8 @@ describe("a number that OCR misread", () => {
       "84-2917-463",
       "PR.7849-2018-AC",
       "Z666-4738",
+      "PO1847293",
+      "WX-STU-TOe19384",
     ]) {
       const { text } = await shown(scanOf([[40, 100, 9, `See ${value} here`]]));
       expect(text.replace(/\[\w+-1\]/, ""), value).toMatch(/^See (?:PR\.)?(?: \(\?\))?%? here$/);

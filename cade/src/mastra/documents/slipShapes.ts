@@ -76,7 +76,7 @@ const STARS = new RegExp(
  * be lost as well, and nothing else is written so but a date and a form's name.
  */
 const CODE =
-  /(?<![\w$/-]|\d\.)(?:[A-Z]{2,}-[A-Z]{2,} \d{6,}|[A-Z\d]+(?: ?\|?-\|? ?[A-Z\d]+)+)(?![\w/])/g;
+  /(?<![\w$/-]|\d\.)(?:[A-Z]{2,}-[A-Z]{2,} \d{6,}|[A-Z\d]+(?: ?\|?-\|? ?[A-Z\d]+)+(?:[a-z]\w*)?)(?![\w/])/g;
 const DATED = /\b(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\b/;
 /* A form's name, a year, and the number that the OMB gave a form. */
 const FORMS =
@@ -196,8 +196,9 @@ function longWords(text: string): Shape[] {
     if (/^\d{2}\.\d{7}$/.test(raw)) return [{ kind: "EIN", start, end, groups: 1 }];
     /* "35847200": an amount that lost its comma and its point. */
     const cents = /^\d{6}00$/.test(core);
-    if (digitCount(long) < 6 || isAmount(word) || cents || dateLike(raw) || cusipValid(raw))
-      return [];
+    /* A CUSIP has one letter before its digits at most: "PO1847293" is a preparer's number. */
+    const isCusip = cusipValid(raw) && /^[A-Z\d]\d/.test(raw);
+    if (digitCount(long) < 6 || isAmount(word) || cents || dateLike(raw) || isCusip) return [];
     const person = long === core && [8, 9, 11].includes(core.length);
     return [{ kind: person ? "SSN" : "ID", start, end, groups: 1 }];
   });
