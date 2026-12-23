@@ -20,7 +20,7 @@ import {
   saysLabel,
 } from "./orgWords";
 import { isBusiness, isSomeone, isWrap, personAt } from "./people";
-import { fold, isOneWord, isOwnWord } from "./words";
+import { fold, isEverydayText, isOneWord, isOwnWord } from "./words";
 
 /*
  * Finds the names of employers, payers, banks and schools: whose W-2 it is says who
@@ -165,9 +165,9 @@ function isHolding(src: string, { start, end }: Span): boolean {
 const MAY_END =
   /\b(?:L\.?L|L\.?P|P\.?L|Inc|Corp|Ltd|Limited|N\.A|F\.?S\.?B|Company|Co|Bank|Credit Union|Trust|Partners|Associates|University|College|Hospital|Foundation|Academy|Institute|School|Church|Preschool|Day ?care|Child ?care|Learning Center|Montessori|Kindergarten)|& CO/i;
 
-/* A role or a small word before the name is no part of it: "Member of Acme LLC", "From Acme LLC". */
+/* A role, a line's number or a small word before the name is no part of it: "Member of Acme LLC", "28 A  Acme LP". */
 const LEAD =
-  /^(?:(?:the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
+  /^(?:(?:(?:part|line|box|item|column) (?:[ivx]{1,4}|\d{1,2}[a-z]?)|\d{1,2} ?[a-d]|the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
 function companiesIn(line: string): Span[] {
   return [...line.matchAll(COMPANY)].flatMap(({ index, 0: phrase }) => {
     const lead = LEAD.exec(phrase)?.[0].length ?? 0;
@@ -198,8 +198,10 @@ function acrossWraps(src: string): Span[] {
     const next = index + gap.length;
     const head = src.slice(from, index);
     const joined = `${head} ${src.slice(next, next + 80).split("\n")[0]}`;
+    /* "Daughter" at the end of one line is no part of "Acme LLC" in the next. */
     const over = companiesIn(joined).find(
-      ({ start, end }) => start < head.length && end > head.length,
+      ({ start, end }) =>
+        start < head.length && end > head.length && !isEverydayText(head.slice(start)),
     );
     return over
       ? [

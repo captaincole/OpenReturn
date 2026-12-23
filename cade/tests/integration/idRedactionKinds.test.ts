@@ -21,9 +21,9 @@ afterAll(() => {
 
 const tokensIn = (text: string) => text.match(/\[[A-Z]+-\d+\]/g) ?? [];
 
-const w2 = (ein: string) => ({
+const w2 = (name: string, ein: string) => ({
   year: 2025,
-  employer: { name: "Acme Corp", ein },
+  employer: { name, ein },
   box1: 85000,
   box2: 9000,
   box3: 85000,
@@ -57,13 +57,16 @@ describe("a number typed without a clear label still reaches its field", () => {
         seen.push(said);
         return call("load_tool", { toolNames: ["ingest-w2-structured"] });
       }
-      if (step === 1) return call("ingest-w2-structured", w2(tokensIn(said)[0] ?? "missing"));
+      if (step === 1) {
+        const [name, ein] = tokensIn(said);
+        return call("ingest-w2-structured", w2(name ?? "missing", ein ?? "missing"));
+      }
       seen.push(lastResult);
       return reply("Recorded the W-2.");
     });
     await turn("My W-2 is from Acme Corp (123456789), wages 85000, federal withholding 9000.");
     expect(seen[0]).toBe(
-      "My W-2 is from Acme Corp ([SSN-1]), wages 85000, federal withholding 9000.",
+      "My W-2 is from [ORG-1] ([SSN-1]), wages 85000, federal withholding 9000.",
     );
     expect(seen[1]).not.toContain("123456789");
     expect(await listFacts(scope)).toMatchObject([

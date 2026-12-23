@@ -245,7 +245,8 @@ function settle(src: string, places: Place[]): Place[] {
 
 /*
  * A name nobody has seen, next to names that are known: the middle name in "Dana
- * Rosario Whitfield", and a given name before a known last name ("Theo Whitfield").
+ * Rosario Whitfield", and a given name before a known last name: a common one, or a
+ * word nobody uses for anything else ("Theo Whitfield", "Imke Whitfield").
  */
 const MIDDLE = /^ (\p{Lu}[\p{L}\p{M}]+(?:[-'\u2019]\p{L}+)*) $/u;
 const GIVEN_BEFORE = /(?<![\p{L}\p{M}\d'\u2019-])(\p{Lu}[\p{L}\p{M}]+)(?: \p{Lu}\.?)? $/u;
@@ -264,7 +265,8 @@ function newBeside(src: string, from: number, sure: Place[]): Span[] {
     const head = src.slice(Math.max(from, last?.end ?? 0, place.start - 24), place.start);
     const given = GIVEN_BEFORE.exec(head);
     const key = given ? fold(given[1]) : "";
-    if (given && isGiven(key) && !VERBS.has(key)) add(place.start - given[0].length, given[1]);
+    const isFirst = given && (isGiven(key) || (!isEveryday(key) && sameCase(given[1], place.text)));
+    if (isFirst && !VERBS.has(key)) add(place.start - given[0].length, given[1]);
     const after = GIVEN_AFTER.exec(src.slice(place.end, place.end + 24));
     if (after && isGiven(fold(after[1])) && !MONTHS.has(fold(after[1])))
       add(place.end + after[0].length - after[1].length, after[1]);

@@ -250,14 +250,14 @@ describe.each<ConversationName>(["return", "deductions"])(
 );
 
 describe("the text typed with a file", () => {
-  const sentence = "Here is my W-2, and my wife's name is Dana.";
+  const sentence = "Here is my W-2, and my wife has one too.";
   const file = pdf("W2-WITH-TEXT");
   const attached = { type: "file", mediaType: "application/pdf", filename: "w2.pdf", data: file };
   const message = user(say(sentence), attached);
 
   it("reaches the model with a line where the file was, and that is what is saved", async () => {
     /* A sentence of its own: the count of saved messages below is then of this turn only. */
-    const sentence = "Here is my W-2, and my husband's name is Sam.";
+    const sentence = "Here is my W-2, and my husband has two.";
     const turn = await send("return", user(say(sentence), attached));
     const shown = conversationOf(turn.sent[0]).at(-1);
     expect(shown).toMatchObject({

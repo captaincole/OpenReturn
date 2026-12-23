@@ -103,29 +103,32 @@ const triage = ({ texts, pages }: Asked) => ({
   })),
 });
 
+/* The first and last name before these words and the number after them, all as tokens. */
+function person({ texts }: Asked, words: string) {
+  const [first, last, number] = Array<string>(3).fill("(\\[[A-Z]+-\\d+[a-z]?\\])");
+  const found = new RegExp(`${first} ${last} ${words} ${number}`).exec(
+    texts.join("\n").replace(/ +/g, " "),
+  );
+  if (!found) throw new Error(`no name before "${words}"`);
+  const [, firstName, lastName, ssn] = found;
+  return { firstName, lastName, ssn };
+}
 const readCore = (request: Asked) =>
   core({
-    taxpayer: {
-      ...nobody,
-      firstName: "Rowan",
-      lastName: "Ashgrove",
-      ssn: after(request, "Your social security number"),
-    },
-    spouse: { ...nobody, ssn: after(request, "Spouse's social security number") },
+    taxpayer: { ...nobody, ...person(request, "Your social security number") },
+    spouse: { ...nobody, ssn: person(request, "Spouse's social security number").ssn },
     dependents: [
       {
-        firstName: "Wren",
-        lastName: "Ashgrove",
-        ssn: after(request, "Ashgrove Social security number"),
+        ...person(request, "Social security number"),
         relationship: "Daughter",
         childTaxCredit: "unknown",
         creditForOtherDependents: "unknown",
       },
     ],
   });
-const kelp = (ein: string) => ({
-  entityName: "Tidewater Kelp Partners LP",
-  ein,
+const kelp = (request: Asked) => ({
+  entityName: after(request, "28 A"),
+  ein: after(request, "Employer identification number"),
   entityType: "1065",
   finalInPriorYear: "unknown",
   endingBasis: null,
@@ -138,7 +141,7 @@ const kelp = (ein: string) => ({
 function reader(request: Asked): unknown {
   if (request.step === "triage") return triage(request);
   return request.texts[1].includes("Schedule E")
-    ? entities({ k1s: [kelp(after(request, "Employer identification number"))] })
+    ? entities({ k1s: [kelp(request)] })
     : readCore(request);
 }
 
@@ -173,6 +176,7 @@ describe("last year's return, REDACT_IDS on", () => {
         expect(body).not.toContain(value);
         expect(body).not.toContain(value.replace(/\D/g, ""));
       }
+      expect(body).not.toMatch(/Rowan|Imke|Wren|Ashgrove|Kelp/i);
       expect(texts.every((text) => !["image", "document", "file"].includes(text))).toBe(true);
       expect(body).not.toMatch(/JVBERi|iVBORw/);
     }
@@ -188,7 +192,9 @@ describe("last year's return, REDACT_IDS on", () => {
       ],
       lines: { line11: 481105 },
     });
-    expect(facts.get(ENTITIES)).toMatchObject({ k1s: [{ ein: KELP, suspendedPassiveLoss: 1250 }] });
+    expect(facts.get(ENTITIES)).toMatchObject({
+      k1s: [{ entityName: "Tidewater Kelp Partners LP", ein: KELP, suspendedPassiveLoss: 1250 }],
+    });
     /* No token outside the vault, and nothing of the return in the run's records or the log. */
     expect(await everythingIn("app", ["id_vault"])).not.toMatch(/\[[A-Z]+-\d/);
     expectNothingOfTheReturn(await everythingIn("mastra"));
@@ -226,7 +232,10 @@ describe("last year's return, REDACT_IDS on", () => {
       if (request.texts[1].includes("Schedule E")) return reader(request);
       return {
         ...readCore(request),
-        taxpayer: { ...nobody, firstName: "Rowan", ssn: "[SSN-1]" },
+        taxpayer: {
+          ...person(request, "Your social security number"),
+          ...{ lastName: "", ssn: "[SSN-1]", ...unknown },
+        },
         preparerName: "[NAME-7] of [SSN-9]",
       };
     });

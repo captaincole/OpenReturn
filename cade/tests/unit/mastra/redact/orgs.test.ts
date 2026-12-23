@@ -28,6 +28,7 @@ describe("the name of a company", () => {
     ["RECIPIENT'S/LENDER'S name", "Bank of the West (BMO)", ["Bank of the West"]],
     ["payer name", "5 Star Cleaning", ["5 Star Cleaning"]],
     ["", "Sunflower Hill Preschool   12 Elm St", ["Sunflower Hill Preschool"]],
+    ["", "Part II 28 A Tidewater Kelp Partners LP", ["Tidewater Kelp Partners LP"]],
     ["", "we pay Little Oaks Daycare", ["Little Oaks Daycare"]],
     ["", "Credit for Child Care, Day Care Expenses, the kids' preschool", []],
     ["employer name", "Acme Widgets", ["Acme Widgets"]],
