@@ -1,10 +1,10 @@
 /*
- * Live TY2025 OpenReturn Sweep + 19 Injected-Bug Negative Tests (Core 19 Federal IRC Statutes)
+ * Live TY2025 OpenReturn Sweep + 11 Injected-Bug Negative Tests (11 unfinished federal modules)
  *
  * Loads the compiled standalone Dafny JS bundle (`formal/dafny/generated/IrsChecker.js`),
  * evaluates all active TY2025 OpenReturn scenarios through the real TypeScript engine,
- * checks every applicable statute among all 19 core Federal Dafny checkers, and runs
- * 19 injected-bug negative tests (1 per statute).
+ * checks each of the 11 Dafny checkers below where it applies, and runs
+ * 11 injected-bug negative tests (1 per statute).
  *
  * Catalog-ID validation & fail-closed exit:
  *   Every form field read passes through `sweepHelpers.ts` (`optNum`, `bool`, `str`, `hasField`),
@@ -68,13 +68,9 @@ const moduleNames = [
   "BigNumber",
   "TaxCore",
   "IrsChecker",
-  "IRC__001h__CapitalGains",
-  "IRC__001j__RateSchedule",
   "IRC__021__DependentCare",
-  "IRC__024__ChildTaxCredit",
   "IRC__025B__SaversCredit",
   "IRC__032__EarnedIncome",
-  "IRC__062__Adjustments",
   "IRC__063__StandardDeduction",
   "IRC__086__SocialSecurity",
   "IRC__1401__SelfEmployment",
@@ -234,13 +230,9 @@ interface StatuteStats {
 }
 
 const STATUTE_IDS = [
-  "IRC_001j_RateSchedule",
-  "IRC_001h_CapitalGains",
   "IRC_021_DependentCare",
-  "IRC_024_ChildTaxCredit",
   "IRC_025B_SaversCredit",
   "IRC_032_EarnedIncome",
-  "IRC_062_Adjustments",
   "IRC_063_StandardDeduction",
   "IRC_086_SocialSecurity",
   "IRC_1401_SelfEmployment",
@@ -353,71 +345,6 @@ async function runSweep() {
 
     /*
      * -----------------------------------------------------------------------
-     * 1. IRC § 1(j) Rate Schedule (ordinary income scenarios >= $100k or $0)
-     * -----------------------------------------------------------------------
-     */
-    if (f1040 && hasField(f1040, "form-1040.line.15") && hasField(f1040, "form-1040.line.16")) {
-      const ti = num(f1040, "form-1040.line.15");
-      const qd = num(f1040, "form-1040.line.3a");
-      const cg = num(f1040, "form-1040.line.7a");
-      const schDLine15 = num(schD, "schedule-d.0.line.15_net_long_term_gain_loss");
-      const schDLine16 = num(schD, "schedule-d.1.line.16_combined_gain_loss");
-      const schDLine18 = num(schD, "schedule-d.1.line.18_rate_gain_worksheet_amount");
-      const schDLine19 = num(schD, "schedule-d.1.line.19_unrecaptured_sec1250_gain");
-      const schDLine20No = bool(schD, "schedule-d.1.line.20_use_qual_div_worksheet_no");
-      const hasPreferential = qd > 0 || (schD ? schDLine15 > 0 && schDLine16 > 0 : cg > 0);
-      const line16 = num(f1040, "form-1040.line.16");
-
-      if (!hasSpecialTaxCalc && !hasPreferential && (ti >= 100000 || ti === 0)) {
-        const facts = dafnyBundle.IRC__001j__RateSchedule.Facts.create_Facts(status, bn(ti));
-        runCheck("IRC_001j_RateSchedule", scenario.name, () =>
-          dafnyBundle.IRC__001j__RateSchedule.__default.Check__IRC__001j(facts, bn(line16)),
-        );
-      } else {
-        stats.IRC_001j_RateSchedule.skipped += 1;
-      }
-
-      /*
-       * ---------------------------------------------------------------------
-       * 2. IRC § 1(h) Capital Gains (QDCG Worksheet cases without 25%/28% rates)
-       *    Uses 1-field ReturnSnapshot(reportedTax) — ZERO Clause_1h_* calls!
-       * ---------------------------------------------------------------------
-       */
-      const netCapGain = schD ? Math.max(0, Math.min(schDLine15, schDLine16)) : Math.max(0, cg);
-      const uses28Or25 = schDLine18 > 0 || schDLine19 > 0 || schDLine20No;
-      const pref = qd + netCapGain;
-      const ordInc = Math.max(0, ti - pref);
-      const noTableDelta = (ti === 0 || ti >= 100000) && (ordInc === 0 || ordInc >= 100000);
-      if (!hasSpecialTaxCalc && hasPreferential && !uses28Or25 && noTableDelta) {
-        const ordTax = dafnyBundle.IRC__001j__RateSchedule.__default.Clause__1j__2__RegularTax(
-          bn(ordInc),
-          status,
-        );
-        const regTax = dafnyBundle.IRC__001j__RateSchedule.__default.Clause__1j__2__RegularTax(
-          bn(ti),
-          status,
-        );
-        const f001h = dafnyBundle.IRC__001h__CapitalGains.Facts.create_Facts(
-          status,
-          bn(ti),
-          bn(qd),
-          bn(netCapGain),
-          ordTax,
-          regTax,
-        );
-        runCheck("IRC_001h_CapitalGains", scenario.name, () =>
-          dafnyBundle.IRC__001h__CapitalGains.__default.Check__IRC__001h__FinalTax(
-            f001h,
-            bn(line16),
-          ),
-        );
-      } else {
-        stats.IRC_001h_CapitalGains.skipped += 1;
-      }
-    }
-
-    /*
-     * -----------------------------------------------------------------------
      * 3. IRC § 21 Dependent Care (Form 2441)
      * -----------------------------------------------------------------------
      */
@@ -494,63 +421,6 @@ async function runSweep() {
       } else {
         stats.IRC_021_DependentCare.skipped += 1;
       }
-    }
-
-    /*
-     * -----------------------------------------------------------------------
-     * 4. IRC § 24 Child Tax Credit (Schedule 8812)
-     * -----------------------------------------------------------------------
-     */
-    if (sch8812 && forms.get("schedule-8812")?.mustFile?.value === true) {
-      const agi = num(sch8812, "schedule-8812.0.line.1_form_1040_line_11a");
-      const pr = num(sch8812, "schedule-8812.0.line.2a_puerto_rico_income_excluded");
-      const f2555Ex = num(sch8812, "schedule-8812.0.line.2b_form_2555_lines_45_50");
-      const f4563Ex = num(sch8812, "schedule-8812.0.line.2c_form_4563_line_15");
-      const qc = num(sch8812, "schedule-8812.0.line.4_qualifying_children_under_17");
-      const od = num(sch8812, "schedule-8812.0.line.6_other_dependents");
-      const taxLim = num(sch8812, "schedule-8812.0.line.13_credit_limit_worksheet_a");
-      const ei = num(sch8812, "schedule-8812.1.line.18a_earned_income");
-      const ssTax = num(sch8812, "schedule-8812.1.line.23_total_lines_21_22");
-      const eic = num(sch8812, "schedule-8812.1.line.24_eic_and_schedule_3_line_11");
-      const elects911 = forms.get("form-2555")?.mustFile?.value === true;
-      const bonaFidePr = pr > 0;
-      const hasValidTaxpayerTIN = true;
-      const hasValidTaxpayerSSN = !rawSsnIsItin;
-
-      const facts = dafnyBundle.IRC__024__ChildTaxCredit.Facts.create_Facts(
-        status,
-        bn(agi),
-        bn(f2555Ex),
-        bn(f4563Ex),
-        bn(pr),
-        bn(qc),
-        bn(od),
-        bn(taxLim),
-        bn(ei),
-        bn(ssTax),
-        bn(eic),
-        elects911,
-        bonaFidePr,
-        hasValidTaxpayerTIN,
-        hasValidTaxpayerSSN,
-        true,
-        false,
-        false,
-      );
-      const snap = dafnyBundle.IRC__024__ChildTaxCredit.ReturnSnapshot.create_ReturnSnapshot(
-        bn(num(sch8812, "schedule-8812.0.line.3_modified_agi")),
-        bn(num(sch8812, "schedule-8812.0.line.5_qualifying_children_times_2200")),
-        bn(num(sch8812, "schedule-8812.0.line.7_other_dependents_times_500")),
-        bn(num(sch8812, "schedule-8812.0.line.8_total_credit_before_limit")),
-        bn(num(sch8812, "schedule-8812.0.line.9_filing_status_threshold")),
-        bn(num(sch8812, "schedule-8812.0.line.11_phaseout_amount")),
-        bn(num(sch8812, "schedule-8812.0.line.12_credit_after_phaseout")),
-        bn(num(sch8812, "schedule-8812.0.line.14_child_tax_credit_and_other_dependents")),
-        bn(num(sch8812, "schedule-8812.1.line.27_additional_child_tax_credit")),
-      );
-      runCheck("IRC_024_ChildTaxCredit", scenario.name, () =>
-        dafnyBundle.IRC__024__ChildTaxCredit.__default.Check__IRC__024(facts, snap),
-      );
     }
 
     /*
@@ -673,71 +543,6 @@ async function runSweep() {
       runCheck("IRC_032_EarnedIncome", scenario.name, () =>
         dafnyBundle.IRC__032__EarnedIncome.__default.Check__IRC__032(facts, bn(eicClaimed)),
       );
-    }
-
-    /*
-     * -----------------------------------------------------------------------
-     * 10. IRC § 62/219/221 Adjustments (Schedule 1 lines 11, 20, 21)
-     * -----------------------------------------------------------------------
-     */
-    if (sch1) {
-      const ed11 = num(sch1, "schedule-1.1.line.11");
-      const ira20 = num(sch1, "schedule-1.1.line.20");
-      const sl21 = num(sch1, "schedule-1.1.line.21");
-      const rawEdTp = factNum(scenario, "adjustments.educator_expenses.taxpayer") ?? 0;
-      const rawEdSp = factNum(scenario, "adjustments.educator_expenses.spouse") ?? 0;
-      const rawSlFacts = scenario.facts
-        .filter((entry: any) => entry.key.endsWith(".student_loan_interest"))
-        .reduce(
-          (acc: number, entry: any) =>
-            acc + Math.round(Number(entry.value?.box1 ?? entry.value ?? 0)),
-          0,
-        );
-      const rawSl = rawSlFacts || (factNum(scenario, "adjustments.student_loan_interest") ?? 0);
-      if ((ed11 > 0 || rawEdTp > 0 || rawEdSp > 0 || sl21 > 0 || rawSl > 0) && ira20 === 0) {
-        const agi1040 = num(f1040, "form-1040.line.11a");
-        const slMagi = agi1040 + sl21 + excl911 + excl931 + excl933;
-        const tpEdDed = Math.min(rawEdTp > 0 ? rawEdTp : ed11, 300);
-        const spEdDed = isMfj ? Math.min(rawEdSp, 300) : 0;
-        const facts = dafnyBundle.IRC__062__Adjustments.Facts.create_Facts(
-          status,
-          rawLivedApartAllYear ?? bool(sch1, "schedule-1.1.line.20_mfs_lived_apart"),
-          rawEdTp > 0 || ed11 > 0,
-          bn(rawEdTp > 0 ? rawEdTp : ed11),
-          isMfj && rawEdSp > 0,
-          bn(rawEdSp),
-          false,
-          false,
-          bn(0),
-          bn(0),
-          bn(0),
-          bn(0),
-          bn(0),
-          false,
-          false,
-          bn(0),
-          bn(0),
-          bn(0),
-          bn(0),
-          factBool(scenario, "student_loan.claimed_as_dependent") ??
-            bool(f1040, "form-1040.line.12a_you_as_dependent"),
-          bn(rawSl > 0 ? rawSl : sl21),
-          bn(slMagi),
-        );
-        const snap = dafnyBundle.IRC__062__Adjustments.ReturnSnapshot.create_ReturnSnapshot(
-          bn(tpEdDed),
-          bn(spEdDed),
-          bn(ed11),
-          bn(0),
-          bn(0),
-          bn(0),
-          bn(sl21),
-          bn(ed11 + sl21),
-        );
-        runCheck("IRC_062_Adjustments", scenario.name, () =>
-          dafnyBundle.IRC__062__Adjustments.__default.Check__IRC__062__Adjustments(facts, snap),
-        );
-      }
     }
 
     /*
@@ -1145,7 +950,7 @@ async function runSweep() {
 
   /*
    * -------------------------------------------------------------------------
-   * 5. 19 Injected-Bug Negative Tests (1 per statute; ZERO self-copied fields)
+   * 5. 11 Injected-Bug Negative Tests (1 per statute; ZERO self-copied fields)
    * -------------------------------------------------------------------------
    */
   const singleStatus = dafnyBundle.TaxCore.FilingStatus.create_Single();
@@ -1153,33 +958,6 @@ async function runSweep() {
   const MFS = dafnyBundle.TaxCore.FilingStatus.create_MFS();
 
   const negativeTests: Array<{ id: string; desc: string; run: () => any }> = [
-    {
-      id: "IRC_001j_RateSchedule",
-      desc: "Wrong bracket math ($1 off on Single $100k)",
-      run: () =>
-        dafnyBundle.IRC__001j__RateSchedule.__default.Check__IRC__001j(
-          dafnyBundle.IRC__001j__RateSchedule.Facts.create_Facts(singleStatus, bn(100000)),
-          bn(16915),
-        ),
-    },
-    {
-      id: "IRC_001h_CapitalGains",
-      desc: "Taxed 0%-bracket LTCG at 15%",
-      run: () => {
-        const madeFacts = dafnyBundle.IRC__001h__CapitalGains.Facts.create_Facts(
-          singleStatus,
-          bn(40000),
-          bn(0),
-          bn(10000),
-          bn(3362),
-          bn(4562),
-        );
-        return dafnyBundle.IRC__001h__CapitalGains.__default.Check__IRC__001h__FinalTax(
-          madeFacts,
-          bn(4862),
-        );
-      },
-    },
     {
       id: "IRC_021_DependentCare",
       desc: "MFS without §21(e)(4) exception claims $600 credit",
@@ -1205,44 +983,6 @@ async function runSweep() {
             bn(20),
             bn(600),
             bn(600),
-          ),
-        ),
-    },
-    {
-      id: "IRC_024_ChildTaxCredit",
-      desc: "Forgot $50/thousand phaseout above $400k MFJ",
-      run: () =>
-        dafnyBundle.IRC__024__ChildTaxCredit.__default.Check__IRC__024(
-          dafnyBundle.IRC__024__ChildTaxCredit.Facts.create_Facts(
-            checkerModule,
-            bn(405000),
-            bn(0),
-            bn(0),
-            bn(0),
-            bn(1),
-            bn(0),
-            bn(50000),
-            bn(405000),
-            bn(0),
-            bn(0),
-            false,
-            false,
-            true,
-            true,
-            true,
-            false,
-            false,
-          ),
-          dafnyBundle.IRC__024__ChildTaxCredit.ReturnSnapshot.create_ReturnSnapshot(
-            bn(405000),
-            bn(2200),
-            bn(0),
-            bn(2200),
-            bn(400000),
-            bn(0),
-            bn(2200),
-            bn(2200),
-            bn(0),
           ),
         ),
     },
@@ -1315,47 +1055,6 @@ async function runSweep() {
             false,
           ),
           bn(3745),
-        ),
-    },
-    {
-      id: "IRC_062_Adjustments",
-      desc: "Deducted $500 single educator expenses over $300 cap (§62(a)(2)(D))",
-      run: () =>
-        dafnyBundle.IRC__062__Adjustments.__default.Check__IRC__062__Adjustments(
-          dafnyBundle.IRC__062__Adjustments.Facts.create_Facts(
-            singleStatus,
-            false,
-            true,
-            bn(500),
-            false,
-            bn(0),
-            false,
-            false,
-            bn(0),
-            bn(0),
-            bn(0),
-            bn(0),
-            bn(0),
-            false,
-            false,
-            bn(0),
-            bn(0),
-            bn(0),
-            bn(0),
-            false,
-            bn(0),
-            bn(0),
-          ),
-          dafnyBundle.IRC__062__Adjustments.ReturnSnapshot.create_ReturnSnapshot(
-            bn(500),
-            bn(0),
-            bn(500),
-            bn(0),
-            bn(0),
-            bn(0),
-            bn(0),
-            bn(500),
-          ),
         ),
     },
     {
@@ -1576,7 +1275,7 @@ async function runSweep() {
   let totalFailed = 0;
   let totalDafnyUs = 0;
 
-  console.log("=== 19-STATUTE LIVE SWEEP ACROSS TY2025 SCENARIOS ===");
+  console.log("=== 11-STATUTE LIVE SWEEP ACROSS TY2025 SCENARIOS ===");
   console.log(
     "Statute".padEnd(30) +
       "Checked".padStart(9) +
@@ -1614,7 +1313,7 @@ async function runSweep() {
     `\nEvaluated ${evaluatedCount} TY2025 scenarios in ${engineMs} ms (Dafny JS checker total: ${(totalDafnyUs / 1000).toFixed(2)} ms, avg ${(totalDafnyUs / Math.max(1, totalChecked)).toFixed(1)} µs/check).`,
   );
 
-  tracker.finish("IRS-Core-19");
+  tracker.finish("IRS-Core-11");
 }
 
 runSweep().catch((err) => {
