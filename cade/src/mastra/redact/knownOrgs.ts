@@ -1,6 +1,6 @@
 import type { KnownId, Span } from "./idKnown";
 import type { Reading } from "./idText";
-import { ENDING_AFTER, ENDING_WORDS, hasEnding } from "./orgWords";
+import { ENDING_AFTER, ENDING_WORDS, hasEnding } from "./orgEndings";
 import { isWrap } from "./people";
 import {
   type Atom,
@@ -29,10 +29,10 @@ const WORD = /[\p{L}\p{M}]+(?:['\u2019](?=\p{L})\p{L}+)*/gu;
 function wordsOf(name: string): string[] {
   const words = (name.match(WORD) ?? []).map(fold).filter((word) => word && !JOINS.has(word));
   /* "N.A." is two letters, "Credit Union" two words. */
-  const isEnd = (word: string) => ENDING_WORDS.has(word) || word.length === 1 || word === "union";
-  while (words.length > 1 && isEnd(words.at(-1)!)) {
-    if (words.pop() === "union" && words.length > 1 && words.at(-1) === "credit") words.pop();
-  }
+  const ends = (count: number) =>
+    words.length > count && ENDING_WORDS.has(words.slice(-count).join(" "));
+  while (ends(1) || ends(2) || (words.length > 1 && words.at(-1)!.length === 1))
+    words.length -= ends(2) ? 2 : 1;
   return words;
 }
 /* "Acme, Inc.", "ACME INC" and "acme-inc" are one company. */

@@ -1,11 +1,11 @@
 import type { KnownId, Span } from "./idKnown";
 import { type Reading, TOKEN_CHAR } from "./idText";
+import { COMPANY_AFTER } from "./orgEndings";
 import { isUnit } from "./placeForms";
 import { isRulesPlace, saidBy } from "./placeLabels";
 import {
   ALSO_WORDS,
   cityKey,
-  COMPANY,
   isState,
   isStreet,
   spellingsOf,
@@ -47,7 +47,7 @@ const NEXT = new RegExp(
   String.raw`(?:[^\p{L}\d\n${TOKEN_CHAR}]{1,3}|[ \t]*\n(?:[ \t]*\n)?[ \t]*)${WORD}`,
   "uy",
 );
-const COMPANY_NEXT = new RegExp(String.raw`^ (?:\p{L}+ )?(?:${COMPANY})(?!\p{L})`, "iu");
+const COMPANY_NEXT = new RegExp(String.raw`^ (?:\p{L}+ )?(?:${COMPANY_AFTER})(?!\p{L})`, "iu");
 
 function addEntry(index: Index, kind: Entry["kind"], text: string, key: string): void {
   const first = new RegExp(WORD, "u").exec(text)?.[0];

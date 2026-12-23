@@ -1,5 +1,6 @@
 import type { Found } from "./idFields";
-import { isLabelText, isPersonName, isPublicBody, isState, NO_ANSWER } from "./orgWords";
+import { isLabelText, isPersonName, isPublicBody, NO_ANSWER } from "./orgWords";
+import { isState } from "./placeWords";
 import { fold, isEverydayText, isOwnWord } from "./words";
 
 /*

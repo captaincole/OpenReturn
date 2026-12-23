@@ -1,9 +1,8 @@
+import { COMPANY_AFTER, CORPORATE } from "./orgEndings";
 import { isEnd, type PlaceWord } from "./placeLines";
 import {
   ALSO_SUFFIX,
   CITY_FIRST,
-  COMPANY,
-  CORPORATE,
   DIRECTION,
   isCounted,
   isFormWord,
@@ -28,7 +27,7 @@ const here = (source: string) => new RegExp(source, "iuy");
 
 const IS_SUFFIX = whole(SUFFIX);
 const IS_DIRECTION = whole(DIRECTION);
-const IS_COMPANY = whole(COMPANY);
+const IS_COMPANY = whole(COMPANY_AFTER);
 const IS_STREET_FIRST = whole(STREET_FIRST);
 const IS_LINE_FIRST = whole(`${LINE_FIRST}|${STREET_FIRST}`);
 /* Streets that need no other word: "1675 Broadway". */

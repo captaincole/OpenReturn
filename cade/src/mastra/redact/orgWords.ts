@@ -1,6 +1,8 @@
 import { labelFromPrint } from "./idFields";
 import { FORM_WORDS, nameLabel } from "./nameLabels";
+import { beforeTrade, coreOf, hasEnding, isSure } from "./orgEndings";
 import { isBusiness, isPerson, personAt } from "./people";
+import { isState } from "./placeWords";
 import { fold, isEveryday, isEverydayText, isGiven, isOwnWord } from "./words";
 
 /*
@@ -8,74 +10,33 @@ import { fold, isEveryday, isEverydayText, isGiven, isOwnWord } from "./words";
  * like one: a public body, a kind of company, a security that someone holds.
  */
 
-/* What closes the name of a company. In small letters they are words: "a limited partner", "our corporation". */
-const SHORT =
-  "LLC|L\\.L\\.C|LLP|L\\.L\\.P|LLLP|PLLC|P\\.L\\.L\\.C|LP|L\\.P|Inc|INC|Incorporated|INCORPORATED|Corp|CORP|Ltd|LTD|N\\.A|FSB|F\\.S\\.B|& CO";
-const LONG =
-  "Company|COMPANY|Corporation|CORPORATION|Limited|LIMITED|Bank|BANK|Credit Union|CREDIT UNION|Trust|TRUST|Partners|PARTNERS|Associates|ASSOCIATES|University|UNIVERSITY|College|COLLEGE|Hospital|HOSPITAL|Foundation|FOUNDATION|Academy|ACADEMY|Institute|INSTITUTE|School|SCHOOL|Church|CHURCH" +
-  "|Preschool|PRESCHOOL|Daycare|DAYCARE|Day Care|DAY CARE|Childcare|CHILDCARE|(?:Child ?Care|Learning) Center|(?:CHILD ?CARE|LEARNING) CENTER|Montessori|MONTESSORI|Kindergarten|KINDERGARTEN";
-const END = "(?![\\p{L}\\p{M}\\d'\u2019-])";
-/* A period belongs to "Inc." and "Co.", and ends the sentence after "Academy". */
-const CLOSE = `(?:(?:${SHORT}|Co)${END}\\.?|(?:${LONG}|NA)${END})`;
-/*
- * A word of a name, or what joins two: "Front Range Title & Escrow", "Bank of the West".
- * A period after a long word ends a sentence, and one after "St" does not.
- */
-const WORD =
-  "(?:(?!W-?2|W-?9|K-?1|Form)\\p{Lu}(?:[\\p{L}\\p{M}\\d'\u2019&]|-(?=\\p{L})|\\.(?=\\S))*(?:(?<=(?<!\\p{L})(?:\\p{L}{1,3}|Bros|Assn|Intl|Natl))\\.)?|\\d{1,3}(?:st|nd|rd|th)?)";
-const JOIN = "(?:&|and|of|the|for|de|la|del)";
-/* The whole name: up to eight words and one ending or more, "Charles Schwab & Co., Inc." */
-export const COMPANY = new RegExp(
-  `(?<![\\p{L}\\p{M}\\d'\u2019&-]|\\d[.,])(?:${WORD},? (?:${JOIN} ){0,2}){1,8}?${CLOSE}(?:,? (?:& )?${CLOSE})*`,
-  "gu",
-);
-/* Here the word that says what it is stands first: "Bank of America", "University of Texas at Austin". */
-export const OF_PLACE = new RegExp(
-  `(?<![\\p{L}\\p{M}\\d'\u2019&-])(?:University|UNIVERSITY|College|COLLEGE|Bank|BANK|Institute|INSTITUTE|Church|CHURCH) (?:of|OF) (?:(?:[Tt]he|THE) )?${WORD}(?: (?:(?:at|of|and|AT|OF|AND|&) )?${WORD}){0,3}`,
-  "gu",
-);
-const ENDING = new RegExp(`(?:,? *(?:& )?${CLOSE})+$`, "u");
-/* The same as single words in small letters, as a slug has them. */
-export const ENDING_WORDS = new Set(
-  `llc llp lllp pllc lp inc incorporated corp corporation ltd limited co company na fsb bank trust
-  partners associates university college hospital foundation academy institute school church
-  preschool daycare childcare montessori kindergarten`.split(/\s+/),
-);
-/* The same right after a name that is known: ", Inc.", or "-inc" in a slug. */
-export const ENDING_AFTER = new RegExp(
-  `^(?:(?:,? *(?:& )?${CLOSE})+|(?:-(?:${[...ENDING_WORDS].join("|")}|credit-union|n-a))+(?![a-z0-9]))`,
-  "u",
-);
-const SURE_ENDING = new RegExp(`(?:^|[ ,])(?:${SHORT})\\.?$`, "u");
-export const hasEnding = (text: string) => ENDING.test(text.trim());
-
-/* The words before the ending, with no "The" in front. */
-export const coreOf = (text: string) =>
-  text.trim().replace(ENDING, "").replace(/^the /i, "").trim() || text.trim();
-
 /* "Single-Member LLC", "S Corporation", "California LLC": a kind of company and none by name. */
 const KIND =
   /^(?:the |an? |your |my |our |other |each |any )?(?:single|multi|multiple|member|managed|domestic|foreign|disregarded|small|business|publicly|traded|qualified|professional|personal|service|nonprofit|exempt|parent|holding|controlled|limited|general|partnership|family|living|trust|revocable|irrevocable|grantor|estate|charitable|private|public|state|national|federal|local|community|savings|commercial|foreign|investment|insurance|mortgage|finance|title|escrow|law|medical|commission|department|agency|authority|board|bureau|administration|district|office|division|development|[sc]|[ /-]|and|or|of|for)+$/i;
-const STATE_NAME =
-  /^(?:alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|ohio|oklahoma|oregon|pennsylvania|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming)$/i;
-export const isState = (text: string) => STATE_NAME.test(text);
 /*
  * "LLC", "S corporation": what a business is, and not what it is called. Nor is the end
  * of a public body that a scan parted: "Texas Workforce    Commission".
  */
-export const isKindOnly = (text: string) =>
-  KIND.test(coreOf(text)) || !/\p{L}{2}/u.test(text.trim().replace(ENDING, ""));
+export const isKindOnly = (text: string) => KIND.test(coreOf(text)) || hasEnding(coreOf(text));
 
 /*
  * Whether a phrase with such an ending names one company: not a kind of company, and
- * after an ending that is also a word ("Company", "Bank") not everyday words alone.
+ * after an ending that is also a word ("Company", "Bank") not everyday words alone. By
+ * what it does it is a company only with a word of its own: "Alder Dental", and not
+ * "Health Insurance", "Payoff of First Mortgage" or, for the letters, "PTEP Group".
  */
+/* Two words before one of these are a name, whatever words they are: "First Republic Bank". */
+const PLACE =
+  /^(?!.* of )\S+ .*\S+ (?:bank|credit union|college|university|hospital|academy|clinic)$/iu;
+const LETTERS = /(?<!\p{L})\p{Lu}{2,5}(?!\p{L})/gu;
 export function isCompany(text: string): boolean {
   const core = coreOf(text);
   if (isKindOnly(text) || isState(core) || fold(core).length < 2) return false;
-  return (
-    SURE_ENDING.test(text.replace(/\.$/, "")) || !isEverydayText(core.replace(/[^\p{L}' -]/gu, ""))
-  );
+  if (isSure(text) || PLACE.test(text)) return true;
+  const trader = beforeTrade(text);
+  if (trader && / (?:of|for|the) /.test(trader)) return false;
+  const own = trader && /\p{Ll}/u.test(text) ? trader.replace(LETTERS, "") : (trader ?? core);
+  return !isEverydayText(own.replace(/[^\p{L}' -]/gu, "").trim());
 }
 
 /*
@@ -97,7 +58,7 @@ const NO_NAME =
 export const saysLabel = (text: string) =>
   NO_NAME.test(text) || nameLabel(labelFromPrint(text)) !== undefined;
 export function isLabelWords(text: string): boolean {
-  if (SURE_ENDING.test(text.replace(/\.$/, ""))) return false;
+  if (isSure(text)) return false;
   if (saysLabel(text)) return true;
   const words = text.match(/\p{L}[\p{L}'\u2019]*/gu) ?? [];
   /* "Beacon Education Loan Services": it begins with a word that no form prints. */

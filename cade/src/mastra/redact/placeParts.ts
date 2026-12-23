@@ -1,4 +1,5 @@
 import { TOKEN_CHAR } from "./idText";
+import { CORPORATE } from "./orgEndings";
 import {
   inCapitals,
   isCounty,
@@ -10,15 +11,7 @@ import {
 } from "./placeForms";
 import type { Cell, PlaceWord } from "./placeLines";
 import { addStreet, IS_ZIP, type Scan, stateWords, textOf } from "./placeScan";
-import {
-  CORPORATE,
-  isCounted,
-  isCountry,
-  isFormWord,
-  isMonth,
-  isProvince,
-  isState,
-} from "./placeWords";
+import { isCounted, isCountry, isFormWord, isMonth, isProvince, isState } from "./placeWords";
 
 /*
  * The parts of an address that have no form of their own: "The Old Mill", "5013

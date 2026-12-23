@@ -239,14 +239,6 @@ const MONTHS = setOf(
 );
 export const isMonth = (word: string) => MONTHS.has(word.toLowerCase());
 
-/* What makes a phrase with a street's name in it a company: "Main Street Capital", "State Street Bank". */
-export const COMPANY =
-  "capital|corp|corporation|inc|bank|fund|funds|trust|partners|llc|lp|llp|group|holdings|properties|global|advisors|etf|spdr|company|investment|investments|securities|journal|credit|associates|market|financial";
-
-/* What ends a company's name, and no city's or street's: "ACME CORP, CA 94500". */
-export const CORPORATE =
-  /^(?:inc|llc|lp|llp|lllp|pllc|pc|corp|corporation|co|ltd|plc|holdings|partners)$/i;
-
 /* In running text a city or a street's name does not reach across one of these. */
 export const SMALL_WORDS = setOf(
   "a an at in on to is was are were be by of from near and or but the my our his her their its your this that these those with for we i he she they it you as have has had lived live lives living moved move resided resides reside stayed about around then when while until since",

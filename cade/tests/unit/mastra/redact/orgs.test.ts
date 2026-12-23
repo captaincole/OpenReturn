@@ -103,6 +103,29 @@ describe("the name of a company", () => {
     ["I pay tuition to University of Texas at Austin Page 2", ["University of Texas at Austin"]],
   ])("in %j", (text, expected) => expect(orgs(text)).toEqual(expected));
 
+  /* A date, cents, a site or "note" on its line makes no security of it. */
+  it.each([
+    ["maria@example.com. Employer Okonedo Widgets LLC, EIN 98-7654321.", "Okonedo Widgets LLC"],
+    ["Acorn Learning Center   www.acorn.example.com   (512) 555-0101", "Acorn Learning Center"],
+    ["Garza Family Dental LLC     Invoice 1,204.50", "Garza Family Dental LLC"],
+    ["Adeyemi Widgets LLC   01/31/2025", "Adeyemi Widgets LLC"],
+    ["Adeyemi Academy, Inc.     68,412.55     4,241.58", "Adeyemi Academy, Inc."],
+    ["a mortgage note with Hill Country Credit Union.", "Hill Country Credit Union"],
+    ["Sold by: Sunridge Solar LLC  Rep: Lee", "Sunridge Solar LLC"],
+    ["I own 40% of Okonedo Holdings LLC", "Okonedo Holdings LLC"],
+  ])("in %j", (text, name) => expect(orgs(text)).toEqual([name]));
+
+  it.each([
+    ["Manager: Lee, Okonedo Property Management", "Okonedo Property Management"],
+    ["Director of Giving, Larkspur Animal Rescue", "Larkspur Animal Rescue"],
+    ["LITTLE ACORNS CHILD CARE", "LITTLE ACORNS CHILD CARE"],
+    ["my W-2, Adeyemi Dental Group (box 1)", "Adeyemi Dental Group"],
+    ["paid by Tidewater Energy Raters LLC", "Tidewater Energy Raters LLC"],
+    ["Schedule C, Okonedo Consulting", "Okonedo Consulting"],
+    ["If Adeyemi Bank had", "Adeyemi Bank"],
+    ["i got it from Okonedo Widgets llc", "Okonedo Widgets llc"],
+  ])("by what it does in %j", (text, name) => expect(orgs(text)).toEqual([name]));
+
   it("where prose breaks a line inside it, and not across two short lines", () => {
     const line = "provided to the limited partner of record by Cottonwood Mineral";
     expect(orgs(`${line}\nPartners LP, with details`)).toEqual([
@@ -166,6 +189,12 @@ describe("what stays readable", () => {
       "MICROSOFT CORP COM",
       "CUSIP: 594918104  Symbol: MSFT",
       "VANGUARD TREASURY MONEY MARKET FUND",
+      "FIDELITY EMERGING MARKETS INDEX FUND",
+      "AAPL Apple Inc.        150.000   $192.53   $28,879.50",
+      "Microsoft Corp.   594918104   120   $ 50,460.00",
+      "100 sh OKONEDO CORP",
+      "OKONEDO CORP CL B",
+      "OKONEDO CORP NOTE 4.5% DUE 08/10/33",
     ].join("\n");
     expect(orgs(trades)).toEqual([]);
     expect(orgs("I sold 100 shares of Apple Inc. and exercised options in Stripe, Inc.")).toEqual(
@@ -182,6 +211,8 @@ describe("what stays readable", () => {
     "a loan from my dad, an account from Mom, one from last year, another from March",
     "a refund from Texas, insurance through healthcare.gov, the job at Schedule C",
     "for informational purposes",
+    "Payoff of First Mortgage Loan. Total Amount of the PTEP Group",
+    "the American Rescue Plan Act, Health Insurance, Property Management, Social Services",
   ])("%j", (text) => expect(orgs(text)).toEqual([]));
 });
 
@@ -223,6 +254,11 @@ describe("a known company", () => {
     "First, Street address",
     "Pinnacle, CO 80111",
   ])("and not in %j", (text) => expect(found(text)).toEqual([]));
+
+  it("is two where only what they do differs", () => {
+    expect(orgKey("Alder Services LLC")).not.toBe(orgKey("Alder Holdings LLC"));
+    expect(orgKey("Okonedo Child Care")).toBe(orgKey("Okonedo"));
+  });
 
   it("has one number however it is written", () => {
     expect(orgKey("Charles Schwab & Co., Inc.")).toBe(orgKey("CHARLES SCHWAB"));

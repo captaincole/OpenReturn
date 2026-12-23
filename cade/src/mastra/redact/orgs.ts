@@ -4,11 +4,9 @@ import { labelFromPrint } from "./idFields";
 import { type Reading, TOKEN_CHAR } from "./idText";
 import { fieldKind } from "./kinds";
 import { FORM_WORDS, nameLabel } from "./nameLabels";
+import { COMPANY, ENDING_WORDS, hasEnding, isSure, MAY_END, OF_PLACE } from "./orgEndings";
 import { orgsInReply, orgsInTalk } from "./orgTalk";
 import {
-  COMPANY,
-  ENDING_WORDS,
-  hasEnding,
   isCompany,
   isKindOnly,
   isLabelText,
@@ -16,7 +14,6 @@ import {
   isPersonName,
   isPublicBody,
   NO_ANSWER,
-  OF_PLACE,
   saysLabel,
 } from "./orgWords";
 import { isBusiness, isSomeone, isWrap, personAt } from "./people";
@@ -144,33 +141,32 @@ const afterColons = (src: string): Span[] =>
 
 /*
  * "NVIDIA CORP" in a list of trades or holdings, or as what someone sold, is a security
- * that is held, and nobody's employer: the return names it.
+ * that is held, and nobody's employer: the return names it. What says so stands right at
+ * the name, or in the columns after it: what kind of paper it is, how many at what price.
  */
 const HOLDING =
-  /cusip|symbol|ticker|\bshares?\b|\bshs\b|\bcl(?:ass)? [a-c]\b|\bcom(?:mon)?\b|\badr\b|\betf\b|\bnotes?\b|\bbonds?\b|\bdue\b|\d[\d,]*\.\d{2,}|\d{1,2}\/\d{1,2}\/\d{2}|\d%/i;
+  /^,? ?(?:(?:com(?:mon)?|cl(?:ass)? [a-c]|adr|etf|shs?|shares?|stock|notes?|bonds?|preferred|options?)(?![\p{L}'\u2019])|[-\d, ]+(?:shs?|shares?)\b|\d[\d.]*%)|\b(?:cusip|symbol|ticker)\b| {2,}(?!(?:19|20)\d\d )\d[\d,]*(?:\.\d{3,})? {2,}.*\d\.\d{2}|^ +[SL]T +\$/iu;
 const OWNED =
-  /\b(?:shares?|stock|units?|options?|rsus?|espp|sold|bought|sale|purchased?|invested|holdings?)\b[^.\n]{0,30}$/i;
+  /(?:\b(?:shares?|stock|units?|options?|rsus?|sold|bought|sale|purchased?|invested|holdings?) (?:(?:\d[\d,.]*|my|our|all|some|the|of|in|shares?|units?|stock) )*|\d shs?\.? +|\.\d{3,} +)$/i;
 function isHolding(src: string, { start, end }: Span): boolean {
-  const from = src.lastIndexOf("\n", start - 1) + 1;
   const lines = src.slice(end, end + 240).split("\n");
   const next = lines.slice(1).find((line) => line.trim()) ?? "";
   return (
-    HOLDING.test(src.slice(from, start) + lines[0]) ||
-    /cusip|symbol|ticker/i.test(next) ||
+    HOLDING.test(lines[0]) ||
+    /^\s*(?:cusip|symbol|ticker)\b/i.test(next) ||
     OWNED.test(src.slice(Math.max(0, start - 60), start))
   );
 }
 
-/* A quick look before the slow one: does any ending of a company's name stand here? */
-const MAY_END =
-  /\b(?:L\.?L|L\.?P|P\.?L|Inc|Corp|Ltd|Limited|N\.A|F\.?S\.?B|Company|Co|Bank|Credit Union|Trust|Partners|Associates|University|College|Hospital|Foundation|Academy|Institute|School|Church|Preschool|Day ?care|Child ?care|Learning Center|Montessori|Kindergarten)|& CO/i;
-
 /* A role, a line's number or a small word before the name is no part of it: "Member of Acme LLC", "28 A  Acme LP". */
 const LEAD =
-  /^(?:(?:(?:part|line|box|item|column) (?:[ivx]{1,4}|\d{1,2}[a-z]?)|\d{1,2} ?[a-d]|the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
+  /^(?:(?:(?:part|line|box|item|column) (?:[ivx]{1,4}|\d{1,2}[a-z]?)|\d{1,2} ?[a-d]|the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|if|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
+/* "Director of Giving, Alder Rescue": only a firm of partners has a comma in it, "Baker, Lee & Roy LLP". */
+const beforeComma = (phrase: string) =>
+  isSure(phrase) || phrase.includes("&") ? 0 : (/^.*, /.exec(phrase)?.[0].length ?? 0);
 function companiesIn(line: string): Span[] {
   return [...line.matchAll(COMPANY)].flatMap(({ index, 0: phrase }) => {
-    const lead = LEAD.exec(phrase)?.[0].length ?? 0;
+    const lead = Math.max(LEAD.exec(phrase)?.[0].length ?? 0, beforeComma(phrase));
     const text = phrase.slice(lead);
     /* "Los Angeles Unified School District": the ending closes nothing. */
     const goesOn = /^(?: \p{Lu}\p{L}+){0,2}/u.exec(line.slice(index + phrase.length))![0];

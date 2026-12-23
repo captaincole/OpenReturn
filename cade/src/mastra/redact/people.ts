@@ -1,4 +1,5 @@
 import { FORM_WORDS, NO_NAME } from "./nameLabels";
+import { BUSINESS } from "./orgEndings";
 import {
   fold,
   hasCapital,
@@ -263,7 +264,6 @@ export const isSomeone = (person: Person) =>
       /* "Bao Le": of two letters there is no telling. */
       !person.words.some(({ text }) => isEverydayText(text) && !/^\p{Lu}\p{Ll}$/u.test(text))));
 
-/* What a business calls itself. A name that ends in one of these, or holds one, is no person's. */
-const BUSINESS_WORDS =
-  /(?<![\p{L}])(?:llc|l\.l\.c|llp|lllp|pllc|lp|l\.p|inc|incorporated|corp|corporation|ltd|limited|co|company|n\.a|bank|banking|trust|union|fund|funds|partners|partnership|holdings|group|associates|services|service|systems|solutions|technologies|technology|industries|enterprises|ventures|capital|securities|investments|advisors|advisers|markets|insurance|mortgage|lending|loans|title|escrow|realty|properties|management|consulting|consultants|university|college|academy|school|preschool|daycare|institute|hospital|clinic|health|medical|center|centre|foundation|church|society|association|agency|department|office|commission|authority|district|bureau|board|city|county|state|store|stores|restaurant|cafe|studio|studios|labs|laboratories|logistics|manufacturing|engineering|construction|energy|minerals|foods|airlines|motors|pharmacy|research|payroll|program|plan|agency|international|global|national|federal|american|united)(?![\p{L}])/iu;
-export const isBusiness = (text: string) => BUSINESS_WORDS.test(text);
+/* A name that ends in what a business is called, or holds it, is no person's. */
+const BUSINESS_WORD = new RegExp(`(?<!\\p{L})(?:${BUSINESS})(?!\\p{L})`, "iu");
+export const isBusiness = (text: string) => BUSINESS_WORD.test(text);
