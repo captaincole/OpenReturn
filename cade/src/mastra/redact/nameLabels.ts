@@ -7,7 +7,7 @@
 
 /* Who a form names. A person, as a rule. */
 const PERSON =
-  "taxpayer|employee|recipient|borrower|student|transferor|debtor|beneficiary|spouse|partner|shareholder|insured|donor|winner|preparer|designee|holder|owner|participant|payee|claimant|individual|dependent|child|children|seller|buyer|patient|annuitant|decedent|representative|executive|contact|person|policyholder|member|customer|client|applicant|tenant|executor|guardian|parent|father|mother|witness|signer";
+  "taxpayer|employee|recipient|borrower|student|transferor|debtor|beneficiary|spouse|partner|shareholder|insured|donor|winner|preparer|designee|holder|owner|participant|payee|claimant|individual|dependent|child|children|seller|buyer|patient|annuitant|guarantor|decedent|representative|executive|contact|person|policyholder|member|customer|client|applicant|tenant|executor|guardian|parent|father|mother|witness|signer";
 /* A business, as a rule. */
 const BUSINESS =
   "payer|payor|employer|lender|filer|creditor|partnership|corporation|cooperative|issuer|insurer|business|firm|trade|donee|bank|servicer|institution|school|college|university|trustee|custodian|provider|vendor|company|organization|charity|plan|fund|trust|estate|entity|agency|facility|landlord|contractor|merchant|requester|broker|brokerage|administrator|settlement agent|marketplace assigned issuer";
@@ -69,6 +69,26 @@ export function nameLabel(printed: string): NameLabel | undefined {
   return ADDRESSED.test(label) ? { who: "either", said: false } : undefined;
 }
 
+/*
+ * What people say where a name was asked for and is none, "same as mine", and the words
+ * that make a sentence of an answer, "why do you need it". One that is also a last name
+ * ("He", "So") is in people.ts, STARTS: it depends on what follows.
+ */
+export const NO_NAME = new Set(
+  `yes no yep yeah yup nope nah ok okay sure none nobody nothing neither both either each same mine
+  yours hers his ours theirs me my myself her him us them their its the this that it she we you your our they
+  all any at for from by with if when please i is was am are were be been being does did have
+  has had can could would should must might not never mind hmm hang cannot what which who whose whom why where how
+  there here these those also already still just only now later soon maybe unknown unsure idk tbd na
+  skip pass next stop wait hi hello hey thanks thank sorry correct right wrong true false done ready
+  attached uploaded above below blank different missing joint jointly single married unmarried divorced
+  widowed separated deceased retired self spouse taxpayer husband wife son daughter child children kid
+  kids family mother father mom dad parents brother sister baby twins one two three four five six of or but
+  and because since like about than then too very everything something anything everyone somebody
+  someone anyone whatever great perfect absolutely definitely exactly actually confirmed help cancel cut off out
+  continue again today tomorrow yesterday spelled misspelled misspelt hyphenated`.split(/\s+/),
+);
+
 /* The words of the forms' own labels and boxes. A value with one of them is the next label, not a name. */
 export const FORM_WORDS = new Set(
   `name names address addresses street city town state zip code country province county foreign postal
@@ -85,5 +105,6 @@ export const FORM_WORDS = new Set(
   various unknown yes no married single filing head household refund owed preparer preparers firm firms
   borrower borrowers lender lenders student students partner partners holder owner type status
   department treasury internal revenue service irs marketplace statements summary ptin efin nmls
-  daytime sign here only rdp cusip description quantity lot`.split(/\s+/),
+  daytime sign here only rdp cusip description quantity lot patient guarantor subscriber annuitant
+  executor guardian apt dept fdic finra sipc`.split(/\s+/),
 );

@@ -51,6 +51,7 @@ describe("under a label or in a field", () => {
     ["Spouse's first name and middle initial", "May", ["May"]],
     ["first name", "dana", ["dana"]],
     ["identity name last", "van Buren", ["van Buren"]],
+    ["identity name last", "child", ["child"]],
     ["identity name last", "Whitfie1d", ["Whitfie1d"]],
     ["Your signature", "Will Price", ["Will", "Price"]],
     ["Account Holder", "Cher Okonedo", ["Cher", "Okonedo"]],

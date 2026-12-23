@@ -12,25 +12,25 @@ export const wordSet = (words: string) => new Set(words.trim().split(/\s+/));
  */
 export const EVERYDAY_WORDS = wordSet(`
   absolutely accountant actor afraid afternoon amber analyst android anyways apple architect art
-  asap associate aunt autumn baby banker basil bay bear berry bet bird bishop blue boss boy
-  boyfriend bright broke brown btw buddy bull captain carpenter chase chef cherry chief coach
-  colleague congrats consultant cook cousin coworker creek crystal curious dad daddy daisy dark deaf
+  asap associate aunt autistic autumn baby banker basil bay bear berry bet bird bishop blue boss boy
+  boyfriend bright broke brown btw buddhist buddy bull camp captain carpenter catholic chase chef cherry chief coach
+  colleague congrats consultant cook copay cousin coworker creek crystal curious dad daddy daisy dark deaf
   dear dentist developer diamond doctor donation donations duke dusty earl earnest electrician eve
   everybody excited fast felt ferpa fiance fiancee fish folks founder fox frank freelancer fyi
   garden gene ginger girl girlfriend glad gmail gold gone goodwill governor granddaughter grandkids
   grandma grandpa grandson gray green greetings grew grey guy guys haha happy hardware hart hazel
-  hello hey hill hipaa hiya holly homemaker hope howdy hubby hunt husband interesting intern
-  investment iphone iris ivy jade jobless joy junior kid kiddo kids king knew knight lady lake lamb
-  landlord lawyer lemon light lily lol love lucky ma maam madam mama man manager maybe mayor
-  mechanic men min misty mom mommy moon morning mountain mum musician nah neighbor nice niece night
+  hello hey hill hindu hipaa hiya holiday holly homemaker hope howdy hubby hunt husband interesting intern
+  investment iphone iris ivy jade jewish jobless joy junior kid kiddo kids king knew knight lab lady lake lamb
+  landlord lawyer lemon lesson light lily lol love lucky ma maam madam mama man manager maybe mayor
+  mechanic men min misty mom mommy moon morning mountain mum musician muslim nah neighbor nice niece night
   noble nobody nope nurse ocean okay olive opal orange package pal papa parents park partner pastor
   pearl penny pharmacist pink plumber poor pope pregnant president prince professor programmer
   purple queen rain ran realtor red retiree reverend rich ridge river rock roommate rose rosemary
-  ruby rusty sad sage sandy sat savage saw scientist senator sergeant sharp sibling siblings
-  sincerely sir sky slow snow son sons sorry stepdaughter stepson stone stood stormy strong
+  ruby rusty sad sage sandy sat savage saw scientist semester senator sergeant sharp shift sibling siblings
+  sincerely sir sky slow snow son sons sorry stepdaughter stepson stipend stone stood stormy strong
   structural stuck summer sun sunny sup supervisor sweet swift tall technician teen teenager tenant
-  thank thanks therapist thought tired toddler tomorrow tonight tree trustee twin twins uncle
-  verizon very veteran vice violet wealth wealthfront week white widowed wife wild wise wish wives
+  thank thanks therapist therapy thought tired toddler tomorrow tonight tree trustee tutoring twin twins uncle
+  verizon very veteran vice violet visit wealth wealthfront week white widowed wife wild wise wish wives
   wolf woman women wood worried writer yeah yellow yep yessir yesterday
 `);
 

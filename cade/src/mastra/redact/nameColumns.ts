@@ -1,4 +1,12 @@
-import { type Cell, type Labeled, labeledIn, overAddressesIn, type Rows, rowsOf } from "./columns";
+import {
+  addressLines,
+  type Cell,
+  type Labeled,
+  labeledIn,
+  overAddressesIn,
+  type Rows,
+  rowsOf,
+} from "./columns";
 import { TOKEN_CHAR } from "./idText";
 import {
   hasFormWord,
@@ -30,21 +38,32 @@ const LISTED = new RegExp(`\\d{3}-\\d{2}-\\d{4}|\\d[-/]\\d{1,2}[-/]\\d|${TOKEN_C
 function underLabel(src: string, { label, says, values }: Labeled): Person[] {
   const found: Person[] = [];
   const half = /\b(?:first|last) name\b/i.test(label);
-  for (const { cell, row } of values) {
-    const person = whole(src, cell);
+  const address = addressLines(values.map(({ cell }) => cell.text));
+  const rows = values.slice(address).map(({ cell, row }) => ({
+    person: whole(src, cell),
+    listed: LISTED.test(row.map(({ text }) => text).join(" ")),
+  }));
+  const isGivenAll = ({ words }: Person) => words.every(({ key }) => isGiven(key));
+  /* Under "Child" one row with a name for sure makes all of them a list of people. */
+  const isList = rows.some(
+    ({ person, listed }) =>
+      person && listed && looksNamed(person) && (person.words.length > 1 || isGivenAll(person)),
+  );
+  for (const [index, { person, listed }] of rows.entries()) {
     if (!person) break;
     /*
      * Two words with capitals under "RECIPIENT'S name" are one, whatever words they
      * are, and so is one word under "Last name" or "First name". Else it must look like a name.
      */
-    const { words } = person;
-    const first = found.length === 0;
-    const listed = !first && LISTED.test(row.map(({ text }) => text).join(" "));
+    const isWhole = person.words.length > 1 || half;
+    /* "Rose" and under it "Young", as in names.ts. */
+    const isLast = found.length === 1 && found[0].words.length + person.words.length === 2 && !half;
+    const first = index + address === 0;
     const sure =
       says.who === "person" &&
-      (words.length > 1 || half || (listed && words.every(({ key }) => isGiven(key))));
-    const named = says.who === "business" ? isPerson(person) : looksNamed(person);
-    if (!(named || (sure && (first || listed)))) break;
+      ((isWhole && (first || listed)) || isLast || (listed && isGivenAll(person)));
+    const looks = says.who === "business" ? isPerson(person) : looksNamed(person);
+    if (says.said ? !(looks || sure) : !(isList && listed)) break;
     found.push(person);
   }
   return found;

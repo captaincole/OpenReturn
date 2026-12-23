@@ -34,9 +34,9 @@ const PHRASES = new RegExp(`(?<![\\p{L}\\p{M}\\d'\u2019&.-])${NAME_WORDS}`, "gu"
 const SMALL =
   /\p{Ll}{3,}(?: \p{Ll}{3,})?(?= (?:and|&|or|but|in|since|too|also|for|with|is|was|has|says|said|shows?|showed|that|which|now)(?!\p{L})|\.(?!\p{L})|[,;!?\n]|$)/uy;
 const AND_ANOTHER = /^,? (?:and|&|or) (?=\p{L})|^, (?=\p{Lu})/u;
-/* "from Mom", "one from Texas", "the job at Schedule C", "from March". */
+/* "from Mom", "one from Texas", "the job at Schedule C", "from March", "at Costco and I'm". */
 const NO_FIRM =
-  /^(?:(?:my |our )?(?:mom|dad|mother|father|parents?|grandma|grandpa|aunt|uncle)|form|schedule|box|line|part|page|prior|last)(?!\p{L})/iu;
+  /^(?:(?:my |our )?(?:mom|dad|mother|father|parents?|grandma|grandpa|aunt|uncle)|(?:i|he|she|they)(?:['\u2019]\p{L}+)?|form|schedule|box|line|part|page|prior|last)(?!\p{L})/iu;
 const DATES =
   /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|^(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i;
 

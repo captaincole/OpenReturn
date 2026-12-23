@@ -1,3 +1,4 @@
+import { addressLines } from "./columns";
 import type { Found } from "./idFields";
 import { labelFromKey, labelFromPrint } from "./idFields";
 import { type Reading, TOKEN_CHAR } from "./idText";
@@ -31,6 +32,8 @@ const ENDS = new RegExp(`^(?:$|\\n|  |\\t|,? ?[(|;:\\u2013\\u2014\\d${TOKEN_CHAR
 /* "Additional information", "Class of stock": under a label that was left blank stands the next one. */
 const isPrint = ({ words }: Person) =>
   words.length > 1 && words.every(({ text, key }) => isEverydayText(text) && !isGiven(key));
+/* "SKIP R CHURCH": no label has an initial between capitals. */
+const HAS_INITIAL = /^\s*\p{Lu}+ \p{Lu}\.? \p{Lu}+/u;
 /* "Same", "None", "Individual": one word that is a form's own is an answer, not a name. */
 const isAnswer = ({ words }: Person) =>
   words.length === 1 && isOwnText(words[0].text) && !isGiven(words[0].key);
@@ -38,7 +41,8 @@ const isAnswer = ({ words }: Person) =>
 /*
  * The names in the lines under a label, or in the rest of its line. The first line
  * is the one the label is about. A line after it is a second name only if it looks
- * like one: most often it is the address.
+ * like one: most often it is the address. Some forms print the address first, and
+ * then the name is the line right after it.
  */
 const CITY_LINE = /\p{L},? +[A-Z]{2},? +\d{5}/u;
 function underLabel(src: string, from: number, label: string, small: boolean): Span[] {
@@ -46,38 +50,40 @@ function underLabel(src: string, from: number, label: string, small: boolean): S
   if (!says) return [];
   const found: Span[] = [];
   const surname = /\b(?:first|last|family|sur) ?name/.test(label);
-  let start = from;
-  for (const line of src.slice(from).split("\n")) {
+  const lines = src.slice(from).split("\n");
+  const address = says.said ? lines.splice(0, addressLines(lines)) : [];
+  let start = from + address.reduce((length, line) => length + line.length + 1, 0);
+  for (const line of lines) {
     const lead = line.length - line.trimStart().length;
     const first = start === from;
     if (CITY_LINE.test(line)) break;
     const person = personAt(src.slice(0, start + line.length), start + lead, {
       small: small && says.said && first,
+      wide: /\bfirst name\b.* last name\b/.test(label),
     });
     const rest = src.slice(person.end, start + line.length);
     start += line.length + 1;
-    const usable =
-      person.words.length > 0 &&
-      ENDS.test(rest) &&
-      !hasFormWord(person) &&
-      !isPrint(person) &&
-      !isBusiness(line);
-    const sure = first && says.said ? surname || !isAnswer(person) : looksNamed(person);
-    const fits =
-      says.who === "person" || (says.who === "either" ? looksNamed(person) : isPerson(person));
-    if (!usable || !sure || !fits) break;
+    const usable = person.words.length > 0 && ENDS.test(rest) && !hasFormWord(person);
+    const isName = looksNamed(person) || HAS_INITIAL.test(line);
+    /* "Rose" and under it "Young": a first and a last name in lines of their own. */
+    const isLast = found.length === 1 && person.words.length === 1 && !surname;
+    const isFirst = first && !isPrint(person) && (surname || !isAnswer(person));
+    const isSaid = says.said && (isFirst || isLast);
+    const fits = says.who === "person" || (says.who === "either" ? isName : isPerson(person));
+    if (!usable || isBusiness(line) || !(isName || isSaid) || !fits) break;
     found.push(...spansOf(person));
   }
   return found;
 }
 
 /* The value of a field that holds a name, whatever its case: "firstName": "dana". */
-const NO_NAME = /^(?:unknown|none|n\/?a|null|taxpayer|spouse|joint|self|same|tbd|not \w+.*)$/i;
+const NO_VALUE =
+  /^(?:unknown|none|n\/?a|null|taxpayer|spouse|joint|self(?:[- ]employed)?|same|tbd|not \w+.*)$/i;
 function inField(src: string, from: number): Span[] {
   const value = src.slice(from).trim();
-  if (!value || NO_NAME.test(value) || value.length > 80 || /[:;=\n]|\d{3}/.test(value)) return [];
+  if (!value || NO_VALUE.test(value) || value.length > 80 || /[:;=\n]|\d{3}/.test(value)) return [];
   if (isBusiness(value)) return [];
-  const person = personAt(src, src.indexOf(value, from), { small: true, list: true });
+  const person = personAt(src, src.indexOf(value, from), { small: "field", list: true });
   const whole = person.end >= from + value.length - 1;
   /* A box may be called as a field is. "Long Page" is a name there, "Class of stock" the next label. */
   const isLabel = isPrint(person) && / \p{Ll}/u.test(value) && hasUpper(value);

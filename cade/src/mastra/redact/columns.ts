@@ -55,7 +55,7 @@ function below(rows: Rows, row: number, label: Cell): number {
   return rows.length;
 }
 
-/* A label that says "name" or "signature", and the cells below it with the whole row of each. */
+/* A label over names (NAMES_UNDER), and the cells below it with the whole row of each. */
 export interface Labeled {
   label: string;
   says: NameLabel;
@@ -76,12 +76,14 @@ function valuesOf(rows: Rows, row: number, label: Cell): Labeled["values"] {
 }
 
 const LONGEST_LABEL = 160;
+/* Over a column that lists people one such word is enough: "Child    Date of birth". */
+const NAMES_UNDER = /name|signature|^(?:child(?:ren)?|(?:dependent|student|patient|employee)s?)$/i;
 export const labeledIn = (rows: Rows): Labeled[] =>
   rows.flatMap((cells, row) =>
     cells.flatMap((cell) => {
-      if (!/name|signature/i.test(cell.text) || cell.text.length > LONGEST_LABEL) return [];
+      if (!NAMES_UNDER.test(cell.text) || cell.text.length > LONGEST_LABEL) return [];
       const says = nameLabel(labelFromPrint(cell.text));
-      return says?.said ? [{ label: cell.text, says, values: valuesOf(rows, row, cell) }] : [];
+      return says ? [{ label: cell.text, says, values: valuesOf(rows, row, cell) }] : [];
     }),
   );
 
@@ -89,6 +91,12 @@ const CITY = /^\p{L}[\p{L}.' -]+,? +[A-Z]{2},? +\d{5}(?:-\d{4})?$/u;
 const STREET =
   /^(?:\d|p\.? ?o\.? ?box|one |two |three |(?:apt|suite|ste|unit|floor|fl|rm|room|dept)\b)/i;
 export const isStreetLine = (text: string) => STREET.test(text) || CITY.test(text);
+/* How many lines are an address, where one stands first: a form may print a name under it. */
+export function addressLines(lines: string[]): number {
+  const texts = lines.map((line) => line.trim());
+  const city = texts.findIndex((text) => CITY.test(text));
+  return texts.slice(0, city + 1).every(isStreetLine) ? city + 1 : 0;
+}
 const CARE_OF = /^(?:c\/o|attn:?|(?:(?:mail|bill|sent?|pay|remit) )?to:|from:) +/i;
 const MOST_ABOVE = 6;
 /* Rows between them that hold only what stands in another column, or nothing. */
