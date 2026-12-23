@@ -178,7 +178,7 @@ describe("findIds leaves non-IDs alone", () => {
     ["Idaho ZIP plus four", "Boise, ID 83702-1234"],
     ["amount after EIN", "EIN on file. Wages $123,456,789"],
     ["amount near routing", "Routing confirmed, paid 123,456 dollars"],
-    ["date", "born 1990-01-15"],
+    ["date", "opened 1990-01-15"],
     ["slash date", "on 01/15/1990"],
     ["short number", "box 12 code D 12345"],
     ["a blank SSN", "Never invent 000-00-0000 for an SSN"],
@@ -816,8 +816,9 @@ describe("maskIds", () => {
 });
 
 describe("a page, which knows more than its text", () => {
+  const page = { boxed: [], whole: () => true, above: () => [], below: () => [] };
   const values = (text: string, whole: (value: string) => boolean) =>
-    findAllIds(text, [], "", { boxed: [], whole }).map(({ value }) => value);
+    findAllIds(text, [], "", { ...page, whole }).map(({ value }) => value);
 
   it("drops digits that only stand beside each other there", () => {
     const row = "SSN  248  139\n500";
@@ -828,7 +829,7 @@ describe("a page, which knows more than its text", () => {
   it("takes what a box gives away, with the kind the box says", () => {
     const text = "Pay 0012345678 now";
     const boxed = [{ kind: "ACCT" as const, start: 4, end: 14, explicit: true }];
-    expect(findAllIds(text, [], "", { boxed, whole: () => true })).toMatchObject([
+    expect(findAllIds(text, [], "", { ...page, boxed })).toMatchObject([
       { kind: "ACCT", value: "0012345678", explicit: true },
     ]);
   });

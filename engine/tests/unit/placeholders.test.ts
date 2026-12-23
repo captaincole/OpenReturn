@@ -30,6 +30,17 @@ describe("the token grammar", () => {
     expect(containsPlaceholder("[SSN-1abc]")).toBe(false);
   });
 
+  it("a birth date shows its year, and no other kind does", () => {
+    expect("[DOB-1982-1], [DOB-1982-1b] and [DOB-2]".match(PLACEHOLDER_RE)).toEqual([
+      "[DOB-1982-1]",
+      "[DOB-1982-1b]",
+      "[DOB-2]",
+    ]);
+    for (const text of ["[SSN-1982-1]", "[DOB-82-1]", "[DOB-1982-]", "[DOB-1982-01]"]) {
+      expect(containsPlaceholder(text)).toBe(false);
+    }
+  });
+
   it("finds every token with the global regex, and none in a value that is not text", () => {
     expect([..."a [SSN-1] b [ACCT-3]".matchAll(PLACEHOLDER_RE)].map((match) => match[0])).toEqual([
       "[SSN-1]",

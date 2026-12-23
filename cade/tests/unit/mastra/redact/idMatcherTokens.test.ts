@@ -116,12 +116,12 @@ describe("tokenizing again", () => {
     [
       "Dana 01152015, account 4455667788",
       "What's your dependent's date of birth? And your account number?",
-      "Dana 01152015, account [ACCT-1]",
+      "Dana [DOB-2015-1], account [ACCT-1]",
     ],
     [
       "01151980, 4455667788",
       "What are your date of birth and your account number?",
-      "01151980, [ACCT-1]",
+      "[DOB-1980-1], [ACCT-1]",
     ],
     [
       "Lily 01152015, routing 021000021, account 4455667788",

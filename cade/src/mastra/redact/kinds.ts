@@ -1,4 +1,5 @@
 import type { PlaceholderKind } from "@openreturn/engine";
+import { dateForField, sameDate, yearIn } from "./dates";
 import { ID_LABELS } from "./idLabels";
 import { abaChecksumValid, compact, plainNumber, spelling } from "./idText";
 import { phoneDigits, phoneForField, phoneLike } from "./phones";
@@ -42,8 +43,11 @@ export interface KindRow {
    * What a field of this kind gets, when it takes one form only and a document may
    * use another. A value that cannot be given in that form is refused: it throws,
    * in words that tell the model what to ask and hold nothing of the value.
+   * `held` is every value of the kind on file, for a form that only its neighbors explain.
    */
-  inField?(value: string): string;
+  inField?(value: string, held: readonly string[]): string;
+  /* What a token shows of its value, because the model needs it: the year of a birth date. */
+  shown?(value: string): string;
 }
 
 /* Nine digits, with or without separators between them. */
@@ -140,6 +144,15 @@ export const KINDS: Record<Kind, KindRow> = {
     same: (left, right) => spelling(left) === spelling(right),
     /* A scan may part it: "dana @example.com". */
     inField: (value) => value.replace(/\s+/g, ""),
+  },
+  DOB: {
+    family: "contact",
+    name: "a date of birth",
+    field: field("dobs?|dates? of birth|birth ?dates?|birthdays?"),
+    fits: (value) => !!yearIn(value),
+    same: sameDate,
+    inField: dateForField,
+    shown: yearIn,
   },
 };
 

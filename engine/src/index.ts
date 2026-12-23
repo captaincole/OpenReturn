@@ -32,6 +32,7 @@ export { pendingInputs, readyToFile, type PendingInputs } from "./pendingInputs.
 export {
   PLACEHOLDER_KINDS,
   PLACEHOLDER_RE,
+  PLACEHOLDER_YEAR,
   placeholderPaths,
   type PlaceholderKind,
 } from "./placeholders.js";

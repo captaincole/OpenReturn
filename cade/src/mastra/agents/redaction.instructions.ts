@@ -16,7 +16,7 @@ export function redactionRules(conversation: Conversation): string {
   const sentences = [
     `A token like \`[SSN-1]\` or \`[ACCT-1]\` stands for a real value on file: pass it to tools exactly as written.`,
     `Write it the same way to the ${person}, brackets included and never inside a link: the page shows them the value in its place, and for an ID number only its last four digits. They don't see the token, so never explain it.`,
-    `\`[NAME-1]\` is one word of a person's name, \`[ORG-1]\` an employer or a payer, \`[ADDR-1]\`, \`[CITY-1]\` and \`[ZIP-1]\` the parts of an address, and \`[DOB-1982-1]\` a date of birth in the year it shows.`,
+    `\`[NAME-1]\` is one word of a person's name, \`[ORG-1]\` an employer or a payer, \`[ADDR-1]\`, \`[CITY-1]\` and \`[ZIP-1]\` the parts of an address, and \`[DOB-1982-1]\` a date of birth in the year it shows. An age can turn on the day, so never work one out from the year: the tools count it from the full date. Where a fact itself wants an age, ask for it.`,
     `A letter means the same value written another way: \`[SSN-1b]\` is \`[SSN-1]\`.`,
     `You never see an uploaded file itself. It is read on the ${person}'s own computer, and you get its text, between a line that starts \`[Document\` and one that starts \`[End of document\`, with the columns kept: a value stands under its box label or to its right.`,
     `What is only drawn on the page, such as a check mark in a box, may be missing: ask about it when the return depends on it.`,

@@ -1,4 +1,5 @@
 import { PLACEHOLDER_RE } from "@openreturn/engine";
+import { findBirthDates, knownBirthDates } from "./birthDates";
 import { findContacts, knownContacts } from "./contacts";
 import type { Found } from "./idFields";
 import { type KnownId, knownNumbers, type Span } from "./idKnown";
@@ -19,12 +20,31 @@ import { type Held, nextToken } from "./tokens";
  * each match into a token, keyed by the value exactly as it was written.
  */
 
-/* Spans of `reading.src`, none of them before `reading.from`. `context` is the label text alone. */
-export type Finder = (reading: Reading, context: string) => Found[];
-export type Sweeper = (reading: Reading, known: ReadonlyArray<KnownId>, context: string) => Span[];
+/* What a page says of its text beyond the words (documents/forModel.ts). */
+export interface OnPage {
+  /* Values that its boxes give away, as spans of the text. */
+  boxed: ReadonlyArray<Found>;
+  /* Whether what stands in the text as one value is one on the page, and not two columns. */
+  whole(value: string): boolean;
+  /*
+   * What stands over and under a place of the text on the page, line by line; nothing
+   * where a line has a gap. A page that was saved as text has lost its places.
+   */
+  above?(place: number): Iterable<string | undefined>;
+  below?(place: number): Iterable<string | undefined>;
+}
 
-const FINDERS: Finder[] = [findNumbers, findContacts];
-const SWEEPERS: Sweeper[] = [knownNumbers, knownContacts];
+/* Spans of `reading.src`, none of them before `reading.from`. `context` is the label text alone. */
+export type Finder = (reading: Reading, context: string, page?: OnPage) => Found[];
+export type Sweeper = (
+  reading: Reading,
+  known: ReadonlyArray<KnownId>,
+  context: string,
+  page?: OnPage,
+) => Span[];
+
+const FINDERS: Finder[] = [findNumbers, findContacts, findBirthDates];
+const SWEEPERS: Sweeper[] = [knownNumbers, knownContacts, knownBirthDates];
 
 export interface IdMatch {
   kind: Kind;
@@ -47,10 +67,14 @@ export interface IdMatch {
   also?: Kind;
 }
 
-const freshIn = (reading: Reading, context: string) =>
-  FINDERS.flatMap((find) => find(reading, context));
-const knownIn = (reading: Reading, known: ReadonlyArray<KnownId>, context: string) =>
-  known.length > 0 ? SWEEPERS.flatMap((sweep) => sweep(reading, known, context)) : [];
+const freshIn = (reading: Reading, context: string, page?: OnPage) =>
+  FINDERS.flatMap((find) => find(reading, context, page));
+const knownIn = (
+  reading: Reading,
+  known: ReadonlyArray<KnownId>,
+  context: string,
+  page?: OnPage,
+) => (known.length > 0 ? SWEEPERS.flatMap((sweep) => sweep(reading, known, context, page)) : []);
 
 /*
  * Where values already in the vault appear in `text`, with the kind they were
@@ -105,14 +129,6 @@ export function findIds(text: string, context = ""): IdMatch[] {
   return findAllIds(text, [], context);
 }
 
-/* What a page says of its text beyond the words (documents/forModel.ts). */
-export interface OnPage {
-  /* Values that its boxes give away, as spans of the text. */
-  boxed: ReadonlyArray<Found>;
-  /* Whether what stands in the text as one value is one on the page, and not two columns. */
-  whole(value: string): boolean;
-}
-
 /* The same, plus every value in `known` (the vault's entries) wherever it appears. */
 export function findAllIds(
   text: string,
@@ -121,8 +137,8 @@ export function findAllIds(
   page?: OnPage,
 ): IdMatch[] {
   const reading = read(text, context);
-  const fresh = freshIn(reading, context);
-  const held = knownIn(reading, known, context);
+  const fresh = freshIn(reading, context, page);
+  const held = knownIn(reading, known, context, page);
   if (!page) return merged(text, reading, fresh, held);
   const whole = ({ start, end }: Span) => {
     const at = reading.span(start, end);

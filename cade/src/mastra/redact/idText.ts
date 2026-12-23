@@ -1,4 +1,4 @@
-import { PLACEHOLDER_KINDS } from "@openreturn/engine";
+import { PLACEHOLDER_KINDS, PLACEHOLDER_YEAR } from "@openreturn/engine";
 
 /*
  * How the ID matcher reads text: separators and digits made plain, zero-width
@@ -16,12 +16,15 @@ import { PLACEHOLDER_KINDS } from "@openreturn/engine";
  */
 export const TOKEN_CHAR = "\uE000";
 const KINDS = PLACEHOLDER_KINDS.join("|");
-const TOKEN = new RegExp(`\\[(?:${KINDS})-[1-9]\\d{0,3}[a-z]{0,2}\\]`, "gi");
+const TOKEN = new RegExp(`\\[(?:${KINDS})-${PLACEHOLDER_YEAR}[1-9]\\d{0,3}[a-z]{0,2}\\]`, "gi");
 const RUN = new RegExp(`\\d+|${TOKEN_CHAR}+`, "g");
 /* After a value of a document that was hard to read. Cade asks the taxpayer to confirm it. */
 export const UNSURE = " (?)";
 /* A token's name without its brackets, as a model may copy it: "ACCT-1", "ssn 2". */
-export const TOKEN_NAME = new RegExp(`^(?:${KINDS}|bank)[-_ ]?\\d{1,3}[a-z]?$`, "i");
+export const TOKEN_NAME = new RegExp(
+  `^(?:${KINDS}|bank)[-_ ]?${PLACEHOLDER_YEAR}\\d{1,3}[a-z]?$`,
+  "i",
+);
 
 /*
  * Dash, space, star and digit look-alikes as ASCII, one character for one, so

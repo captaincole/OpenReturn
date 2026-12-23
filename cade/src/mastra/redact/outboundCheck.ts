@@ -18,13 +18,16 @@ import { allValues } from "../db/idVault";
  * - an all-digit number of eight digits or more (an account): run together;
  * - a phone number of ten digits, with or without its 1: run together, or in its
  *   three groups;
- * - an email address, in either case.
+ * - an email address, in either case;
+ * - a birth date of some years back, written with its whole year. A baby's can
+ *   also be the day its coverage began, and the tax law names dates of its own
+ *   ("born before January 2, 1961").
  *
  * A shorter account can equal an amount, and stopping a turn over an amount
  * would be a fault of its own.
  */
 
-/* What the check reads of a vault entry. A phone number and an address were called so, or have the form. */
+/* What the check reads of a vault entry. The kind of a contact was said, or is its form. */
 interface HeldValue {
   value: string;
   kind?: string;
@@ -44,24 +47,50 @@ export class OutboundIdError extends Error {
   }
 }
 
+const MONTHS =
+  "january february march april may june july august september october november december".split(
+    " ",
+  );
+const MONTH = MONTHS.map((name) => `${name.slice(0, 3)}(?:${name.slice(3)})?`).join("|");
+const FULL_DATE = new RegExp(
+  String.raw`(?<![a-z\d]|\d[-/.,]|(?:before|after)\s{1,5})(?:(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})` +
+    String.raw`|(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})` +
+    String.raw`|(${MONTH})\.? (\d{1,2}),? (\d{4})|(\d{1,2}) (${MONTH})\.?,? (\d{4}))(?!\d|[-/.]\d)`,
+  "gi",
+);
+const monthOf = (name: string) =>
+  MONTHS.findIndex((month) => month.startsWith(name.toLowerCase())) + 1;
+/* Each full date in a text as year-month-day, with the month first where only digits stand. */
+const datesOf = (text: string) =>
+  [...text.matchAll(FULL_DATE)].map(([, y1, m1, d1, m2, d2, y2, m3, d3, y3, d4, m4, y4]) => {
+    const year = Number(y1 ?? y2 ?? y3 ?? y4);
+    const month = m1 ?? m2 ?? monthOf(m3 ?? m4);
+    return { year, key: `${year}-${Number(month)}-${Number(d1 ?? d2 ?? d3 ?? d4)}` };
+  });
+
 const TEN_DIGITS = /(?<!\d)\(?\d{3}\)?[-. ]{0,2}\d{3}[-. ]?\d{4}(?!\d)/g;
-/* Counts the phone numbers and addresses on file in a text; undefined when none are. */
+/* Counts the phone numbers, addresses and birth dates on file in a text; undefined when none are. */
 function contactsIn(held: ReadonlyArray<HeldValue>): ((text: string) => number) | undefined {
   const phones = new Set<string>();
   const addresses = new Set<string>();
+  const births = new Set<string>();
+  const lastYear = new Date().getFullYear() - 3;
   for (const { kind, value } of held) {
     if (kind === "EMAIL") addresses.add(value.replace(/\s/g, "").toLowerCase());
+    const born = kind === "DOB" ? datesOf(value) : [];
+    for (const { year, key } of born) if (year <= lastYear) births.add(key);
     if (kind !== "PHONE") continue;
     const groups = /^\D*1?\D*(\d{3})\D*(\d{3})\D*(\d{4})(?:\D|$)/.exec(value);
     if (groups) phones.add(groups.slice(1).join(""));
   }
-  if (phones.size + addresses.size === 0) return undefined;
+  if (phones.size + addresses.size + births.size === 0) return undefined;
   return (text) => {
     const numbers = text.match(TEN_DIGITS) ?? [];
     const lower = text.includes("@") ? text.toLowerCase() : "";
     return (
       numbers.filter((number) => phones.has(number.replace(/\D/g, ""))).length +
-      [...addresses].filter((address) => lower.includes(address)).length
+      [...addresses].filter((address) => lower.includes(address)).length +
+      (births.size > 0 ? datesOf(text).filter(({ key }) => births.has(key)).length : 0)
     );
   };
 }
@@ -69,7 +98,9 @@ function contactsIn(held: ReadonlyArray<HeldValue>): ((text: string) => number) 
 /* How many times a value from `held` is written out under `request`, in any string, key or number. */
 export function heldIdsIn(request: unknown, held: ReadonlyArray<HeldValue>): number {
   const numbers = new Set<string>();
-  for (const { value } of held) {
+  for (const { kind, value } of held) {
+    /* "04121982" typed for a birth date: eight digits that may be an amount. */
+    if (kind === "DOB") continue;
     const digits = value.replace(/[^a-z0-9]/gi, "");
     if (/^\d{9}$/.test(digits)) numbers.add(digits);
     else if (/^\d{8,}$/.test(value)) numbers.add(value);

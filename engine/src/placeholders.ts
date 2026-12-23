@@ -8,6 +8,7 @@
  *
  * The refusal is the grammar `[KIND-n]` and nothing wider: a kind, a number, and
  * a letter when the same value was written another way (`[SSN-1]`, `[SSN-1b]`).
+ * A birth date also shows its year (`[DOB-1982-1]`), for the questions that turn on it.
  * An exact token is never real tax data. Anything looser is: a payer named "US Bank 401(k) Plan"
  * gets the key `us-bank-401-k-plan`, and a note may say "see [Box 12]". A token
  * the model copied badly (`ACCT-1`, `[SSN-01]`) is for the caller to refuse, in
@@ -26,12 +27,16 @@ export const PLACEHOLDER_KINDS = [
   "ID",
   "PHONE",
   "EMAIL",
+  "DOB",
 ] as const;
 export type PlaceholderKind = (typeof PLACEHOLDER_KINDS)[number];
 
+/* What may stand between a token's kind and its number: the year, in a birth date's only. */
+export const PLACEHOLDER_YEAR = String.raw`(?:(?<=DOB-)\d{4}-)?`;
+
 /* Global: use with String.replace or matchAll. */
 export const PLACEHOLDER_RE = new RegExp(
-  `\\[(${PLACEHOLDER_KINDS.join("|")})-([1-9]\\d*)([a-z]{0,2})\\]`,
+  `\\[(${PLACEHOLDER_KINDS.join("|")})-${PLACEHOLDER_YEAR}([1-9]\\d*)([a-z]{0,2})\\]`,
   "g",
 );
 

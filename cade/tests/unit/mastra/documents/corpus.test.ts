@@ -1,3 +1,4 @@
+import { PLACEHOLDER_RE } from "@openreturn/engine";
 import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -76,7 +77,7 @@ const NUMBERS = {
   state_id: 1,
 };
 
-const CONTACTS = { phone: 13, email: 3 };
+const CONTACTS = { phone: 13, email: 3, dob: 3 };
 
 describe("the synthetic corpus, from its PDFs", () => {
   it.each(Object.entries({ ...NUMBERS, ...CONTACTS }))("sends no %s (%i rows)", (type, total) => {
@@ -141,7 +142,7 @@ describe("the synthetic corpus, from its PDFs", () => {
     const values = new Map(vaults.get(name)!.map(({ token, value }) => [token, value]));
     const restored = after
       .get(name)!
-      .map((text) => text.replace(/\[[A-Z]+-\d+[a-z]*\]/g, (token) => values.get(token) ?? token));
+      .map((text) => text.replace(PLACEHOLDER_RE, (token) => values.get(token) ?? token));
     expect(restored.map(plain)).toEqual(before.get(name)!.map(plain));
   });
 });

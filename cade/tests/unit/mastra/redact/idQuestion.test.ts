@@ -110,7 +110,9 @@ describe("a reply", () => {
       "000123456",
     ],
   ])("%j to %j is the account number %j", (reply, message, number) => {
-    expect(values(reply, message)).toEqual([`ACCT:${number}`]);
+    expect(values(reply, message).filter((value) => !value.startsWith("DOB:"))).toEqual([
+      `ACCT:${number}`,
+    ]);
   });
 
   it.each([

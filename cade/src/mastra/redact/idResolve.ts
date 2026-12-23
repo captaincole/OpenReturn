@@ -1,9 +1,10 @@
-import { PLACEHOLDER_KINDS, PLACEHOLDER_RE } from "@openreturn/engine";
+import { PLACEHOLDER_KINDS, PLACEHOLDER_RE, PLACEHOLDER_YEAR } from "@openreturn/engine";
 import type { Scope } from "../db/appDb";
 import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
 import { labelFromKey, valueFitsField } from "./idFields";
 import { compact, plainNumber, UNSURE } from "./idText";
 import { alike, fieldKind, isLastFour, type Kind, KINDS } from "./kinds";
+import { kindOf } from "./tokens";
 
 /*
  * Tokens back into values, for a tool's input (redact/withIdTokens.ts), and
@@ -68,12 +69,18 @@ function maskedNumber(field: string, masked: VaultEntry, entries: VaultEntry[]):
  * field that holds an ID it is never the value.
  */
 const KIND_WORDS = [...PLACEHOLDER_KINDS, "ACCOUNT", "ROUTING", "BANK", "REDACTED"].join("|");
+/* The year of a birth date's token, however it is joined on: "DOB 1982-1". */
+const YEAR = String.raw`(?:(?<=DOB[^a-z0-9]{0,2})\d{4}-)?`;
 const KIND_WORD_ALONE = new RegExp(
-  `^[^a-z0-9]*(?:${KIND_WORDS})[^a-z0-9]*(?:\\d{1,3}[a-z]?)?[^a-z0-9]*$|(?<![a-z0-9])(?:${KIND_WORDS})[-_ #]*\\d{1,2}[a-z]?(?![a-z0-9-])`,
+  `^[^a-z0-9]*(?:${KIND_WORDS})[^a-z0-9]*${YEAR}(?:\\d{1,3}[a-z]?)?[^a-z0-9]*$` +
+    `|(?<![a-z0-9])(?:${KIND_WORDS})[-_ #]*${YEAR}\\d{1,2}[a-z]?(?![a-z0-9-])`,
   "i",
 );
 /* A payer may well be called "Bank 1": in a field of words, only a token without its brackets. */
-const TOKEN_ALONE = new RegExp(`^(?:${PLACEHOLDER_KINDS.join("|")})-\\d{1,3}[a-z]?$`, "i");
+const TOKEN_ALONE = new RegExp(
+  `^(?:${PLACEHOLDER_KINDS.join("|")})-${PLACEHOLDER_YEAR}\\d{1,3}[a-z]?$`,
+  "i",
+);
 const notAToken = (field: string) =>
   `The value for ${field} is not a token from this conversation. Nothing was done. ` +
   `Pass the token exactly as it was shown, brackets included, or ask the taxpayer for the value.`;
@@ -133,6 +140,8 @@ export async function resolveDeep<T>(
   const said = saidByNumber(entries);
   const unmarked = (await mapStrings(input, (text) => text.replace(MARKED, "$1"))) as T;
   const used = new Map<string, Substitution>();
+  const heldAs = (kind: Kind) =>
+    entries.filter((entry) => entry.kind === kind).map((entry) => entry.value);
   const value = await mapStrings(factAmounts(unmarked, byToken), (text, field) => {
     const expected = fieldKind(labelFromKey(field));
     const row = expected && KINDS[expected];
@@ -153,7 +162,7 @@ export async function resolveDeep<T>(
         throw new Error(wrongField(field, called));
       }
       const plain = plainNumber(entry.value);
-      const real = (alone && row?.inField?.(plain)) || plain;
+      const real = (alone && row?.inField?.(plain, heldAs(expected!))) || plain;
       used.set(`${token} ${real}`, { token, value: real });
       return real;
     });
@@ -206,8 +215,8 @@ export function putBackText(text: string, used: Substitution[]): string {
   const patterns = [...tokens]
     .sort(([left], [right]) => right.length - left.length)
     .map(([value, token]) => {
-      const kind = token.slice(1, token.indexOf("-")) as Kind;
-      if (KINDS[kind].family === "word") return `(?<![\\p{L}\\d])${escaped(value)}(?![\\p{L}\\d])`;
+      if (KINDS[kindOf(token)].family === "word")
+        return `(?<![\\p{L}\\d])${escaped(value)}(?![\\p{L}\\d])`;
       return `${/^\d/.test(value) ? "(?<!\\d)" : ""}${escaped(value)}${/\d$/.test(value) ? "(?!\\d)" : ""}`;
     });
   const any = new RegExp(`${PLACEHOLDER_RE.source}|${patterns.join("|")}`, "gu");

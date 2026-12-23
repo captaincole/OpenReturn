@@ -84,6 +84,7 @@ A token belongs to one filing and stays the same from turn to turn, so the model
 
 - **A name or an address that nothing points to.** A name is found by a label ("Employee's name"), by the field or the question it answers, or because the filing holds it already. "My neighbor Tom lent me $5,000" reaches the model as you typed it.
 - **A name that is also a word.** Grant, Page or Will is covered in a field for a name and next to another part of the name, and stays anywhere else.
+- **A date of birth that nothing calls one.** It is found by a label, "born" or "birthday", the head of its column, its field, or Cade's question. "I turned 65 on 4/12/2025" stays as typed, because the other dates of a return decide the tax. A date that could have its day or its month first ("12.04.1982") is not stored: Cade asks for the month as a word.
 - **What stays on purpose:** amounts, your state and county, the year of birth, every date that is not a date of birth, and the names of funds and securities in a list of trades. Together they can still point to a person.
 - **Digits with no label.** They could be an amount, so they are left as typed.
   - A bank account number is covered once you say what it is ("account number 4455667788"), name a bank account near eight digits or more ("checking at Chase, 4455667788"), or give it in answer to Cade's question. Seven digits or fewer inside a longer answer ("Capital One 8977881") stay.

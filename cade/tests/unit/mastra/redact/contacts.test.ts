@@ -214,13 +214,13 @@ describe("what a field gets", () => {
     ["+1 713.555.0123", "713-555-0123"],
     ["1-713-555-0123 x45", "713-555-0123"],
     ["+44 20 7946 0958", "+44 20 7946 0958"],
-  ])("%j gives %j", (value, field) => expect(inField!(value)).toBe(field));
+  ])("%j gives %j", (value, field) => expect(inField!(value, [])).toBe(field));
 
   it.each([
     ["555-0123", "has no area code"],
     ["71355501234", "does not have ten digits"],
   ])("%j is refused, without the number", (value, why) => {
-    expect(() => inField!(value)).toThrow(
+    expect(() => inField!(value, [])).toThrow(
       `This phone number ${why}, so nothing was done. Leave the field out if the tool allows it, or ask the taxpayer for the number with its area code.`,
     );
   });

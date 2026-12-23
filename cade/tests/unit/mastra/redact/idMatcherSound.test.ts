@@ -73,7 +73,7 @@ describe("what is not an ID is left alone", () => {
     [
       "wages $85,000.00 and withholding 12000",
       "Oakland, CA 94606-1234",
-      "born 01/02/1980, filed 2024-04-15",
+      "moved 01/02/1980, filed 2024-04-15",
       "CUSIP 037833100",
       "Form 1040 line 35a, Form 8888, box 12a code D",
       "150000000",

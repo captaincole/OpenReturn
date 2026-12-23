@@ -3,8 +3,9 @@ import { findIds, withTokens } from "../redact/find";
 import { type Found, labelFromPrint } from "../redact/idFields";
 import { boxedIds, namedIds } from "../redact/idPrinted";
 import { Claims, cusipValid, UNSURE } from "../redact/idText";
-import { type Kind, KINDS } from "../redact/kinds";
+import { fieldKind, type Kind, KINDS } from "../redact/kinds";
 import { type Box, boxesOf } from "./boxes";
+import { column } from "./columns";
 import { NOTES, type Page, type Refusal, REFUSALS, type UnreadPage } from "./page";
 import { CHAT_LIMITS, readDocument } from "./read";
 import { mended } from "./slips";
@@ -20,13 +21,16 @@ import { mended } from "./slips";
  * What a box of the form gives away and the page's text, read line by line, may
  * not: a value next to its own label, away from the columns beside it. A number
  * that holds a word without a digit is the next box's label ("OMB No. 1545-0008").
+ * A birth date is read against the whole page: a table's dates have their label
+ * far above (redact/birthDates.ts).
  */
 const isNumber = ({ kind }: { kind: Kind }) => KINDS[kind].family === "number";
 const isLabel = (value: string) => value.split(/\s+/).some((word) => /^[^\d]{2,}$/.test(word));
 function foundInBox({ label, text, starts }: Box, page: string): Found[] {
   const context = labelFromPrint(label);
+  if (fieldKind(context) === "DOB") return [];
   const found = findIds(text, context).filter(
-    (match) => !(isNumber(match) && isLabel(match.value)),
+    (match) => match.kind !== "DOB" && !(isNumber(match) && isLabel(match.value)),
   );
   const placeOf = (at: number) => {
     const before = text.slice(0, at).split("\n");
@@ -69,11 +73,12 @@ function cusipsOn(text: string, boxes: Box[]): Set<string> {
 
 /*
  * A value is one phrase on the page. Digits that only stand beside each other,
- * in two columns or two lines, are no number, but an SSN or EIN may be printed
- * with each group in a cell of its own, and a wide gap may follow an area code.
+ * in two columns or two lines, are no number, but an SSN, an EIN or a birth date
+ * may be printed with each group in a cell of its own, and a wide gap may follow
+ * an area code.
  */
 const CELLS =
-  /^(?:\d{3} +(?:[-|] +)?\d{2} +(?:[-|] +)?\d{4}|\d{2} +(?:[-|] +)?\d{7}|\(\d{3}\) +\d{3}[-. ]\d{4})$/;
+  /^(?:\d{3} +(?:[-|] +)?\d{2} +(?:[-|] +)?\d{4}|\d{2} +(?:[-|] +)?\d{7}|\d{1,2} +\d{1,2} +\d{4}|\(\d{3}\) +\d{3}[-. ]\d{4})$/;
 const isWhole = (value: string) => !/ {2}|\n/.test(value) || CELLS.test(value);
 
 /* A token and the space after it, so that the columns to its right stay in place. */
@@ -98,10 +103,12 @@ function prepared(page: Page) {
       .flat()
       .flatMap((phrase) => phrase.words)
       .filter((word) => word.unsure),
-    boxed: [...hidden, ...namedIds(text), ...foundInBoxes(boxes, text)].filter(({ start, end }) =>
+    boxed: [...namedIds(text), ...foundInBoxes(boxes, text), ...hidden].filter(({ start, end }) =>
       isPrivate(text.slice(start, end)),
     ),
     whole: (value: string) => isWhole(value) && isPrivate(value),
+    above: (place: number) => column(layout, place, -1),
+    below: (place: number) => column(layout, place, 1),
     notes: (page.notes ?? []).map((note) => `[${NOTES[note]}]`),
   };
 }

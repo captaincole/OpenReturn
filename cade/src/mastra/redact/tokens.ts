@@ -5,7 +5,7 @@ import { alike, type Kind, KINDS } from "./kinds";
  * and a letter for each further way the same value is written, [SSN-1b]. A form
  * prints "666 47 3826" where the next one prints "666-47-3826": two tokens with
  * one number tell the model that both are the same person's, and each still
- * restores to the text it replaced.
+ * restores to the text it replaced. A birth date shows its year: [DOB-1982-1].
  */
 
 export interface Held {
@@ -14,7 +14,15 @@ export interface Held {
   value: string;
 }
 
+/* The kind that a token's name begins with. */
+export const kindOf = (token: string) => token.slice(1, token.indexOf("-")) as Kind;
+
 const PARTS = /-(\d+)([a-z]*)\]$/;
+/* [DOB-1982-1]: what the kind shows of its value stands before the number. */
+const nameOf = (kind: Kind, value: string, number: number, letters = "") => {
+  const shown = KINDS[kind].shown?.(value);
+  return `[${kind}-${shown ? `${shown}-` : ""}${number}${letters}]`;
+};
 const partsOf = (token: string) => {
   const [, number, letters] = PARTS.exec(token) ?? [];
   return { number: Number(number), letters };
@@ -44,10 +52,12 @@ export function nextToken(
   const names = new Set(same.map((each) => `${each.kind}-${partsOf(each.token).number}`));
   if (names.size === 1) {
     const last = Math.max(...same.map((each) => indexOf(partsOf(each.token).letters)));
-    return { kind: same[0].kind, token: `[${[...names][0]}${lettersOf(last + 1)}]` };
+    const [first] = same;
+    const { number } = partsOf(first.token);
+    return { kind: first.kind, token: nameOf(first.kind, value, number, lettersOf(last + 1)) };
   }
   const numbers = held
     .filter((each) => each.kind === kind)
     .map((each) => partsOf(each.token).number);
-  return { kind, token: `[${kind}-${Math.max(0, ...numbers) + 1}]` };
+  return { kind, token: nameOf(kind, value, Math.max(0, ...numbers) + 1) };
 }

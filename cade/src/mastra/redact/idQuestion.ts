@@ -145,3 +145,6 @@ function asksAmongOthers(message: string, wanted: RegExp): boolean {
 const ASKS_PHONE =
   /\b(?:(?:tele|cell)?phones?|mobile|cell|fax|(?:contact|daytime) number)\b(?! bills?| expenses?| costs?| plans?)(?!(?: numbers?)?\s*(?:is\s+)?\[)/i;
 export const asksForPhone = (message: string) => asksAmongOthers(message, ASKS_PHONE);
+const ASKS_BIRTH_DATE =
+  /\b(?:d\.?o\.?b\b|dates? of birth|birth ?dates?|birthdays?|born)\b(?!\s*(?:is\s+)?\[)/i;
+export const asksForBirthDate = (message: string) => asksAmongOthers(message, ASKS_BIRTH_DATE);

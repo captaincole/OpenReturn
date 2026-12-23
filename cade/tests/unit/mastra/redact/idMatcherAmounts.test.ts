@@ -191,7 +191,7 @@ describe("a number right before an account label", () => {
     ["4 payments from savings of 1200 3400 5600", []],
     ["opened savings at Chase 01152024", []],
     ["estimates from my checking were 1255 1255 1310 1375", []],
-    ["DOB 01151980, routing on file, savings", []],
+    ["opened 01151980, routing on file, savings", []],
     ["routing on file, checking opened 01152024", []],
     ["estimates from my checking were 1250 1250 1300 1300", []],
     ["85000 9000 (EIN on form)", []],
