@@ -61,10 +61,14 @@ const LINE = { width: 0.2, height: 1.25 };
 function isLineRead(words: Print[], { ink, size }: Strokes): boolean {
   const digits = words.flatMap(({ letters }) => letters).filter(({ text }) => /\d/.test(text));
   return [digits[0], digits.at(-1)!].some(({ text, x0, x1 }) => {
-    const own = ink.filter((each) => center(each) > x0 - 1 && center(each) < x1 + 1);
+    const edge = LINE.width * size;
+    const isIn = (place: number) => place > x0 - edge && place < x1 + edge;
+    const inside = ink.filter((each) => center(each) > x0 - 1 && center(each) < x1 + 1);
+    /* The side of a cell is one piece with the rest of it, so its middle is elsewhere. */
+    const own = inside.length ? inside : ink.filter((each) => isIn(each.x0) || isIn(each.x1));
     if (text !== "1" || !own.length) return false;
     const box = boxOf(own);
-    return box.x1 - box.x0 < LINE.width * size || box.y1 - box.y0 > LINE.height * size;
+    return box.x1 - box.x0 < edge || box.y1 - box.y0 > LINE.height * size;
   });
 }
 

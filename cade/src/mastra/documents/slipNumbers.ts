@@ -260,12 +260,18 @@ function oddAmounts(layout: Layout, claims: Claims): { edits: Edit[]; unsure: Sp
   const phrases = layout.lines.flat().filter(({ start, end }) => claims.free(start, end));
   const words = phrases.flatMap((phrase) => phrase.words);
   const cents = words.some(({ text }) => hasCents(text));
+  /* "$1,017" among amounts that have no sign: a 5 was read as one. */
+  const signed = words.filter(({ text }) => text.includes("$"));
+  const plain = words.filter(
+    ({ text }) => /\d[.,]\d/.test(text) && !text.includes("$") && isAmount(text),
+  );
+  const isSign = signed.length * 4 <= plain.length;
   return {
     edits: phrases.flatMap(({ start, end }) => {
       const text = layout.text.slice(start, end);
       return POINTLESS.test(text) ? [{ start, end, text: text.replace(POINTLESS, "$1.$2") }] : [];
     }),
-    unsure: words.filter(({ text }) => isOddAmount(text, cents)),
+    unsure: words.filter(({ text }) => isOddAmount(text, cents) || (isSign && /\$\d/.test(text))),
   };
 }
 

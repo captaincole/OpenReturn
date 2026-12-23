@@ -154,4 +154,7 @@ it("asks when the ink of an end 1 is a line of the form, though every look took 
   expect(unsure({})).toBe(false);
   expect(unsure({ x1: 6 })).toBe(true);
   expect(unsure({ y0: 65, y1: 105 })).toBe(true);
+  /* The side of the next cell, one piece with all of it, and a dark bar that the number stands on. */
+  expect(unsure({ y0: 65, y1: 105, x1: 600 })).toBe(true);
+  expect(unsure({ y0: 65, y1: 105, x0: -200, x1: 600 })).toBe(false);
 });

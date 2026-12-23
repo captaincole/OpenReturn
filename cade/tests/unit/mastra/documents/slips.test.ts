@@ -304,6 +304,15 @@ describe("what OCR read that is no such number", () => {
     expect(await amounts("250000000")).toBe("Total 250000000");
   });
 
+  it("is asked about where it alone has a dollar sign, which may have been a 5", async () => {
+    const column = async (...values: string[]) =>
+      (await shown(scanOf(values.map((value, row): Print => [40, 100 + 14 * row, 9, value])))).text;
+    const plain = ["1,204.00", "18,493.00", "2,071.00", "257.00"];
+    expect(await column("$1,017", ...plain)).toBe(["$1,017 (?)", ...plain].join("\n"));
+    const signed = ["$1,017", ...plain, "$22,025"];
+    expect(await column(...signed)).toBe(signed.join("\n"));
+  });
+
   it("is an amount under or after the words that also stand for a tax", async () => {
     const lines: Print[] = [
       [40, 100, 6, "3 Social security wages"],
