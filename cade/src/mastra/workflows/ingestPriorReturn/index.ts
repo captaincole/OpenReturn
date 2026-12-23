@@ -17,6 +17,7 @@ import {
 } from "../../db/priorYearIngestRuns";
 import { recordFacts } from "../../db/taxFacts";
 import { getDocumentById } from "../../db/userDocuments";
+import { requireVisionAllowed } from "../../redact/attachments";
 import { extractAllGroups } from "./extractors";
 import { inspectPdf } from "./pdfPages";
 import { buildPriorYearTaxFacts } from "./toFacts";
@@ -171,6 +172,8 @@ export async function startPriorReturnIngest(
   scope: Scope,
   input: { filingTaxYear: number; documentId: string; filename: string },
 ): Promise<string> {
+  /* Before a run row exists: with ID redaction on the run could only fail. */
+  requireVisionAllowed();
   const runId = await createPriorYearRun(scope, {
     documentId: input.documentId,
     filename: input.filename,

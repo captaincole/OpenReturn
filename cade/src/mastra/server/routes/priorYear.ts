@@ -6,6 +6,8 @@ import { z } from "zod";
 import { resolveOwnerFilingForYear } from "../../db/filings";
 import { listPriorYearRuns } from "../../db/priorYearIngestRuns";
 import { getDocumentById } from "../../db/userDocuments";
+import { redactIds } from "../../models";
+import { ATTACHMENT_NOTICE } from "../../redact/attachments";
 import { startPriorReturnIngest } from "../../workflows/ingestPriorReturn";
 import { DEMO_TAX_YEAR } from "../demoSession";
 
@@ -19,6 +21,8 @@ export const startPriorYearIngestRoute = registerApiRoute("/app/prior-year/inges
     const requestContext = ctx.get("requestContext");
     const userId = requestContext?.get(MASTRA_RESOURCE_ID_KEY) as string | undefined;
     if (!userId) return ctx.json({ error: "unauthorized" }, 401);
+
+    if (redactIds()) return ctx.json({ error: ATTACHMENT_NOTICE }, 403);
 
     let rawBody: unknown;
     try {

@@ -11,6 +11,7 @@ import { evaluateForms } from "./evaluateForms.js";
 import type { AIDecisionRow, TaxFactRow } from "./facts/rows.js";
 import type { FilingInfo } from "./filingInfo.js";
 import { incomeInDollars } from "./incomeInDollars.js";
+import { assertNoPlaceholders } from "./placeholders.js";
 import { catalog as bundledCatalog, getFormSpec, registerAllForms } from "./registry.js";
 import { type RenderedWidget } from "./render/fillFromCatalog.js";
 import { renderFormCopies } from "./render/renderCopies.js";
@@ -30,6 +31,12 @@ export type { ItemState, ItemStatus } from "./deductions/items.js";
 // Which Form 8949 column (f) codes let column (g) hold -0- (Cade's sale ingest nets a wash sale onto them).
 export { zeroAmountAllowed } from "./federal/8949/lines.js";
 export { pendingInputs, readyToFile, type PendingInputs } from "./pendingInputs.js";
+export {
+  PLACEHOLDER_KINDS,
+  PLACEHOLDER_RE,
+  placeholderPaths,
+  type PlaceholderKind,
+} from "./placeholders.js";
 export { FORMS, getFormSpec, type FormSpec } from "./registry.js";
 export type { AttachmentKind, RequiredAttachment } from "./requiredAttachments.js";
 export type { AnyFormField, BaseFormField, EngineDerivation, EvaluatedForm } from "./types.js";
@@ -125,6 +132,11 @@ export function evaluateScenario(inputs: ScenarioInputs): EvaluatedScenario {
   const assumptions = supersede(inputs.assumptions ?? [], (assumption) => assumption.key);
   const filled = fillGaps(priorYear.facts, assumptions);
   const decisions = supersede(inputs.decisions, (decision) => decision.decisionKey);
+  /*
+   * An ID token in place of a number would print or fail a rule without a word
+   * (placeholders.ts). Current rows only: a newer row with the real number fixes it.
+   */
+  assertNoPlaceholders({ facts, assumptions, decisions });
   // The forms read foreign-currency income in dollars; a fact that lacks a date waits (incomeInDollars.ts).
   const { waitingForRate } = incomeInDollars(filled.facts);
 

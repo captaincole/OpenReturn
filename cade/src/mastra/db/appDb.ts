@@ -1,4 +1,5 @@
 import { createClient, type Client } from "@libsql/client";
+import { PLACEHOLDER_KINDS } from "@openreturn/engine";
 import "dotenv/config";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -236,6 +237,23 @@ const APP_SCHEMA_DDL: string[] = [
            duration_ms         INTEGER
          )`,
   `CREATE INDEX IF NOT EXISTS idx_prior_year_runs_filing ON prior_year_ingest_runs(filing_id, started_at)`,
+  /*
+   * REDACT_IDS: each ID number the model saw as a token ([SSN-1]) and its real value
+   * as written (idVault.ts). Plaintext like tax_facts. One token per value in a filing.
+   * `kind` is the kind in the token's text. `said` lists the kinds the number was
+   * called outright ("SSN,ACCT"); empty when its kind was only assumed.
+   */
+  `CREATE TABLE IF NOT EXISTS id_vault (
+           filing_id  TEXT NOT NULL REFERENCES filings(id) ON DELETE CASCADE,
+           user_id    TEXT NOT NULL,
+           kind       TEXT NOT NULL CHECK (kind IN ('${PLACEHOLDER_KINDS.join("','")}')),
+           token      TEXT NOT NULL,
+           value      TEXT NOT NULL,
+           said       TEXT NOT NULL DEFAULT '',
+           created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+           UNIQUE (filing_id, value),
+           UNIQUE (filing_id, token)
+         )`,
 ];
 
 export function ensureAppSchema(): Promise<void> {

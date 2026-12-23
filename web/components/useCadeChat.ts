@@ -161,6 +161,11 @@ async function streamTurn(
           ),
         );
       }
+      /* The turn failed on the server: runTurn shows the reason in the reply's place. */
+      if (chunk.type === "error") {
+        const { error } = chunk.payload as { error?: { message?: string } | string };
+        throw new Error((typeof error === "string" ? error : error?.message) || "The turn failed.");
+      }
     },
   });
 }

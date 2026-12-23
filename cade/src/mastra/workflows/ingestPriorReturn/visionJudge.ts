@@ -7,6 +7,7 @@
 import { Agent } from "@mastra/core/agent";
 import type { z } from "zod";
 import { modelFor, reasoningOptions } from "../../models";
+import { requireVisionAllowed } from "../../redact/attachments";
 
 /* High ceiling so thinking/reasoning models reading multi-page scans never truncate JSON output. */
 const MAX_OUTPUT_TOKENS = 16_384;
@@ -23,6 +24,8 @@ export async function runVisionJudge<Schema extends z.ZodType>(
   messages: Array<{ role: "user"; content: unknown }>,
   schema: Schema,
 ): Promise<VisionJudgeResult<z.infer<Schema>>> {
+  /* The import's only model call: with ID redaction on, no page or PDF reaches it. */
+  requireVisionAllowed();
   const agent = new Agent({
     id,
     name: id,

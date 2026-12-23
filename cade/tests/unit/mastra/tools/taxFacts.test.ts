@@ -53,7 +53,7 @@ describe("record-tax-facts", () => {
       context,
     );
 
-  it.each(["###-##-####", "123-45-678", ""])(
+  it.each(["###-##-####", "123-45-678", "", 123456789])(
     "refuses the SSN %j and records nothing",
     async (value) => {
       await expect(recordSsn("identity.ssn", value)).rejects.toThrow(

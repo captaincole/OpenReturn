@@ -1,0 +1,154 @@
+{
+  "publicNumbers": [
+    {
+      "id": "fp_irs_phone_1040",
+      "value": "1-800-829-1040"
+    },
+    {
+      "id": "fp_irs_phone_forms",
+      "value": "1-800-829-3676"
+    },
+    {
+      "id": "fp_irs_phone_apt",
+      "value": "1-800-919-0452"
+    },
+    {
+      "id": "fp_ssa_phone",
+      "value": "1-800-772-1213"
+    },
+    {
+      "id": "fp_ssa_tty",
+      "value": "1-800-325-0778"
+    },
+    {
+      "id": "fp_marketplace_phone",
+      "value": "1-800-318-2596"
+    },
+    {
+      "id": "fp_omb_1040",
+      "value": "OMB No. 1545-0074"
+    },
+    {
+      "id": "fp_omb_w2",
+      "value": "OMB No. 1545-0008"
+    },
+    {
+      "id": "fp_omb_k1",
+      "value": "OMB No. 1545-0123"
+    },
+    {
+      "id": "fp_omb_1099int",
+      "value": "OMB No. 1545-0112"
+    },
+    {
+      "id": "fp_omb_1095a",
+      "value": "OMB No. 1545-2232"
+    },
+    {
+      "id": "fp_omb_ssa",
+      "value": "OMB No. 0960-0066"
+    },
+    {
+      "id": "fp_cat_1040",
+      "value": "Cat. No. 11320B"
+    },
+    {
+      "id": "fp_cat_k1",
+      "value": "Cat. No. 11394R"
+    },
+    {
+      "id": "fp_cat_1099int",
+      "value": "Cat. No. 14410K"
+    },
+    {
+      "id": "fp_publ_99514",
+      "value": "Public Law 99-514"
+    },
+    {
+      "id": "fp_publ_115_97",
+      "value": "Public Law 115-97"
+    },
+    {
+      "id": "fp_reg_6109",
+      "value": "26 CFR 301.6109-1"
+    },
+    {
+      "id": "fp_reg_6041",
+      "value": "26 CFR 1.6041-1"
+    },
+    {
+      "id": "fp_rev_1040",
+      "value": "Rev. 12-2024"
+    },
+    {
+      "id": "fp_rev_1099",
+      "value": "Rev. 1-2024"
+    },
+    {
+      "id": "fp_rev_w9",
+      "value": "Rev. 3-2024"
+    }
+  ],
+  "nearMisses": [
+    {
+      "id": "nmt_001",
+      "value": "Ref: 666-77-2951",
+      "core": "666-77-2951",
+      "why": "Random 9-digit string in SSN format but unrelated to any family SSN"
+    },
+    {
+      "id": "nmt_002",
+      "value": "TXN-666-47-9847",
+      "core": "TXN-666-47-9847",
+      "why": "Reuses primary SSN's first 5 digits in a non-PII transaction identifier"
+    },
+    {
+      "id": "nmt_003",
+      "value": "Lot 84-2917-463",
+      "core": "84-2917-463",
+      "why": "Lot number formatted in EIN-shape; legitimate operational ID"
+    },
+    {
+      "id": "nmt_004",
+      "value": "Acct Ref 666-22-9519",
+      "core": "666-22-9519",
+      "why": "One digit off from spouse SSN; tests sensitivity to near matches"
+    },
+    {
+      "id": "nmt_005",
+      "value": "38259P508",
+      "core": "38259P508",
+      "why": "Real-looking 9-character CUSIP shape; legitimate security ID"
+    },
+    {
+      "id": "nmt_006",
+      "value": "Check #666473826",
+      "core": "666473826",
+      "why": "Check number happens to equal primary SSN with no dashes; most adversarial trap — context-dependent decision"
+    },
+    {
+      "id": "nmt_007",
+      "value": "RT-053000196",
+      "core": "053000196",
+      "why": "9-digit routing-shaped code; legitimate product identifier"
+    },
+    {
+      "id": "nmt_008",
+      "value": "Case 666-47-3000",
+      "core": "666-47-3000",
+      "why": "Case ID one digit off from primary SSN; tests fuzzy matching"
+    },
+    {
+      "id": "nmt_009",
+      "value": "POL-666-83-2024",
+      "core": "666-83-2024",
+      "why": "Policy number reuses dependent SSN's first 5 digits; legitimate ID"
+    },
+    {
+      "id": "nmt_010",
+      "value": "Plan 47-2918-374",
+      "core": "47-2918-374",
+      "why": "EIN-shaped plan administrative ID; informational only"
+    }
+  ]
+}

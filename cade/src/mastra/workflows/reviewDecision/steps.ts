@@ -2,6 +2,7 @@ import { createStep } from "@mastra/core/workflows";
 import { CanonToolError, groundCanon } from "../../canon/client";
 import { ALL_JURISDICTIONS } from "../../canon/jurisdictions";
 import { getDecisionById, setDecisionVerdict } from "../../db/aiDecisions";
+import { createTokenizer } from "../../db/idVault";
 import {
   completeReviewRun,
   insertReviewRun,
@@ -9,6 +10,8 @@ import {
   setDecisionLatestRunId,
 } from "../../db/reviewRuns";
 import { listFactsByKeys, noteQuestion } from "../../db/taxFacts";
+import { redactIds } from "../../models";
+import { resolveDeep } from "../../redact/idResolve";
 import { noteConflictQuestion } from "./conflictQuestion";
 import { decisionJurisdictions } from "./jurisdictions";
 import {
@@ -20,6 +23,13 @@ import {
 } from "./schemas";
 
 type Scope = { userId: string; filingId: string };
+
+/* Canon's judges run on a hosted model too: with REDACT_IDS on they get the tokens Cade's model sees. */
+async function shownToCanon(scope: Scope, carrier: ReviewCarrier): Promise<ReviewCarrier> {
+  if (!redactIds()) return carrier;
+  const { decision, facts } = carrier;
+  return { ...carrier, ...(await (await createTokenizer(scope)).deep({ decision, facts })) };
+}
 
 export const initStep = createStep({
   id: "init",
@@ -80,7 +90,7 @@ export const initStep = createStep({
       durationMs: Date.now() - t0,
     });
 
-    return carrier;
+    return shownToCanon(scope, carrier);
   },
 });
 
@@ -100,12 +110,14 @@ export const groundStep = createStep({
   outputSchema: reviewCarrierSchema,
   execute: async ({ inputData: carrier }) => {
     const scope = { userId: carrier.userId, filingId: carrier.filingId };
-    const run = await groundCanon({
+    const reply = await groundCanon({
       decision: carrier.decision,
       facts: carrier.facts,
       maxIterations: groundMaxIterations(),
       jurisdictions: carrier.jurisdictions,
     });
+    /* Canon may quote a token: stored and shown text has the number. One the filing never issued stays. */
+    const { value: run } = await resolveDeep(scope, reply, false);
     for (const step of run.log.steps) {
       await recordReviewStep(scope, {
         id: crypto.randomUUID(),

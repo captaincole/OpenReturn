@@ -1,5 +1,6 @@
 import { type AnyExportedSpan, type CustomSpanFormatter } from "@mastra/core/observability";
 import { ConsoleExporter, MastraStorageExporter, Observability } from "@mastra/observability";
+import { redactIds } from "../models";
 
 /*
  * ConsoleExporter dumps whole spans, system prompt and base64 uploads included. An
@@ -61,7 +62,9 @@ const formatSpan: CustomSpanFormatter = (span) => {
   return filter(span) as AnyExportedSpan;
 };
 
-export function createObservability(): Observability {
+export function createObservability(): Observability | undefined {
+  /* Spans start before processors run and include resolved tool inputs. Omit both exporters. */
+  if (redactIds()) return undefined;
   const isDev = process.env.MASTRA_DEV === "true";
   return new Observability({
     configs: {

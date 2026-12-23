@@ -49,8 +49,28 @@ Cade needs Canon (`npm run dev:canon`) to ground decisions and answer questions.
 | `CANON_URL` | Where Canon is (default `http://127.0.0.1:4112`) |
 | `CANON_TIMEOUT_MS` | The cap on one call to Canon (default 5 minutes) |
 | `DECISION_REVIEW` | `off` skips grounding; the verdict stays `pending` |
+| `REDACT_IDS` | `1` shows the model tokens like `[SSN-1]` in place of ID numbers and sends it no attachment. Off by default; restart Cade after a change. See [ID redaction](#id-redaction) |
 | `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files |
 | `AGENT_API_TOKEN` | Gates the port when it is reachable beyond localhost. With it, Cade believes the web app's `x-openreturn-user-id` header; an instance with more than one user needs it |
+
+## ID redaction
+
+With `REDACT_IDS=1` (or `true`, `on`) a model is shown a token in place of an ID number, and Cade's tools get the real number. A token belongs to one filing and stays the same from turn to turn, so the model can still tell two people apart.
+
+| Token | Stands for |
+| --- | --- |
+| `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too |
+| `[RTN-1]`, `[ACCT-1]` | A bank routing number, a bank account number |
+| `[ID-1]` | A labeled identifier of six characters or more: a W-2 control number, a policy, claim, loan or member number. The label is "policy number", "member ID" or "loan #", or Cade's question |
+
+- **Where.** In chat (your messages, replayed history, Cade's working memory), tool results, Ask The Tax Code and the grounding requests to Canon.
+- **Attachments are withheld.** No file reaches a model: not a new chat attachment, not one in replayed history, and a prior-year return import is refused. Cade gets the text you typed with the file and asks for the values. Nothing reads a PDF or a scan in its place (no OCR). A document the return must include is still stored and attached, unread.
+- **Not covered:** names, addresses, phone numbers, emails and dates of birth. A bank account number is covered once you say what it is ("account number 4455667788"), name a bank account near eight digits or more ("checking at Chase, 4455667788"), or give it in answer to Cade's question. Eight digits that read as a date ("Chase 10121985") need the label, or else the question or the word "routing" on the line and no other account number in the message. Other digits with no label are left as typed, because they could be an amount; so are seven or fewer inside a longer answer ("Capital One 8977881"). For the same reason a tax ID with unusual spacing and no label ("666 123 456", "12 3456789") is left as typed; "SSN 666 123 456" is covered.
+- **Text pasted from a form** is the hard case. A label covers the one number beside it, so an account, policy, state ID or control number that the paste moved away from its label can stay readable. A tax ID written with its dashes doesn't depend on a label.
+- **Also outside it:** a request made to Canon directly, and your data on disk. `app.db` holds the facts and the token table (`id_vault`) as plain text.
+- **A last check.** Before a chat request leaves, Cade looks in it for the numbers the filing holds: a tax ID or routing number, or an all-digit account number of eight digits or more. If one is still there the request is not sent, and the turn fails with a message that gives a count and no number.
+- **Logs.** Trace exports are off, and a log line reads "Details withheld (REDACT_IDS)", with the error's class when the logger is given the error itself.
+- **Turning it off.** Earlier conversations still hold tokens, and tools keep resolving them. A fact, assumption or decision that holds a literal token (`[ID-1]`) no vault entry stands behind is refused, on or off.
 
 ## Inside
 
@@ -62,6 +82,7 @@ cade/
 │   ├── skills/       the rules for each document type and topic, loaded when one comes up
 │   ├── tools/        core/ (facts, assumptions, decisions, case state, generate-tax-documents), ingest/ (document readers), entities/ (record-business, record-rental, …), deductions/
 │   ├── workflows/    reviewDecision (grounding through Canon), askTurn (Ask The Tax Code threads)
+│   ├── redact/       REDACT_IDS: the ID-number matcher, the tool wrapper that swaps tokens for real numbers, the attachment guard and the last check on a request
 │   ├── canon/        client.ts: the MCP client, Cade's only path to Canon
 │   ├── db/           app.db: facts, assumptions, decisions, filings, Ask threads, review runs; the document store
 │   ├── server/       /app routes, the user middleware, storage, the console logger

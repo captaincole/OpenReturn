@@ -66,9 +66,8 @@ export function text(inputs: ResolverInputs, key: string): string | undefined {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value !== "string") {
     throw new Error(
-      `resolveFilingInfo: fact "${key}" expected string, got ${typeof value} ` +
-        `(value=${JSON.stringify(value).slice(0, 100)}). Re-record this fact as a ` +
-        `plain string via record-tax-facts.`,
+      `resolveFilingInfo: fact "${key}" expected string, got ${typeof value}. ` +
+        `Re-record this fact as a plain string via record-tax-facts.`,
     );
   }
   return value;
