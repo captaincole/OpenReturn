@@ -87,10 +87,21 @@ describe("an uploaded W-2, REDACT_IDS on", () => {
     for (const prompt of turn.sent) {
       for (const value of [SSN, EIN, data.slice(0, 60)]) expect(prompt).not.toContain(value);
     }
-    expect(await allValues(scope)).toMatchObject([
-      { token: "[SSN-1]", value: SSN },
-      { token: "[EIN-1]", value: EIN },
-    ]);
+    /* Both addresses too, by the document's text: Cade's instructions have one of them as an example. */
+    expect(shown).not.toMatch(/Embarcadero|Lakeshore|Apt 3|Oakland|94606/i);
+    expect(shown).toContain("[CITY-1], CA [ZIP-1]");
+    const held = (await allValues(scope)).map(({ token, value }) => `${token} ${value}`);
+    expect(held).toEqual(
+      expect.arrayContaining([
+        `[SSN-1] ${SSN}`,
+        `[EIN-1] ${EIN}`,
+        "[ADDR-1] 1800 Embarcadero",
+        "[ADDR-2] 2245 Lakeshore Ave",
+        "[ADDR-3] Apt 3",
+        "[CITY-1] Oakland",
+        "[ZIP-1] 94606",
+      ]),
+    );
     const facts = await listFacts(scope, { filingId: scope.filingId });
     expect(facts.find((fact) => fact.key === "identity.ssn")?.value).toBe(SSN);
     expect(JSON.stringify(facts)).toContain(EIN);

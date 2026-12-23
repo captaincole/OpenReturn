@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findIds } from "../../../../src/mastra/redact/find";
+import { numbersIn } from "./numbers";
 
 /*
  * The 88 detector cases of an earlier redaction tool
@@ -17,7 +17,7 @@ import { findIds } from "../../../../src/mastra/redact/find";
  * value that tool covers.
  */
 
-const found = (text: string) => findIds(text).map(({ kind, value }) => `${kind}:${value}`);
+const found = (text: string) => numbersIn(text).map(({ kind, value }) => `${kind}:${value}`);
 
 const SAME: Array<[string, string, string[]]> = [
   ["ssn_strict test_clean_ssn_dashes", "SSN: 666-45-6789", ["SSN:666-45-6789"]],

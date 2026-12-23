@@ -3,9 +3,8 @@ import { findAllIds } from "../../../../src/mastra/redact/find";
 import { heldIdsIn } from "../../../../src/mastra/redact/outboundCheck";
 
 /*
- * The check on a request before it leaves: which numbers of a vault it looks
- * for, and in which spellings. It knows no labels, amounts or words, only
- * digits, and the tokenizer's sweep for held numbers is as blunt for the same
+ * The check on a request before it leaves: which numbers and streets of a vault it
+ * looks for, and in which spellings. It knows no labels and no amounts, and the tokenizer's sweep for held numbers is as blunt for the same
  * numbers, so the check stops a request only when something is broken.
  */
 
@@ -57,14 +56,32 @@ describe("heldIdsIn", () => {
     expect(heldIdsIn(request, VAULT)).toBe(count);
   });
 
+  it.each<[string, string, number]>([
+    ["a street as written", "lives at 2847 Stuart Street, Apt 3", 1],
+    ["in capitals", "2847 STUART STREET", 1],
+    ["across the end of a line", "mail to 2847 Stuart \n Street", 1],
+    ["its name alone", "the Stuart Street rental", 0],
+    ["another house on it", "12847 Stuart Street and 2849 Stuart Street", 0],
+    ["a street that another word goes on", "2847 Stuart Streetlights", 0],
+    ["a unit, a city, a ZIP code and a short name", "Suite 400, Denver 80212, 12 Elm", 0],
+  ])("counts %s", (_, text, count) => {
+    const held = ["2847 Stuart Street", "Suite 400", "Denver", "80212", "12 Elm"];
+    expect(
+      heldIdsIn(
+        text,
+        held.map((value) => ({ value })),
+      ),
+    ).toBe(count);
+  });
+
   it("finds nothing when the vault holds no such number", () => {
     expect(heldIdsIn("666-12-3456 and 4455667788", [{ value: "1234567" }])).toBe(0);
   });
 });
 
 /*
- * Every number the check looks for, the tokenizer has to cover first, however
- * the text around it reads. Otherwise an honest turn would be stopped.
+ * Every number and street the check looks for, the tokenizer has to cover first,
+ * however the text around it reads. Otherwise an honest turn would be stopped.
  */
 describe("the tokenizer leaves the check nothing to find", () => {
   const known = [
@@ -73,8 +90,15 @@ describe("the tokenizer leaves the check nothing to find", () => {
     { kind: "RTN" as const, value: "021000021" },
     { kind: "ACCT" as const, value: "4455667788" },
     { kind: "ACCT" as const, value: "12345678" },
+    { kind: "ADDR" as const, value: "2847 Stuart Street" },
+    { kind: "ADDR" as const, value: "88 Old Mill" },
   ];
   const spellings = [
+    "2847 Stuart Street",
+    "2847 STUART STREET",
+    "2847 Stuart\nStreet",
+    "2847\n\nStuart  Street",
+    "88 old mill",
     "666-12-3456",
     "666123456",
     "98-7654321",

@@ -55,7 +55,7 @@ describe("a request that still holds a number the vault knows", () => {
     await expect(stopped).rejects.toThrow(/nothing was sent.*\(2 found\)/);
     await expect(stopped).rejects.not.toThrow(/666/);
     expect(shown).toHaveLength(1);
-    expect(log.mock.calls).toEqual([[expect.stringMatching(/stopped before the model: 2 ID/)]]);
+    expect(log.mock.calls).toEqual([[expect.stringMatching(/stopped before the model: 2 value/)]]);
     expect(String(log.mock.calls)).not.toMatch(/666|3456/);
   });
 

@@ -45,7 +45,8 @@ const spellings = (value: string) =>
   new Set([spelling(value), spelling(value).replace(/[^a-z0-9]+/g, "-")]);
 
 function add(index: Index, { kind, value }: KnownId): void {
-  if (KINDS[kind].family !== "number") return;
+  /* A ZIP code reads like an amount: knownPlaces.ts knows where it is one. */
+  if (KINDS[kind].family !== "number" || kind === "ZIP") return;
   const key = compact(value);
   if (!/^[a-z0-9]+$/.test(key) || !/\d/.test(key)) return;
   if (!/^\d+$/.test(key)) {

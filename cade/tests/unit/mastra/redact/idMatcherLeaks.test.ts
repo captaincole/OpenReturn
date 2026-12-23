@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
+import { numbersIn } from "./numbers";
 
 /*
  * Tax IDs that once reached the model: next to a comma, after a word that is
@@ -129,7 +130,7 @@ describe("nine digits after a word that is also a state code, or after another f
     "Oakland, CA 94606-1234",
     "Boise, ID 837021234",
     "zip 946061234",
-  ])("still leaves the ZIP+4 in %j alone", (text) => expect(findIds(text)).toEqual([]));
+  ])("still leaves the ZIP+4 in %j alone", (text) => expect(numbersIn(text)).toEqual([]));
 });
 
 describe("an ID on the line under a form header that ends in ZIP, phone or a box label", () => {
@@ -213,7 +214,7 @@ describe("less common spellings of a tax ID", () => {
     "The EIN is on file. Rent was 850 123 456",
     "SSN on file, Oakland CA 94606-1234",
     "EIN is on the W-2 and I paid 45000 1250",
-  ])("leaves the unlabeled groups %j alone", (text) => expect(findIds(text)).toEqual([]));
+  ])("leaves the unlabeled groups %j alone", (text) => expect(numbersIn(text)).toEqual([]));
 });
 
 describe("a number sign right before a written tax ID", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findIds } from "../../../../src/mastra/redact/find";
 import { asksForAccount, replyContext } from "../../../../src/mastra/redact/idQuestion";
+import { numbersIn } from "./numbers";
 
 /* What Cade's last message asks for, which decides how a short reply is read. */
 
@@ -48,7 +49,7 @@ describe("asksForAccount", () => {
 
 describe("a reply", () => {
   const values = (reply: string, message: string) =>
-    findIds(reply, replyContext(message)).map(({ kind, value }) => `${kind}:${value}`);
+    numbersIn(reply, replyContext(message)).map(({ kind, value }) => `${kind}:${value}`);
 
   it("is read against the question wherever it stands in Cade's message", () => {
     const message = `What's your bank account number for the refund? ${WHY}`;

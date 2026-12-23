@@ -3,6 +3,7 @@ import { dateForField, sameDate, yearIn } from "./dates";
 import { ID_LABELS } from "./idLabels";
 import { abaChecksumValid, compact, plainNumber, spelling } from "./idText";
 import { emailForField, phoneDigits, phoneForField, phoneLike } from "./phones";
+import { sameCity, sameStreet, sameZip } from "./placeWords";
 
 /*
  * What a kind of value is, one row each: how a refusal names it, which fields
@@ -153,6 +154,35 @@ export const KINDS: Record<Kind, KindRow> = {
     inField: dateForField,
     shown: yearIn,
   },
+  /*
+   * A street, a P.O. box or a unit. A field called "line1" that takes text is a line
+   * of an address; a form's own line 1 is an amount, and never text.
+   */
+  ADDR: {
+    family: "word",
+    name: "a street address",
+    field:
+      /(?:^| )(?:(?<!(?:^| )(?:e?mail|web|ip) )address(?: line ?[12])?|line[12]|street|apt|city state(?: and)? zip(?: code)?)$/,
+    fits: (value) => /\p{L}/u.test(value),
+    same: sameStreet,
+    /* A line break inside it is the document's, not the street's. */
+    inField: (value) => value.replace(/\s+/g, " "),
+  },
+  CITY: {
+    family: "word",
+    name: "a city",
+    field: field("city"),
+    fits: (value) => /^\P{N}+$/u.test(value),
+    same: sameCity,
+  },
+  /* A number, and never swept as one: five digits alone are an amount (knownPlaces.ts). */
+  ZIP: {
+    family: "number",
+    name: "a ZIP code",
+    field: /(?:^|(?<!state|state and) )(?:zip(?: code)?|postal code)$/,
+    fits: (value) => /^\d{5}(?:-?\d{4})?$/.test(value) || /^(?=.*\d)[a-z\d -]{3,10}$/i.test(value),
+    same: sameZip,
+  },
 };
 
 /* The ID a field holds, by its name as label text. */
@@ -166,6 +196,7 @@ export const fieldKind = (label: string): Kind | undefined =>
 const ALIKE: Kind[][] = [
   ["TIN", "SSN", "ITIN", "ATIN"],
   ["TIN", "EIN"],
+  ["ADDR", "CITY"],
 ];
 export const alike = (left: Kind, right: Kind) =>
   left === right || ALIKE.some((group) => group.includes(left) && group.includes(right));

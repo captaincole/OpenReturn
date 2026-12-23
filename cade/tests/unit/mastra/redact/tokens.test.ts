@@ -47,6 +47,13 @@ describe("nextToken", () => {
     ).toEqual(["[ACCT-1y]", "[ACCT-1z]", "[ACCT-1ba]", "[ACCT-1bb]"]);
   });
 
+  /* "Stuart Street" is taken for the house on file; the house is not taken for any house on the street. */
+  it("goes past the letter of a spelling that is not taken for this one", () => {
+    expect(
+      tokens(["ADDR", "2847 Stuart Street"], ["ADDR", "Stuart Street"], ["ADDR", "2847 STUART ST"]),
+    ).toEqual(["[ADDR-1]", "[ADDR-1b]", "[ADDR-1c]"]);
+  });
+
   it("joins a taxpayer ID to the SSN or EIN it is, and keeps an account apart", () => {
     expect(
       tokens(

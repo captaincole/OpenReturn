@@ -71,7 +71,7 @@ describe("a value that can't be mended is hidden as it was read, and its field r
       [40, 120, 9, "BUY 50 Common @ 38.40"],
     );
     const [first, second] = text.split(/\n+/).map(oneLine);
-    expect(first).toBe("12 Elm St, Boise, ID 83702 [EMAIL-1] (?)");
+    expect(first).toBe("[ADDR-1], [CITY-1], ID [ZIP-1] [EMAIL-1] (?)");
     expect(second).toBe("BUY 50 Common @ 38.40");
   });
 });
@@ -91,7 +91,7 @@ it("what was read well is left as it is, and so is a page with a text of its own
   expect(text.split(/\n+/).map(oneLine)).toEqual([
     "Phone: [PHONE-1], fax [PHONE-2]",
     "DOB: [DOB-1982-1]",
-    "Call the IRS at 1-800-829-1040. P.O. Box 12, POB 1982",
+    "Call the IRS at 1-800-829-1040. [ADDR-1], [ADDR-2]",
   ]);
   const page = pageOf([[40, 100, 9, "Lot O1/01/2025, part 7Z0-555-0101, D08 1/2"]]);
   expect(contactsMended(page)).toEqual(page);

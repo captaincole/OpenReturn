@@ -4,6 +4,7 @@ import { type Found, labelFromPrint } from "../redact/idFields";
 import { boxedIds, namedIds } from "../redact/idPrinted";
 import { Claims, cusipValid, UNSURE } from "../redact/idText";
 import { fieldKind, type Kind, KINDS } from "../redact/kinds";
+import { isStreet } from "../redact/placeWords";
 import { kindOf } from "../redact/tokens";
 import { type Box, boxesOf } from "./boxes";
 import { column } from "./columns";
@@ -27,12 +28,13 @@ import { mended, overlap, type Span } from "./slips";
  */
 const isNumber = ({ kind }: { kind: Kind }) => KINDS[kind].family === "number";
 const isLabel = (value: string) => value.split(/\s+/).some((word) => /^[^\d]{2,}$/.test(word));
+/* Under "address" may stand a name or the next label: here a street has a number or a street word. */
+const isValue = (match: { kind: Kind; value: string }) =>
+  match.kind === "ADDR" ? isStreet(match.value) : !(isNumber(match) && isLabel(match.value));
 function foundInBox({ label, text, starts }: Box, page: string): Found[] {
   const context = labelFromPrint(label);
   if (fieldKind(context) === "DOB") return [];
-  const found = findIds(text, context).filter(
-    (match) => match.kind !== "DOB" && !(isNumber(match) && isLabel(match.value)),
-  );
+  const found = findIds(text, context).filter((match) => match.kind !== "DOB" && isValue(match));
   const placeOf = (at: number) => {
     const before = text.slice(0, at).split("\n");
     return starts[before.length - 1] + before.at(-1)!.length;

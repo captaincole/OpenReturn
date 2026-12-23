@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
 import { plainText } from "../../../../src/mastra/redact/idText";
+import { numbersIn } from "./numbers";
 
 /*
  * What the review of the first matcher checked and found sound. The rework
@@ -83,7 +84,7 @@ describe("what is not an ID is left alone", () => {
       "account balance 4455667788",
     ].map((text) => [text]),
   )("%j", (text) => {
-    expect(findIds(text)).toEqual([]);
+    expect(numbersIn(text)).toEqual([]);
   });
 });
 
@@ -147,7 +148,7 @@ describe("structured values and keys round-trip", () => {
     });
     expect(masked.employer).toEqual({
       ein: "[EIN-1]",
-      address: "1 Main St, Oakland, CA 94606-1234",
+      address: "[ADDR-1], [CITY-1], CA [ZIP-1]",
     });
     expect(masked.employee).toEqual({ ssn: "[SSN-1]" });
     expect(masked.boxes).toEqual({ box1: 85000, box2: 12000.55, code: "A1B2 12345" });

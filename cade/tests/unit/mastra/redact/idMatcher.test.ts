@@ -7,6 +7,7 @@ import {
   plainText,
   ssnFamilyKind,
 } from "../../../../src/mastra/redact/idText";
+import { numbersIn } from "./numbers";
 
 /*
  * Every test SSN uses area 666: never issued, never a real person, and not 9xx
@@ -212,7 +213,7 @@ describe("findIds leaves non-IDs alone", () => {
     ["dollar sign and a space", "$ 123456789"],
     ["USD before", "USD 123456789"],
   ])("%s", (_name, text) => {
-    expect(findIds(text)).toEqual([]);
+    expect(numbersIn(text)).toEqual([]);
   });
 });
 

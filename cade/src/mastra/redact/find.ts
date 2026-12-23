@@ -6,6 +6,8 @@ import { type KnownId, knownNumbers, type Span } from "./idKnown";
 import { findNumbers } from "./idMatcher";
 import { read, type Reading } from "./idText";
 import type { Kind } from "./kinds";
+import { knownPlaces } from "./knownPlaces";
+import { findPlaces } from "./places";
 import { type Held, nextToken } from "./tokens";
 
 /*
@@ -45,8 +47,8 @@ export type Sweeper = (
   page?: OnPage,
 ) => Span[];
 
-const FINDERS: Finder[] = [findNumbers, findContacts, findBirthDates];
-const SWEEPERS: Sweeper[] = [knownNumbers, knownContacts, knownBirthDates];
+const FINDERS: Finder[] = [findNumbers, findContacts, findBirthDates, findPlaces];
+const SWEEPERS: Sweeper[] = [knownNumbers, knownContacts, knownBirthDates, knownPlaces];
 
 export interface IdMatch {
   kind: Kind;

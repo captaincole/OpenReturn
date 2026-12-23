@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findIds } from "../../../../src/mastra/redact/find";
+import { numbersIn } from "./numbers";
 
 /*
  * An amount, a count, a year, a ZIP or a word must reach the model as typed,
@@ -48,7 +49,7 @@ describe("a reply to a question that mentions an account but asks for something 
     ["I don't have it, but I made 150000", "What is your account number?"],
     ["Not sure. Maybe 1250?", "What is your account number?"],
   ])("%j answering %j stays", (text, context) => {
-    expect(findIds(text, context)).toEqual([]);
+    expect(numbersIn(text, context)).toEqual([]);
   });
 
   it.each<[string, string, string[]]>([

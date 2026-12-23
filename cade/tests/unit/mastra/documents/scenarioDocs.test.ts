@@ -55,7 +55,7 @@ beforeAll(async () => {
     const shown = await withPageTokens(await createTokenizer(scope), read.pages);
     const name = `${path.basename(path.dirname(path.dirname(file)))}/${path.basename(file)}`;
     const later = await createTokenizer(scope);
-    const first = `[Document "${path.basename(file)}", 1 page, read on the user's computer]\n`;
+    const first = `[Document "form.pdf", 1 page, read on the user's computer]\n`;
     for (const [index, page] of read.pages.entries()) {
       if ("refused" in page) {
         refused.push(`${name} ${page.number}`);

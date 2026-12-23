@@ -90,6 +90,22 @@ describe("the synthetic corpus, from its PDFs", () => {
     expect(sent.map((row) => row.id)).toEqual([]);
   });
 
+  /* The state stays readable. A place name inside a company's or a school's name is the name rules' to hide. */
+  it("sends no street, unit, city or ZIP code of an address (34 rows)", () => {
+    const rows = rowsOf("MUST_REDACT", ["address"]);
+    expect(rows).toHaveLength(34);
+    const parts = rows.flatMap((row) => {
+      const [street, ...rest] = row.value.split(", ");
+      const [, state, zip] = /^([A-Z]{2}) (\d{5})$/.exec(rest.pop()!)!;
+      const city = `${rest.pop()!}, ${state}`;
+      return [street, ...rest, city, zip].map((part) => ({ row, part }));
+    });
+    const lost = parts.filter(({ row, part }) => !plain(pageOf(before, row)).includes(part));
+    const sent = parts.filter(({ row, part }) => plain(pageOf(after, row)).includes(part));
+    expect(lost.map(({ row, part }) => `${row.id} ${part}`)).toEqual([]);
+    expect(sent.map(({ row, part }) => `${row.id} ${part}`)).toEqual([]);
+  });
+
   it("sends every amount and other value the return needs, as often as the page has it", () => {
     const rows = rowsOf("MUST_NOT_REDACT", ["tax_value", "filing_status", "boilerplate"]);
     const changed = rows.filter((row) => {

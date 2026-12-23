@@ -51,10 +51,17 @@ export function nextToken(
   const same = held.filter((each) => alike(each.kind, kind) && KINDS[kind].same(each.value, value));
   const names = new Set(same.map((each) => `${each.kind}-${partsOf(each.token).number}`));
   if (names.size === 1) {
-    const last = Math.max(...same.map((each) => indexOf(partsOf(each.token).letters)));
-    const [first] = same;
-    const { number } = partsOf(first.token);
-    return { kind: first.kind, token: nameOf(first.kind, value, number, lettersOf(last + 1)) };
+    /* The letters of all its spellings: one may be the same as the first and not as this one. */
+    const [name] = names;
+    const letters = held
+      .filter((each) => `${each.kind}-${partsOf(each.token).number}` === name)
+      .map((each) => indexOf(partsOf(each.token).letters));
+    const [{ kind: first, token }] = same;
+    const { number } = partsOf(token);
+    return {
+      kind: first,
+      token: nameOf(first, value, number, lettersOf(Math.max(...letters) + 1)),
+    };
   }
   const numbers = held
     .filter((each) => each.kind === kind)

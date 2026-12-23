@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { findAllIds, findIds, findKnownValues, maskIds } from "../../../../src/mastra/redact/find";
+import { findAllIds, findKnownValues, maskIds } from "../../../../src/mastra/redact/find";
 import { replyContext } from "../../../../src/mastra/redact/idQuestion";
 import { KINDS } from "../../../../src/mastra/redact/kinds";
 import { heldIdsIn } from "../../../../src/mastra/redact/outboundCheck";
 import { type Held, nextToken } from "../../../../src/mastra/redact/tokens";
+import { numbersIn } from "./numbers";
 
 /*
  * Which dates are birth dates. A wrong yes hides a date the tax turns on, a wrong
  * no sends a birthday, so both sides are here in equal measure.
  */
 
-const found = (text: string, context = "") => findIds(text, context).map(({ value }) => value);
+const found = (text: string, context = "") => numbersIn(text, context).map(({ value }) => value);
 const answered = (reply: string, message: string) => found(reply, replyContext(message));
 const THIS_YEAR = new Date().getFullYear();
 

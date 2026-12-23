@@ -35,6 +35,8 @@ type Content =
 
 /* What the model knows when it answers: one step of a turn. */
 export interface Step {
+  /* The system messages: Cade's instructions, his memory and what the app adds. */
+  system: string;
   /* The last user message as the model was shown it. */
   said: string;
   /* Tool results since that message: 0 on the first call of the turn. */
@@ -62,7 +64,9 @@ const textOf = (message: Prompt[number]) =>
 function respond({ prompt, tools }: CallOptions): Content {
   const lastUser = prompt.map((message) => message.role).lastIndexOf("user");
   const results = prompt.slice(lastUser).filter((message) => message.role === "tool");
+  const system = prompt.filter((message) => message.role === "system");
   return script({
+    system: system.map(textOf).join("\n"),
     said: textOf(prompt[lastUser]),
     step: results.length,
     lastResult: results.length ? JSON.stringify(results.at(-1)!.content) : "",

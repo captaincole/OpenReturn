@@ -4,6 +4,7 @@ import { replyContext } from "../../../../src/mastra/redact/idQuestion";
 import { KINDS } from "../../../../src/mastra/redact/kinds";
 import { heldIdsIn } from "../../../../src/mastra/redact/outboundCheck";
 import { nextToken } from "../../../../src/mastra/redact/tokens";
+import { numbersIn } from "./numbers";
 
 /*
  * Phone numbers and email addresses: what is one, what is a public line, and
@@ -12,7 +13,7 @@ import { nextToken } from "../../../../src/mastra/redact/tokens";
  */
 
 const found = (text: string, context = "") =>
-  findIds(text, context).map(({ kind, value }) => `${kind}:${value}`);
+  numbersIn(text, context).map(({ kind, value }) => `${kind}:${value}`);
 const answered = (reply: string, message: string) => found(reply, replyContext(message));
 
 /*

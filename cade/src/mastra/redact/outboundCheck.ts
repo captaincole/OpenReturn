@@ -25,6 +25,9 @@ import { allValues } from "../db/idVault";
  *
  * A shorter account can equal an amount, and stopping a turn over an amount
  * would be a fault of its own.
+ *
+ * And it looks for a street with its house number, as it was first written: a
+ * number and a name of two words or more are no chance.
  */
 
 /* What the check reads of a vault entry. The kind of a contact was said, or is its form. */
@@ -32,14 +35,34 @@ interface HeldValue {
   value: string;
   kind?: string;
 }
+/* How many of them stand in a text. */
+type Check = (text: string) => number;
 
 /* A whole run of digits, or nine digits in one of the two groupings, with no digit on either side. */
 const DIGITS = /(?<!\d)(?:\d{3}-\d{2}-\d{4}|\d{2}-\d{7}|\d+)(?!\d)/g;
 
+/* The end of a line is a space. Two columns with a wide gap between them are no street. */
+const small = (text: string) => text.toLowerCase().replace(/[ \t]*\n[ \t]*/g, " ");
+/* How many of the streets on file stand in a text, in capitals or not. */
+function streetsIn(held: ReadonlyArray<HeldValue>): Check | undefined {
+  const streets = held
+    .map(({ value }) => small(value))
+    .filter((value) => /^\d{1,6}[a-z]? .*\p{L}{3,}.* \p{L}{2,}$/u.test(value));
+  if (streets.length === 0) return undefined;
+  return (text) => {
+    const plain = ` ${small(text)} `;
+    return streets.filter((street) => {
+      const at = plain.indexOf(street);
+      const beside = at < 0 ? "" : plain[at - 1] + plain[at + street.length];
+      return at >= 0 && !/[\p{L}\d]/u.test(beside);
+    }).length;
+  };
+}
+
 export class OutboundIdError extends Error {
   constructor(readonly count: number) {
     super(
-      `The request to the model was stopped and nothing was sent: an ID number on file was ` +
+      `The request to the model was stopped and nothing was sent: a value on file was ` +
         `still in it after redaction (${count} found). This is a fault in REDACT_IDS, not in ` +
         `what you typed. Please report it.`,
     );
@@ -70,7 +93,7 @@ const datesOf = (text: string) =>
 
 const TEN_DIGITS = /(?<!\d)\(?\d{3}\)?[-. ]{0,2}\d{3}[-. ]?\d{4}(?!\d)/g;
 /* Counts the phone numbers, addresses and birth dates on file in a text; undefined when none are. */
-function contactsIn(held: ReadonlyArray<HeldValue>): ((text: string) => number) | undefined {
+function contactsIn(held: ReadonlyArray<HeldValue>): Check | undefined {
   const phones = new Set<string>();
   const addresses = new Set<string>();
   const births = new Set<string>();
@@ -95,8 +118,8 @@ function contactsIn(held: ReadonlyArray<HeldValue>): ((text: string) => number) 
   };
 }
 
-/* How many times a value from `held` is written out under `request`, in any string, key or number. */
-export function heldIdsIn(request: unknown, held: ReadonlyArray<HeldValue>): number {
+/* Tax IDs, routing numbers and accounts, by their digits. */
+function numbersIn(held: ReadonlyArray<HeldValue>): Check | undefined {
   const numbers = new Set<string>();
   for (const { kind, value } of held) {
     /* "04121982" typed for a birth date: eight digits that may be an amount. */
@@ -105,16 +128,20 @@ export function heldIdsIn(request: unknown, held: ReadonlyArray<HeldValue>): num
     if (/^\d{9}$/.test(digits)) numbers.add(digits);
     else if (/^\d{8,}$/.test(value)) numbers.add(value);
   }
-  const contacts = contactsIn(held);
-  if (numbers.size === 0 && !contacts) return 0;
+  if (numbers.size === 0) return undefined;
+  return (text) =>
+    [...text.matchAll(DIGITS)].filter(([written]) => numbers.has(written.replaceAll("-", "")))
+      .length;
+}
 
-  const inText = (text: string) => {
-    let found = contacts?.(text) ?? 0;
-    for (const [written] of text.matchAll(DIGITS)) {
-      if (numbers.has(written.replaceAll("-", ""))) found += 1;
-    }
-    return found;
-  };
+/* What each looks for in a filing's values; nothing to look for, no check. */
+const CHECKS = [numbersIn, contactsIn, streetsIn];
+
+/* How many times a value from `held` is written out under `request`, in any string, key or number. */
+export function heldIdsIn(request: unknown, held: ReadonlyArray<HeldValue>): number {
+  const checks = CHECKS.flatMap((checkFor) => checkFor(held) ?? []);
+  if (checks.length === 0) return 0;
+  const inText = (text: string) => checks.reduce((sum, check) => sum + check(text), 0);
   const under = (value: unknown): number => {
     if (typeof value === "string") return inText(value);
     /* A provider is sent a number as its digits. */
@@ -137,7 +164,7 @@ export async function stopIfHeldIdsRemain(request: unknown, scope: Scope): Promi
   const count = heldIdsIn(request, await allValues(scope));
   if (count === 0) return;
   console.error(
-    `[id-redactor] request stopped before the model: ${count} ID number(s) on file still in it`,
+    `[id-redactor] request stopped before the model: ${count} value(s) on file still in it`,
   );
   throw new OutboundIdError(count);
 }

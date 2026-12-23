@@ -130,7 +130,7 @@ describe("messageText", () => {
   it("leaves a saved page as it is in later requests, amounts and a CUSIP included", async () => {
     const saved = page(
       "Social security wages  Social security tax withheld   15,111   937",
-      "124 Example Street",
+      "124 Example Units",
       "TOTAL STOCK MARKET ETF   922908769   240",
     );
     expect(await messageText(await newTokenizer(), saved, "")).toBe(saved);

@@ -102,7 +102,7 @@ function valueKind(value: string, label: string): Kind | undefined {
   if (TOKEN_NAME.test(value)) return undefined;
   if (SLUG_LABELS.has(label)) return slugKind(value);
   const kind = fieldKind(label);
-  /* A phone number or a date is read by its own finder (contacts.ts). */
+  /* Contacts, dates and words are read by finders of their own. */
   if (!kind || KINDS[kind].family !== "number") return undefined;
   if (kind === "ID" && isClaimNumber(value)) return undefined;
   if (kind === "ACCT") {
