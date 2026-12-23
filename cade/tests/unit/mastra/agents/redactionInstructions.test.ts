@@ -14,7 +14,8 @@ const { cadeDeductions } = await import("../../../../src/mastra/agents/cadeDeduc
 const { cadeInstructions } = await import("../../../../src/mastra/agents/cade.instructions");
 const { cadeDeductionsInstructions } =
   await import("../../../../src/mastra/agents/cadeDeductions.instructions");
-const { redactionRules } = await import("../../../../src/mastra/agents/redaction.instructions");
+const { isOwnInstructions, redactionRules } =
+  await import("../../../../src/mastra/agents/redaction.instructions");
 const { UNSURE } = await import("../../../../src/mastra/redact/idText");
 
 const conversations = [
@@ -28,8 +29,8 @@ const conversations = [
 ] as const;
 
 /* What the agent itself would send as its system text on a request made now. */
-const promptOf = (agent: (typeof conversations)[number]["agent"]) =>
-  agent.getInstructions({ requestContext: new RequestContext() });
+const promptOf = (agent: (typeof conversations)[number]["agent"], userId = "owner-1") =>
+  agent.getInstructions({ requestContext: new RequestContext([["userId", userId]]) as never });
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -56,6 +57,17 @@ describe.each(conversations)(
       expect(redactionRules(conversation).split("\n\n")).toHaveLength(2);
       vi.stubEnv("REDACT_IDS", "0");
       expect(await promptOf(agent)).toBe(off);
+    });
+
+    it("are the same for every taxpayer, and only as a whole left out of redaction", async () => {
+      vi.stubEnv("REDACT_IDS", "1");
+      const on = (await promptOf(agent)) as string;
+      expect(await promptOf(agent, "owner-2")).toBe(on);
+      expect(isOwnInstructions(on)).toBe(true);
+      /* What Mastra or the app may one day add to them is covered, and they with it. */
+      for (const other of [`${on}\n\nLives in Oakland, CA`, `Dana. ${on}`, `${on}\n`, ""]) {
+        expect(isOwnInstructions(other)).toBe(false);
+      }
     });
 
     it("tell Cade what a token is, how a document reaches him, and what to do about its gaps", () => {

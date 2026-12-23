@@ -12,6 +12,7 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 const filings = await import("../../../../src/mastra/db/filings");
 const vault = await import("../../../../src/mastra/db/idVault");
 const { IdRedactor } = await import("../../../../src/mastra/agents/idRedactor");
+const { withRedactionRules } = await import("../../../../src/mastra/agents/redaction.instructions");
 const { ATTACHMENT_WITHHELD } = await import("../../../../src/mastra/redact/attachments");
 const { REFUSALS } = await import("../../../../src/mastra/documents/page");
 
@@ -260,6 +261,20 @@ describe("IdRedactor", () => {
     expect(sent(out)).not.toContain('"type":"file"');
     expect(sent(out)).toContain("was not read");
     expect(sent(prompt)).toContain("666-47-2001");
+  });
+
+  it("leaves an agent's own instructions as written, and covers any other system message", async () => {
+    process.env.REDACT_IDS = "1";
+    const own = withRedactionRules("Example: SSN 666-47-3001 goes on line 1.", "return")();
+    const prompt = [
+      { role: "system", content: own },
+      { role: "system", content: "Plan: confirm SSN 666-47-3001" },
+      { role: "user", content: [{ type: "text", text: "My SSN is 666-47-3001" }] },
+    ];
+    const out = await new IdRedactor().processLLMRequest({ prompt, requestContext } as never);
+    expect(sent(out)).toContain("Example: SSN 666-47-3001 goes on line 1.");
+    expect(sent(out)).toContain("Plan: confirm SSN [SSN-1]");
+    expect(sent(out)).toContain("My SSN is [SSN-1]");
   });
 
   it("leaves out an unsigned reasoning block that holds an ID, with its legacy copy", async () => {

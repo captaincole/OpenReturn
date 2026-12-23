@@ -27,9 +27,25 @@ export function redactionRules(conversation: Conversation): string {
   return `## ID redaction is on\n\n${sentences.join(" ")}`;
 }
 
+/* The instructions this file gave out, whole. */
+const OWN = new Set<string>();
+/*
+ * Whether a system message is an agent's own instructions. They hold nothing of
+ * anyone's, so IdRedactor leaves them as written: a value on file that is also an
+ * example in them ("Oakland, CA") would otherwise turn into a token there, and the
+ * words around it would say what the token stands for.
+ */
+export const isOwnInstructions = (text: string) => OWN.has(text);
+
 /*
  * An agent's instructions as a function: Mastra calls it on every request, so the
  * flag is read then, not when the module loads.
+ *
+ * Call it as the module loads, with text written in this repo. IdRedactor sends on
+ * what it is given as it stands, so nothing of a filing may ever be in it.
  */
-export const withRedactionRules = (instructions: string, conversation: Conversation) => () =>
-  redactIds() ? `${instructions}\n\n${redactionRules(conversation)}` : instructions;
+export function withRedactionRules(instructions: string, conversation: Conversation) {
+  const all = `${instructions}\n\n${redactionRules(conversation)}`;
+  OWN.add(all);
+  return () => (redactIds() ? all : instructions);
+}

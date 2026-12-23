@@ -18,6 +18,7 @@ import {
 import { replyContext } from "../redact/idQuestion";
 import { stopIfHeldIdsRemain } from "../redact/outboundCheck";
 import { requireUserContext } from "../tools/core/userContext";
+import { isOwnInstructions } from "./redaction.instructions";
 
 /*
  * Keeps ID numbers and files away from the model while REDACT_IDS is on. A file
@@ -270,7 +271,9 @@ export class IdRedactor implements Processor {
     for (const entry of args.prompt) {
       const message = withoutMastraMetadata(entry);
       if (message.role === "system") {
-        prompt.push({ ...message, content: await tokenizer.text(message.content) });
+        const own = isOwnInstructions(message.content);
+        const content = own ? message.content : await tokenizer.text(message.content);
+        prompt.push({ ...message, content });
         continue;
       }
       /* A bare reply needs no label here: the message hooks stored it as tokens. */
@@ -280,7 +283,10 @@ export class IdRedactor implements Processor {
       if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
     }
     /* Last, sharing nothing with the tokenizer: a number the vault holds stops the request. */
-    await stopIfHeldIdsRemain(prompt, await scopeOf(args));
+    const theirs = prompt.filter(
+      ({ role, content }) => role !== "system" || !isOwnInstructions(content),
+    );
+    await stopIfHeldIdsRemain(theirs, await scopeOf(args));
     return { prompt };
   }
 }
