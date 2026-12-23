@@ -7,7 +7,7 @@ import { nameLabel } from "./nameLabels";
 import { namesByShape } from "./nameShapes";
 import { namesInReply, namesInText } from "./nameTalk";
 import { hasFormWord, isBusiness, isPerson, looksNamed, type Person, personAt } from "./people";
-import { isGiven, isOneWord, isOwnText } from "./words";
+import { isEverydayText, isGiven, isOneWord, isOwnText } from "./words";
 
 /*
  * Finds the names of people. There is no language model on this computer to tell a
@@ -28,6 +28,9 @@ const spansOf = ({ words }: Person): Span[] => words.map(({ start, end }) => ({ 
 
 /* What may follow a name on its line: an aside, a number, another column. Prose goes on with a word. */
 const ENDS = new RegExp(`^(?:$|\\n|  |\\t|,? ?[(|;:\\u2013\\u2014\\d${TOKEN_CHAR}-]|\\.(?:\\s|$))`);
+/* "Additional information", "Class of stock": under a label that was left blank stands the next one. */
+const isPrint = ({ words }: Person) =>
+  words.length > 1 && words.every(({ text, key }) => isEverydayText(text) && !isGiven(key));
 /* "Same", "None", "Individual": one word that is a form's own is an answer, not a name. */
 const isAnswer = ({ words }: Person) =>
   words.length === 1 && isOwnText(words[0].text) && !isGiven(words[0].key);
@@ -54,7 +57,11 @@ function underLabel(src: string, from: number, label: string, small: boolean): S
     const rest = src.slice(person.end, start + line.length);
     start += line.length + 1;
     const usable =
-      person.words.length > 0 && ENDS.test(rest) && !hasFormWord(person) && !isBusiness(line);
+      person.words.length > 0 &&
+      ENDS.test(rest) &&
+      !hasFormWord(person) &&
+      !isPrint(person) &&
+      !isBusiness(line);
     const sure = first && says.said ? surname || !isAnswer(person) : looksNamed(person);
     const fits =
       says.who === "person" || (says.who === "either" ? looksNamed(person) : isPerson(person));
@@ -72,7 +79,9 @@ function inField(src: string, from: number): Span[] {
   if (isBusiness(value)) return [];
   const person = personAt(src, src.indexOf(value, from), { small: true, list: true });
   const whole = person.end >= from + value.length - 1;
-  return whole && !hasFormWord(person) ? spansOf(person) : [];
+  /* A box may be called as a field is. "Long Page" is a name there, "Class of stock" the next label. */
+  const isLabel = isPrint(person) && / \p{Ll}/u.test(value) && hasUpper(value);
+  return whole && !hasFormWord(person) && !isLabel ? spansOf(person) : [];
 }
 
 /* A field inside text: a rejected tool call quotes its own arguments. */

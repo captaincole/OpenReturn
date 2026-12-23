@@ -109,6 +109,19 @@ describe("a number in a box", () => {
   });
 });
 
+/* Also where no SSN is issued with such digits: the row says what they are. */
+it("every number of a row with one label is an SSN", async () => {
+  const { taken } = await shown([
+    [40, 100, 9, "(3) SSN"],
+    [160, 100, 9, "666473826"],
+    [260, 100, 9, "400008815"],
+    [360, 100, 9, "400008816"],
+    [40, 116, 9, "(4) Relationship"],
+    [160, 116, 9, "Daughter"],
+  ]);
+  expect(taken).toEqual(["SSN 666473826", "SSN 400008815", "SSN 400008816"]);
+});
+
 describe("a number in cells of its own", () => {
   const cells = (label: string, ...groups: string[]): Print[] => [
     [40, 100, 7, label],

@@ -92,6 +92,10 @@ const IBAN = /(?<!\w)[A-Z]{2}\d{2}(?: ?[A-Z\d]{4}){3,7}(?: ?[A-Z\d]{1,3})?(?!\w)
 const ACCOUNT_CELLS =
   /(?:account|acct)\.? (?:number|no\.?|#)(?: ?\([^)\n]{0,30}\))?:?(?: {2,}|[^\S\n]*\n\s*)(\d{3,6}(?: {2,}\d{3,6}){2,})(?=[^\S\n]*(?:\n|$))/gi;
 
+/* Form 1040 has the dependents side by side, and one label for the row: "(3) SSN   666473826   666121234". */
+const SSN_ROW =
+  /^[^\S\n]*(?:\S[^\n]*? {2,})?(?:\(\d\) )?(?:SSN|[Ss]ocial [Ss]ecurity (?:[Nn]o\.?|[Nn]umbers?))((?: {2,}\d{3}([- ]?)\d{2}\2\d{4})+)(?= {2}|$)/gm;
+
 /* The identifiers that a page's text names, or that have a form of their own. */
 export function namedIds(text: string): Found[] {
   const found: Found[] = [];
@@ -99,6 +103,12 @@ export function namedIds(text: string): Found[] {
     found.push({ kind, start, end, explicit: true });
   for (const { 0: words, index } of text.matchAll(LAST_FOUR)) {
     add("SSN", index + words.length - 4, index + words.length);
+  }
+  for (const { 0: line, 1: cells, index } of text.matchAll(SSN_ROW)) {
+    const from = index + line.length - cells.length;
+    for (const cell of cells.matchAll(/\d(?:[- ]?\d){8}/g)) {
+      add("SSN", from + cell.index, from + cell.index + cell[0].length);
+    }
   }
   for (const { 0: iban, index } of text.matchAll(IBAN)) {
     if (/\d{4}.*\d{4}/.test(iban)) add("ACCT", index, index + iban.length);

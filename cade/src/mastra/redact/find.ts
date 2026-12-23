@@ -14,6 +14,7 @@ import { findOrgs } from "./orgs";
 import { findPlaces } from "./places";
 import { isState } from "./placeWords";
 import { type Held, nextToken } from "./tokens";
+import { isEverydayText } from "./words";
 
 /*
  * Finds what a model must not see in a text, and says what each value is. Two
@@ -164,7 +165,7 @@ function parted(claims: Claim[], src: string): Claim[] {
     const ends = [...inside.map(({ start }) => start), guess.end];
     return starts.flatMap((start, index) => {
       const words = /[\p{L}\d]{2}.*[\p{L}\d.]|[\p{L}\d]{2}/u.exec(src.slice(start, ends[index]));
-      if (!words) return [];
+      if (!words || isEverydayText(words[0])) return [];
       const from = start + words.index;
       return [{ ...guess, start: from, end: from + words[0].length }];
     });

@@ -92,7 +92,7 @@ export const isPublicBody = (text: string) => PUBLIC.test(text);
  * "$ 1,200.00", "Provider's address". A company can be called by any word but these.
  */
 const NO_NAME =
-  /(?<!\p{L})(?:nos?\.|#|numbers?|address|names?|tins?|rtn|ssn|ein|itin|forms?|copy|dates?|box|checkbox|notices?|instructions|income|wages|amounts?|withheld|distributions?|signature|occupation|relationship|telephone|phone|zip|file|filing|recipients?|payers?|payees?|taxpayers?|employees?|beneficiary|statement|page|total|site|director|reported|subtotal|corrected|void|omb|winnings|proceeds|dividends?|see|check if)(?!\p{L})/iu;
+  /(?<!\p{L})(?:nos?\.|#|numbers?|address|names?|tins?|rtn|ssn|f?ein|itin|forms?|copy|dates?|box|checkbox|notices?|instructions|income|wages|amounts?|withheld|distributions?|signature|occupation|relationship|telephone|phone|zip|file|filing|recipients?|payers?|payees?|taxpayers?|employees?|beneficiary|statement|page|total|site|director|reported|subtotal|corrected|void|omb|winnings|proceeds|dividends?|category|etc|see|check if)(?!\p{L})/iu;
 /* A word that a label has and a name has not. */
 export const saysLabel = (text: string) =>
   NO_NAME.test(text) || nameLabel(labelFromPrint(text)) !== undefined;
@@ -107,8 +107,9 @@ export function isLabelWords(text: string): boolean {
   return words.length === 0 || (form / words.length > 0.6 && !hasEnding(text));
 }
 export const isLabelText = (text: string) =>
-  /^\(?(?:\d{1,2}[a-z]?|[A-Z]\d{1,2})\)? \D|:$|\$|\d[\d,]*\.\d{2}(?!\d)|^\W*$/.test(text) ||
-  isLabelWords(text);
+  /^\(?(?:\d{1,2}[a-z]?|[A-Z]\d{1,2})\)? \D|^\([a-z]\) |^Part [IVX]+$|^Column$|:$|\$|\d[\d,]*\.\d{2}(?!\d)|^\W*$/.test(
+    text,
+  ) || isLabelWords(text);
 
 /* "Dana Whitfield", "WHITFIELD, DANA R": a landlord or a payer can be a person (names.ts). */
 export const isPersonName = (text: string) => {

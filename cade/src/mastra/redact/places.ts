@@ -137,7 +137,7 @@ function readHeading(scan: Scan, cell: Cell): void {
   if (!words.every(isHeadWord)) return;
   const said = saidBy(labelFromPrint(textOf(words)));
   const value = said && below(scan, cell);
-  if (!value || value.words.every(isLabel)) return;
+  if (!value || value.words.every(isLabel) || value.words.at(-1)!.after.includes(":")) return;
   if (said === "city" && isRest(value.words, true) && value.words.length <= 3) {
     scan.add("CITY", value.words, 0, value.words.length);
   }

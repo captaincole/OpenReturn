@@ -10,7 +10,15 @@ import {
 } from "./placeForms";
 import type { Cell, PlaceWord } from "./placeLines";
 import { addStreet, IS_ZIP, type Scan, stateWords, textOf } from "./placeScan";
-import { CORPORATE, isCountry, isFormWord, isMonth, isProvince, isState } from "./placeWords";
+import {
+  CORPORATE,
+  isCounted,
+  isCountry,
+  isFormWord,
+  isMonth,
+  isProvince,
+  isState,
+} from "./placeWords";
 
 /*
  * The parts of an address that have no form of their own: "The Old Mill", "5013
@@ -31,7 +39,7 @@ export function segmentsOf(words: PlaceWord[]): Array<[number, number]> {
 }
 
 const NOTHING =
-  /^(?:same(?: as .*)?|see .*|n\/?a|none|unknown|various|not .*|tel|phone|fax|email|yes|no(?: .*)?|ok(?:ay)?|sure|thanks?.*)$/i;
+  /^(?:same(?: as .*)?|(?:see|enter|if|check|attach|add|multiply|subtract|include) .*|n\/?a|none|unknown|various|not .*|tel|phone|fax|email|yes|no(?: .*)?|ok(?:ay)?|sure|thanks?.*)$/i;
 const ASIDE = /^(?:tel|phone|telephone|fax|e-?mail)$/i;
 const TITLE = /^(?:n\.?a|cpa|esq|jr|sr|trustee|executor)$/i;
 export const isLabel = (word: PlaceWord) =>
@@ -47,6 +55,8 @@ export function isRest(words: PlaceWord[], typed = false): boolean {
   if (!/\p{L}/u.test(text) || text.includes(TOKEN_CHAR) || ASIDE.test(words[0].text)) return false;
   if (NOTHING.test(text) || isState(text) || isProvince(text) || isCountry(text)) return false;
   if (isNumberedRoad(words)) return true;
+  /* "100 sh", "4 Commercial": a count, or a choice of a form. */
+  if (/^\d/.test(words[0].text) && words[1] && isCounted(words[1].text)) return false;
   /* "14 State", "X Yes". */
   if (words.every(({ text: word }) => isFormWord(word) || word.length < 3)) return false;
   if (isCounty(words) || /^c\/o$/i.test(text) || TITLE.test(text) || CORPORATE.test(text))

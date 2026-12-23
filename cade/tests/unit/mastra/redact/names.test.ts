@@ -14,6 +14,15 @@ const names = (text: string, context = "") =>
     .filter(({ kind }) => kind === "NAME")
     .map(({ value }) => value);
 
+/* What stands under a label that was left blank is the next label. */
+it.each([
+  "Additional information (see instructions)",
+  "Class of stock",
+  "First-Year Certification",
+])("%j under the label of a name is print", (text) => {
+  expect(findIds(text, "if joint tax return spouses first name")).toEqual([]);
+});
+
 describe("under a label or in a field", () => {
   it.each([
     [

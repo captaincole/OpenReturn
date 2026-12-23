@@ -228,7 +228,7 @@ export const isFormWord = (word: string) =>
 /* A number before one of these counts something, or numbers a box: "a 4 wheel drive", "2 Principal place". */
 const COUNTED = setOf(`
   principal tax number no address name wheel hour hours minute minutes mile miles day days week weeks month months
-  year years percent shares bedroom bedrooms dollars sf ft feet acre acres units line lines box part form forms schedule page copy section`);
+  year years percent shares sh shs add commercial vacation/short-term bedroom bedrooms dollars sf ft feet acre acres units line lines box part form forms schedule page copy section`);
 export const isCounted = (word: string) => COUNTED.has(word.toLowerCase());
 /* Of these and a form's words, the ones that streets are named with: "9 Mile Road", "14 Page Street", "County Line Road". */
 const IN_STREETS = setOf("mile miles acre acres page day line section box wheel ft");

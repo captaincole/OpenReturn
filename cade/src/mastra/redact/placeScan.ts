@@ -116,8 +116,8 @@ export function stateWords(words: PlaceWord[], at: number): number {
       /^city$/i.test(isEnd(part[count - 1]) ? "" : (words[at + count]?.text ?? ""))
     )
       continue;
-    /* "in" and "or" are states only before a ZIP code. */
-    const word = /^[a-z]/.test(text) && ALSO_WORDS.has(text.toUpperCase());
+    /* "in" and "or" are states only before a ZIP code, and so is "XYZ Co.". */
+    const word = text === "Co" || (/^[a-z]/.test(text) && ALSO_WORDS.has(text.toUpperCase()));
     return word && !IS_ZIP.test(words[at + count]?.text ?? "") ? 0 : count;
   }
   return 0;
