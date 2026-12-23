@@ -98,6 +98,31 @@ describe("a page with tokens", () => {
     expect(text).toBe("SSN [SSN-1] (?)\nTips 20.00, wages 148,500.00 (?)");
   });
 
+  it("covers what a scan made of a name in its box, and marks it", async () => {
+    const scan = pageOf([
+      [40, 100, 6, "Employee's first name and initial"],
+      [160, 100, 6, "Last name"],
+      [40, 112, 9, "MAGNU5 E"],
+      [160, 112, 9, "HALV0RSEN-NG"],
+      [40, 200, 9, "Paid to Dana Thornfield"],
+      [40, 220, 9, "Dana Thorfield, Thornfield"],
+    ]);
+    const words = scan.words.map((word) => ({ ...word, ocr: true as const }));
+    const [{ text }] = await withPageTokens(await newTokenizer(), [{ ...scan, words }]);
+    expect(text).toMatch(/\n\[NAME-1\] \(\?\) E +\[NAME-2\] \(\?\)\n/);
+    expect(text).toContain("Paid to [NAME-3] [NAME-4]\n");
+    expect(text).toContain("[NAME-3] [NAME-5] (?), [NAME-4]");
+  });
+
+  it("covers a name on the first page that only the second one labels", async () => {
+    const [first, second] = await shown(
+      [[40, 100, 9, "Summary for Okonedo, page 1 of 2"]],
+      [[40, 100, 9, "Your signature: Ada Okonedo"]],
+    );
+    expect(first).toBe("Summary for [NAME-2], page 1 of 2");
+    expect(second).toBe("Your signature: [NAME-1] [NAME-2]");
+  });
+
   it("says what else stands on the page", async () => {
     const page = { ...pageOf([[40, 100, 9, "Statement"]]), notes: ["picture" as const] };
     const [{ text }] = await withPageTokens(await newTokenizer(), [page]);

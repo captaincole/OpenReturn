@@ -4,6 +4,7 @@ import { type Found, labelFromPrint } from "../redact/idFields";
 import { boxedIds, namedIds } from "../redact/idPrinted";
 import { Claims, cusipValid, UNSURE } from "../redact/idText";
 import { fieldKind, type Kind, KINDS } from "../redact/kinds";
+import { misreadNames } from "../redact/knownNames";
 import { isStreet } from "../redact/placeWords";
 import { kindOf } from "../redact/tokens";
 import { type Box, boxesOf } from "./boxes";
@@ -115,20 +116,40 @@ function prepared(page: Page) {
   };
 }
 
-/* A date with no such day, or a phone number short of a digit: its own field refuses it. */
-function isReadable({ start, end, token }: Span & { token: string }, text: string): boolean {
+type Tokened = Span & { token: string };
+
+/* Whether the field of its kind takes a value: not a date with no such day, or a phone number short of a digit. */
+function isReadable(kind: Kind, value: string): boolean {
   try {
-    KINDS[kindOf(token)].inField?.(text.slice(start, end), []);
+    KINDS[kind].inField?.(value, []);
     return true;
   } catch {
     return false;
   }
 }
 
+/*
+ * The finds that OCR misread, where it shows only once they are found: in what they
+ * hold, and for a name, which no word list calls wrong, beside the page's other names.
+ */
+function misreadIn(spans: Tokened[], text: string): Span[] {
+  const values = spans.map((span) => ({
+    span,
+    kind: kindOf(span.token),
+    value: text.slice(span.start, span.end),
+  }));
+  const names = misreadNames(
+    values.filter(({ kind }) => kind === "NAME").map(({ value }) => value),
+  );
+  return values
+    .filter(({ kind, value }) => !isReadable(kind, value) || (kind === "NAME" && names.has(value)))
+    .map(({ span }) => span);
+}
+
 async function pageText(page: ReturnType<typeof prepared>, tokenizer: Tokenizer): Promise<string> {
   const { text, notes } = page;
   const spans = await tokenizer.spans(text, page);
-  const slips = page.scanned ? spans.filter((span) => !isReadable(span, text)) : [];
+  const slips = page.scanned ? misreadIn(spans, text) : [];
   const unsure = page.words.filter(
     (word) => word.unsure || (word.ocr && slips.some((slip) => overlap(word, slip))),
   );

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { findIds } from "../../../../src/mastra/redact/find";
 import { asksForAccount, replyContext } from "../../../../src/mastra/redact/idQuestion";
 import { numbersIn } from "./numbers";
 
@@ -206,7 +205,7 @@ describe("a reply", () => {
   });
 
   it("that gives a routing number nobody asked for keeps both fields open to it", () => {
-    const found = findIds("021000021 4455667788", replyContext("What's your account number?"));
+    const found = numbersIn("021000021 4455667788", replyContext("What's your account number?"));
     expect(found.map(({ kind, also }) => [kind, also])).toEqual([
       ["RTN", "ACCT"],
       ["ACCT", undefined],
@@ -267,7 +266,7 @@ describe("a reply", () => {
     const started = performance.now();
     for (const filler of ["*", "_", " ", "\t", ".", "?", "where ", "\n"]) {
       const message = `What's your account number? ${filler.repeat(1_000_000 / filler.length)}`;
-      findIds("4455667788", replyContext(message));
+      numbersIn("4455667788", replyContext(message));
     }
     expect(performance.now() - started).toBeLessThan(4000);
   });

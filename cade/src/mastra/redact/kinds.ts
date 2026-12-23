@@ -4,6 +4,7 @@ import { ID_LABELS } from "./idLabels";
 import { abaChecksumValid, compact, plainNumber, spelling } from "./idText";
 import { emailForField, phoneDigits, phoneForField, phoneLike } from "./phones";
 import { sameCity, sameStreet, sameZip } from "./placeWords";
+import { sameName } from "./words";
 
 /*
  * What a kind of value is, one row each: how a refusal names it, which fields
@@ -80,6 +81,17 @@ const taxId = (name: string, words: string): KindRow => ({
   fits: nineDigits,
   same: sameTaxId,
 });
+
+/*
+ * A field that holds a person's name, or a word of one. A field that is only
+ * called "name" says nothing: tool output is full of the names of forms and rules.
+ */
+const NAME_FIELDS =
+  "(?:first|last|middle|full|legal|maiden|given|family) ?names?|name (?:first|last|middle)|" +
+  "(?:taxpayer|spouse|employee|dependent|child|student|recipient|borrower|insured|beneficiary|" +
+  "partner|shareholder|owner|holder|designee|preparer|donor|participant|patient|person|claimant|" +
+  "individual|decedent|executor|guardian|prior|annuitant|transferee|representative)s? names?|" +
+  "name at birth|names on return";
 
 /*
  * An account field must say "number" (accountNumber, acct): a field named just
@@ -183,6 +195,13 @@ export const KINDS: Record<Kind, KindRow> = {
     fits: (value) => /^\d{5}(?:-?\d{4})?$/.test(value) || /^(?=.*\d)[a-z\d -]{3,10}$/i.test(value),
     same: sameZip,
   },
+  NAME: {
+    family: "word",
+    name: "a person's name",
+    field: field(NAME_FIELDS),
+    fits: (value) => /\p{L}{2}/u.test(value),
+    same: sameName,
+  },
 };
 
 /* The ID a field holds, by its name as label text. */
@@ -191,12 +210,13 @@ export const fieldKind = (label: string): Kind | undefined =>
 
 /*
  * Kinds one value can have at the same time. A TIN names a person or a business;
- * a person's is an SSN, an ITIN or an ATIN.
+ * a person's is an SSN, an ITIN or an ATIN. A family may be called as its town or
+ * its street.
  */
 const ALIKE: Kind[][] = [
   ["TIN", "SSN", "ITIN", "ATIN"],
   ["TIN", "EIN"],
-  ["ADDR", "CITY"],
+  ["NAME", "CITY", "ADDR"],
 ];
 export const alike = (left: Kind, right: Kind) =>
   left === right || ALIKE.some((group) => group.includes(left) && group.includes(right));

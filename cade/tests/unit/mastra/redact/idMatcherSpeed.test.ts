@@ -79,9 +79,9 @@ describe("matcher time on a long paste", () => {
     expect(found).toEqual(["666-12-3456", "011000015", "4455667788"]);
   });
 
-  it("costs next to nothing for a text with no digit", () => {
+  it("costs little for a text with no digit, which may hold names", () => {
     const words = "The taxpayer asked about the standard deduction. ".repeat(20000);
-    expect(best(() => findAllIds(words, vault))).toBeLessThan(250);
+    expect(best(() => findAllIds(words, vault))).toBeLessThan(1000);
     expect(findAllIds(words, vault)).toEqual([]);
   });
 });

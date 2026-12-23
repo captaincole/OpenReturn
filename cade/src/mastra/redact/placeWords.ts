@@ -215,7 +215,7 @@ export const FORM_WORDS = setOf(`
   the this that with from paid received shares year years month months week weeks day days hour hours minute
   minutes mile miles wheel bedroom percent dollars only other type use principal business place void corrected
   omb rev cat mailing residence purposes description transferred property qualified nonqualified ordinary nondividend capital
-  statement account policy plan plans grant grants hsa msa ira rtaa medicare debtor creditor escrow settlement
+  statement account policy plan plans grants hsa msa ira rtaa medicare debtor creditor escrow settlement
   agent closing transaction overpaid firm firms preparer unemployment identification yes`);
 export const isFormWord = (word: string) =>
   FORM_WORDS.has(

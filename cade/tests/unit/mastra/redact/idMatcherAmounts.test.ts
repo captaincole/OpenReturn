@@ -2,7 +2,6 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { findIds } from "../../../../src/mastra/redact/find";
 import { numbersIn } from "./numbers";
 
 /*
@@ -26,7 +25,7 @@ async function freshTokenizer() {
   return { scope, tokenizer: await vault.createTokenizer(scope) };
 }
 
-const values = (text: string, context = "") => findIds(text, context).map((match) => match.value);
+const values = (text: string, context = "") => numbersIn(text, context).map((match) => match.value);
 
 describe("a reply to a question that mentions an account but asks for something else", () => {
   it.each<[string, string]>([
@@ -103,7 +102,7 @@ describe("a number after account, checking or savings", () => {
     "I closed my checking account 3 months ago",
     "We have a joint account 50/50",
   ])("%j stays", (text) => {
-    expect(findIds(text)).toEqual([]);
+    expect(numbersIn(text)).toEqual([]);
   });
 
   /*
@@ -128,7 +127,7 @@ describe("a number after account, checking or savings", () => {
     "checking account ending in 4455",
     "account 1234",
   ])("%j stays", (text) => {
-    expect(findIds(text)).toEqual([]);
+    expect(numbersIn(text)).toEqual([]);
   });
 
   /* Six digits or more, but the sentence is about money, or the words between do not introduce a number. */
@@ -145,7 +144,7 @@ describe("a number after account, checking or savings", () => {
     "My savings: 250000",
     "checking 100000",
   ])("%j stays", (text) => {
-    expect(findIds(text)).toEqual([]);
+    expect(numbersIn(text)).toEqual([]);
   });
 
   it.each<[string, string[]]>([

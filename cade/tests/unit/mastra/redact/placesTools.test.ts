@@ -248,7 +248,7 @@ describe("an address on file", () => {
       "Denver Water bonds",
       "Suite 3B of the form, apt choice",
       "2847 shares",
-      "Stuart called",
+      "a stuart chair",
     ]) {
       expect(await tokenizer.text(text)).toBe(text);
     }

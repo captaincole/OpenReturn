@@ -163,7 +163,7 @@ describe("a number that OCR misread", () => {
     const line = (value: string) => scanOf([[40, 100, 9, `Dana Voss ${value} Boulder`]]);
     for (const value of ["666-47-382", "6G6-47-3826", "666.47.3826", "666 47 38Z6"]) {
       const { text } = await shown(line(value));
-      expect(text, value).toBe("Dana Voss [SSN-1] (?) Boulder");
+      expect(text, value).toBe("[NAME-1] [NAME-2] [SSN-1] (?) Boulder");
     }
   });
 });

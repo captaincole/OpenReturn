@@ -1,0 +1,305 @@
+import { describe, expect, it } from "vitest";
+import { findIds } from "../../../../src/mastra/redact/find";
+import { labelFromPrint } from "../../../../src/mastra/redact/idFields";
+import { replyContext } from "../../../../src/mastra/redact/idQuestion";
+
+/*
+ * A name nobody has seen yet, by what says that one stands there: a field, a label,
+ * a question, or the words around it. Each word of a name is found by itself, and an
+ * initial or a suffix is left. What must not be taken for a name is as long a list.
+ */
+
+const names = (text: string, context = "") =>
+  findIds(text, context)
+    .filter(({ kind }) => kind === "NAME")
+    .map(({ value }) => value);
+
+describe("under a label or in a field", () => {
+  it.each([
+    [
+      "Employee's first name and initial  Last name  Suff.",
+      "MAGNUS E HALVORSEN-NG",
+      ["MAGNUS", "HALVORSEN-NG"],
+    ],
+    [
+      "RECIPIENT'S name, street address (including apt. no.)",
+      "WHITFIELD, DANA R\n12 Elm St\nReno, NV 89501",
+      ["WHITFIELD", "DANA"],
+    ],
+    ["PAYER'S/BORROWER'S name", "Dana & Lee Whitfield", ["Dana", "Lee", "Whitfield"]],
+    [
+      "RECIPIENT'S name",
+      "DANA WHITFIELD\nLEE B WHITFIELD\nONE MAIN PLAZA",
+      ["DANA", "WHITFIELD", "LEE", "WHITFIELD"],
+    ],
+    [
+      "1 Name (as shown on your income tax return)",
+      "María José de la Cruz Jr.",
+      ["María", "José", "de la Cruz"],
+    ],
+    ["Box 1. Name", "SEÁN O'BRIEN III", ["SEÁN", "O'BRIEN"]],
+    ["Last name", "Long", ["Long"]],
+    ["Spouse's first name and middle initial", "May", ["May"]],
+    ["first name", "dana", ["dana"]],
+    ["identity name last", "van Buren", ["van Buren"]],
+    ["identity name last", "Whitfie1d", ["Whitfie1d"]],
+    ["Your signature", "Will Price", ["Will", "Price"]],
+    ["Account Holder", "Cher Okonedo", ["Cher", "Okonedo"]],
+    ["RECIPIENT", "Dana A. Whitfield\n1500 Example Street", ["Dana", "Whitfield"]],
+    ["Name", "李明", ["李明"]],
+  ])("%j: %j", (label, value, expected) => {
+    expect(names(value, labelFromPrint(label))).toEqual(expected);
+  });
+
+  it.each([
+    ["first name", "J"],
+    ["first name", "unknown"],
+    ["Employee's first name and initial", "Last name"],
+    ["Employee's first name and initial", "Street address (including apt. no.)"],
+    ["c Employer's name, address, and ZIP code", "5 Medicare wages and tips"],
+    ["Your first name and middle initial, last name", "Your social security number"],
+    ["RECIPIENT'S name", "2847 Stuart Street"],
+    ["Preparer", "Self-employed"],
+    ["Form name", "Schedule Whitfield"],
+    ["20 Locality name", "Whitfield"],
+    ["name", "Form 1040"],
+    ["1 Wages", "Okonedo Adeyemi"],
+  ])("%j: nothing in %j", (label, value) => {
+    expect(names(value, labelFromPrint(label))).toEqual([]);
+  });
+
+  it("in a line of print, and in a field quoted inside a text", () => {
+    expect(names("Your signature: Dana Whitfield    Your occupation: Mechanical Engineer")).toEqual(
+      ["Dana", "Whitfield"],
+    );
+    expect(names("Account: 12  Holder: Dana Whitfield | Partner: PRICE, WILL T.")).toEqual([
+      "Dana",
+      "Whitfield",
+      "PRICE",
+      "WILL",
+    ]);
+    expect(names("Preparer's name Amanda Chen, CPA  PTIN P01234567")).toEqual(["Amanda", "Chen"]);
+    expect(names('rejected: {"lastName":"may","box1":5}')).toEqual(["may"]);
+  });
+
+  it("below its label by the columns of a text alone", () => {
+    const pasted = [
+      "e Employee's first name and initial   Last name      Suff.",
+      "",
+      "Debbie                                Long",
+      "",
+      "389 Davant Street",
+    ].join("\n");
+    expect(names(pasted)).toEqual(["Debbie", "Long"]);
+    expect(names(pasted.replace("Debbie", "Apple "))).toEqual(["Apple", "Long"]);
+    expect(names("RECIPIENT'S name\nStreet address (including apt. no.)\n12 Elm St")).toEqual([]);
+  });
+});
+
+describe("with no label, by where it stands", () => {
+  it("over an address, as in the window of an envelope", () => {
+    const over = (...lines: string[]) =>
+      names([...lines, "12 ELM ST", "RENO, NV 89501"].join("\n"));
+    expect(over("OKONEDO ADEYEMI")).toEqual(["OKONEDO", "ADEYEMI"]);
+    expect(over("DANA R WHITFIELD & LEE WHITFIELD JTWROS")).toEqual([
+      "DANA",
+      "WHITFIELD",
+      "LEE",
+      "WHITFIELD",
+    ]);
+    expect(over("Grant & May Long", "c/o Okonedo Adeyemi")).toEqual([
+      "Grant",
+      "May",
+      "Long",
+      "Okonedo",
+      "Adeyemi",
+    ]);
+    expect(over("To: Okonedo Adeyemi")).toEqual(["Okonedo", "Adeyemi"]);
+    expect(over("INTERNAL REVENUE SERVICE")).toEqual([]);
+    expect(over("Capitol Brokerage")).toEqual([]);
+    /* A line that only another column has stands between them. */
+    expect(over("OKONEDO ADEYEMI", `${" ".repeat(40)}$18,473.00`)).toEqual(["OKONEDO", "ADEYEMI"]);
+  });
+
+  it("in every row of a table that lists people", () => {
+    const table = [
+      "Dependents",
+      "(1) First name   Last name       (2) Social security number  (3) Relationship",
+      "Theo             Whitfield       666-12-3456                 Son",
+      "Mia Rose         Whitfield       666-12-3457                 Daughter",
+      "Will             Price           666-12-3458                 Foster child",
+      "",
+      "Page 1 of 2",
+    ].join("\n");
+    expect(names(table)).toEqual([
+      "Theo",
+      "Whitfield",
+      "Mia",
+      "Rose",
+      "Whitfield",
+      "Will",
+      "Price",
+    ]);
+  });
+
+  it("across the wide gap that a scan leaves inside it, and not into the next column", () => {
+    expect(names("RECIPIENT'S name\nMARCUS   J    THORNFIELD")).toEqual(["MARCUS", "THORNFIELD"]);
+    expect(names("Catherine  1  Thornfield")).toEqual(["Catherine", "Thornfield"]);
+    expect(names("Name\nDana        Engineer")).toEqual(["Dana"]);
+  });
+
+  it.each([
+    ["Mr. and Mrs. Okonedo", ["Okonedo"]],
+    [
+      "This confirms that Ms. Zoë Ångström and Mr. José Ñúñez-Muñoz work here.",
+      ["Zoë", "Ångström", "José", "Ñúñez-Muñoz"],
+    ],
+    ["Also paid Dr. Okonedo $400", ["Okonedo"]],
+    ["Signed: /s/ Dana R. Whitfield, Trustee", ["Dana", "Whitfield"]],
+    ["DANA WHITFIELD\n2025 TAX RETURN", ["DANA", "WHITFIELD"]],
+    ["Holder WHITFIELD, DANA R since 2019", ["WHITFIELD", "DANA"]],
+    ["Mark Whitfield and April Okonedo own it", ["Mark", "Whitfield", "April", "Okonedo"]],
+    [
+      "Sold to: Mary-Kate O'Shaughnessy-Van der Berg III",
+      ["Mary-Kate", "O'Shaughnessy-Van der Berg"],
+    ],
+    ["dana whitfield and lee okonkwo, married", ["dana", "whitfield", "lee", "okonkwo"]],
+    ["Dana's W-2 is attached. Could Theo file by himself?", ["Dana", "Theo"]],
+  ])("%j", (text, expected) => expect(names(text)).toEqual(expected));
+
+  it.each([
+    "We moved from Austin to Madison, then to Charlotte, NC.",
+    "I live at 12 Grant Ave in San Diego. Used to live in Virginia Beach.",
+    "1347 Carson Street, Jackson Heights",
+    "a 1099-B from Charles Schwab and one from Morgan Stanley",
+    "Powder River Ethanol Plant",
+    "Sierra Bouldering Park",
+    "The grant was taxable. Will it change my bill? May I deduct it? Mark it as done.",
+    "Page 3 shows Long Term gains. Price per share was $12.",
+    "12 Elm Dr. Reno",
+    "Sent from my iPhone",
+  ])("nothing in %j", (text) => expect(names(text)).toEqual([]));
+});
+
+describe("in what people type", () => {
+  it.each([
+    ["I'm Dana", ["Dana"]],
+    ["i'm dana whitfield, hi", ["dana", "whitfield"]],
+    ["My name's Priya and my wife is Lee Okonkwo", ["Priya", "Lee", "Okonkwo"]],
+    ["my wife lee and I file jointly", ["lee"]],
+    ["our kids are Theo and Mia", ["Theo", "Mia"]],
+    ["our kids are Theo (7), Mia (4) and May", ["Theo", "Mia", "May"]],
+    ["my son Will turned 17", ["Will"]],
+    ["My ex-husband Bill claims our son Max", ["Bill", "Max"]],
+    ["Wife: Lee Whitfield, Husband: Grant Whitfield", ["Lee", "Whitfield", "Grant", "Whitfield"]],
+    ["Will Price here. I need help.", ["Will", "Price"]],
+    ["I'm Abdul-Rahman al-Farouq bin Salman", ["Abdul-Rahman", "al-Farouq", "bin Salman"]],
+    ["my daughter Hope is in college", ["Hope"]],
+    ["Lee and I bought a house", ["Lee"]],
+    ["Dana (my wife) earned 5000", ["Dana"]],
+    ["the SSN of Dana Whitfield is 666-12-3456", ["Dana", "Whitfield"]],
+    ["WHITFIELD, DANA R (SSN 666-12-3456)", ["WHITFIELD", "DANA"]],
+  ])("%j", (text, expected) => expect(names(text)).toEqual(expected));
+
+  it.each([
+    "my wife works at a school",
+    "my wife is Canadian",
+    "My wife. She moved here in May.",
+    "my son will turn 17 in May",
+    "my daughter may move out",
+    "MY SON WILL TURN 17 IN MAY",
+    "My Husband Works at Target",
+    "my wife recieved a 1099",
+    "my kids are in daycare",
+    "i'm married",
+    "I'm self employed",
+    "I'm HOH",
+    "I'm in Oakland",
+    "This is my W-2",
+    "it's correct",
+    "Form W-2 Wage and Tax Statement",
+    "the spouse's or RDP's income",
+    "your son, daughter, stepson, or brother-in-law",
+  ])("nothing in %j", (text) => expect(names(text)).toEqual([]));
+});
+
+describe("in a reply to a question for a name", () => {
+  const FIRST = "Hi! I'm Cade. What's your first name, and are we filing for 2025?";
+  const SPOUSE = "Got it. What is your spouse's full name and date of birth?";
+  const KIDS = "Do you have any dependents? Please give me their names and birth dates.";
+  it.each([
+    [FIRST, "dana", ["dana"]],
+    [FIRST, "Will, yes", ["Will"]],
+    [FIRST, "will", ["will"]],
+    [FIRST, "grant here, yes", ["grant"]],
+    [FIRST, "priyanka", ["priyanka"]],
+    [FIRST, "Okonedo. yes, 2025", ["Okonedo"]],
+    [FIRST, "Sure, it's Dana and yes for 2025", ["Dana"]],
+    [SPOUSE, "lee whitfield 4/12/82", ["lee", "whitfield"]],
+    [SPOUSE, "Grant Long, May 3 1980", ["Grant", "Long"]],
+    [KIDS, "theo and mia, 3/1/2015 and 5/2/2018", ["theo", "mia"]],
+    [KIDS, "just my mother, Ruth", ["Ruth"]],
+    [FIRST, "yes, 2025", []],
+    [SPOUSE, "I'm not married", []],
+    [KIDS, "No kids", []],
+    [KIDS, "Yes - my son lives with me full time", []],
+    [FIRST, "it's grant, yes", ["grant"]],
+    [SPOUSE, "Name: Lee Whitfield\nBorn: 4/12/82", ["Lee", "Whitfield"]],
+    [KIDS, "Theo, Mia, and baby Rose", ["Theo", "Mia", "Rose"]],
+    ["What is the name of your employer?", "Okonedo's Diner", []],
+    ["What were your wages?", "will send", []],
+  ])("%j: %j", (question, reply, expected) => {
+    expect(names(reply, replyContext(question))).toEqual(expected);
+  });
+});
+
+describe("in the prose of a statement", () => {
+  it.each([
+    [
+      "This statement is provided to Magnus Eirik Halvorsen-Ng for tax-year 2024.",
+      ["Magnus", "Eirik", "Halvorsen-Ng"],
+    ],
+    ["the co-applicant spouse HALVORSEN-NG, PRIYA A (SSN 666-22-9518)", ["HALVORSEN-NG", "PRIYA"]],
+    [
+      "Direct inquiries to case representative ROBERT T HALSTEAD at 802-555-0101",
+      ["ROBERT", "HALSTEAD"],
+    ],
+    [
+      "Your assigned Account Executive is Margaret Whitfield (AE ID AE-4729)",
+      ["Margaret", "Whitfield"],
+    ],
+    [
+      "the representative payee on file: Marcus Edward Voorhees of",
+      ["Marcus", "Edward", "Voorhees"],
+    ],
+    ["prepared by Heather K. Whitcomb.", ["Heather", "Whitcomb"]],
+    ["Dear Dana,", ["Dana"]],
+  ])("%j", (text, expected) => expect(names(text)).toEqual(expected));
+
+  it("where a line of prose ends inside the name, and not across the columns of a form", () => {
+    expect(
+      names(
+        "payments to the claimant of record were reported to claimant Marcus\nEdward Voorhees in full",
+      ),
+    ).toEqual(["Marcus", "Edward", "Voorhees"]);
+    expect(names("Copy B For Recipient      San Francisco, CA 94105")).toEqual([]);
+    expect(names("For Donor\n  Clovis, CA 93611")).toEqual([]);
+    expect(names("claimed by WHITFIELD, DANA J Investment income")).toEqual(["WHITFIELD", "DANA"]);
+    expect(names("claimed by WHITFIELD, DANA S. As of the date")).toEqual(["WHITFIELD", "DANA"]);
+    const holder = "Account: CWP-AC-7948213   Holder of record: Magnus E. Halvorsen-Ng";
+    expect(names(`${holder}\nTrade Date CUSIP Description`)).toEqual(["Magnus", "Halvorsen-Ng"]);
+  });
+
+  it.each([
+    "Martin L. King Blvd, Denver, CO 80212",
+    "Limited partner or other LLC member",
+    "Member FINRA/SIPC. Customer service: 612-555-0178",
+    "call the IRS at 1-800-829-1040. Notice to Employee. Refer to the separate instructions.",
+    "Austin,     TX 78745",
+    "City or town\nMadison",
+    "Student Privacy and FERPA Disclosure Notice",
+    "itemized in the attached partner package. Tax matters partner is",
+    "To remove your name from the registry contact Donate Life California directly.",
+    "furnished to the Internal Revenue Service, or reported to Form 1040",
+  ])("nothing in %j", (text) => expect(names(text)).toEqual([]));
+});

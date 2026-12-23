@@ -107,6 +107,26 @@ describe("the synthetic corpus, from its PDFs", () => {
     expect(sent.map(({ row, part }) => `${row.id} ${part}`)).toEqual([]);
   });
 
+  /* The words of a name, an initial and "CPA" apart. A firm's name is not a person's. */
+  it("sends no word of a person's name (39 rows)", () => {
+    const people = ["Heather K. Whitcomb", "Linnea B. Bjorklund"];
+    const rows = [
+      ...rowsOf("MUST_REDACT", ["name_primary", "name_spouse", "name_dependent", "signature_name"]),
+      ...rowsOf("MUST_REDACT", ["name_third_party"]).filter(({ value }) => people.includes(value)),
+    ];
+    expect(rows).toHaveLength(39);
+    const words = rows.flatMap((row) =>
+      (row.value.replace(", CPA", "").match(/[A-Za-z][A-Za-z-]+/g) ?? []).map((word) => ({
+        row,
+        word,
+      })),
+    );
+    const isOn = (pages: Map<string, string[]>) =>
+      words.filter(({ row, word }) => new RegExp(`\\b${word}\\b`, "i").test(pageOf(pages, row)));
+    expect(isOn(before)).toHaveLength(words.length);
+    expect(isOn(after).map(({ row, word }) => `${row.id} ${word}`)).toEqual([]);
+  });
+
   it("sends every amount and other value the return needs, as often as the page has it", () => {
     const rows = rowsOf("MUST_NOT_REDACT", ["tax_value", "filing_status", "boilerplate"]);
     const changed = rows.filter((row) => {

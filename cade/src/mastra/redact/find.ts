@@ -5,9 +5,12 @@ import type { Found } from "./idFields";
 import { type KnownId, knownNumbers, type Span } from "./idKnown";
 import { findNumbers } from "./idMatcher";
 import { read, type Reading } from "./idText";
-import type { Kind } from "./kinds";
+import { type Kind, KINDS } from "./kinds";
+import { knownNames } from "./knownNames";
 import { knownPlaces } from "./knownPlaces";
+import { findNames } from "./names";
 import { findPlaces } from "./places";
+import { isState } from "./placeWords";
 import { type Held, nextToken } from "./tokens";
 
 /*
@@ -47,8 +50,9 @@ export type Sweeper = (
   page?: OnPage,
 ) => Span[];
 
-const FINDERS: Finder[] = [findNumbers, findContacts, findBirthDates, findPlaces];
-const SWEEPERS: Sweeper[] = [knownNumbers, knownContacts, knownBirthDates, knownPlaces];
+/* Of two finds that are as sure and as long, the later one's kind counts: a town by its state over a name. */
+const FINDERS: Finder[] = [findNumbers, findContacts, findBirthDates, findNames, findPlaces];
+const SWEEPERS: Sweeper[] = [knownNumbers, knownContacts, knownBirthDates, knownPlaces, knownNames];
 
 export interface IdMatch {
   kind: Kind;
@@ -113,12 +117,51 @@ function isBetter(item: Claim, last: Claim): boolean {
   return inside ? rank(last) === 0 && rank(item) > 0 : rank(item) >= rank(last);
 }
 
+/* The state after a town stays readable, whoever else is called Georgia: it decides the return. */
+function withoutStates(claims: Claim[], src: string): Claim[] {
+  const towns = claims.filter(({ kind }) => kind === "CITY");
+  const isAfterTown = ({ start }: Claim) =>
+    towns.some(({ end }) => start > end && start < end + 3 && /^,? $/.test(src.slice(end, start)));
+  return claims.filter(
+    (claim) =>
+      claim.kind !== "NAME" || !isState(src.slice(claim.start, claim.end)) || !isAfterTown(claim),
+  );
+}
+
+/*
+ * A guess at words is a line that must be hidden and that no rule can name, such as
+ * the one over an address. What another rule names in it stands by itself, and the
+ * guess is for the words that are left.
+ */
+function parted(claims: Claim[], src: string): Claim[] {
+  const isLoose = (claim: Claim) => rank(claim) === 0 && KINDS[claim.kind].family === "word";
+  const sure = claims.filter((claim) => !isLoose(claim));
+  const left = claims.filter(isLoose).flatMap((guess) => {
+    const inside = sure
+      .filter(({ start, end }) => start < guess.end && end > guess.start)
+      .sort((one, other) => one.start - other.start);
+    if (inside.length === 0) return [guess];
+    const starts = [guess.start, ...inside.map(({ end }) => end)];
+    const ends = [...inside.map(({ start }) => start), guess.end];
+    return starts.flatMap((start, index) => {
+      const words = /[\p{L}\d]{2}.*[\p{L}\d.]|[\p{L}\d]{2}/u.exec(src.slice(start, ends[index]));
+      if (!words) return [];
+      const from = start + words.index;
+      return [{ ...guess, start: from, end: from + words[0].length }];
+    });
+  });
+  return [...sure, ...left];
+}
+
 /* Fresh matches and known spans as one list in text order; overlapping ones become one span. */
 function merged(text: string, reading: Reading, fresh: Found[], known: Span[]): IdMatch[] {
-  const all: Claim[] = [
+  const claims: Claim[] = [
     ...known.map((span) => ({ ...span, explicit: false, known: true })),
     ...fresh.map((id) => ({ ...id, known: false })),
-  ].sort((left, right) => left.start - right.start || right.end - left.end);
+  ];
+  const all = parted(withoutStates(claims, reading.src), reading.src).sort(
+    (left, right) => left.start - right.start || right.end - left.end,
+  );
   const groups: Claim[] = [];
   for (const item of all) {
     const last = groups.at(-1);

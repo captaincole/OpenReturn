@@ -51,9 +51,21 @@ describe("a table of covered people", () => {
 
   it("hides the birth dates of every row, and no date of the coverage", async () => {
     const { text, later } = await shown(...page);
-    expect(lineWith(text, "DANA").slice(2)).toEqual(["[DOB-1982-1]", "01/01/2025", "12/31/2025"]);
-    expect(lineWith(text, "LEE").slice(1)).toEqual(["[DOB-1985-2]", "01/01/2025", "12/31/2025"]);
-    expect(lineWith(text, "EMMA").slice(1)).toEqual(["[DOB-2025-3]", "03/04/2025", "12/31/2025"]);
+    expect(lineWith(text, "[DOB-1982").slice(-3)).toEqual([
+      "[DOB-1982-1]",
+      "01/01/2025",
+      "12/31/2025",
+    ]);
+    expect(lineWith(text, "[DOB-1985").slice(-3)).toEqual([
+      "[DOB-1985-2]",
+      "01/01/2025",
+      "12/31/2025",
+    ]);
+    expect(lineWith(text, "[DOB-2025").slice(-3)).toEqual([
+      "[DOB-2025-3]",
+      "03/04/2025",
+      "12/31/2025",
+    ]);
     expect(later).toBe(true);
   });
 
@@ -94,7 +106,11 @@ describe("a box", () => {
       [200, 114, 10, "Dana Reyes"],
       [400, 114, 10, "02/14/2026"],
     );
-    expect(lineWith(text, "02/14/2026")).toEqual(["[DOB-1982-1]", "Dana Reyes", "02/14/2026"]);
+    expect(lineWith(text, "02/14/2026")).toEqual([
+      "[DOB-1982-1]",
+      "[NAME-1] [NAME-2]",
+      "02/14/2026",
+    ]);
   });
 
   it("in prose that breaks after the label", async () => {

@@ -1,0 +1,120 @@
+import { labelFromPrint } from "./idFields";
+import { type NameLabel, nameLabel } from "./nameLabels";
+
+/*
+ * What stands below a label or above an address, by the lines and columns of a text
+ * alone. A form often prints a label and its value in one size and from one edge, so
+ * on the page they are one block and not a box with a value (documents/boxes.ts), and
+ * a form pasted into the chat has no page at all.
+ */
+
+/* A piece of a line between wide gaps: where it starts in the text, and its columns. */
+export interface Cell {
+  start: number;
+  text: string;
+  from: number;
+  to: number;
+}
+export type Rows = Cell[][];
+
+function cellsOf(line: string, at: number): Cell[] {
+  return [...line.matchAll(/\S+(?: \S+)*/g)].map(({ index, 0: text }) => ({
+    start: at + index,
+    text,
+    from: index,
+    to: index + text.length,
+  }));
+}
+
+export function rowsOf(src: string): Rows {
+  let at = 0;
+  return src.split("\n").map((line) => {
+    const cells = cellsOf(line, at);
+    at += line.length + 1;
+    return cells;
+  });
+}
+
+/* How far below its label a value may stand, empty lines and other columns' lines included. */
+const LINES = 7;
+/* A label goes on in the next line in small letters: "or foreign postal code, and telephone no." */
+const goesOn = (text: string) => /^\(?[\p{Ll}]/u.test(text) || /^ZIP\b/.test(text);
+/* A neighbour of the label may reach a little under it, a value starts at its edge. */
+const under = (cells: Cell[], label: Cell) =>
+  cells.find((each) => each.from < label.to && each.to > label.from);
+
+/* The row of the first cell below `label` in its columns that is no part of it. */
+function below(rows: Rows, row: number, label: Cell): number {
+  let left = 2;
+  for (let next = row + 1; next <= row + LINES && next < rows.length; next += 1) {
+    const cell = under(rows[next], label);
+    if (!cell) continue;
+    if (!goesOn(cell.text) || left === 0) return next;
+    left -= 1;
+  }
+  return rows.length;
+}
+
+/* A label that says "name" or "signature", and the cells below it with the whole row of each. */
+export interface Labeled {
+  label: string;
+  says: NameLabel;
+  values: Array<{ cell: Cell; row: Cell[] }>;
+}
+
+/* The cells right under each other from the first value on; one empty line between two is allowed. */
+function valuesOf(rows: Rows, row: number, label: Cell): Labeled["values"] {
+  const values: Labeled["values"] = [];
+  let next = below(rows, row, label);
+  while (next < rows.length) {
+    const cell = under(rows[next], label);
+    if (!cell) break;
+    values.push({ cell, row: rows[next] });
+    next += rows[next + 1]?.length === 0 ? 2 : 1;
+  }
+  return values;
+}
+
+const LONGEST_LABEL = 160;
+export const labeledIn = (rows: Rows): Labeled[] =>
+  rows.flatMap((cells, row) =>
+    cells.flatMap((cell) => {
+      if (!/name|signature/i.test(cell.text) || cell.text.length > LONGEST_LABEL) return [];
+      const says = nameLabel(labelFromPrint(cell.text));
+      return says?.said ? [{ label: cell.text, says, values: valuesOf(rows, row, cell) }] : [];
+    }),
+  );
+
+const CITY = /^\p{L}[\p{L}.' -]+,? +[A-Z]{2},? +\d{5}(?:-\d{4})?$/u;
+const STREET =
+  /^(?:\d|p\.? ?o\.? ?box|one |two |three |(?:apt|suite|ste|unit|floor|fl|rm|room|dept)\b)/i;
+export const isStreetLine = (text: string) => STREET.test(text) || CITY.test(text);
+const CARE_OF = /^(?:c\/o|attn:?|(?:(?:mail|bill|sent?|pay|remit) )?to:|from:) +/i;
+const MOST_ABOVE = 6;
+/* Rows between them that hold only what stands in another column, or nothing. */
+const MOST_EMPTY = 2;
+
+/*
+ * The lines right over each address, from the closest up: over a street and "Reno, NV
+ * 89501" stands who it is sent to, as in the window of an envelope, with no label at all.
+ */
+export const overAddressesIn = (rows: Rows): Cell[][] =>
+  rows.flatMap((cells, row) =>
+    cells.flatMap((city) => {
+      if (!CITY.test(city.text)) return [];
+      const above: Cell[] = [];
+      let street = false;
+      let empty = 0;
+      for (let next = row - 1; next >= Math.max(0, row - MOST_ABOVE); next -= 1) {
+        const cell = rows[next].find(({ from }) => Math.abs(from - city.from) <= 2);
+        if (!cell && above.length === 0 && (empty += 1) <= MOST_EMPTY) continue;
+        if (!cell || (above.length > 0 && STREET.test(cell.text))) break;
+        if (STREET.test(cell.text)) street = true;
+        else {
+          const care = CARE_OF.exec(cell.text)?.[0].length ?? 0;
+          above.push({ ...cell, start: cell.start + care, text: cell.text.slice(care) });
+        }
+      }
+      return street && above.length > 0 ? [above] : [];
+    }),
+  );

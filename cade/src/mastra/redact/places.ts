@@ -158,8 +158,9 @@ function readAnswer(scan: Scan, said: Set<Said>): void {
       if (said.has("city") && scan.isFree(words[0]) && !has("ADDR")) {
         const [[, end]] = segmentsOf(words);
         const name = words.slice(0, end);
+        /* A guess: Cade may have asked for the name as well, and it comes first. */
         if (name.length <= 3 && name.every(isLetters) && !name.some(isSmall) && isRest(name, true))
-          scan.add("CITY", words, 0, end);
+          scan.add("CITY", words, 0, end, false);
       }
       if (!has("ZIP")) addSpokenZip(scan, words, said);
     }
@@ -201,7 +202,7 @@ function addSpoken(scan: Scan, words: PlaceWord[]): void {
     const numbered = /\d/.test(textOf(part));
     const follows = part[0].start > street;
     if (numbered || (!follows && !later && !state && part.length > 1)) {
-      if (scan.add("ADDR", words, start, last)) street = Math.min(street, part[0].start);
+      if (scan.add("ADDR", words, start, last, numbered)) street = Math.min(street, part[0].start);
     } else if ((follows || state) && part.length <= 3) scan.add("CITY", words, start, last);
   }
 }

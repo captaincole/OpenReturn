@@ -31,6 +31,7 @@ export const PLACEHOLDER_KINDS = [
   "ADDR",
   "CITY",
   "ZIP",
+  "NAME",
 ] as const;
 export type PlaceholderKind = (typeof PLACEHOLDER_KINDS)[number];
 

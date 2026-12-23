@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findAllIds, findIds, findKnownValues, maskIds } from "../../../../src/mastra/redact/find";
+import { findAllIds, findKnownValues, maskIds } from "../../../../src/mastra/redact/find";
 import { isIdField, labelFromKey, tokenFitsField } from "../../../../src/mastra/redact/idFields";
 import {
   abaChecksumValid,
@@ -17,7 +17,7 @@ import { numbersIn } from "./numbers";
 
 const masked = (texts: string[], contexts?: string[]) => maskIds(texts, contexts).texts;
 const kinds = (text: string, context?: string) =>
-  findIds(text, context).map(({ kind, value }) => `${kind}:${value}`);
+  numbersIn(text, context).map(({ kind, value }) => `${kind}:${value}`);
 
 describe("findIds finds ID numbers", () => {
   it.each([
@@ -150,7 +150,7 @@ describe("findIds takes a bare reply's label from the question it answers", () =
     ["250000", "What was your checking account balance?"],
     ["It's 5200", "How much did you contribute to the retirement account?"],
   ])("keeps the amount %s when answering %s", (amount, question) => {
-    expect(findIds(amount, question)).toEqual([]);
+    expect(numbersIn(amount, question)).toEqual([]);
     expect(masked([question, amount], ["", question])).toEqual([question, amount]);
   });
 
@@ -233,7 +233,7 @@ describe("a negative label right before the number", () => {
     ["trailing suffix", "666-12-3456-01"],
     ["path segment", "orders/666123456"],
   ])("skips %s", (_name, text) => {
-    expect(findIds(text)).toEqual([]);
+    expect(numbersIn(text)).toEqual([]);
   });
 
   it.each([
@@ -266,7 +266,7 @@ describe("findIds with a field name as context", () => {
   });
 
   it("reports offsets in the text, not the context", () => {
-    expect(findIds("x 666123456", "ssn")[0]).toMatchObject({ start: 2, end: 11 });
+    expect(numbersIn("x 666123456", "ssn")[0]).toMatchObject({ start: 2, end: 11 });
   });
 });
 
@@ -275,7 +275,7 @@ describe("structured identifiers", () => {
     "finds both %s key parts without prior entries",
     (form) => {
       const key = ["payer", "tin-666-12-3456", form, "a-0808"].join(".");
-      const matches = findIds("Saved " + key + ".");
+      const matches = numbersIn("Saved " + key + ".");
       expect(matches.map((match) => match.value)).toEqual(["666-12-3456", "a-0808"]);
       for (const match of matches) {
         expect(("Saved " + key + ".").slice(match.start, match.end)).toBe(match.value);
@@ -351,7 +351,7 @@ describe("structured identifiers", () => {
 
   it.each(["form-1040", "schedule-1", "nec-50000", "gross-50000", "unemployment-50000"])(
     "keeps form labels and amount-derived form ids such as %s",
-    (value) => expect(findIds(value, "form id")).toEqual([]),
+    (value) => expect(numbersIn(value, "form id")).toEqual([]),
   );
 });
 
@@ -432,7 +432,7 @@ describe("helpers", () => {
     "W-2 control number 666123456",
     "Box 12 code D 666123456",
     "Boise, ID 666123456",
-    "Jane Doe,666-12-3456,85000",
+    "Spouse,666-12-3456,85000",
     "Employer's name, address, and ZIP code\n666 12 3456",
   ])("covers a known tax ID in %j", (text) => {
     const known = [{ kind: "SSN" as const, value: "666-12-3456" }];
@@ -500,7 +500,7 @@ describe("helpers", () => {
  */
 describe("whether a kind was said or assumed", () => {
   const told = (text: string, context?: string) =>
-    findIds(text, context)
+    numbersIn(text, context)
       .map(({ kind, explicit }) => `${kind} ${explicit ? "said" : "assumed"}`)
       .join(", ");
 
@@ -692,7 +692,7 @@ describe("a number whose label and written form differ", () => {
 
 describe("what else a number was called", () => {
   const all = (text: string, context?: string) =>
-    findIds(text, context).map(({ kind, explicit, also }) => [kind, explicit, also]);
+    numbersIn(text, context).map(({ kind, explicit, also }) => [kind, explicit, also]);
 
   it("keeps the kind of its written form beside the kind of its label", () => {
     expect(all("account number 123-45-6789")).toEqual([["ACCT", true, "SSN"]]);

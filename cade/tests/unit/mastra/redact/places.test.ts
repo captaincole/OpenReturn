@@ -148,7 +148,8 @@ describe("an address by its form", () => {
   it("says which part is which, and leaves the name after c/o to the name rules", () => {
     const text = "c/o Jane Roe, 12 Elm Street, Suite 4, Denver, CO 80212";
     expect(findIds(text).map(({ kind, value, explicit }) => [kind, value, explicit])).toEqual([
-      ["ADDR", "Jane Roe", false],
+      ["NAME", "Jane", true],
+      ["NAME", "Roe", true],
       ["ADDR", "12 Elm Street", true],
       ["ADDR", "Suite 4", true],
       ["CITY", "Denver", true],

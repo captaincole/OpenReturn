@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
+import { findAllIds, maskIds } from "../../../../src/mastra/redact/find";
 import { plainText } from "../../../../src/mastra/redact/idText";
 import { numbersIn } from "./numbers";
 
@@ -27,7 +27,7 @@ async function freshTokenizer() {
 }
 
 const kinds = (text: string, context = "") =>
-  findIds(text, context).map((match) => `${match.kind}:${match.value}`);
+  numbersIn(text, context).map((match) => `${match.kind}:${match.value}`);
 
 describe("common spellings are covered", () => {
   it.each([
@@ -104,7 +104,10 @@ describe("offsets and replacement", () => {
     expect(maskIds(["🇺🇸SSN: 666123456"]).texts[0]).toBe("🇺🇸SSN: [SSN-1]");
   });
   it("offsets ignore the context prefix", () => {
-    const [ssn, rtn] = findIds("666123456 and 011000015", "What are your SSN and routing number?");
+    const [ssn, rtn] = numbersIn(
+      "666123456 and 011000015",
+      "What are your SSN and routing number?",
+    );
     expect([ssn.start, ssn.end, rtn.start, rtn.end]).toEqual([0, 9, 14, 23]);
   });
   it("a known value and a new match that overlap merge into one span", () => {

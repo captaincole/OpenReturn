@@ -26,8 +26,9 @@ import { allValues } from "../db/idVault";
  * A shorter account can equal an amount, and stopping a turn over an amount
  * would be a fault of its own.
  *
- * And it looks for a street with its house number, as it was first written: a
- * number and a name of two words or more are no chance.
+ * And it looks for words that are no chance together: a street with its house
+ * number, as it was first written, and two names side by side, "Dana Whitfield" or
+ * "WHITFIELD, DANA R", both with a capital. One name can be an ordinary word.
  */
 
 /* What the check reads of a vault entry. The kind of a contact was said, or is its form. */
@@ -57,6 +58,35 @@ function streetsIn(held: ReadonlyArray<HeldValue>): Check | undefined {
       return at >= 0 && !/[\p{L}\d]/u.test(beside);
     }).length;
   };
+}
+
+/* A name, and the one right after it, with a comma or an initial between them. */
+const LETTER = "[\\p{L}\\p{M}'\u2019-]";
+const NAME_PAIR = new RegExp(
+  `(?<!${LETTER})(\\p{Lu}${LETTER}+)(?:,? |,? \\p{Lu}\\.? )(?=(\\p{Lu}${LETTER}+)(?!${LETTER}))(?!\\S+ \\d)`,
+  "gu",
+);
+/* At the start of a question these are verbs: "Will Dana file?" */
+const NO_NAME = new Set(["will", "may"]);
+
+/* How many pairs of names from `held` stand side by side in a text. */
+function namePairsIn(held: ReadonlyArray<HeldValue>): Check | undefined {
+  const names = new Set(
+    held
+      .filter(({ kind, value }) => kind === "NAME" && value.length > 2)
+      .map(({ value }) => value.toLowerCase())
+      .filter((name) => !NO_NAME.has(name)),
+  );
+  if (names.size < 2) return undefined;
+  const isUpper = (word: string) => word === word.toUpperCase();
+  return (text) =>
+    [...text.matchAll(NAME_PAIR)].filter(
+      ([, left, right]) =>
+        left !== right &&
+        isUpper(left) === isUpper(right) &&
+        names.has(left.toLowerCase()) &&
+        names.has(right.toLowerCase()),
+    ).length;
 }
 
 export class OutboundIdError extends Error {
@@ -135,7 +165,7 @@ function numbersIn(held: ReadonlyArray<HeldValue>): Check | undefined {
 }
 
 /* What each looks for in a filing's values; nothing to look for, no check. */
-const CHECKS = [numbersIn, contactsIn, streetsIn];
+const CHECKS = [numbersIn, contactsIn, streetsIn, namePairsIn];
 
 /* How many times a value from `held` is written out under `request`, in any string, key or number. */
 export function heldIdsIn(request: unknown, held: ReadonlyArray<HeldValue>): number {

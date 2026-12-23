@@ -128,3 +128,40 @@ describe("the tokenizer leaves the check nothing to find", () => {
     expect(heldIdsIn(shown, known)).toBe(0);
   });
 });
+
+/* One name can be a word. Two of them side by side, both with a capital, are a person. */
+describe("two names on file side by side", () => {
+  const names = ["Dana", "Whitfield", "WHITFIELD", "Grant", "Long", "Will", "Van Buren", "Al"];
+  const known = [...names, "O'Brien"].map((value) => ({ kind: "NAME" as const, value }));
+
+  it.each<[string, number]>([
+    ["Dana Whitfield", 1],
+    ["paid to WHITFIELD, DANA R in 2025", 1],
+    ["Grant R. Long and Dana O'Brien", 2],
+    ["Dana, Grant and Whitfield", 1],
+    ["Dana paid Whitfield", 0],
+    ["[NAME-1] Whitfield", 0],
+    ["a grant long ago, dana whitfield", 0],
+    ["Will Dana file? Dana DANA", 0],
+    ["Danas Whitfieldson", 0],
+  ])("%s: %i", (text, count) => expect(heldIdsIn({ text }, known)).toBe(count));
+
+  it("are never left by the sweep, so a turn does not fail over them", () => {
+    const pairs = names.flatMap((left) => names.map((right) => [left, right]));
+    const texts = pairs.flatMap(([left, right]) => [
+      `${left} ${right}`,
+      `for ${left}, ${right} R in 2025`,
+      `${left} R. ${right}: 12`,
+      `San ${left} ${right}`,
+      `Mr. ${left} ${right}'s W-2 of May 3`,
+      `file_${left} ${right}.pdf`,
+    ]);
+    const left = texts.filter((text) => {
+      let shown = text;
+      for (const { start, end } of findAllIds(text, known).reverse())
+        shown = `${shown.slice(0, start)}[T]${shown.slice(end)}`;
+      return heldIdsIn(shown, known) > 0;
+    });
+    expect(left).toEqual([]);
+  });
+});

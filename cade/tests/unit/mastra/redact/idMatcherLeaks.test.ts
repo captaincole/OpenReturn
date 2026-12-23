@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
+import { findAllIds, maskIds } from "../../../../src/mastra/redact/find";
 import { numbersIn } from "./numbers";
 
 /*
@@ -39,13 +39,13 @@ describe("an ID that touches a comma or a period next to a digit", () => {
   });
 
   it("keeps the amounts beside it", () => {
-    expect(mask(`Jane Doe,${SSN},85000.00`)).toBe("Jane Doe,[SSN-1],85000.00");
+    expect(mask(`Spouse,${SSN},85000.00`)).toBe("Spouse,[SSN-1],85000.00");
     expect(mask(`[${SSN9},85000]`)).toBe("[[SSN-1],85000]");
   });
 
   it("also when the filing already holds the number", () => {
     const known = [{ kind: "SSN" as const, value: SSN }];
-    const found = findAllIds(`Jane Doe,${SSN},85000`, known);
+    const found = findAllIds(`Spouse,${SSN},85000`, known);
     expect(found.map((match) => match.value)).toEqual([SSN]);
   });
 });
@@ -79,7 +79,7 @@ describe("an ID between slashes, periods or long dashes", () => {
 
   it.each([`TXN-${SSN}`, `S1-${EIN}`, `${SSN}-01`, `Recipient policy POL-${SSN}`, `Order-${SSN}`])(
     "but not inside an identifier: %j",
-    (text) => expect(findIds(text)).toEqual([]),
+    (text) => expect(numbersIn(text)).toEqual([]),
   );
 });
 
@@ -192,7 +192,7 @@ describe("less common spellings of a tax ID", () => {
 
   it("maps a match back onto the text when zero-width characters were skipped", () => {
     const text = "a\u200Bb SSN 666\u200B12\u200B3456 and 666-98-7654\u200B.";
-    const [first, second] = findIds(text);
+    const [first, second] = numbersIn(text);
     expect(text.slice(first.start, first.end)).toBe("666\u200B12\u200B3456");
     expect(text.slice(second.start, second.end)).toBe("666-98-7654");
     expect(mask(text)).toBe("a\u200Bb SSN [SSN-1] and [SSN-2]\u200B.");
@@ -234,7 +234,7 @@ describe("a number sign right before a written tax ID", () => {
 
   /* Nine bare digits after a sign or a reference word are still an order or item number. */
   it.each(["Order #666123456", "item #666123456", "Ref: 666123456"])("leaves %j alone", (text) =>
-    expect(findIds(text)).toEqual([]),
+    expect(numbersIn(text)).toEqual([]),
   );
 });
 
@@ -246,7 +246,7 @@ describe("an SSN with the SSA's claim-number suffix (SSA-1099 box 2)", () => {
     "My Social Security claim number is 666-47-3826A",
     "666-47-3826-C1",
   ])("%j", (text) => {
-    const [match, ...more] = findIds(text);
+    const [match, ...more] = numbersIn(text);
     expect(match).toMatchObject({ kind: "SSN", value: "666-47-3826" });
     expect(more).toEqual([]);
   });
@@ -262,7 +262,7 @@ describe("a masked SSN", () => {
   });
 
   it.each(["TIN: ***-**-****", "ref AXXX-XX-1234 and XXX-XX-12345"])("leaves %j alone", (text) =>
-    expect(findIds(text)).toEqual([]),
+    expect(numbersIn(text)).toEqual([]),
   );
 });
 
@@ -287,6 +287,6 @@ describe("a labeled account number longer than 17 characters", () => {
   });
 
   it("is never cut into a clear part and a token", () => {
-    expect(findIds("Account number: FRT-FILE-2024-3829-0000-1111-2222")).toEqual([]);
+    expect(numbersIn("Account number: FRT-FILE-2024-3829-0000-1111-2222")).toEqual([]);
   });
 });

@@ -148,7 +148,7 @@ describe("the tokenizer and resolveDeep", () => {
   });
 
   it("gives back the same object when nothing changed", async () => {
-    const payload = { facts: [{ key: "identity.first_name", value: "Alex" }], wages: 52000 };
+    const payload = { facts: [{ key: "identity.occupation", value: "Engineer" }], wages: 52000 };
     expect(await tokenizeDeep(await newFiling(), payload)).toBe(payload);
   });
 

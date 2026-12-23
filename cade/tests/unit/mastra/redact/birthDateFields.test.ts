@@ -56,7 +56,7 @@ const record = (scope: Scope, category: string, facts: Record<string, unknown>) 
 async function typed(scope: Scope, message: string, question = ""): Promise<string[]> {
   const tokenizer = await vault.createTokenizer(scope);
   const shown = await tokenizer.text(message, replyContext(question));
-  return shown.match(PLACEHOLDER_RE) ?? [];
+  return (shown.match(PLACEHOLDER_RE) ?? []).filter((token) => !token.startsWith("[NAME"));
 }
 const factOf = async (scope: Scope, key: string) =>
   (await taxFacts.listFacts(scope)).find((fact) => fact.key === key)?.value;

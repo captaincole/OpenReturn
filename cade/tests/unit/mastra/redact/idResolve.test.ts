@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { findIds } from "../../../../src/mastra/redact/find";
+import { numbersIn as findIds } from "./numbers";
 
 /*
  * A token on its way back to a tool. Which field a number may enter is decided
