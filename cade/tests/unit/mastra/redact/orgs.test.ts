@@ -147,6 +147,7 @@ describe("the name of a company", () => {
     ["gave 1200 to Okonedo Shelter", ["Okonedo Shelter"]],
     ["Both W-2s: Zentrix and Halvorn", ["Zentrix", "Halvorn"]],
     ["my bank is Chase", ["Chase"]],
+    ["Okonedo withheld too much, interest from Halvorn", ["Okonedo", "Halvorn"]],
   ])("in %j", (text, expected) => expect(orgs(text).sort()).toEqual([...expected].sort()));
 
   it("unless names.ts knows it for a person's", () => {
@@ -267,7 +268,7 @@ describe("what stays readable", () => {
     "for informational purposes",
     "my Roth IRA, the Social Security statement, a PTEP account, the Texas mortgage",
     "Final K-1 attached. Corrected 1099 attached. Consolidated 1099 attached",
-    "I paid FICA and Medicare. We paid California tax. I joined in June. Congress gave us a break",
+    "interest from Treasury bonds. I paid FICA and Medicare. We paid California tax. I joined in June. Congress gave us a break",
     "My employer is remote. The school is public. I drive for work. Which 1099 do I need?",
     "Payoff of First Mortgage Loan. Total Amount of the PTEP Group",
     "the American Rescue Plan Act, Health Insurance, Property Management, Social Services",

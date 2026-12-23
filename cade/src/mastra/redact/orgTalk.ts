@@ -34,7 +34,7 @@ const CUE = new RegExp(
  * Baylor", "rolled it into Vanguard". Letters alone are too often a rule's: "a PTEP account".
  */
 const HINT = new RegExp(
-  `(?<![\\p{L}\\d-])(?:at|dr(?:ives?|ove|iving) for|joined|quit|attends?|goes to|roll(?:ed|ing)?(?: \\p{Ll}+){0,4} (?:in)?to` +
+  `(?<![\\p{L}\\d-])(?:at|(?:dr(?:ives?|ove|iving)|freelanc(?:e|ed|ing)) for|(?:interest|dividends?) from|gigs? (?:on|with)|joined|quit|attends?|go(?:es)? to|roll(?:ed|ing)?(?: \\p{Ll}+){0,4} (?:in)?to` +
     `|(?:paid|pay|donated|gave|donations?)(?: \\$?[\\d,.]+)?(?: to)?|and \\$?[\\d,.]+ to|(?:${FORMS}):|(?:${FIRM})(?::| called)?) (?=\\p{Lu})`,
   "giu",
 );
@@ -49,7 +49,7 @@ const PHRASES = new RegExp(`(?<![\\p{L}\\p{M}\\d'\u2019&.-])${NAME_WORDS}`, "gu"
 const SAID = new RegExp(
   `(?<![\\p{L}\\p{M}\\d'\u2019&.-])${NAME_WORD}(?: (?:(?:&|of|the) )?${NAME_WORD}){0,4}?(?=(?:['\u2019]s)?(?: (?:Roth|Traditional|Form|Schedule|\\d{4}))*` +
     ` (?:(?:[Ff]orm )?(?:[Ww]-?2|1099s?(?:-\\p{L}+)?|1098s?(?:-\\p{L}+)?|[Kk]-?1|pay ?stub|pay ?check)(?![\\p{L}\\d])|IRA|HSA|401k|statements?(?!\\p{L})|accounts?(?!\\p{L})|mortgage|loan|one (?:is|was|has|says)` +
-    `|(?:just |already |never )?(?:sent|mailed|emailed|paid|laid|hired|fired|gave|issued|owes) (?:me|us|him|her|my|our|out)(?!\\p{L})` +
+    `|(?:just |already |never )?(?:sent|mailed|emailed|paid|laid|hired|fired|gave|issued|owes) (?:me|us|him|her|my|our|out)(?!\\p{L})|withheld|let (?:me|us) go` +
     `|(?:is|was) (?:my|our|his|her) (?:\\p{Ll}+ )?(?:${FIRM})))`,
   "gu",
 );
