@@ -194,7 +194,8 @@ async function look(
   if ("refused" in read) return read;
   /* There is print, or an image that could not be drawn. */
   if (read.words.length === 0) return { refused: "picture" };
-  const boxes = known.map(({ x0, y0, x1, y1 }) => grown([x0, y0, x1, y1], 1));
+  /* Where the page was turned to be read, no place says which word is known: one may stand twice, and none is lost. */
+  const boxes = read.isMoved ? [] : known.map(({ x0, y0, x1, y1 }) => grown([x0, y0, x1, y1], 1));
   return read.words
     .map((word) => ({
       ...word,

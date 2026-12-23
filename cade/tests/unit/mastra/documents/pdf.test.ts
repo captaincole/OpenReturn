@@ -23,7 +23,7 @@ import type { Page, Refusal, UnreadPage, Word } from "../../../../src/mastra/doc
  */
 
 /* Stands in for OCR: it keeps what it is shown, and says what the test wants it to have read. */
-type Read = { height: number; words: Word[] } | { refused: Refusal };
+type Read = { height: number; words: Word[]; isMoved?: boolean } | { refused: Refusal };
 const looks: Array<{ image: Uint8Array; width: number }> = [];
 let seen: (width: number) => Read = () => ({ refused: "picture" });
 vi.mock("../../../../src/mastra/documents/picture", () => ({
@@ -398,6 +398,12 @@ describe("print that is no text", () => {
     expect(found.x0).toBeCloseTo(150, 0);
     expect(found.y0).toBeCloseTo(342, 0);
     expect(page.notes).toBeUndefined();
+    /* A word where the title is was read twice, but not when the page was turned to be read. */
+    const twice = { height: 208, words: [word("22,847", -52, -200, 4)] };
+    seen = () => twice;
+    expect((await pageOf(draw)).words.at(-1)!.text).toBe("2025");
+    seen = () => ({ ...twice, isMoved: true });
+    expect((await pageOf(draw)).words.at(-1)!.text).toBe("22,847");
     seen = () => ({ refused: "picture" });
     const unread = await pageOf(draw);
     expect(unread.notes).toEqual(["picture"]);

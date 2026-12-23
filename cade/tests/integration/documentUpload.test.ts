@@ -99,6 +99,34 @@ describe("an uploaded W-2, REDACT_IDS on", () => {
     expect(fetched).not.toHaveBeenCalled();
   });
 
+  it("is read here as well when it is a picture, and is named as not read when it is too blurred", async () => {
+    const pictures = resolve(__dirname, "../fixtures/halvorsen_ng_2024/pictures");
+    const [fax, blurred] = ["fax.png", "blurry-photo.jpg"].map((name) =>
+      readFileSync(resolve(pictures, name)).toString("base64"),
+    );
+    const file = (filename: string, bytes: string) => ({
+      type: "file",
+      mediaType: filename.endsWith("png") ? "image/png" : "image/jpeg",
+      filename,
+      data: bytes,
+    });
+    const content = [
+      { type: "text", text: "Uploaded" },
+      file("ssa.png", fax),
+      file("w2.jpg", blurred),
+    ];
+    const turn = await send("return", [{ role: "user", content }]);
+    const shown = JSON.stringify(conversationOf(turn.sent[0]).at(-1));
+    expect(shown).toContain(`[Document \\"ssa.png\\", 1 page, read on the user's computer]`);
+    expect(shown).toMatch(/SSN \(Claim Number\).*\[SSN-\d\]-A.*9,840\./s);
+    expect(shown).toContain(`[Document \\"w2.jpg\\" was not read. It is a picture`);
+    for (const value of ["666-47-3826", fax.slice(0, 60), blurred.slice(0, 60)]) {
+      expect(turn.sent[0]).not.toContain(value);
+    }
+    expect(connect).not.toHaveBeenCalled();
+    expect(fetched).not.toHaveBeenCalled();
+  }, 60_000);
+
   it("is saved as that text, and a later turn replays it", async () => {
     const stored = (await storedMessages()).join("\n");
     expect(stored).toContain("79,000.00");

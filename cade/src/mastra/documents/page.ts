@@ -63,7 +63,8 @@ export const REFUSALS = {
   damaged: "The file is damaged, or it is not what its name says.",
   password: "The file is password-protected. An unlocked copy can be read.",
   xfa: "It is a form that only Adobe Reader can open. Printed to a new PDF, it can be read.",
-  picture: "It is a picture, and no text could be read from it safely. A sharper scan may work.",
+  picture:
+    "It is a picture that is too hard to read safely. A sharper one may work: in good light, from straight above, with the page filling the picture.",
   limit: "The file is too long to read in one go. The rest can be uploaded as a file of its own.",
   failed: "It could not be read.",
 } as const;

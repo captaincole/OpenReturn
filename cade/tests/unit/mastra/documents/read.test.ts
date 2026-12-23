@@ -49,10 +49,8 @@ describe("readDocument", () => {
     });
   });
 
-  it("refuses a page that is a picture, and a photo", async () => {
-    const canvas = createCanvas(200, 100);
-    canvas.getContext("2d").fillText("SSN 666-47-3826", 10, 50);
-    const png = canvas.toBuffer("image/png");
+  it("refuses a picture with nothing on it, by itself and as a page", async () => {
+    const png = createCanvas(200, 100).toBuffer("image/png");
     expect(await readDocument(png)).toEqual({ refused: "picture" });
     const pdf = await pdfOf([[LINE]]);
     const page = pdf.addPage([612, 792]);
@@ -60,6 +58,11 @@ describe("readDocument", () => {
     expect(await readDocument(await pdf.save())).toMatchObject({
       pages: [{ number: 1 }, { number: 2, refused: "picture" }],
     });
+  });
+
+  it("refuses a picture that was cut off on its way", async () => {
+    const png = createCanvas(200, 100).toBuffer("image/png");
+    expect(await readDocument(png.subarray(0, 60))).toEqual({ refused: "damaged" });
   });
 
   it("refuses a PDF that needs a password", async () => {

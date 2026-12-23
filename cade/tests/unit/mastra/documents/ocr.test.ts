@@ -1,8 +1,10 @@
+import { createCanvas } from "@napi-rs/canvas";
 import { once } from "node:events";
 import type { Worker as Thread, WorkerOptions } from "node:worker_threads";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { gray } from "../../../../src/mastra/documents/gray";
 import { inTurn, printIn } from "../../../../src/mastra/documents/ocr";
+import { readPicture } from "../../../../src/mastra/documents/picture";
 
 /*
  * The thread that reads a picture, with another program in the engine's place: one that
@@ -61,6 +63,15 @@ it.each([
     expect(fake.threads).toHaveLength(2);
   },
 );
+
+it("refuses the picture, with one line that says nothing of it", async () => {
+  fake.onPage = "throw new Error('SSN 666-47-3826');";
+  const line = vi.spyOn(console, "error").mockImplementation(() => {});
+  const picture = createCanvas(200, 100).toBuffer("image/png");
+  expect(await readPicture(picture)).toEqual({ refused: "failed" });
+  expect(line.mock.calls).toEqual([["[documents] a picture could not be read: Error"]]);
+  line.mockRestore();
+});
 
 it("fails when a page takes two minutes, and ends the thread that is stuck on it", async () => {
   fake.onPage = "for (;;);";

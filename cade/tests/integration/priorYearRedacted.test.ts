@@ -22,6 +22,7 @@ const { tokenFor } = await import("../../src/mastra/db/idVault");
 const { getAppDb } = await import("../../src/mastra/db/appDb");
 const { listPriorYearRuns } = await import("../../src/mastra/db/priorYearIngestRuns");
 const { loadAndEvaluateScenario } = await import("../../src/mastra/loadScenario");
+const { REFUSALS } = await import("../../src/mastra/documents/page");
 const { workpaperOf } = await import("../../src/mastra/workflows/ingestPriorReturn/workpaper");
 
 const [ROWAN, IMKE, WREN] = ["666-47-3826", "666-12-3456", "666 55 1212"];
@@ -149,8 +150,6 @@ afterEach(() => {
 
 const FORM = "prior_year_return.form_1040";
 const ENTITIES = "prior_year_return.entity_carryovers";
-const PICTURE =
-  "It is a picture, and no text could be read from it safely. A sharper scan may work.";
 const expectNothingOfTheReturn = (text: string) => {
   for (const value of [...NUMBERS, "Ashgrove", "Kelp", "481,105", "481105"]) {
     expect(text).not.toContain(value);
@@ -196,7 +195,7 @@ describe("last year's return, REDACT_IDS on", () => {
     expect(printed).toEqual([]);
 
     /* The taxpayer and Cade read what is missing with the workpaper's own warnings. */
-    const missing = `Pages 3-4 were not read, each for this reason: ${PICTURE}`;
+    const missing = `Pages 3-4 were not read, each for this reason: ${REFUSALS.picture}`;
     expect(run.warnings).toEqual([missing]);
     const scenario = await loadAndEvaluateScenario(scope, { id: scope.filingId, taxYear: 2025 });
     const runs = await listPriorYearRuns(scope);
@@ -263,7 +262,7 @@ describe("last year's return, REDACT_IDS on", () => {
     const { run } = await importReturn([FORM_1040, SCHEDULE_E, SCAN]);
     expect(asked.map(({ pages }) => pages)).toEqual([[1, 2], [1]]);
     expect(run.warnings).toEqual([
-      `Page 3 was not read. ${PICTURE}`,
+      `Page 3 was not read. ${REFUSALS.picture}`,
       "Page 2 was not used. The model did not say what form it is.",
     ]);
   });
@@ -280,7 +279,11 @@ describe("an import that stops, REDACT_IDS on", () => {
   it.each([
     ["is damaged", damaged, "The file is damaged, or it is not what its name says."],
     ["needs a password", locked, "The file is password-protected. An unlocked copy can be read."],
-    ["is all pictures", scans, `Pages 1-2 were not read, each for this reason: ${PICTURE}`],
+    [
+      "is all pictures",
+      scans,
+      `Pages 1-2 were not read, each for this reason: ${REFUSALS.picture}`,
+    ],
   ])("sends nothing and says why when the file %s", async (_, make, error) => {
     setAnswer(reader);
     const { run, facts } = await importReturn(await make());
@@ -292,7 +295,10 @@ describe("an import that stops, REDACT_IDS on", () => {
   it("says what was not read when what was read holds nothing to save", async () => {
     setAnswer(reader);
     const { run } = await importReturn([COVER, SCAN]);
-    expect(run).toMatchObject({ status: "failed", error: `Page 2 was not read. ${PICTURE}` });
+    expect(run).toMatchObject({
+      status: "failed",
+      error: `Page 2 was not read. ${REFUSALS.picture}`,
+    });
   });
 
   it("sends no further page once a number on file is still in one", async () => {

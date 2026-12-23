@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { DocumentRead } from "../../../../src/mastra/documents/page";
+import { type DocumentRead, REFUSALS } from "../../../../src/mastra/documents/page";
 import { pageOf } from "../documents/pages";
 
 /*
@@ -50,7 +50,7 @@ describe("what the taxpayer is told of a page", () => {
     const pages = await returnTexts(scope, new Uint8Array());
     expect(pages).toMatchObject({ count: 8, readable: [1, 3, 4] });
     expect(pages.warnings).toEqual([
-      "Page 2 was not read. It is a picture, and no text could be read from it safely. A sharper scan may work.",
+      `Page 2 was not read. ${REFUSALS.picture}`,
       "Pages 6-7, 9 were not read, each for this reason: The file is too long to read in one go. The rest can be uploaded as a file of its own.",
       "Page 5 was not read. It could not be read.",
       "Page 3 was read in part. This page also has a picture that was not read.",

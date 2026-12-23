@@ -21,13 +21,11 @@ function typeOf(bytes: Uint8Array): "pdf" | "picture" | undefined {
   return undefined;
 }
 
-/* A photo has no size in points: it is read as if it were as wide as a letter page. */
-const LETTER_WIDTH = 612;
-
 async function readPhoto(bytes: Uint8Array): Promise<DocumentRead> {
-  const read = await readPicture(bytes, LETTER_WIDTH);
+  const read = await readPicture(bytes);
   if ("refused" in read) return read;
-  return { pages: [{ number: 1, width: LETTER_WIDTH, ...read }] };
+  const { width, height, words } = read;
+  return { pages: [{ number: 1, width, height, words }] };
 }
 
 async function read(bytes: Uint8Array, limits: Limits): Promise<DocumentRead> {
