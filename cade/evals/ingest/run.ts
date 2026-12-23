@@ -49,8 +49,8 @@ function agentFor(model: EvalModel): Agent {
     /* The skills and the tool loading Cade has, so the eval reads a document the way he does. */
     skills: topicSkillList,
     /*
-     * Cade's processors, in his order. With REDACT_IDS on the ID redactor withholds
-     * each case's document, so no file leaves the machine and the eval has nothing to read.
+     * Cade's processors, in his order. With REDACT_IDS on no file leaves the machine: he
+     * gets each case's document as the text that was read here, with tokens in it.
      */
     inputProcessors: [new IdRedactor(), new PdfAttachmentRasterizer(), ingestToolLoader()],
   });
