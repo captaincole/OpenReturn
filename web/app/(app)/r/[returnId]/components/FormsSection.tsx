@@ -3,42 +3,34 @@
 import { useAppShell } from "@/components/AppShell";
 import type { FormSummary } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import {
+  computeStatus,
+  mergeFormsAndDrafts,
+  type DraftsResponse,
+  type FormItem,
+  type FormStatus,
+} from "@/lib/formsList";
 import { useEffect, useMemo, useState } from "react";
 
-interface DraftRow {
-  id: string;
-  filename: string;
-  created_at: string;
-  mime_type: string | null;
-  size_bytes: number | null;
-  metadata: Record<string, unknown> | null;
-}
-
-interface FormItem {
-  key: string;
-  label: string;
-  description: string | null;
-  form?: FormSummary;
-  draft?: DraftRow;
-}
+const NO_DRAFTS: DraftsResponse = { drafts: [], inputsChangedAt: null };
 
 export function FormsSection() {
   const { state, resetTick, turnTick } = useAppShell();
-  const [drafts, setDrafts] = useState<DraftRow[]>([]);
+  const [drafts, setDrafts] = useState<DraftsResponse>(NO_DRAFTS);
 
   useEffect(() => {
     let cancelled = false;
     fetch("/api/drafts", { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return (await res.json()) as DraftRow[];
+        return (await res.json()) as DraftsResponse;
       })
-      .then((rows) => {
-        if (!cancelled) setDrafts(rows);
+      .then((body) => {
+        if (!cancelled) setDrafts(body);
       })
       .catch((err) => {
         console.warn("[forms] drafts fetch failed:", err);
-        if (!cancelled) setDrafts([]);
+        if (!cancelled) setDrafts(NO_DRAFTS);
       });
     return () => {
       cancelled = true;
@@ -46,8 +38,8 @@ export function FormsSection() {
   }, [resetTick, turnTick]);
 
   const items = useMemo(
-    () => mergeFormsAndDrafts(state?.forms ?? [], drafts),
-    [state?.forms, drafts],
+    () => mergeFormsAndDrafts(state?.forms ?? [], drafts.drafts),
+    [state?.forms, drafts.drafts],
   );
 
   return (
@@ -58,7 +50,8 @@ export function FormsSection() {
             Tax forms
           </h2>
           <p className="mt-1 text-sm text-ink-secondary">
-            Everything Cade is preparing for your 2025 return. Snapshots regenerate as facts land.
+            Everything Cade is preparing for your 2025 return. Cade makes the PDFs when the return
+            is ready.
           </p>
         </div>
         <span className="text-[11px] tracking-wider text-ink-muted uppercase">
@@ -76,7 +69,7 @@ export function FormsSection() {
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <FormRow key={item.key} item={item} />
+            <FormRow key={item.key} item={item} inputsChangedAt={drafts.inputsChangedAt} />
           ))}
         </div>
       )}
@@ -84,8 +77,8 @@ export function FormsSection() {
   );
 }
 
-function FormRow({ item }: { item: FormItem }) {
-  const status = computeStatus(item);
+function FormRow({ item, inputsChangedAt }: { item: FormItem; inputsChangedAt: string | null }) {
+  const status = computeStatus(item, inputsChangedAt);
   const fill = item.form ? computeFill(item.form) : null;
   const draftHref = item.draft ? `/documents/${item.draft.id}` : null;
   const draftDownloadHref = draftHref ? `${draftHref}?download=1` : null;
@@ -103,6 +96,9 @@ function FormRow({ item }: { item: FormItem }) {
         </div>
         {item.description && (
           <div className="mt-0.5 truncate text-[12px] text-ink-secondary">{item.description}</div>
+        )}
+        {item.draft && STALE_NOTES[status] && (
+          <div className="mt-0.5 text-[12px] text-warn">{STALE_NOTES[status]}</div>
         )}
         {fill && (status === "drafting" || status === "not_started") && (
           <div className="mt-2 flex items-center gap-2.5">
@@ -148,27 +144,18 @@ function FormRow({ item }: { item: FormItem }) {
   );
 }
 
-type Status = "not_started" | "drafting" | "generated" | "not_filing" | "pending_decision";
+/* Shown under a row whose file is not the current return; the file stays reachable. */
+const STALE_NOTES: Partial<Record<FormStatus, string>> = {
+  out_of_date: "Your answers changed after this file was made. Ask Cade to make the forms again.",
+  not_filing: "This form is no longer on your return.",
+};
 
-/* An existing PDF wins over fill state: "Drafting · 36/39" beside a PDF misleads. */
-function computeStatus(item: FormItem): Status {
-  if (item.draft) return "generated";
-  if (item.form) {
-    if (!item.form.mustFile.ok) return "pending_decision";
-    if (item.form.mustFile.value === false) return "not_filing";
-    const filled =
-      item.form.fieldCount - item.form.unsupportedFieldCount - item.form.blockedFieldCount;
-    if (filled === 0) return "not_started";
-    return "drafting";
-  }
-  return "generated";
-}
-
-function StatusPill({ status }: { status: Status }) {
-  const map: Record<Status, { label: string; tone: string }> = {
+function StatusPill({ status }: { status: FormStatus }) {
+  const map: Record<FormStatus, { label: string; tone: string }> = {
     not_started: { label: "Not started", tone: "bg-bg-elevated text-ink-muted" },
     drafting: { label: "Drafting", tone: "bg-accent/15 text-accent" },
     generated: { label: "Generated", tone: "bg-ok/10 text-ok" },
+    out_of_date: { label: "Out of date", tone: "bg-warn/10 text-warn" },
     not_filing: { label: "Not filing", tone: "bg-bg-elevated text-ink-muted" },
     pending_decision: { label: "Pending decision", tone: "bg-warn/10 text-warn" },
   };
@@ -185,89 +172,4 @@ function computeFill(form: FormSummary): { filled: number; total: number; pct: n
   const filled = Math.max(0, total - form.blockedFieldCount);
   const pct = total === 0 ? 0 : Math.round((filled / total) * 100);
   return { filled, total, pct };
-}
-
-/*
- * Drafts carry metadata.formId = spec.shortId ("1040"); state.forms uses
- * spec.formId ("form-1040"), so formKey strips "form-". The filename
- * checks cover rows without that metadata.
- */
-function draftKey(draft: DraftRow): string {
-  const metaFormId = draft.metadata?.formId;
-  if (typeof metaFormId === "string" && metaFormId.length > 0) return metaFormId;
-  const lower = draft.filename.toLowerCase();
-  if (lower.includes("8949")) return "8949";
-  if (lower.includes("schedule-d") || lower.includes("sched-d")) return "schedule-d";
-  if (lower.includes("schedule-ca") || lower.includes("sched-ca")) return "schedule-ca";
-  if (lower.includes("schedule-a") || lower.includes("sched-a")) return "schedule-a";
-  if (lower.includes("1040")) return "1040";
-  if (lower.includes("540")) return "540";
-  if (lower.endsWith(".json") || lower.includes("sidecar") || lower.includes("forms-data")) {
-    return "sidecar";
-  }
-  return draft.filename;
-}
-
-function formKey(form: FormSummary): string {
-  return form.formId.replace(/^form-/, "");
-}
-
-const ORPHAN_LABELS: Record<string, { label: string; description: string }> = {
-  "8949": {
-    label: "Form 8949",
-    description: "Sales and Other Dispositions of Capital Assets",
-  },
-  "schedule-d": {
-    label: "Schedule D",
-    description: "Capital Gains and Losses",
-  },
-  "schedule-ca": {
-    label: "Schedule CA (540)",
-    description: "California adjustments to federal amounts",
-  },
-  "schedule-a": {
-    label: "Schedule A",
-    description: "Itemized deductions",
-  },
-  sidecar: {
-    label: "Forms data (JSON)",
-    description: "Every computed line — useful for CPA review",
-  },
-};
-
-function mergeFormsAndDrafts(forms: FormSummary[], drafts: DraftRow[]): FormItem[] {
-  /* The engine regenerates every turn. Drafts sort newest first, so the first hit wins. */
-  const draftByKey = new Map<string, DraftRow>();
-  for (const draft of drafts) {
-    const key = draftKey(draft);
-    if (!draftByKey.has(key)) draftByKey.set(key, draft);
-  }
-
-  const items: FormItem[] = [];
-  const claimedKeys = new Set<string>();
-
-  for (const form of forms) {
-    const key = formKey(form);
-    claimedKeys.add(key);
-    items.push({
-      key,
-      label: form.displayName,
-      description: form.title,
-      form: form,
-      draft: draftByKey.get(key),
-    });
-  }
-
-  for (const [key, draft] of draftByKey.entries()) {
-    if (claimedKeys.has(key)) continue;
-    const meta = ORPHAN_LABELS[key];
-    items.push({
-      key,
-      label: meta?.label ?? draft.filename,
-      description: meta?.description ?? null,
-      draft,
-    });
-  }
-
-  return items;
 }

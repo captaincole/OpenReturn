@@ -1,4 +1,5 @@
-import { getOwnerFilingForYear, listDrafts } from "@/lib/serverDb";
+import type { DraftsResponse } from "@/lib/formsList";
+import { getOwnerFilingForYear, latestInputWriteAt, listDrafts } from "@/lib/serverDb";
 import { getUserSession } from "@/lib/session";
 import { NextResponse } from "next/server";
 
@@ -11,5 +12,10 @@ export async function GET() {
   }
 
   const filing = await getOwnerFilingForYear(session.userId, DEMO_TAX_YEAR);
-  return NextResponse.json(await listDrafts(filing.id));
+  const [drafts, inputsChangedAt] = await Promise.all([
+    listDrafts(filing.id),
+    latestInputWriteAt(filing.id),
+  ]);
+  const body: DraftsResponse = { drafts, inputsChangedAt };
+  return NextResponse.json(body);
 }
