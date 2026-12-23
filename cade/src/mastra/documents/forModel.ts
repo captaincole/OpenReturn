@@ -113,6 +113,17 @@ function inColumns(text: string, changes: ReadonlyArray<Tokened>): string {
 }
 
 /*
+ * Words in square brackets are ours: a token, a note, where a document ends. So is
+ * "--- Page". A page that prints "[SSN-1]" would have the taxpayer's own number taken for
+ * what it says, so in its text both get another form, as long as they were.
+ */
+const OURS = /\[( *\p{L}{2}[^[\]\n]*)(\]?)|^( *)---(?= *(?:original )?page\b)/gimu;
+const printed = (text: string) =>
+  text.replace(OURS, (_, words?: string, end?: string, indent?: string) =>
+    words ? `(${words}${end && ")"}` : `${indent}===`,
+  );
+
+/*
  * A page of a payroll list has some 500 values. One with more than this is no tax
  * document, and its values would slow down every later request of the filing.
  */
@@ -120,7 +131,8 @@ const MOST_VALUES = 1000;
 
 /* All that a page says without the filing's vault. */
 function prepared(page: Page) {
-  const { layout, hidden } = mended(page);
+  const { layout: read, hidden } = mended(page);
+  const layout = { ...read, text: printed(read.text) };
   const { text } = layout;
   const words = layout.lines.flat().flatMap((phrase) => phrase.words);
   const boxes = boxesOf(layout);
@@ -239,6 +251,16 @@ export async function tokenizedPages(
   return "refused" in read ? read : { pages: await withPageTokens(tokenizer, read.pages) };
 }
 
+/* The page under its line. Pages side by side with the same refusal share one: a long file has thousands past the limit. */
+function withLine({ number, text, refused }: PageText, index: number, pages: PageText[]): string[] {
+  if (!refused) return [`--- Page ${number} ---\n${text}`];
+  if (pages[index - 1]?.refused === refused) return [];
+  const next = pages.findIndex((page, at) => at > index && page.refused !== refused);
+  const last = pages.at(next < 0 ? -1 : next - 1)!.number;
+  const which = last === number ? `Page ${number}` : `Pages ${number}-${last}`;
+  return [`--- ${which}: not read. ${REFUSALS[refused]} ---`];
+}
+
 /*
  * A file in a message, as the text that stands in its place. The first line is
  * fixed: the web app knows a document by it and shows the file's name, not its
@@ -253,17 +275,13 @@ export async function documentMessage(
     ? await tokenizedPages(tokenizer, bytes, CHAT_LIMITS, signal)
     : { refused: "link" };
   /* After the pages: a name in the file's name may be known only from them. */
-  const title = (await tokenizer.text(name)).replace(/["\n\r]+/g, " ");
+  const title = (await tokenizer.text(printed(name))).replace(/["\n\r]+/g, " ");
   if ("refused" in read) return `[Document "${title}" was not read. ${REFUSALS[read.refused]}]`;
   const { pages } = read;
   const count = `${pages.length} page${pages.length === 1 ? "" : "s"}`;
   return [
     `[Document "${title}", ${count}, read on the user's computer]`,
-    ...pages.map(({ number, text, refused }) =>
-      refused
-        ? `--- Page ${number}: not read. ${REFUSALS[refused]} ---`
-        : `--- Page ${number} ---\n${text}`,
-    ),
+    ...pages.flatMap(withLine),
     `[End of document "${title}"]`,
   ].join("\n");
 }

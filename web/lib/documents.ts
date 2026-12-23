@@ -15,32 +15,15 @@ export interface SentFile {
 
 const READ = /^\[Document "([^"\n]*)", (\d+) pages?, read on the user's computer\]\n/;
 const NOT_READ = /^\[Document "([^"\n]*)" was not read\. ([^\n]*)\]$/;
-const PAGE_NOT_READ = /^--- Page (\d+): not read\. /gm;
+const PAGES_NOT_READ = /^--- Pages? (\d+)(?:-(\d+))?: not read\. /gm;
 
-/* "2, 5–7": 2, 5, 6 and 7. */
-function rangesOf(pages: number[]): string {
-  const ranges: [number, number][] = [];
-  for (const page of pages) {
-    const last = ranges.at(-1);
-    if (last && page === last[1] + 1) last[1] = page;
-    else ranges.push([page, page]);
-  }
-  return ranges.map(([from, to]) => (from === to ? `${from}` : `${from}–${to}`)).join(", ");
-}
-
-/*
- * A page's reason stays out, only its number shows: a page can print such a line
- * itself, and its words must not pass for the app's.
- */
+/* Only the numbers show: a reason is for the model, which says what to do about it. */
 function pagesProblem(text: string, count: number): string | undefined {
-  const found = [...text.matchAll(PAGE_NOT_READ)].map(([, page]) => Number(page));
-  const pages = [...new Set(found)].filter((page) => page >= 1 && page <= count);
-  if (pages.length === 0) return undefined;
+  const found = [...text.matchAll(PAGES_NOT_READ)];
+  if (found.length === 0) return undefined;
   if (count === 1) return "It was not read.";
-  pages.sort((left, right) => left - right);
-  return pages.length === 1
-    ? `Page ${pages[0]} was not read.`
-    : `Pages ${rangesOf(pages)} were not read.`;
+  const pages = found.map(([, from, to]) => (to ? `${from}–${to}` : from)).join(", ");
+  return /\D/.test(pages) ? `Pages ${pages} were not read.` : `Page ${pages} was not read.`;
 }
 
 /* The file a text part stands for, or null when the part is the person's own words. */
