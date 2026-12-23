@@ -149,3 +149,15 @@ export function eicWorksheet1Line4(
   const worksheet2Line7 = roundToPlaces(alaska / worksheet2Line5, RATIO_PLACES);
   return line12 - roundDollars(worksheet2Line7 * line12);
 }
+
+/*
+ * Form 8962 Worksheet 1-2 line 1 for one Form 8814: "the tax-exempt interest
+ * from Form 8814, line 1b; the lesser of Form 8814, line 4 or line 5"
+ * (irs-8962-inst-2025::sec::line-2b::b01), the child's income that is not in
+ * the parents' AGI. The block asks for it when line 4 is more than $1,350;
+ * no Form 8814 files under that.
+ */
+export const ptcWorksheet12Line1 = (
+  lines: Form8814Lines,
+  amounts: Form8814Amounts = FORM_8814_AMOUNTS_2025,
+): number => sum(lines.line1b, Math.min(lines.line4, amounts.baseAmount));

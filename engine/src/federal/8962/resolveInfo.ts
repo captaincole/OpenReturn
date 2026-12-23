@@ -16,6 +16,7 @@ import {
   factsInCategory,
   filingStatusOf,
   missingInputs,
+  num,
   resolveMustFile,
   text,
   type ResolverInputs,
@@ -239,6 +240,15 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
     ...statements.map((statement) => statement.address?.state),
     text(inputs, PREMIUM_TAX_CREDIT_KEYS.povertyLineState),
   ]);
+  // Line 1, the tax family: a child released to the other parent on Form 8332 is not claimed.
+  const dependentCount = getClaimedDependentFacts(
+    inputs.facts,
+    TAX_YEAR,
+    claimantOf(inputs),
+  ).length;
+  // Line 2b: asked once a dependent is claimed; with none there is nothing to add.
+  const dependentsModifiedAgi =
+    dependentCount > 0 ? num(inputs, PREMIUM_TAX_CREDIT_KEYS.dependentsModifiedAgi) : 0;
   const files = resolution.value === true;
   const mfs = status === "married_filing_separately";
   // Column (e) with a QSEHRA needs its months and amounts (qsehra.ts).
@@ -268,6 +278,7 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
         ? [
             ...missingInputs({
               [PREMIUM_TAX_CREDIT_KEYS.allocatesPolicyOrMarriageCalc]: allocates,
+              [PREMIUM_TAX_CREDIT_KEYS.dependentsModifiedAgi]: dependentsModifiedAgi,
               ...(mfs ? { [PREMIUM_TAX_CREDIT_KEYS.mfsException]: mfsException } : {}),
               ...(asksEventDate
                 ? { [PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate]: eventDate }
@@ -295,7 +306,7 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
     qsehraMonths,
     claimableTaxpayer,
     claimableSpouse,
-    // Line 1, the tax family: a child released to the other parent on Form 8332 is not claimed.
-    dependentCount: getClaimedDependentFacts(inputs.facts, TAX_YEAR, claimantOf(inputs)).length,
+    dependentCount,
+    dependentsModifiedAgi,
   };
 }

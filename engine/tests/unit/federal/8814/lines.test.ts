@@ -9,6 +9,7 @@ import {
   form8814Lines,
   FORM_8814_AMOUNTS_2025,
   line12LessAlaskaDividends,
+  ptcWorksheet12Line1,
   type Form8814Amounts,
 } from "../../../../src/federal/8814/lines.js";
 
@@ -68,6 +69,12 @@ describe("Form 8814 — the 2025 examples", () => {
     const lines = form8814Lines({ line1a: 4000, line2a: 2000 });
     expect(eicWorksheet1Line4(lines, 2000)).toBe(2201);
     expect(eicWorksheet1Line4(lines, undefined)).toBe(3300);
+  });
+
+  // irs-8962-inst-2025::sec::line-2b::b01: line 1b and the lesser of line 4 or line 5 ($2,700).
+  it("Form 8962 Worksheet 1-2 line 1: line 1b and the lesser of line 4 or line 5", () => {
+    expect(ptcWorksheet12Line1(form8814Lines({ line1a: 1400, line2a: 600 }))).toBe(2000);
+    expect(ptcWorksheet12Line1(form8814Lines({ line1a: 2800, line1b: 90 }))).toBe(2790);
   });
 });
 

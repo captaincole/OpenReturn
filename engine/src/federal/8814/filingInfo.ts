@@ -40,6 +40,8 @@ export interface Form8814Figured {
   line12LessAlaskaDividends: number;
   /* Pub. 596 Worksheet 1 line 4. */
   eicWorksheet1Line4: number;
+  /* Form 8962 Worksheet 1-2 line 1 (Form 8962 line 2b). */
+  ptcWorksheet12Line1: number;
 }
 
 /* Undefined when no Form 8814 files; "waits" while a child's answer is missing; a gap's reason otherwise. */

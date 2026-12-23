@@ -1,7 +1,7 @@
 /*
  * One fact per Form 1095-A (Health Insurance Marketplace Statement), one per
  * policy. Form 8962 reads it: line 11 takes the line 33 annual totals, lines
- * 12–23 the monthly rows (irs-8962-inst-2025::sec::line-11::b01). The two
+ * 12–23 the monthly rows (irs-8962-inst-2025::sec::line-11::b01). The
  * Form 8962 answers a taxpayer states sit in PREMIUM_TAX_CREDIT_KEYS.
  */
 
@@ -87,6 +87,17 @@ export const PREMIUM_TAX_CREDIT_KEYS = {
    * elects the alternative calculation for the year of marriage (Part V).
    */
   allocatesPolicyOrMarriageCalc: "health_coverage.ptc.allocates_policy_or_marriage_calc",
+  /*
+   * Line 2b, Worksheet 1-2: the modified AGI (Form 1040 lines 11a and 2a, Form
+   * 2555 lines 45 and 50, and line 6a less 6b) of the claimed dependents who
+   * must file a 2025 return because their income meets the filing threshold,
+   * added together; 0 when none must. A dependent who files only for a refund
+   * does not count (irs-8962-inst-2025::sec::line-2b::b01). The engine adds a
+   * child's interest and dividends on Form 8814 itself; any nontaxable social
+   * security of that child belongs in this amount (same block). Can be negative.
+   * Asked when a dependent is claimed.
+   */
+  dependentsModifiedAgi: "health_coverage.ptc.dependents_modified_agi",
   /*
    * Line 4: highest-FPL state of residence during 2025 when a taxpayer moved
    * between AK/HI and the 48 states/DC or MFJ spouses resided in different
