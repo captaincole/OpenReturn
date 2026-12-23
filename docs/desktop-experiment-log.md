@@ -90,7 +90,7 @@ The first version had its own short copy of Canon (`core/canon.ts`) and its own 
 
 - **Two SQL functions.** Canon's vector query calls libSQL's `vector32` and `vector_distance_cos`. Registered in `rusqlite`, they let the same SQL run. A scan of 32,000 vectors takes about 50 ms in a release build with the file in memory, and about 1 s when it is not.
 - **Claude's native output format for the judges** (`canonHost/judgeCall.ts`), with a Zod schema turned into what the API takes: `anyOf` for `oneOf`, no value limits.
-- **An empty `process.env`** (`shims/processEnv.ts`). A WebView has no `process`, so `record-ai-decision` wrote its row and then failed. Tests in Node cannot see this kind of error: the window tests are for it.
+- **Two Node globals** (`shims/nodeGlobals.ts`). A WebView has no `process` and no `Buffer`, so `record-ai-decision` wrote its row and then failed, and `generate-tax-documents` made no form. Tests in Node cannot see this kind of error: the window tests are for it.
 
 ---
 

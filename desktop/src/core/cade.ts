@@ -31,7 +31,7 @@ import { ensureFactDeletionLog } from "./draftStatus";
 import { settleInterruptedRuns } from "./interruptedRuns";
 import type { ThreadMemoryStore } from "./memory";
 import { workingMemorySchema } from "./memory";
-import { ToolAndSkillRegistry, type AgentTool, type ToolContext } from "./tools";
+import { ToolAndSkillRegistry, type AgentTool } from "./tools";
 
 export type Conversation = "return" | "deductions";
 
@@ -52,8 +52,8 @@ interface MastraLikeTool {
 }
 
 /* The request context Cade's tools read (server/requestContext.ts): who the call is for. */
-function requestContextFor(ctx: ToolContext) {
-  return new RequestContext({ userId: ctx.userId, userEmail: null });
+export function requestContextFor(userId: string) {
+  return new RequestContext({ userId, userEmail: null });
 }
 
 function fromCadeTool(tool: MastraLikeTool, lazy: boolean): AgentTool {
@@ -64,7 +64,7 @@ function fromCadeTool(tool: MastraLikeTool, lazy: boolean): AgentTool {
     lazy,
     async execute(input, ctx) {
       if (!tool.execute) throw new Error(`Cade's tool ${tool.id} has no execute()`);
-      return tool.execute(input, { requestContext: requestContextFor(ctx) });
+      return tool.execute(input, { requestContext: requestContextFor(ctx.userId) });
     },
   };
 }

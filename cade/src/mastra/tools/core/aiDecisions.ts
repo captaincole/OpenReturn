@@ -1,6 +1,11 @@
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
-import { listDecisions, recordDecision, type AIDecision } from "../../db/aiDecisions";
+import {
+  listDecisions,
+  recordDecision,
+  setDecisionVerdict,
+  type AIDecision,
+} from "../../db/aiDecisions";
 import type { Scope } from "../../db/appDb";
 import { cadeRequestContextSchema } from "../../server/requestContext";
 import { enqueueReview, retryAfter } from "../../workflows/reviewDecision";
@@ -18,9 +23,11 @@ export async function recordAndReview(scope: Scope, decision: AIDecision) {
    * A review that reached Canon re-queues earlier unreached ones; there is no scheduler.
    * This catch only logs unexpected throws.
    */
-  // DECISION_REVIEW=off skips the review (the E2E run does this); the verdict stays "pending".
+  // DECISION_REVIEW=off skips the review (the E2E run does this); the row keeps no verdict.
   const reviewOn = process.env.DECISION_REVIEW !== "off";
   if (reviewOn) {
+    /* On the row too, so a page can show the review and a restart can find one it cut off. */
+    await setDecisionVerdict(scope, decision.id, "pending", "Review running in background.", null);
     void enqueueReview(scope, decision.id)
       .then((out) => retryAfter(scope, out))
       .catch((err) => {

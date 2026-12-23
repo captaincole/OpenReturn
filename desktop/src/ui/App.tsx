@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { connectCade } from "../core/cade";
+import { attachToReturn } from "../core/cadeActions";
 import { DocumentShelf, readingsToUse, type ShelfProfile } from "../core/documentShelf";
 import { inputsChangedAt } from "../core/draftStatus";
 import {
@@ -418,12 +419,9 @@ export function App() {
   async function handleAttachRequiredDoc(attachmentKey: string, file: File) {
     if (!activeFiling) return;
     const bytes = new Uint8Array(await file.arrayBuffer());
-    await store.attachDocumentToRequirement({
-      filingId: activeFiling.id,
-      taxYear: activeFiling.taxYear,
-      attachmentFactKey: attachmentKey,
-      filename: file.name,
-      mimeType: file.type || "application/pdf",
+    await attachToReturn(store, activeFiling, attachmentKey, {
+      name: file.name,
+      type: file.type,
       bytes,
     });
     await refreshFilingState(activeFiling);

@@ -4,14 +4,8 @@
  * one local user owns their SQLite app.db on their own machine.
  */
 
-import {
-  makeDependentFactKey,
-  PRIOR_YEAR_RETURN_KEYS,
-  type PriorYearForm1040FactValue,
-} from "@openreturn/engine/facts";
 import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
 import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
-import { resolveUploads } from "../../../cade/src/mastra/db/requestedActions";
 import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
 import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
@@ -711,136 +705,6 @@ export class FilingStore {
         args.runId,
       ],
     );
-  }
-
-  /**
-   * Copies confirmed unchanged mutable fields (filing_status, address, occupation, name, dependents)
-   * from an ingested 2024 Form 1040 into the active 2025 filing without overwriting existing 2025 facts.
-   */
-  async confirmPriorYearCarryforward(args: {
-    filingId: string;
-    taxYear: number;
-    fields: Array<
-      | "filing_status"
-      | "address"
-      | "taxpayer_occupation"
-      | "spouse_occupation"
-      | "taxpayer_name"
-      | "spouse_name"
-      | "dependents"
-    >;
-    overwrite?: boolean;
-  }): Promise<{ recorded: string[]; skipped: Array<{ key: string; reason: string }> }> {
-    const [existingFacts, existingDecisions] = await Promise.all([
-      this.listFacts(args.filingId),
-      this.listDecisions(args.filingId),
-    ]);
-    const priorRow = existingFacts.find((fact) => fact.key === PRIOR_YEAR_RETURN_KEYS.form1040);
-    if (!priorRow || !priorRow.value || typeof priorRow.value !== "object") {
-      return {
-        recorded: [],
-        skipped: [{ key: "prior_year_return", reason: "no prior-year 1040 ingested" }],
-      };
-    }
-
-    const form1040 = priorRow.value as PriorYearForm1040FactValue;
-    const existingFactKeys = new Set(existingFacts.map((fact) => fact.key));
-    const existingDecisionKeys = new Set(existingDecisions.map((decision) => decision.decisionKey));
-    const sourceNote = `Confirmed unchanged from ${form1040.returnYear ?? args.taxYear - 1} return`;
-    const recorded: string[] = [];
-    const skipped: Array<{ key: string; reason: string }> = [];
-
-    const writeFact = async (category: string, key: string, value: unknown) => {
-      if (value === undefined || value === null || value === "") return;
-      if (!args.overwrite && existingFactKeys.has(key)) {
-        skipped.push({ key, reason: "already recorded for current year" });
-        return;
-      }
-      await this.recordFact(args.filingId, args.taxYear, { category, key, value, sourceNote });
-      existingFactKeys.add(key);
-      recorded.push(key);
-    };
-
-    for (const field of args.fields) {
-      if (field === "filing_status" && form1040.filingStatus) {
-        const decKey = "decisions.filing_status";
-        if (!args.overwrite && existingDecisionKeys.has(decKey)) {
-          skipped.push({ key: decKey, reason: "already recorded for current year" });
-        } else {
-          await this.recordDecision(args.filingId, args.taxYear, {
-            decisionKey: decKey,
-            decision: form1040.filingStatus,
-            rationale: sourceNote,
-            supportingFactKeys: [PRIOR_YEAR_RETURN_KEYS.form1040],
-            sourceNote,
-          });
-          recorded.push(decKey);
-        }
-      } else if (field === "address" && form1040.address) {
-        await writeFact("identity", "identity.address.street", form1040.address.street);
-        if (form1040.address.apt)
-          await writeFact("identity", "identity.address.apt", form1040.address.apt);
-        await writeFact("identity", "identity.address.city", form1040.address.city);
-        await writeFact("identity", "identity.address.state", form1040.address.state);
-        await writeFact("identity", "identity.address.zip", form1040.address.zip);
-      } else if (field === "taxpayer_occupation" && form1040.taxpayer?.occupation) {
-        await writeFact("identity", "identity.occupation", form1040.taxpayer.occupation);
-      } else if (field === "spouse_occupation" && form1040.spouse?.occupation) {
-        await writeFact("identity", "identity.spouse.occupation", form1040.spouse.occupation);
-      } else if (field === "taxpayer_name" && form1040.taxpayer) {
-        await writeFact("identity", "identity.name.first", form1040.taxpayer.firstName);
-        await writeFact("identity", "identity.name.last", form1040.taxpayer.lastName);
-      } else if (field === "spouse_name" && form1040.spouse) {
-        await writeFact("identity", "identity.spouse.name.first", form1040.spouse.firstName);
-        await writeFact("identity", "identity.spouse.name.last", form1040.spouse.lastName);
-      } else if (field === "dependents" && form1040.dependents) {
-        for (const dep of form1040.dependents) {
-          if (!dep.firstName || !dep.lastName || !dep.relationship) continue;
-          const slug = `${dep.firstName}-${dep.lastName}`
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-|-$/g, "");
-          const key = makeDependentFactKey(slug || "dependent");
-          await writeFact("dependents", key, {
-            firstName: dep.firstName,
-            lastName: dep.lastName,
-            relationship: dep.relationship,
-            monthsLivedWithTaxpayer: 12,
-          });
-        }
-      }
-    }
-
-    return { recorded, skipped };
-  }
-
-  /** Satisfies a required return attachment (`scenario.attachments`) with an uploaded document. */
-  async attachDocumentToRequirement(args: {
-    filingId: string;
-    taxYear: number;
-    attachmentFactKey: string;
-    filename: string;
-    mimeType: string;
-    bytes: Uint8Array;
-  }): Promise<UserDocumentRecord> {
-    const doc = await this.saveUserDocument({
-      filingId: args.filingId,
-      category: "uploads",
-      filename: args.filename,
-      mimeType: args.mimeType,
-      bytes: args.bytes,
-    });
-    await this.recordFact(args.filingId, args.taxYear, {
-      category: "attachments",
-      key: args.attachmentFactKey,
-      value: { documentId: doc.id, filename: doc.filename },
-      sourceNote: `Attached document: ${doc.filename}`,
-    });
-    await resolveUploads(
-      { filingId: args.filingId, userId: await this.owner(args.filingId) },
-      args.attachmentFactKey,
-    );
-    return doc;
   }
 
   async loadSettings(): Promise<DesktopSettings> {

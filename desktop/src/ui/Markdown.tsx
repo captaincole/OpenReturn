@@ -4,10 +4,16 @@
  */
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { linkedDocumentId } from "../core/documentExport";
 
 const SUBTLE = { background: "var(--bg-subtle)" };
 
-export function Markdown(props: { children: string }) {
+export function Markdown(props: {
+  children: string;
+  /** Opens a stored document that the text links to ("/documents/<id>"). */
+  onOpenDocument?: (documentId: string) => void;
+}) {
+  const { onOpenDocument } = props;
   return (
     <div className="text-[15px] leading-[1.68]">
       <ReactMarkdown
@@ -30,17 +36,28 @@ export function Markdown(props: { children: string }) {
             <h3 className="mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">{children}</h3>
           ),
           strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
-          a: ({ href, children }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-              style={{ color: "var(--accent-fg)" }}
-            >
-              {children}
-            </a>
-          ),
+          a: ({ href, children }) => {
+            const documentId = linkedDocumentId(href);
+            return documentId !== null && onOpenDocument ? (
+              <button
+                onClick={() => onOpenDocument(documentId)}
+                className="underline"
+                style={{ color: "var(--accent-fg)" }}
+              >
+                {children}
+              </button>
+            ) : (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+                style={{ color: "var(--accent-fg)" }}
+              >
+                {children}
+              </a>
+            );
+          },
           code: ({ children, className }) =>
             className?.startsWith("language-") ? (
               <code className={className}>{children}</code>

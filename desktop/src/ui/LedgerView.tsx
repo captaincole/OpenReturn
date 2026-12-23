@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
+import { confirmUnchanged } from "../core/cadeActions";
+import { saveDocumentAs } from "../core/documentExport";
 import { draftNote } from "../core/draftStatus";
 import type {
   FilingRecord,
@@ -104,12 +106,6 @@ export function LedgerView(props: {
     setNewSource("");
     setAddingFact(false);
     await onMutated();
-  }
-
-  async function handleExportDoc(doc: UserDocumentRecord) {
-    if (!kernel.blobs.saveExportPdf) return;
-    const bytes = await kernel.blobs.readBlob(doc.storagePath);
-    await kernel.blobs.saveExportPdf(doc.filename, bytes);
   }
 
   const needle = filter.trim().toLowerCase();
@@ -421,25 +417,7 @@ export function LedgerView(props: {
                           {cand.status === "unconfirmed" ? (
                             <button
                               onClick={() => {
-                                const allowed = [
-                                  "filing_status",
-                                  "address",
-                                  "taxpayer_occupation",
-                                  "spouse_occupation",
-                                  "taxpayer_name",
-                                  "spouse_name",
-                                  "dependents",
-                                ] as const;
-                                const match = allowed.find((field) => field === cand.field);
-                                if (match) {
-                                  void store
-                                    .confirmPriorYearCarryforward({
-                                      filingId: filing.id,
-                                      taxYear: filing.taxYear,
-                                      fields: [match],
-                                    })
-                                    .then(onMutated);
-                                }
+                                void confirmUnchanged(filing, cand.field).then(onMutated);
                               }}
                               className="desktop-btn"
                             >
@@ -739,7 +717,7 @@ export function LedgerView(props: {
                       <td className="px-5 py-3 text-right">
                         {kernel.blobs.saveExportPdf && (
                           <button
-                            onClick={() => void handleExportDoc(doc)}
+                            onClick={() => void saveDocumentAs(kernel, doc.id)}
                             className="font-medium hover:underline"
                             style={{ color: "var(--accent-fg)" }}
                           >

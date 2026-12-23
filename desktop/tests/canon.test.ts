@@ -202,6 +202,7 @@ describe("the grounding review", () => {
 
   it("puts a review that the app's closing cut off back in line", async () => {
     const { kernel, store, filing, decision } = await openReturn(ACCURATE);
+    /* The row as Cade's recordAndReview leaves it until the review ends. */
     await store.recordDecision(filing.id, 2025, {
       decisionKey: "decisions.scope.must_file_540",
       decision: true,

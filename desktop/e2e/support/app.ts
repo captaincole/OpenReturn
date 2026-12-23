@@ -17,13 +17,30 @@ export function invoke<T>(command: string, args: Record<string, unknown> = {}): 
   ) as Promise<T>;
 }
 
+async function setupIsDone(): Promise<boolean> {
+  const rows = await invoke<{ value: string }[]>("db_query", {
+    sql: "SELECT value FROM desktop_settings WHERE key = 'setupDone'",
+    params: [],
+  });
+  return rows[0]?.value === "true";
+}
+
 /** Waits for the app's page, and leaves the first-run setup screen when the app shows it. */
 export async function openApp(): Promise<void> {
   await browser.waitUntil(async () => (await $("body").getText()).includes("OpenReturn"), {
     timeoutMsg: "The app's page did not show its name.",
   });
-  const skip = await $("button*=Skip for now");
-  if (await skip.isExisting()) await skip.click();
+  /* The first-run screen comes a moment after the page. A key in the environment skips it. */
+  await browser.waitUntil(
+    async () => {
+      if (await setupIsDone()) return true;
+      const skip = await $("button*=Skip for now");
+      if (await skip.isExisting()) await skip.click();
+      return false;
+    },
+    { timeoutMsg: "The first-run screen did not close." },
+  );
+  await $("nav").waitForDisplayed();
 }
 
 /** Opens one of the screens that the sidebar's top group lists. */

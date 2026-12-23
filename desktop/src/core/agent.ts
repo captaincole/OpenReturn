@@ -9,13 +9,8 @@
  */
 
 import type { DesktopKernel } from "../kernel/types";
-import {
-  streamModelTurn,
-  type LlmAttachment,
-  type LlmMessage,
-  type LlmToolCall,
-  type ModelConfig,
-} from "./llm";
+import { fileLoader, rememberFile, withFiles } from "./conversationFiles";
+import { streamModelTurn, type LlmMessage, type LlmToolCall, type ModelConfig } from "./llm";
 import { ThreadMemoryStore, type WorkingMemory } from "./memory";
 import { ToolAndSkillRegistry, zodToParameters, type ToolContext } from "./tools";
 
@@ -36,7 +31,8 @@ export interface RunAgentTurnArgs {
   conversation: "return" | "deductions";
   ctx: ToolContext;
   userText: string;
-  attachment?: LlmAttachment;
+  /** The stored document that came with this message. */
+  attachment?: { documentId: string; filename: string };
   maxSteps?: number;
   onEvent?: (event: AgentEvent) => void;
   signal?: AbortSignal;
@@ -56,8 +52,9 @@ function renderWorkingMemoryBlock(wm: WorkingMemory): string {
 
 function storedToLlmMessages(
   rows: Awaited<ReturnType<ThreadMemoryStore["listMessages"]>>,
-): LlmMessage[] {
+): (LlmMessage & { id: string })[] {
   return rows.map((row) => ({
+    id: row.id,
     role: row.role,
     content: row.content,
     toolCalls: row.toolCallsJson ? (JSON.parse(row.toolCallsJson) as LlmToolCall[]) : undefined,
@@ -90,6 +87,9 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
     toolName: null,
   });
 
+  if (args.attachment) await rememberFile(kernel.db, userMsgId, args.attachment.documentId);
+  const loadFile = fileLoader(kernel, model);
+
   const loadedTools = await memory.getLoadedTools(threadId);
   const metaTools = new Map(registry.createMetaTools(loadedTools).map((tool) => [tool.name, tool]));
 
@@ -99,12 +99,7 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
   while (step < maxSteps) {
     step += 1;
     const rawHistory = await memory.listMessages(threadId);
-    const history = storedToLlmMessages(rawHistory);
-    /* Attach in-memory PDF/PNG payload to the current user message without bloating app.db */
-    if (args.attachment) {
-      const idx = rawHistory.findIndex((message) => message.id === userMsgId);
-      if (idx >= 0) history[idx].attachment = args.attachment;
-    }
+    const history = await withFiles(kernel.db, storedToLlmMessages(rawHistory), loadFile);
     const workingMemory = await memory.getWorkingMemory(threadId);
 
     const dynamicSystem = [

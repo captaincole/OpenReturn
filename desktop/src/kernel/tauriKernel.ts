@@ -78,7 +78,7 @@ export function createTauriKernel(): DesktopKernel {
       async saveExportPdf(defaultFilename: string, bytes: Uint8Array): Promise<string | null> {
         const target = await save({
           defaultPath: defaultFilename,
-          filters: [{ name: "PDF Document", extensions: ["pdf"] }],
+          filters: [{ name: "Document", extensions: [defaultFilename.split(".").pop() ?? "pdf"] }],
         });
         if (!target) return null;
         await invoke("write_export_file", { path: target, bytes: Array.from(bytes) });

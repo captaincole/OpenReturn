@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { runAgentTurn } from "../src/core/agent";
 import { cadeAgent, connectCade } from "../src/core/cade";
+import { confirmUnchanged } from "../src/core/cadeActions";
 import { FilingStore } from "../src/core/filingStore";
 import { ThreadMemoryStore } from "../src/core/memory";
 import { createSqliteKernel } from "./support/sqliteKernel";
@@ -127,6 +128,50 @@ describe("Cade's turn loop and the store", () => {
     expect(wm.plan).toEqual([{ id: "w2", title: "Record Brightside W-2", status: "done" }]);
   });
 
+  it("sends an uploaded file again on a later turn", async () => {
+    const sentFiles: number[] = [];
+    const kernel = await createSqliteKernel({
+      onStreamRequest: (request, emit) => {
+        sentFiles.push(request.body.split('"type":"document"').length - 1);
+        for (const chunk of anthropicTextSse("Done.")) emit({ type: "data", chunk });
+        emit({ type: "done" });
+      },
+    });
+    await connectCade(kernel);
+    const store = new FilingStore(kernel);
+    const filing = await store.createFiling(2025, "2025 Return");
+    const upload = await store.saveUserDocument({
+      filingId: filing.id,
+      category: "uploads",
+      filename: "w2.pdf",
+      mimeType: "application/pdf",
+      bytes: new Uint8Array([37, 80, 68, 70]),
+    });
+    const memory = new ThreadMemoryStore(kernel.db);
+    const threadId = `${filing.id}::return`;
+    const { instructions, registry } = cadeAgent("return", memory, threadId);
+    const say = (userText: string, documentId?: string) =>
+      runAgentTurn({
+        kernel,
+        memory,
+        registry,
+        model: { provider: "anthropic", model: "claude-haiku-5-5" },
+        systemPrompt: instructions,
+        threadId,
+        conversation: "return",
+        ctx: { filingId: filing.id, taxYear: 2025, userId: filing.ownerId },
+        userText,
+        attachment: documentId ? { documentId, filename: "w2.pdf" } : undefined,
+      });
+
+    await say("Here is my W-2.", upload.id);
+    await say("What else do you need?");
+    expect(sentFiles).toEqual([1, 1]);
+    /* Claude takes four cached files in a request: the oldest one becomes a note. */
+    for (let count = 0; count < 4; count += 1) await say("One more.", upload.id);
+    expect(sentFiles).toEqual([1, 1, 2, 3, 4, 4]);
+  });
+
   it("confirms unchanged prior-year carryforward fields without overwriting existing 2025 facts", async () => {
     const kernel = await createSqliteKernel();
     await connectCade(kernel);
@@ -153,15 +198,11 @@ describe("Cade's turn loop and the store", () => {
       sourceNote: "2024 Form 1040 PDF",
     });
 
-    const res = await store.confirmPriorYearCarryforward({
-      filingId: filing.id,
-      taxYear: 2025,
-      fields: ["filing_status", "address", "taxpayer_occupation"],
-    });
-
-    expect(res.recorded).toContain("decisions.filing_status");
-    expect(res.recorded).toContain("identity.occupation");
-    expect(res.recorded).toContain("identity.address.city");
-    expect(res.skipped.some((entry) => entry.key === "identity.address.street")).toBe(true);
+    /* The key that the engine reads. */
+    const status = await confirmUnchanged(filing, "filing_status");
+    expect(status.recorded).toEqual(["decisions.scope.filing_status"]);
+    const address = await confirmUnchanged(filing, "address");
+    expect(address.recorded).toContain("identity.address.city");
+    expect(address.skipped.map((entry) => entry.key)).toEqual(["identity.address.street"]);
   });
 });

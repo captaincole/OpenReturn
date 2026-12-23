@@ -4,6 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { cadeAgent, connectCade } from "../src/core/cade";
+import { exportName, linkedDocumentId } from "../src/core/documentExport";
 import { draftNote, inputsChangedAt } from "../src/core/draftStatus";
 import { FilingStore, type FilingRecord } from "../src/core/filingStore";
 import { ThreadMemoryStore } from "../src/core/memory";
@@ -56,6 +57,17 @@ const recordWages = () =>
     value: 1,
     sourceNote: "verbal, test",
   });
+
+describe("a link to a form that Cade made", () => {
+  it("names the document, and the saved file gets its extension", () => {
+    expect(linkedDocumentId("/documents/abc")).toBe("abc");
+    expect(linkedDocumentId("https://www.irs.gov")).toBeNull();
+    expect(exportName("Form 1040 — 2025", "f1/drafts/1040-2025-01.pdf")).toBe(
+      "Form 1040 — 2025.pdf",
+    );
+    expect(exportName("w2.PDF", "f1/uploads/w2-01.pdf")).toBe("w2.PDF");
+  });
+});
 
 describe("upload cards", () => {
   it("closes only the card the document came through", async () => {

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { runAgentTurn } from "../core/agent";
 import { cadeAgent } from "../core/cade";
-import { attachmentFor } from "../core/documentAttachment";
+import { saveDocumentAs } from "../core/documentExport";
 import type { FilingRecord, FilingStore, RequestedActionRecord } from "../core/filingStore";
-import type { LlmAttachment, ModelConfig } from "../core/llm";
+import type { ModelConfig } from "../core/llm";
 import { ThreadMemoryStore, type PlanItem } from "../core/memory";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { DesktopKernel } from "../kernel/types";
@@ -113,7 +113,7 @@ export function ChatWorkspace(props: {
     if (!card) setInput("");
     setBusy(true);
 
-    let llmAttachment: LlmAttachment | undefined;
+    let attachment: { documentId: string; filename: string } | undefined;
     const attached = card ?? pendingAttachment;
     if (!card) setPendingAttachment(null);
 
@@ -130,13 +130,7 @@ export function ChatWorkspace(props: {
 
         if (card) await store.markActionProcessing(card.action.id, saved.id);
 
-        llmAttachment = await attachmentFor({
-          bytes,
-          filename: attached.file.name,
-          mimeType: attached.file.type,
-          provider: cadeModel.provider,
-          maxPages: 6,
-        });
+        attachment = { documentId: saved.id, filename: saved.filename };
         await onStateMutated();
       }
 
@@ -166,7 +160,7 @@ export function ChatWorkspace(props: {
         conversation,
         ctx: { filingId: filing.id, taxYear: filing.taxYear, userId: filing.ownerId },
         userText: finalUserText,
-        attachment: llmAttachment,
+        attachment,
         onEvent: (event) => {
           if (event.type === "text-delta") {
             setMessages((prev) =>
@@ -320,7 +314,9 @@ export function ChatWorkspace(props: {
                 <div className="text-[13px] font-semibold" style={{ color: "var(--accent-fg)" }}>
                   Cade
                 </div>
-                <Markdown>{msg.content || (busy ? "Thinking…" : "")}</Markdown>
+                <Markdown onOpenDocument={(id) => void saveDocumentAs(kernel, id)}>
+                  {msg.content || (busy ? "Thinking…" : "")}
+                </Markdown>
               </div>
             ),
           )}

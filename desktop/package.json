@@ -14,7 +14,7 @@
     "test": "vitest run",
     "e2e": "wdio run e2e/wdio.conf.ts",
     "e2e:app": "node e2e/startApp.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
