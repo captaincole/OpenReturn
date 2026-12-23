@@ -4,7 +4,7 @@ import { dateOf, datesIn, type Day, MONTH, sameDay, thisYear, type WrittenDate }
 import type { OnPage } from "./find";
 import { fieldLike } from "./idEvidence";
 import type { Found } from "./idFields";
-import type { KnownId, Span } from "./idKnown";
+import { indexer, type KnownId, type Span } from "./idKnown";
 import { asksForBirthDate } from "./idQuestion";
 import { type Reading, TOKEN_CHAR } from "./idText";
 import type { Kind } from "./kinds";
@@ -163,22 +163,14 @@ export function findBirthDates(reading: Reading, context: string, page?: OnPage)
     .map(({ start, end }) => ({ kind: "DOB", start, end, explicit: true }));
 }
 
-/* The full birth dates on file. A vault's list only grows, so its index is kept and extended. */
-interface DayIndex {
-  count: number;
-  dates: WrittenDate[];
-}
-const INDEXES = new WeakMap<ReadonlyArray<KnownId>, DayIndex>();
-function daysOf(known: ReadonlyArray<KnownId>): WrittenDate[] {
-  const index = INDEXES.get(known) ?? { count: 0, dates: [] };
-  INDEXES.set(known, index);
-  for (; index.count < known.length; index.count += 1) {
-    const { kind, value } = known[index.count];
+/* The full birth dates on file. */
+const daysOf = indexer<WrittenDate[]>(
+  () => [],
+  (dates, { kind, value }) => {
     const date = kind === "DOB" ? dateOf(value) : undefined;
-    if (date?.readings.some((day) => day.year)) index.dates.push(date);
-  }
-  return index.dates;
-}
+    if (date?.readings.some((day) => day.year)) dates.push(date);
+  },
+);
 
 const CUTOFF = /(?:before|after)\s+$/i;
 

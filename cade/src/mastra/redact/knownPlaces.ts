@@ -1,4 +1,4 @@
-import type { KnownId, Span } from "./idKnown";
+import { indexer, type KnownId, type Span } from "./idKnown";
 import { type Reading, TOKEN_CHAR } from "./idText";
 import { COMPANY_AFTER } from "./orgEndings";
 import { isUnit } from "./placeForms";
@@ -32,13 +32,12 @@ interface Entry {
   words: number;
 }
 interface Index {
-  count: number;
   /* By the first word, in every way it may be written, in small letters. */
   entries: Map<string, Entry[]>;
   zips: Set<string>;
   /* Every street and city on file, for a field that holds one and nothing else. */
   whole: Map<string, Entry["kind"]>;
-  pattern: RegExp | undefined;
+  pattern?: RegExp;
 }
 
 const WORD = String.raw`[\p{L}\d]+(?:['\u2019]\p{L}+)*`;
@@ -73,20 +72,17 @@ function add(index: Index, { kind, value }: KnownId): void {
   if (name) addEntry(index, kind, name, name);
 }
 
-/* A vault's list only grows, so its index is kept and extended, as in idKnown.ts. */
-const INDEXES = new WeakMap<ReadonlyArray<KnownId>, Index>();
-function indexOf(known: ReadonlyArray<KnownId>): Index {
-  let index = INDEXES.get(known);
-  if (!index) {
-    index = { count: 0, entries: new Map(), zips: new Set(), whole: new Map(), pattern: undefined };
-    INDEXES.set(known, index);
-  }
-  for (; index.count < known.length; index.count += 1) add(index, known[index.count]);
+const indexOf = indexer<Index>(
+  () => ({ entries: new Map(), zips: new Set(), whole: new Map() }),
+  add,
+);
+/* What starts a place on file, the longest first. Made again when one was added. */
+function patternOf(index: Index): RegExp | undefined {
   if (!index.pattern && index.entries.size > 0) {
     const firsts = [...index.entries.keys()].sort((left, right) => right.length - left.length);
     index.pattern = new RegExp(`(?<![\\p{L}\\d])(?:${firsts.join("|")})(?![\\p{L}\\d])`, "giu");
   }
-  return index;
+  return index.pattern;
 }
 
 /* Where the place of `words` words that starts with the one that ends at `end` ends, or -1. */
@@ -125,10 +121,11 @@ export function knownPlaces(
     const start = src.indexOf(text, from);
     return [{ kind, start, end: start + text.length }];
   }
-  if (!index.pattern) return [];
+  const pattern = patternOf(index);
+  if (!pattern) return [];
   const found: Span[] = [];
   let past = from;
-  for (const match of src.matchAll(index.pattern)) {
+  for (const match of src.matchAll(pattern)) {
     const start = match.index;
     if (start < past) continue;
     for (const { kind, key, words } of index.entries.get(match[0].toLowerCase()) ?? []) {

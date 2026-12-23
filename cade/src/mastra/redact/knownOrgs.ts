@@ -1,4 +1,4 @@
-import type { KnownId, Span } from "./idKnown";
+import { indexer, type KnownId, type Span } from "./idKnown";
 import type { Reading } from "./idText";
 import { ENDING_AFTER, ENDING_WORDS, hasEnding } from "./orgEndings";
 import { isWrap } from "./people";
@@ -63,29 +63,20 @@ function byWords(value: string): Name[] {
   return [{ words, weight }, ...(alone ? [{ words: [first], weight: "capital" as const }] : [])];
 }
 
-interface Index {
-  count: number;
-  /* By their first word, the longest first. */
-  names: Map<string, Name[]>;
-}
-const INDEXES = new WeakMap<ReadonlyArray<KnownId>, Index>();
-function indexOf(known: ReadonlyArray<KnownId>): Index {
-  let index = INDEXES.get(known);
-  if (!index) INDEXES.set(known, (index = { count: 0, names: new Map() }));
-  /* A vault's list only grows. */
-  for (; index.count < known.length; index.count += 1) {
-    const { kind, value } = known[index.count];
-    if (kind !== "ORG") continue;
+/* By their first word, the longest first. */
+const namesIn = indexer<Map<string, Name[]>>(
+  () => new Map(),
+  (names, { kind, value }) => {
+    if (kind !== "ORG") return;
     for (const name of namesOf(value)) {
-      const list = [...(index.names.get(name.words[0]) ?? []), name];
-      index.names.set(
+      const list = [...(names.get(name.words[0]) ?? []), name];
+      names.set(
         name.words[0],
         list.sort((left, right) => right.words.length - left.words.length),
       );
     }
-  }
-  return index;
-}
+  },
+);
 
 /* What may stand between two words of a name. */
 const GAP = /^(?:[ ,.'\u2019&-]|\n *){1,4}$/;
@@ -121,7 +112,7 @@ function isSlug(src: string, start: number, end: number): boolean {
 }
 
 export function knownOrgs(reading: Reading, known: ReadonlyArray<KnownId>): Span[] {
-  const { names } = indexOf(known);
+  const names = namesIn(known);
   if (names.size === 0) return [];
   const { src } = reading;
   const atoms = runsOf(reading);

@@ -32,8 +32,21 @@ export interface KnownId {
   value: string;
 }
 
+/*
+ * What a sweep makes of the values on file. A vault's list only grows, so its index is
+ * kept with it and extended: pass the list itself, and no copy of it.
+ */
+export function indexer<T>(empty: () => T, add: (index: T, entry: KnownId) => void) {
+  const made = new WeakMap<ReadonlyArray<KnownId>, { count: number; index: T }>();
+  return (known: ReadonlyArray<KnownId>): T => {
+    const held = made.get(known) ?? { count: 0, index: empty() };
+    made.set(known, held);
+    for (; held.count < known.length; held.count += 1) add(held.index, known[held.count]);
+    return held.index;
+  };
+}
+
 interface Index {
-  count: number;
   nine: Map<string, Kind>;
   long: Map<string, { kind: Kind; spellings: Set<string> }>;
   short: Map<string, Kind>;
@@ -67,23 +80,10 @@ function add(index: Index, { kind, value }: KnownId): void {
   }
 }
 
-/* A vault's list only grows, so its index is kept and extended. */
-const INDEXES = new WeakMap<ReadonlyArray<KnownId>, Index>();
-function indexOf(known: ReadonlyArray<KnownId>): Index {
-  let index = INDEXES.get(known);
-  if (!index) {
-    index = {
-      count: 0,
-      nine: new Map(),
-      long: new Map(),
-      short: new Map(),
-      words: new Map(),
-    };
-    INDEXES.set(known, index);
-  }
-  for (; index.count < known.length; index.count += 1) add(index, known[index.count]);
-  return index;
-}
+const indexOf = indexer<Index>(
+  () => ({ nine: new Map(), long: new Map(), short: new Map(), words: new Map() }),
+  add,
+);
 
 export interface Span {
   start: number;

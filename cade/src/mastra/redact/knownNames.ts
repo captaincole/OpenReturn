@@ -1,4 +1,4 @@
-import type { KnownId, Span } from "./idKnown";
+import { indexer, type KnownId, type Span } from "./idKnown";
 import type { Reading } from "./idText";
 import {
   type Atom,
@@ -84,7 +84,6 @@ export function misreadNames(names: string[]): Set<string> {
 }
 
 interface Index {
-  count: number;
   /* The names nobody could take for another word, each with one letter left out. */
   close: Set<string>;
   /* By the name's letters. `spaced`: the name itself has a space ("de la Cruz"). */
@@ -93,7 +92,8 @@ interface Index {
   heads: Set<string>;
 }
 
-function add(index: Index, value: string): void {
+function add(index: Index, { kind, value }: KnownId): void {
+  if (kind !== "NAME") return;
   const put = (text: string, weight?: Weight) => {
     const key = fold(text);
     if (!key || (index.names.has(key) && weight)) return;
@@ -113,20 +113,10 @@ function add(index: Index, value: string): void {
 const PARTICLE = new RegExp(`^(?:${PARTICLES}|la|las|los|der|den)$`, "i");
 const isParticle = (word: string) => PARTICLE.test(word);
 
-const INDEXES = new WeakMap<ReadonlyArray<KnownId>, Index>();
-function indexOf(known: ReadonlyArray<KnownId>): Index {
-  let index = INDEXES.get(known);
-  if (!index)
-    INDEXES.set(
-      known,
-      (index = { count: 0, close: new Set(), names: new Map(), heads: new Set() }),
-    );
-  /* A vault's list only grows. */
-  for (; index.count < known.length; index.count += 1) {
-    if (known[index.count].kind === "NAME") add(index, known[index.count].value);
-  }
-  return index;
-}
+const indexOf = indexer<Index>(
+  () => ({ close: new Set(), names: new Map(), heads: new Set() }),
+  add,
+);
 
 /* A place where a known name's letters stand. */
 interface Place extends Span {
