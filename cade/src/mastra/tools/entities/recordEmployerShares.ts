@@ -120,6 +120,19 @@ const questionFor = (answer: Answer, sales: Sale[]): string => {
     : `The ${company} shares sold on ${dates} came from stock options or a purchase plan. A CPA must find how much of their value was in wages: the broker's basis of $0 leaves it out.`;
 };
 
+/* A recorded answer cannot be taken back: the sale would not hold the return again, so the tool must not say it does. */
+async function refuseIfAnswered(user: UserContext, sales: Sale[]): Promise<void> {
+  const answers = await listFactsByKeys(
+    user.scope,
+    user.taxYear,
+    sales.map((sale) => `${sale.tradeKey}.reported_basis`),
+  );
+  if (answers.length === 0) return;
+  refuse(
+    `${answers.map((answer) => answer.key).join(", ")} already has an answer, and the return cannot wait for it again. Tell the user that a CPA must correct this sale before the return is filed.`,
+  );
+}
+
 /* One open question for these sales, however often the taxpayer gives the same answer. */
 async function askOnce(user: UserContext, question: string, sales: Sale[]): Promise<void> {
   const open = await listOpenQuestions(user.scope);
@@ -157,6 +170,8 @@ export const recordEmployerShares = createTool({
       input.answer === "not_from_employer" ? 0 : sale.amountInWages;
     const settled = sales.filter((sale) => amountOf(sale) !== undefined);
     const stillOpen = sales.filter((sale) => amountOf(sale) === undefined);
+
+    await refuseIfAnswered(user, stillOpen);
 
     const rows = await Promise.all(
       settled.map((sale) => answeredSale(user, sale, amountOf(sale) ?? 0, input.sourceNote)),

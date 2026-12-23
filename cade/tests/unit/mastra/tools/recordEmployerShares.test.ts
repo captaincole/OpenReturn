@@ -212,6 +212,23 @@ describe("record-employer-shares", () => {
     expect(await heldKeys()).toEqual([`${KEY_1}.reported_basis`]);
   });
 
+  it.each([
+    ["rsu", 8000],
+    ["not_from_employer", undefined],
+  ])(
+    "refuses to reopen a sale answered %s: it could not hold the return again",
+    async (first, amount) => {
+      await ingest([LOT_1]);
+      await answer(first, [{ tradeKey: KEY_1, amountInWages: amount }]);
+      const before = await saleOf(KEY_1);
+      await expect(answer("other_stock_plan", [{ tradeKey: KEY_1 }])).rejects.toThrow(
+        /a CPA must correct this sale/,
+      );
+      expect(await saleOf(KEY_1)).toEqual(before);
+      expect(await listOpenQuestions(scope)).toEqual([]);
+    },
+  );
+
   it("keeps the correction when the same statement is read again", async () => {
     await ingest([LOT_1]);
     await answer("rsu", [{ tradeKey: KEY_1, amountInWages: 8000 }]);
