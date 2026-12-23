@@ -98,7 +98,7 @@ export const PLACE_BEFORE =
 const STATE =
   "A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY]";
 const PLACE_AFTER = new RegExp(
-  `^(?:,? (?:${STATE})(?![\\p{L}\\d])|,? (?:street|st|ave|avenue|blvd|boulevard|rd|road|dr|drive|ln|lane|way|hwy|highway|pkwy|parkway|court|place|plaza|city|county|heights|beach|springs|valley|hills|falls|island|creek|river|bay|village|township)(?!\\p{L}))`,
+  `^(?:,? (?:${STATE})(?![\\p{L}\\d])|,? (?:street|st|ave|avenue|blvd|boulevard|rd|road|dr|drive|ln|lane|way|hwy|highway|pkwy|parkway|freeway|fwy|expressway|turnpike|trail|circle|terrace|crossing|court|place|plaza|city|county|heights|beach|springs|valley|hills|falls|island|creek|river|bay|village|township)(?!\\p{L}))`,
   "iu",
 );
 export const isPlaceNext = (src: string, end: number) => PLACE_AFTER.test(src.slice(end, end + 14));

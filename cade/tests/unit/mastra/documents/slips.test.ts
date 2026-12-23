@@ -283,3 +283,44 @@ describe("a mended page", () => {
     }
   });
 });
+
+describe("the passes over a misread page", () => {
+  /* One after the other they could take what the last one mended or found for something else. */
+  it("leave a phone number, a ZIP code and a date to their own rules", async () => {
+    const { text, values } = await shown(
+      scanOf([
+        [40, 100, 6, "Telephone number"],
+        [240, 100, 6, SSN],
+        [40, 112, 9, "720-555-010"],
+        [240, 112, 9, "6G6-47-3826"],
+        [40, 140, 9, "2847 Stuart 5treet"],
+        [40, 152, 9, "Denver, C0 80212-3826"],
+        [40, 176, 6, "D0B"],
+        [40, 188, 9, "O4/l2/1982"],
+      ]),
+    );
+    expect([...values].sort()).toEqual([
+      "[ADDR-1] 2847 Stuart Street",
+      "[CITY-1] Denver",
+      "[DOB-1982-1] 04/12/1982",
+      "[PHONE-1] 720-555-010",
+      "[SSN-1] 666-47-3826",
+      "[ZIP-1] 80212-3826",
+    ]);
+    expect(text).toMatch(/\[PHONE-1\] \(\?\) +\[SSN-1\] \(\?\)/);
+    expect(text).toContain("[CITY-1], CO (?) [ZIP-1]");
+    expect(text).toContain("[DOB-1982-1] (?)");
+  });
+
+  it("take what the box of an SSN holds for one, also in the form of a phone number", async () => {
+    const { values } = await shown(scanOf(boxed(SSN, "666-455-6789")));
+    expect(values).toEqual(["[SSN-1] 666-455-6789"]);
+  });
+
+  it("change nothing in the text of a page beside its picture", async () => {
+    const page = pageOf([[40, 100, 9, "2847 Stuart 5treet, Denver, C0 8O212, 720-555-O1O1"]]);
+    const stamp = scanOf([[40, 300, 9, "RECEIVED"]]);
+    const { layout } = mended({ ...page, words: [...page.words, ...stamp.words] });
+    expect(layout.text).toContain("2847 Stuart 5treet, Denver, C0 8O212, 720-555-O1O1");
+  });
+});
