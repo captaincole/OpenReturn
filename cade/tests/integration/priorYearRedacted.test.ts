@@ -258,7 +258,7 @@ describe("last year's return, REDACT_IDS on", () => {
     setAnswer((request) => {
       if (request.step === "extract") return reader(request);
       const [page] = triage(request).pages;
-      return { pages: [page, { ...page, page: 3 }, { ...page, page: 77 }] };
+      return { pages: [page, { ...page, page: 3 }, { ...page, page: 77, formCode: "schedule_a" }] };
     });
     const { run } = await importReturn([FORM_1040, SCHEDULE_E, SCAN]);
     expect(asked.map(({ pages }) => pages)).toEqual([[1, 2], [1]]);
