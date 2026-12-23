@@ -816,7 +816,13 @@ describe("maskIds", () => {
 });
 
 describe("a page, which knows more than its text", () => {
-  const page = { boxed: [], whole: () => true, above: () => [], below: () => [] };
+  const page = {
+    boxed: [],
+    whole: () => true,
+    above: () => [],
+    below: () => [],
+    scanned: false,
+  };
   const values = (text: string, whole: (value: string) => boolean) =>
     findAllIds(text, [], "", { ...page, whole }).map(({ value }) => value);
 

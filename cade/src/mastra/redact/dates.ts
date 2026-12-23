@@ -139,16 +139,41 @@ const FORMS: Array<[RegExp, (...groups: string[]) => Read]> = [
   ],
 ];
 
-/* The dates in a text, in order. */
-export function datesIn(src: string): WrittenDate[] {
+/*
+ * A date of a scan that lost a digit or a dash, has one too many, or is parted:
+ * "04/12/198", "0412/1982", "04/1 2/1982", "April l2, 1982". It is no day that can
+ * be read, and beside its own label a birth date all the same.
+ */
+const GLYPH = String.raw`[\dOoQDIil|!ZzSsGBbgqAT]`;
+const upTo = (most: number) => `${GLYPH}(?: ?${GLYPH}){0,${most - 1}}`;
+const MISREAD = new RegExp(
+  String.raw`(?<![\p{L}\d$.,/-])(?:${MONTH}\.? ?${upTo(2)},? ?|(?:${upTo(6)} ?[-/.|]{1,2} ?){1,2})` +
+    String.raw`${upTo(7)}(?![\p{L}\d/-])`,
+  "giu",
+);
+/* A part of one is no date: "1 2/05/1982" is none in February, "2O15-03-19" none in 2019, "1982-04-1 2" not the first. */
+const isPart = (src: string, start: number, end: number) =>
+  /[a-z]/i.test((src[start - 1] ?? "") + (src[end] ?? "")) ||
+  /(?<!\S)(?:[01]|[12]\d\d?) \d[-/]$/.test(src.slice(Math.max(0, start - 5), start + 2)) ||
+  /^-\d \d(?!\S)/.test(src.slice(end - 2, end + 3));
+
+/* The dates in a text, in order. `scanned`: OCR read it, and may have misread a date. */
+export function datesIn(src: string, scanned = false): WrittenDate[] {
   const found: WrittenDate[] = [];
   const claims = new Claims(src.length);
   for (const [form, readAs] of FORMS) {
     for (const match of src.matchAll(form)) {
       const start = match.index;
       const end = start + match[0].length;
+      if (scanned && isPart(src, start, end)) continue;
       if (claims.take(start, end)) found.push({ start, end, ...readAs(...match.slice(1)) });
     }
+  }
+  for (const { 0: text, index: start } of scanned ? src.matchAll(MISREAD) : []) {
+    const end = start + text.length;
+    const digits = text.replace(/\D/g, "").length;
+    if (digits > 3 && digits < 10 && claims.take(start, end))
+      found.push({ start, end, ...said([], true) });
   }
   return found.sort((left, right) => left.start - right.start);
 }

@@ -121,7 +121,7 @@ export function findBirthDates(reading: Reading, context: string, page?: OnPage)
     index + length,
   ]);
   if (lists.length === 0 && !HINT.test(src)) return [];
-  const all = datesIn(src);
+  const all = datesIn(src, page?.scanned);
   const caller = callerIn(reading, context, all, page);
   const isBirth = (date: WrittenDate) => {
     const { called, tight } = caller(date);

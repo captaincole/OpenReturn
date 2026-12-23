@@ -4,11 +4,12 @@ import { type Found, labelFromPrint } from "../redact/idFields";
 import { boxedIds, namedIds } from "../redact/idPrinted";
 import { Claims, cusipValid, UNSURE } from "../redact/idText";
 import { fieldKind, type Kind, KINDS } from "../redact/kinds";
+import { kindOf } from "../redact/tokens";
 import { type Box, boxesOf } from "./boxes";
 import { column } from "./columns";
 import { NOTES, type Page, type Refusal, REFUSALS, type UnreadPage } from "./page";
 import { CHAT_LIMITS, readDocument } from "./read";
-import { mended } from "./slips";
+import { mended, overlap, type Span } from "./slips";
 
 /*
  * A file as a model may see it: each page's text with a token in place of every
@@ -94,15 +95,14 @@ function inColumn(text: string, end: number, length: number, token: string): [nu
 function prepared(page: Page) {
   const { layout, hidden } = mended(page);
   const { text } = layout;
+  const words = layout.lines.flat().flatMap((phrase) => phrase.words);
   const boxes = boxesOf(layout);
   const cusips = cusipsOn(text, boxes);
   const isPrivate = (value: string) => !cusips.has(value);
   return {
     text,
-    unsure: layout.lines
-      .flat()
-      .flatMap((phrase) => phrase.words)
-      .filter((word) => word.unsure),
+    words,
+    scanned: words.some((word) => word.ocr),
     boxed: [...namedIds(text), ...foundInBoxes(boxes, text), ...hidden].filter(({ start, end }) =>
       isPrivate(text.slice(start, end)),
     ),
@@ -113,11 +113,24 @@ function prepared(page: Page) {
   };
 }
 
+/* A date with no such day, or a phone number short of a digit: its own field refuses it. */
+function isReadable({ start, end, token }: Span & { token: string }, text: string): boolean {
+  try {
+    KINDS[kindOf(token)].inField?.(text.slice(start, end), []);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function pageText(page: ReturnType<typeof prepared>, tokenizer: Tokenizer): Promise<string> {
-  const { text, unsure, notes } = page;
+  const { text, notes } = page;
   const spans = await tokenizer.spans(text, page);
-  const inside = (word: { start: number; end: number }) =>
-    spans.find((span) => word.start < span.end && word.end > span.start);
+  const slips = page.scanned ? spans.filter((span) => !isReadable(span, text)) : [];
+  const unsure = page.words.filter(
+    (word) => word.unsure || (word.ocr && slips.some((slip) => overlap(word, slip))),
+  );
+  const inside = (word: Span) => spans.find((span) => overlap(word, span));
   const marked = new Set(unsure.map(inside));
   const changes = [
     ...spans.map((span) => ({ ...span, token: span.token + (marked.has(span) ? UNSURE : "") })),

@@ -32,6 +32,8 @@ export interface OnPage {
    */
   above?(place: number): Iterable<string | undefined>;
   below?(place: number): Iterable<string | undefined>;
+  /* Whether OCR read any of it. */
+  scanned?: boolean;
 }
 
 /* Spans of `reading.src`, none of them before `reading.from`. `context` is the label text alone. */
@@ -88,28 +90,42 @@ export function findKnownValues(text: string, known: ReadonlyArray<KnownId>, con
     .sort((left, right) => left.start - right.start);
 }
 
+/* A match of any finder, or a known value. */
+interface Claim extends Found {
+  known: boolean;
+}
+
+/*
+ * Two claims on the same text become one value, since a part left out of it would
+ * be sent. Its kind is that of the better claim:
+ *
+ * - a kind that was said beats the one the vault kept, and that one beats a guess;
+ * - what stands inside a longer value is a part of it, whatever it is by itself (the
+ *   town in a company's name), unless the longer one is only a guess;
+ * - of two that are as good, the later one counts: a page's boxes come after its
+ *   lines, where the label before a value may be its neighbor's.
+ */
+const rank = ({ explicit, known }: Claim) => (explicit ? 2 : known ? 1 : 0);
+function isBetter(item: Claim, last: Claim): boolean {
+  const inside = item.end <= last.end && item.end - item.start < last.end - last.start;
+  return inside ? rank(last) === 0 && rank(item) > 0 : rank(item) >= rank(last);
+}
+
 /* Fresh matches and known spans as one list in text order; overlapping ones become one span. */
 function merged(text: string, reading: Reading, fresh: Found[], known: Span[]): IdMatch[] {
-  const all = [
-    ...known.map((span) => ({ ...span, explicit: false, also: undefined, known: true })),
+  const all: Claim[] = [
+    ...known.map((span) => ({ ...span, explicit: false, known: true })),
     ...fresh.map((id) => ({ ...id, known: false })),
   ].sort((left, right) => left.start - right.start || right.end - left.end);
-  const groups: Array<Found & { known: boolean }> = [];
+  const groups: Claim[] = [];
   for (const item of all) {
     const last = groups.at(-1);
     if (!last || item.start >= last.end) {
       groups.push({ ...item });
       continue;
     }
-    const inside = item.end <= last.end && item.end - item.start < last.end - last.start;
+    if (isBetter(item, last)) last.kind = item.kind;
     last.end = Math.max(last.end, item.end);
-    /*
-     * A kind that was said beats the kind the vault kept; that one beats a guess.
-     * What a said value holds inside it is a part of it, whatever that part is.
-     */
-    if (item.explicit ? !(inside && last.explicit) : item.known && !last.explicit) {
-      last.kind = item.kind;
-    }
     last.explicit ||= item.explicit;
     last.also ??= item.also;
   }

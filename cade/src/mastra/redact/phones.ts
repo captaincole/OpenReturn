@@ -46,6 +46,15 @@ export function phoneForField(value: string): string {
   return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
 }
 
+/* What an address field gets. A scan may part an address, "dana @example.com", or lose its sign. */
+export function emailForField(value: string): string {
+  const address = value.replace(/\s+/g, "");
+  if (/^[^@]+@[^@]+\.[^@.]{2,}$/.test(address)) return address;
+  throw new Error(
+    `This is no email address that can be read. Nothing was done. Ask the taxpayer for it.`,
+  );
+}
+
 export const tollFree = (digits: string) => /^8(?:00|33|44|55|66|77|88)\d{7}$/.test(digits);
 
 /*

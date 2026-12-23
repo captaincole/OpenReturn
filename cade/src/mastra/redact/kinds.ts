@@ -2,7 +2,7 @@ import type { PlaceholderKind } from "@openreturn/engine";
 import { dateForField, sameDate, yearIn } from "./dates";
 import { ID_LABELS } from "./idLabels";
 import { abaChecksumValid, compact, plainNumber, spelling } from "./idText";
-import { phoneDigits, phoneForField, phoneLike } from "./phones";
+import { emailForField, phoneDigits, phoneForField, phoneLike } from "./phones";
 
 /*
  * What a kind of value is, one row each: how a refusal names it, which fields
@@ -142,8 +142,7 @@ export const KINDS: Record<Kind, KindRow> = {
     field: field("e ?mail(?: address)?"),
     fits: (value) => /^\S+ ?@ ?\S+$/.test(value),
     same: (left, right) => spelling(left) === spelling(right),
-    /* A scan may part it: "dana @example.com". */
-    inField: (value) => value.replace(/\s+/g, ""),
+    inField: emailForField,
   },
   DOB: {
     family: "contact",
