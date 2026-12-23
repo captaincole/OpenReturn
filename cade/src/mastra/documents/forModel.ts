@@ -5,9 +5,9 @@ import { boxedIds, namedIds } from "../redact/idPrinted";
 import { Claims, cusipValid, UNSURE } from "../redact/idText";
 import { type Kind, KINDS } from "../redact/kinds";
 import { type Box, boxesOf } from "./boxes";
-import { layOut } from "./layout";
 import { NOTES, type Page, type Refusal, REFUSALS, type UnreadPage } from "./page";
 import { CHAT_LIMITS, readDocument } from "./read";
+import { mended } from "./slips";
 
 /*
  * A file as a model may see it: each page's text with a token in place of every
@@ -86,7 +86,7 @@ function inColumn(text: string, end: number, length: number, token: string): [nu
 
 /* All that a page says without the filing's vault. */
 function prepared(page: Page) {
-  const layout = layOut(page);
+  const { layout, hidden } = mended(page);
   const { text } = layout;
   const boxes = boxesOf(layout);
   const cusips = cusipsOn(text, boxes);
@@ -97,7 +97,7 @@ function prepared(page: Page) {
       .flat()
       .flatMap((phrase) => phrase.words)
       .filter((word) => word.unsure),
-    boxed: [...namedIds(text), ...foundInBoxes(boxes, text)].filter(({ start, end }) =>
+    boxed: [...hidden, ...namedIds(text), ...foundInBoxes(boxes, text)].filter(({ start, end }) =>
       isPrivate(text.slice(start, end)),
     ),
     whole: (value: string) => isWhole(value) && isPrivate(value),

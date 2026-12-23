@@ -21,3 +21,9 @@ export function pageOf(lines: Print[], number = 1): Page {
   );
   return { number, width: 612, height: 792, words };
 }
+
+/* The same page as OCR gives it: every word read from a picture. */
+export function scanOf(lines: Print[], number = 1): Page {
+  const page = pageOf(lines, number);
+  return { ...page, words: page.words.map((word) => ({ ...word, ocr: true })) };
+}

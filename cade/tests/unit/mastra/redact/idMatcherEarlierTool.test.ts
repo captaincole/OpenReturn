@@ -11,9 +11,10 @@ import { findIds } from "../../../../src/mastra/redact/find";
  * area, which is the first row of the second table).
  *
  * Three tables: where this matcher gives that tool's outcome, where it covers
- * more on purpose, and the OCR cases that are out of scope while attachments
- * are withheld and nothing is read by OCR. In no case does it leave a value
- * that tool covers, apart from those.
+ * more on purpose, and the letters that OCR reads for digits. In typed text a
+ * letter is a letter; a page that OCR read is mended before the matcher sees it,
+ * and those cases are in documents/slips.test.ts. In no case does it leave a
+ * value that tool covers.
  */
 
 const found = (text: string) => findIds(text).map(({ kind, value }) => `${kind}:${value}`);
@@ -249,7 +250,7 @@ describe("the earlier tool's detector cases", () => {
   });
 
   /* Letters read for digits ("G66-45-6789"): its loose pass covers these after a label. */
-  it.each(OCR)("not read, by design: %s", (_name, text) => {
+  it.each(OCR)("left in typed text, and mended on a page that OCR read: %s", (_name, text) => {
     expect(found(text)).toEqual([]);
   });
 });

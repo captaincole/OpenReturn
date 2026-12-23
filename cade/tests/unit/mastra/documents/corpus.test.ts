@@ -20,7 +20,8 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 
 const filings = await import("../../../../src/mastra/db/filings");
 const { allValues, createTokenizer } = await import("../../../../src/mastra/db/idVault");
-const { tokenizedPages } = await import("../../../../src/mastra/documents/forModel");
+const { tokenizedPages, withPageTokens } =
+  await import("../../../../src/mastra/documents/forModel");
 const { layOut } = await import("../../../../src/mastra/documents/layout");
 const { readDocument } = await import("../../../../src/mastra/documents/read");
 
@@ -102,6 +103,32 @@ describe("the synthetic corpus, from its PDFs", () => {
       ({ value }) => count(whole(after), value) !== count(whole(before), value),
     );
     expect(changed).toEqual([]);
+  });
+
+  /* Every word right, but any of them could be a slip: what is mended or hidden for one must not cost an amount. */
+  it("sends the same amounts and no number when OCR read the pages", async () => {
+    const scanned = new Map<string, string[]>();
+    for (const name of names) {
+      const scope = { userId: `scan-${name}`, filingId: crypto.randomUUID() };
+      await filings.createOwnerFiling({ ...scope, taxYear: 2025 });
+      const read = await readDocument(readFileSync(path.join(PDFS, name)));
+      const scans = (read as { pages: Page[] }).pages.map((page) => ({
+        ...page,
+        words: page.words.map((word) => ({ ...word, ocr: true as const })),
+      }));
+      const shown = await withPageTokens(await createTokenizer(scope), scans);
+      scanned.set(
+        name,
+        shown.map(({ text }) => text),
+      );
+    }
+    const sent = rowsOf("MUST_REDACT", Object.keys(NUMBERS)).filter((row) =>
+      plain(pageOf(scanned, row)).includes(row.value),
+    );
+    const lost = rowsOf("MUST_NOT_REDACT", ["tax_value", "filing_status", "boilerplate"]).filter(
+      (row) => count(pageOf(scanned, row), row.value) !== count(pageOf(after, row), row.value),
+    );
+    expect([sent, lost].map((rows) => rows.map((row) => row.id))).toEqual([[], []]);
   });
 
   it.each(names)("changes nothing in %s when a later request tokenizes it again", (name) => {

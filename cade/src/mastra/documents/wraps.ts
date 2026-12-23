@@ -1,4 +1,5 @@
 import type { Word } from "./page";
+import { asDigits } from "./slipShapes";
 
 /*
  * A value that a line of prose breaks in two is one value again: the part on the
@@ -33,7 +34,8 @@ function goesOn(head: string, tail: string): boolean {
   return /\p{L}/u.test(head) || /^\D?\d+-\d+-\d+(?!\d)/.test(head + tail);
 }
 
-const said = (word: Word) => word.text;
+/* What a word says, a letter that OCR took for a digit as that digit: "666 47" and "3B26". */
+const said = ({ text, ocr }: Word) => (ocr && /\d/.test(text) ? asDigits(text) : text);
 const text = (words: Word[]) => words.map(said).join(" ");
 
 /* "Account number 0012 3456" and "7890 1234 was closed": how many groups go on, as long as those before. */
