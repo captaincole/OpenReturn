@@ -1,7 +1,7 @@
 import { amountByWords, SURE_ACCOUNT_DIGITS } from "./idAccounts";
 import { otherFieldBefore } from "./idEvidence";
 import { isNarrative } from "./idFields";
-import { compact, type Reading, spelling, writtenAsAmount } from "./idText";
+import { compact, plainNumber, type Reading, spelling, writtenAsAmount } from "./idText";
 import { type Kind, KINDS } from "./kinds";
 
 /*
@@ -48,7 +48,8 @@ const spellings = (value: string) =>
 function add(index: Index, { kind, value }: KnownId): void {
   /* A ZIP code reads like an amount: knownPlaces.ts knows where it is one. */
   if (KINDS[kind].family !== "number" || kind === "ZIP") return;
-  const key = compact(value);
+  const plain = plainNumber(value);
+  const key = /[\p{L}*]/u.test(plain) ? compact(value) : plain.replace(/\D/g, "");
   if (!/^[a-z0-9]+$/.test(key) || !/\d/.test(key)) return;
   if (!/^\d+$/.test(key)) {
     for (const text of spellings(value)) {
@@ -105,8 +106,8 @@ function accountAt(src: string, start: number, end: number, context: string): bo
 }
 
 /* What may stand between two groups of one number, "**666**-**47**": no letter, and no comma, which parts two. */
-const isBetween = (src: string, from: number, to: number) =>
-  to - from <= 5 && /^[^\p{L},]+$/u.test(src.slice(from, to));
+export const isBetween = (src: string, from: number, to: number) =>
+  to - from <= 10 && /^[^\p{L},]{1,5}$/u.test(src.slice(from, to));
 
 /* A long number by its digits, however separated; a shorter account as written, where it is not an amount. */
 function digitSpans({ src, from, runs }: Reading, index: Index, context: string): Span[] {
@@ -116,7 +117,7 @@ function digitSpans({ src, from, runs }: Reading, index: Index, context: string)
     const { start } = runs[first];
     if (start < from) continue;
     let digits = "";
-    for (let last = first; last < runs.length && last - first < 9; last += 1) {
+    for (let last = first; last < runs.length; last += 1) {
       const { gap, end } = runs[last];
       if (last > first && !gap && !isBetween(src, runs[last - 1].end, runs[last].start)) break;
       digits += src.slice(runs[last].start, end);

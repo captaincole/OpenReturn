@@ -159,6 +159,48 @@ describe("the tokenizer leaves the check nothing to find", () => {
   });
 });
 
+/* A value may be on file in any grouping, and come again in another one. */
+describe("whatever stands between the digits of a value and of its copies", () => {
+  const JOINTS = [
+    "",
+    "-",
+    " ",
+    ".",
+    "/",
+    "\n",
+    "**-**",
+    "][",
+    " | ",
+    "(",
+    ") ",
+    "#",
+    "'",
+    "\u200b",
+    "$",
+    ";",
+  ];
+  const KINDS = ["SSN", "EIN", "RTN", "ACCT", "ID", "PHONE"] as const;
+  /* The same numbers in each run. */
+  let seed = 11;
+  const upTo = (count: number) => (seed = (seed * 48271) % 2147483647) % count;
+  const joined = (digits: string) =>
+    [...digits].map((digit) => digit + (upTo(3) ? "" : JOINTS[upTo(JOINTS.length)])).join("");
+
+  it.each(KINDS)("the check finds none that the tokenizer left: %s", (kind) => {
+    const left = Array.from({ length: 1500 }, () => {
+      const length = kind === "ACCT" || kind === "ID" ? 9 + upTo(8) : kind === "PHONE" ? 10 : 9;
+      const digits = Array.from({ length }, () => 1 + upTo(9)).join("");
+      const known = [{ kind, value: joined(digits) }];
+      const text = `${["", "$", "a", "0. "][upTo(4)]}${joined(digits)}${["", ".00", "%", " x"][upTo(4)]}`;
+      let shown = text;
+      for (const { start, end } of findAllIds(text, known).reverse())
+        shown = `${shown.slice(0, start)}[T]${shown.slice(end)}`;
+      return heldIdsIn(shown, known) > 0 ? JSON.stringify([known[0].value, text]) : "";
+    });
+    expect(left.filter(Boolean)).toEqual([]);
+  });
+});
+
 /* One name can be a word. Two of them side by side, both with a capital, are a person. */
 describe("two names on file side by side", () => {
   const names = ["Dana", "Whitfield", "WHITFIELD", "Grant", "Long", "Will", "Van Buren", "Al"];

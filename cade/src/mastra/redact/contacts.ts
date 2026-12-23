@@ -1,6 +1,6 @@
 import { fieldLike } from "./idEvidence";
 import type { Found } from "./idFields";
-import type { KnownId, Span } from "./idKnown";
+import { isBetween, type KnownId, type Span } from "./idKnown";
 import { aboutBank, asksForPhone } from "./idQuestion";
 import type { Reading } from "./idText";
 import { KINDS } from "./kinds";
@@ -180,7 +180,6 @@ function digitsOf(known: ReadonlyArray<KnownId>): Set<string> {
   return index.digits;
 }
 
-const BETWEEN = /^[-./()\s]{1,4}$/;
 /* Seven digits run together may be an amount: without an area code, a separator has to part them. */
 const PARTED = /^(?:1[-./(\s]{0,4})?\d{3}[-. ]\d{4,5}$/;
 const EXTENSION_AT = new RegExp(EXTENSION, "iy");
@@ -192,8 +191,7 @@ function phoneAt({ src, runs }: Reading, first: number, digits: Set<string>): Sp
   let end = 0;
   for (let last = first; last < runs.length && number.length < 16; last += 1) {
     const run = runs[last];
-    if (run.token || (last > first && !BETWEEN.test(src.slice(runs[last - 1].end, run.start))))
-      break;
+    if (run.token || (last > first && !isBetween(src, runs[last - 1].end, run.start))) break;
     number += src.slice(run.start, run.end);
     if (number.length < 9 && !PARTED.test(src.slice(start, run.end))) continue;
     if (digits.has(number) || (number[0] === "1" && digits.has(number.slice(1)))) end = run.end;

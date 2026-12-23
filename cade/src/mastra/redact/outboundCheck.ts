@@ -161,7 +161,8 @@ function numbersIn(held: ReadonlyArray<HeldValue>): Check | undefined {
     const digits = runsIn(written)
       .join("")
       .replace(isPhone ? /^1(?=\d{10}$)/ : "", "");
-    if (/\p{L}/u.test(written) || digits.length < (isPhone ? 9 : 8)) continue;
+    /* With a letter it may be a word, and with a star it is no whole number. */
+    if (/[\p{L}*\u2022\u25cf]/u.test(written) || digits.length < (isPhone ? 9 : 8)) continue;
     numbers.add(digits);
     if (isPhone) numbers.add(`1${digits}`);
   }
