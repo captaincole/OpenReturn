@@ -53,7 +53,8 @@ beforeAll(async () => {
     const later = await createTokenizer(scope);
     again.set(name, await Promise.all(texts.map((text) => later.text(text))));
   }
-});
+  /* Two seconds on a free machine, and past the default ten on a busy one. */
+}, 60_000);
 
 /* Columns part the words of a value that is one phrase on the page with one space only. */
 const plain = (text: string) => text.replace(/\s+/g, " ");
