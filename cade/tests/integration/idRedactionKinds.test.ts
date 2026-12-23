@@ -118,7 +118,7 @@ describe("a number typed without a clear label still reaches its field", () => {
 });
 
 describe("what is not an ID stays as it was typed in later turns", () => {
-  it("a payer whose name has a digit keeps its name", async () => {
+  it("a payer whose name has a digit is one name, and in small letters none", async () => {
     const { turn } = await newTaxpayer();
     const seen: string[] = [];
     setScript(({ said, step, reply, call }) => {
@@ -136,8 +136,8 @@ describe("what is not an ID stays as it was typed in later turns", () => {
       "Does 1st Source Bank also send a 1099-DIV? My 1st source bank statement shows dividends.";
     await turn(later);
     expect(seen).toEqual([
-      "I have a 1099-INT from 1st Source Bank, payer TIN [EIN-1], interest 420.",
-      later,
+      "I have a 1099-INT from [ORG-1], payer TIN [EIN-1], interest 420.",
+      later.replace("1st Source Bank", "[ORG-1]"),
     ]);
   });
 

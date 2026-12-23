@@ -187,6 +187,7 @@ describe("the name of a company", () => {
     ["paid by Tidewater Energy Raters LLC", "Tidewater Energy Raters LLC"],
     ["Schedule C, Okonedo Consulting", "Okonedo Consulting"],
     ["If Adeyemi Bank had", "Adeyemi Bank"],
+    ["Does 1st Source Bank also send one?", "1st Source Bank"],
     ["i got it from Okonedo Widgets llc", "Okonedo Widgets llc"],
   ])("by what it does in %j", (text, name) => expect(orgs(text)).toEqual([name]));
 

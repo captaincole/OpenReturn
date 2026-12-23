@@ -183,7 +183,7 @@ function isHolding(src: string, { start, end }: Span): boolean {
 
 /* A role, a line's number or a small word before the name is no part of it: "Member of Acme LLC", "28 A  Acme LP". */
 const LEAD =
-  /^(?:(?:(?:part|line|box|item|column) (?:[ivx]{1,4}|\d{1,2}[a-z]?)|\d{1,2} ?[a-d]|the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|if|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
+  /^(?:(?:(?:part|line|box|item|column) (?:[ivx]{1,4}|\d{1,2}[a-z]?)|\d{1,2} ?[a-d]|the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|if|does|did|has|have|can|could|would|should|since|when|because|but|also|both|then|yes|no|hi|hello|thanks|got|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
 /* "Director of Giving, Alder Rescue": only a firm of partners has a comma in it, "Baker, Lee & Roy LLP". */
 const beforeComma = (phrase: string) =>
   isSure(phrase) || phrase.includes("&") ? 0 : (/^.*, /.exec(phrase)?.[0].length ?? 0);
