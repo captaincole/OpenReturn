@@ -78,22 +78,24 @@ Replacing the dark web-dashboard prototype with native desktop chrome (adaptive 
 - Mastra's entire runtime footprint (`Agent`, `ToolSearchProcessor`, `createSkill`, `Memory`, `judge`, `ask`, `ground`) replaced with ~850 LOC of clean, LLM-customizable TypeScript under `desktop/src/core/`.
 - `@napi-rs/canvas` (Skia C++) replaced by WebView `pdfjs-dist` + HTML `<canvas>` in `desktop/src/core/pdfRasterizer.ts` (used automatically when attaching PDFs for OpenAI/Ollama models; Anthropic gets native PDF document blocks).
 
+### Finding 6 — What a merge from `main` brings, and what it does not
+
+Cade's tools, skills, instructions, database code and the engine are imported, so a change there arrives with the merge. The screens, `engine.worker.ts` and `filingStore.ts` are the desktop's own: after a merge, compare them with each change to `web/`. The desktop also deletes facts, which the web never does, so a rule that reads the newest write must read `desktop_fact_deletions` too (`core/draftStatus.ts`).
+
 ---
 
 ## How to Run the Full Desktop App
 
-Run all commands from the dedicated worktree directory:
+Run all commands from the repository root:
 
 ```bash
-cd /Users/andrewcole/attain-finance/project-merrilin/.claude/worktrees/explore-desktop-app
-
 # 1. Launch the built standalone macOS desktop app (18.01 MiB)
 open desktop/src-tauri/target/release/bundle/macos/OpenReturn.app
 
 # 2. Or run in dev mode with instant Vite HMR (great for customizing UI/skills with an LLM)
 npm --prefix desktop run tauri:dev
 
-# 3. Run TypeScript proof tests (5/5) and typecheck (0 errors)
+# 3. Run the TypeScript tests and typecheck
 npm --prefix desktop test
 npm --prefix desktop run typecheck
 

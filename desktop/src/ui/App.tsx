@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { connectCade } from "../core/cade";
 import { DocumentShelf, readingsToUse, type ShelfProfile } from "../core/documentShelf";
+import { inputsChangedAt } from "../core/draftStatus";
 import {
   DEFAULT_DESKTOP_SETTINGS,
   FilingStore,
@@ -125,6 +126,7 @@ export function App() {
   const [openQuestions, setOpenQuestions] = useState<OpenQuestionRecord[]>([]);
   const [requestedActions, setRequestedActions] = useState<RequestedActionRecord[]>([]);
   const [documents, setDocuments] = useState<UserDocumentRecord[]>([]);
+  const [changedAt, setChangedAt] = useState<string | null>(null);
   const [priorYearRuns, setPriorYearRuns] = useState<PriorYearRunRecord[]>([]);
   const [priorYearBusyStage, setPriorYearBusyStage] = useState<string | null>(null);
   const [summary, setSummary] = useState<EngineEvaluationSummary | null>(null);
@@ -189,12 +191,13 @@ export function App() {
         setOpenQuestions([]);
         setRequestedActions([]);
         setDocuments([]);
+        setChangedAt(null);
         setPriorYearRuns([]);
         setSummary(null);
         return null;
       }
 
-      const [fRows, aRows, dRows, qRows, actRows, docRows, pyRuns] = await Promise.all([
+      const [fRows, aRows, dRows, qRows, actRows, docRows, pyRuns, changed] = await Promise.all([
         store.listFacts(filing.id),
         store.listAssumptions(filing.id),
         store.listDecisions(filing.id),
@@ -202,12 +205,14 @@ export function App() {
         store.listRequestedActions(filing.id),
         store.listDocuments(filing.id),
         store.listPriorYearRuns(filing.id),
+        inputsChangedAt(filing.id),
       ]);
       setFacts(fRows);
       setDecisions(dRows);
       setOpenQuestions(qRows);
       setRequestedActions(actRows);
       setDocuments(docRows);
+      setChangedAt(changed);
       setPriorYearRuns(pyRuns);
 
       const evaluated = await engineClient.evaluate({
@@ -568,6 +573,7 @@ export function App() {
                   filing={activeFiling}
                   conversation="return"
                   summary={summary}
+                  requestedActions={requestedActions}
                   cadeModel={cadeModel}
                   judgeModel={judgeModel}
                   modelReady={modelReady}
@@ -583,6 +589,7 @@ export function App() {
                   filing={activeFiling}
                   conversation="deductions"
                   summary={summary}
+                  requestedActions={requestedActions}
                   cadeModel={cadeModel}
                   judgeModel={judgeModel}
                   modelReady={modelReady}
@@ -598,6 +605,7 @@ export function App() {
                   filing={activeFiling}
                   engineClient={engineClient}
                   summary={summary}
+                  inputsChangedAt={changedAt}
                   selectedFormId={selectedFormId}
                   onSelectForm={setSelectedFormId}
                   onSavedDraft={() => void refreshFilingState(activeFiling)}
@@ -614,6 +622,7 @@ export function App() {
                   openQuestions={openQuestions}
                   requestedActions={requestedActions}
                   documents={documents}
+                  inputsChangedAt={changedAt}
                   priorYearRuns={priorYearRuns}
                   priorYearBusyStage={priorYearBusyStage}
                   onUploadPriorYearPdf={(file) => void handleUploadPriorYearPdf(file)}
@@ -679,7 +688,6 @@ export function App() {
                 summary={summary}
                 plan={plan}
                 openQuestions={openQuestions}
-                requestedActions={requestedActions}
                 decisions={decisions}
                 selectedDecisionId={selectedDecisionId}
                 selectedFormId={selectedFormId}

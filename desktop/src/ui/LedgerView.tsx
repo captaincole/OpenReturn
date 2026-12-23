@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
+import { draftNote } from "../core/draftStatus";
 import type {
   FilingRecord,
   FilingStore,
@@ -16,6 +17,15 @@ import { IconPlus } from "./Icons";
 
 type LedgerTab = "facts" | "decisions" | "priorYear" | "questions" | "documents";
 
+function DraftNote({ note }: { note: string | null }) {
+  if (!note) return null;
+  return (
+    <div className="mt-0.5 text-[12.5px] font-normal" style={{ color: "var(--warning-fg)" }}>
+      {note}
+    </div>
+  );
+}
+
 export function LedgerView(props: {
   kernel: DesktopKernel;
   store: FilingStore;
@@ -26,6 +36,8 @@ export function LedgerView(props: {
   openQuestions: OpenQuestionRecord[];
   requestedActions: RequestedActionRecord[];
   documents: UserDocumentRecord[];
+  /** The last change of an answer: a PDF filled before it is out of date. */
+  inputsChangedAt: string | null;
   priorYearRuns: PriorYearRunRecord[];
   priorYearBusyStage: string | null;
   onUploadPriorYearPdf: (file: File) => void;
@@ -44,6 +56,7 @@ export function LedgerView(props: {
     openQuestions,
     requestedActions,
     documents,
+    inputsChangedAt,
     priorYearRuns,
     priorYearBusyStage,
     onUploadPriorYearPdf,
@@ -710,7 +723,10 @@ export function LedgerView(props: {
                 ) : (
                   documents.map((doc) => (
                     <tr key={doc.id} className="hover:bg-[var(--bg-hover)]">
-                      <td className="px-5 py-3 font-medium">{doc.filename}</td>
+                      <td className="px-5 py-3 font-medium">
+                        {doc.filename}
+                        <DraftNote note={draftNote(doc, summary?.forms ?? [], inputsChangedAt)} />
+                      </td>
                       <td
                         className="px-5 py-3 capitalize"
                         style={{ color: "var(--text-secondary)" }}

@@ -11,10 +11,12 @@ import {
 } from "@openreturn/engine/facts";
 import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
 import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
+import { resolveUploads } from "../../../cade/src/mastra/db/requestedActions";
 import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
 import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel, Jurisdiction, ProviderId } from "../kernel/types";
+import { forgetFactDeletions } from "./draftStatus";
 
 /* The person at this computer: Ask threads are theirs, not a return's. */
 export const LOCAL_USER_ID = "local";
@@ -78,6 +80,8 @@ export interface UserDocumentRecord {
   sizeBytes: number;
   mimeType: string;
   createdAt: string;
+  /** The form a draft is ("1040"); null for an upload. */
+  formId: string | null;
 }
 
 export interface ReviewRunRecord {
@@ -259,6 +263,7 @@ export class FilingStore {
     const ownerId = await this.owner(filingId).catch(() => null);
     await deleteFilingBlobs(filingId);
     await deleteFilingCascade(filingId);
+    await forgetFactDeletions(filingId);
     await this.kernel.db.execute(`DELETE FROM desktop_threads WHERE filing_id = ?`, [filingId]);
     if (ownerId) await this.kernel.db.execute(`DELETE FROM users WHERE id = ?`, [ownerId]);
     this.owners.delete(filingId);
@@ -630,9 +635,17 @@ export class FilingStore {
     return id;
   }
 
+  /* The card names the document that came through it, so only that card closes when Cade reads it. */
+  async markActionProcessing(actionId: string, documentId: string): Promise<void> {
+    await this.kernel.db.execute(
+      `UPDATE requested_actions SET status = 'processing', resolved_document_id = ? WHERE id = ?`,
+      [documentId, actionId],
+    );
+  }
+
   async setRequestedActionStatus(
     actionId: string,
-    status: "resolved" | "dismissed",
+    status: "resolved" | "dismissed" | "skipped",
   ): Promise<void> {
     await this.kernel.db.execute(
       `UPDATE requested_actions SET status = ?, resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`,
@@ -642,7 +655,7 @@ export class FilingStore {
 
   async listDocuments(filingId: string): Promise<UserDocumentRecord[]> {
     const rows = await this.kernel.db.query(
-      `SELECT id, filing_id, category, filename, storage_path, size_bytes, mime_type, created_at
+      `SELECT id, filing_id, category, filename, storage_path, size_bytes, mime_type, created_at, metadata
        FROM user_documents WHERE filing_id = ? ORDER BY created_at DESC`,
       [filingId],
     );
@@ -655,6 +668,7 @@ export class FilingStore {
       sizeBytes: Number(row.size_bytes ?? 0),
       mimeType: String(row.mime_type ?? "application/pdf"),
       createdAt: String(row.created_at ?? ""),
+      formId: parseJsonSafe<{ formId?: string } | null>(row.metadata, null)?.formId ?? null,
       demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
     }));
   }
@@ -666,6 +680,8 @@ export class FilingStore {
     filename: string;
     mimeType: string;
     bytes: Uint8Array;
+    /** For a draft: the form it is, stored as Cade stores it. */
+    draftOf?: { formId: string; taxYear: number };
   }): Promise<UserDocumentRecord> {
     const dot = args.filename.lastIndexOf(".");
     const extension = dot > 0 ? args.filename.slice(dot + 1).toLowerCase() : "bin";
@@ -683,6 +699,7 @@ export class FilingStore {
       extension,
       bytes: args.bytes,
       mimeType: args.mimeType,
+      metadata: args.draftOf ? { ...args.draftOf } : undefined,
     });
     return {
       id,
@@ -693,6 +710,7 @@ export class FilingStore {
       sizeBytes: args.bytes.byteLength,
       mimeType: args.mimeType,
       createdAt: new Date().toISOString(),
+      formId: args.draftOf?.formId ?? null,
     };
   }
 
@@ -984,6 +1002,10 @@ export class FilingStore {
       value: { documentId: doc.id, filename: doc.filename },
       sourceNote: `Attached document: ${doc.filename}`,
     });
+    await resolveUploads(
+      { filingId: args.filingId, userId: await this.owner(args.filingId) },
+      args.attachmentFactKey,
+    );
     return doc;
   }
 

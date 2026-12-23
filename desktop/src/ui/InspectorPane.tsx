@@ -4,7 +4,6 @@ import type {
   FilingRecord,
   FilingStore,
   OpenQuestionRecord,
-  RequestedActionRecord,
   ReviewRunRecord,
   StoredDecisionRow,
 } from "../core/filingStore";
@@ -23,7 +22,6 @@ export function InspectorPane(props: {
   summary: EngineEvaluationSummary | null;
   plan: PlanItem[];
   openQuestions: OpenQuestionRecord[];
-  requestedActions: RequestedActionRecord[];
   decisions: StoredDecisionRow[];
   selectedDecisionId: string | null;
   selectedFormId: string;
@@ -38,7 +36,6 @@ export function InspectorPane(props: {
     summary,
     plan,
     openQuestions,
-    requestedActions,
     decisions,
     selectedDecisionId,
     selectedFormId,
@@ -262,7 +259,6 @@ export function InspectorPane(props: {
   /* Default Inspector (Cade Chat / Deductions): Live Tax Picture + Plan + Pending */
   const money = summary?.money;
   const activeQuestions = openQuestions.filter((question) => question.status === "open");
-  const activeActions = requestedActions.filter((action) => action.status === "open");
 
   return (
     <aside
@@ -394,30 +390,16 @@ export function InspectorPane(props: {
         </div>
       )}
 
-      {/* Action Items */}
-      {(activeQuestions.length > 0 || activeActions.length > 0) && (
+      {/* Open questions. The upload cards are in the conversation that asked (UploadCards). */}
+      {activeQuestions.length > 0 && (
         <div>
           <div
             className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
             style={{ color: "var(--text-tertiary)" }}
           >
-            Action Items ({activeQuestions.length + activeActions.length})
+            Open Questions ({activeQuestions.length})
           </div>
           <div className="space-y-2 text-[13.5px]">
-            {activeActions.map((act) => (
-              <div
-                key={act.id}
-                className="rounded-lg border px-3 py-2.5"
-                style={{ background: "var(--bg-canvas)" }}
-              >
-                <div className="font-medium">{act.title}</div>
-                {act.detail && (
-                  <div className="mt-0.5 text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
-                    {act.detail}
-                  </div>
-                )}
-              </div>
-            ))}
             {activeQuestions.map((oq) => (
               <div
                 key={oq.id}

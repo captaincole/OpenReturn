@@ -29,12 +29,6 @@ fn proves_unified_app_db_without_mastra_db() {
 
     let conn = db::open_and_migrate(&tmp).expect("migrate app.db");
     conn.execute(
-        "INSERT INTO filings (id, tax_year, status) VALUES (?1, ?2, 'draft')",
-        rusqlite::params!["filing-2025", 2025],
-    )
-    .expect("insert filing");
-
-    conn.execute(
         "INSERT INTO desktop_threads (id, filing_id, conversation, loaded_tools_json, working_memory_json)
          VALUES (?1, ?2, 'return', '[\"ingestW2\"]', '{\"plan\":[{\"id\":\"p1\",\"title\":\"Capture W-2\",\"status\":\"doing\"}]}')",
         rusqlite::params!["user::2025", "filing-2025"],

@@ -27,6 +27,7 @@ import { setHostKernel } from "../cadeHost/host";
 import { createKernelLibsqlClient } from "../kernel/libsqlClient";
 import type { DesktopKernel } from "../kernel/types";
 import { RequestContext } from "../shims/mastra/requestContext";
+import { ensureFactDeletionLog } from "./draftStatus";
 import type { ThreadMemoryStore } from "./memory";
 import { workingMemorySchema } from "./memory";
 import { ToolAndSkillRegistry, type AgentTool, type ToolContext } from "./tools";
@@ -38,6 +39,7 @@ export async function connectCade(kernel: DesktopKernel): Promise<void> {
   setHostKernel(kernel);
   setAppDbClient(createKernelLibsqlClient(kernel.db));
   await ensureAppSchema();
+  await ensureFactDeletionLog();
 }
 
 interface MastraLikeTool {

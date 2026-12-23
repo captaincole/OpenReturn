@@ -23,6 +23,12 @@ import {
   type ScenarioInputs,
 } from "@openreturn/engine";
 import { deductionsView } from "../../../cade/src/mastra/deductions/state";
+import {
+  CALIFORNIA_PAYMENT_LINES,
+  FEDERAL_PAYMENT_LINES,
+  refundOrOwed,
+  type PaymentLines,
+} from "../../../cade/src/mastra/tools/core/refundOrOwed";
 
 export interface SerializedField {
   fieldId: string;
@@ -34,10 +40,14 @@ export interface SerializedField {
 
 export interface SerializedFormSummary {
   formId: string;
+  /** The id Cade writes in a draft's metadata ("1040"). */
+  shortId: string;
   title: string;
   jurisdiction: string;
   relativeDir: string;
   required: boolean;
+  /** The engine decided that this form does not file; false while it cannot tell. */
+  notFiling: boolean;
   mustFileReason?: string;
   populatedFieldCount: number;
   blockedFieldCount: number;
@@ -109,6 +119,24 @@ function readNum(scenario: EvaluatedScenario, formId: string, fieldId: string): 
   return typeof field.result.value === "number" ? field.result.value : null;
 }
 
+/*
+ * What the return pays or owes, from the lines Cade reports (refundOrOwed.ts): the refund
+ * is the part of the overpayment paid out, and both amounts are null while the engine
+ * cannot say, so an unfinished return never shows a $0 balance.
+ */
+function balanceOf(
+  scenario: EvaluatedScenario,
+  formId: string,
+  lines: PaymentLines,
+): { refund: number | null; owed: number | null } {
+  const form = scenario.forms.get(formId);
+  if (!form?.mustFile.ok || !form.mustFile.value) return { refund: null, owed: null };
+  const balance = refundOrOwed(form, lines);
+  return balance.kind === "owed"
+    ? { refund: null, owed: balance.amount }
+    : { refund: balance.amount, owed: null };
+}
+
 export function serializeEvaluation(
   scenario: EvaluatedScenario,
   elapsedMs: number,
@@ -139,10 +167,12 @@ export function serializeEvaluation(
     const required = evaluated.mustFile.ok && evaluated.mustFile.value === true;
     forms.push({
       formId,
+      shortId: spec.shortId,
       title: evaluated.title || spec.displayName,
       jurisdiction: evaluated.jurisdiction,
       relativeDir: spec.relativeDir,
       required,
+      notFiling: evaluated.mustFile.ok && evaluated.mustFile.value === false,
       mustFileReason: evaluated.mustFile.ok
         ? evaluated.mustFile.rationale
         : evaluated.mustFile.reason,
@@ -162,6 +192,8 @@ export function serializeEvaluation(
 
   const deductions = deductionsView(scenario);
   const priorYear = priorYearWorkpaper(scenario);
+  const federal = balanceOf(scenario, "form-1040", FEDERAL_PAYMENT_LINES);
+  const california = balanceOf(scenario, "form-540", CALIFORNIA_PAYMENT_LINES);
 
   return {
     filingId: scenario.filing.id,
@@ -179,13 +211,13 @@ export function serializeEvaluation(
       taxableIncome: readNum(scenario, "form-1040", "form-1040.line.15"),
       federalTax: readNum(scenario, "form-1040", "form-1040.line.24"),
       federalWithheld: readNum(scenario, "form-1040", "form-1040.line.33"),
-      federalRefund: readNum(scenario, "form-1040", "form-1040.line.34"),
-      federalOwed: readNum(scenario, "form-1040", "form-1040.line.37"),
+      federalRefund: federal.refund,
+      federalOwed: federal.owed,
       caAgi: readNum(scenario, "form-540", "form-540.line.17_ca_agi"),
       caTax: readNum(scenario, "form-540", "form-540.line.64_total_tax"),
       caWithheld: readNum(scenario, "form-540", "form-540.line.78_total_payments"),
-      caRefund: readNum(scenario, "form-540", "form-540.line.115_refund_or_no_amount_due"),
-      caOwed: readNum(scenario, "form-540", "form-540.line.111_amount_you_owe"),
+      caRefund: california.refund,
+      caOwed: california.owed,
     },
     deductionsRecommendation: {
       federal: scenario.deductions.comparison?.federal?.recommendation ?? "pending",

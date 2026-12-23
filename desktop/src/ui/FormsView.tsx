@@ -14,6 +14,8 @@ export function FormsView(props: {
   filing: FilingRecord | null;
   engineClient: ProtectedEngineClient;
   summary: EngineEvaluationSummary | null;
+  /** The last change of an answer: a PDF filled before it is not the current return. */
+  inputsChangedAt: string | null;
   selectedFormId: string;
   onSelectForm: (formId: string) => void;
   onSavedDraft: () => void;
@@ -24,6 +26,7 @@ export function FormsView(props: {
     filing,
     engineClient,
     summary,
+    inputsChangedAt,
     selectedFormId,
     onSelectForm,
     onSavedDraft,
@@ -49,7 +52,7 @@ export function FormsView(props: {
     });
     setPdfBytes(null);
     setPdfStatus(null);
-  }, [activeForm?.formId, filing?.id]);
+  }, [activeForm?.formId, filing?.id, inputsChangedAt]);
 
   async function renderSelectedPdf() {
     if (!activeForm || !summary) return;
@@ -73,6 +76,7 @@ export function FormsView(props: {
           filename: `${summary.taxYear}-${activeForm.formId}.pdf`,
           mimeType: "application/pdf",
           bytes: rendered.pdfBytes,
+          draftOf: { formId: activeForm.shortId, taxYear: summary.taxYear },
         });
         onSavedDraft();
       }

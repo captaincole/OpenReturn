@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { runAgentTurn } from "../core/agent";
 import { cadeAgent } from "../core/cade";
 import { attachmentFor } from "../core/documentAttachment";
-import { type FilingRecord, type FilingStore } from "../core/filingStore";
+import type { FilingRecord, FilingStore, RequestedActionRecord } from "../core/filingStore";
 import type { LlmAttachment, ModelConfig } from "../core/llm";
 import { ThreadMemoryStore, type PlanItem } from "../core/memory";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
@@ -11,6 +11,7 @@ import { DeductionsStrip } from "./DeductionsStrip";
 import { modelErrorText } from "./format";
 import { IconUpload } from "./Icons";
 import { Markdown } from "./Markdown";
+import { UploadCards } from "./UploadCards";
 
 interface DisplayMsg {
   id: string;
@@ -24,6 +25,7 @@ export function ChatWorkspace(props: {
   filing: FilingRecord;
   conversation: "return" | "deductions";
   summary: EngineEvaluationSummary | null;
+  requestedActions: RequestedActionRecord[];
   cadeModel: ModelConfig;
   judgeModel: ModelConfig;
   /** False when the chosen provider has no key or address yet. */
@@ -38,6 +40,7 @@ export function ChatWorkspace(props: {
     filing,
     conversation,
     summary,
+    requestedActions,
     cadeModel,
     judgeModel,
     modelReady,
@@ -99,27 +102,33 @@ export function ChatWorkspace(props: {
     });
   }
 
-  async function sendMessage(overrideText?: string) {
+  /* `card`: the file came through an upload card, not through the composer. */
+  async function sendMessage(
+    overrideText?: string,
+    card?: { file: File; action: RequestedActionRecord },
+  ) {
     const text = (overrideText ?? input).trim();
     if ((!text && !pendingAttachment) || busy) return;
 
-    setInput("");
+    if (!card) setInput("");
     setBusy(true);
 
     let llmAttachment: LlmAttachment | undefined;
-    const attached = pendingAttachment;
-    setPendingAttachment(null);
+    const attached = card ?? pendingAttachment;
+    if (!card) setPendingAttachment(null);
 
     try {
       if (attached) {
         const bytes = new Uint8Array(await attached.file.arrayBuffer());
-        await store.saveUserDocument({
+        const saved = await store.saveUserDocument({
           filingId: filing.id,
           category: "uploads",
           filename: attached.file.name,
           mimeType: attached.file.type || "application/pdf",
           bytes,
         });
+
+        if (card) await store.markActionProcessing(card.action.id, saved.id);
 
         llmAttachment = await attachmentFor({
           bytes,
@@ -322,6 +331,21 @@ export function ChatWorkspace(props: {
       {/* Spacious Claude Desktop-style Composer */}
       <div className="border-t px-8 py-4" style={{ background: "var(--bg-toolbar)" }}>
         <div className="mx-auto max-w-[740px]">
+          <UploadCards
+            actions={requestedActions}
+            conversation={conversation}
+            busy={busy}
+            canRead={modelReady}
+            onUpload={(action, file) =>
+              void sendMessage(`Uploaded ${action.documentType ?? action.title} — ${file.name}`, {
+                file,
+                action,
+              })
+            }
+            onSkip={(action) =>
+              void store.setRequestedActionStatus(action.id, "skipped").then(onStateMutated)
+            }
+          />
           {pendingAttachment && (
             <div
               className="mb-2.5 flex items-center justify-between rounded-lg border px-3.5 py-2 text-[13.5px]"
