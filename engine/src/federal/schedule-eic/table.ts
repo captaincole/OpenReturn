@@ -5,13 +5,8 @@
  */
 
 import eicTable2025 from "../../data/eic-table-2025.json" with { type: "json" };
+import { eicPhaseoutThreshold2025, eicTableFormula2025, eicWorksheetFormula2025 } from "./core.js";
 import { eicIncomeLimit } from "./limits.js";
-
-/*
- * Worksheet A line 4 (Worksheet B line 9): below these, the AGI needs no second
- * table lookup. Index 0: no qualifying children with valid SSNs; 1: one or more.
- */
-const AGI_SECOND_LOOKUP = { other: [10_620, 23_350], joint: [17_730, 30_470] } as const;
 
 interface EicTable {
   // [at least, but less than, single/HOH/QSS 0–3 children, married filing jointly 0–3 children]
@@ -28,6 +23,9 @@ const FIRST_CREDIT_COLUMN = 2;
  * a limit carry their footnote's credit for the part below it.
  */
 export function eicTableCredit(amount: number, childrenWithSsn: number, joint: boolean): number {
+  if (Number.isInteger(amount) && childrenWithSsn >= 0) {
+    return eicTableFormula2025(childrenWithSsn, joint, amount);
+  }
   if (amount >= eicIncomeLimit(childrenWithSsn, joint)) return 0;
   const row = TABLE.rows.find(([atLeast, lessThan]) => amount >= atLeast! && amount < lessThan!);
   if (row === undefined) return 0;
@@ -45,9 +43,12 @@ export function worksheetCredit(
   childrenWithSsn: number,
   joint: boolean,
 ): number {
+  if (Number.isInteger(earnedIncome) && Number.isInteger(agi) && childrenWithSsn >= 0) {
+    return eicWorksheetFormula2025(childrenWithSsn, joint, earnedIncome, agi);
+  }
   const line2 = eicTableCredit(earnedIncome, childrenWithSsn, joint);
   if (line2 === 0 || agi === earnedIncome) return line2;
-  const threshold = AGI_SECOND_LOOKUP[joint ? "joint" : "other"][childrenWithSsn === 0 ? 0 : 1];
+  const threshold = eicPhaseoutThreshold2025(childrenWithSsn, joint);
   if (agi < threshold) return line2;
   return Math.min(eicTableCredit(agi, childrenWithSsn, joint), line2);
 }

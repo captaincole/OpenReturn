@@ -3,11 +3,11 @@
 -/
 import LemmaScript
 
-opaque roundRatio (numerator : Int) (denominator : Int) : Int
-@[grind] axiom roundRatio_spec (numerator : Int) (denominator : Int) : (denominator > 0) → (roundRatio numerator denominator = Int.fdiv (2 * numerator + denominator) (2 * denominator))
-
 opaque atLeast (min : Int) (value : Int) : Int
 @[grind] axiom atLeast_spec (min : Int) (value : Int) : (atLeast min value = (if value > min then value else min))
+
+opaque roundRatio (numerator : Int) (denominator : Int) : Int
+@[grind] axiom roundRatio_spec (numerator : Int) (denominator : Int) : (denominator > 0) → (roundRatio numerator denominator = Int.fdiv (2 * numerator + denominator) (2 * denominator))
 
 opaque atMost (max : Int) (value : Int) : Int
 @[grind] axiom atMost_spec (max : Int) (value : Int) : (atMost max value = (if value < max then value else max))
@@ -15,7 +15,7 @@ opaque atMost (max : Int) (value : Int) : Int
 namespace Pure
 
 def medicalFloor (agi : Int) : Int :=
-  roundRatio (75 * agi) 1000
+  atLeast 0 (roundRatio (75 * agi) 1000)
 
 def medicalDeduction (expenses : Int) (agi : Int) : Int :=
   atLeast 0 ((atLeast 0 expenses : Int) - (medicalFloor agi : Int))

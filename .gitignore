@@ -54,3 +54,8 @@ engine/tests/scenarios/private/
 
 # Lean 4 build output in formal/.
 formal/.lake/
+
+# Dafny build outputs, Z3 verification cache, and corpus-derived blind packets.
+formal/dafny/generated/
+formal/dafny/.dafny-cache/
+formal/dafny/packets/

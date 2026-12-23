@@ -20,11 +20,11 @@ The input names the form (`federal/<short>` or `state/<st>/<short>`), the fieldI
 
 ## When the instructions do not settle it: the statute
 
-The instructions come first, and they decide how the form is filled. Read the statute only when two instructions disagree on the line, or an instruction names a rule without stating it.
+Start from the instructions. The statute wins when the two give different dollars. Read the statute when two instructions disagree on the line, or an instruction names a rule without stating it.
 
 1. Search with `mcp__canon__searchLaw`, in the statute's words taken from the instructions. Never search by a section number from memory.
 2. Read the whole subdivision with `mcp__canon__readLaw`. Quote a statute passage only by a block id you retrieved (`usc-26-2025::sec::s469::g-1`).
-3. When the statute disagrees with the instructions, do not pick. Follow the instructions, write both texts with their block ids in the form's `QUESTIONS.md`, and put the finding in your report, so the lead adds it to `docs/law-findings.md`.
+3. When the statute and the instructions give different dollars, follow the statute. First check that the statute's text is in effect for the tax year and that it does not leave the point to the IRS. Write both texts with their block ids in the form's `QUESTIONS.md`, and put the finding in your report, so the lead adds it to `docs/law-findings.md`.
 4. If the tools answer `installed: false`, go on without the statute and say so in your report.
 
 ## Find the data

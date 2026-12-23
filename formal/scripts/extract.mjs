@@ -31,6 +31,12 @@ const VERIFIED_SOURCES = [
   { source: "engine/src/federal/8863/core.ts", name: "form8863Core" },
   { source: "engine/src/data/rateScheduleCore.ts", name: "rateScheduleCore" },
   { source: "engine/src/worksheets/qdcgCore.ts", name: "qdcgCore" },
+  { source: "engine/src/federal/6251/core.ts", name: "form6251Core" },
+  { source: "engine/src/federal/schedule-1-a/core.ts", name: "schedule1ACore" },
+  { source: "engine/src/federal/schedule-1/adjustmentsCore.ts", name: "adjustmentsCore" },
+  { source: "engine/src/federal/qbi/core.ts", name: "qbiCore" },
+  { source: "engine/src/federal/8962/core.ts", name: "form8962Core" },
+  { source: "engine/src/federal/schedule-eic/core.ts", name: "scheduleEicCore" },
 ];
 
 mkdirSync(generatedDir, { recursive: true });

@@ -19,12 +19,10 @@ None. No item below has two official texts that point different ways.
 2. **How lines 9 and 10 print.** The form prints "%" after line 10 only.
    Done: line 9 is a decimal ("0.78306"), line 10 a percentage ("21.694").
    Dollars: none.
-3. **Rounding of lines 11 to 13.** The product is rounded with `roundDollars`,
-   which snaps to cents first. In the fera scenario, column B is
-   38,400 × 21.694% = 8,330.496: 8,330.50 at cents, so $8,331. Rounding the
-   exact product gives $8,330. Not now: the cent snap is the engine's one
-   money rule for every form (AGENTS.md, "Whole-dollar rounding"); a change
-   to it is its own pull request. Dollars: $1.
+3. **Rounding of lines 11 to 13.** Done: integer products use `roundRatio`
+   (exact half-up to whole dollars without intermediate cent-snapping), so in
+   the `fera` scenario column B is `38,400 × 21.694% = 8,330.496 → $8,330`
+   instead of double-rounding `.496 → .50 → $8,331`. Dollars: $1.
 4. **Line 5 when no column applies.** Line 5 is 0 when Part I has no SSTB in
    the range, so the schedule leaves the return (`filesOnlyWithAmountOn`).
    The resolver cannot read taxable income, so it files the schedule by the

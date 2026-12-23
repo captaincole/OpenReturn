@@ -7,10 +7,11 @@
  */
 
 import { lookupPreferentialBrackets } from "../../data/preferentialBrackets.js";
-import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
+import { atLeast, numberOrBlank, sum } from "../../money.js";
 import type { Unsupported } from "../../types.js";
 import type { FilingStatus } from "../../values.js";
 import type { AmtInfo } from "./adjustments.js";
+import { amtPartIIILine31, amtPartIIILine34, amtPartIIILine37 } from "./core.js";
 import { completesPartIII, partIIIGap, regularWorksheet } from "./partIII.js";
 import { amtTaxAtRates } from "./rates.js";
 
@@ -21,10 +22,6 @@ type Line = number | Unsupported | undefined;
 const LINE_6 = "form-6251.0.line.6_amti_less_exemption";
 const SCHEDULE_D_LINE_19 = "schedule-d.1.line.19_unrecaptured_sec1250_gain";
 const TAX_YEAR = 2025;
-// MANUAL EDIT: Part III lines 31, 34 and 37.
-const FIFTEEN_PERCENT = 0.15;
-const TWENTY_PERCENT = 0.2;
-const TWENTY_FIVE_PERCENT = 0.25;
 
 /* Lines 12 to 15, 19, 20, 25 and 27: what line 6, Schedule D and the worksheets give. */
 export interface PartIIIInputs {
@@ -125,7 +122,7 @@ function middleLines(inputs: PartIIIInputs, upper: ReturnType<typeof upperLines>
     line25 === undefined || line28 === undefined ? undefined : atLeast(0, line25 - line28);
   const line30 =
     line24 === undefined || line29 === undefined ? undefined : Math.min(line24, line29);
-  const line31 = line30 === undefined ? undefined : roundDollars(line30 * FIFTEEN_PERCENT);
+  const line31 = line30 === undefined ? undefined : amtPartIIILine31(line30);
   const line32 = line23 === undefined || line30 === undefined ? undefined : line23 + line30;
   const skipsLines33To37 = line32 === line12;
   const line33 =
@@ -147,13 +144,13 @@ function lowerLines(
   const { line17, line18 } = upper;
   const { line31, line32, line33 } = middle.lines;
   const skipsLines35To37 = middle.skipsLines33To37 || (numberOrBlank(inputs.line14) ?? 0) <= 0;
-  const line34 = line33 === undefined ? undefined : roundDollars(line33 * TWENTY_PERCENT);
+  const line34 = line33 === undefined ? undefined : amtPartIIILine34(line33);
   const line35 =
     line17 === undefined || line32 === undefined || line33 === undefined || skipsLines35To37
       ? undefined
       : line17 + line32 + line33;
   const line36 = line12 === undefined || line35 === undefined ? undefined : line12 - line35;
-  const line37 = line36 === undefined ? undefined : roundDollars(line36 * TWENTY_FIVE_PERCENT);
+  const line37 = line36 === undefined ? undefined : amtPartIIILine37(line36);
   // MANUAL EDIT: lines 34 and 37 count as 0 when the form skips them.
   const line38 =
     line18 === undefined || line31 === undefined ? undefined : sum(line18, line31, line34, line37);

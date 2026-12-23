@@ -27,6 +27,8 @@ export default [
       "engine/coverage/**",
       /* Lean 4 build output. */
       "formal/.lake/**",
+      /* Dafny checkers compiled to JS. */
+      "formal/dafny/generated/**",
     ],
   },
   {

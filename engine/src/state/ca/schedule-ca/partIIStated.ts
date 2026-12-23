@@ -75,7 +75,9 @@ function line4ColumnC(form: Form, info: ScheduleCaFilingInfo) {
   const federalAgi = numberOrBlank(form["form-1040.line.11b"]);
   const floor =
     numberOrBlank(form["4.page2.medical_agi_threshold"]) ??
-    (federalAgi === undefined ? undefined : roundDollars(federalAgi * MEDICAL_FLOOR_RATE));
+    (federalAgi === undefined
+      ? undefined
+      : atLeast(0, roundDollars(federalAgi * MEDICAL_FLOOR_RATE)));
   return line4ColumnCWithFloor(form, info, floor);
 }
 

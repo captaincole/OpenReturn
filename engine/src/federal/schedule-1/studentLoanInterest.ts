@@ -11,17 +11,16 @@ import { filingStatusOf, missingInputs, type ResolverInputs } from "../../resolv
 import { unsupported } from "../../types.js";
 import { files2555 } from "../2555/results.js";
 import { files4563, form4563Line15Total } from "../4563/results.js";
+import {
+  STUDENT_LOAN_CAP,
+  STUDENT_LOAN_RANGE_JOINT,
+  STUDENT_LOAN_RANGE_OTHER,
+  STUDENT_LOAN_START_JOINT,
+  STUDENT_LOAN_START_OTHER,
+  studentLoanInterestWholeDollars,
+} from "./adjustmentsCore.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
 import type { Schedule1 } from "./types.js";
-
-/* Worksheet line 1: "Don't enter more than $2,500". */
-const INTEREST_LIMIT = 2500;
-/* Worksheet line 5: $170,000 married filing jointly; $85,000 single, HOH or QSS. */
-const PHASEOUT_START_JOINT = 170000;
-const PHASEOUT_START_OTHER = 85000;
-/* Worksheet line 7: divide by $30,000 married filing jointly, else $15,000. */
-const PHASEOUT_RANGE_JOINT = 30000;
-const PHASEOUT_RANGE_OTHER = 15000;
 
 /*
  * The line 21 instructions send a filer of Form 2555 to Pub. 970, whose MAGI
@@ -54,11 +53,11 @@ export interface StudentLoanWorksheetInput {
  * b02) is the same worksheet with the exclusion added to line 4 (its line 9).
  */
 export function studentLoanInterestDeduction(input: StudentLoanWorksheetInput): number {
-  const line1 = Math.min(input.interestPaid, INTEREST_LIMIT);
+  const line1 = Math.min(input.interestPaid, STUDENT_LOAN_CAP);
   const line4 = input.totalIncome - input.otherAdjustments + (input.americanSamoaExcluded ?? 0);
-  const line5 = input.jointReturn ? PHASEOUT_START_JOINT : PHASEOUT_START_OTHER;
+  const line5 = input.jointReturn ? STUDENT_LOAN_START_JOINT : STUDENT_LOAN_START_OTHER;
   if (line4 <= line5) return line1;
-  const range = input.jointReturn ? PHASEOUT_RANGE_JOINT : PHASEOUT_RANGE_OTHER;
+  const range = input.jointReturn ? STUDENT_LOAN_RANGE_JOINT : STUDENT_LOAN_RANGE_OTHER;
   const line7 = Math.min(1, (line4 - line5) / range);
   return line1 - line1 * line7;
 }
@@ -125,6 +124,19 @@ export function line21(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo)
     form["1.line.23"],
     form["1.line.25"],
   );
+  const magi = totalIncome - otherAdjustments + (americanSamoaExcluded ?? 0);
+  if (
+    info.filingStatus !== undefined &&
+    Number.isInteger(info.studentLoanInterestPaid) &&
+    Number.isInteger(magi)
+  ) {
+    return studentLoanInterestWholeDollars(
+      info.filingStatus,
+      false,
+      info.studentLoanInterestPaid,
+      magi,
+    );
+  }
   return roundDollars(
     studentLoanInterestDeduction({
       interestPaid: info.studentLoanInterestPaid,

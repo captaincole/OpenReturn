@@ -8,6 +8,7 @@ import {
 } from "../../facts/index.js";
 import { atLeast, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
+import { repaymentCap2025 } from "./core.js";
 import type { Form8962FilingInfo } from "./filingInfo.js";
 import { annualQsehraCredit, monthlyQsehraCredit } from "./qsehra.js";
 import type { Form8962 } from "./types.js";
@@ -21,13 +22,6 @@ export type Bindings = Partial<{ [K in keyof Form8962]: BindingFn<Form8962, Info
 /* Line 11 is the annual line; lines 12–23 are January through December. */
 const ANNUAL_LINE = 11;
 const FIRST_MONTH_LINE = 12;
-
-/* Line 28, Table 5: by line 5, single and any other filing status; 400 or more leaves it blank. */
-const TABLE_5 = [
-  { below: 200, single: 375, other: 750 },
-  { below: 300, single: 975, other: 1_950 },
-  { below: 400, single: 1_625, other: 3_250 },
-];
 
 const PARTS_IV_V =
   "Line 9 Yes needs Part IV (allocating policy amounts) or Part V (the year-of-marriage calculation), which the engine does not model.";
@@ -117,6 +111,9 @@ function annualNoAptcNeedsSlcsp(info: Info): boolean {
     annualSlcspOverride(info) === undefined
   );
 }
+
+const monthsShowAdvance = (info: Info): boolean =>
+  info.marketplaceMonthlyTotals?.some((month) => (month.advancePayment ?? 0) > 0) === true;
 
 interface RowSpec {
   line: number;
@@ -220,9 +217,9 @@ function columnBindings(spec: RowSpec): Record<string, Fn> {
     [`${key}f`]: (form, info) => {
       const amounts = spec.row(form, info);
       if (amounts === undefined) return undefined;
-      return roundDollars(
-        spec.blankAdvanceIsZero ? sum(amounts.advancePayment) : amounts.advancePayment,
-      );
+      // A blank line 33 column C is $0 only when no month shows one; else the 1095-A is asked again (8962-1, resolveInfo.ts).
+      const blankIsZero = spec.blankAdvanceIsZero && !monthsShowAdvance(info);
+      return roundDollars(blankIsZero ? sum(amounts.advancePayment) : amounts.advancePayment);
     },
   };
 }
@@ -304,9 +301,8 @@ function repaymentLimit(form: Form, info: Info): number | null | undefined {
   const line5 = form["0.line.5_household_income_percent_fpl"];
   if (excess === undefined || line5 === undefined || info.filingStatus === undefined)
     return undefined;
-  const row = TABLE_5.find((limit) => line5 < limit.below);
-  if (!row) return null;
-  return info.filingStatus === "single" ? row.single : row.other;
+  const cap = repaymentCap2025(info.filingStatus, line5);
+  return cap < 0 ? null : cap;
 }
 
 function reconciliationBindings(): Record<string, Fn> {
