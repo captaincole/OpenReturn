@@ -106,6 +106,9 @@ const NAME_FIELDS =
 const ORG_FIELD =
   /(?:^| )(?:employer|payer|payor|lender|filer|issuer|insurer|vendor|provider|institution|school|college|partnership|corporation|entity|business|firm|company|trust|estate|plan|broker|donee|charity|organization|custodian|servicer|landlord|bank|seller) name$|^(?:employer|payer|payor|lender|institution|doing business as|dba)$/;
 
+/* A line break or a gap inside a value is the document's, and no part of it. */
+const onOneLine = (value: string) => value.replace(/\s+/g, " ");
+
 /*
  * An account field must say "number" (accountNumber, acct): a field named just
  * "account" or "timberAccount" holds a name or an amount as often as a number,
@@ -150,7 +153,7 @@ export const KINDS: Record<Kind, KindRow> = {
     },
     keys: digitKeys,
     /* A form may print its groups in cells, far apart. */
-    inField: (value) => value.replace(/\s+/g, " "),
+    inField: onOneLine,
   },
   PHONE: {
     family: "contact",
@@ -191,8 +194,7 @@ export const KINDS: Record<Kind, KindRow> = {
     fits: (value) => /\p{L}/u.test(value),
     /* "Stuart Street" names the house on file. The other way round it could be any house there. */
     keys: (value, held) => [streetKey(value), held ? streetName(value) : undefined],
-    /* A line break inside it is the document's, not the street's. */
-    inField: (value) => value.replace(/\s+/g, " "),
+    inField: onOneLine,
   },
   CITY: {
     family: "word",
@@ -200,6 +202,7 @@ export const KINDS: Record<Kind, KindRow> = {
     field: field("city"),
     fits: (value) => /^\P{N}+$/u.test(value),
     keys: (value) => [cityKey(value)],
+    inField: onOneLine,
   },
   /* A number, and never swept as one: five digits alone are an amount (knownPlaces.ts). */
   ZIP: {
@@ -217,6 +220,7 @@ export const KINDS: Record<Kind, KindRow> = {
     fits: (value) => /\p{L}{2}/u.test(value),
     /* In another case, without its accents, or as a slug. */
     keys: (value) => [fold(value), slugOf(value)],
+    inField: onOneLine,
   },
   ORG: {
     family: "word",
@@ -224,6 +228,7 @@ export const KINDS: Record<Kind, KindRow> = {
     field: ORG_FIELD,
     fits: (value) => /\p{L}{2}/u.test(value),
     keys: (value) => [orgKey(value)],
+    inField: onOneLine,
   },
 };
 

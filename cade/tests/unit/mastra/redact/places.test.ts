@@ -133,6 +133,7 @@ describe("an address by its form", () => {
       "{2847 STUART ST}\n{DENVER}            CO     {80212}",
       "City, town, or post office. If you have a foreign address, see below.   State\n{Oakland}   CA",
       "City or town            State   ZIP code\n{Oakland}                 CA      {94601}",
+      "f Employee's address and ZIP code\nCA 800-9429-3    1,000.00",
       "{Austin},      TX {78745}      1,200.00",
       "{Portland}, OR   {97201}      148,500.00",
       "{BURLINGTON}      VT      {05401}",

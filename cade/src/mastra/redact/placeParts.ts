@@ -55,7 +55,7 @@ export function isRest(words: PlaceWord[], typed = false): boolean {
   if (isCounty(words) || /^c\/o$/i.test(text) || TITLE.test(text) || CORPORATE.test(text))
     return false;
   /* A phone number, an ID with its state, an amount. */
-  if (/\d{3}[-. ]\d{4}$|\d{7}|[$%]/.test(text)) return false;
+  if (/\d{3}[-. ]\d{4}$|(?<![\d-])(?!\d{5}-\d{4}$)(?:\d-?){7}|[$%]/.test(text)) return false;
   const house = isHouse(words[0]) && !BOX_NUMBER.test(words[0].text);
   if (!house && words.some((word) => isLabel(word) || isMonth(word.text))) return false;
   const capital = house || typed || inCapitals(words);

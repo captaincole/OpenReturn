@@ -29,7 +29,7 @@ export const EVERYDAY_WORDS = wordSet(`
   ruby rusty sad sage sandy sat savage saw scientist semester senator sergeant sharp shift sibling siblings
   sincerely sir sky slow snow son sons sorry stepdaughter stepson stipend stone stood stormy strong
   structural stuck summer sun sunny sup supervisor sweet swift tall technician teen teenager tenant
-  thank thanks therapist therapy thought tired toddler tomorrow tonight tree trustee tutoring twin twins uncle
+  thank thanks therapist therapy thought tired toddler tomorrow tonight tree trustee tutoring twin twins ttee uncle
   verizon very veteran vice violet visit wealth wealthfront week white widowed wife wild wise wish wives
   wolf woman women wood worried writer yeah yellow yep yessir yesterday
 `);

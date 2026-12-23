@@ -117,6 +117,9 @@ describe("with no label, by where it stands", () => {
       "LEE",
       "WHITFIELD",
     ]);
+    /* As a tax roll has them. */
+    expect(over("BANKS HOPE L & GRANT")).toEqual(["BANKS", "HOPE", "GRANT"]);
+    expect(names("or Christian Science practitioner")).toEqual([]);
     expect(over("Grant & May Long", "c/o Okonedo Adeyemi")).toEqual([
       "Grant",
       "May",

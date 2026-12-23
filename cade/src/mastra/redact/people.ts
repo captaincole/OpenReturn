@@ -93,8 +93,9 @@ export interface Reads {
 /* `turned`: one word stands before the comma. */
 type Order = Reads & { turned: boolean };
 
-/* "May 3", "April 12, 1982", "Jan-May 2025": a date. */
-const DATE = /(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:-[a-z]+)?\.? \d/iy;
+/* A date, "May 3", "April 12, 1982", "Jan-May 2025", or what Schedule SE asks about. */
+const NOBODY =
+  /(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:-[a-z]+)?\.? \d|christian science/iy;
 
 /*
  * One word of a name with the particle that belongs to it: "de la Cruz". The one place
@@ -175,7 +176,7 @@ export function personAt(text: string, from: number, { small, list, wide }: Read
   let titled = false;
   /* A title or an initial is no word. "Mr. Mr. Mr. …" would be read to its end from each of them. */
   for (let part = 0; words.length < MOST_WORDS && part < 3 * MOST_WORDS; part += 1) {
-    if (at(DATE, text, place)) break;
+    if (at(NOBODY, text, place)) break;
     const title = at(TITLE, text, place);
     const extra = title || at(SUFFIX, text, place) || at(INITIAL, text, place);
     const joint = extra || (words.length === 0 && !titled) ? "" : at(JOINT, text, place);
@@ -258,6 +259,8 @@ export const isPerson = (person: Person) =>
 export const isSomeone = (person: Person) =>
   looksNamed(person) &&
   (isGiven(person.words[0].key) ||
+    /* "BANKS HOPE L & GRANT", as a tax roll has it. */
+    person.words.filter(({ key }) => isGiven(key)).length > 1 ||
     person.words.some(({ key }, index) => index > 0 && isGiven(key) && !isEveryday(key)) ||
     (person.words.length > 1 &&
       person.words.length < 4 &&

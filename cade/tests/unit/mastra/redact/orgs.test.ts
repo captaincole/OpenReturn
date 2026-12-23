@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findAllIds, findIds, withTokens } from "../../../../src/mastra/redact/find";
 import { labelFromPrint } from "../../../../src/mastra/redact/idFields";
 import { replyContext } from "../../../../src/mastra/redact/idQuestion";
+import { KINDS } from "../../../../src/mastra/redact/kinds";
 import { orgKey } from "../../../../src/mastra/redact/knownOrgs";
 
 /*
@@ -49,6 +50,7 @@ describe("the name of a company", () => {
     ["Name of partnership/entity name", "I2 Retirement plan (IRA/SEP/Keogh)"],
     ["entity name", "Trust/estate"],
     ["PAYER'S name", "Dana Whitfield"],
+    ["Employer's name, address, and ZIP code", "Batch #02871"],
     ["PAYER'S name", "WHITFIELD, DANA R"],
     ["Form name", "Acme Widgets"],
     ["entity type name", "LLC"],
@@ -89,6 +91,13 @@ describe("the name of a company", () => {
     ["Form 1040\nU.S. Individual Income Tax Return\n(800) 829-1040", []],
     ["Notes\nBright Beginnings\n(512) 555-0101", []],
   ])("at the head of a document: %j", (text, expected) => expect(orgs(text)).toEqual(expected));
+
+  it("with no dash that parts it from its address, and no break in a field", () => {
+    expect(orgs("Okonedo Basin Minerals \u2014\n12 Elm St\nReno, NV 89501")).toEqual([
+      "Okonedo Basin Minerals",
+    ]);
+    expect(KINDS.ORG.inField!("Okonedo\n  Partners LP", [])).toBe("Okonedo Partners LP");
+  });
 
   it("where a scan parts it, or puts another column's line under it", () => {
     const label = "PAYER'S name, street address";

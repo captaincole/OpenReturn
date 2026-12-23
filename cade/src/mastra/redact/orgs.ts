@@ -44,7 +44,8 @@ const NOTE =
  * the head of a document they may be either.
  */
 function firmAt(src: string, start: number, by: "label" | "address" | "head" = "label"): Span[] {
-  const text = NOTE.exec(src.slice(start, start + 120))?.[0].replace(/[\s,;:]+$/, "") ?? "";
+  const text =
+    NOTE.exec(src.slice(start, start + 120))?.[0].replace(/[\s,;:\u2013\u2014-]+$/, "") ?? "";
   const letters = text.match(/\p{L}/gu)?.length ?? 0;
   /* "Reno, NV 89501" with its ZIP code, which no name goes over. */
   const [cell] = src.slice(start, start + 120).split(/\n|\t| {2}/);
@@ -91,6 +92,9 @@ function restAcross(src: string, end: number): Span[] {
   }
   return [];
 }
+/* With no label it may be a person, whom names.ts knows better. */
+const guess = (span: Span): Span => ({ ...span, explicit: false });
+
 /* A box, a label and a colon, or a label in the line above, by what the label says. */
 function byLabel(src: string, start: number, label: string, colon = false): Span[] {
   const says = nameLabel(label);
@@ -131,7 +135,7 @@ function inColumns(src: string): Span[] {
       ),
     ),
     ...overAddressesIn(rows).flatMap((cells) =>
-      cells.flatMap(({ start }) => firmAt(src, start, "address")),
+      cells.flatMap(({ start }) => firmAt(src, start, "address").map(guess)),
     ),
     ...inHead(src, rows),
   ];
@@ -148,7 +152,7 @@ function inHead(src: string, rows: Cell[][]): Span[] {
   const next = [...first.slice(1), ...second];
   return first.flatMap(({ start, text }) =>
     next.some((cell) => cell.text !== text && HEADED.test(cell.text)) && !isHeading(text)
-      ? firmAt(src, start, "head").map((span) => ({ ...span, explicit: false }))
+      ? firmAt(src, start, "head").map(guess)
       : [],
   );
 }
