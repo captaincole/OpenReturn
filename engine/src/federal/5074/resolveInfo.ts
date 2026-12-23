@@ -2,16 +2,10 @@ import {
   GUAM_CNMI_ALLOCATION_KEY,
   GUAM_CNMI_TERRITORIES,
   getGuamCnmiAllocationFact,
-  readTraditionalIraFact,
   type GuamCnmiAllocationFactValue,
   type TerritorySourceAmounts,
 } from "../../facts/index.js";
-import {
-  filingStatusOf,
-  missingInputs,
-  resolveMustFile,
-  type ResolverInputs,
-} from "../../resolverInputs.js";
+import { missingInputs, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
 import type { Form5074Column, Form5074FilingInfo } from "./filingInfo.js";
 import {
   hasOmittedGrossIncome,
@@ -73,11 +67,6 @@ function waitsForGrossIncome(value: GuamCnmiAllocationFactValue): boolean {
   });
 }
 
-function hasSpouseIraContributions(inputs: ResolverInputs): boolean {
-  if (filingStatusOf(inputs) !== "married_filing_jointly") return false;
-  return (readTraditionalIraFact(inputs.factByKey, "spouse")?.contributions ?? 0) > 0;
-}
-
 /*
  * Who files (irs-5074-form-2025::sec::future-developments::b01): see
  * factsFile. A fact that lacks the residence answers, or omits grossIncome on
@@ -119,7 +108,6 @@ export function resolve5074Info(inputs: ResolverInputs): Form5074FilingInfo {
             guam,
             cnmi,
             checksAgi: !explicit,
-            hasSpouseIraContributions: hasSpouseIraContributions(inputs),
           }
         : undefined,
   };

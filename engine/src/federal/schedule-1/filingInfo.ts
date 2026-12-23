@@ -6,6 +6,7 @@ import type { Form3903FilingInfo } from "../3903/filingInfo.js";
 import type { Form461FilingInfo } from "../461/filingInfo.js";
 import type { Form4684FilingInfo } from "../4684/filingInfo.js";
 import type { Form4797FilingInfo } from "../4797/filingInfo.js";
+import type { Form5329FilingInfo } from "../5329/filingInfo.js";
 import type { Form5471FilingInfo } from "../5471/filingInfo.js";
 import type { Form7206FilingInfo } from "../7206/filingInfo.js";
 import type { Form8621FilingInfo } from "../8621/filingInfo.js";
@@ -14,6 +15,7 @@ import type { Form8992FilingInfo } from "../8992/filingInfo.js";
 import type { Form982FilingInfo } from "../982/filingInfo.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 import type { EducatorExpensesPaid } from "./adjustments.js";
+import type { JointIra } from "./iraAnswers.js";
 
 /*
  * Line 12 reads Form 2106's totals (federal/2106/resolveInfo.ts). Line 14 reads
@@ -21,7 +23,8 @@ import type { EducatorExpensesPaid } from "./adjustments.js";
  * 8814's totals (line 12), Form 8621's other income and Form 5471's copies
  * (with line 8n). Line 8o reads Form 8992's figures. Line 8p reads Form 461's gaps
  * (federal/461/resolveInfo.ts). Line 8a reads the NOL carryovers (federal/172/resolveInfo.ts).
- * Line 15 and the IRA deduction add each spouse's Schedule SE (federal/schedule-se/copies.ts).
+ * Line 15 and the IRA deduction add each spouse's Schedule SE (federal/schedule-se/copies.ts),
+ * and the IRA deduction reads each spouse's Form 5329 Part III (federal/5329/receivers.ts).
  */
 export interface Schedule1FilingInfo
   extends
@@ -41,6 +44,7 @@ export interface Schedule1FilingInfo
     Pick<Form4684FilingInfo, "form4684SectionB">,
     Pick<Form7206FilingInfo, "form7206Plans" | "form7206Line5" | "form2555Filers">,
     Pick<Form982FilingInfo, "canceledDebtIncome" | "canceledDebtGap" | "canceledDebtWaits">,
+    Pick<Form5329FilingInfo, "form5329Filers">,
     Pick<ScheduleSEFilingInfo, "scheduleSEPeople"> {
   /** Line 14 with its box: Armed Forces storage fees claimed with no Form 3903, cents kept. */
   armedForcesStorageFees?: number;
@@ -92,9 +96,11 @@ export interface Schedule1FilingInfo
   section501c18dContributions?: number;
   discriminationClaimFees?: number;
   whistleblowerAwardFees?: number;
-  /** Line 20: the IRA Deduction Worksheet's answers for the taxpayer's IRA. */
+  /** Line 20: every traditional IRA contribution line 20 may deduct, on a joint return the spouse's too. */
   iraContributions?: number;
-  /** Form 8606 line 1 as stated: it must match what the worksheet leaves. */
+  /** Line 20 on a joint return: each spouse's column of the IRA Deduction Worksheet (iraAnswers.ts). */
+  jointIra?: JointIra;
+  /** The taxpayer's column. Form 8606 line 1 as stated: it must match what the worksheet leaves. */
   iraNondeductibleContributions?: number;
   /** Line 1a: a plan at work or a self-employed plan. */
   iraCoveredByPlan?: boolean;

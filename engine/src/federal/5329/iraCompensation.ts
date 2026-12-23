@@ -184,6 +184,13 @@ function countedCompensation(
 }
 
 /*
+ * A joint return whose combined compensation reaches the two limits at their
+ * most, $16,000: whatever the ages, each spouse has room for a full limit.
+ */
+export const coupleReachesBothLimits = (inputs: ResolverInputs): boolean =>
+  countedCompensation(inputs, "taxpayer").known >= jointCompensationThreshold(true, true);
+
+/*
  * An amount no limit can be under, whatever the ages: within $7,000 and the
  * compensation (or, on a joint return, combined compensation that reaches
  * $16,000). Then the date of birth changes nothing, and the caller need not
@@ -191,10 +198,8 @@ function countedCompensation(
  */
 export function withinEveryLimit(inputs: ResolverInputs, owner: IraOwner, amount: number): boolean {
   if (amount <= 0) return true;
-  const { known } = countedCompensation(inputs, owner);
-  if (isJoint(inputs))
-    return amount <= iraAgeLimit(false) && known >= jointCompensationThreshold(true, true);
-  return amount <= Math.min(iraAgeLimit(false), known);
+  if (isJoint(inputs)) return amount <= iraAgeLimit(false) && coupleReachesBothLimits(inputs);
+  return amount <= Math.min(iraAgeLimit(false), countedCompensation(inputs, owner).known);
 }
 
 /*

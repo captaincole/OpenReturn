@@ -316,6 +316,20 @@ describe("Form 8689: law audit fixes", () => {
     });
   });
 
+  it("joint return where only the spouse contributes to an IRA: line 25 is a gap, not a share by the taxpayer's pay", () => {
+    const facts: TaxFactRow[] = [
+      ...jointBaseFacts,
+      extraFact("identity", "identity.spouse.dob", "03/14/1988"),
+      extraFact("wages", makeW2FactKey("st-john-marine"), spouseW2),
+      extraFact("retirement", makeTraditionalIraFactKey("spouse"), { contributions: 5000 }),
+    ];
+    const run = evaluate(facts, jointDecisions);
+    expect(run.value("schedule-1", "1.line.20")).toBe(5000);
+    for (const line of ["0.line.25_ira_deduction", "0.line.29_total_adjustments"]) {
+      expect(run.field("form-8689", line)).toMatchObject({ ok: false, unsupported: true });
+    }
+  });
+
   it("8689-F1: single return with a positive Archer MSA deduction still apportions line 29", () => {
     const facts: TaxFactRow[] = [
       ...fainFacts,

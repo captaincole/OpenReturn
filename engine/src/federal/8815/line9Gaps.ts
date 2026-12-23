@@ -5,14 +5,12 @@
  * (irs-8815-form-2025::sec::step-action::b01–b03).
  */
 
-import { readRentalFacts, readTraditionalIraFact } from "../../facts/index.js";
+import { readRentalFacts } from "../../facts/index.js";
 import { sum } from "../../money.js";
-import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
+import type { ResolverInputs } from "../../resolverInputs.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { resolve8839Info } from "../8839/resolveInfo.js";
-import { iraAnswers } from "../schedule-1/answers.js";
-import { iraWorksheetGap } from "../schedule-1/iraDeduction.js";
-import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
+import { iraAnswers, iraGapOnReturn } from "../schedule-1/iraAnswers.js";
 
 export const IRA_CONTRIBUTION_GAP =
   "A traditional IRA contribution by a person covered by a retirement plan, or one Schedule 1 line 20 does not figure: the IRA deduction is figured before this exclusion (irs-8815-form-2025::sec::step-action::b01, step 3; Pub. 590-A), and the engine figures it from Form 1040 line 9, which this exclusion changes.";
@@ -26,31 +24,21 @@ export const ROYALTY_INTEREST_GAP =
  * through self-employment to Pub. 590-A. For anyone else Schedule 1 line 20 is
  * the contribution limit, the earned income or the contribution, whichever is
  * smallest, with no income test, and the Line 9 Worksheet subtracts it (line 4).
- * A gap when the person is covered, when line 20 itself is a gap (a joint
- * return, adoption benefits, Pub. 590-A), or when nondeductible contributions
- * are stated (line 20 then checks them against Form 1040 line 9's worksheet).
+ * A gap when either spouse is covered, when line 20 itself is a gap (adoption
+ * benefits, Pub. 590-A), or when nondeductible contributions are stated (line 20 then checks them against Form 1040 line 9's worksheet).
  */
 function iraDeductionFiguredFirst(inputs: ResolverInputs): boolean {
-  const spouse = readTraditionalIraFact(inputs.factByKey, "spouse");
-  if ((spouse?.contributions ?? 0) > 0) return true;
-  const ira = readTraditionalIraFact(inputs.factByKey, "taxpayer");
-  if (!((ira?.contributions ?? 0) > 0)) return false;
   const answers = iraAnswers(inputs);
-  const gap = iraWorksheetGap({
-    status: filingStatusOf(inputs),
-    coveredByPlan: answers.iraCoveredByPlan,
-    adoptionBenefits: answers.iraAdoptionBenefits,
-    livedApartAllYear: answers.livedApartAllYear,
-    pub590aWorksheets: needsPub590AWorksheets(inputs),
-  });
-  return (
-    answers.iraCoveredByPlan || gap !== undefined || (ira?.nondeductibleContributions ?? 0) > 0
-  );
+  if ((answers.iraContributions ?? 0) <= 0) return false;
+  const spouse = answers.jointIra?.spouse;
+  const covered = answers.iraCoveredByPlan || spouse?.coveredByPlan === true;
+  const stated = sum(answers.iraNondeductibleContributions, spouse?.nondeductibleContributions);
+  return covered || iraGapOnReturn(inputs, answers) !== undefined || stated > 0;
 }
 
-/* True when the taxpayer's IRA deduction (Schedule 1 line 20) goes on the Line 9 Worksheet. */
+/* True when the return's IRA deduction (Schedule 1 line 20), either spouse's, goes on the Line 9 Worksheet. */
 export const readsIraDeduction = (inputs: ResolverInputs): boolean =>
-  (readTraditionalIraFact(inputs.factByKey, "taxpayer")?.contributions ?? 0) > 0;
+  (iraAnswers(inputs).iraContributions ?? 0) > 0;
 
 /* Form 4563 line 15 is added on the worksheet (bindings.ts); Form 2555 is a gap. */
 const filesForeignExclusionForm = (inputs: ResolverInputs) =>
