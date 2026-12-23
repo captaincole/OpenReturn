@@ -4,7 +4,7 @@ import { namedKind } from "../redact/idPrinted";
 import { abaChecksumValid, Claims, read, ssaShapeValid } from "../redact/idText";
 import { fieldKind, isMasked, type Kind } from "../redact/kinds";
 import { boxesOf } from "./boxes";
-import type { Layout } from "./layout";
+import type { Layout, PlacedWord } from "./layout";
 import type { Edit, Span } from "./slips";
 import {
   asDigits,
@@ -255,23 +255,31 @@ const cusipsIn = (layout: Layout): Span[] =>
       text.split("\n").map((line, row) => ({ start: starts[row], end: starts[row] + line.length })),
     );
 
+/* "$1,017" at the foot or head of four amounts that have no sign: a 5 was read as one. */
+function isLoneSign({ text, x1, y0, y1 }: PlacedWord, words: PlacedWord[]): boolean {
+  /* With a 5 before them, three digits and a comma are no amount. */
+  if (!/^\$\d{1,2}(?!\d)/.test(text)) return false;
+  const column = words.filter(
+    (word) =>
+      Math.abs(word.x1 - x1) < y1 - y0 &&
+      /\d[.,]\d/.test(word.text) &&
+      isAmount(word.text) &&
+      hasCents(word.text) === hasCents(text),
+  );
+  return column.length > 4 && column.filter((word) => word.text.includes("$")).length === 1;
+}
+
 /* No amount is hidden. One that is odd is marked, since its digits go on the return. */
 function oddAmounts(layout: Layout, claims: Claims): { edits: Edit[]; unsure: Span[] } {
   const phrases = layout.lines.flat().filter(({ start, end }) => claims.free(start, end));
   const words = phrases.flatMap((phrase) => phrase.words);
   const cents = words.some(({ text }) => hasCents(text));
-  /* "$1,017" among amounts that have no sign: a 5 was read as one. */
-  const signed = words.filter(({ text }) => text.includes("$"));
-  const plain = words.filter(
-    ({ text }) => /\d[.,]\d/.test(text) && !text.includes("$") && isAmount(text),
-  );
-  const isSign = signed.length * 4 <= plain.length;
   return {
     edits: phrases.flatMap(({ start, end }) => {
       const text = layout.text.slice(start, end);
       return POINTLESS.test(text) ? [{ start, end, text: text.replace(POINTLESS, "$1.$2") }] : [];
     }),
-    unsure: words.filter(({ text }) => isOddAmount(text, cents) || (isSign && /\$\d/.test(text))),
+    unsure: words.filter((word) => isOddAmount(word.text, cents) || isLoneSign(word, words)),
   };
 }
 

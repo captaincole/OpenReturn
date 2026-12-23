@@ -304,13 +304,24 @@ describe("what OCR read that is no such number", () => {
     expect(await amounts("250000000")).toBe("Total 250000000");
   });
 
-  it("is asked about where it alone has a dollar sign, which may have been a 5", async () => {
-    const column = async (...values: string[]) =>
-      (await shown(scanOf(values.map((value, row): Print => [40, 100 + 14 * row, 9, value])))).text;
-    const plain = ["1,204.00", "18,493.00", "2,071.00", "257.00"];
-    expect(await column("$1,017", ...plain)).toBe(["$1,017 (?)", ...plain].join("\n"));
+  it("is asked about where it alone in its column has a dollar sign, which may have been a 5", async () => {
+    const column = async (...values: string[]) => {
+      const rows = values.map((value, row): Print => [
+        140 - value.length * 4.5,
+        100 + 14 * row,
+        9,
+        value,
+      ]);
+      const { text } = await shown(scanOf([[300, 40, 9, "Single: $15,750"], ...rows]));
+      return text
+        .split("\n")
+        .slice(-values.length)
+        .map((line) => line.trim());
+    };
+    const plain = ["1,204", "18,493", "2,071", "9,257"];
+    expect(await column("$1,017", ...plain)).toEqual(["$1,017 (?)", ...plain]);
     const signed = ["$1,017", ...plain, "$22,025"];
-    expect(await column(...signed)).toBe(signed.join("\n"));
+    expect(await column(...signed)).toEqual(signed);
   });
 
   it("is an amount under or after the words that also stand for a tax", async () => {
