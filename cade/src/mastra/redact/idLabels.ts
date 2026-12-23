@@ -61,7 +61,19 @@ export const ID_LABELS = {
     "building identification",
     "personal identification",
   ],
-  alone: ["marketplace identifier", "efin", "nmls", "vin", "pin"],
+  alone: [
+    "marketplace identifier",
+    "efin",
+    "nmls",
+    "vin",
+    "pin",
+    "dln",
+    "dl",
+    ...["driver's", "driver\u2019s", "drivers", "driver"].flatMap((whose) => [
+      `${whose} license`,
+      `${whose} licence`,
+    ]),
+  ],
 };
 
 /*

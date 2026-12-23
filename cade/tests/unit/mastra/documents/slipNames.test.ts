@@ -86,3 +86,30 @@ it("a text that no OCR read keeps its own capitals", async () => {
   const { text } = await shown(pageOf(beside("-okonedo adeyemi")));
   expect(text).toContain("-okonedo adeyemi");
 });
+
+it("the last name on a driver's license is hidden, whatever its small number was read as", async () => {
+  for (const [last, given] of [
+    ["WHITFIELD", "VANESSA KATE"],
+    ["ADEYEMI", "OKONEDO"],
+  ]) {
+    const { text } = await shown(
+      scanOf([
+        [40, 40, 12, "TEXAS DRIVER LICENSE"],
+        [40, 60, 6, "4d DL"],
+        [80, 60, 9, "38271946"],
+        [40, 74, 6, "3 DOB"],
+        [80, 74, 9, "08/23/1987"],
+        [40, 88, 6, "[J]"],
+        [80, 88, 9, last],
+        [80, 102, 9, given],
+        [40, 130, 6, "9 Class"],
+        [80, 130, 9, "C"],
+      ]),
+    );
+    const plain = text.replace(/\[NAME-\w+\]/g, "[NAME]").replace(/ {2,}/g, "  ");
+    expect(plain).toMatch(
+      /4d DL {2}\[ID-1\]\n3 DOB {2}\[DOB-1987-1\]\n\[J\] {2}\[NAME\]\n +\[NAME\]/,
+    );
+    expect(plain).toMatch(/9 Class {2}C$/);
+  }
+});

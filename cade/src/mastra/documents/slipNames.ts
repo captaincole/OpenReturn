@@ -23,13 +23,25 @@ const PERSONS = /^(?:SSN|ITIN|ATIN|TIN)$/;
 /* Letters, with what OCR takes for one: "S0fia", "Vi|lanueva". Two digits are more than a slip. */
 const WORD = /^(?!(?:\D*\d){2})[\p{L}\d|!'\u2019.,&()-]+$/u;
 
+/*
+ * A driver's license has its labels as small numbers, "1" for the last name, that no OCR reads
+ * well. Every line of so few words may be the name.
+ */
+const isLicense = ({ text }: Layout) =>
+  /\b(?:driver\S{0,2} licen[cs]e|identification card)\b/i.test(text) &&
+  text.trim().split(/\s+/).length < 100;
+/* What it prints of its own beside a date or a number. */
+const ON_LICENSE = /^(?:iss|exp|hgt|wgt|rstr|dd)$/i;
+
 function isName(text: string): boolean {
   const words = text.split(" ");
   const cores = words.map((word) => word.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ""));
   return (
     words.length < 7 &&
     words.every((word) => WORD.test(word)) &&
-    !cores.some((core) => core.length > 2 && FORM_WORDS.has(fold(core))) &&
+    !cores.some(
+      (core) => core.length > 2 && (FORM_WORDS.has(fold(core)) || ON_LICENSE.test(core)),
+    ) &&
     cores.some((core) => /\p{L}.*\p{L}/u.test(core) && core.length > 2 && !isEverydayText(core)) &&
     !isBusiness(text)
   );
@@ -55,8 +67,10 @@ export function namesByPlace(
   const { text, lines } = layout;
   const own = ({ start, end }: Phrase) => text.slice(start, end);
   const persons = numbers.filter(({ kind }) => PERSONS.test(kind));
+  const isAll = isLicense(layout);
   const rows = lines.filter(
     (line) =>
+      isAll ||
       line.some((phrase) => NUMBER.test(own(phrase))) ||
       persons.some(({ start }) => start >= line[0].start && start < line.at(-1)!.end),
   );
