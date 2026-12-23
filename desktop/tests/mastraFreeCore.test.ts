@@ -130,8 +130,10 @@ describe("Cade's turn loop and the store", () => {
 
   it("sends an uploaded file again on a later turn", async () => {
     const sentFiles: number[] = [];
+    let lastBody = "";
     const kernel = await createSqliteKernel({
       onStreamRequest: (request, emit) => {
+        lastBody = request.body;
         sentFiles.push(request.body.split('"type":"document"').length - 1);
         for (const chunk of anthropicTextSse("Done.")) emit({ type: "data", chunk });
         emit({ type: "done" });
@@ -170,6 +172,17 @@ describe("Cade's turn loop and the store", () => {
     /* Claude takes four cached files in a request: the oldest one becomes a note. */
     for (let count = 0; count < 4; count += 1) await say("One more.", upload.id);
     expect(sentFiles).toEqual([1, 1, 2, 3, 4, 4]);
+
+    /* A photo keeps its own type: Claude refuses a JPEG that is called a PNG. */
+    const photo = await store.saveUserDocument({
+      filingId: filing.id,
+      category: "uploads",
+      filename: "w2.jpg",
+      mimeType: "image/jpeg",
+      bytes: new Uint8Array([255, 216, 255]),
+    });
+    await say("And a photo.", photo.id);
+    expect(lastBody).toContain('"media_type":"image/jpeg"');
   });
 
   it("confirms unchanged prior-year carryforward fields without overwriting existing 2025 facts", async () => {

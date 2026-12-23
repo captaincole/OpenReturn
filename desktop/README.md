@@ -1,5 +1,7 @@
 # OpenReturn desktop
 
+![A 2025 return in the desktop app: Cade has read a W-2, and a card asks for the next one](../static/screenshots/desktop-chat.png)
+
 OpenReturn as one native app for one person: no servers, no login. It is built with [Tauri v2](https://v2.tauri.app). A small Rust kernel holds the database, the library files and the API keys. The page is React, and it runs the same Cade, Canon and form engine as the web app.
 
 **Status:** it runs from a checkout of this repository. There is no installer yet: the blank forms and the reference library are read from the checkout.

@@ -166,7 +166,7 @@ export function OverviewView(props: {
               </div>
               <div className="mt-0.5 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
                 {unresolvedQuestions.length > 0
-                  ? `${unresolvedQuestions.length} open questions wait for you. `
+                  ? `${unresolvedQuestions.length} open ${unresolvedQuestions.length === 1 ? "question waits" : "questions wait"} for you. `
                   : ""}
                 Cade asks one thing at a time; you can also add a document.
               </div>

@@ -118,7 +118,7 @@ function toAnthropicMessages(messages: LlmMessage[]): unknown[] {
           for (const page of msg.attachment.base64Pages) {
             blocks.push({
               type: "image",
-              source: { type: "base64", media_type: "image/png", data: page },
+              source: { type: "base64", media_type: msg.attachment.mimeType, data: page },
             });
           }
         }
@@ -160,7 +160,7 @@ function toOpenAiMessages(system: string, messages: LlmMessage[]): unknown[] {
         for (const page of msg.attachment.base64Pages) {
           parts.push({
             type: "image_url",
-            image_url: { url: `data:image/png;base64,${page}` },
+            image_url: { url: `data:${msg.attachment.mimeType};base64,${page}` },
           });
         }
         out.push({ role: "user", content: parts });
