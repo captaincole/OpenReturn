@@ -1,7 +1,8 @@
 import type { Found } from "./idFields";
+import { FIRM } from "./nameLabels";
 import { isLabelText, isPersonName, isPublicBody, NO_ANSWER } from "./orgWords";
 import { isState } from "./placeWords";
-import { fold, isEverydayText, isOwnWord } from "./words";
+import { fold, isEverydayText, isOwnText, isOwnWord } from "./words";
 
 /*
  * The names of employers, payers, banks and schools in what people type: "I have a W-2
@@ -10,34 +11,57 @@ import { fold, isEverydayText, isOwnWord } from "./words";
  * knows, unless it is all of an answer.
  */
 
-type Span = Pick<Found, "start" | "end">;
+/* `explicit: false`: it may as well be a person, whom names.ts knows better. */
+export type Span = Pick<Found, "start" | "end"> & { explicit?: boolean; kind?: "NAME" };
 
 /* "a W-2 from Acme", "I work at Best Buy", "1099s from Schwab and Fidelity". */
-const PAPERS =
-  "w-?2(?:g|c)?s?|1099s?(?:-\\p{L}+)?|1098s?(?:-\\p{L}+)?|k-?1s?|pay ?stubs?|pay ?checks?|statements?|one|another|refunds?";
+const FORMS =
+  "w-?2(?:g|c)?s?|1099s?(?:-\\p{L}+)?|1098s?(?:-\\p{L}+)?|k-?1s?|pay ?stubs?|pay ?checks?";
+const PAPERS = `${FORMS}|statements?|one|another|refunds?`;
 const WORK =
   "works?|worked|working|employed|hired|jobs?|consult(?:ed|ing)?|contract(?:ed|ing)|interned|laid off|let go|retired";
 const MONEY =
-  "bank|banks|banking|mortgages?|loans?|accounts?|hsa|ira|401\\(?k\\)?|checking|savings|brokerage|policy|insurance";
+  "bank|banks|banked|banking|mortgages?|loans?|notes?|accounts?|hsa|ira|401\\(?k\\)?|checking|savings|brokerage|policy|insurance|pension|rsus?";
 const CUE = new RegExp(
   `(?<![\\p{L}\\d-])(?:(?:${PAPERS})(?: (?:is|was|are|were|came|i got))? (?:from|by|to)` +
     `|(?:${WORK})(?: \\p{Ll}+)? (?:at|for|by|with|from)` +
     `|(?:${MONEY})(?: (?:is|are|was|were))? (?:at|with|through|from)` +
-    `|employers? (?:is|are|was)) (?:my (?:job|employer|bank|broker) )?(?:at )?(?=[\\p{L}\\d])`,
+    `|(?:${FIRM})s? (?:is|are|was)) (?:my (?:job|employer|bank|broker) )?(?:at )?(?=[\\p{L}\\d])`,
   "giu",
 );
+/*
+ * These say less, so a name counts here only with a word that is none of our own: "at
+ * Baylor", "rolled it into Vanguard". Letters alone are too often a rule's: "a PTEP account".
+ */
+const HINT = new RegExp(
+  `(?<![\\p{L}\\d-])(?:at|dr(?:ives?|ove|iving) for|joined|quit|attends?|goes to|roll(?:ed|ing)?(?: \\p{Ll}+){0,4} (?:in)?to` +
+    `|(?:paid|pay|donated|gave|donations?)(?: \\$?[\\d,.]+)?(?: to)?|and \\$?[\\d,.]+ to|(?:${FORMS}):|(?:${FIRM})(?::| called)?) (?=\\p{Lu})`,
+  "giu",
+);
+const LETTERS = /^\p{Lu}+s?$|[._]\p{L}/u;
 /* "Chase-4455667788" is a bank and an account number. */
-const NAME_WORD = "\\p{Lu}(?:[\\p{L}\\p{M}\\d'\u2019&]|-(?=\\p{L})|\\.(?=\\S))*";
+const NAME_WORD =
+  "\\p{Lu}(?:[\\p{L}\\p{M}\\d'\u2019&]|-(?=\\p{L})|\\.(?=\\S)|(?<=(?<!\\p{L})(?:St|Mt|Mr|Mrs|Dr))\\.)*";
 const NAME_WORDS = `(?:${NAME_WORD}|\\d+\\p{Lu}\\p{L}*)(?: (?:(?:&|of|the) )?${NAME_WORD})*`;
 const PHRASE = new RegExp(NAME_WORDS, "uy");
 const PHRASES = new RegExp(`(?<![\\p{L}\\p{M}\\d'\u2019&.-])${NAME_WORDS}`, "gu");
+/* What is said after a name: "my Wells Fargo 1099", "Zentrix sent me", "Edward Jones is my broker". */
+const SAID = new RegExp(
+  `(?<![\\p{L}\\p{M}\\d'\u2019&.-])${NAME_WORD}(?: (?:(?:&|of|the) )?${NAME_WORD}){0,4}?(?=(?:['\u2019]s)?(?: (?:Roth|Traditional|Form|Schedule|\\d{4}))*` +
+    ` (?:(?:[Ff]orm )?(?:[Ww]-?2|1099s?(?:-\\p{L}+)?|1098s?(?:-\\p{L}+)?|[Kk]-?1|pay ?stub|pay ?check)(?![\\p{L}\\d])|IRA|HSA|401k|statements?(?!\\p{L})|accounts?(?!\\p{L})|mortgage|loan|one (?:is|was|has|says)` +
+    `|(?:just |already |never )?(?:sent|mailed|emailed|paid|laid|hired|fired|gave|issued|owes) (?:me|us|him|her|my|our|out)(?!\\p{L})` +
+    `|(?:is|was) (?:my|our|his|her) (?:\\p{Ll}+ )?(?:${FIRM})))`,
+  "gu",
+);
+const BEFORE =
+  /^(?:The|My|Our|His|Her|Their|Is|Was|Does|Did|Has|Got|And|But|Also|Both|If|When|Since|An?) /;
 /* In small letters only what ends there: "a w2 from kaiser, and". */
 const SMALL =
   /\p{Ll}{3,}(?: \p{Ll}{3,})?(?= (?:and|&|or|but|in|since|too|also|for|with|is|was|has|says|said|shows?|showed|that|which|now)(?!\p{L})|\.(?!\p{L})|[,;!?\n]|$)/uy;
 const AND_ANOTHER = /^,? (?:and|&|or) (?=\p{L})|^, (?=\p{Lu})/u;
 /* "from Mom", "one from Texas", "the job at Schedule C", "from March", "at Costco and I'm". */
 const NO_FIRM =
-  /^(?:(?:my |our )?(?:mom|dad|mother|father|parents?|grandma|grandpa|aunt|uncle)|(?:i|he|she|they)(?:['\u2019]\p{L}+)?|form|schedule|box|line|part|page|prior|last)(?!\p{L})/iu;
+  /^(?:(?:my |our )?(?:mom|dad|mother|father|parents?|grandma|grandpa|aunt|uncle)|(?:i|he|she|they)(?:['\u2019]\p{L}+)?|congress|form|schedule|box|line|part|page|prior|last)(?!\p{L})/iu;
 const DATES =
   /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|^(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i;
 
@@ -45,22 +69,27 @@ const DATES =
 const BOTH_PUBLIC =
   /^ (?:and|&) \p{Lu}\p{L}+ (?:Authority|District|Agency|Commission|Board)(?!\p{L})/u;
 
+/* A phrase in capitals, unless it is something else. `strict`: no cue says for sure that it is a name. */
+function named(src: string, start: number, phrase: string, strict: boolean): Span | undefined {
+  const [first, second] = phrase.split(" ");
+  /* "IRA", "HSA", "Form": what we say ourselves, unless it is written as a name: "Target". */
+  const ours = strict
+    ? isOwnText(phrase)
+    : !second && isOwnWord(fold(first)) && (first === first.toUpperCase() || first.length < 3);
+  const isPublic = isPublicBody(phrase) || BOTH_PUBLIC.test(src.slice(start + phrase.length));
+  /* A first name alone, "Nancy sent me", is for names.ts. */
+  const isOne = isPersonName(phrase);
+  if (strict && (LETTERS.test(phrase) || (isOne && !/\p{L}{2}.* \p{L}{2}/u.test(phrase))))
+    return undefined;
+  const no = ours || isPublic || isLabelText(phrase) || NO_FIRM.test(phrase) || DATES.test(phrase);
+  if (no || isState(phrase)) return undefined;
+  return { start, end: start + phrase.length, explicit: !strict && !isOne };
+}
 /* What stands after such words: capitals, or in small letters a word nobody knows. */
-function phraseAt(src: string, start: number): Span | undefined {
+function phraseAt(src: string, start: number, strict = false): Span | undefined {
   PHRASE.lastIndex = start;
   const phrase = PHRASE.exec(src)?.[0].replace(/(?:'s|\u2019s)?[.,;:!?]*$/, "");
-  if (phrase) {
-    const [first, second] = phrase.split(" ");
-    /* "IRA", "HSA", "Form": what we say ourselves, unless it is written as a name: "Target". */
-    const ours =
-      !second && isOwnWord(fold(first)) && (first === first.toUpperCase() || first.length < 3);
-    const isPublic = isPublicBody(phrase) || BOTH_PUBLIC.test(src.slice(start + phrase.length));
-    const no =
-      ours || isPublic || isLabelText(phrase) || NO_FIRM.test(phrase) || DATES.test(phrase);
-    return no || isState(phrase) || isPersonName(phrase)
-      ? undefined
-      : { start, end: start + phrase.length };
-  }
+  if (phrase || strict) return phrase ? named(src, start, phrase, strict) : undefined;
   SMALL.lastIndex = start;
   const words = SMALL.exec(src)?.[0].split(" ") ?? [];
   if (
@@ -74,27 +103,35 @@ function phraseAt(src: string, start: number): Span | undefined {
   return { start, end: start + (both ? words.join(" ") : words[0]).length };
 }
 
-export function orgsInTalk(src: string): Span[] {
-  return [...src.matchAll(CUE)].flatMap(({ index, 0: cue }) => {
-    const found: Span[] = [];
-    let start = index + cue.length;
-    for (let count = 0; count < 6; count += 1) {
-      const span = phraseAt(src, start);
-      if (!span) break;
-      found.push(span);
-      const next = AND_ANOTHER.exec(src.slice(span.end, span.end + 8));
-      if (!next) break;
-      start = span.end + next[0].length;
-    }
-    return found;
-  });
+/* The names from `start` on: "Kroger, Target and Meijer". */
+function listAt(src: string, start: number, strict = false): Span[] {
+  const found: Span[] = [];
+  for (let at = start; found.length < 6;) {
+    const span = phraseAt(src, at, strict);
+    if (!span) break;
+    found.push(span);
+    const next = AND_ANOTHER.exec(src.slice(span.end, span.end + 8));
+    if (!next) break;
+    at = span.end + next[0].length;
+  }
+  return found;
 }
+export const orgsInTalk = (src: string): Span[] => [
+  ...[...src.matchAll(CUE)].flatMap(({ index, 0: cue }) => listAt(src, index + cue.length)),
+  ...[...src.matchAll(HINT)].flatMap(({ index, 0: cue }) => listAt(src, index + cue.length, true)),
+  ...[...src.matchAll(SAID)].flatMap(({ index, 0: phrase }) => {
+    const start = index + (BEFORE.exec(phrase)?.[0].length ?? 0);
+    const [name] = src.slice(start, index + phrase.length).split(/['\u2019]s$/);
+    const span = named(src, start, name, true);
+    /* "Erian's W-2" is a person's. */
+    const isPerson = /^['\u2019]s/.test(src.slice(start + name.length)) && !name.includes(" ");
+    return span ? [{ ...span, ...(isPerson && { kind: "NAME" as const }) }] : [];
+  }),
+];
 
 /* Whether Cade asks what a company, a bank or a school is called. */
-const FIRM =
-  "(?:employer|company|business|bank|payer|lender|firm|school|college|university|provider|daycare|preschool|broker|brokerage|charity|organization|institution|servicer|landlord)";
 const ASKS = new RegExp(
-  `\\b(?:names? of (?:the|your|this|that|each|any|his|her|their) (?:\\w+ ){0,2}${FIRM}|${FIRM}(?:['\u2019]s?)? (?:\\w+ )?names?|(?:which|what) ${FIRM}|who (?:is|was|are) (?:the|your) (?:\\w+ )?${FIRM}|where (?:do|did) you work|who (?:do|did) you work for)\\b[^?]*\\?`,
+  `\\b(?:names? of (?:the|your|this|that|each|any|his|her|their) (?:\\w+ ){0,2}(?:${FIRM})|(?:${FIRM})(?:['\u2019]s?)? (?:\\w+ )?names?|(?:which|what) (?:${FIRM})|who (?:is|was|are) (?:the|your) (?:\\w+ )?(?:${FIRM})|where (?:do|did) you work|who (?:do|did) you work for)\\b[^?]*\\?`,
   "i",
 );
 const LEADS_IN =

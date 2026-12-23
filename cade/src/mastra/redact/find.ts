@@ -154,13 +154,15 @@ function withoutStates(claims: Claim[], src: string): Claim[] {
 /*
  * A guess at words is a line that must be hidden and that no rule can name, such as
  * the one over an address. What another rule names in it stands by itself, and the
- * guess is for the words that are left.
+ * guess is for the words that are left. A guess at a company gives way to one at a person.
  */
 function parted(claims: Claim[], src: string): Claim[] {
   const isLoose = (claim: Claim) => rank(claim) === 0 && KINDS[claim.kind].family === "word";
+  const isFirm = ({ kind }: Claim) => kind === "ORG";
   const sure = claims.filter((claim) => !isLoose(claim));
   const left = claims.filter(isLoose).flatMap((guess) => {
-    const inside = sure
+    const inside = claims
+      .filter((claim) => !isLoose(claim) || (isFirm(guess) && !isFirm(claim)))
       .filter(({ start, end }) => start < guess.end && end > guess.start)
       .sort((one, other) => one.start - other.start);
     if (inside.length === 0) return [guess];
@@ -168,7 +170,10 @@ function parted(claims: Claim[], src: string): Claim[] {
     const ends = [...inside.map(({ start }) => start), guess.end];
     return starts.flatMap((start, index) => {
       const words = /[\p{L}\d]{2}.*[\p{L}\d.]|[\p{L}\d]{2}/u.exec(src.slice(start, ends[index]));
-      if (!words || isEverydayText(words[0])) return [];
+      if (!words) return [];
+      /* "Jordan" of "a 1099 from Jordan Lee" is no word of the sentence. */
+      const isName = isFirm(guess) && /^\p{Lu}\p{Ll}+$/u.test(words[0]);
+      if (isEverydayText(words[0]) && !isName) return [];
       const from = start + words.index;
       return [{ ...guess, start: from, end: from + words[0].length }];
     });

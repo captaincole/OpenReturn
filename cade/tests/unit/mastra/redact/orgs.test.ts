@@ -124,7 +124,29 @@ describe("the name of a company", () => {
     ["We bank with Wells Fargo, and my IRA is at Fidelity", ["Wells Fargo", "Fidelity"]],
     ["Send it to Bank of America, account 12", ["Bank of America"]],
     ["I pay tuition to University of Texas at Austin Page 2", ["University of Texas at Austin"]],
-  ])("in %j", (text, expected) => expect(orgs(text)).toEqual(expected));
+    [
+      "a 1099-B from Charles Schwab, an account at Morgan Stanley",
+      ["Charles Schwab", "Morgan Stanley"],
+    ],
+    ["Okonedo Plumbing paid me $4,000", ["Okonedo Plumbing"]],
+    ["here's my Wells Fargo 1099-INT and the Vanguard Roth IRA", ["Vanguard", "Wells Fargo"]],
+    ["Edward Jones is my broker, our daycare is Tiny Sprouts", ["Edward Jones", "Tiny Sprouts"]],
+    [
+      "Mia goes to Tiny Sprouts, I drive for Zentrix, tuition at Baylor",
+      ["Tiny Sprouts", "Zentrix", "Baylor"],
+    ],
+    ["gave 1200 to Okonedo Shelter", ["Okonedo Shelter"]],
+    ["Both W-2s: Zentrix and Halvorn", ["Zentrix", "Halvorn"]],
+    ["my bank is Chase", ["Chase"]],
+  ])("in %j", (text, expected) => expect(orgs(text).sort()).toEqual([...expected].sort()));
+
+  it("unless names.ts knows it for a person's", () => {
+    const kinds = (text: string) => findIds(text).map(({ kind, value }) => `${kind} ${value}`);
+    expect(kinds("Rafael sent me a 1099")).toEqual(["NAME Rafael"]);
+    expect(kinds("my mom Rosa Okonedo gave me 10,000")).toEqual(["NAME Rosa", "NAME Okonedo"]);
+    expect(kinds("Okonedo's W-2 is in")).toEqual(["NAME Okonedo"]);
+    expect(kinds("a 1099 from Jordan Lee")).toEqual(["ORG Jordan", "NAME Lee"]);
+  });
 
   /* A date, cents, a site or "note" on its line makes no security of it. */
   it.each([
@@ -234,6 +256,10 @@ describe("what stays readable", () => {
     "a loan from my dad, an account from Mom, one from last year, another from March",
     "a refund from Texas, insurance through healthcare.gov, the job at Schedule C",
     "for informational purposes",
+    "my Roth IRA, the Social Security statement, a PTEP account, the Texas mortgage",
+    "Final K-1 attached. Corrected 1099 attached. Consolidated 1099 attached",
+    "I paid FICA and Medicare. We paid California tax. I joined in June. Congress gave us a break",
+    "My employer is remote. The school is public. I drive for work. Which 1099 do I need?",
     "Payoff of First Mortgage Loan. Total Amount of the PTEP Group",
     "the American Rescue Plan Act, Health Insurance, Property Management, Social Services",
   ])("%j", (text) => expect(orgs(text)).toEqual([]));

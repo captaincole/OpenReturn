@@ -25,7 +25,7 @@ export const EVERYDAY_WORDS = wordSet(`
   mechanic men min misty mom mommy moon morning mountain mum musician muslim nah neighbor nice niece night
   noble nobody nope nurse ocean okay olive opal orange package pal papa parents park partner pastor
   pearl penny pharmacist pink plumber poor pope pregnant president prince professor programmer
-  purple queen rain ran realtor red retiree reverend rich ridge river rock roommate rose rosemary
+  purple queen rain ran realtor red remote retiree reverend rich ridge river rock roommate rose rosemary
   ruby rusty sad sage sandy sat savage saw scientist semester senator sergeant sharp shift sibling siblings
   sincerely sir sky slow snow son sons sorry stepdaughter stepson stipend stone stood stormy strong
   structural stuck summer sun sunny sup supervisor sweet swift tall technician teen teenager tenant

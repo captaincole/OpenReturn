@@ -12,6 +12,10 @@ const PERSON =
 const BUSINESS =
   "payer|payor|employer|lender|filer|creditor|partnership|corporation|cooperative|issuer|insurer|business|firm|trade|donee|bank|servicer|institution|school|college|university|trustee|custodian|provider|vendor|company|organization|charity|plan|fund|trust|estate|entity|agency|facility|landlord|contractor|merchant|requester|broker|brokerage|administrator|settlement agent|marketplace assigned issuer";
 
+/* The same as people say it, "who is your employer". "Plan" and "fund" are the names of other things there. */
+export const FIRM =
+  "employer|company|business|bank|payer|payor|lender|firm|school|college|university|provider|daycare|preschool|broker|brokerage|charity|organization|institution|servicer|landlord";
+
 /* Things that have a name and are no one: "form name", "name of locality". */
 const THING =
   "form|file|document|locality|city|state|county|country|town|street|project|property|security|stock|ticker|symbol|user|field|vessel|vehicle|product|activity|tool|skill|key|column|sheet|box|line|table|model|test|display|code|credit|program";

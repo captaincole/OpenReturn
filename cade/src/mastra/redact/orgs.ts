@@ -3,9 +3,9 @@ import type { Found } from "./idFields";
 import { labelFromPrint } from "./idFields";
 import { type Reading, TOKEN_CHAR } from "./idText";
 import { fieldKind } from "./kinds";
-import { FORM_WORDS, nameLabel } from "./nameLabels";
+import { FIRM, FORM_WORDS, nameLabel } from "./nameLabels";
 import { COMPANY, ENDING_WORDS, hasEnding, isSure, MAY_END, OF_PLACE } from "./orgEndings";
-import { orgsInReply, orgsInTalk } from "./orgTalk";
+import { orgsInReply, orgsInTalk, type Span } from "./orgTalk";
 import {
   isCompany,
   isHeading,
@@ -34,9 +34,6 @@ import { fold, isEverydayText, isOneWord, isOwnWord } from "./words";
  * What stays readable, because the return turns on it: public bodies (orgWords.ts),
  * and the securities in a table of trades or dividends.
  */
-
-/* `explicit: false`: it may as well be a person, whom names.ts knows better. */
-type Span = Pick<Found, "start" | "end"> & { explicit?: boolean };
 
 /* A name goes to its first note, number or gap: "Acme Corp (the Company)", "Acme Corp    Page 1". */
 const NOTE =
@@ -105,7 +102,7 @@ function byLabel(src: string, start: number, label: string, colon = false): Span
   if (says.who === "business" && sure) return firmAt(src, start);
   return isBusiness(line) && hasEnding(line) ? firmAt(src, start) : [];
 }
-const PARTY = /^(?:employer|payer|payor|lender|bank|broker|school|college|company|institution)$/;
+const PARTY = new RegExp(`^(?:${FIRM})$`);
 const isOwnLine = (line: string) => line.split(/\s+/).every((word) => isOwnWord(fold(word)));
 
 /*
@@ -269,9 +266,9 @@ export function findOrgs({ src, from }: Reading, context: string): Found[] {
     ...(fieldKind(context) === "ORG" ? inField(own, from) : []),
     ...(context && !asked ? byLabel(own, from, context) : []),
     ...(asked ? orgsInReply(own, from, context) : []),
-    ...inText.map(({ start, end }) => ({ start: start + from, end: end + from })),
+    ...inText.map((span) => ({ ...span, start: span.start + from, end: span.end + from })),
   ];
   return spans
     .filter((span) => !touchesToken(src, span))
-    .map((span) => ({ explicit: true, ...span, kind: "ORG" }));
+    .map((span) => ({ explicit: true, kind: "ORG", ...span }));
 }
