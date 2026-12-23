@@ -4,6 +4,7 @@ import { isAttachmentFactKey } from "@openreturn/engine/facts";
 import { z } from "zod";
 import { listFacts, listOpenQuestions, recordFacts, resolveQuestion } from "../../db/taxFacts";
 import { cadeRequestContextSchema } from "../../server/requestContext";
+import { keysWaitingForAnswer, RECORD_EMPLOYER_SHARES } from "../ingest/employerShares";
 import { requireUserContext } from "./userContext";
 
 export const CATEGORIES = [
@@ -95,6 +96,17 @@ export const recordTaxFacts = createTool({
       );
     }
     const { scope, userId, filingId } = await requireUserContext(context);
+    /* The return ignores a stated basis next to a printed $0: recorded here, it would only end the question. */
+    const waiting = await keysWaitingForAnswer(
+      scope,
+      year,
+      facts.map((fact) => fact.key),
+    );
+    if (waiting.length > 0) {
+      throw new Error(
+        `${waiting.join(", ")} waits for the answer about shares from an employer. Nothing was recorded. Call ${RECORD_EMPLOYER_SHARES} instead.`,
+      );
+    }
     const rows = facts.map((fact) => ({
       id: crypto.randomUUID(),
       userId,

@@ -6,6 +6,12 @@ import {
 } from "@openreturn/engine/facts";
 import { z } from "zod";
 import { recordDecision } from "../../db/aiDecisions";
+import {
+  holdForEmployerQuestion,
+  mayLeaveOutWages,
+  settleByForm,
+  withEarlierAnswer,
+} from "./employerShares";
 import { recordIngestFact, slugify, type IngestCtx } from "./ingestShared";
 
 export const TradeInputSchema = z.object({
@@ -109,7 +115,7 @@ async function ingestOneTrade(
   used: ReadonlySet<string>,
 ): Promise<string> {
   const tradeId = uniqueTradeId(tradeIdFor(input), used);
-  const trade: TradeFactValue = {
+  const printed: TradeFactValue = {
     tradeId,
     description: input.description,
     cusip: input.cusip,
@@ -125,9 +131,12 @@ async function ingestOneTrade(
     ...(input.contingentPaymentDebt === true && { contingentPaymentDebt: true }),
   };
   const factKey = makeTradeFactKey(slug, tradeId);
-  await recordIngestFact(ctx, "investment_income", factKey, trade);
-
   const box = boxFor(input.term, input.basisReported, digitalAsset);
+  const asksEmployer = !digitalAsset && mayLeaveOutWages(printed);
+  const trade = asksEmployer ? await withEarlierAnswer(ctx, slug, printed, box) : printed;
+  await recordIngestFact(ctx, "investment_income", factKey, trade);
+  await (asksEmployer ? holdForEmployerQuestion : settleByForm)(ctx, slug, printed);
+
   const form = digitalAsset ? "1099-DA" : "1099-B";
   await recordDecision(ctx.scope, {
     id: crypto.randomUUID(),

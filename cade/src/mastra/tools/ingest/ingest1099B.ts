@@ -1,6 +1,8 @@
 import { createTool } from "@mastra/core/tools";
+import { makeTradeFactKey } from "@openreturn/engine/facts";
 import { z } from "zod";
 import { cadeRequestContextSchema } from "../../server/requestContext";
+import { EmployerSharesQuestionSchema, employerSharesToAskAbout } from "./employerShares";
 import { accountSlugFor, statementContext, statementFields } from "./ingestShared";
 import { ingestTrades, TradeInputSchema } from "./ingestTrades";
 
@@ -31,6 +33,12 @@ export const ingest1099B = createTool({
     factsWritten: z.number(),
     decisionsWritten: z.number(),
     tradeIds: z.array(z.string()),
+    employerSharesToAskAbout: z
+      .array(EmployerSharesQuestionSchema)
+      .optional()
+      .describe(
+        "Companies whose shares print a basis of $0. Ask once for each company whether the shares came from the user's employer, then call record-employer-shares.",
+      ),
   }),
   execute: async (input, context) => {
     /* No sales: write nothing, so has_reportable_sales stays unrecorded. */
@@ -49,6 +57,17 @@ export const ingest1099B = createTool({
       input.payer.name,
       { digitalAsset: input.form === "1099-DA" },
     );
-    return { accountSlug: slug, factsWritten: tradeIds.length, decisionsWritten, tradeIds };
+    const toAskAbout = await employerSharesToAskAbout(
+      ctx.scope,
+      ctx.year,
+      tradeIds.map((tradeId) => makeTradeFactKey(slug, tradeId)),
+    );
+    return {
+      accountSlug: slug,
+      factsWritten: tradeIds.length,
+      decisionsWritten,
+      tradeIds,
+      ...(toAskAbout.length > 0 && { employerSharesToAskAbout: toAskAbout }),
+    };
   },
 });
