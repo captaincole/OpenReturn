@@ -1,6 +1,6 @@
 import { type Gray, type Matrix, redrawn, times } from "./gray";
 import { evenPaper, inkOf, sideways, withoutLines } from "./ink";
-import { type Corners, type Point, sheetIn } from "./sheet";
+import { apart, type Corners, sheetIn } from "./sheet";
 import { lieOf } from "./skew";
 
 /*
@@ -44,8 +44,6 @@ function turned(angle: number, width: number, height: number): Matrix {
     ...[0, 0, 1],
   ];
 }
-
-const apart = ([x0, y0]: Point, [x1, y1]: Point) => Math.hypot(x1 - x0, y1 - y0);
 
 /* `size` is the page's area in pixels. */
 function pageAt(corners: Corners, size: number): Upright {

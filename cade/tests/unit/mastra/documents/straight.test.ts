@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Gray, gray, inverse, moved, redrawn } from "../../../../src/mastra/documents/gray";
+import { type Gray, gray, moved, redrawn } from "../../../../src/mastra/documents/gray";
 import { sheetIn } from "../../../../src/mastra/documents/sheet";
 import { DOTS, type Upright, waysUp } from "../../../../src/mastra/documents/straight";
 
@@ -26,12 +26,21 @@ type Corner = [across: number, down: number];
 function onTable(corners: [Corner, Corner, Corner, Corner], width = 1200, height = 1500): Gray {
   const [topLeft, topRight, , bottomLeft] = corners;
   /* A page turned and scaled, not seen at an angle: three corners say it all. */
-  const to = [
-    ...[(topRight[0] - topLeft[0]) / WIDTH, (bottomLeft[0] - topLeft[0]) / HEIGHT, topLeft[0]],
-    ...[(topRight[1] - topLeft[1]) / WIDTH, (bottomLeft[1] - topLeft[1]) / HEIGHT, topLeft[1]],
-    ...[0, 0, 1],
+  const [wide, lean, left] = [
+    (topRight[0] - topLeft[0]) / WIDTH,
+    (bottomLeft[0] - topLeft[0]) / HEIGHT,
+    topLeft[0],
   ];
-  const back = inverse(to);
+  const [rise, high, top] = [
+    (topRight[1] - topLeft[1]) / WIDTH,
+    (bottomLeft[1] - topLeft[1]) / HEIGHT,
+    topLeft[1],
+  ];
+  /* From the table to the page. */
+  const size = wide * high - lean * rise;
+  const across = [high, -lean, lean * top - high * left];
+  const down = [-rise, wide, rise * left - wide * top];
+  const back = [...across, ...down, 0, 0, size];
   const page = pageOfPrint();
   const seen = redrawn(page, width, height, back);
   seen.data.forEach((_, at) => {

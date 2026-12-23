@@ -36,22 +36,6 @@ export function moved(by: Matrix, left: number, top: number): [number, number] {
   ];
 }
 
-export function inverse(of: Matrix): Matrix {
-  /* What is left of the matrix without this row and column, wrapped around, which gives it its sign. */
-  const minor = (row: number, column: number) => {
-    const [down, right] = [
-      [1, 2],
-      [1, 2],
-    ].map((steps, at) => steps.map((step) => ((at ? column : row) + step) % 3));
-    return (
-      of[3 * down[0] + right[0]] * of[3 * down[1] + right[1]] -
-      of[3 * down[0] + right[1]] * of[3 * down[1] + right[0]]
-    );
-  };
-  const size = of[0] * minor(0, 0) + of[1] * minor(0, 1) + of[2] * minor(0, 2);
-  return of.map((_, at) => minor(at % 3, Math.floor(at / 3)) / size);
-}
-
 /* Half the size, each pixel the mean of four: what a picture is before it is drawn smaller. */
 export function half({ width, height, data }: Gray): Gray {
   const out = gray(width >> 1, height >> 1);

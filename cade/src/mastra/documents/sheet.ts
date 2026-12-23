@@ -210,7 +210,7 @@ function crossing(one: Line, two: Line): Point {
   return [(one[2] * two[1] - one[1] * two[2]) / size, (one[0] * two[2] - one[2] * two[0]) / size];
 }
 
-const apart = ([x0, y0]: Point, [x1, y1]: Point) => Math.hypot(x1 - x0, y1 - y0);
+export const apart = ([x0, y0]: Point, [x1, y1]: Point) => Math.hypot(x1 - x0, y1 - y0);
 
 /* Each side again, through the points of the outline that lie along it. */
 function fitted(corners: Corners, points: Point[], reach: number): Corners | undefined {
