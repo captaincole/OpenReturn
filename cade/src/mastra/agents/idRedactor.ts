@@ -22,28 +22,23 @@ import { requireUserContext } from "../tools/core/userContext";
 import { isOwnInstructions } from "./redaction.instructions";
 
 /*
- * Keeps ID numbers and files away from the model while REDACT_IDS is on. A file
- * is read on this computer, and the model gets its text with tokens in it. It
- * has three hooks, and each one is needed.
+ * Keeps ID numbers and files away from the model while REDACT_IDS is on. It has three
+ * hooks, and each one is needed:
  *
- * processInput and processInputStep rewrite the messages themselves, which is
- * also what Mastra saves. They run while the context is richest: Cade's question
- * is still in view, so a bare reply ("021000021 / 4455667788") takes its labels
- * from that question and is stored as tokens. A later request then
- * holds the token even when the question has left Mastra's history window.
- * processInput sees a new message once, before the PDF rasterizer and before
- * the message is saved. processInputStep runs before every model call, so it
- * also covers what the turn itself adds: tool calls and their results.
- *
- * processLLMRequest rewrites the finished provider prompt. Only this hook sees
- * the system text, working memory and what Mastra adds while it converts the
- * messages: attachment notices, stored tool outputs, a file passed as context.
+ * - processInput sees a new message once, before the PDF rasterizer and before Mastra saves
+ *   it. Cade's question is still in view then, so a bare reply ("021000021 / 4455667788")
+ *   takes its labels from it and is stored as tokens. A later request holds the token even
+ *   when the question has left Mastra's history window;
+ * - processInputStep does the same before every model call, so it also covers what the turn
+ *   itself adds: tool calls and their results;
+ * - processLLMRequest rewrites the finished provider prompt. Only here are the system text,
+ *   working memory and what Mastra adds while it converts the messages: attachment notices,
+ *   stored tool outputs, a file passed as context.
  *
  * A file is never sent, new or replayed. Its part becomes the text read from it
- * (documents/forModel.ts), or a line that says why it was not read, and that is
- * what Mastra saves: a later turn replays the text, not the file. A file in a
- * tool's result is withheld (redact/attachments.ts). Tools turn tokens back into
- * numbers in redact/withIdTokens.ts.
+ * (documents/forModel.ts), or a line that says why it was not read, and Mastra saves that.
+ * A file in a tool's result is withheld (redact/attachments.ts). Tools turn tokens back
+ * into values in redact/withIdTokens.ts.
  */
 
 type Part = Record<string, unknown> & { type?: string; providerOptions?: unknown };

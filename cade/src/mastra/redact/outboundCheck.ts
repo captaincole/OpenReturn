@@ -2,32 +2,25 @@ import type { Scope } from "../db/appDb";
 import { allValues } from "../db/idVault";
 
 /*
- * The last look at a request before it leaves for the model. The tokenizer has
- * already replaced every ID number it found, and this check does not find any:
- * it takes the numbers the filing's vault holds and confirms each is gone. It
- * shares no code with the matcher on purpose, so a fault there cannot hide here
- * too. A number that is still in the request means such a fault, and the request
- * is stopped instead of sent.
+ * The last look at a request before it leaves for the model. The tokenizer has already
+ * replaced what it found, and this check finds nothing by itself: it takes the values the
+ * filing's vault holds and confirms each is gone. It shares no code with the matcher on
+ * purpose, so a fault there cannot hide here too. A value that is still in the request
+ * means such a fault, and the request is stopped instead of sent.
  *
- * It looks only for numbers that can be nothing else, and picks them by their
- * digits, not by the kind the vault filed them under (a kind is a label, and a
- * label can be wrong):
+ * It looks only for what can be nothing else, and picks a number by its digits, not by the
+ * kind the vault filed it under (a kind is a label, and a label can be wrong):
  *
- * - an all-digit number of nine digits or more (a tax ID, a routing number, an
- *   account, a phone number with or without its 1): the digits, of any script,
- *   however they are separated;
- * - one of eight digits: run together;
+ * - nine digits or more (a tax ID, a routing number, an account, a phone number with or
+ *   without its 1): the digits, of any script, however they are separated;
+ * - eight digits: run together. A shorter account can equal an amount, and stopping a turn
+ *   over an amount would be a fault of its own;
  * - an email address, in either case;
- * - a birth date of some years back, written with its whole year. A baby's can
- *   also be the day its coverage began, and the tax law names dates of its own
- *   ("born before January 2, 1961").
- *
- * A shorter account can equal an amount, and stopping a turn over an amount
- * would be a fault of its own.
- *
- * And it looks for words that are no chance together: a street with its house
- * number, as it was first written, and two names side by side, "Dana Whitfield" or
- * "WHITFIELD, DANA R", both with a capital. One name can be an ordinary word.
+ * - a birth date of some years back, written with its whole year. A baby's can also be the
+ *   day its coverage began, and the tax law has dates of its own ("born before January 2,
+ *   1961");
+ * - a street with its house number, as it was first written, and two names side by side,
+ *   "Dana Whitfield" or "WHITFIELD, DANA R", both with a capital. One can be a common word.
  */
 
 /* What the check reads of a vault entry. The kind of a contact was said, or is its form. */
