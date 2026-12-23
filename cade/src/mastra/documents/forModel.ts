@@ -224,8 +224,9 @@ export async function tokenizedPages(
   tokenizer: Tokenizer,
   bytes: Uint8Array,
   limits = CHAT_LIMITS,
+  signal?: AbortSignal,
 ): Promise<DocumentText> {
-  const read = await readDocument(bytes, limits);
+  const read = await readDocument(bytes, limits, signal);
   return "refused" in read ? read : { pages: await withPageTokens(tokenizer, read.pages) };
 }
 
@@ -237,8 +238,11 @@ export async function tokenizedPages(
 export async function documentMessage(
   tokenizer: Tokenizer,
   { bytes, name = "file" }: { bytes?: Uint8Array; name?: string },
+  signal?: AbortSignal,
 ): Promise<string> {
-  const read: DocumentText = bytes ? await tokenizedPages(tokenizer, bytes) : { refused: "link" };
+  const read: DocumentText = bytes
+    ? await tokenizedPages(tokenizer, bytes, CHAT_LIMITS, signal)
+    : { refused: "link" };
   /* After the pages: a name in the file's name may be known only from them. */
   const title = (await tokenizer.text(name)).replace(/["\n\r]+/g, " ");
   if ("refused" in read) return `[Document "${title}" was not read. ${REFUSALS[read.refused]}]`;

@@ -7,6 +7,7 @@ import type {
 } from "@mastra/core/processors";
 import { createTokenizer, type Tokenizer } from "../db/idVault";
 import { documentMessage, messageText } from "../documents/forModel";
+import { retryFailures } from "../documents/read";
 import { redactIds } from "../models";
 import {
   ATTACHMENT_WITHHELD,
@@ -52,15 +53,25 @@ type Prompt = ProcessLLMRequestArgs["prompt"];
 const scopeOf = async (args: { requestContext?: unknown }) =>
   (await requireUserContext(args as Parameters<typeof requireUserContext>[0])).scope;
 
+interface FileTokenizer extends Tokenizer {
+  /* A file part as text. Reading it stops when the request is called off. */
+  file(part: Part): Promise<string>;
+}
+
 /* Files out, then IDs out: every string the hooks pass on goes through one of these. */
-async function tokenizerFor(args: { requestContext?: unknown }): Promise<Tokenizer> {
+async function tokenizerFor(args: {
+  requestContext?: unknown;
+  abortSignal?: AbortSignal;
+}): Promise<FileTokenizer> {
   const tokenizer = await createTokenizer(await scopeOf(args));
-  return {
+  const own: FileTokenizer = {
     ...tokenizer,
     text: (text, context) => tokenizer.text(withholdDataUrls(text), context),
     deep: (value) => tokenizer.deep(withholdFiles(value) as typeof value),
     modelWrote: (value) => tokenizer.modelWrote(withholdFiles(value) as typeof value),
+    file: (part) => documentMessage(own, fileOf(part), args.abortSignal),
   };
+  return own;
 }
 
 /* A tool call's arguments, and their copy on its result: the model's words, which label nothing. */
@@ -102,7 +113,7 @@ const tokenizeInvocation = (invocation: Part, tokenizer: Tokenizer) =>
   ]);
 
 /* A tool result for the model is plain data or a list of content parts. */
-async function tokenizeResult(part: Part, tokenizer: Tokenizer): Promise<Part> {
+async function tokenizeResult(part: Part, tokenizer: FileTokenizer): Promise<Part> {
   const next = await tokenizeFields(part, tokenizer, ["input", "result"]);
   const output = next.output as Part | undefined;
   if (output?.type !== "content" || !Array.isArray(output.value)) {
@@ -119,13 +130,12 @@ async function tokenizeResult(part: Part, tokenizer: Tokenizer): Promise<Part> {
  */
 async function tokenizePart(
   part: Part,
-  tokenizer: Tokenizer,
+  tokenizer: FileTokenizer,
   context: string,
   textOnly: boolean,
 ): Promise<Part | null> {
   if (textOnly && part.type !== "text") return { type: "text", text: ATTACHMENT_WITHHELD };
-  if (isFilePart(part))
-    return { type: "text", text: await documentMessage(tokenizer, fileOf(part)) };
+  if (isFilePart(part)) return { type: "text", text: await tokenizer.file(part) };
   switch (part.type) {
     case "text": {
       const text = String(part.text ?? "");
@@ -153,7 +163,7 @@ async function tokenizePart(
 
 async function tokenizeParts(
   parts: Part[],
-  tokenizer: Tokenizer,
+  tokenizer: FileTokenizer,
   context: string,
   textOnly = false,
 ): Promise<Part[]> {
@@ -181,7 +191,7 @@ const legacyFiles = ({ parts, experimental_attachments: listed }: MastraDBMessag
 
 async function tokenizeMessage(
   message: MastraDBMessage,
-  tokenizer: Tokenizer,
+  tokenizer: FileTokenizer,
   context: string,
 ): Promise<MastraDBMessage> {
   const content = message.content;
@@ -258,7 +268,7 @@ function withoutMastraMetadata<T extends { providerOptions?: unknown }>(item: T)
 const PROMPT_PARTS = /^(?:text|reasoning|tool-(?:call|result|approval-(?:request|response)))$/;
 const isKnownPart = (part: Part) => PROMPT_PARTS.test(part.type ?? "") || isFilePart(part);
 
-async function tokenizePrompt(entries: Prompt, tokenizer: Tokenizer): Promise<Prompt> {
+async function tokenizePrompt(entries: Prompt, tokenizer: FileTokenizer): Promise<Prompt> {
   const prompt: Prompt = [];
   for (const entry of entries) {
     const message = withoutMastraMetadata(entry);
@@ -286,6 +296,8 @@ export class IdRedactor implements Processor {
 
   async processInput(args: ProcessInputArgs) {
     if (!redactIds()) return args.messages;
+    /* A new message: the person may have sent a file again that failed. */
+    retryFailures();
     return (await tokenizeMessages(args)) ?? args.messages;
   }
 

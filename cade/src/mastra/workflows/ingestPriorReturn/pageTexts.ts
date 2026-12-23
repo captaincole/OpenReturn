@@ -3,6 +3,7 @@ import type { Scope } from "../../db/appDb";
 import { createTokenizer } from "../../db/idVault";
 import { type PageText, tokenizedPages } from "../../documents/forModel";
 import { type Limits, NOTES, type Refusal, REFUSALS } from "../../documents/page";
+import { retryFailures } from "../../documents/read";
 import { tokensIn } from "../../redact/idResolve";
 import { UNSURE } from "../../redact/idText";
 import { stopIfHeldIdsRemain } from "../../redact/outboundCheck";
@@ -98,6 +99,7 @@ function aboutBlanks(pages: readonly number[], count: number): string {
 }
 
 export async function returnTexts(scope: Scope, bytes: Uint8Array): Promise<ReturnPages> {
+  retryFailures();
   const read = await tokenizedPages(await createTokenizer(scope), bytes, IMPORT_LIMITS);
   if ("refused" in read) throw new ImportError(REFUSALS[read.refused]);
   const texts = new Map(
