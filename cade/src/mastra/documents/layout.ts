@@ -50,13 +50,19 @@ function linesOf(words: Word[]): Word[][] {
   return lines.map((line) => line.sort((left, right) => left.x0 - right.x0));
 }
 
-/* A space in print is about a quarter of the letters' height, and up to half in a justified line. */
+/*
+ * A space in print is about a quarter of the letters' height, up to half in a
+ * justified line, and more in typewriter print. A PDF gives the height of its font;
+ * OCR gives the ink's, seven tenths of that where no letter goes below the line.
+ */
 const WIDE = 0.9;
+const WIDE_INK = 1.3;
 function phrasesOf(line: Word[]): Word[][] {
   const phrases: Word[][] = [];
   for (const word of line) {
     const last = phrases.at(-1)?.at(-1);
-    const near = last && word.x0 - last.x1 < WIDE * Math.max(height(last), height(word));
+    const wide = word.ocr ? WIDE_INK : WIDE;
+    const near = last && word.x0 - last.x1 < wide * Math.max(height(last), height(word));
     if (near) phrases.at(-1)!.push(word);
     else phrases.push([word]);
   }

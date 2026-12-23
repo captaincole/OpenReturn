@@ -22,6 +22,22 @@ describe("layOut", () => {
     expect(values.indexOf("148,500.00") - labels.indexOf("1 Wages")).toBeLessThanOrEqual(1);
   });
 
+  /* OCR gives the height of the ink: in typewriter print a space is as wide as that. */
+  it("keeps a typewritten line together that OCR read", () => {
+    const word = (text: string, x0: number, x1: number, height: number) => ({
+      ...{ text, x0, x1, y0: 100 - height, y1: 100 },
+      ocr: true as const,
+    });
+    const words = [
+      word("Austin,", 40, 75, 6.5),
+      word("TX", 81.2, 91, 4.8),
+      word("78778", 96, 121, 4.8),
+      word("1,200.00", 140, 175, 4.8),
+    ];
+    const { text } = layOut({ number: 1, width: 612, height: 792, words });
+    expect(text).toMatch(/^Austin, TX 78778 {2,}1,200\.00$/);
+  });
+
   it("knows where each phrase and word stands in the text", () => {
     const { text, lines } = layOut(twoBoxes);
     for (const phrase of lines.flat()) {
