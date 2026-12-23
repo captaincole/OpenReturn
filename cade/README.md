@@ -49,28 +49,57 @@ Cade needs Canon (`npm run dev:canon`) to ground decisions and answer questions.
 | `CANON_URL` | Where Canon is (default `http://127.0.0.1:4112`) |
 | `CANON_TIMEOUT_MS` | The cap on one call to Canon (default 5 minutes) |
 | `DECISION_REVIEW` | `off` skips grounding; the verdict stays `pending` |
-| `REDACT_IDS` | `1` shows the model tokens like `[SSN-1]` in place of ID numbers, and an attachment as text read on this computer. Off by default; restart Cade after a change. See [ID redaction](#id-redaction) |
+| `REDACT_IDS` | `1` reads uploads on this computer and shows the model tokens like `[SSN-1]` in place of ID numbers, names and addresses. Off by default; restart Cade after a change. See [ID redaction](#id-redaction) |
 | `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files |
 | `AGENT_API_TOKEN` | Gates the port when it is reachable beyond localhost. With it, Cade believes the web app's `x-openreturn-user-id` header; an instance with more than one user needs it |
 
 ## ID redaction
 
-With `REDACT_IDS=1` (or `true`, `on`) a model is shown a token in place of an ID number, and Cade's tools get the real number. A token belongs to one filing and stays the same from turn to turn, so the model can still tell two people apart. A letter marks another way the same number is written: `[SSN-1b]` is `[SSN-1]` with other dashes, or with only its last four digits.
+With `REDACT_IDS=1` (or `true`, `on`) no file goes to a model. Cade reads an upload on this computer, the one that runs OpenReturn, puts a token in place of each ID number, name, address and contact detail found in it, and sends the model that text. The same happens to what you type. His tools get the real values, so those are what is stored and printed on the forms, and the chat shows them to you. [What is not covered](#what-is-not-covered) is below: read it before you rely on this.
 
-| Token | Stands for |
-| --- | --- |
-| `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too |
-| `[RTN-1]`, `[ACCT-1]` | A bank routing number, a bank account number |
-| `[ID-1]` | A labeled identifier of six characters or more: a W-2 control number, a policy, claim, loan or member number. The label is "policy number", "member ID" or "loan #", or Cade's question |
+| Token | Stands for | You see |
+| --- | --- | --- |
+| `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too | The last four characters |
+| `[RTN-1]`, `[ACCT-1]` | A bank routing number, an account number | The last four |
+| `[ID-1]` | A labeled identifier of six characters or more: a W-2 control number, a policy, claim, loan or member number | The last four |
+| `[NAME-1]` | One word of a person's name, so a first and a last name are two tokens. An initial and a suffix (Jr, III) stay | The name |
+| `[ORG-1]` | An employer or a payer. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond | The name |
+| `[ADDR-1]`, `[CITY-1]`, `[ZIP-1]` | A street line, a city, a ZIP code. The state stays, because it decides the return | The address |
+| `[PHONE-1]`, `[EMAIL-1]` | A phone number, an email address. The help lines of the IRS and other public offices stay | The number or address |
+| `[DOB-1982-1]` | A date of birth. The year stays, because age rules need it | The date |
 
-- **Where.** In chat (your messages, replayed history, Cade's working memory), tool results, Ask The Tax Code and the grounding requests to Canon.
-- **Attachments are read here.** No file reaches a model. Cade reads a PDF's text on this computer and sends the model that text, with its columns kept and tokens in it, up to 40 pages of a file. What is only drawn on the page (a check mark, a logo) is not in it. A photo, a scanned page, a password-protected or damaged file is not read and not sent: Cade says which and asks for a better copy or the values. A prior-year return import is refused.
-- **Not covered:** names, addresses, phone numbers, emails and dates of birth. A bank account number is covered once you say what it is ("account number 4455667788"), name a bank account near eight digits or more ("checking at Chase, 4455667788"), or give it in answer to Cade's question. Eight digits that read as a date ("Chase 10121985") need the label, or else the question or the word "routing" on the line and no other account number in the message. Other digits with no label are left as typed, because they could be an amount; so are seven or fewer inside a longer answer ("Capital One 8977881"). For the same reason a tax ID with unusual spacing and no label ("666 123 456", "12 3456789") is left as typed; "SSN 666 123 456" is covered.
-- **Text pasted from a form** is the hard case. A label covers the one number beside it, so an account, policy, state ID or control number that the paste moved away from its label can stay readable. A tax ID written with its dashes doesn't depend on a label.
-- **Also outside it:** a request made to Canon directly, and your data on disk. `app.db` holds the facts and the token table (`id_vault`) as plain text.
-- **A last check.** Before a chat request leaves, Cade looks in it for the numbers the filing holds: a tax ID or routing number, or an all-digit account number of eight digits or more. If one is still there the request is not sent, and the turn fails with a message that gives a count and no number.
+A token belongs to one filing and stays the same from turn to turn, so the model can still tell two people apart. A letter marks another way the same value is written: `[SSN-1b]` is `[SSN-1]` with other dashes, or with only its last four digits. "[name not shown]" in the chat is a token Cade made up, or one whose value did not load.
+
+### How a document is read
+
+- **What can be read:** a PDF with text, the filled fields of a PDF form, a scanned page, and a photo (JPEG, PNG or WebP).
+- **It all happens on this computer.** Text recognition for scans and photos runs here too, with the language data that was installed with Cade. Reading a file opens no connection.
+- **The columns are kept,** so a value still stands under its box label. What is only drawn (a logo, a signature, a check mark by hand) is not in the text.
+- **How much:** 40 pages of a file, and 15 of them scans or photos.
+- **What can't be read is not sent:** a password-protected or damaged file, a form that only Adobe Reader can open, a scan too blurry to trust. Under the file's name the chat says what was not read, and Cade asks for a better copy or for the values.
+- **A word that was hard to read is marked** for Cade, who asks you to confirm it.
+- **Last year's return** is read the same way, up to 300 pages, 60 of them scans. A page that was not read is named among the warnings on the return's card.
+
+### What is not covered
+
+- **A name or an address that nothing points to.** A name is found by a label ("Employee's name"), by the field or the question it answers, or because the filing holds it already. "My neighbor Tom lent me $5,000" reaches the model as you typed it.
+- **A name that is also a word.** Grant, Page or Will is covered in a field for a name and next to another part of the name, and stays anywhere else.
+- **What stays on purpose:** amounts, your state and county, the year of birth, every date that is not a date of birth, and the names of funds and securities in a list of trades. Together they can still point to a person.
+- **Digits with no label.** They could be an amount, so they are left as typed.
+  - A bank account number is covered once you say what it is ("account number 4455667788"), name a bank account near eight digits or more ("checking at Chase, 4455667788"), or give it in answer to Cade's question. Seven digits or fewer inside a longer answer ("Capital One 8977881") stay.
+  - Eight digits that read as a date ("Chase 10121985") need the label, or else the question or the word "routing" on the line and no other account number in the message.
+  - A tax ID with unusual spacing and no label ("666 123 456", "12 3456789") stays; "SSN 666 123 456" is covered.
+- **Text pasted from a form.** A label covers the one number beside it, so an account, policy, state ID or control number that the paste moved away from its label can stay readable. A tax ID written with its dashes doesn't depend on a label. An upload doesn't have this problem: upload the form instead.
+- **A misread scan.** Text recognition can take one digit for another without a mark. Check the numbers on the return against your documents.
+- **A request made to Canon directly.**
+- **Your data on disk.** `documents/` keeps each file, and `app.db` holds the facts and the token table (`id_vault`) as plain text.
+
+### What else it changes
+
+- **Where it works.** In chat (your messages, replayed history, Cade's working memory), uploads, tool results, last year's return, Ask The Tax Code and the grounding requests to Canon.
+- **A last check.** Before a chat request leaves, Cade looks in it for what the filing holds: a tax ID or routing number, an all-digit account number of eight digits or more, a street line, or a first and a last name side by side. If one is still there the request is not sent, and the turn fails with a message that gives a count and no value.
 - **Logs.** Trace exports are off, and a log line reads "Details withheld (REDACT_IDS)", with the error's class when the logger is given the error itself.
-- **Turning it off.** Earlier conversations still hold tokens, and tools keep resolving them. A fact, assumption or decision that holds a literal token (`[ID-1]`) no vault entry stands behind is refused, on or off.
+- **Turning it off.** Files go to the model again. Earlier conversations still hold tokens: tools keep resolving them and the chat keeps showing their values. A fact, assumption or decision that holds a literal token (`[ID-1]`) no vault entry stands behind is refused, on or off.
 
 ## Inside
 
@@ -82,8 +111,8 @@ cade/
 │   ├── skills/       the rules for each document type and topic, loaded when one comes up
 │   ├── tools/        core/ (facts, assumptions, decisions, case state, generate-tax-documents), ingest/ (document readers), entities/ (record-business, record-rental, …), deductions/
 │   ├── workflows/    reviewDecision (grounding through Canon), askTurn (Ask The Tax Code threads)
-│   ├── documents/    REDACT_IDS: reads an uploaded file on this computer and gives its text with tokens in it
-│   ├── redact/       REDACT_IDS: the ID-number matcher, the tool wrapper that swaps tokens for real numbers, the attachment guard and the last check on a request
+│   ├── documents/    REDACT_IDS: reads an uploaded file on this computer (PDF text, form fields, scans and photos) and gives its text with tokens in it
+│   ├── redact/       REDACT_IDS: what finds numbers, names and addresses, the tool wrapper that swaps tokens for real values, the attachment guard and the last check on a request
 │   ├── canon/        client.ts: the MCP client, Cade's only path to Canon
 │   ├── db/           app.db: facts, assumptions, decisions, filings, Ask threads, review runs; the document store
 │   ├── server/       /app routes, the user middleware, storage, the console logger

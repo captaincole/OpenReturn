@@ -45,6 +45,7 @@ The first run redirects to `/setup` to create the local user. The env file is `.
 - **The reference library comes from Canon.** `/api/canon/[...path]` (read-only, same cookie check) forwards to `CANON_INTERNAL_URL` (default `http://127.0.0.1:4112`).
 - **Each proxy forwards only the routes on its list** (`lib/proxyRoutes.ts`) and answers 404 for any other route: Cade and Canon also serve Mastra's own routes. A new browser call needs a line there and in `lib/proxyRoutes.test.ts`.
 - **Everything else reads `app.db` directly:** Server Components through `lib/serverDb.ts`, browser code through the other `/api/*` route handlers.
+- **With `REDACT_IDS=1` on Cade, the conversation holds tokens** (`[SSN-1]`), and `lib/tokens.ts` puts the value in when the page draws the text. The values come from `/api/tokens`: an ID number with its last four characters only. A document in the history shows as its file name (`lib/documents.ts`).
 - **Auth** is a `users` table and, by default, one user with one password (`lib/localAuth.ts`, `lib/userStore.ts`). `proxy.ts` checks only that the cookie exists; layouts and route handlers verify it with `getUserSession()`. The agent proxy names the session's user to Cade in the `x-openreturn-user-id` header.
 
 ## Inside
@@ -53,7 +54,7 @@ The first run redirects to `/setup` to create the local user. The env file is `.
 web/
 ├── app/          the pages above, and the /api/* route handlers
 ├── components/   AppShell, ChatPane, DeductionReplies, ActivityCard, PlanCard, TopBar, Markdown
-├── lib/          localAuth, sessionToken, userStore, serverDb, api, ask, activity, chatSession, deductions, mastraClient, proxyRoutes, uploads
+├── lib/          localAuth, sessionToken, userStore, serverDb, api, ask, activity, chatMessages, chatSession, deductions, documents, mastraClient, proxyRoutes, tokens, uploads
 ├── e2e/          Playwright: drives web + Cade + Canon + a real model (e2e/README.md)
 └── proxy.ts      the optimistic session-cookie gate
 ```
