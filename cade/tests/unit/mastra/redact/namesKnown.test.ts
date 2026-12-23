@@ -22,10 +22,14 @@ const shown = (text: string) =>
 const found = (text: string) => [...shown(text).matchAll(/<([^>]+)>/g)].map(([, name]) => name);
 
 /* Nobody knows "Imke" or "Wren", but what stands before a family's name with a capital is one of them. */
-it("a first name nobody knows, before a last name on file", () => {
+it("a first name nobody knows, beside a last name on file", () => {
   expect(shown("Imke Whitfield, spouse. Wren Q. Whitfield, daughter")).toBe(
     "<Imke> <Whitfield>, spouse. <Wren> Q. <Whitfield>, daughter",
   );
+  expect(shown("Guarantor WHITFIELD, IMKE. Thank you, Whitfield, Wren!")).toBe(
+    "Guarantor <WHITFIELD>, <IMKE>. Thank you, <Whitfield>, <Wren>!",
+  );
+  expect(shown("Dana Whitfield, Boise")).toBe("<Dana> <Whitfield>, Boise");
   expect(shown("The Whitfield return, Schedule Whitfield")).toBe(
     "The <Whitfield> return, Schedule <Whitfield>",
   );

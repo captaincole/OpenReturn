@@ -11,6 +11,7 @@ import {
   PLACE_BEFORE,
   sameCase,
   VERBS,
+  WORD_START,
 } from "./words";
 
 /*
@@ -53,7 +54,7 @@ const TOWNS = new Set(
 const PREPOSITION = /(?<!\p{L})(?:in|from|to|near|at|of|around|outside|between) $/iu;
 
 /* A last name that stands before the given name: "WHITFIELD, DANA R", "Nguyen Anh". */
-const BEFORE = /(?<![\p{L}\p{M}\d'\u2019-])(\p{Lu}[\p{L}\p{M}]+(?:['\u2019-]\p{L}+)*),? $/u;
+const BEFORE = new RegExp(`${WORD_START}(\\p{Lu}[\\p{L}\\p{M}]+(?:['\u2019-]\\p{L}+)*),? $`, "u");
 function lastBefore(src: string, start: number, given: string): Span[] {
   const before = BEFORE.exec(src.slice(Math.max(0, start - 40), start));
   if (!before || isEverydayText(before[1]) || isGiven(fold(before[1]))) return [];
@@ -65,10 +66,13 @@ function lastBefore(src: string, start: number, given: string): Span[] {
 /*
  * The words of a person up to the first that is a form's ("Dana Whitfield Schedule
  * C") or a firm's: "Dana Whitfield Consulting LLC" holds a name, "Sierra Savings
- * Bank" none.
+ * Bank" none. A firm is called so by the words with capitals that go on from the name:
+ * "Linda Brown is our bank manager" speaks of a person.
  */
+const CAPITALS_AFTER = /^(?: (?:(?:&|and|of) )?\p{Lu}[\p{L}&'\u2019-]*)*/u;
 function ownWords(src: string, { words, end }: Person): Piece[] {
-  const firm = isBusiness(src.slice(words[0].start, end + 24).split(/\n| {2}|[,.;:(]/)[0]);
+  const after = CAPITALS_AFTER.exec(src.slice(end, end + 24))![0];
+  const firm = isBusiness(src.slice(words[0].start, end) + after);
   const stops = ({ key, text }: Piece) => FORM_WORDS.has(key) || (firm && isEverydayText(text));
   const cut = words.findIndex((word, index) => index > 0 && stops(word));
   const own = cut < 0 ? words : words.slice(0, cut);
@@ -91,7 +95,7 @@ function isSurnamed(src: string, words: Piece[]): boolean {
   return !more && !goesOn(src, words);
 }
 
-const WORD = /(?<![\p{L}\p{M}\d'\u2019-])\p{Lu}[\p{L}\p{M}]+/gu;
+const WORD = new RegExp(`${WORD_START}\\p{Lu}[\\p{L}\\p{M}]+`, "gu");
 function byGiven(src: string): Span[] {
   const found: Span[] = [];
   const firms = [...src.matchAll(FIRMS)].map(({ index, 0: firm }) => [index, index + firm.length]);
@@ -123,23 +127,25 @@ function byGiven(src: string): Span[] {
  * whitfield and lee okonkwo, married". Not a word that is only misspelled, "recieved",
  * and nobody is called "a stuart chair" or "our jackson hole condo".
  */
-const SMALL =
-  /(?<![\p{L}\p{M}\d'\u2019._/-]|(?<!\p{L})(?:an?|the|this|that|my|our|your|his|her|their|some|any|each|new|old) )(?=(\p{Ll}{3,}) (\p{Ll}{3,}(?:['\u2019-]\p{Ll}+)*)(?![\p{L}\d_/-]))/gu;
+const SMALL = new RegExp(
+  `${WORD_START}(?<![._/]|(?<!\\p{L})(?:an?|the|this|that|my|our|your|his|her|their|some|any|each|new|old) )(?=(\\p{Ll}{3,}) (\\p{Ll}{3,}(?:['\u2019-]\\p{Ll}+)*)(?![\\p{L}\\d_/-]))`,
+  "gu",
+);
 const VERBAL = /(?:ed|ing|ly)$/;
 function smallPairs(src: string): Span[] {
   return [...src.matchAll(SMALL)].flatMap(({ index, 1: given, 2: last }) => {
     if (!isGiven(given) || isEveryday(given) || isEverydayText(last) || VERBAL.test(last))
       return [];
-    const from = index + given.length + 1;
-    return [
-      { start: index, end: from - 1 },
-      { start: from, end: from + last.length },
-    ];
+    const words = personAt(src, index, { small: true }).words.slice(0, 2);
+    return words.length > 1 ? spansOf({ words, end: words[1].end }) : [];
   });
 }
 
 /* "Heather K. Whitcomb": an initial with a period between two capitalized words, where no street or place follows. */
-const INITIAL = /(?<![\p{L}\p{M}\d.'\u2019-])\p{Lu}[\p{L}\p{M}'\u2019-]+ \p{Lu}\. (?=\p{Lu})/gu;
+const INITIAL = new RegExp(
+  `(?<!\\.)${WORD_START}\\p{Lu}[\\p{L}\\p{M}'\u2019-]+ \\p{Lu}\\. (?=\\p{Lu})`,
+  "gu",
+);
 const STREET =
   /(?<!\p{L})(?:street|ave|avenue|blvd|boulevard|rd|road|dr|drive|ln|lane|way|hwy|highway|pkwy|parkway|library|airport|building|bridge|park|stadium|memorial|vs?\.)(?!\p{L})/iu;
 const aroundInitial = (src: string): Span[] =>

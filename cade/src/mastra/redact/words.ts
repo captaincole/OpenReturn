@@ -90,14 +90,36 @@ export const VERBS = new Set(["will", "may"]);
 /* "San Diego", "Santa Rosa", "Fort Wayne": a place that is called after a person. */
 export const PLACE_BEFORE =
   /(?<!\p{L})(?:San|Santa|Santo|Los|Las|El|Fort|Port|Mount|Lake|Saint|St\.|UC|CSU|SUNY|(?:University|College|City|County|Town) of) $/iu;
-/* "Dallas, TX", "Carson Street", "Jackson Heights": what follows says that a place is meant. */
-const STATE =
-  "A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY]";
-const PLACE_AFTER = new RegExp(
-  `^(?:,? (?:${STATE})(?![\\p{L}\\d])|,? (?:street|st|ave|avenue|blvd|boulevard|rd|road|dr|drive|ln|lane|way|hwy|highway|pkwy|parkway|freeway|fwy|expressway|turnpike|trail|circle|terrace|crossing|court|place|plaza|city|county|heights|beach|springs|valley|hills|falls|island|creek|river|bay|village|township)(?!\\p{L}))`,
-  "iu",
-);
-export const isPlaceNext = (src: string, end: number) => PLACE_AFTER.test(src.slice(end, end + 14));
+/* "Carson Street", "Jackson Heights", "Dallas, TX": what follows says that a place is meant. */
+const PLACE_AFTER =
+  /^,? (?:street|st|ave|avenue|blvd|boulevard|rd|road|dr|drive|ln|lane|way|hwy|highway|pkwy|parkway|freeway|fwy|expressway|turnpike|trail|circle|terrace|crossing|court|place|plaza|city|county|heights|beach|springs|valley|hills|falls|island|creek|river|bay|village|township)(?!\p{L})/iu;
+const STATE_AFTER =
+  /^(,?) (A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])(?![\p{L}\d])( +\d{5})?/u;
+/* In a line of capitals these are a word or a last name as well: "KEVIN NG OR", "JENNY MA". */
+const ALSO_WORDS = new Set([
+  "AL",
+  "DE",
+  "HI",
+  "ID",
+  "IN",
+  "LA",
+  "MA",
+  "ME",
+  "OH",
+  "OK",
+  "OR",
+  "PA",
+]);
+export function isPlaceNext(src: string, end: number): boolean {
+  const next = src.slice(end, end + 14);
+  if (PLACE_AFTER.test(next)) return true;
+  const [state, comma, code, zip] = STATE_AFTER.exec(next) ?? [];
+  if (!state) return false;
+  return !!comma || !!zip || !ALSO_WORDS.has(code) || /\p{Ll}/u.test(src[end - 1]);
+}
+
+/* No word goes on here from the one before: "Brien" in "O'Brien" does. A name in quotes starts so too. */
+export const WORD_START = "(?<![\\p{L}\\p{M}\\d-]|[\\p{L}\\p{M}]['\u2019])";
 
 /* A run of letters with its place, and the same small and with no accents. */
 export interface Atom {

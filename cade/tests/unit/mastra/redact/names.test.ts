@@ -174,6 +174,15 @@ describe("with no label, by where it stands", () => {
     ],
     ["dana whitfield and lee okonkwo, married", ["dana", "whitfield", "lee", "okonkwo"]],
     ["Dana's W-2 is attached. Could Theo file by himself?", ["Dana", "Theo"]],
+    /* A state's code in small letters is a word, and one in capitals may be too. */
+    ["We hired Dana Whitfield in March.", ["Dana", "Whitfield"]],
+    ["Either Dana or Lee can claim the kids.", ["Dana", "Lee"]],
+    ["Jenny Ma is my sister", ["Jenny", "Ma"]],
+    ["KEVIN NG OR\nAMY NG", ["KEVIN", "NG", "AMY", "NG"]],
+    /* What the sentence says after it makes no firm of it. */
+    ["Linda Brown is our bank manager", ["Linda", "Brown"]],
+    ["Maria Long runs the daycare center", ["Maria", "Long"]],
+    ["The W-2 says 'Tyler Kowalski'", ["Tyler", "Kowalski"]],
   ])("%j", (text, expected) => expect(names(text)).toEqual(expected));
 
   it.each([
@@ -182,6 +191,9 @@ describe("with no label, by where it stands", () => {
     "1347 Carson Street, Jackson Heights",
     "a 1099-B from Charles Schwab and one from Morgan Stanley",
     "Powder River Ethanol Plant",
+    "Sierra Savings Bank",
+    "We moved to MARION, OH and then to Jackson MS",
+    "JACKSON OR 97301",
     "Sierra Bouldering Park",
     "The grant was taxable. Will it change my bill? May I deduct it? Mark it as done.",
     "Page 3 shows Long Term gains. Price per share was $12.",

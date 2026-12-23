@@ -16,6 +16,7 @@ import {
   sameCase,
   slugOf,
   VERBS,
+  WORD_START,
 } from "./words";
 
 /*
@@ -249,13 +250,16 @@ function settle(src: string, places: Place[]): Place[] {
  * word nobody uses for anything else ("Theo Whitfield", "Imke Whitfield").
  */
 const MIDDLE = /^ (\p{Lu}[\p{L}\p{M}]+(?:[-'\u2019]\p{L}+)*) $/u;
-const GIVEN_BEFORE = /(?<![\p{L}\p{M}\d'\u2019-])(\p{Lu}[\p{L}\p{M}]+)(?: \p{Lu}\.?)? $/u;
+const GIVEN_BEFORE = new RegExp(`${WORD_START}(\\p{Lu}[\\p{L}\\p{M}]+)(?: \\p{Lu}\\.?)? $`, "u");
 const GIVEN_AFTER = /^, ?(\p{Lu}[\p{L}\p{M}]+)(?![\p{L}\p{M}\d'\u2019-])/u;
 function newBeside(src: string, from: number, sure: Place[]): Span[] {
   const found: Span[] = [];
   const add = (start: number, text: string) =>
     found.push({ start, end: start + text.length, kind: "NAME" });
   const isName = (text: string) => isGiven(fold(text)) || !isEveryday(fold(text));
+  /* A first name beside a last one: a common one, or a word nobody uses for anything else. */
+  const isFirst = (text: string, last: Place) =>
+    isGiven(fold(text)) || (!isEveryday(fold(text)) && sameCase(text, last.text));
   sure.forEach((place, index) => {
     const last = sure[index - 1];
     const gap = last ? src.slice(last.end, place.start) : "";
@@ -264,11 +268,13 @@ function newBeside(src: string, from: number, sure: Place[]): Span[] {
     if (isGiven(place.key) || place.weight === "beside" || !hasCapital(place.text)) return;
     const head = src.slice(Math.max(from, last?.end ?? 0, place.start - 24), place.start);
     const given = GIVEN_BEFORE.exec(head);
-    const key = given ? fold(given[1]) : "";
-    const isFirst = given && (isGiven(key) || (!isEveryday(key) && sameCase(given[1], place.text)));
-    if (isFirst && !VERBS.has(key)) add(place.start - given[0].length, given[1]);
+    const isAfterFirst = given && isFirst(given[1], place) && !VERBS.has(fold(given[1]));
+    if (isAfterFirst) add(place.start - given[0].length, given[1]);
+    /* "Whitfield, Imke", and not the town in "Dana Whitfield, Boise". */
     const after = GIVEN_AFTER.exec(src.slice(place.end, place.end + 24));
-    if (after && isGiven(fold(after[1])) && !MONTHS.has(fold(after[1])))
+    if (!after || MONTHS.has(fold(after[1]))) return;
+    const isTurned = !isAfterFirst && !(last && /^(?: \p{Lu}\.?)? $/u.test(gap));
+    if (isGiven(fold(after[1])) || (isTurned && isFirst(after[1], place)))
       add(place.end + after[0].length - after[1].length, after[1]);
   });
   return found;
