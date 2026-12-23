@@ -37,7 +37,7 @@ const HOUSE = /^#?\d{1,6}(?:-\d{1,5})?[a-z]?$/i;
 const HOUSE_WORD = /^(?:One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)$/;
 const NAME = /^(?:[\p{L}\d][\p{L}\d'\u2019.-]*|\d\/\d)$/u;
 /* "17th" and "49" may name a street; a longer number is an amount. */
-const isAmount = (text: string, house: string) => /^\d{4,}$/.test(text) && text !== house;
+const isLongNumber = (text: string, house: string) => /^\d{4,}$/.test(text) && text !== house;
 const LETTERS = /^\p{L}[\p{L}'\u2019.-]*$/u;
 const CAPITAL = /^(?:d['\u2019])?[\p{Lu}\d#]/u;
 const CONNECTOR = /^(?:of|the|and|de|del|la|las|los|el|y|du|des|da|das|do|dos|van|der|d'\p{L}+)$/u;
@@ -152,7 +152,7 @@ function bySuffix(src: string, words: PlaceWord[], at: number): number {
     if (
       !NAME.test(text) ||
       (isCounted(text) && (end > 0 || !isInStreets(text))) ||
-      isAmount(text, words[at].text) ||
+      isLongNumber(text, words[at].text) ||
       (end && next > end + 1)
     )
       break;

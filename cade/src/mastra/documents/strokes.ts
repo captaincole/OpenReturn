@@ -123,7 +123,7 @@ const [TOUCHING, JOINED, CLOSE] = [0.25, 0.45, 0.7];
  * The box of a number with the parts of it that the engine left out: the cents behind a
  * point, the thousands before a comma, a group of an SSN beside a dash, a last digit.
  */
-export function grown(strokes: Strokes, text: string): Box {
+export function extent(strokes: Strokes, text: string): Box {
   const { ink, own, size } = strokes;
   const { isTall, isLow, isDash } = shapesIn(strokes);
   const isLink: Test = (each) => isLow(each) || isDash(each);

@@ -1,4 +1,4 @@
-import { type Gray, type Matrix, redrawn, times } from "./gray";
+import { type Gray, type Projection, redrawn, times } from "./gray";
 import { evenPaper, inkOf, sideways, withoutLines } from "./ink";
 import { apart, type Corners, sheetIn } from "./sheet";
 import { lieOf } from "./skew";
@@ -11,7 +11,7 @@ export interface Upright {
   /* The page's size in pixels, and the matrix from it to the picture. */
   width: number;
   height: number;
-  back: Matrix;
+  back: Projection;
 }
 
 /* The size of print the engine was trained on, in dots an inch, and a letter page at that size. */
@@ -19,7 +19,7 @@ export const DOTS = 300;
 const PAGE = 8.5 * DOTS * 11 * DOTS;
 
 /* The matrix that takes a page of this size to its corners in the picture. */
-export function seenAt(corners: Corners, width: number, height: number): Matrix {
+export function seenAt(corners: Corners, width: number, height: number): Projection {
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = corners;
   const [dx1, dx2, dx3] = [x1 - x2, x3 - x2, x0 - x1 + x2 - x3];
   const [dy1, dy2, dy3] = [y1 - y2, y3 - y2, y0 - y1 + y2 - y3];
@@ -35,7 +35,7 @@ export function seenAt(corners: Corners, width: number, height: number): Matrix 
 }
 
 /* A turn about the middle of a page of this size. */
-function turned(angle: number, width: number, height: number): Matrix {
+function turned(angle: number, width: number, height: number): Projection {
   const [cosine, sine] = [Math.cos(angle), Math.sin(angle)];
   const [atX, atY] = [width / 2, height / 2];
   return [

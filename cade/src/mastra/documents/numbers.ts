@@ -2,7 +2,7 @@ import { blobsOf, type Box } from "./blobs";
 import { type Gray, redrawn } from "./gray";
 import { boxOf, digitsOf, hasDigit, judged, type Judged, type Looks, textOf } from "./looks";
 import { type Print, printIn } from "./ocr";
-import { grown, maskIn, strokesOf } from "./strokes";
+import { extent, maskIn, strokesOf } from "./strokes";
 
 /*
  * Reads each number of a page again, by itself and at another size. The engine is sure
@@ -110,7 +110,7 @@ async function looksAt(
   const wide = { ...own, x0: Math.max(0, left), x1: Math.min(page.width, right) };
   const ink = blobsOf(piece(sharp, wide, 1), sharpInk, 0).map((each) => toPage(each, wide, 1));
   const strokes = strokesOf(ink, own);
-  const box = strokes ? grown(strokes, textOf(phrase)) : own;
+  const box = strokes ? extent(strokes, textOf(phrase)) : own;
   const first = words.filter((word) => isIn(word, box)).sort((one, two) => one.x0 - two.x0);
   /* A word's box is a little taller than its digits. */
   const [small, middle, large] = SIZES.map((each) => each / (strokes?.size ?? 0.8 * height));

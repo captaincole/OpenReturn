@@ -20,15 +20,15 @@ export const gray = (width: number, height: number, fill = 0): Gray => ({
  * That covers a turn, a scale and a page seen at an angle, and two in a row are
  * one product, so a picture is only ever redrawn once.
  */
-export type Matrix = readonly number[];
+export type Projection = readonly number[];
 
-export const times = (left: Matrix, right: Matrix): Matrix =>
+export const times = (left: Projection, right: Projection): Projection =>
   left.map((_, at) => {
     const [row, column] = [3 * Math.floor(at / 3), at % 3];
     return [0, 1, 2].reduce((sum, each) => sum + left[row + each] * right[3 * each + column], 0);
   });
 
-export function moved(by: Matrix, left: number, top: number): [number, number] {
+export function moved(by: Projection, left: number, top: number): [number, number] {
   const depth = by[6] * left + by[7] * top + by[8];
   return [
     (by[0] * left + by[1] * top + by[2]) / depth,
@@ -54,7 +54,7 @@ export function half({ width, height, data }: Gray): Gray {
  * The picture drawn anew at a size of its own. `back` gives the place in the old
  * picture of a point in the new one; what lies outside of the old one is paper.
  */
-export function redrawn(from: Gray, width: number, height: number, back: Matrix): Gray {
+export function redrawn(from: Gray, width: number, height: number, back: Projection): Gray {
   /* The step in the old picture for one pixel of the new, in the middle of the page. */
   const middle = moved(back, width / 2, height / 2);
   const beside = moved(back, width / 2 + 1, height / 2);

@@ -120,7 +120,7 @@ function wordAt(text: string, place: number, small: Reads["small"] = false): str
  * Whether a name goes on after the comma at `place`: before "Jr.", in a list, and
  * after a last name that stands first. "Donna, Mayor of Reno" is Donna alone.
  */
-function goesOver(text: string, place: number, words: Piece[], { list, small, turned }: Order) {
+function pastComma(text: string, place: number, words: Piece[], { list, small, turned }: Order) {
   if (list || at(SUFFIX, text, place + 2)) return true;
   if (!turned) return false;
   const next = wordAt(text, text[place + 1] === " " ? place + 2 : place + 1, small);
@@ -150,7 +150,7 @@ function acrossGap(text: string, place: number, words: Piece[], wide = false): n
  * Whether a name goes on in the next line of prose. A whole one does not with a word
  * that anything may begin with: "Holder: Dana R. Whitfield / Trade Date".
  */
-function goesUnder(text: string, place: number, next: number, words: Piece[]): boolean {
+function pastLine(text: string, place: number, next: number, words: Piece[]): boolean {
   const word = words.length > 1 ? at(NAME, text, next) : "";
   return isWrap(text, place) && !(word && isEverydayText(word));
 }
@@ -190,7 +190,7 @@ export function personAt(text: string, from: number, { small, list, wide }: Read
     /* "KEVIN NG OR" at the end of a line: the other owner stands in the next one. */
     if (words.length > 0 && (!joint || /^(?:$|\n| {2})/.test(text.slice(place, place + 2))))
       end = place;
-    if (text[place] === "," && goesOver(text, place, words, { list, small, turned: own === 1 }))
+    if (text[place] === "," && pastComma(text, place, words, { list, small, turned: own === 1 }))
       place += 1;
     const gap = acrossGap(text, place, words, wide);
     if (gap > 0) {
@@ -199,7 +199,7 @@ export function personAt(text: string, from: number, { small, list, wide }: Read
     }
     const space = at(SPACE, text, place);
     if (!space && !at(JOINT, text, place) && !joint) break;
-    if (space.startsWith("\n") && !goesUnder(text, place, place + space.length, words)) break;
+    if (space.startsWith("\n") && !pastLine(text, place, place + space.length, words)) break;
     place += space.length;
   }
   return { words, end };

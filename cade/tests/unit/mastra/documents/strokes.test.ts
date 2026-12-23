@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grown, markBetween, maskIn, strokesOf } from "../../../../src/mastra/documents/strokes";
+import { extent, markBetween, maskIn, strokesOf } from "../../../../src/mastra/documents/strokes";
 import { inkOf, placeOf } from "./printed";
 
 /* What the ink of a number says without the engine: where it ends, its points, and its stars. */
@@ -10,7 +10,7 @@ const partOf = (line: string, part: string) => {
   return strokesOf(inkOf(line), own)!;
 };
 const grownTo = (line: string, part: string) => {
-  const box = grown(partOf(line, part), part);
+  const box = extent(partOf(line, part), part);
   const edges = inkOf(line).filter(({ x0, x1 }) => x0 >= box.x0 - 1 && x1 <= box.x1 + 1);
   return edges.length;
 };
@@ -38,7 +38,7 @@ describe("the part of a number that the engine left out", () => {
     ["the next column", "1,133   2,200", "1,133"],
   ])("does not take in %s", (_, line, part) => {
     const strokes = partOf(line, part);
-    expect(grown(strokes, part)).toBe(strokes.own);
+    expect(extent(strokes, part)).toBe(strokes.own);
   });
 });
 

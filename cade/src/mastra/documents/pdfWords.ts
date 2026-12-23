@@ -146,7 +146,7 @@ function linesOf(drafts: Draft[]): Draft[][] {
 }
 
 /* Parts of one word that were painted apart, and a word that was painted twice. */
-function mended(line: Draft[]): Draft[] {
+function asWords(line: Draft[]): Draft[] {
   const words: Draft[] = [];
   for (const draft of line) {
     const last = words.at(-1);
@@ -300,7 +300,7 @@ export function wordsOf({ glyphs, areas }: Painting, page: PageSize): PageWords 
       if (!isKnown(draft))
         read.unknown.push({ box: boxAround(draft), letters: draft.letters.length });
     const words = linesOf(known.flatMap((draft) => withoutLeaders(draft, direction.angle, page)))
-      .map((line) => mended(line).filter((_, index, all) => !isLeader(all, index)))
+      .map((line) => asWords(line).filter((_, index, all) => !isLeader(all, index)))
       .flatMap((line) => withCells(line).map(wordOf));
     if (words.length === 0) continue;
     if (direction === main) margin = Math.min(...words.map((word) => word.x0));
