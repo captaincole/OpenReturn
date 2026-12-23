@@ -1,0 +1,61 @@
+/*
+ * What stands over and under each other, in a text that keeps its columns or on a page
+ * (rowsOn in documents/layout.ts). The rules for names, dates and addresses all look for a
+ * label or a value this way.
+ */
+
+/* A piece of a line between wide gaps, and where its line has it: in characters, or in points on a page. */
+export interface Cell {
+  text: string;
+  /* Where it starts in the text. */
+  start: number;
+  from: number;
+  to: number;
+}
+
+/* The cells of each line of a text that starts at `at`. An empty line is a row with none. */
+export function rowsOf(text: string, at = 0): Cell[][] {
+  let start = at;
+  return text.split("\n").map((line) => {
+    const cells = [...line.matchAll(/\S+(?: \S+)*/g)].map(({ index, 0: piece }) => ({
+      text: piece,
+      start: start + index,
+      from: index,
+      to: index + piece.length,
+    }));
+    start += line.length + 1;
+    return cells;
+  });
+}
+
+/* The row and the columns of what stands from `start` to `end`, and the cell it is in. */
+export function placeIn(rows: Cell[][], start: number, end: number) {
+  const row = rows.findIndex((cells) => cells.length > 0 && start < endOf(cells.at(-1)!));
+  const cell = rows[row]?.find((each) => start < endOf(each));
+  if (!cell || start < cell.start) return undefined;
+  /* In print letters are not all as wide: its share of the cell is near enough. */
+  const unit = (cell.to - cell.from) / cell.text.length;
+  const across = (place: number) => cell.from + (place - cell.start) * unit;
+  return { row, cell, from: across(start), to: across(end) };
+}
+const endOf = ({ start, text }: Cell) => start + text.length;
+
+/*
+ * Each row over (-1) or under (1) this one, from the closest on, with the first cell that
+ * reaches into these columns. A row with a gap there has none.
+ */
+export function* walk<C extends Cell>(
+  rows: C[][],
+  row: number,
+  { from, to }: Pick<Cell, "from" | "to">,
+  way: 1 | -1,
+) {
+  for (let next = row + way; rows[next]; next += way) {
+    const shared = (each: Cell) => Math.min(to, each.to) - Math.max(from, each.from);
+    const reaching = rows[next].filter((each) => shared(each) > 0);
+    /* A neighbor may reach in a little: a label wider than what is under it. */
+    const isUnder = (each: Cell) => shared(each) * 2 >= Math.min(to - from, each.to - each.from);
+    const cell = reaching.find(isUnder) ?? reaching[0];
+    yield { cell, isEmpty: rows[next].length === 0, row: rows[next] };
+  }
+}

@@ -1,3 +1,4 @@
+import { type Cell, walk } from "./grid";
 import { labelFromPrint } from "./idFields";
 import { type NameLabel, nameLabel } from "./nameLabels";
 import { isHeading } from "./orgWords";
@@ -9,53 +10,10 @@ import { isHeading } from "./orgWords";
  * a form pasted into the chat has no page at all.
  */
 
-/* A piece of a line between wide gaps: where it starts in the text, and its columns. */
-export interface Cell {
-  start: number;
-  text: string;
-  from: number;
-  to: number;
-}
-export type Rows = Cell[][];
-
-function cellsOf(line: string, at: number): Cell[] {
-  return [...line.matchAll(/\S+(?: \S+)*/g)].map(({ index, 0: text }) => ({
-    start: at + index,
-    text,
-    from: index,
-    to: index + text.length,
-  }));
-}
-
-export function rowsOf(src: string): Rows {
-  let at = 0;
-  return src.split("\n").map((line) => {
-    const cells = cellsOf(line, at);
-    at += line.length + 1;
-    return cells;
-  });
-}
-
 /* How far below its label a value may stand, empty lines and other columns' lines included. */
 const LINES = 7;
 /* A label goes on in the next line in small letters: "or foreign postal code, and telephone no." */
 const goesOn = (text: string) => /^\(?[\p{Ll}]/u.test(text) || /^ZIP\b/.test(text);
-/* A neighbour of the label may reach a little under it, a value starts at its edge. */
-const under = (cells: Cell[], label: Cell) =>
-  cells.find((each) => each.from < label.to && each.to > label.from);
-
-/* The row of the first cell below `label` in its columns that is no part of it. */
-function below(rows: Rows, row: number, label: Cell): number {
-  let left = 2;
-  for (let next = row + 1; next <= row + LINES && next < rows.length; next += 1) {
-    const cell = under(rows[next], label);
-    if (!cell) continue;
-    if (!goesOn(cell.text) || left === 0) return next;
-    left -= 1;
-  }
-  return rows.length;
-}
-
 /* A label over names (NAMES_UNDER), and the cells below it with the whole row of each. */
 export interface Labeled {
   label: string;
@@ -63,15 +21,23 @@ export interface Labeled {
   values: Array<{ cell: Cell; row: Cell[] }>;
 }
 
-/* The cells right under each other from the first value on; one empty line between two is allowed. */
-function valuesOf(rows: Rows, row: number, label: Cell): Labeled["values"] {
+/*
+ * The cells under a label, from the first that is no part of it: right under each other, but
+ * for one empty line. A neighbor's value may reach a little under the label.
+ */
+function valuesOf(rows: Cell[][], row: number, label: Cell): Labeled["values"] {
   const values: Labeled["values"] = [];
-  let next = below(rows, row, label);
-  while (next < rows.length) {
-    const cell = under(rows[next], label);
-    if (!cell) break;
-    values.push({ cell, row: rows[next] });
-    next += rows[next + 1]?.length === 0 ? 2 : 1;
+  let lines = 0;
+  let rest = 2;
+  let isApart = false;
+  for (const { cell, isEmpty, row: cells } of walk(rows, row, label, 1)) {
+    if (values.length === 0) {
+      if ((lines += 1) > LINES) break;
+      if (!cell || (goesOn(cell.text) && (rest -= 1) >= 0)) continue;
+    }
+    if (cell) values.push({ cell, row: cells });
+    else if (!isEmpty || isApart) break;
+    isApart = isEmpty;
   }
   return values;
 }
@@ -79,7 +45,7 @@ function valuesOf(rows: Rows, row: number, label: Cell): Labeled["values"] {
 const LONGEST_LABEL = 160;
 /* Over a column that lists people one such word is enough: "Child    Date of birth". */
 const NAMES_UNDER = /name|signature|^(?:child(?:ren)?|(?:dependent|student|patient|employee)s?)$/i;
-export const labeledIn = (rows: Rows): Labeled[] =>
+export const labeledIn = (rows: Cell[][]): Labeled[] =>
   rows.flatMap((cells, row) =>
     cells.flatMap((cell) => {
       if (!NAMES_UNDER.test(cell.text) || cell.text.length > LONGEST_LABEL) return [];
@@ -113,7 +79,7 @@ const MOST_EMPTY = 2;
  * The lines right over each address, from the closest up: over a street and "Reno, NV
  * 89501" stands who it is sent to, as in the window of an envelope, with no label at all.
  */
-export const overAddressesIn = (rows: Rows): Cell[][] =>
+export const overAddressesIn = (rows: Cell[][]): Cell[][] =>
   rows.flatMap((cells, row) =>
     cells.flatMap((city) => {
       const inOne = IN_ONE.test(city.text);

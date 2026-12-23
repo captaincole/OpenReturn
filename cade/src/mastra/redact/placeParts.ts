@@ -9,7 +9,7 @@ import {
   isNumberedRoad,
   isSmall,
 } from "./placeForms";
-import type { Cell, PlaceWord } from "./placeLines";
+import type { PlaceCell, PlaceWord } from "./placeLines";
 import { addStreet, IS_ZIP, type Scan, stateWords, textOf } from "./placeScan";
 import { isCounted, isCountry, isFormWord, isMonth, isProvince, isState } from "./placeWords";
 
@@ -123,7 +123,7 @@ function countryWords(words: PlaceWord[], start: number, end: number): number {
  * city, after a part that is a street or has a number, and before a country. A
  * street like "Havenkade 22" needs no country.
  */
-export function readCountry(scan: Scan, { words }: Cell): void {
+export function readCountry(scan: Scan, { words }: PlaceCell): void {
   const parts = segmentsOf(words);
   parts.forEach(([start, end], index) => {
     if (index === 0) return;

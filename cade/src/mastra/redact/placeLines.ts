@@ -1,9 +1,9 @@
+import { type Cell, rowsOf } from "./grid";
 import { TOKEN_CHAR } from "./idText";
 
 /*
- * Text as an address needs it: lines, cut into cells where two spaces part one
- * column from the next, and each cell into words with their places. A cell of a
- * page is a phrase of it; in a chat message a line is one cell.
+ * Text as an address needs it: each cell of a line (grid.ts) cut into words with their
+ * places. In a chat message a line is one cell.
  */
 
 export interface PlaceWord {
@@ -15,12 +15,10 @@ export interface PlaceWord {
   after: string;
 }
 
-export interface Cell {
+/* A cell with its words, on a line of the text or in a value of its own. */
+export interface PlaceCell extends Cell {
   words: PlaceWord[];
-  /* Which line it is on, and its columns there. */
   line: number;
-  left: number;
-  right: number;
 }
 
 /* A comma ends a word, with a space after it or not, but not inside "1,200". "# 12" is one. */
@@ -53,16 +51,23 @@ function wordsOf(src: string, start: number, end: number): PlaceWord[] {
   return words;
 }
 
-/* The cells of one line of `src`. */
-export function cellsOf(src: string, start: number, end: number, line: number): Cell[] {
-  const cells: Cell[] = [];
-  for (const { 0: phrase, index } of src.slice(start, end).matchAll(/\S+(?: \S+)*/g)) {
-    const at = start + index;
-    const words = wordsOf(src, at, at + phrase.length);
-    if (words.length > 0) cells.push({ words, line, left: index, right: index + phrase.length });
-  }
-  return cells;
-}
+/* The cells of `src` from `start` to `end`, line by line. They are cut into words when they are looked at. */
+const HAS_WORD = new RegExp(`[\\p{L}\\d${TOKEN_CHAR}]`, "u");
+export const wordRowsOf = (src: string, start: number, end = src.length): PlaceCell[][] =>
+  rowsOf(src.slice(start, end), start).map((cells, line) =>
+    cells
+      .filter(({ text }) => HAS_WORD.test(text))
+      .map((cell) => {
+        let words: PlaceWord[] | undefined;
+        return {
+          ...cell,
+          line,
+          get words() {
+            return (words ??= wordsOf(src, cell.start, cell.start + cell.text.length));
+          },
+        };
+      }),
+  );
 
 /* Whether a sentence, a clause or a phrase ends after this word: "St." and "N." only shorten one. */
 export const isEnd = ({ text, after }: PlaceWord) =>

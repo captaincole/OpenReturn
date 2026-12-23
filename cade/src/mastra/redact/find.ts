@@ -1,6 +1,7 @@
 import { PLACEHOLDER_RE } from "@openreturn/engine";
 import { findBirthDates, knownBirthDates } from "./birthDates";
 import { findContacts, knownContacts } from "./contacts";
+import type { Cell } from "./grid";
 import type { Found } from "./idFields";
 import { type KnownId, knownNumbers, type Span } from "./idKnown";
 import { findNumbers } from "./idMatcher";
@@ -34,12 +35,8 @@ export interface OnPage {
   boxed: ReadonlyArray<Found>;
   /* Whether what stands in the text as one value is one on the page, and not two columns. */
   whole(value: string): boolean;
-  /*
-   * What stands over and under a place of the text on the page, line by line; nothing
-   * where a line has a gap. A page that was saved as text has lost its places.
-   */
-  above?(place: number): Iterable<string | undefined>;
-  below?(place: number): Iterable<string | undefined>;
+  /* Its lines, by the places on the page. One that was saved as text has lost its places. */
+  rows?: Cell[][];
   /* Whether OCR read any of it. */
   scanned?: boolean;
   /* How many values it may hold. With more, TooManyValues is thrown and none is put on file. */

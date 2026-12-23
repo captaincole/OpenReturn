@@ -1,5 +1,6 @@
 import { BIRTH, type Called, labelOf, labelsIn, ROW } from "./dateLabels";
 import { datesIn, type WrittenDate } from "./dates";
+import { type Cell, placeIn, walk } from "./grid";
 import { TOKEN_CHAR } from "./idText";
 
 /*
@@ -14,44 +15,35 @@ const PATTERN = /^[\W\d]*(?:(?:mm?|dd?|yy|yyyy|month|day|year)(?![a-z])[\W\d]*)+
 const LONGEST_HEAD = 80;
 /* A head of two or three lines: "Covered individual" over "date of birth". */
 const HEAD_LINES = 3;
-
-/* The stretch of its line that a date stands in, up to a wide gap on either side. */
-interface Cell {
-  start: number;
-  end: number;
-}
-/* How far a cell is looked at: what is longer is prose. */
-const REACH = 60;
-function cellOf(src: string, from: number, { start, end }: WrittenDate): Cell {
-  const before = src
-    .slice(Math.max(from, start - REACH), start)
-    .split(/\n| {2}/)
-    .at(-1)!;
-  const [after] = src.slice(end, end + REACH).split(/\n| {2}/);
-  return { start: start - before.length, end: end + after.length };
-}
+const LINES_UP = 100;
+/* What is longer is a paste with no lines. */
+const LONGEST_LINE = 1000;
 
 /* A label as a head prints it: words, not a value, and no line of prose. */
 const isHead = (cell: string) =>
-  WORD.test(cell) && !PATTERN.test(cell) && datesIn(cell).length === 0;
+  cell.length <= LONGEST_LINE &&
+  WORD.test(cell) &&
+  !PATTERN.test(cell) &&
+  datesIn(cell).length === 0;
 
 /*
  * The head of a date's column: the first text above it that is no date, number,
- * token or pattern itself. `cells` is what stands above, line by line, and
- * undefined where a line has nothing there.
+ * token or pattern itself.
  */
 function calledAbove(
-  cells: Iterable<string | undefined>,
+  above: ReturnType<typeof walk>,
   { index, count }: { index: number; count: number },
 ): Called {
   const head: string[] = [];
-  for (const cell of cells) {
-    if (cell === undefined || !isHead(cell)) {
+  let lines = 0;
+  for (const { cell } of above) {
+    if ((lines += 1) > LINES_UP) return undefined;
+    if (!cell || !isHead(cell.text)) {
       if (head.length > 0) return undefined;
       continue;
     }
-    if (cell.length > LONGEST_HEAD) return undefined;
-    head.unshift(cell);
+    if (cell.text.length > LONGEST_HEAD) return undefined;
+    head.unshift(cell.text);
     const called = labelsIn(head.join(" "));
     /* One space between the columns: the first date is the first label's. */
     if (count > 1 && called.length === count) return called[index];
@@ -59,26 +51,6 @@ function calledAbove(
     if (head.length === HEAD_LINES) return undefined;
   }
   return undefined;
-}
-
-const LINES_UP = 60;
-/* What stands above a place in a text that keeps its columns, by the characters it spans. */
-function* cellsAbove(src: string, from: number, start: number, end: number) {
-  let lineStart = src.lastIndexOf("\n", start - 1) + 1;
-  const [left, right] = [start - lineStart, end - lineStart];
-  for (let up = 0; up < LINES_UP && lineStart > from; up += 1) {
-    const lineEnd = lineStart - 1;
-    lineStart = Math.max(from, src.lastIndexOf("\n", lineEnd - 1) + 1);
-    let best: string | undefined;
-    let most = 0;
-    /* A long line is prose, or a paste with no lines. */
-    const line = lineEnd - lineStart > 1000 ? "" : src.slice(lineStart, lineEnd);
-    for (const { 0: text, index } of line.matchAll(/\S+(?: \S+)*/g)) {
-      const shared = Math.min(right, index + text.length) - Math.max(left, index);
-      if (shared > most) [best, most] = [text, shared];
-    }
-    yield best;
-  }
 }
 
 const LONGEST_LIST = 600;
@@ -96,40 +68,46 @@ function calledByListHead(src: string, from: number, start: number): Called {
   return more ? undefined : called;
 }
 
+/* How far a cell is looked at: what is longer is prose. */
+const REACH = 60;
 /*
  * What a date's column calls it, by its head or, where a line for writing on has
- * its label under it ("Date of birth" beneath the date), by that. `above` and
- * `below` are the cells of the page; a text alone has only what stands above.
+ * its label under it ("Date of birth" beneath the date), by that: a page knows what
+ * stands below, and a text alone does not.
  */
 export function calledByColumn(
   { src, from }: { src: string; from: number },
   date: WrittenDate,
   dates: WrittenDate[],
-  page?: { above: Iterable<string | undefined>; below: Iterable<string | undefined> },
+  rows: Cell[][],
+  isPage: boolean,
 ): Called {
-  const { start, end } = cellOf(src, from, date);
+  const place = placeIn(rows, date.start, date.end);
+  if (!place) return undefined;
+  const { cell, row } = place;
+  const before = src.slice(Math.max(cell.start, date.start - REACH), date.start);
+  const end = cell.start + cell.text.length;
   /* A date alone in its cell or beside a name and numbers; one among other words is prose. */
-  if (!ROW.test(src.slice(start, date.start)) || !ROW.test(src.slice(date.end, end))) return;
-  const row = dates.filter((each) => each.start >= start && each.end <= end);
-  const place = { index: row.indexOf(date), count: row.length };
-  const above = page?.above ?? cellsAbove(src, from, date.start, date.end);
+  if (!ROW.test(before) || !ROW.test(src.slice(date.end, Math.min(end, date.end + REACH)))) return;
+  const own = dates.filter((each) => each.start >= cell.start && each.end <= end);
   return (
-    calledAbove(above, place) ??
-    calledByListHead(src, from, start) ??
-    (page && calledBelow(src, page.below, date, dates))
+    calledAbove(walk(rows, row, place, -1), { index: own.indexOf(date), count: own.length }) ??
+    calledByListHead(src, from, cell.start) ??
+    (isPage
+      ? calledBelow(src, walk(rows, row, place, 1).next().value?.cell, date, dates)
+      : undefined)
   );
 }
 
 /* A label with no date of its own: none stands beside it or in the line after it. */
 function calledBelow(
   src: string,
-  below: Iterable<string | undefined>,
+  label: Cell | undefined,
   { end }: WrittenDate,
   dates: WrittenDate[],
 ): Called {
-  const [label] = below;
-  if (label === undefined || label.length > LONGEST_HEAD || !isHead(label)) return undefined;
-  if (labelOf(label).called !== "birth") return undefined;
+  if (!label || label.text.length > LONGEST_HEAD || !isHead(label.text)) return undefined;
+  if (labelOf(label.text).called !== "birth") return undefined;
   const [own = "", ...lines] = src.slice(end).split(/\n+/);
   const until = end + own.length + lines.slice(0, 2).join("\n\n").length + 1;
   const taken = dates.some((each) => each.start > end + own.length && each.start < until);
@@ -149,7 +127,6 @@ const isBirthItem = (text: string) => {
 const APART = /(?:^| {2})$/;
 /* What stands in a row of values: dates and tokens, and the marks between them. */
 const VALUES = new RegExp(`^[\\s${TOKEN_CHAR}*_()|.\u00B7-]*$`);
-const LONGEST_LINE = 1000;
 /* How far right of its label's end the last value of a row may start. */
 const BESIDE = 20;
 

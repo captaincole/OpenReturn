@@ -8,7 +8,7 @@ import { misreadNames } from "../redact/knownNames";
 import { isStreet } from "../redact/placeWords";
 import { kindOf } from "../redact/tokens";
 import { type Box, boxesOf } from "./boxes";
-import { column } from "./columns";
+import { rowsOn } from "./layout";
 import { NOTES, type Page, type Refusal, REFUSALS, type UnreadPage } from "./page";
 import { CHAT_LIMITS, readDocument } from "./read";
 import { mended, overlap, type Span } from "./slips";
@@ -146,8 +146,7 @@ function prepared(page: Page) {
       isPrivate(text.slice(start, end)),
     ),
     whole: (value: string) => isWhole(value) && isPrivate(value),
-    above: (place: number) => column(layout, place, -1),
-    below: (place: number) => column(layout, place, 1),
+    rows: rowsOn(layout),
     notes: (page.notes ?? []).map((note) => `[${NOTES[note]}]`),
     most: MOST_VALUES,
   };

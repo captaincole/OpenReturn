@@ -1,7 +1,8 @@
+import { walk } from "./grid";
 import type { Found } from "./idFields";
 import { Claims } from "./idText";
 import { isKindOfStreet, isLetters, streetBefore, streetWords, unitWords } from "./placeForms";
-import { type Cell, cellsOf, isEnd, type PlaceWord } from "./placeLines";
+import { isEnd, type PlaceCell, type PlaceWord, wordRowsOf } from "./placeLines";
 import {
   ALSO_SUFFIX,
   ALSO_WORDS,
@@ -14,8 +15,7 @@ import {
 } from "./placeWords";
 
 /*
- * A text as the address rules look at it: its lines, cut into cells and words as they
- * are needed, and what was found in them so far. A word is part of one value only.
+ * A text as the address rules look at it: its cells, and what was found in them so far. A word is part of one value only.
  */
 
 export type Part = "ADDR" | "CITY" | "ZIP";
@@ -44,35 +44,19 @@ export const mayHoldPlace = (text: string) => /[\s,]/.test(text) && HINT.test(te
 export class Scan {
   readonly found: Found[] = [];
   private readonly claims: Claims;
-  private readonly lines: Array<[start: number, end: number]> = [];
-  private readonly cells = new Map<number, Cell[]>();
+  readonly rows: PlaceCell[][];
+  private readonly lines: string[];
   private readonly hints: boolean[] = [];
   constructor(
     readonly src: string,
     readonly from: number,
   ) {
     this.claims = new Claims(src.length);
-    for (let start = from; start <= src.length;) {
-      const line = src.indexOf("\n", start);
-      const end = line < 0 ? src.length : line;
-      this.lines.push([start, end]);
-      start = end + 1;
-    }
-  }
-  get rows(): number {
-    return this.lines.length;
-  }
-  /* The lines are cut up when they are looked at: most hold no address. */
-  row(index: number): Cell[] {
-    let cells = this.cells.get(index);
-    if (!cells) {
-      cells = cellsOf(this.src, ...this.lines[index], index);
-      this.cells.set(index, cells);
-    }
-    return cells;
+    this.rows = wordRowsOf(src, from);
+    this.lines = src.slice(from).split("\n");
   }
   hinted(index: number): boolean {
-    return (this.hints[index] ??= mayHoldPlace(this.src.slice(...this.lines[index])));
+    return (this.hints[index] ??= mayHoldPlace(this.lines[index]));
   }
   isFree({ start, end }: PlaceWord): boolean {
     return this.claims.free(start, end);
@@ -151,7 +135,7 @@ export function addStreet(scan: Scan, words: PlaceWord[], from: number, end: num
 }
 
 /* One line of an address by itself: a unit, a street with a number, a name that ends as streets do. */
-function addLine(scan: Scan, { words }: Cell): boolean {
+function addLine(scan: Scan, { words }: PlaceCell): boolean {
   if (/^c\/o$/i.test(words[0].text)) return false;
   const end = words.length;
   const unit = unitStart(scan, words, 0, end);
@@ -164,19 +148,13 @@ function addLine(scan: Scan, { words }: Cell): boolean {
 }
 
 /* The street of a city that has a line of its own: up to three lines above it, in its column. */
-export function addAbove(scan: Scan, cell: Cell): boolean {
+export function addAbove(scan: Scan, cell: PlaceCell): boolean {
   let gap = 0;
-  let found = false;
-  for (let row = cell.line - 1, left = 3; row >= 0 && left > 0; row -= 1) {
-    const cells = scan.row(row);
-    if (cells.length === 0 && gap === 0) {
-      gap += 1;
-      continue;
-    }
-    const over = cells.find((each) => each.left < cell.right && cell.left < each.right);
-    if (!over || !addLine(scan, over)) break;
-    found = true;
-    left -= 1;
+  let found = 0;
+  for (const { cell: over, isEmpty } of walk(scan.rows, cell.line, cell, -1)) {
+    if (isEmpty && gap === 0) gap += 1;
+    else if (over && found < 3 && addLine(scan, over)) found += 1;
+    else break;
   }
-  return found;
+  return found > 0;
 }

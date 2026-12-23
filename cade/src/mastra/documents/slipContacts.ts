@@ -1,9 +1,9 @@
 import { dateOf } from "../redact/dates";
+import { walk } from "../redact/grid";
 import { type Found, labelFromPrint } from "../redact/idFields";
 import { KINDS } from "../redact/kinds";
 import { phoneDigits, publicLine } from "../redact/phones";
-import { column } from "./columns";
-import type { Layout } from "./layout";
+import { type Layout, rowsOn } from "./layout";
 import type { Page, Word } from "./page";
 import { asDigits, digitCount, GLYPHS, MARKS } from "./slipShapes";
 
@@ -165,17 +165,18 @@ export function misreadContacts(layout: Layout): Found[] {
   const add = (kind: "PHONE" | "EMAIL", start: number, value?: string, explicit = true) => {
     if (value) found.push({ kind, start, end: start + value.length, explicit });
   };
-  for (const line of lines) {
+  const rows = rowsOn(layout);
+  for (const [row, line] of lines.entries()) {
     for (const [index, { start, end, words }] of line.entries()) {
       if (!words.some((word) => word.ocr)) continue;
       const own = text.slice(start, end);
-      const beside = line[index - 1] && text.slice(line[index - 1].start, line[index - 1].end);
-      const [above] = column(layout, start, -1);
+      const beside = rows[row][index - 1];
+      const above = walk(rows, row, rows[row][index], -1).next().value?.cell;
       for (const [kind, label, valueIn] of [
         ["PHONE", PHONE_LABEL, phoneIn],
         ["EMAIL", EMAIL_LABEL, emailIn],
       ] as const) {
-        const names = [beside, above].map((name) => labelFromPrint(name ?? ""));
+        const names = [beside, above].map((cell) => labelFromPrint(cell?.text ?? ""));
         if (names.some((name) => KINDS[kind].field.test(name))) add(kind, start, valueIn(own));
         for (const { 0: name, index: at } of own.matchAll(label)) {
           const from = at + name.length;

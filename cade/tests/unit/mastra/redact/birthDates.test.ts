@@ -199,6 +199,10 @@ describe("a date in a column", () => {
   it("is what its head says, some lines up", () => {
     expect(found(table)).toEqual(["04/12/1982", "05/06/2015"]);
   });
+  it("is what the head right over it says, where the one beside it reaches in", () => {
+    const heads = "Name of covered individual(s)  Date of birth\n";
+    expect(found(`${heads}Okonedo Adeyemi             04/12/2015`)).toEqual(["04/12/2015"]);
+  });
   it("stands beside its name too", () => {
     expect(found("Name, date of birth\nEmma Reyes 5/6/2015\nLiam 7/8/2018")).toEqual([
       "5/6/2015",

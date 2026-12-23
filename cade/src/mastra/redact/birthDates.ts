@@ -2,6 +2,7 @@ import { calledByColumn, calledByItem } from "./dateColumns";
 import { BIRTH, type Called, labelOf, LISTED, NAME, TIGHT } from "./dateLabels";
 import { dateOf, datesIn, type Day, MONTH, sameDay, thisYear, type WrittenDate } from "./dates";
 import type { OnPage } from "./find";
+import { rowsOf } from "./grid";
 import { fieldLike } from "./idEvidence";
 import type { Found } from "./idFields";
 import { indexer, type KnownId, type Span } from "./idKnown";
@@ -85,16 +86,18 @@ function callerIn(reading: Reading, context: string, dates: WrittenDate[], page?
   const { src, from } = reading;
   const labeled = HINT.test(src);
   /* A page sent again: its columns were read where they stood, and small print shifts them in its text. */
-  const readBefore = page && !page.above;
+  const readBefore = page && !page.rows;
+  const rows = page?.rows?.map((cells) =>
+    cells.map((cell) => ({ ...cell, start: reading.at(cell.start) })),
+  );
+  const columns = rows ?? rowsOf(src.slice(from), from);
   const said = calledByContext(context);
   return (date: WrittenDate): { called: Called; tight: boolean } => {
     const { called, tight = false, apart } = calledBefore(src, from, date, dates);
     const after = labeled && NAMED_AFTER.test(src.slice(date.end, date.end + 60));
     if (after) return { called: "birth", tight: true };
     if (called === "birth" || (called === "other" && !apart)) return { called, tight };
-    const { start: place } = reading.span(date.start, date.end);
-    const cells = page?.above && { above: page.above(place), below: page.below?.(place) ?? [] };
-    const column = calledByColumn(reading, date, dates, cells);
+    const column = calledByColumn(reading, date, dates, columns, rows !== undefined);
     const above = readBefore && column === "birth" ? undefined : column;
     const item = labeled ? calledByItem(reading, date, dates) : undefined;
     const next =

@@ -1,9 +1,10 @@
+import { walk } from "./grid";
 import { fieldLike } from "./idEvidence";
 import { type Found, labelFromKey, labelFromPrint } from "./idFields";
 import type { Reading } from "./idText";
 import { isLetters, isSmall, unitWords } from "./placeForms";
 import { asked, isRulesPlace, type Said, saidBy } from "./placeLabels";
-import { type Cell, cellsOf, isEnd, type PlaceWord } from "./placeLines";
+import { isEnd, type PlaceCell, type PlaceWord, wordRowsOf } from "./placeLines";
 import { addRest, isLabel, isRest, readCountry, segmentsOf } from "./placeParts";
 import { readBreak, readCell, readColumns } from "./placeRead";
 import {
@@ -39,7 +40,7 @@ import { isFormWord, isState, isStreet } from "./placeWords";
 
 const POSTAL = /^(?=.*\d)[a-z\d][a-z\d -]{2,9}$/i;
 /* A cell that a label or a field calls an address, a unit, a city or a ZIP code. */
-function addSaid(scan: Scan, cell: Cell, said: Said, skip = 0): void {
+function addSaid(scan: Scan, cell: PlaceCell, said: Said, skip = 0): void {
   const { words } = cell;
   /* "TX 78745" in a column of its own. */
   const state = stateWords(words, 0);
@@ -68,9 +69,9 @@ function addSaid(scan: Scan, cell: Cell, said: Said, skip = 0): void {
 function readSaid(scan: Scan, said: Said, label: string): void {
   /* The name stands before the address: on a line of its own, or before a comma. */
   const named = /\bnames?\b/.test(label);
-  let skip = named ? (scan.rows > 1 ? Infinity : 1) : 0;
-  for (let index = 0; index < scan.rows; index += 1) {
-    const [cell] = scan.row(index);
+  let skip = named ? (scan.rows.length > 1 ? Infinity : 1) : 0;
+  for (let index = 0; index < scan.rows.length; index += 1) {
+    const [cell] = scan.rows[index];
     if (!cell) continue;
     addSaid(scan, cell, said, skip);
     skip = 0;
@@ -96,12 +97,13 @@ function readLabels(scan: Scan): void {
     const said = saidBy(labelFromKey(match[1]));
     const start = match.index + match[0].length - match[2].length;
     if (!said || start < from) continue;
-    for (const cell of cellsOf(src, start, start + match[2].length, 0)) addSaid(scan, cell, said);
+    for (const cell of wordRowsOf(src, start, start + match[2].length)[0])
+      addSaid(scan, cell, said);
   }
 }
 
 /* "Street address: The Old Mill" within a line: the label ends in a colon, the value at the next comma or column. */
-function readColons(scan: Scan, cell: Cell): void {
+function readColons(scan: Scan, cell: PlaceCell): void {
   const { words } = cell;
   words.forEach(({ after }, at) => {
     if (!after.includes(":") || at === words.length - 1) return;
@@ -115,28 +117,21 @@ function readColons(scan: Scan, cell: Cell): void {
   });
 }
 
-/* The cell under this one, past one empty line at most. */
-function below(scan: Scan, cell: Cell): Cell | undefined {
-  for (let row = cell.line + 1; row < scan.rows && row <= cell.line + 2; row += 1) {
-    const cells = scan.row(row);
-    if (cells.length > 0)
-      return cells.find((each) => each.left < cell.right && cell.left < each.right);
-  }
-  return undefined;
-}
-
 /*
  * "City or town" on a line of its own, as a form prints it, and "Oakland" under it.
  * What comes after its first sentence is advice: "If you have a foreign address, …".
  */
 const isHeadWord = (word: PlaceWord) =>
   isFormWord(word.text) || isSmall(word) || /^(?:post|office|..?)$/i.test(word.text);
-function readHeading(scan: Scan, cell: Cell): void {
+function readHeading(scan: Scan, cell: PlaceCell): void {
   const stop = cell.words.findIndex(({ after }) => after.includes("."));
   const words = stop > 1 ? cell.words.slice(0, stop + 1) : cell.words;
   if (!words.every(isHeadWord)) return;
   const said = saidBy(labelFromPrint(textOf(words)));
-  const value = said && below(scan, cell);
+  if (!said) return;
+  /* Under it, past one empty line at most. */
+  const [next, second] = walk(scan.rows, cell.line, cell, 1);
+  const value = (next?.isEmpty ? second : next)?.cell;
   if (!value || value.words.every(isLabel) || value.words.at(-1)!.after.includes(":")) return;
   if (said === "city" && isRest(value.words, true) && value.words.length <= 3) {
     scan.add("CITY", value.words, 0, value.words.length);
@@ -152,8 +147,8 @@ const SPOKEN =
   /^(?:it['\u2019]?s|i['\u2019]?m|i|we|is|am|are|was|in|at|live|lives|living|my|the|address|city|zip|code|sure|yes|yeah|ok|okay)$/i;
 /* A reply to a question for an address, a city or a ZIP code: "2847 stuart, denver 80212". */
 function readAnswer(scan: Scan, said: Set<Said>): void {
-  for (let index = 0; index < scan.rows; index += 1) {
-    for (const cell of scan.row(index)) {
+  for (let index = 0; index < scan.rows.length; index += 1) {
+    for (const cell of scan.rows[index]) {
       readCell(scan, cell, true);
       const first = cell.words.findIndex(({ text }) => !SPOKEN.test(text));
       if (first < 0) continue;
@@ -223,17 +218,17 @@ export function findPlaces({ src, from }: Reading, context: string): Found[] {
   const scan = new Scan(src, from);
   if (said) readSaid(scan, said, context);
   else if (questions.size > 0) readAnswer(scan, questions);
-  for (let index = 0; index < scan.rows; index += 1) {
+  for (let index = 0; index < scan.rows.length; index += 1) {
     if (!scan.hinted(index)) continue;
-    for (const cell of scan.row(index)) {
+    for (const cell of scan.rows[index]) {
       readCell(scan, cell);
       readCountry(scan, cell);
       readColons(scan, cell);
     }
-    readColumns(scan, scan.row(index));
+    readColumns(scan, scan.rows[index]);
   }
-  for (let index = 1; index < scan.rows; index += 1) {
-    if (scan.hinted(index - 1)) for (const cell of scan.row(index - 1)) readHeading(scan, cell);
+  for (let index = 1; index < scan.rows.length; index += 1) {
+    if (scan.hinted(index - 1)) for (const cell of scan.rows[index - 1]) readHeading(scan, cell);
     if (scan.hinted(index - 1) || scan.hinted(index)) readBreak(scan, index - 1);
   }
   readLabels(scan);

@@ -1,3 +1,4 @@
+import type { Cell } from "../redact/grid";
 import type { Page, Word } from "./page";
 import { unwrapped } from "./wraps";
 
@@ -126,3 +127,17 @@ export function layOut(page: Page): Layout {
   });
   return { text, lines };
 }
+
+/*
+ * The page's lines as rows of cells, by the places on the page: small print is wider in the
+ * text than on paper, and shifts what stands beside it.
+ */
+export const rowsOn = ({ text, lines }: Layout): Cell[][] =>
+  lines.map((line) =>
+    line.map(({ start, end, x0, x1 }) => ({
+      text: text.slice(start, end),
+      start,
+      from: x0,
+      to: x1,
+    })),
+  );

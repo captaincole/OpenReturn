@@ -1,5 +1,6 @@
-import { type Cell, isStreetLine, labeledIn, overAddressesIn, rowsOf } from "./columns";
+import { isStreetLine, labeledIn, overAddressesIn } from "./columns";
 import type { OnPage } from "./find";
+import { type Cell, rowsOf } from "./grid";
 import type { Found } from "./idFields";
 import { labelFromPrint } from "./idFields";
 import { type Reading, TOKEN_CHAR } from "./idText";

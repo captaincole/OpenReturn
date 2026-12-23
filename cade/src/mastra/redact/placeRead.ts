@@ -16,7 +16,7 @@ import {
   streetWords,
   unitWords,
 } from "./placeForms";
-import { type Cell, isEnd, type PlaceWord } from "./placeLines";
+import { isEnd, type PlaceCell, type PlaceWord } from "./placeLines";
 import { addAbove, IS_ZIP, ROUND, type Scan, stateWords, textOf } from "./placeScan";
 import {
   ALSO_NAMES,
@@ -217,8 +217,8 @@ function addAbroad(scan: Scan, words: PlaceWord[], at: number, from: number): nu
 }
 
 /* "Santa" at the end of a line, and "Fe, NM 87505" on the next. */
-function addFirstWord(scan: Scan, cell: Cell): void {
-  const words = cell.line > 0 ? scan.row(cell.line - 1).at(-1)?.words : undefined;
+function addFirstWord(scan: Scan, cell: PlaceCell): void {
+  const words = scan.rows[cell.line - 1]?.at(-1)?.words;
   const last = words?.at(-1);
   if (!words || !last || isEnd(last) || !isCapital(last)) return;
   if (CITY_FIRST.has(last.text.toLowerCase()))
@@ -226,7 +226,7 @@ function addFirstWord(scan: Scan, cell: Cell): void {
 }
 
 /* Every address or part of one that a cell holds. */
-export function readCell(scan: Scan, cell: Cell, answer = false): void {
+export function readCell(scan: Scan, cell: PlaceCell, answer = false): void {
   const { words } = cell;
   /* Where the last part of an address on this line ended; 0 before the first. */
   let from = 0;
@@ -284,8 +284,8 @@ export function readCell(scan: Scan, cell: Cell, answer = false): void {
  * "53711. Pub. 590-B …". A part that lies across is one value on each line.
  */
 export function readBreak(scan: Scan, index: number): void {
-  const upper = scan.row(index).at(-1);
-  const lower = scan.row(index + 1).find((each) => upper && each.left < upper.right);
+  const upper = scan.rows[index].at(-1);
+  const lower = scan.rows[index + 1].find((each) => upper && each.from < upper.to);
   if (!upper || !lower) return;
   const head = upper.words.slice(-REACH);
   readCell(scan, { ...upper, words: [...head, ...lower.words.slice(0, REACH)] });
@@ -293,16 +293,16 @@ export function readBreak(scan: Scan, index: number): void {
 
 /* Two cells that a wide space parts in the middle of an address: "Denver," and "CO 80212", "Denver, CO" and "80212". */
 const NEAR = 6;
-function isParted(left: Cell, right: Cell): boolean {
+function isParted(left: PlaceCell, right: PlaceCell): boolean {
   if (stateWords(right.words, 0)) return left.words.at(-1)!.after.includes(",");
   const state = left.words.at(-1)!;
   const zip = right.words[0].text;
   const comma = left.words.at(-2)?.after.includes(",");
-  return !!comma && right.left - left.right <= NEAR && IS_ZIP.test(zip) && zipFits(state.text, zip);
+  return !!comma && right.from - left.to <= NEAR && IS_ZIP.test(zip) && zipFits(state.text, zip);
 }
 
 /* "DENVER", "CO" and "80212" in three columns, under a street in the first one's. */
-export function readColumns(scan: Scan, cells: Cell[]): void {
+export function readColumns(scan: Scan, cells: PlaceCell[]): void {
   cells.forEach((cell, index) => {
     const { words } = cell;
     const [city, zip] = [cells[index - 1], cells[index + 1]];

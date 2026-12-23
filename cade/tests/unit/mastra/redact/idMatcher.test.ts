@@ -846,8 +846,7 @@ describe("a page, which knows more than its text", () => {
   const page = {
     boxed: [],
     whole: () => true,
-    above: () => [],
-    below: () => [],
+    rows: [],
     scanned: false,
   };
   const values = (text: string, whole: (value: string) => boolean) =>
