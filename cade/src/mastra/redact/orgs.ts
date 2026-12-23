@@ -8,6 +8,7 @@ import { COMPANY, ENDING_WORDS, hasEnding, isSure, MAY_END, OF_PLACE } from "./o
 import { orgsInReply, orgsInTalk } from "./orgTalk";
 import {
   isCompany,
+  isHeading,
   isKindOnly,
   isLabelText,
   isLabelWords,
@@ -34,16 +35,18 @@ import { fold, isEverydayText, isOneWord, isOwnWord } from "./words";
  * and the securities in a table of trades or dividends.
  */
 
-type Span = Pick<Found, "start" | "end">;
+/* `explicit: false`: it may as well be a person, whom names.ts knows better. */
+type Span = Pick<Found, "start" | "end"> & { explicit?: boolean };
 
 /* A name goes to its first note, number or gap: "Acme Corp (the Company)", "Acme Corp    Page 1". */
 const NOTE =
   /^[^\n\t(|]*?(?=\s*(?:$|[\n\t(|]| {2,}| #?[\d-]*\d{4}|; | - |, (?:as|a|an|its|c\/o|dba|d\/b\/a) ))/;
 /*
- * The name that stands at `start`, on one line, unless it is no company's. `labeled`:
- * a label says that it is one, so two words nobody knows are not taken for a person.
+ * The name that stands at `start`, on one line, unless it is no company's. Over an address,
+ * where no label says that it is one, two words nobody knows are a person (names.ts). At
+ * the head of a document they may be either.
  */
-function firmAt(src: string, start: number, labeled = true): Span[] {
+function firmAt(src: string, start: number, by: "label" | "address" | "head" = "label"): Span[] {
   const text = NOTE.exec(src.slice(start, start + 120))?.[0].replace(/[\s,;:]+$/, "") ?? "";
   const letters = text.match(/\p{L}/gu)?.length ?? 0;
   /* "Reno, NV 89501" with its ZIP code, which no name goes over. */
@@ -60,7 +63,8 @@ function firmAt(src: string, start: number, labeled = true): Span[] {
   if (/: /.test(text) || src[start + text.length] === ":" || isMostlySmall(text)) return [];
   /* In small letters it is prose, but a scan may read "vanguard Retirement Services". */
   if (!/^(?:\p{Lu}|\d|\p{Lo}|\p{Ll}\p{Lu}|\p{Ll}+ \p{Lu}.*\p{Lu})/u.test(text)) return [];
-  const isOne = isPersonName(text) || (!labeled && isSomeone(personAt(text, 0)));
+  const isOne =
+    by !== "head" && (isPersonName(text) || (by === "address" && isSomeone(personAt(text, 0))));
   if (isOne && !isBusiness(text)) return [];
   const end = start + text.length;
   return [{ start, end }, ...(hasEnding(text) ? [] : restAcross(src, end))];
@@ -130,9 +134,26 @@ function inColumns(src: string): Span[] {
       ),
     ),
     ...overAddressesIn(rows).flatMap((cells) =>
-      cells.flatMap(({ start }) => firmAt(src, start, false)),
+      cells.flatMap(({ start }) => firmAt(src, start, "address")),
     ),
+    ...inHead(src, rows),
   ];
+}
+
+/*
+ * The head of a document: the first line, when what comes next says how to reach who
+ * wrote it, or what the document is: "Okonedo Dental    INVOICE", "Little Acorns / (512) 555-0101".
+ */
+const HEADED =
+  /^(?:(?:phone|tel|fax|call|office|cell)\b.{0,3})?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}|^\S+@\S+\.\w|^(?:https?:\/\/)?(?:www\.)?[\w-]+\.(?:[\w-]+\.)*[a-z]{2,}\b|\b(?:e?in|tax id|license|invoice|receipt|statements?|summary|1099|1098|k-1|w-2|letter|bill|report)\b/i;
+function inHead(src: string, rows: Cell[][]): Span[] {
+  const [first = [], second = []] = rows.filter((cells) => cells.length > 0);
+  const next = [...first.slice(1), ...second];
+  return first.flatMap(({ start, text }) =>
+    next.some((cell) => cell.text !== text && HEADED.test(cell.text)) && !isHeading(text)
+      ? firmAt(src, start, "head").map((span) => ({ ...span, explicit: false }))
+      : [],
+  );
 }
 const afterColons = (src: string): Span[] =>
   [...src.matchAll(COLON)].flatMap(({ index, 0: match, 1: label }) =>
@@ -252,5 +273,5 @@ export function findOrgs({ src, from }: Reading, context: string): Found[] {
   ];
   return spans
     .filter((span) => !touchesToken(src, span))
-    .map((span) => ({ ...span, kind: "ORG", explicit: true }));
+    .map((span) => ({ explicit: true, ...span, kind: "ORG" }));
 }

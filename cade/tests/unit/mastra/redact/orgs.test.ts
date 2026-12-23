@@ -67,6 +67,29 @@ describe("the name of a company", () => {
     expect(orgs(`${label}\n${lines}`)).toEqual(["THE LELAND STANFORD", "JUNIOR UNIVERSITY"]);
   });
 
+  it("over an address on one line, around the same middle or edge", () => {
+    const address = "88 Mill Street, Bend, OR 97701 | (541) 555-0177";
+    expect(orgs(`Okonedo & Daughters Tax\n${address}\n\nClient: Lee`)).toEqual([
+      "Okonedo & Daughters Tax",
+    ]);
+    expect(orgs(`${" ".repeat(14)}Bright Beginnings\n${address}`)).toEqual(["Bright Beginnings"]);
+    for (const heading of ["Overnight Mail", "Rental Property 1", "Travis County Tax Office"])
+      expect(orgs(`${heading}\n${address}`)).toEqual([]);
+  });
+
+  it.each([
+    ["Bright Beginnings\n(512) 555-0101", ["Bright Beginnings"]],
+    ["Okonedo Tax Prep\ntaxes@okonedo.example\n\nEngagement letter", ["Okonedo Tax Prep"]],
+    ["Coldwater Vet          INVOICE\nDate 03/14/2024", ["Coldwater Vet"]],
+    ["Morgan Stanley\nCONSOLIDATED 1099 TAX STATEMENT", ["Morgan Stanley"]],
+    ["Okonedo Adeyemi      Receipt", ["Okonedo Adeyemi"]],
+    ["St. Adeyemi Parish\nContribution Statement", ["St. Adeyemi Parish"]],
+    ["Customer Service\n(512) 555-0100", []],
+    ["Closing Disclosure\nStatement date 6/1/2024", []],
+    ["Form 1040\nU.S. Individual Income Tax Return\n(800) 829-1040", []],
+    ["Notes\nBright Beginnings\n(512) 555-0101", []],
+  ])("at the head of a document: %j", (text, expected) => expect(orgs(text)).toEqual(expected));
+
   it("where a scan parts it, or puts another column's line under it", () => {
     const label = "PAYER'S name, street address";
     expect(orgs(`${label}\nAlamo    Title    Company`)).toEqual(["Alamo", "Title", "Company"]);

@@ -1,5 +1,6 @@
 import { labelFromPrint } from "./idFields";
 import { type NameLabel, nameLabel } from "./nameLabels";
+import { isHeading } from "./orgWords";
 
 /*
  * What stands below a label or above an address, by the lines and columns of a text
@@ -97,6 +98,12 @@ export function addressLines(lines: string[]): number {
   const city = texts.findIndex((text) => CITY.test(text));
   return texts.slice(0, city + 1).every(isStreetLine) ? city + 1 : 0;
 }
+/* On one line with its street, as a letterhead has it: "88 Mill St, Bend, OR 97701 | (541) 555-0177". */
+const IN_ONE =
+  /^(?:\d|P\.? ?O\.? ?B(?:ox|OX) )[^|]{3,60}[ ,] ?\p{L}[\p{L}.' -]+,? +[A-Z]{2},? +\d{5}(?![\d,.])/u;
+/* From one edge, or around one middle. */
+const isInLine = (one: Cell, other: Cell) =>
+  Math.abs(one.from - other.from) <= 2 || Math.abs(one.from + one.to - other.from - other.to) <= 4;
 const CARE_OF = /^(?:c\/o|attn:?|(?:(?:mail|bill|sent?|pay|remit) )?to:|from:) +/i;
 const MOST_ABOVE = 6;
 /* Rows between them that hold only what stands in another column, or nothing. */
@@ -109,18 +116,22 @@ const MOST_EMPTY = 2;
 export const overAddressesIn = (rows: Rows): Cell[][] =>
   rows.flatMap((cells, row) =>
     cells.flatMap((city) => {
-      if (!CITY.test(city.text)) return [];
+      const inOne = IN_ONE.test(city.text);
+      if (!inOne && !CITY.test(city.text)) return [];
+      let street = inOne;
       const above: Cell[] = [];
-      let street = false;
       let empty = 0;
       for (let next = row - 1; next >= Math.max(0, row - MOST_ABOVE); next -= 1) {
-        const cell = rows[next].find(({ from }) => Math.abs(from - city.from) <= 2);
+        const cell = rows[next].find((each) => isInLine(each, city));
         if (!cell && above.length === 0 && (empty += 1) <= MOST_EMPTY) continue;
         if (!cell || (above.length > 0 && STREET.test(cell.text))) break;
         if (STREET.test(cell.text)) street = true;
         else {
           const care = CARE_OF.exec(cell.text)?.[0].length ?? 0;
-          above.push({ ...cell, start: cell.start + care, text: cell.text.slice(care) });
+          const text = cell.text.slice(care);
+          /* Over one line a heading is as likely: "Rental Property / 12 Elm St, Reno, NV 89501". */
+          if (inOne && isHeading(text)) break;
+          above.push({ ...cell, start: cell.start + care, text });
         }
       }
       return street && above.length > 0 ? [above] : [];

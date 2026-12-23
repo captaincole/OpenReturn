@@ -3,7 +3,7 @@ import { FORM_WORDS, nameLabel } from "./nameLabels";
 import { beforeTrade, coreOf, hasEnding, isSure } from "./orgEndings";
 import { isBusiness, isPerson, personAt } from "./people";
 import { isState } from "./placeWords";
-import { fold, isEveryday, isEverydayText, isGiven, isOwnWord } from "./words";
+import { fold, isEveryday, isEverydayText, isGiven, isOwnText, isOwnWord } from "./words";
 
 /*
  * What the name of an employer, a payer or a school looks like, and what only looks
@@ -39,13 +39,17 @@ export function isCompany(text: string): boolean {
   return !isEverydayText(own.replace(/[^\p{L}' -]/gu, "").trim());
 }
 
+/* Words of our own alone: "Overnight Mail", "Rental Property", but not "Better Home Loans". */
+export const isHeading = (text: string) =>
+  isOwnText(text) && !hasEnding(text) && beforeTrade(text) === undefined;
+
 /*
  * Bodies whose name decides the tax, and which are nobody's employer in particular:
  * interest of the US Treasury is free of state tax, a state's bond may be free of
  * both, a state's refund or unemployment pay is taxed by who paid it.
  */
 const PUBLIC =
-  /(?<!\p{L})(?:(?:u\.? ?s\.?|united states|federal) (?:treasury|government|savings bonds?|dept|department|postal|office|army|navy|air force|marine|coast guard|district court)|treasury ?direct|(?:department|dept\.?|bureau|board|office|division|secretary) of|internal revenue|irs|social security|ssa|railroad retirement|veterans? affairs|medicare|medicaid|medi-cal|opm|dfas|defense finance|fema|state of|commonwealth of|(?:city|town|village|borough|county|township|port|territory|government)(?: and county)? of|district of columbia|franchise tax|ftb|employment (?:development|security)|edd|workforce|unemployment|comptroller|state (?:treasurer|controller|comptroller|disbursement|revenue|tax|department|office|labor)|revenue (?:office|service|department|division|agency)|(?:tax|taxation|revenue|labor) (?:commission|division|department|bureau|agency)|healthcare\.gov|obamacare|affordable care act|aca|covered california|marketplace|municipal|muni|housing (?:authority|finance)|(?:transit|transportation|water|power|port|airport|turnpike|redevelopment|development|finance|public|utility|facilities) (?:authority|agency|district)|(?:school|water|utility|irrigation|sanitation|sewer|fire|hospital|community college|improvement) district|federal reserve|fdic|pension benefit guaranty)(?!\p{L})|\p{L}(?: county| parish| township)$/iu;
+  /(?<!\p{L})(?:(?:u\.? ?s\.?|united states|federal) (?:treasury|government|savings bonds?|dept|department|postal|office|army|navy|air force|marine|coast guard|district court)|treasury ?direct|(?:department|dept\.?|bureau|board|office|division|secretary) of|internal revenue|irs|social security|ssa|railroad retirement|veterans? affairs|medicare|medicaid|medi-cal|opm|dfas|defense finance|fema|state of|commonwealth of|(?:city|town|village|borough|county|township|port|territory|government)(?: and county)? of|district of columbia|franchise tax|ftb|employment (?:development|security)|edd|workforce|unemployment|comptroller|state (?:treasurer|controller|comptroller|disbursement|revenue|tax|department|office|labor)|revenue (?:office|service|department|division|agency)|(?:tax|taxation|revenue|labor) (?:commission|division|department|bureau|agency|assessor|collector)|county tax|healthcare\.gov|obamacare|affordable care act|aca|covered california|marketplace|municipal|muni|housing (?:authority|finance)|(?:transit|transportation|water|power|port|airport|turnpike|redevelopment|development|finance|public|utility|facilities) (?:authority|agency|district)|(?:school|water|utility|irrigation|sanitation|sewer|fire|hospital|community college|improvement) district|federal reserve|fdic|pension benefit guaranty)(?!\p{L})|^(?!st\.? |saint |.* of ).*\p{L}(?: county| parish| township)$/iu;
 export const isPublicBody = (text: string) => PUBLIC.test(text);
 
 /*
