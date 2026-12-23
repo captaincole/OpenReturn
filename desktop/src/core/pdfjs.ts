@@ -11,7 +11,9 @@ export async function loadPdfjs(): Promise<typeof import("pdfjs-dist")> {
   return pdfjs;
 }
 
-type PdfPage = Awaited<ReturnType<Awaited<ReturnType<typeof import("pdfjs-dist").getDocument>["promise"]>["getPage"]>>;
+type PdfPage = Awaited<
+  ReturnType<Awaited<ReturnType<typeof import("pdfjs-dist").getDocument>["promise"]>["getPage"]>
+>;
 
 /**
  * The text items of one page, as strings. pdf.js's own `getTextContent` reads its stream

@@ -17,17 +17,17 @@ const RELEASES: Record<CorpusLibrary, { version: string; sizeBytes: number | nul
   corpus: { version: corpusManifest.version, sizeBytes: corpusManifest.sizeBytes },
   "law:federal": {
     version: lawManifest.version,
-    sizeBytes: lawManifest.files.find((f) => f.jurisdiction === "federal")?.sizeBytes ?? null,
+    sizeBytes: lawManifest.files.find((file) => file.jurisdiction === "federal")?.sizeBytes ?? null,
   },
   "law:CA": {
     version: lawManifest.version,
-    sizeBytes: lawManifest.files.find((f) => f.jurisdiction === "CA")?.sizeBytes ?? null,
+    sizeBytes: lawManifest.files.find((file) => file.jurisdiction === "CA")?.sizeBytes ?? null,
   },
 };
 
 export function librariesOf(status: CorpusStatus | null): LibraryStatus[] {
   const found = status?.libraries ?? [];
-  return LIBRARY_ORDER.flatMap((library) => found.filter((l) => l.library === library));
+  return LIBRARY_ORDER.flatMap((library) => found.filter((item) => item.library === library));
 }
 
 /** The release name when the file is the published one, else the date it was built here. */

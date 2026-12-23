@@ -122,7 +122,7 @@ export function yearsOf(readings: ShelfReading[]): number[] {
   for (const reading of readings) {
     if (reading.taxYear !== null) years.add(reading.taxYear);
   }
-  return [...years].sort((a, b) => b - a);
+  return [...years].sort((left, right) => right - left);
 }
 
 export function readingTitle(reading: ShelfReading): string {
@@ -208,7 +208,10 @@ function readingOf(row: Record<string, unknown>): ShelfReading {
     label: String(row.label),
     issuer: String(row.issuer ?? ""),
     taxYear: row.tax_year == null ? null : Number(row.tax_year),
-    input: row.input_json == null ? null : (JSON.parse(String(row.input_json)) as Record<string, unknown>),
+    input:
+      row.input_json == null
+        ? null
+        : (JSON.parse(String(row.input_json)) as Record<string, unknown>),
     problem: row.problem == null ? null : String(row.problem),
   };
 }
@@ -301,7 +304,10 @@ export class DocumentShelf {
 
   /** Moves a document to another owner: a studied return that the person marks as their own. */
   async setProfile(documentId: string, profile: ShelfProfile): Promise<void> {
-    await this.kernel.db.execute(`UPDATE shelf_documents SET profile = ? WHERE id = ?`, [profile, documentId]);
+    await this.kernel.db.execute(`UPDATE shelf_documents SET profile = ? WHERE id = ?`, [
+      profile,
+      documentId,
+    ]);
   }
 
   async setStatus(documentId: string, status: ShelfStatus, error: string | null): Promise<void> {
@@ -344,7 +350,9 @@ export class DocumentShelf {
       `DELETE FROM tax_facts WHERE id IN (SELECT fact_id FROM shelf_fact_sources WHERE document_id = ?)`,
       [documentId],
     );
-    await this.kernel.db.execute(`DELETE FROM shelf_fact_sources WHERE document_id = ?`, [documentId]);
+    await this.kernel.db.execute(`DELETE FROM shelf_fact_sources WHERE document_id = ?`, [
+      documentId,
+    ]);
   }
 
   /**

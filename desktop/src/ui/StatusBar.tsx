@@ -7,8 +7,8 @@ import type { DesktopSettings } from "../core/filingStore";
 import { providerLabel } from "../core/modelConfig";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { CorpusStatus, DesktopKernel } from "../kernel/types";
-import { LibraryManager } from "./LibraryManager";
 import { LIBRARY_NAMES, librariesOf, libraryIsOn, libraryVersion } from "./libraryInfo";
+import { LibraryManager } from "./LibraryManager";
 import { ModelSettings } from "./ModelSettings";
 
 type PanelId = "engine" | "library" | "model" | "data";
@@ -53,7 +53,11 @@ function StatusItem(props: {
 }
 
 function Dot(props: { on: boolean; warn?: boolean }) {
-  const color = props.warn ? "var(--warning-fg)" : props.on ? "var(--positive-fg)" : "var(--border-strong)";
+  const color = props.warn
+    ? "var(--warning-fg)"
+    : props.on
+      ? "var(--positive-fg)"
+      : "var(--border-strong)";
   return <span className="inline-block h-2 w-2 rounded-full" style={{ background: color }} />;
 }
 
@@ -78,11 +82,11 @@ export function StatusBar(props: {
 
   useEffect(() => {
     if (!openPanel) return;
-    const onDown = (e: MouseEvent) => {
-      if (!barRef.current?.contains(e.target as Node)) setOpenPanel(null);
+    const onDown = (event: MouseEvent) => {
+      if (!barRef.current?.contains(event.target as Node)) setOpenPanel(null);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenPanel(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenPanel(null);
     };
     window.addEventListener("mousedown", onDown);
     window.addEventListener("keydown", onKey);
@@ -94,7 +98,7 @@ export function StatusBar(props: {
 
   const toggle = (id: PanelId) => () => setOpenPanel((current) => (current === id ? null : id));
   const libraries = librariesOf(corpusStatus);
-  const corpus = libraries.find((l) => l.library === "corpus");
+  const corpus = libraries.find((library) => library.library === "corpus");
   const openSettings = () => {
     setOpenPanel(null);
     props.onOpenSettings();
@@ -116,7 +120,7 @@ export function StatusBar(props: {
             <>
               <Dot on />
               <span>Tax engine</span>
-              {summary && <span className="tabular-nums font-mono">{summary.elapsedMs} ms</span>}
+              {summary && <span className="font-mono tabular-nums">{summary.elapsedMs} ms</span>}
             </>
           }
         >
@@ -132,9 +136,13 @@ export function StatusBar(props: {
               <dt style={{ color: "var(--text-secondary)" }}>Last calculation</dt>
               <dd className="tabular-nums">{summary.elapsedMs} ms</dd>
               <dt style={{ color: "var(--text-secondary)" }}>Forms on this return</dt>
-              <dd className="tabular-nums">{summary.forms.filter((f) => f.required).length}</dd>
+              <dd className="tabular-nums">
+                {summary.forms.filter((form) => form.required).length}
+              </dd>
               <dt style={{ color: "var(--text-secondary)" }}>Answers still needed</dt>
-              <dd className="tabular-nums">{summary.pendingFactCount + summary.pendingDecisionCount}</dd>
+              <dd className="tabular-nums">
+                {summary.pendingFactCount + summary.pendingDecisionCount}
+              </dd>
             </dl>
           )}
         </StatusItem>
@@ -151,11 +159,11 @@ export function StatusBar(props: {
               <>
                 <span>Library: {corpus ? libraryVersion(corpus) : "not installed"}</span>
                 {libraries
-                  .filter((l) => l.library !== "corpus")
-                  .map((l) => (
-                    <span key={l.library} className="ml-1.5 flex items-center gap-1.5">
-                      <Dot on={l.exists && libraryIsOn(l.library, settings)} />
-                      {LIBRARY_NAMES[l.library].short}
+                  .filter((library) => library.library !== "corpus")
+                  .map((library) => (
+                    <span key={library.library} className="ml-1.5 flex items-center gap-1.5">
+                      <Dot on={library.exists && libraryIsOn(library.library, settings)} />
+                      {LIBRARY_NAMES[library.library].short}
                     </span>
                   ))}
               </>
@@ -195,8 +203,8 @@ export function StatusBar(props: {
           <PanelTitle>Models</PanelTitle>
           {!modelReady && (
             <p className="mb-3 leading-relaxed" style={{ color: "var(--warning-fg)" }}>
-              {providerLabel(settings.provider)} has no key or address yet. Your data stays readable;
-              Cade cannot answer until a model is connected.
+              {providerLabel(settings.provider)} has no key or address yet. Your data stays
+              readable; Cade cannot answer until a model is connected.
             </p>
           )}
           <ModelSettings
@@ -222,7 +230,9 @@ export function StatusBar(props: {
             Returns, facts and documents are in one file on this computer. Only the messages you
             send to Cade go to the model you chose.
           </p>
-          <div className="mt-2.5 break-all font-mono text-[12px]">{corpusStatus?.appDbPath ?? "—"}</div>
+          <div className="mt-2.5 font-mono text-[12px] break-all">
+            {corpusStatus?.appDbPath ?? "—"}
+          </div>
           <button onClick={openSettings} className="desktop-btn mt-3.5 h-8 px-3 text-[12.5px]">
             Back up or change settings…
           </button>

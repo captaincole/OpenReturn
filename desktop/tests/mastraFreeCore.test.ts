@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { runAgentTurn } from "../src/core/agent";
 import { cadeAgent, connectCade } from "../src/core/cade";
 import { runAskTaxCode, runGroundDecision } from "../src/core/canon";
-import { FilingStore, LOCAL_USER_ID } from "../src/core/filingStore";
+import { FilingStore } from "../src/core/filingStore";
 import { ThreadMemoryStore } from "../src/core/memory";
 import { createSqliteKernel } from "./support/sqliteKernel";
 
@@ -52,12 +52,15 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
     const kernel = await createSqliteKernel({
       onStreamRequest: async (request, emit) => {
         const body = JSON.parse(request.body) as { tools?: Array<{ name: string }> };
-        seenToolSets.push((body.tools ?? []).map((t) => t.name));
+        seenToolSets.push((body.tools ?? []).map((tool) => tool.name));
         turnNumber += 1;
         emit({ type: "status", status: 200 });
         if (turnNumber === 1) {
           emitAll(emit, anthropicToolUseSse("tc-1", "skill", { name: "w-2" }));
-          emitAll(emit, anthropicToolUseSse("tc-2", "load_tool", { toolName: "ingest-w2-structured" }));
+          emitAll(
+            emit,
+            anthropicToolUseSse("tc-2", "load_tool", { toolName: "ingest-w2-structured" }),
+          );
         } else if (turnNumber === 2) {
           emitAll(
             emit,
@@ -84,7 +87,10 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
             }),
           );
         } else {
-          emitAll(emit, anthropicTextSse("Recorded your Brightside Logistics W-2 ($79,000 in box 1)."));
+          emitAll(
+            emit,
+            anthropicTextSse("Recorded your Brightside Logistics W-2 ($79,000 in box 1)."),
+          );
         }
         emit({ type: "done" });
       },
@@ -121,7 +127,7 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
     expect(streamedDeltas.join("")).toContain("$79,000");
 
     const facts = await store.listFacts(filing.id);
-    expect(facts.some((f) => f.key === "employer.brightside-logistics")).toBe(true);
+    expect(facts.some((fact) => fact.key === "employer.brightside-logistics")).toBe(true);
     const wm = await memory.getWorkingMemory(threadId);
     expect(wm.plan).toEqual([{ id: "w2", title: "Record Brightside W-2", status: "done" }]);
   });
@@ -154,7 +160,9 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
           return {
             status: 200,
             body: JSON.stringify({
-              content: [{ type: "tool_use", input: { queries: ["2025 single standard deduction"] } }],
+              content: [
+                { type: "tool_use", input: { queries: ["2025 single standard deduction"] } },
+              ],
             }),
           };
         }
@@ -230,7 +238,12 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
           return {
             status: 200,
             body: JSON.stringify({
-              content: [{ type: "tool_use", input: { queries: ["California Form 540 residency filing requirement"] } }],
+              content: [
+                {
+                  type: "tool_use",
+                  input: { queries: ["California Form 540 residency filing requirement"] },
+                },
+              ],
             }),
           };
         }
@@ -246,7 +259,8 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
                   citations: [
                     {
                       blockId: "ftb-540::p6::b2",
-                      quote: "Full-year California residents with gross income over the threshold must file Form 540.",
+                      quote:
+                        "Full-year California residents with gross income over the threshold must file Form 540.",
                       citation: "ignored",
                     },
                   ],
@@ -289,7 +303,7 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
 
     const runs = await store.getReviewRuns(decisionId);
     expect(runs).toHaveLength(1);
-    expect(runs[0].steps.map((s) => s.stepKind)).toEqual(["formulate", "gather", "rule"]);
+    expect(runs[0].steps.map((step) => step.stepKind)).toEqual(["formulate", "gather", "rule"]);
   });
 
   it("confirms unchanged prior-year carryforward fields without overwriting existing 2025 facts", async () => {
@@ -327,6 +341,6 @@ describe("Full Mastra-free Cade + Canon Core (Single-User Desktop)", () => {
     expect(res.recorded).toContain("decisions.filing_status");
     expect(res.recorded).toContain("identity.occupation");
     expect(res.recorded).toContain("identity.address.city");
-    expect(res.skipped.some((s) => s.key === "identity.address.street")).toBe(true);
+    expect(res.skipped.some((entry) => entry.key === "identity.address.street")).toBe(true);
   });
 });

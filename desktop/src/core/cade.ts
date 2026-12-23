@@ -7,7 +7,7 @@
 import { z } from "zod";
 import { cadeInstructions } from "../../../cade/src/mastra/agents/cade.instructions";
 import { cadeDeductionsInstructions } from "../../../cade/src/mastra/agents/cadeDeductions.instructions";
-import { setAppDbClient, ensureAppSchema } from "../../../cade/src/mastra/db/appDb";
+import { ensureAppSchema, setAppDbClient } from "../../../cade/src/mastra/db/appDb";
 import { topicSkills } from "../../../cade/src/mastra/skills";
 import { listAIDecisions, recordAIDecision } from "../../../cade/src/mastra/tools/core/aiDecisions";
 import { recordAssumptions } from "../../../cade/src/mastra/tools/core/assumptions";
@@ -143,7 +143,9 @@ export function documentReaders(): AgentTool[] {
 export function readerInstructions(toolName: string): string {
   return topicSkills
     .filter((topic) =>
-      (Object.values(topic.tools) as unknown as MastraLikeTool[]).some((tool) => tool.id === toolName),
+      (Object.values(topic.tools) as unknown as MastraLikeTool[]).some(
+        (tool) => tool.id === toolName,
+      ),
     )
     .map((topic) => topic.skill.instructions)
     .join("\n\n");

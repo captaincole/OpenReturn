@@ -22,7 +22,11 @@ import {
 import type { FilingRecord, FilingStore } from "./filingStore";
 import type { LlmAttachment, ModelConfig } from "./llm";
 import { callOneTool } from "./oneToolCall";
-import { extractPriorYearReturn, recordPriorYearExtract, type PriorYearExtract } from "./priorYearIngest";
+import {
+  extractPriorYearReturn,
+  recordPriorYearExtract,
+  type PriorYearExtract,
+} from "./priorYearIngest";
 import { zodToParameters, type AgentTool } from "./tools";
 
 const NO_READER = "none";
@@ -32,10 +36,22 @@ const sortSchema = z.object({
   forms: z
     .array(
       z.object({
-        reader: z.string().describe(`The reader's name from the list, or "${NO_READER}" when no reader fits.`),
-        label: z.string().describe('What the form is, as a person names it: "W-2", "Form 1099-DIV".'),
-        issuer: z.string().default("").describe("Who issued it: the employer, the bank, the broker. Empty when not printed."),
-        taxYear: z.number().int().nullable().default(null).describe("The tax year printed on the form; null when none is printed."),
+        reader: z
+          .string()
+          .describe(`The reader's name from the list, or "${NO_READER}" when no reader fits.`),
+        label: z
+          .string()
+          .describe('What the form is, as a person names it: "W-2", "Form 1099-DIV".'),
+        issuer: z
+          .string()
+          .default("")
+          .describe("Who issued it: the employer, the bank, the broker. Empty when not printed."),
+        taxYear: z
+          .number()
+          .int()
+          .nullable()
+          .default(null)
+          .describe("The tax year printed on the form; null when none is printed."),
       }),
     )
     .default([]),
@@ -44,7 +60,9 @@ const sortSchema = z.object({
 const SORT_TOOL = "describe_document";
 
 function readerList(readers: AgentTool[]): string {
-  const documentLines = readers.map((reader) => `- ${reader.name}: ${reader.description.split("\n")[0]}`);
+  const documentLines = readers.map(
+    (reader) => `- ${reader.name}: ${reader.description.split("\n")[0]}`,
+  );
   const filedReturnLine = `- ${FILED_RETURN_READER}: A complete filed income tax return: Form 1040 or California Form 540 with its schedules, forms and worksheets.`;
   return [filedReturnLine, ...documentLines].join("\n");
 }
@@ -60,7 +78,12 @@ async function readFiledReturn(args: {
   onStage: (stage: string) => void;
 }): Promise<NewReading> {
   const { document, form } = args;
-  const base = { toolName: FILED_RETURN_READER, label: form.label, issuer: "", taxYear: form.taxYear };
+  const base = {
+    toolName: FILED_RETURN_READER,
+    label: form.label,
+    issuer: "",
+    taxYear: form.taxYear,
+  };
   if (document.mimeType !== "application/pdf") {
     return { ...base, input: null, problem: "A filed return must be a PDF." };
   }
@@ -101,7 +124,12 @@ async function readOneForm(args: {
   form: z.infer<typeof sortSchema>["forms"][number];
 }): Promise<NewReading> {
   const { reader, form } = args;
-  const base = { toolName: reader.name, label: form.label, issuer: form.issuer, taxYear: form.taxYear };
+  const base = {
+    toolName: reader.name,
+    label: form.label,
+    issuer: form.issuer,
+    taxYear: form.taxYear,
+  };
   try {
     const raw = await callOneTool({
       kernel: args.kernel,
@@ -121,7 +149,11 @@ async function readOneForm(args: {
     });
     const checked = reader.inputSchema.safeParse(raw);
     if (!checked.success) {
-      return { ...base, input: null, problem: `The reading did not pass the reader's check: ${checked.error.message}` };
+      return {
+        ...base,
+        input: null,
+        problem: `The reading did not pass the reader's check: ${checked.error.message}`,
+      };
     }
     const input = checked.data as Record<string, unknown>;
     return { ...base, taxYear: yearIn(input, form.taxYear), input, problem: null };
@@ -156,7 +188,9 @@ export async function analyzeDocument(args: {
       maxPages: MAX_PAGES,
     });
     const readers = documentReaders();
-    const pages = attachment.isPdfNative ? "the PDF" : `${attachment.base64Pages.length} page pictures`;
+    const pages = attachment.isPdfNative
+      ? "the PDF"
+      : `${attachment.base64Pages.length} page pictures`;
     stage(`Finding the forms in the file (${pages} sent to ${model.model})`);
 
     const sorted = sortSchema.parse(
@@ -199,7 +233,17 @@ export async function analyzeDocument(args: {
       const name = form.issuer ? `${form.label} from ${form.issuer}` : form.label;
       stage(`Reading form ${index + 1} of ${forms.length}: ${name}`);
       if (form.reader === FILED_RETURN_READER) {
-        readings.push(await readFiledReturn({ kernel, model, document, bytes, attachment, form, onStage: stage }));
+        readings.push(
+          await readFiledReturn({
+            kernel,
+            model,
+            document,
+            bytes,
+            attachment,
+            form,
+            onStage: stage,
+          }),
+        );
         continue;
       }
       const reader = readers.find((candidate) => candidate.name === form.reader);
@@ -247,8 +291,21 @@ export async function analyzeAsFiledReturn(args: {
       provider: model.provider,
       maxPages: MAX_PAGES,
     });
-    const form = { reader: FILED_RETURN_READER, label: "Filed tax return", issuer: "", taxYear: null };
-    const reading = await readFiledReturn({ kernel, model, document, bytes, attachment, form, onStage: stage });
+    const form = {
+      reader: FILED_RETURN_READER,
+      label: "Filed tax return",
+      issuer: "",
+      taxYear: null,
+    };
+    const reading = await readFiledReturn({
+      kernel,
+      model,
+      document,
+      bytes,
+      attachment,
+      form,
+      onStage: stage,
+    });
     stage("Saving the reading");
     await shelf.replaceReadings(document.id, [reading]);
   } catch (err) {

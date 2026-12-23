@@ -9,7 +9,10 @@ export interface LibrarySwitches {
   off: Set<CorpusLibrary>;
 }
 
-export function withLibrarySwitches(kernel: DesktopKernel, switches: LibrarySwitches): DesktopKernel {
+export function withLibrarySwitches(
+  kernel: DesktopKernel,
+  switches: LibrarySwitches,
+): DesktopKernel {
   return {
     ...kernel,
     corpus: {
@@ -17,7 +20,14 @@ export function withLibrarySwitches(kernel: DesktopKernel, switches: LibrarySwit
       async search(args) {
         const library = args.library ?? "corpus";
         if (!switches.off.has(library)) return kernel.corpus.search(args);
-        return { hits: [], elapsedMs: 0, ftsElapsedMs: 0, vectorElapsedMs: 0, scannedVectors: 0, library };
+        return {
+          hits: [],
+          elapsedMs: 0,
+          ftsElapsedMs: 0,
+          vectorElapsedMs: 0,
+          scannedVectors: 0,
+          library,
+        };
       },
     },
   };

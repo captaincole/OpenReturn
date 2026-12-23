@@ -143,13 +143,19 @@ export class ToolAndSkillRegistry {
         "Load one or more tools into your context. Once loaded, tools will be available for use. Pass a single toolName or an array of toolNames to load multiple tools at once.",
       inputSchema: z.object({
         toolName: z.string().optional().describe("The exact name of a tool to load"),
-        toolNames: z.array(z.string()).optional().describe("Array of exact tool names to load in one call"),
+        toolNames: z
+          .array(z.string())
+          .optional()
+          .describe("Array of exact tool names to load in one call"),
       }),
       execute: async (raw) => {
         const { toolName, toolNames } = raw as { toolName?: string; toolNames?: string[] };
         const names = Array.from(new Set([...(toolNames ?? []), ...(toolName ? [toolName] : [])]));
         if (names.length === 0) {
-          return { success: false, message: "You must provide either toolName (string) or toolNames (array) to load." };
+          return {
+            success: false,
+            message: "You must provide either toolName (string) or toolNames (array) to load.",
+          };
         }
         const loaded: string[] = [];
         const notFound: string[] = [];

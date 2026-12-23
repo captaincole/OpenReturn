@@ -25,7 +25,13 @@ const TONE: Record<ChartTone, string> = {
 
 const SMALL_CAPS = "text-[11px] font-semibold uppercase tracking-[0.14em]";
 
-function Card(props: { title: string; subtitle: string; value: string; valueLabel: string; children: ReactNode }) {
+function Card(props: {
+  title: string;
+  subtitle: string;
+  value: string;
+  valueLabel: string;
+  children: ReactNode;
+}) {
   return (
     <div className="rounded-2xl border p-5" style={{ background: "var(--bg-panel)" }}>
       <div className="flex items-start justify-between gap-4">
@@ -38,8 +44,11 @@ function Card(props: { title: string; subtitle: string; value: string; valueLabe
           </div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="tabular-nums text-[24px] font-semibold tracking-tight">{props.value}</div>
-          <div className="tabular-nums mt-0.5 text-[11.5px]" style={{ color: "var(--text-tertiary)" }}>
+          <div className="text-[24px] font-semibold tracking-tight tabular-nums">{props.value}</div>
+          <div
+            className="mt-0.5 text-[11.5px] tabular-nums"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             {props.valueLabel}
           </div>
         </div>
@@ -61,7 +70,10 @@ function Empty(props: { text: string }) {
 function Bar(props: { share: number; color: string }) {
   const width = `${Math.max(props.share * 100, 1.5)}%`;
   return (
-    <div className="h-3 w-full overflow-hidden rounded-full" style={{ background: "var(--bg-subtle)" }}>
+    <div
+      className="h-3 w-full overflow-hidden rounded-full"
+      style={{ background: "var(--bg-subtle)" }}
+    >
       <div className="h-full rounded-full" style={{ width, background: props.color }} />
     </div>
   );
@@ -71,7 +83,10 @@ function IncomeMix(props: { segments: IncomeSegment[]; capitalLossNote: number |
   if (props.segments.length === 0) return <Empty text="No income lines were read." />;
   return (
     <div className="space-y-4">
-      <div className="flex h-3.5 w-full gap-0.5 overflow-hidden rounded-full" style={{ background: "var(--bg-subtle)" }}>
+      <div
+        className="flex h-3.5 w-full gap-0.5 overflow-hidden rounded-full"
+        style={{ background: "var(--bg-subtle)" }}
+      >
         {props.segments.map((segment) => (
           <div
             key={segment.label}
@@ -87,7 +102,7 @@ function IncomeMix(props: { segments: IncomeSegment[]; capitalLossNote: number |
               <span className="h-2.5 w-2.5 rounded-sm" style={{ background: TONE[segment.tone] }} />
               {segment.label}
             </span>
-            <span className="tabular-nums font-medium">
+            <span className="font-medium tabular-nums">
               {formatWholeDollars(segment.amount)}{" "}
               <span className="font-normal" style={{ color: "var(--text-tertiary)" }}>
                 ({segment.sharePct.toFixed(0)}%)
@@ -96,9 +111,12 @@ function IncomeMix(props: { segments: IncomeSegment[]; capitalLossNote: number |
           </div>
         ))}
         {props.capitalLossNote !== null && (
-          <div className="flex items-center justify-between gap-3" style={{ color: "var(--text-secondary)" }}>
+          <div
+            className="flex items-center justify-between gap-3"
+            style={{ color: "var(--text-secondary)" }}
+          >
             <span>Capital loss</span>
-            <span className="tabular-nums font-medium" style={{ color: "var(--danger-fg)" }}>
+            <span className="font-medium tabular-nums" style={{ color: "var(--danger-fg)" }}>
               {formatWholeDollars(props.capitalLossNote)}
             </span>
           </div>
@@ -117,7 +135,7 @@ function RateBars(props: { rates: TaxRateBar[] }) {
         <div key={rate.label}>
           <div className="mb-1.5 flex items-baseline justify-between text-[12.5px]">
             <span style={{ color: "var(--text-secondary)" }}>{rate.label}</span>
-            <span className="tabular-nums font-medium">
+            <span className="font-medium tabular-nums">
               {rate.ratePct.toFixed(1)}%{" "}
               <span className="font-normal" style={{ color: "var(--text-tertiary)" }}>
                 ({formatCompactDollars(rate.taxAmount)})
@@ -146,7 +164,7 @@ function TaxAndPayments(props: { payments: JurisdictionPayment[] }) {
             <div key={line.label}>
               <div className="mb-1 flex items-baseline justify-between">
                 <span style={{ color: "var(--text-secondary)" }}>{line.label}</span>
-                <span className="tabular-nums font-medium">{formatWholeDollars(line.amount)}</span>
+                <span className="font-medium tabular-nums">{formatWholeDollars(line.amount)}</span>
               </div>
               <Bar share={line.amount / largest} color={line.color} />
             </div>
@@ -164,10 +182,18 @@ function settlementRows(data: TaxPictureData): { label: string; value: string; c
   }
   for (const pay of data.payments) {
     if (pay.refund && pay.refund > 0) {
-      rows.push({ label: `${pay.label} refund`, value: formatPlusMinusDollars(pay.refund), color: "var(--positive-fg)" });
+      rows.push({
+        label: `${pay.label} refund`,
+        value: formatPlusMinusDollars(pay.refund),
+        color: "var(--positive-fg)",
+      });
     }
     if (pay.owed && pay.owed > 0) {
-      rows.push({ label: `${pay.label} balance due`, value: formatPlusMinusDollars(-pay.owed), color: "var(--danger-fg)" });
+      rows.push({
+        label: `${pay.label} balance due`,
+        value: formatPlusMinusDollars(-pay.owed),
+        color: "var(--danger-fg)",
+      });
     }
     if (pay.appliedNextYear && pay.appliedNextYear > 0) {
       rows.push({
@@ -191,7 +217,7 @@ function Settlement(props: { data: TaxPictureData }) {
       {rows.map((row) => (
         <div key={row.label} className="flex items-baseline justify-between gap-3">
           <span style={{ color: "var(--text-secondary)" }}>{row.label}</span>
-          <span className="tabular-nums font-medium" style={{ color: row.color }}>
+          <span className="font-medium tabular-nums" style={{ color: row.color }}>
             {row.value}
           </span>
         </div>
@@ -213,7 +239,10 @@ function Summary(props: { data: TaxPictureData }) {
             <div className={SMALL_CAPS} style={{ color: "var(--text-tertiary)" }}>
               {part.title}
             </div>
-            <p className="mt-2 text-[13.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+            <p
+              className="mt-2 text-[13.5px] leading-relaxed"
+              style={{ color: "var(--text-secondary)" }}
+            >
               {part.text}
             </p>
           </div>
@@ -269,7 +298,9 @@ export function TaxPictureView(props: { data: TaxPictureData }) {
           subtitle="Total income tax as a share of AGI"
           value={rate === null ? "—" : `${rate.toFixed(1)}%`}
           valueLabel={
-            data.afterTaxIncome !== null ? `${formatCompactDollars(data.afterTaxIncome)} after tax` : `${data.year}`
+            data.afterTaxIncome !== null
+              ? `${formatCompactDollars(data.afterTaxIncome)} after tax`
+              : `${data.year}`
           }
         >
           <RateBars rates={data.rates} />

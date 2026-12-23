@@ -8,8 +8,8 @@ import { analyzeDocument, recordReadingsInFiling } from "../core/documentAnalysi
 import {
   isReadableFile,
   READABLE_EXTENSIONS,
-  readingTitle,
   readingsToUse,
+  readingTitle,
   yearsOf,
   type DocumentShelf,
   type ShelfDocument,
@@ -44,7 +44,9 @@ async function filesUnder(entry: DroppedEntry): Promise<File[]> {
   const found: File[] = [];
   /* A folder reader gives its entries in batches; an empty batch ends it. */
   for (;;) {
-    const batch = await new Promise<DroppedEntry[]>((done, failed) => reader.readEntries(done, failed));
+    const batch = await new Promise<DroppedEntry[]>((done, failed) =>
+      reader.readEntries(done, failed),
+    );
     if (batch.length === 0) return found;
     for (const child of batch) found.push(...(await filesUnder(child)));
   }
@@ -64,7 +66,10 @@ function sizeText(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function statusOf(document: ShelfDocument, readings: ShelfReading[]): { text: string; color: string } {
+function statusOf(
+  document: ShelfDocument,
+  readings: ShelfReading[],
+): { text: string; color: string } {
   if (document.status === "reading") return { text: "Analyzing…", color: "var(--accent-fg)" };
   if (document.status === "failed") return { text: "Could not analyze", color: "var(--danger-fg)" };
   if (document.status === "new") return { text: "Not analyzed yet", color: "var(--text-tertiary)" };
@@ -102,12 +107,16 @@ function DocumentRow(props: {
           </div>
           <div className="mt-0.5 truncate text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
             {readings.length > 0 ? `${document.filename} · ` : ""}
-            {sizeText(document.sizeBytes)} · <span style={{ color: status.color }}>{status.text}</span>
+            {sizeText(document.sizeBytes)} ·{" "}
+            <span style={{ color: status.color }}>{status.text}</span>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {readings.length > 0 && (
-            <button onClick={() => setOpen((v) => !v)} className="desktop-btn h-8 px-2.5 text-[12.5px]">
+            <button
+              onClick={() => setOpen((previous) => !previous)}
+              className="desktop-btn h-8 px-2.5 text-[12.5px]"
+            >
               {open ? "Hide the reading" : "Show the reading"}
             </button>
           )}
@@ -127,15 +136,28 @@ function DocumentRow(props: {
           </button>
           {confirmRemove ? (
             <>
-              <button onClick={props.onRemove} className="desktop-btn h-8 px-2.5 text-[12.5px]" style={{ color: "var(--danger-fg)" }}>
-                {props.factCount > 0 ? `Remove the file and its ${factsText(props.factCount)}` : "Remove the file"}
+              <button
+                onClick={props.onRemove}
+                className="desktop-btn h-8 px-2.5 text-[12.5px]"
+                style={{ color: "var(--danger-fg)" }}
+              >
+                {props.factCount > 0
+                  ? `Remove the file and its ${factsText(props.factCount)}`
+                  : "Remove the file"}
               </button>
-              <button onClick={() => setConfirmRemove(false)} className="desktop-btn h-8 px-2.5 text-[12.5px]">
+              <button
+                onClick={() => setConfirmRemove(false)}
+                className="desktop-btn h-8 px-2.5 text-[12.5px]"
+              >
                 Keep
               </button>
             </>
           ) : (
-            <button onClick={() => setConfirmRemove(true)} disabled={busy} className="desktop-btn h-8 px-2.5 text-[12.5px]">
+            <button
+              onClick={() => setConfirmRemove(true)}
+              disabled={busy}
+              className="desktop-btn h-8 px-2.5 text-[12.5px]"
+            >
               Remove
             </button>
           )}
@@ -160,7 +182,10 @@ function DocumentRow(props: {
           .filter((reading) => reading.input !== null)
           .map((reading) => (
             <div key={reading.id} className="mt-3">
-              <div className="text-[12.5px] font-semibold" style={{ color: "var(--text-secondary)" }}>
+              <div
+                className="text-[12.5px] font-semibold"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 {readingTitle(reading)}
                 {reading.taxYear !== null ? ` · ${reading.taxYear}` : ""}
               </div>
@@ -203,7 +228,10 @@ export function DocumentsView(props: {
   const folderInput = useRef<HTMLInputElement>(null);
 
   async function refresh() {
-    const [docs, reads] = await Promise.all([shelf.listDocuments(profile), shelf.listReadings(profile)]);
+    const [docs, reads] = await Promise.all([
+      shelf.listDocuments(profile),
+      shelf.listReadings(profile),
+    ]);
     const usePairs = await Promise.all(
       filings.map(async (filing) => [filing.id, await shelf.listUses(filing.id)] as const),
     );
@@ -306,10 +334,13 @@ export function DocumentsView(props: {
       store,
       filing,
       readings: toUse,
-      filenameOf: (documentId) => documents.find((d) => d.id === documentId)?.filename ?? "a stored file",
+      filenameOf: (documentId) =>
+        documents.find((document) => document.id === documentId)?.filename ?? "a stored file",
     });
     setWorking(null);
-    const failures = result.failed.map((f) => `${readingTitle(f.reading)}: ${f.problem}`);
+    const failures = result.failed.map(
+      (failure) => `${readingTitle(failure.reading)}: ${failure.problem}`,
+    );
     setNotice(
       [`${result.recorded.length} readings added to ${filing.title}.`, ...failures].join(" "),
     );
@@ -319,7 +350,10 @@ export function DocumentsView(props: {
 
   const readingsByDocument = new Map<string, ShelfReading[]>();
   for (const reading of readings) {
-    readingsByDocument.set(reading.documentId, [...(readingsByDocument.get(reading.documentId) ?? []), reading]);
+    readingsByDocument.set(reading.documentId, [
+      ...(readingsByDocument.get(reading.documentId) ?? []),
+      reading,
+    ]);
   }
 
   /* A document sits under the newest tax year its readings name. */
@@ -328,10 +362,14 @@ export function DocumentsView(props: {
     const year = yearsOf(readingsByDocument.get(document.id) ?? [])[0] ?? null;
     groups.set(year, [...(groups.get(year) ?? []), document]);
   }
-  const knownYears = [...groups.keys()].filter((year): year is number => year !== null).sort((a, b) => b - a);
+  const knownYears = [...groups.keys()]
+    .filter((year): year is number => year !== null)
+    .sort((left, right) => right - left);
   const groupOrder: Array<number | null> = groups.has(null) ? [...knownYears, null] : knownYears;
 
-  const notAnalyzed = documents.filter((d) => d.status === "new" || d.status === "failed");
+  const notAnalyzed = documents.filter(
+    (document) => document.status === "new" || document.status === "failed",
+  );
   const offers = filings
     .map((filing) => ({
       filing,
@@ -342,15 +380,15 @@ export function DocumentsView(props: {
   return (
     <div
       className="h-full overflow-y-auto px-8 py-6"
-      onDragOver={(e) => {
-        e.preventDefault();
+      onDragOver={(event) => {
+        event.preventDefault();
         setDragOver(true);
       }}
       onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
+      onDrop={(event) => {
+        event.preventDefault();
         setDragOver(false);
-        void droppedFiles(e.dataTransfer).then(addFiles);
+        void droppedFiles(event.dataTransfer).then(addFiles);
       }}
     >
       <div className="mx-auto max-w-[820px] space-y-5">
@@ -362,7 +400,10 @@ export function DocumentsView(props: {
           }}
         >
           <div className="text-[16px] font-semibold">Add your tax documents</div>
-          <p className="mt-1 text-[14px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+          <p
+            className="mt-1 text-[14px] leading-relaxed"
+            style={{ color: "var(--text-secondary)" }}
+          >
             Add files, or the whole folder where you keep them: W-2s, 1099s, 1098s, statements. The
             app keeps a copy on this computer, reads each file once, and each return takes the
             readings of its tax year.
@@ -384,9 +425,9 @@ export function DocumentsView(props: {
             multiple
             accept=".pdf,.png,.jpg,.jpeg,.webp"
             className="hidden"
-            onChange={(e) => {
-              const picked = Array.from(e.target.files ?? []);
-              e.target.value = "";
+            onChange={(event) => {
+              const picked = Array.from(event.target.files ?? []);
+              event.target.value = "";
               void addFiles(picked);
             }}
           />
@@ -395,19 +436,25 @@ export function DocumentsView(props: {
             type="file"
             multiple
             className="hidden"
-            onChange={(e) => {
-              const picked = Array.from(e.target.files ?? []);
-              e.target.value = "";
+            onChange={(event) => {
+              const picked = Array.from(event.target.files ?? []);
+              event.target.value = "";
               void addFiles(picked);
             }}
           />
         </div>
 
         {working && (
-          <div className="rounded-xl border px-4 py-3 text-[14px]" style={{ background: "var(--bg-active)" }}>
-            <div className="flex items-center justify-between gap-3" style={{ color: "var(--accent-fg)" }}>
+          <div
+            className="rounded-xl border px-4 py-3 text-[14px]"
+            style={{ background: "var(--bg-active)" }}
+          >
+            <div
+              className="flex items-center justify-between gap-3"
+              style={{ color: "var(--accent-fg)" }}
+            >
               <span className="font-medium">{working}</span>
-              {startedAt !== null && <span className="tabular-nums text-[13px]">{elapsed} s</span>}
+              {startedAt !== null && <span className="text-[13px] tabular-nums">{elapsed} s</span>}
             </div>
             {steps.length > 0 && (
               <ol className="mt-2 space-y-1 text-[13px]">
@@ -428,16 +475,26 @@ export function DocumentsView(props: {
           </div>
         )}
         {notice && !working && (
-          <div className="flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-[14px]" style={{ background: "var(--bg-panel)" }}>
+          <div
+            className="flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-[14px]"
+            style={{ background: "var(--bg-panel)" }}
+          >
             <span>{notice}</span>
-            <button onClick={() => setNotice(null)} className="shrink-0 hover:underline" style={{ color: "var(--text-tertiary)" }}>
+            <button
+              onClick={() => setNotice(null)}
+              className="shrink-0 hover:underline"
+              style={{ color: "var(--text-tertiary)" }}
+            >
               Close
             </button>
           </div>
         )}
 
         {!modelReady && documents.length > 0 && (
-          <div className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]" style={{ background: "var(--warning-bg)", color: "var(--warning-fg)" }}>
+          <div
+            className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]"
+            style={{ background: "var(--warning-bg)", color: "var(--warning-fg)" }}
+          >
             <span>Your files are stored. The app needs a model to read what is in them.</span>
             <button onClick={props.onOpenSettings} className="desktop-btn shrink-0">
               Connect a model
@@ -446,22 +503,35 @@ export function DocumentsView(props: {
         )}
 
         {modelReady && notAnalyzed.length > 0 && !working && (
-          <div className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]" style={{ background: "var(--bg-panel)" }}>
+          <div
+            className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]"
+            style={{ background: "var(--bg-panel)" }}
+          >
             <span>
-              {notAnalyzed.length} {notAnalyzed.length === 1 ? "document is" : "documents are"} not analyzed yet.
+              {notAnalyzed.length} {notAnalyzed.length === 1 ? "document is" : "documents are"} not
+              analyzed yet.
             </span>
-            <button onClick={() => void analyzeAll(notAnalyzed)} className="desktop-btn desktop-btn-primary shrink-0">
+            <button
+              onClick={() => void analyzeAll(notAnalyzed)}
+              className="desktop-btn desktop-btn-primary shrink-0"
+            >
               Analyze {notAnalyzed.length === 1 ? "it" : "them"}
             </button>
           </div>
         )}
 
         {offers.map(({ filing, toUse }) => (
-          <div key={filing.id} className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]" style={{ background: "var(--bg-panel)" }}>
+          <div
+            key={filing.id}
+            className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]"
+            style={{ background: "var(--bg-panel)" }}
+          >
             <span>
               <span className="font-semibold">{filing.title}</span> has not used {toUse.length}{" "}
               {toUse.length === 1 ? "reading" : "readings"} for {filing.taxYear}:{" "}
-              <span style={{ color: "var(--text-secondary)" }}>{toUse.map(readingTitle).join(", ")}</span>
+              <span style={{ color: "var(--text-secondary)" }}>
+                {toUse.map(readingTitle).join(", ")}
+              </span>
             </span>
             <button
               onClick={() => void useInFiling(filing, toUse)}
@@ -478,7 +548,10 @@ export function DocumentsView(props: {
             <div className={`mb-2 ${HEADING}`} style={{ color: "var(--text-tertiary)" }}>
               {year ?? "Tax year not known"}
             </div>
-            <div className="overflow-hidden rounded-xl border" style={{ background: "var(--bg-panel)" }}>
+            <div
+              className="overflow-hidden rounded-xl border"
+              style={{ background: "var(--bg-panel)" }}
+            >
               {(groups.get(year) ?? []).map((document) => (
                 <DocumentRow
                   key={document.id}
@@ -487,7 +560,12 @@ export function DocumentsView(props: {
                   factCount={factCounts.get(document.id) ?? 0}
                   canAnalyze={modelReady && working === null}
                   onAnalyze={() => void analyzeAll([document])}
-                  onRemove={() => void shelf.remove(document).then(refresh).then(() => props.onChanged())}
+                  onRemove={() =>
+                    void shelf
+                      .remove(document)
+                      .then(refresh)
+                      .then(() => props.onChanged())
+                  }
                 />
               ))}
             </div>

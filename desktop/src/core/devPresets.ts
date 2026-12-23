@@ -24,8 +24,10 @@ export function devModelPresets(): ModelPreset[] {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(
-      (p): p is ModelPreset =>
-        typeof p?.label === "string" && typeof p?.provider === "string" && typeof p?.model === "string",
+      (preset): preset is ModelPreset =>
+        typeof preset?.label === "string" &&
+        typeof preset?.provider === "string" &&
+        typeof preset?.model === "string",
     );
   } catch {
     return [];

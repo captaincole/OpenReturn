@@ -50,7 +50,7 @@ export function InspectorPane(props: {
   const [reviewing, setReviewing] = useState(false);
 
   const selectedDecision =
-    decisions.find((d) => d.id === selectedDecisionId) ?? decisions[0] ?? null;
+    decisions.find((decision) => decision.id === selectedDecisionId) ?? decisions[0] ?? null;
 
   useEffect(() => {
     if (!selectedDecision) {
@@ -67,7 +67,7 @@ export function InspectorPane(props: {
       const facts = await store.listFacts(filing.id);
       const summaryText = facts
         .slice(0, 20)
-        .map((f) => `${f.key} = ${JSON.stringify(f.value)}`)
+        .map((fact) => `${fact.key} = ${JSON.stringify(fact.value)}`)
         .join("\n");
       await runGroundDecision({
         kernel,
@@ -96,7 +96,10 @@ export function InspectorPane(props: {
         style={{ background: "var(--bg-inspector)" }}
       >
         <div className="mb-4 flex items-center justify-between">
-          <span className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+          <span
+            className="text-[12px] font-semibold tracking-wider uppercase"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             Decision Inspector
           </span>
           <span
@@ -112,7 +115,7 @@ export function InspectorPane(props: {
             <div className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
               Key
             </div>
-            <div className="mt-0.5 break-all font-mono text-[13px] font-medium">
+            <div className="mt-0.5 font-mono text-[13px] font-medium break-all">
               {selectedDecision.decisionKey}
             </div>
           </div>
@@ -120,7 +123,9 @@ export function InspectorPane(props: {
             <div className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
               Value
             </div>
-            <div className="mt-0.5 font-semibold">{formatValuePreview(selectedDecision.decision)}</div>
+            <div className="mt-0.5 font-semibold">
+              {formatValuePreview(selectedDecision.decision)}
+            </div>
           </div>
           <div>
             <div className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
@@ -132,7 +137,10 @@ export function InspectorPane(props: {
           </div>
           {selectedDecision.verdictReason && (
             <div className="rounded-xl border p-3.5" style={{ background: "var(--bg-canvas)" }}>
-              <div className="text-[11.5px] font-semibold uppercase" style={{ color: "var(--accent-fg)" }}>
+              <div
+                className="text-[11.5px] font-semibold uppercase"
+                style={{ color: "var(--accent-fg)" }}
+              >
                 Canon Verdict Note
               </div>
               <div className="mt-1 text-[13.5px] leading-relaxed">
@@ -151,7 +159,10 @@ export function InspectorPane(props: {
 
           {reviewRuns.length > 0 && (
             <div className="space-y-2.5 border-t pt-4">
-              <div className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+              <div
+                className="text-[12px] font-semibold tracking-wider uppercase"
+                style={{ color: "var(--text-tertiary)" }}
+              >
                 Audit Trail ({reviewRuns[0].durationMs} ms)
               </div>
               {reviewRuns[0].steps.map((step) => (
@@ -164,7 +175,10 @@ export function InspectorPane(props: {
                     <span>{step.stepKind}</span>
                     <span style={{ color: "var(--text-tertiary)" }}>{step.durationMs} ms</span>
                   </div>
-                  <div className="mt-1 line-clamp-4 break-all" style={{ color: "var(--text-secondary)" }}>
+                  <div
+                    className="mt-1 line-clamp-4 break-all"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
                     {JSON.stringify(step.output)}
                   </div>
                 </div>
@@ -178,20 +192,26 @@ export function InspectorPane(props: {
 
   /* Context 2: Forms Inspector */
   if (section === "forms") {
-    const form = summary?.forms.find((f) => f.formId === selectedFormId);
+    const form = summary?.forms.find((form) => form.formId === selectedFormId);
     return (
       <aside
         className="flex w-88 shrink-0 flex-col overflow-y-auto border-l p-5"
         style={{ background: "var(--bg-inspector)" }}
       >
-        <div className="mb-4 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+        <div
+          className="mb-4 text-[12px] font-semibold tracking-wider uppercase"
+          style={{ color: "var(--text-tertiary)" }}
+        >
           Form Inspector
         </div>
         {form ? (
           <div className="space-y-4 text-[14px]">
             <div>
               <div className="text-[15px] font-semibold">{form.title}</div>
-              <div className="mt-0.5 font-mono text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
+              <div
+                className="mt-0.5 font-mono text-[12.5px]"
+                style={{ color: "var(--text-tertiary)" }}
+              >
                 {form.formId} · {form.relativeDir}
               </div>
             </div>
@@ -200,7 +220,7 @@ export function InspectorPane(props: {
                 <div className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
                   Populated
                 </div>
-                <div className="tabular-nums mt-0.5 text-[22px] font-bold">
+                <div className="mt-0.5 text-[22px] font-bold tabular-nums">
                   {form.populatedFieldCount}
                 </div>
               </div>
@@ -208,17 +228,23 @@ export function InspectorPane(props: {
                 <div className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
                   Blocked
                 </div>
-                <div className="tabular-nums mt-0.5 text-[22px] font-bold">
+                <div className="mt-0.5 text-[22px] font-bold tabular-nums">
                   {form.blockedFieldCount}
                 </div>
               </div>
             </div>
             {form.mustFileReason && (
               <div className="rounded-xl border p-3.5" style={{ background: "var(--bg-canvas)" }}>
-                <div className="text-[11.5px] font-semibold uppercase" style={{ color: "var(--text-tertiary)" }}>
+                <div
+                  className="text-[11.5px] font-semibold uppercase"
+                  style={{ color: "var(--text-tertiary)" }}
+                >
                   Filing Rule
                 </div>
-                <div className="mt-1 text-[13.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                <div
+                  className="mt-1 text-[13.5px] leading-relaxed"
+                  style={{ color: "var(--text-secondary)" }}
+                >
                   {form.mustFileReason}
                 </div>
               </div>
@@ -235,8 +261,8 @@ export function InspectorPane(props: {
 
   /* Default Inspector (Cade Chat / Deductions): Live Tax Picture + Plan + Pending */
   const money = summary?.money;
-  const activeQuestions = openQuestions.filter((q) => q.status === "open");
-  const activeActions = requestedActions.filter((a) => a.status === "open");
+  const activeQuestions = openQuestions.filter((question) => question.status === "open");
+  const activeActions = requestedActions.filter((action) => action.status === "open");
 
   return (
     <aside
@@ -244,20 +270,26 @@ export function InspectorPane(props: {
       style={{ background: "var(--bg-inspector)" }}
     >
       <div>
-        <div className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+        <div
+          className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+          style={{ color: "var(--text-tertiary)" }}
+        >
           Live Tax Picture
         </div>
-        <div className="divide-y rounded-xl border text-[14px]" style={{ background: "var(--bg-canvas)" }}>
+        <div
+          className="divide-y rounded-xl border text-[14px]"
+          style={{ background: "var(--bg-canvas)" }}
+        >
           <div className="flex justify-between px-3.5 py-2.5">
             <span style={{ color: "var(--text-secondary)" }}>Federal Wages</span>
-            <span className="tabular-nums font-semibold">{formatMoney(money?.wages)}</span>
+            <span className="font-semibold tabular-nums">{formatMoney(money?.wages)}</span>
           </div>
           <div className="flex justify-between px-3.5 py-2.5">
             <span style={{ color: "var(--text-secondary)" }}>
               {money?.federalOwed && money.federalOwed > 0 ? "Federal Owed" : "Federal Refund"}
             </span>
             <span
-              className="tabular-nums font-bold"
+              className="font-bold tabular-nums"
               style={{
                 color:
                   money?.federalOwed && money.federalOwed > 0
@@ -277,7 +309,7 @@ export function InspectorPane(props: {
               {money?.caOwed && money.caOwed > 0 ? "California Owed" : "California Refund"}
             </span>
             <span
-              className="tabular-nums font-bold"
+              className="font-bold tabular-nums"
               style={{
                 color:
                   money?.caOwed && money.caOwed > 0 ? "var(--warning-fg)" : "var(--positive-fg)",
@@ -291,7 +323,10 @@ export function InspectorPane(props: {
 
       {/* Rolling Plan */}
       <div>
-        <div className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+        <div
+          className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+          style={{ color: "var(--text-tertiary)" }}
+        >
           Cade&apos;s Plan
         </div>
         {plan.length === 0 ? (
@@ -338,18 +373,21 @@ export function InspectorPane(props: {
       {/* Pending Engine Inputs */}
       {summary && (summary.pendingFacts.length > 0 || summary.pendingDecisions.length > 0) && (
         <div>
-          <div className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+          <div
+            className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             Still Needed ({summary.pendingFactCount + summary.pendingDecisionCount})
           </div>
           <div className="space-y-1.5 font-mono text-[12px]">
-            {summary.pendingDecisions.slice(0, 5).map((k) => (
-              <div key={k} className="truncate" style={{ color: "var(--warning-fg)" }}>
-                • {k}
+            {summary.pendingDecisions.slice(0, 5).map((decision) => (
+              <div key={decision} className="truncate" style={{ color: "var(--warning-fg)" }}>
+                • {decision}
               </div>
             ))}
-            {summary.pendingFacts.slice(0, 8).map((k) => (
-              <div key={k} className="truncate" style={{ color: "var(--text-secondary)" }}>
-                • {k}
+            {summary.pendingFacts.slice(0, 8).map((fact) => (
+              <div key={fact} className="truncate" style={{ color: "var(--text-secondary)" }}>
+                • {fact}
               </div>
             ))}
           </div>
@@ -359,7 +397,10 @@ export function InspectorPane(props: {
       {/* Action Items */}
       {(activeQuestions.length > 0 || activeActions.length > 0) && (
         <div>
-          <div className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+          <div
+            className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             Action Items ({activeQuestions.length + activeActions.length})
           </div>
           <div className="space-y-2 text-[13.5px]">

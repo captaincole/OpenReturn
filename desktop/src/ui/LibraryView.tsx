@@ -10,10 +10,7 @@ import type {
   LibrarySection,
 } from "../kernel/types";
 
-export function LibraryView(props: {
-  kernel: DesktopKernel;
-  corpusStatus: CorpusStatus | null;
-}) {
+export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: CorpusStatus | null }) {
   const { kernel, corpusStatus } = props;
   const [library, setLibrary] = useState<CorpusLibrary>("corpus");
   const [searchQuery, setSearchQuery] = useState("");
@@ -75,8 +72,8 @@ export function LibraryView(props: {
       .catch(() => setBlocks([]));
   }, [kernel, library, selectedDoc, selectedSectionId]);
 
-  async function runSearch(e: React.FormEvent) {
-    e.preventDefault();
+  async function runSearch(event: React.FormEvent) {
+    event.preventDefault();
     if (!searchQuery.trim()) {
       setSearchRes(null);
       return;
@@ -126,12 +123,12 @@ export function LibraryView(props: {
   /* What is typed filters the titles at once; Enter searches the text itself. */
   const typed = searchQuery.trim().toLowerCase();
   const publisherOf: Record<Jurisdiction, string> = { federal: "IRS", CA: "FTB" };
-  const filteredDocs = docs.filter((d) => {
+  const filteredDocs = docs.filter((document) => {
     const inJurisdiction =
       library !== "corpus" ||
       jurisdictionFilter === "all" ||
-      d.publisher === publisherOf[jurisdictionFilter];
-    const inTitle = !typed || d.title.toLowerCase().includes(typed);
+      document.publisher === publisherOf[jurisdictionFilter];
+    const inTitle = !typed || document.title.toLowerCase().includes(typed);
     return inJurisdiction && inTitle;
   });
 
@@ -139,7 +136,7 @@ export function LibraryView(props: {
     return (
       <div className="flex h-full overflow-hidden">
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="px-8 pb-4 pt-5">
+          <div className="px-8 pt-5 pb-4">
             <div className="mx-auto max-w-[740px]">
               <button
                 onClick={closeDocument}
@@ -150,7 +147,7 @@ export function LibraryView(props: {
               </button>
               <div className="mt-2 flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="text-[19px] font-semibold leading-snug">{selectedDoc.title}</div>
+                  <div className="text-[19px] leading-snug font-semibold">{selectedDoc.title}</div>
                   <div className="mt-0.5 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
                     {selectedDoc.publisher}
                     {selectedDoc.published ? ` · Issued ${selectedDoc.published}` : ""}
@@ -175,7 +172,11 @@ export function LibraryView(props: {
           </div>
 
           {sourcePdfUrl ? (
-            <iframe title={selectedDoc.title} src={sourcePdfUrl} className="h-full w-full flex-1 bg-white" />
+            <iframe
+              title={selectedDoc.title}
+              src={sourcePdfUrl}
+              className="h-full w-full flex-1 bg-white"
+            />
           ) : (
             <div className="flex-1 overflow-y-auto px-8 pb-8">
               <div className="mx-auto max-w-[740px] space-y-4">
@@ -183,7 +184,7 @@ export function LibraryView(props: {
                   <p
                     key={block.blockId}
                     title={block.blockId}
-                    className="whitespace-pre-wrap text-[15.5px] leading-[1.7]"
+                    className="text-[15.5px] leading-[1.7] whitespace-pre-wrap"
                   >
                     {block.text}
                   </p>
@@ -199,9 +200,9 @@ export function LibraryView(props: {
         </div>
 
         {!sourcePdfUrl && sections.length > 1 && (
-          <nav className="w-60 shrink-0 overflow-y-auto border-l py-5 pl-4 pr-3">
+          <nav className="w-60 shrink-0 overflow-y-auto border-l py-5 pr-3 pl-4">
             <div
-              className="mb-2 px-2 text-[12px] font-semibold uppercase tracking-wider"
+              className="mb-2 px-2 text-[12px] font-semibold tracking-wider uppercase"
               style={{ color: "var(--text-tertiary)" }}
             >
               In this document
@@ -231,7 +232,7 @@ export function LibraryView(props: {
   return (
     <div className="h-full overflow-y-auto px-8 py-6">
       <div className="mx-auto max-w-[820px] space-y-4">
-        <form onSubmit={(e) => void runSearch(e)} className="space-y-3">
+        <form onSubmit={(event) => void runSearch(event)} className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               className="inline-flex rounded-lg border p-1 text-[13px]"
@@ -261,7 +262,9 @@ export function LibraryView(props: {
             {library === "corpus" && (
               <select
                 value={jurisdictionFilter}
-                onChange={(e) => setJurisdictionFilter(e.target.value as "all" | Jurisdiction)}
+                onChange={(event) =>
+                  setJurisdictionFilter(event.target.value as "all" | Jurisdiction)
+                }
                 className="desktop-input"
               >
                 <option value="all">Federal and California</option>
@@ -274,8 +277,8 @@ export function LibraryView(props: {
           <div className="flex gap-2.5">
             <input
               value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
                 setSearchRes(null);
               }}
               placeholder="Type to find a document by title. Press Enter to search the text."
@@ -302,7 +305,10 @@ export function LibraryView(props: {
 
         {searchRes ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3 text-[14px]" style={{ color: "var(--text-secondary)" }}>
+            <div
+              className="flex items-center justify-between gap-3 text-[14px]"
+              style={{ color: "var(--text-secondary)" }}
+            >
               <span>
                 {searchRes.hits.length} passages found for &ldquo;{searchQuery.trim()}&rdquo;
               </span>
@@ -311,16 +317,26 @@ export function LibraryView(props: {
               </button>
             </div>
             {searchRes.hits.map((hit) => (
-              <article key={hit.blockId} className="rounded-xl border p-4" style={{ background: "var(--bg-panel)" }}>
+              <article
+                key={hit.blockId}
+                className="rounded-xl border p-4"
+                style={{ background: "var(--bg-panel)" }}
+              >
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <div className="text-[14.5px] font-semibold" style={{ color: "var(--accent-fg)" }}>
+                  <div
+                    className="text-[14.5px] font-semibold"
+                    style={{ color: "var(--accent-fg)" }}
+                  >
                     {hit.citation}
                   </div>
                   <span className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
                     {hit.publisher}
                   </span>
                 </div>
-                <p className="whitespace-pre-wrap text-[14.5px] leading-relaxed" style={{ color: "var(--text-primary)" }}>
+                <p
+                  className="text-[14.5px] leading-relaxed whitespace-pre-wrap"
+                  style={{ color: "var(--text-primary)" }}
+                >
                   {hit.text.slice(0, 750)}
                   {hit.text.length > 750 ? "…" : ""}
                 </p>

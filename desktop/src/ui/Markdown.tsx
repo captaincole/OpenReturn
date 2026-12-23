@@ -14,14 +14,30 @@ export function Markdown(props: { children: string }) {
         remarkPlugins={[remarkGfm]}
         components={{
           p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
-          ul: ({ children }) => <ul className="mb-3 list-disc space-y-1 pl-5 last:mb-0">{children}</ul>,
-          ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>,
-          h1: ({ children }) => <h1 className="mb-2 mt-4 text-[19px] font-semibold first:mt-0">{children}</h1>,
-          h2: ({ children }) => <h2 className="mb-2 mt-4 text-[17px] font-semibold first:mt-0">{children}</h2>,
-          h3: ({ children }) => <h3 className="mb-1.5 mt-3 text-[15px] font-semibold first:mt-0">{children}</h3>,
+          ul: ({ children }) => (
+            <ul className="mb-3 list-disc space-y-1 pl-5 last:mb-0">{children}</ul>
+          ),
+          ol: ({ children }) => (
+            <ol className="mb-3 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>
+          ),
+          h1: ({ children }) => (
+            <h1 className="mt-4 mb-2 text-[19px] font-semibold first:mt-0">{children}</h1>
+          ),
+          h2: ({ children }) => (
+            <h2 className="mt-4 mb-2 text-[17px] font-semibold first:mt-0">{children}</h2>
+          ),
+          h3: ({ children }) => (
+            <h3 className="mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">{children}</h3>
+          ),
           strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
           a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: "var(--accent-fg)" }}>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+              style={{ color: "var(--accent-fg)" }}
+            >
               {children}
             </a>
           ),
@@ -34,7 +50,10 @@ export function Markdown(props: { children: string }) {
               </code>
             ),
           pre: ({ children }) => (
-            <pre className="my-3 overflow-x-auto rounded-lg p-3 font-mono text-[13px]" style={SUBTLE}>
+            <pre
+              className="my-3 overflow-x-auto rounded-lg p-3 font-mono text-[13px]"
+              style={SUBTLE}
+            >
               {children}
             </pre>
           ),
@@ -57,7 +76,7 @@ export function Markdown(props: { children: string }) {
             </th>
           ),
           td: ({ children, style }) => (
-            <td className="tabular-nums px-3 py-2 align-top" style={style}>
+            <td className="px-3 py-2 align-top tabular-nums" style={style}>
               {children}
             </td>
           ),

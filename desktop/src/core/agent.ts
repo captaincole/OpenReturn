@@ -91,9 +91,7 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
   });
 
   const loadedTools = await memory.getLoadedTools(threadId);
-  const metaTools = new Map(
-    registry.createMetaTools(loadedTools).map((tool) => [tool.name, tool]),
-  );
+  const metaTools = new Map(registry.createMetaTools(loadedTools).map((tool) => [tool.name, tool]));
 
   let finalText = "";
   let step = 0;
@@ -104,7 +102,7 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
     const history = storedToLlmMessages(rawHistory);
     /* Attach in-memory PDF/PNG payload to the current user message without bloating app.db */
     if (args.attachment) {
-      const idx = rawHistory.findIndex((m) => m.id === userMsgId);
+      const idx = rawHistory.findIndex((message) => message.id === userMsgId);
       if (idx >= 0) history[idx].attachment = args.attachment;
     }
     const workingMemory = await memory.getWorkingMemory(threadId);

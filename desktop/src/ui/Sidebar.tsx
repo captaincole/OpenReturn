@@ -40,7 +40,12 @@ export const RETURN_NAV: NavEntry[] = [
   ["ledger", "Ledger", IconLedger, "⌘6"],
 ];
 
-function NavButton(props: { entry: NavEntry; active: boolean; nested?: boolean; onClick: () => void }) {
+function NavButton(props: {
+  entry: NavEntry;
+  active: boolean;
+  nested?: boolean;
+  onClick: () => void;
+}) {
   const [, label, Icon, shortcut] = props.entry;
   return (
     <button
@@ -93,8 +98,11 @@ export function Sidebar(props: {
       className="desktop-chrome flex w-64 shrink-0 flex-col border-r"
       style={{ background: "var(--bg-sidebar)" }}
     >
-      <div data-tauri-drag-region className="flex items-center gap-2 px-4 pb-2 pt-4">
-        <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "var(--accent)" }} />
+      <div data-tauri-drag-region className="flex items-center gap-2 px-4 pt-4 pb-2">
+        <span
+          className="inline-block h-2.5 w-2.5 rounded-full"
+          style={{ background: "var(--accent)" }}
+        />
         <span className="text-[15px] font-semibold tracking-tight">OpenReturn</span>
       </div>
 
@@ -112,7 +120,7 @@ export function Sidebar(props: {
 
         <div>
           <div
-            className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider"
+            className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider uppercase"
             style={{ color: "var(--text-tertiary)" }}
           >
             Returns
@@ -128,7 +136,10 @@ export function Sidebar(props: {
                 >
                   <span
                     className="inline-block w-3 text-[10px] transition-transform"
-                    style={{ color: "var(--text-tertiary)", transform: open ? "rotate(90deg)" : undefined }}
+                    style={{
+                      color: "var(--text-tertiary)",
+                      transform: open ? "rotate(90deg)" : undefined,
+                    }}
                   >
                     ▶
                   </span>
@@ -168,7 +179,7 @@ export function Sidebar(props: {
       <div className="relative flex items-center gap-1.5 border-t p-2.5">
         {userMenuOpen && (
           <div
-            className="absolute bottom-full left-2.5 right-2.5 z-30 mb-1 rounded-xl border p-1.5 shadow-2xl"
+            className="absolute right-2.5 bottom-full left-2.5 z-30 mb-1 rounded-xl border p-1.5 shadow-2xl"
             style={{ background: "var(--bg-panel)", borderColor: "var(--border-strong)" }}
           >
             {(

@@ -3,9 +3,5 @@
   "identifier": "default",
   "description": "Default capability for OpenReturn Desktop main window",
   "windows": ["main"],
-  "permissions": [
-    "core:default",
-    "dialog:allow-save",
-    "dialog:allow-open"
-  ]
+  "permissions": ["core:default", "dialog:allow-save", "dialog:allow-open"]
 }

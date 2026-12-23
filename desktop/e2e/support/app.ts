@@ -1,6 +1,6 @@
 /* What a test does to the app, in the app's own words. Works in both run modes. */
-import { join } from "node:path";
 import { $, browser } from "@wdio/globals";
+import { join } from "node:path";
 import { outputDir } from "./paths.ts";
 
 /** Calls a command of the Rust kernel from inside the page, as the app itself does. */
@@ -8,7 +8,9 @@ export function invoke<T>(command: string, args: Record<string, unknown> = {}): 
   return browser.execute(
     (name, input) =>
       (
-        window as unknown as { __TAURI__: { core: { invoke: (n: string, a: unknown) => Promise<unknown> } } }
+        window as unknown as {
+          __TAURI__: { core: { invoke: (n: string, a: unknown) => Promise<unknown> } };
+        }
       ).__TAURI__.core.invoke(name, input),
     command,
     args,
@@ -25,7 +27,9 @@ export async function openApp(): Promise<void> {
 }
 
 /** Opens one of the screens that the sidebar's top group lists. */
-export async function openScreen(name: "Home" | "Documents" | "Ask the Tax Code" | "Reference Library"): Promise<void> {
+export async function openScreen(
+  name: "Home" | "Documents" | "Ask the Tax Code" | "Reference Library",
+): Promise<void> {
   await $("nav").$(`button*=${name}`).click();
 }
 

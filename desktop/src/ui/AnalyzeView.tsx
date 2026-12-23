@@ -5,10 +5,21 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { analyzeAsFiledReturn } from "../core/documentAnalysis";
-import type { DocumentShelf, ShelfDocument, ShelfProfile, ShelfReading } from "../core/documentShelf";
+import type {
+  DocumentShelf,
+  ShelfDocument,
+  ShelfProfile,
+  ShelfReading,
+} from "../core/documentShelf";
 import { pictureOfReading } from "../core/lastYearPicture";
 import type { ModelConfig } from "../core/llm";
-import { askAboutReturn, StudyChat, studyStateOf, type StudyMessage, type StudyState } from "../core/returnStudy";
+import {
+  askAboutReturn,
+  StudyChat,
+  studyStateOf,
+  type StudyMessage,
+  type StudyState,
+} from "../core/returnStudy";
 import type { DesktopKernel } from "../kernel/types";
 import { formatBytes, modelErrorText } from "./format";
 import { Markdown } from "./Markdown";
@@ -50,18 +61,21 @@ function StartScreen(props: {
       <header>
         <h1 className="text-[28px] font-semibold tracking-tight">Analyze a return</h1>
         <p className="mt-2 text-[15px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-          Add a filed 2024 or 2025 federal return: your own, a relative&apos;s, or a public figure&apos;s.
-          OpenReturn reads it, draws its picture, and Cade answers your questions about it.
+          Add a filed 2024 or 2025 federal return: your own, a relative&apos;s, or a public
+          figure&apos;s. OpenReturn reads it, draws its picture, and Cade answers your questions
+          about it.
         </p>
       </header>
 
       <div
         className="rounded-2xl border border-dashed p-6"
         style={{ background: "var(--bg-panel)" }}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault();
-          const file = Array.from(e.dataTransfer.files).find((f) => f.name.toLowerCase().endsWith(".pdf"));
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          const file = Array.from(event.dataTransfer.files).find((file) =>
+            file.name.toLowerCase().endsWith(".pdf"),
+          );
           if (file) props.onDropFile(file);
         }}
       >
@@ -98,20 +112,23 @@ function StartScreen(props: {
       </div>
 
       <Notice>
-        <strong style={{ color: "var(--text-primary)" }}>Kept apart from your own taxes.</strong> A return you
-        add here is not used in any return you prepare, and it does not appear in Documents. That changes only
-        when you open it and choose &quot;This is my own return&quot;.
+        <strong style={{ color: "var(--text-primary)" }}>Kept apart from your own taxes.</strong> A
+        return you add here is not used in any return you prepare, and it does not appear in
+        Documents. That changes only when you open it and choose &quot;This is my own return&quot;.
       </Notice>
 
       {props.documents.length > 0 && (
         <section>
           <h2
-            className="mb-3 text-[12.5px] font-semibold uppercase tracking-wider"
+            className="mb-3 text-[12.5px] font-semibold tracking-wider uppercase"
             style={{ color: "var(--text-tertiary)" }}
           >
             Returns you added
           </h2>
-          <div className="overflow-hidden rounded-xl border" style={{ background: "var(--bg-panel)" }}>
+          <div
+            className="overflow-hidden rounded-xl border"
+            style={{ background: "var(--bg-panel)" }}
+          >
             {props.documents.map((document) => {
               const state = props.stateOf(document);
               return (
@@ -123,7 +140,10 @@ function StartScreen(props: {
                   <span className="text-[14.5px] font-medium">
                     {state.kind === "ready" ? state.title : document.filename}
                   </span>
-                  <span className="shrink-0 text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
+                  <span
+                    className="shrink-0 text-[12.5px]"
+                    style={{ color: "var(--text-tertiary)" }}
+                  >
                     {state.kind === "ready"
                       ? `${document.filename} · ${formatBytes(document.sizeBytes)}`
                       : state.kind === "waiting"
@@ -163,13 +183,20 @@ function Conversation(props: {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+      <h2
+        className="text-[12.5px] font-semibold tracking-wider uppercase"
+        style={{ color: "var(--text-tertiary)" }}
+      >
         Ask Cade about this return
       </h2>
       {props.messages.length === 0 && !busy && (
         <div className="flex flex-wrap gap-2">
           {SAMPLE_QUESTIONS.map((question) => (
-            <button key={question} onClick={() => send(question)} className="desktop-btn h-8 px-3 text-[13px]">
+            <button
+              key={question}
+              onClick={() => send(question)}
+              className="desktop-btn h-8 px-3 text-[13px]"
+            >
               {question}
             </button>
           ))}
@@ -179,7 +206,7 @@ function Conversation(props: {
         message.role === "user" ? (
           <div key={message.id} className="flex justify-end">
             <div
-              className="max-w-[82%] whitespace-pre-wrap rounded-2xl border px-4 py-2.5 text-[15px] leading-relaxed"
+              className="max-w-[82%] rounded-2xl border px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap"
               style={{ background: "var(--bg-panel)" }}
             >
               {message.content}
@@ -189,15 +216,14 @@ function Conversation(props: {
           <Markdown key={message.id}>{message.content}</Markdown>
         ),
       )}
-      {busy && (
-        props.answering ? (
+      {busy &&
+        (props.answering ? (
           <Markdown>{props.answering}</Markdown>
         ) : (
           <div className="text-[15px]" style={{ color: "var(--text-tertiary)" }}>
             Cade reads the return…
           </div>
-        )
-      )}
+        ))}
       {props.error && (
         <p className="text-[13.5px]" style={{ color: "var(--danger-fg)" }}>
           {props.error}
@@ -205,17 +231,17 @@ function Conversation(props: {
       )}
       <form
         className="flex items-end gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
+        onSubmit={(event) => {
+          event.preventDefault();
           send(draft);
         }}
       >
         <textarea
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
               send(draft);
             }
           }}
@@ -224,7 +250,11 @@ function Conversation(props: {
           className="min-h-[52px] flex-1 resize-none rounded-xl border px-3.5 py-2.5 text-[15px] outline-none"
           style={{ background: "var(--bg-panel)" }}
         />
-        <button type="submit" disabled={busy || !draft.trim()} className="desktop-btn desktop-btn-primary">
+        <button
+          type="submit"
+          disabled={busy || !draft.trim()}
+          className="desktop-btn desktop-btn-primary"
+        >
           Ask
         </button>
       </form>
@@ -257,7 +287,11 @@ function ReturnScreen(props: {
 
   return (
     <div className="mx-auto max-w-[980px] space-y-7 px-8 py-8">
-      <button onClick={props.onBack} className="text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+      <button
+        onClick={props.onBack}
+        className="text-[13.5px]"
+        style={{ color: "var(--text-secondary)" }}
+      >
         ← All returns
       </button>
       <header className="flex items-start justify-between gap-4">
@@ -277,10 +311,16 @@ function ReturnScreen(props: {
           >
             Read again
           </button>
-          <button onClick={() => setConfirm("own")} className="desktop-btn h-8 px-2.5 text-[12.5px]">
+          <button
+            onClick={() => setConfirm("own")}
+            className="desktop-btn h-8 px-2.5 text-[12.5px]"
+          >
             This is my own return
           </button>
-          <button onClick={() => setConfirm("remove")} className="desktop-btn h-8 px-2.5 text-[12.5px]">
+          <button
+            onClick={() => setConfirm("remove")}
+            className="desktop-btn h-8 px-2.5 text-[12.5px]"
+          >
             Remove
           </button>
         </div>
@@ -288,10 +328,13 @@ function ReturnScreen(props: {
 
       {confirm === "own" && (
         <Notice>
-          This moves the file to your Documents. A return you prepare for the next tax year can then take its
-          figures as last year&apos;s return. The questions you asked here are removed.
+          This moves the file to your Documents. A return you prepare for the next tax year can then
+          take its figures as last year&apos;s return. The questions you asked here are removed.
           <div className="mt-3 flex gap-2">
-            <button onClick={props.onMarkOwn} className="desktop-btn desktop-btn-primary h-8 px-3 text-[12.5px]">
+            <button
+              onClick={props.onMarkOwn}
+              className="desktop-btn desktop-btn-primary h-8 px-3 text-[12.5px]"
+            >
               Yes, it is my own return
             </button>
             <button onClick={() => setConfirm(null)} className="desktop-btn h-8 px-3 text-[12.5px]">
@@ -324,7 +367,9 @@ function ReturnScreen(props: {
           <span style={{ color: "var(--danger-fg)" }}>{state.problem}</span>
         </Notice>
       )}
-      {!props.working && state.kind === "waiting" && <Notice>This file is not read yet. Press &quot;Read again&quot;.</Notice>}
+      {!props.working && state.kind === "waiting" && (
+        <Notice>This file is not read yet. Press &quot;Read again&quot;.</Notice>
+      )}
 
       {picture && <TaxPictureView data={picture} />}
 
@@ -332,8 +377,8 @@ function ReturnScreen(props: {
         <>
           {!props.canReadFile && (
             <Notice>
-              The model you chose cannot open the PDF, so Cade answers only from the lines shown above. An
-              Anthropic model reads the whole return.
+              The model you chose cannot open the PDF, so Cade answers only from the lines shown
+              above. An Anthropic model reads the whole return.
             </Notice>
           )}
           <Conversation
@@ -372,14 +417,16 @@ export function AnalyzeView(props: {
   const fileInput = useRef<HTMLInputElement>(null);
 
   async function refresh() {
-    const [docs, reads] = await Promise.all([shelf.listDocuments(STUDY), shelf.listReadings(STUDY)]);
+    const [docs, reads] = await Promise.all([
+      shelf.listDocuments(STUDY),
+      shelf.listReadings(STUDY),
+    ]);
     setDocuments(docs);
     setReadings(reads);
   }
 
   useEffect(() => {
     void refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shelf]);
 
   useEffect(() => {
@@ -509,7 +556,9 @@ export function AnalyzeView(props: {
           notice={notice}
           onAdd={() => void pick()}
           onDropFile={(file) =>
-            void file.arrayBuffer().then((buffer) => addFile({ name: file.name, bytes: new Uint8Array(buffer) }))
+            void file
+              .arrayBuffer()
+              .then((buffer) => addFile({ name: file.name, bytes: new Uint8Array(buffer) }))
           }
           onOpen={setOpenId}
           onOpenSettings={props.onOpenSettings}
@@ -520,10 +569,13 @@ export function AnalyzeView(props: {
         type="file"
         accept=".pdf"
         className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (file) void file.arrayBuffer().then((buffer) => addFile({ name: file.name, bytes: new Uint8Array(buffer) }));
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file)
+            void file
+              .arrayBuffer()
+              .then((buffer) => addFile({ name: file.name, bytes: new Uint8Array(buffer) }));
         }}
       />
     </div>

@@ -40,7 +40,7 @@ export function CommandPalette(props: {
 
   if (!open) return null;
 
-  const q = query.trim().toLowerCase();
+  const needle = query.trim().toLowerCase();
   const allNavCommands: Array<{ id: NavSection; label: string; shortcut: string }> = [
     { id: "home", label: "Home: your returns", shortcut: "⌘1" },
     { id: "overview", label: "Summary of this return", shortcut: "⌘2" },
@@ -51,15 +51,24 @@ export function CommandPalette(props: {
     { id: "ask", label: "Ask the Tax Code", shortcut: "⌘7" },
     { id: "library", label: "Reference Library and the law", shortcut: "⌘8" },
     { id: "documents", label: "Documents: your W-2s, 1099s and other files", shortcut: "⌘9" },
-    { id: "analyze", label: "Analyze a Return: read a filed return and ask Cade about it", shortcut: "⌘0" },
+    {
+      id: "analyze",
+      label: "Analyze a Return: read a filed return and ask Cade about it",
+      shortcut: "⌘0",
+    },
     { id: "settings", label: "Settings: models, keys, libraries", shortcut: "⌘," },
   ];
-  const navCommands = allNavCommands.filter((c) => !q || c.label.toLowerCase().includes(q));
+  const navCommands = allNavCommands.filter(
+    (command) => !needle || command.label.toLowerCase().includes(needle),
+  );
 
   const formMatches = (summary?.forms ?? [])
-    .filter((f) => f.required || q.length > 0)
+    .filter((form) => form.required || needle.length > 0)
     .filter(
-      (f) => !q || f.title.toLowerCase().includes(q) || f.formId.toLowerCase().includes(q),
+      (form) =>
+        !needle ||
+        form.title.toLowerCase().includes(needle) ||
+        form.formId.toLowerCase().includes(needle),
     )
     .slice(0, 6);
 
@@ -71,15 +80,15 @@ export function CommandPalette(props: {
       <div
         className="w-[620px] overflow-hidden rounded-xl border shadow-2xl"
         style={{ background: "var(--bg-canvas)", borderColor: "var(--border-strong)" }}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center border-b px-4 py-3.5">
           <input
             ref={inputRef}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") onClose();
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") onClose();
             }}
             placeholder="Jump to view, tax form, or search IRS/FTB corpus…"
             className="w-full bg-transparent text-[15px] outline-none"
@@ -97,7 +106,7 @@ export function CommandPalette(props: {
           {navCommands.length > 0 && (
             <div className="mb-2.5">
               <div
-                className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider"
+                className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Views
@@ -123,7 +132,7 @@ export function CommandPalette(props: {
           {formMatches.length > 0 && (
             <div className="mb-2.5">
               <div
-                className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider"
+                className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Tax Forms
@@ -140,7 +149,10 @@ export function CommandPalette(props: {
                 >
                   <span>
                     {form.title}{" "}
-                    <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+                    <span
+                      className="font-mono text-[12px]"
+                      style={{ color: "var(--text-tertiary)" }}
+                    >
                       ({form.formId})
                     </span>
                   </span>
@@ -155,7 +167,7 @@ export function CommandPalette(props: {
           {corpusHits.length > 0 && (
             <div>
               <div
-                className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider"
+                className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Instant IRS/FTB Corpus Search (Rust FTS5)
@@ -172,7 +184,10 @@ export function CommandPalette(props: {
                   <div className="text-[14px] font-medium" style={{ color: "var(--accent-fg)" }}>
                     {hit.citation}
                   </div>
-                  <div className="line-clamp-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                  <div
+                    className="line-clamp-1 text-[13px]"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
                     {hit.snippet}
                   </div>
                 </button>

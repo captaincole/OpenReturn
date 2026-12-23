@@ -18,7 +18,10 @@ const STEP_WORDS: Record<Deductions["next"]["step"], string> = {
   closed: "Decided",
 };
 
-function Comparison(props: { place: string; data: Deductions["comparison"]["federal"] | undefined }) {
+function Comparison(props: {
+  place: string;
+  data: Deductions["comparison"]["federal"] | undefined;
+}) {
   const { place, data } = props;
   return (
     <div className="flex items-baseline gap-2">
@@ -68,10 +71,14 @@ export function DeductionsStrip(props: { deductions: Deductions }) {
         <div className="mt-3 grid max-h-56 grid-cols-2 gap-x-8 overflow-y-auto border-t pt-2.5">
           {deductions.items.map((item) => (
             <div key={item.id} className="flex justify-between gap-3 py-1">
-              <span className="truncate" style={{ color: "var(--text-secondary)" }} title={item.title}>
+              <span
+                className="truncate"
+                style={{ color: "var(--text-secondary)" }}
+                title={item.title}
+              >
                 {item.title}
               </span>
-              <span className="tabular-nums shrink-0 font-medium">
+              <span className="shrink-0 font-medium tabular-nums">
                 {item.amount != null ? formatMoney(item.amount) : "not asked yet"}
                 {item.assumed ? " (rough)" : ""}
               </span>

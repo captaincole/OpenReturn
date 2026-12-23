@@ -65,7 +65,9 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
           return [...filings].reverse();
         }
         if (norm.includes("from desktop_messages where thread_id = ?")) {
-          return messages.filter((m) => m.thread_id === String(params[0])).map((m) => ({ ...m }));
+          return messages
+            .filter((message) => message.thread_id === String(params[0]))
+            .map((message) => ({ ...message }));
         }
         if (norm.includes("from desktop_threads where id = ?")) {
           const row = threads.get(String(params[0]));
@@ -74,64 +76,67 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
         if (norm.includes("from tax_facts")) {
           const filingId = params[0] ? String(params[0]) : null;
           return recordedFacts
-            .filter((f) => !filingId || f.filing_id === filingId)
+            .filter((fact) => !filingId || fact.filing_id === filingId)
             .slice()
             .reverse();
         }
         if (norm.includes("from assumptions")) {
           const filingId = params[0] ? String(params[0]) : null;
           return assumptions
-            .filter((a) => !filingId || a.filing_id === filingId)
+            .filter((assumption) => !filingId || assumption.filing_id === filingId)
             .slice()
             .reverse();
         }
         if (norm.includes("from ai_decisions")) {
           const filingId = params[0] ? String(params[0]) : null;
           return recordedDecisions
-            .filter((d) => !filingId || d.filing_id === filingId)
+            .filter((decision) => !filingId || decision.filing_id === filingId)
             .slice()
             .reverse();
         }
         if (norm.includes("from open_questions")) {
           const filingId = params[0] ? String(params[0]) : null;
-          return openQuestions.filter((q) => !filingId || q.filing_id === filingId).slice().reverse();
+          return openQuestions
+            .filter((question) => !filingId || question.filing_id === filingId)
+            .slice()
+            .reverse();
         }
         if (norm.includes("from requested_actions")) {
           const filingId = params[0] ? String(params[0]) : null;
           return requestedActions
-            .filter((a) => !filingId || a.filing_id === filingId)
+            .filter((action) => !filingId || action.filing_id === filingId)
             .slice()
             .reverse();
         }
         if (norm.includes("from user_documents")) {
           const filingId = params[0] ? String(params[0]) : null;
           return userDocuments
-            .filter((d) => !filingId || d.filing_id === filingId)
+            .filter((document) => !filingId || document.filing_id === filingId)
             .slice()
             .reverse();
         }
         if (norm.includes("from review_runs")) {
           const decisionId = params[0] ? String(params[0]) : null;
           return reviewRuns
-            .filter((r) => !decisionId || r.decision_id === decisionId)
+            .filter((run) => !decisionId || run.decision_id === decisionId)
             .slice()
             .reverse();
         }
         if (norm.includes("from review_run_steps")) {
           const runId = params[0] ? String(params[0]) : null;
-          return reviewSteps.filter((s) => !runId || s.run_id === runId);
+          return reviewSteps.filter((step) => !runId || step.run_id === runId);
         }
         if (norm.includes("from ask_threads")) {
           return [...askThreads].reverse();
         }
         if (norm.includes("from ask_turns")) {
           const threadId = params[0] ? String(params[0]) : null;
-          return askTurns.filter((t) => !threadId || t.thread_id === threadId);
+          return askTurns.filter((turn) => !threadId || turn.thread_id === threadId);
         }
         if (norm.includes("from prior_year_ingest_runs")) {
           const filingId = params[0] ? String(params[0]) : null;
           return priorYearRuns
-            .filter((r) => !filingId || r.filing_id === filingId)
+            .filter((run) => !filingId || run.filing_id === filingId)
             .slice()
             .reverse();
         }
@@ -144,9 +149,12 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
       async execute(sql, params = []) {
         const norm = sql.replace(/\s+/g, " ").trim().toLowerCase();
 
-        if (norm.startsWith("insert into filings") || norm.startsWith("insert or ignore into filings")) {
+        if (
+          norm.startsWith("insert into filings") ||
+          norm.startsWith("insert or ignore into filings")
+        ) {
           const id = String(params[0]);
-          if (!filings.some((f) => f.id === id)) {
+          if (!filings.some((filing) => filing.id === id)) {
             filings.push({
               id,
               tax_year: Number(params[1]),
@@ -159,7 +167,7 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
         }
         if (norm.startsWith("delete from filings where id = ?")) {
           const id = String(params[0]);
-          const idx = filings.findIndex((f) => f.id === id);
+          const idx = filings.findIndex((filing) => filing.id === id);
           if (idx >= 0) filings.splice(idx, 1);
           return { rows: [], rowsAffected: idx >= 0 ? 1 : 0 };
         }
@@ -215,7 +223,7 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
           return { rows: [], rowsAffected: 1 };
         }
         if (norm.startsWith("delete from tax_facts where id = ?")) {
-          const idx = recordedFacts.findIndex((f) => f.id === String(params[0]));
+          const idx = recordedFacts.findIndex((fact) => fact.id === String(params[0]));
           if (idx >= 0) recordedFacts.splice(idx, 1);
           return { rows: [], rowsAffected: idx >= 0 ? 1 : 0 };
         }
@@ -252,7 +260,7 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
           return { rows: [], rowsAffected: 1 };
         }
         if (norm.startsWith("update ai_decisions set verdict")) {
-          const dec = recordedDecisions.find((d) => d.id === String(params[3]));
+          const dec = recordedDecisions.find((decision) => decision.id === String(params[3]));
           if (dec) {
             dec.verdict = params[0];
             dec.verdict_reason = params[1];
@@ -276,7 +284,7 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
           return { rows: [], rowsAffected: 1 };
         }
         if (norm.startsWith("update open_questions set status")) {
-          const item = openQuestions.find((q) => q.id === String(params[1]));
+          const item = openQuestions.find((question) => question.id === String(params[1]));
           if (item) {
             item.status = params[0];
             item.resolved_at = now();
@@ -300,7 +308,7 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
           return { rows: [], rowsAffected: 1 };
         }
         if (norm.startsWith("update requested_actions set status")) {
-          const item = requestedActions.find((a) => a.id === String(params[1]));
+          const item = requestedActions.find((action) => action.id === String(params[1]));
           if (item) {
             item.status = params[0];
             item.resolved_at = now();
@@ -394,7 +402,7 @@ export function createMemoryKernel(options: MockKernelOptions = {}): DesktopKern
           return { rows: [], rowsAffected: 1 };
         }
         if (norm.startsWith("update prior_year_ingest_runs")) {
-          const run = priorYearRuns.find((r) => r.id === String(params[params.length - 1]));
+          const run = priorYearRuns.find((run) => run.id === String(params[params.length - 1]));
           if (run) {
             run.status = params[0];
             run.stage = params[1];

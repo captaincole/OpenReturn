@@ -13,12 +13,12 @@ import type {
   DesktopKernel,
   DocumentSourcePayload,
   KeySource,
-  PickedFiles,
   LibraryBlock,
   LibraryDocument,
   LibrarySection,
   LlmProxyRequest,
   LlmStreamChunk,
+  PickedFiles,
   ProviderId,
   SqlResult,
   SqlValue,
@@ -44,7 +44,10 @@ export function createTauriKernel(): DesktopKernel {
       },
       async batch(statements: Array<{ sql: string; params?: SqlValue[] }>): Promise<SqlResult[]> {
         return invoke<SqlResult[]>("db_batch", {
-          statements: statements.map((s) => ({ sql: s.sql, params: s.params ?? [] })),
+          statements: statements.map((statement) => ({
+            sql: statement.sql,
+            params: statement.params ?? [],
+          })),
         });
       },
       async exportBackup(defaultFilename: string): Promise<string | null> {
@@ -82,10 +85,16 @@ export function createTauriKernel(): DesktopKernel {
         await invoke("write_export_file", { path: target, bytes: Array.from(bytes) });
         return target;
       },
-      async pickFiles(choice: { folder: boolean; extensions: string[] }): Promise<PickedFiles | null> {
+      async pickFiles(choice: {
+        folder: boolean;
+        extensions: string[];
+      }): Promise<PickedFiles | null> {
         const chosen = choice.folder
           ? await open({ directory: true, multiple: false })
-          : await open({ multiple: true, filters: [{ name: "Documents", extensions: choice.extensions }] });
+          : await open({
+              multiple: true,
+              filters: [{ name: "Documents", extensions: choice.extensions }],
+            });
         if (chosen === null) return null;
         const paths = typeof chosen === "string" ? [chosen] : chosen;
         const read = await invoke<{ files: { name: string; bytes: number[] }[]; skipped: number }>(
@@ -93,7 +102,10 @@ export function createTauriKernel(): DesktopKernel {
           { paths, extensions: choice.extensions },
         );
         return {
-          files: read.files.map((file) => ({ name: file.name, bytes: Uint8Array.from(file.bytes) })),
+          files: read.files.map((file) => ({
+            name: file.name,
+            bytes: Uint8Array.from(file.bytes),
+          })),
           skipped: read.skipped,
         };
       },

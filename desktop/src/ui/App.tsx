@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
+import { connectCade } from "../core/cade";
+import { DocumentShelf, readingsToUse, type ShelfProfile } from "../core/documentShelf";
 import {
   DEFAULT_DESKTOP_SETTINGS,
   FilingStore,
@@ -11,19 +13,16 @@ import {
   type StoredDecisionRow,
   type UserDocumentRecord,
 } from "../core/filingStore";
-import { DocumentShelf, readingsToUse, type ShelfProfile } from "../core/documentShelf";
-import { cadeModelOf, judgeModelOf, PROVIDERS } from "../core/modelConfig";
-import type { PlanItem } from "../core/memory";
-import { AnalyzeView } from "./AnalyzeView";
-import { ingestPriorYearReturnPdf } from "../core/priorYearIngest";
 import { lastYearPicture, pictureOfShelf, type TaxPictureData } from "../core/lastYearPicture";
+import type { PlanItem } from "../core/memory";
+import { cadeModelOf, judgeModelOf, PROVIDERS } from "../core/modelConfig";
+import { ingestPriorYearReturnPdf } from "../core/priorYearIngest";
 import { ProtectedEngineClient, type EngineEvaluationSummary } from "../engine/engineClient";
-import { connectCade } from "../core/cade";
-import { createMemoryKernel } from "../kernel/nodeKernel";
 import { withLibrarySwitches, type LibrarySwitches } from "../kernel/librarySwitches";
+import { createMemoryKernel } from "../kernel/nodeKernel";
 import { createTauriKernel, isTauriRuntime } from "../kernel/tauriKernel";
-import { KeySetupView } from "./KeySetupView";
 import type { CorpusLibrary, CorpusStatus, DesktopKernel } from "../kernel/types";
+import { AnalyzeView } from "./AnalyzeView";
 import { AskView } from "./AskView";
 import { ChatWorkspace } from "./ChatWorkspace";
 import { CommandPalette } from "./CommandPalette";
@@ -32,6 +31,7 @@ import { FormsView } from "./FormsView";
 import { HomeView } from "./HomeView";
 import { IconInspector } from "./Icons";
 import { InspectorPane } from "./InspectorPane";
+import { KeySetupView } from "./KeySetupView";
 import { LedgerView } from "./LedgerView";
 import { LibraryView } from "./LibraryView";
 import { OverviewView } from "./OverviewView";
@@ -87,7 +87,10 @@ export function App() {
   const librarySwitches = useMemo<LibrarySwitches>(() => ({ off: new Set<CorpusLibrary>() }), []);
   const kernel: DesktopKernel = useMemo(
     () =>
-      withLibrarySwitches(isTauriRuntime() ? createTauriKernel() : createMemoryKernel(), librarySwitches),
+      withLibrarySwitches(
+        isTauriRuntime() ? createTauriKernel() : createMemoryKernel(),
+        librarySwitches,
+      ),
     [librarySwitches],
   );
   const store = useMemo(() => new FilingStore(kernel), [kernel]);
@@ -129,11 +132,16 @@ export function App() {
   const [selectedFormId, setSelectedFormId] = useState<string>("form-1040");
   const [selectedDecisionId, setSelectedDecisionId] = useState<string | null>(null);
 
-  /* Two people use this app: you, and the demo user (a made-up taxpayer). Each sees only
-     their own returns. */
+  /*
+   * Two people use this app: you, and the demo user (a made-up taxpayer). Each sees only
+   * their own returns.
+   */
   const [demoMode, setDemoMode] = useState(false);
-  const profileFilings = useMemo(() => filings.filter((f) => f.demo === demoMode), [filings, demoMode]);
-  const activeFiling = profileFilings.find((f) => f.id === activeFilingId) ?? null;
+  const profileFilings = useMemo(
+    () => filings.filter((filing) => filing.demo === demoMode),
+    [filings, demoMode],
+  );
+  const activeFiling = profileFilings.find((filing) => filing.id === activeFilingId) ?? null;
 
   /* Apply Light / Dark / System theme and track OS appearance changes live */
   useEffect(() => {
@@ -156,17 +164,17 @@ export function App() {
 
   /* Global keyboard shortcuts (⌘1-8, ⌘I, ⌘K, ⌘,) */
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey)) return;
-      if (e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteOpen((v) => !v);
-      } else if (e.key.toLowerCase() === "i") {
-        e.preventDefault();
-        setInspectorOpen((v) => !v);
-      } else if (SHORTCUT_SECTIONS[e.key]) {
-        e.preventDefault();
-        setSection(SHORTCUT_SECTIONS[e.key]);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey)) return;
+      if (event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((previous) => !previous);
+      } else if (event.key.toLowerCase() === "i") {
+        event.preventDefault();
+        setInspectorOpen((previous) => !previous);
+      } else if (SHORTCUT_SECTIONS[event.key]) {
+        event.preventDefault();
+        setSection(SHORTCUT_SECTIONS[event.key]);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -235,7 +243,8 @@ export function App() {
        */
       const keyIsGiven =
         !loadedSettings.setupDone &&
-        (await kernel.keychain.keySource?.(loadedSettings.provider).catch(() => "none")) === "environment";
+        (await kernel.keychain.keySource?.(loadedSettings.provider).catch(() => "none")) ===
+          "environment";
       const startSettings = keyIsGiven ? { ...loadedSettings, setupDone: true } : loadedSettings;
       if (keyIsGiven) await store.saveSettings(startSettings).catch(() => undefined);
       if (!active) return;
@@ -244,7 +253,7 @@ export function App() {
       setCorpusStatus(status);
 
       setFilings(existingFilings);
-      setActiveFilingId(existingFilings.find((f) => !f.demo)?.id ?? null);
+      setActiveFilingId(existingFilings.find((filing) => !filing.demo)?.id ?? null);
     })();
     return () => {
       active = false;
@@ -263,7 +272,8 @@ export function App() {
   /* A model is connected when its provider has what it needs: a key, or an address. */
   useEffect(() => {
     let active = true;
-    const needsKey = PROVIDERS.find((p) => p.id === settings.provider)?.needsKey ?? false;
+    const needsKey =
+      PROVIDERS.find((provider) => provider.id === settings.provider)?.needsKey ?? false;
     const check = needsKey
       ? kernel.keychain.hasKey(settings.provider).catch(() => false)
       : Promise.resolve(settings.provider === "custom" ? settings.customUrl.trim() !== "" : true);
@@ -341,12 +351,17 @@ export function App() {
   }, [shelf, shelfProfile, activeFiling, shelfVersion]);
   const judgeModel = useMemo(() => judgeModelOf(settings), [settings]);
 
-  const firstNameFact = facts.find((f) => f.key === "identity.name.first" || f.key === "name.first");
+  const firstNameFact = facts.find(
+    (fact) => fact.key === "identity.name.first" || fact.key === "name.first",
+  );
   const firstName = typeof firstNameFact?.value === "string" ? firstNameFact.value : null;
 
   async function handleCreateBlank() {
-    const own = filings.filter((f) => !f.demo).length;
-    const created = await store.createFiling(2025, own === 0 ? "2025 Return" : `2025 Return (${own + 1})`);
+    const own = filings.filter((filing) => !filing.demo).length;
+    const created = await store.createFiling(
+      2025,
+      own === 0 ? "2025 Return" : `2025 Return (${own + 1})`,
+    );
     setFilings((prev) => [created, ...prev]);
     setDemoMode(false);
     setActiveFilingId(created.id);
@@ -355,7 +370,7 @@ export function App() {
 
   /* Switches between you and the demo user. The demo user's return is made on first use. */
   async function handleSwitchUser(toDemo: boolean) {
-    let first = filings.find((f) => f.demo === toDemo) ?? null;
+    let first = filings.find((filing) => filing.demo === toDemo) ?? null;
     if (toDemo && !first) {
       first = await store.seedAlexDemoFiling();
       const seeded = first;
@@ -421,7 +436,7 @@ export function App() {
         settings={settings}
         onDone={async (next) => {
           await saveSettings(next);
-          setKeysVersion((v) => v + 1);
+          setKeysVersion((previous) => previous + 1);
         }}
       />
     );
@@ -492,7 +507,7 @@ export function App() {
               </button>
 
               <button
-                onClick={() => setInspectorOpen((v) => !v)}
+                onClick={() => setInspectorOpen((previous) => !previous)}
                 className="desktop-btn h-8.5 px-2.5"
                 title="Toggle Right Inspector (⌘I)"
                 style={{
@@ -514,7 +529,13 @@ export function App() {
                   demoMode={demoMode}
                   filings={profileFilings}
                   cards={cards}
-                  lastYearPicture={shelfPicture ?? filings.map((f) => pictures[f.id]).find((p) => p != null) ?? null}
+                  lastYearPicture={
+                    shelfPicture ??
+                    filings
+                      .map((filing) => pictures[filing.id])
+                      .find((picture) => picture != null) ??
+                    null
+                  }
                   documentCount={shelfCount}
                   modelReady={modelReady}
                   onOpenFiling={(id, next) => {
@@ -615,9 +636,10 @@ export function App() {
                   modelReady={modelReady}
                   onOpenSettings={() => setSection("settings")}
                   onChanged={(filingId) => {
-                    setShelfVersion((v) => v + 1);
+                    setShelfVersion((previous) => previous + 1);
                     /* No return named: a document was removed or read again, and its facts left every return. */
-                    if (activeFiling && (!filingId || filingId === activeFiling.id)) void refreshFilingState(activeFiling);
+                    if (activeFiling && (!filingId || filingId === activeFiling.id))
+                      void refreshFilingState(activeFiling);
                   }}
                 />
               )}
@@ -629,15 +651,13 @@ export function App() {
                   modelReady={modelReady}
                   ownProfile={shelfProfile}
                   onOpenSettings={() => setSection("settings")}
-                  onMovedToOwn={() => setShelfVersion((v) => v + 1)}
+                  onMovedToOwn={() => setShelfVersion((previous) => previous + 1)}
                 />
               )}
               {section === "ask" && (
                 <AskView kernel={kernel} store={store} judgeModel={judgeModel} />
               )}
-              {section === "library" && (
-                <LibraryView kernel={kernel} corpusStatus={corpusStatus} />
-              )}
+              {section === "library" && <LibraryView kernel={kernel} corpusStatus={corpusStatus} />}
               {section === "settings" && (
                 <SettingsView
                   kernel={kernel}
@@ -645,7 +665,7 @@ export function App() {
                   settings={settings}
                   onSaveSettings={saveSettings}
                   onLibrariesChanged={refreshCorpusStatus}
-                  onKeysChanged={() => setKeysVersion((v) => v + 1)}
+                  onKeysChanged={() => setKeysVersion((previous) => previous + 1)}
                 />
               )}
             </main>
@@ -682,7 +702,7 @@ export function App() {
         onSaveSettings={saveSettings}
         onLibrariesChanged={refreshCorpusStatus}
         onOpenSettings={() => setSection("settings")}
-        onKeysChanged={() => setKeysVersion((v) => v + 1)}
+        onKeysChanged={() => setKeysVersion((previous) => previous + 1)}
       />
 
       <CommandPalette

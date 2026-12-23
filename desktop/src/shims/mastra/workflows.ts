@@ -23,7 +23,6 @@ export interface Step<TIn = unknown, TOut = unknown> {
   execute: (context: StepContext<TIn>) => Promise<TOut>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function createStep<T extends Step<any, any>>(step: T): T {
   return step;
 }
@@ -59,7 +58,6 @@ class Workflow<TOut = unknown> {
     return this.config.id;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   then(step: Step<any, any>): this {
     this.steps.push(step);
     return this;

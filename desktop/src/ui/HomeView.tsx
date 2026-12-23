@@ -3,11 +3,11 @@
  * the things a person can do. No return is opened until the person picks one.
  */
 import type { FilingRecord } from "../core/filingStore";
+import type { TaxPictureData } from "../core/lastYearPicture";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { NavSection } from "./App";
 import { formatMoney } from "./format";
 import { IconAsk, IconLibrary } from "./Icons";
-import type { TaxPictureData } from "../core/lastYearPicture";
 import { TaxPictureView } from "./TaxPictureView";
 
 const HEADING = "text-[12.5px] font-semibold uppercase tracking-wider";
@@ -19,7 +19,7 @@ function Amount(props: { label: string; value: number | null | undefined; tone?:
         {props.label}
       </div>
       <div
-        className="tabular-nums mt-0.5 text-[20px] font-semibold tracking-tight"
+        className="mt-0.5 text-[20px] font-semibold tracking-tight tabular-nums"
         style={{ color: props.value != null ? props.tone : undefined }}
       >
         {formatMoney(props.value)}
@@ -94,7 +94,12 @@ function ReturnCard(props: {
   );
 }
 
-function ActionCard(props: { title: string; text: string; icon: React.ReactNode; onClick: () => void }) {
+function ActionCard(props: {
+  title: string;
+  text: string;
+  icon: React.ReactNode;
+  onClick: () => void;
+}) {
   return (
     <button
       onClick={props.onClick}
@@ -106,7 +111,10 @@ function ActionCard(props: { title: string; text: string; icon: React.ReactNode;
       </span>
       <span>
         <span className="block text-[14.5px] font-semibold">{props.title}</span>
-        <span className="mt-0.5 block text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+        <span
+          className="mt-0.5 block text-[13px] leading-relaxed"
+          style={{ color: "var(--text-secondary)" }}
+        >
           {props.text}
         </span>
       </span>
@@ -130,7 +138,9 @@ export function HomeView(props: {
   onSwitchUser: (toDemo: boolean) => void;
 }) {
   const { firstName, demoMode, filings, cards, modelReady, onNavigate } = props;
-  const lastYear = filings.map((f) => cards[f.id]?.priorYear).find((p) => p?.hasPriorYearReturn);
+  const lastYear = filings
+    .map((filing) => cards[filing.id]?.priorYear)
+    .find((workpaper) => workpaper?.hasPriorYearReturn);
 
   return (
     <div className="h-full overflow-y-auto">
@@ -215,12 +225,17 @@ export function HomeView(props: {
 
         <section>
           <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
-            {props.lastYearPicture ? `Your ${props.lastYearPicture.year} tax and money picture` : "Last year"}
+            {props.lastYearPicture
+              ? `Your ${props.lastYearPicture.year} tax and money picture`
+              : "Last year"}
           </h2>
           {props.lastYearPicture ? (
             <TaxPictureView data={props.lastYearPicture} />
           ) : lastYear ? (
-            <div className="grid grid-cols-2 gap-4 rounded-2xl border p-5" style={{ background: "var(--bg-panel)" }}>
+            <div
+              className="grid grid-cols-2 gap-4 rounded-2xl border p-5"
+              style={{ background: "var(--bg-panel)" }}
+            >
               <Amount label="Federal AGI" value={lastYear.headline.federalAgi} />
               <Amount label="Federal tax" value={lastYear.headline.federalTotalTax} />
             </div>
@@ -229,9 +244,9 @@ export function HomeView(props: {
               className="rounded-2xl border border-dashed p-5 text-[14px] leading-relaxed"
               style={{ color: "var(--text-secondary)" }}
             >
-              Nothing from last year yet. Add last year&apos;s filed return in Documents:
-              OpenReturn then shows last year&apos;s income, tax rate and payments here. A
-              return for this year can take its losses and payments.
+              Nothing from last year yet. Add last year&apos;s filed return in Documents: OpenReturn
+              then shows last year&apos;s income, tax rate and payments here. A return for this year
+              can take its losses and payments.
             </div>
           )}
         </section>
@@ -250,12 +265,18 @@ export function HomeView(props: {
                   ? "Start with the documents you already have"
                   : `${props.documentCount} ${props.documentCount === 1 ? "document" : "documents"} on this computer`}
               </div>
-              <div className="mt-0.5 text-[13.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              <div
+                className="mt-0.5 text-[13.5px] leading-relaxed"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 Add your W-2s, 1099s and statements, or the whole folder. The app reads each file
                 once, and each return takes what belongs to its year.
               </div>
             </div>
-            <button onClick={() => onNavigate("documents")} className="desktop-btn desktop-btn-primary shrink-0">
+            <button
+              onClick={() => onNavigate("documents")}
+              className="desktop-btn desktop-btn-primary shrink-0"
+            >
               {props.documentCount === 0 ? "Add documents" : "Open documents"}
             </button>
           </div>

@@ -3,13 +3,13 @@
  * code (web/lib/taxPicture.ts), so both apps show the same figures from the same facts.
  */
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
-import { FILED_RETURN_READER, type ShelfReading } from "./documentShelf";
 import {
   buildTaxPicture,
   type PictureOwner,
   type PriorYearFactsInput,
   type TaxPictureData,
 } from "../../../web/lib/taxPicture";
+import { FILED_RETURN_READER, type ShelfReading } from "./documentShelf";
 
 export type { TaxPictureData };
 
@@ -43,10 +43,10 @@ export function pictureOfReading(
   if (!filed.federalForm1040) return null;
   return buildTaxPicture(
     {
-    form1040: { returnYear: filed.returnYear, ...filed.federalForm1040 },
-    schedule1: filed.schedule1 ?? null,
-    scheduleA: filed.scheduleA ?? null,
-    form540: filed.caForm540 ? { returnYear: filed.returnYear, ...filed.caForm540 } : null,
+      form1040: { returnYear: filed.returnYear, ...filed.federalForm1040 },
+      schedule1: filed.schedule1 ?? null,
+      scheduleA: filed.scheduleA ?? null,
+      form540: filed.caForm540 ? { returnYear: filed.returnYear, ...filed.caForm540 } : null,
       recurringSources: filed.recurringSources ?? null,
     } as PriorYearFactsInput,
     owner,
@@ -57,7 +57,7 @@ export function pictureOfReading(
 export function pictureOfShelf(readings: ShelfReading[]): TaxPictureData | null {
   const filedReturns = readings
     .filter((reading) => reading.toolName === FILED_RETURN_READER && reading.input !== null)
-    .sort((a, b) => (b.taxYear ?? 0) - (a.taxYear ?? 0));
+    .sort((left, right) => (right.taxYear ?? 0) - (left.taxYear ?? 0));
   for (const reading of filedReturns) {
     const picture = pictureOfReading(reading.input ?? {});
     if (picture) return picture;

@@ -38,9 +38,9 @@ export function FormsView(props: {
   const [rendering, setRendering] = useState(false);
 
   const forms = summary?.forms ?? [];
-  const visibleForms = showAllForms ? forms : forms.filter((f) => f.required);
+  const visibleForms = showAllForms ? forms : forms.filter((form) => form.required);
   const activeForm: SerializedFormSummary | undefined =
-    forms.find((f) => f.formId === selectedFormId) ?? visibleForms[0] ?? forms[0];
+    forms.find((form) => form.formId === selectedFormId) ?? visibleForms[0] ?? forms[0];
 
   useEffect(() => {
     setPdfUrl((prev) => {
@@ -92,13 +92,13 @@ export function FormsView(props: {
     if (saved) setPdfStatus(`Exported to ${saved}`);
   }
 
-  const filteredFields = (activeForm?.fields ?? []).filter((f) => {
+  const filteredFields = (activeForm?.fields ?? []).filter((field) => {
     if (!lineFilter.trim()) return true;
-    const q = lineFilter.toLowerCase();
+    const needle = lineFilter.toLowerCase();
     return (
-      f.fieldId.toLowerCase().includes(q) ||
-      f.label.toLowerCase().includes(q) ||
-      formatValuePreview(f.value).toLowerCase().includes(q)
+      field.fieldId.toLowerCase().includes(needle) ||
+      field.label.toLowerCase().includes(needle) ||
+      formatValuePreview(field.value).toLowerCase().includes(needle)
     );
   });
 
@@ -110,11 +110,14 @@ export function FormsView(props: {
         style={{ background: "var(--bg-inspector)" }}
       >
         <div className="flex items-center justify-between border-b px-4 py-3">
-          <span className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+          <span
+            className="text-[12px] font-semibold tracking-wider uppercase"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             {showAllForms ? `All Forms (${forms.length})` : `Required (${visibleForms.length})`}
           </span>
           <button
-            onClick={() => setShowAllForms((v) => !v)}
+            onClick={() => setShowAllForms((previous) => !previous)}
             className="text-[12.5px] font-medium hover:underline"
             style={{ color: "var(--accent-fg)" }}
           >
@@ -137,7 +140,10 @@ export function FormsView(props: {
               >
                 <div className="min-w-0">
                   <div className="truncate text-[14px] font-medium">{form.title}</div>
-                  <div className="mt-0.5 text-[12px] uppercase" style={{ color: "var(--text-tertiary)" }}>
+                  <div
+                    className="mt-0.5 text-[12px] uppercase"
+                    style={{ color: "var(--text-tertiary)" }}
+                  >
                     {form.jurisdiction} · {form.populatedFieldCount} lines
                   </div>
                 </div>
@@ -231,14 +237,17 @@ export function FormsView(props: {
                 <div className="border-b px-5 py-3">
                   <input
                     value={lineFilter}
-                    onChange={(e) => setLineFilter(e.target.value)}
+                    onChange={(event) => setLineFilter(event.target.value)}
                     placeholder={`Filter ${activeForm.populatedFieldCount} populated lines by id, label, or value…`}
                     className="desktop-input w-full max-w-md"
                   />
                 </div>
                 <div className="flex-1 overflow-y-auto">
                   <table className="w-full text-left text-[14px]">
-                    <thead className="sticky top-0 border-b" style={{ background: "var(--bg-subtle)" }}>
+                    <thead
+                      className="sticky top-0 border-b"
+                      style={{ background: "var(--bg-subtle)" }}
+                    >
                       <tr style={{ color: "var(--text-secondary)" }}>
                         <th className="px-5 py-2.5 font-medium">Field ID</th>
                         <th className="px-5 py-2.5 font-medium">Label</th>
@@ -249,14 +258,20 @@ export function FormsView(props: {
                     <tbody className="divide-y">
                       {filteredFields.map((field) => (
                         <tr key={field.fieldId} className="hover:bg-[var(--bg-hover)]">
-                          <td className="px-5 py-3 font-mono text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
+                          <td
+                            className="px-5 py-3 font-mono text-[12.5px]"
+                            style={{ color: "var(--text-secondary)" }}
+                          >
                             {field.fieldId}
                           </td>
                           <td className="px-5 py-3">{field.label}</td>
-                          <td className="tabular-nums px-5 py-3 text-right font-semibold">
+                          <td className="px-5 py-3 text-right font-semibold tabular-nums">
                             {formatValuePreview(field.value)}
                           </td>
-                          <td className="max-w-sm truncate px-5 py-3 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
+                          <td
+                            className="max-w-sm truncate px-5 py-3 text-[13px]"
+                            style={{ color: "var(--text-tertiary)" }}
+                          >
                             {field.rationale ?? "—"}
                           </td>
                         </tr>
@@ -268,7 +283,10 @@ export function FormsView(props: {
             )}
           </>
         ) : (
-          <div className="flex flex-1 items-center justify-center text-[14px]" style={{ color: "var(--text-tertiary)" }}>
+          <div
+            className="flex flex-1 items-center justify-center text-[14px]"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             Select a form to inspect its lines and filled PDF.
           </div>
         )}

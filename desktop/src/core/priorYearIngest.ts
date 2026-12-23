@@ -8,13 +8,13 @@
  * `resolvePriorYearFacts` & `priorYearWorkpaper` consume automatically.
  */
 
-import { loadPdfjs, pageTextItems } from "./pdfjs";
 import { PRIOR_YEAR_RETURN_CATEGORY, PRIOR_YEAR_RETURN_KEYS } from "@openreturn/engine/facts";
 import { z } from "zod";
 import type { DesktopKernel } from "../kernel/types";
 import type { FilingStore } from "./filingStore";
 import { generateStructured, type LlmAttachment, type ModelConfig } from "./llm";
 import { callOneTool } from "./oneToolCall";
+import { loadPdfjs, pageTextItems } from "./pdfjs";
 import { zodToParameters } from "./tools";
 
 const priorYearExtractSchema = z.object({
@@ -170,14 +170,11 @@ async function extractPdfPageTexts(pdfBytes: Uint8Array): Promise<string[]> {
   const pages: string[] = [];
   const limit = Math.min(doc.numPages, 80);
 
-  for (let p = 1; p <= limit; p += 1) {
-    const page = await doc.getPage(p);
-    const text = (await pageTextItems(page))
-      .join(" ")
-      .replace(/\s+/g, " ")
-      .trim();
+  for (let pageNumber = 1; pageNumber <= limit; pageNumber += 1) {
+    const page = await doc.getPage(pageNumber);
+    const text = (await pageTextItems(page)).join(" ").replace(/\s+/g, " ").trim();
     if (text.length > 0) {
-      pages.push(`--- PAGE ${p} ---\n${text.slice(0, 3500)}`);
+      pages.push(`--- PAGE ${pageNumber} ---\n${text.slice(0, 3500)}`);
     }
   }
   await doc.destroy();
@@ -270,7 +267,8 @@ export async function extractPriorYearReturn(args: {
   args.onStage?.("Reading the text of each page");
   const pageTexts = await extractPdfPageTexts(args.pdfBytes);
   if (pageTexts.length === 0) {
-    if (args.attachment?.isPdfNative) return extractFromScan({ ...args, attachment: args.attachment });
+    if (args.attachment?.isPdfNative)
+      return extractFromScan({ ...args, attachment: args.attachment });
     throw new Error(
       "This PDF is a scan with no text in it. Only a model that reads a whole PDF can read it: choose Anthropic for Cade, then analyze again.",
     );
@@ -305,7 +303,10 @@ export async function recordPriorYearExtract(args: {
     factsWritten.push(PRIOR_YEAR_RETURN_KEYS.form1040);
   }
 
-  if (extracted.schedule1 && Object.values(extracted.schedule1).some((v) => v !== undefined)) {
+  if (
+    extracted.schedule1 &&
+    Object.values(extracted.schedule1).some((value) => value !== undefined)
+  ) {
     formsDetected.push("Schedule 1");
     await store.recordFact(filingId, filingTaxYear, {
       category: PRIOR_YEAR_RETURN_CATEGORY,
@@ -316,7 +317,10 @@ export async function recordPriorYearExtract(args: {
     factsWritten.push(PRIOR_YEAR_RETURN_KEYS.schedule1);
   }
 
-  if (extracted.scheduleA && Object.values(extracted.scheduleA).some((v) => v !== undefined)) {
+  if (
+    extracted.scheduleA &&
+    Object.values(extracted.scheduleA).some((value) => value !== undefined)
+  ) {
     formsDetected.push("Schedule A");
     await store.recordFact(filingId, filingTaxYear, {
       category: PRIOR_YEAR_RETURN_CATEGORY,
@@ -327,7 +331,10 @@ export async function recordPriorYearExtract(args: {
     factsWritten.push(PRIOR_YEAR_RETURN_KEYS.scheduleA);
   }
 
-  if (extracted.scheduleD && Object.values(extracted.scheduleD).some((v) => v !== undefined)) {
+  if (
+    extracted.scheduleD &&
+    Object.values(extracted.scheduleD).some((value) => value !== undefined)
+  ) {
     formsDetected.push("Schedule D");
     await store.recordFact(filingId, filingTaxYear, {
       category: PRIOR_YEAR_RETURN_CATEGORY,
@@ -338,7 +345,10 @@ export async function recordPriorYearExtract(args: {
     factsWritten.push(PRIOR_YEAR_RETURN_KEYS.scheduleD);
   }
 
-  if (extracted.caForm540 && Object.values(extracted.caForm540.lines).some((v) => v !== undefined)) {
+  if (
+    extracted.caForm540 &&
+    Object.values(extracted.caForm540.lines).some((value) => value !== undefined)
+  ) {
     formsDetected.push(`CA Form ${extracted.caForm540.returnForm}`);
     await store.recordFact(filingId, filingTaxYear, {
       category: PRIOR_YEAR_RETURN_CATEGORY,

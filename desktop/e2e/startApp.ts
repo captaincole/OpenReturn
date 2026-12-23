@@ -35,7 +35,10 @@ if (await answers(openAppStatusUrl)) {
  * Build the Rust side first. The page reloads by itself after a change and the Rust side
  * does not, so a start that skips the build can run a new page on an old app.
  */
-const build = spawnSync("cargo", ["build"], { cwd: join(desktopDir, "src-tauri"), stdio: "inherit" });
+const build = spawnSync("cargo", ["build"], {
+  cwd: join(desktopDir, "src-tauri"),
+  stdio: "inherit",
+});
 if (build.status !== 0) {
   console.error("The Rust build failed, so the test app did not start.");
   process.exit(1);

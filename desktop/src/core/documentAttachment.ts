@@ -26,7 +26,12 @@ export async function attachmentFor(args: {
   const { bytes, filename, mimeType, provider } = args;
   const isPdf = mimeType === "application/pdf" || filename.toLowerCase().endsWith(".pdf");
   if (isPdf && provider === "anthropic") {
-    return { filename, mimeType: "application/pdf", base64Pages: [uint8ToBase64(bytes)], isPdfNative: true };
+    return {
+      filename,
+      mimeType: "application/pdf",
+      base64Pages: [uint8ToBase64(bytes)],
+      isPdfNative: true,
+    };
   }
   if (isPdf) {
     const pages = await rasterizePdfInWebView(bytes, args.maxPages);
@@ -37,5 +42,10 @@ export async function attachmentFor(args: {
       isPdfNative: false,
     };
   }
-  return { filename, mimeType: mimeType || "image/png", base64Pages: [uint8ToBase64(bytes)], isPdfNative: false };
+  return {
+    filename,
+    mimeType: mimeType || "image/png",
+    base64Pages: [uint8ToBase64(bytes)],
+    isPdfNative: false,
+  };
 }

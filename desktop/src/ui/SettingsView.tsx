@@ -12,7 +12,8 @@ export function SettingsView(props: {
   onLibrariesChanged: () => Promise<void>;
   onKeysChanged: () => void;
 }) {
-  const { kernel, corpusStatus, settings, onSaveSettings, onLibrariesChanged, onKeysChanged } = props;
+  const { kernel, corpusStatus, settings, onSaveSettings, onLibrariesChanged, onKeysChanged } =
+    props;
   const [draft, setDraft] = useState<DesktopSettings>(settings);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
@@ -46,7 +47,10 @@ export function SettingsView(props: {
 
         {/* Appearance */}
         <section className="rounded-xl border p-5" style={{ background: "var(--bg-panel)" }}>
-          <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+          <h2
+            className="text-[12.5px] font-semibold tracking-wider uppercase"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             Appearance
           </h2>
           <div className="mt-3.5 flex items-center justify-between gap-4">
@@ -60,17 +64,17 @@ export function SettingsView(props: {
               className="inline-flex rounded-lg border p-1 text-[13.5px]"
               style={{ background: "var(--bg-canvas)" }}
             >
-              {(["light", "dark", "system"] as const).map((t) => (
+              {(["light", "dark", "system"] as const).map((theme) => (
                 <button
-                  key={t}
-                  onClick={() => void persistSettings({ ...draft, theme: t })}
+                  key={theme}
+                  onClick={() => void persistSettings({ ...draft, theme: theme })}
                   className="rounded-md px-3.5 py-1.5 font-medium capitalize"
                   style={{
-                    background: draft.theme === t ? "var(--bg-active)" : "transparent",
-                    color: draft.theme === t ? "var(--accent-fg)" : "var(--text-secondary)",
+                    background: draft.theme === theme ? "var(--bg-active)" : "transparent",
+                    color: draft.theme === theme ? "var(--accent-fg)" : "var(--text-secondary)",
                   }}
                 >
-                  {t}
+                  {theme}
                 </button>
               ))}
             </div>
@@ -78,8 +82,15 @@ export function SettingsView(props: {
         </section>
 
         {/* Models */}
-        <section id="settings-models" className="space-y-4 rounded-xl border p-5" style={{ background: "var(--bg-panel)" }}>
-          <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+        <section
+          id="settings-models"
+          className="space-y-4 rounded-xl border p-5"
+          style={{ background: "var(--bg-panel)" }}
+        >
+          <h2
+            className="text-[12.5px] font-semibold tracking-wider uppercase"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             Models
           </h2>
           <ModelSettings
@@ -91,9 +102,15 @@ export function SettingsView(props: {
         </section>
 
         {/* Local Data */}
-        <section className="space-y-3.5 rounded-xl border p-5 text-[14px]" style={{ background: "var(--bg-panel)" }}>
+        <section
+          className="space-y-3.5 rounded-xl border p-5 text-[14px]"
+          style={{ background: "var(--bg-panel)" }}
+        >
           <div className="flex items-center justify-between">
-            <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+            <h2
+              className="text-[12.5px] font-semibold tracking-wider uppercase"
+              style={{ color: "var(--text-tertiary)" }}
+            >
               Your Data
             </h2>
             {kernel.db.exportBackup && (
@@ -104,15 +121,25 @@ export function SettingsView(props: {
           </div>
           <div className="grid grid-cols-3 gap-y-2.5">
             <span style={{ color: "var(--text-secondary)" }}>Your data (app.db)</span>
-            <span className="col-span-2 truncate font-mono text-[13px]" title={corpusStatus?.appDbPath}>
+            <span
+              className="col-span-2 truncate font-mono text-[13px]"
+              title={corpusStatus?.appDbPath}
+            >
               {corpusStatus?.appDbPath ?? "—"}
             </span>
           </div>
         </section>
 
         {/* Libraries */}
-        <section id="settings-libraries" className="space-y-3.5 rounded-xl border p-5" style={{ background: "var(--bg-panel)" }}>
-          <h2 className="text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+        <section
+          id="settings-libraries"
+          className="space-y-3.5 rounded-xl border p-5"
+          style={{ background: "var(--bg-panel)" }}
+        >
+          <h2
+            className="text-[12.5px] font-semibold tracking-wider uppercase"
+            style={{ color: "var(--text-tertiary)" }}
+          >
             Reference Libraries
           </h2>
           <LibraryManager

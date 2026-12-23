@@ -19,7 +19,6 @@ export interface Tool<TIn extends z.ZodType = z.ZodType, TOut = unknown> {
   [key: string]: unknown;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function createTool<T extends Tool<any, any>>(definition: T): T {
   return definition;
 }

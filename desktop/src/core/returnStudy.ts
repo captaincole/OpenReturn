@@ -58,7 +58,11 @@ export class StudyChat {
     }));
   }
 
-  async add(documentId: string, role: StudyMessage["role"], content: string): Promise<StudyMessage> {
+  async add(
+    documentId: string,
+    role: StudyMessage["role"],
+    content: string,
+  ): Promise<StudyMessage> {
     await this.ensureSchema();
     const id = crypto.randomUUID();
     await this.kernel.db.execute(
@@ -93,7 +97,8 @@ function namesOn(reading: ShelfReading): string {
 }
 
 export function studyStateOf(document: ShelfDocument, readings: ShelfReading[]): StudyState {
-  if (document.status === "failed") return { kind: "problem", problem: document.error ?? "The file was not read." };
+  if (document.status === "failed")
+    return { kind: "problem", problem: document.error ?? "The file was not read." };
   const reading = readings.find((candidate) => candidate.toolName === FILED_RETURN_READER);
   if (!reading) return { kind: "waiting" };
   if (reading.problem !== null || reading.input === null) {
@@ -107,7 +112,9 @@ export function studyStateOf(document: ShelfDocument, readings: ShelfReading[]):
     };
   }
   const names = namesOn(reading);
-  const title = names ? `${names} · ${reading.taxYear} return` : `${reading.taxYear} return · ${document.filename}`;
+  const title = names
+    ? `${names} · ${reading.taxYear} return`
+    : `${reading.taxYear} return · ${document.filename}`;
   return { kind: "ready", reading, taxYear: reading.taxYear, title };
 }
 
@@ -170,7 +177,11 @@ export async function askAboutReturn(args: {
   const result = await streamModelTurn({
     transport: kernel.llm,
     config: model,
-    system: instructions({ taxYear: args.taxYear, reading: args.reading, hasFile: attachment !== undefined }),
+    system: instructions({
+      taxYear: args.taxYear,
+      reading: args.reading,
+      hasFile: attachment !== undefined,
+    }),
     messages,
     tools: [],
     signal: args.signal,

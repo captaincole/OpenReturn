@@ -9,11 +9,11 @@ import {
   PRIOR_YEAR_RETURN_KEYS,
   type PriorYearForm1040FactValue,
 } from "@openreturn/engine/facts";
-import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
-import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
 import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
 import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
+import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
+import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel, Jurisdiction, ProviderId } from "../kernel/types";
 
 /* The person at this computer: Ask threads are theirs, not a return's. */
@@ -236,13 +236,22 @@ export class FilingStore {
   async createFiling(taxYear: number, title: string, demo = false): Promise<FilingRecord> {
     const id = crypto.randomUUID();
     const ownerId = `local-${id}`;
-    await this.kernel.db.execute(
-      `INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`,
-      [ownerId, `${ownerId}${demo ? DEMO_EMAIL_DOMAIN : "@desktop.local"}`, title],
-    );
+    await this.kernel.db.execute(`INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`, [
+      ownerId,
+      `${ownerId}${demo ? DEMO_EMAIL_DOMAIN : "@desktop.local"}`,
+      title,
+    ]);
     await createOwnerFiling({ filingId: id, userId: ownerId, taxYear });
     this.owners.set(id, ownerId);
-    return { id, ownerId, taxYear, title, status: "draft", createdAt: new Date().toISOString(), demo };
+    return {
+      id,
+      ownerId,
+      taxYear,
+      title,
+      status: "draft",
+      createdAt: new Date().toISOString(),
+      demo,
+    };
   }
 
   /* Cade's delete route: the blob folder, the SQL cascade, both conversation threads. */
@@ -454,7 +463,13 @@ export class FilingStore {
     status: "completed" | "failed";
     finalVerdict: string;
     durationMs: number;
-    steps: Array<{ iteration: number; stepKind: string; input: unknown; output: unknown; durationMs: number }>;
+    steps: Array<{
+      iteration: number;
+      stepKind: string;
+      input: unknown;
+      output: unknown;
+      durationMs: number;
+    }>;
   }): Promise<string> {
     const runId = makeId("rev");
     await this.kernel.db.execute(
@@ -513,13 +528,13 @@ export class FilingStore {
         iterationCount: Number(run.iteration_count ?? 1),
         durationMs: Number(run.duration_ms ?? 0),
         startedAt: String(run.started_at ?? ""),
-        steps: stepRows.map((s) => ({
-          id: String(s.id),
-          iteration: Number(s.iteration ?? 1),
-          stepKind: String(s.step_kind),
-          input: parseJsonSafe(s.input_json, null),
-          output: parseJsonSafe(s.output_json, null),
-          durationMs: Number(s.duration_ms ?? 0),
+        steps: stepRows.map((step) => ({
+          id: String(step.id),
+          iteration: Number(step.iteration ?? 1),
+          stepKind: String(step.step_kind),
+          input: parseJsonSafe(step.input_json, null),
+          output: parseJsonSafe(step.output_json, null),
+          durationMs: Number(step.duration_ms ?? 0),
         })),
       });
     }
@@ -576,7 +591,7 @@ export class FilingStore {
       id: String(row.id),
       filingId: String(row.filing_id),
       taxYear: Number(row.tax_year),
-      conversation: (String(row.conversation) === "deductions" ? "deductions" : "return"),
+      conversation: String(row.conversation) === "deductions" ? "deductions" : "return",
       kind: String(row.kind) as RequestedActionRecord["kind"],
       title: String(row.title),
       detail: row.detail == null ? null : String(row.detail),
@@ -615,7 +630,10 @@ export class FilingStore {
     return id;
   }
 
-  async setRequestedActionStatus(actionId: string, status: "resolved" | "dismissed"): Promise<void> {
+  async setRequestedActionStatus(
+    actionId: string,
+    status: "resolved" | "dismissed",
+  ): Promise<void> {
     await this.kernel.db.execute(
       `UPDATE requested_actions SET status = ?, resolved_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`,
       [status, actionId],
@@ -742,7 +760,9 @@ export class FilingStore {
   }): Promise<string> {
     const id = crypto.randomUUID();
     const log =
-      turn.log && typeof turn.log === "object" ? { ...turn.log, jurisdictions: turn.jurisdictions } : { jurisdictions: turn.jurisdictions };
+      turn.log && typeof turn.log === "object"
+        ? { ...turn.log, jurisdictions: turn.jurisdictions }
+        : { jurisdictions: turn.jurisdictions };
     await this.kernel.db.execute(
       `INSERT INTO ask_turns (
          id, thread_id, user_id, turn_index, question, status, answer, coverage,
@@ -800,7 +820,15 @@ export class FilingStore {
     await this.kernel.db.execute(
       `INSERT INTO prior_year_ingest_runs (id, user_id, filing_id, document_id, filename, status, stage, page_count)
        VALUES (?, ?, ?, ?, ?, 'running', ?, ?)`,
-      [id, await this.owner(args.filingId), args.filingId, args.documentId, args.filename, args.stage, args.pageCount],
+      [
+        id,
+        await this.owner(args.filingId),
+        args.filingId,
+        args.documentId,
+        args.filename,
+        args.stage,
+        args.pageCount,
+      ],
     );
     return id;
   }
@@ -855,14 +883,17 @@ export class FilingStore {
       this.listFacts(args.filingId),
       this.listDecisions(args.filingId),
     ]);
-    const priorRow = existingFacts.find((f) => f.key === PRIOR_YEAR_RETURN_KEYS.form1040);
+    const priorRow = existingFacts.find((fact) => fact.key === PRIOR_YEAR_RETURN_KEYS.form1040);
     if (!priorRow || !priorRow.value || typeof priorRow.value !== "object") {
-      return { recorded: [], skipped: [{ key: "prior_year_return", reason: "no prior-year 1040 ingested" }] };
+      return {
+        recorded: [],
+        skipped: [{ key: "prior_year_return", reason: "no prior-year 1040 ingested" }],
+      };
     }
 
     const form1040 = priorRow.value as PriorYearForm1040FactValue;
-    const existingFactKeys = new Set(existingFacts.map((f) => f.key));
-    const existingDecisionKeys = new Set(existingDecisions.map((d) => d.decisionKey));
+    const existingFactKeys = new Set(existingFacts.map((fact) => fact.key));
+    const existingDecisionKeys = new Set(existingDecisions.map((decision) => decision.decisionKey));
     const sourceNote = `Confirmed unchanged from ${form1040.returnYear ?? args.taxYear - 1} return`;
     const recorded: string[] = [];
     const skipped: Array<{ key: string; reason: string }> = [];
@@ -895,7 +926,8 @@ export class FilingStore {
         }
       } else if (field === "address" && form1040.address) {
         await writeFact("identity", "identity.address.street", form1040.address.street);
-        if (form1040.address.apt) await writeFact("identity", "identity.address.apt", form1040.address.apt);
+        if (form1040.address.apt)
+          await writeFact("identity", "identity.address.apt", form1040.address.apt);
         await writeFact("identity", "identity.address.city", form1040.address.city);
         await writeFact("identity", "identity.address.state", form1040.address.state);
         await writeFact("identity", "identity.address.zip", form1040.address.zip);
@@ -957,7 +989,7 @@ export class FilingStore {
 
   async loadSettings(): Promise<DesktopSettings> {
     const rows = await this.kernel.db.query(`SELECT key, value FROM desktop_settings`);
-    const saved = new Map(rows.map((r) => [String(r.key), String(r.value)]));
+    const saved = new Map(rows.map((row) => [String(row.key), String(row.value)]));
     const text = <K extends keyof DesktopSettings>(key: K): DesktopSettings[K] =>
       (saved.get(key) as DesktopSettings[K] | undefined) ?? DEFAULT_DESKTOP_SETTINGS[key];
     const flag = (key: "lawFederalOn" | "lawCaOn" | "setupDone"): boolean =>

@@ -28,13 +28,13 @@ describe("Protected @openreturn/engine in isolated Worker mode", () => {
     if (!evalRes.ok) throw new Error(`evaluate failed: ${evalRes.error}`);
     if (evalRes.type !== "evaluate") throw new Error("expected evaluate response");
 
-    const form1040 = evalRes.summary.forms.find((f) => f.formId === "form-1040");
-    const form540 = evalRes.summary.forms.find((f) => f.formId === "form-540");
+    const form1040 = evalRes.summary.forms.find((form) => form.formId === "form-1040");
+    const form540 = evalRes.summary.forms.find((form) => form.formId === "form-540");
     expect(form1040?.required).toBe(true);
     expect(form540?.required).toBe(true);
 
     const getField = (fields: NonNullable<typeof form1040>["fields"], id: string) =>
-      fields.find((f) => f.fieldId === id)?.value;
+      fields.find((field) => field.fieldId === id)?.value;
 
     /* Verify exact golden values from Alex scenario ($79,000 wages, $585 federal refund, $3 CA owed). */
     expect(getField(form1040!.fields, "form-1040.line.1a")).toBe(79000);
@@ -109,7 +109,14 @@ describe("Protected @openreturn/engine in isolated Worker mode", () => {
               returnYear: 2024,
               filingStatus: "single",
               itemized: false,
-              lines: { line1z: 75000, line8: 4200, line9: 79200, line11: 79200, line24: 8500, line36: 400 },
+              lines: {
+                line1z: 75000,
+                line8: 4200,
+                line9: 79200,
+                line11: 79200,
+                line24: 8500,
+                line36: 400,
+              },
             },
             sourceNote: "2024 Form 1040 PDF",
             createdAt: "2026-04-29T00:00:00Z",
@@ -139,7 +146,7 @@ describe("Protected @openreturn/engine in isolated Worker mode", () => {
     /* Schedule 1 Part I business income row appears in incomeBreakdown (PR #1110) */
     expect(
       evalRes.summary.priorYear.incomeBreakdown.some(
-        (r) => r.line === "Sched 1 · 3" && r.amount === 4200,
+        (row) => row.line === "Sched 1 · 3" && row.amount === 4200,
       ),
     ).toBe(true);
     /* Derived 2025 facts (e.g., prior-year AGI, overpayment applied) automatically populate */

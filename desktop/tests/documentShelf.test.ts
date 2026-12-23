@@ -42,18 +42,26 @@ describe("the document shelf", () => {
       reading("failed-check", { input: null, problem: "did not pass" }),
     ];
     const uses: ShelfUse[] = [{ readingId: "already-used", documentId: "doc-1", filingId: "f-1" }];
-    expect(readingsToUse(readings, uses, 2025).map((r) => r.id)).toEqual(["this-year"]);
-    expect(readingsToUse(readings, [], 2024).map((r) => r.id)).toEqual(["last-year"]);
+    expect(readingsToUse(readings, uses, 2025).map((reading) => reading.id)).toEqual(["this-year"]);
+    expect(readingsToUse(readings, [], 2024).map((reading) => reading.id)).toEqual(["last-year"]);
   });
 
   it("offers a filed return to the return of the next tax year", () => {
-    const filed = reading("filed-2024", { toolName: FILED_RETURN_READER, label: "2024 filed tax return", taxYear: 2024 });
-    expect(readingsToUse([filed], [], 2025).map((r) => r.id)).toEqual(["filed-2024"]);
+    const filed = reading("filed-2024", {
+      toolName: FILED_RETURN_READER,
+      label: "2024 filed tax return",
+      taxYear: 2024,
+    });
+    expect(readingsToUse([filed], [], 2025).map((reading) => reading.id)).toEqual(["filed-2024"]);
     expect(readingsToUse([filed], [], 2024)).toEqual([]);
   });
 
   it("lists a document's tax years newest first", () => {
-    const readings = [reading("a", { taxYear: 2024 }), reading("b", {}), reading("c", { taxYear: null })];
+    const readings = [
+      reading("a", { taxYear: 2024 }),
+      reading("b", {}),
+      reading("c", { taxYear: null }),
+    ];
     expect(yearsOf(readings)).toEqual([2025, 2024]);
     expect(yearsOf([reading("c", { taxYear: null })])).toEqual([]);
   });

@@ -303,6 +303,24 @@ function buildSignals(
   return signals;
 }
 
+/* How the federal return ended: applied to next year, refunded, or a balance due. */
+function settlementSentence(
+  payment: JurisdictionPayment | undefined,
+  year: number,
+  Their: string,
+): string {
+  if (payment?.appliedNextYear) {
+    return ` ${formatWholeDollars(payment.appliedNextYear)} of federal overpayment was applied toward ${year + 1}.`;
+  }
+  if (payment?.refund) {
+    return ` ${Their} federal return ended with a ${formatWholeDollars(payment.refund)} refund.`;
+  }
+  if (payment?.owed) {
+    return ` ${Their} federal balance due was ${formatWholeDollars(payment.owed)}.`;
+  }
+  return "";
+}
+
 function buildSummaries(params: {
   year: number;
   agi: number;
@@ -340,13 +358,7 @@ function buildSummaries(params: {
         ? `${fedRate.ratePct.toFixed(1)}% (federal)`
         : null;
   const fedPay = params.payments.find((item) => item.label === "Federal");
-  const settlement = fedPay?.appliedNextYear
-    ? ` ${formatWholeDollars(fedPay.appliedNextYear)} of federal overpayment was applied toward ${year + 1}.`
-    : fedPay?.refund
-      ? ` ${words.Their} federal return ended with a ${formatWholeDollars(fedPay.refund)} refund.`
-      : fedPay?.owed
-        ? ` ${words.Their} federal balance due was ${formatWholeDollars(fedPay.owed)}.`
-        : "";
+  const settlement = settlementSentence(fedPay, year, words.Their);
   const afterTaxClause =
     params.afterTaxIncome !== null
       ? `, leaving roughly ${formatWholeDollars(params.afterTaxIncome)} after income tax`

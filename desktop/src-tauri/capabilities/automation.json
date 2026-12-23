@@ -3,5 +3,10 @@
   "identifier": "automation",
   "description": "What a test or a coding agent may call. The plugins behind these permissions exist in a debug build only.",
   "windows": ["main"],
-  "permissions": ["core:window:default", "wdio:default", "wdio-webdriver:default", "mcp-bridge:default"]
+  "permissions": [
+    "core:window:default",
+    "wdio:default",
+    "wdio-webdriver:default",
+    "mcp-bridge:default"
+  ]
 }

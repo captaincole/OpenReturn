@@ -61,7 +61,12 @@ export interface GroundDecisionResult {
 /** Derives jurisdictions deterministically from decision key (mirroring Cade's jurisdictions.ts). */
 export function jurisdictionsForDecisionKey(decisionKey: string): Jurisdiction[] {
   const lower = decisionKey.toLowerCase();
-  if (lower.includes(".ca.") || lower.includes("540") || lower.includes("ftb") || lower.includes("california")) {
+  if (
+    lower.includes(".ca.") ||
+    lower.includes("540") ||
+    lower.includes("ftb") ||
+    lower.includes("california")
+  ) {
     return ["CA"];
   }
   if (lower.includes("1040") || lower.includes("federal") || lower.includes("schedule_")) {
@@ -120,7 +125,7 @@ export async function runAskTaxCode(args: {
     priorTurns.length > 0
       ? `Prior conversation:\n${priorTurns
           .slice(-4)
-          .map((t, i) => `Q${i + 1}: ${t.question}\nA${i + 1}: ${t.answer.slice(0, 500)}`)
+          .map((turn, i) => `Q${i + 1}: ${turn.question}\nA${i + 1}: ${turn.answer.slice(0, 500)}`)
           .join("\n\n")}\n\n`
       : "";
 
@@ -162,7 +167,9 @@ export async function runAskTaxCode(args: {
     }
   };
 
-  args.onStage?.(`Searching the IRS and FTB texts with ${countOf(queriesUsed.length, "query", "queries")}`);
+  args.onStage?.(
+    `Searching the IRS and FTB texts with ${countOf(queriesUsed.length, "query", "queries")}`,
+  );
   await collectFrom("corpus", jurisdictions);
 
   if (args.includeLaw) {
@@ -195,7 +202,9 @@ export async function runAskTaxCode(args: {
   });
 
   /* 4. Deterministic citation validation */
-  args.onStage?.(`Checking ${countOf(draft.citations.length, "quote", "quotes")} against the texts`);
+  args.onStage?.(
+    `Checking ${countOf(draft.citations.length, "quote", "quotes")} against the texts`,
+  );
   const { valid, dropped } = validateAskCitations(draft.citations, retrieved);
 
   return {
@@ -272,13 +281,13 @@ export async function runGroundDecision(args: {
     }
   }
   const retrieved = Array.from(hitMap.values())
-    .sort((a, b) => b.score - a.score)
+    .sort((left, right) => right.score - left.score)
     .slice(0, 10);
   steps.push({
     iteration: 1,
     stepKind: "gather",
     input: { queries: formulated.queries, jurisdictions },
-    output: { retrievedCount: retrieved.length, citations: retrieved.map((h) => h.citation) },
+    output: { retrievedCount: retrieved.length, citations: retrieved.map((hit) => hit.citation) },
     durationMs: performance.now() - tGather,
   });
 
@@ -317,7 +326,12 @@ export async function runGroundDecision(args: {
     steps,
   });
 
-  await args.store.setDecisionVerdict(args.decisionId, judgment.verdict, judgment.reason, reviewRunId);
+  await args.store.setDecisionVerdict(
+    args.decisionId,
+    judgment.verdict,
+    judgment.reason,
+    reviewRunId,
+  );
 
   if (judgment.followUpQuestion && judgment.verdict !== "supported") {
     await args.store.addOpenQuestion(

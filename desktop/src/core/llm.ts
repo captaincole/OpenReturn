@@ -7,8 +7,13 @@
  */
 
 import { z } from "zod";
-import { askForTool, isForcedToolRefusal, refusesForcedToolUse, rememberForcedToolRefusal } from "./forcedToolUse";
 import type { LlmTransport, ProviderId } from "../kernel/types";
+import {
+  askForTool,
+  isForcedToolRefusal,
+  refusesForcedToolUse,
+  rememberForcedToolRefusal,
+} from "./forcedToolUse";
 import { zodToParameters, type ToolJsonSchema } from "./tools";
 
 export interface ModelConfig {
@@ -66,8 +71,7 @@ export interface LlmTurnResult {
 }
 
 export type StreamEvent =
-  | { type: "text-delta"; delta: string }
-  | { type: "tool-call"; toolCall: LlmToolCall };
+  { type: "text-delta"; delta: string } | { type: "tool-call"; toolCall: LlmToolCall };
 
 function defaultEndpoint(config: ModelConfig): string {
   if (config.baseUrl) {
@@ -316,14 +320,19 @@ async function streamAnthropic(args: {
             if (delta?.type === "text_delta" && typeof delta.text === "string") {
               text += delta.text;
               args.onEvent?.({ type: "text-delta", delta: delta.text });
-            } else if (delta?.type === "input_json_delta" && typeof delta.partial_json === "string") {
+            } else if (
+              delta?.type === "input_json_delta" &&
+              typeof delta.partial_json === "string"
+            ) {
               const entry = activeTools.get(Number(parsed.index));
               if (entry) entry.json += delta.partial_json;
             }
           } else if (type === "content_block_stop") {
             const entry = activeTools.get(Number(parsed.index));
             if (entry) {
-              const parsedArgs = entry.json ? (JSON.parse(entry.json) as Record<string, unknown>) : {};
+              const parsedArgs = entry.json
+                ? (JSON.parse(entry.json) as Record<string, unknown>)
+                : {};
               const toolCall: LlmToolCall = {
                 id: entry.id,
                 name: entry.name,
@@ -455,7 +464,9 @@ async function streamOpenAiCompatible(args: {
   if (streamError) throw new Error(streamError);
 
   const toolCalls: LlmToolCall[] = [];
-  for (const [, entry] of Array.from(activeTools.entries()).sort((a, b) => a[0] - b[0])) {
+  for (const [, entry] of Array.from(activeTools.entries()).sort(
+    (left, right) => left[0] - right[0],
+  )) {
     const parsedArgs = entry.json ? (JSON.parse(entry.json) as Record<string, unknown>) : {};
     const toolCall: LlmToolCall = { id: entry.id, name: entry.name, arguments: parsedArgs };
     toolCalls.push(toolCall);

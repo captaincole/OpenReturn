@@ -65,7 +65,11 @@ export function LibraryManager(props: {
         const optional = lib.library !== "corpus";
         const on = libraryIsOn(lib.library, settings);
         return (
-          <div key={lib.library} className="rounded-lg border p-3" style={{ background: "var(--bg-canvas)" }}>
+          <div
+            key={lib.library}
+            className="rounded-lg border p-3"
+            style={{ background: "var(--bg-canvas)" }}
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-[14px] font-semibold">
@@ -86,8 +90,10 @@ export function LibraryManager(props: {
                   <input
                     type="checkbox"
                     checked={on}
-                    onChange={(e) =>
-                      void onSaveSettings(withLibraryOn(settings, lib.library, e.target.checked))
+                    onChange={(event) =>
+                      void onSaveSettings(
+                        withLibraryOn(settings, lib.library, event.target.checked),
+                      )
                     }
                   />
                   Search it
@@ -102,8 +108,8 @@ export function LibraryManager(props: {
                     {libraryVersion(lib)}
                   </span>
                   {" · "}
-                  {lib.docCount.toLocaleString()} documents · {lib.blockCount.toLocaleString()} passages ·{" "}
-                  {sizeLabel(lib.sizeBytes)}
+                  {lib.docCount.toLocaleString()} documents · {lib.blockCount.toLocaleString()}{" "}
+                  passages · {sizeLabel(lib.sizeBytes)}
                 </>
               ) : (
                 <>Not installed. The published file is {latestRelease(lib.library)}.</>
@@ -112,7 +118,10 @@ export function LibraryManager(props: {
 
             {managed && (
               <div className="mt-2.5 flex items-center gap-2">
-                <button onClick={() => void install(lib.library)} className="desktop-btn h-8 px-3 text-[12.5px]">
+                <button
+                  onClick={() => void install(lib.library)}
+                  className="desktop-btn h-8 px-3 text-[12.5px]"
+                >
                   {lib.exists ? "Replace from a file…" : "Add from a file…"}
                 </button>
                 {lib.exists && optional && confirmRemove !== lib.library && (

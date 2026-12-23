@@ -14,14 +14,32 @@ export const PROVIDERS: Array<{
   judgeModel: string;
   needsKey: boolean;
 }> = [
-  { id: "anthropic", label: "Anthropic (Claude)", model: "claude-haiku-5-5", judgeModel: "claude-haiku-5-5", needsKey: true },
+  {
+    id: "anthropic",
+    label: "Anthropic (Claude)",
+    model: "claude-haiku-5-5",
+    judgeModel: "claude-haiku-5-5",
+    needsKey: true,
+  },
   { id: "openai", label: "OpenAI", model: "gpt-4.1", judgeModel: "gpt-4.1-mini", needsKey: true },
-  { id: "ollama", label: "Ollama (your own computer or network)", model: "qwen4", judgeModel: "qwen4", needsKey: false },
-  { id: "custom", label: "Custom server (OpenAI-compatible)", model: "", judgeModel: "", needsKey: false },
+  {
+    id: "ollama",
+    label: "Ollama (your own computer or network)",
+    model: "qwen4",
+    judgeModel: "qwen4",
+    needsKey: false,
+  },
+  {
+    id: "custom",
+    label: "Custom server (OpenAI-compatible)",
+    model: "",
+    judgeModel: "",
+    needsKey: false,
+  },
 ];
 
 export function providerLabel(provider: ProviderId): string {
-  return PROVIDERS.find((p) => p.id === provider)?.label ?? provider;
+  return PROVIDERS.find((item) => item.id === provider)?.label ?? provider;
 }
 
 function baseUrlOf(settings: DesktopSettings, provider: ProviderId): string | undefined {

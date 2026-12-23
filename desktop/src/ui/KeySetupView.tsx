@@ -9,7 +9,13 @@ import type { DesktopSettings } from "../core/filingStore";
 import type { DesktopKernel, ProviderId } from "../kernel/types";
 import { DevPresetButtons } from "./ModelSettings";
 
-const CHOICES: Array<{ id: ProviderId; label: string; model: string; judgeModel: string; hint: string }> = [
+const CHOICES: Array<{
+  id: ProviderId;
+  label: string;
+  model: string;
+  judgeModel: string;
+  hint: string;
+}> = [
   {
     id: "anthropic",
     label: "Anthropic",
@@ -42,7 +48,7 @@ export function KeySetupView(props: {
   const [provider, setProvider] = useState<ProviderId>(
     settings.provider === "google" ? "anthropic" : settings.provider,
   );
-  const choice = CHOICES.find((c) => c.id === provider) ?? CHOICES[0];
+  const choice = CHOICES.find((choice) => choice.id === provider) ?? CHOICES[0];
   const [apiKey, setApiKey] = useState("");
   const [model, setModel] = useState(choice.model);
   const [ollamaUrl, setOllamaUrl] = useState(settings.ollamaUrl);
@@ -51,7 +57,7 @@ export function KeySetupView(props: {
 
   function pick(id: ProviderId) {
     setProvider(id);
-    setModel(CHOICES.find((c) => c.id === id)?.model ?? "");
+    setModel(CHOICES.find((choice) => choice.id === id)?.model ?? "");
     setError(null);
   }
 
@@ -85,7 +91,10 @@ export function KeySetupView(props: {
   }
 
   return (
-    <div className="flex h-screen items-center justify-center p-8" style={{ background: "var(--bg-canvas)" }}>
+    <div
+      className="flex h-screen items-center justify-center p-8"
+      style={{ background: "var(--bg-canvas)" }}
+    >
       <div
         className="w-full max-w-[520px] space-y-5 rounded-2xl border p-7"
         style={{ background: "var(--bg-panel)" }}
@@ -103,19 +112,19 @@ export function KeySetupView(props: {
         />
 
         <div className="inline-flex rounded-lg border p-1 text-[14px]">
-          {CHOICES.map((c) => (
+          {CHOICES.map((choice) => (
             <button
-              key={c.id}
+              key={choice.id}
               type="button"
-              onClick={() => pick(c.id)}
+              onClick={() => pick(choice.id)}
               className="rounded-md px-4 py-1.5 font-medium"
               style={
-                provider === c.id
+                provider === choice.id
                   ? { background: "var(--accent)", color: "var(--accent-text)" }
                   : { color: "var(--text-secondary)" }
               }
             >
-              {c.label}
+              {choice.label}
             </button>
           ))}
         </div>
@@ -132,7 +141,7 @@ export function KeySetupView(props: {
               id="ollama-url"
               className="desktop-input w-full"
               value={ollamaUrl}
-              onChange={(e) => setOllamaUrl(e.target.value)}
+              onChange={(event) => setOllamaUrl(event.target.value)}
               placeholder="http://127.0.0.1:11434/v1"
             />
           </div>
@@ -147,7 +156,7 @@ export function KeySetupView(props: {
               autoComplete="off"
               className="desktop-input w-full"
               value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
+              onChange={(event) => setApiKey(event.target.value)}
             />
           </div>
         )}
@@ -160,7 +169,7 @@ export function KeySetupView(props: {
             id="model"
             className="desktop-input w-full"
             value={model}
-            onChange={(e) => setModel(e.target.value)}
+            onChange={(event) => setModel(event.target.value)}
           />
         </div>
 

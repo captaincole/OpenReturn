@@ -10,7 +10,10 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: "@openreturn/engine/facts", replacement: resolve(engineSrc, "facts/index.ts") },
-      { find: "@openreturn/engine/scenarios", replacement: resolve(engineTests, "scenarios/index.ts") },
+      {
+        find: "@openreturn/engine/scenarios",
+        replacement: resolve(engineTests, "scenarios/index.ts"),
+      },
       { find: "@openreturn/engine", replacement: resolve(engineSrc, "index.ts") },
     ],
   },

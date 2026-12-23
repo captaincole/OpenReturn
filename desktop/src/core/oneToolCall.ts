@@ -3,7 +3,12 @@
  * arguments come out. The caller checks the arguments against its own schema.
  */
 import type { DesktopKernel } from "../kernel/types";
-import { askForTool, isForcedToolRefusal, refusesForcedToolUse, rememberForcedToolRefusal } from "./forcedToolUse";
+import {
+  askForTool,
+  isForcedToolRefusal,
+  refusesForcedToolUse,
+  rememberForcedToolRefusal,
+} from "./forcedToolUse";
 import { streamModelTurn, type LlmAttachment, type LlmTurnResult, type ModelConfig } from "./llm";
 import type { ToolJsonSchema } from "./tools";
 
@@ -61,5 +66,7 @@ export async function callOneTool(args: OneToolArgs): Promise<Record<string, unk
   }
   const words = second.text.trim().slice(0, 240);
   const why = second.stopReason ? ` The model stopped with "${second.stopReason}".` : "";
-  throw new Error(`The model did not return a reading.${why}${words ? ` It said: "${words}"` : ""}`);
+  throw new Error(
+    `The model did not return a reading.${why}${words ? ` It said: "${words}"` : ""}`,
+  );
 }

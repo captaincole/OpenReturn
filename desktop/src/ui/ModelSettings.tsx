@@ -12,12 +12,17 @@ import { modelErrorText } from "./format";
 
 const LABEL = "text-[13.5px] font-medium";
 
-export function DevPresetButtons(props: { onPick: (apply: (s: DesktopSettings) => DesktopSettings) => void }) {
+export function DevPresetButtons(props: {
+  onPick: (apply: (s: DesktopSettings) => DesktopSettings) => void;
+}) {
   const presets = devModelPresets();
   if (presets.length === 0) return null;
   return (
     <div className="rounded-lg border border-dashed p-3">
-      <div className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+      <div
+        className="text-[12px] font-semibold tracking-wider uppercase"
+        style={{ color: "var(--text-tertiary)" }}
+      >
         Development presets
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -59,7 +64,8 @@ const KEY_HOLDERS: ProviderId[] = ["anthropic", "openai", "custom"];
 const HINT = "text-[12.5px] leading-relaxed";
 
 async function keySourceOf(kernel: DesktopKernel, provider: ProviderId): Promise<KeySource> {
-  if (kernel.keychain.keySource) return kernel.keychain.keySource(provider).catch(() => "none" as const);
+  if (kernel.keychain.keySource)
+    return kernel.keychain.keySource(provider).catch(() => "none" as const);
   const saved = await kernel.keychain.hasKey(provider).catch(() => false);
   return saved ? "keychain" : "none";
 }
@@ -109,10 +115,18 @@ function KeyField(props: {
         <span className="text-[13.5px]" style={{ color: "var(--positive-fg)" }}>
           ✓ Key saved in {keyStoreName()}
         </span>
-        <button type="button" onClick={() => setReplacing(true)} className="desktop-btn h-8 px-3 text-[12.5px]">
+        <button
+          type="button"
+          onClick={() => setReplacing(true)}
+          className="desktop-btn h-8 px-3 text-[12.5px]"
+        >
           Replace
         </button>
-        <button type="button" onClick={() => void removeKey()} className="desktop-btn h-8 px-3 text-[12.5px]">
+        <button
+          type="button"
+          onClick={() => void removeKey()}
+          className="desktop-btn h-8 px-3 text-[12.5px]"
+        >
           Remove
         </button>
       </div>
@@ -121,12 +135,14 @@ function KeyField(props: {
 
   return (
     <div className="space-y-1.5">
-      <label className={LABEL}>{optional ? "API key (only if the server needs one)" : "API key"}</label>
+      <label className={LABEL}>
+        {optional ? "API key (only if the server needs one)" : "API key"}
+      </label>
       <div className="flex gap-2.5">
         <input
           type="password"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(event) => setValue(event.target.value)}
           placeholder="Paste the key"
           className="desktop-input flex-1 font-mono"
         />
@@ -167,12 +183,17 @@ function AddressField(props: {
       <div className="flex gap-2.5">
         <input
           value={props.value}
-          onChange={(e) => props.onChange(e.target.value)}
+          onChange={(event) => props.onChange(event.target.value)}
           onBlur={props.onCommit}
           placeholder={local ? "http://127.0.0.1:11434/v1" : "https://host.example/v1"}
           className="desktop-input flex-1 font-mono"
         />
-        <button type="button" disabled={!props.value.trim()} onClick={props.onTest} className="desktop-btn">
+        <button
+          type="button"
+          disabled={!props.value.trim()}
+          onClick={props.onTest}
+          className="desktop-btn"
+        >
           Test
         </button>
       </div>
@@ -215,12 +236,12 @@ function ModelBlock(props: {
           <label className={LABEL}>Provider</label>
           <select
             value={props.provider}
-            onChange={(e) => props.onProvider(e.target.value as ProviderId)}
+            onChange={(event) => props.onProvider(event.target.value as ProviderId)}
             className="desktop-input w-full"
           >
-            {PROVIDERS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
+            {PROVIDERS.map((provider) => (
+              <option key={provider.id} value={provider.id}>
+                {provider.label}
               </option>
             ))}
           </select>
@@ -229,7 +250,7 @@ function ModelBlock(props: {
           <label className={LABEL}>Model name</label>
           <input
             value={props.model}
-            onChange={(e) => props.onModel(e.target.value)}
+            onChange={(event) => props.onModel(event.target.value)}
             onBlur={props.onCommit}
             placeholder="the name the server knows the model by"
             className="desktop-input w-full font-mono"
@@ -294,9 +315,10 @@ export function ModelSettings(props: {
         body: "",
         keychainProvider: provider === "custom" ? "custom" : undefined,
       });
-      if (res.status < 200 || res.status >= 300) throw new Error(`The server answered ${res.status}.`);
+      if (res.status < 200 || res.status >= 300)
+        throw new Error(`The server answered ${res.status}.`);
       const parsed = JSON.parse(res.body) as { data?: Array<{ id?: string }> };
-      const names = (parsed.data ?? []).map((m) => m.id).filter(Boolean);
+      const names = (parsed.data ?? []).map((model) => model.id).filter(Boolean);
       setTestResult((prev) => ({
         ...prev,
         [provider]: `Connected. ${names.length} models: ${names.slice(0, 8).join(", ")}${names.length > 8 ? ", …" : ""}`,
@@ -314,7 +336,9 @@ export function ModelSettings(props: {
         value={value}
         result={testResult[provider]}
         onChange={(next) =>
-          setDraft(provider === "ollama" ? { ...draft, ollamaUrl: next } : { ...draft, customUrl: next })
+          setDraft(
+            provider === "ollama" ? { ...draft, ollamaUrl: next } : { ...draft, customUrl: next },
+          )
         }
         onCommit={() => void save(draft)}
         onTest={() => void testServer(provider, value)}
@@ -348,7 +372,9 @@ export function ModelSettings(props: {
     return keyField(provider, false);
   }
 
-  const usesOwnServer = [draft.provider, draft.judgeProvider].some((p) => p === "ollama" || p === "custom");
+  const usesOwnServer = [draft.provider, draft.judgeProvider].some(
+    (providerId) => providerId === "ollama" || providerId === "custom",
+  );
   const judgesShareCade = draft.judgeProvider === draft.provider;
 
   return (
@@ -362,7 +388,11 @@ export function ModelSettings(props: {
         model={draft.model}
         sharedWith={null}
         onProvider={(provider) =>
-          void save({ ...draft, provider, model: PROVIDERS.find((p) => p.id === provider)?.model ?? "" })
+          void save({
+            ...draft,
+            provider,
+            model: PROVIDERS.find((item) => item.id === provider)?.model ?? "",
+          })
         }
         onModel={(model) => setDraft({ ...draft, model })}
         onCommit={() => void save(draft)}
@@ -378,7 +408,8 @@ export function ModelSettings(props: {
           void save({
             ...draft,
             judgeProvider,
-            judgeModel: PROVIDERS.find((p) => p.id === judgeProvider)?.judgeModel ?? "",
+            judgeModel:
+              PROVIDERS.find((provider) => provider.id === judgeProvider)?.judgeModel ?? "",
           })
         }
         onModel={(judgeModel) => setDraft({ ...draft, judgeModel })}
@@ -392,7 +423,9 @@ export function ModelSettings(props: {
           <div>
             <select
               value={draft.reasoningEffort}
-              onChange={(e) => void save({ ...draft, reasoningEffort: e.target.value as ReasoningEffort })}
+              onChange={(event) =>
+                void save({ ...draft, reasoningEffort: event.target.value as ReasoningEffort })
+              }
               className="desktop-input w-56"
             >
               <option value="">The model&apos;s default</option>

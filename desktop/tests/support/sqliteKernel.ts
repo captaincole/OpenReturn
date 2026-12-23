@@ -26,7 +26,9 @@ export async function createSqliteKernel(
   const client = createClient({ url: ":memory:" });
   for (const ddl of DESKTOP_TABLES) await client.execute(ddl);
   const toResult = (rs: Awaited<ReturnType<typeof client.execute>>): SqlResult => ({
-    rows: rs.rows.map((row) => Object.fromEntries(rs.columns.map((c) => [c, row[c]]))),
+    rows: rs.rows.map((row) =>
+      Object.fromEntries(rs.columns.map((column) => [column, row[column]])),
+    ),
     rowsAffected: rs.rowsAffected,
   });
   const run = async (sql: string, params: SqlValue[] = []) =>
@@ -37,7 +39,10 @@ export async function createSqliteKernel(
     run,
     async batch(statements) {
       const results = await client.batch(
-        statements.map((s) => ({ sql: s.sql, args: (s.params ?? []) as InValue[] })),
+        statements.map((statement) => ({
+          sql: statement.sql,
+          args: (statement.params ?? []) as InValue[],
+        })),
         "write",
       );
       return results.map(toResult);
@@ -60,7 +65,8 @@ export async function createSqliteKernel(
         return bytes;
       },
       async deleteBlob(path) {
-        for (const key of [...blobs.keys()]) if (key === path || key.startsWith(`${path}/`)) blobs.delete(key);
+        for (const key of [...blobs.keys()])
+          if (key === path || key.startsWith(`${path}/`)) blobs.delete(key);
       },
     },
   };

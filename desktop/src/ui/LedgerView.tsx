@@ -63,14 +63,17 @@ export function LedgerView(props: {
 
   if (!filing) {
     return (
-      <div className="flex h-full items-center justify-center text-[15px]" style={{ color: "var(--text-tertiary)" }}>
+      <div
+        className="flex h-full items-center justify-center text-[15px]"
+        style={{ color: "var(--text-tertiary)" }}
+      >
         Create or select a filing to inspect its ledger.
       </div>
     );
   }
 
-  async function handleAddFact(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleAddFact(event: React.FormEvent) {
+    event.preventDefault();
     if (!filing || !newKey.trim() || !newSource.trim()) return;
     let parsedValue: unknown = newValue.trim();
     if (parsedValue === "true") parsedValue = true;
@@ -96,7 +99,7 @@ export function LedgerView(props: {
     await kernel.blobs.saveExportPdf(doc.filename, bytes);
   }
 
-  const q = filter.trim().toLowerCase();
+  const needle = filter.trim().toLowerCase();
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -144,13 +147,13 @@ export function LedgerView(props: {
         <div className="flex items-center gap-2.5">
           <input
             value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            onChange={(event) => setFilter(event.target.value)}
             placeholder="Filter…"
             className="desktop-input w-56"
           />
           {tab === "facts" && (
             <button
-              onClick={() => setAddingFact((v) => !v)}
+              onClick={() => setAddingFact((previous) => !previous)}
               className="desktop-btn desktop-btn-primary"
             >
               <IconPlus className="h-4 w-4" />
@@ -163,33 +166,33 @@ export function LedgerView(props: {
       {/* Inline Add Fact bar */}
       {addingFact && tab === "facts" && (
         <form
-          onSubmit={(e) => void handleAddFact(e)}
+          onSubmit={(event) => void handleAddFact(event)}
           className="grid grid-cols-12 gap-2.5 border-b px-5 py-3.5"
           style={{ background: "var(--bg-inspector)" }}
         >
           <input
             value={newCategory}
-            onChange={(e) => setNewCategory(e.target.value)}
+            onChange={(event) => setNewCategory(event.target.value)}
             placeholder="category"
             className="desktop-input col-span-2"
           />
           <input
             value={newKey}
-            onChange={(e) => setNewKey(e.target.value)}
+            onChange={(event) => setNewKey(event.target.value)}
             placeholder="fact_key (e.g. identity.occupation)"
             className="desktop-input col-span-3 font-mono"
             required
           />
           <input
             value={newValue}
-            onChange={(e) => setNewValue(e.target.value)}
+            onChange={(event) => setNewValue(event.target.value)}
             placeholder="value"
             className="desktop-input col-span-2"
             required
           />
           <input
             value={newSource}
-            onChange={(e) => setNewSource(e.target.value)}
+            onChange={(event) => setNewSource(event.target.value)}
             placeholder="source citation (required)"
             className="desktop-input col-span-3"
             required
@@ -216,11 +219,11 @@ export function LedgerView(props: {
             <tbody className="divide-y">
               {facts
                 .filter(
-                  (f) =>
-                    !q ||
-                    f.key.toLowerCase().includes(q) ||
-                    f.category.toLowerCase().includes(q) ||
-                    (f.sourceNote ?? "").toLowerCase().includes(q),
+                  (fact) =>
+                    !needle ||
+                    fact.key.toLowerCase().includes(needle) ||
+                    fact.category.toLowerCase().includes(needle) ||
+                    (fact.sourceNote ?? "").toLowerCase().includes(needle),
                 )
                 .map((fact) => (
                   <tr key={fact.id} className="hover:bg-[var(--bg-hover)]">
@@ -228,10 +231,13 @@ export function LedgerView(props: {
                       {fact.category}
                     </td>
                     <td className="px-5 py-3 font-mono text-[13px] font-medium">{fact.key}</td>
-                    <td className="tabular-nums max-w-xs truncate px-5 py-3">
+                    <td className="max-w-xs truncate px-5 py-3 tabular-nums">
                       {formatValuePreview(fact.value)}
                     </td>
-                    <td className="max-w-sm truncate px-5 py-3 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
+                    <td
+                      className="max-w-sm truncate px-5 py-3 text-[13px]"
+                      style={{ color: "var(--text-tertiary)" }}
+                    >
                       {fact.sourceNote}
                     </td>
                     <td className="px-5 py-3 text-right">
@@ -262,10 +268,10 @@ export function LedgerView(props: {
             <tbody className="divide-y">
               {decisions
                 .filter(
-                  (d) =>
-                    !q ||
-                    d.decisionKey.toLowerCase().includes(q) ||
-                    d.rationale.toLowerCase().includes(q),
+                  (decision) =>
+                    !needle ||
+                    decision.decisionKey.toLowerCase().includes(needle) ||
+                    decision.rationale.toLowerCase().includes(needle),
                 )
                 .map((dec) => {
                   const badge = verdictMeta(dec.verdict);
@@ -281,7 +287,10 @@ export function LedgerView(props: {
                         {dec.decisionKey}
                       </td>
                       <td className="px-5 py-3 font-medium">{formatValuePreview(dec.decision)}</td>
-                      <td className="max-w-md truncate px-5 py-3 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+                      <td
+                        className="max-w-md truncate px-5 py-3 text-[13.5px]"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
                         {dec.rationale}
                       </td>
                       <td className="px-5 py-3">
@@ -303,7 +312,10 @@ export function LedgerView(props: {
           <div className="space-y-6 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-[13px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                <h3
+                  className="text-[13px] font-semibold tracking-wider uppercase"
+                  style={{ color: "var(--text-tertiary)" }}
+                >
                   Consolidated Prior-Year Workpaper
                 </h3>
                 <p className="mt-1 text-[14px]" style={{ color: "var(--text-secondary)" }}>
@@ -318,10 +330,10 @@ export function LedgerView(props: {
                   accept="application/pdf"
                   disabled={priorYearBusyStage !== null}
                   className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) onUploadPriorYearPdf(f);
-                    e.target.value = "";
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) onUploadPriorYearPdf(file);
+                    event.target.value = "";
                   }}
                 />
               </label>
@@ -339,8 +351,12 @@ export function LedgerView(props: {
             {summary?.priorYear.hasPriorYearReturn ? (
               <>
                 <div>
-                  <h4 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
-                    Auto-Derived {filing.taxYear} Carryover Facts ({summary.priorYear.derivedFacts.length})
+                  <h4
+                    className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+                    style={{ color: "var(--text-tertiary)" }}
+                  >
+                    Auto-Derived {filing.taxYear} Carryover Facts (
+                    {summary.priorYear.derivedFacts.length})
                   </h4>
                   <div className="divide-y rounded-xl border text-[14px]">
                     {summary.priorYear.derivedFacts.length === 0 ? (
@@ -349,14 +365,19 @@ export function LedgerView(props: {
                       </div>
                     ) : (
                       summary.priorYear.derivedFacts.map((df) => (
-                        <div key={df.key} className="flex items-center justify-between gap-4 px-4 py-3">
+                        <div
+                          key={df.key}
+                          className="flex items-center justify-between gap-4 px-4 py-3"
+                        >
                           <div className="min-w-0">
                             <div className="font-mono text-[13px] font-medium">{df.key}</div>
                             <div className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
                               {df.sourceNote}
                             </div>
                           </div>
-                          <div className="tabular-nums font-semibold">{formatValuePreview(df.value)}</div>
+                          <div className="font-semibold tabular-nums">
+                            {formatValuePreview(df.value)}
+                          </div>
                         </div>
                       ))
                     )}
@@ -365,12 +386,18 @@ export function LedgerView(props: {
 
                 {summary.priorYear.carryforwardCandidates.length > 0 && (
                   <div>
-                    <h4 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                    <h4
+                      className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+                      style={{ color: "var(--text-tertiary)" }}
+                    >
                       Personal Carryforward Diff ({summary.priorYear.returnYear} → {filing.taxYear})
                     </h4>
                     <div className="divide-y rounded-xl border text-[14px]">
                       {summary.priorYear.carryforwardCandidates.map((cand) => (
-                        <div key={cand.field} className="flex items-center justify-between gap-4 px-4 py-3">
+                        <div
+                          key={cand.field}
+                          className="flex items-center justify-between gap-4 px-4 py-3"
+                        >
                           <div>
                             <div className="font-medium">{cand.label}</div>
                             <div className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
@@ -390,7 +417,7 @@ export function LedgerView(props: {
                                   "spouse_name",
                                   "dependents",
                                 ] as const;
-                                const match = allowed.find((f) => f === cand.field);
+                                const match = allowed.find((field) => field === cand.field);
                                 if (match) {
                                   void store
                                     .confirmPriorYearCarryforward({
@@ -430,19 +457,30 @@ export function LedgerView(props: {
 
                 {summary.priorYear.incomeBreakdown.length > 0 && (
                   <div>
-                    <h4 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                    <h4
+                      className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+                      style={{ color: "var(--text-tertiary)" }}
+                    >
                       Prior-Year Income &amp; Schedule 1 Breakdown
                     </h4>
                     <div className="divide-y rounded-xl border text-[14px]">
                       {summary.priorYear.incomeBreakdown.map((row) => (
-                        <div key={`${row.line}-${row.label}`} className="flex justify-between px-4 py-3">
+                        <div
+                          key={`${row.line}-${row.label}`}
+                          className="flex justify-between px-4 py-3"
+                        >
                           <span>
-                            <span className="font-mono text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>
+                            <span
+                              className="font-mono text-[12.5px]"
+                              style={{ color: "var(--text-tertiary)" }}
+                            >
                               {row.line}
                             </span>{" "}
                             {row.label}
                           </span>
-                          <span className="tabular-nums font-semibold">{formatMoney(row.amount)}</span>
+                          <span className="font-semibold tabular-nums">
+                            {formatMoney(row.amount)}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -456,15 +494,18 @@ export function LedgerView(props: {
                   >
                     <div className="font-semibold">Cross-Check Warnings</div>
                     <ul className="mt-1.5 list-disc pl-5">
-                      {summary.priorYear.warnings.map((w, i) => (
-                        <li key={i}>{w}</li>
+                      {summary.priorYear.warnings.map((warning, i) => (
+                        <li key={i}>{warning}</li>
                       ))}
                     </ul>
                   </div>
                 )}
               </>
             ) : (
-              <div className="rounded-xl border p-8 text-center text-[14.5px]" style={{ color: "var(--text-tertiary)" }}>
+              <div
+                className="rounded-xl border p-8 text-center text-[14.5px]"
+                style={{ color: "var(--text-tertiary)" }}
+              >
                 No prior-year return ingested yet. Upload your 2024 Form 1040 or CA Form 540 PDF
                 above to populate carryovers, Schedule 1 breakdown, and personal carryforwards.
               </div>
@@ -472,7 +513,10 @@ export function LedgerView(props: {
 
             {priorYearRuns.length > 0 && (
               <div>
-                <h4 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                <h4
+                  className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+                  style={{ color: "var(--text-tertiary)" }}
+                >
                   Ingest History
                 </h4>
                 <div className="divide-y rounded-xl border text-[14px]">
@@ -481,7 +525,8 @@ export function LedgerView(props: {
                       <div>
                         <div className="font-medium">{run.filename}</div>
                         <div className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
-                          {run.pageCount} pages · {run.formsDetected.join(", ") || run.error || run.stage}
+                          {run.pageCount} pages ·{" "}
+                          {run.formsDetected.join(", ") || run.error || run.stage}
                         </div>
                       </div>
                       <span className="font-mono text-[13px] capitalize">{run.status}</span>
@@ -496,7 +541,10 @@ export function LedgerView(props: {
         {tab === "questions" && (
           <div className="space-y-6 p-6">
             <div>
-              <h3 className="mb-2.5 text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+              <h3
+                className="mb-2.5 text-[12.5px] font-semibold tracking-wider uppercase"
+                style={{ color: "var(--text-tertiary)" }}
+              >
                 Open Questions
               </h3>
               <div className="divide-y rounded-xl border text-[14px]">
@@ -510,7 +558,10 @@ export function LedgerView(props: {
                       <div>
                         <div className="font-medium">{oq.question}</div>
                         {oq.context && (
-                          <div className="mt-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                          <div
+                            className="mt-1 text-[13px]"
+                            style={{ color: "var(--text-secondary)" }}
+                          >
                             {oq.context}
                           </div>
                         )}
@@ -523,7 +574,10 @@ export function LedgerView(props: {
                           Mark Resolved
                         </button>
                       ) : (
-                        <span className="text-[13px] font-medium" style={{ color: "var(--positive-fg)" }}>
+                        <span
+                          className="text-[13px] font-medium"
+                          style={{ color: "var(--positive-fg)" }}
+                        >
                           Resolved
                         </span>
                       )}
@@ -534,7 +588,10 @@ export function LedgerView(props: {
             </div>
 
             <div>
-              <h3 className="mb-2.5 text-[12.5px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+              <h3
+                className="mb-2.5 text-[12.5px] font-semibold tracking-wider uppercase"
+                style={{ color: "var(--text-tertiary)" }}
+              >
                 Requested Documents &amp; Actions
               </h3>
               <div className="divide-y rounded-xl border text-[14px]">
@@ -563,7 +620,10 @@ export function LedgerView(props: {
                           Dismiss
                         </button>
                       ) : (
-                        <span className="text-[13px] capitalize" style={{ color: "var(--text-tertiary)" }}>
+                        <span
+                          className="text-[13px] capitalize"
+                          style={{ color: "var(--text-tertiary)" }}
+                        >
                           {act.status}
                         </span>
                       )}
@@ -579,12 +639,18 @@ export function LedgerView(props: {
           <div className="space-y-4">
             {summary && summary.attachments.length > 0 && (
               <div className="border-b p-5">
-                <h3 className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-tertiary)" }}>
+                <h3
+                  className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+                  style={{ color: "var(--text-tertiary)" }}
+                >
                   Required Return Attachments ({summary.attachments.length})
                 </h3>
                 <div className="divide-y rounded-xl border text-[14px]">
                   {summary.attachments.map((att) => (
-                    <div key={att.key} className="flex items-center justify-between gap-4 px-4 py-3">
+                    <div
+                      key={att.key}
+                      className="flex items-center justify-between gap-4 px-4 py-3"
+                    >
                       <div>
                         <div className="font-medium">{att.title}</div>
                         <div className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
@@ -606,10 +672,10 @@ export function LedgerView(props: {
                             type="file"
                             accept="application/pdf,image/*"
                             className="hidden"
-                            onChange={(e) => {
-                              const f = e.target.files?.[0];
-                              if (f) onAttachRequiredDoc(att.key, f);
-                              e.target.value = "";
+                            onChange={(event) => {
+                              const file = event.target.files?.[0];
+                              if (file) onAttachRequiredDoc(att.key, file);
+                              event.target.value = "";
                             }}
                           />
                         </label>
@@ -632,7 +698,11 @@ export function LedgerView(props: {
               <tbody className="divide-y">
                 {documents.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-5 py-10 text-center" style={{ color: "var(--text-tertiary)" }}>
+                    <td
+                      colSpan={4}
+                      className="px-5 py-10 text-center"
+                      style={{ color: "var(--text-tertiary)" }}
+                    >
                       No uploaded or generated documents yet. Attach a PDF in Cade Chat or fill a
                       form PDF in Forms &amp; PDFs.
                     </td>
@@ -641,10 +711,13 @@ export function LedgerView(props: {
                   documents.map((doc) => (
                     <tr key={doc.id} className="hover:bg-[var(--bg-hover)]">
                       <td className="px-5 py-3 font-medium">{doc.filename}</td>
-                      <td className="px-5 py-3 capitalize" style={{ color: "var(--text-secondary)" }}>
+                      <td
+                        className="px-5 py-3 capitalize"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
                         {doc.category}
                       </td>
-                      <td className="tabular-nums px-5 py-3 text-right">
+                      <td className="px-5 py-3 text-right tabular-nums">
                         {formatBytes(doc.sizeBytes)}
                       </td>
                       <td className="px-5 py-3 text-right">

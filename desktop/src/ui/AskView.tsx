@@ -37,7 +37,6 @@ export function AskView(props: {
   async function refreshThreads() {
     const list = await store.listAskThreads();
     setThreads(list);
-
   }
 
   useEffect(() => {
@@ -59,8 +58,8 @@ export function AskView(props: {
     return out.length > 0 ? out : ["federal", "CA"];
   };
 
-  async function submitQuestion(e: React.FormEvent) {
-    e.preventDefault();
+  async function submitQuestion(event: React.FormEvent) {
+    event.preventDefault();
     const trimmed = question.trim();
     if (!trimmed || busy) return;
     setBusy(true);
@@ -80,8 +79,8 @@ export function AskView(props: {
       }
 
       const priorTurns = turns
-        .filter((t) => t.answer)
-        .map((t) => ({ question: t.question, answer: t.answer! }));
+        .filter((turn) => turn.answer)
+        .map((turn) => ({ question: turn.question, answer: turn.answer! }));
 
       const result = await runAskTaxCode({
         kernel,
@@ -127,7 +126,7 @@ export function AskView(props: {
     setError(null);
   }
 
-  const activeThread = threads.find((t) => t.id === activeThreadId);
+  const activeThread = threads.find((thread) => thread.id === activeThreadId);
   const showStart = !activeThreadId && !busy;
 
   return (
@@ -186,19 +185,19 @@ export function AskView(props: {
           {showStart && threads.length > 0 && (
             <div>
               <div
-                className="mb-2 text-[12px] font-semibold uppercase tracking-wider"
+                className="mb-2 text-[12px] font-semibold tracking-wider uppercase"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 Earlier questions
               </div>
               <div className="overflow-hidden rounded-xl border">
-                {threads.map((t) => (
+                {threads.map((thread) => (
                   <button
-                    key={t.id}
-                    onClick={() => setActiveThreadId(t.id)}
+                    key={thread.id}
+                    onClick={() => setActiveThreadId(thread.id)}
                     className="block w-full truncate border-b px-4 py-2.5 text-left text-[14px] last:border-b-0 hover:bg-[var(--bg-hover)]"
                   >
-                    {t.title}
+                    {thread.title}
                   </button>
                 ))}
               </div>
@@ -229,20 +228,20 @@ export function AskView(props: {
               </div>
               {turn.citations.length > 0 && (
                 <div className="space-y-2 pt-2">
-                  {turn.citations.map((c) => (
+                  {turn.citations.map((citation) => (
                     <div
-                      key={`${turn.id}-${c.blockId}`}
+                      key={`${turn.id}-${citation.blockId}`}
                       className="rounded-xl border px-4 py-3 text-[13.5px]"
                       style={{ background: "var(--bg-panel)" }}
                     >
                       <div className="font-semibold" style={{ color: "var(--accent-fg)" }}>
-                        {c.citation}
+                        {citation.citation}
                       </div>
                       <div
                         className="mt-1 leading-relaxed"
                         style={{ color: "var(--text-secondary)" }}
                       >
-                        &ldquo;{c.quote}&rdquo;
+                        &ldquo;{citation.quote}&rdquo;
                       </div>
                     </div>
                   ))}
@@ -260,7 +259,10 @@ export function AskView(props: {
               >
                 <div className="flex items-center justify-between text-[14px]">
                   <span style={{ color: "var(--text-secondary)" }}>Canon is working on it</span>
-                  <span className="tabular-nums text-[13px]" style={{ color: "var(--text-tertiary)" }}>
+                  <span
+                    className="text-[13px] tabular-nums"
+                    style={{ color: "var(--text-tertiary)" }}
+                  >
                     {elapsed} s
                   </span>
                 </div>
@@ -285,7 +287,7 @@ export function AskView(props: {
         </div>
       </div>
 
-      <form onSubmit={(e) => void submitQuestion(e)} className="px-8 pb-5 pt-2">
+      <form onSubmit={(event) => void submitQuestion(event)} className="px-8 pt-2 pb-5">
         <div className="mx-auto max-w-[740px]">
           <div
             className="flex items-center gap-2.5 rounded-xl border p-2 shadow-sm"
@@ -293,7 +295,7 @@ export function AskView(props: {
           >
             <input
               value={question}
-              onChange={(e) => setQuestion(e.target.value)}
+              onChange={(event) => setQuestion(event.target.value)}
               placeholder="Ask a federal or California tax question…"
               className="h-9 flex-1 bg-transparent px-2 text-[15px] outline-none"
               style={{ color: "var(--text-primary)" }}
@@ -315,19 +317,23 @@ export function AskView(props: {
               <input
                 type="checkbox"
                 checked={federalOn}
-                onChange={(e) => setFederalOn(e.target.checked)}
+                onChange={(event) => setFederalOn(event.target.checked)}
               />
               <span>Federal (IRS)</span>
             </label>
             <label className="flex cursor-pointer items-center gap-2">
-              <input type="checkbox" checked={caOn} onChange={(e) => setCaOn(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={caOn}
+                onChange={(event) => setCaOn(event.target.checked)}
+              />
               <span>California (FTB)</span>
             </label>
             <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
                 checked={includeLaw}
-                onChange={(e) => setIncludeLaw(e.target.checked)}
+                onChange={(event) => setIncludeLaw(event.target.checked)}
               />
               <span>Also the statutes</span>
             </label>

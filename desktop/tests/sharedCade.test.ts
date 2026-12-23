@@ -3,8 +3,8 @@
  * with record-tax-facts, then read it back through get-case-state.
  */
 import { describe, expect, it } from "vitest";
-import { createOwnerFiling } from "../../cade/src/mastra/db/filings";
 import { getAppDb } from "../../cade/src/mastra/db/appDb";
+import { createOwnerFiling } from "../../cade/src/mastra/db/filings";
 import { cadeAgent, connectCade } from "../src/core/cade";
 import { ThreadMemoryStore } from "../src/core/memory";
 import { createSqliteKernel } from "./support/sqliteKernel";

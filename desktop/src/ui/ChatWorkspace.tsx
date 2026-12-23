@@ -1,14 +1,14 @@
-import { modelErrorText } from "./format";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { runAgentTurn } from "../core/agent";
 import { cadeAgent } from "../core/cade";
+import { attachmentFor } from "../core/documentAttachment";
 import { type FilingRecord, type FilingStore } from "../core/filingStore";
 import type { LlmAttachment, ModelConfig } from "../core/llm";
 import { ThreadMemoryStore, type PlanItem } from "../core/memory";
-import { attachmentFor } from "../core/documentAttachment";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { DesktopKernel } from "../kernel/types";
 import { DeductionsStrip } from "./DeductionsStrip";
+import { modelErrorText } from "./format";
 import { IconUpload } from "./Icons";
 import { Markdown } from "./Markdown";
 
@@ -161,8 +161,10 @@ export function ChatWorkspace(props: {
         onEvent: (event) => {
           if (event.type === "text-delta") {
             setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantBubbleId ? { ...m, content: m.content + event.delta } : m,
+              prev.map((message) =>
+                message.id === assistantBubbleId
+                  ? { ...message, content: message.content + event.delta }
+                  : message,
               ),
             );
           } else if (event.type === "tool-start") {
@@ -195,15 +197,15 @@ export function ChatWorkspace(props: {
   return (
     <div
       className="relative flex h-full flex-col overflow-hidden"
-      onDragOver={(e) => {
-        e.preventDefault();
+      onDragOver={(event) => {
+        event.preventDefault();
         setDragOver(true);
       }}
       onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
+      onDrop={(event) => {
+        event.preventDefault();
         setDragOver(false);
-        const file = e.dataTransfer.files?.[0];
+        const file = event.dataTransfer.files?.[0];
         if (file) void stageFile(file);
       }}
     >
@@ -221,7 +223,9 @@ export function ChatWorkspace(props: {
         </div>
       )}
 
-      {conversation === "deductions" && summary && <DeductionsStrip deductions={summary.deductions} />}
+      {conversation === "deductions" && summary && (
+        <DeductionsStrip deductions={summary.deductions} />
+      )}
 
       {!modelReady && (
         <div
@@ -248,7 +252,10 @@ export function ChatWorkspace(props: {
                   ? `Deductions for ${filing.title}`
                   : `Cade, your CPA for ${filing.title}`}
               </div>
-              <p className="mt-1.5 text-[14.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+              <p
+                className="mt-1.5 text-[14.5px] leading-relaxed"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 {conversation === "deductions"
                   ? "Walk through mortgage interest, property taxes, charitable giving, and medical expenses to verify whether itemizing beats the standard deduction."
                   : "Drop a W-2, 1099, or 1098 PDF anywhere in this window, or ask Cade what your return still needs. Every fact is stored with a citation and evaluated in the protected engine."}
@@ -284,13 +291,16 @@ export function ChatWorkspace(props: {
                 className="flex items-center gap-2.5 rounded-lg border px-3.5 py-2 font-mono text-[12.5px]"
                 style={{ background: "var(--bg-panel)", color: "var(--text-secondary)" }}
               >
-                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ background: "var(--accent)" }}
+                />
                 <span className="truncate">{msg.content}</span>
               </div>
             ) : msg.role === "user" ? (
               <div key={msg.id} className="flex justify-end">
                 <div
-                  className="max-w-[82%] whitespace-pre-wrap rounded-2xl border px-4 py-3 text-[15px] leading-relaxed"
+                  className="max-w-[82%] rounded-2xl border px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap"
                   style={{ background: "var(--bg-panel)", borderColor: "var(--border-hairline)" }}
                 >
                   {msg.content}
@@ -331,8 +341,8 @@ export function ChatWorkspace(props: {
           <form
             className="flex items-center gap-2.5 rounded-xl border p-2 shadow-sm"
             style={{ background: "var(--bg-canvas)", borderColor: "var(--border-strong)" }}
-            onSubmit={(e) => {
-              e.preventDefault();
+            onSubmit={(event) => {
+              event.preventDefault();
               void sendMessage();
             }}
           >
@@ -347,16 +357,16 @@ export function ChatWorkspace(props: {
                 type="file"
                 accept="application/pdf,image/*"
                 className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
                   if (file) void stageFile(file);
-                  e.target.value = "";
+                  event.target.value = "";
                 }}
               />
             </label>
             <input
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(event) => setInput(event.target.value)}
               placeholder={
                 conversation === "deductions"
                   ? "Answer Cade's deductions question or list an expense…"

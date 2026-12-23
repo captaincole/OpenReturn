@@ -101,14 +101,10 @@ export type EngineWorkerResponse =
 
 let latestScenario: EvaluatedScenario | null = null;
 
-function readNum(
-  scenario: EvaluatedScenario,
-  formId: string,
-  fieldId: string,
-): number | null {
+function readNum(scenario: EvaluatedScenario, formId: string, fieldId: string): number | null {
   const form = scenario.forms.get(formId);
   if (!form) return null;
-  const field = form.fields.find((f) => f.fieldId === fieldId);
+  const field = form.fields.find((field) => field.fieldId === fieldId);
   if (!field || !field.result.ok) return null;
   return typeof field.result.value === "number" ? field.result.value : null;
 }
@@ -147,15 +143,16 @@ export function serializeEvaluation(
       jurisdiction: evaluated.jurisdiction,
       relativeDir: spec.relativeDir,
       required,
-      mustFileReason: evaluated.mustFile.ok ? evaluated.mustFile.rationale : evaluated.mustFile.reason,
+      mustFileReason: evaluated.mustFile.ok
+        ? evaluated.mustFile.rationale
+        : evaluated.mustFile.reason,
       populatedFieldCount: fields.length,
       blockedFieldCount,
       fields,
     });
   }
 
-  const priority = (formId: string) =>
-    formId === "form-1040" ? 0 : formId === "form-540" ? 1 : 2;
+  const priority = (formId: string) => (formId === "form-1040" ? 0 : formId === "form-540" ? 1 : 2);
   forms.sort(
     (left, right) =>
       Number(right.required) - Number(left.required) ||
@@ -226,8 +223,10 @@ export async function handleEngineRequest(
         };
       }
       const start = performance.now();
-      const rendered = await renderForm(latestScenario, request.formId, async () =>
-        request.blankPdfBytes,
+      const rendered = await renderForm(
+        latestScenario,
+        request.formId,
+        async () => request.blankPdfBytes,
       );
       const elapsedMs = Math.round((performance.now() - start) * 10) / 10;
       const pdfBytes =
