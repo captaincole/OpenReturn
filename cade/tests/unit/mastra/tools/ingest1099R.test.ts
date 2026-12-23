@@ -89,3 +89,51 @@ describe("ingest-1099-r", () => {
     expect(written[0]?.value).toEqual(form);
   });
 });
+
+/* A form with no account number and no id from the caller: the tool makes the id. */
+const pension = (owner?: "taxpayer" | "spouse", gross = 5000) => ({
+  year: 2025,
+  payer: { name: "Example Plan", tin: "00-0000001" },
+  owner,
+  boxes: { box1: gross, box2a: gross, box4: gross / 10, box7: "7", box7IraSepSimple: false },
+  sourceNote: "test",
+});
+
+describe("ingest-1099-r: the default distribution id", () => {
+  beforeEach(() => {
+    written.length = 0;
+  });
+
+  it("keeps the taxpayer's ids as before", async () => {
+    const result = await execute(pension(), context);
+    expect(result).toMatchObject({ distributionId: "code-7-500000" });
+    const taxpayer = await execute(pension("taxpayer"), context);
+    expect(taxpayer).toMatchObject({ distributionId: "code-7-500000" });
+    const withAccount = await execute({ ...pension(), accountNumber: "ACCT 12" }, context);
+    expect(withAccount).toMatchObject({ distributionId: "code-7-acct-12" });
+  });
+
+  it("gives the spouse's matching form a key of its own", async () => {
+    await execute(pension("taxpayer"), context);
+    await execute(pension("spouse"), context);
+    expect(written.map((row) => row.key)).toEqual([
+      makeRetirementDistributionFactKey("example-plan", "code-7-500000"),
+      makeRetirementDistributionFactKey("example-plan", "spouse-code-7-500000"),
+    ]);
+  });
+
+  it("gives the same form read twice one key", async () => {
+    await execute(pension("spouse"), context);
+    await execute(pension("spouse"), context);
+    expect(new Set(written.map((row) => row.key)).size).toBe(1);
+  });
+
+  it("keeps a given id as it is, so a correction under the returned id replaces the form", async () => {
+    const first = (await execute(pension("spouse"), context)) as { distributionId: string };
+    await execute({ ...pension("spouse", 6000), distributionId: first.distributionId }, context);
+    expect(written.map((row) => row.key)).toEqual([
+      makeRetirementDistributionFactKey("example-plan", "spouse-code-7-500000"),
+      makeRetirementDistributionFactKey("example-plan", "spouse-code-7-500000"),
+    ]);
+  });
+});

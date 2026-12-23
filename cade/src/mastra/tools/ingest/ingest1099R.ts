@@ -46,6 +46,24 @@ const BoxesSchema = z.object({
   box19: z.number().optional().describe("Local distribution"),
 });
 
+interface DistributionIdInput {
+  owner?: "taxpayer" | "spouse";
+  accountNumber?: string;
+  boxes: { box1: number; box7: string };
+}
+
+/*
+ * The box 7 code, then the account number, else box 1 in cents. A spouse's form
+ * starts with "spouse", as Form 1099-SA does (distributionIdOf), so the two
+ * spouses' matching forms from one payer keep two facts on a joint return. The
+ * taxpayer's ids stay as before.
+ */
+function defaultDistributionId(input: DistributionIdInput): string {
+  const ownerPart = input.owner === "spouse" ? "spouse-" : "";
+  const suffix = input.accountNumber ?? String(Math.round(input.boxes.box1 * 100));
+  return slugify(`${ownerPart}code-${input.boxes.box7}-${suffix}`);
+}
+
 export const ingest1099R = createTool({
   id: "ingest-1099-r",
   requestContextSchema: cadeRequestContextSchema,
@@ -85,8 +103,7 @@ export const ingest1099R = createTool({
       sourceNote: input.sourceNote,
     };
     const payerSlug = slugify(input.payer.name) || `tin-${input.payer.tin.replace(/-/g, "")}`;
-    const suffix = input.accountNumber ?? String(Math.round(input.boxes.box1 * 100));
-    const distributionId = input.distributionId ?? slugify(`code-${input.boxes.box7}-${suffix}`);
+    const distributionId = input.distributionId ?? defaultDistributionId(input);
     const value: RetirementDistributionFactValue = {
       payerName: input.payer.name,
       payerTin: input.payer.tin,
