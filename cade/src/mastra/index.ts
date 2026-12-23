@@ -46,6 +46,8 @@ export const mastra = new Mastra({
   storage,
   logger,
   observability: createObservability(),
+  /* documents/ocr.ts names the files of these itself, so the build can't see that a server needs them. */
+  bundler: { dynamicPackages: ["tesseract.js", "@tesseract.js-data/eng"] },
   server: {
     /* Without a host, Node listens on every interface. MASTRA_HOST opens it wider. */
     host: process.env.MASTRA_HOST ?? "127.0.0.1",

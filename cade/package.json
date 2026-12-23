@@ -33,9 +33,11 @@
     "@mastra/observability": "^1.21.0",
     "@napi-rs/canvas": "^0.1.100",
     "@openreturn/engine": "0.1.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "dotenv": "^17.4.2",
     "hono": "^4.13.7",
     "mastra": "^1.35.0",
+    "tesseract.js": "7.0.0",
     "unpdf": "^1.6.0",
     "zod": "^4.0.0"
   },
