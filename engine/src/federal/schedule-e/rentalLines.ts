@@ -56,6 +56,18 @@ export const rents = (property: RentalFactValue) =>
 export const royalties = (property: RentalFactValue) => roundDollars(property.royaltiesReceived);
 
 /*
+ * Line 3 of rental real estate rented some days at a fair rental, with no rent
+ * stated: "If you received rental income from real estate ... report the income
+ * on line 3" (irs-1040se-inst-2025::sec::line-3::b01). Blank is not $0 of rent,
+ * so the property waits on its fact; a stated 0 is an amount. A royalty has no
+ * line 2 days and no line 3 rent.
+ */
+export const rentsUnstated = (property: RentalFactValue) =>
+  isRealEstate(property) &&
+  (property.fairRentalDays ?? 0) > 0 &&
+  property.rentsReceived === undefined;
+
+/*
  * Line 18 (irs-1040se-inst-2025::sec::line-18): the property's stated amount
  * and its Form 4562 answers (the depreciation of property placed in service in
  * 2025 needs the form).
@@ -149,7 +161,7 @@ export const INTEREST_KEYS: ReadonlyArray<ExpenseKey> = ["mortgageInterest", "ot
 /* Line 3 and 4 less line 20, before the at-risk rules; undefined when blank or blocked. */
 export function netIncomeOrLoss(property: RentalFactValue): number | undefined {
   if (!rentsReported(property) || expenseResult(property).kind !== "lines") return undefined;
-  if (interestHeld(property)) return undefined;
+  if (rentsUnstated(property) || interestHeld(property)) return undefined;
   if (knownLine18(property) === undefined) return undefined;
   const income = sumOrBlank(rents(property), roundDollars(property.royaltiesReceived));
   const expenses = totalExpenses(property);

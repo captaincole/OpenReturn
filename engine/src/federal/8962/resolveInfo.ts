@@ -47,6 +47,42 @@ function addRows(
   return out;
 }
 
+/*
+ * DECISION (2026-12-19, by the author, 8962-1): a Form 1095-A line 33 column
+ * A or C left blank while a month of the same column shows an amount is a
+ * misread form, not $0 and not the sum of the months. The instructions: "Use
+ * the amounts shown on Form 1095-A, line 33 (columns A, B, and C), for
+ * completing line 11. Do not use monthly amounts from Form 1095-A, lines 21
+ * through 32" (irs-8962-inst-2025::sec::line-11::b01). The engine follows it:
+ * the column is not added, and the form is asked again. Column B is left out:
+ * a blank there is already a named gap on line 11 (b). A stated line 33
+ * amount, $0 included, is used as stated.
+ */
+const LINE_33_COLUMNS = ["enrollmentPremium", "advancePayment"] as const;
+
+const line33Unread = (
+  statement: MarketplaceCoverageFactValue,
+  column: (typeof LINE_33_COLUMNS)[number],
+): boolean =>
+  statement.annualTotals?.[column] === undefined &&
+  statement.months.some((month) => (month?.[column] ?? 0) > 0);
+
+const hasUnreadLine33 = (
+  statement: MarketplaceCoverageFactValue,
+  columns: ReadonlyArray<(typeof LINE_33_COLUMNS)[number]>,
+): boolean => columns.some((column) => line33Unread(statement, column));
+
+/* Line 33 added over every Form 1095-A, without a column that one of them leaves unread. */
+function annualTotalsOf(
+  statements: ReadonlyArray<MarketplaceCoverageFactValue>,
+): MarketplaceCoverageAmounts {
+  const added = addRows(statements.map((statement) => statement.annualTotals));
+  for (const column of LINE_33_COLUMNS) {
+    if (statements.some((statement) => line33Unread(statement, column))) delete added[column];
+  }
+  return added;
+}
+
 /* 26 CFR 1.36B-1(h): Alaska > Hawaii > other 48 states and DC. */
 const povertyRank = (state: string): number => (state === "AK" ? 2 : state === "HI" ? 1 : 0);
 
@@ -157,8 +193,9 @@ function sameEveryMonth(
  * (::who-must-file::b02). Taking the PTC with no APTC is decisions.scope.must_file_8962.
  */
 export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
-  const statements = getMarketplaceCoverageFacts(inputs.facts).map((fact) => fact.value);
-  const annual = addRows(statements.map((statement) => statement.annualTotals));
+  const coverageFacts = getMarketplaceCoverageFacts(inputs.facts);
+  const statements = coverageFacts.map((fact) => fact.value);
+  const annual = annualTotalsOf(statements);
   const monthly = Array.from({ length: MARKETPLACE_MONTHS }, (_, index) =>
     addRows(statements.map((statement) => statement.months[index])),
   );
@@ -208,16 +245,37 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
   const hasQsehra = hasQsehraBenefit(inputs);
   const qsehraMonths = readQsehraMonths(inputs.factByKey.get(PREMIUM_TAX_CREDIT_KEYS.qsehra));
   const asksQsehra = takesPtc && hasQsehra;
+  const annualCalculation =
+    statements.length > 0
+      ? statements.every((statement) => sameEveryMonth(statement, slcspOverride)) &&
+        !startedAfterFirst[0]
+      : undefined;
+  /*
+   * Line 11 reads line 33; lines 12–23 do not (irs-8962-inst-2025::sec::lines-12-through-23::b01).
+   * A filer who does not take the credit completes only column (f) (::line-11-annual-totals::b01).
+   */
+  const readColumns = takesPtc ? LINE_33_COLUMNS : (["advancePayment"] as const);
+  const unreadLine33 =
+    annualCalculation === true
+      ? coverageFacts
+          .filter((fact) => hasUnreadLine33(fact.value, readColumns))
+          .map((fact) => fact.key)
+      : [];
   return {
     mustFile: { "form-8962": resolution },
     missingInputs: {
       "form-8962": files
-        ? missingInputs({
-            [PREMIUM_TAX_CREDIT_KEYS.allocatesPolicyOrMarriageCalc]: allocates,
-            ...(mfs ? { [PREMIUM_TAX_CREDIT_KEYS.mfsException]: mfsException } : {}),
-            ...(asksEventDate ? { [PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate]: eventDate } : {}),
-            ...(asksQsehra ? { [PREMIUM_TAX_CREDIT_KEYS.qsehra]: qsehraMonths } : {}),
-          })
+        ? [
+            ...missingInputs({
+              [PREMIUM_TAX_CREDIT_KEYS.allocatesPolicyOrMarriageCalc]: allocates,
+              ...(mfs ? { [PREMIUM_TAX_CREDIT_KEYS.mfsException]: mfsException } : {}),
+              ...(asksEventDate
+                ? { [PREMIUM_TAX_CREDIT_KEYS.enrolledOnEventDate]: eventDate }
+                : {}),
+              ...(asksQsehra ? { [PREMIUM_TAX_CREDIT_KEYS.qsehra]: qsehraMonths } : {}),
+            }),
+            ...unreadLine33,
+          ]
         : [],
     },
     ptcMfsException: typeof mfsException === "boolean" ? mfsException : undefined,
@@ -226,11 +284,7 @@ export function resolve8962Info(inputs: ResolverInputs): Form8962FilingInfo {
     marketplaceAnnualTotals: statements.length > 0 ? annual : undefined,
     marketplaceMonthlyTotals: statements.length > 0 ? monthly : undefined,
     marketplaceMonthlyStatementCounts: statements.length > 0 ? monthlyCounts : undefined,
-    marketplaceSameEveryMonth:
-      statements.length > 0
-        ? statements.every((statement) => sameEveryMonth(statement, slcspOverride)) &&
-          !startedAfterFirst[0]
-        : undefined,
+    marketplaceSameEveryMonth: annualCalculation,
     marketplaceMonthStartedAfterFirst: startedAfterFirst.some(Boolean)
       ? startedAfterFirst
       : undefined,

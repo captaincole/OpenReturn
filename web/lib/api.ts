@@ -59,10 +59,12 @@ export interface CaseState {
     federalTax: number | null;
     federalWithholding: number | null;
     federalRefund: number | null;
+    federalAppliedToNextYear: number | null;
     federalOwed: number | null;
     stateTax: number | null;
     stateWithholding: number | null;
     stateRefund: number | null;
+    stateAppliedToNextYear: number | null;
     stateOwed: number | null;
   } | null;
   /** A running total from the draft Form 1040, also while questions are open. Not final. */
