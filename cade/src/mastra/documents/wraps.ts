@@ -90,9 +90,8 @@ export function unwrapped(rows: Word[][][]): Word[][][] {
       const last = phrase.at(-1)!;
       const [head, tail] = [said(last), said(next[0])];
       if (isTaxId(head, tail) || isLabeled(phrase, tail) || (under && goesOn(head, tail))) {
-        const marks = last.unsure || next[0].unsure ? { unsure: true as const } : {};
-        phrase.splice(-1, 1, { ...last, ...marks, text: last.text + next[0].text });
-        next.shift();
+        const { text: rest, unsure = last.unsure } = next.shift()!;
+        phrase.splice(-1, 1, { ...last, unsure, text: last.text + rest });
       } else {
         const place = { x0: last.x1, x1: last.x1, y0: last.y0, y1: last.y1 };
         const count = groupsLeft(phrase, next) || (under ? accountLeft(phrase, next) : 0);

@@ -3,7 +3,6 @@ import { FORM_WORDS } from "./nameLabels";
 import { hasFormWord, isBusiness, looksNamed, type Person, personAt, type Piece } from "./people";
 import {
   fold,
-  hasCapital,
   isEveryday,
   isEverydayText,
   isGiven,
@@ -37,8 +36,7 @@ const TITLED =
 const afterTitles = (src: string): Span[] =>
   [...src.matchAll(TITLED)].flatMap(({ index }) => {
     const person = personAt(src, index);
-    const capitals = person.words.every(({ text }) => hasCapital(text) || text.includes(" "));
-    return capitals && !hasFormWord(person) ? spansOf(person) : [];
+    return hasFormWord(person) ? [] : spansOf(person);
   });
 
 /* Firms that are called after a person. Their name says nothing of the taxpayer's. */

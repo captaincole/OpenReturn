@@ -1,3 +1,4 @@
+import { MONTH } from "./dates";
 import {
   addressBefore,
   attached,
@@ -50,8 +51,6 @@ const MAX_LENGTH = 22;
 export const SURE_ACCOUNT_DIGITS = 8;
 
 /* Shapes a value near "account" is not: a phone, a date, a ZIP+4, a year, a form, a plan, a token. */
-const MONTH =
-  "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
 const NOT_A_NUMBER = [
   /^(?:1[- ])?\d{3}[- ]\d{3}[- ]\d{4}$/,
   /^\d{1,2}-\d{1,2}-(?:\d{2}|\d{4})$/,
