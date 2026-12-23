@@ -1,47 +1,41 @@
-import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
+import type { Canvas, Image } from "@napi-rs/canvas";
 import type { Gray } from "./gray";
 
 /*
- * Turns a JPEG, PNG or WebP into gray pixels, in a process of its own. The decoder ends
- * the process it runs in on some damaged files, and that must not be the server; a
- * photo of a hundred million pixels takes 400 MB for a moment, and this way gives it back.
+ * Turns a JPEG, PNG or WebP into gray pixels. The decoder ends the process it runs in on
+ * some damaged files: the one that reads files (readerProcess.ts), never the server.
  */
 
 /* The most pixels a file may have: above any phone's. A small file can claim far more. */
 const MOST = 220_000_000;
 
-/*
- * What the other process runs: the file on its input, and on its output the width and
- * height, four bytes each, and a byte for each pixel. It turns a photo as its EXIF tag
- * says. As text, because a built server has no file of its own to start.
- */
-const PROGRAM = `
-const [canvas, longest, most] = process.argv.slice(1);
-const { createCanvas, Image } = require(canvas);
-const parts = [];
-process.stdin.on("data", (part) => parts.push(part)).on("end", async () => {
-  const image = new Image();
-  image.onerror = () => process.exit(1);
-  image.src = Buffer.concat(parts);
-  if (!image.width || image.width * image.height > most) process.exit(1);
-  await image.decode();
-  const scale = Math.min(1, longest / Math.max(image.width, image.height));
-  const [width, height] = [image.width, image.height].map((side) => Math.max(1, Math.round(side * scale)));
-  const context = createCanvas(width, height).getContext("2d");
+/* A canvas like a sheet of paper. */
+export async function paper(width: number, height: number): Promise<Canvas> {
+  const { createCanvas } = await import("@napi-rs/canvas");
+  const canvas = createCanvas(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+  const context = canvas.getContext("2d");
   context.fillStyle = "white";
-  context.fillRect(0, 0, width, height);
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+/*
+ * A picture of this size on white paper. At its own size too it is drawn anew, which softens
+ * it by a hair: every limit of what can be read (picture.ts) was found on such pictures.
+ */
+export async function grayOf(from: Image | Canvas, across: number, down: number): Promise<Gray> {
+  const canvas = await paper(across, down);
+  const { width, height } = canvas;
+  const context = canvas.getContext("2d");
   context.imageSmoothingQuality = "high";
-  context.drawImage(image, 0, 0, width, height);
+  context.drawImage(from, 0, 0, width, height);
   const { data } = context.getImageData(0, 0, width, height);
-  const out = Buffer.alloc(8 + width * height);
-  out.writeUInt32LE(width, 0);
-  out.writeUInt32LE(height, 4);
-  for (let from = 0, to = 8; to < out.length; from += 4, to += 1) {
-    out[to] = (77 * data[from] + 150 * data[from + 1] + 29 * data[from + 2]) >> 8;
+  const out = new Uint8Array(width * height);
+  for (let at = 0, to = 0; to < out.length; at += 4, to += 1) {
+    out[to] = (77 * data[at] + 150 * data[at + 1] + 29 * data[at + 2]) >> 8;
   }
-  process.stdout.write(out);
-});`;
+  return { width, height, data: out };
+}
 
 /*
  * A JPEG ends at the marker FFD9 of its own picture. Its segments say how long they are, so a
@@ -69,26 +63,40 @@ function isWhole(bytes: Buffer): boolean {
   return bytes.length >= 12 && bytes.readUInt32LE(4) + 8 <= bytes.length;
 }
 
-/* The picture, its longest side at most `longest` pixels, or nothing when the file is damaged. */
+/*
+ * The gray that the decoder fills a JPEG with from where its data ends, when the file was
+ * mended after it was cut off. No photo has a whole edge of it.
+ */
+const MISSING = 128;
+function isCut({ width, height, data }: Gray): boolean {
+  const last = width * (height - 1);
+  function isMissing(count: number, from: number, step: number): boolean {
+    for (let at = 0; at < count; at += 1) if (data[from + at * step] !== MISSING) return false;
+    return true;
+  }
+  /* The bottom, the right, the top and the left: its EXIF tag may have turned the photo. */
+  return (
+    isMissing(width, last, 1) ||
+    isMissing(height, width - 1, width) ||
+    isMissing(width, 0, 1) ||
+    isMissing(height, 0, width)
+  );
+}
+
+/* The picture, turned as its EXIF tag says, its longest side at most `longest` pixels, or nothing when the file is damaged. */
 export async function decoded(file: Uint8Array, longest: number): Promise<Gray | undefined> {
   const bytes = Buffer.from(file.buffer, file.byteOffset, file.byteLength);
   if (!isWhole(bytes)) return undefined;
-  const canvas = createRequire(import.meta.url).resolve("@napi-rs/canvas");
-  const child = spawn(process.execPath, ["-e", PROGRAM, canvas, `${longest}`, `${MOST}`], {
-    stdio: ["pipe", "pipe", "ignore"],
-    /* What the server's own Node is told to load or listen on is not for this one. */
-    env: { ...process.env, NODE_OPTIONS: "" },
-    timeout: 60_000,
-    windowsHide: true,
-  });
-  const parts: Buffer[] = [];
-  child.stdout.on("data", (part: Buffer) => parts.push(part));
-  /* It may end before it has read the file: its exit code says so. */
-  child.stdin.on("error", () => {});
-  child.stdin.end(bytes);
-  const code = await new Promise((done) => child.on("error", done).on("close", done));
-  const out = Buffer.concat(parts);
-  if (code !== 0 || out.length < 9) return undefined;
-  const [width, height] = [out.readUInt32LE(0), out.readUInt32LE(4)];
-  return out.length === 8 + width * height ? { width, height, data: out.subarray(8) } : undefined;
+  const image = new (await import("@napi-rs/canvas")).Image();
+  let isDamaged = false;
+  image.onerror = () => (isDamaged = true);
+  image.src = bytes;
+  if (isDamaged || !image.width || image.width * image.height > MOST) return undefined;
+  await image.decode().catch(() => (isDamaged = true));
+  if (isDamaged) return undefined;
+  /* Turned by now, and its sides with it. */
+  const { width, height } = image;
+  const scale = Math.min(1, longest / Math.max(width, height));
+  const picture = await grayOf(image, width * scale, height * scale);
+  return bytes[0] === 0xff && isCut(picture) ? undefined : picture;
 }

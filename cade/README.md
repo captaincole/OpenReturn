@@ -50,6 +50,7 @@ Cade needs Canon (`npm run dev:canon`) to ground decisions and answer questions.
 | `CANON_TIMEOUT_MS` | The cap on one call to Canon (default 5 minutes) |
 | `DECISION_REVIEW` | `off` skips grounding; the verdict stays `pending` |
 | `REDACT_IDS` | `1` reads uploads on this computer and shows the model tokens like `[SSN-1]` in place of ID numbers, names and addresses. Off by default; restart Cade after a change. See [ID redaction](#id-redaction) |
+| `READER_NODE_PATH` | A Node to read files with, for a build of Cade that is one program and no Node itself. Default: the Node that runs Cade |
 | `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files |
 | `AGENT_API_TOKEN` | Gates the port when it is reachable beyond localhost. With it, Cade believes the web app's `x-openreturn-user-id` header; an instance with more than one user needs it |
 
@@ -73,12 +74,12 @@ A token belongs to one filing and stays the same from turn to turn, so the model
 ### How a document is read
 
 - **What can be read:** a PDF with text, the filled fields of a PDF form, a scanned page, and a photo (JPEG, PNG or WebP).
-- **It all happens on this computer.** Text recognition for scans and photos runs here too, with the language data that was installed with Cade. Reading a file opens no connection.
+- **It all happens on this computer.** Text recognition for scans and photos runs here too, with the language data that was installed with Cade. Reading a file opens no connection. It is done in a process of its own, which is ended when a page takes two minutes or three gigabytes of memory: that page is then named as not read.
 - **The columns are kept,** so a value still stands under its box label. What is only drawn (a logo, a signature, a check mark by hand) is not in the text.
-- **How much:** 40 pages of a file, and 15 of them scans or photos. A page with more than 1,000 names and numbers is no page of a tax document and is not read.
+- **How much:** 40 pages of a file, and 15 of them scans or photos, within seven minutes. A page with more than 1,000 names and numbers is no page of a tax document and is not read.
 - **What can't be read is not sent:** a password-protected or damaged file, a form that only Adobe Reader can open, a scan too blurry to trust. Under the file's name the chat says what was not read, and Cade asks for a better copy or for the values.
 - **A word that was hard to read is marked** for Cade, who asks you to confirm it.
-- **Last year's return** is read the same way, up to 300 pages, 60 of them scans. A page that was not read is named among the warnings on the return's card.
+- **Last year's return** is read the same way, up to 300 pages, 60 of them scans, within 22 minutes. A page that was not read is named among the warnings on the return's card.
 
 ### What is not covered
 

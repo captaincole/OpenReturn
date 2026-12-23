@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
-import { type Note, type Refusal, type Word } from "./page";
+import { grayOf, paper } from "./decode";
+import { tellFault } from "./faults";
+import type { Gray } from "./gray";
+import type { Note, Refusal, Word } from "./page";
+import type { PdfPage } from "./pdfFile";
 import type { Painting } from "./pdfPaint";
-import { type Box, grown, isInside, join, meet, sizeOf } from "./pdfPlace";
-import type { OpenPdf, PdfPage } from "./pdfThread";
+import { type Box, grown, join, meet, sizeOf } from "./pdfPlace";
 import type { PageWords } from "./pdfWords";
-import { readPicture } from "./picture";
+import { pageOf, type Reading, readingOf } from "./picture";
 
 /*
  * The parts of a page that hold print and no text: a scan, a picture of a form, letters
@@ -95,10 +98,11 @@ const whole = (island: Thing[]) => ({
   letters: island.reduce((sum, { letters }) => sum + letters, 0),
 });
 
-/* A page with less text than this is no page of text. */
-const TEXT_THRESHOLD = 30;
+/* A page with less text than this is no page of text. The second number is for one that is mostly picture: a stamp on a scan. */
+const POOR = 30;
+const STAMP = 200;
 const lettersIn = (words: Word[]) => words.reduce((sum, word) => sum + word.text.length, 0);
-export const isPoor = (words: Word[]) => lettersIn(words) < TEXT_THRESHOLD;
+export const isPoor = (words: Word[]) => lettersIn(words) < POOR;
 
 /* Whether more may be printed on the page than the words that were read. Frames and shading are no print. */
 const STROKES = 50;
@@ -124,8 +128,11 @@ export function partsOf(painting: Painting, read: PageWords, page: Box): Parts {
   const bits = islands.filter(([{ box, kind }]) => kind === "image" && sizeOf(box) > 25);
   const letters = print.reduce((sum, each) => sum + each.letters, 0);
   const covered = print.reduce((sum, { box }) => sum + sizeOf(box), 0) / sizeOf(page);
+  const text = lettersIn(read.words);
   const isNeeded =
-    (isPoor(read.words) && hasMore(painting, read)) || letters > lettersIn(read.words) / 2;
+    (isPoor(read.words) && hasMore(painting, read)) ||
+    letters > text / 2 ||
+    (covered > 0.7 && text < STAMP);
   const isWhole = isNeeded || covered > 0.5 || print.length > 4 || bits.length > 10;
   const boxes = isWhole ? [page] : print.map(({ box }) => meet(grown(box, 4), page));
   return { isNeeded, isWhole, boxes };
@@ -135,48 +142,38 @@ export function partsOf(painting: Painting, read: PageWords, page: Box): Parts {
 export interface Sheet {
   page: PdfPage;
   rotation: number;
-  within: OpenPdf["within"];
 }
 
 /* Enough for OCR, and no picture larger than it can take. */
 const DPI = 300;
 const LONGEST = 4500;
 
-async function drawn(
-  { page, rotation, within }: Sheet,
-  [x0, y0, x1, y1]: Box,
-): Promise<Uint8Array> {
-  const { createCanvas } = await import("@napi-rs/canvas");
+async function drawn({ page, rotation }: Sheet, [x0, y0, x1, y1]: Box): Promise<Gray> {
   const [width, height] = [x1 - x0, y1 - y0];
   const scale = Math.min(DPI / 72, LONGEST / Math.max(width, height));
-  const canvas = createCanvas(Math.round(width * scale), Math.round(height * scale));
-  const context = canvas.getContext("2d");
-  context.fillStyle = "white";
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  const canvas = await paper(width * scale, height * scale);
   const place = { scale, rotation, offsetX: -x0 * scale, offsetY: -y0 * scale };
   const viewport = page.getViewport(place);
-  await within(
-    page.render({ canvas: canvas as never, canvasContext: context as never, viewport }).promise,
-  );
-  return canvas.encode("png");
+  const canvasContext = canvas.getContext("2d") as never;
+  await page.render({ canvas: canvas as never, canvasContext, viewport }).promise;
+  return grayOf(canvas, canvas.width, canvas.height);
 }
-
-type PictureRead = Awaited<ReturnType<typeof readPicture>>;
 
 /* How many pictures may still be read. A part of a page counts for less than a page. */
 export interface Budget {
   pictures: number;
   /* What was read before, by the picture: a statement has its banner on every page. */
-  read: Map<string, PictureRead>;
+  read: Map<string, Reading>;
 }
 
-async function readOnce(image: Uint8Array, width: number, cost: number, budget: Budget) {
-  const key = createHash("sha256").update(image).digest("hex");
-  const known = budget.read.get(key);
+async function readOnce(image: Gray, dots: number, cost: number, budget: Budget) {
+  const key = createHash("sha256").update(`${image.width} ${dots} `).update(image.data);
+  const name = key.digest("hex");
+  const known = budget.read.get(name);
   if (known) return known;
   budget.pictures -= cost;
-  const read = await readPicture(image, width);
-  budget.read.set(key, read);
+  const read = await readingOf(image, dots);
+  budget.read.set(name, read);
   return read;
 }
 
@@ -184,29 +181,33 @@ async function readOnce(image: Uint8Array, width: number, cost: number, budget: 
 async function look(
   sheet: Sheet,
   box: Box,
-  known: Word[],
+  words: Word[],
   cost: number,
   budget: Budget,
 ): Promise<Word[] | { refused: Refusal }> {
   /* Past the limit nothing is drawn either: that takes time as well. */
   if (budget.pictures <= 0) return { refused: "limit" };
-  const read = await readOnce(await drawn(sheet, box), box[2] - box[0], cost, budget);
-  if ("refused" in read) return read;
-  /* There is print, or an image that could not be drawn. */
-  if (read.words.length === 0) return { refused: "picture" };
-  /* Where the page was turned to be read, no place says which word is known: one may stand twice, and none is lost. */
-  const boxes = read.isMoved ? [] : known.map(({ x0, y0, x1, y1 }) => grown([x0, y0, x1, y1], 1));
-  return read.words
-    .map((word) => ({
+  const image = await drawn(sheet, box);
+  const dots = (image.width * 72) / (box[2] - box[0]);
+  const [left, top] = box;
+  const known = words
+    .map(({ x0, y0, x1, y1 }) => grown([x0 - left, y0 - top, x1 - left, y1 - top], 1))
+    .map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
+  try {
+    const read = pageOf(await readOnce(image, dots, cost, budget), dots, known);
+    if ("refused" in read) return read;
+    return read.words.map((word) => ({
       ...word,
-      x0: word.x0 + box[0],
-      x1: word.x1 + box[0],
-      y0: word.y0 + box[1],
-      y1: word.y1 + box[1],
-    }))
-    .filter(
-      ({ x0, y0, x1, y1 }) => !boxes.some((each) => isInside(each, (x0 + x1) / 2, (y0 + y1) / 2)),
-    );
+      x0: word.x0 + left,
+      x1: word.x1 + left,
+      y0: word.y0 + top,
+      y1: word.y1 + top,
+    }));
+  } catch (error) {
+    /* The text beside it stands. */
+    tellFault("a picture could not be read", error);
+    return { refused: "failed" };
+  }
 }
 
 /* What a part costs of a page's price. */
@@ -223,8 +224,9 @@ export async function lookAt(
   let missed: Refusal | undefined;
   for (const box of boxes) {
     const read = await look(sheet, box, words, isWhole ? 1 : PART, budget);
-    if ("refused" in read) missed = read.refused;
-    else found.push(...read);
+    if (!("refused" in read)) found.push(...read);
+    /* A picture beside the text that holds no print is not missed. */
+    else if (isNeeded || read.refused !== "empty") missed = read.refused;
   }
   if (missed && isNeeded) return { refused: missed };
   return { words: [...words, ...found], notes: missed ? ["picture"] : [] };

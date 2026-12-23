@@ -1,10 +1,9 @@
 import { blobsOf, type Box } from "./blobs";
-import { decoded } from "./decode";
 import { type Gray, moved, redrawn } from "./gray";
 import { evenPaper, inkOf, isGrainy, withoutCoarseGrain, withoutGrain, withoutLines } from "./ink";
 import type { Judged, Looks } from "./looks";
 import { lineIn, numbersOn, type Prepared, withNumbers } from "./numbers";
-import { inTurn, type Print, printIn } from "./ocr";
+import { type Print, printIn } from "./ocr";
 import type { Refusal, Word } from "./page";
 import { DOTS, type Upright, waysUp } from "./straight";
 
@@ -24,12 +23,7 @@ export interface PictureRead {
   height: number;
   /* Each marked `ocr`, with its place on the upright page, not in the picture it was turned from. */
   words: Word[];
-  /* The page was turned, or cut out of the picture, so its words are not where the picture shows them. */
-  isMoved: boolean;
 }
-
-/* More pixels than this on the longer side show nothing more of a page. */
-const LONGEST = 4500;
 
 /* The parts of the page with print that the engine passed over: where lines of print touch, it leaves one out. */
 const PRINT = { low: 14, high: 90, gap: 24, most: 60, edge: 3 };
@@ -107,23 +101,25 @@ const isPrint = ({ text }: Print) => /[\p{L}\p{N}$%#&*]/u.test(text);
 /* Everything the engine says of a page, before anything is decided. */
 export interface Reading {
   at: Upright;
-  sure: number;
   words: Print[];
-  looks: Looks[];
+  /* The print that nothing was made of. */
+  passed: Box[];
+  /* Nothing for a page that is hopeless: it is refused before more time goes into it. */
+  looks?: Looks[];
 }
 
-/* Under this a page is refused before more time goes into it. */
+/* Under this a page is hopeless. */
 const HOPELESS = 50;
 
-async function readingOf(picture: Gray, dots?: number): Promise<Reading> {
+/* Reads a picture. `dots`: how many it has for each inch, where that is known; a photo does not say. */
+export async function readingOf(picture: Gray, dots?: number): Promise<Reading> {
   const best = await bestTry(picture, dots);
   const { at, words, rest, boxes, sure } = best;
-  if (sure < HOPELESS) return { at, sure, words, looks: [] };
+  if (sure < HOPELESS) return { at, words: words.filter(isPrint), passed: boxes };
   const more: Print[] = [];
   for (const box of boxes.slice(0, PRINT.most)) more.push(...(await lineIn(rest, box, 1)));
   const all = [...words, ...more].filter(isPrint);
-  const left = Math.max(0, boxes.length - PRINT.most);
-  return { at, sure: sureness(all, left), words: all, looks: await numbersOn(best, all) };
+  return { at, words: all, passed: boxes.slice(PRINT.most), looks: await numbersOn(best, all) };
 }
 
 /*
@@ -157,6 +153,9 @@ function isMoved({ width, height, back }: Upright, dots: number): boolean {
   });
 }
 
+const isIn = ({ x0, y0, x1, y1 }: Box, across: number, down: number) =>
+  x0 <= across && across <= x1 && y0 <= down && down <= y1;
+
 const inPoints = ({ text, x0, y0, x1, y1, unsure }: Judged): Word => ({
   text,
   x0: x0 * POINTS,
@@ -167,41 +166,26 @@ const inPoints = ({ text, x0, y0, x1, y1, unsure }: Judged): Word => ({
   ...(unsure ? { unsure } : {}),
 });
 
-/* What a page says, or that it is refused. `dots`: how many the picture has for each inch, where that is known. */
-export function pageOf(
-  { at, sure, words, looks }: Reading,
-  dots?: number,
-): PictureRead | { refused: Refusal } {
-  const all = withNumbers(words, looks);
-  if (!isReadable(sure, all)) return { refused: "picture" };
-  return {
-    width: at.width * POINTS,
-    height: at.height * POINTS,
-    words: all.map(inPoints),
-    isMoved: !!dots && isMoved(at, dots),
-  };
-}
-
 /*
- * Reads a PNG, JPEG or WebP. `width` is its width on the page, in points, where that is
- * known: then a part of a page is read at its own size. A photo does not say. It never
- * throws: a fault is a refusal of this picture, and the pages beside it stand.
+ * What a picture says, or that it is refused. `known` has the places of the words that are text of
+ * the page it stands on: they show in the picture and are sure to be read well, so they are
+ * left out, and say nothing of how well the rest was read.
  */
-export async function readPicture(
-  image: Uint8Array,
-  width?: number,
-): Promise<PictureRead | { refused: Refusal }> {
-  try {
-    return await inTurn(async () => {
-      const picture = await decoded(image, LONGEST);
-      if (!picture) return { refused: "damaged" };
-      const dots = width && (picture.width * 72) / width;
-      return pageOf(await readingOf(picture, dots), dots);
-    });
-  } catch (error) {
-    /* The class only, as for a file (read.ts). */
-    const name = error instanceof Error ? error.constructor.name : typeof error;
-    console.error(`[documents] a picture could not be read: ${name}`);
-    return { refused: "failed" };
-  }
+export function pageOf(
+  { at, words, passed, looks }: Reading,
+  dots?: number,
+  known: Box[] = [],
+): PictureRead | { refused: Refusal } {
+  /* Where the page was turned to be read, no place says which word is known: one may stand twice, and none is lost. */
+  const boxes = dots && isMoved(at, dots) ? [] : known;
+  const isNew = ({ x0, y0, x1, y1 }: Box) => {
+    const [across, down] = [((x0 + x1) / 2) * POINTS, ((y0 + y1) / 2) * POINTS];
+    return !boxes.some((box) => isIn(box, across, down));
+  };
+  const all = withNumbers(words, looks ?? []).filter(isNew);
+  const left = passed.filter(isNew).length;
+  if (looks && all.length && isReadable(sureness(words.filter(isNew), left), all))
+    return { width: at.width * POINTS, height: at.height * POINTS, words: all.map(inPoints) };
+  /* A mark of a letter or two that the engine is not sure of is a check mark, or dirt. */
+  return { refused: left || all.some(({ text }) => text.length > 2) ? "picture" : "empty" };
 }

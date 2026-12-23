@@ -65,8 +65,10 @@ export const REFUSALS = {
   xfa: "It is a form that only Adobe Reader can open. Printed to a new PDF, it can be read.",
   picture:
     "It is a picture that is too hard to read safely. A sharper one may work: in good light, from straight above, with the page filling the picture.",
+  empty: "No print was found on it. If it is not blank, a darker copy may work.",
   limit: "The file is too long to read in one go. The rest can be uploaded as a file of its own.",
   crowded: "It holds more names and numbers than a page of a tax document can.",
-  failed: "It could not be read.",
+  failed:
+    "It could not be read this time. It may work when it is sent again, or as a clearer or smaller copy.",
 } as const;
 export type Refusal = keyof typeof REFUSALS;

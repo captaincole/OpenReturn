@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
 import { createCanvas } from "@napi-rs/canvas";
+import { crc32 } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { layOut } from "../../../../src/mastra/documents/layout";
 import type { Page } from "../../../../src/mastra/documents/page";
@@ -19,6 +20,14 @@ async function pdfOf(pages: string[][]): Promise<PDFDocument> {
     );
   }
   return pdf;
+}
+
+function claiming(side: number): Buffer {
+  const file = createCanvas(80, 40).toBuffer("image/png");
+  file.writeUInt32BE(side, 16);
+  file.writeUInt32BE(side, 20);
+  file.writeUInt32BE(crc32(file.subarray(12, 29)), 29);
+  return file;
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -49,20 +58,29 @@ describe("readDocument", () => {
     });
   });
 
-  it("refuses a picture with nothing on it, by itself and as a page", async () => {
+  it("says of a blank picture that nothing is on it, by itself and as a page", async () => {
     const png = createCanvas(200, 100).toBuffer("image/png");
-    expect(await readDocument(png)).toEqual({ refused: "picture" });
+    expect(await readDocument(png)).toEqual({ refused: "empty" });
     const pdf = await pdfOf([[LINE]]);
     const page = pdf.addPage([612, 792]);
     page.drawImage(await pdf.embedPng(png), { x: 0, y: 0, width: 612, height: 306 });
     expect(await readDocument(await pdf.save())).toMatchObject({
-      pages: [{ number: 1 }, { number: 2, refused: "picture" }],
+      pages: [{ number: 1 }, { number: 2, refused: "empty" }],
     });
   });
 
-  it("refuses a picture that was cut off on its way", async () => {
-    const png = createCanvas(200, 100).toBuffer("image/png");
-    expect(await readDocument(png.subarray(0, 60))).toEqual({ refused: "damaged" });
+  it.each([
+    ["was cut off on its way", createCanvas(200, 100).toBuffer("image/png").subarray(0, 60)],
+    /* On these the decoder ends the process it runs in. */
+    ["is small and claims to be a hundred thousand pixels wide and high", claiming(100_000)],
+    ["is a PNG's first bytes and no more", Buffer.from("\x89PNG\r\n\x1a\nIEND", "latin1")],
+    ["is a JPEG's first bytes and no more", Buffer.from([0xff, 0xd8, 0xff, 0xd9])],
+  ])("refuses a picture that %s, and reads the next file", async (_, bytes) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await readDocument(bytes)).toEqual({ refused: "damaged" });
+    expect(await readDocument(await (await pdfOf([[LINE]])).save())).toMatchObject({
+      pages: [{ number: 1 }],
+    });
   });
 
   it("refuses a PDF that needs a password", async () => {
@@ -77,11 +95,6 @@ describe("readDocument", () => {
     ["an empty file", "", "type"],
   ])("refuses %s", async (_, text, refused) => {
     expect(await readDocument(Buffer.from(text))).toEqual({ refused });
-  });
-
-  it("reads the same file once", async () => {
-    const bytes = await (await pdfOf([[LINE, "read once"]])).save();
-    expect(readDocument(bytes)).toBe(readDocument(new Uint8Array(bytes)));
   });
 
   it("writes nothing to the console about a file, whatever is wrong with it", async () => {

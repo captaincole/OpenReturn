@@ -1,5 +1,4 @@
 import { createCanvas } from "@napi-rs/canvas";
-import { crc32 } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { decoded } from "../../../../src/mastra/documents/decode";
 
@@ -15,6 +14,16 @@ function drawn(paper = true) {
   context.fillRect(20, 10, 40, 20);
   return canvas;
 }
+/* A photo of a dark table, with no two pixels alike in a row. */
+function noisy(): Buffer {
+  const canvas = createCanvas(320, 480);
+  const context = canvas.getContext("2d");
+  for (let at = 0; at < 320 * 480; at += 1) {
+    context.fillStyle = `rgb(0 0 ${(at * 7919) % 97})`;
+    context.fillRect(at % 320, Math.floor(at / 320), 1, 1);
+  }
+  return canvas.toBuffer("image/jpeg", 95);
+}
 const [jpeg, png, webp] = [
   drawn().toBuffer("image/jpeg", 95),
   drawn().toBuffer("image/png"),
@@ -27,14 +36,9 @@ function withPreview(file: Buffer, inside: Buffer): Buffer {
   head.writeUInt16BE(inside.length + 2, 2);
   return Buffer.concat([file.subarray(0, 2), head, inside, file.subarray(2)]);
 }
-/* A small file that says it is a hundred thousand pixels wide and high. */
-function claiming(side: number): Buffer {
-  const file = Buffer.from(png);
-  file.writeUInt32BE(side, 16);
-  file.writeUInt32BE(side, 20);
-  file.writeUInt32BE(crc32(file.subarray(12, 29)), 29);
-  return file;
-}
+/* A JPEG cut off in the middle and given an end, as a program that mends files does. */
+const mended = (file: Buffer) =>
+  Buffer.concat([file.subarray(0, file.length >> 1), Buffer.from([0xff, 0xd9])]);
 
 describe("decoded", () => {
   it.each([
@@ -61,9 +65,7 @@ describe("decoded", () => {
     ["a JPEG that was cut off behind its preview", cut(withPreview(jpeg, jpeg))],
     ["a PNG that was cut off", cut(png)],
     ["a WebP that was cut off", cut(webp)],
-    ["a PNG's first bytes and nothing of one", Buffer.from("\x89PNG\r\n\x1a\nIEND", "latin1")],
-    ["a JPEG's first bytes and nothing of one", Buffer.from([0xff, 0xd8, 0xff, 0xd9])],
-    ["a file that claims more pixels than any phone's", claiming(100_000)],
+    ["a JPEG that was cut off and mended", mended(noisy())],
   ])("gives nothing for %s", async (_, file) => {
     expect(await decoded(file, 4500)).toBeUndefined();
   });

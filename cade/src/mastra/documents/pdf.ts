@@ -1,10 +1,11 @@
+import { tellFault } from "./faults";
 import type { DocumentRead, Limits, Note, Page, UnreadPage } from "./page";
 import { type Annotation, type Field, fieldsOf, fieldWords } from "./pdfFields";
+import { openPdf, type OpenPdf, type PdfPage } from "./pdfFile";
 import type { PdfFont } from "./pdfLetters";
 import { type Budget, isPoor, lookAt, partsOf } from "./pdfLook";
 import { type Painting, paintingOf } from "./pdfPaint";
 import type { Matrix } from "./pdfPlace";
-import { type OpenPdf, openPdf, type PdfPage, Stopped } from "./pdfThread";
 import { turnOf, wordsOf } from "./pdfWords";
 
 /*
@@ -17,10 +18,10 @@ import { turnOf, wordsOf } from "./pdfWords";
  */
 
 /* What the page paints, turned so that most of its text is upright. */
-async function paint({ pdf, within }: OpenPdf, page: PdfPage, fields: Field[]) {
+async function paint({ pdf }: OpenPdf, page: PdfPage, fields: Field[]) {
   const { OPS } = await import("unpdf/pdfjs");
-  const layers = await within(pdf.getOptionalContentConfig());
-  const operations = await within(page.getOperatorList());
+  const layers = await pdf.getOptionalContentConfig();
+  const operations = await page.getOperatorList();
   const skipped = new Set(fields.map(({ annotation }) => annotation.id));
   const turned = (turn: number) => {
     const rotation = page.rotate + turn;
@@ -45,18 +46,19 @@ async function paint({ pdf, within }: OpenPdf, page: PdfPage, fields: Field[]) {
 
 async function readPage(open: OpenPdf, number: number, budget: Budget): Promise<Page | UnreadPage> {
   const page = await open.page(number);
-  const fields = fieldsOf((await open.within(page.getAnnotations())) as Annotation[]);
+  const fields = fieldsOf((await page.getAnnotations()) as Annotation[]);
   const { painting, rotation, width, height, toPage } = await paint(open, page, fields);
   const read = wordsOf(painting, { width, height });
   read.words.push(...fieldWords(fields, toPage, read.words));
   const parts = partsOf(painting, read, [0, 0, width, height]);
-  const seen = await lookAt(parts, { page, rotation, within: open.within }, read.words, budget);
+  const seen = await lookAt(parts, { page, rotation }, read.words, budget);
   page.cleanup();
+  const isDamaged = open.hasLost();
+  /* What is left says too little to be taken for the page, or a scan that is lost leaves it blank. */
+  const isLost = "refused" in seen ? seen.refused === "empty" : isPoor(seen.words);
+  if (isDamaged && isLost) return { number, refused: "damaged" };
   if ("refused" in seen) return { number, refused: seen.refused };
   const { words } = seen;
-  const isDamaged = open.hasLost();
-  /* What is left says too little to be taken for the page. */
-  if (isDamaged && isPoor(words)) return { number, refused: "failed" };
   const notes: Note[] = [...seen.notes, ...(isDamaged ? ["damaged" as const] : [])];
   return { number, width, height: read.height, words, ...(notes.length ? { notes } : {}) };
 }
@@ -74,29 +76,46 @@ function isShell(first: Page | UnreadPage, info: { IsXFAPresent?: boolean }): bo
 
 const isPassword = (error: unknown) => error instanceof Error && error.name === "PasswordException";
 
-/* One bad page costs that page, and the ones after it only when the parser had to be stopped. */
-async function readPages(open: OpenPdf, limits: Limits): Promise<Array<Page | UnreadPage>> {
-  const budget: Budget = { pictures: limits.pictures, read: new Map() };
-  const pages: Array<Page | UnreadPage> = [];
-  let isStopped = false;
-  for (let number = 1; number <= open.pdf.numPages; number += 1) {
-    if (number > limits.pages) pages.push({ number, refused: "limit" });
-    else if (isStopped) pages.push({ number, refused: "failed" });
-    else
-      try {
-        pages.push(await readPage(open, number, budget));
-      } catch (error) {
-        /* The class only: the message may quote the document. */
-        const name = error instanceof Error ? error.constructor.name : typeof error;
-        console.error(`[documents] a page could not be read: ${name}`);
-        isStopped = error instanceof Stopped;
-        pages.push({ number, refused: "failed" });
-      }
-  }
-  return pages;
+/* What there is to say while a file is read: how many pages it has, then each page, and how many pictures may still be read. */
+export type Progress = { count: number } | { page: Page | UnreadPage; pictures: number };
+/* For a file that is read in more than one go: the first page to read, from 1, and who hears of each. */
+export interface Going {
+  from: number;
+  say(progress: Progress): Promise<void>;
 }
 
-export async function readPdf(bytes: Uint8Array, limits: Limits): Promise<DocumentRead> {
+/* One bad page costs that page. */
+async function readPages(
+  { from, say }: Going,
+  open: OpenPdf,
+  limits: Limits,
+): Promise<DocumentRead> {
+  const { info } = await open.pdf.getMetadata();
+  const count = open.pdf.numPages;
+  await say({ count });
+  const budget: Budget = { pictures: limits.pictures, read: new Map() };
+  const pages: Array<Page | UnreadPage> = [];
+  for (let number = from; number <= count; number += 1) {
+    let page: Page | UnreadPage = { number, refused: "limit" };
+    if (number <= limits.pages)
+      try {
+        page = await readPage(open, number, budget);
+      } catch (error) {
+        tellFault("a page could not be read", error);
+        page = { number, refused: "failed" };
+      }
+    if (number === 1 && isShell(page, info)) return { refused: "xfa" };
+    pages.push(page);
+    await say({ page, pictures: budget.pictures });
+  }
+  return { pages };
+}
+
+export async function readPdf(
+  bytes: Uint8Array,
+  limits: Limits,
+  going: Going = { from: 1, say: async () => {} },
+): Promise<DocumentRead> {
   let open: OpenPdf;
   try {
     open = await openPdf(bytes);
@@ -104,9 +123,7 @@ export async function readPdf(bytes: Uint8Array, limits: Limits): Promise<Docume
     return { refused: isPassword(error) ? "password" : "damaged" };
   }
   try {
-    const { info } = await open.within(open.pdf.getMetadata());
-    const pages = await readPages(open, limits);
-    return isShell(pages[0], info) ? { refused: "xfa" } : { pages };
+    return await readPages(going, open, limits);
   } finally {
     await open.close();
   }

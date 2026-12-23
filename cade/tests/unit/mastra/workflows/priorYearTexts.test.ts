@@ -52,11 +52,15 @@ describe("what the taxpayer is told of a page", () => {
     expect(pages.warnings).toEqual([
       `Page 2 was not read. ${REFUSALS.picture}`,
       "Pages 6-7, 9 were not read, each for this reason: The file is too long to read in one go. The rest can be uploaded as a file of its own.",
-      "Page 5 was not read. It could not be read.",
+      `Page 5 was not read. ${REFUSALS.failed}`,
       "Page 3 was read in part. This page also has a picture that was not read.",
       "Page 4 was hard to read in places. Check what was taken from it against your own copy.",
     ]);
-    expect(readDocument).toHaveBeenCalledWith(expect.anything(), { pages: 300, pictures: 60 });
+    expect(readDocument).toHaveBeenCalledWith(
+      expect.anything(),
+      { pages: 300, pictures: 60 },
+      undefined,
+    );
   });
 });
 

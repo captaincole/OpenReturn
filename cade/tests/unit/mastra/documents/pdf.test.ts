@@ -10,10 +10,11 @@ import {
   rgb,
   StandardFonts,
 } from "@cantoo/pdf-lib";
-import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { createCanvas } from "@napi-rs/canvas";
 import { deflateSync } from "node:zlib";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { boxesOf } from "../../../../src/mastra/documents/boxes";
+import type { Gray } from "../../../../src/mastra/documents/gray";
 import { layOut } from "../../../../src/mastra/documents/layout";
 import type { Page, Refusal, UnreadPage, Word } from "../../../../src/mastra/documents/page";
 
@@ -23,12 +24,14 @@ import type { Page, Refusal, UnreadPage, Word } from "../../../../src/mastra/doc
  */
 
 /* Stands in for OCR: it keeps what it is shown, and says what the test wants it to have read. */
-type Read = { height: number; words: Word[]; isMoved?: boolean } | { refused: Refusal };
-const looks: Array<{ image: Uint8Array; width: number }> = [];
+type Read = { height: number; words: Word[] } | { refused: Refusal };
+const looks: Array<{ image: Gray; width: number; known: Word[] }> = [];
 let seen: (width: number) => Read = () => ({ refused: "picture" });
 vi.mock("../../../../src/mastra/documents/picture", () => ({
-  readPicture: async (image: Uint8Array, width: number) => {
-    looks.push({ image, width });
+  readingOf: async (image: Gray) => image,
+  pageOf: (image: Gray, dots: number, known: Word[]) => {
+    const width = (image.width * 72) / dots;
+    looks.push({ image, width, known });
     return seen(width);
   },
 }));
@@ -367,7 +370,7 @@ describe("print that is no text", () => {
     expect(page.words).toEqual([word("148,500", 300, 90)]);
     expect(page.notes).toBeUndefined();
     expect(looks).toHaveLength(1);
-    const { width, height } = await loadImage(looks[0].image);
+    const { width, height } = looks[0].image;
     expect({ width, height, points: looks[0].width }).toEqual({
       ...{ width: 2550, height: 3300, points: 612 },
     });
@@ -386,7 +389,7 @@ describe("print that is no text", () => {
 
   it("reads a picture among the text at its own place, once", async () => {
     /* The picture starts 100 points from the left and 292 from the top, and is a little larger. */
-    seen = () => ({ height: 208, words: [word("22,847", 54, 54), word("Form", 0, 0, 4)] });
+    seen = () => ({ height: 208, words: [word("22,847", 54, 54)] });
     const draw: Draw = async (page, _, pdf) => {
       page.drawText(TITLE, { x: 40, y: 700 });
       page.drawImage(await scanOf(pdf), { x: 100, y: 300, width: 200, height: 200 });
@@ -398,16 +401,38 @@ describe("print that is no text", () => {
     expect(found.x0).toBeCloseTo(150, 0);
     expect(found.y0).toBeCloseTo(342, 0);
     expect(page.notes).toBeUndefined();
-    /* A word where the title is was read twice, but not when the page was turned to be read. */
-    const twice = { height: 208, words: [word("22,847", -52, -200, 4)] };
-    seen = () => twice;
-    expect((await pageOf(draw)).words.at(-1)!.text).toBe("2025");
-    seen = () => ({ ...twice, isMoved: true });
-    expect((await pageOf(draw)).words.at(-1)!.text).toBe("22,847");
+    /* The page's own words are named, at their places in the picture: they say nothing of it. */
+    const title = page.words[0];
+    expect(looks[0].known).toHaveLength(TITLE.split(" ").length);
+    expect(looks[0].known[0].x0).toBeCloseTo(title.x0 - 96 - 1, 0);
+    expect(looks[0].known[0].y1).toBeCloseTo(title.y1 - 288 + 1, 0);
     seen = () => ({ refused: "picture" });
     const unread = await pageOf(draw);
     expect(unread.notes).toEqual(["picture"]);
     expect(unread.words.map(({ text }) => text).join(" ")).toBe(TITLE);
+  });
+
+  const text = (letters: number) => "A mail about it. ".repeat(letters / 13).trim();
+  const PHOTO = { x: 0, y: 0, width: 612, height: 400 };
+  const SCAN = { x: 0, y: 0, width: 612, height: 792 };
+  it.each<[string, string, typeof SCAN, Refusal, object]>([
+    ["a stamp on a scan", text(100), SCAN, "picture", { refused: "picture" }],
+    ["a stamp on a faint scan", text(100), SCAN, "empty", { refused: "empty" }],
+    ["a stamp on a scan past the limit", text(100), SCAN, "limit", { refused: "limit" }],
+    ["a mail with a photo", text(150), PHOTO, "picture", { notes: ["picture"] }],
+    ["a page of text on a picture", text(600), SCAN, "picture", { notes: ["picture"] }],
+    ["a page of text on a tinted ground", text(600), SCAN, "empty", {}],
+  ])("tells of a picture that gives nothing: %s", async (_, own, place, reason, told) => {
+    seen = () => ({ refused: reason });
+    const [page] = await pagesOf(
+      await pdfOf(async (drawn, __, pdf) => {
+        drawn.drawImage(await scanOf(pdf), place);
+        drawn.drawText(own, { x: 40, y: 700, maxWidth: 500, lineHeight: 12 });
+      }),
+    );
+    expect(page).toMatchObject({ number: 1, ...told });
+    if (!("notes" in told)) expect(page).not.toHaveProperty("notes");
+    expect("refused" in page).toBe("refused" in told);
   });
 
   it("leaves a logo alone", async () => {
@@ -744,8 +769,24 @@ describe("a file as a whole", () => {
         page.node.addContentStream(pdf.context.register(content));
       }, titled),
     );
-    expect(pages).toMatchObject([{ number: 1, refused: "failed" }, { number: 2 }]);
+    expect(pages).toMatchObject([{ number: 1, refused: "damaged" }, { number: 2 }]);
     expect(pages[1]).not.toHaveProperty("notes");
+  });
+
+  it("does not call a page blank whose scan can't be unpacked", async () => {
+    seen = () => ({ refused: "empty" });
+    const [page] = await pagesOf(
+      await pdfOf((own, _, pdf) => {
+        const scan = pdf.context.stream(Buffer.from("no such data"), {
+          ...{ Type: "XObject", Subtype: "Image", Width: 1700, Height: 2200 },
+          ...{ BitsPerComponent: 8, ColorSpace: "DeviceGray", Filter: "DCTDecode" },
+        });
+        own.node.setXObject(PDFName.of("X"), pdf.context.register(scan));
+        const content = pdf.context.flateStream("q 612 0 0 792 0 0 cm /X Do Q");
+        own.node.addContentStream(pdf.context.register(content));
+      }),
+    );
+    expect(page).toEqual({ number: 1, refused: "damaged" });
   });
 
   const letters = (count: number) => "BT /F 5 Tf 40 700 Td (6) Tj ET ".repeat(count);
@@ -775,37 +816,4 @@ describe("a file as a whole", () => {
     expect(error.mock.calls).toEqual([["[documents] a page could not be read: TooMuch"]]);
     error.mockRestore();
   });
-
-  it("stops a page that never ends, and keeps what it read before", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    /* Each form draws the one before it ten times: a hundred million lines in a few hundred bytes. */
-    const endless: Draw = (page, font, pdf) => {
-      let form = pdf.context.register(
-        pdf.context.flateStream("0 0 m 9 9 l S ".repeat(100), {
-          Type: "XObject",
-          Subtype: "Form",
-          BBox: [0, 0, 9, 9],
-        }),
-      );
-      for (let depth = 0; depth < 6; depth += 1)
-        form = pdf.context.register(
-          pdf.context.flateStream("/X Do ".repeat(10), {
-            ...{ Type: "XObject", Subtype: "Form", BBox: [0, 0, 9, 9] },
-            Resources: { XObject: { X: form } },
-          }),
-        );
-      page.node.setXObject(PDFName.of("X"), form);
-      told("/X Do")(page, font, pdf);
-    };
-    const pages = await pagesOf(await pdfOf(titled, endless, titled));
-    expect(pages).toMatchObject([
-      { number: 1, words: expect.anything() },
-      { number: 2, refused: "failed" },
-      { number: 3, refused: "failed" },
-    ]);
-    expect(error.mock.calls).toEqual([["[documents] a page could not be read: Stopped"]]);
-    error.mockRestore();
-    /* The next file gets a new thread. */
-    expect(await read(await pdfOf(titled))).toMatchObject({ pages: [{ number: 1 }] });
-  }, 90_000);
 });

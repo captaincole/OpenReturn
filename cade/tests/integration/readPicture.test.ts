@@ -79,7 +79,7 @@ describe("a picture of a form", () => {
 
 /*
  * In a process of its own, where every way to another computer and to the disk is an error
- * (fixtures/offline/sealed.cjs), in the engine's thread as well. The engine is waiting for the next
+ * (fixtures/offline/sealed.cjs), also in the process that it starts. That one waits for the next
  * page when the picture is read, and must not keep the process alive.
  */
 it("reads a picture with no network, writes nothing, says nothing, and lets the process end", async () => {
