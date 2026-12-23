@@ -44,6 +44,32 @@ describe("a page with tokens", () => {
     expect(first.indexOf("148,500.00")).toBe(second.indexOf("148,500.00"));
   });
 
+  /* Under Repairs and under Insurance, with nothing under Rents: only its place says what an amount is. */
+  it("keeps an amount under its heading after several values on one line", async () => {
+    const head: Print[] = [
+      [40, 100, 8, "Property"],
+      [330, 100, 8, "Rents"],
+      [390, 100, 8, "Repairs"],
+      [510, 100, 8, "Insurance"],
+    ];
+    const [text] = await shown([
+      ...head,
+      [40, 116, 8, "4120 North Michigan Avenue Apt 14B, Fort Lauderdale, FL 33308"],
+      [390, 116, 8, "1,310.00"],
+      [510, 116, 8, "2,204.00"],
+      [40, 132, 8, "9 Elm St, Reno, NV 89501"],
+      [390, 132, 8, "950.00"],
+      [510, 132, 8, "1,105.00"],
+    ]);
+    const [heads, ...rows] = text.split("\n").filter((line) => / {2}/.test(line));
+    expect(rows[0]).toMatch(/^\[ADDR-1\] \[ADDR-2\], \[CITY-1\], FL \[ZIP-1\] {2}/);
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      const [repairs, insurance] = [...row.matchAll(/\S+\.\d\d/g)].map((each) => each.index);
+      expect([repairs, insurance]).toEqual([heads.indexOf("Repairs"), heads.indexOf("Insurance")]);
+    }
+  });
+
   it("does not join the digits of two columns or two lines into a number", async () => {
     const [text] = await shown([
       [40, 100, 9, "Social security wages and tips"],
@@ -198,6 +224,18 @@ describe("messageText", () => {
     await messageText(tokenizer, "My account number is 0012345678", "");
     expect(await messageText(tokenizer, page("See 0012345678", "SSN 666-47-3826"), "")).toBe(
       page("See [ACCT-1]", "SSN [SSN-1]"),
+    );
+  });
+
+  it("keeps the columns of a saved page when it covers one more value", async () => {
+    const tokenizer = await newTokenizer();
+    await messageText(tokenizer, "My name is Okonedo Adeyemi-Featherstonehaugh", "");
+    const saved = page(
+      "Holder                                Sold         Fed tax      State tax",
+      "Okonedo Adeyemi-Featherstonehaugh     4,100.00                  85.00",
+    );
+    expect(await messageText(tokenizer, saved, "")).toBe(
+      saved.replace(/Okonedo \S+/, "[NAME-1] [NAME-2]".padEnd(33)),
     );
   });
 

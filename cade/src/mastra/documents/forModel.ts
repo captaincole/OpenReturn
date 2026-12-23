@@ -1,5 +1,5 @@
 import type { Tokenizer } from "../db/idVault";
-import { findIds, TooManyValues, withTokens } from "../redact/find";
+import { findIds, TooManyValues } from "../redact/find";
 import { type Found, labelFromPrint } from "../redact/idFields";
 import { boxedIds, namedIds } from "../redact/idPrinted";
 import { Claims, cusipValid, UNSURE } from "../redact/idText";
@@ -85,13 +85,31 @@ const CELLS =
   /^(?:\d{3} +(?:[-|] +)?\d{2} +(?:[-|] +)?\d{4}|\d{2} +(?:[-|] +)?\d{7}|\d{1,2} +\d{1,2} +\d{4}|\(\d{3}\) +\d{3}[-. ]\d{4})$/;
 const isWhole = (value: string) => !/ {2}|\n/.test(value) || CELLS.test(value);
 
-/* A token and the space after it, so that the columns to its right stay in place. */
-function inColumn(text: string, end: number, length: number, token: string): [number, string] {
-  const gap = / {2,}(?=\S)/y;
-  gap.lastIndex = end;
-  const space = gap.exec(text)?.[0].length ?? 0;
-  if (!space) return [end, token];
-  return [end + space, token + " ".repeat(Math.max(2, space + length - token.length))];
+type Tokened = Span & { token: string };
+
+/*
+ * `text` with its changes, in order. A token is seldom as long as its value, so the next
+ * space between two columns takes up the difference: an amount says what it is only by
+ * the heading it stands under, and the cells before it may be empty.
+ */
+function inColumns(text: string, changes: ReadonlyArray<Tokened>): string {
+  const columnOf = (place: number) => place - text.lastIndexOf("\n", place - 1) - 1;
+  let out = "";
+  let at = 0;
+  /* How far the line is to the right of its place by now. */
+  let drift = 0;
+  const upTo = (place: number) =>
+    text.slice(at, place).replace(/\n| {2,}/g, (space) => {
+      const width = space === "\n" ? 0 : Math.max(2, space.length - drift);
+      drift = width ? drift + width - space.length : 0;
+      return width ? " ".repeat(width) : space;
+    });
+  for (const { start, end, token } of changes) {
+    out += upTo(start) + token;
+    drift += columnOf(start) + token.length - columnOf(end);
+    at = end;
+  }
+  return out + upTo(text.length);
 }
 
 /*
@@ -122,8 +140,6 @@ function prepared(page: Page) {
     most: MOST_VALUES,
   };
 }
-
-type Tokened = Span & { token: string };
 
 /* Whether the field of its kind takes a value: not a date with no such day, or a phone number short of a digit. */
 function isReadable(kind: Kind, value: string): boolean {
@@ -168,14 +184,7 @@ async function textOf(page: ReturnType<typeof prepared>, tokenizer: Tokenizer): 
       .filter((word) => !inside(word))
       .map((word) => ({ start: word.end, end: word.end, token: UNSURE })),
   ].sort((left, right) => left.start - right.start);
-  let out = "";
-  let at = 0;
-  for (const { start, end, token } of changes) {
-    const [next, shown] = inColumn(text, end, end - start, token);
-    out += text.slice(at, start) + shown;
-    at = next;
-  }
-  return [out + text.slice(at), ...notes].join("\n");
+  return [inColumns(text, changes), ...notes].join("\n");
 }
 
 export interface PageText {
@@ -276,6 +285,6 @@ export async function messageText(
   if (!DOCUMENT.test(text)) return tokenizer.text(text, context);
   const whole = (value: string) => isWhole(value) && !cusipValid(value);
   return tokenizer.settled(async () =>
-    withTokens(text, await tokenizer.spans(text, { boxed: [], whole })),
+    inColumns(text, await tokenizer.spans(text, { boxed: [], whole })),
   );
 }
