@@ -66,6 +66,7 @@ export const REFUSALS = {
   picture:
     "It is a picture that is too hard to read safely. A sharper one may work: in good light, from straight above, with the page filling the picture.",
   limit: "The file is too long to read in one go. The rest can be uploaded as a file of its own.",
+  crowded: "It holds more names and numbers than a page of a tax document can.",
   failed: "It could not be read.",
 } as const;
 export type Refusal = keyof typeof REFUSALS;

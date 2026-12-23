@@ -1,5 +1,5 @@
 import type { Tokenizer } from "../db/idVault";
-import { findIds, withTokens } from "../redact/find";
+import { findIds, TooManyValues, withTokens } from "../redact/find";
 import { type Found, labelFromPrint } from "../redact/idFields";
 import { boxedIds, namedIds } from "../redact/idPrinted";
 import { Claims, cusipValid, UNSURE } from "../redact/idText";
@@ -94,6 +94,12 @@ function inColumn(text: string, end: number, length: number, token: string): [nu
   return [end + space, token + " ".repeat(Math.max(2, space + length - token.length))];
 }
 
+/*
+ * A page of a payroll list has some 500 values. One with more than this is no tax
+ * document, and its values would slow down every later request of the filing.
+ */
+const MOST_VALUES = 1000;
+
 /* All that a page says without the filing's vault. */
 function prepared(page: Page) {
   const { layout, hidden } = mended(page);
@@ -113,6 +119,7 @@ function prepared(page: Page) {
     above: (place: number) => column(layout, place, -1),
     below: (place: number) => column(layout, place, 1),
     notes: (page.notes ?? []).map((note) => `[${NOTES[note]}]`),
+    most: MOST_VALUES,
   };
 }
 
@@ -146,7 +153,7 @@ function misreadIn(spans: Tokened[], text: string): Span[] {
     .map(({ span }) => span);
 }
 
-async function pageText(page: ReturnType<typeof prepared>, tokenizer: Tokenizer): Promise<string> {
+async function textOf(page: ReturnType<typeof prepared>, tokenizer: Tokenizer): Promise<string> {
   const { text, notes } = page;
   const spans = await tokenizer.spans(text, page);
   const slips = page.scanned ? misreadIn(spans, text) : [];
@@ -181,6 +188,19 @@ export interface PageText {
 
 export type DocumentText = { pages: PageText[] } | { refused: Refusal };
 
+async function pageText(
+  number: number,
+  page: ReturnType<typeof prepared>,
+  tokenizer: Tokenizer,
+): Promise<PageText> {
+  try {
+    return { number, text: await textOf(page, tokenizer) };
+  } catch (error) {
+    if (!(error instanceof TooManyValues)) throw error;
+    return { number, text: "", refused: "crowded" };
+  }
+}
+
 /* All pages again when they put new values on file: what one page names is only a word on the page before it. */
 export async function withPageTokens(
   tokenizer: Tokenizer,
@@ -193,7 +213,7 @@ export async function withPageTokens(
     const out: PageText[] = [];
     for (const page of ready) {
       if ("refused" in page) out.push({ ...page, text: "" });
-      else out.push({ number: page.number, text: await pageText(page.said, tokenizer) });
+      else out.push(await pageText(page.number, page.said, tokenizer));
     }
     return out;
   });

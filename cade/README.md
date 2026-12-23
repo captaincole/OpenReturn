@@ -75,7 +75,7 @@ A token belongs to one filing and stays the same from turn to turn, so the model
 - **What can be read:** a PDF with text, the filled fields of a PDF form, a scanned page, and a photo (JPEG, PNG or WebP).
 - **It all happens on this computer.** Text recognition for scans and photos runs here too, with the language data that was installed with Cade. Reading a file opens no connection.
 - **The columns are kept,** so a value still stands under its box label. What is only drawn (a logo, a signature, a check mark by hand) is not in the text.
-- **How much:** 40 pages of a file, and 15 of them scans or photos.
+- **How much:** 40 pages of a file, and 15 of them scans or photos. A page with more than 1,000 names and numbers is no page of a tax document and is not read.
 - **What can't be read is not sent:** a password-protected or damaged file, a form that only Adobe Reader can open, a scan too blurry to trust. Under the file's name the chat says what was not read, and Cade asks for a better copy or for the values.
 - **A word that was hard to read is marked** for Cade, who asks you to confirm it.
 - **Last year's return** is read the same way, up to 300 pages, 60 of them scans. A page that was not read is named among the warnings on the return's card.

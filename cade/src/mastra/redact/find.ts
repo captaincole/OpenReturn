@@ -42,7 +42,10 @@ export interface OnPage {
   below?(place: number): Iterable<string | undefined>;
   /* Whether OCR read any of it. */
   scanned?: boolean;
+  /* How many values it may hold. With more, TooManyValues is thrown and none is put on file. */
+  most?: number;
 }
+export class TooManyValues extends Error {}
 
 /* Spans of `reading.src`, none of them before `reading.from`. `context` is the label text alone. */
 export type Finder = (reading: Reading, context: string, page?: OnPage) => Found[];
@@ -231,7 +234,9 @@ export function findAllIds(
     end: reading.at(found.end),
   }));
   /* Not the known ones: the same nine digits do not meet by chance, in columns or not. */
-  return merged(text, reading, [...fresh.filter(whole), ...boxed], held);
+  const all = merged(text, reading, [...fresh.filter(whole), ...boxed], held);
+  if (page.most && all.length > page.most) throw new TooManyValues();
+  return all;
 }
 
 /* `text` with a token in place of each span. The spans are in order and do not overlap. */

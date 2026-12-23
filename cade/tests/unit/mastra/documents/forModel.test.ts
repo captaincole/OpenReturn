@@ -123,6 +123,38 @@ describe("a page with tokens", () => {
     expect(second).toBe("Your signature: [NAME-1] [NAME-2]");
   });
 
+  /* The last page names the family, by whom the second one tells the children, one of whom the first one names. */
+  it("reads the pages as often as one gives away a name on another", async () => {
+    const pages = await shown(
+      [[40, 100, 9, "We cared for Diya in May."]],
+      [[40, 100, 9, "Dependents: Aarav Okonedo, Diya Okonedo"]],
+      [[40, 100, 9, "Taxpayer name: Adeyemi Okonedo"]],
+    );
+    expect(pages[0]).toMatch(/^We cared for \[NAME-\d\] in May\.$/);
+    expect(pages.join("\n")).not.toMatch(/Diya|Aarav|Okonedo|Adeyemi/);
+  });
+
+  it("refuses a page with more values than a tax document has, and puts none on file", async () => {
+    const numbers = (count: number): Print[] =>
+      Array.from({ length: count }, (_, index) => [
+        20 + 70 * (index % 8),
+        10 + 4 * Math.floor(index / 8),
+        4,
+        `666-${10 + (index % 80)}-${1000 + index}`,
+      ]);
+    const tokenizer = await newTokenizer();
+    const read = await withPageTokens(tokenizer, [
+      pageOf(numbers(1_200)),
+      pageOf([[40, 100, 9, "SSN 666-10-9999"]], 2),
+    ]);
+    expect(read).toEqual([
+      { number: 1, text: "", refused: "crowded" },
+      { number: 2, text: "SSN [SSN-1]" },
+    ]);
+    const [full] = await withPageTokens(await newTokenizer(), [pageOf(numbers(900))]);
+    expect(full.text).toContain("[SSN-900]");
+  });
+
   it("says what else stands on the page", async () => {
     const page = { ...pageOf([[40, 100, 9, "Statement"]]), notes: ["picture" as const] };
     const [{ text }] = await withPageTokens(await newTokenizer(), [page]);
