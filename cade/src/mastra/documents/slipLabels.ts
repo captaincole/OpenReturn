@@ -135,11 +135,11 @@ function labelAt(words: Word[], at: number): { count: number; printed: Word[] } 
     if (!word.ocr || (own.length && !isNext(own.at(-1)!, word))) break;
     own.push(word);
     for (const label of LABELS) {
-      const slips = slipsIn(own, label) ?? Infinity;
+      const slips = slipsIn(own, label);
+      if (slips === undefined || slips >= (found.get(label)?.slips ?? Infinity)) continue;
       /* "b Employer identification": the label starts one word on. */
-      const isLater = (slipsIn(own.slice(1), label) ?? Infinity) <= slips;
-      if (slips < (found.get(label)?.slips ?? Infinity) && !isLater)
-        found.set(label, { count: own.length, slips });
+      const later = slipsIn(own.slice(1), label);
+      if (later === undefined || later > slips) found.set(label, { count: own.length, slips });
     }
   }
   /* The first of the list, unless another is these same words with fewer slips. */
