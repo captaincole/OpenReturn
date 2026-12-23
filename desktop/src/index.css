@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/*
+ * OpenReturn Desktop Design Tokens — matches OpenReturn's signature Web color scheme
+ * (violet accent #7c5cff / #6d4aff, crisp light #ffffff/#f4f4f7 and deep dark #0a0a0b/#16161a)
+ * paired with Claude Desktop / Spotify-scale native typography (15px base, generous controls).
+ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0a0a0b;
+  --bg-sidebar: #111113;
+  --bg-inspector: #111113;
+  --bg-toolbar: #111113;
+  --bg-panel: #16161a;
+  --bg-subtle: #16161a;
+  --bg-elevated: #1c1c22;
+  --bg-hover: #1c1c22;
+  --bg-active: rgba(124, 92, 255, 0.15);
+  --border-hairline: #27272f;
+  --border-strong: #3f3f4a;
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #7c7c88;
+  --accent: #7c5cff;
+  --accent-hover: #8d6fff;
+  --accent-text: #ffffff;
+  --accent-fg: #a78bfa;
+  --positive-bg: rgba(52, 211, 153, 0.14);
+  --positive-fg: #34d399;
+  --warning-bg: rgba(251, 191, 36, 0.14);
+  --warning-fg: #fbbf24;
+  --danger-bg: rgba(248, 113, 113, 0.14);
+  --danger-fg: #f87171;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #ffffff;
+  --bg-sidebar: #f4f4f7;
+  --bg-inspector: #f8f8fa;
+  --bg-toolbar: #f8f8fa;
+  --bg-panel: #f4f4f7;
+  --bg-subtle: #f4f4f7;
+  --bg-elevated: #ebebf0;
+  --bg-hover: #ebebf0;
+  --bg-active: rgba(109, 74, 255, 0.11);
+  --border-hairline: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-tertiary: #71717a;
+  --accent: #6d4aff;
+  --accent-hover: #5b38f0;
+  --accent-text: #ffffff;
+  --accent-fg: #6d4aff;
+  --positive-bg: rgba(4, 120, 87, 0.1);
+  --positive-fg: #047857;
+  --warning-bg: rgba(180, 83, 9, 0.1);
+  --warning-fg: #b45309;
+  --danger-bg: rgba(220, 38, 38, 0.1);
+  --danger-fg: #dc2626;
+}
+
+/* Match OS light mode before React hydrates when no explicit data-theme is set */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg-canvas: #ffffff;
+    --bg-sidebar: #f4f4f7;
+    --bg-inspector: #f8f8fa;
+    --bg-toolbar: #f8f8fa;
+    --bg-panel: #f4f4f7;
+    --bg-subtle: #f4f4f7;
+    --bg-elevated: #ebebf0;
+    --bg-hover: #ebebf0;
+    --bg-active: rgba(109, 74, 255, 0.11);
+    --border-hairline: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --text-primary: #18181b;
+    --text-secondary: #52525b;
+    --text-tertiary: #71717a;
+    --accent: #6d4aff;
+    --accent-hover: #5b38f0;
+    --accent-text: #ffffff;
+    --accent-fg: #6d4aff;
+    --positive-bg: rgba(4, 120, 87, 0.1);
+    --positive-fg: #047857;
+    --warning-bg: rgba(180, 83, 9, 0.1);
+    --warning-fg: #b45309;
+    --danger-bg: rgba(220, 38, 38, 0.1);
+    --danger-fg: #dc2626;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  * {
+    border-color: var(--border-hairline);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.desktop-chrome {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.desktop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+  cursor: pointer;
+}
+
+.desktop-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.desktop-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.desktop-btn-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.desktop-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.desktop-input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+}
+
+.desktop-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+/* Crisp desktop scrollbars */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}

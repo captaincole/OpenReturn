@@ -1,0 +1,5 @@
+
+# Personal model presets and any other local env file: never committed.
+.env
+.env.*
+!.env.example

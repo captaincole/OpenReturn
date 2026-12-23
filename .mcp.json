@@ -3,6 +3,10 @@
     "canon": {
       "type": "http",
       "url": "${CANON_URL:-http://127.0.0.1:4112}/api/mcp/canon/mcp"
+    },
+    "tauri": {
+      "command": "npx",
+      "args": ["-y", "@hypothesi/tauri-mcp-server@0.13.3"]
     }
   }
 }

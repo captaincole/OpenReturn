@@ -1,0 +1,30 @@
+[package]
+name = "openreturn-desktop"
+version = "0.1.0"
+description = "OpenReturn Desktop Native Kernel (Tauri v2, Rust, zero C++)"
+authors = ["OpenReturn"]
+edition = "2021"
+
+[lib]
+name = "openreturn_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Bundled C SQLite3 with FTS5 enabled — zero C++, works identically across macOS/Windows/Linux.
+rusqlite = { version = "0.32", features = ["bundled", "functions"] }
+# Pure-Rust TLS (rustls) — zero OpenSSL C/C++ build friction.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+futures-util = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+# Native OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service).
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
+tauri-plugin-mcp-bridge = "0.13"
+tauri-plugin-wdio-webdriver = "2"
+tauri-plugin-wdio = "2"

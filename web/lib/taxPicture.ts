@@ -97,6 +97,14 @@ export interface TaxPictureData {
   signals: string[];
 }
 
+/** Whose return the two paragraphs talk about: the reader's own, or another person's. */
+export type PictureOwner = "you" | "other";
+
+const WORDS_FOR: Record<PictureOwner, { they: string; They: string; Their: string }> = {
+  you: { they: "you", They: "You", Their: "Your" },
+  other: { they: "they", They: "They", Their: "Their" },
+};
+
 const FILING_STATUS_LABELS: Record<string, string> = {
   single: "Single",
   married_filing_jointly: "Married Filing Jointly",
@@ -204,6 +212,25 @@ function addJurisdiction(
   });
 }
 
+/* Line 33 is the total payments. A reading without it has the two largest parts. */
+function federalPaid(lines: Record<string, number | undefined> | undefined): number {
+  const total = num(lines, "line33");
+  if (total !== null) return total;
+  return (num(lines, "line25d") ?? 0) + (num(lines, "line26") ?? 0);
+}
+
+/*
+ * Line 34 is the overpayment, not the refund: the part on line 36 goes to next year's
+ * estimated tax, and only the rest (line 35a) comes back.
+ */
+function federalRefund(lines: Record<string, number | undefined> | undefined): number | null {
+  const refunded = num(lines, "line35a");
+  if (refunded !== null) return refunded;
+  const overpaid = num(lines, "line34");
+  if (overpaid === null) return null;
+  return overpaid - (num(lines, "line36") ?? 0);
+}
+
 function buildRatesAndPayments(
   f1040: StoredForm1040,
   f540: StoredForm540 | null | undefined,
@@ -225,8 +252,8 @@ function buildRatesAndPayments(
     label: "Federal",
     tax: fedTax,
     rateBase: agi,
-    paid: (num(f1040.lines, "line25d") ?? 0) + (num(f1040.lines, "line26") ?? 0),
-    refund: num(f1040.lines, "line34"),
+    paid: federalPaid(f1040.lines),
+    refund: federalRefund(f1040.lines),
     owed: num(f1040.lines, "line37"),
     appliedNextYear: num(f1040.lines, "line36"),
     tone: "accent",
@@ -276,6 +303,24 @@ function buildSignals(
   return signals;
 }
 
+/* How the federal return ended: applied to next year, refunded, or a balance due. */
+function settlementSentence(
+  payment: JurisdictionPayment | undefined,
+  year: number,
+  Their: string,
+): string {
+  if (payment?.appliedNextYear) {
+    return ` ${formatWholeDollars(payment.appliedNextYear)} of federal overpayment was applied toward ${year + 1}.`;
+  }
+  if (payment?.refund) {
+    return ` ${Their} federal return ended with a ${formatWholeDollars(payment.refund)} refund.`;
+  }
+  if (payment?.owed) {
+    return ` ${Their} federal balance due was ${formatWholeDollars(payment.owed)}.`;
+  }
+  return "";
+}
+
 function buildSummaries(params: {
   year: number;
   agi: number;
@@ -286,8 +331,10 @@ function buildSummaries(params: {
   combinedEffectiveRate: number | null;
   afterTaxIncome: number | null;
   payments: JurisdictionPayment[];
+  owner: PictureOwner;
 }): { financialSummary: string; taxSummary: string } {
   const { year, agi, deductionAmount, itemized, segments, rates, combinedEffectiveRate } = params;
+  const words = WORDS_FOR[params.owner];
   const top = [...segments].sort((left, right) => right.amount - left.amount);
   const driverText =
     top.length >= 2
@@ -298,9 +345,9 @@ function buildSummaries(params: {
   const dedLabel = itemized === true ? "itemized" : itemized === false ? "standard" : "";
   const dedClause =
     deductionAmount !== null
-      ? ` You took the ${dedLabel ? `${dedLabel} ` : ""}deduction of ${formatWholeDollars(deductionAmount)}.`
+      ? ` ${words.They} took the ${dedLabel ? `${dedLabel} ` : ""}deduction of ${formatWholeDollars(deductionAmount)}.`
       : "";
-  const financialSummary = `In ${year} you reported ${formatWholeDollars(agi)} in adjusted gross income${driverText ? `, ${driverText}` : ""}.${dedClause}`;
+  const financialSummary = `In ${year} ${words.they} reported ${formatWholeDollars(agi)} in adjusted gross income${driverText ? `, ${driverText}` : ""}.${dedClause}`;
 
   const fedRate = rates.find((item) => item.label === "Federal");
   const caRate = rates.find((item) => item.label === "California");
@@ -308,27 +355,24 @@ function buildSummaries(params: {
     fedRate && caRate
       ? `${combinedEffectiveRate?.toFixed(1)}% combined (${fedRate.ratePct.toFixed(1)}% federal · ${caRate.ratePct.toFixed(1)}% CA)`
       : fedRate
-        ? `${fedRate.ratePct.toFixed(1)}% effective federal rate`
+        ? `${fedRate.ratePct.toFixed(1)}% (federal)`
         : null;
   const fedPay = params.payments.find((item) => item.label === "Federal");
-  const settlement = fedPay?.appliedNextYear
-    ? ` ${formatWholeDollars(fedPay.appliedNextYear)} of federal overpayment was applied toward ${year + 1}.`
-    : fedPay?.refund
-      ? ` Your federal return ended with a ${formatWholeDollars(fedPay.refund)} refund.`
-      : fedPay?.owed
-        ? ` Your federal balance due was ${formatWholeDollars(fedPay.owed)}.`
-        : "";
+  const settlement = settlementSentence(fedPay, year, words.Their);
   const afterTaxClause =
     params.afterTaxIncome !== null
       ? `, leaving roughly ${formatWholeDollars(params.afterTaxIncome)} after income tax`
       : "";
   const taxSummary = rateDetail
-    ? `Your ${year} effective income tax rate was ${rateDetail}${afterTaxClause}.${settlement}`
-    : `Your ${year} return is loaded and feeding your ${year + 1} calculations.${settlement}`;
+    ? `${words.Their} ${year} effective income tax rate was ${rateDetail}${afterTaxClause}.${settlement}`
+    : `The ${year} return is read.${settlement}`;
   return { financialSummary, taxSummary };
 }
 
-export function buildTaxPicture(input: PriorYearFactsInput): TaxPictureData | null {
+export function buildTaxPicture(
+  input: PriorYearFactsInput,
+  owner: PictureOwner = "you",
+): TaxPictureData | null {
   const f1040 = input.form1040;
   if (!f1040?.lines) return null;
   const agi = num(f1040.lines, "line11");
@@ -350,6 +394,7 @@ export function buildTaxPicture(input: PriorYearFactsInput): TaxPictureData | nu
     combinedEffectiveRate,
     afterTaxIncome,
     payments,
+    owner,
   });
 
   return {

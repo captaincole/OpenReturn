@@ -156,13 +156,85 @@ jobs:
           lint: false
       - run: npm run formal:verify
 
+  desktop:
+    name: desktop app, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      # The app bundles the source of cade, canon and engine, so it needs their packages too.
+      - run: npm ci
+      - run: npm --prefix desktop ci
+      - run: npm --prefix desktop run typecheck
+      - run: npm --prefix desktop test
+      - run: npm --prefix desktop run build
+
+  # The Rust kernel, then the tests that drive the real window, on a virtual display. No model
+  # and no corpus.db: a test that needs the reference library skips itself. Not on macOS:
+  # GitHub has few of those runners, and a job that gets none blocks every merge.
+  desktop-window:
+    name: desktop app, kernel and window
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      # The WebView and the key store that the app links to on Linux.
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev libdbus-1-dev xvfb
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - run: npm ci
+      - run: npm --prefix desktop ci
+      # The Rust build reads the built page (desktop/dist).
+      - run: npm --prefix desktop run build
+      - run: cargo test --locked
+        working-directory: desktop/src-tauri
+      - run: cargo build --locked
+        working-directory: desktop/src-tauri
+      - run: xvfb-run --auto-servernum npm --prefix desktop run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-screenshots
+          path: desktop/.scratch/e2e
+          include-hidden-files: true
+
   # One check that is green only when every gate is: the one to watch or require.
   gates:
     name: all gates
     if: always()
-    needs: [static, values, pdf, unit-engine, unit-services, integration, inputs, formal]
+    needs:
+      - static
+      - values
+      - pdf
+      - unit-engine
+      - unit-services
+      - integration
+      - inputs
+      - formal
+      - desktop
+      - desktop-window
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo '${{ toJSON(needs) }}'
-          test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"
+          # Every job must say "success". Any other word fails: a job that gets no runner is
+          # "abandoned", which is none of failure, cancelled and skipped.
+          jq -e 'map_values(.result) | ., all(.[]; . == "success")' <<< "$RESULTS"
+        env:
+          RESULTS: ${{ toJSON(needs) }}
