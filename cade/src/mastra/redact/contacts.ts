@@ -167,38 +167,51 @@ export function findContacts(reading: Reading, context: string): Found[] {
 interface PhoneIndex {
   count: number;
   digits: Set<string>;
-  pattern?: RegExp;
 }
-/* Seven digits run together may be an amount: without an area code, a separator has to part them. */
-const anyGrouping = (digits: string) =>
-  digits.length < 9
-    ? `${digits.slice(0, 3)}[-. ]${digits.slice(3)}`
-    : [...digits].join("[-./()\\s]{0,3}");
 /* A vault's list only grows, so its index is kept and extended. */
 const INDEXES = new WeakMap<ReadonlyArray<KnownId>, PhoneIndex>();
-function indexOf(known: ReadonlyArray<KnownId>): PhoneIndex {
+function digitsOf(known: ReadonlyArray<KnownId>): Set<string> {
   const index = INDEXES.get(known) ?? { count: 0, digits: new Set() };
   INDEXES.set(known, index);
-  const { size } = index.digits;
   for (; index.count < known.length; index.count += 1) {
     const { kind, value } = known[index.count];
     if (kind === "PHONE") index.digits.add(phoneDigits(value));
   }
-  if (index.digits.size > size) {
-    /* The longest first: a number with an area code before the same one without. */
-    const numbers = [...index.digits].sort((left, right) => right.length - left.length);
-    index.pattern = new RegExp(
-      `(?<!\\d)(?:\\+?1[-./\\s]{0,3})?[+(]?(?:${numbers.map(anyGrouping).join("|")})${EXTENSION}(?!\\d)`,
-      "gi",
-    );
-  }
-  return index;
+  return index.digits;
 }
 
-export function knownContacts({ src, from }: Reading, known: ReadonlyArray<KnownId>): Span[] {
-  const { pattern } = indexOf(known);
-  if (!pattern) return [];
-  return [...src.matchAll(pattern)]
-    .filter((match) => match.index >= from)
-    .map((match) => ({ start: match.index, end: match.index + match[0].length, kind: "PHONE" }));
+const BETWEEN = /^[-./()\s]{1,4}$/;
+/* Seven digits run together may be an amount: without an area code, a separator has to part them. */
+const PARTED = /^(?:1[-./(\s]{0,4})?\d{3}[-. ]\d{4,5}$/;
+const EXTENSION_AT = new RegExp(EXTENSION, "iy");
+
+/* The longest number on file that starts with a run of digits. */
+function phoneAt({ src, runs }: Reading, first: number, digits: Set<string>): Span | undefined {
+  const { start } = runs[first];
+  let number = "";
+  let end = 0;
+  for (let last = first; last < runs.length && number.length < 16; last += 1) {
+    const run = runs[last];
+    if (run.token || (last > first && !BETWEEN.test(src.slice(runs[last - 1].end, run.start))))
+      break;
+    number += src.slice(run.start, run.end);
+    if (number.length < 9 && !PARTED.test(src.slice(start, run.end))) continue;
+    if (digits.has(number) || (number[0] === "1" && digits.has(number.slice(1)))) end = run.end;
+  }
+  if (!end) return undefined;
+  EXTENSION_AT.lastIndex = end;
+  end += EXTENSION_AT.exec(src)?.[0].length ?? 0;
+  return { start: /[+(]/.test(src[start - 1] ?? "") ? start - 1 : start, end, kind: "PHONE" };
+}
+
+export function knownContacts(reading: Reading, known: ReadonlyArray<KnownId>): Span[] {
+  const digits = digitsOf(known);
+  if (digits.size === 0) return [];
+  const found: Span[] = [];
+  reading.runs.forEach(({ start }, first) => {
+    if (start < Math.max(reading.from, found.at(-1)?.end ?? 0)) return;
+    const phone = phoneAt(reading, first, digits);
+    if (phone) found.push(phone);
+  });
+  return found;
 }
