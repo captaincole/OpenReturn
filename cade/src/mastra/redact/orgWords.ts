@@ -12,7 +12,8 @@ import { fold, isEveryday, isEverydayText, isGiven, isOwnWord } from "./words";
 const SHORT =
   "LLC|L\\.L\\.C|LLP|L\\.L\\.P|LLLP|PLLC|P\\.L\\.L\\.C|LP|L\\.P|Inc|INC|Incorporated|INCORPORATED|Corp|CORP|Ltd|LTD|N\\.A|FSB|F\\.S\\.B|& CO";
 const LONG =
-  "Company|COMPANY|Corporation|CORPORATION|Limited|LIMITED|Bank|BANK|Credit Union|CREDIT UNION|Trust|TRUST|Partners|PARTNERS|Associates|ASSOCIATES|University|UNIVERSITY|College|COLLEGE|Hospital|HOSPITAL|Foundation|FOUNDATION|Academy|ACADEMY|Institute|INSTITUTE|School|SCHOOL|Church|CHURCH";
+  "Company|COMPANY|Corporation|CORPORATION|Limited|LIMITED|Bank|BANK|Credit Union|CREDIT UNION|Trust|TRUST|Partners|PARTNERS|Associates|ASSOCIATES|University|UNIVERSITY|College|COLLEGE|Hospital|HOSPITAL|Foundation|FOUNDATION|Academy|ACADEMY|Institute|INSTITUTE|School|SCHOOL|Church|CHURCH" +
+  "|Preschool|PRESCHOOL|Daycare|DAYCARE|Day Care|DAY CARE|Childcare|CHILDCARE|(?:Child ?Care|Learning) Center|(?:CHILD ?CARE|LEARNING) CENTER|Montessori|MONTESSORI|Kindergarten|KINDERGARTEN";
 const END = "(?![\\p{L}\\p{M}\\d'\u2019-])";
 /* A period belongs to "Inc." and "Co.", and ends the sentence after "Academy". */
 const CLOSE = `(?:(?:${SHORT}|Co)${END}\\.?|(?:${LONG}|NA)${END})`;
@@ -37,9 +38,8 @@ const ENDING = new RegExp(`(?:,? *(?:& )?${CLOSE})+$`, "u");
 /* The same as single words in small letters, as a slug has them. */
 export const ENDING_WORDS = new Set(
   `llc llp lllp pllc lp inc incorporated corp corporation ltd limited co company na fsb bank trust
-  partners associates university college hospital foundation academy institute school church`.split(
-    /\s+/,
-  ),
+  partners associates university college hospital foundation academy institute school church
+  preschool daycare childcare montessori kindergarten`.split(/\s+/),
 );
 /* The same right after a name that is known: ", Inc.", or "-inc" in a slug. */
 export const ENDING_AFTER = new RegExp(

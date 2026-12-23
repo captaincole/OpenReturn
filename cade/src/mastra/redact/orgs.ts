@@ -163,7 +163,7 @@ function isHolding(src: string, { start, end }: Span): boolean {
 
 /* A quick look before the slow one: does any ending of a company's name stand here? */
 const MAY_END =
-  /\b(?:L\.?L|L\.?P|P\.?L|Inc|Corp|Ltd|Limited|N\.A|F\.?S\.?B|Company|Co|Bank|Credit Union|Trust|Partners|Associates|University|College|Hospital|Foundation|Academy|Institute|School|Church)|& CO/i;
+  /\b(?:L\.?L|L\.?P|P\.?L|Inc|Corp|Ltd|Limited|N\.A|F\.?S\.?B|Company|Co|Bank|Credit Union|Trust|Partners|Associates|University|College|Hospital|Foundation|Academy|Institute|School|Church|Preschool|Day ?care|Child ?care|Learning Center|Montessori|Kindergarten)|& CO/i;
 
 /* A role or a small word before the name is no part of it: "Member of Acme LLC", "From Acme LLC". */
 const LEAD =
