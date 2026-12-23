@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { pageOf, type Print } from "./pages";
+import { pageOf, type Print, scanOf } from "./pages";
 
 /*
  * Birth dates on a page, where the only label may stand at the head of a column,
@@ -120,5 +120,44 @@ describe("a box", () => {
     );
     expect(text).toContain("[DOB-2015-1]),");
     expect(text).toContain("07/08/2019");
+  });
+});
+
+describe("a scanned row of a person whose heading is past knowing", () => {
+  const scanned = async (...rows: Print[][]) => {
+    const scope = { userId: `owner-${crypto.randomUUID()}`, filingId: crypto.randomUUID() };
+    await filings.createOwnerFiling({ ...scope, taxYear: 2025 });
+    const [{ text }] = await withPageTokens(await createTokenizer(scope), [scanOf(rows.flat())]);
+    return text
+      .replace(/ {2,}/g, "  ")
+      .split(/\n+/)
+      .slice(-rows.length + 1);
+  };
+  const row = (baseline: number, ...cells: string[]): Print[] =>
+    cells.map((cell, index): Print => [[58, 216, 310, 410][index], baseline, 9, cell]);
+  const HEAD = row(100, "A. Name", "B. SSN", "C. pos", "D. Coverage start");
+
+  it("has a birth date where it has a name, and an SSN or a later date", async () => {
+    const lines = await scanned(
+      HEAD,
+      row(114, "Okonedo Adeyemi", "666-47-3826", "07/22/1984", "01/01/2025"),
+      row(128, "Sade Adeyemi", "", "09/04/2011", "01/01/2025"),
+      row(142, "Dana Whitfield", "666-12-3456", "03/15/1982"),
+    );
+    expect(lines).toEqual([
+      expect.stringMatching(/\[SSN-1\] {2}\[DOB-1984-\d\] {2}01\/01\/2025$/),
+      expect.stringMatching(/\] {2}\[DOB-2011-\d\] {2}01\/01\/2025$/),
+      expect.stringMatching(/\[SSN-2\] {2}\[DOB-1982-\d\]$/),
+    ]);
+  });
+
+  it("keeps the date of a loan beside its borrower or their number", async () => {
+    const [name, number] = await scanned(
+      row(100, "BORROWER'S name", "", "3 Mortgage d"),
+      row(114, "Okonedo Adeyemi", "", "06/15/2019"),
+      row(142, "41-8826073", "666-47-3826", "06/15/2019"),
+    );
+    expect(name).toMatch(/06\/15\/2019$/);
+    expect(number).toMatch(/06\/15\/2019$/);
   });
 });

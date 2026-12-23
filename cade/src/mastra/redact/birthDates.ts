@@ -7,6 +7,7 @@ import type { Found } from "./idFields";
 import type { KnownId, Span } from "./idKnown";
 import { asksForBirthDate } from "./idQuestion";
 import { type Reading, TOKEN_CHAR } from "./idText";
+import type { Kind } from "./kinds";
 
 /*
  * Birth dates. A date by itself says nothing of what it is, and the other dates
@@ -113,6 +114,31 @@ const CHILDREN = new RegExp(
   "gu",
 );
 
+/* A baby's birth date can also be the day its coverage began. A date years back is only the birth date. */
+const recent = ({ year }: Day) => (year ?? 0) > thisYear() - 3;
+
+/*
+ * On a scan the head of a column may be past knowing: "C. pos" for "C. DOB". In a row with a
+ * person's name, a date that nothing calls anything is a birth date then, if it is before another
+ * date of the row, as when their insurance began, or years back and beside their SSN.
+ */
+const NUMBERS = /^(?:SSN|ITIN|ATIN|TIN)$/;
+function inRowOfPerson({ src, at }: Reading, page: OnPage, dates: WrittenDate[]) {
+  const placesOf = (test: (kind: Kind) => boolean) =>
+    page.boxed.filter(({ kind }) => test(kind)).map(({ start }) => at(start));
+  const names = placesOf((kind) => kind === "NAME");
+  const numbers = placesOf((kind) => NUMBERS.test(kind));
+  return ({ start, end, readings: [day] }: WrittenDate): boolean => {
+    const row = [src.lastIndexOf("\n", start) + 1, end + src.slice(end).search(/\n|$/)];
+    const isBeside = (place: number) => place >= row[0] && place < row[1];
+    const isBefore = dates.some(
+      (each) => isBeside(each.start) && (each.readings[0]?.year ?? 0) > (day?.year ?? Infinity),
+    );
+    const isBack = !!day?.year && !recent(day) && numbers.some(isBeside);
+    return (isBefore || isBack) && names.some(isBeside);
+  };
+}
+
 export function findBirthDates(reading: Reading, context: string, page?: OnPage): Found[] {
   const { src, from } = reading;
   if (!/\d/.test(src.slice(from))) return [];
@@ -120,13 +146,16 @@ export function findBirthDates(reading: Reading, context: string, page?: OnPage)
     index,
     index + length,
   ]);
-  if (lists.length === 0 && !HINT.test(src)) return [];
+  const scan = page?.scanned ? page : undefined;
+  if (lists.length === 0 && !scan && !HINT.test(src)) return [];
   const all = datesIn(src, page?.scanned);
+  const isOfPerson = scan && inRowOfPerson(reading, scan, all);
   const caller = callerIn(reading, context, all, page);
   const isBirth = (date: WrittenDate) => {
     const { called, tight } = caller(date);
     if (called) return called === "birth" && (tight || !date.loose);
     const { start, end } = date;
+    if (isOfPerson?.(date)) return true;
     return !date.loose && lists.some((list) => start >= list[0] && end <= list[1]);
   };
   return all
@@ -151,8 +180,6 @@ function daysOf(known: ReadonlyArray<KnownId>): WrittenDate[] {
   return index.dates;
 }
 
-/* A baby's birth date can also be the day its coverage began. A date years back is only the birth date. */
-const recent = ({ year }: Day) => (year ?? 0) > thisYear() - 3;
 const CUTOFF = /(?:before|after)\s+$/i;
 
 /*
