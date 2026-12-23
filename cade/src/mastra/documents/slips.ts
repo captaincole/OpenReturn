@@ -3,6 +3,7 @@ import { layOut, type Layout, type PlacedWord } from "./layout";
 import type { Page } from "./page";
 import { contactsMended, misreadContacts } from "./slipContacts";
 import { labelsMended } from "./slipLabels";
+import { namesByPlace } from "./slipNames";
 import { numbersMended } from "./slipNumbers";
 import { placesMended } from "./slipPlaces";
 
@@ -29,6 +30,8 @@ export interface Span {
 }
 export interface Edit extends Span {
   text: string;
+  /* Only a point: nothing to ask about. */
+  sure?: true;
 }
 
 export interface Mended {
@@ -52,7 +55,8 @@ function edited(layout: Layout, edits: Edit[], unsure: Span[]): Layout {
       return [unsure.some((each) => overlap(word, each)) ? { ...word, unsure: true } : word];
     if (word.start > edit.start) return [];
     const end = Math.max(word.end, edit.end);
-    return [{ ...word, text: text.slice(word.start, end).trim(), end, unsure: true }];
+    const own = { ...word, text: text.slice(word.start, end).trim(), end };
+    return [edit.sure ? own : { ...own, unsure: true }];
   };
   const lines = layout.lines.map((line) =>
     line.map((phrase) => ({ ...phrase, words: phrase.words.flatMap(wordOf) })),
@@ -60,7 +64,16 @@ function edited(layout: Layout, edits: Edit[], unsure: Span[]): Layout {
   return { text, lines };
 }
 
-const WORD_PASSES = [labelsMended, placesMended, contactsMended];
+/* A piece of its box's line, read with a word: "|-Linnea". */
+const LINE = /^(?:\|?[-_~=:;]+|\|(?=\p{Lu}))(?=\p{L}{2})/u;
+const linesGone = (page: Page): Page => ({
+  ...page,
+  words: page.words.map((word) =>
+    word.ocr && LINE.test(word.text) ? { ...word, text: word.text.replace(LINE, "") } : word,
+  ),
+});
+
+const WORD_PASSES = [linesGone, labelsMended, placesMended, contactsMended];
 
 export function mended(page: Page): Mended {
   if (!page.words.some((word) => word.ocr)) return { layout: layOut(page), hidden: [] };
@@ -70,8 +83,10 @@ export function mended(page: Page): Mended {
     layout,
     contacts.filter((contact) => contact.explicit),
   );
+  const numbered = edited(layout, edits, [...unsure, ...contacts]);
+  const names = namesByPlace(numbered, hidden);
   return {
-    layout: edited(layout, edits, [...unsure, ...contacts]),
-    hidden: [...contacts, ...hidden],
+    layout: edited(numbered, names.edits, []),
+    hidden: [...names.hidden, ...contacts, ...hidden],
   };
 }

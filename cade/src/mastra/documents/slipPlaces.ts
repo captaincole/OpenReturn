@@ -124,6 +124,8 @@ function mendWord(print: Print): boolean {
 }
 
 const NUMBER = /^#?(?=.*\d)[\dA-Za-z|!-]{1,6}$/;
+/* A piece of the box's line before it: "|-1700". */
+const LINE = /^[|!]?[-_~=.]+(?=\d)/;
 const isMisread = (text: string) => /\D/.test(text) && /^\d{2,6}$/.test(asDigits(text));
 /* "221B" is a house's number too. */
 const isPlainHouse = (text: string) => /^\d+[A-Za-z]?$/.test(text);
@@ -141,7 +143,8 @@ function mendStreet(prints: Print[]): void {
       names.length > 0 && names.every(({ core }) => /^[\p{Lu}\d]/u.test(core) && !isFormWord(core));
     const counts = print.core.length > 2 && !!next && NUMBER.test(next.core);
     if (!(named || counts) || !mendWord(print) || !named) return;
-    const { core } = prints[house];
+    const core = prints[house].core.replace(LINE, "");
+    if (core !== prints[house].core) change(prints[house], core, false);
     if (!isPlainHouse(core) && isMisread(core)) change(prints[house], asDigits(core));
   });
 }

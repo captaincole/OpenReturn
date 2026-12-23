@@ -36,6 +36,7 @@ function shown(...lines: string[]): string[] {
 describe("an address that OCR misread", () => {
   it.each([
     [["2847 Stuart 5treet"], ["{2847 Stuart Street?}"]],
+    [["|-2847 Stuart Street"], ["{2847 Stuart Street}"]],
     [
       ["2847 Stuart Street", "Denver, C0 8O212"],
       ["{2847 Stuart Street}", "{Denver}, CO? {80212?}"],
