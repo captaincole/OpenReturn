@@ -253,6 +253,12 @@ export function withTokens(
   return out + text.slice(at);
 }
 
+/*
+ * How often texts are read while each reading finds something new. A name found on one
+ * pass may give away another on the next, but such a chain is short.
+ */
+export const MOST_PASSES = 5;
+
 export interface Masked {
   texts: string[];
   /* Puts this call's tokens back into a later text, such as the answer to these texts. */
@@ -261,18 +267,32 @@ export interface Masked {
 
 /*
  * Each value in `texts` as a token numbered within this call, the same value the
- * same number: for text sent to a model that no tool reads back, so no vault is
- * needed (the Ask path, workflows/askTurn).
+ * same number: for text sent to a model that no tool reads back, so it needs no
+ * vault's tokens (the Ask path, workflows/askTurn). `onFile` has the values that are
+ * known already.
  */
-export function maskIds(texts: string[], contexts: string[] = []): Masked {
+export function maskIds(
+  texts: string[],
+  contexts: string[] = [],
+  onFile: ReadonlyArray<KnownId> = [],
+): Masked {
   const readings = texts.map((text, index) => read(text, contexts[index]));
   const fresh = readings.map((reading, index) => freshIn(reading, contexts[index] ?? ""));
-  const known: KnownId[] = fresh.flatMap((ids, index) =>
-    ids.map(({ kind, ...at }) => {
-      const { start, end } = readings[index].span(at.start, at.end);
-      return { kind, value: texts[index].slice(start, end) };
-    }),
-  );
+  const known: KnownId[] = onFile.map(({ kind, value }) => ({ kind, value }));
+  const values = new Set(known.map(({ value }) => value));
+  /* A text may give away what another one says (db/idVault.ts, settled). */
+  let matches: IdMatch[][] = [];
+  for (let pass = 0, size = -1; pass < MOST_PASSES && known.length > size; pass += 1) {
+    size = known.length;
+    matches = texts.map((text, index) => {
+      const spans = knownIn(readings[index], known, contexts[index] ?? "");
+      return merged(text, readings[index], fresh[index], spans);
+    });
+    for (const { kind, value } of matches.flat()) {
+      if (!values.has(value)) known.push({ kind, value });
+      values.add(value);
+    }
+  }
   /* A token that someone typed stands for no value here: it stays, and its number is taken. */
   const held: Held[] = texts.flatMap((text) =>
     [...text.matchAll(PLACEHOLDER_RE)].map(([token, kind]) => ({
@@ -290,17 +310,15 @@ export function maskIds(texts: string[], contexts: string[] = []): Masked {
     }
     return entry.token;
   };
-  const masked = texts.map((text, index) => {
-    const spans = knownIn(readings[index], known, contexts[index] ?? "");
-    const matches = merged(text, readings[index], fresh[index], spans);
-    return withTokens(
+  const masked = texts.map((text, index) =>
+    withTokens(
       text,
-      matches.map((match) => ({ ...match, token: tokenOf(match) })),
-    );
-  });
-  const values = new Map(held.map(({ token, value }) => [token, value]));
+      matches[index].map((match) => ({ ...match, token: tokenOf(match) })),
+    ),
+  );
+  const byToken = new Map(held.map(({ token, value }) => [token, value]));
   return {
     texts: masked,
-    restore: (text) => text.replace(PLACEHOLDER_RE, (token) => values.get(token) ?? token),
+    restore: (text) => text.replace(PLACEHOLDER_RE, (token) => byToken.get(token) ?? token),
   };
 }

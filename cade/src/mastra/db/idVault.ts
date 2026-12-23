@@ -1,5 +1,12 @@
-import { placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
-import { findAllIds, findKnownValues, withTokens, type IdMatch, type OnPage } from "../redact/find";
+import { type PlaceholderKind, placeholderPaths } from "@openreturn/engine";
+import {
+  findAllIds,
+  findKnownValues,
+  type IdMatch,
+  MOST_PASSES,
+  type OnPage,
+  withTokens,
+} from "../redact/find";
 import { isIdField, labelFromKey } from "../redact/idFields";
 import { KINDS } from "../redact/kinds";
 import { Names } from "../redact/tokens";
@@ -37,12 +44,10 @@ export interface VaultEntry {
 /* Scoped like the rest of app.db: the caller's Scope names the filing and its owner. */
 const IN_VAULT = `FROM id_vault WHERE filing_id = ?1 AND user_id = ?2`;
 
-export async function allValues(scope: Scope): Promise<VaultEntry[]> {
+async function entriesOf(where: string, args: string[]): Promise<VaultEntry[]> {
   await ensureAppSchema();
-  const res = await getAppDb().execute({
-    sql: `SELECT kind, token, value, said ${IN_VAULT} ORDER BY rowid`,
-    args: [scope.filingId, scope.userId],
-  });
+  const sql = `SELECT kind, token, value, said ${where} ORDER BY rowid`;
+  const res = await getAppDb().execute({ sql, args });
   return res.rows.map((row) => ({
     kind: asStr(row.kind) as PlaceholderKind,
     token: asStr(row.token),
@@ -50,6 +55,12 @@ export async function allValues(scope: Scope): Promise<VaultEntry[]> {
     said: asStr(row.said).split(",").filter(Boolean) as PlaceholderKind[],
   }));
 }
+
+export const allValues = (scope: Scope) => entriesOf(IN_VAULT, [scope.filingId, scope.userId]);
+
+/* What all of a person's filings hold, for text that belongs to none of them. A token here may stand for two values. */
+export const valuesOfUser = (userId: string) =>
+  entriesOf("FROM id_vault WHERE user_id = ?", [userId]);
 
 /* A value as a text has it. `said` has the kinds it is called outright: none when its kind is a guess. */
 interface Called {
@@ -289,9 +300,6 @@ export interface Tokenizer {
    */
   settled<T>(run: () => Promise<T>): Promise<T>;
 }
-
-/* A name found on one pass may give away another on the next, but such a chain is short. */
-const MOST_PASSES = 5;
 
 /* Longer strings seldom come twice. */
 const SHORT = 500;

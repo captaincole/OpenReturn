@@ -12,6 +12,7 @@ import {
 import { listFactsByKeys, noteQuestion } from "../../db/taxFacts";
 import { redactIds } from "../../models";
 import { resolveDeep } from "../../redact/idResolve";
+import { stopIfHeldIdsRemain } from "../../redact/outboundCheck";
 import { noteConflictQuestion } from "./conflictQuestion";
 import { decisionJurisdictions } from "./jurisdictions";
 import {
@@ -28,7 +29,9 @@ type Scope = { userId: string; filingId: string };
 async function shownToCanon(scope: Scope, carrier: ReviewCarrier): Promise<ReviewCarrier> {
   if (!redactIds()) return carrier;
   const { decision, facts } = carrier;
-  return { ...carrier, ...(await (await createTokenizer(scope)).deep({ decision, facts })) };
+  const shown = await (await createTokenizer(scope)).deep({ decision, facts });
+  await stopIfHeldIdsRemain(shown, scope);
+  return { ...carrier, ...shown };
 }
 
 export const initStep = createStep({

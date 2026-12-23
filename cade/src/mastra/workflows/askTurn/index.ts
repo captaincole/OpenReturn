@@ -14,9 +14,10 @@ import {
   setAskTurnStage,
   type AskTurn,
 } from "../../db/askThreads";
-import { mapStrings } from "../../db/idVault";
+import { mapStrings, valuesOfUser } from "../../db/idVault";
 import { redactIds } from "../../models";
 import { maskIds } from "../../redact/find";
+import { stopIfHeld } from "../../redact/outboundCheck";
 
 /* load → answer. A throw ends the run; onError marks the turn failed so the page never waits. */
 
@@ -52,18 +53,21 @@ function history(earlier: AskTurn[]): AskHistoryTurn[] {
 
 /*
  * With REDACT_IDS on, Canon's hosted judge gets the question and history with each
- * ID number as a token ([SSN-1]). An Ask thread has no filing, so the tokens are
+ * private value as a token ([SSN-1]): what the text itself gives away, and what any of
+ * the person's filings holds. An Ask thread has no filing, so the tokens are
  * numbered for this call alone and mean nothing anywhere else: `restore` puts the
- * numbers back before anything Canon said is stored or shown. The stored turn then
+ * values back before anything Canon said is stored or shown. The stored turn then
  * reads as the taxpayer wrote it, and the next call masks it again.
  */
-function askedOf(question: string, earlier: AskHistoryTurn[]) {
+async function askedOf(userId: string, question: string, earlier: AskHistoryTurn[]) {
   if (!redactIds()) return { input: { question, history: earlier } };
   const texts = earlier.flatMap((each) => [each.question, each.answer]);
   texts.push(question);
   /* A bare follow-up can answer a bank question in the preceding reply. */
   const contexts = texts.map((_, index) => (index % 2 ? "" : (texts[index - 1] ?? "")));
-  const { texts: masked, restore } = maskIds(texts, contexts);
+  const onFile = await valuesOfUser(userId);
+  const { texts: masked, restore } = maskIds(texts, contexts, onFile);
+  stopIfHeld(masked, onFile);
   const history = earlier.map((_, index) => ({
     question: masked[index * 2],
     answer: masked[index * 2 + 1],
@@ -72,7 +76,7 @@ function askedOf(question: string, earlier: AskHistoryTurn[]) {
 }
 
 /* Canon's reply with the call's tokens put back. A failure's text can quote the question too. */
-async function ask(asked: ReturnType<typeof askedOf>, jurisdictions: Jurisdiction[]) {
+async function ask(asked: Awaited<ReturnType<typeof askedOf>>, jurisdictions: Jurisdiction[]) {
   const { input, restore } = asked;
   if (!restore) return askCanon({ ...input, jurisdictions });
   try {
@@ -109,7 +113,8 @@ const answerStep = createStep({
   inputSchema: loadedTurnSchema,
   outputSchema: askTurnOutputSchema,
   execute: async ({ inputData: turn }) => {
-    const result = await ask(askedOf(turn.question, turn.history), turn.jurisdictions);
+    const asked = await askedOf(turn.userId, turn.question, turn.history);
+    const result = await ask(asked, turn.jurisdictions);
     const durationMs = Date.now() - turn.started;
     if (result.status === "failed") {
       await failAskTurn(turn.turnId, `The answer failed: ${result.error}`, result.log, durationMs);

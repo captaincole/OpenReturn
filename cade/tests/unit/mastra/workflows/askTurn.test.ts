@@ -26,6 +26,8 @@ vi.mock("../../../../src/mastra/canon/client", async (importOriginal) => {
 
 const client = await import("../../../../src/mastra/canon/client");
 const threads = await import("../../../../src/mastra/db/askThreads");
+const filings = await import("../../../../src/mastra/db/filings");
+const { tokenFor } = await import("../../../../src/mastra/db/idVault");
 const { askTurnWorkflow } = await import("../../../../src/mastra/workflows/askTurn");
 
 const userId = "owner";
@@ -39,7 +41,11 @@ const answered = {
   log: { steps: [{ kind: "answer" }] },
 };
 
-async function runTurn(question: string, jurisdictions: ("federal" | "CA")[] = ["federal", "CA"]) {
+async function runTurn(
+  question: string,
+  jurisdictions: ("federal" | "CA")[] = ["federal", "CA"],
+  userId = "owner",
+) {
   const { threadId, turnId } = await threads.createAskThread(userId, question, jurisdictions);
   const run = await askTurnWorkflow.createRun({ resourceId: userId });
   const result = await run.start({ inputData: { userId, threadId, turnId } });
@@ -73,6 +79,43 @@ describe("askTurn workflow", () => {
     }
     expect(JSON.stringify(sent)).not.toContain("666-12-3456");
     expect(sent).toMatchObject({ question: "Can I claim my mother? Her SSN is [SSN-1]." });
+  });
+
+  /* A question names people as one speaks of them. What they are called stands in a filing. */
+  it("sends no name that one of the person's filings holds, and puts it back in the answer", async () => {
+    const sent: unknown[] = [];
+    ask = async (input) => {
+      sent.push((input as { question: string }).question);
+      return { ...answered, answer: "[NAME-1] can [1]." };
+    };
+    for (const [taxYear, value] of [
+      [2024, "Adeyemi"],
+      [2025, "Okonedo"],
+      [2025, "Dana"],
+    ] as const) {
+      const scope = { userId: "named", filingId: crypto.randomUUID() };
+      await filings.createOwnerFiling({ ...scope, taxYear });
+      await tokenFor(scope, "NAME", value);
+    }
+    vi.stubEnv("REDACT_IDS", "1");
+    try {
+      const { turn } = await runTurn(
+        "Can Okonedo deduct the home office? Dana and Okonedo live apart.",
+        ["federal"],
+        "named",
+      );
+      expect(turn?.answer).toBe("Okonedo can [1].");
+      await runTurn("Adeyemi is my last name after the divorce.", ["federal"], "named");
+      /* Nobody else's filing says so. */
+      await runTurn("Adeyemi is my last name after the divorce.", ["federal"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(sent).toEqual([
+      "Can [NAME-1] deduct the home office? [NAME-2] and [NAME-1] live apart.",
+      "[NAME-1] is my last name after the divorce.",
+      "Adeyemi is my last name after the divorce.",
+    ]);
   });
 
   it("masks bare replies in the question and history and reuses known account tokens", async () => {

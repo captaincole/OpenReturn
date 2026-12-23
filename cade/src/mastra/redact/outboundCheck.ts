@@ -207,16 +207,20 @@ export function heldIdsIn(request: unknown, held: ReadonlyArray<HeldValue>): num
 }
 
 /*
- * Throws when a number the filing's vault holds is still in the request. The
+ * Throws when a value that is on file is still in the request. The
  * count goes straight to the console: with REDACT_IDS on, the logger withholds
  * every message it is given, and an operator has to be able to see that this
  * happened. The line holds the count and nothing from the request.
  */
-export async function stopIfHeldIdsRemain(request: unknown, scope: Scope): Promise<void> {
-  const count = heldIdsIn(request, await allValues(scope));
+export function stopIfHeld(request: unknown, held: ReadonlyArray<HeldValue>): void {
+  const count = heldIdsIn(request, held);
   if (count === 0) return;
   console.error(
     `[id-redactor] request stopped before the model: ${count} value(s) on file still in it`,
   );
   throw new OutboundIdError(count);
 }
+
+/* The same with what the filing's vault holds. */
+export const stopIfHeldIdsRemain = async (request: unknown, scope: Scope) =>
+  stopIfHeld(request, await allValues(scope));
