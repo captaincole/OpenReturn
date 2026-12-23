@@ -21,16 +21,20 @@ export function labelFromKey(key: string): string {
 
 /*
  * "b Employer's identification number (EIN)" → "employers identification number":
- * a label as a form prints it, without its box number and remarks.
+ * a label as a form prints it, without its box number and remarks. It ends with
+ * the word for what it holds: "7 List account number(s) here" → "list account number".
  */
+const REMARK =
+  /(?: (?:enter it|here|if any|if known|if applicable|optional|see instr(?:uctions)?))+$/;
 export const labelFromPrint = (printed: string): string =>
   printed
     .toLowerCase()
-    .replace(/\([^)]*\)/g, " ")
+    .replace(/\([^)]*(?:\)|$)/g, " ")
     .replace(/['\u2019]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
-    .replace(/^(?:[a-z]|\d{1,2}[a-z]?) (?=\S)/, "");
+    .replace(/^(?:[a-z]|\d{1,2}[a-z]?) (?=\S)/, "")
+    .replace(REMARK, "");
 
 /*
  * A labeled identifier (a control number) fits only a field that is no tax or
@@ -69,6 +73,10 @@ export function isIdField(field: string): boolean {
   return SLUG_LABELS.has(label) || fieldKind(label) !== undefined;
 }
 
+/* An SSN with the SSA's suffix, as an SSA-1099 calls its claim number: "666-47-3826A", "…-C1". */
+export const isClaimNumber = (value: string) =>
+  /^\d{3}-\d{2}-\d{4}-?(?:[A-Z]{1,2}|[A-Z]\d)$/.test(value);
+
 const AMOUNT_ID = /^(?:nec|unemployment|gross)-\d+$/i;
 const FORM_NAME = /^(?:form|schedule|sch|statement|attachment)-/i;
 const ONE_VALUE = /^[a-z0-9#]+(?:[-./_ ]+[a-z0-9]+)*$/i;
@@ -93,7 +101,7 @@ function valueKind(value: string, label: string): Kind | undefined {
   if (TOKEN_NAME.test(value)) return undefined;
   if (SLUG_LABELS.has(label)) return slugKind(value);
   const kind = fieldKind(label);
-  if (!kind) return undefined;
+  if (!kind || (kind === "ID" && isClaimNumber(value))) return undefined;
   if (kind === "ACCT") {
     const account = value.length <= 34 && /\d/.test(value) && ONE_VALUE.test(value);
     return account && !NOT_AN_ACCOUNT.test(value) ? kind : undefined;

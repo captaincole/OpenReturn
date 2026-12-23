@@ -61,7 +61,7 @@ With `REDACT_IDS=1` (or `true`, `on`) no file goes to a model. Cade reads an upl
 | --- | --- | --- |
 | `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too | The last four characters |
 | `[RTN-1]`, `[ACCT-1]` | A bank routing number, an account number | The last four |
-| `[ID-1]` | A labeled identifier of six characters or more: a W-2 control number, a policy, claim, loan or member number | The last four |
+| `[ID-1]` | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a policy, claim, loan or member number | The last four |
 | `[NAME-1]` | One word of a person's name, so a first and a last name are two tokens. An initial and a suffix (Jr, III) stay | The name |
 | `[ORG-1]` | An employer or a payer. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond | The name |
 | `[ADDR-1]`, `[CITY-1]`, `[ZIP-1]` | A street line, a city, a ZIP code. The state stays, because it decides the return | The address |

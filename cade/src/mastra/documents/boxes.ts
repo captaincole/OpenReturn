@@ -44,38 +44,62 @@ function blocksOf(lines: Phrase[][]): Block[] {
   return blocks;
 }
 
-const textOf = ({ words }: Phrase) => words.map((word) => word.text).join(" ");
-
-/* The block whose last line stands closest above this one, no further than three lines. */
+/*
+ * The block whose last line stands closest above this one, no further than three
+ * lines. In a column of a table that is the row before, and a cell between may be empty.
+ */
 function above(blocks: Block[], block: Block): Block | undefined {
   const [first] = block;
   let best: Block | undefined;
   for (const each of blocks) {
     const last = each.at(-1)!;
     const gap = first.y0 - last.y1;
-    if (each === block || gap < -height(last) / 2 || gap > 3 * height(first)) continue;
+    const reach = last.x0 === first.x0 ? 9 : 3;
+    if (each === block || gap < -height(last) / 2 || gap > reach * height(first)) continue;
     if (overlaps(last, first) && (!best || last.y1 > best.at(-1)!.y1)) best = each;
   }
   return best;
 }
 
-export function boxesOf({ lines }: Layout): Box[] {
+/* Longer lines in one size are prose, and a line of it is no label for the next. */
+const LABEL_WORDS = 8;
+/* Every word has a digit in it, or is no word: a row of a table. The label of its column stands further up. */
+const VALUE = /^(?:(?:\S*\d\S*|[^\s\w]|\w{1,2})(?: |$))+$/;
+/* The end of a remark that a narrow box breaks: "Account number (see" and "instructions)". */
+const REST = /^[^(]*\)$/;
+
+/*
+ * Every value with its label, the closest label first: the line above it in the
+ * same print, the lines above it, and what stands to its left. One value may have
+ * all three.
+ */
+export function boxesOf({ text, lines }: Layout): Box[] {
+  const textOf = ({ start, end }: Phrase) => text.slice(start, end);
+  const box = (label: Phrase[], value: Phrase[]): Box => ({
+    label: label.map(textOf).join(" "),
+    text: value.map(textOf).join("\n"),
+    starts: value.map((phrase) => phrase.start),
+  });
   const blocks = blocksOf(lines);
-  const boxes: Box[] = [];
-  for (const block of blocks) {
-    const label = above(blocks, block);
-    if (!label) continue;
-    boxes.push({
-      label: label.map(textOf).join(" "),
-      text: block.map(textOf).join("\n"),
-      starts: block.map((phrase) => phrase.start),
-    });
-  }
-  for (const line of lines) {
-    for (const [index, phrase] of line.entries()) {
-      if (index === 0) continue;
-      boxes.push({ label: textOf(line[index - 1]), text: textOf(phrase), starts: [phrase.start] });
-    }
-  }
-  return boxes;
+  const isRow = (phrase: Phrase) => VALUE.test(textOf(phrase));
+  const isLabel = (phrase: Phrase) => !isRow(phrase) && !REST.test(textOf(phrase));
+  const inside = blocks.flatMap((block) =>
+    block.slice(1).flatMap((phrase, index) => {
+      const label = block
+        .slice(0, index + 1)
+        .filter(isLabel)
+        .at(-1);
+      return !label || label.words.length > LABEL_WORDS ? [] : [box([label], [phrase])];
+    }),
+  );
+  const labels = new Map(blocks.map((block) => [block, above(blocks, block)]));
+  const under = blocks.flatMap((block) => {
+    let label = labels.get(block);
+    while (label && !isLabel(label.at(-1)!) && labels.get(label)) label = labels.get(label);
+    return label ? [box(label, block)] : [];
+  });
+  const beside = lines.flatMap((line) =>
+    line.slice(1).map((phrase, index) => box([line[index]], [phrase])),
+  );
+  return [...inside, ...under, ...beside];
 }

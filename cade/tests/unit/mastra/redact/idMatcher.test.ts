@@ -32,6 +32,14 @@ describe("findIds finds ID numbers", () => {
     ["her number is 912-93-1234", ["ATIN:912-93-1234"]],
     /* 9xx outside the ITIN middles is still covered, as an SSN. */
     ["912-40-1234", ["SSN:912-40-1234"]],
+    /* Never issued, but written or called an SSN: one misread or mistyped digit away from someone's. */
+    ["SSN 000-12-3456", ["SSN:000-12-3456"]],
+    ["666-00-3456", ["SSN:666-00-3456"]],
+    ["SSN 666120000", ["SSN:666120000"]],
+    /* Groups that a PDF parts with a stray space. */
+    ["666-47-382 6", ["SSN:666-47-382 6"]],
+    ["SSN: 6 6 6 4 7 3 8 2 6", ["SSN:6 6 6 4 7 3 8 2 6"]],
+    ["SSN | 666 | 47 | 3826 |", ["SSN:666 | 47 | 3826"]],
     ["employer EIN 12-3456789", ["EIN:12-3456789"]],
     ["12-3456789", ["EIN:12-3456789"]],
     ["EIN: 123456789", ["EIN:123456789"]],
@@ -177,9 +185,14 @@ describe("findIds leaves non-IDs alone", () => {
     ["phone dotted", "call 415.555.1234"],
     ["phone parens", "call (415) 555-1234"],
     ["short number", "box 12 code D 12345"],
-    ["SSA-invalid area 000", "SSN 000-12-3456"],
-    ["SSA-invalid group 00", "SSN 666-00-3456"],
-    ["SSA-invalid serial 0000", "SSN 666-12-0000"],
+    ["a blank SSN", "Never invent 000-00-0000 for an SSN"],
+    ["an amount of nine digits that no SSN has", "SSN on file, sales 250000000"],
+    [
+      "an amount and the street number on the next line",
+      "SSN on file. Social security tax 5,270.00\n1800 Example Road",
+    ],
+    ["the same with other cents", "SSN on file. Social security tax 270.12\n  1800 Example Road"],
+    ["amounts in columns", "Social security tax withheld   15,111   937\n124 Example Street"],
     ["account label on a year", "account opened 2024"],
     ["ten digits", "1234567890"],
     ["uuid", "id 3f2a6661-2345-6789-abcd-123456789012"],

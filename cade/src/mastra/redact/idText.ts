@@ -54,7 +54,8 @@ export const compact = (value: string) => spelling(value).replace(/[-./_ ]/g, ""
 /*
  * What joins a run of digits to the run before it: nothing ("" starts a chain),
  * a dash, another separator (. / _), one space, or wider white space (several
- * spaces, a tab, a line break). A dash or separator may have a space each side.
+ * spaces, a tab, a line break) and the line between two cells. A dash or separator
+ * may have a space each side.
  */
 export type Gap = "" | "-" | "p" | " " | "w";
 
@@ -85,7 +86,7 @@ function gapBetween(src: string, from: number, to: number): Gap {
   const tight = /^ ?([-\u2014\u2015./_]) ?$/.exec(gap);
   if (tight) return /[./_]/.test(tight[1]) ? "p" : "-";
   if (gap === " ") return " ";
-  return /^\s*[-./_]?\s*$/.test(gap) ? "w" : "";
+  return /^\s*[-./_|]?\s*$/.test(gap) ? "w" : "";
 }
 
 export function read(text: string, context = ""): Reading {
@@ -154,10 +155,17 @@ export function valueAt(src: string, at: number, afterDash = false): Value | und
   return { start: at, end, raw };
 }
 
-/* Never issued by the SSA (area 000, group 00, serial 0000). 666 and 9xx stay: covered on purpose. */
+/*
+ * A number the SSA has issued or could (not area 000, group 00 or serial 0000):
+ * what tells nine bare digits from an amount. A number written as an SSN or
+ * called one is covered without it, since eight of its digits may be right. 666
+ * and 9xx stay: covered on purpose.
+ */
 export function ssaShapeValid(digits: string): boolean {
   return digits.slice(0, 3) !== "000" && digits.slice(3, 5) !== "00" && digits.slice(5) !== "0000";
 }
+/* "000-00-0000" stands for no number at all: a blank, in a form and in a prompt. */
+export const isBlankNumber = (digits: string) => /^0+$/.test(digits);
 
 /* An SSN-shaped number by its digits: ITIN middle ranges, the ATIN's 93, else SSN. */
 export function ssnFamilyKind(digits: string): "SSN" | "ITIN" | "ATIN" {
@@ -178,6 +186,16 @@ export function abaChecksumValid(digits: string): boolean {
   const weights = [3, 7, 1, 3, 7, 1, 3, 7, 1];
   const total = weights.reduce((sum, weight, index) => sum + weight * Number(digits[index]), 0);
   return total % 10 === 0;
+}
+
+/* A CUSIP by its check digit: the public number of a security, nine digits and letters. */
+export function cusipValid(cusip: string): boolean {
+  if (!/^[0-9A-Z*@#]{8}\d$/.test(cusip)) return false;
+  const sum = [...cusip.slice(0, 8)].reduce((total, char, index) => {
+    const value = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ*@#".indexOf(char) * (index % 2 ? 2 : 1);
+    return total + Math.floor(value / 10) + (value % 10);
+  }, 0);
+  return (10 - (sum % 10)) % 10 === Number(cusip[8]);
 }
 
 /* Written as an amount: a dollar sign or "USD" before, cents or a money word after, or a decimal's tail. */

@@ -11,7 +11,14 @@ export const KIND_LABELS = {
   itin: ["itin", "itins"],
   atin: ["atin"],
   ein: ["ein", "eins", "fein", "employer identification", "employer id"],
-  tin: ["tin", "tax id", "taxpayer identification", "identifying number", "identification number"],
+  tin: [
+    "tin",
+    "tax id",
+    "taxpayer identification",
+    "identifying number",
+    "identification number",
+    "identification no",
+  ],
   rtn: ["routing", "rtn", "aba", "transit", "direct deposit"],
 } as const;
 
@@ -38,9 +45,90 @@ export const NUMBER_WORDS = ["number", "numbers", "no.", "no", "num", "#", "id"]
  * number", "member ID", "state ID no."); the second stands alone.
  */
 export const ID_LABELS = {
-  numbered: ["control", "policy", "claim", "loan", "member", "participant", "state id"],
-  alone: ["marketplace identifier", "efin", "nmls"],
+  numbered: [
+    "control",
+    "policy",
+    "claim",
+    "loan",
+    "member",
+    "participant",
+    "state id",
+    "state tax",
+    "state tax id",
+    "state identification",
+    "vehicle identification",
+    "vehicle or other identification",
+    "building identification",
+    "personal identification",
+  ],
+  alone: ["marketplace identifier", "efin", "nmls", "vin", "pin"],
 };
+
+/*
+ * On a page, "… number", "… no." and "… ID" name an identifier, except after one
+ * of these: a public number, a place on the form or in a text, a count, or what
+ * another kind covers (redact/idPrinted.ts).
+ */
+export const NOT_IDENTIFIERS = [
+  "omb",
+  "cat",
+  "catalog",
+  "cusip",
+  "isin",
+  "symbol",
+  "form",
+  "schedule",
+  "attachment",
+  "sequence",
+  "box",
+  "line",
+  "item",
+  "part",
+  "page",
+  "copy",
+  "question",
+  "section",
+  "sec",
+  "publication",
+  "pub",
+  "notice",
+  "law",
+  "proc",
+  "procedure",
+  "ruling",
+  "regulation",
+  "code",
+  "codes",
+  "version",
+  "revision",
+  "rev",
+  "year",
+  "check",
+  "invoice",
+  "order",
+  "receipt",
+  "transaction",
+  "phone",
+  "telephone",
+  "tel",
+  "mobile",
+  "cell",
+  "fax",
+  "toll free",
+  "contact",
+  "zip",
+  "postal",
+  "street",
+  "house",
+  "apt",
+  "apartment",
+  "suite",
+  "ste",
+  "room",
+  "unit",
+  "floor",
+  "route",
+];
 
 /* Any of these before an SSN-shaped number keeps it, whatever else is there. */
 export const POSITIVE_WORDS = [

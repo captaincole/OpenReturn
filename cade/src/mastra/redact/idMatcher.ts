@@ -10,6 +10,7 @@ import {
   addressBefore,
   attached,
   bankNamedAfter,
+  claimSuffix,
   type Evidence,
   evidenceBefore,
   hashBefore,
@@ -33,6 +34,7 @@ import {
   Claims,
   filenameAt,
   type Gap,
+  isBlankNumber,
   type Reading,
   ssaShapeValid,
   ssnFamilyKind,
@@ -86,6 +88,9 @@ const TIERS: Shape[][] = [["ssn", "ein"], ["nine"], ["loose"]];
 const isLetter = (char: string | undefined) => !!char && /[A-Za-z]/.test(char);
 const isStrongGap = (gap: Gap) => gap === "-" || gap === "p" || gap === " ";
 
+/* A PDF may part the last group of an SSN with a space: "666-47-382 6". */
+const PARTED = /^3-2-(?:1-3|2-2|3-1)$/;
+
 /*
  * "666-123456" is an SSN with one dash left out and reads like nine bare
  * digits. Other groupings ("94606-1234", "666 123 456", wide spacing) are also
@@ -93,18 +98,19 @@ const isStrongGap = (gap: Gap) => gap === "-" || gap === "p" || gap === " ";
  */
 function shapeOf(grouping: string, gaps: Gap[]): Shape {
   if (grouping === "3-2-4" && gaps.every(isStrongGap)) return "ssn";
+  if (PARTED.test(grouping) && gaps.join("") === "-- ") return "ssn";
   if (grouping === "2-7" && gaps[0] === "-") return "ein";
   if (grouping === "9" || (grouping === "3-6" && gaps[0] === "-")) return "nine";
   return "loose";
 }
 
-/* Every one to three neighbouring runs of digits that make nine digits together. */
+/* The neighbouring runs of digits that make nine digits together: "666 47 3826", "666-47-382 6". */
 function nineDigitCandidates({ src, from, runs }: Reading): Candidate[] {
   const found: Candidate[] = [];
   for (let last = 0; last < runs.length; last += 1) {
     if (runs[last].token) continue;
     let total = 0;
-    for (let first = last; first >= 0 && last - first < 3; first -= 1) {
+    for (let first = last; first >= 0 && last - first < 9; first -= 1) {
       if (first < last && runs[first + 1].gap === "") break;
       total += runs[first].end - runs[first].start;
       if (total < 9) continue;
@@ -143,7 +149,7 @@ const said = (kind: Kind, also?: Kind): Id => ({
 function byLabel(label: TaxClass, digits: string, pair: boolean): Id | undefined {
   if (label === "ein" || (label === "tin" && pair)) return said("EIN");
   if (label === "tin") return said("TIN");
-  return ssaShapeValid(digits) ? said(ssnFamilyKind(digits)) : undefined;
+  return isBlankNumber(digits) ? undefined : said(ssnFamilyKind(digits));
 }
 
 interface Seen {
@@ -213,7 +219,8 @@ function calledByLabel(candidate: Candidate, scene: Scene, evidence: Evidence): 
   if (routing && abaChecksumValid(digits)) return said("RTN");
   if (own?.cls === "acct" && (own.numbered || !tax)) return said("ACCT");
   if (bank === "account" || (!tax && replies.has(start))) return said("ACCT");
-  if (own?.cls === "id" && !tax) return said("ID");
+  /* "Claim number 666-47-3826A" on an SSA-1099 is an SSN with a letter. */
+  if (own?.cls === "id" && !tax && !claimSuffix(reading.src, end)) return said("ID");
   const named = direct && !own.shared && isTax(own.cls) && own.cls !== "tin";
   return named ? byLabel(own.cls as TaxClass, digits, grouping === "2-7") : undefined;
 }
@@ -237,8 +244,8 @@ function classify(candidate: Candidate, scene: Scene): Id | undefined {
   const labeled = label && byLabel(label, digits, grouping === "2-7");
 
   if (shape === "ssn" || shape === "ein") {
-    const ssa = ssaShapeValid(digits);
-    const form = shape === "ein" ? "EIN" : ssa ? ssnFamilyKind(digits) : undefined;
+    const person = isBlankNumber(digits) ? undefined : ssnFamilyKind(digits);
+    const form = shape === "ein" ? "EIN" : person;
     const called = after ? undefined : calledByLabel(candidate, scene, evidence);
     if (called) return said(called.kind, form);
     if (!form) return undefined;
@@ -256,6 +263,11 @@ function classify(candidate: Candidate, scene: Scene): Id | undefined {
     const { own: hit } = evidence;
     const introduced = !!hit && !namesBox(src, hit) && introduces(reading, hit, start);
     if (!usual && !person && !introduced && !saidAfter(src, end) && !bank) return undefined;
+    /* "5,270.00", and on the next line "1800 Example Road". */
+    const money =
+      /\d,$/.test(src.slice(Math.max(0, start - 2), start)) ||
+      /^\d{3}\.\d{2}\s/.test(src.slice(start, end));
+    if (money && !introduced && !after) return undefined;
     /* A tax label, or a routing label and the checksum. */
     const routing = (own === "rtn" || bank === "routing") && abaChecksumValid(digits);
     return labeled || (routing ? said("RTN") : undefined);
@@ -264,6 +276,9 @@ function classify(candidate: Candidate, scene: Scene): Id | undefined {
   if ((isLetter(src[start - 1]) && !glued) || isLetter(src[end])) return undefined;
   /* "SSN and EIN: 666123456, …": covered, but which of the two it is was not said. */
   if (labeled && evidence.own?.shared && !after) return { ...labeled, explicit: false };
+  /* "SSN on file, sales 250000000": what no SSN is has to be the number that the label introduces. */
+  const isOwn = !!after || (!!evidence.own && introduces(reading, evidence.own, start));
+  if (label === "ssn" && !isOwn && !ssaShapeValid(digits)) return undefined;
   const labeledId = own === "id" && !evidence.tax && !after;
   const seen = { own, bank, named: !!label, positive, labeledId };
   return labeled || bareNine(candidate, scene, seen);

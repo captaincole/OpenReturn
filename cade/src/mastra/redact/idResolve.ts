@@ -3,7 +3,7 @@ import type { Scope } from "../db/appDb";
 import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
 import { labelFromKey, valueFitsField } from "./idFields";
 import { compact, plainNumber, UNSURE } from "./idText";
-import { alike, fieldKind, isMasked, type Kind, KINDS } from "./kinds";
+import { alike, fieldKind, isLastFour, type Kind, KINDS } from "./kinds";
 
 /*
  * Tokens back into values, for a tool's input (redact/withIdTokens.ts), and
@@ -51,7 +51,7 @@ function wrongField(field: string, said: readonly Kind[]): string {
 function maskedNumber(field: string, masked: VaultEntry, entries: VaultEntry[]): string {
   const full = entries.find(
     ({ kind, value }) =>
-      !isMasked(value) && alike(kind, masked.kind) && KINDS[kind].same(value, masked.value),
+      !isLastFour(value) && alike(kind, masked.kind) && KINDS[kind].same(value, masked.value),
   );
   return (
     `The document shows only the last four digits of this number, so it can't go in ${field}. ` +
@@ -142,7 +142,7 @@ export async function resolveDeep<T>(
     const resolved = text.replace(PLACEHOLDER_RE, (token) => {
       const entry = byToken.get(token);
       if (!entry) return token;
-      if (expected && alike(expected, "TIN") && isMasked(entry.value)) {
+      if (expected && alike(expected, "TIN") && isLastFour(entry.value)) {
         throw new Error(maskedNumber(field, entry, entries));
       }
       const called = said.get(compact(entry.value)) ?? [];

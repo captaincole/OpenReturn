@@ -52,9 +52,12 @@ const nineDigits = (value: string) => NINE.test(plainNumber(value));
 export const isMasked = (value: string) =>
   /^[*x]{3}[- ]?[*x]{2}[- ]?\d{4}$/i.test(plainNumber(value));
 
-/* A masked number is the full one that ends in the same four digits. */
+/* The same, or what a page calls "SSN ending in 3826". */
+export const isLastFour = (value: string) => isMasked(value) || /^\d{4}$/.test(value);
+
+/* A number cut to its last four digits is the full one that ends in them. */
 function sameTaxId(left: string, right: string): boolean {
-  if (isMasked(left) || isMasked(right)) return left.slice(-4) === right.slice(-4);
+  if (isLastFour(left) || isLastFour(right)) return left.slice(-4) === right.slice(-4);
   return compact(left) === compact(right);
 }
 const sameNumber = (left: string, right: string) => compact(left) === compact(right);
@@ -90,7 +93,7 @@ export const KINDS: Record<Kind, KindRow> = {
   },
   TIN: taxId(
     "a taxpayer ID number",
-    "tin|ptin|tax id|id number|identifying number|identification number",
+    "tin|ptin|tax id|id number|identifying number|identification (?:number|no)",
   ),
   RTN: {
     family: "number",
@@ -104,13 +107,15 @@ export const KINDS: Record<Kind, KindRow> = {
   ACCT: {
     family: "number",
     name: "an account number",
-    field: field("(?:account|acct)(?: number| no| num)|acct"),
+    field: field("(?:account|acct)(?: or [a-z]+)?(?: numbers?| nos?| num)|acct"),
     /* 4 to 22 characters with a digit. */
     fits: (value) => {
       const plain = plainNumber(value);
       return plain.length >= 4 && plain.length <= 22 && /\d/.test(plain);
     },
     same: sameNumber,
+    /* A form may print its groups in cells, far apart. */
+    inField: (value) => value.replace(/\s+/g, " "),
   },
 };
 

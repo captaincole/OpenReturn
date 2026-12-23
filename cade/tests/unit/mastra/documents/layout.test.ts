@@ -97,6 +97,7 @@ describe("layOut", () => {
     { name: "cents with a minus after them", lines: ["Withdrawals 1,200.50-", "300.00 deposit"] },
     { name: "whole numbers under each other", lines: ["100", "20"] },
     { name: "a dash that ends a line", lines: ["Copy B -", "for the employee"] },
+    { name: "a number under its label", lines: ["Your SSN or ITIN", "666473826"] },
   ])("leaves $name on their lines", ({ lines }) => {
     const { text } = layOut(pageOf(lines.map((line, index) => [40, 100 + 11 * index, 9, line])));
     expect(text.split("\n")).toEqual(lines);

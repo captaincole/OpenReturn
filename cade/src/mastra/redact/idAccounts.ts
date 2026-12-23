@@ -100,7 +100,7 @@ function accountAt(src: string, at: number, afterDash = false): Value | undefine
  * Nine digits alone or in the SSN or EIN grouping, also with the SSA's claim
  * suffix: the nine-digit rules decide those, with the label as evidence.
  */
-const NINE_SHAPED =
+export const NINE_SHAPED =
   /^(?:\d{9}|\d{3}[- ]\d{2}[- ]\d{4}|\d{2}-\d{7}|\d{3}-\d{2}-\d{4}-?(?:[A-Z]{1,2}|[A-Z]\d))$/;
 
 function numberLike(raw: string): boolean {

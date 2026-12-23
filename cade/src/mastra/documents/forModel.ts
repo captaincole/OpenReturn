@@ -1,10 +1,11 @@
 import type { Tokenizer } from "../db/idVault";
 import { findIds } from "../redact/find";
 import { type Found, labelFromPrint } from "../redact/idFields";
-import { UNSURE } from "../redact/idText";
-import { KINDS } from "../redact/kinds";
-import { boxesOf } from "./boxes";
-import { layOut, type Layout } from "./layout";
+import { boxedIds, namedIds } from "../redact/idPrinted";
+import { Claims, UNSURE } from "../redact/idText";
+import { type Kind, KINDS } from "../redact/kinds";
+import { type Box, boxesOf } from "./boxes";
+import { layOut } from "./layout";
 import { NOTES, type Page, type Refusal, REFUSALS, type UnreadPage } from "./page";
 import { CHAT_LIMITS, readDocument } from "./read";
 
@@ -20,20 +21,50 @@ import { CHAT_LIMITS, readDocument } from "./read";
  * not: a value next to its own label, away from the columns beside it. A number
  * that holds a word without a digit is the next box's label ("OMB No. 1545-0008").
  */
+const isNumber = ({ kind }: { kind: Kind }) => KINDS[kind].family === "number";
 const isLabel = (value: string) => value.split(/\s+/).some((word) => /^[^\d]{2,}$/.test(word));
-function foundInBoxes(layout: Layout): Found[] {
-  return boxesOf(layout).flatMap(({ label, text, starts }) =>
-    findIds(text, labelFromPrint(label))
-      .filter(({ kind, value }) => KINDS[kind].family !== "number" || !isLabel(value))
-      .flatMap((match) => {
-        const line = text.slice(0, match.start).split("\n").length - 1;
-        const from = text.lastIndexOf("\n", match.start - 1) + 1;
-        const start = starts[line] + match.start - from;
-        /* A value is on one line. */
-        const across = match.value.includes("\n");
-        return across ? [] : [{ ...match, start, end: start + match.value.length }];
-      }),
+function foundInBox({ label, text, starts }: Box, page: string): Found[] {
+  const context = labelFromPrint(label);
+  const found = findIds(text, context).filter(
+    (match) => !(isNumber(match) && isLabel(match.value)),
   );
+  const placeOf = (at: number) => {
+    const before = text.slice(0, at).split("\n");
+    return starts[before.length - 1] + before.at(-1)!.length;
+  };
+  return [...boxedIds(text, context), ...found].flatMap((match) => {
+    const [start, end] = [placeOf(match.start), placeOf(match.end)];
+    /* A value is on one line, unless its cell is so narrow that nothing else stands between its groups. */
+    const inBox = text.slice(match.start, match.end).replace(/\s+/g, " ");
+    return page.slice(start, end).replace(/\s+/g, " ") === inBox ? [{ ...match, start, end }] : [];
+  });
+}
+
+/*
+ * A number may stand by two labels, the one above it and the one to its left. The
+ * first that says outright what it is counts: boxesOf lists the closest first.
+ */
+function foundInBoxes(boxes: Box[], page: string): Found[] {
+  const found = boxes.flatMap((box) => foundInBox(box, page));
+  const claims = new Claims(page.length);
+  const numbers = found.filter(isNumber);
+  return [
+    ...found.filter((match) => !isNumber(match)),
+    ...[
+      ...numbers.filter((each) => each.explicit),
+      ...numbers.filter((each) => !each.explicit),
+    ].filter(({ start, end }) => claims.take(start, end)),
+  ];
+}
+
+/* What the page calls a CUSIP is public, and nine digits of one look like a taxpayer's number. */
+function cusipsOn(text: string, boxes: Box[]): Set<string> {
+  const columns = boxes.filter(({ label }) => /\bcusip\b/i.test(label));
+  const named = text.matchAll(/\bcusip(?: ?(?:no\.?|number|#))?:? ?(\w{9})\b/gi);
+  return new Set([
+    ...columns.flatMap((box) => box.text.split("\n")),
+    ...[...named].map(([, cusip]) => cusip),
+  ]);
 }
 
 /*
@@ -41,7 +72,7 @@ function foundInBoxes(layout: Layout): Found[] {
  * in two columns or two lines, are no number, but an SSN or EIN may be printed
  * with each group in a cell of its own.
  */
-const CELLS = /^(?:\d{3} +\d{2} +\d{4}|\d{2} +\d{7})$/;
+const CELLS = /^(?:\d{3} +(?:[-|] +)?\d{2} +(?:[-|] +)?\d{4}|\d{2} +(?:[-|] +)?\d{7})$/;
 const isWhole = (value: string) => !/ {2}|\n/.test(value) || CELLS.test(value);
 
 /* A token and the space after it, so that the columns to its right stay in place. */
@@ -53,14 +84,30 @@ function inColumn(text: string, end: number, length: number, token: string): [nu
   return [end + space, token + " ".repeat(Math.max(2, space + length - token.length))];
 }
 
-async function pageText(page: Page, tokenizer: Tokenizer): Promise<string> {
+/* All that a page says without the filing's vault. */
+function prepared(page: Page) {
   const layout = layOut(page);
   const { text } = layout;
-  const unsure = layout.lines
-    .flat()
-    .flatMap((phrase) => phrase.words)
-    .filter((word) => word.unsure);
-  const spans = await tokenizer.spans(text, { boxed: foundInBoxes(layout), whole: isWhole });
+  const boxes = boxesOf(layout);
+  const cusips = cusipsOn(text, boxes);
+  const isPrivate = (value: string) => !cusips.has(value);
+  return {
+    text,
+    unsure: layout.lines
+      .flat()
+      .flatMap((phrase) => phrase.words)
+      .filter((word) => word.unsure),
+    boxed: [...namedIds(text), ...foundInBoxes(boxes, text)].filter(({ start, end }) =>
+      isPrivate(text.slice(start, end)),
+    ),
+    whole: (value: string) => isWhole(value) && isPrivate(value),
+    notes: (page.notes ?? []).map((note) => `[${NOTES[note]}]`),
+  };
+}
+
+async function pageText(page: ReturnType<typeof prepared>, tokenizer: Tokenizer): Promise<string> {
+  const { text, unsure, notes } = page;
+  const spans = await tokenizer.spans(text, page);
   const inside = (word: { start: number; end: number }) =>
     spans.find((span) => word.start < span.end && word.end > span.start);
   const marked = new Set(unsure.map(inside));
@@ -77,7 +124,6 @@ async function pageText(page: Page, tokenizer: Tokenizer): Promise<string> {
     out += text.slice(at, start) + shown;
     at = next;
   }
-  const notes = (page.notes ?? []).map((note) => `[${NOTES[note]}]`);
   return [out + text.slice(at), ...notes].join("\n");
 }
 
@@ -96,11 +142,14 @@ export async function withPageTokens(
   tokenizer: Tokenizer,
   pages: ReadonlyArray<Page | UnreadPage>,
 ): Promise<PageText[]> {
+  const ready = pages.map((page) =>
+    "refused" in page ? page : { number: page.number, said: prepared(page) },
+  );
   const once = async () => {
     const out: PageText[] = [];
-    for (const page of pages) {
+    for (const page of ready) {
       if ("refused" in page) out.push({ ...page, text: "" });
-      else out.push({ number: page.number, text: await pageText(page, tokenizer) });
+      else out.push({ number: page.number, text: await pageText(page.said, tokenizer) });
     }
     return out;
   };

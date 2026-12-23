@@ -274,7 +274,7 @@ export const addressBefore = (src: string, start: number) =>
   ADDRESS_BEFORE.test(src.slice(Math.max(0, start - 16), start));
 
 /* The SSA's claim-number suffix: "666-47-3826-A", "…-B1", "…A". */
-const claimSuffix = (src: string, end: number) =>
+export const claimSuffix = (src: string, end: number) =>
   /^-?(?:[A-Z]{1,2}|[A-Z]\d)(?![A-Za-z0-9])/.test(src.slice(end, end + 4));
 
 /*

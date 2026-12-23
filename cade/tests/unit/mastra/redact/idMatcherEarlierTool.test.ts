@@ -22,9 +22,6 @@ const SAME: Array<[string, string, string[]]> = [
   ["ssn_strict test_clean_ssn_dashes", "SSN: 666-45-6789", ["SSN:666-45-6789"]],
   ["ssn_strict test_clean_ssn_spaces", "SSN: 666 45 6789", ["SSN:666 45 6789"]],
   ["ssn_strict test_clean_ssn_no_separator", "SSN: 666456789", ["SSN:666456789"]],
-  ["ssn_strict test_rejects_000_area", "SSN: 000-45-6789", []],
-  ["ssn_strict test_rejects_00_group", "SSN: 666-00-6789", []],
-  ["ssn_strict test_rejects_0000_serial", "SSN: 666-45-0000", []],
   ["ssn_loose_ocr test_four_errors_rejected", "SSN: GG6-4S-G789", []],
   [
     "ssn_loose_ocr test_loose_without_context_rejected",
@@ -129,6 +126,24 @@ const SAME: Array<[string, string, string[]]> = [
 ];
 
 const MORE: Array<[string, string, string, string[]]> = [
+  [
+    "ssn_strict test_rejects_000_area",
+    "a number called an SSN may be one with a digit wrong",
+    "SSN: 000-45-6789",
+    ["SSN:000-45-6789"],
+  ],
+  [
+    "ssn_strict test_rejects_00_group",
+    "a number called an SSN may be one with a digit wrong",
+    "SSN: 666-00-6789",
+    ["SSN:666-00-6789"],
+  ],
+  [
+    "ssn_strict test_rejects_0000_serial",
+    "a number called an SSN may be one with a digit wrong",
+    "SSN: 666-45-0000",
+    ["SSN:666-45-0000"],
+  ],
   [
     "account test_value_too_far_below_label_rejected",
     "eight digits in a row near an account label are an account number at any distance",
