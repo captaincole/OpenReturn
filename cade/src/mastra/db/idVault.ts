@@ -214,60 +214,82 @@ export interface Tokenizer {
    * ID says it: a note or a message there may repeat the model's own words.
    */
   modelWrote<T>(value: T): Promise<T>;
+  /*
+   * The result of `run`, which reads something with this tokenizer, and reads it once
+   * more when that put new values on file. A label may stand after a value, in another
+   * field or on the next page: what was read before it was read without it. It costs
+   * a second pass only when a value is new.
+   */
+  settled<T>(run: () => Promise<T>): Promise<T>;
 }
+
+/* Tokenizer.settled, over a vault that has grown when `size` has. */
+const settledBy =
+  (size: () => number) =>
+  async <T>(run: () => Promise<T>): Promise<T> => {
+    const before = size();
+    const result = await run();
+    return size() === before ? result : run();
+  };
+
+/* Longer strings seldom come twice. */
+const SHORT = 500;
 
 export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
   const known: VaultEntry[] = await allValues(scope);
   const byValue = new Map(known.map((entry) => [entry.value, entry]));
+  /*
+   * Strings that hold nothing, with their context, as long as no value is new: one case
+   * state has thousands of them, and a conversation replays several.
+   */
+  const clean = new Set<string>();
+  const settled = settledBy(() => byValue.size);
 
-  async function tokenOf({ kind, value, explicit, also }: IdMatch, labels: boolean) {
+  async function spanOf({ start, end, kind, value, explicit, also }: IdMatch, labels: boolean) {
     const said = labels && explicit ? [kind, ...(also ? [also] : [])] : [];
     let entry = byValue.get(value);
     if (!entry) {
       entry = await entryFor(scope, kind, value, said.length > 0, known);
       if (!byValue.has(value)) known.push(entry);
+      clean.clear();
       byValue.set(value, entry);
     }
     for (const each of said) {
       if (!entry.said.includes(each)) await entryFor(scope, each, value, true, known);
     }
-    return entry.token;
+    return { start, end, token: entry.token };
   }
 
   async function spansOf(matches: IdMatch[], labels = true) {
     const spans = [];
-    for (const match of matches) {
-      const { start, end } = match;
-      spans.push({ start, end, token: await tokenOf(match, labels) });
-    }
+    for (const match of matches) spans.push(await spanOf(match, labels));
     return spans;
   }
 
   async function text(input: string, context = "", labels = true): Promise<string> {
+    const key = `${context}\n${input}`;
+    if (clean.has(key)) return input;
     const spans = await spansOf(findAllIds(input, known, context), labels);
-    return spans.length > 0 ? withTokens(input, spans) : input;
+    if (spans.length > 0) return withTokens(input, spans);
+    if (key.length < SHORT) clean.add(key);
+    return input;
   }
 
   async function deep<T>(value: T, labels = true): Promise<T> {
-    const before = byValue.size;
     const replace: Replace = (each, field, numeric) => {
       const label = labelFromKey(field);
       /* A number in some other field is an ID only if the filing holds it. */
       if (numeric && findKnownValues(each, known).length === 0) return each;
       return text(each, label, labels && isIdField(field));
     };
-    const result = await mapStrings(value, replace);
-    /*
-     * A note may quote a bare number whose label occurs in a sibling field.
-     * On first sight, recheck the original payload with the newly learned IDs.
-     */
-    return (byValue.size === before ? result : await mapStrings(value, replace)) as T;
+    return (await mapStrings(value, replace)) as T;
   }
 
   return {
-    text: (input, context) => text(input, context),
+    text: (input, context) => settled(() => text(input, context)),
     spans: (input, page) => spansOf(findAllIds(input, known, "", page)),
-    deep: (value) => deep(value),
-    modelWrote: (value) => deep(value, false),
+    deep: (value) => settled(() => deep(value)),
+    modelWrote: (value) => settled(() => deep(value, false)),
+    settled,
   };
 }

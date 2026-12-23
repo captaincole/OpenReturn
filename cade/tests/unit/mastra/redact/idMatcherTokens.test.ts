@@ -67,7 +67,7 @@ describe("a token is not a label", () => {
  * a table). From the second on, nothing changes.
  */
 describe("tokenizing again", () => {
-  /* A name that a page prints before its label is learned late as well: forModel.ts reads a page twice. */
+  /* A name on one page may be learned from the next: forModel.ts reads all pages of a file again. */
   const numbersIn = (text: string) =>
     (text.match(/\[(?:SSN|ITIN|ATIN|EIN|TIN|RTN|ACCT|ID)-\d+[a-z]*\]/g) ?? []).join(" ");
   const passes = async (texts: string[], contexts: string[] = []) => {
@@ -87,16 +87,11 @@ describe("tokenizing again", () => {
   it.each(Object.keys(pages) as Array<keyof typeof pages>)(
     "changes nothing on the synthetic corpus (%s)",
     async (extraction) => {
-      const later: string[] = [];
-      for (const [pdf, texts] of Object.entries(pages[extraction])) {
+      for (const texts of Object.values(pages[extraction])) {
         const [, first, second, third] = await passes(texts);
         expect(third).toEqual(second);
-        for (const [page, text] of second.entries()) {
-          if (numbersIn(text) !== numbersIn(first[page])) later.push(`${pdf} ${page + 1}`);
-        }
+        expect(second.map(numbersIn)).toEqual(first.map(numbersIn));
       }
-      /* The taxpayer's SSN as a check number, and an order reference repeated in a note. */
-      expect(later).toEqual(["f1098.pdf 1", "fbrokerage.pdf 2"]);
     },
   );
 

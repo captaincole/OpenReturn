@@ -181,7 +181,7 @@ export interface PageText {
 
 export type DocumentText = { pages: PageText[] } | { refused: Refusal };
 
-/* Twice: a value that one page names is only a number or a word on the page before it. */
+/* All pages again when they put new values on file: what one page names is only a word on the page before it. */
 export async function withPageTokens(
   tokenizer: Tokenizer,
   pages: ReadonlyArray<Page | UnreadPage>,
@@ -189,16 +189,14 @@ export async function withPageTokens(
   const ready = pages.map((page) =>
     "refused" in page ? page : { number: page.number, said: prepared(page) },
   );
-  const once = async () => {
+  return tokenizer.settled(async () => {
     const out: PageText[] = [];
     for (const page of ready) {
       if ("refused" in page) out.push({ ...page, text: "" });
       else out.push({ number: page.number, text: await pageText(page.said, tokenizer) });
     }
     return out;
-  };
-  await once();
-  return once();
+  });
 }
 
 /* The pages of a file with their tokens. Every model call that needs a document's text gets it here. */
@@ -253,5 +251,7 @@ export async function messageText(
 ): Promise<string> {
   if (!DOCUMENT.test(text)) return tokenizer.text(text, context);
   const whole = (value: string) => isWhole(value) && !cusipValid(value);
-  return withTokens(text, await tokenizer.spans(text, { boxed: [], whole }));
+  return tokenizer.settled(async () =>
+    withTokens(text, await tokenizer.spans(text, { boxed: [], whole })),
+  );
 }

@@ -167,7 +167,7 @@ export function knownBirthDates(
   page?: OnPage,
 ): Span[] {
   const held = daysOf(known);
-  if (held.length === 0) return [];
+  if (held.length === 0 || !/\d/.test(reading.src.slice(reading.from))) return [];
   const all = datesIn(reading.src);
   const caller = callerIn(reading, context, all, page);
   const isHeld = (date: WrittenDate) => {

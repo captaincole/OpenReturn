@@ -223,15 +223,18 @@ async function tokenizeMessages(
   args: ProcessInputArgs | ProcessInputStepArgs,
 ): Promise<MastraDBMessage[] | undefined> {
   const tokenizer = await tokenizerFor(args);
-  const out: MastraDBMessage[] = [];
-  let lastReply = "";
-  for (const message of args.messages) {
-    const labels = message.role === "user" ? replyContext(lastReply) : "";
-    out.push(await tokenizeMessage(message, tokenizer, labels));
-    if (message.role === "assistant") {
-      lastReply = textOf((message.content.parts ?? []) as unknown as Part[]) || lastReply;
+  const out = await tokenizer.settled(async () => {
+    const next: MastraDBMessage[] = [];
+    let lastReply = "";
+    for (const message of args.messages) {
+      const labels = message.role === "user" ? replyContext(lastReply) : "";
+      next.push(await tokenizeMessage(message, tokenizer, labels));
+      if (message.role === "assistant") {
+        lastReply = textOf((message.content.parts ?? []) as unknown as Part[]) || lastReply;
+      }
     }
-  }
+    return next;
+  });
   return out.some((message, index) => message !== args.messages[index]) ? out : undefined;
 }
 
@@ -246,6 +249,25 @@ function withoutMastraMetadata<T extends { providerOptions?: unknown }>(item: T)
   const providerOptions = { ...options };
   delete providerOptions.mastra;
   return { ...item, providerOptions };
+}
+
+async function tokenizePrompt(entries: Prompt, tokenizer: Tokenizer): Promise<Prompt> {
+  const prompt: Prompt = [];
+  for (const entry of entries) {
+    const message = withoutMastraMetadata(entry);
+    if (message.role === "system") {
+      const own = isOwnInstructions(message.content);
+      const content = own ? message.content : await tokenizer.text(message.content);
+      prompt.push({ ...message, content });
+      continue;
+    }
+    /* A bare reply needs no label here: the message hooks stored it as tokens. */
+    const parts = (message.content as unknown as Part[]).map(withoutMastraMetadata);
+    const content = await tokenizeParts(parts, tokenizer, "");
+    /* A message whose only part was a reasoning block with an ID has nothing left to send. */
+    if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
+  }
+  return prompt;
 }
 
 export class IdRedactor implements Processor {
@@ -267,21 +289,7 @@ export class IdRedactor implements Processor {
   async processLLMRequest(args: ProcessLLMRequestArgs) {
     if (!redactIds()) return;
     const tokenizer = await tokenizerFor(args);
-    const prompt: Prompt = [];
-    for (const entry of args.prompt) {
-      const message = withoutMastraMetadata(entry);
-      if (message.role === "system") {
-        const own = isOwnInstructions(message.content);
-        const content = own ? message.content : await tokenizer.text(message.content);
-        prompt.push({ ...message, content });
-        continue;
-      }
-      /* A bare reply needs no label here: the message hooks stored it as tokens. */
-      const parts = (message.content as unknown as Part[]).map(withoutMastraMetadata);
-      const content = await tokenizeParts(parts, tokenizer, "");
-      /* A message whose only part was a reasoning block with an ID has nothing left to send. */
-      if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
-    }
+    const prompt = await tokenizer.settled(() => tokenizePrompt(args.prompt, tokenizer));
     /* Last, sharing nothing with the tokenizer: a number the vault holds stops the request. */
     const theirs = prompt.filter(
       ({ role, content }) => role !== "system" || !isOwnInstructions(content),

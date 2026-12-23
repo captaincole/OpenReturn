@@ -167,8 +167,9 @@ export function personAt(text: string, from: number, { small, list }: Reads = {}
   return { words, end };
 }
 
-/* Whether a label's words are among them: then it is the next label, and not a name. */
-export const hasFormWord = ({ words }: Person) => words.some(({ key }) => FORM_WORDS.has(key));
+/* Whether a label's words are among them ("First-Year" is two): then it is the next label, and not a name. */
+export const hasFormWord = ({ words }: Person) =>
+  words.some(({ text }) => text.split("-").every((part) => FORM_WORDS.has(fold(part))));
 
 /*
  * Whether the words look like a name when no label says so: one of them is a word
