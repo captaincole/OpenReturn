@@ -1,0 +1,249 @@
+import { describe, expect, it } from "vitest";
+import { findAllIds, findIds, withTokens } from "../../../../src/mastra/redact/find";
+import { labelFromPrint } from "../../../../src/mastra/redact/idFields";
+import { replyContext } from "../../../../src/mastra/redact/idQuestion";
+import { sameOrg } from "../../../../src/mastra/redact/knownOrgs";
+
+/*
+ * The names of employers, payers and schools: one value for the whole name. What must
+ * stay readable is as long a list: public bodies, securities, kinds of companies, and
+ * the ordinary words that a name such as Best Buy is made of.
+ */
+
+const orgs = (text: string, context = "") =>
+  findIds(text, context)
+    .filter(({ kind }) => kind === "ORG")
+    .map(({ value }) => value);
+
+describe("the name of a company", () => {
+  it.each([
+    [
+      "c Employer's name, address, and ZIP code",
+      "Pinnacle MedTech Innovations Inc.\n12500 Plaza Blvd",
+      ["Pinnacle MedTech Innovations Inc."],
+    ],
+    ["PAYER'S name", "Best Buy", ["Best Buy"]],
+    ["FILER'S name, street address", "Stowe Mountain Academy", ["Stowe Mountain Academy"]],
+    ["RECIPIENT'S name", "WHITFIELD FAMILY TRUST", ["WHITFIELD FAMILY TRUST"]],
+    ["RECIPIENT'S/LENDER'S name", "Bank of the West (BMO)", ["Bank of the West"]],
+    ["payer name", "5 Star Cleaning", ["5 Star Cleaning"]],
+    ["employer name", "Acme Widgets", ["Acme Widgets"]],
+    ["lender name", "Target", ["Target"]],
+    ["PAYER'S name", "Best Buy 4455667788", ["Best Buy"]],
+  ])("under %j: %j", (label, value, expected) => {
+    expect(orgs(value, labelFromPrint(label))).toEqual(expected);
+  });
+
+  it.each([
+    ["PAYER'S name", "1 Reportable winnings"],
+    ["PAYER'S name", "Payer's RTN"],
+    ["PAYER'S name", "Street address (including apt. no.)"],
+    ["PAYER", "RECIPIENT"],
+    ["PAYER'S name", "2847 Stuart Street"],
+    ["PAYER'S name", "Denver, CO 80212"],
+    ["Business name/disregarded entity name", "3 Federal tax classification (check one):"],
+    ["Name of partnership/entity name", "I2 Retirement plan (IRA/SEP/Keogh)"],
+    ["entity name", "Trust/estate"],
+    ["PAYER'S name", "Dana Whitfield"],
+    ["PAYER'S name", "WHITFIELD, DANA R"],
+    ["Form name", "Acme Widgets"],
+    ["entity type name", "LLC"],
+    ["entity name", "S corporation"],
+    ["description", "Apple Inc."],
+  ])("under %j nothing in %j", (label, value) => {
+    expect(orgs(value, labelFromPrint(label))).toEqual([]);
+  });
+
+  it("over its address, on one line or two", () => {
+    expect(orgs("Valley Comfort Heating & Air\n20 Oak Ave\nSan Jose, CA 95113")).toEqual([
+      "Valley Comfort Heating & Air",
+    ]);
+    const label = "c Employer's name, address, and ZIP code";
+    const lines = "THE LELAND STANFORD\nJUNIOR UNIVERSITY\n450 SERRA MALL\nSTANFORD, CA 94305";
+    expect(orgs(`${label}\n${lines}`)).toEqual(["THE LELAND STANFORD", "JUNIOR UNIVERSITY"]);
+  });
+
+  it("where a scan parts it, or puts another column's line under it", () => {
+    const label = "PAYER'S name, street address";
+    expect(orgs(`${label}\nAlamo    Title    Company`)).toEqual(["Alamo", "Title", "Company"]);
+    expect(orgs(`${label}\nTexas Workforce     Commission`)).toEqual([]);
+    const column = `${" ".repeat(40)}$18,473.00`;
+    expect(orgs(`Stowe Mountain Works\n${column}\n127 Mountain Road\nStowe, VT 05672`)).toEqual([
+      "Stowe Mountain Works",
+    ]);
+    expect(orgs("Beacon Education Loan Services\n100 Edison Pl\nReno, NV 89501")).toEqual([
+      "Beacon Education Loan Services",
+    ]);
+  });
+
+  it.each([
+    ["Payer: Charles Schwab & Co., Inc.     Account: 12", ["Charles Schwab & Co., Inc."]],
+    ["Employer: Best Buy", ["Best Buy"]],
+    ["Cottonwood Mineral Partners LP allocated it", ["Cottonwood Mineral Partners LP"]],
+    ["held at Bank of America, N.A. since 2019", ["Bank of America, N.A."]],
+    ["prepared for the student by Stowe Mountain Academy. The", ["Stowe Mountain Academy"]],
+    ["Dana Whitfield Consulting LLC", ["Dana Whitfield Consulting LLC"]],
+    ["Member of Acme Widgets LLC", ["Acme Widgets LLC"]],
+    ["The Partnership, Acme Widgets LLC, has made the", ["Acme Widgets LLC"]],
+    [
+      "I have a W-2 from Acme and 1099s from Schwab and Fidelity. OK?",
+      ["Acme", "Schwab", "Fidelity"],
+    ],
+    ["I work at Best Buy", ["Best Buy"]],
+    ["i work at google, my wife works for kaiser permanente", ["google", "kaiser permanente"]],
+    ["my savings at Capitol-4455667788", ["Capitol"]],
+    ["my w2 from amazon shows 85000", ["amazon"]],
+    ["two W-2s, one from Kroger and one from Meijer", ["Kroger", "Meijer"]],
+    ["We bank with Wells Fargo, and my IRA is at Fidelity", ["Wells Fargo", "Fidelity"]],
+    ["Send it to Bank of America, account 12", ["Bank of America"]],
+    ["I pay tuition to University of Texas at Austin Page 2", ["University of Texas at Austin"]],
+  ])("in %j", (text, expected) => expect(orgs(text)).toEqual(expected));
+
+  it("where prose breaks a line inside it, and not across two short lines", () => {
+    const line = "provided to the limited partner of record by Cottonwood Mineral";
+    expect(orgs(`${line}\nPartners LP, with details`)).toEqual([
+      "Cottonwood Mineral",
+      "Partners LP",
+    ]);
+    expect(orgs("Account Statement\nAcme Brokerage LLC")).toEqual(["Acme Brokerage LLC"]);
+  });
+
+  it("as the answer to a question for it", () => {
+    const EMPLOYER = replyContext("Thanks. What's the name of your employer?");
+    const BANK = replyContext("Which bank is it, and what's the account number?");
+    expect(orgs("Best Buy", EMPLOYER)).toEqual(["Best Buy"]);
+    expect(orgs("it's dana's diner, since 2019", EMPLOYER)).toEqual(["dana's diner"]);
+    expect(orgs("Chase, 4455667788", BANK)).toEqual(["Chase"]);
+    expect(orgs("Capitol 4455667788", BANK)).toEqual(["Capitol"]);
+    expect(orgs("I'm retired", EMPLOYER)).toEqual([]);
+    expect(orgs("none", EMPLOYER)).toEqual([]);
+    expect(orgs("City of San Jose", EMPLOYER)).toEqual([]);
+    expect(orgs("I have two: Kroger and Best Buy", EMPLOYER)).toEqual(["Kroger"]);
+    for (const reply of ["why do you need it?", "ok", "my mother in law", "I'll upload it later"])
+      expect(orgs(reply, EMPLOYER)).toEqual([]);
+    expect(orgs("Best Buy", replyContext("Did you sell any stock?"))).toEqual([]);
+  });
+});
+
+describe("what stays readable", () => {
+  /* The tax turns on who these are. */
+  it.each([
+    "United States Treasury",
+    "U.S. Treasury Direct",
+    "Internal Revenue Service",
+    "Social Security Administration",
+    "California Franchise Tax Board",
+    "CA EMPLOYMENT DEVELOPMENT DEPARTMENT",
+    "Texas Workforce Commission",
+    "Vermont Department of Taxes",
+    "Centennial State Revenue Office",
+    "State of California",
+    "City and County of San Francisco",
+    "Los Angeles Unified School District",
+    "Bay Area Water District",
+    "Triborough Bridge and Tunnel Authority Municipal Bonds",
+    "Defense Finance and Accounting Service",
+    "Office of Personnel Management",
+  ])("the public body %j", (name) => {
+    expect(orgs(name, "payers name street address")).toEqual([]);
+    expect(orgs(name, "payer name")).toEqual([]);
+    expect(orgs(`I got a 1099 from ${name}`)).toEqual([]);
+  });
+
+  it.each(["For questions regarding this K-1, contact:", "To: Dana Whitfield", "Direct: 555-0184"])(
+    "%j over an address",
+    (line) => expect(orgs(`${line}\n12 Elm St\nReno, NV 89501`)).toEqual([]),
+  );
+
+  it("the securities that someone holds or sold", () => {
+    const trades = [
+      "Description                 Quantity   Date acquired  Date sold   Proceeds",
+      "NVIDIA CORP                 100        01/02/2024     03/04/2025  12,000.00",
+      "MICROSOFT CORP COM",
+      "CUSIP: 594918104  Symbol: MSFT",
+      "VANGUARD TREASURY MONEY MARKET FUND",
+    ].join("\n");
+    expect(orgs(trades)).toEqual([]);
+    expect(orgs("I sold 100 shares of Apple Inc. and exercised options in Stripe, Inc.")).toEqual(
+      [],
+    );
+  });
+
+  it.each([
+    "A limited partner or other LLC member. A Single-Member LLC. An S Corporation.",
+    "The Company shall pay the Bank. A California LLC.",
+    "Boulder, CO 80301",
+    "my W-2 from work, a 1099 from January, a statement from my IRA",
+    "I work at home for myself",
+    "a loan from my dad, an account from Mom, one from last year, another from March",
+    "a refund from Texas, insurance through healthcare.gov, the job at Schedule C",
+    "for informational purposes",
+  ])("%j", (text) => expect(orgs(text)).toEqual([]));
+});
+
+describe("a known company", () => {
+  const vault = [
+    "Best Buy",
+    "Self Storage LLC",
+    "Target",
+    "Pinnacle MedTech Innovations Inc.",
+    "First Street Bank",
+    "EduFinance",
+    "1st Source Bank",
+  ].map((value) => ({ kind: "ORG" as const, value }));
+  const found = (text: string) => {
+    const matches = findAllIds(text, vault)
+      .filter(({ kind }) => kind === "ORG")
+      .map((match) => ({ ...match, token: `<${match.value}>` }));
+    return [...withTokens(text, matches).matchAll(/<([^>]+)>/g)].map(([, name]) => name);
+  };
+
+  it.each([
+    [
+      "Best Buy's W-2, BEST BUY CO., INC., w2.best-buy.wages",
+      ["Best Buy", "BEST BUY CO., INC.", "best-buy"],
+    ],
+    ["the best-buy-2025.pdf file", ["best-buy"]],
+    ["pinnacle medtech innovations and Pinnacle", ["pinnacle medtech innovations", "Pinnacle"]],
+    ["account.pinnacle-medtech-innovations-inc.interest", ["pinnacle-medtech-innovations-inc"]],
+    ["account.first-street-bank.interest", ["first-street-bank"]],
+    ["SELF STORAGE, L.L.C. and Self Storage", ["SELF STORAGE, L.L.C.", "Self Storage"]],
+    ["Target Corporation", ["Target Corporation"]],
+    ["account.1st-source-bank.interest", ["1st-source-bank"]],
+    ["EDUFINANCE and EduFinance", ["EDUFINANCE", "EduFinance"]],
+  ])("in %j", (text, expected) => expect(found(text)).toEqual(expected));
+
+  it.each([
+    "the best buy is a self storage unit on first street",
+    "the pinnacle of a career, a target date, Target date fund",
+    "First, Street address",
+    "Pinnacle, CO 80111",
+  ])("and not in %j", (text) => expect(found(text)).toEqual([]));
+
+  it("has one number however it is written", () => {
+    expect(sameOrg("Charles Schwab & Co., Inc.", "CHARLES SCHWAB")).toBe(true);
+    expect(sameOrg("The Acme Company", "acme")).toBe(true);
+    expect(
+      sameOrg("Mountain Crest Federal Credit Union", "mountain-crest-federal-credit-union"),
+    ).toBe(true);
+    expect(sameOrg("Bank of America, N.A.", "Bank of America")).toBe(true);
+    expect(sameOrg("First Street Bank", "First Avenue Bank")).toBe(false);
+    expect(sameOrg("", "")).toBe(false);
+  });
+
+  it("is one value with the person's name inside it", () => {
+    const known = [
+      ...vault,
+      { kind: "NAME" as const, value: "Dana" },
+      { kind: "ORG" as const, value: "Dana Consulting LLC" },
+    ];
+    const kinds = findAllIds("Dana owns Dana Consulting LLC", known).map(({ kind, value }) => [
+      kind,
+      value,
+    ]);
+    expect(kinds).toEqual([
+      ["NAME", "Dana"],
+      ["ORG", "Dana Consulting LLC"],
+    ]);
+  });
+});

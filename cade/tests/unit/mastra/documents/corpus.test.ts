@@ -127,6 +127,20 @@ describe("the synthetic corpus, from its PDFs", () => {
     expect(isOn(after).map(({ row, word }) => `${row.id} ${word}`)).toEqual([]);
   });
 
+  /* What the return is about stays: the state office that paid a refund, and a job title. */
+  it("sends no name of an employer, a payer or a school (19 rows)", () => {
+    const people = ["Heather K. Whitcomb", "Linnea B. Bjorklund"];
+    const open = ["Centennial State Revenue Office", "Biomedical Device Engineer"];
+    const rows = rowsOf("MUST_REDACT", ["name_third_party"]).filter(
+      ({ value }) => !people.includes(value) && !open.includes(value),
+    );
+    expect(rows).toHaveLength(19);
+    const isOn = (pages: Map<string, string[]>) =>
+      rows.filter((row) => pageOf(pages, row).replace(/\s+/g, " ").includes(row.value));
+    expect(isOn(before)).toEqual(rows);
+    expect(isOn(after)).toEqual([]);
+  });
+
   it("sends every amount and other value the return needs, as often as the page has it", () => {
     const rows = rowsOf("MUST_NOT_REDACT", ["tax_value", "filing_status", "boilerplate"]);
     const changed = rows.filter((row) => {

@@ -119,7 +119,8 @@ describe("an address by its form", () => {
       "we sold the house on {1408 skyliner summit loop} for 640000",
       "my zip code's {94607}, and {80212} was our old zip",
       "ship to: Jane Roe, {12 Elm Street} {#4}, {Reno} NV {89509-1234}",
-      "c/o {Mesa Example Trust}, {5870 Accumulation Court}, {Sacramento}, CA {95814}",
+      /* The trust is a company's name (orgs.test.ts). */
+      "c/o Mesa Example Trust, {5870 Accumulation Court}, {Sacramento}, CA {95814}",
       "my zip is {94607} and my wages were 94607",
     ]);
   });

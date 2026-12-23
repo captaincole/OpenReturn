@@ -7,8 +7,10 @@ import { findNumbers } from "./idMatcher";
 import { read, type Reading } from "./idText";
 import { type Kind, KINDS } from "./kinds";
 import { knownNames } from "./knownNames";
+import { knownOrgs } from "./knownOrgs";
 import { knownPlaces } from "./knownPlaces";
 import { findNames } from "./names";
+import { findOrgs } from "./orgs";
 import { findPlaces } from "./places";
 import { isState } from "./placeWords";
 import { type Held, nextToken } from "./tokens";
@@ -50,9 +52,26 @@ export type Sweeper = (
   page?: OnPage,
 ) => Span[];
 
-/* Of two finds that are as sure and as long, the later one's kind counts: a town by its state over a name. */
-const FINDERS: Finder[] = [findNumbers, findContacts, findBirthDates, findNames, findPlaces];
-const SWEEPERS: Sweeper[] = [knownNumbers, knownContacts, knownBirthDates, knownPlaces, knownNames];
+/*
+ * Of two finds that are as sure and as long, the later one gives the kind. A place is
+ * told by more than its own words: a town by the state after it, a street by the town.
+ */
+const FINDERS: Finder[] = [
+  findNumbers,
+  findContacts,
+  findBirthDates,
+  findNames,
+  findOrgs,
+  findPlaces,
+];
+const SWEEPERS: Sweeper[] = [
+  knownNumbers,
+  knownContacts,
+  knownBirthDates,
+  knownNames,
+  knownOrgs,
+  knownPlaces,
+];
 
 export interface IdMatch {
   kind: Kind;

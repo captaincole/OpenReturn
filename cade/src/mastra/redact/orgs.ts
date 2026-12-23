@@ -1,0 +1,258 @@
+import { type Cell, isStreetLine, labeledIn, overAddressesIn, rowsOf } from "./columns";
+import type { Found } from "./idFields";
+import { labelFromPrint } from "./idFields";
+import { type Reading, TOKEN_CHAR } from "./idText";
+import { fieldKind } from "./kinds";
+import { FORM_WORDS, nameLabel } from "./nameLabels";
+import { orgsInReply, orgsInTalk } from "./orgTalk";
+import {
+  COMPANY,
+  ENDING_WORDS,
+  hasEnding,
+  isCompany,
+  isKindOnly,
+  isLabelText,
+  isLabelWords,
+  isPersonName,
+  isPublicBody,
+  NO_ANSWER,
+  OF_PLACE,
+  saysLabel,
+} from "./orgWords";
+import { isBusiness, isSomeone, isWrap, personAt } from "./people";
+import { fold, isOneWord, isOwnWord } from "./words";
+
+/*
+ * Finds the names of employers, payers, banks and schools: whose W-2 it is says who
+ * the taxpayer is, or nearly so. One token for the whole name, "[ORG-1]", since no
+ * tool wants a part of it. As with people (names.ts), something must say that one
+ * stands there:
+ *
+ * - a field, a box ("PAYER'S name"), or the place over an address;
+ * - an ending that only a company has: "Cottonwood Mineral Partners LP";
+ * - what is written before it: "a W-2 from", "I work at";
+ * - Cade's question, when the taxpayer answers it.
+ *
+ * What stays readable, because the return turns on it: public bodies (orgWords.ts),
+ * and the securities in a table of trades or dividends.
+ */
+
+type Span = Pick<Found, "start" | "end">;
+
+/* A name goes to its first note, number or gap: "Acme Corp (the Company)", "Acme Corp    Page 1". */
+const NOTE =
+  /^[^\n\t(|]*?(?=\s*(?:$|[\n\t(|]| {2,}| #?[\d-]*\d{4}|; | - |, (?:as|a|an|its|c\/o|dba|d\/b\/a) ))/;
+/*
+ * The name that stands at `start`, on one line, unless it is no company's. `labeled`:
+ * a label says that it is one, so two words nobody knows are not taken for a person.
+ */
+function firmAt(src: string, start: number, labeled = true): Span[] {
+  const text = NOTE.exec(src.slice(start, start + 120))?.[0].replace(/[\s,;:]+$/, "") ?? "";
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  /* "Reno, NV 89501" with its ZIP code, which no name goes over. */
+  const [cell] = src.slice(start, start + 120).split(/\n|\t| {2}/);
+  if (
+    letters < 2 ||
+    isKindOnly(text) ||
+    isLabelText(text) ||
+    isPublicBody(text) ||
+    isStreetLine(cell.trim())
+  )
+    return [];
+  /* "To: Dana Whitfield", "Direct: 555-0184" */
+  if (/: /.test(text) || src[start + text.length] === ":" || isMostlySmall(text)) return [];
+  /* In small letters it is prose, but a scan may read "vanguard Retirement Services". */
+  if (!/^(?:\p{Lu}|\d|\p{Lo}|\p{Ll}\p{Lu}|\p{Ll}+ \p{Lu}.*\p{Lu})/u.test(text)) return [];
+  const isOne = isPersonName(text) || (!labeled && isSomeone(personAt(text, 0)));
+  if (isOne && !isBusiness(text)) return [];
+  const end = start + text.length;
+  return [{ start, end }, ...(hasEnding(text) ? [] : restAcross(src, end))];
+}
+
+/* "For questions regarding this K-1, contact" */
+function isMostlySmall(text: string): boolean {
+  const words = text.split(/\s+/);
+  return words.filter((word) => /^\p{Ll}/u.test(word)).length > words.length / 2;
+}
+
+/*
+ * A scan parts a name as if it stood in two columns or more: "Alamo    Title Company".
+ * The pieces up to one with an ending are parts of it.
+ */
+const MOST_PARTS = 4;
+function restAcross(src: string, end: number): Span[] {
+  const parts: Span[] = [];
+  let at = end;
+  while (parts.length < MOST_PARTS) {
+    const next = /^( {2,12})(\S+(?: \S+)*)/.exec(src.slice(at, at + 90));
+    if (!next || (saysLabel(next[2]) && !ENDING_WORDS.has(fold(next[2])))) return [];
+    const start = at + next[1].length;
+    at = start + next[2].length;
+    parts.push({ start, end: at });
+    if (hasEnding(next[2])) return parts;
+  }
+  return [];
+}
+/* A box, a label and a colon, or a label in the line above, by what the label says. */
+function byLabel(src: string, start: number, label: string, colon = false): Span[] {
+  const says = nameLabel(label);
+  if (!says) return [];
+  const [line] = src.slice(start).split("\n");
+  if (colon && NO_ANSWER.test(line)) return [];
+  /* "PAYER" may head a column. "Employer: Best Buy" gives the name, whatever words it has. */
+  const sure = says.said || (colon && PARTY.test(label)) || isBusiness(line) || !isOwnLine(line);
+  if (says.who === "business" && sure) return firmAt(src, start);
+  return isBusiness(line) && hasEnding(line) ? firmAt(src, start) : [];
+}
+const PARTY = /^(?:employer|payer|payor|lender|bank|broker|school|college|company|institution)$/;
+const isOwnLine = (line: string) => line.split(/\s+/).every((word) => isOwnWord(fold(word)));
+
+/*
+ * A name on two lines or three goes on until its address begins: "THE LELAND STANFORD /
+ * JUNIOR UNIVERSITY / 450 Serra Mall". With no address below, only the first line is one.
+ */
+const MOST_LINES = 3;
+function underLabel(src: string, cells: Cell[], label: string): Span[] {
+  const [first] = cells;
+  if (!first) return [];
+  const found = byLabel(src, first.start, label);
+  const street = cells.findIndex(({ text }) => isStreetLine(text));
+  if (found.length === 0 || street < 0 || street > MOST_LINES) return found;
+  return [...found, ...cells.slice(1, street).flatMap(({ start }) => firmAt(src, start))];
+}
+
+const COLON = /([^\n|;:.,]{2,60}):[ \t]*(?=\S)/g;
+function inColumns(src: string): Span[] {
+  const rows = rowsOf(src);
+  return [
+    ...labeledIn(rows).flatMap(({ label, values }) =>
+      underLabel(
+        src,
+        values.map(({ cell }) => cell),
+        labelFromPrint(label),
+      ),
+    ),
+    ...overAddressesIn(rows).flatMap((cells) =>
+      cells.flatMap(({ start }) => firmAt(src, start, false)),
+    ),
+  ];
+}
+const afterColons = (src: string): Span[] =>
+  [...src.matchAll(COLON)].flatMap(({ index, 0: match, 1: label }) =>
+    byLabel(src, index + match.length, labelFromPrint(label.split(/ {2,}/).at(-1)!), true),
+  );
+
+/*
+ * "NVIDIA CORP" in a list of trades or holdings, or as what someone sold, is a security
+ * that is held, and nobody's employer: the return names it.
+ */
+const HOLDING =
+  /cusip|symbol|ticker|\bshares?\b|\bshs\b|\bcl(?:ass)? [a-c]\b|\bcom(?:mon)?\b|\badr\b|\betf\b|\bnotes?\b|\bbonds?\b|\bdue\b|\d[\d,]*\.\d{2,}|\d{1,2}\/\d{1,2}\/\d{2}|\d%/i;
+const OWNED =
+  /\b(?:shares?|stock|units?|options?|rsus?|espp|sold|bought|sale|purchased?|invested|holdings?)\b[^.\n]{0,30}$/i;
+function isHolding(src: string, { start, end }: Span): boolean {
+  const from = src.lastIndexOf("\n", start - 1) + 1;
+  const lines = src.slice(end, end + 240).split("\n");
+  const next = lines.slice(1).find((line) => line.trim()) ?? "";
+  return (
+    HOLDING.test(src.slice(from, start) + lines[0]) ||
+    /cusip|symbol|ticker/i.test(next) ||
+    OWNED.test(src.slice(Math.max(0, start - 60), start))
+  );
+}
+
+/* A quick look before the slow one: does any ending of a company's name stand here? */
+const MAY_END =
+  /\b(?:L\.?L|L\.?P|P\.?L|Inc|Corp|Ltd|Limited|N\.A|F\.?S\.?B|Company|Co|Bank|Credit Union|Trust|Partners|Associates|University|College|Hospital|Foundation|Academy|Institute|School|Church)|& CO/i;
+
+/* A role or a small word before the name is no part of it: "Member of Acme LLC", "From Acme LLC". */
+const LEAD =
+  /^(?:(?:the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
+function companiesIn(line: string): Span[] {
+  return [...line.matchAll(COMPANY)].flatMap(({ index, 0: phrase }) => {
+    const lead = LEAD.exec(phrase)?.[0].length ?? 0;
+    const text = phrase.slice(lead);
+    /* "Los Angeles Unified School District": the ending closes nothing. */
+    const goesOn = /^(?: \p{Lu}\p{L}+){0,2}/u.exec(line.slice(index + phrase.length))![0];
+    const names = isCompany(text) && !isPublicBody(text + goesOn);
+    return names ? [{ start: index + lead, end: index + phrase.length }] : [];
+  });
+}
+
+/* "Bank of America", up to what a form says next: "Bank of America Account Summary". */
+const ofPlaces = (src: string): Span[] =>
+  [...src.matchAll(OF_PLACE)].flatMap(({ index, 0: phrase }) => {
+    const words = [...phrase.matchAll(/\S+/g)];
+    const isNext = (word: string) =>
+      /^\p{Lu}/u.test(word) && (saysLabel(word) || FORM_WORDS.has(fold(word)));
+    const next = words.slice(3).find(({ 0: word }) => isNext(word));
+    const text = phrase.slice(0, next?.index).trimEnd();
+    return isPublicBody(text) ? [] : [{ start: index, end: index + text.length }];
+  });
+
+/* The same where prose breaks a line inside the name. A value stands on one line, so it is two. */
+function acrossWraps(src: string): Span[] {
+  return [...src.matchAll(/\n */g)].flatMap(({ index, 0: gap }) => {
+    if (!isWrap(src, index)) return [];
+    const from = Math.max(src.lastIndexOf("\n", index - 1) + 1, index - 80);
+    const next = index + gap.length;
+    const head = src.slice(from, index);
+    const joined = `${head} ${src.slice(next, next + 80).split("\n")[0]}`;
+    const over = companiesIn(joined).find(
+      ({ start, end }) => start < head.length && end > head.length,
+    );
+    return over
+      ? [
+          { start: from + over.start, end: index },
+          { start: next, end: next + over.end - head.length - 1 },
+        ]
+      : [];
+  });
+}
+const byEnding = (src: string): Span[] =>
+  MAY_END.test(src)
+    ? [...companiesIn(src), ...ofPlaces(src), ...acrossWraps(src)].filter(
+        (span) => !isHolding(src, span),
+      )
+    : [];
+
+/* The value of a field that holds such a name: "payerName". */
+function inField(src: string, from: number): Span[] {
+  const value = src.slice(from).trim();
+  if (
+    !value ||
+    value.length > 120 ||
+    /[\n=]|:(?:\s|$)|^[A-Z]\d{1,2} /.test(value) ||
+    !/\p{L}{2}/u.test(value)
+  )
+    return [];
+  if (isKindOnly(value) || isLabelWords(value) || isPublicBody(value)) return [];
+  if (isPersonName(value)) return [];
+  if (/^(?:unknown|none|n\/?a|null|same|employer|payer|various|multiple)$/i.test(value)) return [];
+  const start = src.indexOf(value, from);
+  return [{ start, end: start + value.length }];
+}
+
+/* What is a token already holds no new name: "[NAME-1] Consulting LLC". */
+const touchesToken = (src: string, { start, end }: Span) =>
+  src.slice(Math.max(0, start - 2), end + 2).includes(TOKEN_CHAR);
+
+export function findOrgs({ src, from }: Reading, context: string): Found[] {
+  const text = src.slice(from);
+  if (!/\p{L}{2}/u.test(text)) return [];
+  const asked = /[^a-z\d ]/.test(context);
+  const own = "\n".repeat(from) + text;
+  const inText =
+    (context && !asked) || isOneWord(text)
+      ? []
+      : [...inColumns(text), ...afterColons(text), ...byEnding(text), ...orgsInTalk(text)];
+  const spans = [
+    ...(fieldKind(context) === "ORG" ? inField(own, from) : []),
+    ...(context && !asked ? byLabel(own, from, context) : []),
+    ...(asked ? orgsInReply(own, from, context) : []),
+    ...inText.map(({ start, end }) => ({ start: start + from, end: end + from })),
+  ];
+  return spans
+    .filter((span) => !touchesToken(src, span))
+    .map((span) => ({ ...span, kind: "ORG", explicit: true }));
+}

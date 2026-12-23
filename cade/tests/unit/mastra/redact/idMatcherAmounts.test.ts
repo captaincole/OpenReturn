@@ -238,7 +238,7 @@ describe("through the vault: an amount never becomes a number the filing holds",
     [{ timberAccount: "home-block", landAccount: "tree-farm", annualAccount: "2017" }],
     [{ decisionKey: "decisions.scope.has_foreign_financial_account", decision: "no" }],
     [{ accountSlug: "fidelity-401k", factKey: "account.fidelity-401k.dividends" }],
-    [{ accountSlug: "1st-source-bank", payer: "1st Source Bank" }],
+    [{ accountSlug: "1st-choice" }],
     [{ ssn: true, routingNumber: null, accountNumber: 0.5 }],
   ])("leaves %j as it is and teaches the vault nothing", async (payload) => {
     const { scope, tokenizer } = await freshTokenizer();

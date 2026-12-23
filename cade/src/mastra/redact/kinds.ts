@@ -2,6 +2,7 @@ import type { PlaceholderKind } from "@openreturn/engine";
 import { dateForField, sameDate, yearIn } from "./dates";
 import { ID_LABELS } from "./idLabels";
 import { abaChecksumValid, compact, plainNumber, spelling } from "./idText";
+import { sameOrg } from "./knownOrgs";
 import { emailForField, phoneDigits, phoneForField, phoneLike } from "./phones";
 import { sameCity, sameStreet, sameZip } from "./placeWords";
 import { sameName } from "./words";
@@ -92,6 +93,10 @@ const NAME_FIELDS =
   "partner|shareholder|owner|holder|designee|preparer|donor|participant|patient|person|claimant|" +
   "individual|decedent|executor|guardian|prior|annuitant|transferee|representative)s? names?|" +
   "name at birth|names on return";
+
+/* A field that holds the name of an employer, a payer or a school, also one that is only called so. */
+const ORG_FIELD =
+  /(?:^| )(?:employer|payer|payor|lender|filer|issuer|insurer|vendor|provider|institution|school|college|partnership|corporation|entity|business|firm|company|trust|estate|plan|broker|donee|charity|organization|custodian|servicer|landlord|bank|seller) name$|^(?:employer|payer|payor|lender|institution|doing business as|dba)$/;
 
 /*
  * An account field must say "number" (accountNumber, acct): a field named just
@@ -202,6 +207,13 @@ export const KINDS: Record<Kind, KindRow> = {
     fits: (value) => /\p{L}{2}/u.test(value),
     same: sameName,
   },
+  ORG: {
+    family: "word",
+    name: "the name of a company",
+    field: ORG_FIELD,
+    fits: (value) => /\p{L}{2}/u.test(value),
+    same: sameOrg,
+  },
 };
 
 /* The ID a field holds, by its name as label text. */
@@ -210,13 +222,13 @@ export const fieldKind = (label: string): Kind | undefined =>
 
 /*
  * Kinds one value can have at the same time. A TIN names a person or a business;
- * a person's is an SSN, an ITIN or an ATIN. A family may be called as its town or
- * its street.
+ * a person's is an SSN, an ITIN or an ATIN. A payer can be a person, and a family or
+ * a company may be called as its town or its street.
  */
 const ALIKE: Kind[][] = [
   ["TIN", "SSN", "ITIN", "ATIN"],
   ["TIN", "EIN"],
-  ["NAME", "CITY", "ADDR"],
+  ["NAME", "ORG", "CITY", "ADDR"],
 ];
 export const alike = (left: Kind, right: Kind) =>
   left === right || ALIKE.some((group) => group.includes(left) && group.includes(right));

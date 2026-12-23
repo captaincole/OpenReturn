@@ -229,3 +229,62 @@ describe("names through the tools", () => {
     expect(real).toMatch(/\b(?:may|will|grant)\b/i);
   });
 });
+
+describe("the name of a company through the tools", () => {
+  it("a W-2's employer is stored as printed, and its fact keys come back as tokens", async () => {
+    const scope = await newFiling();
+    const pdf = path.resolve(
+      import.meta.dirname,
+      "../../../fixtures/halvorsen_ng_2024/pdfs/fw2.pdf",
+    );
+    const read = await tokenizedPages(await createTokenizer(scope), readFileSync(pdf));
+    const text = "pages" in read ? read.pages[0].text : "";
+    expect(text).not.toMatch(/pinnacle|medtech/i);
+    expect(text).toMatch(/\[ORG-1\]/);
+    const output = await call(registry["ingest-w2-structured"], scope, {
+      year: 2025,
+      employer: { name: "[ORG-1]", ein: "[EIN-1]" },
+      employee: { firstName: "Dana", lastName: "Whitfield", ssn: "[SSN-1]" },
+      box1: 148500,
+      box2: 22847,
+      box3: 148500,
+      box4: 9207,
+      box5: 148500,
+      box6: 2153,
+      box15: "CO",
+      box16: 148500,
+      box17: 6385,
+    });
+    expect(JSON.stringify(output)).not.toMatch(/pinnacle|medtech/i);
+    const facts = await factsOf(scope);
+    const keys = [...facts.keys()].filter((key) => key.includes("pinnacle"));
+    expect(keys.length).toBeGreaterThan(0);
+    expect(JSON.stringify([...facts.values()])).toContain("Pinnacle MedTech Innovations Inc.");
+    /* A key as the model is shown it leads back to the same fact. */
+    const shown = await (await createTokenizer(scope)).deep({ keys });
+    expect(JSON.stringify(shown)).not.toMatch(/pinnacle|medtech/i);
+    expect((await resolveDeep(scope, shown)).value).toEqual({ keys });
+  });
+
+  it("typed in chat it is what the tool gets, and a payer may be a person", async () => {
+    const scope = await newFiling();
+    const said = await typed(
+      scope,
+      "I have a W-2 from Best Buy, and my landlord is Dana Whitfield",
+    );
+    expect(said).toBe("I have a W-2 from [ORG-1], and my landlord is [NAME-1] [NAME-2]");
+    const { value } = await resolveDeep(scope, {
+      employer: { name: "[ORG-1]" },
+      payerName: "[NAME-1] [NAME-2]",
+      key: "w2.[ORG-1].box1",
+    });
+    expect(value).toEqual({
+      employer: { name: "Best Buy" },
+      payerName: "Dana Whitfield",
+      key: "w2.best-buy.box1",
+    });
+    await expect(resolveDeep(scope, { ein: "[ORG-1]" })).rejects.toThrow(
+      "was given as the name of a company",
+    );
+  });
+});

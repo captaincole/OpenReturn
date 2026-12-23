@@ -28,13 +28,13 @@ async function newFiling(): Promise<Scope> {
   return scope;
 }
 
-/* The taxpayer's messages in order, as the model is shown them; then the tokens of the last one. */
+/* The taxpayer's messages in order, as the model is shown them; then the numbers' tokens of the last one. */
 async function typed(scope: Scope, messages: string[], question = ""): Promise<string[]> {
   let shown = "";
   for (const message of messages) {
     shown = await (await vault.createTokenizer(scope)).text(message, question);
   }
-  return shown.match(/\[[A-Z]+-\d+\]/g) ?? [];
+  return shown.match(/\[(?!ORG)[A-Z]+-\d+\]/g) ?? [];
 }
 
 const resolve = async (scope: Scope, input: unknown) => (await resolveDeep(scope, input)).value;
@@ -218,7 +218,7 @@ describe("the model's own tool arguments label nothing", () => {
 
   it("while a field of a tool's output does", async () => {
     const scope = await newFiling();
-    const [token] = await typed(scope, ["Acme Corp (123456789)"]);
+    const [token] = await typed(scope, ["Box b (123456789)"]);
     const output = await (
       await vault.createTokenizer(scope)
     ).deep({ employer: { ein: "123456789" } });
