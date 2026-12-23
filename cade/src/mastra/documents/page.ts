@@ -52,7 +52,7 @@ export interface Limits {
 /* What the model is told of a page that was read in part. */
 export const NOTES = {
   picture: "This page also has a picture that was not read.",
-  fields: "This page also has form fields that were not read.",
+  damaged: "This page is damaged, so a part of it may be missing.",
 } as const;
 export type Note = keyof typeof NOTES;
 
