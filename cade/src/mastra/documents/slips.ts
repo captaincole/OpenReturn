@@ -4,6 +4,7 @@ import type { Page } from "./page";
 import { contactsMended, misreadContacts } from "./slipContacts";
 import { labelsMended } from "./slipLabels";
 import { numbersMended } from "./slipNumbers";
+import { placesMended } from "./slipPlaces";
 
 /*
  * What OCR misread on a page, mended or hidden before anything is looked for. The
@@ -11,10 +12,12 @@ import { numbersMended } from "./slipNumbers";
  * loses it.
  *
  * First the words, each pass on what the last one left: the labels, since every
- * later pass goes by them, then what has a form of its own. Then the page is laid
- * out, and what can't be mended is found where it stands: a phone number or an
- * address, then a number. The numbers come last because the rest of one has no form
- * at all: "720-555-010" after "Phone" would pass for an SSN that lost a digit.
+ * later pass goes by them, then what has a form of its own, the end of an address
+ * ("Denver, C0 8O212") and a phone number, an email address or a date. Then the page
+ * is laid out, and what can't be mended is found where it stands: a contact, then a
+ * number. The numbers come last because the rest of one has no form at all:
+ * "720-555-010" after "Phone" would pass for an SSN that lost a digit, and a ZIP
+ * code of nine digits for one with its dash in the wrong place.
  *
  * No pass undoes another. A word that was mended reads well to the next one, and
  * what a label called a phone number is taken when the numbers are mended.
@@ -34,7 +37,8 @@ export interface Mended {
   hidden: Found[];
 }
 
-export const overlap = (left: Span, right: Span) => left.start < right.end && left.end > right.start;
+export const overlap = (left: Span, right: Span) =>
+  left.start < right.end && left.end > right.start;
 
 /* The layout with these edits in its text, each one word now, and the words under `unsure` marked with them. */
 function edited(layout: Layout, edits: Edit[], unsure: Span[]): Layout {
@@ -56,7 +60,7 @@ function edited(layout: Layout, edits: Edit[], unsure: Span[]): Layout {
   return { text, lines };
 }
 
-const WORD_PASSES = [labelsMended, contactsMended];
+const WORD_PASSES = [labelsMended, placesMended, contactsMended];
 
 export function mended(page: Page): Mended {
   if (!page.words.some((word) => word.ocr)) return { layout: layOut(page), hidden: [] };
