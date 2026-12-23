@@ -133,6 +133,25 @@ describe("names through the tools", () => {
     });
   });
 
+  it("a key the model writes from the tokens of a name is the key the tools build", async () => {
+    const scope = await newFiling();
+    const [theo, last] = tokensOf(await typed(scope, "My son is Theo O'Brien-Ng."));
+    const { value } = await resolveDeep(scope, {
+      key: `dependent.${theo}-${last}`,
+      supportingFactKeys: [`education.credit_student.${theo}`],
+      studentSlug: theo,
+      sourceNote: `Stated by ${theo}'s parent`,
+      student: { name: `${theo} ${last}` },
+    });
+    expect(value).toEqual({
+      key: "dependent.theo-o-brien-ng",
+      supportingFactKeys: ["education.credit_student.theo"],
+      studentSlug: "theo",
+      sourceNote: "Stated by Theo's parent",
+      student: { name: "Theo O'Brien-Ng" },
+    });
+  });
+
   it("last year's names are tokens in the summary, and carried over as they were", async () => {
     const scope = await newFiling();
     await recordFact(scope, {

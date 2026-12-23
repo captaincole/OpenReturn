@@ -5,6 +5,7 @@ import { labelFromKey, valueFitsField } from "./idFields";
 import { compact, plainNumber, UNSURE } from "./idText";
 import { alike, fieldKind, isLastFour, type Kind, KINDS } from "./kinds";
 import { kindOf } from "./tokens";
+import { slugOf } from "./words";
 
 /*
  * Tokens back into values, for a tool's input (redact/withIdTokens.ts), and
@@ -88,6 +89,13 @@ const notAToken = (field: string) =>
 /* The mark after a token says how well its value was read; it is no part of the value. */
 const MARKED = new RegExp(`(${PLACEHOLDER_RE.source})${UNSURE.replace(/[()?]/g, "\\$&")}`, "g");
 
+/*
+ * A fact key, or a part of one that the model may choose ("studentSlug"). The tools
+ * build a key from a name's slug, so that is what a name's token becomes there:
+ * "dependents.[NAME-3]-[NAME-1]" is the key of "dependents.theo-whitfield".
+ */
+const SLUG_FIELD = /(?:^| )(?:slug|keys?|id)$/;
+
 /* One swap this call made: the token the model wrote and the text the tool got for it. */
 export interface Substitution {
   token: string;
@@ -117,6 +125,7 @@ function saidByNumber(entries: VaultEntry[]): Map<string, Kind[]> {
  * - alone in an ID field, with or without a period or a quote around it, the
  *   token becomes the number alone, in the one form the field takes (the nine
  *   digits of a routing number: kinds.ts, inField);
+ * - in a fact key, the token of a word becomes its slug (SLUG_FIELD);
  * - in a fact's value, a token for an amount that was taken for an account
  *   number becomes a number (factAmounts), as the model would have written it.
  *   As text the return would not count it.
@@ -148,6 +157,7 @@ export async function resolveDeep<T>(
     const words = row?.family === "word";
     const rest = text.replace(PLACEHOLDER_RE, (token) => (byToken.has(token) ? "" : token));
     const alone = rest !== text && !/[\p{L}\d]/u.test(rest);
+    const isSlug = SLUG_FIELD.test(labelFromKey(field));
     /* What the model put around the token goes, and the value stays whole: "+44 20 7946 0958". */
     const own = row && !words && alone ? text.replace(/^[^[]+|[^\]]+$/g, "") : text;
     const resolved = own.replace(PLACEHOLDER_RE, (token) => {
@@ -161,6 +171,8 @@ export async function resolveDeep<T>(
       if ((alone || !words) && !valueFitsField(field, entry.value, called)) {
         throw new Error(wrongField(field, called));
       }
+      /* No swap to undo: the slug in the output is a spelling of its own (knownNames.ts). */
+      if (isSlug && KINDS[entry.kind].family === "word") return slugOf(entry.value);
       const plain = plainNumber(entry.value);
       const real = (alone && row?.inField?.(plain, heldAs(expected!))) || plain;
       used.set(`${token} ${real}`, { token, value: real });
