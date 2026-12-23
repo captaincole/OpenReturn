@@ -166,6 +166,61 @@ describe("a number that OCR misread", () => {
       expect(text, value).toBe("[NAME-1] [NAME-2] [SSN-1] (?) Boulder");
     }
   });
+
+  it("hides most of a number in no form at all, with no label near", async () => {
+    for (const value of [
+      "s66-473826",
+      "H1-882607%",
+      "SGl-5520075%",
+      "4\u00AB8826073",
+      "41.8826073",
+      "66?-4-3826",
+      "4/1-69-1027",
+      "84-2917-463",
+      "PR.7849-2018-AC",
+      "Z666-4738",
+    ]) {
+      const { text } = await shown(scanOf([[40, 100, 9, `See ${value} here`]]));
+      expect(text.replace(/\[\w+-1\]/, ""), value).toMatch(/^See (?:PR\.)?(?: \(\?\))?%? here$/);
+    }
+  });
+
+  it("knows a label by all of its letters, cut in two or with a slip in a short word", async () => {
+    const { text, values } = await shown(
+      scanOf([
+        [40, 100, 6, "RE CIPIENT STIN"],
+        [40, 112, 9, "66G-473826"],
+        [40, 140, 9, "Check #666473826"],
+        [40, 170, 6, "Dale of birth"],
+        [40, 182, 9, "04/12/1982"],
+      ]),
+    );
+    expect(values).toEqual(["[TIN-1] 666473826", "[DOB-1982-1] 04/12/1982"]);
+    expect(text).toMatch(/^RECIPIENT'S TIN\n/);
+    expect(text).toContain("Check #[TIN-1]");
+  });
+
+  it("takes no other words for a label", () => {
+    const lines: Print[] = [
+      [40, 100, 6, "Seller's TIN"],
+      [240, 100, 6, "PAYEE'S TIN"],
+      [40, 120, 6, "Plan number"],
+      [40, 140, 6, "(a) Name"],
+      [90, 140, 6, "identification"],
+      [40, 160, 6, "telephone"],
+      [96, 160, 6, "1a"],
+      [120, 160, 6, "number"],
+    ];
+    expect(mended(scanOf(lines)).layout.text).toBe(layOut(pageOf(lines)).text);
+  });
+
+  it("asks about a code with a letter among its digits, and hides what is joined to one", async () => {
+    const shownOf = async (value: string) =>
+      (await shown(scanOf([[40, 100, 9, `Account number: ${value}`]]))).text;
+    expect(await shownOf("CRC-NPL-2018-77364")).toBe("Account number: [ACCT-1]");
+    expect(await shownOf("CRC-NPL-2U18-77364")).toBe("Account number: [ACCT-1] (?)");
+    expect(await shownOf("7849-201g-AC")).toBe("Account number: [ACCT-1] (?)");
+  });
 });
 
 describe("what OCR read that is no such number", () => {
@@ -186,6 +241,17 @@ describe("what OCR read that is no such number", () => {
     "Oakland, CA 94601-1234",
     "2024",
     "922908363",
+    "DEC-15-2024 14:30",
+    "(Rev. 1.2/3.1/2024)",
+    "2024-01-31",
+    "section 1.6050S-1",
+    "Form 1099-SA 1099-SA",
+    "1545-0008 2024",
+    "1-800-829-1040",
+    "$100,001\u2013$150,000",
+    "1250 -3375",
+    "1040/1040-SR",
+    "12.3456",
   ])("stays as it was, with and without a label near: %s", (value) => {
     const lines: Print[] = [
       [40, 100, 9, `See ${value} here`],

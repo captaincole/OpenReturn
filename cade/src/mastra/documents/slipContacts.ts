@@ -5,6 +5,7 @@ import { phoneDigits, publicLine } from "../redact/phones";
 import { column } from "./columns";
 import type { Layout } from "./layout";
 import type { Page, Word } from "./page";
+import { asDigits, digitCount, GLYPHS, MARKS } from "./slipShapes";
 
 /*
  * Phone numbers, email addresses and dates that OCR misread. "O4/l2/1982" and
@@ -16,16 +17,9 @@ import type { Page, Word } from "./page";
  * (redact/dates.ts, MISREAD), because its label may stand at the head of a table.
  */
 
-const DIGIT_OF: Record<string, string> = Object.fromEntries(
-  ["0OoQD", "1Iil|!", "2Zz", "5Ss", "6G", "8B"].flatMap(([digit, ...looks]) =>
-    looks.map((look) => [look, digit]),
-  ),
-);
 const GLYPH = "[\\dOoQDIil|!ZzSsGB]";
 /* The same with letters that may be one of two digits: enough to hide a value, and not to mend it. */
-const LOOSE = "[\\dOoQDIil|!ZzSsGBbgqAT/]";
-const asDigits = (text: string) => text.replace(/[^\d]/g, (each) => DIGIT_OF[each] ?? each);
-const digitCount = (text: string) => text.replace(/\D/g, "").length;
+const LOOSE = `[${GLYPHS}|!]`;
 
 /* Each with whatever marks a scan leaves around it: "O4/l2/1982", "7Z0-555-0101", "(720}555-O101". */
 const DATE = new RegExp(
@@ -118,16 +112,18 @@ const PARTED = new RegExp(
 /*
  * A phone number by its form alone, for a payer's in a box of several lines or one
  * in a sentence: three groups of three, three and four, a digit more or less, or
- * parted by a space. The first is in brackets, or dashes stand between them.
+ * parted by a space. The first is in brackets, or dashes, or what OCR made of them, stand
+ * between them.
  * With dashes, three, two and four are an SSN's groups, and two, three and four may
  * be a state's tax number.
  */
 const groupOf = (least: number, most: number) =>
   `(${LOOSE}(?: ?${LOOSE}){${least - 1},${most - 1}})`;
+const DASH = `[${MARKS}.]`;
 const PHONE_SHAPE = new RegExp(
   "(?<![\\w$.,/-])(?:1 ?[-.]? ?)?" +
-    `(?:[({[]{1,2} ?${groupOf(2, 4)} ?[)}\\]]{0,2} ?[-.]? ?|${groupOf(2, 4)} ?([)}\\]]|[-.]{1,2}) ?)` +
-    `${groupOf(2, 4)} ?[-.]{1,2} ?${groupOf(3, 5)}(?![\\w%/-]|[.,]\\d)`,
+    `(?:[({[]{1,2} ?${groupOf(2, 4)} ?[)}\\]]{0,2} ?${DASH}? ?|${groupOf(2, 4)} ?([)}\\]]|${DASH}{1,2}) ?)` +
+    `${groupOf(2, 4)} ?(${DASH}{0,2}) ?${groupOf(3, 5)}(?![\\w/-]|[.,]\\d)`,
   "g",
 );
 /* "612555-0184": a dash lost. */
@@ -139,18 +135,22 @@ function phonesIn(text: string): Array<{ start: number; value: string }> {
     value: match[0],
   }));
   const grouped = [...text.matchAll(PHONE_SHAPE)].flatMap((match) => {
-    const { 0: value, 1: bracketed, 2: dashed, 3: mark, 4: middle, 5: last, index: start } = match;
+    const [value, bracketed, dashed, mark, middle, dash, last] = match;
     const groups = [bracketed ?? dashed, middle, last];
     const [one, two, three] = groups.map((group) => group.replace(/ /g, "").length);
     const slips = Math.abs(one - 3) + Math.abs(two - 3) + Math.abs(three - 4);
+    /* Behind an area code in brackets the ten digits count, and with no dash after the exchange all seven. */
+    const isBehind = dash ? Math.abs(one + two + three - 10) < 2 : two + three === 7;
     /* No area code and no exchange starts with 0 or 1. */
     const isTax =
       !bracketed &&
-      /[-.]/.test(mark) &&
+      !/[)}\]]/.test(mark) &&
       (two === 2 || /^[01]/.test(dashed) || (one === 2 && /^[01]/.test(middle)));
     const digits = groups.every((group) => digitCount(group) > 0) && digitCount(value) > 5;
-    const isPhone = slips < 2 && !isTax && digits && !WELL_READ.test(value);
-    return isPhone ? [{ start, value }] : [];
+    /* A clean one is left to contacts.ts, which takes it for a number where "%" follows. */
+    const isClean = WELL_READ.test(value) && text[match.index + value.length] !== "%";
+    const isPhone = (bracketed ? isBehind : dash && slips < 2) && !isTax && digits && !isClean;
+    return isPhone ? [{ start: match.index, value }] : [];
   });
   return [...joined, ...grouped];
 }

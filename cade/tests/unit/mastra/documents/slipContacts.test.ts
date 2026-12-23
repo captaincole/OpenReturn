@@ -81,6 +81,15 @@ it("an address is always marked: a wrong letter in it looks like a right one", a
   expect(oneLine(text)).toBe("Contact: [EMAIL-1] (?)");
 });
 
+it("a phone number behind its area code is hidden whatever became of its dash", async () => {
+  for (const value of ["(704) 555=0593", "(704) 5550593", "(704) 55-03099", "(704) 555-0593%"]) {
+    const { text } = await scanned([40, 100, 9, `Call ${value} today`]);
+    expect(text, value).toMatch(/^Call \[PHONE-1\](?: \(\?\))?%? today$/);
+  }
+  const { text } = await scanned([40, 100, 9, "Loss (500) 123456 and (500) 1234.56"]);
+  expect(text).toBe("Loss (500) 123456 and (500) 1234.56");
+});
+
 it("what was read well is left as it is, and so is a page with a text of its own", async () => {
   const lines: Print[] = [
     [40, 100, 9, "Phone: (720) 555-0101, fax +44 20 7946 0958"],

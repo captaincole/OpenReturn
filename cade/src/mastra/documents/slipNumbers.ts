@@ -107,6 +107,15 @@ const isRead = (raw: string, sure: boolean) =>
   (CLEAN.test(raw) && (sure || !/^\d{9}$/.test(raw) || ssaShapeValid(raw) || raw.endsWith("0000")));
 /* The same for an account or another identifier: a word, or groups of digits. */
 const WORDS = /^(?:[a-z\d]+(?:[-./][a-z\d]+)*|\d+(?: \d+)+)$/i;
+/* "2U18", "s21": one letter in a group of digits, or a small one beside it. */
+const ODD = /(?<![A-Za-z\d])(?:\d+[A-Za-z]\d+|[a-z]\d+|\d+[a-z])(?![A-Za-z\d])/;
+
+/* With what is joined to it: "PR-7849-201" and "g-AC" are one number. */
+function wholeOf(text: string, { start, end }: Span): Span {
+  const before = /[\p{L}\d-]*$/u.exec(text.slice(Math.max(0, start - 20), start))![0];
+  const after = /^[\p{L}\d-]*/u.exec(text.slice(end, end + 20))![0];
+  return { start: start - before.length, end: end + after.length };
+}
 
 /* A form's name: "1099-INT", "SSA-1099". */
 const FORM = /^(?:\d{3,4}-?[A-Z]{1,5}|[A-Z]{1,3}-?\d{1,4}[A-Z]?)$/i;
@@ -280,9 +289,10 @@ export function numbersMended(layout: Layout, taken: ReadonlyArray<Span>): Mende
       edits.push({ start, end, text: number });
       continue;
     }
-    hidden.push({ kind, start, end, explicit: false });
-    /* An account number may well have letters: only odd marks in it say that it was misread. */
-    if (isTax(kind) || !WORDS.test(raw)) unsure.push({ start, end });
+    const whole = wholeOf(layout.text, { start, end });
+    hidden.push({ kind, ...whole, explicit: false });
+    /* An account number may well have letters: only odd marks and odd places say that it was misread. */
+    if (isTax(kind) || !WORDS.test(raw) || ODD.test(raw)) unsure.push(whole);
   }
   const amounts = oddAmounts(layout, claims);
   return { edits: [...edits, ...amounts.edits], hidden, unsure: [...unsure, ...amounts.unsure] };
