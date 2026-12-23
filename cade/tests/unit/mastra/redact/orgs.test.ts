@@ -50,6 +50,7 @@ describe("the name of a company", () => {
     ["Name of partnership/entity name", "I2 Retirement plan (IRA/SEP/Keogh)"],
     ["entity name", "Trust/estate"],
     ["PAYER'S name", "Dana Whitfield"],
+    ["(b) Employer", "(c) Excess inclusion from"],
     ["Employer's name, address, and ZIP code", "Batch #02871"],
     ["PAYER'S name", "WHITFIELD, DANA R"],
     ["Form name", "Acme Widgets"],
@@ -90,7 +91,15 @@ describe("the name of a company", () => {
     ["Closing Disclosure\nStatement date 6/1/2024", []],
     ["Form 1040\nU.S. Individual Income Tax Return\n(800) 829-1040", []],
     ["Notes\nBright Beginnings\n(512) 555-0101", []],
-  ])("at the head of a document: %j", (text, expected) => expect(orgs(text)).toEqual(expected));
+  ])("at the head of a page: %j", (text, expected) => {
+    const page = { boxed: [], whole: () => true };
+    const found = findAllIds(text, [], "", page).filter(({ kind }) => kind === "ORG");
+    expect(found.map(({ value }) => value)).toEqual(expected);
+  });
+
+  it("and not in the first line of a message", () => {
+    expect(orgs("Hey there Cade\nwrong 1099, a letter")).toEqual([]);
+  });
 
   it("with no dash that parts it from its address, and no break in a field", () => {
     expect(orgs("Okonedo Basin Minerals \u2014\n12 Elm St\nReno, NV 89501")).toEqual([
@@ -271,7 +280,7 @@ describe("what stays readable", () => {
     "interest from Treasury bonds. I paid FICA and Medicare. We paid California tax. I joined in June. Congress gave us a break",
     "My employer is remote. The school is public. I drive for work. Which 1099 do I need?",
     "Payoff of First Mortgage Loan. Total Amount of the PTEP Group",
-    "the American Rescue Plan Act, Health Insurance, Property Management, Social Services",
+    "the American Rescue Plan Act, Health Insurance, Property Management, Uniformed Services",
   ])("%j", (text) => expect(orgs(text)).toEqual([]));
 });
 

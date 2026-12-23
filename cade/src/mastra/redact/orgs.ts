@@ -1,4 +1,5 @@
 import { type Cell, isStreetLine, labeledIn, overAddressesIn, rowsOf } from "./columns";
+import type { OnPage } from "./find";
 import type { Found } from "./idFields";
 import { labelFromPrint } from "./idFields";
 import { type Reading, TOKEN_CHAR } from "./idText";
@@ -26,9 +27,9 @@ import { fold, isEverydayText, isOneWord, isOwnWord } from "./words";
  * tool wants a part of it. As with people (names.ts), something must say that one
  * stands there:
  *
- * - a field, a box ("PAYER'S name"), or the place over an address;
- * - an ending that only a company has: "Cottonwood Mineral Partners LP";
- * - what is written before it: "a W-2 from", "I work at";
+ * - a field, a box ("PAYER'S name"), the head of a page, or the place over an address;
+ * - an ending that a company has (orgEndings.ts): "Cottonwood Mineral Partners LP";
+ * - what is written before or after it: "a W-2 from", "sent me a 1099" (orgTalk.ts);
  * - Cade's question, when the taxpayer answers it.
  *
  * What stays readable, because the return turns on it: public bodies (orgWords.ts),
@@ -124,7 +125,7 @@ function underLabel(src: string, cells: Cell[], label: string): Span[] {
 }
 
 const COLON = /([^\n|;:.,]{2,60}):[ \t]*(?=\S)/g;
-function inColumns(src: string): Span[] {
+function inColumns(src: string, isPage: boolean): Span[] {
   const rows = rowsOf(src);
   return [
     ...labeledIn(rows).flatMap(({ label, values }) =>
@@ -137,16 +138,16 @@ function inColumns(src: string): Span[] {
     ...overAddressesIn(rows).flatMap((cells) =>
       cells.flatMap(({ start }) => firmAt(src, start, "address").map(guess)),
     ),
-    ...inHead(src, rows),
+    ...(isPage ? inHead(src, rows) : []),
   ];
 }
 
 /*
- * The head of a document: the first line, when what comes next says how to reach who
+ * The head of a document's page: the first line, when what comes next says how to reach who
  * wrote it, or what the document is: "Okonedo Dental    INVOICE", "Little Acorns / (512) 555-0101".
  */
 const HEADED =
-  /^(?:(?:phone|tel|fax|call|office|cell)\b.{0,3})?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}|^\S+@\S+\.\w|^(?:https?:\/\/)?(?:www\.)?[\w-]+\.(?:[\w-]+\.)*[a-z]{2,}\b|\b(?:e?in|tax id|license|invoice|receipt|statements?|summary|1099|1098|k-1|w-2|letter|bill|report)\b/i;
+  /^(?:(?:phone|tel|fax|call|office|cell)\b.{0,3})?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}|^\S+@\S+\.\w|^(?:https?:\/\/)?(?:www\.)?[\w-]+\.(?:[\w-]+\.)*[a-z]{2,}\b|\b(?:ein|tax id|license|invoice|receipt|statements?|summary|1099|1098|k-1|w-2|letter|bill|report)\b/i;
 function inHead(src: string, rows: Cell[][]): Span[] {
   const [first = [], second = []] = rows.filter((cells) => cells.length > 0);
   const next = [...first.slice(1), ...second];
@@ -242,7 +243,7 @@ function inField(src: string, from: number): Span[] {
   if (
     !value ||
     value.length > 120 ||
-    /[\n=]|:(?:\s|$)|^[A-Z]\d{1,2} /.test(value) ||
+    /[\n=]|:(?:\s|$)|^(?:[A-Z]\d{1,2}|\([a-z]\)) /.test(value) ||
     !/\p{L}{2}/u.test(value)
   )
     return [];
@@ -257,7 +258,7 @@ function inField(src: string, from: number): Span[] {
 const touchesToken = (src: string, { start, end }: Span) =>
   src.slice(Math.max(0, start - 2), end + 2).includes(TOKEN_CHAR);
 
-export function findOrgs({ src, from }: Reading, context: string): Found[] {
+export function findOrgs({ src, from }: Reading, context: string, page?: OnPage): Found[] {
   const text = src.slice(from);
   if (!/\p{L}{2}/u.test(text)) return [];
   const asked = /[^a-z\d ]/.test(context);
@@ -265,7 +266,12 @@ export function findOrgs({ src, from }: Reading, context: string): Found[] {
   const inText =
     (context && !asked) || isOneWord(text)
       ? []
-      : [...inColumns(text), ...afterColons(text), ...byEnding(text), ...orgsInTalk(text)];
+      : [
+          ...inColumns(text, page !== undefined),
+          ...afterColons(text),
+          ...byEnding(text),
+          ...orgsInTalk(text),
+        ];
   const spans = [
     ...(fieldKind(context) === "ORG" ? inField(own, from) : []),
     ...(context && !asked ? byLabel(own, from, context) : []),
