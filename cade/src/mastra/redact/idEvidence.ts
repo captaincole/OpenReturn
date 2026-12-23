@@ -7,9 +7,9 @@ import {
   NUMBER_WORDS,
   OTHER_FIELD_LABELS,
   POSITIVE_WORDS,
-  STATE_CODES,
 } from "./idLabels";
 import { abaChecksumValid, type Reading, type Run, TOKEN_CHAR, valueAt } from "./idText";
+import { STATE_CODES } from "./placeWords";
 
 /*
  * The evidence around a number: the labels before it and the few phrases that
@@ -265,9 +265,10 @@ export const otherFieldBefore = (before: string) => OTHER_FIELD.test(before);
  * A ZIP+4 written without its dash stands in an address: a place name, a comma
  * and a state code. "OK, 666123456" and "ID 666123456" have no such form.
  */
-const ADDRESS_BEFORE = new RegExp(`[A-Za-z.]\\s*,\\s*(?:${STATE_CODES})\\s+$`);
+const STATE = STATE_CODES.join("|");
+const ADDRESS_BEFORE = new RegExp(`[A-Za-z.]\\s*,\\s*(?:${STATE})\\s+$`);
 /* "Oakland CA 94606-1234" has none of that comma: a state code alone parts a dashed ZIP+4 from an SSN. */
-const STATE_BEFORE = new RegExp(`(?<![A-Za-z])(?:${STATE_CODES})\\s+$`);
+const STATE_BEFORE = new RegExp(`(?<![A-Za-z])(?:${STATE})\\s+$`);
 export const stateBefore = (src: string, start: number) =>
   STATE_BEFORE.test(src.slice(Math.max(0, start - 6), start));
 export const addressBefore = (src: string, start: number) =>

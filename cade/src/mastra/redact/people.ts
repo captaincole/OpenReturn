@@ -6,6 +6,7 @@ import {
   isEveryday,
   isEverydayText,
   isGiven,
+  MONTH,
   PARTICLES,
   sameCase,
 } from "./words";
@@ -94,8 +95,7 @@ export interface Reads {
 type Order = Reads & { turned: boolean };
 
 /* A date, "May 3", "April 12, 1982", "Jan-May 2025", or what Schedule SE asks about. */
-const NOBODY =
-  /(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:-[a-z]+)?\.? \d|christian science/iy;
+const NOBODY = new RegExp(`${MONTH}(?:-[a-z]+)?\\.? \\d|christian science`, "iy");
 
 /*
  * One word of a name with the particle that belongs to it: "de la Cruz". The one place

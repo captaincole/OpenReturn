@@ -1,5 +1,5 @@
 import type { Found } from "./idFields";
-import { NO_NAME } from "./nameLabels";
+import { FIRM, NO_NAME } from "./nameLabels";
 import { inSlot, isBusiness, isSomeone, isWrap, looksNamed, type Person, personAt } from "./people";
 import {
   fold,
@@ -277,8 +277,7 @@ export const namesInText = (src: string): Span[] => [
 /* Whether Cade's message asks for a person's name. */
 const REQUEST = /\b(?:tell|give|share|type|enter|provide|confirm|need|send|spell)\b/i;
 const ASKS_NAME = /\bnames?\b|\bwho(?:['\u2019]s| is| are| was)\b|\bwhat should i call you\b/i;
-const THING =
-  "(?:employer|company|business|bank|payer|lender|firm|school|college|university|form|file|fund|plan|street|county|city|provider|daycare|preschool|broker|brokerage|insurer|insurance|servicer|institution|organization|charity|trust|agency|account|property|activity)";
+const THING = `(?:${FIRM}|form|file|fund|plan|street|county|city|insurer|insurance|trust|agency|account|property|activity)`;
 const OF_THING = new RegExp(
   `\\b${THING}(?:['\u2019]s?)?\\b[^.?!]*\\bnames?\\b|\\bnames? of (?:the|your|this|that|each|any) (?:\\w+ )?${THING}\\b|\\bwho (?:is|was|are|were) (?:the|your) (?:\\w+ )?${THING}\\b`,
   "i",

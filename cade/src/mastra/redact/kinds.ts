@@ -3,6 +3,7 @@ import { dateForField, dayKeys, yearIn } from "./dates";
 import { ID_LABELS } from "./idLabels";
 import { abaChecksumValid, compact, plainNumber, spelling } from "./idText";
 import { orgKey } from "./knownOrgs";
+import { FIRM } from "./nameLabels";
 import { emailForField, phoneDigits, phoneForField, phoneLike } from "./phones";
 import { cityKey, streetKey, streetName } from "./placeWords";
 import { fold, slugOf } from "./words";
@@ -103,8 +104,9 @@ const NAME_FIELDS =
   "name at birth|names on return";
 
 /* A field that holds the name of an employer, a payer or a school, also one that is only called so. */
-const ORG_FIELD =
-  /(?:^| )(?:employer|payer|payor|lender|filer|issuer|insurer|vendor|provider|institution|school|college|partnership|corporation|entity|business|firm|company|trust|estate|plan|broker|donee|charity|organization|custodian|servicer|landlord|bank|seller) name$|^(?:employer|payer|payor|lender|institution|doing business as|dba)$/;
+const ORG_FIELD = new RegExp(
+  `(?:^| )(?:${FIRM}|filer|issuer|insurer|vendor|partnership|corporation|entity|trust|estate|plan|donee|custodian|seller) name$|^(?:employer|payer|payor|lender|institution|doing business as|dba)$`,
+);
 
 /* A line break or a gap inside a value is the document's, and no part of it. */
 const onOneLine = (value: string) => value.replace(/\s+/g, " ");

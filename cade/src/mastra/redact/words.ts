@@ -1,5 +1,6 @@
 import { type Reading, TOKEN_CHAR } from "./idText";
 import { OWN_WORDS } from "./ownWords";
+import { ALSO_WORDS, STATE_CODES } from "./placeWords";
 import { EVERYDAY_WORDS, GIVEN_NAMES } from "./wordLists";
 
 /*
@@ -84,6 +85,9 @@ export const sameCase = (left: string, right: string) => isUpper(left) === isUpp
 export const PARTICLES =
   "de la|de las|de los|de|del|della|di|da|do|dos|das|du|des|van der|van den|van de|van|von der|von|ter|ten|bin|ibn|st\\.?|saint";
 
+/* A month as a text writes it, "Jan", "sept", "September". */
+export const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
+
 /* Verbs of every second sentence: in small letters never a name. */
 export const VERBS = new Set(["will", "may"]);
 
@@ -93,23 +97,7 @@ export const PLACE_BEFORE =
 /* "Carson Street", "Jackson Heights", "Dallas, TX": what follows says that a place is meant. */
 const PLACE_AFTER =
   /^,? (?:street|st|ave|avenue|blvd|boulevard|rd|road|dr|drive|ln|lane|way|hwy|highway|pkwy|parkway|freeway|fwy|expressway|turnpike|trail|circle|terrace|crossing|court|place|plaza|city|county|heights|beach|springs|valley|hills|falls|island|creek|river|bay|village|township)(?!\p{L})/iu;
-const STATE_AFTER =
-  /^(,?) (A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])(?![\p{L}\d])( +\d{5})?/u;
-/* In a line of capitals these are a word or a last name as well: "KEVIN NG OR", "JENNY MA". */
-const ALSO_WORDS = new Set([
-  "AL",
-  "DE",
-  "HI",
-  "ID",
-  "IN",
-  "LA",
-  "MA",
-  "ME",
-  "OH",
-  "OK",
-  "OR",
-  "PA",
-]);
+const STATE_AFTER = new RegExp(`^(,?) (${STATE_CODES.join("|")})(?![\\p{L}\\d])( +\\d{5})?`, "u");
 export function isPlaceNext(src: string, end: number): boolean {
   const next = src.slice(end, end + 14);
   if (PLACE_AFTER.test(next)) return true;

@@ -1,8 +1,9 @@
 import { identifierLike, NINE_SHAPED } from "./idAccounts";
 import { type Found, isClaimNumber, labelFromPrint } from "./idFields";
-import { NOT_IDENTIFIERS, STATE_CODES } from "./idLabels";
+import { NOT_IDENTIFIERS } from "./idLabels";
 import { valueAt } from "./idText";
 import { fieldKind, isMasked, type Kind } from "./kinds";
+import { STATE_CODES } from "./placeWords";
 
 /*
  * Identifiers that a page names. In a chat only a few labels count, because
@@ -46,7 +47,7 @@ function isCode(value: string, label: string): boolean {
 }
 
 /* "NC NC-984-29173", "TX / 27-184-6193": the state in front stays in the clear, and so does a "#". */
-const IN_FRONT = new RegExp(`^(?:(?:${STATE_CODES})(?: ?/ ?| )|#)(?=\\S)`);
+const IN_FRONT = new RegExp(`^(?:(?:${STATE_CODES.join("|")})(?: ?/ ?| )|#)(?=\\S)`);
 
 /* The identifiers in a box with this label. A column has one on each of its lines. */
 export function boxedIds(text: string, label: string): Found[] {

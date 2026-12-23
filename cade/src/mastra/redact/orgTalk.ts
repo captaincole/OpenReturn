@@ -2,7 +2,7 @@ import type { Found } from "./idFields";
 import { FIRM } from "./nameLabels";
 import { isLabelText, isPersonName, isPublicBody, NO_ANSWER } from "./orgWords";
 import { isState } from "./placeWords";
-import { fold, isEverydayText, isOwnText, isOwnWord } from "./words";
+import { fold, isEverydayText, isOwnText, isOwnWord, MONTH } from "./words";
 
 /*
  * The names of employers, payers, banks and schools in what people type: "I have a W-2
@@ -62,8 +62,7 @@ const AND_ANOTHER = /^,? (?:and|&|or) (?=\p{L})|^, (?=\p{Lu})/u;
 /* "from Mom", "one from Texas", "the job at Schedule C", "from March", "at Costco and I'm". */
 const NO_FIRM =
   /^(?:(?:my |our )?(?:mom|dad|mother|father|parents?|grandma|grandpa|aunt|uncle)|(?:i|he|she|they)(?:['\u2019]\p{L}+)?|congress|form|schedule|box|line|part|page|prior|last)(?!\p{L})/iu;
-const DATES =
-  /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|^(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i;
+const DATES = new RegExp(`^(?:${MONTH}|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\\b`, "i");
 
 /* "Bridge and Tunnel Authority" is one body, and not two. */
 const BOTH_PUBLIC =
