@@ -6,7 +6,7 @@ import type {
   Processor,
 } from "@mastra/core/processors";
 import { createTokenizer, type Tokenizer } from "../db/idVault";
-import { documentMessage } from "../documents/forModel";
+import { documentMessage, messageText } from "../documents/forModel";
 import { redactIds } from "../models";
 import {
   ATTACHMENT_WITHHELD,
@@ -128,7 +128,7 @@ async function tokenizePart(
   switch (part.type) {
     case "text": {
       const text = String(part.text ?? "");
-      const next = await tokenizer.text(text, context);
+      const next = await messageText(tokenizer, text, context);
       return next === text ? part : { ...part, text: next };
     }
     case "reasoning":
@@ -189,7 +189,7 @@ async function tokenizeMessage(
   let changed = nextParts !== parts;
   const next = { ...content, parts: nextParts } as typeof content;
   if (typeof content.content === "string") {
-    next.content = await tokenizer.text(content.content, context);
+    next.content = await messageText(tokenizer, content.content, context);
     changed ||= next.content !== content.content;
   }
   /* The legacy copy of the reasoning goes with its block: Mastra would replay it. */

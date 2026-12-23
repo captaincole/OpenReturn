@@ -1,8 +1,8 @@
 import type { Tokenizer } from "../db/idVault";
-import { findIds } from "../redact/find";
+import { findIds, withTokens } from "../redact/find";
 import { type Found, labelFromPrint } from "../redact/idFields";
 import { boxedIds, namedIds } from "../redact/idPrinted";
-import { Claims, UNSURE } from "../redact/idText";
+import { Claims, cusipValid, UNSURE } from "../redact/idText";
 import { type Kind, KINDS } from "../redact/kinds";
 import { type Box, boxesOf } from "./boxes";
 import { layOut } from "./layout";
@@ -191,4 +191,23 @@ export async function documentMessage(
     ),
     `[End of document "${title}"]`,
   ].join("\n");
+}
+
+const DOCUMENT = /^\[Document "[^"\n]*", \d+ pages?, read on the user's computer\]\n/;
+
+/*
+ * A text part of a message, on its way to a model. A document's text comes by once
+ * more in every request after the one that read it, with nothing left but the words.
+ * It is still a page: "5,270.00" at the end of one line and "1800" at the start of
+ * the next are no number, as they might be in what a person writes. Nor is a CUSIP
+ * that the page named and the words alone do not.
+ */
+export async function messageText(
+  tokenizer: Tokenizer,
+  text: string,
+  context: string,
+): Promise<string> {
+  if (!DOCUMENT.test(text)) return tokenizer.text(text, context);
+  const whole = (value: string) => isWhole(value) && !cusipValid(value);
+  return withTokens(text, await tokenizer.spans(text, { boxed: [], whole }));
 }

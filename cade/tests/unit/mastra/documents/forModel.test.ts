@@ -12,7 +12,7 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 
 const filings = await import("../../../../src/mastra/db/filings");
 const { createTokenizer } = await import("../../../../src/mastra/db/idVault");
-const { documentMessage, withPageTokens } =
+const { documentMessage, messageText, withPageTokens } =
   await import("../../../../src/mastra/documents/forModel");
 
 const newTokenizer = async () => {
@@ -115,5 +115,38 @@ describe("documentMessage", () => {
     expect(await documentMessage(tokenizer, { name: "w2.pdf" })).toBe(
       `[Document "w2.pdf" was not read. ${REFUSALS.link}]`,
     );
+  });
+});
+
+describe("messageText", () => {
+  const page = (...lines: string[]) =>
+    [
+      `[Document "w2.pdf", 1 page, read on the user's computer]`,
+      "--- Page 1 ---",
+      ...lines,
+      `[End of document "w2.pdf"]`,
+    ].join("\n");
+
+  it("leaves a saved page as it is in later requests, amounts and a CUSIP included", async () => {
+    const saved = page(
+      "Social security wages  Social security tax withheld   15,111   937",
+      "124 Example Street",
+      "TOTAL STOCK MARKET ETF   922908769   240",
+    );
+    expect(await messageText(await newTokenizer(), saved, "")).toBe(saved);
+  });
+
+  it("covers in it what is known by now, and what still has the form of a number", async () => {
+    const tokenizer = await newTokenizer();
+    await messageText(tokenizer, "My account number is 0012345678", "");
+    expect(await messageText(tokenizer, page("See 0012345678", "SSN 666-47-3826"), "")).toBe(
+      page("See [ACCT-1]", "SSN [SSN-1]"),
+    );
+  });
+
+  it("reads what a person writes by the rules of a chat, whatever it quotes", async () => {
+    const typed =
+      'SSN 666\n47\n3826, see [Document "w2.pdf", 1 page, read on the user\'s computer]';
+    expect(await messageText(await newTokenizer(), typed, "")).toMatch(/^SSN \[SSN-1\], see /);
   });
 });

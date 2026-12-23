@@ -17,7 +17,7 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 
 const filings = await import("../../../../src/mastra/db/filings");
 const { allValues, createTokenizer } = await import("../../../../src/mastra/db/idVault");
-const { withPageTokens } = await import("../../../../src/mastra/documents/forModel");
+const { messageText, withPageTokens } = await import("../../../../src/mastra/documents/forModel");
 const { layOut } = await import("../../../../src/mastra/documents/layout");
 const { readDocument } = await import("../../../../src/mastra/documents/read");
 
@@ -39,6 +39,8 @@ interface Shown {
   page: number;
   before: string;
   after: string;
+  /* As the requests after the first one send it. */
+  again: string;
 }
 const pages: Shown[] = [];
 const taken: Array<VaultEntry & { file: string }> = [];
@@ -52,13 +54,16 @@ beforeAll(async () => {
     if ("refused" in read) throw new Error(`${file} was refused`);
     const shown = await withPageTokens(await createTokenizer(scope), read.pages);
     const name = `${path.basename(path.dirname(path.dirname(file)))}/${path.basename(file)}`;
+    const later = await createTokenizer(scope);
+    const first = `[Document "${path.basename(file)}", 1 page, read on the user's computer]\n`;
     for (const [index, page] of read.pages.entries()) {
       if ("refused" in page) {
         refused.push(`${name} ${page.number}`);
         continue;
       }
       const [before, after] = [layOut(page).text, shown[index].text];
-      pages.push({ file: name, page: page.number, before, after });
+      const again = (await messageText(later, first + after, "")).slice(first.length);
+      pages.push({ file: name, page: page.number, before, after, again });
     }
     taken.push(...(await allValues(scope)).map((entry) => ({ ...entry, file: name })));
   }
@@ -103,6 +108,10 @@ describe("the engine's source documents", () => {
       });
     });
     expect(lost).toEqual([]);
+  });
+
+  it("are the same in every later request", () => {
+    expect(inPages(({ after, again }) => (again === after ? [] : [again]))).toEqual([]);
   });
 
   it("have no amount, date or year among what was taken", () => {
