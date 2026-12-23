@@ -1,4 +1,4 @@
-import { isStreetLine, labeledIn, overAddressesIn } from "./columns";
+import { afterColonsIn, isStreetLine, labeledIn, overAddressesIn } from "./columns";
 import type { OnPage } from "./find";
 import { type Cell, rowsOf } from "./grid";
 import type { Found } from "./idFields";
@@ -125,7 +125,6 @@ function underLabel(src: string, cells: Cell[], label: string): Span[] {
   return [...found, ...cells.slice(1, street).flatMap(({ start }) => firmAt(src, start))];
 }
 
-const COLON = /([^\n|;:.,]{2,60}):[ \t]*(?=\S)/g;
 function inColumns(src: string, isPage: boolean): Span[] {
   const rows = rowsOf(src);
   return [
@@ -158,11 +157,6 @@ function inHead(src: string, rows: Cell[][]): Span[] {
       : [],
   );
 }
-const afterColons = (src: string): Span[] =>
-  [...src.matchAll(COLON)].flatMap(({ index, 0: match, 1: label }) =>
-    byLabel(src, index + match.length, labelFromPrint(label.split(/ {2,}/).at(-1)!), true),
-  );
-
 /*
  * "NVIDIA CORP" in a list of trades or holdings, or as what someone sold, is a security
  * that is held, and nobody's employer: the return names it. What says so stands right at
@@ -269,7 +263,7 @@ export function findOrgs({ src, from }: Reading, context: string, page?: OnPage)
       ? []
       : [
           ...inColumns(text, page !== undefined),
-          ...afterColons(text),
+          ...afterColonsIn(text).flatMap(({ label, start }) => byLabel(text, start, label, true)),
           ...byEnding(text),
           ...orgsInTalk(text),
         ];

@@ -42,6 +42,19 @@ function valuesOf(rows: Cell[][], row: number, label: Cell): Labeled["values"] {
   return values;
 }
 
+/* "Your signature: Magnus E. …": each label with a colon after it, and where its value starts. */
+const COLON = /([^\n|;:.,]{2,60}):[ \t]*(?=\S)/g;
+export const afterColonsIn = (src: string) =>
+  [...src.matchAll(COLON)].map(({ index, 0: { length }, 1: label }) => ({
+    label: labelFromPrint(
+      label
+        .trimEnd()
+        .split(/ {2,}|\t/)
+        .at(-1)!,
+    ),
+    start: index + length,
+  }));
+
 const LONGEST_LABEL = 160;
 /* Over a column that lists people one such word is enough: "Child    Date of birth". */
 const NAMES_UNDER = /name|signature|^(?:child(?:ren)?|(?:dependent|student|patient|employee)s?)$/i;

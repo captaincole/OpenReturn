@@ -82,6 +82,7 @@ describe("under a label or in a field", () => {
     expect(names("Your signature: Dana Whitfield    Your occupation: Mechanical Engineer")).toEqual(
       ["Dana", "Whitfield"],
     );
+    expect(names("Owner  :  Okonedo Adeyemi")).toEqual(["Okonedo", "Adeyemi"]);
     expect(names("Account: 12  Holder: Dana Whitfield | Partner: PRICE, WILL T.")).toEqual([
       "Dana",
       "Whitfield",

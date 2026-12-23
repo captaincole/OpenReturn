@@ -1,4 +1,4 @@
-import { addressLines } from "./columns";
+import { addressLines, afterColonsIn } from "./columns";
 import type { Found } from "./idFields";
 import { labelFromKey, labelFromPrint } from "./idFields";
 import { type Reading, TOKEN_CHAR } from "./idText";
@@ -101,19 +101,11 @@ function inSerialized(src: string): Span[] {
 }
 
 /* "Your signature: Magnus E. …   Your occupation: …": a label, a colon and a value in one line. */
-const COLON = /:[ \t]*(?=[\p{L}])/gu;
-const BEFORE_COLON = /(?:^|\n|  +|\t|[|;.,] ?|\) ?)([^\n|;:.,]{2,60})$/;
-function afterColons(src: string): Span[] {
-  return [...src.matchAll(COLON)].flatMap((colon) => {
-    const before = BEFORE_COLON.exec(src.slice(Math.max(0, colon.index - 64), colon.index));
-    const label = before && labelFromPrint(before[1]);
-    if (!label || !nameLabel(label)) return [];
-    const start = colon.index + colon[0].length;
-    const stop = src.slice(start).search(/[\n\t|]/);
-    const line = src.slice(0, stop < 0 ? src.length : start + stop);
-    return underLabel(line, start, label, false);
+const afterColons = (src: string): Span[] =>
+  afterColonsIn(src).flatMap(({ label, start }) => {
+    const [value] = src.slice(start).split(/[\n\t|]/, 1);
+    return underLabel(src.slice(0, start + value.length), start, label, false);
   });
-}
 
 /* "Preparer's name Amanda Chen, CPA": the label and the value run on in one line of print. */
 const RUNS_ON = /\b(\p{L}+['\u2019]s) name (?=\p{Lu})/gu;
