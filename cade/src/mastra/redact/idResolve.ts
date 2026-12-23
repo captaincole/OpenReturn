@@ -1,7 +1,7 @@
 import { PLACEHOLDER_KINDS, PLACEHOLDER_RE, PLACEHOLDER_YEAR } from "@openreturn/engine";
 import type { Scope } from "../db/appDb";
 import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
-import { labelFromKey, valueFitsField } from "./idFields";
+import { isNarrative, labelFromKey, valueFitsField } from "./idFields";
 import { compact, plainNumber, UNSURE } from "./idText";
 import { alike, fieldKind, isLastFour, type Kind, KINDS } from "./kinds";
 import { kindOf } from "./tokens";
@@ -9,14 +9,15 @@ import { slugOf } from "./words";
 
 /*
  * Tokens back into values, for a tool's input (redact/withIdTokens.ts), and
- * the four refusals that keep a wrong one out of the return:
+ * the five refusals that keep a wrong one out of the return:
  *
  * - a token this filing never issued (the model made it up);
  * - a value in a field of another kind: the spouse's SSN in routingNumber;
  * - an SSN of which the document shows only the last four digits, in a field that
  *   holds a tax ID;
- * - a miscopied token in a field that holds an ID: "[ACCOUNT-1]" or "ACCT#1"
- *   would otherwise be stored, and printed, as the account number.
+ * - a miscopied token: "[ACCOUNT-1]" or "ORG-1" would otherwise be stored, and
+ *   printed, as the account number or the payer;
+ * - a value that still has the mark of what was hard to read.
  *
  * Each refusal tells the model what to do next and holds no value.
  */
@@ -65,10 +66,22 @@ function maskedNumber(field: string, masked: VaultEntry, entries: VaultEntry[]):
 }
 
 /*
- * What a model writes when it copies a token wrongly: brackets around anything
- * else, a kind word alone or with a small number ("REDACTED", "ACCT#1", "ssn 2"),
- * or that among other words ("the ACCT-1 token"). No ID looks like that, so in a
- * field that holds an ID it is never the value.
+ * What a model writes when it copies a token wrongly. In any field: a token in small
+ * letters, with a space, or short of a bracket ("[org-1]", "[ORG-1", "ORG-1"), and one
+ * of a kind there is not ("[PAYER-1]"). It would be stored as the payer's name.
+ */
+const NUMBER = String.raw`${PLACEHOLDER_YEAR}\d{1,3}[a-z]?`;
+const TOKEN_WORDS = PLACEHOLDER_KINDS.join("|");
+const MISCOPIED = [
+  new RegExp(String.raw`\[(?:${TOKEN_WORDS})[-_ ]?${NUMBER}(?!\w)`, "i"),
+  new RegExp(String.raw`(?<!\w)(?:${TOKEN_WORDS})-${NUMBER}\]`, "i"),
+  new RegExp(String.raw`^\W*(?:${TOKEN_WORDS})-${NUMBER}\W*$`, "i"),
+  /^\[(?=\d*[A-Z])[A-Z\d]{3,}-\d{1,3}\]$/,
+];
+/*
+ * In a field that holds an ID also brackets around anything else, a kind word alone or
+ * with a small number ("REDACTED", "ACCT#1", "ssn 2"), or that among other words ("the
+ * ACCT-1 token"): no ID looks like that. A payer may well be called "Bank 1".
  */
 const KIND_WORDS = [...PLACEHOLDER_KINDS, "ACCOUNT", "ROUTING", "BANK", "REDACTED"].join("|");
 /* The year of a birth date's token, however it is joined on: "DOB 1982-1". */
@@ -78,17 +91,38 @@ const KIND_WORD_ALONE = new RegExp(
     `|(?<![a-z0-9])(?:${KIND_WORDS})[-_ #]*${YEAR}\\d{1,2}[a-z]?(?![a-z0-9-])`,
   "i",
 );
-/* A payer may well be called "Bank 1": in a field of words, only a token without its brackets. */
-const TOKEN_ALONE = new RegExp(
-  `^(?:${PLACEHOLDER_KINDS.join("|")})-${PLACEHOLDER_YEAR}\\d{1,3}[a-z]?$`,
-  "i",
-);
+/* A property's name has no field to name. */
+const named = (field: string) => field || "a property's name";
 const notAToken = (field: string) =>
-  `The value for ${field} is not a token from this conversation. Nothing was done. ` +
+  `The value for ${named(field)} is not a token from this conversation. Nothing was done. ` +
   `Pass the token exactly as it was shown, brackets included, or ask the taxpayer for the value.`;
 
-/* The mark after a token says how well its value was read; it is no part of the value. */
-const MARKED = new RegExp(`(${PLACEHOLDER_RE.source})${UNSURE.replace(/[()?]/g, "\\$&")}`, "g");
+/*
+ * A value that is passed with its mark (documents/forModel.ts) was not asked about, and
+ * nothing that is stored could show the doubt. In the model's own words it is no value.
+ */
+const MARK = UNSURE.trim();
+const isOwnWords = (label: string) => isNarrative(label) || /^(?:title|detail)$/.test(label);
+const stillUnsure = (field: string) =>
+  `The value for ${named(field)} is marked ${MARK}: it was hard to read. Nothing was done. ` +
+  `Ask the taxpayer to confirm it or to type it, then pass it without the mark.`;
+
+/* `rest` is what stands around the filing's tokens. */
+function refuseByForm(text: string, field: string, rest: string): void {
+  const label = labelFromKey(field);
+  if (text.includes(MARK) && !isOwnWords(label)) throw new Error(stillUnsure(field));
+  const kind = fieldKind(label);
+  const row = kind && KINDS[kind];
+  /* "id1@example.com" starts like a token's name and is an address. */
+  const holdsId = row && row.family !== "word" && !(row.family === "contact" && row.fits(text));
+  const others = text.replace(PLACEHOLDER_RE, "");
+  if (
+    (row && /[[\]]/.test(rest)) ||
+    (holdsId && rest === text && KIND_WORD_ALONE.test(text)) ||
+    MISCOPIED.some((form) => form.test(others))
+  )
+    throw new Error(notAToken(field));
+}
 
 /*
  * A fact key, or a part of one that the model may choose ("studentSlug"). The tools
@@ -148,17 +182,18 @@ export async function resolveDeep<T>(
   if (redacting && unknown.length > 0) throw new UnknownTokenError(unknown);
   if (!redacting && unknown.length === tokens.size) return { value: input, used: [] };
   const said = saidByNumber(entries);
-  const unmarked = (await mapStrings(input, (text) => text.replace(MARKED, "$1"))) as T;
   const used = new Map<string, Substitution>();
   const heldAs = (kind: Kind) =>
     entries.filter((entry) => entry.kind === kind).map((entry) => entry.value);
-  const value = await mapStrings(factAmounts(unmarked, byToken), (text, field) => {
-    const expected = fieldKind(labelFromKey(field));
+  const value = await mapStrings(factAmounts(input, byToken), (text, field) => {
+    const label = labelFromKey(field);
+    const expected = fieldKind(label);
     const row = expected && KINDS[expected];
     const words = row?.family === "word";
     const rest = text.replace(PLACEHOLDER_RE, (token) => (byToken.has(token) ? "" : token));
+    refuseByForm(text, field, rest);
     const alone = rest !== text && !/[\p{L}\d]/u.test(rest);
-    const isSlug = SLUG_FIELD.test(labelFromKey(field));
+    const isSlug = SLUG_FIELD.test(label);
     /* What the model put around the token goes, and the value stays whole: "+44 20 7946 0958". */
     const own = row && !words && alone ? text.replace(/^[^[]+|[^\]]+$/g, "") : text;
     const resolved = own.replace(PLACEHOLDER_RE, (token) => {
@@ -179,11 +214,6 @@ export async function resolveDeep<T>(
       used.set(`${token} ${real}`, { token, value: real });
       return real;
     });
-    const copied = words ? TOKEN_ALONE : KIND_WORD_ALONE;
-    /* "id1@example.com" starts like a token's name and is an address. */
-    const contact = row?.family === "contact" && row.fits(text);
-    const miscopied = /[[\]]/.test(rest) || (rest === text && copied.test(text) && !contact);
-    if (expected && miscopied) throw new Error(notAToken(field));
     return resolved;
   });
   return { value: value as T, used: [...used.values()] };

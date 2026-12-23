@@ -304,7 +304,27 @@ describe("a miscopied token in a field that holds an ID", () => {
     expect(numbers.sort()).toEqual(["AB-0123", "ACCT-4471"]);
   });
 
-  /* Brackets and kind words are ordinary in names, notes and keys: only an ID field is checked. */
+  /* Printed on Schedule B, and under a key of its own the same interest would count twice. */
+  it("refuses one in any other field, a key or a note", async () => {
+    process.env.REDACT_IDS = "1";
+    const scope = await newFiling();
+    const payer = await vault.tokenFor(scope, "ORG", "Okonedo Adeyemi Savings Bank");
+    expect(payer).toBe("[ORG-1]");
+    for (const copy of ["[ORG-1", "ORG-1]", "ORG-1", "[org-1]", "[ORG 1]", "(ORG-1)", "[PAYER-1]"])
+      for (const value of [copy, { name: copy }, { payerSlug: copy }, [copy]])
+        await expect(record(scope, fact("interest.first", value))).rejects.toThrow(
+          "is not a token from this conversation",
+        );
+    for (const each of [
+      fact("account.[org-1].interest", 12),
+      fact("interest.first", { "[ORG-1": 12 }),
+      fact("interest.note", "From [ORG-1, and [SSN-01]"),
+    ])
+      await expect(record(scope, each)).rejects.toThrow("is not a token from this conversation");
+    expect(await taxFacts.listFacts(scope)).toEqual([]);
+  });
+
+  /* Brackets and kind words are ordinary in names, notes and keys. */
   it("leaves such text alone everywhere else", async () => {
     process.env.REDACT_IDS = "1";
     const scope = await newFiling();
@@ -313,7 +333,7 @@ describe("a miscopied token in a field that holds an ID", () => {
       "k1.footnote": "See [Box 12] of the W-2",
       "state.form_note": "[Form 540]",
       "business.name": "EIN 12",
-      "refund.note": "[ACCOUNT-1] and [SSN-01]",
+      "refund.note": "ID 2 [Form 540, 2025-12] and [ACCOUNT-1] of [ID cards]",
     };
     await record(scope, ...Object.entries(said).map(([key, value]) => fact(key, value)));
     const rows = await taxFacts.listFacts(scope);

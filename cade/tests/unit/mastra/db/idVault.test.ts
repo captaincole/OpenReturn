@@ -356,20 +356,30 @@ describe("one value written in several ways", () => {
   });
 });
 
-describe("a token marked as hard to read", () => {
-  it("resolves to its value alone, in an ID field, in an amount and in a sentence", async () => {
+describe("a value marked as hard to read", () => {
+  it("is refused where a value is stored, and stays in what the model says itself", async () => {
     const mine = await newFiling();
     await tokenizeText(mine, "SSN 666-47-3826, account number 12500");
-    expect(
-      await resolve(mine, {
-        ssn: "[SSN-1] (?)",
-        note: "The scan shows [SSN-1] (?) in box a. (?)",
-        facts: [{ key: "wages.other", value: "[ACCT-1] (?)" }],
-      }),
-    ).toEqual({
+    for (const input of [
+      { ssn: "[SSN-1] (?)" },
+      { ssn: "666-47-3826 (?)" },
+      { name: "Okonedo (?) Partners LP" },
+      { facts: [{ key: "wages.other", value: "[ACCT-1] (?)" }] },
+      { facts: [{ key: "w2.box1", value: "142,873.00 (?)" }] },
+    ]) {
+      await expect(resolve(mine, input)).rejects.toThrow(
+        /is marked \(\?\): it was hard to read\. Nothing was done\. Ask the taxpayer/,
+      );
+    }
+    const said = {
+      sourceNote: "The scan shows [SSN-1] (?) in box a.",
+      detail: "Is box 1 142,873.00 (?), or 742,873.00?",
+      ssn: "[SSN-1]",
+    };
+    expect(await resolve(mine, said)).toEqual({
+      ...said,
+      sourceNote: "The scan shows 666-47-3826 (?) in box a.",
       ssn: "666-47-3826",
-      note: "The scan shows 666-47-3826 in box a. (?)",
-      facts: [{ key: "wages.other", value: 12500 }],
     });
   });
 });

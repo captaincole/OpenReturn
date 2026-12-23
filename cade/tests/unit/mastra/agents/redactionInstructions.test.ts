@@ -80,7 +80,8 @@ describe.each(conversations)(
       expect(rules).toContain("only its last four digits");
       /* The words the text of a document has (documents/forModel.ts). */
       expect(rules).toMatch(/a line that starts `\[Document`.*`\[End of document`/);
-      expect(rules).toContain(`\`${UNSURE.trim()}\` was hard to read`);
+      /* A tool refuses the mark (redact/idResolve.ts). */
+      expect(rules).toMatch(/`\(\?\)` was hard to read: .* pass it without the mark\./);
       expect(rules).toMatch(/says `not read` did not reach you: .*copy that can be read/);
       expect(rules).toMatch(/close it with `dismiss-requested-action`/);
     });

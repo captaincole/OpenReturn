@@ -20,7 +20,7 @@ export function redactionRules(conversation: Conversation): string {
     `A letter means the same value written another way: \`[SSN-1b]\` is \`[SSN-1]\`.`,
     `You never see an uploaded file itself. It is read on the ${person}'s own computer, and you get its text, between a line that starts \`[Document\` and one that starts \`[End of document\`, with the columns kept: a value stands under its box label or to its right.`,
     `What is only drawn on the page, such as a check mark in a box, may be missing: ask about it when the return depends on it.`,
-    `A value followed by \`(?)\` was hard to read: before you record it, ask the ${person} to confirm it, or to type it when it is a token.`,
+    `A value followed by \`(?)\` was hard to read: before you record it, ask the ${person} to confirm it, or to type it when it is a token, and then pass it without the mark.`,
     `Of an address you see only the state: ask for the county, and whether the ${person} lives at the mailing address, which may be a P.O. box.`,
     `A document or page that says \`not read\` did not reach you: tell the ${person} the reason it gives, and ask for a copy that can be read or for the values you need from it. If an upload card is open for it, close it with \`dismiss-requested-action\` and make a new one for the better copy.`,
   ];
