@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findAllIds, findIds, withTokens } from "../../../../src/mastra/redact/find";
 import { labelFromPrint } from "../../../../src/mastra/redact/idFields";
 import { replyContext } from "../../../../src/mastra/redact/idQuestion";
-import { sameOrg } from "../../../../src/mastra/redact/knownOrgs";
+import { orgKey } from "../../../../src/mastra/redact/knownOrgs";
 
 /*
  * The names of employers, payers and schools: one value for the whole name. What must
@@ -225,14 +225,13 @@ describe("a known company", () => {
   ])("and not in %j", (text) => expect(found(text)).toEqual([]));
 
   it("has one number however it is written", () => {
-    expect(sameOrg("Charles Schwab & Co., Inc.", "CHARLES SCHWAB")).toBe(true);
-    expect(sameOrg("The Acme Company", "acme")).toBe(true);
-    expect(
-      sameOrg("Mountain Crest Federal Credit Union", "mountain-crest-federal-credit-union"),
-    ).toBe(true);
-    expect(sameOrg("Bank of America, N.A.", "Bank of America")).toBe(true);
-    expect(sameOrg("First Street Bank", "First Avenue Bank")).toBe(false);
-    expect(sameOrg("", "")).toBe(false);
+    expect(orgKey("Charles Schwab & Co., Inc.")).toBe(orgKey("CHARLES SCHWAB"));
+    expect(orgKey("The Acme Company")).toBe(orgKey("acme"));
+    expect(orgKey("Mountain Crest Federal Credit Union")).toBe(
+      orgKey("mountain-crest-federal-credit-union"),
+    );
+    expect(orgKey("Bank of America, N.A.")).toBe(orgKey("Bank of America"));
+    expect(orgKey("First Street Bank")).not.toBe(orgKey("First Avenue Bank"));
   });
 
   it("is one value with the person's name inside it", () => {

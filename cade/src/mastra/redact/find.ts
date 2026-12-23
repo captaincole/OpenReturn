@@ -13,7 +13,7 @@ import { findNames } from "./names";
 import { findOrgs } from "./orgs";
 import { findPlaces } from "./places";
 import { isState } from "./placeWords";
-import { type Held, nextToken } from "./tokens";
+import { type Held, Names } from "./tokens";
 import { isEverydayText } from "./words";
 
 /*
@@ -276,10 +276,11 @@ export function maskIds(texts: string[], contexts: string[] = []): Masked {
       value: token,
     })),
   );
+  const names = new Names(held);
   const tokenOf = ({ kind, value }: IdMatch) => {
     let entry = held.find((each) => each.value === value);
     if (!entry) {
-      entry = { value, ...nextToken(kind, value, held) };
+      entry = { value, ...names.give(kind, value) };
       held.push(entry);
     }
     return entry.token;

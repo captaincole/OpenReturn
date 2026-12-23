@@ -37,34 +37,58 @@ const lettersOf = (index: number): string =>
 const indexOf = (letters: string) =>
   [...letters].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 97, 0);
 
+const KIND_LIST = Object.keys(KINDS) as Kind[];
+
 /*
- * The kind and token for a value that `held` does not have yet. It joins the
- * value it is another spelling of. When it could be a spelling of two different
- * values (a masked SSN, and two people whose numbers end in the same four
- * digits), it gets a number of its own.
+ * The names a filing's values have, for naming one more. They are kept by what tells a
+ * value again (kinds.ts, keys), so a new one costs the same however many are held.
  */
-export function nextToken(
-  kind: Kind,
-  value: string,
-  held: ReadonlyArray<Held>,
-): { kind: Kind; token: string } {
-  const same = held.filter((each) => alike(each.kind, kind) && KINDS[kind].same(each.value, value));
-  const names = new Set(same.map((each) => `${each.kind}-${partsOf(each.token).number}`));
-  if (names.size === 1) {
-    /* The letters of all its spellings: one may be the same as the first and not as this one. */
-    const [name] = names;
-    const letters = held
-      .filter((each) => `${each.kind}-${partsOf(each.token).number}` === name)
-      .map((each) => indexOf(partsOf(each.token).letters));
-    const [{ kind: first, token }] = same;
-    const { number } = partsOf(token);
-    return {
-      kind: first,
-      token: nameOf(first, value, number, lettersOf(Math.max(...letters) + 1)),
-    };
+export class Names {
+  /* "SSN 666123456" → "SSN-1" */
+  private readonly byKey = new Map<string, Set<string>>();
+  /* The highest number of a kind ("SSN"), and the last letter of a name ("SSN-1"). */
+  private readonly last = new Map<string, number>();
+
+  constructor(held: Iterable<Held> = []) {
+    for (const each of held) this.add(each);
   }
-  const numbers = held
-    .filter((each) => each.kind === kind)
-    .map((each) => partsOf(each.token).number);
-  return { kind, token: nameOf(kind, value, Math.max(0, ...numbers) + 1) };
+
+  private raise(name: string, count: number) {
+    this.last.set(name, Math.max(count, this.last.get(name) ?? 0));
+  }
+
+  private add({ kind, token, value }: Held): void {
+    const { number, letters } = partsOf(token);
+    const name = `${kind}-${number}`;
+    this.raise(kind, number);
+    this.raise(name, indexOf(letters));
+    for (const each of KIND_LIST.filter((other) => alike(kind, other))) {
+      for (const key of KINDS[each].keys(value, true).filter(Boolean)) {
+        const names = this.byKey.get(`${each} ${key}`) ?? new Set();
+        this.byKey.set(`${each} ${key}`, names.add(name));
+      }
+    }
+  }
+
+  /*
+   * The kind and token for a value that none has yet. It joins the value it is
+   * another spelling of. When it could be a spelling of two different values (a
+   * masked SSN, and two people whose numbers end in the same four digits), it gets
+   * a number of its own.
+   */
+  give(kind: Kind, value: string): { kind: Kind; token: string } {
+    const keys = KINDS[kind].keys(value, false);
+    const names = new Set(keys.flatMap((key) => [...(this.byKey.get(`${kind} ${key}`) ?? [])]));
+    const next = { kind, token: nameOf(kind, value, (this.last.get(kind) ?? 0) + 1) };
+    if (names.size === 1) {
+      const [name] = names;
+      const [first, number] = name.split("-") as [Kind, string];
+      /* A letter after all its spellings: one may be the same as the first and not as this one. */
+      const letters = lettersOf((this.last.get(name) ?? 0) + 1);
+      next.kind = first;
+      next.token = nameOf(first, value, Number(number), letters);
+    }
+    this.add({ ...next, value });
+    return next;
+  }
 }

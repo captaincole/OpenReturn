@@ -36,10 +36,7 @@ function wordsOf(name: string): string[] {
   return words;
 }
 /* "Acme, Inc.", "ACME INC" and "acme-inc" are one company. */
-export const sameOrg = (left: string, right: string) => {
-  const key = wordsOf(left).join(" ");
-  return key !== "" && key === wordsOf(right).join(" ");
-};
+export const orgKey = (name: string) => wordsOf(name).join(" ");
 
 /* free: as it stands. capital: every word with one, or a slug. ending: only with "Inc." after it. */
 type Weight = "free" | "capital" | "ending";

@@ -2,7 +2,7 @@ import { placeholderPaths, type PlaceholderKind } from "@openreturn/engine";
 import { findAllIds, findKnownValues, withTokens, type IdMatch, type OnPage } from "../redact/find";
 import { isIdField, labelFromKey } from "../redact/idFields";
 import { KINDS } from "../redact/kinds";
-import { nextToken } from "../redact/tokens";
+import { Names } from "../redact/tokens";
 import { asStr, ensureAppSchema, getAppDb, nowIso, type Scope } from "./appDb";
 
 /*
@@ -35,12 +35,12 @@ export interface VaultEntry {
 }
 
 /* Scoped like the rest of app.db: the caller's Scope names the filing and its owner. */
-const IN_VAULT = `FROM id_vault WHERE filing_id = ? AND user_id = ?`;
+const IN_VAULT = `FROM id_vault WHERE filing_id = ?1 AND user_id = ?2`;
 
 export async function allValues(scope: Scope): Promise<VaultEntry[]> {
   await ensureAppSchema();
   const res = await getAppDb().execute({
-    sql: `SELECT kind, token, value, said ${IN_VAULT} ORDER BY created_at, token`,
+    sql: `SELECT kind, token, value, said ${IN_VAULT} ORDER BY rowid`,
     args: [scope.filingId, scope.userId],
   });
   return res.rows.map((row) => ({
@@ -51,60 +51,127 @@ export async function allValues(scope: Scope): Promise<VaultEntry[]> {
   }));
 }
 
-/*
- * The vault entry for a value as written: the one the filing already has for it,
- * of any kind, else a new one (redact/tokens.ts names it). Two calls at once can
- * pick the same new token: the table takes one, and the other picks again.
- * `known` saves a read: the filing's entries as the caller last saw them.
- *
- * `said` is whether the value was called this kind outright. A value the filing
- * already holds then gains the kind, if its form allows it: "the routing number
- * is 322271627" makes a number first typed bare a routing number too.
- */
-async function entryFor(
-  scope: Scope,
-  kind: PlaceholderKind,
-  value: string,
-  said: boolean,
-  known?: VaultEntry[],
-): Promise<VaultEntry> {
-  await ensureAppSchema();
-  const db = getAppDb();
-  const owner = [scope.filingId, scope.userId];
-  let entries = known ?? (await allValues(scope));
-  let entry = entries.find((each) => each.value === value);
-  while (!entry) {
-    const seen = entries.length;
-    const next = nextToken(kind, value, entries);
-    const { rowsAffected } = await db.execute({
-      sql: `INSERT INTO id_vault (filing_id, user_id, kind, token, value, said, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
-      args: [...owner, next.kind, next.token, value, said ? kind : "", nowIso()],
-    });
-    if (rowsAffected > 0) {
-      entry = { ...next, value, said: said ? [kind] : [] };
-      continue;
-    }
-    entries = await allValues(scope);
-    entry = entries.find((each) => each.value === value);
-    /* What took the value or its token is in view now, unless another owner's row did. */
-    if (entries.length <= seen) throw new Error(`id_vault: no token stored for a ${kind} value`);
-  }
-  /* After an insert too: of two calls at once for a new value, one insert wins and the other's kind is added here. */
-  if (said && !entry.said.includes(kind) && KINDS[kind].fits(value)) {
-    await db.execute({
-      sql: `UPDATE id_vault SET said = said || CASE WHEN said = '' THEN '' ELSE ',' END || ?
-            WHERE filing_id = ? AND user_id = ? AND value = ?
-              AND instr(',' || said || ',', ',' || ? || ',') = 0`,
-      args: [kind, ...owner, value, kind],
-    });
-    entry.said.push(kind);
-  }
-  return entry;
+/* A value as a text has it. `said` has the kinds it is called outright: none when its kind is a guess. */
+interface Called {
+  kind: PlaceholderKind;
+  value: string;
+  said: PlaceholderKind[];
 }
 
-export const tokenFor = async (scope: Scope, kind: PlaceholderKind, value: string, said = true) =>
-  (await entryFor(scope, kind, value, said)).token;
+/*
+ * A filing's vault as one request sees it. It is read once, and new values go in here,
+ * the ones of a whole page in one statement.
+ *
+ * Another request may put values on file at the same time, and only someone who has
+ * seen them all can name one more: "666 47 3826" is [SSN-1b] when "666-47-3826" is
+ * [SSN-1]. The vault only grows, so its size tells whether this view is complete. The
+ * insert asks for that size itself. Refused, the vault is read again and the values
+ * get their names anew.
+ */
+class VaultView {
+  /* A list that is only added to, or replaced: the sweeps keep an index of it. */
+  known: VaultEntry[] = [];
+  private byValue = new Map<string, VaultEntry>();
+  /* Made for the first new value; most requests have none. */
+  private names?: Names;
+  private last: Promise<unknown> = Promise.resolve();
+
+  private constructor(private readonly scope: Scope) {}
+
+  static async of(scope: Scope): Promise<VaultView> {
+    const view = new VaultView(scope);
+    await view.load();
+    return view;
+  }
+
+  private async load() {
+    this.known = await allValues(this.scope);
+    this.byValue = new Map(this.known.map((entry) => [entry.value, entry]));
+    this.names = undefined;
+  }
+
+  /*
+   * The entry of each value: the one the filing already has for it, of any kind, else a
+   * new one. A value that is on file gains the kinds it is called, if its form allows it:
+   * "the routing number is 322271627" makes a number first typed bare a routing number too.
+   */
+  async entriesFor(called: Called[]): Promise<VaultEntry[]> {
+    const isKnown = ({ value, said }: Called) => {
+      const entry = this.byValue.get(value);
+      return !!entry && said.every((kind) => entry.said.includes(kind));
+    };
+    if (!called.every(isKnown)) {
+      /* One at a time: the strings of a payload are read side by side. */
+      const adding = this.last.then(() => this.add(called));
+      this.last = adding.catch(() => undefined);
+      await adding;
+    }
+    return called.map(({ value }) => this.byValue.get(value)!);
+  }
+
+  private async add(called: Called[]): Promise<void> {
+    let size = -1;
+    for (let news = this.named(called); news.length > 0; news = this.named(called)) {
+      /* What refused the last try is in view now, unless it is another owner's row. */
+      if (this.known.length === size) {
+        throw new Error(`id_vault: no token stored for a ${news[0].kind} value`);
+      }
+      size = this.known.length;
+      if (await this.insert(news)) {
+        this.known.push(...news);
+        for (const entry of news) this.byValue.set(entry.value, entry);
+      } else await this.load();
+    }
+    await this.addSaid(called);
+  }
+
+  /* An entry for each value that has none yet. */
+  private named(called: Called[]): VaultEntry[] {
+    const news = new Map<string, VaultEntry>();
+    for (const { kind, value, said } of called) {
+      if (this.byValue.has(value) || news.has(value)) continue;
+      this.names ??= new Names(this.known);
+      news.set(value, { ...this.names.give(kind, value), value, said: said.slice(0, 1) });
+    }
+    return [...news.values()];
+  }
+
+  private async insert(news: VaultEntry[]): Promise<boolean> {
+    const { filingId, userId } = this.scope;
+    const rows = news.map((entry) => [entry.kind, entry.token, entry.value, entry.said.join(",")]);
+    const { rowsAffected } = await getAppDb().execute({
+      sql: `INSERT INTO id_vault (filing_id, user_id, kind, token, value, said, created_at)
+            SELECT ?1, ?2, value ->> 0, value ->> 1, value ->> 2, value ->> 3, ?3 FROM json_each(?4)
+            WHERE (SELECT count(*) ${IN_VAULT}) = ?5 ON CONFLICT DO NOTHING`,
+      args: [filingId, userId, nowIso(), JSON.stringify(rows), this.known.length],
+    });
+    return rowsAffected === news.length;
+  }
+
+  private async addSaid(called: Called[]): Promise<void> {
+    const updates = [];
+    for (const { value, said } of called) {
+      const entry = this.byValue.get(value)!;
+      for (const kind of said) {
+        if (entry.said.includes(kind) || !KINDS[kind].fits(value)) continue;
+        entry.said.push(kind);
+        updates.push({
+          sql: `UPDATE id_vault SET said = said || CASE WHEN said = '' THEN '' ELSE ',' END || ?3
+                WHERE filing_id = ?1 AND user_id = ?2 AND value = ?4
+                  AND instr(',' || said || ',', ',' || ?3 || ',') = 0`,
+          args: [this.scope.filingId, this.scope.userId, kind, value],
+        });
+      }
+    }
+    if (updates.length > 0) await getAppDb().batch(updates, "write");
+  }
+}
+
+export async function tokenFor(scope: Scope, kind: PlaceholderKind, value: string, said = true) {
+  const view = await VaultView.of(scope);
+  const [{ token }] = await view.entriesFor([{ kind, value, said: said ? [kind] : [] }]);
+  return token;
+}
 
 /*
  * Map property names too: a fact key may itself contain a TIN. Use the
@@ -215,62 +282,55 @@ export interface Tokenizer {
    */
   modelWrote<T>(value: T): Promise<T>;
   /*
-   * The result of `run`, which reads something with this tokenizer, and reads it once
-   * more when that put new values on file. A label may stand after a value, in another
+   * The result of `run`, which reads something with this tokenizer, and reads it again
+   * as long as that puts new values on file. A label may stand after a value, in another
    * field or on the next page: what was read before it was read without it. It costs
    * a second pass only when a value is new.
    */
   settled<T>(run: () => Promise<T>): Promise<T>;
 }
 
-/* Tokenizer.settled, over a vault that has grown when `size` has. */
-const settledBy =
-  (size: () => number) =>
-  async <T>(run: () => Promise<T>): Promise<T> => {
-    const before = size();
-    const result = await run();
-    return size() === before ? result : run();
-  };
+/* A name found on one pass may give away another on the next, but such a chain is short. */
+const MOST_PASSES = 5;
 
 /* Longer strings seldom come twice. */
 const SHORT = 500;
 
 export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
-  const known: VaultEntry[] = await allValues(scope);
-  const byValue = new Map(known.map((entry) => [entry.value, entry]));
+  const vault = await VaultView.of(scope);
   /*
    * Strings that hold nothing, with their context, as long as no value is new: one case
    * state has thousands of them, and a conversation replays several.
    */
   const clean = new Set<string>();
-  const settled = settledBy(() => byValue.size);
+  let cleanFor = vault.known.length;
 
-  async function spanOf({ start, end, kind, value, explicit, also }: IdMatch, labels: boolean) {
-    const said = labels && explicit ? [kind, ...(also ? [also] : [])] : [];
-    let entry = byValue.get(value);
-    if (!entry) {
-      entry = await entryFor(scope, kind, value, said.length > 0, known);
-      if (!byValue.has(value)) known.push(entry);
-      clean.clear();
-      byValue.set(value, entry);
+  async function settled<T>(run: () => Promise<T>): Promise<T> {
+    for (let pass = 1; ; pass += 1) {
+      const before = vault.known.length;
+      const result = await run();
+      if (vault.known.length === before || pass === MOST_PASSES) return result;
     }
-    for (const each of said) {
-      if (!entry.said.includes(each)) await entryFor(scope, each, value, true, known);
-    }
-    return { start, end, token: entry.token };
   }
 
   async function spansOf(matches: IdMatch[], labels = true) {
-    const spans = [];
-    for (const match of matches) spans.push(await spanOf(match, labels));
-    return spans;
+    const entries = await vault.entriesFor(
+      matches.map(({ kind, value, explicit, also }) => ({
+        kind,
+        value,
+        said: labels && explicit ? [kind, ...(also ? [also] : [])] : [],
+      })),
+    );
+    return matches.map(({ start, end }, index) => ({ start, end, token: entries[index].token }));
   }
 
   async function text(input: string, context = "", labels = true): Promise<string> {
+    if (cleanFor !== vault.known.length) clean.clear();
+    cleanFor = vault.known.length;
     const key = `${context}\n${input}`;
     if (clean.has(key)) return input;
-    const spans = await spansOf(findAllIds(input, known, context), labels);
-    if (spans.length > 0) return withTokens(input, spans);
+    const matches = findAllIds(input, vault.known, context);
+    if (matches.length > 0) return withTokens(input, await spansOf(matches, labels));
     if (key.length < SHORT) clean.add(key);
     return input;
   }
@@ -279,7 +339,7 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
     const replace: Replace = (each, field, numeric) => {
       const label = labelFromKey(field);
       /* A number in some other field is an ID only if the filing holds it. */
-      if (numeric && findKnownValues(each, known).length === 0) return each;
+      if (numeric && findKnownValues(each, vault.known).length === 0) return each;
       return text(each, label, labels && isIdField(field));
     };
     return (await mapStrings(value, replace)) as T;
@@ -287,7 +347,7 @@ export async function createTokenizer(scope: Scope): Promise<Tokenizer> {
 
   return {
     text: (input, context) => settled(() => text(input, context)),
-    spans: (input, page) => spansOf(findAllIds(input, known, "", page)),
+    spans: (input, page) => spansOf(findAllIds(input, vault.known, "", page)),
     deep: (value) => settled(() => deep(value)),
     modelWrote: (value) => settled(() => deep(value, false)),
     settled,

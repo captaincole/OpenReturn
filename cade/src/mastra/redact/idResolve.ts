@@ -48,17 +48,18 @@ function wrongField(field: string, said: readonly Kind[]): string {
 
 /*
  * A form may print only the last four digits of an SSN. That number says whose
- * the form is, and is no number to file with.
+ * the form is, and is no number to file with. The full one is named only when it is
+ * the one number that ends so: two people's may.
  */
 function maskedNumber(field: string, masked: VaultEntry, entries: VaultEntry[]): string {
-  const full = entries.find(
+  const full = entries.filter(
     ({ kind, value }) =>
-      !isLastFour(value) && alike(kind, masked.kind) && KINDS[kind].same(value, masked.value),
+      !isLastFour(value) && alike(kind, masked.kind) && value.slice(-4) === masked.value.slice(-4),
   );
   return (
     `The document shows only the last four digits of this number, so it can't go in ${field}. ` +
-    (full
-      ? `${full.token} is the full number.`
+    (new Set(full.map(({ value }) => compact(value))).size === 1
+      ? `${full[0].token} is the full number.`
       : `Leave the field out if the tool allows it, or ask the taxpayer for the full number.`)
   );
 }

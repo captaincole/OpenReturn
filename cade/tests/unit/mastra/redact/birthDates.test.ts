@@ -3,7 +3,7 @@ import { findAllIds, findKnownValues, maskIds } from "../../../../src/mastra/red
 import { replyContext } from "../../../../src/mastra/redact/idQuestion";
 import { KINDS } from "../../../../src/mastra/redact/kinds";
 import { heldIdsIn } from "../../../../src/mastra/redact/outboundCheck";
-import { type Held, nextToken } from "../../../../src/mastra/redact/tokens";
+import { Names } from "../../../../src/mastra/redact/tokens";
 import { numbersIn } from "./numbers";
 
 /*
@@ -261,12 +261,10 @@ describe("a birth date on file", () => {
 });
 
 describe("the token of a birth date", () => {
-  const tokens = (...values: string[]) =>
-    values.reduce<Held[]>(
-      (held, value) => [...held, { value, ...nextToken("DOB", value, held) }],
-      [],
-    );
-  const named = (...values: string[]) => tokens(...values).map(({ token }) => token);
+  const named = (...values: string[]) => {
+    const names = new Names();
+    return values.map((value) => names.give("DOB", value).token);
+  };
 
   it("shows the year, and a letter for another spelling of the same day", () => {
     expect(named("04/12/1982", "April 12, 1982", "5/6/84", "1984-05-06", "04121982")).toEqual([

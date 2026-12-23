@@ -94,6 +94,18 @@ describe("tokenFor", () => {
     expect(new Set(tokens).size).toBe(values.length);
   });
 
+  /* Two tabs, or a chat beside an import: each has read the vault before the other wrote to it. */
+  it("gives a value one number when two requests meet it at once in two spellings", async () => {
+    const mine = await newFiling();
+    const both = [await vault.createTokenizer(mine), await vault.createTokenizer(mine)];
+    const texts = await Promise.all([
+      both[0].text("Okonedo's SSN is 666-47-3826, his wife's 666-12-3456"),
+      both[1].text("SSN 666 12 3456 and SSN 666 47 3826"),
+    ]);
+    expect(texts[0]).toMatch(/SSN is \[SSN-1\], his wife's \[SSN-2\]$/);
+    expect(texts[1]).toBe("SSN [SSN-2b] and SSN [SSN-1b]");
+  });
+
   it("gives one number asked for twice at once one token, and keeps what both calls called it", async () => {
     const scope = await newFiling("at-once");
     const values = Array.from({ length: 60 }, (_, index) => `6662${1000 + (index % 30)}9`);
@@ -321,6 +333,14 @@ describe("one value written in several ways", () => {
       note: "form shows XXX-XX-3826",
     });
   });
+
+  it("names no full number for a masked SSN that two people's can be", async () => {
+    const mine = await newFiling();
+    await tokenizeText(mine, "SSN 666-47-3826, spouse's SSN 666-22-3826, form shows XXX-XX-3826");
+    await expect(resolve(mine, { spouse: { ssn: "[SSN-3]" } })).rejects.toThrow(
+      "or ask the taxpayer for the full number.",
+    );
+  });
 });
 
 describe("a token marked as hard to read", () => {
@@ -402,6 +422,20 @@ describe("resolving a token into a structured field", () => {
  * payload has the size of a case state: about 11,000 strings.
  */
 describe("the cost of tokenizing", () => {
+  it("is no more for a value when a page has many", { timeout: 60_000 }, async () => {
+    const page = (count: number) =>
+      Array.from({ length: count }, (_, index) => `SSN 666-${10 + (index % 80)}-${1000 + index}`);
+    const time = async (count: number) => {
+      const scope = await newFiling();
+      const start = performance.now();
+      const text = await tokenizeText(scope, page(count).join("\n"));
+      expect(text.split("\n").at(-1)).toBe(`SSN [SSN-${count}]`);
+      return (performance.now() - start) / count;
+    };
+    await time(500);
+    expect(await time(5_000)).toBeLessThan(3 * (await time(500)));
+  });
+
   it("does not grow with the number of values in the vault", { timeout: 60_000 }, async () => {
     const payload = {
       forms: Array.from({ length: 40 }, (_form, form) => ({

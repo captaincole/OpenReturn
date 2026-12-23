@@ -307,15 +307,3 @@ export const isStreet = (text: string): boolean => {
   const key = streetKey(text);
   return key.includes(" ") && (/\d/.test(key) || ENDS_AS_STREET.test(key));
 };
-
-/*
- * Whether `next` is the street on file. "Stuart Street" is "2847 Stuart Street", so
- * that "the Stuart Street rental" names the property Cade already knows; the
- * other way round it could be any house on the street.
- */
-export const sameStreet = (held: string, next: string): boolean =>
-  streetKey(held) === streetKey(next) || streetName(held) === streetKey(next);
-export const sameCity = (left: string, right: string) => cityKey(left) === cityKey(right);
-/* A ZIP code and the same with four digits more are one place. */
-export const sameZip = (left: string, right: string) =>
-  /^\d{5}/.test(left) ? left.slice(0, 5) === right.slice(0, 5) : plain(left) === plain(right);

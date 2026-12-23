@@ -1,11 +1,11 @@
 import type { PlaceholderKind } from "@openreturn/engine";
-import { dateForField, sameDate, yearIn } from "./dates";
+import { dateForField, dayKeys, yearIn } from "./dates";
 import { ID_LABELS } from "./idLabels";
 import { abaChecksumValid, compact, plainNumber, spelling } from "./idText";
-import { sameOrg } from "./knownOrgs";
+import { orgKey } from "./knownOrgs";
 import { emailForField, phoneDigits, phoneForField, phoneLike } from "./phones";
-import { sameCity, sameStreet, sameZip } from "./placeWords";
-import { sameName } from "./words";
+import { cityKey, streetKey, streetName } from "./placeWords";
+import { fold, slugOf } from "./words";
 
 /*
  * What a kind of value is, one row each: how a refusal names it, which fields
@@ -37,11 +37,13 @@ export interface KindRow {
   /* Whether a value could be one by its form alone, when nobody said what it is. */
   fits(value: string): boolean;
   /*
-   * Whether two values are one, written in two ways. They share a number and
-   * differ by a letter, [SSN-1] and [SSN-1b]: each still restores as it was
-   * written, and the model sees that both forms name the same person.
+   * What a value is, however it is written. Two that have a key in common are one:
+   * they share a number and differ by a letter, [SSN-1] and [SSN-1b]. Each still
+   * restores as it was written, and the model sees that both forms name the same
+   * person. `held` is whether the value is on file, or a new one is looked up: a
+   * new one may be less than what it stands for ("Stuart Street" for the house there).
    */
-  same(left: string, right: string): boolean;
+  keys(value: string, held: boolean): Array<string | undefined>;
   /*
    * What a field of this kind gets, when it takes one form only and a document may
    * use another. A value that cannot be given in that form is refused: it throws,
@@ -67,12 +69,17 @@ export const isMasked = (value: string) =>
 /* The same, or what a page calls "SSN ending in 3826". */
 export const isLastFour = (value: string) => isMasked(value) || /^\d{4}$/.test(value);
 
-/* A number cut to its last four digits is the full one that ends in them. */
-function sameTaxId(left: string, right: string): boolean {
-  if (isLastFour(left) || isLastFour(right)) return left.slice(-4) === right.slice(-4);
-  return compact(left) === compact(right);
+/*
+ * A number cut to its last four digits is the full one that ends in them, and two full
+ * ones are not each other for that. So a held number offers its ending to a cut one, and
+ * a cut one offers it to all.
+ */
+function taxIdKeys(value: string, held: boolean): string[] {
+  const [ending, cut] = [`ends ${value.slice(-4)}`, `cut ${value.slice(-4)}`];
+  if (isLastFour(value)) return held ? [ending, cut] : [ending];
+  return [compact(value), held ? ending : cut];
 }
-const sameNumber = (left: string, right: string) => compact(left) === compact(right);
+const digitKeys = (value: string) => [compact(value)];
 
 const field = (words: string) => new RegExp(`(?:^| )(?:${words})$`);
 const taxId = (name: string, words: string): KindRow => ({
@@ -80,7 +87,7 @@ const taxId = (name: string, words: string): KindRow => ({
   name,
   field: field(words),
   fits: nineDigits,
-  same: sameTaxId,
+  keys: taxIdKeys,
 });
 
 /*
@@ -116,7 +123,7 @@ export const KINDS: Record<Kind, KindRow> = {
       `(?:${ID_LABELS.numbered.join("|")}) (?:number|no|num|id)|${ID_LABELS.alone.join("|")}`,
     ),
     fits: () => true,
-    same: sameNumber,
+    keys: digitKeys,
   },
   TIN: taxId(
     "a taxpayer ID number",
@@ -127,7 +134,7 @@ export const KINDS: Record<Kind, KindRow> = {
     name: "a routing number",
     field: field("(?:rtn|aba|routing)(?: number| no| num)?"),
     fits: (value) => nineDigits(value) && abaChecksumValid(plainNumber(value).replace(/\D/g, "")),
-    same: sameNumber,
+    keys: digitKeys,
     /* The return needs exactly nine digits. */
     inField: (value) => value.replace(/\D/g, ""),
   },
@@ -140,7 +147,7 @@ export const KINDS: Record<Kind, KindRow> = {
       const plain = plainNumber(value);
       return plain.length >= 4 && plain.length <= 22 && /\d/.test(plain);
     },
-    same: sameNumber,
+    keys: digitKeys,
     /* A form may print its groups in cells, far apart. */
     inField: (value) => value.replace(/\s+/g, " "),
   },
@@ -151,7 +158,7 @@ export const KINDS: Record<Kind, KindRow> = {
       "(?:(?:tele|cell)?phone|mobile|cell phone|fax|tel)(?: number| no| num)?|(?:cell|contact|daytime) number",
     ),
     fits: phoneLike,
-    same: (left, right) => phoneDigits(left) === phoneDigits(right),
+    keys: (value) => [phoneDigits(value)],
     inField: phoneForField,
   },
   EMAIL: {
@@ -159,7 +166,7 @@ export const KINDS: Record<Kind, KindRow> = {
     name: "an email address",
     field: field("e ?mail(?: address)?"),
     fits: (value) => /^\S+ ?@ ?\S+$/.test(value),
-    same: (left, right) => spelling(left) === spelling(right),
+    keys: (value) => [spelling(value)],
     inField: emailForField,
   },
   DOB: {
@@ -167,7 +174,7 @@ export const KINDS: Record<Kind, KindRow> = {
     name: "a date of birth",
     field: field("dobs?|dates? of birth|birth ?dates?|birthdays?"),
     fits: (value) => !!yearIn(value),
-    same: sameDate,
+    keys: dayKeys,
     inField: dateForField,
     shown: yearIn,
   },
@@ -181,7 +188,8 @@ export const KINDS: Record<Kind, KindRow> = {
     field:
       /(?:^| )(?:(?<!(?:^| )(?:e?mail|web|ip) )address(?: line ?[12])?|line[12]|street|apt|city state(?: and)? zip(?: code)?)$/,
     fits: (value) => /\p{L}/u.test(value),
-    same: sameStreet,
+    /* "Stuart Street" names the house on file. The other way round it could be any house there. */
+    keys: (value, held) => [streetKey(value), held ? streetName(value) : undefined],
     /* A line break inside it is the document's, not the street's. */
     inField: (value) => value.replace(/\s+/g, " "),
   },
@@ -190,7 +198,7 @@ export const KINDS: Record<Kind, KindRow> = {
     name: "a city",
     field: field("city"),
     fits: (value) => /^\P{N}+$/u.test(value),
-    same: sameCity,
+    keys: (value) => [cityKey(value)],
   },
   /* A number, and never swept as one: five digits alone are an amount (knownPlaces.ts). */
   ZIP: {
@@ -198,21 +206,23 @@ export const KINDS: Record<Kind, KindRow> = {
     name: "a ZIP code",
     field: /(?:^|(?<!state|state and) )(?:zip(?: code)?|postal code)$/,
     fits: (value) => /^\d{5}(?:-?\d{4})?$/.test(value) || /^(?=.*\d)[a-z\d -]{3,10}$/i.test(value),
-    same: sameZip,
+    /* With four digits more it is the same place. */
+    keys: (value) => [/^\d{5}/.exec(value)?.[0] ?? spelling(value)],
   },
   NAME: {
     family: "word",
     name: "a person's name",
     field: field(NAME_FIELDS),
     fits: (value) => /\p{L}{2}/u.test(value),
-    same: sameName,
+    /* In another case, without its accents, or as a slug. */
+    keys: (value) => [fold(value), slugOf(value)],
   },
   ORG: {
     family: "word",
     name: "the name of a company",
     field: ORG_FIELD,
     fits: (value) => /\p{L}{2}/u.test(value),
-    same: sameOrg,
+    keys: (value) => [orgKey(value)],
   },
 };
 

@@ -3,7 +3,7 @@ import { findAllIds, findIds, findKnownValues, maskIds } from "../../../../src/m
 import { replyContext } from "../../../../src/mastra/redact/idQuestion";
 import { KINDS } from "../../../../src/mastra/redact/kinds";
 import { heldIdsIn } from "../../../../src/mastra/redact/outboundCheck";
-import { nextToken } from "../../../../src/mastra/redact/tokens";
+import { Names } from "../../../../src/mastra/redact/tokens";
 import { numbersIn } from "./numbers";
 
 /*
@@ -196,8 +196,9 @@ describe("a phone number on file", () => {
 
 describe("two spellings of one", () => {
   const token = (kind: "PHONE" | "EMAIL", first: string, second: string) => {
-    const held = [{ value: first, ...nextToken(kind, first, []) }];
-    return nextToken(kind, second, held).token;
+    const names = new Names();
+    names.give(kind, first);
+    return names.give(kind, second).token;
   };
   it("share a number", () => {
     expect(token("PHONE", "(713) 555-0123", "+1 713-555-0123 ext. 4")).toBe("[PHONE-1b]");

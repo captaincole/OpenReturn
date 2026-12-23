@@ -143,13 +143,14 @@ const cases = VALUES.flatMap(([kind, labels, values]) =>
 
 describe("one slip anywhere leaves nothing to read", () => {
   it.each(cases)("$kind $value $place, $label", async ({ kind, label, value, print }) => {
+    const keyOf = (text: string) => KINDS[kind].keys(text, true).join();
     const readable: string[] = [];
     for (const slip of new Set(slipsOf(value))) {
       const { text, values } = await scanned(...print(label, slip));
       const rest = oneLine(text).replace(label, "").replace("85,000.00", "").replace("1 Wages", "");
       const left = rest.replace(/\[[A-Z]+-(?:\d{4}-)?\d+[a-z]*\]( \(\?\))?/g, "");
       /* A letter lost in an address is one that only the reader can doubt. */
-      const wrong = kind !== "EMAIL" && values.some((each) => !KINDS[kind].same(each, value));
+      const wrong = kind !== "EMAIL" && values.some((each) => keyOf(each) !== keyOf(value));
       if (/[\p{L}\d]/u.test(left)) readable.push(`${slip} → ${rest}`);
       /* "006/12/1985" is taken for an SSN, which the field of a birth date refuses too. */
       else if (wrong && rest.includes(`[${kind}`) && !rest.includes("(?)"))

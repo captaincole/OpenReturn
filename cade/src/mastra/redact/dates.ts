@@ -192,11 +192,11 @@ export const sameDay = (left: Day, right: Day) =>
 /* The readings a comparison counts: of a sure date the one a U.S. form means. */
 const meant = ({ readings, sure }: WrittenDate) => (sure ? readings.slice(0, 1) : readings);
 
-/* Whether two spellings are one date. Two that cannot be read are one only when written alike. */
-export function sameDate(left: string, right: string): boolean {
-  const [one, two] = [dateOf(left), dateOf(right)];
-  if (!one?.readings.length || !two?.readings.length) return spelling(left) === spelling(right);
-  return meant(one).some((day) => meant(two).some((each) => sameDay(day, each)));
+/* The days a date can be, to compare two spellings; how it is written, when it can't be read. */
+export function dayKeys(value: string): string[] {
+  const date = dateOf(value);
+  if (!date?.readings.length) return [spelling(value)];
+  return meant(date).map(({ year, month, day }) => `${year}-${month}-${day}`);
 }
 
 /* The year, for a token to show; nothing when none can be read. */

@@ -1,17 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { Kind } from "../../../../src/mastra/redact/kinds";
-import { type Held, nextToken } from "../../../../src/mastra/redact/tokens";
+import { Names } from "../../../../src/mastra/redact/tokens";
 
 /* How a new value is named among the ones a filing holds. */
 
-const hold = (...values: Array<[Kind, string]>) =>
-  values.reduce<Held[]>(
-    (held, [kind, value]) => [...held, { value, ...nextToken(kind, value, held) }],
-    [],
-  );
-const tokens = (...values: Array<[Kind, string]>) => hold(...values).map(({ token }) => token);
+const tokens = (...values: Array<[Kind, string]>) => {
+  const names = new Names();
+  return values.map(([kind, value]) => names.give(kind, value).token);
+};
 
-describe("nextToken", () => {
+describe("Names", () => {
   it("numbers the values of each kind from 1", () => {
     expect(tokens(["SSN", "666-12-3456"], ["RTN", "011000015"], ["SSN", "666-65-4321"])).toEqual([
       "[SSN-1]",
@@ -63,6 +61,19 @@ describe("nextToken", () => {
         ["EIN", "66-6123456"],
       ),
     ).toEqual(["[SSN-1]", "[SSN-1b]", "[ACCT-1]", "[EIN-1]"]);
+  });
+
+  /* Neither leaves a letter in a slug. */
+  it("keeps two names in another script apart", () => {
+    expect(tokens(["NAME", "\u674e\u4f1f"], ["NAME", "\u738b\u82b3"])).toEqual([
+      "[NAME-1]",
+      "[NAME-2]",
+    ]);
+    expect(tokens(["NAME", "Jos\u00e9"], ["NAME", "JOSE"], ["NAME", "jos"])).toEqual([
+      "[NAME-1]",
+      "[NAME-1b]",
+      "[NAME-1c]",
+    ]);
   });
 
   it("joins a masked SSN to the one full number it can be", () => {

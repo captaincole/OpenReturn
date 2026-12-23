@@ -30,10 +30,6 @@ export const slugOf = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-/* Two spellings of one name: another case, no accents, a slug. */
-export const sameName = (left: string, right: string) =>
-  fold(left) === fold(right) || slugOf(left) === slugOf(right);
-
 /* What a word may be a form of: "grants" of "grant", "filing" of "file", "unpaid" of "paid". */
 const ENDINGS: Array<[RegExp, string[]]> = [
   [/ies$/, ["y"]],
