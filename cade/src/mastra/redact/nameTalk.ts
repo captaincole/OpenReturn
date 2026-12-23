@@ -151,7 +151,7 @@ const isWhole = (src: string, start: number, { words, end }: Person) =>
 
 /* The name right before "(SSN …)" or ", date of birth". Words before it that are no name are left off. */
 const ID_NEXT =
-  /\s*[(,]\s*(?:SSN|TIN|ITIN|Social\s+Security|Tax(?:payer)?\s+I[Dd]|[Tt]axpayer\s+[Ii]dentification|date\s+of\s+birth|DOB|born\b)/g;
+  /(?<!\s)\s*[(,]\s*(?:SSN|TIN|ITIN|Social\s+Security|Tax(?:payer)?\s+I[Dd]|[Tt]axpayer\s+[Ii]dentification|date\s+of\s+birth|DOB|born\b)/g;
 const CAPITALS = /(?:\p{Lu}[\p{L}\p{M}'\u2019-]*\.?,?\s+){0,5}\p{Lu}[\p{L}\p{M}'\u2019-]*\.?$/u;
 const beforeIds = (src: string): Span[] =>
   [...src.matchAll(ID_NEXT)].flatMap((id) => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findAllIds, findIds, maskIds } from "../../../../src/mastra/redact/find";
+import { heldIdsIn } from "../../../../src/mastra/redact/outboundCheck";
 
 /*
  * With attachments withheld, pasting a year of trades is the way to give Cade
@@ -77,6 +78,14 @@ describe("matcher time on a long paste", () => {
     const found = findIds(lines.join("\n")).map((match) => match.value);
     expect(found).toEqual(lines.flatMap((line) => findIds(line).map((match) => match.value)));
     expect(found).toEqual(["666-12-3456", "011000015", "4455667788"]);
+  });
+
+  /* 80,000 characters in which a rule may begin at every place. They took 5 to 60 seconds. */
+  it.each([" ", "\t", "Mr. ", "Dr. J. "])("does not read %j over and over", (part) => {
+    const text = `My name is ${part.repeat(80_000 / part.length)} 666-12-0001 !`;
+    const known = [...vault, { kind: "ADDR" as const, value: "88 Larkspur Lane" }];
+    expect(best(() => findAllIds(text, known))).toBeLessThan(1500);
+    expect(best(() => heldIdsIn(text, known))).toBeLessThan(500);
   });
 
   it("costs little for a text with no digit, which may hold names", () => {

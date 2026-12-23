@@ -139,7 +139,8 @@ export function personAt(text: string, from: number, { small, list }: Reads = {}
   /* Words since the last name began: a comma after the first one turns the order around. */
   let own = 0;
   let titled = false;
-  while (words.length < MOST_WORDS) {
+  /* A title or an initial is no word. "Mr. Mr. Mr. …" would be read to its end from each of them. */
+  for (let part = 0; words.length < MOST_WORDS && part < 3 * MOST_WORDS; part += 1) {
     if (at(DATE, text, place)) break;
     const title = at(TITLE, text, place);
     const extra = title || at(SUFFIX, text, place) || at(INITIAL, text, place);
