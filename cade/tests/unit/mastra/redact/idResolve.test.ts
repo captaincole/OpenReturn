@@ -261,6 +261,19 @@ describe("a token comes back as the text it replaced", () => {
   });
 });
 
+describe("a text that no model wrote for a tool", () => {
+  it("keeps what only looks like a token or a mark", async () => {
+    const scope = await newFiling();
+    await vault.tokenFor(scope, "SSN", "666-12-3456");
+    const reply = { log: "[SSN-1] on line [ID 3] (?), [ssn-1]", decision: "ORG-1" };
+    expect((await resolveDeep(scope, reply, false)).value).toEqual({
+      log: "666-12-3456 on line [ID 3] (?), [ssn-1]",
+      decision: "ORG-1",
+    });
+    await expect(resolveDeep(scope, reply)).rejects.toThrow(/marked|not a token/);
+  });
+});
+
 describe("a routing number written with separators", () => {
   it("reaches a routing field as the nine digits the return needs, and anywhere else as written", async () => {
     const scope = await newFiling();

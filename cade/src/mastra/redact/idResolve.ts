@@ -107,12 +107,16 @@ const stillUnsure = (field: string) =>
   `The value for ${named(field)} is marked ${MARK}: it was hard to read. Nothing was done. ` +
   `Ask the taxpayer to confirm it or to type it, then pass it without the mark.`;
 
-/* `rest` is what stands around the filing's tokens. */
-function refuseByForm(text: string, field: string, rest: string): void {
+/*
+ * `rest` is what stands around the filing's tokens. With the flag off, and in what Canon
+ * answers (reviewDecision/steps.ts), only the fields of a kind are held to a form.
+ */
+function refuseByForm(text: string, field: string, rest: string, redacting: boolean): void {
   const label = labelFromKey(field);
-  if (text.includes(MARK) && !isOwnWords(label)) throw new Error(stillUnsure(field));
   const kind = fieldKind(label);
   const row = kind && KINDS[kind];
+  if (!row && !redacting) return;
+  if (text.includes(MARK) && !isOwnWords(label)) throw new Error(stillUnsure(field));
   /* "id1@example.com" starts like a token's name and is an address. */
   const holdsId = row && row.family !== "word" && !(row.family === "contact" && row.fits(text));
   const others = text.replace(PLACEHOLDER_RE, "");
@@ -191,7 +195,7 @@ export async function resolveDeep<T>(
     const row = expected && KINDS[expected];
     const words = row?.family === "word";
     const rest = text.replace(PLACEHOLDER_RE, (token) => (byToken.has(token) ? "" : token));
-    refuseByForm(text, field, rest);
+    refuseByForm(text, field, rest, redacting);
     const alone = rest !== text && !/[\p{L}\d]/u.test(rest);
     const isSlug = SLUG_FIELD.test(label);
     /* What the model put around the token goes, and the value stays whole: "+44 20 7946 0958". */
