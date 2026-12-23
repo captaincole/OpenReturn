@@ -1,7 +1,7 @@
 import { type Found, labelFromPrint } from "../redact/idFields";
 import { FORM_WORDS, nameLabel } from "../redact/nameLabels";
 import { isBusiness, personAt } from "../redact/people";
-import { fold, isEverydayText } from "../redact/words";
+import { fold, isEverydayText, isGiven } from "../redact/words";
 import { boxesOf } from "./boxes";
 import type { Layout, Phrase } from "./layout";
 import type { Edit } from "./slips";
@@ -47,16 +47,17 @@ function isName(text: string): boolean {
   );
 }
 
+/* "to", "of": in small letters a word that everyone uses is none of a name. */
+const isPlain = (text: string) =>
+  /^\p{Ll}{2,}$/u.test(text) && isEverydayText(text) && !isGiven(text);
+
 /* Each word of a name by itself, as people.ts parts them, and what it can make nothing of. */
 function wordsOf(text: string, { start, end, words }: Phrase): Found[] {
   const person = personAt(text.slice(0, end), start, { small: "field" });
   const left = words.filter((word) => word.start >= person.end && /\p{L}.*\p{L}/u.test(word.text));
-  return [...person.words, ...left].map((word) => ({
-    kind: "NAME",
-    start: word.start,
-    end: word.end,
-    explicit: false,
-  }));
+  return [...person.words, ...left].flatMap((word) =>
+    isPlain(word.text) ? [] : [{ kind: "NAME", start: word.start, end: word.end, explicit: false }],
+  );
 }
 
 /* The names of a scanned page where only their place tells them. `numbers` are those that OCR misread. */
@@ -84,15 +85,18 @@ export function namesByPlace(
   const isNext = ({ x0, y0, y1 }: Phrase) =>
     inRows.some((each) => Math.abs(each.x0 - x0) < 3 && Math.abs(each.y0 - y0) < 4 * (y1 - y0));
   const listed = lines.filter((line) => line.some((phrase) => isDate(own(phrase)))).flat();
-  const places = new Set(
-    [...rows.flat(), ...listed.filter(isNext)].map(({ start }) => start).concat(labeled),
-  );
-  const names = lines.flat().filter((phrase) => places.has(phrase.start) && isOne(phrase));
+  const inTable = new Set([...rows.flat(), ...listed.filter(isNext)]);
+  /* A label may stand far above a line of prose: "Paid to Dana Whitfield". */
+  const isLabeled = ({ start, words }: Phrase) =>
+    labeled.includes(start) && !words.some((word) => isPlain(word.text));
+  const names = lines
+    .flat()
+    .filter((each) => (inTable.has(each) || isLabeled(each)) && isOne(each));
   return {
     edits: names.flatMap(({ words }) =>
       words.flatMap(({ start, end, text: word }): Edit[] => {
         if (INITIAL.test(word)) return [{ start, end, text: word.replace(",", "."), sure: true }];
-        if (!ALIKE.test(word) || isEverydayText(word)) return [];
+        if (!ALIKE.test(word) || isPlain(word)) return [];
         return [{ start, end, text: word[0].toUpperCase() + word.slice(1) }];
       }),
     ),

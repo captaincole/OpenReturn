@@ -59,6 +59,14 @@ it.each([
   }
 });
 
+it('a first name that is also a word is one there in small letters too, and a word like "to" is none', async () => {
+  const { text } = await shown(
+    scanOf([...beside("violet sandoval"), [40, 180, 9, "Paid to date"]]),
+  );
+  expect(text).toMatch(/\n\[NAME-1\](?: \(\?\))? \[NAME-2\](?: \(\?\))? +\[SSN-1\]/);
+  expect(text).toMatch(/Paid to date$/);
+});
+
 it("a capital or a period that is sure to be one is put back", async () => {
   const { values } = await shown(scanOf(beside("okonedo V, Adeyemi")));
   expect(values).toEqual(expect.arrayContaining(["Okonedo", "Adeyemi"]));

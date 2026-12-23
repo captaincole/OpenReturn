@@ -120,6 +120,7 @@ describe("a reply", () => {
     ["12345678, 87654321", "What's the control number (box d) on each W-2?", 2],
     ["A123456", "What's your member ID?", 1],
     ["10121985", "What's the policy number?", 1],
+    ["12345678", "Can you double-check your driver's license number?", 1],
     ["0012345678\n0098765432", "What are the policy numbers on your two 1095-As?", 2],
     ["12345678, 87654321", "What are the control numbers on your W-2s?", 2],
   ])("%j to %j is covered whole", (reply, message, count) => {
@@ -131,7 +132,6 @@ describe("a reply", () => {
   it.each([
     ["01152015", "Can you double-check Lily's date of birth?"],
     ["7135550199", "That phone number has 11 digits. Can you double-check it?"],
-    ["12345678", "Can you double-check your driver's license number?"],
     ["1255 1255 1300 1300", "Can you double-check the four estimated payments?"],
     ["DD-14500", "What's the control number? And what's in box 12?"],
     ["7300", "Please share your HSA account info: contributions and distributions."],
