@@ -13,11 +13,10 @@ import { allValues } from "../db/idVault";
  * digits, not by the kind the vault filed them under (a kind is a label, and a
  * label can be wrong):
  *
- * - a nine-digit number (a tax ID or a routing number): run together, or grouped
- *   as an SSN (3-2-4) or an EIN (2-7);
- * - an all-digit number of eight digits or more (an account): run together;
- * - a phone number of ten digits, with or without its 1: run together, or in its
- *   three groups;
+ * - an all-digit number of nine digits or more (a tax ID, a routing number, an
+ *   account, a phone number with or without its 1): the digits, of any script,
+ *   however they are separated;
+ * - one of eight digits: run together;
  * - an email address, in either case;
  * - a birth date of some years back, written with its whole year. A baby's can
  *   also be the day its coverage began, and the tax law names dates of its own
@@ -39,11 +38,8 @@ interface HeldValue {
 /* How many of them stand in a text. */
 type Check = (text: string) => number;
 
-/* A whole run of digits, or nine digits in one of the two groupings, with no digit on either side. */
-const DIGITS = /(?<!\d)(?:\d{3}-\d{2}-\d{4}|\d{2}-\d{7}|\d+)(?!\d)/g;
-
 /* The end of a line is a space. Two columns with a wide gap between them are no street. */
-const small = (text: string) => text.toLowerCase().replace(/[ \t]*\n[ \t]*/g, " ");
+const small = (text: string) => text.toLowerCase().replace(/(?<![ \t])[ \t]*\n[ \t]*/g, " ");
 /* How many of the streets on file stand in a text, in capitals or not. */
 function streetsIn(held: ReadonlyArray<HeldValue>): Check | undefined {
   const streets = held
@@ -121,10 +117,8 @@ const datesOf = (text: string) =>
     return { year, key: `${year}-${Number(month)}-${Number(d1 ?? d2 ?? d3 ?? d4)}` };
   });
 
-const TEN_DIGITS = /(?<!\d)\(?\d{3}\)?[-. ]{0,2}\d{3}[-. ]?\d{4}(?!\d)/g;
-/* Counts the phone numbers, addresses and birth dates on file in a text; undefined when none are. */
+/* Counts the email addresses and birth dates on file in a text; undefined when none are. */
 function contactsIn(held: ReadonlyArray<HeldValue>): Check | undefined {
-  const phones = new Set<string>();
   const addresses = new Set<string>();
   const births = new Set<string>();
   const lastYear = new Date().getFullYear() - 3;
@@ -132,36 +126,64 @@ function contactsIn(held: ReadonlyArray<HeldValue>): Check | undefined {
     if (kind === "EMAIL") addresses.add(value.replace(/\s/g, "").toLowerCase());
     const born = kind === "DOB" ? datesOf(value) : [];
     for (const { year, key } of born) if (year <= lastYear) births.add(key);
-    if (kind !== "PHONE") continue;
-    const groups = /^\D*1?\D*(\d{3})\D*(\d{3})\D*(\d{4})(?:\D|$)/.exec(value);
-    if (groups) phones.add(groups.slice(1).join(""));
   }
-  if (phones.size + addresses.size + births.size === 0) return undefined;
+  if (addresses.size + births.size === 0) return undefined;
   return (text) => {
-    const numbers = text.match(TEN_DIGITS) ?? [];
     const lower = text.includes("@") ? text.toLowerCase() : "";
     return (
-      numbers.filter((number) => phones.has(number.replace(/\D/g, ""))).length +
       [...addresses].filter((address) => lower.includes(address)).length +
       (births.size > 0 ? datesOf(text).filter(({ key }) => births.has(key)).length : 0)
     );
   };
 }
 
-/* Tax IDs, routing numbers and accounts, by their digits. */
+/* How far a digit of any script is from its zero: each script has its ten in a row. */
+function digitValue(digit: string): number {
+  let value = 0;
+  while (/\p{Nd}/u.test(String.fromCodePoint(digit.codePointAt(0)! - value - 1))) value += 1;
+  return value % 10;
+}
+const plainDigits = (run: string) => (/^\d+$/.test(run) ? run : [...run].map(digitValue).join(""));
+const runsIn = (text: string) => (text.match(/\p{Nd}+/gu) ?? []).map(plainDigits);
+
+/* Eight digits or more with little between them. A comma parts two values or belongs to an amount. */
+const MANY_DIGITS = /\p{Nd}(?:[^\p{L}\p{Nd},]{0,5}\p{Nd}){7,}/gu;
+
+/* Tax IDs, routing numbers, accounts and phone numbers, by their digits alone. */
 function numbersIn(held: ReadonlyArray<HeldValue>): Check | undefined {
   const numbers = new Set<string>();
   for (const { kind, value } of held) {
-    /* "04121982" typed for a birth date: eight digits that may be an amount. */
-    if (kind === "DOB") continue;
-    const digits = value.replace(/[^a-z0-9]/gi, "");
-    if (/^\d{9}$/.test(digits)) numbers.add(digits);
-    else if (/^\d{8,}$/.test(value)) numbers.add(value);
+    /* "04121982" typed for a birth date: eight digits that may be an amount. A ZIP code is on many lines. */
+    if (kind === "DOB" || kind === "ZIP") continue;
+    const isPhone = kind === "PHONE";
+    /* After a phone number may stand its extension. */
+    const written = isPhone ? value.split(/\p{L}/u)[0] : value;
+    const digits = runsIn(written)
+      .join("")
+      .replace(isPhone ? /^1(?=\d{10}$)/ : "", "");
+    if (/\p{L}/u.test(written) || digits.length < (isPhone ? 9 : 8)) continue;
+    numbers.add(digits);
+    if (isPhone) numbers.add(`1${digits}`);
   }
   if (numbers.size === 0) return undefined;
-  return (text) =>
-    [...text.matchAll(DIGITS)].filter(([written]) => numbers.has(written.replaceAll("-", "")))
-      .length;
+  const longest = Math.max(...[...numbers].map((number) => number.length));
+  return (text) => {
+    let count = 0;
+    for (const [many] of text.matchAll(MANY_DIGITS)) {
+      const runs = runsIn(many);
+      for (let first = 0; first < runs.length; first += 1) {
+        let digits = "";
+        for (let last = first; last < runs.length && digits.length < longest; last += 1) {
+          digits += runs[last];
+          if (!numbers.has(digits) || (last > first && digits.length < 9)) continue;
+          count += 1;
+          first = last;
+          break;
+        }
+      }
+    }
+    return count;
+  };
 }
 
 /* What each looks for in a filing's values; nothing to look for, no check. */

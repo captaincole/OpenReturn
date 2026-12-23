@@ -10,10 +10,11 @@ import { type Kind, KINDS } from "./kinds";
  * for tax IDs, no exceptions:
  *
  * - a tax ID or routing number: its nine digits, however they are separated;
- * - an all-digit account of eight digits or more: the same digits unbroken, or
- *   grouped as it was first written, wherever they stand (inside a file name,
- *   after a dollar sign): that many digits are not an amount by chance, and
- *   redact/outboundCheck.ts stops a request that still holds them;
+ * - an all-digit account of eight digits or more: the same digits unbroken, from
+ *   nine on however they are separated, and else grouped as it was first written,
+ *   wherever they stand (inside a file name, after a dollar sign): that many digits
+ *   are not an amount by chance, and redact/outboundCheck.ts stops a request that
+ *   still holds them;
  * - an all-digit account of six or seven digits: the same, but never inside a
  *   word or where the text writes an amount;
  * - a four- or five-digit account: only in a stored note (it reads like an amount);
@@ -103,7 +104,11 @@ function accountAt(src: string, start: number, end: number, context: string): bo
   return !otherFieldBefore(before) && !amountByWords(before, src.slice(end, end + 20));
 }
 
-/* A tax ID or routing number by its digits, however separated; an account as written, where it is not an amount. */
+/* What may stand between two groups of one number, "**666**-**47**": no letter, and no comma, which parts two. */
+const isBetween = (src: string, from: number, to: number) =>
+  to - from <= 5 && /^[^\p{L},]+$/u.test(src.slice(from, to));
+
+/* A long number by its digits, however separated; a shorter account as written, where it is not an amount. */
 function digitSpans({ src, from, runs }: Reading, index: Index, context: string): Span[] {
   const found: Span[] = [];
   const shortNotes = index.short.size > 0 && isNarrative(context);
@@ -112,14 +117,15 @@ function digitSpans({ src, from, runs }: Reading, index: Index, context: string)
     if (start < from) continue;
     let digits = "";
     for (let last = first; last < runs.length && last - first < 9; last += 1) {
-      if (last > first && runs[last].gap === "") break;
-      const { end } = runs[last];
+      const { gap, end } = runs[last];
+      if (last > first && !gap && !isBetween(src, runs[last - 1].end, runs[last].start)) break;
       digits += src.slice(runs[last].start, end);
       if (digits.length > 22) break;
       const alone = last === first;
       let kind = digits.length === 9 ? index.nine.get(digits) : undefined;
       const account = kind ? undefined : index.long.get(digits);
-      const written = alone || account?.spellings.has(spelling(src.slice(start, end)));
+      const written =
+        alone || digits.length > 8 || account?.spellings.has(spelling(src.slice(start, end)));
       const sure = digits.length >= SURE_ACCOUNT_DIGITS;
       if (account && written && (sure || accountAt(src, start, end, context))) kind = account.kind;
       if (!kind && shortNotes && alone && digits.length <= 5) {

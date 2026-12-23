@@ -75,7 +75,8 @@ export const isLastFour = (value: string) => isMasked(value) || /^\d{4}$/.test(v
  * a cut one offers it to all.
  */
 function taxIdKeys(value: string, held: boolean): string[] {
-  const [ending, cut] = [`ends ${value.slice(-4)}`, `cut ${value.slice(-4)}`];
+  const four = plainNumber(value).slice(-4);
+  const [ending, cut] = [`ends ${four}`, `cut ${four}`];
   if (isLastFour(value)) return held ? [ending, cut] : [ending];
   return [compact(value), held ? ending : cut];
 }

@@ -380,9 +380,9 @@ describe("helpers", () => {
     expect(abaChecksumValid("01100001")).toBe(false);
   });
 
-  it("maps separator and digit look-alikes one character for one", () => {
-    const pasted = "666\u201312\u00a03456 \uff16";
-    expect(plainText(pasted)).toBe("666-12 3456 6");
+  it("maps separator look-alikes one character for one", () => {
+    const pasted = "666\u201312\u00a03456 \u2022";
+    expect(plainText(pasted)).toBe("666-12 3456 *");
     expect(plainText(pasted)).toHaveLength(pasted.length);
   });
 
@@ -451,7 +451,7 @@ describe("helpers", () => {
       { kind: "ACCT" as const, value: "2025550155" },
       { kind: "ACCT" as const, value: "445566" },
     ];
-    expect(findAllIds("Order 202-555-0155", known)).toEqual([]);
+    expect(findAllIds("Order 202-555-0155", known)).toHaveLength(1);
     expect(findAllIds("2025550155", known, "phone")).toHaveLength(1);
     expect(findAllIds("$2025550155 and 2025550155.00", known)).toHaveLength(2);
     expect(findAllIds("Statement_2025550155_2025.pdf", known)).toHaveLength(1);
@@ -597,14 +597,33 @@ describe("numbers already on file", () => {
     (text) => expect(spans(text, [{ kind: "SSN", value: "666-12-3456" }])).toEqual([]),
   );
 
-  it("a long account number unbroken, as it was written, or as a key's slug", () => {
-    const known = [{ kind: "ACCT" as const, value: "1234 5678 9012" }];
-    expect(spans("123456789012, 1234 5678 9012 and 1234-5678-9012", known)).toEqual([
-      "123456789012",
-      "1234 5678 9012",
-      "1234-5678-9012",
-    ]);
-    expect(spans("12 3456 789012, 1234.5678.9012 and 1234567890.12", known)).toEqual([]);
+  it("a long account number however it is grouped, one of eight digits as it was written", () => {
+    const known = [
+      { kind: "ACCT" as const, value: "1234 5678 9012" },
+      { kind: "ACCT" as const, value: "4455-6677" },
+    ];
+    const written = ["123456789012", "1234 5678 9012", "1234-5678-9012", "12 3456 789012"];
+    expect(spans(written.join(", "), known)).toEqual(written);
+    expect(spans("44556677 and 4455-6677", known)).toEqual(["44556677", "4455-6677"]);
+    expect(spans("445566.77, 44 556 677 and 234 5678 9012", known)).toEqual([]);
+  });
+
+  it("a number in the digits of another script, or with what nobody sees in it", () => {
+    const known = [{ kind: "SSN" as const, value: "666-47-3826" }];
+    for (const written of [
+      "\u0666\u0666\u0666-\u0664\u0667-\u0663\u0668\u0662\u0666",
+      "\u096c\u096c\u096c \u096a\u096d \u0969\u096e\u0968\u096c",
+      "\u{1d7d4}\u{1d7d4}\u{1d7d4}\u{1d7d2}\u{1d7d5}\u{1d7d1}\u{1d7d6}\u{1d7d0}\u{1d7d4}",
+      "\uff16\uff16\uff16-\uff14\uff17-\uff13\uff18\uff12\uff16",
+      [..."666473826"].join("\u200e"),
+      [..."666473826"].join("\u2063"),
+      [..."666473826"].join("\ufe0f\u20e3"),
+    ]) {
+      expect(spans(`Jos\u00e9: ${written}.`, known)).toEqual([written]);
+      /* And with nothing on file, by its label. */
+      expect(findAllIds(`SSN: ${written}.`, []).map(({ value }) => value)).toEqual([written]);
+      expect(plainNumber(written).replace(/\D/g, "")).toBe("666473826");
+    }
   });
 
   it("a six-digit account number never where the text writes an amount", () => {

@@ -1,8 +1,8 @@
 import { PLACEHOLDER_KINDS, PLACEHOLDER_YEAR } from "@openreturn/engine";
 
 /*
- * How the ID matcher reads text: separators and digits made plain, zero-width
- * characters dropped, and every run of digits listed once with what joins it to
+ * How the ID matcher reads text: separators and digits made plain, what nobody
+ * sees dropped, and every run of digits listed once with what joins it to
  * the run before. The rules (idMatcher.ts, idKnown.ts) work on that list, so a
  * long paste costs one pass, however many numbers it holds.
  */
@@ -27,28 +27,58 @@ export const TOKEN_NAME = new RegExp(
 );
 
 /*
- * Dash, space, star and digit look-alikes as ASCII, one character for one, so
+ * Dash, space and star look-alikes as ASCII, one character for one, so
  * offsets in the result are offsets in the original: an en dash, the minus sign,
  * a no-break or thin space, the bullets of a masked number (our own page shows
- * "•••-••-3826"), full-width digits. An em dash stays: it joins the
+ * "•••-••-3826"). An em dash stays: it joins the
  * groups of a number (gapBetween), but next to one it is punctuation
  * ("666-12-3456\u2014that's it").
  */
-export function plainText(text: string): string {
-  return text
+export const plainText = (text: string) =>
+  text
     .replaceAll(TOKEN_CHAR, " ")
     .replace(/[\u2010-\u2013\u2212\uFE58\uFE63\uFF0D]/g, "-")
     .replace(/[\u00A0\u2002-\u200A\u202F\u205F\u3000]/g, " ")
-    .replace(/[\u2022\u25CF]/g, "*")
-    .replace(/[\uFF10-\uFF19]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0));
+    .replace(/[\u2022\u25CF]/g, "*");
+
+/*
+ * What takes no place of its own: marks that join a line, break it or give its
+ * direction, anywhere, and what is drawn over a digit (the digit keys of a phone are
+ * emoji). An accent over a letter stays: it is a part of a name.
+ */
+const UNSEEN = String.raw`(?<=\p{Nd})[\p{Cf}\p{Mn}\p{Me}]+|\p{Cf}+`;
+const UNSEEN_OR_DIGIT = new RegExp(`(${UNSEEN})|(?![0-9])\\p{Nd}`, "gu");
+/* "٦": every script has its ten digits in a row, from zero. */
+function valueOf(digit: string): string {
+  const at = digit.codePointAt(0)!;
+  let zero = at;
+  while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero -= 1;
+  return String((at - zero) % 10);
 }
 
-const ZERO_WIDTH = /[\u00AD\u200B-\u200D\u2060\uFEFF]/;
+/* A text without what nobody sees, with our digits; and where each character stood, if that changed any. */
+function seen(text: string): { body: string; kept?: number[] } {
+  if (!/[^\0-\x7f]/.test(text)) return { body: text };
+  const kept: number[] = [];
+  let from = 0;
+  const keep = (to: number) => {
+    for (; from < to; from += 1) kept.push(from);
+  };
+  const body = text.replace(UNSEEN_OR_DIGIT, (found, unseen: string | undefined, at: number) => {
+    keep(at);
+    from = at + found.length;
+    if (unseen) return "";
+    kept.push(at);
+    return valueOf(found);
+  });
+  if (body === text) return { body };
+  keep(text.length);
+  return { body, kept };
+}
+
 /* A number as a field or a comparison needs it: plain digits and dashes, nothing invisible. */
 export const plainNumber = (value: string) =>
-  plainText(value)
-    .replace(/[\u2014\u2015]/g, "-")
-    .replace(new RegExp(ZERO_WIDTH, "g"), "");
+  plainText(seen(value).body).replace(/[\u2014\u2015]/g, "-");
 /* The same for comparing: one space for many, small letters; and with no separators at all. */
 export const spelling = (value: string) => plainNumber(value).replace(/\s+/g, " ").toLowerCase();
 /* Account letters matter. A numeric suffix alone is a different account. */
@@ -94,15 +124,7 @@ function gapBetween(src: string, from: number, to: number): Gap {
 
 export function read(text: string, context = ""): Reading {
   const prefix = context ? `${context}: ` : "";
-  let body = text;
-  let kept: number[] | undefined;
-  if (ZERO_WIDTH.test(text)) {
-    kept = [];
-    for (let index = 0; index < text.length; index += 1) {
-      if (!ZERO_WIDTH.test(text[index])) kept.push(index);
-    }
-    body = kept.map((index) => text[index]).join("");
-  }
+  const { body, kept: positions } = seen(text);
   const src = plainText(prefix + body).replace(TOKEN, (token) => TOKEN_CHAR.repeat(token.length));
   const from = prefix.length;
   const runs: Run[] = [];
@@ -115,13 +137,13 @@ export function read(text: string, context = ""): Reading {
     runs.push({ start, end, gap, token });
     last = token ? -1 : end;
   }
-  const positions = kept;
-  const span = positions
-    ? (start: number, end: number) => ({
-        start: positions[start - from],
-        end: positions[end - 1 - from] + 1,
-      })
-    : (start: number, end: number) => ({ start: start - from, end: end - from });
+  const span = (start: number, end: number) => {
+    if (!positions) return { start: start - from, end: end - from };
+    const last = positions[end - 1 - from];
+    /* A digit of some scripts is two characters long. */
+    const length = text.codePointAt(last)! > 0xffff ? 2 : 1;
+    return { start: positions[start - from], end: last + length };
+  };
   const at = (place: number) =>
     from + (positions ? positions.filter((each) => each < place).length : place);
   return { src, from, runs, span, at };

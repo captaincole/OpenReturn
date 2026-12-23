@@ -15,10 +15,10 @@ const VAULT = [
   "666 12 3457",
   "4455667788",
   "12345678",
-  /* Not looked for: a short account can equal an amount, and these two are not all digits. */
+  "4455-6677-99",
+  /* Not looked for: a short account can equal an amount, and one with letters may be a word. */
   "1234567",
   "A1234-56789",
-  "4455-6677-99",
 ].map((value) => ({ value }));
 
 describe("heldIdsIn", () => {
@@ -34,11 +34,30 @@ describe("heldIdsIn", () => {
     ["an account", "acct 4455667788", 1],
     ["an account written like an amount", "$4455667788.00", 1],
     ["an account inside a file name", "Statement_4455667788_2025.pdf", 1],
-    ["an account in other groupings", "4455-6677-88 and 44 5566 7788", 0],
+    ["an account in other groupings", "4455-6677-88 and 44 5566 7788", 2],
+    ["an eight-digit one in groups", "1234-5678, 12 345 678", 0],
+    ["a number with anything small between its digits", "666.12.3456, 666 / 12 / 3456", 2],
+    [
+      "the same in bold, in cells and across lines",
+      "**666**-**12**-**3456** |666|12|3456| 666-12-\n3456",
+      3,
+    ],
+    [
+      "what nobody sees between them",
+      [..."666123456"].join("\u2063") + " 666\u201112\u20113456",
+      2,
+    ],
+    [
+      "the digits of other scripts",
+      "\u0666\u0666\u0666-\u0661\u0662-\u0663\u0664\u0665\u0666 \u{1d7d4}\u{1d7d4}\u{1d7d4}\u{1d7cf}\u{1d7d0}\u{1d7d1}\u{1d7d2}\u{1d7d3}\u{1d7d4}",
+      2,
+    ],
+    ["amounts side by side", "666,123,456  1,666.12  3,456.00", 0],
     ["an eight-digit account", "12345678", 1],
     ["an amount with commas", "$12,345,678", 0],
     ["a seven-digit account", "1234567", 0],
-    ["an account with letters, and a grouped one", "A1234-56789, 123456789, 4455-6677-99", 0],
+    ["an account with letters", "A1234-56789, 123456789", 0],
+    ["an account first written in groups", "4455-6677-99, 4455667799", 2],
     ["tokens", "[SSN-1] paid into [ACCT-2] on 2025-04-15", 0],
     ["a number the provider is sent as digits", { ssn: 666123456, paid: 4455667788 }, 2],
     ["a key", { "w2.ein-987654321": true }, 1],
@@ -92,6 +111,7 @@ describe("the tokenizer leaves the check nothing to find", () => {
     { kind: "ACCT" as const, value: "12345678" },
     { kind: "ADDR" as const, value: "2847 Stuart Street" },
     { kind: "ADDR" as const, value: "88 Old Mill" },
+    { kind: "PHONE" as const, value: "(512) 555-0147 ext. 4" },
   ];
   const spellings = [
     "2847 Stuart Street",
@@ -104,7 +124,17 @@ describe("the tokenizer leaves the check nothing to find", () => {
     "98-7654321",
     "021000021",
     "4455667788",
+    "4455-6677-88",
     "12345678",
+    "666.12.3456",
+    "**666**-**12**-**3456**",
+    "666\\-12\\-3456",
+    "[666][12][3456]",
+    "666\n12\n3456",
+    "666\u200b12\u200b3456",
+    "\u0666\u0666\u0666-\u0661\u0662-\u0663\u0664\u0665\u0666",
+    "512-555-0147",
+    "+1 512 555 0147",
   ];
   const around: Array<[string, (id: string) => string, string?]> = [
     ["alone", (id) => id],
