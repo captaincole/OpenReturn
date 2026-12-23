@@ -60,6 +60,8 @@ const NO_COMPENSATION_RULE =
   "The USVI compensation is above 0 and the return's (the IRA Deduction Worksheet's lines 8 and 9) is 0 or less: line 25 divides by it (irs-8689-form-2025::sec::line-25::b01), and the instructions give no rule for that case.";
 const NO_AGI_RULE =
   "The USVI adjusted gross income (line 30) is above 0 and the return's (line 34) is 0 or less: line 35 divides by it (irs-8689-form-2025::sec::face-part-iii::b01), and the instructions give no rule for that case.";
+const JOINT_IRA_GAP =
+  "On a joint return with an IRA deduction, Form 8689 line 25 apportions each spouse's deduction by that spouse's own USVI and worldwide compensation (irs-8689-form-2025::sec::line-25::b01), and no fact splits the USVI compensation by spouse.";
 const JOINT_ARCHER_MSA_GAP =
   "On a joint return with an Archer MSA deduction, Form 8689 line 29 apportions each spouse's deduction by that spouse's own USVI and worldwide compensation (irs-8689-form-2025::sec::line-29::b01, ::line-25::b01), and the engine does not split compensation or Schedule 1 lines 2a, 15 and 16 by spouse.";
 
@@ -96,8 +98,8 @@ export function compensationShare(form: Accessor, info: Info, scheduleOneLine: s
   const deduction = numberOrBlank(form[`schedule-1.1.line.${scheduleOneLine}`]);
   if (deduction === undefined) return undefined;
   if (deduction === 0) return 0;
-  if (scheduleOneLine === "23" && info.filingStatus === "married_filing_jointly" && deduction > 0) {
-    return unsupported(JOINT_ARCHER_MSA_GAP);
+  if (info.filingStatus === "married_filing_jointly" && deduction > 0) {
+    return unsupported(scheduleOneLine === "23" ? JOINT_ARCHER_MSA_GAP : JOINT_IRA_GAP);
   }
   const share = deductionShare(
     deduction,

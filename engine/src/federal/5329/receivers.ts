@@ -1,14 +1,18 @@
 /*
  * The prior-year excess that this year's room absorbs, for the IRA Deduction
- * Worksheet line 11 (Schedule 1 line 20). It reads the first Form 5329: on a
- * return that is not joint that is the taxpayer's. On a joint return it is the
- * spouse's when only the spouse files one; Schedule 1 line 20 is then a gap
- * (the joint worksheet is not modeled), which is the right outcome for the
- * spouse's amount. Form 8889 line 13 reads each spouse's own Part VII
- * (8889/priorExcess.ts).
+ * Worksheet line 11 (Schedule 1 line 20). On a return that is not joint it
+ * reads the first Form 5329, the taxpayer's. On a joint return each column
+ * takes the excess of that spouse's own Part III, by owner, because the first
+ * Form 5329 can be the spouse's. Form 8889 line 13 reads each spouse's own
+ * Part VII the same way (8889/priorExcess.ts).
  */
 
+import type { IraOwner } from "../../facts/index.js";
+import type { LineAmount } from "../../lineAmount.js";
 import { atLeast, numberOrBlank, sum } from "../../money.js";
+import { unsupported } from "../../types.js";
+import { absorbedIntoDeduction } from "./excessParts.js";
+import type { Form5329FilingInfo } from "./filingInfo.js";
 
 type ReturnFields = { readonly [fieldId: string]: unknown };
 
@@ -38,3 +42,17 @@ export const iraAbsorbedPriorExcess = (form: ReturnFields): number =>
       "form-5329.0.line.12_traditional_ira_prior_excess_distributions",
     ],
   );
+
+/*
+ * The same amount for one spouse on a joint return (line 11a or 11b): 0 with
+ * no Part III, Part III's gap, or undefined while Part III waits.
+ */
+export function iraAbsorbedPriorExcessOf(
+  info: Pick<Form5329FilingInfo, "form5329Filers">,
+  owner: IraOwner,
+): LineAmount {
+  const part = info.form5329Filers?.find((filer) => filer.owner === owner)?.accounts.partIII;
+  if (part === undefined || part.kind === "blank") return 0;
+  if (part.kind === "gap") return unsupported(part.reason);
+  return part.kind === "lines" ? absorbedIntoDeduction(part.lines) : undefined;
+}

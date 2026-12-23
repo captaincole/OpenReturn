@@ -127,11 +127,25 @@ describe("the stops", () => {
 });
 
 describe("line 9 cases the engine does not figure", () => {
-  it("a traditional IRA contribution makes line 9, line 14 and Schedule B line 3 unsupported", () => {
-    const ira = factRow("retirement", makeTraditionalIraFactKey("taxpayer"), {
-      contributions: 3000,
-    });
-    const run = evaluate([...base.facts, ira]);
+  const coveredAtWork = (facts: typeof base.facts) =>
+    facts.map((fact) =>
+      fact.key === "employer.high-desert-water"
+        ? { ...fact, value: { ...(fact.value as object), box13: { retirementPlan: true } } }
+        : fact,
+    );
+  const spouseIra = factRow("retirement", makeTraditionalIraFactKey("spouse"), {
+    contributions: 3000,
+  });
+
+  it("the spouse's IRA contribution on a joint return with no plan at work: line 9 subtracts it", () => {
+    const run = evaluate([...base.facts, spouseIra]);
+    expect(run.value("schedule-1", "1.line.20")).toBe(3000);
+    // The return's $168,697 less $3,000.
+    expect(run.value("form-8815", "0.line.9_modified_adjusted_gross_income")).toBe(165697);
+  });
+
+  it("the spouse's contribution with the taxpayer's plan at work makes line 9, line 14 and Schedule B line 3 unsupported", () => {
+    const run = evaluate([...coveredAtWork(base.facts), spouseIra]);
     expect(run.field("form-8815", "0.line.9_modified_adjusted_gross_income")).toMatchObject({
       unsupported: true,
       reason: IRA_CONTRIBUTION_GAP,
@@ -167,12 +181,7 @@ describe("line 9 cases the engine does not figure", () => {
   });
 
   it("the same contribution by a person covered by a plan at work stays unsupported", () => {
-    const covered = singleFacts.map((fact) =>
-      fact.key === "employer.high-desert-water"
-        ? { ...fact, value: { ...(fact.value as object), box13: { retirementPlan: true } } }
-        : fact,
-    );
-    const run = evaluate([...covered, ira], single);
+    const run = evaluate([...coveredAtWork(singleFacts), ira], single);
     expect(run.field("form-8815", "0.line.9_modified_adjusted_gross_income")).toMatchObject({
       unsupported: true,
       reason: IRA_CONTRIBUTION_GAP,

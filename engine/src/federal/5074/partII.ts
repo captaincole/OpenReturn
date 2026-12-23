@@ -46,7 +46,9 @@ const SELF_EMPLOYMENT_MORE_THAN_TOTAL =
 const COMPENSATION_MORE_THAN_TOTAL =
   "The compensation from Guam and the CNMI (Part I lines 1 and 5 and the territory's part of the self-employment earnings) is more than the IRA Deduction Worksheet's line 10, the total compensation; a territory's part cannot be more than the whole.";
 const IRA_GAP =
-  "Line 25 takes the territory's part of the IRA deduction (irs-5074-form-2025::sec::line-25::b01), and Schedule 1 line 20 has no amount the engine figures (a joint return's worksheet, or an answer it waits for).";
+  "Line 25 takes the territory's part of the IRA deduction (irs-5074-form-2025::sec::line-25::b01), and Schedule 1 line 20 has no amount the engine figures (a case of its worksheet, or an answer it waits for).";
+const IRA_JOINT_GAP =
+  "Line 25 shares each spouse's IRA deduction by that spouse's own compensation from the territory and in total (irs-5074-form-2025::sec::line-25::b01), and the engine does not split the territory compensation between spouses.";
 const ARCHER_MSA_GAP =
   "Line 29 takes the territory's part of the Archer MSA deduction (irs-5074-form-2025::sec::line-29::b01), and Schedule 1 line 23 has no amount the engine figures.";
 const ARCHER_MSA_JOINT_GAP =
@@ -182,15 +184,17 @@ function compensationShare(
  * Line 25: "Enter the total of your and your spouse's IRA deductions
  * attributable to Guam or CNMI compensation or earned income"
  * (irs-5074-form-2025::sec::line-25::b01): Schedule 1 line 20 times the
- * compensation fraction. The engine figures line 20 for one person only.
+ * compensation fraction. "Figure the amount of your spouse's IRA deduction the
+ * same way": on a joint return the territory compensation has no owner, a gap.
  */
 export const iraShare: ColumnLine = (form, info, territory) => {
   if (columnOf(info, territory) === undefined) return undefined;
   const deduction = numberOrBlank(form["schedule-1.1.line.20"]);
   if (deduction === undefined) {
-    return (info.iraContributions ?? 0) > 0 || info.form5074?.hasSpouseIraContributions === true
-      ? unsupported(IRA_GAP)
-      : undefined;
+    return (info.iraContributions ?? 0) > 0 ? unsupported(IRA_GAP) : undefined;
+  }
+  if (deduction > 0 && info.filingStatus === "married_filing_jointly") {
+    return unsupported(IRA_JOINT_GAP);
   }
   return compensationShare(deduction, form, info, territory);
 };

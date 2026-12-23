@@ -4,7 +4,7 @@ import type {
   RothIraAnswers,
   TraditionalIraFactValue,
 } from "../../facts/index.js";
-import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Schedule1FilingInfo } from "../schedule-1/filingInfo.js";
 
 /* A person with a traditional IRA: their answers and 1099-R totals. */
 export interface IraHolder {
@@ -45,7 +45,8 @@ export interface IraHolder {
   qualifiedDisasterGap?: string;
 }
 
-export interface Form8606FilingInfo extends BaseFilingInfo {
+/* Line 1 on a joint return figures the worksheet's columns again, so it reads what Schedule 1 line 20 reads. */
+export interface Form8606FilingInfo extends Schedule1FilingInfo {
   /* One Form 8606 per filer (form instructions: a separate form for each spouse). */
   form8606Filers?: IraHolder[];
   /* Which filer this copy is for (renderCopies sets it); absent means the first. */

@@ -8,8 +8,6 @@ import {
   LAST_PRE_2019_AGREEMENT_DATE,
   OTHER_INCOME_KEYS,
   readOtherIncomeItems,
-  readTraditionalIraFact,
-  SPOUSE_KEYS,
   type W2FactValue,
 } from "../../facts/index.js";
 import { atLeast, sum } from "../../money.js";
@@ -21,13 +19,11 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
+import { iraAnswers, iraMissingAnswers } from "./iraAnswers.js";
 import { needsPub590AWorksheets } from "./pub590a.js";
 
 /* W-2 box 12 code H: elective deferrals to a section 501(c)(18)(D) plan (line 24f). */
 export const SECTION_501C18D_CODE = "H";
-/* irs-1040-inst-2025::sec::your-ira-spouse-s-ira::b01: age 50 or older at the end of 2025. */
-const BORN_BEFORE_FOR_AGE_50 = 1976;
-
 /*
  * Lines 2a and 19a: an agreement entered into on or before December 31, 2018,
  * unless changed after that date to say alimony is not income
@@ -39,29 +35,12 @@ function alimonyCounts(date: string | undefined, excludes: unknown): boolean | u
   return typeof excludes === "boolean" ? !excludes : undefined;
 }
 
-const yearOf = (dob: string | undefined): number | undefined => {
-  if (!dob) return undefined;
-  const parts = dob.includes("-") ? dob.split("-") : dob.split("/");
-  const year = Number(dob.includes("-") ? parts[0] : parts[2]);
-  return Number.isFinite(year) ? year : undefined;
-};
-
 function w2s(inputs: ResolverInputs): W2FactValue[] {
   return factsInCategory(inputs, "wages").map((row) => row.value as W2FactValue);
 }
 
 const box12Total = (w2: W2FactValue, code: string): number =>
   sum(...(w2.box12 ?? []).filter((entry) => entry.code === code).map((entry) => entry.amount));
-
-/*
- * IRA Deduction Worksheet line 8: box 1 less the nonqualified plan income in it,
- * "shown in (a) box 11 of your Form W-2, (b) box 12 of your Form W-2 with code
- * Z" (irs-1040-inst-2025::sec::use-the-ira-deduction-worksheet-to::b01, ::b02;
- * usc-26-2025::sec::s219::f-1), plus nontaxable combat pay (box 12 code Q).
- * Never below 0 for one W-2.
- */
-const iraCompensationOf = (w2: W2FactValue): number =>
-  atLeast(0, w2.box1 - (w2.box11 ?? 0) - box12Total(w2, "Z")) + box12Total(w2, "Q");
 
 /* usc-26-2025::sec::s219::b-3: "the lesser of— (A) $7,000, or (B) an amount equal to 25 percent of the compensation". */
 const SECTION_501C18_LIMIT = 7000;
@@ -96,28 +75,6 @@ function section501c18dDeduction(inputs: ResolverInputs): number | undefined {
     return Math.min(deferred, atLeast(0, limit));
   };
   return sum(allowedFor("taxpayer"), allowedFor("spouse"));
-}
-
-/*
- * The taxpayer's IRA Deduction Worksheet answers (one column: the taxpayer's
- * IRA). Line 1a: a plan at work (W-2 box 13) or a self-employed SEP, SIMPLE or
- * qualified plan.
- */
-export function iraAnswers(inputs: ResolverInputs) {
-  const ira = readTraditionalIraFact(inputs.factByKey, "taxpayer");
-  const ownW2s = w2s(inputs).filter((w2) => (w2.owner ?? "taxpayer") === "taxpayer");
-  const birthYear = yearOf(text(inputs, "identity.dob"));
-  return {
-    iraContributions: ira?.contributions,
-    iraNondeductibleContributions: ira?.nondeductibleContributions,
-    iraCoveredByPlan:
-      ownW2s.some((w2) => w2.box13?.retirementPlan === true) ||
-      (num(inputs, ADJUSTMENT_KEYS.selfEmployedPlanDeduction) ?? 0) > 0,
-    iraAge50OrOlder: birthYear === undefined ? undefined : birthYear < BORN_BEFORE_FOR_AGE_50,
-    iraWages: sum(...ownW2s.map(iraCompensationOf)),
-    iraAdoptionBenefits: ownW2s.some((w2) => (w2.box12 ?? []).some((entry) => entry.code === "T")),
-    livedApartAllYear: inputs.factByKey.get(SPOUSE_KEYS.livedApartAllYear) as boolean | undefined,
-  };
 }
 
 /*
@@ -194,13 +151,7 @@ export function schedule1Answers(inputs: ResolverInputs): Schedule1FilingInfo {
               ),
             }
           : {}),
-        ...((answers.iraContributions ?? 0) > 0 &&
-        inputs.decisionByKey.get("decisions.scope.filing_status") === "married_filing_separately"
-          ? { [SPOUSE_KEYS.livedApartAllYear]: answers.livedApartAllYear }
-          : {}),
-        ...((answers.iraContributions ?? 0) > 0
-          ? { "identity.dob": text(inputs, "identity.dob") }
-          : {}),
+        ...iraMissingAnswers(inputs, answers),
       }),
     },
   };

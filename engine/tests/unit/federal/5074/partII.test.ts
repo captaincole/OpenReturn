@@ -122,18 +122,13 @@ describe("Form 5074 line 25 (line-25::b01)", () => {
     expect(iraShare(gap, BERA, "guam")).toMatchObject(UNSUPPORTED);
   });
 
-  it("is a gap on a joint return when only the spouse has IRA contributions and line 20 is blank", () => {
-    const gap = { ...RETURN, "schedule-1.1.line.20": undefined };
-    const spouseOnly: Form5074Info = {
-      ...info(GUAM, CNMI, { iraWages: 37000, filingStatus: "married_filing_jointly" }),
-      form5074: {
-        guam: column(GUAM),
-        cnmi: column(CNMI),
-        checksAgi: true,
-        hasSpouseIraContributions: true,
-      },
-    };
-    expect(iraShare(gap, spouseOnly, "guam")).toMatchObject(UNSUPPORTED);
+  it("is a gap on a joint return: no fact splits the territory compensation by spouse", () => {
+    const joint = info(GUAM, CNMI, {
+      iraWages: 37000,
+      iraContributions: 4000,
+      filingStatus: "married_filing_jointly",
+    });
+    expect(iraShare(RETURN, joint, "guam")).toMatchObject(UNSUPPORTED);
   });
 
   it("compensation from the territories cannot be more than the worksheet's line 10", () => {
@@ -230,8 +225,9 @@ describe("Form 5074 stated parts and line 29 (line-29::b01)", () => {
     const withMsa = { ...RETURN, "schedule-1.1.line.23": 1000 };
     expect(archerMsaShare(withMsa, jointMsa, "guam")).toMatchObject(UNSUPPORTED);
     expect(line29Amount(withMsa, jointMsa, "guam")).toMatchObject(UNSUPPORTED);
-    const zeroMsa = { ...RETURN, "schedule-1.1.line.23": 0 };
+    // With no IRA deduction either: that is a joint gap of its own (line 25).
+    const zeroMsa = { ...RETURN, "schedule-1.1.line.20": 0, "schedule-1.1.line.23": 0 };
     expect(archerMsaShare(zeroMsa, jointMsa, "guam")).toBeUndefined();
-    expect(line29Amount(zeroMsa, jointMsa, "guam")).toBe(35 + 1365);
+    expect(line29Amount(zeroMsa, jointMsa, "guam")).toBe(35);
   });
 });

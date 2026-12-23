@@ -118,6 +118,9 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
     answers.discriminationClaimFees,
     answers.whistleblowerAwardFees,
     answers.iraContributions,
+    // On a joint return, last year's excess that this year's room may absorb is on line 20 too.
+    answers.jointIra?.taxpayer.priorExcess,
+    answers.jointIra?.spouse.priorExcess,
   ].some((amount) => (amount ?? 0) > 0);
   /*
    * A line 8z item below 0 files the schedule too: it is an entry on line 8z,

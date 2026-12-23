@@ -1,10 +1,12 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type FormAccessor } from "../../defineForm.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
 import { nondeductibleLeftover, worksheetLine10 } from "../schedule-1/iraDeduction.js";
+import { jointIraOnReturn, leftoverOf } from "../schedule-1/iraLine.js";
 import { withLaterCopies } from "../schedule-se/copies.js";
 import type { Form8606FilingInfo, IraHolder } from "./filingInfo.js";
 import {
@@ -25,6 +27,13 @@ export function holderOf(info: Form8606FilingInfo): IraHolder | undefined {
   return info.form8606Filers?.[info.form8606CopyIndex ?? 0];
 }
 
+/* Line 1 on a joint return: what the worksheet leaves of this person's own column (schedule-1/iraLine.ts). */
+function jointLine1(form: Form, info: Form8606FilingInfo, owner: IraHolder["owner"]) {
+  const columns = jointIraOnReturn(form, info);
+  if (columns === undefined || isUnsupported(columns)) return columns;
+  return roundDollars(leftoverOf(columns[owner]));
+}
+
 /*
  * MANUAL EDIT: line 1 (irs-8606-inst-2025::sec::line-1::b01). With only
  * `contributions` stated, the IRA Deduction Worksheet's lines 10 and 11 less
@@ -38,7 +47,7 @@ function line1(form: Form, info: Form8606FilingInfo) {
   if (!holder.line1FromWorksheet) return roundDollars(holder.ira?.nondeductibleContributions ?? 0);
   const line12 = form["schedule-1.1.line.20"];
   if (typeof line12 !== "number") return undefined;
-  // The worksheet's line 9 takes each spouse's net earnings on a joint return (federal/schedule-se/copies.ts).
+  if (info.jointIra) return jointLine1(form, info, holder.owner);
   const earnings =
     sum(withLaterCopies(form["schedule-se.0.line.6"], info, "0.line.6")) -
     sum(

@@ -16,7 +16,6 @@ import {
 import { atLeast, sum } from "../../money.js";
 import {
   factsInCategory,
-  filingStatusOf,
   missingInputs,
   num,
   resolveMustFile,
@@ -24,9 +23,14 @@ import {
 } from "../../resolverInputs.js";
 import { rowTaxable } from "../1040/rowTaxable.js";
 import { qualifiedDisasterIra } from "../8915-f/figure.js";
-import { iraAnswers } from "../schedule-1/answers.js";
-import { contributionLimit, iraWorksheetGap } from "../schedule-1/iraDeduction.js";
-import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
+import {
+  iraAnswers,
+  iraGapOnReturn,
+  type IraAnswers,
+  type JointIra,
+  type JointIraPerson,
+} from "../schedule-1/iraAnswers.js";
+import { compensationCoversBoth, contributionLimit } from "../schedule-1/iraDeduction.js";
 import type { Form8606FilingInfo, IraHolder } from "./filingInfo.js";
 import { line16Of, line19Of, partIIIFigures, partIIIRows } from "./partIII.js";
 
@@ -88,20 +92,47 @@ function partIApplies(ira: TraditionalIraFactValue, basis: number, line7: number
   );
 }
 
-const SPOUSE_WORKSHEET_GAP =
-  "The engine figures the IRA Deduction Worksheet for the taxpayer's IRA only; the spouse's Form 8606 line 1 needs the stated nondeductible contributions.";
 const WORKSHEET_WITH_DISTRIBUTION_GAP =
   "Traditional IRA contributions with a traditional IRA distribution or conversion: the IRA deduction and the taxable part depend on each other (Pub. 590-A and Pub. 590-B worksheets), which is not modeled.";
+
+/*
+ * Whether the worksheet can leave some of the person's contributions. It leaves
+ * none with nobody covered by a plan, contributions within the dollar limit,
+ * and W-2 wages that cover them (on a joint return, both spouses').
+ */
+function worksheetMayLeaveSome(answers: IraAnswers, owner: IraOwner, contributions: number) {
+  const { jointIra } = answers;
+  const person = jointIra?.[owner];
+  const covered = jointIra
+    ? jointIra.taxpayer.coveredByPlan || jointIra.spouse.coveredByPlan
+    : answers.iraCoveredByPlan;
+  const age50OrOlder = person ? person.age50OrOlder : answers.iraAge50OrOlder;
+  const wagesCover = jointIra ? wagesCoverBoth(jointIra) : contributions <= answers.iraWages;
+  return covered || contributions > contributionLimit(age50OrOlder) || !wagesCover;
+}
+
+/* On a joint return, the couple's wages alone cover every IRA contribution. */
+function wagesCoverBoth({ taxpayer, spouse, notCompensation }: JointIra): boolean {
+  const ofPerson = (person: JointIraPerson) => ({
+    contributions: person.contributions,
+    age50OrOlder: person.age50OrOlder === true,
+    compensation: atLeast(0, person.wages - notCompensation),
+    rothContributions: person.rothContributions ?? 0,
+  });
+  const rothKnown =
+    taxpayer.rothContributions !== undefined && spouse.rothContributions !== undefined;
+  return rothKnown && compensationCoversBoth(ofPerson(taxpayer), ofPerson(spouse));
+}
 
 /*
  * Form 8606 line 1 from the IRA Deduction Worksheet (traditionalIra.ts): when
  * only `contributions` is stated, line 1 is the worksheet's lines 10 and 11
  * less line 12 (irs-8606-inst-2025::sec::line-1::b01). The form waits for the
- * worksheet, so this decides only whether line 1 can be above 0. It is 0 for a
- * person not covered by a plan whose contributions are within the limit and
- * the W-2 wages; otherwise the form files and line 1 reads Schedule 1 line 20.
- * Line 1 is a gap exactly when line 20 is, and when a distribution or a
- * conversion would make line 1 and line 20 depend on each other.
+ * worksheet, so this decides only whether line 1 can be above 0
+ * (worksheetMayLeaveSome); then the form files and line 1 reads the person's
+ * own column. Line 1 is a gap exactly when Schedule 1 line 20 is, and when a
+ * distribution or a conversion would make line 1 and line 20 depend on each
+ * other. A spouse's contributions count on a joint return only.
  */
 function worksheetLine1(
   inputs: ResolverInputs,
@@ -111,22 +142,11 @@ function worksheetLine1(
 ) {
   const contributions = ira.contributions ?? 0;
   const fromWorksheet = contributions > 0 && ira.nondeductibleContributions === undefined;
-  if (!fromWorksheet) return { line1FromWorksheet: false, worksheetWages: 0 };
-  if (owner === "spouse")
-    return { line1FromWorksheet: true, line1Gap: SPOUSE_WORKSHEET_GAP, worksheetWages: 0 };
-  const answers = iraAnswers(inputs);
-  const gap = iraWorksheetGap({
-    status: filingStatusOf(inputs),
-    coveredByPlan: answers.iraCoveredByPlan,
-    adoptionBenefits: answers.iraAdoptionBenefits,
-    livedApartAllYear: answers.livedApartAllYear,
-    pub590aWorksheets: needsPub590AWorksheets(inputs),
-  });
-  const possible =
-    gap !== undefined ||
-    answers.iraCoveredByPlan ||
-    contributions > contributionLimit(answers.iraAge50OrOlder) ||
-    contributions > answers.iraWages;
+  const answers = fromWorksheet ? iraAnswers(inputs) : undefined;
+  const onReturn = owner === "taxpayer" || answers?.jointIra !== undefined;
+  if (answers === undefined || !onReturn) return { line1FromWorksheet: false, worksheetWages: 0 };
+  const gap = iraGapOnReturn(inputs, answers);
+  const possible = gap !== undefined || worksheetMayLeaveSome(answers, owner, contributions);
   const linked = line7 > 0 || (ira.convertedToRoth ?? 0) > 0;
   return {
     line1FromWorksheet: possible,

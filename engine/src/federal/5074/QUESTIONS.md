@@ -40,7 +40,7 @@ The items are in three groups: two official texts that conflict (decided, with a
 ### 4. Line 25 on a joint return
 
 - Text: "Enter the total of your and your spouse's IRA deductions ... Figure the amount of your spouse's IRA deduction the same way" (irs-5074-form-2025::sec::line-25::b01).
-- Default: the engine figures Schedule 1 line 20 for the taxpayer only (a joint return's worksheet is a gap there), so line 25 is a gap on a joint return with taxpayer or spouse IRA contributions. Lines 21 to 23 sum both spouses' Schedule SE copies via `withLaterCopies`.
+- Default: line 25 is a gap on a joint return with an IRA deduction. Schedule 1 line 20 figures each spouse's deduction, but no fact splits the territory compensation between the spouses. Lines 21 to 23 sum both spouses' Schedule SE copies via `withLaterCopies`.
 - Changes dollars: no; the line is a gap.
 - Now: not done. It waits for Schedule 1 line 20 on a joint return, which belongs to that form.
 

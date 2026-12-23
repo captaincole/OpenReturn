@@ -9,13 +9,12 @@
 
 import type { FormAccessor } from "../../defineForm.js";
 import { sumWhenAllKnown, type LineAmount } from "../../lineAmount.js";
-import { sum } from "../../money.js";
-import { iraAbsorbedPriorExcess } from "../5329/receivers.js";
 import type { Form8853FilingInfo } from "../8853/filingInfo.js";
 import { files8853 } from "../8853/results.js";
 import { line11Waits } from "./educatorExpenses.js";
 import { line12Waits } from "./employeeBusinessExpenses.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
+import { hasIraWorksheet } from "./iraLine.js";
 import type { Schedule1 } from "./types.js";
 
 type Form = FormAccessor<Schedule1>;
@@ -44,9 +43,8 @@ const line17Waits = (info: Info) => (info.form7206Plans ?? []).length > 0;
 const line19aWaits = (info: Info) =>
   info.alimonyPaid !== undefined && info.alimonyPaidDeductible === undefined;
 
-/* Line 20 waits while a contribution's worksheet waits (answerBindings.ts). */
-const line20Waits = (form: Form, info: Info) =>
-  sum(info.iraContributions, iraAbsorbedPriorExcess(form)) > 0;
+/* Line 20 waits while a contribution's worksheet waits (iraLine.ts). */
+const line20Waits = (form: Form, info: Info) => hasIraWorksheet(form, info);
 
 /* Line 21 waits for the dependent answer or Form 1040 line 9 (studentLoanInterest.ts). */
 const line21Waits = (info: Info) =>

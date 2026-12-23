@@ -3,31 +3,19 @@
  * into bindings.ts. Each line follows irs-1040-inst-2025 for that line.
  */
 
-import type { BindingFn, FormAccessor } from "../../defineForm.js";
+import type { BindingFn } from "../../defineForm.js";
 import { formatDollars, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { files2555 } from "../2555/results.js";
 import { alimonyGap } from "../4563/receivers.js";
-import { iraAbsorbedPriorExcess } from "../5329/receivers.js";
 import { form5471OtherIncome } from "../5471/receivers.js";
 import { form8621Amount, withForm8621 } from "../8621/totals.js";
 import { figuredForm8814, withForm8814 } from "../8814/totals.js";
 import { archerMsaOtherIncomeItems, withArcherMsaOtherIncome } from "../8853/otherIncome.js";
 import { hsaOtherIncomeItems, withHsaOtherIncome } from "../8889/otherIncome.js";
-import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import { scheduleOneLine24d } from "../t-timber/receivers.js";
 import type { Schedule1FilingInfo } from "./filingInfo.js";
-import {
-  iraDeduction,
-  iraWorksheetGap,
-  NONDEDUCTIBLE_DISAGREES,
-  nondeductibleLeftover,
-  worksheetLine10,
-} from "./iraDeduction.js";
+import { line20 } from "./iraLine.js";
 import type { Schedule1 } from "./types.js";
-
-const IRA_WITH_FORM_2555 =
-  "A traditional IRA deduction with Form 2555: Pub. 590-A takes the excluded income out of compensation and adds it back to the modified AGI, and the engine does not model those worksheets.";
 
 type Bindings = Partial<{ [K in keyof Schedule1]: BindingFn<Schedule1, Schedule1FilingInfo, K> }>;
 
@@ -82,71 +70,6 @@ const monthYear = (date: string | undefined) => {
   const [year, month] = date.split("-");
   return `${month}/${year}`;
 };
-
-/*
- * Line 20 (irs-1040-inst-2025::sec::line-20::b01 and the IRA Deduction
- * Worksheet): the taxpayer's traditional IRA contributions, limited by the
- * worksheet. Line 3 is Form 1040 line 9; line 4 is lines 11–19a, 23 and 25 of
- * this schedule; line 9 is Schedule SE line 6 less lines 15 and 16.
- */
-function line20(form: FormAccessor<Schedule1>, info: Schedule1FilingInfo) {
-  // MANUAL EDIT: worksheet line 11 adds the prior-year excess Form 5329 line 10 absorbs (federal/5329/receivers.ts).
-  const contributions = sum(info.iraContributions, iraAbsorbedPriorExcess(form));
-  if (!contributions) return undefined;
-  const covered = info.iraCoveredByPlan === true;
-  const gap = iraWorksheetGap({
-    status: info.filingStatus,
-    coveredByPlan: covered,
-    adoptionBenefits: info.iraAdoptionBenefits === true,
-    livedApartAllYear: info.livedApartAllYear,
-    pub590aWorksheets: info.pub590aWorksheets === true,
-  });
-  if (gap) return unsupported(gap);
-  // MANUAL EDIT: "If you claim either of the exclusions, special rules apply in figuring the amount of your IRA deduction" (irs-2555-inst-2025::sec::choosing-the-exclusion-s::b03).
-  if (files2555(info)) return unsupported(IRA_WITH_FORM_2555);
-  // Worksheet line 1a: not covered skips lines 2–6, so Form 1040 line 9 (Form 8815 reads line 20) is not read.
-  const totalIncome = covered ? form["form-1040.line.9"] : 0;
-  if (typeof totalIncome !== "number" || info.iraAge50OrOlder === undefined) return undefined;
-  // Lines 4 and 5 count only for a person covered by a plan; Form 8815 line 9 reads line 20, and line 11 reads Form 8815.
-  const otherAdjustments = !covered
-    ? 0
-    : sum(
-        form["1.line.11"],
-        form["1.line.12"],
-        form["1.line.13"],
-        form["1.line.14"],
-        form["1.line.15"],
-        form["1.line.16"],
-        form["1.line.17"],
-        form["1.line.18"],
-        form["1.line.19a"],
-        form["1.line.23"],
-        form["1.line.25"],
-      );
-  // The worksheet's line 9: "your (and your spouse's if filing jointly) net earnings" (irs-1040-inst-2025::sec::ira-deduction-worksheet-continued::b02).
-  const seLine6 = withLaterScheduleSECopies(form["schedule-se.0.line.6"], info, "0.line.6");
-  const earnings = sum(seLine6) - sum(form["1.line.15"], form["1.line.16"]);
-  const wagesAndAlimony = sum(info.iraWages, form["0.line.2a"]);
-  const deduction = roundDollars(
-    iraDeduction({
-      status: info.filingStatus,
-      contributions,
-      coveredByPlan: covered,
-      age50OrOlder: info.iraAge50OrOlder,
-      livedApartAllYear: info.livedApartAllYear,
-      totalIncome,
-      otherAdjustments,
-      wagesAndAlimony,
-      selfEmploymentEarnings: earnings,
-    }),
-  );
-  // A stated Form 8606 line 1 must be what the worksheet leaves (traditionalIra.ts).
-  const stated = info.iraNondeductibleContributions;
-  if (deduction === undefined || stated === undefined) return deduction;
-  const line10 = worksheetLine10(wagesAndAlimony, earnings);
-  const leftover = roundDollars(nondeductibleLeftover(line10, contributions, deduction));
-  return leftover === roundDollars(stated) ? deduction : unsupported(NONDEDUCTIBLE_DISAGREES);
-}
 
 export function answerBindings(): Bindings {
   return {

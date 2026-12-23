@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from "vitest";
 import { makeW2FactKey, type W2FactValue } from "../../../../src/facts/index.js";
-import { iraAnswers } from "../../../../src/federal/schedule-1/answers.js";
+import { iraAnswers } from "../../../../src/federal/schedule-1/iraAnswers.js";
 import { makeResolverInputs } from "../../../../src/resolverInputs.js";
 
 const inputs = (w2: Partial<W2FactValue>) =>
