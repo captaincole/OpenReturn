@@ -1,6 +1,6 @@
 import { fieldLike } from "./idEvidence";
 import type { Found } from "./idFields";
-import { isBetween, type KnownId, type Span } from "./idKnown";
+import { indexer, isBetween, type KnownId, type Span } from "./idKnown";
 import { aboutBank, asksForPhone } from "./idQuestion";
 import type { Reading } from "./idText";
 import { KINDS } from "./kinds";
@@ -164,21 +164,12 @@ export function findContacts(reading: Reading, context: string): Found[] {
  * A phone number on file, wherever it stands and however it is grouped: ten
  * digits are not an amount by chance. An address is found by its form each time.
  */
-interface PhoneIndex {
-  count: number;
-  digits: Set<string>;
-}
-/* A vault's list only grows, so its index is kept and extended. */
-const INDEXES = new WeakMap<ReadonlyArray<KnownId>, PhoneIndex>();
-function digitsOf(known: ReadonlyArray<KnownId>): Set<string> {
-  const index = INDEXES.get(known) ?? { count: 0, digits: new Set() };
-  INDEXES.set(known, index);
-  for (; index.count < known.length; index.count += 1) {
-    const { kind, value } = known[index.count];
-    if (kind === "PHONE") index.digits.add(phoneDigits(value));
-  }
-  return index.digits;
-}
+const digitsOf = indexer<Set<string>>(
+  () => new Set(),
+  (digits, { kind, value }) => {
+    if (kind === "PHONE") digits.add(phoneDigits(value));
+  },
+);
 
 /* Seven digits run together may be an amount: without an area code, a separator has to part them. */
 const PARTED = /^(?:1[-./(\s]{0,4})?\d{3}[-. ]\d{4,5}$/;

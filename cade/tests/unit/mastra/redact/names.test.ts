@@ -214,6 +214,7 @@ describe("in what people type", () => {
     ["my wife lee and I file jointly", ["lee"]],
     ["our kids are Theo and Mia", ["Theo", "Mia"]],
     ["our kids are Theo (7), Mia (4) and May", ["Theo", "Mia", "May"]],
+    ["our kids are dana okonedo and temilade", ["dana", "okonedo", "temilade"]],
     ["my son Will turned 17", ["Will"]],
     ["My ex-husband Bill claims our son Max", ["Bill", "Max"]],
     ["Wife: Lee Whitfield, Husband: Grant Whitfield", ["Lee", "Whitfield", "Grant", "Whitfield"]],

@@ -71,6 +71,7 @@ describe("a phone number", () => {
     ["415\u2013555\u20130134", ["415\u2013555\u20130134"]],
     ["My checking phone is 2025550155", ["2025550155"]],
     ['{"phone":"4155550134","homePhone": 4155550135}', ["4155550134", "4155550135"]],
+    ['{"phoneNumber":"4155550134"}', ["4155550134"]],
     /* A bank writes no account number this way, but a label of another kind leaves it no less a number to cover. */
     ["account number 415-555-0134", ["415-555-0134"]],
     ["Firm's EIN 12-3456789   Phone no. (303) 555-0104", ["12-3456789", "(303) 555-0104"]],

@@ -267,6 +267,11 @@ describe("what OCR read that is no such number", () => {
     expect(hidden).toEqual([]);
   });
 
+  it("stays as it is after the word that says it is a CUSIP", async () => {
+    const { text } = await shown(scanOf([[40, 100, 9, "CUSIP number 912828ZZ1"]]));
+    expect(text).toContain("912828ZZ1");
+  });
+
   it("stays in the box beside an SSN's label too, if the form says what it is", () => {
     for (const value of [
       "OMB No. 1545-0008",
