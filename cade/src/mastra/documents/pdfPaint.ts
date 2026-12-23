@@ -102,7 +102,7 @@ const INVISIBLE = 3;
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
 /* Smaller print than this is there for a search engine, not for a reader. */
-const TINY = 1.5;
+export const TINY = 1.5;
 /*
  * A page with more letters or shapes than this is no page of a form. It would fill the
  * memory, or keep the server busy: each letter may be compared with each area. The most

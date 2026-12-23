@@ -70,6 +70,20 @@ describe("layOut", () => {
     expect(text.split(/\s+/)).toEqual(["left", "right", "second"]);
   });
 
+  it("keeps the columns of a page as wide as a street, in lines of a length that can be read", () => {
+    const { text } = layOut(
+      pageOf([
+        [40, 100, 9, "Rents"],
+        [900_000, 100, 9, "Taxes"],
+        [40, 112, 9, "1,310.00"],
+        [900_000, 112, 9, "2,204.00"],
+      ]),
+    );
+    const [head, row] = text.split("\n");
+    expect(head.length).toBeLessThan(520);
+    expect(row.indexOf("2,204.00")).toBe(head.indexOf("Taxes"));
+  });
+
   it("is empty for a page with no words", () => {
     expect(layOut(pageOf([]))).toEqual({ text: "", lines: [] });
   });

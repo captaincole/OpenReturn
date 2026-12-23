@@ -7,6 +7,7 @@ import {
   type PDFPage,
   type PDFRef,
   PDFString,
+  type PDFTextField,
   rgb,
   StandardFonts,
 } from "@cantoo/pdf-lib";
@@ -304,6 +305,37 @@ describe("form fields", () => {
       form.createTextField("empty").addToPage(page, { x: 300, y: 660, width: 120, height: 14 });
     });
     expect(words.join(" ")).toBe(TITLE);
+  });
+
+  /* A field on the paper, and a dark bar further down. */
+  const field = (options: Parameters<PDFTextField["addToPage"]>[1], size = 10) =>
+    ((page, _, pdf) => {
+      page.drawText(TITLE, { x: 40, y: 740 });
+      page.drawRectangle({ x: 30, y: 290, width: 300, height: 30, color: rgb(0.1, 0.1, 0.1) });
+      const text = pdf.getForm().createTextField("helper");
+      text.setText("Okonedo 99,999");
+      text.addToPage(page, { x: 300, y: 700, width: 120, height: 14, borderWidth: 0, ...options });
+      text.setFontSize(size);
+    }) satisfies Draw;
+  const white = rgb(1, 1, 1);
+
+  it.each([
+    ["far to the right of the page", field({ x: 1_000_000 })],
+    ["to the left of it", field({ x: -2000 })],
+    ["with no height", field({ height: 0.4 })],
+    ["in letters of one point", field({}, 1)],
+    ["in white on the paper", field({ textColor: white, backgroundColor: undefined })],
+    ["in the color of its own ground", field({ textColor: white, backgroundColor: white })],
+  ])("leaves out a field %s", async (_, draw) => {
+    expect((await wordsOf(draw)).join(" ")).toBe(TITLE);
+  });
+
+  it.each([
+    ["white on its own dark ground", field({ textColor: white, backgroundColor: rgb(0, 0, 0.4) })],
+    ["white on a dark bar", field({ textColor: white, backgroundColor: undefined, x: 40, y: 298 })],
+    ["that ends past the edge", field({ x: 540, width: 300 })],
+  ])("keeps a field %s", async (_, draw) => {
+    expect((await wordsOf(draw)).join(" ")).toContain("Okonedo 99,999");
   });
 
   it("reads a value that has no looks of its own", async () => {

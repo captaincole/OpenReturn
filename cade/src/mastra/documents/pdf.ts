@@ -49,7 +49,9 @@ async function readPage(open: OpenPdf, number: number, budget: Budget): Promise<
   const fields = fieldsOf((await page.getAnnotations()) as Annotation[]);
   const { painting, rotation, width, height, toPage } = await paint(open, page, fields);
   const read = wordsOf(painting, { width, height });
-  read.words.push(...fieldWords(fields, toPage, read.words));
+  read.words.push(
+    ...fieldWords(fields, toPage, read.words, { width, height, areas: painting.areas }),
+  );
   const parts = partsOf(painting, read, [0, 0, width, height]);
   const seen = await lookAt(parts, { page, rotation }, read.words, budget);
   page.cleanup();

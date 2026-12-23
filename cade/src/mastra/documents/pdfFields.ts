@@ -1,6 +1,7 @@
 import type { Word } from "./page";
-import { TooMuch } from "./pdfPaint";
+import { type Area, TINY, TooMuch } from "./pdfPaint";
 import { type Box, boxOf, isInside, type Matrix } from "./pdfPlace";
+import { isCovered, type PageSize } from "./pdfWords";
 
 /*
  * The form fields of a page, as words where the page shows them. A field keeps its
@@ -28,7 +29,9 @@ export interface Annotation {
   hidden?: boolean;
   password?: boolean;
   textAlignment?: number | null;
-  defaultAppearanceData?: { fontSize?: number };
+  /* Red, green and blue, each to 255. */
+  defaultAppearanceData?: { fontSize?: number; fontColor?: ArrayLike<number> };
+  backgroundColor?: ArrayLike<number> | null;
 }
 
 /* A field and the lines it shows. One that shows nothing is a field too: what it paints is not read. */
@@ -37,6 +40,7 @@ export interface Field {
   lines: string[];
 }
 
+const isBox = ({ checkBox, radioButton }: Annotation) => !!checkBox || !!radioButton;
 function isOn({ fieldValue, exportValue, buttonValue }: Annotation): boolean {
   const own = exportValue ?? buttonValue;
   return !!fieldValue && fieldValue !== "Off" && (own == null || own === fieldValue);
@@ -45,7 +49,7 @@ function isOn({ fieldValue, exportValue, buttonValue }: Annotation): boolean {
 /* The lines a field shows, or nothing when what it paints says more. */
 function linesOf(field: Annotation): string[] | undefined {
   const { fieldType, fieldValue, options = [] } = field;
-  if (field.checkBox || field.radioButton) return [isOn(field) ? "[x]" : "[ ]"];
+  if (isBox(field)) return [isOn(field) ? "[x]" : "[ ]"];
   if (field.pushButton || field.hidden || field.password) return [];
   const values = [fieldValue ?? []].flat();
   if (fieldType === "Ch") {
@@ -78,7 +82,7 @@ function placed(line: string, [left, , right]: Box, middle: number, size: number
 function wordsIn(field: Annotation, lines: string[], box: Box): Word[] {
   const [left, top, right, bottom] = box;
   /* As high as it is drawn: its label may stand anywhere beside it. */
-  if (field.checkBox || field.radioButton)
+  if (isBox(field))
     return [{ text: lines[0], x0: left, y0: top, x1: right, y1: Math.min(bottom, top + TALL) }];
   const room = (bottom - top) / lines.length;
   const size = Math.min(field.defaultAppearanceData?.fontSize || 10, Math.max(4, room * 0.85));
@@ -100,8 +104,32 @@ function isPrinted(field: Annotation, lines: string[], [x0, y0, x1, y1]: Box, wo
     isInside(box, (word.x0 + word.x1) / 2, (word.y0 + word.y1) / 2),
   );
   if (own.length === 0) return false;
-  if (field.checkBox || field.radioButton) return !isOn(field);
+  if (isBox(field)) return !isOn(field);
   return bare(own.map((word) => word.text).join("")).includes(bare(lines.join("")));
+}
+
+/* The page a field stands on, and what is painted on it. */
+interface Paper extends PageSize {
+  areas: Area[];
+}
+
+const hex = (color: ArrayLike<number>) =>
+  "#" + Array.from(color, (part) => part.toString(16).padStart(2, "0")).join("");
+/*
+ * A field is seen like any print: on the page, large enough, and in another color than what
+ * is behind it. A form may keep a helper far off the page, and a hostile one a word to Cade.
+ */
+function isSeen(field: Annotation, box: Box, word: Word, { width, height, areas }: Paper): boolean {
+  const { fontColor } = field.defaultAppearanceData ?? {};
+  const { x0, y0, x1, y1 } = word;
+  const size = y1 - y0;
+  if (Math.min(box[2] - box[0], box[3] - box[1], size) <= TINY) return false;
+  if (!isInside([0, 0, width, height], (x0 + x1) / 2, (y0 + y1) / 2)) return false;
+  if (isBox(field) || !fontColor) return true;
+  const own = field.backgroundColor;
+  const behind = own ? [{ box, step: 0, color: hex(own), whole: true }] : areas;
+  const print = { x: x0, y: y1, width: x1 - x0, size, angle: 0, step: Infinity };
+  return !isCovered({ ...print, color: hex(fontColor) }, behind);
 }
 
 /* The fields whose value is known. The others are read from what they paint. */
@@ -117,13 +145,13 @@ export function fieldsOf(annotations: Annotation[]): Field[] {
 /* The most letters a page has in its fields. A field may hold a book. */
 const MOST = 60_000;
 
-/* The words of the fields, but for those the page prints itself. */
-export function fieldWords(fields: Field[], toPage: Matrix, words: Word[]): Word[] {
+/* The words of the fields that can be seen, but for those the page prints itself. */
+export function fieldWords(fields: Field[], toPage: Matrix, words: Word[], paper: Paper): Word[] {
   const letters = fields.flatMap(({ lines }) => lines).reduce((sum, line) => sum + line.length, 0);
   if (letters > MOST) throw new TooMuch();
   return fields.flatMap(({ annotation, lines }) => {
     const box = boxOf(toPage, annotation.rect);
     if (lines.length === 0 || isPrinted(annotation, lines, box, words)) return [];
-    return wordsIn(annotation, lines, box);
+    return wordsIn(annotation, lines, box).filter((word) => isSeen(annotation, box, word, paper));
   });
 }

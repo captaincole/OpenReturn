@@ -32,7 +32,7 @@ export interface PageWords {
   height: number;
 }
 
-interface PageSize {
+export interface PageSize {
   width: number;
   height: number;
 }
@@ -215,7 +215,10 @@ function isAlike(left: string, right: string): boolean {
 const PAPER = "#ffffff";
 
 /* Whether a letter is painted over, or has the color of what it stands on. When unsure, it is seen. */
-function isCovered({ x, y, width, size, angle, step, color }: Glyph, areas: Area[]): boolean {
+export function isCovered(
+  { x, y, width, size, angle, step, color }: Omit<Glyph, "text" | "known" | "reach" | "hidden">,
+  areas: Area[],
+): boolean {
   const radians = (angle * Math.PI) / 180;
   const across = x + (Math.cos(radians) * width) / 2 + Math.sin(radians) * size * 0.3;
   const down = y + (Math.sin(radians) * width) / 2 - Math.cos(radians) * size * 0.3;

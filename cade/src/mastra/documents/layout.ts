@@ -98,10 +98,14 @@ function placed(words: Word[], start: number): Phrase {
   };
 }
 
+/* A page of a tax form has some 200 columns, a wide one 400. A wider one is set closer, or its spaces fill the memory. */
+const MOST_COLUMNS = 500;
+
 export function layOut(page: Page): Layout {
   const rows = unwrapped(linesOf(page.words.filter((word) => word.text.trim())).map(phrasesOf));
-  const unit = columnWidth(rows.flat());
   const left = Math.min(...page.words.map((word) => word.x0));
+  const right = Math.max(...page.words.map((word) => word.x1));
+  const unit = Math.max(columnWidth(rows.flat()), (right - left) / MOST_COLUMNS);
   let text = "";
   let below = 0;
   const lines = rows.map((phrases) => {
