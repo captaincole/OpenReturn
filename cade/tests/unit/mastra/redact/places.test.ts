@@ -131,6 +131,7 @@ describe("an address by its form", () => {
       "mail to 2847\n{Birchwood Crescent}, {Santa}\n{Fe}, NM {87505} today",
       "{12500 Greenwood Plaza Boulevard}   148,500.   9,207.\n{Greenwood Village}, CO {80111}   5 Medicare wages",
       "{2847 STUART ST}\n{DENVER}            CO     {80212}",
+      "City, town, or post office. If you have a foreign address, see below.   State\n{Oakland}   CA",
       "City or town            State   ZIP code\n{Oakland}                 CA      {94601}",
       "{Austin},      TX {78745}      1,200.00",
       "{Portland}, OR   {97201}      148,500.00",

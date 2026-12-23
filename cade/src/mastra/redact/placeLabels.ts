@@ -21,8 +21,12 @@ const UNIT = /(?:^| )(?:apt|apartment|suite)(?: (?:no|number))?$|^line2$|address
 const ADDRESS =
   /(?:^| )(?:address(?:es)?|street|residence)$|^line1$|address line ?1$|\b(?:street )?address (?:number|street|including|incl|city|and|of|or|optional|no|line|with|in)\b|\b(?:number|no) (?:and )?street\b/;
 
+/* Form 1040: "City, town, or post office. If you have a foreign address, also complete spaces below." */
+const ADVICE = / (?:if you have|see|leave blank|do not|enter) .*$/;
+
 /* `label` is label text: "employers name address and zip code", "identity address city". */
-export function saidBy(label: string): Said | undefined {
+export function saidBy(printed: string): Said | undefined {
+  const label = printed.replace(ADVICE, "");
   if (label.length > 200 || NOT_A_PLACE.test(label)) return undefined;
   if (UNIT.test(label)) return "unit";
   if (ADDRESS.test(label)) return "address";

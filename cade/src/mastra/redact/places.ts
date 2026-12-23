@@ -125,11 +125,16 @@ function below(scan: Scan, cell: Cell): Cell | undefined {
   return undefined;
 }
 
-/* "City or town" on a line of its own, as a form prints it, and "Oakland" under it. */
+/*
+ * "City or town" on a line of its own, as a form prints it, and "Oakland" under it.
+ * What comes after its first sentence is advice: "If you have a foreign address, …".
+ */
+const isHeadWord = (word: PlaceWord) =>
+  isFormWord(word.text) || isSmall(word) || /^(?:post|office|..?)$/i.test(word.text);
 function readHeading(scan: Scan, cell: Cell): void {
-  const { words } = cell;
-  if (!words.every((word) => isFormWord(word.text) || isSmall(word) || word.text.length < 3))
-    return;
+  const stop = cell.words.findIndex(({ after }) => after.includes("."));
+  const words = stop > 1 ? cell.words.slice(0, stop + 1) : cell.words;
+  if (!words.every(isHeadWord)) return;
   const said = saidBy(labelFromPrint(textOf(words)));
   const value = said && below(scan, cell);
   if (!value || value.words.every(isLabel)) return;
