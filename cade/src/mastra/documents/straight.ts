@@ -89,10 +89,10 @@ function sheetOf(picture: Gray, dots: number | undefined): [Corners, number] {
 }
 
 /*
- * The ways the page may stand, the likelier one first: as it is and upside down, or,
- * when its lines run down the picture, turned to the left and to the right. Only reading
- * it tells which. `dots` is how many the picture has for each inch, where that is known:
- * then a small one is a part of a page, cut out of it as it stands.
+ * The ways the page may stand, the likelier ones first: as it is and upside down, or, when
+ * its lines run down the picture, turned to the left and to the right; then the other two.
+ * Only reading it tells which. `dots` is how many the picture has for each inch, where that is
+ * known: then a small one is a part of a page, cut out of it as it stands.
  */
 export function waysUp(picture: Gray, dots?: number): Upright[] {
   const part = dots && sizeAt(dots, picture);
@@ -110,10 +110,10 @@ export function waysUp(picture: Gray, dots?: number): Upright[] {
   /* The lines of a table are as clear in both directions, so only print is asked. */
   const print = withoutLines(paper, ink);
   const [level, upright] = [lieOf(print, ink), lieOf(sideways(print), ink)];
-  const down = upright.clear > SIDEWAYS * level.clear;
-  /* Seen with rows for columns, a turn goes the other way. */
-  const angle = down ? -upright.angle : level.angle;
-  return (down ? [3, 1] : [0, 2]).map((quarters) => {
+  const isDown = upright.clear > SIDEWAYS * level.clear;
+  return (isDown ? [3, 1, 0, 2] : [0, 2, 3, 1]).map((quarters) => {
+    /* Seen with rows for columns, a turn goes the other way. */
+    const angle = quarters % 2 ? -upright.angle : level.angle;
     const own = pageAt(
       [0, 1, 2, 3].map((at) => corners[(at + quarters) % 4]) as unknown as Corners,
       size,

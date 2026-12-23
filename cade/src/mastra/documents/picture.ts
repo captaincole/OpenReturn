@@ -77,14 +77,17 @@ async function tried(at: Upright, sharp: Gray, clean: (page: Gray) => Gray): Pro
   return { ...prepared, at, words, rest, boxes, sure: sureness(words, boxes.length) };
 }
 
-/* Under this the page may stand on its head: print read that way is noise. */
+/* Under this the page may stand on its head: print read that way is noise, but it still looks like print. */
 const UPSIDE_DOWN = 45;
+/* Under this from both sides it lies on its side: the lines of a form, or a column of numbers, went for lines of print. */
+const SIDEWAYS = 25;
 /* Under this a grainy page is worth a second try with more of its grain taken away. */
 const COARSE = 80;
 
 async function bestTry(picture: Gray, dots: number | undefined): Promise<Try> {
   let best: Try | undefined;
-  for (const at of waysUp(picture, dots)) {
+  for (const [turns, at] of waysUp(picture, dots).entries()) {
+    if (turns === 2 && best!.sure > SIDEWAYS) break;
     const sharp = evenPaper(redrawn(picture, at.width, at.height, at.back));
     const next = await tried(at, sharp, isGrainy(sharp) ? withoutGrain : (page) => page);
     if (!best || next.sure > best.sure) best = next;

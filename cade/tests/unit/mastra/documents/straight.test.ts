@@ -84,7 +84,7 @@ describe("a page on a table", () => {
 
   it("is looked at from both sides when its lines run down the picture", () => {
     const corners = turned(Math.PI / 2, 0.9);
-    const ways = waysUp(onTable(corners));
+    const ways = waysUp(onTable(corners)).slice(0, 2);
     const tops = ways.map((way) => seenAt(way, 0, 0));
     expect(
       tops.some((top) => Math.hypot(top[0] - corners[0][0], top[1] - corners[0][1]) < 12),
@@ -94,9 +94,12 @@ describe("a page on a table", () => {
 });
 
 it("takes a scan as it is, with no table around it", () => {
-  const [first, second] = waysUp(pageOfPrint());
+  const [first, second, ...others] = waysUp(pageOfPrint());
   expectNear(seenAt(first, 0, 0), [0, 0], 3);
   expectNear(seenAt(second, 0, 0), [WIDTH, HEIGHT], 3);
+  /* The other two are for a page whose lines were taken for rows of print. */
+  expectNear(seenAt(others[0], 0, 0), [0, HEIGHT], 3);
+  expectNear(seenAt(others[1], 0, 0), [WIDTH, 0], 3);
   expect([first.width, first.height]).toEqual([8.5 * DOTS, 11 * DOTS]);
 });
 
