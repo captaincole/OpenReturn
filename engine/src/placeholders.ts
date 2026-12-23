@@ -11,8 +11,8 @@
  * A birth date also shows its year (`[DOB-1982-1]`), for the questions that turn on it.
  * An exact token is never real tax data. Anything looser is: a payer named "US Bank 401(k) Plan"
  * gets the key `us-bank-401-k-plan`, and a note may say "see [Box 12]". A token
- * the model copied badly (`ACCT-1`, `[SSN-01]`) is for the caller to refuse, in
- * the fields that hold an ID, where it knows which those are.
+ * the model copied badly (`ACCT-1`, `[SSN-01]`) is for the caller to refuse, who
+ * knows what each field holds.
  */
 
 /* The one list of kinds. Build every pattern for a token from it. */
