@@ -304,6 +304,19 @@ describe("one value written in several ways", () => {
     expect(await resolve(mine, shown)).toBe(forms);
   });
 
+  it("knows a value with half an emoji or a zero byte in it again", async () => {
+    const mine = await newFiling();
+    for (const value of ["12 Oak\ud83d Street", "14 Elm\0 Street", "16 \ud83c\udf32 Street"]) {
+      const token = await vault.tokenFor(mine, "ADDR", value);
+      expect(await vault.tokenFor(mine, "ADDR", value)).toBe(token);
+    }
+    expect((await vault.allValues(mine)).map(({ value }) => value)).toEqual([
+      "12 Oak\ufffd Street",
+      "14 Elm\ufffd Street",
+      "16 \ud83c\udf32 Street",
+    ]);
+  });
+
   it("gives calls at the same moment one token for each value", async () => {
     const mine = await newFiling();
     const values = ["666-47-3826", "666 47 3826", "666-22-9518", "666-47-3826", "666-33-1111"];

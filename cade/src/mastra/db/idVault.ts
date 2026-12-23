@@ -62,6 +62,12 @@ export const allValues = (scope: Scope) => entriesOf(IN_VAULT, [scope.filingId, 
 export const valuesOfUser = (userId: string) =>
   entriesOf("FROM id_vault WHERE user_id = ?", [userId]);
 
+/* SQLite gives no zero byte back, and half an emoji would stop the process. */
+const storable = (value: string) =>
+  /[\0\ud800-\udfff]/.test(value)
+    ? Buffer.from(value.replaceAll("\0", "\ufffd")).toString()
+    : value;
+
 /* A value as a text has it. `said` has the kinds it is called outright: none when its kind is a guess. */
 interface Called {
   kind: PlaceholderKind;
@@ -106,7 +112,8 @@ class VaultView {
    * new one. A value that is on file gains the kinds it is called, if its form allows it:
    * "the routing number is 322271627" makes a number first typed bare a routing number too.
    */
-  async entriesFor(called: Called[]): Promise<VaultEntry[]> {
+  async entriesFor(asWritten: Called[]): Promise<VaultEntry[]> {
+    const called = asWritten.map((each) => ({ ...each, value: storable(each.value) }));
     const isKnown = ({ value, said }: Called) => {
       const entry = this.byValue.get(value);
       return !!entry && said.every((kind) => entry.said.includes(kind));
@@ -129,8 +136,10 @@ class VaultView {
       }
       size = this.known.length;
       if (await this.insert(news)) {
-        this.known.push(...news);
-        for (const entry of news) this.byValue.set(entry.value, entry);
+        for (const entry of news) {
+          this.known.push(entry);
+          this.byValue.set(entry.value, entry);
+        }
       } else await this.load();
     }
     await this.addSaid(called);
