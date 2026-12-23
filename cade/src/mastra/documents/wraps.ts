@@ -28,10 +28,17 @@ const isTaxId = (head: string, tail: string) =>
   /^\D?\d[\d-]*$/.test(head) &&
   /^[-\d]/.test(tail) &&
   /^\D?(?:\d{3}-\d{2}-\d{4}|\d{2}-\d{7})(?![\d-])/.test(head + tail);
-/* Whether a word that ends in a hyphen goes on with this one: a word, or a number in three groups. */
+const AMOUNT = /^\d{1,3}(?:,\d{3})+(?!\d)|^\d+\.\d\d(?!\d)/;
+/*
+ * Whether a word that ends in a hyphen goes on with this one: a word, a number in three
+ * groups, or a number after the letters it starts with ("LN-"). Under "Interest income-"
+ * a number is an amount, and joined it would read as a loss.
+ */
 function goesOn(head: string, tail: string): boolean {
   if (!/[\p{L}\d]-$/u.test(head) || !/^[\p{L}\d]/u.test(tail)) return false;
-  return /\p{L}/u.test(head) || /^\D?\d+-\d+-\d+(?!\d)/.test(head + tail);
+  if (/^\p{L}/u.test(tail)) return /\p{L}/u.test(head);
+  if (/\p{L}/u.test(head)) return !/\p{Ll}-$/u.test(head) && !AMOUNT.test(tail);
+  return /^\D?\d+-\d+-\d+(?!\d)/.test(head + tail);
 }
 
 /* What a word says, a letter that OCR took for a digit as that digit: "666 47" and "3B26". */

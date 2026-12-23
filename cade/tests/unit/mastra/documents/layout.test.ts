@@ -101,6 +101,7 @@ describe("layOut", () => {
       lines: ["loan FPCU-LN-", "208-7194 was paid"],
       whole: "FPCU-LN-208-7194",
     },
+    { name: "a form's name", lines: ["see Form W-", "2 for wages"], whole: "W-2" },
     { name: "a word", lines: ["this is tax-", "exempt interest"], whole: "tax-exempt" },
   ])("puts $name back together where a line of prose breaks it", ({ lines, whole }) => {
     const { text } = layOut(pageOf(lines.map((line, index) => [40, 100 + 11 * index, 9, line])));
@@ -112,6 +113,8 @@ describe("layOut", () => {
     { name: "amounts with a minus after them", lines: ["500-", "200"] },
     { name: "cents with a minus after them", lines: ["Withdrawals 1,200.50-", "300.00 deposit"] },
     { name: "whole numbers under each other", lines: ["100", "20"] },
+    { name: "an amount under a label with a dash", lines: ["Interest income-", "1847"] },
+    { name: "one with cents under capitals", lines: ["INTEREST INCOME-", "1,847.42"] },
     { name: "a dash that ends a line", lines: ["Copy B -", "for the employee"] },
     { name: "a number under its label", lines: ["Your SSN or ITIN", "666473826"] },
   ])("leaves $name on their lines", ({ lines }) => {
