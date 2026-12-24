@@ -14,10 +14,11 @@ import type {
 } from "../core/filingStore";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { DesktopKernel } from "../kernel/types";
+import { ActivityTab } from "./ActivityTab";
 import { formatBytes, formatMoney, formatValuePreview, verdictMeta } from "./format";
 import { IconPlus } from "./Icons";
 
-type LedgerTab = "facts" | "decisions" | "priorYear" | "questions" | "documents";
+type LedgerTab = "facts" | "decisions" | "priorYear" | "questions" | "documents" | "activity";
 
 function DraftNote({ note }: { note: string | null }) {
   if (!note) return null;
@@ -137,6 +138,7 @@ export function LedgerView(props: {
                 })`,
               ],
               ["documents", `Documents (${documents.length})`],
+              ["activity", "Activity"],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -625,6 +627,8 @@ export function LedgerView(props: {
             </div>
           </div>
         )}
+
+        {tab === "activity" && <ActivityTab kernel={kernel} filingId={filing.id} filter={needle} />}
 
         {tab === "documents" && (
           <div className="space-y-4">

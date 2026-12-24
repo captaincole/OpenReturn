@@ -13,6 +13,7 @@ import { fileLoader, rememberFile, withFiles } from "./conversationFiles";
 import { streamModelTurn, type LlmMessage, type LlmToolCall, type ModelConfig } from "./llm";
 import { ThreadMemoryStore, type WorkingMemory } from "./memory";
 import { ToolAndSkillRegistry, zodToParameters, type ToolContext } from "./tools";
+import { TurnTrace } from "./trace";
 
 export type AgentEvent =
   | { type: "text-delta"; delta: string }
@@ -63,11 +64,34 @@ function storedToLlmMessages(
   }));
 }
 
-export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
+interface TurnOutcome {
   finalText: string;
   steps: number;
   loadedTools: string[];
-}> {
+}
+
+/** Runs one turn of Cade and keeps its trace, also when the turn fails. */
+export async function runAgentTurn(args: RunAgentTurnArgs): Promise<TurnOutcome> {
+  const trace = await TurnTrace.start(args.kernel.db, {
+    filingId: args.ctx.filingId,
+    conversation: args.conversation,
+    message: args.userText,
+    model: `${args.model.provider}/${args.model.model}`,
+  });
+  try {
+    const outcome = await runSteps(args, trace);
+    await trace.end(outcome.finished ? undefined : `Stopped after ${outcome.steps} steps.`);
+    return outcome;
+  } catch (err) {
+    await trace.end(err);
+    throw err;
+  }
+}
+
+async function runSteps(
+  args: RunAgentTurnArgs,
+  trace: TurnTrace,
+): Promise<TurnOutcome & { finished: boolean }> {
   const { kernel, memory, registry, model, systemPrompt, threadId, conversation, ctx, userText } =
     args;
   const maxSteps = args.maxSteps ?? 12;
@@ -95,6 +119,8 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
 
   let finalText = "";
   let step = 0;
+  /* False when the turn used its last step and the model still asked for a tool. */
+  let finished = false;
 
   while (step < maxSteps) {
     step += 1;
@@ -119,19 +145,22 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
       ...registry.activeToolSchemas(loadedTools),
     ];
 
-    const turn = await streamModelTurn({
-      transport: kernel.llm,
-      config: model,
-      system: dynamicSystem,
-      messages: history,
-      tools: activeTools,
-      onEvent: (event) => {
-        if (event.type === "text-delta") {
-          args.onEvent?.({ type: "text-delta", delta: event.delta });
-        }
-      },
-      signal: args.signal,
-    });
+    const offered = { messages: history.length, tools: activeTools.map((tool) => tool.name) };
+    const turn = await trace.modelCall(offered, () =>
+      streamModelTurn({
+        transport: kernel.llm,
+        config: model,
+        system: dynamicSystem,
+        messages: history,
+        tools: activeTools,
+        onEvent: (event) => {
+          if (event.type === "text-delta") {
+            args.onEvent?.({ type: "text-delta", delta: event.delta });
+          }
+        },
+        signal: args.signal,
+      }),
+    );
 
     await memory.appendMessage({
       id: makeId("msg-a"),
@@ -147,6 +176,7 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
 
     if (turn.toolCalls.length === 0) {
       args.onEvent?.({ type: "step-complete", step });
+      finished = true;
       break;
     }
 
@@ -154,21 +184,17 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
       args.onEvent?.({ type: "tool-start", toolCall });
       const tool = metaTools.get(toolCall.name) ?? registry.getTool(toolCall.name);
 
-      let result: unknown;
-      if (!tool) {
-        result = { error: `Unknown tool "${toolCall.name}". Call load_tool first if lazy.` };
-      } else {
+      const result = await trace.toolCall(toolCall.name, toolCall.arguments, async () => {
+        if (!tool)
+          return { error: `Unknown tool "${toolCall.name}". Call load_tool first if lazy.` };
         const parsed = tool.inputSchema.safeParse(toolCall.arguments);
-        if (!parsed.success) {
-          result = { error: `Invalid arguments: ${parsed.error.message}` };
-        } else {
-          try {
-            result = await tool.execute(parsed.data, ctx);
-          } catch (err) {
-            result = { error: err instanceof Error ? err.message : String(err) };
-          }
+        if (!parsed.success) return { error: `Invalid arguments: ${parsed.error.message}` };
+        try {
+          return await tool.execute(parsed.data, ctx);
+        } catch (err) {
+          return { error: err instanceof Error ? err.message : String(err) };
         }
-      }
+      });
 
       /* Persist any newly activated lazy tools immediately. */
       if (toolCall.name === "load_tool") {
@@ -192,5 +218,5 @@ export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
 
   const loadedList = Array.from(loadedTools);
   args.onEvent?.({ type: "done", finalText, steps: step, loadedTools: loadedList });
-  return { finalText, steps: step, loadedTools: loadedList };
+  return { finalText, steps: step, loadedTools: loadedList, finished };
 }

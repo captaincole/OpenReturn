@@ -63,9 +63,17 @@ export interface LlmMessage {
   toolName?: string;
 }
 
+/** Tokens the model read (the cached ones too) and wrote. */
+export interface TokenUsage {
+  input: number;
+  output: number;
+}
+
 export interface LlmTurnResult {
   text: string;
   toolCalls: LlmToolCall[];
+  /** Absent when the server does not count. */
+  usage?: TokenUsage;
   /** Why the model stopped, in the provider's word ("end_turn", "max_tokens", "refusal"), when it says. */
   stopReason?: string;
 }
@@ -242,6 +250,16 @@ export async function streamModelTurn(args: {
   throw new Error(`Streaming not yet implemented for provider "${config.provider}" in spike.`);
 }
 
+/* Claude counts the tokens it read from its cache, and wrote to it, apart from the others. */
+function claudeInputTokens(usage: Record<string, unknown> | undefined): number {
+  const counts = [
+    usage?.input_tokens,
+    usage?.cache_read_input_tokens,
+    usage?.cache_creation_input_tokens,
+  ];
+  return counts.reduce<number>((sum, count) => sum + (typeof count === "number" ? count : 0), 0);
+}
+
 async function streamAnthropic(args: {
   transport: LlmTransport;
   config: ModelConfig;
@@ -277,6 +295,7 @@ async function streamAnthropic(args: {
   let lineBuffer = "";
   let streamError: string | null = null;
   let stopReason: string | undefined;
+  let usage: TokenUsage | undefined;
 
   await args.transport.streamRequest(
     {
@@ -306,7 +325,10 @@ async function streamAnthropic(args: {
         try {
           const parsed = JSON.parse(data) as Record<string, unknown>;
           const type = parsed.type;
-          if (type === "content_block_start") {
+          if (type === "message_start") {
+            const message = parsed.message as { usage?: Record<string, unknown> } | undefined;
+            usage = { input: claudeInputTokens(message?.usage), output: 0 };
+          } else if (type === "content_block_start") {
             const block = parsed.content_block as Record<string, unknown>;
             if (block?.type === "tool_use") {
               activeTools.set(Number(parsed.index), {
@@ -345,6 +367,8 @@ async function streamAnthropic(args: {
           } else if (type === "message_delta") {
             const delta = parsed.delta as Record<string, unknown> | undefined;
             if (typeof delta?.stop_reason === "string") stopReason = delta.stop_reason;
+            const written = (parsed.usage as Record<string, unknown> | undefined)?.output_tokens;
+            if (typeof written === "number") usage = { input: usage?.input ?? 0, output: written };
           } else if (type === "error") {
             const problem = parsed.error as Record<string, unknown> | undefined;
             streamError = `The provider stopped the answer: ${String(problem?.message ?? problem?.type ?? "unknown error")}`;
@@ -358,7 +382,7 @@ async function streamAnthropic(args: {
   );
 
   if (streamError) throw new Error(streamError);
-  return { text, toolCalls, stopReason };
+  return { text, toolCalls, stopReason, usage };
 }
 
 async function streamOpenAiCompatible(args: {
@@ -376,6 +400,8 @@ async function streamOpenAiCompatible(args: {
     model: args.config.model,
     max_tokens: args.maxTokens,
     stream: true,
+    /* A custom server may refuse a field it does not know, so only these two get it. */
+    ...(args.config.provider === "custom" ? {} : { stream_options: { include_usage: true } }),
     ...reasoningField(args.config),
     messages: toOpenAiMessages(args.system, args.messages),
     ...(args.tools.length > 0
@@ -400,6 +426,7 @@ async function streamOpenAiCompatible(args: {
   const activeTools = new Map<number, { id: string; name: string; json: string }>();
   let lineBuffer = "";
   let streamError: string | null = null;
+  let usage: TokenUsage | undefined;
 
   await args.transport.streamRequest(
     {
@@ -425,6 +452,7 @@ async function streamOpenAiCompatible(args: {
         if (!data || data === "[DONE]") continue;
         try {
           const parsed = JSON.parse(data) as {
+            usage?: { prompt_tokens?: number; completion_tokens?: number } | null;
             choices?: Array<{
               delta?: {
                 content?: string;
@@ -436,6 +464,11 @@ async function streamOpenAiCompatible(args: {
               };
             }>;
           };
+          if (parsed.usage)
+            usage = {
+              input: parsed.usage.prompt_tokens ?? 0,
+              output: parsed.usage.completion_tokens ?? 0,
+            };
           const delta = parsed.choices?.[0]?.delta;
           if (!delta) continue;
           if (typeof delta.content === "string" && delta.content.length > 0) {
@@ -472,7 +505,7 @@ async function streamOpenAiCompatible(args: {
     toolCalls.push(toolCall);
     args.onEvent?.({ type: "tool-call", toolCall });
   }
-  return { text, toolCalls };
+  return { text, toolCalls, usage };
 }
 
 const STRUCTURED_TOOL = "structured_output";

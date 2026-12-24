@@ -49,6 +49,17 @@ So a change to a tool, a prompt, a judge or a form arrives with no work here. Th
 
 In the sidebar, the arrow of a return shows or hides its screens, the pencil renames it, and the bin deletes it. A deleted return cannot come back.
 
+## See what Cade did
+
+The **Activity** tab of a return's Ledger shows each turn of Cade: each call of the model and each tool, with its input, its output, the time, the tokens and any error. It is stored in the return's own database and deleted with the return.
+
+```bash
+npm --prefix desktop run trace                 # the last 5 turns, with no word of a conversation
+npm --prefix desktop run trace -- 1 --full     # the last turn with every input and output
+npm --prefix desktop run trace -- --calls      # the last model calls of Canon and the document readers
+npm --prefix desktop run trace -- --log        # errors that no screen showed
+```
+
 ## Test it
 
 ```bash
