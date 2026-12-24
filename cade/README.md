@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-Cade (`@openreturn/cade`) is OpenReturn's conversational agent. It interviews you, reads your tax documents, and turns both into **tax facts** and **decisions**. The form engine computes your return from them, and Cade asks for what the engine still needs. Cade is written with [Mastra](https://mastra.ai). The [desktop app](../desktop/README.md) runs this code in its own window. As a server (port 4111), Cade works for the [web app](../web/README.md) and for development in Mastra Studio.
+Cade (`@openreturn/cade`) is OpenReturn's conversational agent. It interviews you, reads your tax documents, and turns both into **tax facts** and **decisions**. The form engine computes your return from them, and Cade asks for what the engine still needs. Cade is written with [Mastra](https://mastra.ai). The [desktop app](../desktop/README.md) runs this code in its own window. As a server (port 4111), Cade runs in Mastra Studio for development.
 
 <p align="center">
   <img src="../static/screenshots/studio-cade.png" alt="Cade in Mastra Studio: the 2025 return thread, with Cade's summary of the drafted return and links to Form 1040, Schedule CA (540) and Form 540, and on the right Cade's tools: get-case-state, ingest-w2-structured, the 1099 ingest tools and record-tax-facts" width="880">
@@ -16,7 +16,7 @@ Cade (`@openreturn/cade`) is OpenReturn's conversational agent. It interviews yo
 - **Records tax facts**, each with a citation: a document, a statement line, or "you told me, on this date". An unknown becomes an open question, never a guess. A rough amount ("about $12,000") is an assumption (`record-assumptions`): it serves comparisons, and Cade follows up until a fact replaces it.
 - **Makes decisions** where the facts leave a judgment call, such as filing status or California residency. Each decision has a rationale, its supporting facts, a confidence and what could make it wrong.
 - **Has each decision grounded.** `record-ai-decision` returns at once, and the review-decision workflow sends the decision to Canon's `ground` workflow: directly in the desktop app, over MCP on a server. The verdict and citations come back to `app.db`.
-- **Settles deductions in a second conversation.** Each filing has a deductions thread, where the `cadeDeductions` agent finds out whether you itemize or take the standard deduction on each return. The engine derives each step. Cade also asks what else you paid, and records each answer as it counts: here, in a different place, not at all, or a question for the CPA. The app shows it on the Deductions screen of a return, next to the comparison. The web app also has answers to tap.
+- **Settles deductions in a second conversation.** Each filing has a deductions thread, where the `cadeDeductions` agent finds out whether you itemize or take the standard deduction on each return. The engine derives each step. Cade also asks what else you paid, and records each answer as it counts: here, in a different place, not at all, or a question for the CPA. The app shows it on the Deductions screen of a return, next to the comparison.
 - **Generates the forms.** `generate-tax-documents` runs the form engine and writes the filled PDFs and a JSON of every line. It refuses while any input is pending, an assumption included.
 - **Answers tax-code questions** through Canon. The `askTurn` workflow keeps your threads in `app.db` and asks Canon's `ask` workflow for each answer.
 
@@ -32,7 +32,6 @@ From the repo root:
 
 ```bash
 npm run desktop      # the desktop app, with Cade in it
-npm run dev:all      # the server version: Canon + Cade + the web app
 npm run dev          # Cade only, with Mastra Studio at http://localhost:4111
 ```
 
@@ -40,7 +39,7 @@ As a server, Cade needs Canon (`npm run dev:canon`) to ground decisions and answ
 
 ## Configuration
 
-These settings are for Cade as a server. The desktop app has its own Settings screen instead.
+These settings are for Cade as a server, in development. The desktop app has its own Settings screen instead.
 
 `cade/.env.development` is written on the first run. `.env.example` lists every setting, and a gitignored `.env` overrides it.
 

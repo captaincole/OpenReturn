@@ -17,9 +17,9 @@ return you already filed** and send the maintainer the report. See
 
 Congratulations on wanting to be a developer! The point of this project is that it should be collaborative. 
 
-OpenReturn is a desktop app. To get it running first, follow the [Quickstart](quickstart.md). Each folder's README explains that part: [the desktop app](../desktop/README.md), [Cade](../cade/README.md), [Canon](../canon/README.md), [the form engine](../engine/README.md), [the builder](../engine/builder/README.md), [sources](../sources/README.md) and [the server version](../web/README.md).
+OpenReturn is a desktop app. To get it running first, follow the [Quickstart](quickstart.md). Each folder's README explains that part: [the desktop app](../desktop/README.md), [Cade](../cade/README.md), [Canon](../canon/README.md), [the form engine](../engine/README.md), [the builder](../engine/builder/README.md), and [sources](../sources/README.md).
 
-`npm run desktop` opens the app and shows each change to Cade, Canon or the page at once. A change to `cade/`, `canon/` or `engine/` reaches the desktop app and the server version together. A change to a screen does not: `desktop/src/ui/` and `web/` are separate.
+`npm run desktop` opens the app and shows each change to Cade, Canon or the page at once. The old web app (`web/`) is retired: do not add to it.
 
 If you want to get setup locally to be able to add capabilities to this system there are a few things you need to know. I would really like the patterns that have been established to stay the same unless there is a significantly improved pattern that a core contributor wants to recommend. 
 

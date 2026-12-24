@@ -19,8 +19,7 @@
   <a href="cade/README.md">Cade</a> ·
   <a href="canon/README.md">Canon</a> ·
   <a href="engine/README.md">Form engine</a> ·
-  <a href="sources/README.md">Sources</a> ·
-  <a href="web/README.md">Server version</a>
+  <a href="sources/README.md">Sources</a>
 </p>
 
 <p align="center">
@@ -99,7 +98,7 @@ The desktop app runs the code of `cade/`, `canon/` and `engine/` in one process.
 | [`engine/`](engine/) | The form engine: facts and decisions in, evaluated and filled tax forms out. Pure TypeScript, no AI, no I/O. | [engine/README.md](engine/README.md) |
 | [`engine/builder/`](engine/builder/) | Dev-time tools that build the engine's assets from blank IRS and FTB PDFs. | [engine/builder/README.md](engine/builder/README.md) |
 | [`sources/`](sources/) | The documents the IRS and FTB publish, by tax year: blank forms, tax tables and the sidecars for the reference library. | [sources/README.md](sources/README.md) |
-| [`web/`](web/) | The server version, for several people through a browser: the same agents and engine, with a sign-in. Next.js 16. | [web/README.md](web/README.md) |
+| [`web/`](web/) | **Retired.** The old web app. It will be removed; use the desktop app. | [web/README.md](web/README.md) |
 | [`docs/`](docs/) | Guides for users and contributors, and the model eval reports. | [Documentation](#documentation) |
 
 ## What it looks like
@@ -171,11 +170,9 @@ Every flow that uses a model has an eval: document ingest and the deductions con
 | --- | --- |
 | [Quickstart](docs/quickstart.md) | Open the desktop app, on a cloud model or a local one |
 | [Desktop app](desktop/README.md) | How the app is built, how it reuses Cade and Canon, and how to test it |
-| [Server version](web/README.md) | Run OpenReturn for several people through a browser |
 | [Contributing and developer guide](docs/contributing.md) | Who can contribute, and how the agents, the corpus, the scenarios and the form engine work |
 | [Test OpenReturn against your filed return](docs/testing-with-your-return.md) | Check the engine against a return you already filed, privately, and send us the result |
 | [Add a scenario](docs/adding-a-scenario.md) | Add a new test taxpayer, with new forms or documents, and the tests that check each step |
-| [End-to-end tests of the server version](web/e2e/README.md) | The Playwright run that drives the web app, Cade and Canon with a real model |
 | [Engine coverage](docs/coverage.md) | For each form: how many fields the engine supports, and how much of the form code the test scenarios run |
 | [Model evals](docs/evals/README.md) | One score per model, by flow: [document ingest](docs/evals/ingest.md), [deductions](docs/evals/deductions.md), [review judges](docs/evals/review.md) and [Ask The Tax Code](docs/evals/ask.md) |
 

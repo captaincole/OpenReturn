@@ -6,7 +6,9 @@ This file is the guide for every coding agent and every person who works in this
 
 **OpenReturn** is an open-source desktop app: twin agents, Cade and Canon, prepare your US federal and California return or estimate on your own computer. Target user has W-2 income of $400k+/yr and $2–5M in investable assets, often with RSUs, K-1s, rental property, multi-state or foreign exposure, crypto, and meaningful charitable giving.
 
-**The desktop app (`desktop/`) is the product.** It runs Cade, Canon and the engine in one process, for one person, with no login. **The web app (`web/`) is the server version**: the same agents behind a sign-in, for several people through a browser, with Cade and Canon as servers next to it. Build a new screen or feature in the desktop app first. Change the web app when the server version needs it, and do not let a shared change break it.
+**The desktop app (`desktop/`) is the product.** It runs Cade, Canon and the engine in one process, for one person, with no login. **The web app (`web/`) is retired** (2026-12-23) and will be removed. Add nothing to it, and build every new screen in the desktop app. Until the removal, a change to `cade/` or `canon/` must not break it: GitHub still runs its tests, and `npm run e2e` still goes through it.
+
+**What the removal has to move first:** the desktop app imports `web/lib/taxPicture.ts`, `web/lib/format.ts` and `web/lib/inputWrites.ts`; `npm run form-graph` writes `web/data/form-graph.json`; Prettier reads `web/app/globals.css` (`.prettierrc`); and the only test of a whole intake with a real model is in `web/e2e/`.
 
 The twin agents:
 
@@ -92,7 +94,7 @@ cade/                            # @openreturn/cade — CADE, the AI CPA. Mastra
 ├── tests/                       # agent tests (tools, db, boundary); corpus tests are in canon/, engine tests in engine
 ├── package.json                 # agent deps + scripts (mastra dev, sources:sync)
 └── tsconfig.json                # "paths" aliases @openreturn/engine to source so `mastra dev` bundles it
-web/                             # THE SERVER VERSION: a Next.js 16 (App Router) frontend with a sign-in, for several people
+web/                             # RETIRED: the old web app, a Next.js 16 (App Router) frontend. Add nothing here
 ├── app/                         # /setup, /login, /notice, (app)/{page (home), r/[returnId], r/[returnId]/deductions, ask/[threadId],
 │                                  library, library/[docId], library/graph, library/law, library/law/[section], library/law/toc/[source]/[[...node]]}, /documents/[id] + /api/* route handlers
 ├── components/                  # AppShell, ChatPane, DeductionReplies, ActivityCard, PlanCard, TopBar, Markdown
@@ -120,7 +122,7 @@ The agent uses the engine only through `@openreturn/engine`'s exports. The deskt
 
 `desktop/` is a Rust kernel (Tauri v2) and a React page. `desktop/README.md` says how to run and test it, and lists its screens. It is not a second implementation. The page runs Cade's tools, skills, prompts, database code and workflows, and Canon's search, judges and workflows, from their own folders.
 
-- **What arrives by itself:** a change in `cade/src/mastra`, `canon/src` or `engine/`. **What does not:** a change of the lines that a screen reads (`desktop/src/ui/`, `engine.worker.ts`, `filingStore.ts`), or any change in `web/`.
+- **What arrives by itself:** a change in `cade/src/mastra`, `canon/src` or `engine/`. **What does not:** a change of the lines that a screen reads (`desktop/src/ui/`, `engine.worker.ts`, `filingStore.ts`), or a change in `web/` outside the three `web/lib` files that it imports.
 - **Shared code runs in a WebView.** It has no Node: `cadeBundle.ts` stubs `node:fs`, `node:path`, `node:url` and `@libsql/client` for the shared folders. A new Node import, or a new `@mastra/core/*` module, in code the page reaches needs a stand-in there. `src/shims/nodeGlobals.ts` gives it `Buffer` and an empty `process.env`: every setting takes its default. The unit tests run in Node and cannot see a missing global; `e2e/specs/cadeTools.e2e.ts` runs Cade's tools in the real page.
 - **The page makes no network call of its own.** The kernel sends model and Ollama requests and adds the API key, so the key never reaches the page.
 - **Canon's SQL runs as written.** `corpus_query` opens a library file read-only and adds libSQL's `vector32` and `vector_distance_cos`. Another libSQL-only function in Canon's SQL needs a row in `add_vector_functions` (`src-tauri/src/corpus.rs`).
@@ -144,7 +146,7 @@ npm --prefix desktop run e2e                # drives the real window; no model
 npm --prefix desktop run e2e:app            # leaves one test window open, with its own empty data, for many e2e runs
 ```
 
-**The server version** is three services: Canon (:4112), Cade (:4111) and the web app (:3000). Run all three — backend changes hot-reload via Mastra file-watching, frontend changes HMR via Next.js (Turbopack). Root scripts delegate via `npm --prefix <folder>` (`canon`, `cade`, `web`).
+**The retired web app** is three services: Canon (:4112), Cade (:4111) and the web app (:3000). Run all three — backend changes hot-reload via Mastra file-watching, frontend changes HMR via Next.js (Turbopack). Root scripts delegate via `npm --prefix <folder>` (`canon`, `cade`, `web`).
 
 ```bash
 npm run dev:all                             # canon (:4112) + cade (:4111) + next (:3000) — that's everything
@@ -177,9 +179,9 @@ npm run e2e:madison  # the same for Madison: her documents, then the Deductions 
 npm run e2e:access   # an instance behind Cloudflare Access: two guests, the notice, separate data; no model
 ```
 
-**Production run of the server version.** `npm run build:all`, then `npm run start:all`, runs the built servers: no file watching, no recompile on a page's first load, no Next.js dev overlay. Use it for an instance that other people reach; use `dev:all` to develop. The built servers read each package's `.env`, not `.env.development`; `start:all` writes a `.env` that is missing and never changes one that exists. Run `build:all` again after every pull. Cade's build includes Mastra Studio at `:4111`, which shows every thread; Cade listens on `127.0.0.1` only, so keep it that way. The session cookie is `Secure` in a production run: Chrome and Firefox accept that on `http://localhost`, Safari does not (set `FORCE_INSECURE_COOKIE=1` in `web/.env`). `E2E_SERVERS=built npm run e2e` runs the e2e against the built servers.
+**Production run of the retired web app.** `npm run build:all`, then `npm run start:all`, runs the built servers: no file watching, no recompile on a page's first load, no Next.js dev overlay. Use it for an instance that other people reach; use `dev:all` to develop. The built servers read each package's `.env`, not `.env.development`; `start:all` writes a `.env` that is missing and never changes one that exists. Run `build:all` again after every pull. Cade's build includes Mastra Studio at `:4111`, which shows every thread; Cade listens on `127.0.0.1` only, so keep it that way. The session cookie is `Secure` in a production run: Chrome and Firefox accept that on `http://localhost`, Safari does not (set `FORCE_INSECURE_COOKIE=1` in `web/.env`). `E2E_SERVERS=built npm run e2e` runs the e2e against the built servers.
 
-All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and both versions read it. The desktop app keeps its data in `desktop/.data/`: `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. The server version keeps its data in `cade/.data/`:
+All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and both apps read it. The desktop app keeps its data in `desktop/.data/`: `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. The retired web app keeps its data in `cade/.data/`:
 
 | file | contents | owner |
 | --- | --- | --- |
@@ -191,7 +193,7 @@ All persistent state lives in local files ("the DB is a file"). The corpus is un
 
 Pin all four paths via env (`CORPUS_DB_PATH` and the law folder `LAW_DB_DIR` in Canon's env file; `APP_DB_PATH` / `MASTRA_DB_PATH` / `DOCUMENTS_PATH` in Cade's) — module-relative defaults resolve differently inside Mastra's bundled output than in tsx scripts. Cade finds Canon at `CANON_URL` (default `http://127.0.0.1:4112`).
 
-The rest of this section is about the server version. The desktop app has no env file, no login and no proxy: a person sets the model and the key in the app.
+The rest of this section is about the retired web app. The desktop app has no env file, no login and no proxy: a person sets the model and the key in the app.
 
 **Env files, the same in every package that has settings** (`canon/`, `cade/`, `web/`; the engine and its builder read no env): `.env.example` (committed) lists every setting; `.env.development` (gitignored) is written on first run by `scripts/bootstrap-env.mjs` and is the file `mastra dev` reads; a gitignored `.env` is the file the built servers read (`mastra start`, `next start`), and on a machine that develops it holds personal overrides: `next dev` and the CLIs read it too. The CLIs (`corpus`, `doctor`) load `.env` first, then `.env.development` (dotenv never overrides a set key). They load them after their imports run, so read env at call time, not in a module-level constant. There are **no external services**: no Docker, no Postgres, no Supabase.
 
@@ -207,19 +209,19 @@ The rest of this section is about the server version. The desktop app has no env
 
 **Desktop app:** close it and delete `desktop/.data/`. The first screen then asks for a model, and **Settings** can export a backup before you delete anything.
 
-**Server version:** `npm run reset` wipes user data (app.db, mastra.db, documents/, and Canon's mastra.db, whose ground-run snapshots carry the facts Cade sent) while **preserving corpus.db** (rebuilding it costs Haiku money for contextualization). After a reset, the web app redirects to `/setup` — create the local user (name, email, password) — then start a filing from the home page. No seed scripts, no test users; the setup screen IS the seeding.
+**Retired web app:** `npm run reset` wipes user data (app.db, mastra.db, documents/, and Canon's mastra.db, whose ground-run snapshots carry the facts Cade sent) while **preserving corpus.db** (rebuilding it costs Haiku money for contextualization). After a reset, the web app redirects to `/setup` — create the local user (name, email, password) — then start a filing from the home page. No seed scripts, no test users; the setup screen IS the seeding.
 
 ## Development workflow
 
 We're building agent + UI together. When changes touch both, expect to:
 
-1. **Edit code** (agents in `cade/src/mastra/` and `canon/src/`, screens in `desktop/src/ui/`; the server version's screens in `web/{app,components,lib}/`).
+1. **Edit code** (agents in `cade/src/mastra/` and `canon/src/`, screens in `desktop/src/ui/`).
 2. **Watch logs** for errors. The places to look:
    - **The app's own log** — the terminal of `npm run desktop`, and the page's console (right-click, Inspect Element, in a development run). The Ledger shows each fact, each decision and Canon's audit trail.
    - **Mastra log** — backend errors, agent traces, tool-call output. When Claude runs mastra in the background it writes to that background task's output file; otherwise it's whatever terminal you started `npm run dev` in.
    - **Mastra Studio** at http://localhost:4111 (Canon's at :4112) — the **Observability** tab shows full agent traces (which tools fired, with what args, in what order). This is the right place to debug "why did Cade do X?": run the same conversation with `npm run dev:all`, because the desktop app keeps no traces.
-   - **Browser console + Network panel** (server version) — frontend errors and HTTP failures (401s from a wrong passcode, 404s from a missing proxy entry, etc.).
-3. **Verify the change in the desktop app.** After a change to `web/`, verify it in the browser too, at http://localhost:3000: sign in with the local user's password (session cookie persists across reloads). To wipe state between test runs use **Delete filing** (avatar menu, top-right) and start a fresh filing from the home page. The activity rail and header counters refresh after each agent turn (plus a short client-side poll).
+   - **Browser console + Network panel** (retired web app) — frontend errors and HTTP failures (401s from a wrong passcode, 404s from a missing proxy entry, etc.).
+3. **Verify the change in the desktop app.** To check that a shared change did not break the retired web app, open http://localhost:3000: sign in with the local user's password (session cookie persists across reloads). To wipe state between test runs use **Delete filing** (avatar menu, top-right) and start a fresh filing from the home page. The activity rail and header counters refresh after each agent turn (plus a short client-side poll).
 
 For a change to the servers only, you don't always need to open the browser — `curl` against `http://localhost:4111/app/state` (or `/api/agents/cade/stream`) with `Authorization: Bearer <DEMO_PASSCODE>` is faster.
 
@@ -232,16 +234,16 @@ After a change to a screen, a tool, or anything the page runs, drive the real wi
 - The test window may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
 - A window behind others pauses its color transitions, so a screenshot can show the wrong item highlighted.
 
-### Claude verifies the web app via claude-in-chrome
+### Claude checks the retired web app via claude-in-chrome
 
-Claude has the `mcp__claude-in-chrome__*` toolset available. After a non-trivial change to `web/`, use it to drive the browser yourself: navigate to `:3000`, log in, exercise the affected flow, read the console for errors, and report what you observed. This is faster and more reliable than asking Andrew to manually test every iteration. For multi-step interactions worth reviewing later, use `gif_creator` to record the run.
+Claude has the `mcp__claude-in-chrome__*` toolset available. When a shared change can break `web/`, use it to drive the browser yourself: navigate to `:3000`, log in, exercise the affected flow, read the console for errors, and report what you observed. This is faster and more reliable than asking Andrew to manually test every iteration. For multi-step interactions worth reviewing later, use `gif_creator` to record the run.
 
 Limits worth remembering:
 - These tools are deferred — load each one with `ToolSearch` (`select:mcp__claude-in-chrome__<name>`) before calling it.
 - Avoid triggering `alert()` / `confirm()` / `prompt()` dialogs — they freeze the extension. The Delete-filing button uses `confirm()`; if you need to test it programmatically, dispatch the click in the codepath that bypasses the confirm or temporarily comment it out.
 - If a browser tool errors twice in a row, stop and ask Andrew rather than retrying blindly.
 
-### Claude verifies the server version with `npm run e2e`
+### Claude verifies a whole intake with `npm run e2e`
 
 **Must use** the `e2e` skill (`.claude/skills/e2e/SKILL.md`) to run the suite and read its summary. Run it after a change to the web app, the agent tools, document generation or Canon's MCP surface; turn grounding reviews on for a change to Canon or the review path. Run `npm run e2e:madison` too after a change to the deductions conversation or its tab. `dev:all` must be stopped first.
 

@@ -52,7 +52,3 @@ Your facts and documents go to the model you choose. With Ollama on your own com
 ## Your data
 
 Your returns, conversations and documents are in `desktop/.data/`. To start over, close the app and delete that folder. **Settings** can export a backup of the database.
-
-## The server version
-
-To let several people use one copy of OpenReturn through a browser, run the [web app](../web/README.md). It has the same agents and the same form engine, with a sign-in.
