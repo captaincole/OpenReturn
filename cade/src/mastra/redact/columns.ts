@@ -29,22 +29,22 @@ export interface Labeled {
 
 /*
  * The cells under a label, from the first that is no part of it: right under each other, but
- * for one empty line. A neighbor's value may reach a little under the label.
+ * for one line that is empty or another column's.
  */
 function* valuesOf(rows: Cell[][], row: number, label: Cell): ReturnType<Labeled["values"]> {
   let lines = 0;
   let rest = 2;
   let isApart = false;
   let isFirst = true;
-  for (const { cell, isEmpty, row: cells } of walk(rows, row, label, 1)) {
+  for (const { cell, row: cells } of walk(rows, row, label, 1)) {
     if (isFirst) {
       if ((lines += 1) > LINES) break;
       if (!cell || (goesOn(cell.text) && (rest -= 1) >= 0)) continue;
       isFirst = false;
     }
     if (cell) yield { cell, row: cells };
-    else if (!isEmpty || isApart) break;
-    isApart = isEmpty;
+    else if (isApart) break;
+    isApart = !cell;
   }
 }
 
@@ -101,6 +101,8 @@ const COLON = new RegExp(
   `((?:[^\\n|;:.,(]|\\([^\\n|;:()]{0,30}\\)){2,60}):[ \\t]*(?:${OPENING}[ \\t]*)*(?=\\S)`,
   "gu",
 );
+const HALF_NAME = /\b(?:first|last|middle|maiden|family|given|sur) ?name/i;
+const OF_PARTY = /\b(?:payees?|paid|recipients?|residents?)\b/i;
 export function afterColonsIn(src: string) {
   let last = 0;
   return [...src.matchAll(COLON)].flatMap(({ index, 0: { length }, 1: before }) => {
@@ -115,9 +117,9 @@ export function afterColonsIn(src: string) {
     const says = nameLabel(labelFromPrint(label));
     /* "For: Kestrel Mesa in 2024" is a thing as often. */
     last = valueEnd(src, start, !!says && says.who !== "business" && !/^(?:for|re)$/i.test(label));
-    /* "Payee: Georgia $240" is the state's. In "First name: Georgia" it is hers. */
+    /* "Payee: Georgia $240" and "Resident: Georgia" are the state's. In "First name: Georgia" it is hers. */
     const value = src.slice(start, Math.min(last, start + 40));
-    const isHers = says?.who === "person" && !/pa(?:y|id)|recipient/i.test(label);
+    const isHers = says?.who === "person" && (HALF_NAME.test(label) || !OF_PARTY.test(label));
     const isAlone = !isHers && isState(value) && !NEXT_LABEL.test(src.slice(last, last + 80));
     if (isAlone || startsPublic(src.slice(start, start + 60))) return [];
     return [{ label: labelFromPrint(label), start, end: last }];

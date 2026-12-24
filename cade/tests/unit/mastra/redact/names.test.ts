@@ -137,6 +137,14 @@ describe("where a value under a label begins and ends", () => {
       ).toEqual(["Bin Yu"]);
   });
 
+  it("with a line of another column between two names", () => {
+    const joint = `PAYER'S/BORROWER'S name        4 Refund of interest
+Okonedo Adeyemi
+                               6 Points paid
+& BJUKN HALVERSEN`;
+    expect(names(joint)).toEqual(["Okonedo", "Adeyemi", "BJUKN", "HALVERSEN"]);
+  });
+
   it("beside its label in a row of contacts", () => {
     const row = (label: string) =>
       `${label}      Okonedo Adeyemi     Lee Banks      Customer Service`;
@@ -628,11 +636,14 @@ describe("in a reply to a question for a name", () => {
       ).toEqual([]);
     const other = `So far I have:\n${list}\n\nDo you have any other income?`;
     expect(names("Yes, gambling winnings", replyContext(other))).toEqual([]);
+    const next = `So far I have:\n${list}\n\nLooks good so far! What is your occupation?`;
+    expect(names("Truck driver", replyContext(next))).toEqual([]);
     /* Ticks may be the marks of what is asked for. */
     for (const question of [
       `To file I still need:\n${list}\n\nWhat should I put on the return?`,
       `${list}\n\nDo you have any questions?`,
       `${list}\n\nSound good?`,
+      `${list}\n\nShall we go in order?`,
     ])
       expect(names("Okonedo Adeyemi, 04/12/1982", replyContext(question)), question).toEqual([
         "Okonedo",
