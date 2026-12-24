@@ -582,6 +582,7 @@ export function App() {
                   judgeModel={judgeModel}
                   modelReady={modelReady}
                   onOpenSettings={() => setSection("settings")}
+                  onOpenReturn={() => setSection("chat")}
                   onPlanChanged={setPlan}
                   onStateMutated={() => refreshFilingState(activeFiling)}
                 />
@@ -598,6 +599,7 @@ export function App() {
                   judgeModel={judgeModel}
                   modelReady={modelReady}
                   onOpenSettings={() => setSection("settings")}
+                  onOpenReturn={() => setSection("chat")}
                   onPlanChanged={setPlan}
                   onStateMutated={() => refreshFilingState(activeFiling)}
                 />

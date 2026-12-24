@@ -3,6 +3,7 @@
  * and a PDF is out of date after an answer is written or deleted.
  */
 import { beforeEach, describe, expect, it } from "vitest";
+import { setDecisionVerdict } from "../../cade/src/mastra/db/aiDecisions";
 import { cadeAgent, connectCade } from "../src/core/cade";
 import { exportName, linkedDocumentId } from "../src/core/documentExport";
 import { draftNote, inputsChangedAt } from "../src/core/draftStatus";
@@ -107,6 +108,23 @@ describe("a filled PDF", () => {
     await pause();
     await recordWages();
     expect(await note()).toContain("Your answers changed");
+  });
+
+  it("stays current when a review writes its verdict", async () => {
+    const decisionId = await store.recordDecision(filing.id, 2025, {
+      decisionKey: "decisions.scope.filing_status",
+      decision: "single",
+      rationale: "Stated.",
+      supportingFactKeys: [],
+      confidence: "high",
+      sourceNote: "verbal, test",
+    });
+    await pause();
+    await fillForm();
+    await pause();
+    const scope = { userId: filing.ownerId, filingId: filing.id };
+    await setDecisionVerdict(scope, decisionId, "accurate", "It follows the text.", []);
+    expect(await note()).toBeNull();
   });
 
   it("is out of date after a fact is deleted, which leaves no newer row", async () => {
