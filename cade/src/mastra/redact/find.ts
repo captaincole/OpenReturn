@@ -180,7 +180,10 @@ function besideAmounts(claims: Claim[], src: string): Claim[] {
       const isWords =
         KINDS[claim.kind].family === "word" && !(claim.known && claim.kind === "ADDR");
       const isInside = cuts[0].start <= claim.start && cuts[0].end >= claim.end;
-      return isWords || isInside ? outside(claim, cuts, src) : [claim];
+      if (!(isWords || isInside || !claim.known)) return [claim];
+      /* "$1,234.56 2024" has the digits of an SSN behind its comma, and the year is no rest of one. */
+      const isRest = ({ start, end }: Claim) => src.slice(start, end).replace(/\D/g, "").length > 4;
+      return outside(claim, cuts, src).filter((rest) => isWords || isRest(rest));
     });
 }
 

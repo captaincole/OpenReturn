@@ -59,6 +59,11 @@ const touched = (text: string, matches: IdMatch[]) =>
     .map(({ kind, value }) => `${kind} ${value}`);
 
 describe("an amount is never touched", () => {
+  /* The digits behind the comma and the year make nine. */
+  it("keeps an amount with cents before a year", () => {
+    expect(findAllIds("Refund $1,234.56 2024", [])).toEqual([]);
+  });
+
   it.each(TEXTS)("%j to %j", (form, context = "") => {
     const asked = /[?\n]/.test(context) ? replyContext(context) : context;
     for (const amount of AMOUNTS.split("|")) {
