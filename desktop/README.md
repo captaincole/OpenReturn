@@ -56,4 +56,8 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml         # after `npm --p
 npm --prefix desktop run e2e                                    # drives the real window, no model
 ```
 
-`npm --prefix desktop run e2e:app` leaves one test window open, so later `e2e` runs use it. GitHub runs all four on each pull request. [The experiment log](../docs/desktop-experiment-log.md) has the measurements and what we learned.
+`npm --prefix desktop run e2e:app` leaves one test window open, so later `e2e` runs use it. GitHub runs all four on each pull request.
+
+`npm --prefix desktop run e2e:intake` takes two made-up taxpayers through a whole intake with a real model, in a test window that you started with a model key. It writes `desktop/.scratch/intake/<name>/summary.md`. It costs model calls, so GitHub does not run it.
+
+[The experiment log](../docs/desktop-experiment-log.md) has the measurements and what we learned.

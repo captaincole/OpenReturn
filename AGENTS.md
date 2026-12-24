@@ -6,9 +6,9 @@ This file is the guide for every coding agent and every person who works in this
 
 **OpenReturn** is an open-source desktop app: twin agents, Cade and Canon, prepare your US federal and California return or estimate on your own computer. Target user has W-2 income of $400k+/yr and $2–5M in investable assets, often with RSUs, K-1s, rental property, multi-state or foreign exposure, crypto, and meaningful charitable giving.
 
-**The desktop app (`desktop/`) is the product.** It runs Cade, Canon and the engine in one process, for one person, with no login. **The web app (`web/`) is retired** (2026-12-23) and will be removed. Add nothing to it, and build every new screen in the desktop app. Until the removal, a change to `cade/` or `canon/` must not break it: GitHub still runs its tests, and `npm run e2e` still goes through it.
+**The desktop app (`desktop/`) is the product.** It runs Cade, Canon and the engine in one process, for one person, with no login. **The web app (`web/`) is retired** (2026-12-23) and will be removed. Add nothing to it, and build every new screen in the desktop app. Until the removal, a change to `cade/` or `canon/` must not break it: GitHub still runs its tests.
 
-**What the removal has to move first:** the desktop app imports `web/lib/taxPicture.ts`, `web/lib/format.ts` and `web/lib/inputWrites.ts`; `npm run form-graph` writes `web/data/form-graph.json`; Prettier reads `web/app/globals.css` (`.prettierrc`); and the only test of a whole intake with a real model is in `web/e2e/`.
+**What the removal has to move first:** the desktop app imports `web/lib/taxPicture.ts`, `web/lib/format.ts` and `web/lib/inputWrites.ts`; `npm run form-graph` writes `web/data/form-graph.json`; and Prettier reads `web/app/globals.css` (`.prettierrc`).
 
 The twin agents:
 
@@ -40,7 +40,7 @@ desktop/                         # THE APP: one native window (Tauri v2), instal
 ├── src/                         # core/ (turn loop, store), canonHost/ + cadeHost/ (the swapped modules), shims/, engine/ (the worker), ui/
 ├── src-tauri/                   # the Rust kernel: app.db, queries on the library files, key store, model proxy
 ├── tests/                       # Vitest over real SQLite; no model
-└── e2e/                         # WebdriverIO: drives the real window; no model
+└── e2e/                         # WebdriverIO: drives the real window (specs/, no model; intake/, a whole intake with a real model)
 canon/                           # @openreturn/canon — CANON, the tax attorney. Mastra project, port 4112.
 ├── src/db/                        corpus.db schema, store, files, hybrid search (corpusSearch.ts)
 ├── src/refdocs/                   reference-corpus ingest pipeline (parse, contextualize, embed)
@@ -141,6 +141,7 @@ npm --prefix desktop test                   # Vitest over real SQLite; no model
 cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm --prefix desktop run build` once before
 npm --prefix desktop run e2e                # drives the real window; no model
 npm --prefix desktop run e2e:app            # leaves one test window open, with its own empty data, for many e2e runs
+npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
 ```
 
 **The retired web app** is three services: Canon (:4112), Cade (:4111) and the web app (:3000). Run all three — backend changes hot-reload via Mastra file-watching, frontend changes HMR via Next.js (Turbopack). Root scripts delegate via `npm --prefix <folder>` (`canon`, `cade`, `web`).
@@ -227,7 +228,7 @@ For a change to the servers only, you don't always need to open the browser — 
 After a change to a screen, a tool, or anything the page runs, drive the real window. Tests in Node cannot see an error that only a WebView has.
 
 - `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
-- A flow with a model needs a key. Ask Andrew to start `npm --prefix desktop run e2e:app` with one, then run your spec against that window. Never read the key. The window's data folder is emptied at each start.
+- A flow with a model needs a key. Ask Andrew to start `npm --prefix desktop run e2e:app` with one, then run `npm --prefix desktop run e2e:intake`, or your own spec, against that window. Never read the key. The window's data folder is emptied at each start.
 - The test window may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
 - A window behind others pauses its color transitions, so a screenshot can show the wrong item highlighted.
 
@@ -240,9 +241,9 @@ Limits worth remembering:
 - Avoid triggering `alert()` / `confirm()` / `prompt()` dialogs — they freeze the extension. The Delete-filing button uses `confirm()`; if you need to test it programmatically, dispatch the click in the codepath that bypasses the confirm or temporarily comment it out.
 - If a browser tool errors twice in a row, stop and ask Andrew rather than retrying blindly.
 
-### Claude verifies a whole intake with `npm run e2e`
+### Claude verifies a whole intake with `npm --prefix desktop run e2e:intake`
 
-**Must use** the `e2e` skill (`.claude/skills/e2e/SKILL.md`) to run the suite and read its summary. Run it after a change to the web app, the agent tools, document generation or Canon's MCP surface; turn grounding reviews on for a change to Canon or the review path. Run `npm run e2e:madison` too after a change to the deductions conversation or its tab. `dev:all` must be stopped first.
+**Must use** the `e2e` skill (`.claude/skills/e2e/SKILL.md`) to run it and read its summary. Run it after a change to the agent tools, the prompts, document generation or Canon. It is not on GitHub, because it needs a model.
 
 ### Resetting user data
 
