@@ -190,19 +190,26 @@ describe("where a value under a label begins and ends", () => {
       "Banks",
     ]);
     expect(names("Okonedo Adeyemi, Treasurer")).toEqual(["Okonedo", "Adeyemi"]);
+    expect(names("Best regards,\nBin Yu")).toEqual(["Bin Yu"]);
     expect(names("The Landlord, Tenant and Borrower agree")).toEqual([]);
   });
 
   /* Short names, and names that are words: Vietnamese, Chinese, Korean and English ones. */
-  it.each(["Yi Xu", "My Le", "AN VO", "Bin Yu", "Hoa Do", "Price Winters", "Stone Fields"])(
-    "%s, two words as good as any",
-    (name) => {
-      const words = name === "Bin Yu" ? [name] : name.split(" ");
-      expect(names(`Patient Name: ${name}\nVisit: 4/1/2025`)).toEqual(words);
-      expect(names(name, "employees name")).toEqual(words);
-      expect(names(`RECIPIENT'S name\n88 Tannery Row\nDayton, OH 45419\n${name}\n`)).toEqual(words);
-    },
-  );
+  it.each([
+    "Yi Xu",
+    "My Le",
+    "AN VO",
+    "Bin Yu",
+    "Hoa Do",
+    "Tin Vo",
+    "Price Winters",
+    "Stone Fields",
+  ])("%s, two words as good as any", (name) => {
+    const words = name === "Bin Yu" ? [name] : name.split(" ");
+    expect(names(`Patient Name: ${name}\nVisit: 4/1/2025`)).toEqual(words);
+    expect(names(name, "employees name")).toEqual(words);
+    expect(names(`RECIPIENT'S name\n88 Tannery Row\nDayton, OH 45419\n${name}\n`)).toEqual(words);
+  });
   it.each(["Yi Xu", "Hoa Do", "Vy Ho"])("%s where only the party is named", (name) => {
     expect(names(name, "borrower")).toEqual(name.split(" "));
     expect(names(`I'm ${name}, SSN 666-22-9518`)).toEqual(name.split(" "));

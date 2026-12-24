@@ -162,12 +162,17 @@ const LEADS_IN = new RegExp(
 /* In small letters these make a sentence, or are said of a person: "why do you need it", "my uncle". */
 const SENTENCE =
   /(?<!\p{L})(?:i|you|he|she|we|they|it|me|one|didn['\u2019]t|this|that|there|who|what|which|why|how|when|where|is|are|am|do|does|did|have|has|had|can|could|will|would|should|see|skip|later|maybe|ok|okay|sure|yes|thanks?|please|let|wait|just|two|three|several|many|mother|father|mom|dad|sister|brother|aunt|uncle|cousin|friend|neighbor|nanny|sitter|babysitter|wife|husband)(?!\p{L})/iu;
+/* What else stands there, and before an amount: "Around 300", "Savings 412.18", "Mine 41,000". */
+const NO_PAYER =
+  /^(?:around|roughly|approximately|almost|nearly|savings|checking|dividends?|bonus(?:es)?|rents?|fees?|refunds?|gross|net|balance)$/i;
+const isNoPayer = (word: string) => NO_PAYER.test(word) || NO_NAME.has(fold(word));
 function isWholeAnswer(answer: string): boolean {
   const words = answer.split(/\s+/);
   if (words.length > 6 || NO_ANSWER.test(answer) || !/\p{L}{2}/u.test(answer)) return false;
   /* "Chase 4455667788": the number is no part of it. */
   if (/\d{4}/.test(answer)) return false;
-  if (isPublicBody(answer) || isPersonName(answer)) return false;
+  if (isPublicBody(answer) || isPersonName(answer) || isNoPayer(answer)) return false;
+  if (isState(answer) || (words.length === 1 && isLabelText(answer))) return false;
   const small = words.filter((word) => /^\p{Ll}/u.test(word)).length;
   if (small < words.length / 2) return !/^(?:ok|okay|yes|sure|thanks)$/i.test(answer);
   return !SENTENCE.test(answer) && (words.length < 3 || !isEverydayText(answer));
@@ -204,11 +209,10 @@ export function orgsInReply(src: string, from: number, context: string): Span[] 
     const [start, before] = [from + index, text.slice(0, index)];
     const span = phraseAt(src, start);
     if (!span || found.some((each) => each.start < span.end && each.end > start)) continue;
-    /* "About 300" */
-    const isWord = NO_NAME.has(fold(/\S+/.exec(src.slice(start))![0]));
+    const words = src.slice(start, span.end);
     const isListed =
-      more.includes(start) || (!isWord && LISTED.test(before) && AMOUNT.test(src.slice(span.end)));
-    if (isListed || !isEverydayText(src.slice(start, span.end)))
+      more.includes(start) || (LISTED.test(before) && AMOUNT.test(src.slice(span.end)));
+    if (!isNoPayer(words) && (isListed || !isEverydayText(words)))
       found.push(/ in $/.test(before) ? { ...span, kind: "CITY" } : span);
   }
   return found;

@@ -202,9 +202,10 @@ function listAt(src: string, from: number, takes: Takes, all = false): Span[] {
   return found;
 }
 
-/* A sentence gives a person's whole name: two words, or a word and an initial. */
+/* A sentence gives a person's whole name: two words ("Bin Yu" is read as one), or a word and an initial. */
 const isWhole = (src: string, start: number, { words, end }: Person) =>
   words.length > 1 ||
+  !!words[0]?.text.includes(" ") ||
   (words.length === 1 && /^\p{Lu}\. |\s\p{Lu}\.?$/u.test(src.slice(start, end)));
 
 function wholeAt(src: string, start: number, takes: Takes): Span[] {

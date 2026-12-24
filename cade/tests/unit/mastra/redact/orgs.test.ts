@@ -264,6 +264,20 @@ describe("in an answer with more in it than names", () => {
   );
 });
 
+it.each([
+  "Around 300",
+  "About 300",
+  "Mine 41,000 and hers 38,000",
+  "Savings 412.18",
+  "Dividends 80, Interest 20",
+  "Gross 5,000, Net 4,000",
+  "Box 1 says 41000",
+  "Texas 5000",
+])("no word beside an amount is a payer: %j", (reply) => {
+  for (const question of ["Which banks paid you, and how much?", "Who paid you the interest?"])
+    expect(orgs(reply, replyContext(question))).toEqual([]);
+});
+
 describe("where a firm is", () => {
   const kinds = (text: string) => findIds(text).map(({ kind, value }) => `${kind} ${value}`);
   it.each([
