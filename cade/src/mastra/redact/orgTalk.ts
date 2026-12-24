@@ -1,7 +1,7 @@
 import type { Found } from "./idFields";
 import { type Answer, answersTo } from "./idQuestion";
 import { FIRM, NO_NAME } from "./nameLabels";
-import { isLabelText, isPersonName, isPublicBody, NO_ANSWER } from "./orgWords";
+import { isLabelText, isOfState, isPersonName, isPublicBody, NO_ANSWER } from "./orgWords";
 import { isState } from "./placeWords";
 import { fold, hasCapital, isEverydayText, isOwnText, isOwnWord, MONTH } from "./words";
 
@@ -80,13 +80,14 @@ function named(src: string, start: number, phrase: string, strict: boolean): Spa
   const ours = strict
     ? isOwnText(phrase)
     : !second && isOwnWord(fold(first)) && (first === first.toUpperCase() || first.length < 3);
-  const isPublic = isPublicBody(phrase) || BOTH_PUBLIC.test(src.slice(start + phrase.length));
+  const isPublic =
+    isPublicBody(phrase) || isOfState(phrase) || BOTH_PUBLIC.test(src.slice(start + phrase.length));
   /* A first name alone, "Nancy sent me", is for names.ts. "Sage & Clay" is a shop. */
   const isOne = isPersonName(phrase) && !/^\S+ & \S+$/.test(phrase);
   if (strict && (LETTERS.test(phrase) || (isOne && !/\p{L}{2}.* \p{L}{2}/u.test(phrase))))
     return undefined;
   const no = ours || isPublic || isLabelText(phrase) || NO_FIRM.test(phrase) || DATES.test(phrase);
-  if (no || isState(phrase)) return undefined;
+  if (no) return undefined;
   return { start, end: start + phrase.length, explicit: !strict && !isOne };
 }
 /* What stands after such words: capitals, or in small letters a word nobody knows. */
@@ -172,7 +173,7 @@ function isWholeAnswer(answer: string): boolean {
   /* "Chase 4455667788": the number is no part of it. */
   if (/\d{4}/.test(answer)) return false;
   if (isPublicBody(answer) || isPersonName(answer) || isNoPayer(answer)) return false;
-  if (isState(answer) || (words.length === 1 && isLabelText(answer))) return false;
+  if (words.length === 1 && isLabelText(answer)) return false;
   const small = words.filter((word) => /^\p{Ll}/u.test(word)).length;
   if (small < words.length / 2) return !/^(?:ok|okay|yes|sure|thanks)$/i.test(answer);
   return !SENTENCE.test(answer) && (words.length < 3 || !isEverydayText(answer));

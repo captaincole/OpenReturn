@@ -10,6 +10,7 @@ import {
 } from "./columns";
 import { bare, type Cell, rowsOf } from "./grid";
 import { TOKEN_CHAR } from "./idText";
+import { isStateAt } from "./orgWords";
 import {
   hasFormWord,
   isBusiness,
@@ -19,8 +20,7 @@ import {
   type Person,
   personAt,
 } from "./people";
-import { isState } from "./placeWords";
-import { fold, isGiven } from "./words";
+import { isGiven } from "./words";
 
 /*
  * Names by the columns of a text (columns.ts): under "RECIPIENT'S name", in every row
@@ -90,9 +90,6 @@ function overAddress(src: string, cells: Cell[]): Person[] {
   return found;
 }
 
-/* "Virginia" may be who is meant, and "Ma". */
-const isStateName = (text: string) => text.length > 2 && isState(text) && !isGiven(fold(text));
-
 /* Two cells of as many words, and after them nothing or the next label: no label and its value. */
 function areTwo([one, other, next]: Cell[], half: boolean): boolean {
   const size = one.text.split(" ").length;
@@ -116,7 +113,7 @@ function besideLabel(src: string, { label, says, cells, isPair }: Beside): Perso
     const person = isHidden(cell) ? undefined : whole(text, cell);
     if (!person && !isHidden(cell)) break;
     count += 1;
-    if (person && !isStateName(cell.text)) row.push(person);
+    if (person && !isStateAt(src, person)) row.push(person);
   }
   if (isPair && says.who !== "business") return row;
   /* A label that says no more than "name" may stand before other things. */

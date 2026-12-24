@@ -8,6 +8,7 @@ import { namesInColumns } from "./nameColumns";
 import { nameLabel } from "./nameLabels";
 import { namesByShape } from "./nameShapes";
 import { namesInReply, namesInText, otherAnswers } from "./nameTalk";
+import { isStateAt } from "./orgWords";
 import { hasFormWord, isBusiness, isPerson, looksNamed, type Person, personAt } from "./people";
 import { hasCapital, isEverydayText, isGiven, isOneWord, isOwnText } from "./words";
 
@@ -78,7 +79,8 @@ function underLabel(src: string, from: number, label: string, small: boolean): S
     const isFirst = first && !isPrint(person, rest) && (surname || !isAnswer(person));
     const isSaid = says.said && (isFirst || isLast);
     const fits = says.who === "person" || (says.who === "either" ? isName : isPerson(person));
-    if (!usable || isBusiness(line) || !(isName || isSaid) || !fits) break;
+    const isNone = isBusiness(line) || (!surname && isStateAt(src, person));
+    if (!usable || isNone || !(isName || isSaid) || !fits) break;
     found.push(...spansOf(person));
   }
   return found;

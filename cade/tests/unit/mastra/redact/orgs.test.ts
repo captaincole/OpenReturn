@@ -361,6 +361,44 @@ describe("what stays readable", () => {
     expect(orgs(`I got a 1099 from ${name}`)).toEqual([]);
   });
 
+  /* The state decides the tax, so none may hide in a name, whatever stands behind it. */
+  it("every state, alone and with what of it pays or is paid", () => {
+    const states =
+      "Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming".split(
+        ",",
+      );
+    const next = ["$240.00", "2024", "04/15/2025", "March 3, 2025", "Check No. 1041", "TIN: 1", ""];
+    const hidden: string[] = [];
+    let turn = 0;
+    for (const label of ["Payer:", "Payee:", "Paid to:", "Recipient:", "Name:"])
+      for (const body of [
+        "",
+        " Department of Revenue",
+        " Dept. of Labor",
+        " Division of Taxation",
+        " Franchise Tax Board",
+        " State Income Tax",
+        " Estimated Tax",
+        " Refund",
+        " Lottery",
+      ])
+        for (const state of states) {
+          turn += 1;
+          /* Two of them are first names too: alone before a date they may be a child's. */
+          const line = `${label} ${state}${body} ${body ? next[turn % next.length] : "$240.00"}`;
+          if (findIds(line).some(({ kind }) => /NAME|ORG/.test(kind))) hidden.push(line);
+        }
+    expect(hidden).toEqual([]);
+    const people = "Name: Georgia Okonedo $240.00\nFirst name: Virginia Last name: Price";
+    expect(findIds(people).map(({ value }) => value)).toEqual([
+      "Georgia",
+      "Okonedo",
+      "Virginia",
+      "Price",
+    ]);
+    expect(orgs("Payer: Texas Roadhouse $240.00")).toEqual(["Texas Roadhouse"]);
+  });
+
   it.each(["For questions regarding this K-1, contact:", "To: Dana Whitfield", "Direct: 555-0184"])(
     "%j over an address",
     (line) => expect(orgs(`${line}\n12 Elm St\nReno, NV 89501`)).toEqual([]),

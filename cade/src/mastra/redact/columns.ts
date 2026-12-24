@@ -2,8 +2,9 @@ import { type Cell, joined, OPENING, walk } from "./grid";
 import { labelFromPrint } from "./idFields";
 import { TOKEN_CHAR } from "./idText";
 import { FORM_WORDS, type NameLabel, nameLabel } from "./nameLabels";
-import { isHeading } from "./orgWords";
+import { isHeading, isOfState } from "./orgWords";
 import { isSomeone, personAt, type Piece } from "./people";
+import { isState } from "./placeWords";
 import { isEverydayText, isGiven } from "./words";
 
 /*
@@ -89,7 +90,7 @@ const COLON = new RegExp(
 );
 export function afterColonsIn(src: string) {
   let last = 0;
-  return [...src.matchAll(COLON)].map(({ index, 0: { length }, 1: before }) => {
+  return [...src.matchAll(COLON)].flatMap(({ index, 0: { length }, 1: before }) => {
     /* "Client: Haruki Nakagawa Spouse: …": the value before a label is none of it. */
     const colon = index + before.length;
     const label = src
@@ -99,7 +100,10 @@ export function afterColonsIn(src: string) {
       .at(-1)!;
     const start = index + length;
     last = valueEnd(src, start);
-    return { label: labelFromPrint(label), start, end: last };
+    /* "Payee: Georgia $240" is the state's. In "First name: Georgia Last name:" it is hers. */
+    const isAlone = isState(src.slice(start, last)) && !NEXT_LABEL.test(src.slice(last, last + 80));
+    if (isAlone || isOfState(src.slice(start, start + 60))) return [];
+    return [{ label: labelFromPrint(label), start, end: last }];
   });
 }
 
