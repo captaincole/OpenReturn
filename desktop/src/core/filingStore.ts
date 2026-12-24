@@ -590,7 +590,7 @@ export class FilingStore {
     }));
   }
 
-  /* Cade's createDocument: the web app's storage path and row, so Cade's tools find the upload. */
+  /* Cade's createDocument: its storage path and row, so Cade's tools find the upload. */
   async saveUserDocument(args: {
     filingId: string;
     category: "drafts" | "finals" | "uploads";

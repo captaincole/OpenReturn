@@ -32,7 +32,7 @@ From the repo root:
 
 ```bash
 npm run desktop      # the desktop app, with Cade in it
-npm run dev          # Cade only, with Mastra Studio at http://localhost:4111
+npm run dev          # Cade as a server, with Mastra Studio at http://localhost:4111; needs a user in cade/.data/app.db
 ```
 
 As a server, Cade needs Canon (`npm run dev:canon`) to ground decisions and answer questions. When Canon is down, Cade still works: a decision waits as `review_unreached`, and the next decision retries it.
@@ -52,7 +52,7 @@ These settings are for Cade as a server, in development. The desktop app has its
 | `CANON_TIMEOUT_MS` | The cap on one call to Canon (default 5 minutes) |
 | `DECISION_REVIEW` | `off` skips grounding; the verdict stays `pending` |
 | `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files |
-| `AGENT_API_TOKEN` | Gates the port when it is reachable beyond localhost. With it, Cade believes the web app's `x-openreturn-user-id` header; an instance with more than one user needs it |
+| `AGENT_API_TOKEN` | Gates the port when it is reachable beyond localhost. With it, Cade believes the caller's `x-openreturn-user-id` header |
 
 ## Inside
 
@@ -84,10 +84,9 @@ A server's data stays in `cade/.data/` (the desktop app keeps its own in `deskto
 | `npm run doctor` | Checks the machine, the configuration, the data files and the local model servers |
 | `npm run smoke:review` | Three grounding reviews end to end, on a temporary database (needs Canon) |
 | `npm run reset` | Deletes your data (and Canon's run history); keeps the reference library |
-| `npm run test:unit`, `npm run test:integration` | The tests, with the engine's and Canon's; `test:unit` also runs the web app's |
+| `npm run test:unit`, `npm run test:integration` | The tests, with the engine's and Canon's |
 
 ## Boundaries
 
 - Cade never imports Canon's code: it reaches Canon over MCP, or through the two calls that the desktop app gives it. `tests/unit/boundary.test.ts` fails if Cade imports Canon's code or opens `corpus.db`.
 - Cade uses the form engine only through `@openreturn/engine`'s exports.
-- On a server, the browser never calls Cade directly. The web app's session-checked `/api/agent` proxy forwards only the routes on its list (`web/lib/proxyRoutes.ts`).

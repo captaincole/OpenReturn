@@ -215,5 +215,4 @@ flowchart TD
 `npm test` runs before every commit and checks values only. `npm run
 test:pdf` must pass before a pull request merges. Run the desktop window
 tests after a change to a screen, the agent tools, or document generation,
-and the E2E test after a change to the agent tools. It still runs through the retired
-web app, because it is the only test of a whole intake with a real model.
+and the intake with a real model after a change to the agent tools.

@@ -3,7 +3,7 @@
  * a key, an Ollama server (this computer or the network), or any server that
  * speaks the OpenAI chat completions API.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { applyPreset, devModelPresets } from "../core/devPresets";
 import type { DesktopSettings, ReasoningEffort } from "../core/filingStore";
 import { PROVIDERS } from "../core/modelConfig";
@@ -281,16 +281,16 @@ export function ModelSettings(props: {
 
   useEffect(() => setDraft(settings), [settings]);
 
-  async function refreshKeys() {
+  const refreshKeys = useCallback(async () => {
     const pairs = await Promise.all(
       KEY_HOLDERS.map(async (id) => [id, await keySourceOf(kernel, id)] as const),
     );
     setHasKey(Object.fromEntries(pairs));
-  }
+  }, [kernel]);
 
   useEffect(() => {
     void refreshKeys();
-  }, [kernel]);
+  }, [refreshKeys]);
 
   async function save(next: DesktopSettings) {
     setDraft(next);

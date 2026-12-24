@@ -1,9 +1,7 @@
 # Build output and runtime state
 **/node_modules/
-**/.next/
 **/.mastra/
 **/.data/
-**/.vercel/
 **/dist/
 .scratch/
 engine/coverage/
@@ -12,7 +10,6 @@ formal/.lake/
 # Generated files — regeneration would undo formatting
 engine/src/federal/*/types.ts
 engine/src/state/*/*/types.ts
-web/next-env.d.ts
 
 # Form assets and catalogs (large, partly generated)
 sources/

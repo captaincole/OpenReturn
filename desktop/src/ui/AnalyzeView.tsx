@@ -3,7 +3,7 @@
  * ask Cade about it. A studied return is kept apart from the person's own taxes until
  * they say it is their own.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { analyzeAsFiledReturn } from "../core/documentAnalysis";
 import type {
   DocumentShelf,
@@ -416,18 +416,18 @@ export function AnalyzeView(props: {
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     const [docs, reads] = await Promise.all([
       shelf.listDocuments(STUDY),
       shelf.listReadings(STUDY),
     ]);
     setDocuments(docs);
     setReadings(reads);
-  }
+  }, [shelf]);
 
   useEffect(() => {
     void refresh();
-  }, [shelf]);
+  }, [refresh]);
 
   useEffect(() => {
     setMessages([]);

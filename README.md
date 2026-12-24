@@ -98,7 +98,6 @@ The desktop app runs the code of `cade/`, `canon/` and `engine/` in one process.
 | [`engine/`](engine/) | The form engine: facts and decisions in, evaluated and filled tax forms out. Pure TypeScript, no AI, no I/O. | [engine/README.md](engine/README.md) |
 | [`engine/builder/`](engine/builder/) | Dev-time tools that build the engine's assets from blank IRS and FTB PDFs. | [engine/builder/README.md](engine/builder/README.md) |
 | [`sources/`](sources/) | The documents the IRS and FTB publish, by tax year: blank forms, tax tables and the sidecars for the reference library. | [sources/README.md](sources/README.md) |
-| [`web/`](web/) | **Retired.** The old web app. It will be removed; use the desktop app. | [web/README.md](web/README.md) |
 | [`docs/`](docs/) | Guides for users and contributors, and the eval report. | [Documentation](#documentation) |
 
 ## What it looks like

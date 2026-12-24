@@ -57,7 +57,7 @@ export function InspectorPane(props: {
     void store.getReviewRuns(selectedDecision.id).then(setReviewRuns);
   }, [store, selectedDecision]);
 
-  /* The review of the web app, on demand: the same queue that a new decision goes in. */
+  /* A review on demand: the same queue that a new decision goes in. */
   async function triggerCanonReview() {
     if (!selectedDecision || !filing || reviewing) return;
     setReviewing(true);
