@@ -154,8 +154,9 @@ function numbersIn(held: ReadonlyArray<HeldValue>): Check | undefined {
     const digits = runsIn(written)
       .join("")
       .replace(isPhone ? /^1(?=\d{10}$)/ : "", "");
-    /* With a letter it may be a word, and with a star it is no whole number. */
-    if (/[\p{L}*\u2022\u25cf]/u.test(written) || digits.length < (isPhone ? 9 : 8)) continue;
+    /* With a letter it may be a word, with a star it is no whole number, and all zeros are a form's blank. */
+    const isNumber = !/[\p{L}*\u2022\u25cf]/u.test(written) && /[1-9]/.test(digits);
+    if (!isNumber || digits.length < (isPhone ? 9 : 8)) continue;
     numbers.add(digits);
     if (isPhone) numbers.add(`1${digits}`);
   }

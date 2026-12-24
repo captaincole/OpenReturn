@@ -220,6 +220,18 @@ describe("through the vault: an amount never becomes a number the filing holds",
     expect(await vault.allValues(scope)).toEqual([]);
   });
 
+  it("does not take a form's blank for a number, which each row of zeros would then hold", async () => {
+    const { scope, tokenizer } = await freshTokenizer();
+    for (const text of [
+      "EIN 00-0000000, account number 0000000000, routing number 000000000",
+      "Phone: (000) 000-0000. Date of birth: 00/00/0000. W-2 control number 000 000 000",
+      "Totals   0.00   0.00   0.00   0.00",
+    ]) {
+      expect(await tokenizer.text(text)).toBe(text);
+    }
+    expect(await vault.allValues(scope)).toEqual([]);
+  });
+
   it("does not match a six-digit account number across a decimal point", async () => {
     const { tokenizer } = await freshTokenizer();
     expect(await tokenizer.text("account number 250000")).toBe("account number [ACCT-1]");

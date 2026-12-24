@@ -191,8 +191,6 @@ export function valueAt(src: string, at: number, afterDash = false): Value | und
 export function ssaShapeValid(digits: string): boolean {
   return digits.slice(0, 3) !== "000" && digits.slice(3, 5) !== "00" && digits.slice(5) !== "0000";
 }
-/* "000-00-0000" stands for no number at all: a blank, in a form and in a prompt. */
-export const isBlankNumber = (digits: string) => /^0+$/.test(digits);
 
 /* An SSN-shaped number by its digits: ITIN middle ranges, the ATIN's 93, else SSN. */
 export function ssnFamilyKind(digits: string): "SSN" | "ITIN" | "ATIN" {

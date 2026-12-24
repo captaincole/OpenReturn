@@ -95,6 +95,7 @@ describe("heldIdsIn", () => {
 
   it("finds nothing when the vault holds no such number", () => {
     expect(heldIdsIn("666-12-3456 and 4455667788", [{ value: "1234567" }])).toBe(0);
+    expect(heldIdsIn("Totals 0.00 0.00 0.00", [{ value: "00-0000000" }])).toBe(0);
   });
 });
 

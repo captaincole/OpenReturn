@@ -178,12 +178,15 @@ function parted(claims: Claim[], src: string): Claim[] {
   return [...sure, ...left];
 }
 
+/* "00-0000000", "(000) 000-0000": a form's blank. On file, it would be found in every row of 0.00. */
+const isBlank = (value: string) => /^(?=.*0)[^\p{L}1-9]+$/su.test(value);
+
 /* Fresh matches and known spans as one list in text order; overlapping ones become one span. */
 function merged(text: string, reading: Reading, fresh: Found[], known: Span[]): IdMatch[] {
   const claims: Claim[] = [
     ...known.map((span) => ({ ...span, explicit: false, known: true })),
     ...fresh.map((id) => ({ ...id, known: false })),
-  ];
+  ].filter(({ start, end }) => !isBlank(reading.src.slice(start, end)));
   const all = parted(withoutStates(claims, reading.src), reading.src).sort(
     (left, right) => left.start - right.start || right.end - left.end,
   );

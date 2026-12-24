@@ -34,7 +34,6 @@ import {
   Claims,
   filenameAt,
   type Gap,
-  isBlankNumber,
   type Reading,
   ssaShapeValid,
   ssnFamilyKind,
@@ -146,10 +145,10 @@ const said = (kind: Kind, also?: Kind): Id => ({
 });
 
 /* What a tax label makes of nine digits: an EIN, a TIN, or the SSN family their digits belong to. */
-function byLabel(label: TaxClass, digits: string, pair: boolean): Id | undefined {
+function byLabel(label: TaxClass, digits: string, pair: boolean): Id {
   if (label === "ein" || (label === "tin" && pair)) return said("EIN");
   if (label === "tin") return said("TIN");
-  return isBlankNumber(digits) ? undefined : said(ssnFamilyKind(digits));
+  return said(ssnFamilyKind(digits));
 }
 
 interface Seen {
@@ -244,11 +243,9 @@ function classify(candidate: Candidate, scene: Scene): Id | undefined {
   const labeled = label && byLabel(label, digits, grouping === "2-7");
 
   if (shape === "ssn" || shape === "ein") {
-    const person = isBlankNumber(digits) ? undefined : ssnFamilyKind(digits);
-    const form = shape === "ein" ? "EIN" : person;
+    const form = shape === "ein" ? "EIN" : ssnFamilyKind(digits);
     const called = after ? undefined : calledByLabel(candidate, scene, evidence);
     if (called) return said(called.kind, form);
-    if (!form) return undefined;
     /* A word such as "recipient" somewhere before does not make a policy number's middle an SSN. */
     if (!named && shapeAttached(src, start, end)) return undefined;
     if (!positive && negativeBefore(src, start)) return undefined;
