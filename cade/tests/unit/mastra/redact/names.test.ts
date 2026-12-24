@@ -577,6 +577,16 @@ describe("in a reply to a question for a name", () => {
     for (const name of ["Marcus Holloway", "Rosalind"])
       expect(names(name, replyContext(question))).toEqual(name.split(" "));
   });
+  /* What stands over the list may be a question too. */
+  it("a list with ticks, but not one of what is done over a question of its own", () => {
+    const list = "\u2705 Name\n\u2705 Date of birth";
+    for (const question of [`Let's begin!\n${list}`, `How about the basics?\n${list}`])
+      expect(names("Okonedo Adeyemi", replyContext(question))).toEqual(["Okonedo", "Adeyemi"]);
+    for (const done of [list, "- Name: done\n- Date of birth: done", "1. Name on file"])
+      expect(
+        names("Georgia", replyContext(`So far:\n${done}\n\nWhich state did you live in?`)),
+      ).toEqual([]);
+  });
   it.each([
     "What do you do for work?",
     "Which state?",
