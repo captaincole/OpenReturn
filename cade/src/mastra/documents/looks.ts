@@ -16,6 +16,8 @@ export interface Looks {
   /* The digits that a masked number shows, read without its stars. */
   shown?: Print[];
   strokes?: Strokes;
+  /* A word stands right beside it: "9545 Quail Hollow Rd". */
+  isInText?: boolean;
 }
 
 export type Judged = Print & { unsure?: true };
@@ -72,7 +74,7 @@ function isLineRead(words: Print[], { ink, size }: Strokes): boolean {
   });
 }
 
-export function judged({ first, looks, shown, strokes }: Looks): Judged[] {
+export function judged({ first, looks, shown, strokes, isInText }: Looks): Judged[] {
   const mask = strokes && maskIn(strokes);
   if (mask && shown?.length) return maskedBy(mask, shown);
   const read = looks.filter((each) => each.some(hasDigit) && sureOfDigits(each) > WORTHLESS);
@@ -83,7 +85,7 @@ export function judged({ first, looks, shown, strokes }: Looks): Judged[] {
     return more > 0 || (more === 0 && sureOfDigits(right) > sureOfDigits(left)) ? right : left;
   });
   const own = agreeing(best);
-  const { words, isPlain } = pointed(best, own, strokes);
+  const { words, isPlain } = pointed(best, own, strokes, !isInText && !/\p{L}/u.test(textOf(best)));
   const isSure =
     isPlain &&
     own.length >= Math.max(2, MOST * read.length) &&
@@ -132,6 +134,7 @@ function pointed(
   best: Print[],
   own: Print[][],
   strokes: Strokes | undefined,
+  isLone: boolean,
 ): { words: Print[]; isPlain: boolean } {
   const pieces = piecesOf(best);
   const places = pieces.flatMap((each, at) => (isDigit(each) ? [at] : []));
@@ -149,7 +152,7 @@ function pointed(
       ink,
     );
   });
-  const gaps = settled(digitsOf(best), read);
+  const gaps = settled(digitsOf(best), read, isLone);
   const out = gaps.flatMap(({ mark }, at): Piece[] => {
     const [left, right] = [digits[at], digits[at + 1]];
     if (mark === undefined) return [...pieces.slice(places[at] + 1, places[at + 1]), right];

@@ -13,6 +13,8 @@ export interface Gap {
   isInkOnly?: "side by side" | "apart";
   /* The best look has a mark with a digit on each side of it. */
   isTight?: boolean;
+  /* A dash or a slash: the digits on both sides are groups of one number, and that is no amount. */
+  isDash?: boolean;
   isDoubtful?: boolean;
 }
 
@@ -27,14 +29,16 @@ export type InkMark = "." | "," | "?";
  */
 export function gapFor(own: string, all: string[], after: number, ink: InkMark | undefined): Gap {
   /* A comma may be smudged: "2:847.00". */
-  if (!(after === 3 ? /^[.,:; ]*$/ : /^[., ]*$/).test(own)) return {};
+  if (!(after === 3 ? /^[.,:; ]*$/ : /^[., ]*$/).test(own)) return { isDash: /[-/]/.test(own) };
   const isTight = own !== "" && !own.includes(" ");
   const usual = after === 3 ? "," : ".";
   const seen = new Set(all.map((each) => each.trim()).filter(Boolean));
   const isMissed = all.includes("");
   if (!seen.size) {
     const isInkOnly = own ? "apart" : "side by side";
-    if (ink) return { mark: usual, isInkOnly, isDoubtful: isMissed && usual === "." };
+    /* No amount has a mark elsewhere, so there it is a speck. */
+    if (ink && (after === 2 || after === 3))
+      return { mark: usual, isInkOnly, isDoubtful: isMissed && usual === "." };
     return own ? {} : { mark: "" };
   }
   const [mark] = seen;
@@ -55,31 +59,37 @@ const LONG = 8;
 /*
  * The gaps of digits that hang together, if they make an amount. If not, a mark that only
  * the ink shows is a speck. If they still make none, they stay as they were read, and one
- * with a mark in it has lost a digit: "1,13". `isWhole`: no other digits stand beside them.
+ * with a mark in it has lost a digit: "1,13". `isWhole`: nothing else stands beside them, so
+ * they are no group of an SSN, no ZIP code, no house's number and no "1099-INT".
  */
-function settledRun(digits: string, gaps: Gap[], isWhole: boolean): Gap[] {
+function settledRun(digits: string, gaps: Gap[], isWhole: boolean, isCode: boolean): Gap[] {
   const isAmount = (run: Gap[]) =>
     run.every(({ mark }) => mark !== undefined) &&
     AMOUNT.test([...digits].map((digit, at) => digit + (run[at]?.mark ?? "")).join(""));
-  const isLong = digits.length > LONG && gaps.some(({ isInkOnly }) => isInkOnly);
-  /* "528 63 4917" with a speck in it is an SSN, not an amount and a year. */
-  const isGroup = !isWhole && gaps.some(({ isInkOnly }) => isInkOnly === "apart");
-  if (isAmount(gaps) && !isLong && !isGroup) return gaps;
+  const hasSpeck = !isWhole && gaps.some(({ isInkOnly }) => isInkOnly);
+  if (isAmount(gaps) && !hasSpeck) return gaps;
   const read = gaps.map((gap): Gap => {
     if (!gap.isInkOnly) return gap;
-    return gap.isInkOnly === "apart" ? {} : { mark: "" };
+    if (gap.isInkOnly === "apart") return {};
+    /* A comma left out changes no amount, and a point does. */
+    return { mark: "", isDoubtful: gap.isDoubtful && !isCode };
   });
   if (isAmount(read)) return read;
-  return gaps.map(() => ({ isDoubtful: isGroup || gaps.some(({ isTight }) => isTight) }));
+  return gaps.map(() => ({ isDoubtful: hasSpeck || gaps.some(({ isTight }) => isTight) }));
 }
 
-/* The gaps between all digits of a line of print. `gaps[0]` is between the first two. */
-export function settled(digits: string, gaps: Gap[]): Gap[] {
+/*
+ * The gaps between all digits of a line of print. `gaps[0]` is between the first two. `isLone`:
+ * the line has no letters, and no word stands beside it.
+ */
+export function settled(digits: string, gaps: Gap[], isLone: boolean): Gap[] {
   const out: Gap[] = [];
+  const isGrouped = gaps.some(({ isDash }) => isDash);
   for (let from = 0, to = 0; to <= gaps.length; to += 1) {
     if (to < gaps.length && gaps[to].mark !== undefined) continue;
-    const run = gaps.slice(from, to);
-    out.push(...settledRun(digits.slice(from, to + 1), run, run.length === gaps.length));
+    const [own, run] = [digits.slice(from, to + 1), gaps.slice(from, to)];
+    const isCode = isGrouped || own.length > LONG;
+    out.push(...settledRun(own, run, isLone && run.length === gaps.length && !isCode, isCode));
     out.push(...gaps.slice(to, to + 1));
     from = to + 1;
   }

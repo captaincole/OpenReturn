@@ -7,7 +7,7 @@ import { type Gap, gapFor, type InkMark, settled } from "../../../../src/mastra/
  * What two looks at the same digits make of them. In `ink`, a character for each gap between
  * two digits: "." and "," for what the ink shows, "?" for a mark that could be either.
  */
-function said(looks: string[], ink = ""): string {
+function said(looks: string[], ink = "", isLone = !/[a-z]/i.test(looks[0])): string {
   const digits = looks[0].replace(/\D/g, "");
   const all = looks.map((look) => look.split(/\d/).slice(1, -1));
   const gaps = [...digits].slice(1).map((_, at): Gap => {
@@ -23,7 +23,7 @@ function said(looks: string[], ink = ""): string {
       mark,
     );
   });
-  const last = settled(digits, gaps);
+  const last = settled(digits, gaps, isLone);
   const text = [...digits]
     .map((digit, at) => digit + (last[at]?.mark ?? all[0][at] ?? ""))
     .join("");
@@ -64,5 +64,21 @@ describe("the marks of a number", () => {
     ["two numbers side by side", "2024 1040", "", "2024 1040"],
   ])("leaves %s as it was read", (_, look, ink, expected) => {
     expect(said([look, look], ink)).toBe(expected);
+  });
+
+  it.each([
+    ["an SSN", "666-47-5279", " , .  ,", "666-47-5279"],
+    ["an account number", "8857-053208", "  .  ,", "8857-053208"],
+    ["a phone number", "675-460-5992", " .   ,", "675-460-5992"],
+    ["a form's number", "1545-2129", "  .  ,", "1545-2129"],
+  ])("takes a speck in a group of %s for one", (_, look, ink, expected) => {
+    expect(said([look, look], ink)).toBe(expected);
+  });
+
+  it("takes a mark in a number with a word beside it for a speck, and asks about a point", () => {
+    expect(said(["9545", "9545"], ",", false)).toBe("9545");
+    expect(said(["97201", "97201"], "  .", false)).toBe("97201?");
+    expect(said(["83706", "83706"], ".")).toBe("83706");
+    expect(said(["1099", "1099"], "  .", false)).toBe("1099");
   });
 });

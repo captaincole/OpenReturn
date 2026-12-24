@@ -94,6 +94,9 @@ const SIZES = [20, 30, 36];
 /* How far beside a number its ink is looked at, in heights of its box: the stars of a masked one, and what was left out. */
 const BESIDE = 7;
 
+/* A space between two words is no wider than this, in the same heights. */
+const BESIDE_TEXT = 0.7;
+
 const isIn = (each: Box, box: Box) => {
   const [across, down] = [(each.x0 + each.x1) / 2, (each.y0 + each.y1) / 2];
   return across > box.x0 && across < box.x1 && down > box.y0 && down < box.y1;
@@ -129,7 +132,14 @@ async function looksAt(
   const mask = strokes && maskIn(strokes);
   const shown =
     mask && mask.end < box.x1 ? await lineIn(page, { ...box, x0: mask.end }, middle) : undefined;
-  return { first, looks, shown, strokes };
+  const isInText = words.some(
+    (word) =>
+      !first.includes(word) &&
+      /\p{L}{2}/u.test(word.text) &&
+      Math.min(word.y1, box.y1) - Math.max(word.y0, box.y0) > height / 2 &&
+      Math.max(word.x0, box.x0) - Math.min(word.x1, box.x1) < BESIDE_TEXT * height,
+  );
+  return { first, looks, shown, strokes, isInText };
 }
 
 export async function numbersOn(prepared: Prepared, words: Print[]): Promise<Looks[]> {
