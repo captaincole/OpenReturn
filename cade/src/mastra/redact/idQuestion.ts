@@ -28,7 +28,9 @@ const WITH_COLON = /^(?!.*\b(?:me|these|this|following|below|here)\b)[^.?!:]{2,5
 const HAS_TICK = /^[\u2705\u2714\u2611\u2713]/u;
 const IS_DONE = /\b(?:done|received|checked|on file|complete)\W*$/iu;
 /* Asks for what the list has, as "Can you share these?" does. */
-const OF_LIST = /\b(?:these|those|them|ready|start|begin)\b/i;
+const OF_LIST =
+  /\b(?:these|those|them|ready|start|begin|one (?:by one|at a time)|go (?:in|over|through|first))\b/i;
+const ASKS_WHAT = /\b(?:wh(?:at|ich|o|om|ose|ere|en)|how)\b/i;
 /* "Do you have any questions?", "Sound good?" ask for nothing. */
 const ASKS_NOTHING = /\b(?:questions?|concerns?|sounds?|looks?|good|right|rather|handy|okay|ok)\b/i;
 /*
@@ -37,9 +39,11 @@ const ASKS_NOTHING = /\b(?:questions?|concerns?|sounds?|looks?|good|right|rather
  */
 function isAskedAfter(lines: string[]): boolean {
   const last = lines.at(-1) ?? "";
+  /* "Looks good so far! What is your occupation?" */
+  const asked = last.split(/(?<=[.!?:])\s+/).at(-1)!;
   const isOwn =
     IS_QUESTION.test(last) &&
-    !ASKS_NOTHING.test(last) &&
+    (ASKS_WHAT.test(asked) || !ASKS_NOTHING.test(asked)) &&
     !IS_REQUEST.test(last) &&
     !OF_LIST.test(last);
   return isOwn && !lines.slice(0, -1).some((line) => line.includes(last));

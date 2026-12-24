@@ -56,13 +56,14 @@ const isStateName = (text: string) => text.length > 2 && isState(text) && !isGiv
 /* "Georgia Department of Revenue", "New York State Income Tax": a state with what of it pays or is paid, and not "Georgia Department: Sales". */
 const OF_STATE =
   /^((?:(?:new|north|south|west|rhode) )?\p{L}+) (?:state )?(?:(?:dep(?:artmen)?t|division|board|bureau|office|secretary|commission(?:er)?|treasur(?:y|er)|comptroller|controller|lottery|municipal|(?:un)?employment|workforce|franchise|revenue|disbursement|child support|dmv|refund)(?!\p{L}|:)|(?:(?:income|estimated|sales|property|withholding) )?tax(?:es)?(?!\p{L}| (?:id|year)))/iu;
+const FIRM_AFTER =
+  /^ (?!(?:of|for|building|use|hours?|address|closed|visit)(?!\p{L}))\p{Lu}\p{L}/iu;
 /* Whether a text begins with one, or with "Railroad Retirement Board". "Edd" is a first name too. */
 export function startsPublic(text: string): boolean {
   const body = PUBLIC.exec(text);
   const [own, state] = OF_STATE.exec(text) ?? ["", ""];
   /* "Virginia Office Supply" is a firm. */
-  const next = /^ (\p{Lu}\p{Ll}+)/u.exec(text.slice(own.length))?.[1];
-  const isFirm = / office$/i.test(own) && next !== undefined && !isOwnWord(fold(next));
+  const isFirm = / office$/i.test(own) && FIRM_AFTER.test(text.slice(own.length));
   return (isState(state) && !isFirm) || (body?.index === 0 && body[0].length > 5);
 }
 /* Whether what reads as a name is a state or one of those: "Ohio Lottery". Nobody is called "New York …". */

@@ -402,8 +402,13 @@ describe("what stays readable", () => {
     /* With no label behind it, a state in a field for a person is who is meant. */
     const last = "First name: Okonedo\nLast name: Washington";
     expect(findIds(last).map(({ value }) => value)).toEqual(["Okonedo", "Washington"]);
+    expect(findIds("Taxpayer last name: Washington").map(({ value }) => value)).toEqual([
+      "Washington",
+    ]);
+    expect(findIds("Resident: Georgia")).toEqual([]);
     expect(orgs("Payer: Texas Roadhouse $240.00")).toEqual(["Texas Roadhouse"]);
-    expect(orgs("Employer: Virginia Office Supply")).toEqual(["Virginia Office Supply"]);
+    for (const firm of ["Virginia Office Supply", "TEXAS OFFICE PRODUCTS"])
+      expect(orgs(`Employer: ${firm}`)).toEqual([firm]);
     expect(orgs("Employer: Fresno Unified School District $240.00")).toEqual([]);
     for (const body of [
       "New York State",
