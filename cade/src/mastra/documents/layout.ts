@@ -93,22 +93,39 @@ function runsOf(words: Word[]): Word[][] {
   return runs;
 }
 
-/* A run goes on one line as a whole, by how high its words stand on average: each by itself may be nearer to the next line. */
+/* Words that go on one line, and how high the first of them stand. */
+interface Row extends Level {
+  words: Word[];
+}
+/* From top to bottom, each row put with the one before it where the two belong together. */
+function joined(rows: Row[], belong: (row: Row, next: Row) => boolean): Row[] {
+  const all: Row[] = [];
+  for (const row of rows) {
+    const last = all.at(-1);
+    if (last && belong(last, row)) last.words.push(...row.words);
+    else all.push({ ...row, words: [...row.words] });
+  }
+  return all;
+}
+
+/*
+ * A run goes on one line as a whole, by how high its words stand on average: each by itself may
+ * be nearer to the next line. The runs on one level go together first, a label and its amount:
+ * where the next column stands half a line lower, a hair would part them.
+ */
 function linesOf(words: Word[]): Word[][] {
   const mean = (run: Word[], side: "y0" | "y1") =>
     run.reduce((sum, word) => sum + word[side], 0) / run.length;
   const runs = runsOf(words)
-    .map((run) => ({ words: run, y0: mean(run, "y0"), y1: mean(run, "y1") }))
+    .map((run): Row => ({ words: run, y0: mean(run, "y0"), y1: mean(run, "y1") }))
     .sort((left, right) => middle(left) - middle(right));
-  const lines: (typeof runs)[] = [];
-  for (const run of runs) {
-    const first = lines.at(-1)?.[0];
-    if (first && isLevel(first, run)) lines.at(-1)!.push(run);
-    else lines.push([run]);
-  }
-  return lines.map((line) =>
-    line.flatMap((run) => run.words).sort((left, right) => left.x0 - right.x0),
-  );
+  const isBeside = (row: Row, next: Row) => {
+    const [low, high] = [height(row), height(next)].sort((left, right) => left - right);
+    /* A brace over two lines is on the level of neither. */
+    return high < 1.5 * low && middle(next) - middle(row) < low / 8;
+  };
+  const rows = joined(runs, isBeside);
+  return joined(rows, isLevel).map((line) => line.words.sort((left, right) => left.x0 - right.x0));
 }
 
 function phrasesOf(line: Word[]): Word[][] {

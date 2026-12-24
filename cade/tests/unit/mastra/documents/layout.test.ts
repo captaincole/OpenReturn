@@ -22,6 +22,41 @@ describe("layOut", () => {
     expect(values.indexOf("148,500.00") - labels.indexOf("1 Wages")).toBeLessThanOrEqual(1);
   });
 
+  it("keeps an amount in the row of its label, where the next column stands half a line lower", () => {
+    const row = (left: number, line: number, name: string): Print[] => [
+      [left, line, 8, `${name} Unrealized profit or (loss) on open contracts here`],
+      [left + 240, line, 8, `${name}.50`],
+    ];
+    for (let top = 100; top < 101; top += 0.083) {
+      const rows = Array.from({ length: 9 }, (_, at) => [
+        ...row(20, top + 11 * at, `1${at}`),
+        ...row(320, top + 11 * at + 4, `2${at}`),
+      ]);
+      const { text } = layOut(pageOf(rows.flat()));
+      for (const line of text.split("\n").filter(Boolean)) {
+        const [labels, amounts] = [/(\d\d) Unr/g, /(\d\d)\.50/g].map((each) =>
+          [...line.matchAll(each)].map(([, name]) => name),
+        );
+        expect(amounts).toEqual(labels);
+      }
+    }
+  });
+
+  it("does not mix two lines that a brace beside them joins", () => {
+    const { text } = layOut(
+      pageOf([
+        [40, 100, 8, "Box 1, 2, 4, or 7"],
+        [40, 112, 8, "Box 3, 5, or 6"],
+        [160, 110, 24, "}"],
+        [200, 112, 8, "5,000"],
+      ]),
+    );
+    expect(text.split("\n").map((line) => line.replace(/ {2,}/g, "  "))).toEqual([
+      "Box 1, 2, 4, or 7  }",
+      "Box 3, 5, or 6  5,000",
+    ]);
+  });
+
   /* OCR gives the height of the ink: in typewriter print a space is as wide as that. */
   it("keeps a typewritten line together that OCR read", () => {
     const word = (text: string, x0: number, x1: number, height: number) => ({
