@@ -65,6 +65,7 @@ const NUMBERED = new RegExp(
   "u",
 );
 const NO = /^\.? No\. ?\S{0,9}\d/i;
+const COUNTS = /^\.? (?:No ?\d|[#$])/i;
 export function valueEnd(src: string, start: number, isPerson = false): number {
   const newline = src.indexOf("\n", start);
   const line = newline < 0 ? src : src.slice(0, newline);
@@ -75,10 +76,14 @@ export function valueEnd(src: string, start: number, isPerson = false): number {
     if (index === 0) return false;
     const after = line.slice(word.end);
     if (FORM_WORDS.has(word.key) || (after[0] === ":" && isWord(word))) return true;
-    /* In "Dana Lee Price $240.50" the word may be the name: only after a sure last name. */
+    /* In "Dana Lee Price $240.50" the word may be the name: only after a sure last name. A firm's may have more. */
     const { text, key } = words[index - 1];
     const isSure = !isEverydayText(text) && !isGiven(key);
-    return index > 1 && isWord(word) && (NO.test(after) || (isSure && goesOn));
+    return (
+      index > 1 &&
+      isWord(word) &&
+      (NO.test(after) || (isSure && (isPerson ? goesOn : COUNTS.test(after))))
+    );
   });
   const own = label < 0 ? words : words.slice(0, label);
   const next = label < 0 ? end : words[label].start;

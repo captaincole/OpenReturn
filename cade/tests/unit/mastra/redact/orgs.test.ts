@@ -400,7 +400,13 @@ describe("what stays readable", () => {
       "Price",
     ]);
     expect(orgs("Payer: Texas Roadhouse $240.00")).toEqual(["Texas Roadhouse"]);
-    for (const body of ["Railroad Retirement Board", "United States Treasury", "City of Reno"])
+    expect(orgs("Employer: Fresno Unified School District $240.00")).toEqual([]);
+    for (const body of [
+      "New York State",
+      "Railroad Retirement Board",
+      "United States Treasury",
+      "City of Reno",
+    ])
       expect(findIds(`Payer: ${body} $240.00`)).toEqual([]);
   });
 
