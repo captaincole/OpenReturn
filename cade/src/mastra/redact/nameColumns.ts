@@ -49,17 +49,18 @@ function underLabel(src: string, { label, says, values }: Labeled): Person[] {
   const found: Person[] = [];
   const half = HALF.test(label);
   let isList = false;
-  for (const { cell, row } of pastAddress(values())) {
+  for (const { cell, row, isApart } of pastAddress(values())) {
     const listed = LISTED.test(row.map(({ text }) => text).join(" ")) || IS_OTHER.test(row[0].text);
     const person = whole(src, cell, listed);
-    if (!person) break;
+    if (!person || (isApart && found.length > 0 && !listed && isState(cell.text))) break;
     /*
      * Two words with capitals under "RECIPIENT'S name" are one, whatever words they
      * are, and so is one word under "Last name" or "First name". Else it must look like a name.
      */
     const isWhole = person.words.length > 1 || half;
-    /* "Rose" and under it "Young", as in names.ts. */
-    const isLast = found.length === 1 && found[0].words.length + person.words.length === 2 && !half;
+    /* "Rose" and right under it "Young", as in names.ts. */
+    const isLast =
+      !isApart && found.length === 1 && found[0].words.length + person.words.length === 2 && !half;
     const sure =
       says.who === "person" &&
       ((isWhole && (found.length === 0 || listed)) || isLast || (listed && isGivenAll(person)));

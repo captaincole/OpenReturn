@@ -185,8 +185,8 @@ export function namesByPlace(
     return says?.said && says.who === "person" ? starts : [];
   });
   /* A label may stand far above a line of prose: "Paid to Dana Whitfield". */
-  const isLabeled = ({ start, words }: Phrase) =>
-    labeled.includes(start) && !words.some((word) => isPlain(word.text));
+  const isLabeled = ({ start, end, words }: Phrase) =>
+    labeled.some((at) => at >= start && at < end) && !words.some((word) => isPlain(word.text));
   const streets = all.filter((phrase) => STREET.test(own(phrase)));
   const isOverStreet = ({ x0, y0, y1 }: Phrase) =>
     streets.some((street) => {

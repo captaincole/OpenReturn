@@ -106,6 +106,16 @@ it("a name that was read right is hidden under every form's label, with a slip i
   }
 });
 
+it("a misread name is hidden behind the edge of its box", async () => {
+  const { text } = await shown(
+    scanOf([
+      [40, 100, 6, "Employee's name"],
+      [40, 112, 9, "| R0se Russo"],
+    ]),
+  );
+  expect(text.split("\n")[1]).toMatch(/^\| \[NAME-1\](?: \(\?\))? \[NAME-2\]$/);
+});
+
 it("only the word that names a name is mended", () => {
   for (const line of [
     "the game of chance",
