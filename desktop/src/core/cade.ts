@@ -27,20 +27,24 @@ import { setHostKernel } from "../cadeHost/host";
 import { createKernelLibsqlClient } from "../kernel/libsqlClient";
 import type { DesktopKernel } from "../kernel/types";
 import { RequestContext } from "../shims/mastra/requestContext";
+import { keepErrors } from "./appLog";
 import { ensureFactDeletionLog } from "./draftStatus";
 import { settleInterruptedRuns } from "./interruptedRuns";
 import type { ThreadMemoryStore } from "./memory";
 import { workingMemorySchema } from "./memory";
 import { ToolAndSkillRegistry, type AgentTool } from "./tools";
+import { ensureTraceTables } from "./trace";
 
 export type Conversation = "return" | "deductions";
 
 /* Run once at startup: Cade's db modules, blob store and Canon client then reach this kernel. */
 export async function connectCade(kernel: DesktopKernel): Promise<void> {
   setHostKernel(kernel);
+  await keepErrors(kernel.db);
   setAppDbClient(createKernelLibsqlClient(kernel.db));
   await ensureAppSchema();
   await ensureFactDeletionLog();
+  await ensureTraceTables(kernel.db);
   await settleInterruptedRuns();
 }
 

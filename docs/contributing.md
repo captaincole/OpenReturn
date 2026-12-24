@@ -25,7 +25,7 @@ If you want to get setup locally to be able to add capabilities to this system t
 
 ### Understanding The Agent
 
-The current agent Cade is built off of the [Mastra](https://mastra.ai/docs) framework. To see what the agent did, open the return's Ledger in the app: it shows each fact, each decision and Canon's audit trail. We don't currently use all the features of the framework but there are two core concepts that we utilize:
+The current agent Cade is built off of the [Mastra](https://mastra.ai/docs) framework. To see what the agent did, open the return's Ledger in the app. Its Activity tab shows each model call and each tool of a turn, and a decision shows Canon's audit trail. We don't currently use all the features of the framework but there are two core concepts that we utilize:
 
 * Agent Setup: Mastra allows us to have a really simple agent setup that uses either your local provided model or a cloud model. You choose the model on the app's Settings screen. 
 * Workflows: We have developed several workflows that help us reduce context and verify that what Cade is saying is actually based in facts. See the `cade/src/mastra/workflows` (and Canon's `canon/src/mastra/workflows`) to learn more about workflows

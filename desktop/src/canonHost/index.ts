@@ -78,6 +78,6 @@ function embedThroughKernel(kernel: DesktopKernel): void {
  */
 export function connectCanon(kernel: DesktopKernel, judgeModel: ModelConfig | null): void {
   embedThroughKernel(kernel);
-  setJudgeCall(judgeModel ? judgeCallWith(kernel.llm, judgeModel) : null);
+  setJudgeCall(judgeModel ? judgeCallWith(kernel, judgeModel) : null);
   setCanonTools(judgeModel ? { run_ask: runAsk, run_ground: runGround } : {});
 }
