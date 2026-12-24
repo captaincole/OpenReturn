@@ -7,8 +7,9 @@ import {
   isWaiverRequest,
   makeAnnualizedPeriodFactKey,
   PRIOR_YEAR_KEYS,
+  undatedPaymentKeys,
   type AnnualizedPeriodFactValue,
-  type DatedAmountFact,
+  type EstimatedTaxPaymentFact,
 } from "../../facts/index.js";
 import type { MustFileResolution } from "../../filingInfo.js";
 import { roundDollars, sum } from "../../money.js";
@@ -28,11 +29,11 @@ import type { DatedPayment } from "./penaltyWorksheet.js";
 const BAD_DATE =
   "A payment or withholding date is not a calendar date (YYYY-MM-DD), so the payments cannot be placed in the Part III columns.";
 
-/* Each dated fact on the day it counts, whole dollars; undefined when a date cannot be read. */
-function datedPayments(facts: readonly DatedAmountFact[]): DatedPayment[] | undefined {
+/* Each dated fact on the day it counts, whole dollars; undefined when a date is not stated or cannot be read. */
+function datedPayments(facts: readonly EstimatedTaxPaymentFact[]): DatedPayment[] | undefined {
   const out: DatedPayment[] = [];
   for (const fact of facts) {
-    const day = dayNumber(fact.value.date);
+    const day = dayNumber(fact.value.date ?? "");
     if (day === undefined) return undefined;
     out.push({ day: countedDay(day), amount: roundDollars(fact.value.amount) });
   }
@@ -222,6 +223,8 @@ export function resolve2210Info(inputs: ResolverInputs): Form2210FilingInfo {
         explicitKey: MUST_FILE_2210_KEY,
         fallbacks: mustFileFallbacks(inputs),
       }));
+  const files = mustFile.value === true;
+  const undated = files ? undatedPaymentKeys(paymentFacts) : [];
   const dated = datedPayments(paymentFacts);
   const overpaidOn = statedDay(inputs, ESTIMATED_TAX_KEYS.priorYearOverpaymentPaidOn);
   const payments = dated &&
@@ -231,12 +234,12 @@ export function resolve2210Info(inputs: ResolverInputs): Form2210FilingInfo {
         : [{ day: overpaymentDay(overpaidOn), amount: roundDollars(overpayment) }]),
       ...dated,
     ];
-  const form = mustFile.value === true && payments ? answers(inputs, payments, farmer) : undefined;
+  const form = files && payments ? answers(inputs, payments, farmer) : undefined;
   return {
     mustFile: { "form-2210": mustFile },
-    missingInputs: { "form-2210": required(inputs, form, farmer) },
+    missingInputs: { "form-2210": [...undated, ...required(inputs, form, farmer)] },
     estimatedTaxPaid,
     form2210: form,
-    form2210Gap: mustFile.value === true && form === undefined ? BAD_DATE : undefined,
+    form2210Gap: files && undated.length === 0 && form === undefined ? BAD_DATE : undefined,
   };
 }
