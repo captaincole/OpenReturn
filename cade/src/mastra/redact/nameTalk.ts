@@ -253,9 +253,9 @@ function isSubject(src: string, start: number, person: Person): boolean {
 type Fits = (src: string, start: number, person: Person) => boolean;
 /* What says that a name stands right before it. */
 export const BEFORE = {
-  /* "Dana Whitfield (SSN …)", "…, date of birth" */
+  /* "Dana Whitfield (SSN …)", "…, date of birth", '… ("Landlord")', "…, Tenant" */
   id: {
-    next: /(?<!\s)\s*[(,]\s*(?:SSN|TIN|ITIN|Social\s+Security|Tax(?:payer)?\s+I[Dd]|[Tt]axpayer\s+[Ii]dentification|date\s+of\s+birth|DOB|born\b)/g,
+    next: /(?<!\s)\s*[(,]\s*(?:(?:the )?["\u201c]?(?:Land(?:lord|lady)|Tenant|Less(?:or|ee)|Borrower|Seller|Buyer|Treasurer|Notary Public|CPA)\b|SSN|TIN|ITIN|Social\s+Security|Tax(?:payer)?\s+I[Dd]|[Tt]axpayer\s+[Ii]dentification|date\s+of\s+birth|DOB|born\b)/g,
     run: TURNED,
     fits: () => true,
   },
@@ -322,22 +322,27 @@ export const namesInText = (src: string): Span[] => [
 const ASKS_NAME =
   /\b(?:sur)?names?\b|\bwho(?:['\u2019]s| is| are| was| am i)\b|\bwhose\b|\bwhich (?:one )?of you\b|\bwhat should i call you\b/i;
 const OF_THING = new RegExp(
-  `\\b${THING}(?:['\u2019]s?)?\\b[^.?!]*\\bnames?\\b|\\bnames? of (?:the|your|this|that|each|any) (?:\\w+ )?${THING}\\b|\\bwho (?:is|was|are|were) (?:the|your) (?:\\w+ )?${THING}\\b`,
+  `\\b${THING}(?:['\u2019]s?)?\\b[^.?!]*\\bnames?\\b|\\bnames? of (?:the|your|this|that|each|any) (?:\\w+ )?${THING}\\b|\\bwho(?:['\u2019]s| (?:is|was|are|were)) (?:the|your) (?:\\w+ )?${THING}\\b`,
   "i",
 );
 const asksName = (asked: string) => ASKS_NAME.test(asked) && !OF_THING.test(asked);
 /*
  * "Which county?" "Harris": what answers a question for a place or a job in a word or two
- * is no person, whoever else has that name.
+ * is no person, whoever else has that name. Not where a person may be the answer: "Who had the
+ * second job?", "From which job, yours or your spouse's?", or where a name was asked for as well.
  */
-const ASKS_OTHER = /\b(?:county|parish|state|occupation|profession|job|work as|for a living)\b/i;
-export const otherAnswers = (reply: string, context: string): Span[] =>
-  (answersTo(context, reply, (asked) => ASKS_OTHER.test(asked) && !asksName(asked)) ?? []).filter(
-    ({ start, end }) =>
-      /^(?:(?:i|we|it|(?:i|it|that)['\u2019][ms]|live|in|the) )*[^\s:(]+(?: [^\s(]+)?$/i.test(
-        reply.slice(start, end).trim(),
-      ),
+const ASKS_OTHER =
+  /^(?!.*\b(?:who|yours|or (?:your|his|her)|which (?:spouse|parent|child|kid|person|one))\b).*(?:\b(?:county|parish|state|occupation|profession|job|work as|for a living)\b|\bwhat do(?:es)? .* do\b)/i;
+const SHORT = /^(?:(?:i|we|it|(?:i|it|that)['\u2019][ms]|live|in|the) )*[^\s:(]+(?: [^\s(]+)?$/i;
+export function otherAnswers(reply: string, context: string): Span[] {
+  const names = answersTo(context, reply, asksName);
+  const isOther = (asked: string) => ASKS_OTHER.test(asked) && !asksYes(asked);
+  return (answersTo(context, reply, isOther) ?? []).filter(
+    ({ start, end, isEven }) =>
+      (!names || (isEven && names.every((name) => name.start !== start))) &&
+      SHORT.test(reply.slice(start, end).trim()),
   );
+}
 
 /* What stands before the name in an answer. */
 const LEADS_IN =

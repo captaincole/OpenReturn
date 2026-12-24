@@ -1,4 +1,5 @@
 import { PLACEHOLDER_RE } from "@openreturn/engine";
+import { amountsIn } from "./amounts";
 import { findBirthDates, knownBirthDates } from "./birthDates";
 import { findContacts, knownContacts } from "./contacts";
 import type { Cell } from "./grid";
@@ -148,6 +149,41 @@ function withoutStates(claims: Claim[], src: string): Claim[] {
   );
 }
 
+/* What is left of a claim without the parts of it in `cuts`, which are in order. */
+function outside(claim: Claim, cuts: ReadonlyArray<{ start: number; end: number }>, src: string) {
+  const starts = [claim.start, ...cuts.map(({ end }) => end)];
+  const ends = [...cuts.map(({ start }) => start), claim.end];
+  return starts.flatMap((start, index) => {
+    const words = /[\p{L}\d]{2}.*[\p{L}\d.]|[\p{L}\d]{2}/su.exec(src.slice(start, ends[index]));
+    const from = start + (words?.index ?? 0);
+    return words ? [{ ...claim, start: from, end: from + words[0].length }] : [];
+  });
+}
+const overlaps = (claim: Claim) => (other: { start: number; end: number }) =>
+  other.start < claim.end && other.end > claim.start;
+
+/*
+ * No amount is touched, whatever a rule found around it: "Fidelity 38,214.55" is Fidelity. Only
+ * what is on file and is more than the amount in it stays whole, or outboundCheck.ts would stop
+ * the request: "666 $12 3456", "$2847 Stuart Street".
+ */
+function besideAmounts(claims: Claim[], src: string): Claim[] {
+  const amounts = amountsIn(src);
+  let next = 0;
+  return claims
+    .sort((left, right) => left.start - right.start)
+    .flatMap((claim) => {
+      while (amounts[next]?.end <= claim.start) next += 1;
+      const cuts = [];
+      for (let at = next; amounts[at]?.start < claim.end; at += 1) cuts.push(amounts[at]);
+      if (cuts.length === 0) return [claim];
+      const isWords =
+        KINDS[claim.kind].family === "word" && !(claim.known && claim.kind === "ADDR");
+      const isInside = cuts[0].start <= claim.start && cuts[0].end >= claim.end;
+      return isWords || isInside ? outside(claim, cuts, src) : [claim];
+    });
+}
+
 /*
  * A guess at words is a line that must be hidden and that no rule can name, such as
  * the one over an address. What another rule names in it stands by itself, and the
@@ -160,19 +196,13 @@ function parted(claims: Claim[], src: string): Claim[] {
   const left = claims.filter(isLoose).flatMap((guess) => {
     const inside = claims
       .filter((claim) => !isLoose(claim) || (isFirm(guess) && !isFirm(claim)))
-      .filter(({ start, end }) => start < guess.end && end > guess.start)
+      .filter(overlaps(guess))
       .sort((one, other) => one.start - other.start);
     if (inside.length === 0) return [guess];
-    const starts = [guess.start, ...inside.map(({ end }) => end)];
-    const ends = [...inside.map(({ start }) => start), guess.end];
-    return starts.flatMap((start, index) => {
-      const words = /[\p{L}\d]{2}.*[\p{L}\d.]|[\p{L}\d]{2}/u.exec(src.slice(start, ends[index]));
-      if (!words) return [];
+    return outside(guess, inside, src).filter(({ start, end }) => {
+      const words = src.slice(start, end);
       /* "Jordan" of "a 1099 from Jordan Lee" is no word of the sentence. */
-      const isName = isFirm(guess) && /^\p{Lu}\p{Ll}+$/u.test(words[0]);
-      if (isEverydayText(words[0]) && !isName) return [];
-      const from = start + words.index;
-      return [{ ...guess, start: from, end: from + words[0].length }];
+      return !isEverydayText(words) || (isFirm(guess) && /^\p{Lu}\p{Ll}+$/u.test(words));
     });
   });
   return [...sure, ...left];
@@ -187,7 +217,8 @@ function merged(text: string, reading: Reading, fresh: Found[], known: Span[]): 
     ...known.map((span) => ({ ...span, explicit: false, known: true })),
     ...fresh.map((id) => ({ ...id, known: false })),
   ].filter(({ start, end }) => !isBlank(reading.src.slice(start, end)));
-  const all = parted(withoutStates(claims, reading.src), reading.src).sort(
+  const { src } = reading;
+  const all = parted(withoutStates(besideAmounts(claims, src), src), src).sort(
     (left, right) => left.start - right.start || right.end - left.end,
   );
   const groups: Claim[] = [];

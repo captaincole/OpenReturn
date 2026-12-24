@@ -40,7 +40,7 @@ import { fold, isEverydayText, isOneWord, isOwnWord } from "./words";
 const LONGEST = 120;
 /* A name goes to its first note, number or gap: "Acme Corp (the Company)", "Acme Corp    Page 1". */
 const NOTE =
-  /^[^\n\t(|]*?(?=\s*(?:$|[\n\t(|]| {2,}| #?[\d-]*\d{4}|; | - |, (?:as|a|an|its|c\/o|dba|d\/b\/a) ))/;
+  /^[^\n\t(|]*?(?=\s*(?:$|[\n\t(|]| {2,}| #?[\d-]*\d{4}|; | - |, (?:as|a|an|its|c\/o|dba|d\/b\/a|checking|savings) ))/;
 /*
  * The name that stands at `start`, on one line, unless it is no company's. Over an address,
  * where no label says that it is one, two words nobody knows are a person (names.ts). At

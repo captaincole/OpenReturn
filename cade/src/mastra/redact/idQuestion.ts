@@ -66,6 +66,8 @@ export interface Answer {
   end: number;
   /* A later part of a reply to one question: "Kroger, Target". */
   isMore?: boolean;
+  /* Whether the reply has as many parts as were asked for. Else which is which is a guess. */
+  isEven: boolean;
 }
 export function answersTo(
   message: string,
@@ -75,30 +77,30 @@ export function answersTo(
   const all = [
     ...new Set(
       sentencesOf(message)
-        /* "I need a few details:" is only the head of its list. */
-        .filter(
-          (each, index, { length }) => asks(each) && !(each.endsWith(":") && index < length - 1),
-        )
+        .filter(asks)
         .flatMap((each) => each.split(CLAUSES)),
     ),
   ];
   if (!all.some(isWanted)) return undefined;
+  /* "Could you give me the following?" is only the head of its list, however it ends. */
+  const items = all.filter((each) => IS_LIST_ITEM.test(each));
   /* "What's your name, and are we filing for 2025?" */
   const open = all.filter((each) => !asksYes(each));
-  const asked = open.some(isWanted) ? open : all;
+  const asked = [items, open].find((some) => some.some(isWanted)) ?? all;
   const lines = partsOf(reply, /[^\n]+/g);
   const parts = asked.length > 1 && lines.length >= asked.length ? lines : partsOf(reply, PARTS);
-  const isList = asked.length > 1 && IS_LIST_ITEM.test(asked[0]);
-  const last = { asked: asked.at(-1)!, ...parts[0] };
+  const isEven = parts.length === asked.length;
   const each = parts.map((part, index) =>
     asked.length > 1
-      ? { asked: asked[index], ...part }
-      : { asked: asked[0], ...part, isMore: index > 0 },
+      ? { asked: asked[index], ...part, isEven }
+      : { asked: asked[0], ...part, isEven, isMore: index > 0 },
   );
-  const answers = isList || asked.length === 1 ? each : [last, ...(parts.length > 1 ? each : [])];
+  const last = { asked: asked.at(-1)!, ...parts[0], isEven };
+  const pairs = asked === items || asked.length === 1;
+  const answers = pairs ? each : [last, ...(parts.length > 1 ? each : [])];
   return answers.filter((answer) => answer.asked && isWanted(answer.asked));
 }
-const PARTS = /(?:(?! and )[^,;\n])+/g;
+const PARTS = /(?:(?! and )[^,;\n]|(?<=\d),(?=\d{3}(?!\d)))+/g;
 const partsOf = (reply: string, pattern: RegExp) =>
   [...reply.matchAll(pattern)].flatMap(({ index, 0: part }) => {
     const lead = /^\s*(?:(?:[-*\u2022]|\d{1,2}[.)]|and)\s+)?/.exec(part)![0].length;

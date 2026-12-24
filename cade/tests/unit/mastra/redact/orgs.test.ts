@@ -238,6 +238,32 @@ describe("the name of a company", () => {
   });
 });
 
+/* One name each, and none of what is said of it. */
+describe("in an answer with more in it than names", () => {
+  const WHERE = "Who did you work for in 2025?";
+  it.each([
+    [WHERE, "Target till August then Sysco", ["Target", "Sysco"]],
+    [WHERE, "Panera and Chipotle", ["Panera", "Chipotle"]],
+    [WHERE, "Little Acorns from March to August", ["Little Acorns"]],
+    [
+      WHERE,
+      "Barnes and Noble, Smith and Sons Plumbing",
+      ["Barnes and Noble", "Smith and Sons Plumbing"],
+    ],
+    [WHERE, "Pier 1 Imports", ["Pier 1 Imports"]],
+    [WHERE, "Jack in the Box in Duluth", ["Jack in the Box"]],
+    ["Who's your employer?", "Target full time and Uber on weekends", ["Target", "Uber"]],
+    ["Which charities did you give to?", "Habitat for Humanity", ["Habitat for Humanity"]],
+    [
+      "What bank should the refund go to?",
+      "bank: Umpqua Bank, checking 3300918827",
+      ["Umpqua Bank"],
+    ],
+  ])("%j: %j", (question, reply, expected) =>
+    expect(orgs(reply, replyContext(question))).toEqual(expected),
+  );
+});
+
 describe("where a firm is", () => {
   const kinds = (text: string) => findIds(text).map(({ kind, value }) => `${kind} ${value}`);
   it.each([
@@ -302,6 +328,13 @@ describe("what stays readable", () => {
     "Triborough Bridge and Tunnel Authority Municipal Bonds",
     "Defense Finance and Accounting Service",
     "Office of Personnel Management",
+    "Oregon Employment Department",
+    "Virginia Employment Commission",
+    "Job Service North Dakota",
+    "Collin County Treasurer",
+    "Pierce County Assessor-Treasurer",
+    "Missouri Lottery",
+    "Alaska Permanent Fund Division",
   ])("the public body %j", (name) => {
     expect(orgs(name, "payers name street address")).toEqual([]);
     expect(orgs(name, "payer name")).toEqual([]);
