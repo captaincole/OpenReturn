@@ -52,6 +52,15 @@ describe("layOut", () => {
     ];
     const { text } = layOut({ number: 1, width: 612, height: 792, words });
     expect(text).toMatch(/^Boise, ID 83706(?:\n| {2,})/);
+    /* A pen stroke read with a word makes it as high as two lines, and joins none of them. */
+    const signed = [
+      word("Spouse's", 55, 78, 504.7, 509.8),
+      word("signature", 80, 104, 505.2, 510.2),
+      word("Okonedo", 57, 102, 511.7, 523.2),
+      word("Adeyemi", 106, 164, 506.9, 532.3),
+    ];
+    const both = layOut({ number: 1, width: 612, height: 792, words: signed }).text;
+    expect(both).toMatch(/^Spouse's signature\nOkonedo {1,2}Adeyemi$/);
   });
 
   it("knows where each phrase and word stands in the text", () => {

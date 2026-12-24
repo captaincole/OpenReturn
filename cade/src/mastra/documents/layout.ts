@@ -66,8 +66,9 @@ function runsOf(words: Word[]): Word[][] {
   const runs: Word[][] = [];
   const strips = new Map<number, Set<Word[]>>();
   const isNext = (word: Word, last: Word) => {
-    const near = WIDE * Math.min(height(last), height(word));
-    return Math.abs(word.x0 - last.x1) < near && isLevel(last, word);
+    const [low, high] = [height(last), height(word)].sort((left, right) => left - right);
+    /* A pen stroke read with a word makes it as high as two lines. */
+    return high < 2.5 * low && Math.abs(word.x0 - last.x1) < WIDE * low && isLevel(last, word);
   };
   for (const word of [...words].sort((left, right) => left.x0 - right.x0)) {
     const [top, bottom] = [word.y0, word.y1].map((edge) => Math.floor(edge / STRIP.height));
