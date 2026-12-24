@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { connectCade } from "../core/cade";
 import { attachToReturn } from "../core/cadeActions";
@@ -7,6 +7,7 @@ import { inputsChangedAt } from "../core/draftStatus";
 import {
   DEFAULT_DESKTOP_SETTINGS,
   FilingStore,
+  newReturnTitle,
   type DesktopSettings,
   type FilingRecord,
   type OpenQuestionRecord,
@@ -183,6 +184,8 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  /* The return on the screen. A refresh that ends after another return opened shows nothing. */
+  const shownFilingId = useRef<string | null>(null);
   const refreshFilingState = useCallback(
     async (filing: FilingRecord | null): Promise<EngineEvaluationSummary | null> => {
       if (!filing) {
@@ -207,6 +210,7 @@ export function App() {
         store.listPriorYearRuns(filing.id),
         inputsChangedAt(filing.id),
       ]);
+      if (shownFilingId.current !== filing.id) return null;
       setFacts(fRows);
       setDecisions(dRows);
       setOpenQuestions(qRows);
@@ -221,6 +225,7 @@ export function App() {
         assumptions: aRows,
         decisions: dRows,
       });
+      if (shownFilingId.current !== filing.id) return null;
       setSummary(evaluated);
       return evaluated;
     },
@@ -327,6 +332,7 @@ export function App() {
   }
 
   useEffect(() => {
+    shownFilingId.current = activeFiling?.id ?? null;
     void refreshFilingState(activeFiling);
   }, [activeFiling, refreshFilingState]);
 
@@ -372,15 +378,27 @@ export function App() {
   const firstName = typeof firstNameFact?.value === "string" ? firstNameFact.value : null;
 
   async function handleCreateBlank() {
-    const own = filings.filter((filing) => !filing.demo).length;
-    const created = await store.createFiling(
-      2025,
-      own === 0 ? "2025 Return" : `2025 Return (${own + 1})`,
-    );
+    const own = filings.filter((filing) => !filing.demo);
+    const created = await store.createFiling(2025, newReturnTitle(2025, own));
     setFilings((prev) => [created, ...prev]);
     setDemoMode(false);
     setActiveFilingId(created.id);
     setSection("chat");
+  }
+
+  async function handleRenameFiling(filing: FilingRecord, title: string) {
+    await store.renameFiling(filing.id, title);
+    setFilings((prev) => prev.map((one) => (one.id === filing.id ? { ...one, title } : one)));
+  }
+
+  /* When the open return goes, the next one opens and Home shows what is left. */
+  async function handleDeleteFiling(filing: FilingRecord) {
+    await store.deleteFiling(filing.id);
+    await shelf.forgetReturn(filing.id);
+    setFilings((prev) => prev.filter((one) => one.id !== filing.id));
+    if (filing.id !== activeFiling?.id) return;
+    setActiveFilingId(profileFilings.find((one) => one.id !== filing.id)?.id ?? null);
+    if (RETURN_SECTIONS.includes(section)) setSection("home");
   }
 
   /* Switches between you and the demo user. The demo user's return is made on first use. */
@@ -472,6 +490,8 @@ export function App() {
             if (!RETURN_SECTIONS.includes(section)) setSection("overview");
           }}
           onCreateBlank={() => void handleCreateBlank()}
+          onRenameFiling={handleRenameFiling}
+          onDeleteFiling={handleDeleteFiling}
           onToggleTheme={() => void toggleLightDark()}
         />
 

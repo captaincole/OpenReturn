@@ -47,6 +47,8 @@ So a change to a tool, a prompt, a judge or a form arrives with no work here. Th
 | Reference Library | The IRS and FTB documents with their charts, and the law, section by section |
 | Summary, Talk to Cade, Deductions, Forms & PDFs, Ledger | One return: its result, its two conversations, its filled forms, and each fact and decision |
 
+In the sidebar, the arrow of a return shows or hides its screens, the pencil renames it, and the bin deletes it. A deleted return cannot come back.
+
 ## Test it
 
 ```bash
