@@ -3,6 +3,7 @@
  * Completely eliminates @napi-rs/canvas (which wraps Skia C++) from the desktop app!
  */
 
+import { drawEvenCovered } from "./coveredWindow";
 import { loadPdfjs } from "./pdfjs";
 
 const MAX_PAGES = 8;
@@ -38,7 +39,7 @@ export async function rasterizePdfInWebView(
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Could not acquire 2D canvas context");
 
-    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+    await drawEvenCovered(() => page.render({ canvasContext: ctx, viewport, canvas }).promise);
     const dataUrl = canvas.toDataURL("image/png");
     const pngBase64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
     pages.push({
