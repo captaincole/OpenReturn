@@ -54,17 +54,40 @@ const isLevel = (one: Level, other: Level) =>
   Math.min(one.y1, other.y1) - Math.max(one.y0, other.y0) >
   Math.min(height(one), height(other)) / 2;
 
-/* The words that follow each other on one level, with no more than a space between them. */
+/*
+ * The words that follow each other on one level, with no more than a space between them. A page
+ * may have thousands of words, so the ends of the runs are kept by where they stand, in strips
+ * across the page. Few are open at a time: an end that is left behind is dropped.
+ */
+const STRIP = { height: 8, most: 50 };
+/* What is taller, in points, is no print. */
+const TALL = 100;
 function runsOf(words: Word[]): Word[][] {
   const runs: Word[][] = [];
+  const strips = new Map<number, Set<Word[]>>();
+  const isNext = (word: Word, last: Word) => {
+    const near = WIDE * Math.min(height(last), height(word));
+    return Math.abs(word.x0 - last.x1) < near && isLevel(last, word);
+  };
   for (const word of [...words].sort((left, right) => left.x0 - right.x0)) {
-    const run = runs.find((each) => {
-      const last = each.at(-1)!;
-      const near = WIDE * Math.min(height(last), height(word));
-      return Math.abs(word.x0 - last.x1) < near && isLevel(last, word);
-    });
+    const [top, bottom] = [word.y0, word.y1].map((edge) => Math.floor(edge / STRIP.height));
+    const own =
+      height(word) > TALL ? [] : Array.from({ length: bottom - top + 1 }, (_, at) => at + top);
+    let run: Word[] | undefined;
+    for (const strip of own) {
+      for (const each of strips.get(strip) ?? []) {
+        const last = each.at(-1)!;
+        if (word.x0 - last.x1 > WIDE * height(last)) strips.get(strip)!.delete(each);
+        else if (isNext(word, last) && !(run && run[0].x0 <= each[0].x0)) run = each;
+      }
+    }
     if (run) run.push(word);
-    else runs.push([word]);
+    else runs.push((run = [word]));
+    for (const strip of own) {
+      const ends = strips.get(strip) ?? new Set();
+      strips.set(strip, ends.add(run));
+      if (ends.size > STRIP.most) ends.delete([...ends][0]);
+    }
   }
   return runs;
 }

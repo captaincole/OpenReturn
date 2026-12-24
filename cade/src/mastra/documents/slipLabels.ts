@@ -2,13 +2,22 @@ import { isEverydayText } from "../redact/words";
 import type { Page, Word } from "./page";
 
 /*
- * The labels that name a number, spelled right again after OCR: "Esployer
+ * The labels that name a number or a person, spelled right again after OCR: "Esployer
  * identification mmber", "TlN", "RE CIPIENT STIN". An account number has no
  * form of its own, so with its label misread nothing else gives it away.
  *
  * Only a whole label counts, never a word by itself, and the words change to what
  * the form prints, so nothing the model reads gets worse.
  */
+
+/* Characters that OCR takes for each other, as one of them. */
+const LOOKS: Record<string, string> = Object.fromEntries(
+  ["i1l|!", "o0q", "s5$", "b8", "g69", "z2"].flatMap(([one, ...others]) =>
+    others.map((other) => [other, one]),
+  ),
+);
+const looks = (word: string) =>
+  [...word.toLowerCase().replaceAll("rn", "m")].map((char) => LOOKS[char] ?? char).join("");
 
 const NUMBERS = [
   "social security number",
@@ -56,18 +65,12 @@ const NAMES = [
 ];
 const LABELS = [...NUMBERS, ...NAMES].map((label) => ({
   words: label.split(" "),
+  /* How they look without the possessive, and all of them in one. */
+  likes: label.replaceAll("'s", "").split(" ").map(looks),
   whole: label.replace(/[ ']/g, ""),
+  like: looks(label.replace(/[ ']/g, "")),
   isName: NAMES.includes(label),
 }));
-
-/* Characters that OCR takes for each other, as one of them. */
-const LOOKS: Record<string, string> = Object.fromEntries(
-  ["i1l|!", "o0q", "s5$", "b8", "g69", "z2"].flatMap(([one, ...others]) =>
-    others.map((other) => [other, one]),
-  ),
-);
-const looks = (word: string) =>
-  [...word.toLowerCase().replaceAll("rn", "m")].map((char) => LOOKS[char] ?? char).join("");
 
 /* How many letters are wrong, missing or too many. */
 function distance(left: string, right: string): number {
@@ -88,10 +91,9 @@ const PARTS = /^([("[{]*)(.*?)((?:['\u2019]s|\(s\))?[.,:;)\]"]*)$/i;
 const coreOf = ({ text }: Word) => PARTS.exec(text)![2];
 
 /* A third of a word's letters may be wrong, one of four, and none of "TIN", since there is an EIN. */
-function isClose(label: string, printed: string): boolean {
-  const wanted = label.replace("'s", "");
+function isClose(wanted: string, printed: string): boolean {
   const slack = wanted.length < 4 ? 0 : Math.max(1, Math.floor(wanted.length / 3));
-  return distance(looks(wanted), looks(printed)) <= slack;
+  return Math.abs(wanted.length - printed.length) <= slack && distance(wanted, printed) <= slack;
 }
 
 /* A label has three words at most, and OCR may cut one or two of them. */
@@ -109,17 +111,16 @@ const isNext = (word: Word, next: Word | undefined) =>
 type Label = (typeof LABELS)[number];
 
 /* Whether these words are the label's own, each like the one that stands there. */
-const isEven = (own: Word[], { words }: Label) =>
-  own.length === words.length && words.every((each, at) => isClose(each, coreOf(own[at])));
+const isEven = (own: Word[], { likes }: Label) =>
+  own.length === likes.length && likes.every((each, at) => isClose(each, looks(coreOf(own[at]))));
 
 /*
  * How many slips make these words of the label, if they can be it. They count over the whole of
  * it: a quarter of its letters where each word is still like its own, "Dale of birth", and an
  * eighth where OCR cut or joined them. A label of one word is short and has to look the same.
  */
-function slipsIn(own: Word[], label: Label): number | undefined {
-  const { words, whole, isName } = label;
-  const printed = own.map(({ text }) => text.replace(/[^\p{L}\d|!$]/gu, "")).join("");
+function slipsIn(own: Word[], printed: string, label: Label): number | undefined {
+  const { words, whole, like, isName } = label;
   const least = Math.abs(printed.length - whole.length);
   if (least > whole.length / 4) return undefined;
   const isOther = (word: Word) => {
@@ -132,9 +133,12 @@ function slipsIn(own: Word[], label: Label): number | undefined {
   const isWhole = isEven(own, label);
   if (!isWhole && (words.length === 1 || own.length === words.length)) return undefined;
   const slack = words.length === 1 ? 0 : Math.floor(whole.length / (isWhole ? 4 : 8));
-  const slips = least > slack ? least : distance(looks(whole), looks(printed));
+  const slips = least > slack ? least : distance(like, looks(printed));
   return slips > slack ? undefined : slips;
 }
+
+const lettersOf = (words: Word[]) =>
+  words.map(({ text }) => text.replace(/[^\p{L}\d|!$]/gu, "")).join("");
 
 /* The words as the form prints them: each by itself, or as one where they were cut or joined. */
 function asPrinted(own: Word[], label: Label): Word[] {
@@ -160,11 +164,13 @@ function labelAt(words: Word[], at: number): { count: number; printed: Word[] } 
   for (const word of words.slice(at, at + LONGEST)) {
     if (!word.ocr || (own.length && !isNext(own.at(-1)!, word))) break;
     own.push(word);
+    const [rest, printed] = [own.slice(1), lettersOf(own)];
+    const printedRest = lettersOf(rest);
     for (const label of LABELS) {
-      const slips = slipsIn(own, label);
+      const slips = slipsIn(own, printed, label);
       if (slips === undefined || slips >= (found.get(label)?.slips ?? Infinity)) continue;
       /* "b Employer identification": the label starts one word on. */
-      const later = slipsIn(own.slice(1), label);
+      const later = slipsIn(rest, printedRest, label);
       if (later === undefined || later > slips) found.set(label, { count: own.length, slips });
     }
   }
