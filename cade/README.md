@@ -100,7 +100,7 @@ It misses some values, names and employers most of all. Measured in December 202
 
 The six in the first row are the ends of five numbers ("ending in 4471") and a foreign account number. Those stay as typed, as said below.
 
-Scans and photos do worse than digital files, faxes worst. Of 66 new pictures, 8 faxes were refused. At first something private to a person could be read on 3 of the 22 phone photos, 3 of the 22 office scans and 5 of the 14 faxes that were read. With those faults fixed it is 3 of the faxes.
+Scans and photos do worse than digital files, faxes worst. Of 66 new pictures, 8 faxes were refused. At first something private to a person could be read on 3 of the 22 phone photos, 3 of the 22 office scans and 5 of the 14 faxes that were read. With those faults fixed it is 2 of the faxes.
 
 What is missed, and what stays on purpose:
 
