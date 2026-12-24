@@ -626,6 +626,8 @@ describe("in a reply to a question for a name", () => {
       expect(
         names("Georgia", replyContext(`So far:\n${done}\n\nWhich state did you live in?`)),
       ).toEqual([]);
+    const other = `So far I have:\n${list}\n\nDo you have any other income?`;
+    expect(names("Yes, gambling winnings", replyContext(other))).toEqual([]);
     /* Ticks may be the marks of what is asked for. */
     for (const question of [
       `To file I still need:\n${list}\n\nWhat should I put on the return?`,

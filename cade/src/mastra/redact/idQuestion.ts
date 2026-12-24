@@ -30,7 +30,7 @@ const IS_DONE = /\b(?:done|received|checked|on file|complete)\W*$/iu;
 /* Asks for what the list has, as "Can you share these?" does. */
 const OF_LIST = /\b(?:these|those|them|ready|start|begin)\b/i;
 /* "Do you have any questions?", "Sound good?" ask for nothing. */
-const ASKS_WHAT = /\b(?:wh(?:at|ich|o|om|ose|ere|en)|how)\b/i;
+const ASKS_NOTHING = /\b(?:questions?|concerns?|sounds?|looks?|good|right|rather|handy|okay|ok)\b/i;
 /*
  * Whether a list only says what is there: a question of its own comes after it. replyContext puts
  * one there that stood over the list.
@@ -38,7 +38,10 @@ const ASKS_WHAT = /\b(?:wh(?:at|ich|o|om|ose|ere|en)|how)\b/i;
 function isAskedAfter(lines: string[]): boolean {
   const last = lines.at(-1) ?? "";
   const isOwn =
-    IS_QUESTION.test(last) && ASKS_WHAT.test(last) && !IS_REQUEST.test(last) && !OF_LIST.test(last);
+    IS_QUESTION.test(last) &&
+    !ASKS_NOTHING.test(last) &&
+    !IS_REQUEST.test(last) &&
+    !OF_LIST.test(last);
   return isOwn && !lines.slice(0, -1).some((line) => line.includes(last));
 }
 /*

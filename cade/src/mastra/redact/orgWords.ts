@@ -59,7 +59,11 @@ const OF_STATE =
 /* Whether a text begins with one, or with "Railroad Retirement Board". "Edd" is a first name too. */
 export function startsPublic(text: string): boolean {
   const body = PUBLIC.exec(text);
-  return isState(OF_STATE.exec(text)?.[1] ?? "") || (body?.index === 0 && body[0].length > 5);
+  const [own, state] = OF_STATE.exec(text) ?? ["", ""];
+  /* "Virginia Office Supply" is a firm. */
+  const next = /^ (\p{Lu}\p{Ll}+)/u.exec(text.slice(own.length))?.[1];
+  const isFirm = / office$/i.test(own) && next !== undefined && !isOwnWord(fold(next));
+  return (isState(state) && !isFirm) || (body?.index === 0 && body[0].length > 5);
 }
 /* Whether what reads as a name is a state or one of those: "Ohio Lottery". Nobody is called "New York …". */
 export const isPublicAt = (src: string, { words }: Person) =>

@@ -115,9 +115,10 @@ export function afterColonsIn(src: string) {
     const says = nameLabel(labelFromPrint(label));
     /* "For: Kestrel Mesa in 2024" is a thing as often. */
     last = valueEnd(src, start, !!says && says.who !== "business" && !/^(?:for|re)$/i.test(label));
-    /* "Payee: Georgia $240" is the state's. In "First name: Georgia Last name:" it is hers. */
+    /* "Payee: Georgia $240" is the state's. In "First name: Georgia" it is hers. */
     const value = src.slice(start, Math.min(last, start + 40));
-    const isAlone = isState(value) && !NEXT_LABEL.test(src.slice(last, last + 80));
+    const isHers = says?.who === "person" && !/pa(?:y|id)|recipient/i.test(label);
+    const isAlone = !isHers && isState(value) && !NEXT_LABEL.test(src.slice(last, last + 80));
     if (isAlone || startsPublic(src.slice(start, start + 60))) return [];
     return [{ label: labelFromPrint(label), start, end: last }];
   });
