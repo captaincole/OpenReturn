@@ -41,33 +41,33 @@ Cade needs Canon (`npm run dev:canon`) to ground decisions and answer questions.
 
 `cade/.env.development` is written on the first run. `.env.example` lists every setting, and a gitignored `.env` overrides it.
 
-| Setting | What it does |
-| --- | --- |
-| `CADE_MODEL` | **Required.** The model, as `provider/model`. It must read images and call tools. |
-| `ANTHROPIC_API_KEY` | For Anthropic models |
-| `CADE_MODEL_URL` | An OpenAI-compatible server (Ollama, LM Studio, vLLM) for the model |
-| `CANON_URL` | Where Canon is (default `http://127.0.0.1:4112`) |
-| `CANON_TIMEOUT_MS` | The cap on one call to Canon (default 5 minutes) |
-| `DECISION_REVIEW` | `off` skips grounding; the verdict stays `pending` |
-| `REDACT_IDS` | `1` reads uploads on this computer and shows the model tokens like `[SSN-1]` in place of ID numbers, names and addresses. Off by default; restart Cade after a change. See [ID redaction](#id-redaction) |
-| `READER_NODE_PATH` | A Node to read files with, for a build of Cade that is one program and no Node itself. Default: the Node that runs Cade |
-| `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files |
-| `AGENT_API_TOKEN` | Gates the port when it is reachable beyond localhost. With it, Cade believes the web app's `x-openreturn-user-id` header; an instance with more than one user needs it |
+| Setting                                           | What it does                                                                                                                                                                                             |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CADE_MODEL`                                      | **Required.** The model, as `provider/model`. It must read images and call tools.                                                                                                                        |
+| `ANTHROPIC_API_KEY`                               | For Anthropic models                                                                                                                                                                                     |
+| `CADE_MODEL_URL`                                  | An OpenAI-compatible server (Ollama, LM Studio, vLLM) for the model                                                                                                                                      |
+| `CANON_URL`                                       | Where Canon is (default `http://127.0.0.1:4112`)                                                                                                                                                         |
+| `CANON_TIMEOUT_MS`                                | The cap on one call to Canon (default 5 minutes)                                                                                                                                                         |
+| `DECISION_REVIEW`                                 | `off` skips grounding; the verdict stays `pending`                                                                                                                                                       |
+| `REDACT_IDS`                                      | `1` reads uploads on this computer and shows the model tokens like `[SSN-1]` in place of ID numbers, names and addresses. Off by default; restart Cade after a change. See [ID redaction](#id-redaction) |
+| `READER_NODE_PATH`                                | A Node to read files with, for a build of Cade that is one program and no Node itself. Default: the Node that runs Cade                                                                                  |
+| `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files                                                                                                                                                                                          |
+| `AGENT_API_TOKEN`                                 | Gates the port when it is reachable beyond localhost. With it, Cade believes the web app's `x-openreturn-user-id` header; an instance with more than one user needs it                                   |
 
 ## ID redaction
 
 With `REDACT_IDS=1` (or `true`, `on`) no file goes to a model. Cade reads an upload on this computer, the one that runs OpenReturn, puts a token in place of each ID number, name, address and contact detail found in it, and sends the model that text. The same happens to what you type. His tools get the real values, so those are what is stored and printed on the forms, and the chat shows them to you. [What is not covered](#what-is-not-covered) is below: read it before you rely on this.
 
-| Token | Stands for | You see |
-| --- | --- | --- |
-| `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too | The last four characters |
-| `[RTN-1]`, `[ACCT-1]` | A bank routing number, an account number | The last four |
-| `[ID-1]` | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a driver's license, a policy, claim, loan or member number | The last four |
-| `[NAME-1]` | One word of a person's name, so a first and a last name are two tokens. An initial and a suffix (Jr, III) stay | The name |
-| `[ORG-1]` | A company, a school or another organization: an employer, a payer, a lender, a daycare, a charity. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond | The name |
-| `[ADDR-1]`, `[CITY-1]`, `[ZIP-1]` | A street line, a city, a ZIP code. The state stays, because it decides the return | The address |
-| `[PHONE-1]`, `[EMAIL-1]` | A phone number, an email address. The help lines of the IRS and other public offices stay | The number or address |
-| `[DOB-1982-1]` | A date of birth. The year stays, because age rules need it | The date |
+| Token                                                   | Stands for                                                                                                                                                                                                      | You see                  |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too                                                                                   | The last four characters |
+| `[RTN-1]`, `[ACCT-1]`                                   | A bank routing number, an account number                                                                                                                                                                        | The last four            |
+| `[ID-1]`                                                | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a driver's license, a policy, claim, loan, card or member number                                                                | The last four            |
+| `[NAME-1]`                                              | One word of a person's name, so a first and a last name are two tokens. An initial and a suffix (Jr, III) stay                                                                                                  | The name                 |
+| `[ORG-1]`                                               | A company, a school or another organization: an employer, a payer, a lender, a daycare, a charity. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond | The name                 |
+| `[ADDR-1]`, `[CITY-1]`, `[ZIP-1]`                       | A street line, a city, a ZIP code. The state stays, because it decides the return                                                                                                                               | The address              |
+| `[PHONE-1]`, `[EMAIL-1]`                                | A phone number, an email address. The help lines of the IRS and other public offices stay                                                                                                                       | The number or address    |
+| `[DOB-1982-1]`                                          | A date of birth. The year stays, because age rules need it                                                                                                                                                      | The date                 |
 
 A token belongs to one filing and stays the same from turn to turn, so the model can still tell two people apart. A letter marks another way the same value is written: `[SSN-1b]` is `[SSN-1]` with other dashes, or with only its last four digits. "[name not shown]" in the chat is a token Cade made up, or one whose value did not load.
 
@@ -85,16 +85,16 @@ A token belongs to one filing and stays the same from turn to turn, so the model
 
 It misses some values, names and employers most of all. Measured in December 2026 on made-up people who had nothing on file yet, which is the hardest case: a value that is on file is looked for in every later text.
 
-| Still readable to the model, all or in part | In 295 chat messages | On 204 digital forms |
-| --- | --- | --- |
-| Tax IDs, bank account and routing numbers, phone numbers, emails | 0 of 54 | 0 of 528 |
-| Dates of birth | 2 of 22 | 0 of 36 |
-| Names of the taxpayer and the family | 26 of 197 | 43 of 648 |
-| Names of others on a form: a doctor, an officer, a payroll clerk | | 56 of 132 |
-| Street lines | 1 of 29 | 0 of 478 |
-| Cities | 13 of 44 | 21 of 485 |
-| Employers, payers, lenders | 30 of 83 | 45 of 312 |
-| License, policy, claim and like numbers | 4 of 9 | 24 of 144 |
+| Still readable to the model, all or in part                      | In 295 chat messages | On 204 digital forms |
+| ---------------------------------------------------------------- | -------------------- | -------------------- |
+| Tax IDs, bank account and routing numbers, phone numbers, emails | 0 of 54              | 0 of 528             |
+| Dates of birth                                                   | 2 of 22              | 0 of 36              |
+| Names of the taxpayer and the family                             | 26 of 197            | 43 of 648            |
+| Names of others on a form: a doctor, an officer, a payroll clerk |                      | 56 of 132            |
+| Street lines                                                     | 1 of 29              | 0 of 478             |
+| Cities                                                           | 13 of 44             | 21 of 485            |
+| Employers, payers, lenders                                       | 30 of 83             | 45 of 312            |
+| License, policy, claim and like numbers                          | 4 of 9               | 24 of 144            |
 
 Scans and photos do worse than digital files, faxes worst. Of 60 new pictures, 8 were refused. Something private could be read on 2 of the 20 phone photos, 6 of the 19 office scans and 5 of the 13 faxes that were read.
 
@@ -110,8 +110,9 @@ What is missed, and what stays on purpose:
   - Eight digits that read as a date ("Chase 10121985") need the label, or else the question or the word "routing" on the line and no other account number in the message.
   - A tax ID with unusual spacing and no label ("666 123 456", "12 3456789") stays; "SSN 666 123 456" is covered.
   - The end of a number ("the last four are 9917") and a foreign account number (IBAN) stay.
-- **Text pasted from a form.** A label covers the one number beside it, so an account, policy, state ID or control number that the paste moved away from its label can stay readable. A tax ID written with its dashes doesn't depend on a label. An upload doesn't have this problem: upload the form instead.
+- **Text pasted from a form.** A label covers the one number beside it, so an account, policy, state ID or control number that the paste moved away from its label can stay readable. A tax ID written with its dashes doesn't depend on a label, and stays only right after a word that makes it something else ("Invoice 666-12-3456"). An upload doesn't have this problem: upload the form instead.
 - **A misread scan.** Text recognition can take one digit for another without a mark. Check the numbers on the return against your documents. A name, a town or a number is hidden by its look, its label or what stands beside it, so where it and those were misread too, it stays as it was read. A letter or an X alone in its box can be missing with no word of it: check the box 12 codes and the boxes that are ticked. Handwriting is read badly or not at all.
+- **Whose number it is.** A token says what kind of number it stands for, so your SSN can't go in a field for an EIN. It doesn't say whose, and your spouse's SSN would be taken in the field for yours: check both on the forms.
 - **A request made to Canon directly.**
 - **Your data on disk.** `documents/` keeps each file, and `app.db` holds the facts and the token table (`id_vault`) as plain text.
 
@@ -150,12 +151,12 @@ Your data stays in `cade/.data/`: `app.db` (facts, decisions, filings), `mastra.
 
 ## Scripts
 
-| Command (repo root) | What it does |
-| --- | --- |
-| `npm run doctor` | Checks the machine, the configuration, the data files and the local model servers |
-| `npm run smoke:review` | Three grounding reviews end to end, on a temporary database (needs Canon) |
-| `npm run reset` | Deletes your data (and Canon's run history); keeps the reference library |
-| `npm run test:unit`, `npm run test:integration` | The tests, with the engine's and Canon's; `test:unit` also runs the web app's |
+| Command (repo root)                             | What it does                                                                      |
+| ----------------------------------------------- | --------------------------------------------------------------------------------- |
+| `npm run doctor`                                | Checks the machine, the configuration, the data files and the local model servers |
+| `npm run smoke:review`                          | Three grounding reviews end to end, on a temporary database (needs Canon)         |
+| `npm run reset`                                 | Deletes your data (and Canon's run history); keeps the reference library          |
+| `npm run test:unit`, `npm run test:integration` | The tests, with the engine's and Canon's; `test:unit` also runs the web app's     |
 
 ## Boundaries
 
