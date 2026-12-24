@@ -1,13 +1,13 @@
 ---
 name: e2e
-description: Run the end-to-end tests and read their results: the desktop app's window tests, and the Playwright suite of the server version (web + Cade + Canon + a real model). Use after a change to a screen, the agent tools, document generation, or Canon.
+description: Run the end-to-end tests and read their results: the desktop app's window tests, and the Playwright suite that drives a whole intake with a real model through the retired web app. Use after a change to a screen, the agent tools, document generation, or Canon.
 ---
 
 # End-to-end run
 
-There are two suites. The desktop app is the product, so run its window tests first: `npm --prefix desktop run e2e` (seconds, no model; "Claude verifies the desktop app in its own window" in `AGENTS.md` has the rules). Then run the server version's suite, below: it is the one that drives a whole intake with a real model.
+There are two suites. The desktop app is the product, so run its window tests first: `npm --prefix desktop run e2e` (seconds, no model; "Claude verifies the desktop app in its own window" in `AGENTS.md` has the rules). The Playwright suite, below, still runs through the retired web app: it is the only test that drives a whole intake with a real model, until the desktop has its own. Run it after a change to the agent tools, document generation or Canon.
 
-## The server version
+## The intake with a real model
 
 After a change to the web app, the agent tools, or document generation, run `npm run e2e` in the background (a few minutes; the models come from `cade/.env.development` (Canon's from `canon/.env.development`) and optional `E2E_*` lines in the gitignored `cade/.env`, see web/e2e/README.md). After a change to the deductions conversation or the Deductions tab, run `npm run e2e:madison` too: Madison's documents, then the tab to its close. Read `web/e2e/.run/<runId>/summary.md`. A `plumbing` failure means the change probably broke the app. A `model` failure can be a model mistake: run again before you debug. `dev:all` must be stopped first.
 

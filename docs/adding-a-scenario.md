@@ -210,9 +210,10 @@ flowchart TD
 | Scenario PDFs | `npm run test:pdf -- <name>` | A changed PDF fill |
 | Comparison kit | `npx tsx scripts/compareFiled/cli.ts <folder>` | Lines that differ from a filed return, and their root causes |
 | Desktop window | `npm --prefix desktop run e2e` | A tool or a screen that breaks in the real app window. No model. |
-| E2E, server version | `npm run e2e`, `npm run e2e:madison` | A broken web app, ingest tool, or document generation. Covers Alex, and Madison (`tcb-ca-005`) through the Deductions tab. |
+| E2E, through the retired web app | `npm run e2e`, `npm run e2e:madison` | A broken web app, ingest tool, or document generation. Covers Alex, and Madison (`tcb-ca-005`) through the Deductions tab. |
 
 `npm test` runs before every commit and checks values only. `npm run
 test:pdf` must pass before a pull request merges. Run the desktop window
 tests after a change to a screen, the agent tools, or document generation,
-and the server version's E2E test after a change to the web app or the agent tools.
+and the E2E test after a change to the agent tools. It still runs through the retired
+web app, because it is the only test of a whole intake with a real model.

@@ -2,7 +2,7 @@
   "name": "openreturn",
   "version": "0.1.0",
   "private": true,
-  "description": "OpenReturn, a desktop app that prepares your taxes. desktop is the app (Tauri: a Rust kernel and a React page) and runs the code of cade, canon and engine in one process; canon is Canon, the tax attorney (reference corpus, retrieval, Ask The Tax Code, grounding judges; a Mastra project with an MCP server); cade is Cade, the AI CPA (Mastra); web is the server version (Next.js), for several people through a browser; engine is the form engine and engine/builder the dev-time tools that build its assets; sources holds the IRS/FTB source documents by tax year. canon, cade, engine, engine/builder and sources are npm workspaces; desktop and web install on their own.",
+  "description": "OpenReturn, a desktop app that prepares your taxes. desktop is the app (Tauri: a Rust kernel and a React page) and runs the code of cade, canon and engine in one process; canon is Canon, the tax attorney (reference corpus, retrieval, Ask The Tax Code, grounding judges; a Mastra project with an MCP server); cade is Cade, the AI CPA (Mastra); web is the retired web app, which will be removed; engine is the form engine and engine/builder the dev-time tools that build its assets; sources holds the IRS/FTB source documents by tax year. canon, cade, engine, engine/builder and sources are npm workspaces; desktop and web install on their own.",
   "workspaces": [
     "canon",
     "cade",
