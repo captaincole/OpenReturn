@@ -48,6 +48,21 @@ async function finishReturn(intake: Intake): Promise<Turn> {
   return { text: "I answered the return's questions. Please go on." };
 }
 
+/* A tap on Yes or No for each question; one message then carries every answer. */
+function pickLifeAnswers(answers: { ask: string; yes?: boolean }[]): Turn {
+  const label = answers.length === 1 ? undefined : `Send ${answers.length} answers`;
+  return {
+    text: answers.map(({ ask, yes }) => `${ask} ${yes ? "Yes" : "No"}.`).join(" "),
+    tap: async () => {
+      for (const { ask, yes } of answers) {
+        const row = $("main").$(`li*=${ask}`);
+        await row.$(`button=${yes ? "Yes" : "No"}`).click();
+      }
+      if (label) await $(`button=${label}`).click();
+    },
+  };
+}
+
 /* Her next message, or the reason that the answer sheet has none. */
 async function nextTurn(
   intake: Intake,
@@ -64,12 +79,12 @@ async function nextTurn(
     const answers = (next.questions ?? []).map(({ ask }) => ({ ask, yes: lifeAnswer(ask) }));
     const unknown = answers.find(({ yes }) => yes === undefined);
     if (unknown) return `the answer sheet has no rule for "${unknown.ask}"`;
-    return { text: answers.map(({ ask, yes }) => `${ask} ${yes ? "Yes" : "No"}.`).join(" ") };
+    return pickLifeAnswers(answers);
   }
   if (next.step === "ask_anything_else") {
     const text = progress.named ? next.done! : NAMED_EXPENSE;
     progress.named = true;
-    return { text };
+    return { text, tap: () => $(`button=${text}`).click() };
   }
   const reply = amountReply(cadeSaid, progress);
   if (reply) return reply;

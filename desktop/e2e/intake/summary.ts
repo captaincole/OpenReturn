@@ -13,6 +13,8 @@ export interface Turn {
   text: string;
   /** A document of the scenario, by its path. */
   file?: string;
+  /** Sends this turn with the window's own buttons, in place of typing the text. */
+  tap?: () => Promise<void>;
 }
 
 const firstLine = (err: unknown) =>
@@ -53,7 +55,11 @@ export class Summary {
   }
 
   logTurn(heading: string, sent: Turn, reply: string): void {
-    const file = sent.file ? ` [attached ${sent.file.split("/").pop()}]` : "";
+    const file = sent.file
+      ? ` [attached ${sent.file.split("/").pop()}]`
+      : sent.tap
+        ? " [tapped]"
+        : "";
     appendFileSync(
       join(this.dir, "transcript.md"),
       `## ${heading}\n\n**${this.who}:** ${sent.text}${file}\n\n**Cade:** ${reply}\n\n`,

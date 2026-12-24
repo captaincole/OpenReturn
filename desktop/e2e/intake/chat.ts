@@ -2,7 +2,7 @@
 import { $, browser } from "@wdio/globals";
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { invoke, openApp } from "../support/app.ts";
+import { invoke, openApp, withoutTransitions } from "../support/app.ts";
 import { documentsOf, query, unreviewedDecisions, verdictCounts } from "./rows.ts";
 import type { Summary, Turn } from "./summary.ts";
 
@@ -89,8 +89,11 @@ export class Intake {
     const before = (await messages()).length;
     await openScreen(SCREENS[conversation]);
     if (turn.file) await attach(turn.file);
-    await $("form input:not([type=file])").setValue(turn.text);
-    await $("button=Send").click();
+    if (turn.tap) await turn.tap();
+    else {
+      await $("form input:not([type=file])").setValue(turn.text);
+      await $("button=Send").click();
+    }
     await browser.waitUntil(working, { timeout: 30_000, timeoutMsg: "The turn did not start." });
     await browser.waitUntil(async () => !(await working()), { timeout: TURN_MS, interval: 1000 });
 
@@ -145,6 +148,7 @@ export class Intake {
   }
 
   async screenshot(name: string): Promise<void> {
+    await withoutTransitions();
     await browser.saveScreenshot(join(this.summary.dir, `${name}.png`));
   }
 }

@@ -1,20 +1,15 @@
 /*
- * Last year's return as four charts and two short paragraphs: the same picture the web
- * app's home shows, from the same code (web/lib/taxPicture.ts), in this app's colors.
+ * Last year's return as four charts and two short paragraphs (core/taxPicture.ts).
  */
 import type { ReactNode } from "react";
-import {
-  formatCompactDollars,
-  formatPlusMinusDollars,
-  formatWholeDollars,
-} from "../../../web/lib/format";
+import { formatCompactDollars, formatPlusMinusDollars, formatWholeDollars } from "../core/dollars";
 import type {
   ChartTone,
   IncomeSegment,
   JurisdictionPayment,
   TaxPictureData,
   TaxRateBar,
-} from "../../../web/lib/taxPicture";
+} from "../core/taxPicture";
 
 const TONE: Record<ChartTone, string> = {
   accent: "var(--accent)",

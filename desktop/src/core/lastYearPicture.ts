@@ -1,15 +1,15 @@
 /*
- * Last year's return as the Home screen draws it. The picture itself is the web app's own
- * code (web/lib/taxPicture.ts), so both apps show the same figures from the same facts.
+ * Last year's return as the Home screen draws it: where the facts of its picture
+ * (taxPicture.ts) come from, a return or a reading on the document shelf.
  */
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
+import { FILED_RETURN_READER, type ShelfReading } from "./documentShelf";
 import {
   buildTaxPicture,
   type PictureOwner,
   type PriorYearFactsInput,
   type TaxPictureData,
-} from "../../../web/lib/taxPicture";
-import { FILED_RETURN_READER, type ShelfReading } from "./documentShelf";
+} from "./taxPicture";
 
 export type { TaxPictureData };
 
