@@ -14,6 +14,7 @@ import {
   type ShelfReading,
 } from "./documentShelf";
 import { streamModelTurn, type LlmMessage, type ModelConfig } from "./llm";
+import { traceLoneCall } from "./trace";
 
 /** The tax years this tool takes. */
 export const STUDY_YEARS = [2024, 2025];
@@ -174,23 +175,25 @@ export async function askAboutReturn(args: {
   }));
 
   let text = "";
-  const result = await streamModelTurn({
-    transport: kernel.llm,
-    config: model,
-    system: instructions({
-      taxYear: args.taxYear,
-      reading: args.reading,
-      hasFile: attachment !== undefined,
-    }),
-    messages,
-    tools: [],
-    signal: args.signal,
-    onEvent: (event) => {
-      if (event.type !== "text-delta") return;
-      text += event.delta;
-      args.onText(text);
-    },
-  });
+  const ask = () =>
+    streamModelTurn({
+      transport: kernel.llm,
+      config: model,
+      system: instructions({
+        taxYear: args.taxYear,
+        reading: args.reading,
+        hasFile: attachment !== undefined,
+      }),
+      messages,
+      tools: [],
+      signal: args.signal,
+      onEvent: (event) => {
+        if (event.type !== "text-delta") return;
+        text += event.delta;
+        args.onText(text);
+      },
+    });
+  const result = await traceLoneCall(kernel.db, "study a return", ask, (turn) => turn.usage);
   const answer = result.text || text;
   if (answer.trim() === "") throw new Error(emptyAnswerProblem(result.stopReason));
   return answer;

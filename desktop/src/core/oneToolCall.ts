@@ -11,6 +11,7 @@ import {
 } from "./forcedToolUse";
 import { streamModelTurn, type LlmAttachment, type LlmTurnResult, type ModelConfig } from "./llm";
 import type { ToolJsonSchema } from "./tools";
+import { traceLoneCall } from "./trace";
 
 /* Cade's own limit for a reader call: a 20-trade 1099-B is about 4,300 tokens. */
 const READ_MAX_OUTPUT_TOKENS = 8192;
@@ -25,14 +26,16 @@ type OneToolArgs = {
 };
 
 function askOnce(args: OneToolArgs, forced: boolean, prompt: string): Promise<LlmTurnResult> {
-  return streamModelTurn({
-    transport: args.kernel.llm,
-    config: { ...args.model, maxOutputTokens: READ_MAX_OUTPUT_TOKENS },
-    system: args.system,
-    messages: [{ role: "user", content: prompt, attachment: args.attachment }],
-    tools: [args.tool],
-    requiredTool: forced ? args.tool.name : undefined,
-  });
+  const read = () =>
+    streamModelTurn({
+      transport: args.kernel.llm,
+      config: { ...args.model, maxOutputTokens: READ_MAX_OUTPUT_TOKENS },
+      system: args.system,
+      messages: [{ role: "user", content: prompt, attachment: args.attachment }],
+      tools: [args.tool],
+      requiredTool: forced ? args.tool.name : undefined,
+    });
+  return traceLoneCall(args.kernel.db, `read: ${args.tool.name}`, read, (turn) => turn.usage);
 }
 
 /** Forces the tool where the model allows it, and asks for it in words where it does not. */

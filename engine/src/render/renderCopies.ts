@@ -4,6 +4,7 @@ import { evaluateForm, type EvaluateFormSharedState } from "../engine.js";
 import type { FormSpec } from "../formSpec.js";
 import type { AnyFormField, DerivationContext, EvaluatedForm } from "../types.js";
 import { fillFromCatalog, type FillFromCatalogResult } from "./fillFromCatalog.js";
+import { openPdf, savePdf } from "./pdfIo.js";
 
 /*
  * A later copy reads the other forms' settled lines (Form 1116 reads Form 1040
@@ -62,7 +63,7 @@ export async function renderFormCopies(opts: {
     await appendPages(merged, filled.pdfBytes, spec.copies.laterCopyPages);
   }
   return {
-    pdfBytes: Buffer.from(await merged.save()),
+    pdfBytes: await savePdf(merged),
     rendered: first.rendered,
     warnings,
     copies: count,
@@ -74,7 +75,7 @@ async function appendPages(
   pdfBytes: Uint8Array,
   only?: readonly number[],
 ): Promise<void> {
-  const source = await PDFDocument.load(pdfBytes);
+  const source = await openPdf(pdfBytes);
   const indices = source
     .getPageIndices()
     .filter((index) => only === undefined || only.includes(index));

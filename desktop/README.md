@@ -22,7 +22,7 @@ npm run desktop
 
 The first screen asks for a model: an Anthropic or OpenAI key, or an Ollama server. The key goes in the system's key store, and only the Rust kernel reads it. Canon's search also uses `embeddinggemma-2` from an Ollama on this computer; without it, search goes by keywords only.
 
-Your data is in `desktop/.data/`. Set `OPENRETURN_DESKTOP_DATA_DIR` to use another folder.
+Your returns are in the system's folder for the app's data, on a Mac `~/Library/Application Support/org.openreturn.desktop/` ([the other systems](../docs/quickstart.md#your-data)). Every checkout and worktree opens the same returns. Set `OPENRETURN_DESKTOP_DATA_DIR` to use another folder, for example to try a change on made-up data.
 
 ## How it reuses Cade and Canon
 
@@ -48,6 +48,17 @@ So a change to a tool, a prompt, a judge or a form arrives with no work here. Th
 | Summary, Talk to Cade, Deductions, Forms & PDFs, Ledger | One return: its result, its two conversations, its filled forms, and each fact and decision |
 
 In the sidebar, the arrow of a return shows or hides its screens, the pencil renames it, and the bin deletes it. A deleted return cannot come back.
+
+## See what Cade did
+
+The **Activity** tab of a return's Ledger shows each turn of Cade: each call of the model and each tool, with its input, its output, the time, the tokens and any error. It is stored in the return's own database and deleted with the return.
+
+```bash
+npm --prefix desktop run trace                 # the last 5 turns, with no word of a conversation
+npm --prefix desktop run trace -- 1 --full     # the last turn with every input and output
+npm --prefix desktop run trace -- --calls      # the last model calls of Canon and the document readers
+npm --prefix desktop run trace -- --log        # errors that no screen showed
+```
 
 ## Test it
 
