@@ -19,7 +19,8 @@ import {
   type Person,
   personAt,
 } from "./people";
-import { isGiven } from "./words";
+import { isState } from "./placeWords";
+import { fold, isGiven } from "./words";
 
 /*
  * Names by the columns of a text (columns.ts): under "RECIPIENT'S name", in every row
@@ -38,9 +39,12 @@ function whole(src: string, cell: Cell, listed = false): Person | undefined {
 /* An SSN, a date or a token in the same row, or "Spouse" before it: a table that lists people. */
 const LISTED = new RegExp(`\\d{3}-\\d{2}-\\d{4}|\\d[-/]\\d{1,2}[-/]\\d|${TOKEN_CHAR}`);
 
+/* The label over or before half of a name. */
+const HALF = /\b(?:first|last) name\b/i;
+
 function underLabel(src: string, { label, says, values }: Labeled): Person[] {
   const found: Person[] = [];
-  const half = /\b(?:first|last) name\b/i.test(label);
+  const half = HALF.test(label);
   let isList = false;
   for (const { cell, row } of pastAddress(values())) {
     const listed = LISTED.test(row.map(({ text }) => text).join(" ")) || IS_OTHER.test(row[0].text);
@@ -86,25 +90,46 @@ function overAddress(src: string, cells: Cell[]): Person[] {
   return found;
 }
 
+/* "Virginia" may be who is meant, and "Ma". */
+const isStateName = (text: string) => text.length > 2 && isState(text) && !isGiven(fold(text));
+
+/* Two cells of as many words, and after them nothing or the next label: no label and its value. */
+function areTwo([one, other, next]: Cell[], half: boolean): boolean {
+  const size = one.text.split(" ").length;
+  const isSame = size === other.text.split(" ").length && (half || size > 1);
+  return isSame && (!next || hasFormWord(personAt(next.text, 0)));
+}
+
 /*
- * In a row of names with one for sure the others are too, whatever they are: "Name    Lee
- * Okonedo    Per Oh", "Last name    Okonedo    Price". A label that says no more than "name"
- * may stand before other things, so there one word is none.
+ * Behind the name the next label may stand, "Employee name    Lee Okonedo    Location    Denver",
+ * so each cell must look like a name by itself. Of two people the other one is a name too,
+ * whatever its words: under a head for them, or alone with the first: "Name    Lee Okonedo
+ * Per Oh", "Last name    Okonedo    Price".
  */
-function besideLabel(src: string, { says, cells, isPair }: Beside): Person[] {
+function besideLabel(src: string, { label, says, cells, isPair }: Beside): Person[] {
   const isHidden = ({ text }: Cell) => text.includes(TOKEN_CHAR);
   const row: Person[] = [];
+  let count = 0;
   for (const cell of cells) {
-    if (isHidden(cell)) continue;
-    const person = whole(src, cell);
-    if (!person) break;
-    row.push(person);
+    /* "Supervisor    Lee Okonedo" is no name with a gap in it, as the first cell may be. */
+    const text = count > 0 ? src.slice(0, cell.start + cell.text.length) : src;
+    const person = isHidden(cell) ? undefined : whole(text, cell);
+    if (!person && !isHidden(cell)) break;
+    count += 1;
+    if (person && !isStateName(cell.text)) row.push(person);
   }
-  const isPeople =
-    says.said && says.who === "person" && (row.some(looksNamed) || cells.some(isHidden));
-  if (isPeople || (isPair && says.who !== "business")) return row;
-  const isRow = says.said && row.some(isSomeone);
-  return row.filter((person) => isSomeone(person) || (isRow && person.words.length > 1));
+  if (isPair && says.who !== "business") return row;
+  /* A label that says no more than "name" may stand before other things. */
+  const isPerson = says.who === "person";
+  const isSure = isPerson ? row.some(looksNamed) || count > row.length : row.some(isSomeone);
+  if (!says.said || !isSure) return row.filter(isSomeone);
+  if (count === 2 && areTwo(cells, HALF.test(label))) return row;
+  const isFirst = ({ words }: Person) => words[0].start < cells[0].start + cells[0].text.length;
+  return row.filter(
+    (person) =>
+      isSomeone(person) ||
+      (looksNamed(person) && (person.words.length > 1 || (isPerson && isFirst(person)))),
+  );
 }
 
 export const namesInColumns = (src: string, rows = rowsOf(src)): Person[] => [

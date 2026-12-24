@@ -192,6 +192,30 @@ describe("where a value under a label begins and ends", () => {
     expect(names("Shareholder's name     California     FEIN")).toEqual([]);
   });
 
+  it("and not the label and value to the right of a name", () => {
+    for (const next of [
+      "Location     Denver",
+      "Residency     New York",
+      "Pay Frequency     Biweekly",
+      "Risk Profile     Moderate",
+      "Occupancy     Primary Residence",
+    ])
+      for (const label of ["Employee name", "Patient's name"])
+        expect(names(`${label}     Okonedo Adeyemi     ${next}`), next).toEqual([
+          "Okonedo",
+          "Adeyemi",
+        ]);
+    expect(names("Last name     Adeyemi     Location     Denver")).toEqual(["Adeyemi"]);
+    expect(names("Employee name     Okonedo Adeyemi     Supervisor     Lee Banks")).toEqual([
+      "Okonedo",
+      "Adeyemi",
+      "Lee",
+      "Banks",
+    ]);
+    const pair = "           Taxpayer     Spouse\nName     Okonedo Adeyemi     Virginia Price";
+    expect(names(`${pair}     Colorado`)).toEqual(["Okonedo", "Adeyemi", "Virginia", "Price"]);
+  });
+
   it("up to the next label on its line", () => {
     for (const label of ["Name:", "Recipient:", "Client:", "Received from:", "Recipient"])
       for (const next of [

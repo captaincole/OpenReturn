@@ -119,6 +119,7 @@ export const labeledIn = (rows: Cell[][]): Labeled[] =>
  * Dana Whitfield    Lee Okonedo", and "Last name    Whitfield    Okonedo" in two people's columns.
  */
 export interface Beside {
+  label: string;
   says: NameLabel;
   cells: Cell[];
   /* Whether a head over it names the other of two people: "Taxpayer    Spouse". */
@@ -142,6 +143,7 @@ export function besideLabelsIn(rows: Cell[][]): Beside[] {
       if (!says) return [];
       return [
         {
+          label: text,
           says,
           cells: cells.slice(index + 1, index + 1 + MOST_CELLS),
           isPair: row - head <= MOST_ROWS,
