@@ -29,6 +29,16 @@ const [jpeg, png, webp] = [
   drawn().toBuffer("image/png"),
   drawn().toBuffer("image/webp", 95),
 ];
+/* A white page in a viewer whose window is the decoder's own gray. */
+function inViewer(): Buffer {
+  const canvas = createCanvas(80, 40);
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#808080";
+  context.fillRect(0, 0, 80, 40);
+  context.drawImage(drawn(), 8, 8, 64, 24);
+  return canvas.toBuffer("image/jpeg", 100);
+}
+const behind = (file: Buffer, ...bytes: number[]) => Buffer.concat([file, Buffer.from(bytes)]);
 const cut = (file: Buffer) => file.subarray(0, file.length - 12);
 /* The picture `inside` as the preview in a JPEG's first segment, where cameras keep one. */
 function withPreview(file: Buffer, inside: Buffer): Buffer {
@@ -49,11 +59,18 @@ describe("decoded", () => {
     ["JPEG with a preview inside", withPreview(jpeg, jpeg)],
     /* The start of another picture, never ended: a phone puts a short film there. */
     ["JPEG with something behind it", Buffer.concat([jpeg, jpeg.subarray(0, 300)])],
+    /* Some programs make the length of a file even, or end it as a line. */
+    ["JPEG with one byte behind it", behind(jpeg, 0)],
+    ["JPEG with two bytes behind it", behind(jpeg, 13, 10)],
   ])("gives the pixels of a %s", async (_, file) => {
     const { width, height, data } = (await decoded(file, 4500))!;
     expect([width, height, data.length]).toEqual([80, 40, 3200]);
     expect(data[80 * 2 + 2]).toBeGreaterThan(250);
     expect(data[80 * 20 + 40]).toBeLessThan(5);
+  });
+
+  it("takes the gray around a page for the window that it stood in", async () => {
+    expect(await decoded(inViewer(), 4500)).toMatchObject({ width: 80, height: 40 });
   });
 
   it("makes a picture smaller when it has more pixels than are of use", async () => {
@@ -62,6 +79,8 @@ describe("decoded", () => {
 
   it.each([
     ["a JPEG that was cut off", cut(jpeg)],
+    ["a JPEG that was cut off, with a byte behind it", behind(cut(jpeg), 0)],
+    ["a JPEG that was cut off in the head of a part", jpeg.subarray(0, 5)],
     ["a JPEG that was cut off behind its preview", cut(withPreview(jpeg, jpeg))],
     ["a PNG that was cut off", cut(png)],
     ["a WebP that was cut off", cut(webp)],

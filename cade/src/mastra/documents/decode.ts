@@ -44,16 +44,17 @@ export async function grayOf(from: Image | Canvas, across: number, down: number)
  */
 function isWholeJpeg(bytes: Buffer): boolean {
   let at = 2;
-  while (at >= 0 && at < bytes.length - 3) {
+  while (at >= 0 && at < bytes.length - 1) {
     const marker = bytes[at + 1];
     if (bytes[at] !== 0xff) at = bytes.indexOf(0xff, at);
     else if (marker === 0xd9) return true;
     else if (marker === 0xff) at += 1;
     /* Not a segment: an FF among the pixels, or a mark to start afresh from. */
     else if (marker === 0 || marker === 1 || (marker >= 0xd0 && marker <= 0xd8)) at += 2;
-    else at += 2 + bytes.readUInt16BE(at + 2);
+    else if (at < bytes.length - 3) at += 2 + bytes.readUInt16BE(at + 2);
+    else return false;
   }
-  return at === bytes.length - 2 && bytes.readUInt16BE(at) === 0xffd9;
+  return false;
 }
 
 /* A file cut off in the middle decodes, and the part of the page that is gone only looks empty. */
@@ -65,7 +66,8 @@ function isWhole(bytes: Buffer): boolean {
 
 /*
  * The gray that the decoder fills a JPEG with from where its data ends, when the file was
- * mended after it was cut off. No photo has a whole edge of it.
+ * mended after it was cut off. It has one edge of the picture then, and never the one across:
+ * a page on the gray of a viewer's window has both.
  */
 const MISSING = 128;
 function isCut({ width, height, data }: Gray): boolean {
@@ -74,12 +76,10 @@ function isCut({ width, height, data }: Gray): boolean {
     for (let at = 0; at < count; at += 1) if (data[from + at * step] !== MISSING) return false;
     return true;
   }
-  /* The bottom, the right, the top and the left: its EXIF tag may have turned the photo. */
+  /* The bottom and the top, the right and the left: its EXIF tag may have turned the photo. */
   return (
-    isMissing(width, last, 1) ||
-    isMissing(height, width - 1, width) ||
-    isMissing(width, 0, 1) ||
-    isMissing(height, 0, width)
+    isMissing(width, last, 1) !== isMissing(width, 0, 1) ||
+    isMissing(height, width - 1, width) !== isMissing(height, 0, width)
   );
 }
 
