@@ -226,7 +226,6 @@ describe("a negative label right before the number", () => {
     ["order hash", "Order #666-12-3456"],
     ["reference", "ref: 666123456"],
     ["transaction", "transaction 666-12-3456 cleared"],
-    ["policy", "policy 666-12-3456"],
     ["invoice", "invoice 666123456 is due"],
     ["confirmation", "your confirmation is 666-12-3456"],
     ["check number", "check number 666123456"],
@@ -243,6 +242,10 @@ describe("a negative label right before the number", () => {
     ["positive label beats a negative one", "Order for my SSN 666-12-3456", "SSN:666-12-3456"],
     ["positive label before a negative one", "SSN on the policy: 666-12-3456", "SSN:666-12-3456"],
     ["spouse beats reference", "spouse ref 666-12-3456", "SSN:666-12-3456"],
+    /* Old Medicare policies have the owner's SSN for a number. */
+    ["a policy", "Medicare policy 666-12-3456", "SSN:666-12-3456"],
+    ["the PIN of a signature", "my PIN is 48213", "ID:48213"],
+    ["a medical record", "MRN: 4471982", "ID:4471982"],
     ["positive label beats a hash", "SSN #666123456", "SSN:666123456"],
     ["a key that names the TIN", "tin-666123456", "TIN:666123456"],
     /* A routing label with a bad checksum: still nine digits, covered (over-redaction is fine). */

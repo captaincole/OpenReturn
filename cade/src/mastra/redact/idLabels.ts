@@ -49,6 +49,7 @@ export const ID_LABELS = {
     "control",
     "policy",
     "claim",
+    "medical record",
     "loan",
     "member",
     "participant",
@@ -67,6 +68,7 @@ export const ID_LABELS = {
     "nmls",
     "vin",
     "pin",
+    "mrn",
     "dln",
     "dl",
     ...["driver's", "driver\u2019s", "drivers", "driver"].flatMap((whose) => [
@@ -170,7 +172,6 @@ export const NEGATIVE_LABELS = {
     "txn",
     "transaction",
     "cheque",
-    "policy",
     "cusip",
     "invoice",
     "confirmation",

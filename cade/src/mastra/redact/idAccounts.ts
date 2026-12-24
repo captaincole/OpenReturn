@@ -183,7 +183,10 @@ export function labeledValues({ src }: Reading, hits: Hit[]): Labeled[] {
       if (!value) continue;
       /* Not after a word joined to it ("Acct-445566778"): there those rules see a longer identifier. */
       if (value.start === at && NINE_SHAPED.test(value.raw)) break;
-      if (!(isId ? identifierLike(value.raw) : accountLike(value.raw, hit.numbered))) continue;
+      /* The PIN that a taxpayer signs with has five digits. */
+      const isPin = /^\d{5}$/.test(value.raw) && /pin/i.test(src.slice(hit.start, hit.end));
+      const fits = isId ? isPin || identifierLike(value.raw) : accountLike(value.raw, hit.numbered);
+      if (!fits) continue;
       found.push({ ...value, kind: isId ? "ID" : "ACCT" });
       break;
     }
