@@ -52,9 +52,11 @@ const CLASS_OF = new Map<string, LabelClass>([
   ...ACCOUNT_LABELS.map((word) => [word, "acct"] as const),
   ...ID_LABELS.alone.map((word) => [word, "id"] as const),
 ]);
+/* "my policy is 88410227": with no number word eight digits are one. Fewer are what it is worth. */
+const POLICY = "policy(?=(?: is)?:? \\d{8}(?![\\d,.]))";
 /* A digit may touch a label ("SSN666123456", "ein-987654321"); a letter may not. */
 const LABEL_RE = new RegExp(
-  `(?<![a-z0-9])(?:((?:${alternation(ID_LABELS.numbered)})\\s*${NUMBER_WORD})|(${alternation([...CLASS_OF.keys()])}))(?![a-z])`,
+  `(?<![a-z0-9])(?:((?:${alternation(ID_LABELS.numbered)})\\s*${NUMBER_WORD}|${POLICY})|(${alternation([...CLASS_OF.keys()])}))(?![a-z])`,
   "gi",
 );
 /*

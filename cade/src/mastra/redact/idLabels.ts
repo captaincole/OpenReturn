@@ -48,6 +48,7 @@ export const ID_LABELS = {
   numbered: [
     "control",
     "policy",
+    "card",
     "claim",
     "medical record",
     "loan",

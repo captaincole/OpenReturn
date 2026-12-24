@@ -125,6 +125,13 @@ describe("findIds finds ID numbers", () => {
     ["4d DL 38271946", ["ID:38271946"]],
     ["driver's licence no. D1234567, expires 08/23/2030", ["ID:D1234567"]],
     ["account number: CHK-12-2024", ["ACCT:CHK-12-2024"]],
+    /* A phone number has no such area code, and a ZIP code no such label. */
+    ["Account number: 101-448-2290", ["ACCT:101-448-2290"]],
+    ["a/c no. 101 448 2290", ["ACCT:101 448 2290"]],
+    ["Member ID: 88412-0957", ["ID:88412-0957"]],
+    ["my policy is 88410227", ["ID:88410227"]],
+    ["my policy is 250000, the premium 1,250", []],
+    ["card number 4111 1111 1111 1111", ["ID:4111 1111 1111 1111"]],
     ["Claim no. 666-12-3456", ["ID:666-12-3456"]],
     ['{"controlNumber":"666345678","box1":666345678}', ["ID:666345678"]],
   ])("%s", (text, expected) => {
