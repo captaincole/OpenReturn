@@ -21,6 +21,16 @@ export function modelReadsPdf(role: ModelRole): boolean {
   return PDF_NATIVE_PROVIDERS.has(id.split("/")[0]);
 }
 
+/*
+ * REDACT_IDS: whether Cade shows the model stand-in tokens ([SSN-1]) in place of
+ * SSNs, ITINs, EINs and bank numbers (agents/idRedactor.ts, redact/withIdTokens.ts).
+ * Off unless REDACT_IDS is 1, true or on. Read at call time, so a test sets it per run.
+ */
+export function redactIds(): boolean {
+  const setting = process.env.REDACT_IDS?.trim().toLowerCase();
+  return setting === "1" || setting === "true" || setting === "on";
+}
+
 export function modelFor(role: ModelRole): MastraModelConfig {
   const prefix = role.toUpperCase();
   const id = process.env[`${prefix}_MODEL`];

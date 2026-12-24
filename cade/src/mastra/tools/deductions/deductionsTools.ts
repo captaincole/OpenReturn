@@ -1,3 +1,4 @@
+import { withIdTokensAll } from "../../redact/withIdTokens";
 import { recordAssumptions } from "../core/assumptions";
 import { dismissRequestedAction } from "../core/dismissRequestedAction";
 import { requestDocumentUploadFor } from "../core/requestDocument";
@@ -10,8 +11,8 @@ import {
   recordNamedExpenses,
 } from "./deductions";
 
-/* The tools of the deductions conversation. */
-export const deductionsTools = {
+/* The tools of the deductions conversation, each behind the ID-token boundary (redact/withIdTokens.ts). */
+export const deductionsTools = withIdTokensAll({
   getDeductions,
   answerLifeQuestions,
   recordNamedExpenses,
@@ -21,4 +22,4 @@ export const deductionsTools = {
   requestDocumentUpload: requestDocumentUploadFor("deductions"),
   dismissRequestedAction,
   closeDeductions,
-};
+});

@@ -20,7 +20,6 @@ export async function resetCurrentUserData(userId: string): Promise<PerUserReset
     sql: `SELECT storage_path FROM user_documents WHERE user_id = ?`,
     args: [userId],
   });
-  const storagePaths = docPaths.rows.map((row) => asStr(row.storage_path));
 
   const tables = [
     "tax_facts",
@@ -41,7 +40,7 @@ export async function resetCurrentUserData(userId: string): Promise<PerUserReset
     counts[table] = asNum(res.rowsAffected);
   }
 
-  await Promise.all(storagePaths.map((storagePath) => deleteBlob(storagePath)));
+  await Promise.all(docPaths.rows.map((row) => deleteBlob(asStr(row.storage_path))));
 
   /* Memory.deleteThread, not raw SQL: Mastra owns the cascade (messages, memory, vectors). */
   let mastraThreadsDeleted = 0;
@@ -54,6 +53,8 @@ export async function resetCurrentUserData(userId: string): Promise<PerUserReset
     await Promise.all(threads.map((thread) => memory.deleteThread(thread.id)));
     mastraThreadsDeleted = threads.length;
   }
+  /* After the threads: one that survived still shows [SSN-1], which must not be given to a new number. */
+  await db.execute({ sql: `DELETE FROM id_vault WHERE user_id = ?`, args: [userId] });
   return {
     domainRowsDeleted:
       counts.tax_facts +

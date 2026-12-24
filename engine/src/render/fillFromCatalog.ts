@@ -13,6 +13,7 @@ import {
 import { type Catalog, type FieldInventory } from "../catalog.js";
 import { getFormatter } from "../defineForm.js";
 import { formatDollars } from "../money.js";
+import { assertNoPlaceholderValue } from "../placeholders.js";
 import { type AnyFormField, type EvaluatedForm } from "../types.js";
 
 export interface RenderedWidget {
@@ -84,7 +85,7 @@ function setText(ctx: WriterCtx, fieldId: string, widgetName: string, value: str
   const written = trySetTextWithFallback(field, value);
   if (written === null) {
     ctx.warnings.push(
-      `fieldId=${fieldId} widget=${widgetName} setText failed even after stripping separators (value="${value}").`,
+      `fieldId=${fieldId} widget=${widgetName} setText failed even after stripping separators (${value.length} characters).`,
     );
     return;
   }
@@ -282,6 +283,8 @@ function fillByType(
   value: unknown,
   jurisdiction: string,
 ): boolean {
+  // The one check at fill time, on the raw value: a federal comb would strip "[SSN-1]" down to "1".
+  assertNoPlaceholderValue(value, "fillFromCatalog");
   // A per-field formatter override bypasses formatDollars and coerceTextValue.
   const override = getFormatter(inv.fieldId);
 

@@ -50,8 +50,82 @@ These settings are for Cade as a server, in development. The desktop app has its
 | `CANON_URL` | Where Canon is (default `http://127.0.0.1:4112`) |
 | `CANON_TIMEOUT_MS` | The cap on one call to Canon (default 5 minutes) |
 | `DECISION_REVIEW` | `off` skips grounding; the verdict stays `pending` |
+| `REDACT_IDS` | `1` reads uploads on this computer and shows the model tokens like `[SSN-1]` in place of ID numbers, names and addresses. Off by default; restart Cade after a change. See [ID redaction](#id-redaction) |
+| `READER_NODE_PATH` | A Node to read files with, for a build of Cade that is one program and no Node itself. Default: the Node that runs Cade |
 | `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files |
 | `AGENT_API_TOKEN` | Gates the port when it is reachable beyond localhost. With it, Cade believes the caller's `x-openreturn-user-id` header |
+
+## ID redaction
+
+With `REDACT_IDS=1` (or `true`, `on`) on Cade as a server, no file goes to a model. The desktop app does not use this yet: it sends files and words as they are. Cade reads an upload on this computer, the one that runs OpenReturn, puts a token in place of each ID number, name, address and contact detail found in it, and sends the model that text. The same happens to what you type. His tools get the real values, so those are what is stored and printed on the forms. The chat keeps the tokens: the web app put the values back in it, and nothing does since that was deleted. [What is not covered](#what-is-not-covered) is below: read it before you rely on this.
+
+| Token | Stands for |
+| --- | --- |
+| `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too |
+| `[RTN-1]`, `[ACCT-1]` | A bank routing number, an account number |
+| `[ID-1]` | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a driver's license, a policy, claim, loan, card or member number |
+| `[NAME-1]` | One word of a person's name, so a first and a last name are two tokens. An initial and a suffix (Jr, III) stay |
+| `[ORG-1]` | A company, a school or another organization: an employer, a payer, a lender, a daycare, a charity. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond |
+| `[ADDR-1]`, `[CITY-1]`, `[ZIP-1]` | A street line, a city, a ZIP code. The state stays, because it decides the return |
+| `[PHONE-1]`, `[EMAIL-1]` | A phone number, an email address. The help lines of the IRS and other public offices stay |
+| `[DOB-1982-1]` | A date of birth. The year stays, because age rules need it |
+
+A token belongs to one filing and stays the same from turn to turn, so the model can still tell two people apart. A letter marks another way the same value is written: `[SSN-1b]` is `[SSN-1]` with other dashes, or with only its last four digits.
+
+### How a document is read
+
+- **What can be read:** a PDF with text, the filled fields of a PDF form, a scanned page, and a photo (JPEG, PNG or WebP).
+- **It all happens on this computer.** Text recognition for scans and photos runs here too, with the language data that was installed with Cade. Reading a file opens no connection. It is done in a process of its own, which is ended when a page takes two minutes or three gigabytes of memory: that page is then named as not read.
+- **The columns are kept,** so a value still stands under its box label. What is only drawn (a logo, a signature, a check mark by hand) is not in the text.
+- **How much:** 40 pages of a file, and 15 of them scans or photos, within seven minutes. A page with more than 1,000 names and numbers is no page of a tax document and is not read.
+- **What can't be read is not sent:** a password-protected or damaged file, a form that only Adobe Reader can open, a scan too blurry to trust. Under the file's name the chat says what was not read, and Cade asks for a better copy or for the values.
+- **A word that was hard to read is marked** for Cade, who asks you to confirm it.
+- **Last year's return** is read the same way, up to 300 pages, 60 of them scans, within 22 minutes. A page that was not read is named among the warnings on the return's card.
+
+### What is not covered
+
+It misses some values, names and employers most of all. Measured in December 2026 on made-up people and documents, with no live model, and with nothing on file yet, which is the hardest case: a value that is on file is looked for in every later text. The faults that these texts showed were fixed where they could be, so expect somewhat more on new ones.
+
+| Still readable to the model, all or in part | In 495 chat messages | On 304 digital forms |
+| --- | --- | --- |
+| Tax IDs, bank account and routing numbers, phone numbers, emails | 6 of 115 | 0 of 811 |
+| Dates of birth | 4 of 37 | 0 of 46 |
+| Names of the taxpayer and the family | 32 of 307 | 42 of 1,082 |
+| Names of others on a form: a doctor, an officer, a payroll clerk | | 48 of 262 |
+| Street lines | 1 of 48 | 0 of 688 |
+| Cities | 15 of 70 | 21 of 685 |
+| ZIP codes | 0 of 38 | 8 of 598 |
+| Employers, payers, lenders | 47 of 152 | 33 of 422 |
+| License, policy, claim and like numbers | 4 of 20 | 12 of 184 |
+
+The six in the first row are the ends of five numbers ("ending in 4471") and a foreign account number. Those stay as typed, as said below.
+
+Scans and photos do worse than digital files, faxes worst. Of 66 new pictures, 8 faxes were refused. At first something private to a person could be read on 3 of the 22 phone photos, 3 of the 22 office scans and 5 of the 14 faxes that were read. With those faults fixed it is 2 of the faxes.
+
+What is missed, and what stays on purpose:
+
+- **A name or an address that nothing points to.** A name is found by a label ("Employee's name"), by the field or the question it answers, or because the filing holds it already. "My neighbor Haruki lent me $5,000" reaches the model as you typed it, while a common first name ("my neighbor Tom") is found. So does a city with no state or ZIP code after it in most sentences ("a place in Oakland").
+- **A company that only its name gives away.** One is found by a label, by the last word of its name ("Acorn Dental", "First Republic Bank"), at the head of a document or over its address, and by what is said of it ("my 1099 from", "sent me a W-2", "my broker is"). "We like Costco" stays. So does a name that is an ordinary word where the cue is weak ("my Discover card"), and a security that someone holds, because the return names it.
+- **A name that is also a word.** Grant, Page or Will is covered in a field for a name, in your answer when Cade asks for one, after words like "my last name is" or "my son", and next to another part of the name. It stays anywhere else.
+- **A date of birth that nothing calls one.** It is found by a label, "born" or "birthday", the head of its column, its field, or Cade's question. "I turned 65 on 4/12/2025" stays as typed, because the other dates of a return decide the tax. A date that could have its day or its month first ("12.04.1982") is not stored: Cade asks for the month as a word.
+- **What stays on purpose:** amounts, your state and county, the year of birth, every date that is not a date of birth, and the names of funds and securities in a list of trades. Together they can still point to a person.
+- **Digits with no label.** They could be an amount, so they are left as typed.
+  - A bank account number is covered once you say what it is ("account number 4455667788"), name a bank account near eight digits or more ("checking at Chase, 4455667788"), or give it in answer to Cade's question. Seven digits or fewer inside a longer answer ("Capital One 8977881") stay.
+  - Eight digits that read as a date ("Chase 10121985") need the label, or else the question or the word "routing" on the line and no other account number in the message.
+  - A tax ID with unusual spacing and no label ("666 123 456", "12 3456789") stays; "SSN 666 123 456" is covered.
+  - The end of a number ("the last four are 9917") and a foreign account number (IBAN) stay.
+- **Text pasted from a form.** A label covers the one number beside it, so an account, policy, state ID or control number that the paste moved away from its label can stay readable. A tax ID written with its dashes doesn't depend on a label, and stays only right after a word that makes it something else ("Invoice 666-12-3456"). An upload doesn't have this problem: upload the form instead.
+- **A misread scan.** Text recognition can take one digit for another without a mark. Check the numbers on the return against your documents. A name, a town or a number is hidden by its look, its label or what stands beside it, so where it and those were misread too, it stays as it was read. A letter or an X alone in its box can be missing with no word of it: check the box 12 codes and the boxes that are ticked. Handwriting is read badly or not at all.
+- **Whose number it is.** A token says what kind of number it stands for, so your SSN can't go in a field for an EIN. It doesn't say whose, and your spouse's SSN would be taken in the field for yours: check both on the forms.
+- **A request made to Canon directly.**
+- **Your data on disk.** `documents/` keeps each file, and `app.db` holds the facts and the token table (`id_vault`) as plain text.
+
+### What else it changes
+
+- **Where it works.** In chat (your messages, replayed history, Cade's working memory), uploads, tool results, last year's return, Ask The Tax Code and the grounding requests to Canon.
+- **A last check.** Before a chat request leaves, Cade looks in it for what the filing holds: a tax ID, a routing or phone number, an all-digit account number of eight digits or more, an email address, a date of birth more than three years back, a street line, or a first and a last name side by side. It can't find what was never put on file. If one is still there the request is not sent, and the turn fails with a message that gives a count and no value.
+- **Logs.** Trace exports are off, and a log line reads "Details withheld (REDACT_IDS)", with the error's class when the logger is given the error itself.
+- **Turning it off.** Files go to the model again. Earlier conversations still hold tokens: tools keep resolving them. A fact, assumption or decision that holds a literal token (`[ID-1]`) no vault entry stands behind is refused, on or off.
 
 ## Inside
 
@@ -63,6 +137,8 @@ cade/
 │   ├── skills/       the rules for each document type and topic, loaded when one comes up
 │   ├── tools/        core/ (facts, assumptions, decisions, case state, generate-tax-documents), ingest/ (document readers), entities/ (record-business, record-rental, …), deductions/
 │   ├── workflows/    reviewDecision (grounding through Canon), askTurn (Ask The Tax Code threads)
+│   ├── documents/    REDACT_IDS: reads an uploaded file on this computer (PDF text, form fields, scans and photos) and gives its text with tokens in it
+│   ├── redact/       REDACT_IDS: what finds numbers, names and addresses, the tool wrapper that swaps tokens for real values, the attachment guard and the last check on a request
 │   ├── canon/        client.ts: the MCP client, Cade's only path to Canon
 │   ├── db/           app.db: facts, assumptions, decisions, filings, Ask threads, review runs; the document store
 │   ├── server/       /app routes, the user middleware, storage, the console logger

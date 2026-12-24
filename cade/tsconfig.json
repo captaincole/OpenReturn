@@ -20,6 +20,12 @@
       "@openreturn/sources": ["../sources/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "evals/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "scripts/**/*.ts",
+    "evals/**/*.ts",
+    "vitest.config.ts"
+  ],
   "exclude": ["node_modules", ".mastra"]
 }

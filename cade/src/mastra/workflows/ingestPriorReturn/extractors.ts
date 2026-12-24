@@ -6,9 +6,8 @@
  */
 
 import type { z } from "zod";
-import { modelReadsPdf } from "../../models";
 import { mergeIntoBundle, type ExtractedGroupBundle } from "./mergeBundle";
-import { buildVisionMessages, EXTRACT_RENDER_SCALE } from "./pdfPages";
+import type { ReturnPages } from "./returnPages";
 import {
   californiaCoreExtractSchema,
   federalAmtCarryoversExtractSchema,
@@ -19,7 +18,6 @@ import {
   federalSchedule1ExtractSchema,
 } from "./schemas";
 import type { ExtractionGroup, ExtractionGroupKind } from "./triage";
-import { runVisionJudge } from "./visionJudge";
 
 export type { ExtractedGroupBundle } from "./mergeBundle";
 
@@ -93,7 +91,7 @@ const SCHEMAS: Record<ExtractionGroupKind, z.ZodType> = {
 
 export async function extractFormGroup(
   group: ExtractionGroup,
-  bytes: Uint8Array,
+  pages: ReturnPages,
   expectedYear: number,
 ): Promise<{
   kind: ExtractionGroupKind;
@@ -102,17 +100,15 @@ export async function extractFormGroup(
   outputTokens: number;
 }> {
   const prompt = `Extract from tax year ${expectedYear} forms (${group.formCodes.join(", ")}) on pages ${group.pages.join(", ")}.`;
-  const messages = await buildVisionMessages(prompt, bytes, group.pages, {
-    scale: EXTRACT_RENDER_SCALE,
-    useNativePdf: modelReadsPdf("cade"),
+  const judged = await pages.ask({
+    step: "extract",
+    id: `prior-year-${group.id}`,
     label: group.id,
+    instructions: PROMPTS[group.kind],
+    prompt,
+    pages: group.pages,
+    schema: SCHEMAS[group.kind],
   });
-  const judged = await runVisionJudge(
-    `prior-year-${group.id}`,
-    PROMPTS[group.kind],
-    messages,
-    SCHEMAS[group.kind],
-  );
   return {
     kind: group.kind,
     data: judged.output,
@@ -123,7 +119,7 @@ export async function extractFormGroup(
 
 export async function extractAllGroups(
   groups: readonly ExtractionGroup[],
-  bytes: Uint8Array,
+  pages: ReturnPages,
   expectedYear: number,
   onGroupDone?: (completed: number) => Promise<void>,
 ): Promise<ExtractedGroupBundle> {
@@ -133,7 +129,7 @@ export async function extractAllGroups(
   };
   let completed = 0;
   for (const group of groups) {
-    const res = await extractFormGroup(group, bytes, expectedYear);
+    const res = await extractFormGroup(group, pages, expectedYear);
     bundle.tokens.input += res.inputTokens;
     bundle.tokens.output += res.outputTokens;
     mergeIntoBundle(bundle, res.kind, res.data);

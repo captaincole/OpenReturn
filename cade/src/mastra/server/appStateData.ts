@@ -1,13 +1,14 @@
-import { priorYearWorkpaper } from "@openreturn/engine";
 import type { PlanItem } from "../agents/cade.workingMemory";
 import { resolveOwnerFilingForYear } from "../db/filings";
 import { listPriorYearRuns } from "../db/priorYearIngestRuns";
 import { listDocuments, uploadsById, type UserDocumentRow } from "../db/userDocuments";
 import { deductionsView } from "../deductions/state";
 import { loadAndEvaluateScenario } from "../loadScenario";
+import { redactIds } from "../models";
 import { attachedDocumentIds, attachmentForWeb } from "../tools/core/attachments";
 import { buildCaseStateForScenario } from "../tools/core/caseState";
 import { incomeSoFar } from "../tools/core/incomeSoFar";
+import { workpaperOf } from "../workflows/ingestPriorReturn/workpaper";
 import { DEMO_TAX_YEAR } from "./demoSession";
 
 /*
@@ -42,6 +43,7 @@ export async function buildAppState(userId: string, authEmail: string | null, pl
   return {
     taxpayerFirstName: caseState.filingInfo.taxpayerFirstName ?? null,
     authEmail: caseState.authEmail,
+    redacting: redactIds(),
     plan,
     factCount: caseState.factCount,
     decisionCount: caseState.decisionRows.length,
@@ -52,7 +54,7 @@ export async function buildAppState(userId: string, authEmail: string | null, pl
     incomeSoFar: incomeSoFar(scenario),
     deductions: deductionsView(scenario),
     priorYear: {
-      workpaper: priorYearWorkpaper(scenario),
+      workpaper: workpaperOf(scenario, priorYearRuns),
       runs: priorYearRuns,
     },
     attachments: scenario.attachments.map((attachment) => attachmentForWeb(attachment, uploads)),

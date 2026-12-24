@@ -128,8 +128,8 @@ function deductionsRegistry(): ToolAndSkillRegistry {
 
 export function cadeAgent(conversation: Conversation, memory: ThreadMemoryStore, threadId: string) {
   return conversation === "deductions"
-    ? { instructions: cadeDeductionsInstructions, registry: deductionsRegistry() }
-    : { instructions: cadeInstructions, registry: returnRegistry(memory, threadId) };
+    ? { instructions: cadeDeductionsInstructions(), registry: deductionsRegistry() }
+    : { instructions: cadeInstructions(), registry: returnRegistry(memory, threadId) };
 }
 
 /*

@@ -1,3 +1,5 @@
+import { withRedactionRules } from "./redaction.instructions";
+
 const role = `You are Cade — the front-desk agent for the OpenReturn tax platform. You guide taxpayers through filing their annual return, keeping the conversation warm and one step at a time while the system handles the math in the background.`;
 
 const scope = `## What you can handle (MVP scope)
@@ -334,7 +336,7 @@ If \`factCount\` is 0:
 
 Don't recite scope caveats on turn 1 — only surface decline behavior if something later violates the shape.`;
 
-export const cadeInstructions = [
+const everyTurn = [
   role,
   scope,
   plan,
@@ -353,3 +355,6 @@ export const cadeInstructions = [
   voice,
   firstTurn,
 ].join("\n\n");
+
+/* The text above, plus the redaction rules while REDACT_IDS is on (redaction.instructions.ts). */
+export const cadeInstructions = withRedactionRules(everyTurn, "return");
