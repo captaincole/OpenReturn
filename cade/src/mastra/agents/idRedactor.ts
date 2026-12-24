@@ -263,8 +263,12 @@ function withoutMastraMetadata<T extends { providerOptions?: unknown }>(item: T)
 const PROMPT_PARTS = /^(?:text|reasoning|tool-(?:call|result|approval-(?:request|response)))$/;
 const isKnownPart = (part: Part) => PROMPT_PARTS.test(part.type ?? "") || isFilePart(part);
 
+/* As long as an answer gets, in characters. A file's text is no answer. */
+const ANSWER = 300;
+
 async function tokenizePrompt(entries: Prompt, tokenizer: FileTokenizer): Promise<Prompt> {
   const prompt: Prompt = [];
+  let lastReply = "";
   for (const entry of entries) {
     const message = withoutMastraMetadata(entry);
     if (message.role === "system") {
@@ -273,11 +277,14 @@ async function tokenizePrompt(entries: Prompt, tokenizer: FileTokenizer): Promis
       prompt.push({ ...message, content });
       continue;
     }
-    /* A bare reply needs no label here: the message hooks stored it as tokens. */
     const parts = (message.content as unknown as Part[])
       .map(withoutMastraMetadata)
       .map((part) => (isKnownPart(part) ? part : { type: "text", text: ATTACHMENT_WITHHELD }));
-    const content = await tokenizeParts(parts, tokenizer, "");
+    /* The question again, which says as well what a bare reply is not: "Which county?" "Harris". */
+    const isAnswer = message.role === "user" && textOf(parts).length <= ANSWER;
+    const labels = isAnswer ? replyContext(lastReply) : "";
+    const content = await tokenizeParts(parts, tokenizer, labels);
+    if (message.role === "assistant") lastReply = textOf(parts) || lastReply;
     /* A message whose only part was a reasoning block with an ID has nothing left to send. */
     if (content.length) prompt.push({ ...message, content } as unknown as Prompt[number]);
   }

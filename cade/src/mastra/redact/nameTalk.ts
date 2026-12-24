@@ -1,4 +1,5 @@
 import type { Found } from "./idFields";
+import { answersTo, asksYes } from "./idQuestion";
 import { FIRM, NO_NAME } from "./nameLabels";
 import { inSlot, isBusiness, isSomeone, isWrap, looksNamed, type Person, personAt } from "./people";
 import {
@@ -274,47 +275,47 @@ export const namesInText = (src: string): Span[] => [
   ...beforeCues(src),
 ];
 
-/* Whether Cade's message asks for a person's name. */
-const REQUEST = /\b(?:tell|give|share|type|enter|provide|confirm|need|send|spell)\b/i;
-const ASKS_NAME = /\bnames?\b|\bwho(?:['\u2019]s| is| are| was)\b|\bwhat should i call you\b/i;
+/* Whether a question asks for a person's name. */
+const ASKS_NAME =
+  /\b(?:sur)?names?\b|\bwho(?:['\u2019]s| is| are| was| am i)\b|\bwhose\b|\bwhich (?:one )?of you\b|\bwhat should i call you\b/i;
 const THING = `(?:${FIRM}|form|file|fund|plan|street|county|city|insurer|insurance|trust|agency|account|property|activity)`;
 const OF_THING = new RegExp(
   `\\b${THING}(?:['\u2019]s?)?\\b[^.?!]*\\bnames?\\b|\\bnames? of (?:the|your|this|that|each|any) (?:\\w+ )?${THING}\\b|\\bwho (?:is|was|are|were) (?:the|your) (?:\\w+ )?${THING}\\b`,
   "i",
 );
+const asksName = (asked: string) => ASKS_NAME.test(asked) && !OF_THING.test(asked);
 /*
- * Whether it does, and `direct`: what was asked last, or first of several things, is what
- * the reply begins with. "Did your name change?" asks for a yes. `all`: for more than one.
+ * "Which county?" "Harris": what answers a question for a place or a job in a word or two
+ * is no person, whoever else has that name.
  */
-const WHAT = /\b(?:what|who|which|whose)\b|\bnames?\W*$/i;
-function nameQuestion(message: string, reply: string) {
-  const asked = (message.slice(-4000).match(/[^.?!\n]+[.?!]*/g) ?? []).filter(
-    (each) => each.includes("?") || REQUEST.test(each),
+const ASKS_OTHER = /\b(?:county|parish|state|occupation|profession|job|work as|for a living)\b/i;
+export const otherAnswers = (reply: string, context: string): Span[] =>
+  (answersTo(context, reply, (asked) => ASKS_OTHER.test(asked) && !asksName(asked)) ?? []).filter(
+    ({ start, end }) =>
+      /^(?:(?:i|we|it|(?:i|it|that)['\u2019][ms]|live|in|the) )*[^\s:(]+(?: [^\s(]+)?$/i.test(
+        reply.slice(start, end).trim(),
+      ),
   );
-  const isIt = (each: string) => ASKS_NAME.test(each) && !OF_THING.test(each);
-  if (!asked.some(isIt)) return undefined;
-  /* "Software engineer" answers the last one, "Brown, engineer" the first as well. */
-  const answered = /[,;\n]| and /.test(reply) ? [asked.at(-1)!, asked[0]] : [asked.at(-1)!];
-  const direct = answered.find((each) => isIt(each) && (WHAT.test(each) || REQUEST.test(each)));
-  return { direct: !!direct, all: /\b(?:names|kids|children|dependents)\b/i.test(direct ?? "") };
-}
 
 /* What stands before the name in an answer. */
 const LEADS_IN =
-  /^(?:(?:hi|hello|hey|yes|yep|no|nope|ok|okay|sure|oh|its?|it['\u2019]s|i|i['\u2019]?m|am|this|is|was|my|his|her|their|the(?= (?:first|last|full|legal|name))|first|last|full|legal|maiden|name|name['\u2019]?s|names|are|call|me|just)[,.!: ]+)*(?=\S)/i;
+  /^\s*(?:(?:hi|hello|hey|yes|yep|no|nope|ok|okay|sure|oh|its?|it['\u2019]s|i|i['\u2019]?m|am|this|is|was|my|his|her|their|the(?= (?:first|last|full|legal|name))|first|last|full|legal|maiden|name|name['\u2019]?s|names|are|call|me|just)[,.!: ]+)*/i;
 const PART = /(?<![\w-])(?:first|last|middle|maiden)(?: is|['\u2019]s|:) (?=\p{L})/giu;
 const WORD = new RegExp(`${WORD_START}\\p{L}[\\p{L}\\p{M}'\u2019-]*`, "gu");
 /*
- * The names in a reply to such a question: what it begins with, whatever word that is,
- * and then every word with a capital that is no everyday word. In small letters that is
- * a common given name with what follows it, or the whole of a short answer.
+ * The names in a reply to such a question: what the part that answers it begins with,
+ * whatever word that is, and then every word with a capital that is no everyday word. In
+ * small letters that is a common given name with what follows it, or the whole of a short answer.
  */
 export function namesInReply(src: string, from: number, context: string): Span[] {
   const reply = src.slice(from);
-  const question = nameQuestion(context, reply);
-  if (!question) return [];
-  const start = from + (LEADS_IN.exec(reply)?.[0].length ?? 0);
-  const found = question.direct ? listAt(src, start, "any", question.all) : [];
+  const answers = answersTo(context, reply, asksName);
+  if (!answers) return [];
+  const found = answers.flatMap(({ asked, start, isMore }) => {
+    if (isMore || asksYes(asked)) return [];
+    const at = from + start + LEADS_IN.exec(reply.slice(start))![0].length;
+    return listAt(src, at, "any", /\b(?:names|kids|children|dependents)\b/i.test(asked));
+  });
   for (const { index, 0: part } of reply.matchAll(PART))
     found.push(...listAt(src, from + index + part.length, "any"));
   const words = [...reply.matchAll(WORD)];

@@ -209,10 +209,32 @@ describe("the name of a company", () => {
     expect(orgs("I'm retired", EMPLOYER)).toEqual([]);
     expect(orgs("none", EMPLOYER)).toEqual([]);
     expect(orgs("City of San Jose", EMPLOYER)).toEqual([]);
-    expect(orgs("I have two: Kroger and Best Buy", EMPLOYER)).toEqual(["Kroger"]);
+    expect(orgs("I have two: Kroger and Best Buy", EMPLOYER).sort()).toEqual([
+      "Best Buy",
+      "Kroger",
+    ]);
     for (const reply of ["why do you need it?", "ok", "my mother in law", "I'll upload it later"])
       expect(orgs(reply, EMPLOYER)).toEqual([]);
     expect(orgs("Best Buy", replyContext("Did you sell any stock?"))).toEqual([]);
+  });
+
+  it.each([
+    "Which employers did you have?",
+    "Where did your wife work last year?",
+    "Do you have another W-2?",
+    "Who paid you the interest?",
+    "Which charity?",
+    "I need two things:\n1. Your employer's name\n2. Your job there",
+  ])("as the answer to %j", (question) => {
+    for (const [reply, names] of [
+      ["Yes, from Panera", ["Panera"]],
+      ["Sage & Clay", ["Sage & Clay"]],
+      ["Discover", ["Discover"]],
+      ["Yes", []],
+      ["the IRS", []],
+      ["just one", []],
+    ] as const)
+      expect(orgs(reply, replyContext(question)), reply).toEqual(names);
   });
 });
 

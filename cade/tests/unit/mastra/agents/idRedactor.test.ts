@@ -136,6 +136,17 @@ describe("IdRedactor", () => {
     expect(out[1].content.parts[0]).toEqual({ type: "text", text: "[RTN-1] / [ACCT-1]" });
   });
 
+  it("reads an answer against its question in the finished prompt too", async () => {
+    process.env.REDACT_IDS = "1";
+    const text = (role: string, said: string) => ({
+      role,
+      content: [{ type: "text", text: said }],
+    });
+    const prompt = [text("assistant", "Which county do you live in?"), text("user", "Harris")];
+    const out = await new IdRedactor().processLLMRequest({ prompt, requestContext } as never);
+    expect(out!.prompt[1].content).toEqual([{ type: "text", text: "Harris" }]);
+  });
+
   it("omits a signed block that holds an ID and its legacy copy, preserving safe signatures", async () => {
     process.env.REDACT_IDS = "1";
     const reasoning = "The W-2 shows 666-12-3456.";

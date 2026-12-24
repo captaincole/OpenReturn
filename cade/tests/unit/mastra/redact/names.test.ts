@@ -278,6 +278,28 @@ describe("in a reply to a question for a name", () => {
   ])("%j: %j", (question, reply, expected) => {
     expect(names(reply, replyContext(question))).toEqual(expected);
   });
+
+  const LIST =
+    "I need a few details:\n\n1. Your **full legal name**\n2. Your job\n3. Your last name before";
+  it.each([
+    [LIST, "Okonedo Adeyemi, nurse, Banks", ["Okonedo", "Adeyemi", "Banks"]],
+    [LIST, "linda brown, nurse, price", ["linda", "brown", "price"]],
+    [LIST, "1. Rose Banks\n2. Mason\n3. ng", ["Rose", "Banks", "ng"]],
+    ["To start:\n- Occupation\n- Full name", "Baker, Price Winters", ["Price", "Winters"]],
+    ["Your last name, please?", "Banks", ["Banks"]],
+    ["Got it. **Last name** next.", "Ng", ["Ng"]],
+    ["Let's start with the basics: your full legal name.", "rose banks", ["rose", "banks"]],
+    ["Could you give me your surname?", "Long", ["Long"]],
+    ["Who am I speaking with?", "Price Winters", ["Price", "Winters"]],
+    ["Whose W-2 is this?", "Okonedo's", ["Okonedo"]],
+    ["Which of you has the HSA?", "Banks", ["Banks"]],
+    ["Which county do you live in?", "Harris", []],
+    ["What county is that in?", "I'm in Travis County", []],
+    ["What's your occupation?", "Mason", []],
+    ["Which states did you live in?", "Dana: Texas", ["Dana"]],
+  ])("of several, or put in another way: %j: %j", (question, reply, expected) => {
+    expect(names(reply, replyContext(question)).sort()).toEqual([...expected].sort());
+  });
 });
 
 describe("in the prose of a statement", () => {

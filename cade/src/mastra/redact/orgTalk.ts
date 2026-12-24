@@ -1,8 +1,9 @@
 import type { Found } from "./idFields";
+import { type Answer, answersTo } from "./idQuestion";
 import { FIRM } from "./nameLabels";
 import { isLabelText, isPersonName, isPublicBody, NO_ANSWER } from "./orgWords";
 import { isState } from "./placeWords";
-import { fold, isEverydayText, isOwnText, isOwnWord, MONTH } from "./words";
+import { fold, hasCapital, isEverydayText, isOwnText, isOwnWord, MONTH } from "./words";
 
 /*
  * The names of employers, payers, banks and schools in what people type: "I have a W-2
@@ -76,8 +77,8 @@ function named(src: string, start: number, phrase: string, strict: boolean): Spa
     ? isOwnText(phrase)
     : !second && isOwnWord(fold(first)) && (first === first.toUpperCase() || first.length < 3);
   const isPublic = isPublicBody(phrase) || BOTH_PUBLIC.test(src.slice(start + phrase.length));
-  /* A first name alone, "Nancy sent me", is for names.ts. */
-  const isOne = isPersonName(phrase);
+  /* A first name alone, "Nancy sent me", is for names.ts. "Sage & Clay" is a shop. */
+  const isOne = isPersonName(phrase) && !/^\S+ & \S+$/.test(phrase);
   if (strict && (LETTERS.test(phrase) || (isOne && !/\p{L}{2}.* \p{L}{2}/u.test(phrase))))
     return undefined;
   const no = ours || isPublic || isLabelText(phrase) || NO_FIRM.test(phrase) || DATES.test(phrase);
@@ -128,16 +129,16 @@ export const orgsInTalk = (src: string): Span[] => [
   }),
 ];
 
-/* Whether Cade asks what a company, a bank or a school is called. */
+/* Whether Cade asks what a company, a bank or a school is called, or whose a form is. */
 const ASKS = new RegExp(
-  `\\b(?:names? of (?:the|your|this|that|each|any|his|her|their) (?:\\w+ ){0,2}(?:${FIRM})|(?:${FIRM})(?:['\u2019]s?)? (?:\\w+ )?names?|(?:which|what) (?:${FIRM})|who (?:is|was|are) (?:the|your) (?:\\w+ )?(?:${FIRM})|where (?:do|did) you work|who (?:do|did) you work for)\\b[^?]*\\?`,
-  "i",
+  `\\b(?:names? of (?:the|your|this|that|each|any|his|her|their) (?:\\w+ ){0,2}(?:${FIRM})|(?:${FIRM})(?:['\u2019]s?)? (?:\\w+ )?names?|(?:which|what) (?:\\w+ )?(?:${FIRM}|compan(?:y|ies)|charit(?:y|ies))s?|who (?:is|was|are|else is) (?:the|your) (?:\\w+ )?(?:${FIRM})|where (?:do|did|does) (?:\\w+ ){1,2}(?:work|bank)|who (?:do|did|does) (?:\\w+ ){1,2}(?:work for|bank with)|who (?:paid|pays|sent|issued|services|holds)|(?:who|where) (?:is|was|are|were) (?:it|this|that|they|the [\\w-]+) from|another (?:${FORMS}|job|employer))(?!\\p{L})`,
+  "iu",
 );
 const LEADS_IN =
-  /^(?:(?:hi|hello|yes|yep|sure|ok|okay|oh|its?|it['\u2019]s|i|work|worked|for|at|with|this|is|was|my|the name is|name is|employer is|called|just)[,.: ]+)+/i;
+  /^\s*(?:(?:hi|hello|yes|yep|sure|ok|okay|oh|its?|it['\u2019]s|i|work|worked|for|from|at|with|this|is|was|my|the name is|name is|employer is|called|just)[,.: ]+)*/i;
 /* In small letters these make a sentence, or are said of a person: "why do you need it", "my uncle". */
 const SENTENCE =
-  /(?<!\p{L})(?:i|you|he|she|we|they|it|me|this|that|there|who|what|which|why|how|when|where|is|are|am|do|does|did|have|has|had|can|could|will|would|should|see|skip|later|maybe|ok|okay|sure|yes|thanks?|please|let|wait|just|two|three|several|many|mother|father|mom|dad|sister|brother|aunt|uncle|cousin|friend|neighbor|nanny|sitter|babysitter|wife|husband)(?!\p{L})/iu;
+  /(?<!\p{L})(?:i|you|he|she|we|they|it|me|one|didn['\u2019]t|this|that|there|who|what|which|why|how|when|where|is|are|am|do|does|did|have|has|had|can|could|will|would|should|see|skip|later|maybe|ok|okay|sure|yes|thanks?|please|let|wait|just|two|three|several|many|mother|father|mom|dad|sister|brother|aunt|uncle|cousin|friend|neighbor|nanny|sitter|babysitter|wife|husband)(?!\p{L})/iu;
 function isWholeAnswer(answer: string): boolean {
   const words = answer.split(/\s+/);
   if (words.length > 6 || NO_ANSWER.test(answer) || !/\p{L}{2}/u.test(answer)) return false;
@@ -150,15 +151,28 @@ function isWholeAnswer(answer: string): boolean {
 }
 /* The answer as a whole, "best buy", or the names a sentence has: "I have two: Kroger and Lowe's". */
 export function orgsInReply(src: string, from: number, context: string): Span[] {
-  if (!ASKS.test(context)) return [];
   const text = src.slice(from);
-  const start = from + (LEADS_IN.exec(text)?.[0].length ?? 0);
-  const [phrase] = src
-    .slice(start)
-    .split(/[.!?](?:\s|$)|[,;:\n(]| (?:and|but|since|from|in) (?=\p{Ll}|\d)/u);
-  if (isWholeAnswer(phrase.trim())) return [{ start, end: start + phrase.trimEnd().length }];
-  return [...text.matchAll(PHRASES)].flatMap(({ index }) => {
-    const span = phraseAt(src, from + index);
-    return span && !isEverydayText(src.slice(span.start, span.end)) ? [span] : [];
+  const answers = answersTo(context, text, (asked) => ASKS.test(asked));
+  if (!answers) return [];
+  const startOf = ({ start }: Answer) => from + start + LEADS_IN.exec(text.slice(start))![0].length;
+  const whole = answers.flatMap((answer) => {
+    const start = startOf(answer);
+    const [phrase] = src
+      .slice(start)
+      .split(/[.!?](?:\s|$)|[,;:\n(]| (?:and|but|since|from|in) (?=\p{Ll}|\d)/u);
+    const fits = !answer.isMore && isWholeAnswer(phrase.trim());
+    return fits ? { start, end: start + phrase.trimEnd().length } : [];
   });
+  const more = answers.filter(({ isMore }) => isMore).map(startOf);
+  const starts = whole.length > 0 ? [] : [...text.matchAll(PHRASES)].map(({ index }) => index);
+  return [
+    ...whole,
+    ...more
+      .filter((start) => hasCapital(src.slice(start)))
+      .flatMap((at) => phraseAt(src, at) ?? []),
+    ...starts.flatMap((index) => {
+      const span = phraseAt(src, from + index);
+      return span && !isEverydayText(src.slice(span.start, span.end)) ? [span] : [];
+    }),
+  ];
 }

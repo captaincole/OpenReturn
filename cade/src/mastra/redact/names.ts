@@ -6,7 +6,7 @@ import { fieldKind } from "./kinds";
 import { namesInColumns } from "./nameColumns";
 import { nameLabel } from "./nameLabels";
 import { namesByShape } from "./nameShapes";
-import { namesInReply, namesInText } from "./nameTalk";
+import { namesInReply, namesInText, otherAnswers } from "./nameTalk";
 import { hasFormWord, isBusiness, isPerson, looksNamed, type Person, personAt } from "./people";
 import { isEverydayText, isGiven, isOneWord, isOwnText } from "./words";
 
@@ -143,8 +143,12 @@ export function findNames({ src, from }: Reading, context: string): Found[] {
     ...(asked ? namesInReply(own, from, context) : []),
     ...inText(text).map(({ start, end }) => ({ start: start + from, end: end + from })),
   ];
+  const others = asked ? otherAnswers(text, context) : [];
+  const isOther = ({ start, end }: Span) =>
+    others.some((other) => start >= from + other.start && end <= from + other.end);
   const seen = new Set<number>();
   return spans
+    .filter((span) => !isOther(span))
     .filter(({ start }) => !seen.has(start) && seen.add(start))
     .map((span) => ({ ...span, kind: "NAME", explicit: true }));
 }

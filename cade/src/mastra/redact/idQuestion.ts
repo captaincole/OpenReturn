@@ -13,9 +13,9 @@ const TAIL = 4000;
 const SENTENCE_END = /[.?!](?![.?!])[*_"')\]]*(?=\s)/g;
 const IS_QUESTION = /\?[*_"')\]]*$/;
 const IS_LIST_ITEM = /^(?:[-*\u2022]|\d{1,2}[.)])\s/;
-/* "Please share your account number.": a request with no question mark. */
+/* "Please share your account number.", "Let's start with your name.", "**Last name** next.": no question mark. */
 const IS_REQUEST =
-  /^\W*(?:(?:please|now|next|then|also|first|and|so|ok(?:ay)?|great|thanks)[, ]+)*(?:give|send|share|tell|type|enter|provide|confirm|let me know|i(?:['\u2019]?ll| will)? (?:also |still )?need|can|could)\b/i;
+  /\b(?:give|send|share|tell|type|enter|provide|confirm|spell|need|let me know)\b|^\W*(?:\w+[, ]+)?(?:can|could|let['\u2019]?s|first up)\b|\bnext\W*$/i;
 
 function sentencesOf(message: string): string[] {
   return message
@@ -46,6 +46,64 @@ export function replyContext(message: string): string {
     .at(-1);
   return !question || tail.endsWith(question) ? tail : `${tail}\n${question}`;
 }
+
+const asks = (sentence: string) =>
+  IS_QUESTION.test(sentence) || IS_REQUEST.test(sentence) || IS_LIST_ITEM.test(sentence);
+
+/* "Did your name change?" asks for a yes, "Could you give me your name?" for the name. */
+const ASKS_YES =
+  /^\W*(?:(?:and|so|also|or) )?(?:is|are|was|were|do|does|did|has|have|had|will|would|should|can|could)\b(?!.*\b(?:tell|give|share|type|enter|provide|confirm|send|spell)\b)/i;
+export const asksYes = (asked: string) => ASKS_YES.test(asked);
+
+/*
+ * The parts of a reply that answer what `isWanted` tells of the things a message asks:
+ * the last of them, and where the reply has parts of its own, "Rose Banks, 4/5/1980, nurse",
+ * each the one it stands for. Undefined where the message asks for no such thing.
+ */
+export interface Answer {
+  asked: string;
+  start: number;
+  end: number;
+  /* A later part of a reply to one question: "Kroger, Target". */
+  isMore?: boolean;
+}
+export function answersTo(
+  message: string,
+  reply: string,
+  isWanted: (asked: string) => boolean,
+): Answer[] | undefined {
+  const all = [
+    ...new Set(
+      sentencesOf(message)
+        /* "I need a few details:" is only the head of its list. */
+        .filter(
+          (each, index, { length }) => asks(each) && !(each.endsWith(":") && index < length - 1),
+        )
+        .flatMap((each) => each.split(CLAUSES)),
+    ),
+  ];
+  if (!all.some(isWanted)) return undefined;
+  /* "What's your name, and are we filing for 2025?" */
+  const open = all.filter((each) => !asksYes(each));
+  const asked = open.some(isWanted) ? open : all;
+  const lines = partsOf(reply, /[^\n]+/g);
+  const parts = asked.length > 1 && lines.length >= asked.length ? lines : partsOf(reply, PARTS);
+  const isList = asked.length > 1 && IS_LIST_ITEM.test(asked[0]);
+  const last = { asked: asked.at(-1)!, ...parts[0] };
+  const each = parts.map((part, index) =>
+    asked.length > 1
+      ? { asked: asked[index], ...part }
+      : { asked: asked[0], ...part, isMore: index > 0 },
+  );
+  const answers = isList || asked.length === 1 ? each : [last, ...(parts.length > 1 ? each : [])];
+  return answers.filter((answer) => answer.asked && isWanted(answer.asked));
+}
+const PARTS = /(?:(?! and )[^,;\n])+/g;
+const partsOf = (reply: string, pattern: RegExp) =>
+  [...reply.matchAll(pattern)].flatMap(({ index, 0: part }) => {
+    const lead = /^\s*(?:(?:[-*\u2022]|\d{1,2}[.)]|and)\s+)?/.exec(part)![0].length;
+    return part.length > lead ? [{ start: index + lead, end: index + part.length }] : [];
+  });
 
 const BANK =
   /\b(?:accounts?|accts?|a\/c|routing|rtn|aba|deposit|checking|savings|bank(?:ing)?)(?![a-z])/i;
@@ -106,7 +164,7 @@ const ASKS_IDENTIFIER = [
  */
 function asksFor(message: string, wanted: RegExp[]): boolean {
   const asked = sentencesOf(message)
-    .filter((each) => IS_QUESTION.test(each) || IS_REQUEST.test(each) || IS_LIST_ITEM.test(each))
+    .filter(asks)
     .flatMap((each) => each.split(CLAUSES));
   const other = (clause: string) => ASKS_OTHER.test(clause);
   /* "What premium does policy number …" asks for the premium, "What's the control number in box d" for the number. */
@@ -136,9 +194,8 @@ export const asksForIdentifier = (message: string) => asksFor(message, ASKS_IDEN
 const AGAIN_IT = /\b(?:it|that|this|the (?:full|whole|complete|right|correct|year|month|day))\b/i;
 function asksAmongOthers(message: string, wanted: RegExp): boolean {
   return sentencesOf(message).some((sentence, index, all) => {
-    const asks = IS_QUESTION.test(sentence) || IS_REQUEST.test(sentence);
-    if ((asks || IS_LIST_ITEM.test(sentence)) && wanted.test(sentence)) return true;
-    return asks && AGAIN_IT.test(sentence) && wanted.test(all[index - 1] ?? "");
+    if (!asks(sentence)) return false;
+    return wanted.test(sentence) || (AGAIN_IT.test(sentence) && wanted.test(all[index - 1] ?? ""));
   });
 }
 /* Not one Cade already has: "your phone number [PHONE-1]". */
