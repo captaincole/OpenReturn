@@ -189,7 +189,7 @@ flowchart TD
   T5g([catalog-fill golden]) -.-> F
   T6([npm test: scenario goldens]) -.-> S6
   T7([compareFiled root causes · knownMismatches]) -.-> S7
-  T8([npm run e2e]) -.-> S8
+  T8([e2e:intake]) -.-> S8
 
   classDef test fill:#eef6ee,stroke:#3a7a3a,color:#1f3d1f;
   class T3,T4,T5,T5g,T6,T7,T8 test;
@@ -210,7 +210,7 @@ flowchart TD
 | Scenario PDFs | `npm run test:pdf -- <name>` | A changed PDF fill |
 | Comparison kit | `npx tsx scripts/compareFiled/cli.ts <folder>` | Lines that differ from a filed return, and their root causes |
 | Desktop window | `npm --prefix desktop run e2e` | A tool or a screen that breaks in the real app window. No model. |
-| E2E, through the retired web app | `npm run e2e`, `npm run e2e:madison` | A broken web app, ingest tool, or document generation. Covers Alex, and Madison (`tcb-ca-005`) through the Deductions tab. |
+| Intake with a real model, in the desktop window | `npm --prefix desktop run e2e:intake` | A broken screen, ingest tool, or document generation. Covers Alex, and Madison (`tcb-ca-005`) through her deductions. |
 
 `npm test` runs before every commit and checks values only. `npm run
 test:pdf` must pass before a pull request merges. Run the desktop window
