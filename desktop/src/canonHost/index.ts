@@ -1,7 +1,7 @@
 /*
  * Canon in the desktop app is Canon's own code (canon/src/mastra/workflows): the same
- * prompts, search, statute round and citation checks as the web app's Canon. On the web,
- * Cade calls it over MCP; here cadeHost/canonClient.ts calls the two tools below. The
+ * prompts, search, statute round and citation checks as Canon's own server. A Cade that runs as a
+ * server calls it over MCP; here cadeHost/canonClient.ts calls the two tools below. The
  * bundler swaps the parts that need a server (see cadeBundle.ts).
  */
 import { answerQuestion, type AskStepLog } from "../../../canon/src/mastra/workflows/ask";

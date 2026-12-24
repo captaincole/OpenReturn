@@ -1,6 +1,5 @@
 /*
- * Cade's answers as formatted text: lists, bold, tables. The same two libraries as the
- * web app, in this app's colors.
+ * Cade's answers as formatted text: lists, bold, tables, in this app's colors.
  */
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";

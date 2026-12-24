@@ -57,7 +57,7 @@ The core TY2025 federal tax calculations in OpenReturn's TypeScript engine ([19 
 - **Ask The Tax Code.** Ask a tax question and get a short answer with numbered citations into a library of more than 500 IRS and FTB documents.
 - **A live draft return.** Each new fact runs the engine again. The 1040, the CA 540 and their schedules update as you talk.
 - **Your data stays local.** Your return is one SQLite file and a documents folder on your computer. Your API key stays in the system's key store.
-- **Any model.** Use Anthropic, or any OpenAI-compatible server such as Ollama. The smallest model we recommend is **Gemma 4 31B**; it runs the full flow locally, document reading included. See [Evals](#evals).
+- **Any model.** Use Anthropic, or any OpenAI-compatible server such as Ollama. The smallest model we recommend is **Gemma 4 31B**, which can read documents. We have not yet tested a local model through a whole return in the desktop app. See [Evals](#evals).
 
 ## Before you use this — read honestly
 
@@ -94,11 +94,10 @@ The desktop app runs the code of `cade/`, `canon/` and `engine/` in one process.
 | --- | --- | --- |
 | [`desktop/`](desktop/) | **The app.** One window for your returns, documents, forms, Ask the Tax Code and the reference library. Tauri: a small Rust kernel and a React page. | [desktop/README.md](desktop/README.md) |
 | [`cade/`](cade/) | **Cade, your AI CPA.** The conversational agent: intake, document reading, facts, decisions, form generation. Built with Mastra. | [cade/README.md](cade/README.md) |
-| [`canon/`](canon/) | **Canon, your tax attorney.** The IRS and FTB reference library, hybrid search, Ask The Tax Code, and the judges that ground Cade's decisions. Built with Mastra; also an MCP server. | [canon/README.md](canon/README.md) |
+| [`canon/`](canon/) | **Canon, your tax attorney.** The IRS and FTB reference library, hybrid search, Ask The Tax Code, and the judges that ground Cade's decisions. Built with Mastra. | [canon/README.md](canon/README.md) |
 | [`engine/`](engine/) | The form engine: facts and decisions in, evaluated and filled tax forms out. Pure TypeScript, no AI, no I/O. | [engine/README.md](engine/README.md) |
 | [`engine/builder/`](engine/builder/) | Dev-time tools that build the engine's assets from blank IRS and FTB PDFs. | [engine/builder/README.md](engine/builder/README.md) |
 | [`sources/`](sources/) | The documents the IRS and FTB publish, by tax year: blank forms, tax tables and the sidecars for the reference library. | [sources/README.md](sources/README.md) |
-| [`web/`](web/) | **Retired.** The old web app. It will be removed; use the desktop app. | [web/README.md](web/README.md) |
 | [`docs/`](docs/) | Guides for users and contributors, and the eval report. | [Documentation](#documentation) |
 
 ## What it looks like
@@ -110,8 +109,9 @@ The desktop app runs the code of `cade/`, `canon/` and `engine/` in one process.
 
 | | |
 | --- | --- |
-| <img src="static/screenshots/desktop-summary.png" alt="The summary of a 2025 return: wages of $79,000, a federal refund of $585, $3 owed to California, the three forms on the return, and the standard deduction against the itemized total" width="430"><br/>**Summary.** The refund or the amount owed, and what is still open. | <img src="static/screenshots/desktop-forms.png" alt="Forms and PDFs: the filled Form 1040 of a made-up taxpayer, next to the list of forms the return needs" width="430"><br/>**Forms.** The official PDFs, filled from the return. |
+| <img src="static/screenshots/desktop-summary.png" alt="The summary of a 2025 return: wages of $79,000, a federal refund of $585, $3 owed to California, the two forms on the return, and the standard deduction against the itemized total" width="430"><br/>**Summary.** The refund or the amount owed, and what is still open. | <img src="static/screenshots/desktop-forms.png" alt="Forms and PDFs: the filled Form 1040 of a made-up taxpayer, next to the list of forms the return needs" width="430"><br/>**Forms.** The official PDFs, filled from the return. |
 | <img src="static/screenshots/desktop-ask.png" alt="Ask the Tax Code: the 2025 HSA limit for self-only coverage, with three quotes from the Form 8889 instructions and Publication 969" width="430"><br/>**Ask the Tax Code.** Short answers, each with its quotes from the IRS and FTB text. | <img src="static/screenshots/desktop-library.png" alt="The Reference Library: the IRS and FTB documents, with tabs for the federal and the California law" width="430"><br/>**Reference Library.** The documents the answers cite, on your computer. |
+| <img src="static/screenshots/desktop-deductions.png" alt="The Deductions screen: Cade's yes or no questions about the year, each with a Yes and a No button, under the comparison of the standard and the itemized deduction" width="430"><br/>**Deductions.** Tap your answers; the app compares the standard and the itemized deduction. | <img src="static/screenshots/desktop-law.png" alt="The law reader: section 469(g)(1) of the Internal Revenue Code, highlighted in its section" width="430"><br/>**The law.** A quote opens the section it comes from. |
 
 ## Form support
 

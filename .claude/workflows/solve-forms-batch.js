@@ -3,7 +3,7 @@ export const meta = {
   description:
     "Write, test and review the rules of each form in a batch: rules with a scenario, blind fill, reconcile with other projects, tax review, fixes",
   whenToUse:
-    'On demand, to write the rules of several forms that the engine catalogs and that have no rules yet. Make one worktree per form first (branch from main, npm install). args: {corpusDbPath: <absolute path of the main checkout canon/.data/corpus.db>, forms: [{id, branch, root (the worktree, absolute), title, folder, sources, docs, scenario, scenario2, rulesDone (optional: true when the rules stage is already committed on the branch, so the run starts at the blind fill), small (optional: true for a form with eight or fewer fields to write, which gets three agents and no blind fill)}], models (optional: a model for one stage, for example {blind: "sonnet"})}. Each agent commits on its branch and never pushes; a person or the lead merges the branches one at a time.',
+    'On demand, to write the rules of several forms that the engine catalogs and that have no rules yet. Make one worktree per form first (branch from main, npm install). args: {forms: [{id, branch, root (the worktree, absolute), title, folder, sources, docs, scenario, scenario2, rulesDone (optional: true when the rules stage is already committed on the branch, so the run starts at the blind fill), small (optional: true for a form with eight or fewer fields to write, which gets three agents and no blind fill)}], models (optional: a model for one stage, for example {blind: "sonnet"})}. Each agent commits on its branch and never pushes; a person or the lead merges the branches one at a time.',
   phases: [
     {
       title: "Rules",
@@ -35,10 +35,9 @@ export const meta = {
  * rules. The rules, the tax review and the fix stay on the default model.
  */
 
-if (!args || !Array.isArray(args.forms) || !args.corpusDbPath) {
-  throw new Error("args.forms (a list) and args.corpusDbPath are required");
-}
-const CORPUS = "CORPUS_DB_PATH=" + args.corpusDbPath + " npm run corpus --";
+if (!args || !Array.isArray(args.forms)) throw new Error("args.forms (a list) is required");
+/* In a worktree the command reads the main checkout's library. */
+const CORPUS = "npm run corpus --";
 const FORMS = args.forms;
 /* The model of one stage when the caller set one, else the default: {} adds no model. */
 const STAGE_MODELS = args.models ?? {};
@@ -279,7 +278,7 @@ const rulesPrompt = (f) =>
     '10. Gates from the worktree root, all must pass: npm run typecheck, npm run lint, npm test (values only, seconds), npm run test:unit, then for your own work only: npm run test:pdf -- <your scenario name> <the form id> (fills the PDFs of your scenario and the form\'s catalog-fill check) and npm -w @openreturn/engine run test:integration -- -t "<your scenario name>" (the required-inputs check of your scenario). Do not run the full test:pdf or the full test:integration: they run on GitHub when the lead opens the pull request. Prettier only on the exact .ts files you created or changed. No absolute paths in any committed file. Never edit a catalog.json.',
     "11. " + commitRule,
     "",
-    'Do not touch cade/, web/ or the docs reports. Return the structured report. In "gates" give the pass or fail line of each gate. If you cannot finish, set done false and say why in "blocked".',
+    'Do not touch cade/, desktop/ or the docs reports. Return the structured report. In "gates" give the pass or fail line of each gate. If you cannot finish, set done false and say why in "blocked".',
   ].join("\n");
 
 const blindPrompt = (f) =>
@@ -317,7 +316,7 @@ const reconcilePrompt = (f) =>
     "4. Add each blind doubt that changes a dollar amount to QUESTIONS.md if it is not there.",
     '5. If you changed code: gates from the worktree root (npm run typecheck, npm run lint, npm test, npm run test:unit, and npm -w @openreturn/engine run test:integration -- -t "<taxpayer name>" for each made-up taxpayer of this form), prettier only on the files you changed, then commit. ' +
       commitRule,
-    "Never edit a catalog.json, another scenario's expected values, or cade/ and web/. Return the structured report.",
+    "Never edit a catalog.json, another scenario's expected values, or cade/ and desktop/. Return the structured report.",
   ].join("\n");
 
 const reviewPrompt = (f) =>

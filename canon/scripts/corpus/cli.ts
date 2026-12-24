@@ -5,9 +5,11 @@ import { runCli } from "../lib/cli";
 import { addFaceCommand } from "./addFace";
 import { addHtmlCommand } from "./addHtml";
 import { checkCommand } from "./check";
+import { citeCommand } from "./cite";
 import { fetchCommand } from "./fetch";
 import { ingestCommand } from "./ingest";
 import { lawCommand } from "./law";
+import { reads } from "./mainLibrary";
 import { outlineCommand } from "./outline";
 import { readCommand } from "./read";
 import { reembedCommand } from "./reembed";
@@ -34,13 +36,14 @@ void runCli({
     syncCommand,
     addHtmlCommand,
     addFaceCommand,
-    statusCommand,
+    reads(statusCommand),
     ingestCommand,
     reembedCommand,
-    checkCommand,
-    searchCommand,
-    outlineCommand,
-    readCommand,
+    reads(checkCommand),
+    reads(searchCommand),
+    reads(citeCommand),
+    reads(outlineCommand),
+    reads(readCommand),
     lawCommand,
   ],
 });

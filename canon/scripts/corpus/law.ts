@@ -4,6 +4,7 @@ import { lawFetchCommand, lawReembedCommand, lawSyncCommand } from "./lawBuild";
 import { lawExtractCaCommand } from "./lawExtract";
 import { lawCheckCommand, lawReadCommand, lawSearchCommand } from "./lawInspect";
 import { lawSplitCommand } from "./lawSplit";
+import { reads } from "./mainLibrary";
 
 /*
  * `corpus law <subcommand>`: the same jobs as the corpus commands, on the
@@ -15,9 +16,9 @@ import { lawSplitCommand } from "./lawSplit";
 const SUBCOMMANDS: Command[] = [
   lawSyncCommand,
   lawFetchCommand,
-  lawCheckCommand,
-  lawSearchCommand,
-  lawReadCommand,
+  reads(lawCheckCommand),
+  reads(lawSearchCommand),
+  reads(lawReadCommand),
   lawReembedCommand,
   lawExtractCaCommand,
   lawSplitCommand,

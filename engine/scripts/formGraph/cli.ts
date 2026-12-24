@@ -1,5 +1,5 @@
 /*
- * Writes docs/form-graph.md and web/data/form-graph.json: which form reads which form,
+ * Writes docs/form-graph.md: which form reads which form,
  * and which fields no scenario has checked. `npm run form-graph` runs it.
  */
 
@@ -19,7 +19,6 @@ import { FORM_LISTS, formNameKey, tier1Folders, tier1Lacking } from "../formList
 import {
   buildFormGraph,
   summarizePrivateRuns,
-  type FormGraph,
   type FormInput,
   type MissingFormInput,
   type PrivateVerifiedSummary,
@@ -31,8 +30,6 @@ import { sectionOf } from "./sections.js";
 import { analyzeStaticDependencies } from "./staticReads.js";
 
 const REPORT_PATH = resolve(ENGINE_ROOT, "../docs/form-graph.md");
-/* In the web app: its Form graph page draws the graph from this file. */
-const JSON_PATH = resolve(ENGINE_ROOT, "../web/data/form-graph.json");
 /* Aggregated private verified coverage (no taxpayer names or return values). */
 const PRIVATE_VERIFIED_PATH = resolve(ENGINE_ROOT, "scripts/formGraph/privateVerified.json");
 
@@ -104,21 +101,6 @@ function tier1FormsNotListed(): string[] {
   });
 }
 
-/* One form, edge or field on each line, so a change shows as a short diff. */
-function graphJson(graph: FormGraph): string {
-  const rows = (items: unknown[]): string =>
-    `[\n${items.map((item) => JSON.stringify(item)).join(",\n")}\n]`;
-  return [
-    `{"scenarios":${graph.scenarios}`,
-    `"forms":${rows(graph.forms)}`,
-    `"edges":${rows(graph.edges)}`,
-    `"fields":${rows(graph.fields)}`,
-    `"missing":${rows(graph.missing)}`,
-    `"unclassified":${rows(graph.unclassified)}`,
-    `"loops":${rows(graph.loops)}}\n`,
-  ].join(",\n");
-}
-
 async function main() {
   registerAllForms();
   const notListed = tier1FormsNotListed();
@@ -156,10 +138,7 @@ async function main() {
     otherNames: NOT_RETURN_FORMS,
   });
   await writeFile(REPORT_PATH, renderFormGraph(graph));
-  await writeFile(JSON_PATH, graphJson(graph));
-  console.log(
-    `Wrote ${relative(process.cwd(), REPORT_PATH)} and ${relative(process.cwd(), JSON_PATH)}`,
-  );
+  console.log(`Wrote ${relative(process.cwd(), REPORT_PATH)}`);
   if (graph.loops.length > 0) {
     console.error(`${graph.loops.length} field loop(s): see the Loops section.`);
     process.exitCode = 1;
