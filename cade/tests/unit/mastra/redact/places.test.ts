@@ -148,8 +148,23 @@ describe("an address by its form", () => {
       "State  Wages\nCO  80524\nNV  89501",
       "Employer  State  Wages\nKroger  CO  80524",
       "Employer   State   Wages\n\nKroger   CO   80524",
-      /* With no state, as the last line under a street. */
-      "{789 Elm St}\n{Springfield} {62704}",
+      /* A street that ends in "St", which "St. Louis" begins with. */
+      "{88 W Tamarack St}\n{Fort Collins}, CO  {80524}",
+      "{88 W TAMARACK ST}\n{FORT COLLINS} CO  {80524}",
+      "{1204 Elm St}\n{Reno}  NV  {89501}",
+      "sent to {1204 Elm Street}, {St}\n{Louis}, MO  {63101}",
+      /* What stands right of the street, on a wage statement in one pitch. */
+      "{PO BOX 5518}            48,210.55\n{FORT COLLINS} CO  {80524}            2 Federal tax",
+      "{PO BOX 5518}    48,210.55\n{FORT COLLINS} CO  {80524}    2 Federal tax",
+      "Walmart  TX  75210  4310",
+      "Employer      State   Wages\nWalmart Inc   TX      75210\nTarget        TX       4310",
+      /* With no state, as the last line under a street with a name or a label. */
+      "Okonedo Adeyemi\n{789 Elm St}\n{Springfield} {62704}",
+      "Mailing address: {789 Elm St}, {Apt 4}\n{Springfield} {62704}",
+      "{789 Elm St}\nAirbnb 38214",
+      "Rental property\n{789 Elm St}\nHOA 12450",
+      "Dana Whitfield\n{789 Elm St}, {Reno}, NV {89501}\nWalmart 38214",
+      "I work from home at {789 Elm St}.\nWalmart 38214",
       "{789 Elm St}\nKroger 38214\nTarget 9120",
       "{789 Elm St}\nRepairs 18250",
     ]);

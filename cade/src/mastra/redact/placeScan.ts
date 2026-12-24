@@ -1,6 +1,6 @@
 import { walk } from "./grid";
 import type { Found } from "./idFields";
-import { Claims } from "./idText";
+import { Claims, TOKEN_CHAR } from "./idText";
 import { isKindOfStreet, isLetters, streetBefore, streetWords, unitWords } from "./placeForms";
 import { isEnd, type PlaceCell, type PlaceWord, wordRowsOf } from "./placeLines";
 import {
@@ -134,9 +134,14 @@ export function addStreet(scan: Scan, words: PlaceWord[], from: number, end: num
   scan.add("ADDR", words, unit, end);
 }
 
-/* One line of an address by itself: a unit, a street with a number, a name that ends as streets do. */
-function addLine(scan: Scan, { words }: PlaceCell): boolean {
+const isToken = ({ text }: PlaceWord) => text.includes(TOKEN_CHAR);
+/*
+ * One line of an address by itself: a unit, a street with a number, a name that ends as streets
+ * do. Or one that is hidden already, with nothing beside it.
+ */
+function addLine(scan: Scan, { words, line }: PlaceCell): boolean {
   if (/^c\/o$/i.test(words[0].text)) return false;
+  if (scan.rows[line].every((cell) => cell.words.every(isToken))) return true;
   const end = words.length;
   const unit = unitStart(scan, words, 0, end);
   const alone = unitWords(scan.src, words, 0) === end;

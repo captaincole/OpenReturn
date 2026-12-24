@@ -41,9 +41,9 @@ export function rowsOf(text: string, at = 0): Cell[][] {
 }
 
 /*
- * The same rows with the cells of a line as one where a narrow gap parts them that the lines
- * over and under it do not have: "FORT COLLINS CO  80524", "2417  LARKSPUR RD". A slip of the
- * space bar, or the two spaces the post office asks for before a ZIP code, makes no column.
+ * The same rows with the cells of a line as one where a narrow gap parts them and no column of
+ * the lines over and under it begins: "FORT COLLINS CO  80524", "2417  LARKSPUR RD". A slip of
+ * the space bar, or the two spaces the post office asks for before a ZIP code, makes no column.
  */
 const NARROW = 6;
 /*
@@ -58,10 +58,21 @@ const isSetWide = (cells: Cell[]) =>
   Math.max(...gapsOf(cells)) - Math.min(...gapsOf(cells)) < 2 &&
   (/^\d/.test(cells[0].text) || cells.some(({ text }) => /\p{L},$/u.test(text)));
 export function joined(rows: Cell[][]): Cell[][] {
-  /* Or as many cells: "Employer  State  Wages" over "Kroger  CO  80524". */
-  const isColumn = (over: Cell[] = [], from: number, to: number, count: number) =>
-    (count > 2 && over.length === count) ||
-    over.some((cell, index) => index > 0 && over[index - 1].to < to && cell.from > from);
+  /* A gap over it, and a cell from one edge. Or as many cells: "Employer  State  Wages" over "Kroger  CO  80524". */
+  const isColumn = (over: Cell[] = [], left: Cell, right: Cell, count: number) => {
+    const isEdge = (one: number, other: number) =>
+      Math.abs(one - other) <= (right.to - right.from) / right.text.length;
+    return (
+      (count > 2 && over.length === count) ||
+      over.some(
+        ({ from, to }, index) =>
+          index > 0 &&
+          over[index - 1].to < right.from &&
+          from > left.to &&
+          (isEdge(from, right.from) || isEdge(to, right.to)),
+      )
+    );
+  };
   /* The next line, past an empty one. */
   const next = (row: number, way: number) =>
     rows[row + way]?.length ? rows[row + way] : rows[row + 2 * way];
@@ -72,11 +83,7 @@ export function joined(rows: Cell[][]): Cell[][] {
       const last = out.at(-1);
       /* In characters, also on a page, where a place is in points. */
       const gap = last ? cell.start - endOf(last) : Infinity;
-      if (
-        !last ||
-        gap > NARROW ||
-        beside.some((each) => isColumn(each, last.to, cell.from, cells.length))
-      )
+      if (!last || gap > NARROW || beside.some((each) => isColumn(each, last, cell, cells.length)))
         out.push(cell);
       else
         out[out.length - 1] = {

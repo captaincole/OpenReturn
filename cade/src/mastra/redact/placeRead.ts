@@ -219,14 +219,21 @@ function addAbroad(scan: Scan, words: PlaceWord[], at: number, from: number): nu
   return city + 1;
 }
 
-/* "Santa" at the end of a line, and "Fe, NM 87505" on the next. */
+/* "Santa" at the end of a line, and "Fe, NM 87505" on the next. The "St" of "88 Oak St" is its street's. */
 function addFirstWord(scan: Scan, cell: PlaceCell): void {
   const words = scan.rows[cell.line - 1]?.at(-1)?.words;
   const last = words?.at(-1);
   if (!words || !last || isEnd(last) || !isCapital(last)) return;
-  if (CITY_FIRST.has(last.text.toLowerCase()))
+  const isStreet = streetBefore(words, partStart(words, words.length, 0), words.length) > 0;
+  if (!isStreet && CITY_FIRST.has(last.text.toLowerCase()))
     scan.add("CITY", words, words.length - 1, words.length);
 }
+
+/* "Walmart  TX  75210", each word by itself: a row of a table, and a town only after its street. */
+const isRow = (scan: Scan, cell: PlaceCell, city: number, at: number, from: number) =>
+  /^ {2,}$/.test(scan.src.slice(cell.words[at - 1].end, cell.words[at].start)) &&
+  !addBefore(scan, cell.words, from, city) &&
+  !addAbove(scan, cell);
 
 /* Every address or part of one that a cell holds. */
 export function readCell(scan: Scan, cell: PlaceCell, answer = false): void {
@@ -264,7 +271,7 @@ export function readCell(scan: Scan, cell: PlaceCell, answer = false): void {
     }
     const anchor = anchorAt(scan, words, at, from);
     const abroad = anchor ? 0 : addAbroad(scan, words, at, from);
-    if (!anchor && !abroad) {
+    if (anchor ? !street && isRow(scan, cell, anchor.city, at, from) : !abroad) {
       at += 1;
       continue;
     }
