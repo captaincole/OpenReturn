@@ -115,5 +115,5 @@ export const FORM_WORDS = new Set(
   borrower borrowers lender lenders student students partner partners holder owner type status
   department treasury internal revenue service irs marketplace statements summary ptin efin nmls
   daytime sign here only rdp cusip description quantity lot patient guarantor subscriber annuitant
-  executor guardian apt dept fdic finra sipc`.split(/\s+/),
+  executor guardian parent custodial noncustodial event apt dept fdic finra sipc`.split(/\s+/),
 );

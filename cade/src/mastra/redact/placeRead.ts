@@ -105,6 +105,9 @@ function anchorAt(scan: Scan, words: PlaceWord[], at: number, from: number): Anc
   if (!proper && !ALSO_WORDS.has(code) && ((comma && LIVES.test(before)) || next))
     return { city, past, end, zip };
   if (!(comma || next) || !proper || !capital) return undefined;
+  /* "in American Samoa, Guam" are two states, and "New York, NY" is a city. */
+  const other = textOf(words.slice(city, past));
+  if (isState(other) && codeOf(other) !== code && code !== "DC") return undefined;
   const alone = city === 0 && past === at && end === words.length && !ALSO_NAMES.has(code);
   return follows || next || alone || LIVES.test(before) ? { city, past, end, zip } : undefined;
 }

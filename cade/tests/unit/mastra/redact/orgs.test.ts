@@ -247,6 +247,8 @@ describe("where a firm is", () => {
     ["I worked in Spokane, WA", ["CITY Spokane"]],
     ["I worked at Kroger, Target", ["ORG Kroger", "ORG Target"]],
     ["I bank with Chase, Texas", ["ORG Chase"]],
+    ["I live in New York, NY", ["CITY New York"]],
+    ["If you worked in American Samoa, Guam or", []],
   ])("%j", (text, expected) => expect(kinds(text)).toEqual(expected));
 });
 
