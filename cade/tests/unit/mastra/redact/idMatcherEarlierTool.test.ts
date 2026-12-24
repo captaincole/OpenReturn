@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { numbersIn } from "./numbers";
 
 /*
- * The 88 detector cases of an earlier redaction tool
- * (openreturn-pii-redaction: tests/unit/test_ssn.py, test_itin.py, test_ein.py,
+ * The 88 detector cases of an earlier redaction tool by the same author, free to
+ * use here (its tests/unit/test_ssn.py, test_itin.py, test_ein.py,
  * test_account_number.py, test_labeled_id.py), as plain text: the tool this
  * matcher's order of decisions comes from, and the standard it is held to.
  * Each row names its test. Its examples use real SSN areas; here every SSN is
