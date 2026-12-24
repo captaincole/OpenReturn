@@ -10,6 +10,10 @@ function birthDateParts(dob: string | undefined): [number, number, number] | und
   return [year, month, day];
 }
 
+/* True for a date the engine reads: MM/DD/YYYY or YYYY-MM-DD. */
+export const isReadableDate = (dob: string | undefined): boolean =>
+  birthDateParts(dob) !== undefined;
+
 /*
  * Born before January 2 of the given year: a January 1 birthday counts as the
  * day before. Undefined when the date of birth is missing or unreadable.

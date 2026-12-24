@@ -37,16 +37,21 @@ export const line12StateWages: Form540Line<"line.12_state_wages"> = (_, info) =>
 const RDP_WITHOUT_SCHEDULE_RDP =
   "An RDP filing whose California status differs from the federal one, with Schedule RDP decided not to file: line 13 combines both partners' federal AGIs, which the engine figures only on Schedule RDP (line 27, column D).";
 
+const NO_FEDERAL_RETURN =
+  "No Form 1040 files (decisions.scope.must_file_federal is false): line 13 takes federal AGI from Form 1040 line 11b, which the engine figures only on a Form 1040 that files.";
+
 /*
  * MANUAL EDIT: an RDP filing takes "the amount from the California RDP
  * Adjustments Worksheet, line 27, column D"
  * (ca-540-inst-2025::sec::line-13-federal-adjusted-gross-income-agi-from-federal-form-1040-or-form-1040-sr-line-11b::b02);
  * every other return its Form 1040 line 11b. A blank line 11b waits for an
  * answer (a gap there blanks this line by the engine's own rule), so this line
- * waits with it: sum() would read it as $0 of federal AGI.
+ * waits with it: sum() would read it as $0 of federal AGI. With no Form 1040
+ * filed there is no line to take.
  */
 export const line13FederalAgi: Form540Line<"line.13_federal_agi"> = (form, info) => {
   if (filesScheduleRdp(info)) return rdpFederalAgi(form, info);
+  if (info.mustFile?.["form-1040"]?.value === false) return unsupported(NO_FEDERAL_RETURN);
   if (isRdpFiling(info)) return unsupported(RDP_WITHOUT_SCHEDULE_RDP);
   return numberOrBlank(form["form-1040.line.11b"]);
 };

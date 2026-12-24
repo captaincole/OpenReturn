@@ -14,6 +14,7 @@ import { files8853, form8853Total } from "../8853/results.js";
 import { line13OverCopies } from "../8889/priorExcess.js";
 import { sumOverCopies } from "../8889/results.js";
 import { form8992Line8o, form8992Line9Hold } from "../8992/receivers.js";
+import { businessIncomeGap } from "../schedule-c/bindings.js";
 import { withLaterCopies as withLaterScheduleSECopies } from "../schedule-se/copies.js";
 import { answerBindings } from "./answerBindings.js";
 import { canceledDebtHold, line8c } from "./canceledDebt.js";
@@ -37,8 +38,8 @@ const NO_FORM_4797_BOX = "No Form 4797 business-property sale scenario yet.";
 export function register(): void {
   defineForm<Schedule1, Schedule1FilingInfo>("schedule-1", {
     bindings: {
-      // MANUAL EDIT: line 3 = Schedule C line 31, every business (the engine evaluates one Schedule C copy).
-      "0.line.3": (_, info) => info.businessIncome,
+      // MANUAL EDIT: line 3 = Schedule C line 31, every business (the engine evaluates one Schedule C copy); the gap when one is a gap.
+      "0.line.3": (_, info) => businessIncomeGap(info) ?? info.businessIncome,
       // MANUAL EDIT: line 7 = 1099-G box 1 less a 2025 repayment (irs-1040-inst-2025::sec::line-7::b01; remainingBindings.ts).
       "0.line.7": line7,
       // MANUAL EDIT: line 8b = W-2G box 1 plus the stated winnings with no W-2G (resolveInfo.ts; irs-1040-inst-2025::sec::line-8b::b01).

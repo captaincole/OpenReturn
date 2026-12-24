@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { draftFilename } from "../core/draftStatus";
 import type { FilingRecord, FilingStore } from "../core/filingStore";
 import type {
   EngineEvaluationSummary,
@@ -73,7 +74,7 @@ export function FormsView(props: {
         await store.saveUserDocument({
           filingId: filing.id,
           category: "drafts",
-          filename: `${summary.taxYear}-${activeForm.formId}.pdf`,
+          filename: draftFilename(summary, activeForm.formId),
           mimeType: "application/pdf",
           bytes: rendered.pdfBytes,
           draftOf: { formId: activeForm.shortId, taxYear: summary.taxYear },
@@ -88,9 +89,9 @@ export function FormsView(props: {
   }
 
   async function exportPdf() {
-    if (!pdfBytes || !activeForm || !kernel.blobs.saveExportPdf) return;
+    if (!pdfBytes || !summary || !activeForm || !kernel.blobs.saveExportPdf) return;
     const saved = await kernel.blobs.saveExportPdf(
-      `${summary?.taxYear ?? 2025}-${activeForm.formId}.pdf`,
+      draftFilename(summary, activeForm.formId),
       pdfBytes,
     );
     if (saved) setPdfStatus(`Exported to ${saved}`);

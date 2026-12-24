@@ -9,6 +9,7 @@ import {
   type InventoryMethod,
   type ScopedDepreciation,
 } from "../../facts/index.js";
+import { isUnsupported } from "../../lineAmount.js";
 import { roundDollars } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
@@ -152,6 +153,19 @@ function line31(info: ScheduleCFilingInfo) {
         netProfit(business, onReturn),
     )
   );
+}
+
+/*
+ * Why the businesses' profits have no total for Schedule 1 line 3: each reason that makes
+ * line 31 of a copy a gap. The engine evaluates one Schedule C copy, so Schedule 1 does not
+ * see the line 31 of a later business.
+ */
+export function businessIncomeGap(info: ScheduleCFilingInfo): Unsupported | undefined {
+  const gaps = (info.businesses ?? [])
+    .map((_, scheduleCCopyIndex) => line31({ ...info, scheduleCCopyIndex }))
+    .filter(isUnsupported);
+  const reasons = new Set(gaps.map((gap) => gap.reason));
+  return reasons.size > 0 ? unsupported([...reasons].join(" ")) : undefined;
 }
 
 /*

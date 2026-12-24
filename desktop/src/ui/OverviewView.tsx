@@ -1,7 +1,7 @@
 import type { FilingRecord, OpenQuestionRecord, PriorYearRunRecord } from "../core/filingStore";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { NavSection } from "./App";
-import { formatMoney } from "./format";
+import { formatMoney, returnStatus, UNFINISHED_NOTE } from "./format";
 
 export function OverviewView(props: {
   filing: FilingRecord | null;
@@ -43,6 +43,7 @@ export function OverviewView(props: {
   const requiredForms = (summary?.forms ?? []).filter((form) => form.required);
   const unresolvedQuestions = openQuestions.filter((question) => question.status === "open");
   const stillNeeded = summary ? summary.pendingFactCount + summary.pendingDecisionCount : 0;
+  const unfinished = returnStatus(summary) === "Unfinished";
   const fedDed = summary?.deductions.comparison.federal;
   const caDed = summary?.deductions.comparison.ca;
 
@@ -117,16 +118,16 @@ export function OverviewView(props: {
                 background: summary?.readyToFile ? "var(--positive-fg)" : "var(--warning-fg)",
               }}
             />
-            <span className="text-[17px] font-semibold">
-              {summary?.readyToFile ? "Ready for review" : "In progress"}
-            </span>
+            <span className="text-[17px] font-semibold">{returnStatus(summary)}</span>
           </div>
           <div className="mt-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
             {!summary
               ? "Calculating…"
-              : stillNeeded === 0
-                ? "Every answer is in."
-                : `${stillNeeded} answers still needed`}
+              : unfinished
+                ? "No result yet"
+                : stillNeeded === 0
+                  ? "Every answer is in."
+                  : `${stillNeeded} answers still needed`}
           </div>
         </div>
       </div>
@@ -160,15 +161,19 @@ export function OverviewView(props: {
               <div className="text-[15px] font-semibold">
                 {summary?.readyToFile
                   ? "This return is ready for review."
-                  : stillNeeded > 0
-                    ? `Cade still needs ${stillNeeded} answers for this return.`
-                    : "Cade is ready to continue this return."}
+                  : unfinished
+                    ? UNFINISHED_NOTE
+                    : stillNeeded > 0
+                      ? `Cade still needs ${stillNeeded} answers for this return.`
+                      : "Cade is ready to continue this return."}
               </div>
               <div className="mt-0.5 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
                 {unresolvedQuestions.length > 0
                   ? `${unresolvedQuestions.length} open ${unresolvedQuestions.length === 1 ? "question waits" : "questions wait"} for you. `
                   : ""}
-                Cade asks one thing at a time; you can also add a document.
+                {unfinished
+                  ? "Continue with Cade to see what is missing."
+                  : "Cade asks one thing at a time; you can also add a document."}
               </div>
             </div>
             <div className="flex shrink-0 gap-2">

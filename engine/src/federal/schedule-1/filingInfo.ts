@@ -1,5 +1,6 @@
 import type { OtherIncomeItem } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Unsupported } from "../../types.js";
 import type { Form172FilingInfo } from "../172/filingInfo.js";
 import type { Form2106FilingInfo } from "../2106/filingInfo.js";
 import type { Form3903FilingInfo } from "../3903/filingInfo.js";
@@ -12,6 +13,7 @@ import type { Form8621FilingInfo } from "../8621/filingInfo.js";
 import type { Form8814FilingInfo } from "../8814/filingInfo.js";
 import type { Form8992FilingInfo } from "../8992/filingInfo.js";
 import type { Form982FilingInfo } from "../982/filingInfo.js";
+import type { ScheduleCFilingInfo } from "../schedule-c/filingInfo.js";
 import type { ScheduleSEFilingInfo } from "../schedule-se/filingInfo.js";
 import type { EducatorExpensesPaid } from "./adjustments.js";
 
@@ -41,11 +43,15 @@ export interface Schedule1FilingInfo
     Pick<Form4684FilingInfo, "form4684SectionB">,
     Pick<Form7206FilingInfo, "form7206Plans" | "form7206Line5" | "form2555Filers">,
     Pick<Form982FilingInfo, "canceledDebtIncome" | "canceledDebtGap" | "canceledDebtWaits">,
+    Pick<ScheduleCFilingInfo, "businesses" | "businessKeys">,
     Pick<ScheduleSEFilingInfo, "scheduleSEPeople"> {
   /** Line 14 with its box: Armed Forces storage fees claimed with no Form 3903, cents kept. */
   armedForcesStorageFees?: number;
-  /** Line 3: Schedule C line 31 summed over every business; undefined when any line 31 is blank. */
-  businessIncome?: number;
+  /**
+   * Line 3: Schedule C line 31 summed over every business; undefined when any line 31 is blank,
+   * a gap when a spouse's business is not on this return.
+   */
+  businessIncome?: number | Unsupported;
   /**
    * A business fact is on this return (spouse's and unreadable ones too). Line 10
    * tells a waiting line 3 (true) from no business (false).

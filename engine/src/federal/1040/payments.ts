@@ -156,11 +156,11 @@ export function line32(form: Form, info: Form1040FilingInfo) {
   );
 }
 
-// MANUAL EDIT: a blank line 32 counts as 0 only when it is final.
-export const line33 = (form: Form, info: Form1040FilingInfo) =>
-  refundableCreditsFinal(form, info) === true
-    ? sum(form["line.25d"], form["line.26"], form["line.32"])
-    : undefined;
+// MANUAL EDIT: a blank line 32 counts as 0 only when it is final; the lines are read first, so line 33 is blank behind their gap.
+export function line33(form: Form, info: Form1040FilingInfo) {
+  const total = sum(form["line.25d"], form["line.26"], form["line.32"]);
+  return refundableCreditsFinal(form, info) === true ? total : undefined;
+}
 
 // MANUAL EDIT: line 34 (overpaid) only when line 33 exceeds line 24; blank otherwise.
 export function line34(form: Form) {

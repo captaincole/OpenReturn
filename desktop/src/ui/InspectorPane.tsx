@@ -385,6 +385,29 @@ export function InspectorPane(props: {
         </div>
       )}
 
+      {/* Why an unfinished return has no result */}
+      {summary && summary.notHandled.length > 0 && (
+        <div>
+          <div
+            className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+            style={{ color: "var(--text-tertiary)" }}
+          >
+            Why There Is No Result ({summary.notHandled.length})
+          </div>
+          <div className="space-y-2 text-[13.5px]">
+            {summary.notHandled.map((gap) => (
+              <div
+                key={gap.reason}
+                className="rounded-lg border px-3 py-2.5 break-words"
+                style={{ background: "var(--warning-bg)", color: "var(--warning-fg)" }}
+              >
+                {gap.reason}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Open questions. The upload cards are in the conversation that asked (UploadCards). */}
       {activeQuestions.length > 0 && (
         <div>

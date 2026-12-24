@@ -6,7 +6,7 @@ import type { FilingRecord } from "../core/filingStore";
 import type { TaxPictureData } from "../core/lastYearPicture";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { NavSection } from "./App";
-import { formatMoney } from "./format";
+import { formatMoney, returnStatus, UNFINISHED_NOTE } from "./format";
 import { IconAsk, IconLibrary } from "./Icons";
 import { TaxPictureView } from "./TaxPictureView";
 
@@ -63,7 +63,7 @@ function ReturnCard(props: {
               : { background: "var(--warning-bg)", color: "var(--warning-fg)" }
           }
         >
-          {!card ? "Calculating…" : card.readyToFile ? "Ready for review" : "In progress"}
+          {card ? returnStatus(card) : "Calculating…"}
         </span>
       </div>
 
@@ -77,9 +77,11 @@ function ReturnCard(props: {
         <span className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
           {stillNeeded === null
             ? " "
-            : stillNeeded === 0
-              ? "Cade has every answer this return needs."
-              : `${stillNeeded} answers still needed.`}
+            : returnStatus(card) === "Unfinished"
+              ? UNFINISHED_NOTE
+              : stillNeeded === 0
+                ? "Cade has every answer this return needs."
+                : `${stillNeeded} answers still needed.`}
         </span>
         <div className="flex shrink-0 gap-2">
           <button onClick={() => props.onOpen("overview")} className="desktop-btn">

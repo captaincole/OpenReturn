@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FilingInfo } from "../../src/filingInfo.js";
-import { pendingInputs, readyToFile } from "../../src/pendingInputs.js";
+import { nothingToAsk, pendingInputs, readyToFile } from "../../src/pendingInputs.js";
 import type { BaseFormField, DerivationResult, EvaluatedForm } from "../../src/types.js";
 
 const ok = <T>(value: T): DerivationResult<T> => ({
@@ -59,7 +59,12 @@ const run = (
 describe("pendingInputs", () => {
   it("is empty for a complete return", () => {
     const pending = run([form("a", ok(true), [field("a.1", ok(5))])]);
-    expect(pending).toEqual({ pendingDecisions: [], pendingFacts: [], pendingAssumptions: [] });
+    expect(pending).toEqual({
+      pendingDecisions: [],
+      pendingFacts: [],
+      pendingAssumptions: [],
+      notHandled: [],
+    });
     expect(readyToFile(pending)).toBe(true);
   });
 
@@ -92,6 +97,7 @@ describe("pendingInputs", () => {
       pendingDecisions: ["decisions.a", "decisions.b"],
       pendingFacts: ["wages.a", "wages.z"],
       pendingAssumptions: [],
+      notHandled: [],
     });
   });
 
@@ -109,7 +115,31 @@ describe("pendingInputs", () => {
       pendingDecisions: [],
       pendingFacts: [],
       pendingAssumptions: [],
+      notHandled: [],
     });
+  });
+
+  it("is not ready to file while a gap leaves the tax blank: the gap is named, not asked", () => {
+    const root = { fieldId: "schedule-e.1.line.41", reason: "No route for box 6." };
+    const tax = field("form-1040.line.24", blocked({ behindGap: root }));
+    const pending = run([form("form-1040", ok(true), [tax])]);
+    expect(pending).toEqual({
+      pendingDecisions: [],
+      pendingFacts: [],
+      pendingAssumptions: [],
+      notHandled: [root],
+    });
+    expect(nothingToAsk(pending)).toBe(true);
+    expect(readyToFile(pending)).toBe(false);
+  });
+
+  it("names no gap while an answer is pending: it can still settle the gap", () => {
+    const root = { fieldId: "form-1040.line.18", reason: "Waits for the loss method." };
+    const tax = field("form-1040.line.24", blocked({ behindGap: root }));
+    const pending = run([form("form-1040", ok(true), [tax], ["decisions.loss_method"])]);
+    expect(pending.pendingDecisions).toEqual(["decisions.loss_method"]);
+    expect(pending.notHandled).toEqual([]);
+    expect(readyToFile(pending)).toBe(false);
   });
 
   it("asks for identity slots the resolver could not read", () => {

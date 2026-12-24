@@ -1,3 +1,5 @@
+import type { EngineEvaluationSummary } from "../engine/engineClient";
+
 export function formatMoney(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
   return value.toLocaleString("en-US", {
@@ -21,6 +23,16 @@ export function formatValuePreview(value: unknown): string {
   const text = JSON.stringify(value);
   return text.length > 90 ? `${text.slice(0, 90)}…` : text;
 }
+
+/** Where a return stands: with every answer in, the engine can still be unable to figure its result. */
+export function returnStatus(
+  summary: Pick<EngineEvaluationSummary, "readyToFile" | "notHandled"> | null | undefined,
+): "Ready for review" | "Unfinished" | "In progress" {
+  if (summary?.readyToFile) return "Ready for review";
+  return summary?.notHandled.length ? "Unfinished" : "In progress";
+}
+
+export const UNFINISHED_NOTE = "OpenReturn cannot figure the result of this return yet.";
 
 export function verdictMeta(verdict: string | null): {
   label: string;

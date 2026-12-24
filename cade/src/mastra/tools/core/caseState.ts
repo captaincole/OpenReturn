@@ -72,7 +72,7 @@ export function buildCaseStateForScenario(scenario: EvaluatedScenario) {
   const summaries: EvaluatedFormSummary[] = [summarizeForm(form1040), summarizeForm(form540)];
 
   const pending = pendingInputs(scenario);
-  const { pendingDecisions, pendingFacts, pendingAssumptions } = pending;
+  const { pendingDecisions, pendingFacts, pendingAssumptions, notHandled } = pending;
 
   return {
     summaries,
@@ -86,6 +86,7 @@ export function buildCaseStateForScenario(scenario: EvaluatedScenario) {
       sourceNote,
     })),
     readyToFile: readyToFile(pending),
+    notHandled,
     /* The documents the return must include; the model never sees a document id. */
     attachments: scenario.attachments.map(attachmentForCade),
     /*
@@ -167,6 +168,13 @@ const attachmentsField = z
     "Documents the return must include that are not tax forms. Each one with supplied false is a document the return must include and does not have yet: its key is also in pendingFacts. Ask for it with request-document-upload, with the key as documentType and the title in the card title. After the taxpayer uploads it, call attach-document with the key; never record it with record-tax-facts. kind taxpayer_statement is a statement the taxpayer writes; kind from_another_person is a document another person signed (an appraiser, for example). about names the business or the item it is for.",
   );
 
+/* What the engine could not figure: get-case-state and generate-tax-documents both say it. */
+export const notHandledField = z
+  .array(z.object({ fieldId: z.string(), reason: z.string() }))
+  .describe(
+    "Why the return has no total tax, refund or amount owed, each reason once, with the line where it starts. Filled only when nothing is pending.",
+  );
+
 const moneyLine = z
   .number()
   .nullable()
@@ -176,7 +184,7 @@ export const getCaseState = createTool({
   id: "get-case-state",
   requestContextSchema: cadeRequestContextSchema,
   description:
-    "Returns live case state: per-form summaries (must-file + line count + blockers), aggregated pending decisions and missing facts across all forms, the assumptions the return rests on, the documents the return must include (attachments), whether it is ready to file, and money convenience fields (wages, AGI, tax, withholding, refund/owed). Call at the start of every turn to know what's required, what's blocked, and what to ask next. The user is identified automatically — pass only the tax year.",
+    "Returns live case state: per-form summaries (must-file + line count + blockers), aggregated pending decisions and missing facts across all forms, the assumptions the return rests on, the documents the return must include (attachments), whether it is ready to file, what the engine cannot figure (notHandled), and money convenience fields (wages, AGI, tax, withholding, refund/owed). Call at the start of every turn to know what's required, what's blocked, and what to ask next. The user is identified automatically — pass only the tax year.",
   inputSchema: z.object({
     year: z.number().int().describe("Tax year (e.g. 2025)"),
   }),
@@ -192,7 +200,10 @@ export const getCaseState = createTool({
     ),
     readyToFile: z
       .boolean()
-      .describe("False while any decision, fact or assumption is pending. A CPA still reviews."),
+      .describe(
+        "False while any decision, fact or assumption is pending, and while notHandled has entries. A CPA still reviews.",
+      ),
+    notHandled: notHandledField,
     attachments: attachmentsField,
     money: z
       .object({
@@ -212,7 +223,7 @@ export const getCaseState = createTool({
       })
       .nullable()
       .describe(
-        "null while pendingDecisions or pendingFacts has entries: the values are not final. With assumptions in use, the values rest on the taxpayer's rough amounts.",
+        "null while pendingDecisions or pendingFacts has entries: the values are not final. With assumptions in use, the values rest on the taxpayer's rough amounts. With notHandled entries, a null line can be one the engine could not figure.",
       ),
     factCount: z.number(),
     hasPriorYearReturn: z
@@ -248,6 +259,7 @@ export const getCaseState = createTool({
       pendingAssumptions: state.pendingAssumptions,
       assumptionsInUse: state.assumptionsInUse,
       readyToFile: state.readyToFile,
+      notHandled: state.notHandled,
       attachments: state.attachments,
       money,
       factCount,
