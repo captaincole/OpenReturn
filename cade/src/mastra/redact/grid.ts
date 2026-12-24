@@ -46,20 +46,37 @@ export function rowsOf(text: string, at = 0): Cell[][] {
  * space bar, or the two spaces the post office asks for before a ZIP code, makes no column.
  */
 const NARROW = 6;
+/*
+ * A line of an address set wide, "Fort  Collins,  CO  80524": every word by itself with the same
+ * gap, and a number before them or a comma among them, which a row of a table has not.
+ */
+const gapsOf = (cells: Cell[]) =>
+  cells.slice(1).map((cell, index) => cell.start - endOf(cells[index]));
+const isSetWide = (cells: Cell[]) =>
+  cells.length > 2 &&
+  cells.every(({ text }) => !text.includes(" ")) &&
+  Math.max(...gapsOf(cells)) - Math.min(...gapsOf(cells)) < 2 &&
+  (/^\d/.test(cells[0].text) || cells.some(({ text }) => /\p{L},$/u.test(text)));
 export function joined(rows: Cell[][]): Cell[][] {
-  const isColumn = (cells: Cell[] = [], from: number, to: number) =>
-    cells.some((cell, index) => index > 0 && cells[index - 1].to < to && cell.from > from);
+  /* Or as many cells: "Employer  State  Wages" over "Kroger  CO  80524". */
+  const isColumn = (over: Cell[] = [], from: number, to: number, count: number) =>
+    (count > 2 && over.length === count) ||
+    over.some((cell, index) => index > 0 && over[index - 1].to < to && cell.from > from);
   /* The next line, past an empty one. */
   const next = (row: number, way: number) =>
     rows[row + way]?.length ? rows[row + way] : rows[row + 2 * way];
   return rows.map((cells, row) => {
-    const beside = [next(row, -1), next(row, 1)];
+    const beside = isSetWide(cells) ? [] : [next(row, -1), next(row, 1)];
     const out: Cell[] = [];
     for (const cell of cells) {
       const last = out.at(-1);
       /* In characters, also on a page, where a place is in points. */
       const gap = last ? cell.start - endOf(last) : Infinity;
-      if (!last || gap > NARROW || beside.some((each) => isColumn(each, last.to, cell.from)))
+      if (
+        !last ||
+        gap > NARROW ||
+        beside.some((each) => isColumn(each, last.to, cell.from, cells.length))
+      )
         out.push(cell);
       else
         out[out.length - 1] = {

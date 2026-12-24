@@ -259,18 +259,21 @@ export function findPlaces({ src, from }: Reading, context: string): Found[] {
   const scan = new Scan(src, from);
   if (said) readSaid(scan, said, context);
   else if (questions.size > 0) readAnswer(scan, questions);
-  readRows(scan, scan.rows);
+  /* First the lines that a narrow gap parts, whole. */
+  const cells = scan.rows;
+  scan.rows = joinedRowsOf(src, cells);
+  readRows(
+    scan,
+    scan.rows.map((row, index) => (row === cells[index] ? [] : row)),
+  );
+  scan.rows = cells;
+  readRows(scan, cells);
   for (let index = 1; index < scan.rows.length; index += 1) {
     if (scan.hinted(index - 1)) for (const cell of scan.rows[index - 1]) readHeading(scan, cell);
     if (scan.hinted(index - 1) || scan.hinted(index)) readBreak(scan, index - 1);
   }
   readLabels(scan);
   readZeros(scan);
-  /* What is left where a narrow gap parts an address. */
-  const rows = joinedRowsOf(src, scan.rows);
-  const changed = rows.map((cells, index) => (cells === scan.rows[index] ? [] : cells));
-  scan.rows = rows;
-  readRows(scan, changed);
   readStateless(scan);
   return field && isRulesPlace(context)
     ? scan.found.filter(({ kind }) => kind === "ADDR")

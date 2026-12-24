@@ -144,7 +144,9 @@ describe("an address by its form", () => {
       "{2417  LARKSPUR HOLLOW RD}\n{FORT COLLINS}  CO {80524}",
       "{903  QUENTIN AVE} {UNIT B}\n{LAS CRUCES}  NM  {88001}",
       "{12 Elm Street}\n{Denver}  CO {80212}    Wages   41,000",
+      "{2417  Larkspur  Hollow  Road}  {Apt  6}\n{Fort  Collins},  CO  {80524}",
       "State  Wages\nCO  80524\nNV  89501",
+      "Employer  State  Wages\nKroger  CO  80524",
       "Employer   State   Wages\n\nKroger   CO   80524",
       /* With no state, as the last line under a street. */
       "{789 Elm St}\n{Springfield} {62704}",
