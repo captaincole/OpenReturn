@@ -2,16 +2,16 @@
 
 [← Back to the README](../README.md)
 
-Canon (`@openreturn/canon`) is OpenReturn's tax attorney. It holds the IRS and FTB reference library, searches it, answers tax-code questions with citations, and grounds each of Cade's decisions in the published text. Canon is written with [Mastra](https://mastra.ai). The [desktop app](../desktop/README.md) runs its search and its workflows in its own window. As a server (port 4112), Canon is an [MCP](https://modelcontextprotocol.io) server for Claude Code and for development. It has no user data and no conversation of its own.
+Canon (`@openreturn/canon`) is OpenReturn's tax attorney. It holds the IRS and FTB reference library, searches it, answers tax-code questions with citations, and grounds each of Cade's decisions in the published text. Canon is written with [Mastra](https://mastra.ai). The [desktop app](../desktop/README.md) runs its search and its workflows in its own window. Coding agents read the library with the `corpus` commands. Canon has no user data and no conversation of its own.
 
 <p align="center">
-  <img src="../static/screenshots/studio-canon.png" alt="Canon's MCP server in Mastra Studio: the HTTP and CLI endpoints, and the four tools searchRefDocs, citeRefDoc, run_ask and run_ground with their descriptions" width="880">
-  <br/><em>Canon's MCP server in Mastra Studio (http://localhost:4112): four tools, the whole surface.</em>
+  <img src="../static/screenshots/desktop-ask.png" alt="Ask the Tax Code in the desktop app: the 2025 HSA limit for self-only coverage, with three quotes from the Form 8889 instructions and Publication 969" width="880">
+  <br/><em>Ask the Tax Code: a short answer, and the quotes it stands on.</em>
 </p>
 
 ## What Canon does
 
-| MCP tool | What it does |
+| Tool | What it does |
 | --- | --- |
 | `searchRefDocs` | Hybrid search over the library: keyword (SQLite FTS5) and local embeddings, merged by rank fusion |
 | `citeRefDoc` | The exact text and a readable citation for one block |
@@ -26,20 +26,20 @@ The law takes the same list. Each jurisdiction owns its law sources in the same 
 
 The law is optional, and each jurisdiction has its own file in `canon/.data/law/` (`LAW_DB_DIR`): `federal.db` and `ca.db`. `npm run corpus -- law fetch` installs them (`--jurisdiction CA` installs one). A jurisdiction whose file is missing is not searched: `searchLaw` names it in `missing`, and answers `installed: false` when no file it needs is installed.
 
-Both workflows are served as tools with output schemas and answer `{ result: … }`, the run result (`status: ok | failed`) validated against the schema. Both are stateless: the caller keeps the threads, the decisions and the verdicts. Each judge is one model call with its schema as the response format, and no tools. Code checks every citation: a quote that is not word for word in a retrieved block is dropped.
-
-In the desktop app, Ask the Tax Code shows Canon's answers:
-
-<p align="center">
-  <img src="../static/screenshots/desktop-ask.png" alt="Ask the Tax Code in the desktop app: the 2025 HSA limit for self-only coverage, with three quotes from the Form 8889 instructions and Publication 969" width="880">
-</p>
+Both workflows answer `{ result: … }`, the run result (`status: ok | failed`) validated against the schema. Both are stateless: the caller keeps the threads, the decisions and the verdicts. Each judge is one model call with its schema as the response format, and no tools. Code checks every citation: a quote that is not word for word in a retrieved block is dropped.
 
 ## The library
 
-`canon/.data/corpus.db` is the library: more than 500 IRS and FTB documents, form instructions and publications, with their text, sections, citable blocks, embeddings and the source file of each. The Reference Library lists them all:
+`canon/.data/corpus.db` is the library: more than 500 IRS and FTB documents, form instructions and publications, with their text, sections, citable blocks, embeddings and the source file of each. The Reference Library in the app lists them all:
 
 <p align="center">
   <img src="../static/screenshots/desktop-library.png" alt="The Reference Library in the desktop app: the IRS and FTB documents, with tabs for the federal and the California law" width="880">
+</p>
+
+It also opens the law, section by section, from a quote or from its table of contents:
+
+<p align="center">
+  <img src="../static/screenshots/desktop-law.png" alt="The law reader in the desktop app: section 469(g)(1) of the Internal Revenue Code, highlighted in its section" width="880">
 </p>
 
 ```
@@ -58,11 +58,11 @@ From the repo root:
 
 ```bash
 npm run desktop            # the desktop app, with Canon in it
-npm run dev:canon          # Canon only, with Mastra Studio at http://localhost:4112
 npm run corpus             # the corpus CLI; no arguments lists its commands
+npm run dev:canon          # for development: Canon as a server, with Mastra Studio at http://localhost:4112
 ```
 
-MCP clients connect to `http://localhost:4112/api/mcp/canon/mcp` (streamable HTTP, the MCP protocol of 2026-07-28; there is no `/sse` endpoint). Cade's client is `cade/src/mastra/canon/client.ts`, and Claude Code's is `.mcp.json` at the repo root. The web app reads the library through its `/api/canon` proxy.
+As a server, Canon serves the tools above over MCP, at `http://localhost:4112/api/mcp/canon/mcp`. Its only client is Cade as a server (`cade/src/mastra/canon/client.ts`).
 
 ## The corpus CLI
 
@@ -72,11 +72,20 @@ MCP clients connect to `http://localhost:4112/api/mcp/canon/mcp` (streamable HTT
 | `npm run corpus -- status` | Compare the sidecars in `sources/` with `corpus.db` |
 | `npm run corpus -- sync` | Ingest new or changed documents (skips the rest by sha256) |
 | `npm run corpus -- add-html <url> --dir …` | Fetch and clean an FTB web page into `sources/` |
-| `npm run corpus -- search "query"` | Run the production search (`--mode fts`, `vector` or `hybrid`; `--jurisdiction CA` or `federal,CA`) |
+| `npm run corpus -- search "query"` | Search as Canon does, and print each passage whole (`--mode fts`, `vector` or `hybrid`; `--jurisdiction CA` or `federal,CA`) |
+| `npm run corpus -- cite <blockId> …` | Print the exact text of blocks, to quote it or to check a quote |
 | `npm run corpus -- outline <docId>` | List a document's sections with first page and size |
 | `npm run corpus -- read <blockId>` | Print a search hit's whole section with block ids (or `<docId> <section> [--through <section>]`) |
 | `npm run corpus -- reembed [--all]` | Embed the blocks again, for example after a model change |
 | `npm run corpus -- check` | Row counts and embedding coverage |
+
+## Test it
+
+| Command (repo root) | What it checks |
+| --- | --- |
+| `npm -w canon run test:unit` | Search, parsing, citations and the review loop. No model |
+| `npm --prefix desktop run e2e` | The library, the law reader and the charts in the real window |
+| `npm --prefix desktop run e2e:intake` | One real question, and Canon's review of each decision, with a real model |
 
 ## Configuration
 
@@ -111,4 +120,4 @@ canon/
 
 ## Boundaries
 
-`tests/unit/boundary.test.ts` fails if anything under `src/` or `scripts/` imports Cade's code, `app.db`, the form engine or agent memory. Other services reach Canon over MCP. The desktop app is the one exception: it bundles this code and runs it in its page.
+`tests/unit/boundary.test.ts` fails if anything under `src/` or `scripts/` imports Cade's code, `app.db`, the form engine or agent memory. The desktop app bundles this code and runs it in its page.

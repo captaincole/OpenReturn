@@ -51,7 +51,7 @@ function agentFor(model: EvalModel): Agent {
   });
 }
 
-/* Same shape as the web app's message (useCadeChat.buildPayload). */
+/* A message with a document, as the app sends one. */
 const toMessages = (testCase: IngestCase) => [
   {
     role: "user" as const,

@@ -2,7 +2,7 @@
 #   1. lint:hook    — Prettier (verify only; `npm run format` fixes) and eslint,
 #      on the staged files only (scripts/hook-lint.mjs)
 #   2. test         — golden suite, values only: engine/tests/golden/runAll.ts
-#   3. test:unit:hook — the unit tests of canon, cade and web, and the engine's
+#   3. test:unit:hook — the unit tests of canon and cade, and the engine's
 #      without the whole-return tests (each form's form.test.ts), which run only
 #      for the forms this commit changes (scripts/hook-unit-tests.mjs)
 #
