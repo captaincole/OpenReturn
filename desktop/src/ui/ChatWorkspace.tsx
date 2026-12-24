@@ -7,6 +7,7 @@ import type { ModelConfig } from "../core/llm";
 import { ThreadMemoryStore, type PlanItem } from "../core/memory";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { DesktopKernel } from "../kernel/types";
+import { DeductionReplies } from "./DeductionReplies";
 import { DeductionsStrip } from "./DeductionsStrip";
 import { modelErrorText } from "./format";
 import { IconUpload } from "./Icons";
@@ -31,6 +32,7 @@ export function ChatWorkspace(props: {
   /** False when the chosen provider has no key or address yet. */
   modelReady: boolean;
   onOpenSettings: () => void;
+  onOpenReturn: () => void;
   onPlanChanged: (plan: PlanItem[]) => void;
   onStateMutated: () => Promise<EngineEvaluationSummary | null>;
 }) {
@@ -45,6 +47,7 @@ export function ChatWorkspace(props: {
     judgeModel,
     modelReady,
     onOpenSettings,
+    onOpenReturn,
     onPlanChanged,
     onStateMutated,
   } = props;
@@ -342,6 +345,17 @@ export function ChatWorkspace(props: {
               void store.setRequestedActionStatus(action.id, "skipped").then(onStateMutated)
             }
           />
+          {conversation === "deductions" &&
+            summary &&
+            modelReady &&
+            !busy &&
+            messages.length > 0 && (
+              <DeductionReplies
+                next={summary.deductions.next}
+                onSend={(text) => void sendMessage(text)}
+                onOpenReturn={onOpenReturn}
+              />
+            )}
           {pendingAttachment && (
             <div
               className="mb-2.5 flex items-center justify-between rounded-lg border px-3.5 py-2 text-[13.5px]"

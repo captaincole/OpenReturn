@@ -15,7 +15,7 @@ export async function requireCorpus(): Promise<void> {
   const path = corpusDbPath();
   if (existsSync(path) && (await countDocuments()) > 0) return;
   throw new Error(
-    `${path} has no documents. A git worktree has no canon/.data: set CORPUS_DB_PATH ` +
-      "in canon/.env to the main checkout's corpus.db, or run `npm run corpus -- fetch`.",
+    `${path} has no documents. In the main checkout, run \`npm run corpus -- fetch\` for the ` +
+      "prebuilt library. A worktree reads the main checkout's.",
   );
 }

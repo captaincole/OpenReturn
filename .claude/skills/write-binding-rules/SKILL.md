@@ -22,10 +22,9 @@ Arguments: `$ARGUMENTS`. The first is the form (`federal/<short>` or `state/<st>
    - With line arguments: the catalog fieldIds of those lines. `line.21` matches `….line.21` and `….line.21_*`, not `….line.210`.
    - With no line arguments: every field in `notDrafted`.
    - Work in catalog order, because a line usually reads the lines above it.
-3. Check that Canon answers. Call `mcp__canon__searchRefDocs` once, with a phrase from the form and the `instructionsDocId` from form-status. If the tool is missing or fails, stop. Tell the user to run `npm run dev:canon` and approve the `canon` server in `/mcp`.
-4. Run `npm run corpus -- outline <instructionsDocId>`. If it fails, the corpus does not have the instructions: add them with the `corpus` skill first.
-5. Run `npm -w @openreturn/engine run typecheck` and `npm test`. Both must pass now, so that a later failure belongs to this work.
-6. To redraft a field that already has a binding or an `unsupported` entry, delete that entry, so the drafter starts clean.
+3. Run `npm run corpus -- outline <instructionsDocId>`, with the id from form-status. If it says that the library has no documents, stop and tell the user. If it does not have this document, add it with the `corpus` skill first.
+4. Run `npm -w @openreturn/engine run typecheck` and `npm test`. Both must pass now, so that a later failure belongs to this work.
+5. To redraft a field that already has a binding or an `unsupported` entry, delete that entry, so the drafter starts clean.
 
 ## 2. Draft each field
 
@@ -41,7 +40,7 @@ A part of more than 8 fields that a scenario needs (a worksheet part, a threshol
    - `unsupported`: replace the binding with an `unsupported` entry and the skeptic's reason.
 4. Write one line for the field: `<fieldId>: bound | unsupported — <blockId>`.
 
-**The statute.** Both subagents have `mcp__canon__searchLaw` and `mcp__canon__readLaw`. They read the statute only when two instructions disagree on the line, or an instruction names a rule without stating it. They search in the statute's words taken from the instructions, never by a section number from memory, and quote only a block id they retrieved. The instructions still decide how the form is filled. When a report names a statute that disagrees with the instructions, the binding follows the instructions, the drafter writes both texts in the form's `QUESTIONS.md`, and you add an entry to `docs/law-findings.md`. When a person decides it, the decision gets a `DECISION` comment and a row in the form's own `DECISIONS.md`, with the id `<folder>-<n>` (AGENTS.md, "When two official texts conflict"). If the tools answer `installed: false`, the work goes on without the statute.
+**The statute.** Both subagents search and read the law with `npm run corpus -- law`. They read the statute only when two instructions disagree on the line, or an instruction names a rule without stating it. They search in the statute's words taken from the instructions, never by a section number from memory, and quote only a block id they retrieved. The instructions still decide how the form is filled. When a report names a statute that disagrees with the instructions, the binding follows the instructions, the drafter writes both texts in the form's `QUESTIONS.md`, and you add an entry to `docs/law-findings.md`. When a person decides it, the decision gets a `DECISION` comment and a row in the form's own `DECISIONS.md`, with the id `<folder>-<n>` (AGENTS.md, "When two official texts conflict"). If the law is not installed, the work goes on without the statute.
 
 ## 3. Commit after each part
 

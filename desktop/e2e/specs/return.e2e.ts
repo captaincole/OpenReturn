@@ -4,18 +4,11 @@
  * is deleted. The database trigger behind the mark runs in the Rust kernel's SQLite here.
  */
 import { $, browser, expect } from "@wdio/globals";
-import { invoke, openApp, screenshot } from "../support/app.ts";
+import { invoke, openApp, openNewSampleReturn, screenshot, switchUser } from "../support/app.ts";
 
 const STALE = "Your answers changed after this file was made";
 const openReturnScreen = (name: string) => $("nav").$(`button*=${name}`).click();
 const bodyHas = async (text: string) => (await $("body").getText()).includes(text);
-
-async function switchUser(name: "You" | "Alex Morales"): Promise<void> {
-  await $('button[title="Switch user"]').click();
-  await $(
-    `button*=${name === "You" ? "Your own returns" : "Demo user: a made-up taxpayer"}`,
-  ).click();
-}
 
 async function askForUpload(title: string, conversation: "return" | "deductions"): Promise<void> {
   await invoke("db_execute", {
@@ -31,8 +24,7 @@ async function askForUpload(title: string, conversation: "return" | "deductions"
 describe("the demo user's return", () => {
   before(async () => {
     await openApp();
-    await switchUser("Alex Morales");
-    await browser.waitUntil(() => bodyHas("Alex Morales 2025 Return"));
+    await openNewSampleReturn();
   });
 
   it("shows an upload card in the conversation that asked, until it is skipped", async () => {
