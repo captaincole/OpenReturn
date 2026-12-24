@@ -114,6 +114,15 @@ function groupsIn(text: string): Array<Group | undefined> {
   });
 }
 
+/*
+ * "Toas-11-8837", "S4q-II-8837": the first groups are guesses, and the four digits that every
+ * form prints of an SSN are right.
+ */
+const TAILED = new RegExp(
+  `(?<![\\w-])[^\\s-]{2,4}[-\\u2013][${GLYPHS}]{2}[-\\u2013]\\d{4}(?![\\w-])`,
+  "g",
+);
+
 /* An SSN with at most one digit lost or added; "3-3-3" is an account as often. An EIN the same way. */
 const PERSON = new Set(["3-2-4", "2-2-4", "3-1-4", "3-2-3", "4-2-4", "3-3-4", "3-2-5"]);
 const BUSINESS = new Set(["2-7", "1-7", "2-6", "2-8", "3-7"]);
@@ -233,7 +242,11 @@ export function shapesIn(text: string): Shape[] {
       groups: 1,
     }));
   const codes = matches(CODE, "ID").filter(({ start, end }) => isCode(text.slice(start, end)));
+  const tailed = matches(TAILED, "SSN").filter(({ start, end }) => {
+    const raw = text.slice(start, end);
+    return !isDate(raw) && !DATED.test(raw.toUpperCase()) && isOwn(raw);
+  });
   /* In this order, since the first to take a place has it. */
   const rest = runs.flatMap((run) => restOf(text, run) ?? []);
-  return [...matches(STARS, "SSN"), ...found, ...codes, ...rest, ...longWords(text)];
+  return [...matches(STARS, "SSN"), ...found, ...codes, ...tailed, ...rest, ...longWords(text)];
 }

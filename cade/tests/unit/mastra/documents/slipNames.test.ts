@@ -118,6 +118,38 @@ it("a name of two letters beside an SSN is hidden when it was read well", async 
   }
 });
 
+it('a name in one cell with its date, or behind the first borrower\'s "and", is hidden', async () => {
+  const { text, values } = await shown(
+    scanOf([
+      [40, 100, 9, "Vanessa Whitfield 06/21/2024"],
+      [40, 130, 9, "and Adeyemi lturbide"],
+      [40, 140, 9, "2847 Quail Hollow Rd"],
+      [40, 180, 6, "Name"],
+      [240, 180, 6, "Birth date"],
+      [40, 192, 9, "0konedo Adeyemi"],
+      [240, 192, 9, "05/30/2020"],
+    ]),
+  );
+  expect(text).not.toMatch(/Vanessa|Whitfield|lturbide|konedo|Adeyemi/);
+  expect(text).toMatch(/^and \[NAME/m);
+  expect(values).toContain("Iturbide");
+});
+
+it("what stands before a date alone is a person only by its label or its name", async () => {
+  const lines = [
+    "Toyota Tacoma",
+    "Kitchen remodel",
+    "Vanguard Wellington Admiral",
+    "Lisinopril",
+    "Paid interest and lnsurance",
+  ];
+  for (const line of lines) {
+    const date: Print = [240, 100, 9, "03/14/2024"];
+    const { text } = await shown(scanOf([[40, 100, 9, line], date]));
+    expect(text).not.toContain("[");
+  }
+});
+
 it("a security that was sold and an office over its address are no one's name", async () => {
   const sale: Print[] = [
     [40, 100, 9, "AAPL (LT)"],

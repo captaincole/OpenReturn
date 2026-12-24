@@ -68,10 +68,12 @@ describe("a value that can't be mended is hidden as it was read, and its field r
     const { text } = await scanned(
       [40, 100, 9, "12 Elm St, Boise, ID 83702"],
       [320, 100, 9, "dreyes ton@nwp .example.com"],
+      [320, 110, 9, "okonedo76@tastpost. example"],
       [40, 120, 9, "BUY 50 Common @ 38.40"],
     );
-    const [first, second] = text.split(/\n+/).map(oneLine);
+    const [first, parted, second] = text.split(/\n+/).map(oneLine);
     expect(first).toBe("[ADDR-1], [CITY-1], ID [ZIP-1] [EMAIL-1] (?)");
+    expect(parted).toBe("[EMAIL-2] (?)");
     expect(second).toBe("BUY 50 Common @ 38.40");
   });
 });

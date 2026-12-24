@@ -96,9 +96,11 @@ const LINE = /^(?:\|?[-_~=:;]+|\|(?=\p{Lu}))(?=\p{L}{2})/u;
 /* A number in groups with dashes has no point or comma, so that is a speck: "666-47-5,279". */
 const DASHED = /^\W*(?:\d[\d.,]*-){2,}\d[\d.,]*$/;
 const SPECK = /(?<=\d)[.,](?=\d)/g;
+/* No word starts so, but an email address may: "lnterest", "lturbide". */
+const SMALL_L = /(?<=^[^\p{L}\d]*)l(?=[bcdfghjkmnpqrstvwxz]\p{Ll}{2,}[^\p{L}\d]*$)/u;
 function dirtGone(page: Page): Page {
   const clean = (text: string) =>
-    DASHED.test(text) ? text.replace(SPECK, "") : text.replace(LINE, "");
+    DASHED.test(text) ? text.replace(SPECK, "") : text.replace(LINE, "").replace(SMALL_L, "I");
   const words = page.words.map((word) => (word.ocr ? { ...word, text: clean(word.text) } : word));
   return { ...page, words };
 }
