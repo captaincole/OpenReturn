@@ -1,4 +1,4 @@
-import { afterColonsIn, isStreetLine, labeledIn, overAddressesIn } from "./columns";
+import { afterColonsIn, isStreetLine, type Labeled, labeledIn, overAddressesIn } from "./columns";
 import type { OnPage } from "./find";
 import { type Cell, rowsOf } from "./grid";
 import type { Found } from "./idFields";
@@ -37,6 +37,7 @@ import { fold, isEverydayText, isOneWord, isOwnWord } from "./words";
  * and the securities in a table of trades or dividends.
  */
 
+const LONGEST = 120;
 /* A name goes to its first note, number or gap: "Acme Corp (the Company)", "Acme Corp    Page 1". */
 const NOTE =
   /^[^\n\t(|]*?(?=\s*(?:$|[\n\t(|]| {2,}| #?[\d-]*\d{4}|; | - |, (?:as|a|an|its|c\/o|dba|d\/b\/a) ))/;
@@ -47,10 +48,13 @@ const NOTE =
  */
 function firmAt(src: string, start: number, by: "label" | "address" | "head" = "label"): Span[] {
   const text =
-    NOTE.exec(src.slice(start, start + 120))?.[0].replace(/[\s,;:\u2013\u2014-]+$/, "") ?? "";
+    NOTE.exec(src.slice(start, start + LONGEST))?.[0].replace(
+      /[\s,;:\u2013\u2014\u201d"*\]-]+$/,
+      "",
+    ) ?? "";
   const letters = text.match(/\p{L}/gu)?.length ?? 0;
   /* "Reno, NV 89501" with its ZIP code, which no name goes over. */
-  const [cell] = src.slice(start, start + 120).split(/\n|\t| {2}/);
+  const [cell] = src.slice(start, start + LONGEST).split(/\n|\t| {2}/);
   if (
     letters < 2 ||
     isKindOnly(text) ||
@@ -101,7 +105,7 @@ const guess = (span: Span): Span => ({ ...span, explicit: false });
 function byLabel(src: string, start: number, label: string, colon = false): Span[] {
   const says = nameLabel(label);
   if (!says) return [];
-  const [line] = src.slice(start).split("\n");
+  const [line] = src.slice(start, start + LONGEST).split("\n");
   if (colon && NO_ANSWER.test(line)) return [];
   /* "PAYER" may head a column. "Employer: Best Buy" gives the name, whatever words it has. */
   const sure = says.said || (colon && PARTY.test(label)) || isBusiness(line) || !isOwnLine(line);
@@ -116,25 +120,22 @@ const isOwnLine = (line: string) => line.split(/\s+/).every((word) => isOwnWord(
  * JUNIOR UNIVERSITY / 450 Serra Mall". With no address below, only the first line is one.
  */
 const MOST_LINES = 3;
-function underLabel(src: string, cells: Cell[], label: string): Span[] {
+function underLabel(src: string, { label: printed, values }: Labeled): Span[] {
+  const cells: Cell[] = [];
+  for (const { cell } of values()) if (cells.push(cell) > MOST_LINES) break;
   const [first] = cells;
   if (!first) return [];
+  const label = labelFromPrint(printed);
   const found = byLabel(src, first.start, label);
   const street = cells.findIndex(({ text }) => isStreetLine(text));
-  if (found.length === 0 || street < 0 || street > MOST_LINES) return found;
+  if (found.length === 0 || street < 0) return found;
   return [...found, ...cells.slice(1, street).flatMap(({ start }) => firmAt(src, start))];
 }
 
 function inColumns(src: string, isPage: boolean): Span[] {
   const rows = rowsOf(src);
   return [
-    ...labeledIn(rows).flatMap(({ label, values }) =>
-      underLabel(
-        src,
-        values.map(({ cell }) => cell),
-        labelFromPrint(label),
-      ),
-    ),
+    ...labeledIn(rows).flatMap((labeled) => underLabel(src, labeled)),
     ...overAddressesIn(rows).flatMap((cells) =>
       cells.flatMap(({ start }) => firmAt(src, start, "address").map(guess)),
     ),

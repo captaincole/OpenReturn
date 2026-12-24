@@ -60,6 +60,17 @@ describe("matcher time on a long paste", () => {
   });
 
   /* A broker's export writes 20230115: eight digits, which could be an account number. */
+  /* Each label may stand over all that comes after it. */
+  it("reads many labels as fast, over names and over nothing", () => {
+    for (const label of ["Name\n", "names\n", "employees\nDana\n", "Trades: ", "Re: "]) {
+      const text = label.repeat(20_000 / label.length);
+      expect(
+        best(() => findIds(text)),
+        label,
+      ).toBeLessThan(1500);
+    }
+  });
+
   it("reads dates without separators as fast, under the word account", () => {
     const text = `Brokerage account, all trades\n${lots(4000, "20230115", "20241105")}`;
     expect(best(() => findIds(text))).toBeLessThan(1000);

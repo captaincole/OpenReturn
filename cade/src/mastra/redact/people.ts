@@ -6,6 +6,7 @@ import {
   isEveryday,
   isEverydayText,
   isGiven,
+  isShortName,
   MONTH,
   PARTICLES,
   sameCase,
@@ -121,7 +122,9 @@ function wordAt(text: string, place: number, small: Reads["small"] = false): str
  * after a last name that stands first. "Donna, Mayor of Reno" is Donna alone.
  */
 function pastComma(text: string, place: number, words: Piece[], { list, small, turned }: Order) {
-  if (list || at(SUFFIX, text, place + 2)) return true;
+  if (at(SUFFIX, text, place + 2)) return true;
+  /* "I'm Yi Xu, SSN …" */
+  if (list) return !FORM_WORDS.has(fold(at(NAME, text, place + 2)));
   if (!turned) return false;
   const next = wordAt(text, text[place + 1] === " " ? place + 2 : place + 1, small);
   return isGiven(fold(next)) || (hasCapital(next) && !isGiven(words.at(-1)!.key));
@@ -238,13 +241,15 @@ export const hasFormWord = ({ words }: Person) =>
 
 /*
  * Whether the words look like a name when no label says so: one of them is a word
- * nobody uses for anything else, or a common given name.
+ * nobody uses for anything else, or a common given name. "Yi Xu" is one by its two letters.
  */
 export const looksNamed = (person: Person) =>
   !hasFormWord(person) &&
   person.words.some(
-    ({ key, text }) =>
-      (isGiven(key) && !ACCOUNTS.has(text)) || (!isEverydayText(text) && !NO_NAME.has(key)),
+    ({ key, text }, _, { length }) =>
+      (isGiven(key) && !ACCOUNTS.has(text)) ||
+      (!isEverydayText(text) && !NO_NAME.has(key)) ||
+      ((length > 1 || text.includes(" ")) && isShortName(text.split(" ").at(-1)!)),
   ) &&
   person.words.every(({ text }) => hasCapital(text) || text.includes(" "));
 

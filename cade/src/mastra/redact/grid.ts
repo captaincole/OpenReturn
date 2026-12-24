@@ -13,6 +13,18 @@ export interface Cell {
   to: number;
 }
 
+/*
+ * Where a value in a piece of print begins and ends: a bullet, a quote, a bracket or a pen's
+ * tick by it is none of it, "(Dana Whitfield)", nor is the number of its row in a list.
+ */
+export const OPENING = "(?:[^\\p{L}\\p{N}\\p{Co}\\s$(.,:;|-]|\\((?!\\d)|-(?= ))";
+const LEAD = new RegExp(`^\\s*(?:${OPENING}\\s*)*`, "u");
+const NUMBERED = new RegExp(`${LEAD.source}(?:\\d{1,3}[.)]? +(?=\\p{Lu}))?`, "u");
+export function bare(text: string, inList = false) {
+  const lead = (inList ? NUMBERED : LEAD).exec(text)![0].length;
+  return { lead, value: text.slice(lead).replace(/[^\p{L}\p{N}\p{Co}]+$/u, "") };
+}
+
 /* The cells of each line of a text that starts at `at`. An empty line is a row with none. */
 export function rowsOf(text: string, at = 0): Cell[][] {
   let start = at;

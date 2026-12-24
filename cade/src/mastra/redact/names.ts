@@ -1,4 +1,5 @@
 import { addressLines, afterColonsIn } from "./columns";
+import { bare } from "./grid";
 import type { Found } from "./idFields";
 import { labelFromKey, labelFromPrint } from "./idFields";
 import { type Reading, TOKEN_CHAR } from "./idText";
@@ -8,7 +9,7 @@ import { nameLabel } from "./nameLabels";
 import { namesByShape } from "./nameShapes";
 import { namesInReply, namesInText, otherAnswers } from "./nameTalk";
 import { hasFormWord, isBusiness, isPerson, looksNamed, type Person, personAt } from "./people";
-import { isEverydayText, isGiven, isOneWord, isOwnText } from "./words";
+import { hasCapital, isEverydayText, isGiven, isOneWord, isOwnText } from "./words";
 
 /*
  * Finds the names of people. There is no language model on this computer to tell a
@@ -27,11 +28,18 @@ import { isEverydayText, isGiven, isOneWord, isOwnText } from "./words";
 type Span = Pick<Found, "start" | "end">;
 const spansOf = ({ words }: Person): Span[] => words.map(({ start, end }) => ({ start, end }));
 
-/* What may follow a name on its line: an aside, a number, another column. Prose goes on with a word. */
-const ENDS = new RegExp(`^(?:$|\\n|  |\\t|,? ?[(|;:\\u2013\\u2014\\d${TOKEN_CHAR}-]|\\.(?:\\s|$))`);
-/* "Additional information", "Class of stock": under a label that was left blank stands the next one. */
-const isPrint = ({ words }: Person) =>
-  words.length > 1 && words.every(({ text, key }) => isEverydayText(text) && !isGiven(key));
+/* What may follow a name on its line: an aside, a mark, a number, another column. Prose goes on with a word. */
+const ENDS = new RegExp(
+  `^(?:$|["\u201d*_\\])]|['\u2019](?![sS](?!\\p{L}))|\\n|  |\\t|,? ?[(|;:\\u2013\\u2014\\d${TOKEN_CHAR}-]|\\.(?:\\s|$))`,
+);
+/*
+ * "Additional information", "Trade Name:": under a label that was left blank stands the next
+ * one. "Price Winters" is a name, though both are words: no form prints it.
+ */
+const isPrint = ({ words }: Person, rest: string) =>
+  words.length > 1 &&
+  words.every(({ text, key }) => isEverydayText(text) && !isGiven(key)) &&
+  (/^(?::|\. *\S)/.test(rest) || !words.every(({ text }) => hasCapital(text)));
 /* "SKIP R CHURCH": no label has an initial between capitals. */
 const HAS_INITIAL = /^\s*\p{Lu}+ \p{Lu}\.? \p{Lu}+/u;
 /* "Same", "None", "Individual": one word that is a form's own is an answer, not a name. */
@@ -54,7 +62,7 @@ function underLabel(src: string, from: number, label: string, small: boolean): S
   const address = says.said ? lines.splice(0, addressLines(lines)) : [];
   let start = from + address.reduce((length, line) => length + line.length + 1, 0);
   for (const line of lines) {
-    const lead = line.length - line.trimStart().length;
+    const { lead } = bare(line);
     const first = start === from;
     if (CITY_LINE.test(line)) break;
     const person = personAt(src.slice(0, start + line.length), start + lead, {
@@ -67,7 +75,7 @@ function underLabel(src: string, from: number, label: string, small: boolean): S
     const isName = looksNamed(person) || HAS_INITIAL.test(line);
     /* "Rose" and under it "Young": a first and a last name in lines of their own. */
     const isLast = found.length === 1 && person.words.length === 1 && !surname;
-    const isFirst = first && !isPrint(person) && (surname || !isAnswer(person));
+    const isFirst = first && !isPrint(person, rest) && (surname || !isAnswer(person));
     const isSaid = says.said && (isFirst || isLast);
     const fits = says.who === "person" || (says.who === "either" ? isName : isPerson(person));
     if (!usable || isBusiness(line) || !(isName || isSaid) || !fits) break;
@@ -86,7 +94,7 @@ function inField(src: string, from: number): Span[] {
   const person = personAt(src, src.indexOf(value, from), { small: "field", list: true });
   const whole = person.end >= from + value.length - 1;
   /* A box may be called as a field is. "Long Page" is a name there, "Class of stock" the next label. */
-  const isLabel = isPrint(person) && / \p{Ll}/u.test(value) && hasUpper(value);
+  const isLabel = isPrint(person, "") && hasUpper(value);
   return whole && !hasFormWord(person) && !isLabel ? spansOf(person) : [];
 }
 
@@ -101,9 +109,10 @@ function inSerialized(src: string): Span[] {
 }
 
 /* "Your signature: Magnus E. …   Your occupation: …": a label, a colon and a value in one line. */
+const LONGEST = 200;
 const afterColons = (src: string): Span[] =>
   afterColonsIn(src).flatMap(({ label, start }) => {
-    const [value] = src.slice(start).split(/[\n\t|]/, 1);
+    const [value] = src.slice(start, start + LONGEST).split(/[\n\t|]/, 1);
     return underLabel(src.slice(0, start + value.length), start, label, false);
   });
 

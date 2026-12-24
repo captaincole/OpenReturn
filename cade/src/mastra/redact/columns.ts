@@ -1,4 +1,4 @@
-import { type Cell, walk } from "./grid";
+import { type Cell, OPENING, walk } from "./grid";
 import { labelFromPrint } from "./idFields";
 import { type NameLabel, nameLabel } from "./nameLabels";
 import { isHeading } from "./orgWords";
@@ -18,32 +18,33 @@ const goesOn = (text: string) => /^\(?[\p{Ll}]/u.test(text) || /^ZIP\b/.test(tex
 export interface Labeled {
   label: string;
   says: NameLabel;
-  values: Array<{ cell: Cell; row: Cell[] }>;
+  /* Read as far as they are asked for: each of a thousand labels may stand over all lines after it. */
+  values(): Generator<{ cell: Cell; row: Cell[] }>;
 }
 
 /*
  * The cells under a label, from the first that is no part of it: right under each other, but
  * for one empty line. A neighbor's value may reach a little under the label.
  */
-function valuesOf(rows: Cell[][], row: number, label: Cell): Labeled["values"] {
-  const values: Labeled["values"] = [];
+function* valuesOf(rows: Cell[][], row: number, label: Cell): ReturnType<Labeled["values"]> {
   let lines = 0;
   let rest = 2;
   let isApart = false;
+  let isFirst = true;
   for (const { cell, isEmpty, row: cells } of walk(rows, row, label, 1)) {
-    if (values.length === 0) {
+    if (isFirst) {
       if ((lines += 1) > LINES) break;
       if (!cell || (goesOn(cell.text) && (rest -= 1) >= 0)) continue;
+      isFirst = false;
     }
-    if (cell) values.push({ cell, row: cells });
+    if (cell) yield { cell, row: cells };
     else if (!isEmpty || isApart) break;
     isApart = isEmpty;
   }
-  return values;
 }
 
 /* "Your signature: Magnus E. …": each label with a colon after it, and where its value starts. */
-const COLON = /([^\n|;:.,]{2,60}):[ \t]*(?=\S)/g;
+const COLON = new RegExp(`([^\\n|;:.,]{2,60}):[ \\t]*(?:${OPENING}[ \\t]*)*(?=\\S)`, "gu");
 export const afterColonsIn = (src: string) =>
   [...src.matchAll(COLON)].map(({ index, 0: { length }, 1: label }) => ({
     label: labelFromPrint(
@@ -63,7 +64,7 @@ export const labeledIn = (rows: Cell[][]): Labeled[] =>
     cells.flatMap((cell) => {
       if (!NAMES_UNDER.test(cell.text) || cell.text.length > LONGEST_LABEL) return [];
       const says = nameLabel(labelFromPrint(cell.text));
-      return says ? [{ label: cell.text, says, values: valuesOf(rows, row, cell) }] : [];
+      return says ? [{ label: cell.text, says, values: () => valuesOf(rows, row, cell) }] : [];
     }),
   );
 
@@ -72,8 +73,9 @@ const STREET =
   /^(?:\d|p\.? ?o\.? ?box|one |two |three |(?:apt|suite|ste|unit|floor|fl|rm|room|dept)\b)/i;
 export const isStreetLine = (text: string) => STREET.test(text) || CITY.test(text);
 /* How many lines are an address, where one stands first: a form may print a name under it. */
+export const LONGEST_ADDRESS = 6;
 export function addressLines(lines: string[]): number {
-  const texts = lines.map((line) => line.trim());
+  const texts = lines.slice(0, LONGEST_ADDRESS).map((line) => line.trim());
   const city = texts.findIndex((text) => CITY.test(text));
   return texts.slice(0, city + 1).every(isStreetLine) ? city + 1 : 0;
 }

@@ -88,6 +88,19 @@ export const PARTICLES =
 /* A month as a text writes it, "Jan", "sept", "September". */
 export const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
 
+/*
+ * "Yu", "Xu", "Ng": two letters that are no word and no short form. For every other rule
+ * two letters are a word, since they are most often a part of one.
+ */
+const TWO_LETTERS = new Set(
+  `am an as at be by do go he hi if in is it me my no of oh ok on or so to up us we st dr mr ms
+  co rd ct ln ft mt jr sr nt ex pt lb oz hr pl sq rm fl yr mo wk cl pd rx tx id vs re na cd ck cr
+  db ea ed et gr lp ll md pc pm qy sd tn us va wv ss`.split(/\s+/),
+);
+export const isShortName = (text: string) =>
+  /^\p{Lu}\p{L}$/u.test(text) && !TWO_LETTERS.has(fold(text)) && !STATES.has(text.toUpperCase());
+const STATES = new Set(STATE_CODES);
+
 /* Verbs of every second sentence: in small letters never a name. */
 export const VERBS = new Set(["will", "may"]);
 

@@ -1,3 +1,4 @@
+import { OPENING } from "./grid";
 import type { Found } from "./idFields";
 import { answersTo, asksYes } from "./idQuestion";
 import { FIRM, NO_NAME } from "./nameLabels";
@@ -9,6 +10,7 @@ import {
   isEverydayText,
   isGiven,
   isOwnWord,
+  isShortName,
   PLACE_BEFORE,
   VERBS,
   WORD_START,
@@ -42,9 +44,15 @@ const RELATIVE = `(?<![\\w-])(?:ex-|half-|step-)?(?:${KIN})s?(?:-in-laws?)?`;
 const WHICH = "(?:full|first|last|legal|middle|maiden|given|family)";
 const NAME_OF = `(?:(?:${WHICH}|and) )*names?`;
 const IS = "(?:(?: on (?:file|record)| of record)?(?: (?:is|was|named|identified as)|:|,)?)";
-/* A space here is one space, or the end of a line where prose wraps. Never a gap between columns. */
+/*
+ * A space here is one space, or the end of a line where prose wraps. Never a gap between
+ * columns. A quote or a bracket may stand before the name: "my wife (Dana)".
+ */
 const cue = (words: string) =>
-  new RegExp(`(?<![\\w-])(?:${words}) (?=\\p{L})`.replaceAll(" ", "(?: |\\n *)"), "giu");
+  new RegExp(
+    `(?<![\\w-])(?:${words}) ${OPENING}{0,2}(?=\\p{L})`.replaceAll(" ", "(?: |\\n *)"),
+    "giu",
+  );
 
 /*
  * How sure a cue makes what follows it, from the surest on. Much else than a name may
@@ -247,7 +255,8 @@ const beforeCues = (src: string): Span[] =>
       let start = from + phrase.index;
       for (const word of phrase[0].matchAll(/\S+\s*/g)) {
         const key = fold(word[0]);
-        if (key.length > 1 && !(isOwnWord(key) && !isGiven(key))) break;
+        if (key.length > 1 && (!isOwnWord(key) || isGiven(key) || isShortName(word[0].trim())))
+          break;
         start += word[0].length;
       }
       const person = personAt(src.slice(0, index), start);

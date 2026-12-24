@@ -107,6 +107,51 @@ describe("under a label or in a field", () => {
   });
 });
 
+describe("where a value under a label begins and ends", () => {
+  it.each([
+    "(Okonedo Adeyemi)",
+    '"Okonedo Adeyemi"',
+    "\u201cOkonedo Adeyemi\u201d",
+    "*Okonedo Adeyemi*",
+    "\u2022 Okonedo Adeyemi",
+    "Okonedo Adeyemi]",
+    "- Okonedo Adeyemi",
+  ])("%s", (value) => {
+    const expected = ["Okonedo", "Adeyemi"];
+    expect(names(`Taxpayer: ${value}\nTax year: 2025`)).toEqual(expected);
+    expect(names(value, labelFromPrint("RECIPIENT'S name"))).toEqual(expected);
+    expect(names(`Form 1098\nRECIPIENT'S name\n${value}\n88 Tannery Row\n`)).toEqual(expected);
+    expect(names(`My wife ${value} works`)).toEqual(expected);
+  });
+
+  it("past the number of its row in a list of people, and not of the next box", () => {
+    for (const number of ["23", "2.", "01"])
+      expect(
+        names(`Name of covered individual(s)     SSN\n${number} Okonedo Banks     666-22-9518`),
+      ).toEqual(["Okonedo", "Banks"]);
+    expect(names("1 Name\n2 Trade or Business\n3 Class of Stock")).toEqual([]);
+  });
+
+  /* Short names, and names that are words: Vietnamese, Chinese, Korean and English ones. */
+  it.each(["Yi Xu", "My Le", "AN VO", "Bin Yu", "Hoa Do", "Price Winters", "Stone Fields"])(
+    "%s, two words as good as any",
+    (name) => {
+      const words = name === "Bin Yu" ? [name] : name.split(" ");
+      expect(names(`Patient Name: ${name}\nVisit: 4/1/2025`)).toEqual(words);
+      expect(names(name, "employees name")).toEqual(words);
+      expect(names(`RECIPIENT'S name\n88 Tannery Row\nDayton, OH 45419\n${name}\n`)).toEqual(words);
+    },
+  );
+  it.each(["Yi Xu", "Hoa Do", "Vy Ho"])("%s where only the party is named", (name) => {
+    expect(names(name, "borrower")).toEqual(name.split(" "));
+    expect(names(`I'm ${name}, SSN 666-22-9518`)).toEqual(name.split(" "));
+  });
+  it.each(["Trade Description: Farming", "Additional information", "Not Provided", "TX ID: 42"])(
+    "none in %j",
+    (next) => expect(names(`Patient Name: ${next}`)).toEqual([]),
+  );
+});
+
 describe("with no label, by where it stands", () => {
   it("over an address, as in the window of an envelope", () => {
     const over = (...lines: string[]) =>
