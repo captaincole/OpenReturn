@@ -132,6 +132,15 @@ describe("where a value under a label begins and ends", () => {
     expect(names("1 Name\n2 Trade or Business\n3 Class of Stock")).toEqual([]);
   });
 
+  it("beside its label in a row of contacts", () => {
+    const row = (label: string) =>
+      `${label}      Okonedo Adeyemi     Lee Banks      Customer Service`;
+    expect(names(row("Contact"))).toEqual(["Okonedo", "Adeyemi", "Lee", "Banks"]);
+    expect(names("Name      Relationship     Trade or Business")).toEqual([]);
+    expect(findIds("Real Estate Broker (B)\nNMLS ID      Contact")).toEqual([]);
+    expect(names("Okonedo Adeyemi", "your financial advisor")).toEqual(["Okonedo", "Adeyemi"]);
+  });
+
   /* Short names, and names that are words: Vietnamese, Chinese, Korean and English ones. */
   it.each(["Yi Xu", "My Le", "AN VO", "Bin Yu", "Hoa Do", "Price Winters", "Stone Fields"])(
     "%s, two words as good as any",

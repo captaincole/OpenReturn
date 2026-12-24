@@ -204,6 +204,7 @@ export const CITY_FIRST = setOf(
 
 /* Words of a form and of money. A line, a street or a city made of them is a label: "6 City, state, and ZIP code". */
 export const FORM_WORDS = setOf(`
+  nmls
   number street address addresses apt suite zip code codes city town state states country province postal
   foreign county name names payer payers recipient recipients employer employers employee employees borrower
   borrowers lender lenders filer filers student students partner partners partnership corporation trust

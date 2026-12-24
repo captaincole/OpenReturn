@@ -1,4 +1,11 @@
-import { addressLines, type Labeled, labeledIn, LONGEST_ADDRESS, overAddressesIn } from "./columns";
+import {
+  addressLines,
+  besideLabelsIn,
+  type Labeled,
+  labeledIn,
+  LONGEST_ADDRESS,
+  overAddressesIn,
+} from "./columns";
 import { bare, type Cell, rowsOf } from "./grid";
 import { TOKEN_CHAR } from "./idText";
 import {
@@ -77,7 +84,14 @@ function overAddress(src: string, cells: Cell[]): Person[] {
   return found;
 }
 
+const besideLabel = (src: string, cells: Cell[]): Person[] =>
+  cells.flatMap((cell) => {
+    const person = whole(src, cell);
+    return person && isSomeone(person) ? [person] : [];
+  });
+
 export const namesInColumns = (src: string, rows = rowsOf(src)): Person[] => [
   ...labeledIn(rows).flatMap((labeled) => underLabel(src, labeled)),
   ...overAddressesIn(rows).flatMap((cells) => overAddress(src, cells)),
+  ...besideLabelsIn(rows).flatMap((cells) => besideLabel(src, cells)),
 ];

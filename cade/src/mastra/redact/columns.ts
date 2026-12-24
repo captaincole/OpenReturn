@@ -68,6 +68,13 @@ export const labeledIn = (rows: Cell[][]): Labeled[] =>
     }),
   );
 
+/* A label that stands before its values and not over them: "Contact    Dana Whitfield    Lee Okonedo". */
+const NAMES_BESIDE = /^(?:contact|name)s?:?$/i;
+export const besideLabelsIn = (rows: Cell[][]): Cell[][] =>
+  rows.flatMap(([first, ...cells]) =>
+    first && NAMES_BESIDE.test(first.text) && cells.length > 0 ? [cells] : [],
+  );
+
 const CITY = /^\p{L}[\p{L}.' -]+,? +[A-Z]{2},? +\d{5}(?:-\d{4})?$/u;
 const STREET =
   /^(?:\d|p\.? ?o\.? ?box|one |two |three |(?:apt|suite|ste|unit|floor|fl|rm|room|dept)\b)/i;
