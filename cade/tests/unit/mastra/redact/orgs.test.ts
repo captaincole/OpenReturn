@@ -238,6 +238,18 @@ describe("the name of a company", () => {
   });
 });
 
+describe("a number or a trade before the name", () => {
+  it.each([
+    ["1 Okonedo National Bank      45.12", ["Okonedo National Bank"]],
+    ["2 W-2s: 1 Acme Widgets LLC, 1 Hill Farms Inc", ["Acme Widgets LLC", "Hill Farms Inc"]],
+    ["1st Okonedo Bank paid me 45,000", ["1st Okonedo Bank"]],
+    ["BUY 50 ABC Corp Pref", []],
+    ["50 ABC Corp @ 95.00", []],
+    ["SOLD 200 ACME HOLDINGS LLC @ 12.10", []],
+    ["50 ABC Corp    05/03/2020   01/02/2025  5,185.00   4,750.00", []],
+  ])("%j", (text, expected) => expect(orgs(text)).toEqual(expected));
+});
+
 describe("what stays readable", () => {
   /* The tax turns on who these are. */
   it.each([

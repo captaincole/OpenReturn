@@ -161,12 +161,12 @@ function inHead(src: string, rows: Cell[][]): Span[] {
 /*
  * "NVIDIA CORP" in a list of trades or holdings, or as what someone sold, is a security
  * that is held, and nobody's employer: the return names it. What says so stands right at
- * the name, or in the columns after it: what kind of paper it is, how many at what price.
+ * the name, or in the columns after it: what kind of paper it is, how many at what price, two dates.
  */
 const HOLDING =
-  /^,? ?(?:(?:com(?:mon)?|cl(?:ass)? [a-c]|adr|etf|shs?|shares?|stock|notes?|bonds?|preferred|options?)(?![\p{L}'\u2019])|[-\d, ]+(?:shs?|shares?)\b|\d[\d.]*%)|\b(?:cusip|symbol|ticker)\b| {2,}(?!(?:19|20)\d\d )\d[\d,]*(?:\.\d{3,})? {2,}.*\d\.\d{2}|^ +[SL]T +\$/iu;
+  /^ ?@ ?\$?\d|^ {2,}\d{1,2}\/\d{1,2}\/\d{2,4} {2,}\d{1,2}\/\d{1,2}\/\d{2,4} {2,}.*\d\.\d{2}|^,? ?(?:(?:com(?:mon)?|cl(?:ass)? [a-c]|adr|etf|shs?|shares?|stock|notes?|bonds?|preferred|options?)(?![\p{L}'\u2019])|[-\d, ]+(?:shs?|shares?)\b|\d[\d.]*%)|\b(?:cusip|symbol|ticker)\b| {2,}(?!(?:19|20)\d\d )\d[\d,]*(?:\.\d{3,})? {2,}.*\d\.\d{2}|^ +[SL]T +\$/iu;
 const OWNED =
-  /(?:\b(?:shares?|stock|units?|options?|rsus?|sold|bought|sale|purchased?|invested|holdings?) (?:(?:\d[\d,.]*|my|our|all|some|the|of|in|shares?|units?|stock) )*|\d shs?\.? +|\.\d{3,} +)$/i;
+  /(?:\b(?:shares?|stock|units?|options?|rsus?|sold|bought|buy|sell|sale|purchased?|invested|holdings?) (?:(?:\d[\d,.]*|my|our|all|some|the|of|in|shares?|units?|stock) )*|\d shs?\.? +|\.\d{3,} +)$/i;
 function isHolding(src: string, { start, end }: Span): boolean {
   const lines = src.slice(end, end + 240).split("\n");
   const next = lines.slice(1).find((line) => line.trim()) ?? "";
@@ -177,9 +177,12 @@ function isHolding(src: string, { start, end }: Span): boolean {
   );
 }
 
-/* A role, a line's number or a small word before the name is no part of it: "Member of Acme LLC", "28 A  Acme LP". */
+/*
+ * A role, a trade, a number or a small word before the name is no part of it: "Member of Acme
+ * LLC", "28 A  Acme LP", "BUY 50 ABC Corp". That "84 Lumber" is shown its 84 gives nothing away.
+ */
 const LEAD =
-  /^(?:(?:(?:part|line|box|item|column) (?:[ivx]{1,4}|\d{1,2}[a-z]?)|\d{1,2} ?[a-d]|the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|if|does|did|has|have|can|could|would|should|since|when|because|but|also|both|then|yes|no|hi|hello|thanks|got|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
+  /^(?:(?:(?:part|line|box|item|column) (?:[ivx]{1,4}|\d{1,2}[a-z]?)|\d{1,2} ?[a-d]|\d{1,3}(?= \p{Lu})|bought|sold|buy|sell|the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|if|does|did|has|have|can|could|would|should|since|when|because|but|also|both|then|yes|no|hi|hello|thanks|got|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
 /* "Director of Giving, Alder Rescue": only a firm of partners has a comma in it, "Baker, Lee & Roy LLP". */
 const beforeComma = (phrase: string) =>
   isSure(phrase) || phrase.includes("&") ? 0 : (/^.*, /.exec(phrase)?.[0].length ?? 0);
