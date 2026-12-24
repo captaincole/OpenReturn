@@ -11,7 +11,7 @@ import {
 } from "../../db/reviewRuns";
 import { listFactsByKeys, noteQuestion } from "../../db/taxFacts";
 import { redactIds } from "../../models";
-import { resolveDeep } from "../../redact/idResolve";
+import { quoted } from "../../redact/idResolve";
 import { stopIfHeldIdsRemain } from "../../redact/outboundCheck";
 import { noteConflictQuestion } from "./conflictQuestion";
 import { decisionJurisdictions } from "./jurisdictions";
@@ -120,7 +120,7 @@ export const groundStep = createStep({
       jurisdictions: carrier.jurisdictions,
     });
     /* Canon may quote a token: stored and shown text has the number. One the filing never issued stays. */
-    const { value: run } = await resolveDeep(scope, reply, false);
+    const run = await quoted(scope, reply);
     for (const step of run.log.steps) {
       await recordReviewStep(scope, {
         id: crypto.randomUUID(),

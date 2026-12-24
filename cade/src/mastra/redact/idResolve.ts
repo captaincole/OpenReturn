@@ -108,8 +108,8 @@ const stillUnsure = (field: string) =>
   `Ask the taxpayer to confirm it or to type it, then pass it without the mark.`;
 
 /*
- * `rest` is what stands around the filing's tokens. With the flag off, and in what Canon
- * answers (reviewDecision/steps.ts), only the fields of a kind are held to a form.
+ * `rest` is what stands around the filing's tokens. With the flag off only the fields of a
+ * kind are held to a form.
  */
 function refuseByForm(text: string, field: string, rest: string, redacting: boolean): void {
   const label = labelFromKey(field);
@@ -222,6 +222,25 @@ export async function resolveDeep<T>(
     return resolved;
   });
   return { value: value as T, used: [...used.values()] };
+}
+
+/*
+ * The same for what Canon answers about the facts it was given: it is stored and shown, and
+ * fills in no field, so nothing is asked of a value. One stored with a slip in it, such as a
+ * routing number that fails its checksum, must not fail the review. A token that the filing
+ * never issued stays as written.
+ */
+export async function quoted<T>(scope: Scope, input: T): Promise<T> {
+  if (tokensIn(input).size === 0) return input;
+  const byToken = new Map((await allValues(scope)).map((entry) => [entry.token, entry]));
+  return (await mapStrings(factAmounts(input, byToken), (text, field) => {
+    const isSlug = SLUG_FIELD.test(labelFromKey(field));
+    return text.replace(PLACEHOLDER_RE, (token) => {
+      const entry = byToken.get(token);
+      const isWord = entry && KINDS[entry.kind].family === "word";
+      return isWord && isSlug ? slugOf(entry.value) : (entry?.value ?? token);
+    });
+  })) as T;
 }
 
 /*
