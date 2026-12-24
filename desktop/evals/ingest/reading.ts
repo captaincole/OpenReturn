@@ -1,4 +1,5 @@
 import type { TaxFactRow } from "@openreturn/engine/facts";
+import type { DocScore } from "./score";
 
 /** What a score needs of a fact. */
 export type ScoredFact = Pick<TaxFactRow, "category" | "key" | "value">;
@@ -13,4 +14,12 @@ export interface Reading {
   outputTokens: number;
   replyText: string;
   error?: string;
+}
+
+/** One document read once, as the report takes it. */
+export interface IngestDetail extends Omit<Reading, "facts"> {
+  doc: string;
+  type: string;
+  run: number;
+  score: DocScore;
 }

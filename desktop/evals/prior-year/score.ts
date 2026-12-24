@@ -1,15 +1,11 @@
-import type {
-  PriorYearForm1040FactValue,
-  PriorYearForm540FactValue,
-  PriorYearRecurringSourcesFactValue,
-  PriorYearSchedule1FactValue,
+import {
+  PRIOR_YEAR_RETURN_KEYS,
+  type PriorYearForm1040FactValue,
+  type PriorYearForm540FactValue,
+  type PriorYearRecurringSourcesFactValue,
+  type PriorYearSchedule1FactValue,
 } from "@openreturn/engine/facts";
-import * as engineFacts from "@openreturn/engine/facts";
-import type { PriorYearEvalCase } from "./cases.ts";
-
-/* The test runner loads the engine as CommonJS, with every name on `default`; Vitest does not. */
-const { PRIOR_YEAR_RETURN_KEYS } =
-  (engineFacts as { default?: typeof engineFacts }).default ?? engineFacts;
+import type { PriorYearEvalCase } from "./cases";
 
 export interface ReadFact {
   key: string;

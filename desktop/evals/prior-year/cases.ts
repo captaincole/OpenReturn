@@ -1,10 +1,6 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
+/* The filed returns of the prior-year eval, and the lines each one should give. */
 
-const REPO = path.resolve(import.meta.dirname, "../../..");
-const SCENARIOS = path.join(REPO, "engine/tests/scenarios");
-const SCRATCH = path.join(REPO, ".scratch/prior-year-fixtures");
-
+/** smoke: two short made-up returns. politician: longer ones, two of them published scans. */
 export type PriorYearEvalTier = "smoke" | "politician";
 
 export interface PriorYearEvalExpectations {
@@ -31,16 +27,15 @@ export interface PriorYearEvalCase {
   id: string;
   tier: PriorYearEvalTier;
   description: string;
-  /** One PDF, or multiple checked-in golden PDFs merged in memory for packet evals. */
+  /** One PDF, or the PDFs of each form, which become one file. The paths are those of evalFiles.ts. */
   pdfPaths: string[];
   sourceUrl?: string;
   expected: PriorYearEvalExpectations;
 }
 
-const scenarioDoc = (scenario: string, file: string) =>
-  path.join(SCENARIOS, scenario, "docs", file);
+const scenarioDoc = (scenario: string, file: string) => `scenarios/${scenario}/docs/${file}`;
 
-const ALL_CASES: PriorYearEvalCase[] = [
+export const PRIOR_YEAR_CASES: PriorYearEvalCase[] = [
   {
     id: "alex-smoke",
     tier: "smoke",
@@ -224,7 +219,7 @@ const ALL_CASES: PriorYearEvalCase[] = [
     tier: "politician",
     description:
       "Xavier Becerra 34-page scanned CA SOS 2024 return (MFJ, Std w/ comparison Sched A, Sched C + 4 Rentals)",
-    pdfPaths: [path.join(SCRATCH, "becerra-2024.pdf")],
+    pdfPaths: ["scans/becerra-2024.pdf"],
     sourceUrl: "https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/becerra-2024.pdf",
     expected: {
       returnYear: 2024,
@@ -277,7 +272,7 @@ const ALL_CASES: PriorYearEvalCase[] = [
     tier: "politician",
     description:
       "Steve Hilton 113-page scanned CA SOS 2024 stress test ($7.54M AGI, Sched D loss carryover, Form 2210 §1291 exclusion, Sched H, foreign accounts)",
-    pdfPaths: [path.join(SCRATCH, "hilton-2024.pdf")],
+    pdfPaths: ["scans/hilton-2024.pdf"],
     sourceUrl: "https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/hilton-2024.pdf",
     expected: {
       returnYear: 2024,
@@ -335,22 +330,3 @@ const ALL_CASES: PriorYearEvalCase[] = [
     },
   },
 ];
-
-/** The returns to read, and those whose PDF is not on this computer (fixtures/ says where they are from). */
-export function loadPriorYearCases(
-  opts: {
-    caseFilter?: string;
-    tier?: PriorYearEvalTier | "all";
-  } = {},
-): { cases: PriorYearEvalCase[]; missing: string[] } {
-  const { caseFilter, tier = "all" } = opts;
-  const wanted = ALL_CASES.filter(
-    (item) =>
-      (tier === "all" || item.tier === tier) && (!caseFilter || item.id.includes(caseFilter)),
-  );
-  const isHere = (item: PriorYearEvalCase) => item.pdfPaths.every((file) => existsSync(file));
-  return {
-    cases: wanted.filter(isHere),
-    missing: wanted.filter((item) => !isHere(item)).map((item) => item.id),
-  };
-}

@@ -29,6 +29,10 @@ export interface FilingRecord {
 
 /* The demo user's returns are told apart by their owner's email. */
 const DEMO_EMAIL_DOMAIN = "@demo.desktop.local";
+/* A return that an eval made for one reading. No list shows it. */
+const EVAL_EMAIL_DOMAIN = "@eval.desktop.local";
+const OWN_EMAIL_DOMAIN = "@desktop.local";
+const DOMAIN_OF = { you: OWN_EMAIL_DOMAIN, demo: DEMO_EMAIL_DOMAIN, eval: EVAL_EMAIL_DOMAIN };
 const DEMO_RETURN_TITLE = "Alex Morales";
 
 /** A name no other return has: "2025 Return", then "2025 Return (2)" and up. */
@@ -180,8 +184,9 @@ export class FilingStore {
       `SELECT f.id, f.tax_year, f.status, f.created_at, u.id AS user_id, u.display_name, u.email
        FROM filings f
        JOIN filing_members m ON m.filing_id = f.id AND m.role = 'owner' AND m.revoked_at IS NULL
-       JOIN users u ON u.id = m.user_id
+       JOIN users u ON u.id = m.user_id AND u.email NOT LIKE ?
        ORDER BY f.tax_year DESC, f.created_at DESC`,
+      [`%${EVAL_EMAIL_DOMAIN}`],
     );
     return rows.map((row) => ({
       id: String(row.id),
@@ -198,12 +203,16 @@ export class FilingStore {
    * Cade keeps one owner filing per person per year, so each return on this computer has
    * its own local user: the sample return and the person's own return can sit side by side.
    */
-  async createFiling(taxYear: number, title: string, demo = false): Promise<FilingRecord> {
+  async createFiling(
+    taxYear: number,
+    title: string,
+    whose: keyof typeof DOMAIN_OF = "you",
+  ): Promise<FilingRecord> {
     const id = crypto.randomUUID();
     const ownerId = `local-${id}`;
     await this.kernel.db.execute(`INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`, [
       ownerId,
-      `${ownerId}${demo ? DEMO_EMAIL_DOMAIN : "@desktop.local"}`,
+      `${ownerId}${DOMAIN_OF[whose]}`,
       title,
     ]);
     await createOwnerFiling({ filingId: id, userId: ownerId, taxYear });
@@ -215,8 +224,18 @@ export class FilingStore {
       title,
       status: "draft",
       createdAt: new Date().toISOString(),
-      demo,
+      demo: whose === "demo",
     };
+  }
+
+  /** Deletes the returns of an eval that the app's closing cut off. */
+  async deleteEvalReturns(): Promise<void> {
+    const rows = await this.kernel.db.query(
+      `SELECT m.filing_id AS id FROM filing_members m JOIN users u ON u.id = m.user_id
+        WHERE u.email LIKE ?`,
+      [`%${EVAL_EMAIL_DOMAIN}`],
+    );
+    for (const row of rows) await this.deleteFiling(String(row.id));
   }
 
   /* A return's name is the name of its own local user (see createFiling). */
@@ -240,7 +259,7 @@ export class FilingStore {
 
   /** Seeds the real Alex Morales 2025 golden scenario into app.db for immediate desktop exploration. */
   async seedAlexDemoFiling(): Promise<FilingRecord> {
-    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, true);
+    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, "demo");
     for (const fact of alexScenario.facts) {
       await this.recordFact(filing.id, filing.taxYear, {
         category: fact.category,

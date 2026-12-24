@@ -1,11 +1,5 @@
-import type { TaxFactRow } from "@openreturn/engine/facts";
-import * as engineFacts from "@openreturn/engine/facts";
-import { loadScenarios, scenarioFolder } from "@openreturn/engine/scenarios";
-import path from "node:path";
-import type { Tier } from "../lib/models.ts";
-
-/* The test runner loads the engine as CommonJS, with every name on `default`; Vitest does not. */
-const {
+/* The documents of the ingest eval, and the values each one holds. */
+import {
   makeDependentCareProviderFactKey,
   makeDividendFactKey,
   makeForeignIncomeStatementKey,
@@ -22,18 +16,19 @@ const {
   makeTrustK1FactKey,
   makeW2FactKey,
   MORTGAGE_KEYS,
-} = (engineFacts as { default?: typeof engineFacts }).default ?? engineFacts;
+  type TaxFactRow,
+} from "@openreturn/engine/facts";
+import type { EvalScope } from "../types";
+import type { ScoredFact } from "./reading";
 
 export interface IngestCase {
+  /** "<scenario>/<file>". */
   doc: string;
-  /* In the lite tier: one document per type. */
-  lite: boolean;
   type: string;
-  pdf: string;
-  expected: TaxFactRow[];
+  /** The file, from engine/tests/scenarios. */
+  path: string;
+  expected: ScoredFact[];
 }
-
-const SCENARIO_DIR = path.resolve(import.meta.dirname, "../../../engine/tests/scenarios");
 
 /* A fact key: the exact key, or a pattern for the older rows. */
 type KeyMatch = string | RegExp;
@@ -312,8 +307,8 @@ function documentValue(fact: TaxFactRow): TaxFactRow {
   return { ...fact, value: Object.fromEntries(printed) };
 }
 
-/* One document per type. */
-const LITE = new Set([
+/* One document of each type. */
+const SHORT = new Set([
   "jordan/01-example-corp-w2.pdf",
   "marcus/03-marcus-1099-schwab.pdf",
   "marcus/02-marcus-1099-wealthfront.pdf",
@@ -339,27 +334,37 @@ const LITE = new Set([
   "mat/01-schedule-k1-shandalle-family-trust.pdf",
 ]);
 
-/* Every document in the full tier, as "<scenario>/<file>". */
-export const ALL_DOCS = MANIFEST.map(([scenario, file]) => `${scenario}/${file}`);
+/* A scenario of a taxpayer whom we made up is in synthetic/. */
+const FACTS = {
+  ...import.meta.glob("../../../engine/tests/scenarios/*/facts.ts"),
+  ...import.meta.glob("../../../engine/tests/scenarios/synthetic/*/facts.ts"),
+};
+const pathOf = (folder: string) => `../../../engine/tests/scenarios/${folder}/facts.ts`;
 
-export async function loadCases(tier: Tier): Promise<IngestCase[]> {
-  const SCENARIOS = await loadScenarios();
-  const cases = MANIFEST.map(([scenario, file, type, patterns]) => {
-    const facts = SCENARIOS.find((entry) => entry.name === scenario)?.facts ?? [];
-    const expected = facts
-      .filter((fact) => patterns.some((pattern) => matchesKey(pattern, fact.key)))
-      .map(documentValue);
-    if (!expected.length) throw new Error(`${scenario}/${file}: no expected facts match`);
+/* facts.ts and not the scenario's index.ts, which looks for its PDFs on the disk. */
+async function factsOf(name: string): Promise<{ folder: string; facts: TaxFactRow[] }> {
+  const folder = [name, `synthetic/${name}`].find((one) => FACTS[pathOf(one)]);
+  if (!folder) throw new Error(`No scenario "${name}"`);
+  const found = (await FACTS[pathOf(folder)]()) as Record<string, TaxFactRow[]>;
+  const facts = Object.entries(found).find(([exported]) => exported.endsWith("Facts"));
+  if (!facts) throw new Error(`${folder}/facts.ts exports no facts`);
+  return { folder, facts: facts[1] };
+}
+
+/** The documents of a scope. A filter looks at every document. */
+export async function loadIngestCases(scope: EvalScope, filter?: string): Promise<IngestCase[]> {
+  const wanted = MANIFEST.filter(([scenario, file]) => {
     const doc = `${scenario}/${file}`;
-    return {
-      doc,
-      lite: LITE.has(doc),
-      type,
-      pdf: path.join(SCENARIO_DIR, scenarioFolder(scenario), "docs", file),
-      expected,
-    };
+    return filter ? doc.includes(filter) : scope === "full" || SHORT.has(doc);
   });
-  const missing = [...LITE].filter((doc) => !cases.some((testCase) => testCase.doc === doc));
-  if (missing.length) throw new Error(`LITE names unknown documents: ${missing.join(", ")}`);
-  return tier === "full" ? cases : cases.filter((testCase) => testCase.lite);
+  return Promise.all(
+    wanted.map(async ([name, file, type, patterns]) => {
+      const { folder, facts } = await factsOf(name);
+      const expected = facts
+        .filter((fact) => patterns.some((pattern) => matchesKey(pattern, fact.key)))
+        .map(documentValue);
+      if (expected.length === 0) throw new Error(`${name}/${file}: no expected facts match`);
+      return { doc: `${name}/${file}`, type, path: `${folder}/docs/${file}`, expected };
+    }),
+  );
 }

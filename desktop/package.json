@@ -15,8 +15,8 @@
     "e2e": "wdio run e2e/wdio.conf.ts",
     "sandbox": "node scripts/sandbox.ts",
     "e2e:intake": "wdio run e2e/intake.conf.ts",
-    "eval:ingest": "node evals/ingest/run.ts",
-    "eval:prior-year": "node evals/prior-year/run.ts",
+    "eval:ingest": "node evals/cli/run.ts ingest",
+    "eval:prior-year": "node evals/cli/run.ts prior-year",
     "trace": "node scripts/trace.ts",
     "pictures": "wdio run e2e/pictures.conf.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p e2e"

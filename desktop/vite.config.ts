@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import { cadeBundlePlugin } from "./cadeBundle";
+import { evalFilesPlugin } from "./evalFiles";
 import { pdfjsFilesPlugin } from "./pdfjsFiles";
 
 const engineSrc = resolve(__dirname, "../engine/src");
@@ -22,7 +23,7 @@ const sharedAliases = [
 ];
 
 export default defineConfig({
-  plugins: [cadeBundlePlugin(), pdfjsFilesPlugin(), react(), tailwindcss()],
+  plugins: [cadeBundlePlugin(), pdfjsFilesPlugin(), evalFilesPlugin(), react(), tailwindcss()],
   clearScreen: false,
   server: {
     port: 1420,

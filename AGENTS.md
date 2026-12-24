@@ -127,8 +127,8 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm
 npm --prefix desktop run e2e                # drives the real window; no model
 npm run sandbox                             # a copy of the app with its own empty data; runs no test; e2e, intake and evals use it
 npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
-npm run eval:prior-year                     # how well a model reads a filed return, in the same kind of window
-npm run eval:ingest                         # how well a model reads documents, in a window that has a key (desktop/evals/README.md)
+npm run eval:ingest                         # how well a model reads documents; drives the Evals tab of the sandbox (desktop/evals/README.md)
+npm run eval:prior-year                     # the same for a filed return. A person presses Start on the tab instead
 npm --prefix desktop run trace              # what Cade did in his last turns: steps, times, tokens, errors
 npm --prefix desktop run pictures           # takes the pictures of the guides again (static/screenshots/desktop-*.png)
 ```

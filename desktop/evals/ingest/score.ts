@@ -1,5 +1,5 @@
-import { compareValues, shareCorrect, type FieldResult } from "../lib/compare.ts";
-import type { ScoredFact } from "./reading.ts";
+import { compareValues, shareCorrect, type FieldResult } from "../lib/compare";
+import type { ScoredFact } from "./reading";
 
 /*
  * Keys hold slugs from names the model reads, so facts pair by kind (the key without

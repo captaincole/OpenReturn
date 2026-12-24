@@ -1,6 +1,6 @@
 /*
- * The models an eval can run, and how often. Local models vary from run to run, so the full
- * tier runs them five times. A cloud model runs twice there: a document it fails both times
+ * The models that the eval commands can run, and how often. Local models vary from run to run, so a full
+ * run reads each document five times. A cloud model runs twice there: a document it fails both times
  * points at the system (a label, a tool, a prompt), not at chance.
  */
 export interface EvalModel {
@@ -13,14 +13,9 @@ export interface EvalModel {
   runs: number;
 }
 
-/*
- * lite: one run of Haiku, and of the 31b when a second machine is set; the check after a
- *       change. full: every model; it takes hours, so its local models run on a second machine.
- */
-export type Tier = "lite" | "full";
-
-const LOCAL_RUNS: Record<Tier, number> = { lite: 1, full: 5 };
-const CLOUD_RUNS: Record<Tier, number> = { lite: 1, full: 2 };
+/* The runs of each document in a full run. A short run reads each document once. */
+const LOCAL_RUNS = 5;
+const CLOUD_RUNS = 2;
 
 /*
  * Each local model gets the same reasoning effort, so a score does not depend on a server's
@@ -30,7 +25,8 @@ export const EVAL_REASONING = "medium";
 export const REASONING_NOTE = `Local models run with reasoning effort \`${EVAL_REASONING}\`.`;
 
 const HAIKU = "anthropic/claude-haiku-5-5";
-const LITE = new Set([HAIKU, "ollama/gemma4:31b"]);
+/* What a short run uses when no model is named. */
+const SHORT = new Set([HAIKU, "ollama/gemma4:31b"]);
 
 // MLX-only tags (-mlx, -nvfp4) do not run on a CUDA machine; use the GGUF tags.
 const ALL_MODELS: Omit<EvalModel, "runs" | "url">[] = [
@@ -44,14 +40,14 @@ const ALL_MODELS: Omit<EvalModel, "runs" | "url">[] = [
 
 const isLocal = (id: string) => id.startsWith("ollama/");
 
-/** The models to run: the named ones, or the tier's. `ollamaUrl` is where the local ones are. */
+/** The models to run: the named ones, or the usual ones. `ollamaUrl` is where the local ones are. */
 export function modelsToRun(args: {
-  tier: Tier;
+  full: boolean;
   ids: string[];
   runs?: number;
   ollamaUrl?: string;
 }): EvalModel[] {
-  const { tier, ids, runs, ollamaUrl } = args;
+  const { full, ids, runs, ollamaUrl } = args;
   const unknown = ids.filter((id) => !ALL_MODELS.some((model) => model.id === id));
   if (unknown.length > 0) {
     const known = ALL_MODELS.map((model) => `  ${model.id}`).join("\n");
@@ -61,11 +57,11 @@ export function modelsToRun(args: {
     throw new Error("Set EVAL_PC_OLLAMA_URL to the address of the Ollama server (…/v1).");
   return ALL_MODELS.filter((model) => {
     if (ids.length > 0) return ids.includes(model.id);
-    return (tier === "full" || LITE.has(model.id)) && (!isLocal(model.id) || Boolean(ollamaUrl));
+    return (full || SHORT.has(model.id)) && (!isLocal(model.id) || Boolean(ollamaUrl));
   }).map((model) =>
     isLocal(model.id)
-      ? { ...model, url: ollamaUrl, runs: runs ?? LOCAL_RUNS[tier] }
-      : { ...model, runs: runs ?? CLOUD_RUNS[tier] },
+      ? { ...model, url: ollamaUrl, runs: runs ?? (full ? LOCAL_RUNS : 1) }
+      : { ...model, runs: runs ?? (full ? CLOUD_RUNS : 1) },
   );
 }
 
