@@ -20,6 +20,9 @@ export const FIRM =
 const THING =
   "form|file|document|locality|city|state|county|country|town|street|project|property|security|stock|ticker|symbol|user|field|vessel|vehicle|product|activity|tool|skill|key|column|sheet|box|line|table|model|test|display|code|credit|program";
 
+/* Each party that is one word. */
+export const PARTIES = `${PERSON}|${BUSINESS}`.split("|").filter((party) => !party.includes(" "));
+
 const words = (list: string) => `(?:${list})s*`;
 const NOBODY = new RegExp(
   /* "Tax classification of the entity/individual whose name is entered on line 1" */

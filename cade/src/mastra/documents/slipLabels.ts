@@ -1,3 +1,4 @@
+import { PARTIES } from "../redact/nameLabels";
 import { isEverydayText } from "../redact/words";
 import type { Page, Word } from "./page";
 
@@ -99,8 +100,11 @@ function isClose(wanted: string, printed: string): boolean {
 /* A label has three words at most, and OCR may cut one or two of them. */
 const LONGEST = 5;
 
+/* "PAYcE" is in capitals too. */
+const isUpper = (text: string) =>
+  text === text.toUpperCase() || (text.match(/\p{Lu}/gu)?.length ?? 0) > text.length / 2;
 const inCase = (label: string, printed: string) => {
-  if (printed === printed.toUpperCase()) return label.toUpperCase();
+  if (isUpper(printed)) return label.toUpperCase();
   const first = printed[0] === printed[0].toUpperCase() ? label[0].toUpperCase() : label[0];
   return first + label.slice(1);
 };
@@ -184,6 +188,40 @@ function labelAt(words: Word[], at: number): { count: number; printed: Word[] } 
   return { count, printed: asPrinted(own.slice(0, count), label) };
 }
 
+/* A party by how its letters look, with an e read as a c: "WINNcR", "Taxpaycr". */
+const partyLike = (text: string) => looks(text).replaceAll("c", "e");
+const PARTY_OF = new Map(PARTIES.map((party) => [partyLike(party), party]));
+const POSSESSIVE = /s\W*$/i;
+
+/*
+ * The word "name" in every other label of one: "PAYEE'S narne", "Nane of proprietor", "Box 1.
+ * Nane". "Narne" is no word; "nane" has to stand where a label says "name".
+ */
+function namesMended(words: Word[]): Word[] {
+  const near = (at: number, step: 1 | -1) => {
+    const [word, other] = [words[at], words[at + step]];
+    return other && (step > 0 ? isNext(word, other) : isNext(other, word)) ? other.text : "";
+  };
+  const isName = (core: string, at: number) =>
+    looks(core) === "name" ||
+    (/^n/i.test(core) &&
+      isClose("name", looks(core)) &&
+      !isEverydayText(core) &&
+      (POSSESSIVE.test(near(at, -1)) || /^\d\d?\.?$/.test(near(at, -1)) || near(at, 1) === "of"));
+  const cores = words.map(coreOf);
+  const names = cores.map((core, at) => !!words[at].ocr && isName(core, at));
+  return words.map((word, at) => {
+    if (names[at])
+      return { ...word, text: word.text.replace(cores[at], inCase("name", cores[at])) };
+    if (!word.ocr || !names[at + 1] || !near(at, 1) || !POSSESSIVE.test(word.text)) return word;
+    const text = word.text.replace(/[\p{L}\d|!$]{4,}/gu, (part) => {
+      const party = PARTY_OF.get(partyLike(part));
+      return party ? inCase(party, part) : part;
+    });
+    return { ...word, text };
+  });
+}
+
 export function labelsMended(page: Page): Page {
   const words: Word[] = [];
   for (let at = 0; at < page.words.length;) {
@@ -191,5 +229,5 @@ export function labelsMended(page: Page): Page {
     words.push(...(label?.printed ?? [page.words[at]]));
     at += label?.count ?? 1;
   }
-  return { ...page, words };
+  return { ...page, words: namesMended(words) };
 }

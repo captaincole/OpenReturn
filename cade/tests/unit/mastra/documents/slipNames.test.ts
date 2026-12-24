@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
+import { mended } from "../../../../src/mastra/documents/slips";
 import { pageOf, type Print, scanOf } from "./pages";
 
 /*
@@ -83,6 +84,29 @@ it.each([
         /^\u2018?(?: ?[A-Z]\.?)?(?: \u201d)?(?: +Daughter| +04\/14\/2025 +Mechanical engineer)?$/,
       );
     }
+  }
+});
+
+it("a name that was read right is hidden under every form's label, with a slip in the label", async () => {
+  for (const label of [
+    "PAYcE'S narne",
+    "PAYcR'S/BORROWcR'S narne",
+    "TRANSFEROR'S nane",
+    "Taxpaycr's name",
+    "Nane of proprictor",
+    "Partncr's narne, address, city, state, and ZIP code",
+    "Box 1. Nane",
+  ]) {
+    for (const name of ["Vanessa Whitfield", "Okonedo Adeyemi"]) {
+      const { text } = await shown(scanOf([[40, 100, 6, label], ...labeled(name).slice(1)]));
+      expect(text.split("\n")[1], label).toBe("[NAME-1] [NAME-2]");
+    }
+  }
+});
+
+it("only the word that names a name is mended", () => {
+  for (const line of ["the game of chance", "Paid the same", "Mayer's name", "Yes 5 nano"]) {
+    expect(mended(scanOf([[40, 100, 9, line]])).layout.text).toBe(line);
   }
 });
 
