@@ -47,7 +47,9 @@ export const plainText = (text: string) =>
  * emoji). An accent over a letter stays: it is a part of a name.
  */
 const UNSEEN = String.raw`(?<=\p{Nd})[\p{Cf}\p{Mn}\p{Me}]+|\p{Cf}+`;
-const UNSEEN_OR_DIGIT = new RegExp(`(${UNSEEN})|(?![0-9])\\p{Nd}`, "gu");
+/* A space of no width is one between two words: the cells of a web table may have no other. */
+const NO_WIDTH = String.raw`(?<=[\p{L}\p{N}])\u200B+(?=[\p{L}\p{N}(])`;
+const UNSEEN_OR_DIGIT = new RegExp(`(${NO_WIDTH})|(${UNSEEN})|(?![0-9])\\p{Nd}`, "gu");
 /* "٦": every script has its ten digits in a row, from zero. */
 function valueOf(digit: string): string {
   const at = digit.codePointAt(0)!;
@@ -64,12 +66,12 @@ function seen(text: string): { body: string; kept?: number[] } {
   const keep = (to: number) => {
     for (; from < to; from += 1) kept.push(from);
   };
-  const body = text.replace(UNSEEN_OR_DIGIT, (found, unseen: string | undefined, at: number) => {
+  const body = text.replace(UNSEEN_OR_DIGIT, (found, space?: string, unseen?: string, at = 0) => {
     keep(at);
     from = at + found.length;
     if (unseen) return "";
     kept.push(at);
-    return valueOf(found);
+    return space ? " " : valueOf(found);
   });
   if (body === text) return { body };
   keep(text.length);

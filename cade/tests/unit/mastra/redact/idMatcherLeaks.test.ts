@@ -190,6 +190,17 @@ describe("less common spellings of a tax ID", () => {
     expect(leaked(mask(text), id)).toEqual([]);
   });
 
+  /* A row pasted from a web table, and an address that a page may break after its dot. */
+  it("finds each value where a space of no width is all that parts it from the next", () => {
+    const cells = ["Okonedo Adeyemi", "SSN", "666-98-7654", "2025", "(720) 555-0158", "45,000.00"];
+    expect(mask([...cells, "EIN 98-7654321", "1. Wages"].join("\u200B"))).toMatch(
+      /^[^\u200B]+\u200BSSN\u200B\[SSN-1\]\u200B2025\u200B\[PHONE-1\]\u200B45,000\.00\u200BEIN \[EIN-1\]\u200B1\. Wages$/,
+    );
+    expect(mask("born 4/12/1982\u200B2025 dana@example\u200B.com")).toBe(
+      "born [DOB-1982-1]\u200B2025 [EMAIL-1]",
+    );
+  });
+
   it("maps a match back onto the text when zero-width characters were skipped", () => {
     const text = "a\u200Bb SSN 666\u200B12\u200B3456 and 666-98-7654\u200B.";
     const [first, second] = numbersIn(text);
