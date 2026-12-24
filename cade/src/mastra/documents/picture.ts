@@ -25,9 +25,18 @@ export interface PictureRead {
   words: Word[];
 }
 
-/* The parts of the page with print that the engine passed over: where lines of print touch, it leaves one out. */
+/* The print that the engine passed over. */
+interface Passed {
+  /* The page without the words that it read. */
+  rest: Gray;
+  boxes: Box[];
+  /* What is narrower than high: a character alone in its box, a piece of a line, or dirt. */
+  slim: Box[];
+}
+
+/* Where lines of print touch, the engine leaves one out, and most of what stands alone: the code D of a W-2, an X. */
 const PRINT = { low: 14, high: 90, gap: 24, most: 60, edge: 3 };
-function passedOver({ page, ink }: Prepared, words: Print[]): { rest: Gray; boxes: Box[] } {
+function passedOver({ page, ink }: Prepared, words: Print[]): Passed {
   const rest = { ...page, data: page.data.slice() };
   for (const { x0, y0, x1, y1 } of words) {
     const [left, right] = [Math.max(0, x0 - PRINT.edge), Math.min(page.width, x1 + PRINT.edge)];
@@ -39,11 +48,24 @@ function passedOver({ page, ink }: Prepared, words: Print[]): { rest: Gray; boxe
       rest.data.fill(255, row * page.width + left, row * page.width + right);
     }
   }
-  const boxes = blobsOf(rest, ink, PRINT.gap).filter(({ x0, y0, x1, y1 }) => {
-    const height = y1 - y0;
-    return height >= PRINT.low && height <= PRINT.high && x1 - x0 >= height;
-  });
-  return { rest, boxes };
+  const isSlim = ({ x0, y0, x1, y1 }: Box) => x1 - x0 < y1 - y0;
+  const all = blobsOf(rest, ink, PRINT.gap).filter(
+    ({ y0, y1 }) => y1 - y0 >= PRINT.low && y1 - y0 <= PRINT.high,
+  );
+  return { rest, boxes: all.filter((box) => !isSlim(box)), slim: all.filter(isSlim) };
+}
+
+/* One character is told from a piece of a line by how wide it is, and by how well it reads at the size of a digit. */
+const LONE = { width: 0.4, size: 30, sure: 60 };
+async function loneIn(rest: Gray, slim: Box[]): Promise<Print[]> {
+  const lone: Print[] = [];
+  const wide = slim.filter(({ x0, y0, x1, y1 }) => x1 - x0 >= LONE.width * (y1 - y0));
+  for (const box of wide.slice(0, PRINT.most)) {
+    const read = await lineIn(rest, box, LONE.size / (box.y1 - box.y0));
+    if (read.length === 1 && /^[A-Z\d]$/i.test(read[0].text) && read[0].sure > LONE.sure)
+      lone.push(read[0]);
+  }
+  return lone;
 }
 
 /* How sure the engine is of the print on a page, from 0 to 100. Print that it passed over counts as not read. */
@@ -54,11 +76,9 @@ function sureness(words: Print[], passed: number): number {
 }
 
 /* A page made ready in one way, and what the engine read on it. */
-interface Try extends Prepared {
+interface Try extends Prepared, Passed {
   at: Upright;
   words: Print[];
-  rest: Gray;
-  boxes: Box[];
   sure: number;
 }
 
@@ -67,8 +87,8 @@ async function tried(at: Upright, sharp: Gray, clean: (page: Gray) => Gray): Pro
   const ink = inkOf(cleaned);
   const prepared = { page: withoutLines(cleaned, ink), ink, sharp, sharpInk: inkOf(sharp) };
   const words = await printIn(prepared.page, "page");
-  const { rest, boxes } = passedOver(prepared, words);
-  return { ...prepared, at, words, rest, boxes, sure: sureness(words, boxes.length) };
+  const passed = passedOver(prepared, words);
+  return { ...prepared, ...passed, at, words, sure: sureness(words, passed.boxes.length) };
 }
 
 /* Under this the page may stand on its head: print read that way is noise, but it still looks like print. */
@@ -114,11 +134,11 @@ const HOPELESS = 50;
 /* Reads a picture. `dots`: how many it has for each inch, where that is known; a photo does not say. */
 export async function readingOf(picture: Gray, dots?: number): Promise<Reading> {
   const best = await bestTry(picture, dots);
-  const { at, words, rest, boxes, sure } = best;
+  const { at, words, rest, boxes, slim, sure } = best;
   if (sure < HOPELESS) return { at, words: words.filter(isPrint), passed: boxes };
   const more: Print[] = [];
   for (const box of boxes.slice(0, PRINT.most)) more.push(...(await lineIn(rest, box, 1)));
-  const all = [...words, ...more].filter(isPrint);
+  const all = [...words, ...more, ...(await loneIn(rest, slim))].filter(isPrint);
   return { at, words: all, passed: boxes.slice(PRINT.most), looks: await numbersOn(best, all) };
 }
 

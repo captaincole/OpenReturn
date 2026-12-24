@@ -88,3 +88,23 @@ it.each([
   expect(engine.asked).toBe(times);
   expect(words[0].sure).toBe(Math.max(...sures));
 });
+
+it.each([
+  ["reads a character that stands alone in its box", 24, "D", 90, ["Okonedo", "Adeyemi", "D"]],
+  ["leaves out one that is hard to read", 24, "D", 50, ["Okonedo", "Adeyemi"]],
+  ["leaves out dirt that reads as a mark", 24, "]", 90, ["Okonedo", "Adeyemi"]],
+  ["does not ask of a piece of a line", 6, "D", 90, ["Okonedo", "Adeyemi"]],
+])("%s", async (_, wide, said, sure, expected) => {
+  const page = gray(width, height, 255);
+  const fill = (left: number, right: number, top: number, bottom: number) => {
+    for (let row = top; row < bottom; row += 1)
+      page.data.fill(0, row * width + left, row * width + right);
+  };
+  /* The words, so that it lies as print does, and what stands alone. */
+  fill(4, 150, 76, 98);
+  fill(180, 326, 76, 98);
+  fill(1200, 1200 + wide, 1500, 1540);
+  engine.says = [lookOf("Okonedo Adeyemi"), lookOf(said, sure)];
+  const { words } = await read(page, 300);
+  expect(words.map(({ text }) => text)).toEqual(expected);
+});
