@@ -41,33 +41,33 @@ Cade needs Canon (`npm run dev:canon`) to ground decisions and answer questions.
 
 `cade/.env.development` is written on the first run. `.env.example` lists every setting, and a gitignored `.env` overrides it.
 
-| Setting                                           | What it does                                                                                                                                                                                             |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CADE_MODEL`                                      | **Required.** The model, as `provider/model`. It must read images and call tools.                                                                                                                        |
-| `ANTHROPIC_API_KEY`                               | For Anthropic models                                                                                                                                                                                     |
-| `CADE_MODEL_URL`                                  | An OpenAI-compatible server (Ollama, LM Studio, vLLM) for the model                                                                                                                                      |
-| `CANON_URL`                                       | Where Canon is (default `http://127.0.0.1:4112`)                                                                                                                                                         |
-| `CANON_TIMEOUT_MS`                                | The cap on one call to Canon (default 5 minutes)                                                                                                                                                         |
-| `DECISION_REVIEW`                                 | `off` skips grounding; the verdict stays `pending`                                                                                                                                                       |
-| `REDACT_IDS`                                      | `1` reads uploads on this computer and shows the model tokens like `[SSN-1]` in place of ID numbers, names and addresses. Off by default; restart Cade after a change. See [ID redaction](#id-redaction) |
-| `READER_NODE_PATH`                                | A Node to read files with, for a build of Cade that is one program and no Node itself. Default: the Node that runs Cade                                                                                  |
-| `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files                                                                                                                                                                                          |
-| `AGENT_API_TOKEN`                                 | Gates the port when it is reachable beyond localhost. With it, Cade believes the web app's `x-openreturn-user-id` header; an instance with more than one user needs it                                   |
+| Setting | What it does |
+| --- | --- |
+| `CADE_MODEL` | **Required.** The model, as `provider/model`. It must read images and call tools. |
+| `ANTHROPIC_API_KEY` | For Anthropic models |
+| `CADE_MODEL_URL` | An OpenAI-compatible server (Ollama, LM Studio, vLLM) for the model |
+| `CANON_URL` | Where Canon is (default `http://127.0.0.1:4112`) |
+| `CANON_TIMEOUT_MS` | The cap on one call to Canon (default 5 minutes) |
+| `DECISION_REVIEW` | `off` skips grounding; the verdict stays `pending` |
+| `REDACT_IDS` | `1` reads uploads on this computer and shows the model tokens like `[SSN-1]` in place of ID numbers, names and addresses. Off by default; restart Cade after a change. See [ID redaction](#id-redaction) |
+| `READER_NODE_PATH` | A Node to read files with, for a build of Cade that is one program and no Node itself. Default: the Node that runs Cade |
+| `APP_DB_PATH`, `MASTRA_DB_PATH`, `DOCUMENTS_PATH` | Your data files |
+| `AGENT_API_TOKEN` | Gates the port when it is reachable beyond localhost. With it, Cade believes the web app's `x-openreturn-user-id` header; an instance with more than one user needs it |
 
 ## ID redaction
 
 With `REDACT_IDS=1` (or `true`, `on`) no file goes to a model. Cade reads an upload on this computer, the one that runs OpenReturn, puts a token in place of each ID number, name, address and contact detail found in it, and sends the model that text. The same happens to what you type. His tools get the real values, so those are what is stored and printed on the forms, and the chat shows them to you. [What is not covered](#what-is-not-covered) is below: read it before you rely on this.
 
-| Token                                                   | Stands for                                                                                                                                                                                                      | You see                  |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too                                                                                   | The last four characters |
-| `[RTN-1]`, `[ACCT-1]`                                   | A bank routing number, an account number                                                                                                                                                                        | The last four            |
-| `[ID-1]`                                                | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a driver's license, a policy, claim, loan, card or member number                                                                | The last four            |
-| `[NAME-1]`                                              | One word of a person's name, so a first and a last name are two tokens. An initial and a suffix (Jr, III) stay                                                                                                  | The name                 |
-| `[ORG-1]`                                               | A company, a school or another organization: an employer, a payer, a lender, a daycare, a charity. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond | The name                 |
-| `[ADDR-1]`, `[CITY-1]`, `[ZIP-1]`                       | A street line, a city, a ZIP code. The state stays, because it decides the return                                                                                                                               | The address              |
-| `[PHONE-1]`, `[EMAIL-1]`                                | A phone number, an email address. The help lines of the IRS and other public offices stay                                                                                                                       | The number or address    |
-| `[DOB-1982-1]`                                          | A date of birth. The year stays, because age rules need it                                                                                                                                                      | The date                 |
+| Token | Stands for | You see |
+| --- | --- | --- |
+| `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too | The last four characters |
+| `[RTN-1]`, `[ACCT-1]` | A bank routing number, an account number | The last four |
+| `[ID-1]` | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a driver's license, a policy, claim, loan, card or member number | The last four |
+| `[NAME-1]` | One word of a person's name, so a first and a last name are two tokens. An initial and a suffix (Jr, III) stay | The name |
+| `[ORG-1]` | A company, a school or another organization: an employer, a payer, a lender, a daycare, a charity. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond | The name |
+| `[ADDR-1]`, `[CITY-1]`, `[ZIP-1]` | A street line, a city, a ZIP code. The state stays, because it decides the return | The address |
+| `[PHONE-1]`, `[EMAIL-1]` | A phone number, an email address. The help lines of the IRS and other public offices stay | The number or address |
+| `[DOB-1982-1]` | A date of birth. The year stays, because age rules need it | The date |
 
 A token belongs to one filing and stays the same from turn to turn, so the model can still tell two people apart. A letter marks another way the same value is written: `[SSN-1b]` is `[SSN-1]` with other dashes, or with only its last four digits. "[name not shown]" in the chat is a token Cade made up, or one whose value did not load.
 
@@ -83,20 +83,20 @@ A token belongs to one filing and stays the same from turn to turn, so the model
 
 ### What is not covered
 
-It misses some values, names and employers most of all. Measured in December 2026 on made-up people who had nothing on file yet, which is the hardest case: a value that is on file is looked for in every later text.
+It misses some values, names and employers most of all. Measured in December 2026 on made-up people and documents, with no live model, and with nothing on file yet, which is the hardest case: a value that is on file is looked for in every later text. The faults that these texts showed were fixed where they could be, so expect somewhat more on new ones.
 
-| Still readable to the model, all or in part                      | In 295 chat messages | On 204 digital forms |
-| ---------------------------------------------------------------- | -------------------- | -------------------- |
-| Tax IDs, bank account and routing numbers, phone numbers, emails | 0 of 54              | 0 of 528             |
-| Dates of birth                                                   | 2 of 22              | 0 of 36              |
-| Names of the taxpayer and the family                             | 26 of 197            | 43 of 648            |
-| Names of others on a form: a doctor, an officer, a payroll clerk |                      | 56 of 132            |
-| Street lines                                                     | 1 of 29              | 0 of 478             |
-| Cities                                                           | 13 of 44             | 21 of 485            |
-| Employers, payers, lenders                                       | 30 of 83             | 45 of 312            |
-| License, policy, claim and like numbers                          | 4 of 9               | 24 of 144            |
+| Still readable to the model, all or in part | In 495 chat messages | On 304 digital forms |
+| --- | --- | --- |
+| Tax IDs, bank account and routing numbers, phone numbers, emails | 0 of 109 | 0 of 811 |
+| Dates of birth | 3 of 36 | 0 of 46 |
+| Names of the taxpayer and the family | 32 of 307 | 42 of 1,082 |
+| Names of others on a form: a doctor, an officer, a payroll clerk | | 48 of 262 |
+| Street lines | 1 of 48 | 0 of 688 |
+| Cities | 15 of 70 | 21 of 685 |
+| Employers, payers, lenders | 47 of 152 | 33 of 422 |
+| License, policy, claim and like numbers | 4 of 20 | 12 of 184 |
 
-Scans and photos do worse than digital files, faxes worst. Of 60 new pictures, 8 were refused. Something private could be read on 2 of the 20 phone photos, 6 of the 19 office scans and 5 of the 13 faxes that were read.
+Scans and photos do worse than digital files, faxes worst. Of 66 new pictures, 8 faxes were refused. At first something private to a person could be read on 3 of the 22 phone photos, 3 of the 22 office scans and 5 of the 14 faxes that were read. With those faults fixed it is 3 of the faxes.
 
 What is missed, and what stays on purpose:
 
@@ -151,12 +151,12 @@ Your data stays in `cade/.data/`: `app.db` (facts, decisions, filings), `mastra.
 
 ## Scripts
 
-| Command (repo root)                             | What it does                                                                      |
-| ----------------------------------------------- | --------------------------------------------------------------------------------- |
-| `npm run doctor`                                | Checks the machine, the configuration, the data files and the local model servers |
-| `npm run smoke:review`                          | Three grounding reviews end to end, on a temporary database (needs Canon)         |
-| `npm run reset`                                 | Deletes your data (and Canon's run history); keeps the reference library          |
-| `npm run test:unit`, `npm run test:integration` | The tests, with the engine's and Canon's; `test:unit` also runs the web app's     |
+| Command (repo root) | What it does |
+| --- | --- |
+| `npm run doctor` | Checks the machine, the configuration, the data files and the local model servers |
+| `npm run smoke:review` | Three grounding reviews end to end, on a temporary database (needs Canon) |
+| `npm run reset` | Deletes your data (and Canon's run history); keeps the reference library |
+| `npm run test:unit`, `npm run test:integration` | The tests, with the engine's and Canon's; `test:unit` also runs the web app's |
 
 ## Boundaries
 
