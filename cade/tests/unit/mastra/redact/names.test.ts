@@ -206,6 +206,18 @@ describe("where a value under a label begins and ends", () => {
           "Adeyemi",
         ]);
     expect(names("Last name     Adeyemi     Location     Denver")).toEqual(["Adeyemi"]);
+    /* One that is a word too, in its own field. */
+    for (const last of ["Adeyemi", "Brown", "King", "Page"])
+      for (const gap of ["  ", "\t"])
+        for (const row of [
+          ["Last name", last, "First name", "Dana", "SSN", "666-12-3456"],
+          ["First name", "Dana", "Last name", last],
+          ["Last name", last, "Date of birth", "04/12/1982"],
+        ])
+          expect(names(row.join(gap)), row.join(" ")).toContain(last);
+    expect(names("First name\tDana\nLast name\tBrown\nPhone\t5")).toEqual(["Dana", "Brown"]);
+    for (const head of ["First name   Last name   Teacher   Room", "Last name   Birthday   Class"])
+      expect(names(head)).toEqual([]);
     expect(names("Employee name     Okonedo Adeyemi     Supervisor     Lee Banks")).toEqual([
       "Okonedo",
       "Adeyemi",

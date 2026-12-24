@@ -119,5 +119,5 @@ export const FORM_WORDS = new Set(
   department treasury internal revenue service irs marketplace statements summary ptin efin nmls
   daytime sign here only rdp cusip description quantity lot patient guarantor subscriber annuitant
   executor guardian parent custodial noncustodial event apt dept fdic finra sipc
-  frequency`.split(/\s+/),
+  frequency birthday age grade class gender nickname required optional`.split(/\s+/),
 );

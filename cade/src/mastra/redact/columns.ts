@@ -129,6 +129,8 @@ export interface Beside {
   cells: Cell[];
   /* Whether a head over it names the other of two people: "Taxpayer    Spouse". */
   isPair: boolean;
+  /* "First name    Last name    Class": the head of a table, with no value in its row. */
+  isHead: boolean;
 }
 export const IS_OTHER =
   /^(?:(?:your|joint|secondary|co-?) ?)?(?:spouse|husband|wife|partner|secondary|(?:joint|co-?|second(?:ary)?) ?(?:taxpayer|filer|owner|applicant|borrower|client)|(?:taxpayer|filer|person|client|owner) (?:2|b|two))(?: ?\(.*\))?:?$/i;
@@ -152,6 +154,7 @@ export function besideLabelsIn(rows: Cell[][]): Beside[] {
           says,
           cells: cells.slice(index + 1, index + 1 + MOST_CELLS),
           isPair: row - head <= MOST_ROWS,
+          isHead: index > 0 && NAMES_BESIDE.test(cells[index - 1].text),
         },
       ];
     });

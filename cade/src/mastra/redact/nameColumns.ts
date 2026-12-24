@@ -39,6 +39,8 @@ function whole(src: string, cell: Cell, listed = false): Person | undefined {
 /* An SSN, a date or a token in the same row, or "Spouse" before it: a table that lists people. */
 const LISTED = new RegExp(`\\d{3}-\\d{2}-\\d{4}|\\d[-/]\\d{1,2}[-/]\\d|${TOKEN_CHAR}`);
 
+const isHidden = ({ text }: Cell) => text.includes(TOKEN_CHAR);
+
 /* The label over or before half of a name. */
 const HALF = /\b(?:first|last) name\b/i;
 
@@ -90,11 +92,13 @@ function overAddress(src: string, cells: Cell[]): Person[] {
   return found;
 }
 
+/* Nothing, a token or the next label. */
+const isLabel = (next?: Cell) => !next || isHidden(next) || hasFormWord(personAt(next.text, 0));
 /* Two cells of as many words, and after them nothing or the next label: no label and its value. */
 function areTwo([one, other, next]: Cell[], half: boolean): boolean {
   const size = one.text.split(" ").length;
   const isSame = size === other.text.split(" ").length && (half || size > 1);
-  return isSame && (!next || hasFormWord(personAt(next.text, 0)));
+  return isSame && isLabel(next);
 }
 
 /*
@@ -103,8 +107,7 @@ function areTwo([one, other, next]: Cell[], half: boolean): boolean {
  * whatever its words: under a head for them, or alone with the first: "Name    Lee Okonedo
  * Per Oh", "Last name    Okonedo    Price".
  */
-function besideLabel(src: string, { label, says, cells, isPair }: Beside): Person[] {
-  const isHidden = ({ text }: Cell) => text.includes(TOKEN_CHAR);
+function besideLabel(src: string, { label, says, cells, isPair, isHead }: Beside): Person[] {
   const row: Person[] = [];
   let count = 0;
   for (const cell of cells) {
@@ -118,12 +121,18 @@ function besideLabel(src: string, { label, says, cells, isPair }: Beside): Perso
   if (isPair && says.who !== "business") return row;
   /* A label that says no more than "name" may stand before other things. */
   const isPerson = says.who === "person";
-  const isSure = isPerson ? row.some(looksNamed) || count > row.length : row.some(isSomeone);
+  /* "Last name    Brown    First name": the first cell is one whatever word it is, as after a colon. */
+  const half = HALF.test(label);
+  const own = half && !isHead && isLabel(cells[1]) ? row[0] : undefined;
+  const isSure = isPerson
+    ? !!own || row.some(looksNamed) || count > row.length
+    : row.some(isSomeone);
   if (!says.said || !isSure) return row.filter(isSomeone);
-  if (count === 2 && areTwo(cells, HALF.test(label))) return row;
+  if (count === 2 && areTwo(cells, half)) return row;
   const isFirst = ({ words }: Person) => words[0].start < cells[0].start + cells[0].text.length;
   return row.filter(
     (person) =>
+      person === own ||
       isSomeone(person) ||
       (looksNamed(person) && (person.words.length > 1 || (isPerson && isFirst(person)))),
   );
