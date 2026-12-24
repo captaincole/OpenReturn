@@ -2,7 +2,7 @@
 
 The text of 18 synthetic tax-year-2024 forms (Form 1040, W-2, Schedule K-1, 1099-INT/DIV/NEC/R/G/SA/C/S, SSA-1099, 1095-A, 1098, 1098-T, 1098-E, W-9 and a four-page brokerage statement) with a rubric of what an ID redactor must and must not cover. `tests/unit/mastra/redact/idMatcherCorpus.test.ts` runs the matcher behind `REDACT_IDS` over it.
 
-**Synthetic data only.** The Halvorsen-Ng household, every business, and every SSN, EIN, phone number, account number and policy number here are invented. No value belongs to a real taxpayer. Every SSN uses area 666, which the SSA never issues. The one routing-shaped number that passes the ABA checksum is a labeled trap, not a bank's.
+**Synthetic data only.** The Halvorsen-Ng household, every business, and every SSN, EIN, phone number, account number and policy number here are invented. No value belongs to a real taxpayer. Every SSN uses area 666, which the SSA never issues. The one routing-shaped number that passes the ABA checksum (173000199) is a labeled trap: no bank can hold it, because no routing number starts with 17.
 
 ## Where it comes from
 
