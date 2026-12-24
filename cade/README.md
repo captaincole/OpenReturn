@@ -87,20 +87,23 @@ It misses some values, names and employers most of all. Measured in December 202
 
 | Still readable to the model, all or in part | In 495 chat messages | On 304 digital forms |
 | --- | --- | --- |
-| Tax IDs, bank account and routing numbers, phone numbers, emails | 0 of 109 | 0 of 811 |
-| Dates of birth | 3 of 36 | 0 of 46 |
+| Tax IDs, bank account and routing numbers, phone numbers, emails | 6 of 115 | 0 of 811 |
+| Dates of birth | 4 of 37 | 0 of 46 |
 | Names of the taxpayer and the family | 32 of 307 | 42 of 1,082 |
 | Names of others on a form: a doctor, an officer, a payroll clerk | | 48 of 262 |
 | Street lines | 1 of 48 | 0 of 688 |
 | Cities | 15 of 70 | 21 of 685 |
+| ZIP codes | 0 of 38 | 8 of 598 |
 | Employers, payers, lenders | 47 of 152 | 33 of 422 |
 | License, policy, claim and like numbers | 4 of 20 | 12 of 184 |
+
+The six in the first row are the ends of five numbers ("ending in 4471") and a foreign account number. Those stay as typed, as said below.
 
 Scans and photos do worse than digital files, faxes worst. Of 66 new pictures, 8 faxes were refused. At first something private to a person could be read on 3 of the 22 phone photos, 3 of the 22 office scans and 5 of the 14 faxes that were read. With those faults fixed it is 3 of the faxes.
 
 What is missed, and what stays on purpose:
 
-- **A name or an address that nothing points to.** A name is found by a label ("Employee's name"), by the field or the question it answers, or because the filing holds it already. "My neighbor Tom lent me $5,000" reaches the model as you typed it. So does a city with no state or ZIP code after it in most sentences ("a place in Oakland").
+- **A name or an address that nothing points to.** A name is found by a label ("Employee's name"), by the field or the question it answers, or because the filing holds it already. "My neighbor Haruki lent me $5,000" reaches the model as you typed it, while a common first name ("my neighbor Tom") is found. So does a city with no state or ZIP code after it in most sentences ("a place in Oakland").
 - **A company that only its name gives away.** One is found by a label, by the last word of its name ("Acorn Dental", "First Republic Bank"), at the head of a document or over its address, and by what is said of it ("my 1099 from", "sent me a W-2", "my broker is"). "We like Costco" stays. So does a name that is an ordinary word where the cue is weak ("my Discover card"), and a security that someone holds, because the return names it
 - **A name that is also a word.** Grant, Page or Will is covered in a field for a name, in your answer when Cade asks for one, after words like "my last name is" or "my son", and next to another part of the name. It stays anywhere else.
 - **A date of birth that nothing calls one.** It is found by a label, "born" or "birthday", the head of its column, its field, or Cade's question. "I turned 65 on 4/12/2025" stays as typed, because the other dates of a return decide the tax. A date that could have its day or its month first ("12.04.1982") is not stored: Cade asks for the month as a word.
