@@ -144,6 +144,8 @@ describe("a number that OCR misread", () => {
     ["Kk Kk _**k_Gq826", "Kk Kk _**k_Gq826"],
     ["rik x.3826", "*****3826"],
     ["seen-3826", "*****3826"],
+    /* Two stars came out as digits. */
+    ["wrx 44.3826", "wrx 44.3826"],
     ["3826", "3826"],
   ])("hides what is left of a masked number: %s", async (value, number) => {
     const { text, values } = await shown(scanOf(boxed("RECIPIENT'S TIN", value)));
@@ -176,6 +178,16 @@ describe("a number that OCR misread", () => {
   ])("finds its label spelled wrong as well: %s", async (_label, printed) => {
     const { text } = await shown(scanOf(boxed(printed, "66-647-382")));
     expect(text).toMatch(/\n\[\w+-1\] \(\?\) +148,500\.00$/);
+  });
+
+  it("is asked about where a letter in a code may be a digit", async () => {
+    for (const [code, expected] of [
+      ["TBCOO88431297", "[ACCT-1] (?)"],
+      ["TBC4488431297", "[ACCT-1]"],
+    ]) {
+      const { text } = await shown(scanOf([[40, 100, 9, `Account number: ${code}`]]));
+      expect(text).toBe(`Account number: ${expected}`);
+    }
   });
 
   it("is whole again after the end of a line, with a letter in either part", async () => {

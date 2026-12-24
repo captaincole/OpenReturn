@@ -160,8 +160,10 @@ function mendWord(print: Print): boolean {
   if (!right) return false;
   if (right === print.core.toLowerCase().replaceAll(".", "")) return true;
   const digit = /\d/.test(print.core);
-  if (!digit && print.core.length < 3) return false;
-  const small = /[a-z]/.test(print.core.slice(1).replaceAll("l", ""));
+  /* "Wintergreen PI": a small l, since in capitals it is an L. */
+  const isPl = print.core === "PI";
+  if (!digit && !isPl && print.core.length < 3) return false;
+  const small = isPl || /[a-z]/.test(print.core.slice(1).replaceAll("l", ""));
   change(print, small ? right[0].toUpperCase() + right.slice(1) : right.toUpperCase(), digit);
   return true;
 }

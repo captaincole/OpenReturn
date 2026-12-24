@@ -166,6 +166,10 @@ function isReadable(kind: Kind, value: string): boolean {
   }
 }
 
+/* "TBCOO88431297": in a code a zero or a one reads as well as the letter that it looks like. */
+const isAmbiguous = (kind: Kind, value: string) =>
+  (kind === "ACCT" || kind === "ID") && /\d[OI]|[OI]\d/.test(value);
+
 /*
  * The finds that OCR misread, where it shows only once they are found: in what they
  * hold, and for a name, which no word list calls wrong, beside the page's other names.
@@ -180,7 +184,12 @@ function misreadIn(spans: Tokened[], text: string): Span[] {
     values.filter(({ kind }) => kind === "NAME").map(({ value }) => value),
   );
   return values
-    .filter(({ kind, value }) => !isReadable(kind, value) || (kind === "NAME" && names.has(value)))
+    .filter(
+      ({ kind, value }) =>
+        !isReadable(kind, value) ||
+        isAmbiguous(kind, value) ||
+        (kind === "NAME" && names.has(value)),
+    )
     .map(({ span }) => span);
 }
 

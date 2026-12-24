@@ -50,7 +50,10 @@ export const isDate = (text: string) =>
  */
 const STAR = "*\\u2022\\u25CF";
 const LAST_FOUR = `[${GLYPHS}]{3}[^\\w\\s.,]?[${GLYPHS}](?![\\w-])`;
-const ALONE = new RegExp(`^(?:[^\\s\\d]{1,4} ){0,3}?[^\\s\\d]{0,8}${LAST_FOUR}$`);
+/* "wrx 44.5104": two of the stars may come out as digits behind others that did not. */
+const ALONE = new RegExp(
+  `^(?:(?:[^\\s\\d]{1,4} ){0,3}?[^\\s\\d]{0,8}|[^\\s\\d]{2,4}[- ]\\d\\d[-.])${LAST_FOUR}$`,
+);
 const IN_LINE = new RegExp(
   `^(?:[^\\s\\d]{1,4} ){0,2}?(?=\\S*[${STAR}_%+^~#]|[xk]+[-.])[^\\s\\d]{1,9}${LAST_FOUR}`,
   "i",
