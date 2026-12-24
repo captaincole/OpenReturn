@@ -208,6 +208,23 @@ it("a capital or a period that is sure to be one is put back", async () => {
   expect(values).toEqual(expect.arrayContaining(["Okonedo", "Adeyemi"]));
 });
 
+it("a label before a name beside an SSN is none of it", async () => {
+  for (const label of ["Daughter:", "Client:", "Payee:"])
+    for (const [cell, shows] of [
+      [`${label} Okonedo Adeyemi`, `${label} [NAME-1] [NAME-2]`],
+      [label, label],
+      ["Okonedo Adeyemi:", "[NAME-1] [NAME-2]:"],
+    ]) {
+      const { text } = await shown(
+        scanOf([
+          [40, 112, 9, cell],
+          [400, 112, 9, "666-47-3826"],
+        ]),
+      );
+      expect(text.replace(/ +(?=\[SSN)/, " "), cell).toBe(`${shows} [SSN-1]`);
+    }
+});
+
 it("a word of the form, a business and an address beside an SSN stay to their own rules", async () => {
   const cells = [
     "Employee's social security number",

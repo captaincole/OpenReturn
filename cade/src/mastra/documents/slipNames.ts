@@ -1,5 +1,5 @@
 import { type Found, labelFromPrint } from "../redact/idFields";
-import { FORM_WORDS, nameLabel, NO_NAME } from "../redact/nameLabels";
+import { FORM_WORDS, nameLabel, NO_NAME, PARTIES } from "../redact/nameLabels";
 import { isBusiness, personAt } from "../redact/people";
 import { ALSO_SUFFIX, SUFFIX } from "../redact/placeWords";
 import { fold, isEverydayText, isGiven } from "../redact/words";
@@ -109,6 +109,19 @@ function partsOf(phrase: Phrase): Phrase[] {
   return [...part(from, to), ...part(to, words.length)];
 }
 
+/* "Daughter: Zuri Nwosu" without its label, and none where that is all. "Zuri Nwosu:" is no label. */
+function pastLabel(phrase: Phrase): Phrase[] {
+  const { words } = phrase;
+  const colon = words.findIndex(({ text }) => /[:;]$/.test(text));
+  const isLabel = words.slice(0, colon + 1).every(({ text }) => {
+    const core = fold(text.replace(MARKS, ""));
+    return (isEverydayText(core) || PARTIES.includes(core)) && !isGiven(core);
+  });
+  if (colon < 0 || !isLabel) return [phrase];
+  const own = words.slice(colon + 1);
+  return own.length > 0 ? [{ ...phrase, words: own, start: own[0].start }] : [];
+}
+
 /* What stands in the row of a person's number, or before a date: a birth date, or the day someone signed. */
 function besideNumbers(
   { text, lines }: Layout,
@@ -180,12 +193,13 @@ export function namesByPlace(
       const gap = street.y0 - y1;
       return Math.abs(street.x0 - x0) < 3 && street.y0 > y0 && gap < street.y1 - street.y0;
     });
-  const names = all.filter((each) => {
+  const isHidden = (each: Phrase) => {
     if (!each.words.some(({ ocr }) => ocr)) return false;
     if (inRows.has(each) || isLabeled(each)) return isName(own(each)) || isShort(each);
     const isPlaced = isOverStreet(each) || SMALL_LAST.test(own(each));
     return isPlaced && isName(own(each)) && isNamesOnly(own(each));
-  });
+  };
+  const names = all.filter(isHidden).flatMap(pastLabel);
   return {
     edits: names.flatMap(({ words }) =>
       words.flatMap(({ start, end, text: word }): Edit[] => {
