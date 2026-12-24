@@ -205,13 +205,17 @@ export function orgsInReply(src: string, from: number, context: string): Span[] 
   });
   /* The names in the rest of it, "Target till August, then Sysco": in a list whatever words they are. */
   const more = answers.filter(({ isMore }) => isMore).map(startOf);
+  const isNext = (end: number) => found.some((each) => each.end === end);
   for (const { index } of text.matchAll(PHRASES)) {
-    const [start, before] = [from + index, text.slice(0, index)];
+    const start = from + index;
+    const before = src.slice(Math.max(from, start - 16), start);
     const span = phraseAt(src, start);
     if (!span || found.some((each) => each.start < span.end && each.end > start)) continue;
     const words = src.slice(start, span.end);
     const isListed =
-      more.includes(start) || (LISTED.test(before) && AMOUNT.test(src.slice(span.end)));
+      more.includes(start) ||
+      (LISTED.test(before) && AMOUNT.test(src.slice(span.end))) ||
+      isNext(start - (/ (?:and|&) $/.exec(before)?.[0].length ?? 0));
     if (!isNoPayer(words) && (isListed || !isEverydayText(words)))
       found.push(/ in $/.test(before) ? { ...span, kind: "CITY" } : span);
   }

@@ -244,6 +244,11 @@ describe("in an answer with more in it than names", () => {
   it.each([
     [WHERE, "Target till August then Sysco", ["Target", "Sysco"]],
     [WHERE, "Panera and Chipotle", ["Panera", "Chipotle"]],
+    [
+      "1. Your employer's name\n2. Your wages",
+      "Discover and Capital One",
+      ["Discover", "Capital One"],
+    ],
     [WHERE, "Little Acorns from March to August", ["Little Acorns"]],
     [
       WHERE,
