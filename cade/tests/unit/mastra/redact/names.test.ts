@@ -599,6 +599,16 @@ describe("in a reply to a question for a name", () => {
       expect(
         names("Georgia", replyContext(`So far:\n${done}\n\nWhich state did you live in?`)),
       ).toEqual([]);
+    /* Ticks may be the marks of what is asked for. */
+    for (const question of [
+      `To file I still need:\n${list}\n\nWhat should I put on the return?`,
+      `${list}\n\nDo you have any questions?`,
+      `${list}\n\nSound good?`,
+    ])
+      expect(names("Okonedo Adeyemi, 04/12/1982", replyContext(question)), question).toEqual([
+        "Okonedo",
+        "Adeyemi",
+      ]);
   });
   it.each([
     "What do you do for work?",

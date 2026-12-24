@@ -24,17 +24,21 @@ const MARKED = new RegExp(`^${MARK}`, "u");
 const IN_BOLD = /^([*_]{2})[^*_]+\1:?$/;
 /* Not the head of them: "Fill these in for me:". */
 const WITH_COLON = /^(?!.*\b(?:me|these|this|following|below|here)\b)[^.?!:]{2,50}:$/i;
-/* "✅ Name", "- W-2: done" */
-const IS_DONE = /^[\u2705\u2714\u2611\u2713]|\b(?:done|received|checked|on file|complete)\W*$/iu;
+/* "✅ Name", which marks the items of a request too, and "- W-2: done". */
+const HAS_TICK = /^[\u2705\u2714\u2611\u2713]/u;
+const IS_DONE = /\b(?:done|received|checked|on file|complete)\W*$/iu;
 /* Asks for what the list has, as "Can you share these?" does. */
 const OF_LIST = /\b(?:these|those|them|ready|start|begin)\b/i;
+/* "Do you have any questions?", "Sound good?" ask for nothing. */
+const ASKS_WHAT = /\b(?:wh(?:at|ich|o|om|ose|ere|en)|how)\b/i;
 /*
  * Whether a list only says what is there: a question of its own comes after it. replyContext puts
  * one there that stood over the list.
  */
 function isAskedAfter(lines: string[]): boolean {
   const last = lines.at(-1) ?? "";
-  const isOwn = IS_QUESTION.test(last) && !IS_REQUEST.test(last) && !OF_LIST.test(last);
+  const isOwn =
+    IS_QUESTION.test(last) && ASKS_WHAT.test(last) && !IS_REQUEST.test(last) && !OF_LIST.test(last);
   return isOwn && !lines.slice(0, -1).some((line) => line.includes(last));
 }
 /*
@@ -52,9 +56,12 @@ function linesOf(message: string): string[] {
     ].find(({ length }) => length > 0) ?? [];
   const isOpen = (line = ":") => /:[*_]*$/.test(line);
   const isPast = isAskedAfter(lines);
+  /* "To file I need:" over them */
+  const isWanted = IS_REQUEST.test(lines[lines.indexOf(items[0]) - 1] ?? "");
   return lines.map((line, index) => {
     if (!items.includes(line)) return line;
-    if (isPast && IS_DONE.test(line)) return line.replace(MARKED, "");
+    if (isPast && (IS_DONE.test(line) || (HAS_TICK.test(line) && !isWanted)))
+      return line.replace(MARKED, "");
     /* "You:" over a list of its own asks nothing. */
     const item = isOpen(lines[index + 1]) ? line.replace(/:([*_]*)$/, "$1") : line;
     return `- ${item.replace(MARKED, "")}`;
