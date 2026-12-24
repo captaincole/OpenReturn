@@ -17,6 +17,9 @@ export interface Box {
   starts: number[];
 }
 
+/* What a scan makes of the edge of a box: "| 0070-4419". */
+const EDGE = /^(?:[|~_*\u2018] )*/;
+
 const height = ({ y0, y1 }: Phrase) => y1 - y0;
 const overlaps = (left: Phrase, right: Phrase) => left.x0 < right.x1 && right.x0 < left.x1;
 
@@ -75,10 +78,11 @@ const REST = /^[^(]*\)$/;
  */
 export function boxesOf({ text, lines }: Layout): Box[] {
   const textOf = ({ start, end }: Phrase) => text.slice(start, end);
+  const edgeOf = (phrase: Phrase) => EDGE.exec(textOf(phrase))![0].length;
   const box = (label: Phrase[], value: Phrase[]): Box => ({
     label: label.map(textOf).join(" "),
-    text: value.map(textOf).join("\n"),
-    starts: value.map((phrase) => phrase.start),
+    text: value.map((phrase) => textOf(phrase).slice(edgeOf(phrase))).join("\n"),
+    starts: value.map((phrase) => phrase.start + edgeOf(phrase)),
   });
   const blocks = blocksOf(lines);
   const isRow = (phrase: Phrase) => VALUE.test(textOf(phrase));

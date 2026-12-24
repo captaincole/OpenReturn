@@ -181,6 +181,13 @@ describe("a number that OCR misread", () => {
     expect(text).toMatch(/\n\[\w+-1\] \(\?\) +148,500\.00$/);
   });
 
+  it("is read behind the edge of its box", async () => {
+    const { text } = await shown(
+      scanOf(boxed("Account number (see instructions)", "| 0070.4419 2286")),
+    );
+    expect(text).toContain("| [ACCT-1]");
+  });
+
   it("is asked about where a letter in a code may be a digit", async () => {
     for (const [code, expected] of [
       ["TBCOO88431297", "[ACCT-1] (?)"],
