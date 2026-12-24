@@ -3,7 +3,7 @@ import { fieldLike } from "./idEvidence";
 import { type Found, labelFromKey, labelFromPrint } from "./idFields";
 import type { Reading } from "./idText";
 import { isSomeone, personAt } from "./people";
-import { isLetters, isSmall, unitWords } from "./placeForms";
+import { inCapitals, isCapital, isLetters, isSmall, unitWords } from "./placeForms";
 import { asked, isRulesPlace, type Said, saidBy } from "./placeLabels";
 import { isEnd, joinedRowsOf, type PlaceCell, type PlaceWord, wordRowsOf } from "./placeLines";
 import { addRest, isLabel, isRest, readCountry, segmentsOf } from "./placeParts";
@@ -228,9 +228,13 @@ function readRows(scan: Scan): void {
   });
 }
 
+/* "I live at", "We moved to", "My new address is", "it's". Not "The rental at": what follows is its rent. */
+const LIVES_AT =
+  /\b(?:(?:live[sd]?|living|reside[sd]?|residing|mov(?:ed?|ing)|relocated|address (?:is|was))\b[^.;:!?]{0,30}|it['\u2019]?s)$/i;
 /* Whether an address follows on these words: "Mailing address", or a person's name and no more. */
 function leadsIn({ src }: Scan, words: PlaceWord[]): boolean {
   if (saidBy(labelFromPrint(textOf(words))) === "address") return true;
+  if (LIVES_AT.test(src.slice(words[0].start, words.at(-1)!.end))) return true;
   const person = personAt(src, words[0].start);
   return isSomeone(person) && person.end >= words.at(-1)!.end;
 }
@@ -249,6 +253,8 @@ function readStateless(scan: Scan): void {
     if (city.length === 0 || city.length > 3 || !IS_ZIP.test(zip.text) || ROUND.test(zip.text))
       continue;
     if (!city.every(isLetters) || city.some(isSmall) || isEverydayText(textOf(city))) continue;
+    /* "Walmart paid me 38214" */
+    if (isCapital(city[0]) && !inCapitals(city)) continue;
     if (!scan.isFree(zip) || scan.rows[line + 1]?.length) continue;
     const above = walk(scan.rows, line, cell, -1);
     const [street, over] = [above.next().value?.cell?.words, above.next().value?.cell?.words];

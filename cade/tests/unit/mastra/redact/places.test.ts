@@ -167,6 +167,13 @@ describe("an address by its form", () => {
       /* With no state, as the last line under a street with a name or a label. */
       "Okonedo Adeyemi\n{789 Elm St}\n{Springfield} {62704}",
       "Mailing address: {789 Elm St}, {Apt 4}\n{Springfield} {62704}",
+      "I live at {789 Elm St}\n{Springfield} {62704}",
+      "We moved in June to {789 Elm St}\n{Tulsa} {74103}",
+      "My new address is {789 Elm St}\n{Springfield} {62704}",
+      "I moved, it's {789 Elm St}\n{Springfield} {62704}",
+      "I live at {789 Elm St}.\nWalmart paid me 38214",
+      "The rental at {789 Elm St}\nAirbnb 38214",
+      "I live nearby. The house at {789 Elm St}\nAirbnb 38214",
       "{789 Elm St}\nAirbnb 38214",
       "Rental property\n{789 Elm St}\nHOA 12450",
       "Dana Whitfield\n{789 Elm St}, {Reno}, NV {89501}\nWalmart 38214",
