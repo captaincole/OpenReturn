@@ -206,6 +206,12 @@ describe("where a value under a label begins and ends", () => {
           "Adeyemi",
         ]);
     expect(names("Last name     Adeyemi     Location     Denver")).toEqual(["Adeyemi"]);
+    for (const state of ["Georgia", "VIRGINIA", "Ohio"])
+      expect(names(`Employee name   Okonedo Adeyemi   Location   ${state}`)).toEqual([
+        "Okonedo",
+        "Adeyemi",
+      ]);
+    expect(names("First name   Lee   Virginia")).toEqual(["Lee", "Virginia"]);
     /* One that is a word too, in its own field. */
     for (const last of ["Adeyemi", "Brown", "King", "Page"])
       for (const gap of ["  ", "\t"])

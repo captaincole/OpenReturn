@@ -20,6 +20,7 @@ import {
   type Person,
   personAt,
 } from "./people";
+import { isState } from "./placeWords";
 import { isGiven } from "./words";
 
 /*
@@ -116,7 +117,9 @@ function besideLabel(src: string, { label, says, cells, isPair, isHead }: Beside
     const person = isHidden(cell) ? undefined : whole(text, cell);
     if (!person && !isHidden(cell)) break;
     count += 1;
-    if (person && !isPublicAt(src, person)) row.push(person);
+    /* "Employee name    Lee Okonedo    Location    Georgia": a first name too, but not there. */
+    const isPlace = count > 2 && !isPair && isState(cell.text);
+    if (person && !isPlace && !isPublicAt(src, person)) row.push(person);
   }
   if (isPair && says.who !== "business") return row;
   /* A label that says no more than "name" may stand before other things. */
