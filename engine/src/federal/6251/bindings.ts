@@ -231,7 +231,7 @@ function partIBindings() {
     "0.line.2r_research_experimental_costs": (_: Form, info: AmtInfo) => line2r(info),
     "0.line.2s_pre_1987_installment_sales": (_: Form, info: AmtInfo) => line2s(info),
     "0.line.2t_intangible_drilling_costs": (form: Form, info: AmtInfo) => line2t(form, info),
-    "0.line.3_other_adjustments": (_: Form, info: AmtInfo) => line3(info),
+    "0.line.3_other_adjustments": line3,
     "0.line.4_alternative_minimum_taxable_income": line4,
     // MANUAL EDIT: a zero exemption leaves line 5 blank; line 6 then takes line 4.
     "0.line.5_exemption": (form: Form, info: AmtInfo) => {

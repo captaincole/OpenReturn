@@ -37,7 +37,7 @@ export type NextStep =
   | ({ step: "ask_anything_else" } & OpenDoorAsk)
   /** Ask each item's amounts: exact when the taxpayer knows it, rough when not. */
   | { step: "ask_amounts"; items: AmountAsk[] }
-  /** The comparison needs the return's income and filing status: the return's conversation supplies them. */
+  /** The comparison cannot be made: it needs the return's income and filing status, or Schedule A has a gap. */
   | { step: "wait_for_return"; why: string }
   /** These rough amounts can change the result or go on an itemized return: get each document or exact amount. */
   | { step: "get_exact_amounts"; items: AmountAsk[] }
@@ -158,7 +158,9 @@ function nextStep(scenario: EvaluatedScenario, questions: LifeQuestionState[]): 
   if (!closing) {
     return {
       step: "wait_for_return",
-      why: "The comparison needs the return's income and filing status. They come from the return's conversation: the income documents and the filing status.",
+      why:
+        scenario.deductions.gap ??
+        "The comparison needs the return's income and filing status. They come from the return's conversation: the income documents and the filing status.",
     };
   }
   const toMakeExact = itemsToMakeExact(scenario);

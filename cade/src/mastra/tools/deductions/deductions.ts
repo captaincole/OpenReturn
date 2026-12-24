@@ -67,7 +67,7 @@ const nextStep = z
     ]),
   })
   .describe(
-    "What to do now. ask_life_questions: ask the listed yes/no questions. ask_anything_else: ask `ask` (the open door) and record what the taxpayer names with record-named-expenses. ask_amounts: ask each key of each item; a rough amount is allowed only where roughAllowed is true. wait_for_return: the comparison needs income and filing status from the return's conversation. get_exact_amounts: get the document or exact amount behind each rough amount listed. close: call close-deductions. closed: nothing to do.",
+    "What to do now. ask_life_questions: ask the listed yes/no questions. ask_anything_else: ask `ask` (the open door) and record what the taxpayer names with record-named-expenses. ask_amounts: ask each key of each item; a rough amount is allowed only where roughAllowed is true. wait_for_return: the comparison cannot be made yet; `why` says what it needs. get_exact_amounts: get the document or exact amount behind each rough amount listed. close: call close-deductions. closed: nothing to do.",
   );
 
 export const getDeductions = createTool({

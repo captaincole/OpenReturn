@@ -10,7 +10,7 @@ import type { FormAccessor } from "../../defineForm.js";
 import { ISO_SOLD_IN_YEAR_UNSUPPORTED } from "../../isoSpread.js";
 import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../money.js";
 import { unsupported, type Unsupported } from "../../types.js";
-import { standardDeduction } from "../1040/deductions.js";
+import { standardDeductionOnReturn } from "../1040/deductions.js";
 import { withForm8814 } from "../8814/totals.js";
 import { amtSubtraction } from "../8864/receivers.js";
 import { line8aHold, type Info as NolDeductionInfo } from "../schedule-1/nolDeduction.js";
@@ -236,11 +236,12 @@ export function line2t(form: Form, info: AmtInfo): Value {
  * dwelling that is not a qualified dwelling (::mortgage-interest::b01), and the
  * other stated adjustments. Blank when none applies.
  */
-export function line3(info: AmtInfo): Value {
+export function line3(form: Form, info: AmtInfo): Value {
   const gap = line3Gap(info);
   if (gap) return gap;
   const adjustments = adjustmentsOf(info);
-  const disaster = info.increasedStandardDeduction === true ? standardDeduction(info) : undefined;
+  const disaster =
+    info.increasedStandardDeduction === true ? standardDeductionOnReturn(form, info) : undefined;
   const mortgage =
     info.itemizesDeductions === true
       ? asStated(adjustments.mortgageInterestNotQualified)

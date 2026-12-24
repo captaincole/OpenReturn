@@ -10,7 +10,7 @@ import type { ItemId } from "./catalog.js";
 /** The itemized totals of one pass; undefined while a line waits. */
 export interface Totals {
   federal?: number;
-  /** Undefined when the return has no California 540. */
+  /** Undefined when no Form 540 or 540NR files. */
   ca?: number;
 }
 
@@ -50,9 +50,13 @@ function judge(
   if (itemized === undefined || standard === undefined) return undefined;
   const margin = itemized - standard;
   const itemizes = margin > 0;
+  /*
+   * Double an amount can leave the total waiting (gifts over 20% of AGI ask who
+   * received them). It is then the larger total, so only a standard result can flip.
+   */
   const flips = (totals: Totals) => {
     const changed = totals[jurisdiction];
-    return changed !== undefined && changed > standard !== itemizes;
+    return changed === undefined ? !itemizes : changed > standard !== itemizes;
   };
   return {
     itemized,

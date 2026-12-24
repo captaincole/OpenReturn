@@ -66,7 +66,7 @@ export function giftsUnderLimits(
   info: ScheduleAFilingInfo,
 ): { gifts: GiftsByLimit; agi: number } | null | Unsupported | undefined {
   if (info.giftsCarryoverGap) return unsupported(info.giftsCarryoverGap);
-  if (info.giftsCarryoverWaits) return undefined;
+  if (info.giftsCarryoverWaits || info.giftsOtherThanCashWaits) return undefined;
   const cash = cashBeforeLimits(info);
   if (isUnsupported(cash)) return cash;
   const total = sum(cash, info.giftsOtherThanCash, info.giftsCarryover);
@@ -109,12 +109,6 @@ const lineOf =
     if (lines === undefined || isUnsupported(lines)) return lines;
     return lines[key];
   };
-
-/* Why the gifts cannot be figured, for line 17: a line 14 gap would otherwise count as 0. */
-export function giftGap(form: Form, info: ScheduleAFilingInfo): Unsupported | undefined {
-  const lines = giftLines(form, info);
-  return isUnsupported(lines) ? lines : undefined;
-}
 
 export const giftBindings: Bindings = {
   "0.line.11_gifts_cash_check": lineOf("line11"),

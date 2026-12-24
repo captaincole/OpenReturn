@@ -1,9 +1,7 @@
 import { reached65ByDeath } from "../../birthDate.js";
-import type { FormAccessor } from "../../defineForm.js";
 import { sum } from "../../money.js";
 import type { Form1040FilingInfo } from "./filingInfo.js";
 import { computeStandardDeduction2025, personAgeBlindBoxes } from "./standardDeductionCore.js";
-import type { Form1040 } from "./types.js";
 
 /*
  * 1040 inst. line 12e, Exception 2: MFS and the spouse itemizes → zero.
@@ -114,15 +112,18 @@ export function claimableOnReturn(info: Form1040FilingInfo): boolean {
 export const dualStatusAlien = (info: Form1040FilingInfo) =>
   info.form1040Answers?.dualStatusAlien === true;
 
+/* A form accessor, or the evaluated forms, read by full field id. */
+type Lines = { readonly [fieldId: string]: unknown };
+
 /*
  * The worksheet's earned income: "the total of the amount(s) you reported on
  * Form 1040 or 1040-SR, line 1z, and Schedule 1, lines 3, 6, 8r, 8t, and 8u
  * minus the amount, if any, on Schedule 1, line 15"
  * (irs-1040-inst-2025::sec::line-16::b04).
  */
-function worksheetEarnedIncome(form: FormAccessor<Form1040>): number {
+export function worksheetEarnedIncome(form: Lines): number {
   return sum(
-    form["line.1z"],
+    form["form-1040.line.1z"],
     form["schedule-1.0.line.3"],
     form["schedule-1.0.line.6"],
     form["schedule-1.0.line.8r"],
@@ -141,7 +142,7 @@ function worksheetEarnedIncome(form: FormAccessor<Form1040>): number {
  * (the spouse itemizes) stays zero. Otherwise the chart (standardDeduction).
  */
 export function standardDeductionOnReturn(
-  form: FormAccessor<Form1040>,
+  form: Lines,
   info: Form1040FilingInfo,
 ): number | undefined {
   if (dualStatusAlien(info)) return 0;

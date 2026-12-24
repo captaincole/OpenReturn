@@ -1,17 +1,17 @@
 /* Drafted by the write-binding-rules skill. Mark hand edits with // MANUAL EDIT:. */
 
 import { defineForm, type FormAccessor, type FormSpec } from "../../defineForm.js";
-import { sumOfSentParts } from "../../lineAmount.js";
+import { isUnsupported, sumOfSentParts } from "../../lineAmount.js";
 import { atLeast, formatDollars, numberOrBlank, roundDollars, sum } from "../../money.js";
 import { unsupported } from "../../types.js";
 import { SSN } from "../../values.js";
-import { standardDeduction } from "../1040/deductions.js";
+import { standardDeductionOnReturn } from "../1040/deductions.js";
 import { files2555 } from "../2555/results.js";
 import { scheduleAGap } from "../4563/receivers.js";
 import { scheduleALine16FromForm4684 } from "../4684/receivers.js";
 import { boycottTaxesPart, line6Description } from "./boycottTaxes.js";
 import type { ScheduleAFilingInfo } from "./filingInfo.js";
-import { giftBindings, giftGap } from "./giftLines.js";
+import { giftBindings, giftLines } from "./giftLines.js";
 import { medicalDeduction, medicalFloor } from "./medicalCharityCore.js";
 import { saltCap } from "./saltCap.js";
 import type { ScheduleA } from "./types.js";
@@ -49,7 +49,7 @@ function line16Items(
   if (loss === undefined) return undefined;
   const disaster = loss > 0 ? [{ description: NET_QUALIFIED_DISASTER_LOSS, amount: loss }] : [];
   if (info.increasedStandardDeduction === true) {
-    const standard = standardDeduction(info);
+    const standard = standardDeductionOnReturn(form, info);
     if (standard === undefined) return undefined;
     return [...disaster, { description: STANDARD_WITH_DISASTER_LOSS, amount: standard }];
   }
@@ -322,9 +322,9 @@ export function register(): void {
         if (shared) return shared;
         const mortgageGap = line8aGap(info);
         if (mortgageGap) return unsupported(mortgageGap);
-        // MANUAL EDIT: the limits on gifts (giftLines.ts); line 14's gap would count as 0.
-        const gifts = giftGap(form, info);
-        if (gifts) return gifts;
+        // MANUAL EDIT: the limits on gifts (giftLines.ts); a line 14 that waits or is a gap would count as 0.
+        const gifts = giftLines(form, info);
+        if (gifts === undefined || isUnsupported(gifts)) return gifts;
         if (info.mortgageInterestWaits || info.netQualifiedDisasterLoss === undefined) {
           return undefined;
         }
@@ -348,7 +348,7 @@ export function register(): void {
       "0.line.18_elect_itemize_below_standard": (form, info) => {
         if (info.useItemizedDeductions !== true) return false;
         const line17 = form["0.line.17_total_itemized_deductions"];
-        const standard = standardDeduction(info);
+        const standard = standardDeductionOnReturn(form, info);
         if (typeof line17 !== "number" || standard === undefined) return undefined;
         return line17 < standard;
       },

@@ -215,6 +215,40 @@ describe("the next step of the deductions conversation", () => {
     expect(deductionsFlow(withoutStatus).next.step).toBe("wait_for_return");
   });
 
+  it("asks who received gifts above 20% of income, and compares them after the answer", () => {
+    /* $20,000 on $79,000 of income: the limits on gifts depend on the organizations. */
+    const gifts = fact("charitable.cash", 20000, "charitable");
+    const giver = [gifts, ...RENTER.filter((each) => each.key !== gifts.key)];
+    const decided = [decision(ITEMIZE_KEY, "standard")];
+    const key = "charitable.all_to_fifty_percent_organizations";
+    expect(deductionsFlow(alex(giver, decided)).next).toEqual({
+      step: "ask_amounts",
+      items: [
+        {
+          item: "gifts_cash",
+          title: "Gifts to charity by cash, check or card",
+          keys: [{ key, category: "charitable", roughAllowed: false }],
+        },
+      ],
+    });
+
+    const answered = alex([fact(key, true, "charitable"), ...giver], decided);
+    expect(deductionsFlow(answered).next.step).toBe("close");
+    expect(planClosing(answered)!.summary).toContain("federal $24,035 against the $15,750");
+    expect(recordedFrom(answered)).toMatchObject([
+      { decisionKey: ITEMIZE_KEY, decision: "itemized" },
+    ]);
+  });
+
+  it("says why no comparison can be made when Schedule A has a gap", () => {
+    const things = fact("charitable.noncash", 20000, "charitable");
+    const scenario = alex([things, ...RENTER.filter((each) => each.key !== things.key)]);
+    const { next } = deductionsFlow(scenario);
+    expect(next.step === "wait_for_return" && next.why).toContain(
+      "each gift needs its own Form 8283 fact",
+    );
+  });
+
   it("asks the exact amount behind every rough amount when a return itemizes", () => {
     const rough = HOME_AMOUNTS.slice(0, 2);
     const scenario = alex(
@@ -303,6 +337,21 @@ describe("closing the deductions conversation", () => {
       (record) => record.item === "mortgage_interest",
     );
     expect(mortgage?.sourceNotes).toEqual(["Form 1098, Example Bank"]);
+  });
+
+  it("an itemized return needs no Schedule A decision, whatever an earlier closing recorded", () => {
+    const more = fact("state_local_tax.real_estate", 6000, "state_local_tax");
+    const scenario = alex(
+      [more, ...HOMEOWNER.filter((each) => each.key !== more.key)],
+      [decision(SCHEDULE_A_KEY, false)],
+    );
+    const recorded = recordedFrom(scenario);
+    expect(recorded).toMatchObject([{ decisionKey: ITEMIZE_KEY, decision: "itemized" }]);
+
+    const closed = alex(scenario.facts, [...recorded, decision(SCHEDULE_A_KEY, false)]);
+    expect(lineValue(closed, "form-1040", "form-1040.line.12e")).toBe(17035);
+    expect(lineValue(closed, "form-540", "form-540.line.18_deductions")).toBe(13000);
+    expect(deductionsFlow(closed).next.step).toBe("closed");
   });
 
   it("without the Schedule A decision, California loses its itemized deductions", () => {
