@@ -1,4 +1,4 @@
-/* The evals drive a test window that is open and has a model key: see README.md. */
+/* The evals use the sandbox, started with a model key: see README.md. */
 import { join } from "node:path";
 import { desktopDir } from "../e2e/support/paths.ts";
 import { config as window } from "../e2e/wdio.conf.ts";

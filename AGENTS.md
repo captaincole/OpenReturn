@@ -125,7 +125,7 @@ npm --prefix desktop run typecheck          # the app and its window tests
 npm --prefix desktop test                   # Vitest over real SQLite; no model
 cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm --prefix desktop run build` once before
 npm --prefix desktop run e2e                # drives the real window; no model
-npm --prefix desktop run e2e:app            # leaves one test window open, with its own empty data, for many e2e runs
+npm run sandbox                             # a copy of the app with its own empty data; runs no test; e2e, intake and evals use it
 npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
 npm run eval:prior-year                     # how well a model reads a filed return, in the same kind of window
 npm run eval:ingest                         # how well a model reads documents, in a window that has a key (desktop/evals/README.md)
@@ -155,7 +155,7 @@ npm run decisions    # copies every form's DECISIONS.md rows into docs/rule-deci
 
 **Cade or Canon as a server,** to watch an agent run in Mastra Studio: `npm run dev:canon` (Studio at :4112) and `npm run dev` (Cade, Studio at :4111). Their data is in `cade/.data/` and `canon/.data/`, apart from the desktop app's. Cade answers only when `cade/.data/app.db` has a user, and the deleted web app was what made one: on a new machine every request gets a 401.
 
-All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and the desktop app reads it. The app keeps a person's returns outside the code, in the system's folder for the app's data (on a Mac `~/Library/Application Support/org.openreturn.desktop/`; `returns_folder` in `desktop/src-tauri/src/lib.rs`). It holds real tax data: an agent never opens, copies or deletes it unless Andrew asks, and gives a test window its own `OPENRETURN_DESKTOP_DATA_DIR`. It has `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. Cade as a server keeps its data in `cade/.data/`:
+All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and the desktop app reads it. The app keeps a person's returns outside the code, in the system's folder for the app's data (on a Mac `~/Library/Application Support/org.openreturn.desktop/`; `returns_folder` in `desktop/src-tauri/src/lib.rs`). It holds real tax data: an agent never opens, copies or deletes it unless Andrew asks, and gives a window of its own its own `OPENRETURN_DESKTOP_DATA_DIR`. It has `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. Cade as a server keeps its data in `cade/.data/`:
 
 | file | contents | owner |
 | --- | --- | --- |
@@ -185,7 +185,7 @@ We're building agent + UI together. When changes touch both, expect to:
 
 1. **Edit code** (agents in `cade/src/mastra/` and `canon/src/`, screens in `desktop/src/ui/`).
 2. **Watch logs** for errors. The places to look:
-   - **What Cade did** — the return's Ledger, **Activity** tab: each turn with its model calls and tool calls, their input, output, time, tokens and error (`desktop/src/core/trace.ts`). This is the right place to debug "why did Cade do X?". `npm --prefix desktop run trace` prints the last turns in a terminal, with no word of the conversation; `--full` prints everything, so an agent uses it for made-up people only, with `OPENRETURN_DESKTOP_DATA_DIR` set to the test window's folder. `-- --calls` lists the calls of Canon's judges and the document readers.
+   - **What Cade did** — the return's Ledger, **Activity** tab: each turn with its model calls and tool calls, their input, output, time, tokens and error (`desktop/src/core/trace.ts`). This is the right place to debug "why did Cade do X?". `npm --prefix desktop run trace` prints the last turns in a terminal, with no word of the conversation; `--full` prints everything, so an agent uses it for made-up people only, with `OPENRETURN_DESKTOP_DATA_DIR` set to the sandbox's folder. `-- --calls` lists the calls of Canon's judges and the document readers.
    - **What Canon did** — the Ledger's Decisions tab, a decision's audit trail.
    - **Errors no screen showed** — `npm --prefix desktop run trace -- --log`, the terminal of `npm run desktop`, and the page's console (right-click, Inspect Element, in a development run).
 3. **Verify the change in the desktop app.**
@@ -195,8 +195,8 @@ We're building agent + UI together. When changes touch both, expect to:
 After a change to a screen, a tool, or anything the page runs, drive the real window. Tests in Node cannot see an error that only a WebView has.
 
 - `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
-- A flow with a model needs a key. Ask Andrew to start `npm --prefix desktop run e2e:app` with one, then run `npm --prefix desktop run e2e:intake`, or your own spec, against that window. Never read the key. The window's data folder is emptied at each start.
-- The test window may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
+- A flow with a model needs a key. Ask Andrew to start `npm run sandbox` with one, then run `npm --prefix desktop run e2e:intake`, or your own spec, against that window. Never read the key. Its data folder is emptied at each start.
+- The sandbox may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
 - **A covered or minimized window gets no frames, and its timers run about 3 times a second** (macOS). Work in the page must wait for neither: a person starts Cade and goes to another app. Drawing goes through `drawEvenCovered` (`desktop/src/core/coveredWindow.ts`), and forms through `engine/src/render/pdfIo.ts`.
 - A window behind others pauses its color transitions. `screenshot()` in `desktop/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
 

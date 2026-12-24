@@ -14,7 +14,7 @@ Two suites drive the real desktop window. A third command takes the pictures of 
 
 ## The intake with a real model
 
-1. It needs a test window that has a model key. If none is open on port 4445, ask Andrew to run `npm --prefix desktop run e2e:app` with the key, from the worktree with your change. Never read the key, and never stop a window that Andrew opened.
+1. It needs the sandbox, a copy of the app, open with a model key. If none is open on port 4445, ask Andrew to run `npm run sandbox` with the key, from the worktree with your change. Never read the key, and never stop a window that Andrew opened.
 2. The window runs the code of the worktree it was started from. The page reloads after an edit; the Rust kernel does not.
 3. Run it in the background and wait for it. One person: `npm --prefix desktop run e2e:intake -- --spec e2e/intake/alex.intake.ts` (or `madison.intake.ts`).
 4. Read `desktop/.scratch/intake/<name>/summary.md`: one row per check. `transcript.md` next to it has each message, and a screenshot shows the last screen.
@@ -26,5 +26,5 @@ Two suites drive the real desktop window. A third command takes the pictures of 
 
 - `plumbing` means the app broke: a turn with an error, a file that was not stored, a review that never ran. Your change is the first suspect.
 - `model` can be a mistake of the model. Run again before you debug.
-- To see each step of a turn that went wrong: `OPENRETURN_DESKTOP_DATA_DIR=<the test window's data folder> npm --prefix desktop run trace -- 3 --full`. `npm run e2e:app` prints the folder when it starts. Its people are made up.
+- To see each step of a turn that went wrong: `OPENRETURN_DESKTOP_DATA_DIR=<the sandbox's data folder> npm --prefix desktop run trace -- 3 --full`. `npm run sandbox` prints the folder when it starts. Its people are made up.
 - When Cade asks something new, the intake stops and the summary says so. Add a rule to the answer sheet, `desktop/e2e/intake/alexAnswers.ts` or `madisonAnswers.ts`.

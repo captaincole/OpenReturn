@@ -50,11 +50,8 @@ async function evalCase(model: EvalModel, testCase: PriorYearEvalCase) {
   const reading = await runInPage<TimedReading>({
     module: "/evals/prior-year/inPage.ts",
     name: "readReturn",
-    input: {
-      model: configOf(model),
-      filename: `${testCase.id}.pdf`,
-      base64: Buffer.from(await pdfOf(testCase.pdfPaths)).toString("base64"),
-    },
+    input: { model: configOf(model), filename: `${testCase.id}.pdf` },
+    file: await pdfOf(testCase.pdfPaths),
     what: testCase.id,
     timeoutMs: READ_MS,
   });

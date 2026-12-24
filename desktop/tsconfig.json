@@ -18,5 +18,14 @@
       "@openreturn/engine/scenarios": ["../engine/tests/scenarios/index.ts"]
     }
   },
-  "include": ["src", "tests", "evals/*/inPage.ts", "vite.config.ts", "vitest.config.ts", "cadeBundle.ts"]
+  "include": [
+    "src",
+    "tests",
+    "evals/*/inPage.ts",
+
+    "vite.config.ts",
+    "vitest.config.ts",
+    "cadeBundle.ts",
+    "pdfjsFiles.ts"
+  ]
 }

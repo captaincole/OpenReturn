@@ -1,10 +1,7 @@
-/*
- * Browser/WebView-native PDF-to-PNG rasterizer using pdfjs-dist + HTML <canvas>.
- * Completely eliminates @napi-rs/canvas (which wraps Skia C++) from the desktop app!
- */
+/* Draws the pages of a PDF as pictures, with pdf.js and a canvas of the page. */
 
 import { drawEvenCovered } from "./coveredWindow";
-import { loadPdfjs } from "./pdfjs";
+import { openPdfDocument } from "./pdfjs";
 
 const MAX_PAGES = 8;
 const RENDER_SCALE = 1.5;
@@ -35,9 +32,7 @@ export async function renderPdfPages(
     throw new Error("Drawing a PDF needs the canvas of a page.");
   }
 
-  const pdfjs = await loadPdfjs();
-  const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
-  const doc = await loadingTask.promise;
+  const doc = await openPdfDocument(pdfBytes);
   const pages: RasterizedPage[] = [];
 
   for (const pageNumber of pageNumbers.filter((one) => one >= 1 && one <= doc.numPages)) {

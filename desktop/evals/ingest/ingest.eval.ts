@@ -22,14 +22,14 @@ const readInPage = (model: EvalModel, testCase: IngestCase) =>
   runInPage<Reading>({
     module: "/evals/ingest/inPage.ts",
     name: "readDocument",
-    input: {
-      model: configOf(model),
-      filename: basename(testCase.pdf),
-      base64: readFileSync(testCase.pdf).toString("base64"),
-    },
+    input: { model: configOf(model), filename: basename(testCase.pdf) },
+    file: readFileSync(testCase.pdf),
     what: testCase.doc,
     timeoutMs: READ_MS,
   });
+
+/* As in the report: a run that recorded nothing is counted, and not scored. */
+const wasRead = (result: IngestResult) => !result.error && result.toolCalls.length > 0;
 
 describe("the ingest eval", () => {
   const { tier, models, docFilter, outDir } = evalOptions<IngestOptions>();
@@ -50,28 +50,30 @@ describe("the ingest eval", () => {
         (testCase) => !docFilter || testCase.doc.includes(docFilter),
       );
       if (cases.length === 0) throw new Error(`No document matches "${docFilter}".`);
+      const mine = () => results.filter((result) => result.model === model.label);
       for (const testCase of cases)
         for (let run = 1; run <= model.runs; run++) {
           const { facts, ...reading } = await readInPage(model, testCase);
           const score = scoreDoc(testCase.expected, facts);
-          const shown = reading.error ? `ERROR ${reading.error}` : score.score.toFixed(2);
-          console.log(`${model.label}  ${testCase.doc} #${run}: ${shown}`);
-          results.push({
+          const result = {
             model: model.label,
             doc: testCase.doc,
             type: testCase.type,
             run,
             score,
             ...reading,
-          });
+          };
+          const shown = wasRead(result) ? score.score.toFixed(2) : (reading.error ?? "not read");
+          console.log(`${model.label}  ${testCase.doc} #${run}: ${shown}`);
+          results.push(result);
           const file = join(outDir, "results.json");
           writeFileSync(file, JSON.stringify({ tier, models, results }, null, 2));
         }
-      const mine = results.filter((result) => result.model === model.label && !result.error);
-      const mean = mine.reduce((sum, result) => sum + result.score.score, 0) / mine.length;
-      const perfect = mine.filter((result) => result.score.score === 1).length;
+      const read = mine().filter(wasRead);
+      const mean = read.reduce((sum, result) => sum + result.score.score, 0) / read.length;
+      const perfect = read.filter((result) => result.score.score === 1).length;
       console.log(
-        `${model.label}: ${(mean * 100).toFixed(1)}% of the values, ${perfect} of ${mine.length} runs perfect`,
+        `${model.label}: ${(mean * 100).toFixed(1)}% of the values, ${perfect} of ${read.length} runs perfect, ${mine().length - read.length} not read`,
       );
       /* Published after each model, so a long run shows results early. */
       if (tier === "full" && !docFilter)

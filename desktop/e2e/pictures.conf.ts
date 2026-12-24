@@ -2,7 +2,7 @@
  * Takes the pictures of the guides (static/screenshots/desktop-*.png) again, from the real
  * window. Run it after a change to a screen, and look at each picture before you commit it.
  *
- *   npm run e2e:app            in one terminal, started with a model key
+ *   npm run sandbox            in one terminal, started with a model key
  *   npm run pictures
  *
  * With no key, the two pictures that need an answer of the model stay as they are.

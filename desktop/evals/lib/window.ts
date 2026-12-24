@@ -1,4 +1,4 @@
-/* What an eval does with the test window: a model of its own, and work that takes minutes. */
+/* What an eval does with the sandbox: a model of its own, and work that takes minutes. */
 import { browser } from "@wdio/globals";
 import { invoke } from "../../e2e/support/app.ts";
 import { EVAL_REASONING, type EvalModel } from "./models.ts";
@@ -35,6 +35,22 @@ export async function connect(model: EvalModel): Promise<() => Promise<void>> {
   };
 }
 
+/* The window's test server refuses a message over 2 MB, and a scanned return is larger. */
+const PART = 1_000_000;
+
+async function sendFile(file: Uint8Array): Promise<void> {
+  const base64 = Buffer.from(file).toString("base64");
+  for (let start = 0; start < base64.length; start += PART)
+    await browser.execute(
+      (part, first) => {
+        const held = window as unknown as { evalFile: string };
+        held.evalFile = first ? part : held.evalFile + part;
+      },
+      base64.slice(start, start + PART),
+      start === 0,
+    );
+}
+
 type State = { result?: unknown; broken?: string };
 
 /** Runs a function of a module in the page. The page works on its own; the test only asks. */
@@ -42,18 +58,22 @@ export async function runInPage<Result>(args: {
   /** The module's path from desktop/, as the dev server serves it. */
   module: string;
   name: string;
-  input: unknown;
+  input: object;
+  /** Reaches the function as `base64`, next to the input. */
+  file: Uint8Array;
   /** Names the work in an error. */
   what: string;
   timeoutMs: number;
 }): Promise<Result> {
+  await sendFile(args.file);
   await browser.execute(
     (modulePath, name, input) => {
       const state: { result?: unknown; broken?: string } = {};
       Object.assign(window, { evalState: state });
       void (async () => {
         const found = (await import(modulePath)) as Record<string, (one: unknown) => unknown>;
-        state.result = await found[name](input);
+        const { evalFile: base64 } = window as unknown as { evalFile: string };
+        state.result = await found[name]({ ...input, base64 });
       })().catch((err: unknown) => {
         state.broken = String(err);
       });

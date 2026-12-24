@@ -69,11 +69,11 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml         # after `npm --p
 npm --prefix desktop run e2e                                    # drives the real window, no model
 ```
 
-`npm --prefix desktop run e2e:app` leaves one test window open, so later `e2e` runs use it. GitHub runs all four on each pull request.
+`npm run sandbox` opens a copy of the app with its own empty data. It runs no test; `e2e`, the intake and the evals then use its window. GitHub runs the four commands above on each pull request.
 
-`npm --prefix desktop run e2e:intake` takes two made-up taxpayers through a whole intake with a real model, in a test window that you started with a model key. It writes `desktop/.scratch/intake/<name>/summary.md`. It costs model calls, so GitHub does not run it.
+`npm --prefix desktop run e2e:intake` takes two made-up taxpayers through a whole intake with a real model, in a sandbox that you started with a model key. It writes `desktop/.scratch/intake/<name>/summary.md`. It costs model calls, so GitHub does not run it.
 
-`npm --prefix desktop run pictures` takes the pictures of the guides again (`static/screenshots/desktop-*.png`), with made-up people. Run it after a change to a screen, and look at each picture before you commit it. The two that show an answer of a model need a test window that you started with a key; without one they stay as they are.
+`npm --prefix desktop run pictures` takes the pictures of the guides again (`static/screenshots/desktop-*.png`), with made-up people. Run it after a change to a screen, and look at each picture before you commit it. The two that show an answer of a model need a sandbox that you started with a key; without one they stay as they are.
 
 `npm run eval:ingest` measures how well a model reads documents, in the same window: see [evals](evals/README.md).
 

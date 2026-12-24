@@ -9,8 +9,8 @@ An eval measures how well a model reads documents, through the desktop app's own
 Cade gets one document of a made-up taxpayer (a W-2, a 1099) and records what is on it. The score is the share of the document's values that he records correctly. The [report](../../docs/evals/ingest.md) has the last full run.
 
 ```bash
-# In one terminal: a test window with a model key. Its data is empty and apart from your returns.
-op run --env-file=desktop/.env.op -- npm --prefix desktop run e2e:app
+# In one terminal: the sandbox, a copy of the app with a model key. Its data is empty and apart from your returns.
+op run --env-file=desktop/.env.op -- npm run sandbox
 
 # In another terminal:
 npm run eval:ingest                                       # Haiku, one document of each type

@@ -1,7 +1,7 @@
-/* Starts an eval in the test window that is open, and passes its options to the test process. */
+/* Starts an eval in the sandbox, and passes its options to the test process. */
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { answers, desktopDir, openAppPort, openAppStatusUrl } from "../../e2e/support/paths.ts";
+import { answers, desktopDir, sandboxStatusUrl } from "../../e2e/support/paths.ts";
 import type { EvalModel } from "./models.ts";
 
 /* WebdriverIO has no place for options of ours. */
@@ -19,10 +19,10 @@ export const valueOf = (args: string[], name: string) =>
   args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 
 export async function startEval(evalName: string, options: { models: EvalModel[] }) {
-  if (!(await answers(openAppStatusUrl))) {
+  if (!(await answers(sandboxStatusUrl))) {
     console.error(
-      `No test window on port ${openAppPort}. In another terminal, start one with a model key:\n` +
-        "  op run --env-file=desktop/.env.op -- npm --prefix desktop run e2e:app",
+      `The sandbox is not open. In another terminal, start it with a model key:\n` +
+        "  op run --env-file=desktop/.env.op -- npm run sandbox",
     );
     process.exit(1);
   }
