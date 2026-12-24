@@ -28,6 +28,7 @@ export type ThisYearsFilers = Pick<
   | "filingStatus"
   | "californiaFilingStatus"
   | "taxpayerFirstName"
+  | "taxpayerLastName"
   | "taxpayerSSN"
   | "spouseFirstName"
   | "spouseLastName"
@@ -68,10 +69,22 @@ function numbersDiffer(one: Person, other: Person): boolean {
 export const isSamePerson = (one: Person, other: Person): boolean =>
   !numbersDiffer(one, other) && marksOf(one).some((mark) => marksOf(other).includes(mark));
 
+/* Both last names are known and share no part: "Sample" can be "Sample-Okoro" after a marriage. */
+function lastNamesDiffer(one: { lastName?: string }, other: { lastName?: string }): boolean {
+  const partsOf = ({ lastName }: { lastName?: string }) =>
+    (lastName ?? "")
+      .toLowerCase()
+      .split(/[\s-]+/)
+      .filter(Boolean);
+  const [ours, theirs] = [partsOf(one), partsOf(other)];
+  return ours.length > 0 && theirs.length > 0 && !ours.some((part) => theirs.includes(part));
+}
+
 /*
  * Nobody on last year's return is on this one: the wrong file, unless the taxpayer
- * said that it is theirs. A joint return can list either spouse first, and a page
- * can mask a number: then nothing is decided.
+ * said that it is theirs. A joint return can list either spouse first. With no number
+ * to compare, because the page masks it or the reader leaves it out, the last name
+ * must be another one too: Bob can be Robert.
  */
 export function isAnotherPersons(
   last: LastYearsFilers | undefined,
@@ -81,12 +94,13 @@ export function isAnotherPersons(
   const answer = fact(makeYearOverYearAnswerKey(ANOTHER_PERSON_ITEM_ID)) as
     YearOverYearAnswerFactValue | undefined;
   const filers = [
-    { firstName: now.taxpayerFirstName, ssn: now.taxpayerSSN },
-    { firstName: now.spouseFirstName, ssn: now.spouseSSN },
+    { firstName: now.taxpayerFirstName, lastName: now.taxpayerLastName, ssn: now.taxpayerSSN },
+    { firstName: now.spouseFirstName, lastName: now.spouseLastName, ssn: now.spouseSSN },
   ].filter(({ firstName }) => firstName);
   const isOther = (person: PriorYearPersonInfo) => {
     const [name, number] = marksOf(person);
-    return Boolean(name && number) && !filers.some((filer) => isSamePerson(filer, person));
+    const isKnown = number || filers.every((filer) => lastNamesDiffer(filer, person));
+    return Boolean(name && isKnown) && !filers.some((filer) => isSamePerson(filer, person));
   };
   const couple = [last?.taxpayer, last?.spouse].filter((person) => person !== undefined);
   return (

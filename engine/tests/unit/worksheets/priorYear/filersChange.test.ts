@@ -117,13 +117,15 @@ describe("a joint return last year, not a joint one this year (priorYear-1)", ()
   it("uses nothing of another person's return until the taxpayer says that it is theirs", () => {
     const delphine = { firstName: "Delphine", lastName: "Okoro", ssn: "400-00-0999" };
     const ari = { firstName: "Ari", lastName: "Okoro", ssn: "400-00-0998" };
-    const answered = (outcome?: string) =>
+    const answered = (outcome?: string, couple = [delphine, ari]) =>
       evaluate("single", {
-        stored: [form1040({ taxpayer: delphine, spouse: ari }), ...LAST_YEAR.slice(1)],
+        stored: [form1040({ taxpayer: couple[0], spouse: couple[1] }), ...LAST_YEAR.slice(1)],
         facts: outcome ? [stated("year_over_year.household.another_person", { outcome })] : [],
       });
     const withNone = pendingFacts(evaluate("single", { stored: [] }));
-    for (const scenario of [answered(), answered("not_sure")]) {
+    /* The desktop reader leaves the numbers out. */
+    const noNumbers = [delphine, ari].map((person) => ({ ...person, ssn: "" }));
+    for (const scenario of [answered(), answered("not_sure"), answered(undefined, noNumbers)]) {
       expect(pendingFacts(scenario)).toEqual(withNone);
       expect(line26(scenario)).toBeUndefined();
       const { derivedFacts, warnings } = priorYearWorkpaper(scenario);
