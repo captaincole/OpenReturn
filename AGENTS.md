@@ -195,6 +195,7 @@ After a change to a screen, a tool, or anything the page runs, drive the real wi
 - `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
 - A flow with a model needs a key. Ask Andrew to start `npm --prefix desktop run e2e:app` with one, then run `npm --prefix desktop run e2e:intake`, or your own spec, against that window. Never read the key. The window's data folder is emptied at each start.
 - The test window may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
+- **A covered or minimized window gets no frames, and its timers run about 3 times a second** (macOS). Work in the page must wait for neither: a person starts Cade and goes to another app. Drawing goes through `drawEvenCovered` (`desktop/src/core/coveredWindow.ts`), and forms through `engine/src/render/pdfIo.ts`.
 - A window behind others pauses its color transitions. `screenshot()` in `desktop/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
 
 ### The pictures of the guides come from a command
