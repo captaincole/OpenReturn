@@ -389,6 +389,9 @@ describe("what stays readable", () => {
           if (findIds(line).some(({ kind }) => /NAME|ORG/.test(kind))) hidden.push(line);
         }
     expect(hidden).toEqual([]);
+    expect(findIds("Employee: Georgia Department: Sales").map(({ value }) => value)).toEqual([
+      "Georgia",
+    ]);
     const people = "Name: Georgia Okonedo $240.00\nFirst name: Virginia Last name: Price";
     expect(findIds(people).map(({ value }) => value)).toEqual([
       "Georgia",
