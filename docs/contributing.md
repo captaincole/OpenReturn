@@ -27,8 +27,21 @@ If you want to get setup locally to be able to add capabilities to this system t
 
 The current agent Cade is built off of the [Mastra](https://mastra.ai/docs) framework. To see what the agent did, open the return's Ledger in the app: it shows each fact, each decision and Canon's audit trail. We don't currently use all the features of the framework but there are two core concepts that we utilize:
 
-* Agent Setup: Mastra allows us to have a really simple agent setup that uses either your local provided model or a cloud model. We have environment configurations for you to setup either of them. 
+* Agent Setup: Mastra allows us to have a really simple agent setup that uses either your local provided model or a cloud model. You choose the model on the app's Settings screen. 
 * Workflows: We have developed several workflows that help us reduce context and verify that what Cade is saying is actually based in facts. See the `cade/src/mastra/workflows` (and Canon's `canon/src/mastra/workflows`) to learn more about workflows
+
+### Testing your change
+
+Run the row that fits, then look at the change in the app. GitHub runs every test that needs no model on each pull request.
+
+| You changed | Run |
+| --- | --- |
+| A form or a rule of the engine | `npm test`, and the form's own unit tests |
+| A tool, a skill or a prompt of Cade; a workflow of Canon | `npm run test:unit`, then `npm --prefix desktop run e2e:intake` with a model key |
+| A screen, or anything the app's window runs | `npm --prefix desktop test`, then `npm --prefix desktop run e2e` |
+| How a screen looks | `npm --prefix desktop run pictures`, which takes the pictures of these guides again |
+
+[The desktop app's README](../desktop/README.md#test-it) explains the window tests.
 
 ### Generating The Corpus
 

@@ -128,6 +128,7 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm
 npm --prefix desktop run e2e                # drives the real window; no model
 npm --prefix desktop run e2e:app            # leaves one test window open, with its own empty data, for many e2e runs
 npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
+npm --prefix desktop run pictures           # takes the pictures of the guides again (static/screenshots/desktop-*.png)
 ```
 
 **The tests and the reports:**
@@ -195,6 +196,10 @@ After a change to a screen, a tool, or anything the page runs, drive the real wi
 - A flow with a model needs a key. Ask Andrew to start `npm --prefix desktop run e2e:app` with one, then run `npm --prefix desktop run e2e:intake`, or your own spec, against that window. Never read the key. The window's data folder is emptied at each start.
 - The test window may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
 - A window behind others pauses its color transitions. `screenshot()` in `desktop/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
+
+### The pictures of the guides come from a command
+
+Each `static/screenshots/desktop-*.png` is taken by `npm --prefix desktop run pictures` (`desktop/e2e/pictures.conf.ts` lists them). After a change to a screen that a guide shows, run it, read each picture, and commit them with the change. Never edit a picture by hand, and never show a real person's data. A new picture for a guide is one line in that list and one `screenshot()` in a test.
 
 ### Claude verifies a whole intake with `npm --prefix desktop run e2e:intake`
 
@@ -610,8 +615,9 @@ Most readers open a PR on a phone and do not open the diff. The description must
 3. **What changed**: one bullet per idea, in the order a reader would ask. Name a file only when the reader has to go there.
 4. **Example outcome** when a user or operator sees something different: the real screen text, log line or command output.
 5. **Verified**: what ran and what did not. Say "not run" out loud. A pull request merges only when its `all gates` check on GitHub is green. The check (`.github/workflows/gates.yml`) runs every test on GitHub's runners as parallel jobs: typecheck, lint and format, the scenario values, the PDF fill, the unit tests, the integration tests and the full required-inputs check. No job calls a model or needs a secret. GitHub tests the head merged with `main` as of the last push; when `main` moved since, `gh pr update-branch <number>` runs the check again. The commit hook is only a quick check (format and lint of the staged files, scenario values, and the unit tests without the whole-return tests of forms the commit does not change: `scripts/hook-unit-tests.mjs`), so the pull request's check is the one place where the filled PDFs, the integration tests and every removed answer are checked. `gh pr checks <number> --watch` waits for the result.
-6. **PDFs to review** when the PR adds or changes a PDF: one link for each file to its page on the PR's branch, `https://github.com/captaincole/OpenReturn/blob/<branch>/<path>`. GitHub's diff does not show a PDF; the file's page does. Put the files a person must read first (a made input document, the filled return of a new form), then the other filled returns, then blank forms. `git diff --name-only --diff-filter=AM origin/main...HEAD -- '*.pdf'` lists the files. After a push that changes the list, update it.
-7. **Refs**: the issue, the PRs it builds on, the doc that recommends the change.
+6. **Pictures** when a screen changed: the new or changed `static/screenshots/desktop-*.png`, shown in the description.
+7. **PDFs to review** when the PR adds or changes a PDF: one link for each file to its page on the PR's branch, `https://github.com/captaincole/OpenReturn/blob/<branch>/<path>`. GitHub's diff does not show a PDF; the file's page does. Put the files a person must read first (a made input document, the filled return of a new form), then the other filled returns, then blank forms. `git diff --name-only --diff-filter=AM origin/main...HEAD -- '*.pdf'` lists the files. After a push that changes the list, update it.
+8. **Refs**: the issue, the PRs it builds on, the doc that recommends the change.
 
 **Size**: the whole description fits in 250 words. Tables and code blocks count. The PDF links do not count. If it does not fit, the PR is too big or the description explains the diff instead of the change.
 

@@ -5,10 +5,12 @@ description: Run the desktop app's end-to-end tests and read their results. Ther
 
 # End-to-end run
 
-Two suites drive the real desktop window.
+Two suites drive the real desktop window. A third command takes the pictures of the guides.
 
 - **Window tests:** `npm --prefix desktop run e2e`. Seconds, no model. Run them first, after any change to a screen or to code the page runs.
 - **Intake:** `npm --prefix desktop run e2e:intake`. Minutes, with a real model. Run it after a change to the agent tools, the prompts, document generation, or Canon. After a change to the deductions conversation, Madison is the one that matters.
+
+- **Pictures:** `npm --prefix desktop run pictures`. Takes `static/screenshots/desktop-*.png` again. Run it when a screen that a guide shows has changed, read each new picture, and commit them with the change. `desktop-chat` and `desktop-ask` need a window with a model key.
 
 ## The intake with a real model
 
