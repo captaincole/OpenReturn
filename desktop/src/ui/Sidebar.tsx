@@ -20,7 +20,7 @@ import {
   IconSettings,
   IconSun,
 } from "./Icons";
-import { ReturnMenu } from "./ReturnMenu";
+import { ReturnButtons } from "./ReturnButtons";
 
 type Icon = (props: { className?: string }) => React.JSX.Element;
 type NavEntry = readonly [NavSection, string, Icon, string];
@@ -45,6 +45,8 @@ function NavButton(props: {
   entry: NavEntry;
   active: boolean;
   nested?: boolean;
+  /** The keys reach the open return only, so another return's screens show none. */
+  hideShortcut?: boolean;
   onClick: () => void;
 }) {
   const [, label, Icon, shortcut] = props.entry;
@@ -62,10 +64,78 @@ function NavButton(props: {
         <span>{label}</span>
       </span>
       <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-        {shortcut}
+        {props.hideShortcut ? null : shortcut}
       </span>
     </button>
   );
+}
+
+/** One return: the arrow shows or hides its screens, and the name opens it. */
+function ReturnEntry(props: {
+  filing: FilingRecord;
+  /** The section on the screen when this return is the open one, else null. */
+  section: NavSection | null;
+  expanded: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+  onNavigate: (section: NavSection) => void;
+  onRename: (title: string) => Promise<void>;
+  onDelete: () => Promise<void>;
+}) {
+  const { filing, section, expanded } = props;
+  /* With its screens hidden, the row itself shows that one of them is on the screen. */
+  const holdsScreen = !expanded && RETURN_NAV.some(([id]) => id === section);
+  return (
+    <div>
+      <div
+        className="mb-0.5 flex items-center rounded-lg pr-1 pl-1 hover:bg-[var(--bg-hover)]"
+        style={{ background: holdsScreen ? "var(--bg-active)" : undefined }}
+      >
+        <button
+          onClick={props.onToggle}
+          aria-expanded={expanded}
+          aria-label={`Screens of ${filing.title}`}
+          title={expanded ? "Hide its screens" : "Show its screens"}
+          className="flex h-7 w-6 shrink-0 items-center justify-center rounded-md hover:bg-[var(--bg-active)]"
+        >
+          <span
+            className="text-[10px]"
+            style={{
+              color: "var(--text-tertiary)",
+              transform: expanded ? "rotate(90deg)" : undefined,
+            }}
+          >
+            ▶
+          </span>
+        </button>
+        <button
+          onClick={props.onOpen}
+          className="min-w-0 flex-1 truncate py-2 pr-2 pl-1 text-left text-[14px] font-semibold"
+          style={{ color: section ? "var(--text-primary)" : "var(--text-secondary)" }}
+        >
+          {filing.title}
+        </button>
+        <ReturnButtons filing={filing} onRename={props.onRename} onDelete={props.onDelete} />
+      </div>
+      {expanded &&
+        RETURN_NAV.map((entry) => (
+          <NavButton
+            key={entry[0]}
+            entry={entry}
+            nested
+            hideShortcut={!section}
+            active={section === entry[0]}
+            onClick={() => props.onNavigate(entry[0])}
+          />
+        ))}
+    </div>
+  );
+}
+
+function toggled(ids: ReadonlySet<string>, id: string): Set<string> {
+  const next = new Set(ids);
+  if (!next.delete(id)) next.add(id);
+  return next;
 }
 
 export function Sidebar(props: {
@@ -85,6 +155,14 @@ export function Sidebar(props: {
 }) {
   const { section, filings, activeFiling, demoMode, userName, resolvedTheme, onNavigate } = props;
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  /* A return that opens shows its screens. After that only its own arrow hides them. */
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [lastOpenId, setLastOpenId] = useState<string | null>(null);
+  const openId = activeFiling?.id ?? null;
+  if (openId !== lastOpenId) {
+    setLastOpenId(openId);
+    if (openId) setExpanded(new Set(expanded).add(openId));
+  }
   const initials = userName
     .split(" ")
     .map((word) => word[0] ?? "")
@@ -128,46 +206,25 @@ export function Sidebar(props: {
           >
             Returns
           </div>
-          {filings.map((filing) => {
-            const open = filing.id === activeFiling?.id;
-            return (
-              <div key={filing.id}>
-                <div className="mb-0.5 flex items-center rounded-lg pr-1 hover:bg-[var(--bg-hover)]">
-                  <button
-                    onClick={() => props.onSelectFiling(filing.id)}
-                    className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left text-[14px] font-semibold"
-                    style={{ color: open ? "var(--text-primary)" : "var(--text-secondary)" }}
-                  >
-                    <span
-                      className="inline-block w-3 shrink-0 text-[10px] transition-transform"
-                      style={{
-                        color: "var(--text-tertiary)",
-                        transform: open ? "rotate(90deg)" : undefined,
-                      }}
-                    >
-                      ▶
-                    </span>
-                    <span className="truncate">{filing.title}</span>
-                  </button>
-                  <ReturnMenu
-                    filing={filing}
-                    onRename={(title) => props.onRenameFiling(filing, title)}
-                    onDelete={() => props.onDeleteFiling(filing)}
-                  />
-                </div>
-                {open &&
-                  RETURN_NAV.map((entry) => (
-                    <NavButton
-                      key={entry[0]}
-                      entry={entry}
-                      nested
-                      active={section === entry[0]}
-                      onClick={() => onNavigate(entry[0])}
-                    />
-                  ))}
-              </div>
-            );
-          })}
+          {filings.map((filing) => (
+            <ReturnEntry
+              key={filing.id}
+              filing={filing}
+              section={filing.id === activeFiling?.id ? section : null}
+              expanded={expanded.has(filing.id)}
+              onToggle={() => setExpanded((prev) => toggled(prev, filing.id))}
+              onOpen={() => {
+                setExpanded((prev) => new Set(prev).add(filing.id));
+                props.onSelectFiling(filing.id);
+              }}
+              onNavigate={(next) => {
+                props.onSelectFiling(filing.id);
+                onNavigate(next);
+              }}
+              onRename={(title) => props.onRenameFiling(filing, title)}
+              onDelete={() => props.onDeleteFiling(filing)}
+            />
+          ))}
           {filings.length === 0 && (
             <div className="px-2.5 py-2 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
               No return yet.

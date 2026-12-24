@@ -1,25 +1,15 @@
 /*
- * The "⋯" button of one return in the sidebar: rename it, or delete it. Deleting has no undo,
- * so a dialog names the return and what goes with it first.
+ * The two small buttons of one return in the sidebar: a pencil renames it, a bin deletes it.
+ * Deleting has no undo, so a dialog names the return and what goes with it first.
  */
 import { useEffect, useRef, useState } from "react";
 import type { FilingRecord } from "../core/filingStore";
-import { IconMore } from "./Icons";
-
-const MENU_WIDTH = 190;
-const MENU_HEIGHT = 92;
+import { IconPencil, IconTrash } from "./Icons";
 
 interface ReturnActions {
   filing: FilingRecord;
   onRename: (title: string) => Promise<void>;
   onDelete: () => Promise<void>;
-}
-
-/** Fixed to the window, because the sidebar's list scrolls and would cut the menu off. */
-function menuPlace(button: HTMLElement): { left: number; top: number } {
-  const { left, top, bottom } = button.getBoundingClientRect();
-  const fitsBelow = bottom + MENU_HEIGHT < window.innerHeight;
-  return { left, top: fitsBelow ? bottom + 4 : top - MENU_HEIGHT - 4 };
 }
 
 function Dialog(props: { title: string; onClose: () => void; children: React.ReactNode }) {
@@ -137,60 +127,31 @@ function DeleteDialog(props: ReturnActions & { onClose: () => void }) {
   );
 }
 
-export function ReturnMenu(props: ReturnActions) {
-  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
+export function ReturnButtons(props: ReturnActions) {
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
   const closeDialog = () => setDialog(null);
-  const choose = (next: "rename" | "delete") => {
-    setPlace(null);
-    setDialog(next);
-  };
-  const item =
-    "block w-full rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium hover:bg-[var(--bg-hover)]";
+  const { title } = props.filing;
+  const look =
+    "flex h-7 w-6 shrink-0 items-center justify-center rounded-md text-[var(--text-tertiary)] hover:bg-[var(--bg-active)]";
 
   return (
     <>
       <button
-        onClick={(event) => setPlace(menuPlace(event.currentTarget))}
-        title="Rename or delete"
-        aria-label={`Rename or delete ${props.filing.title}`}
-        aria-haspopup="menu"
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-[var(--bg-active)]"
-        style={{ color: "var(--text-tertiary)" }}
+        onClick={() => setDialog("rename")}
+        title="Rename this return"
+        aria-label={`Rename ${title}`}
+        className={`${look} hover:text-[var(--text-primary)]`}
       >
-        <IconMore className="h-4 w-4" />
+        <IconPencil className="h-3.5 w-3.5" />
       </button>
-      {place && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => setPlace(null)}
-          onKeyDown={(event) => event.key === "Escape" && setPlace(null)}
-        >
-          <div
-            role="menu"
-            onClick={(event) => event.stopPropagation()}
-            className="absolute rounded-xl border p-1.5 shadow-2xl"
-            style={{
-              ...place,
-              width: MENU_WIDTH,
-              background: "var(--bg-panel)",
-              borderColor: "var(--border-strong)",
-            }}
-          >
-            <button autoFocus role="menuitem" className={item} onClick={() => choose("rename")}>
-              Rename…
-            </button>
-            <button
-              role="menuitem"
-              className={item}
-              style={{ color: "var(--danger-fg)" }}
-              onClick={() => choose("delete")}
-            >
-              Delete this return…
-            </button>
-          </div>
-        </div>
-      )}
+      <button
+        onClick={() => setDialog("delete")}
+        title="Delete this return"
+        aria-label={`Delete ${title}`}
+        className={`${look} hover:text-[var(--danger-fg)]`}
+      >
+        <IconTrash className="h-3.5 w-3.5" />
+      </button>
       {dialog === "rename" && <RenameDialog {...props} onClose={closeDialog} />}
       {dialog === "delete" && <DeleteDialog {...props} onClose={closeDialog} />}
     </>

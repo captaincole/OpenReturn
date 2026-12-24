@@ -248,7 +248,7 @@ Limits worth remembering:
 ### Resetting user data
 
 Three paths:
-- **The desktop app:** the "⋯" next to a return in the sidebar → "Delete this return…" (`desktop/src/ui/ReturnMenu.tsx`). It removes the return's rows, its folder of files and both conversations; the files in Documents stay. A new table with a `filing_id` needs the cascade, or a line in the desktop's `FilingStore.deleteFiling`.
+- **The desktop app:** the bin next to a return in the sidebar (`desktop/src/ui/ReturnButtons.tsx`). It removes the return's rows, its folder of files and both conversations; the files in Documents stay. A new table with a `filing_id` needs the cascade, or a line in the desktop's `FilingStore.deleteFiling`.
 - **The retired web app: Delete filing** (avatar menu) → `DELETE /app/filings/:id` — removes the filing's blob directory, cascades every domain row, deletes both Mastra threads (the return and its deductions). Start a fresh filing from the home page afterwards.
 - **API: `POST /app/session/reset`** → `resetCurrentUserData` in `cade/src/mastra/db/resetUserData.ts` — wipes the user's rows but keeps the filing + memberships. No UI button, and the web proxy does not forward it: call Cade at `:4111`.
 

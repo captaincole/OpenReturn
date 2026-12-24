@@ -1,5 +1,5 @@
 /*
- * The "⋯" menu of a return in the real window: rename one return and delete it. The other
+ * A return in the sidebar of the real window: hide its screens, rename it and delete it. The other
  * return stays, and the Rust kernel's database holds nothing of the deleted one.
  */
 import { $, $$, browser, expect } from "@wdio/globals";
@@ -37,16 +37,16 @@ async function newReturn(): Promise<string> {
 }
 
 /* A new return is the first in the list. */
-const openMenuOfNewest = async () => (await $$('button[title="Rename or delete"]'))[0].click();
+const pressOnNewest = async (button: "Rename" | "Delete") =>
+  (await $$(`button[title="${button} this return"]`))[0].click();
 
 async function deleteNewest(): Promise<void> {
-  await openMenuOfNewest();
-  await $("button*=Delete this return…").click();
+  await pressOnNewest("Delete");
   await $("dialog").$("button=Delete this return").click();
   await $("dialog").waitForExist({ reverse: true });
 }
 
-describe("the menu of a return", () => {
+describe("a return in the sidebar", () => {
   let kept = "";
   let gone = "";
 
@@ -58,18 +58,37 @@ describe("the menu of a return", () => {
     gone = await newReturn();
   });
 
+  it("hides and shows the screens of each return on its own", async () => {
+    const arrows = () => $$('button[aria-label^="Screens of"]');
+    const states = async () => [
+      await arrows()[0].getAttribute("aria-expanded"),
+      await arrows()[1].getAttribute("aria-expanded"),
+    ];
+    const title = await $("header h1").getText();
+    /* Both were opened when they were made. */
+    expect(await states()).toEqual(["true", "true"]);
+    await screenshot("returns-in-sidebar");
+    await arrows()[0].click();
+    expect(await states()).toEqual(["false", "true"]);
+    await screenshot("return-contracted");
+    await arrows()[1].click();
+    expect(await states()).toEqual(["false", "false"]);
+    expect(await $("nav").getText()).not.toContain("Ledger");
+    /* An arrow opens nothing: the screen is the same. */
+    await expect($("header h1")).toHaveText(title);
+    await arrows()[0].click();
+    expect(await states()).toEqual(["true", "false"]);
+  });
+
   it("renames the return", async () => {
-    await openMenuOfNewest();
-    await screenshot("return-menu");
-    await $("button=Rename…").click();
+    await pressOnNewest("Rename");
     await $("dialog input").setValue(NAME);
     await $("button=Save the name").click();
     await browser.waitUntil(async () => (await $("nav").getText()).includes(NAME));
   });
 
   it("keeps the return when the person cancels", async () => {
-    await openMenuOfNewest();
-    await $("button*=Delete this return…").click();
+    await pressOnNewest("Delete");
     await expect($("dialog")).toHaveText(expect.stringContaining(NAME));
     await screenshot("delete-return");
     await $("dialog").$("button=Cancel").click();

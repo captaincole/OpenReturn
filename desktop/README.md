@@ -47,7 +47,7 @@ So a change to a tool, a prompt, a judge or a form arrives with no work here. Th
 | Reference Library | The IRS and FTB documents, and the law |
 | Summary, Talk to Cade, Deductions, Forms & PDFs, Ledger | One return: its result, its two conversations, its filled forms, and each fact and decision |
 
-The "⋯" next to a return in the sidebar renames it or deletes it. A deleted return cannot come back.
+In the sidebar, the arrow of a return shows or hides its screens, the pencil renames it, and the bin deletes it. A deleted return cannot come back.
 
 ## Test it
 
