@@ -406,6 +406,7 @@ describe("the outbound check", () => {
     [(date) => `($${date})`],
     [(date) => `${date}-11/30/2024`],
     [(date) => `11/30/1940\u2013${date}`],
+    [(date) => `Adeyemi\u200b${date}\u200bCA`],
   ];
   const dates = ["04/12/1982", "4-12-1982", "1982-04-12", "April 12, 1982", "12 apr 1982"];
   const cases = around.flatMap(([write, field]) => dates.map((date) => [write(date), field]));

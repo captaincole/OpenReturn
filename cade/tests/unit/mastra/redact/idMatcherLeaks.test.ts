@@ -196,9 +196,10 @@ describe("less common spellings of a tax ID", () => {
     expect(mask([...cells, "EIN 98-7654321", "1. Wages"].join("\u200B"))).toMatch(
       /^[^\u200B]+\u200BSSN\u200B\[SSN-1\]\u200B2025\u200B\[PHONE-1\]\u200B45,000\.00\u200BEIN \[EIN-1\]\u200B1\. Wages$/,
     );
-    expect(mask("born 4/12/1982\u200B2025 dana@example\u200B.com")).toBe(
+    expect(mask("born April 12, 1982\u200B2025 dana@example\u200B.com")).toBe(
       "born [DOB-1982-1]\u200B2025 [EMAIL-1]",
     );
+    expect(mask("EIN 98-\u200B7654321, SSN 66698\u200B7654")).toBe("EIN [EIN-1], SSN [SSN-1]");
   });
 
   it("maps a match back onto the text when zero-width characters were skipped", () => {
