@@ -12,4 +12,6 @@ step npm run -s test:integration
 step npm test
 step npm run -s test:pdf
 step npm run -s test:inputs
+# The desktop app runs the engine in its window: its tests load and fill real forms there.
+step npm --prefix desktop test
 step npm run -s form-engine -- form-status "$form"

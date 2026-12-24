@@ -3,7 +3,7 @@
  * put the readings of a tax year into a return. A file is analyzed once; the
  * reading stays here for every return and estimate that needs it.
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { analyzeDocument, recordReadingsInFiling } from "../core/documentAnalysis";
 import {
   isReadableFile,
@@ -227,7 +227,7 @@ export function DocumentsView(props: {
   const fileInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     const [docs, reads] = await Promise.all([
       shelf.listDocuments(profile),
       shelf.listReadings(profile),
@@ -239,11 +239,11 @@ export function DocumentsView(props: {
     setReadings(reads);
     setUsesByFiling(Object.fromEntries(usePairs));
     setFactCounts(await shelf.factCounts());
-  }
+  }, [shelf, profile, filings]);
 
   useEffect(() => {
     void refresh();
-  }, [shelf, profile, filings]);
+  }, [refresh]);
 
   /* Seconds since the current analysis began, so a long model call does not look stuck. */
   useEffect(() => {
@@ -327,7 +327,7 @@ export function DocumentsView(props: {
     if (modelReady && added.length > 0) await analyzeAll(added);
   }
 
-  async function useInFiling(filing: FilingRecord, toUse: ShelfReading[]) {
+  async function takeIntoReturn(filing: FilingRecord, toUse: ShelfReading[]) {
     setWorking(`Adding ${toUse.length} readings to ${filing.title}…`);
     const result = await recordReadingsInFiling({
       shelf,
@@ -534,7 +534,7 @@ export function DocumentsView(props: {
               </span>
             </span>
             <button
-              onClick={() => void useInFiling(filing, toUse)}
+              onClick={() => void takeIntoReturn(filing, toUse)}
               disabled={working !== null}
               className="desktop-btn desktop-btn-primary shrink-0"
             >

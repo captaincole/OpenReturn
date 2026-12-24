@@ -84,7 +84,7 @@ Replacing the dark web-dashboard prototype with native desktop chrome (adaptive 
 
 ### Finding 6 — What a merge from `main` brings, and what it does not
 
-Cade's tools, skills, instructions, database code and the engine are imported, so a change there arrives with the merge. The screens, `engine.worker.ts` and `filingStore.ts` are the desktop's own: after a merge, compare them with each change to `web/`. The desktop also deletes facts, which the web never does, so a rule that reads the newest write must read `desktop_fact_deletions` too (`core/draftStatus.ts`).
+Cade's tools, skills, instructions, database code and the engine are imported, so a change there arrives with the merge. The screens, `engine.worker.ts` and `filingStore.ts` are the desktop's own. (Until 2026-12-24 a second, web app lived in `web/`, and each change there needed a port by hand. It is deleted.) The desktop also deletes facts, which Cade's tools never do, so a rule that reads the newest write must read `desktop_fact_deletions` too (`core/draftStatus.ts`).
 
 ### Finding 7 — Canon runs in the page, unchanged
 

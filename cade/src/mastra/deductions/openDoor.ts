@@ -33,7 +33,7 @@ const NAMED = "deductions.named.";
 export const namedFactKey = (slug: string): string => `${NAMED}${slug}`;
 export const namedDecisionKey = (slug: string): string => `decisions.${NAMED}${slug}`;
 
-/* The expenses the taxpayer named so far, each with its outcome: what the web app lists. */
+/* The expenses the taxpayer named so far, each with its outcome: what the app lists. */
 export function namedExpenses(
   facts: ReadonlyMap<string, unknown>,
   decisions: readonly { decisionKey: string; decision: unknown }[],
@@ -47,7 +47,7 @@ export function namedExpenses(
   });
 }
 
-/* Common expenses no life question covers: the answers the taxpayer can tap in the web app. */
+/* Common expenses no life question covers: the answers the taxpayer can tap in the app. */
 const SUGGESTIONS = [
   "Home office",
   "Tax prep fee",

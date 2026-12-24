@@ -21,7 +21,7 @@ import { ancestorsOf, type LawTocEntry } from "./lawToc";
 
 /*
  * One whole section, of the Code, the regulations or California's code,
- * for the web app's law page, and the library's status. A California
+ * for the app's law page, and the library's status. A California
  * number with several versions shows them all, in order, each under its
  * own heading. lawDocIdOf() returns null for a source whose law file is not
  * installed, so a missing file is never opened.

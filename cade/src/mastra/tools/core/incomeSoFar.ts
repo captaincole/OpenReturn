@@ -7,7 +7,7 @@ import {
 import { numericField } from "./caseState";
 
 /*
- * A running total of income for the web app, from the draft Form 1040's
+ * A running total of income for the app, from the draft Form 1040's
  * income lines. It is progress, not a result: it shows while questions are
  * still open, so a line the engine cannot compute yet counts as 0. Cade does
  * not get it; his money values stay null until nothing is pending.
