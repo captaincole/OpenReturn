@@ -224,10 +224,13 @@ function namesMended(words: Word[]): Word[] {
     if (names[at])
       return { ...word, text: word.text.replace(cores[at], inCase("name", cores[at])) };
     if (!word.ocr || !names[at + 1] || !near(at, 1) || !POSSESSIVE.test(word.text)) return word;
-    const text = word.text.replace(/([\p{L}\d|!$]{4,}?)(s?)(?![\p{L}\d|!$])/giu, (all, one, s) => {
-      const party = partyOf(one);
-      return party ? inCase(party, one) + s : all;
-    });
+    const text = word.text.replace(
+      /([\p{L}\d|!$]{4,}?)(s?)(?![\p{L}\d|!$])/giu,
+      (all, one, ending) => {
+        const party = partyOf(one);
+        return party ? inCase(party, one) + ending : all;
+      },
+    );
     return { ...word, text };
   });
 }
