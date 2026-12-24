@@ -25,6 +25,7 @@ writeFileSync(
   };
   process.on("message", async ({ bytes, from, limits: { pictures } }) => {
     const { opening = "says", pages = [], read = { pages: [] } } = JSON.parse(Buffer.from(bytes));
+    if (opening === "isDeaf") return;
     await say({ began: true });
     await DOES[opening]();
     if (pages.length) await say({ count: pages.length });
@@ -147,6 +148,15 @@ it("fails, and says why in the log, when no process can be started", async () =>
   forks.execPath = "/nowhere/node";
   expect(await readApart(pagesOf("says"))).toEqual({ refused: "failed" });
   expect(log.mock.calls[0]).toEqual(["[documents] the reader could not be started: ENOENT"]);
+});
+
+/* A server that is packed as one program, and was not told of a Node, starts itself. */
+it("gives up soon on a process that does not answer, and says what to set", async () => {
+  const reading = readApart(file({ opening: "isDeaf" }));
+  await soon(400);
+  vi.advanceTimersByTime(30_000);
+  expect(await reading).toEqual({ refused: "failed" });
+  expect(log.mock.calls).toEqual([[expect.stringMatching(/did not answer.*READER_NODE_PATH/)]]);
 });
 
 it("reads nothing more in a process that had a damaged file", async () => {

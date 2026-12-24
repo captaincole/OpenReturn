@@ -14,6 +14,8 @@ import type { Job, Said } from "./readerProcess";
  * minute; on one that is all grain and shadow the OCR engine may not end.
  */
 const PAGE_MS = 120_000;
+/* A process answers in a second or two. One that says nothing in this long is no reader. */
+const START_MS = 30_000;
 /* What a file may take on top of that, for each picture that is read of one: a slow computer needs less. */
 const PICTURE_MS = 20_000;
 /* So many files are read at once, so that one long scan is not in everyone's way. */
@@ -78,9 +80,9 @@ async function ask(
 ): Promise<DocumentRead | undefined> {
   const stop = () => void child.kill("SIGKILL");
   let timer: NodeJS.Timeout | undefined;
-  const wait = () => {
+  const wait = (most: number) => {
     clearTimeout(timer);
-    timer = setTimeout(stop, Math.min(PAGE_MS, end - performance.now()));
+    timer = setTimeout(stop, Math.min(most, end - performance.now()));
   };
   signal?.addEventListener("abort", stop);
   hold(child, true);
@@ -88,11 +90,11 @@ async function ask(
     return await new Promise((done) => {
       child.once("close", () => done(undefined));
       child.on("message", (said: Said) => {
-        wait();
+        wait(PAGE_MS);
         if ("read" in said) done(said.read);
         else hear(said);
       });
-      wait();
+      wait(START_MS);
       child.send(job, () => {});
     });
   } finally {
@@ -144,10 +146,14 @@ export function readApart(
         return "refused" in read ? read : { pages: [...pages, ...read.pages] };
       }
       signal?.throwIfAborted();
-      const why = child.signalCode ?? child.exitCode;
-      console.error(`[documents] the reader ended on page ${pages.length + 1}: ${why}`);
       /* It had read before, and ended just as this file was on its way. */
       if (kept && !hasBegun) continue;
+      const why = child.signalCode ?? child.exitCode;
+      console.error(
+        hasBegun
+          ? `[documents] the reader ended on page ${pages.length + 1}: ${why}`
+          : `[documents] the reader did not answer: ${why}. Does READER_NODE_PATH name a Node?`,
+      );
       if (!count) return { refused: isBroken(child) ? "damaged" : "failed" };
       /* The page that it ended on, and the rest too when the file has had its time. */
       const isLate = performance.now() >= end;
