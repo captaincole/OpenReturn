@@ -139,6 +139,53 @@ describe("an address by its form", () => {
       "{BURLINGTON}      VT      {05401}",
       "Mailing Address\n{789 Elm St} {Apt 2B} {62704}",
       "Address: {The Old Mill}\nCity: {Stowe}, State: VT, Zip: {05672}",
+      /* Two spaces before the ZIP code, as the post office asks for, or a slip of the space bar. */
+      "{FORT COLLINS} CO  {80524-1187}",
+      "{2417  LARKSPUR HOLLOW RD}\n{FORT COLLINS}  CO {80524}",
+      "{903  QUENTIN AVE} {UNIT B}\n{LAS CRUCES}  NM  {88001}",
+      "{12 Elm Street}\n{Denver}  CO {80212}    Wages   41,000",
+      "{2417  Larkspur  Hollow  Road}  {Apt  6}\n{Fort  Collins},  CO  {80524}",
+      "State  Wages\nCO  80524\nNV  89501",
+      "Employer  State  Wages\nKroger  CO  80524",
+      "Employer   State   Wages\n\nKroger   CO   80524",
+      /* A street that ends in "St", which "St. Louis" begins with. */
+      "{88 W Tamarack St}\n{Fort Collins}, CO  {80524}",
+      "{88 W TAMARACK ST}\n{FORT COLLINS} CO  {80524}",
+      "{1204 Elm St}\n{Reno}  NV  {89501}",
+      "sent to {1204 Elm Street}, {St}\n{Louis}, MO  {63101}",
+      /* What stands right of the street, on a wage statement in one pitch. */
+      "{PO BOX 5518}            48,210.55\n{FORT COLLINS} CO  {80524}            2 Federal tax",
+      "{PO BOX 5518}    48,210.55\n{FORT COLLINS} CO  {80524}    2 Federal tax",
+      "Walmart  TX  75210  4310",
+      "W-2s:\nKroger  CO  80524",
+      /* The gap of a form before the state, or of its columns, under a label for a town. */
+      "City or town, state or province, country, and ZIP or foreign postal code\n{FORT COLLINS}  CO {80524}",
+      "City or town, state or province, country, and ZIP or foreign postal code\n{RENO}  NV  {89501}",
+      "Return address\n{RENO}   NV {89501-1234}",
+      "Here you go:\n{RENO}  NV {89501}",
+      "Employer      State   Wages\nWalmart Inc   TX      75210\nTarget        TX       4310",
+      /* With no state, as the last line under a street with a name or a label. */
+      "Okonedo Adeyemi\n{789 Elm St}\n{Springfield} {62704}",
+      "Mailing address: {789 Elm St}, {Apt 4}\n{Springfield} {62704}",
+      "I live at {789 Elm St}\n{Springfield} {62704}",
+      "We moved in June to {789 Elm St}\n{Tulsa} {74103}",
+      "My new address is {789 Elm St}\n{Springfield} {62704}",
+      "I moved, it's {789 Elm St}\n{Springfield} {62704}",
+      "I live at {789 Elm St}.\nWalmart paid me 38214",
+      ...["My home is", "I'm at", "I'm staying at", "I rent", "Please mail it to"].map(
+        (lead) => `${lead} {789 Elm St}\n{Tulsa} {74103}`,
+      ),
+      "I rent out {789 Elm St}\nAirbnb 38214",
+      "I live at {789 Elm St}\nIBM: 88214",
+      "I live at {789 Elm St}\nDoorDash - 12650",
+      "The rental at {789 Elm St}\nAirbnb 38214",
+      "I live nearby. The house at {789 Elm St}\nAirbnb 38214",
+      "{789 Elm St}\nAirbnb 38214",
+      "Rental property\n{789 Elm St}\nHOA 12450",
+      "Dana Whitfield\n{789 Elm St}, {Reno}, NV {89501}\nWalmart 38214",
+      "I work from home at {789 Elm St}.\nWalmart 38214",
+      "{789 Elm St}\nKroger 38214\nTarget 9120",
+      "{789 Elm St}\nRepairs 18250",
     ]);
   });
 

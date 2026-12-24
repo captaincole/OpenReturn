@@ -64,7 +64,7 @@ With `REDACT_IDS=1` (or `true`, `on`) on Cade as a server, no file goes to a mod
 | --- | --- | --- |
 | `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too | The last four characters |
 | `[RTN-1]`, `[ACCT-1]` | A bank routing number, an account number | The last four |
-| `[ID-1]` | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a driver's license, a policy, claim, loan or member number | The last four |
+| `[ID-1]` | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a driver's license, a policy, claim, loan, card or member number | The last four |
 | `[NAME-1]` | One word of a person's name, so a first and a last name are two tokens. An initial and a suffix (Jr, III) stay | The name |
 | `[ORG-1]` | A company, a school or another organization: an employer, a payer, a lender, a daycare, a charity. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond | The name |
 | `[ADDR-1]`, `[CITY-1]`, `[ZIP-1]` | A street line, a city, a ZIP code. The state stays, because it decides the return | The address |
@@ -85,25 +85,28 @@ A token belongs to one filing and stays the same from turn to turn, so the model
 
 ### What is not covered
 
-It misses some values, names and employers most of all. Measured in December 2026 on made-up people who had nothing on file yet, which is the hardest case: a value that is on file is looked for in every later text.
+It misses some values, names and employers most of all. Measured in December 2026 on made-up people and documents, with no live model, and with nothing on file yet, which is the hardest case: a value that is on file is looked for in every later text. The faults that these texts showed were fixed where they could be, so expect somewhat more on new ones.
 
-| Still readable to the model, all or in part | In 295 chat messages | On 204 digital forms |
+| Still readable to the model, all or in part | In 495 chat messages | On 304 digital forms |
 | --- | --- | --- |
-| Tax IDs, bank account and routing numbers, phone numbers, emails | 0 of 54 | 0 of 528 |
-| Dates of birth | 2 of 22 | 0 of 36 |
-| Names of the taxpayer and the family | 26 of 197 | 43 of 648 |
-| Names of others on a form: a doctor, an officer, a payroll clerk | | 56 of 132 |
-| Street lines | 1 of 29 | 0 of 478 |
-| Cities | 13 of 44 | 21 of 485 |
-| Employers, payers, lenders | 30 of 83 | 45 of 312 |
-| License, policy, claim and like numbers | 4 of 9 | 24 of 144 |
+| Tax IDs, bank account and routing numbers, phone numbers, emails | 6 of 115 | 0 of 811 |
+| Dates of birth | 4 of 37 | 0 of 46 |
+| Names of the taxpayer and the family | 32 of 307 | 42 of 1,082 |
+| Names of others on a form: a doctor, an officer, a payroll clerk | | 48 of 262 |
+| Street lines | 1 of 48 | 0 of 688 |
+| Cities | 15 of 70 | 21 of 685 |
+| ZIP codes | 0 of 38 | 8 of 598 |
+| Employers, payers, lenders | 47 of 152 | 33 of 422 |
+| License, policy, claim and like numbers | 4 of 20 | 12 of 184 |
 
-Scans and photos do worse than digital files, faxes worst. Of 60 new pictures, 8 were refused. Something private could be read on 2 of the 20 phone photos, 6 of the 19 office scans and 5 of the 13 faxes that were read.
+The six in the first row are the ends of five numbers ("ending in 4471") and a foreign account number. Those stay as typed, as said below.
+
+Scans and photos do worse than digital files, faxes worst. Of 66 new pictures, 8 faxes were refused. At first something private to a person could be read on 3 of the 22 phone photos, 3 of the 22 office scans and 5 of the 14 faxes that were read. With those faults fixed it is 3 of the faxes.
 
 What is missed, and what stays on purpose:
 
-- **A name or an address that nothing points to.** A name is found by a label ("Employee's name"), by the field or the question it answers, or because the filing holds it already. "My neighbor Tom lent me $5,000" reaches the model as you typed it. So does a city with no state or ZIP code after it in most sentences ("a place in Oakland").
-- **A company that only its name gives away.** One is found by a label, by the last word of its name ("Acorn Dental", "First Republic Bank"), at the head of a document or over its address, and by what is said of it ("my 1099 from", "sent me a W-2", "my broker is"). "We like Costco" stays. So does a name that is an ordinary word where the cue is weak ("my Discover card"), and a security that someone holds, because the return names it
+- **A name or an address that nothing points to.** A name is found by a label ("Employee's name"), by the field or the question it answers, or because the filing holds it already. "My neighbor Haruki lent me $5,000" reaches the model as you typed it, while a common first name ("my neighbor Tom") is found. So does a city with no state or ZIP code after it in most sentences ("a place in Oakland").
+- **A company that only its name gives away.** One is found by a label, by the last word of its name ("Acorn Dental", "First Republic Bank"), at the head of a document or over its address, and by what is said of it ("my 1099 from", "sent me a W-2", "my broker is"). "We like Costco" stays. So does a name that is an ordinary word where the cue is weak ("my Discover card"), and a security that someone holds, because the return names it.
 - **A name that is also a word.** Grant, Page or Will is covered in a field for a name, in your answer when Cade asks for one, after words like "my last name is" or "my son", and next to another part of the name. It stays anywhere else.
 - **A date of birth that nothing calls one.** It is found by a label, "born" or "birthday", the head of its column, its field, or Cade's question. "I turned 65 on 4/12/2025" stays as typed, because the other dates of a return decide the tax. A date that could have its day or its month first ("12.04.1982") is not stored: Cade asks for the month as a word.
 - **What stays on purpose:** amounts, your state and county, the year of birth, every date that is not a date of birth, and the names of funds and securities in a list of trades. Together they can still point to a person.
@@ -112,8 +115,9 @@ What is missed, and what stays on purpose:
   - Eight digits that read as a date ("Chase 10121985") need the label, or else the question or the word "routing" on the line and no other account number in the message.
   - A tax ID with unusual spacing and no label ("666 123 456", "12 3456789") stays; "SSN 666 123 456" is covered.
   - The end of a number ("the last four are 9917") and a foreign account number (IBAN) stay.
-- **Text pasted from a form.** A label covers the one number beside it, so an account, policy, state ID or control number that the paste moved away from its label can stay readable. A tax ID written with its dashes doesn't depend on a label. An upload doesn't have this problem: upload the form instead.
+- **Text pasted from a form.** A label covers the one number beside it, so an account, policy, state ID or control number that the paste moved away from its label can stay readable. A tax ID written with its dashes doesn't depend on a label, and stays only right after a word that makes it something else ("Invoice 666-12-3456"). An upload doesn't have this problem: upload the form instead.
 - **A misread scan.** Text recognition can take one digit for another without a mark. Check the numbers on the return against your documents. A name, a town or a number is hidden by its look, its label or what stands beside it, so where it and those were misread too, it stays as it was read. A letter or an X alone in its box can be missing with no word of it: check the box 12 codes and the boxes that are ticked. Handwriting is read badly or not at all.
+- **Whose number it is.** A token says what kind of number it stands for, so your SSN can't go in a field for an EIN. It doesn't say whose, and your spouse's SSN would be taken in the field for yours: check both on the forms.
 - **A request made to Canon directly.**
 - **Your data on disk.** `documents/` keeps each file, and `app.db` holds the facts and the token table (`id_vault`) as plain text.
 

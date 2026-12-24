@@ -159,6 +159,24 @@ describe("the synthetic corpus, from its PDFs", () => {
     expect(changed).toEqual([]);
   });
 
+  /*
+   * idMatcherCorpus.test.ts says why three of the ten near misses are hidden. On the page the
+   * heads of their columns call two more a number: a transaction's and a policy's.
+   */
+  it("sends five near misses as they are, and hides the ones that a label calls a number", () => {
+    const times = (pages: Map<string, string[]>, core: string) =>
+      [...pages.values()].flat().join("\n").split(core).length;
+    const sent = traps.nearMisses.filter(({ core }) => times(after, core) === times(before, core));
+    expect(traps.nearMisses.every(({ core }) => times(before, core) > 1)).toBe(true);
+    expect(sent.map(({ id }) => id)).toEqual([
+      "nmt_003",
+      "nmt_004",
+      "nmt_005",
+      "nmt_007",
+      "nmt_010",
+    ]);
+  });
+
   /* Every word right, but any of them could be a slip: what is mended or hidden for one must not cost an amount. */
   it("sends the same amounts and no number when OCR read the pages", async () => {
     const scanned = new Map<string, string[]>();

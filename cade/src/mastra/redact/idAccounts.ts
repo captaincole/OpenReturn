@@ -50,13 +50,12 @@ const MAX_LENGTH = 22;
 /* This many digits are not an amount by chance. redact/outboundCheck.ts looks for accounts of the same length. */
 export const SURE_ACCOUNT_DIGITS = 8;
 
-/* Shapes a value near "account" is not: a phone, a date, a ZIP+4, a year, a form, a plan, a token. */
+/* Shapes a value near "account" is not: a phone, a date, a year, a form, a plan, a token. */
 const NOT_A_NUMBER = [
-  /^(?:1[- ])?\d{3}[- ]\d{3}[- ]\d{4}$/,
+  /^(?:1[- ])?[2-9]\d{2}[- ][2-9]\d{2}[- ]\d{4}$/,
   /^\d{1,2}-\d{1,2}-(?:\d{2}|\d{4})$/,
   /^\d{4}-\d{1,2}-\d{1,2}$/,
   new RegExp(`^(?:${MONTH}-\\d{1,2}|\\d{1,2}-${MONTH})-(?:19|20)\\d{2}$`, "i"),
-  /^\d{5}-\d{4}$/,
   /^(?:19|20)\d{2}$/,
   /^\d{3,4}-?[a-z]{1,5}$/i,
   /^[a-z]{1,2}-?\d{1,2}[a-z]?$/i,
@@ -102,13 +101,15 @@ function accountAt(src: string, at: number, afterDash = false): Value | undefine
 export const NINE_SHAPED =
   /^(?:\d{9}|\d{3}[- ]\d{2}[- ]\d{4}|\d{2}-\d{7}|\d{3}-\d{2}-\d{4}-?(?:[A-Z]{1,2}|[A-Z]\d))$/;
 
-function numberLike(raw: string): boolean {
-  return stripped(raw).length <= MAX_LENGTH && !NOT_A_NUMBER.some((pattern) => pattern.test(raw));
+/* `labeled`: right after a whole label, "Member ID: 88412-0957", that is no ZIP+4. */
+function numberLike(raw: string, labeled = false): boolean {
+  if (stripped(raw).length > MAX_LENGTH || (!labeled && /^\d{5}-\d{4}$/.test(raw))) return false;
+  return !NOT_A_NUMBER.some((pattern) => pattern.test(raw));
 }
 
 /* `numbered`: a number word, "#" or a routing number stands beside the value. */
 function accountLike(raw: string, numbered: boolean): boolean {
-  if (!numberLike(raw)) return false;
+  if (!numberLike(raw, numbered)) return false;
   const digits = digitCount(raw);
   if (/[a-z]/i.test(raw)) return digits >= 3;
   /* An amount has no zero in front. */
@@ -118,8 +119,8 @@ function accountLike(raw: string, numbered: boolean): boolean {
 }
 
 /* A labeled identifier: 6 to 22 characters with at least four digits. */
-export const identifierLike = (raw: string) =>
-  numberLike(raw) && stripped(raw).length >= 6 && digitCount(raw) >= 4;
+export const identifierLike = (raw: string, labeled = false) =>
+  numberLike(raw, labeled) && stripped(raw).length >= 6 && digitCount(raw) >= 4;
 
 export interface Labeled extends Value {
   kind: "ACCT" | "ID";
@@ -185,7 +186,9 @@ export function labeledValues({ src }: Reading, hits: Hit[]): Labeled[] {
       if (value.start === at && NINE_SHAPED.test(value.raw)) break;
       /* The PIN that a taxpayer signs with has five digits. */
       const isPin = /^\d{5}$/.test(value.raw) && /pin/i.test(src.slice(hit.start, hit.end));
-      const fits = isId ? isPin || identifierLike(value.raw) : accountLike(value.raw, hit.numbered);
+      const fits = isId
+        ? isPin || identifierLike(value.raw, at === hit.valueAt)
+        : accountLike(value.raw, hit.numbered);
       if (!fits) continue;
       found.push({ ...value, kind: isId ? "ID" : "ACCT" });
       break;

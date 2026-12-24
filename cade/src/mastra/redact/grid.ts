@@ -19,7 +19,7 @@ export interface Cell {
  */
 export const OPENING = "(?:[^\\p{L}\\p{N}\\p{Co}\\s$(.,:;|-]|\\((?!\\d)|-(?= ))";
 const LEAD = new RegExp(`^\\s*(?:${OPENING}\\s*)*`, "u");
-const NUMBERED = new RegExp(`${LEAD.source}(?:\\d{1,3}[.)]? +(?=\\p{Lu}))?`, "u");
+const NUMBERED = new RegExp(`${LEAD.source}(?:(?:Line )?\\(?\\d{1,3}[.):,]? +(?=\\p{Lu}))?`, "u");
 export function bare(text: string, inList = false) {
   const lead = (inList ? NUMBERED : LEAD).exec(text)![0].length;
   return { lead, value: text.slice(lead).replace(/[^\p{L}\p{N}\p{Co}]+$/u, "") };
@@ -37,6 +37,62 @@ export function rowsOf(text: string, at = 0): Cell[][] {
     }));
     start += line.length + 1;
     return cells;
+  });
+}
+
+/*
+ * The same rows with the cells of a line as one where a narrow gap parts them and no column of
+ * the lines over and under it begins: "FORT COLLINS CO  80524", "2417  LARKSPUR RD". A slip of
+ * the space bar, or the two spaces the post office asks for before a ZIP code, makes no column.
+ */
+const NARROW = 6;
+/*
+ * A line of an address set wide, "Fort  Collins,  CO  80524": every word by itself with the same
+ * gap, and a number before them or a comma among them, which a row of a table has not.
+ */
+const gapsOf = (cells: Cell[]) =>
+  cells.slice(1).map((cell, index) => cell.start - endOf(cells[index]));
+const isSetWide = (cells: Cell[]) =>
+  cells.length > 2 &&
+  cells.every(({ text }) => !text.includes(" ")) &&
+  Math.max(...gapsOf(cells)) - Math.min(...gapsOf(cells)) < 2 &&
+  (/^\d/.test(cells[0].text) || cells.some(({ text }) => /\p{L},$/u.test(text)));
+export function joined(rows: Cell[][]): Cell[][] {
+  /* A gap over it, and a cell from one edge. Or as many cells: "Employer  State  Wages" over "Kroger  CO  80524". */
+  const isColumn = (over: Cell[] = [], left: Cell, right: Cell, count: number) => {
+    const isEdge = (one: number, other: number) =>
+      Math.abs(one - other) <= (right.to - right.from) / right.text.length;
+    return (
+      (count > 2 && over.length === count) ||
+      over.some(
+        ({ from, to }, index) =>
+          index > 0 &&
+          over[index - 1].to < right.from &&
+          from > left.to &&
+          (isEdge(from, right.from) || isEdge(to, right.to)),
+      )
+    );
+  };
+  /* The next line, past an empty one. */
+  const next = (row: number, way: number) =>
+    rows[row + way]?.length ? rows[row + way] : rows[row + 2 * way];
+  return rows.map((cells, row) => {
+    const beside = isSetWide(cells) ? [] : [next(row, -1), next(row, 1)];
+    const out: Cell[] = [];
+    for (const cell of cells) {
+      const last = out.at(-1);
+      /* In characters, also on a page, where a place is in points. */
+      const gap = last ? cell.start - endOf(last) : Infinity;
+      if (!last || gap > NARROW || beside.some((each) => isColumn(each, last, cell, cells.length)))
+        out.push(cell);
+      else
+        out[out.length - 1] = {
+          ...last,
+          to: cell.to,
+          text: last.text + " ".repeat(gap) + cell.text,
+        };
+    }
+    return out.length < cells.length ? out : cells;
   });
 }
 

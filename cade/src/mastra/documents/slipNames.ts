@@ -1,9 +1,9 @@
 import { type Found, labelFromPrint } from "../redact/idFields";
-import { FORM_WORDS, nameLabel, NO_NAME } from "../redact/nameLabels";
+import { FORM_WORDS, nameLabel, NO_NAME, PARTIES } from "../redact/nameLabels";
 import { isBusiness, personAt } from "../redact/people";
 import { ALSO_SUFFIX, SUFFIX } from "../redact/placeWords";
 import { fold, isEverydayText, isGiven } from "../redact/words";
-import { boxesOf } from "./boxes";
+import { type Box, boxesOf } from "./boxes";
 import type { Layout, Phrase } from "./layout";
 import { ALIKE } from "./slipPlaces";
 import type { Edit } from "./slips";
@@ -95,9 +95,43 @@ function wordsOf(text: string, { start, end, words }: Phrase): Found[] {
   );
 }
 
+/* "and Paloma Iturbide 06/21/2024": the name by itself, and the date in a cell of its own. */
+function partsOf(phrase: Phrase): Phrase[] {
+  const { words } = phrase;
+  const part = (from: number, to: number): Phrase[] => {
+    const own = words.slice(from, to);
+    return own.length > 0
+      ? [{ ...phrase, words: own, start: own[0].start, end: own.at(-1)!.end }]
+      : [];
+  };
+  const from = words.length > 1 && /^(?:and|&)$/i.test(words[0].text) ? 1 : 0;
+  const to = words.length - (isDate(words.at(-1)!.text) ? 1 : 0);
+  return [...part(from, to), ...part(to, words.length)];
+}
+
+/* "Daughter: Zuri Nwosu" without its label, and none where that is all. "Zuri Nwosu:" is no label. */
+function pastLabel(phrase: Phrase): Phrase[] {
+  const { words } = phrase;
+  const colon = words.findIndex(({ text }) => /[:;]$/.test(text));
+  const isLabel = words.slice(0, colon + 1).every(({ text }) => {
+    const core = fold(text.replace(MARKS, ""));
+    return (isEverydayText(core) || PARTIES.includes(core)) && !isGiven(core);
+  });
+  if (colon < 0 || !isLabel) return [phrase];
+  const own = words.slice(colon + 1);
+  return own.length > 0 ? [{ ...phrase, words: own, start: own[0].start }] : [];
+}
+
 /* What stands in the row of a person's number, or before a date: a birth date, or the day someone signed. */
-function besideNumbers({ text, lines }: Layout, numbers: ReadonlyArray<Found>): Phrase[] {
+function besideNumbers(
+  { text, lines }: Layout,
+  numbers: ReadonlyArray<Found>,
+  boxes: Box[],
+): Phrase[] {
   const own = ({ start, end }: Phrase) => text.slice(start, end);
+  const births = new Set(
+    boxes.flatMap(({ label, starts }) => (/\b(?:birth|dob|born)\b/i.test(label) ? starts : [])),
+  );
   const persons = numbers.filter(
     ({ kind, start, end }) => PERSONS.test(kind) || NEARLY.test(text.slice(start, end)),
   );
@@ -106,7 +140,8 @@ function besideNumbers({ text, lines }: Layout, numbers: ReadonlyArray<Found>): 
     const isNumbered =
       cells.some((cell) => NUMBER.test(cell)) ||
       persons.some(({ start }) => start >= line[0].start && start < line.at(-1)!.end);
-    return { line, cells, isNumbered, dates: cells.filter(isDate), isPaid: cells.some(isAmount) };
+    const dates = line.filter((each) => isDate(own(each)));
+    return { line, isNumbered, dates, isPaid: cells.some(isAmount) };
   });
   /* "AAPL  912-47-2018  06/14/2019  03/22/2024  18,420.00": a sale, and the number is its lot's. */
   const numbered = rows
@@ -118,10 +153,17 @@ function besideNumbers({ text, lines }: Layout, numbers: ReadonlyArray<Found>): 
       (each) =>
         Math.abs(each.x0 - x0) < 3 && Math.abs(each.y0 - y0) < 4 * (y1 - y0) && isName(own(each)),
     );
-  const dated = rows.flatMap(({ line, cells, dates, isPaid }) => {
-    /* "Ethanol production  09/15/2021" */
-    const isPerson = (each: Phrase) => dates.length === 1 && !isPaid && isNamesOnly(own(each));
-    const before = line.slice(0, Math.max(0, cells.findIndex(isDate)));
+  const dated = rows.flatMap(({ line, dates, isPaid }) => {
+    /* "Toyota Tacoma  01/15/2023": under no label a given name has to say it, or an initial. */
+    const isNamed = ({ words }: Phrase) =>
+      words.some(({ text: word }) => isGiven(fold(word))) ||
+      words.slice(1, -1).some(({ text: word }) => /^\p{Lu}[.,]?$/u.test(word));
+    const isPerson = (each: Phrase) =>
+      dates.length === 1 &&
+      !isPaid &&
+      isNamesOnly(own(each)) &&
+      (births.has(dates[0].start) || (each.words.length > 1 && isNamed(each)));
+    const before = line.slice(0, dates[0] ? line.indexOf(dates[0]) : 0);
     return before.filter((each) => isPerson(each) || isNext(each));
   });
   return [...numbered, ...dated];
@@ -129,14 +171,16 @@ function besideNumbers({ text, lines }: Layout, numbers: ReadonlyArray<Found>): 
 
 /* The names of a scanned page where only their place tells them. `numbers` are those that OCR misread. */
 export function namesByPlace(
-  layout: Layout,
+  read: Layout,
   numbers: ReadonlyArray<Found>,
 ): { edits: Edit[]; hidden: Found[] } {
-  const { text } = layout;
+  const { text } = read;
   const own = ({ start, end }: Phrase) => text.slice(start, end);
+  const layout = { text, lines: read.lines.map((line) => line.flatMap(partsOf)) };
+  const boxes = boxesOf(layout);
   const all = layout.lines.flat();
-  const inRows = new Set(isLicense(layout) ? all : besideNumbers(layout, numbers));
-  const labeled = boxesOf(layout).flatMap(({ label, starts }) => {
+  const inRows = new Set(isLicense(layout) ? all : besideNumbers(layout, numbers, boxes));
+  const labeled = boxes.flatMap(({ label, starts }) => {
     const says = nameLabel(labelFromPrint(label));
     return says?.said && says.who === "person" ? starts : [];
   });
@@ -149,12 +193,13 @@ export function namesByPlace(
       const gap = street.y0 - y1;
       return Math.abs(street.x0 - x0) < 3 && street.y0 > y0 && gap < street.y1 - street.y0;
     });
-  const names = all.filter((each) => {
+  const isHidden = (each: Phrase) => {
     if (!each.words.some(({ ocr }) => ocr)) return false;
     if (inRows.has(each) || isLabeled(each)) return isName(own(each)) || isShort(each);
     const isPlaced = isOverStreet(each) || SMALL_LAST.test(own(each));
     return isPlaced && isName(own(each)) && isNamesOnly(own(each));
-  });
+  };
+  const names = all.filter(isHidden).flatMap(pastLabel);
   return {
     edits: names.flatMap(({ words }) =>
       words.flatMap(({ start, end, text: word }): Edit[] => {

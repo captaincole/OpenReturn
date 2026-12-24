@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
+import { mended } from "../../../../src/mastra/documents/slips";
 import { pageOf, type Print, scanOf } from "./pages";
 
 /*
@@ -86,6 +87,37 @@ it.each([
   }
 });
 
+it("a name that was read right is hidden under every form's label, with a slip in the label", async () => {
+  for (const label of [
+    "PAYcE'S narne",
+    "PAYcR'S/BORROWcR'S narne",
+    "TRANSFEROR'S nane",
+    "Taxpaycr's name",
+    "Taxpaver's narne",
+    "PAYER'S/BORROWEP'S name",
+    "Nane of proprictor",
+    "Partncr's narne, address, city, state, and ZIP code",
+    "Box 1. Nane",
+  ]) {
+    for (const name of ["Vanessa Whitfield", "Okonedo Adeyemi"]) {
+      const { text } = await shown(scanOf([[40, 100, 6, label], ...labeled(name).slice(1)]));
+      expect(text.split("\n")[1], label).toBe("[NAME-1] [NAME-2]");
+    }
+  }
+});
+
+it("only the word that names a name is mended", () => {
+  for (const line of [
+    "the game of chance",
+    "Paid the same",
+    "Mayer's name",
+    "Dependents' name",
+    "Yes 5 nano",
+  ]) {
+    expect(mended(scanOf([[40, 100, 9, line]])).layout.text).toBe(line);
+  }
+});
+
 it('a first name that is also a word is one there in small letters too, and a word like "to" is none', async () => {
   const { text } = await shown(
     scanOf([...beside("violet sandoval"), [40, 180, 9, "Paid to date"]]),
@@ -118,6 +150,38 @@ it("a name of two letters beside an SSN is hidden when it was read well", async 
   }
 });
 
+it('a name in one cell with its date, or behind the first borrower\'s "and", is hidden', async () => {
+  const { text, values } = await shown(
+    scanOf([
+      [40, 100, 9, "Vanessa Whitfield 06/21/2024"],
+      [40, 130, 9, "and Adeyemi lturbide"],
+      [40, 140, 9, "2847 Quail Hollow Rd"],
+      [40, 180, 6, "Name"],
+      [240, 180, 6, "Birth date"],
+      [40, 192, 9, "0konedo Adeyemi"],
+      [240, 192, 9, "05/30/2020"],
+    ]),
+  );
+  expect(text).not.toMatch(/Vanessa|Whitfield|lturbide|konedo|Adeyemi/);
+  expect(text).toMatch(/^and \[NAME/m);
+  expect(values).toContain("Iturbide");
+});
+
+it("what stands before a date alone is a person only by its label or its name", async () => {
+  const lines = [
+    "Toyota Tacoma",
+    "Kitchen remodel",
+    "Vanguard Wellington Admiral",
+    "Lisinopril",
+    "Paid interest and lnsurance",
+  ];
+  for (const line of lines) {
+    const date: Print = [240, 100, 9, "03/14/2024"];
+    const { text } = await shown(scanOf([[40, 100, 9, line], date]));
+    expect(text).not.toContain("[");
+  }
+});
+
 it("a security that was sold and an office over its address are no one's name", async () => {
   const sale: Print[] = [
     [40, 100, 9, "AAPL (LT)"],
@@ -142,6 +206,23 @@ it("a security that was sold and an office over its address are no one's name", 
 it("a capital or a period that is sure to be one is put back", async () => {
   const { values } = await shown(scanOf(beside("okonedo V, Adeyemi")));
   expect(values).toEqual(expect.arrayContaining(["Okonedo", "Adeyemi"]));
+});
+
+it("a label before a name beside an SSN is none of it", async () => {
+  for (const label of ["Daughter:", "Client:", "Payee:"])
+    for (const [cell, shows] of [
+      [`${label} Okonedo Adeyemi`, `${label} [NAME-1] [NAME-2]`],
+      [label, label],
+      ["Okonedo Adeyemi:", "[NAME-1] [NAME-2]:"],
+    ]) {
+      const { text } = await shown(
+        scanOf([
+          [40, 112, 9, cell],
+          [400, 112, 9, "666-47-3826"],
+        ]),
+      );
+      expect(text.replace(/ +(?=\[SSN)/, " "), cell).toBe(`${shows} [SSN-1]`);
+    }
 });
 
 it("a word of the form, a business and an address beside an SSN stay to their own rules", async () => {

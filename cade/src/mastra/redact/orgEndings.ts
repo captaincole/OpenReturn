@@ -14,7 +14,7 @@ const TRADES =
   "advisers|advisors|agency|airlines|association|brokerage|capital|center|centre|clinic|construction|consultants|consulting|dental|dentistry|electric|energy|engineering|enterprises|escrow|farms|financial|foods|group|health|healthcare|holdings|industries|insurance|investments|laboratories|labs|landscaping|lending|loans|logistics|management|manufacturing|markets|medical|minerals|ministries|mortgage|motors|nursery|orthodontics|pediatrics|pharmacy|plumbing|properties|realty|rescue|roofing|securities|services|society|solutions|staffing|studio|studios|systems|technologies|technology|ventures";
 /* These stand in such names and close none. */
 const OTHERS =
-  "co|banking|market|union|fund|funds|partnership|service|title|department|office|commission|authority|district|bureau|board|city|county|state|store|stores|restaurant|cafe|research|payroll|program|plan|international|global|national|federal|american|united";
+  "co|banking|lottery|market|union|fund|funds|partnership|service|title|department|office|commission|authority|district|bureau|board|city|county|state|store|stores|restaurant|cafe|research|payroll|program|plan|international|global|national|federal|american|united";
 
 const escaped = (list: string) => list.replaceAll(".", "\\.");
 /* In any case: whether a text speaks of a business. */

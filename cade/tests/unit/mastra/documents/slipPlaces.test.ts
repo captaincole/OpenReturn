@@ -36,6 +36,7 @@ function shown(...lines: string[]): string[] {
 describe("an address that OCR misread", () => {
   it.each([
     [["2847 Stuart 5treet"], ["{2847 Stuart Street?}"]],
+    [["2716 Wintergreen PI"], ["{2716 Wintergreen Pl}"]],
     [["|-2847 Stuart Street"], ["{2847 Stuart Street}"]],
     [
       ["2847 Stuart Street", "Denver, C0 8O212"],
@@ -58,14 +59,26 @@ describe("an address that OCR misread", () => {
       ["{P.O.? Box? 982901}", "{Reno}, NV {89501}"],
     ],
     /* A mark by the state or the ZIP code, or in it. */
-    ...["AK| 99508", "AK |99508", "AK, 99508", "AK. 99508", "ak 99508", "A K 99508"].map((end) => [
-      [`Anchorage, ${end}`],
-      ["{Anchorage}, AK {99508}"],
-    ]),
+    ...[
+      "AK| 99508",
+      "AK |99508",
+      "AK \u201899508",
+      "AK, 99508",
+      "AK. 99508",
+      "ak 99508",
+      "A K 99508",
+    ].map((end) => [[`Anchorage, ${end}`], ["{Anchorage}, AK {99508}"]]),
     [["Anchorage, AK 9.9508"], ["{Anchorage}, AK {99508}"]],
-    [["Anchorage AK 99,508"], ["{Anchorage} AK {99508}"]],
+    [["Anchorage AK 995.08"], ["{Anchorage} AK {99508}"]],
+    [["Anchorage, AX 99508"], ["{Anchorage}, AK? {99508}"]],
+    [["Denver, CD 80212"], ["{Denver}, CO? {80212}"]],
+    [["Portland, ui! 97201"], ["{Portland}, OR? {97201}"]],
+    [
+      ["P.O. Box 30039", "Reno, NV 89520"],
+      ["{P.O. Box 30039}", "{Reno}, NV {89520}"],
+    ],
     [["overland Park, KS 66210"], ["{Overland Park}, KS {66210}"]],
-    [["9,545 Quail Hollow Rd"], ["{9545 Quail Hollow Rd}"]],
+    [["9.545 Quail Hollow Rd"], ["{9545 Quail Hollow Rd}"]],
   ])("%j", (lines, expected) => expect(shown(...lines)).toEqual(expected));
 
   it("does not question a letter that can only be another", () => {
@@ -86,6 +99,17 @@ it("changes nothing else", () => {
     "1,250 Main Street Capital Corp",
     "12a Code 5treet",
     "Securities, Inc. 2025",
+    /* A word before five digits is no state that was misread. */
+    "P.O. Box 90210",
+    "P.O. BOX 43001",
+    "Dept. No 60601",
+    "Check no 10500",
+    "Rent, May 12500",
+    "St. Jude 12500",
+    "Depreciation, SL 27500",
+    "Schwab, 2024 75001",
+    "Okonedo, W-2 57318",
+    "6a is 51\u2013100",
   ]) {
     const page = scanned(line);
     expect(placesMended(page).words.map(({ text }) => text)).toEqual(

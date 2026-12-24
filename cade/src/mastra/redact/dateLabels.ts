@@ -7,7 +7,7 @@ import { TOKEN_CHAR } from "./idText";
 
 /* Also in a field's name: "dateOfBirth", "taxpayerDob", "birth_date". */
 export const BIRTH =
-  "(?<![a-z])d\\.?o\\.?b\\.?s?(?![a-z])|dob(?=\\\\?[\"']?\\s*[:=])|dates?[ _-]?of[ _-]?birth|(?<![a-z])births?[ _-]?dates?|birthdate|(?<![a-z])b(?:irth|-)?[ -]?days?(?![a-z])|(?<![a-z])born(?![a-z])|fechas? de nacimiento|" +
+  "(?<![a-z])d\\.?o\\.?b\\.?s?(?![a-z])|dob(?=\\\\?[\"']?\\s*[:=])|dates?[ _-]*of[ _-]*birth|(?<![a-z])births?[ _-]*dates?|birthdate|(?<![a-z])b(?:irth|-)?[ -]?days?(?![a-z])|(?<![a-z])born(?![a-z])|fechas? de nacimiento|" +
   /* "We had our first child, Emma, on" the date, but no "had a child care provider since". */
   "(?<![a-z])had (?:(?:an?|our|my) (?:[a-z]+ ){0,2}(?:baby|child|boy|girl|son|daughter)|twins)(?![a-z])" +
   "(?=,? ?(?:\\w+,? )?(?:on )?\\(?$)|(?<![a-z])baby (?:boy |girl )?(?:came|arrived)(?![a-z])";

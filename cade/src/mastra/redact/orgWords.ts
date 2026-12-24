@@ -1,7 +1,7 @@
 import { labelFromPrint } from "./idFields";
 import { FORM_WORDS, nameLabel } from "./nameLabels";
 import { beforeTrade, coreOf, hasEnding, isSure } from "./orgEndings";
-import { isBusiness, isPerson, personAt } from "./people";
+import { isBusiness, isPerson, type Person, personAt } from "./people";
 import { isState } from "./placeWords";
 import { fold, isEveryday, isEverydayText, isGiven, isOwnText, isOwnWord } from "./words";
 
@@ -46,11 +46,26 @@ export const isHeading = (text: string) =>
 /*
  * Bodies whose name decides the tax, and which are nobody's employer in particular:
  * interest of the US Treasury is free of state tax, a state's bond may be free of
- * both, a state's refund or unemployment pay is taxed by who paid it.
+ * both, a state's refund or unemployment pay is taxed by who paid it. A state alone is one.
  */
 const PUBLIC =
-  /(?<!\p{L})(?:(?:u\.? ?s\.?|united states|federal) (?:treasury|government|savings bonds?|dept|department|postal|office|army|navy|air force|marine|coast guard|district court)|treasury ?direct|(?:department|dept\.?|bureau|board|office|division|secretary) of|internal revenue|irs|social security|ssa|railroad retirement|veterans? affairs|medicare|medicaid|medi-cal|opm|dfas|defense finance|fema|state of|commonwealth of|(?:city|town|village|borough|county|township|port|territory|government)(?: and county)? of|district of columbia|franchise tax|ftb|employment (?:development|security)|edd|workforce|unemployment|comptroller|state (?:treasurer|controller|comptroller|disbursement|revenue|tax|department|office|labor)|revenue (?:office|service|department|division|agency)|(?:tax|taxation|revenue|labor) (?:commission|division|department|bureau|agency|assessor|collector)|county tax|healthcare\.gov|obamacare|affordable care act|aca|covered california|marketplace|municipal|muni|housing (?:authority|finance)|(?:transit|transportation|water|power|port|airport|turnpike|redevelopment|development|finance|public|utility|facilities) (?:authority|agency|district)|(?:school|water|utility|irrigation|sanitation|sewer|fire|hospital|community college|improvement) district|federal reserve|fdic|pension benefit guaranty)(?!\p{L})|^(?!st\.? |saint |.* of ).*\p{L}(?: county| parish| township)$/iu;
-export const isPublicBody = (text: string) => PUBLIC.test(text);
+  /(?<!\p{L})(?:(?:u\.? ?s\.?|united states|federal) (?:treasury|government|savings bonds?|dept|department|postal|office|army|navy|air force|marine|coast guard|district court)|treasury ?direct|(?:department|dept\.?|bureau|board|office|division|secretary) of|internal revenue|irs|social security|ssa|railroad retirement|new york state(?! \p{L})|veterans? affairs|medicare|medicaid|medi-cal|opm|dfas|defense finance|fema|state of|commonwealth of|(?:city|town|village|borough|county|township|port|territory|government)(?: and county)? of|district of columbia|franchise tax|ftb|employment (?:development|security|department|commission)|job service|lottery|permanent fund|edd|workforce|unemployment|comptroller|state (?:treasurer|controller|comptroller|disbursement|revenue|tax|department|office|labor)|revenue (?:office|service|department|division|agency)|(?:tax|taxation|revenue|labor) (?:commission|division|department|bureau|agency|assessor|collector)|county (?:tax|treasurer|assessor|collector|clerk)|healthcare\.gov|obamacare|affordable care act|aca|covered california|marketplace|municipal|muni|housing (?:authority|finance)|(?:transit|transportation|water|power|port|airport|turnpike|redevelopment|development|finance|public|utility|facilities) (?:authority|agency|district)|(?:school|water|utility|irrigation|sanitation|sewer|fire|hospital|community college|improvement) district|federal reserve|fdic|pension benefit guaranty)(?!\p{L})|^(?!st\.? |saint |.* of ).*\p{L}(?: county| parish| township)$/iu;
+export const isPublicBody = (text: string) => PUBLIC.test(text) || isState(text);
+/* "Virginia" may be who is meant, and "Ma". */
+const isStateName = (text: string) => text.length > 2 && isState(text) && !isGiven(fold(text));
+/* "Georgia Department of Revenue", "New York State Income Tax": a state with what of it pays or is paid, and not "Georgia Department: Sales". */
+const OF_STATE =
+  /^((?:(?:new|north|south|west|rhode) )?\p{L}+) (?:state )?(?:(?:dep(?:artmen)?t|division|board|bureau|office|secretary|commission(?:er)?|treasur(?:y|er)|comptroller|controller|lottery|municipal|(?:un)?employment|workforce|franchise|revenue|disbursement|child support|dmv|refund)(?!\p{L}|:)|(?:(?:income|estimated|sales|property|withholding) )?tax(?:es)?(?!\p{L}| (?:id|year)))/iu;
+/* Whether a text begins with one, or with "Railroad Retirement Board". "Edd" is a first name too. */
+export function startsPublic(text: string): boolean {
+  const body = PUBLIC.exec(text);
+  return isState(OF_STATE.exec(text)?.[1] ?? "") || (body?.index === 0 && body[0].length > 5);
+}
+/* Whether what reads as a name is a state or one of those: "Ohio Lottery". Nobody is called "New York …". */
+export const isPublicAt = (src: string, { words }: Person) =>
+  words.length > 0 &&
+  (startsPublic(src.slice(words[0].start, words[0].start + 60)) ||
+    isStateName(`${words[0].text} ${words[1]?.text ?? ""}`.trim()));
 
 /*
  * A line of a form or of a statement that is no name: "5 Medicare wages and tips",

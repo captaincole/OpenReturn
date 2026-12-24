@@ -88,5 +88,6 @@ it.each<[string, Parameters<typeof fileWith>[0]]>([
     expect(log.mock.calls).toEqual([["[documents] the reader ended on page 2: SIGKILL"]]);
     log.mockRestore();
   },
-  60_000,
+  /* The reader's own limit for a page is two minutes. */
+  180_000,
 );

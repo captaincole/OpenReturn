@@ -6,9 +6,9 @@ import { heldIdsIn } from "../../../../src/mastra/redact/outboundCheck";
  * With attachments withheld, pasting a year of trades is the way to give Cade
  * a 1099-B, and the redactor reads every message several times a turn. The
  * matcher's time must grow with the text, not with its square, and not with
- * the number of IDs the filing holds. The bounds are loose on purpose (other
- * work shares the machine): the old matcher took 2 s for 374 KB and 9 s for
- * 750 KB; this one takes tens of milliseconds.
+ * the number of IDs the filing holds. The bounds are loose on purpose: the old
+ * matcher took 2 s for 374 KB and 9 s for 750 KB; this one takes tens of
+ * milliseconds.
  */
 
 const lots = (count: number, acquired = "2023-01-15", sold = "2024-11-05") =>
@@ -20,10 +20,12 @@ const lots = (count: number, acquired = "2023-01-15", sold = "2024-11-05") =>
       `cost 9${String((index * 3) % 10000).padStart(4, "0")}.00`,
   ).join("\n");
 
+/* The processor time of this thread, not the clock's: other work on the machine must not fail a test. */
 function timed(run: () => unknown): number {
-  const start = performance.now();
+  const start = process.threadCpuUsage();
   run();
-  return performance.now() - start;
+  const { user, system } = process.threadCpuUsage(start);
+  return (user + system) / 1000;
 }
 
 /* The best of three runs: one slow run on a busy machine says nothing about the matcher. */

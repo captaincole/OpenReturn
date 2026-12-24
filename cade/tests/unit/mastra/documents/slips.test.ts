@@ -41,6 +41,56 @@ const boxed = (label: string, value: string): Print[] => [
 ];
 const SSN = "Employee's social security number";
 
+/* Every pass goes over every one of these. "{}" is where the amount stands, "||" where a cell ends, "?" an unsure word. */
+describe("an amount", () => {
+  const AMOUNTS =
+    "12,500 $12,500 $500 $30039 75,001 99,508 1,250 (1,250.00) $1,234.56 45.00 1,250,000 -$2,500";
+  const PLACES = [
+    "St. Jude {}",
+    "Depreciation, SL {}",
+    "we paid Maria, then {} to",
+    "Loan, bal. {}",
+    "Anchorage, AK {}",
+    "Okonedo Adeyemi, TX {}",
+    "Austin TX {} 78745",
+    "P.O. Box {}",
+    "SSN {}",
+    "SSN 666-47-3826 {}",
+    "Account number {}",
+    "Account number 55009173 {}",
+    "Phone (720) {}",
+    "Phone 720-555-010 {}",
+    "Date of birth {}",
+    "Employer's name {}",
+    "Temilade Okonedo {}",
+    "Temilade Okonedo||{}||01/15/2023",
+    "Temilade Okonedo||666-47-3826||{}",
+    "Shares? {}? 7850?",
+    "Box? 12500? of {}?",
+    "{} Main Street",
+    "{} Quail Hollow Rd",
+    "{} dana@example. com",
+    "{}",
+  ];
+  const cells = (text: string, row: number) =>
+    text.split("||").map((cell, at): Print => [40 + 180 * at, 100 + 12 * row, 9, cell]);
+
+  it.each(PLACES)("is never touched: %s", (place) => {
+    for (const amount of AMOUNTS.split(" ")) {
+      const line = place.replace("{}", amount);
+      for (const label of ["Recipient's name", "SSN", "Account number", "Address", "Statement"]) {
+        const rows = [...cells(label, 0), ...cells(line, 1), ...cells("Reno, NV 89520", 2)];
+        const { layout, hidden } = mended(scanOf(rows));
+        const words = layout.lines.flat().flatMap((phrase) => phrase.words);
+        const own = words.find(({ text }) => text === amount);
+        expect(own && layout.text.slice(own.start, own.end), `${label}: ${line}`).toBe(amount);
+        const over = hidden.filter(({ start, end }) => start < own!.end && end > own!.start);
+        expect(over, `${label}: ${line}`).toEqual([]);
+      }
+    }
+  });
+});
+
 describe("a number that OCR misread", () => {
   /* The loose pass of an earlier redaction tool, case by case: up to three letters for digits. */
   it.each([
@@ -48,6 +98,8 @@ describe("a number that OCR misread", () => {
     ["two letters", "SSN: GG6-45-6789", "666-45-6789"],
     ["three letters", "SSN: GG6-4S-6789", "666-45-6789"],
     ["a longer label", "taxpayer identification G66-45-6789", "666-45-6789"],
+    ["a comma in it", "SSN: 666 45 6,789", "666-45-6789"],
+    ["a comma and spaces in it", "SSN: 666 - 45 - 6,789", "666-45-6789"],
     ["no dashes", "SSN: 666A5678l", undefined],
     ["a letter that is a 7", "SSN: 666-45-6T89", undefined],
     ["a letter that is a 6 or a 9", "SSN: 666-45-678g", undefined],
@@ -57,7 +109,7 @@ describe("a number that OCR misread", () => {
     ["a comma for a space", "Your social security number: 666,45", undefined],
   ])("is mended or hidden after its label: %s", async (_slip, line, number) => {
     const { text, values } = await shown(scanOf([[40, 100, 9, line]]));
-    expect(text).toMatch(/^[^\d[]+ \[(?:SSN|TIN)-1\] \(\?\)$/);
+    expect(text.trim()).toMatch(/^[^\d[]+ \[(?:SSN|TIN)-1\] \(\?\)$/);
     expect(values).toEqual([expect.stringMatching(/^\[\w+-1\] /)]);
     expect(values[0].slice(values[0].indexOf(" ") + 1)).toBe(number ?? line.split(" ").at(-1));
   });
@@ -93,6 +145,8 @@ describe("a number that OCR misread", () => {
     ["Kk Kk _**k_Gq826", "Kk Kk _**k_Gq826"],
     ["rik x.3826", "*****3826"],
     ["seen-3826", "*****3826"],
+    /* Two stars came out as digits. */
+    ["wrx 44.3826", "wrx 44.3826"],
     ["3826", "3826"],
   ])("hides what is left of a masked number: %s", async (value, number) => {
     const { text, values } = await shown(scanOf(boxed("RECIPIENT'S TIN", value)));
@@ -125,6 +179,16 @@ describe("a number that OCR misread", () => {
   ])("finds its label spelled wrong as well: %s", async (_label, printed) => {
     const { text } = await shown(scanOf(boxed(printed, "66-647-382")));
     expect(text).toMatch(/\n\[\w+-1\] \(\?\) +148,500\.00$/);
+  });
+
+  it("is asked about where a letter in a code may be a digit", async () => {
+    for (const [code, expected] of [
+      ["TBCOO88431297", "[ACCT-1] (?)"],
+      ["TBC4488431297", "[ACCT-1]"],
+    ]) {
+      const { text } = await shown(scanOf([[40, 100, 9, `Account number: ${code}`]]));
+      expect(text).toBe(`Account number: ${expected}`);
+    }
   });
 
   it("is whole again after the end of a line, with a letter in either part", async () => {
@@ -185,6 +249,10 @@ describe("a number that OCR misread", () => {
       "666-47-5,279",
       "66.6-4.7-5,279",
       "885.7-053208",
+      /* The first groups are guesses, and the last four digits are right. */
+      "Toas-11-8837",
+      "S4q-II-8837",
+      "6a9-1l-8837",
     ]) {
       const { text } = await shown(scanOf([[40, 100, 9, `See ${value} here`]]));
       expect(text.replace(/\[\w+-1\]/, ""), value).toMatch(/^See (?:PR\.)?(?: \(\?\))?%? here$/);
@@ -199,9 +267,29 @@ describe("a number that OCR misread", () => {
         expect(text.split("\n")[1], value).toMatch(/^(?:a )?\[\w+-1\] \(\?\) +148,500.00$/);
       }
     }
-    for (const value of ["1099? NEC 2024?", "2024? 1040? 1545-0074?", "12,500? 4,870?"]) {
+    for (const value of [
+      "1099? NEC 2024?",
+      "2024? 1040? 1545-0074?",
+      "12,500? 4,870?",
+      "Shares? 12500? 7850?",
+      "Box? 12500? of 18000?",
+    ]) {
       const { text } = await shown(scanOf(boxed("Form", value)));
       expect(text).not.toMatch(/\[/);
+    }
+  });
+
+  it("is a birth date under its label, with its slashes lost or read as ones", async () => {
+    for (const day of ["122712018", "[122712018", "12/2712018", "12127/2018"]) {
+      const { text } = await shown(
+        scanOf([
+          [40, 100, 6, "SSN"],
+          [240, 100, 6, "Birth date"],
+          [40, 112, 9, "666-47-3826"],
+          [240, 112, 9, day],
+        ]),
+      );
+      expect(text.split("\n")[1], day).toMatch(/^\[SSN-1\] +\[?\[DOB-1\] \(\?\)$/);
     }
   });
 

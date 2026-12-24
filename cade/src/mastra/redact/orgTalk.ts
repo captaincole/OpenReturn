@@ -1,7 +1,7 @@
 import type { Found } from "./idFields";
 import { type Answer, answersTo } from "./idQuestion";
-import { FIRM } from "./nameLabels";
-import { isLabelText, isPersonName, isPublicBody, NO_ANSWER } from "./orgWords";
+import { FIRM, NO_NAME } from "./nameLabels";
+import { isLabelText, isPersonName, isPublicBody, NO_ANSWER, startsPublic } from "./orgWords";
 import { isState } from "./placeWords";
 import { fold, hasCapital, isEverydayText, isOwnText, isOwnWord, MONTH } from "./words";
 
@@ -43,7 +43,11 @@ const LETTERS = /^\p{Lu}+s?$|[._]\p{L}/u;
 /* "Chase-4455667788" is a bank and an account number. */
 const NAME_WORD =
   "\\p{Lu}(?:[\\p{L}\\p{M}\\d'\u2019&]|-(?=\\p{L})|\\.(?=\\S)|(?<=(?<!\\p{L})(?:St|Mt|Mr|Mrs|Dr))\\.)*";
-const NAME_WORDS = `(?:${NAME_WORD}|\\d+\\p{Lu}\\p{L}*)(?: (?:(?:&|of|the) )?${NAME_WORD})*`;
+/* What stands after the "and" of one name: "Smith and Sons", "Barnes and Noble". */
+const PARTNERS =
+  "Sons?|Daughters?|Brothers|Associates|Partners|Co|Company|Noble|Barrel|Beyond|Girls|Gamble|Young|Johnson";
+const JOINED = `(?:&|of|the|and(?= (?:${PARTNERS})(?!\\p{L})))`;
+const NAME_WORDS = `(?:${NAME_WORD}|\\d+\\p{Lu}\\p{L}*)(?: (?:${JOINED} )?${NAME_WORD})*`;
 const PHRASE = new RegExp(NAME_WORDS, "uy");
 const PHRASES = new RegExp(`(?<![\\p{L}\\p{M}\\d'\u2019&.-])${NAME_WORDS}`, "gu");
 /* What is said after a name: "my Wells Fargo 1099", "Zentrix sent me", "Edward Jones is my broker". */
@@ -76,13 +80,16 @@ function named(src: string, start: number, phrase: string, strict: boolean): Spa
   const ours = strict
     ? isOwnText(phrase)
     : !second && isOwnWord(fold(first)) && (first === first.toUpperCase() || first.length < 3);
-  const isPublic = isPublicBody(phrase) || BOTH_PUBLIC.test(src.slice(start + phrase.length));
+  const isPublic =
+    isPublicBody(phrase) ||
+    startsPublic(phrase) ||
+    BOTH_PUBLIC.test(src.slice(start + phrase.length));
   /* A first name alone, "Nancy sent me", is for names.ts. "Sage & Clay" is a shop. */
   const isOne = isPersonName(phrase) && !/^\S+ & \S+$/.test(phrase);
   if (strict && (LETTERS.test(phrase) || (isOne && !/\p{L}{2}.* \p{L}{2}/u.test(phrase))))
     return undefined;
   const no = ours || isPublic || isLabelText(phrase) || NO_FIRM.test(phrase) || DATES.test(phrase);
-  if (no || isState(phrase)) return undefined;
+  if (no) return undefined;
   return { start, end: start + phrase.length, explicit: !strict && !isOne };
 }
 /* What stands after such words: capitals, or in small letters a word nobody knows. */
@@ -148,48 +155,72 @@ export const orgsInTalk = (src: string): Span[] => [
 
 /* Whether Cade asks what a company, a bank or a school is called, or whose a form is. */
 const ASKS = new RegExp(
-  `\\b(?:names? of (?:the|your|this|that|each|any|his|her|their) (?:\\w+ ){0,2}(?:${FIRM})|(?:${FIRM})(?:['\u2019]s?)? (?:\\w+ )?names?|(?:which|what) (?:\\w+ )?(?:${FIRM}|compan(?:y|ies)|charit(?:y|ies))s?|who (?:is|was|are|else is) (?:the|your) (?:\\w+ )?(?:${FIRM})|where (?:else )?(?:do|did|does) (?:\\w+ ){1,2}(?:work|bank)|who (?:else )?(?:do|did|does) (?:\\w+ ){1,2}(?:work for|bank with)|who (?:paid|pays|sent|issued|services|holds)|(?:who|where) (?:is|was|are|were) (?:it|this|that|they|the [\\w-]+) from|another (?:${FORMS}|job|employer))(?!\\p{L})`,
+  `\\b(?:names? of (?:the|your|this|that|each|any|his|her|their) (?:\\w+ ){0,2}(?:${FIRM})|(?:${FIRM})(?:['\u2019]s?)? (?:\\w+ )?names?|(?:which|what) (?:\\w+ )?(?:${FIRM}|compan(?:y|ies)|charit(?:y|ies))s?|who(?:['\u2019]s| (?:is|was|are|else is)) (?:the|your) (?:\\w+ )?(?:${FIRM})|where (?:else )?(?:do|did|does) (?:\\w+ ){1,2}(?:work|bank)|who (?:else )?(?:do|did|does) (?:\\w+ ){1,2}(?:work for|bank with)|who (?:paid|pays|sent|issued|services|holds)|(?:who|where) (?:is|was|are|were) (?:it|this|that|they|the [\\w-]+) from|another (?:${FORMS}|job|employer))(?!\\p{L})`,
   "iu",
 );
-const LEADS_IN =
-  /^\s*(?:(?:hi|hello|yes|yep|sure|ok|okay|oh|its?|it['\u2019]s|i|work|worked|for|from|at|with|this|is|was|my|the name is|name is|employer is|called|just)[,.: ]+)*/i;
+const LEADS_IN = new RegExp(
+  `^\\s*(?:(?:hi|hello|yes|yep|sure|ok|okay|oh|its?|it['\u2019]s|i|work|worked|for|from|at|with|this|is|was|my|the name is|name is|employer is|called|just|(?:${FIRM})(?=:))[,.: ]+)*`,
+  "i",
+);
 /* In small letters these make a sentence, or are said of a person: "why do you need it", "my uncle". */
 const SENTENCE =
   /(?<!\p{L})(?:i|you|he|she|we|they|it|me|one|didn['\u2019]t|this|that|there|who|what|which|why|how|when|where|is|are|am|do|does|did|have|has|had|can|could|will|would|should|see|skip|later|maybe|ok|okay|sure|yes|thanks?|please|let|wait|just|two|three|several|many|mother|father|mom|dad|sister|brother|aunt|uncle|cousin|friend|neighbor|nanny|sitter|babysitter|wife|husband)(?!\p{L})/iu;
+/* What else stands there, and before an amount: "Around 300", "Savings 412.18", "Mine 41,000". */
+const NO_PAYER =
+  /^(?:around|roughly|approximately|almost|nearly|savings|checking|dividends?|bonus(?:es)?|rents?|fees?|refunds?|gross|net|balance)$/i;
+const isNoPayer = (word: string) => NO_PAYER.test(word) || NO_NAME.has(fold(word));
 function isWholeAnswer(answer: string): boolean {
   const words = answer.split(/\s+/);
   if (words.length > 6 || NO_ANSWER.test(answer) || !/\p{L}{2}/u.test(answer)) return false;
   /* "Chase 4455667788": the number is no part of it. */
   if (/\d{4}/.test(answer)) return false;
-  if (isPublicBody(answer) || isPersonName(answer)) return false;
+  if (isPublicBody(answer) || isPersonName(answer) || isNoPayer(answer)) return false;
+  if (words.length === 1 && isLabelText(answer)) return false;
   const small = words.filter((word) => /^\p{Ll}/u.test(word)).length;
   if (small < words.length / 2) return !/^(?:ok|okay|yes|sure|thanks)$/i.test(answer);
   return !SENTENCE.test(answer) && (words.length < 3 || !isEverydayText(answer));
 }
+/*
+ * Where the name in an answer ends: at a mark, a dash or a number, "Ally 412.18", and at what
+ * is said of when, where and how one works there. "Pier 1 Imports", "Habitat for Humanity" and
+ * "Smith and Sons" go on.
+ */
+const NAME_ENDS = new RegExp(
+  "[.!?](?:\\s|$)|[,;:\\n(]| [-\u2013\u2014] | (?=\\p{Sc}|\\d(?!\\d? \\p{Lu}))" +
+    `| and (?!(?:${PARTNERS})(?!\\p{L}))| (?:but|since|from|till?|until|then|full|part|mostly|also)(?=[ -])` +
+    "| (?:in(?! the \\p{Lu})|(?:for|with|on|at)(?= [\\p{Ll}\\d])) ",
+  "u",
+);
+/* "Ally 412.18 and Chase 20" */
+const LISTED = /^\s*$|\d(?:,| and| &|\n)\s*$/;
+const AMOUNT = /^(?: [-\u2013\u2014]|:)? \p{Sc}?\d/u;
 /* The answer as a whole, "best buy", or the names a sentence has: "I have two: Kroger and Lowe's". */
 export function orgsInReply(src: string, from: number, context: string): Span[] {
   const text = src.slice(from);
   const answers = answersTo(context, text, (asked) => ASKS.test(asked));
   if (!answers) return [];
   const startOf = ({ start }: Answer) => from + start + LEADS_IN.exec(text.slice(start))![0].length;
-  const whole = answers.flatMap((answer) => {
+  const found: Span[] = answers.flatMap((answer) => {
     const start = startOf(answer);
-    const [phrase] = src
-      .slice(start)
-      .split(/[.!?](?:\s|$)|[,;:\n(]| (?:and|but|since|from|in) (?=\p{Ll}|\d)/u);
-    const fits = !answer.isMore && isWholeAnswer(phrase.trim());
-    return fits ? { start, end: start + phrase.trimEnd().length } : [];
+    const phrase = src.slice(start).split(NAME_ENDS)[0].trimEnd();
+    const fits = !answer.isMore || (hasCapital(phrase) && phraseAt(src, start));
+    return fits && isWholeAnswer(phrase) ? { start, end: start + phrase.length } : [];
   });
+  /* The names in the rest of it, "Target till August, then Sysco": in a list whatever words they are. */
   const more = answers.filter(({ isMore }) => isMore).map(startOf);
-  const starts = whole.length > 0 ? [] : [...text.matchAll(PHRASES)].map(({ index }) => index);
-  return [
-    ...whole,
-    ...more
-      .filter((start) => hasCapital(src.slice(start)))
-      .flatMap((at) => phraseAt(src, at) ?? []),
-    ...starts.flatMap((index) => {
-      const span = phraseAt(src, from + index);
-      return span && !isEverydayText(src.slice(span.start, span.end)) ? [span] : [];
-    }),
-  ];
+  const isNext = (end: number) => found.some((each) => each.end === end);
+  for (const { index } of text.matchAll(PHRASES)) {
+    const start = from + index;
+    const before = src.slice(Math.max(from, start - 16), start);
+    const span = phraseAt(src, start);
+    if (!span || found.some((each) => each.start < span.end && each.end > start)) continue;
+    const words = src.slice(start, span.end);
+    const isListed =
+      more.includes(start) ||
+      (LISTED.test(before) && AMOUNT.test(src.slice(span.end))) ||
+      isNext(start - (/ (?:and|&) $/.exec(before)?.[0].length ?? 0));
+    if (!isNoPayer(words) && (isListed || !isEverydayText(words)))
+      found.push(/ in $/.test(before) ? { ...span, kind: "CITY" } : span);
+  }
+  return found;
 }

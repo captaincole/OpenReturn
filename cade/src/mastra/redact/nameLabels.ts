@@ -7,7 +7,7 @@
 
 /* Who a form names. A person, as a rule. */
 const PERSON =
-  "taxpayer|employee|recipient|borrower|student|transferor|debtor|beneficiary|spouse|partner|shareholder|insured|donor|winner|preparer|designee|holder|owner|participant|payee|claimant|individual|dependent|child|children|seller|buyer|patient|annuitant|guarantor|decedent|representative|executive|contact|person|policyholder|member|customer|client|applicant|tenant|executor|guardian|parent|father|mother|witness|signer|subscriber|party|advisor|adviser";
+  "taxpayer|employee|recipient|borrower|student|transferor|debtor|beneficiary|spouse|partner|shareholder|insured|donor|winner|preparer|designee|holder|owner|participant|payee|claimant|individual|dependent|child|children|seller|buyer|patient|annuitant|guarantor|decedent|representative|executive|contact|person|policyholder|member|customer|client|applicant|tenant|executor|guardian|parent|father|mother|witness|signer|subscriber|party|advisor|adviser|cardholder|grantor|lessor|lessee|purchaser|supervisor|physician|attending|resident|homeowner|estimator|technician|notary";
 /* A business, as a rule. */
 const BUSINESS =
   "payer|payor|employer|lender|filer|creditor|partnership|corporation|cooperative|issuer|insurer|business|firm|trade|donee|bank|servicer|institution|school|college|university|trustee|custodian|provider|vendor|company|organization|charity|plan|fund|trust|estate|entity|agency|facility|landlord|contractor|merchant|requester|broker|brokerage|administrator|settlement agent|marketplace assigned issuer";
@@ -19,6 +19,9 @@ export const FIRM =
 /* Things that have a name and are no one: "form name", "name of locality". */
 const THING =
   "form|file|document|locality|city|state|county|country|town|street|project|property|security|stock|ticker|symbol|user|field|vessel|vehicle|product|activity|tool|skill|key|column|sheet|box|line|table|model|test|display|code|credit|program";
+
+/* Each party that is one word. */
+export const PARTIES = `${PERSON}|${BUSINESS}`.split("|").filter((party) => !party.includes(" "));
 
 const words = (list: string) => `(?:${list})s*`;
 const NOBODY = new RegExp(
@@ -38,14 +41,14 @@ const ANY_NAME = /^(?:type or print )?names?(?: s)?\b/;
 const SIGNATURE = /\bsignatures?\b/;
 /* A label that is only the party: "Account holder", "PAYER", "Your Account Executive". */
 const LEAD =
-  "(?:(?:your|primary|joint|account|tax matters|registered|contingent|care|the|responsible|property|legal|financial|real estate|co) )*";
+  "(?:(?:your|primary|joint|account|tax matters|registered|contingent|care|the|responsible|property|legal|financial|real estate|co|emergency|authorized|household|plan) )*";
 /* "Parent/Guardian" names one, and "Owner of Record", "Property owner or agent". */
 const BARE_PERSON = new RegExp(
   `^${LEAD}(?:${words(PERSON)} )?${words(PERSON)}(?: of record| or .*)?$`,
 );
 const BARE_BUSINESS = new RegExp(`^${LEAD}${words(BUSINESS)}$`);
 const ADDRESSED =
-  /^(?:(?:(?:sold|bill|billed|ship|shipped|mail|mailed|issued|paid|payable|sent|make checks? payable) )?to|(?:donated|paid|received|prepared|submitted) (?:by|from)|for|attn|attention|c o|dear|prepared for|pay to the order of|account of|re)$/;
+  /^(?:(?:(?:sold|bill|billed|ship|shipped|mail|mailed|issued|paid|payable|sent|make checks? payable) )?to|(?:donated|paid|received|prepared|submitted|signed|reviewed|approved) (?:by|from)|for|attn|attention|c o|dear|prepared for|pay to the order of|account of|re)$/;
 
 export interface NameLabel {
   who: "person" | "business" | "either";
@@ -107,7 +110,7 @@ export const FORM_WORDS = new Set(
   identification identifying taxpayer taxpayers spouse spouses id ssn tin ein itin pin instructions see
   form forms box boxes line lines checked if copy part section schedule account accounts phone
   telephone fax email relationship dependent dependents first last middle initial suffix suff the for to
-  your you this is are not with from by in on at void corrected omb interest dividends distribution
+  your you this is are not with from by in on at void corrected omb fein interest dividends distribution
   distributions benefits benefit payment payments premium coverage policy individual individuals covered
   mortgage principal property proceeds basis gain loss statement year period beginning ending balance
   value shares percent retirement sick statutory other nonqualified allocated same above below none
@@ -115,5 +118,6 @@ export const FORM_WORDS = new Set(
   borrower borrowers lender lenders student students partner partners holder owner type status
   department treasury internal revenue service irs marketplace statements summary ptin efin nmls
   daytime sign here only rdp cusip description quantity lot patient guarantor subscriber annuitant
-  executor guardian parent custodial noncustodial event apt dept fdic finra sipc`.split(/\s+/),
+  executor guardian parent custodial noncustodial event apt dept fdic finra sipc
+  frequency birthday age grade class gender nickname required optional`.split(/\s+/),
 );

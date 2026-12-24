@@ -122,6 +122,7 @@ describe("the name of a company", () => {
   it.each([
     ["Payer: Charles Schwab & Co., Inc.     Account: 12", ["Charles Schwab & Co., Inc."]],
     ["Employer: Best Buy", ["Best Buy"]],
+    ["Employer: Kestrel Mesa Phone: 505-555-0186", ["Kestrel Mesa"]],
     ["Employer  : Best Buy", ["Best Buy"]],
     ["Cottonwood Mineral Partners LP allocated it", ["Cottonwood Mineral Partners LP"]],
     ["held at Bank of America, N.A. since 2019", ["Bank of America, N.A."]],
@@ -238,6 +239,51 @@ describe("the name of a company", () => {
   });
 });
 
+/* One name each, and none of what is said of it. */
+describe("in an answer with more in it than names", () => {
+  const WHERE = "Who did you work for in 2025?";
+  it.each([
+    [WHERE, "Target till August then Sysco", ["Target", "Sysco"]],
+    [WHERE, "Panera and Chipotle", ["Panera", "Chipotle"]],
+    [
+      "1. Your employer's name\n2. Your wages",
+      "Discover and Capital One",
+      ["Discover", "Capital One"],
+    ],
+    [WHERE, "Little Acorns from March to August", ["Little Acorns"]],
+    [
+      WHERE,
+      "Barnes and Noble, Smith and Sons Plumbing",
+      ["Barnes and Noble", "Smith and Sons Plumbing"],
+    ],
+    [WHERE, "Pier 1 Imports", ["Pier 1 Imports"]],
+    [WHERE, "Jack in the Box in Duluth", ["Jack in the Box"]],
+    ["Who's your employer?", "Target full time and Uber on weekends", ["Target", "Uber"]],
+    ["Which charities did you give to?", "Habitat for Humanity", ["Habitat for Humanity"]],
+    [
+      "What bank should the refund go to?",
+      "bank: Umpqua Bank, checking 3300918827",
+      ["Umpqua Bank"],
+    ],
+  ])("%j: %j", (question, reply, expected) =>
+    expect(orgs(reply, replyContext(question))).toEqual(expected),
+  );
+});
+
+it.each([
+  "Around 300",
+  "About 300",
+  "Mine 41,000 and hers 38,000",
+  "Savings 412.18",
+  "Dividends 80, Interest 20",
+  "Gross 5,000, Net 4,000",
+  "Box 1 says 41000",
+  "Texas 5000",
+])("no word beside an amount is a payer: %j", (reply) => {
+  for (const question of ["Which banks paid you, and how much?", "Who paid you the interest?"])
+    expect(orgs(reply, replyContext(question))).toEqual([]);
+});
+
 describe("where a firm is", () => {
   const kinds = (text: string) => findIds(text).map(({ kind, value }) => `${kind} ${value}`);
   it.each([
@@ -302,10 +348,66 @@ describe("what stays readable", () => {
     "Triborough Bridge and Tunnel Authority Municipal Bonds",
     "Defense Finance and Accounting Service",
     "Office of Personnel Management",
+    "Oregon Employment Department",
+    "Virginia Employment Commission",
+    "Job Service North Dakota",
+    "Collin County Treasurer",
+    "Pierce County Assessor-Treasurer",
+    "Missouri Lottery",
+    "Alaska Permanent Fund Division",
   ])("the public body %j", (name) => {
     expect(orgs(name, "payers name street address")).toEqual([]);
     expect(orgs(name, "payer name")).toEqual([]);
     expect(orgs(`I got a 1099 from ${name}`)).toEqual([]);
+  });
+
+  /* The state decides the tax, so none may hide in a name, whatever stands behind it. */
+  it("every state, alone and with what of it pays or is paid", () => {
+    const states =
+      "Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming".split(
+        ",",
+      );
+    const next = ["$240.00", "2024", "04/15/2025", "March 3, 2025", "Check No. 1041", "TIN: 1", ""];
+    const hidden: string[] = [];
+    let turn = 0;
+    for (const label of ["Payer:", "Payee:", "Paid to:", "Recipient:", "Name:"])
+      for (const body of [
+        "",
+        " Department of Revenue",
+        " Dept. of Labor",
+        " Division of Taxation",
+        " Franchise Tax Board",
+        " State Income Tax",
+        " Estimated Tax",
+        " Refund",
+        " Lottery",
+      ])
+        for (const state of states) {
+          turn += 1;
+          /* Two of them are first names too: alone before a date they may be a child's. */
+          const line = `${label} ${state}${body} ${body ? next[turn % next.length] : "$240.00"}`;
+          if (findIds(line).some(({ kind }) => /NAME|ORG/.test(kind))) hidden.push(line);
+        }
+    expect(hidden).toEqual([]);
+    expect(findIds("Employee: Georgia Department: Sales").map(({ value }) => value)).toEqual([
+      "Georgia",
+    ]);
+    const people = "Name: Georgia Okonedo $240.00\nFirst name: Virginia Last name: Price";
+    expect(findIds(people).map(({ value }) => value)).toEqual([
+      "Georgia",
+      "Okonedo",
+      "Virginia",
+      "Price",
+    ]);
+    expect(orgs("Payer: Texas Roadhouse $240.00")).toEqual(["Texas Roadhouse"]);
+    expect(orgs("Employer: Fresno Unified School District $240.00")).toEqual([]);
+    for (const body of [
+      "New York State",
+      "Railroad Retirement Board",
+      "United States Treasury",
+      "City of Reno",
+    ])
+      expect(findIds(`Payer: ${body} $240.00`)).toEqual([]);
   });
 
   it.each(["For questions regarding this K-1, contact:", "To: Dana Whitfield", "Direct: 555-0184"])(

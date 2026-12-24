@@ -1,13 +1,14 @@
-import { addressLines, afterColonsIn } from "./columns";
+import { addressLines, afterColonsIn, ENDS } from "./columns";
 import { bare } from "./grid";
 import type { Found } from "./idFields";
 import { labelFromKey, labelFromPrint } from "./idFields";
-import { type Reading, TOKEN_CHAR } from "./idText";
+import { type Reading } from "./idText";
 import { fieldKind } from "./kinds";
 import { namesInColumns } from "./nameColumns";
 import { nameLabel } from "./nameLabels";
 import { namesByShape } from "./nameShapes";
 import { namesInReply, namesInText, otherAnswers } from "./nameTalk";
+import { isPublicAt } from "./orgWords";
 import { hasFormWord, isBusiness, isPerson, looksNamed, type Person, personAt } from "./people";
 import { hasCapital, isEverydayText, isGiven, isOneWord, isOwnText } from "./words";
 
@@ -28,10 +29,6 @@ import { hasCapital, isEverydayText, isGiven, isOneWord, isOwnText } from "./wor
 type Span = Pick<Found, "start" | "end">;
 const spansOf = ({ words }: Person): Span[] => words.map(({ start, end }) => ({ start, end }));
 
-/* What may follow a name on its line: an aside, a mark, a number, another column. Prose goes on with a word. */
-const ENDS = new RegExp(
-  `^(?:$|["\u201d*_\\])]|['\u2019](?![sS](?!\\p{L}))|\\n|  |\\t|,? ?[(|;:\\u2013\\u2014\\d${TOKEN_CHAR}-]|\\.(?:\\s|$))`,
-);
 /*
  * "Additional information", "Trade Name:": under a label that was left blank stands the next
  * one. "Price Winters" is a name, though both are words: no form prints it.
@@ -78,7 +75,8 @@ function underLabel(src: string, from: number, label: string, small: boolean): S
     const isFirst = first && !isPrint(person, rest) && (surname || !isAnswer(person));
     const isSaid = says.said && (isFirst || isLast);
     const fits = says.who === "person" || (says.who === "either" ? isName : isPerson(person));
-    if (!usable || isBusiness(line) || !(isName || isSaid) || !fits) break;
+    const isNone = isBusiness(line) || (!surname && isPublicAt(src, person));
+    if (!usable || isNone || !(isName || isSaid) || !fits) break;
     found.push(...spansOf(person));
   }
   return found;
@@ -111,17 +109,23 @@ function inSerialized(src: string): Span[] {
 /* "Your signature: Magnus E. …   Your occupation: …": a label, a colon and a value in one line. */
 const LONGEST = 200;
 const afterColons = (src: string): Span[] =>
-  afterColonsIn(src).flatMap(({ label, start }) => {
-    const [value] = src.slice(start, start + LONGEST).split(/[\n\t|]/, 1);
+  afterColonsIn(src).flatMap(({ label, start, end }) => {
+    const [value] = src.slice(start, Math.min(end, start + LONGEST)).split(/[\n\t|]/, 1);
     return underLabel(src.slice(0, start + value.length), start, label, false);
   });
 
-/* "Preparer's name Amanda Chen, CPA": the label and the value run on in one line of print. */
-const RUNS_ON = /\b(\p{L}+['\u2019]s) name (?=\p{Lu})/gu;
+/*
+ * "Preparer's name Amanda Chen, CPA", "ERO's signature  Lee Okonedo  Date 03/12/2025": the
+ * label and the value run on in one line of print, up to the label for the date.
+ */
+const RUNS_ON =
+  /(?<![\p{L}\p{M}\d])((?:\p{L}+['\u2019][sS] )?(?:[Ss]ignature|SIGNATURE)|\p{L}+['\u2019]s name)(?: X)? {1,12}(?=\p{Lu})/gu;
 const runningOn = (src: string): Span[] =>
   [...src.matchAll(RUNS_ON)].flatMap((label) => {
-    const person = personAt(src, label.index + label[0].length);
-    const named = nameLabel(labelFromPrint(`${label[1]} name`)) && looksNamed(person);
+    const start = label.index + label[0].length;
+    const [value] = src.slice(start, start + LONGEST).split(/\n| +(?:Date|DATE)(?!\p{L})/u, 1);
+    const person = personAt(src.slice(0, start + value.length), start);
+    const named = nameLabel(labelFromPrint(label[1])) && looksNamed(person);
     return named && !isBusiness(src.slice(label.index, person.end)) ? spansOf(person) : [];
   });
 

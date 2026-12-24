@@ -45,7 +45,7 @@ const CONNECTOR = /^(?:of|the|and|de|del|la|las|los|el|y|du|des|da|das|do|dos|va
 /* "Suite 400", "Apt. 3B", "#12", "19th Floor", "Building C, Floor 2". */
 const NUMERAL = String.raw`(?:[a-z]?-?\d{1,5}(?:-?[a-z\d]{1,4})?|[a-z])`;
 const ONE_UNIT =
-  `(?:(?:${UNIT_WORD})\\b\\.? ?(?:no\\.? ?|# ?)?${NUMERAL}|# ?${NUMERAL}|\\d{1,3}(?:st|nd|rd|th) (?:floor|fl)\\b` +
+  `(?:(?:${UNIT_WORD})\\b\\.? {0,3}(?:no\\.? ?|# ?)?${NUMERAL}|# ?${NUMERAL}|\\d{1,3}(?:st|nd|rd|th) (?:floor|fl)\\b` +
   `|(?:ground|lower|upper|main) (?:floor|level)|penthouse)(?![\\p{L}\\d])`;
 const UNIT = here(`${ONE_UNIT}(?:,? ${ONE_UNIT})*`);
 

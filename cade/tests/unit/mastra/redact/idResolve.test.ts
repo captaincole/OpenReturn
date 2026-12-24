@@ -18,7 +18,7 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 
 const filings = await import("../../../../src/mastra/db/filings");
 const vault = await import("../../../../src/mastra/db/idVault");
-const { resolveDeep } = await import("../../../../src/mastra/redact/idResolve");
+const { quoted, resolveDeep } = await import("../../../../src/mastra/redact/idResolve");
 
 type Scope = { userId: string; filingId: string };
 
@@ -418,5 +418,30 @@ describe("the kind ordinary phrasings give a number", () => {
       (match) => `${match.kind}${match.explicit ? "" : "?"}`,
     );
     expect(found.join(" ")).toBe(kinds);
+  });
+});
+
+/* What Canon says of the facts is stored and shown, and fills in no field (reviewDecision/steps.ts). */
+describe("what an answer quotes", () => {
+  it("is put back as it was stored, whether or not a field would take it", async () => {
+    const scope = await newFiling();
+    const facts = [
+      { key: "filer.bankAccount.routingNumber", value: "123456789" },
+      { key: "filer.taxpayer.ssn", value: "XXX-XX-4417" },
+      { key: "dependents.okonedo-adeyemi.firstName", value: "Okonedo" },
+      { key: "w2.acme.wages", value: 41000 },
+    ];
+    const tokenizer = await vault.createTokenizer(scope);
+    await tokenizer.text("routing number 123456789, SSN XXX-XX-4417, my son Okonedo Adeyemi");
+    const shown = await tokenizer.deep({ facts, routingNumber: "123456789" });
+    expect(JSON.stringify(shown)).not.toMatch(/123456789|4417|okonedo/i);
+    expect(await quoted(scope, shown)).toEqual({ facts, routingNumber: "123456789" });
+    await expect(resolveDeep(scope, shown)).rejects.toThrow();
+  });
+
+  it("keeps a token that the filing never issued", async () => {
+    expect(await quoted(await newFiling(), { note: "see [SSN-9]" })).toEqual({
+      note: "see [SSN-9]",
+    });
   });
 });

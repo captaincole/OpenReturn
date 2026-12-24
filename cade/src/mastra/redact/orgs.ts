@@ -18,6 +18,7 @@ import {
   isPublicBody,
   NO_ANSWER,
   saysLabel,
+  startsPublic,
 } from "./orgWords";
 import { isBusiness, isSomeone, isWrap, personAt } from "./people";
 import { fold, isEverydayText, isOneWord, isOwnWord } from "./words";
@@ -40,7 +41,7 @@ import { fold, isEverydayText, isOneWord, isOwnWord } from "./words";
 const LONGEST = 120;
 /* A name goes to its first note, number or gap: "Acme Corp (the Company)", "Acme Corp    Page 1". */
 const NOTE =
-  /^[^\n\t(|]*?(?=\s*(?:$|[\n\t(|]| {2,}| #?[\d-]*\d{4}|; | - |, (?:as|a|an|its|c\/o|dba|d\/b\/a) ))/;
+  /^[^\n\t(|]*?(?=\s*(?:$|[\n\t(|]| {2,}| #?[\d/-]*\d{4}|; | - |, (?:as|a|an|its|c\/o|dba|d\/b\/a|checking|savings) ))/;
 /*
  * The name that stands at `start`, on one line, unless it is no company's. Over an address,
  * where no label says that it is one, two words nobody knows are a person (names.ts). At
@@ -60,6 +61,7 @@ function firmAt(src: string, start: number, by: "label" | "address" | "head" = "
     isKindOnly(text) ||
     isLabelText(text) ||
     isPublicBody(text) ||
+    (startsPublic(text) && !hasEnding(text)) ||
     isStreetLine(cell.trim())
   )
     return [];
@@ -268,7 +270,9 @@ export function findOrgs({ src, from }: Reading, context: string, page?: OnPage)
       ? []
       : [
           ...inColumns(text, page !== undefined),
-          ...afterColonsIn(text).flatMap(({ label, start }) => byLabel(text, start, label, true)),
+          ...afterColonsIn(text).flatMap(({ label, start, end }) =>
+            byLabel(text.slice(0, end), start, label, true),
+          ),
           ...byEnding(text),
           ...orgsInTalk(text),
         ];

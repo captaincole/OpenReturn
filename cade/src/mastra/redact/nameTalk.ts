@@ -1,7 +1,9 @@
+import { valueEnd } from "./columns";
 import { OPENING } from "./grid";
 import type { Found } from "./idFields";
 import { answersTo, asksYes } from "./idQuestion";
 import { FIRM, NO_NAME } from "./nameLabels";
+import { isPublicAt, startsPublic } from "./orgWords";
 import {
   inSlot,
   isBusiness,
@@ -39,7 +41,10 @@ const isVerb = ({ words: [first, second] }: Person) =>
   VERBS.has(first.key) && !/\p{Ll}/u.test(first.text) && !!second && isEverydayText(second.text);
 
 const named = (src: string, start: number, person: Person) =>
-  looksNamed(person) && !isVerb(person) && !isBusiness(src.slice(start, person.end));
+  looksNamed(person) &&
+  !isVerb(person) &&
+  !isBusiness(src.slice(start, person.end)) &&
+  !isPublicAt(src, person);
 
 const KIN =
   "wife|husband|spouse|son|daughter|kid|child|children|mother|father|mom|dad|mum|brother|sister|stepson|stepdaughter|stepchild|grandson|granddaughter|grandmother|grandfather|niece|nephew|aunt|uncle|cousin|nanny|sitter|babysitter|partner|girlfriend|boyfriend|fianc[e\u00E9]e?|ex|twin|baby|oldest|youngest|roommate|caregiver";
@@ -148,7 +153,7 @@ export const CUES = {
     takes: "whole",
   },
   dear: {
-    after: cue("dear|c/o|attn:?|attention:?|(?:ssn|itin|social security number) (?:of|for)"),
+    after: cue("dear|c/o:?|attn:?|attention:?|(?:ssn|itin|social security number) (?:of|for)"),
     takes: "common",
   },
 } satisfies Record<string, { after: RegExp; takes: Takes }>;
@@ -202,12 +207,15 @@ function listAt(src: string, from: number, takes: Takes, all = false): Span[] {
   return found;
 }
 
-/* A sentence gives a person's whole name: two words, or a word and an initial. */
+/* A sentence gives a person's whole name: two words ("Bin Yu" is read as one), or a word and an initial. */
 const isWhole = (src: string, start: number, { words, end }: Person) =>
   words.length > 1 ||
+  !!words[0]?.text.includes(" ") ||
   (words.length === 1 && /^\p{Lu}\. |\s\p{Lu}\.?$/u.test(src.slice(start, end)));
 
-function wholeAt(src: string, start: number, takes: Takes): Span[] {
+function wholeAt(text: string, start: number, takes: Takes): Span[] {
+  if (startsPublic(text.slice(start, start + 60))) return [];
+  const src = text.slice(0, valueEnd(text, start, text[start - 2] === ":"));
   const person = personAt(src, start);
   const [first] = personAt(src, start, { small: true }).words;
   /* "it's dana" */
@@ -253,9 +261,9 @@ function isSubject(src: string, start: number, person: Person): boolean {
 type Fits = (src: string, start: number, person: Person) => boolean;
 /* What says that a name stands right before it. */
 export const BEFORE = {
-  /* "Dana Whitfield (SSN …)", "…, date of birth" */
+  /* "Dana Whitfield (SSN …)", "…, date of birth", '… ("Landlord")', "…, Tenant" */
   id: {
-    next: /(?<!\s)\s*[(,]\s*(?:SSN|TIN|ITIN|Social\s+Security|Tax(?:payer)?\s+I[Dd]|[Tt]axpayer\s+[Ii]dentification|date\s+of\s+birth|DOB|born\b)/g,
+    next: /(?<!\s)\s*[(,]\s*(?:(?:the )?["\u201c]?(?:Land(?:lord|lady)|Tenant|Less(?:or|ee)|Borrower|Seller|Buyer|Treasurer|Notary Public|CPA)\b|SSN|TIN|ITIN|Social\s+Security|Tax(?:payer)?\s+I[Dd]|[Tt]axpayer\s+[Ii]dentification|date\s+of\s+birth|DOB|born\b)/g,
     run: TURNED,
     fits: () => true,
   },
@@ -322,22 +330,31 @@ export const namesInText = (src: string): Span[] => [
 const ASKS_NAME =
   /\b(?:sur)?names?\b|\bwho(?:['\u2019]s| is| are| was| am i)\b|\bwhose\b|\bwhich (?:one )?of you\b|\bwhat should i call you\b/i;
 const OF_THING = new RegExp(
-  `\\b${THING}(?:['\u2019]s?)?\\b[^.?!]*\\bnames?\\b|\\bnames? of (?:the|your|this|that|each|any) (?:\\w+ )?${THING}\\b|\\bwho (?:is|was|are|were) (?:the|your) (?:\\w+ )?${THING}\\b`,
+  `\\b${THING}(?:['\u2019]s?)?\\b[^.?!]*\\bnames?\\b|\\bnames? of (?:the|your|this|that|each|any) (?:\\w+ )?${THING}\\b|\\bwho(?:['\u2019]s| (?:is|was|are|were)) (?:the|your) (?:\\w+ )?${THING}\\b`,
   "i",
 );
 const asksName = (asked: string) => ASKS_NAME.test(asked) && !OF_THING.test(asked);
 /*
  * "Which county?" "Harris": what answers a question for a place or a job in a word or two
- * is no person, whoever else has that name.
+ * is no person, whoever else has that name. Not where a person may be the answer: "Who had the
+ * second job?", "Which of them had it?", "From which job, yours or your spouse's?", or where a
+ * name was asked for as well.
  */
-const ASKS_OTHER = /\b(?:county|parish|state|occupation|profession|job|work as|for a living)\b/i;
-export const otherAnswers = (reply: string, context: string): Span[] =>
-  (answersTo(context, reply, (asked) => ASKS_OTHER.test(asked) && !asksName(asked)) ?? []).filter(
-    ({ start, end }) =>
-      /^(?:(?:i|we|it|(?:i|it|that)['\u2019][ms]|live|in|the) )*[^\s:(]+(?: [^\s(]+)?$/i.test(
-        reply.slice(start, end).trim(),
-      ),
+const PLACE_OR_JOB = "(?:county|parish|state|occupation|profession|job)s?\\b";
+const ASKS_OTHER = new RegExp(
+  `^(?!.*\\b(?:who(?:m|se)?|yours|or (?:your|his|her)|which (?!(?:(?:is|was|of|these|those|the|your|other|new|current|us) )*${PLACE_OR_JOB}))\\b).*(?:\\b(?:${PLACE_OR_JOB}|work as\\b|for a living\\b)|\\bwhat do(?:es)? .* do\\b)`,
+  "i",
+);
+const SHORT = /^(?:(?:i|we|it|(?:i|it|that)['\u2019][ms]|live|in|the) )*[^\s:(]+(?: [^\s(]+)?$/i;
+export function otherAnswers(reply: string, context: string): Span[] {
+  const names = answersTo(context, reply, asksName);
+  const isOther = (asked: string) => ASKS_OTHER.test(asked) && !asksYes(asked);
+  return (answersTo(context, reply, isOther) ?? []).filter(
+    ({ start, end, isEven }) =>
+      (!names || (isEven && names.every((name) => name.start !== start))) &&
+      SHORT.test(reply.slice(start, end).trim()),
   );
+}
 
 /* What stands before the name in an answer. */
 const LEADS_IN =

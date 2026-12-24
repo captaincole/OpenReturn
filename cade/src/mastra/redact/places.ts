@@ -2,9 +2,10 @@ import { walk } from "./grid";
 import { fieldLike } from "./idEvidence";
 import { type Found, labelFromKey, labelFromPrint } from "./idFields";
 import type { Reading } from "./idText";
-import { isLetters, isSmall, unitWords } from "./placeForms";
+import { isSomeone, personAt } from "./people";
+import { inCapitals, isCapital, isLetters, isSmall, unitWords } from "./placeForms";
 import { asked, isRulesPlace, type Said, saidBy } from "./placeLabels";
-import { isEnd, type PlaceCell, type PlaceWord, wordRowsOf } from "./placeLines";
+import { isEnd, joinedRowsOf, type PlaceCell, type PlaceWord, wordRowsOf } from "./placeLines";
 import { addRest, isLabel, isRest, readCountry, segmentsOf } from "./placeParts";
 import { readBreak, readCell, readColumns } from "./placeRead";
 import {
@@ -18,6 +19,7 @@ import {
   textOf,
 } from "./placeScan";
 import { isFormWord, isState, isStreet } from "./placeWords";
+import { isEverydayText } from "./words";
 
 /*
  * Finds addresses: the street, the unit, the city and the ZIP code, each a value
@@ -207,6 +209,67 @@ function addSpoken(scan: Scan, words: PlaceWord[]): void {
   }
 }
 
+/* Each line in its turn, and one that a narrow gap parts (grid.ts) first as if it had none. */
+function readRows(scan: Scan): void {
+  const { rows } = scan;
+  const whole = joinedRowsOf(scan.src, rows);
+  rows.forEach((row, index) => {
+    if (row.length === 0 || !scan.hinted(index)) return;
+    for (const all of whole[index] === row ? [rows] : [whole, rows]) {
+      scan.rows = all;
+      const cells = all[index];
+      for (const cell of cells) {
+        readCell(scan, cell);
+        readCountry(scan, cell);
+        readColons(scan, cell);
+      }
+      readColumns(scan, cells);
+    }
+  });
+}
+
+/* "I live at", "We moved to", "My new address is", "it's". Not "The rental at": what follows is its rent. */
+const LIVES_AT =
+  /\b(?:(?:live[sd]?|living|reside[sd]?|residing|mov(?:ed?|ing)|relocated|(?:address|home) (?:is|was))\b[^.;:!?]{0,30}|it['\u2019]?s|i['\u2019]?m (?:staying )?at|\bi rent|(?:send|mail) (?:it|them) to)$/i;
+/* Whether an address follows on these words: "Mailing address", or a person's name and no more. */
+function leadsIn({ src }: Scan, words: PlaceWord[]): boolean {
+  if (saidBy(labelFromPrint(textOf(words))) === "address") return true;
+  if (LIVES_AT.test(src.slice(words[0].start, words.at(-1)!.end))) return true;
+  const person = personAt(src, words[0].start);
+  return isSomeone(person) && person.end >= words.at(-1)!.end;
+}
+
+/*
+ * "789 Elm St" and right under it "Springfield 62704", with no state: the last line of an
+ * address with a name or a label. Else it is as likely what a house earned, "Airbnb 38214".
+ */
+function readStateless(scan: Scan): void {
+  const isIn = ({ start, end }: PlaceWord, part: Part) =>
+    scan.found.some((each) => each.kind === part && start >= each.start && end <= each.end);
+  for (const cell of scan.rows.flat()) {
+    const { words, line } = cell;
+    const city = words.slice(0, -1);
+    const zip = words.at(-1)!;
+    if (city.length === 0 || city.length > 3 || !IS_ZIP.test(zip.text) || ROUND.test(zip.text))
+      continue;
+    /* "IBM: 88214", "DoorDash - 12650" */
+    if (!/^,?\s*$/.test(scan.src.slice(city.at(-1)!.end, zip.start))) continue;
+    if (!city.every(isLetters) || city.some(isSmall) || isEverydayText(textOf(city))) continue;
+    /* "Walmart paid me 38214" */
+    if (isCapital(city[0]) && !inCapitals(city)) continue;
+    if (!scan.isFree(zip) || scan.rows[line + 1]?.length) continue;
+    const above = walk(scan.rows, line, cell, -1);
+    const [street, over] = [above.next().value?.cell?.words, above.next().value?.cell?.words];
+    const at = street?.findIndex((word) => isIn(word, "ADDR")) ?? -1;
+    if (!street || at < 0 || !street.slice(at).every((word) => isIn(word, "ADDR"))) continue;
+    /* The label may stand before the street: "Address: 789 Elm St". */
+    const head = at > 0 ? street.slice(0, at) : over;
+    if (!head || !leadsIn(scan, head)) continue;
+    scan.add("CITY", words, 0, city.length);
+    scan.add("ZIP", words, city.length, words.length);
+  }
+}
+
 /* The parts of the addresses in a text that nobody has seen yet, in no particular order. */
 export function findPlaces({ src, from }: Reading, context: string): Found[] {
   const field = fieldLike(context);
@@ -218,21 +281,14 @@ export function findPlaces({ src, from }: Reading, context: string): Found[] {
   const scan = new Scan(src, from);
   if (said) readSaid(scan, said, context);
   else if (questions.size > 0) readAnswer(scan, questions);
-  for (let index = 0; index < scan.rows.length; index += 1) {
-    if (!scan.hinted(index)) continue;
-    for (const cell of scan.rows[index]) {
-      readCell(scan, cell);
-      readCountry(scan, cell);
-      readColons(scan, cell);
-    }
-    readColumns(scan, scan.rows[index]);
-  }
+  readRows(scan);
   for (let index = 1; index < scan.rows.length; index += 1) {
     if (scan.hinted(index - 1)) for (const cell of scan.rows[index - 1]) readHeading(scan, cell);
     if (scan.hinted(index - 1) || scan.hinted(index)) readBreak(scan, index - 1);
   }
   readLabels(scan);
   readZeros(scan);
+  readStateless(scan);
   return field && isRulesPlace(context)
     ? scan.found.filter(({ kind }) => kind === "ADDR")
     : scan.found;

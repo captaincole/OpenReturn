@@ -235,9 +235,16 @@ export function inSlot(src: string, from: number): Person | undefined {
   return SLOT_ENDS.test(src.slice(person.end)) ? person : undefined;
 }
 
-/* Whether a label's words are among them ("First-Year" is two): then it is the next label, and not a name. */
+/*
+ * Whether a label's words are among them ("First-Year" is two): then it is the next label, and
+ * not a name. "Tin Vo" is one: a form prints "TIN".
+ */
 export const hasFormWord = ({ words }: Person) =>
-  words.some(({ text }) => text.split("-").every((part) => FORM_WORDS.has(fold(part))));
+  words.some(
+    ({ text }, index) =>
+      text.split("-").every((part) => FORM_WORDS.has(fold(part))) &&
+      !(text === "Tin" && index === 0 && words.length === 2),
+  );
 
 /*
  * Whether the words look like a name when no label says so: one of them is a word

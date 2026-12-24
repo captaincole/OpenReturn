@@ -105,7 +105,7 @@ function emailIn(text: string): string | undefined {
  */
 const PARTED = new RegExp(
   `(?:(?:^|(?<= ))(?!(?:e-?mail|contact|at|or|to|via|and|by) )(?:[\\w%+-]+[._-]|(?<=^)[a-z][a-z\\d]*) )?` +
-    `[\\w.%+-]+ ?[@\\u00A9\\u00AE] ?[\\w-]+(?: ?\\.[\\w-]+)* ?\\.${ENDING}|\\b\\w+[._][\\w.+-]+@[a-z][\\w-]{3,}|\\b[a-z][\\w.+-]+@[\\w-]+${ENDING}`,
+    `[\\w.%+-]+ ?[@\\u00A9\\u00AE] ?[\\w-]+(?: ?\\.[\\w-]+)* ?\\. ?${ENDING}|\\b\\w+[._][\\w.+-]+@[a-z][\\w-]{3,}|\\b[a-z][\\w.+-]+@[\\w-]+${ENDING}`,
   "gu",
 );
 

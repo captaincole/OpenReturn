@@ -2,7 +2,7 @@ import { calledByColumn, calledByItem } from "./dateColumns";
 import { BIRTH, type Called, labelOf, LISTED, NAME, TIGHT } from "./dateLabels";
 import { dateOf, datesIn, type Day, MONTH, sameDay, thisYear, type WrittenDate } from "./dates";
 import type { OnPage } from "./find";
-import { rowsOf } from "./grid";
+import { type Cell, joined, rowsOf } from "./grid";
 import { fieldLike } from "./idEvidence";
 import type { Found } from "./idFields";
 import { indexer, type KnownId, type Span } from "./idKnown";
@@ -97,7 +97,12 @@ function callerIn(reading: Reading, context: string, dates: WrittenDate[], page?
     const after = labeled && NAMED_AFTER.test(src.slice(date.end, date.end + 60));
     if (after) return { called: "birth", tight: true };
     if (called === "birth" || (called === "other" && !apart)) return { called, tight };
-    const column = calledByColumn(reading, date, dates, columns, rows !== undefined);
+    const inRows = (cells: Cell[][]) =>
+      calledByColumn(reading, date, dates, cells, rows !== undefined);
+    /* "Date  of birth" over it is one label. */
+    const own = inRows(columns);
+    const isOpen = labeled && (own === undefined || own === "date");
+    const column = (isOpen ? inRows(joined(columns)) : undefined) ?? own;
     const above = readBefore && column === "birth" ? undefined : column;
     const item = labeled ? calledByItem(reading, date, dates) : undefined;
     const next =

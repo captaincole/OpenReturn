@@ -79,11 +79,12 @@ function cusipsOn(text: string, boxes: Box[]): Set<string> {
  * A value is one phrase on the page. Digits that only stand beside each other,
  * in two columns or two lines, are no number, but an SSN, an EIN or a birth date
  * may be printed with each group in a cell of its own, and a wide gap may follow
- * an area code.
+ * an area code. A gap in a value with a word is one that the address rules looked at.
  */
 const CELLS =
   /^(?:\d{3} +(?:[-|] +)?\d{2} +(?:[-|] +)?\d{4}|\d{2} +(?:[-|] +)?\d{7}|\d{1,2} +\d{1,2} +\d{4}|\(\d{3}\) +\d{3}[-. ]\d{4})$/;
-const isWhole = (value: string) => !/ {2}|\n/.test(value) || CELLS.test(value);
+const isWhole = (value: string) =>
+  !/\n/.test(value) && (!/ {2}/.test(value) || /\p{L}{2}/u.test(value) || CELLS.test(value));
 
 type Tokened = Span & { token: string };
 
@@ -165,6 +166,10 @@ function isReadable(kind: Kind, value: string): boolean {
   }
 }
 
+/* "TBCOO88431297": in a code a zero or a one reads as well as the letter that it looks like. */
+const isAmbiguous = (kind: Kind, value: string) =>
+  (kind === "ACCT" || kind === "ID") && /\d[OI]|[OI]\d/.test(value);
+
 /*
  * The finds that OCR misread, where it shows only once they are found: in what they
  * hold, and for a name, which no word list calls wrong, beside the page's other names.
@@ -179,7 +184,12 @@ function misreadIn(spans: Tokened[], text: string): Span[] {
     values.filter(({ kind }) => kind === "NAME").map(({ value }) => value),
   );
   return values
-    .filter(({ kind, value }) => !isReadable(kind, value) || (kind === "NAME" && names.has(value)))
+    .filter(
+      ({ kind, value }) =>
+        !isReadable(kind, value) ||
+        isAmbiguous(kind, value) ||
+        (kind === "NAME" && names.has(value)),
+    )
     .map(({ span }) => span);
 }
 
