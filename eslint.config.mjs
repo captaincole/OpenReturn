@@ -11,18 +11,13 @@ export default [
   {
     ignores: [
       "**/node_modules/**",
-      "**/.next/**",
       "**/.mastra/**",
       "**/.data/**",
-      "**/.vercel/**",
       ".scratch/**",
       ".claude/**",
       "**/dist/**",
       "desktop/src-tauri/target/**",
       "desktop/src-tauri/gen/**",
-      "**/next-env.d.ts",
-      /* Playwright report bundles (minified JS). */
-      "web/e2e/.run/**",
       /* c8's HTML report (npm run coverage). */
       "engine/coverage/**",
       /* Lean 4 build output. */
@@ -46,7 +41,7 @@ export default [
    * marks intentional fire-and-forget.
    */
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "web/**/*.ts", "web/**/*.tsx", "engine/**/*.ts"],
+    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -64,7 +59,7 @@ export default [
   },
   /* Narrowed effect deps are sometimes deliberate: warn, and disable inline with a reason. */
   {
-    files: ["web/**/*.tsx", "web/**/*.ts"],
+    files: ["desktop/src/**/*.tsx", "desktop/src/**/*.ts"],
     plugins: { "react-hooks": reactHooks },
     rules: {
       "react-hooks/rules-of-hooks": "error",
@@ -73,22 +68,15 @@ export default [
   },
   /* Size caps. No grandfather list: offenders fail until split. Exceptions disable inline with a reason. */
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "web/**/*.ts", "web/**/*.tsx", "engine/**/*.ts"],
+    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
     rules: {
       "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
     },
   },
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "web/**/*.ts", "engine/**/*.ts"],
+    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
     rules: {
       "max-lines-per-function": ["error", { max: 50, skipBlankLines: true, skipComments: true }],
-    },
-  },
-  {
-    /* JSX markup inflates line counts without adding complexity. */
-    files: ["web/**/*.tsx"],
-    rules: {
-      "max-lines-per-function": ["error", { max: 100, skipBlankLines: true, skipComments: true }],
     },
   },
   {

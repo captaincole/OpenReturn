@@ -117,6 +117,18 @@ export const IconPlus = (props: IconProps) => (
   </Svg>
 );
 
+export const IconPencil = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M10.8 2.6l2.6 2.6-7.7 7.7-3.2.6.6-3.2zM9.2 4.2l2.6 2.6" />
+  </Svg>
+);
+
+export const IconTrash = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M2.8 4.4h10.4M6 4.2V2.6h4v1.6M4.2 4.6l.6 8.8h6.4l.6-8.8M6.8 7v4M9.2 7v4" />
+  </Svg>
+);
+
 export const IconSun = (props: IconProps) => (
   <Svg {...props}>
     <circle cx="8" cy="8" r="2.8" />
