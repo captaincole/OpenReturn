@@ -1,5 +1,5 @@
 /*
- * npx tsx --env-file=.env evals/ingest/run.ts [model…] [--full] [--runs=N] [--doc=…] [--out=dir]   (from cade)
+ * npm run eval:ingest -- [model…] [--full] [--runs=N] [--doc=…] [--out=dir]
  * --doc=<substring> runs only matching documents. Only a full run without --doc
  * publishes the report; the lite tier (the default) writes results.json only.
  */
@@ -118,18 +118,6 @@ async function evalDoc(
   }
 }
 
-/* One row per run for the lite summary (evals/lite): the share of fields, 0 on an error. */
-const liteCase = (result: IngestResult) => ({
-  flow: "ingest",
-  model: result.model,
-  name: result.doc,
-  run: result.run,
-  score: result.error ? 0 : result.score.score,
-  note: result.error
-    ? `failed: ${result.error}`
-    : `${Math.round(result.score.score * 100)}% of fields`,
-});
-
 async function main() {
   const runId = new Date().toISOString().replace(/[:.]/g, "-");
   const outDir =
@@ -158,7 +146,7 @@ async function main() {
         results.push(result);
         writeFileSync(
           path.join(outDir, "results.json"),
-          JSON.stringify({ tier, models, results, cases: results.map(liteCase) }, null, 2),
+          JSON.stringify({ tier, models, results }, null, 2),
         );
       }
     }

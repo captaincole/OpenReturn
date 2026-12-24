@@ -3,15 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "description": "Canon, the tax attorney: the IRS/FTB reference corpus (corpus.db), its ingest pipeline and CLI, hybrid retrieval, the Ask The Tax Code pipeline and the grounding judges. A Mastra project with an MCP server; no user data.",
-  "exports": {
-    ".": "./src/index.ts"
-  },
   "scripts": {
     "dev": "mastra dev --env .env.development",
     "build": "mastra build",
     "start": "mastra start --env .env",
     "corpus": "tsx scripts/corpus/cli.ts",
-    "evals:law": "tsx evals/law/run.ts",
     "reset:data": "rm -f .data/mastra.db .data/mastra.db-shm .data/mastra.db-wal",
     "test:unit": "vitest run tests/unit",
     "test:unit:watch": "vitest tests/unit",

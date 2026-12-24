@@ -10,7 +10,7 @@ import {
   recordNamedExpenses,
 } from "./deductions";
 
-/* The tools of the deductions conversation: its agent's, and its eval's (evals/deductions). */
+/* The tools of the deductions conversation. */
 export const deductionsTools = {
   getDeductions,
   answerLifeQuestions,

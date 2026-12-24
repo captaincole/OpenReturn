@@ -20,7 +20,7 @@ const RUNS: Record<Tier, number> = { lite: 1, full: 5 };
 const CLOUD_RUNS: Record<Tier, number> = { lite: 1, full: 2 };
 
 /*
- * Every eval asks a local model for the same reasoning effort, so a score does not depend on a
+ * Both evals ask a local model for the same reasoning effort, so a score does not depend on a
  * server's default. Medium, not low: on a tax return accuracy counts more than speed, and a
  * lower effort is a later optimization. A cloud model keeps its own default.
  */
@@ -94,7 +94,7 @@ export function modelsFromArgs(argv: string[]): EvalModel[] {
  * A cloud model gets an empty URL, not a deleted one: modules imported
  * later run dotenv/config, which would restore a deleted URL from .env.
  */
-export function useModel(role: "CADE" | "JUDGE", model: EvalModel): void {
+export function useModel(role: "CADE", model: EvalModel): void {
   process.env[`${role}_MODEL`] = model.id;
   process.env[`${role}_MODEL_URL`] = model.url ?? "";
   process.env[`${role}_MODEL_REASONING`] = model.url ? EVAL_REASONING : "";
