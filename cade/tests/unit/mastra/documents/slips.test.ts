@@ -99,6 +99,7 @@ describe("a number that OCR misread", () => {
     ["three letters", "SSN: GG6-4S-6789", "666-45-6789"],
     ["a longer label", "taxpayer identification G66-45-6789", "666-45-6789"],
     ["a comma in it", "SSN: 666 45 6,789", "666-45-6789"],
+    ["a comma and spaces in it", "SSN: 666 - 45 - 6,789", "666-45-6789"],
     ["no dashes", "SSN: 666A5678l", undefined],
     ["a letter that is a 7", "SSN: 666-45-6T89", undefined],
     ["a letter that is a 6 or a 9", "SSN: 666-45-678g", undefined],

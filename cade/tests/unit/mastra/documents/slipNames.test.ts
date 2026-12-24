@@ -93,6 +93,8 @@ it("a name that was read right is hidden under every form's label, with a slip i
     "PAYcR'S/BORROWcR'S narne",
     "TRANSFEROR'S nane",
     "Taxpaycr's name",
+    "Taxpaver's narne",
+    "PAYER'S/BORROWEP'S name",
     "Nane of proprictor",
     "Partncr's narne, address, city, state, and ZIP code",
     "Box 1. Nane",
@@ -105,7 +107,13 @@ it("a name that was read right is hidden under every form's label, with a slip i
 });
 
 it("only the word that names a name is mended", () => {
-  for (const line of ["the game of chance", "Paid the same", "Mayer's name", "Yes 5 nano"]) {
+  for (const line of [
+    "the game of chance",
+    "Paid the same",
+    "Mayer's name",
+    "Dependents' name",
+    "Yes 5 nano",
+  ]) {
     expect(mended(scanOf([[40, 100, 9, line]])).layout.text).toBe(line);
   }
 });

@@ -52,7 +52,7 @@ export const overlap = (left: Span, right: Span) =>
  * hidden (`besideAmounts`). An amount may still get its point back, and the end of an SSN in
  * its three groups is none: "666 47 3,826".
  */
-const SSN = /^\w{3}[- ]\w\w[- ]\d,\d{3}$/;
+const SSN = /^\w{3}\W{1,3}\w\w\W{1,3}\d,\d{3}$/;
 
 function besideAmounts(found: Found[], text: string): Found[] {
   const cut = (finds: Found[], amount: Span) =>

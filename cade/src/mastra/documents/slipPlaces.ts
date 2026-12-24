@@ -73,7 +73,7 @@ const ZIP = /^\d{5}(?:-\d{4})?$/;
 const NEARLY_ZIP = /^(?=(?:.*\d){3})(?!1[01]\d\d[A-Z]$)[\dA-Za-z|!]{4,6}(?:-\w{3,5})?$/;
 /* A line or a speck by a ZIP code or in it, where its five digits were all read: "|99508", "9.9508". */
 const withoutSpecks = (text: string) => {
-  const digits = text.replace(/[.,|!'"]/g, "");
+  const digits = text.replace(/[^\w\u2013\u2014-]/g, "");
   return ZIP.test(digits) ? digits : text;
 };
 const isCity = ({ core }: Print) =>

@@ -188,9 +188,19 @@ function labelAt(words: Word[], at: number): { count: number; printed: Word[] } 
   return { count, printed: asPrinted(own.slice(0, count), label) };
 }
 
-/* A party by how its letters look, with an e read as a c: "WINNcR", "Taxpaycr". */
-const partyLike = (text: string) => looks(text).replaceAll("c", "e");
-const PARTY_OF = new Map(PARTIES.map((party) => [partyLike(party), party]));
+/*
+ * A party by how its letters look, with an e read as a c and a y as a v: "WINNcR", "Taxpaver".
+ * A long one may have one slip more.
+ */
+const partyLike = (text: string) => looks(text).replaceAll("c", "e").replaceAll("v", "y");
+const LIKES = PARTIES.map((party) => ({ party, like: partyLike(party) }));
+const partyOf = (text: string) => {
+  const own = partyLike(text);
+  const [first, second] = LIKES.map(({ party, like }) => ({ party, slips: distance(like, own) }))
+    .filter(({ slips }) => slips === 0 || (slips === 1 && own.length > 7))
+    .sort((left, right) => left.slips - right.slips);
+  return first && first.slips === second?.slips ? undefined : first?.party;
+};
 const POSSESSIVE = /s\W*$/i;
 
 /*
@@ -214,9 +224,9 @@ function namesMended(words: Word[]): Word[] {
     if (names[at])
       return { ...word, text: word.text.replace(cores[at], inCase("name", cores[at])) };
     if (!word.ocr || !names[at + 1] || !near(at, 1) || !POSSESSIVE.test(word.text)) return word;
-    const text = word.text.replace(/[\p{L}\d|!$]{4,}/gu, (part) => {
-      const party = PARTY_OF.get(partyLike(part));
-      return party ? inCase(party, part) : part;
+    const text = word.text.replace(/([\p{L}\d|!$]{4,}?)(s?)(?![\p{L}\d|!$])/giu, (all, one, s) => {
+      const party = partyOf(one);
+      return party ? inCase(party, one) + s : all;
     });
     return { ...word, text };
   });

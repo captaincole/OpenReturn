@@ -59,10 +59,15 @@ describe("an address that OCR misread", () => {
       ["{P.O.? Box? 982901}", "{Reno}, NV {89501}"],
     ],
     /* A mark by the state or the ZIP code, or in it. */
-    ...["AK| 99508", "AK |99508", "AK, 99508", "AK. 99508", "ak 99508", "A K 99508"].map((end) => [
-      [`Anchorage, ${end}`],
-      ["{Anchorage}, AK {99508}"],
-    ]),
+    ...[
+      "AK| 99508",
+      "AK |99508",
+      "AK \u201899508",
+      "AK, 99508",
+      "AK. 99508",
+      "ak 99508",
+      "A K 99508",
+    ].map((end) => [[`Anchorage, ${end}`], ["{Anchorage}, AK {99508}"]]),
     [["Anchorage, AK 9.9508"], ["{Anchorage}, AK {99508}"]],
     [["Anchorage AK 995.08"], ["{Anchorage} AK {99508}"]],
     [["Anchorage, AX 99508"], ["{Anchorage}, AK? {99508}"]],
