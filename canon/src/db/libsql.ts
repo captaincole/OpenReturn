@@ -4,6 +4,15 @@ import { existsSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ALL_JURISDICTIONS, type Jurisdiction } from "../jurisdiction";
+import {
+  isLawLibrary,
+  jurisdictionOfLibrary,
+  lawFileName,
+  lawLibrary,
+  type Library,
+} from "./libraryNames";
+
+export * from "./libraryNames";
 
 /*
  * The library files, all with the same tables: corpus.db (IRS/FTB
@@ -14,19 +23,6 @@ import { ALL_JURISDICTIONS, type Jurisdiction } from "../jurisdiction";
  * agree on the files: the module-relative default resolves differently
  * inside Mastra's bundle.
  */
-export type LawLibrary = `law:${Jurisdiction}`;
-export type Library = "corpus" | LawLibrary;
-
-const LAW_MARK = "law:";
-
-/** The law file of one jurisdiction: "law:federal", "law:CA". */
-export const lawLibrary = (jurisdiction: Jurisdiction): LawLibrary => `${LAW_MARK}${jurisdiction}`;
-
-export const isLawLibrary = (library: Library): library is LawLibrary => library !== "corpus";
-
-export const jurisdictionOfLibrary = (library: LawLibrary): Jurisdiction =>
-  library.slice(LAW_MARK.length) as Jurisdiction;
-
 const MODULE_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_CORPUS_PATH = resolve(MODULE_DIR, "../../.data/corpus.db");
 const DEFAULT_LAW_DIR = resolve(MODULE_DIR, "../../.data/law");
@@ -36,10 +32,6 @@ export function lawDbDir(): string {
   const fromEnv = process.env.LAW_DB_DIR;
   return fromEnv ? resolve(fromEnv) : DEFAULT_LAW_DIR;
 }
-
-/** "federal.db", "ca.db": the jurisdiction code in lower case. */
-export const lawFileName = (jurisdiction: Jurisdiction): string =>
-  `${jurisdiction.toLowerCase()}.db`;
 
 export function libraryDbPath(library: Library): string {
   if (isLawLibrary(library)) return join(lawDbDir(), lawFileName(jurisdictionOfLibrary(library)));

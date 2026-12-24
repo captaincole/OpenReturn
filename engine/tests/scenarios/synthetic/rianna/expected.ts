@@ -209,19 +209,17 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       "form-540nr.1.line.37_ca_tax_before_exemption_credits": 3024,
       /*
        * Line 39. California Prorated Exemption Credits. Multiply line 11 by line 38.
-       * 153 × .2843 = 43.4979. roundDollars snaps to cents first (43.50), so it prints 44; the
-       * whole-dollar rule on the exact product gives 43. A money.ts pattern question
-       * (state/ca/540nr/QUESTIONS.md, "Pattern change"); locked as the engine prints it.
+       * 153 × .2843 = 43.4979 -> 43 (single half-up rounding without intermediate cent snapping).
        */
-      "form-540nr.1.line.39_ca_prorated_exemption_credits": 44,
+      "form-540nr.1.line.39_ca_prorated_exemption_credits": 43,
       // Line 40. California Regular Tax Before Credits. Subtract line 39 from line 37. If less tha
-      "form-540nr.1.line.40_ca_regular_tax_before_credits": 2980,
+      "form-540nr.1.line.40_ca_regular_tax_before_credits": 2981,
       // Line 42. Add line 40 and line 41.
-      "form-540nr.1.line.42_tax_before_special_credits": 2980,
+      "form-540nr.1.line.42_tax_before_special_credits": 2981,
       // Line 63. Subtract line 62 from line 42. If less than zero, enter 0.
-      "form-540nr.2.line.63_tax_after_credits": 2980,
+      "form-540nr.2.line.63_tax_after_credits": 2981,
       // Line 74. Add line 63, line 71, line 72, and line 73. This is your total tax.
-      "form-540nr.2.line.74_total_tax": 2980,
+      "form-540nr.2.line.74_total_tax": 2981,
       // Payments. Line 81. California income tax withheld. See instructions.
       "form-540nr.2.line.81_ca_income_tax_withheld": 1180,
       // Line 88. Add line 81 through line 87. These are your total payments. See instructions.
@@ -229,11 +227,11 @@ const EXPECTED: Record<string, Partial<ExpectedResults>> = {
       // Overpaid Tax or Tax Due. Line 92. Payments after Individual Shared Responsibility Penalty.
       "form-540nr.2.line.92_payments_after_isr_penalty": 1180,
       // Line 104. Tax due. If line 92 is less than line 74, subtract line 92 from line 74.
-      "form-540nr.3.line.104_tax_due": 1800,
+      "form-540nr.3.line.104_tax_due": 1801,
       // Amount You Owe. Line 121. AMOUNT YOU OWE. Add line 93, line 104, and line 120. See instruc
-      "form-540nr.4.line.121_amount_you_owe": 1800,
+      "form-540nr.4.line.121_amount_you_owe": 1801,
       // Line 124. Total amount due. See instructions. Enclose, but do not staple, any payment.
-      "form-540nr.4.line.124_total_amount_due": 1800,
+      "form-540nr.4.line.124_total_amount_due": 1801,
     },
   },
 };

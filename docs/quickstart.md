@@ -2,56 +2,53 @@
 
 [← Back to the README](../README.md)
 
-You need Node.js 20 or later, and an Anthropic API key or [Ollama](https://ollama.com) with Gemma 4 31B.
+OpenReturn is a desktop app. There is no installer yet, so you run it from a copy of the repository. It runs on macOS. It also builds and passes its tests on Linux. Windows is not tested yet.
+
+You need:
+
+- Node.js 24 or later
+- [Rust](https://rustup.rs)
+- On macOS, the Xcode command line tools: `xcode-select --install`. On Linux, [Tauri's system packages](https://v2.tauri.app/start/prerequisites/#linux).
+- A model: an Anthropic API key, or an [Ollama](https://ollama.com) server with Gemma 4 31B
 
 ## 1. Install
 
 ```bash
 git clone https://github.com/captaincole/OpenReturn.git
 cd OpenReturn
-npm run install:all
-npm run dev:all        # writes the .env.development files; stop it with Ctrl-C
+npm install
+npm --prefix desktop install
+npm run corpus -- fetch    # the IRS and FTB library, about 500 MB
 ```
 
-## 2. Pick a model
-
-**Anthropic:** set your key in `cade/.env.development` and `canon/.env.development`.
+## 2. Open the app
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-...
+npm run desktop
 ```
 
-**Local:** run `ollama pull gemma4:31b`, then set:
+The first start compiles the app, which takes a few minutes. Later starts take seconds.
 
-```bash
-# cade/.env.development
-CADE_MODEL=ollama/gemma4:31b
-CADE_MODEL_URL=http://localhost:11434/v1
+## 3. Connect a model
 
-# canon/.env.development
-JUDGE_MODEL=ollama/gemma4:31b
-JUDGE_MODEL_URL=http://localhost:11434/v1
-```
+The app asks for a model on its first screen.
 
-## 3. Run
+- **Anthropic:** paste your key. The app keeps it in your system's key store.
+- **Ollama:** run `ollama pull gemma4:31b`, then choose Ollama and enter that model name.
 
-```bash
-npm run corpus -- fetch    # the IRS + FTB library, about 350 MB
-npm run dev:all
-```
-
-Open http://localhost:3000, create your account, and start a 2025 return.
+Your facts and documents go to the model you choose. With Ollama on your own computer, nothing leaves it. We tested the desktop app from a W-2 to finished forms with Claude Haiku 5.5, and not yet with a local model.
 
 ## Explore
 
-- **http://localhost:3000**: the app. Upload a W-2 and talk to Cade, or ask the tax code a question.
-- **http://localhost:4111**: Cade in Mastra Studio. Every trace and tool call.
-- **http://localhost:4112**: Canon in Mastra Studio. Its MCP tools and workflows.
+- **Start a 2025 return**, then give Cade a W-2.
+- **Ask the Tax Code** a question, and check the quotes under the answer.
+- **Look at the demo user.** Click your name at the bottom left and choose Alex Morales, a made-up taxpayer with a finished return.
 
-## If something is wrong
+## Better search
 
-- `npm run doctor` checks your machine, configuration and model servers.
-- `ollama pull embeddinggemma-2` turns on semantic search. Without it, search uses keywords only.
-- `npm run reset` deletes your data and keeps the library.
+- `ollama pull embeddinggemma-2` lets search find passages by meaning. Without it, search uses keywords only.
+- `npm run corpus -- law fetch` adds the law itself: the Internal Revenue Code, the Treasury regulations and California's tax code (about 1 GB). Canon reads it when the instructions conflict or do not settle a question.
 
-Each folder's README has its settings: [Cade](../cade/README.md), [Canon](../canon/README.md), [web](../web/README.md).
+## Your data
+
+Your returns, conversations and documents are in `desktop/.data/`. To start over, close the app and delete that folder. **Settings** can export a backup of the database.

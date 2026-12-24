@@ -23,6 +23,12 @@ export interface TradeFactValue {
   costBasis?: number;
   adjustmentCode?: string; // Form 8949 column (f)
   adjustmentAmount?: number; // column (g)
+  /*
+   * Form 1099-B box 4 (Form 1099-DA box 4): backup withholding on this sale
+   * (irs-1099b-inst-2025::sec::box-4-federal-income-tax-withheld::b01). Form
+   * 1040 line 25b adds it. Absent: none withheld.
+   */
+  federalIncomeTaxWithheld?: number;
   /* Proceeds and costBasis in a foreign currency (foreignCurrency.ts); absent: U.S. dollars. */
   foreignCurrency?: SaleInForeignCurrency;
   /*
@@ -157,8 +163,12 @@ export function makeTradeFactKey(accountSlug: string, tradeId: string): string {
   return `account.${accountSlug}.trades.${tradeId}`;
 }
 
+export function isTradeFactKey(key: string): boolean {
+  return TRADE_KEY_RE.test(key);
+}
+
 export function isTradeFact(fact: TaxFactRow): boolean {
-  return fact.category === TRADE_CATEGORY && TRADE_KEY_RE.test(fact.key);
+  return fact.category === TRADE_CATEGORY && isTradeFactKey(fact.key);
 }
 
 /* Trusts the value shape: ingest writes it through typed helpers. */

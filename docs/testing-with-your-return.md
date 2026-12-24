@@ -110,7 +110,7 @@ return needs that OpenReturn lacks.
 
 ## Before you start
 
-- OpenReturn runs on your computer — follow the [Quick Start](../README.md#quick-start).
+- OpenReturn runs on your computer — follow the [Quickstart](quickstart.md). This kit runs from the command line; you do not need to open the app.
 - You have your **tax documents** (W-2, 1099s) and your **filed return** (PDF or paper).
 
 All commands below run from `engine/`.

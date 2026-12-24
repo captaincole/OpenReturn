@@ -17,13 +17,15 @@ return you already filed** and send the maintainer the report. See
 
 Congratulations on wanting to be a developer! The point of this project is that it should be collaborative. 
 
-To get it running first, follow the [Quickstart](quickstart.md). Each folder's README explains that part: [Cade](../cade/README.md), [Canon](../canon/README.md), [the form engine](../engine/README.md), [the builder](../engine/builder/README.md), [sources](../sources/README.md) and [the web app](../web/README.md).
+OpenReturn is a desktop app. To get it running first, follow the [Quickstart](quickstart.md). Each folder's README explains that part: [the desktop app](../desktop/README.md), [Cade](../cade/README.md), [Canon](../canon/README.md), [the form engine](../engine/README.md), [the builder](../engine/builder/README.md), and [sources](../sources/README.md).
+
+`npm run desktop` opens the app and shows each change to Cade, Canon or the page at once. The old web app (`web/`) is retired: do not add to it.
 
 If you want to get setup locally to be able to add capabilities to this system there are a few things you need to know. I would really like the patterns that have been established to stay the same unless there is a significantly improved pattern that a core contributor wants to recommend. 
 
 ### Understanding The Agent
 
-The current agent Cade is built off of the [Mastra](https://mastra.ai/docs) framework. If you want to watch the agent run, checkout the [mastra studio](http://localhost:4111) locally. We don't currently use all the features of the framework but there are two core concepts that we utilize:
+The current agent Cade is built off of the [Mastra](https://mastra.ai/docs) framework. If you want to watch the agent run, start it as a server with `npm run dev` and check out the [mastra studio](http://localhost:4111). We don't currently use all the features of the framework but there are two core concepts that we utilize:
 
 * Agent Setup: Mastra allows us to have a really simple agent setup that uses either your local provided model or a cloud model. We have environment configurations for you to setup either of them. 
 * Workflows: We have developed several workflows that help us reduce context and verify that what Cade is saying is actually based in facts. See the `cade/src/mastra/workflows` (and Canon's `canon/src/mastra/workflows`) to learn more about workflows
@@ -49,7 +51,7 @@ Reference-corpus search runs two legs: a keyword leg (SQLite FTS5) and a semanti
 ollama pull embeddinggemma-2          # 1.3 GB; needs Ollama ≥ 0.40
 ```
 
-The prebuilt corpus (corpus-v8, via `npm run corpus -- fetch`) holds every document in `sources`, with their source files, and ships EmbeddingGemma 2 vectors, so no re-embedding is needed. When you add documents, `npm run corpus -- status` lists the ones missing from your corpus and `npm run corpus -- sync` ingests them (about $0.50 of Haiku contextualization for a typical set of form instructions, more for a long publication). If you switch embedding models, run `npm run corpus -- reembed --all` (~4 min, free) — the corpus records which model built its vectors, and search refuses to mix vector spaces until you do.
+The prebuilt corpus (via `npm run corpus -- fetch`) holds every document in `sources`, with their source files, and ships EmbeddingGemma 2 vectors, so no re-embedding is needed. When you add documents, `npm run corpus -- status` lists the ones missing from your corpus and `npm run corpus -- sync` ingests them (about $0.50 of Haiku contextualization for a typical set of form instructions, more for a long publication). If you switch embedding models, run `npm run corpus -- reembed --all` (~4 min, free) — the corpus records which model built its vectors, and search refuses to mix vector spaces until you do.
 
 **If Ollama isn't running, nothing breaks** — searches log a warning and fall back to keyword (FTS) matching, which is a real but lower-recall mode: exact-term queries work well, paraphrased/semantic queries suffer. Fine for end users trying the app; not fine for judging retrieval quality or developing anything RAG-adjacent. Use `npm run corpus -- search "your query" --mode vector` (vs `--mode fts`) to see each leg's behavior, and `npm run corpus -- check` to confirm every block has an embedding.
 

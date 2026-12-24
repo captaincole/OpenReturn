@@ -1,4 +1,6 @@
-# End-to-end tests
+# End-to-end tests of the retired web app
+
+The desktop app has its own window tests: see [desktop/README.md](../../desktop/README.md#test-it).
 
 Claude Code follows the `e2e` skill (`.claude/skills/e2e/SKILL.md`) to run this suite and read its summary.
 

@@ -189,7 +189,7 @@ flowchart TD
   T5g([catalog-fill golden]) -.-> F
   T6([npm test: scenario goldens]) -.-> S6
   T7([compareFiled root causes · knownMismatches]) -.-> S7
-  T8([npm run e2e]) -.-> S8
+  T8([e2e:intake]) -.-> S8
 
   classDef test fill:#eef6ee,stroke:#3a7a3a,color:#1f3d1f;
   class T3,T4,T5,T5g,T6,T7,T8 test;
@@ -209,8 +209,11 @@ flowchart TD
 | Scenario values | `npm test -- <name>` | A changed line value |
 | Scenario PDFs | `npm run test:pdf -- <name>` | A changed PDF fill |
 | Comparison kit | `npx tsx scripts/compareFiled/cli.ts <folder>` | Lines that differ from a filed return, and their root causes |
-| E2E | `npm run e2e`, `npm run e2e:madison` | A broken app, ingest tool, or document generation. Covers Alex, and Madison (`tcb-ca-005`) through the Deductions tab. |
+| Desktop window | `npm --prefix desktop run e2e` | A tool or a screen that breaks in the real app window. No model. |
+| Intake with a real model, in the desktop window | `npm --prefix desktop run e2e:intake` | A broken screen, ingest tool, or document generation. Covers Alex, and Madison (`tcb-ca-005`) through her deductions. |
 
 `npm test` runs before every commit and checks values only. `npm run
-test:pdf` must pass before a pull request merges. Run the E2E test after a change to
-the web app, the agent tools, or document generation.
+test:pdf` must pass before a pull request merges. Run the desktop window
+tests after a change to a screen, the agent tools, or document generation,
+and the E2E test after a change to the agent tools. It still runs through the retired
+web app, because it is the only test of a whole intake with a real model.

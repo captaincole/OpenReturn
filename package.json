@@ -2,7 +2,7 @@
   "name": "openreturn",
   "version": "0.1.0",
   "private": true,
-  "description": "OpenReturn monorepo. canon is Canon, the tax attorney (reference corpus, retrieval, Ask The Tax Code, grounding judges; a Mastra project with an MCP server); cade is Cade, the AI CPA (Mastra); web is the Next.js frontend; engine is the form engine and engine/builder the dev-time tools that build its assets; sources holds the IRS/FTB source documents by tax year. canon, cade, engine, engine/builder and sources are npm workspaces; web installs on its own.",
+  "description": "OpenReturn, a desktop app that prepares your taxes. desktop is the app (Tauri: a Rust kernel and a React page) and runs the code of cade, canon and engine in one process; canon is Canon, the tax attorney (reference corpus, retrieval, Ask The Tax Code, grounding judges; a Mastra project with an MCP server); cade is Cade, the AI CPA (Mastra); web is the retired web app, which will be removed; engine is the form engine and engine/builder the dev-time tools that build its assets; sources holds the IRS/FTB source documents by tax year. canon, cade, engine, engine/builder and sources are npm workspaces; desktop and web install on their own.",
   "workspaces": [
     "canon",
     "cade",
@@ -11,6 +11,7 @@
     "sources"
   ],
   "scripts": {
+    "desktop": "npm --prefix desktop run tauri:dev",
     "dev": "npm --prefix cade run dev",
     "dev:canon": "npm --prefix canon run dev",
     "dev:web": "npm --prefix web run dev",
@@ -31,8 +32,8 @@
     "start:all": "concurrently -k -n canon,cade,web -c yellow,cyan,magenta \"npm:start:canon\" \"npm:start\" \"npm:start:web\"",
     "form-engine": "npm --prefix engine/builder run form-engine --",
     "smoke:review": "npm --prefix cade run smoke:review",
-    "evals:lite": "npm --prefix cade run evals:lite --",
-    "evals:law": "npm --prefix canon run evals:law --",
+    "eval:ingest": "npm --prefix cade run eval:ingest --",
+    "eval:prior-year": "npm --prefix cade run eval:prior-year --",
     "doctor": "npm --prefix cade run doctor",
     "test": "npm -w @openreturn/engine test",
     "test:pdf": "npm -w @openreturn/engine run test:pdf",
@@ -52,7 +53,7 @@
     "e2e": "npm --prefix web run e2e",
     "e2e:madison": "npm --prefix web run e2e:madison",
     "e2e:access": "npm --prefix web run e2e:access",
-    "install:all": "npm install && npm --prefix web install",
+    "install:all": "npm install && npm --prefix desktop install && npm --prefix web install",
     "prepare": "husky",
     "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",

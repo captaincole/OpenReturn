@@ -28,6 +28,8 @@ export {
 export type { DeductionsComparison, JurisdictionComparison } from "./deductions/compare.js";
 export type { DeductionsSummary } from "./deductions/evaluate.js";
 export type { ItemState, ItemStatus } from "./deductions/items.js";
+// Which Form 8949 column (f) codes let column (g) hold -0- (Cade's sale ingest nets a wash sale onto them).
+export { zeroAmountAllowed } from "./federal/8949/lines.js";
 export { pendingInputs, readyToFile, type PendingInputs } from "./pendingInputs.js";
 export {
   PLACEHOLDER_KINDS,

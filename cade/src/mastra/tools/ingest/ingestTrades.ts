@@ -7,6 +7,7 @@ import {
 import { z } from "zod";
 import { recordDecision } from "../../db/aiDecisions";
 import { recordIngestFact, slugify, type IngestCtx } from "./ingestShared";
+import { adjustmentWithWashSale, washSaleRefusal } from "./washSale";
 
 export const TradeInputSchema = z.object({
   description: z.string().describe("Security or digital asset description, e.g. 'APPLE INC'"),
@@ -109,6 +110,9 @@ async function ingestOneTrade(
   used: ReadonlySet<string>,
 ): Promise<string> {
   const tradeId = uniqueTradeId(tradeIdFor(input), used);
+  const box = boxFor(input.term, input.basisReported, digitalAsset);
+  const adjustment = adjustmentWithWashSale(input, box);
+  if (adjustment === undefined) throw new Error(washSaleRefusal(input, box));
   const trade: TradeFactValue = {
     tradeId,
     description: input.description,
@@ -119,15 +123,15 @@ async function ingestOneTrade(
     dateSold: input.dateSold,
     proceeds: input.proceeds,
     costBasis: input.costBasis,
-    adjustmentCode: input.adjustmentCode,
-    adjustmentAmount: input.adjustmentAmount,
+    adjustmentCode: adjustment.adjustmentCode,
+    adjustmentAmount: adjustment.adjustmentAmount,
+    federalIncomeTaxWithheld: input.federalIncomeTaxWithheld,
     ...(input.notStock === true && { noShareCount: true }),
     ...(input.contingentPaymentDebt === true && { contingentPaymentDebt: true }),
   };
   const factKey = makeTradeFactKey(slug, tradeId);
   await recordIngestFact(ctx, "investment_income", factKey, trade);
 
-  const box = boxFor(input.term, input.basisReported, digitalAsset);
   const form = digitalAsset ? "1099-DA" : "1099-B";
   await recordDecision(ctx.scope, {
     id: crypto.randomUUID(),
@@ -173,6 +177,15 @@ export async function ingestTrades(
   payerName: string,
   opts: { digitalAsset: boolean },
 ): Promise<{ tradeIds: string[]; decisionsWritten: number }> {
+  // Refuse before any write, so a retried call does not find half its sales recorded.
+  const refusals = trades.flatMap((trade) => {
+    const refusal = washSaleRefusal(
+      trade,
+      boxFor(trade.term, trade.basisReported, opts.digitalAsset),
+    );
+    return refusal === undefined ? [] : [refusal];
+  });
+  if (refusals.length > 0) throw new Error(refusals.join("\n"));
   const tradeIds: string[] = [];
   for (const trade of trades) {
     tradeIds.push(await ingestOneTrade(ctx, slug, trade, opts.digitalAsset, new Set(tradeIds)));

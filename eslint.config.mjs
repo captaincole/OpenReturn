@@ -18,6 +18,8 @@ export default [
       ".scratch/**",
       ".claude/**",
       "**/dist/**",
+      "desktop/src-tauri/target/**",
+      "desktop/src-tauri/gen/**",
       "**/next-env.d.ts",
       /* Playwright report bundles (minified JS). */
       "web/e2e/.run/**",

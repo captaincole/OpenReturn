@@ -1,26 +1,56 @@
-# web — the OpenReturn app
+# web — the old web app (retired)
 
 [← Back to the README](../README.md)
 
-The web app is where you work: chat with Cade, upload documents, watch your return take shape, and ask the tax code questions. It is a Next.js 16 app (App Router) on port 3000.
+> **The web app is retired.** OpenReturn is a [desktop app](../desktop/README.md): use that. This folder gets no new features and will be removed. The rest of this page is for the work that removes it.
+
+It is a Next.js 16 app (App Router) on port 3000, and it needs Cade (port 4111) and Canon (port 4112) next to it.
 
 <p align="center">
-  <img src="../static/screenshots/home.png" alt="The OpenReturn home page: a greeting, the tax code search box, the 2025 return card and the 2026 estimated taxes card" width="880">
+  <img src="../static/screenshots/home.png" alt="The home page of the old web app: a greeting, the tax code search box, the 2025 return card and the 2026 estimated taxes card" width="880">
 </p>
 
 ## Run
 
-From the repo root:
+You need Node.js 24 or later. From the repo root:
 
 ```bash
-npm run dev:all   # Canon (:4112) + Cade (:4111) + web (:3000)
-npm run dev:web   # web only
-npm run test:unit # unit tests: the engine's, Canon's and Cade's, then the web app's (lib/*.test.ts)
-npm run e2e       # Playwright E2E through the UI (see e2e/README.md)
-npm run e2e:madison  # the same for Madison and the Deductions tab
+npm install && npm --prefix web install
+npm run dev:all            # writes the .env.development files; stop it with Ctrl-C
+npm run corpus -- fetch    # the IRS and FTB library, about 500 MB
 ```
 
-The first run redirects to `/setup` to create the local user. The env file is `.env.development` (see `.env.example`). `APP_DB_PATH` and `DOCUMENTS_PATH` must point at the same files as Cade's.
+Set a model in both `cade/.env.development` and `canon/.env.development`. For Anthropic:
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+For Ollama, after `ollama pull gemma4:31b`:
+
+```bash
+# cade/.env.development
+CADE_MODEL=ollama/gemma4:31b
+CADE_MODEL_URL=http://localhost:11434/v1
+
+# canon/.env.development
+JUDGE_MODEL=ollama/gemma4:31b
+JUDGE_MODEL_URL=http://localhost:11434/v1
+```
+
+Then run `npm run dev:all` again and open http://localhost:3000. The first visit goes to `/setup`, where you create the local user.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev:all` | Canon, Cade and the web app, for development |
+| `npm run build:all`, then `npm run start:all` | The built servers, for an instance that other people reach |
+| `npm run dev:web` | The web app only |
+| `npm run doctor` | Checks your machine, configuration and model servers |
+| `npm run reset` | Deletes the web app's data and keeps the library |
+| `npm run test:unit` | The unit tests of the engine, Canon, Cade and the web app (`lib/*.test.ts`) |
+| `npm run e2e`, `npm run e2e:madison` | The Playwright tests through the browser (see [e2e/README.md](e2e/README.md)) |
+
+The env file is `.env.development` (see `.env.example`). `APP_DB_PATH` and `DOCUMENTS_PATH` must point at the same files as Cade's. For an instance behind Cloudflare Access, see `AUTH_MODE` there. The web app's data (`cade/.data/`) and the desktop app's data (`desktop/.data/`) are separate.
 
 ## Pages
 

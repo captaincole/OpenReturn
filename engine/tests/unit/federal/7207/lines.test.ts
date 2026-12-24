@@ -170,8 +170,8 @@ describe("Form 7207 totals and rounding", () => {
   });
 
   it("a credit is never more than its rate times column (d), plus the rounding", () => {
-    // roundDollars snaps to cents first, so 2.4975 is 2.50 and rounds up: at most 50.5 cents.
-    const ROUNDING = 0.505;
+    // roundDollars rounds once half-up without cent snapping: at most 50 cents.
+    const ROUNDING = 0.5;
     for (const row of PART_II_ROWS) {
       for (const columnD of [0, 1, 999, 123456.789]) {
         const credit = creditOfRow(row.rate, columnD);

@@ -11,10 +11,7 @@ import {
   recordNamedExpenses,
 } from "./deductions";
 
-/*
- * The tools of the deductions conversation: its agent's, and its eval's (evals/deductions).
- * Each behind the ID-token boundary (redact/withIdTokens.ts).
- */
+/* The tools of the deductions conversation, each behind the ID-token boundary (redact/withIdTokens.ts). */
 export const deductionsTools = withIdTokensAll({
   getDeductions,
   answerLifeQuestions,

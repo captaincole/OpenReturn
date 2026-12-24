@@ -22,11 +22,11 @@ Stop at the first check that fails.
 
 ## The statute
 
-The instructions decide how the form is filled. Read the statute only when two instructions disagree on the line, or an instruction names a rule without stating it.
+The statute wins over the instructions when the two give different dollars. Read the statute when two instructions disagree on the line, or an instruction names a rule without stating it.
 
 - Search with `mcp__canon__searchLaw`, in the statute's words taken from the instructions, never by a section number from memory. Read the subdivision with `mcp__canon__readLaw`.
 - Quote a statute passage only by a block id you retrieved. Check each statute quote in the drafter's report the same way as an instruction quote.
-- A statute that disagrees with the instructions is not a `fix`. Judge the binding by the instructions, and add a `statute:` line to your verdict with both texts and their block ids, so the lead adds it to `docs/law-findings.md`.
+- When the statute and the instructions give different dollars, judge the binding by the statute: a binding that follows the instructions there is a `fix`. First check that the statute's text is in effect for the tax year and that it does not leave the point to the IRS. Add a `statute:` line to your verdict with both texts and their block ids, so the lead adds it to `docs/law-findings.md`.
 - If the tools answer `installed: false`, go on without the statute and say so.
 
 ## Verdict

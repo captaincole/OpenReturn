@@ -49,15 +49,16 @@ export function atMost(max: number, value: unknown): number {
 }
 
 /*
- * IRS rule: drop under 50 cents, raise 50–99 cents (by magnitude). Snap to
- * cents first, so 202887.49999999997 does not round the wrong way.
+ * IRS rule: drop under 50 cents, raise 50–99 cents (by magnitude). A tiny
+ * float tolerance (1e-9) absorbs binary-float noise like 202887.49999999997
+ * without double-rounding sub-cent products (e.g. 153 * 0.2843 = 43.4979
+ * rounds to 43, not 44).
  */
 export function roundDollars(value: number): number;
 export function roundDollars(value: number | undefined): number | undefined;
 export function roundDollars(value: number | undefined): number | undefined {
   if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
-  const cents = Math.round(Math.abs(value) * 100) / 100;
-  return Math.sign(value) * Math.floor(cents + 0.5);
+  return Math.sign(value) * Math.floor(Math.abs(value) + 0.5 + FLOAT_TOLERANCE);
 }
 
 /*
@@ -94,8 +95,7 @@ export function prorateDollars(total: number, shares: readonly number[]): number
  * A ratio a form enters "as a decimal (rounded to at least three places)" (Form
  * 8814 lines 7 and 8): rounded to `places` decimals, the half up. The small
  * tolerance absorbs float error only (0.4115 scaled is 411.49999999999994 and
- * gives 0.412). It is not roundDollars: that snaps to cents first, which would
- * round 0.4774951 to 0.478.
+ * gives 0.412) without double-rounding (0.4774951 gives 0.477, not 0.478).
  */
 const FLOAT_TOLERANCE = 1e-9;
 export function roundToPlaces(value: number, places: number): number {

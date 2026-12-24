@@ -47,6 +47,18 @@ function gemmaQuery(text: string): string {
   return `task: search result | query: ${text}`;
 }
 
+type EmbedFetch = (
+  url: string,
+  init: { headers: Record<string, string>; body: string },
+) => Promise<Response>;
+
+let embedFetch: EmbedFetch = (url, init) => fetch(url, { method: "POST", ...init });
+
+/* The desktop app's page may not call Ollama itself: its Rust kernel sends the request. */
+export function setEmbedFetch(next: EmbedFetch): void {
+  embedFetch = next;
+}
+
 interface OllamaEmbedResponse {
   embeddings: number[][];
 }
@@ -54,8 +66,7 @@ interface OllamaEmbedResponse {
 const OLLAMA_BATCH = 32;
 
 async function ollamaEmbed(cfg: EmbeddingsConfig, inputs: string[]): Promise<number[][]> {
-  const res = await fetch(`${cfg.url}/api/embed`, {
-    method: "POST",
+  const res = await embedFetch(`${cfg.url}/api/embed`, {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model: cfg.model, input: inputs }),
   }).catch((err: unknown) => {

@@ -1,5 +1,5 @@
 /*
- * npx tsx --env-file=.env evals/prior-year/run.ts [model…] [--tier=smoke|politician|all] [--case=<substr>]
+ * npm run eval:prior-year -- [model…] [--tier=smoke|politician|all] [--case=<substr>]
  * Runs the production vision-first prior-year return ingest workflow on each
  * available fixture in a throwaway SQLite DB, then evaluates @openreturn/engine
  * and scores extraction + derived 2025 facts.
