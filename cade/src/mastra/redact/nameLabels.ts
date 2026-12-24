@@ -38,9 +38,11 @@ const ANY_NAME = /^(?:type or print )?names?(?: s)?\b/;
 const SIGNATURE = /\bsignatures?\b/;
 /* A label that is only the party: "Account holder", "PAYER", "Your Account Executive". */
 const LEAD =
-  "(?:(?:your|primary|joint|account|tax matters|registered|contingent|care|the|responsible|property|legal|financial|real estate) )*";
-/* "Parent/Guardian" names one, and "Owner of Record". */
-const BARE_PERSON = new RegExp(`^${LEAD}(?:${words(PERSON)} )?${words(PERSON)}(?: of record)?$`);
+  "(?:(?:your|primary|joint|account|tax matters|registered|contingent|care|the|responsible|property|legal|financial|real estate|co) )*";
+/* "Parent/Guardian" names one, and "Owner of Record", "Property owner or agent". */
+const BARE_PERSON = new RegExp(
+  `^${LEAD}(?:${words(PERSON)} )?${words(PERSON)}(?: of record| or .*)?$`,
+);
 const BARE_BUSINESS = new RegExp(`^${LEAD}${words(BUSINESS)}$`);
 const ADDRESSED =
   /^(?:(?:(?:sold|bill|billed|ship|shipped|mail|mailed|issued|paid|payable|sent|make checks? payable) )?to|(?:donated|paid|received|prepared|submitted) (?:by|from)|for|attn|attention|c o|dear|prepared for|pay to the order of|account of|re)$/;

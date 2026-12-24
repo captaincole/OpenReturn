@@ -164,6 +164,8 @@ describe("where a value under a label begins and ends", () => {
     "Received from",
     "Donated by",
     "Make checks payable to",
+    "Co-borrower",
+    "Property owner or managing agent",
   ])("under %j, which names a party", (label) => {
     expect(names("Okonedo Adeyemi", labelFromPrint(label))).toEqual(["Okonedo", "Adeyemi"]);
     expect(names(`${label}: Dana Whitfield`)).toEqual(["Dana", "Whitfield"]);

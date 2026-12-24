@@ -36,7 +36,7 @@ const CUE = new RegExp(
  */
 const HINT = new RegExp(
   `(?<![\\p{L}\\d-])(?:at|(?:dr(?:ives?|ove|iving)|freelanc(?:e|ed|ing)) for|(?:interest|dividends?) from|gigs? (?:on|with)|joined|quit|attends?|go(?:es)? to|roll(?:ed|ing)?(?: \\p{Ll}+){0,4} (?:in)?to` +
-    `|(?:paid|pay|donated|gave|donations?)(?: \\$?[\\d,.]+)?(?: to)?|and \\$?[\\d,.]+ to|(?:${FORMS}):|(?:${FIRM})(?::| called)?) (?=\\p{Lu})`,
+    `|(?:paid|pay|donated|gave|donations?(?: went)?)(?: \\$?[\\d,.]+)?(?: to)?|and \\$?[\\d,.]+ to|(?:${FORMS}):|(?:${FIRM})(?::| called)?) (?=\\p{Lu})`,
   "giu",
 );
 const LETTERS = /^\p{Lu}+s?$|[._]\p{L}/u;
@@ -148,7 +148,7 @@ export const orgsInTalk = (src: string): Span[] => [
 
 /* Whether Cade asks what a company, a bank or a school is called, or whose a form is. */
 const ASKS = new RegExp(
-  `\\b(?:names? of (?:the|your|this|that|each|any|his|her|their) (?:\\w+ ){0,2}(?:${FIRM})|(?:${FIRM})(?:['\u2019]s?)? (?:\\w+ )?names?|(?:which|what) (?:\\w+ )?(?:${FIRM}|compan(?:y|ies)|charit(?:y|ies))s?|who (?:is|was|are|else is) (?:the|your) (?:\\w+ )?(?:${FIRM})|where (?:do|did|does) (?:\\w+ ){1,2}(?:work|bank)|who (?:do|did|does) (?:\\w+ ){1,2}(?:work for|bank with)|who (?:paid|pays|sent|issued|services|holds)|(?:who|where) (?:is|was|are|were) (?:it|this|that|they|the [\\w-]+) from|another (?:${FORMS}|job|employer))(?!\\p{L})`,
+  `\\b(?:names? of (?:the|your|this|that|each|any|his|her|their) (?:\\w+ ){0,2}(?:${FIRM})|(?:${FIRM})(?:['\u2019]s?)? (?:\\w+ )?names?|(?:which|what) (?:\\w+ )?(?:${FIRM}|compan(?:y|ies)|charit(?:y|ies))s?|who (?:is|was|are|else is) (?:the|your) (?:\\w+ )?(?:${FIRM})|where (?:else )?(?:do|did|does) (?:\\w+ ){1,2}(?:work|bank)|who (?:else )?(?:do|did|does) (?:\\w+ ){1,2}(?:work for|bank with)|who (?:paid|pays|sent|issued|services|holds)|(?:who|where) (?:is|was|are|were) (?:it|this|that|they|the [\\w-]+) from|another (?:${FORMS}|job|employer))(?!\\p{L})`,
   "iu",
 );
 const LEADS_IN =

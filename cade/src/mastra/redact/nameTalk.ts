@@ -89,7 +89,7 @@ export const CUES = {
    */
   name: {
     after: cue(
-      `(?:(?:my|our|his|her|their|${RELATIVE}(?:['\u2019]?s?['\u2019]?)) ${NAME_OF}|(?:${WHICH} )+names?)(?: (?:on|as|in) (?:\\p{L}+ ){1,3}(?:is|was)|, it['\u2019]?s|['\u2019]s| is| are| was| were)|go(?:es)? by|(?<=names? is \\p{L}+,? and (?:my )?)${WHICH}(?: name)? is|chang(?:e|ed|ing) (?:(?:my|our|his|her|their|${RELATIVE}['\u2019]?s) )+${NAME_OF} (?:from|to)`,
+      `(?:(?:my|our|his|her|their|${RELATIVE}(?:['\u2019]?s?['\u2019]?)) ${NAME_OF}|(?:${WHICH} )+names?)(?: (?:on|as|in) (?:\\p{L}+ ){1,3}(?:is|was)|, it['\u2019]?s|['\u2019]s|(?: is| are| was| were)(?: spelled)?)|go(?:es)? by|(?<=names? is \\p{L}+,? and (?:my )?)${WHICH}(?: name)? is|chang(?:e|ed|ing) (?:(?:my|our|his|her|their|${RELATIVE}['\u2019]?s) )+${NAME_OF} (?:from|to)`,
     ),
     takes: "any",
   },
@@ -137,7 +137,7 @@ export const CUES = {
   /* In a line of its own under a letter. */
   closing: {
     after:
-      /(?=\p{Lu})(?<=\b(?:thanks|thank you|regards|sincerely|yours|truly|best|cheers)[,.!]?[ \t]*\n\s*)/giu,
+      /(?=\p{Lu})(?<=\b(?:thanks|thank you|regards|sincerely|yours|truly|best|cheers|gratitude|respectfully|cordially)(?: so much| again)?[,.!]?[ \t]*\n\s*)/giu,
     takes: "whole",
   },
   towards: {

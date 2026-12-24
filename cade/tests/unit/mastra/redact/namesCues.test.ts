@@ -24,6 +24,7 @@ describe("every cue of the two tables", () => {
     name: [
       `my kids' names are ${WHO}`,
       `Her maiden name was ${WHO}`,
+      `My wife's name is spelled ${WHO}`,
       `the last name on my card is ${WHO}`,
       `She kept her last name, it's ${WHO}`,
       `I go by ${WHO}`,
@@ -57,7 +58,11 @@ describe("every cue of the two tables", () => {
       `the payee on file: ${WHO} of`,
       `single, name ${WHO}, a nurse`,
     ],
-    closing: [`Please check it.\nThanks,\n${WHO}`, `Sincerely,\n\n${WHO}\nExecutive Director`],
+    closing: [
+      `Please check it.\nThanks,\n${WHO}`,
+      `Sincerely,\n\n${WHO}\nExecutive Director`,
+      `Thanks so much,\n${WHO}`,
+    ],
     towards: [
       `This notice was issued to ${WHO} in May.`,
       `on behalf of ${WHO}`,
