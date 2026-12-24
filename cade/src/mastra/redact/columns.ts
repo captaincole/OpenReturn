@@ -24,12 +24,12 @@ export interface Labeled {
   label: string;
   says: NameLabel;
   /* Read as far as they are asked for: each of a thousand labels may stand over all lines after it. */
-  values(): Generator<{ cell: Cell; row: Cell[] }>;
+  values(): Generator<{ cell: Cell; row: Cell[]; isApart: boolean }>;
 }
 
 /*
  * The cells under a label, from the first that is no part of it: right under each other, but
- * for one line that is empty or another column's.
+ * for one line that is empty or another column's (`isApart`).
  */
 function* valuesOf(rows: Cell[][], row: number, label: Cell): ReturnType<Labeled["values"]> {
   let lines = 0;
@@ -42,7 +42,7 @@ function* valuesOf(rows: Cell[][], row: number, label: Cell): ReturnType<Labeled
       if (!cell || (goesOn(cell.text) && (rest -= 1) >= 0)) continue;
       isFirst = false;
     }
-    if (cell) yield { cell, row: cells };
+    if (cell) yield { cell, row: cells, isApart };
     else if (isApart) break;
     isApart = !cell;
   }
