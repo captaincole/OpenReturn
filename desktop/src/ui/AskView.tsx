@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Jurisdiction } from "../../../cade/src/mastra/canon/jurisdictions";
 import { askQuestion, readAskThread, type AskTurn } from "../core/askTurn";
 import type { AskThreadRecord, FilingStore } from "../core/filingStore";
@@ -10,10 +10,14 @@ export function AskView(props: {
   store: FilingStore;
   /** Canon has a judge model and the reference library. */
   canonReady: boolean;
+  /** The open question. The app keeps it, so it is still open after a look at the law. */
+  threadId: string | null;
+  onThread: (threadId: string | null) => void;
+  onOpenLaw: (blockId: string) => void;
 }) {
-  const { store, canonReady } = props;
+  const { store, canonReady, onOpenLaw } = props;
+  const { threadId: activeThreadId, onThread: setActiveThreadId } = props;
   const [threads, setThreads] = useState<AskThreadRecord[]>([]);
-  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [turns, setTurns] = useState<AskTurn[]>([]);
   const [question, setQuestion] = useState("");
   const [federalOn, setFederalOn] = useState(true);
@@ -32,14 +36,14 @@ export function AskView(props: {
   }, [busy]);
   const [error, setError] = useState<string | null>(null);
 
-  async function refreshThreads() {
+  const refreshThreads = useCallback(async () => {
     const list = await store.listAskThreads();
     setThreads(list);
-  }
+  }, [store]);
 
   useEffect(() => {
     void refreshThreads();
-  }, []);
+  }, [refreshThreads]);
 
   useEffect(() => {
     if (!activeThreadId) {
@@ -173,7 +177,7 @@ export function AskView(props: {
           )}
 
           {turns.map((turn) => (
-            <AskAnswer key={turn.id} turn={turn} />
+            <AskAnswer key={turn.id} turn={turn} onOpenLaw={onOpenLaw} />
           ))}
 
           {busy && (

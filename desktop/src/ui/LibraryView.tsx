@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { lawPlaceOf, lawSourceOf } from "../canonHost/lawReader";
 import { searchLibrary, type LibraryHit } from "../canonHost/librarySearch";
 import type {
   CorpusLibrary,
@@ -9,9 +10,26 @@ import type {
   LibraryDocument,
   LibrarySection,
 } from "../kernel/types";
+import { ChartPicture } from "./ChartPicture";
+import { LawCitation } from "./LawCitation";
+import { LawReader } from "./LawReader";
+import type { LawTrail } from "./useLawTrail";
 
-export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: CorpusStatus | null }) {
-  const { kernel, corpusStatus } = props;
+const SECTION_EXAMPLE = { "law:federal": "469(g) or 1.469-5T", "law:CA": "17041(a)" };
+
+/* On the California tab a bare number is California's: "17041" is "CA 17041". */
+function citationTyped(library: CorpusLibrary, typed: string): string {
+  const text = typed.trim();
+  const isNumber = text[0] >= "0" && text[0] <= "9";
+  return library === "law:CA" && isNumber ? `CA ${text}` : text;
+}
+
+export function LibraryView(props: {
+  kernel: DesktopKernel;
+  corpusStatus: CorpusStatus | null;
+  law: LawTrail;
+}) {
+  const { kernel, corpusStatus, law } = props;
   const [library, setLibrary] = useState<CorpusLibrary>("corpus");
   const [searchQuery, setSearchQuery] = useState("");
   const [jurisdictionFilter, setJurisdictionFilter] = useState<"all" | Jurisdiction>("all");
@@ -78,6 +96,11 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
       setSearchHits(null);
       return;
     }
+    const cited = library === "corpus" ? null : lawPlaceOf(citationTyped(library, searchQuery));
+    if (cited) {
+      law.go(cited);
+      return;
+    }
     setSearching(true);
     setError(null);
     try {
@@ -121,7 +144,7 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
   }
 
   /* What is typed filters the titles at once; Enter searches the text itself. */
-  const typed = searchQuery.trim().toLowerCase();
+  const typed = library === "corpus" ? searchQuery.trim().toLowerCase() : "";
   const publisherOf: Record<Jurisdiction, string> = { federal: "IRS", CA: "FTB" };
   const filteredDocs = docs.filter((document) => {
     const inJurisdiction =
@@ -131,6 +154,11 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
     const inTitle = !typed || document.title.toLowerCase().includes(typed);
     return inJurisdiction && inTitle;
   });
+
+  if (law.place)
+    return (
+      <LawReader place={law.place} backLabel={law.backLabel} onGo={law.go} onBack={law.back} />
+    );
 
   if (selectedDoc) {
     return (
@@ -181,13 +209,10 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
             <div className="flex-1 overflow-y-auto px-8 pb-8">
               <div className="mx-auto max-w-[740px] space-y-4">
                 {blocks.map((block) => (
-                  <p
-                    key={block.blockId}
-                    title={block.blockId}
-                    className="text-[15.5px] leading-[1.7] whitespace-pre-wrap"
-                  >
-                    {block.text}
-                  </p>
+                  <div key={block.blockId} title={block.blockId}>
+                    <p className="text-[15.5px] leading-[1.7] whitespace-pre-wrap">{block.text}</p>
+                    <ChartPicture blockId={block.blockId} />
+                  </div>
                 ))}
                 {blocks.length === 0 && (
                   <div className="text-[14.5px]" style={{ color: "var(--text-tertiary)" }}>
@@ -281,7 +306,11 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
                 setSearchQuery(event.target.value);
                 setSearchHits(null);
               }}
-              placeholder="Type to find a document by title. Press Enter to search the text."
+              placeholder={
+                library === "corpus"
+                  ? "Type to find a document by title. Press Enter to search the text."
+                  : `Type a section, such as ${SECTION_EXAMPLE[library]}, or words to search for.`
+              }
               className="desktop-input min-w-0 flex-1"
             />
             <button
@@ -327,7 +356,12 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
                     className="text-[14.5px] font-semibold"
                     style={{ color: "var(--accent-fg)" }}
                   >
-                    {hit.citation}
+                    <LawCitation
+                      blockId={hit.blockId}
+                      onOpen={(citation) => law.go({ kind: "section", citation })}
+                    >
+                      {hit.citation}
+                    </LawCitation>
                   </div>
                 </div>
                 <p
@@ -351,7 +385,11 @@ export function LibraryView(props: { kernel: DesktopKernel; corpusStatus: Corpus
               {filteredDocs.map((doc) => (
                 <button
                   key={doc.docId}
-                  onClick={() => setSelectedDoc(doc)}
+                  onClick={() =>
+                    library === "corpus"
+                      ? setSelectedDoc(doc)
+                      : law.go({ kind: "contents", source: lawSourceOf(doc) })
+                  }
                   className="flex w-full items-baseline justify-between gap-4 border-b px-4 py-2.5 text-left last:border-b-0 hover:bg-[var(--bg-hover)]"
                 >
                   <span className="min-w-0 truncate text-[14px]">{doc.title}</span>

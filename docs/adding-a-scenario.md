@@ -77,16 +77,18 @@ model.
 
 - **5a. Fact kind.** The row shape and key rules, in
   `engine/src/facts/kinds/`, exported from `facts/index.ts`.
-- **5b. Ingest tool.** A typed tool in `src/mastra/tools/ingest/` (see
+- **5b. Ingest tool.** A typed tool in `cade/src/mastra/tools/ingest/` (see
   `ingest1099R.ts`) that writes the facts.
 - **5c. Cade skill.** Attach the tool (`tools: { ... }`) and its document rules
-  to a skill in `src/mastra/skills/` and register that skill in
-  `src/mastra/skills/index.ts` (`ingestTools` picks up its tools automatically).
+  to a skill in `cade/src/mastra/skills/` and register that skill in
+  `cade/src/mastra/skills/index.ts` (`ingestTools` picks up its tools automatically).
+- **5d. The app.** Give the document to Cade in the desktop app
+  (`npm run desktop`), and check each value in the return's Ledger.
 
 **A new output form** (full checklist:
 [Adding a form](../engine/README.md#adding-a-form)):
 
-- **5d. Assets.** `blank.pdf` and `instructions.meta.json` (with the
+- **5e. Assets.** `blank.pdf` and `instructions.meta.json` (with the
   instructions' `sourceUrl` and `sha256`; the instructions file itself is
   not committed) in `sources/<year>/forms/<jurisdiction>/<short>/`.
   For FTB instructions that are a web page, `npm run corpus -- add-html`
@@ -94,22 +96,22 @@ model.
   Then build the catalog (it lands next to the bindings) with the
   `catalog-form-fields` skill (`/catalog-form-fields <form> --title="…"`), and sync the
   corpus: `npm run corpus -- sync`.
-- **5e. Engine form.** `types.ts`, `filingInfo.ts`, and `bindings.ts` in
+- **5f. Engine form.** `types.ts`, `filingInfo.ts`, and `bindings.ts` in
   `engine/src/<jurisdiction>/<short>/`. The `register-form` skill writes
-  them with no bindings, plus the resolver and the registry entry (5f, 5g). Draft the bindings with the
+  them with no bindings, plus the resolver and the registry entry (5g, 5h). Draft the bindings with the
   `write-binding-rules` skill in Claude Code (`/write-binding-rules <form> [lines]`),
   then check them by hand.
   All money math goes through `engine/src/money.ts`.
-- **5f. Resolver.** Write the must-file rule, and list each answer the
+- **5g. Resolver.** Write the must-file rule, and list each answer the
   form reads in `missingInputs`, so Cade asks for it.
-- **5g. Registry.** Add a `makeFormSpec` entry to the jurisdiction's
+- **5h. Registry.** Add a `makeFormSpec` entry to the jurisdiction's
   `index.ts`. Then make the form's catalog-fill golden:
   `npx tsx tests/golden/catalogFill.ts --form-id=<id> --update`, and look at the
   PDF it writes.
 
 **A new field on an existing document or form:** add it to the fact
 kind and the ingest tool schema (5a–5b), then to the binding that reads
-it (5e).
+it (5f).
 
 ### 6. Create `expected.ts` and run the scenario
 
@@ -173,8 +175,8 @@ flowchart TD
   S2 --> S3[Step 3: facts.ts + decisions.ts]
   S3 --> S4[Step 4: Research new documents and fields]
   S4 --> S5{Step 5: What is new?}
-  S5 -->|input document| D[5a fact kind<br/>5b ingest tool<br/>5c Cade]
-  S5 -->|output form| F[5d assets + corpus<br/>5e engine form<br/>5f resolver<br/>5g registry]
+  S5 -->|input document| D[5a fact kind<br/>5b ingest tool<br/>5c Cade<br/>5d the app]
+  S5 -->|output form| F[5e assets + corpus<br/>5f engine form<br/>5g resolver<br/>5h registry]
   S5 -->|nothing| S6
   D --> S6[Step 6: expected.ts + run]
   F --> S6
@@ -215,5 +217,4 @@ flowchart TD
 `npm test` runs before every commit and checks values only. `npm run
 test:pdf` must pass before a pull request merges. Run the desktop window
 tests after a change to a screen, the agent tools, or document generation,
-and the E2E test after a change to the agent tools. It still runs through the retired
-web app, because it is the only test of a whole intake with a real model.
+and the intake with a real model after a change to the agent tools.

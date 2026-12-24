@@ -12,7 +12,9 @@ integration, golden, and the scenarios) are in
 | `integration/` | Agent code over engine output. | `npm run test:integration` |
 
 `unit/boundary.test.ts` fails if Cade imports Canon's code or opens
-corpus.db; Cade reaches Canon only over MCP.
+corpus.db. Cade reaches Canon over MCP, or through the calls the desktop
+app gives it. The tests of Cade in the desktop app are in
+[`desktop/tests/`](../../desktop/tests/).
 
 No test file goes under `src/` or `scripts/`; `unit/layout.test.ts` fails
 on one. Scenario data comes from `@openreturn/engine/scenarios`

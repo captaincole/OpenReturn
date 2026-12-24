@@ -44,8 +44,10 @@ So a change to a tool, a prompt, a judge or a form arrives with no work here. Th
 | Documents | Your W-2s, 1099s and other files, read once and used in each return |
 | Analyze a Return | A filed return of anybody, read and explained; it never changes your own |
 | Ask the Tax Code | Canon's answers, with the quotes they stand on |
-| Reference Library | The IRS and FTB documents, and the law |
+| Reference Library | The IRS and FTB documents with their charts, and the law, section by section |
 | Summary, Talk to Cade, Deductions, Forms & PDFs, Ledger | One return: its result, its two conversations, its filled forms, and each fact and decision |
+
+In the sidebar, the arrow of a return shows or hides its screens, the pencil renames it, and the bin deletes it. A deleted return cannot come back.
 
 ## Test it
 
@@ -59,5 +61,7 @@ npm --prefix desktop run e2e                                    # drives the rea
 `npm --prefix desktop run e2e:app` leaves one test window open, so later `e2e` runs use it. GitHub runs all four on each pull request.
 
 `npm --prefix desktop run e2e:intake` takes two made-up taxpayers through a whole intake with a real model, in a test window that you started with a model key. It writes `desktop/.scratch/intake/<name>/summary.md`. It costs model calls, so GitHub does not run it.
+
+`npm --prefix desktop run pictures` takes the pictures of the guides again (`static/screenshots/desktop-*.png`), with made-up people. Run it after a change to a screen, and look at each picture before you commit it. The two that show an answer of a model need a test window that you started with a key; without one they stay as they are.
 
 [The experiment log](../docs/desktop-experiment-log.md) has the measurements and what we learned.

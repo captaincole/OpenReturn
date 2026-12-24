@@ -1,6 +1,6 @@
 /*
  * Cade in the desktop app is Cade's own code: the same tools, skills and
- * instructions as the web app's agents (cade/src/mastra/agents/cade.ts and
+ * instructions as the Mastra agents (cade/src/mastra/agents/cade.ts and
  * cadeDeductions.ts), run by the desktop's loop (core/agent.ts) instead of
  * Mastra's. A tool keeps its id as its name, as Mastra names it to the model.
  */

@@ -1,7 +1,7 @@
 /*
  * The state of the deductions conversation, for its two readers: Cade
- * (get-deductions) and the web app (the Deductions tab and the card on the
- * return page, through /app/state). Every number is the engine's. Pure.
+ * (get-deductions) and the app's Deductions screen. Every number is the
+ * engine's. Pure.
  */
 
 import type { EvaluatedScenario } from "@openreturn/engine";
@@ -34,7 +34,7 @@ export function deductionsState(scenario: EvaluatedScenario) {
 }
 
 /*
- * What the web app reads: Cade's state, the expenses the taxpayer named at the
+ * What the app reads: Cade's state, the expenses the taxpayer named at the
  * open door, and the closing's paragraph and records. The paragraph says
  * "Deductions are done", so it is null until the conversation is closed.
  */
