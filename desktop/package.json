@@ -16,6 +16,7 @@
     "e2e:app": "node e2e/startApp.ts",
     "e2e:intake": "wdio run e2e/intake.conf.ts",
     "eval:ingest": "node evals/ingest/run.ts",
+    "eval:prior-year": "node evals/prior-year/run.ts",
     "trace": "node scripts/trace.ts",
     "pictures": "wdio run e2e/pictures.conf.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p e2e"

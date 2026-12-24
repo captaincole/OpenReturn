@@ -25,7 +25,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe("cade boundary", () => {
-  const files = ["src", "scripts", "evals"].flatMap((dir) => sourceFiles(join(AGENT_ROOT, dir)));
+  const files = ["src", "scripts"].flatMap((dir) => sourceFiles(join(AGENT_ROOT, dir)));
 
   it("has source files to check", () => {
     expect(files.length).toBeGreaterThan(10);

@@ -41,7 +41,7 @@ So a change to a tool, a prompt, a judge or a form arrives with no work here. Th
 | Screen | What it shows |
 | --- | --- |
 | Home | Your returns, each with its refund or amount owed |
-| Documents | Your W-2s, 1099s and other files, read once and used in each return |
+| Documents | Your W-2s, 1099s, last year's return and other files, read once and used in each return |
 | Analyze a Return | A filed return of anybody, read and explained; it never changes your own |
 | Ask the Tax Code | Canon's answers, with the quotes they stand on |
 | Reference Library | The IRS and FTB documents with their charts, and the law, section by section |

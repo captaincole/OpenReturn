@@ -1,4 +1,4 @@
-import type { FilingRecord, OpenQuestionRecord, PriorYearRunRecord } from "../core/filingStore";
+import type { FilingRecord, OpenQuestionRecord } from "../core/filingStore";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { NavSection } from "./App";
 import { formatMoney } from "./format";
@@ -9,24 +9,11 @@ export function OverviewView(props: {
   openQuestions: OpenQuestionRecord[];
   /** Readings on the document shelf for this tax year that this return has not taken. */
   documentsToUse: number;
-  priorYearRuns: PriorYearRunRecord[];
-  priorYearBusyStage: string | null;
-  onUploadPriorYearPdf: (file: File) => void;
   onAttachRequiredDoc: (attachmentKey: string, file: File) => void;
   onNavigate: (section: NavSection) => void;
   onSelectForm: (formId: string) => void;
 }) {
-  const {
-    filing,
-    summary,
-    openQuestions,
-    priorYearRuns,
-    priorYearBusyStage,
-    onUploadPriorYearPdf,
-    onAttachRequiredDoc,
-    onNavigate,
-    onSelectForm,
-  } = props;
+  const { filing, summary, openQuestions, onAttachRequiredDoc, onNavigate, onSelectForm } = props;
 
   if (!filing) {
     return (
@@ -316,36 +303,10 @@ export function OverviewView(props: {
               >
                 Last year&apos;s return ({(filing.taxYear ?? 2025) - 1})
               </h2>
-              <label className="desktop-btn cursor-pointer">
-                <span>
-                  {priorYearBusyStage
-                    ? "Ingesting…"
-                    : summary?.priorYear.hasPriorYearReturn
-                      ? "Upload Another PDF"
-                      : "Upload 2024 Return PDF"}
-                </span>
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  disabled={priorYearBusyStage !== null}
-                  className="hidden"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) onUploadPriorYearPdf(file);
-                    event.target.value = "";
-                  }}
-                />
-              </label>
+              <button onClick={() => onNavigate("documents")} className="desktop-btn">
+                {summary?.priorYear.hasPriorYearReturn ? "Open Documents" : "Add it in Documents"}
+              </button>
             </div>
-
-            {priorYearBusyStage && (
-              <div
-                className="mb-3 rounded-lg border px-4 py-2.5 text-[14px]"
-                style={{ background: "var(--bg-active)", color: "var(--accent-fg)" }}
-              >
-                {priorYearBusyStage}
-              </div>
-            )}
 
             {summary?.priorYear.hasPriorYearReturn ? (
               <div className="rounded-xl border p-4" style={{ background: "var(--bg-panel)" }}>
@@ -430,14 +391,9 @@ export function OverviewView(props: {
                 className="rounded-xl border p-4 text-[14px] leading-relaxed"
                 style={{ background: "var(--bg-panel)", color: "var(--text-secondary)" }}
               >
-                Upload last year&apos;s Federal or California return PDF to automatically derive
-                2025 carryovers (capital losses, Form 2210/FTB 5805 prior-year tax, overpayment
-                applied) and pre-fill your Schedule 1 &amp; intake checklist.
-                {priorYearRuns[0]?.error && (
-                  <div className="mt-2 text-[13px]" style={{ color: "var(--danger-fg)" }}>
-                    Last ingest error: {priorYearRuns[0].error}
-                  </div>
-                )}
+                Add last year&apos;s federal and California return to Documents, as a PDF. This
+                return then takes what carries over from it: capital losses, last year&apos;s tax
+                for the underpayment penalty, an overpayment applied to this year.
               </div>
             )}
           </div>

@@ -1,0 +1,91 @@
+/*
+ * The one reader of a filed return, for both places that take one: Documents (the person's own
+ * last return) and Analyze a Return (anybody's). The reader is Cade's
+ * (cade/src/mastra/workflows/ingestPriorReturn); here it gets the app's model and pictures.
+ */
+import {
+  readFiledReturn,
+  type FiledReturnReading,
+  type ReadingStage,
+} from "../../../cade/src/mastra/workflows/ingestPriorReturn/readFiledReturn";
+import type { ReaderTools } from "../../../cade/src/mastra/workflows/ingestPriorReturn/readerTools";
+import type { DesktopKernel } from "../kernel/types";
+import { askStructured } from "./askStructured";
+import type { FilingRecord, FilingStore } from "./filingStore";
+import type { ModelConfig } from "./llm";
+import { renderPdfPages } from "./pdfRasterizer";
+import { tracedTransport } from "./trace";
+
+export type { FiledReturnReading };
+
+function toolsOf(kernel: Pick<DesktopKernel, "llm" | "db">, model: ModelConfig): ReaderTools {
+  return {
+    readsPdf: model.provider === "anthropic",
+    async ask({ name, instructions, parts, schema }) {
+      const { output, usage } = await askStructured({
+        transport: tracedTransport(kernel.llm, kernel.db, `read: ${name}`),
+        config: model,
+        name,
+        system: instructions,
+        parts,
+        schema,
+      });
+      return { output, inputTokens: usage?.input ?? 0, outputTokens: usage?.output ?? 0 };
+    },
+    async renderPages(bytes, pages, scale) {
+      const drawn = await renderPdfPages(bytes, pages, scale);
+      return drawn.map(({ pageNumber, pngBase64 }) => ({ page: pageNumber, base64Png: pngBase64 }));
+    },
+  };
+}
+
+function inWords({ stage, done, total }: ReadingStage): string {
+  return stage === "pages"
+    ? `Looking at each page: ${done} of ${total}`
+    : `Reading the forms: part ${Math.min(done + 1, total)} of ${total}`;
+}
+
+export function readReturnPdf(args: {
+  kernel: Pick<DesktopKernel, "llm" | "db">;
+  model: ModelConfig;
+  bytes: Uint8Array;
+  filename: string;
+  onStage?: (words: string) => void;
+}): Promise<FiledReturnReading> {
+  const { kernel, model, bytes, filename, onStage } = args;
+  return readFiledReturn({
+    tools: toolsOf(kernel, model),
+    bytes,
+    filename,
+    onStage: (stage) => onStage?.(inWords(stage)),
+  });
+}
+
+/** Null for a reading that an earlier version of the app stored: the file must be read again. */
+export function filedReturnIn(input: Record<string, unknown> | null): FiledReturnReading | null {
+  return Array.isArray(input?.facts) ? (input as unknown as FiledReturnReading) : null;
+}
+
+/** Records what was read in the return of the next year. No model call. */
+export async function recordFiledReturn(
+  store: FilingStore,
+  filing: FilingRecord,
+  reading: FiledReturnReading,
+): Promise<void> {
+  for (const { category, key, value, sourceNote } of reading.facts)
+    await store.recordFact(filing.id, filing.taxYear, { category, key, value, sourceNote });
+}
+
+/** The same reading with no Social Security number: the person studies somebody's return. */
+export function withoutSsns(reading: FiledReturnReading): FiledReturnReading {
+  const drop = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(drop);
+    if (typeof value !== "object" || value === null) return value;
+    const kept = Object.entries(value).filter(([key]) => key !== "ssn");
+    return Object.fromEntries(kept.map(([key, item]) => [key, drop(item)]));
+  };
+  return {
+    ...reading,
+    facts: reading.facts.map((fact) => ({ ...fact, value: drop(fact.value) })),
+  };
+}
