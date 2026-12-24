@@ -248,6 +248,7 @@ describe("where a value under a label begins and ends", () => {
     ]);
     expect(names("Last name: Price Phone: 505-555-0186")).toEqual(["Price"]);
     expect(names("Name: Dana Lee Price $240.50")).toEqual(["Dana", "Lee", "Price"]);
+    expect(names("Received from: Rose Banks Check No. 1023")).toEqual(["Rose", "Banks"]);
     expect(names("For: Taekwondo Classes $300")).toEqual([]);
     expect(names("For: Kestrel Mesa in 2024")).toEqual([]);
     expect(names("Total: 5\nClient: Okonedo Adeyemi")).toEqual(["Okonedo", "Adeyemi"]);

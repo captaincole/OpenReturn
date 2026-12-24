@@ -52,11 +52,13 @@ function* valuesOf(rows: Cell[][], row: number, label: Cell): ReturnType<Labeled
  */
 const NEXT_LABEL = /^ ?(?:[^\s:]+ ){0,3}[^\s:]*(?<!\d):/;
 /* "$240.50", "# 8841", "(1)", "KM-884120" */
-const NUMBER = `(?:# ?|\\()?(?:\\$|\\p{Lu}{1,4}-?)?[\\dXx*${TOKEN_CHAR}]`;
+const NUMBER = `(?:# ?|\\()?(?:\\$|\\p{Lu}{1,4}-?(?=\\d))?[\\dXx*${TOKEN_CHAR}]`;
 const NUMBERED = new RegExp(`^(?:\\p{L}+\\.? ){1,3}${NUMBER}`, "u");
 /* The same right behind a name that needs no label to be one. "Pier 1 Imports" goes on. */
 const THEN_NUMBERED = new RegExp(`^ (?:[#$]|(?=\\p{Lu})(?:\\p{L}+\\.? ){1,3}${NUMBER})`, "u");
-const COUNTS = /^\.? (?:No\.? ?\S{0,9}\d|[#$])/i;
+/* "Invoice No. 4471", "Check # 1023", "Donation $240.50": what stands behind the last word of a label. */
+const NO = /^\.? No\. ?\S{0,9}\d/i;
+const COUNTS = /^\.? (?:No ?\d|[#$])/i;
 export function valueEnd(src: string, start: number): number {
   const newline = src.indexOf("\n", start);
   const line = newline < 0 ? src : src.slice(0, newline);
@@ -66,11 +68,10 @@ export function valueEnd(src: string, start: number): number {
     if (index === 0) return false;
     const after = line.slice(word.end);
     if (FORM_WORDS.has(word.key) || (after[0] === ":" && isWord(word))) return true;
-    /* "Donation $240.50" after a sure last name. In "Dana Lee Price $240.50" the word may be the name. */
+    /* In "Dana Lee Price $240.50" the word may be the name: only after a sure last name. */
     const { text, key } = words[index - 1];
-    return (
-      index > 1 && !isEverydayText(text) && !isGiven(key) && isWord(word) && COUNTS.test(after)
-    );
+    const isSure = !isEverydayText(text) && !isGiven(key);
+    return index > 1 && isWord(word) && (NO.test(after) || (isSure && COUNTS.test(after)));
   });
   const own = label < 0 ? words : words.slice(0, label);
   const next = label < 0 ? end : words[label].start;
