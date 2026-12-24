@@ -2,7 +2,16 @@ import { OPENING } from "./grid";
 import type { Found } from "./idFields";
 import { answersTo, asksYes } from "./idQuestion";
 import { FIRM, NO_NAME } from "./nameLabels";
-import { inSlot, isBusiness, isSomeone, isWrap, looksNamed, type Person, personAt } from "./people";
+import {
+  inSlot,
+  isBusiness,
+  isSomeone,
+  isWrap,
+  looksNamed,
+  type Person,
+  personAt,
+  type Piece,
+} from "./people";
 import {
   fold,
   hasCapital,
@@ -40,6 +49,9 @@ const KNOWN_TO =
 /* Who a statement speaks of. */
 const ROLE = `borrower|student|participant|recipient|payee|partner|claimant|beneficiary|customer|representative|executive|advisor|adviser|executor|applicant|agent|attorney|owner|holder|taxpayer|insured|annuitant|debtor|employee|individual|seller|buyer|spouse|daughter|son|child|client|patient|donor|officer|${KNOWN_TO}`;
 
+/* What has a name and is no one. */
+const THING = `(?:${FIRM}|form|file|fund|plan|street|county|city|insurer|insurance|trust|agency|account|property|activity)`;
+
 const RELATIVE = `(?<![\\w-])(?:ex-|half-|step-)?(?:${KIN})s?(?:-in-laws?)?`;
 const WHICH = "(?:full|first|last|legal|middle|maiden|given|family)";
 const NAME_OF = `(?:(?:${WHICH}|and) )*names?`;
@@ -71,10 +83,13 @@ type Takes =
   | "someone";
 
 export const CUES = {
-  /* "my last name is", "my kids' names are", "the last name on my card is", "her maiden name, it's", "I go by" */
+  /*
+   * "my last name is", "my kids' names are", "the last name on my card is", "her maiden
+   * name, it's", "I go by", "first name is Hung and last is Do".
+   */
   name: {
     after: cue(
-      `(?:(?:my|our|his|her|their|${RELATIVE}(?:['\u2019]?s?['\u2019]?)) ${NAME_OF}|(?:${WHICH} )+names?)(?: (?:on|as|in) (?:\\p{L}+ ){1,3}(?:is|was)|, it['\u2019]?s|['\u2019]s| is| are| was| were)|go(?:es)? by|chang(?:e|ed|ing) (?:my|our|his|her|their) ${NAME_OF} (?:from|to)`,
+      `(?:(?:my|our|his|her|their|${RELATIVE}(?:['\u2019]?s?['\u2019]?)) ${NAME_OF}|(?:${WHICH} )+names?)(?: (?:on|as|in) (?:\\p{L}+ ){1,3}(?:is|was)|, it['\u2019]?s|['\u2019]s| is| are| was| were)|go(?:es)? by|(?<=names? is \\p{L}+,? and (?:my )?)${WHICH}(?: name)? is|chang(?:e|ed|ing) (?:(?:my|our|his|her|their|${RELATIVE}['\u2019]?s) )+${NAME_OF} (?:from|to)`,
     ),
     takes: "any",
   },
@@ -88,7 +103,7 @@ export const CUES = {
   /* "my son Chance Long": with a capital nothing else stands there. */
   kinNamed: {
     after: new RegExp(
-      `(?<![\\w-])(?:[Mm]y|[Oo]ur|his|her|their) (?:ex-)?(?:${KIN}) (?=\\p{Lu}\\p{Ll})`,
+      `(?<![\\w-])(?:[Mm]y|[Oo]ur|his|her|their) (?:ex-)?(?:${KIN}|boy|girl) (?=\\p{Lu}\\p{Ll})`,
       "gu",
     ),
     takes: "any",
@@ -118,7 +133,13 @@ export const CUES = {
     ),
     takes: "someone",
   },
-  role: { after: cue(`(?:${ROLE})s?${IS}`), takes: "whole" },
+  role: { after: cue(`(?:${ROLE}|(?<!${THING} )name)s?${IS}`), takes: "whole" },
+  /* In a line of its own under a letter. */
+  closing: {
+    after:
+      /(?=\p{Lu})(?<=\b(?:thanks|thank you|regards|sincerely|yours|truly|best|cheers)[,.!]?[ \t]*\n\s*)/giu,
+    takes: "whole",
+  },
   towards: {
     after: cue(
       "(?:(?:issued|furnished|provided|prepared|paid|allocated|sent|written|addressed|titled|payable|reported|belongs?|given|awarded|distributed|payments?|notice|letter) (?:to|for)" +
@@ -144,10 +165,13 @@ function smallAt(src: string, from: number, unknown: boolean): Person | undefine
   const [first, second] = person.words;
   if (!first || first.start !== from || NO_NAME.has(first.key) || isEverydayText(first.text))
     return undefined;
-  const last = second?.start === first.end + 1 && !isEverydayText(second.text);
-  if (last && isGiven(first.key)) return { words: [first, second], end: second.end };
-  const whole =
-    GOES_ON.test(src.slice(first.end, first.end + 9)) && !/(?:ed|ing|ly)$/.test(first.key);
+  const last =
+    second?.start === first.end + 1 && (!isEverydayText(second.text) || isShortName(second.text));
+  const ends = ({ end, key }: Piece) =>
+    GOES_ON.test(src.slice(end, end + 9)) && !/(?:ed|ing|ly)$/.test(key);
+  if (last && (isGiven(first.key) || (unknown && ends(second))))
+    return { words: [first, second], end: second.end };
+  const whole = ends(first);
   return isGiven(first.key) || (unknown && whole) ? { words: [first], end: first.end } : undefined;
 }
 
@@ -218,23 +242,34 @@ const afterCues = (src: string): Span[] =>
 const RUN = "\\p{Lu}[\\p{L}\\p{M}'\u2019-]*";
 const CAPITALS = new RegExp(`${WORD_START}(?:${RUN}\\.? ){0,3}${RUN}$`, "u");
 const TURNED = new RegExp(`${WORD_START}(?:${RUN}\\.?,?\\s+){0,5}${RUN}\\.?$`, "u");
+/* Where a sentence or a part of one starts: who stands there does what comes next. */
+const SUBJECT =
+  /(?:^|[.!?;:,(\n]|(?<![\p{L}'\u2019])(?:so|because|that|since|if|when|while|where|and|but|both|between|hope|think|believe|guess|know|say|said|also|(?<!(?:i|we|you|he|she|they) )(?:did|do|are|can|could|should|will|would)))\s*$/iu;
+/* A given name that is no other word, or any name that no verb and no article has before it. */
+function isSubject(src: string, start: number, person: Person): boolean {
+  if (person.words.some(({ key }) => isGiven(key) && !isEveryday(key))) return true;
+  return SUBJECT.test(src.slice(Math.max(0, start - 20), start)) && !isAcronym(person);
+}
+type Fits = (src: string, start: number, person: Person) => boolean;
 /* What says that a name stands right before it. */
 export const BEFORE = {
   /* "Dana Whitfield (SSN …)", "…, date of birth" */
   id: {
     next: /(?<!\s)\s*[(,]\s*(?:SSN|TIN|ITIN|Social\s+Security|Tax(?:payer)?\s+I[Dd]|[Tt]axpayer\s+[Ii]dentification|date\s+of\s+birth|DOB|born\b)/g,
     run: TURNED,
-    whole: false,
+    fits: () => true,
   },
-  /* "Dana is my wife", "Lee and I", "add Dana as my dependent", "Okonedo is my last name" */
+  /* "Dana is my wife", "add Dana as my dependent", "Okonedo is my last name" */
   kin: {
     next: new RegExp(
-      `,? (?:is|that['\u2019]s) my (?:${WHICH} |sur)*name\\b|(?: is(?:n['\u2019]t)?| be|,| \\() ?(?:my|our) (?:${KIN}|dependent)\\b| and (?:I|me)\\b| (?:is )?an? qualifying (?:child|relative)|['\u2019]s (?:birthday|SSN|wife|husband|mom|dad|mother|father|kids?|school)\\b| as (?:my|our|an?|his|her) (?:${KIN}|dependent|beneficiary|qualifying)\\b`,
+      `,? (?:is|that['\u2019]s) my (?:${WHICH} |sur)*name\\b|(?: is(?:n['\u2019]t)?| be|,| \\() ?(?:my|our) (?:${KIN}|dependent)\\b| (?:is )?an? qualifying (?:child|relative)|['\u2019]s (?:birthday|SSN|wife|husband|mom|dad|mother|father|kids?|school)\\b| as (?:my|our|an?|his|her) (?:${KIN}|dependent|beneficiary|qualifying)\\b`,
       "g",
     ),
     run: CAPITALS,
-    whole: false,
+    fits: () => true,
   },
+  /* "Lee and I file jointly", and not "I took an RMD and I gave it away". */
+  andI: { next: / and (?:I|me)\b/g, run: CAPITALS, fits: isSubject },
   /* "Dana Whitfield is our landlord", "… 's W-2", "… works nights", "… can claim the kids" */
   whole: {
     next: new RegExp(
@@ -242,12 +277,12 @@ export const BEFORE = {
       "gu",
     ),
     run: CAPITALS,
-    whole: true,
+    fits: (src, start, person) => isWhole(src, start, person) && isSomeone(person),
   },
-} satisfies Record<string, { next: RegExp; run: RegExp; whole: boolean }>;
+} satisfies Record<string, { next: RegExp; run: RegExp; fits: Fits }>;
 /* Words before the name that are none are left off: "Did Dana and I". */
 const beforeCues = (src: string): Span[] =>
-  Object.values(BEFORE).flatMap(({ next, run, whole }) =>
+  Object.values(BEFORE).flatMap(({ next, run, fits }) =>
     [...src.matchAll(next)].flatMap(({ index }) => {
       const from = Math.max(0, index - 80);
       const phrase = run.exec(src.slice(from, index));
@@ -260,14 +295,13 @@ const beforeCues = (src: string): Span[] =>
         start += word[0].length;
       }
       const person = personAt(src.slice(0, index), start);
-      const fits = whole ? isWhole(src, start, person) && isSomeone(person) : true;
-      return fits && named(src, start, person) ? spansOf(person) : [];
+      return named(src, start, person) && fits(src, start, person) ? spansOf(person) : [];
     }),
   );
 
 /* "Will Price here." at the start of a message. */
 const HERE =
-  /^(?:(?:hi|hello|hey|good \p{L}+|yes|yep|ok|okay|sure)\b[,.! ]*(?:cade\b[,.! ]*)?)?((?:\p{Lu}[\p{L}'\u2019-]+ ){1,3})(?:here|speaking)(?=[.,!?;\n]|$| (?:again|and|from)(?!\p{L}))/iu;
+  /^(?:(?:hi|hello|hey|good \p{L}+|yes|yep|ok|okay|sure)\b[,.! ]*(?:cade\b[,.! ]*)?)?((?:\p{Lu}[\p{L}'\u2019-]+ ){1,3})(?:here|speaking)(?=[.,!?;\n]|$| (?:(?:again|and|from)(?!\p{L})|[:;]))/iu;
 function atStart(src: string): Span[] {
   const match = HERE.exec(src);
   if (!match) return [];
@@ -287,7 +321,6 @@ export const namesInText = (src: string): Span[] => [
 /* Whether a question asks for a person's name. */
 const ASKS_NAME =
   /\b(?:sur)?names?\b|\bwho(?:['\u2019]s| is| are| was| am i)\b|\bwhose\b|\bwhich (?:one )?of you\b|\bwhat should i call you\b/i;
-const THING = `(?:${FIRM}|form|file|fund|plan|street|county|city|insurer|insurance|trust|agency|account|property|activity)`;
 const OF_THING = new RegExp(
   `\\b${THING}(?:['\u2019]s?)?\\b[^.?!]*\\bnames?\\b|\\bnames? of (?:the|your|this|that|each|any) (?:\\w+ )?${THING}\\b|\\bwho (?:is|was|are|were) (?:the|your) (?:\\w+ )?${THING}\\b`,
   "i",

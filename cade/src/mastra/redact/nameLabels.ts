@@ -7,7 +7,7 @@
 
 /* Who a form names. A person, as a rule. */
 const PERSON =
-  "taxpayer|employee|recipient|borrower|student|transferor|debtor|beneficiary|spouse|partner|shareholder|insured|donor|winner|preparer|designee|holder|owner|participant|payee|claimant|individual|dependent|child|children|seller|buyer|patient|annuitant|guarantor|decedent|representative|executive|contact|person|policyholder|member|customer|client|applicant|tenant|executor|guardian|parent|father|mother|witness|signer";
+  "taxpayer|employee|recipient|borrower|student|transferor|debtor|beneficiary|spouse|partner|shareholder|insured|donor|winner|preparer|designee|holder|owner|participant|payee|claimant|individual|dependent|child|children|seller|buyer|patient|annuitant|guarantor|decedent|representative|executive|contact|person|policyholder|member|customer|client|applicant|tenant|executor|guardian|parent|father|mother|witness|signer|subscriber|party";
 /* A business, as a rule. */
 const BUSINESS =
   "payer|payor|employer|lender|filer|creditor|partnership|corporation|cooperative|issuer|insurer|business|firm|trade|donee|bank|servicer|institution|school|college|university|trustee|custodian|provider|vendor|company|organization|charity|plan|fund|trust|estate|entity|agency|facility|landlord|contractor|merchant|requester|broker|brokerage|administrator|settlement agent|marketplace assigned issuer";
@@ -36,11 +36,13 @@ const BUSINESS_NAME = PARTY_NAME(BUSINESS);
 const ANY_NAME = /^(?:type or print )?names?(?: s)?\b/;
 const SIGNATURE = /\bsignatures?\b/;
 /* A label that is only the party: "Account holder", "PAYER", "Your Account Executive". */
-const LEAD = "(?:(?:your|primary|joint|account|tax matters|registered|contingent|care|the) )*";
-const BARE_PERSON = new RegExp(`^${LEAD}${words(PERSON)}$`);
+const LEAD =
+  "(?:(?:your|primary|joint|account|tax matters|registered|contingent|care|the|responsible|property|legal) )*";
+/* "Parent/Guardian" names one, and "Owner of Record". */
+const BARE_PERSON = new RegExp(`^${LEAD}(?:${words(PERSON)} )?${words(PERSON)}(?: of record)?$`);
 const BARE_BUSINESS = new RegExp(`^${LEAD}${words(BUSINESS)}$`);
 const ADDRESSED =
-  /^(?:(?:(?:sold|bill|billed|ship|shipped|mail|mailed|issued|paid|payable|sent) )?to|for|attn|attention|c o|dear|prepared for|pay to the order of|account of|re)$/;
+  /^(?:(?:(?:sold|bill|billed|ship|shipped|mail|mailed|issued|paid|payable|sent|make checks? payable) )?to|(?:donated|paid|received|prepared|submitted) (?:by|from)|for|attn|attention|c o|dear|prepared for|pay to the order of|account of|re)$/;
 
 export interface NameLabel {
   who: "person" | "business" | "either";

@@ -28,6 +28,7 @@ describe("every cue of the two tables", () => {
       `She kept her last name, it's ${WHO}`,
       `I go by ${WHO}`,
       `Please change my last name to ${WHO}`,
+      `Can you change my wife's name to ${WHO}?`,
     ],
     kin: [`My wife is ${WHO}.`, `daughter: ${WHO}`, `Our oldest, ${WHO}, is 18`],
     kinNamed: [`Can you add my son ${WORDS} as a dependent?`],
@@ -54,7 +55,9 @@ describe("every cue of the two tables", () => {
       `The borrower ${WHO} owes $400.`,
       `My landlord ${WHO} raised the rent`,
       `the payee on file: ${WHO} of`,
+      `single, name ${WHO}, a nurse`,
     ],
+    closing: [`Please check it.\nThanks,\n${WHO}`, `Sincerely,\n\n${WHO}\nExecutive Director`],
     towards: [
       `This notice was issued to ${WHO} in May.`,
       `on behalf of ${WHO}`,
@@ -67,7 +70,6 @@ describe("every cue of the two tables", () => {
     id: [`${WHO} (SSN 666-47-3826) is a partner`, `${WHO}, date of birth 4/12/1982`],
     kin: [
       `${WHO} is my wife.`,
-      `${WHO} and I moved`,
       `Please list ${WHO} as my spouse`,
       `They will claim ${WHO} as a qualifying child`,
       `Could ${WHO} be my dependent?`,
@@ -76,6 +78,7 @@ describe("every cue of the two tables", () => {
       `${WHO}'s birthday is in June`,
       `${WHO}, that's my last name`,
     ],
+    andI: [`${WHO} and I moved`, `Did ${WHO} and I miss it?`, `I hope ${WHO} and I qualify`],
     whole: [
       `${WHO} is our bank manager.`,
       `${WHO}'s W-2 is attached`,
@@ -172,6 +175,45 @@ describe("where a name is asked for, any word is one", () => {
   it("but not where a yes or a no was asked for", () => {
     expect(names("It matches", "Is the name on your W-2 right?")).toEqual([]);
   });
+});
+
+describe('what stands before "and I"', () => {
+  it.each([
+    ["We think Lee and I qualify", ["Lee"]],
+    ["June and I sold the house", ["June"]],
+    ["The house belongs to Dana and me", ["Dana"]],
+    ["It is held between Okonedo and me", ["Okonedo"]],
+  ])("a person: %j", (text, expected) => expect(names(text)).toEqual(expected));
+  it.each([
+    "I took an RMD and I gave it to charity",
+    "I got SSDI and I got a lump sum",
+    "I sold some RSUs and I'm lost",
+    "I did a Backdoor Roth and I need the form",
+    "I did Uber and I drove a lot",
+    "We bought Bitcoin and I sold it",
+    "We married in June and I changed jobs",
+    "I own a Tesla and I want the credit",
+  ])("a thing: %j", (text) => expect(names(text)).toEqual([]));
+});
+
+describe("in small letters, and in other words", () => {
+  it.each([
+    ["my wife dana ng works", ["dana", "ng"]],
+    ["spouse name okonedo adeyemi, nurse", ["okonedo", "adeyemi"]],
+    ["Mrs. adeyemi called", ["adeyemi"]],
+    ["mr and mrs long", ["long"]],
+    ["My wife (Okonedo) sells candles", ["Okonedo"]],
+    ["my boy Chance is 4", ["Chance"]],
+    ["first name is Dana and last is Do", ["Dana", "Do"]],
+    ["Okonedo here :) hi", ["Okonedo"]],
+  ])("%j", (text, expected) => expect(names(text)).toEqual(expected));
+  it.each([
+    "my spouse name field is blank",
+    "file name Budget Final",
+    "Sincerely,\nCustomer Service",
+    "my wife's name changed in June",
+    "our girl scouts troop",
+  ])("nothing in %j", (text) => expect(names(text)).toEqual([]));
 });
 
 describe("what no word of a name is", () => {

@@ -98,7 +98,7 @@ const TWO_LETTERS = new Set(
   db ea ed et gr lp ll md pc pm qy sd tn us va wv ss`.split(/\s+/),
 );
 export const isShortName = (text: string) =>
-  /^\p{Lu}\p{L}$/u.test(text) && !TWO_LETTERS.has(fold(text)) && !STATES.has(text.toUpperCase());
+  /^\p{L}{2}$/u.test(text) && !TWO_LETTERS.has(fold(text)) && !STATES.has(text.toUpperCase());
 const STATES = new Set(STATE_CODES);
 
 /* Verbs of every second sentence: in small letters never a name. */

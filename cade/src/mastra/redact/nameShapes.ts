@@ -33,11 +33,18 @@ const named = (src: string, start: number, person: Person) =>
 /* "Dr." after a word with a capital is a street: "12 Elm Dr. Reno". */
 const TITLED =
   /(?<![\p{L}\p{M}\d])(?:(?:Mrs?|Ms|Miss|Mx|Messrs|MRS?|MS)\b\.?|(?<!\p{Lu}[\p{L}'\u2019]* )Dr\.) (?=\p{L})/gu;
-const afterTitles = (src: string): Span[] =>
-  [...src.matchAll(TITLED)].flatMap(({ index }) => {
+/* "mrs. adeyemi called", all small: the word after it, whatever it is. */
+const TITLED_SMALL = /(?<![\p{L}\p{M}\d])(?:mrs?\.?|ms\.) (?=\p{Ll}{2})/giu;
+const afterTitles = (src: string): Span[] => [
+  ...[...src.matchAll(TITLED)].flatMap(({ index }) => {
     const person = personAt(src, index);
     return hasFormWord(person) ? [] : spansOf(person);
-  });
+  }),
+  ...[...src.matchAll(TITLED_SMALL)].flatMap(({ index }) => {
+    const person = personAt(src, index, { small: true });
+    return spansOf({ ...person, words: person.words.slice(0, 1) });
+  }),
+];
 
 /* Firms that are called after a person. Their name says nothing of the taxpayer's. */
 const FIRMS =

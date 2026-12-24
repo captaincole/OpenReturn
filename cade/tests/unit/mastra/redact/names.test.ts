@@ -146,6 +146,20 @@ describe("where a value under a label begins and ends", () => {
     expect(names(name, "borrower")).toEqual(name.split(" "));
     expect(names(`I'm ${name}, SSN 666-22-9518`)).toEqual(name.split(" "));
   });
+  it.each([
+    "Responsible Party",
+    "Parent/Guardian",
+    "Subscriber",
+    "Owner of Record",
+    "Property Owner",
+    "Received from",
+    "Donated by",
+    "Make checks payable to",
+  ])("under %j, which names a party", (label) => {
+    expect(names("Okonedo Adeyemi", labelFromPrint(label))).toEqual(["Okonedo", "Adeyemi"]);
+    expect(names(`${label}: Dana Whitfield`)).toEqual(["Dana", "Whitfield"]);
+    expect(names("Policy Terms", labelFromPrint(label))).toEqual([]);
+  });
   it.each(["Trade Description: Farming", "Additional information", "Not Provided", "TX ID: 42"])(
     "none in %j",
     (next) => expect(names(`Patient Name: ${next}`)).toEqual([]),
