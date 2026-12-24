@@ -187,6 +187,8 @@ export function ChatWorkspace(props: {
       onPlanChanged(wm.plan);
       await onStateMutated();
     } catch (err) {
+      /* The chat says what to do; the server's own words are for the page's console. */
+      console.error("[chat] the turn failed:", err);
       const msg = modelErrorText(err);
       setMessages((prev) => [
         ...prev,

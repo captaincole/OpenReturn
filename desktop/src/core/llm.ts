@@ -192,6 +192,13 @@ function toOpenAiMessages(system: string, messages: LlmMessage[]): unknown[] {
   return out;
 }
 
+/** A server that fails after its first words sends the reason as a line of the stream. */
+function stoppedAnswer(error: unknown): string {
+  const { message, type } = Object(error) as Record<string, unknown>;
+  const reason = [error, message, type].find((part) => part && typeof part === "string");
+  return `The provider stopped the answer: ${String(reason ?? "unknown error")}`;
+}
+
 /** Streams a single LLM turn (text + tool calls) over LlmTransport. */
 export async function streamModelTurn(args: {
   transport: LlmTransport;
@@ -346,8 +353,7 @@ async function streamAnthropic(args: {
             const delta = parsed.delta as Record<string, unknown> | undefined;
             if (typeof delta?.stop_reason === "string") stopReason = delta.stop_reason;
           } else if (type === "error") {
-            const problem = parsed.error as Record<string, unknown> | undefined;
-            streamError = `The provider stopped the answer: ${String(problem?.message ?? problem?.type ?? "unknown error")}`;
+            streamError = stoppedAnswer(parsed.error);
           }
         } catch {
           /* Ignore keep-alive or malformed partial SSE comments */
@@ -414,17 +420,16 @@ async function streamOpenAiCompatible(args: {
         streamError = event.message;
         return;
       }
-      if (event.type !== "data") return;
-      lineBuffer += event.chunk;
+      /* The last line may come without its line break. */
+      lineBuffer += event.type === "data" ? event.chunk : "\n";
       const lines = lineBuffer.split("\n");
       lineBuffer = lines.pop() ?? "";
       for (const raw of lines) {
-        const line = raw.trim();
-        if (!line.startsWith("data:")) continue;
-        const data = line.slice(5).trim();
-        if (!data || data === "[DONE]") continue;
+        /* Some servers send an error as bare JSON, or in a list. */
+        const data = raw.trim().replace(/^data:/, "");
         try {
-          const parsed = JSON.parse(data) as {
+          const [parsed] = [JSON.parse(data)].flat() as {
+            error?: unknown;
             choices?: Array<{
               delta?: {
                 content?: string;
@@ -435,7 +440,8 @@ async function streamOpenAiCompatible(args: {
                 }>;
               };
             }>;
-          };
+          }[];
+          if (parsed.error) streamError = stoppedAnswer(parsed.error);
           const delta = parsed.choices?.[0]?.delta;
           if (!delta) continue;
           if (typeof delta.content === "string" && delta.content.length > 0) {
@@ -454,7 +460,7 @@ async function streamOpenAiCompatible(args: {
             activeTools.set(tc.index, existing);
           }
         } catch {
-          /* Ignore keep-alives */
+          /* Ignore keep-alives and "[DONE]" */
         }
       }
     },
