@@ -117,6 +117,12 @@ export const IconPlus = (props: IconProps) => (
   </Svg>
 );
 
+export const IconMore = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" strokeWidth="2" strokeLinecap="round" />
+  </Svg>
+);
+
 export const IconSun = (props: IconProps) => (
   <Svg {...props}>
     <circle cx="8" cy="8" r="2.8" />

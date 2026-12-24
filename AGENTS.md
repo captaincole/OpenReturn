@@ -247,8 +247,9 @@ Limits worth remembering:
 
 ### Resetting user data
 
-Two paths:
-- **UI: Delete filing** (avatar menu) → `DELETE /app/filings/:id` — removes the filing's blob directory, cascades every domain row, deletes both Mastra threads (the return and its deductions). Start a fresh filing from the home page afterwards.
+Three paths:
+- **The desktop app:** the "⋯" next to a return in the sidebar → "Delete this return…" (`desktop/src/ui/ReturnMenu.tsx`). It removes the return's rows, its folder of files and both conversations; the files in Documents stay. A new table with a `filing_id` needs the cascade, or a line in the desktop's `FilingStore.deleteFiling`.
+- **The retired web app: Delete filing** (avatar menu) → `DELETE /app/filings/:id` — removes the filing's blob directory, cascades every domain row, deletes both Mastra threads (the return and its deductions). Start a fresh filing from the home page afterwards.
 - **API: `POST /app/session/reset`** → `resetCurrentUserData` in `cade/src/mastra/db/resetUserData.ts` — wipes the user's rows but keeps the filing + memberships. No UI button, and the web proxy does not forward it: call Cade at `:4111`.
 
 **Reference corpus and `sources/` always survive.** To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus -- sync` (or `npm run corpus -- fetch` for the prebuilt release). To nuke everything, delete both `.data/` directories (`cade/`, `canon/`) and re-run `npm run reset`.

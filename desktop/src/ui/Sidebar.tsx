@@ -20,6 +20,7 @@ import {
   IconSettings,
   IconSun,
 } from "./Icons";
+import { ReturnMenu } from "./ReturnMenu";
 
 type Icon = (props: { className?: string }) => React.JSX.Element;
 type NavEntry = readonly [NavSection, string, Icon, string];
@@ -78,6 +79,8 @@ export function Sidebar(props: {
   onNavigate: (section: NavSection) => void;
   onSelectFiling: (filingId: string) => void;
   onCreateBlank: () => void;
+  onRenameFiling: (filing: FilingRecord, title: string) => Promise<void>;
+  onDeleteFiling: (filing: FilingRecord) => Promise<void>;
   onToggleTheme: () => void;
 }) {
   const { section, filings, activeFiling, demoMode, userName, resolvedTheme, onNavigate } = props;
@@ -129,22 +132,29 @@ export function Sidebar(props: {
             const open = filing.id === activeFiling?.id;
             return (
               <div key={filing.id}>
-                <button
-                  onClick={() => props.onSelectFiling(filing.id)}
-                  className="mb-0.5 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[14px] font-semibold hover:bg-[var(--bg-hover)]"
-                  style={{ color: open ? "var(--text-primary)" : "var(--text-secondary)" }}
-                >
-                  <span
-                    className="inline-block w-3 text-[10px] transition-transform"
-                    style={{
-                      color: "var(--text-tertiary)",
-                      transform: open ? "rotate(90deg)" : undefined,
-                    }}
+                <div className="mb-0.5 flex items-center rounded-lg pr-1 hover:bg-[var(--bg-hover)]">
+                  <button
+                    onClick={() => props.onSelectFiling(filing.id)}
+                    className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left text-[14px] font-semibold"
+                    style={{ color: open ? "var(--text-primary)" : "var(--text-secondary)" }}
                   >
-                    ▶
-                  </span>
-                  <span className="truncate">{filing.title}</span>
-                </button>
+                    <span
+                      className="inline-block w-3 shrink-0 text-[10px] transition-transform"
+                      style={{
+                        color: "var(--text-tertiary)",
+                        transform: open ? "rotate(90deg)" : undefined,
+                      }}
+                    >
+                      ▶
+                    </span>
+                    <span className="truncate">{filing.title}</span>
+                  </button>
+                  <ReturnMenu
+                    filing={filing}
+                    onRename={(title) => props.onRenameFiling(filing, title)}
+                    onDelete={() => props.onDeleteFiling(filing)}
+                  />
+                </div>
                 {open &&
                   RETURN_NAV.map((entry) => (
                     <NavButton
