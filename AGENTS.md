@@ -6,9 +6,7 @@ This file is the guide for every coding agent and every person who works in this
 
 **OpenReturn** is an open-source desktop app: twin agents, Cade and Canon, prepare your US federal and California return or estimate on your own computer. Target user has W-2 income of $400k+/yr and $2–5M in investable assets, often with RSUs, K-1s, rental property, multi-state or foreign exposure, crypto, and meaningful charitable giving.
 
-**The desktop app (`desktop/`) is the product.** It runs Cade, Canon and the engine in one process, for one person, with no login. **The web app (`web/`) is retired** (2026-12-23) and will be removed. Add nothing to it, and build every new screen in the desktop app. Until the removal, a change to `cade/` or `canon/` must not break it: GitHub still runs its tests.
-
-**What the removal has to move first:** the desktop app imports `web/lib/taxPicture.ts`, `web/lib/format.ts` and `web/lib/inputWrites.ts`; `npm run form-graph` writes `web/data/form-graph.json`; and Prettier reads `web/app/globals.css` (`.prettierrc`).
+**The desktop app (`desktop/`) is the product, and the only app.** It runs Cade, Canon and the engine in one process, for one person, with no login. The old web app is deleted (2026-12-24). Cade and Canon can still start as Mastra servers, for Studio's traces only: nothing in the product calls them, and they will go too. Build nothing on them.
 
 The twin agents:
 
@@ -32,7 +30,7 @@ Everything routes through a `tax_facts` table (libsql/SQLite, `.data/app.db`) wh
 
 ## Repo structure
 
-This is a monorepo. `canon`, `cade`, `engine`, `engine/builder` and `sources` are npm workspaces with one root lockfile; `desktop` and `web` install on their own. Select the engine by name in npm commands (`npm -w @openreturn/engine`): `-w engine` also selects the nested builder. The layout is flat: each top-level folder builds and runs on its own.
+This is a monorepo. `canon`, `cade`, `engine`, `engine/builder` and `sources` are npm workspaces with one root lockfile; `desktop` installs on its own. Select the engine by name in npm commands (`npm -w @openreturn/engine`): `-w engine` also selects the nested builder. The layout is flat: each top-level folder builds and runs on its own.
 
 ```
 desktop/                         # THE APP: one native window (Tauri v2), installs on its own. See "The desktop app"
@@ -78,7 +76,7 @@ sources/                         # @openreturn/sources — data only: what the I
                                    (PDFs, or cleaned FTB web pages) are not committed: corpus.db
                                    stores them. Files we generate
                                    (catalogs, tax-table JSON) live with the engine.
-cade/                            # @openreturn/cade — CADE, the AI CPA. Mastra project, port 4111 → Vercel.
+cade/                            # @openreturn/cade — CADE, the AI CPA. Mastra project, port 4111.
 ├── src/mastra/                  # agent code (Cade, tools, db, server, workflows); canon/client.ts is
 │                                  the MCP client, the only path to Canon.
 │                                  loadScenario.ts is the one db↔engine bridge; formAssets.ts loads
@@ -91,35 +89,23 @@ cade/                            # @openreturn/cade — CADE, the AI CPA. Mastra
 ├── tests/                       # agent tests (tools, db, boundary); corpus tests are in canon/, engine tests in engine
 ├── package.json                 # agent deps + scripts (mastra dev, sources:sync)
 └── tsconfig.json                # "paths" aliases @openreturn/engine to source so `mastra dev` bundles it
-web/                             # RETIRED: the old web app, a Next.js 16 (App Router) frontend. Add nothing here
-├── app/                         # /setup, /login, /notice, (app)/{page (home), r/[returnId], r/[returnId]/deductions, ask/[threadId],
-│                                  library, library/[docId], library/graph, library/law, library/law/[section], library/law/toc/[source]/[[...node]]}, /documents/[id] + /api/* route handlers
-├── components/                  # AppShell, ChatPane, DeductionReplies, ActivityCard, PlanCard, TopBar, Markdown
-├── data/                        # form-graph.json: written by `npm run form-graph`, drawn at /library/graph
-├── lib/                         # session, authMode, localAuth, accessAuth, sessionToken, userStore, serverDb, api, ask, activity, chatSession, deductions, mastraClient, …
-├── e2e/                         # Playwright E2E: drives web + Cade + Canon + a real model (npm run e2e)
-├── proxy.ts                     # Next.js 16 Proxy (renamed Middleware): optimistic session-cookie gate
-├── package.json                 # web deps + scripts (next dev, next build, test:unit, e2e)
-└── next.config.ts
-
-(no other top-level infra — the desktop app has no login; auth is a password gate in the web app; see below)
-package.json                     # workspace root: workspaces + thin delegating scripts (dev, dev:all, test, …)
+package.json                     # workspace root: workspaces + thin delegating scripts (desktop, corpus, test, …)
 AGENTS.md                        # this guide
-.claude/skills/                 # checked-in Claude skills (corpus, e2e, vercel-logs, engine-scripts, verify-with-filed-return, catalog-form-fields, register-form, write-binding-rules, update-form, verify-form, create-input-documents, add-scenario): "must use" for those tasks
+.claude/skills/                 # checked-in Claude skills (corpus, e2e, engine-scripts, verify-with-filed-return, catalog-form-fields, register-form, write-binding-rules, update-form, verify-form, create-input-documents, add-scenario): "must use" for those tasks
 .claude/agents/                 # checked-in Claude Code subagents (form-labeler, line-rule-drafter, line-rule-skeptic) that the form skills start
 .claude/workflows/              # checked-in Claude Code workflows: pr-review and tax-correctness-review (multi-agent PR reviews)
                                 # and solve-forms-batch (the rules of several forms at once, one worktree per form);
                                 # they name no model (CLAUDE_CODE_SUBAGENT_MODEL in your own settings picks one)
-.mcp.json                        # Canon as an MCP server for Claude Code (searchRefDocs, citeRefDoc); needs npm run dev:canon
+.mcp.json                        # MCP servers for Claude Code: tauri, to look at the desktop app's window
 ```
 
-The agent uses the engine only through `@openreturn/engine`'s exports. The desktop app bundles the source of both; the web app shares no source with either.
+The agent uses the engine only through `@openreturn/engine`'s exports. The desktop app bundles the source of both.
 
 ## The desktop app
 
 `desktop/` is a Rust kernel (Tauri v2) and a React page. `desktop/README.md` says how to run and test it, and lists its screens. It is not a second implementation. The page runs Cade's tools, skills, prompts, database code and workflows, and Canon's search, judges and workflows, from their own folders.
 
-- **What arrives by itself:** a change in `cade/src/mastra`, `canon/src` or `engine/`. **What does not:** a change of the lines that a screen reads (`desktop/src/ui/`, `engine.worker.ts`, `filingStore.ts`), or a change in `web/` outside the three `web/lib` files that it imports.
+- **What arrives by itself:** a change in `cade/src/mastra`, `canon/src` or `engine/`. **What does not:** a change of the lines that a screen reads (`desktop/src/ui/`, `engine.worker.ts`, `filingStore.ts`).
 - **Shared code runs in a WebView.** It has no Node: `cadeBundle.ts` stubs `node:fs`, `node:path`, `node:url` and `@libsql/client` for the shared folders. A new Node import, or a new `@mastra/core/*` module, in code the page reaches needs a stand-in there. `src/shims/nodeGlobals.ts` gives it `Buffer` and an empty `process.env`: every setting takes its default. The unit tests run in Node and cannot see a missing global; `e2e/specs/cadeTools.e2e.ts` runs Cade's tools in the real page.
 - **The page makes no network call of its own.** The kernel sends model and Ollama requests and adds the API key, so the key never reaches the page.
 - **Canon's SQL runs as written.** `corpus_query` opens a library file read-only and adds libSQL's `vector32` and `vector_distance_cos`. Another libSQL-only function in Canon's SQL needs a row in `add_vector_functions` (`src-tauri/src/corpus.rs`).
@@ -132,7 +118,7 @@ The agent uses the engine only through `@openreturn/engine`'s exports. The deskt
 **The desktop app** is one command. All commands run from the repo root.
 
 ```bash
-npm run install:all                         # installs the workspaces (root) + desktop + web; needs Rust for the desktop app
+npm run install:all                         # installs the workspaces (root) + desktop; needs Rust
 npm run corpus -- fetch                     # the IRS and FTB library, once
 npm run desktop                             # opens the app; the page, Cade and Canon hot-reload, a Rust change restarts it
 
@@ -142,72 +128,54 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm
 npm --prefix desktop run e2e                # drives the real window; no model
 npm --prefix desktop run e2e:app            # leaves one test window open, with its own empty data, for many e2e runs
 npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
+npm --prefix desktop run pictures           # takes the pictures of the guides again (static/screenshots/desktop-*.png)
 ```
 
-**The retired web app** is three services: Canon (:4112), Cade (:4111) and the web app (:3000). Run all three — backend changes hot-reload via Mastra file-watching, frontend changes HMR via Next.js (Turbopack). Root scripts delegate via `npm --prefix <folder>` (`canon`, `cade`, `web`).
+**The tests and the reports:**
 
 ```bash
-npm run dev:all                             # canon (:4112) + cade (:4111) + next (:3000) — that's everything
-
-# or run them separately:
-npm run dev:canon    # Canon only — Mastra Studio at :4112, MCP at /api/mcp/canon/mcp
-npm run dev          # Cade only — also opens Mastra Studio at :4111
-npm run dev:web      # next only
-
-npm run build:all    # builds the three services for a production run (canon, cade, web)
-npm run start:all    # runs the built services on the same three ports; see "Production run" below
-
 npm test             # engine golden suite, values only: each scenario's lines against its expected values, in seconds;
                      # positional filters work (npm test -- alex)
 npm run test:pdf     # the same suite with the PDFs: fills each scenario's forms and compares them with its golden PDFs,
                      # and runs the catalog-fill check of each form; minutes; runs on GitHub for each pull request
 npm run test:inputs  # the full required-inputs check: removes every answer from every scenario and checks that the engine
                      # reports it; minutes; runs on GitHub for each pull request (npm run test:integration runs a sample of it)
-npm run test:unit    # engine + canon + agent unit tests, then the web app's (web/lib/*.test.ts); test:integration likewise, without web
+npm run test:unit    # engine + canon + agent unit tests; test:integration likewise
 npm run typecheck    # tsc over engine + builder + canon + agent
 npm run coverage     # golden suite under c8; rewrites docs/coverage.md (fields supported, branches, lines, by form)
                      # and the README "Form support" table (by jurisdiction and tax year)
                      # and docs/individual-forms.md with its README table: the IRS and FTB lists of forms for an individual
                      # return (engine/scripts/formLists, where `tier1` marks the forms the target user needs) against the engine
-npm run form-graph   # runs the scenarios; rewrites docs/form-graph.md and web/data/form-graph.json (which form
-                     # reads which form, and the fields that no scenario has checked); the web app draws it at /library/graph
+npm run form-graph   # runs the scenarios; rewrites docs/form-graph.md: which form reads which form, and the fields that
+                     # no scenario has checked
 npm run decisions    # copies every form's DECISIONS.md rows into docs/rule-decisions.md (`-- --check`: fails when stale)
-npm run e2e          # Playwright E2E through the UI + real model (stop dev:all first; see web/e2e/README.md)
-npm run e2e:madison  # the same for Madison: her documents, then the Deductions tab to its close
-npm run e2e:access   # an instance behind Cloudflare Access: two guests, the notice, separate data; no model
 ```
 
-**Production run of the retired web app.** `npm run build:all`, then `npm run start:all`, runs the built servers: no file watching, no recompile on a page's first load, no Next.js dev overlay. Use it for an instance that other people reach; use `dev:all` to develop. The built servers read each package's `.env`, not `.env.development`; `start:all` writes a `.env` that is missing and never changes one that exists. Run `build:all` again after every pull. Cade's build includes Mastra Studio at `:4111`, which shows every thread; Cade listens on `127.0.0.1` only, so keep it that way. The session cookie is `Secure` in a production run: Chrome and Firefox accept that on `http://localhost`, Safari does not (set `FORCE_INSECURE_COOKIE=1` in `web/.env`). `E2E_SERVERS=built npm run e2e` runs the e2e against the built servers.
+**Cade or Canon as a server,** to watch an agent run in Mastra Studio: `npm run dev:canon` (Studio at :4112) and `npm run dev` (Cade, Studio at :4111). Their data is in `cade/.data/` and `canon/.data/`, apart from the desktop app's. Cade answers only when `cade/.data/app.db` has a user, and the deleted web app was what made one: on a new machine every request gets a 401.
 
-All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and both apps read it. The desktop app keeps its data in `desktop/.data/`: `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. The retired web app keeps its data in `cade/.data/`:
+All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and the desktop app reads it. The app keeps its data in `desktop/.data/`: `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. Cade as a server keeps its data in `cade/.data/`:
 
 | file | contents | owner |
 | --- | --- | --- |
 | `corpus.db` | reference corpus (ref_* tables, FTS5 + vectors); lives in `canon/.data/` | `canon/src/db/libsql.ts` |
 | `law/<jurisdiction>.db` | the law, one file per jurisdiction, same tables: `federal.db` (the tax statute, the Treasury regulations), `ca.db` (California's tax code); optional, lives in `canon/.data/law/`; searched only on purpose | `canon/src/db/libsql.ts` |
-| `app.db` | domain data (tax_facts, assumptions, ai_decisions, filings, ask_threads/ask_turns, …) and the people (`users`, `local_logins`) | `db/appDb.ts`; `web/lib/userStore.ts` for the people |
+| `app.db` | domain data (tax_facts, assumptions, ai_decisions, filings, ask_threads/ask_turns, …) and the owner of each filing (`users`) | `db/appDb.ts` |
 | `mastra.db` | Mastra runtime (threads, messages, working memory) | `@mastra/libsql` |
 | `documents/` | document blobs `{filingId}/{category}/{slug}-{ulid}.{ext}` | `db/blobStore.ts` |
 
 Pin all four paths via env (`CORPUS_DB_PATH` and the law folder `LAW_DB_DIR` in Canon's env file; `APP_DB_PATH` / `MASTRA_DB_PATH` / `DOCUMENTS_PATH` in Cade's) — module-relative defaults resolve differently inside Mastra's bundled output than in tsx scripts. Cade finds Canon at `CANON_URL` (default `http://127.0.0.1:4112`).
 
-The rest of this section is about the retired web app. The desktop app has no env file, no login and no proxy: a person sets the model and the key in the app.
+The desktop app has no env file and no login: a person sets the model and the key in the app.
 
-**Env files, the same in every package that has settings** (`canon/`, `cade/`, `web/`; the engine and its builder read no env): `.env.example` (committed) lists every setting; `.env.development` (gitignored) is written on first run by `scripts/bootstrap-env.mjs` and is the file `mastra dev` reads; a gitignored `.env` is the file the built servers read (`mastra start`, `next start`), and on a machine that develops it holds personal overrides: `next dev` and the CLIs read it too. The CLIs (`corpus`, `doctor`) load `.env` first, then `.env.development` (dotenv never overrides a set key). They load them after their imports run, so read env at call time, not in a module-level constant. There are **no external services**: no Docker, no Postgres, no Supabase.
+**Env files** are for the servers, the CLIs and the evals (`canon/`, `cade/`; the engine and its builder read no env): `.env.example` (committed) lists every setting; `.env.development` (gitignored) is written on first run by `scripts/bootstrap-env.mjs` and is the file `mastra dev` reads; a gitignored `.env` is the file the built servers read (`mastra start`), and on a machine that develops it holds personal overrides: the CLIs read it too. The CLIs (`corpus`, `doctor`) load `.env` first, then `.env.development` (dotenv never overrides a set key). They load them after their imports run, so read env at call time, not in a module-level constant. There are **no external services**: no Docker, no Postgres, no Supabase.
 
-**Auth: a `users` table, one password by default.** `app.db` has two tables for people. `users` holds who a person is (id, email, name); Cade reads it. `local_logins` holds the scrypt password hash and the session-cookie HMAC secret of a user who signs in with a password; only the web app reads it (`web/lib/userStore.ts`), so Cade never sees a secret. The web app's first-run `/setup` screen creates the one local user, and refuses when a password user exists. Login = one password → signed httpOnly cookie that names its user (`lib/localAuth.ts`, `lib/sessionToken.ts`, node:crypto only). `proxy.ts` does an optimistic cookie-presence redirect; layouts/route handlers verify for real via `getUserSession()`. "Owner" is now only a filing role (`filing_members.role`).
-
-**A second sign-in mode: `AUTH_MODE=cloudflare-access`,** for an instance that more than one person reaches through Cloudflare Access (set in `web`'s env with `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD`). Access signs each person in by email and adds a signed token to every request. `lib/accessAuth.ts` checks the token (signature, team, application) and maps the email to a `users` row; the first visit makes the row. There is no password, `/setup` and `/login` are off, and sign-out is Cloudflare's. A request with no valid token has no session, so the app is closed to a caller that does not come through Access. `proxy.ts` also refuses a write whose `Origin` is another site (`lib/crossSite.ts`): Cloudflare's cookie has no SameSite rule of ours. This mode needs `AGENT_API_TOKEN` in both `web` and `cade`: the agent proxy refuses to forward without it. Each person sees the first-visit notice (`app/notice`, the `data_notices` table) before the app forwards anything to Cade. Every layout and route handler asks `getUserSession()` in `lib/session.ts`, which picks the mode (`lib/authMode.ts`); do not import a sign-in module directly. `npm run e2e:access` checks the mode with a stand-in for Access and no model.
-
-**The browser never talks to the agent.** All agent calls (chat streaming, `/app/state`, filing lifecycle, thread history) go through the same-origin `/api/agent/[...path]` proxy — session-cookie authenticated, forwarded server-side to `AGENT_INTERNAL_URL` (default `http://127.0.0.1:4111`), streaming passed through. The agent itself has no login: the proxy names the session's user in the `x-openreturn-user-id` header, and `userMiddleware` (`cade/src/mastra/server/userMiddleware.ts`) decides which user a request is for. With `AGENT_API_TOKEN` set, a caller with the token is the web app, so Cade believes the header, and a call that names no user gets a 401. Without it (the local default) Cade ignores the header and uses the instance's one user; an instance with more than one user needs the token. A request with no user gets a 401: Mastra lets a request body fill each context key the server left empty, so a request must never go on without one. The user id goes on `MASTRA_RESOURCE_ID_KEY`, which makes Mastra's own routes use that user's memory and answer 403 for a thread of another user. Everything non-agent — activity, drafts, uploads, filings lists — is read from `app.db` directly: Server Components via `lib/serverDb.ts`, browser code via the `/api/*` Route Handlers (no realtime channel — client components poll on a short interval). With RLS gone, **every query scopes explicitly** by `userId`/`filingId` (`Scope` in `db/appDb.ts`), and routes gate with membership checks before touching another filing's data. Reference-library calls (`/library`, Open PDF) go through a second proxy, `/api/canon/[...path]`, to Canon at `CANON_INTERNAL_URL` (default `http://127.0.0.1:4112`); it is read-only and gated by the same session cookie.
-
-**Each proxy forwards only the routes on its list** (`web/lib/proxyRoutes.ts`: `AGENT_ROUTES`, `CANON_ROUTES`). Cade and Canon are Mastra servers, so next to the app's routes they serve Mastra's own (every thread, traces, tools, workflows, the agent's model). A request for a route that is not on the list gets a 404 from the proxy and never reaches the server. When browser code calls a new route, add it to the list and to `web/lib/proxyRoutes.test.ts`.
+**Every query scopes explicitly** by `userId` and `filingId` (`Scope` in `db/appDb.ts`). As a server, Cade has no login: `userMiddleware` (`cade/src/mastra/server/userMiddleware.ts`) uses the instance's one user, or believes the `x-openreturn-user-id` header of a caller with `AGENT_API_TOKEN`. A request with no user gets a 401.
 
 ## First run / factory reset
 
 **Desktop app:** close it and delete `desktop/.data/`. The first screen then asks for a model, and **Settings** can export a backup before you delete anything.
 
-**Retired web app:** `npm run reset` wipes user data (app.db, mastra.db, documents/, and Canon's mastra.db, whose ground-run snapshots carry the facts Cade sent) while **preserving corpus.db** (rebuilding it costs Haiku money for contextualization). After a reset, the web app redirects to `/setup` — create the local user (name, email, password) — then start a filing from the home page. No seed scripts, no test users; the setup screen IS the seeding.
+**Cade as a server:** `npm run reset` wipes its data (app.db, mastra.db, documents/, and Canon's mastra.db, whose ground-run snapshots carry the facts Cade sent) while **preserving corpus.db** (rebuilding it costs Haiku money for contextualization). It does not touch the desktop app's data.
 
 ## Development workflow
 
@@ -217,11 +185,8 @@ We're building agent + UI together. When changes touch both, expect to:
 2. **Watch logs** for errors. The places to look:
    - **The app's own log** — the terminal of `npm run desktop`, and the page's console (right-click, Inspect Element, in a development run). The Ledger shows each fact, each decision and Canon's audit trail.
    - **Mastra log** — backend errors, agent traces, tool-call output. When Claude runs mastra in the background it writes to that background task's output file; otherwise it's whatever terminal you started `npm run dev` in.
-   - **Mastra Studio** at http://localhost:4111 (Canon's at :4112) — the **Observability** tab shows full agent traces (which tools fired, with what args, in what order). This is the right place to debug "why did Cade do X?": run the same conversation with `npm run dev:all`, because the desktop app keeps no traces.
-   - **Browser console + Network panel** (retired web app) — frontend errors and HTTP failures (401s from a wrong passcode, 404s from a missing proxy entry, etc.).
-3. **Verify the change in the desktop app.** To check that a shared change did not break the retired web app, open http://localhost:3000: sign in with the local user's password (session cookie persists across reloads). To wipe state between test runs use **Delete filing** (avatar menu, top-right) and start a fresh filing from the home page. The activity rail and header counters refresh after each agent turn (plus a short client-side poll).
-
-For a change to the servers only, you don't always need to open the browser — `curl` against `http://localhost:4111/app/state` (or `/api/agents/cade/stream`) with `Authorization: Bearer <DEMO_PASSCODE>` is faster.
+   - **Mastra Studio** at http://localhost:4111 (Canon's at :4112) — the **Observability** tab shows full agent traces (which tools fired, with what args, in what order). This is the right place to debug "why did Cade do X?": the desktop app keeps no traces yet.
+3. **Verify the change in the desktop app.**
 
 ### Claude verifies the desktop app in its own window
 
@@ -230,16 +195,11 @@ After a change to a screen, a tool, or anything the page runs, drive the real wi
 - `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
 - A flow with a model needs a key. Ask Andrew to start `npm --prefix desktop run e2e:app` with one, then run `npm --prefix desktop run e2e:intake`, or your own spec, against that window. Never read the key. The window's data folder is emptied at each start.
 - The test window may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
-- A window behind others pauses its color transitions, so a screenshot can show the wrong item highlighted.
+- A window behind others pauses its color transitions. `screenshot()` in `desktop/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
 
-### Claude checks the retired web app via claude-in-chrome
+### The pictures of the guides come from a command
 
-Claude has the `mcp__claude-in-chrome__*` toolset available. When a shared change can break `web/`, use it to drive the browser yourself: navigate to `:3000`, log in, exercise the affected flow, read the console for errors, and report what you observed. This is faster and more reliable than asking Andrew to manually test every iteration. For multi-step interactions worth reviewing later, use `gif_creator` to record the run.
-
-Limits worth remembering:
-- These tools are deferred — load each one with `ToolSearch` (`select:mcp__claude-in-chrome__<name>`) before calling it.
-- Avoid triggering `alert()` / `confirm()` / `prompt()` dialogs — they freeze the extension. The Delete-filing button uses `confirm()`; if you need to test it programmatically, dispatch the click in the codepath that bypasses the confirm or temporarily comment it out.
-- If a browser tool errors twice in a row, stop and ask Andrew rather than retrying blindly.
+Each `static/screenshots/desktop-*.png` is taken by `npm --prefix desktop run pictures` (`desktop/e2e/pictures.conf.ts` lists them). After a change to a screen that a guide shows, run it, read each picture, and commit them with the change. Never edit a picture by hand, and never show a real person's data. A new picture for a guide is one line in that list and one `screenshot()` in a test.
 
 ### Claude verifies a whole intake with `npm --prefix desktop run e2e:intake`
 
@@ -247,11 +207,9 @@ Limits worth remembering:
 
 ### Resetting user data
 
-Two paths:
-- **UI: Delete filing** (avatar menu) → `DELETE /app/filings/:id` — removes the filing's blob directory, cascades every domain row, deletes both Mastra threads (the return and its deductions). Start a fresh filing from the home page afterwards.
-- **API: `POST /app/session/reset`** → `resetCurrentUserData` in `cade/src/mastra/db/resetUserData.ts` — wipes the user's rows but keeps the filing + memberships. No UI button, and the web proxy does not forward it: call Cade at `:4111`.
+- **The desktop app:** the bin next to a return in the sidebar (`desktop/src/ui/ReturnButtons.tsx`). It removes the return's rows, its folder of files and both conversations; the files in Documents stay. A new table with a `filing_id` needs the cascade, or a line in the desktop's `FilingStore.deleteFiling`.
 
-**Reference corpus and `sources/` always survive.** To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus -- sync` (or `npm run corpus -- fetch` for the prebuilt release). To nuke everything, delete both `.data/` directories (`cade/`, `canon/`) and re-run `npm run reset`.
+**Reference corpus and `sources/` always survive.** To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus -- sync` (or `npm run corpus -- fetch` for the prebuilt release). 
 
 ## Mastra schema
 
@@ -304,7 +262,7 @@ The author decides the same way, with the same record, in four more cases: a poi
 
 A person is asked before the work only for a choice that every form then uses: a source of data (the exchange rate source) or a new shape of what the engine returns. An agent's label "pattern change" is not by itself a reason to stop: a new fact kind, a new stated answer, a new form that the IRS or the FTB publishes, and an input document with no official form (find two or three real examples online and compare) are the author's to decide and build. When a question does go to a person, it stands alone: both texts, the dollars of one example, and what the engine does today. Until the person has decided, the case is unsupported with a reason, and its comment reads `DECISION (<date>, <id>):` with no "by the author"; its row goes in the same `DECISIONS.md`. A doubt with no conflicting text (a default, a reading that changes no dollars) goes in the form's `QUESTIONS.md`.
 
-The statute can be read for such a question, with Canon's `searchLaw` and `readLaw` (see "The law library" below). `docs/law-findings.md` lists each place where an instruction and the statute disagree, with both texts. **The statute wins over a form's instructions when the two give different dollars** (decided 2026-12-21). The order is statute, then regulations, then the form and its instructions. Record every conflict, also when this order settles it. A choice that departs from the order links published evidence in its `DECISION` comment. The instructions decide in four cases: a documented mistake in the text of the statute or a regulation (below), a table or a rounding that the statute leaves to the IRS, form mechanics that change no tax, and an amendment in the statute's text that is not in effect for the tax year. **In a few rare cases the instructions are right and the law's text is mistaken.** Section 1401(b)(2)(B) cites section 3121(b)(2), which is about college clubs, where 26 CFR 1.1401-1(d)(2)(i) says section 3101(b)(2). Follow the instruction there only when published sources outside the form say so (a regulation, a ruling, a court decision, established commentary); the `DECISION` comment links them and quotes both texts. With no such source, follow the law's text and record the question. A rule written before this date can still follow the instructions: its `DECISION` comment and `docs/law-findings.md` say so, and it changes in its own pull request, never in silence.
+The statute can be read for such a question, with `npm run corpus -- law search` and `law read` (see "The law library" below). `docs/law-findings.md` lists each place where an instruction and the statute disagree, with both texts. **The statute wins over a form's instructions when the two give different dollars** (decided 2026-12-21). The order is statute, then regulations, then the form and its instructions. Record every conflict, also when this order settles it. A choice that departs from the order links published evidence in its `DECISION` comment. The instructions decide in four cases: a documented mistake in the text of the statute or a regulation (below), a table or a rounding that the statute leaves to the IRS, form mechanics that change no tax, and an amendment in the statute's text that is not in effect for the tax year. **In a few rare cases the instructions are right and the law's text is mistaken.** Section 1401(b)(2)(B) cites section 3121(b)(2), which is about college clubs, where 26 CFR 1.1401-1(d)(2)(i) says section 3101(b)(2). Follow the instruction there only when published sources outside the form say so (a regulation, a ruling, a court decision, established commentary); the `DECISION` comment links them and quotes both texts. With no such source, follow the law's text and record the question. A rule written before this date can still follow the instructions: its `DECISION` comment and `docs/law-findings.md` say so, and it changes in its own pull request, never in silence.
 
 Wherever a decision is listed for a reader (a pull request, the issue after a batch), it stands alone: one sentence that says what the line is for, one or two sentences with the two texts, the engine's choice with dollars from one example, and a "Read more" link to the `DECISION` comment and to the official text. After a batch of forms, one issue lists the batch's decisions for a person to read; no merge waits for it.
 
@@ -325,7 +283,7 @@ Some instructions tell the taxpayer to attach a document that no IRS or FTB form
 - **Cade asks for it with an upload card** whose `documentType` is the attachment's key. `get-case-state` lists `attachments` with `supplied`, never a document id.
 - **Code finds the document, not the model.** After the upload, Cade calls `attach-document` with the key (`tools/core/attachDocument.ts`). The tool takes the upload of the card, else the newest upload of that file name, in this filing only. It records the fact and closes the card. `record-tax-facts` refuses an `attachment.` key, so a model cannot invent an id.
 - **The hand-off lists them.** `generate-tax-documents` returns `attachments` and adds their links to `markdownLinks`, after the forms.
-- **The return page lists them** under "Documents to attach to your return" (`AttachmentsCard.tsx`), from `attachments` in `/app/state`: waiting, or a link to the stored file.
+- **The Summary and the Ledger list them** (`desktop/src/ui/OverviewView.tsx`, `LedgerView.tsx`): waiting, or the stored file.
 
 ### The central forms keep their rules in section files
 
@@ -363,9 +321,7 @@ const line18 = roundDollars(line17 * 0.15);                     // calculated li
 
 **Preparers differ.** A CPA's 2024 QDCG worksheet rounded a 20% line up (x.20 → the next dollar). Marcus's CPA wrote 392 on 8959 line 7 but 391 on Schedule 2 line 11 (which should copy it). The engine follows the IRS rule. Don't use bare `Math.round` or `Math.ceil` on tax-form money (lint enforces this in the engine); record new evidence here.
 
-## Vercel logs (production debugging)
-
-**Must use** the `vercel-logs` skill (`.claude/skills/vercel-logs/SKILL.md`) to read Cade's runtime or build logs on Vercel. Cade logs through `ConsoleLogger` (`cade/src/mastra/server/consoleLogger.ts`), one JSON line per entry, because `PinoLogger`'s buffered output is truncated when a Vercel function exits. Use `mastra.getLogger()` for new error paths, not `console.log`.
+**Logs of Cade as a server** go through `ConsoleLogger` (`cade/src/mastra/server/consoleLogger.ts`), one JSON line per entry. Use `mastra.getLogger()` for new error paths, not `console.log`.
 
 ## Design principles
 
@@ -375,7 +331,6 @@ const line18 = roundDollars(line17 * 0.15);                     // calculated li
 - **A large stated amount needs its document.** The first case: an incentive stock option spread. A stated spread of $10,000 or less stands; above that (`ISO_FORM_REQUIRED_ABOVE`) the return is not ready until its Form 3921 is in. The engine holds the limit, not the prompt: the minimum tax forms list `amt.iso_exercise_form_3921` as pending, a key only the form's fact clears (`engine/src/isoSpread.ts`).
 - **Bottom-up derivation, not top-down guessing.** The case engine computes state (draft 1040, scoping decisions, open asks) from facts via a graph of typed pure-function derivations. Cade *reads* the computed state to decide what to ask next; he doesn't invent scope or asks on his own.
 - **Reactive, not batch.** Every fact write triggers downstream re-derivation. At any turn, the draft 1040, open-asks list, and decisions reflect everything known so far. Observable at every step.
-- **One number shows early: income so far.** `/app/state` carries `incomeSoFar` (`cade/src/mastra/tools/core/incomeSoFar.ts`): the draft Form 1040's income lines as wages, interest, dividends, capital gains and other. The return page shows it as progress while questions are open, and a line the engine cannot compute yet counts as 0. Cade never gets it: his `money` stays null until nothing is pending.
 - **Stage boundaries are hard.** Stage 1 (Gatherer) doesn't compute tax owed, suggest strategies, or fill forms. Cross-stage leakage is a bug.
 - **Human in the loop.** Stage 3 requires CPA sign-off before anything ships. The preparer will probably use Opus for accuracy over cost.
 - **Suggest the manual edit when it's faster.** If a task can be done in 10 seconds by Andrew opening a file and changing one line — `.env`, a constant, a feature-flag default — say so up-front instead of writing scripts, chained env loaders, or dotenv-cli wrappers to do it programmatically. Reach for tooling only when the change is repeated, conditional, or part of an automated flow.
@@ -400,10 +355,10 @@ A filing has a second thread, `${userId}::${year}::deductions` (`cade/src/mastra
 
 - **Life questions** (`deductions/lifeQuestions.ts`) are Cade's: yes/no questions about the year (own your home, gave money). The engine asks only line-level amounts. `answer-life-questions` records each answer as a fact `deductions.life.<id>`. A no also records a fact of 0 for each amount the question covers, which closes those items (a renter: mortgage interest 0). A no against an amount already stated above 0 records nothing and returns a conflict. A fact that arrives early (a Form 1098) settles its question, and Cade never asks it. A yes after an earlier no records only the answer: the flow asks again each amount whose fact of 0 is older than the yes. Every catalog item with an amount to ask has a life question that opens it, and every key has a category (`deductions/categories.ts`); the unit test checks both, so a new catalog item needs a question.
 - **The open door** (`deductions/openDoor.ts`, `record-named-expenses`) asks what else the taxpayer paid, in their own words, until they say that nothing else is left (the fact `deductions.nothing_else`). Each named expense is a fact `deductions.named.<slug>` (their words) and a decision `decisions.deductions.named.<slug>` with one of four outcomes: `counts_here` (a catalog item; a yes to that item's life question, so the flow asks the exact amount after the door closes), `counts_elsewhere` and `not_sure` (an open question, for the return's conversation or the CPA), `does_not_count`. The tool never records an amount, so nothing free-form reaches a form line. Each decision gets the grounding review.
-- **The answers to tap come from `next`,** not from a tool or a table: yes and no for each life question, and the open door's `suggestions` and `done`. The web app makes the buttons from `next` (`web/components/DeductionReplies.tsx`), so Cade never writes them. A tap sends the answer as a user message; with several life questions open, one message carries each answer with its question.
+- **The answers to tap come from `next`,** not from a tool or a table: yes and no for each life question, and the open door's `suggestions` and `done`. The desktop app makes the buttons from `next` (`desktop/src/ui/DeductionReplies.tsx`), so Cade never writes them. A tap sends the answer as a user message; with several life questions open, one message carries each answer with its question.
 - **Closing** (`deductions/closing.ts`, `close-deductions`) records `decisions.itemize_vs_standard` from the comparison, with the summary paragraph as its rationale. When federal takes the standard deduction and California itemizes, it also records `decisions.scope.must_file_schedule_a` = true: California's itemized deductions start from Schedule A. Each decision goes through `recordAndReview` (`tools/core/aiDecisions.ts`), so it gets the background grounding review like any `record-ai-decision` call.
-- **A requested action belongs to a conversation.** Each `requested_actions` row records the conversation whose Cade asked (`db/requestedActions.ts`). Each agent gets its own `request-document-upload` tool from `requestDocumentUploadFor(conversation)`, so the model never names the conversation. The web app shows a card next to its conversation only: the return page shows the return's cards, and the Deductions tab shows its own. `dismiss-requested-action` closes a document's cards in both conversations, because both read its facts. `close-deductions` dismisses the cards the deductions conversation still has open, unless a rough amount is in use: then the document still brings the exact amount.
-- **The web app shows it on its own route,** `/r/[returnId]/deductions`. `AppShell` keeps one message buffer per conversation (`web/lib/chatSession.ts` names each agent and thread) and the route picks the one the chat pane shows. `/app/state` carries `deductions` (`deductions/state.ts`, `deductionsView`): the step, the comparison, the items, the named expenses and the closing's paragraph and records. The route's page shows them, and the Deductions card on the return page shows the step, then the paragraph. `web/lib/deductions.ts` mirrors the shape by hand.
+- **A requested action belongs to a conversation.** Each `requested_actions` row records the conversation whose Cade asked (`db/requestedActions.ts`). Each agent gets its own `request-document-upload` tool from `requestDocumentUploadFor(conversation)`, so the model never names the conversation. The app shows a card next to its conversation only: Talk to Cade shows the return's cards, and Deductions shows its own. `dismiss-requested-action` closes a document's cards in both conversations, because both read its facts. `close-deductions` dismisses the cards the deductions conversation still has open, unless a rough amount is in use: then the document still brings the exact amount.
+- **The desktop app shows it on its own screen,** Deductions: the comparison above the conversation (`desktop/src/ui/DeductionsStrip.tsx`), from `deductionsView` (`deductions/state.ts`).
 
 ## Tax facts schema
 
@@ -439,13 +394,13 @@ Stable IDs — used everywhere as citations:
 - `irs-1040-inst-2025::sec::single` (section)
 - `irs-1040-inst-2025::sec::single::b01` (block — section-anchored: the 1st block under that heading; a parser change elsewhere in the doc does not renumber it)
 
-**corpus.db is the library.** It holds every document's text, sections, blocks, embeddings, and its source file (`ref_document_files`): a PDF's bytes, or a cleaned web page as UTF-8. `ref_documents.format` (`pdf` | `html`) says which; the reference library's "Open PDF" serves PDFs from there, and its `/library/<docId>` page renders HTML documents (styled by `.ref-doc` in `web/app/globals.css`). Git holds only the sidecars, each with the source file's `sha256`: the source files and the extracted `*.canonical.txt` text are gitignored build files, written next to the sidecar when sync ingests.
+**corpus.db is the library.** It holds every document's text, sections, blocks, embeddings, and its source file (`ref_document_files`): a PDF's bytes, or a cleaned web page as UTF-8. `ref_documents.format` (`pdf` | `html`) says which; the reference library's "Open PDF" serves PDFs from there, and the desktop's Reference Library shows an HTML document's passages. Git holds only the sidecars, each with the source file's `sha256`: the source files and the extracted `*.canonical.txt` text are gitignored build files, written next to the sidecar when sync ingests.
 
 **FTB instructions are HTML when FTB has a page.** FTB publishes most instructions only as web pages. `refdocs/html/cleanFtb.ts` keeps the page's article (allowlisted tags, every heading's id = its section slug, images inlined), and `refdocs/html/parseHtml.ts` reads sections from `h2`–`h4` and blocks from whole elements; a table row carries its column headers. An HTML document has no pages (all page 1): citations show `§ Section`, and open the library page at `#<slug>`. The sha256 covers the cleaned output (the raw page differs on every request); bump `CLEANER_VERSION` when the cleaner's output changes. Use the PDF when FTB has no page (3514, 3526, the FTB publications).
 
 **The form face is a document too.** The text printed on a form (its lines, notes and boxes) is in the corpus, so a rule that only the form states has a block id. A form with separate instructions has `blank.meta.json` next to its `blank.pdf`, with a `-face-` docId (`irs-8824-face-2025`; `corpus add-face` writes it). A PDF that holds the form and its instructions (`irs-6252-form-2025`) needs nothing more. Ingest takes the face as the leading pages with fill-in widgets, up to the first line that starts the instructions (`refdocs/face/`). One section is one part as printed (`face-part-i`; `face-header` above Part I; `face-page-1` for a form with no parts), and its heading starts "Form face:". The rows are rebuilt from the text positions, one form line per row, with no dot leaders or box numbers. Face blocks have block type `form_face`. The instruction blocks of a combined PDF keep their ids: the prose parser still reads every page, and only its blocks on the face are replaced.
 
-**A chart of boxes and arrows is a figure, transcribed by a person.** A PDF's text does not hold a chart's arrows, and the boxes of its columns mix into the text around them. A figures file next to the source file (`blank.pdf` → `blank.figures.json`, `instructions.pdf` → `instructions.figures.json`) holds each chart: its printed title, each box word for word, each arrow with its answer, and any note printed with it (`refdocs/figures/`). Ingest fails when a box has a word the page does not print, or when the page prints a box the file leaves out; a wrong arrow is not caught, so a person checks the arrows against the picture. The chart's words leave the page's text: on a form's face through the face reader, on a page of instructions through `proseFigures.ts`, which takes the chart's text items out before the prose parser runs. The chart is one block of type `figure`, whatever its size, in a section of its own (`figure-chart-2`, heading "Figure: <title>") after the document's sections. The block is the title, the notes, then one row per box that an arrow leaves: "Box 2: <the box> If Yes: <the outcome box>. If No, go to box 4." A box that no arrow leaves is an outcome and is stated in place. The box labels are the chart's own when it prints them (1., 2. or A, B), else our numbers from the order of the file. Ingest also cuts the chart from the publisher's page as a PNG (`ref_figures` in corpus.db; the chart is never drawn again). Canon serves it at `GET /app/refdocs/:docId/figures/:figureId`, and a reference card in the web app shows it above the quote (`web/lib/figureImage.ts`). Search and the judges still read the text. corpus.db records the sha256 of the figures file each document was ingested with, so `corpus status` and `corpus sync` see a changed file. A chart in instructions changes the blocks around it: the mixed words go away and later blocks of the section take lower numbers, so re-point the code's citations after the sync. The forms and their instructions have figures files; the publications' charts do not yet.
+**A chart of boxes and arrows is a figure, transcribed by a person.** A PDF's text does not hold a chart's arrows, and the boxes of its columns mix into the text around them. A figures file next to the source file (`blank.pdf` → `blank.figures.json`, `instructions.pdf` → `instructions.figures.json`) holds each chart: its printed title, each box word for word, each arrow with its answer, and any note printed with it (`refdocs/figures/`). Ingest fails when a box has a word the page does not print, or when the page prints a box the file leaves out; a wrong arrow is not caught, so a person checks the arrows against the picture. The chart's words leave the page's text: on a form's face through the face reader, on a page of instructions through `proseFigures.ts`, which takes the chart's text items out before the prose parser runs. The chart is one block of type `figure`, whatever its size, in a section of its own (`figure-chart-2`, heading "Figure: <title>") after the document's sections. The block is the title, the notes, then one row per box that an arrow leaves: "Box 2: <the box> If Yes: <the outcome box>. If No, go to box 4." A box that no arrow leaves is an outcome and is stated in place. The box labels are the chart's own when it prints them (1., 2. or A, B), else our numbers from the order of the file. Ingest also cuts the chart from the publisher's page as a PNG (`ref_figures` in corpus.db; the chart is never drawn again). The desktop app shows it under the quote in an Ask answer and in the document (`desktop/src/ui/ChartPicture.tsx`). Search and the judges still read the text. corpus.db records the sha256 of the figures file each document was ingested with, so `corpus status` and `corpus sync` see a changed file. A chart in instructions changes the blocks around it: the mixed words go away and later blocks of the section take lower numbers, so re-point the code's citations after the sync. The forms and their instructions have figures files; the publications' charts do not yet.
 
 ### Adding or updating a reference document
 
@@ -501,16 +456,20 @@ Falls back gracefully to keyword-only (searching always works; semantic quality 
 
 The law is a second library, with one file per jurisdiction in `canon/.data/law/` (`LAW_DB_DIR`). The file name is the jurisdiction code in lower case: `federal.db`, `ca.db`. A new state is one more file, and a state can be published again without the federal file. The files have the same tables and the same search code as `corpus.db`. `Library` in `canon/src/db/libsql.ts` is `"corpus"` or `law:<jurisdiction>` (`"law:federal"`, `"law:CA"`); every store and search function takes it and defaults to the corpus. A reader opens the file of the document it reads (`canon/src/law/lawLibrary.ts`, from the jurisdiction table). Each file has its own `ref_meta.embedding_model`. There are three documents. Two are federal, each pinned to one dated release by a sidecar under `sources/2025/law/federal/`: the Internal Revenue Code (`usc-26-2025`, `usc-26/law.meta.json`) and the Treasury regulations, 26 CFR Parts 1 and 301 (`cfr-26-2025`, `cfr-26/law.meta.json`, from the eCFR as of 2025-12-31). The other parts of 26 CFR are not in it. A third document is California's Revenue and Taxation Code, Division 2, the franchise and income tax laws: the personal income tax and its administration (Parts 10 and 10.2), the Corporation Tax Law (Part 11) and the small parts beside them (10.3, 10.4, 10.4.1, 10.7, 10.8, 32) (`ca-rtc-2025`, `sources/2025/law/state/ca/rtc/law.meta.json`). Its scope is data, `CA_LIBRARY_SCOPE` in `canon/src/law/caScope.ts`: a part whole, or only the chapters named. A part taken by chapters says so in its heading; today every part is whole. Part 11 repeats many personal rules for corporations, and the tool's description tells an agent to cite the Part 10 section for an individual. California publishes no dated release: `npm run corpus -- law extract-ca <zip>` cuts the tax code's rows from the state's bulk archive into a small file, and the sidecar pins that file by sha256.
 
-- **Never searched by default.** `searchRefDocs` reads only `corpus.db`. An agent calls `searchLaw` or `readLaw` (Canon's MCP tools, `canon/src/mastra/tools/law.ts`) after it searched the instructions, when two instructions conflict or do not settle the question. The instructions supply the law's terms for the query. `searchLaw` searches each document on its own and returns the hits in turns, statute first: one ranking over both let the regulations (four times the blocks) push statute passages out. `source: statute | regulations` limits it to one. The form subagents (`line-rule-drafter`, `line-rule-skeptic`) have both tools.
+- **Never searched by default.** A search of the instructions reads only `corpus.db`. A coding agent runs `npm run corpus -- law search` or `law read` after it searched the instructions, when two instructions conflict or do not settle the question. The instructions supply the law's terms for the query. `searchLaw` searches each document on its own and returns the hits in turns, statute first: one ranking over both let the regulations (four times the blocks) push statute passages out. `source: statute | regulations` limits it to one. The form subagents (`line-rule-drafter`, `line-rule-skeptic`) use both commands.
 - **Ask and the grounding review consult it only when a judge asks.** The rule judge can answer `consult_statute`, and the Ask answerer can return `statuteQueries`, when the retrieved passages conflict on the deciding point or name a rule of law without stating it. The workflow then searches the law files in code, at most once per run, and calls the judge again with the statute passages in their own block (`workflows/statute.ts`, `ground/statute.ts`, `ask/statute.ts`). The judge has no tool. A run where no judge asks makes the same calls as before. A jurisdiction whose file is missing is not searched, and the log names it in `missing`; with no file of the jurisdictions on, the step is skipped and logged.
-- **A person reads one section in the web app** at `/library/law/[section]` (`/library/law/469#g-1-A` opens at a subdivision of the statute; `/library/law/1.469-5T` is a regulation section). The page asks Canon for that section on the server when it opens (`GET /app/law/sections/:section`, `canon/src/mastra/server/routes/law.ts`). The law also has a table of contents, `/library/law/toc/statute` and `/library/law/toc/regulations`: each page shows one level (a subtitle, a chapter, a part, a subject group) and its children, from `GET /app/law/toc/:source[/:node]` (`canon/src/law/lawToc.ts`), one level per request, on the server. The section page's breadcrumb items link to their levels. Nothing else in the web app loads the law: `/library` shows only a tab that links to it. `lawHref` in `web/lib/law.ts` makes the link from a citation or a block id.
-- **California is searched only by name.** `searchLaw` with no `source` and no `jurisdictions` stays federal; `source: "california"` or `jurisdictions: ["CA"]` searches California's code. A citation names the code: `readLaw("CA 17041(a)")`, block `ca-rtc-2025::sec::s17041::a`, page `/library/law/CA-17041`. A bare number is the Internal Revenue Code. California's sections have no titles, so a block's search text starts with its part, chapter and article. A section with two operative versions has two rows (`s17058`, `s17058-v2`), and a read returns both with their dates. The text is the current code on the archive's date, not the code on the last day of the tax year. California adopts the Internal Revenue Code as of a fixed date (section 17024.5: January 1, 2025 for taxable years from 2025), and the library's federal text is newer, so a federal rule enacted after that date may not be California law. The tools say so.
+- **A person reads one section in the desktop's Reference Library.** On a law tab, a typed citation opens its section at the cited subdivision (`469(g)(1)`, `1.469-5T(a)`; on the California tab a bare number is California's code), and other words search the text. A document of the law opens its table of contents, one level at a time. A quote of the law in an Ask answer or in the ledger is a link to its passage, and Back returns to the question or the decision. The reader is `desktop/src/ui/LawReader.tsx`; its data comes from Canon's own `readLawSection` and `readLawToc` through `desktop/src/canonHost/lawReader.ts`, so it parses no citation of its own.
+- **California is searched only by name.** `searchLaw` with no `source` and no `jurisdictions` stays federal; `source: "california"` or `jurisdictions: ["CA"]` searches California's code. A citation names the code: `readLaw("CA 17041(a)")`, block `ca-rtc-2025::sec::s17041::a`. A bare number is the Internal Revenue Code. California's sections have no titles, so a block's search text starts with its part, chapter and article. A section with two operative versions has two rows (`s17058`, `s17058-v2`), and a read returns both with their dates. The text is the current code on the archive's date, not the code on the last day of the tax year. California adopts the Internal Revenue Code as of a fixed date (section 17024.5: January 1, 2025 for taxable years from 2025), and the library's federal text is newer, so a federal rule enacted after that date may not be California law. The tools say so.
 - **Optional, per jurisdiction.** `npm run corpus -- law fetch` installs every file (`--jurisdiction CA` installs one), and `law sync` builds them. The manifest `canon/seed/law.manifest.json` has one `version` and one entry per file. Installed means per jurisdiction: when no file the call needs is installed, the two tools answer `installed: false`; when some are, `searchLaw` searches those and names the others in `missing`. Nothing creates a file on read.
 - **A passage is a subdivision of a section, and its id is its citation:** `usc-26-2025::sec::s469::g-1` is section 469(g)(1). `canon/src/law/parseUslm.ts` reads the official XML: a subdivision of at most 1,200 characters is one block, and a larger one splits into its children. A subdivision packed into its parent has no block of its own: `readLaw("469(g)(1)(A)")` returns block `g-1`. `parseEcfr.ts` reads the regulations into the same unit tree: `cfr-26-2025::sec::s1.469-5t::a-1` is 26 CFR § 1.469-5T(a)(1). A regulation written as questions and answers gets one unit for each (`qa1-b`), and an example is its own block (`k-ex3`). About 0.6% of the regulations' paragraph numbers do not fit the outline as printed; each keeps a `p###` id under the last unit that does.
 - **No model call at ingest.** Each block's search text is its citation, the headings above it and the lead text of its parents.
 - **The notes are not blocks.** Amendment history and statutory notes (effective dates among them) stay in the source zip that the law file stores.
 - **The statute can conflict with the instructions, and with itself.** Canon reports both texts and picks no winner: a verdict or an answer carries `conflicts`, each with two block ids and two quotes that code checks word for word (`validateConflicts`). The instructions stay the default for the verdict. A review with conflicts writes one `open_questions` row for a person (`reviewDecision/conflictQuestion.ts`); Ask stores them in `ask_turns.log_json` and the page shows both quotes under the answer. A person decides, and the decision is a `DECISION` comment like any other.
 - **California's other sources are deferred.** `docs/california-law-sources.md` records where California's rules are written (statute, the federal regulations that section 17024.5(d) makes apply, California's own mostly repealed regulations, the Franchise Tax Board's rulings, appeal decisions, audit manuals), which ones Canon holds, and how each can be obtained. Read it before you add a California source.
+
+### Coding agents read the library on the command line
+
+`npm run corpus -- search "<words>"` prints whole passages with their block ids, `read <blockId>` prints the whole section of a passage, and `cite <blockId> …` prints exact text, to quote it or to check a quote. `law search` and `law read` do the same for the law. In a git worktree these commands use the main checkout's library, with nothing to set and no server to start. Claude Code has no Canon MCP server any more (since 2026-12-23); Canon's server stays only until Cade stops running as a server.
 
 ### Operator CLIs and inspection scripts
 
@@ -541,7 +500,6 @@ Lessons worth bringing forward:
 - **Advance dedup markers before processing, not after.** BBG was replying to the same mention multiple times because the "last processed" marker only advanced after the loop completed successfully. Set it first so a crash can't re-process.
 - **Research before building integrations.** For any new third-party API (IRS, state, Plaid, document OCR), do a research pass first, then build. Coding from memory against unfamiliar APIs wastes cycles. This is also saved in BBG's memory.
 - **`mastra dev` doesn't auto-load `.env`.** The `dev` script in `cade/package.json` passes `--env .env.development` explicitly for a reason.
-- **Vercel Cron is the right primitive for scheduled work** *(historical — self-host runs a long-lived process now, so plain background tasks work)*. Kept for if a hosted deployment returns.
 
 ## Finding Mastra docs
 
@@ -657,8 +615,9 @@ Most readers open a PR on a phone and do not open the diff. The description must
 3. **What changed**: one bullet per idea, in the order a reader would ask. Name a file only when the reader has to go there.
 4. **Example outcome** when a user or operator sees something different: the real screen text, log line or command output.
 5. **Verified**: what ran and what did not. Say "not run" out loud. A pull request merges only when its `all gates` check on GitHub is green. The check (`.github/workflows/gates.yml`) runs every test on GitHub's runners as parallel jobs: typecheck, lint and format, the scenario values, the PDF fill, the unit tests, the integration tests and the full required-inputs check. No job calls a model or needs a secret. GitHub tests the head merged with `main` as of the last push; when `main` moved since, `gh pr update-branch <number>` runs the check again. The commit hook is only a quick check (format and lint of the staged files, scenario values, and the unit tests without the whole-return tests of forms the commit does not change: `scripts/hook-unit-tests.mjs`), so the pull request's check is the one place where the filled PDFs, the integration tests and every removed answer are checked. `gh pr checks <number> --watch` waits for the result.
-6. **PDFs to review** when the PR adds or changes a PDF: one link for each file to its page on the PR's branch, `https://github.com/captaincole/OpenReturn/blob/<branch>/<path>`. GitHub's diff does not show a PDF; the file's page does. Put the files a person must read first (a made input document, the filled return of a new form), then the other filled returns, then blank forms. `git diff --name-only --diff-filter=AM origin/main...HEAD -- '*.pdf'` lists the files. After a push that changes the list, update it.
-7. **Refs**: the issue, the PRs it builds on, the doc that recommends the change.
+6. **Pictures** when a screen changed: the new or changed `static/screenshots/desktop-*.png`, shown in the description.
+7. **PDFs to review** when the PR adds or changes a PDF: one link for each file to its page on the PR's branch, `https://github.com/captaincole/OpenReturn/blob/<branch>/<path>`. GitHub's diff does not show a PDF; the file's page does. Put the files a person must read first (a made input document, the filled return of a new form), then the other filled returns, then blank forms. `git diff --name-only --diff-filter=AM origin/main...HEAD -- '*.pdf'` lists the files. After a push that changes the list, update it.
+8. **Refs**: the issue, the PRs it builds on, the doc that recommends the change.
 
 **Size**: the whole description fits in 250 words. Tables and code blocks count. The PDF links do not count. If it does not fit, the PR is too big or the description explains the diff instead of the change.
 
@@ -680,7 +639,7 @@ If you're a fresh Claude Code session starting in this folder: read this file, t
 
 ## Things explicitly out of scope (for now)
 
-- A dedicated OCR/parsing service. Document reading DOES work today — chat attachments are sent inline to Cade (base64 in the stream, `AppShell.tsx` `sendChat`), Claude reads the PDF/image natively, then calls the structured ingest tools (`ingestW2`, `ingest1099Div`, `ingest1099B`, …). Out of scope is only a separate extraction pipeline (batch OCR, non-chat ingestion paths).
+- A dedicated OCR/parsing service. Document reading DOES work today — chat attachments are sent inline to Cade (`desktop/src/core/documentAttachment.ts`), Claude reads the PDF/image natively, then calls the structured ingest tools (`ingestW2`, `ingest1099Div`, `ingest1099B`, …). Out of scope is only a separate extraction pipeline (batch OCR, non-chat ingestion paths).
 - Direct IRS filing (human-in-the-loop CPA signs off first)
 - Multi-tenant auth / client portal (single-user for prototyping)
 - Pricing, payments, scheduling (Stage 1 only cares about extracting facts)

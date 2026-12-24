@@ -61,7 +61,7 @@ A chart (Form 8915-F's "Which lines on this form should I use?", the QBI Flow Ch
 - `answer` is the word on the arrow. "Yes" and "No" need no check; any other answer ("Family coverage") must be printed on the page. Leave `answer` out for an arrow with no word.
 - `keepTitle: true` when the title also heads other content of the page (a worksheet under the chart): the title then stays in the page's text. `notes` holds text printed with the chart that is not a box. A sentence that runs on from the title on the title's own line is part of `title`.
 - Ingest checks the words: a box, note or answer with a word the page does not print fails, and words inside the chart that the file leaves out fail. It cannot check an arrow. Write a word as the PDF holds it: a word broken at a line end keeps its hyphen ("nondeduct-ible"), and a footnote mark sits where the text item puts it.
-- Ingest cuts the chart from the page as a PNG and stores it in corpus.db. After the first ingest, look at the picture and read each arrow of the file against it (`GET /app/refdocs/<docId>/figures/<id>` on Canon, or the `ref_figures` table).
+- Ingest cuts the chart from the page as a PNG and stores it in corpus.db. After the first ingest, look at the picture and read each arrow of the file against it (in the desktop app: Reference Library, the document, "Figure: …"; or the `ref_figures` table).
 - The chart is one block of type `figure` in the section `figure-<id>`, after the document's own sections. Its words leave the page's text.
 - In instructions or a publication, the blocks around the chart change: the mixed words go away, and later blocks of the same section take lower numbers. Before the sync, list the document's block ids; after it, find each id that the code or the docs cite and that moved (`grep -rn "<docId>::sec::" engine docs`), and re-point it. A short citation (`::start-here::b01`) counts too.
 - `corpus status` lists a document whose figures file changed under `figures`; `corpus sync` re-ingests it. A change to the chart code (the text format) needs `--force --doc`.
@@ -110,9 +110,10 @@ Cost: ~$0.50 Haiku contextualization per doc; embeddings are local and free (Emb
 | `ingest` | manual single-doc ingest (any PDF or HTML path; debug flags) |
 | `reembed [--all]` | re-embed NULL blocks; `--all` after a model switch |
 | `check` | row counts + per-doc embedding coverage |
-| `search "q" [--mode …]` | invoke the production search tool |
+| `search "q" [--doc-id <docId>] [--limit n] [--jurisdiction federal\|CA] [--mode …]` | search the IRS and FTB texts as Canon does; prints each passage whole, with its block id |
+| `cite <blockId> [<blockId>…]` | print the exact text of blocks, to quote them or to check a quote; takes a law block id too |
 | `outline <docId>` | list a document's sections, with first page and size; fails when the document is not in corpus.db |
-| `read <blockId>` or `read <docId> <section> [--through <section>]` | print whole sections with block ids. Search with Canon (`mcp__canon__searchRefDocs`); when a hit needs more context, read its block's whole section, or a part with `--through` |
+| `read <blockId>` or `read <docId> <section> [--through <section>]` | print whole sections with block ids. When a search hit needs more context, read its block's whole section, or a part with `--through` |
 
 ## The law library (one file per jurisdiction)
 
@@ -137,7 +138,7 @@ To publish a file, upload it as a release asset (`law-federal.db`, `law-ca.db`),
 
 ## In a git worktree
 
-A worktree has no `canon/.data/`, so `read`, `search` and `outline` stop with "has no documents". Set `CORPUS_DB_PATH` in the worktree's `canon/.env` to the main checkout's `canon/.data/corpus.db`, or search with Canon MCP. Do not `fetch` a second copy.
+A worktree has no `canon/.data/`. The commands that only read (`status`, `check`, `search`, `cite`, `outline`, `read`, `law check`, `law search`, `law read`) use the main checkout's library, with nothing to set. The commands that write (`sync`, `add-…`, `ingest`, `reembed`, `fetch`, `law sync`, `law fetch`) work on their own checkout's files: run them in the main checkout. Do not `fetch` a second copy.
 
 ## Rebuilding
 
@@ -150,4 +151,4 @@ To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus --
 - `npm run corpus -- search "<a phrase from the new or changed document>"` returns a block from it. Run it again with `--mode fts` and with `--mode vector`: both legs must find it, or one leg is broken.
 - `npm run test:unit` for Canon: the parser, the search merge and the Ask validation tests.
 - A parser, chunking or search change: run a few searches whose answer you know, before and after, and compare the block ids. No eval covers search.
-- A change to what the judges read: with `npm run dev:canon` up, `npm run smoke:review` passes 3/3, then run the `e2e` skill with reviews on.
+- A change to what the judges read: run the intake of the `e2e` skill: it waits for Canon's review of every decision.

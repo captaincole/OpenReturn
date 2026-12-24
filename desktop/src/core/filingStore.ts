@@ -31,9 +31,14 @@ export interface FilingRecord {
 const DEMO_EMAIL_DOMAIN = "@demo.desktop.local";
 const DEMO_RETURN_TITLE = "Alex Morales";
 
-/** Rows seeded before the demo user existed carry the old "(Sample)" title. */
-function isDemoOwner(email: string, title: string): boolean {
-  return email.endsWith(DEMO_EMAIL_DOMAIN) || title.endsWith("(Sample)");
+/** A name no other return has: "2025 Return", then "2025 Return (2)" and up. */
+export function newReturnTitle(taxYear: number, returns: readonly FilingRecord[]): string {
+  const taken = new Set(returns.map((filing) => filing.title));
+  const titleOf = (count: number) =>
+    count === 1 ? `${taxYear} Return` : `${taxYear} Return (${count})`;
+  let number = returns.length + 1;
+  while (taken.has(titleOf(number))) number += 1;
+  return titleOf(number);
 }
 
 export interface StoredDecisionRow extends AIDecisionRow {
@@ -201,7 +206,7 @@ export class FilingStore {
       title: String(row.display_name ?? `${row.tax_year} Return`),
       status: String(row.status ?? "draft"),
       createdAt: String(row.created_at ?? ""),
-      demo: isDemoOwner(String(row.email ?? ""), String(row.display_name ?? "")),
+      demo: String(row.email ?? "").endsWith(DEMO_EMAIL_DOMAIN),
     }));
   }
 
@@ -228,6 +233,14 @@ export class FilingStore {
       createdAt: new Date().toISOString(),
       demo,
     };
+  }
+
+  /* A return's name is the name of its own local user (see createFiling). */
+  async renameFiling(filingId: string, title: string): Promise<void> {
+    await this.kernel.db.execute(`UPDATE users SET display_name = ? WHERE id = ?`, [
+      title,
+      await this.owner(filingId),
+    ]);
   }
 
   /* Cade's delete route: the blob folder, the SQL cascade, both conversation threads. */
@@ -577,7 +590,7 @@ export class FilingStore {
     }));
   }
 
-  /* Cade's createDocument: the web app's storage path and row, so Cade's tools find the upload. */
+  /* Cade's createDocument: its storage path and row, so Cade's tools find the upload. */
   async saveUserDocument(args: {
     filingId: string;
     category: "drafts" | "finals" | "uploads";

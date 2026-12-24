@@ -394,7 +394,13 @@ export class DocumentShelf {
     );
   }
 
-  /** Takes the file off the shelf. Facts a return already took from it stay in that return. */
+  /** A deleted return: drops its links to the shelf. The documents and their readings stay. */
+  async forgetReturn(filingId: string): Promise<void> {
+    await this.ensureSchema();
+    await this.kernel.db.execute(`DELETE FROM shelf_uses WHERE filing_id = ?`, [filingId]);
+    await this.kernel.db.execute(`DELETE FROM shelf_fact_sources WHERE filing_id = ?`, [filingId]);
+  }
+
   /** Removes a document: its file, its readings, and the facts they recorded in a return. */
   async remove(document: ShelfDocument): Promise<void> {
     await this.removeFactsOf(document.id);

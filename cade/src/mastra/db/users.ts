@@ -1,6 +1,6 @@
 import { asStr, ensureAppSchema, getAppDb } from "./appDb";
 
-/* Cade only reads users: the web app writes the rows. */
+/* Cade only reads users: the desktop app writes the rows. */
 
 export interface User {
   id: string;

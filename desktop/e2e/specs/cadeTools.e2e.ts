@@ -4,7 +4,7 @@
  * not have (a Node global, a stubbed module).
  */
 import { browser, expect } from "@wdio/globals";
-import { invoke, openApp } from "../support/app.ts";
+import { callStore, invoke, openApp } from "../support/app.ts";
 
 interface Outcome {
   value?: Record<string, unknown>;
@@ -28,23 +28,6 @@ function callTool(name: string, input: unknown, filing: { id: string; ownerId: s
     input,
     filing,
   ) as Promise<Outcome>;
-}
-
-/* Calls the app's own store (core/filingStore.ts) in the page. */
-function callStore(method: "seedAlexDemoFiling" | "deleteFiling", ...args: string[]) {
-  return browser.executeAsync(
-    (name: string, values: string[], done: (value: unknown) => void) => {
-      void (async () => {
-        const storePath = "/src/core/filingStore.ts";
-        const kernelPath = "/src/kernel/tauriKernel.ts";
-        const { FilingStore } = await import(storePath);
-        const { createTauriKernel } = await import(kernelPath);
-        done(await new FilingStore(createTauriKernel())[name](...values));
-      })().catch((err: unknown) => done({ error: String(err) }));
-    },
-    method,
-    args,
-  );
 }
 
 const rows = (sql: string, params: string[]) =>
