@@ -143,6 +143,7 @@ describe("the tokenizer leaves the check nothing to find", () => {
     ["with cents", (id) => `${id}.00`],
     ["in a file name", (id) => `Statement_${id}_2025.pdf`],
     ["glued to letters", (id) => `ACCT${id}x`],
+    ["with a thing of its own", (id) => `${id}'s roof`],
     ["in a phone field", (id) => id, "phone"],
     ["in an amount field", (id) => id, "amount"],
     ["in pasted JSON", (id) => `{"wages": "${id}", "zip": "${id}"}`],

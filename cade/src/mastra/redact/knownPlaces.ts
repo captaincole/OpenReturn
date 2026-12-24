@@ -129,10 +129,14 @@ export function knownPlaces(
     const start = match.index;
     if (start < past) continue;
     for (const { kind, key, words } of index.entries.get(match[0].toLowerCase()) ?? []) {
-      const end = endOf(src, start + match[0].length, words);
-      if (end < 0) continue;
-      const text = src.slice(start, end);
-      if ((kind === "CITY" ? cityKey(text) : streetKey(text)) !== key) continue;
+      const last = endOf(src, start + match[0].length, words);
+      if (last < 0) continue;
+      const isPlace = (text: string) => (kind === "CITY" ? cityKey(text) : streetKey(text)) === key;
+      const text = src.slice(start, last);
+      /* "2847 Stuart Street's roof". */
+      const own = isPlace(text) ? text : text.replace(/['\u2019]s$/i, "");
+      if (!isPlace(own)) continue;
+      const end = start + own.length;
       const rest = src.slice(end, end + 40);
       const zip = /^,? (\d{5}(?:-\d{4})?)(?!\d|[.,]\d)/.exec(rest);
       if (kind === "CITY" && (isRulesPlace(context) || !(zip || beforeState(rest)))) continue;
