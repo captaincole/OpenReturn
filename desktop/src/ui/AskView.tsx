@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Jurisdiction } from "../../../cade/src/mastra/canon/jurisdictions";
 import { askQuestion, readAskThread, type AskTurn } from "../core/askTurn";
 import type { AskThreadRecord, FilingStore } from "../core/filingStore";
@@ -36,14 +36,14 @@ export function AskView(props: {
   }, [busy]);
   const [error, setError] = useState<string | null>(null);
 
-  async function refreshThreads() {
+  const refreshThreads = useCallback(async () => {
     const list = await store.listAskThreads();
     setThreads(list);
-  }
+  }, [store]);
 
   useEffect(() => {
     void refreshThreads();
-  }, []);
+  }, [refreshThreads]);
 
   useEffect(() => {
     if (!activeThreadId) {

@@ -62,4 +62,6 @@ npm --prefix desktop run e2e                                    # drives the rea
 
 `npm --prefix desktop run e2e:intake` takes two made-up taxpayers through a whole intake with a real model, in a test window that you started with a model key. It writes `desktop/.scratch/intake/<name>/summary.md`. It costs model calls, so GitHub does not run it.
 
+`npm --prefix desktop run pictures` takes the pictures of the guides again (`static/screenshots/desktop-*.png`), with made-up people. Run it after a change to a screen, and look at each picture before you commit it. The two that show an answer of a model need a test window that you started with a key; without one they stay as they are.
+
 [The experiment log](../docs/desktop-experiment-log.md) has the measurements and what we learned.

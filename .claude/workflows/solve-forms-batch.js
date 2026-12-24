@@ -278,7 +278,7 @@ const rulesPrompt = (f) =>
     '10. Gates from the worktree root, all must pass: npm run typecheck, npm run lint, npm test (values only, seconds), npm run test:unit, then for your own work only: npm run test:pdf -- <your scenario name> <the form id> (fills the PDFs of your scenario and the form\'s catalog-fill check) and npm -w @openreturn/engine run test:integration -- -t "<your scenario name>" (the required-inputs check of your scenario). Do not run the full test:pdf or the full test:integration: they run on GitHub when the lead opens the pull request. Prettier only on the exact .ts files you created or changed. No absolute paths in any committed file. Never edit a catalog.json.',
     "11. " + commitRule,
     "",
-    'Do not touch cade/, web/ or the docs reports. Return the structured report. In "gates" give the pass or fail line of each gate. If you cannot finish, set done false and say why in "blocked".',
+    'Do not touch cade/, desktop/ or the docs reports. Return the structured report. In "gates" give the pass or fail line of each gate. If you cannot finish, set done false and say why in "blocked".',
   ].join("\n");
 
 const blindPrompt = (f) =>
@@ -316,7 +316,7 @@ const reconcilePrompt = (f) =>
     "4. Add each blind doubt that changes a dollar amount to QUESTIONS.md if it is not there.",
     '5. If you changed code: gates from the worktree root (npm run typecheck, npm run lint, npm test, npm run test:unit, and npm -w @openreturn/engine run test:integration -- -t "<taxpayer name>" for each made-up taxpayer of this form), prettier only on the files you changed, then commit. ' +
       commitRule,
-    "Never edit a catalog.json, another scenario's expected values, or cade/ and web/. Return the structured report.",
+    "Never edit a catalog.json, another scenario's expected values, or cade/ and desktop/. Return the structured report.",
   ].join("\n");
 
 const reviewPrompt = (f) =>

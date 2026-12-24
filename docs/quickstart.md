@@ -40,6 +40,8 @@ Your facts and documents go to the model you choose. With Ollama on your own com
 
 ## Explore
 
+![A return in the desktop app: Cade has read a W-2, and a card asks for the next one](../static/screenshots/desktop-chat.png)
+
 - **Start a 2025 return**, then give Cade a W-2.
 - **Ask the Tax Code** a question, and check the quotes under the answer.
 - **Look at the demo user.** Click your name at the bottom left and choose Alex Morales, a made-up taxpayer with a finished return.
