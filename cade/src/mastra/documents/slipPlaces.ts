@@ -70,6 +70,11 @@ const WORDS = new Map(
 const ZIP = /^\d{5}(?:-\d{4})?$/;
 /* Four to six characters, most of them digits. A form's name ("1099R") is no ZIP code. */
 const NEARLY_ZIP = /^(?=(?:.*\d){3})(?!1[01]\d\d[A-Z]$)[\dA-Za-z|!]{4,6}(?:-\w{3,5})?$/;
+/* A line or a speck by a ZIP code or in it, where its five digits were all read: "|99508", "9.9508". */
+const withoutSpecks = (text: string) => {
+  const digits = text.replace(/[^\w-]/g, "");
+  return ZIP.test(digits) ? digits : text;
+};
 const isCity = ({ core }: Print) =>
   /^[\p{Lu}\d][\p{L}\d'\u2019.-]*\p{L}[\p{L}\d]*$/u.test(core) && !isFormWord(core);
 
@@ -84,21 +89,38 @@ function stateFrom(text: string, zip: string | undefined, comma: boolean): strin
 }
 
 function mendState(city: Print, state: Print, zip: Print): void {
-  if (!NEARLY_ZIP.test(zip.core) || !isCity(city)) return;
-  const digits = asDigits(zip.core);
+  const printed = withoutSpecks(zip.core);
+  if (!NEARLY_ZIP.test(printed) || !isCity(city)) return;
+  const digits = asDigits(printed);
   const read = ZIP.test(digits) ? digits : undefined;
   const comma = /[,.]/.test(city.rest);
   const known = isState(state.core);
   const right = known ? state.core : stateFrom(state.core, read, comma);
-  if (!right) return;
+  /* "CO" in one box of a W-2 and "80,212" in the next are a state and its wages. */
+  const isFar = zip.word.x0 - state.word.x1 > 0.9 * (zip.word.y1 - zip.word.y0);
+  const isSpecked = printed !== zip.core;
+  if (!right || (isSpecked && isFar)) return;
   const fits = !!read && zipFits(right, read);
-  if (!fits && !comma) return;
-  if (!known) change(state, right);
-  else if (/^(?:[a-z][A-Z]|[A-Z][a-z])$/.test(right)) change(state, right.toUpperCase(), false);
-  if (read && read !== zip.core) change(zip, read);
+  if (!fits && (!comma || isSpecked)) return;
+  /* Nothing stands between the two, and "in" is a state's code only behind a comma. */
+  state.rest = "";
+  const isCode = /^[a-z]{2}$/i.test(right) && (comma || /[A-Z]/.test(right));
+  change(state, isCode ? right.toUpperCase() : right, !known);
+  if (read && read !== zip.core) change(zip, read, read !== printed);
   /* A digit too few or too many, or a ZIP code of another state: something was misread. */
   if (!fits) change(zip, zip.core);
   if (/\d/.test(city.core)) change(city, asLetters(city.core));
+}
+/* "A K 99508": the state's code in two pieces. */
+function joinState(prints: Print[]): Print[] {
+  return prints.filter((print, at) => {
+    const [state, zip] = [prints[at - 1], prints[at + 1]];
+    const isCut = [state, print].every((each) => /^[A-Z]$/.test(each?.core ?? ""));
+    if (!isCut || !zip || !zipFits(state.core + print.core, withoutSpecks(zip.core))) return true;
+    state.word = { ...state.word, x1: print.word.x1 };
+    change(state, state.core + print.core, false);
+    return false;
+  });
 }
 /* "0akland", in the case of the letters beside it. */
 function asLetters(text: string): string {
@@ -124,8 +146,9 @@ function mendWord(print: Print): boolean {
 }
 
 const NUMBER = /^#?(?=.*\d)[\dA-Za-z|!-]{1,6}$/;
-/* A piece of the box's line before it: "|-1700". */
+/* A piece of the box's line before it, or a speck in it: "|-1700", "9,545". */
 const LINE = /^[|!]?[-_~=.]+(?=\d)/;
+const SPECKED = /^\d{1,4}[.,]\d{1,4}$/;
 const isMisread = (text: string) => /\D/.test(text) && /^\d{2,6}$/.test(asDigits(text));
 /* "221B" is a house's number too. */
 const isPlainHouse = (text: string) => /^\d+[A-Za-z]?$/.test(text);
@@ -137,13 +160,16 @@ function mendStreet(prints: Print[]): void {
       if (/[0Q]/.test(print.core)) change(print, print.core.replace(/[0Q]/, "O"));
     }
     const from = Math.max(0, at - 6);
-    const house = prints.slice(from, at).findIndex(({ core }) => NUMBER.test(core)) + from;
+    /* "1,250 Main Street Capital" is a number of shares: with a speck, the street has to be all there is. */
+    const isHouse = ({ core }: Print, index: number) =>
+      NUMBER.test(core) || (index === 0 && !next && SPECKED.test(core));
+    const house = prints.slice(from, at).findIndex(isHouse) + from;
     const names = house < from ? [] : prints.slice(house + 1, at);
     const named =
       names.length > 0 && names.every(({ core }) => /^[\p{Lu}\d]/u.test(core) && !isFormWord(core));
     const counts = print.core.length > 2 && !!next && NUMBER.test(next.core);
     if (!(named || counts) || !mendWord(print) || !named) return;
-    const core = prints[house].core.replace(LINE, "");
+    const core = prints[house].core.replace(LINE, "").replace(/[.,]/, "");
     if (core !== prints[house].core) change(prints[house], core, false);
     if (!isPlainHouse(core) && isMisread(core)) change(prints[house], asDigits(core));
   });
@@ -152,7 +178,7 @@ function mendStreet(prints: Print[]): void {
 /* The page with the parts of its addresses as they must have been printed. */
 export function placesMended(page: Page): Page {
   const words = layOut(page).lines.flatMap((line) => {
-    const phrases = line.map((phrase) => phrase.words.map(printOf));
+    const phrases = line.map((phrase) => joinState(phrase.words.map(printOf)));
     const all = phrases.flat();
     for (let at = 2; at < all.length; at += 1) mendState(all[at - 2], all[at - 1], all[at]);
     phrases.forEach(mendStreet);

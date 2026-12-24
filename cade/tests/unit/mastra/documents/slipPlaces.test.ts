@@ -57,6 +57,14 @@ describe("an address that OCR misread", () => {
       ["P.0. 8ox 982901", "Reno, NV 89501"],
       ["{P.O.? Box? 982901}", "{Reno}, NV {89501}"],
     ],
+    /* A mark by the state or the ZIP code, or in it. */
+    ...["AK| 99508", "AK |99508", "AK, 99508", "AK. 99508", "ak 99508", "A K 99508"].map((end) => [
+      [`Anchorage, ${end}`],
+      ["{Anchorage}, AK {99508}"],
+    ]),
+    [["Anchorage, AK 9.9508"], ["{Anchorage}, AK {99508}"]],
+    [["Anchorage AK 99,508"], ["{Anchorage} AK {99508}"]],
+    [["9,545 Quail Hollow Rd"], ["{9545 Quail Hollow Rd}"]],
   ])("%j", (lines, expected) => expect(shown(...lines)).toEqual(expected));
 
   it("does not question a letter that can only be another", () => {
@@ -72,6 +80,9 @@ it("changes nothing else", () => {
     "Cat. No. 11320B  Form 1099-INT",
     "15 State  CA  12345678  148,500.00",
     "State income tax  CO  80,212  1,2O5",
+    "Denver  CO  80,212",
+    "Paid in 46,500",
+    "1,250 Main Street Capital Corp",
     "12a Code 5treet",
     "Securities, Inc. 2025",
   ]) {
