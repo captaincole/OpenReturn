@@ -266,7 +266,11 @@ const STOPS_THAT_DO_NOT_FILE: readonly (StopReason | undefined)[] = [
   "line_3_under_limit",
   "line_6_under_limit",
   "line_9_under_limit",
+  "filed_and_paid_by_march_2",
 ];
+
+/* The form's own text says not to file it, whatever the 2024 tax was. */
+export const neverFiles = ({ stop }: PartIILines): boolean => STOPS_THAT_DO_NOT_FILE.includes(stop);
 
 /*
  * Every line and the two boxes. Box A: "You request a waiver", for "an
@@ -280,7 +284,7 @@ const STOPS_THAT_DO_NOT_FILE: readonly (StopReason | undefined)[] = [
  */
 export function form2210FLines(inputs: Form2210FInputs): Form2210FLines {
   const lines = partIILines(inputs, line2OtherTaxes(inputs));
-  if (STOPS_THAT_DO_NOT_FILE.includes(lines.stop)) return { ...lines, boxA: false, boxB: false };
+  if (neverFiles(lines)) return { ...lines, boxA: false, boxB: false };
   if (inputs.filedAndPaidByMarch2) {
     return { ...lines, stop: "filed_and_paid_by_march_2", boxA: false, boxB: false };
   }

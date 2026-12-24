@@ -181,7 +181,8 @@ export function getPriorYearMinimumTax(
 /*
  * The minimum tax answers recorded: the facts that put Form 8801 in scope. The
  * 2024 filing status is not one: other forms may ask it. Nor is the 2024 Form
- * 1040-NR real property gain, which only sets a floor under line 10.
+ * 1040-NR real property gain, which only sets a floor under line 10. Nor is an
+ * answer of 0 or no: it holds no minimum tax.
  */
 export function priorYearMinimumTaxKeysOnFile(factByKey: ReadonlyMap<string, unknown>): string[] {
   const {
@@ -189,5 +190,5 @@ export function priorYearMinimumTaxKeysOnFile(factByKey: ReadonlyMap<string, unk
     form1040NrRealPropertyGain: _floor,
     ...scopeKeys
   } = PRIOR_YEAR_MINIMUM_TAX_KEYS;
-  return Object.values(scopeKeys).filter((key) => factByKey.has(key));
+  return Object.values(scopeKeys).filter((key) => Boolean(factByKey.get(key)));
 }

@@ -75,7 +75,7 @@ export interface Form2210Result {
   figured?: PenaltyMethod & { line19: number };
 }
 
-const NO_BOXES: Form2210Boxes = { a: false, b: false, c: false, d: false, e: false };
+export const NO_BOXES: Form2210Boxes = { a: false, b: false, c: false, d: false, e: false };
 
 /*
  * "For withheld federal income tax and excess social security or tier 1 RRTA,

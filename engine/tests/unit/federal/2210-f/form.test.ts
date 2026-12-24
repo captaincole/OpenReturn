@@ -99,6 +99,11 @@ describe("Form 2210-F: who files", () => {
       expect.arrayContaining(Object.values(FARMER_OR_FISHERMAN_KEYS)),
     );
     expect(result.line1040("line.38")).toBeUndefined();
+    /* Withholding that leaves less than $1,000: neither form files, so the test is not asked. */
+    const wages = facts.find(({ category }) => category === "wages")!;
+    const withheld = { ...wages, value: { ...(wages.value as object), box2: 40_000 } };
+    const covered = evaluate(facts.map((each) => (each === wages ? withheld : each)));
+    expect(covered.files("form-2210")).toBe(false);
   });
 
   it("both years fail the test: Form 2210 figures the penalty with farm income", () => {
@@ -125,9 +130,22 @@ describe("Form 2210-F: who files", () => {
   });
 
   it("filed and paid by March 2: the form leaves the return and line 38 is blank", () => {
-    const result = evaluate(factsWith({ [FARMER_ESTIMATED_TAX_KEYS.filedAndPaidByMarch2]: true }));
-    expect(result.files(FORM)).toBe(false);
-    expect(result.line1040("line.38")).toBeUndefined();
+    const paid = { [FARMER_ESTIMATED_TAX_KEYS.filedAndPaidByMarch2]: true };
+    /* With or without the 2024 tax: no Form 2210-F, so nothing is asked. */
+    for (const tax of [{}, { [PRIOR_YEAR_KEYS.federalTax]: undefined }]) {
+      const result = evaluate(factsWith({ ...paid, ...tax }));
+      expect(result.files(FORM)).toBe(false);
+      expect(result.line1040("line.38")).toBeUndefined();
+    }
+  });
+
+  it("no 2024 tax yet: the lines before it print, and the form waits", () => {
+    const result = evaluate(factsWith({ [PRIOR_YEAR_KEYS.federalTax]: undefined }));
+    expect(result.files(FORM)).toBe(true);
+    expect(result.missing(FORM)).toEqual([PRIOR_YEAR_KEYS.federalTax]);
+    const line9 = "0.line.9_tax_less_withholding";
+    expect(result.value(FORM, line9)).toBe(evaluate().value(FORM, line9));
+    expect(result.value(FORM, "0.line.11_required_annual_payment")).toBeUndefined();
   });
 });
 

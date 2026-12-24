@@ -2,6 +2,7 @@ export {
   computeCapitalLossCarryoverFrom2024,
   type CapitalLossCarryoverResult,
 } from "./capitalLossCarryover.js";
+export { amountInWords } from "./carriedAmounts.js";
 export { computePriorYearFederalTax, type PriorYearFederalTaxResult } from "./form2210PriorTax.js";
 export { computePriorYearCaTax, type PriorYearCaTaxResult } from "./ftb5805PriorTax.js";
 export {

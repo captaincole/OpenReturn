@@ -17,6 +17,8 @@ export interface Form2210FAnswers {
   noLiabilityFullYearResident?: boolean;
   /* Line 10: the 2024 tax (prior_year.federal_tax), whole dollars. */
   priorYearTax?: number;
+  /* A new spouse's 2024 tax is not known, so line 10 and the boxes are the CPA's, as on Form 2210. */
+  priorYearLeftToCpa?: boolean;
   jointReturn2024?: boolean;
   waiver?: { request: WaiverRequest; amount?: number };
   /* Line 12 less line 8, whole dollars. */

@@ -32,6 +32,8 @@ export interface Form2210Answers {
   section1062IncomeDay?: DayNumber;
   /* Farm income is on the return and the two-thirds test is not answered (2210-f/farmerTest.ts). */
   farmerTestWaits: boolean;
+  /* A new spouse's 2024 tax or adjusted gross income is not known, so lines 8 and 9 and the boxes are the CPA's. */
+  priorYearLeftToCpa?: boolean;
 }
 
 export interface Form2210FilingInfo extends BaseFilingInfo {

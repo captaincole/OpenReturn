@@ -123,6 +123,18 @@ describe("Form 2210: who files", () => {
     expect(result.line1040("line.37")).toBeUndefined();
   });
 
+  it("line 7 under $1,000: the form leaves with no 2024 answer; from $1,000 it waits, and shows why", () => {
+    const decisions = [...wren.decisions, decision(wren, "decisions.scope.must_file_2210", true)];
+    expect(evaluate(wren, wren.facts, decisions).files("form-2210")).toBe(false);
+
+    const facts = factsWith(bashere, { [PRIOR_YEAR_KEYS.federalTax]: undefined });
+    const waiting = evaluate(bashere, facts);
+    const line7 = "0.line.7_tax_less_withholding";
+    expect(waiting.value("form-2210", line7)).toBe(evaluate(bashere).value("form-2210", line7));
+    expect(waiting.value("form-2210", line7)).toBeGreaterThanOrEqual(1000);
+    expect(waiting.value("form-2210", "0.line.9_required_annual_payment")).toBeUndefined();
+  });
+
   it("a stated Schedule AI period without the others waits for them", () => {
     const facts = factsWith(bashere, { [makeAnnualizedPeriodFactKey("b")]: undefined });
     const result = evaluate(bashere, facts);

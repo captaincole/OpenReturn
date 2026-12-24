@@ -7,6 +7,7 @@ import {
   FOREIGN_TAX_CARRYOVER_CATEGORY,
   FOREIGN_TAX_CARRYOVER_KEYS,
   INVESTMENT_INTEREST_KEYS,
+  isNewSpouseUnknown,
   NOL_CATEGORY,
   NOL_KEYS,
   PRIOR_YEAR_KEYS,
@@ -31,7 +32,8 @@ import {
 } from "../../facts/index.js";
 import { roundDollars } from "../../money.js";
 import { computeCapitalLossCarryoverFrom2024 } from "./capitalLossCarryover.js";
-import { emit, emitPositive, type EmitContext } from "./emitContext.js";
+import { emit, emitPositive, emitShare, type EmitContext } from "./emitContext.js";
+import { dividesPayments, hasNewSpouse, isSplit } from "./filers.js";
 import { computePriorYearFederalTax } from "./form2210PriorTax.js";
 
 function factVal<Value>(byKey: ReadonlyMap<string, TaxFactRow>, key: string): Value | undefined {
@@ -49,6 +51,20 @@ function countAgeAndBlindnessBoxes(form1040: PriorYearForm1040FactValue): number
   ].filter((flag) => flag === true).length;
 }
 
+/*
+ * "Add your 2024 tax ... to your spouse's 2024 tax" (irs-2210-inst-2025::sec::line-19::b03),
+ * and the 110% rule of line 8 then tests both adjusted gross incomes, added
+ * (2210/QUESTIONS.md, item 12). One spouse's alone would make the penalty too low.
+ */
+function newSpouseWarning(byKey: ReadonlyMap<string, TaxFactRow>, year: number): string {
+  const { federalTax, federalAgi } = PRIOR_YEAR_KEYS;
+  const isUnknown = isNewSpouseUnknown((key) => byKey.get(key)?.value, federalTax, federalAgi);
+  const then = isUnknown
+    ? "The taxpayer does not know the other spouse's, so Form 2210 (Form 2210-F for a farmer) is left to the CPA: page 1 goes with this return only when box E applies, which needs line 8. The penalty line is blank. If a penalty is owed, the IRS figures it and sends a bill."
+    : "They are asked if Form 2210 needs them.";
+  return `The ${year} return is not from both of this year's spouses. Form 2210 line 8 takes the ${year} tax of both, and their adjusted gross incomes, so neither is taken from it. ${then}`;
+}
+
 export function resolveFederalCore(
   ctx: EmitContext,
   byKey: ReadonlyMap<string, TaxFactRow>,
@@ -57,13 +73,25 @@ export function resolveFederalCore(
   const year = form1040.returnYear;
   const sched2 = factVal<PriorYearSchedule2FactValue>(byKey, PRIOR_YEAR_RETURN_KEYS.schedule2);
   const sched3 = factVal<PriorYearSchedule3FactValue>(byKey, PRIOR_YEAR_RETURN_KEYS.schedule3);
-  const agiNote = `${year} Form 1040 line 11`;
-  emit(ctx, "other", PRIOR_YEAR_KEYS.federalAgi, form1040.lines.line11, agiNote);
 
+  const isDivided = dividesPayments(ctx.filers);
   const taxResult = computePriorYearFederalTax(form1040, sched2, sched3);
-  if (taxResult.warning) ctx.warnings.push(taxResult.warning);
-  const taxNote = `${year} Form 2210 line 8 worksheet`;
-  emit(ctx, "other", PRIOR_YEAR_KEYS.federalTax, taxResult.tax, taxNote);
+  if (hasNewSpouse(ctx.filers)) {
+    ctx.warnings.push(newSpouseWarning(byKey, year));
+  } else {
+    if (taxResult.warning) ctx.warnings.push(taxResult.warning);
+    emit(
+      ctx,
+      "other",
+      PRIOR_YEAR_KEYS.federalAgi,
+      form1040.lines.line11,
+      `${year} Form 1040 line 11`,
+    );
+    /* Of a joint tax of 0, each share is 0. */
+    const taxNote = `${year} Form 2210 line 8 worksheet`;
+    const isTaxDivided = isDivided && taxResult.tax !== 0;
+    emitShare(ctx, "other", PRIOR_YEAR_KEYS.federalTax, taxResult.tax, taxNote, isTaxDivided);
+  }
 
   if (form1040.filingStatus) {
     const statusNote = `${year} Form 1040 filing status`;
@@ -78,6 +106,7 @@ export function resolveFederalCore(
     overpayKey,
     form1040.lines.line36,
     `${year} Form 1040 line 36`,
+    isDivided,
   );
 }
 
@@ -214,6 +243,8 @@ function resolveForeignTaxCarryovers(
     form1116.generalCarryover,
     note,
   );
+  /* By year of origin: of a share, only the taxpayer knows it, so the form asks (Schedule B, Form 1116). */
+  if (isSplit(ctx.filers)) return;
   if (form1116.passiveByYear && Object.keys(form1116.passiveByYear).length > 0) {
     emit(
       ctx,
@@ -249,7 +280,8 @@ function resolveOtherCarryovers(ctx: EmitContext, byKey: ReadonlyMap<string, Tax
 
   const nol = factVal<PriorYearNolReturnFactValue>(byKey, PRIOR_YEAR_RETURN_KEYS.nol);
   if (nol && nol.carryovers.length > 0) {
-    emit(ctx, NOL_CATEGORY, NOL_KEYS.carryovers, nol.carryovers, `${nol.returnYear} Form 172 NOL`);
+    const note = `${nol.returnYear} Form 172 NOL`;
+    emitShare(ctx, NOL_CATEGORY, NOL_KEYS.carryovers, nol.carryovers, note);
   }
 
   const charity = factVal<PriorYearCharitableCarryoverFactValue>(
@@ -257,14 +289,14 @@ function resolveOtherCarryovers(ctx: EmitContext, byKey: ReadonlyMap<string, Tax
     PRIOR_YEAR_RETURN_KEYS.charitableCarryover,
   );
   if (charity && charity.totalCarryover > 0) {
-    emit(
+    emitShare(
       ctx,
       "charitable",
       "charitable.carryover",
       roundDollars(charity.totalCarryover),
       `${charity.returnYear} charitable carryover`,
     );
-    if (charity.fromForm8283Gift !== undefined) {
+    if (charity.fromForm8283Gift !== undefined && !isSplit(ctx.filers)) {
       emit(
         ctx,
         "charitable",
@@ -337,7 +369,7 @@ export function resolveFederalAmt(
 
   if (form6251) {
     const { returnYear, ...lines } = form6251;
-    emit(ctx, "other", PRIOR_YEAR_MINIMUM_TAX_KEYS.form6251, lines, `${returnYear} Form 6251`);
+    emitShare(ctx, "other", PRIOR_YEAR_MINIMUM_TAX_KEYS.form6251, lines, `${returnYear} Form 6251`);
   }
   emitPositive(
     ctx,
@@ -346,7 +378,10 @@ export function resolveFederalAmt(
     form8801?.line26,
     "2024 Form 8801 line 26",
   );
-  if (form1040?.filedForm2555 !== undefined) {
+  /* It describes the 2024 return, but a yes puts Form 8801 in scope, so on a split return it waits for a share. */
+  const { form6251: taxKey, creditCarryforward: creditKey } = PRIOR_YEAR_MINIMUM_TAX_KEYS;
+  const hasShare = [taxKey, creditKey].some((key) => Boolean(byKey.get(key)?.value));
+  if (form1040?.filedForm2555 !== undefined && (hasShare || !isSplit(ctx.filers))) {
     emit(
       ctx,
       "other",

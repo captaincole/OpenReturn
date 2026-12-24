@@ -197,7 +197,7 @@ function isCarrybackYear(value: unknown): value is NolCarrybackYearValue {
 
 /*
  * The stated carryover rows in the order recorded; undefined when the answer
- * is not recorded. A row that is not well formed makes the whole answer
+ * is not recorded, and no rows when it is 0. A row that is not well formed makes the whole answer
  * unreadable (null), so no carryover is dropped without a word.
  */
 export function getNolCarryoverRows(
@@ -205,6 +205,7 @@ export function getNolCarryoverRows(
 ): NolCarryoverRow[] | null | undefined {
   const row = facts.find((fact) => fact.key === NOL_KEYS.carryovers);
   if (row === undefined) return undefined;
+  if (row.value === 0) return [];
   if (!Array.isArray(row.value) || !row.value.every(isCarryoverRow)) return null;
   return row.value;
 }

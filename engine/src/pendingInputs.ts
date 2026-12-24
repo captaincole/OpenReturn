@@ -14,10 +14,21 @@ export function pendingInputs(scenario: {
   assumptionsInUse: ReadonlyArray<{ key: string }>;
   /* Foreign-currency income facts that lack a rate (incomeInDollars.ts). */
   factsWaitingForRate?: ReadonlyArray<string>;
+  /* Last year's joint amounts with no stated share for this filer (worksheets/priorYear). */
+  jointAmountsToDivide?: ReadonlyArray<{ key: string }>;
 }): PendingInputs {
-  const { pendingDecisions, pendingFacts } = collectPending(scenario.forms.values());
+  const forms = Array.from(scenario.forms.values());
+  const { pendingDecisions, pendingFacts } = collectPending(
+    forms.filter((form) => !asksNothingYet(form)),
+  );
   addPendingIdentityFacts(scenario.filingInfo, pendingFacts);
   scenario.factsWaitingForRate?.forEach((key) => pendingFacts.add(key));
+  scenario.jointAmountsToDivide?.forEach(({ key }) => pendingFacts.add(key));
+  if (pendingDecisions.size + pendingFacts.size === 0) {
+    collectPending(forms.filter(asksNothingYet)).pendingFacts.forEach((key) =>
+      pendingFacts.add(key),
+    );
+  }
   return {
     pendingDecisions: Array.from(pendingDecisions).sort(),
     pendingFacts: Array.from(pendingFacts).sort(),
@@ -32,6 +43,24 @@ export function readyToFile(pending: PendingInputs): boolean {
     pending.pendingFacts.length === 0 &&
     pending.pendingAssumptions.length === 0
   );
+}
+
+/*
+ * The tax still to pay after withholding. Under $1,000 there is no penalty and no form,
+ * whatever the 2024 return says (2210/outcome.ts, linesBefore2024).
+ */
+const LINE_BEFORE_2024: Readonly<Record<string, string>> = {
+  "form-2210": "form-2210.0.line.7_tax_less_withholding",
+  "form-2210-f": "form-2210-f.0.line.9_tax_less_withholding",
+};
+
+/*
+ * A penalty form asks about 2024 only once that line is known: most returns turn out
+ * not to need the answer. Until then it asks last, when nothing else is pending.
+ */
+export function asksNothingYet({ formId, fields }: EvaluatedForm<BaseFormField>): boolean {
+  const line = LINE_BEFORE_2024[formId];
+  return line !== undefined && !fields.some(({ fieldId, result }) => fieldId === line && result.ok);
 }
 
 function collectPending(forms: Iterable<EvaluatedForm<BaseFormField>>): {

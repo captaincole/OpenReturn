@@ -88,7 +88,7 @@ The Part III columns are not a limit (item 17).
 ## 12. The 2024 AGI for the 110% test after a change to or from a joint return
 
 - Source: "If the AGI shown on your 2024 tax return is more than $150,000" (line-19::b02); the joint-return rules for the 2024 tax (line-19::b03).
-- Default: the stated 2024 AGI (prior_year.federal_agi). For two 2024 returns, Cade records the two AGIs added.
+- Default: the stated 2024 AGI (prior_year.federal_agi). For two 2024 returns, Cade records the two AGIs added, and last year's return on file gives neither (DECISION priorYear-1).
 - Changes dollars: yes, when one spouse's 2024 AGI is under $150,000 and the sum is over it.
 - Not now: neither the instructions nor Pub. 505 ("For 2024, AGI is the amount shown on Form 1040 or 1040-SR, line 11", irs-pub-505-2025::sec::higher-income-taxpayers::b01) say how to combine two 2024 returns, so there is no other rule to apply.
 
