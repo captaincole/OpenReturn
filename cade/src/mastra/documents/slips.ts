@@ -1,11 +1,13 @@
+import { amountsIn } from "../redact/amounts";
 import type { Found } from "../redact/idFields";
 import { layOut, type Layout, type PlacedWord } from "./layout";
-import type { Page } from "./page";
+import type { Page, Word } from "./page";
 import { contactsMended, misreadContacts } from "./slipContacts";
 import { labelsMended } from "./slipLabels";
 import { namesByPlace } from "./slipNames";
-import { numbersMended } from "./slipNumbers";
+import { numbersMended, trimmed } from "./slipNumbers";
 import { placesMended } from "./slipPlaces";
+import { POINTLESS } from "./slipShapes";
 
 /*
  * What OCR misread on a page, mended or hidden before anything is looked for. The
@@ -43,9 +45,34 @@ export interface Mended {
 export const overlap = (left: Span, right: Span) =>
   left.start < right.end && left.end > right.start;
 
+/*
+ * No amount is touched, by any pass. Its digits go on the return, and "$12,500" has those of a
+ * ZIP code. So the words are mended with the amounts off the page, and no pass goes by one
+ * either (`wordsMended`); an edit over one is dropped (`edited`), and it is cut out of what is
+ * hidden (`besideAmounts`). An amount may still get its point back, and the end of an SSN in
+ * its three groups is none: "666 47 3,826".
+ */
+const SSN = /^\w{3}[- ]\w\w[- ]\d,\d{3}$/;
+
+function besideAmounts(found: Found[], text: string): Found[] {
+  const cut = (finds: Found[], amount: Span) =>
+    finds.flatMap((find) => {
+      if (!overlap(find, amount)) return [find];
+      const sides = [trimmed(text, find.start, amount.start), trimmed(text, amount.end, find.end)];
+      return sides.flatMap((side) => (side.end - side.start > 1 ? [{ ...find, ...side }] : []));
+    });
+  return amountsIn(text).reduce(cut, found);
+}
+
 /* The layout with these edits in its text, each one word now, and the words under `unsure` marked with them. */
-function edited(layout: Layout, edits: Edit[], unsure: Span[]): Layout {
+function edited(layout: Layout, wanted: Edit[], unsure: Span[]): Layout {
   let { text } = layout;
+  const amounts = amountsIn(text);
+  const edits = wanted.filter((edit) => {
+    const printed = text.slice(edit.start, edit.end);
+    const isAllowed = SSN.test(printed) || POINTLESS.test(printed);
+    return isAllowed || !amounts.some((each) => overlap(each, edit));
+  });
   for (const { start, end, text: number } of edits) {
     text = text.slice(0, start) + number.padEnd(end - start) + text.slice(end);
   }
@@ -77,10 +104,17 @@ function dirtGone(page: Page): Page {
 }
 
 const WORD_PASSES = [dirtGone, labelsMended, placesMended, contactsMended];
+function wordsMended(page: Page): Page {
+  const isAmount = ({ text }: Word) => amountsIn(text).length > 0;
+  const amounts = page.words.filter(isAmount);
+  const others = { ...page, words: page.words.filter((word) => !isAmount(word)) };
+  const { words } = WORD_PASSES.reduce((last, pass) => pass(last), others);
+  return { ...page, words: [...words, ...amounts] };
+}
 
 export function mended(page: Page): Mended {
   if (!page.words.some((word) => word.ocr)) return { layout: layOut(page), hidden: [] };
-  const layout = layOut(WORD_PASSES.reduce((last, pass) => pass(last), page));
+  const layout = layOut(wordsMended(page));
   const contacts = misreadContacts(layout);
   const { edits, hidden, unsure } = numbersMended(
     layout,
@@ -90,6 +124,6 @@ export function mended(page: Page): Mended {
   const names = namesByPlace(numbered, hidden);
   return {
     layout: edited(numbered, names.edits, []),
-    hidden: [...names.hidden, ...contacts, ...hidden],
+    hidden: besideAmounts([...names.hidden, ...contacts, ...hidden], layout.text),
   };
 }

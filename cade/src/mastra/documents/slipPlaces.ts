@@ -7,6 +7,7 @@ import {
   UNIT_WORD,
   zipFits,
 } from "../redact/placeWords";
+import { isEverydayText, isShortName } from "../redact/words";
 import { layOut } from "./layout";
 import type { Page, Word } from "./page";
 
@@ -72,20 +73,30 @@ const ZIP = /^\d{5}(?:-\d{4})?$/;
 const NEARLY_ZIP = /^(?=(?:.*\d){3})(?!1[01]\d\d[A-Z]$)[\dA-Za-z|!]{4,6}(?:-\w{3,5})?$/;
 /* A line or a speck by a ZIP code or in it, where its five digits were all read: "|99508", "9.9508". */
 const withoutSpecks = (text: string) => {
-  const digits = text.replace(/[^\w-]/g, "");
+  const digits = text.replace(/[.,|!'"]/g, "");
   return ZIP.test(digits) ? digits : text;
 };
 const isCity = ({ core }: Print) =>
   /^[\p{Lu}\d][\p{L}\d'\u2019.-]*\p{L}[\p{L}\d]*$/u.test(core) && !isFormWord(core);
 
+/* What OCR leaves of a state's code, "O", "CQ", "OII", and no word: "Box", "No", "May". Behind a comma "CD" is one too. */
+const isCode = (text: string, comma: boolean) =>
+  /\p{Lu}/u.test(text) &&
+  (text.length < 3
+    ? !/^\p{L}{2}$/u.test(text) || isShortName(text) || (comma && !/\p{Ll}/u.test(text))
+    : /^[^\p{Ll}]{3}$/u.test(text) && !isEverydayText(text));
+/* Neither a word nor a number, nor a form's name: "Austin, 12,8 78745", "Portland, ui! 97210". */
+const SCRAP = /^(?=.*[^\p{L}\d])[^\p{Lu}]{3,4}$/u;
+
 /* The state between a city and a ZIP code, by its letters or by the ZIP code. */
-function stateFrom(text: string, zip: string | undefined, comma: boolean): string | undefined {
+function stateFrom(city: Print, { core, rest }: Print, zip?: string): string | undefined {
   const belongs = zip && stateOfZip(zip);
-  const alike = STATES.get(looks(text));
+  const alike = STATES.get(looks(core));
   if (!belongs || alike === belongs) return alike;
-  const near = text.length < 4 && [...looks(text)].some((each) => looks(belongs).includes(each));
-  /* "Austin, 12,8 78745" */
-  return near || (comma && text.length < 5) ? belongs : undefined;
+  const comma = city.rest.includes(",");
+  const near = [...looks(core)].some((each) => looks(belongs).includes(each));
+  if (near && isCode(core, comma)) return belongs;
+  return comma && SCRAP.test(core + rest) && !isEverydayText(city.core) ? belongs : undefined;
 }
 
 function mendState(city: Print, state: Print, zip: Print): void {
@@ -95,7 +106,7 @@ function mendState(city: Print, state: Print, zip: Print): void {
   const read = ZIP.test(digits) ? digits : undefined;
   const comma = /[,.]/.test(city.rest);
   const known = isState(state.core);
-  const right = known ? state.core : stateFrom(state.core, read, comma);
+  const right = known ? state.core : stateFrom(city, state, read);
   /* "CO" in one box of a W-2 and "80,212" in the next are a state and its wages. */
   const isFar = zip.word.x0 - state.word.x1 > 0.9 * (zip.word.y1 - zip.word.y0);
   const isSpecked = printed !== zip.core;

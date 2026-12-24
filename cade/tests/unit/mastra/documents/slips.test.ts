@@ -41,6 +41,56 @@ const boxed = (label: string, value: string): Print[] => [
 ];
 const SSN = "Employee's social security number";
 
+/* Every pass goes over every one of these. "{}" is where the amount stands, "||" where a cell ends, "?" an unsure word. */
+describe("an amount", () => {
+  const AMOUNTS =
+    "12,500 $12,500 $500 $30039 75,001 99,508 1,250 (1,250.00) $1,234.56 45.00 1,250,000 -$2,500";
+  const PLACES = [
+    "St. Jude {}",
+    "Depreciation, SL {}",
+    "we paid Maria, then {} to",
+    "Loan, bal. {}",
+    "Anchorage, AK {}",
+    "Okonedo Adeyemi, TX {}",
+    "Austin TX {} 78745",
+    "P.O. Box {}",
+    "SSN {}",
+    "SSN 666-47-3826 {}",
+    "Account number {}",
+    "Account number 55009173 {}",
+    "Phone (720) {}",
+    "Phone 720-555-010 {}",
+    "Date of birth {}",
+    "Employer's name {}",
+    "Temilade Okonedo {}",
+    "Temilade Okonedo||{}||01/15/2023",
+    "Temilade Okonedo||666-47-3826||{}",
+    "Shares? {}? 7850?",
+    "Box? 12500? of {}?",
+    "{} Main Street",
+    "{} Quail Hollow Rd",
+    "{} dana@example. com",
+    "{}",
+  ];
+  const cells = (text: string, row: number) =>
+    text.split("||").map((cell, at): Print => [40 + 180 * at, 100 + 12 * row, 9, cell]);
+
+  it.each(PLACES)("is never touched: %s", (place) => {
+    for (const amount of AMOUNTS.split(" ")) {
+      const line = place.replace("{}", amount);
+      for (const label of ["Recipient's name", "SSN", "Account number", "Address", "Statement"]) {
+        const rows = [...cells(label, 0), ...cells(line, 1), ...cells("Reno, NV 89520", 2)];
+        const { layout, hidden } = mended(scanOf(rows));
+        const words = layout.lines.flat().flatMap((phrase) => phrase.words);
+        const own = words.find(({ text }) => text === amount);
+        expect(own && layout.text.slice(own.start, own.end), `${label}: ${line}`).toBe(amount);
+        const over = hidden.filter(({ start, end }) => start < own!.end && end > own!.start);
+        expect(over, `${label}: ${line}`).toEqual([]);
+      }
+    }
+  });
+});
+
 describe("a number that OCR misread", () => {
   /* The loose pass of an earlier redaction tool, case by case: up to three letters for digits. */
   it.each([
@@ -48,6 +98,7 @@ describe("a number that OCR misread", () => {
     ["two letters", "SSN: GG6-45-6789", "666-45-6789"],
     ["three letters", "SSN: GG6-4S-6789", "666-45-6789"],
     ["a longer label", "taxpayer identification G66-45-6789", "666-45-6789"],
+    ["a comma in it", "SSN: 666 45 6,789", "666-45-6789"],
     ["no dashes", "SSN: 666A5678l", undefined],
     ["a letter that is a 7", "SSN: 666-45-6T89", undefined],
     ["a letter that is a 6 or a 9", "SSN: 666-45-678g", undefined],
@@ -57,7 +108,7 @@ describe("a number that OCR misread", () => {
     ["a comma for a space", "Your social security number: 666,45", undefined],
   ])("is mended or hidden after its label: %s", async (_slip, line, number) => {
     const { text, values } = await shown(scanOf([[40, 100, 9, line]]));
-    expect(text).toMatch(/^[^\d[]+ \[(?:SSN|TIN)-1\] \(\?\)$/);
+    expect(text.trim()).toMatch(/^[^\d[]+ \[(?:SSN|TIN)-1\] \(\?\)$/);
     expect(values).toEqual([expect.stringMatching(/^\[\w+-1\] /)]);
     expect(values[0].slice(values[0].indexOf(" ") + 1)).toBe(number ?? line.split(" ").at(-1));
   });

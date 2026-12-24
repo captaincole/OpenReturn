@@ -63,7 +63,7 @@ const KIND_OF: Partial<Record<LabelClass, Kind>> = {
 const isTax = (kind: Kind): kind is TaxKind => kind !== "ACCT" && kind !== "ID";
 
 /* Without the marks at its ends, but for those of a masked number. */
-function trimmed(text: string, start: number, end: number): Span {
+export function trimmed(text: string, start: number, end: number): Span {
   const raw = text.slice(start, end);
   const from = start + /^[^\w*\u2022\u25CF]*/.exec(raw)![0].length;
   return { start: from, end: Math.max(from, end - /[^\w]*$/.exec(raw)![0].length) };
