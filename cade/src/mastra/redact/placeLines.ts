@@ -1,4 +1,4 @@
-import { type Cell, rowsOf } from "./grid";
+import { type Cell, joined, rowsOf } from "./grid";
 import { TOKEN_CHAR } from "./idText";
 
 /*
@@ -51,22 +51,28 @@ function wordsOf(src: string, start: number, end: number): PlaceWord[] {
   return words;
 }
 
-/* The cells of `src` from `start` to `end`, line by line. They are cut into words when they are looked at. */
+/* A line's cells with their words. They are cut into words when they are looked at. */
 const HAS_WORD = new RegExp(`[\\p{L}\\d${TOKEN_CHAR}]`, "u");
+const withWords = (src: string, cells: Cell[], line: number): PlaceCell[] =>
+  cells
+    .filter(({ text }) => HAS_WORD.test(text))
+    .map((cell) => {
+      let words: PlaceWord[] | undefined;
+      return {
+        ...cell,
+        line,
+        get words() {
+          return (words ??= wordsOf(src, cell.start, cell.start + cell.text.length));
+        },
+      };
+    });
+/* The cells of `src` from `start` to `end`, line by line. */
 export const wordRowsOf = (src: string, start: number, end = src.length): PlaceCell[][] =>
-  rowsOf(src.slice(start, end), start).map((cells, line) =>
-    cells
-      .filter(({ text }) => HAS_WORD.test(text))
-      .map((cell) => {
-        let words: PlaceWord[] | undefined;
-        return {
-          ...cell,
-          line,
-          get words() {
-            return (words ??= wordsOf(src, cell.start, cell.start + cell.text.length));
-          },
-        };
-      }),
+  rowsOf(src.slice(start, end), start).map((cells, line) => withWords(src, cells, line));
+/* The same where a narrow gap parts none (grid.ts). A row that this changes nothing in is itself. */
+export const joinedRowsOf = (src: string, rows: PlaceCell[][]): PlaceCell[][] =>
+  joined(rows).map((cells, line) =>
+    cells.length === rows[line].length ? rows[line] : withWords(src, cells, line),
   );
 
 /* Whether a sentence, a clause or a phrase ends after this word: "St." and "N." only shorten one. */

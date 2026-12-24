@@ -19,7 +19,7 @@ export interface Cell {
  */
 export const OPENING = "(?:[^\\p{L}\\p{N}\\p{Co}\\s$(.,:;|-]|\\((?!\\d)|-(?= ))";
 const LEAD = new RegExp(`^\\s*(?:${OPENING}\\s*)*`, "u");
-const NUMBERED = new RegExp(`${LEAD.source}(?:\\d{1,3}[.)]? +(?=\\p{Lu}))?`, "u");
+const NUMBERED = new RegExp(`${LEAD.source}(?:(?:Line )?\\(?\\d{1,3}[.):,]? +(?=\\p{Lu}))?`, "u");
 export function bare(text: string, inList = false) {
   const lead = (inList ? NUMBERED : LEAD).exec(text)![0].length;
   return { lead, value: text.slice(lead).replace(/[^\p{L}\p{N}\p{Co}]+$/u, "") };
@@ -37,6 +37,35 @@ export function rowsOf(text: string, at = 0): Cell[][] {
     }));
     start += line.length + 1;
     return cells;
+  });
+}
+
+/*
+ * The same rows with the cells of a line as one where only a narrow gap parts them that no
+ * line beside has: "FORT COLLINS CO  80524", "2417  LARKSPUR RD". A slip of the space bar, or
+ * the two spaces the post office asks for before a ZIP code, makes no column.
+ */
+/* In characters. */
+const NARROW = 6;
+export function joined(rows: Cell[][]): Cell[][] {
+  const isColumn = (cells: Cell[] = [], from: number, to: number) =>
+    cells.some((cell, index) => index > 0 && cells[index - 1].to < to && cell.from > from);
+  return rows.map((cells, row) => {
+    const out: Cell[] = [];
+    for (const cell of cells) {
+      const last = out.at(-1);
+      const gap = last ? cell.start - endOf(last) : Infinity;
+      const beside = [rows[row - 1], rows[row + 1]];
+      if (!last || gap > NARROW || beside.some((each) => isColumn(each, last.to, cell.from)))
+        out.push(cell);
+      else
+        out[out.length - 1] = {
+          ...last,
+          to: cell.to,
+          text: last.text + " ".repeat(gap) + cell.text,
+        };
+    }
+    return out.length < cells.length ? out : cells;
   });
 }
 

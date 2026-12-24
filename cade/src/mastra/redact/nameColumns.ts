@@ -84,11 +84,12 @@ function overAddress(src: string, cells: Cell[]): Person[] {
   return found;
 }
 
-const besideLabel = (src: string, cells: Cell[]): Person[] =>
-  cells.flatMap((cell) => {
-    const person = whole(src, cell);
-    return person && isSomeone(person) ? [person] : [];
-  });
+/* In a row of names with one for sure two words are another, whatever they are: "Name    Lee Okonedo    Per Oh". */
+function besideLabel(src: string, [label, ...cells]: Cell[]): Person[] {
+  const people = cells.flatMap((cell) => whole(src, cell) ?? []);
+  const isRow = /^name/i.test(label.text) && people.some(isSomeone);
+  return people.filter((person) => isSomeone(person) || (isRow && person.words.length > 1));
+}
 
 export const namesInColumns = (src: string, rows = rowsOf(src)): Person[] => [
   ...labeledIn(rows).flatMap((labeled) => underLabel(src, labeled)),

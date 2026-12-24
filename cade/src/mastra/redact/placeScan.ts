@@ -44,7 +44,7 @@ export const mayHoldPlace = (text: string) => /[\s,]/.test(text) && HINT.test(te
 export class Scan {
   readonly found: Found[] = [];
   private readonly claims: Claims;
-  readonly rows: PlaceCell[][];
+  rows: PlaceCell[][];
   private readonly lines: string[];
   private readonly hints: boolean[] = [];
   constructor(

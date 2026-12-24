@@ -130,6 +130,11 @@ describe("where a value under a label begins and ends", () => {
         names(`Name of covered individual(s)     SSN\n${number} Okonedo Banks     666-22-9518`),
       ).toEqual(["Okonedo", "Banks"]);
     expect(names("1 Name\n2 Trade or Business\n3 Class of Stock")).toEqual([]);
+    for (const number of ["(1)", "1:", "Line 1", "1,"])
+      expect(
+        names(`Name of covered individual(s)     SSN\n${number} Bin Yu     666-22-9518`),
+        number,
+      ).toEqual(["Bin Yu"]);
   });
 
   it("beside its label in a row of contacts", () => {
@@ -139,6 +144,53 @@ describe("where a value under a label begins and ends", () => {
     expect(names("Name      Relationship     Trade or Business")).toEqual([]);
     expect(findIds("Real Estate Broker (B)\nNMLS ID      Contact")).toEqual([]);
     expect(names("Okonedo Adeyemi", "your financial advisor")).toEqual(["Okonedo", "Adeyemi"]);
+  });
+
+  it("in a row of two names, though all words of one are others too", () => {
+    expect(names("Name     Okonedo Adeyemi     Per Oh")).toEqual([
+      "Okonedo",
+      "Adeyemi",
+      "Per",
+      "Oh",
+    ]);
+    expect(names("Name     Lee Banks     Social Security")).toEqual(["Lee", "Banks"]);
+    expect(names("Contact     Lee Banks     Office Manager")).toEqual(["Lee", "Banks"]);
+  });
+
+  it("on the line for a signature, up to its date", () => {
+    for (const label of ["ERO's signature", "Your signature", "Spouse's signature", "Signature X"])
+      for (const gap of [" ", "    "])
+        expect(names(`${label}${gap}Okonedo Adeyemi${gap}Date 03/12/2025`), label).toEqual([
+          "Okonedo",
+          "Adeyemi",
+        ]);
+    expect(names("Your signature    Date    Your occupation    Spouse's signature")).toEqual([]);
+    expect(names("IRS e-file Signature Authorization")).toEqual([]);
+  });
+
+  it.each([
+    "Cardholder",
+    "Lessee",
+    "Emergency contact",
+    "Authorized signer",
+    "Household member",
+    "Signed by",
+    "Reviewed by",
+    "Notary",
+  ])("after %j", (label) => {
+    expect(names(`${label}: Okonedo Adeyemi`)).toEqual(["Okonedo", "Adeyemi"]);
+    expect(names(`${label}: 12 months`)).toEqual([]);
+  });
+  it("whose label says how to write it, or that says who it is", () => {
+    expect(names("Name (Last, First): Okonedo, Chidi")).toEqual(["Okonedo", "Chidi"]);
+    expect(names('between Okonedo Adeyemi ("Landlord") and Lee Banks ("Tenant")')).toEqual([
+      "Okonedo",
+      "Adeyemi",
+      "Lee",
+      "Banks",
+    ]);
+    expect(names("Okonedo Adeyemi, Treasurer")).toEqual(["Okonedo", "Adeyemi"]);
+    expect(names("The Landlord, Tenant and Borrower agree")).toEqual([]);
   });
 
   /* Short names, and names that are words: Vietnamese, Chinese, Korean and English ones. */
@@ -178,6 +230,11 @@ describe("where a value under a label begins and ends", () => {
 });
 
 describe("with no label, by where it stands", () => {
+  it("over an address with two spaces before its ZIP code, as the post office asks for", () => {
+    const address = "2417  LARKSPUR HOLLOW RD\nFORT COLLINS CO  80524-1187";
+    expect(names(`OKONEDO ADEYEMI\n${address}`)).toEqual(["OKONEDO", "ADEYEMI"]);
+  });
+
   it("over an address, as in the window of an envelope", () => {
     const over = (...lines: string[]) =>
       names([...lines, "12 ELM ST", "RENO, NV 89501"].join("\n"));
@@ -370,6 +427,42 @@ describe("in a reply to a question for a name", () => {
   ])("of several, or put in another way: %j: %j", (question, reply, expected) => {
     expect(names(reply, replyContext(question)).sort()).toEqual([...expected].sort());
   });
+
+  /* The head of a list is no item of it, and "Occupation?" at its end asks nothing of the first part. */
+  const ITEMS = "\n1. Your full legal name\n2. Your date of birth\n3. Your occupation";
+  it.each([
+    `Could you give me the following?${ITEMS}`,
+    `Please send me the following.${ITEMS.replaceAll(/\d\./g, "-")}`,
+    `Ready to start? I need three things:${ITEMS}`,
+    "Let's get the basics down.\n- **Full legal name**\n- **Date of birth**\n- **Occupation**",
+    "Name? Date of birth? Occupation?",
+  ])("whatever stands over the list: %j", (question) => {
+    for (const name of ["Okonedo Adeyemi", "Marcus Holloway", "Rose Banks", "Will Power"])
+      for (const [before, between] of [
+        ["", ", "],
+        ["1. ", "\n"],
+      ])
+        expect(
+          names(`${before}${name}${between}4/5/1980${between}nurse`, replyContext(question)),
+        ).toEqual(name.split(" "));
+    expect(names("Marcus Holloway, nurse", replyContext(question))).toEqual(["Marcus", "Holloway"]);
+  });
+
+  it.each([
+    "Is this W-2 from your job or your spouse's job?",
+    "Who had the second job?",
+    "Which of the two jobs is this, and who worked there?",
+    "Who lived in that state?",
+    "Was the state refund yours or your spouse's?",
+    "From which job is it, yours or your husband's?",
+  ])("that has a job or a state in it and is answered by a person: %j", (question) => {
+    for (const name of ["Marcus Holloway", "Rosalind"])
+      expect(names(name, replyContext(question))).toEqual(name.split(" "));
+  });
+  it.each(["What do you do for work?", "Which state?", "- Your occupation", "And the county?"])(
+    "but not of a job or a place: %j",
+    (question) => expect(names("Mason", replyContext(question))).toEqual([]),
+  );
 });
 
 describe("in the prose of a statement", () => {

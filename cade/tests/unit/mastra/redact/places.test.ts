@@ -139,6 +139,16 @@ describe("an address by its form", () => {
       "{BURLINGTON}      VT      {05401}",
       "Mailing Address\n{789 Elm St} {Apt 2B} {62704}",
       "Address: {The Old Mill}\nCity: {Stowe}, State: VT, Zip: {05672}",
+      /* Two spaces before the ZIP code, as the post office asks for, or a slip of the space bar. */
+      "{FORT COLLINS} CO  {80524-1187}",
+      "{2417  LARKSPUR HOLLOW RD}\n{FORT COLLINS}  CO {80524}",
+      "{903  QUENTIN AVE} {UNIT B}\n{LAS CRUCES}  NM  {88001}",
+      "{12 Elm Street}\n{Denver}  CO {80212}    Wages   41,000",
+      "State  Wages\nCO  80524\nNV  89501",
+      /* With no state, as the last line under a street. */
+      "{789 Elm St}\n{Springfield} {62704}",
+      "{789 Elm St}\nKroger 38214\nTarget 9120",
+      "{789 Elm St}\nRepairs 18250",
     ]);
   });
 

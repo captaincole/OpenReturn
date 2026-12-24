@@ -1,4 +1,4 @@
-import { type Cell, OPENING, walk } from "./grid";
+import { type Cell, joined, OPENING, walk } from "./grid";
 import { labelFromPrint } from "./idFields";
 import { type NameLabel, nameLabel } from "./nameLabels";
 import { isHeading } from "./orgWords";
@@ -44,7 +44,10 @@ function* valuesOf(rows: Cell[][], row: number, label: Cell): ReturnType<Labeled
 }
 
 /* "Your signature: Magnus E. …": each label with a colon after it, and where its value starts. */
-const COLON = new RegExp(`([^\\n|;:.,]{2,60}):[ \\t]*(?:${OPENING}[ \\t]*)*(?=\\S)`, "gu");
+const COLON = new RegExp(
+  `((?:[^\\n|;:.,(]|\\([^\\n|;:()]{0,30}\\)){2,60}):[ \\t]*(?:${OPENING}[ \\t]*)*(?=\\S)`,
+  "gu",
+);
 export const afterColonsIn = (src: string) =>
   [...src.matchAll(COLON)].map(({ index, 0: { length }, 1: label }) => ({
     label: labelFromPrint(
@@ -71,9 +74,7 @@ export const labeledIn = (rows: Cell[][]): Labeled[] =>
 /* A label that stands before its values and not over them: "Contact    Dana Whitfield    Lee Okonedo". */
 const NAMES_BESIDE = /^(?:contact|name)s?:?$/i;
 export const besideLabelsIn = (rows: Cell[][]): Cell[][] =>
-  rows.flatMap(([first, ...cells]) =>
-    first && NAMES_BESIDE.test(first.text) && cells.length > 0 ? [cells] : [],
-  );
+  rows.filter(([first, ...cells]) => first && NAMES_BESIDE.test(first.text) && cells.length > 0);
 
 const CITY = /^\p{L}[\p{L}.' -]+,? +[A-Z]{2},? +\d{5}(?:-\d{4})?$/u;
 const STREET =
@@ -102,8 +103,8 @@ const MOST_EMPTY = 2;
  * 89501" stands who it is sent to, as in the window of an envelope, with no label at all.
  */
 export const overAddressesIn = (rows: Cell[][]): Cell[][] =>
-  rows.flatMap((cells, row) =>
-    cells.flatMap((city) => {
+  joined(rows).flatMap((cells, row) =>
+    [...new Set([...rows[row], ...cells])].flatMap((city) => {
       const inOne = IN_ONE.test(city.text);
       if (!inOne && !CITY.test(city.text)) return [];
       let street = inOne;

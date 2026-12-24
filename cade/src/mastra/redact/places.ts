@@ -4,7 +4,7 @@ import { type Found, labelFromKey, labelFromPrint } from "./idFields";
 import type { Reading } from "./idText";
 import { isLetters, isSmall, unitWords } from "./placeForms";
 import { asked, isRulesPlace, type Said, saidBy } from "./placeLabels";
-import { isEnd, type PlaceCell, type PlaceWord, wordRowsOf } from "./placeLines";
+import { isEnd, joinedRowsOf, type PlaceCell, type PlaceWord, wordRowsOf } from "./placeLines";
 import { addRest, isLabel, isRest, readCountry, segmentsOf } from "./placeParts";
 import { readBreak, readCell, readColumns } from "./placeRead";
 import {
@@ -18,6 +18,7 @@ import {
   textOf,
 } from "./placeScan";
 import { isFormWord, isState, isStreet } from "./placeWords";
+import { isEverydayText } from "./words";
 
 /*
  * Finds addresses: the street, the unit, the city and the ZIP code, each a value
@@ -207,6 +208,46 @@ function addSpoken(scan: Scan, words: PlaceWord[]): void {
   }
 }
 
+function readRows(scan: Scan, rows: PlaceCell[][]): void {
+  rows.forEach((cells, index) => {
+    if (cells.length === 0 || !scan.hinted(index)) return;
+    for (const cell of cells) {
+      readCell(scan, cell);
+      readCountry(scan, cell);
+      readColons(scan, cell);
+    }
+    readColumns(scan, cells);
+  });
+}
+
+/*
+ * "789 Elm St" and right under it "Springfield 62704", with no state: the last line of an
+ * address, when nothing goes on below. In a list, "Kroger 38214", it is an amount.
+ */
+function readStateless(scan: Scan): void {
+  const streets = scan.found.filter(({ kind }) => kind === "ADDR");
+  if (streets.length === 0) return;
+  for (const cell of scan.rows.flat()) {
+    const { words, line } = cell;
+    const city = words.slice(0, -1);
+    const zip = words.at(-1)!;
+    if (city.length === 0 || city.length > 3 || !IS_ZIP.test(zip.text) || ROUND.test(zip.text))
+      continue;
+    if (
+      !scan.isFree(zip) ||
+      scan.rows[line + 1]?.length ||
+      !city.every(isLetters) ||
+      city.some(isSmall)
+    )
+      continue;
+    const over = walk(scan.rows, line, cell, -1).next().value?.cell;
+    const isUnder = streets.some(({ start }) => over && start >= over.start && start < cell.start);
+    if (!isUnder || isEverydayText(textOf(city))) continue;
+    scan.add("CITY", words, 0, city.length);
+    scan.add("ZIP", words, city.length, words.length);
+  }
+}
+
 /* The parts of the addresses in a text that nobody has seen yet, in no particular order. */
 export function findPlaces({ src, from }: Reading, context: string): Found[] {
   const field = fieldLike(context);
@@ -218,21 +259,19 @@ export function findPlaces({ src, from }: Reading, context: string): Found[] {
   const scan = new Scan(src, from);
   if (said) readSaid(scan, said, context);
   else if (questions.size > 0) readAnswer(scan, questions);
-  for (let index = 0; index < scan.rows.length; index += 1) {
-    if (!scan.hinted(index)) continue;
-    for (const cell of scan.rows[index]) {
-      readCell(scan, cell);
-      readCountry(scan, cell);
-      readColons(scan, cell);
-    }
-    readColumns(scan, scan.rows[index]);
-  }
+  readRows(scan, scan.rows);
   for (let index = 1; index < scan.rows.length; index += 1) {
     if (scan.hinted(index - 1)) for (const cell of scan.rows[index - 1]) readHeading(scan, cell);
     if (scan.hinted(index - 1) || scan.hinted(index)) readBreak(scan, index - 1);
   }
   readLabels(scan);
   readZeros(scan);
+  /* What is left where a narrow gap parts an address. */
+  const rows = joinedRowsOf(src, scan.rows);
+  const changed = rows.map((cells, index) => (cells === scan.rows[index] ? [] : cells));
+  scan.rows = rows;
+  readRows(scan, changed);
+  readStateless(scan);
   return field && isRulesPlace(context)
     ? scan.found.filter(({ kind }) => kind === "ADDR")
     : scan.found;

@@ -116,12 +116,18 @@ const afterColons = (src: string): Span[] =>
     return underLabel(src.slice(0, start + value.length), start, label, false);
   });
 
-/* "Preparer's name Amanda Chen, CPA": the label and the value run on in one line of print. */
-const RUNS_ON = /\b(\p{L}+['\u2019]s) name (?=\p{Lu})/gu;
+/*
+ * "Preparer's name Amanda Chen, CPA", "ERO's signature  Lee Okonedo  Date 03/12/2025": the
+ * label and the value run on in one line of print, up to the label for the date.
+ */
+const RUNS_ON =
+  /(?<![\p{L}\p{M}\d])((?:\p{L}+['\u2019][sS] )?(?:[Ss]ignature|SIGNATURE)|\p{L}+['\u2019]s name)(?: X)? {1,12}(?=\p{Lu})/gu;
 const runningOn = (src: string): Span[] =>
   [...src.matchAll(RUNS_ON)].flatMap((label) => {
-    const person = personAt(src, label.index + label[0].length);
-    const named = nameLabel(labelFromPrint(`${label[1]} name`)) && looksNamed(person);
+    const start = label.index + label[0].length;
+    const [value] = src.slice(start, start + LONGEST).split(/\n| +(?:Date|DATE)(?!\p{L})/u, 1);
+    const person = personAt(src.slice(0, start + value.length), start);
+    const named = nameLabel(labelFromPrint(label[1])) && looksNamed(person);
     return named && !isBusiness(src.slice(label.index, person.end)) ? spansOf(person) : [];
   });
 

@@ -79,11 +79,12 @@ function cusipsOn(text: string, boxes: Box[]): Set<string> {
  * A value is one phrase on the page. Digits that only stand beside each other,
  * in two columns or two lines, are no number, but an SSN, an EIN or a birth date
  * may be printed with each group in a cell of its own, and a wide gap may follow
- * an area code.
+ * an area code. A gap in a value with a word is one that the address rules looked at.
  */
 const CELLS =
   /^(?:\d{3} +(?:[-|] +)?\d{2} +(?:[-|] +)?\d{4}|\d{2} +(?:[-|] +)?\d{7}|\d{1,2} +\d{1,2} +\d{4}|\(\d{3}\) +\d{3}[-. ]\d{4})$/;
-const isWhole = (value: string) => !/ {2}|\n/.test(value) || CELLS.test(value);
+const isWhole = (value: string) =>
+  !/\n/.test(value) && (!/ {2}/.test(value) || /\p{L}{2}/u.test(value) || CELLS.test(value));
 
 type Tokened = Span & { token: string };
 
