@@ -252,6 +252,8 @@ function readStateless(scan: Scan): void {
     const zip = words.at(-1)!;
     if (city.length === 0 || city.length > 3 || !IS_ZIP.test(zip.text) || ROUND.test(zip.text))
       continue;
+    /* "IBM: 88214", "DoorDash - 12650" */
+    if (!/^,?\s*$/.test(scan.src.slice(city.at(-1)!.end, zip.start))) continue;
     if (!city.every(isLetters) || city.some(isSmall) || isEverydayText(textOf(city))) continue;
     /* "Walmart paid me 38214" */
     if (isCapital(city[0]) && !inCapitals(city)) continue;
