@@ -4,12 +4,14 @@ This file is the guide for every coding agent and every person who works in this
 
 ## What this is
 
-**OpenReturn** is an open-source AI tax platform: twin agents, Cade and Canon, that prepare your US federal and California return or estimate. Target user has W-2 income of $400k+/yr and $2–5M in investable assets, often with RSUs, K-1s, rental property, multi-state or foreign exposure, crypto, and meaningful charitable giving.
+**OpenReturn** is an open-source desktop app: twin agents, Cade and Canon, prepare your US federal and California return or estimate on your own computer. Target user has W-2 income of $400k+/yr and $2–5M in investable assets, often with RSUs, K-1s, rental property, multi-state or foreign exposure, crypto, and meaningful charitable giving.
+
+**The desktop app (`desktop/`) is the product.** It runs Cade, Canon and the engine in one process, for one person, with no login. **The web app (`web/`) is the server version**: the same agents behind a sign-in, for several people through a browser, with Cade and Canon as servers next to it. Build a new screen or feature in the desktop app first. Change the web app when the server version needs it, and do not let a shared change break it.
 
 The twin agents:
 
 - **Cade** — your CPA. The conversational front-desk agent: guides the user through the tax-prep flow, records facts and decisions, orchestrates workflows, narrates progress. First agent built.
-- **Canon** — your tax attorney. Grounds Cade's decisions in the IRS/FTB reference corpus and answers tax-code questions with citations. Canon is its own Mastra project (`canon/`, port 4112) with an MCP server (`searchRefDocs`, `citeRefDoc`, `run_ask`, `run_ground`, and `searchLaw` / `readLaw` for the federal statute, the Treasury regulations and California's tax code) and the reference-library routes. `searchRefDocs`, `run_ask` and `run_ground` take an optional `jurisdictions` list of the ones that are on (`["federal"]`, `["CA"]`, `["federal", "CA"]`; no list means all). There is no "both" value, and `["CA"]` searches no federal text. A document's jurisdiction comes from its publisher, in the one table in `canon/src/jurisdiction.ts`: a new state is one row. The filter runs inside both search legs, before their top-N. The law side takes the same list: `searchLaw` searches the law sources of the jurisdictions that are on (`lawSources` in the same table), and the statute round of Ask and of the review searches the statute of each one (the Internal Revenue Code for federal, California's code for CA), never the regulations, within one statute's budget of hits. Each result records the list it searched. Cade sends the list on every call. For Ask it comes from the page's switches (one per jurisdiction, all on at the start; a follow-up with no list uses the thread's last one), and each turn keeps its list in `ask_turns.log_json`. For a review, code derives it from the decision key (`cade/src/mastra/workflows/reviewDecision/jurisdictions.ts`: a table, then key prefixes, then the jurisdiction of the form whose must-file key it is, then all); the model never names a jurisdiction, and a test fails when a decision key in the code falls to the default. Cade reaches Canon only over MCP (`cade/src/mastra/canon/client.ts`); nothing in Cade imports Canon's code or opens corpus.db (`cade/tests/unit/boundary.test.ts`). The desktop app is the one place that runs both in one process, and it gives Cade the same two calls (`desktop/src/canonHost/index.ts`).
+- **Canon** — your tax attorney. Grounds Cade's decisions in the IRS/FTB reference corpus and answers tax-code questions with citations. Canon is its own Mastra project (`canon/`). The desktop app runs its search and workflows in the page; as a server (port 4112) it has an MCP server (`searchRefDocs`, `citeRefDoc`, `run_ask`, `run_ground`, and `searchLaw` / `readLaw` for the federal statute, the Treasury regulations and California's tax code) and the reference-library routes. `searchRefDocs`, `run_ask` and `run_ground` take an optional `jurisdictions` list of the ones that are on (`["federal"]`, `["CA"]`, `["federal", "CA"]`; no list means all). There is no "both" value, and `["CA"]` searches no federal text. A document's jurisdiction comes from its publisher, in the one table in `canon/src/jurisdiction.ts`: a new state is one row. The filter runs inside both search legs, before their top-N. The law side takes the same list: `searchLaw` searches the law sources of the jurisdictions that are on (`lawSources` in the same table), and the statute round of Ask and of the review searches the statute of each one (the Internal Revenue Code for federal, California's code for CA), never the regulations, within one statute's budget of hits. Each result records the list it searched. Cade sends the list on every call. For Ask it comes from the page's switches (one per jurisdiction, all on at the start; a follow-up with no list uses the thread's last one), and each turn keeps its list in `ask_turns.log_json`. For a review, code derives it from the decision key (`cade/src/mastra/workflows/reviewDecision/jurisdictions.ts`: a table, then key prefixes, then the jurisdiction of the form whose must-file key it is, then all); the model never names a jurisdiction, and a test fails when a decision key in the code falls to the default. Cade reaches Canon only over MCP (`cade/src/mastra/canon/client.ts`); nothing in Cade imports Canon's code or opens corpus.db (`cade/tests/unit/boundary.test.ts`). The desktop app is the one place that runs both in one process, and it gives Cade the same two calls (`desktop/src/canonHost/index.ts`).
 There is exactly **one** conversational persona (Cade), in two conversations per filing: the return, and the deductions conversation next to it (below). Each conversation is its own Mastra `Agent` with its own instructions and tools. Grounding is NOT a conversation: every `record-ai-decision` triggers the background **review-decision workflow** (`workflows/reviewDecision/`), which hands the decision and its facts to Canon's `ground` workflow — deterministic gather/retrieval plus three narrow LLM "judges" (Canon's `workflows/ground/judges/`: queryFormulator, assessRiskAgent, ruleAgent on Haiku), looped up to `maxIterations` (default 3) inside Canon — and writes the verdict and the judges' step log back to app.db.
 
 **Tax-code Q&A ("Ask The Tax Code")** is not a conversation either: each question runs a fixed pipeline (Canon's `workflows/ask/`: formulate → retrieve → answer → validate; Cade's `workflows/askTurn/` is a workflow of its own, started with `run.startAsync()` by the Ask routes; it owns the thread rows, calls Canon, and its `onError` marks the turn failed) with two more judges (askQueryFormulator, askAnswerer). The retrieve step searches with the user's own question and with the judge's queries (`ask/searchQueries.ts`): a chart's title or a heading is often a question, and the judge writes noun phrases. A "partial" answer names its gaps as search queries; the pipeline searches once more with them and answers again. Follow-ups pass the earlier turns as context; threads live in `ask_threads`/`ask_turns` in `app.db`, whose `log_json` is the query log. `validate.ts` drops any citation or quote that does not trace to a retrieved block. The Ask eval (`canon/evals/ask/`, report in `docs/evals/ask.md`) runs labeled questions through this pipeline and scores coverage, grounding, retrieval and the stated facts.
@@ -28,9 +30,15 @@ Everything routes through a `tax_facts` table (libsql/SQLite, `.data/app.db`) wh
 
 ## Repo structure
 
-This is a monorepo. `canon`, `cade`, `engine`, `engine/builder` and `sources` are npm workspaces with one root lockfile; `web` installs on its own. Select the engine by name in npm commands (`npm -w @openreturn/engine`): `-w engine` also selects the nested builder. The layout is flat: each top-level folder builds and runs on its own.
+This is a monorepo. `canon`, `cade`, `engine`, `engine/builder` and `sources` are npm workspaces with one root lockfile; `desktop` and `web` install on their own. Select the engine by name in npm commands (`npm -w @openreturn/engine`): `-w engine` also selects the nested builder. The layout is flat: each top-level folder builds and runs on its own.
 
 ```
+desktop/                         # THE APP: one native window (Tauri v2), installs on its own. See "The desktop app"
+├── cadeBundle.ts                # bundles cade/src/mastra and canon/src for the page; swaps Mastra and the Node modules
+├── src/                         # core/ (turn loop, store), canonHost/ + cadeHost/ (the swapped modules), shims/, engine/ (the worker), ui/
+├── src-tauri/                   # the Rust kernel: app.db, queries on the library files, key store, model proxy
+├── tests/                       # Vitest over real SQLite; no model
+└── e2e/                         # WebdriverIO: drives the real window; no model
 canon/                           # @openreturn/canon — CANON, the tax attorney. Mastra project, port 4112.
 ├── src/db/                        corpus.db schema, store, files, hybrid search (corpusSearch.ts)
 ├── src/refdocs/                   reference-corpus ingest pipeline (parse, contextualize, embed)
@@ -84,7 +92,7 @@ cade/                            # @openreturn/cade — CADE, the AI CPA. Mastra
 ├── tests/                       # agent tests (tools, db, boundary); corpus tests are in canon/, engine tests in engine
 ├── package.json                 # agent deps + scripts (mastra dev, sources:sync)
 └── tsconfig.json                # "paths" aliases @openreturn/engine to source so `mastra dev` bundles it
-web/                             # Next.js 16 (App Router) frontend → deployed to Vercel
+web/                             # THE SERVER VERSION: a Next.js 16 (App Router) frontend with a sign-in, for several people
 ├── app/                         # /setup, /login, /notice, (app)/{page (home), r/[returnId], r/[returnId]/deductions, ask/[threadId],
 │                                  library, library/[docId], library/graph, library/law, library/law/[section], library/law/toc/[source]/[[...node]]}, /documents/[id] + /api/* route handlers
 ├── components/                  # AppShell, ChatPane, DeductionReplies, ActivityCard, PlanCard, TopBar, Markdown
@@ -95,14 +103,7 @@ web/                             # Next.js 16 (App Router) frontend → deployed
 ├── package.json                 # web deps + scripts (next dev, next build, test:unit, e2e)
 └── next.config.ts
 
-desktop/                         # OpenReturn as one native app (Tauri v2): installs on its own, like web. See "The desktop app"
-├── cadeBundle.ts                # bundles cade/src/mastra and canon/src for the page; swaps Mastra and the Node modules
-├── src/                         # core/ (turn loop, store), canonHost/ + cadeHost/ (the swapped modules), shims/, engine/ (the worker), ui/
-├── src-tauri/                   # the Rust kernel: app.db, queries on the library files, key store, model proxy
-├── tests/                       # Vitest over real SQLite; no model
-└── e2e/                         # WebdriverIO: drives the real window; no model
-
-(no other top-level infra — auth is a password gate in the web app; see below)
+(no other top-level infra — the desktop app has no login; auth is a password gate in the web app; see below)
 package.json                     # workspace root: workspaces + thin delegating scripts (dev, dev:all, test, …)
 AGENTS.md                        # this guide
 .claude/skills/                 # checked-in Claude skills (corpus, e2e, vercel-logs, engine-scripts, verify-with-filed-return, catalog-form-fields, register-form, write-binding-rules, update-form, verify-form, create-input-documents, add-scenario): "must use" for those tasks
@@ -113,14 +114,39 @@ AGENTS.md                        # this guide
 .mcp.json                        # Canon as an MCP server for Claude Code (searchRefDocs, citeRefDoc); needs npm run dev:canon
 ```
 
-The agent uses the engine only through `@openreturn/engine`'s exports. The web app shares no source with either.
+The agent uses the engine only through `@openreturn/engine`'s exports. The desktop app bundles the source of both; the web app shares no source with either.
+
+## The desktop app
+
+`desktop/` is a Rust kernel (Tauri v2) and a React page. `desktop/README.md` says how to run and test it, and lists its screens. It is not a second implementation. The page runs Cade's tools, skills, prompts, database code and workflows, and Canon's search, judges and workflows, from their own folders.
+
+- **What arrives by itself:** a change in `cade/src/mastra`, `canon/src` or `engine/`. **What does not:** a change of the lines that a screen reads (`desktop/src/ui/`, `engine.worker.ts`, `filingStore.ts`), or any change in `web/`.
+- **Shared code runs in a WebView.** It has no Node: `cadeBundle.ts` stubs `node:fs`, `node:path`, `node:url` and `@libsql/client` for the shared folders. A new Node import, or a new `@mastra/core/*` module, in code the page reaches needs a stand-in there. `src/shims/nodeGlobals.ts` gives it `Buffer` and an empty `process.env`: every setting takes its default. The unit tests run in Node and cannot see a missing global; `e2e/specs/cadeTools.e2e.ts` runs Cade's tools in the real page.
+- **The page makes no network call of its own.** The kernel sends model and Ollama requests and adds the API key, so the key never reaches the page.
+- **Canon's SQL runs as written.** `corpus_query` opens a library file read-only and adds libSQL's `vector32` and `vector_distance_cos`. Another libSQL-only function in Canon's SQL needs a row in `add_vector_functions` (`src-tauri/src/corpus.rs`).
+- **Closing the app stops its work.** At startup `core/interruptedRuns.ts` puts a review that was cut off back in line and marks an open question as interrupted.
+- **A button calls Cade's tool when he has one** (`core/cadeActions.ts`), so a click and a sentence to Cade write the same facts under the same keys. A copy of a tool in the desktop once wrote the filing status under a key that the engine never reads.
+- **It runs from a checkout.** The blank forms and the library are read from the repository, so there is no installer yet.
 
 ## Running it
 
-Three services: Canon (:4112), Cade (:4111) and the web app (:3000). Run all three — backend changes hot-reload via Mastra file-watching, frontend changes HMR via Next.js (Turbopack). All commands run from the repo root; root scripts delegate via `npm --prefix <folder>` (`canon`, `cade`, `web`).
+**The desktop app** is one command. All commands run from the repo root.
 
 ```bash
-npm run install:all                         # installs the workspaces (root) + web
+npm run install:all                         # installs the workspaces (root) + desktop + web; needs Rust for the desktop app
+npm run corpus -- fetch                     # the IRS and FTB library, once
+npm run desktop                             # opens the app; the page, Cade and Canon hot-reload, a Rust change restarts it
+
+npm --prefix desktop run typecheck          # the app and its window tests
+npm --prefix desktop test                   # Vitest over real SQLite; no model
+cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm --prefix desktop run build` once before
+npm --prefix desktop run e2e                # drives the real window; no model
+npm --prefix desktop run e2e:app            # leaves one test window open, with its own empty data, for many e2e runs
+```
+
+**The server version** is three services: Canon (:4112), Cade (:4111) and the web app (:3000). Run all three — backend changes hot-reload via Mastra file-watching, frontend changes HMR via Next.js (Turbopack). Root scripts delegate via `npm --prefix <folder>` (`canon`, `cade`, `web`).
+
+```bash
 npm run dev:all                             # canon (:4112) + cade (:4111) + next (:3000) — that's everything
 
 # or run them separately:
@@ -151,9 +177,9 @@ npm run e2e:madison  # the same for Madison: her documents, then the Deductions 
 npm run e2e:access   # an instance behind Cloudflare Access: two guests, the notice, separate data; no model
 ```
 
-**Production run.** `npm run build:all`, then `npm run start:all`, runs the built servers: no file watching, no recompile on a page's first load, no Next.js dev overlay. Use it for an instance that other people reach; use `dev:all` to develop. The built servers read each package's `.env`, not `.env.development`; `start:all` writes a `.env` that is missing and never changes one that exists. Run `build:all` again after every pull. Cade's build includes Mastra Studio at `:4111`, which shows every thread; Cade listens on `127.0.0.1` only, so keep it that way. The session cookie is `Secure` in a production run: Chrome and Firefox accept that on `http://localhost`, Safari does not (set `FORCE_INSECURE_COOKIE=1` in `web/.env`). `E2E_SERVERS=built npm run e2e` runs the e2e against the built servers.
+**Production run of the server version.** `npm run build:all`, then `npm run start:all`, runs the built servers: no file watching, no recompile on a page's first load, no Next.js dev overlay. Use it for an instance that other people reach; use `dev:all` to develop. The built servers read each package's `.env`, not `.env.development`; `start:all` writes a `.env` that is missing and never changes one that exists. Run `build:all` again after every pull. Cade's build includes Mastra Studio at `:4111`, which shows every thread; Cade listens on `127.0.0.1` only, so keep it that way. The session cookie is `Secure` in a production run: Chrome and Firefox accept that on `http://localhost`, Safari does not (set `FORCE_INSECURE_COOKIE=1` in `web/.env`). `E2E_SERVERS=built npm run e2e` runs the e2e against the built servers.
 
-All persistent state lives in local files: user data under `cade/.data/`, the corpus under `canon/.data/` ("the DB is a file"):
+All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and both versions read it. The desktop app keeps its data in `desktop/.data/`: `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. The server version keeps its data in `cade/.data/`:
 
 | file | contents | owner |
 | --- | --- | --- |
@@ -165,6 +191,8 @@ All persistent state lives in local files: user data under `cade/.data/`, the co
 
 Pin all four paths via env (`CORPUS_DB_PATH` and the law folder `LAW_DB_DIR` in Canon's env file; `APP_DB_PATH` / `MASTRA_DB_PATH` / `DOCUMENTS_PATH` in Cade's) — module-relative defaults resolve differently inside Mastra's bundled output than in tsx scripts. Cade finds Canon at `CANON_URL` (default `http://127.0.0.1:4112`).
 
+The rest of this section is about the server version. The desktop app has no env file, no login and no proxy: a person sets the model and the key in the app.
+
 **Env files, the same in every package that has settings** (`canon/`, `cade/`, `web/`; the engine and its builder read no env): `.env.example` (committed) lists every setting; `.env.development` (gitignored) is written on first run by `scripts/bootstrap-env.mjs` and is the file `mastra dev` reads; a gitignored `.env` is the file the built servers read (`mastra start`, `next start`), and on a machine that develops it holds personal overrides: `next dev` and the CLIs read it too. The CLIs (`corpus`, `doctor`) load `.env` first, then `.env.development` (dotenv never overrides a set key). They load them after their imports run, so read env at call time, not in a module-level constant. There are **no external services**: no Docker, no Postgres, no Supabase.
 
 **Auth: a `users` table, one password by default.** `app.db` has two tables for people. `users` holds who a person is (id, email, name); Cade reads it. `local_logins` holds the scrypt password hash and the session-cookie HMAC secret of a user who signs in with a password; only the web app reads it (`web/lib/userStore.ts`), so Cade never sees a secret. The web app's first-run `/setup` screen creates the one local user, and refuses when a password user exists. Login = one password → signed httpOnly cookie that names its user (`lib/localAuth.ts`, `lib/sessionToken.ts`, node:crypto only). `proxy.ts` does an optimistic cookie-presence redirect; layouts/route handlers verify for real via `getUserSession()`. "Owner" is now only a filing role (`filing_members.role`).
@@ -175,43 +203,45 @@ Pin all four paths via env (`CORPUS_DB_PATH` and the law folder `LAW_DB_DIR` in 
 
 **Each proxy forwards only the routes on its list** (`web/lib/proxyRoutes.ts`: `AGENT_ROUTES`, `CANON_ROUTES`). Cade and Canon are Mastra servers, so next to the app's routes they serve Mastra's own (every thread, traces, tools, workflows, the agent's model). A request for a route that is not on the list gets a 404 from the proxy and never reaches the server. When browser code calls a new route, add it to the list and to `web/lib/proxyRoutes.test.ts`.
 
-## The desktop app
-
-`desktop/` is OpenReturn for one person with no servers and no login: a Rust kernel (Tauri v2) and a page. `desktop/README.md` says how to run and test it. It is not a second implementation. The page runs Cade's tools, skills, prompts, database code and workflows, and Canon's search, judges and workflows, from their own folders.
-
-- **What arrives by itself:** a change in `cade/src/mastra`, `canon/src` or `engine/`. **What does not:** a change in `web/`, or in the lines a screen reads. After such a change, compare it with `desktop/src/ui/`, `engine.worker.ts` and `filingStore.ts`.
-- **Shared code runs in a WebView.** It has no Node: `cadeBundle.ts` stubs `node:fs`, `node:path`, `node:url` and `@libsql/client` for the shared folders. A new Node import, or a new `@mastra/core/*` module, in code the page reaches needs a stand-in there. `src/shims/nodeGlobals.ts` gives it `Buffer` and an empty `process.env`: every setting takes its default. The unit tests run in Node and cannot see a missing global; `e2e/specs/cadeTools.e2e.ts` runs Cade's tools in the real page.
-- **The page makes no network call of its own.** The kernel sends model and Ollama requests and adds the API key, so the key never reaches the page.
-- **Canon's SQL runs as written.** `corpus_query` opens a library file read-only and adds libSQL's `vector32` and `vector_distance_cos`. Another libSQL-only function in Canon's SQL needs a row in `add_vector_functions` (`src-tauri/src/corpus.rs`).
-- **Closing the app stops its work.** At startup `core/interruptedRuns.ts` puts a review that was cut off back in line and marks an open question as interrupted.
-
 ## First run / factory reset
 
-`npm run reset` wipes user data (app.db, mastra.db, documents/, and Canon's mastra.db, whose ground-run snapshots carry the facts Cade sent) while **preserving corpus.db** (rebuilding it costs Haiku money for contextualization). After a reset, the web app redirects to `/setup` — create the local user (name, email, password) — then start a filing from the home page. No seed scripts, no test users; the setup screen IS the seeding.
+**Desktop app:** close it and delete `desktop/.data/`. The first screen then asks for a model, and **Settings** can export a backup before you delete anything.
+
+**Server version:** `npm run reset` wipes user data (app.db, mastra.db, documents/, and Canon's mastra.db, whose ground-run snapshots carry the facts Cade sent) while **preserving corpus.db** (rebuilding it costs Haiku money for contextualization). After a reset, the web app redirects to `/setup` — create the local user (name, email, password) — then start a filing from the home page. No seed scripts, no test users; the setup screen IS the seeding.
 
 ## Development workflow
 
 We're building agent + UI together. When changes touch both, expect to:
 
-1. **Edit code** (backend in `cade/src/mastra/`, frontend in `web/{app,components,lib}/`).
-2. **Watch logs** for errors. Three places to look:
+1. **Edit code** (agents in `cade/src/mastra/` and `canon/src/`, screens in `desktop/src/ui/`; the server version's screens in `web/{app,components,lib}/`).
+2. **Watch logs** for errors. The places to look:
+   - **The app's own log** — the terminal of `npm run desktop`, and the page's console (right-click, Inspect Element, in a development run). The Ledger shows each fact, each decision and Canon's audit trail.
    - **Mastra log** — backend errors, agent traces, tool-call output. When Claude runs mastra in the background it writes to that background task's output file; otherwise it's whatever terminal you started `npm run dev` in.
-   - **Mastra Studio** at http://localhost:4111 (Canon's at :4112) — the **Observability** tab shows full agent traces (which tools fired, with what args, in what order). This is the right place to debug "why did Cade do X?".
-   - **Browser console + Network panel** — frontend errors and HTTP failures (401s from a wrong passcode, 404s from a missing proxy entry, etc.).
-3. **Verify the change in the browser** at http://localhost:3000. Sign in with the local user's password (session cookie persists across reloads). To wipe state between test runs use **Delete filing** (avatar menu, top-right) and start a fresh filing from the home page. The activity rail and header counters refresh after each agent turn (plus a short client-side poll).
+   - **Mastra Studio** at http://localhost:4111 (Canon's at :4112) — the **Observability** tab shows full agent traces (which tools fired, with what args, in what order). This is the right place to debug "why did Cade do X?": run the same conversation with `npm run dev:all`, because the desktop app keeps no traces.
+   - **Browser console + Network panel** (server version) — frontend errors and HTTP failures (401s from a wrong passcode, 404s from a missing proxy entry, etc.).
+3. **Verify the change in the desktop app.** After a change to `web/`, verify it in the browser too, at http://localhost:3000: sign in with the local user's password (session cookie persists across reloads). To wipe state between test runs use **Delete filing** (avatar menu, top-right) and start a fresh filing from the home page. The activity rail and header counters refresh after each agent turn (plus a short client-side poll).
 
-For backend-only changes you don't always need to open the browser — `curl` against `http://localhost:4111/app/state` (or `/api/agents/cade/stream`) with `Authorization: Bearer <DEMO_PASSCODE>` is faster.
+For a change to the servers only, you don't always need to open the browser — `curl` against `http://localhost:4111/app/state` (or `/api/agents/cade/stream`) with `Authorization: Bearer <DEMO_PASSCODE>` is faster.
 
-### Claude verifies UI changes via claude-in-chrome
+### Claude verifies the desktop app in its own window
 
-Claude has the `mcp__claude-in-chrome__*` toolset available. After any non-trivial UI change, use it to drive the browser yourself: navigate to `:3000`, log in, exercise the affected flow, read the console for errors, and report what you observed. This is faster and more reliable than asking Andrew to manually test every iteration. For multi-step interactions worth reviewing later, use `gif_creator` to record the run.
+After a change to a screen, a tool, or anything the page runs, drive the real window. Tests in Node cannot see an error that only a WebView has.
+
+- `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
+- A flow with a model needs a key. Ask Andrew to start `npm --prefix desktop run e2e:app` with one, then run your spec against that window. Never read the key. The window's data folder is emptied at each start.
+- The test window may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
+- A window behind others pauses its color transitions, so a screenshot can show the wrong item highlighted.
+
+### Claude verifies the web app via claude-in-chrome
+
+Claude has the `mcp__claude-in-chrome__*` toolset available. After a non-trivial change to `web/`, use it to drive the browser yourself: navigate to `:3000`, log in, exercise the affected flow, read the console for errors, and report what you observed. This is faster and more reliable than asking Andrew to manually test every iteration. For multi-step interactions worth reviewing later, use `gif_creator` to record the run.
 
 Limits worth remembering:
 - These tools are deferred — load each one with `ToolSearch` (`select:mcp__claude-in-chrome__<name>`) before calling it.
 - Avoid triggering `alert()` / `confirm()` / `prompt()` dialogs — they freeze the extension. The Delete-filing button uses `confirm()`; if you need to test it programmatically, dispatch the click in the codepath that bypasses the confirm or temporarily comment it out.
 - If a browser tool errors twice in a row, stop and ask Andrew rather than retrying blindly.
 
-### Claude verifies the whole stack with `npm run e2e`
+### Claude verifies the server version with `npm run e2e`
 
 **Must use** the `e2e` skill (`.claude/skills/e2e/SKILL.md`) to run the suite and read its summary. Run it after a change to the web app, the agent tools, document generation or Canon's MCP surface; turn grounding reviews on for a change to Canon or the review path. Run `npm run e2e:madison` too after a change to the deductions conversation or its tab. `dev:all` must be stopped first.
 

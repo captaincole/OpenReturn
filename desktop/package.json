@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "OpenReturn desktop experiment: Tauri v2 (Rust kernel) + customizable Mastra-free TS/React app + protected @openreturn/engine in an isolated Web Worker.",
+  "description": "The OpenReturn desktop app: a Rust kernel (Tauri v2) and a React page that runs the code of Cade, Canon and the form engine.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
