@@ -443,6 +443,7 @@ describe("in a reply to a question for a name", () => {
     `Ready to start? I need three things:${ITEMS}`,
     "Let's get the basics down.\n- **Full legal name**\n- **Date of birth**\n- **Occupation**",
     "Name? Date of birth? Occupation?",
+    "Let's start with the basics:\nYour full legal name?\nYour date of birth?\nYour occupation?",
   ])("whatever stands over the list: %j", (question) => {
     for (const name of ["Okonedo Adeyemi", "Marcus Holloway", "Rose Banks", "Will Power"])
       for (const [before, between] of [

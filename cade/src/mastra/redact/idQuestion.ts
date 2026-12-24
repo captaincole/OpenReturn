@@ -77,7 +77,10 @@ export function answersTo(
   const all = [
     ...new Set(
       sentencesOf(message)
-        .filter(asks)
+        /* "I need a few details:" asks nothing by itself. */
+        .filter(
+          (each, index, { length }) => asks(each) && !(each.endsWith(":") && index < length - 1),
+        )
         .flatMap((each) => each.split(CLAUSES)),
     ),
   ];

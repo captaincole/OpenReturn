@@ -41,21 +41,24 @@ export function rowsOf(text: string, at = 0): Cell[][] {
 }
 
 /*
- * The same rows with the cells of a line as one where only a narrow gap parts them that no
- * line beside has: "FORT COLLINS CO  80524", "2417  LARKSPUR RD". A slip of the space bar, or
- * the two spaces the post office asks for before a ZIP code, makes no column.
+ * The same rows with the cells of a line as one where a narrow gap parts them that the lines
+ * over and under it do not have: "FORT COLLINS CO  80524", "2417  LARKSPUR RD". A slip of the
+ * space bar, or the two spaces the post office asks for before a ZIP code, makes no column.
  */
-/* In characters. */
 const NARROW = 6;
 export function joined(rows: Cell[][]): Cell[][] {
   const isColumn = (cells: Cell[] = [], from: number, to: number) =>
     cells.some((cell, index) => index > 0 && cells[index - 1].to < to && cell.from > from);
+  /* The next line, past an empty one. */
+  const next = (row: number, way: number) =>
+    rows[row + way]?.length ? rows[row + way] : rows[row + 2 * way];
   return rows.map((cells, row) => {
+    const beside = [next(row, -1), next(row, 1)];
     const out: Cell[] = [];
     for (const cell of cells) {
       const last = out.at(-1);
+      /* In characters, also on a page, where a place is in points. */
       const gap = last ? cell.start - endOf(last) : Infinity;
-      const beside = [rows[row - 1], rows[row + 1]];
       if (!last || gap > NARROW || beside.some((each) => isColumn(each, last.to, cell.from)))
         out.push(cell);
       else

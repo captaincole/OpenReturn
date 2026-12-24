@@ -148,7 +148,7 @@ export const CUES = {
     takes: "whole",
   },
   dear: {
-    after: cue("dear|c/o|attn:?|attention:?|(?:ssn|itin|social security number) (?:of|for)"),
+    after: cue("dear|c/o:?|attn:?|attention:?|(?:ssn|itin|social security number) (?:of|for)"),
     takes: "common",
   },
 } satisfies Record<string, { after: RegExp; takes: Takes }>;
