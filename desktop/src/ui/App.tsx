@@ -40,6 +40,7 @@ import { SettingsView } from "./SettingsView";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { useCanon } from "./useCanon";
+import { useLawTrail } from "./useLawTrail";
 
 export type NavSection =
   | "home"
@@ -100,6 +101,8 @@ export function App() {
   const cardEngine = useMemo(() => new ProtectedEngineClient(), []);
 
   const [section, setSection] = useState<NavSection>("home");
+  const law = useLawTrail(setSection);
+  const [askThreadId, setAskThreadId] = useState<string | null>(null);
   const [cards, setCards] = useState<Record<string, EngineEvaluationSummary>>({});
   const [pictures, setPictures] = useState<Record<string, TaxPictureData | null>>({});
   /* A filed return on the shelf shows on Home at once, before any return takes it. */
@@ -667,8 +670,18 @@ export function App() {
                   onMovedToOwn={() => setShelfVersion((previous) => previous + 1)}
                 />
               )}
-              {section === "ask" && <AskView store={store} canonReady={canonModel !== null} />}
-              {section === "library" && <LibraryView kernel={kernel} corpusStatus={corpusStatus} />}
+              {section === "ask" && (
+                <AskView
+                  store={store}
+                  canonReady={canonModel !== null}
+                  threadId={askThreadId}
+                  onThread={setAskThreadId}
+                  onOpenLaw={(blockId) => law.openFrom("ask", blockId)}
+                />
+              )}
+              {section === "library" && (
+                <LibraryView kernel={kernel} corpusStatus={corpusStatus} law={law} />
+              )}
               {section === "settings" && (
                 <SettingsView
                   kernel={kernel}
@@ -693,6 +706,7 @@ export function App() {
                 selectedDecisionId={selectedDecisionId}
                 selectedFormId={selectedFormId}
                 canonReady={canonModel !== null}
+                onOpenLaw={(blockId) => law.openFrom("ledger", blockId)}
                 onMutated={async () => {
                   await refreshFilingState(activeFiling);
                 }}

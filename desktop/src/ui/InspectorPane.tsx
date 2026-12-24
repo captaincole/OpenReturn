@@ -11,6 +11,7 @@ import type { PlanItem } from "../core/memory";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { NavSection } from "./App";
 import { formatMoney, formatValuePreview, verdictMeta } from "./format";
+import { LawCitation } from "./LawCitation";
 
 export function InspectorPane(props: {
   section: NavSection;
@@ -24,6 +25,7 @@ export function InspectorPane(props: {
   selectedFormId: string;
   /** Canon has a judge model and the reference library. */
   canonReady: boolean;
+  onOpenLaw: (blockId: string) => void;
   onMutated: () => Promise<void>;
 }) {
   const {
@@ -37,6 +39,7 @@ export function InspectorPane(props: {
     selectedDecisionId,
     selectedFormId,
     canonReady,
+    onOpenLaw,
     onMutated,
   } = props;
 
@@ -135,7 +138,11 @@ export function InspectorPane(props: {
                   style={{ color: "var(--text-secondary)" }}
                 >
                   {citation.quote && <div>&ldquo;{citation.quote}&rdquo;</div>}
-                  <div className="font-mono text-[11.5px] break-all">{citation.blockId}</div>
+                  <div className="font-mono text-[11.5px] break-all">
+                    <LawCitation blockId={citation.blockId} onOpen={onOpenLaw}>
+                      {citation.blockId}
+                    </LawCitation>
+                  </div>
                 </div>
               ))}
             </div>

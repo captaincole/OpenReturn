@@ -1,5 +1,7 @@
 /* One answered question: the answer, the texts that disagree, and each quote it stands on. */
 import type { AskTurn } from "../core/askTurn";
+import { ChartPicture } from "./ChartPicture";
+import { LawCitation } from "./LawCitation";
 import { Markdown } from "./Markdown";
 
 type Citation = AskTurn["citations"][number];
@@ -21,23 +23,29 @@ function sourceOf(citation: Citation): string {
   return parts.join(", ");
 }
 
-function CitationCard({ citation }: { citation: Citation }) {
+type OpenLaw = (blockId: string) => void;
+
+function CitationCard({ citation, onOpenLaw }: { citation: Citation; onOpenLaw: OpenLaw }) {
   return (
     <div
       className="rounded-xl border px-4 py-3 text-[13.5px]"
       style={{ background: "var(--bg-panel)" }}
     >
       <div className="font-semibold" style={{ color: "var(--accent-fg)" }}>
-        [{citation.n}] {sourceOf(citation)}
+        [{citation.n}]{" "}
+        <LawCitation blockId={citation.blockId} onOpen={onOpenLaw}>
+          {sourceOf(citation)}
+        </LawCitation>
       </div>
       <div className="mt-1 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
         &ldquo;{citation.quote}&rdquo;
       </div>
+      <ChartPicture blockId={citation.blockId} />
     </div>
   );
 }
 
-function ConflictCard({ conflict }: { conflict: Conflict }) {
+function ConflictCard({ conflict, onOpenLaw }: { conflict: Conflict; onOpenLaw: OpenLaw }) {
   return (
     <div
       className="rounded-xl border px-4 py-3 text-[13.5px]"
@@ -49,7 +57,11 @@ function ConflictCard({ conflict }: { conflict: Conflict }) {
       <div className="mt-1">{conflict.note}</div>
       {[conflict.a, conflict.b].map((side) => (
         <div key={side.blockId} className="mt-1.5" style={{ color: "var(--text-secondary)" }}>
-          &ldquo;{side.quote}&rdquo; ({side.citation ?? side.blockId})
+          &ldquo;{side.quote}&rdquo; (
+          <LawCitation blockId={side.blockId} onOpen={onOpenLaw}>
+            {side.citation ?? side.blockId}
+          </LawCitation>
+          )
         </div>
       ))}
     </div>
@@ -73,7 +85,7 @@ function AnswerMeta({ turn }: { turn: AskTurn }) {
   );
 }
 
-export function AskAnswer({ turn }: { turn: AskTurn }) {
+export function AskAnswer({ turn, onOpenLaw }: { turn: AskTurn; onOpenLaw: OpenLaw }) {
   if (turn.status === "failed")
     return (
       <article className="space-y-3 border-b pb-6 last:border-b-0">
@@ -95,10 +107,14 @@ export function AskAnswer({ turn }: { turn: AskTurn }) {
       )}
       <div className="space-y-2 pt-2">
         {turn.conflicts.map((conflict) => (
-          <ConflictCard key={`${conflict.a.blockId}-${conflict.b.blockId}`} conflict={conflict} />
+          <ConflictCard
+            key={`${conflict.a.blockId}-${conflict.b.blockId}`}
+            conflict={conflict}
+            onOpenLaw={onOpenLaw}
+          />
         ))}
         {turn.citations.map((citation) => (
-          <CitationCard key={citation.n} citation={citation} />
+          <CitationCard key={citation.n} citation={citation} onOpenLaw={onOpenLaw} />
         ))}
       </div>
     </article>
