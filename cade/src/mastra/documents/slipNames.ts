@@ -97,22 +97,34 @@ function wordsOf(text: string, { start, end, words }: Phrase): Found[] {
 
 /* What stands in the row of a person's number, or before a date: a birth date, or the day someone signed. */
 function besideNumbers({ text, lines }: Layout, numbers: ReadonlyArray<Found>): Phrase[] {
+  const own = ({ start, end }: Phrase) => text.slice(start, end);
   const persons = numbers.filter(
     ({ kind, start, end }) => PERSONS.test(kind) || NEARLY.test(text.slice(start, end)),
   );
-  return lines.flatMap((line) => {
-    const cells = line.map(({ start, end }) => text.slice(start, end));
-    const dates = cells.filter(isDate).length;
-    const isPaid = cells.some(isAmount);
+  const rows = lines.map((line) => {
+    const cells = line.map(own);
     const isNumbered =
       cells.some((cell) => NUMBER.test(cell)) ||
       persons.some(({ start }) => start >= line[0].start && start < line.at(-1)!.end);
-    /* "AAPL  912-47-2018  06/14/2019  03/22/2024  18,420.00": a sale, and the number is its lot's. */
-    if (isNumbered) return dates > 1 && isPaid ? [] : line;
-    /* "Ethanol production  09/15/2021" */
-    if (dates !== 1 || isPaid) return [];
-    return line.slice(0, cells.findIndex(isDate)).filter((_, at) => isNamesOnly(cells[at]));
+    return { line, cells, isNumbered, dates: cells.filter(isDate), isPaid: cells.some(isAmount) };
   });
+  /* "AAPL  912-47-2018  06/14/2019  03/22/2024  18,420.00": a sale, and the number is its lot's. */
+  const numbered = rows
+    .filter(({ isNumbered, dates, isPaid }) => isNumbered && !(dates.length > 1 && isPaid))
+    .flatMap(({ line }) => line);
+  /* A child with no SSN has the next row of the table. */
+  const isNext = ({ x0, y0, y1 }: Phrase) =>
+    numbered.some(
+      (each) =>
+        Math.abs(each.x0 - x0) < 3 && Math.abs(each.y0 - y0) < 4 * (y1 - y0) && isName(own(each)),
+    );
+  const dated = rows.flatMap(({ line, cells, dates, isPaid }) => {
+    /* "Ethanol production  09/15/2021" */
+    const isPerson = (each: Phrase) => dates.length === 1 && !isPaid && isNamesOnly(own(each));
+    const before = line.slice(0, Math.max(0, cells.findIndex(isDate)));
+    return before.filter((each) => isPerson(each) || isNext(each));
+  });
+  return [...numbered, ...dated];
 }
 
 /* The names of a scanned page where only their place tells them. `numbers` are those that OCR misread. */
