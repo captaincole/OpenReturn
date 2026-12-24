@@ -143,6 +143,7 @@ Okonedo Adeyemi
                                6 Points paid
 & BJUKN HALVERSEN`;
     expect(names(joint)).toEqual(["Okonedo", "Adeyemi", "BJUKN", "HALVERSEN"]);
+    expect(names(joint.replace("& BJUKN HALVERSEN", "New York"))).toEqual(["Okonedo", "Adeyemi"]);
   });
 
   it("beside its label in a row of contacts", () => {
