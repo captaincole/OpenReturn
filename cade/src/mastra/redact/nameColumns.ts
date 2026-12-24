@@ -100,8 +100,9 @@ function besideLabel(src: string, { says, cells, isPair }: Beside): Person[] {
     if (!person) break;
     row.push(person);
   }
-  const isPeople = says.said && says.who === "person";
-  if (isPair || (isPeople && (row.some(looksNamed) || cells.some(isHidden)))) return row;
+  const isPeople =
+    says.said && says.who === "person" && (row.some(looksNamed) || cells.some(isHidden));
+  if (isPeople || (isPair && says.who !== "business")) return row;
   const isRow = says.said && row.some(isSomeone);
   return row.filter((person) => isSomeone(person) || (isRow && person.words.length > 1));
 }

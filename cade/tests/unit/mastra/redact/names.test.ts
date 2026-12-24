@@ -175,6 +175,7 @@ describe("where a value under a label begins and ends", () => {
         row("First name", "Okonedo", "Grant"),
         row("Last name:", "Adeyemi", "Price"),
         row("Occupation", "Nurse", "Teacher"),
+        row("Company name", "Kroger", "Target"),
       ].join("\n");
       expect(names(table), other).toEqual(["Okonedo", "Grant", "Adeyemi", "Price"]);
       const people = [
@@ -188,6 +189,7 @@ describe("where a value under a label begins and ends", () => {
     expect(names("Last name\tAdeyemi\tPrice\tFiling status\tJoint")).toEqual(["Adeyemi", "Price"]);
     expect(names("First name     Last name     Age     Grade")).toEqual([]);
     expect(names("Employee's name     Position     Hours")).toEqual([]);
+    expect(names("Shareholder's name     California     FEIN")).toEqual([]);
   });
 
   it("up to the next label on its line", () => {
