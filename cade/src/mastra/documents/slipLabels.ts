@@ -1,3 +1,4 @@
+import { isEverydayText } from "../redact/words";
 import type { Page, Word } from "./page";
 
 /*
@@ -9,7 +10,7 @@ import type { Page, Word } from "./page";
  * the form prints, so nothing the model reads gets worse.
  */
 
-const LABELS = [
+const NUMBERS = [
   "social security number",
   "social security",
   "employer identification",
@@ -28,15 +29,6 @@ const LABELS = [
   "telephone number",
   "phone number",
   "date of birth",
-  "first name",
-  "last name",
-  "recipient's name",
-  "borrower's name",
-  "employee's name",
-  "employer's name",
-  "student's name",
-  "your signature",
-  "your occupation",
   "recipient's tin",
   "borrower's tin",
   "lender's tin",
@@ -49,7 +41,24 @@ const LABELS = [
   "ein",
   "itin",
   "ptin",
-].map((label) => ({ words: label.split(" "), whole: label.replace(/[ ']/g, "") }));
+];
+/* These are short, and "List name" and "Employer Name" have words of their own: a slip makes none. */
+const NAMES = [
+  "first name",
+  "last name",
+  "recipient's name",
+  "borrower's name",
+  "employee's name",
+  "employer's name",
+  "student's name",
+  "your signature",
+  "your occupation",
+];
+const LABELS = [...NUMBERS, ...NAMES].map((label) => ({
+  words: label.split(" "),
+  whole: label.replace(/[ ']/g, ""),
+  isName: NAMES.includes(label),
+}));
 
 /* Characters that OCR takes for each other, as one of them. */
 const LOOKS: Record<string, string> = Object.fromEntries(
@@ -109,10 +118,17 @@ const isEven = (own: Word[], { words }: Label) =>
  * eighth where OCR cut or joined them. A label of one word is short and has to look the same.
  */
 function slipsIn(own: Word[], label: Label): number | undefined {
-  const { words, whole } = label;
+  const { words, whole, isName } = label;
   const printed = own.map(({ text }) => text.replace(/[^\p{L}\d|!$]/gu, "")).join("");
   const least = Math.abs(printed.length - whole.length);
   if (least > whole.length / 4) return undefined;
+  const isOther = (word: Word) => {
+    const letters = coreOf(word)
+      .replace(/[^\p{L}]/gu, "")
+      .toLowerCase();
+    return isEverydayText(letters) && !whole.includes(letters);
+  };
+  if (isName && own.some(isOther)) return undefined;
   const isWhole = isEven(own, label);
   if (!isWhole && (words.length === 1 || own.length === words.length)) return undefined;
   const slack = words.length === 1 ? 0 : Math.floor(whole.length / (isWhole ? 4 : 8));

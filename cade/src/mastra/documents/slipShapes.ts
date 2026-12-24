@@ -172,7 +172,7 @@ function restOf(text: string, groups: Group[]): Shape | undefined {
     isPhone(raw) ||
     /\d\) ?$/.test(text.slice(0, start)) ||
     stateBefore(text, start) ||
-    !isOwn(asDigits(raw)) ||
+    !isOwn(asDigits(raw).replace(/[.,]/g, "")) ||
     /* A section of the regulations: "1.6050S-1". */
     /^\d{1,3}\.\d{3,4}[A-Z]?-/.test(raw);
   if (!isJoined || size < 7 || digitCount(raw) < 6 || isOther) return undefined;

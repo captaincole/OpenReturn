@@ -224,6 +224,8 @@ describe("a number that OCR misread", () => {
     const lines: Print[] = [
       [40, 100, 6, "Seller's TIN"],
       [240, 100, 6, "PAYEE'S TIN"],
+      [40, 110, 6, "List name of payer"],
+      [240, 110, 6, "Employer Name"],
       [40, 120, 6, "Plan number"],
       [40, 140, 6, "(a) Name"],
       [90, 140, 6, "identification"],
@@ -273,6 +275,8 @@ describe("what OCR read that is no such number", () => {
     "1250 -3375",
     "$1,000-2,500",
     "section 1.263A-4",
+    "15.45-2129",
+    "1040-NR, or 1041",
     "1040/1040-SR",
     "12.3456",
   ])("stays as it was, with and without a label near: %s", (value) => {

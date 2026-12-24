@@ -101,10 +101,11 @@ function mendState(city: Print, state: Print, zip: Print): void {
   const isSpecked = printed !== zip.core;
   if (!right || (isSpecked && isFar)) return;
   const fits = !!read && zipFits(right, read);
-  if (!fits && (!comma || isSpecked)) return;
+  /* "1040-NR, or 1041" */
+  const isCode = /^[a-z]{2}$/i.test(right) && (comma || /[A-Z]/.test(right));
+  if (!fits && (!comma || isSpecked || !/[A-Z]/.test(right))) return;
   /* Nothing stands between the two, and "in" is a state's code only behind a comma. */
   state.rest = "";
-  const isCode = /^[a-z]{2}$/i.test(right) && (comma || /[A-Z]/.test(right));
   change(state, isCode ? right.toUpperCase() : right, !known);
   if (read && read !== zip.core) change(zip, read, read !== printed);
   /* A digit too few or too many, or a ZIP code of another state: something was misread. */

@@ -1,7 +1,7 @@
 import { type Found, labelFromPrint } from "../redact/idFields";
 import { FORM_WORDS, nameLabel, NO_NAME } from "../redact/nameLabels";
 import { isBusiness, personAt } from "../redact/people";
-import { SUFFIX } from "../redact/placeWords";
+import { ALSO_SUFFIX, SUFFIX } from "../redact/placeWords";
 import { fold, isEverydayText, isGiven } from "../redact/words";
 import { boxesOf } from "./boxes";
 import type { Layout, Phrase } from "./layout";
@@ -23,7 +23,7 @@ const NUMBER = /(?<![\w-])(?:\d{3}|[xX*]{3})([- ])(?:\d\d|[xX*]{2})\1\d{4}(?![\w
 const PERSONS = /^(?:SSN|ITIN|ATIN|TIN)$/;
 /* What OCR leaves of an SSN: "52l-33.4182". */
 const NEARLY = /^[^-.\s]{2,4}[-.\s]+[^-.\s]{1,3}[-.\s]+[^-.\s]{3,5}$/;
-const STREET = new RegExp(`^\\d[\\w-]* .*\\b(?:${SUFFIX})\\b`, "i");
+const STREET = new RegExp(`^\\d[\\w-]* .*\\b(?:${SUFFIX}|(?:${ALSO_SUFFIX})$)\\b`, "i");
 /* "Okonedo A. vandermeer": no form prints that, so it is a name wherever it stands. */
 const SMALL_LAST = /^\p{Lu}\p{Ll}+ \p{Lu}[.,] [cklopsuvwxz]\p{Ll}{2,}/u;
 /* Letters, with what OCR takes for one: "S0fia", "Vi|lanueva", and any mark beside them: "\u201cSofia". Two digits are more than a slip. */
@@ -104,13 +104,14 @@ function besideNumbers({ text, lines }: Layout, numbers: ReadonlyArray<Found>): 
     const cells = line.map(({ start, end }) => text.slice(start, end));
     const dates = cells.filter(isDate).length;
     const isPaid = cells.some(isAmount);
-    /* "AAPL  912-47-2018  06/14/2019  03/22/2024  18,420.00": a sale, and the number is its lot's. */
-    if (dates > 1 && isPaid) return [];
     const isNumbered =
       cells.some((cell) => NUMBER.test(cell)) ||
       persons.some(({ start }) => start >= line[0].start && start < line.at(-1)!.end);
-    if (isNumbered) return line;
-    return isPaid ? [] : line.slice(0, Math.max(0, cells.findIndex(isDate)));
+    /* "AAPL  912-47-2018  06/14/2019  03/22/2024  18,420.00": a sale, and the number is its lot's. */
+    if (isNumbered) return dates > 1 && isPaid ? [] : line;
+    /* "Ethanol production  09/15/2021" */
+    if (dates !== 1 || isPaid) return [];
+    return line.slice(0, cells.findIndex(isDate)).filter((_, at) => isNamesOnly(cells[at]));
   });
 }
 
