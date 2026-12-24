@@ -1,13 +1,13 @@
-# web — the server version of OpenReturn
+# web — the old web app (retired)
 
 [← Back to the README](../README.md)
 
-OpenReturn is a [desktop app](../desktop/README.md). This folder is its server version: the same Cade, Canon and form engine, for several people through a browser. It has a sign-in, and each person sees only their own returns. For your own taxes on your own computer, use the desktop app.
+> **The web app is retired.** OpenReturn is a [desktop app](../desktop/README.md): use that. This folder gets no new features and will be removed. The rest of this page is for the work that removes it.
 
 It is a Next.js 16 app (App Router) on port 3000, and it needs Cade (port 4111) and Canon (port 4112) next to it.
 
 <p align="center">
-  <img src="../static/screenshots/home.png" alt="The home page of the server version: a greeting, the tax code search box, the 2025 return card and the 2026 estimated taxes card" width="880">
+  <img src="../static/screenshots/home.png" alt="The home page of the old web app: a greeting, the tax code search box, the 2025 return card and the 2026 estimated taxes card" width="880">
 </p>
 
 ## Run
@@ -46,11 +46,11 @@ Then run `npm run dev:all` again and open http://localhost:3000. The first visit
 | `npm run build:all`, then `npm run start:all` | The built servers, for an instance that other people reach |
 | `npm run dev:web` | The web app only |
 | `npm run doctor` | Checks your machine, configuration and model servers |
-| `npm run reset` | Deletes the server's data and keeps the library |
+| `npm run reset` | Deletes the web app's data and keeps the library |
 | `npm run test:unit` | The unit tests of the engine, Canon, Cade and the web app (`lib/*.test.ts`) |
 | `npm run e2e`, `npm run e2e:madison` | The Playwright tests through the browser (see [e2e/README.md](e2e/README.md)) |
 
-The env file is `.env.development` (see `.env.example`). `APP_DB_PATH` and `DOCUMENTS_PATH` must point at the same files as Cade's. For an instance behind Cloudflare Access, see `AUTH_MODE` there. The server's data (`cade/.data/`) and the desktop app's data (`desktop/.data/`) are separate.
+The env file is `.env.development` (see `.env.example`). `APP_DB_PATH` and `DOCUMENTS_PATH` must point at the same files as Cade's. For an instance behind Cloudflare Access, see `AUTH_MODE` there. The web app's data (`cade/.data/`) and the desktop app's data (`desktop/.data/`) are separate.
 
 ## Pages
 

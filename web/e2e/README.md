@@ -1,4 +1,4 @@
-# End-to-end tests of the server version
+# End-to-end tests of the retired web app
 
 The desktop app has its own window tests: see [desktop/README.md](../../desktop/README.md#test-it).
 

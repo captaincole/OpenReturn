@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-Canon (`@openreturn/canon`) is OpenReturn's tax attorney. It holds the IRS and FTB reference library, searches it, answers tax-code questions with citations, and grounds each of Cade's decisions in the published text. Canon is written with [Mastra](https://mastra.ai). The [desktop app](../desktop/README.md) runs its search and its workflows in its own window. As a server (port 4112), Canon is an [MCP](https://modelcontextprotocol.io) server for the [web app](../web/README.md), for Claude Code and for development. It has no user data and no conversation of its own.
+Canon (`@openreturn/canon`) is OpenReturn's tax attorney. It holds the IRS and FTB reference library, searches it, answers tax-code questions with citations, and grounds each of Cade's decisions in the published text. Canon is written with [Mastra](https://mastra.ai). The [desktop app](../desktop/README.md) runs its search and its workflows in its own window. As a server (port 4112), Canon is an [MCP](https://modelcontextprotocol.io) server for Claude Code and for development. It has no user data and no conversation of its own.
 
 <p align="center">
   <img src="../static/screenshots/studio-canon.png" alt="Canon's MCP server in Mastra Studio: the HTTP and CLI endpoints, and the four tools searchRefDocs, citeRefDoc, run_ask and run_ground with their descriptions" width="880">
