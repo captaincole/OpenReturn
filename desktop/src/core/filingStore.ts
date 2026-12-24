@@ -5,12 +5,11 @@
  */
 
 import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
-import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
+import { createOwnerFiling } from "../../../cade/src/mastra/db/filings";
 import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
 import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel, ProviderId } from "../kernel/types";
-import { forgetFactDeletions } from "./draftStatus";
 
 /* The person at this computer: Ask threads are theirs, not a return's. */
 export const LOCAL_USER_ID = "local";
@@ -243,14 +242,51 @@ export class FilingStore {
     ]);
   }
 
-  /* Cade's delete route: the blob folder, the SQL cascade, both conversation threads. */
+  /*
+   * The database and the folder of files cannot change as one. So the rows go first, all or
+   * none, and an empty return keeps the place in the list until its files are gone too: a
+   * delete that stops halfway can be seen, and a second one finishes it.
+   */
   async deleteFiling(filingId: string): Promise<void> {
-    const ownerId = await this.owner(filingId).catch(() => null);
-    await deleteFilingBlobs(filingId);
-    await deleteFilingCascade(filingId);
-    await forgetFactDeletions(filingId);
-    await this.kernel.db.execute(`DELETE FROM desktop_threads WHERE filing_id = ?`, [filingId]);
-    if (ownerId) await this.kernel.db.execute(`DELETE FROM users WHERE id = ?`, [ownerId]);
+    const { db } = this.kernel;
+    const [filing] = await db.query(
+      `SELECT f.tax_year, f.status, f.created_at, m.user_id
+       FROM filings f JOIN filing_members m ON m.filing_id = f.id AND m.role = 'owner'
+       WHERE f.id = ?`,
+      [filingId],
+    );
+    if (!filing) return;
+    const ownerId = String(filing.user_id);
+    /* A trigger records the facts that the first line deletes, so that record goes last. */
+    const deleteRows = [
+      `DELETE FROM filings WHERE id = ?`,
+      `DELETE FROM desktop_threads WHERE filing_id = ?`,
+      `DELETE FROM desktop_fact_deletions WHERE filing_id = ?`,
+    ].map((sql) => ({ sql, params: [filingId] }));
+
+    await db.batch([
+      ...deleteRows,
+      {
+        sql: `INSERT INTO filings (id, tax_year, status, created_at) VALUES (?, ?, ?, ?)`,
+        params: [
+          filingId,
+          Number(filing.tax_year),
+          String(filing.status),
+          String(filing.created_at),
+        ],
+      },
+      {
+        sql: `INSERT INTO filing_members (filing_id, user_id, role) VALUES (?, ?, 'owner')`,
+        params: [filingId, ownerId],
+      },
+    ]);
+    await deleteFilingBlobs(filingId).catch((err: unknown) => {
+      throw new Error(
+        `Its answers and conversations are deleted, but not all of its files. Press “Delete this return” again to finish. (${err instanceof Error ? err.message : String(err)})`,
+      );
+    });
+    /* Again: a turn of Cade that still ran may have written into the empty return. */
+    await db.batch([...deleteRows, { sql: `DELETE FROM users WHERE id = ?`, params: [ownerId] }]);
     this.owners.delete(filingId);
   }
 

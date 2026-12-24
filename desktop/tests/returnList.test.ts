@@ -106,6 +106,40 @@ describe("deleting a return", () => {
     expect(await shelf.listDocuments("you")).toHaveLength(1);
   });
 
+  it("loses nothing when the database refuses, and a second delete works", async () => {
+    const file = await fillReturn(gone);
+    const before = await tablesThatName(gone);
+    await kernel.db.execute(
+      `CREATE TRIGGER refuse BEFORE DELETE ON desktop_threads
+       BEGIN SELECT RAISE(ABORT, 'the disk is full'); END`,
+    );
+    await expect(store.deleteFiling(gone.id)).rejects.toThrow("the disk is full");
+    expect(await tablesThatName(gone)).toEqual(before);
+    expect(await store.listFacts(gone.id)).toHaveLength(1);
+    expect(await kernel.blobs.readBlob(file)).toHaveLength(1);
+
+    await kernel.db.execute(`DROP TRIGGER refuse`);
+    await store.deleteFiling(gone.id);
+    expect(await tablesThatName(gone)).toEqual([]);
+    await expect(kernel.blobs.readBlob(file)).rejects.toThrow();
+  });
+
+  it("keeps the return in the list, empty, until its files are gone too", async () => {
+    const file = await fillReturn(gone);
+    const listed = await store.listFilings();
+    const { deleteBlob } = kernel.blobs;
+    kernel.blobs.deleteBlob = () => Promise.reject(new Error("the folder is in use"));
+    await expect(store.deleteFiling(gone.id)).rejects.toThrow("the folder is in use");
+    expect(await store.listFilings()).toEqual(listed);
+    /* Only the return itself: no answer, no conversation. */
+    expect((await tablesThatName(gone)).sort()).toEqual(["filing_members", "filings", "users"]);
+
+    kernel.blobs.deleteBlob = deleteBlob;
+    await store.deleteFiling(gone.id);
+    expect(await tablesThatName(gone)).toEqual([]);
+    await expect(kernel.blobs.readBlob(file)).rejects.toThrow();
+  });
+
   it("stops a turn of Cade that still runs: it can write nothing back", async () => {
     await fillReturn(gone);
     await store.deleteFiling(gone.id);

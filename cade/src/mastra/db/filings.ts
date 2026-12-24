@@ -68,14 +68,11 @@ export async function createOwnerFiling(args: {
   userId: string;
   taxYear: number;
   status?: string;
-  /** Empties a filing that is there: its domain rows go in the same transaction, all or none. */
-  replace?: boolean;
 }): Promise<void> {
   await ensureAppSchema();
   const db = getAppDb();
   await db.batch(
     [
-      ...(args.replace ? [{ sql: `DELETE FROM filings WHERE id = ?`, args: [args.filingId] }] : []),
       {
         sql: `INSERT INTO filings (id, tax_year, status, created_at) VALUES (?, ?, ?, ?)`,
         args: [args.filingId, args.taxYear, args.status ?? "draft", nowIso()],
