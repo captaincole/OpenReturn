@@ -1,7 +1,7 @@
 <h1 align="center">OpenReturn</h1>
 
 <p align="center">
-  <strong>Open-source AI Agent tax preparation. Cited facts in, a deterministic return out.</strong>
+  <strong>An open-source desktop app that prepares your taxes with AI agents. Cited facts in, a deterministic return out.</strong>
 </p>
 
 <p align="center">
@@ -10,23 +10,24 @@
   <img src="https://img.shields.io/badge/tax%20year-2025-7c3aed" alt="Tax year 2025">
   <img src="https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white" alt="Node 24 or later">
   <a href="https://mastra.ai"><img src="https://img.shields.io/badge/built%20with-Mastra-111111" alt="Built with Mastra"></a>
-  <a href="https://nextjs.org"><img src="https://img.shields.io/badge/web-Next.js%2016-000000?logo=nextdotjs" alt="Next.js 16"></a>
+  <a href="https://v2.tauri.app"><img src="https://img.shields.io/badge/desktop-Tauri%202-24C8DB?logo=tauri&logoColor=white" alt="Desktop app built with Tauri 2"></a>
 </p>
 
 <p align="center">
+  <a href="docs/quickstart.md">Quickstart</a> ·
+  <a href="desktop/README.md">Desktop app</a> ·
   <a href="cade/README.md">Cade</a> ·
   <a href="canon/README.md">Canon</a> ·
   <a href="engine/README.md">Form engine</a> ·
   <a href="sources/README.md">Sources</a> ·
-  <a href="web/README.md">Web app</a> ·
-  <a href="docs/quickstart.md">Quickstart</a>
+  <a href="web/README.md">Server version</a>
 </p>
 
 <p align="center">
-  <img src="static/how-it-works.svg" alt="How OpenReturn works: the Web App sends your words and documents to Cade. Cade sends tax facts and decisions to the Form Engine, and asks Canon to check each decision against the IRS and FTB reference library. Canon sends back verdicts and citations. The Form Engine sends the draft return and open questions back to the Web App." width="720">
+  <img src="static/how-it-works.svg" alt="How OpenReturn works: the Desktop App sends your words and documents to Cade. Cade sends tax facts and decisions to the Form Engine, and asks Canon to check each decision against the IRS and FTB reference library. Canon sends back verdicts and citations. The Form Engine sends the draft return and open questions back to the Desktop App." width="720">
 </p>
 
-OpenReturn prepares your US federal and California return, or an estimate, on your own machine. Twin agents do the work: **Cade**, your CPA, interviews you and reads your documents. **Canon**, your tax attorney, checks each of Cade's decisions against the IRS and FTB text. A deterministic form engine computes every line. No AI touches the math.
+OpenReturn is a desktop app that prepares your US federal and California return, or an estimate, on your own computer. There are no servers to run and no account to make. Twin agents do the work: **Cade**, your CPA, interviews you and reads your documents. **Canon**, your tax attorney, checks each of Cade's decisions against the IRS and FTB text. A deterministic form engine computes every line. No AI touches the math.
 
 ## Have we solved taxes yet?
 
@@ -54,9 +55,9 @@ The core TY2025 federal tax calculations in OpenReturn's TypeScript engine ([19 
 - **Every fact has a citation.** Each value records where it came from: a document, a statement line, or "you told me, on this date".
 - **Never an invented number.** An unknown becomes an open question, not a guess.
 - **Decisions are checked.** In the background, Canon grounds each judgment call in the IRS and FTB instructions. It cites the passage or reopens the question.
-- **Ask The Tax Code.** Ask a tax question and get a short answer with numbered citations into a library of 168 IRS and FTB documents.
+- **Ask The Tax Code.** Ask a tax question and get a short answer with numbered citations into a library of more than 500 IRS and FTB documents.
 - **A live draft return.** Each new fact runs the engine again. The 1040, the CA 540 and their schedules update as you talk.
-- **Your data stays local.** All data is SQLite files and a documents folder on your machine. No Docker, no Postgres, no hosted services.
+- **Your data stays local.** Your return is one SQLite file and a documents folder on your computer. Your API key stays in the system's key store.
 - **Any model.** Use Anthropic, or any OpenAI-compatible server such as Ollama. The smallest model we recommend is **Gemma 4 31B**; it runs the full flow locally, document reading included. See [Evals](#evals).
 
 ## Before you use this — read honestly
@@ -67,53 +68,51 @@ The core TY2025 federal tax calculations in OpenReturn's TypeScript engine ([19 
 
 ## Quickstart
 
-You need Node.js 24 or later, and an Anthropic API key or [Ollama](https://ollama.com) with Gemma 4 31B.
+You need Node.js 24 or later, [Rust](https://rustup.rs), and an Anthropic API key or [Ollama](https://ollama.com) with Gemma 4 31B.
 
 ```bash
 git clone https://github.com/captaincole/OpenReturn.git
 cd OpenReturn
-npm run install:all
-npm run dev:all            # writes the .env.development files; stop it with Ctrl-C
-# set ANTHROPIC_API_KEY (or a local model) in cade/ and canon/.env.development
-npm run corpus -- fetch    # the IRS + FTB library
-npm run dev:all            # then open http://localhost:3000
+npm install && npm --prefix desktop install
+npm run corpus -- fetch    # the IRS and FTB library, about 500 MB
+npm run desktop            # opens the app; the first start compiles it
 ```
 
-The [Quickstart guide](docs/quickstart.md) has the local-model settings and what to explore first.
+The app asks for your model on its first screen. There is no installer yet. The [Quickstart guide](docs/quickstart.md) has the local-model steps and what to explore first.
 
 ## How it works
 
-1. You talk to **Cade** in the web app and upload your documents.
+1. You talk to **Cade** in the app and give him your documents.
 2. Cade records **tax facts** (what you said or what a document shows, with a citation) and **decisions** (judgment calls, with a rationale).
 3. The **form engine** computes the return from the facts and decisions. The inputs it still needs become Cade's next questions.
 4. **Canon** checks each decision against the IRS and FTB reference library, and answers your tax-code questions with citations.
 
 ## The project
 
-Each top-level folder builds and runs on its own, and each has its own README.
+The desktop app runs the code of `cade/`, `canon/` and `engine/` in one process. Each folder has its own README.
 
 | Folder | What it is | Read more |
 | --- | --- | --- |
-| [`web/`](web/) | The web app: chat, documents, forms, Ask The Tax Code, the reference library. Next.js 16. | [web/README.md](web/README.md) |
-| [`cade/`](cade/) | **Cade, your AI CPA.** The conversational agent: intake, document reading, facts, decisions, form generation. Mastra, port 4111. | [cade/README.md](cade/README.md) |
-| [`canon/`](canon/) | **Canon, your tax attorney.** The IRS and FTB reference library, hybrid search, Ask The Tax Code, and the judges that ground Cade's decisions. Mastra and an MCP server, port 4112. | [canon/README.md](canon/README.md) |
-| [`desktop/`](desktop/) | OpenReturn as one native app for one person: the same Cade, Canon and engine with no servers and no login. Tauri. Early: it runs from a checkout. | [desktop/README.md](desktop/README.md) |
+| [`desktop/`](desktop/) | **The app.** One window for your returns, documents, forms, Ask the Tax Code and the reference library. Tauri: a small Rust kernel and a React page. | [desktop/README.md](desktop/README.md) |
+| [`cade/`](cade/) | **Cade, your AI CPA.** The conversational agent: intake, document reading, facts, decisions, form generation. Built with Mastra. | [cade/README.md](cade/README.md) |
+| [`canon/`](canon/) | **Canon, your tax attorney.** The IRS and FTB reference library, hybrid search, Ask The Tax Code, and the judges that ground Cade's decisions. Built with Mastra; also an MCP server. | [canon/README.md](canon/README.md) |
 | [`engine/`](engine/) | The form engine: facts and decisions in, evaluated and filled tax forms out. Pure TypeScript, no AI, no I/O. | [engine/README.md](engine/README.md) |
 | [`engine/builder/`](engine/builder/) | Dev-time tools that build the engine's assets from blank IRS and FTB PDFs. | [engine/builder/README.md](engine/builder/README.md) |
 | [`sources/`](sources/) | The documents the IRS and FTB publish, by tax year: blank forms, tax tables and the sidecars for the reference library. | [sources/README.md](sources/README.md) |
+| [`web/`](web/) | The server version, for several people through a browser: the same agents and engine, with a sign-in. Next.js 16. | [web/README.md](web/README.md) |
 | [`docs/`](docs/) | Guides for users and contributors, and the model eval reports. | [Documentation](#documentation) |
 
 ## What it looks like
 
 <p align="center">
-  <img src="static/screenshots/return-2025.png" alt="The 2025 return workspace: Cade's chat on the left, with a summary of the drafted return and links to the forms; on the right, the Activity feed of recorded facts and decisions, Requested actions, and the generated Tax forms" width="880">
-  <br/><strong>A return.</strong> Chat with Cade on the left; the facts, decisions and forms it drafts on the right.
+  <img src="static/screenshots/desktop-chat.png" alt="A 2025 return in the desktop app: Cade has read a W-2 and lists its amounts; a card asks for the next W-2; on the right, the live tax picture and Cade's plan" width="880">
+  <br/><strong>A return.</strong> Cade reads your documents and asks for the next one. The numbers on the right update as you go.
 </p>
 
 | | |
 | --- | --- |
-| <img src="static/screenshots/home.png" alt="The home page: a tax code search box, the 2025 return card and the 2026 estimated taxes card" width="430"><br/>**Home.** Your returns, estimates and the tax-code search. | <img src="static/screenshots/ask-tax-code.png" alt="Ask Canon: the question 'What is the maximum HSA contribution for self-only coverage in 2025?' with a cited answer and three reference cards that quote Publication 969 and the Form 8889 instructions" width="430"><br/>**Ask The Tax Code.** Short answers with numbered citations into the IRS and FTB text. |
-| <img src="static/screenshots/deductions.png" alt="The Deductions tab: Cade asks for exact amounts on the left; on the right, the itemize-or-standard comparison for the federal and California returns, and the list of deductions with rough and exact amounts" width="430"><br/>**Deductions.** Itemize or take the standard deduction, compared on each return. | <img src="static/screenshots/deductions-questions.png" alt="The Deductions tab at the start: nine yes-or-no questions about the year, each with a Yes and a No button, and one button that sends the answers" width="430"><br/>**Answers to tap.** Yes or no for each question about your year. |
+| <img src="static/screenshots/desktop-summary.png" alt="The summary of a 2025 return: wages of $79,000, a federal refund of $585, $3 owed to California, the three forms on the return, and the standard deduction against the itemized total" width="430"><br/>**Summary.** The refund or the amount owed, and what is still open. | <img src="static/screenshots/desktop-forms.png" alt="Forms and PDFs: the filled Form 1040 of a made-up taxpayer, next to the list of forms the return needs" width="430"><br/>**Forms.** The official PDFs, filled from the return. |
+| <img src="static/screenshots/desktop-ask.png" alt="Ask the Tax Code: the 2025 HSA limit for self-only coverage, with three quotes from the Form 8889 instructions and Publication 969" width="430"><br/>**Ask the Tax Code.** Short answers, each with its quotes from the IRS and FTB text. | <img src="static/screenshots/desktop-library.png" alt="The Reference Library: the IRS and FTB documents, with tabs for the federal and the California law" width="430"><br/>**Reference Library.** The documents the answers cite, on your computer. |
 
 ## Form support
 
@@ -170,11 +169,13 @@ Every flow that uses a model has an eval: document ingest and the deductions con
 
 | Guide | For |
 | --- | --- |
-| [Quickstart](docs/quickstart.md) | Run OpenReturn in a few minutes, on a cloud model or a local one |
+| [Quickstart](docs/quickstart.md) | Open the desktop app, on a cloud model or a local one |
+| [Desktop app](desktop/README.md) | How the app is built, how it reuses Cade and Canon, and how to test it |
+| [Server version](web/README.md) | Run OpenReturn for several people through a browser |
 | [Contributing and developer guide](docs/contributing.md) | Who can contribute, and how the agents, the corpus, the scenarios and the form engine work |
 | [Test OpenReturn against your filed return](docs/testing-with-your-return.md) | Check the engine against a return you already filed, privately, and send us the result |
 | [Add a scenario](docs/adding-a-scenario.md) | Add a new test taxpayer, with new forms or documents, and the tests that check each step |
-| [End-to-end tests](web/e2e/README.md) | The Playwright run that drives the whole stack with a real model |
+| [End-to-end tests of the server version](web/e2e/README.md) | The Playwright run that drives the web app, Cade and Canon with a real model |
 | [Engine coverage](docs/coverage.md) | For each form: how many fields the engine supports, and how much of the form code the test scenarios run |
 | [Model evals](docs/evals/README.md) | One score per model, by flow: [document ingest](docs/evals/ingest.md), [deductions](docs/evals/deductions.md), [review judges](docs/evals/review.md) and [Ask The Tax Code](docs/evals/ask.md) |
 

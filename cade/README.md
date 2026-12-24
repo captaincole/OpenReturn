@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-Cade (`@openreturn/cade`) is OpenReturn's conversational agent. It interviews you, reads your tax documents, and turns both into **tax facts** and **decisions**. The form engine computes your return from them, and Cade asks for what the engine still needs. Cade is a [Mastra](https://mastra.ai) project on port 4111.
+Cade (`@openreturn/cade`) is OpenReturn's conversational agent. It interviews you, reads your tax documents, and turns both into **tax facts** and **decisions**. The form engine computes your return from them, and Cade asks for what the engine still needs. Cade is written with [Mastra](https://mastra.ai). The [desktop app](../desktop/README.md) runs this code in its own window. As a server (port 4111), Cade works for the [web app](../web/README.md) and for development in Mastra Studio.
 
 <p align="center">
   <img src="../static/screenshots/studio-cade.png" alt="Cade in Mastra Studio: the 2025 return thread, with Cade's summary of the drafted return and links to Form 1040, Schedule CA (540) and Form 540, and on the right Cade's tools: get-case-state, ingest-w2-structured, the 1099 ingest tools and record-tax-facts" width="880">
@@ -15,15 +15,15 @@ Cade (`@openreturn/cade`) is OpenReturn's conversational agent. It interviews yo
 - **Reads your documents.** W-2s, 1099s and photos of them go to the model directly. Structured ingest tools (`ingest-w2-structured`, `ingest-1099-b`, `ingest-1098`, `ingest-1098-e`, `ingest-w2g`, `ingest-1099-k`, `ingest-1099-nec`, `ingest-1095-a`, …) store each value. A sole-proprietor business has no document: `record-business` stores the user's answers for Schedule C, Form 8829 and Form 4562, `record-rental` stores each rental or royalty property for Schedule E, Form 8582 and Form 4562, and `record-dependent` stores each dependent for the 1040, Schedule 8812 and FTB 3532. The rules for each document type and topic are skills (`src/mastra/skills/`): Cade's prompt lists them in one line each, and he loads a skill's rules and its tools when that document or topic comes up.
 - **Records tax facts**, each with a citation: a document, a statement line, or "you told me, on this date". An unknown becomes an open question, never a guess. A rough amount ("about $12,000") is an assumption (`record-assumptions`): it serves comparisons, and Cade follows up until a fact replaces it.
 - **Makes decisions** where the facts leave a judgment call, such as filing status or California residency. Each decision has a rationale, its supporting facts, a confidence and what could make it wrong.
-- **Has each decision grounded.** `record-ai-decision` returns at once, and the review-decision workflow sends the decision to Canon's `ground` workflow over MCP. The verdict and citations come back to `app.db`.
-- **Settles deductions in a second conversation.** Each filing has a deductions thread, where the `cadeDeductions` agent finds out whether you itemize or take the standard deduction on each return. The engine derives each step. Cade also asks what else you paid, and records each answer as it counts: here, in a different place, not at all, or a question for the CPA. The web app shows it in the Deductions tab of a return, with answers to tap, the documents this conversation asks for, and a summary of the comparison.
+- **Has each decision grounded.** `record-ai-decision` returns at once, and the review-decision workflow sends the decision to Canon's `ground` workflow: directly in the desktop app, over MCP on a server. The verdict and citations come back to `app.db`.
+- **Settles deductions in a second conversation.** Each filing has a deductions thread, where the `cadeDeductions` agent finds out whether you itemize or take the standard deduction on each return. The engine derives each step. Cade also asks what else you paid, and records each answer as it counts: here, in a different place, not at all, or a question for the CPA. The app shows it on the Deductions screen of a return, next to the comparison. The web app also has answers to tap.
 - **Generates the forms.** `generate-tax-documents` runs the form engine and writes the filled PDFs and a JSON of every line. It refuses while any input is pending, an assumption included.
 - **Answers tax-code questions** through Canon. The `askTurn` workflow keeps your threads in `app.db` and asks Canon's `ask` workflow for each answer.
 
-In the web app, Cade's chat sits next to the activity feed and the forms it drafts:
+In the desktop app, Cade's conversation sits next to the live numbers and Cade's plan:
 
 <p align="center">
-  <img src="../static/screenshots/return-2025.png" alt="The 2025 return in the web app: Cade's chat on the left; the Activity feed, Requested actions and Tax forms on the right" width="880">
+  <img src="../static/screenshots/desktop-chat.png" alt="A 2025 return in the desktop app: Cade has read a W-2 and lists its amounts; a card asks for the next W-2" width="880">
 </p>
 
 ## Run it
@@ -31,13 +31,16 @@ In the web app, Cade's chat sits next to the activity feed and the forms it draf
 From the repo root:
 
 ```bash
-npm run dev:all      # Canon + Cade + the web app
+npm run desktop      # the desktop app, with Cade in it
+npm run dev:all      # the server version: Canon + Cade + the web app
 npm run dev          # Cade only, with Mastra Studio at http://localhost:4111
 ```
 
-Cade needs Canon (`npm run dev:canon`) to ground decisions and answer questions. When Canon is down, Cade still works: a decision waits as `review_unreached`, and the next decision retries it.
+As a server, Cade needs Canon (`npm run dev:canon`) to ground decisions and answer questions. When Canon is down, Cade still works: a decision waits as `review_unreached`, and the next decision retries it.
 
 ## Configuration
+
+These settings are for Cade as a server. The desktop app has its own Settings screen instead.
 
 `cade/.env.development` is written on the first run. `.env.example` lists every setting, and a gitignored `.env` overrides it.
 
@@ -74,7 +77,7 @@ cade/
 └── tests/            unit and integration tests (tests/README.md)
 ```
 
-Your data stays in `cade/.data/`: `app.db` (facts, decisions, filings), `mastra.db` (conversation memory) and `documents/`.
+A server's data stays in `cade/.data/` (the desktop app keeps its own in `desktop/.data/`): `app.db` (facts, decisions, filings), `mastra.db` (conversation memory) and `documents/`.
 
 ## Scripts
 
@@ -87,6 +90,6 @@ Your data stays in `cade/.data/`: `app.db` (facts, decisions, filings), `mastra.
 
 ## Boundaries
 
-- Cade reaches Canon only over MCP. `tests/unit/boundary.test.ts` fails if Cade imports Canon's code or opens `corpus.db`.
+- Cade never imports Canon's code: it reaches Canon over MCP, or through the two calls that the desktop app gives it. `tests/unit/boundary.test.ts` fails if Cade imports Canon's code or opens `corpus.db`.
 - Cade uses the form engine only through `@openreturn/engine`'s exports.
-- The browser never calls Cade directly. The web app's session-checked `/api/agent` proxy forwards only the routes on its list (`web/lib/proxyRoutes.ts`).
+- On a server, the browser never calls Cade directly. The web app's session-checked `/api/agent` proxy forwards only the routes on its list (`web/lib/proxyRoutes.ts`).

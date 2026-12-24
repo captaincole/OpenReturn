@@ -1,4 +1,6 @@
-# OpenReturn Desktop Experiment Log (`explore/desktop-app`)
+# Desktop app: experiment log
+
+This is the history of how OpenReturn became a desktop app. To run the app, read the [Quickstart](quickstart.md).
 
 An engineering log of findings, measurements, gotchas, and working proofs from turning OpenReturn into a **cross-platform, non-Electron, no-C++, Mastra-free, single-user native desktop app** using **Tauri v2 (Rust kernel) + Customizable TS App/Agent Layer + Protected `@openreturn/engine` (Pure TS in an isolated Web Worker)**.
 
