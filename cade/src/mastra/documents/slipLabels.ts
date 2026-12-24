@@ -28,6 +28,15 @@ const LABELS = [
   "telephone number",
   "phone number",
   "date of birth",
+  "first name",
+  "last name",
+  "recipient's name",
+  "borrower's name",
+  "employee's name",
+  "employer's name",
+  "student's name",
+  "your signature",
+  "your occupation",
   "recipient's tin",
   "borrower's tin",
   "lender's tin",
@@ -48,7 +57,8 @@ const LOOKS: Record<string, string> = Object.fromEntries(
     others.map((other) => [other, one]),
   ),
 );
-const looks = (word: string) => [...word.toLowerCase()].map((char) => LOOKS[char] ?? char).join("");
+const looks = (word: string) =>
+  [...word.toLowerCase().replaceAll("rn", "m")].map((char) => LOOKS[char] ?? char).join("");
 
 /* How many letters are wrong, missing or too many. */
 function distance(left: string, right: string): number {

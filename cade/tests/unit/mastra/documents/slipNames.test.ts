@@ -5,8 +5,9 @@ import { expect, it } from "vitest";
 import { pageOf, type Print, scanOf } from "./pages";
 
 /*
- * Names that OCR misread, in the two places that say a name stands there: under a label that
- * asks for one, and in a row with an SSN. One is in every list of names, the other in none.
+ * Names that OCR misread, in the places that say a name stands there: under a label that asks
+ * for one, over a street, and in a row with an SSN or a birth date, all of which may be misread
+ * too. One name is in every list of names, the other in none.
  */
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-slip-names-"));
@@ -34,6 +35,30 @@ const beside = (name: string): Print[] => [
   [260, 112, 9, "666-47-3826"],
   [400, 112, 9, "Daughter"],
 ];
+/* The same places with what says so misread. */
+const badlyLabeled = (name: string): Print[] => [
+  [40, 100, 6, "RECIPlENTS narne"],
+  ...labeled(name).slice(1),
+];
+const besideBadly = (name: string): Print[] =>
+  beside(name).map(([left, line, size, text]) => [
+    left,
+    line,
+    size,
+    text.replace("666-47-3826", "66G-47.3826"),
+  ]);
+const signed = (name: string): Print[] => [
+  [40, 100, 6, "Your sgnaase"],
+  [40, 112, 9, name],
+  [260, 112, 9, "04/14/2025"],
+  [400, 112, 9, "Mechanical engineer"],
+];
+const overStreet = (name: string): Print[] => [
+  [40, 100, 9, "2024 Form 1098"],
+  [40, 112, 9, name],
+  [40, 122, 9, "2847 Quail Hollow Rd"],
+  [40, 132, 9, "Boise, ID 8370"],
+];
 
 const NAMES = ["Vanessa K. Whitfield", "Okonedo V. Adeyemi"];
 it.each([
@@ -47,13 +72,15 @@ it.each([
   ["digits for letters", (name: string) => name.replace("ss", "5s").replace("ko", "k0")],
   ["a piece of the line before it", (name: string) => `|-${name}`],
   ["a comma for the period", (name: string) => name.replace(".", ",")],
+  ["a mark before it", (name: string) => `\u2018${name}`],
+  ["a mark behind it", (name: string) => `${name}\u201d`],
 ])("a name with %s is hidden where a name stands", async (_slip, slipped) => {
   for (const name of NAMES) {
-    for (const lines of [labeled(slipped(name)), beside(slipped(name))]) {
-      const { text } = await shown(scanOf(lines));
+    for (const place of [labeled, beside, badlyLabeled, besideBadly, signed, overStreet]) {
+      const { text } = await shown(scanOf(place(slipped(name))));
       const [, line] = text.split("\n");
-      expect(line.replace(/\[(?:NAME|SSN)-\w+\](?: \(\?\))?/g, "").trim(), line).toMatch(
-        /^[A-Z]?\.?(?: +Daughter)?$/,
+      expect(line.replace(/\[(?:NAME|SSN|ID)-\w+\](?: \(\?\))?/g, "").trim(), line).toMatch(
+        /^\u2018?(?: ?[A-Z]\.?)?(?: \u201d)?(?: +Daughter| +04\/14\/2025 +Mechanical engineer)?$/,
       );
     }
   }
@@ -65,6 +92,51 @@ it('a first name that is also a word is one there in small letters too, and a wo
   );
   expect(text).toMatch(/\n\[NAME-1\](?: \(\?\))? \[NAME-2\](?: \(\?\))? +\[SSN-1\]/);
   expect(text).toMatch(/Paid to date$/);
+});
+
+it("a first name, an initial and a small last name are a name wherever they stand", async () => {
+  const { text } = await shown(
+    scanOf([
+      [40, 100, 9, "Okonedo V. sandoval-Adeyemi"],
+      [40, 120, 9, "Section K. see the instructions"],
+    ]),
+  );
+  expect(text.replace(/ \(\?\)/g, "")).toMatch(/^\[NAME-1\] V. \[NAME-2\]\s+Section K. see the/);
+});
+
+it("a name of two letters beside an SSN is hidden when it was read well", async () => {
+  for (const [name, expected] of [
+    ["Vu", "[NAME-1]"],
+    ["Ty Au", "[NAME-1] [NAME-2]"],
+    ["CO", "CO"],
+    ["Eo?", "Eo (?)"],
+  ]) {
+    const { text } = await shown(scanOf(beside(name)));
+    expect(text.split("\n")[1]).toMatch(
+      new RegExp(`^${expected.replace(/[[\]()?]/g, "\\$&")} {2}`),
+    );
+  }
+});
+
+it("a security that was sold and an office over its address are no one's name", async () => {
+  const sale: Print[] = [
+    [40, 100, 9, "AAPL (LT)"],
+    [120, 100, 9, "912-47-2018"],
+    [220, 100, 9, "06/14/2019"],
+    [320, 100, 9, "03/22/2024"],
+    [420, 100, 9, "18,420.00"],
+  ];
+  const paid: Print[] = [
+    [40, 120, 9, "Dividend Reinvestment"],
+    [220, 120, 9, "06/15/2024"],
+    [420, 120, 9, "562.18"],
+  ];
+  const office: Print[] = [
+    [40, 150, 9, "Vellmark Dental"],
+    [40, 160, 9, "2847 Quail Hollow Rd"],
+  ];
+  const { text } = await shown(scanOf([...sale, ...paid, ...office]));
+  expect(text).not.toContain("NAME");
 });
 
 it("a capital or a period that is sure to be one is put back", async () => {

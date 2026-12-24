@@ -1,16 +1,18 @@
 import { type Found, labelFromPrint } from "../redact/idFields";
-import { FORM_WORDS, nameLabel } from "../redact/nameLabels";
+import { FORM_WORDS, nameLabel, NO_NAME } from "../redact/nameLabels";
 import { isBusiness, personAt } from "../redact/people";
+import { SUFFIX } from "../redact/placeWords";
 import { fold, isEverydayText, isGiven } from "../redact/words";
 import { boxesOf } from "./boxes";
 import type { Layout, Phrase } from "./layout";
 import type { Edit } from "./slips";
-import { isDate } from "./slipShapes";
+import { isAmount, isDate } from "./slipShapes";
 
 /*
  * Names that OCR misread. A name is known by the capital of each of its words, and "linnea A,
  * Vandermeer", "L1nnea" or "Lin nea" is none. No list of words tells what it was, but the page
- * says where names stand: under a label that asks for one, and in a row with a person's SSN.
+ * says where names stand: under a label that asks for one, over a street, and in a row with a
+ * person's SSN or birth date.
  * What stands there and holds no word of the form is hidden as it was read.
  */
 
@@ -20,8 +22,15 @@ const ALIKE = /^[cklopsuvwxz](?=\p{Ll}{2})/u;
 const INITIAL = /^\p{Lu},$/u;
 const NUMBER = /(?<![\w-])(?:\d{3}|[xX*]{3})([- ])(?:\d\d|[xX*]{2})\1\d{4}(?![\w-])/;
 const PERSONS = /^(?:SSN|ITIN|ATIN|TIN)$/;
-/* Letters, with what OCR takes for one: "S0fia", "Vi|lanueva". Two digits are more than a slip. */
-const WORD = /^(?!(?:\D*\d){2})[\p{L}\d|!'\u2019.,&()-]+$/u;
+/* What OCR leaves of an SSN: "52l-33.4182". */
+const NEARLY = /^[^-.\s]{2,4}[-.\s]+[^-.\s]{1,3}[-.\s]+[^-.\s]{3,5}$/;
+const STREET = new RegExp(`^\\d[\\w-]* .*\\b(?:${SUFFIX})\\b`, "i");
+/* "Okonedo A. vandermeer": no form prints that, so it is a name wherever it stands. */
+const SMALL_LAST = /^\p{Lu}\p{Ll}+ \p{Lu}[.,] [cklopsuvwxz]\p{Ll}{2,}/u;
+/* Letters, with what OCR takes for one: "S0fia", "Vi|lanueva", and any mark beside them: "\u201cSofia". Two digits are more than a slip. */
+const WORD =
+  /^(?!(?:\D*\d){2}|.*\p{L}\.\p{L}{2})[^\p{L}\d]*[\p{L}\d|!/$'\u2019.,&()-]+[^\p{L}\d]*$/u;
+const MARKS = /^[^\p{L}\d$|!/]+|[^\p{L}\d]+$/gu;
 
 /*
  * A driver's license has its labels as small numbers, "1" for the last name, that no OCR reads
@@ -34,30 +43,75 @@ const isLicense = ({ text }: Layout) =>
 const ON_LICENSE = /^(?:iss|exp|hgt|wgt|rstr|dd)$/i;
 
 function isName(text: string): boolean {
-  const words = text.split(" ");
-  const cores = words.map((word) => word.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ""));
+  const cores = text.split(" ").map((word) => word.replace(MARKS, ""));
+  const isKnown = (core: string) => FORM_WORDS.has(fold(core)) || ON_LICENSE.test(core);
+  /* "Grace" is a word too, and "Grace Li" is not. */
+  const isOwn = (core: string) =>
+    core.length > 2 &&
+    /\p{L}{2}/u.test(core) &&
+    (!isEverydayText(core) || (cores.length > 1 && isGiven(fold(core))));
   return (
-    words.length < 7 &&
-    words.every((word) => WORD.test(word)) &&
-    !cores.some(
-      (core) => core.length > 2 && (FORM_WORDS.has(fold(core)) || ON_LICENSE.test(core)),
-    ) &&
-    cores.some((core) => /\p{L}.*\p{L}/u.test(core) && core.length > 2 && !isEverydayText(core)) &&
+    cores.length < 7 &&
+    text.split(" ").every((word) => WORD.test(word)) &&
+    !cores.some((core) => core.length > 2 && isKnown(core)) &&
+    cores.some(isOwn) &&
     !isBusiness(text)
   );
 }
+
+/* "Vu" in a box of its own, or "An Vu", when it was read well: dirt has two letters as often. */
+const SHORT = /^(?!(?:Mr|Ms|Dr|St|Jr|Sr|Co)$)\p{Lu}\p{L}$/u;
+const isShort = ({ words }: Phrase) =>
+  words.length < 3 &&
+  words.every(({ text, unsure }) => {
+    const core = text.replace(MARKS, "");
+    const isWord = FORM_WORDS.has(fold(core)) || NO_NAME.has(fold(core));
+    return !unsure && SHORT.test(core) && !isWord && (/\p{Ll}/u.test(core) || words.length > 1);
+  });
 
 /* "to", "of": in small letters a word that everyone uses is none of a name. */
 const isPlain = (text: string) =>
   /^\p{Ll}{2,}$/u.test(text) && isEverydayText(text) && !isGiven(text);
 
+/* No word that is used for anything else: over a street, "Harbor Dental" is no person. */
+const isNamesOnly = (text: string) =>
+  text
+    .split(/[\s-]+/)
+    .every((word) => word.length < 3 || !isEverydayText(word) || isGiven(fold(word)));
+
 /* Each word of a name by itself, as people.ts parts them, and what it can make nothing of. */
 function wordsOf(text: string, { start, end, words }: Phrase): Found[] {
-  const person = personAt(text.slice(0, end), start, { small: "field" });
-  const left = words.filter((word) => word.start >= person.end && /\p{L}.*\p{L}/u.test(word.text));
+  const from = start + /^[^\p{L}\d]*/u.exec(text.slice(start, end))![0].length;
+  const person = personAt(text.slice(0, end), from, { small: "field" });
+  const left = words.flatMap((word) => {
+    const core = word.text.replace(MARKS, "");
+    const at = word.start + word.text.indexOf(core);
+    return at < person.end || !/\p{L}.*\p{L}/u.test(core)
+      ? []
+      : [{ start: at, end: at + core.length, text: core }];
+  });
   return [...person.words, ...left].flatMap((word) =>
     isPlain(word.text) ? [] : [{ kind: "NAME", start: word.start, end: word.end, explicit: false }],
   );
+}
+
+/* What stands in the row of a person's number, or before a date: a birth date, or the day someone signed. */
+function besideNumbers({ text, lines }: Layout, numbers: ReadonlyArray<Found>): Phrase[] {
+  const persons = numbers.filter(
+    ({ kind, start, end }) => PERSONS.test(kind) || NEARLY.test(text.slice(start, end)),
+  );
+  return lines.flatMap((line) => {
+    const cells = line.map(({ start, end }) => text.slice(start, end));
+    const dates = cells.filter(isDate).length;
+    const isPaid = cells.some(isAmount);
+    /* "AAPL  912-47-2018  06/14/2019  03/22/2024  18,420.00": a sale, and the number is its lot's. */
+    if (dates > 1 && isPaid) return [];
+    const isNumbered =
+      cells.some((cell) => NUMBER.test(cell)) ||
+      persons.some(({ start }) => start >= line[0].start && start < line.at(-1)!.end);
+    if (isNumbered) return line;
+    return isPaid ? [] : line.slice(0, Math.max(0, cells.findIndex(isDate)));
+  });
 }
 
 /* The names of a scanned page where only their place tells them. `numbers` are those that OCR misread. */
@@ -65,33 +119,29 @@ export function namesByPlace(
   layout: Layout,
   numbers: ReadonlyArray<Found>,
 ): { edits: Edit[]; hidden: Found[] } {
-  const { text, lines } = layout;
+  const { text } = layout;
   const own = ({ start, end }: Phrase) => text.slice(start, end);
-  const persons = numbers.filter(({ kind }) => PERSONS.test(kind));
-  const isAll = isLicense(layout);
-  const rows = lines.filter(
-    (line) =>
-      isAll ||
-      line.some((phrase) => NUMBER.test(own(phrase))) ||
-      persons.some(({ start }) => start >= line[0].start && start < line.at(-1)!.end),
-  );
+  const all = layout.lines.flat();
+  const inRows = new Set(isLicense(layout) ? all : besideNumbers(layout, numbers));
   const labeled = boxesOf(layout).flatMap(({ label, starts }) => {
     const says = nameLabel(labelFromPrint(label));
     return says?.said && says.who === "person" ? starts : [];
   });
-  const isOne = (phrase: Phrase) => phrase.words.some(({ ocr }) => ocr) && isName(own(phrase));
-  const inRows = rows.flat().filter(isOne);
-  /* A child with no SSN has the next row of the table, with a birth date. */
-  const isNext = ({ x0, y0, y1 }: Phrase) =>
-    inRows.some((each) => Math.abs(each.x0 - x0) < 3 && Math.abs(each.y0 - y0) < 4 * (y1 - y0));
-  const listed = lines.filter((line) => line.some((phrase) => isDate(own(phrase)))).flat();
-  const inTable = new Set([...rows.flat(), ...listed.filter(isNext)]);
   /* A label may stand far above a line of prose: "Paid to Dana Whitfield". */
   const isLabeled = ({ start, words }: Phrase) =>
     labeled.includes(start) && !words.some((word) => isPlain(word.text));
-  const names = lines
-    .flat()
-    .filter((each) => (inTable.has(each) || isLabeled(each)) && isOne(each));
+  const streets = all.filter((phrase) => STREET.test(own(phrase)));
+  const isOverStreet = ({ x0, y0, y1 }: Phrase) =>
+    streets.some((street) => {
+      const gap = street.y0 - y1;
+      return Math.abs(street.x0 - x0) < 3 && street.y0 > y0 && gap < street.y1 - street.y0;
+    });
+  const names = all.filter((each) => {
+    if (!each.words.some(({ ocr }) => ocr)) return false;
+    if (inRows.has(each) || isLabeled(each)) return isName(own(each)) || isShort(each);
+    const isPlaced = isOverStreet(each) || SMALL_LAST.test(own(each));
+    return isPlaced && isName(own(each)) && isNamesOnly(own(each));
+  });
   return {
     edits: names.flatMap(({ words }) =>
       words.flatMap(({ start, end, text: word }): Edit[] => {
