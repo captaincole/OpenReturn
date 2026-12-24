@@ -330,6 +330,20 @@ describe("what a field gets for a token", () => {
     expect(value).toEqual({ "identity.ssn": "666-12-3456", "identity.spouse.ssn": "666-98-7654" });
   });
 
+  /* A narrow box breaks a name. The payer's stands in a field that is only called "name". */
+  it("is a name on one line, whatever the field is called", async () => {
+    const text = "Okonedo Mineral\n  Partners LP";
+    const scope = await newFiling();
+    const tokenizer = await vault.createTokenizer(scope);
+    const boxed = [{ kind: "ORG" as const, start: 0, end: text.length, explicit: true }];
+    const [{ token }] = await tokenizer.spans(text, { boxed, whole: () => true });
+    const input = { payer: { name: token }, note: `Paid by ${token}.` };
+    expect((await resolveDeep(scope, input)).value).toEqual({
+      payer: { name: "Okonedo Mineral Partners LP" },
+      note: "Paid by Okonedo Mineral Partners LP.",
+    });
+  });
+
   it.each(["the ACCT-1 token", "BANK-1", "ACCT #1 (checking)"])(
     "refuses the miscopied token %j",
     async (written) => {

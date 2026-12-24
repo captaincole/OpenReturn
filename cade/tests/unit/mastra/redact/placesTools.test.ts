@@ -238,7 +238,8 @@ describe("an address on file", () => {
     const shown = await Promise.all(texts.map((text) => tokenizer.text(text)));
     for (const text of shown) expect(text).not.toMatch(/stuart|denver|80212/i);
     expect(shown[0]).toMatch(/^\[ADDR-1[a-z]\]$/);
-    expect((await resolveDeep(scope, shown)).value).toEqual(texts);
+    const onOneLine = texts.map((text) => text.replace("\n", " "));
+    expect((await resolveDeep(scope, shown)).value).toEqual(onOneLine);
   });
 
   it("leaves the same words where they are something else", async () => {

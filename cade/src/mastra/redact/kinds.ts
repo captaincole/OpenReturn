@@ -50,6 +50,7 @@ export interface KindRow {
    * use another. A value that cannot be given in that form is refused: it throws,
    * in words that tell the model what to ask and hold nothing of the value.
    * `held` is every value of the kind on file, for a form that only its neighbors explain.
+   * A word is put on one line in any field (idResolve.ts).
    */
   inField?(value: string, held: readonly string[]): string;
   /* What a token shows of its value, because the model needs it: the year of a birth date. */
@@ -109,7 +110,7 @@ const ORG_FIELD = new RegExp(
 );
 
 /* A line break or a gap inside a value is the document's, and no part of it. */
-const onOneLine = (value: string) => value.replace(/\s+/g, " ");
+export const onOneLine = (value: string) => value.replace(/\s+/g, " ");
 
 /*
  * An account field must say "number" (accountNumber, acct): a field named just
@@ -196,7 +197,6 @@ export const KINDS: Record<Kind, KindRow> = {
     fits: (value) => /\p{L}/u.test(value),
     /* "Stuart Street" names the house on file. The other way round it could be any house there. */
     keys: (value, held) => [streetKey(value), held ? streetName(value) : undefined],
-    inField: onOneLine,
   },
   CITY: {
     family: "word",
@@ -204,7 +204,6 @@ export const KINDS: Record<Kind, KindRow> = {
     field: field("city"),
     fits: (value) => /^\P{N}+$/u.test(value),
     keys: (value) => [cityKey(value)],
-    inField: onOneLine,
   },
   /* A number, and never swept as one: five digits alone are an amount (knownPlaces.ts). */
   ZIP: {
@@ -222,7 +221,6 @@ export const KINDS: Record<Kind, KindRow> = {
     fits: (value) => /\p{L}{2}/u.test(value),
     /* In another case, without its accents, or as a slug. */
     keys: (value) => [fold(value), slugOf(value)],
-    inField: onOneLine,
   },
   ORG: {
     family: "word",
@@ -230,7 +228,6 @@ export const KINDS: Record<Kind, KindRow> = {
     field: ORG_FIELD,
     fits: (value) => /\p{L}{2}/u.test(value),
     keys: (value) => [orgKey(value)],
-    inField: onOneLine,
   },
 };
 

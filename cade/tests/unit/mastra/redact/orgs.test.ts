@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { findAllIds, findIds, withTokens } from "../../../../src/mastra/redact/find";
 import { labelFromPrint } from "../../../../src/mastra/redact/idFields";
 import { replyContext } from "../../../../src/mastra/redact/idQuestion";
-import { KINDS } from "../../../../src/mastra/redact/kinds";
 import { orgKey } from "../../../../src/mastra/redact/knownOrgs";
 
 /*
@@ -101,11 +100,10 @@ describe("the name of a company", () => {
     expect(orgs("Hey there Cade\nwrong 1099, a letter")).toEqual([]);
   });
 
-  it("with no dash that parts it from its address, and no break in a field", () => {
+  it("with no dash that parts it from its address", () => {
     expect(orgs("Okonedo Basin Minerals \u2014\n12 Elm St\nReno, NV 89501")).toEqual([
       "Okonedo Basin Minerals",
     ]);
-    expect(KINDS.ORG.inField!("Okonedo\n  Partners LP", [])).toBe("Okonedo Partners LP");
   });
 
   it("where a scan parts it, or puts another column's line under it", () => {

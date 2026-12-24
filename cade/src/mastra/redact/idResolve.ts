@@ -3,7 +3,7 @@ import type { Scope } from "../db/appDb";
 import { allValues, mapStrings, type VaultEntry } from "../db/idVault";
 import { isNarrative, labelFromKey, valueFitsField } from "./idFields";
 import { compact, plainNumber, UNSURE } from "./idText";
-import { alike, fieldKind, isLastFour, type Kind, KINDS } from "./kinds";
+import { alike, fieldKind, isLastFour, type Kind, KINDS, onOneLine } from "./kinds";
 import { kindOf } from "./tokens";
 import { slugOf } from "./words";
 
@@ -212,8 +212,9 @@ export async function resolveDeep<T>(
         throw new Error(wrongField(field, called));
       }
       /* No swap to undo: the slug in the output is a spelling of its own (knownNames.ts). */
-      if (isSlug && KINDS[entry.kind].family === "word") return slugOf(entry.value);
-      const plain = plainNumber(entry.value);
+      const isWord = KINDS[entry.kind].family === "word";
+      if (isSlug && isWord) return slugOf(entry.value);
+      const plain = isWord ? onOneLine(plainNumber(entry.value)) : plainNumber(entry.value);
       const real = (alone && row?.inField?.(plain, heldAs(expected!))) || plain;
       used.set(`${token} ${real}`, { token, value: real });
       return real;
