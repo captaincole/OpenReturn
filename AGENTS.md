@@ -84,8 +84,8 @@ cade/                            # @openreturn/cade — CADE, the AI CPA. Mastra
 │                                  by `npm --prefix cade run sources:sync` before dev/build).
 ├── scripts/                     # standalone diagnostics (doctor, smokeReview, inspectLastReview)
 │                                  and syncSources (the runtime copy of the blank PDFs)
-├── evals/                       # the only two evals: ingest (npm run eval:ingest, report in docs/evals/ingest.md)
-│                                  and prior-year (npm run eval:prior-year)
+├── evals/                       # prior-year (npm run eval:prior-year): reads a filed return and checks its lines; it moves to
+│                                  desktop/evals with the app's one reader for filed returns
 ├── tests/                       # agent tests (tools, db, boundary); corpus tests are in canon/, engine tests in engine
 ├── package.json                 # agent deps + scripts (mastra dev, sources:sync)
 └── tsconfig.json                # "paths" aliases @openreturn/engine to source so `mastra dev` bundles it
@@ -128,6 +128,7 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm
 npm --prefix desktop run e2e                # drives the real window; no model
 npm --prefix desktop run e2e:app            # leaves one test window open, with its own empty data, for many e2e runs
 npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
+npm run eval:ingest                         # how well a model reads documents, in a window that has a key (desktop/evals/README.md)
 npm --prefix desktop run trace              # what Cade did in his last turns: steps, times, tokens, errors
 npm --prefix desktop run pictures           # takes the pictures of the guides again (static/screenshots/desktop-*.png)
 ```

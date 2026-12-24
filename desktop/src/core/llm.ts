@@ -216,9 +216,9 @@ export async function streamModelTurn(args: {
   /*
    * The newer Claude models think before they answer, and the thinking counts toward this
    * limit. With 4096 a hard question used the whole limit on thinking and the answer came
-   * back empty. A local server keeps the small default: its models have small limits.
+   * back empty. The other servers get Cade's own limit: a 20-trade 1099-B is about 4,300 tokens.
    */
-  const defaultMaxTokens = config.provider === "anthropic" ? 16000 : 4096;
+  const defaultMaxTokens = config.provider === "anthropic" ? 16000 : 8192;
   const maxTokens = config.maxOutputTokens ?? defaultMaxTokens;
 
   if (config.provider === "anthropic") {

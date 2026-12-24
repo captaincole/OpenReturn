@@ -1,5 +1,5 @@
-import type { TaxFactRow } from "@openreturn/engine/facts";
-import { compareValues, shareCorrect, type FieldResult } from "../lib/compare";
+import { compareValues, shareCorrect, type FieldResult } from "../lib/compare.ts";
+import type { ScoredFact } from "./reading.ts";
 
 /*
  * Keys hold slugs from names the model reads, so facts pair by kind (the key without
@@ -19,7 +19,7 @@ export interface DocScore {
 }
 
 /* "account.x.trades.y" → "investment_income:account.trades". A trade id can hold a dot. */
-const kindOf = (fact: TaxFactRow) =>
+const kindOf = (fact: ScoredFact) =>
   `${fact.category}:${fact.key
     .replace(
       /^(account|payer|employer|employee|vendor|dependent_care\.provider|k1\.s_corporation|k1\.trust)\.[^.]+/,
@@ -55,10 +55,10 @@ export const missesForm = (score: DocScore) => {
 };
 
 /* Identity facts are a W-2 side effect; the W-2 fact's employee block scores the same values. */
-const scoredWrites = (written: TaxFactRow[]) =>
+const scoredWrites = (written: ScoredFact[]) =>
   written.filter((fact) => fact.category !== "identity");
 
-export function scoreDoc(expected: TaxFactRow[], written: TaxFactRow[]): DocScore {
+export function scoreDoc(expected: ScoredFact[], written: ScoredFact[]): DocScore {
   const unused = scoredWrites(written);
   const facts = expected.map((exp): FactResult => {
     const candidates = unused.filter((fact) => kindOf(fact) === kindOf(exp));

@@ -10,5 +10,6 @@
     "lib": ["ES2023", "DOM"],
     "types": ["node", "@wdio/globals/types", "@wdio/mocha-framework", "@wdio/tauri-service"]
   },
-  "include": [".", "../scripts"]
+  "include": [".", "../scripts", "../evals"],
+  "exclude": ["../evals/ingest/inPage.ts"]
 }

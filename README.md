@@ -166,7 +166,7 @@ Two evals check how well a model reads documents:
 | Gemma 4 31B (Q4_K_M) | **91%** |
 | Gemma 4 26B (QAT) | **80%** |
 
-The table is the document-ingest run of 2026-12-13. A person has not reviewed all of its cases. The [report](docs/evals/ingest.md) has each document. **The smallest model we recommend is Gemma 4 31B** (`ollama/gemma4:31b`): smaller models misread more values.
+The table is the document-ingest run of 2026-12-13. A person has not reviewed all of its cases. The [report](docs/evals/ingest.md) has each document, and [desktop/evals](desktop/evals/README.md) says how to run it. **The smallest model we recommend is Gemma 4 31B** (`ollama/gemma4:31b`): smaller models misread more values.
 
 ## Documentation
 

@@ -1,4 +1,11 @@
-import {
+import type { TaxFactRow } from "@openreturn/engine/facts";
+import * as engineFacts from "@openreturn/engine/facts";
+import { loadScenarios, scenarioFolder } from "@openreturn/engine/scenarios";
+import path from "node:path";
+import type { Tier } from "../lib/models.ts";
+
+/* The test runner loads the engine as CommonJS, with every name on `default`; Vitest does not. */
+const {
   makeDependentCareProviderFactKey,
   makeDividendFactKey,
   makeForeignIncomeStatementKey,
@@ -15,10 +22,7 @@ import {
   makeTrustK1FactKey,
   makeW2FactKey,
   MORTGAGE_KEYS,
-  type TaxFactRow,
-} from "@openreturn/engine/facts";
-import { loadScenarios, scenarioFolder } from "@openreturn/engine/scenarios";
-import path from "node:path";
+} = (engineFacts as { default?: typeof engineFacts }).default ?? engineFacts;
 
 export interface IngestCase {
   doc: string;
@@ -29,7 +33,7 @@ export interface IngestCase {
   expected: TaxFactRow[];
 }
 
-const SCENARIO_DIR = path.resolve(__dirname, "../../../engine/tests/scenarios");
+const SCENARIO_DIR = path.resolve(import.meta.dirname, "../../../engine/tests/scenarios");
 
 /* A fact key: the exact key, or a pattern for the older rows. */
 type KeyMatch = string | RegExp;
@@ -338,7 +342,7 @@ const LITE = new Set([
 /* Every document in the full tier, as "<scenario>/<file>". */
 export const ALL_DOCS = MANIFEST.map(([scenario, file]) => `${scenario}/${file}`);
 
-export async function loadCases(tier: "lite" | "full"): Promise<IngestCase[]> {
+export async function loadCases(tier: Tier): Promise<IngestCase[]> {
   const SCENARIOS = await loadScenarios();
   const cases = MANIFEST.map(([scenario, file, type, patterns]) => {
     const facts = SCENARIOS.find((entry) => entry.name === scenario)?.facts ?? [];

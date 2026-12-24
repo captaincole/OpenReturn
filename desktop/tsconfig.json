@@ -7,6 +7,7 @@
     "jsx": "react-jsx",
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
@@ -17,5 +18,5 @@
       "@openreturn/engine/scenarios": ["../engine/tests/scenarios/index.ts"]
     }
   },
-  "include": ["src", "tests", "vite.config.ts", "vitest.config.ts", "cadeBundle.ts"]
+  "include": ["src", "tests", "evals/ingest/inPage.ts", "vite.config.ts", "vitest.config.ts", "cadeBundle.ts"]
 }
