@@ -245,6 +245,21 @@ describe("a birth date on file", () => {
   });
 
   it.each([
+    ["", "4/12/1982", "-11/30/2024"],
+    ["", "4/12/1982", "\u201311/30/2024"],
+    ["", "4-12-1982", "-11-30-2024"],
+    ["", "1982-04-12", "-2024-11-30"],
+    ["", "12 April 1982", "-30 November 2024"],
+    ["", "April 12, 1982", "-2024"],
+    ["6/1/1965-", "4/12/1982", ""],
+    ["1965-06-01-", "1982-04-12", ""],
+  ])("is found in the range %j %j %j, and the other date stays", (before, date, after) => {
+    const text = `Okonedo Adeyemi (${before}${date}${after})`;
+    const held = findKnownValues(text, known).map(({ start, end }) => text.slice(start, end));
+    expect(held).toEqual([date]);
+  });
+
+  it.each([
     "04/13/1982",
     "04/12/1983",
     "April 12",
@@ -389,6 +404,8 @@ describe("the outbound check", () => {
     [(date) => `3 ${date} 4`],
     [(date) => `born before ${date} or after ${date}, on ${date}`],
     [(date) => `($${date})`],
+    [(date) => `${date}-11/30/2024`],
+    [(date) => `11/30/1940\u2013${date}`],
   ];
   const dates = ["04/12/1982", "4-12-1982", "1982-04-12", "April 12, 1982", "12 apr 1982"];
   const cases = around.flatMap(([write, field]) => dates.map((date) => [write(date), field]));

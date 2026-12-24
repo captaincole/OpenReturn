@@ -95,9 +95,9 @@ const MONTHS =
   );
 const MONTH = MONTHS.map((name) => `${name.slice(0, 3)}(?:${name.slice(3)})?`).join("|");
 const FULL_DATE = new RegExp(
-  String.raw`(?<![a-z\d]|\d[-/.,]|(?:before|after)\s{1,5})(?:(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})` +
+  String.raw`(?<![a-z\d]|\d[/.,]|(?:before|after)\s{1,5})(?:(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})` +
     String.raw`|(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})` +
-    String.raw`|(${MONTH})\.? (\d{1,2}),? (\d{4})|(\d{1,2}) (${MONTH})\.?,? (\d{4}))(?!\d|[-/.]\d)`,
+    String.raw`|(${MONTH})\.? (\d{1,2}),? (\d{4})|(\d{1,2}) (${MONTH})\.?,? (\d{4}))(?!\d|[/.]\d)`,
   "gi",
 );
 const monthOf = (name: string) =>

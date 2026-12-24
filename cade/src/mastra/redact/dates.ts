@@ -66,8 +66,11 @@ function eitherOrder(left: string, right: string, year: number): Day[] {
 type Read = Pick<WrittenDate, "readings" | "sure" | "loose">;
 const said = (readings: Day[], loose = false): Read => ({ readings, sure: true, loose });
 
-const DIGIT_BEFORE = String.raw`(?<!\d|\d[-/.,])`;
-const DIGIT_AFTER = String.raw`(?!\d|[-/.]\d)`;
+/* A dash may join a date to the next: "4/12/1942-11/30/2024". A slash or a period makes both one number. */
+const DIGIT_BEFORE = String.raw`(?<!\d|\d[/.,])`;
+const DIGIT_AFTER = String.raw`(?!\d|[/.]\d)`;
+/* Not the last year of the first date in "4-12-1942-11-30-2024". */
+const YEAR_FIRST = String.raw`(?<!(?<!\d|\d-)\d\d?-\d\d?-)(\d{4})`;
 const NO_LETTER = "(?<![a-z])";
 /* Not the "19" of a year that a scan parts: "04/12/19 82". */
 const YEAR = String.raw`(\d{4}|'?\d{2}(?!(?<=19|20) \d{2}(?!\d)))`;
@@ -78,7 +81,7 @@ const THEN = "(?:,? (?:of |in )?|, ?|[-/ ]{1,3})";
 const FORMS: Array<[RegExp, (...groups: string[]) => Read]> = [
   [
     new RegExp(
-      String.raw`${DIGIT_BEFORE}(\d{4}) ?([-/.]) ?(\d{1,2}) ?\2 ?(\d{1,2})${DIGIT_AFTER}`,
+      String.raw`${DIGIT_BEFORE}${YEAR_FIRST} ?([-/.]) ?(\d{1,2}) ?\2 ?(\d{1,2})${DIGIT_AFTER}`,
       "gi",
     ),
     (year, _, month, day) => said(dayOf(Number(year), Number(month), Number(day))),
