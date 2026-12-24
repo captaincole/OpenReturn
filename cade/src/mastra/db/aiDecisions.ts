@@ -6,9 +6,11 @@ import {
   asStrOrNull,
   ensureAppSchema,
   getAppDb,
+  NO_LIMIT,
   nowIso,
   type Scope,
 } from "./appDb";
+import { insertFact, type TaxFact } from "./taxFacts";
 
 /* Explicit Scope everywhere: reads filter on filing_id, writes stamp user_id and filing_id. */
 
@@ -56,9 +58,8 @@ function rowToDecision(row: Row): AIDecisionRow {
   };
 }
 
-export async function recordDecision(scope: Scope, decision: AIDecision): Promise<void> {
-  await ensureAppSchema();
-  await getAppDb().execute({
+function insertDecision(decision: AIDecision) {
+  return {
     sql: `INSERT INTO ai_decisions
             (id, user_id, filing_id, tax_year, decision_key, decision, rationale,
              supporting_fact_keys, confidence, dissenting_considerations,
@@ -79,7 +80,26 @@ export async function recordDecision(scope: Scope, decision: AIDecision): Promis
       decision.sourceNote ?? null,
       nowIso(),
     ],
-  });
+  };
+}
+
+export async function recordDecision(scope: Scope, decision: AIDecision): Promise<void> {
+  await ensureAppSchema();
+  await getAppDb().execute(insertDecision(decision));
+  void scope;
+}
+
+/** One transaction: every fact and decision is stored, or none. */
+export async function recordFactsAndDecisions(
+  scope: Scope,
+  facts: TaxFact[],
+  decisions: AIDecision[],
+): Promise<void> {
+  await ensureAppSchema();
+  await getAppDb().batch(
+    [...facts.map((fact) => insertFact(fact)), ...decisions.map(insertDecision)],
+    "write",
+  );
   void scope;
 }
 
@@ -88,7 +108,8 @@ export interface ListDecisionsOpts {
   taxYear?: number;
   decisionKey?: string;
   verdict?: Verdict;
-  limit?: number;
+  /* At most 500, 100 by default. null: every row, for a reader that cannot miss one. */
+  limit?: number | null;
 }
 
 export async function listDecisions(
@@ -110,7 +131,7 @@ export async function listDecisions(
     conds.push("verdict = ?");
     args.push(opts.verdict);
   }
-  args.push(Math.min(opts.limit ?? 100, 500));
+  args.push(opts.limit === null ? NO_LIMIT : Math.min(opts.limit ?? 100, 500));
   const res = await getAppDb().execute({
     sql: `SELECT * FROM ai_decisions WHERE ${conds.join(" AND ")}
           ORDER BY created_at DESC LIMIT ?`,

@@ -159,7 +159,7 @@ const latestByKey = (rows: TaxFactRow[]): TaxFactRow[] => [
 
 async function childRows(ctx: IngestCtx, dependentSlug: string) {
   const rows = latestByKey(
-    await listFacts(ctx.scope, { taxYear: ctx.year, category: CATEGORY, limit: 500 }),
+    await listFacts(ctx.scope, { taxYear: ctx.year, category: CATEGORY, limit: null }),
   );
   const childKey = makeChildInvestmentIncomeFactKey(dependentSlug);
   const previous = rows.find((row) => row.key === childKey)?.value as

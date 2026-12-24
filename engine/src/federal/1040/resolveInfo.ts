@@ -7,11 +7,9 @@ import {
   isDividendFactKey,
   isMiscIncomeFactKey,
   isSocialSecurityFactKey,
-  isTradeFactKey,
   SPOUSE_KEYS,
   type MiscIncomeFactValue,
   type SocialSecurityFactValue,
-  type TradeFactValue,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
 import {
@@ -70,7 +68,8 @@ function socialSecurityRows(inputs: ResolverInputs): SocialSecurityFactValue[] {
  * as tax withheld" (irs-1099k-form-2025::sec::instructions-for-payee::b03).
  * 1099-NEC, 1099-G and 1099-MISC box 4 are Form 1099 box 4s too, whether or
  * not the 1099-MISC belongs to a business. Form 1099-B and 1099-DA box 4 is
- * kept on each sale (irs-1099b-inst-2025::sec::box-4-federal-income-tax-withheld::b01).
+ * kept on each sale (irs-1099b-inst-2025::sec::box-4-federal-income-tax-withheld::b01):
+ * the sales of Form 8949, each once.
  */
 function form1099Withholding(
   inputs: ResolverInputs,
@@ -85,9 +84,7 @@ function form1099Withholding(
     ...factsInCategory(inputs, "other")
       .filter((row) => isMiscIncomeFactKey(row.key))
       .map((row) => (row.value as MiscIncomeFactValue).box4),
-    ...factsInCategory(inputs, "investment_income")
-      .filter((row) => isTradeFactKey(row.key))
-      .map((row) => (row.value as TradeFactValue).federalIncomeTaxWithheld),
+    ...inputs.trades.boxed.map(({ trade }) => trade.federalIncomeTaxWithheld),
   );
   return total > 0 ? (total as Form1040FilingInfo["form1099FederalWithholding"]) : undefined;
 }

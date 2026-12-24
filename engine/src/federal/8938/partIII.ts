@@ -95,13 +95,12 @@ const factValue = <T>(inputs: ResolverInputs, key: string): T | undefined =>
 
 /* The 1099-B sales of the account: each Form 8949 row's gain, (h) = rounded (d) − rounded (e) + (g). */
 function gainsOf(inputs: ResolverInputs, accountSlug: string) {
+  const { boxed, factKeys } = inputs.trades;
   const prefix = `account.${accountSlug}.trades.`;
-  const tradeIds = new Set(
-    inputs.facts
-      .filter((row) => row.category === "investment_income" && row.key.startsWith(prefix))
-      .map((row) => row.key.slice(prefix.length)),
+  const recorded = new Set(
+    inputs.facts.filter((row) => row.key.startsWith(prefix)).map((row) => row.key),
   );
-  const sales = inputs.trades.boxed.filter((boxed) => tradeIds.has(boxed.trade.tradeId));
+  const sales = boxed.filter((_, i) => recorded.has(factKeys[i]));
   const wait = sales.some((sale) => sale.basis === undefined || sale.waitsForRate === true);
   const rows = sales.map((sale) =>
     sum(

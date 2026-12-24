@@ -5,8 +5,19 @@ import {
   type TradeFactValue,
 } from "@openreturn/engine/facts";
 import { z } from "zod";
-import { recordDecision } from "../../db/aiDecisions";
-import { recordIngestFact, slugify, type IngestCtx } from "./ingestShared";
+import { recordFactsAndDecisions, type AIDecision } from "../../db/aiDecisions";
+import { inTurn } from "../../db/inTurn";
+import type { IngestCtx } from "./ingestShared";
+import {
+  baseTradeId,
+  matchSales,
+  recordedSales,
+  repeatedSalesNote,
+  salesOnReturn,
+  throwIfInOtherAccount,
+  type Sale,
+  type SaleOnReturn,
+} from "./recordedSales";
 import { adjustmentWithWashSale, washSaleRefusal } from "./washSale";
 
 export const TradeInputSchema = z.object({
@@ -57,24 +68,35 @@ export const TradeInputSchema = z.object({
     .describe(
       "True for 'Covered Securities' (basis reported to IRS), false for 'Noncovered Securities'. Read from the section header.",
     ),
+  correctsTradeId: z
+    .string()
+    .optional()
+    .describe(
+      "Only when this sale corrects a recorded one (a statement marked CORRECTED, a row read wrong): the trade id of that sale, as an earlier call returned it. This sale then replaces it.",
+    ),
 });
 export type TradeInput = z.infer<typeof TradeInputSchema>;
 
-const tradeIdFor = (trade: TradeInput): string => {
-  const ticker = trade.symbol ?? trade.cusip ?? slugify(trade.description);
-  const slugDate = (date: string) => {
-    const match = date.match(/^(\d{2})\/(\d{2})\/(\d{2})$/);
-    if (!match) return slugify(date);
-    const [, mm, dd, yy] = match;
-    return `20${yy}-${mm}-${dd}`;
-  };
-  return `${slugify(ticker)}-${slugDate(trade.dateSold)}-q${trade.quantity ?? "none"}`;
-};
+interface IngestTradesOptions {
+  digitalAsset: boolean;
+  /* The statement lists the call's sales besides recorded ones they look like (recordedSales.ts). */
+  additionalLots?: boolean;
+}
+
+interface IngestedTrades {
+  /* One for each sale of the call, in its order. */
+  tradeIds: string[];
+  factsWritten: number;
+  decisionsWritten: number;
+  /* The sales of the call that the return already had. */
+  note?: string;
+}
 
 /*
  * Two lots of the same security sold the same day in the same quantity share a
  * base id; the second and later ones take a -2, -3 suffix so each lot keeps its
- * own fact.
+ * own fact. `used` holds the ids of every account on the return: the Form 8949
+ * box decision has the trade id in its key, and no account.
  */
 export const uniqueTradeId = (base: string, used: ReadonlySet<string>): string => {
   if (!used.has(base)) return base;
@@ -101,20 +123,11 @@ const boxFor = (
 const termLabel = (term: TradeInput["term"]): string =>
   term === "long_term" ? "long-term" : term === "short_term" ? "short-term" : "unknown-term";
 
-/* The box decision skips the grounding review: the broker classified the sale, not Cade. */
-async function ingestOneTrade(
-  ctx: IngestCtx,
-  slug: string,
-  input: TradeInput,
-  digitalAsset: boolean,
-  used: ReadonlySet<string>,
-): Promise<string> {
-  const tradeId = uniqueTradeId(tradeIdFor(input), used);
+/* The sale as the return keeps it, with its base id. */
+function saleOf(input: TradeInput, digitalAsset: boolean): Sale {
   const box = boxFor(input.term, input.basisReported, digitalAsset);
-  const adjustment = adjustmentWithWashSale(input, box);
-  if (adjustment === undefined) throw new Error(washSaleRefusal(input, box));
   const trade: TradeFactValue = {
-    tradeId,
+    tradeId: baseTradeId(input),
     description: input.description,
     cusip: input.cusip,
     symbol: input.symbol,
@@ -123,22 +136,42 @@ async function ingestOneTrade(
     dateSold: input.dateSold,
     proceeds: input.proceeds,
     costBasis: input.costBasis,
-    adjustmentCode: adjustment.adjustmentCode,
-    adjustmentAmount: adjustment.adjustmentAmount,
+    /* placeSales refuses a sale whose wash sale cannot be netted. */
+    ...adjustmentWithWashSale(input, box),
     federalIncomeTaxWithheld: input.federalIncomeTaxWithheld,
     ...(input.notStock === true && { noShareCount: true }),
     ...(input.contingentPaymentDebt === true && { contingentPaymentDebt: true }),
   };
-  const factKey = makeTradeFactKey(slug, tradeId);
-  await recordIngestFact(ctx, "investment_income", factKey, trade);
+  return { trade, box, correctsTradeId: input.correctsTradeId || undefined };
+}
 
-  const form = digitalAsset ? "1099-DA" : "1099-B";
-  await recordDecision(ctx.scope, {
-    id: crypto.randomUUID(),
-    userId: ctx.userId,
-    filingId: ctx.filingId,
-    taxYear: ctx.year,
-    decisionKey: makeForm8949BoxDecisionKey(tradeId),
+interface PlacedSale {
+  input: TradeInput;
+  tradeId: string;
+  factKey: string;
+  /* Its own tradeId names the box decision (boxIdOf). */
+  trade: TradeFactValue;
+  box: Form8949Box;
+  /* The return already has it with the same figures. */
+  repeated: boolean;
+}
+
+const rowOf = (ctx: IngestCtx) => ({
+  id: crypto.randomUUID(),
+  userId: ctx.userId,
+  filingId: ctx.filingId,
+  taxYear: ctx.year,
+});
+
+/* The box decision skips the grounding review: the broker classified the sale, not Cade. */
+function boxDecision(
+  ctx: IngestCtx,
+  { input, factKey, trade, box }: PlacedSale,
+  form: string,
+): AIDecision {
+  return {
+    ...rowOf(ctx),
+    decisionKey: makeForm8949BoxDecisionKey(trade.tradeId),
     decision: box,
     rationale:
       `${form} reports a ${termLabel(input.term)} ` +
@@ -146,68 +179,116 @@ async function ingestOneTrade(
     supportingFactKeys: [factKey],
     confidence: "high",
     sourceNote: `Auto-classified during ${form} ingest (broker-reported section)`,
-  });
-  return tradeId;
+  };
 }
 
-async function recordScopeDecision(
+function scopeDecision(
   ctx: IngestCtx,
   decisionKey: string,
   rationale: string,
   supportingFactKeys: string[],
-): Promise<void> {
-  await recordDecision(ctx.scope, {
-    id: crypto.randomUUID(),
-    userId: ctx.userId,
-    filingId: ctx.filingId,
-    taxYear: ctx.year,
+): AIDecision {
+  return {
+    ...rowOf(ctx),
     decisionKey,
     decision: true,
     rationale,
     supportingFactKeys,
     confidence: "high",
     sourceNote: "Auto-recorded during 1099 ingest",
+  };
+}
+
+/*
+ * The id in a corrected sale's value, which names its Form 8949 box decision.
+ * Earlier versions gave the sales of two brokers one id, and so one box: the
+ * corrected one then takes an id of its own. Its fact key stays.
+ */
+function boxIdOf(match: SaleOnReturn, onReturn: SaleOnReturn[], used: ReadonlySet<string>): string {
+  const { tradeId } = match.trade;
+  const sharesIt = onReturn.filter((sale) => sale.trade.tradeId === tradeId).length > 1;
+  return sharesIt ? uniqueTradeId(tradeId, used) : tradeId;
+}
+
+/* Gives each sale of the call its fact: the recorded one it is or corrects, else a new one. */
+async function placeSales(
+  ctx: IngestCtx,
+  slug: string,
+  trades: TradeInput[],
+  { digitalAsset, additionalLots }: IngestTradesOptions,
+): Promise<PlacedSale[]> {
+  const sales = trades.map((trade) => saleOf(trade, digitalAsset));
+  const refusals = trades.flatMap((trade, i) => washSaleRefusal(trade, sales[i].box) ?? []);
+  if (refusals.length > 0) throw new Error(["Nothing was recorded.", ...refusals].join("\n"));
+  const onReturn = await salesOnReturn(ctx.scope);
+  const recorded = await recordedSales(ctx.scope, onReturn, slug, sales);
+  const matches = matchSales(sales, recorded, additionalLots === true);
+  const added = sales.filter((_, i) => matches[i] === undefined);
+  if (!additionalLots) throwIfInOtherAccount(added, onReturn, slug);
+  const used = new Set(onReturn.flatMap((sale) => [sale.tradeId, sale.trade.tradeId]));
+  return sales.map(({ trade, box, correctsTradeId }, i) => {
+    const match = matches[i];
+    const boxId = match ? boxIdOf(match, onReturn, used) : uniqueTradeId(trade.tradeId, used);
+    used.add(boxId);
+    const tradeId = match?.tradeId ?? boxId;
+    return {
+      input: trades[i],
+      tradeId,
+      factKey: match?.sourceFact.key ?? makeTradeFactKey(slug, tradeId),
+      trade: { ...trade, tradeId: boxId },
+      box,
+      repeated: match !== undefined && correctsTradeId === undefined,
+    };
   });
 }
 
-export async function ingestTrades(
+async function ingestInTurn(
   ctx: IngestCtx,
   slug: string,
   trades: TradeInput[],
   payerName: string,
-  opts: { digitalAsset: boolean },
-): Promise<{ tradeIds: string[]; decisionsWritten: number }> {
-  // Refuse before any write, so a retried call does not find half its sales recorded.
-  const refusals = trades.flatMap((trade) => {
-    const refusal = washSaleRefusal(
-      trade,
-      boxFor(trade.term, trade.basisReported, opts.digitalAsset),
-    );
-    return refusal === undefined ? [] : [refusal];
-  });
-  if (refusals.length > 0) throw new Error(refusals.join("\n"));
-  const tradeIds: string[] = [];
-  for (const trade of trades) {
-    tradeIds.push(await ingestOneTrade(ctx, slug, trade, opts.digitalAsset, new Set(tradeIds)));
-  }
-  const factKeys = tradeIds.map((id) => makeTradeFactKey(slug, id));
+  opts: IngestTradesOptions,
+): Promise<IngestedTrades> {
+  const placed = await placeSales(ctx, slug, trades, opts);
+  const tradeIds = placed.map((sale) => sale.tradeId);
+  const repeatedIds = tradeIds.filter((_, i) => placed[i].repeated);
+  const note = repeatedIds.length > 0 ? repeatedSalesNote(repeatedIds) : undefined;
   const form = opts.digitalAsset ? "1099-DA" : "1099-B";
-
-  await recordScopeDecision(
-    ctx,
-    "decisions.scope.has_reportable_sales",
-    `${form} from ${payerName} reports ${trades.length} sale(s).`,
-    factKeys,
-  );
-  let decisionsWritten = tradeIds.length + 1;
-  if (opts.digitalAsset) {
-    await recordScopeDecision(
+  /*
+   * A sale that the return already has is written again under its own key, and
+   * still counts once. The desktop removes a document with the rows that its
+   * reading wrote: a second copy of the statement then keeps the sales.
+   */
+  const facts = placed.map(({ factKey, trade }) => ({
+    ...rowOf(ctx),
+    category: "investment_income",
+    key: factKey,
+    value: trade,
+    sourceNote: ctx.sourceNote,
+  }));
+  const factKeys = facts.map((fact) => fact.key);
+  const decisions = [
+    ...placed.map((sale) => boxDecision(ctx, sale, form)),
+    scopeDecision(
       ctx,
-      "decisions.scope.has_digital_assets",
-      `1099-DA from ${payerName} reports ${trades.length} digital asset sale(s), so the 1040 digital asset question is Yes.`,
+      "decisions.scope.has_reportable_sales",
+      `${form} from ${payerName} reports ${trades.length} sale(s).`,
       factKeys,
+    ),
+  ];
+  if (opts.digitalAsset)
+    decisions.push(
+      scopeDecision(
+        ctx,
+        "decisions.scope.has_digital_assets",
+        `1099-DA from ${payerName} reports ${trades.length} digital asset sale(s), so the 1040 digital asset question is Yes.`,
+        factKeys,
+      ),
     );
-    decisionsWritten++;
-  }
-  return { tradeIds, decisionsWritten };
+  /* In one transaction: a call that fails has changed no sale and no box, so it can be sent again as it is. */
+  await recordFactsAndDecisions(ctx.scope, facts, decisions);
+  return { tradeIds, factsWritten: facts.length, decisionsWritten: decisions.length, note };
 }
+
+export const ingestTrades = (...call: Parameters<typeof ingestInTurn>) =>
+  inTurn(() => ingestInTurn(...call));

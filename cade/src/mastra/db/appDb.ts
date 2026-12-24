@@ -33,6 +33,9 @@ export const asJson = (value: unknown): unknown =>
 
 export const nowIso = (): string => new Date().toISOString();
 
+/* SQLite reads a negative LIMIT as none. */
+export const NO_LIMIT = -1;
+
 let cached: Client | null = null;
 let schemaReady: Promise<void> | null = null;
 

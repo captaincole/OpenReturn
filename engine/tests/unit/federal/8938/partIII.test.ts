@@ -10,6 +10,7 @@ import {
   makeForeignIncomeStatementKey,
   makeInterestFactKey,
   makeSection1256StatementFactKey,
+  makeTradeFactKey,
   makeW2FactKey,
   type ForeignFinancialAssetFactValue,
 } from "../../../../src/facts/index.js";
@@ -107,6 +108,28 @@ describe("8938-F22: section 1256 contracts in a foreign account", () => {
     expect(run.line("0.line.13e_accounts_gains_losses_col_d")).toBe("Form 1040, line 7a");
     expect(run.line("0.line.13e_accounts_gains_losses_col_e")).toBe("Schedule D, lines 4, 11");
     expect(run.line("1.line.22d_account_no_tax_item")).toBeUndefined();
+  });
+});
+
+describe("sales in a foreign account", () => {
+  it("takes the account's own sale when another broker's sale has the same id", () => {
+    const sale = (slug: string, proceeds: number) =>
+      row("investment_income", makeTradeFactKey(slug, "acme-2025-03-04-q10"), {
+        tradeId: "acme-2025-03-04-q10",
+        description: "ACME INC",
+        quantity: 10,
+        dateAcquired: "01/02/24",
+        dateSold: "03/04/25",
+        proceeds,
+        costBasis: 1000,
+      });
+    const facts = withoutForeignAssets([
+      row("foreign", ASSET("moselle"), account("custodial_account")),
+      sale("moselle", 3000),
+      sale("home-broker", 9000),
+    ]);
+    const run = evaluate(facts, single);
+    expect(run.line("0.line.13e_accounts_gains_losses_col_c")).toBe(2000);
   });
 });
 

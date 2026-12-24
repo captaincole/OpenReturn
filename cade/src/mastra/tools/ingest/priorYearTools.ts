@@ -226,8 +226,8 @@ export const confirmPriorYearCarryforward = createTool({
   execute: async (input, context) => {
     const { scope, filingId } = await requireUserContext(context);
     const [facts, decisions] = await Promise.all([
-      listFacts(scope, { filingId, limit: 2000 }),
-      listDecisions(scope, { filingId, limit: 500 }),
+      listFacts(scope, { filingId, limit: null }),
+      listDecisions(scope, { filingId, limit: null }),
     ]);
     const priorRow = facts.find((fact) => fact.key === PRIOR_YEAR_RETURN_KEYS.form1040);
     if (!priorRow) {
