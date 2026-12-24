@@ -10,7 +10,7 @@ import {
 } from "./columns";
 import { bare, type Cell, rowsOf } from "./grid";
 import { TOKEN_CHAR } from "./idText";
-import { isStateAt } from "./orgWords";
+import { isPublicAt } from "./orgWords";
 import {
   hasFormWord,
   isBusiness,
@@ -116,7 +116,7 @@ function besideLabel(src: string, { label, says, cells, isPair, isHead }: Beside
     const person = isHidden(cell) ? undefined : whole(text, cell);
     if (!person && !isHidden(cell)) break;
     count += 1;
-    if (person && !isStateAt(src, person)) row.push(person);
+    if (person && !isPublicAt(src, person)) row.push(person);
   }
   if (isPair && says.who !== "business") return row;
   /* A label that says no more than "name" may stand before other things. */

@@ -252,6 +252,23 @@ describe("where a value under a label begins and ends", () => {
           "Okonedo",
           "Adeyemi",
         ]);
+    /* With a colon a name is one whatever follows. */
+    for (const label of ["Name:", "Patient:", "Donor:", "Student:", "Bill To:", "Received from:"])
+      for (const next of [
+        "Date of Service March 3, 2025",
+        "Statement Closing Date March 3, 2025",
+        "Total Amount Paid This Year $640.00",
+        "Year-to-Date $640.00",
+        "Tuition & Fees $4,000.00",
+        "Co-pay $40.00",
+        "Check#1023",
+        "Paid by Check No. 1023",
+        "Paid in Full, thank you",
+      ])
+        expect(names(`${label} Okonedo Adeyemi ${next}`), `${label} ${next}`).toEqual([
+          "Okonedo",
+          "Adeyemi",
+        ]);
     expect(names("Client: Okonedo Adeyemi Spouse: Haruki Price")).toEqual([
       "Okonedo",
       "Adeyemi",
@@ -267,6 +284,10 @@ describe("where a value under a label begins and ends", () => {
     expect(names("Your signature: X   Your occupation: UX Research Consultant")).toEqual([]);
     expect(names("Recipient: Grace Medical Center Account: 5")).toEqual([]);
     expect(names("Payer: Colorado Department of Revenue")).toEqual([]);
+    /* A firm or what the money is for goes on. */
+    expect(names("Bill To: Kestrel Mesa Dental of Reno")).toEqual([]);
+    expect(names("Bill To: Dana Whitfield, LLC $500")).toEqual([]);
+    expect(names("Employer: Kestrel Mesa of Reno")).toEqual([]);
   });
 
   it("on the line for a signature, up to its date", () => {

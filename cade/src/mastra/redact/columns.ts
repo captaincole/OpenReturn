@@ -2,7 +2,8 @@ import { type Cell, joined, OPENING, walk } from "./grid";
 import { labelFromPrint } from "./idFields";
 import { TOKEN_CHAR } from "./idText";
 import { FORM_WORDS, type NameLabel, nameLabel } from "./nameLabels";
-import { isHeading, isOfState } from "./orgWords";
+import { hasEnding } from "./orgEndings";
+import { isHeading, startsPublic } from "./orgWords";
 import { isSomeone, personAt, type Piece } from "./people";
 import { isState } from "./placeWords";
 import { isEverydayText, isGiven } from "./words";
@@ -47,24 +48,29 @@ function* valuesOf(rows: Cell[][], row: number, label: Cell): ReturnType<Labeled
   }
 }
 
+/* What may follow a name on its line: an aside, a mark, a number, another column. Prose goes on with a word. */
+export const ENDS = new RegExp(
+  `^(?:$|["\u201d*_\\])]|['\u2019](?![sS](?!\\p{L}))|\\n|  |\\t|,? ?[(|;:\\u2013\\u2014\\d${TOKEN_CHAR}-]|\\.(?:\\s|$))`,
+  "u",
+);
 /*
  * Where the value at `start` ends, if on its line the next label follows close on a name:
  * "Haruki Nakagawa TIN: …", "Haruki Nakagawa Invoice No. 4471", "Haruki Nakagawa March 14, 2025".
+ * Behind the label of a person (`isPerson`) a name ends there whatever follows.
  */
 const NEXT_LABEL = /^ ?(?:[^\s:]+ ){0,3}[^\s:]*(?<!\d):/;
-/* "$240.50", "# 8841", "(1)", "KM-884120" */
-const NUMBER = `(?:# ?|\\()?(?:\\$|\\p{Lu}{1,4}-?(?=\\d))?[\\dXx*${TOKEN_CHAR}]`;
-const NUMBERED = new RegExp(`^(?:\\p{L}+\\.? ){1,3}${NUMBER}`, "u");
-/* The same right behind a name that needs no label to be one. "Pier 1 Imports" goes on. */
-const THEN_NUMBERED = new RegExp(`^ (?:[#$]|(?=\\p{Lu})(?:\\p{L}+\\.? ){1,3}${NUMBER})`, "u");
-/* "Invoice No. 4471", "Check # 1023", "Donation $240.50": what stands behind the last word of a label. */
+/* "$240.50", "Check # 8841", "Copy (1)", "Policy No. KM-884120" */
+const NUMBERED = new RegExp(
+  `^ ?(?:(?=\\p{Lu})(?:\\p{L}+\\.? ){1,3})?(?:# ?|\\()?(?:\\$|\\p{Lu}{1,4}-?(?=\\d))?[\\dXx*${TOKEN_CHAR}]`,
+  "u",
+);
 const NO = /^\.? No\. ?\S{0,9}\d/i;
-const COUNTS = /^\.? (?:No ?\d|[#$])/i;
-export function valueEnd(src: string, start: number): number {
+export function valueEnd(src: string, start: number, isPerson = false): number {
   const newline = src.indexOf("\n", start);
   const line = newline < 0 ? src : src.slice(0, newline);
   const { words, end } = personAt(line, start);
   const isWord = ({ text, key }: Piece) => isEverydayText(text) && !isGiven(key);
+  const goesOn = !ENDS.test(line.slice(end));
   const label = words.findIndex((word, index) => {
     if (index === 0) return false;
     const after = line.slice(word.end);
@@ -72,14 +78,16 @@ export function valueEnd(src: string, start: number): number {
     /* In "Dana Lee Price $240.50" the word may be the name: only after a sure last name. */
     const { text, key } = words[index - 1];
     const isSure = !isEverydayText(text) && !isGiven(key);
-    return index > 1 && isWord(word) && (NO.test(after) || (isSure && COUNTS.test(after)));
+    return index > 1 && isWord(word) && (NO.test(after) || (isSure && goesOn));
   });
   const own = label < 0 ? words : words.slice(0, label);
   const next = label < 0 ? end : words[label].start;
   const rest = line.slice(next);
-  const isNumbered =
-    label < 0 ? THEN_NUMBERED.test(rest) && isSomeone({ words, end }) : NUMBERED.test(rest);
-  const isNext = isNumbered || NEXT_LABEL.test(rest);
+  const isName = isSomeone({ words: own, end }) && (label >= 0 || goesOn);
+  const isNext =
+    NEXT_LABEL.test(rest) ||
+    ((label >= 0 || isName) && NUMBERED.test(rest)) ||
+    (isPerson && isName && !hasEnding(line.slice(start, end)));
   return own.length > 0 && isNext && line[next] !== ":" ? own.at(-1)!.end : src.length;
 }
 
@@ -99,10 +107,12 @@ export function afterColonsIn(src: string) {
       .split(/ {2,}|\t/)
       .at(-1)!;
     const start = index + length;
-    last = valueEnd(src, start);
+    const says = nameLabel(labelFromPrint(label));
+    /* "For: Kestrel Mesa in 2024" is a thing as often. */
+    last = valueEnd(src, start, !!says && says.who !== "business" && !/^(?:for|re)$/i.test(label));
     /* "Payee: Georgia $240" is the state's. In "First name: Georgia Last name:" it is hers. */
     const isAlone = isState(src.slice(start, last)) && !NEXT_LABEL.test(src.slice(last, last + 80));
-    if (isAlone || isOfState(src.slice(start, start + 60))) return [];
+    if (isAlone || startsPublic(src.slice(start, start + 60))) return [];
     return [{ label: labelFromPrint(label), start, end: last }];
   });
 }

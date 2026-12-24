@@ -1,6 +1,6 @@
 import type { Found } from "./idFields";
 import { FORM_WORDS } from "./nameLabels";
-import { isStateAt } from "./orgWords";
+import { isPublicAt } from "./orgWords";
 import { hasFormWord, isBusiness, looksNamed, type Person, personAt, type Piece } from "./people";
 import {
   fold,
@@ -113,7 +113,7 @@ function byGiven(src: string): Span[] {
     const before = src.slice(Math.max(0, index - 14), index);
     if (PLACE_BEFORE.test(before) || (TOWNS.has(key) && PREPOSITION.test(before))) continue;
     const person = personAt(src, index);
-    if (person.words[0]?.start !== index || isStateAt(src, person)) continue;
+    if (person.words[0]?.start !== index || isPublicAt(src, person)) continue;
     const words = ownWords(src, person);
     const [first, second] = words;
     if (!first || words.some(({ end }) => isPlaceNext(src, end))) continue;

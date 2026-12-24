@@ -397,6 +397,8 @@ describe("what stays readable", () => {
       "Price",
     ]);
     expect(orgs("Payer: Texas Roadhouse $240.00")).toEqual(["Texas Roadhouse"]);
+    for (const body of ["Railroad Retirement Board", "United States Treasury", "City of Reno"])
+      expect(findIds(`Payer: ${body} $240.00`)).toEqual([]);
   });
 
   it.each(["For questions regarding this K-1, contact:", "To: Dana Whitfield", "Direct: 555-0184"])(

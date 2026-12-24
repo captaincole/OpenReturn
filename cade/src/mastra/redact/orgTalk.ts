@@ -1,7 +1,7 @@
 import type { Found } from "./idFields";
 import { type Answer, answersTo } from "./idQuestion";
 import { FIRM, NO_NAME } from "./nameLabels";
-import { isLabelText, isOfState, isPersonName, isPublicBody, NO_ANSWER } from "./orgWords";
+import { isLabelText, isPersonName, isPublicBody, NO_ANSWER, startsPublic } from "./orgWords";
 import { isState } from "./placeWords";
 import { fold, hasCapital, isEverydayText, isOwnText, isOwnWord, MONTH } from "./words";
 
@@ -81,7 +81,9 @@ function named(src: string, start: number, phrase: string, strict: boolean): Spa
     ? isOwnText(phrase)
     : !second && isOwnWord(fold(first)) && (first === first.toUpperCase() || first.length < 3);
   const isPublic =
-    isPublicBody(phrase) || isOfState(phrase) || BOTH_PUBLIC.test(src.slice(start + phrase.length));
+    isPublicBody(phrase) ||
+    startsPublic(phrase) ||
+    BOTH_PUBLIC.test(src.slice(start + phrase.length));
   /* A first name alone, "Nancy sent me", is for names.ts. "Sage & Clay" is a shop. */
   const isOne = isPersonName(phrase) && !/^\S+ & \S+$/.test(phrase);
   if (strict && (LETTERS.test(phrase) || (isOne && !/\p{L}{2}.* \p{L}{2}/u.test(phrase))))

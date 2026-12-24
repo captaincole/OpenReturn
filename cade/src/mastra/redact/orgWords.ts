@@ -55,12 +55,16 @@ export const isPublicBody = (text: string) => PUBLIC.test(text) || isState(text)
 const isStateName = (text: string) => text.length > 2 && isState(text) && !isGiven(fold(text));
 /* "Georgia Department of Revenue", "New York State Income Tax": a state with what of it pays or is paid. */
 const OF_STATE =
-  /^((?:(?:new|north|south|west|rhode) )?\p{L}+) (?:state )?(?:(?:dep(?:artmen)?t|division|board|bureau|office|secretary|commission(?:er)?|treasur(?:y|er)|comptroller|controller|lottery|(?:un)?employment|workforce|franchise|revenue|disbursement|child support|dmv|refund)(?!\p{L})|(?:(?:income|estimated|sales|property|withholding) )?tax(?:es)?(?!\p{L}| (?:id|year)))/iu;
-export const isOfState = (text: string) => isState(OF_STATE.exec(text)?.[1] ?? "");
+  /^((?:(?:new|north|south|west|rhode) )?\p{L}+) (?:state )?(?:(?:dep(?:artmen)?t|division|board|bureau|office|secretary|commission(?:er)?|treasur(?:y|er)|comptroller|controller|lottery|municipal|(?:un)?employment|workforce|franchise|revenue|disbursement|child support|dmv|refund)(?!\p{L})|(?:(?:income|estimated|sales|property|withholding) )?tax(?:es)?(?!\p{L}| (?:id|year)))/iu;
+/* Whether a text begins with one, or with "Railroad Retirement Board". "Edd" is a first name too. */
+export function startsPublic(text: string): boolean {
+  const body = PUBLIC.exec(text);
+  return isState(OF_STATE.exec(text)?.[1] ?? "") || (body?.index === 0 && body[0].length > 5);
+}
 /* Whether what reads as a name is a state or one of those: "Ohio Lottery". Nobody is called "New York …". */
-export const isStateAt = (src: string, { words }: Person) =>
+export const isPublicAt = (src: string, { words }: Person) =>
   words.length > 0 &&
-  (isOfState(src.slice(words[0].start, words[0].start + 60)) ||
+  (startsPublic(src.slice(words[0].start, words[0].start + 60)) ||
     isStateName(`${words[0].text} ${words[1]?.text ?? ""}`.trim()));
 
 /*

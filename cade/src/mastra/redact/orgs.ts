@@ -14,11 +14,11 @@ import {
   isKindOnly,
   isLabelText,
   isLabelWords,
-  isOfState,
   isPersonName,
   isPublicBody,
   NO_ANSWER,
   saysLabel,
+  startsPublic,
 } from "./orgWords";
 import { isBusiness, isSomeone, isWrap, personAt } from "./people";
 import { fold, isEverydayText, isOneWord, isOwnWord } from "./words";
@@ -61,7 +61,7 @@ function firmAt(src: string, start: number, by: "label" | "address" | "head" = "
     isKindOnly(text) ||
     isLabelText(text) ||
     isPublicBody(text) ||
-    (isOfState(text) && !hasEnding(text)) ||
+    (startsPublic(text) && !hasEnding(text)) ||
     isStreetLine(cell.trim())
   )
     return [];

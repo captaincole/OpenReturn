@@ -3,7 +3,7 @@ import { OPENING } from "./grid";
 import type { Found } from "./idFields";
 import { answersTo, asksYes } from "./idQuestion";
 import { FIRM, NO_NAME } from "./nameLabels";
-import { isOfState, isStateAt } from "./orgWords";
+import { isPublicAt, startsPublic } from "./orgWords";
 import {
   inSlot,
   isBusiness,
@@ -44,7 +44,7 @@ const named = (src: string, start: number, person: Person) =>
   looksNamed(person) &&
   !isVerb(person) &&
   !isBusiness(src.slice(start, person.end)) &&
-  !isStateAt(src, person);
+  !isPublicAt(src, person);
 
 const KIN =
   "wife|husband|spouse|son|daughter|kid|child|children|mother|father|mom|dad|mum|brother|sister|stepson|stepdaughter|stepchild|grandson|granddaughter|grandmother|grandfather|niece|nephew|aunt|uncle|cousin|nanny|sitter|babysitter|partner|girlfriend|boyfriend|fianc[e\u00E9]e?|ex|twin|baby|oldest|youngest|roommate|caregiver";
@@ -214,8 +214,8 @@ const isWhole = (src: string, start: number, { words, end }: Person) =>
   (words.length === 1 && /^\p{Lu}\. |\s\p{Lu}\.?$/u.test(src.slice(start, end)));
 
 function wholeAt(text: string, start: number, takes: Takes): Span[] {
-  if (isOfState(text.slice(start, start + 60))) return [];
-  const src = text.slice(0, valueEnd(text, start));
+  if (startsPublic(text.slice(start, start + 60))) return [];
+  const src = text.slice(0, valueEnd(text, start, text[start - 2] === ":"));
   const person = personAt(src, start);
   const [first] = personAt(src, start, { small: true }).words;
   /* "it's dana" */

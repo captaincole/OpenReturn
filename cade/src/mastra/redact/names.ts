@@ -1,14 +1,14 @@
-import { addressLines, afterColonsIn } from "./columns";
+import { addressLines, afterColonsIn, ENDS } from "./columns";
 import { bare } from "./grid";
 import type { Found } from "./idFields";
 import { labelFromKey, labelFromPrint } from "./idFields";
-import { type Reading, TOKEN_CHAR } from "./idText";
+import { type Reading } from "./idText";
 import { fieldKind } from "./kinds";
 import { namesInColumns } from "./nameColumns";
 import { nameLabel } from "./nameLabels";
 import { namesByShape } from "./nameShapes";
 import { namesInReply, namesInText, otherAnswers } from "./nameTalk";
-import { isStateAt } from "./orgWords";
+import { isPublicAt } from "./orgWords";
 import { hasFormWord, isBusiness, isPerson, looksNamed, type Person, personAt } from "./people";
 import { hasCapital, isEverydayText, isGiven, isOneWord, isOwnText } from "./words";
 
@@ -29,10 +29,6 @@ import { hasCapital, isEverydayText, isGiven, isOneWord, isOwnText } from "./wor
 type Span = Pick<Found, "start" | "end">;
 const spansOf = ({ words }: Person): Span[] => words.map(({ start, end }) => ({ start, end }));
 
-/* What may follow a name on its line: an aside, a mark, a number, another column. Prose goes on with a word. */
-const ENDS = new RegExp(
-  `^(?:$|["\u201d*_\\])]|['\u2019](?![sS](?!\\p{L}))|\\n|  |\\t|,? ?[(|;:\\u2013\\u2014\\d${TOKEN_CHAR}-]|\\.(?:\\s|$))`,
-);
 /*
  * "Additional information", "Trade Name:": under a label that was left blank stands the next
  * one. "Price Winters" is a name, though both are words: no form prints it.
@@ -79,7 +75,7 @@ function underLabel(src: string, from: number, label: string, small: boolean): S
     const isFirst = first && !isPrint(person, rest) && (surname || !isAnswer(person));
     const isSaid = says.said && (isFirst || isLast);
     const fits = says.who === "person" || (says.who === "either" ? isName : isPerson(person));
-    const isNone = isBusiness(line) || (!surname && isStateAt(src, person));
+    const isNone = isBusiness(line) || (!surname && isPublicAt(src, person));
     if (!usable || isNone || !(isName || isSaid) || !fits) break;
     found.push(...spansOf(person));
   }
