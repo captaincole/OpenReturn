@@ -58,6 +58,16 @@ describe("an app.db whose vault lists its kinds in a CHECK", () => {
     expect(await all("SELECT * FROM id_vault")).toEqual([]);
   });
 
+  it("opens with a row whose filing was deleted by a tool that leaves the vault alone", async () => {
+    const { db, open, all } = await oldDatabase();
+    await db.execute("PRAGMA foreign_keys = OFF");
+    await db.execute(
+      "INSERT INTO id_vault (filing_id, user_id, kind, token, value) SELECT 'gone', user_id, kind, token, value FROM id_vault",
+    );
+    await (await open()).ensureAppSchema();
+    expect(await all("SELECT filing_id, token FROM id_vault")).toEqual([["filing", "[SSN-1]"]]);
+  });
+
   it("loses nothing when two processes start at the same moment, or later", async () => {
     const { open, all } = await oldDatabase();
     const both = [await open(), await open()];

@@ -269,7 +269,9 @@ async function dropVaultCheck(db: Client): Promise<void> {
   await db.batch(
     [
       idVaultDdl("id_vault_next"),
-      `INSERT INTO id_vault_next (${columns}) SELECT ${columns} FROM id_vault ORDER BY rowid`,
+      /* Not a row whose filing went without it: it would keep the app from starting. */
+      `INSERT INTO id_vault_next (${columns}) SELECT ${columns} FROM id_vault
+         WHERE filing_id IN (SELECT id FROM filings) ORDER BY rowid`,
       "DROP TABLE id_vault",
       "ALTER TABLE id_vault_next RENAME TO id_vault",
     ],
