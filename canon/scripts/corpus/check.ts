@@ -1,6 +1,7 @@
 import { countBlocksByDoc, listDocuments, tableCounts } from "../../src/db/corpusStore";
 import type { Library } from "../../src/db/libsql";
 import type { Command } from "../lib/cli";
+import { requireCorpus } from "./requireCorpus";
 
 export async function checkLibrary(library: Library): Promise<void> {
   const counts = await tableCounts(library);
@@ -16,5 +17,8 @@ export async function checkLibrary(library: Library): Promise<void> {
 export const checkCommand: Command = {
   name: "check",
   summary: "Table row counts + per-doc embedding coverage",
-  run: () => checkLibrary("corpus"),
+  run: async () => {
+    await requireCorpus();
+    await checkLibrary("corpus");
+  },
 };

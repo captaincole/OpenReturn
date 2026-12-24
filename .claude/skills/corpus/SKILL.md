@@ -110,9 +110,10 @@ Cost: ~$0.50 Haiku contextualization per doc; embeddings are local and free (Emb
 | `ingest` | manual single-doc ingest (any PDF or HTML path; debug flags) |
 | `reembed [--all]` | re-embed NULL blocks; `--all` after a model switch |
 | `check` | row counts + per-doc embedding coverage |
-| `search "q" [--mode …]` | invoke the production search tool |
+| `search "q" [--doc-id <docId>] [--limit n] [--jurisdiction federal\|CA] [--mode …]` | search the IRS and FTB texts as Canon does; prints each passage whole, with its block id |
+| `cite <blockId> [<blockId>…]` | print the exact text of blocks, to quote them or to check a quote; takes a law block id too |
 | `outline <docId>` | list a document's sections, with first page and size; fails when the document is not in corpus.db |
-| `read <blockId>` or `read <docId> <section> [--through <section>]` | print whole sections with block ids. Search with Canon (`mcp__canon__searchRefDocs`); when a hit needs more context, read its block's whole section, or a part with `--through` |
+| `read <blockId>` or `read <docId> <section> [--through <section>]` | print whole sections with block ids. When a search hit needs more context, read its block's whole section, or a part with `--through` |
 
 ## The law library (one file per jurisdiction)
 
@@ -137,7 +138,7 @@ To publish a file, upload it as a release asset (`law-federal.db`, `law-ca.db`),
 
 ## In a git worktree
 
-A worktree has no `canon/.data/`, so `read`, `search` and `outline` stop with "has no documents". Set `CORPUS_DB_PATH` in the worktree's `canon/.env` to the main checkout's `canon/.data/corpus.db`, or search with Canon MCP. Do not `fetch` a second copy.
+A worktree has no `canon/.data/`. The commands that only read (`status`, `check`, `search`, `cite`, `outline`, `read`, `law check`, `law search`, `law read`) use the main checkout's library, with nothing to set. The commands that write (`sync`, `add-…`, `ingest`, `reembed`, `fetch`, `law sync`, `law fetch`) work on their own checkout's files: run them in the main checkout. Do not `fetch` a second copy.
 
 ## Rebuilding
 
@@ -150,4 +151,4 @@ To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus --
 - `npm run corpus -- search "<a phrase from the new or changed document>"` returns a block from it. Run it again with `--mode fts` and with `--mode vector`: both legs must find it, or one leg is broken.
 - `npm run test:unit` for Canon: the parser, the search merge and the Ask validation tests.
 - A parser, chunking or search change: run a few searches whose answer you know, before and after, and compare the block ids. No eval covers search.
-- A change to what the judges read: with `npm run dev:canon` up, `npm run smoke:review` passes 3/3, then run the `e2e` skill with reviews on.
+- A change to what the judges read: run the intake of the `e2e` skill: it waits for Canon's review of every decision.

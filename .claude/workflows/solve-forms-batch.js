@@ -3,7 +3,7 @@ export const meta = {
   description:
     "Write, test and review the rules of each form in a batch: rules with a scenario, blind fill, reconcile with other projects, tax review, fixes",
   whenToUse:
-    'On demand, to write the rules of several forms that the engine catalogs and that have no rules yet. Make one worktree per form first (branch from main, npm install). args: {corpusDbPath: <absolute path of the main checkout canon/.data/corpus.db>, forms: [{id, branch, root (the worktree, absolute), title, folder, sources, docs, scenario, scenario2, rulesDone (optional: true when the rules stage is already committed on the branch, so the run starts at the blind fill), small (optional: true for a form with eight or fewer fields to write, which gets three agents and no blind fill)}], models (optional: a model for one stage, for example {blind: "sonnet"})}. Each agent commits on its branch and never pushes; a person or the lead merges the branches one at a time.',
+    'On demand, to write the rules of several forms that the engine catalogs and that have no rules yet. Make one worktree per form first (branch from main, npm install). args: {forms: [{id, branch, root (the worktree, absolute), title, folder, sources, docs, scenario, scenario2, rulesDone (optional: true when the rules stage is already committed on the branch, so the run starts at the blind fill), small (optional: true for a form with eight or fewer fields to write, which gets three agents and no blind fill)}], models (optional: a model for one stage, for example {blind: "sonnet"})}. Each agent commits on its branch and never pushes; a person or the lead merges the branches one at a time.',
   phases: [
     {
       title: "Rules",
@@ -35,10 +35,9 @@ export const meta = {
  * rules. The rules, the tax review and the fix stay on the default model.
  */
 
-if (!args || !Array.isArray(args.forms) || !args.corpusDbPath) {
-  throw new Error("args.forms (a list) and args.corpusDbPath are required");
-}
-const CORPUS = "CORPUS_DB_PATH=" + args.corpusDbPath + " npm run corpus --";
+if (!args || !Array.isArray(args.forms)) throw new Error("args.forms (a list) is required");
+/* In a worktree the command reads the main checkout's library. */
+const CORPUS = "npm run corpus --";
 const FORMS = args.forms;
 /* The model of one stage when the caller set one, else the default: {} adds no model. */
 const STAGE_MODELS = args.models ?? {};
