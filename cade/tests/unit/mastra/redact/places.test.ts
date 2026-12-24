@@ -172,6 +172,10 @@ describe("an address by its form", () => {
       "My new address is {789 Elm St}\n{Springfield} {62704}",
       "I moved, it's {789 Elm St}\n{Springfield} {62704}",
       "I live at {789 Elm St}.\nWalmart paid me 38214",
+      ...["My home is", "I'm at", "I'm staying at", "I rent", "Please mail it to"].map(
+        (lead) => `${lead} {789 Elm St}\n{Tulsa} {74103}`,
+      ),
+      "I rent out {789 Elm St}\nAirbnb 38214",
       "I live at {789 Elm St}\nIBM: 88214",
       "I live at {789 Elm St}\nDoorDash - 12650",
       "The rental at {789 Elm St}\nAirbnb 38214",

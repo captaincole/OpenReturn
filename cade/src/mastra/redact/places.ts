@@ -230,7 +230,7 @@ function readRows(scan: Scan): void {
 
 /* "I live at", "We moved to", "My new address is", "it's". Not "The rental at": what follows is its rent. */
 const LIVES_AT =
-  /\b(?:(?:live[sd]?|living|reside[sd]?|residing|mov(?:ed?|ing)|relocated|address (?:is|was))\b[^.;:!?]{0,30}|it['\u2019]?s)$/i;
+  /\b(?:(?:live[sd]?|living|reside[sd]?|residing|mov(?:ed?|ing)|relocated|(?:address|home) (?:is|was))\b[^.;:!?]{0,30}|it['\u2019]?s|i['\u2019]?m (?:staying )?at|\bi rent|(?:send|mail) (?:it|them) to)$/i;
 /* Whether an address follows on these words: "Mailing address", or a person's name and no more. */
 function leadsIn({ src }: Scan, words: PlaceWord[]): boolean {
   if (saidBy(labelFromPrint(textOf(words))) === "address") return true;
