@@ -5,7 +5,8 @@ pub mod keychain;
 pub mod llm_proxy;
 pub mod picked_files;
 
-use std::path::PathBuf;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::Manager;
 
@@ -22,10 +23,30 @@ pub struct KernelState {
     pub http: reqwest::Client,
 }
 
-/// Resolves workspace data paths in dev mode so the desktop spike immediately uses
-/// the existing repo's corpus.db, law/*.db, and sources/ (even inside a git worktree!)
-/// without duplicating 1.5 GB.
+/// The folder of the returns: the system's folder for this app's data, whichever checkout or
+/// build runs. So deleting a code folder deletes no return. A test run names its own folder in
+/// `OPENRETURN_DESKTOP_DATA_DIR`, so it never writes to a person's returns.
+fn returns_folder(app_dir: &Path, named: Option<OsString>) -> PathBuf {
+    match named {
+        Some(folder) if !folder.is_empty() => PathBuf::from(folder),
+        _ => app_dir.to_path_buf(),
+    }
+}
+
+/// Creates the folder. On a Mac and on Linux only the person who runs the app can open it.
+fn create_private_folder(folder: &Path) -> std::io::Result<()> {
+    let mut builder = std::fs::DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    builder.create(folder)
+}
+
+/// Where the app reads and writes: the database, the corpus, the law files, the blank forms and
+/// the documents. In a checkout, the library and the forms are the repository's (a git worktree
+/// uses the main checkout's library, so 1.5 GB is not there twice).
 pub fn resolve_data_paths(fallback_app_dir: PathBuf) -> (PathBuf, PathBuf, PathBuf, PathBuf, PathBuf) {
+    let returns = returns_folder(&fallback_app_dir, std::env::var_os("OPENRETURN_DESKTOP_DATA_DIR"));
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let worktree_root = manifest_dir
         .parent()
@@ -44,28 +65,22 @@ pub fn resolve_data_paths(fallback_app_dir: PathBuf) -> (PathBuf, PathBuf, PathB
 
         let corpus = data_root.join("canon/.data/corpus.db");
         if corpus.exists() || sources.exists() {
-            /* A test run names its own data folder, so it never writes to the developer's data. */
-            let desktop_data = std::env::var_os("OPENRETURN_DESKTOP_DATA_DIR")
-                .map(PathBuf::from)
-                .unwrap_or_else(|| root.join("desktop/.data"));
-            let _ = std::fs::create_dir_all(&desktop_data);
             return (
-                desktop_data.join("openreturn.db"),
+                returns.join("openreturn.db"),
                 corpus,
                 data_root.join("canon/.data/law"),
                 sources,
-                desktop_data.join("documents"),
+                returns.join("documents"),
             );
         }
     }
 
-    let _ = std::fs::create_dir_all(&fallback_app_dir);
     (
-        fallback_app_dir.join("openreturn.db"),
+        returns.join("openreturn.db"),
         fallback_app_dir.join("corpus.db"),
         fallback_app_dir.join("law"),
         fallback_app_dir.join("sources"),
-        fallback_app_dir.join("documents"),
+        returns.join("documents"),
     )
 }
 
@@ -101,10 +116,14 @@ pub fn run() {
             let app_data = app
                 .path()
                 .app_data_dir()
-                .unwrap_or_else(|_| std::env::temp_dir().join("openreturn-desktop"));
+                .map_err(|err| format!("the system names no folder for the app's data: {err}"))?;
             let (app_db_path, corpus_db_path, law_dir, sources_dir, blobs_dir) =
                 resolve_data_paths(app_data.clone());
             let libraries_managed = corpus_db_path.starts_with(&app_data);
+            if let Some(returns) = app_db_path.parent() {
+                create_private_folder(returns)
+                    .map_err(|err| format!("cannot create {}: {err}", returns.display()))?;
+            }
             let _ = std::fs::create_dir_all(&blobs_dir);
 
             let conn = db::open_and_migrate(&app_db_path)
@@ -155,4 +174,37 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running OpenReturn Desktop");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn returns_are_in_the_systems_folder_for_the_app() {
+        let app_dir = Path::new("/home/ana/data/org.openreturn.desktop");
+        assert_eq!(returns_folder(app_dir, None), app_dir);
+        assert_eq!(returns_folder(app_dir, Some(OsString::new())), app_dir);
+        assert_eq!(returns_folder(app_dir, Some("/tmp/test".into())), Path::new("/tmp/test"));
+    }
+
+    #[test]
+    fn a_checkout_holds_no_return() {
+        let app_dir = std::env::temp_dir().join("openreturn-path-test");
+        let (database, _, _, _, documents) = resolve_data_paths(app_dir.clone());
+        assert_eq!(database, app_dir.join("openreturn.db"));
+        assert_eq!(documents, app_dir.join("documents"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn only_the_person_can_open_the_folder() {
+        use std::os::unix::fs::PermissionsExt;
+        let folder = std::env::temp_dir().join(format!("openreturn-private-{}", std::process::id()));
+        create_private_folder(&folder).unwrap();
+        create_private_folder(&folder).unwrap();
+        let mode = std::fs::metadata(&folder).unwrap().permissions().mode();
+        std::fs::remove_dir(&folder).unwrap();
+        assert_eq!(mode & 0o777, 0o700);
+    }
 }

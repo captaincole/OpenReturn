@@ -22,7 +22,7 @@ npm run desktop
 
 The first screen asks for a model: an Anthropic or OpenAI key, or an Ollama server. The key goes in the system's key store, and only the Rust kernel reads it. Canon's search also uses `embeddinggemma-2` from an Ollama on this computer; without it, search goes by keywords only.
 
-Your data is in `desktop/.data/`. Set `OPENRETURN_DESKTOP_DATA_DIR` to use another folder.
+Your returns are in the system's folder for the app's data, on a Mac `~/Library/Application Support/org.openreturn.desktop/` ([the other systems](../docs/quickstart.md#your-data)). Every checkout and worktree opens the same returns. Set `OPENRETURN_DESKTOP_DATA_DIR` to use another folder, for example to try a change on made-up data.
 
 ## How it reuses Cade and Canon
 
