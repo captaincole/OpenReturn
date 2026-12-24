@@ -3,6 +3,7 @@ import { getDocument, listDocuments } from "../../src/db/corpusStore";
 import { figuresChanged } from "../../src/refdocs/figures/figuresChange";
 import { walkCorpus, type CorpusEntry } from "../../src/refdocs/walkCorpus";
 import type { Command } from "../lib/cli";
+import { requireCorpus } from "./requireCorpus";
 
 interface Categorized {
   present: CorpusEntry[];
@@ -120,6 +121,7 @@ function format(walk: Awaited<ReturnType<typeof walkCorpus>>, cats: Categorized)
 }
 
 async function run(argv: string[]): Promise<void> {
+  await requireCorpus();
   const strict = argv.includes("--strict");
   const { walk, cats } = await categorize();
   console.log(format(walk, cats));
