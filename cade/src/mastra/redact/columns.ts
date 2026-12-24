@@ -116,6 +116,8 @@ export const IS_OTHER =
 const NAMES_BESIDE = /^(?:[^:]*(?:name|signature)[^:]*|contacts?):?$/i;
 /* How far under its head a table of two people has their names, in lines. */
 const MOST_ROWS = 8;
+/* And how many cells are read behind a label: a line may be nothing but labels. */
+const MOST_CELLS = 20;
 export function besideLabelsIn(rows: Cell[][]): Beside[] {
   let head = -Infinity;
   return rows.flatMap((cells, row) => {
@@ -124,7 +126,13 @@ export function besideLabelsIn(rows: Cell[][]): Beside[] {
       if (index === cells.length - 1 || !NAMES_BESIDE.test(text) || text.length > 60) return [];
       const says = nameLabel(labelFromPrint(text));
       if (!says) return [];
-      return [{ says, cells: cells.slice(index + 1), isPair: row - head <= MOST_ROWS }];
+      return [
+        {
+          says,
+          cells: cells.slice(index + 1, index + 1 + MOST_CELLS),
+          isPair: row - head <= MOST_ROWS,
+        },
+      ];
     });
   });
 }
