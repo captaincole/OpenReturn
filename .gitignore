@@ -1,5 +1,4 @@
 node_modules
-web/dist
 desktop/dist
 desktop/src-tauri/target
 desktop/src-tauri/gen
@@ -20,7 +19,6 @@ cade/src/mastra/public/drafts/
 !.claude/skills/
 !.claude/agents/
 !.claude/workflows/
-.vercel
 supabase/
 
 # Claude's local scratch space — temp artifacts, screenshots, backups. Never committed.
@@ -28,9 +26,6 @@ supabase/
 
 # c8's output from `npm run coverage`: raw V8 data and the HTML pages. docs/coverage.md is the committed part.
 engine/coverage/
-
-# E2E run folders: data, logs, transcripts, Playwright output.
-web/e2e/.run/
 
 # Runtime copy of the blank PDFs, made by cade scripts/syncSources.ts
 # from sources (the one copy in git).

@@ -5,7 +5,7 @@ import { cadeRequestContextSchema } from "../../server/requestContext";
 import type { Conversation } from "../../threads";
 import { requireUserContext } from "./userContext";
 
-/* Where the web app shows the card: next to the conversation that asked. */
+/* Where the app shows the card: next to the conversation that asked. */
 const CARD_PLACE: Record<Conversation, string> = {
   return: "on their dashboard",
   deductions: "on the Deductions tab, next to this conversation",

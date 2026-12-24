@@ -275,8 +275,8 @@ function withLine({ number, text, refused }: PageText, index: number, pages: Pag
 
 /*
  * A file in a message, as the text that stands in its place. The first line is
- * fixed: the web app knows a document by it and shows the file's name, not its
- * text (web/lib/documents.ts).
+ * fixed, so that a page can know a document by it and show the file's name, not its
+ * text.
  */
 export async function documentMessage(
   tokenizer: Tokenizer,

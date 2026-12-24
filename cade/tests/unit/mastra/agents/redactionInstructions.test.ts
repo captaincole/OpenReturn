@@ -75,7 +75,7 @@ describe.each(conversations)(
       expect(rules).toContain("`[SSN-1]`");
       expect(rules).toContain("`[SSN-1b]` is `[SSN-1]`");
       expect(rules).toContain(`pass it to tools exactly as written`);
-      /* web/lib/tokens.ts puts the value in when it draws the text. */
+      /* The page puts the value in when it draws the text. */
       expect(rules).toContain(`Write it the same way to the ${person}, brackets included`);
       expect(rules).toContain("only its last four digits");
       /* The words the text of a document has (documents/forModel.ts). */

@@ -1,6 +1,6 @@
 /*
  * The files of a conversation. A message keeps the id of the stored document that came with
- * it, and each later turn sends the document again, as the web app's conversation does.
+ * it, and each later turn sends the document again.
  * Without it Cade sees only a file name, and says that it never read the file.
  */
 import type { DbAdapter, DesktopKernel } from "../kernel/types";

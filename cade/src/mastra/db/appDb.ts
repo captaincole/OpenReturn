@@ -73,8 +73,8 @@ const idVaultDdl = (table: string) => `CREATE TABLE IF NOT EXISTS ${table} (
 
 const APP_SCHEMA_DDL: string[] = [
   /*
-   * The people of this instance. The web app writes the rows (its /setup screen);
-   * Cade only reads them (db/users.ts). Keep the DDL in sync with web/lib/userStore.ts.
+   * The people of this instance. The desktop app writes one row for each return
+   * (desktop/src/core/filingStore.ts); Cade only reads them (db/users.ts).
    */
   `CREATE TABLE IF NOT EXISTS users (
            id            TEXT PRIMARY KEY,

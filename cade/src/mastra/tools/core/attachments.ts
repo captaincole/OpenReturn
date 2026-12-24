@@ -1,6 +1,6 @@
 /*
  * The required attachments of a return, as each reader needs them: Cade's
- * case state, the web app's /app/state, and the hand-off list of
+ * case state, the app's screens, and the hand-off list of
  * generate-tax-documents. The engine names each stored document by its id
  * only; these helpers add the file name and the link from user_documents.
  */
@@ -18,7 +18,7 @@ export interface AttachmentForCade {
   supplied: boolean;
 }
 
-/* What the web app shows: the form's name, and the stored file when it is in. */
+/* What the app shows: the form's name, and the stored file when it is in. */
 export interface AttachmentForWeb {
   key: string;
   formId: string;
@@ -57,7 +57,7 @@ export const attachmentForCade = (attachment: RequiredAttachment): AttachmentFor
 
 /*
  * A fact can name an id that is not an upload of this filing. That document
- * is not shown: the web app shows the attachment as waiting instead.
+ * is not shown: the app shows the attachment as waiting instead.
  */
 export function attachmentForWeb(
   attachment: RequiredAttachment,

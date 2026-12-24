@@ -56,4 +56,4 @@ Not in this step: Cade's ingest eval cases (`cade/evals/ingest/`). They come whe
 
 ## 5. Report
 
-The inputs sorted as documents and answers, the documents made (reused or first of their type), the missing inputs not made (last year's return), and the check results.
+The inputs sorted as documents and answers, the documents made (reused or first of their type; the user can give each one to Cade in the desktop app), the missing inputs not made (last year's return), and the check results.

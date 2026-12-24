@@ -3,7 +3,7 @@ import type { Conversation } from "../threads";
 
 /*
  * What Cade is told only while REDACT_IDS is on: what a token is, that the page
- * shows the person the value where he writes one (web/lib/tokens.ts), and that a
+ * shows the person the value where he writes one (the page has to do that), and that a
  * document reaches him as text read on the taxpayer's computer, so what is only
  * drawn on it, and what could not be read, does not. With the flag off the prompt
  * is the conversation's own text and nothing here is sent.
