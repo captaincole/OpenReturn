@@ -6,7 +6,7 @@ Each model reads 61 source documents from the engine scenarios (W-2s, W-2G, 1099
 
 A run that makes no ingest call, or that fails with an error, is counted but not scored. "Missing a form" counts runs that wrote nothing for a form on the document: no call at all, or a skipped call on a consolidated 1099. Accuracy is the mean over scored runs; the range is the worst and best single run. Latency and output tokens per second depend on the machine as much as the model: the labels say which machine ran each local model.
 
-**Full tier:** every scenario document, 5 runs per local model and 2 for a cloud model. The lite tier (`npm run evals:lite`) runs one document per type once and publishes no report.
+**Full tier:** every scenario document, 5 runs per local model and 2 for a cloud model. The lite tier (`npm run eval:ingest`) runs one document per type once and publishes no report.
 
 Models: Gemma 4 26b QAT (`ollama/gemma4:26b-a4b-it-qat`), Gemma 4 31b Q4_K_M (`ollama/gemma4:31b`), Haiku 5.5 (`anthropic/claude-haiku-5-5`), Qwen 4 35b-a3b 128k (`ollama/qwen4:35b-a3b-128k`). Local models run with reasoning effort `medium`.
 
@@ -150,11 +150,10 @@ The 15 most-missed fields: misses / scored runs.
 
 ## Run it
 
-From `cade`, with Ollama running for the local models:
+From the repo root:
 
 ```bash
+npm run eval:ingest                     # the lite tier: one document of each type, once
 EVAL_PC_OLLAMA_URL=http://<host>:11434/v1 \
-  npx tsx --env-file=.env evals/ingest/run.ts --full [model…]   # Haiku and the second-machine models
+  npm run eval:ingest -- --full [model…]   # every document; rewrites this report
 ```
-
-The lite tier is `npm run evals:lite` from the repo root.

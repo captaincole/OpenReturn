@@ -106,12 +106,9 @@ canon/
 │   └── server/routes/          the reference-library routes
 ├── scripts/corpus/             the corpus CLI
 ├── seed/corpus.manifest.json   the prebuilt corpus release
-├── evals/                      the review (ground) and Ask evals; reports in docs/evals
 └── tests/unit/                 search, parsing, Ask validation, the ground loop, the boundary
 ```
 
-Run the full tier of an eval from this folder: `npx tsx --env-file=.env.development evals/review/run.ts <model> --full`. The lite tier of all four evals is `npm run evals:lite` from the repo root. The reports are in [docs/evals](../docs/evals/README.md).
-
 ## Boundaries
 
-`tests/unit/boundary.test.ts` fails if anything under `src/` or `scripts/` imports Cade's code, `app.db`, the form engine or agent memory. Other services reach Canon over MCP. The desktop app is the one exception: it bundles this code and runs it in its page. `@openreturn/canon` (`src/index.ts`) is the in-process API for tooling inside Canon, such as its evals.
+`tests/unit/boundary.test.ts` fails if anything under `src/` or `scripts/` imports Cade's code, `app.db`, the form engine or agent memory. Other services reach Canon over MCP. The desktop app is the one exception: it bundles this code and runs it in its page.

@@ -99,7 +99,7 @@ The desktop app runs the code of `cade/`, `canon/` and `engine/` in one process.
 | [`engine/builder/`](engine/builder/) | Dev-time tools that build the engine's assets from blank IRS and FTB PDFs. | [engine/builder/README.md](engine/builder/README.md) |
 | [`sources/`](sources/) | The documents the IRS and FTB publish, by tax year: blank forms, tax tables and the sidecars for the reference library. | [sources/README.md](sources/README.md) |
 | [`web/`](web/) | **Retired.** The old web app. It will be removed; use the desktop app. | [web/README.md](web/README.md) |
-| [`docs/`](docs/) | Guides for users and contributors, and the model eval reports. | [Documentation](#documentation) |
+| [`docs/`](docs/) | Guides for users and contributors, and the eval report. | [Documentation](#documentation) |
 
 ## What it looks like
 
@@ -154,15 +154,19 @@ Cade reads 28 kinds of input document, such as Form W-2 and Form 1099-B.
 
 ## Evals
 
-Every flow that uses a model has an eval: document ingest and the deductions conversation (Cade), decision review and Ask The Tax Code (Canon). Each model gets one score per flow. The table shows the scores from 2026-10-23, before the deductions eval; the [eval reports](docs/evals/README.md) have the details.
+Two evals check how well a model reads documents:
 
-| Model | Overall | Ingest | Review | Ask |
-| --- | --- | --- | --- | --- |
-| Claude Haiku 5.5 | **94%** | 100% | 100% | 81% |
-| Gemma 4 31B (Q4_K_M) | **85%** | 91% | 96% | 69% |
-| Gemma 4 26B (Q4_K_M) | **81%** | 90% | 81% | 72% |
+- **Document ingest** gives each model 61 made-up W-2s, 1099s and other documents, and scores the share of their values that Cade records correctly.
+- **Prior-year return** gives a model a filed return and checks the lines it reads.
 
-**The smallest recommended model is Gemma 4 31B** (`ollama/gemma4:31b`). Smaller models lose accuracy in decision review.
+| Model | Values read correctly |
+| --- | --- |
+| Claude Haiku 5.5 | **100%** |
+| Qwen 4 35B-A3B (128k) | **98%** |
+| Gemma 4 31B (Q4_K_M) | **91%** |
+| Gemma 4 26B (QAT) | **80%** |
+
+The table is the document-ingest run of 2026-12-13. A person has not reviewed all of its cases. The [report](docs/evals/ingest.md) has each document. **The smallest model we recommend is Gemma 4 31B** (`ollama/gemma4:31b`): smaller models misread more values.
 
 ## Documentation
 
@@ -174,7 +178,7 @@ Every flow that uses a model has an eval: document ingest and the deductions con
 | [Test OpenReturn against your filed return](docs/testing-with-your-return.md) | Check the engine against a return you already filed, privately, and send us the result |
 | [Add a scenario](docs/adding-a-scenario.md) | Add a new test taxpayer, with new forms or documents, and the tests that check each step |
 | [Engine coverage](docs/coverage.md) | For each form: how many fields the engine supports, and how much of the form code the test scenarios run |
-| [Model evals](docs/evals/README.md) | One score per model, by flow: [document ingest](docs/evals/ingest.md), [deductions](docs/evals/deductions.md), [review judges](docs/evals/review.md) and [Ask The Tax Code](docs/evals/ask.md) |
+| [Document-ingest eval](docs/evals/ingest.md) | How well each model reads each type of document |
 
 ## Contributing
 

@@ -26,8 +26,8 @@ import {
  * With several sources, each one is searched on its own and the hits are
  * taken in turn: statute, regulations, california. The regulations hold four times the
  * statute's passages: one ranking over both pushed 57% of the statute's
- * hits out of the top 8 and lost two statute sections of the eval's 44
- * cases (docs/evals/law.md); taking turns lost none.
+ * hits out of the top 8 and lost two statute sections of 44 test cases;
+ * taking turns lost none (measured 2026-12-13).
  */
 
 export type SearchMode = "fts" | "vector" | "hybrid";
@@ -59,7 +59,7 @@ export interface LawHit {
  * With no source and no jurisdictions named: the federal law only.
  * California answers only when it is named (source "california", or
  * jurisdictions with "CA"): a federal question should not get California
- * hits. docs/evals/law.md has the measurement.
+ * hits.
  */
 export const DEFAULT_SOURCES: readonly LawSource[] = ["statute", "regulations"];
 

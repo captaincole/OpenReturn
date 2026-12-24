@@ -131,7 +131,7 @@ California's source is the Legislature's session archive (`sourceUrl`, about 1.3
 | `law reembed [--all] [--jurisdiction federal\|CA]` | embed the blocks that have no vector, in each installed file; `--all` after a model switch |
 | `law split <law.db>` | split an old single `law.db` (release `law-v2` and older) into one file per jurisdiction, with no new embeddings. The path is relative to `canon/`. A file that exists is left alone |
 
-To move to a newer release, change `sourceUrl`, `sha256` and `releasePoint` (and `published` for the Code) in the sidecar, then run `law sync`. Do not read a law file (a search, an eval) while `law sync` or `law reembed` writes it: the write stops with SQLITE_BUSY, and `law reembed` then finishes the vectors. After a change to the parser (`canon/src/law/`), run `law sync --force` and `npm run evals:law`.
+To move to a newer release, change `sourceUrl`, `sha256` and `releasePoint` (and `published` for the Code) in the sidecar, then run `law sync`. Do not read a law file (a search) while `law sync` or `law reembed` writes it: the write stops with SQLITE_BUSY, and `law reembed` then finishes the vectors. After a change to the parser (`canon/src/law/`), run `law sync --force`, then a few `law search` and `law read` calls whose answer you know.
 
 To publish a file, upload it as a release asset (`law-federal.db`, `law-ca.db`), then put its `sha256` (`shasum -a 256`), `sizeBytes` and `url` in its manifest entry and bump `version`. A file whose `sha256` is not filled in is never downloaded. A state can be published again without the federal file.
 
@@ -149,5 +149,5 @@ To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus --
 - `npm run corpus -- check` shows every document with full embedding coverage.
 - `npm run corpus -- search "<a phrase from the new or changed document>"` returns a block from it. Run it again with `--mode fts` and with `--mode vector`: both legs must find it, or one leg is broken.
 - `npm run test:unit` for Canon: the parser, the search merge and the Ask validation tests.
-- A parser, chunking or search change: `npm run evals:lite -- --flow=ask,review` (about 20 minutes with the 31b, 5 with Haiku alone). It prints the cases that flipped since the last lite run; a flip or two on the local model is normal, a Haiku flip or several flips in one flow is a regression. The full eval (`docs/evals/ask.md`) is for prompt work.
+- A parser, chunking or search change: run a few searches whose answer you know, before and after, and compare the block ids. No eval covers search.
 - A change to what the judges read: with `npm run dev:canon` up, `npm run smoke:review` passes 3/3, then run the `e2e` skill with reviews on.
