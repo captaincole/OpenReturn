@@ -60,7 +60,10 @@ const KIND_OF: Partial<Record<LabelClass, Kind>> = {
   acct: "ACCT",
   id: "ID",
 };
-const isTax = (kind: Kind): kind is TaxKind => kind !== "ACCT" && kind !== "ID";
+const isTax = (kind: Kind): kind is TaxKind => /^(?:SSN|[IA]?TIN|EIN|RTN)$/.test(kind);
+
+/* What is no number, and a number under its label is something else. */
+const IS_WORDS = /^(?:NAME|ORG|ADDR|CITY|EMAIL)$/;
 
 /* Without the marks at its ends, but for those of a masked number. */
 export function trimmed(text: string, start: number, end: number): Span {
@@ -102,11 +105,14 @@ const CLEAN =
   /^(?:\d{3}([- ])\d{2}\1\d{4}(?:-?[A-Z]\d?)?|\d{3} +\d{2} +\d{4}|\d{2}-\d{7}|\d{9}|\d{3}-\d{6}|P\d{8})$/;
 /*
  * Nine bare digits with no label are an amount to them, if no SSN has those. Here
- * they may be one misread, but no slip makes four zeros: "250000000".
+ * they may be one misread, but no slip makes four zeros: "250000000". Under the label of a birth
+ * date they are the date with its slashes lost or read as ones: "122712018".
  */
-const isRead = (raw: string, sure: boolean) =>
+const isRead = (kind: Kind, raw: string, sure: boolean) =>
   isMasked(raw) ||
-  (CLEAN.test(raw) && (sure || !/^\d{9}$/.test(raw) || ssaShapeValid(raw) || raw.endsWith("0000")));
+  (kind !== "DOB" &&
+    CLEAN.test(raw) &&
+    (sure || !/^\d{9}$/.test(raw) || ssaShapeValid(raw) || raw.endsWith("0000")));
 /* The same for an account or another identifier: a word, or groups of digits. */
 const WORDS = /^(?:[a-z\d]+(?:[-./][a-z\d]+)*|\d+(?: \d+)+)$/i;
 /* "2U18", "s21": one letter in a group of digits, or a small one beside it. */
@@ -220,7 +226,7 @@ function placesIn(layout: Layout): Place[] {
       .filter(isTaxLabel)
       .at(-1);
     const kind = fieldKind(context) ?? (named && KIND_OF[named]) ?? namedKind(context);
-    return kind ? starts.map((at) => ({ kind, at })) : [];
+    return kind && !IS_WORDS.test(kind) ? starts.map((at) => ({ kind, at })) : [];
   });
   return [...after, ...boxed];
 }
@@ -236,11 +242,16 @@ interface Candidate extends Span {
  * few words nothing else is so far gone, but for a form's name and a year.
  */
 const PIECE = new RegExp(`^\\W*(?:[${GLYPHS}]{2,7}|\\d\\.\\d{4})\\W*$`);
+/* "Shares 12500 7850": two amounts. */
+const WHOLE = /^\W*[1-9]\d+\W*$/;
 function piecesIn({ words }: Phrase): Candidate[] {
   const parts = words.filter(
     ({ text, ocr, unsure }) =>
       ocr && unsure && PIECE.test(text) && digitCount(text) > 1 && !isAmount(text.replace(".", "")),
   );
+  const [from, to] = [words.indexOf(parts[0]), words.indexOf(parts.at(-1)!)];
+  const isCut = words.slice(from, to).some(({ text }) => /^(?:\p{L}|\d\.\d)$/u.test(text));
+  if (!isCut && parts.every(({ text }) => WHOLE.test(text))) return [];
   const count = digitCount(asDigits(parts.map(({ text }) => text).join(" ")).replace(FORMS, ""));
   if (words.length > 5 || parts.length < 2 || count < 7 || count > 11) return [];
   return [{ kind: "ID", start: parts[0].start, end: parts.at(-1)!.end, sure: false }];
@@ -315,7 +326,7 @@ export function numbersMended(layout: Layout, taken: ReadonlyArray<Span>): Mende
   const unsure: Span[] = [];
   for (const { kind, start, end, sure } of candidatesIn(layout)) {
     const raw = layout.text.slice(start, end);
-    if (!claims.take(start, end) || isRead(raw, sure)) continue;
+    if (!claims.take(start, end) || isRead(kind, raw, sure)) continue;
     const masked = kind === "SSN" && digitCount(raw) < 5 ? maskFrom(raw) : undefined;
     const number = masked ?? (sure && isTax(kind) ? numberFrom(raw, kind) : undefined);
     if (number) {

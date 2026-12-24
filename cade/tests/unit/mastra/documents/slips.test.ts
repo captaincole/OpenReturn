@@ -236,6 +236,10 @@ describe("a number that OCR misread", () => {
       "666-47-5,279",
       "66.6-4.7-5,279",
       "885.7-053208",
+      /* The first groups are guesses, and the last four digits are right. */
+      "Toas-11-8837",
+      "S4q-II-8837",
+      "6a9-1l-8837",
     ]) {
       const { text } = await shown(scanOf([[40, 100, 9, `See ${value} here`]]));
       expect(text.replace(/\[\w+-1\]/, ""), value).toMatch(/^See (?:PR\.)?(?: \(\?\))?%? here$/);
@@ -250,9 +254,29 @@ describe("a number that OCR misread", () => {
         expect(text.split("\n")[1], value).toMatch(/^(?:a )?\[\w+-1\] \(\?\) +148,500.00$/);
       }
     }
-    for (const value of ["1099? NEC 2024?", "2024? 1040? 1545-0074?", "12,500? 4,870?"]) {
+    for (const value of [
+      "1099? NEC 2024?",
+      "2024? 1040? 1545-0074?",
+      "12,500? 4,870?",
+      "Shares? 12500? 7850?",
+      "Box? 12500? of 18000?",
+    ]) {
       const { text } = await shown(scanOf(boxed("Form", value)));
       expect(text).not.toMatch(/\[/);
+    }
+  });
+
+  it("is a birth date under its label, with its slashes lost or read as ones", async () => {
+    for (const day of ["122712018", "[122712018", "12/2712018", "12127/2018"]) {
+      const { text } = await shown(
+        scanOf([
+          [40, 100, 6, "SSN"],
+          [240, 100, 6, "Birth date"],
+          [40, 112, 9, "666-47-3826"],
+          [240, 112, 9, day],
+        ]),
+      );
+      expect(text.split("\n")[1], day).toMatch(/^\[SSN-1\] +\[?\[DOB-1\] \(\?\)$/);
     }
   });
 
