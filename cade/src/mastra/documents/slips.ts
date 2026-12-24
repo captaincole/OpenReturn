@@ -66,14 +66,17 @@ function edited(layout: Layout, edits: Edit[], unsure: Span[]): Layout {
 
 /* A piece of its box's line, read with a word: "|-Linnea". */
 const LINE = /^(?:\|?[-_~=:;]+|\|(?=\p{Lu}))(?=\p{L}{2})/u;
-const linesGone = (page: Page): Page => ({
-  ...page,
-  words: page.words.map((word) =>
-    word.ocr && LINE.test(word.text) ? { ...word, text: word.text.replace(LINE, "") } : word,
-  ),
-});
+/* A number in groups with dashes has no point or comma, so that is a speck: "666-47-5,279". */
+const DASHED = /^\W*(?:\d[\d.,]*-){2,}\d[\d.,]*$/;
+const SPECK = /(?<=\d)[.,](?=\d)/g;
+function dirtGone(page: Page): Page {
+  const clean = (text: string) =>
+    DASHED.test(text) ? text.replace(SPECK, "") : text.replace(LINE, "");
+  const words = page.words.map((word) => (word.ocr ? { ...word, text: clean(word.text) } : word));
+  return { ...page, words };
+}
 
-const WORD_PASSES = [linesGone, labelsMended, placesMended, contactsMended];
+const WORD_PASSES = [dirtGone, labelsMended, placesMended, contactsMended];
 
 export function mended(page: Page): Mended {
   if (!page.words.some((word) => word.ocr)) return { layout: layOut(page), hidden: [] };

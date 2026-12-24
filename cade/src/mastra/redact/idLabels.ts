@@ -7,7 +7,7 @@
 
 /* A kind word. The nearest one before a nine-digit number names its kind. */
 export const KIND_LABELS = {
-  ssn: ["ssn", "ssns", "ss#", "ss no", "social security", "soc sec", "social"],
+  ssn: ["ssn", "ssns", "ss#", "ss no", "social security", "ssa number", "soc sec", "social"],
   itin: ["itin", "itins"],
   atin: ["atin"],
   ein: ["ein", "eins", "fein", "employer identification", "employer id"],

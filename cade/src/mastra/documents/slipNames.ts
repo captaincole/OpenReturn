@@ -5,6 +5,7 @@ import { SUFFIX } from "../redact/placeWords";
 import { fold, isEverydayText, isGiven } from "../redact/words";
 import { boxesOf } from "./boxes";
 import type { Layout, Phrase } from "./layout";
+import { ALIKE } from "./slipPlaces";
 import type { Edit } from "./slips";
 import { isAmount, isDate } from "./slipShapes";
 
@@ -16,8 +17,6 @@ import { isAmount, isDate } from "./slipShapes";
  * What stands there and holds no word of the form is hidden as it was read.
  */
 
-/* Letters that look the same small and large, but for their size. */
-const ALIKE = /^[cklopsuvwxz](?=\p{Ll}{2})/u;
 /* The period of an initial, read as a comma: the name would end there. */
 const INITIAL = /^\p{Lu},$/u;
 const NUMBER = /(?<![\w-])(?:\d{3}|[xX*]{3})([- ])(?:\d\d|[xX*]{2})\1\d{4}(?![\w-])/;
@@ -75,9 +74,10 @@ const isPlain = (text: string) =>
 
 /* No word that is used for anything else: over a street, "Harbor Dental" is no person. */
 const isNamesOnly = (text: string) =>
-  text
-    .split(/[\s-]+/)
-    .every((word) => word.length < 3 || !isEverydayText(word) || isGiven(fold(word)));
+  text.split(/[\s-]+/).every((word) => {
+    const letters = word.replace(/[^\p{L}]/gu, "");
+    return letters.length < 3 || !isEverydayText(letters) || isGiven(fold(letters));
+  });
 
 /* Each word of a name by itself, as people.ts parts them, and what it can make nothing of. */
 function wordsOf(text: string, { start, end, words }: Phrase): Found[] {

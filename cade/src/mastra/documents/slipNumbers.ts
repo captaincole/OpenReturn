@@ -4,11 +4,13 @@ import { namedKind } from "../redact/idPrinted";
 import { abaChecksumValid, Claims, read, ssaShapeValid } from "../redact/idText";
 import { fieldKind, isMasked, type Kind } from "../redact/kinds";
 import { boxesOf } from "./boxes";
-import type { Layout, PlacedWord } from "./layout";
+import type { Layout, Phrase, PlacedWord } from "./layout";
 import type { Edit, Span } from "./slips";
 import {
   asDigits,
   digitCount,
+  FORMS,
+  GLYPHS,
   hasCents,
   isAmount,
   isDate,
@@ -110,10 +112,12 @@ const WORDS = /^(?:[a-z\d]+(?:[-./][a-z\d]+)*|\d+(?: \d+)+)$/i;
 /* "2U18", "s21": one letter in a group of digits, or a small one beside it. */
 const ODD = /(?<![A-Za-z\d])(?:\d+[A-Za-z]\d+|[a-z]\d+|\d+[a-z])(?![A-Za-z\d])/;
 
-/* With what is joined to it: "PR-7849-201" and "g-AC" are one number. */
+/* With what is joined to it, and a piece that came off behind a digit: "PR-7849-201 g-AC". */
 function wholeOf(text: string, { start, end }: Span): Span {
   const before = /[\p{L}\d-]*$/u.exec(text.slice(Math.max(0, start - 20), start))![0];
-  const after = /^[\p{L}\d-]*/u.exec(text.slice(end, end + 20))![0];
+  const after = /^[\p{L}\d-]*(?: [\dbgloqsz]-[A-Z\d]{1,4}(?![\w-]))?/u.exec(
+    text.slice(end, end + 20),
+  )![0];
   return { start: start - before.length, end: end + after.length };
 }
 
@@ -227,6 +231,21 @@ interface Candidate extends Span {
   sure: boolean;
 }
 
+/*
+ * "4000 y 009100", "327 Employee 5.0468": a number in pieces, of which OCR was not sure. In so
+ * few words nothing else is so far gone, but for a form's name and a year.
+ */
+const PIECE = new RegExp(`^\\W*(?:[${GLYPHS}]{2,7}|\\d\\.\\d{4})\\W*$`);
+function piecesIn({ words }: Phrase): Candidate[] {
+  const parts = words.filter(
+    ({ text, ocr, unsure }) =>
+      ocr && unsure && PIECE.test(text) && digitCount(text) > 1 && !isAmount(text.replace(".", "")),
+  );
+  const count = digitCount(asDigits(parts.map(({ text }) => text).join(" ")).replace(FORMS, ""));
+  if (words.length > 5 || parts.length < 2 || count < 7 || count > 11) return [];
+  return [{ kind: "ID", start: parts[0].start, end: parts.at(-1)!.end, sure: false }];
+}
+
 /* Every number that a label names, then those that only look like one. */
 function candidatesIn(layout: Layout): Candidate[] {
   const { text } = layout;
@@ -244,7 +263,7 @@ function candidatesIn(layout: Layout): Candidate[] {
       sure: groups > 2,
     })),
   );
-  return [...named, ...formed];
+  return [...named, ...formed, ...layout.lines.flat().flatMap(piecesIn)];
 }
 
 /* A CUSIP is public, and it has the letters and digits of an SSN misread. */
@@ -306,7 +325,8 @@ export function numbersMended(layout: Layout, taken: ReadonlyArray<Span>): Mende
     const whole = wholeOf(layout.text, { start, end });
     hidden.push({ kind, ...whole, explicit: false });
     /* An account number may well have letters: only odd marks and odd places say that it was misread. */
-    if (isTax(kind) || !WORDS.test(raw) || ODD.test(raw)) unsure.push(whole);
+    const all = layout.text.slice(whole.start, whole.end);
+    if (isTax(kind) || !WORDS.test(all) || ODD.test(all)) unsure.push(whole);
   }
   const amounts = oddAmounts(layout, claims);
   return { edits: [...edits, ...amounts.edits], hidden, unsure: [...unsure, ...amounts.unsure] };

@@ -131,6 +131,15 @@ function asLetters(text: string): string {
   });
 }
 
+/* Letters that look the same small and large, but for their size. */
+export const ALIKE = /^[cklopsuvwxz](?=\p{Ll}{2})/u;
+/* "overland Park, KS 66210", with nothing before it. */
+function mendTown([first, second, ...rest]: Print[]): void {
+  if (!second || !isCity(second) || !ALIKE.test(first.core)) return;
+  if (rest.length < 4 && rest.some(({ core }, at) => at && ZIP.test(core)))
+    change(first, first.core[0].toUpperCase() + first.core.slice(1), false);
+}
+
 /* ---- "2847 Stuart 5treet", "P.0. 8ox 12", "5uite 400" ---- */
 
 /* A street word, a unit's or "Box" with characters misread, in the case it was printed in. */
@@ -181,6 +190,7 @@ export function placesMended(page: Page): Page {
     const phrases = line.map((phrase) => joinState(phrase.words.map(printOf)));
     const all = phrases.flat();
     for (let at = 2; at < all.length; at += 1) mendState(all[at - 2], all[at - 1], all[at]);
+    phrases.forEach(mendTown);
     phrases.forEach(mendStreet);
     return all.map(({ word }) => word);
   });

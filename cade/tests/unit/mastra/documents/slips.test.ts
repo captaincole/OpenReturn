@@ -181,9 +181,27 @@ describe("a number that OCR misread", () => {
       "Z666-4738",
       "PO1847293",
       "WX-STU-TOe19384",
+      /* With a speck in it, taken for a point or a comma. */
+      "666-47-5,279",
+      "66.6-4.7-5,279",
+      "885.7-053208",
     ]) {
       const { text } = await shown(scanOf([[40, 100, 9, `See ${value} here`]]));
       expect(text.replace(/\[\w+-1\]/, ""), value).toMatch(/^See (?:PR\.)?(?: \(\?\))?%? here$/);
+    }
+  });
+
+  it("hides a number that came out in pieces, of which OCR was not sure", async () => {
+    const pieces = ["4120? y? 479100?", "a 327? Employee? 5.0468?", "412? 8.3? 5067?"];
+    for (const label of ["a Employee's SSA number", "a Ernpl0yee S9A nunber", "Year"]) {
+      for (const value of pieces) {
+        const { text } = await shown(scanOf(boxed(label, value)));
+        expect(text.split("\n")[1], value).toMatch(/^(?:a )?\[\w+-1\] \(\?\) +148,500.00$/);
+      }
+    }
+    for (const value of ["1099? NEC 2024?", "2024? 1040? 1545-0074?", "12,500? 4,870?"]) {
+      const { text } = await shown(scanOf(boxed("Form", value)));
+      expect(text).not.toMatch(/\[/);
     }
   });
 
@@ -222,6 +240,7 @@ describe("a number that OCR misread", () => {
     expect(await shownOf("CRC-NPL-2018-77364")).toBe("Account number: [ACCT-1]");
     expect(await shownOf("CRC-NPL-2U18-77364")).toBe("Account number: [ACCT-1] (?)");
     expect(await shownOf("7849-201g-AC")).toBe("Account number: [ACCT-1] (?)");
+    expect(await shownOf("PR-7849-201 g-AC")).toBe("Account number: [ACCT-1] (?)");
   });
 });
 
@@ -252,6 +271,8 @@ describe("what OCR read that is no such number", () => {
     "1-800-829-1040",
     "$100,001\u2013$150,000",
     "1250 -3375",
+    "$1,000-2,500",
+    "section 1.263A-4",
     "1040/1040-SR",
     "12.3456",
   ])("stays as it was, with and without a label near: %s", (value) => {

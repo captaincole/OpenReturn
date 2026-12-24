@@ -79,7 +79,7 @@ const CODE =
   /(?<![\w$/-]|\d\.)(?:[A-Z]{2,}-[A-Z]{2,} \d{6,}|[A-Z\d]+(?: ?\|?-\|? ?[A-Z\d]+)+(?:[a-z]\w*)?)(?![\w/])/g;
 const DATED = /\b(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\b/;
 /* A form's name, a year, and the number that the OMB gave a form. */
-const FORMS =
+export const FORMS =
   /(?<!\d)(?:(?:1545|0960)-\d{1,4}|19\d\d|20\d\d|10(?:40|65|95|98|99)|1120|5498|8949)(?!\d)/g;
 const isOwn = (raw: string) => digitCount(raw.replace(FORMS, "")) > 3;
 const isCode = (raw: string) =>
@@ -174,7 +174,7 @@ function restOf(text: string, groups: Group[]): Shape | undefined {
     stateBefore(text, start) ||
     !isOwn(asDigits(raw)) ||
     /* A section of the regulations: "1.6050S-1". */
-    /^\d{1,3}\.\d/.test(raw);
+    /^\d{1,3}\.\d{3,4}[A-Z]?-/.test(raw);
   if (!isJoined || size < 7 || digitCount(raw) < 6 || isOther) return undefined;
   return { kind: "ID", start, end, groups: groups.length };
 }

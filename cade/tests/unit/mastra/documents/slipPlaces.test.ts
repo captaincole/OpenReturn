@@ -64,6 +64,7 @@ describe("an address that OCR misread", () => {
     ]),
     [["Anchorage, AK 9.9508"], ["{Anchorage}, AK {99508}"]],
     [["Anchorage AK 99,508"], ["{Anchorage} AK {99508}"]],
+    [["overland Park, KS 66210"], ["{Overland Park}, KS {66210}"]],
     [["9,545 Quail Hollow Rd"], ["{9545 Quail Hollow Rd}"]],
   ])("%j", (lines, expected) => expect(shown(...lines)).toEqual(expected));
 
