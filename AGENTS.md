@@ -6,7 +6,7 @@ This file is the guide for every coding agent and every person who works in this
 
 **OpenReturn** is an open-source desktop app: twin agents, Cade and Canon, prepare your US federal and California return or estimate on your own computer. Target user has W-2 income of $400k+/yr and $2–5M in investable assets, often with RSUs, K-1s, rental property, multi-state or foreign exposure, crypto, and meaningful charitable giving.
 
-**The desktop app (`desktop/`) is the product, and the only app.** It runs Cade, Canon and the engine in one process, for one person, with no login. The old web app is deleted (2026-12-24). Cade and Canon can still start as Mastra servers, for Studio's traces only: nothing in the product calls them, and they will go too. Build nothing on them.
+**The desktop app (`desktop/`) is the product, and the only app.** It runs Cade, Canon and the engine in one process, for one person, with no login. The old web app is deleted (2026-12-24). Cade and Canon can still start as Mastra servers: nothing in the product calls them, and they will go too. Build nothing on them.
 
 The twin agents:
 
@@ -128,6 +128,7 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm
 npm --prefix desktop run e2e                # drives the real window; no model
 npm --prefix desktop run e2e:app            # leaves one test window open, with its own empty data, for many e2e runs
 npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
+npm --prefix desktop run trace              # what Cade did in his last turns: steps, times, tokens, errors
 npm --prefix desktop run pictures           # takes the pictures of the guides again (static/screenshots/desktop-*.png)
 ```
 
@@ -153,7 +154,7 @@ npm run decisions    # copies every form's DECISIONS.md rows into docs/rule-deci
 
 **Cade or Canon as a server,** to watch an agent run in Mastra Studio: `npm run dev:canon` (Studio at :4112) and `npm run dev` (Cade, Studio at :4111). Their data is in `cade/.data/` and `canon/.data/`, apart from the desktop app's. Cade answers only when `cade/.data/app.db` has a user, and the deleted web app was what made one: on a new machine every request gets a 401.
 
-All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and the desktop app reads it. The app keeps its data in `desktop/.data/`: `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. Cade as a server keeps its data in `cade/.data/`:
+All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and the desktop app reads it. The app keeps a person's returns outside the code, in the system's folder for the app's data (on a Mac `~/Library/Application Support/org.openreturn.desktop/`; `returns_folder` in `desktop/src-tauri/src/lib.rs`). It holds real tax data: an agent never opens, copies or deletes it unless Andrew asks, and gives a test window its own `OPENRETURN_DESKTOP_DATA_DIR`. It has `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. Cade as a server keeps its data in `cade/.data/`:
 
 | file | contents | owner |
 | --- | --- | --- |
@@ -173,7 +174,7 @@ The desktop app has no env file and no login: a person sets the model and the ke
 
 ## First run / factory reset
 
-**Desktop app:** close it and delete `desktop/.data/`. The first screen then asks for a model, and **Settings** can export a backup before you delete anything.
+**Desktop app:** close it and delete its data folder (above). The first screen then asks for a model, and **Settings** can export a backup before you delete anything.
 
 **Cade as a server:** `npm run reset` wipes its data (app.db, mastra.db, documents/, and Canon's mastra.db, whose ground-run snapshots carry the facts Cade sent) while **preserving corpus.db** (rebuilding it costs Haiku money for contextualization). It does not touch the desktop app's data.
 
@@ -183,9 +184,9 @@ We're building agent + UI together. When changes touch both, expect to:
 
 1. **Edit code** (agents in `cade/src/mastra/` and `canon/src/`, screens in `desktop/src/ui/`).
 2. **Watch logs** for errors. The places to look:
-   - **The app's own log** — the terminal of `npm run desktop`, and the page's console (right-click, Inspect Element, in a development run). The Ledger shows each fact, each decision and Canon's audit trail.
-   - **Mastra log** — backend errors, agent traces, tool-call output. When Claude runs mastra in the background it writes to that background task's output file; otherwise it's whatever terminal you started `npm run dev` in.
-   - **Mastra Studio** at http://localhost:4111 (Canon's at :4112) — the **Observability** tab shows full agent traces (which tools fired, with what args, in what order). This is the right place to debug "why did Cade do X?": the desktop app keeps no traces yet.
+   - **What Cade did** — the return's Ledger, **Activity** tab: each turn with its model calls and tool calls, their input, output, time, tokens and error (`desktop/src/core/trace.ts`). This is the right place to debug "why did Cade do X?". `npm --prefix desktop run trace` prints the last turns in a terminal, with no word of the conversation; `--full` prints everything, so an agent uses it for made-up people only, with `OPENRETURN_DESKTOP_DATA_DIR` set to the test window's folder. `-- --calls` lists the calls of Canon's judges and the document readers.
+   - **What Canon did** — the Ledger's Decisions tab, a decision's audit trail.
+   - **Errors no screen showed** — `npm --prefix desktop run trace -- --log`, the terminal of `npm run desktop`, and the page's console (right-click, Inspect Element, in a development run).
 3. **Verify the change in the desktop app.**
 
 ### Claude verifies the desktop app in its own window
@@ -195,6 +196,7 @@ After a change to a screen, a tool, or anything the page runs, drive the real wi
 - `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
 - A flow with a model needs a key. Ask Andrew to start `npm --prefix desktop run e2e:app` with one, then run `npm --prefix desktop run e2e:intake`, or your own spec, against that window. Never read the key. The window's data folder is emptied at each start.
 - The test window may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
+- **A covered or minimized window gets no frames, and its timers run about 3 times a second** (macOS). Work in the page must wait for neither: a person starts Cade and goes to another app. Drawing goes through `drawEvenCovered` (`desktop/src/core/coveredWindow.ts`), and forms through `engine/src/render/pdfIo.ts`.
 - A window behind others pauses its color transitions. `screenshot()` in `desktop/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
 
 ### The pictures of the guides come from a command

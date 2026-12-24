@@ -74,7 +74,7 @@ cade/
 └── tests/            unit and integration tests (tests/README.md)
 ```
 
-A server's data stays in `cade/.data/` (the desktop app keeps its own in `desktop/.data/`): `app.db` (facts, decisions, filings), `mastra.db` (conversation memory) and `documents/`.
+A server's data stays in `cade/.data/` (the desktop app keeps its own outside the code): `app.db` (facts, decisions, filings), `mastra.db` (conversation memory) and `documents/`.
 
 ## Test it
 
