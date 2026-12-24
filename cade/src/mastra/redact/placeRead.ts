@@ -47,7 +47,7 @@ const REACH = 9;
 /* Where somebody lives or a property stands: "I live in Denver, CO", but not "the Denver, CO sales tax". */
 const LIVED = /^(?:live[sd]?|living|reside[sd]?|residing|mov(?:ed|ing|e)|relocated|born|raised)$/i;
 const LIVES =
-  /\b(?:liv(?:e[sd]?|ing)|resid\w+|mov(?:ed?|ing)|relocat\w+|homes?|house|condo|apartment|propert(?:y|ies)|rentals?|office|based|located|born|address(?: is)?)\b[^.;:!?]{0,40}$/i;
+  /\b(?:liv(?:e[sd]?|ing)|resid\w+|mov(?:ed?|ing)|relocat\w+|homes?|house|condo|apartment|propert(?:y|ies)|rentals?|office|based|located|born|address(?: is)?)\b[^.;:!?]{0,40}$|\b(?:in|near) $/i;
 
 interface Anchor {
   city: number;

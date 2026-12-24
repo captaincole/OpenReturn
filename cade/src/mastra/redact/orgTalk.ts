@@ -13,7 +13,7 @@ import { fold, hasCapital, isEverydayText, isOwnText, isOwnWord, MONTH } from ".
  */
 
 /* `explicit: false`: it may as well be a person, whom names.ts knows better. */
-export type Span = Pick<Found, "start" | "end"> & { explicit?: boolean; kind?: "NAME" };
+export type Span = Pick<Found, "start" | "end"> & { explicit?: boolean; kind?: "NAME" | "CITY" };
 
 /* "a W-2 from Acme", "I work at Best Buy", "1099s from Schwab and Fidelity". */
 const FORMS =
@@ -103,6 +103,21 @@ function phraseAt(src: string, start: number, strict = false): Span | undefined 
   return { start, end: start + (both ? words.join(" ") : words[0]).length };
 }
 
+/*
+ * "Amazon, Seattle WA": after a firm and a comma stands where it is. The town ends the list,
+ * and the state stays, since it decides the return.
+ */
+const TOWN = new RegExp(
+  `(${NAME_WORD}(?: ${NAME_WORD}){0,2}?),? (\\p{Lu}\\p{L}+(?: \\p{Lu}\\p{L}+)?)`,
+  "uy",
+);
+function townAt(src: string, start: number): Span | undefined {
+  TOWN.lastIndex = start;
+  const [, town, state] = TOWN.exec(src) ?? [];
+  const isTown = town && (isState(state) || isState(state.split(" ")[0]));
+  return isTown ? { start, end: start + town.length, kind: "CITY" } : undefined;
+}
+
 /* The names from `start` on: "Kroger, Target and Meijer". */
 function listAt(src: string, start: number, strict = false): Span[] {
   const found: Span[] = [];
@@ -113,6 +128,8 @@ function listAt(src: string, start: number, strict = false): Span[] {
     const next = AND_ANOTHER.exec(src.slice(span.end, span.end + 8));
     if (!next) break;
     at = span.end + next[0].length;
+    const town = next[0] === ", " ? townAt(src, at) : undefined;
+    if (town) return [...found, town];
   }
   return found;
 }

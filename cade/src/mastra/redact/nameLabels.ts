@@ -22,7 +22,8 @@ const THING =
 
 const words = (list: string) => `(?:${list})s*`;
 const NOBODY = new RegExp(
-  `\\b(?:${THING}) names?\\b|\\bnames? of (?:the |each |a )?(?:\\w+ )?(?:${THING})\\b`,
+  /* "Tax classification of the entity/individual whose name is entered on line 1" */
+  `\\bclassification\\b|\\b(?:${THING}) names?\\b|\\bnames? of (?:the |each |a )?(?:\\w+ )?(?:${THING})\\b`,
 );
 const FIRST_LAST =
   /\b(?:first|last|middle|full|legal|maiden|given|family|sur|birth|former|prior|previous) ?names?\b|\bname (?:first|last|middle|suffix|at birth)\b/;

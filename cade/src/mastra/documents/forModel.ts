@@ -2,7 +2,7 @@ import type { Tokenizer } from "../db/idVault";
 import { findIds, TooManyValues } from "../redact/find";
 import { type Found, labelFromPrint } from "../redact/idFields";
 import { boxedIds, namedIds } from "../redact/idPrinted";
-import { Claims, cusipValid, UNSURE } from "../redact/idText";
+import { Claims, cusipValid, isSold, UNSURE } from "../redact/idText";
 import { fieldKind, type Kind, KINDS } from "../redact/kinds";
 import { misreadNames } from "../redact/knownNames";
 import { isStreet } from "../redact/placeWords";
@@ -144,8 +144,9 @@ function prepared(page: Page) {
     text,
     words,
     scanned: words.some((word) => word.ocr),
-    boxed: [...namedIds(text), ...foundInBoxes(boxes, text), ...hidden].filter(({ start, end }) =>
-      isPrivate(text.slice(start, end)),
+    boxed: [...namedIds(text), ...foundInBoxes(boxes, text), ...hidden].filter(
+      ({ start, end, explicit }) =>
+        isPrivate(text.slice(start, end)) && (explicit || !isSold(text, start, end)),
     ),
     whole: (value: string) => isWhole(value) && isPrivate(value),
     rows: rowsOn(layout),

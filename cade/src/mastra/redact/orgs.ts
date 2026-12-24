@@ -3,7 +3,7 @@ import type { OnPage } from "./find";
 import { type Cell, rowsOf } from "./grid";
 import type { Found } from "./idFields";
 import { labelFromPrint } from "./idFields";
-import { type Reading, TOKEN_CHAR } from "./idText";
+import { inSales, type Reading, TOKEN_CHAR } from "./idText";
 import { fieldKind } from "./kinds";
 import { FIRM, FORM_WORDS, nameLabel } from "./nameLabels";
 import { COMPANY, ENDING_WORDS, hasEnding, isSure, MAY_END, OF_PLACE } from "./orgEndings";
@@ -173,7 +173,8 @@ function isHolding(src: string, { start, end }: Span): boolean {
   return (
     HOLDING.test(lines[0]) ||
     /^\s*(?:cusip|symbol|ticker)\b/i.test(next) ||
-    OWNED.test(src.slice(Math.max(0, start - 60), start))
+    OWNED.test(src.slice(Math.max(0, start - 60), start)) ||
+    (/\d\.\d{2}(?!\d)/.test(`${lines[0]}\n${next}`) && inSales(src, start))
   );
 }
 
@@ -182,7 +183,7 @@ function isHolding(src: string, { start, end }: Span): boolean {
  * LLC", "28 A  Acme LP", "BUY 50 ABC Corp". That "84 Lumber" is shown its 84 gives nothing away.
  */
 const LEAD =
-  /^(?:(?:(?:part|line|box|item|column) (?:[ivx]{1,4}|\d{1,2}[a-z]?)|\d{1,2} ?[a-d]|\d{1,3}(?= \p{Lu})|bought|sold|buy|sell|the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|if|does|did|has|have|can|could|would|should|since|when|because|but|also|both|then|yes|no|hi|hello|thanks|got|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
+  /^(?:(?:(?:part|line|box|item|column) (?:[ivx]{1,4}|\d{1,2}[a-z]?)|\d{1,2} ?[a-d]|\d{1,3}(?= \p{Lu})|bought|sold|buy|sell|shs?\.?|the (?:partnership|company|corporation|bank|lender|employer|payer),|member|manager|partner|owner|trustee|agent|employer|payer|lender|filer|issuer|attn|dear|this|that|if|does|did|has|have|can|could|would|should|since|when|because|but|also|both|then|yes|no|hi|hello|thanks|got|a|an|from|to|by|with|at|my|our|your|and|or|for|of|in|is|was|re|dba|copy|form) )+(?=\p{Lu}|\d)/iu;
 /* "Director of Giving, Alder Rescue": only a firm of partners has a comma in it, "Baker, Lee & Roy LLP". */
 const beforeComma = (phrase: string) =>
   isSure(phrase) || phrase.includes("&") ? 0 : (/^.*, /.exec(phrase)?.[0].length ?? 0);

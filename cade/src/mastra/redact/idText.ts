@@ -213,6 +213,11 @@ export function abaChecksumValid(digits: string): boolean {
   return total % 10 === 0;
 }
 
+/* Whether a list of sales stands here, as a 1099-B or a broker has it: its head is some way above. */
+const SALES = /\bcusip\b|\bdate sold\b[^]*\bproceeds\b|\bproceeds\b[^]*\bdate sold\b/i;
+export const inSales = (src: string, start: number) =>
+  SALES.test(src.slice(Math.max(0, start - 6000), start));
+
 /* A CUSIP by its check digit: the public number of a security, nine digits and letters. */
 export function cusipValid(cusip: string): boolean {
   if (!/^[0-9A-Z*@#]{8}\d$/.test(cusip)) return false;
@@ -262,3 +267,6 @@ export class Claims {
     return true;
   }
 }
+/* Nine digits that no label calls anything, in such a list: what was sold, and nobody's number. */
+export const isSold = (src: string, start: number, end: number) =>
+  cusipValid(src.slice(start, end)) && inSales(src, start);

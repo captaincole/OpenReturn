@@ -238,6 +238,37 @@ describe("the name of a company", () => {
   });
 });
 
+describe("where a firm is", () => {
+  const kinds = (text: string) => findIds(text).map(({ kind, value }) => `${kind} ${value}`);
+  it.each([
+    ["I work at Amazon, Seattle WA", ["ORG Amazon", "CITY Seattle"]],
+    ["a W-2 from Okonedo Foods, Everett, WA", ["ORG Okonedo Foods", "CITY Everett"]],
+    ["a W-2 from Acme, Portland Oregon", ["ORG Acme", "CITY Portland"]],
+    ["I worked in Spokane, WA", ["CITY Spokane"]],
+    ["I worked at Kroger, Target", ["ORG Kroger", "ORG Target"]],
+    ["I bank with Chase, Texas", ["ORG Chase"]],
+  ])("%j", (text, expected) => expect(kinds(text)).toEqual(expected));
+});
+
+describe("in a list of sales", () => {
+  /* Real CUSIPs of nine digits: they pass their own check digit, as one SSN in ten does. */
+  it.each(["Security name / CUSIP", "Symbol    Security ID    Date sold    Proceeds"])(
+    "what was sold is no employer, and its number no SSN: %j",
+    (head) => {
+      const text = `${head}\nDEERE & CO  244199105   03/14/2025   42,825.68\nPFIZER INC  717081103   03/14/2025   12.00`;
+      expect(findIds(text)).toEqual([]);
+      expect(findIds(`${text}\nSSN 666129518, 666-22-9518`)).toHaveLength(2);
+      expect(findIds(`${text}\nSSN: 244199105`)).toHaveLength(1);
+    },
+  );
+  it("the class of a business on a W-9 is none", () => {
+    const label = labelFromPrint(
+      "3a Check the box for federal tax classification of the entity/individual whose name is entered on line 1.",
+    );
+    expect(findIds("Individual / Sole proprietor / SMLLC", label)).toEqual([]);
+  });
+});
+
 describe("a number or a trade before the name", () => {
   it.each([
     ["1 Okonedo National Bank      45.12", ["Okonedo National Bank"]],
