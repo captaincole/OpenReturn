@@ -1,3 +1,5 @@
+import { walk } from "./grid";
+import { labelFromPrint } from "./idFields";
 import { TOKEN_CHAR } from "./idText";
 import {
   cityStart,
@@ -16,6 +18,7 @@ import {
   streetWords,
   unitWords,
 } from "./placeForms";
+import { saidBy } from "./placeLabels";
 import { isEnd, type PlaceCell, type PlaceWord } from "./placeLines";
 import { addAbove, IS_ZIP, ROUND, type Scan, stateWords, textOf } from "./placeScan";
 import {
@@ -229,11 +232,19 @@ function addFirstWord(scan: Scan, cell: PlaceCell): void {
     scan.add("CITY", words, words.length - 1, words.length);
 }
 
-/* "Walmart  TX  75210", each word by itself: a row of a table, and a town only after its street. */
-const isRow = (scan: Scan, cell: PlaceCell, city: number, at: number) =>
-  city === 0 &&
-  /^ {2,}$/.test(scan.src.slice(cell.words[at - 1].end, cell.words[at].start)) &&
-  !addAbove(scan, cell);
+/*
+ * "Walmart  TX  75210", each word by itself: a row of a table, and a town only after its street
+ * or under a label for one. "RENO  NV 89501" is a town, with a slip or a form's own gap in it.
+ */
+function isRow(scan: Scan, cell: PlaceCell, { city, zip }: Anchor, at: number): boolean {
+  const { words } = cell;
+  const isApart = (next: number) =>
+    /^ {2,}$/.test(scan.src.slice(words[next - 1].end, words[next].start));
+  if (city > 0 || !isApart(at) || (zip && !isApart(zip)) || addAbove(scan, cell)) return false;
+  for (const { cell: over, isEmpty } of walk(scan.rows, cell.line, cell, -1))
+    if (!isEmpty) return !over || !saidBy(labelFromPrint(textOf(over.words)));
+  return true;
+}
 
 /* Every address or part of one that a cell holds. */
 export function readCell(scan: Scan, cell: PlaceCell, answer = false): void {
@@ -271,7 +282,7 @@ export function readCell(scan: Scan, cell: PlaceCell, answer = false): void {
     }
     const anchor = anchorAt(scan, words, at, from);
     const abroad = anchor ? 0 : addAbroad(scan, words, at, from);
-    if (anchor ? !street && isRow(scan, cell, anchor.city, at) : !abroad) {
+    if (anchor ? !street && isRow(scan, cell, anchor, at) : !abroad) {
       at += 1;
       continue;
     }

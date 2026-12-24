@@ -157,6 +157,12 @@ describe("an address by its form", () => {
       "{PO BOX 5518}            48,210.55\n{FORT COLLINS} CO  {80524}            2 Federal tax",
       "{PO BOX 5518}    48,210.55\n{FORT COLLINS} CO  {80524}    2 Federal tax",
       "Walmart  TX  75210  4310",
+      "W-2s:\nKroger  CO  80524",
+      /* The gap of a form before the state, or of its columns, under a label for a town. */
+      "City or town, state or province, country, and ZIP or foreign postal code\n{FORT COLLINS}  CO {80524}",
+      "City or town, state or province, country, and ZIP or foreign postal code\n{RENO}  NV  {89501}",
+      "Return address\n{RENO}   NV {89501-1234}",
+      "Here you go:\n{RENO}  NV {89501}",
       "Employer      State   Wages\nWalmart Inc   TX      75210\nTarget        TX       4310",
       /* With no state, as the last line under a street with a name or a label. */
       "Okonedo Adeyemi\n{789 Elm St}\n{Springfield} {62704}",
