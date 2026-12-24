@@ -12,15 +12,24 @@ import { pathToFileURL } from "node:url";
 const { resolve } = createRequire(import.meta.url);
 
 /*
+ * What a program needs of its computer: where files and libraries are. The other process opens
+ * files that may be hostile, so it gets nothing else that the server has, such as an API key or
+ * what its own Node is told to load or listen on.
+ */
+const NEEDED =
+  "PATH HOME TMPDIR TEMP TMP SystemRoot LD_LIBRARY_PATH NODE_PATH NAPI_RS_NATIVE_LIBRARY_PATH";
+const environment = () =>
+  Object.fromEntries(NEEDED.split(" ").map((name) => [name, process.env[name]]));
+
+/*
  * How to run a module in a process of its own. A server that is packed as one program is not
  * itself a Node, and names one in READER_NODE_PATH; Electron is one when it is told to be.
- * What the server's own Node is told to load or listen on is not for the other process.
  */
 export const nodeFor = (module: string) => ({
   execPath: process.env.READER_NODE_PATH || process.execPath,
   /* From source, as in a test: a built server has no TypeScript left. */
   execArgv: module.endsWith(".ts") ? ["--import", pathToFileURL(resolve("tsx")).href] : [],
-  env: { ...process.env, NODE_OPTIONS: "", ELECTRON_RUN_AS_NODE: "1" },
+  env: { ...environment(), ELECTRON_RUN_AS_NODE: "1" },
   windowsHide: true,
 });
 
