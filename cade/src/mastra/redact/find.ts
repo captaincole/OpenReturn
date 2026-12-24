@@ -218,7 +218,10 @@ export function findIds(text: string, context = ""): IdMatch[] {
   return findAllIds(text, [], context);
 }
 
-/* The same, plus every value in `known` (the vault's entries) wherever it appears. */
+/*
+ * The same, plus every value in `known` (the vault's entries) wherever it appears. Pass that
+ * list itself: what is made of it is kept with it, and a copy would have it made again.
+ */
 export function findAllIds(
   text: string,
   known: ReadonlyArray<KnownId>,

@@ -62,9 +62,9 @@ With `REDACT_IDS=1` (or `true`, `on`) no file goes to a model. Cade reads an upl
 | --- | --- | --- |
 | `[SSN-1]`, `[ITIN-1]`, `[ATIN-1]`, `[EIN-1]`, `[TIN-1]` | A tax ID: SSN, ITIN, ATIN, EIN, or another one such as a payer's TIN or a PTIN. A masked SSN (`XXX-XX-3826`) is one token too | The last four characters |
 | `[RTN-1]`, `[ACCT-1]` | A bank routing number, an account number | The last four |
-| `[ID-1]` | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a policy, claim, loan or member number | The last four |
+| `[ID-1]` | A labeled identifier of six characters or more, or a PIN: a W-2 control number, a driver's license, a policy, claim, loan or member number | The last four |
 | `[NAME-1]` | One word of a person's name, so a first and a last name are two tokens. An initial and a suffix (Jr, III) stay | The name |
-| `[ORG-1]` | An employer or a payer. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond | The name |
+| `[ORG-1]` | A company, a school or another organization: an employer, a payer, a lender, a daycare, a charity. A public body stays, because the tax turns on it: the US Treasury, a state agency, a city that issued a bond | The name |
 | `[ADDR-1]`, `[CITY-1]`, `[ZIP-1]` | A street line, a city, a ZIP code. The state stays, because it decides the return | The address |
 | `[PHONE-1]`, `[EMAIL-1]` | A phone number, an email address. The help lines of the IRS and other public offices stay | The number or address |
 | `[DOB-1982-1]` | A date of birth. The year stays, because age rules need it | The date |
@@ -83,6 +83,23 @@ A token belongs to one filing and stays the same from turn to turn, so the model
 
 ### What is not covered
 
+It misses some values, names and employers most of all. Measured in December 2026 on made-up people who had nothing on file yet, which is the hardest case: a value that is on file is looked for in every later text.
+
+| Still readable to the model, all or in part | In 295 chat messages | On 204 digital forms |
+| --- | --- | --- |
+| Tax IDs, bank account and routing numbers, phone numbers, emails | 0 of 54 | 0 of 528 |
+| Dates of birth | 2 of 22 | 0 of 36 |
+| Names of the taxpayer and the family | 26 of 197 | 43 of 648 |
+| Names of others on a form: a doctor, an officer, a payroll clerk | | 56 of 132 |
+| Street lines | 1 of 29 | 0 of 478 |
+| Cities | 13 of 44 | 21 of 485 |
+| Employers, payers, lenders | 30 of 83 | 45 of 312 |
+| License, policy, claim and like numbers | 4 of 9 | 24 of 144 |
+
+Scans and photos do worse than digital files, faxes worst. Of 60 new pictures, 8 were refused. Something private could be read on 2 of the 20 phone photos, 6 of the 19 office scans and 5 of the 13 faxes that were read.
+
+What is missed, and what stays on purpose:
+
 - **A name or an address that nothing points to.** A name is found by a label ("Employee's name"), by the field or the question it answers, or because the filing holds it already. "My neighbor Tom lent me $5,000" reaches the model as you typed it. So does a city with no state or ZIP code after it in most sentences ("a place in Oakland").
 - **A company that only its name gives away.** One is found by a label, by the last word of its name ("Acorn Dental", "First Republic Bank"), at the head of a document or over its address, and by what is said of it ("my 1099 from", "sent me a W-2", "my broker is"). "We like Costco" stays. So does a name that is an ordinary word where the cue is weak ("my Discover card"), and a security that someone holds, because the return names it
 - **A name that is also a word.** Grant, Page or Will is covered in a field for a name, in your answer when Cade asks for one, after words like "my last name is" or "my son", and next to another part of the name. It stays anywhere else.
@@ -92,15 +109,16 @@ A token belongs to one filing and stays the same from turn to turn, so the model
   - A bank account number is covered once you say what it is ("account number 4455667788"), name a bank account near eight digits or more ("checking at Chase, 4455667788"), or give it in answer to Cade's question. Seven digits or fewer inside a longer answer ("Capital One 8977881") stay.
   - Eight digits that read as a date ("Chase 10121985") need the label, or else the question or the word "routing" on the line and no other account number in the message.
   - A tax ID with unusual spacing and no label ("666 123 456", "12 3456789") stays; "SSN 666 123 456" is covered.
+  - The end of a number ("the last four are 9917") and a foreign account number (IBAN) stay.
 - **Text pasted from a form.** A label covers the one number beside it, so an account, policy, state ID or control number that the paste moved away from its label can stay readable. A tax ID written with its dashes doesn't depend on a label. An upload doesn't have this problem: upload the form instead.
-- **A misread scan.** Text recognition can take one digit for another without a mark. Check the numbers on the return against your documents.
+- **A misread scan.** Text recognition can take one digit for another without a mark. Check the numbers on the return against your documents. A name, a town or a number is hidden by its look, its label or what stands beside it, so where it and those were misread too, it stays as it was read. A letter or an X alone in its box can be missing with no word of it: check the box 12 codes and the boxes that are ticked. Handwriting is read badly or not at all.
 - **A request made to Canon directly.**
 - **Your data on disk.** `documents/` keeps each file, and `app.db` holds the facts and the token table (`id_vault`) as plain text.
 
 ### What else it changes
 
 - **Where it works.** In chat (your messages, replayed history, Cade's working memory), uploads, tool results, last year's return, Ask The Tax Code and the grounding requests to Canon.
-- **A last check.** Before a chat request leaves, Cade looks in it for what the filing holds: a tax ID or routing number, an all-digit account number of eight digits or more, a street line, or a first and a last name side by side. If one is still there the request is not sent, and the turn fails with a message that gives a count and no value.
+- **A last check.** Before a chat request leaves, Cade looks in it for what the filing holds: a tax ID, a routing or phone number, an all-digit account number of eight digits or more, an email address, a date of birth more than three years back, a street line, or a first and a last name side by side. It can't find what was never put on file. If one is still there the request is not sent, and the turn fails with a message that gives a count and no value.
 - **Logs.** Trace exports are off, and a log line reads "Details withheld (REDACT_IDS)", with the error's class when the logger is given the error itself.
 - **Turning it off.** Files go to the model again. Earlier conversations still hold tokens: tools keep resolving them and the chat keeps showing their values. A fact, assumption or decision that holds a literal token (`[ID-1]`) no vault entry stands behind is refused, on or off.
 
