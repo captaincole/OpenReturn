@@ -157,6 +157,66 @@ describe("where a value under a label begins and ends", () => {
     expect(names("Contact     Lee Banks     Office Manager")).toEqual(["Lee", "Banks"]);
   });
 
+  it("in the columns of two people, each row", () => {
+    const row = (...cells: string[]) =>
+      cells
+        .map((cell) => cell.padEnd(20))
+        .join("")
+        .trimEnd();
+    for (const [one, other] of [
+      ["Taxpayer", "Spouse"],
+      ["You", "Your spouse"],
+      ["Primary", "Secondary"],
+      ["Taxpayer 1", "Taxpayer 2"],
+      ["PRIMARY TAXPAYER", "JOINT FILER"],
+    ]) {
+      const table = [
+        row("", one, other),
+        row("First name", "Okonedo", "Grant"),
+        row("Last name:", "Adeyemi", "Price"),
+        row("Occupation", "Nurse", "Teacher"),
+      ].join("\n");
+      expect(names(table), other).toEqual(["Okonedo", "Grant", "Adeyemi", "Price"]);
+      const people = [
+        row("", "First name", "Last name"),
+        row(one, "Okonedo", "Adeyemi"),
+        row(other, "Grant", "Price"),
+      ].join("\n");
+      expect(names(people).sort(), other).toEqual(["Adeyemi", "Grant", "Okonedo", "Price"]);
+    }
+    /* With no head over them, by the one that is a name for sure. */
+    expect(names("Last name\tAdeyemi\tPrice\tFiling status\tJoint")).toEqual(["Adeyemi", "Price"]);
+    expect(names("First name     Last name     Age     Grade")).toEqual([]);
+    expect(names("Employee's name     Position     Hours")).toEqual([]);
+  });
+
+  it("up to the next label on its line", () => {
+    for (const label of ["Name:", "Recipient:", "Client:", "Received from:", "Recipient"])
+      for (const next of [
+        "Phone: 505-555-0186",
+        "TIN: 666-12-3456",
+        "Tax year 2024",
+        "Date 02/03/2025",
+        "Address: 12 Oak St",
+        "e-mail: x@example.org",
+      ])
+        expect(names(`${label} Okonedo Adeyemi ${next}`), `${label} ${next}`).toEqual([
+          "Okonedo",
+          "Adeyemi",
+        ]);
+    expect(names("Client: Okonedo Adeyemi Spouse: Haruki Price")).toEqual([
+      "Okonedo",
+      "Adeyemi",
+      "Haruki",
+      "Price",
+    ]);
+    expect(names("Last name: Price Phone: 505-555-0186")).toEqual(["Price"]);
+    expect(names("Total: 5\nClient: Okonedo Adeyemi")).toEqual(["Okonedo", "Adeyemi"]);
+    expect(names("Your signature: X   Your occupation: UX Research Consultant")).toEqual([]);
+    expect(names("Recipient: Grace Medical Center Account: 5")).toEqual([]);
+    expect(names("Payer: Colorado Department of Revenue")).toEqual([]);
+  });
+
   it("on the line for a signature, up to its date", () => {
     for (const label of ["ERO's signature", "Your signature", "Spouse's signature", "Signature X"])
       for (const gap of [" ", "    "])

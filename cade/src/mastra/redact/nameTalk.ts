@@ -1,3 +1,4 @@
+import { valueEnd } from "./columns";
 import { OPENING } from "./grid";
 import type { Found } from "./idFields";
 import { answersTo, asksYes } from "./idQuestion";
@@ -208,7 +209,8 @@ const isWhole = (src: string, start: number, { words, end }: Person) =>
   !!words[0]?.text.includes(" ") ||
   (words.length === 1 && /^\p{Lu}\. |\s\p{Lu}\.?$/u.test(src.slice(start, end)));
 
-function wholeAt(src: string, start: number, takes: Takes): Span[] {
+function wholeAt(text: string, start: number, takes: Takes): Span[] {
+  const src = text.slice(0, valueEnd(text, start));
   const person = personAt(src, start);
   const [first] = personAt(src, start, { small: true }).words;
   /* "it's dana" */

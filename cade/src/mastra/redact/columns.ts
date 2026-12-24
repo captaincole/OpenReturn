@@ -1,7 +1,10 @@
 import { type Cell, joined, OPENING, walk } from "./grid";
 import { labelFromPrint } from "./idFields";
-import { type NameLabel, nameLabel } from "./nameLabels";
+import { TOKEN_CHAR } from "./idText";
+import { FORM_WORDS, type NameLabel, nameLabel } from "./nameLabels";
 import { isHeading } from "./orgWords";
+import { personAt, type Piece } from "./people";
+import { isEverydayText, isGiven } from "./words";
 
 /*
  * What stands below a label or above an address, by the lines and columns of a text
@@ -43,21 +46,47 @@ function* valuesOf(rows: Cell[][], row: number, label: Cell): ReturnType<Labeled
   }
 }
 
-/* "Your signature: Magnus E. …": each label with a colon after it, and where its value starts. */
+/*
+ * Where the value at `start` ends, if on its line the next label follows close on a name:
+ * "Haruki Nakagawa TIN: …", "Haruki Nakagawa Date 02/03/2025", "Haruki Nakagawa Daughter: …".
+ */
+const NEXT_LABEL = /^ ?(?:[^\s:]+ ){0,3}[^\s:]*(?<!\d):/;
+const NUMBERED = new RegExp(`^(?:\\p{L}+ ){1,2}[#(]?[\\dXx*${TOKEN_CHAR}]`, "u");
+export function valueEnd(src: string, start: number): number {
+  const newline = src.indexOf("\n", start);
+  const line = newline < 0 ? src : src.slice(0, newline);
+  const { words, end } = personAt(line, start);
+  const isForm = ({ key }: Piece) => FORM_WORDS.has(key);
+  const isLast = ({ end: at, text, key }: Piece) =>
+    line[at] === ":" && isEverydayText(text) && !isGiven(key);
+  const label = words.findIndex((word, index) => index > 0 && (isForm(word) || isLast(word)));
+  const own = label < 0 ? words : words.slice(0, label);
+  const next = label < 0 ? end : words[label].start;
+  const rest = line.slice(next);
+  const isNext = NEXT_LABEL.test(rest) || (label > 0 && NUMBERED.test(rest));
+  return own.length > 0 && isNext && line[next] !== ":" ? own.at(-1)!.end : src.length;
+}
+
+/* "Your signature: Magnus E. …": each label with a colon after it, and where its value starts and ends. */
 const COLON = new RegExp(
   `((?:[^\\n|;:.,(]|\\([^\\n|;:()]{0,30}\\)){2,60}):[ \\t]*(?:${OPENING}[ \\t]*)*(?=\\S)`,
   "gu",
 );
-export const afterColonsIn = (src: string) =>
-  [...src.matchAll(COLON)].map(({ index, 0: { length }, 1: label }) => ({
-    label: labelFromPrint(
-      label
-        .trimEnd()
-        .split(/ {2,}|\t/)
-        .at(-1)!,
-    ),
-    start: index + length,
-  }));
+export function afterColonsIn(src: string) {
+  let last = 0;
+  return [...src.matchAll(COLON)].map(({ index, 0: { length }, 1: before }) => {
+    /* "Client: Haruki Nakagawa Spouse: …": the value before a label is none of it. */
+    const colon = index + before.length;
+    const label = src
+      .slice(last > index && last < colon ? last : index, colon)
+      .trim()
+      .split(/ {2,}|\t/)
+      .at(-1)!;
+    const start = index + length;
+    last = valueEnd(src, start);
+    return { label: labelFromPrint(label), start, end: last };
+  });
+}
 
 const LONGEST_LABEL = 160;
 /* Over a column that lists people one such word is enough: "Child    Date of birth". */
@@ -71,10 +100,34 @@ export const labeledIn = (rows: Cell[][]): Labeled[] =>
     }),
   );
 
-/* A label that stands before its values and not over them: "Contact    Dana Whitfield    Lee Okonedo". */
-const NAMES_BESIDE = /^(?:contact|name)s?:?$/i;
-export const besideLabelsIn = (rows: Cell[][]): Cell[][] =>
-  rows.filter(([first, ...cells]) => first && NAMES_BESIDE.test(first.text) && cells.length > 0);
+/*
+ * A label that stands before its values and not over them, with the cells behind it: "Contact
+ * Dana Whitfield    Lee Okonedo", and "Last name    Whitfield    Okonedo" in two people's columns.
+ */
+export interface Beside {
+  says: NameLabel;
+  cells: Cell[];
+  /* Whether a head over it names the other of two people: "Taxpayer    Spouse". */
+  isPair: boolean;
+}
+export const IS_OTHER =
+  /^(?:(?:your|joint|secondary|co-?) ?)?(?:spouse|husband|wife|partner|secondary|(?:joint|co-?|second(?:ary)?) ?(?:taxpayer|filer|owner|applicant|borrower|client)|(?:taxpayer|filer|person|client|owner) (?:2|b|two))(?: ?\(.*\))?:?$/i;
+/* The label is all of its cell: "Your signature: [NAME-1]" has its value already. */
+const NAMES_BESIDE = /^(?:[^:]*(?:name|signature)[^:]*|contacts?):?$/i;
+/* How far under its head a table of two people has their names, in lines. */
+const MOST_ROWS = 8;
+export function besideLabelsIn(rows: Cell[][]): Beside[] {
+  let head = -Infinity;
+  return rows.flatMap((cells, row) => {
+    if (cells.some(({ text }) => IS_OTHER.test(text))) head = row;
+    return cells.flatMap(({ text }, index) => {
+      if (index === cells.length - 1 || !NAMES_BESIDE.test(text) || text.length > 60) return [];
+      const says = nameLabel(labelFromPrint(text));
+      if (!says) return [];
+      return [{ says, cells: cells.slice(index + 1), isPair: row - head <= MOST_ROWS }];
+    });
+  });
+}
 
 const CITY = /^\p{L}[\p{L}.' -]+,? +[A-Z]{2},? +\d{5}(?:-\d{4})?$/u;
 const STREET =

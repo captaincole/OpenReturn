@@ -268,7 +268,9 @@ export function findOrgs({ src, from }: Reading, context: string, page?: OnPage)
       ? []
       : [
           ...inColumns(text, page !== undefined),
-          ...afterColonsIn(text).flatMap(({ label, start }) => byLabel(text, start, label, true)),
+          ...afterColonsIn(text).flatMap(({ label, start, end }) =>
+            byLabel(text.slice(0, end), start, label, true),
+          ),
           ...byEnding(text),
           ...orgsInTalk(text),
         ];

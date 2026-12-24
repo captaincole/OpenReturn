@@ -1,6 +1,8 @@
 import {
   addressLines,
+  type Beside,
   besideLabelsIn,
+  IS_OTHER,
   type Labeled,
   labeledIn,
   LONGEST_ADDRESS,
@@ -33,7 +35,7 @@ function whole(src: string, cell: Cell, listed = false): Person | undefined {
   return all && !hasFormWord(person) ? person : undefined;
 }
 
-/* An SSN, a date or a token in the same row: a table that lists people. */
+/* An SSN, a date or a token in the same row, or "Spouse" before it: a table that lists people. */
 const LISTED = new RegExp(`\\d{3}-\\d{2}-\\d{4}|\\d[-/]\\d{1,2}[-/]\\d|${TOKEN_CHAR}`);
 
 function underLabel(src: string, { label, says, values }: Labeled): Person[] {
@@ -41,7 +43,7 @@ function underLabel(src: string, { label, says, values }: Labeled): Person[] {
   const half = /\b(?:first|last) name\b/i.test(label);
   let isList = false;
   for (const { cell, row } of pastAddress(values())) {
-    const listed = LISTED.test(row.map(({ text }) => text).join(" "));
+    const listed = LISTED.test(row.map(({ text }) => text).join(" ")) || IS_OTHER.test(row[0].text);
     const person = whole(src, cell, listed);
     if (!person) break;
     /*
@@ -84,15 +86,28 @@ function overAddress(src: string, cells: Cell[]): Person[] {
   return found;
 }
 
-/* In a row of names with one for sure two words are another, whatever they are: "Name    Lee Okonedo    Per Oh". */
-function besideLabel(src: string, [label, ...cells]: Cell[]): Person[] {
-  const people = cells.flatMap((cell) => whole(src, cell) ?? []);
-  const isRow = /^name/i.test(label.text) && people.some(isSomeone);
-  return people.filter((person) => isSomeone(person) || (isRow && person.words.length > 1));
+/*
+ * In a row of names with one for sure the others are too, whatever they are: "Name    Lee
+ * Okonedo    Per Oh", "Last name    Okonedo    Price". A label that says no more than "name"
+ * may stand before other things, so there one word is none.
+ */
+function besideLabel(src: string, { says, cells, isPair }: Beside): Person[] {
+  const isHidden = ({ text }: Cell) => text.includes(TOKEN_CHAR);
+  const row: Person[] = [];
+  for (const cell of cells) {
+    if (isHidden(cell)) continue;
+    const person = whole(src, cell);
+    if (!person) break;
+    row.push(person);
+  }
+  const isPeople = says.said && says.who === "person";
+  if (isPair || (isPeople && (row.some(looksNamed) || cells.some(isHidden)))) return row;
+  const isRow = says.said && row.some(isSomeone);
+  return row.filter((person) => isSomeone(person) || (isRow && person.words.length > 1));
 }
 
 export const namesInColumns = (src: string, rows = rowsOf(src)): Person[] => [
   ...labeledIn(rows).flatMap((labeled) => underLabel(src, labeled)),
   ...overAddressesIn(rows).flatMap((cells) => overAddress(src, cells)),
-  ...besideLabelsIn(rows).flatMap((cells) => besideLabel(src, cells)),
+  ...besideLabelsIn(rows).flatMap((beside) => besideLabel(src, beside)),
 ];

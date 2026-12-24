@@ -230,9 +230,9 @@ function addFirstWord(scan: Scan, cell: PlaceCell): void {
 }
 
 /* "Walmart  TX  75210", each word by itself: a row of a table, and a town only after its street. */
-const isRow = (scan: Scan, cell: PlaceCell, city: number, at: number, from: number) =>
+const isRow = (scan: Scan, cell: PlaceCell, city: number, at: number) =>
+  city === 0 &&
   /^ {2,}$/.test(scan.src.slice(cell.words[at - 1].end, cell.words[at].start)) &&
-  !addBefore(scan, cell.words, from, city) &&
   !addAbove(scan, cell);
 
 /* Every address or part of one that a cell holds. */
@@ -271,7 +271,7 @@ export function readCell(scan: Scan, cell: PlaceCell, answer = false): void {
     }
     const anchor = anchorAt(scan, words, at, from);
     const abroad = anchor ? 0 : addAbroad(scan, words, at, from);
-    if (anchor ? !street && isRow(scan, cell, anchor.city, at, from) : !abroad) {
+    if (anchor ? !street && isRow(scan, cell, anchor.city, at) : !abroad) {
       at += 1;
       continue;
     }

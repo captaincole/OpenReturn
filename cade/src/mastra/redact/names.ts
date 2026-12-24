@@ -111,8 +111,8 @@ function inSerialized(src: string): Span[] {
 /* "Your signature: Magnus E. …   Your occupation: …": a label, a colon and a value in one line. */
 const LONGEST = 200;
 const afterColons = (src: string): Span[] =>
-  afterColonsIn(src).flatMap(({ label, start }) => {
-    const [value] = src.slice(start, start + LONGEST).split(/[\n\t|]/, 1);
+  afterColonsIn(src).flatMap(({ label, start, end }) => {
+    const [value] = src.slice(start, Math.min(end, start + LONGEST)).split(/[\n\t|]/, 1);
     return underLabel(src.slice(0, start + value.length), start, label, false);
   });
 

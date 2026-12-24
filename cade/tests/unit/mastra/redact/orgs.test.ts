@@ -122,6 +122,7 @@ describe("the name of a company", () => {
   it.each([
     ["Payer: Charles Schwab & Co., Inc.     Account: 12", ["Charles Schwab & Co., Inc."]],
     ["Employer: Best Buy", ["Best Buy"]],
+    ["Employer: Kestrel Mesa Phone: 505-555-0186", ["Kestrel Mesa"]],
     ["Employer  : Best Buy", ["Best Buy"]],
     ["Cottonwood Mineral Partners LP allocated it", ["Cottonwood Mineral Partners LP"]],
     ["held at Bank of America, N.A. since 2019", ["Bank of America, N.A."]],
