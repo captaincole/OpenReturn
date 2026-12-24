@@ -36,20 +36,10 @@ export interface Layout {
   lines: Phrase[][];
 }
 
-const height = ({ y0, y1 }: Word) => y1 - y0;
-const middle = ({ y0, y1 }: Word) => (y0 + y1) / 2;
-
-/* Words stand on one line when they share half the height of the lower one. */
-function linesOf(words: Word[]): Word[][] {
-  const lines: Word[][] = [];
-  for (const word of [...words].sort((left, right) => middle(left) - middle(right))) {
-    const first = lines.at(-1)?.[0];
-    const shared = first ? Math.min(first.y1, word.y1) - Math.max(first.y0, word.y0) : 0;
-    if (first && shared > Math.min(height(first), height(word)) / 2) lines.at(-1)!.push(word);
-    else lines.push([word]);
-  }
-  return lines.map((line) => line.sort((left, right) => left.x0 - right.x0));
-}
+/* How high something stands on the page. */
+type Level = Pick<Word, "y0" | "y1">;
+const height = ({ y0, y1 }: Level) => y1 - y0;
+const middle = ({ y0, y1 }: Level) => (y0 + y1) / 2;
 
 /*
  * A space in print is about a quarter of the letters' height, up to half in a
@@ -58,6 +48,45 @@ function linesOf(words: Word[]): Word[][] {
  */
 const WIDE = 0.9;
 const WIDE_INK = 1.3;
+
+/* Two things stand on one line when they share half the height of the lower one. */
+const isLevel = (one: Level, other: Level) =>
+  Math.min(one.y1, other.y1) - Math.max(one.y0, other.y0) >
+  Math.min(height(one), height(other)) / 2;
+
+/* The words that follow each other on one level, with no more than a space between them. */
+function runsOf(words: Word[]): Word[][] {
+  const runs: Word[][] = [];
+  for (const word of [...words].sort((left, right) => left.x0 - right.x0)) {
+    const run = runs.find((each) => {
+      const last = each.at(-1)!;
+      const near = WIDE * Math.min(height(last), height(word));
+      return Math.abs(word.x0 - last.x1) < near && isLevel(last, word);
+    });
+    if (run) run.push(word);
+    else runs.push([word]);
+  }
+  return runs;
+}
+
+/* A run goes on one line as a whole, by how high its words stand on average: each by itself may be nearer to the next line. */
+function linesOf(words: Word[]): Word[][] {
+  const mean = (run: Word[], side: "y0" | "y1") =>
+    run.reduce((sum, word) => sum + word[side], 0) / run.length;
+  const runs = runsOf(words)
+    .map((run) => ({ words: run, y0: mean(run, "y0"), y1: mean(run, "y1") }))
+    .sort((left, right) => middle(left) - middle(right));
+  const lines: (typeof runs)[] = [];
+  for (const run of runs) {
+    const first = lines.at(-1)?.[0];
+    if (first && isLevel(first, run)) lines.at(-1)!.push(run);
+    else lines.push([run]);
+  }
+  return lines.map((line) =>
+    line.flatMap((run) => run.words).sort((left, right) => left.x0 - right.x0),
+  );
+}
+
 function phrasesOf(line: Word[]): Word[][] {
   const phrases: Word[][] = [];
   for (const word of line) {

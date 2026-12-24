@@ -38,6 +38,22 @@ describe("layOut", () => {
     expect(text).toMatch(/^Austin, TX 78778 {2,}1,200\.00$/);
   });
 
+  /* A photo is a hair askew: the amount stands higher than the town, and nearly level with its state. */
+  it("keeps the words of one line together when what stands far off is higher", () => {
+    const word = (text: string, x0: number, x1: number, y0: number, y1: number) => ({
+      ...{ text, x0, x1, y0, y1 },
+      ocr: true as const,
+    });
+    const words = [
+      word("Boise,", 40, 65, 89.5, 97.7),
+      word("ID", 69, 77.5, 90, 96.5),
+      word("83706", 80.6, 105.8, 90, 96.5),
+      word("24,997.78", 391.7, 436.6, 84.5, 93.4),
+    ];
+    const { text } = layOut({ number: 1, width: 612, height: 792, words });
+    expect(text).toMatch(/^Boise, ID 83706(?:\n| {2,})/);
+  });
+
   it("knows where each phrase and word stands in the text", () => {
     const { text, lines } = layOut(twoBoxes);
     for (const phrase of lines.flat()) {
