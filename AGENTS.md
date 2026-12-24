@@ -184,7 +184,7 @@ We're building agent + UI together. When changes touch both, expect to:
 
 1. **Edit code** (agents in `cade/src/mastra/` and `canon/src/`, screens in `desktop/src/ui/`).
 2. **Watch logs** for errors. The places to look:
-   - **What Cade did** — the return's Ledger, **Activity** tab: each turn with its model calls and tool calls, their input, output, time, tokens and error (`desktop/src/core/trace.ts`). This is the right place to debug "why did Cade do X?". `npm --prefix desktop run trace` prints the last turns in a terminal, with no word of the conversation; `--full` prints everything, so use it for made-up people only. `-- --calls` lists the calls of Canon's judges and the document readers.
+   - **What Cade did** — the return's Ledger, **Activity** tab: each turn with its model calls and tool calls, their input, output, time, tokens and error (`desktop/src/core/trace.ts`). This is the right place to debug "why did Cade do X?". `npm --prefix desktop run trace` prints the last turns in a terminal, with no word of the conversation; `--full` prints everything, so an agent uses it for made-up people only, with `OPENRETURN_DESKTOP_DATA_DIR` set to the test window's folder. `-- --calls` lists the calls of Canon's judges and the document readers.
    - **What Canon did** — the Ledger's Decisions tab, a decision's audit trail.
    - **Errors no screen showed** — `npm --prefix desktop run trace -- --log`, the terminal of `npm run desktop`, and the page's console (right-click, Inspect Element, in a development run).
 3. **Verify the change in the desktop app.**

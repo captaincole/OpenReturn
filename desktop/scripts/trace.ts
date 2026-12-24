@@ -11,7 +11,8 @@
  * for made-up people, or for your own eyes. OPENRETURN_DESKTOP_DATA_DIR names another data folder.
  */
 import { existsSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 type Row = Record<string, string | number | null>;
@@ -19,7 +20,14 @@ type Row = Record<string, string | number | null>;
 const args = process.argv.slice(2);
 const has = (flag: string) => args.includes(flag);
 const count = Number(args.find((arg) => Number(arg) > 0) ?? 5);
-const folder = process.env.OPENRETURN_DESKTOP_DATA_DIR ?? resolve(import.meta.dirname, "../.data");
+/* The system's folder for the app's data, as Tauri names it (src-tauri/src/lib.rs, returns_folder). */
+function appDataFolder(): string {
+  const app = "org.openreturn.desktop";
+  if (process.platform === "darwin") return join(homedir(), "Library/Application Support", app);
+  if (process.platform === "win32") return join(process.env.APPDATA ?? homedir(), app);
+  return join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share"), app);
+}
+const folder = process.env.OPENRETURN_DESKTOP_DATA_DIR || appDataFolder();
 const file = join(folder, "openreturn.db");
 
 if (!existsSync(file)) {
