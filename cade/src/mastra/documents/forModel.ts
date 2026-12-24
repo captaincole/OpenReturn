@@ -115,9 +115,11 @@ function inColumns(text: string, changes: ReadonlyArray<Tokened>): string {
 /*
  * Words in square brackets are ours: a token, a note, where a document ends. So is
  * "--- Page". A page that prints "[SSN-1]" would have the taxpayer's own number taken for
- * what it says, so in its text both get another form, as long as they were.
+ * what it says, so in its text both get another form, as long as they were, also with a mark
+ * in them that nobody sees.
  */
-const OURS = /\[( *\p{L}{2}[^[\]\n]*)(\]?)|^( *)---(?= *(?:original )?page\b)/gimu;
+const OURS =
+  /\[([\p{M}\p{Cf} ]*\p{L}[\p{M}\p{Cf}]*\p{L}[^[\]\n]*)(\]?)|^( *)---(?= *(?:original )?pages?\b)/gimu;
 const printed = (text: string) =>
   text.replace(OURS, (_, words?: string, end?: string, indent?: string) =>
     words ? `(${words}${end && ")"}` : `${indent}===`,

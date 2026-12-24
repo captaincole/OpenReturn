@@ -245,6 +245,25 @@ describe("documentMessage", () => {
     ]);
   });
 
+  it("nor with a mark in it that nobody sees, or for many pages", async () => {
+    const tokenizer = await newTokenizer();
+    await messageText(tokenizer, "My SSN is 666-47-3826", "");
+    const lines = [
+      "[\u034fSSN-1]",
+      "[S\ufe0fSN-1]",
+      "--- Pages 2-9: not read. ---",
+      "[\u0301x] none",
+    ];
+    const page = pageOf(lines.map((line, index) => [40, 100 + 20 * index, 9, line]));
+    const [{ text }] = await withPageTokens(tokenizer, [page]);
+    expect(text.split(/\n+/)).toEqual([
+      "(\u034fSSN-1)",
+      "(S\ufe0fSN-1)",
+      "=== Pages 2-9: not read. ---",
+      "[\u0301x] none",
+    ]);
+  });
+
   it("has one line for all the pages past the limit", async () => {
     const text = await documentMessage(await newTokenizer(), { bytes: await pdfOf(60, "W-2") });
     expect(text.split(/\n+/).slice(-3)).toEqual([
