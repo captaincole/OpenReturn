@@ -9,29 +9,54 @@ import { ID_LABELS, MONEY_WORDS, OTHER_FIELD_LABELS } from "./idLabels";
 
 /* Enough of a message to hold its questions; a runaway answer costs no more. */
 const TAIL = 4000;
-/* Where a sentence ends, also inside bold or quotes. The "1." of a list is no end. */
+/* Where a sentence ends, also inside bold or quotes. */
 const SENTENCE_END = /[.?!](?![.?!])[*_"')\]]*(?=\s)/g;
 const IS_QUESTION = /\?[*_"')\]]*$/;
-const IS_LIST_ITEM = /^(?:[-*\u2022]|\d{1,2}[.)])\s/;
+const IS_LIST_ITEM = /^- /;
 /* "Please share your account number.", "Let's start with your name.", "**Last name** next.": no question mark. */
 const IS_REQUEST =
   /\b(?:give|send|share|tell|type|enter|provide|confirm|spell|need|let me know)\b|^\W*(?:\w+[, ]+)?(?:can|could|let['\u2019]?s|first up)\b|\bnext\W*$/i;
 
+/* What stands before an item of a list: "-", "1.", "**1.", "(a)", a number in a box, a tick. */
+const MARK =
+  "(?:(?:[*_]{2})?\\(?(?:\\d{1,2}|[a-z])[.)]|\\d\\uFE0F?\\u20E3|[*_\\u00B7\\u2022\\u2013\\u2014-]|\\p{So}\\uFE0F?)\\s+";
+const MARKED = new RegExp(`^${MARK}`, "u");
+const IN_BOLD = /^([*_]{2})[^*_]+\1:?$/;
+/* Not the head of them: "Fill these in for me:". */
+const WITH_COLON = /^(?!.*\b(?:me|these|this|following|below|here)\b)[^.?!:]{2,50}:$/i;
+/*
+ * The lines of a message, each item of its list with "- " before it. With no marks at all the
+ * items are the lines in bold, or else those with a colon behind them, "Full legal name:".
+ */
+function linesOf(message: string): string[] {
+  const lines = message.split("\n").flatMap((line) => line.trim() || []);
+  const items =
+    [
+      lines.filter((line) => MARKED.test(line)),
+      ...[IN_BOLD, WITH_COLON]
+        .map((form) => lines.filter((line) => form.test(line) && !IS_REQUEST.test(line)))
+        .filter(({ length }) => length > 1),
+    ].find(({ length }) => length > 0) ?? [];
+  const isOpen = (line = ":") => /:[*_]*$/.test(line);
+  return lines.map((line, index) => {
+    if (!items.includes(line)) return line;
+    /* "You:" over a list of its own asks nothing. */
+    const item = isOpen(lines[index + 1]) ? line.replace(/:([*_]*)$/, "$1") : line;
+    return `- ${item.replace(MARKED, "")}`;
+  });
+}
+
 function sentencesOf(message: string): string[] {
-  return message
-    .slice(-TAIL)
-    .split("\n")
-    .flatMap((line) => {
-      const out: string[] = [];
-      let at = 0;
-      for (const mark of line.matchAll(SENTENCE_END)) {
-        if (/^\s*\d{1,2}\.$/.test(line.slice(0, mark.index + 1))) continue;
-        const end = mark.index + mark[0].length;
-        out.push(line.slice(at, end).trim());
-        at = end;
-      }
-      return [...out, line.slice(at).trim()].filter(Boolean);
-    });
+  return linesOf(message.slice(-TAIL)).flatMap((line) => {
+    const out: string[] = [];
+    let at = 0;
+    for (const mark of line.matchAll(SENTENCE_END)) {
+      const end = mark.index + mark[0].length;
+      out.push(line.slice(at, end).trim());
+      at = end;
+    }
+    return [...out, line.slice(at).trim()].filter(Boolean);
+  });
 }
 
 /*
@@ -104,9 +129,10 @@ export function answersTo(
   return answers.filter((answer) => answer.asked && isWanted(answer.asked));
 }
 const PARTS = /(?:(?! and )[^,;\n]|(?<=\d),(?=\d{3}(?!\d)))+/g;
+const LEAD = new RegExp(`^\\s*(?:${MARK}|and\\s+)?`, "u");
 const partsOf = (reply: string, pattern: RegExp) =>
   [...reply.matchAll(pattern)].flatMap(({ index, 0: part }) => {
-    const lead = /^\s*(?:(?:[-*\u2022]|\d{1,2}[.)]|and)\s+)?/.exec(part)![0].length;
+    const lead = LEAD.exec(part)![0].length;
     return part.length > lead ? [{ start: index + lead, end: index + part.length }] : [];
   });
 

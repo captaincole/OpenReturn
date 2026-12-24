@@ -504,7 +504,14 @@ describe("in a reply to a question for a name", () => {
     "Let's get the basics down.\n- **Full legal name**\n- **Date of birth**\n- **Occupation**",
     "Name? Date of birth? Occupation?",
     "Let's start with the basics:\nYour full legal name?\nYour date of birth?\nYour occupation?",
-  ])("whatever stands over the list: %j", (question) => {
+    ...["**1.", "a.", "(1)", "(a)", "1\uFE0F\u20E3", "\u2705", "\u2013"].map(
+      (mark) => `Please send me:${ITEMS.replaceAll(/\d\./g, mark)}`,
+    ),
+    "Let's set up your return.\n\n**Full legal name**\n\n**Date of birth**\n\n**Occupation**",
+    "A few basics to begin:\n\n**Full legal name:**\n**Date of birth:**\n**Occupation:**",
+    "### About you\nFull legal name:\nDate of birth:\nOccupation:",
+    "I need:\n1. Full legal name:\n2. Date of birth:\n3. Occupation:",
+  ])("whatever stands over the list or before its items: %j", (question) => {
     for (const name of ["Okonedo Adeyemi", "Marcus Holloway", "Rose Banks", "Will Power"])
       for (const [before, between] of [
         ["", ", "],
@@ -523,13 +530,22 @@ describe("in a reply to a question for a name", () => {
     "Who lived in that state?",
     "Was the state refund yours or your spouse's?",
     "From which job is it, yours or your husband's?",
+    "Which dependent had the summer job?",
+    "Which of them had the job?",
+    "Which taxpayer lived in another state?",
+    "Whom was the state refund for?",
   ])("that has a job or a state in it and is answered by a person: %j", (question) => {
     for (const name of ["Marcus Holloway", "Rosalind"])
       expect(names(name, replyContext(question))).toEqual(name.split(" "));
   });
-  it.each(["What do you do for work?", "Which state?", "- Your occupation", "And the county?"])(
-    "but not of a job or a place: %j",
-    (question) => expect(names("Mason", replyContext(question))).toEqual([]),
+  it.each([
+    "What do you do for work?",
+    "Which state?",
+    "- Your occupation",
+    "And the county?",
+    "Which other county was it?",
+  ])("but not of a job or a place: %j", (question) =>
+    expect(names("Mason", replyContext(question))).toEqual([]),
   );
 });
 

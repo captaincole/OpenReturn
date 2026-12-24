@@ -332,10 +332,14 @@ const asksName = (asked: string) => ASKS_NAME.test(asked) && !OF_THING.test(aske
 /*
  * "Which county?" "Harris": what answers a question for a place or a job in a word or two
  * is no person, whoever else has that name. Not where a person may be the answer: "Who had the
- * second job?", "From which job, yours or your spouse's?", or where a name was asked for as well.
+ * second job?", "Which of them had it?", "From which job, yours or your spouse's?", or where a
+ * name was asked for as well.
  */
-const ASKS_OTHER =
-  /^(?!.*\b(?:who|yours|or (?:your|his|her)|which (?:spouse|parent|child|kid|person|one))\b).*(?:\b(?:county|parish|state|occupation|profession|job|work as|for a living)\b|\bwhat do(?:es)? .* do\b)/i;
+const PLACE_OR_JOB = "(?:county|parish|state|occupation|profession|job)s?\\b";
+const ASKS_OTHER = new RegExp(
+  `^(?!.*\\b(?:who(?:m|se)?|yours|or (?:your|his|her)|which (?!(?:(?:is|was|of|these|those|the|your|other|new|current|us) )*${PLACE_OR_JOB}))\\b).*(?:\\b(?:${PLACE_OR_JOB}|work as\\b|for a living\\b)|\\bwhat do(?:es)? .* do\\b)`,
+  "i",
+);
 const SHORT = /^(?:(?:i|we|it|(?:i|it|that)['\u2019][ms]|live|in|the) )*[^\s:(]+(?: [^\s(]+)?$/i;
 export function otherAnswers(reply: string, context: string): Span[] {
   const names = answersTo(context, reply, asksName);
