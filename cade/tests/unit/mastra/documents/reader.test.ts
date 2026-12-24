@@ -19,11 +19,13 @@ writeFileSync(
     hangs: () => { for (;;); },
     breaks: () => process.kill(process.pid, "SIGSEGV"),
     leaves: () => process.exit(1),
+    isTold: () => process.kill(process.pid, "SIGTERM"),
     faults: () => say({ fault: "[documents] a page could not be read: RangeError" }),
     says: () => {},
   };
   process.on("message", async ({ bytes, from, limits: { pictures } }) => {
     const { opening = "says", pages = [], read = { pages: [] } } = JSON.parse(Buffer.from(bytes));
+    await say({ began: true });
     await DOES[opening]();
     if (pages.length) await say({ count: pages.length });
     for (let number = from; number <= pages.length; number += 1) {
@@ -123,11 +125,22 @@ it("reads no more of a file that has had its time, and says so of the rest", asy
 it.each([
   ["breaks", "damaged"],
   ["leaves", "failed"],
+  /* As a computer short of memory does. */
+  ["isTold", "failed"],
   ["hangs", "failed"],
 ])("refuses a photo on which the process %s as %s", async (opening, reason) => {
   const reading = readApart(file({ opening }, "picture"));
   if (opening === "hangs") await hang();
   expect(await reading).toEqual({ refused: reason });
+});
+
+it("reads a file with a new process when the one it was given to had just ended", async () => {
+  await readApart(pagesOf("says"));
+  forks.made[0].kill("SIGKILL");
+  expect(await readApart(pagesOf("says"))).toMatchObject({ pages: [{ number: 1 }] });
+  /* Not where the file is what ends it. */
+  expect(await readApart(file({ opening: "breaks" }))).toEqual({ refused: "damaged" });
+  expect(forks.made).toHaveLength(2);
 });
 
 it("fails, and says why in the log, when no process can be started", async () => {

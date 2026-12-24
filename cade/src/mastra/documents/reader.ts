@@ -56,13 +56,13 @@ async function start(): Promise<ChildProcess> {
 }
 
 const idle = new Map<ChildProcess, NodeJS.Timeout>();
-async function take(): Promise<ChildProcess> {
+function warm(): ChildProcess | undefined {
   for (const [child, timer] of idle) {
     clearTimeout(timer);
     idle.delete(child);
     if (child.connected) return child;
   }
-  return start();
+  return undefined;
 }
 function keep(child: ChildProcess) {
   const end = () => idle.delete(child) && child.kill();
@@ -104,8 +104,9 @@ async function ask(
 }
 
 /* Whether the file broke the process, as damaged ones do: not one that was stopped, by us or for want of memory. */
+const BROKEN = new Set<string>(["SIGSEGV", "SIGBUS", "SIGILL", "SIGFPE", "SIGABRT"]);
 const isBroken = ({ signalCode, exitCode }: ChildProcess) =>
-  signalCode ? signalCode !== "SIGKILL" : Number(exitCode) > 128;
+  signalCode ? BROKEN.has(signalCode) : Number(exitCode) > 128;
 
 /*
  * The pages of a file, or why there are none. A page that the process had to be stopped on is
@@ -123,10 +124,13 @@ export function readApart(
     let { pictures } = limits;
     for (;;) {
       signal?.throwIfAborted();
-      const child = await take();
+      const kept = warm();
+      const child = kept ?? (await start());
+      let hasBegun = false;
       const job = { bytes, type, limits: { ...limits, pictures }, from: pages.length + 1 };
       const read = await ask(child, job, { end, signal }, (said) => {
-        if ("fault" in said) console.error(said.fault);
+        if ("began" in said) hasBegun = true;
+        else if ("fault" in said) console.error(said.fault);
         else if ("count" in said) ({ count } = said);
         else {
           ({ pictures } = said);
@@ -142,6 +146,8 @@ export function readApart(
       signal?.throwIfAborted();
       const why = child.signalCode ?? child.exitCode;
       console.error(`[documents] the reader ended on page ${pages.length + 1}: ${why}`);
+      /* It had read before, and ended just as this file was on its way. */
+      if (kept && !hasBegun) continue;
       if (!count) return { refused: isBroken(child) ? "damaged" : "failed" };
       /* The page that it ended on, and the rest too when the file has had its time. */
       const isLate = performance.now() >= end;

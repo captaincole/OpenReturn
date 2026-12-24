@@ -31,8 +31,8 @@ export interface Job {
   from: number;
 }
 
-/* What the process says while it reads. The last of it is `read`; the pages came before. */
-export type Said = Progress | { fault: string } | { read: DocumentRead };
+/* What the process says while it reads: first that it has the file, last `read`, with the pages before it. */
+export type Said = { began: true } | Progress | { fault: string } | { read: DocumentRead };
 
 /* Done when it is on its way: else a page that hangs would keep back the ones before it. */
 const say = (said: Said) => new Promise<void>((done) => process.send!(said, () => done()));
@@ -79,7 +79,10 @@ function serve() {
   new Worker(WATCH, { eval: true }).unref();
   sayFaultsTo((fault) => void say({ fault }));
   process.on("disconnect", () => process.exit());
-  process.on("message", (job: Job) => void read(job).then((end) => say({ read: end })));
+  process.on("message", (job: Job) => {
+    void say({ began: true });
+    void read(job).then((end) => say({ read: end }));
+  });
 }
 
 if (process.argv[2] === SERVE) serve();
