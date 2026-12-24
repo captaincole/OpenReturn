@@ -62,7 +62,7 @@ npm run dev:canon          # Canon only, with Mastra Studio at http://localhost:
 npm run corpus             # the corpus CLI; no arguments lists its commands
 ```
 
-MCP clients connect to `http://localhost:4112/api/mcp/canon/mcp` (streamable HTTP, the MCP protocol of 2026-07-28; there is no `/sse` endpoint). Cade's client is `cade/src/mastra/canon/client.ts`, and Claude Code's is `.mcp.json` at the repo root. The web app reads the library through its `/api/canon` proxy.
+MCP clients connect to `http://localhost:4112/api/mcp/canon/mcp` (streamable HTTP, the MCP protocol of 2026-07-28; there is no `/sse` endpoint). Cade's client is `cade/src/mastra/canon/client.ts`, the only one: coding agents use the `corpus` commands instead. The web app reads the library through its `/api/canon` proxy.
 
 ## The corpus CLI
 
@@ -72,7 +72,8 @@ MCP clients connect to `http://localhost:4112/api/mcp/canon/mcp` (streamable HTT
 | `npm run corpus -- status` | Compare the sidecars in `sources/` with `corpus.db` |
 | `npm run corpus -- sync` | Ingest new or changed documents (skips the rest by sha256) |
 | `npm run corpus -- add-html <url> --dir …` | Fetch and clean an FTB web page into `sources/` |
-| `npm run corpus -- search "query"` | Run the production search (`--mode fts`, `vector` or `hybrid`; `--jurisdiction CA` or `federal,CA`) |
+| `npm run corpus -- search "query"` | Search as Canon does, and print each passage whole (`--mode fts`, `vector` or `hybrid`; `--jurisdiction CA` or `federal,CA`) |
+| `npm run corpus -- cite <blockId> …` | Print the exact text of blocks, to quote it or to check a quote |
 | `npm run corpus -- outline <docId>` | List a document's sections with first page and size |
 | `npm run corpus -- read <blockId>` | Print a search hit's whole section with block ids (or `<docId> <section> [--through <section>]`) |
 | `npm run corpus -- reembed [--all]` | Embed the blocks again, for example after a model change |
