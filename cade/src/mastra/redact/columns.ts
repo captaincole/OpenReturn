@@ -3,7 +3,7 @@ import { labelFromPrint } from "./idFields";
 import { TOKEN_CHAR } from "./idText";
 import { FORM_WORDS, type NameLabel, nameLabel } from "./nameLabels";
 import { isHeading } from "./orgWords";
-import { personAt, type Piece } from "./people";
+import { isSomeone, personAt, type Piece } from "./people";
 import { isEverydayText, isGiven } from "./words";
 
 /*
@@ -48,22 +48,36 @@ function* valuesOf(rows: Cell[][], row: number, label: Cell): ReturnType<Labeled
 
 /*
  * Where the value at `start` ends, if on its line the next label follows close on a name:
- * "Haruki Nakagawa TIN: …", "Haruki Nakagawa Date 02/03/2025", "Haruki Nakagawa Daughter: …".
+ * "Haruki Nakagawa TIN: …", "Haruki Nakagawa Invoice No. 4471", "Haruki Nakagawa March 14, 2025".
  */
 const NEXT_LABEL = /^ ?(?:[^\s:]+ ){0,3}[^\s:]*(?<!\d):/;
-const NUMBERED = new RegExp(`^(?:\\p{L}+ ){1,2}[#(]?[\\dXx*${TOKEN_CHAR}]`, "u");
+/* "$240.50", "# 8841", "(1)", "KM-884120" */
+const NUMBER = `(?:# ?|\\()?(?:\\$|\\p{Lu}{1,4}-?)?[\\dXx*${TOKEN_CHAR}]`;
+const NUMBERED = new RegExp(`^(?:\\p{L}+\\.? ){1,3}${NUMBER}`, "u");
+/* The same right behind a name that needs no label to be one. "Pier 1 Imports" goes on. */
+const THEN_NUMBERED = new RegExp(`^ (?:[#$]|(?=\\p{Lu})(?:\\p{L}+\\.? ){1,3}${NUMBER})`, "u");
+const COUNTS = /^\.? (?:No\.? ?\S{0,9}\d|[#$])/i;
 export function valueEnd(src: string, start: number): number {
   const newline = src.indexOf("\n", start);
   const line = newline < 0 ? src : src.slice(0, newline);
   const { words, end } = personAt(line, start);
-  const isForm = ({ key }: Piece) => FORM_WORDS.has(key);
-  const isLast = ({ end: at, text, key }: Piece) =>
-    line[at] === ":" && isEverydayText(text) && !isGiven(key);
-  const label = words.findIndex((word, index) => index > 0 && (isForm(word) || isLast(word)));
+  const isWord = ({ text, key }: Piece) => isEverydayText(text) && !isGiven(key);
+  const label = words.findIndex((word, index) => {
+    if (index === 0) return false;
+    const after = line.slice(word.end);
+    if (FORM_WORDS.has(word.key) || (after[0] === ":" && isWord(word))) return true;
+    /* "Donation $240.50" after a sure last name. In "Dana Lee Price $240.50" the word may be the name. */
+    const { text, key } = words[index - 1];
+    return (
+      index > 1 && !isEverydayText(text) && !isGiven(key) && isWord(word) && COUNTS.test(after)
+    );
+  });
   const own = label < 0 ? words : words.slice(0, label);
   const next = label < 0 ? end : words[label].start;
   const rest = line.slice(next);
-  const isNext = NEXT_LABEL.test(rest) || (label > 0 && NUMBERED.test(rest));
+  const isNumbered =
+    label < 0 ? THEN_NUMBERED.test(rest) && isSomeone({ words, end }) : NUMBERED.test(rest);
+  const isNext = isNumbered || NEXT_LABEL.test(rest);
   return own.length > 0 && isNext && line[next] !== ":" ? own.at(-1)!.end : src.length;
 }
 

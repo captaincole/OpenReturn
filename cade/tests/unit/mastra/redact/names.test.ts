@@ -201,6 +201,16 @@ describe("where a value under a label begins and ends", () => {
         "Date 02/03/2025",
         "Address: 12 Oak St",
         "e-mail: x@example.org",
+        "Invoice No. 4471",
+        "Acct. No. 8841",
+        "Policy No. KM-884120",
+        "Check #1023",
+        "Loan # 8841",
+        "Amount $240.50",
+        "Donation $240.50",
+        "$240.50",
+        "March 14, 2025",
+        "For the year 2024",
       ])
         expect(names(`${label} Okonedo Adeyemi ${next}`), `${label} ${next}`).toEqual([
           "Okonedo",
@@ -213,6 +223,9 @@ describe("where a value under a label begins and ends", () => {
       "Price",
     ]);
     expect(names("Last name: Price Phone: 505-555-0186")).toEqual(["Price"]);
+    expect(names("Name: Dana Lee Price $240.50")).toEqual(["Dana", "Lee", "Price"]);
+    expect(names("For: Taekwondo Classes $300")).toEqual([]);
+    expect(names("For: Kestrel Mesa in 2024")).toEqual([]);
     expect(names("Total: 5\nClient: Okonedo Adeyemi")).toEqual(["Okonedo", "Adeyemi"]);
     expect(names("Your signature: X   Your occupation: UX Research Consultant")).toEqual([]);
     expect(names("Recipient: Grace Medical Center Account: 5")).toEqual([]);
