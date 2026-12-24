@@ -26,4 +26,5 @@ Two suites drive the real desktop window. A third command takes the pictures of 
 
 - `plumbing` means the app broke: a turn with an error, a file that was not stored, a review that never ran. Your change is the first suspect.
 - `model` can be a mistake of the model. Run again before you debug.
+- To see each step of a turn that went wrong: `OPENRETURN_DESKTOP_DATA_DIR=<the test window's data folder> npm --prefix desktop run trace -- 3 --full`. `npm run e2e:app` prints the folder when it starts. Its people are made up.
 - When Cade asks something new, the intake stops and the summary says so. Add a rule to the answer sheet, `desktop/e2e/intake/alexAnswers.ts` or `madisonAnswers.ts`.

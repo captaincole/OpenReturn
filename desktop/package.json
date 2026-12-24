@@ -15,6 +15,7 @@
     "e2e": "wdio run e2e/wdio.conf.ts",
     "e2e:app": "node e2e/startApp.ts",
     "e2e:intake": "wdio run e2e/intake.conf.ts",
+    "trace": "node scripts/trace.ts",
     "pictures": "wdio run e2e/pictures.conf.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p e2e"
   },

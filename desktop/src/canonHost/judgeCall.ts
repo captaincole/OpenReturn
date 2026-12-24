@@ -7,7 +7,8 @@
  */
 import { z } from "zod";
 import { generateStructured, type ModelConfig } from "../core/llm";
-import type { LlmTransport } from "../kernel/types";
+import { tracedTransport } from "../core/trace";
+import type { DesktopKernel, LlmTransport } from "../kernel/types";
 import type { JudgeRequest } from "../shims/mastra/agent";
 
 /* The newer Claude models think first, and the thinking counts toward this limit. */
@@ -73,9 +74,10 @@ async function askClaude(
   return JSON.parse(text);
 }
 
-export function judgeCallWith(transport: LlmTransport, config: ModelConfig) {
-  return (request: JudgeRequest): Promise<unknown> =>
-    config.provider === "anthropic"
+export function judgeCallWith(kernel: Pick<DesktopKernel, "llm" | "db">, config: ModelConfig) {
+  return (request: JudgeRequest): Promise<unknown> => {
+    const transport = tracedTransport(kernel.llm, kernel.db, `judge: ${request.name}`);
+    return config.provider === "anthropic"
       ? askClaude(transport, config.model, request)
       : generateStructured({
           transport,
@@ -84,4 +86,5 @@ export function judgeCallWith(transport: LlmTransport, config: ModelConfig) {
           prompt: request.prompt,
           schema: request.schema,
         });
+  };
 }
