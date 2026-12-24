@@ -1,11 +1,9 @@
 /*
- * Whether a filled PDF still matches the return, by the web app's rule (web/lib/formsList.ts):
- * a PDF made before the newest answer is out of date. The web never deletes a fact, but the desktop
- * does (the ledger, the document shelf), and a deleted row leaves no date to compare. So a
- * database trigger records the time of each deletion, whichever code made it.
+ * Whether a filled PDF still matches the return: a PDF made before the newest answer is out
+ * of date. The ledger and the document shelf delete facts, and a deleted row leaves no date
+ * to compare. So a database trigger records the time of each deletion, whichever code made it.
  */
 import { getAppDb } from "../../../cade/src/mastra/db/appDb";
-import { latestInputWriteAtIn } from "../../../web/lib/inputWrites";
 import type { SerializedFormSummary } from "../engine/engine.worker";
 import type { UserDocumentRecord } from "./filingStore";
 
@@ -34,10 +32,29 @@ export async function forgetFactDeletions(filingId: string): Promise<void> {
   });
 }
 
+/*
+ * The newest write of a fact, an assumption or a decision of the filing: the inputs a PDF
+ * is made from. These tables are append-only. A review re-stamps a decision's verdict
+ * (verdict_at), never its created_at, so a review does not count as a change; neither do
+ * open questions, upload cards or chat messages, which live in other tables.
+ */
+async function latestAnswerAt(filingId: string): Promise<string | null> {
+  const res = await getAppDb().execute({
+    sql: `SELECT MAX(created_at) AS latest FROM (
+            SELECT created_at FROM tax_facts WHERE filing_id = ?
+            UNION ALL SELECT created_at FROM assumptions WHERE filing_id = ?
+            UNION ALL SELECT created_at FROM ai_decisions WHERE filing_id = ?
+          )`,
+    args: [filingId, filingId, filingId],
+  });
+  const latest = res.rows[0]?.latest;
+  return latest == null ? null : String(latest);
+}
+
 /* The last time an answer of this return was written or deleted; null with no answers. */
 export async function inputsChangedAt(filingId: string): Promise<string | null> {
   const [written, deletions] = await Promise.all([
-    latestInputWriteAtIn(getAppDb(), filingId),
+    latestAnswerAt(filingId),
     getAppDb().execute({
       sql: `SELECT deleted_at FROM desktop_fact_deletions WHERE filing_id = ?`,
       args: [filingId],

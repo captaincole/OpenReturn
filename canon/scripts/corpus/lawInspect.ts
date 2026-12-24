@@ -59,11 +59,8 @@ async function search(argv: string[]): Promise<void> {
   if (missing.length > 0) console.log(`not searched: ${lawNotInstalledMessage(missing)}\n`);
   hits.forEach((hit, index) => {
     console.log(`${index + 1}. ${hit.citation}  [${hit.source}] (score ${hit.score.toFixed(4)})`);
-    console.log(`   blockId: ${hit.blockId}`);
-    console.log(
-      `   ${hit.sectionHeading ?? ""}${hit.headings.length ? ` › ${hit.headings.join(" › ")}` : ""}`,
-    );
-    console.log(`   snippet: ${hit.text.slice(0, 220).replace(/\n/g, " ")}\n`);
+    console.log([hit.sectionHeading ?? "", ...hit.headings].join(" › "));
+    console.log(`[${hit.blockId}]\n${hit.text}\n`);
   });
 }
 

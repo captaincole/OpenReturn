@@ -21,8 +21,7 @@ export async function requireUserContext(
     throw new Error("requestContext missing — was this tool called outside an authed request?");
   const userId = rc.get("userId");
   const authEmail = rc.get("userEmail") ?? null;
-  if (!userId)
-    throw new Error("owner missing — complete first-run setup in the web app before chatting");
+  if (!userId) throw new Error("owner missing — the request names no user");
   const taxYear = DEMO_TAX_YEAR;
   const filing = await resolveOwnerFilingForYear(userId, taxYear);
   return {
