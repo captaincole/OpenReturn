@@ -1,4 +1,5 @@
 import {
+  caScheduleCaAdditionKey,
   type DisasterRetirementFactValue,
   type EarlierForm8915F,
   EIC_KEYS,
@@ -11,6 +12,7 @@ import {
 } from "@openreturn/engine/facts";
 import { describe, expect, it } from "vitest";
 import { topicSkills } from "../../../../src/mastra/skills";
+import { brokerage1099Skill } from "../../../../src/mastra/skills/brokerage1099";
 import { creditQuestionsSkill } from "../../../../src/mastra/skills/creditQuestions";
 import { form1099RSkill } from "../../../../src/mastra/skills/form1099R";
 import { ingestTools, ingestToolSet } from "../../../../src/mastra/tools/ingest/ingestTools";
@@ -58,6 +60,20 @@ describe("topic skills", () => {
     const missing = eicKeys.filter((key) => !creditQuestionsSkill.skill.instructions.includes(key));
     expect(missing).toEqual([]);
     expect(creditQuestionsSkill.skill.instructions).toContain("not allowed again since");
+  });
+
+  /* The engine waits for this answer on a California return with tax-exempt interest. */
+  it("asks how much tax-exempt interest California taxes", () => {
+    const key = caScheduleCaAdditionKey("2b");
+    expect(brokerage1099Skill.skill.description).toContain(key);
+    const rules = brokerage1099Skill.skill.instructions;
+    expect(rules).toContain(key);
+    expect(rules).toContain("ca_540nr.california_amount.2b");
+    expect(rules).toContain("after December 27, 1973");
+    expect(rules).toContain("American Samoa");
+    expect(rules).toContain("at least 50%");
+    expect(rules).toContain("each quarter");
+    expect(rules).toContain("state_local_tax");
   });
 
   /*

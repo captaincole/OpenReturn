@@ -14,6 +14,7 @@ import {
   INVESTMENT_INTEREST_KEYS,
   caScheduleCaAdditionKey,
   californiaBasisKeyOf,
+  makeInterestFactKey,
   makeK1HoldingFactKey,
   makeRentalFactKey,
   makeTrustK1FactKey,
@@ -131,7 +132,10 @@ describe("3526-F5: line 4a takes portfolio royalties and California-taxed intere
   });
 
   it("adds the stated Schedule CA line 2 column C interest (another state's bonds)", () => {
-    const run = evaluate({ [caScheduleCaAdditionKey("2b")]: 2000 });
+    const run = evaluate({
+      [makeInterestFactKey("bond-account")]: { payerName: "Lake Bank", box8: 2000 },
+      [caScheduleCaAdditionKey("2b")]: { amount: 2000, taxExemptInterest: 2000 },
+    });
     expect(run.value(line("4a_gross_investment_income"))).toBe(7200);
   });
 });

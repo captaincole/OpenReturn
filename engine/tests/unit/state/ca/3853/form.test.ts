@@ -523,7 +523,20 @@ describe("California tax-exempt interest (Step 3 question 2, 3853-F4)", () => {
       "investment_income",
     );
     // CA municipal bond: 1040 line 2a = 900, Schedule CA 2b col C = 0 -> MAGI adds 900.
-    const caMuni = evaluate(factsWith(onlyDavanUninsured(), [], [muni]));
+    const caMuni = evaluate(
+      factsWith(
+        onlyDavanUninsured(),
+        [],
+        [
+          muni,
+          added(
+            caScheduleCaAdditionKey("2b"),
+            { amount: 0, taxExemptInterest: 900 },
+            "state_local_tax",
+          ),
+        ],
+      ),
+    );
     expect(caMuni.gap("form-3853", "0.part1.1_modified_agi")).toBe(false);
     expect(ftb(caMuni, "0.part1.1_modified_agi")).toBe(110_400 + 900);
     // (111,300 - 73,595) * 2.5% = 943; Worksheet B: (943 * 6 + 950 * 6) / 12 = 947.
@@ -535,7 +548,14 @@ describe("California tax-exempt interest (Step 3 question 2, 3853-F4)", () => {
       factsWith(
         onlyDavanUninsured(),
         [],
-        [muni, added(caScheduleCaAdditionKey("2b"), 900, "state_local_tax")],
+        [
+          muni,
+          added(
+            caScheduleCaAdditionKey("2b"),
+            { amount: 900, taxExemptInterest: 900 },
+            "state_local_tax",
+          ),
+        ],
       ),
     );
     expect(ca540(nonCaMuni, "line.17_ca_agi")).toBe(110_400 + 900);

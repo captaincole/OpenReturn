@@ -139,10 +139,11 @@ function line2bSubtraction(form: Form, info: ScheduleCaFilingInfo) {
 /*
  * Lines 2b and 3b column C: the stated addition and the HSA's interest or
  * dividends (hsaEarnings.ts, decision schedule-ca-5). Blank while the HSA
- * answer waits. Line 3 with neither keeps its earlier gap (see above).
+ * answer waits, line 2b's for the tax-exempt interest too. Line 3 with neither
+ * keeps its earlier gap (see above).
  */
 function line2bAddition(_: Form, info: ScheduleCaFilingInfo) {
-  if (info.caHsaEarnings === "waits") return undefined;
+  if (info.caHsaEarnings === "waits" || info.caExemptInterestWaits === true) return undefined;
   return sumOrBlank(statedAddition(info, "2b"), hsaInterestAddition(info.caHsaEarnings));
 }
 

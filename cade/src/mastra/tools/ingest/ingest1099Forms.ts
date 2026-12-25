@@ -1,5 +1,6 @@
 import { createTool } from "@mastra/core/tools";
 import {
+  caScheduleCaAdditionKey,
   makeDividendFactKey,
   makeInterestFactKey,
   makeMiscIncomeFactKey,
@@ -10,7 +11,12 @@ import {
 import { z } from "zod";
 import { cadeRequestContextSchema } from "../../server/requestContext";
 import { dependentSlugField, recordChildForm, type ChildForm } from "../entities/ingestChild1099";
-import { recordIngestFact, statementContext, statementFields } from "./ingestShared";
+import {
+  askAgainField,
+  recordCountedFact,
+  statementContext,
+  statementFields,
+} from "./ingestShared";
 
 /*
  * One call per form, not per statement: after a long trade list, local models
@@ -36,11 +42,14 @@ interface FormSpec<V> {
   description: string;
   /* Set for a form a child may receive: the tool then takes dependentSlug (ingestChild1099.ts). */
   child?: ChildForm;
+  /* The boxes of its tax-exempt interest, which California's answer about that interest counts. */
+  taxExemptBoxes?: Array<keyof V>;
 }
 
 const outputSchema = z.object({
   accountSlug: z.string(),
   factKey: z.string(),
+  askAgain: askAgainField,
   boxesNotOnChildFact: z
     .array(z.string())
     .optional()
@@ -60,6 +69,13 @@ export function formValueOf<V>(
     ...Object.fromEntries(boxes),
   } as V;
 }
+
+/* California's answer (Schedule CA line 2 column C) is about all the tax-exempt interest. */
+const changesTaxExempt = <V>(
+  { taxExemptBoxes = [] }: Pick<FormSpec<V>, "taxExemptBoxes">,
+  value: V,
+  before: V | undefined,
+): boolean => taxExemptBoxes.some((box) => (before?.[box] ?? 0) !== (value[box] ?? 0));
 
 function formTool<V extends { payerName: string; payerTin?: string }>(spec: FormSpec<V>) {
   return createTool({
@@ -81,8 +97,12 @@ function formTool<V extends { payerName: string; payerTin?: string }>(spec: Form
         return { accountSlug: slug, ...(await recordChildForm(ctx, child)) };
       }
       const factKey = spec.factKey(slug);
-      await recordIngestFact(ctx, spec.category, factKey, value);
-      return { accountSlug: slug, factKey };
+      const { askAgain } = await recordCountedFact(ctx, spec.category, factKey, value, (before) =>
+        changesTaxExempt(spec, value, before as V | undefined)
+          ? [caScheduleCaAdditionKey("2b")]
+          : [],
+      );
+      return { accountSlug: slug, factKey, askAgain };
     },
   });
 }
@@ -93,6 +113,7 @@ export const ingest1099Int = formTool<InterestFactValue>({
   category: "investment_income",
   factKey: makeInterestFactKey,
   child: "1099-INT",
+  taxExemptBoxes: ["box8", "box13"],
   description:
     "Ingest one 1099-INT: a standalone form, or the 1099-INT section of a consolidated statement.",
   boxes: {
@@ -121,6 +142,7 @@ export const ingest1099Div = formTool<DividendFactValue>({
   category: "investment_income",
   factKey: makeDividendFactKey,
   child: "1099-DIV",
+  taxExemptBoxes: ["box12"],
   description:
     "Ingest one 1099-DIV: a standalone form, or the 1099-DIV section of a consolidated statement.",
   boxes: {

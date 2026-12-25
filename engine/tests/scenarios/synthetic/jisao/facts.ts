@@ -209,7 +209,7 @@ const californiaAnswers: TaxFactRow[] = [
   fact(
     "state_local_tax",
     caScheduleCaAdditionKey("2b"),
-    600,
+    { amount: 600, taxExemptInterest: 900 },
     "Verbal: the Oregon bond part of the Bayline box 8 interest.",
   ),
   fact(

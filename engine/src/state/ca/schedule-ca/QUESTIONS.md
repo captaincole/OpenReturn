@@ -89,7 +89,11 @@ with its row in DECISIONS.md), should we do this now, and pattern change.
   municipal bond, a California lottery prize, an IRA basis difference.
 - Default: the taxpayer states one total per line and column
   (`facts/kinds/caScheduleCaAdjustments.ts`). Absent means no difference.
-  None is a missing input.
+  One is a missing input: line 2b column C, on a return with tax-exempt
+  interest on Form 1040 line 2a. California taxes the part from other states'
+  bonds and from a fund under the 50% rule
+  (`::line-2-taxable-interest::b02`, `::b03`), and no form says which part that
+  is; 0 is an answer.
 - Changes dollars: yes, when an item applies and nobody states it.
 
 ### 2. Line 2 column B starts from Form 1099-INT box 3 (done)

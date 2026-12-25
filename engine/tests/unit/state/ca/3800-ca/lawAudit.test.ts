@@ -174,7 +174,7 @@ describe("3800-ca-F1: FTB 3800 files on settled line 1 > $2,700", () => {
     const run = evaluate({
       ...NO_INT_OR_DIV,
       [makeInterestFactKey("oregon-muni")]: muniBond,
-      [caScheduleCaAdditionKey("2b")]: 10_000,
+      [caScheduleCaAdditionKey("2b")]: { amount: 10_000, taxExemptInterest: 10_000 },
       [CA_KEYS.parentCaliforniaReturn]: undefined,
       [KEYS.parentReturn]: undefined,
     });

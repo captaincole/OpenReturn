@@ -27,6 +27,7 @@ import {
 } from "../../../facts/index.js";
 import { form5471Totals } from "../../../federal/5471/corporations.js";
 import { form5471DividendGap } from "../../../federal/5471/receivers.js";
+import { k1KeysWithRoute } from "../../../federal/passThrough/receipts.js";
 import { sum } from "../../../money.js";
 import {
   factsInCategory,
@@ -185,9 +186,12 @@ function scheduleCaAdjustmentsReason(inputs: ResolverInputs): string | undefined
  * (ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b03), and the 2EZ
  * has no line for it ("income from a source not listed on this form"). The
  * 1099-INT does not name the issuing state, so any box 8 amount rules the
- * form out, as an exempt-interest dividend does.
+ * form out, as an exempt-interest dividend and a K-1's tax-exempt interest do.
  */
 function interestReason(inputs: ResolverInputs): string | undefined {
+  if (k1KeysWithRoute(inputs, "form_1040_line_2a").length > 0) {
+    return "Tax-exempt interest on a Schedule K-1 may be taxed by California, an addition Form 540 2EZ has no line for (line-10-total-interest-income::b01); file Form 540.";
+  }
   const exempt = factsInCategory(inputs, "investment_income")
     .filter((row) => isInterestFactKey(row.key))
     .some((row) => sum((row.value as InterestFactValue).box8) > 0);
