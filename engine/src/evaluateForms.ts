@@ -1,17 +1,23 @@
 /*
- * One pass of the forms: the filing info from facts and decisions, then every
+ * One evaluation of the forms: the filing info from facts and decisions, then every
  * registered form. evaluateScenario runs it once for the return; the
- * deductions comparison runs it again as if the return itemizes. A form whose
+ * deductions comparison runs it again as if the return itemizes. Each runs
+ * first without NOL carryovers when the 80% limit applies. A form whose
  * spec declares `filesWhenItsLines` and that its lines file adds one further
  * pass (filesWhenItsLines.ts). Last, each form that files names the documents
  * it needs (requiredAttachments.ts).
  */
 
 import { evaluateAllForms } from "./engine.js";
+import { getNolCarryoverRows, NOL_KEYS } from "./facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "./facts/rows.js";
+import { carryoverTotals } from "./federal/172/carryforward.js";
+import { taxableIncomeBeforeNol } from "./federal/172/limitIncome.js";
+import type { Amount } from "./federal/172/lines.js";
+import { askForAtnolCarryover } from "./federal/6251/statedInputs.js";
 import { probeDecisions, withFormsFiledByTheirLines } from "./filesWhenItsLines.js";
 import { resolveFilingInfo, type FilingInfo } from "./filingInfo.js";
-import { FORMS, catalog as bundledCatalog, registerAllForms } from "./registry.js";
+import { catalog as bundledCatalog, FORMS, registerAllForms } from "./registry.js";
 import { withRequiredAttachments, type RequiredAttachment } from "./requiredAttachments.js";
 import {
   makeDecisionsView,
@@ -43,11 +49,24 @@ export function evaluateForms(
 ): FormsPass {
   // Idempotent and cheap: run per call, not as a module-load side effect.
   registerAllForms();
-  const settled = withFormsFiledByTheirLines(
-    (added) => formsPass(taxYear, facts, decisions, added),
-    bundledCatalog,
-    FORMS,
-  );
+  /*
+   * Each deductions comparison uses its own facts and election. Settle only
+   * forms here, never another comparison or another call to evaluateForms.
+   */
+  const settle = (rows: TaxFactRow[], limitIncome?: Amount) =>
+    withFormsFiledByTheirLines(
+      (added) => formsPass(taxYear, rows, decisions, added, limitIncome),
+      bundledCatalog,
+      FORMS,
+    );
+  const losses = getNolCarryoverRows(facts);
+  const totals = losses && carryoverTotals(losses);
+  const limitIncome =
+    totals && typeof totals !== "string" && totals.from2018 > 0
+      ? taxableIncomeBeforeNol(settle(facts.filter((row) => row.key !== NOL_KEYS.carryovers)).forms)
+      : undefined;
+  const settled = settle(facts, limitIncome);
+  askForAtnolCarryover(settled.forms.get("form-6251"), settled.filingInfo.amtAdjustments);
   return withRequiredAttachments(settled, FORMS);
 }
 
@@ -56,6 +75,7 @@ function formsPass(
   facts: TaxFactRow[],
   decisions: AIDecisionRow[],
   added: readonly string[],
+  limitIncome?: Amount,
 ): Omit<FormsPass, "attachments"> {
   const filingInfo = resolveFilingInfo({
     facts: facts.map((fact) => ({ key: fact.key, value: fact.value, category: fact.category })),
@@ -68,6 +88,7 @@ function formsPass(
     ],
   });
 
+  if (limitIncome !== undefined) filingInfo.nolLimitIncome = limitIncome;
   const ctx: DerivationContext = {
     taxYear,
     facts: makeFactsView(facts),

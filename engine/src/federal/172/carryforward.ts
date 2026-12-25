@@ -43,6 +43,9 @@ export interface CarryoverTotals {
  * rows; a gap reason when a row is not a prior year.
  */
 export function carryoverTotals(rows: ReadonlyArray<NolCarryoverRow>): CarryoverTotals | string {
+  if (rows.some((row) => !Number.isInteger(row.yearOfLoss) || row.yearOfLoss < 1000)) {
+    return "Give the four-digit year each net operating loss arose and the amount left for 2025.";
+  }
   if (rows.some((row) => row.yearOfLoss > LAST_CARRYOVER_YEAR)) return LATER_YEAR_ROW_GAP;
   const unexpired = rows.filter((row) => row.yearOfLoss >= FIRST_UNEXPIRED_LOSS_YEAR);
   const totalOf = (limited: boolean) =>

@@ -137,18 +137,19 @@ sentence of each item says "Done", or why the rest waits.
 14. **Lines 19 to 21.** Mortgage insurance premiums count "for tax years
     before 2022"; the carryback years are 2023 and 2024. Default: blank. No
     dollars. Done.
-15. **The 80% limit on Schedule 1 line 8a.** Source:
-    `how-to-carry-an-nol-back-or-forward::b02`. Default: taxable income before
-    the NOL deduction is Form 1040 lines 1z to 7a, Schedule 1 line 10 without
-    8a, less the adjustments and line 12e. A return with an item figured from
-    AGI (itemized deductions, taxable social security, an IRA or student loan
-    deduction, a qualified performing artist's expenses, Schedule 1-A, Forms
-    8582, 8815, 8839) makes line 8a a gap when
-    a loss from 2018 on is carried. A loss before 2018 is deducted in full.
-    A loss of 2004 or earlier has expired (20 years, section 172(b)(1)(A),
-    172-F5) and deducts nothing. Changes dollars on
-    those gap returns only. Not now for the gap: it needs a second pass of
-    the return (Pattern change, below).
+15. **The 80% limit on Schedule 1 line 8a.** Done. For a loss from 2018
+    on, the engine settles the same return without any carryovers of federal
+    NOLs. It takes Form 1040 line 11b less lines 12e and 13b, before the QBI
+    deduction, and subtracts the losses before 2018 before applying 80%
+    (section 172(a)(2), `how-to-carry-an-nol-back-or-forward::b02`). The actual
+    return refigures income and deductions with the allowed loss. A filing
+    with only older losses needs no extra pass. Losses before 2005 have
+    expired. Schedule 1 asks for each applicable loss year's Form 172 and,
+    when the limit applies, a statement showing the limit and the carryover.
+    The 2026 carryover is a separate computation under section 172(b)(2).
+    For example, section 172(d)(3) excludes the senior deduction under
+    section 151(d)(5)(C) from that computation. This return calculates
+    the 2025 deduction and asks for the statement.
 16. **The excess business loss worksheet.** Its line 1 reads "the amount from
     Form 172, line 33" (`nol-carryover-with-an-excess-business-loss::b01`);
     the NOL is line 24. The worksheet has no field; the engine does not figure
@@ -197,7 +198,7 @@ sentence of each item says "Done", or why the rest waits.
 
 ## Pattern change
 
-These are the proposals for a discussion.
+One proposal remains for discussion.
 
 - **Asking from a line.** Before: a form's missing inputs come only from its
   resolver, which runs before any line, so Part II's answers are asked from
@@ -206,11 +207,6 @@ These are the proposals for a discussion.
   example "ask `nol.waive_farming_carryback` when line 24 holds an NOL with a
   farming loss"), and the engine would add it to the pending inputs after the
   fixpoint. The bound and its gap would go.
-
-- **Taxable income before the NOL deduction.** Before: line 8a is a gap for a
-  loss from 2018 on when an item depends on AGI. After: the engine would
-  evaluate the return a second time without line 8a and read taxable income
-  from that pass, which changes how forms are evaluated.
 
 ## Blind fill
 
@@ -250,4 +246,4 @@ there is no NOL (doubts 2 and 10). Line 24 is blank in both.
 | Part II lines 7, 12, 13, 16–18, 22, 24, 27, 30–33 | stated rule (the form's arithmetic) |
 | Part II line 26 | stated rule, 60% cash limit only; other gifts a gap |
 | Part II lines 8, 19–21 | stated rule (blank for an individual, 2023 and 2024) |
-| Schedule 1 line 8a | stated rule; gap with an AGI item and a loss from 2018 on |
+| Schedule 1 line 8a | stated rule, checked against whole returns with and without the loss |

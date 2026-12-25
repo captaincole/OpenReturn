@@ -19,6 +19,7 @@ import { futuresStatementSkill } from "./futuresStatement";
 import { gamblingSkill } from "./gambling";
 import { investmentsSkill } from "./investments";
 import { mortgageCreditCertificateSkill } from "./mortgageCreditCertificate";
+import { netOperatingLossSkill } from "./netOperatingLoss";
 import { otherIncomeSkill } from "./otherIncome";
 import { priorYearReturnSkill } from "./priorYearReturn";
 import { pwaVerificationSkill } from "./pwaVerification";
@@ -64,6 +65,7 @@ export const topicSkills = [
   otherIncomeSkill,
   creditQuestionsSkill,
   priorYearReturnSkill,
+  netOperatingLossSkill,
   pwaVerificationSkill,
 ];
 

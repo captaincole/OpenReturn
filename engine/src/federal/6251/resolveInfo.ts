@@ -99,6 +99,7 @@ export function resolve6251Info(inputs: ResolverInputs): Form6251FilingInfo {
     /*
      * Line 2a needs the choice only when Schedule A files, as 1040 line 12e does.
      * Line 2c needs last year's AMT carryover only when there was a regular one.
+     * Line 2f asks after the form files and line 2e has an amount (statedInputs.ts).
      * Line 2i needs what a recorded exercise waits for (its Form 3921, or whether
      * the shares were held). An unstated spread is not asked: Cade records it only
      * for an exercise, so a return that files for another reason (Form 8801, the
