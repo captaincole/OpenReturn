@@ -24,7 +24,7 @@
     "start:canon": "npm --prefix canon run start",
     "form-engine": "npm --prefix engine/builder run form-engine --",
     "smoke:review": "npm --prefix cade run smoke:review",
-    "eval:ingest": "npm --prefix cade run eval:ingest --",
+    "eval:ingest": "npm --prefix desktop run eval:ingest --",
     "eval:prior-year": "npm --prefix cade run eval:prior-year --",
     "doctor": "npm --prefix cade run doctor",
     "test": "npm -w @openreturn/engine test",

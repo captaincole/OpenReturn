@@ -69,7 +69,6 @@ cade/
 │   ├── threads.ts    the two thread ids of a filing (the return, its deductions)
 │   └── loadScenario.ts   the one place app.db meets the form engine
 ├── scripts/          doctor, smokeReview, inspectLastReview, syncSources
-├── evals/ingest/     the document-ingest eval (`npm run eval:ingest`; report in docs/evals/ingest.md)
 ├── evals/prior-year/ the prior-year eval: reads a filed return and checks its lines (`npm run eval:prior-year`)
 └── tests/            unit and integration tests (tests/README.md)
 ```
@@ -84,7 +83,8 @@ A server's data stays in `cade/.data/` (the desktop app keeps its own outside th
 | `npm --prefix desktop test` | Cade's tools as the desktop app runs them. No model |
 | `npm --prefix desktop run e2e` | The real window. No model |
 | `npm --prefix desktop run e2e:intake` | Two whole intakes with a real model. Run it after a change to a tool, a skill or a prompt |
-| `npm run eval:ingest`, `npm run eval:prior-year` | How well a model reads documents |
+| `npm run eval:ingest` | How well a model reads documents, in the app's window ([desktop/evals](../desktop/evals/README.md)) |
+| `npm run eval:prior-year` | How well Cade's reader reads a filed return |
 
 ## Scripts
 
