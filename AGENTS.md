@@ -148,7 +148,7 @@ npm run coverage     # golden suite under c8; rewrites docs/coverage.md (fields 
                      # and the README "Form support" table (by jurisdiction and tax year)
                      # and docs/individual-forms.md with its README table: the IRS and FTB lists of forms for an individual
                      # return (engine/scripts/formLists, where `tier1` marks the forms the target user needs) against the engine
-npm run form-graph   # runs the scenarios; rewrites docs/form-graph.md: which form reads which form, and the fields that
+npm run form-graph   # runs the scenarios; rewrites the graph that the app's Reference Library draws, and docs/form-graph.md: which form reads which form, and the fields that
                      # no scenario has checked
 npm run decisions    # copies every form's DECISIONS.md rows into docs/rule-decisions.md (`-- --check`: fails when stale)
 ```
