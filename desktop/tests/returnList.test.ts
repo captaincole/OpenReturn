@@ -7,6 +7,7 @@ import { connectCade } from "../src/core/cade";
 import { DocumentShelf } from "../src/core/documentShelf";
 import { FilingStore, newReturnTitle, type FilingRecord } from "../src/core/filingStore";
 import { ThreadMemoryStore } from "../src/core/memory";
+import { workSignal } from "../src/core/returnWork";
 import type { DesktopKernel } from "../src/kernel/types";
 import { createSqliteKernel } from "./support/sqliteKernel";
 
@@ -96,7 +97,6 @@ describe("deleting a return", () => {
     expect(await tablesThatName(gone)).toEqual(keptBefore);
 
     await store.deleteFiling(gone.id);
-    await shelf.forgetReturn(gone.id);
 
     expect(await tablesThatName(gone)).toEqual([]);
     await expect(kernel.blobs.readBlob(goneFile)).rejects.toThrow();
@@ -110,6 +110,21 @@ describe("deleting a return", () => {
     await fillReturn(gone);
     await store.deleteFiling(gone.id);
     await expect(say(gone)).rejects.toThrow();
+    expect(await tablesThatName(gone)).toEqual([]);
+    expect(workSignal(gone.id).aborted).toBe(true);
+    expect(workSignal(kept.id).aborted).toBe(false);
+  });
+
+  it("deletes no row when one cannot be deleted, and can be tried again", async () => {
+    await fillReturn(gone);
+    const before = await tablesThatName(gone);
+    await kernel.db.execute(`ALTER TABLE shelf_uses RENAME TO away`);
+    await expect(store.deleteFiling(gone.id)).rejects.toThrow("shelf_uses");
+    expect(await tablesThatName(gone)).toEqual(before);
+    expect(workSignal(gone.id).aborted).toBe(false);
+
+    await kernel.db.execute(`ALTER TABLE away RENAME TO shelf_uses`);
+    await store.deleteFiling(gone.id);
     expect(await tablesThatName(gone)).toEqual([]);
   });
 });

@@ -76,10 +76,31 @@ export async function recordFiledReturn(
     await store.recordFact(filing.id, filing.taxYear, { category, key, value, sourceNote });
 }
 
-/** The same reading with no Social Security number: the person studies somebody's return. */
+const isDigits = (text: string, count: number) =>
+  text.length === count && [...text].every((digit) => digit >= "0" && digit <= "9");
+
+/* "400-00-1234". An employer's number has other groups: "12-3456789". */
+function isSsn(word: string): boolean {
+  const [area, group, serial, ...rest] = word.split("-");
+  return (
+    rest.length === 0 && isDigits(area, 3) && isDigits(group ?? "", 2) && isDigits(serial ?? "", 4)
+  );
+}
+
+const withoutSsnWords = (text: string) =>
+  text
+    .split(" ")
+    .map((word) => (isSsn(word) ? "[number removed]" : word))
+    .join(" ");
+
+/**
+ * The same reading with no Social Security number: the person studies somebody's return. The
+ * file itself stays as it was added, and a question to Claude sends it (returnStudy.ts).
+ */
 export function withoutSsns(reading: FiledReturnReading): FiledReturnReading {
   const drop = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(drop);
+    if (typeof value === "string") return withoutSsnWords(value);
     if (typeof value !== "object" || value === null) return value;
     const kept = Object.entries(value).filter(([key]) => key !== "ssn");
     return Object.fromEntries(kept.map(([key, item]) => [key, drop(item)]));

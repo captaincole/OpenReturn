@@ -105,10 +105,10 @@ The agent uses the engine only through `@openreturn/engine`'s exports. The deskt
 
 - **What arrives by itself:** a change in `cade/src/mastra`, `canon/src` or `engine/`. **What does not:** a change of the lines that a screen reads (`desktop/src/ui/`, `engine.worker.ts`, `filingStore.ts`).
 - **Shared code runs in a WebView.** It has no Node: `cadeBundle.ts` stubs `node:fs`, `node:path`, `node:url` and `@libsql/client` for the shared folders. A new Node import, or a new `@mastra/core/*` module, in code the page reaches needs a stand-in there. `src/shims/nodeGlobals.ts` gives it `Buffer` and an empty `process.env`: every setting takes its default. The unit tests run in Node and cannot see a missing global; `e2e/specs/cadeTools.e2e.ts` runs Cade's tools in the real page.
-- **The page makes no network call of its own.** The kernel sends model and Ollama requests and adds the API key, so the key never reaches the page.
+- **The page makes no network call of its own.** The kernel sends model and Ollama requests and adds the API key, so the key never reaches the page. A key goes only to its own provider's address (`check_key_address` in `src-tauri/src/llm_proxy.rs`), and no request follows a redirect.
 - **Canon's SQL runs as written.** `corpus_query` opens a library file read-only and adds libSQL's `vector32` and `vector_distance_cos`. Another libSQL-only function in Canon's SQL needs a row in `add_vector_functions` (`src-tauri/src/corpus.rs`).
 - **Closing the app stops its work.** At startup `core/interruptedRuns.ts` puts a review that was cut off back in line and marks an open question as interrupted.
-- **One reader for a filed return, two places to add one.** Documents takes the person's own last return, and the return of the next year uses it. Analyze a Return takes anybody's: it stays apart, and keeps no Social Security number. Both call `desktop/src/core/filedReturn.ts`, which gives Cade's reader (`cade/src/mastra/workflows/ingestPriorReturn/readFiledReturn.ts`) the app's model and pictures of pages. The reader looks at every page to find its form, then reads each group of forms with a schema of its own.
+- **One reader for a filed return, two places to add one.** Documents takes the person's own last return, and the return of the next year uses it. Analyze a Return takes anybody's: it stays apart, and its stored reading keeps no Social Security number. The PDF is stored as it was added, and Claude gets it again with each question, so the screen says that every number printed on it is sent. Both call `desktop/src/core/filedReturn.ts`, which gives Cade's reader (`cade/src/mastra/workflows/ingestPriorReturn/readFiledReturn.ts`) the app's model and pictures of pages. The reader looks at every page to find its form, then reads each group of forms with a schema of its own.
 - **A button calls Cade's tool when he has one** (`core/cadeActions.ts`), so a click and a sentence to Cade write the same facts under the same keys. A copy of a tool in the desktop once wrote the filing status under a key that the engine never reads.
 - **It runs from a checkout.** The blank forms and the library are read from the repository, so there is no installer yet.
 
@@ -129,7 +129,7 @@ npm run sandbox                             # a copy of the app with its own emp
 npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
 npm run eval:ingest                         # how well a model reads documents; drives the Evals tab of the sandbox (desktop/evals/README.md)
 npm run eval:prior-year                     # the same for a filed return. A person presses Start on the tab instead
-npm --prefix desktop run trace              # what Cade did in his last turns: steps, times, tokens, errors
+npm --prefix desktop run trace              # what Cade did in his last turns; OPENRETURN_DESKTOP_DATA_DIR names the sandbox's folder
 npm --prefix desktop run pictures           # takes the pictures of the guides again (static/screenshots/desktop-*.png)
 ```
 
@@ -155,7 +155,7 @@ npm run decisions    # copies every form's DECISIONS.md rows into docs/rule-deci
 
 **Cade or Canon as a server,** to watch an agent run in Mastra Studio: `npm run dev:canon` (Studio at :4112) and `npm run dev` (Cade, Studio at :4111). Their data is in `cade/.data/` and `canon/.data/`, apart from the desktop app's. Cade answers only when `cade/.data/app.db` has a user, and the deleted web app was what made one: on a new machine every request gets a 401.
 
-All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and the desktop app reads it. The app keeps a person's returns outside the code, in the system's folder for the app's data (on a Mac `~/Library/Application Support/org.openreturn.desktop/`; `returns_folder` in `desktop/src-tauri/src/lib.rs`). It holds real tax data: an agent never opens, copies or deletes it unless Andrew asks, and gives a window of its own its own `OPENRETURN_DESKTOP_DATA_DIR`. It has `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. Cade as a server keeps its data in `cade/.data/`:
+All persistent state lives in local files ("the DB is a file"). The corpus is under `canon/.data/`, and the desktop app reads it. The app keeps a person's returns outside the code, in the system's folder for the app's data (on a Mac `~/Library/Application Support/org.openreturn.desktop/`; `returns_folder` in `desktop/src-tauri/src/lib.rs`). It holds real tax data: an agent never opens, copies or deletes it unless Andrew asks, and gives a window of its own its own `OPENRETURN_DESKTOP_DATA_DIR`. It has `openreturn.db` (Cade's `app.db` tables plus the conversations; there is no `mastra.db`) and `documents/`. A development run adds `evals.db`, the runs of the Evals tab, which is in no backup of the returns. Cade as a server keeps its data in `cade/.data/`:
 
 | file | contents | owner |
 | --- | --- | --- |
@@ -185,7 +185,7 @@ We're building agent + UI together. When changes touch both, expect to:
 
 1. **Edit code** (agents in `cade/src/mastra/` and `canon/src/`, screens in `desktop/src/ui/`).
 2. **Watch logs** for errors. The places to look:
-   - **What Cade did** — the return's Ledger, **Activity** tab: each turn with its model calls and tool calls, their input, output, time, tokens and error (`desktop/src/core/trace.ts`). This is the right place to debug "why did Cade do X?". `npm --prefix desktop run trace` prints the last turns in a terminal, with no word of the conversation; `--full` prints everything, so an agent uses it for made-up people only, with `OPENRETURN_DESKTOP_DATA_DIR` set to the sandbox's folder. `-- --calls` lists the calls of Canon's judges and the document readers.
+   - **What Cade did** — the return's Ledger, **Activity** tab: each turn with its model calls and tool calls, their input, output, time, tokens and error (`desktop/src/core/trace.ts`). This is the right place to debug "why did Cade do X?". `npm --prefix desktop run trace` prints the last turns in a terminal, with no word of the conversation or of an error; `--full` prints everything. It needs `OPENRETURN_DESKTOP_DATA_DIR`, and an agent sets it to the sandbox's folder. `--mine` opens the person's own returns: an agent never uses it. `-- --calls` lists the calls of Canon's judges and the document readers.
    - **What Canon did** — the Ledger's Decisions tab, a decision's audit trail.
    - **Errors no screen showed** — `npm --prefix desktop run trace -- --log`, the terminal of `npm run desktop`, and the page's console (right-click, Inspect Element, in a development run).
 3. **Verify the change in the desktop app.**
@@ -210,7 +210,7 @@ Each `static/screenshots/desktop-*.png` is taken by `npm --prefix desktop run pi
 
 ### Resetting user data
 
-- **The desktop app:** the bin next to a return in the sidebar (`desktop/src/ui/ReturnButtons.tsx`). It removes the return's rows, its folder of files and both conversations; the files in Documents stay. A new table with a `filing_id` needs the cascade, or a line in the desktop's `FilingStore.deleteFiling`.
+- **The desktop app:** the bin next to a return in the sidebar (`desktop/src/ui/ReturnButtons.tsx`). It removes the return's rows, its folder of files and both conversations; the files in Documents stay. The rows go in one transaction, and Cade's turn in that return stops (`core/returnWork.ts`). A new table with a `filing_id` needs the cascade, or its name in `DESKTOP_TABLES_OF_A_RETURN` (`filingStore.ts`).
 
 **Reference corpus and `sources/` always survive.** To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus -- sync` (or `npm run corpus -- fetch` for the prebuilt release). 
 

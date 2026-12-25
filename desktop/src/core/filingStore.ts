@@ -10,7 +10,7 @@ import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
 import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel, ProviderId } from "../kernel/types";
-import { forgetFactDeletions } from "./draftStatus";
+import { allowWork, stopWork } from "./returnWork";
 
 /* The person at this computer: Ask threads are theirs, not a return's. */
 export const LOCAL_USER_ID = "local";
@@ -34,6 +34,17 @@ const EVAL_EMAIL_DOMAIN = "@eval.desktop.local";
 const OWN_EMAIL_DOMAIN = "@desktop.local";
 const DOMAIN_OF = { you: OWN_EMAIL_DOMAIN, demo: DEMO_EMAIL_DOMAIN, eval: EVAL_EMAIL_DOMAIN };
 const DEMO_RETURN_TITLE = "Alex Morales";
+
+/*
+ * The desktop's tables with rows of a return and no foreign key. desktop_fact_deletions is
+ * after the facts: a trigger writes to it when they go.
+ */
+const DESKTOP_TABLES_OF_A_RETURN = [
+  "desktop_fact_deletions",
+  "desktop_threads",
+  "shelf_uses",
+  "shelf_fact_sources",
+];
 
 /** A name no other return has: "2025 Return", then "2025 Return (2)" and up. */
 export function newReturnTitle(taxYear: number, returns: readonly FilingRecord[]): string {
@@ -228,6 +239,14 @@ export class FilingStore {
     };
   }
 
+  /** An eval is reading a document: its hidden return is in the database until the reading ends. */
+  async hasEvalReturns(): Promise<boolean> {
+    const rows = await this.kernel.db.query(`SELECT 1 FROM users WHERE email LIKE ? LIMIT 1`, [
+      `%${EVAL_EMAIL_DOMAIN}`,
+    ]);
+    return rows.length > 0;
+  }
+
   /** Deletes the returns of an eval that the app's closing cut off. */
   async deleteEvalReturns(): Promise<void> {
     const rows = await this.kernel.db.query(
@@ -246,14 +265,26 @@ export class FilingStore {
     ]);
   }
 
-  /* Cade's delete route: the blob folder, the SQL cascade, both conversation threads. */
+  /*
+   * The work in progress stops, the files go, then every row in one transaction. The files go
+   * first so that a failure can be tried again: with the rows gone, nothing would name them.
+   */
   async deleteFiling(filingId: string): Promise<void> {
     const ownerId = await this.owner(filingId).catch(() => null);
-    await deleteFilingBlobs(filingId);
-    await deleteFilingCascade(filingId);
-    await forgetFactDeletions(filingId);
-    await this.kernel.db.execute(`DELETE FROM desktop_threads WHERE filing_id = ?`, [filingId]);
-    if (ownerId) await this.kernel.db.execute(`DELETE FROM users WHERE id = ?`, [ownerId]);
+    stopWork(filingId);
+    try {
+      await deleteFilingBlobs(filingId);
+      await deleteFilingCascade(filingId, [
+        ...DESKTOP_TABLES_OF_A_RETURN.map((table) => ({
+          sql: `DELETE FROM ${table} WHERE filing_id = ?`,
+          args: [filingId],
+        })),
+        { sql: `DELETE FROM users WHERE id = ?`, args: [ownerId] },
+      ]);
+    } catch (err) {
+      allowWork(filingId);
+      throw err;
+    }
     this.owners.delete(filingId);
   }
 

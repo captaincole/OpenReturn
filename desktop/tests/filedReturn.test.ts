@@ -160,11 +160,13 @@ describe("the one reader of a filed return", () => {
     });
   });
 
-  it("keeps no Social Security number of a return that is only studied", async () => {
+  it("keeps no Social Security number of a return that is only studied, in any field", async () => {
+    FORM_1040.preparerName = "see 400-00-1234 and 12-3456789";
     const document = await add("study");
     await analyzeAsFiledReturn({ kernel, shelf, model: CLAUDE, document });
     const readings = await shelf.listReadings("study");
     expect(JSON.stringify(readings)).not.toContain("400-00-1234");
+    expect(JSON.stringify(readings)).toContain("see [number removed] and 12-3456789");
     const [done] = await shelf.listDocuments("study");
     expect(studyStateOf(done, readings)).toMatchObject({
       kind: "ready",

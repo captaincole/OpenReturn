@@ -3,7 +3,8 @@
  *
  * A studied return lives on the document shelf under the owner "study". No return of the
  * person is ever offered its reading, so it cannot change their own taxes. Cade answers
- * from the reading and, where the provider can read a PDF, from the file itself.
+ * from the reading and, where the provider can read a PDF, from the file itself. The stored
+ * reading holds no Social Security number. The file does, when the return prints one.
  */
 import { PRIOR_YEAR_RETURN_KEYS } from "@openreturn/engine/facts";
 import type { DesktopKernel } from "../kernel/types";
@@ -137,6 +138,7 @@ function instructions(args: { taxYear: number; reading: ShelfReading; hasFile: b
     "- Never invent a number. When the return does not show something, say so.",
     "- Explain why a line is what it is when you can: which amounts feed it, which rule applies. Say when you are not sure.",
     `- The return is for tax year ${args.taxYear}. Limits and rates change each year: when you state one from memory, name the year you mean.`,
+    "- Never write a Social Security number, a bank account number or a PIN, even when the person asks for it.",
     "- Do not give advice about the person's own taxes from this return, and do not record anything. This is a reading room.",
     "- Short answers. Plain words first, then the form and line.",
     "- The screen shows Markdown. Use a table when you compare amounts across lines, forms or years, and a list for separate points.",

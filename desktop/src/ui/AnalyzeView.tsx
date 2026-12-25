@@ -50,6 +50,8 @@ function StartScreen(props: {
   documents: ShelfDocument[];
   stateOf: (document: ShelfDocument) => StudyState;
   modelReady: boolean;
+  /** The model takes the PDF itself, for each question. */
+  sendsFile: boolean;
   working: string | null;
   notice: string | null;
   onAdd: () => void;
@@ -116,6 +118,12 @@ function StartScreen(props: {
         <strong style={{ color: "var(--text-primary)" }}>Kept apart from your own taxes.</strong> A
         return you add here is not used in any return you prepare, and it does not appear in
         Documents. That changes only when you open it and choose &quot;This is my own return&quot;.
+      </Notice>
+      <Notice>
+        <strong style={{ color: "var(--text-primary)" }}>Where the file goes.</strong>{" "}
+        {props.sendsFile
+          ? "The file stays on this computer. To read it, and again for each question, the app sends it to Anthropic with everything printed on it, Social Security numbers too. For another person's return, use a copy with the numbers covered."
+          : "The file stays on this computer. To read it, the app sends pictures of its pages to the model you chose in Settings, with everything printed on them."}
       </Notice>
 
       {props.documents.length > 0 && (
@@ -556,6 +564,7 @@ export function AnalyzeView(props: {
           documents={documents}
           stateOf={stateOf}
           modelReady={modelReady}
+          sendsFile={model.provider === "anthropic"}
           working={working}
           notice={notice}
           onAdd={() => void pick()}

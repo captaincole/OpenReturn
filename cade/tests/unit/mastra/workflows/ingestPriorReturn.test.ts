@@ -3,6 +3,7 @@ import { PRIOR_YEAR_RETURN_KEYS } from "@openreturn/engine/facts";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { formYearText } from "../../../../src/mastra/workflows/ingestPriorReturn/formYears";
 import {
   countPages,
   slicePdfPages,
@@ -52,6 +53,22 @@ async function protect(bytes: Uint8Array, userPassword: string): Promise<Uint8Ar
   pdf.encrypt({ ownerPassword: "owner", userPassword, permissions: {} });
   return pdf.save();
 }
+
+describe("the words of the reader's prompts", () => {
+  it("name the standard deduction and the lines of the return's own year", () => {
+    expect(formYearText(2024)).toMatchObject({ year: "2024 ", nextYear: "2025", movedLines: "" });
+    expect(formYearText(2024).standardDeduction).toContain("$14,600");
+    /* The engine's own table for 2025 (engine/src/data/standardDeduction.ts). */
+    for (const amount of ["$15,750", "$31,500", "$23,625"])
+      expect(formYearText(2025).standardDeduction).toContain(amount);
+    expect(formYearText(2025).movedLines).toContain("line 11a as line11");
+  });
+
+  it("name no amount for a year that nobody checked", () => {
+    for (const year of [2021, undefined])
+      expect(formYearText(year).standardDeduction).not.toContain("$");
+  });
+});
 
 describe("planExtractionGroups (triage planner)", () => {
   it("drops boilerplate, chunks large groups to <= MAX_GROUP_PAGES, and detects return year", () => {

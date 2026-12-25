@@ -7,7 +7,7 @@
 import { ingestingDocuments } from "../../../cade/src/mastra/agents/cade.instructions";
 import { runAgentTurn } from "../../src/core/agent";
 import { readingRegistry } from "../../src/core/cade";
-import { FilingStore } from "../../src/core/filingStore";
+import { FilingStore, type FilingRecord } from "../../src/core/filingStore";
 import type { ModelConfig } from "../../src/core/llm";
 import { ThreadMemoryStore } from "../../src/core/memory";
 import { listTurns } from "../../src/core/trace";
@@ -29,16 +29,27 @@ export async function readDocument(args: {
   filename: string;
   bytes: Uint8Array;
 }): Promise<Reading> {
-  const { kernel } = args;
-  const store = new FilingStore(kernel);
-  const memory = new ThreadMemoryStore(kernel.db);
+  const store = new FilingStore(args.kernel);
   const filing = await store.createFiling(2025, "Eval", "eval");
+  try {
+    return await readInto(filing, args, store);
+  } finally {
+    await store.deleteFiling(filing.id);
+  }
+}
+
+async function readInto(
+  filing: FilingRecord,
+  { kernel, model, filename, bytes }: Parameters<typeof readDocument>[0],
+  store: FilingStore,
+): Promise<Reading> {
+  const memory = new ThreadMemoryStore(kernel.db);
   const document = await store.saveUserDocument({
     filingId: filing.id,
     category: "uploads",
-    filename: args.filename,
+    filename,
     mimeType: "application/pdf",
-    bytes: args.bytes,
+    bytes,
   });
   const started = Date.now();
   let error: string | undefined;
@@ -48,7 +59,7 @@ export async function readDocument(args: {
       kernel,
       memory,
       registry: readingRegistry(),
-      model: args.model,
+      model,
       systemPrompt: INSTRUCTIONS,
       threadId: `${filing.id}::return`,
       conversation: "return",
@@ -67,7 +78,6 @@ export async function readDocument(args: {
   const tokens = (side: "input" | "output") =>
     steps.reduce((sum, step) => sum + (step.tokens?.[side] ?? 0), 0);
   const facts = await store.listFacts(filing.id);
-  await store.deleteFiling(filing.id);
   return {
     facts,
     toolCalls: steps

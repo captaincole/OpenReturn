@@ -42,7 +42,7 @@ So a change to a tool, a prompt, a judge or a form arrives with no work here. Th
 | --- | --- |
 | Home | Your returns, each with its refund or amount owed |
 | Documents | Your W-2s, 1099s, last year's return and other files, read once and used in each return |
-| Analyze a Return | A filed return of anybody, read and explained; it never changes your own |
+| Analyze a Return | A filed return of anybody, read and explained; it never changes your own. The stored reading has no Social Security number. The file stays as you added it, and the model you connected gets it with everything printed on it |
 | Ask the Tax Code | Canon's answers, with the quotes they stand on |
 | Reference Library | The IRS and FTB documents with their charts, the law, section by section, and the form graph: which form reads which, and how many lines are verified |
 | Summary, Talk to Cade, Deductions, Forms & PDFs, Ledger | One return: its result, its two conversations, its filled forms, and each fact and decision |
@@ -53,11 +53,13 @@ In the sidebar, the arrow of a return shows or hides its screens, the pencil ren
 
 The **Activity** tab of a return's Ledger shows each turn of Cade: each call of the model and each tool, with its input, its output, the time, the tokens and any error. It is stored in the return's own database and deleted with the return.
 
+The command needs a data folder: the one that `npm run sandbox` prints, in `OPENRETURN_DESKTOP_DATA_DIR`. For your own returns, on your own screen, add `--mine` instead.
+
 ```bash
-npm --prefix desktop run trace                 # the last 5 turns, with no word of a conversation
+npm --prefix desktop run trace                 # the last 5 turns, with no word of a conversation or an error
 npm --prefix desktop run trace -- 1 --full     # the last turn with every input and output
 npm --prefix desktop run trace -- --calls      # the last model calls of Canon and the document readers
-npm --prefix desktop run trace -- --log        # errors that no screen showed
+npm --prefix desktop run trace -- --log        # when an error came that no screen showed; --full says which
 ```
 
 ## Test it
