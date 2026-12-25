@@ -34,7 +34,7 @@ async function requireModel(): Promise<void> {
   const provider = (await modelInUse()).split("/")[0];
   if (provider === "ollama" || provider === "custom") return;
   if ((await invoke<string>("keychain_key_source", { provider })) === "none")
-    throw new Error("No model key. Start `npm run e2e:app` with ANTHROPIC_API_KEY set.");
+    throw new Error("No model key. Start `npm run sandbox` with ANTHROPIC_API_KEY set.");
 }
 
 /** Opens a new return and gives its id. */

@@ -11,5 +11,5 @@
     "types": ["node", "@wdio/globals/types", "@wdio/mocha-framework", "@wdio/tauri-service"]
   },
   "include": [".", "../scripts", "../evals"],
-  "exclude": ["../evals/ingest/inPage.ts"]
+  "exclude": ["../evals/*/inPage.ts"]
 }

@@ -1,13 +1,14 @@
+import { PDFDocument } from "@cantoo/pdf-lib";
 import { PRIOR_YEAR_RETURN_KEYS } from "@openreturn/engine/facts";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  inspectPdf,
+  countPages,
   slicePdfPages,
 } from "../../../../src/mastra/workflows/ingestPriorReturn/pdfPages";
 import type { TriagedPage } from "../../../../src/mastra/workflows/ingestPriorReturn/schemas";
-import { buildPriorYearTaxFacts } from "../../../../src/mastra/workflows/ingestPriorReturn/toFacts";
+import { buildPriorYearFacts } from "../../../../src/mastra/workflows/ingestPriorReturn/toFacts";
 import {
   MAX_GROUP_PAGES,
   planExtractionGroups,
@@ -20,22 +21,37 @@ const TCB_2024_PDF = path.join(
 );
 
 describe("prior-year return PDF plumbing", () => {
-  it("inspects page count and slices a single page cleanly", async () => {
+  it("counts the pages and slices a single page cleanly", async () => {
     const bytes = new Uint8Array(readFileSync(TCB_2024_PDF));
-    const inspected = await inspectPdf(bytes);
-    expect(inspected.pageCount).toBe(2);
-
-    const sliced = await slicePdfPages(bytes, [2]);
-    const slicedInspect = await inspectPdf(sliced);
-    expect(slicedInspect.pageCount).toBe(1);
+    expect(await countPages(bytes)).toBe(2);
+    expect(await countPages(await slicePdfPages(bytes, [2]))).toBe(1);
   });
 
   it("rejects non-PDF bytes with a clear message", async () => {
-    await expect(inspectPdf(new Uint8Array(Buffer.from("not a pdf")))).rejects.toThrow(
-      /valid PDF/i,
-    );
+    await expect(countPages(new TextEncoder().encode("not a pdf"))).rejects.toThrow(/valid PDF/i);
+  });
+
+  it("slices a file that is protected against changes with its content", async () => {
+    const plain = readFileSync(TCB_2024_PDF);
+    const guarded = await protect(plain, "");
+    const [fromPlain, fromGuarded] = [
+      await slicePdfPages(plain, [1]),
+      await slicePdfPages(guarded, [1]),
+    ];
+    expect(fromGuarded.length).toBeGreaterThan(fromPlain.length * 0.9);
+  });
+
+  it("says so when a file needs a password", async () => {
+    const locked = await protect(readFileSync(TCB_2024_PDF), "secret");
+    await expect(countPages(locked)).rejects.toThrow(/password-protected/);
   });
 });
+
+async function protect(bytes: Uint8Array, userPassword: string): Promise<Uint8Array> {
+  const pdf = await PDFDocument.load(bytes);
+  pdf.encrypt({ ownerPassword: "owner", userPassword, permissions: {} });
+  return pdf.save();
+}
 
 describe("planExtractionGroups (triage planner)", () => {
   it("drops boilerplate, chunks large groups to <= MAX_GROUP_PAGES, and detects return year", () => {
@@ -120,14 +136,12 @@ describe("planExtractionGroups (triage planner)", () => {
   });
 });
 
-describe("buildPriorYearTaxFacts", () => {
+describe("buildPriorYearFacts", () => {
   it("converts extracted bundles into clean prior_year_return.* facts without empty/redacted fields", () => {
-    const scope = { userId: "u1", filingId: "f1" };
-    const facts = buildPriorYearTaxFacts(
-      scope,
-      2025,
-      "becerra-2024.pdf",
-      {
+    const facts = buildPriorYearFacts({
+      returnYear: 2024,
+      filename: "becerra-2024.pdf",
+      bundle: {
         federalCore: {
           returnYear: 2024,
           filingStatus: "married_filing_jointly",
@@ -199,7 +213,7 @@ describe("buildPriorYearTaxFacts", () => {
         ],
         tokens: { input: 0, output: 0 },
       },
-      [
+      groups: [
         {
           id: "federal_core",
           kind: "federal_core",
@@ -213,8 +227,8 @@ describe("buildPriorYearTaxFacts", () => {
           formCodes: ["schedule_b", "schedule_e"],
         },
       ],
-      ["form_1040", "schedule_2", "schedule_b", "schedule_e"],
-    );
+      formsDetected: ["form_1040", "schedule_2", "schedule_b", "schedule_e"],
+    });
 
     const byKey = new Map(facts.map((fact) => [fact.key, fact]));
     const form1040 = byKey.get(PRIOR_YEAR_RETURN_KEYS.form1040);

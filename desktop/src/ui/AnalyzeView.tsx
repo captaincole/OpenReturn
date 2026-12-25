@@ -11,7 +11,8 @@ import type {
   ShelfProfile,
   ShelfReading,
 } from "../core/documentShelf";
-import { pictureOfReading } from "../core/lastYearPicture";
+import { filedReturnIn } from "../core/filedReturn";
+import { lastYearPicture } from "../core/lastYearPicture";
 import type { ModelConfig } from "../core/llm";
 import {
   askAboutReturn,
@@ -281,7 +282,10 @@ function ReturnScreen(props: {
   const { document, state } = props;
   const [confirm, setConfirm] = useState<"own" | "remove" | null>(null);
   const picture = useMemo(
-    () => (state.kind === "ready" ? pictureOfReading(state.reading.input ?? {}, "other") : null),
+    () =>
+      state.kind === "ready"
+        ? lastYearPicture(filedReturnIn(state.reading.input)?.facts ?? [], "other")
+        : null,
     [state],
   );
 

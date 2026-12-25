@@ -7,19 +7,19 @@ export const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), "../.
 export const appBinary = join(desktopDir, "src-tauri/target/debug/openreturn-desktop");
 export const devServerUrl = "http://localhost:1420";
 
-/* The port of the WebDriver server inside a test app that stays open (`npm run e2e:app`). */
-export const openAppPort = 4445;
-export const openAppStatusUrl = `http://127.0.0.1:${openAppPort}/status`;
+/* The port of the WebDriver server inside the sandbox, a copy of the app that stays open. */
+export const sandboxPort = 4445;
+export const sandboxStatusUrl = `http://127.0.0.1:${sandboxPort}/status`;
 
 /* Screenshots and logs of a run, for a person or an agent to look at. Gitignored. */
 export const outputDir = join(desktopDir, ".scratch/e2e");
 
 /*
- * The data folder of the test app that stays open. Emptied at each start. It is outside
- * the project on purpose: a person may try a real document in the test app, and a real
+ * The data folder of the sandbox. Emptied at each start. It is outside
+ * the project on purpose: a person may try a real document there, and a real
  * document must never be stored inside the project, not even in an ignored folder.
  */
-export const openAppDataDir = join(tmpdir(), "openreturn-e2e-app-data");
+export const sandboxDataDir = join(tmpdir(), "openreturn-sandbox");
 
 export async function answers(url: string): Promise<boolean> {
   try {

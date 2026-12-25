@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-const REPO = path.resolve(__dirname, "../../..");
+const REPO = path.resolve(import.meta.dirname, "../../..");
 const SCENARIOS = path.join(REPO, "engine/tests/scenarios");
 const SCRATCH = path.join(REPO, ".scratch/prior-year-fixtures");
 
@@ -336,16 +336,21 @@ const ALL_CASES: PriorYearEvalCase[] = [
   },
 ];
 
+/** The returns to read, and those whose PDF is not on this computer (fixtures/ says where they are from). */
 export function loadPriorYearCases(
   opts: {
     caseFilter?: string;
     tier?: PriorYearEvalTier | "all";
   } = {},
-): PriorYearEvalCase[] {
+): { cases: PriorYearEvalCase[]; missing: string[] } {
   const { caseFilter, tier = "all" } = opts;
-  return ALL_CASES.filter((item) => {
-    if (tier !== "all" && item.tier !== tier) return false;
-    if (caseFilter && !item.id.includes(caseFilter)) return false;
-    return item.pdfPaths.every((pdfPath) => existsSync(pdfPath));
-  });
+  const wanted = ALL_CASES.filter(
+    (item) =>
+      (tier === "all" || item.tier === tier) && (!caseFilter || item.id.includes(caseFilter)),
+  );
+  const isHere = (item: PriorYearEvalCase) => item.pdfPaths.every((file) => existsSync(file));
+  return {
+    cases: wanted.filter(isHere),
+    missing: wanted.filter((item) => !isHere(item)).map((item) => item.id),
+  };
 }

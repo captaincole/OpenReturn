@@ -14,11 +14,11 @@ import {
   ruleStructuredOutputSchema,
 } from "../../canon/src/mastra/workflows/ground/schemas";
 import { connectCanon } from "../src/canonHost";
-import { outputFormatSchema } from "../src/canonHost/judgeCall";
 import { askQuestion, readAskThread } from "../src/core/askTurn";
 import { cadeAgent, connectCade } from "../src/core/cade";
 import { FilingStore } from "../src/core/filingStore";
 import { ThreadMemoryStore } from "../src/core/memory";
+import { outputFormatSchema } from "../src/core/outputFormat";
 import { createSqliteKernel, type LibraryPassage } from "./support/sqliteKernel";
 
 const MODEL = { provider: "anthropic" as const, model: "claude-haiku-5-5" };

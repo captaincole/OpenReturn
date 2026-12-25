@@ -1,10 +1,12 @@
-/* The ingest eval without a model: its options, its documents and its score. */
+/* The evals without a model: their options, their documents and their scores. */
 import { existsSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ALL_DOCS, loadCases, type IngestCase } from "../evals/ingest/cases";
 import { optionsFromArgs } from "../evals/ingest/options";
 import { scoreDoc } from "../evals/ingest/score";
 import { modelsToRun } from "../evals/lib/models";
+import { loadPriorYearCases } from "../evals/prior-year/cases";
+import { scoreCase } from "../evals/prior-year/score";
 import { readingRegistry } from "../src/core/cade";
 
 const ids = (args: Parameters<typeof modelsToRun>[0]) => modelsToRun(args).map((model) => model.id);
@@ -65,5 +67,33 @@ describe("the tools of a reading", () => {
     expect(registry.getTool("ingest-w2-structured")?.lazy).toBe(true);
     expect(registry.getTool("record-tax-facts")).toBeUndefined();
     expect(registry.listSkills().length).toBeGreaterThan(25);
+  });
+});
+
+describe("the filed returns", () => {
+  it("has the PDF of each made-up return, and names a real one that is not here", () => {
+    const { cases, missing } = loadPriorYearCases({ tier: "smoke" });
+    expect(cases.map((one) => one.id)).toEqual(["alex-smoke", "tcb-us-010-2024"]);
+    expect(missing).toEqual([]);
+    const all = loadPriorYearCases();
+    expect(all.cases.length + all.missing.length).toBe(6);
+  });
+
+  it("counts a wrong line and a line that was not read", () => {
+    const [alex] = loadPriorYearCases({ caseFilter: "alex" }).cases;
+    const facts = [
+      {
+        key: "prior_year_return.form_1040",
+        value: { returnYear: 2025, lines: { line1z: 79_000, line9: 1 } },
+      },
+    ];
+    const checks = scoreCase(alex, facts, new Map(), []);
+    const okOf = (field: string) => checks.find((check) => check.field === field)?.ok;
+    expect([okOf("returnYear"), okOf("1040.line1z"), okOf("1040.line9")]).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    expect(okOf("1040.line24")).toBe(false);
   });
 });

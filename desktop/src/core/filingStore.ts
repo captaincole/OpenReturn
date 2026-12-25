@@ -107,22 +107,6 @@ export interface AskThreadRecord {
   createdAt: string;
 }
 
-export interface PriorYearRunRecord {
-  id: string;
-  filingId: string;
-  documentId: string;
-  filename: string;
-  status: "running" | "completed" | "failed";
-  stage: string | null;
-  pageCount: number;
-  formsDetected: string[];
-  factsWritten: string[];
-  warnings: string[];
-  error: string | null;
-  startedAt: string;
-  durationMs: number;
-}
-
 export type ReasoningEffort = "" | "low" | "medium" | "high";
 
 export interface DesktopSettings {
@@ -642,82 +626,6 @@ export class FilingStore {
       title: String(row.title),
       createdAt: String(row.created_at ?? ""),
     }));
-  }
-
-  async listPriorYearRuns(filingId: string): Promise<PriorYearRunRecord[]> {
-    const rows = await this.kernel.db.query(
-      `SELECT id, filing_id, document_id, filename, status, stage, page_count,
-              forms_detected_json, facts_written_json, warnings_json, error, started_at, duration_ms
-       FROM prior_year_ingest_runs WHERE filing_id = ? ORDER BY started_at DESC`,
-      [filingId],
-    );
-    return rows.map((row) => ({
-      id: String(row.id),
-      filingId: String(row.filing_id),
-      documentId: String(row.document_id),
-      filename: String(row.filename),
-      status: String(row.status) as PriorYearRunRecord["status"],
-      stage: row.stage == null ? null : String(row.stage),
-      pageCount: Number(row.page_count ?? 0),
-      formsDetected: parseJsonSafe<string[]>(row.forms_detected_json, []),
-      factsWritten: parseJsonSafe<string[]>(row.facts_written_json, []),
-      warnings: parseJsonSafe<string[]>(row.warnings_json, []),
-      error: row.error == null ? null : String(row.error),
-      startedAt: String(row.started_at ?? ""),
-      durationMs: Number(row.duration_ms ?? 0),
-    }));
-  }
-
-  async createPriorYearRun(args: {
-    filingId: string;
-    documentId: string;
-    filename: string;
-    pageCount: number;
-    stage: string;
-  }): Promise<string> {
-    const id = makeId("pyrun");
-    await this.kernel.db.execute(
-      `INSERT INTO prior_year_ingest_runs (id, user_id, filing_id, document_id, filename, status, stage, page_count)
-       VALUES (?, ?, ?, ?, ?, 'running', ?, ?)`,
-      [
-        id,
-        await this.owner(args.filingId),
-        args.filingId,
-        args.documentId,
-        args.filename,
-        args.stage,
-        args.pageCount,
-      ],
-    );
-    return id;
-  }
-
-  async finishPriorYearRun(args: {
-    runId: string;
-    status: "completed" | "failed";
-    stage: string;
-    formsDetected: string[];
-    factsWritten: string[];
-    warnings: string[];
-    error: string | null;
-    durationMs: number;
-  }): Promise<void> {
-    await this.kernel.db.execute(
-      `UPDATE prior_year_ingest_runs
-       SET status = ?, stage = ?, forms_detected_json = ?, facts_written_json = ?,
-           warnings_json = ?, error = ?, duration_ms = ?, completed_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-       WHERE id = ?`,
-      [
-        args.status,
-        args.stage,
-        JSON.stringify(args.formsDetected),
-        JSON.stringify(args.factsWritten),
-        JSON.stringify(args.warnings),
-        args.error,
-        args.durationMs,
-        args.runId,
-      ],
-    );
   }
 
   async loadSettings(): Promise<DesktopSettings> {
