@@ -1,0 +1,169 @@
+/*
+ * The runs of the evals: one at a time, in the background of the app, so a person can go to
+ * another screen. Each finished document is stored at once.
+ */
+import type { ModelConfig } from "../src/core/llm";
+import type { DbAdapter, DesktopKernel } from "../src/kernel/types";
+import { ingestEval } from "./ingest/definition";
+import { priorYearEval } from "./prior-year/definition";
+import type { EvalDefinition, EvalRow, EvalRun, EvalScope, RunStatus } from "./types";
+
+export const EVALS: EvalDefinition[] = [ingestEval, priorYearEval];
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS eval_runs (
+     id          TEXT PRIMARY KEY,
+     eval_id     TEXT NOT NULL,
+     model       TEXT NOT NULL,
+     scope       TEXT NOT NULL,
+     status      TEXT NOT NULL,
+     total       INTEGER NOT NULL,
+     duration_ms INTEGER NOT NULL DEFAULT 0,
+     error       TEXT,
+     started_at  TEXT NOT NULL
+   )`,
+  `CREATE TABLE IF NOT EXISTS eval_rows (
+     run_id   TEXT NOT NULL REFERENCES eval_runs(id) ON DELETE CASCADE,
+     position INTEGER NOT NULL,
+     row_json TEXT NOT NULL,
+     PRIMARY KEY (run_id, position)
+   )`,
+  /* A run lives in the page, so a new start of the app ended it. */
+  `UPDATE eval_runs SET status = 'stopped' WHERE status = 'running'`,
+];
+
+let ready: Promise<void> | null = null;
+function ensureTables(db: DbAdapter): Promise<void> {
+  ready ??= (async () => {
+    for (const sql of SCHEMA) await db.execute(sql);
+  })();
+  return ready;
+}
+
+/** The runs of an eval, the newest first. */
+export async function listRuns(db: DbAdapter, evalId: string): Promise<EvalRun[]> {
+  await ensureTables(db);
+  const [runs, rows] = await Promise.all([
+    db.query(`SELECT * FROM eval_runs WHERE eval_id = ? ORDER BY started_at DESC`, [evalId]),
+    db.query(
+      `SELECT r.run_id, r.row_json FROM eval_rows r JOIN eval_runs e ON e.id = r.run_id
+        WHERE e.eval_id = ? ORDER BY r.position`,
+      [evalId],
+    ),
+  ]);
+  return runs.map((run) => ({
+    id: String(run.id),
+    evalId,
+    model: String(run.model),
+    scope: String(run.scope) as EvalScope,
+    status: String(run.status) as RunStatus,
+    startedAt: String(run.started_at),
+    durationMs: Number(run.duration_ms),
+    total: Number(run.total),
+    rows: rows
+      .filter((row) => row.run_id === run.id)
+      .map((row) => JSON.parse(String(row.row_json)) as EvalRow),
+    current: null,
+    error: run.error == null ? null : String(run.error),
+  }));
+}
+
+export async function deleteRun(db: DbAdapter, runId: string): Promise<void> {
+  await db.execute(`DELETE FROM eval_runs WHERE id = ?`, [runId]);
+}
+
+/* The run that is going on, or the last one of this start of the app. */
+let latest: EvalRun | null = null;
+let stopAsked = false;
+const listeners = new Set<() => void>();
+
+function show(next: EvalRun): void {
+  latest = next;
+  for (const listener of listeners) listener();
+}
+
+export const latestRun = () => latest;
+export function onRunChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Ends the run after the document that Cade reads now. */
+export function stopRun(): void {
+  stopAsked = true;
+}
+
+export interface StartOptions {
+  kernel: DesktopKernel;
+  model: ModelConfig;
+  evalId: string;
+  scope: EvalScope;
+  /** Only the documents whose name has this in it. */
+  filter?: string;
+  /** How often each document is read. */
+  repeat?: number;
+}
+
+/** Starts a run, and gives it when it has ended. */
+export async function startRun(options: StartOptions): Promise<EvalRun> {
+  const { kernel, model, evalId, scope } = options;
+  const definition = EVALS.find((one) => one.id === evalId);
+  if (!definition) throw new Error(`No eval "${evalId}"`);
+  if (latest?.status === "running") throw new Error("An eval is running. Stop it first.");
+  stopAsked = false;
+  const started = Date.now();
+  const base: EvalRun = {
+    id: crypto.randomUUID(),
+    evalId,
+    model: `${model.provider}/${model.model}`,
+    scope,
+    status: "running",
+    startedAt: new Date(started).toISOString(),
+    durationMs: 0,
+    total: 0,
+    rows: [],
+    current: "Getting the documents",
+    error: null,
+  };
+  show(base);
+  try {
+    await ensureTables(kernel.db);
+    const cases = await definition.load({
+      scope,
+      filter: options.filter,
+      repeat: options.repeat ?? 1,
+    });
+    if (cases.length === 0) throw new Error("No document matches.");
+    show({ ...base, total: cases.length });
+    await kernel.db.execute(
+      `INSERT INTO eval_runs (id, eval_id, model, scope, status, total, started_at)
+       VALUES (?, ?, ?, ?, 'running', ?, ?)`,
+      [base.id, evalId, base.model, scope, cases.length, base.startedAt],
+    );
+    for (const [position, one] of cases.entries()) {
+      if (stopAsked) break;
+      show({ ...latest!, current: one.name });
+      const row = await one.run({ kernel, model });
+      await kernel.db.execute(
+        `INSERT INTO eval_rows (run_id, position, row_json) VALUES (?, ?, ?)`,
+        [base.id, position, JSON.stringify(row)],
+      );
+      show({ ...latest!, rows: [...latest!.rows, row], durationMs: Date.now() - started });
+    }
+    await end(kernel.db, stopAsked ? "stopped" : "completed", null, started);
+  } catch (err) {
+    await end(kernel.db, "failed", err instanceof Error ? err.message : String(err), started);
+  }
+  return latest!;
+}
+
+async function end(db: DbAdapter, status: RunStatus, error: string | null, started: number) {
+  const durationMs = Date.now() - started;
+  await db.execute(`UPDATE eval_runs SET status = ?, error = ?, duration_ms = ? WHERE id = ?`, [
+    status,
+    error,
+    durationMs,
+    latest!.id,
+  ]);
+  show({ ...latest!, status, error, durationMs, current: null });
+}

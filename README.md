@@ -157,7 +157,7 @@ Cade reads 28 kinds of input document, such as Form W-2 and Form 1099-B.
 Two evals check how well a model reads documents:
 
 - **Document ingest** gives each model 61 made-up W-2s, 1099s and other documents, and scores the share of their values that Cade records correctly.
-- **Prior-year return** (`npm run eval:prior-year`) gives a model a filed return and checks the lines it reads.
+- **Prior-year return** gives a model a filed return and checks the lines it reads.
 
 | Model | Values read correctly |
 | --- | --- |

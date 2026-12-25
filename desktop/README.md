@@ -75,6 +75,6 @@ npm --prefix desktop run e2e                                    # drives the rea
 
 `npm --prefix desktop run pictures` takes the pictures of the guides again (`static/screenshots/desktop-*.png`), with made-up people. Run it after a change to a screen, and look at each picture before you commit it. The two that show an answer of a model need a sandbox that you started with a key; without one they stay as they are.
 
-`npm run eval:ingest` measures how well a model reads documents, in the same window: see [evals](evals/README.md).
+The **Evals** tab measures how well the connected model reads documents. It is in a development run only: see [evals](evals/README.md).
 
 [The experiment log](../docs/desktop-experiment-log.md) has the measurements and what we learned.

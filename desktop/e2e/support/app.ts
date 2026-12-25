@@ -103,7 +103,7 @@ export async function openNewSampleReturn(): Promise<string> {
 
 /** Opens one of the screens that the sidebar's top group lists. */
 export async function openScreen(
-  name: "Home" | "Documents" | "Ask the Tax Code" | "Reference Library",
+  name: "Home" | "Documents" | "Ask the Tax Code" | "Reference Library" | "Evals",
 ): Promise<void> {
   await $("nav").$(`button*=${name}`).click();
 }

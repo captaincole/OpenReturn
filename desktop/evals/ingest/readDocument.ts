@@ -1,7 +1,8 @@
 /*
- * The page's half of the ingest eval: one document goes to Cade in a new return, through the
- * app's own turn loop, tools and model client, as when a person attaches it. The eval's prompt
- * is short, so the score is about reading; the skills and the ingest tools are Cade's own.
+ * One document goes to Cade in a new return, through the app's own turn loop, tools and model
+ * client, as when a person attaches it. The return is hidden, and it is gone after the reading.
+ * The eval's prompt is short, so the score is about reading; the skills and the ingest tools
+ * are Cade's own.
  */
 import { ingestingDocuments } from "../../../cade/src/mastra/agents/cade.instructions";
 import { runAgentTurn } from "../../src/core/agent";
@@ -10,7 +11,7 @@ import { FilingStore } from "../../src/core/filingStore";
 import type { ModelConfig } from "../../src/core/llm";
 import { ThreadMemoryStore } from "../../src/core/memory";
 import { listTurns } from "../../src/core/trace";
-import { createTauriKernel } from "../../src/kernel/tauriKernel";
+import type { DesktopKernel } from "../../src/kernel/types";
 import type { Reading } from "./reading";
 
 const INSTRUCTIONS = `You ingest tax documents. The user uploads one document. Read it and call the matching ingest tools with every value on it.
@@ -23,20 +24,21 @@ Use plain numbers for dollar amounts (79000.00, not "$79,000.00"). Do not ask th
 const MAX_STEPS = 10;
 
 export async function readDocument(args: {
+  kernel: DesktopKernel;
   model: ModelConfig;
   filename: string;
-  base64: string;
+  bytes: Uint8Array;
 }): Promise<Reading> {
-  const kernel = createTauriKernel();
+  const { kernel } = args;
   const store = new FilingStore(kernel);
   const memory = new ThreadMemoryStore(kernel.db);
-  const filing = await store.createFiling(2025, "Eval");
+  const filing = await store.createFiling(2025, "Eval", "eval");
   const document = await store.saveUserDocument({
     filingId: filing.id,
     category: "uploads",
     filename: args.filename,
     mimeType: "application/pdf",
-    bytes: Uint8Array.from(atob(args.base64), (char) => char.charCodeAt(0)),
+    bytes: args.bytes,
   });
   const started = Date.now();
   let error: string | undefined;

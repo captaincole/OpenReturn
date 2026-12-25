@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { connectCade } from "../core/cade";
 import { attachToReturn } from "../core/cadeActions";
@@ -41,6 +41,11 @@ import { StatusBar } from "./StatusBar";
 import { useCanon } from "./useCanon";
 import { useLawTrail } from "./useLawTrail";
 
+/* Development runs only: a build leaves out the evals and their documents. */
+const EvalsView = import.meta.env.DEV
+  ? lazy(async () => ({ default: (await import("./EvalsView")).EvalsView }))
+  : null;
+
 export type NavSection =
   | "home"
   | "documents"
@@ -52,6 +57,7 @@ export type NavSection =
   | "ledger"
   | "ask"
   | "library"
+  | "evals"
   | "settings";
 
 const SECTION_TITLES: Record<NavSection, string> = {
@@ -65,6 +71,7 @@ const SECTION_TITLES: Record<NavSection, string> = {
   ledger: "Ledger",
   ask: "Ask the Tax Code",
   library: "Reference Library",
+  evals: "Evals",
   settings: "Settings",
 };
 
@@ -102,6 +109,7 @@ export function App() {
   const [section, setSection] = useState<NavSection>("home");
   const law = useLawTrail(setSection);
   const [askThreadId, setAskThreadId] = useState<string | null>(null);
+  const [openEval, setOpenEval] = useState<string | null>(null);
   const [cards, setCards] = useState<Record<string, EngineEvaluationSummary>>({});
   const [pictures, setPictures] = useState<Record<string, TaxPictureData | null>>({});
   /* A filed return on the shelf shows on Home at once, before any return takes it. */
@@ -234,6 +242,7 @@ export function App() {
         if (active) setStartupError(err instanceof Error ? err.message : String(err));
         return;
       }
+      await store.deleteEvalReturns();
       const [loadedSettings, status, existingFilings] = await Promise.all([
         store.loadSettings().catch(() => DEFAULT_DESKTOP_SETTINGS),
         kernel.corpus.status().catch(() => null),
@@ -454,7 +463,11 @@ export function App() {
           userName={demoMode ? "Alex Morales" : (firstName ?? "You")}
           onSwitchUser={(toDemo) => void handleSwitchUser(toDemo)}
           resolvedTheme={resolvedTheme}
-          onNavigate={setSection}
+          onNavigate={(next) => {
+            /* The tab leads to the list, also from the page of one eval. */
+            if (next === "evals") setOpenEval(null);
+            setSection(next);
+          }}
           onSelectFiling={(id) => {
             setActiveFilingId(id);
             if (!RETURN_SECTIONS.includes(section)) setSection("overview");
@@ -668,6 +681,18 @@ export function App() {
               )}
               {section === "library" && (
                 <LibraryView kernel={kernel} corpusStatus={corpusStatus} law={law} />
+              )}
+              {section === "evals" && EvalsView && (
+                <Suspense fallback={null}>
+                  <EvalsView
+                    kernel={kernel}
+                    model={cadeModel}
+                    modelReady={modelReady}
+                    openEval={openEval}
+                    onOpenEval={setOpenEval}
+                    onOpenSettings={() => setSection("settings")}
+                  />
+                </Suspense>
               )}
               {section === "settings" && (
                 <SettingsView

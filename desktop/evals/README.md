@@ -2,51 +2,52 @@
 
 [← Back to the desktop app](../README.md)
 
-An eval measures how well a model reads documents, through the desktop app's own code: its window, its turn loop, its model client and Cade's tools. It costs model calls, so nobody runs it by accident: no test and no GitHub job starts it.
+An eval measures how well a model reads documents, through the desktop app's own code: its turn loop, its model client and Cade's tools. The taxpayers are made up or public. A run costs model calls, so no test and no GitHub job starts one.
 
-## Ingest
+| Eval | What the score is |
+| --- | --- |
+| **Reading documents** | Cade gets a W-2, a 1099 or another form, and records what is on it. The share of the document's values that are right. The [report](../../docs/evals/ingest.md) has the last full run. |
+| **Reading a filed return** | The app gets last year's return and records its lines. The share of the checked lines that are right, with the amounts that the engine carries into the next year. |
 
-Cade gets one document of a made-up taxpayer (a W-2, a 1099) and records what is on it. The score is the share of the document's values that he records correctly. The [report](../../docs/evals/ingest.md) has the last full run.
+## In the app
+
+![The Evals tab after a run of 23 documents](../../static/screenshots/desktop-evals.png)
+
+Open **Evals** in the sidebar, choose an eval and press Start. It uses the model that the app is connected to, and it goes on while you use another screen. The page shows each document, each wrong value next to the right one, and the earlier runs.
+
+The tab is there in a development run only (`npm run desktop`, `npm run sandbox`), because the documents are in the repository. The returns that a run makes are hidden and deleted.
+
+## From a terminal
+
+For a coding agent, for other models, and for the report. The commands drive the same page, in the sandbox: a copy of the app with a model key and its own empty data.
 
 ```bash
-# In one terminal: the sandbox, a copy of the app with a model key. Its data is empty and apart from your returns.
+# In one terminal:
 op run --env-file=desktop/.env.op -- npm run sandbox
 
 # In another terminal:
 npm run eval:ingest                                       # Haiku, one document of each type
-npm run eval:ingest -- --doc=alex                         # only documents with "alex" in the name
+npm run eval:ingest -- --only=alex                        # only documents with "alex" in the name
 npm run eval:ingest -- --full                             # every document, twice; rewrites the report
 npm run eval:ingest -- ollama/gemma4:31b --runs=3         # a local model, three times
+npm run eval:prior-year                                   # Haiku, two short returns
+npm run eval:prior-year -- --full --runs=1                # every return that is on this computer, once
 ```
 
-A local model runs on an Ollama server: set `EVAL_PC_OLLAMA_URL` (`http://<host>:11434/v1`). Each run writes `desktop/.scratch/evals/ingest/<time>/results.json`.
+A local model runs on an Ollama server: set `EVAL_PC_OLLAMA_URL` (`http://<host>:11434/v1`). Each run writes `desktop/.scratch/evals/<eval>/<time>/results.json`.
+
+Two of the filed returns are published by the State of California as scans. They are not in the repository: `prior-year/fixtures/` names each source, and the file goes in `.scratch/prior-year-fixtures/`. A return that is not there is left out.
+
+## The code
 
 | File | What it does |
 | --- | --- |
-| `ingest/run.ts`, `ingest/options.ts` | The command and its options |
-| `ingest/ingest.eval.ts` | Sends each document to the window and scores what comes back |
-| `ingest/inPage.ts` | Runs in the window: a new return, one turn of Cade, the facts he wrote |
-| `ingest/cases.ts` | The documents, and the values they hold (from the engine's scenarios) |
-| `ingest/score.ts`, `lib/compare.ts` | Pairs the facts and compares each value |
-| `ingest/report.ts` | Writes the report |
+| `runs.ts`, `types.ts` | The list of the evals, a run, and the runs that are kept |
+| `ingest/definition.ts`, `prior-year/definition.ts` | One eval: its words on the screen, its documents, and how it reads one |
+| `ingest/readDocument.ts` | A hidden return, one turn of Cade, the facts he wrote |
+| `ingest/cases.ts`, `prior-year/cases.ts` | The documents, and the values they hold |
+| `ingest/score.ts`, `prior-year/score.ts`, `lib/compare.ts` | The comparison |
+| `cli/`, `ingest/report.ts` | The commands and the report |
+| `../src/ui/EvalsView.tsx`, `../evalFiles.ts` | The screen, and the dev server's route for the documents |
 
-A new document is one row of `cases.ts`. Labels, cases and prompts change only with a person who checks them.
-
-## Prior-year return
-
-The app reads a filed return and records its lines. The score is the share of the checked lines that are right, with the amounts that the engine carries into the next year.
-
-```bash
-npm run eval:prior-year                          # Haiku, every return that is on this computer
-npm run eval:prior-year -- --tier=smoke          # the two made-up returns only
-npm run eval:prior-year -- --case=porter         # returns with "porter" in the id
-```
-
-Two of the returns are published by the State of California, scanned, with more than 100 pages. They are not in the repository: `prior-year/fixtures/` names each source, and the file goes in `.scratch/prior-year-fixtures/`. A return that is not there is left out, and the run says so.
-
-| File | What it does |
-| --- | --- |
-| `prior-year/prior-year.eval.ts` | Sends each return to the window and prints each line that is wrong |
-| `prior-year/inPage.ts` | Runs in the window: the app's one reader (`src/core/filedReturn.ts`) |
-| `prior-year/cases.ts`, `prior-year/score.ts` | The lines each return should give, and the comparison |
-| `lib/window.ts`, `lib/start.ts` | What both evals share |
+A new document is one row of `cases.ts`. A new eval is one definition in the list of `runs.ts`. Labels, cases and prompts change only with a person who checks them.

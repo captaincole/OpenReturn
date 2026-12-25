@@ -24,6 +24,7 @@ const PICTURES = {
   "desktop-returns": "return-contracted",
   "desktop-delete-return": "delete-return",
   "desktop-activity": "activity",
+  "desktop-evals": "evals-page",
 };
 
 const guides = resolve(desktopDir, "../static/screenshots");
@@ -33,7 +34,7 @@ export const config: WebdriverIO.Config = {
   ...window,
   specs: [
     join(desktopDir, "e2e/pictures/*.pictures.ts"),
-    ...["activity", "deductions", "library", "returnButtons"].map((name) =>
+    ...["activity", "deductions", "evals", "library", "returnButtons"].map((name) =>
       join(desktopDir, `e2e/specs/${name}.e2e.ts`),
     ),
   ],
