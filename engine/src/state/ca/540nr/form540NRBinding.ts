@@ -1,13 +1,16 @@
 /* The binding and accessor types that the Form 540NR section files share. */
 
-import type { BindingFn, FormAccessor } from "../../../defineForm.js";
+import type { FormAccessor } from "../../../defineForm.js";
 import { unsupported, type Unsupported } from "../../../types.js";
 import { formOnly540Gap } from "./californiaForms.js";
 import type { Form540NRFilingInfo } from "./filingInfo.js";
 import type { Form540NR } from "./types.js";
 
-/* The method for one Form 540NR field. */
-export type Form540NRLine<K extends keyof Form540NR> = BindingFn<Form540NR, Form540NRFilingInfo, K>;
+/* The method for one Form 540NR field, as line 88 reads those of lines 81 to 87 (LineAmount). */
+export type Form540NRLine<K extends keyof Form540NR> = (
+  form: Form540NRForm,
+  info: Form540NRFilingInfo,
+) => Form540NR[K] | Unsupported | undefined;
 
 export type Form540NRForm = FormAccessor<Form540NR>;
 

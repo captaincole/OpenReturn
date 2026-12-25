@@ -13,6 +13,7 @@ import {
   creditPercent,
 } from "./core.js";
 import type { Form2441FilingInfo } from "./filingInfo.js";
+import { needsCareCost } from "./household.js";
 
 export { creditLine9a, creditPercent };
 
@@ -67,8 +68,9 @@ export function hasBenefits(info: Form2441FilingInfo): boolean {
  * irs-2441-inst-2025::sec::married-persons-filing-separately::b01). Undefined while an answer waits.
  */
 export function claimsCredit(info: Form2441FilingInfo): boolean | undefined {
-  const hasExpenses = (info.dependentCarePersons ?? []).some((person) => person.expensesPaid > 0);
-  if (!hasExpenses) return false;
+  const persons = info.dependentCarePersons ?? [];
+  if (persons.some(needsCareCost)) return undefined;
+  if (!persons.some((person) => person.expensesPaid > 0)) return false;
   if (info.filingStatus === undefined) return undefined;
   if (info.filingStatus !== "married_filing_separately") return true;
   return info.dependentCareMfsTreatedAsUnmarried;
