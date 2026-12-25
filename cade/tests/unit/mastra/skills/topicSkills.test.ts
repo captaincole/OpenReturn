@@ -1,4 +1,6 @@
 import {
+  CA_RENTERS_CREDIT_KEY,
+  type CaRentersCreditFactValue,
   type DisasterRetirementFactValue,
   type EarlierForm8915F,
   EIC_KEYS,
@@ -58,6 +60,22 @@ describe("topic skills", () => {
     const missing = eicKeys.filter((key) => !creditQuestionsSkill.skill.instructions.includes(key));
     expect(missing).toEqual([]);
     expect(creditQuestionsSkill.skill.instructions).toContain("not allowed again since");
+  });
+
+  /* The record makes the type check fail when the fact gains or renames a field. */
+  it("names every field of the renter's credit record in the credit questions", () => {
+    const record: Record<keyof CaRentersCreditFactValue, true> = {
+      paidRentHalfYear: true,
+      livedWithClaimerHalfYear: true,
+      exemptPropertyHalfYear: true,
+      homeownersExemption: true,
+      separateResidencesAllYear: true,
+      californiaResidentRentalMonths: true,
+    };
+    const { description, instructions } = creditQuestionsSkill.skill;
+    expect(description).toContain("`ca_renters_credit.*`");
+    const names = [CA_RENTERS_CREDIT_KEY, ...Object.keys(record)];
+    expect(names.filter((name) => !instructions.includes(name))).toEqual([]);
   });
 
   /*

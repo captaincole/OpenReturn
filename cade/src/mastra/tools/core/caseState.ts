@@ -4,6 +4,7 @@ import {
   getFormSpec,
   pendingInputs,
   readyToFile,
+  rentersCreditAgiLimit,
   type EvaluatedScenario,
 } from "@openreturn/engine";
 import { z } from "zod";
@@ -64,6 +65,28 @@ function extractMoney(
   };
 }
 
+/*
+ * California's renter's credit rests on rent, which no document shows, and the
+ * engine does not ask for it: a resolver cannot know Form 540 line 17 before the
+ * return is figured (engine/src/state/ca/540/QUESTIONS.md, item 4). Here it is
+ * figured, so Cade asks only a taxpayer whose tax the answer can change: line 17
+ * is within the credit's limit, and line 48 has tax left for the credit to
+ * reduce. An answer that the engine can read, yes or no, ends it. Both lines are
+ * blank when Form 540 does not file.
+ */
+function rentCanLowerTax(
+  { filingInfo }: EvaluatedScenario,
+  form540: EvaluatedForm<BaseFormField>,
+): boolean {
+  const status = filingInfo.californiaFilingStatus;
+  const agi = numericField(form540.fields, "form-540.line.17_ca_agi");
+  const taxLeft = numericField(form540.fields, "form-540.line.48_tax_after_credits");
+  if (status === undefined || agi === null || taxLeft === null) return false;
+  // A follow-up such as the homeowner's exemption does not answer the rent question.
+  const answered = typeof filingInfo.form540Answers?.rentersRecord?.paidRentHalfYear === "boolean";
+  return !answered && agi <= rentersCreditAgiLimit(status) && taxLeft > 0;
+}
+
 export function buildCaseStateForScenario(scenario: EvaluatedScenario) {
   const { forms, facts, assumptionsInUse, decisions, filingInfo, authEmail } = scenario;
   const form1040 = forms.get("form-1040")!;
@@ -73,6 +96,12 @@ export function buildCaseStateForScenario(scenario: EvaluatedScenario) {
 
   const pending = pendingInputs(scenario);
   const { pendingDecisions, pendingFacts, pendingAssumptions } = pending;
+  /*
+   * A missing input gives a wrong but plausible number, so nothing reads the
+   * amounts while a decision or fact is pending. Assumptions do not stop them:
+   * their numbers are the taxpayer's.
+   */
+  const amountsFinal = pendingDecisions.length === 0 && pendingFacts.length === 0;
 
   return {
     summaries,
@@ -88,14 +117,8 @@ export function buildCaseStateForScenario(scenario: EvaluatedScenario) {
     readyToFile: readyToFile(pending),
     /* The documents the return must include; the model never sees a document id. */
     attachments: scenario.attachments.map(attachmentForCade),
-    /*
-     * Null while a decision or fact is pending: a missing input gives a wrong but
-     * plausible number. Assumptions do not null it: their numbers are the taxpayer's.
-     */
-    money:
-      pendingDecisions.length === 0 && pendingFacts.length === 0
-        ? extractMoney(form1040, form540)
-        : null,
+    askAboutRent: amountsFinal && rentCanLowerTax(scenario, form540),
+    money: amountsFinal ? extractMoney(form1040, form540) : null,
     factCount: facts.length,
     hasPriorYearReturn: facts.some((fact) => fact.key.startsWith("prior_year_return.")),
     decisionRows: decisions,
@@ -193,6 +216,11 @@ export const getCaseState = createTool({
     readyToFile: z
       .boolean()
       .describe("False while any decision, fact or assumption is pending. A CPA still reviews."),
+    askAboutRent: z
+      .boolean()
+      .describe(
+        "True when California's renter's credit could lower the tax and no answer about rent is on file: ask once, before the hand-off. It is not in pendingFacts and does not hold back readyToFile.",
+      ),
     attachments: attachmentsField,
     money: z
       .object({
@@ -248,6 +276,7 @@ export const getCaseState = createTool({
       pendingAssumptions: state.pendingAssumptions,
       assumptionsInUse: state.assumptionsInUse,
       readyToFile: state.readyToFile,
+      askAboutRent: state.askAboutRent,
       attachments: state.attachments,
       money,
       factCount,

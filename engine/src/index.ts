@@ -32,6 +32,8 @@ export { zeroAmountAllowed } from "./federal/8949/lines.js";
 export { pendingInputs, readyToFile, type PendingInputs } from "./pendingInputs.js";
 export { FORMS, getFormSpec, type FormSpec } from "./registry.js";
 export type { AttachmentKind, RequiredAttachment } from "./requiredAttachments.js";
+// The income limit of California's renter's credit (Cade asks about rent only within it).
+export { rentersCreditAgiLimit } from "./state/ca/540/lines.js";
 export type { AnyFormField, BaseFormField, EngineDerivation, EvaluatedForm } from "./types.js";
 export { ssnOf } from "./values.js";
 export {
