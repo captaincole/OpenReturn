@@ -1,5 +1,6 @@
 import { QBI_REIT_PTP_LOSS_CARRYFORWARD_KEY } from "../../facts/index.js";
 import { num, type ResolverInputs } from "../../resolverInputs.js";
+import { missingHealthPlanOwners } from "../qbi/healthInsurance.js";
 import {
   k1sWithoutCarriedQbiAnswer,
   rentalsWithUnmodeledQbi,
@@ -24,6 +25,7 @@ export function resolve8995Info(inputs: ResolverInputs): Form8995FilingInfo {
         ...rentalsWithoutQbiAnswer(inputs),
         ...rentalsWithUnmodeledQbi(inputs),
         ...k1sWithoutCarriedQbiAnswer(inputs),
+        ...missingHealthPlanOwners(inputs),
       ],
     },
   };
