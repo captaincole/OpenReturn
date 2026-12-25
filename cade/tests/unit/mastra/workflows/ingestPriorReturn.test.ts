@@ -61,7 +61,7 @@ describe("the words of the reader's prompts", () => {
     /* The engine's own table for 2025 (engine/src/data/standardDeduction.ts). */
     for (const amount of ["$15,750", "$31,500", "$23,625"])
       expect(formYearText(2025).standardDeduction).toContain(amount);
-    expect(formYearText(2025).movedLines).toContain("line 11a as line11");
+    expect(formYearText(2025).movedLines).toContain("line11 is line 11a");
   });
 
   it("name no amount for a year that nobody checked", () => {

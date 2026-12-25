@@ -50,8 +50,6 @@ function StartScreen(props: {
   documents: ShelfDocument[];
   stateOf: (document: ShelfDocument) => StudyState;
   modelReady: boolean;
-  /** The model takes the PDF itself, for each question. */
-  sendsFile: boolean;
   working: string | null;
   notice: string | null;
   onAdd: () => void;
@@ -120,10 +118,10 @@ function StartScreen(props: {
         Documents. That changes only when you open it and choose &quot;This is my own return&quot;.
       </Notice>
       <Notice>
-        <strong style={{ color: "var(--text-primary)" }}>Where the file goes.</strong>{" "}
-        {props.sendsFile
-          ? "The file stays on this computer. To read it, and again for each question, the app sends it to Anthropic with everything printed on it, Social Security numbers too. For another person's return, use a copy with the numbers covered."
-          : "The file stays on this computer. To read it, the app sends pictures of its pages to the model you chose in Settings, with everything printed on them."}
+        <strong style={{ color: "var(--text-primary)" }}>Where the file goes.</strong> The file
+        stays on this computer. The model you connected gets its pages once, to read them into tax
+        facts, with everything printed on them. After that, a question sends only those facts, with
+        no Social Security number.
       </Notice>
 
       {props.documents.length > 0 && (
@@ -230,7 +228,7 @@ function Conversation(props: {
           <Markdown>{props.answering}</Markdown>
         ) : (
           <div className="text-[15px]" style={{ color: "var(--text-tertiary)" }}>
-            Cade reads the return…
+            Cade looks at the facts of the return…
           </div>
         ))}
       {props.error && (
@@ -277,7 +275,6 @@ function ReturnScreen(props: {
   state: StudyState;
   working: string | null;
   modelReady: boolean;
-  canReadFile: boolean;
   messages: StudyMessage[];
   answering: string | null;
   error: string | null;
@@ -386,20 +383,12 @@ function ReturnScreen(props: {
       {picture && <TaxPictureView data={picture} />}
 
       {state.kind === "ready" && (
-        <>
-          {!props.canReadFile && (
-            <Notice>
-              The model you chose cannot open the PDF, so Cade answers only from the lines shown
-              above. An Anthropic model reads the whole return.
-            </Notice>
-          )}
-          <Conversation
-            messages={props.messages}
-            answering={props.answering}
-            error={props.error}
-            onAsk={props.onAsk}
-          />
-        </>
+        <Conversation
+          messages={props.messages}
+          answering={props.answering}
+          error={props.error}
+          onAsk={props.onAsk}
+        />
       )}
     </div>
   );
@@ -508,9 +497,7 @@ export function AnalyzeView(props: {
     try {
       const answer = await askAboutReturn({
         kernel,
-        shelf,
         model,
-        document: open,
         reading: state.reading,
         taxYear: state.taxYear,
         messages: conversation,
@@ -549,7 +536,6 @@ export function AnalyzeView(props: {
           state={stateOf(open)}
           working={working}
           modelReady={modelReady}
-          canReadFile={model.provider === "anthropic"}
           messages={messages}
           answering={answering}
           error={error}
@@ -564,7 +550,6 @@ export function AnalyzeView(props: {
           documents={documents}
           stateOf={stateOf}
           modelReady={modelReady}
-          sendsFile={model.provider === "anthropic"}
           working={working}
           notice={notice}
           onAdd={() => void pick()}

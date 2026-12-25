@@ -95,7 +95,7 @@ const withoutSsnWords = (text: string) =>
 
 /**
  * The same reading with no Social Security number: the person studies somebody's return. The
- * file itself stays as it was added, and a question to Claude sends it (returnStudy.ts).
+ * file itself stays on this computer as it was added.
  */
 export function withoutSsns(reading: FiledReturnReading): FiledReturnReading {
   const drop = (value: unknown): unknown => {
@@ -107,6 +107,10 @@ export function withoutSsns(reading: FiledReturnReading): FiledReturnReading {
   };
   return {
     ...reading,
-    facts: reading.facts.map((fact) => ({ ...fact, value: drop(fact.value) })),
+    facts: reading.facts.map((fact) => ({
+      ...fact,
+      value: drop(fact.value),
+      sourceNote: withoutSsnWords(fact.sourceNote),
+    })),
   };
 }

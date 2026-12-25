@@ -42,7 +42,7 @@ So a change to a tool, a prompt, a judge or a form arrives with no work here. Th
 | --- | --- |
 | Home | Your returns, each with its refund or amount owed |
 | Documents | Your W-2s, 1099s, last year's return and other files, read once and used in each return |
-| Analyze a Return | A filed return of anybody, read and explained; it never changes your own. The stored reading has no Social Security number. The file stays as you added it, and the model you connected gets it with everything printed on it |
+| Analyze a Return | A filed return of anybody, read and explained; it never changes your own. The model you connected gets its pages once, to read them into tax facts. Your questions then send those facts, with no Social Security number, and never the file |
 | Ask the Tax Code | Canon's answers, with the quotes they stand on |
 | Reference Library | The IRS and FTB documents with their charts, the law, section by section, and the form graph: which form reads which, and how many lines are verified |
 | Summary, Talk to Cade, Deductions, Forms & PDFs, Ledger | One return: its result, its two conversations, its filled forms, and each fact and decision |

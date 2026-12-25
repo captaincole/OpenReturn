@@ -13,9 +13,16 @@ export interface FormYearText {
   movedLines: string;
 }
 
-/* 2025: Form 1040 (2025), lines 7a to 27a; its instructions, "Standard Deduction Chart". */
-const LINES_OF_2025 = `The 2025 form renamed some lines. Give line 7a as line7, line 11a as line11, line 12e as line12, line 13a as line13 and line 27a as line27.
-`;
+/* The lines that Form 1040 (2025) prints under a new number, by the field that holds them. */
+const RENAMED_LINES: Record<number, Record<string, string>> = {
+  2025: { line7: "7a", line11: "11a", line12: "12e", line13: "13a", line27: "27a" },
+};
+
+/** "line7 is line 7a, line11 is line 11a": empty when the form and the fields agree. */
+export const renamedLines = (taxYear: number): string =>
+  Object.entries(RENAMED_LINES[taxYear] ?? {})
+    .map(([field, printed]) => `${field} is line ${printed}`)
+    .join(", ");
 
 const KNOWN_YEARS: Record<number, Omit<FormYearText, "year" | "nextYear">> = {
   2024: {
@@ -28,7 +35,7 @@ const KNOWN_YEARS: Record<number, Omit<FormYearText, "year" | "nextYear">> = {
     deductionLine: "line 12e",
     standardDeduction:
       "the 2025 standard deduction ($15,750 single/MFS, $31,500 MFJ/QSS, $23,625 HOH, plus $1,600 per age/blind box for married or $2,000 for single/HOH — e.g. MFJ with 2 boxes = $34,700)",
-    movedLines: LINES_OF_2025,
+    movedLines: `The 2025 form renamed some lines. In the answer, ${renamedLines(2025)}.\n`,
   },
 };
 

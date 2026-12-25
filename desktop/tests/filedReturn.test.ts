@@ -15,7 +15,7 @@ import { filedReturnIn } from "../src/core/filedReturn";
 import { FilingStore } from "../src/core/filingStore";
 import { pictureOfShelf } from "../src/core/lastYearPicture";
 import type { ModelConfig } from "../src/core/llm";
-import { studyStateOf } from "../src/core/returnStudy";
+import { askAboutReturn, studyStateOf } from "../src/core/returnStudy";
 import type { DesktopKernel, LlmProxyRequest } from "../src/kernel/types";
 import { createSqliteKernel } from "./support/sqliteKernel";
 
@@ -172,6 +172,34 @@ describe("the one reader of a filed return", () => {
       kind: "ready",
       title: "Dana Vance · 2024 return",
     });
+  });
+
+  it("answers a question from the tax facts: no file, no picture, no Social Security number", async () => {
+    await analyzeAsFiledReturn({ kernel, shelf, model: CLAUDE, document: await add("study") });
+    const [reading] = await shelf.listReadings("study");
+    const asked: LlmProxyRequest[] = [];
+    kernel.llm.streamRequest = async (request, onChunk) => {
+      asked.push(request);
+      const text = "Line 11: $90,000.";
+      const event =
+        request.provider === "anthropic"
+          ? { type: "content_block_delta", index: 0, delta: { type: "text_delta", text } }
+          : { choices: [{ delta: { content: text } }] };
+      onChunk({ type: "data", chunk: `data: ${JSON.stringify(event)}\n\n` });
+    };
+    /* As an earlier version stored it: the number is taken out again before it is sent. */
+    const old = JSON.parse(JSON.stringify(reading).replace("Dana", "Dana 400-00-1234"));
+    const messages = [{ id: "q", documentId: "d", role: "user" as const, content: "The AGI?" }];
+    for (const model of [CLAUDE, LOCAL]) {
+      const args = { kernel, model, reading: old, taxYear: 2024, messages, onText: () => {} };
+      expect(await askAboutReturn(args)).toBe("Line 11: $90,000.");
+    }
+    expect(asked).toHaveLength(2);
+    for (const { body } of asked) {
+      expect(body).toContain("90000");
+      expect(body).not.toContain("400-00-1234");
+      expect(body).not.toContain("base64");
+    }
   });
 
   it("asks for a new reading of a file that an earlier version read", () => {
