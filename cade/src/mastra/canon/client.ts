@@ -53,8 +53,14 @@ export function setCanonTools(tools: Record<string, CanonToolRunner>): void {
 /* Reviews run one at a time: a hung one stops the rest. A slower call needs fewer iterations, not a higher cap. */
 const CALL_TIMEOUT_MS = 300_000;
 
-function runWithTimeLimit(run: CanonToolRunner, input: unknown, name: string): Promise<unknown> {
+function runWithTimeLimit(
+  run: CanonToolRunner,
+  input: unknown,
+  name: string,
+  cancelled?: AbortSignal,
+): Promise<unknown> {
   const stop = new AbortController();
+  const signal = cancelled ? AbortSignal.any([stop.signal, cancelled]) : stop.signal;
   let timer: ReturnType<typeof setTimeout>;
   const expired = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
@@ -63,19 +69,20 @@ function runWithTimeLimit(run: CanonToolRunner, input: unknown, name: string): P
       stop.abort(late);
     }, CALL_TIMEOUT_MS);
   });
-  return Promise.race([run(input, stop.signal), expired]).finally(() => clearTimeout(timer));
+  return Promise.race([run(input, signal), expired]).finally(() => clearTimeout(timer));
 }
 
 export async function callCanon<S extends z.ZodType>(
   name: string,
   input: unknown,
   schema: S,
+  cancelled?: AbortSignal,
 ): Promise<z.infer<S>> {
   const run = canonTools[name];
   if (!run) throw new CanonUnreachableError(`Canon is not running in this app: no tool "${name}"`);
   let raw: unknown;
   try {
-    raw = await runWithTimeLimit(run, input, name);
+    raw = await runWithTimeLimit(run, input, name, cancelled);
   } catch (err) {
     if (isCanonUnreachable(err)) throw err;
     throw new CanonToolError(`Canon ${name} failed: ${errorMessage(err)}`);
@@ -96,6 +103,10 @@ export async function askCanon(input: {
   return callCanon("run_ask", input, askRunResultSchema);
 }
 
-export async function groundCanon(input: GroundInput): Promise<GroundRunResult> {
-  return callCanon("run_ground", input, groundRunResultSchema);
+/** `cancelled` stops the judges: the return was deleted. */
+export async function groundCanon(
+  input: GroundInput,
+  cancelled?: AbortSignal,
+): Promise<GroundRunResult> {
+  return callCanon("run_ground", input, groundRunResultSchema, cancelled);
 }

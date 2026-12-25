@@ -1,6 +1,6 @@
 /*
- * The work that runs for a return, so that deleting the return stops it: a turn of Cade can go
- * on for minutes, and would send the deleted answers to the model with each step.
+ * The work that runs for a return, so that deleting the return stops it: a turn of Cade or a
+ * review of Canon goes on for minutes, and sends the deleted answers to the model with each step.
  */
 const controllers = new Map<string, AbortController>();
 

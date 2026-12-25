@@ -7,10 +7,10 @@
 import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
 import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
 import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
+import { allowWork, stopWork } from "../../../cade/src/mastra/returnWork";
 import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel, ProviderId } from "../kernel/types";
-import { allowWork, stopWork } from "./returnWork";
 
 /* The person at this computer: Ask threads are theirs, not a return's. */
 export const LOCAL_USER_ID = "local";

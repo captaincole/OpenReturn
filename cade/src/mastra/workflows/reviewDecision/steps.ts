@@ -9,6 +9,7 @@ import {
   setDecisionLatestRunId,
 } from "../../db/reviewRuns";
 import { listFactsByKeys, noteQuestion } from "../../db/taxFacts";
+import { workSignal } from "../../returnWork";
 import { noteConflictQuestion } from "./conflictQuestion";
 import { decisionJurisdictions } from "./jurisdictions";
 import {
@@ -90,11 +91,9 @@ export const groundStep = createStep({
   outputSchema: reviewCarrierSchema,
   execute: async ({ inputData: carrier }) => {
     const scope = { userId: carrier.userId, filingId: carrier.filingId };
-    const run = await groundCanon({
-      decision: carrier.decision,
-      facts: carrier.facts,
-      jurisdictions: carrier.jurisdictions,
-    });
+    const { decision, facts, jurisdictions } = carrier;
+    const deleted = workSignal(carrier.filingId);
+    const run = await groundCanon({ decision, facts, jurisdictions }, deleted);
     for (const step of run.log.steps) {
       await recordReviewStep(scope, {
         id: crypto.randomUUID(),

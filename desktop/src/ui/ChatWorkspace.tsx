@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { workSignal } from "../../../cade/src/mastra/returnWork";
 import { runAgentTurn } from "../core/agent";
 import { cadeAgent } from "../core/cade";
 import { saveDocumentAs } from "../core/documentExport";
 import type { FilingRecord, FilingStore, RequestedActionRecord } from "../core/filingStore";
 import type { ModelConfig } from "../core/llm";
 import { ThreadMemoryStore, type PlanItem } from "../core/memory";
-import { workSignal } from "../core/returnWork";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { DesktopKernel } from "../kernel/types";
 import { DeductionReplies } from "./DeductionReplies";

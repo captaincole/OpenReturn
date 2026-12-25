@@ -197,7 +197,7 @@ Each `static/screenshots/desktop-*.png` is taken by `npm --prefix desktop run pi
 
 ### Resetting user data
 
-- **The desktop app:** the bin next to a return in the sidebar (`desktop/src/ui/ReturnButtons.tsx`). It removes the return's rows, its folder of files and both conversations; the files in Documents stay. The rows go in one transaction, and Cade's turn in that return stops (`core/returnWork.ts`). A new table with a `filing_id` needs the cascade, or its name in `DESKTOP_TABLES_OF_A_RETURN` (`filingStore.ts`).
+- **The desktop app:** the bin next to a return in the sidebar (`desktop/src/ui/ReturnButtons.tsx`). It removes the return's rows, its folder of files and both conversations; the files in Documents stay. The rows go in one transaction, and the work in that return stops, a turn of Cade or a review of Canon (`cade/src/mastra/returnWork.ts`). A new table with a `filing_id` needs the cascade, or its name in `DESKTOP_TABLES_OF_A_RETURN` (`filingStore.ts`).
 
 **Reference corpus and `sources/` always survive.** To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus -- sync` (or `npm run corpus -- fetch` for the prebuilt release). 
 

@@ -8,11 +8,11 @@
  * - Easy for any user + coding LLM to inspect, customize, or extend.
  */
 
+import { workSignal } from "../../../cade/src/mastra/returnWork";
 import type { DesktopKernel } from "../kernel/types";
 import { fileLoader, rememberFile, withFiles } from "./conversationFiles";
 import { streamModelTurn, type LlmMessage, type LlmToolCall, type ModelConfig } from "./llm";
 import { ThreadMemoryStore, type WorkingMemory } from "./memory";
-import { workSignal } from "./returnWork";
 import { ToolAndSkillRegistry, zodToParameters, type ToolContext } from "./tools";
 import { TurnTrace } from "./trace";
 
