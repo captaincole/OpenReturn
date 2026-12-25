@@ -40,7 +40,8 @@ export const errorMessage = (err: unknown): string => {
   return typeof message === "string" ? message : String(err);
 };
 
-export type CanonToolRunner = (input: unknown) => Promise<unknown>;
+/* `signal` aborts at the time limit: Canon then stops its model call and starts no other. */
+export type CanonToolRunner = (input: unknown, signal: AbortSignal) => Promise<unknown>;
 
 let canonTools: Record<string, CanonToolRunner> = {};
 
@@ -52,13 +53,17 @@ export function setCanonTools(tools: Record<string, CanonToolRunner>): void {
 /* Reviews run one at a time: a hung one stops the rest. A slower call needs fewer iterations, not a higher cap. */
 const CALL_TIMEOUT_MS = 300_000;
 
-function withTimeout<T>(call: Promise<T>, name: string): Promise<T> {
+function runWithTimeLimit(run: CanonToolRunner, input: unknown, name: string): Promise<unknown> {
+  const stop = new AbortController();
   let timer: ReturnType<typeof setTimeout>;
   const expired = new Promise<never>((_, reject) => {
-    const late = new CanonUnreachableError(`Canon ${name} did not answer in 5 minutes`);
-    timer = setTimeout(() => reject(late), CALL_TIMEOUT_MS);
+    timer = setTimeout(() => {
+      const late = new CanonUnreachableError(`Canon ${name} did not answer in 5 minutes`);
+      reject(late);
+      stop.abort(late);
+    }, CALL_TIMEOUT_MS);
   });
-  return Promise.race([call, expired]).finally(() => clearTimeout(timer));
+  return Promise.race([run(input, stop.signal), expired]).finally(() => clearTimeout(timer));
 }
 
 export async function callCanon<S extends z.ZodType>(
@@ -70,7 +75,7 @@ export async function callCanon<S extends z.ZodType>(
   if (!run) throw new CanonUnreachableError(`Canon is not running in this app: no tool "${name}"`);
   let raw: unknown;
   try {
-    raw = await withTimeout(run(input), name);
+    raw = await runWithTimeLimit(run, input, name);
   } catch (err) {
     if (isCanonUnreachable(err)) throw err;
     throw new CanonToolError(`Canon ${name} failed: ${errorMessage(err)}`);

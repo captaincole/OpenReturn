@@ -19,16 +19,24 @@ import {
 import { setEmbedFetch } from "../../../canon/src/refdocs/embeddings";
 import type { ModelConfig } from "../core/llm";
 import type { DesktopKernel } from "../kernel/types";
-import { setJudgeCall } from "../shims/mastra/agent";
+import { setJudgeCall, type Agent } from "../shims/mastra/agent";
 import { judgeCallWith } from "./judgeCall";
 
 const judges = { askQueryFormulator, askAnswerer, queryFormulator, assessRiskAgent, ruleAgent };
 
-/* What Canon's workflows ask of Mastra: a judge by its name, and a logger. */
-const mastra = {
-  getAgent: (name: keyof typeof judges) => judges[name],
-  getLogger: () => console,
-} as unknown as Parameters<typeof groundDecision>[0];
+/*
+ * What Canon's workflows ask of Mastra: a judge by its name, and a logger. Each judge of a run
+ * stops with the run's signal.
+ */
+function mastraFor(signal: AbortSignal) {
+  const getAgent = (name: keyof typeof judges) => {
+    const agent = judges[name] as unknown as Agent;
+    const generate: Agent["generate"] = (prompt, options) =>
+      agent.generate(prompt, { ...options, abortSignal: signal });
+    return { name: agent.name, generate };
+  };
+  return { getAgent, getLogger: () => console } as unknown as Parameters<typeof groundDecision>[0];
+}
 
 type StageListener = (stage: AskStage) => void;
 let stageListener: StageListener | null = null;
@@ -49,17 +57,19 @@ async function withStepLog<S, R extends object>(run: (steps: S[]) => Promise<R>)
   }
 }
 
-const runAsk = (raw: unknown) => {
+const runAsk = (raw: unknown, signal: AbortSignal) => {
   const input = askInputSchema.parse(raw);
   const onStage = (stage: AskStage) => stageListener?.(stage);
   return withStepLog<AskStepLog, object>((steps) =>
-    answerQuestion(mastra, { ...input, steps, onStage }),
+    answerQuestion(mastraFor(signal), { ...input, steps, onStage }),
   );
 };
 
-const runGround = (raw: unknown) => {
+const runGround = (raw: unknown, signal: AbortSignal) => {
   const input = groundInputSchema.parse(raw);
-  return withStepLog<GroundStepLog, object>((steps) => groundDecision(mastra, input, { steps }));
+  return withStepLog<GroundStepLog, object>((steps) =>
+    groundDecision(mastraFor(signal), input, { steps }),
+  );
 };
 
 /* Ollama is on this computer, and the page's security policy lets only the kernel call it. */

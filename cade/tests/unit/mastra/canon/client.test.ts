@@ -56,6 +56,22 @@ describe("callCanon", () => {
     expect(isCanonUnreachable(await failure)).toBe(true);
   });
 
+  it("tells Canon to stop at the time limit, and not before", async () => {
+    vi.useFakeTimers();
+    let signal: AbortSignal | undefined;
+    const run = (_input: unknown, given: AbortSignal) => {
+      signal = given;
+      return new Promise(() => {});
+    };
+    setCanonTools({ run_ask: run });
+    const failure = failureOf(callCanon("run_ask", {}, z.unknown()));
+    await vi.advanceTimersByTimeAsync(299_999);
+    expect(signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await failure;
+    expect(signal?.aborted).toBe(true);
+  });
+
   it("finds the unreachable error behind another one", () => {
     const cause = new CanonUnreachableError("no Canon");
     expect(isCanonUnreachable(new Error("the review failed", { cause }))).toBe(true);
