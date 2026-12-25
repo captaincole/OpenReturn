@@ -184,6 +184,7 @@ const ITEMS: Array<[string, Item]> = [
       amount: 24000,
       basis: "community",
       owner: "spouse",
+      federalWithholding: 0, // The other job accounts for all $19,000 withheld (README, line 11).
     },
   ],
   [
@@ -456,6 +457,12 @@ const DOCUMENTS: TaxFactRow[] = [
 ];
 
 const COMMUNITY_PROPERTY: TaxFactRow[] = [
+  fact(
+    "other",
+    COMMUNITY_PROPERTY_KEYS.splitsIncome,
+    true,
+    `${STATED}: they have no agreement, so half of each one's income is the other's.`,
+  ),
   fact(
     "other",
     COMMUNITY_PROPERTY_KEYS.domicileState,

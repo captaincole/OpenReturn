@@ -131,6 +131,17 @@ export interface CommunityPropertyItemFact {
 }
 
 export const COMMUNITY_PROPERTY_KEYS = {
+  /*
+   * Whether this return divides community income with the spouse or RDP: "you
+   * must report half of all community income"
+   * (irs-pub-555-2025::sec::community-or-separate::b01). false when neither had
+   * their domicile in a community property state while married (or partners) in
+   * the year, when an agreement valid under state law keeps each one's income
+   * separate (::b03), or when the living-apart rules hold and nothing that both
+   * own had income (community-property-laws::b03-b06). true files Form 8958,
+   * which then waits for the items. Without it the items alone decide.
+   */
+  splitsIncome: "community_property.splits_income",
   /* The state of domicile, two letters ("TX"). Its law decides community and separate income. */
   domicileState: "community_property.domicile_state",
   /*
@@ -156,6 +167,12 @@ const ITEM_PREFIX = "community_property.item.";
 export function makeCommunityPropertyItemFactKey(itemSlug: string): string {
   return `${ITEM_PREFIX}${itemSlug}`;
 }
+
+/* The two items of pay that a return with community income asks for by name (federal/8958/resolveInfo.ts). */
+export const COMMUNITY_PROPERTY_PAY_KEYS = {
+  taxpayer: makeCommunityPropertyItemFactKey("taxpayer_pay"),
+  spouse: makeCommunityPropertyItemFactKey("spouse_pay"),
+} as const;
 
 export function isCommunityPropertyItemFactKey(key: string): boolean {
   return key.startsWith(ITEM_PREFIX) && key.split(".").length === 3 && !key.endsWith(".");

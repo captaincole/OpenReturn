@@ -1,4 +1,8 @@
 import {
+  COMMUNITY_PROPERTY_KEYS,
+  COMMUNITY_PROPERTY_PAY_KEYS,
+  type CommunityPropertyBasis,
+  type CommunityPropertyLine,
   type DisasterRetirementFactValue,
   type EarlierForm8915F,
   EIC_KEYS,
@@ -11,6 +15,7 @@ import {
 } from "@openreturn/engine/facts";
 import { describe, expect, it } from "vitest";
 import { topicSkills } from "../../../../src/mastra/skills";
+import { communityPropertySkill } from "../../../../src/mastra/skills/communityProperty";
 import { creditQuestionsSkill } from "../../../../src/mastra/skills/creditQuestions";
 import { form1099RSkill } from "../../../../src/mastra/skills/form1099R";
 import { ingestTools, ingestToolSet } from "../../../../src/mastra/tools/ingest/ingestTools";
@@ -112,6 +117,41 @@ describe("topic skills", () => {
     expect(instructions).toContain(makeDisasterRetirementFactKey(""));
     expect(isDisasterRetirementFactKey(makeDisasterRetirementFactKey("taxpayer-2025"))).toBe(true);
     expect(instructions).toContain(makeDisasterRetirementFactKey("taxpayer-2025"));
+  });
+
+  /*
+   * A return waits for the community income question and, after a yes, for the
+   * state, the marriage and the pay of each person. Cade records an item as one
+   * object, so the skill names each line and basis the engine reads. A business,
+   * the only source of the self-employment tax line, goes to a CPA.
+   */
+  it("names every community property answer, line and basis in its skill", () => {
+    const lines: Record<Exclude<CommunityPropertyLine, "self_employment_tax">, true> = {
+      wages: true,
+      interest: true,
+      dividends: true,
+      state_income_tax_refund: true,
+      self_employment_income: true,
+      capital_gain_or_loss: true,
+      pension: true,
+      rents_royalties_partnerships_estates_trusts: true,
+      other: true,
+    };
+    const bases: Record<CommunityPropertyBasis, true> = {
+      community: true,
+      separate: true,
+      separate_property: true,
+      part_community: true,
+    };
+    const names = [
+      ...Object.values(COMMUNITY_PROPERTY_KEYS),
+      ...Object.values(COMMUNITY_PROPERTY_PAY_KEYS),
+      ...Object.keys(lines),
+      ...Object.keys(bases),
+    ];
+    const { instructions } = communityPropertySkill.skill;
+    expect(instructions).toContain("one item per period");
+    expect(names.filter((name) => !instructions.includes(`\`${name}\``))).toEqual([]);
   });
 
   it("gives each skill its own name", () => {

@@ -9,6 +9,7 @@
 
 import {
   CA_FILING_STATUS_KEY,
+  COMMUNITY_PROPERTY_KEYS,
   RDP_PARTNER_CALIFORNIA_KEY,
   RDP_PARTNER_RETURN_KEY,
   SPOUSE_KEYS,
@@ -270,6 +271,12 @@ export const annouraFacts: TaxFactRow[] = [
     CA_FILING_STATUS_KEY,
     "married_filing_jointly",
     `${VERBAL}: registered domestic partners on December 31, 2025, filing jointly for California.`,
+  ),
+  fact(
+    "other",
+    COMMUNITY_PROPERTY_KEYS.splitsIncome,
+    false,
+    `${VERBAL}: a written agreement keeps each partner's earnings separate.`,
   ),
   fact(
     "other",

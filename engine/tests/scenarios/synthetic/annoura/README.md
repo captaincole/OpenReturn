@@ -10,7 +10,8 @@ against the form and its instructions, then locked the engine's output.
 - Registered domestic partners, full-year California residents (San Luis
   Obispo). Each files a federal return as single. Together they file one
   California return as married/RDP filing jointly
-  (the fact `filing_status.california`).
+  (the fact `filing_status.california`). A written agreement keeps each
+  partner's earnings separate, so neither reports half of the other's.
 - This filing is Annoura's. The engine computes her federal return: a W-2 of
   $95,000 (it includes $4,800 of imputed income for Alliandre's health
   coverage), $1,200 of interest and $500 tax-exempt, $2,400 of dividends

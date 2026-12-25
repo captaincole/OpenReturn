@@ -8,6 +8,7 @@ import { numberOrBlank, roundDollars, sum, sumOrBlank } from "../../../money.js"
 import { unsupported, type Unsupported } from "../../../types.js";
 import { caEitcOutcome, creditLine, NONE, type CaCreditOutcome } from "../3514/credit.js";
 import { fytcOutcome, yctcOutcome } from "../3514/youngChildAndFosterYouth.js";
+import { dividedPayGap } from "../540/payments.js";
 import type { Form540TwoEZFilingInfo } from "./filingInfo.js";
 import type { Form540TwoEZForm, Form540TwoEZLine } from "./form540TwoEZBinding.js";
 import { whenQualified } from "./income.js";
@@ -76,8 +77,12 @@ export const line21TaxLine: Form540TwoEZLine<"1.line.21_tax_after_credits"> = (f
  * cents kept while adding.
  */
 export const line22Withheld: Form540TwoEZLine<"1.line.22_total_tax_withheld"> = (form, info) =>
-  whenQualified(form, info, () =>
-    roundDollars(sumOrBlank(info.w2StateWithholding, info.ca2EZ?.retirementCaWithholding)),
+  whenQualified(
+    form,
+    info,
+    () =>
+      dividedPayGap(info) ??
+      roundDollars(sumOrBlank(info.w2StateWithholding, info.ca2EZ?.retirementCaWithholding)),
   );
 
 /* FTB 3514's credits, as Form 540 lines 75 to 77 read them; none when the form does not file. */

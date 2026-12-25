@@ -5,7 +5,7 @@
 
 import { sumOfSentParts, type PartAmount } from "../../../lineAmount.js";
 import { roundDollars, sum, sumOrBlank } from "../../../money.js";
-import { assumedNone, unsupported } from "../../../types.js";
+import { assumedNone, unsupported, type Unsupported } from "../../../types.js";
 import { caEitcOutcome, creditLine, NONE, type CaCreditOutcome } from "../3514/credit.js";
 import { fytcOutcome, yctcOutcome } from "../3514/youngChildAndFosterYouth.js";
 import { files3541 } from "../3541/creditUsed.js";
@@ -37,6 +37,24 @@ const ownPart = (amount: number | undefined): PartAmount =>
   amount === undefined ? "none" : roundDollars(amount);
 
 /*
+ * A split on Form 8958 matters even when column B totals the filer's own pay:
+ * spouses with equal wages can have different California withholding, and only
+ * the filer's W-2 is on file. A joint RDP return adds the partner's own amount.
+ */
+export function dividedPayGap(
+  info: Pick<Form540FilingInfo, "form8958Shares" | "californiaFilingStatus">,
+): Unsupported | undefined {
+  const pay = info.form8958Shares?.wages;
+  if (pay?.kind !== "amounts" || (!pay.hasSplit && pay.ownItems === pay.taxpayerShare)) {
+    return undefined;
+  }
+  if (info.californiaFilingStatus === "married_filing_jointly") return undefined;
+  return unsupported(
+    "The pay on this return divides with a spouse or partner (Form 8958), and the engine does not divide the California tax withheld from it, so a CPA has to finish the California return.",
+  );
+}
+
+/*
  * MANUAL EDIT: round the W-2 box 17 sum to the nearest dollar.
  * MANUAL EDIT: W-2 box 17 and the other forms' California withholding (withholding.ts).
  * On a joint RDP return, plus the other partner's stated California
@@ -46,6 +64,8 @@ export const line71CaIncomeTaxWithheld: Form540Line<"line.71_ca_income_tax_withh
   _,
   info,
 ) => {
+  const dividedPay = dividedPayGap(info);
+  if (dividedPay !== undefined) return dividedPay;
   const ownWithholding = ownPart(sumOrBlank(info.w2StateWithholding, info.caWithholdingOtherForms));
   const partnerWithholding = partnerPart(info, (partner) => partner.californiaWithholding);
   return sumOfSentParts(ownWithholding, partnerWithholding);

@@ -26,6 +26,7 @@ import {
   type ResolverInputs,
 } from "../../resolverInputs.js";
 import { hohChildNotDependent } from "../8332/headOfHousehold.js";
+import { communityIncomeQuestion } from "../8958/question.js";
 import { foreign1099OverlapAsked } from "../passThrough/foreign1099Overlap.js";
 import { receivedAt, receivedOnReturnAt, routedOnReturn } from "../passThrough/receipts.js";
 import { needsPub590AWorksheets } from "../schedule-1/pub590a.js";
@@ -169,6 +170,8 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
         ...(filingStatus === "married_filing_separately"
           ? { [SPOUSE_KEYS.itemizesSeparately]: spouseItemizes }
           : {}),
+        // Line 1a and the other income lines: half of community income, when the filer may share it.
+        ...communityIncomeQuestion(inputs),
         // Line 6b: the worksheet base for MFS depends on living apart all year.
         ...(filingStatus === "married_filing_separately" && ss.length > 0
           ? { [SPOUSE_KEYS.livedApartAllYear]: livedApart }

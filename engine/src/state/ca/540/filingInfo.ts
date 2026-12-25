@@ -12,6 +12,7 @@ import type {
   RefundDepositAccountFactValue,
   ReturnPreparerFactValue,
 } from "../../../facts/index.js";
+import type { Form8958FilingInfo } from "../../../federal/8958/filingInfo.js";
 import type { Schedule8812FilingInfo } from "../../../federal/schedule-8812/filingInfo.js";
 import type { ScheduleAFilingInfo } from "../../../federal/schedule-a/filingInfo.js";
 import type { BaseFilingInfo } from "../../../filingInfo.js";
@@ -34,7 +35,7 @@ import type { Form540OtherTaxInputs } from "./otherTaxAnswers.js";
  * FTB 3803's line 9, and takes FTB 3800's line 18 for a child. Line 43
  * totals every Schedule S. Line 92 is FTB 3853's penalty, figured from its
  * household. Line 13 takes Schedule RDP's line 27 on an RDP filing, which
- * reads that form's slots.
+ * reads that form's slots. Line 71 is a gap when Form 8958 divides the pay.
  */
 export interface Form540FilingInfo
   extends
@@ -45,6 +46,7 @@ export interface Form540FilingInfo
       "form3568NoIdDependentKeys" | "form3568IneligibleDependentKeys" | "form3568DocumentGaps"
     >,
     Pick<ScheduleAFilingInfo, "increasedStandardDeduction" | "disasterLossGap">,
+    Pick<Form8958FilingInfo, "form8958Shares">,
     Omit<Form3514FilingInfo, keyof BaseFilingInfo>,
     Pick<Form3803FilingInfo, "form3803Totals">,
     Omit<Form3800CaFilingInfo, keyof BaseFilingInfo>,

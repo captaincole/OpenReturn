@@ -2,6 +2,7 @@
 
 import {
   CA_SEPARATE_RETURN_SPOUSE_KEYS,
+  COMMUNITY_PROPERTY_KEYS,
   SPOUSE_KEYS,
   makeDividendFactKey,
   makeRetirementDistributionFactKey,
@@ -118,6 +119,12 @@ export const carterFacts: TaxFactRow[] = [
     SPOUSE_KEYS.livedApartAllYear,
     true,
     "Cover page: lived apart from spouse the entire year.",
+  ),
+  fact(
+    "other",
+    COMMUNITY_PROPERTY_KEYS.splitsIncome,
+    false,
+    "IRS draft 1040: a separate return from Nevada, a community property state, with the filer's own income in full and no Form 8958.",
   ),
   fact(
     "filing_status",

@@ -10,7 +10,9 @@ the form and its instructions, then locked the engine's output.
 - Registered domestic partners, full-year California residents (Davis). Each
   files a federal return as single and takes the federal standard deduction.
   Together they file one California return as married/RDP filing jointly
-  (the fact `filing_status.california`), and itemize there.
+  (the fact `filing_status.california`), and itemize there. A written
+  agreement keeps each partner's earnings separate, so neither reports half
+  of the other's.
 - This filing is Reanne's: a W-2 of $118,000 (box 16 the same, $4,200 of
   California tax withheld, $1,416 of SDI), $600 of interest, a home loan of
   $150,000 with $6,000 of interest, $2,400 of property tax and $800 of gifts.
