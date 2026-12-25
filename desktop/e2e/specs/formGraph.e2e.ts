@@ -18,7 +18,7 @@ describe("the form graph", () => {
     /* An event and not the pointer: a pointer that is there already sends none. */
     await browser.execute(
       (element) => element.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })),
-      await card("Schedule D"),
+      await card("Schedule D").getElement(),
     );
     await browser.waitUntil(async () => (await $$('path[marker-end*="active"]').length) > 10);
   });

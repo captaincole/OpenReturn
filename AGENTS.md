@@ -142,7 +142,7 @@ npm run test:pdf     # the same suite with the PDFs: fills each scenario's forms
                      # and runs the catalog-fill check of each form; minutes; runs on GitHub for each pull request
 npm run test:inputs  # the full required-inputs check: removes every answer from every scenario and checks that the engine
                      # reports it; minutes; runs on GitHub for each pull request (npm run test:integration runs a sample of it)
-npm run test:unit    # engine + canon + agent unit tests; test:integration likewise
+npm run test:unit    # the unit tests of the engine, Canon, Cade and the desktop; test:integration: the engine and Cade
 npm run typecheck    # tsc over engine + builder + canon + agent
 npm run coverage     # golden suite under c8; rewrites docs/coverage.md (fields supported, branches, lines, by form)
                      # and the README "Form support" table (by jurisdiction and tax year)
@@ -197,7 +197,7 @@ After a change to a screen, a tool, or anything the page runs, drive the real wi
 - `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
 - A flow with a model needs a key. Ask Andrew to start `npm run sandbox` with one, then run `npm --prefix desktop run e2e:intake`, or your own spec, against that window. Never read the key. Its data folder is emptied at each start.
 - The sandbox may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
-- **A covered or minimized window gets no frames, and its timers run about 3 times a second** (macOS). Work in the page must wait for neither: a person starts Cade and goes to another app. Drawing goes through `drawEvenCovered` (`desktop/src/core/coveredWindow.ts`), and forms through `engine/src/render/pdfIo.ts`.
+- **A covered or minimized window gets no frames, and its timers run about 3 times a second** (macOS). Work in the page must wait for neither: a person starts Cade and goes to another app. Drawing goes through `drawEvenCovered` (`desktop/src/core/coveredWindow.ts`): no screen runs an animation loop of its own. Forms go through `engine/src/render/pdfIo.ts`, in a worker also when Cade makes them (`cade/src/mastra/fillForms.ts`, `setFormFiller`), so the window does not freeze.
 - A window behind others pauses its color transitions. `screenshot()` in `desktop/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
 
 ### The pictures of the guides come from a command

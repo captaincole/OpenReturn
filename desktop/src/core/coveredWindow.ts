@@ -1,20 +1,12 @@
 /*
  * macOS stops drawing a window that is covered or minimized, so nothing there gets a frame.
  * pdf.js draws each part of a page in a frame, and would wait until the person comes back.
+ * While a page is drawn, window.requestAnimationFrame is ours. pdf.js is the only code of the
+ * app that asks for frames: an animation loop in a screen would run without a pause here.
  */
 
 let users = 0;
 let restore: (() => void) | null = null;
-
-/* A message is not slowed in a covered window, as a timer is. */
-function soon(work: () => void): void {
-  const { port1, port2 } = new MessageChannel();
-  port1.onmessage = () => {
-    port1.close();
-    work();
-  };
-  port2.postMessage(null);
-}
 
 /* Each frame comes from the screen, or at once when the window is or becomes covered. */
 function giveFrames(): () => void {
@@ -27,22 +19,38 @@ function giveFrames(): () => void {
     waiting.delete(id);
     callback(performance.now());
   };
-  const runAllIfCovered = () => {
-    if (document.hidden) for (const id of [...waiting.keys()]) soon(() => run(id));
+
+  /*
+   * A message is not slowed in a covered window, as a timer is. One message is one frame: it
+   * runs what waits now, and what that asks for waits for the next one.
+   */
+  const { port1, port2 } = new MessageChannel();
+  let sent = false;
+  port1.onmessage = () => {
+    sent = false;
+    [...waiting.keys()].forEach(run);
   };
+  const askIfCovered = () => {
+    if (sent || !document.hidden || waiting.size === 0) return;
+    sent = true;
+    port2.postMessage(null);
+  };
+
   window.requestAnimationFrame = (callback) => {
     const id = request.call(window, () => run(id));
     waiting.set(id, callback);
-    runAllIfCovered();
+    askIfCovered();
     return id;
   };
   window.cancelAnimationFrame = (id) => {
     waiting.delete(id);
     cancel.call(window, id);
   };
-  document.addEventListener("visibilitychange", runAllIfCovered);
+  document.addEventListener("visibilitychange", askIfCovered);
   return () => {
-    document.removeEventListener("visibilitychange", runAllIfCovered);
+    document.removeEventListener("visibilitychange", askIfCovered);
+    port1.close();
+    port2.close();
     Object.assign(window, { requestAnimationFrame: request, cancelAnimationFrame: cancel });
   };
 }
