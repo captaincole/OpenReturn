@@ -1,9 +1,9 @@
 /*
- * Canon in the desktop app is Canon's own code (canon/src/mastra/workflows): the same
- * prompts, search, statute round and citation checks as Canon's own server. A Cade that runs as a
- * server calls it over MCP; here cadeHost/canonClient.ts calls the two tools below. The
- * bundler swaps the parts that need a server (see cadeBundle.ts).
+ * Connects Cade to Canon: the two calls below run Canon's own workflows
+ * (canon/src/mastra/workflows), and Cade gets them through canon/client.ts.
+ * The bundler swaps the parts that need Node (see cadeBundle.ts).
  */
+import { setCanonTools } from "../../../cade/src/mastra/canon/client";
 import { answerQuestion, type AskStepLog } from "../../../canon/src/mastra/workflows/ask";
 import { askAnswerer } from "../../../canon/src/mastra/workflows/ask/judges/askAnswerer";
 import { askQueryFormulator } from "../../../canon/src/mastra/workflows/ask/judges/askQueryFormulator";
@@ -17,7 +17,6 @@ import {
   type GroundStepLog,
 } from "../../../canon/src/mastra/workflows/ground/schemas";
 import { setEmbedFetch } from "../../../canon/src/refdocs/embeddings";
-import { setCanonTools } from "../cadeHost/canonClient";
 import type { ModelConfig } from "../core/llm";
 import type { DesktopKernel } from "../kernel/types";
 import { setJudgeCall } from "../shims/mastra/agent";
@@ -39,7 +38,7 @@ export function onAskStage(listener: StageListener | null): void {
   stageListener = listener;
 }
 
-/* As Canon's own workflow steps do, a run that fails keeps the log of the steps that ran. */
+/* A run that fails keeps the log of the steps that ran. */
 async function withStepLog<S, R extends object>(run: (steps: S[]) => Promise<R>) {
   const steps: S[] = [];
   try {
@@ -74,7 +73,7 @@ function embedThroughKernel(kernel: DesktopKernel): void {
 
 /**
  * Connects Canon to the judge model, or disconnects it with null. While it is disconnected,
- * a review is stamped review_unreached and runs later, as when Canon is down on the web.
+ * a review is stamped review_unreached and runs later.
  */
 export function connectCanon(kernel: DesktopKernel, judgeModel: ModelConfig | null): void {
   embedThroughKernel(kernel);

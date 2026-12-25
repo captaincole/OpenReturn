@@ -17,7 +17,7 @@ const fact = (index: number) => ({
   sourceNote: "test",
 });
 
-/* The user identity userMiddleware would have set; the tool's schema requires it. */
+/* The user identity the app sets on each call; the tool's schema requires it. */
 const context = {
   requestContext: new RequestContext<CadeRequestContext>([
     ["userId", "owner-test"],

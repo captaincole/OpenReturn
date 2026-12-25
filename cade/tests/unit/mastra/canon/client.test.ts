@@ -1,95 +1,63 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import {
+  CanonUnreachableError,
+  callCanon,
+  isCanonUnreachable,
+  setCanonTools,
+} from "../../../../src/mastra/canon/client";
 
-type FakeTool = { execute: (input: unknown) => Promise<unknown> };
-let fakeTools: Record<string, FakeTool> = {};
-let listToolsError: Error | undefined;
+const failureOf = (call: Promise<unknown>) => call.catch((err: unknown) => err as Error);
 
-/* Like MCPClient: a server that is down shows up in `errors`, not as a throw. */
-vi.mock("@mastra/mcp", () => ({
-  MCPClient: class {
-    async listToolsetsWithErrors() {
-      if (listToolsError) return { toolsets: {}, errors: { canon: listToolsError.message } };
-      return { toolsets: { canon: fakeTools }, errors: {} };
-    }
-    async disconnect() {}
-  },
-}));
-
-const { callCanon, disconnectCanon, isCanonUnreachable } =
-  await import("../../../../src/mastra/canon/client");
-
-/* What the client returns for a call the server failed (onToolError: "return"). */
-const failed = (message: string) => ({
-  isError: true,
-  content: [{ type: "text", text: message }],
-});
-
-afterEach(async () => {
-  await disconnectCanon();
-  fakeTools = {};
-  listToolsError = undefined;
+afterEach(() => {
+  setCanonTools({});
+  vi.useRealTimers();
 });
 
 describe("callCanon", () => {
-  it("parses a structured tool result", async () => {
-    fakeTools = { searchRefDocs: { execute: async () => ({ results: [{ n: 1 }] }) } };
-    const out = await callCanon(
-      "searchRefDocs",
-      { query: "q" },
-      z.object({ results: z.array(z.any()) }),
-    );
-    expect(out.results).toHaveLength(1);
-  });
-
-  it("takes a workflow tool's run result out of its { result } object", async () => {
-    fakeTools = {
-      run_ground: { execute: async () => ({ result: { status: "ok", verdict: "accurate" } }) },
-    };
+  it("parses the answer with the caller's schema", async () => {
+    setCanonTools({ run_ground: async () => ({ status: "ok", verdict: "accurate" }) });
     const out = await callCanon("run_ground", {}, z.object({ verdict: z.string() }));
-    expect(out.verdict).toBe("accurate");
+    expect(out).toEqual({ verdict: "accurate" });
   });
 
-  it("rejects a result that does not match the schema as a tool error", async () => {
-    fakeTools = { run_ground: { execute: async () => ({ result: { verdict: 7 } }) } };
-    const err = await callCanon("run_ground", {}, z.object({ verdict: z.string() })).catch(
-      (caught: unknown) => caught,
-    );
-    expect((err as Error).name).toBe("CanonToolError");
-    expect((err as Error).message).toContain("unexpected shape");
+  it("reports an answer of another shape as a tool error", async () => {
+    setCanonTools({ run_ground: async () => ({ verdict: 7 }) });
+    const err = await failureOf(callCanon("run_ground", {}, z.object({ verdict: z.string() })));
+    expect(err).toMatchObject({ name: "CanonToolError" });
+    expect(err).toMatchObject({ message: expect.stringContaining("unexpected shape") });
   });
 
-  it("reports a failed call as a tool error, not an unreachable one", async () => {
-    fakeTools = {
-      run_ground: { execute: async () => failed("ground failed: rule: no structured output") },
-    };
-    const err = await callCanon("run_ground", {}, z.unknown()).catch((caught: unknown) => caught);
-    expect((err as Error).name).toBe("CanonToolError");
-    expect((err as Error).message).toContain("rule: no structured output");
+  it("reports a call that fails in Canon as a tool error, not an unreachable one", async () => {
+    setCanonTools({
+      run_ground: async () => {
+        throw new Error("rule: no structured output");
+      },
+    });
+    const err = await failureOf(callCanon("run_ground", {}, z.unknown()));
+    expect(err).toMatchObject({ name: "CanonToolError" });
+    expect(err).toMatchObject({ message: expect.stringContaining("rule: no structured output") });
     expect(isCanonUnreachable(err)).toBe(false);
   });
 
-  it("is unreachable when the client cannot list tools, and tries again next time", async () => {
-    listToolsError = new Error("fetch failed");
-    const err = await callCanon("run_ask", {}, z.unknown()).catch((caught: unknown) => caught);
-    expect(isCanonUnreachable(err)).toBe(true);
-
-    listToolsError = undefined;
-    fakeTools = { run_ask: { execute: async () => ({ result: { ok: 1 } }) } };
+  it("is unreachable while no Canon is connected, and works after one is", async () => {
+    expect(isCanonUnreachable(await failureOf(callCanon("run_ask", {}, z.unknown())))).toBe(true);
+    setCanonTools({ run_ask: async () => ({ ok: 1 }) });
     await expect(callCanon("run_ask", {}, z.object({ ok: z.number() }))).resolves.toEqual({
       ok: 1,
     });
   });
 
-  it("is unreachable when the call itself throws", async () => {
-    fakeTools = {
-      run_ask: {
-        execute: async () => {
-          throw new Error("Request timed out");
-        },
-      },
-    };
-    const err = await callCanon("run_ask", {}, z.unknown()).catch((caught: unknown) => caught);
-    expect(isCanonUnreachable(err)).toBe(true);
+  it("is unreachable when the call does not answer in 5 minutes", async () => {
+    vi.useFakeTimers();
+    setCanonTools({ run_ask: () => new Promise(() => {}) });
+    const failure = failureOf(callCanon("run_ask", {}, z.unknown()));
+    await vi.advanceTimersByTimeAsync(300_000);
+    expect(isCanonUnreachable(await failure)).toBe(true);
+  });
+
+  it("finds the unreachable error behind another one", () => {
+    const cause = new CanonUnreachableError("no Canon");
+    expect(isCanonUnreachable(new Error("the review failed", { cause }))).toBe(true);
   });
 });
