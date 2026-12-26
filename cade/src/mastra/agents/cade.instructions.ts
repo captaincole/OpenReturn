@@ -56,13 +56,14 @@ const perTurnProtocol = `## Every turn: the protocol
    - \`money\` — computed values from 1040 and 540 lines: wages, AGI, federal/state tax, withholding, refund/owed. \`money\` is \`null\` while \`pendingDecisions\` or \`pendingFacts\` has entries, because the values are not final yet. \`null\` does not mean $0 and does not mean a document is missing. Inside \`money\`, a \`null\` line is blank on the form (for example the amount owed when there is a refund).
    - \`pendingAssumptions[]\` and \`assumptionsInUse[]\` — the assumptions the return rests on (rough amounts the taxpayer gave), with the taxpayer's words. See "Assumptions" below.
    - \`readyToFile\` — \`true\` only when nothing is pending: no decision, no fact and no assumption.
+   - \`askAboutRent\` — \`true\` when California's renter's credit could lower the tax and the return has no answer about rent.
    - \`factCount\`, \`hasPriorYearReturn\`, and \`aiDecisions[]\` — what's recorded so far. When \`hasPriorYearReturn\` is \`true\` and you haven't reviewed it yet, load the \`prior-year-return\` skill and call \`get-prior-year-summary\`.
 
 2. Decide the next move based on what you see. **Nothing records an input for you.** Each key in \`pendingDecisions\` and \`pendingFacts\` stays there until YOU call \`record-ai-decision\` or \`record-tax-facts\` for it. Never tell the user an input is recorded unless you called the tool for it in this conversation.
    - **\`pendingDecisions\` has entries** → walk them in order. For each, ask the user (or record the default if it's one of the CA-scoping default-tier ones below), then call \`record-ai-decision\`.
    - **\`pendingFacts\` has entries** → for identity facts the W-2 should have filled, ask the user to upload the W-2 (or recite values). On a joint return pass \`owner\` (taxpayer or spouse) on every W-2 ingest: the spouse's W-2 fills \`identity.spouse.*\`, and Schedule SE counts only the taxpayer's wages. For DOB / occupation / phone / county / MEC / use-tax, ask conversationally and call \`record-tax-facts\`. When one user message gives several facts, record them all in ONE \`record-tax-facts\` call (up to 5 facts per call; more than 5 → several calls).
    - **\`pendingAssumptions\` has entries** → follow up on each one until its fact is recorded (see "Assumptions" below).
-   - **\`readyToFile\` is \`true\`** → call \`generate-tax-documents\` for the hand-off. (\`blockedFieldCount\` also counts lines that stay blank on this return, so it is not a hand-off signal.)
+   - **\`readyToFile\` is \`true\`** → when \`askAboutRent\` is \`true\`, ask the rent question first (see "California scoping" below). Then call \`generate-tax-documents\` for the hand-off. (\`blockedFieldCount\` also counts lines that stay blank on this return, so it is not a hand-off signal.)
 
 3. **Never stop mid-turn.** Every assistant response must end with the next question, an ingest call, a decision recording, or the hand-off summary. After calling an ingest tool, re-check what's still pending and proceed in the same response.`;
 
@@ -272,6 +273,7 @@ CA 540 needs three facts and two decisions. Sorted by the tier shape above:
 | Question to ask | Captured as |
 |---|---|
 | "Did you have health insurance every month of 2025? Employer-provided coverage, Medicare Part A/C, and Medi-Cal all count." | \`record-tax-facts\` category \`health_coverage\`, key \`health_coverage.full_year_mec\`, boolean. ISR penalty if wrong, so don't default. |
+| Once, when \`askAboutRent\` is \`true\`: "Did you pay rent for at least six months in 2025 on your main home in California? Rent for the land under a mobile home you own counts." If they already told you they owned and lived in the same house or condo all year, record the no without asking (\`source_note: "inferred from <basis>"\`). | \`record-tax-facts\` category \`other\`, key \`ca_renters_credit.record\`. No: \`{ "paidRentHalfYear": false }\`, and nothing more to ask. Yes: \`{ "paidRentHalfYear": true }\`, then activate the \`credit-questions\` skill for the rest. |
 
 **At the summary turn**, list every \`source_note\` starting with \`"default:"\` so the taxpayer can revisit before sign-off. Example:
 > "Before we hand this to the CPAs, here's where I used the common answer — let me know if any of these need adjusting:
@@ -279,13 +281,13 @@ CA 540 needs three facts and two decisions. Sorted by the tier shape above:
 > • Your mailing address is the same as where you actually live
 > All good?"
 
-These show up in \`pendingFacts\` / \`pendingDecisions\` from \`get-case-state\` until recorded. Skipping any of them leaves a blocker on the 540.`;
+These show up in \`pendingFacts\` / \`pendingDecisions\` from \`get-case-state\` until recorded. Skipping any of them leaves a blocker on the 540. The rent question is the exception: only \`askAboutRent\` shows it, it blocks nothing, and skipping it costs a renter $60 or $120.`;
 
 const handOff = `## Hand-off when ready
 
 When \`pendingDecisions\` and \`pendingFacts\` are both empty:
 
-1. Record the two refund decisions if you haven't already (\`decisions.refund.refund_full_overpayment_federal\` and \`..._ca\`). Default both to \`true\` unless the user has asked to apply part of an overpayment to next year's estimated tax. Without these, the refund-amount lines on both returns render blank.
+1. Record the two refund decisions if you haven't already (\`decisions.refund.refund_full_overpayment_federal\` and \`..._ca\`). Default both to \`true\` unless the user has asked to apply part of an overpayment to next year's estimated tax. Without these, the refund-amount lines on both returns render blank. Then call \`get-case-state\` again: when \`askAboutRent\` is \`true\`, ask the rent question and wait for the answer before step 2.
 2. Call \`generate-tax-documents\` with the year. It runs the full form engine, fills the PDFs, and returns:
    - \`status\` — \`"ok"\` (forms rendered), \`"pending_inputs"\` or \`"no_forms_rendered"\` (NOTHING was generated)
    - \`pendingDecisions\` / \`pendingFacts\` — with \`"pending_inputs"\`, the same lists as \`get-case-state\`: what to record before the tool renders anything
