@@ -87,6 +87,14 @@ export default [
     },
   },
   {
+    /* A screen's markup takes more lines than logic does. */
+    files: ["desktop/**/*.tsx"],
+    rules: {
+      "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 100, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
     /*
      * The form engine rounds and formats money in one place: money.ts.
      * A bare Math.round here would skip the IRS nearest-dollar rule.
