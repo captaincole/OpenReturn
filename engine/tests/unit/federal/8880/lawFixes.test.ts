@@ -46,6 +46,8 @@ import { perrinScenario } from "../../../scenarios/synthetic/perrin/index.js";
 const USER_ID = "form-8880-law-fixes";
 const TAX_YEAR = 2025;
 const CREATED_AT = "2026-12-06T00:00:00Z";
+// The two tuition statements in the AOTC ban test both show the last four digits 8863.
+const FILER_SSN = "666-01-8863";
 const TAXPAYER_KEY = makeSaversCreditFactKey("taxpayer");
 
 const fact = (category: string, key: string, value: unknown): TaxFactRow => ({
@@ -91,7 +93,7 @@ function singleFiler(
     employee: {
       firstName: "Sam",
       lastName: "Rivera",
-      ssn: "400-00-1234",
+      ssn: FILER_SSN,
       address: { line1: "2 Oak St", city: "Austin", state: "TX", zip: "78701" },
     },
     box1: wages,
@@ -106,7 +108,7 @@ function singleFiler(
   const facts: TaxFactRow[] = [
     identityFact({ userId: USER_ID, taxYear: TAX_YEAR, suffix: "name.first", value: "Sam" }),
     identityFact({ userId: USER_ID, taxYear: TAX_YEAR, suffix: "name.last", value: "Rivera" }),
-    identityFact({ userId: USER_ID, taxYear: TAX_YEAR, suffix: "ssn", value: "400-00-1234" }),
+    identityFact({ userId: USER_ID, taxYear: TAX_YEAR, suffix: "ssn", value: FILER_SSN }),
     identityFact({
       userId: USER_ID,
       taxYear: TAX_YEAR,
@@ -415,7 +417,12 @@ describe("8880-F4: Credit Limit Worksheet line 2 handles upstream credit gaps an
       extraFacts: [
         { ...perrinUni, userId: USER_ID },
         { ...perrinCollege, userId: USER_ID },
-        { ...perrinStudent, userId: USER_ID },
+        {
+          ...perrinStudent,
+          userId: USER_ID,
+          value: { ...(perrinStudent.value as object), studentSsn: FILER_SSN },
+        },
+        fact("education", STUDENT_LOAN_KEYS.claimedAsDependent, false),
         fact("education", FORM_8862_KEYS.aotcBarredByIrs, true),
       ],
     });

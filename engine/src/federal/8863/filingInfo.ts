@@ -58,7 +58,7 @@ export interface Form8863Figured {
   americanOpportunity: boolean;
   /* Line 7: whether the refundable part is allowed. */
   refund: RefundOutcome;
-  /* A Form 1098-T that no student fact names: the student's answers are missing, so the totals wait. */
+  /* A student whose answers, or whose place on the return, is still asked (studentsOnReturn.ts): the totals wait. */
   studentsMissing: boolean;
   /* An IRS notice bars the AOTC this year (FORM_8862_KEYS.aotcBarredByIrs). */
   aotcBarred?: boolean;

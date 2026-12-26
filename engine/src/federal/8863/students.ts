@@ -11,7 +11,7 @@ import {
   type W2Address,
 } from "../../facts/index.js";
 import { sum } from "../../money.js";
-import { ssnOf } from "../../values.js";
+import type { SSN } from "../../values.js";
 import type { InstitutionColumn, PartIIIPage, StudentPartIII } from "./filingInfo.js";
 import { adjustedExpenses, americanOpportunityLines, type StudentCredit } from "./lines.js";
 
@@ -95,6 +95,7 @@ function form1098TRequirement(
 
 export function studentPartIII(
   fact: EducationCreditStudentFact,
+  ssn: SSN,
   factByKey: ReadonlyMap<string, unknown>,
 ): StudentPartIII {
   const answers = questions(fact.value);
@@ -108,7 +109,7 @@ export function studentPartIII(
   return {
     factKey: fact.key,
     name: fact.value.studentName,
-    ssn: ssnOf(fact.value.studentSsn),
+    ssn,
     institutions: columns.map((each) => each.column),
     ...answers,
     americanOpportunity: american ? americanOpportunityLines(adjusted) : undefined,
