@@ -12,7 +12,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-ask-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 
 type AskFn = (input: unknown) => Promise<unknown>;
 let ask: AskFn = async () => {

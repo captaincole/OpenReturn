@@ -47,7 +47,7 @@ const ask = (conversation: "return" | "deductions", documentType: string, title:
 const dismiss = (documentType: string) =>
   call<{ dismissed: boolean; closed: number }>(dismissRequestedAction, { documentType });
 
-/* What the web app does when the taxpayer uploads through a card. */
+/* What the app does when the taxpayer uploads through a card. */
 const uploadThrough = (cardId: string) =>
   getAppDb().execute({
     sql: `UPDATE requested_actions SET status = 'processing', resolved_document_id = ? WHERE id = ?`,

@@ -2,7 +2,7 @@ import { createTool } from "@mastra/core/tools";
 import { ssnOf } from "@openreturn/engine";
 import { isAttachmentFactKey } from "@openreturn/engine/facts";
 import { z } from "zod";
-import { listFacts, listOpenQuestions, recordFacts, resolveQuestion } from "../../db/taxFacts";
+import { listOpenQuestions, recordFacts, resolveQuestion } from "../../db/taxFacts";
 import { cadeRequestContextSchema } from "../../server/requestContext";
 import { requireUserContext } from "./userContext";
 
@@ -60,7 +60,7 @@ const SSN_KEYS = new Set([
 ]);
 
 const isBadSsnFact = (fact: z.infer<typeof factInput>) =>
-  SSN_KEYS.has(fact.key) && ssnOf(String(fact.value)) === undefined;
+  SSN_KEYS.has(fact.key) && (typeof fact.value !== "string" || ssnOf(fact.value) === undefined);
 
 export const recordTaxFacts = createTool({
   id: "record-tax-facts",
@@ -79,6 +79,15 @@ export const recordTaxFacts = createTool({
     if (facts.length === 0 || facts.length > MAX_FACTS_PER_CALL) {
       throw new Error(
         `record-tax-facts takes 1 to ${MAX_FACTS_PER_CALL} facts; got ${facts.length}. Nothing was recorded. Split the facts into calls of ${MAX_FACTS_PER_CALL} or fewer.`,
+      );
+    }
+    /* The engine reads an SSN as text. Its own error: the user may well have given all 9 digits. */
+    const numberSsnKeys = facts
+      .filter((fact) => SSN_KEYS.has(fact.key) && typeof fact.value === "number")
+      .map((fact) => fact.key);
+    if (numberSsnKeys.length > 0) {
+      throw new Error(
+        `${numberSsnKeys.join(", ")} must be a string: a number loses a leading zero. Nothing was recorded. Send it again as a string, with every digit the user gave.`,
       );
     }
     const badSsnKeys = facts.filter(isBadSsnFact).map((fact) => fact.key);
@@ -107,41 +116,6 @@ export const recordTaxFacts = createTool({
     }));
     await recordFacts(scope, rows);
     return { recorded: rows.map(({ key, id }) => ({ key, id })) };
-  },
-});
-
-export const listTaxFacts = createTool({
-  id: "list-tax-facts",
-  requestContextSchema: cadeRequestContextSchema,
-  description:
-    "List previously recorded tax facts for the current user. Use before asking a question to avoid re-asking something already confirmed, and when preparing a summary.",
-  inputSchema: z.object({
-    year: z.number().int().optional(),
-    category: z.enum(CATEGORIES).optional(),
-    limit: z.number().int().min(1).max(500).optional(),
-  }),
-  outputSchema: z.object({
-    facts: z.array(
-      z.object({
-        id: z.string(),
-        userId: z.string(),
-        taxYear: z.number(),
-        category: z.string(),
-        key: z.string(),
-        value: z.any(),
-        sourceNote: z.string().nullable(),
-        createdAt: z.string(),
-      }),
-    ),
-  }),
-  execute: async (input, context) => {
-    const { scope } = await requireUserContext(context);
-    const facts = await listFacts(scope, {
-      taxYear: input.year,
-      category: input.category,
-      limit: input.limit,
-    });
-    return { facts };
   },
 });
 

@@ -83,6 +83,41 @@ describe("Protected @openreturn/engine in isolated Worker mode", () => {
     );
   }, 15_000);
 
+  it("fills the forms of one return, and keeps the return that is open", async () => {
+    const inputs = {
+      filing: { id: "alex", taxYear: alexScenario.taxYear },
+      facts: alexScenario.facts,
+      decisions: alexScenario.decisions,
+    };
+    await handleEngineRequest({ id: 20, type: "evaluate", inputs });
+    const blank = async (formId: string, path: string) => ({
+      formId,
+      pdfBytes: new Uint8Array(await fs.readFile(resolve(SOURCES_DIR, path))),
+    });
+    const blanks = [
+      await blank("form-1040", "2025/forms/federal/1040/blank.pdf"),
+      await blank("form-540", "2025/forms/state/ca/540/blank.pdf"),
+    ];
+    const other = { ...inputs, filing: { ...inputs.filing, id: "other" }, facts: [] };
+    const filled = await handleEngineRequest({ id: 21, type: "fillForms", inputs, blanks });
+    const empty = await handleEngineRequest({ id: 22, type: "fillForms", inputs: other, blanks });
+    if (!filled.ok || filled.type !== "fillForms") throw new Error("the forms were not filled");
+    if (!empty.ok || empty.type !== "fillForms") throw new Error("the forms were not filled");
+    expect(filled.forms.map((form) => form.formId)).toEqual(["form-1040", "form-540"]);
+    expect(filled.forms[0].linesPopulated).toBeGreaterThan(empty.forms[0].linesPopulated);
+    expect(filled.forms.flatMap((form) => form.warnings)).toEqual([]);
+
+    /* The open return is still Alex's: its form has his lines. */
+    const open = await handleEngineRequest({
+      id: 23,
+      type: "renderForm",
+      formId: "form-1040",
+      blankPdfBytes: blanks[0].pdfBytes,
+    });
+    if (!open.ok || open.type !== "renderForm") throw new Error("the open form was not filled");
+    expect(open.pdfBytes.byteLength).toBe(filled.forms[0].pdfBytes.byteLength);
+  }, 15_000);
+
   it("BrowserBuffer shim handles Uint8Array, ArrayBuffer, strings, and instanceof checks", () => {
     const raw = new Uint8Array([37, 80, 68, 70, 45]); // %PDF-
     expect(BrowserBuffer.from(raw)).toBeInstanceOf(Uint8Array);
