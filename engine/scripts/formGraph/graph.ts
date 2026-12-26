@@ -1,7 +1,8 @@
 /*
  * Pure: the forms' field lists, what each scenario run computed and read, and the
  * reads found in the form code in; the form graph out. A node is a form and an
- * edge is "this form reads that form". render.ts writes it as text.
+ * edge is "this form reads that form". render.ts writes it as text, and screen.ts
+ * as the data that the desktop app draws.
  */
 
 import { formNamesIn, namesForm } from "./missingForms.js";

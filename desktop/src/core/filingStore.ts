@@ -7,29 +7,62 @@
 import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
 import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
 import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
-import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
+import { allowWork, stopWork } from "../../../cade/src/mastra/returnWork";
+import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
-import type { DesktopKernel, ProviderId } from "../kernel/types";
-import { forgetFactDeletions } from "./draftStatus";
+import type { DesktopKernel } from "../kernel/types";
+import { loadSettings, saveSettings, type DesktopSettings } from "./desktopSettings";
+import {
+  actionOf,
+  decisionOf,
+  documentOf,
+  factOf,
+  LOCAL_USER_ID,
+  questionOf,
+  reviewRunOf,
+  type AskThreadRecord,
+  type FilingRecord,
+  type OpenQuestionRecord,
+  type RequestedActionRecord,
+  type ReviewRunRecord,
+  type StoredDecisionRow,
+  type UserDocumentRecord,
+} from "./filingRecords";
 
-/* The person at this computer: Ask threads are theirs, not a return's. */
-export const LOCAL_USER_ID = "local";
-
-export interface FilingRecord {
-  id: string;
-  /** The local user who owns it; Cade's tools run as this user. */
-  ownerId: string;
-  taxYear: number;
-  title: string;
-  status: string;
-  createdAt: string;
-  /** A return of the demo user (the made-up taxpayer), never the person's own. */
-  demo: boolean;
-}
+export {
+  DEFAULT_DESKTOP_SETTINGS,
+  type DesktopSettings,
+  type ReasoningEffort,
+} from "./desktopSettings";
+export {
+  LOCAL_USER_ID,
+  type AskThreadRecord,
+  type FilingRecord,
+  type OpenQuestionRecord,
+  type RequestedActionRecord,
+  type ReviewRunRecord,
+  type StoredDecisionRow,
+  type UserDocumentRecord,
+} from "./filingRecords";
 
 /* The demo user's returns are told apart by their owner's email. */
 const DEMO_EMAIL_DOMAIN = "@demo.desktop.local";
+/* A return that an eval made for one reading. No list shows it. */
+const EVAL_EMAIL_DOMAIN = "@eval.desktop.local";
+const OWN_EMAIL_DOMAIN = "@desktop.local";
+const DOMAIN_OF = { you: OWN_EMAIL_DOMAIN, demo: DEMO_EMAIL_DOMAIN, eval: EVAL_EMAIL_DOMAIN };
 const DEMO_RETURN_TITLE = "Alex Morales";
+
+/*
+ * The desktop's tables with rows of a return and no foreign key. desktop_fact_deletions is
+ * after the facts: a trigger writes to it when they go.
+ */
+const DESKTOP_TABLES_OF_A_RETURN = [
+  "desktop_fact_deletions",
+  "desktop_threads",
+  "shelf_uses",
+  "shelf_fact_sources",
+];
 
 /** A name no other return has: "2025 Return", then "2025 Return (2)" and up. */
 export function newReturnTitle(taxYear: number, returns: readonly FilingRecord[]): string {
@@ -41,135 +74,8 @@ export function newReturnTitle(taxYear: number, returns: readonly FilingRecord[]
   return titleOf(number);
 }
 
-export interface StoredDecisionRow extends AIDecisionRow {
-  verdictAt: string | null;
-  latestReviewRunId: string | null;
-}
-
-export interface OpenQuestionRecord {
-  id: string;
-  filingId: string;
-  status: string;
-  question: string;
-  context: string | null;
-  decisionId: string | null;
-  createdAt: string;
-  resolvedAt: string | null;
-}
-
-export interface RequestedActionRecord {
-  id: string;
-  filingId: string;
-  taxYear: number;
-  conversation: "return" | "deductions";
-  kind: "upload" | "confirm" | "decide";
-  title: string;
-  detail: string | null;
-  documentType: string | null;
-  status: string;
-  createdAt: string;
-}
-
-export interface UserDocumentRecord {
-  id: string;
-  filingId: string;
-  category: "drafts" | "finals" | "uploads";
-  filename: string;
-  storagePath: string;
-  sizeBytes: number;
-  mimeType: string;
-  createdAt: string;
-  /** The form a draft is ("1040"); null for an upload. */
-  formId: string | null;
-}
-
-export interface ReviewRunRecord {
-  id: string;
-  decisionId: string;
-  status: string;
-  finalVerdict: string | null;
-  iterationCount: number;
-  durationMs: number;
-  startedAt: string;
-  steps: Array<{
-    id: string;
-    iteration: number;
-    stepKind: string;
-    input: unknown;
-    output: unknown;
-    durationMs: number;
-  }>;
-}
-
-export interface AskThreadRecord {
-  id: string;
-  title: string;
-  createdAt: string;
-}
-
-export interface PriorYearRunRecord {
-  id: string;
-  filingId: string;
-  documentId: string;
-  filename: string;
-  status: "running" | "completed" | "failed";
-  stage: string | null;
-  pageCount: number;
-  formsDetected: string[];
-  factsWritten: string[];
-  warnings: string[];
-  error: string | null;
-  startedAt: string;
-  durationMs: number;
-}
-
-export type ReasoningEffort = "" | "low" | "medium" | "high";
-
-export interface DesktopSettings {
-  provider: ProviderId;
-  model: string;
-  judgeProvider: ProviderId;
-  judgeModel: string;
-  /** An Ollama server, on this computer or on the network. Ends in /v1. */
-  ollamaUrl: string;
-  /** Any other server that speaks the OpenAI chat completions API. Ends in /v1. */
-  customUrl: string;
-  /** Sent as `reasoning_effort` to Ollama and custom servers; "" sends nothing. */
-  reasoningEffort: ReasoningEffort;
-  /** Search the federal law library when a question asks for the statute. */
-  lawFederalOn: boolean;
-  /** Search California's law library when a question asks for the statute. */
-  lawCaOn: boolean;
-  theme: "light" | "dark" | "system";
-  /** The startup key screen was completed. */
-  setupDone: boolean;
-}
-
-export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
-  provider: "anthropic",
-  model: "claude-haiku-5-5",
-  judgeProvider: "anthropic",
-  judgeModel: "claude-haiku-5-5",
-  ollamaUrl: "http://127.0.0.1:11434/v1",
-  customUrl: "",
-  reasoningEffort: "",
-  lawFederalOn: true,
-  lawCaOn: true,
-  theme: "system",
-  setupDone: false,
-};
-
 function makeId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function parseJsonSafe<T>(raw: unknown, fallback: T): T {
-  if (raw == null || raw === "") return fallback;
-  try {
-    return JSON.parse(String(raw)) as T;
-  } catch {
-    return fallback;
-  }
 }
 
 export class FilingStore {
@@ -196,8 +102,9 @@ export class FilingStore {
       `SELECT f.id, f.tax_year, f.status, f.created_at, u.id AS user_id, u.display_name, u.email
        FROM filings f
        JOIN filing_members m ON m.filing_id = f.id AND m.role = 'owner' AND m.revoked_at IS NULL
-       JOIN users u ON u.id = m.user_id
+       JOIN users u ON u.id = m.user_id AND u.email NOT LIKE ?
        ORDER BY f.tax_year DESC, f.created_at DESC`,
+      [`%${EVAL_EMAIL_DOMAIN}`],
     );
     return rows.map((row) => ({
       id: String(row.id),
@@ -214,12 +121,16 @@ export class FilingStore {
    * Cade keeps one owner filing per person per year, so each return on this computer has
    * its own local user: the sample return and the person's own return can sit side by side.
    */
-  async createFiling(taxYear: number, title: string, demo = false): Promise<FilingRecord> {
+  async createFiling(
+    taxYear: number,
+    title: string,
+    whose: keyof typeof DOMAIN_OF = "you",
+  ): Promise<FilingRecord> {
     const id = crypto.randomUUID();
     const ownerId = `local-${id}`;
     await this.kernel.db.execute(`INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`, [
       ownerId,
-      `${ownerId}${demo ? DEMO_EMAIL_DOMAIN : "@desktop.local"}`,
+      `${ownerId}${DOMAIN_OF[whose]}`,
       title,
     ]);
     await createOwnerFiling({ filingId: id, userId: ownerId, taxYear });
@@ -231,8 +142,26 @@ export class FilingStore {
       title,
       status: "draft",
       createdAt: new Date().toISOString(),
-      demo,
+      demo: whose === "demo",
     };
+  }
+
+  /** An eval is reading a document: its hidden return is in the database until the reading ends. */
+  async hasEvalReturns(): Promise<boolean> {
+    const rows = await this.kernel.db.query(`SELECT 1 FROM users WHERE email LIKE ? LIMIT 1`, [
+      `%${EVAL_EMAIL_DOMAIN}`,
+    ]);
+    return rows.length > 0;
+  }
+
+  /** Deletes the returns of an eval that the app's closing cut off. */
+  async deleteEvalReturns(): Promise<void> {
+    const rows = await this.kernel.db.query(
+      `SELECT m.filing_id AS id FROM filing_members m JOIN users u ON u.id = m.user_id
+        WHERE u.email LIKE ?`,
+      [`%${EVAL_EMAIL_DOMAIN}`],
+    );
+    for (const row of rows) await this.deleteFiling(String(row.id));
   }
 
   /* A return's name is the name of its own local user (see createFiling). */
@@ -243,20 +172,32 @@ export class FilingStore {
     ]);
   }
 
-  /* Cade's delete route: the blob folder, the SQL cascade, both conversation threads. */
+  /*
+   * The work in progress stops, the files go, then every row in one transaction. The files go
+   * first so that a failure can be tried again: with the rows gone, nothing would name them.
+   */
   async deleteFiling(filingId: string): Promise<void> {
     const ownerId = await this.owner(filingId).catch(() => null);
-    await deleteFilingBlobs(filingId);
-    await deleteFilingCascade(filingId);
-    await forgetFactDeletions(filingId);
-    await this.kernel.db.execute(`DELETE FROM desktop_threads WHERE filing_id = ?`, [filingId]);
-    if (ownerId) await this.kernel.db.execute(`DELETE FROM users WHERE id = ?`, [ownerId]);
+    stopWork(filingId);
+    try {
+      await deleteFilingBlobs(filingId);
+      await deleteFilingCascade(filingId, [
+        ...DESKTOP_TABLES_OF_A_RETURN.map((table) => ({
+          sql: `DELETE FROM ${table} WHERE filing_id = ?`,
+          args: [filingId],
+        })),
+        { sql: `DELETE FROM users WHERE id = ?`, args: [ownerId] },
+      ]);
+    } catch (err) {
+      allowWork(filingId);
+      throw err;
+    }
     this.owners.delete(filingId);
   }
 
   /** Seeds the real Alex Morales 2025 golden scenario into app.db for immediate desktop exploration. */
   async seedAlexDemoFiling(): Promise<FilingRecord> {
-    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, true);
+    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, "demo");
     for (const fact of alexScenario.facts) {
       await this.recordFact(filing.id, filing.taxYear, {
         category: fact.category,
@@ -284,16 +225,7 @@ export class FilingStore {
        FROM tax_facts WHERE filing_id = ? ORDER BY created_at DESC, rowid DESC`,
       [filingId],
     );
-    return rows.map((row) => ({
-      id: String(row.id),
-      userId: String(row.user_id ?? LOCAL_USER_ID),
-      taxYear: Number(row.tax_year),
-      category: String(row.category),
-      key: String(row.fact_key),
-      value: parseJsonSafe(row.fact_value, row.fact_value),
-      sourceNote: String(row.source_note ?? ""),
-      createdAt: String(row.created_at ?? ""),
-    }));
+    return rows.map(factOf);
   }
 
   async recordFact(
@@ -329,39 +261,7 @@ export class FilingStore {
        FROM assumptions WHERE filing_id = ? ORDER BY created_at DESC, rowid DESC`,
       [filingId],
     );
-    return rows.map((row) => ({
-      id: String(row.id),
-      userId: String(row.user_id ?? LOCAL_USER_ID),
-      taxYear: Number(row.tax_year),
-      category: String(row.category),
-      key: String(row.fact_key),
-      value: parseJsonSafe(row.fact_value, row.fact_value),
-      sourceNote: String(row.source_note ?? ""),
-      createdAt: String(row.created_at ?? ""),
-    }));
-  }
-
-  async recordAssumption(
-    filingId: string,
-    taxYear: number,
-    input: { category: string; key: string; value: unknown; sourceNote: string },
-  ): Promise<string> {
-    const id = makeId("asmp");
-    await this.kernel.db.execute(
-      `INSERT INTO assumptions (id, user_id, filing_id, tax_year, category, fact_key, fact_value, source_note)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        id,
-        await this.owner(filingId),
-        filingId,
-        taxYear,
-        input.category,
-        input.key,
-        JSON.stringify(input.value),
-        input.sourceNote,
-      ],
-    );
-    return id;
+    return rows.map(factOf);
   }
 
   async listDecisions(filingId: string): Promise<StoredDecisionRow[]> {
@@ -372,24 +272,7 @@ export class FilingStore {
        FROM ai_decisions WHERE filing_id = ? ORDER BY created_at DESC, rowid DESC`,
       [filingId],
     );
-    return rows.map((row) => ({
-      id: String(row.id),
-      userId: String(row.user_id ?? LOCAL_USER_ID),
-      taxYear: Number(row.tax_year),
-      decisionKey: String(row.decision_key),
-      decision: parseJsonSafe(row.decision, row.decision),
-      rationale: String(row.rationale ?? ""),
-      supportingFactKeys: parseJsonSafe<string[]>(row.supporting_fact_keys, []),
-      confidence: String(row.confidence ?? "high") as AIDecisionRow["confidence"],
-      dissentingConsiderations: null,
-      authorityCitations: parseJsonSafe(row.authority_citations, null),
-      sourceNote: String(row.source_note ?? ""),
-      createdAt: String(row.created_at ?? ""),
-      verdict: row.verdict == null ? null : (String(row.verdict) as AIDecisionRow["verdict"]),
-      verdictReason: row.verdict_reason == null ? null : String(row.verdict_reason),
-      verdictAt: row.verdict_at == null ? null : String(row.verdict_at),
-      latestReviewRunId: row.latest_review_run_id == null ? null : String(row.latest_review_run_id),
-    }));
+    return rows.map(decisionOf);
   }
 
   async recordDecision(
@@ -444,23 +327,7 @@ export class FilingStore {
          FROM review_run_steps WHERE run_id = ? ORDER BY rowid ASC`,
         [runId],
       );
-      out.push({
-        id: runId,
-        decisionId: String(run.decision_id),
-        status: String(run.status),
-        finalVerdict: run.final_verdict == null ? null : String(run.final_verdict),
-        iterationCount: Number(run.iteration_count ?? 1),
-        durationMs: Number(run.duration_ms ?? 0),
-        startedAt: String(run.started_at ?? ""),
-        steps: stepRows.map((step) => ({
-          id: String(step.id),
-          iteration: Number(step.iteration ?? 1),
-          stepKind: String(step.step_kind),
-          input: parseJsonSafe(step.input_json, null),
-          output: parseJsonSafe(step.output_json, null),
-          durationMs: Number(step.duration_ms ?? 0),
-        })),
-      });
+      out.push(reviewRunOf(run, stepRows));
     }
     return out;
   }
@@ -471,31 +338,7 @@ export class FilingStore {
        FROM open_questions WHERE filing_id = ? ORDER BY created_at DESC`,
       [filingId],
     );
-    return rows.map((row) => ({
-      id: String(row.id),
-      filingId: String(row.filing_id),
-      status: String(row.status),
-      question: String(row.question),
-      context: row.context == null ? null : String(row.context),
-      decisionId: row.decision_id == null ? null : String(row.decision_id),
-      createdAt: String(row.created_at ?? ""),
-      resolvedAt: row.resolved_at == null ? null : String(row.resolved_at),
-    }));
-  }
-
-  async addOpenQuestion(
-    filingId: string,
-    question: string,
-    context?: string,
-    decisionId?: string,
-  ): Promise<string> {
-    const id = makeId("oq");
-    await this.kernel.db.execute(
-      `INSERT INTO open_questions (id, user_id, filing_id, question, context, decision_id)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [id, await this.owner(filingId), filingId, question, context ?? null, decisionId ?? null],
-    );
-    return id;
+    return rows.map(questionOf);
   }
 
   async resolveOpenQuestion(questionId: string): Promise<void> {
@@ -511,46 +354,7 @@ export class FilingStore {
        FROM requested_actions WHERE filing_id = ? ORDER BY created_at DESC`,
       [filingId],
     );
-    return rows.map((row) => ({
-      id: String(row.id),
-      filingId: String(row.filing_id),
-      taxYear: Number(row.tax_year),
-      conversation: String(row.conversation) === "deductions" ? "deductions" : "return",
-      kind: String(row.kind) as RequestedActionRecord["kind"],
-      title: String(row.title),
-      detail: row.detail == null ? null : String(row.detail),
-      documentType: row.document_type == null ? null : String(row.document_type),
-      status: String(row.status),
-      createdAt: String(row.created_at ?? ""),
-    }));
-  }
-
-  async addRequestedAction(args: {
-    filingId: string;
-    taxYear: number;
-    conversation: "return" | "deductions";
-    kind: "upload" | "confirm" | "decide";
-    title: string;
-    detail?: string;
-    documentType?: string;
-  }): Promise<string> {
-    const id = makeId("act");
-    await this.kernel.db.execute(
-      `INSERT INTO requested_actions (id, user_id, filing_id, tax_year, conversation, kind, title, detail, document_type)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        id,
-        await this.owner(args.filingId),
-        args.filingId,
-        args.taxYear,
-        args.conversation,
-        args.kind,
-        args.title,
-        args.detail ?? null,
-        args.documentType ?? null,
-      ],
-    );
-    return id;
+    return rows.map(actionOf);
   }
 
   /* The card names the document that came through it, so only that card closes when Cade reads it. */
@@ -577,17 +381,7 @@ export class FilingStore {
        FROM user_documents WHERE filing_id = ? ORDER BY created_at DESC`,
       [filingId],
     );
-    return rows.map((row) => ({
-      id: String(row.id),
-      filingId: String(row.filing_id),
-      category: String(row.category) as UserDocumentRecord["category"],
-      filename: String(row.filename),
-      storagePath: String(row.storage_path),
-      sizeBytes: Number(row.size_bytes ?? 0),
-      mimeType: String(row.mime_type ?? "application/pdf"),
-      createdAt: String(row.created_at ?? ""),
-      formId: parseJsonSafe<{ formId?: string } | null>(row.metadata, null)?.formId ?? null,
-    }));
+    return rows.map(documentOf);
   }
 
   /* Cade's createDocument: its storage path and row, so Cade's tools find the upload. */
@@ -644,111 +438,11 @@ export class FilingStore {
     }));
   }
 
-  async listPriorYearRuns(filingId: string): Promise<PriorYearRunRecord[]> {
-    const rows = await this.kernel.db.query(
-      `SELECT id, filing_id, document_id, filename, status, stage, page_count,
-              forms_detected_json, facts_written_json, warnings_json, error, started_at, duration_ms
-       FROM prior_year_ingest_runs WHERE filing_id = ? ORDER BY started_at DESC`,
-      [filingId],
-    );
-    return rows.map((row) => ({
-      id: String(row.id),
-      filingId: String(row.filing_id),
-      documentId: String(row.document_id),
-      filename: String(row.filename),
-      status: String(row.status) as PriorYearRunRecord["status"],
-      stage: row.stage == null ? null : String(row.stage),
-      pageCount: Number(row.page_count ?? 0),
-      formsDetected: parseJsonSafe<string[]>(row.forms_detected_json, []),
-      factsWritten: parseJsonSafe<string[]>(row.facts_written_json, []),
-      warnings: parseJsonSafe<string[]>(row.warnings_json, []),
-      error: row.error == null ? null : String(row.error),
-      startedAt: String(row.started_at ?? ""),
-      durationMs: Number(row.duration_ms ?? 0),
-    }));
+  loadSettings(): Promise<DesktopSettings> {
+    return loadSettings(this.kernel.db);
   }
 
-  async createPriorYearRun(args: {
-    filingId: string;
-    documentId: string;
-    filename: string;
-    pageCount: number;
-    stage: string;
-  }): Promise<string> {
-    const id = makeId("pyrun");
-    await this.kernel.db.execute(
-      `INSERT INTO prior_year_ingest_runs (id, user_id, filing_id, document_id, filename, status, stage, page_count)
-       VALUES (?, ?, ?, ?, ?, 'running', ?, ?)`,
-      [
-        id,
-        await this.owner(args.filingId),
-        args.filingId,
-        args.documentId,
-        args.filename,
-        args.stage,
-        args.pageCount,
-      ],
-    );
-    return id;
-  }
-
-  async finishPriorYearRun(args: {
-    runId: string;
-    status: "completed" | "failed";
-    stage: string;
-    formsDetected: string[];
-    factsWritten: string[];
-    warnings: string[];
-    error: string | null;
-    durationMs: number;
-  }): Promise<void> {
-    await this.kernel.db.execute(
-      `UPDATE prior_year_ingest_runs
-       SET status = ?, stage = ?, forms_detected_json = ?, facts_written_json = ?,
-           warnings_json = ?, error = ?, duration_ms = ?, completed_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-       WHERE id = ?`,
-      [
-        args.status,
-        args.stage,
-        JSON.stringify(args.formsDetected),
-        JSON.stringify(args.factsWritten),
-        JSON.stringify(args.warnings),
-        args.error,
-        args.durationMs,
-        args.runId,
-      ],
-    );
-  }
-
-  async loadSettings(): Promise<DesktopSettings> {
-    const rows = await this.kernel.db.query(`SELECT key, value FROM desktop_settings`);
-    const saved = new Map(rows.map((row) => [String(row.key), String(row.value)]));
-    const text = <K extends keyof DesktopSettings>(key: K): DesktopSettings[K] =>
-      (saved.get(key) as DesktopSettings[K] | undefined) ?? DEFAULT_DESKTOP_SETTINGS[key];
-    const flag = (key: "lawFederalOn" | "lawCaOn" | "setupDone"): boolean =>
-      saved.has(key) ? saved.get(key) === "true" : DEFAULT_DESKTOP_SETTINGS[key];
-    return {
-      provider: text("provider"),
-      model: text("model"),
-      judgeProvider: text("judgeProvider"),
-      judgeModel: text("judgeModel"),
-      ollamaUrl: text("ollamaUrl"),
-      customUrl: text("customUrl"),
-      reasoningEffort: text("reasoningEffort"),
-      lawFederalOn: flag("lawFederalOn"),
-      lawCaOn: flag("lawCaOn"),
-      theme: text("theme"),
-      setupDone: flag("setupDone"),
-    };
-  }
-
-  async saveSettings(settings: DesktopSettings): Promise<void> {
-    for (const [key, value] of Object.entries(settings)) {
-      await this.kernel.db.execute(
-        `INSERT INTO desktop_settings (key, value) VALUES (?, ?)
-         ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
-        [key, String(value)],
-      );
-    }
+  saveSettings(settings: DesktopSettings): Promise<void> {
+    return saveSettings(this.kernel.db, settings);
   }
 }

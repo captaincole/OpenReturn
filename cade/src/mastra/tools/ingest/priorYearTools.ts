@@ -15,7 +15,6 @@ import {
 import { z } from "zod";
 import { listDecisions } from "../../db/aiDecisions";
 import type { Scope } from "../../db/appDb";
-import { listPriorYearRuns } from "../../db/priorYearIngestRuns";
 import { listFacts, recordFacts, type TaxFact } from "../../db/taxFacts";
 import { loadAndEvaluateScenario } from "../../loadScenario";
 import { cadeRequestContextSchema } from "../../server/requestContext";
@@ -177,24 +176,15 @@ export const getPriorYearSummary = createTool({
   id: "get-prior-year-summary",
   requestContextSchema: cadeRequestContextSchema,
   description:
-    "Read the consolidated Prior-Year Workpaper built from the ingested prior-year tax return: headline 2024 lines, derived 2025 facts already feeding the engine, mutable 2024→2025 carryforward candidates (with diff status), entity carryovers, recurring 2024 payers, warnings, and latest ingest run status.",
+    "Read the consolidated Prior-Year Workpaper built from the ingested prior-year tax return: headline 2024 lines, derived 2025 facts already feeding the engine, mutable 2024→2025 carryforward candidates (with diff status), entity carryovers, recurring 2024 payers, and warnings.",
   inputSchema: z.object({
     year: z.number().int().describe("Current filing tax year (e.g. 2025)"),
   }),
-  outputSchema: z.object({
-    workpaper: z.any(),
-    latestRun: z.any().nullable(),
-  }),
+  outputSchema: z.object({ workpaper: z.any() }),
   execute: async (_input, context) => {
     const { scope, filingId, taxYear, authEmail } = await requireUserContext(context);
-    const [scenario, runs] = await Promise.all([
-      loadAndEvaluateScenario(scope, { id: filingId, taxYear }, authEmail),
-      listPriorYearRuns(scope, 5),
-    ]);
-    return {
-      workpaper: priorYearWorkpaper(scenario),
-      latestRun: runs[0] ?? null,
-    };
+    const scenario = await loadAndEvaluateScenario(scope, { id: filingId, taxYear }, authEmail);
+    return { workpaper: priorYearWorkpaper(scenario) };
   },
 });
 

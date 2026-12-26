@@ -1,9 +1,9 @@
 /*
- * Canon in the desktop app is Canon's own code (canon/src/mastra/workflows): the same
- * prompts, search, statute round and citation checks as Canon's own server. A Cade that runs as a
- * server calls it over MCP; here cadeHost/canonClient.ts calls the two tools below. The
- * bundler swaps the parts that need a server (see cadeBundle.ts).
+ * Connects Cade to Canon: the two calls below run Canon's own workflows
+ * (canon/src/mastra/workflows), and Cade gets them through canon/client.ts.
+ * The bundler swaps the parts that need Node (see cadeBundle.ts).
  */
+import { setCanonTools } from "../../../cade/src/mastra/canon/client";
 import { answerQuestion, type AskStepLog } from "../../../canon/src/mastra/workflows/ask";
 import { askAnswerer } from "../../../canon/src/mastra/workflows/ask/judges/askAnswerer";
 import { askQueryFormulator } from "../../../canon/src/mastra/workflows/ask/judges/askQueryFormulator";
@@ -17,19 +17,26 @@ import {
   type GroundStepLog,
 } from "../../../canon/src/mastra/workflows/ground/schemas";
 import { setEmbedFetch } from "../../../canon/src/refdocs/embeddings";
-import { setCanonTools } from "../cadeHost/canonClient";
 import type { ModelConfig } from "../core/llm";
 import type { DesktopKernel } from "../kernel/types";
-import { setJudgeCall } from "../shims/mastra/agent";
+import { setJudgeCall, type Agent } from "../shims/mastra/agent";
 import { judgeCallWith } from "./judgeCall";
 
 const judges = { askQueryFormulator, askAnswerer, queryFormulator, assessRiskAgent, ruleAgent };
 
-/* What Canon's workflows ask of Mastra: a judge by its name, and a logger. */
-const mastra = {
-  getAgent: (name: keyof typeof judges) => judges[name],
-  getLogger: () => console,
-} as unknown as Parameters<typeof groundDecision>[0];
+/*
+ * What Canon's workflows ask of Mastra: a judge by its name, and a logger. Each judge of a run
+ * stops with the run's signal.
+ */
+function mastraFor(signal: AbortSignal) {
+  const getAgent = (name: keyof typeof judges) => {
+    const agent = judges[name] as unknown as Agent;
+    const generate: Agent["generate"] = (prompt, options) =>
+      agent.generate(prompt, { ...options, abortSignal: signal });
+    return { name: agent.name, generate };
+  };
+  return { getAgent, getLogger: () => console } as unknown as Parameters<typeof groundDecision>[0];
+}
 
 type StageListener = (stage: AskStage) => void;
 let stageListener: StageListener | null = null;
@@ -39,7 +46,7 @@ export function onAskStage(listener: StageListener | null): void {
   stageListener = listener;
 }
 
-/* As Canon's own workflow steps do, a run that fails keeps the log of the steps that ran. */
+/* A run that fails keeps the log of the steps that ran. */
 async function withStepLog<S, R extends object>(run: (steps: S[]) => Promise<R>) {
   const steps: S[] = [];
   try {
@@ -50,17 +57,19 @@ async function withStepLog<S, R extends object>(run: (steps: S[]) => Promise<R>)
   }
 }
 
-const runAsk = (raw: unknown) => {
+const runAsk = (raw: unknown, signal: AbortSignal) => {
   const input = askInputSchema.parse(raw);
   const onStage = (stage: AskStage) => stageListener?.(stage);
   return withStepLog<AskStepLog, object>((steps) =>
-    answerQuestion(mastra, { ...input, steps, onStage }),
+    answerQuestion(mastraFor(signal), { ...input, steps, onStage }),
   );
 };
 
-const runGround = (raw: unknown) => {
+const runGround = (raw: unknown, signal: AbortSignal) => {
   const input = groundInputSchema.parse(raw);
-  return withStepLog<GroundStepLog, object>((steps) => groundDecision(mastra, input, { steps }));
+  return withStepLog<GroundStepLog, object>((steps) =>
+    groundDecision(mastraFor(signal), input, { steps }),
+  );
 };
 
 /* Ollama is on this computer, and the page's security policy lets only the kernel call it. */
@@ -74,10 +83,10 @@ function embedThroughKernel(kernel: DesktopKernel): void {
 
 /**
  * Connects Canon to the judge model, or disconnects it with null. While it is disconnected,
- * a review is stamped review_unreached and runs later, as when Canon is down on the web.
+ * a review is stamped review_unreached and runs later.
  */
 export function connectCanon(kernel: DesktopKernel, judgeModel: ModelConfig | null): void {
   embedThroughKernel(kernel);
-  setJudgeCall(judgeModel ? judgeCallWith(kernel.llm, judgeModel) : null);
+  setJudgeCall(judgeModel ? judgeCallWith(kernel, judgeModel) : null);
   setCanonTools(judgeModel ? { run_ask: runAsk, run_ground: runGround } : {});
 }
