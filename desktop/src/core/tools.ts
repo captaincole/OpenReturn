@@ -73,7 +73,7 @@ export class ToolAndSkillRegistry {
 
   /**
    * The lines Mastra adds to Cade's prompt: one per skill (loaded with `skill`)
-   * and one per lazy tool (loaded with `load_tool`), as on the web.
+   * and one per lazy tool (loaded with `load_tool`).
    */
   renderSkillIndex(): string {
     const parts: string[] = [];

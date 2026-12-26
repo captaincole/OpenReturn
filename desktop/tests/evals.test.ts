@@ -126,6 +126,27 @@ describe("a run", () => {
   });
   const withCases = (cases: EvalCase[]) => vi.spyOn(EVALS[0], "load").mockResolvedValue(cases);
 
+  /* First: the tables are made once for each start of the app. */
+  it("moves from the database of the returns, where older versions kept it", async () => {
+    await kernel.db.execute(`CREATE TABLE main.eval_runs (id TEXT PRIMARY KEY, eval_id TEXT,
+      model TEXT, scope TEXT, status TEXT, total INTEGER, duration_ms INTEGER, error TEXT, started_at TEXT)`);
+    await kernel.db.execute(
+      `CREATE TABLE main.eval_rows (run_id TEXT, position INTEGER, row_json TEXT)`,
+    );
+    await kernel.db.execute(
+      `INSERT INTO main.eval_runs VALUES ('old', 'prior-year', 'm', 'short', 'completed', 1, 5, NULL, '2026')`,
+    );
+    await kernel.db.execute(`INSERT INTO main.eval_rows VALUES ('old', 0, ?)`, [
+      JSON.stringify(row("one", 1)),
+    ]);
+    const [run] = await listRuns(kernel.db, "prior-year");
+    expect(run).toMatchObject({ id: "old", rows: [{ id: "one" }] });
+    const left = await kernel.db.query(
+      `SELECT name FROM main.sqlite_master WHERE name LIKE 'eval%'`,
+    );
+    expect(left).toEqual([]);
+  });
+
   it("is stored with each document, and scores only what was recorded", async () => {
     withCases([
       caseThat("one", async () => row("one", 1)),
