@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { workSignal } from "../../../cade/src/mastra/returnWork";
 import { runAgentTurn } from "../core/agent";
 import { cadeAgent } from "../core/cade";
 import { saveDocumentAs } from "../core/documentExport";
@@ -190,6 +191,7 @@ export function ChatWorkspace(props: {
       onPlanChanged(wm.plan);
       await onStateMutated();
     } catch (err) {
+      if (workSignal(filing.id).aborted) return;
       const msg = modelErrorText(err);
       setMessages((prev) => [
         ...prev,

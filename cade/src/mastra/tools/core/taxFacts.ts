@@ -147,41 +147,6 @@ export const recordTaxFacts = createTool({
   },
 });
 
-export const listTaxFacts = createTool({
-  id: "list-tax-facts",
-  requestContextSchema: cadeRequestContextSchema,
-  description:
-    "List previously recorded tax facts for the current user. Use before asking a question to avoid re-asking something already confirmed, and when preparing a summary.",
-  inputSchema: z.object({
-    year: z.number().int().optional(),
-    category: z.enum(CATEGORIES).optional(),
-    limit: z.number().int().min(1).max(500).optional(),
-  }),
-  outputSchema: z.object({
-    facts: z.array(
-      z.object({
-        id: z.string(),
-        userId: z.string(),
-        taxYear: z.number(),
-        category: z.string(),
-        key: z.string(),
-        value: z.any(),
-        sourceNote: z.string().nullable(),
-        createdAt: z.string(),
-      }),
-    ),
-  }),
-  execute: async (input, context) => {
-    const { scope } = await requireUserContext(context);
-    const facts = await listFacts(scope, {
-      taxYear: input.year,
-      category: input.category,
-      limit: input.limit,
-    });
-    return { facts };
-  },
-});
-
 export const listOpenQuestionsTool = createTool({
   id: "list-open-questions",
   requestContextSchema: cadeRequestContextSchema,
