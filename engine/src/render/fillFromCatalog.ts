@@ -3,17 +3,12 @@
  * tests cannot read the widgets back. A locked golden passes flatten: false.
  */
 
-import {
-  PDFCheckBox,
-  PDFDocument,
-  PDFRadioGroup,
-  PDFTextField,
-  type PDFForm,
-} from "@cantoo/pdf-lib";
+import { PDFCheckBox, PDFRadioGroup, PDFTextField, type PDFForm } from "@cantoo/pdf-lib";
 import { type Catalog, type FieldInventory } from "../catalog.js";
 import { getFormatter } from "../defineForm.js";
 import { formatDollars } from "../money.js";
 import { type AnyFormField, type EvaluatedForm } from "../types.js";
+import { openPdf, savePdf } from "./pdfIo.js";
 
 export interface RenderedWidget {
   widgetName: string;
@@ -40,7 +35,7 @@ export async function fillFromCatalog(opts: {
   flatten?: boolean;
 }): Promise<FillFromCatalogResult> {
   const { blankPdfBytes, form, catalog, flatten = true } = opts;
-  const pdf = await PDFDocument.load(blankPdfBytes);
+  const pdf = await openPdf(blankPdfBytes);
   const ctx: WriterCtx = {
     pdfForm: pdf.getForm(),
     rendered: new Map<string, RenderedWidget[]>(),
@@ -58,7 +53,7 @@ export async function fillFromCatalog(opts: {
   }
 
   if (flatten) ctx.pdfForm.flatten();
-  const pdfBytes = Buffer.from(await pdf.save());
+  const pdfBytes = await savePdf(pdf);
   return { pdfBytes, rendered: ctx.rendered, warnings: ctx.warnings };
 }
 

@@ -5,6 +5,7 @@
  */
 import { $, browser, expect } from "@wdio/globals";
 import {
+  callStore,
   invoke,
   openApp,
   openNewSampleReturn,
@@ -25,6 +26,18 @@ const CAR_QUESTION = "register a car";
 const saveSetting = (key: string, value: string) =>
   write("INSERT OR REPLACE INTO desktop_settings (key, value) VALUES (?, ?)", [key, value]);
 
+async function cadeAsksIn(filing: string): Promise<void> {
+  const conversation = `${filing}::deductions`;
+  await write(
+    "INSERT OR IGNORE INTO desktop_threads (id, filing_id, conversation) VALUES (?, ?, 'deductions')",
+    [conversation, filing],
+  );
+  await write(
+    "INSERT INTO desktop_messages (id, thread_id, role, content) VALUES (?, ?, 'assistant', ?)",
+    [crypto.randomUUID(), conversation, CADE_ASKED],
+  );
+}
+
 describe("the answer buttons of the deductions", () => {
   const saved = new Map<string, string>();
   let thread = "";
@@ -34,13 +47,9 @@ describe("the answer buttons of the deductions", () => {
     for (const row of await rows("SELECT key, value FROM desktop_settings"))
       saved.set(String(row.key), String(row.value));
     for (const [key, value] of Object.entries(TEST_MODEL)) await saveSetting(key, value);
-    thread = `${await openNewSampleReturn()}::deductions`;
-    await $("nav").$("button*=Deductions").click();
-    await browser.waitUntil(async () => (await $("main").getText()).includes("Deductions for"));
-    await write(
-      "INSERT INTO desktop_messages (id, thread_id, role, content) VALUES (?, ?, 'assistant', ?)",
-      [crypto.randomUUID(), thread, CADE_ASKED],
-    );
+    const sample = await openNewSampleReturn();
+    thread = `${sample}::deductions`;
+    await cadeAsksIn(sample);
     /* A conversation reads its messages when it opens. */
     await reloadApp();
     await switchUser("Alex Morales");
@@ -71,5 +80,23 @@ describe("the answer buttons of the deductions", () => {
     expect(lines).toHaveLength(2);
     expect(lines[0]).toMatch(/own your home.*\? Yes\.$/);
     expect(lines[1]).toMatch(/register a car.*\? No\.$/);
+  });
+
+  it("starts with no answer picked in another return", async () => {
+    const returns = () => rows("SELECT id FROM filings");
+    const before = new Set((await returns()).map((row) => String(row.id)));
+    await switchUser("You");
+    for (const _ of ["one", "two"]) await $("button*=New 2025 return").click();
+    await browser.waitUntil(async () => (await returns()).length === before.size + 2);
+    /* The buttons show in a conversation that has begun. */
+    const added = (await returns()).map((row) => String(row.id)).filter((id) => !before.has(id));
+    for (const id of added) await cadeAsksIn(id);
+    await $("nav").$("button*=Deductions").click();
+    await $("button=Pick your answers").waitForDisplayed();
+    await $(`li*=${HOME_QUESTION}`).$("button=Yes").click();
+    await $("button=Send 1 answer").waitForDisplayed();
+    await $("nav").$("button=2025 Return").click();
+    await $("button=Pick your answers").waitForDisplayed();
+    for (const id of added) await callStore("deleteFiling", id);
   });
 });

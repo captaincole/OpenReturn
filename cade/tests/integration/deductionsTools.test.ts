@@ -9,7 +9,6 @@ import { alexDecisions, alexFacts, fact, HOME_AMOUNTS, YEAR } from "./deductions
 /* The tools read and write a real app.db: a temp file, set before the db modules load. */
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-deductions-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 /* The closing decisions get the grounding review in the app; Canon is not part of this test. */
 process.env.DECISION_REVIEW = "off";
 

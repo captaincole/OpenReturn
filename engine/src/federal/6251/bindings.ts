@@ -57,7 +57,8 @@ const nonZeroOrBlank = (value: number | undefined): number | undefined =>
  */
 function amtInvestmentInterestDeduction(form: Form, info: AmtInfo): number | undefined {
   const regularLine2 = numberOrBlank(form["form-4952.0.line.2_disallowed_prior_year_interest"]);
-  const line2 = info.amtDisallowedInterestCarryover ?? (regularLine2 === 0 ? 0 : undefined);
+  const line2 =
+    roundDollars(info.amtDisallowedInterestCarryover) ?? (regularLine2 === 0 ? 0 : undefined);
   if (line2 === undefined) return undefined;
   const line3 = sum(form["form-4952.0.line.1_investment_interest_paid"], line2);
   const line4h = sum(

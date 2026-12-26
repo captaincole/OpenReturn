@@ -38,7 +38,7 @@ async function newReturn(): Promise<string> {
 
 /* A new return is the first in the list. */
 const pressOnNewest = async (button: "Rename" | "Delete") =>
-  (await $$(`button[title="${button} this return"]`))[0].click();
+  $$(`button[title="${button} this return"]`)[0].click();
 
 async function deleteNewest(): Promise<void> {
   await pressOnNewest("Delete");
@@ -65,6 +65,8 @@ describe("a return in the sidebar", () => {
       await arrows()[1].getAttribute("aria-expanded"),
     ];
     const title = await $("header h1").getText();
+    const screensShown = async () => (await $("nav").getText()).split("Ledger").length - 1;
+    const before = await screensShown();
     /* Both were opened when they were made. */
     expect(await states()).toEqual(["true", "true"]);
     await screenshot("returns-in-sidebar");
@@ -73,7 +75,8 @@ describe("a return in the sidebar", () => {
     await screenshot("return-contracted");
     await arrows()[1].click();
     expect(await states()).toEqual(["false", "false"]);
-    expect(await $("nav").getText()).not.toContain("Ledger");
+    /* A return that another run left open keeps its own screens. */
+    expect(await screensShown()).toBe(before - 2);
     /* An arrow opens nothing: the screen is the same. */
     await expect($("header h1")).toHaveText(title);
     await arrows()[0].click();

@@ -2,9 +2,9 @@
  * How the desktop bundles Cade's and Canon's own code (cade/src/mastra, canon/src) for the
  * WebView.
  *
- * - Mastra's agent, tool, skill, processor, request-context and workflow
+ * - Mastra's agent, tool, skill, request-context and workflow
  *   modules become the small stand-ins in src/shims/mastra.
- * - Modules that need Node (files, the Canon MCP client, the library files)
+ * - Modules that need Node (files, the library files)
  *   become the files in src/cadeHost and src/canonHost with the same exports.
  * - Node built-ins imported by cade/, canon/ or engine/ become stubs: they are only
  *   read for default paths that the desktop never uses.
@@ -26,7 +26,6 @@ const bareModules: Record<string, string> = {
   "@mastra/core/agent": resolve(shims, "mastra/agent.ts"),
   "@mastra/core/tools": resolve(shims, "mastra/tools.ts"),
   "@mastra/core/skills": resolve(shims, "mastra/skills.ts"),
-  "@mastra/core/processors": resolve(shims, "mastra/processors.ts"),
   "@mastra/core/request-context": resolve(shims, "mastra/requestContext.ts"),
   "@mastra/core/workflows": resolve(shims, "mastra/workflows.ts"),
 };
@@ -43,7 +42,6 @@ const nodeModulesForShared: Record<string, string> = {
 const replacedModules: Record<string, string> = {
   [resolve(cade, "db/blobStore")]: resolve(host, "blobStore.ts"),
   [resolve(cade, "formAssets")]: resolve(host, "formAssets.ts"),
-  [resolve(cade, "canon/client")]: resolve(host, "canonClient.ts"),
   [resolve(canon, "db/libsql")]: resolve(canonHost, "libraryDb.ts"),
 };
 

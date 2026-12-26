@@ -1,5 +1,5 @@
 /*
- * Writes docs/form-graph.md: which form reads which form,
+ * Writes docs/form-graph.md and desktop/src/data/form-graph.json: which form reads which form,
  * and which fields no scenario has checked. `npm run form-graph` runs it.
  */
 
@@ -26,10 +26,13 @@ import {
 } from "./graph.js";
 import { MISSING_FORMS, missingFormId, namesOf, NOT_RETURN_FORMS } from "./missingForms.js";
 import { renderFormGraph } from "./render.js";
+import { screenGraph, screenJson } from "./screen.js";
 import { sectionOf } from "./sections.js";
 import { analyzeStaticDependencies } from "./staticReads.js";
 
 const REPORT_PATH = resolve(ENGINE_ROOT, "../docs/form-graph.md");
+/* The app's Reference Library draws the graph from this file. */
+const SCREEN_PATH = resolve(ENGINE_ROOT, "../desktop/src/data/form-graph.json");
 /* Aggregated private verified coverage (no taxpayer names or return values). */
 const PRIVATE_VERIFIED_PATH = resolve(ENGINE_ROOT, "scripts/formGraph/privateVerified.json");
 
@@ -138,7 +141,10 @@ async function main() {
     otherNames: NOT_RETURN_FORMS,
   });
   await writeFile(REPORT_PATH, renderFormGraph(graph));
-  console.log(`Wrote ${relative(process.cwd(), REPORT_PATH)}`);
+  await writeFile(SCREEN_PATH, screenJson(screenGraph(graph)));
+  console.log(
+    [REPORT_PATH, SCREEN_PATH].map((path) => `Wrote ${relative(process.cwd(), path)}`).join("\n"),
+  );
   if (graph.loops.length > 0) {
     console.error(`${graph.loops.length} field loop(s): see the Loops section.`);
     process.exitCode = 1;

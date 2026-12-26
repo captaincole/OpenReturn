@@ -53,4 +53,12 @@ Your facts and documents go to the model you choose. With Ollama on your own com
 
 ## Your data
 
-Your returns, conversations and documents are in `desktop/.data/`. To start over, close the app and delete that folder. **Settings** can export a backup of the database.
+Your returns, conversations and documents are in one folder on your computer, outside the code:
+
+| System | Folder |
+| --- | --- |
+| Mac | `~/Library/Application Support/org.openreturn.desktop/` |
+| Linux | `~/.local/share/org.openreturn.desktop/` |
+| Windows (not tested) | `%APPDATA%\org.openreturn.desktop\` |
+
+So you can update or delete your copy of the repository and keep your returns. To start over, close the app and delete that folder. **Settings** can export a backup of the database.
