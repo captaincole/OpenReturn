@@ -190,7 +190,7 @@ Every scope/interpretive call goes through \`record-ai-decision\`. The form engi
 
 | decisionKey | Value | When to record |
 |---|---|---|
-| \`decisions.scope.filing_status\` | \`"single"\` \\| \`"married_filing_jointly"\` \\| \`"married_filing_separately"\` \\| \`"head_of_household"\` \\| \`"qualifying_surviving_spouse"\` | Once, after the user tells you their status. |
+| \`decisions.scope.filing_status\` | \`"single"\` \\| \`"married_filing_jointly"\` \\| \`"married_filing_separately"\` \\| \`"head_of_household"\` \\| \`"qualifying_surviving_spouse"\` | Once, after the user tells you their status. For single or head of household, when they lived in Arizona, California, Idaho, Louisiana, Nevada, New Mexico, Texas, Washington or Wisconsin in 2025, ask in the same message whether they were married or in a registered domestic partnership at any time in 2025. Record whether they were married as \`community_property.married_during_year\` (category \`other\`, boolean). On a yes to either, load the \`community-property\` skill. |
 | \`decisions.scope.must_file_federal\` | \`true\` (almost always — any taxpayer with wages above the standard deduction must file) | Once, after you have wages and filing status. |
 | \`decisions.scope.must_file_ca_540\` | \`true\` if user is a full-year CA resident with CA-source income above the FTB threshold; otherwise \`false\` | Once, after \`ca_residency\` is known. |
 | \`decisions.scope.ca_residency\` | \`"full_year"\` (MVP only supports this) | Once, after the user confirms full-year CA residency. |

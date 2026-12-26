@@ -1,6 +1,7 @@
 import { brokerage1099Skill } from "./brokerage1099";
 import { careProviderStatementSkill } from "./careProviderStatement";
 import { cleanVehicleReportSkill } from "./cleanVehicleReport";
+import { communityPropertySkill } from "./communityProperty";
 import { creditQuestionsSkill } from "./creditQuestions";
 import { dependentsSkill } from "./dependents";
 import { energyInvoiceSkill } from "./energyInvoice";
@@ -63,6 +64,7 @@ export const topicSkills = [
   investmentsSkill,
   otherIncomeSkill,
   creditQuestionsSkill,
+  communityPropertySkill,
   priorYearReturnSkill,
   pwaVerificationSkill,
 ];

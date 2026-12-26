@@ -3,6 +3,7 @@
 import { sumWhenAllKnown, type LineAmount } from "../../../lineAmount.js";
 import { roundDollars } from "../../../money.js";
 import {
+  dividedPayGap,
   line72CaEstimatedTaxPayments as form540EstimatedPayments,
   line73Withholding592B593 as form540Withholding592B593,
 } from "../540/payments.js";
@@ -18,7 +19,7 @@ import { fromForm540 } from "./fromForm540.js";
 export const line81CaIncomeTaxWithheld: Form540NRLine<"2.line.81_ca_income_tax_withheld"> = (
   _,
   info,
-) => roundDollars(info.californiaTaxWithheld);
+) => dividedPayGap(info) ?? roundDollars(info.californiaTaxWithheld);
 
 // Line 82: the stated California payments, Form 540 line 72's rule (the same list of payments).
 export const line82CaEstimatedTaxPayments = fromForm540<

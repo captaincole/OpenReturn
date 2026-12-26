@@ -102,7 +102,7 @@ describe("schedule-rdp-F2: a separate return reports half of the community incom
         owner,
       });
     const run = evaluate([
-      ...separate,
+      ...separate.filter((each) => each.key !== COMMUNITY_PROPERTY_KEYS.splitsIncome),
       fact(COMMUNITY_PROPERTY_KEYS.domicileState, "CA"),
       wages("taxpayer", 95000, "annoura"),
       wages("spouse", 38000, "alliandre"),

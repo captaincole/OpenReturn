@@ -104,6 +104,7 @@ export interface Form540TwoEZFilingInfo
       Form540FilingInfo,
       | "w2StateWages"
       | "w2StateWithholding"
+      | "form8958Shares"
       | "useTaxOwed"
       | "useTaxZeroReason"
       | "mailingSameAsResidence"

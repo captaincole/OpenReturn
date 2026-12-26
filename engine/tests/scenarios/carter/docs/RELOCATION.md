@@ -31,6 +31,9 @@ Form 540 can compute:
 - Mailing address is the home address.
 - The spouse takes the standard deduction on a separate California return,
   as on the IRS draft 1040 (line 12b unchecked).
+- The return divides no community income with the spouse. The IRS draft is a
+  separate return from Nevada, a community property state too, with the filer's
+  income in full and no Form 8958.
 - The spouse's date of birth, 01/01/1955, is made up: Form 540 prints both
   dates on a separate return. On this separate return it changes only Form
   540's spouse date-of-birth box (no exemption, deduction or credit reads it).

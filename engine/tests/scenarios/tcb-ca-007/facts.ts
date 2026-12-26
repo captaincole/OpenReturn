@@ -8,6 +8,7 @@ import {
   CA_EMPLOYEE_CLASSIFICATION_KEYS,
   CA_MISC_DEDUCTION_KEYS,
   CA_SEPARATE_RETURN_SPOUSE_KEYS,
+  COMMUNITY_PROPERTY_KEYS,
   FILER_ITIN_KEYS,
   GAMBLING_KEYS,
   INVESTMENT_INTEREST_KEYS,
@@ -375,6 +376,12 @@ const identity: TaxFactRow[] = [
     `${ANSWERS}: mfs_deduction (one answer for both returns).`,
   ),
   fact("filing_status", SPOUSE_KEYS.livedApartAllYear, true, `${ANSWERS}: livedApartFromSpouse.`),
+  fact(
+    "other",
+    COMMUNITY_PROPERTY_KEYS.splitsIncome,
+    false,
+    "The key reports the filer's own income in full, as spouses who live apart all year do (Pub. 555).",
+  ),
   fact(
     "filing_status",
     SPOUSE_KEYS.livedApartLastSixMonths,
