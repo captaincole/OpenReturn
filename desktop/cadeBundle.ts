@@ -11,8 +11,12 @@
  *
  * Shared by vite.config.ts and vitest.config.ts.
  */
-import { resolve } from "node:path";
+import path from "node:path";
 import type { Plugin } from "vite";
+
+/* Vite's module ids have forward slashes on every system. Node's paths have backslashes on Windows. */
+const slashed = (file: string) => file.replaceAll("\\", "/");
+const resolve = (...parts: string[]) => slashed(path.resolve(...parts));
 
 const desktop = __dirname;
 const repo = resolve(desktop, "..");
@@ -55,14 +59,14 @@ export function cadeBundlePlugin(): Plugin {
     async resolveId(source, importer, options) {
       if (bareModules[source]) return bareModules[source];
       if (importer && nodeModulesForShared[source]) {
-        if (sharedRoots.some((root) => importer.startsWith(root))) {
+        if (sharedRoots.some((root) => slashed(importer).startsWith(root))) {
           return nodeModulesForShared[source];
         }
       }
       if (!importer || !source.startsWith(".")) return null;
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
       if (!resolved) return null;
-      return replacedModules[stripExt(resolved.id)] ?? null;
+      return replacedModules[stripExt(slashed(resolved.id))] ?? null;
     },
   };
 }
