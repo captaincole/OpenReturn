@@ -27,20 +27,24 @@ import { setHostKernel } from "../cadeHost/host";
 import { createKernelLibsqlClient } from "../kernel/libsqlClient";
 import type { DesktopKernel } from "../kernel/types";
 import { RequestContext } from "../shims/mastra/requestContext";
+import { keepErrors } from "./appLog";
 import { ensureFactDeletionLog } from "./draftStatus";
 import { settleInterruptedRuns } from "./interruptedRuns";
 import type { ThreadMemoryStore } from "./memory";
 import { workingMemorySchema } from "./memory";
 import { ToolAndSkillRegistry, type AgentTool } from "./tools";
+import { ensureTraceTables } from "./trace";
 
 export type Conversation = "return" | "deductions";
 
 /* Run once at startup: Cade's db modules, blob store and Canon client then reach this kernel. */
 export async function connectCade(kernel: DesktopKernel): Promise<void> {
   setHostKernel(kernel);
+  await keepErrors(kernel.db);
   setAppDbClient(createKernelLibsqlClient(kernel.db));
   await ensureAppSchema();
   await ensureFactDeletionLog();
+  await ensureTraceTables(kernel.db);
   await settleInterruptedRuns();
 }
 
@@ -85,9 +89,26 @@ function updateWorkingMemoryTool(memory: ThreadMemoryStore, threadId: string): A
   };
 }
 
+/** What reads a document: the skills, and the ingest tools that load when a skill names them. */
+export function readingRegistry(): ToolAndSkillRegistry {
+  const registry = new ToolAndSkillRegistry();
+  for (const tool of Object.values(ingestTools) as unknown as MastraLikeTool[]) {
+    registry.registerTool(fromCadeTool(tool, true));
+  }
+  for (const topic of topicSkills) {
+    registry.registerSkill({
+      name: topic.skill.name,
+      description: topic.skill.description,
+      instructions: topic.skill.instructions,
+      tools: (Object.values(topic.tools) as unknown as MastraLikeTool[]).map((tool) => tool.id),
+    });
+  }
+  return registry;
+}
+
 /* The return conversation: cade/src/mastra/agents/cade.ts. */
 function returnRegistry(memory: ThreadMemoryStore, threadId: string): ToolAndSkillRegistry {
-  const registry = new ToolAndSkillRegistry();
+  const registry = readingRegistry();
   const coreTools: MastraLikeTool[] = [
     getCaseState,
     recordTaxFacts,
@@ -102,17 +123,6 @@ function returnRegistry(memory: ThreadMemoryStore, threadId: string): ToolAndSki
     listAIDecisions,
   ] as unknown as MastraLikeTool[];
   for (const tool of coreTools) registry.registerTool(fromCadeTool(tool, false));
-  for (const tool of Object.values(ingestTools) as unknown as MastraLikeTool[]) {
-    registry.registerTool(fromCadeTool(tool, true));
-  }
-  for (const topic of topicSkills) {
-    registry.registerSkill({
-      name: topic.skill.name,
-      description: topic.skill.description,
-      instructions: topic.skill.instructions,
-      tools: (Object.values(topic.tools) as unknown as MastraLikeTool[]).map((tool) => tool.id),
-    });
-  }
   registry.registerTool(updateWorkingMemoryTool(memory, threadId));
   return registry;
 }

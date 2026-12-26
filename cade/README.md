@@ -62,19 +62,17 @@ cade/
 │   ├── deductions/   the deductions conversation: its steps (flow.ts), life questions, open door, closing, and the state that get-deductions and /app/state read (state.ts)
 │   ├── skills/       the rules for each document type and topic, loaded when one comes up
 │   ├── tools/        core/ (facts, assumptions, decisions, case state, generate-tax-documents), ingest/ (document readers), entities/ (record-business, record-rental, …), deductions/
-│   ├── workflows/    reviewDecision (grounding through Canon), askTurn (Ask The Tax Code threads)
+│   ├── workflows/    reviewDecision (grounding through Canon), askTurn (Ask The Tax Code threads), ingestPriorReturn (reads a filed return)
 │   ├── canon/        client.ts: the MCP client, Cade's only path to Canon
 │   ├── db/           app.db: facts, assumptions, decisions, filings, Ask threads, review runs; the document store
 │   ├── server/       /app routes, the user middleware, storage, the console logger
 │   ├── threads.ts    the two thread ids of a filing (the return, its deductions)
 │   └── loadScenario.ts   the one place app.db meets the form engine
 ├── scripts/          doctor, smokeReview, inspectLastReview, syncSources
-├── evals/ingest/     the document-ingest eval (`npm run eval:ingest`; report in docs/evals/ingest.md)
-├── evals/prior-year/ the prior-year eval: reads a filed return and checks its lines (`npm run eval:prior-year`)
 └── tests/            unit and integration tests (tests/README.md)
 ```
 
-A server's data stays in `cade/.data/` (the desktop app keeps its own in `desktop/.data/`): `app.db` (facts, decisions, filings), `mastra.db` (conversation memory) and `documents/`.
+A server's data stays in `cade/.data/` (the desktop app keeps its own outside the code): `app.db` (facts, decisions, filings), `mastra.db` (conversation memory) and `documents/`.
 
 ## Test it
 
@@ -84,7 +82,7 @@ A server's data stays in `cade/.data/` (the desktop app keeps its own in `deskto
 | `npm --prefix desktop test` | Cade's tools as the desktop app runs them. No model |
 | `npm --prefix desktop run e2e` | The real window. No model |
 | `npm --prefix desktop run e2e:intake` | Two whole intakes with a real model. Run it after a change to a tool, a skill or a prompt |
-| `npm run eval:ingest`, `npm run eval:prior-year` | How well a model reads documents |
+| `npm run eval:ingest`, `npm run eval:prior-year` | How well a model reads documents and filed returns, in the app's window ([desktop/evals](../desktop/evals/README.md)) |
 
 ## Scripts
 

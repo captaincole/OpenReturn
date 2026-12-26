@@ -68,6 +68,23 @@ describe("record-tax-facts", () => {
     await expect(recordSsn("identity.spouse.ssn", "XXX-XX-1234")).rejects.toThrow(/9 digits/);
   });
 
+  /* 12345678 is 012-34-5678 sent as a number: the user gave 9 digits, so the error must not ask for them. */
+  it.each([123456789, 12345678])("refuses the number %j and asks for a string", async (value) => {
+    await expect(recordSsn("identity.ssn", value)).rejects.toThrow(
+      "identity.ssn must be a string: a number loses a leading zero. Nothing was recorded. Send it again as a string, with every digit the user gave.",
+    );
+  });
+
+  /* Not a number: the error says nothing of a leading zero. */
+  it.each([null, true, { ssn: "123456789" }, ["123456789"]])(
+    "refuses the SSN %j and asks for the number",
+    async (value) => {
+      await expect(recordSsn("identity.ssn", value)).rejects.toThrow(
+        "identity.ssn must be a Social Security number of 9 digits. Nothing was recorded. Ask the user for the number;",
+      );
+    },
+  );
+
   it.each(["123-45-6789", "123456789"])("accepts the SSN %j", async (value) => {
     /* Past the SSN check, the next step is the filing lookup (stubbed above). */
     await expect(recordSsn("identity.ssn", value)).rejects.toThrow(/filing lookup reached/);

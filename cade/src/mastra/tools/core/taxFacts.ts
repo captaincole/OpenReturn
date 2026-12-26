@@ -68,7 +68,14 @@ const SSN_KEYS = new Set([
 ]);
 
 const isBadSsnFact = (fact: z.infer<typeof factInput>) =>
-  SSN_KEYS.has(fact.key) && ssnOf(String(fact.value)) === undefined;
+  SSN_KEYS.has(fact.key) && (typeof fact.value !== "string" || ssnOf(fact.value) === undefined);
+
+function throwIfKeyRepeats(facts: readonly { key: string }[]): void {
+  if (new Set(facts.map((fact) => fact.key)).size === facts.length) return;
+  throw new Error(
+    "Two facts in this call have the same key. Nothing was recorded. A key holds one value: add up two amounts of one total, or give each item a key of its own.",
+  );
+}
 
 function throwIfRefused(refusals: readonly string[]): void {
   if (refusals.length > 0) throw new Error(`Nothing was recorded. ${refusals.join(" ")}`);
@@ -93,9 +100,14 @@ export const recordTaxFacts = createTool({
         `record-tax-facts takes 1 to ${MAX_FACTS_PER_CALL} facts; got ${facts.length}. Nothing was recorded. Split the facts into calls of ${MAX_FACTS_PER_CALL} or fewer.`,
       );
     }
-    if (new Set(facts.map((fact) => fact.key)).size < facts.length) {
+    throwIfKeyRepeats(facts);
+    /* The engine reads an SSN as text. Its own error: the user may well have given all 9 digits. */
+    const numberSsnKeys = facts
+      .filter((fact) => SSN_KEYS.has(fact.key) && typeof fact.value === "number")
+      .map((fact) => fact.key);
+    if (numberSsnKeys.length > 0) {
       throw new Error(
-        "Two facts in this call have the same key. Nothing was recorded. A key holds one value: add up two amounts of one total, or give each item a key of its own.",
+        `${numberSsnKeys.join(", ")} must be a string: a number loses a leading zero. Nothing was recorded. Send it again as a string, with every digit the user gave.`,
       );
     }
     const badSsnKeys = facts.filter(isBadSsnFact).map((fact) => fact.key);

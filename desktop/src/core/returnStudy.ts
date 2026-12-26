@@ -5,6 +5,7 @@
  * person is ever offered its reading, so it cannot change their own taxes. Cade answers
  * from the reading and, where the provider can read a PDF, from the file itself.
  */
+import { PRIOR_YEAR_RETURN_KEYS } from "@openreturn/engine/facts";
 import type { DesktopKernel } from "../kernel/types";
 import { attachmentFor } from "./documentAttachment";
 import {
@@ -13,7 +14,9 @@ import {
   type ShelfDocument,
   type ShelfReading,
 } from "./documentShelf";
+import { filedReturnIn } from "./filedReturn";
 import { streamModelTurn, type LlmMessage, type ModelConfig } from "./llm";
+import { traceLoneCall } from "./trace";
 
 /** The tax years this tool takes. */
 export const STUDY_YEARS = [2024, 2025];
@@ -92,7 +95,9 @@ function nameOf(person: unknown): string {
 
 /** "Alex Morales and Sam Morales", from the names printed on the return; empty when none is. */
 function namesOn(reading: ShelfReading): string {
-  const form = (reading.input?.federalForm1040 ?? {}) as { taxpayer?: unknown; spouse?: unknown };
+  const facts = filedReturnIn(reading.input)?.facts ?? [];
+  const form = (facts.find((fact) => fact.key === PRIOR_YEAR_RETURN_KEYS.form1040)?.value ??
+    {}) as { taxpayer?: unknown; spouse?: unknown };
   return [nameOf(form.taxpayer), nameOf(form.spouse)].filter(Boolean).join(" and ");
 }
 
@@ -104,6 +109,8 @@ export function studyStateOf(document: ShelfDocument, readings: ShelfReading[]):
   if (reading.problem !== null || reading.input === null) {
     return { kind: "problem", problem: reading.problem ?? "The file was not read." };
   }
+  if (!filedReturnIn(reading.input))
+    return { kind: "problem", problem: "An earlier version read this file. Read it again." };
   if (reading.taxYear === null || !STUDY_YEARS.includes(reading.taxYear)) {
     const found = reading.taxYear === null ? "no tax year" : `tax year ${reading.taxYear}`;
     return {
@@ -134,8 +141,8 @@ function instructions(args: { taxYear: number; reading: ShelfReading; hasFile: b
     "- Short answers. Plain words first, then the form and line.",
     "- The screen shows Markdown. Use a table when you compare amounts across lines, forms or years, and a list for separate points.",
     "",
-    "The reading of the return (some lines of Form 1040 and its schedules, as JSON):",
-    JSON.stringify(args.reading.input),
+    "The reading of the return (the lines of its forms, with the pages they are on, as JSON):",
+    JSON.stringify(filedReturnIn(args.reading.input)?.facts),
   ].join("\n");
 }
 
@@ -174,23 +181,25 @@ export async function askAboutReturn(args: {
   }));
 
   let text = "";
-  const result = await streamModelTurn({
-    transport: kernel.llm,
-    config: model,
-    system: instructions({
-      taxYear: args.taxYear,
-      reading: args.reading,
-      hasFile: attachment !== undefined,
-    }),
-    messages,
-    tools: [],
-    signal: args.signal,
-    onEvent: (event) => {
-      if (event.type !== "text-delta") return;
-      text += event.delta;
-      args.onText(text);
-    },
-  });
+  const ask = () =>
+    streamModelTurn({
+      transport: kernel.llm,
+      config: model,
+      system: instructions({
+        taxYear: args.taxYear,
+        reading: args.reading,
+        hasFile: attachment !== undefined,
+      }),
+      messages,
+      tools: [],
+      signal: args.signal,
+      onEvent: (event) => {
+        if (event.type !== "text-delta") return;
+        text += event.delta;
+        args.onText(text);
+      },
+    });
+  const result = await traceLoneCall(kernel.db, "study a return", ask, (turn) => turn.usage);
   const answer = result.text || text;
   if (answer.trim() === "") throw new Error(emptyAnswerProblem(result.stopReason));
   return answer;

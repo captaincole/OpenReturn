@@ -22,7 +22,7 @@ npm run desktop
 
 The first screen asks for a model: an Anthropic or OpenAI key, or an Ollama server. The key goes in the system's key store, and only the Rust kernel reads it. Canon's search also uses `embeddinggemma-2` from an Ollama on this computer; without it, search goes by keywords only.
 
-Your data is in `desktop/.data/`. Set `OPENRETURN_DESKTOP_DATA_DIR` to use another folder.
+Your returns are in the system's folder for the app's data, on a Mac `~/Library/Application Support/org.openreturn.desktop/` ([the other systems](../docs/quickstart.md#your-data)). Every checkout and worktree opens the same returns. Set `OPENRETURN_DESKTOP_DATA_DIR` to use another folder, for example to try a change on made-up data.
 
 ## How it reuses Cade and Canon
 
@@ -41,13 +41,24 @@ So a change to a tool, a prompt, a judge or a form arrives with no work here. Th
 | Screen | What it shows |
 | --- | --- |
 | Home | Your returns, each with its refund or amount owed |
-| Documents | Your W-2s, 1099s and other files, read once and used in each return |
+| Documents | Your W-2s, 1099s, last year's return and other files, read once and used in each return |
 | Analyze a Return | A filed return of anybody, read and explained; it never changes your own |
 | Ask the Tax Code | Canon's answers, with the quotes they stand on |
-| Reference Library | The IRS and FTB documents with their charts, and the law, section by section |
+| Reference Library | The IRS and FTB documents with their charts, the law, section by section, and the form graph: which form reads which, and how many lines are verified |
 | Summary, Talk to Cade, Deductions, Forms & PDFs, Ledger | One return: its result, its two conversations, its filled forms, and each fact and decision |
 
 In the sidebar, the arrow of a return shows or hides its screens, the pencil renames it, and the bin deletes it. A deleted return cannot come back.
+
+## See what Cade did
+
+The **Activity** tab of a return's Ledger shows each turn of Cade: each call of the model and each tool, with its input, its output, the time, the tokens and any error. It is stored in the return's own database and deleted with the return.
+
+```bash
+npm --prefix desktop run trace                 # the last 5 turns, with no word of a conversation
+npm --prefix desktop run trace -- 1 --full     # the last turn with every input and output
+npm --prefix desktop run trace -- --calls      # the last model calls of Canon and the document readers
+npm --prefix desktop run trace -- --log        # errors that no screen showed
+```
 
 ## Test it
 
@@ -58,10 +69,12 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml         # after `npm --p
 npm --prefix desktop run e2e                                    # drives the real window, no model
 ```
 
-`npm --prefix desktop run e2e:app` leaves one test window open, so later `e2e` runs use it. GitHub runs all four on each pull request.
+`npm run sandbox` opens a copy of the app with its own empty data. It runs no test; `e2e`, the intake and the evals then use its window. GitHub runs the four commands above on each pull request.
 
-`npm --prefix desktop run e2e:intake` takes two made-up taxpayers through a whole intake with a real model, in a test window that you started with a model key. It writes `desktop/.scratch/intake/<name>/summary.md`. It costs model calls, so GitHub does not run it.
+`npm --prefix desktop run e2e:intake` takes two made-up taxpayers through a whole intake with a real model, in a sandbox that you started with a model key. It writes `desktop/.scratch/intake/<name>/summary.md`. It costs model calls, so GitHub does not run it.
 
-`npm --prefix desktop run pictures` takes the pictures of the guides again (`static/screenshots/desktop-*.png`), with made-up people. Run it after a change to a screen, and look at each picture before you commit it. The two that show an answer of a model need a test window that you started with a key; without one they stay as they are.
+`npm --prefix desktop run pictures` takes the pictures of the guides again (`static/screenshots/desktop-*.png`), with made-up people. Run it after a change to a screen, and look at each picture before you commit it. The two that show an answer of a model need a sandbox that you started with a key; without one they stay as they are.
+
+The **Evals** tab measures how well the connected model reads documents. It is in a development run only: see [evals](evals/README.md).
 
 [The experiment log](../docs/desktop-experiment-log.md) has the measurements and what we learned.

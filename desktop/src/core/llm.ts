@@ -6,15 +6,8 @@
  * API keys are injected in Rust and NEVER touch WebView JavaScript memory.
  */
 
-import { z } from "zod";
 import type { LlmTransport, ProviderId } from "../kernel/types";
-import {
-  askForTool,
-  isForcedToolRefusal,
-  refusesForcedToolUse,
-  rememberForcedToolRefusal,
-} from "./forcedToolUse";
-import { zodToParameters, type ToolJsonSchema } from "./tools";
+import { type ToolJsonSchema } from "./tools";
 
 export interface ModelConfig {
   provider: ProviderId;
@@ -32,11 +25,11 @@ function isOpenAiCompatible(provider: ProviderId): boolean {
 }
 
 /** The keychain entry whose key Rust adds to the request. Ollama needs none. */
-function keychainProviderFor(provider: ProviderId): ProviderId | undefined {
+export function keychainProviderFor(provider: ProviderId): ProviderId | undefined {
   return provider === "ollama" ? undefined : provider;
 }
 
-function reasoningField(config: ModelConfig): { reasoning_effort?: string } {
+export function reasoningField(config: ModelConfig): { reasoning_effort?: string } {
   return config.reasoningEffort ? { reasoning_effort: config.reasoningEffort } : {};
 }
 
@@ -63,9 +56,17 @@ export interface LlmMessage {
   toolName?: string;
 }
 
+/** Tokens the model read (the cached ones too) and wrote. */
+export interface TokenUsage {
+  input: number;
+  output: number;
+}
+
 export interface LlmTurnResult {
   text: string;
   toolCalls: LlmToolCall[];
+  /** Absent when the server does not count. */
+  usage?: TokenUsage;
   /** Why the model stopped, in the provider's word ("end_turn", "max_tokens", "refusal"), when it says. */
   stopReason?: string;
 }
@@ -73,7 +74,7 @@ export interface LlmTurnResult {
 export type StreamEvent =
   { type: "text-delta"; delta: string } | { type: "tool-call"; toolCall: LlmToolCall };
 
-function defaultEndpoint(config: ModelConfig): string {
+export function defaultEndpoint(config: ModelConfig): string {
   if (config.baseUrl) {
     const trimmed = config.baseUrl.replace(/\/+$/, "");
     if (config.provider === "anthropic") return `${trimmed}/v1/messages`;
@@ -208,9 +209,9 @@ export async function streamModelTurn(args: {
   /*
    * The newer Claude models think before they answer, and the thinking counts toward this
    * limit. With 4096 a hard question used the whole limit on thinking and the answer came
-   * back empty. A local server keeps the small default: its models have small limits.
+   * back empty. The other servers get Cade's own limit: a 20-trade 1099-B is about 4,300 tokens.
    */
-  const defaultMaxTokens = config.provider === "anthropic" ? 16000 : 4096;
+  const defaultMaxTokens = config.provider === "anthropic" ? 16000 : 8192;
   const maxTokens = config.maxOutputTokens ?? defaultMaxTokens;
 
   if (config.provider === "anthropic") {
@@ -240,6 +241,16 @@ export async function streamModelTurn(args: {
     });
   }
   throw new Error(`Streaming not yet implemented for provider "${config.provider}" in spike.`);
+}
+
+/* Claude counts the tokens it read from its cache, and wrote to it, apart from the others. */
+function claudeInputTokens(usage: Record<string, unknown> | undefined): number {
+  const counts = [
+    usage?.input_tokens,
+    usage?.cache_read_input_tokens,
+    usage?.cache_creation_input_tokens,
+  ];
+  return counts.reduce<number>((sum, count) => sum + (typeof count === "number" ? count : 0), 0);
 }
 
 async function streamAnthropic(args: {
@@ -277,6 +288,7 @@ async function streamAnthropic(args: {
   let lineBuffer = "";
   let streamError: string | null = null;
   let stopReason: string | undefined;
+  let usage: TokenUsage | undefined;
 
   await args.transport.streamRequest(
     {
@@ -306,7 +318,10 @@ async function streamAnthropic(args: {
         try {
           const parsed = JSON.parse(data) as Record<string, unknown>;
           const type = parsed.type;
-          if (type === "content_block_start") {
+          if (type === "message_start") {
+            const message = parsed.message as { usage?: Record<string, unknown> } | undefined;
+            usage = { input: claudeInputTokens(message?.usage), output: 0 };
+          } else if (type === "content_block_start") {
             const block = parsed.content_block as Record<string, unknown>;
             if (block?.type === "tool_use") {
               activeTools.set(Number(parsed.index), {
@@ -345,6 +360,8 @@ async function streamAnthropic(args: {
           } else if (type === "message_delta") {
             const delta = parsed.delta as Record<string, unknown> | undefined;
             if (typeof delta?.stop_reason === "string") stopReason = delta.stop_reason;
+            const written = (parsed.usage as Record<string, unknown> | undefined)?.output_tokens;
+            if (typeof written === "number") usage = { input: usage?.input ?? 0, output: written };
           } else if (type === "error") {
             const problem = parsed.error as Record<string, unknown> | undefined;
             streamError = `The provider stopped the answer: ${String(problem?.message ?? problem?.type ?? "unknown error")}`;
@@ -358,7 +375,7 @@ async function streamAnthropic(args: {
   );
 
   if (streamError) throw new Error(streamError);
-  return { text, toolCalls, stopReason };
+  return { text, toolCalls, stopReason, usage };
 }
 
 async function streamOpenAiCompatible(args: {
@@ -376,6 +393,8 @@ async function streamOpenAiCompatible(args: {
     model: args.config.model,
     max_tokens: args.maxTokens,
     stream: true,
+    /* A custom server may refuse a field it does not know, so only these two get it. */
+    ...(args.config.provider === "custom" ? {} : { stream_options: { include_usage: true } }),
     ...reasoningField(args.config),
     messages: toOpenAiMessages(args.system, args.messages),
     ...(args.tools.length > 0
@@ -400,6 +419,7 @@ async function streamOpenAiCompatible(args: {
   const activeTools = new Map<number, { id: string; name: string; json: string }>();
   let lineBuffer = "";
   let streamError: string | null = null;
+  let usage: TokenUsage | undefined;
 
   await args.transport.streamRequest(
     {
@@ -425,6 +445,7 @@ async function streamOpenAiCompatible(args: {
         if (!data || data === "[DONE]") continue;
         try {
           const parsed = JSON.parse(data) as {
+            usage?: { prompt_tokens?: number; completion_tokens?: number } | null;
             choices?: Array<{
               delta?: {
                 content?: string;
@@ -436,6 +457,11 @@ async function streamOpenAiCompatible(args: {
               };
             }>;
           };
+          if (parsed.usage)
+            usage = {
+              input: parsed.usage.prompt_tokens ?? 0,
+              output: parsed.usage.completion_tokens ?? 0,
+            };
           const delta = parsed.choices?.[0]?.delta;
           if (!delta) continue;
           if (typeof delta.content === "string" && delta.content.length > 0) {
@@ -472,105 +498,5 @@ async function streamOpenAiCompatible(args: {
     toolCalls.push(toolCall);
     args.onEvent?.({ type: "tool-call", toolCall });
   }
-  return { text, toolCalls };
-}
-
-const STRUCTURED_TOOL = "structured_output";
-
-/**
- * Replaces Canon's judge.ts (`agent.generate(..., { structuredOutput })`):
- * One no-tool structured JSON call validated strictly by Zod.
- */
-export async function generateStructured<S extends z.ZodType>(args: {
-  transport: LlmTransport;
-  config: ModelConfig;
-  system: string;
-  prompt: string;
-  schema: S;
-  signal?: AbortSignal;
-}): Promise<z.infer<S>> {
-  const schemaJson = zodToParameters(args.schema);
-
-  if (args.config.provider === "anthropic") {
-    const model = args.config.model;
-    const send = (forced: boolean) =>
-      args.transport.jsonRequest(
-        {
-          provider: "anthropic",
-          url: defaultEndpoint(args.config),
-          headers: {
-            "content-type": "application/json",
-            "anthropic-version": "2023-06-01",
-          },
-          body: JSON.stringify({
-            model,
-            max_tokens: args.config.maxOutputTokens ?? 2048,
-            system: args.system,
-            messages: [
-              {
-                role: "user",
-                content: forced ? args.prompt : `${args.prompt}\n\n${askForTool(STRUCTURED_TOOL)}`,
-              },
-            ],
-            tools: [
-              {
-                name: STRUCTURED_TOOL,
-                description: "Return the structured JSON response matching the schema.",
-                input_schema: schemaJson,
-              },
-            ],
-            ...(forced ? { tool_choice: { type: "tool", name: STRUCTURED_TOOL } } : {}),
-          }),
-          keychainProvider: "anthropic",
-        },
-        args.signal,
-      );
-    /* Forced where the model allows it; a model that refuses is asked in words. */
-    const firstTry = await send(!refusesForcedToolUse(model));
-    const refused = firstTry.status === 400 && isForcedToolRefusal(firstTry.body);
-    if (refused) rememberForcedToolRefusal(model);
-    const res = refused ? await send(false) : firstTry;
-    if (res.status < 200 || res.status >= 300) {
-      throw new Error(`Anthropic judge failed (${res.status}): ${res.body.slice(0, 300)}`);
-    }
-    const parsed = JSON.parse(res.body) as {
-      content?: Array<{ type: string; input?: unknown; text?: string }>;
-    };
-    const toolBlock = parsed.content?.find((block) => block.type === "tool_use");
-    if (toolBlock?.input !== undefined) return args.schema.parse(toolBlock.input);
-    const textBlock = parsed.content?.find((block) => block.type === "text");
-    if (textBlock?.text) return args.schema.parse(JSON.parse(textBlock.text));
-    throw new Error("Anthropic judge returned no structured output");
-  }
-
-  /* OpenAI / Ollama structured JSON response */
-  const res = await args.transport.jsonRequest(
-    {
-      provider: args.config.provider,
-      url: defaultEndpoint(args.config),
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        model: args.config.model,
-        max_tokens: args.config.maxOutputTokens ?? 2048,
-        ...reasoningField(args.config),
-        messages: [
-          {
-            role: "system",
-            content: `${args.system}\n\nRespond ONLY with valid JSON matching this schema:\n${JSON.stringify(schemaJson)}`,
-          },
-          { role: "user", content: args.prompt },
-        ],
-        response_format: { type: "json_object" },
-      }),
-      keychainProvider: keychainProviderFor(args.config.provider),
-    },
-    args.signal,
-  );
-  if (res.status < 200 || res.status >= 300) {
-    throw new Error(`Judge failed (${res.status}): ${res.body.slice(0, 300)}`);
-  }
-  const parsed = JSON.parse(res.body) as { choices?: Array<{ message?: { content?: string } }> };
-  const raw = parsed.choices?.[0]?.message?.content;
-  if (!raw) throw new Error("Judge returned empty response");
-  return args.schema.parse(JSON.parse(raw));
+  return { text, toolCalls, usage };
 }

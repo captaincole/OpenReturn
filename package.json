@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "desktop": "npm --prefix desktop run tauri:dev",
+    "sandbox": "npm --prefix desktop run sandbox",
     "dev": "npm --prefix cade run dev",
     "dev:canon": "npm --prefix canon run dev",
     "reset": "npm --prefix cade run reset:data && npm --prefix canon run reset:data",
@@ -24,8 +25,8 @@
     "start:canon": "npm --prefix canon run start",
     "form-engine": "npm --prefix engine/builder run form-engine --",
     "smoke:review": "npm --prefix cade run smoke:review",
-    "eval:ingest": "npm --prefix cade run eval:ingest --",
-    "eval:prior-year": "npm --prefix cade run eval:prior-year --",
+    "eval:ingest": "npm --prefix desktop run eval:ingest --",
+    "eval:prior-year": "npm --prefix desktop run eval:prior-year --",
     "doctor": "npm --prefix cade run doctor",
     "test": "npm -w @openreturn/engine test",
     "test:pdf": "npm -w @openreturn/engine run test:pdf",
