@@ -3,6 +3,7 @@ import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { confirmUnchanged } from "../core/cadeActions";
 import { saveDocumentAs } from "../core/documentExport";
 import { draftNote } from "../core/draftStatus";
+import { categoryFor } from "../core/factCategory";
 import type {
   FilingRecord,
   FilingStore,
@@ -98,7 +99,7 @@ export function LedgerView(props: {
     else if (/^-?\d+(\.\d+)?$/.test(String(parsedValue))) parsedValue = Number(parsedValue);
 
     await store.recordFact(filing.id, filing.taxYear, {
-      category: newCategory.trim() || "other",
+      category: categoryFor(newKey.trim(), newCategory.trim()),
       key: newKey.trim(),
       value: parsedValue,
       sourceNote: newSource.trim(),
