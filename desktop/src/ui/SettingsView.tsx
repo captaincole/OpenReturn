@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { DesktopSettings } from "../core/filingStore";
+import { FilingStore, type DesktopSettings } from "../core/filingStore";
 import type { CorpusStatus, DesktopKernel } from "../kernel/types";
 import { LibraryManager } from "./LibraryManager";
 import { ModelSettings } from "./ModelSettings";
@@ -29,6 +29,8 @@ export function SettingsView(props: {
 
   async function exportBackup() {
     if (!kernel.db.exportBackup) return;
+    if (await new FilingStore(kernel).hasEvalReturns())
+      return setStatusMsg("An eval is running. Export the backup when it has ended.");
     const saved = await kernel.db.exportBackup("openreturn-backup.db");
     if (saved) setStatusMsg(`Exported SQLite backup to ${saved}`);
   }

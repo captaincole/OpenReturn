@@ -19,14 +19,10 @@ import {
   type ShelfDocument,
   type ShelfReading,
 } from "./documentShelf";
+import { filedReturnIn, readReturnPdf, recordFiledReturn, withoutSsns } from "./filedReturn";
 import type { FilingRecord, FilingStore } from "./filingStore";
 import type { LlmAttachment, ModelConfig } from "./llm";
 import { callOneTool } from "./oneToolCall";
-import {
-  extractPriorYearReturn,
-  recordPriorYearExtract,
-  type PriorYearExtract,
-} from "./priorYearIngest";
 import { zodToParameters, type AgentTool } from "./tools";
 
 const NO_READER = "none";
@@ -68,39 +64,36 @@ function readerList(readers: AgentTool[]): string {
 }
 
 /** A whole filed return is one reading: the lines the next year's return carries forward. */
-async function readFiledReturn(args: {
+async function readAsFiledReturn(args: {
   kernel: DesktopKernel;
   model: ModelConfig;
   document: ShelfDocument;
   bytes: Uint8Array;
-  attachment: LlmAttachment;
-  form: z.infer<typeof sortSchema>["forms"][number];
   onStage: (stage: string) => void;
 }): Promise<NewReading> {
-  const { document, form } = args;
+  const { kernel, model, document, bytes, onStage } = args;
   const base = {
     toolName: FILED_RETURN_READER,
-    label: form.label,
+    label: "Filed tax return",
     issuer: "",
-    taxYear: form.taxYear,
+    taxYear: null,
   };
   if (document.mimeType !== "application/pdf") {
     return { ...base, input: null, problem: "A filed return must be a PDF." };
   }
   try {
-    const extracted = await extractPriorYearReturn({
-      kernel: args.kernel,
-      model: args.model,
+    const reading = await readReturnPdf({
+      kernel,
+      model,
+      bytes,
       filename: document.filename,
-      pdfBytes: args.bytes,
-      attachment: args.attachment,
-      onStage: args.onStage,
+      onStage,
     });
     return {
       ...base,
-      label: `${extracted.returnYear} filed tax return`,
-      taxYear: extracted.returnYear,
-      input: extracted as Record<string, unknown>,
+      label: `${reading.returnYear} filed tax return`,
+      taxYear: reading.returnYear,
+      input: { ...reading },
       problem: null,
     };
   } catch (err) {
@@ -233,17 +226,7 @@ export async function analyzeDocument(args: {
       const name = form.issuer ? `${form.label} from ${form.issuer}` : form.label;
       stage(`Reading form ${index + 1} of ${forms.length}: ${name}`);
       if (form.reader === FILED_RETURN_READER) {
-        readings.push(
-          await readFiledReturn({
-            kernel,
-            model,
-            document,
-            bytes,
-            attachment,
-            form,
-            onStage: stage,
-          }),
-        );
+        readings.push(await readAsFiledReturn({ kernel, model, document, bytes, onStage: stage }));
         continue;
       }
       const reader = readers.find((candidate) => candidate.name === form.reader);
@@ -284,28 +267,9 @@ export async function analyzeAsFiledReturn(args: {
   stage("Opening the file");
   try {
     const bytes = await shelf.readBytes(document);
-    const attachment = await attachmentFor({
-      bytes,
-      filename: document.filename,
-      mimeType: document.mimeType,
-      provider: model.provider,
-      maxPages: MAX_PAGES,
-    });
-    const form = {
-      reader: FILED_RETURN_READER,
-      label: "Filed tax return",
-      issuer: "",
-      taxYear: null,
-    };
-    const reading = await readFiledReturn({
-      kernel,
-      model,
-      document,
-      bytes,
-      attachment,
-      form,
-      onStage: stage,
-    });
+    const reading = await readAsFiledReturn({ kernel, model, document, bytes, onStage: stage });
+    const read = filedReturnIn(reading.input);
+    if (read) reading.input = { ...withoutSsns(read) };
     stage("Saving the reading");
     await shelf.replaceReadings(document.id, [reading]);
   } catch (err) {
@@ -352,13 +316,9 @@ export async function recordReadingsInFiling(args: {
     const before = await factIds();
     if (reading.toolName === FILED_RETURN_READER && reading.input !== null) {
       try {
-        await recordPriorYearExtract({
-          store,
-          filingId: filing.id,
-          filingTaxYear: filing.taxYear,
-          filename: args.filenameOf(reading.documentId),
-          extracted: reading.input as PriorYearExtract,
-        });
+        const filed = filedReturnIn(reading.input);
+        if (!filed) throw new Error("An earlier version read this file. Analyze it again.");
+        await recordFiledReturn(store, filing, filed);
         await linkNewFacts(reading, before);
         await shelf.markUsed(reading, filing.id);
         result.recorded.push(reading);

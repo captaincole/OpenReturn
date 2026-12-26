@@ -22,7 +22,6 @@ import type { CadeRequestContext } from "../../src/mastra/server/requestContext"
 /* Set before the db modules load: they read the paths when they first open. */
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-1099r-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DOCUMENTS_PATH = path.join(dir, "documents");
 
 const filings = await import("../../src/mastra/db/filings");

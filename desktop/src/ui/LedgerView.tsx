@@ -7,7 +7,6 @@ import type {
   FilingRecord,
   FilingStore,
   OpenQuestionRecord,
-  PriorYearRunRecord,
   RequestedActionRecord,
   StoredDecisionRow,
   UserDocumentRecord,
@@ -41,9 +40,8 @@ export function LedgerView(props: {
   documents: UserDocumentRecord[];
   /** The last change of an answer: a PDF filled before it is out of date. */
   inputsChangedAt: string | null;
-  priorYearRuns: PriorYearRunRecord[];
-  priorYearBusyStage: string | null;
-  onUploadPriorYearPdf: (file: File) => void;
+  /** Last year's return is added in Documents. */
+  onOpenDocuments: () => void;
   onAttachRequiredDoc: (attachmentKey: string, file: File) => void;
   selectedDecisionId: string | null;
   onSelectDecision: (id: string | null) => void;
@@ -60,9 +58,7 @@ export function LedgerView(props: {
     requestedActions,
     documents,
     inputsChangedAt,
-    priorYearRuns,
-    priorYearBusyStage,
-    onUploadPriorYearPdf,
+    onOpenDocuments,
     onAttachRequiredDoc,
     selectedDecisionId,
     onSelectDecision,
@@ -334,30 +330,10 @@ export function LedgerView(props: {
                   from ingested prior-year facts.
                 </p>
               </div>
-              <label className="desktop-btn desktop-btn-primary cursor-pointer">
-                <span>{priorYearBusyStage ? "Ingesting…" : "Upload 2024 Return PDF"}</span>
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  disabled={priorYearBusyStage !== null}
-                  className="hidden"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) onUploadPriorYearPdf(file);
-                    event.target.value = "";
-                  }}
-                />
-              </label>
+              <button onClick={onOpenDocuments} className="desktop-btn desktop-btn-primary">
+                {summary?.priorYear.hasPriorYearReturn ? "Open Documents" : "Add it in Documents"}
+              </button>
             </div>
-
-            {priorYearBusyStage && (
-              <div
-                className="rounded-lg border px-4 py-2.5 text-[14px]"
-                style={{ background: "var(--bg-active)", color: "var(--accent-fg)" }}
-              >
-                {priorYearBusyStage}
-              </div>
-            )}
 
             {summary?.priorYear.hasPriorYearReturn ? (
               <>
@@ -499,33 +475,8 @@ export function LedgerView(props: {
                 className="rounded-xl border p-8 text-center text-[14.5px]"
                 style={{ color: "var(--text-tertiary)" }}
               >
-                No prior-year return ingested yet. Upload your 2024 Form 1040 or CA Form 540 PDF
-                above to populate carryovers, Schedule 1 breakdown, and personal carryforwards.
-              </div>
-            )}
-
-            {priorYearRuns.length > 0 && (
-              <div>
-                <h4
-                  className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
-                  style={{ color: "var(--text-tertiary)" }}
-                >
-                  Ingest History
-                </h4>
-                <div className="divide-y rounded-xl border text-[14px]">
-                  {priorYearRuns.map((run) => (
-                    <div key={run.id} className="flex items-center justify-between px-4 py-3">
-                      <div>
-                        <div className="font-medium">{run.filename}</div>
-                        <div className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
-                          {run.pageCount} pages ·{" "}
-                          {run.formsDetected.join(", ") || run.error || run.stage}
-                        </div>
-                      </div>
-                      <span className="font-mono text-[13px] capitalize">{run.status}</span>
-                    </div>
-                  ))}
-                </div>
+                This return has nothing from last year yet. Add last year&apos;s filed return to
+                Documents, and let this return take it.
               </div>
             )}
           </div>

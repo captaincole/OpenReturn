@@ -1,20 +1,13 @@
 ---
 name: engine-scripts
-description: Run the form-engine CLI (catalogs, field types, tax tables), the engine's scenario scripts (render, lock, compare a filed return) and the review diagnostics of Cade as a server (smoke:review, inspectLastReview). Use for any engine asset, scenario or golden. To check Canon's reviews in the desktop app, use the e2e skill.
+description: Run the form-engine CLI (catalogs, field types, tax tables), and the engine's scenario scripts (render, lock, compare a filed return). Use for any engine asset, scenario or golden. To check Canon's reviews, use the e2e skill.
 ---
 
-# Engine, builder and review scripts
+# Engine and builder scripts
 
-The form-engine CLI lives under `engine/builder/scripts/formEngine/`, Cade's tooling under `cade/scripts/`, engine scripts under `engine/scripts/`. The subcommand CLI has its own copy of the small dispatcher, `scripts/lib/cli.ts` — no args lists subcommands, `-- <cmd> --help` shows options. All run from the repo root; `--` passes args through both npm layers.
+The form-engine CLI lives under `engine/builder/scripts/formEngine/`, and the engine scripts under `engine/scripts/`. The subcommand CLI has its own copy of the small dispatcher, `scripts/lib/cli.ts` — no args lists subcommands, `-- <cmd> --help` shows options. All run from the repo root; `--` passes args through both npm layers.
 
 **`npm run form-engine`** — source documents (`sources`) → engine assets (`engine/src`): `form-status`, `extract-widgets`, `seed-labels`, `write-catalog` (a form is `federal/<short>` or `state/<st>/<short>`), `generate-types`, `ingest-federal-tax-table`, `ingest-ca-tax-table`, `ingest-ca-eitc-table` (the FTB 3514 EITC table, from the booklet in the corpus), `ingest-ca-2ez-tax-table` (the three Form 540 2EZ tables, from the PDFs cached in `sources/<year>/forms/state/ca/540-2ez/`). It is the builder's CLI (`engine/builder/`). No command calls a model, and the builder has no env file: the `catalog-form-fields` and `write-binding-rules` skills do the labels and the bindings.
-
-**Diagnostics of Cade as a server** (run via `npx tsx` from `cade/`). They do not read the desktop app's data: there, `npm --prefix desktop run trace` prints Cade's turns, and the return's Ledger shows each review and its steps.
-
-| script | use |
-|---|---|
-| `smokeReview.ts` | three end-to-end review scenarios (npm: `smoke:review`; needs `npm run dev:canon`) |
-| `inspectLastReview.ts` | dump most recent review-decision workflow run + trace |
 
 **Engine scripts** (run via `npx tsx` from `engine/`):
 
@@ -40,4 +33,4 @@ The comparison kit refuses a folder inside the project. Private tax data never e
 - `npm run form-graph` runs every scenario (about 2 seconds) and rewrites `docs/form-graph.md`: which form reads which form, and the state of each field (verified, locked, not run, unsupported) with the count of fields that it feeds. Use it to pick the next form or field to work on. It also lists the forms the engine lacks, from the form names in blank fields; `engine/scripts/formGraph/missingForms.ts` is the hand-kept list of those forms, and a name on no list shows under "Names not classified". `sections.ts` in the same folder is the hand-kept part of the return for each form (income, deductions, tax, credits, payments): the web page draws one lane for each part. Add a new form to it; a form on no list goes to "Other". Like the coverage report, commit it on main after a scenario or a form merges, not in a scenario's own PR.
 - A catalog or bindings change: `npx tsx scripts/renderScenario.ts --scenario=<name>` from `engine/`, then open the PDF and find the value in the right widget. The goldens trust the catalog's field-to-widget mapping, so a mislabeled catalog passes them and still prints in the wrong box.
 - A tax-table ingest: check a few bracket boundaries by hand against the source PDF.
-- A change to the ground path: the intake of the `e2e` skill, which waits for Canon's review of every decision. A change to the diagnostics themselves: `npm run smoke:review` with `npm run dev:canon` running.
+- A change to the ground path: the intake of the `e2e` skill, which waits for Canon's review of every decision.

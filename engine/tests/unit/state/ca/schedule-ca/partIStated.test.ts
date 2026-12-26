@@ -14,6 +14,7 @@ import {
   CA_SCHEDULE_CA_TEXT_KEYS,
   caScheduleCaAdditionKey,
   caScheduleCaSubtractionKey,
+  makeInterestFactKey,
 } from "../../../../../src/facts/index.js";
 import type { ScheduleCaFilingInfo } from "../../../../../src/state/ca/schedule-ca/filingInfo.js";
 import {
@@ -223,3 +224,22 @@ describe("lines by rule", () => {
     expect(run(jisao.facts).gap("schedule-ca.0.line.1z_subtractions")).toBe(true);
   });
 });
+
+it.each([0.49, 0.5])(
+  "adds both sources of exempt interest before rounding with a fraction of %s",
+  (fraction) => {
+    const { value } = run(
+      withFacts(jisao.facts, [
+        stated(
+          makeInterestFactKey("treasury-direct"),
+          { payerName: "U.S. Treasury", box3: 1800 + fraction },
+          "investment_income",
+        ),
+        stated(caScheduleCaSubtractionKey("2b"), 100 + fraction),
+      ]),
+    );
+    // $1,900.98 and $1,901.00 both round to $1,901. Other subtractions are $1,500.
+    expect(value("schedule-ca.0.line.2b_subtractions")).toBe(1901);
+    expect(value(LINE_14)).toBe(3401);
+  },
+);

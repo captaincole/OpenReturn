@@ -11,6 +11,7 @@ import type {
   LibrarySection,
 } from "../kernel/types";
 import { ChartPicture } from "./ChartPicture";
+import { FormGraphView } from "./formGraph/FormGraphView";
 import { LawCitation } from "./LawCitation";
 import { LawReader } from "./LawReader";
 import type { LawTrail } from "./useLawTrail";
@@ -24,6 +25,43 @@ function citationTyped(library: CorpusLibrary, typed: string): string {
   return library === "law:CA" && isNumber ? `CA ${text}` : text;
 }
 
+type LibraryTab = CorpusLibrary | "graph";
+
+function LibraryTabs(props: {
+  status: CorpusStatus | null;
+  open: LibraryTab;
+  onOpen: (tab: LibraryTab) => void;
+}) {
+  const { status, open } = props;
+  const tabs: [LibraryTab, string][] = [
+    ["corpus", `IRS and FTB (${status?.corpusDocCount ?? 0})`],
+    ["law:federal", `Federal law (${status?.federalLawDocCount ?? 0})`],
+    ["law:CA", `California law (${status?.caLawDocCount ?? 0})`],
+    ["graph", "Form graph"],
+  ];
+  return (
+    <div
+      className="inline-flex rounded-lg border p-1 text-[13px]"
+      style={{ background: "var(--bg-subtle)" }}
+    >
+      {tabs.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => props.onOpen(id)}
+          className="rounded-md px-3 py-1 font-medium"
+          style={{
+            background: open === id ? "var(--bg-canvas)" : "transparent",
+            color: open === id ? "var(--text-primary)" : "var(--text-secondary)",
+          }}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function LibraryView(props: {
   kernel: DesktopKernel;
   corpusStatus: CorpusStatus | null;
@@ -31,6 +69,7 @@ export function LibraryView(props: {
 }) {
   const { kernel, corpusStatus, law } = props;
   const [library, setLibrary] = useState<CorpusLibrary>("corpus");
+  const [graphOpen, setGraphOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [jurisdictionFilter, setJurisdictionFilter] = useState<"all" | Jurisdiction>("all");
   const [searchHits, setSearchHits] = useState<LibraryHit[] | null>(null);
@@ -155,10 +194,23 @@ export function LibraryView(props: {
     return inJurisdiction && inTitle;
   });
 
+  const tabs = (
+    <LibraryTabs
+      status={corpusStatus}
+      open={graphOpen ? "graph" : library}
+      onOpen={(tab) => {
+        setGraphOpen(tab === "graph");
+        if (tab !== "graph") setLibrary(tab);
+      }}
+    />
+  );
+
   if (law.place)
     return (
       <LawReader place={law.place} backLabel={law.backLabel} onGo={law.go} onBack={law.back} />
     );
+
+  if (graphOpen) return <FormGraphView tabs={tabs} />;
 
   if (selectedDoc) {
     return (
@@ -259,31 +311,7 @@ export function LibraryView(props: {
       <div className="mx-auto max-w-[820px] space-y-4">
         <form onSubmit={(event) => void runSearch(event)} className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              className="inline-flex rounded-lg border p-1 text-[13px]"
-              style={{ background: "var(--bg-subtle)" }}
-            >
-              {(
-                [
-                  ["corpus", `IRS and FTB (${corpusStatus?.corpusDocCount ?? 0})`],
-                  ["law:federal", `Federal law (${corpusStatus?.federalLawDocCount ?? 0})`],
-                  ["law:CA", `California law (${corpusStatus?.caLawDocCount ?? 0})`],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setLibrary(id)}
-                  className="rounded-md px-3 py-1 font-medium"
-                  style={{
-                    background: library === id ? "var(--bg-canvas)" : "transparent",
-                    color: library === id ? "var(--text-primary)" : "var(--text-secondary)",
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            {tabs}
             {library === "corpus" && (
               <select
                 value={jurisdictionFilter}

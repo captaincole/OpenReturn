@@ -2,7 +2,7 @@
  * Takes the pictures of the guides (static/screenshots/desktop-*.png) again, from the real
  * window. Run it after a change to a screen, and look at each picture before you commit it.
  *
- *   npm run e2e:app            in one terminal, started with a model key
+ *   npm run sandbox            in one terminal, started with a model key
  *   npm run pictures
  *
  * With no key, the two pictures that need an answer of the model stay as they are.
@@ -24,6 +24,8 @@ const PICTURES = {
   "desktop-returns": "return-contracted",
   "desktop-delete-return": "delete-return",
   "desktop-activity": "activity",
+  "desktop-evals": "evals-page",
+  "desktop-form-graph": "form-graph",
 };
 
 const guides = resolve(desktopDir, "../static/screenshots");
@@ -33,7 +35,7 @@ export const config: WebdriverIO.Config = {
   ...window,
   specs: [
     join(desktopDir, "e2e/pictures/*.pictures.ts"),
-    ...["activity", "deductions", "library", "returnButtons"].map((name) =>
+    ...["activity", "deductions", "evals", "formGraph", "library", "returnButtons"].map((name) =>
       join(desktopDir, `e2e/specs/${name}.e2e.ts`),
     ),
   ],

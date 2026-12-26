@@ -3,6 +3,7 @@
  * its rows and files with it, and nothing of another return changes.
  */
 import { beforeEach, describe, expect, it } from "vitest";
+import { workSignal } from "../../cade/src/mastra/returnWork";
 import { connectCade } from "../src/core/cade";
 import { DocumentShelf } from "../src/core/documentShelf";
 import { FilingStore, newReturnTitle, type FilingRecord } from "../src/core/filingStore";
@@ -96,7 +97,6 @@ describe("deleting a return", () => {
     expect(await tablesThatName(gone)).toEqual(keptBefore);
 
     await store.deleteFiling(gone.id);
-    await shelf.forgetReturn(gone.id);
 
     expect(await tablesThatName(gone)).toEqual([]);
     await expect(kernel.blobs.readBlob(goneFile)).rejects.toThrow();
@@ -106,22 +106,27 @@ describe("deleting a return", () => {
     expect(await shelf.listDocuments("you")).toHaveLength(1);
   });
 
-  it("loses nothing when the database refuses, and a second delete works", async () => {
+  it("stops a turn of Cade that still runs: it can write nothing back", async () => {
+    await fillReturn(gone);
+    await store.deleteFiling(gone.id);
+    await expect(say(gone)).rejects.toThrow();
+    expect(await tablesThatName(gone)).toEqual([]);
+    expect(workSignal(gone.id).aborted).toBe(true);
+    expect(workSignal(kept.id).aborted).toBe(false);
+  });
+
+  it("deletes nothing when a row cannot be deleted, and can be tried again", async () => {
     const file = await fillReturn(gone);
     const before = await tablesThatName(gone);
-    await kernel.db.execute(
-      `CREATE TRIGGER refuse BEFORE DELETE ON desktop_threads
-       BEGIN SELECT RAISE(ABORT, 'the disk is full'); END`,
-    );
-    await expect(store.deleteFiling(gone.id)).rejects.toThrow("the disk is full");
+    await kernel.db.execute(`ALTER TABLE shelf_uses RENAME TO away`);
+    await expect(store.deleteFiling(gone.id)).rejects.toThrow("shelf_uses");
     expect(await tablesThatName(gone)).toEqual(before);
-    expect(await store.listFacts(gone.id)).toHaveLength(1);
     expect(await kernel.blobs.readBlob(file)).toHaveLength(1);
+    expect(workSignal(gone.id).aborted).toBe(false);
 
-    await kernel.db.execute(`DROP TRIGGER refuse`);
+    await kernel.db.execute(`ALTER TABLE away RENAME TO shelf_uses`);
     await store.deleteFiling(gone.id);
     expect(await tablesThatName(gone)).toEqual([]);
-    await expect(kernel.blobs.readBlob(file)).rejects.toThrow();
   });
 
   it("keeps the return in the list, empty, until its files are gone too", async () => {
@@ -138,13 +143,6 @@ describe("deleting a return", () => {
     await store.deleteFiling(gone.id);
     expect(await tablesThatName(gone)).toEqual([]);
     await expect(kernel.blobs.readBlob(file)).rejects.toThrow();
-  });
-
-  it("stops a turn of Cade that still runs: it can write nothing back", async () => {
-    await fillReturn(gone);
-    await store.deleteFiling(gone.id);
-    await expect(say(gone)).rejects.toThrow();
-    expect(await tablesThatName(gone)).toEqual([]);
   });
 });
 

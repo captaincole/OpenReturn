@@ -1,14 +1,17 @@
 /*
  * Prints what Cade did in his last turns, from the desktop app's database.
  *
- *   npm --prefix desktop run trace                 the last 5 turns: steps, times, tokens, errors
+ *   npm --prefix desktop run trace                 the last 5 turns: steps, times, tokens
  *   npm --prefix desktop run trace -- 20           the last 20
  *   npm --prefix desktop run trace -- 1 --full     with every message, input and output
  *   npm --prefix desktop run trace -- --calls      the last model calls of Canon and the readers
  *   npm --prefix desktop run trace -- --log        the errors that no screen showed
  *
- * With no --full it prints no word of a conversation and no amount of a return: `--full` is
- * for made-up people, or for your own eyes. OPENRETURN_DESKTOP_DATA_DIR names another data folder.
+ * OPENRETURN_DESKTOP_DATA_DIR names the data folder, such as the sandbox's. With none, the
+ * command stops: `--mine` opens the app's own database, with your real returns, and is for you
+ * alone. A coding agent never gives it.
+ *
+ * With no --full it prints no word of a conversation, an error or an amount.
  */
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
@@ -27,7 +30,15 @@ function appDataFolder(): string {
   if (process.platform === "win32") return join(process.env.APPDATA ?? homedir(), app);
   return join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share"), app);
 }
-const folder = process.env.OPENRETURN_DESKTOP_DATA_DIR || appDataFolder();
+const named = process.env.OPENRETURN_DESKTOP_DATA_DIR;
+if (!named && !has("--mine")) {
+  console.error(
+    "Which data? Set OPENRETURN_DESKTOP_DATA_DIR to a folder, such as the one that `npm run sandbox` prints.\n" +
+      "For your own returns, on your own screen, add --mine.",
+  );
+  process.exit(1);
+}
+const folder = named || appDataFolder();
 const file = join(folder, "openreturn.db");
 
 if (!existsSync(file)) {
@@ -48,9 +59,9 @@ const seconds = (ms: Row[string]) =>
 const tokens = (row: Row) =>
   row.input_tokens === null ? "" : `  ${row.input_tokens} tokens in, ${row.output_tokens} out`;
 
-/* An error can hold the words of an answer, so without --full only its first words show. */
-const errorOf = (row: Row) =>
-  row.error === null ? "" : `  ERROR ${has("--full") ? row.error : String(row.error).slice(0, 80)}`;
+/* An error can hold the words of an answer or an amount. */
+const wordsOf = (error: Row[string]) => (has("--full") ? String(error) : "(--full shows it)");
+const errorOf = (row: Row) => (row.error === null ? "" : `  ERROR ${wordsOf(row.error)}`);
 
 const printStep = (step: Row) => {
   console.log(
@@ -74,7 +85,7 @@ const newest = (sql: string) => rows(`${sql} LIMIT ?`, count).reverse();
 
 if (has("--log")) {
   for (const line of newest("SELECT * FROM app_log ORDER BY id DESC"))
-    console.log(`${line.at}  ${line.message}`);
+    console.log(`${line.at}  ERROR ${wordsOf(line.message)}`);
 } else if (has("--calls")) {
   newest("SELECT * FROM trace_steps WHERE turn_id IS NULL ORDER BY id DESC").forEach(printStep);
 } else newest("SELECT * FROM trace_turns ORDER BY started_at DESC, rowid DESC").forEach(printTurn);
