@@ -2,7 +2,6 @@ node_modules
 desktop/dist
 desktop/src-tauri/target
 desktop/src-tauri/gen
-.mastra
 # Env files hold API keys and tokens; only the .env.example templates are committed.
 .env*
 !.env.example
@@ -13,7 +12,6 @@ desktop/src-tauri/gen
 *.db-wal
 *.db-shm
 *.log
-cade/src/mastra/public/drafts/
 .DS_Store
 .claude/*
 !.claude/skills/
@@ -26,10 +24,6 @@ supabase/
 
 # c8's output from `npm run coverage`: raw V8 data and the HTML pages. docs/coverage.md is the committed part.
 engine/coverage/
-
-# Runtime copy of the blank PDFs, made by cade scripts/syncSources.ts
-# from sources (the one copy in git).
-cade/src/mastra/public/sources/
 
 # Corpus source documents are not committed: sources keeps their
 # sidecars (docId, sourceUrl, sha256), and canon/.data/corpus.db stores the

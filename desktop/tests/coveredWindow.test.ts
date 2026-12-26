@@ -51,6 +51,15 @@ describe("drawing in a covered window", () => {
     expect(await drawing).toBe(3);
   });
 
+  it("serves everything that waits with one message", async () => {
+    page.hidden = true;
+    const sent = vi.spyOn(MessagePort.prototype, "postMessage");
+    const fiftyPages = () => Promise.all(Array.from({ length: 50 }, () => drawInFrames(1)));
+    await drawEvenCovered(fiftyPages);
+    expect(sent.mock.calls.length).toBe(1);
+    sent.mockRestore();
+  });
+
   it("waits for the screen in a window that is in sight, and gives the window back", async () => {
     const before = window.requestAnimationFrame;
     let done = false;
