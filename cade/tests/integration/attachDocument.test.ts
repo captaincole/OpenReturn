@@ -17,7 +17,6 @@ import type { CadeRequestContext } from "../../src/mastra/server/requestContext"
 /* Set before the db modules load: they read the paths when they first open. */
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-attach-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DOCUMENTS_PATH = path.join(dir, "documents");
 
 const filings = await import("../../src/mastra/db/filings");
@@ -113,7 +112,7 @@ const upload = (owner: typeof scope, filename: string) =>
     mimeType: "application/pdf",
   });
 
-/* A card for the attachment, and the browser's upload with it: the web app marks it processing. */
+/* A card for the attachment, and the upload with it: the app marks it processing. */
 async function cardWithUpload(documentId: string): Promise<string> {
   const card = await requestUpload(scope, {
     conversation: "return",

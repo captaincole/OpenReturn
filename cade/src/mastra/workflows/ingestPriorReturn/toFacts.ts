@@ -2,7 +2,7 @@
  * Pure converter: turns vision-extracted prior-year form bundles into typed
  * `prior_year_return.*` TaxFact rows (cleaning empty strings/unknowns/nulls,
  * converting `{ line, amount }[]` arrays into line records, and citing
- * filename + pages in sourceNote). Every row writes straight into `tax_facts`.
+ * filename + pages in sourceNote).
  */
 
 import {
@@ -12,8 +12,6 @@ import {
   type PriorYearForm1040FactValue,
   type PriorYearPersonInfo,
 } from "@openreturn/engine/facts";
-import type { Scope } from "../../db/appDb";
-import type { TaxFact } from "../../db/taxFacts";
 import type { ExtractedGroupBundle } from "./extractors";
 import type { TriBool } from "./schemas";
 import {
@@ -25,12 +23,19 @@ import {
 } from "./toFactsSecondary";
 import type { ExtractionGroup, ExtractionGroupKind } from "./triage";
 
+/** A fact of a filed return, before a return of the next year takes it. */
+export interface PriorYearFact {
+  category: typeof PRIOR_YEAR_RETURN_CATEGORY;
+  key: string;
+  value: unknown;
+  sourceNote: string;
+}
+
 export interface FactCollector {
-  scope: Scope;
-  filingTaxYear: number;
+  returnYear: number;
   filename: string;
   groups: readonly ExtractionGroup[];
-  out: TaxFact[];
+  out: PriorYearFact[];
 }
 
 export const tri = (flag: TriBool): boolean | undefined =>
@@ -69,16 +74,7 @@ export function noteFor(ctx: FactCollector, kind: ExtractionGroupKind, label: st
 
 export function push(ctx: FactCollector, key: string, value: unknown, note: string): void {
   if (value === undefined) return;
-  ctx.out.push({
-    id: crypto.randomUUID(),
-    userId: ctx.scope.userId,
-    filingId: ctx.scope.filingId,
-    taxYear: ctx.filingTaxYear,
-    category: PRIOR_YEAR_RETURN_CATEGORY,
-    key,
-    value,
-    sourceNote: note,
-  });
+  ctx.out.push({ category: PRIOR_YEAR_RETURN_CATEGORY, key, value, sourceNote: note });
 }
 
 function mapPerson(raw: {
@@ -126,7 +122,7 @@ function mapDependents(
 
 function addFederalCore(ctx: FactCollector, bundle: ExtractedGroupBundle): number {
   const core = bundle.federalCore;
-  if (!core) return ctx.filingTaxYear - 1;
+  if (!core) return ctx.returnYear;
   const year = core.returnYear;
   const address = cleanObj({
     street: str(core.address.street),
@@ -233,15 +229,15 @@ function addFederalCapGains(ctx: FactCollector, year: number, bundle: ExtractedG
   );
 }
 
-export function buildPriorYearTaxFacts(
-  scope: Scope,
-  filingTaxYear: number,
-  filename: string,
-  bundle: ExtractedGroupBundle,
-  groups: readonly ExtractionGroup[],
-  formsDetected: readonly string[],
-): TaxFact[] {
-  const ctx: FactCollector = { scope, filingTaxYear, filename, groups, out: [] };
+export function buildPriorYearFacts(args: {
+  returnYear: number;
+  filename: string;
+  bundle: ExtractedGroupBundle;
+  groups: readonly ExtractionGroup[];
+  formsDetected: readonly string[];
+}): PriorYearFact[] {
+  const { returnYear, filename, bundle, groups, formsDetected } = args;
+  const ctx: FactCollector = { returnYear, filename, groups, out: [] };
   const year = addFederalCore(ctx, bundle);
   addFederalItemized(ctx, year, bundle);
   addFederalCapGains(ctx, year, bundle);

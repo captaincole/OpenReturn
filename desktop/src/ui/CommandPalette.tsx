@@ -3,6 +3,119 @@ import { searchLibrary, type LibraryHit } from "../canonHost/librarySearch";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 import type { NavSection } from "./App";
 
+const NAV_COMMANDS: Array<{ id: NavSection; label: string; shortcut: string }> = [
+  { id: "home", label: "Home: your returns", shortcut: "⌘1" },
+  { id: "overview", label: "Summary of this return", shortcut: "⌘2" },
+  { id: "chat", label: "Talk to Cade about this return", shortcut: "⌘3" },
+  { id: "deductions", label: "Deductions: standard or itemized", shortcut: "⌘4" },
+  { id: "forms", label: "Forms & PDFs", shortcut: "⌘5" },
+  { id: "ledger", label: "Ledger: facts, decisions, questions, documents", shortcut: "⌘6" },
+  { id: "ask", label: "Ask the Tax Code", shortcut: "⌘7" },
+  { id: "library", label: "Reference Library and the law", shortcut: "⌘8" },
+  { id: "documents", label: "Documents: your W-2s, 1099s and other files", shortcut: "⌘9" },
+  {
+    id: "analyze",
+    label: "Analyze a Return: read a filed return and ask Cade about it",
+    shortcut: "⌘0",
+  },
+  { id: "settings", label: "Settings: models, keys, libraries", shortcut: "⌘," },
+];
+
+const ROW =
+  "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] hover:bg-[var(--bg-hover)]";
+
+function GroupTitle(props: { children: string }) {
+  return (
+    <div
+      className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
+      style={{ color: "var(--text-tertiary)" }}
+    >
+      {props.children}
+    </div>
+  );
+}
+
+function ViewCommands(props: { needle: string; onPick: (section: NavSection) => void }) {
+  const { needle } = props;
+  const navCommands = NAV_COMMANDS.filter(
+    (command) => !needle || command.label.toLowerCase().includes(needle),
+  );
+  if (navCommands.length === 0) return null;
+  return (
+    <div className="mb-2.5">
+      <GroupTitle>Views</GroupTitle>
+      {navCommands.map((cmd) => (
+        <button key={cmd.id} onClick={() => props.onPick(cmd.id)} className={ROW}>
+          <span>{cmd.label}</span>
+          <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+            {cmd.shortcut}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function FormCommands(props: {
+  needle: string;
+  summary: EngineEvaluationSummary | null;
+  onPick: (formId: string) => void;
+}) {
+  const { needle, summary } = props;
+  const formMatches = (summary?.forms ?? [])
+    .filter((form) => form.required || needle.length > 0)
+    .filter(
+      (form) =>
+        !needle ||
+        form.title.toLowerCase().includes(needle) ||
+        form.formId.toLowerCase().includes(needle),
+    )
+    .slice(0, 6);
+  if (formMatches.length === 0) return null;
+  return (
+    <div className="mb-2.5">
+      <GroupTitle>Tax Forms</GroupTitle>
+      {formMatches.map((form) => (
+        <button key={form.formId} onClick={() => props.onPick(form.formId)} className={ROW}>
+          <span>
+            {form.title}{" "}
+            <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+              ({form.formId})
+            </span>
+          </span>
+          <span className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+            {form.required ? "Required" : "Optional"}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Passages of the library that hold the words. A hit opens the library, not the passage. */
+function LibraryHits(props: { hits: LibraryHit[]; onPick: () => void }) {
+  if (props.hits.length === 0) return null;
+  return (
+    <div>
+      <GroupTitle>IRS and FTB texts</GroupTitle>
+      {props.hits.map((hit) => (
+        <button
+          key={hit.blockId}
+          onClick={props.onPick}
+          className="block w-full rounded-lg px-3 py-2 text-left hover:bg-[var(--bg-hover)]"
+        >
+          <div className="text-[14px] font-medium" style={{ color: "var(--accent-fg)" }}>
+            {hit.citation}
+          </div>
+          <div className="line-clamp-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+            {hit.text.slice(0, 200)}
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function CommandPalette(props: {
   open: boolean;
   onClose: () => void;
@@ -39,36 +152,10 @@ export function CommandPalette(props: {
   if (!open) return null;
 
   const needle = query.trim().toLowerCase();
-  const allNavCommands: Array<{ id: NavSection; label: string; shortcut: string }> = [
-    { id: "home", label: "Home: your returns", shortcut: "⌘1" },
-    { id: "overview", label: "Summary of this return", shortcut: "⌘2" },
-    { id: "chat", label: "Talk to Cade about this return", shortcut: "⌘3" },
-    { id: "deductions", label: "Deductions: standard or itemized", shortcut: "⌘4" },
-    { id: "forms", label: "Forms & PDFs", shortcut: "⌘5" },
-    { id: "ledger", label: "Ledger: facts, decisions, questions, documents", shortcut: "⌘6" },
-    { id: "ask", label: "Ask the Tax Code", shortcut: "⌘7" },
-    { id: "library", label: "Reference Library and the law", shortcut: "⌘8" },
-    { id: "documents", label: "Documents: your W-2s, 1099s and other files", shortcut: "⌘9" },
-    {
-      id: "analyze",
-      label: "Analyze a Return: read a filed return and ask Cade about it",
-      shortcut: "⌘0",
-    },
-    { id: "settings", label: "Settings: models, keys, libraries", shortcut: "⌘," },
-  ];
-  const navCommands = allNavCommands.filter(
-    (command) => !needle || command.label.toLowerCase().includes(needle),
-  );
-
-  const formMatches = (summary?.forms ?? [])
-    .filter((form) => form.required || needle.length > 0)
-    .filter(
-      (form) =>
-        !needle ||
-        form.title.toLowerCase().includes(needle) ||
-        form.formId.toLowerCase().includes(needle),
-    )
-    .slice(0, 6);
+  const goTo = (section: NavSection) => {
+    onNavigate(section);
+    onClose();
+  };
 
   return (
     <div
@@ -101,97 +188,16 @@ export function CommandPalette(props: {
         </div>
 
         <div className="max-h-[460px] overflow-y-auto p-2">
-          {navCommands.length > 0 && (
-            <div className="mb-2.5">
-              <div
-                className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
-                style={{ color: "var(--text-tertiary)" }}
-              >
-                Views
-              </div>
-              {navCommands.map((cmd) => (
-                <button
-                  key={cmd.id}
-                  onClick={() => {
-                    onNavigate(cmd.id);
-                    onClose();
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] hover:bg-[var(--bg-hover)]"
-                >
-                  <span>{cmd.label}</span>
-                  <span className="font-mono text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-                    {cmd.shortcut}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {formMatches.length > 0 && (
-            <div className="mb-2.5">
-              <div
-                className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
-                style={{ color: "var(--text-tertiary)" }}
-              >
-                Tax Forms
-              </div>
-              {formMatches.map((form) => (
-                <button
-                  key={form.formId}
-                  onClick={() => {
-                    onSelectForm(form.formId);
-                    onNavigate("forms");
-                    onClose();
-                  }}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] hover:bg-[var(--bg-hover)]"
-                >
-                  <span>
-                    {form.title}{" "}
-                    <span
-                      className="font-mono text-[12px]"
-                      style={{ color: "var(--text-tertiary)" }}
-                    >
-                      ({form.formId})
-                    </span>
-                  </span>
-                  <span className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-                    {form.required ? "Required" : "Optional"}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {corpusHits.length > 0 && (
-            <div>
-              <div
-                className="px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
-                style={{ color: "var(--text-tertiary)" }}
-              >
-                IRS and FTB texts
-              </div>
-              {corpusHits.map((hit) => (
-                <button
-                  key={hit.blockId}
-                  onClick={() => {
-                    onNavigate("library");
-                    onClose();
-                  }}
-                  className="block w-full rounded-lg px-3 py-2 text-left hover:bg-[var(--bg-hover)]"
-                >
-                  <div className="text-[14px] font-medium" style={{ color: "var(--accent-fg)" }}>
-                    {hit.citation}
-                  </div>
-                  <div
-                    className="line-clamp-1 text-[13px]"
-                    style={{ color: "var(--text-secondary)" }}
-                  >
-                    {hit.text.slice(0, 200)}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+          <ViewCommands needle={needle} onPick={goTo} />
+          <FormCommands
+            needle={needle}
+            summary={summary}
+            onPick={(formId) => {
+              onSelectForm(formId);
+              goTo("forms");
+            }}
+          />
+          <LibraryHits hits={corpusHits} onPick={() => goTo("library")} />
         </div>
       </div>
     </div>

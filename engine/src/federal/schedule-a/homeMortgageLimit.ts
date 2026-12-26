@@ -179,11 +179,11 @@ export function homeMortgageLimit(inputs: ResolverInputs): MortgageLimit {
   return byPrincipal(inputs, has1098, hasOther, separate);
 }
 
-/* An amount times the decimal, rounded to the dollar; unchanged at 1. */
+/* An amount times the decimal, rounded to the dollar: the line prints it. */
 export function deductiblePart(
   amount: number | undefined,
   share: number | undefined,
 ): number | undefined {
   if (amount === undefined || share === undefined) return undefined;
-  return share === 1 ? amount : roundDollars(amount * share);
+  return roundDollars(amount * share);
 }

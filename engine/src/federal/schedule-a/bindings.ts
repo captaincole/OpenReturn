@@ -133,11 +133,11 @@ function medicalLine1(
 ): number | undefined {
   const stated = info.medicalDentalExpenses;
   const plans = info.form7206Plans ?? [];
-  if (stated === undefined || plans.length === 0) return stated;
+  if (stated === undefined || plans.length === 0) return roundDollars(stated);
   const line17 = numberOrBlank(form["schedule-1.1.line.17"]);
   if (line17 === undefined) return undefined;
   const premiums = sum(...plans.map((plan) => sum(plan.premiums.line1, plan.premiums.line2)));
-  return sum(stated, atLeast(0, premiums - line17));
+  return roundDollars(sum(stated, atLeast(0, premiums - line17)));
 }
 
 export function register(): void {
@@ -185,13 +185,15 @@ export function register(): void {
        * them (irs-1040sa-inst-2025::sec::state-and-local-general-sales-taxes::b01).
        */
       "0.line.5a_state_local_income_or_sales_tax": (_, info) =>
-        info.generalSalesTaxElection === true
-          ? info.generalSalesTaxPaid
-          : info.stateLocalIncomeTaxPaid,
+        roundDollars(
+          info.generalSalesTaxElection === true
+            ? info.generalSalesTaxPaid
+            : info.stateLocalIncomeTaxPaid,
+        ),
       // MANUAL EDIT: routed to FilingInfo slot.
-      "0.line.5b_real_estate_taxes": (_, info) => info.realEstateTaxes,
+      "0.line.5b_real_estate_taxes": (_, info) => roundDollars(info.realEstateTaxes),
       // MANUAL EDIT: routed to FilingInfo slot.
-      "0.line.5c_personal_property_taxes": (_, info) => info.personalPropertyTaxes,
+      "0.line.5c_personal_property_taxes": (_, info) => roundDollars(info.personalPropertyTaxes),
       /*
        * MANUAL EDIT: a subtotal stays blank, not "0", when every addend is
        * blank. Plain sum() returns 0 in that case.
@@ -283,7 +285,9 @@ export function register(): void {
           return typeof line8 === "number" ? line8 : undefined;
         }
         // Without the form, only the exception allows the deduction (an opt-out decision does not).
-        return info.noFormException === true ? info.investmentInterestPaid : undefined;
+        return info.noFormException === true
+          ? roundDollars(info.investmentInterestPaid)
+          : undefined;
       },
       "0.line.10_total_interest": (form, info) => {
         const gap = line8aGap(info);

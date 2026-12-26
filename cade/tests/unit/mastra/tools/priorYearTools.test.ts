@@ -13,8 +13,6 @@ process.env.DECISION_REVIEW = "off";
 const { getAppDb, ensureAppSchema } = await import("../../../../src/mastra/db/appDb");
 const { listDecisions } = await import("../../../../src/mastra/db/aiDecisions");
 const { createOwnerFiling } = await import("../../../../src/mastra/db/filings");
-const { createPriorYearRun, completePriorYearRun } =
-  await import("../../../../src/mastra/db/priorYearIngestRuns");
 const { listFacts, recordFacts } = await import("../../../../src/mastra/db/taxFacts");
 const { confirmPriorYearCarryforward, getPriorYearSummary } =
   await import("../../../../src/mastra/tools/ingest/priorYearTools");
@@ -57,7 +55,7 @@ describe("prior-year Cade tools", () => {
     );
   });
 
-  it("returns the consolidated workpaper and latest run from get-prior-year-summary", async () => {
+  it("returns the consolidated workpaper from get-prior-year-summary", async () => {
     const scope = { userId: USER_ID, filingId };
     await recordFacts(scope, [
       {
@@ -92,24 +90,12 @@ describe("prior-year Cade tools", () => {
       },
     ]);
 
-    const runId = await createPriorYearRun(scope, {
-      documentId: "doc-1",
-      filename: "becerra-2024.pdf",
-    });
-    await completePriorYearRun(scope, runId, {
-      formsDetected: ["Form 1040"],
-      factsWritten: [PRIOR_YEAR_RETURN_KEYS.form1040],
-      warnings: [],
-      durationMs: 1234,
-    });
-
     const summary = (await runSummary()) as {
       workpaper: {
         hasPriorYearReturn: boolean;
         headline: { federalAgi: number; federalOverpaymentApplied: number };
         carryforwardCandidates: Array<{ field: string; status: string }>;
       };
-      latestRun: { id: string; status: string; filename: string };
     };
 
     expect(summary.workpaper.hasPriorYearReturn).toBe(true);
@@ -119,8 +105,6 @@ describe("prior-year Cade tools", () => {
       (cand) => cand.field === "address",
     );
     expect(addrCand?.status).toBe("changed_in_current");
-    expect(summary.latestRun.id).toBe(runId);
-    expect(summary.latestRun.status).toBe("completed");
   });
 
   it("confirms unchanged fields without overwriting already-recorded 2025 facts", async () => {
