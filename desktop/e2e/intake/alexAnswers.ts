@@ -58,6 +58,7 @@ const ANSWERS: Array<[RegExp, string]> = [
   [/mailing|address/i, "My mailing address is the same as where I live, the address on my W-2."],
   [/refund|2026 estimated|apply/i, "Refund my full federal and California overpayments."],
   [/email/i, "My email is alex@morales.com."],
+  [/claim(ed)? (you|me)\b|claimed as/i, "No. Nobody else can claim me as a dependent."],
   [/dependent/i, "I have no dependents."],
   [/deduction|itemiz/i, "I take the standard deduction."],
   [/generate|go ahead|proceed|ready|look (right|correct)|confirm/i, GENERATE],
