@@ -1,14 +1,15 @@
 /*
  * The binding contract (defineForm.ts): a binding may return unsupported(reason)
  * for one case the engine does not handle, and the field is then an engine gap
- * with that reason, not a value.
+ * with that reason, not a value. It may return askAgain(reason, factKeys) for
+ * answers that contradict each other, and the field then waits for them.
  */
 
 import { describe, expect, it } from "vitest";
 import { buildCatalogFromFixtures } from "../../src/catalog.js";
 import { defineForm, readPastGap, valueOrGap } from "../../src/defineForm.js";
 import { evaluateForm } from "../../src/engine.js";
-import { unsupported, type DerivationContext } from "../../src/types.js";
+import { askAgain, unsupported, type DerivationContext } from "../../src/types.js";
 
 const FORM_ID = "test-unsupported-binding";
 const REASON = "No fact gives this case.";
@@ -19,6 +20,7 @@ type TestForm = {
   "0.line.3": unknown;
   "0.line.4": unknown;
   "0.line.5": unknown;
+  "0.line.6": number | undefined;
 };
 
 /* Lines 3 to 5 read lines 1 and 2 back: the plain read and valueOrGap. */
@@ -32,15 +34,16 @@ defineForm<TestForm, never>(FORM_ID, {
       return read.reason;
     },
     "0.line.5": (form) => valueOrGap(form, `${FORM_ID}.0.line.2`),
+    "0.line.6": () => askAgain(REASON, ["care.cost"]),
   },
 });
 
 const catalog = buildCatalogFromFixtures([
   {
     form: { formId: FORM_ID, taxYear: 2025, jurisdiction: "federal", title: "Test" },
-    fields: ["0.line.1", "0.line.2", "0.line.3", "0.line.4", "0.line.5"].map((line) => ({
-      fieldId: `${FORM_ID}.${line}`,
-      label: line,
+    fields: [1, 2, 3, 4, 5, 6].map((line) => ({
+      fieldId: `${FORM_ID}.0.line.${line}`,
+      label: `0.line.${line}`,
       category: "other" as const,
       valueType: "numeric" as const,
     })),
@@ -59,6 +62,14 @@ describe("a binding that returns unsupported(reason)", () => {
       form.fields.find((field) => field.fieldId === `${FORM_ID}.${line}`)?.result;
     expect(result("0.line.1")).toEqual({ ok: false, reason: REASON, unsupported: true });
     expect(result("0.line.2")).toMatchObject({ ok: true, value: 7 });
+  });
+});
+
+describe("a binding that returns askAgain(reason, factKeys)", () => {
+  it("gives a line that waits for those answers, and is no gap", () => {
+    const { fields } = evaluateForm(FORM_ID, ctx, catalog);
+    const result = fields.find((field) => field.fieldId === `${FORM_ID}.0.line.6`)?.result;
+    expect(result).toEqual({ ok: false, reason: REASON, missingFactKeys: ["care.cost"] });
   });
 });
 
@@ -99,6 +110,7 @@ type ReadsForm = {
   "0.line.3": unknown;
   "0.line.4": unknown;
   "0.line.5": unknown;
+  "0.line.6": number | undefined;
 };
 
 defineForm<ReadsForm, never>(READS_ID, {

@@ -107,7 +107,7 @@ export const DEPENDENT_CARE_KEYS = {
   benefitsGracePeriodCarryover: "dependent_care.benefits_grace_period_carryover",
   /* Line 14: the benefits forfeited or carried forward to 2026. */
   benefitsForfeited: "dependent_care.benefits_forfeited",
-  /* Line 16: qualified expenses incurred in 2025, whenever paid. */
+  /* Line 16: the whole cost of 2025 care, the part paid with benefits included, whenever paid. */
   expensesIncurred: "dependent_care.expenses_incurred",
   /* Line 21: the most the dependent care plan lets the taxpayer exclude, when under $5,000. */
   planExclusionLimit: "dependent_care.plan_exclusion_limit",

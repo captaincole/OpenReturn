@@ -32,7 +32,12 @@ import {
 import { disabilityPensions, disabilityWages } from "../1040/disabilityPensions.js";
 import { passThroughEntitiesOnReturn } from "../passThrough/items.js";
 import type { DependentCarePersonRow, Form2441FilingInfo } from "./filingInfo.js";
-import { barredProviders, combatPayByOwner, lessBarredPayments } from "./household.js";
+import {
+  barredProviders,
+  combatPayByOwner,
+  lessBarredPayments,
+  needsCareCost,
+} from "./household.js";
 import { statutoryEmployeeIncome } from "./statutoryEmployees.js";
 
 /* Resolvers see no tax year; the 1040 pins its age rules to 2025 the same way. */
@@ -41,7 +46,7 @@ const TAX_YEAR = 2025;
 /*
  * A qualifying person's row: the dependent fact gives the name, SSN and date of
  * birth when the person is a dependent (irs-2441-inst-2025::sec::qualifying-person-s::b01).
- * Incomplete while a name, an SSN or (for a person 13 or older at year end)
+ * Incomplete while a name, an SSN, a cost or (for a person 13 or older at year end)
  * the answer to "unable to care for themselves" is missing.
  */
 function personRow(
@@ -65,6 +70,7 @@ function personRow(
   };
   const disabilityAsked = row.ageAtYearEnd === undefined || row.ageAtYearEnd >= 13;
   const complete =
+    !needsCareCost(row) &&
     row.firstName !== undefined &&
     row.lastName !== undefined &&
     row.ssn !== undefined &&
@@ -238,14 +244,16 @@ export function resolve2441Info(inputs: ResolverInputs): Form2441FilingInfo {
   const graceCarryover = num(inputs, DEPENDENT_CARE_KEYS.benefitsGracePeriodCarryover);
   const receivedBenefits = benefits > 0 || (graceCarryover ?? 0) > 0;
   const claimsCredit = persons.some(({ row }) => row.expensesPaid > 0);
+  // Keep the form's questions visible until the first payment or an explicit zero for every person.
+  const costsPending = personRows.some(needsCareCost);
   // Line 9b: 2024 expenses paid in 2025 claim a credit with no 2025 expense (line-9b::b01).
   const priorYearPaid = (num(inputs, DEPENDENT_CARE_KEYS.priorYearExpensesPaid) ?? 0) > 0;
   const resolution = resolveMustFile(inputs.decisionByKey, {
     explicitKey: "decisions.scope.must_file_2441",
     fallbacks: [
       {
-        rule: `fallback: qualifying person expenses (${claimsCredit}), 2024 expenses paid in 2025 (${priorYearPaid}), or dependent care benefits ($${benefits}) / grace-period carryover ($${graceCarryover ?? 0})`,
-        value: claimsCredit || priorYearPaid || receivedBenefits,
+        rule: `fallback: qualifying person expenses (${claimsCredit}) or missing costs (${costsPending}), 2024 expenses paid in 2025 (${priorYearPaid}), or dependent care benefits ($${benefits}) / grace-period carryover ($${graceCarryover ?? 0})`,
+        value: claimsCredit || costsPending || priorYearPaid || receivedBenefits,
         triggeredByFactKeys: persons.map(({ row }) => row.factKey),
       },
     ],

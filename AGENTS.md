@@ -228,11 +228,12 @@ TypeScript enforces both. Adding a field without declaring them is a compile err
 
 ### What a binding returns
 
-A binding (a form's `bindings.ts`) computes one field. It returns one of three results:
+A binding (a form's `bindings.ts`) computes one field. It returns one of four results:
 
 - **A value**: the line's amount, text or box.
 - **`undefined`**: the line is blank. Either nothing applies to this taxpayer, or the line waits for an answer. A line that waits has the answer's key in the form's `missingInputs` (the form's resolver lists it), so Cade asks for it. A line never waits with nothing to ask: `engine/tests/integration/requiredInputs.test.ts` fails when a form reads an answer that it does not list. An answer that may stay unstated goes, with its reason, in the form's file of `engine/tests/integration/optionalInputs/`. Its everyday run removes an answer that 20 or more scenarios share from a fixed sample of 10 of them (`engine/tests/helpers/sharedAnswers.ts`); `npm run test:inputs` is the full run.
 - **`unsupported(reason)`** (from `engine/src/types.ts`): the engine does not handle this case. The reason is one sentence that says what is missing. Use it for one case of a line the engine otherwise computes; a field the engine never computes is an entry in the form's `unsupported` list.
+- **`askAgain(reason, factKeys)`** (from `engine/src/types.ts`): answers on file contradict each other, so the line waits and each answer is a pending fact again. Use it only when the contradiction shows on computed lines (Form 2441 line 30 with line 28, which reads the earned income); when the facts alone show it, the resolver lists the keys. The skill that asks for the answers says what the contradiction means.
 
 Do not use `undefined` for an engine gap: a blank line looks like "nothing applies", and the return prints without it.
 

@@ -101,6 +101,11 @@ export function barredProviders(
 export const BARRED_SPLIT_GAP =
   "A care provider is a barred relative (the spouse, a dependent, a child under 19 or the child's other parent) and there are two or more qualifying persons: which person's expenses on line 2 column (d) the payments were part of is not recorded.";
 
+/* Line 2 column (d) asks for each person's cost, including a stated zero (2025 instructions, p. 4). */
+export function needsCareCost(row: DependentCarePersonRow): boolean {
+  return !Number.isFinite(row.expensesPaid);
+}
+
 /*
  * Line 2 column (d) less the payments to barred providers: with one qualifying
  * person, that person's expenses less the payments (not below 0); with more,
@@ -114,6 +119,7 @@ export function lessBarredPayments(
   if (paid === 0) return { rows, splitGap: false };
   if (rows.length !== 1) return { rows, splitGap: rows.length > 1 };
   const [only] = rows as [DependentCarePersonRow];
+  if (needsCareCost(only)) return { rows, splitGap: false };
   return {
     rows: [{ ...only, expensesPaid: atLeast(0, only.expensesPaid - paid) }],
     splitGap: false,

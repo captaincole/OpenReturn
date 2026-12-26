@@ -61,13 +61,26 @@ export const blocked = (
   missingFactKeys: opts.factKeys,
 });
 
-/* An engine gap with its reason: the only blocked result a binding may return. */
+/* An engine gap with its reason: a blocked result that a binding may return, as is AskAgain. */
 export type Unsupported = DerivationBlocked & { unsupported: true };
 
 export const unsupported = (reason: string): Unsupported => ({
   ok: false,
   reason,
   unsupported: true,
+});
+
+/*
+ * Recorded answers that cannot all be right: the line waits, and each answer is
+ * asked again (pendingInputs.ts), because the engine cannot tell which is wrong.
+ * For a contradiction that only computed lines show; a resolver lists the others.
+ */
+export type AskAgain = DerivationBlocked & { missingFactKeys: string[] };
+
+export const askAgain = (reason: string, factKeys: string[]): AskAgain => ({
+  ok: false,
+  reason,
+  missingFactKeys: factKeys,
 });
 
 /*
