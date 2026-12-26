@@ -4,7 +4,7 @@
  * to compare. So a database trigger records the time of each deletion, whichever code made it.
  */
 import { getAppDb } from "../../../cade/src/mastra/db/appDb";
-import type { SerializedFormSummary } from "../engine/engine.worker";
+import type { EngineEvaluationSummary, SerializedFormSummary } from "../engine/engine.worker";
 import type { UserDocumentRecord } from "./filingStore";
 
 const FACT_DELETION_SCHEMA = [
@@ -56,6 +56,14 @@ export async function inputsChangedAt(filingId: string): Promise<string | null> 
   const deleted = deletedAt == null ? null : String(deletedAt);
   if (written === null || deleted === null) return written ?? deleted;
   return Date.parse(deleted) > Date.parse(written) ? deleted : written;
+}
+
+/* The name of a PDF filled in Forms: like the stamp on its pages, it says when the return is not ready. */
+export function draftFilename(
+  summary: Pick<EngineEvaluationSummary, "taxYear" | "readyToFile">,
+  formId: string,
+): string {
+  return `${summary.taxYear}-${formId}${summary.readyToFile ? "" : "-unfinished"}.pdf`;
 }
 
 /* The note under a filled PDF that is not the current return; null for a current one. */

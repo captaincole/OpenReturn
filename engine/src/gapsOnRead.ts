@@ -24,7 +24,7 @@ export interface ReadLines {
 }
 
 /* The gap a read line passes on: its own (not assumedNone), or the one it is behind. */
-function gapOf(
+export function gapOf(
   result: DerivationResult<unknown> | undefined,
   fieldId: string,
 ): GapRoot | undefined {

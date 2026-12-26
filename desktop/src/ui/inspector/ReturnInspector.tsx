@@ -138,6 +138,31 @@ function StillNeeded({ summary }: { summary: EngineEvaluationSummary }) {
   );
 }
 
+/** Why an unfinished return has no result */
+function WhyNoResult({ notHandled }: Pick<EngineEvaluationSummary, "notHandled">) {
+  return (
+    <div>
+      <div
+        className="mb-2.5 text-[12px] font-semibold tracking-wider uppercase"
+        style={{ color: "var(--text-tertiary)" }}
+      >
+        Why There Is No Result ({notHandled.length})
+      </div>
+      <div className="space-y-2 text-[13.5px]">
+        {notHandled.map((gap) => (
+          <div
+            key={gap.reason}
+            className="rounded-lg border px-3 py-2.5 break-words"
+            style={{ background: "var(--warning-bg)", color: "var(--warning-fg)" }}
+          >
+            {gap.reason}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Open questions. The upload cards are in the conversation that asked (UploadCards). */
 function ActiveQuestions({ activeQuestions }: { activeQuestions: OpenQuestionRecord[] }) {
   return (
@@ -180,6 +205,8 @@ export function ReturnInspector(props: {
       {summary && (summary.pendingFacts.length > 0 || summary.pendingDecisions.length > 0) && (
         <StillNeeded summary={summary} />
       )}
+
+      {summary && summary.notHandled.length > 0 && <WhyNoResult notHandled={summary.notHandled} />}
 
       {activeQuestions.length > 0 && <ActiveQuestions activeQuestions={activeQuestions} />}
     </>

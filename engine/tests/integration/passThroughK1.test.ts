@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateScenario, pendingInputs } from "../../src";
+import { evaluateScenario, nothingToAsk, pendingInputs, readyToFile } from "../../src";
 import {
   FOREIGN_TAX_CREDIT_KEYS,
   NET_INVESTMENT_INCOME_KEYS,
@@ -84,6 +84,7 @@ describe("an S corporation K-1 is income, not self-employment or earned income (
       pendingDecisions: [],
       pendingFacts: [],
       pendingAssumptions: [],
+      notHandled: [],
     });
   });
 });
@@ -109,6 +110,15 @@ describe("a K-1 item with no route makes the return visibly incomplete", () => {
     const column = withRoyalties.field("schedule-e.1.line.28_row_a_col_k_nonpassive_income");
     expect(column?.ok === false && column.unsupported).toBe(true);
     expect(withRoyalties.value("form-1040.line.11a")).toBeUndefined();
+  });
+
+  it("is not ready to file: nothing is left to ask, and the item is named once", () => {
+    const pending = pendingInputs(withRoyalties.result);
+    expect(nothingToAsk(pending)).toBe(true);
+    expect(readyToFile(pending)).toBe(false);
+    expect(pending.notHandled.map((gap) => gap.reason)).toEqual([
+      "Malkier Fencing Academy, Inc. (S corporation K-1): royalties (box 6) has no route in the engine yet.",
+    ]);
   });
 
   it("reports a trust K-1's unrouted item on line 41, and still lists its interest", () => {
@@ -263,6 +273,7 @@ describe("a trust K-1's items join the beneficiary's own lines (mat)", () => {
       pendingDecisions: [],
       pendingFacts: [],
       pendingAssumptions: [],
+      notHandled: [],
     });
   });
 

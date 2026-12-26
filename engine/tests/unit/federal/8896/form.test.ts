@@ -189,7 +189,10 @@ describe("who files", () => {
     expect(out.files("form-8896")).toBe(true);
     expect(out.line(L6)).toBe(40_000);
     expect(out.value("schedule-c", SUPPLIES)).toBe(STATED_SUPPLIES - 40_000);
-    expect(out.value("form-3800", COL_E)).toBe(43_000);
+    /* The spouse's business is a gap on Schedule 1 line 3, and column (e) reads the income. */
+    expect(out.field("form-3800", COL_E)).toMatchObject({
+      behindGap: { fieldId: "schedule-1.0.line.3" },
+    });
   });
 
   it("no IRS certification: no credit, no form, no reduction", () => {

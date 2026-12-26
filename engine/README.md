@@ -8,14 +8,19 @@ computed by a typed, pure-function derivation you can read, test, and diff.
 
 ```
 evaluateScenario({ filing, facts, assumptions?, decisions })  →  EvaluatedScenario (all forms + deductions)
-pendingInputs(scenario)                                       →  decision + fact keys still needed, assumptions in use
-readyToFile(pending)                                          →  true when nothing is pending
+pendingInputs(scenario)                                       →  decision + fact keys still needed, assumptions in use, why the result is not figured
+readyToFile(pending)                                          →  true when nothing is pending and the result is figured
 renderForm(scenario, formId, loadBlankPdf)                    →  filled PDF bytes
 ```
 
 An assumption is a rough amount in the fact row shape. It fills a fact key
 that has no fact and never overrides one (`assumptions.ts`). While any is in
 use, `readyToFile` is false.
+
+A return can have nothing left to ask and still no result: a gap leaves the
+tax, the payments, the refund or the amount owed blank. `pendingInputs` then
+names each gap in `notHandled` (`resultGaps.ts`), and `readyToFile` is false. A
+gap that changes no result does not count.
 
 ## The package
 
@@ -30,7 +35,7 @@ engine/
 ```
 
 Other code imports only the `exports` in `package.json`:
-`@openreturn/engine` (evaluate, render, pendingInputs, readyToFile, FORMS, bindingKind,
+`@openreturn/engine` (evaluate, render, pendingInputs, nothingToAsk, readyToFile, FORMS, bindingKind,
 DEDUCTION_ITEMS, the FormField and deductions types), `@openreturn/engine/facts` (the fact vocabulary and row types),
 `@openreturn/engine/paths`, and `@openreturn/engine/scenarios` (test fixtures).
 A deep import does not resolve.
@@ -72,6 +77,7 @@ file to `coverage/index.html` (not committed).
 src/
 ├── index.ts          public API: evaluateScenario, renderForm, pendingInputs, readyToFile
 ├── pendingInputs.ts  the decision and fact keys the filed forms still need, the assumptions in use, readyToFile
+├── resultGaps.ts     the gaps that leave the tax, the payments, the refund or the amount owed blank
 ├── assumptions.ts    fillGaps: each assumption fills a fact key that has no fact
 ├── engine.ts         fixpoint evaluator (cross-form refs converge in ≤5 passes)
 ├── evaluateForms.ts  one pass of the forms: facts + decisions → filing info → every form

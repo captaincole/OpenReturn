@@ -20,6 +20,7 @@ import {
   type AnyFormField,
   type EvaluatedForm,
   type EvaluatedScenario,
+  type PendingInputs,
   type PriorYearWorkpaper,
   type RequiredAttachment,
   type ScenarioInputs,
@@ -32,6 +33,7 @@ import {
   refundOrOwed,
   type PaymentLines,
 } from "../../../cade/src/mastra/tools/core/refundOrOwed";
+import { stampUnfinished } from "../../../cade/src/mastra/tools/core/stampUnfinished";
 
 export interface SerializedField {
   fieldId: string;
@@ -82,6 +84,8 @@ export interface EngineEvaluationSummary {
   pendingFacts: string[];
   pendingDecisions: string[];
   pendingAssumptions: string[];
+  /** Why the return has no result, with nothing left to ask: it is not ready for review. */
+  notHandled: PendingInputs["notHandled"];
   pendingFactCount: number;
   pendingDecisionCount: number;
   money: MoneyHeadline;
@@ -232,6 +236,7 @@ export function serializeEvaluation(
     pendingFacts: pending.pendingFacts,
     pendingDecisions: pending.pendingDecisions,
     pendingAssumptions: pending.pendingAssumptions,
+    notHandled: pending.notHandled,
     pendingFactCount: pending.pendingFacts.length,
     pendingDecisionCount: pending.pendingDecisions.length,
     money: moneyOf(scenario),
@@ -279,8 +284,11 @@ async function renderLatest(
     request.formId,
     async () => request.blankPdfBytes,
   );
+  const filled = readyToFile(pendingInputs(latestScenario))
+    ? rendered.pdfBytes
+    : await stampUnfinished(rendered.pdfBytes);
   const elapsedMs = Math.round((performance.now() - start) * 10) / 10;
-  const pdfBytes = plainBytes(rendered.pdfBytes);
+  const pdfBytes = plainBytes(filled);
   return {
     id: request.id,
     ok: true,

@@ -234,8 +234,13 @@ describe("3468-F2: cost expensed under section 179 on the linked Form 4562 asset
     };
     return aram.facts.map((fact) => {
       if (fact.key === JOINERY_KEY) {
+        /* The assets give the depreciation, so no amount is stated beside them. */
         const business = fact.value as BusinessFactValue;
-        return { ...fact, value: { ...business, depreciation: { assets: [solarAsset] } } };
+        const expenses = { ...business.expenses, depreciation: undefined };
+        return {
+          ...fact,
+          value: { ...business, expenses, depreciation: { assets: [solarAsset] } },
+        };
       }
       if (fact.key === SOLAR_KEY) return { ...fact, value: linkedSolar };
       return fact;

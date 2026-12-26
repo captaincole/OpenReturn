@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { draftFilename } from "../../core/draftStatus";
 import type { FilingRecord, FilingStore } from "../../core/filingStore";
 import type {
   EngineEvaluationSummary,
@@ -20,17 +21,17 @@ function toObjectUrl(bytes: Uint8Array): string {
 function saveDraft(
   store: FilingStore,
   filing: FilingRecord,
-  taxYear: number,
+  summary: EngineEvaluationSummary,
   form: SerializedFormSummary,
   bytes: Uint8Array,
 ) {
   return store.saveUserDocument({
     filingId: filing.id,
     category: "drafts",
-    filename: `${taxYear}-${form.formId}.pdf`,
+    filename: draftFilename(summary, form.formId),
     mimeType: "application/pdf",
     bytes,
-    draftOf: { formId: form.shortId, taxYear },
+    draftOf: { formId: form.shortId, taxYear: summary.taxYear },
   });
 }
 
@@ -79,7 +80,7 @@ export function useFormPdf(
       onFilled();
       setPdfStatus(filledStatus(rendered));
       if (filing) {
-        await saveDraft(store, filing, summary.taxYear, activeForm, rendered.pdfBytes);
+        await saveDraft(store, filing, summary, activeForm, rendered.pdfBytes);
         onSavedDraft();
       }
     } catch (err) {
@@ -90,9 +91,9 @@ export function useFormPdf(
   }
 
   async function exportPdf() {
-    if (!pdfBytes || !activeForm || !kernel.blobs.saveExportPdf) return;
+    if (!pdfBytes || !summary || !activeForm || !kernel.blobs.saveExportPdf) return;
     const saved = await kernel.blobs.saveExportPdf(
-      `${summary?.taxYear ?? 2025}-${activeForm.formId}.pdf`,
+      draftFilename(summary, activeForm.formId),
       pdfBytes,
     );
     if (saved) setPdfStatus(`Exported to ${saved}`);

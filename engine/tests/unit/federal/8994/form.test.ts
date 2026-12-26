@@ -236,7 +236,10 @@ describe("Form 8994 and other credits", () => {
       ],
     );
     expect(run.files("form-8994")).toBe(false);
-    expect(run.value("form-3800", PART_III_4J_E)).toBe(2650);
+    /* The spouse's business is a gap on Schedule 1 line 3, and column (e) reads the income. */
+    expect(run.field("form-3800", PART_III_4J_E)).toMatchObject({
+      behindGap: { fieldId: "schedule-1.0.line.3" },
+    });
     expect(run.value("schedule-c", WAGES)).toBe(210000 - 2000);
   });
 

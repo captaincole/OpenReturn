@@ -1,5 +1,5 @@
 import type { EngineEvaluationSummary } from "../../engine/engineClient";
-import { formatMoney } from "../format";
+import { formatMoney, returnStatus } from "../format";
 
 /** Top financial strip — bold Spotify/Claude-scale KPIs */
 export function MoneyStrip(props: {
@@ -78,16 +78,16 @@ export function MoneyStrip(props: {
               background: summary?.readyToFile ? "var(--positive-fg)" : "var(--warning-fg)",
             }}
           />
-          <span className="text-[17px] font-semibold">
-            {summary?.readyToFile ? "Ready for review" : "In progress"}
-          </span>
+          <span className="text-[17px] font-semibold">{returnStatus(summary)}</span>
         </div>
         <div className="mt-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
           {!summary
             ? "Calculating…"
-            : stillNeeded === 0
-              ? "Every answer is in."
-              : `${stillNeeded} answers still needed`}
+            : returnStatus(summary) === "Unfinished"
+              ? "No result yet"
+              : stillNeeded === 0
+                ? "Every answer is in."
+                : `${stillNeeded} answers still needed`}
         </div>
       </div>
     </div>

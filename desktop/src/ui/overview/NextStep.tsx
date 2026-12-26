@@ -1,6 +1,7 @@
 import type { OpenQuestionRecord } from "../../core/filingStore";
 import type { EngineEvaluationSummary } from "../../engine/engineClient";
 import type { NavSection } from "../App";
+import { returnStatus, UNFINISHED_NOTE } from "../format";
 
 /** Readings on the document shelf that this return has not taken. */
 export function DocumentsToUse(props: {
@@ -35,6 +36,7 @@ export function NextStep(props: {
   onNavigate: (section: NavSection) => void;
 }) {
   const { summary, openQuestions, stillNeeded, onNavigate } = props;
+  const unfinished = returnStatus(summary) === "Unfinished";
   const unresolvedQuestions = openQuestions.filter((question) => question.status === "open");
   return (
     <div
@@ -45,15 +47,19 @@ export function NextStep(props: {
         <div className="text-[15px] font-semibold">
           {summary?.readyToFile
             ? "This return is ready for review."
-            : stillNeeded > 0
-              ? `Cade still needs ${stillNeeded} answers for this return.`
-              : "Cade is ready to continue this return."}
+            : unfinished
+              ? UNFINISHED_NOTE
+              : stillNeeded > 0
+                ? `Cade still needs ${stillNeeded} answers for this return.`
+                : "Cade is ready to continue this return."}
         </div>
         <div className="mt-0.5 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
           {unresolvedQuestions.length > 0
             ? `${unresolvedQuestions.length} open ${unresolvedQuestions.length === 1 ? "question waits" : "questions wait"} for you. `
             : ""}
-          Cade asks one thing at a time; you can also add a document.
+          {unfinished
+            ? "Continue with Cade to see what is missing."
+            : "Cade asks one thing at a time; you can also add a document."}
         </div>
       </div>
       <div className="flex shrink-0 gap-2">

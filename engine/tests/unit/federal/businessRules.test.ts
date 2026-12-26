@@ -249,7 +249,7 @@ describe("Schedule 1 line 3 (businessIncome)", () => {
       "a spouse's business, filing separately (community property is not modeled)",
       [business("rideshare"), spouseBusiness],
       "married_filing_separately",
-      undefined,
+      { ok: false, unsupported: true, reason: expect.stringContaining("spouse's business") },
     ],
     [
       "a business fact that cannot be read",
@@ -259,7 +259,7 @@ describe("Schedule 1 line 3 (businessIncome)", () => {
     ],
     ["no business", [], "single", undefined],
   ])("%s", (_, facts, status, expected) => {
-    expect(line3(facts, status)).toBe(expected);
+    expect(line3(facts, status)).toEqual(expected);
   });
 });
 

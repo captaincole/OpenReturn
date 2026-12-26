@@ -15,6 +15,7 @@ import {
 } from "../../facts/index.js";
 import { sum, sumOrBlank } from "../../money.js";
 import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { unsupported, type Unsupported } from "../../types.js";
 import { resolve2106Info } from "../2106/resolveInfo.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { resolve3903Info } from "../3903/resolveInfo.js";
@@ -350,16 +351,19 @@ function movingExpenses(inputs: ResolverInputs) {
  * on a joint return. One blank line 31, or a business fact that cannot be read,
  * leaves the total blank. On any other status a spouse's business belongs on the
  * spouse's return, but under community property part of it may belong here
- * (Form 8958, not modeled), so a spouse's business also leaves line 3 blank.
+ * (Form 8958, not modeled), so a spouse's business makes line 3 a gap.
  */
 function scheduleCTotal({
   businesses,
   spouseKeys,
   malformedKeys,
-}: ReturnType<typeof businessesOnReturn>): number | undefined {
-  if (businesses.length === 0 || spouseKeys.length > 0 || malformedKeys.length > 0) {
-    return undefined;
+}: ReturnType<typeof businessesOnReturn>): number | Unsupported | undefined {
+  if (spouseKeys.length > 0) {
+    return unsupported(
+      `${spouseKeys.join(", ")} is recorded as the spouse's business, and this return is not joint: it belongs on the spouse's return, and the part that community property can put here (Form 8958) is not figured.`,
+    );
   }
+  if (businesses.length === 0 || malformedKeys.length > 0) return undefined;
   const onReturn = businesses.map((business) => business.value);
   const profits = onReturn.map((business) => netProfit(business, onReturn));
   return profits.every((profit) => profit !== undefined) ? sum(...profits) : undefined;
