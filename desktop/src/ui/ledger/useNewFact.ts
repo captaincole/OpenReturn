@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { categoryFor } from "../../core/factCategory";
 import type { FilingRecord, FilingStore } from "../../core/filingStore";
 
 function parseFactValue(text: string): unknown {
@@ -25,7 +26,7 @@ export function useNewFact(
     event.preventDefault();
     if (!filing || !newKey.trim() || !newSource.trim()) return;
     await store.recordFact(filing.id, filing.taxYear, {
-      category: newCategory.trim() || "other",
+      category: categoryFor(newKey.trim(), newCategory.trim()),
       key: newKey.trim(),
       value: parseFactValue(newValue),
       sourceNote: newSource.trim(),
