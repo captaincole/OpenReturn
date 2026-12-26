@@ -316,4 +316,5 @@ export * from "./kinds/usviIncomeAllocation.js";
 export * from "./kinds/wages.js";
 export * from "./kinds/workOpportunity.js";
 export * from "./kinds/workValidSsn.js";
+export * from "./kinds/yearOverYearAnswer.js";
 export * from "./rows.js";

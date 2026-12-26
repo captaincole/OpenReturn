@@ -2,7 +2,8 @@
  * Form 2210-F rules, written by hand from irs-2210f-inst-2025 and the form face
  * (irs-2210f-face-2025); no answer key (QUESTIONS.md). Every line comes from one
  * outcome (outcome.ts → lines.ts). A gap makes every line unsupported; while an
- * answer waits, every line is blank and the form stays on the return.
+ * answer waits, line 10 and the lines after it are blank and the form stays on
+ * the return.
  */
 
 import { defineForm, type BindingFn } from "../../defineForm.js";
@@ -17,12 +18,13 @@ import type { Form2210F } from "./types.js";
 type Value = number | boolean | string;
 type Binding = (form: unknown, info: Form2210FFilingInfo) => Value | Unsupported | undefined;
 
-/* A Part I box or a Part II line, once the form is figured. */
-function fromLines(pick: (lines: Form2210FLines) => Value | undefined): Binding {
+/* A Part I box or a Part II line; while an answer waits, the lines before it (pendingInputs.ts reads line 9). */
+function fromLines(pick: (lines: Partial<Form2210FLines>) => Value | undefined): Binding {
   return (form, info) => {
     const outcome = form2210FOutcome(form as never, info);
+    if (outcome.kind === "not_filed") return undefined;
     if (outcome.kind === "gap") return unsupported(outcome.reason);
-    return outcome.kind === "figured" ? pick(outcome.lines) : undefined;
+    return outcome.lines && pick(outcome.lines);
   };
 }
 

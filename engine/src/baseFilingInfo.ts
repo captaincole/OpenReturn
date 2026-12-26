@@ -11,7 +11,7 @@ import {
   californiaFilingStatusOf,
   filingStatusOf,
   text,
-  type ResolverInputs,
+  type RecordedInputs,
 } from "./resolverInputs.js";
 import type { EngineDerivation } from "./types.js";
 import { phone, ssn, type FilingStatus, type Phone, type SSN } from "./values.js";
@@ -35,6 +35,12 @@ export interface BaseFilingInfo {
    * (facts/kinds/caRdp.ts). Form 540 reads this one.
    */
   californiaFilingStatus?: FilingStatus;
+  /*
+   * The keys of last year's joint amounts that no form of this return reads, set once
+   * the forms have settled (index.ts; worksheets/priorYear/amountsRead.ts). They are
+   * never asked.
+   */
+  jointAmountsNotRead?: readonly string[];
 
   taxpayerFirstName?: string;
   taxpayerMiddleInitial?: string;
@@ -69,7 +75,7 @@ export interface BaseFilingInfo {
   fullYearMEC?: boolean;
 }
 
-export function resolveBaseInfo(inputs: ResolverInputs): BaseFilingInfo {
+export function resolveBaseInfo(inputs: RecordedInputs): BaseFilingInfo {
   const filingStatus = filingStatusOf(inputs);
   const ssnRaw = text(inputs, "identity.ssn");
   const spouseSsnRaw = text(inputs, SPOUSE_KEYS.ssn);

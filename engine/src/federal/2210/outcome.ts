@@ -11,7 +11,7 @@ import { unsupported, type Unsupported } from "../../types.js";
 import type { Form1040FilingInfo } from "../1040/filingInfo.js";
 import { SECTION_1062_SHARE } from "../2210-f/lines.js";
 import type { Form2210Answers, Form2210FilingInfo } from "./filingInfo.js";
-import { form2210, type Form2210Inputs, type Form2210Result } from "./form.js";
+import { form2210, NO_BOXES, type Form2210Inputs, type Form2210Result } from "./form.js";
 import { partILines, type PartIInputs, type PartILines } from "./partI.js";
 import type { DatedPayment } from "./penaltyWorksheet.js";
 import {
@@ -27,7 +27,8 @@ export type Form2210Info = Form2210FilingInfo & Form1040FilingInfo;
 
 export type Form2210Outcome =
   | { kind: "not_filed" }
-  | { kind: "waiting" }
+  /* partI: lines 1 to 7, once the return's amounts are known and an answer waits. */
+  | { kind: "waiting"; partI?: PartILines }
   | { kind: "gap"; reason: string; partI?: PartILines }
   | { kind: "figured"; result: Form2210Result };
 
@@ -40,7 +41,11 @@ const filesForm2210 = (info: Form2210Info) => info.mustFile?.["form-2210"]?.valu
  * taxes weren't included" (irs-2210-inst-2025::sec::line-2::b01). The engine
  * reads (2) as: Part I without them shows no possible penalty.
  */
-function partIInputs(amounts: PartIReturnAmounts, answers: Form2210Answers, mfs: boolean) {
+function partIInputs(
+  amounts: PartIReturnAmounts,
+  answers: Form2210Answers,
+  info: Form2210Info,
+): PartIInputs {
   /*
    * Line 3 also takes "75 percent of the applicable net tax liability" of a
    * section 1062(a) election for this year (irs-2210-inst-2025::sec::line-3::b01).
@@ -53,7 +58,7 @@ function partIInputs(amounts: PartIReturnAmounts, answers: Form2210Answers, mfs:
     withholding: amounts.withholding,
     priorYearTax: answers.priorYearTax,
     priorYearAgi: answers.priorYearAgi,
-    marriedFilingSeparately: mfs,
+    marriedFilingSeparately: info.filingStatus === "married_filing_separately",
   };
   const required = partILines(base).line9MoreThanLine6 === true;
   const household = amounts.incomeTaxWithheld > 0 || required;
@@ -120,8 +125,8 @@ function formInputs(
   form: ReturnAccessor,
   info: Form2210Info,
   answers: Form2210Answers,
+  amounts: PartIReturnAmounts,
 ): Form2210Inputs | "waiting" | Unsupported {
-  const amounts = partIReturnAmounts(form, info);
   const waits =
     answers.jointReturn2024 === undefined ||
     (answers.noTwelveMonthReturn
@@ -131,9 +136,9 @@ function formInputs(
     answers.annualizedPeriodsIncomplete ||
     section1062DateWaits(answers);
   const paidWithReturn = returnPayment(form, answers);
-  if (!amounts || waits || !info.filingStatus || paidWithReturn === "waiting") return "waiting";
+  if (waits || paidWithReturn === "waiting") return "waiting";
   if (isUnsupported(paidWithReturn)) return paidWithReturn;
-  const partI = partIInputs(amounts, answers, info.filingStatus === "married_filing_separately");
+  const partI = partIInputs(amounts, answers, info);
   const lines = partILines(partI);
   const withholdingGap = datedWithholdingGap(answers, lines);
   if (withholdingGap) return unsupported(withholdingGap);
@@ -162,20 +167,57 @@ function formInputs(
   };
 }
 
+/*
+ * Lines 1 to 7 before any answer about 2024. With no 2024 tax, line 9 is at its
+ * highest, and so are the household employment taxes that count: a form that
+ * stops at line 4 or 7 here stops with any 2024 tax ("If less than $1,000, stop;
+ * you don't owe a penalty. Don't file Form 2210"; "The total tax shown on your
+ * 2025 return minus the amount of tax you paid through withholding is less than
+ * $1,000", irs-2210-inst-2025::sec::exceptions-to-the-penalty::b01).
+ */
+function linesBefore2024(
+  amounts: PartIReturnAmounts,
+  answers: Form2210Answers,
+  info: Form2210Info,
+): { partI: PartILines; stops: boolean } {
+  const {
+    line9,
+    line9MoreThanLine6: _,
+    ...partI
+  } = partILines(partIInputs(amounts, { ...answers, priorYearTax: undefined }, info));
+  return { partI, stops: line9 === undefined };
+}
+
 export function form2210Outcome(form: ReturnAccessor, info: Form2210Info): Form2210Outcome {
   if (!filesForm2210(info)) return { kind: "not_filed" };
   if (info.form2210Gap) return { kind: "gap", reason: info.form2210Gap };
   const gap = partIGap(form, info);
   if (gap) return { kind: "gap", reason: gap };
+  const answers = info.form2210;
+  const amounts = partIReturnAmounts(form, info);
+  if (!answers || !amounts || !info.filingStatus) return { kind: "waiting" };
+  const { partI, stops } = linesBefore2024(amounts, answers, info);
+  /*
+   * The 2024 tax or income of a new spouse is not known. Only line 8 can check box E, and
+   * without a box the form says "don't file Form 2210" and "Leave the penalty line on your
+   * return blank": "The IRS will figure any penalty ... and send you a bill"
+   * (irs-2210-face-2025::sec::face-part-ii::b01;
+   * irs-2210-inst-2025::sec::the-irs-will-figure-the-penalty-for::b01). So no form and no
+   * penalty go on this draft, and last year's workpaper leaves the form to the CPA.
+   */
+  if (stops || answers.priorYearLeftToCpa) {
+    return { kind: "figured", result: { partI, boxes: NO_BOXES } };
+  }
   /* Farm income and no answer yet to the two-thirds test: Form 2210 or Form 2210-F (resolveInfo.ts). */
-  if (!info.form2210 || info.form2210.farmerTestWaits) return { kind: "waiting" };
-  const inputs = formInputs(form, info, info.form2210);
-  if (inputs === "waiting") return { kind: "waiting" };
+  if (answers.farmerTestWaits) return { kind: "waiting", partI };
+  const inputs = formInputs(form, info, answers, amounts);
+  if (inputs === "waiting") return { kind: "waiting", partI };
   if ("unsupported" in inputs) {
-    const amounts = partIReturnAmounts(form, info);
-    const mfs = info.filingStatus === "married_filing_separately";
-    const partI = amounts && partILines(partIInputs(amounts, info.form2210, mfs));
-    return { kind: "gap", reason: inputs.reason, partI };
+    return {
+      kind: "gap",
+      reason: inputs.reason,
+      partI: partILines(partIInputs(amounts, answers, info)),
+    };
   }
   return { kind: "figured", result: form2210(inputs) };
 }

@@ -24,14 +24,17 @@ type Figured = PenaltyMethod & { line19: number };
 
 const COLUMNS = ["a", "b", "c", "d"] as const;
 
-/* Part I: printed when the form files; a gap before Part I makes it unsupported. */
+/*
+ * Part I: printed when the form files, as far as it goes while an answer waits
+ * (pendingInputs.ts reads line 7); a gap before Part I makes it unsupported.
+ */
 function partI(pick: (lines: PartILines) => Value | undefined): Binding {
   return (form, info) => {
     const outcome = form2210Outcome(form as never, info);
-    if (outcome.kind === "figured") return pick(outcome.result.partI);
-    if (outcome.kind === "gap")
-      return outcome.partI ? pick(outcome.partI) : unsupported(outcome.reason);
-    return undefined;
+    if (outcome.kind === "not_filed") return undefined;
+    const lines = outcome.kind === "figured" ? outcome.result.partI : outcome.partI;
+    if (lines) return pick(lines);
+    return outcome.kind === "gap" ? unsupported(outcome.reason) : undefined;
   };
 }
 

@@ -95,6 +95,24 @@ describe("pendingInputs", () => {
     });
   });
 
+  it("asks Form 2210's questions about 2024 last, until its line 7 is known", () => {
+    const penalty = (line7: DerivationResult<unknown>) =>
+      form(
+        "form-2210",
+        ok(true),
+        [field("form-2210.0.line.7_tax_less_withholding", line7)],
+        ["prior_year.federal_tax"],
+      );
+    const other = form("a", ok(true), [], ["wages.a"]);
+    expect(run([penalty(blocked({})), other]).pendingFacts).toEqual(["wages.a"]);
+    expect(run([penalty(ok(4_000)), other]).pendingFacts).toEqual([
+      "prior_year.federal_tax",
+      "wages.a",
+    ]);
+    /* Never left out: a return with nothing else to ask still waits for them. */
+    expect(run([penalty(blocked({}))]).pendingFacts).toEqual(["prior_year.federal_tax"]);
+  });
+
   it("ignores forms that do not file, and engine gaps", () => {
     const notFiled = form(
       "a",

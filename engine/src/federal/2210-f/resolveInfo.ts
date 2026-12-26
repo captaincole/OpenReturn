@@ -2,6 +2,7 @@ import {
   ESTIMATED_TAX_KEYS,
   FARMER_ESTIMATED_TAX_KEYS,
   getEstimatedTaxPaymentFacts,
+  isNewSpouseUnknown,
   isWaiverRequest,
   PRIOR_YEAR_KEYS,
 } from "../../facts/index.js";
@@ -137,6 +138,9 @@ function answersOf(inputs: ResolverInputs): Form2210FAnswers | undefined {
     noTwelveMonthReturn,
     noLiabilityFullYearResident: noTwelveMonthReturn ? noLiabilityException(inputs) : undefined,
     priorYearTax: noTwelveMonthReturn || priorYearTax === undefined ? undefined : priorYearTax,
+    priorYearLeftToCpa:
+      !noTwelveMonthReturn &&
+      isNewSpouseUnknown((key) => inputs.factByKey.get(key), PRIOR_YEAR_KEYS.federalTax),
     jointReturn2024: typeof joint === "boolean" ? joint : undefined,
     waiver: isWaiverRequest(request)
       ? { request, amount: num(inputs, ESTIMATED_TAX_KEYS.waiverAmount) }
@@ -151,7 +155,7 @@ function answersOf(inputs: ResolverInputs): Form2210FAnswers | undefined {
 
 /* The answers the form waits on once it files. */
 function required(answers: Form2210FAnswers | undefined): string[] {
-  if (!answers) return [];
+  if (!answers || answers.priorYearLeftToCpa) return [];
   const asked: Record<string, unknown> = {
     [PRIOR_YEAR_KEYS.filedJointReturn]: answers.jointReturn2024,
     [FARMER_ESTIMATED_TAX_KEYS.filedAndPaidByMarch2]: answers.filedAndPaidByMarch2,

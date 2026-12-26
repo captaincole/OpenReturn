@@ -285,7 +285,10 @@ export function priorYearWorkpaper(scenario: {
   facts: readonly TaxFactRow[];
   filingInfo: FilingInfo;
 }): PriorYearWorkpaper {
-  const priorRows = scenario.facts.filter((fact) => fact.key.startsWith("prior_year_return."));
+  /* A form that a replaced return left behind is null. */
+  const priorRows = scenario.facts.filter(
+    (fact) => fact.key.startsWith("prior_year_return.") && fact.value !== null,
+  );
   const byKey = new Map<string, TaxFactRow>(priorRows.map((fact) => [fact.key, fact]));
   const form1040 = byKey.get(PRIOR_YEAR_RETURN_KEYS.form1040)?.value as
     PriorYearForm1040FactValue | undefined;
@@ -298,7 +301,7 @@ export function priorYearWorkpaper(scenario: {
   const recurring = (byKey.get(PRIOR_YEAR_RETURN_KEYS.recurringSources)?.value ??
     null) as PriorYearRecurringSourcesFactValue | null;
 
-  const resolved = resolvePriorYearFacts([...scenario.facts]);
+  const resolved = resolvePriorYearFacts([...scenario.facts], scenario.filingInfo);
   const jurisdictions: Array<"federal" | "CA"> = [];
   if (form1040) jurisdictions.push("federal");
   if (form540) jurisdictions.push("CA");

@@ -17,28 +17,54 @@ import {
   type TaxFactRow,
 } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
-import { emit, emitPositive, type EmitContext } from "./emitContext.js";
+import { emit, emitPositive, emitShare, type EmitContext } from "./emitContext.js";
+import { dividesPayments, hasNewSpouse, isSplit } from "./filers.js";
 import { computePriorYearCaTax } from "./ftb5805PriorTax.js";
 
 function factVal<Value>(byKey: ReadonlyMap<string, TaxFactRow>, key: string): Value | undefined {
   return byKey.get(key)?.value as Value | undefined;
 }
 
-function resolveForm540Core(ctx: EmitContext, form540: PriorYearForm540FactValue): void {
+/* The amounts of FTB 5805: the 2024 tax and California AGI, what was withheld, and the lump-sum tax. */
+function resolveFtb5805Amounts(ctx: EmitContext, form540: PriorYearForm540FactValue): void {
   const tag = `${form540.returnYear} Form ${form540.returnForm.toUpperCase()}`;
+  if (hasNewSpouse(ctx.filers)) {
+    ctx.warnings.push(
+      `The ${tag} is not from both of this year's spouses. FTB 5805 needs the ${form540.returnYear} California tax and adjusted gross income of both, so it is not filled from this return.`,
+    );
+    return;
+  }
+  if (dividesPayments(ctx.filers)) {
+    /* No FTB text divides them. $500 is the limit of the form's own exception. */
+    ctx.warnings.push(
+      `FTB 5805 takes the tax, the withholding and the adjusted gross income of the joint ${tag} whole. With this filer's own part of them, its penalty can be smaller, or be owed where the couple's tax less withholding was under $500.`,
+    );
+  }
   emit(ctx, "other", PRIOR_YEAR_KEYS.caAgi, form540.lines.line17, `${tag} line 17`);
-
+  const { line34, line71, line73 } = form540.lines;
   const caTax = computePriorYearCaTax(form540);
   if (caTax.warning) ctx.warnings.push(caTax.warning);
   emit(ctx, "other", PRIOR_YEAR_KEYS.caTax, caTax.tax, `${tag} FTB 5805 line 5 worksheet`);
 
-  if (form540.lines.line71 !== undefined || form540.lines.line73 !== undefined) {
-    const withheld = roundDollars(sum(form540.lines.line71, form540.lines.line73));
+  if (line71 !== undefined || line73 !== undefined) {
+    const withheld = roundDollars(sum(line71, line73));
     emit(ctx, "other", PRIOR_YEAR_KEYS.caWithholding, withheld, `${tag} lines 71 & 73`);
   }
-  emitPositive(ctx, "other", PRIOR_YEAR_KEYS.caLumpSumTax, form540.lines.line34, `${tag} line 34`);
+  emitPositive(ctx, "other", PRIOR_YEAR_KEYS.caLumpSumTax, line34, `${tag} line 34`, false);
+}
+
+function resolveForm540Core(ctx: EmitContext, form540: PriorYearForm540FactValue): void {
+  const tag = `${form540.returnYear} Form ${form540.returnForm.toUpperCase()}`;
+  resolveFtb5805Amounts(ctx, form540);
   const overpayKey = CA_PAYMENT_KEYS.priorYearOverpaymentApplied;
-  emitPositive(ctx, "estimated_payments", overpayKey, form540.lines.line98, `${tag} line 98`);
+  emitPositive(
+    ctx,
+    "estimated_payments",
+    overpayKey,
+    form540.lines.line98,
+    `${tag} line 98`,
+    dividesPayments(ctx.filers),
+  );
 }
 
 function resolveCaCarryovers(ctx: EmitContext, byKey: ReadonlyMap<string, TaxFactRow>): void {
@@ -65,7 +91,7 @@ function resolveCaCarryovers(ctx: EmitContext, byKey: ReadonlyMap<string, TaxFac
 
   const ftb3805v = factVal<PriorYearFtb3805vFactValue>(byKey, PRIOR_YEAR_RETURN_KEYS.ftb3805v);
   if (ftb3805v && ftb3805v.carryovers.length > 0) {
-    emit(
+    emitShare(
       ctx,
       CA_NOL_CATEGORY,
       CA_NOL_KEYS.priorYearCarryovers,
@@ -81,7 +107,7 @@ function resolveCaAmt(ctx: EmitContext, byKey: ReadonlyMap<string, TaxFactRow>):
   const note = `${schedP.returnYear} Schedule P (540)`;
   emitPositive(ctx, "other", CA_PRIOR_YEAR_AMT_KEYS.amt, schedP.amt, note);
   emitPositive(ctx, "other", CA_PRIOR_YEAR_AMT_KEYS.creditCarryover, schedP.creditCarryover, note);
-  if (schedP.exclusions) {
+  if (schedP.exclusions && !isSplit(ctx.filers)) {
     emit(ctx, "other", CA_PRIOR_YEAR_AMT_KEYS.exclusions, schedP.exclusions, note);
   }
 }
