@@ -11,11 +11,8 @@
     "isolatedModules": true,
     "noEmit": true,
     "allowImportingTsExtensions": false,
-    "types": ["node"],
-    "paths": {
-      "@openreturn/sources": ["../sources/index.ts"]
-    }
+    "types": ["node"]
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts"],
-  "exclude": ["node_modules", ".mastra"]
+  "exclude": ["node_modules"]
 }

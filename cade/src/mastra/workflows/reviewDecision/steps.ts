@@ -9,6 +9,7 @@ import {
   setDecisionLatestRunId,
 } from "../../db/reviewRuns";
 import { listFactsByKeys, noteQuestion } from "../../db/taxFacts";
+import { workSignal } from "../../returnWork";
 import { noteConflictQuestion } from "./conflictQuestion";
 import { decisionJurisdictions } from "./jurisdictions";
 import {
@@ -84,28 +85,15 @@ export const initStep = createStep({
   },
 });
 
-/* Unset leaves Canon's default (3). The e2e pins 1: it tests the round trip, not the verdict. */
-function groundMaxIterations(): number | undefined {
-  const raw = process.env.CANON_GROUND_MAX_ITERATIONS;
-  if (!raw) return undefined;
-  const parsed = Number(raw);
-  if (!Number.isInteger(parsed) || parsed < 1)
-    throw new Error(`CANON_GROUND_MAX_ITERATIONS: not a count: ${raw}`);
-  return parsed;
-}
-
 export const groundStep = createStep({
   id: "ground",
   inputSchema: reviewCarrierSchema,
   outputSchema: reviewCarrierSchema,
   execute: async ({ inputData: carrier }) => {
     const scope = { userId: carrier.userId, filingId: carrier.filingId };
-    const run = await groundCanon({
-      decision: carrier.decision,
-      facts: carrier.facts,
-      maxIterations: groundMaxIterations(),
-      jurisdictions: carrier.jurisdictions,
-    });
+    const { decision, facts, jurisdictions } = carrier;
+    const deleted = workSignal(carrier.filingId);
+    const run = await groundCanon({ decision, facts, jurisdictions }, deleted);
     for (const step of run.log.steps) {
       await recordReviewStep(scope, {
         id: crypto.randomUUID(),

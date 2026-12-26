@@ -6,6 +6,7 @@
  */
 
 import type { z } from "zod";
+import { formYearText, type FormYearText } from "./formYears";
 import { mergeIntoBundle, type ExtractedGroupBundle } from "./mergeBundle";
 import { EXTRACT_RENDER_SCALE, pageParts } from "./pdfPages";
 import type { ReaderTools } from "./readerTools";
@@ -31,11 +32,11 @@ const SHARED_VISION_RULES = `Rules:
 - Use plain numbers for dollar amounts (481105, not "$481,105").
 - NEVER extract bank routing/account numbers, IP PINs, or preparer PTINs.`;
 
-const PROMPTS: Record<ExtractionGroupKind, string> = {
+const promptsFor = (text: FormYearText): Record<ExtractionGroupKind, string> => ({
   federal_core: `Extract the prior-year Federal Form 1040 (pages 1–2) and attached Schedule 2 / Schedule 3 lines.
 Pay close attention to checked boxes: filing status, age 65+/blind checkboxes ("Were born before..." / "Is blind"), spouse itemizes separate, and digital assets Yes/No.
-Set itemized = "no" if Form 1040 line 12 equals the 2024 standard deduction ($14,600 single/MFS, $29,200 MFJ/QSS, $21,900 HOH, plus $1,550 per age/blind box for married or $1,950 for single/HOH — e.g. MFJ with 2 boxes = $32,300), even if a Schedule A is also attached for comparison.
-Read line 36 (amount of overpayment applied to next year's estimated tax) and every non-zero Schedule 2 line (lines 4, 9, 11, 12, 17a–z, 21) carefully.
+Set itemized = "no" if Form 1040 ${text.deductionLine} equals ${text.standardDeduction}, even if a Schedule A is also attached for comparison.
+${text.movedLines}Read line 36 (amount of overpayment applied to next year's estimated tax) and every non-zero Schedule 2 line (lines 4, 9, 11, 12, 17a–z, 21) carefully.
 ${SHARED_VISION_RULES}`,
 
   federal_schedule_1: `Extract the prior-year Federal Schedule 1 (Form 1040) Part I (Additional Income) and Part II (Adjustments to Income):
@@ -43,11 +44,11 @@ ${SHARED_VISION_RULES}`,
 - Part II: line13 (HSA), line15 (deductible SE tax), line16 (SEP/SIMPLE), line17 (SE health insurance), line20 (IRA), line21 (student loan interest), line26 (total adjustments).
 ${SHARED_VISION_RULES}`,
 
-  federal_itemized: `Extract 2024 Schedule A, Form 4952 line 7 (disallowed investment interest carryover), and any charitable contribution carryover schedule shown on these pages.
+  federal_itemized: `Extract ${text.year}Schedule A, Form 4952 line 7 (disallowed investment interest carryover), and any charitable contribution carryover schedule shown on these pages.
 Check Schedule A box 5a carefully: set electedGeneralSalesTax = "yes" ONLY if the box next to line 5a ("general sales taxes") is checked.
 ${SHARED_VISION_RULES}`,
 
-  federal_capital_gains: `Extract 2024 Schedule D lines (6, 7, 14, 15, 16, 18, 19, 21) AND any printed Capital Loss Carryover Worksheet (short-term carryover to 2025, long-term carryover to 2025).
+  federal_capital_gains: `Extract ${text.year}Schedule D lines (6, 7, 14, 15, 16, 18, 19, 21) AND any printed Capital Loss Carryover Worksheet (short-term carryover to ${text.nextYear}, long-term carryover to ${text.nextYear}).
 Losses printed in parentheses (e.g. (3,000)) must be negative on Schedule D lines 7, 15, 16, 21; carryover amounts in printedShortTermCarryover/printedLongTermCarryover should be positive numbers.
 ${SHARED_VISION_RULES}`,
 
@@ -72,13 +73,13 @@ ${SHARED_VISION_RULES}`,
 ${SHARED_VISION_RULES}`,
 
   california_core: `Extract the prior-year California Form 540 / 540NR and any California carryover forms on these pages:
-- Form 540 / 540NR lines (17 CA AGI, 19 taxable income, 31, 34 lump-sum tax, 48, 61 AMT, 62 Mental Health, 63, 64 total tax, 71 & 73 withholding, 97, 98 applied to 2025 estimated tax, 100)
-- Schedule D (540) California capital loss carryover to 2025 (positive)
+- Form 540 / 540NR lines (17 CA AGI, 19 taxable income, 31, 34 lump-sum tax, 48, 61 AMT, 62 Mental Health, 63, 64 total tax, 71 & 73 withholding, 97, 98 applied to ${text.nextYear} estimated tax, 100)
+- Schedule D (540) California capital loss carryover to ${text.nextYear} (positive)
 - FTB 3526 line 7 (CA investment interest carryover)
 - Schedule P (540) AMT (Part II line 26) and AMT credit carryover (Part III line 10 col d)
 - FTB 3805V Part III NOL carryover rows
 ${SHARED_VISION_RULES}`,
-};
+});
 
 const SCHEMAS: Record<ExtractionGroupKind, z.ZodType> = {
   federal_core: federalCoreExtractSchema,
@@ -109,7 +110,7 @@ export async function extractFormGroup(
   });
   const judged = await tools.ask({
     name: `prior-year-${group.id}`,
-    instructions: PROMPTS[group.kind],
+    instructions: promptsFor(formYearText(taxYear))[group.kind],
     parts: [{ type: "text", text: prompt }, ...pages],
     schema: SCHEMAS[group.kind],
   });

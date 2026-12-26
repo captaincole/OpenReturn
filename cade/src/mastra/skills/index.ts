@@ -68,6 +68,3 @@ export const topicSkills = [
   priorYearReturnSkill,
   pwaVerificationSkill,
 ];
-
-/* The skills, in the shape an agent's `skills` setting takes. */
-export const topicSkillList = topicSkills.map((topic) => topic.skill);

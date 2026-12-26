@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 /*
  * There is no RLS: every domain helper takes a Scope and writes its own WHERE clauses.
- * Set APP_DB_PATH: the module-relative default resolves differently in Mastra's bundle.
+ * APP_DB_PATH names another file; the tests use a throwaway one.
  */
 
 const MODULE_DIR = dirname(fileURLToPath(import.meta.url)); // …/src/mastra/db
