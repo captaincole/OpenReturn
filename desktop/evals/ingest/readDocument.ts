@@ -73,20 +73,21 @@ async function readInto(
     error = (err instanceof Error ? err.message : String(err)).slice(0, 300);
   }
   const latencyMs = Date.now() - started;
+  const work = await workIn(kernel, filing);
+  return { facts: await store.listFacts(filing.id), ...work, latencyMs, replyText, error };
+}
+
+/* What the trace of the reading says: the readers Cade called, and the tokens. */
+async function workIn(kernel: DesktopKernel, filing: FilingRecord) {
   const [turn] = await listTurns(kernel.db, filing.id);
   const steps = turn?.steps ?? [];
   const tokens = (side: "input" | "output") =>
     steps.reduce((sum, step) => sum + (step.tokens?.[side] ?? 0), 0);
-  const facts = await store.listFacts(filing.id);
   return {
-    facts,
     toolCalls: steps
       .filter((step) => step.kind === "tool" && step.name.startsWith("ingest"))
       .map((step) => step.name),
-    latencyMs,
     inputTokens: tokens("input"),
     outputTokens: tokens("output"),
-    replyText,
-    error,
   };
 }
