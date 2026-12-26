@@ -5,8 +5,15 @@
  * involved (marital.ts).
  */
 
-import { NOL_KEYS, type NolCarrybackYearValue } from "../../facts/index.js";
+import {
+  getNolCarryoverRows,
+  getNolSpousesMarriedAllYears,
+  NOL_KEYS,
+  type NolCarrybackYearValue,
+} from "../../facts/index.js";
+import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
 import type { FilingStatus } from "../../values.js";
+import { carryoverTotals } from "./carryforward.js";
 import { asksMarriedAllYears } from "./marital.js";
 
 export type CarrybackYears = Array<[string, NolCarrybackYearValue | undefined]>;
@@ -65,4 +72,21 @@ export function form172MissingInputs(asked: AskedAnswers): string[] {
     asked.marriedAllYears === undefined &&
     asksMarriedAllYears(asked.status, asked.hasCarryovers, carryback);
   return [...partII, ...(marital ? [NOL_KEYS.spousesMarriedAllYears] : [])];
+}
+
+/*
+ * Schedule 1 must ask even when no 2025 loss files a Form 172. A malformed
+ * answer needs the years and amounts again, not just a gap on line 8a.
+ */
+export function carryoverQuestions(inputs: ResolverInputs): string[] {
+  const rows = getNolCarryoverRows(inputs.facts);
+  if (rows === undefined) return [];
+  if (rows === null) return [NOL_KEYS.carryovers];
+  const totals = carryoverTotals(rows);
+  if (typeof totals === "string") return [NOL_KEYS.carryovers];
+  const hasLoss = totals.before2018 > 0 || totals.from2018 > 0;
+  return asksMarriedAllYears(filingStatusOf(inputs), hasLoss, undefined) &&
+    getNolSpousesMarriedAllYears(inputs.facts) === undefined
+    ? [NOL_KEYS.spousesMarriedAllYears]
+    : [];
 }

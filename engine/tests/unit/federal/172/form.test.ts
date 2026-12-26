@@ -13,7 +13,6 @@ import {
   type NolCarryoverRow,
 } from "../../../../src/facts/index.js";
 import type { AIDecisionRow, TaxFactRow } from "../../../../src/facts/rows.js";
-import { AGI_ITEMS_GAP } from "../../../../src/federal/schedule-1/nolDeduction.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { decisionRow } from "../../../helpers/fixtureBuilders.js";
 import { galinaScenario as galina } from "../../../scenarios/synthetic/galina/index.js";
@@ -186,19 +185,17 @@ describe("Schedule 1 line 8a without Form 172 (wren, no loss)", () => {
     ).toBe(4000);
   });
 
-  it("is a gap, and so are lines 9 and 10, when an item depends on AGI", () => {
+  it("carries the deduction to lines 9 and 10 with taxable Social Security", () => {
     const ssa = row(wren, "retirement", makeSocialSecurityFactKey("ssa"), {
       payerName: "Social Security Administration",
       box3: 6000,
       box5: 6000,
     });
     const run = withCarryover([{ yearOfLoss: 2021, carryoverTo2025: 4000 }], [ssa]);
-    expect(run.field("schedule-1", LINE_8A)).toMatchObject({
-      unsupported: true,
-      reason: AGI_ITEMS_GAP,
-    });
-    expect(run.field("schedule-1", "0.line.9")).toMatchObject({ unsupported: true });
-    expect(run.field("schedule-1", "0.line.10")).toMatchObject({ unsupported: true });
+    expect(run.value("schedule-1", LINE_8A)).toBe(4000);
+    expect(run.value("schedule-1", "0.line.9")).toBe(-4000);
+    expect(run.value("schedule-1", "0.line.10")).toBe(-4000);
+    expect(run.value("form-1040", "line.11a")).toBe(48600);
   });
 
   it("a row that is not well formed makes line 8a a gap", () => {

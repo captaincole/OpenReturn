@@ -15,6 +15,7 @@ import {
 } from "../../facts/index.js";
 import { sum, sumOrBlank } from "../../money.js";
 import { filingStatusOf, num, resolveMustFile, type ResolverInputs } from "../../resolverInputs.js";
+import { carryoverQuestions } from "../172/answers.js";
 import { resolve2106Info } from "../2106/resolveInfo.js";
 import { resolve2555Info } from "../2555/resolveInfo.js";
 import { resolve3903Info } from "../3903/resolveInfo.js";
@@ -205,6 +206,7 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
       "schedule-1": [
         ...(answers.missingInputs?.["schedule-1"] ?? []),
         ...studentLoan.missing,
+        ...carryoverQuestions(inputs),
         ...canceledDebt.missing,
         ...remaining.missing,
         ...(line8lOpen ? [OTHER_INCOME_KEYS.personalPropertyRental] : []),

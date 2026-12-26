@@ -2,18 +2,13 @@
  * Schedule 1 line 8a's 80% limit reads taxable income before the NOL deduction
  * (172-F8): "80% of the excess (if any) of taxable income computed without
  * regard to deductions for NOLs" (irs-172-inst-2025::sec::how-to-carry-an-nol-back-or-forward::b02).
- * A line it adds that is a gap, or an item figured from AGI that reads line
- * 8a, leaves the limit unknown.
+ * A gap on the return without the loss must still explain the stop.
  */
 
 import { describe, expect, it } from "vitest";
 import { makeFarmFactKey, NOL_KEYS, type FarmFactValue } from "../../../../src/facts/index.js";
 import type { TaxFactRow } from "../../../../src/facts/rows.js";
-import {
-  AGI_ITEMS_GAP,
-  line8a,
-  type Info,
-} from "../../../../src/federal/schedule-1/nolDeduction.js";
+import { line8a } from "../../../../src/federal/schedule-1/nolDeduction.js";
 import { evaluateScenario } from "../../../../src/index.js";
 import { farm } from "../../../scenarios/synthetic/galina/facts.js";
 import { wrenScenario as wren } from "../../../scenarios/synthetic/wren/index.js";
@@ -50,26 +45,21 @@ describe("a gap on a line the limit adds", () => {
       result.forms.get("schedule-1")?.fields.find((each) => each.fieldId === `schedule-1.${id}`)
         ?.result;
     expect(field("0.line.6")).toMatchObject({ ok: false, unsupported: true });
-    expect(field("0.line.8a")).toMatchObject({ ok: false });
+    const farmLine = field("0.line.6");
+    if (!farmLine || farmLine.ok) throw new Error("Expected a farm loss gap");
+    expect(field("0.line.8a")).toMatchObject({
+      ok: false,
+      unsupported: true,
+      reason: expect.stringContaining(farmLine.reason),
+    });
   });
 });
 
-describe("a performing artist's expenses", () => {
-  /* Test 4 of a qualified performing artist reads AGI, and AGI takes line 8a off. */
-  const info = {
-    nolCarryovers: [{ yearOfLoss: 2021, carryoverTo2025: 4000 }],
-    mustFile: { "form-2106": { value: true } },
-    form2106Totals: {
-      scheduleOne: 0,
-      performingArts: 3000,
-      impairment: 0,
-      excessReimbursement: 0,
-      depreciation: false,
-    },
-  } as unknown as Info;
-
-  it("make the limit a gap", () => {
-    const form = { "form-1040.line.12e": 15750, "form-1040.line.1z": 15000 };
-    expect(line8a(form, info)).toMatchObject({ unsupported: true, reason: AGI_ITEMS_GAP });
+it("cannot substitute the current return when the pass without the loss is missing", () => {
+  const info = { nolCarryovers: [{ yearOfLoss: 2021, carryoverTo2025: 4000 }] };
+  const form = { "form-1040.line.12e": 15750, "form-1040.line.1z": 15000 };
+  expect(line8a(form, info)).toMatchObject({
+    unsupported: true,
+    reason: expect.stringContaining("without the NOL"),
   });
 });

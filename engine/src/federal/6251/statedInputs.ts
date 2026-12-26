@@ -6,6 +6,7 @@
 import { AMT_ADJUSTMENT_KEYS, PRIOR_YEAR_KEYS, readAmtWellGroup } from "../../facts/index.js";
 import { roundDollars, sum } from "../../money.js";
 import { num, type ResolverInputs } from "../../resolverInputs.js";
+import type { EvaluatedForm } from "../../types.js";
 import { resolve1116Info } from "../1116/resolveInfo.js";
 import { k1ItemsWithRoute, receivedOnReturn } from "../passThrough/receipts.js";
 import type { AmtStatedAdjustments, TrustAmtItems } from "./filingInfo.js";
@@ -43,6 +44,8 @@ export function statedAdjustments(inputs: ResolverInputs): AmtStatedAdjustments 
       ([, value]) => value !== undefined,
     ),
   ) as AmtStatedAdjustments;
+  // Line 2f takes the incoming loss as a positive amount, or zero for none.
+  if ((numbers.atnolCarryover ?? 0) < 0) delete numbers.atnolCarryover;
   const oilGasWells = readAmtWellGroup(inputs.factByKey.get(AMT_ADJUSTMENT_KEYS.oilGasWells));
   const geothermalWells = readAmtWellGroup(
     inputs.factByKey.get(AMT_ADJUSTMENT_KEYS.geothermalWells),
@@ -54,6 +57,26 @@ export function statedAdjustments(inputs: ResolverInputs): AmtStatedAdjustments 
     ...(geothermalWells ? { geothermalWells } : {}),
     ...(typeof producer === "boolean" ? { independentProducer: producer } : {}),
   };
+}
+
+/*
+ * Line 2e adds back the regular deduction. Line 2f uses a separately figured
+ * loss (irs-6251-inst-2025::sec::line-2f-alternative-tax-net-operating-loss::b01).
+ * Ask on the filed form, after the filing test and the regular 80% limit.
+ * A carryover alone does not mean the return deducted anything.
+ */
+export function askForAtnolCarryover(
+  form: EvaluatedForm | undefined,
+  adjustments: AmtStatedAdjustments | undefined,
+): void {
+  if (!form?.mustFile.ok || !form.mustFile.value || adjustments?.atnolCarryover !== undefined)
+    return;
+  const added = form.fields.find(
+    (field) => field.fieldId === "form-6251.0.line.2e_net_operating_loss_deduction",
+  )?.result;
+  if (added?.ok && typeof added.value === "number" && added.value > 0) {
+    form.missingInputs.push(AMT_ADJUSTMENT_KEYS.atnolCarryover);
+  }
 }
 
 /* Line 2t asks whether the producer is independent only for oil and gas wells. */

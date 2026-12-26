@@ -1,4 +1,5 @@
 import {
+  AMT_ADJUSTMENT_KEYS,
   type DisasterRetirementFactValue,
   type EarlierForm8915F,
   EIC_KEYS,
@@ -6,6 +7,7 @@ import {
   type HomePurchaseDistribution,
   isDisasterRetirementFactKey,
   makeDisasterRetirementFactKey,
+  NOL_KEYS,
   type PlanAndIraAmounts,
   type QualifiedDisaster,
 } from "@openreturn/engine/facts";
@@ -112,6 +114,32 @@ describe("topic skills", () => {
     expect(instructions).toContain(makeDisasterRetirementFactKey(""));
     expect(isDisasterRetirementFactKey(makeDisasterRetirementFactKey("taxpayer-2025"))).toBe(true);
     expect(instructions).toContain(makeDisasterRetirementFactKey("taxpayer-2025"));
+  });
+
+  it("tells Cade how to record an old loss and ask for its papers", () => {
+    const skill = topicSkills.find((topic) => topic.skill.name === "net-operating-loss");
+    expect(skill?.skill.description).toContain("NOL");
+    for (const field of [
+      NOL_KEYS.carryovers,
+      "yearOfLoss",
+      "carryoverTo2025",
+      "excessBusinessLossQbi",
+      NOL_KEYS.spousesMarriedAllYears,
+      "Form 172",
+      "80%",
+      "attach-document",
+    ])
+      expect(skill?.skill.instructions).toContain(field);
+  });
+
+  it("asks for the separate AMT carryover from last year's Form 6251 records", () => {
+    const skill = topicSkills.find((topic) => topic.skill.name === "net-operating-loss")?.skill;
+    expect(skill?.description).toContain(AMT_ADJUSTMENT_KEYS.atnolCarryover);
+    expect(skill?.instructions).toContain(AMT_ADJUSTMENT_KEYS.atnolCarryover);
+    expect(skill?.instructions).toContain("last year's Form 6251");
+    expect(skill?.instructions).toContain("provisional");
+    expect(skill?.instructions).toContain("90%");
+    expect(skill?.instructions).toMatch(/can differ|may differ|not always/i);
   });
 
   it("gives each skill its own name", () => {

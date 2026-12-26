@@ -1,5 +1,6 @@
 import type { NolCarrybackYearValue, NolCarryoverRow } from "../../facts/index.js";
 import type { BaseFilingInfo } from "../../filingInfo.js";
+import type { Amount } from "./lines.js";
 
 /* What Form 172 reads besides other forms' lines; resolve172Info fills it when the form files. */
 export interface Form172Figures {
@@ -36,6 +37,8 @@ export interface Form172FilingInfo extends BaseFilingInfo {
   form172?: Form172Figures;
   /* Schedule 1 line 8a: the NOLs carried to 2025, whether or not Form 172 files; undefined when none is stated. */
   nolCarryovers?: NolCarryoverRow[];
+  /* Taxable income from the settled return without carryovers, before the QBI deduction. */
+  nolLimitIncome?: Amount;
   /* Why the carryover answer cannot be read. */
   nolCarryoverGap?: string;
   /* The spouses were married to each other in every year involved (marital.ts); undefined when not stated. */
