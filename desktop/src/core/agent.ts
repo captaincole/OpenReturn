@@ -8,11 +8,19 @@
  * - Easy for any user + coding LLM to inspect, customize, or extend.
  */
 
+import { workSignal } from "../../../cade/src/mastra/returnWork";
 import type { DesktopKernel } from "../kernel/types";
 import { fileLoader, rememberFile, withFiles } from "./conversationFiles";
-import { streamModelTurn, type LlmMessage, type LlmToolCall, type ModelConfig } from "./llm";
+import {
+  streamModelTurn,
+  type LlmMessage,
+  type LlmToolCall,
+  type LlmTurnResult,
+  type ModelConfig,
+} from "./llm";
 import { ThreadMemoryStore, type WorkingMemory } from "./memory";
-import { ToolAndSkillRegistry, zodToParameters, type ToolContext } from "./tools";
+import { ToolAndSkillRegistry, zodToParameters, type AgentTool, type ToolContext } from "./tools";
+import { TurnTrace } from "./trace";
 
 export type AgentEvent =
   | { type: "text-delta"; delta: string }
@@ -35,7 +43,6 @@ export interface RunAgentTurnArgs {
   attachment?: { documentId: string; filename: string };
   maxSteps?: number;
   onEvent?: (event: AgentEvent) => void;
-  signal?: AbortSignal;
 }
 
 function makeId(prefix: string): string {
@@ -63,134 +70,180 @@ function storedToLlmMessages(
   }));
 }
 
-export async function runAgentTurn(args: RunAgentTurnArgs): Promise<{
+interface TurnOutcome {
   finalText: string;
   steps: number;
   loadedTools: string[];
-}> {
-  const { kernel, memory, registry, model, systemPrompt, threadId, conversation, ctx, userText } =
-    args;
-  const maxSteps = args.maxSteps ?? 12;
+}
 
+/** Runs one turn of Cade and keeps its trace, also when the turn fails. */
+export async function runAgentTurn(args: RunAgentTurnArgs): Promise<TurnOutcome> {
+  const trace = await TurnTrace.start(args.kernel.db, {
+    filingId: args.ctx.filingId,
+    conversation: args.conversation,
+    message: args.userText,
+    model: `${args.model.provider}/${args.model.model}`,
+  });
+  try {
+    const outcome = await runSteps(args, trace);
+    await trace.end(outcome.finished ? undefined : `Stopped after ${outcome.steps} steps.`);
+    return outcome;
+  } catch (err) {
+    await trace.end(err);
+    throw err;
+  }
+}
+
+/* The message is stored first, so the conversation has it also when the turn fails. */
+async function storeUserMessage(args: RunAgentTurnArgs): Promise<void> {
+  const { kernel, memory, attachment, threadId, userText } = args;
   await memory.ensureTables();
-  await memory.ensureThread(threadId, ctx.filingId, conversation);
-
-  /* Persist user message first so thread history survives crashes/restarts. */
-  const userMsgId = makeId("msg-u");
+  await memory.ensureThread(threadId, args.ctx.filingId, args.conversation);
+  const id = makeId("msg-u");
   await memory.appendMessage({
-    id: userMsgId,
+    id,
     threadId,
     role: "user",
-    content: args.attachment ? `[Attached ${args.attachment.filename}]\n${userText}` : userText,
+    content: attachment ? `[Attached ${attachment.filename}]\n${userText}` : userText,
     toolCallsJson: null,
     toolCallId: null,
     toolName: null,
   });
+  if (attachment) await rememberFile(kernel.db, id, attachment.documentId);
+}
 
-  if (args.attachment) await rememberFile(kernel.db, userMsgId, args.attachment.documentId);
-  const loadFile = fileLoader(kernel, model);
+/* What stays the same from one step of a turn to the next. */
+interface Turn {
+  args: RunAgentTurnArgs;
+  trace: TurnTrace;
+  signal: AbortSignal;
+  loadFile: ReturnType<typeof fileLoader>;
+  /** Grows when Cade calls load_tool. */
+  loadedTools: Set<string>;
+  metaTools: Map<string, AgentTool>;
+}
 
-  const loadedTools = await memory.getLoadedTools(threadId);
-  const metaTools = new Map(registry.createMetaTools(loadedTools).map((tool) => [tool.name, tool]));
+/** Asks the model for the next step, with the conversation so far, and stores its answer. */
+async function askModel(turn: Turn): Promise<LlmTurnResult> {
+  const { args, trace, signal, loadFile, loadedTools, metaTools } = turn;
+  const { kernel, memory, registry, threadId } = args;
+  const rawHistory = await memory.listMessages(threadId);
+  const history = await withFiles(kernel.db, storedToLlmMessages(rawHistory), loadFile);
+  const workingMemory = await memory.getWorkingMemory(threadId);
+  const system = [
+    args.systemPrompt,
+    registry.renderSkillIndex(),
+    renderWorkingMemoryBlock(workingMemory),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  const tools = [
+    ...Array.from(metaTools.values()).map((tool) => ({
+      name: tool.name,
+      description: tool.description,
+      parameters: zodToParameters(tool.inputSchema),
+    })),
+    ...registry.activeToolSchemas(loadedTools),
+  ];
 
-  let finalText = "";
-  let step = 0;
-
-  while (step < maxSteps) {
-    step += 1;
-    const rawHistory = await memory.listMessages(threadId);
-    const history = await withFiles(kernel.db, storedToLlmMessages(rawHistory), loadFile);
-    const workingMemory = await memory.getWorkingMemory(threadId);
-
-    const dynamicSystem = [
-      systemPrompt,
-      registry.renderSkillIndex(),
-      renderWorkingMemoryBlock(workingMemory),
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-
-    const activeTools = [
-      ...Array.from(metaTools.values()).map((tool) => ({
-        name: tool.name,
-        description: tool.description,
-        parameters: zodToParameters(tool.inputSchema),
-      })),
-      ...registry.activeToolSchemas(loadedTools),
-    ];
-
-    const turn = await streamModelTurn({
+  const offered = { messages: history.length, tools: tools.map((tool) => tool.name) };
+  const answer = await trace.modelCall(offered, () =>
+    streamModelTurn({
       transport: kernel.llm,
-      config: model,
-      system: dynamicSystem,
+      config: args.model,
+      system,
       messages: history,
-      tools: activeTools,
+      tools,
       onEvent: (event) => {
         if (event.type === "text-delta") {
           args.onEvent?.({ type: "text-delta", delta: event.delta });
         }
       },
-      signal: args.signal,
-    });
+      signal,
+    }),
+  );
+  signal.throwIfAborted();
+  await memory.appendMessage({
+    id: makeId("msg-a"),
+    threadId,
+    role: "assistant",
+    content: answer.text,
+    toolCallsJson: answer.toolCalls.length > 0 ? JSON.stringify(answer.toolCalls) : null,
+    toolCallId: null,
+    toolName: null,
+  });
+  return answer;
+}
 
-    await memory.appendMessage({
-      id: makeId("msg-a"),
-      threadId,
-      role: "assistant",
-      content: turn.text,
-      toolCallsJson: turn.toolCalls.length > 0 ? JSON.stringify(turn.toolCalls) : null,
-      toolCallId: null,
-      toolName: null,
-    });
+/** Runs one tool. A fault is a result that Cade reads, never an error that ends the turn. */
+async function resultOf(toolCall: LlmToolCall, tool: AgentTool | undefined, ctx: ToolContext) {
+  if (toolCall.problem) return { error: toolCall.problem };
+  if (!tool) return { error: `Unknown tool "${toolCall.name}". Call load_tool first if lazy.` };
+  const parsed = tool.inputSchema.safeParse(toolCall.arguments);
+  if (!parsed.success) return { error: `Invalid arguments: ${parsed.error.message}` };
+  try {
+    return await tool.execute(parsed.data, ctx);
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
+}
 
-    if (turn.text) finalText = turn.text;
+async function runToolCall(turn: Turn, toolCall: LlmToolCall): Promise<void> {
+  const { args, trace, loadedTools, metaTools } = turn;
+  const { memory, registry, threadId } = args;
+  args.onEvent?.({ type: "tool-start", toolCall });
+  const tool = metaTools.get(toolCall.name) ?? registry.getTool(toolCall.name);
+  const result = await trace.toolCall(toolCall.name, toolCall.arguments, () =>
+    resultOf(toolCall, tool, args.ctx),
+  );
 
-    if (turn.toolCalls.length === 0) {
-      args.onEvent?.({ type: "step-complete", step });
-      break;
+  /* Persist any newly activated lazy tools immediately. */
+  if (toolCall.name === "load_tool") await memory.setLoadedTools(threadId, loadedTools);
+
+  args.onEvent?.({ type: "tool-result", toolCallId: toolCall.id, name: toolCall.name, result });
+  await memory.appendMessage({
+    id: makeId("msg-t"),
+    threadId,
+    role: "tool",
+    content: JSON.stringify(result),
+    toolCallsJson: null,
+    toolCallId: toolCall.id,
+    toolName: toolCall.name,
+  });
+}
+
+async function runSteps(
+  args: RunAgentTurnArgs,
+  trace: TurnTrace,
+): Promise<TurnOutcome & { finished: boolean }> {
+  const maxSteps = args.maxSteps ?? 12;
+  const signal = workSignal(args.ctx.filingId);
+  await storeUserMessage(args);
+  const loadFile = fileLoader(args.kernel, args.model);
+  const loadedTools = await args.memory.getLoadedTools(args.threadId);
+  const metaTools = new Map(
+    args.registry.createMetaTools(loadedTools).map((tool) => [tool.name, tool]),
+  );
+  const turn: Turn = { args, trace, signal, loadFile, loadedTools, metaTools };
+
+  let finalText = "";
+  let step = 0;
+  /* False when the turn used its last step and the model still asked for a tool. */
+  let finished = false;
+  while (step < maxSteps && !finished) {
+    signal.throwIfAborted();
+    step += 1;
+    const answer = await askModel(turn);
+    if (answer.text) finalText = answer.text;
+    for (const toolCall of answer.toolCalls) {
+      signal.throwIfAborted();
+      await runToolCall(turn, toolCall);
     }
-
-    for (const toolCall of turn.toolCalls) {
-      args.onEvent?.({ type: "tool-start", toolCall });
-      const tool = metaTools.get(toolCall.name) ?? registry.getTool(toolCall.name);
-
-      let result: unknown;
-      if (!tool) {
-        result = { error: `Unknown tool "${toolCall.name}". Call load_tool first if lazy.` };
-      } else {
-        const parsed = tool.inputSchema.safeParse(toolCall.arguments);
-        if (!parsed.success) {
-          result = { error: `Invalid arguments: ${parsed.error.message}` };
-        } else {
-          try {
-            result = await tool.execute(parsed.data, ctx);
-          } catch (err) {
-            result = { error: err instanceof Error ? err.message : String(err) };
-          }
-        }
-      }
-
-      /* Persist any newly activated lazy tools immediately. */
-      if (toolCall.name === "load_tool") {
-        await memory.setLoadedTools(threadId, loadedTools);
-      }
-
-      args.onEvent?.({ type: "tool-result", toolCallId: toolCall.id, name: toolCall.name, result });
-      await memory.appendMessage({
-        id: makeId("msg-t"),
-        threadId,
-        role: "tool",
-        content: JSON.stringify(result),
-        toolCallsJson: null,
-        toolCallId: toolCall.id,
-        toolName: toolCall.name,
-      });
-    }
-
     args.onEvent?.({ type: "step-complete", step });
+    finished = answer.toolCalls.length === 0;
   }
 
   const loadedList = Array.from(loadedTools);
   args.onEvent?.({ type: "done", finalText, steps: step, loadedTools: loadedList });
-  return { finalText, steps: step, loadedTools: loadedList };
+  return { finalText, steps: step, loadedTools: loadedList, finished };
 }

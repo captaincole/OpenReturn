@@ -19,14 +19,10 @@ import {
   type ShelfDocument,
   type ShelfReading,
 } from "./documentShelf";
+import { filedReturnIn, readReturnPdf, recordFiledReturn, withoutSsns } from "./filedReturn";
 import type { FilingRecord, FilingStore } from "./filingStore";
 import type { LlmAttachment, ModelConfig } from "./llm";
 import { callOneTool } from "./oneToolCall";
-import {
-  extractPriorYearReturn,
-  recordPriorYearExtract,
-  type PriorYearExtract,
-} from "./priorYearIngest";
 import { zodToParameters, type AgentTool } from "./tools";
 
 const NO_READER = "none";
@@ -68,39 +64,36 @@ function readerList(readers: AgentTool[]): string {
 }
 
 /** A whole filed return is one reading: the lines the next year's return carries forward. */
-async function readFiledReturn(args: {
+async function readAsFiledReturn(args: {
   kernel: DesktopKernel;
   model: ModelConfig;
   document: ShelfDocument;
   bytes: Uint8Array;
-  attachment: LlmAttachment;
-  form: z.infer<typeof sortSchema>["forms"][number];
   onStage: (stage: string) => void;
 }): Promise<NewReading> {
-  const { document, form } = args;
+  const { kernel, model, document, bytes, onStage } = args;
   const base = {
     toolName: FILED_RETURN_READER,
-    label: form.label,
+    label: "Filed tax return",
     issuer: "",
-    taxYear: form.taxYear,
+    taxYear: null,
   };
   if (document.mimeType !== "application/pdf") {
     return { ...base, input: null, problem: "A filed return must be a PDF." };
   }
   try {
-    const extracted = await extractPriorYearReturn({
-      kernel: args.kernel,
-      model: args.model,
+    const reading = await readReturnPdf({
+      kernel,
+      model,
+      bytes,
       filename: document.filename,
-      pdfBytes: args.bytes,
-      attachment: args.attachment,
-      onStage: args.onStage,
+      onStage,
     });
     return {
       ...base,
-      label: `${extracted.returnYear} filed tax return`,
-      taxYear: extracted.returnYear,
-      input: extracted as Record<string, unknown>,
+      label: `${reading.returnYear} filed tax return`,
+      taxYear: reading.returnYear,
+      input: { ...reading },
       problem: null,
     };
   } catch (err) {
@@ -121,7 +114,7 @@ async function readOneForm(args: {
   model: ModelConfig;
   attachment: LlmAttachment;
   reader: AgentTool;
-  form: z.infer<typeof sortSchema>["forms"][number];
+  form: SortedForm;
 }): Promise<NewReading> {
   const { reader, form } = args;
   const base = {
@@ -162,6 +155,89 @@ async function readOneForm(args: {
   }
 }
 
+interface OpenedDocument {
+  kernel: DesktopKernel;
+  model: ModelConfig;
+  document: ShelfDocument;
+  bytes: Uint8Array;
+  attachment: LlmAttachment;
+  onStage: (stage: string) => void;
+}
+
+type SortedForm = z.infer<typeof sortSchema>["forms"][number];
+
+/* The first model call: which forms are in the file, and which reader fits each. */
+async function sortForms(args: OpenedDocument): Promise<SortedForm[]> {
+  const { kernel, model, document, attachment, onStage } = args;
+  const pages = attachment.isPdfNative
+    ? "the PDF"
+    : `${attachment.base64Pages.length} page pictures`;
+  onStage(`Finding the forms in the file (${pages} sent to ${model.model})`);
+  const sorted = sortSchema.parse(
+    await callOneTool({
+      kernel,
+      model,
+      attachment,
+      system: [
+        "You sort tax documents for OpenReturn. Look at the attached file and list each tax form or statement in it.",
+        "One file can hold several forms: a broker's statement often has a 1099-B, a 1099-DIV and a 1099-INT. List each one.",
+        `A file that is a filed tax return (Form 1040 or Form 540 with its schedules) is ONE entry with the reader ${FILED_RETURN_READER}. Do not list its schedules, forms or worksheets as entries of their own.`,
+        `For each form, name the reader that fits it, or "${NO_READER}" when none does. The readers:`,
+        readerList(documentReaders()),
+      ].join("\n"),
+      prompt: `Call ${SORT_TOOL} for the attached file "${document.filename}".`,
+      tool: {
+        name: SORT_TOOL,
+        description: "Lists the tax forms in the file.",
+        parameters: zodToParameters(sortSchema),
+      },
+    }),
+  );
+  return sorted.forms;
+}
+
+const notRead = (
+  form: Pick<SortedForm, "label" | "issuer" | "taxYear">,
+  problem: string,
+): NewReading => ({
+  toolName: null,
+  label: form.label,
+  issuer: form.issuer,
+  taxYear: form.taxYear,
+  input: null,
+  problem,
+});
+
+/* The second kind of model call: each form with the reader that fits it, one after the other. */
+async function readForms(args: OpenedDocument, sorted: SortedForm[]): Promise<NewReading[]> {
+  const { kernel, model, document, bytes, attachment, onStage } = args;
+  if (sorted.length === 0) {
+    const nothing = { label: "Not recognized", issuer: "", taxYear: null };
+    return [notRead(nothing, "No tax form was found in this file.")];
+  }
+  const readers = documentReaders();
+  const forms = withoutPagesOfFiledReturn(
+    sorted,
+    readers.map((reader) => reader.name),
+  );
+  const readings: NewReading[] = [];
+  for (const [index, form] of forms.entries()) {
+    const name = form.issuer ? `${form.label} from ${form.issuer}` : form.label;
+    onStage(`Reading form ${index + 1} of ${forms.length}: ${name}`);
+    if (form.reader === FILED_RETURN_READER) {
+      readings.push(await readAsFiledReturn({ kernel, model, document, bytes, onStage }));
+      continue;
+    }
+    const reader = readers.find((candidate) => candidate.name === form.reader);
+    readings.push(
+      reader
+        ? await readOneForm({ kernel, model, attachment, reader, form })
+        : notRead(form, "OpenReturn has no reader for this form yet. The file is kept."),
+    );
+  }
+  return readings;
+}
+
 /**
  * Sorts and reads one document, then stores the readings. An earlier analysis of
  * the document is replaced. A failure is stored on the document, not thrown.
@@ -187,79 +263,8 @@ export async function analyzeDocument(args: {
       provider: model.provider,
       maxPages: MAX_PAGES,
     });
-    const readers = documentReaders();
-    const pages = attachment.isPdfNative
-      ? "the PDF"
-      : `${attachment.base64Pages.length} page pictures`;
-    stage(`Finding the forms in the file (${pages} sent to ${model.model})`);
-
-    const sorted = sortSchema.parse(
-      await callOneTool({
-        kernel,
-        model,
-        attachment,
-        system: [
-          "You sort tax documents for OpenReturn. Look at the attached file and list each tax form or statement in it.",
-          "One file can hold several forms: a broker's statement often has a 1099-B, a 1099-DIV and a 1099-INT. List each one.",
-          `A file that is a filed tax return (Form 1040 or Form 540 with its schedules) is ONE entry with the reader ${FILED_RETURN_READER}. Do not list its schedules, forms or worksheets as entries of their own.`,
-          `For each form, name the reader that fits it, or "${NO_READER}" when none does. The readers:`,
-          readerList(readers),
-        ].join("\n"),
-        prompt: `Call ${SORT_TOOL} for the attached file "${document.filename}".`,
-        tool: {
-          name: SORT_TOOL,
-          description: "Lists the tax forms in the file.",
-          parameters: zodToParameters(sortSchema),
-        },
-      }),
-    );
-
-    const readings: NewReading[] = [];
-    if (sorted.forms.length === 0) {
-      readings.push({
-        toolName: null,
-        label: "Not recognized",
-        issuer: "",
-        taxYear: null,
-        input: null,
-        problem: "No tax form was found in this file.",
-      });
-    }
-    const forms = withoutPagesOfFiledReturn(
-      sorted.forms,
-      readers.map((reader) => reader.name),
-    );
-    for (const [index, form] of forms.entries()) {
-      const name = form.issuer ? `${form.label} from ${form.issuer}` : form.label;
-      stage(`Reading form ${index + 1} of ${forms.length}: ${name}`);
-      if (form.reader === FILED_RETURN_READER) {
-        readings.push(
-          await readFiledReturn({
-            kernel,
-            model,
-            document,
-            bytes,
-            attachment,
-            form,
-            onStage: stage,
-          }),
-        );
-        continue;
-      }
-      const reader = readers.find((candidate) => candidate.name === form.reader);
-      if (!reader) {
-        readings.push({
-          toolName: null,
-          label: form.label,
-          issuer: form.issuer,
-          taxYear: form.taxYear,
-          input: null,
-          problem: "OpenReturn has no reader for this form yet. The file is kept.",
-        });
-        continue;
-      }
-      readings.push(await readOneForm({ kernel, model, attachment, reader, form }));
-    }
+    const reading = { kernel, model, document, bytes, attachment, onStage: stage };
+    const readings = await readForms(reading, await sortForms(reading));
     stage("Saving the reading");
     await shelf.replaceReadings(document.id, readings);
   } catch (err) {
@@ -284,28 +289,9 @@ export async function analyzeAsFiledReturn(args: {
   stage("Opening the file");
   try {
     const bytes = await shelf.readBytes(document);
-    const attachment = await attachmentFor({
-      bytes,
-      filename: document.filename,
-      mimeType: document.mimeType,
-      provider: model.provider,
-      maxPages: MAX_PAGES,
-    });
-    const form = {
-      reader: FILED_RETURN_READER,
-      label: "Filed tax return",
-      issuer: "",
-      taxYear: null,
-    };
-    const reading = await readFiledReturn({
-      kernel,
-      model,
-      document,
-      bytes,
-      attachment,
-      form,
-      onStage: stage,
-    });
+    const reading = await readAsFiledReturn({ kernel, model, document, bytes, onStage: stage });
+    const read = filedReturnIn(reading.input);
+    if (read) reading.input = { ...withoutSsns(read) };
     stage("Saving the reading");
     await shelf.replaceReadings(document.id, [reading]);
   } catch (err) {
@@ -352,13 +338,9 @@ export async function recordReadingsInFiling(args: {
     const before = await factIds();
     if (reading.toolName === FILED_RETURN_READER && reading.input !== null) {
       try {
-        await recordPriorYearExtract({
-          store,
-          filingId: filing.id,
-          filingTaxYear: filing.taxYear,
-          filename: args.filenameOf(reading.documentId),
-          extracted: reading.input as PriorYearExtract,
-        });
+        const filed = filedReturnIn(reading.input);
+        if (!filed) throw new Error("An earlier version read this file. Analyze it again.");
+        await recordFiledReturn(store, filing, filed);
         await linkNewFacts(reading, before);
         await shelf.markUsed(reading, filing.id);
         result.recorded.push(reading);

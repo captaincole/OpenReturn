@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 /*
  * There is no RLS: every domain helper takes a Scope and writes its own WHERE clauses.
- * Set APP_DB_PATH: the module-relative default resolves differently in Mastra's bundle.
+ * APP_DB_PATH names another file; the tests use a throwaway one.
  */
 
 const MODULE_DIR = dirname(fileURLToPath(import.meta.url)); // …/src/mastra/db
@@ -55,8 +55,8 @@ export function getAppDb(): Client {
 
 const APP_SCHEMA_DDL: string[] = [
   /*
-   * The people of this instance. The web app writes the rows (its /setup screen);
-   * Cade only reads them (db/users.ts). Keep the DDL in sync with web/lib/userStore.ts.
+   * The people of this instance. The desktop app writes one row for each return
+   * (desktop/src/core/filingStore.ts); Cade only reads them (db/users.ts).
    */
   `CREATE TABLE IF NOT EXISTS users (
            id            TEXT PRIMARY KEY,
@@ -224,27 +224,6 @@ const APP_SCHEMA_DDL: string[] = [
            duration_ms    INTEGER
          )`,
   `CREATE INDEX IF NOT EXISTS idx_ask_turns_thread ON ask_turns(thread_id, turn_index)`,
-  `CREATE TABLE IF NOT EXISTS prior_year_ingest_runs (
-           id                  TEXT PRIMARY KEY,
-           user_id             TEXT NOT NULL,
-           filing_id           TEXT NOT NULL REFERENCES filings(id) ON DELETE CASCADE,
-           document_id         TEXT NOT NULL,
-           filename            TEXT NOT NULL,
-           status              TEXT NOT NULL CHECK (status IN ('running','completed','failed')),
-           stage               TEXT,
-           page_count          INTEGER,
-           pages_triaged       INTEGER,
-           groups_total        INTEGER,
-           groups_completed    INTEGER,
-           forms_detected_json TEXT,
-           facts_written_json  TEXT,
-           warnings_json       TEXT,
-           error               TEXT,
-           started_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-           completed_at        TEXT,
-           duration_ms         INTEGER
-         )`,
-  `CREATE INDEX IF NOT EXISTS idx_prior_year_runs_filing ON prior_year_ingest_runs(filing_id, started_at)`,
 ];
 
 export function ensureAppSchema(): Promise<void> {

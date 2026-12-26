@@ -4,9 +4,9 @@
  * and groups relevant pages into focused <=6-page form-group extraction jobs.
  */
 
-import { buildVisionMessages, TRIAGE_RENDER_SCALE } from "./pdfPages";
+import { pageParts, TRIAGE_RENDER_SCALE } from "./pdfPages";
+import type { ReaderTools } from "./readerTools";
 import { triageBatchSchema, type FormCode, type TriagedPage } from "./schemas";
-import { runVisionJudge } from "./visionJudge";
 
 export const TRIAGE_BATCH_SIZE = 8;
 export const MAX_GROUP_PAGES = 6;
@@ -160,7 +160,7 @@ function buildGroupsAndForms(sorted: readonly TriagedPage[]): {
 /* Pure planner: filters boilerplate, checks year/1040-X warnings, chunks groups to <= 6 pages. */
 export function planExtractionGroups(
   pages: readonly TriagedPage[],
-  expectedPriorYear = 2024,
+  expectedYear?: number,
 ): Omit<TriagePlan, "tokens"> {
   const sorted = [...pages].sort((left, right) => left.page - right.page);
   const boilerplatePages = sorted
@@ -171,9 +171,9 @@ export function planExtractionGroups(
     warnings.push("Amended return (Form 1040-X) detected; verify final adjusted figures.");
   }
   const detectedReturnYear = detectReturnYear(sorted);
-  if (detectedReturnYear !== null && detectedReturnYear !== expectedPriorYear) {
+  if (expectedYear && detectedReturnYear !== null && detectedReturnYear !== expectedYear) {
     warnings.push(
-      `Detected tax year ${detectedReturnYear} (expected ${expectedPriorYear}); verify you uploaded the right year's return.`,
+      `Detected tax year ${detectedReturnYear} (expected ${expectedYear}); verify you uploaded the right year's return.`,
     );
   }
   const { groups, formsDetected } = buildGroupsAndForms(sorted);
@@ -181,9 +181,10 @@ export function planExtractionGroups(
 }
 
 export async function triagePriorReturnPdf(
+  tools: ReaderTools,
   bytes: Uint8Array,
   pageCount: number,
-  opts?: { expectedPriorYear?: number; onBatchDone?: (pagesTriaged: number) => Promise<void> },
+  opts: { expectedYear?: number; onBatchDone?: (pagesTriaged: number) => void } = {},
 ): Promise<TriagePlan> {
   const allPages = Array.from({ length: pageCount }, (_, index) => index + 1);
   const batches = chunkArray(allPages, TRIAGE_BATCH_SIZE);
@@ -193,25 +194,24 @@ export async function triagePriorReturnPdf(
 
   const batchOutputs = await runWithConcurrency(batches, TRIAGE_CONCURRENCY, async (batch) => {
     const prompt = `Classify these ${batch.length} tax return pages (Original Pages ${batch.join(", ")}). Return one entry per page.`;
-    /* Always render labeled PNGs for triage so original 1-based page numbers never drift. */
-    const messages = await buildVisionMessages(prompt, bytes, batch, {
+    /* Always a picture of each page, with its number above it, so the numbers never drift. */
+    const pages = await pageParts(tools, bytes, batch, {
       scale: TRIAGE_RENDER_SCALE,
-      useNativePdf: false,
-      label: `triage-p${batch[0]}-${batch[batch.length - 1]}`,
+      asPdf: false,
     });
-    const judged = await runVisionJudge(
-      "prior-year-triage",
-      TRIAGE_INSTRUCTIONS,
-      messages,
-      triageBatchSchema,
-    );
+    const judged = await tools.ask({
+      name: "prior-year-triage",
+      instructions: TRIAGE_INSTRUCTIONS,
+      parts: [{ type: "text", text: prompt }, ...pages],
+      schema: triageBatchSchema,
+    });
     inputTokens += judged.inputTokens;
     outputTokens += judged.outputTokens;
     triagedCount += batch.length;
-    if (opts?.onBatchDone) await opts.onBatchDone(triagedCount);
+    opts.onBatchDone?.(triagedCount);
     return judged.output.pages;
   });
 
-  const plan = planExtractionGroups(batchOutputs.flat(), opts?.expectedPriorYear ?? 2024);
+  const plan = planExtractionGroups(batchOutputs.flat(), opts.expectedYear);
   return { ...plan, tokens: { input: inputTokens, output: outputTokens } };
 }

@@ -7,7 +7,7 @@ import { catchlineOf, lawDocIdOf, sectionNumber } from "./lawRead";
 
 /*
  * The table of contents of the law: one level of the tree at a time, for the
- * web app's law pages. A node is a structure level (a subtitle, a chapter, a
+ * app's law pages. A node is a structure level (a subtitle, a chapter, a
  * part, a subject group), named by its section id without "<docId>::sec::":
  * "sta-ch1-sche-ptii-sptc", "pt1-sgecfr504ddca54174c57". lawDocIdOf()
  * returns null for a source whose law file is not installed, so a missing
@@ -42,9 +42,6 @@ export interface LawToc {
   /** The next level down, in document order: structure levels and sections. */
   children: LawTocChild[];
 }
-
-const SOURCES: readonly LawSource[] = ["statute", "regulations", "california"];
-export const isLawSource = (raw: string): raw is LawSource => SOURCES.includes(raw as LawSource);
 
 const SECTION_ID_MARK = "::sec::";
 const sectionIdOfNode = (docId: string, node: string) => `${docId}${SECTION_ID_MARK}${node}`;

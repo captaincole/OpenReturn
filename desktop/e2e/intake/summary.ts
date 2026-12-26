@@ -13,6 +13,8 @@ export interface Turn {
   text: string;
   /** A document of the scenario, by its path. */
   file?: string;
+  /** Sends this turn with the window's own buttons, in place of typing the text. */
+  tap?: () => Promise<void>;
 }
 
 const firstLine = (err: unknown) =>
@@ -23,6 +25,7 @@ export class Summary {
   private readonly started = Date.now();
   private readonly results: { name: string; kind: Kind; problems: string[] }[] = [];
   private readonly notes: string[] = [];
+  private ended = false;
 
   constructor(private readonly who: string) {
     this.dir = join(desktopDir, ".scratch/intake", who.toLowerCase());
@@ -53,7 +56,11 @@ export class Summary {
   }
 
   logTurn(heading: string, sent: Turn, reply: string): void {
-    const file = sent.file ? ` [attached ${sent.file.split("/").pop()}]` : "";
+    const file = sent.file
+      ? ` [attached ${sent.file.split("/").pop()}]`
+      : sent.tap
+        ? " [tapped]"
+        : "";
     appendFileSync(
       join(this.dir, "transcript.md"),
       `## ${heading}\n\n**${this.who}:** ${sent.text}${file}\n\n**Cade:** ${reply}\n\n`,
@@ -66,7 +73,14 @@ export class Summary {
   failed = (): string[] => this.failures().map(({ kind, name }) => `${kind}: ${name}`);
 
   /** Writes summary.md, and prints it. */
+  /** The last line of a run. Without it a run that broke in the middle would look like a pass. */
+  reachedTheEnd(): void {
+    this.ended = true;
+  }
+
   finish(model: string): void {
+    if (!this.ended)
+      this.check("the run reaches its end", "plumbing", ["it stopped: see the test's error"]);
     const failed = this.failures();
     const broken = failed.some((result) => result.kind === "plumbing");
     const outcome = failed.length > 0 ? "FAIL (model: run again before you debug)" : "PASS";

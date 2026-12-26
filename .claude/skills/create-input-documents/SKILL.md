@@ -52,8 +52,8 @@ Use fake data only: invented names and addresses, and SSNs, EINs and TINs in the
 3. Note in the scenario's README which documents you made and from what.
 4. Run `npm run test:pdf -- <scenario>`. A document changes no value and no filled form: if the golden changes, a fact changed by mistake.
 
-Not in this step: Cade's ingest eval cases (`cade/evals/ingest/`). They come when the evals are updated. Fact kinds and Cade ingest tools for a new document type come in the next step of `/add-scenario`.
+Not in this step: Cade's ingest eval cases (`desktop/evals/ingest/`). They come when the evals are updated. Fact kinds and Cade ingest tools for a new document type come in the next step of `/add-scenario`.
 
 ## 5. Report
 
-The inputs sorted as documents and answers, the documents made (reused or first of their type), the missing inputs not made (last year's return), and the check results.
+The inputs sorted as documents and answers, the documents made (reused or first of their type; the user can give each one to Cade in the desktop app), the missing inputs not made (last year's return), and the check results.

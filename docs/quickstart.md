@@ -40,6 +40,8 @@ Your facts and documents go to the model you choose. With Ollama on your own com
 
 ## Explore
 
+![A return in the desktop app: Cade has read a W-2, and a card asks for the next one](../static/screenshots/desktop-chat.png)
+
 - **Start a 2025 return**, then give Cade a W-2.
 - **Ask the Tax Code** a question, and check the quotes under the answer.
 - **Look at the demo user.** Click your name at the bottom left and choose Alex Morales, a made-up taxpayer with a finished return.
@@ -51,4 +53,12 @@ Your facts and documents go to the model you choose. With Ollama on your own com
 
 ## Your data
 
-Your returns, conversations and documents are in `desktop/.data/`. To start over, close the app and delete that folder. **Settings** can export a backup of the database.
+Your returns, conversations and documents are in one folder on your computer, outside the code:
+
+| System | Folder |
+| --- | --- |
+| Mac | `~/Library/Application Support/org.openreturn.desktop/` |
+| Linux | `~/.local/share/org.openreturn.desktop/` |
+| Windows (not tested) | `%APPDATA%\org.openreturn.desktop\` |
+
+So you can update or delete your copy of the repository and keep your returns. To start over, close the app and delete that folder. **Settings** can export a backup of the database.

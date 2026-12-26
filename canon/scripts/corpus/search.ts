@@ -1,39 +1,11 @@
 import { parseArgs } from "node:util";
-import { parseJurisdictions, type Jurisdiction } from "../../src/jurisdiction";
-import { searchRefDocsTool } from "../../src/mastra/tools/refDocs";
+import { hybridSearchRefDocs } from "../../src/db/corpusSearch";
+import { parseJurisdictions, resolveJurisdictions } from "../../src/jurisdiction";
+import type { SearchMode } from "../../src/law/lawSearch";
 import type { Command } from "../lib/cli";
 import { requireCorpus } from "./requireCorpus";
 
-interface SearchToolInput {
-  query: string;
-  limit?: number;
-  mode?: "fts" | "vector" | "hybrid";
-  docId?: string;
-  jurisdictions?: Jurisdiction[];
-}
-
-interface SearchToolOutput {
-  query: string;
-  jurisdictions: Jurisdiction[];
-  results: {
-    blockId: string;
-    citation: string;
-    sectionHeading: string | null;
-    pageNum: number;
-    blockType: string;
-    score: number;
-    snippet: string;
-    text: string;
-  }[];
-}
-
-// Mastra wraps the tool's execute type; the cast allows a direct call outside an agent.
-function execSearch(input: SearchToolInput): Promise<SearchToolOutput> {
-  const tool = searchRefDocsTool as unknown as {
-    execute: (input: SearchToolInput) => Promise<SearchToolOutput>;
-  };
-  return tool.execute(input);
-}
+const MODES: SearchMode[] = ["fts", "vector", "hybrid"];
 
 async function run(argv: string[]): Promise<void> {
   await requireCorpus();
@@ -48,42 +20,36 @@ async function run(argv: string[]): Promise<void> {
     allowPositionals: true,
   });
   const query = positionals.join(" ").trim();
-  if (!query) {
-    console.error("required: a query string (see --help)");
-    process.exit(1);
-  }
+  const mode = MODES.find((known) => known === values.mode);
+  if (!query || !mode) throw new Error("required: a query string, and --mode fts|vector|hybrid");
 
   const jurisdictions = values.jurisdiction
     ? parseJurisdictions(values.jurisdiction.split(","))
     : undefined;
-  const t0 = Date.now();
-  const result = await execSearch({
+  const hits = await hybridSearchRefDocs({
     query,
     limit: Math.max(1, Math.min(Number(values.limit), 25)),
-    mode: values.mode as "fts" | "vector" | "hybrid",
+    mode,
     docId: values["doc-id"],
     jurisdictions,
   });
-  const ms = Date.now() - t0;
 
-  console.log(`query:   "${result.query}"`);
-  console.log(`mode:    ${values.mode}`);
-  console.log(`jurisdictions: ${result.jurisdictions.join(", ")}`);
-  console.log(`results: ${result.results.length} in ${ms} ms\n`);
+  console.log(`query:   "${query}"`);
+  console.log(`mode:    ${mode}`);
+  console.log(`jurisdictions: ${resolveJurisdictions(jurisdictions).join(", ")}`);
+  console.log(`results: ${hits.length}\n`);
 
-  result.results.forEach((hit, i) => {
-    console.log(`${i + 1}. ${hit.citation}  (score ${hit.score.toFixed(3)})`);
-    console.log(`   blockId: ${hit.blockId}`);
-    if (hit.blockType === "form_face") console.log("   printed on the form (form face)");
-    if (hit.blockType === "figure") console.log("   a chart (figure)");
-    console.log(`   snippet: ${hit.snippet.slice(0, 220).replace(/\n/g, " ")}`);
-    console.log();
+  hits.forEach((hit, i) => {
+    const kind = hit.blockType === "form_face" ? " (printed on the form)" : "";
+    const chart = hit.blockType === "figure" ? " (a chart)" : "";
+    console.log(`${i + 1}. ${hit.citation}${kind}${chart}  (score ${hit.score.toFixed(3)})`);
+    console.log(`[${hit.blockId}]\n${hit.text}\n`);
   });
 }
 
 export const searchCommand: Command = {
   name: "search",
-  summary: "Run the production search-ref-docs tool against the corpus",
+  summary: "Search the IRS and FTB texts as Canon does; prints each passage whole",
   usage: '"query"',
   options: [
     { flag: "--limit <n>", desc: "max results, 1–25 (default: 5)" },

@@ -23,6 +23,10 @@ export async function settleInterruptedRuns(): Promise<void> {
         sql: `UPDATE ask_turns SET status = 'failed', error = ? WHERE status = 'running'`,
         args: [`${WHY} Ask again.`],
       },
+      {
+        sql: `UPDATE trace_turns SET status = 'failed', error = ? WHERE status = 'running'`,
+        args: [WHY],
+      },
     ],
     "write",
   );

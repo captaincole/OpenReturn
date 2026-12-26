@@ -1,11 +1,11 @@
 /*
  * The required attachments of a return, as each reader needs them: Cade's
- * case state, the web app's /app/state, and the hand-off list of
+ * case state, the app's screens, and the hand-off list of
  * generate-tax-documents. The engine names each stored document by its id
  * only; these helpers add the file name and the link from user_documents.
  */
 
-import { getFormSpec, type AttachmentKind, type RequiredAttachment } from "@openreturn/engine";
+import { type AttachmentKind, type RequiredAttachment } from "@openreturn/engine";
 import type { UserDocumentRow } from "../../db/userDocuments";
 
 /* What Cade sees: whether the document is in, never its id. */
@@ -16,17 +16,6 @@ export interface AttachmentForCade {
   about: string | null;
   kind: AttachmentKind;
   supplied: boolean;
-}
-
-/* What the web app shows: the form's name, and the stored file when it is in. */
-export interface AttachmentForWeb {
-  key: string;
-  formId: string;
-  formName: string;
-  title: string;
-  about: string | null;
-  kind: AttachmentKind;
-  document: { id: string; filename: string; url: string } | null;
 }
 
 /* One line of the hand-off: a document that goes with the return. */
@@ -54,29 +43,6 @@ export const attachmentForCade = (attachment: RequiredAttachment): AttachmentFor
   kind: attachment.kind,
   supplied: attachment.documentId !== undefined,
 });
-
-/*
- * A fact can name an id that is not an upload of this filing. That document
- * is not shown: the web app shows the attachment as waiting instead.
- */
-export function attachmentForWeb(
-  attachment: RequiredAttachment,
-  uploads: ReadonlyMap<string, UserDocumentRow>,
-): AttachmentForWeb {
-  const stored =
-    attachment.documentId === undefined ? undefined : uploads.get(attachment.documentId);
-  return {
-    key: attachment.key,
-    formId: attachment.formId,
-    formName: getFormSpec(attachment.formId).displayName,
-    title: attachment.title,
-    about: attachment.about ?? null,
-    kind: attachment.kind,
-    document: stored
-      ? { id: stored.id, filename: stored.filename, url: documentUrl(stored.id) }
-      : null,
-  };
-}
 
 /* The documents that go with a ready return. An id with no upload row keeps the title as its name. */
 export function handOffAttachments(

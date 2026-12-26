@@ -1,7 +1,7 @@
 /*
  * Requested actions: what Cade asks the taxpayer to do outside the chat. The
- * web app shows each as a card. Today there is one kind, a document to upload.
- * Each row records the conversation that made it, and the web app shows the
+ * app shows each as a card. Today there is one kind, a document to upload.
+ * Each row records the conversation that made it, and the app shows the
  * card next to that conversation only.
  */
 
@@ -135,7 +135,7 @@ export async function resolveUploads(scope: Scope, documentType: string): Promis
 /*
  * The document the taxpayer uploaded with a card for this document type, in
  * either conversation: the newest card that is processing and names one.
- * The web app writes the id from the browser, so the caller must check that
+ * The app writes the id, so the caller must check that
  * the document belongs to this filing before it uses the id.
  */
 export async function uploadedForCard(scope: Scope, documentType: string): Promise<string | null> {

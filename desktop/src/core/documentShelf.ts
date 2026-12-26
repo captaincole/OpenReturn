@@ -4,7 +4,7 @@
  * readings stay on the shelf, and each return or estimate takes the readings of
  * its tax year. Deleting a return leaves the shelf as it is.
  */
-import type { DesktopKernel } from "../kernel/types";
+import type { DbAdapter, DesktopKernel } from "../kernel/types";
 
 /** Whose shelf: the person's own, or the demo user's. */
 /*
@@ -216,17 +216,18 @@ function readingOf(row: Record<string, unknown>): ShelfReading {
   };
 }
 
+/* Also run at startup: deleting a return clears its rows here, on a shelf that nobody opened. */
+export async function ensureShelfTables(db: DbAdapter): Promise<void> {
+  for (const statement of SCHEMA) await db.execute(statement);
+}
+
 export class DocumentShelf {
   private ready: Promise<void> | null = null;
 
   constructor(private readonly kernel: DesktopKernel) {}
 
   private ensureSchema(): Promise<void> {
-    if (!this.ready) {
-      this.ready = (async () => {
-        for (const statement of SCHEMA) await this.kernel.db.execute(statement);
-      })();
-    }
+    this.ready ??= ensureShelfTables(this.kernel.db);
     return this.ready;
   }
 
@@ -394,7 +395,6 @@ export class DocumentShelf {
     );
   }
 
-  /** Takes the file off the shelf. Facts a return already took from it stay in that return. */
   /** Removes a document: its file, its readings, and the facts they recorded in a return. */
   async remove(document: ShelfDocument): Promise<void> {
     await this.removeFactsOf(document.id);
