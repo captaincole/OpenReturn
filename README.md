@@ -9,7 +9,6 @@
   <img src="https://img.shields.io/badge/status-beta-orange" alt="Status: beta">
   <img src="https://img.shields.io/badge/tax%20year-2025-7c3aed" alt="Tax year 2025">
   <img src="https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white" alt="Node 24 or later">
-  <a href="https://mastra.ai"><img src="https://img.shields.io/badge/built%20with-Mastra-111111" alt="Built with Mastra"></a>
   <a href="https://v2.tauri.app"><img src="https://img.shields.io/badge/desktop-Tauri%202-24C8DB?logo=tauri&logoColor=white" alt="Desktop app built with Tauri 2"></a>
 </p>
 
@@ -93,8 +92,8 @@ The desktop app runs the code of `cade/`, `canon/` and `engine/` in one process.
 | Folder | What it is | Read more |
 | --- | --- | --- |
 | [`desktop/`](desktop/) | **The app.** One window for your returns, documents, forms, Ask the Tax Code and the reference library. Tauri: a small Rust kernel and a React page. | [desktop/README.md](desktop/README.md) |
-| [`cade/`](cade/) | **Cade, your AI CPA.** The conversational agent: intake, document reading, facts, decisions, form generation. Built with Mastra. | [cade/README.md](cade/README.md) |
-| [`canon/`](canon/) | **Canon, your tax attorney.** The IRS and FTB reference library, hybrid search, Ask The Tax Code, and the judges that ground Cade's decisions. Built with Mastra. | [canon/README.md](canon/README.md) |
+| [`cade/`](cade/) | **Cade, your AI CPA.** The conversational agent: intake, document reading, facts, decisions, form generation. | [cade/README.md](cade/README.md) |
+| [`canon/`](canon/) | **Canon, your tax attorney.** The IRS and FTB reference library, hybrid search, Ask The Tax Code, and the judges that ground Cade's decisions. | [canon/README.md](canon/README.md) |
 | [`engine/`](engine/) | The form engine: facts and decisions in, evaluated and filled tax forms out. Pure TypeScript, no AI, no I/O. | [engine/README.md](engine/README.md) |
 | [`engine/builder/`](engine/builder/) | Dev-time tools that build the engine's assets from blank IRS and FTB PDFs. | [engine/builder/README.md](engine/builder/README.md) |
 | [`sources/`](sources/) | The documents the IRS and FTB publish, by tax year: blank forms, tax tables and the sidecars for the reference library. | [sources/README.md](sources/README.md) |
@@ -166,7 +165,7 @@ Two evals check how well a model reads documents:
 | Gemma 4 31B (Q4_K_M) | **91%** |
 | Gemma 4 26B (QAT) | **80%** |
 
-The table is the document-ingest run of 2026-12-13. A person has not reviewed all of its cases. The [report](docs/evals/ingest.md) has each document. **The smallest model we recommend is Gemma 4 31B** (`ollama/gemma4:31b`): smaller models misread more values.
+The table is the document-ingest run of 2026-12-13. A person has not reviewed all of its cases. The [report](docs/evals/ingest.md) has each document, and [desktop/evals](desktop/evals/README.md) says how to run it. **The smallest model we recommend is Gemma 4 31B** (`ollama/gemma4:31b`): smaller models misread more values.
 
 ## Documentation
 

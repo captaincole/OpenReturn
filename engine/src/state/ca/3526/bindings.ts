@@ -38,12 +38,12 @@ export function register(): void {
        * California's own amount when the taxpayer states one, else the federal line 1.
        */
       "0.line.1_investment_interest_paid": (_, info) =>
-        info.caInvestmentInterestPaid ?? info.investmentInterestPaid,
+        roundDollars(info.caInvestmentInterestPaid ?? info.investmentInterestPaid),
       // ca-3526-inst-2025::sec::face-page-1::b01: "from 2024 form FTB 3526, line 7. If zero or less, enter 0".
       "0.line.2_disallowed_prior_year_interest": (_, info) =>
         info.caDisallowedInterestCarryover === undefined
           ? undefined
-          : atLeast(0, info.caDisallowedInterestCarryover),
+          : atLeast(0, roundDollars(info.caDisallowedInterestCarryover)),
       // ca-3526-inst-2025::sec::face-page-1::b01: "Add line 1 and line 2." Blank, not 0, when both are blank.
       "0.line.3_total_investment_interest": (form) =>
         sumOrBlank(

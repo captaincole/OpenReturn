@@ -6,15 +6,8 @@
  * API keys are injected in Rust and NEVER touch WebView JavaScript memory.
  */
 
-import { z } from "zod";
 import type { LlmTransport, ProviderId } from "../kernel/types";
-import {
-  askForTool,
-  isForcedToolRefusal,
-  refusesForcedToolUse,
-  rememberForcedToolRefusal,
-} from "./forcedToolUse";
-import { zodToParameters, type ToolJsonSchema } from "./tools";
+import { type ToolJsonSchema } from "./tools";
 
 export interface ModelConfig {
   provider: ProviderId;
@@ -32,11 +25,11 @@ function isOpenAiCompatible(provider: ProviderId): boolean {
 }
 
 /** The keychain entry whose key Rust adds to the request. Ollama needs none. */
-function keychainProviderFor(provider: ProviderId): ProviderId | undefined {
+export function keychainProviderFor(provider: ProviderId): ProviderId | undefined {
   return provider === "ollama" ? undefined : provider;
 }
 
-function reasoningField(config: ModelConfig): { reasoning_effort?: string } {
+export function reasoningField(config: ModelConfig): { reasoning_effort?: string } {
   return config.reasoningEffort ? { reasoning_effort: config.reasoningEffort } : {};
 }
 
@@ -81,7 +74,7 @@ export interface LlmTurnResult {
 export type StreamEvent =
   { type: "text-delta"; delta: string } | { type: "tool-call"; toolCall: LlmToolCall };
 
-function defaultEndpoint(config: ModelConfig): string {
+export function defaultEndpoint(config: ModelConfig): string {
   if (config.baseUrl) {
     const trimmed = config.baseUrl.replace(/\/+$/, "");
     if (config.provider === "anthropic") return `${trimmed}/v1/messages`;
@@ -223,9 +216,9 @@ export async function streamModelTurn(args: {
   /*
    * The newer Claude models think before they answer, and the thinking counts toward this
    * limit. With 4096 a hard question used the whole limit on thinking and the answer came
-   * back empty. A local server keeps the small default: its models have small limits.
+   * back empty. The other servers get Cade's own limit: a 20-trade 1099-B is about 4,300 tokens.
    */
-  const defaultMaxTokens = config.provider === "anthropic" ? 16000 : 4096;
+  const defaultMaxTokens = config.provider === "anthropic" ? 16000 : 8192;
   const maxTokens = config.maxOutputTokens ?? defaultMaxTokens;
 
   if (config.provider === "anthropic") {
@@ -512,104 +505,4 @@ async function streamOpenAiCompatible(args: {
     args.onEvent?.({ type: "tool-call", toolCall });
   }
   return { text, toolCalls, usage };
-}
-
-const STRUCTURED_TOOL = "structured_output";
-
-/**
- * Replaces Canon's judge.ts (`agent.generate(..., { structuredOutput })`):
- * One no-tool structured JSON call validated strictly by Zod.
- */
-export async function generateStructured<S extends z.ZodType>(args: {
-  transport: LlmTransport;
-  config: ModelConfig;
-  system: string;
-  prompt: string;
-  schema: S;
-  signal?: AbortSignal;
-}): Promise<z.infer<S>> {
-  const schemaJson = zodToParameters(args.schema);
-
-  if (args.config.provider === "anthropic") {
-    const model = args.config.model;
-    const send = (forced: boolean) =>
-      args.transport.jsonRequest(
-        {
-          provider: "anthropic",
-          url: defaultEndpoint(args.config),
-          headers: {
-            "content-type": "application/json",
-            "anthropic-version": "2023-06-01",
-          },
-          body: JSON.stringify({
-            model,
-            max_tokens: args.config.maxOutputTokens ?? 2048,
-            system: args.system,
-            messages: [
-              {
-                role: "user",
-                content: forced ? args.prompt : `${args.prompt}\n\n${askForTool(STRUCTURED_TOOL)}`,
-              },
-            ],
-            tools: [
-              {
-                name: STRUCTURED_TOOL,
-                description: "Return the structured JSON response matching the schema.",
-                input_schema: schemaJson,
-              },
-            ],
-            ...(forced ? { tool_choice: { type: "tool", name: STRUCTURED_TOOL } } : {}),
-          }),
-          keychainProvider: "anthropic",
-        },
-        args.signal,
-      );
-    /* Forced where the model allows it; a model that refuses is asked in words. */
-    const firstTry = await send(!refusesForcedToolUse(model));
-    const refused = firstTry.status === 400 && isForcedToolRefusal(firstTry.body);
-    if (refused) rememberForcedToolRefusal(model);
-    const res = refused ? await send(false) : firstTry;
-    if (res.status < 200 || res.status >= 300) {
-      throw new Error(`Anthropic judge failed (${res.status}): ${res.body.slice(0, 300)}`);
-    }
-    const parsed = JSON.parse(res.body) as {
-      content?: Array<{ type: string; input?: unknown; text?: string }>;
-    };
-    const toolBlock = parsed.content?.find((block) => block.type === "tool_use");
-    if (toolBlock?.input !== undefined) return args.schema.parse(toolBlock.input);
-    const textBlock = parsed.content?.find((block) => block.type === "text");
-    if (textBlock?.text) return args.schema.parse(JSON.parse(textBlock.text));
-    throw new Error("Anthropic judge returned no structured output");
-  }
-
-  /* OpenAI / Ollama structured JSON response */
-  const res = await args.transport.jsonRequest(
-    {
-      provider: args.config.provider,
-      url: defaultEndpoint(args.config),
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        model: args.config.model,
-        max_tokens: args.config.maxOutputTokens ?? 2048,
-        ...reasoningField(args.config),
-        messages: [
-          {
-            role: "system",
-            content: `${args.system}\n\nRespond ONLY with valid JSON matching this schema:\n${JSON.stringify(schemaJson)}`,
-          },
-          { role: "user", content: args.prompt },
-        ],
-        response_format: { type: "json_object" },
-      }),
-      keychainProvider: keychainProviderFor(args.config.provider),
-    },
-    args.signal,
-  );
-  if (res.status < 200 || res.status >= 300) {
-    throw new Error(`Judge failed (${res.status}): ${res.body.slice(0, 300)}`);
-  }
-  const parsed = JSON.parse(res.body) as { choices?: Array<{ message?: { content?: string } }> };
-  const raw = parsed.choices?.[0]?.message?.content;
-  if (!raw) throw new Error("Judge returned empty response");
-  return args.schema.parse(JSON.parse(raw));
 }

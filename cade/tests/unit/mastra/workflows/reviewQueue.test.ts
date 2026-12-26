@@ -5,7 +5,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-review-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 
 type GroundFn = (input: unknown) => Promise<unknown>;
 let ground: GroundFn = async () => {
@@ -231,22 +230,6 @@ describe("reviewDecision", () => {
     );
     const [one] = await taxFacts.listOpenQuestions(single);
     expect(one.question).toContain(": the FTB instructions and California's code disagree.");
-  });
-
-  it("passes CANON_GROUND_MAX_ITERATIONS to Canon, and nothing when unset", async () => {
-    const seen: unknown[] = [];
-    ground = async (input) => {
-      seen.push((input as { maxIterations?: number }).maxIterations);
-      return okRun;
-    };
-    process.env.CANON_GROUND_MAX_ITERATIONS = "1";
-    try {
-      await review.reviewDecision(scope, await seedDecision());
-    } finally {
-      delete process.env.CANON_GROUND_MAX_ITERATIONS;
-    }
-    await review.reviewDecision(scope, await seedDecision());
-    expect(seen).toEqual([1, undefined]);
   });
 
   it("stamps review_unreached when the call never reached Canon", async () => {
