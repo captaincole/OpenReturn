@@ -42,12 +42,12 @@ Two of the filed returns are published by the State of California as scans. They
 
 | File | What it does |
 | --- | --- |
-| `runs.ts`, `types.ts` | The list of the evals, a run, and the runs that are kept |
+| `runs.ts`, `types.ts` | The list of the evals, a run, and the runs that are kept: in `evals.db`, next to the database of the returns and never in its backup |
 | `ingest/definition.ts`, `prior-year/definition.ts` | One eval: its words on the screen, its documents, and how it reads one |
 | `ingest/readDocument.ts` | A hidden return, one turn of Cade, the facts he wrote |
 | `ingest/cases.ts`, `prior-year/cases.ts` | The documents, and the values they hold |
 | `ingest/score.ts`, `prior-year/score.ts`, `lib/compare.ts` | The comparison |
 | `cli/`, `ingest/report.ts` | The commands and the report |
-| `../src/ui/EvalsView.tsx`, `../evalFiles.ts` | The screen, and the dev server's route for the documents |
+| `../src/ui/EvalsView.tsx`, `../src/ui/evals/`, `../evalFiles.ts` | The screen, and the dev server's route for the documents |
 
 A new document is one row of `cases.ts`. A new eval is one definition in the list of `runs.ts`. Labels, cases and prompts change only with a person who checks them.

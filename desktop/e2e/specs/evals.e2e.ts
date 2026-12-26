@@ -6,8 +6,12 @@ import { $, browser, expect } from "@wdio/globals";
 import { invoke, openApp, openScreen, reloadApp, screenshot } from "../support/app.ts";
 
 const runsKept = async () =>
-  (await invoke<{ id: string }[]>("db_query", { sql: "SELECT id FROM eval_runs", params: [] }))
-    .length;
+  (
+    await invoke<{ id: string }[]>("db_query", {
+      sql: "SELECT id FROM evals.eval_runs",
+      params: [],
+    })
+  ).length;
 
 const evalReturns = () =>
   invoke<unknown[]>("db_query", {
@@ -35,7 +39,7 @@ describe("the evals", () => {
   it("keep a run after a restart, and show it on the list", async () => {
     const before = await runsKept();
     await invoke("db_execute", {
-      sql: `INSERT INTO eval_runs (id, eval_id, model, scope, status, total, started_at)
+      sql: `INSERT INTO evals.eval_runs (id, eval_id, model, scope, status, total, started_at)
             VALUES (?, 'ingest', 'test/model', 'short', 'completed', 2, '2099-01-01T00:00:00Z')`,
       params: ["e2e-run"],
     });
@@ -50,7 +54,7 @@ describe("the evals", () => {
       });
     for (const [position, json] of [row("right", 1), row("wrong", 0.5)].entries())
       await invoke("db_execute", {
-        sql: "INSERT INTO eval_rows (run_id, position, row_json) VALUES ('e2e-run', ?, ?)",
+        sql: "INSERT INTO evals.eval_rows (run_id, position, row_json) VALUES ('e2e-run', ?, ?)",
         params: [position, json],
       });
     await reloadApp();

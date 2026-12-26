@@ -59,6 +59,15 @@ pub fn open_and_migrate(path: &Path) -> Result<Connection, String> {
     Ok(conn)
 }
 
+/// Opens the evals' own database under the name `evals`, next to the returns: a test run is
+/// never in the database, or the backup, of a person's returns. A debug build only.
+pub fn attach_evals(conn: &Connection, returns: &Path) -> Result<(), String> {
+    let file = returns.with_file_name("evals.db");
+    conn.execute("ATTACH DATABASE ?1 AS evals", [file.to_string_lossy()])
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 fn json_to_sql_value(val: &JsonValue) -> Value {
     match val {
         JsonValue::Null => Value::Null,

@@ -72,9 +72,10 @@ export async function ensureTraceTables(db: DbAdapter): Promise<void> {
 
 const textOf = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 2000);
 
-async function write(db: DbAdapter, sql: string, params: SqlValue[]): Promise<void> {
+/* `params` is a function: a value that cannot be written as JSON is caught here too. */
+async function write(db: DbAdapter, sql: string, params: () => SqlValue[]): Promise<void> {
   try {
-    await db.execute(sql, params);
+    await db.execute(sql, params());
   } catch (err) {
     console.warn("[trace] not written:", textOf(err));
   }
@@ -93,13 +94,16 @@ interface StepRow {
 
 const json = (value: unknown) => (value === undefined ? null : JSON.stringify(value));
 
-function writeStep(db: DbAdapter, step: StepRow): Promise<void> {
-  return write(
+/* The calls outside a turn belong to no return, so no deletion takes them: the newest stay. */
+const LONE_CALLS_KEPT = 500;
+
+async function writeStep(db: DbAdapter, step: StepRow): Promise<void> {
+  await write(
     db,
     `INSERT INTO trace_steps
        (turn_id, kind, name, input_json, output_json, error, input_tokens, output_tokens, duration_ms)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
+    () => [
       step.turnId,
       step.kind,
       step.name,
@@ -110,6 +114,13 @@ function writeStep(db: DbAdapter, step: StepRow): Promise<void> {
       step.tokens?.output ?? null,
       Date.now() - step.startedAt,
     ],
+  );
+  if (step.turnId !== null) return;
+  await write(
+    db,
+    `DELETE FROM trace_steps WHERE turn_id IS NULL AND id NOT IN
+       (SELECT id FROM trace_steps WHERE turn_id IS NULL ORDER BY id DESC LIMIT ?)`,
+    () => [LONE_CALLS_KEPT],
   );
 }
 
@@ -131,7 +142,7 @@ export class TurnTrace {
     await write(
       db,
       `INSERT INTO trace_turns (id, filing_id, conversation, message, model) VALUES (?, ?, ?, ?, ?)`,
-      [id, turn.filingId, turn.conversation, turn.message, turn.model],
+      () => [id, turn.filingId, turn.conversation, turn.message, turn.model],
     );
     return new TurnTrace(db, id, turn.model);
   }
@@ -185,7 +196,7 @@ export class TurnTrace {
     await write(
       this.db,
       `UPDATE trace_turns SET status = ?, error = ?, duration_ms = ? WHERE id = ?`,
-      [error === null ? "completed" : "failed", error, Date.now() - this.startedAt, this.id],
+      () => [error === null ? "completed" : "failed", error, Date.now() - this.startedAt, this.id],
     );
   }
 }

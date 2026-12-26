@@ -120,7 +120,8 @@ function amtInvestmentInterestDeduction(form: Form, info: SchedulePFilingInfo): 
     numberOrBlank(form["form-3526.0.line.2_disallowed_prior_year_interest"]) ?? 0;
   const line6 = amtNetInvestmentIncome(form);
   if (line6 === undefined) return undefined;
-  const amtLine2 = info.caAmtDisallowedInterestCarryover ?? (regularLine2 > 0 ? undefined : 0);
+  const amtLine2 =
+    roundDollars(info.caAmtDisallowedInterestCarryover) ?? (regularLine2 > 0 ? undefined : 0);
   if (amtLine2 === undefined) return undefined;
   return Math.min(line1 + atLeast(0, amtLine2), line6);
 }
