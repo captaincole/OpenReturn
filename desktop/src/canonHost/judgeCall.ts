@@ -14,6 +14,7 @@ export function judgeCallWith(kernel: Pick<DesktopKernel, "llm" | "db">, config:
       system: request.system,
       parts: [{ type: "text", text: request.prompt }],
       schema: request.schema,
+      signal: request.signal,
     });
     return output;
   };

@@ -2,7 +2,7 @@
  * The trace of a turn, over a real SQLite database and a scripted model: each model call and
  * tool call in order, with its tokens and its error, gone with the return.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { runAgentTurn } from "../src/core/agent";
 import { logError } from "../src/core/appLog";
@@ -62,7 +62,7 @@ beforeEach(async () => {
   filing = await new FilingStore(kernel).createFiling(2025, "Test return");
 });
 
-function say(userText: string, maxSteps?: number) {
+function addingRegistry(): ToolAndSkillRegistry {
   const registry = new ToolAndSkillRegistry();
   registry.registerTool({
     name: "add",
@@ -74,6 +74,10 @@ function say(userText: string, maxSteps?: number) {
       return { sum: left + right };
     },
   });
+  return registry;
+}
+
+function say(userText: string, maxSteps?: number, registry = addingRegistry()) {
   return runAgentTurn({
     kernel,
     memory: new ThreadMemoryStore(kernel.db),
@@ -143,6 +147,37 @@ describe("the trace of a turn", () => {
     expect((await listTurns(kernel.db, filing.id))[0]).toMatchObject({ status: "failed" });
   });
 
+  it("never stops the turn, also for an output that is no JSON", async () => {
+    const trace = await TurnTrace.start(kernel.db, {
+      filingId: filing.id,
+      conversation: "return",
+      message: "Hi",
+      model: "m",
+    });
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const loop: Record<string, unknown> = {};
+    loop.self = loop;
+    expect(await trace.toolCall("odd", {}, async () => loop)).toBe(loop);
+    expect(warned).toHaveBeenCalled();
+    warned.mockRestore();
+  });
+
+  it("ends when its return is deleted: no other tool runs, and no other model call", async () => {
+    answers = [usage(1, 1, asksFor("remove-return", {})), usage(1, 1, [says("Still here.")])];
+    const registry = new ToolAndSkillRegistry();
+    registry.registerTool({
+      name: "remove-return",
+      description: "Stands for the person, who deletes the return during the turn",
+      inputSchema: z.object({}),
+      execute: async () => new FilingStore(kernel).deleteFiling(filing.id),
+    });
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(say("Hello", undefined, registry)).rejects.toThrow();
+    warned.mockRestore();
+    expect(answers).toHaveLength(1);
+    expect(await kernel.db.query("SELECT * FROM desktop_messages")).toEqual([]);
+  });
+
   it("goes with its return", async () => {
     answers = [usage(1, 1, [says("Hi.")])];
     await say("Hello");
@@ -160,6 +195,15 @@ describe("a call outside a turn", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ name: "judge: rule", input_tokens: 7, output_tokens: 3 });
     expect(JSON.stringify(rows)).not.toContain("79,000");
+  });
+
+  it("is kept for the newest 500 only: no return owns it, so no deletion takes it", async () => {
+    const transport = tracedTransport(kernel.llm, kernel.db, "judge: rule");
+    const ask = () =>
+      transport.jsonRequest({ provider: "anthropic", url: "x", headers: {}, body: "" });
+    for (let call = 1; call <= 503; call++) await ask();
+    const [{ kept }] = await kernel.db.query("SELECT count(*) AS kept FROM trace_steps");
+    expect(kept).toBe(500);
   });
 });
 

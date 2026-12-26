@@ -3,7 +3,15 @@
  * A computer with no library files (GitHub) skips each test.
  */
 import { $, browser, expect } from "@wdio/globals";
-import { invoke, openApp, openScreen, screenshot } from "../support/app.ts";
+import {
+  invoke,
+  openApp,
+  openNewSampleReturn,
+  openScreen,
+  reloadApp,
+  screenshot,
+  switchUser,
+} from "../support/app.ts";
 
 describe("the Reference Library", () => {
   before(openApp);
@@ -13,7 +21,7 @@ describe("the Reference Library", () => {
     if (status.corpusDocCount === 0) return this.skip();
 
     await openScreen("Reference Library");
-    const search = await $("input[placeholder*='find a document']");
+    const search = $("input[placeholder*='find a document']");
     await search.waitForDisplayed();
     await search.setValue("Form 540 2EZ");
     await expect($("button*=Form 540 2EZ")).toBeDisplayed();
@@ -66,7 +74,6 @@ describe("the Reference Library", () => {
     if (status.caLawDocCount === 0) return this.skip();
 
     await openScreen("Reference Library");
-    await $("button*=All documents").click();
     await $("button*=California law").click();
     await $("input[placeholder*='17041(a)']").setValue("17041(a)");
     await browser.keys("Enter");
@@ -108,9 +115,39 @@ describe("the Reference Library", () => {
       await $("button*=Back to the question").click();
       await $("button*=26 U.S.C. § 469(g)(1)").waitForDisplayed();
       await screenshot("ask-with-law-quote");
+      /* The tab in the sidebar leads to the documents, not to the section left open. */
+      await $("button*=26 U.S.C. § 469(g)(1)").click();
+      await $('[aria-current="location"]').waitForDisplayed();
+      await openScreen("Reference Library");
+      await $("button*=Federal law").waitForDisplayed();
+      await openScreen("Ask the Tax Code");
       await $("button*=All questions").click();
     } finally {
       await write("DELETE FROM ask_threads WHERE id = ?", ["e2e-law"]);
     }
+  });
+
+  it("goes from a decision to the law, and back to the decisions of the ledger", async function () {
+    const status = await invoke<{ federalLawDocCount: number }>("corpus_status");
+    if (status.federalLawDocCount === 0) return this.skip();
+
+    const filing = await openNewSampleReturn();
+    await invoke("db_execute", {
+      sql: `UPDATE ai_decisions SET verdict = 'accurate', verdict_reason = 'It matches.', authority_citations = ?
+             WHERE filing_id = ? AND decision_key = 'decisions.scope.filing_status'`,
+      params: [
+        JSON.stringify([{ blockId: "usc-26-2025::sec::s469::g-1", quote: "a passive activity" }]),
+        filing,
+      ],
+    });
+    await reloadApp();
+    await switchUser("Alex Morales");
+    await $("nav").$("button*=Ledger").click();
+    await $("main").$("button*=AI Decisions").click();
+    await $("main").$("td*=decisions.scope.filing_status").click();
+    await $('button[title="Read it in the law"]').click();
+    await $('[aria-current="location"]').waitForDisplayed();
+    await $("button*=Back to the decision").click();
+    await $("main").$("td*=decisions.scope.filing_status").waitForDisplayed();
   });
 });

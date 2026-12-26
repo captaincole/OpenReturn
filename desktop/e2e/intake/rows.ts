@@ -65,6 +65,16 @@ export async function unreviewedDecisions(filing: string): Promise<string[]> {
   return rows.map((row) => String(row.decision_key));
 }
 
+/** The decisions that Canon calls wrong, each with his reason. */
+export async function rejectedDecisions(filing: string): Promise<string[]> {
+  const rows = await query(
+    `SELECT decision_key, verdict_reason FROM ai_decisions
+     WHERE filing_id = ? AND verdict = 'inaccurate'`,
+    [filing],
+  );
+  return rows.map((row) => `${row.decision_key}: ${String(row.verdict_reason).slice(0, 200)}`);
+}
+
 /** The stored documents of one category, newest first. */
 export async function documentsOf(filing: string, category: "drafts" | "uploads") {
   const rows = await query(
