@@ -34,7 +34,7 @@ export async function openApp(): Promise<void> {
   await browser.waitUntil(
     async () => {
       if (await setupIsDone()) return true;
-      const skip = await $("button*=Skip for now");
+      const skip = $("button*=Skip for now");
       if (await skip.isExisting()) await skip.click();
       return false;
     },

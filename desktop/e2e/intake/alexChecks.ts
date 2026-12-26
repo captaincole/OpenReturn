@@ -1,6 +1,7 @@
 import { alexExpected } from "../../../engine/tests/scenarios/alex/expected";
 import { alex540Expected } from "../../../engine/tests/scenarios/alex/expected-540";
 import { alexFacts } from "../../../engine/tests/scenarios/alex/facts";
+import { asPrinted } from "./printed.ts";
 import { decisionsOf, documentsOf, factsOf, readStored } from "./rows.ts";
 
 const REQUIRED_DECISIONS: Record<string, unknown> = {
@@ -24,31 +25,6 @@ const W2_BOXES = [
   "box17",
 ] as const;
 
-function normalizeBox(box: string, value: unknown): string {
-  if (value === undefined || value === null) return "(missing)";
-  if (box === "box13") {
-    const flags = Object.entries(value as Record<string, unknown>).filter(
-      ([, flag]) => flag === true,
-    );
-    return (
-      flags
-        .map(([key]) => key)
-        .sort()
-        .join(",") || "(none)"
-    );
-  }
-  if (box === "box12" || box === "box14") {
-    const rows = (value as Array<Record<string, unknown>>).map(
-      (row) =>
-        `${String(row.code ?? row.label)
-          .replace(/\s+/g, "")
-          .toUpperCase()} ${row.amount}`,
-    );
-    return rows.sort().join(", ") || "(none)";
-  }
-  return JSON.stringify(value);
-}
-
 export async function w2Problems(filing: string): Promise<string[]> {
   const facts = [...(await factsOf(filing)).values()];
   const stored = facts.findLast((fact) => fact.category === "wages")?.value as
@@ -59,7 +35,7 @@ export async function w2Problems(filing: string): Promise<string[]> {
     unknown
   >;
   return W2_BOXES.flatMap((box) => {
-    const [wanted, got] = [normalizeBox(box, want[box]), normalizeBox(box, stored[box])];
+    const [wanted, got] = [asPrinted(want[box]), asPrinted(stored[box])];
     return wanted === got ? [] : [`${box}: want ${wanted}, got ${got}`];
   });
 }

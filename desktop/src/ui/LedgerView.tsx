@@ -17,7 +17,8 @@ import { ActivityTab } from "./ActivityTab";
 import { formatBytes, formatMoney, formatValuePreview, verdictMeta } from "./format";
 import { IconPlus } from "./Icons";
 
-type LedgerTab = "facts" | "decisions" | "priorYear" | "questions" | "documents" | "activity";
+export type LedgerTab =
+  "facts" | "decisions" | "priorYear" | "questions" | "documents" | "activity";
 
 function DraftNote({ note }: { note: string | null }) {
   if (!note) return null;
@@ -29,6 +30,9 @@ function DraftNote({ note }: { note: string | null }) {
 }
 
 export function LedgerView(props: {
+  /** The open tab: the app keeps it, so Back from a law section returns to it. */
+  tab: LedgerTab;
+  onTab: (tab: LedgerTab) => void;
   kernel: DesktopKernel;
   store: FilingStore;
   filing: FilingRecord | null;
@@ -48,6 +52,8 @@ export function LedgerView(props: {
   onMutated: () => Promise<void>;
 }) {
   const {
+    tab,
+    onTab,
     kernel,
     store,
     filing,
@@ -65,7 +71,6 @@ export function LedgerView(props: {
     onMutated,
   } = props;
 
-  const [tab, setTab] = useState<LedgerTab>("facts");
   const [filter, setFilter] = useState("");
   const [addingFact, setAddingFact] = useState(false);
   const [newCategory, setNewCategory] = useState("identity");
@@ -139,7 +144,7 @@ export function LedgerView(props: {
           ).map(([id, label]) => (
             <button
               key={id}
-              onClick={() => setTab(id)}
+              onClick={() => onTab(id)}
               className="rounded-md px-3 py-1.5 font-medium"
               style={{
                 background: tab === id ? "var(--bg-canvas)" : "transparent",

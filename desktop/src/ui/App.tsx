@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { setFormFiller } from "../../../cade/src/mastra/fillForms";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { connectCade } from "../core/cade";
 import { attachToReturn } from "../core/cadeActions";
@@ -32,7 +33,7 @@ import { HomeView } from "./HomeView";
 import { IconInspector } from "./Icons";
 import { InspectorPane } from "./InspectorPane";
 import { KeySetupView } from "./KeySetupView";
-import { LedgerView } from "./LedgerView";
+import { LedgerView, type LedgerTab } from "./LedgerView";
 import { LibraryView } from "./LibraryView";
 import { OverviewView } from "./OverviewView";
 import { SettingsView } from "./SettingsView";
@@ -103,11 +104,15 @@ export function App() {
   const [shelfCount, setShelfCount] = useState(0);
   const [shelfToUse, setShelfToUse] = useState(0);
   const engineClient = useMemo(() => new ProtectedEngineClient(), []);
-  /* The home cards use their own worker: the main one keeps the open return for its PDFs. */
+  /*
+   * The home cards, and the forms that Cade makes, have a worker of their own: the main one
+   * keeps the open return for its PDFs.
+   */
   const cardEngine = useMemo(() => new ProtectedEngineClient(), []);
 
   const [section, setSection] = useState<NavSection>("home");
   const law = useLawTrail(setSection);
+  const [ledgerTab, setLedgerTab] = useState<LedgerTab>("facts");
   const [askThreadId, setAskThreadId] = useState<string | null>(null);
   const [openEval, setOpenEval] = useState<string | null>(null);
   const [cards, setCards] = useState<Record<string, EngineEvaluationSummary>>({});
@@ -169,6 +174,20 @@ export function App() {
     await saveSettings({ ...settings, theme: nextTheme });
   }
 
+  /*
+   * A tab of the sidebar, a shortcut or Quick Jump leads to the start of its screen: to the
+   * list of the evals, and to the documents and not a law section opened from an answer.
+   */
+  const { clear: closeLaw } = law;
+  const goTo = useCallback(
+    (next: NavSection) => {
+      setOpenEval(null);
+      closeLaw();
+      setSection(next);
+    },
+    [closeLaw],
+  );
+
   /* Global keyboard shortcuts (⌘1-8, ⌘I, ⌘K, ⌘,) */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -181,12 +200,12 @@ export function App() {
         setInspectorOpen((previous) => !previous);
       } else if (SHORTCUT_SECTIONS[event.key]) {
         event.preventDefault();
-        setSection(SHORTCUT_SECTIONS[event.key]);
+        goTo(SHORTCUT_SECTIONS[event.key]);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [goTo]);
 
   /* The return on the screen. A refresh that ends after another return opened shows nothing. */
   const shownFilingId = useRef<string | null>(null);
@@ -238,6 +257,7 @@ export function App() {
     void (async () => {
       try {
         await connectCade(kernel);
+        setFormFiller(cardEngine.fillForCade);
       } catch (err) {
         if (active) setStartupError(err instanceof Error ? err.message : String(err));
         return;
@@ -462,11 +482,7 @@ export function App() {
           userName={demoMode ? "Alex Morales" : (firstName ?? "You")}
           onSwitchUser={(toDemo) => void handleSwitchUser(toDemo)}
           resolvedTheme={resolvedTheme}
-          onNavigate={(next) => {
-            /* The tab leads to the list, also from the page of one eval. */
-            if (next === "evals") setOpenEval(null);
-            setSection(next);
-          }}
+          onNavigate={goTo}
           onSelectFiling={(id) => {
             setActiveFilingId(id);
             if (!RETURN_SECTIONS.includes(section)) setSection("overview");
@@ -574,6 +590,7 @@ export function App() {
               )}
               {section === "chat" && activeFiling && (
                 <ChatWorkspace
+                  key={activeFiling.id}
                   kernel={kernel}
                   store={store}
                   filing={activeFiling}
@@ -591,6 +608,7 @@ export function App() {
               )}
               {section === "deductions" && activeFiling && (
                 <ChatWorkspace
+                  key={activeFiling.id}
                   kernel={kernel}
                   store={store}
                   filing={activeFiling}
@@ -621,6 +639,8 @@ export function App() {
               )}
               {section === "ledger" && (
                 <LedgerView
+                  tab={ledgerTab}
+                  onTab={setLedgerTab}
                   kernel={kernel}
                   store={store}
                   filing={activeFiling}
@@ -743,7 +763,7 @@ export function App() {
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         summary={summary}
-        onNavigate={setSection}
+        onNavigate={goTo}
         onSelectForm={setSelectedFormId}
       />
     </div>

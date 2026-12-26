@@ -38,7 +38,7 @@ async function newReturn(): Promise<string> {
 
 /* A new return is the first in the list. */
 const pressOnNewest = async (button: "Rename" | "Delete") =>
-  (await $$(`button[title="${button} this return"]`))[0].click();
+  $$(`button[title="${button} this return"]`)[0].click();
 
 async function deleteNewest(): Promise<void> {
   await pressOnNewest("Delete");

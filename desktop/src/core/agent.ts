@@ -189,6 +189,7 @@ async function runSteps(
       const tool = metaTools.get(toolCall.name) ?? registry.getTool(toolCall.name);
 
       const result = await trace.toolCall(toolCall.name, toolCall.arguments, async () => {
+        if (toolCall.problem) return { error: toolCall.problem };
         if (!tool)
           return { error: `Unknown tool "${toolCall.name}". Call load_tool first if lazy.` };
         const parsed = tool.inputSchema.safeParse(toolCall.arguments);
