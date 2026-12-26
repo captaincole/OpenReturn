@@ -9,7 +9,12 @@ import type { ResolverInputs } from "../../resolverInputs.js";
 import { unsupported, type Unsupported } from "../../types.js";
 import { form8814Children } from "./children.js";
 import type { Form8814Child, Form8814Figured, Form8814Totals } from "./filingInfo.js";
-import { eicWorksheet1Line4, line12LessAlaskaDividends, line12Of } from "./lines.js";
+import {
+  eicWorksheet1Line4,
+  line12LessAlaskaDividends,
+  line12Of,
+  ptcWorksheet12Line1,
+} from "./lines.js";
 
 /* Undefined with no child; "waits" while a child's answer is missing; the first child's gap. */
 export function form8814TotalsOf(children: Form8814Child[]): Form8814Totals | undefined {
@@ -40,6 +45,7 @@ export function form8814TotalsOf(children: Form8814Child[]): Form8814Totals | un
         eicWorksheet1Line4(lines, child.alaskaPermanentFundDividends),
       ),
     ),
+    ptcWorksheet12Line1: sum(...figured.map(({ lines }) => ptcWorksheet12Line1(lines))),
   };
 }
 

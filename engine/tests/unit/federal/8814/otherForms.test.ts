@@ -84,6 +84,7 @@ describe("Pub. 596 Worksheet 1 with Form 8814", () => {
     privateActivityBondInterest: 0,
     line12LessAlaskaDividends: 2200,
     eicWorksheet1Line4: 2201,
+    ptcWorksheet12Line1: 2790,
   };
 
   it("adds line 1b on line 2 and Worksheet 2's line 10 on line 4, without a Schedule E", () => {

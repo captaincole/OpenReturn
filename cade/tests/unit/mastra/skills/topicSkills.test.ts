@@ -7,11 +7,13 @@ import {
   isDisasterRetirementFactKey,
   makeDisasterRetirementFactKey,
   type PlanAndIraAmounts,
+  PREMIUM_TAX_CREDIT_KEYS,
   type QualifiedDisaster,
 } from "@openreturn/engine/facts";
 import { describe, expect, it } from "vitest";
 import { topicSkills } from "../../../../src/mastra/skills";
 import { creditQuestionsSkill } from "../../../../src/mastra/skills/creditQuestions";
+import { form1095ASkill } from "../../../../src/mastra/skills/form1095A";
 import { form1099RSkill } from "../../../../src/mastra/skills/form1099R";
 import { ingestTools, ingestToolSet } from "../../../../src/mastra/tools/ingest/ingestTools";
 
@@ -58,6 +60,16 @@ describe("topic skills", () => {
     const missing = eicKeys.filter((key) => !creditQuestionsSkill.skill.instructions.includes(key));
     expect(missing).toEqual([]);
     expect(creditQuestionsSkill.skill.instructions).toContain("not allowed again since");
+  });
+
+  /*
+   * A return with a dependent and advance payments waits for this answer on
+   * Form 8962 line 2b, so the skill names its key and says when it is 0.
+   */
+  it("asks for the dependents' modified AGI in the Form 1095-A skill", () => {
+    const { instructions } = form1095ASkill.skill;
+    expect(instructions).toContain(PREMIUM_TAX_CREDIT_KEYS.dependentsModifiedAgi);
+    expect(instructions).toContain("On a no, record `0`");
   });
 
   /*
