@@ -53,7 +53,7 @@ async function askForcedIfAllowed(args: OneToolArgs): Promise<LlmTurnResult> {
 
 export async function callOneTool(args: OneToolArgs): Promise<Record<string, unknown>> {
   const toolCallOf = (result: LlmTurnResult) =>
-    result.toolCalls.find((candidate) => candidate.name === args.tool.name);
+    result.toolCalls.find((call) => call.name === args.tool.name && !call.problem);
 
   const first = await askForcedIfAllowed(args);
   const firstCall = toolCallOf(first);
