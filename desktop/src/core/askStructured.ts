@@ -33,6 +33,7 @@ interface Question<Schema extends z.ZodType> {
   system: string;
   parts: QuestionPart[];
   schema: Schema;
+  signal?: AbortSignal;
 }
 
 export interface StructuredAnswer<Output> {
@@ -62,14 +63,15 @@ function contentOf(parts: QuestionPart[], toBlock: (part: QuestionPart) => unkno
 }
 
 async function send(question: Question<z.ZodType>, headers: Record<string, string>, body: object) {
-  const { transport, config, name } = question;
-  const response = await transport.jsonRequest({
+  const { transport, config, name, signal } = question;
+  const request = {
     provider: config.provider,
     url: defaultEndpoint(config),
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
     keychainProvider: keychainProviderFor(config.provider),
-  });
+  };
+  const response = await transport.jsonRequest(request, signal);
   if (response.status < 200 || response.status >= 300)
     throw new Error(`${name} (${response.status}): ${response.body.slice(0, 300)}`);
   return JSON.parse(response.body) as unknown;

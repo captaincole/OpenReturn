@@ -84,16 +84,6 @@ export const initStep = createStep({
   },
 });
 
-/* Unset leaves Canon's default (3). The e2e pins 1: it tests the round trip, not the verdict. */
-function groundMaxIterations(): number | undefined {
-  const raw = process.env.CANON_GROUND_MAX_ITERATIONS;
-  if (!raw) return undefined;
-  const parsed = Number(raw);
-  if (!Number.isInteger(parsed) || parsed < 1)
-    throw new Error(`CANON_GROUND_MAX_ITERATIONS: not a count: ${raw}`);
-  return parsed;
-}
-
 export const groundStep = createStep({
   id: "ground",
   inputSchema: reviewCarrierSchema,
@@ -103,7 +93,6 @@ export const groundStep = createStep({
     const run = await groundCanon({
       decision: carrier.decision,
       facts: carrier.facts,
-      maxIterations: groundMaxIterations(),
       jurisdictions: carrier.jurisdictions,
     });
     for (const step of run.log.steps) {

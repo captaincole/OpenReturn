@@ -45,25 +45,6 @@ export async function resolveOwnerFilingForYear(
   };
 }
 
-/** The routes' 403/404 gate. */
-export async function getMembership(
-  filingId: string,
-  userId: string,
-  role: FilingMemberRole,
-): Promise<{ filingId: string; taxYear: number } | null> {
-  await ensureAppSchema();
-  const res = await getAppDb().execute({
-    sql: `SELECT f.id, f.tax_year
-          FROM filings f
-          JOIN filing_members m ON m.filing_id = f.id
-          WHERE f.id = ? AND m.user_id = ? AND m.role = ? AND m.revoked_at IS NULL
-          LIMIT 1`,
-    args: [filingId, userId, role],
-  });
-  const row = res.rows[0];
-  return row ? { filingId: asStr(row.id), taxYear: asNum(row.tax_year) } : null;
-}
-
 export async function createOwnerFiling(args: {
   filingId: string;
   userId: string;

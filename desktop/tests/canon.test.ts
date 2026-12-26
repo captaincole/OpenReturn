@@ -184,6 +184,31 @@ describe("the grounding review", () => {
     expect((await decision()).verdict).toBe("accurate");
   });
 
+  it("stops the judge's model call at the time limit, and starts no other", async () => {
+    const { kernel, scope, decide, decision } = await openReturn(ACCURATE);
+    const signals: (AbortSignal | undefined)[] = [];
+    kernel.llm.jsonRequest = (request, signal) => {
+      if (request.url.includes("/api/embed")) return Promise.reject(new Error("no such model"));
+      signals.push(signal);
+      return new Promise((_, reject) =>
+        signal?.addEventListener("abort", () => reject(signal.reason)),
+      );
+    };
+    connectCanon(kernel, MODEL);
+    const id = await decide();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const review = enqueueReview(scope, id);
+      await vi.waitFor(() => expect(signals).toHaveLength(1));
+      await vi.advanceTimersByTimeAsync(300_000);
+      await review;
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(signals.map((signal) => signal?.aborted)).toEqual([true]);
+    expect((await decision()).verdict).toBe("review_unreached");
+  });
+
   it("goes on without the statute when the law file is missing", async () => {
     const answers = ruling({
       kind: "consult_statute",
