@@ -75,13 +75,13 @@ export default [
   },
   /* Size caps. No grandfather list: offenders fail until split. Exceptions disable inline with a reason. */
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
+    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts", "desktop/**/*.ts"],
     rules: {
       "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
     },
   },
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
+    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts", "desktop/**/*.ts"],
     rules: {
       "max-lines-per-function": ["error", { max: 50, skipBlankLines: true, skipComments: true }],
     },
@@ -116,6 +116,8 @@ export default [
       "engine/tests/**",
       "canon/tests/**",
       "cade/tests/**",
+      "desktop/tests/**",
+      "desktop/e2e/**",
       "**/*.test.ts",
     ],
     rules: {
