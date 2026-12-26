@@ -128,8 +128,13 @@ pub fn run() {
 
             let conn = db::open_and_migrate(&app_db_path)
                 .map_err(|err| format!("failed to open app.db: {err}"))?;
+            #[cfg(debug_assertions)]
+            db::attach_evals(&conn, &app_db_path)
+                .map_err(|err| format!("failed to open evals.db: {err}"))?;
             let http = reqwest::Client::builder()
                 .user_agent("OpenReturn-Desktop/0.1")
+                // A redirect would take the request, and its key, to a server nobody checked.
+                .redirect(reqwest::redirect::Policy::none())
                 .build()
                 .map_err(|err| format!("failed to build http client: {err}"))?;
 

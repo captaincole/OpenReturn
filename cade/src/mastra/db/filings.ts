@@ -1,3 +1,4 @@
+import type { InStatement } from "@libsql/client";
 import { asNum, asStr, ensureAppSchema, getAppDb, nowIso } from "./appDb";
 
 /* There is no RLS: routes and tools gate on these lookups before they build a Scope. */
@@ -67,10 +68,17 @@ export async function createOwnerFiling(args: {
   );
 }
 
-/** Clears every domain row of the filing. The caller must verify ownership first. */
-export async function deleteFilingCascade(filingId: string): Promise<void> {
+/**
+ * Clears every domain row of the filing, then runs `also` in the same transaction: all or none.
+ * The caller must verify ownership first.
+ */
+export async function deleteFilingCascade(
+  filingId: string,
+  also: InStatement[] = [],
+): Promise<void> {
   await ensureAppSchema();
   const db = getAppDb();
   /* ensureAppSchema turned foreign_keys ON for this connection, so the cascade fires. */
-  await db.execute({ sql: `DELETE FROM filings WHERE id = ?`, args: [filingId] });
+  const filing = { sql: `DELETE FROM filings WHERE id = ?`, args: [filingId] };
+  await db.batch([filing, ...also], "write");
 }
