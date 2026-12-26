@@ -1,9 +1,11 @@
 import { createTool } from "@mastra/core/tools";
 import { ssnOf } from "@openreturn/engine";
-import { isAttachmentFactKey } from "@openreturn/engine/facts";
+import { isAttachmentFactKey, isEstimatedTaxPaymentFactKey } from "@openreturn/engine/facts";
 import { z } from "zod";
-import { listOpenQuestions, recordFacts, resolveQuestion } from "../../db/taxFacts";
+import { inTurn } from "../../db/inTurn";
+import { listFacts, listOpenQuestions, recordFacts, resolveQuestion } from "../../db/taxFacts";
 import { cadeRequestContextSchema } from "../../server/requestContext";
+import { paymentConflicts, paymentRefusal } from "./estimatedTaxFacts";
 import { requireUserContext } from "./userContext";
 
 export const CATEGORIES = [
@@ -45,6 +47,12 @@ const factInput = z.object({
   value: z
     .any()
     .describe("The value — number, string, or object. Numbers should be in dollars unless noted."),
+  corrects: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only for an estimated_tax.payment.<slug> already recorded: true when this is that payment, corrected or with its day added. It then replaces what the key holds.",
+    ),
   sourceNote: z.string().describe("Where this came from — document, statement, or conversation"),
 });
 
@@ -61,6 +69,17 @@ const SSN_KEYS = new Set([
 
 const isBadSsnFact = (fact: z.infer<typeof factInput>) =>
   SSN_KEYS.has(fact.key) && (typeof fact.value !== "string" || ssnOf(fact.value) === undefined);
+
+function throwIfKeyRepeats(facts: readonly { key: string }[]): void {
+  if (new Set(facts.map((fact) => fact.key)).size === facts.length) return;
+  throw new Error(
+    "Two facts in this call have the same key. Nothing was recorded. A key holds one value: add up two amounts of one total, or give each item a key of its own.",
+  );
+}
+
+function throwIfRefused(refusals: readonly string[]): void {
+  if (refusals.length > 0) throw new Error(`Nothing was recorded. ${refusals.join(" ")}`);
+}
 
 export const recordTaxFacts = createTool({
   id: "record-tax-facts",
@@ -81,6 +100,7 @@ export const recordTaxFacts = createTool({
         `record-tax-facts takes 1 to ${MAX_FACTS_PER_CALL} facts; got ${facts.length}. Nothing was recorded. Split the facts into calls of ${MAX_FACTS_PER_CALL} or fewer.`,
       );
     }
+    throwIfKeyRepeats(facts);
     /* The engine reads an SSN as text. Its own error: the user may well have given all 9 digits. */
     const numberSsnKeys = facts
       .filter((fact) => SSN_KEYS.has(fact.key) && typeof fact.value === "number")
@@ -103,7 +123,9 @@ export const recordTaxFacts = createTool({
         `${attachmentFacts.map((fact) => fact.key).join(", ")} names a document the return must include. Nothing was recorded. Call attach-document with the key after the taxpayer uploads the document; never record it here.`,
       );
     }
+    throwIfRefused(facts.flatMap((fact) => paymentRefusal(fact) ?? []));
     const { scope, userId, filingId } = await requireUserContext(context);
+    const payments = facts.filter((fact) => isEstimatedTaxPaymentFactKey(fact.key));
     const rows = facts.map((fact) => ({
       id: crypto.randomUUID(),
       userId,
@@ -114,7 +136,13 @@ export const recordTaxFacts = createTool({
       value: fact.value,
       sourceNote: fact.sourceNote,
     }));
-    await recordFacts(scope, rows);
+    await inTurn(async () => {
+      if (payments.length > 0) {
+        const recorded = await listFacts(scope, { taxYear: year, limit: 2000 });
+        throwIfRefused(paymentConflicts(payments, recorded));
+      }
+      await recordFacts(scope, rows);
+    });
     return { recorded: rows.map(({ key, id }) => ({ key, id })) };
   },
 });
