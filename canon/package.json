@@ -2,13 +2,9 @@
   "name": "@openreturn/canon",
   "version": "0.1.0",
   "private": true,
-  "description": "Canon, the tax attorney: the IRS/FTB reference corpus (corpus.db), its ingest pipeline and CLI, hybrid retrieval, the Ask The Tax Code pipeline and the grounding judges. A Mastra project with an MCP server; no user data.",
+  "description": "Canon, the tax attorney: the IRS/FTB reference library (corpus.db), its ingest pipeline and command line, hybrid search, the Ask The Tax Code pipeline and the judges that review a decision. No user data.",
   "scripts": {
-    "dev": "mastra dev --env .env.development",
-    "build": "mastra build",
-    "start": "mastra start --env .env",
     "corpus": "tsx scripts/corpus/cli.ts",
-    "reset:data": "rm -f .data/mastra.db .data/mastra.db-shm .data/mastra.db-wal",
     "test:unit": "vitest run tests/unit",
     "test:unit:watch": "vitest tests/unit",
     "typecheck": "tsc --noEmit -p ."
@@ -19,12 +15,7 @@
   "dependencies": {
     "@libsql/client": "^0.17.4",
     "@mastra/core": "^1.79.0",
-    "@mastra/libsql": "^1.27.0",
-    "@mastra/mcp": "^2.5.0",
-    "@mastra/observability": "^1.21.0",
     "dotenv": "^17.4.2",
-    "hono": "^4.13.7",
-    "mastra": "^1.35.0",
     "unpdf": "^1.6.0",
     "zod": "^4.0.0"
   },

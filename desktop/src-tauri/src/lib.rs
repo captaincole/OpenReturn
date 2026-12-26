@@ -165,6 +165,7 @@ pub fn run() {
             keychain::keychain_delete_key,
             llm_proxy::llm_stream_request,
             llm_proxy::llm_json_request,
+            llm_proxy::llm_cancel_request,
             assets::load_blank_pdf,
             assets::save_blob,
             assets::read_blob,

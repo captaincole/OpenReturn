@@ -7,9 +7,12 @@
  */
 
 use crate::{keychain, KernelState};
+use futures_util::future::{AbortHandle, Abortable};
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::future::Future;
+use std::sync::{Mutex, OnceLock};
 use tauri::{ipc::Channel, State};
 
 #[derive(Debug, Deserialize)]
@@ -126,13 +129,57 @@ fn build_request(
     Ok(builder)
 }
 
+/// The requests in work, by the id the page gave each one.
+fn in_work() -> &'static Mutex<HashMap<String, AbortHandle>> {
+    static IN_WORK: OnceLock<Mutex<HashMap<String, AbortHandle>>> = OnceLock::new();
+    IN_WORK.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Runs a request until it ends or the page cancels it. A cancelled request is dropped, which
+/// closes its connection, so the provider stops writing the answer.
+async fn cancellable<T>(
+    request_id: Option<String>,
+    work: impl Future<Output = Result<T, String>>,
+) -> Result<T, String> {
+    let Some(id) = request_id else {
+        return work.await;
+    };
+    let (handle, registration) = AbortHandle::new_pair();
+    if let Ok(mut requests) = in_work().lock() {
+        requests.insert(id.clone(), handle);
+    }
+    let outcome = Abortable::new(work, registration).await;
+    if let Ok(mut requests) = in_work().lock() {
+        requests.remove(&id);
+    }
+    outcome.unwrap_or_else(|_| Err("The request was cancelled.".to_string()))
+}
+
+/// Stops a request. An id that is not in work is a request that has already ended.
+#[tauri::command]
+pub fn llm_cancel_request(request_id: String) {
+    if let Ok(requests) = in_work().lock() {
+        if let Some(handle) = requests.get(&request_id) {
+            handle.abort();
+        }
+    }
+}
+
 #[tauri::command]
 pub async fn llm_stream_request(
     state: State<'_, KernelState>,
     request: LlmProxyRequest,
+    request_id: Option<String>,
     on_event: Channel<LlmStreamChunk>,
 ) -> Result<(), String> {
     let builder = build_request(&state, &request)?;
+    cancellable(request_id, stream_answer(builder, on_event)).await
+}
+
+async fn stream_answer(
+    builder: reqwest::RequestBuilder,
+    on_event: Channel<LlmStreamChunk>,
+) -> Result<(), String> {
     let response = builder.send().await.map_err(|e| e.to_string())?;
     let status = response.status().as_u16();
     let _ = on_event.send(LlmStreamChunk::Status { status });
@@ -168,10 +215,39 @@ pub async fn llm_stream_request(
 pub async fn llm_json_request(
     state: State<'_, KernelState>,
     request: LlmProxyRequest,
+    request_id: Option<String>,
 ) -> Result<LlmJsonResponse, String> {
     let builder = build_request(&state, &request)?;
+    cancellable(request_id, whole_answer(builder)).await
+}
+
+async fn whole_answer(builder: reqwest::RequestBuilder) -> Result<LlmJsonResponse, String> {
     let response = builder.send().await.map_err(|e| e.to_string())?;
     let status = response.status().as_u16();
     let body = response.text().await.map_err(|e| e.to_string())?;
     Ok(LlmJsonResponse { status, body })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::future::{pending, ready};
+
+    #[tokio::test]
+    async fn a_cancelled_request_ends_and_is_forgotten() {
+        let waiting = tokio::spawn(cancellable(Some("slow".into()), pending::<Result<(), String>>()));
+        while !in_work().lock().unwrap().contains_key("slow") {
+            tokio::task::yield_now().await;
+        }
+        llm_cancel_request("slow".into());
+        assert_eq!(waiting.await.unwrap(), Err("The request was cancelled.".to_string()));
+        assert!(!in_work().lock().unwrap().contains_key("slow"));
+    }
+
+    #[tokio::test]
+    async fn a_request_that_ends_by_itself_gives_its_answer() {
+        assert_eq!(cancellable(Some("quick".into()), ready(Ok(7))).await, Ok(7));
+        llm_cancel_request("quick".into());
+        assert_eq!(cancellable(None, ready(Ok(8))).await, Ok(8));
+    }
 }

@@ -44,7 +44,7 @@ vi.mock("../../../../src/mastra/tools/core/userContext", () => ({
   }),
 }));
 
-/* The user identity userMiddleware would have set; the tools' schema requires it. */
+/* The user identity the app sets on each call; the tools' schema requires it. */
 const context = {
   requestContext: new RequestContext<CadeRequestContext>([
     ["userId", "u"],
