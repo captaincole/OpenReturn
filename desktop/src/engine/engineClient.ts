@@ -3,8 +3,11 @@
  * Keeps UI and customizable agent code strictly separated from tax calculation internals.
  */
 
-import type { ScenarioInputs } from "@openreturn/engine";
+import { getFormSpec, type ScenarioInputs } from "@openreturn/engine";
+import type { FilledForm, FormFiller } from "../../../cade/src/mastra/fillForms";
+import { loadBlankPdf } from "../../../cade/src/mastra/formAssets";
 import type {
+  BlankForm,
   EngineEvaluationSummary,
   EngineWorkerRequest,
   EngineWorkerResponse,
@@ -87,6 +90,25 @@ export class ProtectedEngineClient {
       elapsedMs: response.elapsedMs,
     };
   }
+
+  async fillForms(inputs: ScenarioInputs, blanks: BlankForm[]): Promise<FilledForm[]> {
+    const response = await this.call({ id: this.nextId++, type: "fillForms", inputs, blanks });
+    if (!response.ok) throw new Error(response.error);
+    if (response.type !== "fillForms") throw new Error("Unexpected engine worker response");
+    return response.forms;
+  }
+
+  /* Cade fills the forms of a hand-off with it (setFormFiller). */
+  fillForCade: FormFiller = async (scenario, formIds) => {
+    const { filing, facts, decisions, authEmail } = scenario;
+    const load = async (formId: string): Promise<BlankForm> => {
+      const { relativeDir } = getFormSpec(formId);
+      return { formId, pdfBytes: await loadBlankPdf({ relativeDir, taxYear: filing.taxYear }) };
+    };
+    const blanks = await Promise.all(formIds.map(load));
+    /* No assumption goes along: Cade makes no forms while the return uses one. */
+    return this.fillForms({ filing, facts, decisions, authEmail }, blanks);
+  };
 
   terminate(): void {
     this.worker?.terminate();

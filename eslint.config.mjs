@@ -41,7 +41,14 @@ export default [
    * marks intentional fire-and-forget.
    */
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
+    files: [
+      "canon/**/*.ts",
+      "cade/**/*.ts",
+      "engine/**/*.ts",
+      "desktop/{src,tests,e2e}/**/*.{ts,tsx}",
+      "desktop/evals/{ingest,prior-year}/**/*.ts",
+      "desktop/evals/*.ts",
+    ],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
