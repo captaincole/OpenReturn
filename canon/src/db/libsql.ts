@@ -19,9 +19,8 @@ export * from "./libraryNames";
  * instructions and publications), and one law file per jurisdiction
  * (optional downloads): law/federal.db holds the Internal Revenue Code and
  * the Treasury regulations, law/ca.db California's code. A new state is one
- * more file. Set CORPUS_DB_PATH / LAW_DB_DIR so `mastra dev` and the CLIs
- * agree on the files: the module-relative default resolves differently
- * inside Mastra's bundle.
+ * more file. CORPUS_DB_PATH and LAW_DB_DIR name other files: a git worktree
+ * reads the main checkout's library, and a test its own.
  */
 const MODULE_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_CORPUS_PATH = resolve(MODULE_DIR, "../../.data/corpus.db");
@@ -169,8 +168,6 @@ export function ensureLibrarySchema(library: Library): Promise<void> {
   schemaReady.set(library, created);
   return created;
 }
-
-export const ensureCorpusSchema = (): Promise<void> => ensureLibrarySchema("corpus");
 
 /* The schema is ready before the client is handed out. */
 export async function openLibraryDb(library: Library): Promise<Client> {

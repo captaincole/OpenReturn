@@ -334,7 +334,7 @@ describe("closing the deductions conversation", () => {
   });
 });
 
-describe("what the web app reads", () => {
+describe("what the Deductions screen reads", () => {
   it("holds the paragraph back until the conversation is closed, and lists the records before", () => {
     const open = deductionsView(alex(HOMEOWNER));
     expect(open.next.step).toBe("close");

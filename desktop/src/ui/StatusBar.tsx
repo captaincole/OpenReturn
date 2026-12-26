@@ -65,6 +65,173 @@ function PanelTitle(props: { children: ReactNode }) {
   return <div className="mb-2.5 text-[14.5px] font-semibold">{props.children}</div>;
 }
 
+/** The state that each item of the bar shares: whether its panel is open, and the way to toggle it. */
+interface PanelState {
+  open: boolean;
+  onToggle: () => void;
+}
+
+function EngineStatus(props: PanelState & { summary: EngineEvaluationSummary | null }) {
+  const { summary } = props;
+  return (
+    <StatusItem
+      open={props.open}
+      onToggle={props.onToggle}
+      align="left"
+      title="The tax engine"
+      label={
+        <>
+          <Dot on />
+          <span>Tax engine</span>
+          {summary && <span className="font-mono tabular-nums">{summary.elapsedMs} ms</span>}
+        </>
+      }
+    >
+      <PanelTitle>Tax engine</PanelTitle>
+      <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+        The engine computes every form line from your recorded facts. It runs on this computer, in
+        its own worker, with no network and no model.
+      </p>
+      {summary && (
+        <dl className="mt-3 grid grid-cols-2 gap-y-1.5">
+          <dt style={{ color: "var(--text-secondary)" }}>Tax year</dt>
+          <dd className="tabular-nums">{summary.taxYear}</dd>
+          <dt style={{ color: "var(--text-secondary)" }}>Last calculation</dt>
+          <dd className="tabular-nums">{summary.elapsedMs} ms</dd>
+          <dt style={{ color: "var(--text-secondary)" }}>Forms on this return</dt>
+          <dd className="tabular-nums">{summary.forms.filter((form) => form.required).length}</dd>
+          <dt style={{ color: "var(--text-secondary)" }}>Answers still needed</dt>
+          <dd className="tabular-nums">
+            {summary.pendingFactCount + summary.pendingDecisionCount}
+          </dd>
+        </dl>
+      )}
+    </StatusItem>
+  );
+}
+
+function LibraryStatusItem(
+  props: PanelState & {
+    kernel: DesktopKernel;
+    corpusStatus: CorpusStatus | null;
+    settings: DesktopSettings;
+    onSaveSettings: (next: DesktopSettings) => Promise<void>;
+    onLibrariesChanged: () => Promise<void>;
+  },
+) {
+  const { corpusStatus, settings } = props;
+  const libraries = librariesOf(corpusStatus);
+  const corpus = libraries.find((library) => library.library === "corpus");
+  return (
+    <StatusItem
+      open={props.open}
+      onToggle={props.onToggle}
+      align="left"
+      title="The reference libraries"
+      label={
+        libraries.length === 0 ? (
+          <span>No library</span>
+        ) : (
+          <>
+            <span>Library: {corpus ? libraryVersion(corpus) : "not installed"}</span>
+            {libraries
+              .filter((library) => library.library !== "corpus")
+              .map((library) => (
+                <span key={library.library} className="ml-1.5 flex items-center gap-1.5">
+                  <Dot on={library.exists && libraryIsOn(library.library, settings)} />
+                  {LIBRARY_NAMES[library.library].short}
+                </span>
+              ))}
+          </>
+        )
+      }
+    >
+      <PanelTitle>Reference libraries</PanelTitle>
+      <LibraryManager
+        kernel={props.kernel}
+        corpusStatus={corpusStatus}
+        settings={settings}
+        onSaveSettings={props.onSaveSettings}
+        onLibrariesChanged={props.onLibrariesChanged}
+      />
+    </StatusItem>
+  );
+}
+
+function ModelStatus(
+  props: PanelState & {
+    kernel: DesktopKernel;
+    settings: DesktopSettings;
+    modelReady: boolean;
+    onSaveSettings: (next: DesktopSettings) => Promise<void>;
+    onKeysChanged: () => void;
+    onOpenSettings: () => void;
+  },
+) {
+  const { settings, modelReady } = props;
+  return (
+    <StatusItem
+      open={props.open}
+      onToggle={props.onToggle}
+      align="right"
+      title="The model Cade uses"
+      label={
+        modelReady ? (
+          <span className="font-mono">
+            {settings.provider}/{settings.model}
+          </span>
+        ) : (
+          <>
+            <Dot on={false} warn />
+            <span style={{ color: "var(--warning-fg)" }}>No model connected</span>
+          </>
+        )
+      }
+    >
+      <PanelTitle>Models</PanelTitle>
+      {!modelReady && (
+        <p className="mb-3 leading-relaxed" style={{ color: "var(--warning-fg)" }}>
+          {providerLabel(settings.provider)} has no key or address yet. Your data stays readable;
+          Cade cannot answer until a model is connected.
+        </p>
+      )}
+      <ModelSettings
+        kernel={props.kernel}
+        settings={settings}
+        onSaveSettings={props.onSaveSettings}
+        onKeysChanged={props.onKeysChanged}
+      />
+      <button onClick={props.onOpenSettings} className="desktop-btn mt-4 h-8 px-3 text-[12.5px]">
+        All settings…
+      </button>
+    </StatusItem>
+  );
+}
+
+function DataStatus(
+  props: PanelState & { kernel: DesktopKernel; appDbPath?: string; onOpenSettings: () => void },
+) {
+  return (
+    <StatusItem
+      open={props.open}
+      onToggle={props.onToggle}
+      align="right"
+      title="Where your data is"
+      label={<span>{props.kernel.mode === "tauri" ? "On this computer" : "Preview"}</span>}
+    >
+      <PanelTitle>Your data</PanelTitle>
+      <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+        Returns, facts and documents are in one file on this computer. Only the messages you send to
+        Cade go to the model you chose.
+      </p>
+      <div className="mt-2.5 font-mono text-[12px] break-all">{props.appDbPath ?? "—"}</div>
+      <button onClick={props.onOpenSettings} className="desktop-btn mt-3.5 h-8 px-3 text-[12.5px]">
+        Back up or change settings…
+      </button>
+    </StatusItem>
+  );
+}
+
 export function StatusBar(props: {
   kernel: DesktopKernel;
   summary: EngineEvaluationSummary | null;
@@ -76,7 +243,7 @@ export function StatusBar(props: {
   onOpenSettings: () => void;
   onKeysChanged: () => void;
 }) {
-  const { kernel, summary, corpusStatus, settings, modelReady } = props;
+  const { kernel, corpusStatus, settings } = props;
   const [openPanel, setOpenPanel] = useState<PanelId | null>(null);
   const barRef = useRef<HTMLElement>(null);
 
@@ -97,8 +264,7 @@ export function StatusBar(props: {
   }, [openPanel]);
 
   const toggle = (id: PanelId) => () => setOpenPanel((current) => (current === id ? null : id));
-  const libraries = librariesOf(corpusStatus);
-  const corpus = libraries.find((library) => library.library === "corpus");
+  const panel = (id: PanelId): PanelState => ({ open: openPanel === id, onToggle: toggle(id) });
   const openSettings = () => {
     setOpenPanel(null);
     props.onOpenSettings();
@@ -111,132 +277,33 @@ export function StatusBar(props: {
       style={{ background: "var(--bg-toolbar)", color: "var(--text-tertiary)" }}
     >
       <div className="flex h-full items-center">
-        <StatusItem
-          open={openPanel === "engine"}
-          onToggle={toggle("engine")}
-          align="left"
-          title="The tax engine"
-          label={
-            <>
-              <Dot on />
-              <span>Tax engine</span>
-              {summary && <span className="font-mono tabular-nums">{summary.elapsedMs} ms</span>}
-            </>
-          }
-        >
-          <PanelTitle>Tax engine</PanelTitle>
-          <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-            The engine computes every form line from your recorded facts. It runs on this computer,
-            in its own worker, with no network and no model.
-          </p>
-          {summary && (
-            <dl className="mt-3 grid grid-cols-2 gap-y-1.5">
-              <dt style={{ color: "var(--text-secondary)" }}>Tax year</dt>
-              <dd className="tabular-nums">{summary.taxYear}</dd>
-              <dt style={{ color: "var(--text-secondary)" }}>Last calculation</dt>
-              <dd className="tabular-nums">{summary.elapsedMs} ms</dd>
-              <dt style={{ color: "var(--text-secondary)" }}>Forms on this return</dt>
-              <dd className="tabular-nums">
-                {summary.forms.filter((form) => form.required).length}
-              </dd>
-              <dt style={{ color: "var(--text-secondary)" }}>Answers still needed</dt>
-              <dd className="tabular-nums">
-                {summary.pendingFactCount + summary.pendingDecisionCount}
-              </dd>
-            </dl>
-          )}
-        </StatusItem>
-
-        <StatusItem
-          open={openPanel === "library"}
-          onToggle={toggle("library")}
-          align="left"
-          title="The reference libraries"
-          label={
-            libraries.length === 0 ? (
-              <span>No library</span>
-            ) : (
-              <>
-                <span>Library: {corpus ? libraryVersion(corpus) : "not installed"}</span>
-                {libraries
-                  .filter((library) => library.library !== "corpus")
-                  .map((library) => (
-                    <span key={library.library} className="ml-1.5 flex items-center gap-1.5">
-                      <Dot on={library.exists && libraryIsOn(library.library, settings)} />
-                      {LIBRARY_NAMES[library.library].short}
-                    </span>
-                  ))}
-              </>
-            )
-          }
-        >
-          <PanelTitle>Reference libraries</PanelTitle>
-          <LibraryManager
-            kernel={kernel}
-            corpusStatus={corpusStatus}
-            settings={settings}
-            onSaveSettings={props.onSaveSettings}
-            onLibrariesChanged={props.onLibrariesChanged}
-          />
-        </StatusItem>
+        <EngineStatus {...panel("engine")} summary={props.summary} />
+        <LibraryStatusItem
+          {...panel("library")}
+          kernel={kernel}
+          corpusStatus={corpusStatus}
+          settings={settings}
+          onSaveSettings={props.onSaveSettings}
+          onLibrariesChanged={props.onLibrariesChanged}
+        />
       </div>
 
       <div className="flex h-full items-center">
-        <StatusItem
-          open={openPanel === "model"}
-          onToggle={toggle("model")}
-          align="right"
-          title="The model Cade uses"
-          label={
-            modelReady ? (
-              <span className="font-mono">
-                {settings.provider}/{settings.model}
-              </span>
-            ) : (
-              <>
-                <Dot on={false} warn />
-                <span style={{ color: "var(--warning-fg)" }}>No model connected</span>
-              </>
-            )
-          }
-        >
-          <PanelTitle>Models</PanelTitle>
-          {!modelReady && (
-            <p className="mb-3 leading-relaxed" style={{ color: "var(--warning-fg)" }}>
-              {providerLabel(settings.provider)} has no key or address yet. Your data stays
-              readable; Cade cannot answer until a model is connected.
-            </p>
-          )}
-          <ModelSettings
-            kernel={kernel}
-            settings={settings}
-            onSaveSettings={props.onSaveSettings}
-            onKeysChanged={props.onKeysChanged}
-          />
-          <button onClick={openSettings} className="desktop-btn mt-4 h-8 px-3 text-[12.5px]">
-            All settings…
-          </button>
-        </StatusItem>
-
-        <StatusItem
-          open={openPanel === "data"}
-          onToggle={toggle("data")}
-          align="right"
-          title="Where your data is"
-          label={<span>{kernel.mode === "tauri" ? "On this computer" : "Preview"}</span>}
-        >
-          <PanelTitle>Your data</PanelTitle>
-          <p className="leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-            Returns, facts and documents are in one file on this computer. Only the messages you
-            send to Cade go to the model you chose.
-          </p>
-          <div className="mt-2.5 font-mono text-[12px] break-all">
-            {corpusStatus?.appDbPath ?? "—"}
-          </div>
-          <button onClick={openSettings} className="desktop-btn mt-3.5 h-8 px-3 text-[12.5px]">
-            Back up or change settings…
-          </button>
-        </StatusItem>
+        <ModelStatus
+          {...panel("model")}
+          kernel={kernel}
+          settings={settings}
+          modelReady={props.modelReady}
+          onSaveSettings={props.onSaveSettings}
+          onKeysChanged={props.onKeysChanged}
+          onOpenSettings={openSettings}
+        />
+        <DataStatus
+          {...panel("data")}
+          kernel={kernel}
+          appDbPath={corpusStatus?.appDbPath}
+          onOpenSettings={openSettings}
+        />
       </div>
     </footer>
   );
