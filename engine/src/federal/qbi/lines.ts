@@ -234,8 +234,9 @@ export function rentalQbi(
 /*
  * One trade or business's QBI, unrounded: a Schedule C business's (businessQbi),
  * a QBI rental's (rentalQbi, plus Form 4797's ordinary gain or loss on its
- * property), a farm rental's (its Form 4835 line 32 or 34c), or a K-1's statement amount: the statement gives the QBI, and an S
- * corporation's income bears no SE tax
+ * property), a farm rental's (its Form 4835 line 32 or 34c), or a K-1's statement
+ * amount less the deductions the owner takes on Schedule 1 (lines 16 and 17):
+ * the statement gives the QBI, and an S corporation's income bears no SE tax
  * (irs-1120sk1-inst-2025::sec::general-instructions::b01). Undefined while it waits.
  * Before Form 461: qbiOf (excessBusinessLoss.ts) takes off a loss it holds back.
  */
@@ -247,9 +248,11 @@ export function qbiBeforeExcessBusinessLoss(
   if (business.qbiGap) return undefined;
   if (business.kind === "business") return businessQbi(form, info, business);
   if (business.kind === "passThrough") {
-    return business.statementQbi === undefined
+    // DECISION qbi-2 (healthInsurance.ts): a shareholder's deduction comes off the statement's QBI.
+    const healthInsurance = healthDeductionOfBusiness(business.factKey, form, info);
+    return business.statementQbi === undefined || healthInsurance === undefined
       ? undefined
-      : business.statementQbi - (business.retirementPlanDeduction ?? 0);
+      : business.statementQbi - (business.retirementPlanDeduction ?? 0) - healthInsurance;
   }
   if (business.form4797Waits) return undefined;
   if (isFarmRental(business)) return business.farmRentalQbi;

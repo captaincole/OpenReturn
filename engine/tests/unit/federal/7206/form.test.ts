@@ -203,7 +203,7 @@ describe("Line 11: a plan under an S corporation", () => {
     expect(run.value("schedule-1", LINE_17)).toBe(7000);
   });
 
-  it("the plan's S corporation K-1 QBI is a gap", () => {
+  it("line 14 comes off the QBI of the S corporation's K-1: 5,000 - 7,000 (DECISION qbi-2)", () => {
     const k1 = extraFact("k1", makeSCorporationK1FactKey("corvane-studio"), {
       form: "1120-S",
       entityName: "Corvane Studio Inc",
@@ -223,7 +223,7 @@ describe("Line 11: a plan under an S corporation", () => {
       stockAcquiredAs: "original_shareholder",
     });
     const run = evaluate([w2, sCorpPlan, k1, holding]);
-    expect(run.reason("form-8995", "0.line.1ii_c")).toContain("established under an S corporation");
+    expect(run.value("form-8995", "0.line.1ii_c")).toBe(-2000);
   });
 });
 
