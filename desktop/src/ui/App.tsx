@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { setFormFiller } from "../../../cade/src/mastra/fillForms";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { connectCade } from "../core/cade";
 import { attachToReturn } from "../core/cadeActions";
@@ -11,7 +12,6 @@ import {
   type DesktopSettings,
   type FilingRecord,
   type OpenQuestionRecord,
-  type PriorYearRunRecord,
   type RequestedActionRecord,
   type StoredDecisionRow,
   type UserDocumentRecord,
@@ -19,7 +19,6 @@ import {
 import { lastYearPicture, pictureOfShelf, type TaxPictureData } from "../core/lastYearPicture";
 import type { PlanItem } from "../core/memory";
 import { cadeModelOf, judgeModelOf, PROVIDERS } from "../core/modelConfig";
-import { ingestPriorYearReturnPdf } from "../core/priorYearIngest";
 import { ProtectedEngineClient, type EngineEvaluationSummary } from "../engine/engineClient";
 import { createMemoryKernel } from "../kernel/nodeKernel";
 import { createTauriKernel, isTauriRuntime } from "../kernel/tauriKernel";
@@ -34,7 +33,7 @@ import { HomeView } from "./HomeView";
 import { IconInspector } from "./Icons";
 import { InspectorPane } from "./InspectorPane";
 import { KeySetupView } from "./KeySetupView";
-import { LedgerView } from "./LedgerView";
+import { LedgerView, type LedgerTab } from "./LedgerView";
 import { LibraryView } from "./LibraryView";
 import { OverviewView } from "./OverviewView";
 import { SettingsView } from "./SettingsView";
@@ -42,6 +41,11 @@ import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { useCanon } from "./useCanon";
 import { useLawTrail } from "./useLawTrail";
+
+/* Development runs only: a build leaves out the evals and their documents. */
+const EvalsView = import.meta.env.DEV
+  ? lazy(async () => ({ default: (await import("./EvalsView")).EvalsView }))
+  : null;
 
 export type NavSection =
   | "home"
@@ -54,6 +58,7 @@ export type NavSection =
   | "ledger"
   | "ask"
   | "library"
+  | "evals"
   | "settings";
 
 const SECTION_TITLES: Record<NavSection, string> = {
@@ -67,6 +72,7 @@ const SECTION_TITLES: Record<NavSection, string> = {
   ledger: "Ledger",
   ask: "Ask the Tax Code",
   library: "Reference Library",
+  evals: "Evals",
   settings: "Settings",
 };
 
@@ -98,12 +104,17 @@ export function App() {
   const [shelfCount, setShelfCount] = useState(0);
   const [shelfToUse, setShelfToUse] = useState(0);
   const engineClient = useMemo(() => new ProtectedEngineClient(), []);
-  /* The home cards use their own worker: the main one keeps the open return for its PDFs. */
+  /*
+   * The home cards, and the forms that Cade makes, have a worker of their own: the main one
+   * keeps the open return for its PDFs.
+   */
   const cardEngine = useMemo(() => new ProtectedEngineClient(), []);
 
   const [section, setSection] = useState<NavSection>("home");
   const law = useLawTrail(setSection);
+  const [ledgerTab, setLedgerTab] = useState<LedgerTab>("facts");
   const [askThreadId, setAskThreadId] = useState<string | null>(null);
+  const [openEval, setOpenEval] = useState<string | null>(null);
   const [cards, setCards] = useState<Record<string, EngineEvaluationSummary>>({});
   const [pictures, setPictures] = useState<Record<string, TaxPictureData | null>>({});
   /* A filed return on the shelf shows on Home at once, before any return takes it. */
@@ -128,8 +139,6 @@ export function App() {
   const [requestedActions, setRequestedActions] = useState<RequestedActionRecord[]>([]);
   const [documents, setDocuments] = useState<UserDocumentRecord[]>([]);
   const [changedAt, setChangedAt] = useState<string | null>(null);
-  const [priorYearRuns, setPriorYearRuns] = useState<PriorYearRunRecord[]>([]);
-  const [priorYearBusyStage, setPriorYearBusyStage] = useState<string | null>(null);
   const [summary, setSummary] = useState<EngineEvaluationSummary | null>(null);
   const [plan, setPlan] = useState<PlanItem[]>([]);
   const [selectedFormId, setSelectedFormId] = useState<string>("form-1040");
@@ -165,6 +174,20 @@ export function App() {
     await saveSettings({ ...settings, theme: nextTheme });
   }
 
+  /*
+   * A tab of the sidebar, a shortcut or Quick Jump leads to the start of its screen: to the
+   * list of the evals, and to the documents and not a law section opened from an answer.
+   */
+  const { clear: closeLaw } = law;
+  const goTo = useCallback(
+    (next: NavSection) => {
+      setOpenEval(null);
+      closeLaw();
+      setSection(next);
+    },
+    [closeLaw],
+  );
+
   /* Global keyboard shortcuts (⌘1-8, ⌘I, ⌘K, ⌘,) */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -177,12 +200,12 @@ export function App() {
         setInspectorOpen((previous) => !previous);
       } else if (SHORTCUT_SECTIONS[event.key]) {
         event.preventDefault();
-        setSection(SHORTCUT_SECTIONS[event.key]);
+        goTo(SHORTCUT_SECTIONS[event.key]);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [goTo]);
 
   /* The return on the screen. A refresh that ends after another return opened shows nothing. */
   const shownFilingId = useRef<string | null>(null);
@@ -195,19 +218,17 @@ export function App() {
         setRequestedActions([]);
         setDocuments([]);
         setChangedAt(null);
-        setPriorYearRuns([]);
         setSummary(null);
         return null;
       }
 
-      const [fRows, aRows, dRows, qRows, actRows, docRows, pyRuns, changed] = await Promise.all([
+      const [fRows, aRows, dRows, qRows, actRows, docRows, changed] = await Promise.all([
         store.listFacts(filing.id),
         store.listAssumptions(filing.id),
         store.listDecisions(filing.id),
         store.listOpenQuestions(filing.id),
         store.listRequestedActions(filing.id),
         store.listDocuments(filing.id),
-        store.listPriorYearRuns(filing.id),
         inputsChangedAt(filing.id),
       ]);
       if (shownFilingId.current !== filing.id) return null;
@@ -217,7 +238,6 @@ export function App() {
       setRequestedActions(actRows);
       setDocuments(docRows);
       setChangedAt(changed);
-      setPriorYearRuns(pyRuns);
 
       const evaluated = await engineClient.evaluate({
         filing: { id: filing.id, taxYear: filing.taxYear },
@@ -237,10 +257,12 @@ export function App() {
     void (async () => {
       try {
         await connectCade(kernel);
+        setFormFiller(cardEngine.fillForCade);
       } catch (err) {
         if (active) setStartupError(err instanceof Error ? err.message : String(err));
         return;
       }
+      await store.deleteEvalReturns();
       const [loadedSettings, status, existingFilings] = await Promise.all([
         store.loadSettings().catch(() => DEFAULT_DESKTOP_SETTINGS),
         kernel.corpus.status().catch(() => null),
@@ -394,7 +416,6 @@ export function App() {
   /* When the open return goes, the next one opens and Home shows what is left. */
   async function handleDeleteFiling(filing: FilingRecord) {
     await store.deleteFiling(filing.id);
-    await shelf.forgetReturn(filing.id);
     setFilings((prev) => prev.filter((one) => one.id !== filing.id));
     if (filing.id !== activeFiling?.id) return;
     setActiveFilingId(profileFilings.find((one) => one.id !== filing.id)?.id ?? null);
@@ -412,29 +433,6 @@ export function App() {
     setDemoMode(toDemo);
     setActiveFilingId(first?.id ?? null);
     setSection("home");
-  }
-
-  async function handleUploadPriorYearPdf(file: File) {
-    if (!activeFiling || priorYearBusyStage) return;
-    setPriorYearBusyStage(`Reading ${file.name}…`);
-    try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      await ingestPriorYearReturnPdf({
-        kernel,
-        store,
-        model: cadeModel,
-        filingId: activeFiling.id,
-        filingTaxYear: activeFiling.taxYear,
-        filename: file.name,
-        pdfBytes: bytes,
-        onStage: (stage) => setPriorYearBusyStage(stage),
-      });
-    } catch {
-      /* Failure is recorded in prior_year_ingest_runs and surfaced in UI */
-    } finally {
-      setPriorYearBusyStage(null);
-      await refreshFilingState(activeFiling);
-    }
   }
 
   async function handleAttachRequiredDoc(attachmentKey: string, file: File) {
@@ -484,7 +482,7 @@ export function App() {
           userName={demoMode ? "Alex Morales" : (firstName ?? "You")}
           onSwitchUser={(toDemo) => void handleSwitchUser(toDemo)}
           resolvedTheme={resolvedTheme}
-          onNavigate={setSection}
+          onNavigate={goTo}
           onSelectFiling={(id) => {
             setActiveFilingId(id);
             if (!RETURN_SECTIONS.includes(section)) setSection("overview");
@@ -585,9 +583,6 @@ export function App() {
                   summary={summary}
                   openQuestions={openQuestions}
                   documentsToUse={shelfToUse}
-                  priorYearRuns={priorYearRuns}
-                  priorYearBusyStage={priorYearBusyStage}
-                  onUploadPriorYearPdf={(file) => void handleUploadPriorYearPdf(file)}
                   onAttachRequiredDoc={(key, file) => void handleAttachRequiredDoc(key, file)}
                   onNavigate={setSection}
                   onSelectForm={setSelectedFormId}
@@ -595,6 +590,7 @@ export function App() {
               )}
               {section === "chat" && activeFiling && (
                 <ChatWorkspace
+                  key={activeFiling.id}
                   kernel={kernel}
                   store={store}
                   filing={activeFiling}
@@ -612,6 +608,7 @@ export function App() {
               )}
               {section === "deductions" && activeFiling && (
                 <ChatWorkspace
+                  key={activeFiling.id}
                   kernel={kernel}
                   store={store}
                   filing={activeFiling}
@@ -642,6 +639,8 @@ export function App() {
               )}
               {section === "ledger" && (
                 <LedgerView
+                  tab={ledgerTab}
+                  onTab={setLedgerTab}
                   kernel={kernel}
                   store={store}
                   filing={activeFiling}
@@ -652,9 +651,7 @@ export function App() {
                   requestedActions={requestedActions}
                   documents={documents}
                   inputsChangedAt={changedAt}
-                  priorYearRuns={priorYearRuns}
-                  priorYearBusyStage={priorYearBusyStage}
-                  onUploadPriorYearPdf={(file) => void handleUploadPriorYearPdf(file)}
+                  onOpenDocuments={() => setSection("documents")}
                   onAttachRequiredDoc={(key, file) => void handleAttachRequiredDoc(key, file)}
                   selectedDecisionId={selectedDecisionId}
                   onSelectDecision={setSelectedDecisionId}
@@ -703,6 +700,18 @@ export function App() {
               )}
               {section === "library" && (
                 <LibraryView kernel={kernel} corpusStatus={corpusStatus} law={law} />
+              )}
+              {section === "evals" && EvalsView && (
+                <Suspense fallback={null}>
+                  <EvalsView
+                    kernel={kernel}
+                    model={cadeModel}
+                    modelReady={modelReady}
+                    openEval={openEval}
+                    onOpenEval={setOpenEval}
+                    onOpenSettings={() => setSection("settings")}
+                  />
+                </Suspense>
               )}
               {section === "settings" && (
                 <SettingsView
@@ -754,7 +763,7 @@ export function App() {
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         summary={summary}
-        onNavigate={setSection}
+        onNavigate={goTo}
         onSelectForm={setSelectedFormId}
       />
     </div>

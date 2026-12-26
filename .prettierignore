@@ -10,6 +10,7 @@ formal/.lake/
 # Generated files — regeneration would undo formatting
 engine/src/federal/*/types.ts
 engine/src/state/*/*/types.ts
+desktop/src/data/
 
 # Form assets and catalogs (large, partly generated)
 sources/

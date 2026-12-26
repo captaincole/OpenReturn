@@ -11,6 +11,7 @@ import {
   IconAsk,
   IconChat,
   IconDocuments,
+  IconEvals,
   IconForms,
   IconLedger,
   IconLibrary,
@@ -31,6 +32,8 @@ export const APP_NAV: NavEntry[] = [
   ["analyze", "Analyze a Return", IconAnalyze, "⌘0"],
   ["ask", "Ask the Tax Code", IconAsk, "⌘7"],
   ["library", "Reference Library", IconLibrary, "⌘8"],
+  /* The documents of the evals are in the repository, so a build has none. */
+  ...(import.meta.env.DEV ? ([["evals", "Evals", IconEvals, ""]] satisfies NavEntry[]) : []),
 ];
 
 export const RETURN_NAV: NavEntry[] = [

@@ -24,6 +24,7 @@ import {
   type ScenarioInputs,
 } from "@openreturn/engine";
 import { deductionsView } from "../../../cade/src/mastra/deductions/state";
+import type { FilledForm } from "../../../cade/src/mastra/fillForms";
 import {
   CALIFORNIA_PAYMENT_LINES,
   FEDERAL_PAYMENT_LINES,
@@ -96,9 +97,16 @@ export interface EngineEvaluationSummary {
   forms: SerializedFormSummary[];
 }
 
+export interface BlankForm {
+  formId: string;
+  pdfBytes: Uint8Array;
+}
+
 export type EngineWorkerRequest =
   | { id: number; type: "evaluate"; inputs: ScenarioInputs }
-  | { id: number; type: "renderForm"; formId: string; blankPdfBytes: Uint8Array };
+  | { id: number; type: "renderForm"; formId: string; blankPdfBytes: Uint8Array }
+  /** Computes the return and fills its forms: apart from the return that `evaluate` keeps. */
+  | { id: number; type: "fillForms"; inputs: ScenarioInputs; blanks: BlankForm[] };
 
 export type EngineWorkerResponse =
   | { id: number; ok: true; type: "evaluate"; summary: EngineEvaluationSummary }
@@ -111,6 +119,7 @@ export type EngineWorkerResponse =
       warnings: string[];
       elapsedMs: number;
     }
+  | { id: number; ok: true; type: "fillForms"; forms: FilledForm[] }
   | { id: number; ok: false; error: string };
 
 let latestScenario: EvaluatedScenario | null = null;
@@ -235,6 +244,21 @@ export function serializeEvaluation(
   };
 }
 
+/* A plain view of the bytes: the Buffer stand-in cannot be sent out of the worker. */
+const plainBytes = (bytes: Uint8Array): Uint8Array =>
+  new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+async function fillAll(inputs: ScenarioInputs, blanks: BlankForm[]): Promise<FilledForm[]> {
+  const scenario = evaluateScenario(inputs);
+  const filled: FilledForm[] = [];
+  for (const { formId, pdfBytes: blank } of blanks) {
+    const { pdfBytes, rendered, warnings } = await renderForm(scenario, formId, async () => blank);
+    const linesPopulated = rendered.size;
+    filled.push({ formId, pdfBytes: plainBytes(pdfBytes), linesPopulated, warnings });
+  }
+  return filled;
+}
+
 export async function handleEngineRequest(
   request: EngineWorkerRequest,
 ): Promise<EngineWorkerResponse> {
@@ -269,10 +293,7 @@ export async function handleEngineRequest(
         ? rendered.pdfBytes
         : await stampUnfinished(rendered.pdfBytes);
       const elapsedMs = Math.round((performance.now() - start) * 10) / 10;
-      const pdfBytes =
-        filled instanceof Uint8Array
-          ? new Uint8Array(filled.buffer, filled.byteOffset, filled.byteLength)
-          : Uint8Array.from(filled);
+      const pdfBytes = plainBytes(filled);
       return {
         id: request.id,
         ok: true,
@@ -282,6 +303,11 @@ export async function handleEngineRequest(
         warnings: rendered.warnings,
         elapsedMs,
       };
+    }
+
+    if (request.type === "fillForms") {
+      const forms = await fillAll(request.inputs, request.blanks);
+      return { id: request.id, ok: true, type: "fillForms", forms };
     }
 
     return { id: (request as { id: number }).id, ok: false, error: "Unknown engine request" };

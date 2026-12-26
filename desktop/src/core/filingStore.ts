@@ -7,10 +7,10 @@
 import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
 import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
 import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
+import { allowWork, stopWork } from "../../../cade/src/mastra/returnWork";
 import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel, ProviderId } from "../kernel/types";
-import { forgetFactDeletions } from "./draftStatus";
 
 /* The person at this computer: Ask threads are theirs, not a return's. */
 export const LOCAL_USER_ID = "local";
@@ -29,7 +29,22 @@ export interface FilingRecord {
 
 /* The demo user's returns are told apart by their owner's email. */
 const DEMO_EMAIL_DOMAIN = "@demo.desktop.local";
+/* A return that an eval made for one reading. No list shows it. */
+const EVAL_EMAIL_DOMAIN = "@eval.desktop.local";
+const OWN_EMAIL_DOMAIN = "@desktop.local";
+const DOMAIN_OF = { you: OWN_EMAIL_DOMAIN, demo: DEMO_EMAIL_DOMAIN, eval: EVAL_EMAIL_DOMAIN };
 const DEMO_RETURN_TITLE = "Alex Morales";
+
+/*
+ * The desktop's tables with rows of a return and no foreign key. desktop_fact_deletions is
+ * after the facts: a trigger writes to it when they go.
+ */
+const DESKTOP_TABLES_OF_A_RETURN = [
+  "desktop_fact_deletions",
+  "desktop_threads",
+  "shelf_uses",
+  "shelf_fact_sources",
+];
 
 /** A name no other return has: "2025 Return", then "2025 Return (2)" and up. */
 export function newReturnTitle(taxYear: number, returns: readonly FilingRecord[]): string {
@@ -107,22 +122,6 @@ export interface AskThreadRecord {
   createdAt: string;
 }
 
-export interface PriorYearRunRecord {
-  id: string;
-  filingId: string;
-  documentId: string;
-  filename: string;
-  status: "running" | "completed" | "failed";
-  stage: string | null;
-  pageCount: number;
-  formsDetected: string[];
-  factsWritten: string[];
-  warnings: string[];
-  error: string | null;
-  startedAt: string;
-  durationMs: number;
-}
-
 export type ReasoningEffort = "" | "low" | "medium" | "high";
 
 export interface DesktopSettings {
@@ -196,8 +195,9 @@ export class FilingStore {
       `SELECT f.id, f.tax_year, f.status, f.created_at, u.id AS user_id, u.display_name, u.email
        FROM filings f
        JOIN filing_members m ON m.filing_id = f.id AND m.role = 'owner' AND m.revoked_at IS NULL
-       JOIN users u ON u.id = m.user_id
+       JOIN users u ON u.id = m.user_id AND u.email NOT LIKE ?
        ORDER BY f.tax_year DESC, f.created_at DESC`,
+      [`%${EVAL_EMAIL_DOMAIN}`],
     );
     return rows.map((row) => ({
       id: String(row.id),
@@ -214,12 +214,16 @@ export class FilingStore {
    * Cade keeps one owner filing per person per year, so each return on this computer has
    * its own local user: the sample return and the person's own return can sit side by side.
    */
-  async createFiling(taxYear: number, title: string, demo = false): Promise<FilingRecord> {
+  async createFiling(
+    taxYear: number,
+    title: string,
+    whose: keyof typeof DOMAIN_OF = "you",
+  ): Promise<FilingRecord> {
     const id = crypto.randomUUID();
     const ownerId = `local-${id}`;
     await this.kernel.db.execute(`INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`, [
       ownerId,
-      `${ownerId}${demo ? DEMO_EMAIL_DOMAIN : "@desktop.local"}`,
+      `${ownerId}${DOMAIN_OF[whose]}`,
       title,
     ]);
     await createOwnerFiling({ filingId: id, userId: ownerId, taxYear });
@@ -231,8 +235,26 @@ export class FilingStore {
       title,
       status: "draft",
       createdAt: new Date().toISOString(),
-      demo,
+      demo: whose === "demo",
     };
+  }
+
+  /** An eval is reading a document: its hidden return is in the database until the reading ends. */
+  async hasEvalReturns(): Promise<boolean> {
+    const rows = await this.kernel.db.query(`SELECT 1 FROM users WHERE email LIKE ? LIMIT 1`, [
+      `%${EVAL_EMAIL_DOMAIN}`,
+    ]);
+    return rows.length > 0;
+  }
+
+  /** Deletes the returns of an eval that the app's closing cut off. */
+  async deleteEvalReturns(): Promise<void> {
+    const rows = await this.kernel.db.query(
+      `SELECT m.filing_id AS id FROM filing_members m JOIN users u ON u.id = m.user_id
+        WHERE u.email LIKE ?`,
+      [`%${EVAL_EMAIL_DOMAIN}`],
+    );
+    for (const row of rows) await this.deleteFiling(String(row.id));
   }
 
   /* A return's name is the name of its own local user (see createFiling). */
@@ -243,20 +265,32 @@ export class FilingStore {
     ]);
   }
 
-  /* Cade's delete route: the blob folder, the SQL cascade, both conversation threads. */
+  /*
+   * The work in progress stops, the files go, then every row in one transaction. The files go
+   * first so that a failure can be tried again: with the rows gone, nothing would name them.
+   */
   async deleteFiling(filingId: string): Promise<void> {
     const ownerId = await this.owner(filingId).catch(() => null);
-    await deleteFilingBlobs(filingId);
-    await deleteFilingCascade(filingId);
-    await forgetFactDeletions(filingId);
-    await this.kernel.db.execute(`DELETE FROM desktop_threads WHERE filing_id = ?`, [filingId]);
-    if (ownerId) await this.kernel.db.execute(`DELETE FROM users WHERE id = ?`, [ownerId]);
+    stopWork(filingId);
+    try {
+      await deleteFilingBlobs(filingId);
+      await deleteFilingCascade(filingId, [
+        ...DESKTOP_TABLES_OF_A_RETURN.map((table) => ({
+          sql: `DELETE FROM ${table} WHERE filing_id = ?`,
+          args: [filingId],
+        })),
+        { sql: `DELETE FROM users WHERE id = ?`, args: [ownerId] },
+      ]);
+    } catch (err) {
+      allowWork(filingId);
+      throw err;
+    }
     this.owners.delete(filingId);
   }
 
   /** Seeds the real Alex Morales 2025 golden scenario into app.db for immediate desktop exploration. */
   async seedAlexDemoFiling(): Promise<FilingRecord> {
-    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, true);
+    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, "demo");
     for (const fact of alexScenario.facts) {
       await this.recordFact(filing.id, filing.taxYear, {
         category: fact.category,
@@ -642,82 +676,6 @@ export class FilingStore {
       title: String(row.title),
       createdAt: String(row.created_at ?? ""),
     }));
-  }
-
-  async listPriorYearRuns(filingId: string): Promise<PriorYearRunRecord[]> {
-    const rows = await this.kernel.db.query(
-      `SELECT id, filing_id, document_id, filename, status, stage, page_count,
-              forms_detected_json, facts_written_json, warnings_json, error, started_at, duration_ms
-       FROM prior_year_ingest_runs WHERE filing_id = ? ORDER BY started_at DESC`,
-      [filingId],
-    );
-    return rows.map((row) => ({
-      id: String(row.id),
-      filingId: String(row.filing_id),
-      documentId: String(row.document_id),
-      filename: String(row.filename),
-      status: String(row.status) as PriorYearRunRecord["status"],
-      stage: row.stage == null ? null : String(row.stage),
-      pageCount: Number(row.page_count ?? 0),
-      formsDetected: parseJsonSafe<string[]>(row.forms_detected_json, []),
-      factsWritten: parseJsonSafe<string[]>(row.facts_written_json, []),
-      warnings: parseJsonSafe<string[]>(row.warnings_json, []),
-      error: row.error == null ? null : String(row.error),
-      startedAt: String(row.started_at ?? ""),
-      durationMs: Number(row.duration_ms ?? 0),
-    }));
-  }
-
-  async createPriorYearRun(args: {
-    filingId: string;
-    documentId: string;
-    filename: string;
-    pageCount: number;
-    stage: string;
-  }): Promise<string> {
-    const id = makeId("pyrun");
-    await this.kernel.db.execute(
-      `INSERT INTO prior_year_ingest_runs (id, user_id, filing_id, document_id, filename, status, stage, page_count)
-       VALUES (?, ?, ?, ?, ?, 'running', ?, ?)`,
-      [
-        id,
-        await this.owner(args.filingId),
-        args.filingId,
-        args.documentId,
-        args.filename,
-        args.stage,
-        args.pageCount,
-      ],
-    );
-    return id;
-  }
-
-  async finishPriorYearRun(args: {
-    runId: string;
-    status: "completed" | "failed";
-    stage: string;
-    formsDetected: string[];
-    factsWritten: string[];
-    warnings: string[];
-    error: string | null;
-    durationMs: number;
-  }): Promise<void> {
-    await this.kernel.db.execute(
-      `UPDATE prior_year_ingest_runs
-       SET status = ?, stage = ?, forms_detected_json = ?, facts_written_json = ?,
-           warnings_json = ?, error = ?, duration_ms = ?, completed_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-       WHERE id = ?`,
-      [
-        args.status,
-        args.stage,
-        JSON.stringify(args.formsDetected),
-        JSON.stringify(args.factsWritten),
-        JSON.stringify(args.warnings),
-        args.error,
-        args.durationMs,
-        args.runId,
-      ],
-    );
   }
 
   async loadSettings(): Promise<DesktopSettings> {

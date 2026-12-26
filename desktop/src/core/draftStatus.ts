@@ -24,14 +24,6 @@ export async function ensureFactDeletionLog(): Promise<void> {
   for (const sql of FACT_DELETION_SCHEMA) await getAppDb().execute(sql);
 }
 
-/* A deleted return also deletes its facts, so its row goes last. */
-export async function forgetFactDeletions(filingId: string): Promise<void> {
-  await getAppDb().execute({
-    sql: `DELETE FROM desktop_fact_deletions WHERE filing_id = ?`,
-    args: [filingId],
-  });
-}
-
 /*
  * The newest write of a fact, an assumption or a decision of the filing: the inputs a PDF
  * is made from. These tables are append-only. A review re-stamps a decision's verdict

@@ -27,6 +27,22 @@ export function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
+/* An abort reaches the request itself: Rust drops it, and the provider stops writing the answer. */
+async function cancellable<T>(
+  signal: AbortSignal | undefined,
+  send: (requestId: string) => Promise<T>,
+): Promise<T> {
+  signal?.throwIfAborted();
+  const requestId = crypto.randomUUID();
+  const cancel = () => void invoke("llm_cancel_request", { requestId });
+  signal?.addEventListener("abort", cancel, { once: true });
+  try {
+    return await send(requestId);
+  } finally {
+    signal?.removeEventListener("abort", cancel);
+  }
+}
+
 export function createTauriKernel(): DesktopKernel {
   return {
     mode: "tauri",
@@ -188,11 +204,15 @@ export function createTauriKernel(): DesktopKernel {
             if (event.type === "done" || event.type === "error") resolve();
           };
         });
-        await invoke("llm_stream_request", { request, onEvent: channel });
+        await cancellable(signal, (requestId) =>
+          invoke("llm_stream_request", { request, requestId, onEvent: channel }),
+        );
         await lastChunkArrived;
       },
-      async jsonRequest(request: LlmProxyRequest): Promise<{ status: number; body: string }> {
-        return invoke<{ status: number; body: string }>("llm_json_request", { request });
+      async jsonRequest(request: LlmProxyRequest, signal?: AbortSignal) {
+        return cancellable(signal, (requestId) =>
+          invoke<{ status: number; body: string }>("llm_json_request", { request, requestId }),
+        );
       },
     },
 

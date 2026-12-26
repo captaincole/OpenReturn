@@ -17,6 +17,7 @@ import {
   type ShelfReading,
   type ShelfUse,
 } from "../core/documentShelf";
+import { filedReturnIn } from "../core/filedReturn";
 import type { FilingRecord, FilingStore } from "../core/filingStore";
 import type { ModelConfig } from "../core/llm";
 import type { DesktopKernel } from "../kernel/types";
@@ -174,6 +175,14 @@ function DocumentRow(props: {
         .map((reading) => (
           <div key={reading.id} className="mt-2 text-[13px]" style={{ color: "var(--warning-fg)" }}>
             {readingTitle(reading)}: {reading.problem}
+          </div>
+        ))}
+
+      {readings
+        .flatMap((reading) => filedReturnIn(reading.input)?.warnings ?? [])
+        .map((warning) => (
+          <div key={warning} className="mt-2 text-[13px]" style={{ color: "var(--warning-fg)" }}>
+            {warning}
           </div>
         ))}
 

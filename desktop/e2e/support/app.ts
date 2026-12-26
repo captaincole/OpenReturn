@@ -34,7 +34,7 @@ export async function openApp(): Promise<void> {
   await browser.waitUntil(
     async () => {
       if (await setupIsDone()) return true;
-      const skip = await $("button*=Skip for now");
+      const skip = $("button*=Skip for now");
       if (await skip.isExisting()) await skip.click();
       return false;
     },
@@ -103,7 +103,7 @@ export async function openNewSampleReturn(): Promise<string> {
 
 /** Opens one of the screens that the sidebar's top group lists. */
 export async function openScreen(
-  name: "Home" | "Documents" | "Ask the Tax Code" | "Reference Library",
+  name: "Home" | "Documents" | "Ask the Tax Code" | "Reference Library" | "Evals",
 ): Promise<void> {
   await $("nav").$(`button*=${name}`).click();
 }
