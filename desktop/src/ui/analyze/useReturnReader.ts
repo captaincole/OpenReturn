@@ -20,14 +20,19 @@ export function useReturnReader(options: {
   const notAdded = (err: unknown) => setNotice(`The return was not added: ${modelErrorText(err)}`);
 
   async function read(document: ShelfDocument) {
-    await analyzeAsFiledReturn({
-      kernel,
-      shelf,
-      model,
-      document,
-      onStage: (stage) => setWorking(`Reading ${document.filename}: ${stage}`),
-    });
-    setWorking(null);
+    try {
+      await analyzeAsFiledReturn({
+        kernel,
+        shelf,
+        model,
+        document,
+        onStage: (stage) => setWorking(`Reading ${document.filename}: ${stage}`),
+      });
+    } catch (err) {
+      setNotice(`${document.filename} was not read: ${modelErrorText(err)}`);
+    } finally {
+      setWorking(null);
+    }
     await refresh();
   }
 

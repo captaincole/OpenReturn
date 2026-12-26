@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { lawPlaceOf, type LawPlace } from "../../canonHost/lawReader";
 import { searchLibrary, type LibraryHit } from "../../canonHost/librarySearch";
 import type { CorpusLibrary } from "../../kernel/types";
+import { useShown } from "../useShown";
 import type { JurisdictionFilter } from "./SearchForm";
 
 /* On the California tab a bare number is California's: "17041" is "CA 17041". */
@@ -23,6 +24,7 @@ export function useLibrarySearch(options: {
   const [hits, setHits] = useState<LibraryHit[] | null>(null);
   const [searching, setSearching] = useState(false);
   const clearHits = () => setHits(null);
+  const isOpen = useShown(library);
 
   useEffect(() => {
     setHits(null);
@@ -36,7 +38,13 @@ export function useLibrarySearch(options: {
     onError(null);
     try {
       const jurisdictions = library === "corpus" && filter !== "all" ? [filter] : undefined;
-      setHits(await searchLibrary({ query: query.trim(), library, jurisdictions, limit: 18 }));
+      const found = await searchLibrary({
+        query: query.trim(),
+        library,
+        jurisdictions,
+        limit: 18,
+      });
+      if (isOpen(library)) setHits(found);
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
     } finally {
