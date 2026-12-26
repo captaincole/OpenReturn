@@ -7,6 +7,7 @@
 import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
 import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
 import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
+import { bindInterestAnswers } from "../../../cade/src/mastra/tools/core/interestAnswers";
 import type { AIDecisionRow, TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel, ProviderId } from "../kernel/types";
@@ -305,18 +306,21 @@ export class FilingStore {
     input: { category: string; key: string; value: unknown; sourceNote: string },
   ): Promise<string> {
     const id = makeId("fact");
+    const userId = await this.owner(filingId);
+    const fact = { ...input };
+    await bindInterestAnswers({ userId, filingId }, taxYear, [fact]);
     await this.kernel.db.execute(
       `INSERT INTO tax_facts (id, user_id, filing_id, tax_year, category, fact_key, fact_value, source_note)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
-        await this.owner(filingId),
+        userId,
         filingId,
         taxYear,
-        input.category,
-        input.key,
-        JSON.stringify(input.value),
-        input.sourceNote,
+        fact.category,
+        fact.key,
+        JSON.stringify(fact.value),
+        fact.sourceNote,
       ],
     );
     return id;

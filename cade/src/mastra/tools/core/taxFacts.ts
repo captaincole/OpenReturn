@@ -1,22 +1,10 @@
 import { createTool } from "@mastra/core/tools";
 import { ssnOf } from "@openreturn/engine";
-import {
-  caCaliforniaAmountKey,
-  caScheduleCaAdditionKey,
-  isAttachmentFactKey,
-  type CaInterestAnswer,
-} from "@openreturn/engine/facts";
+import { isAttachmentFactKey } from "@openreturn/engine/facts";
 import { z } from "zod";
-import type { Scope } from "../../db/appDb";
-import {
-  listFacts,
-  listOpenQuestions,
-  recordFacts,
-  resolveQuestion,
-  type TaxFact,
-} from "../../db/taxFacts";
-import { loadAndEvaluateScenario } from "../../loadScenario";
+import { listFacts, listOpenQuestions, recordFacts, resolveQuestion } from "../../db/taxFacts";
 import { cadeRequestContextSchema } from "../../server/requestContext";
+import { bindInterestAnswers } from "./interestAnswers";
 import { requireUserContext } from "./userContext";
 
 export const CATEGORIES = [
@@ -74,36 +62,6 @@ const SSN_KEYS = new Set([
 
 const isBadSsnFact = (fact: z.infer<typeof factInput>) =>
   SSN_KEYS.has(fact.key) && ssnOf(String(fact.value)) === undefined;
-
-/*
- * The user supplies one number. The engine supplies the tax-exempt total
- * behind it, so a correction or removal through any path reopens the ask.
- * The same message may give both the addition and the California share.
- */
-async function bindInterestAnswers(scope: Scope, year: number, rows: TaxFact[]) {
-  const columnC = caScheduleCaAdditionKey("2b");
-  const columnE = caCaliforniaAmountKey("2b");
-  const answers = rows.filter(
-    (row) => row.category === "state_local_tax" && (row.key === columnC || row.key === columnE),
-  );
-  if (answers.length === 0) return;
-  const { filingInfo, facts } = await loadAndEvaluateScenario(scope, {
-    id: scope.filingId,
-    taxYear: year,
-  });
-  const taxExemptInterest = filingInfo.caExemptInterestTotal ?? 0;
-  // No bond question: ordinary 540NR interest keeps its plain numeric value.
-  if (taxExemptInterest <= 0 && !facts.some((fact) => fact.key === columnC)) return;
-  const stated = answers.find((row) => row.key === columnC)?.value;
-  const addition =
-    typeof stated === "number" ? stated : (filingInfo.caStatedAmounts?.additions["2b"] ?? 0);
-  for (const row of answers) {
-    if (typeof row.value !== "number") continue;
-    const answer: CaInterestAnswer = { amount: row.value, taxExemptInterest };
-    if (row.key === columnE) answer.addition = addition;
-    row.value = answer;
-  }
-}
 
 export const recordTaxFacts = createTool({
   id: "record-tax-facts",
