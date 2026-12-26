@@ -18,7 +18,7 @@ export function modelFor(role: ModelRole): MastraModelConfig {
       `${prefix}_MODEL is ${id ? `"${id}"` : "not set"} — expected a ` +
         `"provider/model" string (e.g. anthropic/claude-haiku-5-5, or ` +
         `ollama/gemma4:31b with ${prefix}_MODEL_URL pointing at your ` +
-        `server). Set it in canon/.env.development.`,
+        `server). Set it in the environment.`,
     );
   }
   const url = process.env[`${prefix}_MODEL_URL`];

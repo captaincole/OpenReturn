@@ -416,7 +416,6 @@ export function App() {
   /* When the open return goes, the next one opens and Home shows what is left. */
   async function handleDeleteFiling(filing: FilingRecord) {
     await store.deleteFiling(filing.id);
-    await shelf.forgetReturn(filing.id);
     setFilings((prev) => prev.filter((one) => one.id !== filing.id));
     if (filing.id !== activeFiling?.id) return;
     setActiveFilingId(profileFilings.find((one) => one.id !== filing.id)?.id ?? null);

@@ -11,15 +11,8 @@
     "isolatedModules": true,
     "noEmit": true,
     "allowImportingTsExtensions": false,
-    "types": ["node"],
-    "paths": {
-      "@openreturn/engine": ["../engine/src/index.ts"],
-      "@openreturn/engine/facts": ["../engine/src/facts/index.ts"],
-      "@openreturn/engine/paths": ["../engine/paths.ts"],
-      "@openreturn/engine/scenarios": ["../engine/tests/scenarios/index.ts"],
-      "@openreturn/sources": ["../sources/index.ts"]
-    }
+    "types": ["node"]
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts"],
-  "exclude": ["node_modules", ".mastra"]
+  "exclude": ["node_modules"]
 }

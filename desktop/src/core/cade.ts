@@ -28,6 +28,7 @@ import { createKernelLibsqlClient } from "../kernel/libsqlClient";
 import type { DesktopKernel } from "../kernel/types";
 import { RequestContext } from "../shims/mastra/requestContext";
 import { keepErrors } from "./appLog";
+import { ensureShelfTables } from "./documentShelf";
 import { ensureFactDeletionLog } from "./draftStatus";
 import { settleInterruptedRuns } from "./interruptedRuns";
 import type { ThreadMemoryStore } from "./memory";
@@ -45,6 +46,7 @@ export async function connectCade(kernel: DesktopKernel): Promise<void> {
   await ensureAppSchema();
   await ensureFactDeletionLog();
   await ensureTraceTables(kernel.db);
+  await ensureShelfTables(kernel.db);
   await settleInterruptedRuns();
 }
 

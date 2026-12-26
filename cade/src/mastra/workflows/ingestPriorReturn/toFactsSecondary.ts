@@ -82,7 +82,7 @@ export function addFederalOtherCarryovers(
     const rows = amt.nolCarryovers.map((row) =>
       cleanObj({
         yearOfLoss: row.yearOfLoss,
-        carryoverTo2025: row.carryoverTo2025,
+        [`carryoverTo${year + 1}`]: row.carryoverToNextYear,
         excessBusinessLossQbi: num(row.excessBusinessLossQbi),
       }),
     );
@@ -239,7 +239,7 @@ export function addCalifornia(ctx: FactCollector, bundle: ExtractedGroupBundle):
         code: str(row.code),
         type: row.type,
         initialLoss: row.initialLoss,
-        carryoverFrom2024: row.carryoverFrom2024,
+        [`carryoverFrom${year}`]: row.carryoverToNextYear,
       }),
     );
     push(ctx, PRIOR_YEAR_RETURN_KEYS.ftb3805v, { returnYear: year, carryovers: rows }, note);
