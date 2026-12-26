@@ -7,14 +7,25 @@ import {
   type ShelfReading,
 } from "../../core/documentShelf";
 import type { FilingRecord, FilingStore } from "../../core/filingStore";
+import { modelErrorText } from "../format";
 
-export async function addToReturn(args: {
+interface Addition {
   shelf: DocumentShelf;
   store: FilingStore;
   filing: FilingRecord;
   readings: ShelfReading[];
   documents: ShelfDocument[];
-}): Promise<string> {
+}
+
+export async function addToReturn(args: Addition): Promise<string> {
+  try {
+    return await record(args);
+  } catch (err) {
+    return `The readings were not all added: ${modelErrorText(err)}`;
+  }
+}
+
+async function record(args: Addition): Promise<string> {
   const { shelf, store, filing, readings, documents } = args;
   const result = await recordReadingsInFiling({
     shelf,

@@ -53,17 +53,25 @@ export function useAddFiles(args: {
     folderInput.current?.setAttribute("webkitdirectory", "");
   }, []);
 
-  async function addFiles(files: File[], alreadySkipped = 0) {
-    const readable = files.filter((file) => isReadableFile(file.name));
-    const skipped = alreadySkipped + files.length - readable.length;
-    const { added, duplicates } = await storeFiles({
-      shelf,
-      profile,
-      files: readable,
-      onFile: setWorking,
-    });
-    setWorking(null);
-    setNotice(resultText(added.length, duplicates, skipped));
+  const notAdded = (err: unknown) =>
+    setNotice(`The files were not added: ${err instanceof Error ? err.message : String(err)}`);
+
+  /* `chosen` can still be on its way: a dropped folder takes time to walk, and can fail. */
+  async function addFiles(chosen: File[] | Promise<File[]>, alreadySkipped = 0) {
+    let added: ShelfDocument[] = [];
+    try {
+      const files = await chosen;
+      const readable = files.filter((file) => isReadableFile(file.name));
+      const skipped = alreadySkipped + files.length - readable.length;
+      const stored = await storeFiles({ shelf, profile, files: readable, onFile: setWorking });
+      added = stored.added;
+      setNotice(resultText(added.length, stored.duplicates, skipped));
+    } catch (err) {
+      notAdded(err);
+    } finally {
+      setWorking(null);
+    }
+    /* Also after a fault: the files before it are on the shelf. */
     await args.onAdded(added);
   }
 
@@ -83,8 +91,7 @@ export function useAddFiles(args: {
       const files = picked.files.map((file) => new File([file.bytes as BlobPart], file.name));
       await addFiles(files, picked.skipped);
     } catch (err) {
-      setWorking(null);
-      setNotice(`The files were not added: ${err instanceof Error ? err.message : String(err)}`);
+      notAdded(err);
     }
   }
 

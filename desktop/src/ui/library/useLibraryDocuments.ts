@@ -7,16 +7,21 @@ export function useLibraryDocuments(kernel: DesktopKernel, library: CorpusLibrar
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
     setError(null);
     void kernel.corpus
       .listDocuments(library)
       .then((list) => {
-        setDocs(list);
+        if (active) setDocs(list);
       })
       .catch((err) => {
+        if (!active) return;
         setDocs([]);
         setError(err instanceof Error ? err.message : String(err));
       });
+    return () => {
+      active = false;
+    };
   }, [kernel, library]);
 
   return { docs, error, setError };

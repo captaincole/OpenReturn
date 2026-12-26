@@ -11,6 +11,33 @@ import { useSourcePdf } from "./useSourcePdf";
 
 export type OpenDocument = ReturnType<typeof useOpenDocument>;
 
+/* The passages of one section. */
+function useBlocks(
+  kernel: DesktopKernel,
+  library: CorpusLibrary,
+  selectedDoc: LibraryDocument | null,
+  selectedSectionId: string | null,
+) {
+  const [blocks, setBlocks] = useState<LibraryBlock[]>([]);
+  useEffect(() => {
+    if (!selectedDoc) {
+      setBlocks([]);
+      return;
+    }
+    let active = true;
+    void kernel.corpus
+      .getBlocks(selectedDoc.docId, selectedSectionId, library, 120)
+      .catch((): LibraryBlock[] => [])
+      .then((passages) => {
+        if (active) setBlocks(passages);
+      });
+    return () => {
+      active = false;
+    };
+  }, [kernel, library, selectedDoc, selectedSectionId]);
+  return blocks;
+}
+
 export function useOpenDocument(
   kernel: DesktopKernel,
   library: CorpusLibrary,
@@ -19,38 +46,35 @@ export function useOpenDocument(
   const [selectedDoc, setSelectedDoc] = useState<LibraryDocument | null>(null);
   const [sections, setSections] = useState<LibrarySection[]>([]);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
-  const [blocks, setBlocks] = useState<LibraryBlock[]>([]);
-  const { pdfUrl, showPdf, hidePdf, releasePdf } = useSourcePdf(kernel, library, onError);
+  const blocks = useBlocks(kernel, library, selectedDoc, selectedSectionId);
+  const openDocId = selectedDoc?.docId ?? null;
+  const { pdfUrl, showPdf, hidePdf } = useSourcePdf(kernel, library, openDocId, onError);
 
   const close = useCallback(() => {
     setSelectedDoc(null);
     setSections([]);
-    setBlocks([]);
-    releasePdf();
-  }, [releasePdf]);
+    hidePdf();
+  }, [hidePdf]);
 
   useEffect(() => close(), [kernel, library, close]);
 
   useEffect(() => {
     if (!selectedDoc) return;
     setSelectedSectionId(null);
-    releasePdf();
+    hidePdf();
+    let active = true;
     void kernel.corpus
       .getSections(selectedDoc.docId, library, 400)
+      .catch((): LibrarySection[] => [])
       .then((secList) => {
+        if (!active) return;
         setSections(secList);
         setSelectedSectionId(secList[0]?.sectionId ?? null);
-      })
-      .catch(() => setSections([]));
-  }, [kernel, library, selectedDoc, releasePdf]);
-
-  useEffect(() => {
-    if (!selectedDoc) return;
-    void kernel.corpus
-      .getBlocks(selectedDoc.docId, selectedSectionId, library, 120)
-      .then(setBlocks)
-      .catch(() => setBlocks([]));
-  }, [kernel, library, selectedDoc, selectedSectionId]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [kernel, library, selectedDoc, hidePdf]);
 
   return {
     selectedDoc,
