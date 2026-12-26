@@ -12,7 +12,7 @@ const STEP_WORDS: Record<Deductions["next"]["step"], string> = {
   ask_life_questions: "Cade asks about your year",
   ask_anything_else: "Cade asks what else you paid",
   ask_amounts: "Cade asks for amounts",
-  wait_for_return: "Waits for your income and filing status",
+  wait_for_return: "Waits for the rest of your return",
   get_exact_amounts: "Rough amounts need their documents",
   close: "Ready to decide",
   closed: "Decided",

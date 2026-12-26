@@ -133,9 +133,8 @@ function scheduleADecision(
   itemizeValue: "itemized" | "standard",
   required: boolean,
 ): { decision: boolean; rationale: string } | undefined {
-  const explicit = recorded(scenario, SCHEDULE_A_KEY);
-  // With no recorded scope decision, the engine files Schedule A for an itemized federal return.
-  const effective = typeof explicit === "boolean" ? explicit : itemizeValue === "itemized";
+  // The engine files Schedule A for an itemized federal return, whatever is recorded.
+  const effective = itemizeValue === "itemized" || recorded(scenario, SCHEDULE_A_KEY) === true;
   if (effective === required) return undefined;
   if (!required) {
     return { decision: false, rationale: "Neither return itemizes, so Schedule A does not file." };
@@ -143,9 +142,7 @@ function scheduleADecision(
   return {
     decision: true,
     rationale:
-      itemizeValue === "itemized"
-        ? "The federal return itemizes, so Schedule A files."
-        : "The California return itemizes and starts from federal Schedule A, so Schedule A is filled in although the federal return takes the standard deduction.",
+      "The California return itemizes and starts from federal Schedule A, so Schedule A is filled in although the federal return takes the standard deduction.",
   };
 }
 

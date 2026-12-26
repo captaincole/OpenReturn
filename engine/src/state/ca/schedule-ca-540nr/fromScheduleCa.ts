@@ -117,17 +117,25 @@ const FIELD_540NR_OF = new Map(
   [...SCHEDULE_CA_FIELD_OF].map(([field, field540]) => [field540, field]),
 );
 
+function field540NROf(field540: string): string {
+  const field = FIELD_540NR_OF.get(field540);
+  if (field === undefined) {
+    throw new Error(
+      `Schedule CA (540NR) has no line for the Schedule CA (540) read "${field540}".`,
+    );
+  }
+  return field;
+}
+
+/* A Schedule CA (540) line's full field id on Schedule CA (540NR); another form's line keeps its own. */
+export const lineOn540NR = (fieldId: string): string =>
+  fieldId.startsWith(SCHEDULE_CA_PREFIX)
+    ? `${FORM_PREFIX}${field540NROf(fieldId.slice(SCHEDULE_CA_PREFIX.length))}`
+    : fieldId;
+
 /* The Schedule CA (540NR) accessor, seen as Schedule CA (540)'s. */
 export function asScheduleCa(form: FormAccessor<ScheduleCa540NR>): FormAccessor<ScheduleCa> {
-  const read = (field540: string) => {
-    const field = FIELD_540NR_OF.get(field540);
-    if (field === undefined) {
-      throw new Error(
-        `Schedule CA (540NR) has no line for the Schedule CA (540) read "${field540}".`,
-      );
-    }
-    return form[field];
-  };
+  const read = (field540: string) => form[field540NROf(field540)];
   return new Proxy({} as FormAccessor<ScheduleCa>, {
     get(_target, key) {
       if (typeof key !== "string") return undefined;

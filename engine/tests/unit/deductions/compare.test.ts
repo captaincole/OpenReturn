@@ -70,6 +70,15 @@ describe("compareDeductions", () => {
     expect(result.federal?.decidingItems).toEqual(["gifts_cash"]);
   });
 
+  it("names an item whose double leaves the total waiting only against the standard deduction", () => {
+    const whatIfs: ComparisonInput["whatIfs"] = [
+      { id: "gifts_cash", totals: [{ federal: 40000 }, {}] },
+    ];
+    const standard = { totals: { federal: 14000 }, standards: { federal: 50000 }, whatIfs };
+    expect(compareDeductions(input(standard)).federal?.decidingItems).toEqual(["gifts_cash"]);
+    expect(compareDeductions(input({ whatIfs })).federal?.decidingItems).toEqual([]);
+  });
+
   it("leaves out a return whose total waits, and California without a 540", () => {
     const result = compareDeductions(
       input({ totals: { ca: 41900 }, standards: { federal: 31500 } }),

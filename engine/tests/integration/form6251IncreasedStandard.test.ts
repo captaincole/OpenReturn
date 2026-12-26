@@ -28,14 +28,14 @@ const SPREAD_FACT: TaxFactRow = {
   sourceNote: "test",
 };
 
-function evaluate(extra: Record<string, unknown> = {}) {
+function evaluate(extra: Record<string, unknown> = {}, facts: TaxFactRow[] = []) {
   const kept = base.decisions.filter((decision) => !(decision.decisionKey in extra));
   const changed: AIDecisionRow[] = Object.entries(extra).map(([key, decision]) =>
     decisionRow({ userId: "t", taxYear: base.taxYear, key, decision, rationale: "test" }),
   );
   const scenario = evaluateScenario({
     filing: { id: "form-6251-increased-standard-test", taxYear: base.taxYear },
-    facts: [...base.facts, SPREAD_FACT],
+    facts: [...facts, ...base.facts, SPREAD_FACT],
     decisions: [...kept, ...changed],
     authEmail: null,
   });
@@ -57,6 +57,14 @@ describe("Form 6251 with the increased standard deduction", () => {
     expect(value("form-1040", "form-1040.line.12e")).toBe(INCREASED_STANDARD);
     expect(value("form-6251", "form-6251.0.line.2a_taxes_or_standard_deduction")).toBe(0);
     expect(value("form-6251", "form-6251.0.line.3_other_adjustments")).toBe(STANDARD);
+  });
+
+  it("takes the standard deduction the return allows: none for a dual-status alien", () => {
+    const key = "federal_return.dual_status_alien";
+    const alien = evaluate({}, [{ ...SPREAD_FACT, id: "f-alien", key, value: true }]);
+    // Schedule A line 16 holds the $2,500 loss alone (irs-1040-inst-2025::sec::line-12c-2::b01).
+    expect(alien("form-1040", "form-1040.line.12e")).toBe(INCREASED_STANDARD - STANDARD);
+    expect(alien("form-6251", "form-6251.0.line.3_other_adjustments")).toBe(0);
   });
 
   it("keeps the loss deducted on line 4", () => {

@@ -72,6 +72,8 @@ describe("lines 11 to 14 above 20% of AGI", () => {
     const { value, missing } = scheduleA([row("charitable", STOCK_KEY, stock)], [ALL_TO_FIFTY]);
     expect(missing).toContain(ALL_TO_FIFTY);
     expect(value("line.12_gifts_other_than_cash")).toBeUndefined();
+    // The total waits with the gifts: it does not add them as 0.
+    expect(value("line.17_total_itemized_deductions")).toBeUndefined();
   });
 
   it("asks the cash and each gift's donee when not every gift did", () => {
