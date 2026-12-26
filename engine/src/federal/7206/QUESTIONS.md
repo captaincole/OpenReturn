@@ -14,11 +14,11 @@ Each place where the form and its instructions do not settle a rule. Short answe
 ### 11. An S corporation plan and the QBI of the shareholder's K-1
 
 - Text A: "the self-employed health insurance deduction under section 162(l)" is "considered attributable to a trade or business" (cfr-26-2025::sec::s1.199a-3::b-1-vi). The IRS's section 199A questions and answers (irs.gov, Q39; not law) say of a more-than-2% shareholder: "This may result in QBI being reduced at both the entity and the shareholder level."
-- Text B, the same paragraph: only "to the extent that the individual's gross income from the trade or business is taken into account in calculating the allowable deduction". Line 11 takes the shareholder's wages, which are not QBI.
-- Decided: Text A. Line 14 comes off the QBI of the K-1 whose EIN is the employer's on the plan's W-2 (`sCorporationK1Key`, `plans.ts`). `DECISION` comment in `qbi/healthInsurance.ts`; row qbi-2 in `docs/rule-decisions.md`.
+- Text B, the same paragraph: only "to the extent that the individual's gross income from the trade or business is taken into account in calculating the allowable deduction". Line 11 takes the shareholder's wages, which are not QBI: work as an employee "is not a trade or business for purposes of section 199A" (cfr-26-2025::sec::s1.199a-5::d-1), and QBI leaves out "reasonable compensation" (usc-26-2025::sec::s199a::c-4). The corporation's deduction for that compensation already reduces QBI (cfr-26-2025::sec::s1.199a-3::b-2-ii-H).
+- Decided: Text A. The regulation is ambiguous for this shareholder and the statute is silent, so the choice follows the IRS's answer, which is not law. Line 14 comes off the QBI of the K-1 whose EIN is the employer's on the plan's W-2 (`sCorporationK1Key`, `plans.ts`). `DECISION` comment in `qbi/healthInsurance.ts`; row qbi-2 in `docs/rule-decisions.md`.
 - No K-1 with that EIN (a payroll company's EIN on the W-2, for example): the QBI of every S corporation on the return is a gap unless line 14 is known to be zero. A K-1 with that EIN and no section 199A statement is no QBI business, so nothing takes the deduction off.
 - A joint return can have one matching K-1 in the other spouse's name. The plan fact states that the employee qualifies, which can be through the spouse's shares (IRC 1372(b) and 318(a)(1)(A)(i)). With several K-1s for the EIN, the employee's own statement takes the deduction. Missing owners are asked for. If the answers still leave several matches, their QBI is a gap.
-- Changes dollars: yes. $6,000 of premiums lower the QBI deduction by $1,200.
+- Changes dollars: yes. $6,000 of premiums lower the QBI deduction by $1,200. They lower QBI twice, at the corporation as wages and here, by $12,000 in total.
 
 ## Should we do this now
 

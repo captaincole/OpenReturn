@@ -16,11 +16,19 @@
  * being reduced at both the entity and the shareholder level." Text B, the same
  * paragraph: only "to the extent that the individual's gross income from the
  * trade or business is taken into account in calculating the allowable
- * deduction", and Form 7206 line 11 takes the shareholder's wages, which are
- * not QBI (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15). The
- * engine follows Text A: section 162(l) takes those wages as earned income from
- * "the trade or business with respect to which the plan ... is established"
- * (usc-26-2025::sec::s162::l-2-A, ::l-5), which is the S corporation's.
+ * deduction". Form 7206 line 11 takes the shareholder's wages, and those are
+ * not QBI: "The trade or business of performing services as an employee is not
+ * a trade or business for purposes of section 199A", which covers "all wages"
+ * (cfr-26-2025::sec::s1.199a-5::d-1), and QBI leaves out "reasonable
+ * compensation paid to the taxpayer by any qualified trade or business"
+ * (usc-26-2025::sec::s199a::c-4). The corporation's deduction for that
+ * compensation already reduces QBI (cfr-26-2025::sec::s1.199a-3::b-2-ii-H).
+ *
+ * The regulation is ambiguous for this shareholder, and the statute is silent:
+ * section 162(l)(5)(A) treats the wages as earned income only "for purposes of
+ * this subsection" (usc-26-2025::sec::s162::l-5). The engine follows Text A
+ * because of the IRS's answer. The cost: the premiums lower QBI twice, once at
+ * the corporation, as wages, and once here. A $6,000 plan lowers it by $12,000.
  */
 
 import { getSelfEmployedHealthPlanFacts, k1FormOfKey } from "../../facts/index.js";
