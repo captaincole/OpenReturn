@@ -3,7 +3,7 @@
  * California adjustments the taxpayer states.
  */
 
-import { CA_MISC_DEDUCTION_KEYS } from "../../../facts/index.js";
+import { CA_MISC_DEDUCTION_KEYS, caScheduleCaAdditionKey } from "../../../facts/index.js";
 import { resolveScheduleAInfo } from "../../../federal/schedule-a/resolveInfo.js";
 import {
   missingInputs,
@@ -36,6 +36,7 @@ export function resolveScheduleCaInfo(inputs: ResolverInputs): ScheduleCaFilingI
       },
     ],
   });
+  const stated = resolveStatedAdjustments(inputs);
   const caInvestmentFees = num(inputs, CA_MISC_DEDUCTION_KEYS.investmentFees);
   // Part II waits with the increased standard deduction, so line 21 asks nothing then.
   const { mustFile, increasedStandardDeduction: raised } = resolveScheduleAInfo(inputs);
@@ -54,12 +55,14 @@ export function resolveScheduleCaInfo(inputs: ResolverInputs): ScheduleCaFilingI
         ...(files540 ? treatyMissingInputs(inputs) : []),
         // Lines 2b and 3b column C: each HSA's interest and dividends; 0 is an answer.
         ...(files540 ? missingInputs(hsaEarningsAnswers(inputs)) : []),
+        // Line 2b column C: how much of the tax-exempt interest California taxes; 0 is an answer.
+        ...(files540 && stated.caExemptInterestWaits ? [caScheduleCaAdditionKey("2b")] : []),
       ],
     },
     caInvestmentFees,
     ...activities,
     // The columns B and C the taxpayer states (schedule-ca/statedAdjustments.ts).
-    ...resolveStatedAdjustments(inputs),
+    ...stated,
     ...resolveHsaEarnings(inputs),
   };
 }

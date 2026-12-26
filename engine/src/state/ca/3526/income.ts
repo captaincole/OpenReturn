@@ -9,11 +9,11 @@
 
 import {
   CA_MISC_DEDUCTION_KEYS,
+  caScheduleCaAdditionKey,
   form6781AmountFactKeys,
   isDividendFactKey,
   isInterestFactKey,
   isTradeFact,
-  readCaScheduleCaStatedAmounts,
   readInstallmentSaleFacts,
   rentalsOnReturn,
   type RentalFactValue,
@@ -34,6 +34,7 @@ import {
   sumInvestmentBox,
   type ResolverInputs,
 } from "../../../resolverInputs.js";
+import { interestAdjustments } from "../schedule-ca/statedAdjustments.js";
 
 /* An amount, or the keys it waits on, or why the engine cannot figure it. */
 export interface Figured {
@@ -116,11 +117,13 @@ export const portfolioRoyaltyExpenses = (inputs: ResolverInputs): Figured =>
  * obligations other than 1099-INT box 3 (a K-1's Treasury interest); column C,
  * the interest California taxes and federal law does not (another state's
  * bonds, ca-540-sched-ca-inst-2025::sec::line-2-taxable-interest::b03). The
- * 1099-INT box 3 interest is left out of line 4a from the start.
+ * 1099-INT box 3 interest is left out of line 4a from the start. Column C
+ * waits for its answer on a return with tax-exempt interest.
  */
-function statedInterestDifference(inputs: ResolverInputs): number {
-  const stated = readCaScheduleCaStatedAmounts(inputs.facts);
-  return sum(stated?.additions["2b"]) - sum(stated?.subtractions["2b"]);
+function statedInterestDifference(inputs: ResolverInputs): Figured {
+  const { caExemptInterestWaits, caStatedAmounts: stated } = interestAdjustments(inputs);
+  if (caExemptInterestWaits) return { waitsOn: [caScheduleCaAdditionKey("2b")] };
+  return known(sum(stated.additions["2b"]) - sum(stated.subtractions["2b"]));
 }
 
 /*
@@ -140,7 +143,7 @@ export function californiaGrossInvestmentIncome(inputs: ResolverInputs): Figured
       (type) => type === TRUST_PORTFOLIO_TYPE,
     ),
     portfolioRoyalties(inputs),
-    known(statedInterestDifference(inputs)),
+    statedInterestDifference(inputs),
   );
 }
 

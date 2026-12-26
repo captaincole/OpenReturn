@@ -1,5 +1,6 @@
 import { RequestContext } from "@mastra/core/request-context";
 import {
+  caScheduleCaAdditionKey,
   makeChildInvestmentIncomeFactKey,
   makeDependentFactKey,
   makeDividendFactKey,
@@ -33,7 +34,7 @@ vi.mock("../../../../src/mastra/db/taxFacts", () => ({
   listFacts: async (_scope: unknown, opts: { category?: string }) =>
     [...store].reverse().filter((row) => !opts.category || row.category === opts.category),
   listFactsByKeys: async (_scope: unknown, _year: number, keys: string[]) =>
-    store.filter((row) => keys.includes(row.key)),
+    keys.flatMap((key) => store.filter((row) => row.key === key).slice(-1)),
 }));
 
 vi.mock("../../../../src/mastra/tools/core/userContext", () => ({
@@ -90,6 +91,53 @@ describe("ingest-1099-div", () => {
     });
     const key = makeDividendFactKey("larchmont-international");
     expect(latest(key)).toEqual(await scenarioValue("galad", key));
+  });
+});
+
+/* California's answer: how much of all the tax-exempt interest is from bonds it taxes. */
+describe("a form that changes the tax-exempt interest", () => {
+  const CALIFORNIA = caScheduleCaAdditionKey("2b");
+  const payer = { name: "Harbor Brokerage", tin: "00-0011161" };
+  const answerCalifornia = (value: number) =>
+    store.push({
+      ...toRow({
+        id: "ca",
+        userId: "u",
+        filingId: "f",
+        taxYear: 2025,
+        category: "state_local_tax",
+        key: CALIFORNIA,
+        value,
+      }),
+    });
+
+  it("takes the answer back: a second form, a corrected box, a premium, a form with none left", async () => {
+    await run(ingest1099Int, { payer, box8: 800 });
+    const changes: Array<[unknown, object]> = [
+      [ingest1099Div, { box12: 9000 }],
+      [ingest1099Int, { box8: 900 }],
+      [ingest1099Int, { box8: 900, box13: 50 }],
+      [ingest1099Int, { box1: 10 }],
+    ];
+    for (const [tool, boxes] of changes) {
+      answerCalifornia(0);
+      const result = await run(tool, { payer, ...boxes });
+      expect(result.askAgain).toEqual([CALIFORNIA]);
+      expect(latest(CALIFORNIA)).toBeNull();
+    }
+    expect(store.filter((row) => row.key === CALIFORNIA && row.value === null)).toHaveLength(4);
+    expect(store.at(-1)).toMatchObject({ category: "state_local_tax", key: CALIFORNIA });
+  });
+
+  it("keeps the answer when the interest is the same, and names nothing with no answer", async () => {
+    expect((await run(ingest1099Int, { payer, box8: 800 })).askAgain).toBeUndefined();
+    answerCalifornia(300);
+    const unchanged = [
+      await run(ingest1099Int, { payer, box8: 800, box1: 40 }),
+      await run(ingest1099Div, { payer, box1a: 2400 }),
+    ];
+    expect(unchanged.map((result) => result.askAgain)).toEqual([undefined, undefined]);
+    expect(latest(CALIFORNIA)).toBe(300);
   });
 });
 

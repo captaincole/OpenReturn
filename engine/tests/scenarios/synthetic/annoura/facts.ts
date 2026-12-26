@@ -13,6 +13,7 @@ import {
   RDP_PARTNER_RETURN_KEY,
   SPOUSE_KEYS,
   STUDENT_LOAN_KEYS,
+  caScheduleCaAdditionKey,
   makeDividendFactKey,
   makeGovernmentPaymentsFactKey,
   makeInterestFactKey,
@@ -265,6 +266,12 @@ export const annouraFacts: TaxFactRow[] = [
   ),
   fact("health_coverage", "health_coverage.full_year_mec", true, `${VERBAL}: covered all year.`),
   fact("use_tax", "use_tax.owed_amount", 0, `${VERBAL}: no out-of-state purchases.`),
+  fact(
+    "state_local_tax",
+    caScheduleCaAdditionKey("2b"),
+    { amount: 0, taxExemptInterest: 500 },
+    `${VERBAL}: the box 8 interest is from California school bonds.`,
+  ),
   fact(
     "filing_status",
     CA_FILING_STATUS_KEY,

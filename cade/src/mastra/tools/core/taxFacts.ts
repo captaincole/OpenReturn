@@ -4,6 +4,7 @@ import { isAttachmentFactKey } from "@openreturn/engine/facts";
 import { z } from "zod";
 import { listOpenQuestions, recordFacts, resolveQuestion } from "../../db/taxFacts";
 import { cadeRequestContextSchema } from "../../server/requestContext";
+import { bindInterestAnswers } from "./interestAnswers";
 import { requireUserContext } from "./userContext";
 
 export const CATEGORIES = [
@@ -114,6 +115,7 @@ export const recordTaxFacts = createTool({
       value: fact.value,
       sourceNote: fact.sourceNote,
     }));
+    await bindInterestAnswers(scope, year, rows);
     await recordFacts(scope, rows);
     return { recorded: rows.map(({ key, id }) => ({ key, id })) };
   },

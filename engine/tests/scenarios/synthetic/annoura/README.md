@@ -13,10 +13,10 @@ against the form and its instructions, then locked the engine's output.
   (the fact `filing_status.california`).
 - This filing is Annoura's. The engine computes her federal return: a W-2 of
   $95,000 (it includes $4,800 of imputed income for Alliandre's health
-  coverage), $1,200 of interest and $500 tax-exempt, $2,400 of dividends
-  ($1,800 qualified), a $4,500 short-term loss, $2,000 of unemployment, a
-  $7,000 traditional IRA contribution (no workplace plan) and $2,000 of
-  student loan interest.
+  coverage), $1,200 of interest and $500 tax-exempt (California school
+  bonds), $2,400 of dividends ($1,800 qualified), a $4,500 short-term loss,
+  $2,000 of unemployment, a $7,000 traditional IRA contribution (no workplace
+  plan) and $2,000 of student loan interest.
 - Alliandre's own federal return is prepared elsewhere and stated line by
   line (`ca_rdp.partner_federal_return`): $38,000 of wages, an IRA
   distribution, a $2,000 capital gain, a pottery studio, a rental house at a

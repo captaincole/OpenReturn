@@ -10,7 +10,6 @@ import {
   isStatutoryEmployeeW2,
   isW2FactKey,
   OTHER_INCOME_KEYS,
-  readCaCaliforniaAmounts,
   readCaResidencyFact,
   type CaStatedAmountLine,
   type RetirementDistributionFactValue,
@@ -41,6 +40,7 @@ import { files540NR } from "../540nr/mustFile.js";
 import { untaxedDistributions } from "../5870a/copies.js";
 import { resolveHsaEarnings } from "../schedule-ca/hsaEarnings.js";
 import { resolveScheduleCaInfo } from "../schedule-ca/resolveInfo.js";
+import { californiaAmounts, interestAdjustments } from "../schedule-ca/statedAdjustments.js";
 import { resolveScheduleD540NRInfo } from "../schedule-d-540nr/resolveInfo.js";
 import { militaryPayAnswer } from "../schedule-p-540nr/returnAnswers.js";
 import { resolveScheduleRCaInfo } from "../schedule-r-ca/resolveInfo.js";
@@ -129,7 +129,10 @@ const statedOtherIncome = (inputs: ResolverInputs): Array<[CaStatedAmountLine, b
  * (figuredColumnE.ts): lines 4b, 5b and 18 of a nonresident all year, and
  * line 15, which takes the ratio of lines 3 and 6.
  */
-function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
+function linesAsked(
+  inputs: ResolverInputs,
+  interestAddition: number | undefined,
+): CaStatedAmountLine[] {
   const nonresident = nonresidentAllYear(
     readCaResidencyFact(inputs.facts, "taxpayer"),
     readCaResidencyFact(inputs.facts, "spouse"),
@@ -146,7 +149,10 @@ function linesAsked(inputs: ResolverInputs): CaStatedAmountLine[] {
       "2b",
       sumInvestmentBox(inputs, "box1", isInterestFactKey) +
         sumInvestmentBox(inputs, "box3", isInterestFactKey) >
-        0 || hsaEarningsAbove0(inputs, "interest"),
+        0 ||
+        hsaEarningsAbove0(inputs, "interest") ||
+        // Tax-exempt interest that California taxes (column C).
+        above0(interestAddition),
     ],
     [
       "3b",
@@ -244,11 +250,14 @@ export function resolveScheduleCa540NRInfo(inputs: ResolverInputs): ScheduleCa54
     ],
   });
   const filed = resolution.value === true;
-  const amounts = readCaCaliforniaAmounts(inputs.facts);
-  const asked = filed ? linesAsked(inputs) : [];
+  const interest = interestAdjustments(inputs);
+  const amounts = californiaAmounts(inputs, interest);
+  const asked = filed ? linesAsked(inputs, interest.caStatedAmounts.additions["2b"]) : [];
+  // E allocates all of line 2b. Ask once C is known, even if box 1 is also present.
+  const ready = interest.caExemptInterestWaits ? asked.filter((line) => line !== "2b") : asked;
   return {
     mustFile: { "schedule-ca-540nr": resolution },
-    missingInputs: { "schedule-ca-540nr": filed ? requiredAnswers(inputs, asked, amounts) : [] },
+    missingInputs: { "schedule-ca-540nr": filed ? requiredAnswers(inputs, ready, amounts) : [] },
     caResidencyTaxpayer: readCaResidencyFact(inputs.facts, "taxpayer"),
     caResidencySpouse: readCaResidencyFact(inputs.facts, "spouse"),
     californiaAmounts: amounts,

@@ -19,10 +19,10 @@ import {
   isMiscIncomeFactKey,
   isRetirementDistributionFactKey,
   isW2FactKey,
-  readCaCaliforniaAmounts,
 } from "../../../facts/index.js";
 import type { MustFileResolution } from "../../../filingInfo.js";
 import { factsInCategory, resolveMustFile, type ResolverInputs } from "../../../resolverInputs.js";
+import { californiaAmounts } from "../schedule-ca/statedAdjustments.js";
 
 export const MUST_FILE_540NR_KEY = "decisions.scope.must_file_540nr";
 const FORM_540_KEY = "decisions.scope.must_file_ca_540";
@@ -161,7 +161,7 @@ function apportioningBusinessHasCaliforniaIncome(value: unknown): boolean {
  * The forms and businesses matter because column E is asked only once Form 540NR files.
  */
 function hasCaliforniaIncome(inputs: ResolverInputs): boolean {
-  const stated = Object.values(readCaCaliforniaAmounts(inputs.facts)).some(aboveZero);
+  const stated = Object.values(californiaAmounts(inputs)).some(aboveZero);
   const apportioning = getCaApportioningBusinessFacts(inputs.facts).some(({ value }) =>
     apportioningBusinessHasCaliforniaIncome(value),
   );
