@@ -1,9 +1,13 @@
 import {
+  isForm8949Box,
   isLongTermBox,
+  isResavedTradeKey,
+  isTradeFact,
   makeForm8949BoxDecisionKey,
   printsShareCount,
   printsUnitCount,
   type Form8949Box,
+  type TaxFactRow,
   type TradeFactValue,
 } from "../../facts/index.js";
 import { exchangeRateGap, waitsForExchangeRate } from "../../incomeInDollars.js";
@@ -11,12 +15,6 @@ import { isDigitalAssetBox } from "./boxes.js";
 import type { BoxedTrade } from "./copyPlan.js";
 import { netProceedsOfUnreportedSale, rowAdjustment } from "./lines.js";
 import { termOfDates } from "./term.js";
-
-/*
- * Mirrors facts/kinds/trade.ts. parseTradeFact() needs a full TaxFactRow,
- * and the resolver only sees {key, value, category}.
- */
-const TRADE_KEY_RE = /^account\.([^.]+)\.trades\.([^.]+)$/;
 
 export interface PartitionedTrades {
   short: TradeFactValue[];
@@ -61,8 +59,8 @@ function boxOf(
   trade: TradeFactValue,
   decided: unknown,
 ): { box: Form8949Box; longTerm: boolean; termKnown: boolean } {
-  if (typeof decided === "string") {
-    return { box: decided as Form8949Box, longTerm: isLongTermBox(decided), termKnown: true };
+  if (isForm8949Box(decided)) {
+    return { box: decided, longTerm: isLongTermBox(decided), termKnown: true };
   }
   const term = termOfDates(trade.dateAcquired, trade.dateSold);
   const longTerm = term === "long";
@@ -111,9 +109,9 @@ export function partitionTrades(
     missingBasisKeys: [],
   };
   const stated = statedNumbers(facts);
+  const keys = new Set(facts.map((row) => row.key));
   for (const row of facts) {
-    if (row.category !== "investment_income") continue;
-    if (!TRADE_KEY_RE.test(row.key)) continue;
+    if (!isTradeFact(row as TaxFactRow) || isResavedTradeKey(row.key, keys)) continue;
     addTrade(out, row.key, row.value as TradeFactValue, stated, decisionByKey);
   }
   return out;

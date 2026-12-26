@@ -2,11 +2,8 @@
  * Shared ownership and sale-link helpers for Form 8865 and its schedules.
  */
 
-import { readBusinessPropertySaleFacts } from "../../facts/index.js";
+import { isTradeFact, readBusinessPropertySaleFacts, type TaxFactRow } from "../../facts/index.js";
 import { filingStatusOf, type ResolverInputs } from "../../resolverInputs.js";
-
-const TRADE_CATEGORY = "investment_income";
-const TRADE_KEY_RE = /^account\.[^.]+\.trades\.[^.]+$/;
 
 /*
  * A joint return includes both spouses' foreign partnerships; a separate return
@@ -30,9 +27,7 @@ export function hasRecordedSaleFact(
   if (saleKey === undefined || saleKey.trim() === "") return false;
   const { sales } = readBusinessPropertySaleFacts(facts);
   if (sales.some((sale) => sale.key === saleKey)) return true;
-  return facts.some(
-    (row) => row.category === TRADE_CATEGORY && row.key === saleKey && TRADE_KEY_RE.test(row.key),
-  );
+  return facts.some((row) => row.key === saleKey && isTradeFact(row as TaxFactRow));
 }
 
 /*

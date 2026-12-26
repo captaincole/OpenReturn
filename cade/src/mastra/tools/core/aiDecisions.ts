@@ -1,4 +1,5 @@
 import { createTool } from "@mastra/core/tools";
+import { FORM_8949_BOXES, isForm8949Box, isForm8949BoxDecisionKey } from "@openreturn/engine/facts";
 import { z } from "zod";
 import {
   listDecisions,
@@ -96,6 +97,11 @@ export const recordAIDecision = createTool({
     verdictReason: z.string(),
   }),
   execute: async (input, context) => {
+    if (isForm8949BoxDecisionKey(input.decisionKey) && !isForm8949Box(input.decision)) {
+      throw new Error(
+        `${input.decisionKey} must be a box of Form 8949: ${FORM_8949_BOXES.join(", ")}. Part I is short-term, Part II long-term. Nothing was recorded.`,
+      );
+    }
     const { scope, userId, filingId } = await requireUserContext(context);
     return recordAndReview(scope, {
       id: crypto.randomUUID(),

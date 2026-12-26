@@ -11,10 +11,11 @@ export async function loadAndEvaluateScenario(
   filing: EngineFiling,
   authEmail: string | null = null,
 ): Promise<EvaluatedScenario> {
+  /* Every row: each sale of a 1099-B adds a fact and a decision, and the oldest rows count too. */
   const [facts, assumptions, decisions] = await Promise.all([
-    listFacts(scope, { filingId: filing.id, limit: 2000 }),
+    listFacts(scope, { filingId: filing.id, limit: null }),
     listAssumptions(scope),
-    listDecisions(scope, { filingId: filing.id, limit: 500 }),
+    listDecisions(scope, { filingId: filing.id, limit: null }),
   ]);
   return evaluateScenario({ filing, facts, assumptions, decisions, authEmail });
 }

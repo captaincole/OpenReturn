@@ -217,7 +217,7 @@ const DECISION_KEYS = new Set<string>([
 ]);
 const DECISION_PATTERNS = [
   /^decisions\.scope\.must_file_[a-z0-9_]+$/,
-  /^decisions\.trade\.[^.]+\.form_8949_box$/,
+  /^decisions\.trade\..+\.form_8949_box$/,
 ];
 
 const OUT_OF_SCOPE: { key: string; supported: (v: unknown) => boolean; detail: string }[] = [
@@ -251,9 +251,9 @@ const OUT_OF_SCOPE: { key: string; supported: (v: unknown) => boolean; detail: s
 
 export function maskKey(key: string): string {
   return key
+    .replace(/^account\..+\.trades\.[^.]+(\.\d[^.]*)?/, "account.<name>.trades.<id>")
     .replace(/^(account|employer|payer)\.[^.]+/, "$1.<name>")
-    .replace(/\.trades\.[^.]+/, ".trades.<id>")
-    .replace(/^decisions\.trade\.[^.]+/, "decisions.trade.<id>");
+    .replace(/^decisions\.trade\.[^.]+(\.\d[^.]*)?/, "decisions.trade.<id>");
 }
 
 function isKnownFact(fact: TaxFactRow): boolean {

@@ -6,6 +6,7 @@ import {
   SIMPLE_FACT_KEYS,
 } from "../../../../scripts/compareFiled/support.js";
 import {
+  isTradeFact,
   makeEducationCreditStudentFactKey,
   makeForm1098TFactKey,
 } from "../../../../src/facts/index.js";
@@ -73,6 +74,24 @@ describe("checkSupport", () => {
     expect(maskKey("decisions.trade.bb-d-01.form_8949_box")).toBe(
       "decisions.trade.<id>.form_8949_box",
     );
+  });
+
+  it("masks and accepts a sale whose account and quantity have a dot", () => {
+    const trade = jordanScenario.facts.find(isTradeFact)!;
+    const key = "account.j.p.broker.trades.bb-d-q10.5";
+    const boxKey = "decisions.trade.bb-d-q10.5.form_8949_box";
+    expect(maskKey(key)).toBe("account.<name>.trades.<id>");
+    expect(maskKey(`${key}.reported_basis`)).toBe("account.<name>.trades.<id>.reported_basis");
+    expect(maskKey(boxKey)).toBe("decisions.trade.<id>.form_8949_box");
+    const scenario: Scenario = {
+      ...jordanScenario,
+      facts: [...jordanScenario.facts, { ...trade, key }],
+      decisions: [
+        ...jordanScenario.decisions,
+        { ...jordanScenario.decisions[0], decisionKey: boxKey, decision: "partI.boxA" },
+      ],
+    };
+    expect(checkSupport(scenario, MODELED)).toEqual([]);
   });
 });
 

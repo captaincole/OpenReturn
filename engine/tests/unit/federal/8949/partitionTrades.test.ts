@@ -64,6 +64,59 @@ describe("partitionTrades: the number of shares (Form 8949 column (a))", () => {
   });
 });
 
+/*
+ * A trade id ends in the quantity ("-q10.5"), and a saved account slug can hold
+ * a dot. A sale is on Form 8949 whatever dots its key has.
+ */
+describe("partitionTrades: a fact key with a dot in it", () => {
+  const keyed = (key: string, value: unknown, category = "investment_income"): Fact => ({
+    key,
+    category,
+    value,
+  });
+  const whole = sale().value;
+  const FRACTION = "account.etrade.trades.acme-2025-11-27-q10.5";
+
+  it.each([
+    ["a fraction of a share", FRACTION],
+    ["a second lot of that fraction", `${FRACTION}-2`],
+    ["a very small quantity", "account.coinbase.trades.btc-2025-11-27-q1.5e-7"],
+    ["an account slug", "account.j.p.morgan.trades.acme-2025-11-27-q10"],
+    ["both", "account.j.p.morgan.trades.acme-2025-11-27-q10.5"],
+  ])("keeps the sale: %s", (_, key) => {
+    expect(partitionTrades([keyed(key, whole)], new Map()).factKeys).toEqual([key]);
+  });
+
+  it("counts a sale saved again under the clean spelling of its account once", () => {
+    const id = "acme-2025-11-27-q10.5";
+    const [first, again] = ["j.p.morgan", "j-p-morgan"].map((slug) => makeTradeFactKey(slug, id));
+    const other = makeTradeFactKey("j.p.morgan", `${id}-2`);
+    const rows = [first, again, other].map((key) => keyed(key, whole));
+    expect(partitionTrades(rows, new Map()).factKeys).toEqual([again, other]);
+  });
+
+  it("reads the basis and the share count stated beside the sale", () => {
+    const { boxed, missingBasisKeys, missingQuantityKeys } = partitionTrades(
+      [
+        keyed(FRACTION, { ...(whole as object), costBasis: undefined }),
+        keyed(`${FRACTION}.reported_basis`, 500, "capital_gains"),
+        keyed(`${FRACTION}.quantity`, 10.5, "capital_gains"),
+      ],
+      new Map(),
+    );
+    expect(boxed.map(({ basis, trade }) => [basis, trade.quantity])).toEqual([[500, 10.5]]);
+    expect([missingBasisKeys, missingQuantityKeys]).toEqual([[], []]);
+  });
+
+  it("does not take a number stated beside a sale for a sale", () => {
+    const rows = [
+      keyed(`${FRACTION}.reported_basis`, 500),
+      keyed("account.etrade.trades.acme-2025-11-27-q10.california_basis", 500),
+    ];
+    expect(partitionTrades(rows, new Map()).factKeys).toEqual([]);
+  });
+});
+
 const boxDecision = (box: string) =>
   new Map<string, unknown>([[makeForm8949BoxDecisionKey("etr-d-01"), box]]);
 
@@ -121,6 +174,15 @@ describe("partitionTrades: a term the dates cannot settle waits for the box", ()
     expect(missingTermKeys).toEqual([]);
     expect(boxed[0]?.box).toBe("partII.boxD");
     expect(boxed[0]?.waitsForAnswer).toBeUndefined();
+  });
+
+  it("a box decision that is no box settles nothing: the dates do, else the box is asked for", () => {
+    for (const notABox of ["D", "long_term", "partII.boxA"]) {
+      const dated = partitionTrades([sale()], boxDecision(notABox));
+      expect(dated.boxed.map(({ box }) => box)).toEqual(["partII.boxD"]);
+      const various = partitionTrades([sale({ dateAcquired: "VARIOUS" })], boxDecision(notABox));
+      expect(various.missingTermKeys).toEqual([makeForm8949BoxDecisionKey("etr-d-01")]);
+    }
   });
 });
 

@@ -6,6 +6,7 @@ import {
   asStrOrNull,
   ensureAppSchema,
   getAppDb,
+  NO_LIMIT,
   nowIso,
   type Scope,
 } from "./appDb";
@@ -42,7 +43,7 @@ function rowToFact(row: Row): TaxFactRow {
 /* tax_facts and assumptions share one shape: one SQL path writes and reads both. */
 export type FactTable = "tax_facts" | "assumptions";
 
-function insertFact(fact: TaxFact, table: FactTable = "tax_facts") {
+export function insertFact(fact: TaxFact, table: FactTable = "tax_facts") {
   return {
     sql: `INSERT INTO ${table}
             (id, user_id, filing_id, tax_year, category, fact_key, fact_value, source_note, created_at)
@@ -85,7 +86,8 @@ export interface ListFactsOpts {
   filingId?: string;
   taxYear?: number;
   category?: string;
-  limit?: number;
+  /* At most 2000, 100 by default. null: every row, for a reader that cannot miss one. */
+  limit?: number | null;
 }
 
 export async function listFacts(
@@ -104,7 +106,7 @@ export async function listFacts(
     conds.push("category = ?");
     args.push(opts.category);
   }
-  args.push(Math.min(opts.limit ?? 100, 2000));
+  args.push(opts.limit === null ? NO_LIMIT : Math.min(opts.limit ?? 100, 2000));
   const res = await getAppDb().execute({
     sql: `SELECT * FROM ${table} WHERE ${conds.join(" AND ")}
           ORDER BY created_at DESC LIMIT ?`,

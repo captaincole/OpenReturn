@@ -21,7 +21,7 @@ function documentType(key: string, category: string): string | undefined {
   const code = /\.distributions\.code-(\w+)$/.exec(key);
   if (category === "retirement" && code) return `1099-R (code ${code[1].toUpperCase()})`;
   if (/\.hsa_distributions\./.test(key)) return "1099-SA";
-  if (/\.trades\.[^.]+$/.test(key)) return "sale";
+  if (/\.trades\.[^.]+(\.\d[^.]*)?$/.test(key)) return "sale";
   return undefined;
 }
 

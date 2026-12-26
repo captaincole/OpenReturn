@@ -4,28 +4,19 @@
  * Rows keep broker-statement (ingest) order.
  */
 
-import type { Form8949Box, TradeFactValue } from "../../facts/index.js";
+import {
+  FORM_8949_BOXES,
+  isLongTermBox,
+  type Form8949Box,
+  type TradeFactValue,
+} from "../../facts/index.js";
 import { sum } from "../../money.js";
 import type { RowAdjustment } from "./lines.js";
 
 export const ROWS_PER_PAGE = 11;
 
-const PART_I_BOXES: Form8949Box[] = [
-  "partI.boxA",
-  "partI.boxB",
-  "partI.boxC",
-  "partI.boxG",
-  "partI.boxH",
-  "partI.boxI",
-];
-const PART_II_BOXES: Form8949Box[] = [
-  "partII.boxD",
-  "partII.boxE",
-  "partII.boxF",
-  "partII.boxJ",
-  "partII.boxK",
-  "partII.boxL",
-];
+const PART_I_BOXES = FORM_8949_BOXES.filter((box) => !isLongTermBox(box));
+const PART_II_BOXES = FORM_8949_BOXES.filter(isLongTermBox);
 
 export interface BoxedTrade {
   trade: TradeFactValue;
