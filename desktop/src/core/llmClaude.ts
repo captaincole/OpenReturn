@@ -1,6 +1,7 @@
 /* Claude's messages API: the request, and the events of its streamed answer. */
 import {
   defaultEndpoint,
+  stoppedAnswer,
   toolCallFrom,
   type LlmAttachment,
   type LlmMessage,
@@ -99,7 +100,7 @@ interface ClaudeEvent {
   content_block?: { type: string; id?: string; name?: string };
   delta?: { type?: string; text?: string; partial_json?: string; stop_reason?: string };
   usage?: Counts;
-  error?: { type?: string; message?: string };
+  error?: unknown;
 }
 
 /* Claude counts the tokens it read from its cache, and wrote to it, apart from the others. */
@@ -143,7 +144,7 @@ class ClaudeAnswer {
           this.usage = { input: this.usage?.input ?? 0, output: event.usage.output_tokens };
         break;
       case "error":
-        this.error = `The provider stopped the answer: ${event.error?.message ?? event.error?.type ?? "unknown error"}`;
+        this.error = stoppedAnswer(event.error);
         break;
     }
   };

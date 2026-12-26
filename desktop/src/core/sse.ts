@@ -8,10 +8,11 @@ export function sseReader<Event>(onEvent: (event: Event) => void) {
 
   const read = (line: string) => {
     const text = line.trim();
-    const data = text.startsWith("data:") ? text.slice("data:".length).trim() : "";
+    /* Some servers send an error as bare JSON, or in a list. */
+    const data = /^(data:|[{[])/.test(text) ? text.replace(/^data:/, "").trim() : "";
     if (data === "" || data === "[DONE]") return;
     try {
-      onEvent(JSON.parse(data) as Event);
+      onEvent(([JSON.parse(data)] as (Event | [Event])[]).flat()[0] as Event);
     } catch (reason) {
       failure ??= { reason };
     }

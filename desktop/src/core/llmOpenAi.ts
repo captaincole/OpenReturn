@@ -3,6 +3,7 @@ import {
   defaultEndpoint,
   keychainProviderFor,
   reasoningField,
+  stoppedAnswer,
   toolCallFrom,
   type LlmMessage,
   type LlmToolCall,
@@ -67,6 +68,7 @@ interface ToolCallPiece {
 }
 
 interface OpenAiEvent {
+  error?: unknown;
   usage?: { prompt_tokens?: number; completion_tokens?: number } | null;
   choices?: {
     delta?: { content?: string | null; tool_calls?: ToolCallPiece[] };
@@ -84,7 +86,8 @@ class OpenAiAnswer {
 
   constructor(private readonly onEvent: StreamRequest["onEvent"]) {}
 
-  read = ({ usage, choices }: OpenAiEvent): void => {
+  read = ({ error, usage, choices }: OpenAiEvent): void => {
+    if (error) this.error = stoppedAnswer(error);
     if (usage)
       this.usage = { input: usage.prompt_tokens ?? 0, output: usage.completion_tokens ?? 0 };
     const choice = choices?.[0];
@@ -133,8 +136,13 @@ export async function streamOpenAiCompatible(request: StreamRequest): Promise<Ll
     },
     request.signal,
   );
-  if (answer.error) throw new Error(answer.error);
+  const throwError = () => {
+    if (answer.error) throw new Error(answer.error);
+  };
+  throwError();
+  /* The last line can hold the reason. */
   reader.end();
+  throwError();
   const toolCalls = answer.toolCalls();
   toolCalls.forEach((toolCall) => request.onEvent?.({ type: "tool-call", toolCall }));
   return { text: answer.text, toolCalls, usage: answer.usage, stopReason: answer.stopReason };

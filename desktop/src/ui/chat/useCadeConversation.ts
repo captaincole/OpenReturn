@@ -108,6 +108,8 @@ export function useCadeConversation(options: ConversationOptions) {
       await onStateMutated();
     } catch (err) {
       if (workSignal(filing.id).aborted) return;
+      /* The chat says what to do; the server's own words are for the page's console. */
+      console.error("[chat] the turn failed:", err);
       const content = `Error: ${modelErrorText(err)}`;
       setMessages((prev) => [...prev, { id: `err-${Date.now()}`, role: "assistant", content }]);
     } finally {
