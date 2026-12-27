@@ -1,4 +1,5 @@
 import type { ReviewRunRecord, StoredDecisionRow } from "../../core/filingStore";
+import type { InspectorState } from "../../viewModels/inspector";
 import { formatValuePreview, verdictMeta } from "../format";
 import { LawCitation } from "../LawCitation";
 
@@ -58,15 +59,12 @@ function AuditTrail({ steps }: { steps: ReviewRunRecord["steps"] }) {
 
 /** Ledger Decision Canon Audit Inspector */
 export function DecisionInspector(props: {
-  decision: StoredDecisionRow;
-  reviewRuns: ReviewRunRecord[];
-  reviewing: boolean;
-  /** Canon has a judge model and the reference library. */
-  canonReady: boolean;
+  shown: Extract<InspectorState, { kind: "decision" }>;
   onReview: () => void;
   onOpenLaw: (blockId: string) => void;
 }) {
-  const { decision, reviewRuns, reviewing, canonReady, onReview, onOpenLaw } = props;
+  const { onReview, onOpenLaw } = props;
+  const { decision, steps, reviewing, canReview } = props.shown;
   const badge = verdictMeta(decision.verdict);
   return (
     <>
@@ -112,13 +110,13 @@ export function DecisionInspector(props: {
 
         <button
           onClick={onReview}
-          disabled={reviewing || !canonReady || decision.verdict === "pending"}
+          disabled={!canReview}
           className="desktop-btn desktop-btn-primary w-full"
         >
           {reviewing ? "Running Canon Audit…" : "Run Canon Grounding Review"}
         </button>
 
-        {reviewRuns.length > 0 && <AuditTrail steps={reviewRuns[0].steps} />}
+        {steps.length > 0 && <AuditTrail steps={steps} />}
       </div>
     </>
   );

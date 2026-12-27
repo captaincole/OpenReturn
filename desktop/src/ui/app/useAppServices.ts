@@ -6,9 +6,11 @@ import { ProtectedEngineClient } from "../../engine/engineClient";
 import { createMemoryKernel } from "../../kernel/nodeKernel";
 import { createTauriKernel, isTauriRuntime } from "../../kernel/tauriKernel";
 import type { DesktopKernel } from "../../kernel/types";
+import { createNavigation, type Navigation } from "../../viewModels/navigation";
 
 export interface AppServices {
   model: AppModel;
+  nav: Navigation;
   /** The kernel and the store of the Model, for the screens that have no view model yet. */
   kernel: DesktopKernel;
   store: FilingStore;
@@ -22,12 +24,11 @@ export interface AppServices {
 
 export function useAppServices(): AppServices {
   const engineClient = useMemo(() => new ProtectedEngineClient(), []);
-  const model = useMemo(
-    () =>
-      createAppModel(isTauriRuntime() ? createTauriKernel() : createMemoryKernel(), engineClient),
-    [engineClient],
-  );
-  const { kernel, store } = model;
   const cardEngine = useMemo(() => new ProtectedEngineClient(), []);
-  return { model, kernel, store, engineClient, cardEngine };
+  const model = useMemo(() => {
+    const kernel = isTauriRuntime() ? createTauriKernel() : createMemoryKernel();
+    return createAppModel(kernel, engineClient, cardEngine);
+  }, [engineClient, cardEngine]);
+  const nav = useMemo(() => createNavigation(), []);
+  return { model, nav, kernel: model.kernel, store: model.store, engineClient, cardEngine };
 }

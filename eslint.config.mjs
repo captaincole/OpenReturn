@@ -11,7 +11,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 const DESKTOP_VIEWS_WITH_A_VIEW_MODEL = [
   "desktop/src/ui/{ChatWorkspace,FormsView,DeductionReplies,DeductionsStrip,UploadCards}.tsx",
   "desktop/src/ui/{DocumentsView,AskView,AskAnswer,AnalyzeView}.tsx",
-  "desktop/src/ui/{chat,forms,documents,ask,analyze}/**/*.{ts,tsx}",
+  "desktop/src/ui/{HomeView,Sidebar,SidebarFooter,ReturnButtons,OverviewView,LedgerView,InspectorPane}.tsx",
+  "desktop/src/ui/{chat,forms,documents,ask,analyze,overview,ledger,inspector}/**/*.{ts,tsx}",
 ];
 
 export default [

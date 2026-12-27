@@ -2,13 +2,19 @@
  * The first screen: every return on this computer with its numbers so far, and
  * the things a person can do. No return is opened until the person picks one.
  */
-import type { FilingRecord } from "../core/filingStore";
-import type { TaxPictureData } from "../core/lastYearPicture";
-import type { EngineEvaluationSummary } from "../engine/engineClient";
-import type { NavSection } from "./App";
+import type { AppModel } from "../core/state/appModel";
+import {
+  homeScreen,
+  type HomeReturn,
+  type HomeScreenActions,
+  type HomeScreenState,
+} from "../viewModels/homeScreen";
+import type { Navigation } from "../viewModels/navigation";
+import type { NavSection } from "../viewModels/sections";
 import { formatMoney } from "./format";
 import { IconAsk, IconLibrary } from "./Icons";
 import { TaxPictureView } from "./TaxPictureView";
+import { useViewModel } from "./useViewModel";
 
 const HEADING = "text-[12.5px] font-semibold uppercase tracking-wider";
 
@@ -35,12 +41,8 @@ function balance(place: string, refund: number | null, owed: number | null) {
     : { label: `${place} refund`, value: refund, tone: "var(--positive-fg)" };
 }
 
-function ReturnCard(props: {
-  filing: FilingRecord;
-  card: EngineEvaluationSummary | undefined;
-  onOpen: (section: NavSection) => void;
-}) {
-  const { filing, card } = props;
+function ReturnCard(props: { shown: HomeReturn; onOpen: (section: NavSection) => void }) {
+  const { filing, summary: card } = props.shown;
   const money = card?.money;
   const stillNeeded = card ? card.pendingFactCount + card.pendingDecisionCount : null;
   const federal = balance("Federal", money?.federalRefund ?? null, money?.federalOwed ?? null);
@@ -156,15 +158,14 @@ function NoModelBanner(props: { onConnect: () => void }) {
   );
 }
 
-function ReturnsSection(props: {
-  demoMode: boolean;
-  filings: FilingRecord[];
-  cards: Record<string, EngineEvaluationSummary>;
-  onOpenFiling: (filingId: string, section: NavSection) => void;
-  onCreateBlank: () => void;
-  onSwitchUser: (toDemo: boolean) => void;
+function ReturnsSection({
+  state,
+  actions,
+}: {
+  state: HomeScreenState;
+  actions: HomeScreenActions;
 }) {
-  const { demoMode, filings, cards } = props;
+  const { demoMode, returns } = state;
   return (
     <section>
       <div className="mb-3.5 flex items-center justify-between">
@@ -172,19 +173,19 @@ function ReturnsSection(props: {
           Your returns
         </h2>
         {!demoMode && (
-          <button onClick={props.onCreateBlank} className="desktop-btn desktop-btn-primary">
+          <button onClick={actions.createReturn} className="desktop-btn desktop-btn-primary">
             Start a 2025 return
           </button>
         )}
       </div>
-      {filings.length === 0 ? (
+      {returns.length === 0 ? (
         <div
           className="rounded-2xl border border-dashed p-8 text-center text-[14.5px]"
           style={{ color: "var(--text-secondary)" }}
         >
           <div>No return yet. Start your 2025 return when you are ready.</div>
           <button
-            onClick={() => props.onSwitchUser(true)}
+            onClick={() => actions.switchUser(true)}
             className="mt-2 font-medium hover:underline"
             style={{ color: "var(--accent-fg)" }}
           >
@@ -193,12 +194,11 @@ function ReturnsSection(props: {
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {filings.map((filing) => (
+          {returns.map((shown) => (
             <ReturnCard
-              key={filing.id}
-              filing={filing}
-              card={cards[filing.id]}
-              onOpen={(section) => props.onOpenFiling(filing.id, section)}
+              key={shown.filing.id}
+              shown={shown}
+              onOpen={(section) => actions.openReturn(shown.filing.id, section)}
             />
           ))}
         </div>
@@ -207,15 +207,8 @@ function ReturnsSection(props: {
   );
 }
 
-function LastYearSection(props: {
-  picture: TaxPictureData | null;
-  filings: FilingRecord[];
-  cards: Record<string, EngineEvaluationSummary>;
-}) {
-  const { picture, filings, cards } = props;
-  const lastYear = filings
-    .map((filing) => cards[filing.id]?.priorYear)
-    .find((workpaper) => workpaper?.hasPriorYearReturn);
+function LastYearSection({ state }: { state: HomeScreenState }) {
+  const { lastYearPicture: picture, lastYear } = state;
   return (
     <section>
       <h2 className={`${HEADING} mb-3.5`} style={{ color: "var(--text-tertiary)" }}>
@@ -228,8 +221,8 @@ function LastYearSection(props: {
           className="grid grid-cols-2 gap-4 rounded-2xl border p-5"
           style={{ background: "var(--bg-panel)" }}
         >
-          <Amount label="Federal AGI" value={lastYear.headline.federalAgi} />
-          <Amount label="Federal tax" value={lastYear.headline.federalTotalTax} />
+          <Amount label="Federal AGI" value={lastYear.federalAgi} />
+          <Amount label="Federal tax" value={lastYear.federalTotalTax} />
         </div>
       ) : (
         <div
@@ -301,22 +294,9 @@ function LookUpSection(props: { onNavigate: (section: NavSection) => void }) {
   );
 }
 
-export function HomeView(props: {
-  firstName: string | null;
-  /** The demo user is signed in: a made-up taxpayer, to look around with. */
-  demoMode: boolean;
-  filings: FilingRecord[];
-  cards: Record<string, EngineEvaluationSummary>;
-  /** Last year's return as charts; null until a return has last year's facts. */
-  lastYearPicture: TaxPictureData | null;
-  documentCount: number;
-  modelReady: boolean;
-  onOpenFiling: (filingId: string, section: NavSection) => void;
-  onNavigate: (section: NavSection) => void;
-  onCreateBlank: () => void;
-  onSwitchUser: (toDemo: boolean) => void;
-}) {
-  const { firstName, demoMode, filings, cards, onNavigate } = props;
+export function HomeView(props: { model: AppModel; nav: Navigation }) {
+  const [state, actions] = useViewModel(() => homeScreen(props.model, props.nav));
+  const { firstName, demoMode } = state;
 
   return (
     <div className="h-full overflow-y-auto">
@@ -330,24 +310,16 @@ export function HomeView(props: {
           </p>
         </header>
 
-        {demoMode && <DemoNotice onLeave={() => props.onSwitchUser(false)} />}
+        {demoMode && <DemoNotice onLeave={() => actions.switchUser(false)} />}
+        {!state.modelReady && <NoModelBanner onConnect={() => actions.show("settings")} />}
 
-        {!props.modelReady && <NoModelBanner onConnect={() => onNavigate("settings")} />}
-
-        <ReturnsSection
-          demoMode={demoMode}
-          filings={filings}
-          cards={cards}
-          onOpenFiling={props.onOpenFiling}
-          onCreateBlank={props.onCreateBlank}
-          onSwitchUser={props.onSwitchUser}
-        />
-        <LastYearSection picture={props.lastYearPicture} filings={filings} cards={cards} />
+        <ReturnsSection state={state} actions={actions} />
+        <LastYearSection state={state} />
         <DocumentsSection
-          documentCount={props.documentCount}
-          onOpen={() => onNavigate("documents")}
+          documentCount={state.documentCount}
+          onOpen={() => actions.show("documents")}
         />
-        <LookUpSection onNavigate={onNavigate} />
+        <LookUpSection onNavigate={actions.show} />
       </div>
     </div>
   );

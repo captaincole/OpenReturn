@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { searchLibrary, type LibraryHit } from "../canonHost/librarySearch";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
-import type { NavSection } from "./App";
+import type { NavSection } from "../viewModels/sections";
 
 const NAV_COMMANDS: Array<{ id: NavSection; label: string; shortcut: string }> = [
   { id: "home", label: "Home: your returns", shortcut: "⌘1" },
