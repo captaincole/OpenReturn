@@ -3,9 +3,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { build } from "vite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { tokenFor, valuesOfUser } from "../../cade/src/mastra/db/idVault";
-import * as matcher from "../../cade/src/mastra/redact/find";
-import { enqueueReview } from "../../cade/src/mastra/workflows/reviewDecision";
+import { tokenFor, valuesOfUser } from "../../cade/src/db/idVault";
+import * as matcher from "../../cade/src/redact/find";
+import { enqueueReview } from "../../cade/src/workflows/reviewDecision";
 import { EVALS, startRun } from "../evals/runs";
 import { connectCanon } from "../src/canonHost";
 import { askQuestion } from "../src/core/askTurn";
@@ -22,9 +22,9 @@ import {
   READ_HERE,
   valueShower,
 } from "../src/core/readHere";
+import { displayedMessages } from "../src/core/state/conversationMessages";
 import type { DesktopKernel } from "../src/kernel/types";
 import { ChatMessage } from "../src/ui/chat/ChatMessage";
-import { displayedMessages } from "../src/ui/chat/messages";
 import { Markdown } from "../src/ui/Markdown";
 import { SettingsView } from "../src/ui/SettingsView";
 import { createSqliteKernel } from "./support/sqliteKernel";

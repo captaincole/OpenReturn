@@ -2,9 +2,9 @@
 import type { Canvas } from "@napi-rs/canvas";
 import { vi } from "vitest";
 
-const { imageIn, PARTS } = await vi.importActual<
-  typeof import("../../src/mastra/documents/canvas")
->("../../src/mastra/documents/canvas");
+const { imageIn, PARTS } = await vi.importActual<typeof import("../../src/documents/canvas")>(
+  "../../src/documents/canvas",
+);
 export { imageIn, PARTS };
 
 export async function canvasOf(width: number, height: number): Promise<Canvas> {

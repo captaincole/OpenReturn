@@ -3,7 +3,7 @@
  * it, and each later turn sends the document again.
  * Without it Cade sees only a file name, and says that it never read the file.
  */
-import { requireDocumentReader } from "../../../cade/src/mastra/documents/apart";
+import { requireDocumentReader } from "../../../cade/src/documents/apart";
 import type { DbAdapter, DesktopKernel } from "../kernel/types";
 import { attachmentFor } from "./documentAttachment";
 import type { LlmAttachment, LlmMessage, ModelConfig } from "./llm";

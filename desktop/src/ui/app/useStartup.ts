@@ -1,6 +1,6 @@
 /* The start of the app: opens the database, then reads the settings, the library and the returns. */
 import { useEffect, useState } from "react";
-import { setFormFiller } from "../../../../cade/src/mastra/fillForms";
+import { setFormFiller } from "../../../../cade/src/fillForms";
 import { connectCade } from "../../core/cade";
 import { type DesktopSettings, type FilingRecord, type FilingStore } from "../../core/filingStore";
 import type { CorpusStatus, DesktopKernel } from "../../kernel/types";

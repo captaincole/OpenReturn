@@ -2,19 +2,19 @@
  * The last step before either provider formats a chat turn. Always rebuild from
  * the stored messages, including files from before local reading was enabled.
  */
-import { isOwnInstructions } from "../../../cade/src/mastra/agents/redaction.instructions";
-import { createTokenizer, type Tokenizer } from "../../../cade/src/mastra/db/idVault";
-import { requireDocumentReader } from "../../../cade/src/mastra/documents/apart";
-import { documentMessage, messageText } from "../../../cade/src/mastra/documents/forModel";
-import { retryFailures } from "../../../cade/src/mastra/documents/read";
+import { isOwnInstructions } from "../../../cade/src/agents/redaction.instructions";
+import { createTokenizer, type Tokenizer } from "../../../cade/src/db/idVault";
+import { requireDocumentReader } from "../../../cade/src/documents/apart";
+import { documentMessage, messageText } from "../../../cade/src/documents/forModel";
+import { retryFailures } from "../../../cade/src/documents/read";
 import {
   OutboundFileError,
   withholdDataUrls,
   withholdFiles,
-} from "../../../cade/src/mastra/redact/attachments";
-import { replyContext } from "../../../cade/src/mastra/redact/idQuestion";
-import { stopIfHeldIdsRemain } from "../../../cade/src/mastra/redact/outboundCheck";
-import { requireUserContext } from "../../../cade/src/mastra/tools/core/userContext";
+} from "../../../cade/src/redact/attachments";
+import { replyContext } from "../../../cade/src/redact/idQuestion";
+import { stopIfHeldIdsRemain } from "../../../cade/src/redact/outboundCheck";
+import { requireUserContext } from "../../../cade/src/tools/core/userContext";
 import type { LlmMessage } from "./llm";
 import { requestContextFor } from "./tools";
 

@@ -26,9 +26,28 @@ Your returns are in the system's folder for the app's data, on a Mac `~/Library/
 
 ## How it reuses Cade and Canon
 
-`cadeBundle.ts` bundles `cade/src/mastra` and `canon/src` for the page. The Mastra modules use the small stand-ins in `src/shims/mastra/`. The kernel supplies Cade's files and Canon's library through `src/cadeHost/` and `src/canonHost/`. The local reader in `cade/src/mastra/documents/` runs directly in a Web Worker.
+`cadeBundle.ts` bundles `cade/src` and `canon/src` for the page and swaps two kinds of module:
+
+| In their own folders | In the desktop app | Where |
+| --- | --- | --- |
+| Cade's document store and blank forms (Node files) | the kernel | `src/cadeHost/` |
+| Canon's library files (`canon/src/db/libsql.ts`) | the same SQL, run by the kernel | `src/canonHost/` |
+
+The local reader in `cade/src/documents/` runs in a Web Worker of the page.
 
 So a change to a tool, a prompt, a judge or a form arrives with no work here. The screens (`src/ui/`), `src/engine/engine.worker.ts` and `src/core/filingStore.ts` are the app's own.
+
+## How a screen is built
+
+The app follows MVVM: Model, view model, view. State goes down to the screen, and actions go up.
+
+| Layer | Folder | Its job |
+| --- | --- | --- |
+| Model | `src/core/`, `src/engine/`, `src/kernel/` | keeps what is saved, and runs the work that takes time |
+| View model | `src/viewModels/` | what one screen shows, and what a person can do on it |
+| View | `src/ui/` | draws it |
+
+Work belongs to the Model, not to the screen where it began: you can leave a screen while Cade answers or a form is filled, and the result is there when you come back. Forms & PDFs, Talk to Cade and Deductions are built this way; the other screens follow. [AGENTS.md](../AGENTS.md) has the rules, and lint checks them.
 
 ## Screens
 
@@ -71,7 +90,7 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml         # after `npm --p
 npm --prefix desktop run e2e                                    # drives the real window, no model
 ```
 
-`npm run sandbox` opens a copy of the app with its own empty data. It runs no test; `e2e`, the intake and the evals then use its window. GitHub runs the four commands above on each pull request.
+`npm run sandbox` opens a copy of the app with its own empty data. It runs no test; `e2e`, the intake and the evals then use its window. A change to the page reloads by itself. After a change to the Rust side, `npm run sandbox:restart` builds it and opens a new window with the same model key, so you give the key once. GitHub runs the four commands above on each pull request.
 
 To test the embedded page on a prepared Linux desktop, close the sandbox first and run the following from the repository root without model keys. The test uses a fresh data directory, disables the keychain and answers model requests locally. Only the first build below adds WebdriverIO to the page. The final build restores the ordinary page.
 

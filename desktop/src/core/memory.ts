@@ -1,6 +1,6 @@
 /*
  * Unified Thread & Working Memory store inside app.db.
- * Completely eliminates mastra.db — all user state (facts, decisions, chat threads,
+ * All user state (facts, decisions, chat threads,
  * tool calls, working memory plan) lives in a single portable SQLite file.
  */
 
@@ -123,7 +123,7 @@ export class ThreadMemoryStore {
     );
   }
 
-  /** Persists lazily loaded tool names so they survive app restarts just like Mastra's context storage. */
+  /** Persists lazily loaded tool names so they survive a restart of the app. */
   async getLoadedTools(threadId: string): Promise<Set<string>> {
     const rows = await this.db.query(
       `SELECT loaded_tools_json FROM desktop_threads WHERE id = ? LIMIT 1`,

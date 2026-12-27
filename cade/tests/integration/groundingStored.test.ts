@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { followReadHere } from "../../src/mastra/redact/setting";
+import { followReadHere } from "../../src/redact/setting";
 
 /*
  * Grounding with local reading on: Canon's judges are shown tokens, and what they
@@ -14,8 +14,8 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 followReadHere(true);
 
 const sent: string[] = [];
-vi.mock("../../src/mastra/canon/client", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../src/mastra/canon/client")>()),
+vi.mock("../../src/canon/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../src/canon/client")>()),
   groundCanon: async (input: unknown) => {
     sent.push(JSON.stringify(input));
     const [token] = /\[SSN-\d+\]/.exec(sent.at(-1)!) ?? [];
@@ -32,22 +32,16 @@ vi.mock("../../src/mastra/canon/client", async (importOriginal) => ({
   },
 }));
 
-const { Mastra } = await import("@mastra/core");
-const { getAppDb } = await import("../../src/mastra/db/appDb");
-const { createOwnerFiling } = await import("../../src/mastra/db/filings");
-const { recordDecision } = await import("../../src/mastra/db/aiDecisions");
-const { reviewDecision, reviewDecisionWorkflow } =
-  await import("../../src/mastra/workflows/reviewDecision");
+const { getAppDb } = await import("../../src/db/appDb");
+const { createOwnerFiling } = await import("../../src/db/filings");
+const { recordDecision } = await import("../../src/db/aiDecisions");
+const { reviewDecision } = await import("../../src/workflows/reviewDecision");
 
 const SPOUSE = "666-65-4321";
 
 describe("a grounded decision that names an ID", () => {
   it("sends Canon the token and stores its answer with the number", async () => {
     const scope = { userId: "owner", filingId: crypto.randomUUID() };
-    new Mastra({
-      workflows: { reviewDecision: reviewDecisionWorkflow },
-      logger: false,
-    });
     await createOwnerFiling({ ...scope, taxYear: 2025 });
     const id = crypto.randomUUID();
     await recordDecision(scope, {

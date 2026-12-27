@@ -4,9 +4,9 @@
  * has the real one), and the model's server is a script that keeps what it gets.
  */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { Page } from "../../cade/src/mastra/documents/page";
-import { readDocument } from "../../cade/src/mastra/documents/read";
-import type { Job } from "../../cade/src/mastra/documents/readerJob";
+import type { Page } from "../../cade/src/documents/page";
+import { readDocument } from "../../cade/src/documents/read";
+import type { Job } from "../../cade/src/documents/readerJob";
 import { readDocument as evaluateDocument } from "../evals/ingest/readDocument";
 import { startRun } from "../evals/runs";
 import { runAgentTurn } from "../src/core/agent";

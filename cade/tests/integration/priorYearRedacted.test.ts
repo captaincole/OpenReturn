@@ -2,9 +2,9 @@ import { PDFDocument, StandardFonts } from "@cantoo/pdf-lib";
 import { createCanvas } from "@napi-rs/canvas";
 import net from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { followReadHere } from "../../src/mastra/redact/setting";
-import { readFiledReturn } from "../../src/mastra/workflows/ingestPriorReturn/readFiledReturn";
-import type { ReaderTools } from "../../src/mastra/workflows/ingestPriorReturn/readerTools";
+import { followReadHere } from "../../src/redact/setting";
+import { readFiledReturn } from "../../src/workflows/ingestPriorReturn/readFiledReturn";
+import type { ReaderTools } from "../../src/workflows/ingestPriorReturn/readerTools";
 
 /* A filed return with both kinds of page, just as the app hands it to the reader. */
 type Drawn = string[] | { picture: string };

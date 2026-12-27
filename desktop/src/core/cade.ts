@@ -1,25 +1,29 @@
-/* Cade’s instructions and tool registries for the desktop conversation loop. */
+/*
+ * Cade in the desktop app is Cade's own code: his tools, skills and instructions (cade/src),
+ * run by the desktop's loop (core/agent.ts). A tool's id is its name for the model.
+ */
 import { z } from "zod";
-import { cadeInstructions } from "../../../cade/src/mastra/agents/cade.instructions";
-import { cadeDeductionsInstructions } from "../../../cade/src/mastra/agents/cadeDeductions.instructions";
-import { ensureAppSchema, setAppDbClient } from "../../../cade/src/mastra/db/appDb";
-import { setDesktopAskFilings } from "../../../cade/src/mastra/db/idVault";
-import { withIdTokens } from "../../../cade/src/mastra/redact/withIdTokens";
-import { topicSkills } from "../../../cade/src/mastra/skills";
-import { listAIDecisions, recordAIDecision } from "../../../cade/src/mastra/tools/core/aiDecisions";
-import { recordAssumptions } from "../../../cade/src/mastra/tools/core/assumptions";
-import { attachDocument } from "../../../cade/src/mastra/tools/core/attachDocument";
-import { getCaseState } from "../../../cade/src/mastra/tools/core/caseState";
-import { dismissRequestedAction } from "../../../cade/src/mastra/tools/core/dismissRequestedAction";
-import { generateTaxDocuments } from "../../../cade/src/mastra/tools/core/generateTaxDocuments";
-import { requestDocumentUploadFor } from "../../../cade/src/mastra/tools/core/requestDocument";
+import { cadeInstructions } from "../../../cade/src/agents/cade.instructions";
+import { cadeDeductionsInstructions } from "../../../cade/src/agents/cadeDeductions.instructions";
+import { ensureAppSchema, setAppDbClient } from "../../../cade/src/db/appDb";
+import { setDesktopAskFilings } from "../../../cade/src/db/idVault";
+import { withIdTokens } from "../../../cade/src/redact/withIdTokens";
+import { topicSkills } from "../../../cade/src/skills";
+import type { CadeTool } from "../../../cade/src/tool";
+import { listAIDecisions, recordAIDecision } from "../../../cade/src/tools/core/aiDecisions";
+import { recordAssumptions } from "../../../cade/src/tools/core/assumptions";
+import { attachDocument } from "../../../cade/src/tools/core/attachDocument";
+import { getCaseState } from "../../../cade/src/tools/core/caseState";
+import { dismissRequestedAction } from "../../../cade/src/tools/core/dismissRequestedAction";
+import { generateTaxDocuments } from "../../../cade/src/tools/core/generateTaxDocuments";
+import { requestDocumentUploadFor } from "../../../cade/src/tools/core/requestDocument";
 import {
   listOpenQuestionsTool,
   recordTaxFacts,
   resolveOpenQuestion,
-} from "../../../cade/src/mastra/tools/core/taxFacts";
-import { deductionsTools } from "../../../cade/src/mastra/tools/deductions/deductionsTools";
-import { ingestTools } from "../../../cade/src/mastra/tools/ingest/ingestTools";
+} from "../../../cade/src/tools/core/taxFacts";
+import { deductionsTools } from "../../../cade/src/tools/deductions/deductionsTools";
+import { ingestTools } from "../../../cade/src/tools/ingest/ingestTools";
 import { setHostKernel } from "../cadeHost/host";
 import { createKernelLibsqlClient } from "../kernel/libsqlClient";
 import type { DesktopKernel } from "../kernel/types";
@@ -51,29 +55,21 @@ export async function connectCade(kernel: DesktopKernel): Promise<void> {
   await settleInterruptedRuns();
 }
 
-interface MastraLikeTool {
-  id: string;
-  description: string;
-  inputSchema?: z.ZodType;
-  execute?: (input: unknown, context?: unknown) => Promise<unknown>;
-}
+/* Tools with different inputs in one list: the turn loop checks the input before each call. */
+type AnyTool = CadeTool<z.ZodType, unknown>;
+const toolsOf = (tools: object) => Object.values(tools) as AnyTool[];
 
-export { requestContextFor };
-
-function fromCadeTool(tool: MastraLikeTool, lazy: boolean): AgentTool {
+function fromCadeTool(tool: AnyTool, lazy: boolean): AgentTool {
   return {
     name: tool.id,
     description: tool.description,
-    inputSchema: tool.inputSchema ?? z.object({}),
+    inputSchema: tool.inputSchema,
     lazy,
-    async execute(input, ctx) {
-      if (!tool.execute) throw new Error(`Cade's tool ${tool.id} has no execute()`);
-      return tool.execute(input, { requestContext: requestContextFor(ctx.userId) });
-    },
+    execute: (input, ctx) => tool.execute(input, { requestContext: requestContextFor(ctx.userId) }),
   };
 }
 
-/* Mastra's working-memory tool, on the desktop's thread store. */
+/* Cade writes his plan for the conversation with it. */
 function updateWorkingMemoryTool(memory: ThreadMemoryStore, threadId: string): AgentTool {
   return {
     name: "updateWorkingMemory",
@@ -92,7 +88,7 @@ function updateWorkingMemoryTool(memory: ThreadMemoryStore, threadId: string): A
 /** What reads a document: the skills, and the ingest tools that load when a skill names them. */
 export function readingRegistry(): ToolAndSkillRegistry {
   const registry = new ToolAndSkillRegistry();
-  for (const tool of Object.values(ingestTools) as unknown as MastraLikeTool[]) {
+  for (const tool of toolsOf(ingestTools)) {
     registry.registerTool(fromCadeTool(tool, true));
   }
   for (const topic of topicSkills) {
@@ -100,7 +96,7 @@ export function readingRegistry(): ToolAndSkillRegistry {
       name: topic.skill.name,
       description: topic.skill.description,
       instructions: topic.skill.instructions,
-      tools: (Object.values(topic.tools) as unknown as MastraLikeTool[]).map((tool) => tool.id),
+      tools: toolsOf(topic.tools).map((tool) => tool.id),
     });
   }
   return registry;
@@ -109,7 +105,7 @@ export function readingRegistry(): ToolAndSkillRegistry {
 /* The return conversation. */
 function returnRegistry(memory: ThreadMemoryStore, threadId: string): ToolAndSkillRegistry {
   const registry = readingRegistry();
-  const coreTools: MastraLikeTool[] = [
+  const coreTools = toolsOf([
     getCaseState,
     recordTaxFacts,
     recordAssumptions,
@@ -121,7 +117,7 @@ function returnRegistry(memory: ThreadMemoryStore, threadId: string): ToolAndSki
     listOpenQuestionsTool,
     resolveOpenQuestion,
     listAIDecisions,
-  ] as unknown as MastraLikeTool[];
+  ]);
   /* Tokens in, real values to the tool. The other tools come wrapped. */
   for (const tool of coreTools) registry.registerTool(fromCadeTool(withIdTokens(tool), false));
   registry.registerTool(updateWorkingMemoryTool(memory, threadId));
@@ -131,7 +127,7 @@ function returnRegistry(memory: ThreadMemoryStore, threadId: string): ToolAndSki
 /* The deductions conversation. */
 function deductionsRegistry(): ToolAndSkillRegistry {
   const registry = new ToolAndSkillRegistry();
-  for (const tool of Object.values(deductionsTools) as unknown as MastraLikeTool[]) {
+  for (const tool of toolsOf(deductionsTools)) {
     registry.registerTool(fromCadeTool(tool, false));
   }
   return registry;
@@ -149,7 +145,7 @@ export function cadeAgent(conversation: Conversation, memory: ThreadMemoryStore,
  * later with the reader's own code.
  */
 export function documentReaders(): AgentTool[] {
-  return (Object.values(ingestTools) as unknown as MastraLikeTool[])
+  return toolsOf(ingestTools)
     .filter((tool) => tool.id.startsWith("ingest-"))
     .map((tool) => fromCadeTool(tool, false));
 }
@@ -157,11 +153,7 @@ export function documentReaders(): AgentTool[] {
 /** The rules of the skills that name this reader: how Cade reads that document. */
 export function readerInstructions(toolName: string): string {
   return topicSkills
-    .filter((topic) =>
-      (Object.values(topic.tools) as unknown as MastraLikeTool[]).some(
-        (tool) => tool.id === toolName,
-      ),
-    )
+    .filter((topic) => toolsOf(topic.tools).some((tool) => tool.id === toolName))
     .map((topic) => topic.skill.instructions)
     .join("\n\n");
 }

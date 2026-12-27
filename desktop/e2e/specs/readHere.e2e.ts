@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { fileWith, readerLimitCases } from "../../../cade/tests/unit/mastra/documents/pages.ts";
+import { fileWith, readerLimitCases } from "../../../cade/tests/unit/documents/pages.ts";
 import { invoke, openApp, openNewSampleReturn, reloadApp, screenshot } from "../support/app.ts";
 import { desktopDir } from "../support/paths.ts";
 

@@ -7,7 +7,7 @@
  * facts, and never the file.
  */
 import { PRIOR_YEAR_RETURN_KEYS } from "@openreturn/engine/facts";
-import { renamedLines } from "../../../cade/src/mastra/workflows/ingestPriorReturn/formYears";
+import { renamedLines } from "../../../cade/src/workflows/ingestPriorReturn/formYears";
 import type { DesktopKernel } from "../kernel/types";
 import { FILED_RETURN_READER, type ShelfDocument, type ShelfReading } from "./documentShelf";
 import { filedReturnIn, withoutSsns } from "./filedReturn";

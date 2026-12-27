@@ -15,7 +15,6 @@
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
     "@libsql/client": "^0.17.4",
-    "@mastra/core": "^1.79.0",
     "@openreturn/engine": "0.1.0",
     "@openreturn/sources": "0.1.0",
     "@tesseract.js-data/eng": "1.0.0",

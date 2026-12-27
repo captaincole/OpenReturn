@@ -1,6 +1,6 @@
 /* One line of the conversation: a tool call, the person's words, or Cade's reply. */
+import type { DisplayMsg } from "../../core/state/conversationMessages";
 import { Markdown } from "../Markdown";
-import type { DisplayMsg } from "./messages";
 
 export function ChatMessage(props: {
   message: DisplayMsg;

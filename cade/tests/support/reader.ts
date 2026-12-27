@@ -6,11 +6,11 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { gunzipSync } from "node:zlib";
 import { vi } from "vitest";
-import type { Apart } from "../../src/mastra/documents/apart";
-import type { Engine } from "../../src/mastra/documents/ocrEngine";
+import type { Apart } from "../../src/documents/apart";
+import type { Engine } from "../../src/documents/ocrEngine";
 
-vi.mock("../../src/mastra/documents/canvas", () => import("./canvas"));
-vi.mock("../../src/mastra/documents/ocrEngine", () => ({
+vi.mock("../../src/documents/canvas", () => import("./canvas"));
+vi.mock("../../src/documents/ocrEngine", () => ({
   async newEngine() {
     const load = createRequire(import.meta.url);
     const script = load.resolve("tesseract.js/src/worker-script/index.js");
@@ -24,9 +24,9 @@ vi.mock("../../src/mastra/documents/ocrEngine", () => ({
   },
 }));
 
-vi.mock("../../src/mastra/documents/apart", () => ({
+vi.mock("../../src/documents/apart", () => ({
   async start(): Promise<Apart> {
-    const { worksFor } = await import("../../src/mastra/documents/readerJob");
+    const { worksFor } = await import("../../src/documents/readerJob");
     return {
       work: (job, hear) => worksFor(async (said) => hear(said))(job),
       rest() {},

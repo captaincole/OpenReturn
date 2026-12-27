@@ -5,18 +5,18 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { createOwnerFiling } from "../../src/mastra/db/filings";
-import { createTokenizer } from "../../src/mastra/db/idVault";
-import { tokenizedPages } from "../../src/mastra/documents/forModel";
-import { resolveDeep } from "../../src/mastra/redact/idResolve";
-import { followReadHere } from "../../src/mastra/redact/setting";
+import { createOwnerFiling } from "../../src/db/filings";
+import { createTokenizer } from "../../src/db/idVault";
+import { tokenizedPages } from "../../src/documents/forModel";
+import { resolveDeep } from "../../src/redact/idResolve";
+import { followReadHere } from "../../src/redact/setting";
 import {
   mergeIntoBundle,
   type ExtractedGroupBundle,
-} from "../../src/mastra/workflows/ingestPriorReturn/mergeBundle";
-import { triageBatchSchema } from "../../src/mastra/workflows/ingestPriorReturn/schemas";
-import { buildPriorYearFacts } from "../../src/mastra/workflows/ingestPriorReturn/toFacts";
-import { planExtractionGroups } from "../../src/mastra/workflows/ingestPriorReturn/triage";
+} from "../../src/workflows/ingestPriorReturn/mergeBundle";
+import { triageBatchSchema } from "../../src/workflows/ingestPriorReturn/schemas";
+import { buildPriorYearFacts } from "../../src/workflows/ingestPriorReturn/toFacts";
+import { planExtractionGroups } from "../../src/workflows/ingestPriorReturn/triage";
 
 /*
  * The new filed-return reader cannot run with local reading on. A person can

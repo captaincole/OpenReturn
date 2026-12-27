@@ -1,11 +1,11 @@
 import { PLACEHOLDER_RE } from "@openreturn/engine";
-import { allValues } from "../../../cade/src/mastra/db/idVault";
-import { KINDS } from "../../../cade/src/mastra/redact/kinds";
-import { isReadHere } from "../../../cade/src/mastra/redact/setting";
-import { kindOf } from "../../../cade/src/mastra/redact/tokens";
+import { allValues } from "../../../cade/src/db/idVault";
+import { KINDS } from "../../../cade/src/redact/kinds";
+import { isReadHere } from "../../../cade/src/redact/setting";
+import { kindOf } from "../../../cade/src/redact/tokens";
 import type { PlanItem } from "./memory";
 
-export { followReadHere, isReadHere } from "../../../cade/src/mastra/redact/setting";
+export { followReadHere, isReadHere } from "../../../cade/src/redact/setting";
 
 export const READ_HERE = "Read documents on this computer";
 

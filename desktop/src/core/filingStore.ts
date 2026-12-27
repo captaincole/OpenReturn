@@ -4,10 +4,10 @@
  * one local user owns their SQLite app.db on their own machine.
  */
 
-import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
-import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
-import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
-import { allowWork, stopWork } from "../../../cade/src/mastra/returnWork";
+import { deleteFilingBlobs } from "../../../cade/src/db/blobStore";
+import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/db/filings";
+import { createDocument } from "../../../cade/src/db/userDocuments";
+import { allowWork, stopWork } from "../../../cade/src/returnWork";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel } from "../kernel/types";

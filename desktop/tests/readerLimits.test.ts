@@ -4,16 +4,16 @@
  */
 import { getDocumentProxy } from "unpdf";
 import { afterEach, expect, it, vi } from "vitest";
-import { start } from "../../cade/src/mastra/documents/apart";
-import { drawing, imageIn, PARTS } from "../../cade/src/mastra/documents/canvas";
-import { readPdf } from "../../cade/src/mastra/documents/pdf";
-import { openPdf, type Pdf, type PdfPage } from "../../cade/src/mastra/documents/pdfFile";
-import { lookAt } from "../../cade/src/mastra/documents/pdfLook";
-import { CHAT_LIMITS } from "../../cade/src/mastra/documents/read";
+import { start } from "../../cade/src/documents/apart";
+import { drawing, imageIn, PARTS } from "../../cade/src/documents/canvas";
+import { readPdf } from "../../cade/src/documents/pdf";
+import { openPdf, type Pdf, type PdfPage } from "../../cade/src/documents/pdfFile";
+import { lookAt } from "../../cade/src/documents/pdfLook";
+import { CHAT_LIMITS } from "../../cade/src/documents/read";
 
 vi.mock("unpdf", () => ({ getDocumentProxy: vi.fn() }));
 vi.mock("unpdf/pdfjs", () => ({ OPS: {} }));
-vi.mock("../../cade/src/mastra/documents/ocrEngine", () => ({ newEngine: vi.fn() }));
+vi.mock("../../cade/src/documents/ocrEngine", () => ({ newEngine: vi.fn() }));
 
 afterEach(() => {
   vi.unstubAllGlobals();

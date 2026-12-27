@@ -1,18 +1,18 @@
 /*
- * Mastra-free Tool & Skill Registry.
- * Replaces @mastra/core/tools, @mastra/core/skills, and ToolSearchProcessor (~110 LOC).
+ * The tools and skills of a conversation, and which of them the model sees.
  *
  * Notice how easy this is for a user + coding LLM to extend:
  * adding a new tax document or workflow skill is just adding one plain TS/Markdown object.
  */
 
 import { z } from "zod";
-import { RequestContext } from "../shims/mastra/requestContext";
+import type { CadeRequestContext } from "../../../cade/src/tool";
 
-/** Give Cade's tools the owner of the current return. */
-export function requestContextFor(userId: string) {
-  return new RequestContext({ userId, userEmail: null });
-}
+/** For whom Cade's tools run. */
+export const requestContextFor = (userId: string): CadeRequestContext => ({
+  userId,
+  userEmail: null,
+});
 
 export interface ToolContext {
   filingId: string;
@@ -78,7 +78,7 @@ export class ToolAndSkillRegistry {
   }
 
   /**
-   * The lines Mastra adds to Cade's prompt: one per skill (loaded with `skill`)
+   * The lines about skills in Cade's prompt: one per skill (loaded with `skill`)
    * and one per lazy tool (loaded with `load_tool`).
    */
   renderSkillIndex(): string {
@@ -124,7 +124,7 @@ export class ToolAndSkillRegistry {
     }));
   }
 
-  /** Mastra's two meta-tools, with the same names and inputs: `skill` and `load_tool`. */
+  /** The two tools that load more: `skill` and `load_tool`. */
   createMetaTools(loadedToolNames: Set<string>): AgentTool[] {
     return [this.skillTool(), this.loadToolTool(loadedToolNames)];
   }

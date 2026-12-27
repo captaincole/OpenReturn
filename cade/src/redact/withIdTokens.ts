@@ -1,0 +1,60 @@
+import { createTokenizer } from "../db/idVault";
+import { requireUserContext } from "../tools/core/userContext";
+import { putBack, putBackText, resolveDeep, tokensIn } from "./idResolve";
+import { isReadHere } from "./setting";
+
+/*
+ * The tool side of local reading. The model only ever has tokens ([SSN-1]), so before
+ * a tool's body runs, each token in its input becomes the number it stands for,
+ * from the filing's vault (redact/idResolve.ts, which also refuses a made-up or
+ * miscopied token and a number in a field of another kind). Everything the tool
+ * stores is therefore real: a token is never stored, in a value, a key or a note.
+ *
+ * With local reading on, what the tool gives back is covered again. Its output is
+ * tokenized like any text, and then each value this call resolved is put back
+ * as the token it came from, exactly: that also covers a number too short to
+ * be recognized anywhere else (a five-digit account number in a message).
+ *
+ * When the tool throws, the model gets the tool's own words, covered the same
+ * way: they say what to change ("split the facts into calls of 5"). It never
+ * gets the error's cause or stack.
+ *
+ * Tokens are resolved whether or not local reading is on now: a thread from a time
+ * it was on still holds them. With it off, text that only has a token's shape
+ * and is not in the vault is left as written.
+ *
+ * An ID field in a tool's input schema must accept the token form before
+ * it is resolved. The wrapper preserves the original tool's description and schema.
+ */
+
+type Execute = (input: unknown, context?: unknown) => Promise<unknown>;
+/* Any tool: the execute of a tool takes its own input type. */
+type Executable = { id: string; execute?: (...args: never[]) => unknown };
+
+export function withIdTokens<T extends Executable>(tool: T): T {
+  const execute = tool.execute as Execute | undefined;
+  if (!execute) return tool;
+  const covered: Execute = async (input, context) => {
+    const redact = isReadHere();
+    if (!redact && tokensIn(input).size === 0) return execute.call(tool, input, context);
+    const { scope } = await requireUserContext(context as Parameters<typeof requireUserContext>[0]);
+    const { value, used } = await resolveDeep(scope, input, redact);
+    if (!redact) return execute.call(tool, value, context);
+    try {
+      const output = await execute.call(tool, value, context);
+      return await putBack(await (await createTokenizer(scope)).deep(output), used);
+    } catch (error) {
+      const words = error instanceof Error && error.message ? error.message : "The tool failed.";
+      /* A new error: the tool's own may carry the real arguments in its cause or stack. */
+      throw new Error(await (await createTokenizer(scope)).text(putBackText(words, used)));
+    }
+  };
+  return { ...tool, execute: covered };
+}
+
+/* The same wrapper over every tool of a registry, keeping its keys. */
+export function withIdTokensAll<R extends Record<string, Executable>>(tools: R): R {
+  return Object.fromEntries(
+    Object.entries(tools).map(([name, tool]) => [name, withIdTokens(tool)]),
+  ) as R;
+}

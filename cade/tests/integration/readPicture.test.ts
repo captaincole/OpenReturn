@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { layOut } from "../../src/mastra/documents/layout";
-import type { Page } from "../../src/mastra/documents/page";
-import { readDocument } from "../../src/mastra/documents/read";
+import { layOut } from "../../src/documents/layout";
+import type { Page } from "../../src/documents/page";
+import { readDocument } from "../../src/documents/read";
 
 /*
  * Photos and scans of two forms, read with the real engine: what stands on them, numbers
