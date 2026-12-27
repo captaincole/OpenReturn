@@ -40,7 +40,8 @@ export function useModels(
 
   /* The screens with a view model read the connection from the Model. */
   useEffect(() => {
-    connection.set({ cadeModel: settingsLoaded ? cadeModel : null, ready: modelReady });
+    const connected = { cadeModel: settingsLoaded ? cadeModel : null, ready: modelReady };
+    connection.update((now) => ({ ...now, ...connected }));
   }, [connection, cadeModel, settingsLoaded, modelReady]);
 
   return {

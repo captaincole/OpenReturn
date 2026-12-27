@@ -112,7 +112,7 @@ describe("a conversation with Cade", () => {
   });
 
   it("sends nothing while no model is connected", () => {
-    app.model.connection.set({ cadeModel: null, ready: false });
+    app.model.connection.set({ cadeModel: null, ready: false, canonReady: false });
     const { actions, state } = open();
     actions.write("Hello");
     actions.submit();

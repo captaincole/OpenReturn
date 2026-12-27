@@ -263,7 +263,9 @@ const question =
   "Can Haruki Tanizawa deduct a uniform that Quillstone requires? Is 4455667788 a problem?";
 const ask = (threadId: string | null = null) =>
   askQuestion({
-    threadId,
+    threadId: threadId ?? crypto.randomUUID(),
+    turnId: crypto.randomUUID(),
+    first: !threadId,
     question: threadId ? "How much?" : question,
     jurisdictions: ["federal"],
     onStage: () => {},

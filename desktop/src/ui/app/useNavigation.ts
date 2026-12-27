@@ -12,7 +12,7 @@ export function useNavigation() {
   const [section, setSection] = useState<NavSection>("home");
   const law = useLawTrail(setSection);
   const [ledgerTab, setLedgerTab] = useState<LedgerTab>("facts");
-  const [askThreadId, setAskThreadId] = useState<string | null>(null);
+  const [askThread] = useState(() => new StateCell<string | null>(null));
   const [openEval, setOpenEval] = useState<string | null>(null);
   const [selectedForm] = useState(() => new StateCell("form-1040"));
   const selectedFormId = useReadable(selectedForm);
@@ -39,8 +39,7 @@ export function useNavigation() {
     law,
     ledgerTab,
     setLedgerTab,
-    askThreadId,
-    setAskThreadId,
+    askThread,
     openEval,
     setOpenEval,
     selectedForm,
