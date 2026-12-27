@@ -1,56 +1,33 @@
-import { useState } from "react";
-import type { FilingRecord, FilingStore } from "../core/filingStore";
-import type {
-  EngineEvaluationSummary,
-  ProtectedEngineClient,
-  SerializedFormSummary,
-} from "../engine/engineClient";
-import type { DesktopKernel } from "../kernel/types";
-import { FormHeader, type FormMode } from "./forms/FormHeader";
+import type { FilingRecord } from "../core/filingStore";
+import type { AppModel } from "../core/state/appModel";
+import type { StateCell } from "../core/state/readable";
+import { formsScreen } from "../viewModels/formsScreen";
+import { FormHeader } from "./forms/FormHeader";
 import { FormLines } from "./forms/FormLines";
 import { FormList } from "./forms/FormList";
 import { PdfPreview } from "./forms/PdfPreview";
-import { useFormPdf } from "./forms/useFormPdf";
+import { useObjectUrl } from "./useObjectUrl";
+import { useViewModel } from "./useViewModel";
 
 export function FormsView(props: {
-  kernel: DesktopKernel;
-  store: FilingStore;
-  filing: FilingRecord | null;
-  engineClient: ProtectedEngineClient;
-  summary: EngineEvaluationSummary | null;
-  /** The last change of an answer: a PDF filled before it is not the current return. */
-  inputsChangedAt: string | null;
-  selectedFormId: string;
-  onSelectForm: (formId: string) => void;
-  onSavedDraft: () => void;
+  model: AppModel;
+  filing: FilingRecord;
+  selectedForm: StateCell<string>;
 }) {
-  const { kernel, summary, selectedFormId, onSelectForm } = props;
-
-  const [mode, setMode] = useState<FormMode>("lines");
-  const [lineFilter, setLineFilter] = useState("");
-  const [showAllForms, setShowAllForms] = useState(false);
-
-  const forms = summary?.forms ?? [];
-  const visibleForms = showAllForms ? forms : forms.filter((form) => form.required);
-  const activeForm: SerializedFormSummary | undefined =
-    forms.find((form) => form.formId === selectedFormId) ?? visibleForms[0] ?? forms[0];
-
-  const { pdfUrl, pdfBytes, pdfStatus, rendering, renderSelectedPdf, exportPdf } = useFormPdf(
-    props,
-    activeForm,
-    () => setMode("pdf"),
-  );
-  const canExport = pdfBytes && kernel.blobs.saveExportPdf;
+  const { model, filing, selectedForm } = props;
+  const [screen, actions] = useViewModel(() => formsScreen(model, filing, selectedForm));
+  const { activeForm, mode, filling, pdf, lineFilter } = screen;
+  const pdfUrl = useObjectUrl(pdf);
 
   return (
     <div className="flex h-full overflow-hidden">
       <FormList
-        forms={forms}
-        visibleForms={visibleForms}
+        forms={screen.forms}
+        visibleForms={screen.visibleForms}
         activeForm={activeForm}
-        showAllForms={showAllForms}
-        onToggleAllForms={() => setShowAllForms((previous) => !previous)}
-        onSelectForm={onSelectForm}
+        showAllForms={screen.showAllForms}
+        onToggleAllForms={actions.toggleAllForms}
+        onSelectForm={selectedForm.set}
       />
 
       {/* Center form detail / PDF viewer */}
@@ -60,23 +37,27 @@ export function FormsView(props: {
             <FormHeader
               form={activeForm}
               mode={mode}
-              onMode={setMode}
-              pdfStatus={pdfStatus}
-              rendering={rendering}
-              filled={pdfUrl !== null}
-              onFill={() => void renderSelectedPdf()}
-              onExport={canExport ? () => void exportPdf() : null}
+              onMode={actions.showMode}
+              pdfStatus={screen.note}
+              rendering={filling}
+              filled={pdf !== null}
+              onFill={actions.fill}
+              onExport={screen.canExport ? actions.export : null}
             />
 
             {mode === "pdf" ? (
               <PdfPreview
                 form={activeForm}
                 pdfUrl={pdfUrl}
-                rendering={rendering}
-                onFill={() => void renderSelectedPdf()}
+                rendering={filling}
+                onFill={actions.fill}
               />
             ) : (
-              <FormLines form={activeForm} lineFilter={lineFilter} onLineFilter={setLineFilter} />
+              <FormLines
+                form={activeForm}
+                lineFilter={lineFilter}
+                onLineFilter={actions.filterLines}
+              />
             )}
           </>
         ) : (

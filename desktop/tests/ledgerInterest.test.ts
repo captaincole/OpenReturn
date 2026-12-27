@@ -5,7 +5,7 @@
  * bond interest.
  */
 import { expect, it } from "vitest";
-import { loadAndEvaluateScenario } from "../../cade/src/mastra/loadScenario";
+import { loadAndEvaluateScenario } from "../../cade/src/loadScenario";
 import {
   caScheduleCaAdditionKey,
   makeInterestFactKey,

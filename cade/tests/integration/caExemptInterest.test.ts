@@ -2,27 +2,24 @@
  * A part-year resident answers through Cade, then a correction changes the
  * return. The ordinary fact editor does not know which 1099 answers to undo.
  */
-import { RequestContext } from "@mastra/core/request-context";
 import { caCaliforniaAmountKey, caScheduleCaAdditionKey } from "@openreturn/engine/facts";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { CadeRequestContext } from "../../src/mastra/server/requestContext";
+import type { CadeRequestContext } from "../../src/tool";
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-ca-interest-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DOCUMENTS_PATH = path.join(dir, "documents");
 
-const { createOwnerFiling } = await import("../../src/mastra/db/filings");
-const { recordFacts, listFactsByKeys } = await import("../../src/mastra/db/taxFacts");
-const { recordDecision } = await import("../../src/mastra/db/aiDecisions");
-const { getCaseState } = await import("../../src/mastra/tools/core/caseState");
-const { recordTaxFacts } = await import("../../src/mastra/tools/core/taxFacts");
-const { ingest1099Div, ingest1099Int } =
-  await import("../../src/mastra/tools/ingest/ingest1099Forms");
+const { createOwnerFiling } = await import("../../src/db/filings");
+const { recordFacts, listFactsByKeys } = await import("../../src/db/taxFacts");
+const { recordDecision } = await import("../../src/db/aiDecisions");
+const { getCaseState } = await import("../../src/tools/core/caseState");
+const { recordTaxFacts } = await import("../../src/tools/core/taxFacts");
+const { ingest1099Div, ingest1099Int } = await import("../../src/tools/ingest/ingest1099Forms");
 
 const base = await loadScenario("nildra");
 const year = base.taxYear;
@@ -61,10 +58,10 @@ async function filing(userId: string) {
     });
   }
   const context = {
-    requestContext: new RequestContext<CadeRequestContext>([
-      ["userId", userId],
-      ["userEmail", userId + "@example.test"],
-    ]),
+    requestContext: {
+      userId: userId,
+      userEmail: userId + "@example.test",
+    } satisfies CadeRequestContext,
   };
   const call = (tool: unknown, args: object = {}) =>
     (

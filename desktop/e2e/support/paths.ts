@@ -21,6 +21,9 @@ export const outputDir = join(desktopDir, ".scratch/e2e");
  */
 export const sandboxDataDir = join(tmpdir(), "openreturn-sandbox");
 
+/* Where a sandbox shows its state and takes a request to restart (scripts/sandboxControl.ts). */
+export const sandboxControlDir = join(desktopDir, ".scratch/sandbox");
+
 export async function answers(url: string): Promise<boolean> {
   try {
     const response = await fetch(url);

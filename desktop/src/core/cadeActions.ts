@@ -2,8 +2,8 @@
  * What a button does that Cade can do too: the button calls Cade's own tool, with the return
  * it is on. So a click and a sentence to Cade write the same facts under the same keys.
  */
-import { attachDocument } from "../../../cade/src/mastra/tools/core/attachDocument";
-import { confirmPriorYearCarryforward } from "../../../cade/src/mastra/tools/ingest/priorYearTools";
+import { attachDocument } from "../../../cade/src/tools/core/attachDocument";
+import { confirmPriorYearCarryforward } from "../../../cade/src/tools/ingest/priorYearTools";
 import { requestContextFor } from "./cade";
 import type { FilingRecord, FilingStore } from "./filingStore";
 
