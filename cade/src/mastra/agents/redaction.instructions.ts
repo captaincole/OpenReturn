@@ -1,8 +1,8 @@
-import { redactIds } from "../models";
+import { isReadHere } from "../redact/setting";
 import type { Conversation } from "../threads";
 
 /*
- * What Cade is told only while REDACT_IDS is on: what a token is, that the page
+ * What Cade is told only while local reading is on: what a token is, that the page
  * shows the person the value where he writes one (the page has to do that), and that a
  * document reaches him as text read on the taxpayer's computer, so what is only
  * drawn on it, and what could not be read, does not. With the flag off the prompt
@@ -32,21 +32,21 @@ export function redactionRules(conversation: Conversation): string {
 const OWN = new Set<string>();
 /*
  * Whether a system message is an agent's own instructions. They hold nothing of
- * anyone's, so IdRedactor leaves them as written: a value on file that is also an
+ * anyone's, so the app leaves them as written: a value on file that is also an
  * example in them ("Oakland, CA") would otherwise turn into a token there, and the
  * words around it would say what the token stands for.
  */
 export const isOwnInstructions = (text: string) => OWN.has(text);
 
 /*
- * An agent's instructions as a function: Mastra calls it on every request, so the
+ * An agent's instructions as a function: the app calls it on each turn, so the
  * flag is read then, not when the module loads.
  *
- * Call it as the module loads, with text written in this repo. IdRedactor sends on
+ * Call it as the module loads, with text written in this repo. the app sends on
  * what it is given as it stands, so nothing of a filing may ever be in it.
  */
 export function withRedactionRules(instructions: string, conversation: Conversation) {
   const all = `${instructions}\n\n${redactionRules(conversation)}`;
   OWN.add(all);
-  return () => (redactIds() ? all : instructions);
+  return () => (isReadHere() ? all : instructions);
 }

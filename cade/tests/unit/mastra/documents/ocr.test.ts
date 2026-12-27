@@ -1,59 +1,38 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { gzipSync } from "node:zlib";
-import { beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { Missing } from "../../../../src/mastra/documents/faults";
 import { gray } from "../../../../src/mastra/documents/gray";
 import { printIn } from "../../../../src/mastra/documents/ocr";
+import type { Engine } from "../../../../src/mastra/documents/ocrEngine";
 
-/* The OCR engine, with another one in its place that breaks. The real one is in integration/readPicture.test.ts. */
+const fixture = vi.hoisted(() => ({ fault: "", engines: 0, missing: false }));
+vi.mock("../../../../src/mastra/documents/ocrEngine", () => ({
+  async newEngine() {
+    if (fixture.missing) throw new Error("a file of the app is missing");
+    fixture.engines++;
+    const engine: Engine = {
+      dispatchHandlers({ action }: { action?: string }, answer) {
+        answer({ status: "progress", data: null });
+        answer(
+          action === "recognize" && fixture.fault
+            ? { status: "reject", data: fixture.fault }
+            : { status: "resolve", data: { blocks: [] } },
+        );
+      },
+    };
+    return { engine, data: new Uint8Array() };
+  },
+}));
 
-const dir = mkdtempSync(path.join(tmpdir(), "openreturn-ocr-"));
-const named = (name: string, text: string | Buffer) => {
-  writeFileSync(path.join(dir, name), text);
-  return path.join(dir, name);
-};
-const whole = {
-  script: named(
-    "script.js",
-    `globalThis.engines = (globalThis.engines ?? 0) + 1;
-    exports.setAdapter = () => {};
-    exports.dispatchHandlers = ({ action }, answer) => {
-      const fault = action === "recognize" && globalThis.fault;
-      answer({ status: "progress" });
-      answer(fault ? { status: "reject", data: fault } : { status: "resolve", data: { blocks: [] } });
-    };`,
-  ),
-  core: named("core.js", "module.exports = async () => {};"),
-  language: named("eng.gz", gzipSync("data")),
-};
-const files = vi.hoisted(() => ({ now: {} as Record<string, string> }));
-vi.mock("../../../../src/mastra/documents/install", () => ({ engineFiles: () => files.now }));
-
-const engine = globalThis as { fault?: string; engines?: number };
-beforeEach(() => void (files.now = whole));
 const read = () => printIn(gray(8, 8, 255), "page");
 
-it("fails without a word of the page, and reads the next one with a new engine", async () => {
-  engine.fault = "SSN 666-47-3826";
+it("reports a missing local engine and never quotes the page on failure", async () => {
+  fixture.missing = true;
+  await expect(read()).rejects.toBeInstanceOf(Missing);
+  fixture.missing = false;
+  fixture.fault = "SSN 666-47-3826";
   await expect(read()).rejects.toThrow(new Error("the OCR engine failed"));
-  delete engine.fault;
+  fixture.fault = "";
   expect(await read()).toEqual([]);
   expect(await read()).toEqual([]);
-  expect(engine.engines).toBe(2);
+  expect(fixture.engines).toBe(2);
 });
-
-it.each(["language", "script", "core"])(
-  "names what is missing of an install without its %s",
-  async (part) => {
-    engine.fault = "to get a new engine";
-    await read().catch(() => {});
-    delete engine.fault;
-    files.now = { ...whole, [part]: path.join(dir, "gone") };
-    const error = await read().catch((reason: unknown) => reason);
-    expect(error).toBeInstanceOf(Missing);
-    expect((error as Error).message).toContain(path.join(dir, "gone"));
-    expect((error as Error).message).not.toContain("\n");
-  },
-);

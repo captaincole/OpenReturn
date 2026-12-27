@@ -188,14 +188,3 @@ export const groundResultSchema = z.object({
   log: z.object({ steps: z.array(groundStepLogSchema) }),
 });
 export type GroundResult = z.infer<typeof groundResultSchema>;
-
-// A judge that throws must not take the step log with it.
-export const groundRunResultSchema = z.discriminatedUnion("status", [
-  groundResultSchema.extend({ status: z.literal("ok") }),
-  z.object({
-    status: z.literal("failed"),
-    error: z.string(),
-    log: z.object({ steps: z.array(groundStepLogSchema) }),
-  }),
-]);
-export type GroundRunResult = z.infer<typeof groundRunResultSchema>;

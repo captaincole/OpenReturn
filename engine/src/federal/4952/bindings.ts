@@ -21,8 +21,9 @@ export function register(): void {
           ? `${info.taxpayerFirstName} ${info.taxpayerLastName}`
           : undefined,
       "0.header.identifying_number": (_, info) => info.taxpayerSSN,
-      "0.line.1_investment_interest_paid": (_, info) => info.investmentInterestPaid,
-      "0.line.2_disallowed_prior_year_interest": (_, info) => info.disallowedInterestCarryover,
+      "0.line.1_investment_interest_paid": (_, info) => roundDollars(info.investmentInterestPaid),
+      "0.line.2_disallowed_prior_year_interest": (_, info) =>
+        roundDollars(info.disallowedInterestCarryover),
       // A subtotal stays blank, not "0", when every addend is blank.
       "0.line.3_total_investment_interest": (form) => {
         const line1 = form["0.line.1_investment_interest_paid"];

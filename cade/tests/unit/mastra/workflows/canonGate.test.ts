@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { followReadHere } from "../../../../src/mastra/redact/setting";
 
 /*
  * The last check before Canon, for an Ask turn and for a review. The matcher is made to
@@ -11,7 +12,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-canon-gate-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 
 vi.mock("../../../../src/mastra/redact/find", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../../src/mastra/redact/find")>()),
@@ -44,12 +44,12 @@ beforeAll(async () => {
   await tokenFor(scope, "NAME", "Adeyemi");
 });
 beforeEach(() => {
-  vi.stubEnv("REDACT_IDS", "1");
+  followReadHere(true);
   vi.spyOn(console, "error").mockImplementation(() => {});
   canon.mockReset();
 });
 afterAll(() => {
-  vi.unstubAllEnvs();
+  followReadHere(false);
   vi.restoreAllMocks();
 });
 

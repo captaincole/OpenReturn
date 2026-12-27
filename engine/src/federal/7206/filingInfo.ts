@@ -17,6 +17,15 @@ export interface SelfEmployedHealthPlan {
   kind: HealthPlanBusinessKind;
   /* The business, farm, K-1 or W-2 fact the plan is established under. */
   businessKey: string;
+  /*
+   * An S corporation plan: the corporation's Schedule K-1 on the return, whose
+   * QBI takes off line 14 (qbi/healthInsurance.ts); undefined with none.
+   */
+  sCorporationK1Key?: string;
+  /* Several K-1s share the employer EIN. Missing owners can settle the match. */
+  sCorporationK1Conflict?: { keys: string[]; missingOwners: string[] };
+  /* The premium fact is incomplete, even when the wage cap is zero. */
+  missingPremiums?: boolean;
   owner: "taxpayer" | "spouse";
   premiums: PremiumLines;
   /* Line 4, whole dollars; undefined while the business's line 31 or the farm's line 34 waits. */

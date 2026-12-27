@@ -105,7 +105,7 @@ const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 export const TINY = 1.5;
 /*
  * A page with more letters or shapes than this is no page of a form. It would fill the
- * memory, or keep the server busy: each letter may be compared with each area. The most
+ * memory, or keep the worker busy: each letter may be compared with each area. The most
  * a tax form has is 8,000 letters and 1,300 areas.
  */
 const MOST = { glyphs: 60_000, areas: 200_000, pairs: 2e8 };

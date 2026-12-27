@@ -65,14 +65,3 @@ export const askResultSchema = z.object({
 
 export type AskInput = z.infer<typeof askInputSchema>;
 export type AskResult = z.infer<typeof askResultSchema>;
-
-// A failure still returns the query log, so the caller keeps it.
-export const askRunResultSchema = z.discriminatedUnion("status", [
-  askResultSchema.extend({ status: z.literal("ok") }),
-  z.object({
-    status: z.literal("failed"),
-    error: z.string(),
-    log: z.object({ steps: z.array(z.record(z.string(), z.unknown())) }),
-  }),
-]);
-export type AskRunResult = z.infer<typeof askRunResultSchema>;

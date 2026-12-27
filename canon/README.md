@@ -11,22 +11,21 @@ Canon (`@openreturn/canon`) is OpenReturn's tax attorney. It holds the IRS and F
 
 ## What Canon does
 
-| Tool | What it does |
+| Part | What it does |
 | --- | --- |
-| `searchRefDocs` | Hybrid search over the library: keyword (SQLite FTS5) and local embeddings, merged by rank fusion |
-| `citeRefDoc` | The exact text and a readable citation for one block |
-| `run_ask` | **Ask The Tax Code**: formulate → retrieve → answer → validate. A "partial" answer names its gaps as searches, and the pipeline searches once more. |
-| `run_ground` | **Ground one decision**: (gather → assess risk → rule) × up to `maxIterations` (default 3). The verdict is `accurate`, `inaccurate` or `needs_more_facts`, with citations. |
-| `searchLaw` | Hybrid search of the law (the Internal Revenue Code and the Treasury regulations; California's franchise and income tax laws only with `source: "california"` or `jurisdictions: ["CA"]`), a separate and optional library. For a question the instructions do not settle. |
-| `readLaw` | The text of one section or subdivision, by citation: `469(g)(1)`, `1.469-5T(a)(1)` for a regulation, `CA 17041(a)` for California |
+| Library search | Hybrid search over the library: keyword (SQLite FTS5) and local embeddings, merged by rank fusion |
+| Ask | **Ask The Tax Code**: formulate → retrieve → answer → validate. A "partial" answer names its gaps as searches, and the pipeline searches once more. |
+| Ground | **Ground one decision**: (gather → assess risk → rule) × up to `maxIterations` (default 3). The verdict is `accurate`, `inaccurate` or `needs_more_facts`, with citations. |
+| Law search | Hybrid search of the law (the Internal Revenue Code and the Treasury regulations; California's franchise and income tax laws only with `source: "california"` or `jurisdictions: ["CA"]`), a separate and optional library. For a question the instructions do not settle. |
+| Law read | The text of one section or subdivision, by citation: `469(g)(1)`, `1.469-5T(a)(1)` for a regulation, `CA 17041(a)` for California |
 
-`searchRefDocs`, `run_ask` and `run_ground` take an optional `jurisdictions` list: `["federal"]`, `["CA"]` or both. A document's jurisdiction comes from its publisher (`canon/src/jurisdiction.ts`: IRS is federal, FTB is California). With no list, every jurisdiction is searched. The result names the jurisdictions searched.
+The library search, Ask and Ground take an optional `jurisdictions` list: `["federal"]`, `["CA"]` or both. A document's jurisdiction comes from its publisher (`canon/src/jurisdiction.ts`: IRS is federal, FTB is California). With no list, every jurisdiction is searched. The result names the jurisdictions searched.
 
-The law takes the same list. Each jurisdiction owns its law sources in the same table: federal is the statute and the regulations, CA is California's code. `searchLaw` with `jurisdictions` searches each source of the jurisdictions on, and the hits take turns (statute, regulations, california). With `source`, it searches one source; a source outside the list is an input error. With neither, it searches the federal law only. The statute round of `run_ask` and `run_ground` searches the statute of each jurisdiction on, never the regulations: the Internal Revenue Code for federal, California's code for CA, both with no list (federal first, in the round's usual number of hits).
+The law takes the same list. Each jurisdiction owns its law sources in the same table: federal is the statute and the regulations, CA is California's code. The law search with `jurisdictions` searches each source of the jurisdictions on, and the hits take turns (statute, regulations, california). With `source`, it searches one source; a source outside the list is an input error. With neither, it searches the federal law only. The statute round of Ask and Ground searches the statute of each jurisdiction on, never the regulations: the Internal Revenue Code for federal, California's code for CA, both with no list (federal first, in the round's usual number of hits).
 
-The law is optional, and each jurisdiction has its own file in `canon/.data/law/` (`LAW_DB_DIR`): `federal.db` and `ca.db`. `npm run corpus -- law fetch` installs them (`--jurisdiction CA` installs one). A jurisdiction whose file is missing is not searched: `searchLaw` names it in `missing`, and answers `installed: false` when no file it needs is installed.
+The law is optional, and each jurisdiction has its own file in `canon/.data/law/` (`LAW_DB_DIR`): `federal.db` and `ca.db`. `npm run corpus -- law fetch` installs them (`--jurisdiction CA` installs one). A jurisdiction whose file is missing is not searched. When no file that a search needs is installed, it says which command installs it.
 
-Both workflows answer `{ result: … }`, the run result (`status: ok | failed`) validated against the schema. Both are stateless: the caller keeps the threads, the decisions and the verdicts. Each judge is one model call with its schema as the response format, and no tools. Code checks every citation: a quote that is not word for word in a retrieved block is dropped.
+Ask and Ground are stateless: the caller keeps the threads, the decisions and the verdicts. Each judge is one model call with its schema as the response format, and no tools. Code checks every citation: a quote that is not word for word in a retrieved block is dropped.
 
 ## The library
 
@@ -59,10 +58,7 @@ From the repo root:
 ```bash
 npm run desktop            # the desktop app, with Canon in it
 npm run corpus             # the corpus CLI; no arguments lists its commands
-npm run dev:canon          # for development: Canon as a server, with Mastra Studio at http://localhost:4112
 ```
-
-As a server, Canon serves the tools above over MCP, at `http://localhost:4112/api/mcp/canon/mcp`. Its only client is Cade as a server (`cade/src/mastra/canon/client.ts`).
 
 ## The corpus CLI
 
@@ -89,18 +85,13 @@ As a server, Canon serves the tools above over MCP, at `http://localhost:4112/ap
 
 ## Configuration
 
-These settings are for Canon as a server, and for the corpus CLI. The desktop app has its own Settings screen instead.
-
-`canon/.env.development` is written on the first run. `.env.example` lists every setting.
+These settings are for the corpus CLI, and each one is optional. The desktop app has its own Settings screen instead. Copy `canon/.env.example` to `canon/.env` to set one.
 
 | Setting | What it does |
 | --- | --- |
-| `JUDGE_MODEL` | **Required.** The judges' model, as `provider/model` |
-| `ANTHROPIC_API_KEY` | For Anthropic models (and for `corpus sync`) |
-| `JUDGE_MODEL_URL` | An OpenAI-compatible server for the judges |
+| `ANTHROPIC_API_KEY` | For `corpus sync`, which writes a short context for each new passage |
 | `EMBEDDINGS_MODEL`, `EMBEDDINGS_MODEL_URL` | The local embedding model (default `ollama/embeddinggemma-2`) |
-| `CORPUS_DB_PATH`, `MASTRA_DB_PATH` | The library and Canon's run history |
-| `CANON_API_TOKEN` | Gates the port when it is reachable beyond localhost |
+| `CORPUS_DB_PATH`, `LAW_DB_DIR` | The library file and the folder of the law files (default `canon/.data/`) |
 
 ## Inside
 
@@ -109,10 +100,8 @@ canon/
 ├── src/db/                     corpus schema, store, hybrid search (corpusSearch.ts)
 ├── src/refdocs/                the ingest pipeline: parse, contextualize, embed; html/ for FTB pages
 ├── src/mastra/
-│   ├── mcp.ts                  the MCP server
 │   ├── workflows/ask/          Ask The Tax Code
-│   ├── workflows/ground/       grounding: the judges, their prompts and schemas
-│   └── server/routes/          the reference-library routes
+│   └── workflows/ground/       grounding: the judges, their prompts and schemas
 ├── scripts/corpus/             the corpus CLI
 ├── seed/corpus.manifest.json   the prebuilt corpus release
 └── tests/unit/                 search, parsing, Ask validation, the ground loop, the boundary

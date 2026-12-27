@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import { cadeBundlePlugin } from "./cadeBundle";
+import { evalFilesPlugin } from "./evalFiles";
+import { pdfjsFilesPlugin } from "./pdfjsFiles";
 
 const engineSrc = resolve(__dirname, "../engine/src");
 const engineTests = resolve(__dirname, "../engine/tests");
@@ -21,7 +23,23 @@ const sharedAliases = [
 ];
 
 export default defineConfig({
-  plugins: [cadeBundlePlugin(), react(), tailwindcss()],
+  plugins: [
+    cadeBundlePlugin(),
+    pdfjsFilesPlugin(),
+    evalFilesPlugin(),
+    react(),
+    tailwindcss(),
+    process.env.OPENRETURN_E2E_PACKAGED === "1" && {
+      name: "openreturn-window-test",
+      apply: "build",
+      transformIndexHtml: {
+        order: "pre",
+        handler: () => [
+          { tag: "script", attrs: { type: "module" }, children: 'import "@wdio/tauri-plugin"' },
+        ],
+      },
+    },
+  ],
   clearScreen: false,
   server: {
     port: 1420,
@@ -33,6 +51,18 @@ export default defineConfig({
   resolve: {
     alias: sharedAliases,
   },
+  /*
+   * The document reader's packages, which are CommonJS. Vite would find them only when the
+   * first file is read, and load the page anew in the middle of it.
+   */
+  optimizeDeps: {
+    include: [
+      "tesseract.js-core/tesseract-core-simd-lstm.js",
+      "tesseract.js/src/worker-script/index.js",
+      "unpdf",
+      "unpdf/pdfjs",
+    ],
+  },
   worker: {
     format: "es",
     plugins: () => [],
@@ -43,6 +73,10 @@ export default defineConfig({
     },
   },
   build: {
+    /*
+     * Syntax for the whole app. Newer APIs such as Promise.try are needed only for reading
+     * documents here. Check them on attachment (documents/apart.ts), so typing still works.
+     */
     target: ["es2022", "safari16", "chrome115"],
     outDir: "dist",
     emptyOutDir: true,

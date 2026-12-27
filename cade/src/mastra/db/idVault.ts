@@ -13,7 +13,7 @@ import { Names } from "../redact/tokens";
 import { asStr, ensureAppSchema, getAppDb, nowIso, type Scope } from "./appDb";
 
 /*
- * The vault behind REDACT_IDS: each ID number the model is shown as a token, with
+ * The vault behind local reading: each ID number the model is shown as a token, with
  * its real value. Tokens are per filing and stable: the same number always gets
  * the same token ([SSN-1]), so the model can still tell two people apart, and a
  * token never resolves in another filing. tax_facts keeps the real values; the
@@ -58,14 +58,24 @@ async function entriesOf(where: string, args: string[]): Promise<VaultEntry[]> {
 
 export const allValues = (scope: Scope) => entriesOf(IN_VAULT, [scope.filingId, scope.userId]);
 
-/* What all of a person's filings hold, for text that belongs to none of them. A token here may stand for two values. */
-export const valuesOfUser = (userId: string) =>
-  entriesOf("FROM id_vault WHERE user_id = ?", [userId]);
+/* Only the desktop has one Ask user with a separate local owner for each return. */
+let desktopAsk: { userId: string; filings: () => Promise<Scope[]> } | undefined;
+export function setDesktopAskFilings(userId: string, filings: () => Promise<Scope[]>): void {
+  desktopAsk = { userId, filings };
+}
+
+/* A token here may stand for two values. Ask makes its own tokens for this call. */
+export async function valuesOfUser(userId: string): Promise<VaultEntry[]> {
+  if (desktopAsk?.userId !== userId) return entriesOf("FROM id_vault WHERE user_id = ?", [userId]);
+  const scopes = await desktopAsk.filings();
+  return (await Promise.all(scopes.map(allValues))).flat();
+}
 
 /* SQLite gives no zero byte back, and half an emoji would stop the process. */
+const asUtf8 = new TextDecoder("utf-8", { ignoreBOM: true });
 const storable = (value: string) =>
   /[\0\ud800-\udfff]/.test(value)
-    ? Buffer.from(value.replaceAll("\0", "\ufffd")).toString()
+    ? asUtf8.decode(new TextEncoder().encode(value.replaceAll("\0", "\ufffd")))
     : value;
 
 /* A value as a text has it. `said` has the kinds it is called outright: none when its kind is a guess. */

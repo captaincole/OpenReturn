@@ -15,9 +15,9 @@ import {
   type AskTurn,
 } from "../../db/askThreads";
 import { mapStrings, valuesOfUser } from "../../db/idVault";
-import { redactIds } from "../../models";
 import { maskIds } from "../../redact/find";
 import { stopIfHeld } from "../../redact/outboundCheck";
+import { isReadHere, stopOnLocalReading } from "../../redact/setting";
 
 /* load → answer. A throw ends the run; onError marks the turn failed so the page never waits. */
 
@@ -52,7 +52,7 @@ function history(earlier: AskTurn[]): AskHistoryTurn[] {
 }
 
 /*
- * With REDACT_IDS on, Canon's hosted judge gets the question and history with each
+ * With local reading on, Canon's hosted judge gets the question and history with each
  * private value as a token ([SSN-1]): what the text itself gives away, and what any of
  * the person's filings holds. An Ask thread has no filing, so the tokens are
  * numbered for this call alone and mean nothing anywhere else: `restore` puts the
@@ -60,7 +60,7 @@ function history(earlier: AskTurn[]): AskHistoryTurn[] {
  * reads as the taxpayer wrote it, and the next call masks it again.
  */
 async function askedOf(userId: string, question: string, earlier: AskHistoryTurn[]) {
-  if (!redactIds()) return { input: { question, history: earlier } };
+  if (!isReadHere()) return { input: { question, history: earlier } };
   const texts = earlier.flatMap((each) => [each.question, each.answer]);
   texts.push(question);
   /* A bare follow-up can answer a bank question in the preceding reply. */
@@ -76,9 +76,14 @@ async function askedOf(userId: string, question: string, earlier: AskHistoryTurn
 }
 
 /* Canon's reply with the call's tokens put back. A failure's text can quote the question too. */
-async function ask(asked: Awaited<ReturnType<typeof askedOf>>, jurisdictions: Jurisdiction[]) {
+async function ask(
+  asked: Awaited<ReturnType<typeof askedOf>>,
+  jurisdictions: Jurisdiction[],
+  changed?: AbortSignal,
+) {
   const { input, restore } = asked;
-  if (!restore) return askCanon({ ...input, jurisdictions });
+  changed?.throwIfAborted();
+  if (!restore) return askCanon({ ...input, jurisdictions }, changed);
   try {
     const reply = await askCanon({ ...input, jurisdictions });
     return (await mapStrings(reply, restore)) as typeof reply;
@@ -113,8 +118,9 @@ const answerStep = createStep({
   inputSchema: loadedTurnSchema,
   outputSchema: askTurnOutputSchema,
   execute: async ({ inputData: turn }) => {
+    const changed = stopOnLocalReading();
     const asked = await askedOf(turn.userId, turn.question, turn.history);
-    const result = await ask(asked, turn.jurisdictions);
+    const result = await ask(asked, turn.jurisdictions, changed);
     const durationMs = Date.now() - turn.started;
     if (result.status === "failed") {
       await failAskTurn(turn.turnId, `The answer failed: ${result.error}`, result.log, durationMs);

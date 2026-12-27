@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import type { DocumentRead, Limits } from "./page";
 import { readApart } from "./reader";
 
@@ -12,7 +11,7 @@ export const CHAT_LIMITS: Limits = { pages: 40, pictures: 15 };
 
 /* What the file is, by its first bytes. The type a browser gives comes from the name. */
 function typeOf(bytes: Uint8Array): "pdf" | "picture" | undefined {
-  const start = Buffer.from(bytes.subarray(0, 1024)).toString("latin1");
+  const start = String.fromCharCode(...bytes.subarray(0, 1024));
   /* A PDF may have a few bytes before its header. */
   if (start.includes("%PDF-")) return "pdf";
   const webp = start.startsWith("RIFF") && start.slice(8, 12) === "WEBP";
@@ -67,7 +66,9 @@ export async function readDocument(
   limits = CHAT_LIMITS,
   signal?: AbortSignal,
 ): Promise<DocumentRead> {
-  const key = createHash("sha256").update(bytes).update(JSON.stringify(limits)).digest("hex");
+  const hash = await crypto.subtle.digest("SHA-256", bytes as Uint8Array<ArrayBuffer>);
+  signal?.throwIfAborted();
+  const key = `${new Uint32Array(hash)} ${JSON.stringify(limits)}`;
   const known = kept.get(key);
   const reading = known ?? read(key, bytes, limits, signal);
   /* Last used, last to go. */

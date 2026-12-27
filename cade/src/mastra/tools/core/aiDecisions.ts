@@ -7,7 +7,7 @@ import {
   type AIDecision,
 } from "../../db/aiDecisions";
 import type { Scope } from "../../db/appDb";
-import { redactIds } from "../../models";
+import { isReadHere } from "../../redact/setting";
 import { cadeRequestContextSchema } from "../../server/requestContext";
 import { enqueueReview, retryAfter } from "../../workflows/reviewDecision";
 import { requireUserContext } from "./userContext";
@@ -35,7 +35,7 @@ export async function recordAndReview(scope: Scope, decision: AIDecision) {
         console.error(
           `[review-decision] background run failed for decision ${decision.id}:`,
           /* The error's message can quote a fact. */
-          redactIds() ? "details withheld (REDACT_IDS)" : err,
+          isReadHere() ? "details withheld (local reading)" : err,
         );
       });
   }

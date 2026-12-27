@@ -142,7 +142,7 @@ A worktree has no `canon/.data/`. The commands that only read (`status`, `check`
 
 ## Rebuilding
 
-To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus -- sync` (or `npm run corpus -- fetch` for the prebuilt release). After a parser change, find the documents whose sections change: run the old and the new `parseDoc` over the PDFs stored in `ref_document_files`, and compare. Re-ingest only those: `corpus sync --force --doc <docId> --doc …` (Haiku cost is one call per block of each document). Then re-point code citations to block ids that went away. The corpus and `sources/` survive `npm run reset`.
+To rebuild the corpus, delete `canon/.data/corpus.db` and run `npm run corpus -- sync` (or `npm run corpus -- fetch` for the prebuilt release). After a parser change, find the documents whose sections change: run the old and the new `parseDoc` over the PDFs stored in `ref_document_files`, and compare. Re-ingest only those: `corpus sync --force --doc <docId> --doc …` (Haiku cost is one call per block of each document). Then re-point code citations to block ids that went away.
 
 ## Verify your change
 

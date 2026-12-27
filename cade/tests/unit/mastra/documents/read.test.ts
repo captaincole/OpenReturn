@@ -71,7 +71,7 @@ describe("readDocument", () => {
 
   it.each([
     ["was cut off on its way", createCanvas(200, 100).toBuffer("image/png").subarray(0, 60)],
-    /* On these the decoder ends the process it runs in. */
+    /* Reject invalid dimensions before allocating a bitmap. */
     ["is small and claims to be a hundred thousand pixels wide and high", claiming(100_000)],
     ["is a PNG's first bytes and no more", Buffer.from("\x89PNG\r\n\x1a\nIEND", "latin1")],
     ["is a JPEG's first bytes and no more", Buffer.from([0xff, 0xd8, 0xff, 0xd9])],

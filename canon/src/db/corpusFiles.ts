@@ -53,17 +53,3 @@ export async function setFigureImages(
     });
   }
 }
-
-export async function getFigureImage(
-  docId: string,
-  figureId: string,
-  library: Library = "corpus",
-): Promise<Uint8Array<ArrayBuffer> | null> {
-  const db = await openLibraryDb(library);
-  const res = await db.execute({
-    sql: `SELECT image FROM ref_figures WHERE doc_id = ? AND figure_id = ?`,
-    args: [docId, figureId],
-  });
-  const image = res.rows[0]?.image;
-  return image instanceof ArrayBuffer ? new Uint8Array(image) : null;
-}

@@ -75,6 +75,12 @@ describe("7206-F2: premiums over line 13 go on Schedule A line 1", () => {
     expect(run.value("schedule-a", "0.line.1_medical_dental_expenses")).toBe(5000 + 200000 - limit);
   });
 
+  it("rounds line 1 when the other bills have cents", () => {
+    const limit = evaluate([plan("all", 200000)]).value("schedule-1", LINE_17) as number;
+    const run = evaluate([plan("all", 200000), medical(5000.6)], itemized);
+    expect(run.value("schedule-a", "0.line.1_medical_dental_expenses")).toBe(5001 + 200000 - limit);
+  });
+
   it("premiums all deducted on line 17: line 1 is the other bills only", () => {
     const run = evaluate([plan("all", 9000), medical(5000)], itemized);
     expect(run.value("schedule-1", LINE_17)).toBe(9000);

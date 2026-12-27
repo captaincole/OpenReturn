@@ -7,6 +7,12 @@
  */
 
 import { z } from "zod";
+import { RequestContext } from "../shims/mastra/requestContext";
+
+/** Give Cade's tools the owner of the current return. */
+export function requestContextFor(userId: string) {
+  return new RequestContext({ userId, userEmail: null });
+}
 
 export interface ToolContext {
   filingId: string;
@@ -63,8 +69,8 @@ export class ToolAndSkillRegistry {
     return this.tools.get(name);
   }
 
-  getSkill(name: string): TopicSkill | undefined {
-    return this.skills.get(name);
+  toolNames(): string[] {
+    return [...this.tools.keys()];
   }
 
   listSkills(): TopicSkill[] {
@@ -73,7 +79,7 @@ export class ToolAndSkillRegistry {
 
   /**
    * The lines Mastra adds to Cade's prompt: one per skill (loaded with `skill`)
-   * and one per lazy tool (loaded with `load_tool`), as on the web.
+   * and one per lazy tool (loaded with `load_tool`).
    */
   renderSkillIndex(): string {
     const parts: string[] = [];
@@ -120,7 +126,11 @@ export class ToolAndSkillRegistry {
 
   /** Mastra's two meta-tools, with the same names and inputs: `skill` and `load_tool`. */
   createMetaTools(loadedToolNames: Set<string>): AgentTool[] {
-    const skillTool: AgentTool = {
+    return [this.skillTool(), this.loadToolTool(loadedToolNames)];
+  }
+
+  private skillTool(): AgentTool {
+    return {
       name: "skill",
       description:
         "Activate a skill to load its full instructions. You should activate skills proactively when they are relevant to the user's request without asking for permission first.",
@@ -136,8 +146,10 @@ export class ToolAndSkillRegistry {
         return `# ${skill.name}\n\n${skill.instructions}`;
       },
     };
+  }
 
-    const loadToolTool: AgentTool = {
+  private loadToolTool(loadedToolNames: Set<string>): AgentTool {
+    return {
       name: "load_tool",
       description:
         "Load one or more tools into your context. Once loaded, tools will be available for use. Pass a single toolName or an array of toolNames to load multiple tools at once.",
@@ -178,7 +190,5 @@ export class ToolAndSkillRegistry {
         };
       },
     };
-
-    return [skillTool, loadToolTool];
   }
 }

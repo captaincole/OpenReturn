@@ -10,9 +10,10 @@ import {
   setDecisionLatestRunId,
 } from "../../db/reviewRuns";
 import { listFactsByKeys, noteQuestion } from "../../db/taxFacts";
-import { redactIds } from "../../models";
 import { quoted } from "../../redact/idResolve";
 import { stopIfHeldIdsRemain } from "../../redact/outboundCheck";
+import { isReadHere, stopOnLocalReading } from "../../redact/setting";
+import { workSignal } from "../../returnWork";
 import { noteConflictQuestion } from "./conflictQuestion";
 import { decisionJurisdictions } from "./jurisdictions";
 import {
@@ -25,9 +26,9 @@ import {
 
 type Scope = { userId: string; filingId: string };
 
-/* Canon's judges run on a hosted model too: with REDACT_IDS on they get the tokens Cade's model sees. */
+/* Canon's judges run on a hosted model too: with local reading on they get the tokens Cade's model sees. */
 async function shownToCanon(scope: Scope, carrier: ReviewCarrier): Promise<ReviewCarrier> {
-  if (!redactIds()) return carrier;
+  if (!isReadHere()) return carrier;
   const { decision, facts } = carrier;
   const shown = await (await createTokenizer(scope)).deep({ decision, facts });
   await stopIfHeldIdsRemain(shown, scope);
@@ -93,19 +94,9 @@ export const initStep = createStep({
       durationMs: Date.now() - t0,
     });
 
-    return shownToCanon(scope, carrier);
+    return carrier;
   },
 });
-
-/* Unset leaves Canon's default (3). The e2e pins 1: it tests the round trip, not the verdict. */
-function groundMaxIterations(): number | undefined {
-  const raw = process.env.CANON_GROUND_MAX_ITERATIONS;
-  if (!raw) return undefined;
-  const parsed = Number(raw);
-  if (!Number.isInteger(parsed) || parsed < 1)
-    throw new Error(`CANON_GROUND_MAX_ITERATIONS: not a count: ${raw}`);
-  return parsed;
-}
 
 export const groundStep = createStep({
   id: "ground",
@@ -113,14 +104,13 @@ export const groundStep = createStep({
   outputSchema: reviewCarrierSchema,
   execute: async ({ inputData: carrier }) => {
     const scope = { userId: carrier.userId, filingId: carrier.filingId };
-    const reply = await groundCanon({
-      decision: carrier.decision,
-      facts: carrier.facts,
-      maxIterations: groundMaxIterations(),
-      jurisdictions: carrier.jurisdictions,
-    });
-    /* Canon may quote a token: stored and shown text has the number. One the filing never issued stays. */
-    const run = await quoted(scope, reply);
+    const deleted = workSignal(carrier.filingId);
+    const changed = stopOnLocalReading();
+    const signal = changed ? AbortSignal.any([deleted, changed]) : deleted;
+    const { decision, facts, jurisdictions } = await shownToCanon(scope, carrier);
+    signal.throwIfAborted();
+    const reply = await groundCanon({ decision, facts, jurisdictions }, signal);
+    const run = changed ? reply : await quoted(scope, reply);
     for (const step of run.log.steps) {
       await recordReviewStep(scope, {
         id: crypto.randomUUID(),

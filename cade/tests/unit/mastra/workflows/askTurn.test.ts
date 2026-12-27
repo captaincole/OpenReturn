@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { followReadHere } from "../../../../src/mastra/redact/setting";
 
 /*
  * The ask-turn workflow around a fake Canon: a completed answer lands on
@@ -12,7 +13,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-ask-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 
 type AskFn = (input: unknown) => Promise<unknown>;
 let ask: AskFn = async () => {
@@ -59,23 +59,24 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
+  followReadHere(false);
   ask = async () => {
     throw new Error("no fake set");
   };
 });
 
 describe("askTurn workflow", () => {
-  it("sends Canon tokens, not ID numbers, with REDACT_IDS on", async () => {
+  it("sends Canon tokens, not ID numbers, with local reading on", async () => {
     let sent: unknown;
     ask = async (input) => {
       sent = input;
       return answered;
     };
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     try {
       await runTurn("Can I claim my mother? Her SSN is 666-12-3456.");
     } finally {
-      delete process.env.REDACT_IDS;
+      followReadHere(false);
     }
     expect(JSON.stringify(sent)).not.toContain("666-12-3456");
     expect(sent).toMatchObject({ question: "Can I claim my mother? Her SSN is [SSN-1]." });
@@ -97,7 +98,7 @@ describe("askTurn workflow", () => {
       await filings.createOwnerFiling({ ...scope, taxYear });
       await tokenFor(scope, "NAME", value);
     }
-    vi.stubEnv("REDACT_IDS", "1");
+    followReadHere(true);
     try {
       const { turn } = await runTurn(
         "Can Okonedo deduct the home office? Dana and Okonedo live apart.",
@@ -109,7 +110,7 @@ describe("askTurn workflow", () => {
       /* Nobody else's filing says so. */
       await runTurn("Adeyemi is my last name after the divorce.", ["federal"]);
     } finally {
-      vi.unstubAllEnvs();
+      followReadHere(false);
     }
     expect(sent).toEqual([
       "Can [NAME-1] deduct the home office? [NAME-2] and [NAME-1] live apart.",
@@ -129,7 +130,7 @@ describe("askTurn workflow", () => {
         answer: sent.length === 1 ? prompt : "Thanks.",
       };
     };
-    vi.stubEnv("REDACT_IDS", "1");
+    followReadHere(true);
     try {
       const { threadId, turnId } = await threads.createAskThread(userId, "Can I get a refund?", [
         "federal",
@@ -146,7 +147,7 @@ describe("askTurn workflow", () => {
         await start(next.turnId);
       }
     } finally {
-      vi.unstubAllEnvs();
+      followReadHere(false);
     }
     expect(JSON.stringify(sent)).not.toContain("87654321");
     expect(sent[1]).toMatchObject({ question: "[ACCT-1]" });
@@ -190,7 +191,7 @@ describe("askTurn workflow", () => {
       sent.push(input as (typeof sent)[number]);
       return echo(sent.at(-1)!.question.match(/\[SSN-1\]/)?.[0] ?? "no token");
     };
-    vi.stubEnv("REDACT_IDS", "1");
+    followReadHere(true);
     try {
       const first = await runTurn("Can I claim my mother? Her SSN is 666-12-3456.");
       expect(first.turn).toMatchObject({
@@ -211,7 +212,7 @@ describe("askTurn workflow", () => {
         inputData: { userId, threadId: first.threadId, turnId: next.turnId },
       });
     } finally {
-      vi.unstubAllEnvs();
+      followReadHere(false);
     }
     expect(JSON.stringify(sent)).not.toContain("666");
     expect(sent[1]).toMatchObject({
@@ -237,23 +238,23 @@ describe("askTurn workflow", () => {
     ],
   ])("shows no token in the reason for %s", async (_name, fake, reason) => {
     ask = fake;
-    vi.stubEnv("REDACT_IDS", "1");
+    followReadHere(true);
     try {
       const { turn } = await runTurn("Can I claim my mother? Her SSN is 666-12-3456.");
       expect(turn).toMatchObject({ status: "failed", error: reason });
     } finally {
-      vi.unstubAllEnvs();
+      followReadHere(false);
     }
   });
 
   it("stores the answer as Canon wrote it with redaction disabled", async () => {
     ask = async () => echo("[SSN-1]");
-    vi.stubEnv("REDACT_IDS", "0");
+    followReadHere(false);
     try {
       const { turn } = await runTurn("What does [SSN-1] mean? Mine is 666-12-3456.");
       expect(turn).toMatchObject({ status: "completed", answer: "Yes, [SSN-1] [1]." });
     } finally {
-      vi.unstubAllEnvs();
+      followReadHere(false);
     }
   });
 
@@ -261,11 +262,11 @@ describe("askTurn workflow", () => {
     const question = "My SSN is 666-12-3456.";
     const fake = vi.fn(async () => answered);
     ask = fake;
-    vi.stubEnv("REDACT_IDS", "0");
+    followReadHere(false);
     try {
       await runTurn(question);
     } finally {
-      vi.unstubAllEnvs();
+      followReadHere(false);
     }
     expect(fake).toHaveBeenCalledWith(expect.objectContaining({ question }));
   });

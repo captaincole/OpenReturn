@@ -1,5 +1,5 @@
 /*
- * What goes wrong while a file is read, as a line for the server's log. It names the
+ * What goes wrong while a file is read, as a line in the app log. It names the
  * error's class only: the message may quote the document.
  */
 

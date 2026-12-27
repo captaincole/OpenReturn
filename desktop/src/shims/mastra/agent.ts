@@ -10,6 +10,7 @@ export interface JudgeRequest {
   system: string;
   prompt: string;
   schema: z.ZodType;
+  signal?: AbortSignal;
 }
 
 type JudgeCall = (request: JudgeRequest) => Promise<unknown>;
@@ -39,7 +40,7 @@ export class Agent {
 
   async generate(
     prompt: string,
-    options: { structuredOutput: { schema: z.ZodType } },
+    options: { structuredOutput: { schema: z.ZodType }; abortSignal?: AbortSignal },
   ): Promise<{ object: unknown }> {
     if (!judgeCall) throw new Error(`${this.name}: no judge model is connected`);
     const object = await judgeCall({
@@ -47,6 +48,7 @@ export class Agent {
       system: this.config.instructions,
       prompt,
       schema: options.structuredOutput.schema,
+      signal: options.abortSignal,
     });
     return { object };
   }

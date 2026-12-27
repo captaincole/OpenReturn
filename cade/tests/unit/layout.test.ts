@@ -13,7 +13,7 @@ function testFiles(dir: string): string[] {
 }
 
 describe("test layout", () => {
-  it.each(["src", "scripts"])("%s/ has no test files", (dir) => {
-    expect(testFiles(join(AGENT_ROOT, dir))).toEqual([]);
+  it("src/ has no test files", () => {
+    expect(testFiles(join(AGENT_ROOT, "src"))).toEqual([]);
   });
 });

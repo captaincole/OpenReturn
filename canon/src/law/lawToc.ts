@@ -43,9 +43,6 @@ export interface LawToc {
   children: LawTocChild[];
 }
 
-const SOURCES: readonly LawSource[] = ["statute", "regulations", "california"];
-export const isLawSource = (raw: string): raw is LawSource => SOURCES.includes(raw as LawSource);
-
 const SECTION_ID_MARK = "::sec::";
 const sectionIdOfNode = (docId: string, node: string) => `${docId}${SECTION_ID_MARK}${node}`;
 const nodeOf = (sectionId: string) =>

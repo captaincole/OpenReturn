@@ -2,12 +2,13 @@ import { RequestContext } from "@mastra/core/request-context";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { followReadHere } from "../../../../src/mastra/redact/setting";
 import type { CadeRequestContext } from "../../../../src/mastra/server/requestContext";
 
 /*
  * An upload card asks the taxpayer for a file, in the conversation that wants it.
- * With REDACT_IDS on it does the same: the upload is read on this computer.
+ * With local reading on it does the same: the upload is read on this computer.
  */
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-request-document-test-"));
@@ -46,15 +47,15 @@ beforeAll(async () => {
 });
 
 afterEach(async () => {
-  vi.unstubAllEnvs();
+  followReadHere(false);
   await getAppDb().execute("DELETE FROM requested_actions");
 });
 
-describe.each(["0", "1"])("request-document-upload with REDACT_IDS=%s", (flag) => {
+describe.each(["0", "1"])("request-document-upload with local reading=%s", (flag) => {
   it.each(["return", "deductions"] as const)(
     "makes a card in the %s conversation",
     async (each) => {
-      vi.stubEnv("REDACT_IDS", flag);
+      followReadHere(flag === "1");
       const made = await request(requestDocumentUploadFor(each), "W-2");
       expect(made).toEqual({ id: expect.any(String), requested: true });
       expect(await cards()).toEqual([`${each} W-2`]);
@@ -62,7 +63,7 @@ describe.each(["0", "1"])("request-document-upload with REDACT_IDS=%s", (flag) =
   );
 
   it("makes one for a document the return must include", async () => {
-    vi.stubEnv("REDACT_IDS", flag);
+    followReadHere(flag === "1");
     const made = await request(requestDocumentUploadFor("return"), ATTACHMENT);
     expect(made.requested).toBe(true);
     expect(await cards()).toEqual([`return ${ATTACHMENT}`]);

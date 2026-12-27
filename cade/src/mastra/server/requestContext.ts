@@ -1,17 +1,6 @@
 import { z } from "zod";
 
-/*
- * What userMiddleware puts on every request's context, as the schema
- * Cade's agent and tools declare (`requestContextSchema`). Mastra
- * validates it before the agent's first model call and before a tool
- * runs, and `requestContext.get` is typed by it. MASTRA_RESOURCE_ID_KEY
- * (memory scoping) is set alongside and stays an infrastructure key.
- */
-export const REQUEST_CONTEXT_KEYS = {
-  userId: "userId",
-  userEmail: "userEmail",
-} as const;
-
+/* What each tool needs to know about the person: the app puts it on every call. */
 export const cadeRequestContextSchema = z.object({
   /** The user's id (app.db `users.id`). */
   userId: z.string().min(1),

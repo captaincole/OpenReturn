@@ -2,17 +2,16 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { followReadHere } from "../../src/mastra/redact/setting";
 
 /*
- * Grounding with REDACT_IDS on: Canon's judges are shown tokens, and what they
+ * Grounding with local reading on: Canon's judges are shown tokens, and what they
  * answer is stored and shown on the return page with the numbers put back.
  */
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-grounding-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
-process.env.REDACT_IDS = "1";
-delete process.env.DECISION_REVIEW;
+followReadHere(true);
 
 const sent: string[] = [];
 vi.mock("../../src/mastra/canon/client", async (importOriginal) => ({
@@ -34,7 +33,6 @@ vi.mock("../../src/mastra/canon/client", async (importOriginal) => ({
 }));
 
 const { Mastra } = await import("@mastra/core");
-const { createStorage } = await import("../../src/mastra/server/storage");
 const { getAppDb } = await import("../../src/mastra/db/appDb");
 const { createOwnerFiling } = await import("../../src/mastra/db/filings");
 const { recordDecision } = await import("../../src/mastra/db/aiDecisions");
@@ -48,7 +46,6 @@ describe("a grounded decision that names an ID", () => {
     const scope = { userId: "owner", filingId: crypto.randomUUID() };
     new Mastra({
       workflows: { reviewDecision: reviewDecisionWorkflow },
-      storage: await createStorage(),
       logger: false,
     });
     await createOwnerFiling({ ...scope, taxYear: 2025 });

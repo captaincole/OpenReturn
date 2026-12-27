@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { followReadHere } from "../../../../src/mastra/redact/setting";
 
 /*
  * Names through the real tools: the model has a token for each word of a name, the
@@ -13,7 +14,6 @@ import { z } from "zod";
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-names-tools-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DECISION_REVIEW = "off";
 
 const filings = await import("../../../../src/mastra/db/filings");
@@ -30,10 +30,10 @@ const { ingestTools } = await import("../../../../src/mastra/tools/ingest/ingest
 const priorYear = await import("../../../../src/mastra/tools/ingest/priorYearTools");
 
 beforeAll(() => {
-  process.env.REDACT_IDS = "1";
+  followReadHere(true);
 });
 afterAll(() => {
-  delete process.env.REDACT_IDS;
+  followReadHere(false);
 });
 
 type Scope = { userId: string; filingId: string };

@@ -1,4 +1,3 @@
-import { RequestContext } from "@mastra/core/request-context";
 import { evaluateScenario } from "@openreturn/engine";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { mkdtempSync } from "node:fs";
@@ -23,13 +22,10 @@ import { isGiven } from "../../../../src/mastra/redact/words";
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-own-text-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
-/* A hosted model name: no model is called. */
-process.env.CADE_MODEL = "anthropic/claude-sonnet-4-6";
-delete process.env.CADE_MODEL_URL;
-
-const { cade } = await import("../../../../src/mastra/agents/cade");
-const { cadeDeductions } = await import("../../../../src/mastra/agents/cadeDeductions");
+const { cadeInstructions } = await import("../../../../src/mastra/agents/cade.instructions");
+const { cadeDeductionsInstructions } =
+  await import("../../../../src/mastra/agents/cadeDeductions.instructions");
+const { deductionsTools } = await import("../../../../src/mastra/tools/deductions/deductionsTools");
 const { redactionRules } = await import("../../../../src/mastra/agents/redaction.instructions");
 const { topicSkills } = await import("../../../../src/mastra/skills");
 const { ingestTools } = await import("../../../../src/mastra/tools/ingest/ingestTools");
@@ -66,12 +62,8 @@ const textOf = ({ description = "", inputSchema }: Tool) => {
 const ours: string[] = [];
 const states: unknown[] = [];
 beforeAll(async () => {
-  const requestContext = new RequestContext([["userId", "u"]]) as never;
-  for (const agent of [cade, cadeDeductions]) {
-    ours.push(String(await agent.getInstructions({ requestContext })));
-    for (const tool of Object.values(await agent.listTools({ requestContext })))
-      ours.push(...textOf(tool as Tool));
-  }
+  ours.push(cadeInstructions(), cadeDeductionsInstructions());
+  for (const tool of Object.values(deductionsTools)) ours.push(...textOf(tool as Tool));
   for (const tool of Object.values(ingestTools)) ours.push(...textOf(tool as Tool));
   for (const { skill } of topicSkills)
     ours.push(...[skill.name, skill.description, skill.instructions].map(String));

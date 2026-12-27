@@ -356,5 +356,5 @@ const everyTurn = [
   firstTurn,
 ].join("\n\n");
 
-/* The text above, plus the redaction rules while REDACT_IDS is on (redaction.instructions.ts). */
+/* The text above, plus the redaction rules while local reading is on (redaction.instructions.ts). */
 export const cadeInstructions = withRedactionRules(everyTurn, "return");

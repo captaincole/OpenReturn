@@ -1,10 +1,4 @@
-import { asStr, getDocument } from "../db/corpusStore";
-import {
-  installedLawJurisdictions,
-  lawLibrary,
-  type LawLibrary,
-  openLibraryDb,
-} from "../db/libsql";
+import { getDocument } from "../db/corpusStore";
 import { versionOfSectionId } from "./caCitation";
 import { citationIn, type LawSource, parseLawTarget, sourceOfTarget } from "./citation";
 import { lawLibraryOfSource } from "./lawLibrary";
@@ -12,7 +6,6 @@ import {
   catchlineOf,
   lawDocIdOf,
   sectionBlocks,
-  sourceOfFormat,
   type StoredSection,
   targetSectionId,
   versionSectionIds,
@@ -56,19 +49,6 @@ export interface LawSectionVersion {
   /** "Version 2 of 2. (Amended by Stats. 2026, … Operative January 1, 2027, …)". */
   heading: string;
   firstBlockId: string;
-}
-
-export interface LawStatusDocument {
-  docId: string;
-  source: LawSource;
-  title: string;
-  published: string | null;
-  /** Sections with text: Code sections, or regulation sections. */
-  sections: number;
-}
-
-export interface LawStatus {
-  documents: LawStatusDocument[];
 }
 
 /** null when the input is not a bare section number, or the library has no such section. */
@@ -119,33 +99,4 @@ function versionOf(section: StoredSection, sectionId: string): LawSectionVersion
       firstBlockId: first.blockId,
     },
   ];
-}
-
-/*
- * The documents of every installed law file, in table order: federal (the
- * statute, then the regulations), then California.
- */
-export async function lawStatus(): Promise<LawStatus> {
-  const documents: LawStatusDocument[] = [];
-  for (const jurisdiction of await installedLawJurisdictions())
-    documents.push(...(await statusOf(lawLibrary(jurisdiction))));
-  return { documents };
-}
-
-/* A section's heading starts with "§"; a structure level's ("Subtitle A—…", "PART 1—…") does not. */
-async function statusOf(library: LawLibrary): Promise<LawStatusDocument[]> {
-  const db = await openLibraryDb(library);
-  const res = await db.execute(
-    `SELECT d.doc_id, d.title, d.published, d.format,
-            (SELECT count(*) FROM ref_sections s WHERE s.doc_id = d.doc_id AND s.heading LIKE '§%') AS n
-     FROM ref_documents d
-     ORDER BY CASE d.format WHEN 'uslm' THEN 0 WHEN 'ecfr' THEN 1 ELSE 2 END, d.tax_year DESC, d.doc_id`,
-  );
-  return res.rows.map((row) => ({
-    docId: asStr(row.doc_id),
-    source: sourceOfFormat(asStr(row.format)),
-    title: asStr(row.title),
-    published: row.published == null ? null : asStr(row.published),
-    sections: Number(row.n ?? 0),
-  }));
 }

@@ -55,7 +55,8 @@ function pickLifeAnswers(answers: { ask: string; yes?: boolean }[]): Turn {
     text: answers.map(({ ask, yes }) => `${ask} ${yes ? "Yes" : "No"}.`).join(" "),
     tap: async () => {
       for (const { ask, yes } of answers) {
-        const row = $("main").$(`li*=${ask}`);
+        /* Cade can write the same question in a list of his own: only the app's row has buttons. */
+        const row = $("main").$(`.//li[contains(., "${ask}") and .//button]`);
         await row.$(`button=${yes ? "Yes" : "No"}`).click();
       }
       if (label) await $(`button=${label}`).click();
@@ -131,6 +132,7 @@ describe("Madison", () => {
       });
     await intake.screenshot("deductions");
     await intake.waitForReviews();
+    summary.reachedTheEnd();
     expect(summary.failed()).toEqual([]);
   });
 });

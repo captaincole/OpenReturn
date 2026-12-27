@@ -38,7 +38,7 @@ const rules = `## Rules
 - Ask for a document only when the return needs it. A typed, exact amount is enough for everything but the Form 1098.
 - When the taxpayer names an expense that might count, at any step, record it with \`record-named-expenses\`. An expense that might count and that no item covers is \`not_sure\`: say that you passed it to the CPA. Never put its amount on an item.`;
 
-/* These sections, plus the redaction rules while REDACT_IDS is on (redaction.instructions.ts). */
+/* These sections, plus the redaction rules while local reading is on (redaction.instructions.ts). */
 export const cadeDeductionsInstructions = withRedactionRules(
   [role, turn, steps, rules].join("\n\n"),
   "deductions",

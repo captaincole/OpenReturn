@@ -68,6 +68,7 @@ export async function createSqliteKernel(
 ): Promise<DesktopKernel> {
   const corpus = await createLibrary(options.corpus ?? []);
   const client = createClient({ url: ":memory:" });
+  await client.execute(`ATTACH DATABASE ':memory:' AS evals`);
   for (const ddl of DESKTOP_TABLES) await client.execute(ddl);
   const toResult = (rs: Awaited<ReturnType<typeof client.execute>>): SqlResult => ({
     rows: rs.rows.map((row) =>

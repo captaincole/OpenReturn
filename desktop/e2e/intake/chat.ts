@@ -3,7 +3,13 @@ import { $, browser } from "@wdio/globals";
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { invoke, openApp, withoutTransitions } from "../support/app.ts";
-import { documentsOf, query, unreviewedDecisions, verdictCounts } from "./rows.ts";
+import {
+  documentsOf,
+  query,
+  rejectedDecisions,
+  unreviewedDecisions,
+  verdictCounts,
+} from "./rows.ts";
 import type { Summary, Turn } from "./summary.ts";
 
 export type Conversation = "return" | "deductions";
@@ -34,7 +40,7 @@ async function requireModel(): Promise<void> {
   const provider = (await modelInUse()).split("/")[0];
   if (provider === "ollama" || provider === "custom") return;
   if ((await invoke<string>("keychain_key_source", { provider })) === "none")
-    throw new Error("No model key. Start `npm run e2e:app` with ANTHROPIC_API_KEY set.");
+    throw new Error("No model key. Start `npm run sandbox` with ANTHROPIC_API_KEY set.");
 }
 
 /** Opens a new return and gives its id. */
@@ -131,7 +137,11 @@ export class Intake {
     this.summary.check("each upload is stored", "plumbing", stored ? [] : [basename(file)]);
   }
 
-  /** Waits for Canon's reviews. One that never ran, or broke, is a broken app. */
+  /**
+   * Waits for Canon's reviews. One that never ran, or broke, is a broken app. Both people have
+   * plain cases with a known answer, so a verdict of "inaccurate" is a mistake of Cade or of
+   * Canon. "needs_more_facts" is only noted: Canon asks for more on right decisions too.
+   */
   async waitForReviews(): Promise<void> {
     const pending = async () => (await verdictCounts(this.filing)).pending ?? 0;
     await browser
@@ -145,6 +155,8 @@ export class Intake {
       ...broken.map((name) => `${counts[name]} ${name}`),
       ...missed.map((key) => `no review of ${key}`),
     ]);
+    const rejected = await rejectedDecisions(this.filing);
+    this.summary.check("Canon calls no decision wrong", "model", rejected);
   }
 
   async screenshot(name: string): Promise<void> {

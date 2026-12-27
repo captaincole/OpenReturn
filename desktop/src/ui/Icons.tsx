@@ -90,6 +90,12 @@ export const IconLibrary = (props: IconProps) => (
 );
 
 /* Two sliders. A small gear with rays reads as a sun, next to the theme button's sun. */
+export const IconEvals = (props: IconProps) => (
+  <Svg {...props}>
+    <path d="M2.5 13.5h11M4.5 13.5V9M8 13.5V5M11.5 13.5V2.5" />
+  </Svg>
+);
+
 export const IconSettings = (props: IconProps) => (
   <Svg {...props}>
     <path d="M2 5h5.2M10.8 5H14M2 11h2.2M7.8 11H14" />

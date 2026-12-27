@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { replyContext } from "../../../../src/mastra/redact/idQuestion";
+import { followReadHere } from "../../../../src/mastra/redact/setting";
 
 /*
  * A phone number and an email address on their way through Cade's real tools:
@@ -15,7 +16,6 @@ import { replyContext } from "../../../../src/mastra/redact/idQuestion";
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-contact-fields-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DECISION_REVIEW = "off";
 
 const filings = await import("../../../../src/mastra/db/filings");
@@ -59,8 +59,8 @@ const factOf = async (scope: Scope, key: string) =>
 const evaluated = (scope: Scope) =>
   loadAndEvaluateScenario(scope, { id: scope.filingId, taxYear: 2025 });
 
-beforeAll(() => void (process.env.REDACT_IDS = "1"));
-afterAll(() => delete process.env.REDACT_IDS);
+beforeAll(() => void followReadHere(true));
+afterAll(() => followReadHere(false));
 
 describe("a phone number in chat reaches the return", () => {
   it.each([

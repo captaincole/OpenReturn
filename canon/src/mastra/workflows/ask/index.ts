@@ -1,5 +1,4 @@
 import type { Mastra } from "@mastra/core";
-import { createStep, createWorkflow } from "@mastra/core/workflows";
 import { hybridSearchRefDocs, type SearchHit } from "../../../db/corpusSearch";
 import { corpusFormat } from "../../../db/corpusStore";
 import { parseJurisdictions, type Jurisdiction } from "../../../jurisdiction";
@@ -15,21 +14,13 @@ import {
 } from "./prompts";
 import { MAX_JUDGE_QUERIES, searchQueries } from "./searchQueries";
 import { statuteRound } from "./statute";
-import {
-  askInputSchema,
-  askRunResultSchema,
-  type AskHistoryTurn,
-  type AskResult,
-  type AskRunResult,
-  type AskStage,
-} from "./types";
+import type { AskHistoryTurn, AskResult, AskStage } from "./types";
 import { NOT_COVERED_ANSWER, validateAnswer, type Passage } from "./validate";
 
 /*
  * No agent memory: the earlier turns are the only context, so Cade stays
  * the one conversational agent.
- * Steps get judges with mastra.getAgent, not an import, so their calls get
- * the app logger and traces.
+ * The caller gives the judges and the logger (mastra.getAgent, getLogger).
  */
 
 const HITS_PER_QUERY = 6;
@@ -234,28 +225,3 @@ export async function answerQuestion(
     log: { steps },
   };
 }
-
-const answerStep = createStep({
-  id: "answer",
-  inputSchema: askInputSchema,
-  outputSchema: askRunResultSchema,
-  execute: async ({ inputData, mastra }): Promise<AskRunResult> => {
-    const steps: AskStepLog[] = [];
-    try {
-      return { status: "ok", ...(await answerQuestion(mastra, { ...inputData, steps })) };
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      return { status: "failed", error, log: { steps } };
-    }
-  },
-});
-
-export const askWorkflow = createWorkflow({
-  id: "ask",
-  description:
-    'Ask The Tax Code: answers one question about US federal or California tax from the IRS/FTB reference library, with numbered citations to the passages it relied on. Pass completed earlier turns as history for a follow-up. Pass jurisdictions to search only some of the library: ["CA"] searches only California, and a statute search then reads California\'s code, not the Internal Revenue Code. Says when the library does not cover the question. When the passages conflict, or name a rule of law without stating it, the answer may also search the statute (law.db) once; passages that disagree come back as conflicts, with both quotes.',
-  inputSchema: askInputSchema,
-  outputSchema: askRunResultSchema,
-})
-  .then(answerStep)
-  .commit();

@@ -55,31 +55,6 @@ export const coversAll = (jurisdictions: readonly Jurisdiction[]): boolean =>
 const isJurisdiction = (value: unknown): value is Jurisdiction =>
   typeof value === "string" && (KNOWN as readonly string[]).includes(value);
 
-export type RequestedJurisdictions =
-  { ok: true; jurisdictions: Jurisdiction[] | undefined } | { ok: false; error: string };
-
-/**
- * A caller's list from a request body. Undefined is "not named" (the caller
- * picks the default). An empty list or an unknown value is an error.
- */
-export function readRequestedJurisdictions(value: unknown): RequestedJurisdictions {
-  if (value === undefined) return { ok: true, jurisdictions: undefined };
-  if (!Array.isArray(value))
-    return { ok: false, error: `jurisdictions must be a list of ${knownList}.` };
-  if (value.length === 0)
-    return {
-      ok: false,
-      error: `Name at least one jurisdiction (${knownList}), or leave the list out.`,
-    };
-  const unknown = value.find((entry) => !isJurisdiction(entry));
-  if (unknown !== undefined)
-    return {
-      ok: false,
-      error: `Unknown jurisdiction ${JSON.stringify(unknown)}. Use one of: ${knownList}.`,
-    };
-  return { ok: true, jurisdictions: inTableOrder(value as Jurisdiction[]) };
-}
-
 /** A list stored in a JSON column. A row from before the list is every jurisdiction. */
 export function storedJurisdictions(value: unknown): Jurisdiction[] {
   const known = Array.isArray(value) ? value.filter(isJurisdiction) : [];

@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { followReadHere } from "../../../../src/mastra/redact/setting";
 
-/* The tool side of REDACT_IDS: tokens in, real values to the tool; real values out, tokens back. */
+/* The tool side of local reading: tokens in, real values to the tool; real values out, tokens back. */
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-with-id-tokens-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
@@ -45,7 +46,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   seen = [];
-  delete process.env.REDACT_IDS;
+  followReadHere(false);
 });
 
 describe("withIdTokens", () => {
@@ -60,13 +61,13 @@ describe("withIdTokens", () => {
   });
 
   it("hands the tool's body the real value for a token", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     await run(withIdTokens(recordSsn), { ssn: "[SSN-1]" });
     expect(seen).toEqual([{ ssn: SPOUSE_SSN }]);
   });
 
   it("gives the model tokens for every ID number in the output", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const out = await run(withIdTokens(recordSsn), { ssn: "[SSN-1]" });
     expect(out).toEqual({ stored: "[SSN-1]", note: "W-2 box a reads [SSN-2]", count: 1 });
     expect(JSON.stringify(out)).not.toContain(SPOUSE_SSN);
@@ -74,7 +75,7 @@ describe("withIdTokens", () => {
   });
 
   it("refuses a token the vault does not hold, in words the model can act on, and the tool never runs", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     await expect(run(withIdTokens(recordSsn), { ssn: "[SSN-77]" })).rejects.toThrow(
       "Unknown ID token [SSN-77]. Pass a token exactly as it appeared in the conversation. " +
         "Never make one up. If the value is new, ask the taxpayer to confirm it.",
@@ -85,7 +86,7 @@ describe("withIdTokens", () => {
   it.each(["0", "1"])(
     "rejects a routing token before the SSN tool runs with flag %s",
     async (flag) => {
-      process.env.REDACT_IDS = flag;
+      followReadHere(flag === "1");
       const token = await vault.tokenFor(scope, "RTN", "011000015");
       await expect(run(withIdTokens(recordSsn), { ssn: token })).rejects.toThrow(
         "This value was given as a routing number, so it can't go in ssn. Ask the taxpayer to confirm what it is.",
@@ -104,14 +105,14 @@ describe("withIdTokens", () => {
         });
       },
     });
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const call = () => run(failing, { ssn: "[SSN-1]" });
     const error = (await call().catch((thrown: unknown) => thrown)) as Error;
     const w2Token = await vault.tokenFor(scope, "SSN", W2_SSN);
     expect(error.message).toBe(`[SSN-1] is not on file; box a reads ${w2Token}. Ask the taxpayer.`);
     expect(error.cause).toBeUndefined();
     expect(error.stack).not.toContain(SPOUSE_SSN);
-    process.env.REDACT_IDS = "0";
+    followReadHere(false);
     await expect(call()).rejects.toThrow(`${SPOUSE_SSN} is not on file`);
   });
 
@@ -128,7 +129,7 @@ describe("withIdTokens", () => {
         return { detail: `Used ${accountNumber}; fee 1445560; other account 99887` };
       },
     });
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     expect(await run(echo, { accountNumber: short })).toEqual({
       detail: `Used ${short}; fee 1445560; other account 99887`,
     });
@@ -139,28 +140,28 @@ describe("withIdTokens", () => {
 
   /* The wrapper has no rule about `year`: a tool decides what its own year field means. */
   it.each(["0", "1"])("runs a tool called with another `year`, flag %s", async (flag) => {
-    process.env.REDACT_IDS = flag;
+    followReadHere(flag === "1");
     await run(withIdTokens(recordSsn), { ssn: "[SSN-1]", year: 2024 });
     expect(seen).toEqual([{ ssn: SPOUSE_SSN }]);
   });
 
-  it("leaves input and output as they are with REDACT_IDS off", async () => {
-    process.env.REDACT_IDS = "0";
+  it("leaves input and output as they are with local reading off", async () => {
+    followReadHere(false);
     const out = await run(withIdTokens(recordSsn), { ssn: W2_SSN });
     expect(seen).toEqual([{ ssn: W2_SSN }]);
     expect(out).toMatchObject({ stored: W2_SSN });
   });
 
-  it("still resolves a token with REDACT_IDS off, so none is ever stored", async () => {
-    process.env.REDACT_IDS = "0";
+  it("still resolves a token with local reading off, so none is ever stored", async () => {
+    followReadHere(false);
     const out = await run(withIdTokens(recordSsn), { ssn: "[SSN-1]" });
     expect(seen).toEqual([{ ssn: SPOUSE_SSN }]);
     expect(out).toMatchObject({ stored: SPOUSE_SSN });
   });
 
   /* On an instance that never used the flag, such text is the taxpayer's own words. */
-  it("with REDACT_IDS off, leaves text that only has a token's shape as it is", async () => {
-    process.env.REDACT_IDS = "0";
+  it("with local reading off, leaves text that only has a token's shape as it is", async () => {
+    followReadHere(false);
     const note = "the worksheet says: see [ACCT-77] and [SSN-88]";
     await run(withIdTokens(recordSsn), { ssn: W2_SSN, note });
     await run(withIdTokens(recordSsn), { ssn: "[SSN-1]", note });

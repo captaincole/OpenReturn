@@ -1,7 +1,7 @@
-import { redactIds } from "../models";
+import { isReadHere } from "./setting";
 
 /*
- * With REDACT_IDS on no model gets a file. One that a person sends with a message
+ * With local reading on no model gets a file. One that a person sends with a message
  * is read on this computer (documents/forModel.ts). One that turns up anywhere
  * else, in a tool's result or written out as text, is not: this line stands
  * where it was.
@@ -18,39 +18,24 @@ export class OutboundFileError extends Error {
   constructor() {
     super(
       "The request to the model was stopped and nothing was sent: it held something other than " +
-        "text. This is a fault in REDACT_IDS, not in your file. Please report it.",
+        "text. This is a fault in local reading, not in your file. Please report it.",
     );
     this.name = "OutboundFileError";
   }
 }
 
 /*
- * A model call outside a conversation has no IdRedactor, so one that can carry a
- * file checks its messages here first: with REDACT_IDS on they hold text or
+ * A model call outside a conversation has no chat history to redact, so one that can carry a
+ * file checks its messages here first: with local reading on they hold text or
  * nothing is sent. Text is the only part let through, so a kind of file part that
  * no list knows is stopped too.
  */
 export function stopIfFilesRemain(messages: ReadonlyArray<{ content: unknown }>): void {
-  if (!redactIds()) return;
+  if (!isReadHere()) return;
   const isText = (part: unknown) =>
     typeof part === "string" || (part as { type?: unknown } | null)?.type === "text";
   const parts = messages.flatMap(({ content }) => content);
   if (!parts.every(isText)) throw new OutboundFileError();
-}
-
-/*
- * The bytes and the name of a file part, in each shape Mastra, the AI SDK and
- * the providers give one. No bytes for a link: it is never followed.
- */
-export function fileOf(part: Record<string, unknown>): { bytes?: Uint8Array; name?: string } {
-  const { data, image, url, filename } = part;
-  const name = typeof filename === "string" ? filename : undefined;
-  const held = [data, image, url].find((each) => !!each);
-  if (held instanceof Uint8Array) return { bytes: held, name };
-  if (typeof held !== "string") return { name };
-  const comma = /^data:/i.test(held) ? held.indexOf(",") : -1;
-  if (comma < 0 && /^[a-z][a-z0-9+.-]*:/i.test(held)) return { name };
-  return { bytes: Buffer.from(held.slice(comma + 1), "base64"), name };
 }
 
 /*

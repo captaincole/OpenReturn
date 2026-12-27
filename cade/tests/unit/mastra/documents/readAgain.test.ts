@@ -62,11 +62,15 @@ it("goes on for one who still waits when another who asked before is gone", asyn
     (_, signal) =>
       new Promise((__, fail) => signal!.addEventListener("abort", () => fail(signal!.reason))),
   );
-  const call = new AbortController();
-  const gone = readDocument(bytes, undefined, call.signal);
-  const waits = readDocument(bytes);
-  call.abort();
-  await expect(gone).rejects.toThrow("aborted");
-  expect(await waits).toEqual(READ);
+  // Either file's digest can finish first. Cancel the caller who started the shared read.
+  const calls = [new AbortController(), new AbortController()];
+  const reads = calls.map(({ signal }) => readDocument(bytes, undefined, signal));
+  await vi.waitFor(() => expect(readApart).toHaveBeenCalledTimes(1));
+  const first = calls.findIndex((call) => call.signal === readApart.mock.calls[0][1]);
+  expect(first).toBeGreaterThanOrEqual(0);
+  calls[first].abort();
+  await expect(reads[first]).rejects.toThrow("aborted");
+  expect(await reads[1 - first]).toEqual(READ);
   expect(readApart).toHaveBeenCalledTimes(2);
+  expect(readApart.mock.calls[1][1]).toBe(calls[1 - first].signal);
 });

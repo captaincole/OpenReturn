@@ -82,7 +82,7 @@ export class OutboundIdError extends Error {
   constructor(readonly count: number) {
     super(
       `The request to the model was stopped and nothing was sent: a value on file was ` +
-        `still in it after redaction (${count} found). This is a fault in REDACT_IDS, not in ` +
+        `still in it after redaction (${count} found). This is a fault in local reading, not in ` +
         `what you typed. Please report it.`,
     );
     this.name = "OutboundIdError";
@@ -201,12 +201,7 @@ export function heldIdsIn(request: unknown, held: ReadonlyArray<HeldValue>): num
   return under(request);
 }
 
-/*
- * Throws when a value that is on file is still in the request. The
- * count goes straight to the console: with REDACT_IDS on, the logger withholds
- * every message it is given, and an operator has to be able to see that this
- * happened. The line holds the count and nothing from the request.
- */
+/* Report only a count, never the values that stopped the request. */
 export function stopIfHeld(request: unknown, held: ReadonlyArray<HeldValue>): void {
   const count = heldIdsIn(request, held);
   if (count === 0) return;

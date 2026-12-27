@@ -50,6 +50,7 @@ describe("Alex", () => {
     summary.check("the required decisions are recorded", "model", await decisionProblems(filing));
     summary.check("each line has its expected value", "model", await fieldProblems(filing));
     await intake.waitForReviews();
+    summary.reachedTheEnd();
     expect(summary.failed()).toEqual([]);
   });
 });

@@ -4,7 +4,6 @@ import type { UserDocumentRow } from "../../../../src/mastra/db/userDocuments";
 import {
   attachedDocumentIds,
   attachmentForCade,
-  attachmentForWeb,
   attachmentLinks,
   handOffAttachments,
 } from "../../../../src/mastra/tools/core/attachments";
@@ -71,20 +70,6 @@ describe("the attachments for Cade", () => {
 
   it("lists only the ids of the documents that are in", () => {
     expect(attachedDocumentIds([waiting, supplied])).toEqual(["doc-1"]);
-  });
-});
-
-describe("the attachments for the web app", () => {
-  it("names the form and links the stored file", () => {
-    expect(attachmentForWeb(supplied, uploads)).toMatchObject({
-      formName: "Form 8283",
-      document: { id: "doc-1", filename: "appraisal.pdf", url: "/documents/doc-1" },
-    });
-  });
-
-  it("shows a waiting attachment, and an id that is not an upload of this filing, as waiting", () => {
-    expect(attachmentForWeb(waiting, uploads).document).toBeNull();
-    expect(attachmentForWeb({ ...supplied, documentId: "elsewhere" }, uploads).document).toBeNull();
   });
 });
 

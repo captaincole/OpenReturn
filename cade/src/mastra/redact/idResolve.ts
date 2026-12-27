@@ -169,7 +169,7 @@ function saidByNumber(entries: VaultEntry[]): Map<string, Kind[]> {
  *   number becomes a number (factAmounts), as the model would have written it.
  *   As text the return would not count it.
  *
- * `redacting` is whether REDACT_IDS is on. Off, a token the vault knows still
+ * `redacting` is whether local reading is on. Off, a token the vault knows still
  * resolves (the thread may date from a time it was on), and other text of that
  * shape is left as written: on an instance that never used the flag it is the
  * taxpayer's own words.

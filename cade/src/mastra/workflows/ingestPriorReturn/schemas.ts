@@ -1,6 +1,6 @@
 /*
  * Strict Zod schemas for vision triage and per-form-group extraction of a
- * prior-year (2024) tax return.
+ * filed tax return.
  *
  * Anthropic constrained-decoding grammar limits:
  *   - max 24 optional parameters, max 16 union/nullable parameters per schema.
@@ -297,7 +297,7 @@ export const federalAmtCarryoversExtractSchema = z.object({
   nolCarryovers: z.array(
     z.object({
       yearOfLoss: z.number().int(),
-      carryoverTo2025: z.number(),
+      carryoverToNextYear: z.number(),
       excessBusinessLossQbi: z.number().nullable(),
     }),
   ),
@@ -377,7 +377,7 @@ export const californiaCoreExtractSchema = z.object({
       code: z.string(),
       type: z.enum(["GEN", "NB", "ESB", "DIS"]),
       initialLoss: z.number(),
-      carryoverFrom2024: z.number(),
+      carryoverToNextYear: z.number(),
     }),
   ),
 });

@@ -1,10 +1,12 @@
 /*
  * A stored file in the form a model can read: the PDF itself for Anthropic,
- * pictures of its pages for a server that takes only images.
+ * pictures of its pages for a server that takes only images. While documents are
+ * read on this computer it is neither: the file goes to its reader (redactRequest.ts).
  */
 import type { ProviderId } from "../kernel/types";
 import type { LlmAttachment } from "./llm";
 import { rasterizePdfInWebView } from "./pdfRasterizer";
+import { isReadHere } from "./readHere";
 
 const CHUNK = 0x8000;
 
@@ -24,6 +26,8 @@ export async function attachmentFor(args: {
   maxPages: number;
 }): Promise<LlmAttachment> {
   const { bytes, filename, mimeType, provider } = args;
+  if (isReadHere())
+    return { filename, mimeType, base64Pages: [], isPdfNative: false, unread: bytes };
   const isPdf = mimeType === "application/pdf" || filename.toLowerCase().endsWith(".pdf");
   if (isPdf && provider === "anthropic") {
     return {

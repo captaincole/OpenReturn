@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -76,23 +75,3 @@ describe("a picture of a form", () => {
     expect(linesOf(scan)).toContain("148,500.");
   });
 });
-
-/*
- * In a process of its own, where every way to another computer and to the disk is an error
- * (fixtures/offline/sealed.cjs), also in the process that it starts. That one waits for the next
- * page when the picture is read, and must not keep the process alive.
- */
-it("reads a picture with no network, writes nothing, says nothing, and lets the process end", async () => {
-  const [sealed, program] = ["sealed.cjs", "readPicture.ts"].map((file) =>
-    resolve(FIXTURES, "offline", file),
-  );
-  const args = ["--require", sealed, "--import", "tsx", program, picture("fax.png")];
-  const child = spawn(process.execPath, args, { timeout: 45_000 });
-  const said = { out: "", error: "" };
-  child.stdout.on("data", (part) => (said.out += part));
-  child.stderr.on("data", (part) => (said.error += part));
-  const code = await new Promise((done) => child.on("close", done));
-  expect({ code, error: said.error }).toEqual({ code: 0, error: "" });
-  const [page] = JSON.parse(said.out).pages;
-  expect(linesOf(page)).toContain("666-47-3826-A");
-}, 50_000);

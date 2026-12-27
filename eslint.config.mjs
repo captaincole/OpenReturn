@@ -41,7 +41,14 @@ export default [
    * marks intentional fire-and-forget.
    */
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
+    files: [
+      "canon/**/*.ts",
+      "cade/**/*.ts",
+      "engine/**/*.ts",
+      "desktop/{src,tests,e2e}/**/*.{ts,tsx}",
+      "desktop/evals/{ingest,prior-year}/**/*.ts",
+      "desktop/evals/*.ts",
+    ],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -68,15 +75,23 @@ export default [
   },
   /* Size caps. No grandfather list: offenders fail until split. Exceptions disable inline with a reason. */
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
+    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts", "desktop/**/*.ts"],
     rules: {
       "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
     },
   },
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
+    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts", "desktop/**/*.ts"],
     rules: {
       "max-lines-per-function": ["error", { max: 50, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    /* A screen's markup takes more lines than logic does. */
+    files: ["desktop/**/*.tsx"],
+    rules: {
+      "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 100, skipBlankLines: true, skipComments: true }],
     },
   },
   {
@@ -109,6 +124,8 @@ export default [
       "engine/tests/**",
       "canon/tests/**",
       "cade/tests/**",
+      "desktop/tests/**",
+      "desktop/e2e/**",
       "**/*.test.ts",
     ],
     rules: {

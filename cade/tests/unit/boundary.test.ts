@@ -1,6 +1,6 @@
 /*
- * Cade reaches Canon over MCP only (src/mastra/canon/client.ts).
- * It never imports Canon's code or opens the corpus.
+ * Cade reaches Canon only through the calls that the app gives it
+ * (src/mastra/canon/client.ts). It never imports Canon's code or opens the corpus.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -25,7 +25,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe("cade boundary", () => {
-  const files = ["src", "scripts", "evals"].flatMap((dir) => sourceFiles(join(AGENT_ROOT, dir)));
+  const files = sourceFiles(join(AGENT_ROOT, "src"));
 
   it("has source files to check", () => {
     expect(files.length).toBeGreaterThan(10);

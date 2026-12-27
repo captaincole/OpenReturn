@@ -4,6 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { followReadHere } from "../../../../src/mastra/redact/setting";
 
 /*
  * Cade's real tools as the agent holds them: behind the ID-token wrapper. What
@@ -14,7 +15,6 @@ import { afterEach, describe, expect, it } from "vitest";
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-tool-boundary-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DECISION_REVIEW = "off";
 
 const filings = await import("../../../../src/mastra/db/filings");
@@ -70,7 +70,7 @@ async function stored(scope: Scope): Promise<string> {
 }
 const ANY_TOKEN = new RegExp(PLACEHOLDER_RE.source);
 
-afterEach(() => delete process.env.REDACT_IDS);
+afterEach(() => followReadHere(false));
 
 describe("a tool's own error reaches the model", () => {
   it.each([
@@ -90,13 +90,13 @@ describe("a tool's own error reaches the model", () => {
       says: "Call attach-document with the key",
     },
   ])("$name", async ({ facts, says }) => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     await expect(record(scope, ...facts)).rejects.toThrow(says);
   });
 
   it("with the number it was given as the token the model passed", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     /* One digit short, so the tool refuses it. It was written with dashes: a token for that spelling. */
     const token = await vault.tokenFor(scope, "SSN", "666-45-678");
@@ -108,7 +108,7 @@ describe("a tool's own error reaches the model", () => {
   });
 
   it("and so does the input check's echo of the call: tokens, also for a short account number", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     const ssn = await vault.tokenFor(scope, "SSN", "666-12-3456");
     const short = await vault.tokenFor(scope, "ACCT", "00456");
@@ -127,7 +127,7 @@ describe("a tool's own error reaches the model", () => {
 
 describe("the wrapper's own refusals", () => {
   it("come before the tool runs, name no number, and store nothing", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     const routing = await vault.tokenFor(scope, "RTN", "011000015");
     const ssn = await vault.tokenFor(scope, "SSN", "666-12-3456");
@@ -152,7 +152,7 @@ describe("the wrapper's own refusals", () => {
 
 describe("what the tools store", () => {
   it("is the number as the taxpayer wrote it, and the model gets its token back", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     const shown = await (await vault.createTokenizer(scope)).text("My wife's SSN is 666-65-4321");
     const token = shown.match(ANY_TOKEN)![0];
@@ -166,7 +166,7 @@ describe("what the tools store", () => {
   });
 
   it("holds no token in any column: a short account number in a note is stored as the number", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     const short = await vault.tokenFor(scope, "ACCT", "00456");
     const routing = await vault.tokenFor(scope, "RTN", "011000015");
@@ -201,10 +201,10 @@ describe("what the tools store", () => {
     });
   });
 
-  it("with REDACT_IDS off, still resolves a token left in an old thread, and gives numbers back", async () => {
+  it("with local reading off, still resolves a token left in an old thread, and gives numbers back", async () => {
     const scope = await newFiling();
     const token = await vault.tokenFor(scope, "SSN", "666-12-3456");
-    process.env.REDACT_IDS = "0";
+    followReadHere(false);
     const out = await record(scope, {
       ...fact("identity.ssn", token, `was ${token}`),
       category: "identity",
@@ -218,10 +218,10 @@ describe("what the tools store", () => {
 
 /* The wrapper has no rule of its own about `year`: the answer is the tool's, flag on or off. */
 describe("a call for another tax year", () => {
-  it("gets the same answer with REDACT_IDS on and off", async () => {
+  it("gets the same answer with local reading on and off", async () => {
     const scope = await newFiling();
     const outcome = (flag: string) => {
-      process.env.REDACT_IDS = flag;
+      followReadHere(flag === "1");
       return call(recordTaxFacts, scope, {
         year: 2024,
         facts: [fact("identity.note", "Pat")],
@@ -267,14 +267,14 @@ describe("a miscopied token in a field that holds an ID", () => {
     "acct 12",
     "Account",
   ])("refuses %j as an account number and stores nothing", async (copy) => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     await expect(record(scope, refund(copy))).rejects.toThrow(notAToken("accountNumber"));
     expect(await taxFacts.listFacts(scope)).toEqual([]);
   });
 
   it("names the field, also a fact that is the ID itself, and one beside a real token", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     const account = await vault.tokenFor(scope, "ACCT", "4455667788");
     await expect(record(scope, fact("identity.ssn", "[SSN]"))).rejects.toThrow(
@@ -290,7 +290,7 @@ describe("a miscopied token in a field that holds an ID", () => {
   });
 
   it("takes a real token and an account number as it is written", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     const account = await vault.tokenFor(scope, "ACCT", "AB-0123");
     await record(
@@ -306,7 +306,7 @@ describe("a miscopied token in a field that holds an ID", () => {
 
   /* Printed on Schedule B, and under a key of its own the same interest would count twice. */
   it("refuses one in any other field, a key or a note", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     const payer = await vault.tokenFor(scope, "ORG", "Okonedo Adeyemi Savings Bank");
     expect(payer).toBe("[ORG-1]");
@@ -326,7 +326,7 @@ describe("a miscopied token in a field that holds an ID", () => {
 
   /* Brackets and kind words are ordinary in names, notes and keys. */
   it("leaves such text alone everywhere else", async () => {
-    process.env.REDACT_IDS = "1";
+    followReadHere(true);
     const scope = await newFiling();
     const said = {
       "investment.payer_name": "Schwab Acct 2",
@@ -340,10 +340,10 @@ describe("a miscopied token in a field that holds an ID", () => {
     expect(Object.fromEntries(rows.map((row) => [row.key, row.value]))).toEqual(said);
   });
 
-  it("with REDACT_IDS off, checks only a call that holds a token of the filing", async () => {
+  it("with local reading off, checks only a call that holds a token of the filing", async () => {
     const scope = await newFiling();
     const account = await vault.tokenFor(scope, "ACCT", "4455667788");
-    process.env.REDACT_IDS = "0";
+    followReadHere(false);
     await expect(record(scope, refund(account, "[ROUTING-1]"))).rejects.toThrow(
       notAToken("routingNumber"),
     );

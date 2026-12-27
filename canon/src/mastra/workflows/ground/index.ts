@@ -1,18 +1,15 @@
 import type { Mastra } from "@mastra/core";
-import { createStep, createWorkflow } from "@mastra/core/workflows";
 import { hybridSearchRefDocs } from "../../../db/corpusSearch";
 import { resolveJurisdictions, type Jurisdiction } from "../../../jurisdiction";
 import { judge } from "../../judge";
 import { decisionSummary, formulateQueries, renderAssessPrompt, renderRulePrompt } from "./prompts";
 import {
   groundInputSchema,
-  groundRunResultSchema,
   riskAssessmentSchema,
   ruleStructuredOutputSchema,
   type EvidenceBundle,
   type GroundInput,
   type GroundResult,
-  type GroundRunResult,
   type GroundStepLog,
   type LoopCarrier,
   type RuleOutput,
@@ -238,28 +235,3 @@ export async function groundDecision(
   }
   return { ...resolve(carrier), log: { steps } };
 }
-
-const groundStep = createStep({
-  id: "ground",
-  inputSchema: groundInputSchema,
-  outputSchema: groundRunResultSchema,
-  execute: async ({ inputData, mastra }): Promise<GroundRunResult> => {
-    const steps: GroundStepLog[] = [];
-    try {
-      return { status: "ok", ...(await groundDecision(mastra, inputData, { steps })) };
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      return { status: "failed", error, log: { steps } };
-    }
-  },
-});
-
-export const groundWorkflow = createWorkflow({
-  id: "ground",
-  description:
-    "Grounds one tax decision in the IRS/FTB reference library: the judges retrieve the governing passages, assess the risk, and rule accurate, inaccurate or needs_more_facts with citations. When the passages conflict, or name a rule of law without stating it, the rule judge may consult the statute (law.db) once; passages that disagree come back as conflicts, with both quotes. Pass the decision and the facts it cites; maxIterations (default 3) caps the retrieval rounds. Pass jurisdictions to search only some of the library: [\"CA\"] searches only California, and a statute search then reads California's code, not the Internal Revenue Code. The result carries each judge step for the caller's log.",
-  inputSchema: groundInputSchema,
-  outputSchema: groundRunResultSchema,
-})
-  .then(groundStep)
-  .commit();

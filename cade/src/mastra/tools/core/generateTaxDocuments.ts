@@ -3,7 +3,6 @@ import {
   FORMS,
   pendingInputs,
   readyToFile,
-  renderForm,
   type AnyFormField,
   type EvaluatedForm,
   type EvaluatedScenario,
@@ -13,7 +12,7 @@ import {
 import { z } from "zod";
 import type { Scope } from "../../db/appDb";
 import { createDocument, uploadsById } from "../../db/userDocuments";
-import { loadBlankPdf } from "../../formAssets";
+import { fillForms, type FilledForm } from "../../fillForms";
 import { loadAndEvaluateScenario } from "../../loadScenario";
 import { cadeRequestContextSchema } from "../../server/requestContext";
 import {
@@ -84,13 +83,11 @@ function countFields(form: EvaluatedForm<AnyFormField>): {
   };
 }
 
-/* A non-empty warnings list is a soft regression. */
-async function renderAndStoreForm(
-  scenario: EvaluatedScenario,
+async function storeForm(
+  { pdfBytes, warnings }: FilledForm,
   spec: (typeof FORMS)[number],
   target: RenderTarget,
-): Promise<{ url: string; filename: string; linesPopulated: number }> {
-  const { pdfBytes, rendered, warnings } = await renderForm(scenario, spec.formId, loadBlankPdf);
+): Promise<{ url: string; filename: string }> {
   for (const warning of warnings) {
     console.warn(`[generate-tax-documents][${spec.formId}] ${warning}`);
   }
@@ -107,13 +104,14 @@ async function renderAndStoreForm(
     expiresInDays: 30,
     metadata: { formId: spec.shortId, taxYear: target.year },
   });
-  return { url: `/documents/${doc.id}`, filename, linesPopulated: rendered.size };
+  return { url: `/documents/${doc.id}`, filename };
 }
 
 async function renderMustFileForms(scenario: EvaluatedScenario, target: RenderTarget) {
   const documents: Array<{ formId: string; url: string; filename: string }> = [];
   const blockers: Array<{ formId: string; reason: string; missingDecisionKey: string | null }> = [];
   const sidecarForms: Record<string, ReturnType<typeof serializeForm>> = {};
+  const filing: { spec: (typeof FORMS)[number]; form: EvaluatedForm<AnyFormField> }[] = [];
   let totalLinesPopulated = 0;
   let totalCounts = { ok: 0, blocked: 0, unsupported: 0 };
 
@@ -132,12 +130,17 @@ async function renderMustFileForms(scenario: EvaluatedScenario, target: RenderTa
       });
       continue;
     }
-    if (!form.mustFile.value) continue;
+    if (form.mustFile.value) filing.push({ spec, form });
+  }
 
-    const { url, filename, linesPopulated } = await renderAndStoreForm(scenario, spec, target);
+  const formIds = filing.map(({ spec }) => spec.formId);
+  const filledForms = await fillForms(scenario, formIds);
+  for (const [index, { spec, form }] of filing.entries()) {
+    const filled = filledForms[index];
+    const { url, filename } = await storeForm(filled, spec, target);
     documents.push({ formId: spec.formId, url, filename });
     sidecarForms[spec.formId] = serializeForm(form);
-    totalLinesPopulated += linesPopulated;
+    totalLinesPopulated += filled.linesPopulated;
     const counts = countFields(form);
     totalCounts = {
       ok: totalCounts.ok + counts.ok,

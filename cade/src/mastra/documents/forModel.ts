@@ -239,12 +239,27 @@ export async function withPageTokens(
   tokenizer: Tokenizer,
   pages: ReadonlyArray<Page | UnreadPage>,
 ): Promise<PageText[]> {
-  const ready = pages.map((page) =>
-    "refused" in page ? page : { number: page.number, said: prepared(page) },
-  );
+  /*
+   * In the app, finding and covering values runs on the window thread.
+   * A resolved promise alone never lets it paint. Give typing and drawing
+   * a turn between pages of either pass, including any repeat of the second.
+   */
+  const onScreen = "document" in globalThis;
+  let last = onScreen ? performance.now() : 0;
+  const needsBreak = () => onScreen && performance.now() - last >= 32;
+  const pause = async () => {
+    await new Promise<void>((done) => setTimeout(done, 0));
+    last = performance.now();
+  };
+  const ready: Array<UnreadPage | { number: number; said: ReturnType<typeof prepared> }> = [];
+  for (const page of pages) {
+    if (needsBreak()) await pause();
+    ready.push("refused" in page ? page : { number: page.number, said: prepared(page) });
+  }
   return tokenizer.settled(async () => {
     const out: PageText[] = [];
     for (const page of ready) {
+      if (needsBreak()) await pause();
       if ("refused" in page) out.push({ ...page, text: "" });
       else out.push(await pageText(page.number, page.said, tokenizer));
     }
@@ -282,10 +297,15 @@ export async function documentMessage(
   tokenizer: Tokenizer,
   { bytes, name = "file" }: { bytes?: Uint8Array; name?: string },
   signal?: AbortSignal,
+  requireText = false,
 ): Promise<string> {
   const read: DocumentText = bytes
     ? await tokenizedPages(tokenizer, bytes, CHAT_LIMITS, signal)
     : { refused: "link" };
+  if (requireText && ("refused" in read || !read.pages.some((page) => page.text.trim()))) {
+    const reason = "refused" in read ? read.refused : (read.pages[0]?.refused ?? "empty");
+    throw new Error(`${REFUSALS[reason]} Enter the figures by hand. Nothing was sent.`);
+  }
   /* After the pages: a name in the file's name may be known only from them. */
   const title = (await tokenizer.text(printed(name))).replace(/["\n\r]+/g, " ");
   if ("refused" in read) return `[Document "${title}" was not read. ${REFUSALS[read.refused]}]`;

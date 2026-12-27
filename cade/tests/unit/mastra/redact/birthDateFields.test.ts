@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { replyContext } from "../../../../src/mastra/redact/idQuestion";
+import { followReadHere } from "../../../../src/mastra/redact/setting";
 
 /*
  * A birth date on its way through every tool field that takes one: written any
@@ -16,7 +17,6 @@ import { replyContext } from "../../../../src/mastra/redact/idQuestion";
 
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-birth-date-fields-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DECISION_REVIEW = "off";
 
 const filings = await import("../../../../src/mastra/db/filings");
@@ -63,8 +63,8 @@ const factOf = async (scope: Scope, key: string) =>
 const infoOf = async (scope: Scope) =>
   (await loadAndEvaluateScenario(scope, { id: scope.filingId, taxYear: 2025 })).filingInfo;
 
-beforeAll(() => void (process.env.REDACT_IDS = "1"));
-afterAll(() => delete process.env.REDACT_IDS);
+beforeAll(() => void followReadHere(true));
+afterAll(() => followReadHere(false));
 
 describe("a birth date in chat reaches the return, and the engine counts the age", () => {
   const written = (month: string, digits: [string, string], year: string) => [

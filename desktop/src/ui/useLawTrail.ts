@@ -1,5 +1,5 @@
 /* The way through the law reader: each page opened from the last, and the screen it began on. */
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { LawPlace } from "../canonHost/lawReader";
 import type { NavSection } from "./App";
 
@@ -10,6 +10,8 @@ export interface LawTrail {
   back: () => void;
   /** Opens a citation from another screen; Back returns to that screen. */
   openFrom: (from: NavSection, citation: string) => void;
+  /** Leaves the law: the Reference Library then opens on its documents. */
+  clear: () => void;
 }
 
 const BACK_TO: Partial<Record<NavSection, string>> = {
@@ -21,6 +23,10 @@ export function useLawTrail(openScreen: (section: NavSection) => void): LawTrail
   const [trail, setTrail] = useState<LawPlace[]>([]);
   const [from, setFrom] = useState<NavSection | null>(null);
   const first = trail.length <= 1;
+  const clear = useCallback(() => {
+    setTrail([]);
+    setFrom(null);
+  }, []);
   return {
     place: trail.at(-1) ?? null,
     backLabel: first ? ((from && BACK_TO[from]) ?? "All documents") : "Back",
@@ -36,5 +42,6 @@ export function useLawTrail(openScreen: (section: NavSection) => void): LawTrail
       setTrail([{ kind: "section", citation }]);
       openScreen("library");
     },
+    clear,
   };
 }

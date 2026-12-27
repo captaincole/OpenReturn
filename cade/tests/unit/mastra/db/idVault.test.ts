@@ -4,7 +4,7 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 /*
- * The vault behind REDACT_IDS: tokens per filing, stable, never across filings,
+ * The vault behind local reading: tokens per filing, stable, never across filings,
  * and resolved to the exact text they replaced. app.db is a throwaway file.
  */
 

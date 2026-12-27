@@ -75,12 +75,6 @@ export async function requireLaw(
   return installed;
 }
 
-/** The jurisdiction a citation names, or null when it names no law (a corpus block id, no citation). */
-export function jurisdictionOfCitation(input: string): Jurisdiction | null {
-  const target = parseLawTarget(input);
-  return target ? jurisdictionOfTarget(target) : null;
-}
-
 const jurisdictionOfTarget = (target: LawTarget): Jurisdiction | null =>
   target.kind === "block"
     ? jurisdictionOfLawId(target.blockId)

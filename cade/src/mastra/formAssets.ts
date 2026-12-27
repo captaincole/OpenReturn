@@ -1,24 +1,8 @@
-/*
- * Resolve from cwd, not this module: Mastra's copyPublic ships src/mastra/public/
- * with the server and runs it there. scripts/syncSources.ts fills public/sources/.
- */
-
+/* The blank PDFs, from the sources folder. The desktop app reads them through its kernel instead. */
 import type { BlankPdfLoader } from "@openreturn/engine";
-import { existsSync } from "node:fs";
+import { SOURCES_ROOT } from "@openreturn/sources";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-export const loadBlankPdf: BlankPdfLoader = ({ relativeDir, taxYear }) => {
-  const path = resolve(
-    process.cwd(),
-    "sources",
-    String(taxYear),
-    "forms",
-    relativeDir,
-    "blank.pdf",
-  );
-  if (!existsSync(path)) {
-    throw new Error(`No blank PDF at ${path}. Run \`npm --prefix cade run sources:sync\`.`);
-  }
-  return readFile(path);
-};
+export const loadBlankPdf: BlankPdfLoader = ({ relativeDir, taxYear }) =>
+  readFile(resolve(SOURCES_ROOT, String(taxYear), "forms", relativeDir, "blank.pdf"));

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { jurisdictionSchema } from "./jurisdictions";
 
 /*
- * Cade's copy of Canon's MCP contract, so an unexpected change on Canon's side
+ * Cade's copy of Canon's contract, so an unexpected change on Canon's side
  * fails at the parse, not deep in a step.
  */
 

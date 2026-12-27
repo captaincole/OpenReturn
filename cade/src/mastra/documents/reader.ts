@@ -1,26 +1,21 @@
-import { type ChildProcess, fork } from "node:child_process";
+import { type Apart, start } from "./apart";
 import type { DocumentRead, Page, UnreadPage } from "./page";
-import type { Job, Said } from "./readerProcess";
+import type { Job, Said } from "./readerJob";
 
-/*
- * Reads files in processes of their own (readerProcess.ts). A broken or hostile file can keep
- * a reader busy for hours, fill the memory, or end the process it is read in, and most of that
- * is in code that a timer of the same thread can't stop. A process can be stopped whatever it
- * does, and its memory goes with it. The server's own thread sends the bytes and gets words.
- */
+/* Keep the page responsive even when a document cannot be read. */
 
 /*
  * How long one page may take, or opening the file. A page takes seconds, a poor photo half a
  * minute; on one that is all grain and shadow the OCR engine may not end.
  */
 const PAGE_MS = 120_000;
-/* A process answers in a second or two. One that says nothing in this long is no reader. */
+/* A worker answers in a second or two. One that says nothing in this long is no reader. */
 const START_MS = 30_000;
 /* What a file may take on top of that, for each picture that is read of one: a slow computer needs less. */
 const PICTURE_MS = 20_000;
 /* So many files are read at once, so that one long scan is not in everyone's way. */
 const AT_ONCE = 2;
-/* A process that is warm reads the next file ten times as fast. After a minute with none it goes, and its memory with it. */
+/* A worker that is warm reads the next file ten times as fast. After a minute with none it goes, and its memory with it. */
 const IDLE_MS = 60_000;
 
 let busy = 0;
@@ -37,82 +32,57 @@ async function inTurn<Result>(work: () => Promise<Result>): Promise<Result> {
   }
 }
 
-/* A process that waits for a file does not keep the server from its end; one that works does. */
-function hold(child: ChildProcess, isHeld: boolean) {
-  const way = isHeld ? "ref" : "unref";
-  child[way]();
-  child.channel?.[way]();
-}
-
-async function start(): Promise<ChildProcess> {
-  const { nodeFor, PROGRAM, SERVE } = await import("./readerProcess");
-  const child = fork(PROGRAM, [SERVE], {
-    ...nodeFor(PROGRAM),
-    /* Parsers quote the file on the console. What the log should say comes as a message. */
-    stdio: ["ignore", "ignore", "ignore", "ipc"],
-    serialization: "advanced",
-  });
-  return child.on("error", ({ code }: NodeJS.ErrnoException) =>
-    console.error(`[documents] the reader could not be started: ${code}`),
-  );
-}
-
-const idle = new Map<ChildProcess, NodeJS.Timeout>();
-function warm(): ChildProcess | undefined {
+const idle = new Map<Apart, ReturnType<typeof setTimeout>>();
+function warm(): Apart | undefined {
   for (const [child, timer] of idle) {
     clearTimeout(timer);
     idle.delete(child);
-    if (child.connected) return child;
+    if (child.isThere()) return child;
   }
   return undefined;
 }
-function keep(child: ChildProcess) {
-  const end = () => idle.delete(child) && child.kill();
-  idle.set(child, setTimeout(end, IDLE_MS).unref());
+function keep(child: Apart) {
+  const timer = setTimeout(() => idle.delete(child) && child.stop(), IDLE_MS);
+  idle.set(child, timer);
 }
 
-/* Has the process read a file, and gives what it says last: nothing when it ended before that, or was stopped. */
+/* Has the worker read a file, and gives what it says last: nothing when it ended before that, or was stopped. */
 async function ask(
-  child: ChildProcess,
+  child: Apart,
   job: Job,
   { end, signal }: { end: number; signal?: AbortSignal },
   hear: (said: Exclude<Said, { read: unknown }>) => void,
 ): Promise<DocumentRead | undefined> {
-  const stop = () => void child.kill("SIGKILL");
-  let timer: NodeJS.Timeout | undefined;
+  const stop = () => child.stop();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const wait = (most: number) => {
     clearTimeout(timer);
     timer = setTimeout(stop, Math.min(most, end - performance.now()));
   };
   signal?.addEventListener("abort", stop);
-  hold(child, true);
   try {
     return await new Promise((done) => {
-      child.once("close", () => done(undefined));
-      child.on("message", (said: Said) => {
-        wait(PAGE_MS);
-        if ("read" in said) done(said.read);
-        else hear(said);
-      });
       wait(START_MS);
-      child.send(job, () => {});
+      child.work(
+        job,
+        (said) => {
+          wait(PAGE_MS);
+          if ("read" in said) done(said.read);
+          else hear(said);
+        },
+        () => done(undefined),
+      );
     });
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", stop);
-    child.removeAllListeners("message").removeAllListeners("close");
-    hold(child, false);
+    child.rest();
   }
 }
 
-/* Whether the file broke the process, as damaged ones do: not one that was stopped, by us or for want of memory. */
-const BROKEN = new Set<string>(["SIGSEGV", "SIGBUS", "SIGILL", "SIGFPE", "SIGABRT"]);
-const isBroken = ({ signalCode, exitCode }: ChildProcess) =>
-  signalCode ? BROKEN.has(signalCode) : Number(exitCode) > 128;
-
 /*
- * The pages of a file, or why there are none. A page that the process had to be stopped on is
- * lost, and the next one is read by a new process, until the file has had its time. When `signal`
+ * The pages of a file, or why there are none. A page that the worker had to be stopped on is
+ * lost, and the next one is read by a new worker, until the file has had its time. When `signal`
  * says that nobody waits for it any more, it stops and throws.
  */
 export function readApart(
@@ -140,21 +110,21 @@ export function readApart(
         }
       });
       if (read) {
-        /* On a damaged picture the decoder may end the process a moment later, with the next file in it. */
-        if ("refused" in read && read.refused === "damaged") child.kill("SIGKILL");
+        /* On a damaged picture the decoder may end the worker a moment later, with the next file in it. */
+        if ("refused" in read && read.refused === "damaged") child.stop();
         else keep(child);
         return "refused" in read ? read : { pages: [...pages, ...read.pages] };
       }
       signal?.throwIfAborted();
       /* It had read before, and ended just as this file was on its way. */
       if (kept && !hasBegun) continue;
-      const why = child.signalCode ?? child.exitCode;
+      const why = child.ending();
       console.error(
         hasBegun
           ? `[documents] the reader ended on page ${pages.length + 1}: ${why}`
-          : `[documents] the reader did not answer: ${why}. Does READER_NODE_PATH name a Node?`,
+          : `[documents] the reader did not answer: ${why}.`,
       );
-      if (!count) return { refused: isBroken(child) ? "damaged" : "failed" };
+      if (!count) return { refused: "failed" };
       /* The page that it ended on, and the rest too when the file has had its time. */
       const isLate = performance.now() >= end;
       const last = isLate ? count : Math.min(count, pages.length + 1);

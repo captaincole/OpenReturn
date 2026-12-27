@@ -9,7 +9,6 @@
   <img src="https://img.shields.io/badge/status-beta-orange" alt="Status: beta">
   <img src="https://img.shields.io/badge/tax%20year-2025-7c3aed" alt="Tax year 2025">
   <img src="https://img.shields.io/badge/node-%E2%89%A524-339933?logo=node.js&logoColor=white" alt="Node 24 or later">
-  <a href="https://mastra.ai"><img src="https://img.shields.io/badge/built%20with-Mastra-111111" alt="Built with Mastra"></a>
   <a href="https://v2.tauri.app"><img src="https://img.shields.io/badge/desktop-Tauri%202-24C8DB?logo=tauri&logoColor=white" alt="Desktop app built with Tauri 2"></a>
 </p>
 
@@ -62,7 +61,7 @@ The core TY2025 federal tax calculations in OpenReturn's TypeScript engine ([19 
 ## Before you use this — read honestly
 
 - **Your tax data goes to your model.** Every conversation turn and every background check sends your tax facts to the model you configured. A local model or your own private infrastructure keeps the data with you; a cloud API (Anthropic, OpenAI) does not.
-- **Optional, and not in the desktop app yet: read documents on your computer, and redact them.** The desktop app sends your files and words to your model as they are. For Cade as a server, which developers run, set `REDACT_IDS=1` and restart Cade. An upload (a PDF, a scan or a photo, or last year's return) is then read on your computer, and the file never goes to the model. The model gets its text, with a token such as `[SSN-1]` or `[NAME-1]` in place of tax IDs, bank and account numbers, names, addresses, phone numbers, emails, dates of birth, employers, payers and other organizations. The forms get the real values. It does not catch everything: some names and employers get through, most of all in a sentence that does not say what they are, or on a poor scan. Amounts and your state are sent, and your data on disk stays plain text. [What it covers and what it does not](cade/README.md#id-redaction).
+- **Optional: read documents on your computer, and redact them.** The desktop app sends your files and words to your model as they are, unless you turn on "Read documents on this computer" in Settings. A PDF, a scan or a photo that you give Cade in a return is then read on your computer, and the file never goes to the model. The model gets its text, with a token such as `[SSN-1]` or `[NAME-1]` in place of tax IDs, bank and account numbers, names, addresses, phone numbers, emails, dates of birth, employers, payers and other organizations. The forms get the real values. It does not catch everything: some names and employers get through, most of all in a sentence that does not say what they are, or on a poor scan. Amounts and your state are sent, and your data on disk stays plain text. While it is on, Documents and Analyze a Return cannot read new files. Questions about studied returns also stop because their tax facts can still include names and addresses. [What it covers and what it does not](cade/README.md#id-redaction).
 - **This is not tax advice.** OpenReturn is in beta and produces *drafts*. Have a CPA check the work.
 - **Coverage is narrow** — see [what OpenReturn supports](docs/testing-with-your-return.md#what-openreturn-supports). Outside it, Cade says "we don't handle that yet" rather than guess.
 
@@ -94,8 +93,8 @@ The desktop app runs the code of `cade/`, `canon/` and `engine/` in one process.
 | Folder | What it is | Read more |
 | --- | --- | --- |
 | [`desktop/`](desktop/) | **The app.** One window for your returns, documents, forms, Ask the Tax Code and the reference library. Tauri: a small Rust kernel and a React page. | [desktop/README.md](desktop/README.md) |
-| [`cade/`](cade/) | **Cade, your AI CPA.** The conversational agent: intake, document reading, facts, decisions, form generation. Built with Mastra. | [cade/README.md](cade/README.md) |
-| [`canon/`](canon/) | **Canon, your tax attorney.** The IRS and FTB reference library, hybrid search, Ask The Tax Code, and the judges that ground Cade's decisions. Built with Mastra. | [canon/README.md](canon/README.md) |
+| [`cade/`](cade/) | **Cade, your AI CPA.** The conversational agent: intake, document reading, facts, decisions, form generation. | [cade/README.md](cade/README.md) |
+| [`canon/`](canon/) | **Canon, your tax attorney.** The IRS and FTB reference library, hybrid search, Ask The Tax Code, and the judges that ground Cade's decisions. | [canon/README.md](canon/README.md) |
 | [`engine/`](engine/) | The form engine: facts and decisions in, evaluated and filled tax forms out. Pure TypeScript, no AI, no I/O. | [engine/README.md](engine/README.md) |
 | [`engine/builder/`](engine/builder/) | Dev-time tools that build the engine's assets from blank IRS and FTB PDFs. | [engine/builder/README.md](engine/builder/README.md) |
 | [`sources/`](sources/) | The documents the IRS and FTB publish, by tax year: blank forms, tax tables and the sidecars for the reference library. | [sources/README.md](sources/README.md) |
@@ -167,7 +166,7 @@ Two evals check how well a model reads documents:
 | Gemma 4 31B (Q4_K_M) | **91%** |
 | Gemma 4 26B (QAT) | **80%** |
 
-The table is the document-ingest run of 2026-12-13. A person has not reviewed all of its cases. The [report](docs/evals/ingest.md) has each document. **The smallest model we recommend is Gemma 4 31B** (`ollama/gemma4:31b`): smaller models misread more values.
+The table is the document-ingest run of 2026-12-13. A person has not reviewed all of its cases. The [report](docs/evals/ingest.md) has each document, and [desktop/evals](desktop/evals/README.md) says how to run it. **The smallest model we recommend is Gemma 4 31B** (`ollama/gemma4:31b`): smaller models misread more values.
 
 ## Documentation
 

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { grayOf, paper } from "./decode";
 import { tellFault } from "./faults";
 import type { Gray } from "./gray";
@@ -167,8 +166,8 @@ export interface Budget {
 }
 
 async function readOnce(image: Gray, dots: number, cost: number, budget: Budget) {
-  const key = createHash("sha256").update(`${image.width} ${dots} `).update(image.data);
-  const name = key.digest("hex");
+  const hash = await crypto.subtle.digest("SHA-256", image.data as Uint8Array<ArrayBuffer>);
+  const name = `${image.width} ${dots} ${new Uint32Array(hash)}`;
   const known = budget.read.get(name);
   if (known) return known;
   budget.pictures -= cost;

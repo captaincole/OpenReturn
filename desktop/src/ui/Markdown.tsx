@@ -1,14 +1,36 @@
 /*
  * Cade's answers as formatted text: lists, bold, tables, in this app's colors.
  */
+import { PLACEHOLDER_RE } from "@openreturn/engine";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { linkedDocumentId } from "../core/documentExport";
 
 const SUBTLE = { background: "var(--bg-subtle)" };
 
+interface TreeNode {
+  type: string;
+  value?: string;
+  children?: TreeNode[];
+}
+
+/*
+ * Markdown takes "[ORG-1]: $10" for a link definition. Escape the opening
+ * bracket before parsing. Only literal text such as code keeps the escape.
+ */
+const escapedToken = new RegExp(String.raw`\\(?=${PLACEHOLDER_RE.source})`, "g");
+
+/* On the text that is read from the Markdown: a value makes no Markdown, and gets into no link's address. */
+const shownWith = (show: (text: string) => string) => () =>
+  function visit(node: TreeNode): void {
+    if (node.type === "text" && node.value) node.value = show(node.value.replace(escapedToken, ""));
+    node.children?.forEach(visit);
+  };
+
 export function Markdown(props: {
   children: string;
+  /** Puts what the person is to see in place of a token such as [NAME-1] (core/readHere.ts). */
+  show?: (text: string) => string;
   /** Opens a stored document that the text links to ("/documents/<id>"). */
   onOpenDocument?: (documentId: string) => void;
 }) {
@@ -17,6 +39,7 @@ export function Markdown(props: {
     <div className="text-[15px] leading-[1.68]">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        rehypePlugins={[shownWith(props.show ?? ((text) => text))]}
         components={{
           p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
           ul: ({ children }) => (
@@ -98,7 +121,7 @@ export function Markdown(props: {
           ),
         }}
       >
-        {props.children}
+        {props.children.replace(PLACEHOLDER_RE, "\\$&")}
       </ReactMarkdown>
     </div>
   );

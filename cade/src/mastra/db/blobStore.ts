@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 /*
  * No storage-layer ACL: callers must check filing membership first.
- * Set DOCUMENTS_PATH: the module-relative default resolves differently in Mastra's bundle.
+ * DOCUMENTS_PATH names another folder. The desktop app stores files through its kernel instead.
  */
 
 const MODULE_DIR = dirname(fileURLToPath(import.meta.url)); // …/src/mastra/db

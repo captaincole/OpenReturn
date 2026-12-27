@@ -6,7 +6,6 @@ import {
   isLawBlock,
   jurisdictionOfBlock,
   jurisdictionOfEngineForm,
-  readRequestedJurisdictions,
   storedJurisdictions,
   textName,
 } from "../../../../src/mastra/canon/jurisdictions";
@@ -34,27 +33,6 @@ function canonJurisdictions(): string[] {
 describe("Cade's jurisdictions", () => {
   it("are the ones Canon accepts, in Canon's order", () => {
     expect(canonJurisdictions()).toEqual([...ALL_JURISDICTIONS]);
-  });
-
-  it("read a request's list in table order, each once", () => {
-    expect(readRequestedJurisdictions(["CA", "federal", "CA"])).toEqual({
-      ok: true,
-      jurisdictions: ["federal", "CA"],
-    });
-    expect(readRequestedJurisdictions(["CA"])).toEqual({ ok: true, jurisdictions: ["CA"] });
-    expect(readRequestedJurisdictions(undefined)).toEqual({ ok: true, jurisdictions: undefined });
-  });
-
-  it("refuse an empty list, an unknown value and a value that is not a list", () => {
-    expect(readRequestedJurisdictions([])).toMatchObject({
-      ok: false,
-      error: 'Name at least one jurisdiction ("federal", "CA"), or leave the list out.',
-    });
-    expect(readRequestedJurisdictions(["federal", "both"])).toMatchObject({
-      ok: false,
-      error: 'Unknown jurisdiction "both". Use one of: "federal", "CA".',
-    });
-    expect(readRequestedJurisdictions("CA")).toMatchObject({ ok: false });
   });
 
   it("read a stored list, and every jurisdiction for a row from before the list", () => {

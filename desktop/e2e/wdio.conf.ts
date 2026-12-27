@@ -7,10 +7,10 @@
  *
  * Two ways to run, chosen here with no setting:
  *
- * - A test app is open (`npm run e2e:app`): the run uses that window. Nothing starts and
+ * - The sandbox is open (`npm run sandbox`): the run uses that window. Nothing starts and
  *   nothing stops, so a run takes seconds, and a model key given to that app at its
  *   start serves every run. Data stays between runs until the app starts again.
- * - No test app is open: the Tauri service starts the app for the run, with a new, empty
+ * - No sandbox is open: the Tauri service starts the app for the run, with a new, empty
  *   data folder and no key store, and stops it afterwards.
  */
 import { spawn, type ChildProcess } from "node:child_process";
@@ -22,13 +22,15 @@ import {
   appBinary,
   desktopDir,
   devServerUrl,
-  openAppPort,
-  openAppStatusUrl,
   outputDir,
+  sandboxPort,
+  sandboxStatusUrl,
   waitUntilAnswers,
 } from "./support/paths.ts";
 
-const appIsOpen = await answers(openAppStatusUrl);
+/* A packaged check needs a fresh process and its own embedded page. */
+const packaged = process.env.OPENRETURN_E2E_PACKAGED === "1";
+const appIsOpen = !packaged && (await answers(sandboxStatusUrl));
 
 let devServer: ChildProcess | undefined;
 
@@ -52,7 +54,7 @@ const shared: WebdriverIO.Config = {
 const useOpenApp: WebdriverIO.Config = {
   ...shared,
   hostname: "127.0.0.1",
-  port: openAppPort,
+  port: sandboxPort,
   path: "/",
 };
 
@@ -74,7 +76,7 @@ const startAppForRun: WebdriverIO.Config = {
   /* The debug build loads its page from the Vite dev server. */
   onPrepare: async () => {
     mkdirSync(outputDir, { recursive: true });
-    if (await answers(devServerUrl)) return;
+    if (packaged || (await answers(devServerUrl))) return;
     devServer = spawn("npm", ["run", "dev"], { cwd: desktopDir, stdio: "ignore" });
     await waitUntilAnswers(devServerUrl, 60_000);
   },

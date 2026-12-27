@@ -1,16 +1,41 @@
 import { PDFDocument, PDFTextField } from "@cantoo/pdf-lib";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import net from "node:net";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { asked, type Asked, importReturn, printed, setAnswer } from "./priorYearHarness";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { createOwnerFiling } from "../../src/mastra/db/filings";
+import { createTokenizer } from "../../src/mastra/db/idVault";
+import { tokenizedPages } from "../../src/mastra/documents/forModel";
+import { resolveDeep } from "../../src/mastra/redact/idResolve";
+import { followReadHere } from "../../src/mastra/redact/setting";
+import {
+  mergeIntoBundle,
+  type ExtractedGroupBundle,
+} from "../../src/mastra/workflows/ingestPriorReturn/mergeBundle";
+import { triageBatchSchema } from "../../src/mastra/workflows/ingestPriorReturn/schemas";
+import { buildPriorYearFacts } from "../../src/mastra/workflows/ingestPriorReturn/toFacts";
+import { planExtractionGroups } from "../../src/mastra/workflows/ingestPriorReturn/triage";
 
 /*
- * A whole return imported with REDACT_IDS on: the real IRS and FTB forms of a couple with
- * two children, filled by the engine and put in one file, as fields and as print. The
- * stand-in for the model reads only the text it is sent, line by line, as a person would.
+ * The new filed-return reader cannot run with local reading on. A person can
+ * still give the same file to Cade in chat. Check the text that path produces,
+ * then use a stand-in that reads only those words to check the values that a
+ * tool can recover. No model reads the PDF.
  */
+const tempDir = mkdtempSync(path.join(tmpdir(), "prior-forms-"));
+vi.stubEnv("APP_DB_PATH", path.join(tempDir, "app.db"));
+followReadHere(true);
+afterAll(() => {
+  followReadHere(false);
+  rmSync(tempDir, { recursive: true, force: true });
+});
+
+interface Asked {
+  pages: number[];
+  texts: string[];
+}
 
 const DOCS = fileURLToPath(
   new URL("../../../engine/tests/scenarios/synthetic/ottilie/docs", import.meta.url),
@@ -133,22 +158,6 @@ const readEntities = ({ texts }: Asked) => ({
   ...{ hasHouseholdEmployee: "unknown", hasForeignAccounts: "unknown" },
 });
 
-/* A page the stand-in can't read is this test's fault, and the import would only say "TypeError". */
-let fault: unknown;
-function reader(request: Asked): unknown {
-  try {
-    return answerTo(request);
-  } catch (error) {
-    fault ??= error;
-    throw error;
-  }
-}
-function answerTo(request: Asked): unknown {
-  if (request.step === "triage") return triage(request);
-  if (request.texts[0].includes("form_540")) return readCalifornia(request);
-  return request.texts[0].includes("form_2441") ? readEntities(request) : readCore(request);
-}
-
 /* The county stays: a rule may turn on it. Theirs is called as their city. */
 const PRIVATE =
   /666-?47-?03\d\d|12-?3456783|Ottilie|Quintana|Rafael|Mateo|\bInes\b|Varela|Lupe|Arroyo|Sunflower|Almond|Blossom|Fig Garden|93704|93705|555-?0110|06.21.1989|02.11.1987/i;
@@ -181,30 +190,58 @@ const FORM_1040 = {
 const connect = vi.spyOn(net.Socket.prototype, "connect");
 afterEach(() => expect(connect).not.toHaveBeenCalled());
 
-describe("the forms of a whole return, REDACT_IDS on", () => {
+describe("the forms of a whole return, local reading on", () => {
   it.each([
     ["with its fields", false],
     ["printed to a new file", true],
   ])(
-    "is read %s, goes out with tokens and is stored as it was filed",
+    "is read %s and the tokens resolve to the filed values",
     async (_, isPrint) => {
-      setAnswer(reader);
-      const { run, facts } = await importReturn(await wholeReturn(isPrint));
-      if (fault) throw fault;
-      expect(run).toMatchObject({ status: "completed", error: null });
-      expect(run.warnings.filter((line) => !line.startsWith("Detected tax year"))).toEqual([]);
-      /* Every page of the file was read and sent once to be sorted. */
-      const sorted = asked.filter(({ step }) => step === "triage").flatMap(({ pages }) => pages);
-      expect(sorted.sort((left, right) => left - right)).toEqual(
-        Array.from({ length: run.pageCount! }, (__, index) => index + 1),
-      );
-      for (const { body } of asked) expect(body).not.toMatch(PRIVATE);
+      const scope = { userId: crypto.randomUUID(), filingId: crypto.randomUUID() };
+      await createOwnerFiling({ ...scope, taxYear: 2025 });
+      const bytes = await wholeReturn(isPrint);
+      const read = await tokenizedPages(await createTokenizer(scope), bytes);
+      if ("refused" in read) throw new Error(read.refused);
+      const pages = read.pages.map((page) => page.number);
+      const count = (await PDFDocument.load(bytes)).getPageCount();
+      expect(pages).toEqual(Array.from({ length: count }, (__, index) => index + 1));
+      const texts = read.pages.map((page) => {
+        expect(page.refused).toBeUndefined();
+        expect(page.text).not.toMatch(PRIVATE);
+        return page.text;
+      });
+      const batch = triageBatchSchema.parse(triage({ pages, texts: ["", ...texts] }));
+      const { groups, formsDetected } = planExtractionGroups(batch.pages);
+      const bundle: ExtractedGroupBundle = {
+        federalEntities: [],
+        tokens: { input: 0, output: 0 },
+      };
+      for (const group of groups) {
+        const request = {
+          pages: group.pages,
+          texts: ["", ...group.pages.map((page) => texts[page - 1])],
+        };
+        const answer =
+          group.kind === "california_core"
+            ? readCalifornia(request)
+            : group.kind === "federal_entities"
+              ? readEntities(request)
+              : readCore(request);
+        mergeIntoBundle(bundle, group.kind, (await resolveDeep(scope, answer)).value);
+      }
+      const results = buildPriorYearFacts({
+        returnYear: 2025,
+        filename: "return.pdf",
+        groups,
+        formsDetected,
+        bundle,
+      });
+      const facts = new Map(results.map(({ key, value }) => [key, value]));
       expect(facts.get("prior_year_return.form_1040")).toEqual(FORM_1040);
       expect(facts.get("prior_year_return.form_540")).toMatchObject({ lines: { line71: 2200 } });
       expect(facts.get("prior_year_return.recurring_sources")).toMatchObject({
         childcareProviders: ["Sunflower Hill Preschool", "Lupe Arroyo"],
       });
-      expect(printed).toEqual([]);
     },
     60_000,
   );
