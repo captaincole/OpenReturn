@@ -3,12 +3,12 @@
  * and the request to the model. A scripted server stands in for the model and keeps what it gets.
  */
 import { PDFDocument } from "@cantoo/pdf-lib";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { $, browser, expect } from "@wdio/globals";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { renderPageAsImage } from "unpdf";
 import { fileWith, readerLimitCases } from "../../../cade/tests/unit/mastra/documents/pages.ts";
 import { invoke, openApp, openNewSampleReturn, reloadApp, screenshot } from "../support/app.ts";
 import { desktopDir } from "../support/paths.ts";
@@ -87,27 +87,25 @@ const setting = (key: string, value: string) =>
     params: [key, value],
   });
 
-/* Make the PNG in the test process. The packaged window has no dev server or /src modules. */
+/* A picture of the W-2 as it was taken. One drawn here from the PDF needs the computer's fonts. */
+const picture = (name: string) =>
+  readFileSync(join(desktopDir, "../cade/tests/fixtures/halvorsen_ng_2024/pictures", name));
 type Kind = "pdf" | "png" | "photo" | "packet" | "unreadable";
 async function sample(kind: Kind) {
   if (kind === "unreadable")
     return { name: "unreadable.png", type: "image/png", bytes: Buffer.from("No image here") };
   if (kind === "photo")
-    return {
-      name: "phone.jpg",
-      type: "image/jpeg",
-      bytes: readFileSync(
-        join(desktopDir, "../cade/tests/fixtures/halvorsen_ng_2024/pictures/photo.jpg"),
-      ),
-    };
-  const source = readFileSync(W2);
+    return { name: "phone.jpg", type: "image/jpeg", bytes: picture("photo.jpg") };
   if (kind === "png") {
-    const image = await renderPageAsImage(new Uint8Array(source), 1, {
-      canvasImport: () => import("@napi-rs/canvas"),
-      scale: 300 / 72,
-    });
-    return { name: "w2-halvorsen.png", type: "image/png", bytes: Buffer.from(image) };
+    const scan = await loadImage(picture("sideways-scan.jpg"));
+    const canvas = createCanvas(scan.width, scan.height);
+    const page = canvas.getContext("2d");
+    /* Less noise makes the PNG small enough for the driver. */
+    page.filter = "grayscale(1) contrast(3)";
+    page.drawImage(scan, 0, 0);
+    return { name: "w2-halvorsen.png", type: "image/png", bytes: canvas.toBuffer("image/png") };
   }
+  const source = readFileSync(W2);
   if (kind === "pdf") return { name: "w2-halvorsen.pdf", type: "application/pdf", bytes: source };
   const doc = await PDFDocument.create();
   const one = await PDFDocument.load(source);
