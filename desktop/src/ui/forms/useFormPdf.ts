@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { draftFilename } from "../../core/draftStatus";
+import { draftFilename, inputsChangedAt as inputsChangedNow } from "../../core/draftStatus";
 import type { FilingRecord, FilingStore } from "../../core/filingStore";
 import type {
   EngineEvaluationSummary,
@@ -8,14 +8,16 @@ import type {
   SerializedFormSummary,
 } from "../../engine/engineClient";
 import type { DesktopKernel } from "../../kernel/types";
+import { useObjectUrl } from "../useObjectUrl";
+import { useShown } from "../useShown";
+
+const problemText = (err: unknown) =>
+  `Render error: ${err instanceof Error ? err.message : String(err)}`;
+
+const ANSWER_CHANGED = "An answer changed while the form was filled. Fill it again.";
 
 function filledStatus(rendered: RenderedPdfResult): string {
   return `Filled in ${rendered.elapsedMs} ms · ${Math.round(rendered.pdfBytes.byteLength / 1024)} KB · ${rendered.warnings.length} warnings`;
-}
-
-function toObjectUrl(bytes: Uint8Array): string {
-  const blob = new Blob([bytes.slice().buffer], { type: "application/pdf" });
-  return URL.createObjectURL(blob);
 }
 
 function saveDraft(
@@ -43,48 +45,63 @@ interface FormPdfSource {
   summary: EngineEvaluationSummary | null;
   /** The last change of an answer: a PDF filled before it is not the current return. */
   inputsChangedAt: string | null;
+  /** Reads the return again: a draft was saved, or an answer changed. */
   onSavedDraft: () => void;
 }
 
-/** The filled PDF of the open form: its bytes, its object URL and the line that says what happened. */
+/* The engine fills from the return it computed last: null when that is not this one any more. */
+async function fill(
+  { kernel, engineClient }: FormPdfSource,
+  form: SerializedFormSummary,
+  taxYear: number,
+  stillOpen: () => boolean,
+) {
+  const blank = await kernel.blobs.loadBlankPdf(taxYear, form.relativeDir);
+  return stillOpen() ? engineClient.renderForm(form.formId, blank) : null;
+}
+
+/** The filled PDF of the open form: its bytes, a URL to show it, and the line that says what happened. */
 export function useFormPdf(
   source: FormPdfSource,
   activeForm: SerializedFormSummary | undefined,
   onFilled: () => void,
 ) {
-  const { kernel, store, filing, engineClient, summary, inputsChangedAt, onSavedDraft } = source;
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const { kernel, store, filing, summary, inputsChangedAt, onSavedDraft } = source;
   const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
   const [pdfStatus, setPdfStatus] = useState<string | null>(null);
   const [rendering, setRendering] = useState(false);
+  const pdfUrl = useObjectUrl(pdfBytes);
+  const returnShown = useShown(filing?.id);
+  const formShown = useShown(activeForm?.formId);
 
   useEffect(() => {
-    setPdfUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
     setPdfBytes(null);
     setPdfStatus(null);
   }, [activeForm?.formId, filing?.id, inputsChangedAt]);
 
   async function renderSelectedPdf() {
-    if (!activeForm || !summary) return;
+    if (!activeForm || !filing || summary?.filingId !== filing.id) return;
     setRendering(true);
     setPdfStatus(null);
     try {
-      const blank = await kernel.blobs.loadBlankPdf(summary.taxYear, activeForm.relativeDir);
-      const rendered = await engineClient.renderForm(activeForm.formId, blank);
-      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-      setPdfUrl(toObjectUrl(rendered.pdfBytes));
-      setPdfBytes(rendered.pdfBytes);
-      onFilled();
-      setPdfStatus(filledStatus(rendered));
-      if (filing) {
-        await saveDraft(store, filing, summary, activeForm, rendered.pdfBytes);
+      const stillOpen = () => returnShown(filing.id);
+      const rendered = await fill(source, activeForm, summary.taxYear, stillOpen);
+      if (!rendered) return;
+      /* A draft counts as current when it is newer than the last answer, so an old one is not kept. */
+      if ((await inputsChangedNow(filing.id)) !== inputsChangedAt) {
+        if (formShown(activeForm.formId)) setPdfStatus(ANSWER_CHANGED);
         onSavedDraft();
+        return;
       }
+      if (stillOpen() && formShown(activeForm.formId)) {
+        setPdfBytes(rendered.pdfBytes);
+        onFilled();
+        setPdfStatus(filledStatus(rendered));
+      }
+      await saveDraft(store, filing, summary, activeForm, rendered.pdfBytes);
+      onSavedDraft();
     } catch (err) {
-      setPdfStatus(`Render error: ${err instanceof Error ? err.message : String(err)}`);
+      if (formShown(activeForm.formId)) setPdfStatus(problemText(err));
     } finally {
       setRendering(false);
     }
@@ -92,10 +109,8 @@ export function useFormPdf(
 
   async function exportPdf() {
     if (!pdfBytes || !summary || !activeForm || !kernel.blobs.saveExportPdf) return;
-    const saved = await kernel.blobs.saveExportPdf(
-      draftFilename(summary, activeForm.formId),
-      pdfBytes,
-    );
+    const filename = draftFilename(summary, activeForm.formId);
+    const saved = await kernel.blobs.saveExportPdf(filename, pdfBytes);
     if (saved) setPdfStatus(`Exported to ${saved}`);
   }
 

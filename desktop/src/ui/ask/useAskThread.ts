@@ -4,7 +4,24 @@ import type { Jurisdiction } from "../../../../cade/src/mastra/canon/jurisdictio
 import { askQuestion, readAskThread, type AskTurn } from "../../core/askTurn";
 import type { AskThreadRecord, FilingStore } from "../../core/filingStore";
 import { modelErrorText } from "../format";
+import { useShown } from "../useShown";
 import { useElapsedSeconds } from "./useElapsedSeconds";
+
+/** The turns of the open thread. `isOpen` tells late work whether its thread is still open. */
+function useOpenTurns(threadId: string | null) {
+  const [turns, setTurns] = useState<AskTurn[]>([]);
+  const isOpen = useShown(threadId);
+  useEffect(() => {
+    if (!threadId) {
+      setTurns([]);
+      return;
+    }
+    void readAskThread(threadId).then((thread) => {
+      if (isOpen(threadId)) setTurns(thread?.turns ?? []);
+    });
+  }, [threadId, isOpen]);
+  return { turns, setTurns, isOpen };
+}
 
 export function useAskThread(
   store: FilingStore,
@@ -12,9 +29,11 @@ export function useAskThread(
   onThread: (threadId: string | null) => void,
 ) {
   const [threads, setThreads] = useState<AskThreadRecord[]>([]);
-  const [turns, setTurns] = useState<AskTurn[]>([]);
+  const { turns, setTurns, isOpen } = useOpenTurns(threadId);
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState("");
+  /* The thread of the running question; null for a new one. */
+  const [askedIn, setAskedIn] = useState<string | null>(null);
   const [steps, setSteps] = useState<string[]>([]);
   const elapsed = useElapsedSeconds(busy);
   const [error, setError] = useState<string | null>(null);
@@ -25,27 +44,22 @@ export function useAskThread(
     void refreshThreads();
   }, [refreshThreads]);
 
-  useEffect(() => {
-    if (!threadId) {
-      setTurns([]);
-      return;
-    }
-    void readAskThread(threadId).then((thread) => setTurns(thread?.turns ?? []));
-  }, [threadId]);
-
   async function ask(question: string, jurisdictions: Jurisdiction[]) {
     setBusy(true);
     setAsked(question);
+    setAskedIn(threadId);
     setSteps([]);
     setError(null);
     try {
       const onStage = (words: string) => setSteps((earlier) => [...earlier, words]);
       const thread = await askQuestion({ threadId, question, jurisdictions, onStage });
-      setTurns(thread.turns);
-      onThread(thread.id);
+      if (isOpen(threadId)) {
+        setTurns(thread.turns);
+        onThread(thread.id);
+      }
       await refreshThreads();
     } catch (err) {
-      setError(modelErrorText(err));
+      if (isOpen(threadId)) setError(modelErrorText(err));
     } finally {
       setBusy(false);
     }
@@ -57,5 +71,7 @@ export function useAskThread(
     setError(null);
   }
 
-  return { threads, turns, busy, asked, steps, elapsed, error, ask, startNew };
+  /* The running question belongs to the thread on the screen. */
+  const busyHere = busy && askedIn === threadId;
+  return { threads, turns, busy, busyHere, asked, steps, elapsed, error, ask, startNew };
 }

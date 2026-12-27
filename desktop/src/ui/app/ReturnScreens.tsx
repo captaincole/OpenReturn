@@ -51,10 +51,20 @@ export function ReturnScreens(props: {
         />
       )}
       {section === "chat" && filing && (
-        <ChatWorkspace key={filing.id} filing={filing} conversation="return" {...chatProps} />
+        <ChatWorkspace
+          key={`${filing.id}::return`}
+          filing={filing}
+          conversation="return"
+          {...chatProps}
+        />
       )}
       {section === "deductions" && filing && (
-        <ChatWorkspace key={filing.id} filing={filing} conversation="deductions" {...chatProps} />
+        <ChatWorkspace
+          key={`${filing.id}::deductions`}
+          filing={filing}
+          conversation="deductions"
+          {...chatProps}
+        />
       )}
       {section === "forms" && (
         <FormsView

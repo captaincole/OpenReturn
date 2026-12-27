@@ -1,5 +1,5 @@
 /* One conversation with Cade: its stored messages, and the turn that runs now. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { workSignal } from "../../../../cade/src/mastra/returnWork";
 import { runAgentTurn } from "../../core/agent";
 import { cadeAgent } from "../../core/cade";
@@ -26,17 +26,43 @@ interface ConversationOptions {
   onStateMutated: () => Promise<unknown>;
 }
 
+/*
+ * The turns that run now, by conversation. A turn goes on when its screen closes, so the
+ * screen that opens next waits for it, and nobody starts a second one beside it.
+ */
+const turnsInWork = new Map<string, Promise<void>>();
+
+async function inWork(threadId: string, turn: Promise<void>): Promise<void> {
+  turnsInWork.set(threadId, turn);
+  try {
+    await turn;
+  } finally {
+    turnsInWork.delete(threadId);
+  }
+}
+
+function useScreenOpen() {
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
+  return open;
+}
+
 function useStoredMessages(
   memory: ThreadMemoryStore,
   threadId: string,
   { filing, conversation, onPlanChanged }: ConversationOptions,
 ) {
   const [messages, setMessages] = useState<DisplayMsg[]>([]);
+  const [waiting, setWaiting] = useState(false);
   useEffect(() => {
     let active = true;
-    void (async () => {
-      await memory.ensureTables();
-      await memory.ensureThread(threadId, filing.id, conversation);
+    const running = turnsInWork.get(threadId);
+    const show = async () => {
       const [rows, wm] = await Promise.all([
         memory.listMessages(threadId),
         memory.getWorkingMemory(threadId),
@@ -44,12 +70,22 @@ function useStoredMessages(
       if (!active) return;
       onPlanChanged(wm.plan);
       setMessages(displayedMessages(rows));
+    };
+    void (async () => {
+      setWaiting(running !== undefined);
+      await memory.ensureTables();
+      await memory.ensureThread(threadId, filing.id, conversation);
+      await show();
+      if (!running) return;
+      await running;
+      await show();
+      if (active) setWaiting(false);
     })();
     return () => {
       active = false;
     };
   }, [memory, threadId, filing.id, conversation, onPlanChanged]);
-  return [messages, setMessages] as const;
+  return { messages, setMessages, waiting };
 }
 
 async function saveAttachment(store: FilingStore, filingId: string, attached: AttachedFile) {
@@ -65,22 +101,27 @@ async function saveAttachment(store: FilingStore, filingId: string, attached: At
   return { documentId: saved.id, filename: saved.filename };
 }
 
+/* What Cade gets, and what the conversation shows. */
+function wordsOf(text: string, attached: AttachedFile | null) {
+  const filename = attached?.file.name;
+  const userText = text || `I uploaded ${filename ?? "a document"} — please review and record it.`;
+  return { userText, shownText: filename ? `[Attached ${filename}]\n${userText}` : userText };
+}
+
 export function useCadeConversation(options: ConversationOptions) {
   const { kernel, store, filing, conversation, cadeModel, onPlanChanged, onStateMutated } = options;
   const threadId = `${filing.id}::${conversation}`;
   const memory = useMemo(() => new ThreadMemoryStore(kernel.db), [kernel.db]);
-  const [messages, setMessages] = useStoredMessages(memory, threadId, options);
+  const { messages, setMessages, waiting } = useStoredMessages(memory, threadId, options);
   const [busy, setBusy] = useState(false);
+  const screenOpen = useScreenOpen();
 
-  async function send(text: string, attached: AttachedFile | null) {
-    setBusy(true);
+  async function runTurn(text: string, attached: AttachedFile | null) {
     try {
       const attachment = attached ? await saveAttachment(store, filing.id, attached) : undefined;
       if (attached) await onStateMutated();
 
-      const userText =
-        text || `I uploaded ${attached?.file.name ?? "a document"} — please review and record it.`;
-      const shownText = attached ? `[Attached ${attached.file.name}]\n${userText}` : userText;
+      const { userText, shownText } = wordsOf(text, attached);
       const replyId = `stream-${Date.now()}`;
       setMessages((prev) => [
         ...prev,
@@ -104,16 +145,20 @@ export function useCadeConversation(options: ConversationOptions) {
       });
 
       const wm = await memory.getWorkingMemory(threadId);
-      onPlanChanged(wm.plan);
+      if (screenOpen.current) onPlanChanged(wm.plan);
       await onStateMutated();
     } catch (err) {
       if (workSignal(filing.id).aborted) return;
       const content = `Error: ${modelErrorText(err)}`;
       setMessages((prev) => [...prev, { id: `err-${Date.now()}`, role: "assistant", content }]);
-    } finally {
-      setBusy(false);
     }
   }
 
-  return { messages, busy, send };
+  async function send(text: string, attached: AttachedFile | null) {
+    setBusy(true);
+    await inWork(threadId, runTurn(text, attached));
+    setBusy(false);
+  }
+
+  return { messages, busy: busy || waiting, send };
 }
