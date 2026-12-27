@@ -25,25 +25,31 @@ const STAGE_WORDS = {
   answering: "Reading the passages and writing the answer",
 } as const;
 
-async function openTurn(
-  threadId: string | null,
-  question: string,
-  jurisdictions: Jurisdiction[],
-): Promise<{ threadId: string; turnId: string }> {
-  if (threadId === null) return createAskThread(LOCAL_USER_ID, question, jurisdictions);
-  const added = await addAskTurn(LOCAL_USER_ID, threadId, question, jurisdictions);
-  if ("error" in added) throw new Error("This conversation is still answering a question.");
-  return { threadId, turnId: added.turnId };
-}
-
-/** Asks one question, in a new conversation or as a follow-up, and returns the conversation. */
-export async function askQuestion(args: {
-  threadId: string | null;
+interface Question {
+  threadId: string;
+  turnId: string;
+  /** The question begins its conversation; else it is a follow-up. */
+  first: boolean;
   question: string;
   jurisdictions: Jurisdiction[];
-  onStage: (words: string) => void;
-}): Promise<AskThread> {
-  const { threadId, turnId } = await openTurn(args.threadId, args.question, args.jurisdictions);
+}
+
+async function openTurn(asked: Question): Promise<void> {
+  const { threadId, turnId, first, question, jurisdictions } = asked;
+  if (first) {
+    await createAskThread(LOCAL_USER_ID, question, jurisdictions, { threadId, turnId });
+    return;
+  }
+  const added = await addAskTurn(LOCAL_USER_ID, threadId, question, jurisdictions, turnId);
+  if ("error" in added) throw new Error("This conversation is still answering a question.");
+}
+
+/** Asks one question, and returns its conversation. */
+export async function askQuestion(
+  args: Question & { onStage: (words: string) => void },
+): Promise<AskThread> {
+  const { threadId, turnId } = args;
+  await openTurn(args);
   onAskStage((stage) => args.onStage(STAGE_WORDS[stage]));
   try {
     await runAskTurn({ userId: LOCAL_USER_ID, threadId, turnId });

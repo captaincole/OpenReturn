@@ -10,7 +10,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 /* The desktop screens that have a view model. A screen that gets one joins the list. */
 const DESKTOP_VIEWS_WITH_A_VIEW_MODEL = [
   "desktop/src/ui/{ChatWorkspace,FormsView,DeductionReplies,DeductionsStrip,UploadCards}.tsx",
-  "desktop/src/ui/{chat,forms}/**/*.{ts,tsx}",
+  "desktop/src/ui/{DocumentsView,AskView,AskAnswer,AnalyzeView}.tsx",
+  "desktop/src/ui/{chat,forms,documents,ask,analyze}/**/*.{ts,tsx}",
 ];
 
 export default [
