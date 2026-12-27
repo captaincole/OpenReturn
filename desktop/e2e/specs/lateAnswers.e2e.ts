@@ -100,7 +100,7 @@ describe("work that ends late", () => {
       });
     }, filing);
     await $("button=Filling PDF…").waitForExist({ reverse: true });
-    await browser.pause(300);
+    await browser.waitUntil(() => mainHas("An answer changed while the form was filled"));
     expect((await drafts(filing)).length).toBe(before);
     expect(await $$("main iframe").length).toBe(0);
   });
