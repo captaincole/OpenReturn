@@ -5,6 +5,7 @@
  *   npm run sandbox            in one terminal, started with a model key
  *   npm run pictures
  *
+ * Use a sandbox that holds no return yet: a picture shows every return of the sidebar.
  * With no key, the two pictures that need an answer of the model stay as they are.
  */
 import { copyFileSync, existsSync, rmSync } from "node:fs";
