@@ -1,9 +1,13 @@
 /* The question Canon works on now, with the steps it has taken. */
-export function QuestionProgress(props: { asked: string; steps: string[]; elapsed: number }) {
-  const { asked, steps, elapsed } = props;
+import type { RunningQuestion } from "../../core/state/questions";
+import { useElapsedSeconds } from "../useElapsedSeconds";
+
+export function QuestionProgress({ running }: { running: RunningQuestion }) {
+  const { question, steps, startedAt } = running;
+  const elapsed = useElapsedSeconds(startedAt);
   return (
     <article className="space-y-3">
-      <div className="text-[17px] font-semibold">{asked}</div>
+      <div className="text-[17px] font-semibold">{question}</div>
       <div
         className="rounded-xl border px-4 py-3.5"
         style={{ background: "var(--bg-panel)", borderColor: "var(--border-hairline)" }}

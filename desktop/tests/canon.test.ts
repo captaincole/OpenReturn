@@ -93,6 +93,8 @@ async function openReturn(answers: Record<string, unknown>) {
 
 afterEach(() => vi.restoreAllMocks());
 
+const FIRST_QUESTION = { threadId: "thread-1", turnId: "turn-1", first: true };
+
 describe("Ask The Tax Code", () => {
   const ANSWERS = {
     namedDocuments: { queries: ["standard deduction single 2025"], namedDocuments: [] },
@@ -116,7 +118,7 @@ describe("Ask The Tax Code", () => {
     connectCanon(kernel, MODEL);
     const stages: string[] = [];
     const thread = await askQuestion({
-      threadId: null,
+      ...FIRST_QUESTION,
       question: "What is the 2025 standard deduction for a single filer?",
       jurisdictions: ["federal"],
       onStage: (words) => stages.push(words),
@@ -133,7 +135,7 @@ describe("Ask The Tax Code", () => {
     const { kernel } = await openReturn(ANSWERS);
     connectCanon(kernel, null);
     const thread = await askQuestion({
-      threadId: null,
+      ...FIRST_QUESTION,
       question: "What is the standard deduction?",
       jurisdictions: ["federal", "CA"],
       onStage: () => {},

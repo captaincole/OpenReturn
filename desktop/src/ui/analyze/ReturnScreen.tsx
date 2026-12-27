@@ -1,45 +1,36 @@
 /* One studied return: its picture, the questions about it, and what to do with the file. */
-import { useMemo, useState } from "react";
-import type { ShelfDocument } from "../../core/documentShelf";
-import { filedReturnIn } from "../../core/filedReturn";
-import { lastYearPicture } from "../../core/lastYearPicture";
-import type { StudyMessage, StudyState } from "../../core/returnStudy";
+import { useState } from "react";
+import type { AnalyzeScreenActions, OpenStudy } from "../../viewModels/analyzeScreen";
 import { formatBytes } from "../format";
 import { TaxPictureView } from "../TaxPictureView";
 import { Conversation } from "./Conversation";
 import { Notice } from "./Notice";
 
+const SMALL_BUTTON = "desktop-btn h-8 px-2.5 text-[12.5px]";
+
 function ReturnHeader(props: {
-  document: ShelfDocument;
-  state: StudyState;
-  canRead: boolean;
+  study: OpenStudy;
   onReadAgain: () => void;
   onMarkOwn: () => void;
   onRemove: () => void;
 }) {
-  const { document, state } = props;
+  const { study } = props;
   return (
     <header className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[24px] font-semibold tracking-tight">
-          {state.kind === "ready" ? state.title : document.filename}
-        </h1>
+        <h1 className="text-[24px] font-semibold tracking-tight">{study.title}</h1>
         <p className="mt-1 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
-          {document.filename} · {formatBytes(document.sizeBytes)} · kept apart from your own taxes
+          {study.filename} · {formatBytes(study.sizeBytes)} · kept apart from your own taxes
         </p>
       </div>
       <div className="flex shrink-0 gap-2">
-        <button
-          onClick={props.onReadAgain}
-          disabled={!props.canRead}
-          className="desktop-btn h-8 px-2.5 text-[12.5px]"
-        >
+        <button onClick={props.onReadAgain} disabled={!study.canRead} className={SMALL_BUTTON}>
           Read again
         </button>
-        <button onClick={props.onMarkOwn} className="desktop-btn h-8 px-2.5 text-[12.5px]">
+        <button onClick={props.onMarkOwn} disabled={!study.canTakeAway} className={SMALL_BUTTON}>
           This is my own return
         </button>
-        <button onClick={props.onRemove} className="desktop-btn h-8 px-2.5 text-[12.5px]">
+        <button onClick={props.onRemove} disabled={!study.canTakeAway} className={SMALL_BUTTON}>
           Remove
         </button>
       </div>
@@ -88,72 +79,55 @@ function ConfirmRemove(props: { onConfirm: () => void; onCancel: () => void }) {
 }
 
 export function ReturnScreen(props: {
-  document: ShelfDocument;
-  state: StudyState;
+  study: OpenStudy;
+  /** The work that goes on now, in words. */
   working: string | null;
-  modelReady: boolean;
-  messages: StudyMessage[];
-  answering: string | null;
-  error: string | null;
-  onBack: () => void;
-  onReadAgain: () => void;
-  onMarkOwn: () => void;
-  onRemove: () => void;
-  onAsk: (question: string) => void;
+  actions: AnalyzeScreenActions;
 }) {
-  const { document, state } = props;
+  const { study, working, actions } = props;
   const [confirm, setConfirm] = useState<"own" | "remove" | null>(null);
-  const picture = useMemo(
-    () =>
-      state.kind === "ready"
-        ? lastYearPicture(filedReturnIn(state.reading.input)?.facts ?? [], "other")
-        : null,
-    [state],
-  );
 
   return (
     <div className="mx-auto max-w-[980px] space-y-7 px-8 py-8">
       <button
-        onClick={props.onBack}
+        onClick={actions.close}
         className="text-[13.5px]"
         style={{ color: "var(--text-secondary)" }}
       >
         ← All returns
       </button>
       <ReturnHeader
-        document={document}
-        state={state}
-        canRead={props.modelReady && props.working === null}
-        onReadAgain={props.onReadAgain}
+        study={study}
+        onReadAgain={actions.readAgain}
         onMarkOwn={() => setConfirm("own")}
         onRemove={() => setConfirm("remove")}
       />
 
       {confirm === "own" && (
-        <ConfirmOwn onConfirm={props.onMarkOwn} onCancel={() => setConfirm(null)} />
+        <ConfirmOwn onConfirm={actions.markOwn} onCancel={() => setConfirm(null)} />
       )}
       {confirm === "remove" && (
-        <ConfirmRemove onConfirm={props.onRemove} onCancel={() => setConfirm(null)} />
+        <ConfirmRemove onConfirm={actions.remove} onCancel={() => setConfirm(null)} />
       )}
 
-      {props.working && <Notice>{props.working}</Notice>}
-      {!props.working && state.kind === "problem" && (
+      {working && <Notice>{working}</Notice>}
+      {!working && study.result === "problem" && (
         <Notice>
-          <span style={{ color: "var(--danger-fg)" }}>{state.problem}</span>
+          <span style={{ color: "var(--danger-fg)" }}>{study.problem}</span>
         </Notice>
       )}
-      {!props.working && state.kind === "waiting" && (
+      {!working && study.result === "waiting" && (
         <Notice>This file is not read yet. Press &quot;Read again&quot;.</Notice>
       )}
 
-      {picture && <TaxPictureView data={picture} />}
+      {study.picture && <TaxPictureView data={study.picture} />}
 
-      {state.kind === "ready" && (
+      {study.canAsk && (
         <Conversation
-          messages={props.messages}
-          answering={props.answering}
-          error={props.error}
-          onAsk={props.onAsk}
+          messages={study.messages}
+          answering={study.answering}
+          error={study.chatProblem}
+          onAsk={actions.ask}
         />
       )}
     </div>

@@ -42,6 +42,28 @@ export class StateCell<T> implements Readable<T> {
 
 type ReadablesOf<Values extends unknown[]> = { [At in keyof Values]: Readable<Values[At]> };
 
+/** The value of the readable that `choose` picks for the source's value now. */
+export function following<S, T>(
+  source: Readable<S>,
+  choose: (value: S) => Readable<T>,
+): Readable<T> {
+  return {
+    get: () => choose(source.get()).get(),
+    subscribe(listener) {
+      let stop = choose(source.get()).subscribe(listener);
+      const stopSource = source.subscribe(() => {
+        stop();
+        stop = choose(source.get()).subscribe(listener);
+        listener();
+      });
+      return () => {
+        stop();
+        stopSource();
+      };
+    },
+  };
+}
+
 /** A value made from others. It is made again only when one of them changed. */
 export function derived<Values extends unknown[], T>(
   sources: readonly [...ReadablesOf<Values>],
