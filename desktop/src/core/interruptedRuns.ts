@@ -3,7 +3,7 @@
  * would say "running" forever. At startup each such row is closed: a decision goes back in
  * line for its review (review_unreached), and a question shows that it was interrupted.
  */
-import { getAppDb } from "../../../cade/src/mastra/db/appDb";
+import { getAppDb } from "../../../cade/src/db/appDb";
 
 const WHY = "The app closed before this finished.";
 

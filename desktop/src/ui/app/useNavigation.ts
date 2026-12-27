@@ -1,7 +1,9 @@
 /* Where the person is: the screen, and what is open or selected on each screen. */
 import { useCallback, useState } from "react";
+import { StateCell } from "../../core/state/readable";
 import type { LedgerTab } from "../LedgerView";
 import { useLawTrail } from "../useLawTrail";
+import { useReadable } from "../useViewModel";
 import type { NavSection } from "./sections";
 
 export type Navigation = ReturnType<typeof useNavigation>;
@@ -12,7 +14,8 @@ export function useNavigation() {
   const [ledgerTab, setLedgerTab] = useState<LedgerTab>("facts");
   const [askThreadId, setAskThreadId] = useState<string | null>(null);
   const [openEval, setOpenEval] = useState<string | null>(null);
-  const [selectedFormId, setSelectedFormId] = useState<string>("form-1040");
+  const [selectedForm] = useState(() => new StateCell("form-1040"));
+  const selectedFormId = useReadable(selectedForm);
   const [selectedDecisionId, setSelectedDecisionId] = useState<string | null>(null);
 
   /*
@@ -40,8 +43,9 @@ export function useNavigation() {
     setAskThreadId,
     openEval,
     setOpenEval,
+    selectedForm,
     selectedFormId,
-    setSelectedFormId,
+    setSelectedFormId: selectedForm.set,
     selectedDecisionId,
     setSelectedDecisionId,
   };

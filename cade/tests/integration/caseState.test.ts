@@ -6,7 +6,7 @@ import {
 } from "@openreturn/engine/facts";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { describe, expect, it } from "vitest";
-import { buildCaseStateForScenario } from "../../src/mastra/tools/core/caseState";
+import { buildCaseStateForScenario } from "../../src/tools/core/caseState";
 
 const alexScenario = await loadScenario("alex");
 

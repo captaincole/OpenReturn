@@ -1,6 +1,6 @@
 /* Where the person writes a question, and picks the texts to search. */
 import { useState } from "react";
-import type { Jurisdiction } from "../../../../cade/src/mastra/canon/jurisdictions";
+import type { Jurisdiction } from "../../../../cade/src/canon/jurisdictions";
 
 function jurisdictionsToSearch(federalOn: boolean, caOn: boolean): Jurisdiction[] {
   const out: Jurisdiction[] = [];

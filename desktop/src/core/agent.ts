@@ -1,14 +1,13 @@
 /*
- * Mastra-free Cade Agent Loop (~145 LOC).
+ * One turn of Cade: calls the model, runs the tools it asks for, and calls it again.
  *
- * Replaces @mastra/core/agent + @mastra/memory + ToolSearchProcessor:
  * - Persists messages, working memory (plan), and lazily loaded tools in app.db.
  * - Streams text deltas & tool-call events directly to the React UI.
  * - Supports dynamic skill loading (`load_skill`) & lazy tool activation (`load_tool`).
  * - Easy for any user + coding LLM to inspect, customize, or extend.
  */
 
-import { workSignal } from "../../../cade/src/mastra/returnWork";
+import { workSignal } from "../../../cade/src/returnWork";
 import type { DesktopKernel } from "../kernel/types";
 import { fileLoader, rememberFile, withFiles } from "./conversationFiles";
 import {
