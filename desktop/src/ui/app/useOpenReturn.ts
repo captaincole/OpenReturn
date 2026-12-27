@@ -70,19 +70,30 @@ function firstNameIn(facts: TaxFactRow[]): string | null {
   return typeof fact?.value === "string" ? fact.value : null;
 }
 
+const uploadOf = async (file: File) => ({
+  name: file.name,
+  type: file.type,
+  bytes: new Uint8Array(await file.arrayBuffer()),
+});
+
 export function useOpenReturn(services: AppServices, activeFiling: FilingRecord | null) {
   const { store, engineClient } = services;
   const [records, setRecords] = useState<ReturnRecords>(NO_RECORDS);
   const [summary, setSummary] = useState<EngineEvaluationSummary | null>(null);
   const [plan, setPlan] = useState<PlanItem[]>([]);
 
+  const clear = useCallback(() => {
+    setRecords(NO_RECORDS);
+    setSummary(null);
+    setPlan([]);
+  }, []);
+
   /* The return on the screen. A refresh that ends after another return opened shows nothing. */
   const shownFilingId = useRef<string | null>(null);
   const refresh = useCallback(
     async (filing: FilingRecord | null): Promise<EngineEvaluationSummary | null> => {
       if (!filing) {
-        setRecords(NO_RECORDS);
-        setSummary(null);
+        clear();
         return null;
       }
       const { records: read, inputs } = await readRecords(store, filing);
@@ -94,21 +105,22 @@ export function useOpenReturn(services: AppServices, activeFiling: FilingRecord 
       setSummary(evaluated);
       return evaluated;
     },
-    [store, engineClient],
+    [store, engineClient, clear],
   );
 
   useEffect(() => {
-    shownFilingId.current = activeFiling?.id ?? null;
+    const filingId = activeFiling?.id ?? null;
+    /* Nothing of the earlier return stays on the screen while this one loads. */
+    if (shownFilingId.current !== filingId) clear();
+    shownFilingId.current = filingId;
     void refresh(activeFiling);
-  }, [activeFiling, refresh]);
+  }, [activeFiling, refresh, clear]);
 
   const refreshActive = useCallback(() => refresh(activeFiling), [refresh, activeFiling]);
 
   async function attachRequiredDoc(attachmentKey: string, file: File) {
     if (!activeFiling) return;
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const upload = { name: file.name, type: file.type, bytes };
-    await attachToReturn(store, activeFiling, attachmentKey, upload);
+    await attachToReturn(store, activeFiling, attachmentKey, await uploadOf(file));
     await refresh(activeFiling);
   }
 
