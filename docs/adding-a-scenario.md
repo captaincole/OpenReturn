@@ -77,11 +77,11 @@ model.
 
 - **5a. Fact kind.** The row shape and key rules, in
   `engine/src/facts/kinds/`, exported from `facts/index.ts`.
-- **5b. Ingest tool.** A typed tool in `cade/src/mastra/tools/ingest/` (see
+- **5b. Ingest tool.** A typed tool in `cade/src/tools/ingest/` (see
   `ingest1099R.ts`) that writes the facts.
 - **5c. Cade skill.** Attach the tool (`tools: { ... }`) and its document rules
-  to a skill in `cade/src/mastra/skills/` and register that skill in
-  `cade/src/mastra/skills/index.ts` (`ingestTools` picks up its tools automatically).
+  to a skill in `cade/src/skills/` and register that skill in
+  `cade/src/skills/index.ts` (`ingestTools` picks up its tools automatically).
 - **5d. The app.** Give the document to Cade in the desktop app
   (`npm run desktop`), and check each value in the return's Ledger.
 

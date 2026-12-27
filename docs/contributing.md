@@ -25,10 +25,10 @@ If you want to get setup locally to be able to add capabilities to this system t
 
 ### Understanding The Agent
 
-Cade's tools, skills and workflows are written with a few building blocks of the [Mastra](https://mastra.ai/docs) framework, and the desktop app runs them. To see what the agent did, open the return's Ledger in the app. Its Activity tab shows each model call and each tool of a turn, and a decision shows Canon's audit trail. There are two core concepts:
+Cade's tools, skills and workflows are plain TypeScript with no agent framework, and the desktop app runs them. To see what the agent did, open the return's Ledger in the app. Its Activity tab shows each model call and each tool of a turn, and a decision shows Canon's audit trail. There are two core concepts:
 
 * Agent Setup: Cade uses either a model on your computer or a cloud model. You choose the model on the app's Settings screen. 
-* Workflows: We have developed several workflows that help us reduce context and verify that what Cade is saying is actually based in facts. See the `cade/src/mastra/workflows` (and Canon's `canon/src/mastra/workflows`) to learn more about workflows
+* Workflows: We have developed several workflows that help us reduce context and verify that what Cade is saying is actually based in facts. See the `cade/src/workflows` (and Canon's `canon/src/workflows`) to learn more about workflows
 
 ### Testing your change
 
