@@ -137,6 +137,7 @@ npm --prefix desktop test                   # Vitest over real SQLite; no model
 cargo test --manifest-path desktop/src-tauri/Cargo.toml   # the kernel; run `npm --prefix desktop run build` once before
 npm --prefix desktop run e2e                # drives the real window; no model
 npm run sandbox                             # a copy of the app with its own empty data; runs no test; e2e, intake and evals use it
+npm run sandbox:restart                     # builds the Rust side again and opens a new window in that sandbox, with the key it started with
 npm --prefix desktop run e2e:intake         # Alex and Madison, whole intakes with a real model, in a window that has a key
 npm run eval:ingest                         # how well a model reads documents; drives the Evals tab of the sandbox (desktop/evals/README.md)
 npm run eval:prior-year                     # the same for a filed return. A person presses Start on the tab instead
@@ -199,8 +200,8 @@ We're building agent + UI together. When changes touch both, expect to:
 After a change to a screen, a tool, or anything the page runs, drive the real window. Tests in Node cannot see an error that only a WebView has.
 
 - `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
-- A flow with a model needs a key. Ask Andrew to start `npm run sandbox` with one, then run `npm --prefix desktop run e2e:intake`, or your own spec, against that window. Never read the key. Its data folder is emptied at each start.
-- The sandbox may be Andrew's: do not stop it. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
+- **A flow with a model uses the one sandbox that Andrew starts with a key,** from the worktree `.claude/worktrees/sandbox`. Its branch, `sandbox`, stays on this computer and holds `main` plus the pull requests under test. To test a pull request: reset that branch to `origin/main`, merge the pull request into it, run `npm ci` if a lockfile changed, then `npm run sandbox:restart` in that folder. Run `npm --prefix desktop run e2e:intake`, or your own spec, from there. Say so before you change what the window runs: a page reload stops its work, and a restart empties its data. Never read the key.
+- **Never stop the sandbox.** The key is in the command that Andrew started, so a stop asks for it again and `sandbox:restart` does not. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
 - **A covered or minimized window gets no frames, and its timers run about 3 times a second** (macOS). Work in the page must wait for neither: a person starts Cade and goes to another app. Drawing goes through `drawEvenCovered` (`desktop/src/core/coveredWindow.ts`): no screen runs an animation loop of its own. Forms go through `engine/src/render/pdfIo.ts`, in a worker also when Cade makes them (`cade/src/fillForms.ts`, `setFormFiller`), so the window does not freeze.
 - A window behind others pauses its color transitions. `screenshot()` in `desktop/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
 
