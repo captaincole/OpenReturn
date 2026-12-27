@@ -1,9 +1,6 @@
 /*
- * How the desktop bundles Cade's and Canon's own code (cade/src/mastra, canon/src) for the
- * WebView.
+ * How the desktop bundles Cade's and Canon's own code (cade/src, canon/src) for the WebView.
  *
- * - Mastra's agent, tool, skill, request-context and workflow
- *   modules become the small stand-ins in src/shims/mastra.
  * - Modules that need Node (files, the library files)
  *   become the files in src/cadeHost and src/canonHost with the same exports.
  * - Node built-ins imported by cade/, canon/ or engine/ become stubs: they are only
@@ -16,19 +13,11 @@ import type { Plugin } from "vite";
 
 const desktop = __dirname;
 const repo = resolve(desktop, "..");
-const cade = resolve(repo, "cade/src/mastra");
+const cade = resolve(repo, "cade/src");
 const shims = resolve(desktop, "src/shims");
 const host = resolve(desktop, "src/cadeHost");
 const canon = resolve(repo, "canon/src");
 const canonHost = resolve(desktop, "src/canonHost");
-
-const bareModules: Record<string, string> = {
-  "@mastra/core/agent": resolve(shims, "mastra/agent.ts"),
-  "@mastra/core/tools": resolve(shims, "mastra/tools.ts"),
-  "@mastra/core/skills": resolve(shims, "mastra/skills.ts"),
-  "@mastra/core/request-context": resolve(shims, "mastra/requestContext.ts"),
-  "@mastra/core/workflows": resolve(shims, "mastra/workflows.ts"),
-};
 
 const nodeModulesForShared: Record<string, string> = {
   "node:fs": resolve(shims, "nodeFsStub.ts"),
@@ -53,7 +42,6 @@ export function cadeBundlePlugin(): Plugin {
     name: "openreturn-cade-bundle",
     enforce: "pre",
     async resolveId(source, importer, options) {
-      if (bareModules[source]) return bareModules[source];
       if (importer && nodeModulesForShared[source]) {
         if (sharedRoots.some((root) => importer.startsWith(root))) {
           return nodeModulesForShared[source];

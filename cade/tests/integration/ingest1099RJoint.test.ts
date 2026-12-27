@@ -9,7 +9,6 @@
  * (irs-1040-inst-2025::sec::line-25b-form-s-1099::b01).
  */
 
-import { RequestContext } from "@mastra/core/request-context";
 import type { EvaluatedScenario } from "@openreturn/engine";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { mkdtempSync } from "node:fs";
@@ -17,18 +16,18 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
-import type { CadeRequestContext } from "../../src/mastra/server/requestContext";
+import type { CadeRequestContext } from "../../src/tool";
 
 /* Set before the db modules load: they read the paths when they first open. */
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-1099r-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
 process.env.DOCUMENTS_PATH = path.join(dir, "documents");
 
-const filings = await import("../../src/mastra/db/filings");
-const taxFacts = await import("../../src/mastra/db/taxFacts");
-const decisions = await import("../../src/mastra/db/aiDecisions");
-const { loadAndEvaluateScenario } = await import("../../src/mastra/loadScenario");
-const { ingest1099R } = await import("../../src/mastra/tools/ingest/ingest1099R");
+const filings = await import("../../src/db/filings");
+const taxFacts = await import("../../src/db/taxFacts");
+const decisions = await import("../../src/db/aiDecisions");
+const { loadAndEvaluateScenario } = await import("../../src/loadScenario");
+const { ingest1099R } = await import("../../src/tools/ingest/ingest1099R");
 
 /* A made-up couple filing jointly, with no Form 1099-R of their own. */
 const base = await loadScenario("vilnar");
@@ -36,7 +35,7 @@ const YEAR = base.taxYear;
 
 interface Filing {
   scope: { userId: string; filingId: string };
-  context: { requestContext: RequestContext<CadeRequestContext> };
+  context: { requestContext: CadeRequestContext };
 }
 
 async function jointFiling(userId: string): Promise<Filing> {
@@ -68,10 +67,10 @@ async function jointFiling(userId: string): Promise<Filing> {
       confidence: row.confidence,
     });
   }
-  const requestContext = new RequestContext<CadeRequestContext>([
-    ["userId", userId],
-    ["userEmail", `${userId}@example.test`],
-  ]);
+  const requestContext = {
+    userId: userId,
+    userEmail: `${userId}@example.test`,
+  } satisfies CadeRequestContext;
   return { scope, context: { requestContext } };
 }
 

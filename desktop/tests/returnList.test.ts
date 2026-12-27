@@ -3,7 +3,7 @@
  * its rows and files with it, and nothing of another return changes.
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import { workSignal } from "../../cade/src/mastra/returnWork";
+import { workSignal } from "../../cade/src/returnWork";
 import { connectCade } from "../src/core/cade";
 import { DocumentShelf } from "../src/core/documentShelf";
 import { FilingStore, newReturnTitle, type FilingRecord } from "../src/core/filingStore";
