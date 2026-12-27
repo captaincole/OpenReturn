@@ -12,6 +12,7 @@ import type { AppServices } from "./useAppServices";
 import type { Models } from "./useModels";
 import type { Navigation } from "./useNavigation";
 import type { OpenReturn } from "./useOpenReturn";
+import { usePlan } from "./usePlan";
 import type { ReturnCards } from "./useReturnCards";
 import type { Returns } from "./useReturns";
 import type { SettingsState } from "./useSettings";
@@ -38,6 +39,7 @@ export function MainPane(props: {
   const { services, nav, panes, startup, models, canonReady, returns, openReturn } = props;
   const { section, setSection } = nav;
   const { activeFiling } = returns;
+  const plan = usePlan(services.model, activeFiling, section);
   const inspectorShown = panes.inspectorOpen && INSPECTOR_SECTIONS.includes(section);
 
   return (
@@ -70,7 +72,6 @@ export function MainPane(props: {
             nav={nav}
             filing={activeFiling}
             openReturn={openReturn}
-            models={models}
             documentsToUse={props.shelfSummary.documentsToUse}
           />
           <DocumentScreens
@@ -106,7 +107,7 @@ export function MainPane(props: {
             store={services.store}
             filing={activeFiling}
             summary={openReturn.summary}
-            plan={openReturn.plan}
+            plan={plan}
             openQuestions={openReturn.openQuestions}
             decisions={openReturn.decisions}
             selectedDecisionId={nav.selectedDecisionId}

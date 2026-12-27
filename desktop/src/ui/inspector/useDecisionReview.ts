@@ -22,7 +22,13 @@ export function useDecisionReview(
       setReviewRuns([]);
       return;
     }
-    void store.getReviewRuns(selectedDecision.id).then(setReviewRuns);
+    let active = true;
+    void store.getReviewRuns(selectedDecision.id).then((runs) => {
+      if (active) setReviewRuns(runs);
+    });
+    return () => {
+      active = false;
+    };
   }, [store, selectedDecision]);
 
   /* A review on demand: the same queue that a new decision goes in. */

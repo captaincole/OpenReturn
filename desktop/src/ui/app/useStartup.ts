@@ -44,13 +44,8 @@ export function useStartup(
   useEffect(() => {
     let active = true;
     void (async () => {
-      try {
-        await connectCade(kernel);
-        setFormFiller(cardEngine.fillForCade);
-      } catch (err) {
-        if (active) setStartupError(err instanceof Error ? err.message : String(err));
-        return;
-      }
+      await connectCade(kernel);
+      setFormFiller(cardEngine.fillForCade);
       await store.deleteEvalReturns();
       const [loadedSettings, status, existingFilings] = await Promise.all([
         store.loadSettings().catch(() => DEFAULT_DESKTOP_SETTINGS),
@@ -63,7 +58,9 @@ export function useStartup(
       onSettings(startSettings);
       setCorpusStatus(status);
       onReturns(existingFilings);
-    })();
+    })().catch((err: unknown) => {
+      if (active) setStartupError(err instanceof Error ? err.message : String(err));
+    });
     return () => {
       active = false;
       engineClient.terminate();

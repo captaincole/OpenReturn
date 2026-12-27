@@ -141,12 +141,18 @@ export function CommandPalette(props: {
       setCorpusHits([]);
       return;
     }
+    let active = true;
     const timer = setTimeout(() => {
       void searchLibrary({ query: query.trim(), limit: 5, mode: "fts" })
-        .then(setCorpusHits)
-        .catch(() => setCorpusHits([]));
+        .catch((): LibraryHit[] => [])
+        .then((hits) => {
+          if (active) setCorpusHits(hits);
+        });
     }, 150);
-    return () => clearTimeout(timer);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [open, query]);
 
   if (!open) return null;

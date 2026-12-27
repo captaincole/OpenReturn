@@ -7,8 +7,8 @@ import { runAgentTurn } from "../src/core/agent";
 import { cadeAgent, connectCade } from "../src/core/cade";
 import { FilingStore } from "../src/core/filingStore";
 import { ThreadMemoryStore } from "../src/core/memory";
+import { modelErrorText } from "../src/core/modelErrorText";
 import type { LlmStreamChunk, ProviderId } from "../src/kernel/types";
-import { modelErrorText } from "../src/ui/format";
 import { createSqliteKernel } from "./support/sqliteKernel";
 
 /** The words the chat shows for a turn that the model server answers with these chunks. */
