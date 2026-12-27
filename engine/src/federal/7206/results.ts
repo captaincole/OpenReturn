@@ -89,6 +89,7 @@ export function planLines(
   info: Form7206ResultInfo,
 ): Result<Form7206Lines> {
   if (plan.gap) return unsupported(plan.gap);
+  if (plan.missingPremiums) return undefined;
   const foreign = line12(plan, form, info);
   if (foreign === undefined || isGap(foreign)) return foreign;
   if (plan.kind === "s_corporation") {
@@ -142,10 +143,15 @@ export function selfEmployedHealthDeduction(
   return plans.length === 0 ? undefined : deductionOf(plans, form, info);
 }
 
+/* The fact of the business whose QBI takes off a plan's line 14: an S corporation's K-1, not its W-2. */
+export const qbiBusinessKeyOf = (plan: SelfEmployedHealthPlan) =>
+  plan.kind === "s_corporation" ? plan.sCorporationK1Key : plan.businessKey;
+
 /*
- * The deduction of the plans under one business or farm, for its QBI: "the
- * self-employment health insurance deduction" is an item attributable to the
- * trade or business (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15).
+ * The deduction of the plans under one business, farm or S corporation (its
+ * K-1), for its QBI: "self-employment health insurance deduction" is an item
+ * attributable to the trade or business
+ * (irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b15).
  * 0 with no plan; undefined while one waits or is a gap (the QBI resolver
  * makes the business a gap for a plan's own gap).
  */
@@ -154,7 +160,7 @@ export function healthDeductionOfBusiness(
   form: ReturnAccessor,
   info: Form7206ResultInfo,
 ): number | undefined {
-  const plans = (info.form7206Plans ?? []).filter((plan) => plan.businessKey === businessKey);
+  const plans = (info.form7206Plans ?? []).filter((plan) => qbiBusinessKeyOf(plan) === businessKey);
   if (plans.length === 0) return 0;
   const total = deductionOf(plans, form, info);
   return typeof total === "number" ? total : undefined;

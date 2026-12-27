@@ -1,16 +1,15 @@
 /*
- * One Ask The Tax Code question, on Cade's own ask-turn workflow and tables, as the web
- * app's Ask routes run it (cade/src/mastra/server/routes/ask.ts). The workflow marks a turn
- * that breaks as failed, so a question never stays open.
+ * One Ask The Tax Code question, on Cade's own turn and tables (cade/src/workflows/askTurn).
+ * A turn that breaks is marked as failed, so a question never stays open.
  */
-import type { Jurisdiction } from "../../../cade/src/mastra/canon/jurisdictions";
+import type { Jurisdiction } from "../../../cade/src/canon/jurisdictions";
 import {
   addAskTurn,
   createAskThread,
   getAskThread,
   type AskThread,
-} from "../../../cade/src/mastra/db/askThreads";
-import { askTurnWorkflow } from "../../../cade/src/mastra/workflows/askTurn";
+} from "../../../cade/src/db/askThreads";
+import { runAskTurn } from "../../../cade/src/workflows/askTurn";
 import { onAskStage } from "../canonHost";
 import { LOCAL_USER_ID } from "./filingStore";
 
@@ -47,8 +46,7 @@ export async function askQuestion(args: {
   const { threadId, turnId } = await openTurn(args.threadId, args.question, args.jurisdictions);
   onAskStage((stage) => args.onStage(STAGE_WORDS[stage]));
   try {
-    const run = await askTurnWorkflow.createRun({ resourceId: LOCAL_USER_ID });
-    await run.start({ inputData: { userId: LOCAL_USER_ID, threadId, turnId } });
+    await runAskTurn({ userId: LOCAL_USER_ID, threadId, turnId });
   } finally {
     onAskStage(null);
   }

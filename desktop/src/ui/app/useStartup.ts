@@ -1,6 +1,6 @@
 /* The start of the app: opens the database, then reads the settings, the library and the returns. */
 import { useEffect, useState } from "react";
-import { setFormFiller } from "../../../../cade/src/mastra/fillForms";
+import { setFormFiller } from "../../../../cade/src/fillForms";
 import { connectCade } from "../../core/cade";
 import {
   DEFAULT_DESKTOP_SETTINGS,
@@ -44,13 +44,8 @@ export function useStartup(
   useEffect(() => {
     let active = true;
     void (async () => {
-      try {
-        await connectCade(kernel);
-        setFormFiller(cardEngine.fillForCade);
-      } catch (err) {
-        if (active) setStartupError(err instanceof Error ? err.message : String(err));
-        return;
-      }
+      await connectCade(kernel);
+      setFormFiller(cardEngine.fillForCade);
       await store.deleteEvalReturns();
       const [loadedSettings, status, existingFilings] = await Promise.all([
         store.loadSettings().catch(() => DEFAULT_DESKTOP_SETTINGS),
@@ -63,7 +58,9 @@ export function useStartup(
       onSettings(startSettings);
       setCorpusStatus(status);
       onReturns(existingFilings);
-    })();
+    })().catch((err: unknown) => {
+      if (active) setStartupError(err instanceof Error ? err.message : String(err));
+    });
     return () => {
       active = false;
       engineClient.terminate();
