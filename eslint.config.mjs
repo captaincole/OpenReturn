@@ -17,7 +17,6 @@ export default [
   {
     ignores: [
       "**/node_modules/**",
-      "**/.mastra/**",
       "**/.data/**",
       ".scratch/**",
       ".claude/**",

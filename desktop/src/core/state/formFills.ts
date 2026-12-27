@@ -2,7 +2,7 @@
  * The official PDFs that the engine filled, by return and form. A fill reads the answers of
  * its own return, and its result is kept under its own form, whatever is on the screen.
  */
-import { workSignal } from "../../../../cade/src/mastra/returnWork";
+import { workSignal } from "../../../../cade/src/returnWork";
 import type { ProtectedEngineClient, SerializedFormSummary } from "../../engine/engineClient";
 import type { DesktopKernel } from "../../kernel/types";
 import { inputsChangedAt } from "../draftStatus";

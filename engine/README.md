@@ -55,7 +55,7 @@ file to `coverage/index.html` (not committed).
 
 ## The three rules
 
-1. **The engine imports nothing outside `src/`** — no Mastra, no db
+1. **The engine imports nothing outside `src/`** — no agent code, no db
    layer, no AI, no network. The only exceptions: node builtins, `zod`,
    and `pdf-lib`. `tests/unit/boundary.test.ts` enforces this on every
    commit; if your change fails it, the fix is to move code or pass data in,
@@ -65,7 +65,7 @@ file to `coverage/index.html` (not committed).
    file that imports no form, such as `resolverInputs.ts`.
 2. **The engine does no I/O.** Callers load fact, assumption and decision rows and pass
    them to `evaluateScenario` — the runtime bridge is the agent's
-   `src/mastra/loadScenario.ts`, the only place db and engine meet.
+   `src/loadScenario.ts`, the only place db and engine meet.
    `renderForm` gets the blank PDF from the caller's `BlankPdfLoader`.
 3. **The engine owns its vocabulary.** `facts/rows.ts` defines what a fact
    and a decision look like; the db layer imports those types, not the other

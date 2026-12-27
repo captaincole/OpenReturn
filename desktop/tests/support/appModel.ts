@@ -2,7 +2,7 @@
  * The app's Model over a real SQLite database, for the tests of the view models. The engine
  * computes for real. Filling a PDF and Cade's answers wait until the test lets them end.
  */
-import type { FilledForm } from "../../../cade/src/mastra/fillForms";
+import type { FilledForm } from "../../../cade/src/fillForms";
 import { connectCade } from "../../src/core/cade";
 import type { ModelConfig } from "../../src/core/llm";
 import { createAppModel, type AppModel } from "../../src/core/state/appModel";

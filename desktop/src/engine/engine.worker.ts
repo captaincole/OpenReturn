@@ -24,14 +24,14 @@ import {
   type RequiredAttachment,
   type ScenarioInputs,
 } from "@openreturn/engine";
-import { deductionsView } from "../../../cade/src/mastra/deductions/state";
-import { fillForm, type FilledForm } from "../../../cade/src/mastra/fillForm";
+import { deductionsView } from "../../../cade/src/deductions/state";
+import { fillForm, type FilledForm } from "../../../cade/src/fillForm";
 import {
   CALIFORNIA_PAYMENT_LINES,
   FEDERAL_PAYMENT_LINES,
   refundOrOwed,
   type PaymentLines,
-} from "../../../cade/src/mastra/tools/core/refundOrOwed";
+} from "../../../cade/src/tools/core/refundOrOwed";
 
 export interface SerializedField {
   fieldId: string;

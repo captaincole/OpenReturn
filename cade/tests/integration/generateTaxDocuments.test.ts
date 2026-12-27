@@ -3,7 +3,6 @@
  * return the engine figured, and one it could not, with nothing left to ask.
  */
 
-import { RequestContext } from "@mastra/core/request-context";
 import { isK1FactKey, type SCorporationK1FactValue } from "@openreturn/engine/facts";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { formDir } from "@openreturn/sources";
@@ -11,28 +10,27 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import type { CadeRequestContext } from "../../src/mastra/server/requestContext";
+import type { CadeRequestContext } from "../../src/tool";
 import { stampedPages } from "./stampedPages";
 
 /* Set before the db modules load: they read the paths when they first open. */
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-documents-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DOCUMENTS_PATH = path.join(dir, "documents");
 
 /* The server reads its own copy of the blank PDFs (sources:sync); this test reads the source. */
-vi.mock("../../src/mastra/formAssets", () => ({
+vi.mock("../../src/formAssets", () => ({
   loadBlankPdf: ({ relativeDir, taxYear }: { relativeDir: string; taxYear: number }) =>
     readFileSync(path.join(formDir(taxYear, relativeDir), "blank.pdf")),
 }));
 
-const filings = await import("../../src/mastra/db/filings");
-const taxFacts = await import("../../src/mastra/db/taxFacts");
-const decisions = await import("../../src/mastra/db/aiDecisions");
-const { readBlob } = await import("../../src/mastra/db/blobStore");
-const { listDocuments } = await import("../../src/mastra/db/userDocuments");
-const { getCaseState } = await import("../../src/mastra/tools/core/caseState");
-const { generateTaxDocuments } = await import("../../src/mastra/tools/core/generateTaxDocuments");
+const filings = await import("../../src/db/filings");
+const taxFacts = await import("../../src/db/taxFacts");
+const decisions = await import("../../src/db/aiDecisions");
+const { readBlob } = await import("../../src/db/blobStore");
+const { listDocuments } = await import("../../src/db/userDocuments");
+const { getCaseState } = await import("../../src/tools/core/caseState");
+const { generateTaxDocuments } = await import("../../src/tools/core/generateTaxDocuments");
 
 type Scenario = Awaited<ReturnType<typeof loadScenario>>;
 type Output = Record<string, unknown> & { documents: Array<{ filename: string }> };
@@ -64,10 +62,10 @@ async function filingOf({ name, taxYear, facts, decisions: decided }: Scenario) 
       confidence,
     });
   }
-  const requestContext = new RequestContext<CadeRequestContext>([
-    ["userId", scope.userId],
-    ["userEmail", "owner@example.test"],
-  ]);
+  const requestContext = {
+    userId: scope.userId,
+    userEmail: "owner@example.test",
+  } satisfies CadeRequestContext;
   const call = (tool: unknown) =>
     (tool as { execute: (input: unknown, context: unknown) => Promise<Output> }).execute(
       { year: taxYear },

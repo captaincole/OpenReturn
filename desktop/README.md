@@ -26,12 +26,11 @@ Your returns are in the system's folder for the app's data, on a Mac `~/Library/
 
 ## How it reuses Cade and Canon
 
-`cadeBundle.ts` bundles `cade/src/mastra` and `canon/src` for the page and swaps three kinds of module:
+`cadeBundle.ts` bundles `cade/src` and `canon/src` for the page and swaps two kinds of module:
 
-| On a server | In the desktop app | Where |
+| In their own folders | In the desktop app | Where |
 | --- | --- | --- |
-| Mastra's agent, tool, skill and workflow modules | small stand-ins | `src/shims/mastra/` |
-| Cade's document store and MCP client to Canon | the kernel, and a direct call | `src/cadeHost/` |
+| Cade's document store and blank forms (Node files) | the kernel | `src/cadeHost/` |
 | Canon's library files (`canon/src/db/libsql.ts`) | the same SQL, run by the kernel | `src/canonHost/` |
 
 So a change to a tool, a prompt, a judge or a form arrives with no work here. The screens (`src/ui/`), `src/engine/engine.worker.ts` and `src/core/filingStore.ts` are the app's own.
@@ -83,7 +82,7 @@ cargo test --manifest-path desktop/src-tauri/Cargo.toml         # after `npm --p
 npm --prefix desktop run e2e                                    # drives the real window, no model
 ```
 
-`npm run sandbox` opens a copy of the app with its own empty data. It runs no test; `e2e`, the intake and the evals then use its window. GitHub runs the four commands above on each pull request.
+`npm run sandbox` opens a copy of the app with its own empty data. It runs no test; `e2e`, the intake and the evals then use its window. A change to the page reloads by itself. After a change to the Rust side, `npm run sandbox:restart` builds it and opens a new window with the same model key, so you give the key once. GitHub runs the four commands above on each pull request.
 
 `npm --prefix desktop run e2e:intake` takes two made-up taxpayers through a whole intake with a real model, in a sandbox that you started with a model key. It writes `desktop/.scratch/intake/<name>/summary.md`. It costs model calls, so GitHub does not run it.
 

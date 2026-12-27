@@ -3,7 +3,7 @@
  * and a PDF is out of date after an answer is written or deleted.
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import { setDecisionVerdict } from "../../cade/src/mastra/db/aiDecisions";
+import { setDecisionVerdict } from "../../cade/src/db/aiDecisions";
 import { cadeAgent, connectCade } from "../src/core/cade";
 import { exportName, linkedDocumentId } from "../src/core/documentExport";
 import { draftNote, inputsChangedAt } from "../src/core/draftStatus";
