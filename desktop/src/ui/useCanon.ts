@@ -3,7 +3,7 @@
  * database, and the return on the screen is read again after each write.
  */
 import { useEffect } from "react";
-import { retryUnreachedReviews } from "../../../cade/src/mastra/workflows/reviewDecision";
+import { retryUnreachedReviews } from "../../../cade/src/workflows/reviewDecision";
 import { connectCanon } from "../canonHost";
 import { setLawSwitches } from "../canonHost/libraryDb";
 import type { DesktopSettings, FilingRecord } from "../core/filingStore";

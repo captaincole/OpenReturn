@@ -20,7 +20,7 @@ fn data_repo_root() -> PathBuf {
 }
 
 #[test]
-fn proves_unified_app_db_without_mastra_db() {
+fn keeps_everything_in_one_database() {
     let tmp = std::env::temp_dir().join(format!(
         "openreturn-desktop-test-{}.db",
         std::process::id()

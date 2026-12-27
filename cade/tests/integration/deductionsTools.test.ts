@@ -1,9 +1,8 @@
-import { RequestContext } from "@mastra/core/request-context";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import type { CadeRequestContext } from "../../src/mastra/server/requestContext";
+import type { CadeRequestContext } from "../../src/tool";
 import { alexDecisions, alexFacts, fact, HOME_AMOUNTS, YEAR } from "./deductionsFixtures";
 
 /* The tools read and write a real app.db: a temp file, set before the db modules load. */
@@ -12,15 +11,14 @@ process.env.APP_DB_PATH = path.join(dir, "app.db");
 /* The closing decisions get the grounding review in the app; Canon is not part of this test. */
 process.env.DECISION_REVIEW = "off";
 
-const filings = await import("../../src/mastra/db/filings");
-const taxFacts = await import("../../src/mastra/db/taxFacts");
-const decisions = await import("../../src/mastra/db/aiDecisions");
-const tools = await import("../../src/mastra/tools/deductions/deductions");
-const { requestDocumentUploadFor } = await import("../../src/mastra/tools/core/requestDocument");
-const { dismissRequestedAction } =
-  await import("../../src/mastra/tools/core/dismissRequestedAction");
-const { getAppDb } = await import("../../src/mastra/db/appDb");
-const { ITEMIZE_KEY, SCHEDULE_A_KEY } = await import("../../src/mastra/deductions/closing");
+const filings = await import("../../src/db/filings");
+const taxFacts = await import("../../src/db/taxFacts");
+const decisions = await import("../../src/db/aiDecisions");
+const tools = await import("../../src/tools/deductions/deductions");
+const { requestDocumentUploadFor } = await import("../../src/tools/core/requestDocument");
+const { dismissRequestedAction } = await import("../../src/tools/core/dismissRequestedAction");
+const { getAppDb } = await import("../../src/db/appDb");
+const { ITEMIZE_KEY, SCHEDULE_A_KEY } = await import("../../src/deductions/closing");
 
 const userId = "owner-test";
 const filingId = crypto.randomUUID();
@@ -28,10 +26,7 @@ const scope = { userId, filingId };
 const owned = { userId, filingId, taxYear: YEAR };
 
 const context = {
-  requestContext: new RequestContext<CadeRequestContext>([
-    ["userId", userId],
-    ["userEmail", "alex@example.com"],
-  ]),
+  requestContext: { userId: userId, userEmail: "alex@example.com" } satisfies CadeRequestContext,
 };
 
 type Output = Record<string, unknown> & { next: { step: string } };
