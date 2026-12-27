@@ -184,7 +184,7 @@ person decides.
    the California one follows `filing_status.ca_hoh_marital_status` (FTB
    3532), a stated fact. After, if a person wants it reviewed: a decision key
    (`decisions.scope.ca_filing_status`) with a row in Cade's review
-   jurisdiction table (`cade/src/mastra/workflows/reviewDecision/jurisdictions.ts`, "CA").
+   jurisdiction table (`cade/src/workflows/reviewDecision/jurisdictions.ts`, "CA").
 
 ## Second opinions
 

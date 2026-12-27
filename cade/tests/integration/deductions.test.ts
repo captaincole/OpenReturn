@@ -1,9 +1,9 @@
 import { evaluateScenario, type EvaluatedScenario } from "@openreturn/engine";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { describe, expect, it } from "vitest";
-import { ITEMIZE_KEY, planClosing, SCHEDULE_A_KEY } from "../../src/mastra/deductions/closing";
-import { deductionsFlow } from "../../src/mastra/deductions/flow";
-import { deductionsView } from "../../src/mastra/deductions/state";
+import { ITEMIZE_KEY, planClosing, SCHEDULE_A_KEY } from "../../src/deductions/closing";
+import { deductionsFlow } from "../../src/deductions/flow";
+import { deductionsView } from "../../src/deductions/state";
 import {
   alex,
   alexDecisions,

@@ -1,14 +1,14 @@
 /*
  * The one reader of a filed return, for both places that take one: Documents (the person's own
  * last return) and Analyze a Return (anybody's). The reader is Cade's
- * (cade/src/mastra/workflows/ingestPriorReturn); here it gets the app's model and pictures.
+ * (cade/src/workflows/ingestPriorReturn); here it gets the app's model and pictures.
  */
 import {
   readFiledReturn,
   type FiledReturnReading,
   type ReadingStage,
-} from "../../../cade/src/mastra/workflows/ingestPriorReturn/readFiledReturn";
-import type { ReaderTools } from "../../../cade/src/mastra/workflows/ingestPriorReturn/readerTools";
+} from "../../../cade/src/workflows/ingestPriorReturn/readFiledReturn";
+import type { ReaderTools } from "../../../cade/src/workflows/ingestPriorReturn/readerTools";
 import type { DesktopKernel } from "../kernel/types";
 import { askStructured } from "./askStructured";
 import type { FilingRecord, FilingStore } from "./filingStore";
