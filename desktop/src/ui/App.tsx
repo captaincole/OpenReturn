@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { MainPane } from "./app/MainPane";
 import { returnActions } from "./app/returnActions";
 import { useAppServices } from "./app/useAppServices";
@@ -18,10 +19,10 @@ import { useCanon } from "./useCanon";
 
 export type { NavSection } from "./app/sections";
 
-function StartupError(props: { message: string }) {
+function StartupNote(props: { children: ReactNode }) {
   return (
     <div className="flex h-screen items-center justify-center p-8 text-[14px]">
-      Could not open the local database: {props.message}
+      {props.children}
     </div>
   );
 }
@@ -55,9 +56,11 @@ export function App() {
   const actions = returnActions({ model, returns, section, setSection });
 
   if (startupError) {
-    return <StartupError message={startupError} />;
+    return <StartupNote>Could not open the local database: {startupError}</StartupNote>;
   }
-  if (settingsLoaded && !settings.setupDone) {
+  /* No button before the returns are here: the demo user would get a second sample return. */
+  if (!settingsLoaded) return <StartupNote>Opening your returns…</StartupNote>;
+  if (!settings.setupDone) {
     return (
       <KeySetupView
         kernel={kernel}
