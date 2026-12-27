@@ -28,7 +28,6 @@ import {
   refundOrOwed,
   refundOrOwedSchema,
 } from "./refundOrOwed";
-import { stampUnfinished } from "./stampUnfinished";
 import { requireUserContext } from "./userContext";
 
 interface RenderTarget {
@@ -115,7 +114,7 @@ async function storeForm(
     filename,
     storageSlug: `${spec.shortId}-${target.year}`,
     extension: "pdf",
-    bytes: isUnfinished(target) ? await stampUnfinished(pdfBytes) : pdfBytes,
+    bytes: pdfBytes,
     mimeType: "application/pdf",
     expiresInDays: 30,
     metadata: {

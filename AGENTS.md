@@ -36,7 +36,7 @@ This is a monorepo. `canon`, `cade`, `engine`, `engine/builder` and `sources` ar
 ```
 desktop/                         # THE APP: one native window (Tauri v2), installs on its own. See "The desktop app"
 ├── cadeBundle.ts                # bundles cade/src/mastra and canon/src for the page; swaps Mastra and the Node modules
-├── src/                         # core/ (turn loop, store), canonHost/ + cadeHost/ (the swapped modules), shims/, engine/ (the worker), ui/
+├── src/                         # core/ (turn loop, store, core/state/), viewModels/, ui/, canonHost/ + cadeHost/ (the swapped modules), shims/, engine/ (the worker)
 ├── src-tauri/                   # the Rust kernel: app.db, queries on the library files, key store, model proxy
 ├── tests/                       # Vitest over real SQLite; no model
 └── e2e/                         # WebdriverIO: drives the real window (specs/, no model; intake/, a whole intake with a real model)
@@ -105,6 +105,23 @@ The agent uses the engine only through `@openreturn/engine`'s exports. The deskt
 - **One reader for a filed return, two places to add one.** Documents takes the person's own last return, and the return of the next year uses it. Analyze a Return takes anybody's: it stays apart. The model gets the pages once, to read them into tax facts; the stored facts keep no Social Security number, and a question about the return sends those facts, never the file (`desktop/src/core/returnStudy.ts`). Both call `desktop/src/core/filedReturn.ts`, which gives Cade's reader (`cade/src/mastra/workflows/ingestPriorReturn/readFiledReturn.ts`) the app's model and pictures of pages. The reader looks at every page to find its form, then reads each group of forms with a schema of its own.
 - **A button calls Cade's tool when he has one** (`core/cadeActions.ts`), so a click and a sentence to Cade write the same facts under the same keys. A copy of a tool in the desktop once wrote the filing status under a key that the engine never reads.
 - **It runs from a checkout.** The blank forms and the library are read from the repository, so there is no installer yet.
+
+### Model, view model, view
+
+The app follows MVVM (Model–View–ViewModel) with a one-way data flow: state goes down to the screen, actions go up. A screen that started its own work once showed a late result under another form, return or conversation (#1231).
+
+| Layer | Folder in `desktop/src/` | Its job | It never |
+| --- | --- | --- | --- |
+| Model | `core/` (its live state is in `core/state/`), `engine/`, `kernel/` | keeps what is saved, and runs every work that takes time | imports a view model, a view or React |
+| View model | `viewModels/`, one file per screen | joins the Model's state into what one screen shows, and takes its actions | imports React, waits for work, or keeps a result |
+| View | `ui/` | draws the state and sends actions; keeps only what the eye needs (a scroll position, an open menu) | calls the database, the engine or Cade |
+
+- **Work that takes time belongs to the Model,** under the name of its return and its form or conversation (`core/state/formFills.ts`, `conversations.ts`). A view model lives as long as its screen, so work in it ends up nowhere, or in the wrong place. If you want to ask "is this still open?" after an `await`, the work is in the wrong layer.
+- **A write announces itself.** The Model's database names the table of each write (`core/state/databaseWrites.ts`), and the return on the screen is read again. Do not pass a refresh callback. A new table that a return is read from goes in `TABLES` of `core/state/returnStates.ts`.
+- **A request to the engine carries its return.** The worker remembers none.
+- **State is a `StateCell`, or `derived` from others** (`core/state/readable.ts`), and a new value replaces the old one. `ui/useViewModel.ts` is the only file that connects it to React.
+- **Test a view model in Node** (`desktop/tests/<screen>Screen.test.ts`, with `tests/support/appModel.ts`). One with slow work has this test: begin the work, open something else, end the work, and look where the result is. A window test is for what needs a real window.
+- **Lint checks the layers** for the screens in `DESKTOP_VIEWS_WITH_A_VIEW_MODEL` (`eslint.config.mjs`). The other screens still hold their own state in hooks: give a screen a view model when you change how it works, and add it to the list. A new screen starts with one.
 
 ## Running it
 
