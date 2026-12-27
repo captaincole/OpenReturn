@@ -4,26 +4,24 @@
  * dollar of a payment is a dollar of refund.
  */
 
-import { RequestContext } from "@mastra/core/request-context";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { CadeRequestContext } from "../../src/mastra/server/requestContext";
+import type { CadeRequestContext } from "../../src/tool";
 
 /* Set before the db modules load: they read the paths when they first open. */
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-estimated-tax-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DOCUMENTS_PATH = path.join(dir, "documents");
 
-const filings = await import("../../src/mastra/db/filings");
-const { recordFacts } = await import("../../src/mastra/db/taxFacts");
-const { recordDecision } = await import("../../src/mastra/db/aiDecisions");
-const { getCaseState } = await import("../../src/mastra/tools/core/caseState");
-const { generateTaxDocuments } = await import("../../src/mastra/tools/core/generateTaxDocuments");
-const { recordTaxFacts } = await import("../../src/mastra/tools/core/taxFacts");
+const filings = await import("../../src/db/filings");
+const { recordFacts } = await import("../../src/db/taxFacts");
+const { recordDecision } = await import("../../src/db/aiDecisions");
+const { getCaseState } = await import("../../src/tools/core/caseState");
+const { generateTaxDocuments } = await import("../../src/tools/core/generateTaxDocuments");
+const { recordTaxFacts } = await import("../../src/tools/core/taxFacts");
 
 const wren = await loadScenario("wren");
 const YEAR = wren.taxYear;
@@ -45,10 +43,7 @@ let count = 0;
 
 const call = (tool: unknown, input: unknown) =>
   (tool as { execute: (input: unknown, context: unknown) => Promise<any> }).execute(input, {
-    requestContext: new RequestContext<CadeRequestContext>([
-      ["userId", userId],
-      ["userEmail", "wren@example.test"],
-    ]),
+    requestContext: { userId: userId, userEmail: "wren@example.test" } satisfies CadeRequestContext,
   });
 const record = (...facts: Fact[]) =>
   call(recordTaxFacts, {

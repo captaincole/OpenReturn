@@ -7,11 +7,16 @@ import tsPlugin from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 import reactHooks from "eslint-plugin-react-hooks";
 
+/* The desktop screens that have a view model. A screen that gets one joins the list. */
+const DESKTOP_VIEWS_WITH_A_VIEW_MODEL = [
+  "desktop/src/ui/{ChatWorkspace,FormsView,DeductionReplies,DeductionsStrip,UploadCards}.tsx",
+  "desktop/src/ui/{chat,forms}/**/*.{ts,tsx}",
+];
+
 export default [
   {
     ignores: [
       "**/node_modules/**",
-      "**/.mastra/**",
       "**/.data/**",
       ".scratch/**",
       ".claude/**",
@@ -73,17 +78,90 @@ export default [
       "react-hooks/exhaustive-deps": "warn",
     },
   },
+  /*
+   * The layers of the desktop app (AGENTS.md, "Model, view model, view"): a view draws and
+   * sends actions, a view model knows no React, and the Model knows neither. A view may name
+   * the types of the state it shows.
+   */
+  {
+    files: DESKTOP_VIEWS_WITH_A_VIEW_MODEL,
+    plugins: { "@typescript-eslint": tsPlugin },
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/core/**", "**/engine/**", "**/kernel/**", "**/cade/src/**"],
+              allowTypeImports: true,
+              message: "A view reads its state and sends actions: put this in its view model.",
+            },
+          ],
+        },
+      ],
+      /* The rule above lets every type through, so these names have a rule of their own. */
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/core/filingStore", "**/kernel/types", "**/engine/engineClient"],
+              importNames: ["FilingStore", "DesktopKernel", "ProtectedEngineClient"],
+              message: "A view does not hold the database, the files or the engine.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["desktop/src/viewModels/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "react", message: "ui/useViewModel.ts connects a view model to React." }],
+          patterns: [{ group: ["**/ui/**"], message: "A view model does not know its view." }],
+        },
+      ],
+    },
+  },
+  {
+    files: ["desktop/src/{core,engine,kernel,canonHost,cadeHost}/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [{ name: "react", message: "The Model does not know the screens." }],
+          patterns: [
+            {
+              group: ["**/ui/**", "**/viewModels/**"],
+              message: "The Model does not know the screens.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   /* Size caps. No grandfather list: offenders fail until split. Exceptions disable inline with a reason. */
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
+    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts", "desktop/**/*.ts"],
     rules: {
       "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
     },
   },
   {
-    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts"],
+    files: ["canon/**/*.ts", "cade/**/*.ts", "engine/**/*.ts", "desktop/**/*.ts"],
     rules: {
       "max-lines-per-function": ["error", { max: 50, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    /* A screen's markup takes more lines than logic does. */
+    files: ["desktop/**/*.tsx"],
+    rules: {
+      "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 100, skipBlankLines: true, skipComments: true }],
     },
   },
   {
@@ -116,6 +194,8 @@ export default [
       "engine/tests/**",
       "canon/tests/**",
       "cade/tests/**",
+      "desktop/tests/**",
+      "desktop/e2e/**",
       "**/*.test.ts",
     ],
     rules: {

@@ -118,6 +118,20 @@ export interface StartOptions {
   repeat?: number;
 }
 
+const newRun = ({ model, evalId, scope }: StartOptions, started: number): EvalRun => ({
+  id: crypto.randomUUID(),
+  evalId,
+  model: `${model.provider}/${model.model}`,
+  scope,
+  status: "running",
+  startedAt: new Date(started).toISOString(),
+  durationMs: 0,
+  total: 0,
+  rows: [],
+  current: "Getting the documents",
+  error: null,
+});
+
 /** Starts a run, and gives it when it has ended. */
 export async function startRun(options: StartOptions): Promise<EvalRun> {
   const { kernel, model, evalId, scope } = options;
@@ -126,19 +140,7 @@ export async function startRun(options: StartOptions): Promise<EvalRun> {
   if (latest?.status === "running") throw new Error("An eval is running. Stop it first.");
   stopAsked = false;
   const started = Date.now();
-  const base: EvalRun = {
-    id: crypto.randomUUID(),
-    evalId,
-    model: `${model.provider}/${model.model}`,
-    scope,
-    status: "running",
-    startedAt: new Date(started).toISOString(),
-    durationMs: 0,
-    total: 0,
-    rows: [],
-    current: "Getting the documents",
-    error: null,
-  };
+  const base = newRun(options, started);
   show(base);
   try {
     await ensureTables(kernel.db);

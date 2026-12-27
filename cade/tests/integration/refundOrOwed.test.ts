@@ -1,12 +1,12 @@
 import { evaluateScenario, type AnyFormField, type EvaluatedForm } from "@openreturn/engine";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { describe, expect, it } from "vitest";
-import { buildCaseStateForScenario } from "../../src/mastra/tools/core/caseState";
+import { buildCaseStateForScenario } from "../../src/tools/core/caseState";
 import {
   CALIFORNIA_PAYMENT_LINES,
   FEDERAL_PAYMENT_LINES,
   refundOrOwed,
-} from "../../src/mastra/tools/core/refundOrOwed";
+} from "../../src/tools/core/refundOrOwed";
 
 const alex = await loadScenario("alex");
 

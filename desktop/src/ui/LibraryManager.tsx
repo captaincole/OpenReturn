@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import type { DesktopSettings } from "../core/filingStore";
-import type { CorpusLibrary, CorpusStatus, DesktopKernel } from "../kernel/types";
+import type { CorpusLibrary, CorpusStatus, DesktopKernel, LibraryStatus } from "../kernel/types";
 import {
   LIBRARY_NAMES,
   latestRelease,
@@ -15,6 +15,121 @@ import {
   sizeLabel,
   withLibraryOn,
 } from "./libraryInfo";
+
+/* Install, replace or remove one library file. A removal is confirmed first. */
+function LibraryFileActions(props: {
+  library: LibraryStatus;
+  confirming: boolean;
+  onConfirming: (confirming: boolean) => void;
+  onInstall: () => void;
+  onRemove: () => void;
+}) {
+  const { library: lib, confirming } = props;
+  return (
+    <div className="mt-2.5 flex items-center gap-2">
+      <button onClick={props.onInstall} className="desktop-btn h-8 px-3 text-[12.5px]">
+        {lib.exists ? "Replace from a file…" : "Add from a file…"}
+      </button>
+      {lib.exists && lib.library !== "corpus" && !confirming && (
+        <button
+          onClick={() => props.onConfirming(true)}
+          className="desktop-btn h-8 px-3 text-[12.5px]"
+        >
+          Remove
+        </button>
+      )}
+      {confirming && (
+        <>
+          <button
+            onClick={props.onRemove}
+            className="desktop-btn h-8 px-3 text-[12.5px]"
+            style={{ color: "var(--danger-fg)", borderColor: "var(--danger-fg)" }}
+          >
+            Delete the file
+          </button>
+          <button
+            onClick={() => props.onConfirming(false)}
+            className="desktop-btn h-8 px-3 text-[12.5px]"
+          >
+            Keep it
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function LibraryCard(props: {
+  library: LibraryStatus;
+  /** Canon searches it. */
+  on: boolean;
+  /** This app can add and remove the files. */
+  managed: boolean;
+  confirming: boolean;
+  onSwitch: (on: boolean) => void;
+  onConfirming: (confirming: boolean) => void;
+  onInstall: () => void;
+  onRemove: () => void;
+}) {
+  const { library: lib, on } = props;
+  const names = LIBRARY_NAMES[lib.library];
+  const optional = lib.library !== "corpus";
+  return (
+    <div className="rounded-lg border p-3" style={{ background: "var(--bg-canvas)" }}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 text-[14px] font-semibold">
+            <span
+              className="inline-block h-2 w-2 rounded-full"
+              style={{
+                background: lib.exists && on ? "var(--positive-fg)" : "var(--border-strong)",
+              }}
+            />
+            {names.short}
+          </div>
+          <div className="mt-0.5 text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
+            {names.long}
+          </div>
+        </div>
+        {optional && lib.exists && (
+          <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[12.5px]">
+            <input
+              type="checkbox"
+              checked={on}
+              onChange={(event) => props.onSwitch(event.target.checked)}
+            />
+            Search it
+          </label>
+        )}
+      </div>
+
+      <div className="mt-2 text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
+        {lib.exists ? (
+          <>
+            <span className="font-medium" style={{ color: "var(--text-primary)" }}>
+              {libraryVersion(lib)}
+            </span>
+            {" · "}
+            {lib.docCount.toLocaleString()} documents · {lib.blockCount.toLocaleString()} passages ·{" "}
+            {sizeLabel(lib.sizeBytes)}
+          </>
+        ) : (
+          <>Not installed. The published file is {latestRelease(lib.library)}.</>
+        )}
+      </div>
+
+      {props.managed && (
+        <LibraryFileActions
+          library={lib}
+          confirming={props.confirming}
+          onConfirming={props.onConfirming}
+          onInstall={props.onInstall}
+          onRemove={props.onRemove}
+        />
+      )}
+    </div>
+  );
+}
 
 export function LibraryManager(props: {
   kernel: DesktopKernel;
@@ -60,100 +175,19 @@ export function LibraryManager(props: {
 
   return (
     <div className="space-y-3">
-      {libraries.map((lib) => {
-        const names = LIBRARY_NAMES[lib.library];
-        const optional = lib.library !== "corpus";
-        const on = libraryIsOn(lib.library, settings);
-        return (
-          <div
-            key={lib.library}
-            className="rounded-lg border p-3"
-            style={{ background: "var(--bg-canvas)" }}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 text-[14px] font-semibold">
-                  <span
-                    className="inline-block h-2 w-2 rounded-full"
-                    style={{
-                      background: lib.exists && on ? "var(--positive-fg)" : "var(--border-strong)",
-                    }}
-                  />
-                  {names.short}
-                </div>
-                <div className="mt-0.5 text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
-                  {names.long}
-                </div>
-              </div>
-              {optional && lib.exists && (
-                <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[12.5px]">
-                  <input
-                    type="checkbox"
-                    checked={on}
-                    onChange={(event) =>
-                      void onSaveSettings(
-                        withLibraryOn(settings, lib.library, event.target.checked),
-                      )
-                    }
-                  />
-                  Search it
-                </label>
-              )}
-            </div>
-
-            <div className="mt-2 text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
-              {lib.exists ? (
-                <>
-                  <span className="font-medium" style={{ color: "var(--text-primary)" }}>
-                    {libraryVersion(lib)}
-                  </span>
-                  {" · "}
-                  {lib.docCount.toLocaleString()} documents · {lib.blockCount.toLocaleString()}{" "}
-                  passages · {sizeLabel(lib.sizeBytes)}
-                </>
-              ) : (
-                <>Not installed. The published file is {latestRelease(lib.library)}.</>
-              )}
-            </div>
-
-            {managed && (
-              <div className="mt-2.5 flex items-center gap-2">
-                <button
-                  onClick={() => void install(lib.library)}
-                  className="desktop-btn h-8 px-3 text-[12.5px]"
-                >
-                  {lib.exists ? "Replace from a file…" : "Add from a file…"}
-                </button>
-                {lib.exists && optional && confirmRemove !== lib.library && (
-                  <button
-                    onClick={() => setConfirmRemove(lib.library)}
-                    className="desktop-btn h-8 px-3 text-[12.5px]"
-                  >
-                    Remove
-                  </button>
-                )}
-                {confirmRemove === lib.library && (
-                  <>
-                    <button
-                      onClick={() => void remove(lib.library)}
-                      className="desktop-btn h-8 px-3 text-[12.5px]"
-                      style={{ color: "var(--danger-fg)", borderColor: "var(--danger-fg)" }}
-                    >
-                      Delete the file
-                    </button>
-                    <button
-                      onClick={() => setConfirmRemove(null)}
-                      className="desktop-btn h-8 px-3 text-[12.5px]"
-                    >
-                      Keep it
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        );
-      })}
+      {libraries.map((lib) => (
+        <LibraryCard
+          key={lib.library}
+          library={lib}
+          on={libraryIsOn(lib.library, settings)}
+          managed={managed}
+          confirming={confirmRemove === lib.library}
+          onSwitch={(on) => void onSaveSettings(withLibraryOn(settings, lib.library, on))}
+          onConfirming={(confirming) => setConfirmRemove(confirming ? lib.library : null)}
+          onInstall={() => void install(lib.library)}
+          onRemove={() => void remove(lib.library)}
+        />
+      ))}
 
       {!managed && (
         <div className="text-[12.5px] leading-relaxed" style={{ color: "var(--text-tertiary)" }}>

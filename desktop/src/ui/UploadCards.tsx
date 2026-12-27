@@ -1,5 +1,5 @@
 /*
- * The documents Cade asked for in this conversation, each with its own upload button. A
+ * The documents Cade waits for in this conversation, each with its own upload button. A
  * file that comes through a card marks that card, so two W-2 cards close one at a time.
  */
 import type { RequestedActionRecord } from "../core/filingStore";
@@ -54,8 +54,7 @@ function UploadCard(props: {
 }
 
 export function UploadCards(props: {
-  actions: RequestedActionRecord[];
-  conversation: "return" | "deductions";
+  cards: RequestedActionRecord[];
   /** Cade is working. */
   busy: boolean;
   /** A model is connected, so Cade can read a file. */
@@ -63,15 +62,10 @@ export function UploadCards(props: {
   onUpload: (action: RequestedActionRecord, file: File) => void;
   onSkip: (action: RequestedActionRecord) => void;
 }) {
-  const waiting = props.actions.filter(
-    (action) =>
-      action.conversation === props.conversation &&
-      (action.status === "open" || action.status === "processing"),
-  );
-  if (waiting.length === 0) return null;
+  if (props.cards.length === 0) return null;
   return (
     <div className="mb-2.5 max-h-52 space-y-2 overflow-y-auto">
-      {waiting.map((action) => (
+      {props.cards.map((action) => (
         <UploadCard
           key={action.id}
           action={action}
