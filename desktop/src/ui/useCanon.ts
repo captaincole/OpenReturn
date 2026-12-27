@@ -8,16 +8,21 @@ import { connectCanon } from "../canonHost";
 import { setLawSwitches } from "../canonHost/libraryDb";
 import type { DesktopSettings, FilingRecord } from "../core/filingStore";
 import type { ModelConfig } from "../core/llm";
-import type { DesktopKernel } from "../kernel/types";
+import type { AppModel } from "../core/state/appModel";
 
 export function useCanon(args: {
-  kernel: DesktopKernel;
+  model: AppModel;
   /** Null while no judge model or no corpus is there: a review then waits for one. */
   judgeModel: ModelConfig | null;
   settings: DesktopSettings;
   filing: FilingRecord | null;
 }): void {
-  const { kernel, judgeModel, settings, filing } = args;
+  const { judgeModel, settings, filing } = args;
+  const { kernel, connection } = args.model;
+
+  useEffect(() => {
+    connection.update((now) => ({ ...now, canonReady: judgeModel !== null }));
+  }, [connection, judgeModel]);
 
   useEffect(() => {
     setLawSwitches([

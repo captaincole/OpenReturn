@@ -5,7 +5,7 @@ import { droppedFiles } from "./droppedFiles";
 export function DropArea(props: {
   /** True while something is held over the screen. */
   onDragOver: (over: boolean) => void;
-  onFiles: (files: Promise<File[]>) => Promise<void>;
+  onFiles: (files: Promise<File[]>) => void;
   children: ReactNode;
 }) {
   return (
@@ -19,7 +19,7 @@ export function DropArea(props: {
       onDrop={(event) => {
         event.preventDefault();
         props.onDragOver(false);
-        void props.onFiles(droppedFiles(event.dataTransfer));
+        props.onFiles(droppedFiles(event.dataTransfer));
       }}
     >
       {props.children}

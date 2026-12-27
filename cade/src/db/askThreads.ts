@@ -85,14 +85,15 @@ function rowToTurn(row: Record<string, unknown>): AskTurn {
 const askedLog = (jurisdictions: readonly Jurisdiction[]): string =>
   JSON.stringify({ jurisdictions });
 
+/* The caller can name the ids: a screen then opens the thread before the answer is there. */
 export async function createAskThread(
   userId: string,
   question: string,
   jurisdictions: readonly Jurisdiction[],
+  ids = { threadId: crypto.randomUUID() as string, turnId: crypto.randomUUID() as string },
 ): Promise<{ threadId: string; turnId: string }> {
   await ensureAppSchema();
-  const threadId = crypto.randomUUID();
-  const turnId = crypto.randomUUID();
+  const { threadId, turnId } = ids;
   const now = nowIso();
   await getAppDb().batch(
     [
@@ -123,11 +124,11 @@ export async function addAskTurn(
   threadId: string,
   question: string,
   jurisdictions?: readonly Jurisdiction[],
+  turnId: string = crypto.randomUUID(),
 ): Promise<AddTurnResult> {
   const thread = await getAskThread(userId, threadId);
   if (!thread) return { error: "not_found" };
   if (thread.turns.some((turn) => turn.status === "running")) return { error: "busy" };
-  const turnId = crypto.randomUUID();
   const asked = jurisdictions ?? thread.turns.at(-1)?.jurisdictions ?? ALL_JURISDICTIONS;
   await getAppDb().execute({
     sql: `INSERT INTO ask_turns

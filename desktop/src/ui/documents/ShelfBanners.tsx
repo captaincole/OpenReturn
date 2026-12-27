@@ -1,16 +1,12 @@
 /* The lines between the add panel and the list: work in progress, results, and what to do next. */
-import { readingTitle, type ShelfReading } from "../../core/documentShelf";
-import type { FilingRecord } from "../../core/filingStore";
+import type { ReturnOffer } from "../../viewModels/documentGroups";
+import type { WorkNow } from "../../viewModels/documentsScreen";
+import { useElapsedSeconds } from "../useElapsedSeconds";
 
 /** The work that goes on now, with the steps of the current analysis. */
-export function WorkProgress(props: {
-  working: string;
-  steps: string[];
-  /** Null when no analysis runs: then no seconds are shown. */
-  startedAt: number | null;
-  elapsed: number;
-}) {
-  const { working, steps, startedAt, elapsed } = props;
+export function WorkProgress({ work }: { work: WorkNow }) {
+  const { words, steps, startedAt } = work;
+  const elapsed = useElapsedSeconds(startedAt);
   return (
     <div
       className="rounded-xl border px-4 py-3 text-[14px]"
@@ -20,7 +16,7 @@ export function WorkProgress(props: {
         className="flex items-center justify-between gap-3"
         style={{ color: "var(--accent-fg)" }}
       >
-        <span className="font-medium">{working}</span>
+        <span className="font-medium">{words}</span>
         {startedAt !== null && <span className="text-[13px] tabular-nums">{elapsed} s</span>}
       </div>
       {steps.length > 0 && (
@@ -93,13 +89,12 @@ export function NotAnalyzed(props: { count: number; onAnalyze: () => void }) {
 }
 
 /** A return that has not used readings of its tax year, with the button that adds them. */
-export function ReturnOffer(props: {
-  filing: FilingRecord;
-  toUse: ShelfReading[];
+export function ReturnOfferLine(props: {
+  offer: ReturnOffer;
   disabled: boolean;
   onTake: () => void;
 }) {
-  const { filing, toUse } = props;
+  const { filing, toUse, readings } = props.offer;
   return (
     <div
       className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-[14px]"
@@ -108,7 +103,7 @@ export function ReturnOffer(props: {
       <span>
         <span className="font-semibold">{filing.title}</span> has not used {toUse.length}{" "}
         {toUse.length === 1 ? "reading" : "readings"} for {filing.taxYear}:{" "}
-        <span style={{ color: "var(--text-secondary)" }}>{toUse.map(readingTitle).join(", ")}</span>
+        <span style={{ color: "var(--text-secondary)" }}>{readings}</span>
       </span>
       <button
         onClick={props.onTake}

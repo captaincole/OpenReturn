@@ -1,14 +1,48 @@
 /* The panel at the top of Documents: the two pickers, and the place to drop files. */
-import type { RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
+
+function HiddenInput(props: {
+  input: RefObject<HTMLInputElement | null>;
+  accept?: string;
+  onFiles: (files: File[]) => void;
+}) {
+  return (
+    <input
+      ref={props.input}
+      type="file"
+      multiple
+      accept={props.accept}
+      className="hidden"
+      onChange={(event) => {
+        const picked = Array.from(event.target.files ?? []);
+        event.target.value = "";
+        props.onFiles(picked);
+      }}
+    />
+  );
+}
 
 export function AddDocuments(props: {
   dragOver: boolean;
-  fileInput: RefObject<HTMLInputElement | null>;
-  folderInput: RefObject<HTMLInputElement | null>;
-  onPick: (folder: boolean) => Promise<void>;
-  onFiles: (files: File[]) => Promise<void>;
+  /** The computer's own file dialog is there; else the page's file inputs open one. */
+  canPick: boolean;
+  onPick: (folder: boolean) => void;
+  onFiles: (files: File[]) => void;
 }) {
-  const { dragOver, fileInput, folderInput } = props;
+  const { dragOver } = props;
+  const fileInput = useRef<HTMLInputElement>(null);
+  const folderInput = useRef<HTMLInputElement>(null);
+
+  /* A folder picker is a file input with this attribute; React has no prop for it. */
+  useEffect(() => {
+    folderInput.current?.setAttribute("webkitdirectory", "");
+  }, []);
+
+  function pick(folder: boolean) {
+    if (props.canPick) props.onPick(folder);
+    else (folder ? folderInput : fileInput).current?.click();
+  }
+
   return (
     <div
       className="rounded-xl border border-dashed p-5"
@@ -24,39 +58,18 @@ export function AddDocuments(props: {
         its tax year.
       </p>
       <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-        <button onClick={() => void props.onPick(true)} className="desktop-btn desktop-btn-primary">
+        <button onClick={() => pick(true)} className="desktop-btn desktop-btn-primary">
           Add a folder
         </button>
-        <button onClick={() => void props.onPick(false)} className="desktop-btn">
+        <button onClick={() => pick(false)} className="desktop-btn">
           Add files
         </button>
         <span className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>
           or drop them here
         </span>
       </div>
-      <input
-        ref={fileInput}
-        type="file"
-        multiple
-        accept=".pdf,.png,.jpg,.jpeg,.webp"
-        className="hidden"
-        onChange={(event) => {
-          const picked = Array.from(event.target.files ?? []);
-          event.target.value = "";
-          void props.onFiles(picked);
-        }}
-      />
-      <input
-        ref={folderInput}
-        type="file"
-        multiple
-        className="hidden"
-        onChange={(event) => {
-          const picked = Array.from(event.target.files ?? []);
-          event.target.value = "";
-          void props.onFiles(picked);
-        }}
-      />
+      <HiddenInput input={fileInput} accept=".pdf,.png,.jpg,.jpeg,.webp" onFiles={props.onFiles} />
+      <HiddenInput input={folderInput} onFiles={props.onFiles} />
     </div>
   );
 }

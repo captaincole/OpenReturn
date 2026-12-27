@@ -17,6 +17,7 @@ import type {
 } from "../filingStore";
 import type { DatabaseWrites } from "./databaseWrites";
 import { StateCell, type Readable } from "./readable";
+import { Rereading } from "./rereading";
 
 export interface ReturnState {
   facts: TaxFactRow[];
@@ -66,10 +67,7 @@ export async function readReturnInputs(store: FilingStore, { id, taxYear }: Fili
 interface Entry {
   filing: FilingRecord;
   cell: StateCell<ReturnState>;
-  /** The reading that runs now. */
-  reading: Promise<void> | null;
-  /** Something was written since that reading began. */
-  outOfDate: boolean;
+  reading: Rereading;
 }
 
 export interface Evaluator {
@@ -95,17 +93,14 @@ export class ReturnStates {
 
   /** Reads the return again. Calls that come during a reading share the next one. */
   refresh(filing: FilingRecord): Promise<void> {
-    const entry = this.entryOf(filing);
-    entry.outOfDate = true;
-    entry.reading ??= this.readUntilCurrent(entry);
-    return entry.reading;
+    return this.entryOf(filing).reading.now();
   }
 
   /** Drops what is known of a deleted return. */
   forget(filing: FilingRecord): void {
     const entry = this.entries.get(filing.id);
     if (!entry) return;
-    entry.outOfDate = entry.reading !== null;
+    entry.reading.repeatIfRunning();
     entry.cell.set(NOTHING_READ);
   }
 
@@ -113,7 +108,8 @@ export class ReturnStates {
     const known = this.entries.get(filing.id);
     if (known) return known;
     const cell = new StateCell(NOTHING_READ, () => void this.refresh(filing));
-    const entry: Entry = { filing, cell, reading: null, outOfDate: false };
+    const reading = new Rereading("return", () => this.readOnce(filing, cell));
+    const entry: Entry = { filing, cell, reading };
     this.entries.set(filing.id, entry);
     return entry;
   }
@@ -123,20 +119,7 @@ export class ReturnStates {
       if (cell.watched) void this.refresh(filing);
   }
 
-  private async readUntilCurrent(entry: Entry): Promise<void> {
-    while (entry.outOfDate) {
-      entry.outOfDate = false;
-      try {
-        await this.readOnce(entry);
-      } catch (err) {
-        console.error("[return] could not be read:", err);
-      }
-    }
-    /* In the same step as the last look at outOfDate, so no write falls between the two. */
-    entry.reading = null;
-  }
-
-  private async readOnce({ filing, cell }: Entry): Promise<void> {
+  private async readOnce(filing: FilingRecord, cell: StateCell<ReturnState>): Promise<void> {
     const { inputs, changedAt } = await readReturnInputs(this.store, filing);
     const [openQuestions, requestedActions, documents] = await Promise.all([
       this.store.listOpenQuestions(filing.id),
