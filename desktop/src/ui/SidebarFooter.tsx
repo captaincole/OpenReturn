@@ -1,6 +1,6 @@
 /* The foot of the sidebar: who is using the app, the settings, and light or dark mode. */
 import { useState } from "react";
-import type { NavSection } from "./app/sections";
+import type { NavSection } from "../viewModels/sections";
 import { IconMoon, IconSettings, IconSun } from "./Icons";
 
 function UserMenu(props: { demoMode: boolean; onPick: (toDemo: boolean) => void }) {

@@ -71,13 +71,13 @@ function shownState(
 const waitsForModel = ({ status }: ShelfDocument) => status === "new" || status === "failed";
 
 export function documentsScreen(
-  { shelves, documentWork, filings, connection }: AppModel,
+  { shelves, documentWork, returnList, connection }: AppModel,
   profile: ShelfProfile,
 ): ViewModel<DocumentsScreenState, DocumentsScreenActions> {
   const shelf = shelves.of(profile);
   /* Apart from the work, whose words change often. */
   const groups = derived([shelf, shelves.factCounts], documentGroups);
-  const offers = derived([filings, shelf], (all, contents) =>
+  const offers = derived([returnList.all, shelf], (all, contents) =>
     returnOffers(
       all.filter((filing) => filing.demo === (profile === "demo")),
       contents,

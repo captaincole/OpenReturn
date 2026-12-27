@@ -1,14 +1,8 @@
 import type { ReactNode } from "react";
 import { MainPane } from "./app/MainPane";
-import { returnActions } from "./app/returnActions";
 import { useAppServices } from "./app/useAppServices";
 import { useModels } from "./app/useModels";
-import { useNavigation } from "./app/useNavigation";
-import { useOpenReturn } from "./app/useOpenReturn";
-import { useReturnCards } from "./app/useReturnCards";
-import { useReturns } from "./app/useReturns";
 import { useSettings } from "./app/useSettings";
-import { useShelfSummary } from "./app/useShelfSummary";
 import { useStartup } from "./app/useStartup";
 import { useWindowPanes } from "./app/useWindowPanes";
 import { CommandPalette } from "./CommandPalette";
@@ -16,8 +10,7 @@ import { KeySetupView } from "./KeySetupView";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { useCanon } from "./useCanon";
-
-export type { NavSection } from "./app/sections";
+import { useReadable } from "./useViewModel";
 
 function StartupNote(props: { children: ReactNode }) {
   return (
@@ -29,31 +22,19 @@ function StartupNote(props: { children: ReactNode }) {
 
 export function App() {
   const services = useAppServices();
-  const { kernel, store, model } = services;
-  const nav = useNavigation();
-  const { section, setSection } = nav;
+  const { kernel, store, model, nav } = services;
   const settingsState = useSettings(store);
   const { settings, settingsLoaded, saveSettings } = settingsState;
   const panes = useWindowPanes(nav.goTo);
-  const returns = useReturns();
-  const { activeFiling, demoMode, shelfProfile } = returns;
-  const startup = useStartup(services, settingsState.showLoadedSettings, returns.showLoadedReturns);
+  const startup = useStartup(services, settingsState.showLoadedSettings);
   const { startupError, corpusStatus } = startup;
   const models = useModels(model, settings, settingsLoaded);
-
-  const openReturn = useOpenReturn(model, activeFiling);
-  const shelfSummary = useShelfSummary(model, shelfProfile, activeFiling);
-  const returnCards = useReturnCards(services, section, returns.filings, shelfSummary.readings);
+  const { open } = useReadable(model.returnList.state);
+  const { summary } = useReadable(model.returns.of(open));
 
   const canonModel =
     settingsLoaded && models.judgeReady && corpusStatus?.corpusExists ? models.judgeModel : null;
-  useCanon({
-    model,
-    judgeModel: canonModel,
-    settings,
-    filing: activeFiling,
-  });
-  const actions = returnActions({ model, returns, section, setSection });
+  useCanon({ model, judgeModel: canonModel, settings, filing: open });
 
   if (startupError) {
     return <StartupNote>Could not open the local database: {startupError}</StartupNote>;
@@ -78,54 +59,38 @@ export function App() {
       {/* Main 3-Pane Desktop Body */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar
-          section={section}
-          filings={returns.profileFilings}
-          activeFiling={activeFiling}
-          demoMode={demoMode}
-          userName={demoMode ? "Alex Morales" : (openReturn.firstName ?? "You")}
-          onSwitchUser={(toDemo) => void actions.switchUser(toDemo)}
+          model={model}
+          nav={nav}
           resolvedTheme={settingsState.resolvedTheme}
-          onNavigate={nav.goTo}
-          onSelectFiling={actions.selectFiling}
-          onCreateBlank={() => void actions.createBlank()}
-          onRenameFiling={actions.renameFiling}
-          onDeleteFiling={actions.deleteFiling}
           onToggleTheme={() => void settingsState.toggleLightDark()}
         />
         <MainPane
           services={services}
-          nav={nav}
           panes={panes}
           settingsState={settingsState}
           startup={startup}
           models={models}
-          canonReady={canonModel !== null}
-          returns={returns}
-          actions={actions}
-          openReturn={openReturn}
-          returnCards={returnCards}
-          shelfSummary={shelfSummary}
         />
       </div>
 
       <StatusBar
         kernel={kernel}
-        summary={openReturn.summary}
+        summary={summary}
         corpusStatus={corpusStatus}
         settings={settings}
         modelReady={models.modelReady}
         onSaveSettings={saveSettings}
         onLibrariesChanged={startup.refreshCorpusStatus}
-        onOpenSettings={() => setSection("settings")}
+        onOpenSettings={() => nav.show("settings")}
         onKeysChanged={models.checkKeysAgain}
       />
 
       <CommandPalette
         open={panes.paletteOpen}
         onClose={() => panes.setPaletteOpen(false)}
-        summary={openReturn.summary}
+        summary={summary}
         onNavigate={nav.goTo}
-        onSelectForm={nav.setSelectedFormId}
+        onSelectForm={nav.selectedForm.set}
       />
     </div>
   );

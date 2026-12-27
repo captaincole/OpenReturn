@@ -1,9 +1,6 @@
 /* The Ledger's Activity tab: each turn of Cade in this return, and what he did in it. */
-import { useEffect, useState } from "react";
-import { listTurns, type TraceStep, type TraceTurn } from "../core/trace";
-import type { DesktopKernel } from "../kernel/types";
-
-const REFRESH_MS = 2000;
+import type { TraceStep, TraceTurn } from "../../core/trace";
+import type { LedgerScreenState } from "../../viewModels/ledgerScreen";
 
 const seconds = (ms: number | null) => (ms === null ? "running…" : `${(ms / 1000).toFixed(1)} s`);
 
@@ -108,43 +105,20 @@ function Turn(props: { turn: TraceTurn }) {
   );
 }
 
-export function ActivityTab(props: { kernel: DesktopKernel; filingId: string; filter: string }) {
-  const { kernel, filingId } = props;
-  const [turns, setTurns] = useState<TraceTurn[] | null>(null);
-
-  /* Nothing tells the page about a new step, so it asks again while the tab is open. */
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      const found = await listTurns(kernel.db, filingId);
-      if (active) setTurns(found);
-    };
-    void load();
-    const timer = setInterval(() => void load(), REFRESH_MS);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [kernel, filingId]);
-
-  if (turns === null) return null;
-  const shown = turns.filter((turn) =>
-    `${turn.message} ${turn.error ?? ""} ${turn.steps.map((step) => step.name).join(" ")}`
-      .toLowerCase()
-      .includes(props.filter),
-  );
+export function ActivityTab(props: { activity: NonNullable<LedgerScreenState["activity"]> }) {
+  const { turns, hasTurns } = props.activity;
   return (
     <div className="space-y-3 p-5">
       <p className="text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
         What Cade did after each of your messages: each call of the model, each tool, its input and
         its output. This stays on your computer and is deleted with the return.
       </p>
-      {shown.length === 0 && (
+      {turns.length === 0 && (
         <div className="py-8 text-center text-[14px]" style={{ color: "var(--text-tertiary)" }}>
-          {turns.length === 0 ? "No turn of Cade in this return yet." : "No turn matches."}
+          {hasTurns ? "No turn matches." : "No turn of Cade in this return yet."}
         </div>
       )}
-      {shown.map((turn) => (
+      {turns.map((turn) => (
         <Turn key={turn.id} turn={turn} />
       ))}
     </div>

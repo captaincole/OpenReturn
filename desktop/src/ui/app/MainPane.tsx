@@ -1,53 +1,39 @@
 /* Everything right of the sidebar: the toolbar, the screen, and the inspector that can close. */
+import { INSPECTOR_SECTIONS } from "../../viewModels/sections";
+import { HomeView } from "../HomeView";
 import { InspectorPane } from "../InspectorPane";
 import { SettingsView } from "../SettingsView";
+import { useReadable } from "../useViewModel";
 import { AppHeader } from "./AppHeader";
 import { DocumentScreens } from "./DocumentScreens";
-import { HomeScreen } from "./HomeScreen";
 import { ReferenceScreens } from "./ReferenceScreens";
-import type { ReturnActions } from "./returnActions";
 import { ReturnScreens } from "./ReturnScreens";
-import { INSPECTOR_SECTIONS } from "./sections";
 import type { AppServices } from "./useAppServices";
 import type { Models } from "./useModels";
-import type { Navigation } from "./useNavigation";
-import type { OpenReturn } from "./useOpenReturn";
-import { usePlan } from "./usePlan";
-import type { ReturnCards } from "./useReturnCards";
-import type { Returns } from "./useReturns";
 import type { SettingsState } from "./useSettings";
-import type { ShelfSummary } from "./useShelfSummary";
 import type { Startup } from "./useStartup";
 import type { WindowPanes } from "./useWindowPanes";
 
 export function MainPane(props: {
   services: AppServices;
-  nav: Navigation;
   panes: WindowPanes;
   settingsState: SettingsState;
   startup: Startup;
   models: Models;
-  /** Canon has a judge model and the reference library. */
-  canonReady: boolean;
-  returns: Returns;
-  actions: ReturnActions;
-  openReturn: OpenReturn;
-  returnCards: ReturnCards;
-  shelfSummary: ShelfSummary;
 }) {
-  const { services, nav, panes, startup, models, canonReady, returns, openReturn } = props;
-  const { section, setSection } = nav;
-  const { activeFiling } = returns;
-  const plan = usePlan(services.model, activeFiling, section);
+  const { services, panes, startup, models } = props;
+  const { model, nav } = services;
+  const section = useReadable(nav.section);
+  const { open, profile } = useReadable(model.returnList.state);
   const inspectorShown = panes.inspectorOpen && INSPECTOR_SECTIONS.includes(section);
 
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
       <AppHeader
         section={section}
-        filing={activeFiling}
+        filing={open}
         inspectorShown={inspectorShown}
-        onOpenSummary={() => setSection("overview")}
+        onOpenSummary={() => nav.show("overview")}
         onOpenPalette={() => panes.setPaletteOpen(true)}
         onToggleInspector={panes.toggleInspector}
       />
@@ -55,28 +41,13 @@ export function MainPane(props: {
       {/* Center + Right Inspector */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <main className="min-w-0 flex-1 overflow-hidden">
-          {section === "home" && (
-            <HomeScreen
-              returns={returns}
-              actions={props.actions}
-              returnCards={props.returnCards}
-              shelfSummary={props.shelfSummary}
-              firstName={openReturn.firstName}
-              modelReady={models.modelReady}
-              onNavigate={setSection}
-            />
-          )}
-          <ReturnScreens
-            services={services}
-            nav={nav}
-            filing={activeFiling}
-            openReturn={openReturn}
-            documentsToUse={props.shelfSummary.documentsToUse}
-          />
-          <DocumentScreens model={services.model} nav={nav} profile={returns.shelfProfile} />
+          {section === "home" && <HomeView model={model} nav={nav} />}
+          <ReturnScreens model={model} nav={nav} section={section} filing={open} />
+          <DocumentScreens model={model} nav={nav} section={section} profile={profile} />
           <ReferenceScreens
             services={services}
             nav={nav}
+            section={section}
             models={models}
             corpusStatus={startup.corpusStatus}
           />
@@ -92,24 +63,7 @@ export function MainPane(props: {
           )}
         </main>
 
-        {inspectorShown && (
-          <InspectorPane
-            section={section}
-            store={services.store}
-            filing={activeFiling}
-            summary={openReturn.summary}
-            plan={plan}
-            openQuestions={openReturn.openQuestions}
-            decisions={openReturn.decisions}
-            selectedDecisionId={nav.selectedDecisionId}
-            selectedFormId={nav.selectedFormId}
-            canonReady={canonReady}
-            onOpenLaw={(blockId) => nav.law.openFrom("ledger", blockId)}
-            onMutated={async () => {
-              await openReturn.refresh(activeFiling);
-            }}
-          />
-        )}
+        {inspectorShown && <InspectorPane model={model} nav={nav} />}
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
-import { saveDocumentAs } from "../../core/documentExport";
-import { draftNote } from "../../core/draftStatus";
-import type { UserDocumentRecord } from "../../core/filingStore";
 import type { EngineEvaluationSummary } from "../../engine/engineClient";
-import type { DesktopKernel } from "../../kernel/types";
+import type {
+  LedgerDocument,
+  LedgerScreenActions,
+  LedgerScreenState,
+} from "../../viewModels/ledgerScreen";
 import { AttachmentStatus } from "../AttachmentStatus";
 import { formatBytes } from "../format";
 
@@ -47,12 +48,11 @@ function RequiredAttachments(props: {
 }
 
 function DocumentsTable(props: {
-  kernel: DesktopKernel;
-  summary: EngineEvaluationSummary | null;
-  documents: UserDocumentRecord[];
-  inputsChangedAt: string | null;
+  documents: LedgerDocument[];
+  canSave: boolean;
+  onSave: (documentId: string) => void;
 }) {
-  const { kernel, summary, documents, inputsChangedAt } = props;
+  const { documents, canSave, onSave } = props;
   return (
     <table className="w-full text-left text-[14px]">
       <thead className="sticky top-0 border-b" style={{ background: "var(--bg-subtle)" }}>
@@ -80,16 +80,16 @@ function DocumentsTable(props: {
             <tr key={doc.id} className="hover:bg-[var(--bg-hover)]">
               <td className="px-5 py-3 font-medium">
                 {doc.filename}
-                <DraftNote note={draftNote(doc, summary?.forms ?? [], inputsChangedAt)} />
+                <DraftNote note={doc.note} />
               </td>
               <td className="px-5 py-3 capitalize" style={{ color: "var(--text-secondary)" }}>
                 {doc.category}
               </td>
               <td className="px-5 py-3 text-right tabular-nums">{formatBytes(doc.sizeBytes)}</td>
               <td className="px-5 py-3 text-right">
-                {kernel.blobs.saveExportPdf && (
+                {canSave && (
                   <button
-                    onClick={() => void saveDocumentAs(kernel, doc.id)}
+                    onClick={() => onSave(doc.id)}
                     className="font-medium hover:underline"
                     style={{ color: "var(--accent-fg)" }}
                   >
@@ -105,29 +105,23 @@ function DocumentsTable(props: {
   );
 }
 
-export function DocumentsTab(props: {
-  kernel: DesktopKernel;
-  summary: EngineEvaluationSummary | null;
-  documents: UserDocumentRecord[];
-  /** The last change of an answer: a PDF filled before it is out of date. */
-  inputsChangedAt: string | null;
-  onAttachRequiredDoc: (attachmentKey: string, file: File) => void;
+export function DocumentsTab({
+  state,
+  actions,
+}: {
+  state: LedgerScreenState;
+  actions: LedgerScreenActions;
 }) {
-  const { kernel, summary, documents, inputsChangedAt, onAttachRequiredDoc } = props;
   return (
     <div className="space-y-4">
-      {summary && summary.attachments.length > 0 && (
-        <RequiredAttachments
-          attachments={summary.attachments}
-          onAttachRequiredDoc={onAttachRequiredDoc}
-        />
+      {state.attachments.length > 0 && (
+        <RequiredAttachments attachments={state.attachments} onAttachRequiredDoc={actions.attach} />
       )}
 
       <DocumentsTable
-        kernel={kernel}
-        summary={summary}
-        documents={documents}
-        inputsChangedAt={inputsChangedAt}
+        documents={state.documents}
+        canSave={state.canSaveDocuments}
+        onSave={actions.saveDocument}
       />
     </div>
   );
