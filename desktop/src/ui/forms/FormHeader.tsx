@@ -1,6 +1,5 @@
 import type { SerializedFormSummary } from "../../engine/engineClient";
-
-export type FormMode = "lines" | "pdf";
+import type { FormMode } from "../../viewModels/formsScreen";
 
 export function FormHeader(props: {
   form: SerializedFormSummary;

@@ -2,11 +2,15 @@
 import { useEffect, useMemo, useState } from "react";
 import type { DesktopSettings } from "../../core/filingStore";
 import { cadeModelOf, judgeModelOf, PROVIDERS } from "../../core/modelConfig";
-import type { DesktopKernel } from "../../kernel/types";
+import type { AppModel } from "../../core/state/appModel";
 
 export type Models = ReturnType<typeof useModels>;
 
-export function useModels(kernel: DesktopKernel, settings: DesktopSettings) {
+export function useModels(
+  { kernel, connection }: AppModel,
+  settings: DesktopSettings,
+  settingsLoaded: boolean,
+) {
   const [keysVersion, setKeysVersion] = useState(0);
   const [modelReady, setModelReady] = useState(true);
   const [judgeReady, setJudgeReady] = useState(false);
@@ -33,6 +37,11 @@ export function useModels(kernel: DesktopKernel, settings: DesktopSettings) {
 
   const cadeModel = useMemo(() => cadeModelOf(settings), [settings]);
   const judgeModel = useMemo(() => judgeModelOf(settings), [settings]);
+
+  /* The screens with a view model read the connection from the Model. */
+  useEffect(() => {
+    connection.set({ cadeModel: settingsLoaded ? cadeModel : null, ready: modelReady });
+  }, [connection, cadeModel, settingsLoaded, modelReady]);
 
   return {
     cadeModel,

@@ -1,17 +1,19 @@
 /* What a person does with a whole return: make, open, rename or delete it, or switch user. */
-import { newReturnTitle, type FilingRecord, type FilingStore } from "../../core/filingStore";
+import { newReturnTitle, type FilingRecord } from "../../core/filingStore";
+import type { AppModel } from "../../core/state/appModel";
 import { RETURN_SECTIONS, type NavSection } from "./sections";
 import type { Returns } from "./useReturns";
 
 export type ReturnActions = ReturnType<typeof returnActions>;
 
 export function returnActions(args: {
-  store: FilingStore;
+  model: AppModel;
   returns: Returns;
   section: NavSection;
   setSection: (section: NavSection) => void;
 }) {
-  const { store, returns, section, setSection } = args;
+  const { model, returns, section, setSection } = args;
+  const { store } = model;
   const { filings, setFilings, profileFilings, activeFiling, setActiveFilingId, setDemoMode } =
     returns;
 
@@ -36,11 +38,15 @@ export function returnActions(args: {
 
   /* When the open return goes, the next one opens and Home shows what is left. */
   async function deleteFiling(filing: FilingRecord) {
-    await store.deleteFiling(filing.id);
-    setFilings((prev) => prev.filter((one) => one.id !== filing.id));
-    if (filing.id !== activeFiling?.id) return;
-    setActiveFilingId(profileFilings.find((one) => one.id !== filing.id)?.id ?? null);
-    if (RETURN_SECTIONS.includes(section)) setSection("home");
+    const isOpen = filing.id === activeFiling?.id;
+    try {
+      await model.deleteReturn(filing);
+      if (isOpen) setActiveFilingId(profileFilings.find((one) => one.id !== filing.id)?.id ?? null);
+    } finally {
+      /* A delete that stops halfway leaves the return, empty: no screen keeps its old answers. */
+      if (isOpen && RETURN_SECTIONS.includes(section)) setSection("home");
+      setFilings(await store.listFilings());
+    }
   }
 
   /* Switches between you and the demo user. The demo user's return is made on first use. */

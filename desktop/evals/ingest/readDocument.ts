@@ -4,7 +4,7 @@
  * The eval's prompt is short, so the score is about reading; the skills and the ingest tools
  * are Cade's own.
  */
-import { ingestingDocuments } from "../../../cade/src/mastra/agents/cade.instructions";
+import { ingestingDocuments } from "../../../cade/src/agents/cade.instructions";
 import { runAgentTurn } from "../../src/core/agent";
 import { readingRegistry } from "../../src/core/cade";
 import { FilingStore, type FilingRecord } from "../../src/core/filingStore";

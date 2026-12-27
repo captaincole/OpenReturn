@@ -1,5 +1,5 @@
 /*
- * The desktop runs Cade's own code (cade/src/mastra) in the WebView. A few of
+ * The desktop runs Cade's own code (cade/src) in the WebView. A few of
  * Cade's modules reach Node (files); the bundler swaps
  * each for a file in this folder with the same exports (see vite.config.ts),
  * and those files reach the kernel through here.

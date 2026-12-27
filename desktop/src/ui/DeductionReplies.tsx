@@ -4,11 +4,11 @@
  * the same way.
  */
 import { useState } from "react";
-import { lifeAnswersMessage } from "../core/lifeAnswers";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
 
 type NextStep = EngineEvaluationSummary["deductions"]["next"];
 type LifeQuestions = Extract<NextStep, { step: "ask_life_questions" }>["questions"];
+type OnAnswers = (questions: LifeQuestions, answers: ReadonlyMap<string, boolean>) => void;
 
 function ReplyButton(props: {
   label: string;
@@ -41,15 +41,15 @@ const Row = (props: { children: React.ReactNode }) => (
 );
 
 /* One open question: a tap sends at once. Several: the taps pick, and one message sends them. */
-function LifeQuestionReplies(props: { questions: LifeQuestions; onSend: (text: string) => void }) {
-  const { questions, onSend } = props;
+function LifeQuestionReplies(props: { questions: LifeQuestions; onAnswers: OnAnswers }) {
+  const { questions, onAnswers } = props;
   const [answers, setAnswers] = useState<ReadonlyMap<string, boolean>>(new Map());
   const single = questions.length === 1;
   const picked = questions.filter((question) => answers.has(question.id)).length;
 
   function answer(id: string, value: boolean) {
     const next = new Map(answers).set(id, value);
-    if (single) onSend(lifeAnswersMessage(questions, next));
+    if (single) onAnswers(questions, next);
     else setAnswers(next);
   }
 
@@ -74,7 +74,7 @@ function LifeQuestionReplies(props: { questions: LifeQuestions; onSend: (text: s
         <div className="mt-2 flex justify-end">
           <button
             type="button"
-            onClick={() => onSend(lifeAnswersMessage(questions, answers))}
+            onClick={() => onAnswers(questions, answers)}
             disabled={picked === 0}
             className="desktop-btn desktop-btn-primary h-8 px-3 text-[13px]"
           >
@@ -91,12 +91,13 @@ function LifeQuestionReplies(props: { questions: LifeQuestions; onSend: (text: s
 export function DeductionReplies(props: {
   next: NextStep;
   onSend: (text: string) => void;
+  onAnswers: OnAnswers;
   onOpenReturn: () => void;
 }) {
   const { next, onSend, onOpenReturn } = props;
   switch (next.step) {
     case "ask_life_questions":
-      return <LifeQuestionReplies questions={next.questions} onSend={onSend} />;
+      return <LifeQuestionReplies questions={next.questions} onAnswers={props.onAnswers} />;
     case "ask_anything_else":
       return (
         <Row>
