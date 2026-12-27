@@ -1,6 +1,6 @@
 /*
  * The engine is a pure library. src/ may import only src/, node builtins, and
- * pure libraries (zod, pdf-lib): no Mastra, db, AI, or network clients.
+ * pure libraries (zod, pdf-lib): no agent, db, AI, or network clients.
  */
 
 import { readdirSync, readFileSync } from "node:fs";

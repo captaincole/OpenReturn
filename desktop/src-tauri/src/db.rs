@@ -1,6 +1,5 @@
 //! Single-user unified app.db schema and query commands.
-//! Auth tables (users, local_logins, filing_members, data_notices) and mastra.db
-//! are completely removed — this is a private single-user desktop database.
+//! A private database for one person on this computer: no logins.
 
 use crate::KernelState;
 use rusqlite::{types::Value, Connection};
@@ -23,7 +22,7 @@ pub fn open_and_migrate(path: &Path) -> Result<Connection, String> {
     }
     let conn = Connection::open(path).map_err(|e| e.to_string())?;
     // The domain tables (filings, tax_facts, ai_decisions, ask_threads, ...) are Cade's:
-    // the WebView runs cade/src/mastra/db and its ensureAppSchema() creates them.
+    // the WebView runs cade/src/db and its ensureAppSchema() creates them.
     // Only the desktop's own conversation and settings tables live here.
     conn.execute_batch(
         "

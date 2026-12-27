@@ -5,7 +5,6 @@
  * exchanges of capital assets" (irs-8949-inst-2025::sec::line-1::b01).
  */
 
-import { RequestContext } from "@mastra/core/request-context";
 import type { EvaluatedScenario } from "@openreturn/engine";
 import {
   makeChildInvestmentIncomeFactKey,
@@ -18,25 +17,23 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { describe, expect, it, vi } from "vitest";
-import type { CadeRequestContext } from "../../src/mastra/server/requestContext";
+import type { CadeRequestContext } from "../../src/tool";
 
 /* Set before the db modules load: they read the paths when they first open. */
 const dir = mkdtempSync(path.join(tmpdir(), "openreturn-1099b-test-"));
 process.env.APP_DB_PATH = path.join(dir, "app.db");
-process.env.MASTRA_DB_PATH = path.join(dir, "mastra.db");
 process.env.DOCUMENTS_PATH = path.join(dir, "documents");
 process.env.DECISION_REVIEW = "off";
 
-const { getAppDb } = await import("../../src/mastra/db/appDb");
-const filings = await import("../../src/mastra/db/filings");
-const taxFacts = await import("../../src/mastra/db/taxFacts");
-const decisions = await import("../../src/mastra/db/aiDecisions");
-const { loadAndEvaluateScenario } = await import("../../src/mastra/loadScenario");
-const { ingest1099B } = await import("../../src/mastra/tools/ingest/ingest1099B");
-const { ingest1099Int } = await import("../../src/mastra/tools/ingest/ingest1099Forms");
-const { listAIDecisions } = await import("../../src/mastra/tools/core/aiDecisions");
-const { confirmPriorYearCarryforward } =
-  await import("../../src/mastra/tools/ingest/priorYearTools");
+const { getAppDb } = await import("../../src/db/appDb");
+const filings = await import("../../src/db/filings");
+const taxFacts = await import("../../src/db/taxFacts");
+const decisions = await import("../../src/db/aiDecisions");
+const { loadAndEvaluateScenario } = await import("../../src/loadScenario");
+const { ingest1099B } = await import("../../src/tools/ingest/ingest1099B");
+const { ingest1099Int } = await import("../../src/tools/ingest/ingest1099Forms");
+const { listAIDecisions } = await import("../../src/tools/core/aiDecisions");
+const { confirmPriorYearCarryforward } = await import("../../src/tools/ingest/priorYearTools");
 
 /*
  * Alex: single, one W-2 of $79,000, a federal refund of $585 and no sale. His
@@ -50,7 +47,7 @@ const alexDecisions = base.decisions.filter(
 
 interface Filing {
   scope: { userId: string; filingId: string };
-  context: { requestContext: RequestContext<CadeRequestContext> };
+  context: { requestContext: CadeRequestContext };
 }
 
 async function alexFiling(): Promise<Filing> {
@@ -78,10 +75,10 @@ async function alexFiling(): Promise<Filing> {
       supportingFactKeys,
       confidence,
     });
-  const requestContext = new RequestContext<CadeRequestContext>([
-    ["userId", userId],
-    ["userEmail", `${userId}@example.test`],
-  ]);
+  const requestContext = {
+    userId: userId,
+    userEmail: `${userId}@example.test`,
+  } satisfies CadeRequestContext;
   return { scope, context: { requestContext } };
 }
 

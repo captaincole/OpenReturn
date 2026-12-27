@@ -49,6 +49,7 @@ export function DocumentsView(props: {
     shelf,
     model,
     refresh,
+    setNotice,
     onChanged: () => props.onChanged(),
   });
   const { fileInput, folderInput, addFiles, pick } = useAddFiles({
@@ -66,9 +67,8 @@ export function DocumentsView(props: {
 
   async function takeIntoReturn(filing: FilingRecord, toUse: ShelfReading[]) {
     setWorking(`Adding ${toUse.length} readings to ${filing.title}…`);
-    const outcome = await addToReturn({ shelf, store, filing, readings: toUse, documents });
+    setNotice(await addToReturn({ shelf, store, filing, readings: toUse, documents }));
     setWorking(null);
-    setNotice(outcome);
     await refresh();
     props.onChanged(filing.id);
   }
