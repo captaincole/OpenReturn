@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { MainPane } from "./app/MainPane";
 import { returnActions } from "./app/returnActions";
 import { useAppServices } from "./app/useAppServices";
@@ -41,15 +40,14 @@ export function App() {
   const { startupError, corpusStatus } = startup;
   const models = useModels(model, settings, settingsLoaded);
 
-  const [shelfVersion, setShelfVersion] = useState(0);
-  const returnCards = useReturnCards(services, section, returns.filings, shelfVersion);
   const openReturn = useOpenReturn(model, activeFiling);
-  const shelfSummary = useShelfSummary(services.shelf, shelfProfile, activeFiling, shelfVersion);
+  const shelfSummary = useShelfSummary(model, shelfProfile, activeFiling);
+  const returnCards = useReturnCards(services, section, returns.filings, shelfSummary.readings);
 
   const canonModel =
     settingsLoaded && models.judgeReady && corpusStatus?.corpusExists ? models.judgeModel : null;
   useCanon({
-    kernel,
+    model,
     judgeModel: canonModel,
     settings,
     filing: activeFiling,
@@ -104,7 +102,6 @@ export function App() {
           openReturn={openReturn}
           returnCards={returnCards}
           shelfSummary={shelfSummary}
-          onShelfChanged={() => setShelfVersion((previous) => previous + 1)}
         />
       </div>
 

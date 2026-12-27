@@ -1,6 +1,5 @@
 /* The Model, the stores and the engine workers. Each is made once for the life of the window. */
 import { useMemo } from "react";
-import { DocumentShelf } from "../../core/documentShelf";
 import type { FilingStore } from "../../core/filingStore";
 import { createAppModel, type AppModel } from "../../core/state/appModel";
 import { ProtectedEngineClient } from "../../engine/engineClient";
@@ -13,7 +12,6 @@ export interface AppServices {
   /** The kernel and the store of the Model, for the screens that have no view model yet. */
   kernel: DesktopKernel;
   store: FilingStore;
-  shelf: DocumentShelf;
   engineClient: ProtectedEngineClient;
   /**
    * The home cards, and the forms that Cade makes, have a worker of their own: the return on
@@ -30,7 +28,6 @@ export function useAppServices(): AppServices {
     [engineClient],
   );
   const { kernel, store } = model;
-  const shelf = useMemo(() => new DocumentShelf(kernel), [kernel]);
   const cardEngine = useMemo(() => new ProtectedEngineClient(), []);
-  return { model, kernel, store, shelf, engineClient, cardEngine };
+  return { model, kernel, store, engineClient, cardEngine };
 }

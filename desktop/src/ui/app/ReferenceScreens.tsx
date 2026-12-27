@@ -17,20 +17,17 @@ export function ReferenceScreens(props: {
   nav: Navigation;
   models: Models;
   corpusStatus: CorpusStatus | null;
-  canonReady: boolean;
 }) {
   const { nav, models } = props;
-  const { kernel, store } = props.services;
+  const { model, kernel } = props.services;
   const { section, setSection, law } = nav;
 
   return (
     <>
       {section === "ask" && (
         <AskView
-          store={store}
-          canonReady={props.canonReady}
-          threadId={nav.askThreadId}
-          onThread={nav.setAskThreadId}
+          model={model}
+          openThread={nav.askThread}
           onOpenLaw={(blockId) => law.openFrom("ask", blockId)}
         />
       )}

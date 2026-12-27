@@ -1,5 +1,6 @@
 /* Home shows each return's numbers: evaluate them when Home opens. */
 import { useEffect, useState } from "react";
+import type { ShelfReading } from "../../core/documentShelf";
 import type { FilingRecord } from "../../core/filingStore";
 import { lastYearPicture, type TaxPictureData } from "../../core/lastYearPicture";
 import type { EngineEvaluationSummary } from "../../engine/engineClient";
@@ -12,8 +13,8 @@ export function useReturnCards(
   services: AppServices,
   section: NavSection,
   filings: FilingRecord[],
-  /** Goes up when a document changes the facts of the returns. */
-  shelfVersion: number,
+  /** The readings of the shelf: a new one changes the facts of the returns. */
+  readings: ShelfReading[],
 ) {
   const { store, cardEngine } = services;
   const [cards, setCards] = useState<Record<string, EngineEvaluationSummary>>({});
@@ -46,7 +47,7 @@ export function useReturnCards(
     return () => {
       active = false;
     };
-  }, [section, filings, store, cardEngine, shelfVersion]);
+  }, [section, filings, store, cardEngine, readings]);
 
   return { cards, pictures };
 }

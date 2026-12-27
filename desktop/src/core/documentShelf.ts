@@ -286,17 +286,23 @@ export class DocumentShelf {
     return rows.map(readingOf);
   }
 
-  async listUses(filingId: string): Promise<ShelfUse[]> {
+  /** What each return has taken, by the return's id. */
+  async listUsesByFiling(): Promise<Record<string, ShelfUse[]>> {
     await this.ensureSchema();
     const rows = await this.kernel.db.query(
-      `SELECT reading_id, document_id, filing_id FROM shelf_uses WHERE filing_id = ?`,
-      [filingId],
+      `SELECT reading_id, document_id, filing_id FROM shelf_uses`,
+      [],
     );
-    return rows.map((row) => ({
-      readingId: String(row.reading_id),
-      documentId: String(row.document_id),
-      filingId: String(row.filing_id),
-    }));
+    const uses: Record<string, ShelfUse[]> = {};
+    for (const row of rows) {
+      const filingId = String(row.filing_id);
+      (uses[filingId] ??= []).push({
+        readingId: String(row.reading_id),
+        documentId: String(row.document_id),
+        filingId,
+      });
+    }
+    return uses;
   }
 
   readBytes(document: ShelfDocument): Promise<Uint8Array> {

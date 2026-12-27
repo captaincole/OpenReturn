@@ -34,7 +34,6 @@ export function MainPane(props: {
   openReturn: OpenReturn;
   returnCards: ReturnCards;
   shelfSummary: ShelfSummary;
-  onShelfChanged: () => void;
 }) {
   const { services, nav, panes, startup, models, canonReady, returns, openReturn } = props;
   const { section, setSection } = nav;
@@ -74,20 +73,12 @@ export function MainPane(props: {
             openReturn={openReturn}
             documentsToUse={props.shelfSummary.documentsToUse}
           />
-          <DocumentScreens
-            services={services}
-            nav={nav}
-            returns={returns}
-            openReturn={openReturn}
-            models={models}
-            onShelfChanged={props.onShelfChanged}
-          />
+          <DocumentScreens model={services.model} nav={nav} profile={returns.shelfProfile} />
           <ReferenceScreens
             services={services}
             nav={nav}
             models={models}
             corpusStatus={startup.corpusStatus}
-            canonReady={canonReady}
           />
           {section === "settings" && (
             <SettingsView
