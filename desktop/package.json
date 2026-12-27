@@ -14,6 +14,7 @@
     "test": "vitest run",
     "e2e": "wdio run e2e/wdio.conf.ts",
     "sandbox": "node scripts/sandbox.ts",
+    "sandbox:restart": "node scripts/sandboxRestart.ts",
     "e2e:intake": "wdio run e2e/intake.conf.ts",
     "eval:ingest": "node evals/cli/run.ts ingest",
     "eval:prior-year": "node evals/cli/run.ts prior-year",
