@@ -3,16 +3,17 @@
  * and a page for each one: start it, watch it, and look at what earlier runs got wrong.
  * Development runs only: the documents are in the repository.
  */
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { deleteRun, EVALS, latestRun, listRuns, onRunChange, startRun } from "../../evals/runs";
-import { scoreOf, type EvalDefinition, type EvalRun } from "../../evals/types";
-import type { ModelConfig } from "../core/llm";
-import type { DesktopKernel } from "../kernel/types";
+import { scoreOf } from "../../evals/types";
+import type { AppModel } from "../core/state/appModel";
+import { evalsScreen, type EvalSummary } from "../viewModels/evalsScreen";
+import type { Navigation } from "../viewModels/navigation";
 import { EvalPage } from "./evals/EvalPage";
 import { dateOf, PANEL, percent, SECONDARY, TERTIARY } from "./evals/evalText";
+import { useViewModel } from "./useViewModel";
 
-function EvalCard(props: { definition: EvalDefinition; last?: EvalRun; onOpen: () => void }) {
-  const { definition, last } = props;
+function EvalCard(props: { shown: EvalSummary; onOpen: () => void }) {
+  const { definition, runs } = props.shown;
+  const last = runs.at(0);
   return (
     <button
       onClick={props.onOpen}
@@ -42,69 +43,30 @@ function EvalCard(props: { definition: EvalDefinition; last?: EvalRun; onOpen: (
   );
 }
 
-export function EvalsView(props: {
-  kernel: DesktopKernel;
-  model: ModelConfig;
-  modelReady: boolean;
-  /** The eval whose page is open; null for the list. */
-  openEval: string | null;
-  onOpenEval: (evalId: string | null) => void;
-  onOpenSettings: () => void;
-}) {
-  const { kernel, model, modelReady, openEval, onOpenEval } = props;
-  const live = useSyncExternalStore(onRunChange, latestRun);
-  const [stored, setStored] = useState<Record<string, EvalRun[]>>({});
-
-  const refresh = useCallback(async () => {
-    const lists = await Promise.all(
-      EVALS.map(async (one) => [one.id, await listRuns(kernel.db, one.id)] as const),
-    );
-    setStored(Object.fromEntries(lists));
-  }, [kernel]);
-  useEffect(() => {
-    void refresh();
-  }, [refresh, live?.id, live?.status]);
-
-  /* The run that is going on is newer than what is stored of it. */
-  const runsOf = (evalId: string): EvalRun[] => {
-    const runs = stored[evalId] ?? [];
-    if (live?.evalId !== evalId || (live.status !== "running" && live.total > 0)) return runs;
-    return [live, ...runs.filter((run) => run.id !== live.id)];
-  };
-
-  const definition = EVALS.find((one) => one.id === openEval);
+export function EvalsView(props: { model: AppModel; nav: Navigation }) {
+  const [state, actions] = useViewModel(() => evalsScreen(props.model, props.nav));
+  const { evals, open } = state;
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-[900px] px-8 py-9">
-        {definition ? (
-          <EvalPage
-            key={definition.id}
-            definition={definition}
-            runs={runsOf(definition.id)}
-            running={live?.status === "running" ? live : null}
-            modelReady={modelReady}
-            onBack={() => onOpenEval(null)}
-            onStart={(scope) => void startRun({ kernel, model, evalId: definition.id, scope })}
-            onDelete={(run) => void deleteRun(kernel.db, run.id).then(refresh)}
-            onOpenSettings={props.onOpenSettings}
-          />
+        {open ? (
+          <EvalPage key={open.definition.id} open={open} state={state} actions={actions} />
         ) : (
           <div className="space-y-7">
             <header>
               <h1 className="text-[26px] font-semibold tracking-tight">Evals</h1>
               <p className="mt-1.5 max-w-[680px] text-[14.5px] leading-relaxed" style={SECONDARY}>
-                How well {model.provider}/{model.model} reads documents through this app. The
-                taxpayers are made up or public; your own returns are not used. A run costs model
-                calls, and it goes on while you use another screen.
+                How well {state.modelName} reads documents through this app. The taxpayers are made
+                up or public; your own returns are not used. A run costs model calls, and it goes on
+                while you use another screen.
               </p>
             </header>
             <div className="space-y-3">
-              {EVALS.map((one) => (
+              {evals.map((one) => (
                 <EvalCard
-                  key={one.id}
-                  definition={one}
-                  last={runsOf(one.id)[0]}
-                  onOpen={() => onOpenEval(one.id)}
+                  key={one.definition.id}
+                  shown={one}
+                  onOpen={() => actions.open(one.definition.id)}
                 />
               ))}
             </div>

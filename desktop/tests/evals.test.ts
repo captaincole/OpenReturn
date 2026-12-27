@@ -179,7 +179,7 @@ describe("a run", () => {
       }),
     ]);
     expect(await start(kernel)).toMatchObject({ status: "failed", error: "no such file" });
-    expect(latestRun()?.rows).toHaveLength(1);
+    expect(latestRun.get()?.rows).toHaveLength(1);
   });
 
   it("shows none of its returns in the app, and leaves none behind", async () => {

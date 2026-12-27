@@ -1,6 +1,5 @@
-import type { CorpusLibrary, CorpusStatus } from "../../kernel/types";
-
-export type LibraryTab = CorpusLibrary | "graph";
+import type { CorpusStatus } from "../../kernel/types";
+import type { LibraryTab } from "../../viewModels/libraryScreen";
 
 export function LibraryTabs(props: {
   status: CorpusStatus | null;

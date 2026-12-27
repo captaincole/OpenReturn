@@ -4,7 +4,8 @@ import type { AskTurn } from "../core/askTurn";
 import type { AskThreadRecord } from "../core/filingStore";
 import type { AppModel } from "../core/state/appModel";
 import type { RunningQuestion } from "../core/state/questions";
-import { derived, following, StateCell } from "../core/state/readable";
+import { derived, following, StateCell, type Readable } from "../core/state/readable";
+import { chartsOf, type ChartOf } from "./charts";
 import type { ViewModel } from "./viewModel";
 
 export interface AskScreenState {
@@ -22,6 +23,7 @@ export interface AskScreenState {
   draft: string;
   searchFederal: boolean;
   searchCalifornia: boolean;
+  chartOf: ChartOf;
 }
 
 export interface AskScreenActions {
@@ -48,14 +50,15 @@ function jurisdictionsOf({ searchFederal, searchCalifornia }: Choices): Jurisdic
   return searchFederal ? ["federal"] : ["CA"];
 }
 
-/** `openThread` is kept by the app: the question is still open after a look at the law. */
-export function askScreen(
-  { questions, connection }: AppModel,
-  openThread: StateCell<string | null>,
-): ViewModel<AskScreenState, AskScreenActions> {
-  const choices = new StateCell(FIRST_CHOICES);
+function askState(
+  model: AppModel,
+  openThread: Readable<string | null>,
+  choices: Readable<Choices>,
+): Readable<AskScreenState> {
+  const { questions, connection } = model;
+  const chartOf = chartsOf(model);
   const openTurns = following(openThread, (threadId) => questions.of(threadId));
-  const state = derived(
+  return derived(
     [
       questions.threads,
       openThread,
@@ -74,8 +77,19 @@ export function askScreen(
       problem: (threadId && problems[threadId]) || null,
       busy: asked !== null,
       canonReady,
+      chartOf,
     }),
   );
+}
+
+/** `openThread` is kept by the app: the question is still open after a look at the law. */
+export function askScreen(
+  model: AppModel,
+  openThread: StateCell<string | null>,
+): ViewModel<AskScreenState, AskScreenActions> {
+  const { questions, connection } = model;
+  const choices = new StateCell(FIRST_CHOICES);
+  const state = askState(model, openThread, choices);
   const choose = (change: Partial<Choices>) => choices.update((now) => ({ ...now, ...change }));
 
   return {

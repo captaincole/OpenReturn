@@ -48,6 +48,8 @@ export interface EvalRun {
   rows: EvalRow[];
   /** What Cade reads now; null when the run has ended. */
   current: string | null;
+  /** When he began it; null when none is read. */
+  currentSince: number | null;
   error: string | null;
 }
 

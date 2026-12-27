@@ -1,6 +1,10 @@
 /* The page of one eval: start it, read a run, and choose an earlier run. */
-import { useState } from "react";
-import { scoreOf, type EvalDefinition, type EvalRun, type EvalScope } from "../../../evals/types";
+import { scoreOf, type EvalRun, type EvalScope } from "../../../evals/types";
+import type {
+  EvalsScreenActions,
+  EvalsScreenState,
+  EvalSummary,
+} from "../../viewModels/evalsScreen";
 import {
   dateOf,
   duration,
@@ -14,7 +18,7 @@ import {
 import { RunResult } from "./RunResult";
 
 function StartRun(props: {
-  definition: EvalDefinition;
+  definition: EvalSummary["definition"];
   running: EvalRun | null;
   modelReady: boolean;
   onStart: (scope: EvalScope) => void;
@@ -76,7 +80,7 @@ function RunList(props: {
   runs: EvalRun[];
   shownId: string | undefined;
   onPick: (runId: string) => void;
-  onDelete: (run: EvalRun) => void;
+  onDelete: (runId: string) => void;
 }) {
   return (
     <section>
@@ -106,7 +110,7 @@ function RunList(props: {
               </span>
             </button>
             <button
-              onClick={() => props.onDelete(run)}
+              onClick={() => props.onDelete(run.id)}
               disabled={run.status === "running"}
               className="desktop-btn h-7 px-2 text-[12px]"
             >
@@ -120,23 +124,18 @@ function RunList(props: {
 }
 
 export function EvalPage(props: {
-  definition: EvalDefinition;
-  runs: EvalRun[];
-  running: EvalRun | null;
-  modelReady: boolean;
-  onBack: () => void;
-  onStart: (scope: EvalScope) => void;
-  onDelete: (run: EvalRun) => void;
-  onOpenSettings: () => void;
+  open: EvalSummary;
+  state: EvalsScreenState;
+  actions: EvalsScreenActions;
 }) {
-  const { definition, runs, running, modelReady } = props;
-  const [picked, setPicked] = useState<string | null>(null);
-  const shown = runs.find((run) => run.id === picked) ?? runs[0];
+  const { definition, runs } = props.open;
+  const { shown, running, modelReady } = props.state;
+  const { actions } = props;
   return (
     <div className="space-y-8">
       <div>
         <button
-          onClick={props.onBack}
+          onClick={actions.close}
           className="text-[13.5px] font-medium hover:underline"
           style={{ color: "var(--accent-fg)" }}
         >
@@ -152,11 +151,8 @@ export function EvalPage(props: {
         definition={definition}
         running={running}
         modelReady={modelReady}
-        onStart={(scope) => {
-          setPicked(null);
-          props.onStart(scope);
-        }}
-        onOpenSettings={props.onOpenSettings}
+        onStart={actions.start}
+        onOpenSettings={actions.openSettings}
       />
 
       {shown && (
@@ -165,12 +161,12 @@ export function EvalPage(props: {
             {STATUS_WORDS[shown.status]} · {dateOf(shown)} · {shown.model}
             {shown.durationMs > 0 && ` · ${duration(shown.durationMs)}`}
           </h2>
-          <RunResult run={shown} />
+          <RunResult run={shown} onStop={actions.stop} />
         </section>
       )}
 
       {runs.length > 0 && (
-        <RunList runs={runs} shownId={shown?.id} onPick={setPicked} onDelete={props.onDelete} />
+        <RunList runs={runs} shownId={shown?.id} onPick={actions.pick} onDelete={actions.remove} />
       )}
     </div>
   );
