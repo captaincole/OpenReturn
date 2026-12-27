@@ -1,5 +1,5 @@
 /*
- * Replaces cade/src/mastra/db/blobStore.ts in the desktop bundle: the same
+ * Replaces cade/src/db/blobStore.ts in the desktop bundle: the same
  * exports, over the kernel's document folder instead of node:fs.
  * cadeHost.test.ts checks that the exports match Cade's.
  */

@@ -4,8 +4,8 @@
  */
 
 import { getFormSpec, type ScenarioInputs } from "@openreturn/engine";
-import type { FilledForm, FormFiller } from "../../../cade/src/mastra/fillForms";
-import { loadBlankPdf } from "../../../cade/src/mastra/formAssets";
+import type { FilledForm, FormFiller } from "../../../cade/src/fillForms";
+import { loadBlankPdf } from "../../../cade/src/formAssets";
 import type {
   BlankForm,
   EngineEvaluationSummary,

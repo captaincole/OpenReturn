@@ -1,6 +1,6 @@
 /* The earlier questions, the turns of the open one, and the question Canon works on now. */
 import { useCallback, useEffect, useState } from "react";
-import type { Jurisdiction } from "../../../../cade/src/mastra/canon/jurisdictions";
+import type { Jurisdiction } from "../../../../cade/src/canon/jurisdictions";
 import { askQuestion, readAskThread, type AskTurn } from "../../core/askTurn";
 import type { AskThreadRecord, FilingStore } from "../../core/filingStore";
 import { modelErrorText } from "../format";
