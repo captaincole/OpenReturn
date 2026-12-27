@@ -3,7 +3,7 @@
  * of date. The ledger and the document shelf delete facts, and a deleted row leaves no date
  * to compare. So a database trigger records the time of each deletion, whichever code made it.
  */
-import { getAppDb } from "../../../cade/src/mastra/db/appDb";
+import { getAppDb } from "../../../cade/src/db/appDb";
 import type { SerializedFormSummary } from "../engine/engine.worker";
 import type { UserDocumentRecord } from "./filingStore";
 

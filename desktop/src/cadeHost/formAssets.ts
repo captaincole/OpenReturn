@@ -1,5 +1,5 @@
 /*
- * Replaces cade/src/mastra/formAssets.ts in the desktop bundle: blank PDFs
+ * Replaces cade/src/formAssets.ts in the desktop bundle: blank PDFs
  * come from the kernel's sources folder.
  */
 import type { BlankPdfLoader } from "@openreturn/engine";

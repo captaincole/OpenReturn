@@ -9,43 +9,53 @@ import {
 } from "../../core/returnStudy";
 import type { DesktopKernel } from "../../kernel/types";
 import { modelErrorText } from "../format";
+import { useShown } from "../useShown";
 
 export function useStudyChat(kernel: DesktopKernel, model: ModelConfig, openId: string | null) {
   const chat = useMemo(() => new StudyChat(kernel), [kernel]);
   const [messages, setMessages] = useState<StudyMessage[]>([]);
-  const [answering, setAnswering] = useState<string | null>(null);
+  /* The answer being written, for each return: Cade goes on when another one opens. */
+  const [answers, setAnswers] = useState<Record<string, string | null>>({});
   const [error, setError] = useState<string | null>(null);
+
+  const isOpen = useShown(openId);
 
   useEffect(() => {
     setMessages([]);
     setError(null);
-    if (openId) void chat.list(openId).then(setMessages);
-  }, [chat, openId]);
+    if (!openId) return;
+    void chat.list(openId).then((stored) => {
+      if (isOpen(openId)) setMessages(stored);
+    });
+  }, [chat, openId, isOpen]);
 
   async function ask(documentId: string, state: StudyState, question: string) {
     if (state.kind !== "ready") return;
+    const setAnswer = (text: string | null) =>
+      setAnswers((earlier) => ({ ...earlier, [documentId]: text }));
     setError(null);
-    const asked = await chat.add(documentId, "user", question);
-    const conversation = [...messages, asked];
-    setMessages(conversation);
-    setAnswering("");
+    setAnswer("");
     try {
+      const asked = await chat.add(documentId, "user", question);
+      const conversation = [...messages, asked];
+      if (isOpen(documentId)) setMessages(conversation);
       const answer = await askAboutReturn({
         kernel,
         model,
         reading: state.reading,
         taxYear: state.taxYear,
         messages: conversation,
-        onText: setAnswering,
+        onText: setAnswer,
       });
       const answered = await chat.add(documentId, "assistant", answer);
-      setMessages([...conversation, answered]);
+      if (isOpen(documentId)) setMessages([...conversation, answered]);
     } catch (err) {
-      setError(modelErrorText(err));
+      if (isOpen(documentId)) setError(modelErrorText(err));
     } finally {
-      setAnswering(null);
+      setAnswer(null);
     }
   }
 
+  const answering = openId ? (answers[openId] ?? null) : null;
   return { messages, answering, error, ask, clear: (documentId: string) => chat.clear(documentId) };
 }
