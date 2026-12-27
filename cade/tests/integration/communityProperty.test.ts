@@ -9,7 +9,7 @@ import {
 } from "@openreturn/engine/facts";
 import { loadScenario } from "@openreturn/engine/scenarios";
 import { describe, expect, it } from "vitest";
-import { buildCaseStateForScenario } from "../../src/mastra/tools/core/caseState";
+import { buildCaseStateForScenario } from "../../src/tools/core/caseState";
 
 /* Texas, filing separately. Only the filer's W-2 is a document on this return. */
 const base = await loadScenario("careane");

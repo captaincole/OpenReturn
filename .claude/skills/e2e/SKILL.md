@@ -14,8 +14,8 @@ Two suites drive the real desktop window. A third command takes the pictures of 
 
 ## The intake with a real model
 
-1. It needs the sandbox, a copy of the app, open with a model key. If none is open on port 4445, ask Andrew to run `npm run sandbox` with the key, from the worktree with your change. Never read the key, and never stop a window that Andrew opened.
-2. The window runs the code of the worktree it was started from. The page reloads after an edit; the Rust kernel does not.
+1. It needs the sandbox, a copy of the app, open with a model key. If none is open on port 4445, ask Andrew to run `npm run sandbox` with the key, from `.claude/worktrees/sandbox`. Never read the key, and never stop the sandbox.
+2. The window runs the code of the worktree it was started from, so load your change there (AGENTS.md, "Claude verifies the desktop app in its own window"). The page reloads after an edit. `npm run sandbox:restart` in that worktree builds the Rust kernel and opens a new window, with the same key and empty data. Run the tests from that worktree.
 3. Run it in the background and wait for it. One person: `npm --prefix desktop run e2e:intake -- --spec e2e/intake/alex.intake.ts` (or `madison.intake.ts`).
 4. Read `desktop/.scratch/intake/<name>/summary.md`: one row per check. `transcript.md` next to it has each message, and a screenshot shows the last screen.
 5. Report: pass or fail, the model, and the check that failed with its detail.

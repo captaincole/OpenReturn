@@ -24,14 +24,14 @@ import {
   type RequiredAttachment,
   type ScenarioInputs,
 } from "@openreturn/engine";
-import { deductionsView } from "../../../cade/src/mastra/deductions/state";
-import type { FilledForm } from "../../../cade/src/mastra/fillForms";
+import { deductionsView } from "../../../cade/src/deductions/state";
+import type { FilledForm } from "../../../cade/src/fillForms";
 import {
   CALIFORNIA_PAYMENT_LINES,
   FEDERAL_PAYMENT_LINES,
   refundOrOwed,
   type PaymentLines,
-} from "../../../cade/src/mastra/tools/core/refundOrOwed";
+} from "../../../cade/src/tools/core/refundOrOwed";
 
 export interface SerializedField {
   fieldId: string;
@@ -102,25 +102,13 @@ export interface BlankForm {
 
 export type EngineWorkerRequest =
   | { id: number; type: "evaluate"; inputs: ScenarioInputs }
-  | { id: number; type: "renderForm"; formId: string; blankPdfBytes: Uint8Array }
-  /** Computes the return and fills its forms: apart from the return that `evaluate` keeps. */
+  /** Computes the return and fills its forms. Each request names its return: none is kept. */
   | { id: number; type: "fillForms"; inputs: ScenarioInputs; blanks: BlankForm[] };
 
 export type EngineWorkerResponse =
   | { id: number; ok: true; type: "evaluate"; summary: EngineEvaluationSummary }
-  | {
-      id: number;
-      ok: true;
-      type: "renderForm";
-      formId: string;
-      pdfBytes: Uint8Array;
-      warnings: string[];
-      elapsedMs: number;
-    }
   | { id: number; ok: true; type: "fillForms"; forms: FilledForm[] }
   | { id: number; ok: false; error: string };
-
-let latestScenario: EvaluatedScenario | null = null;
 
 function readNum(scenario: EvaluatedScenario, formId: string, fieldId: string): number | null {
   const form = scenario.forms.get(formId);
@@ -263,52 +251,21 @@ async function fillAll(inputs: ScenarioInputs, blanks: BlankForm[]): Promise<Fil
   return filled;
 }
 
-async function renderLatest(
-  request: Extract<EngineWorkerRequest, { type: "renderForm" }>,
-): Promise<EngineWorkerResponse> {
-  if (!latestScenario) {
-    return {
-      id: request.id,
-      ok: false,
-      error: "No evaluated scenario in engine Worker; call evaluate first.",
-    };
-  }
-  const start = performance.now();
-  const rendered = await renderForm(
-    latestScenario,
-    request.formId,
-    async () => request.blankPdfBytes,
-  );
-  const elapsedMs = Math.round((performance.now() - start) * 10) / 10;
-  const pdfBytes = plainBytes(rendered.pdfBytes);
-  return {
-    id: request.id,
-    ok: true,
-    type: "renderForm",
-    formId: request.formId,
-    pdfBytes,
-    warnings: rendered.warnings,
-    elapsedMs,
-  };
-}
-
 export async function handleEngineRequest(
   request: EngineWorkerRequest,
 ): Promise<EngineWorkerResponse> {
   try {
     if (request.type === "evaluate") {
       const start = performance.now();
-      latestScenario = evaluateScenario(request.inputs);
+      const scenario = evaluateScenario(request.inputs);
       const elapsedMs = Math.round((performance.now() - start) * 10) / 10;
       return {
         id: request.id,
         ok: true,
         type: "evaluate",
-        summary: serializeEvaluation(latestScenario, elapsedMs),
+        summary: serializeEvaluation(scenario, elapsedMs),
       };
     }
-
-    if (request.type === "renderForm") return await renderLatest(request);
 
     if (request.type === "fillForms") {
       const forms = await fillAll(request.inputs, request.blanks);
@@ -327,14 +284,8 @@ export async function handleEngineRequest(
 
 if (typeof self !== "undefined" && typeof (self as unknown as Worker).postMessage === "function") {
   self.addEventListener("message", (event: MessageEvent<EngineWorkerRequest>) => {
-    void handleEngineRequest(event.data).then((response) => {
-      if (response.ok && response.type === "renderForm") {
-        (self as unknown as DedicatedWorkerGlobalScope).postMessage(response, [
-          response.pdfBytes.buffer,
-        ]);
-      } else {
-        (self as unknown as DedicatedWorkerGlobalScope).postMessage(response);
-      }
-    });
+    void handleEngineRequest(event.data).then((response) =>
+      (self as unknown as DedicatedWorkerGlobalScope).postMessage(response),
+    );
   });
 }
