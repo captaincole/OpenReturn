@@ -1,6 +1,6 @@
 # Texas: what is different for a resident's 2025 return
 
-This page records what changes when OpenReturn prepares a 2025 return for a person who lives in Texas, where each rule is written, and what to build. It answers part 1 of issue #1227. It is the result of a source review on 2026-12-26, against `main` at `ab6820b9b`.
+This page records what changes when OpenReturn prepares a 2025 return for a person who lives in Texas, where each rule is written, and what to build. It answers part 1 of issue #1227. It is the result of a source review on 2026-12-26, against `main` at `ab6820b9b`, and it follows the decisions of 2026-12-27 in that issue.
 
 Each claim has one of three marks:
 
@@ -34,19 +34,23 @@ The five points are in order of the money at stake for a tier 1 person. Each sta
 
 ### 2. Community property: right, with limits
 
-**Read.** Texas counts everything that either spouse acquires during marriage as community property, “other than separate property” ([Family Code, chapter 3](https://tcss.legis.texas.gov/resources/FA/htm/FA.3.htm), section 3.002). Separate property is what a spouse owned before the marriage, or received as a gift or an inheritance (section 3.001).
+**Read.** Texas counts everything that either spouse acquires during marriage as community property, “other than separate property” ([Family Code, chapter 3](https://tcss.legis.texas.gov/resources/FA/htm/FA.3.htm), section 3.002). Separate property is what a spouse owned before the marriage, or received as a gift or an inheritance (section 3.001). A payment for a personal injury is separate too, except the part for lost earning capacity.
 
-**Read.** Texas then differs from California on the income: “In Idaho, Louisiana, Texas, and Wisconsin, income from most separate property is community income” ([Publication 555, page 4](https://www.irs.gov/pub/irs-pdf/p555.pdf#page=4 "irs-pub-555-2025::sec::in-idaho-louisiana-texas-and-wisconsin-in::b06")). A gain on separate property is not split. It belongs to the owner ([Publication 555, page 5](https://www.irs.gov/pub/irs-pdf/p555.pdf#page=5 "irs-pub-555-2025::sec::in-idaho-louisiana-texas-and-wisconsin-in::b10")).
+**Read.** Income is not on that list, and Texas's own text puts it on the community side. The Family Code names “revenue from separate property” among the community property that one spouse manages alone ([Family Code, chapter 3](https://tcss.legis.texas.gov/resources/FA/htm/FA.3.htm), section 3.102). The constitution lets spouses agree in writing that such income “shall be the separate property of that spouse” ([Article XVI](https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm), section 15).
+
+**Inferred.** So without an agreement such income is generally shared. The exceptions are in the list below.
+
+**Read.** Publication 555 says the same, and this is where Texas differs from California: “In Idaho, Louisiana, Texas, and Wisconsin, income from most separate property is community income” ([Publication 555, page 4](https://www.irs.gov/pub/irs-pdf/p555.pdf#page=4 "irs-pub-555-2025::sec::in-idaho-louisiana-texas-and-wisconsin-in::b06")). A gain on separate property is not split. It belongs to the owner ([Publication 555, page 5](https://www.irs.gov/pub/irs-pdf/p555.pdf#page=5 "irs-pub-555-2025::sec::in-idaho-louisiana-texas-and-wisconsin-in::b10")).
 
 **Inferred.** This changes no total on a joint return. On separate returns it moves money. A $20,000 dividend on stock that one spouse inherited is reported $10,000 and $10,000 in Texas. In California the owner reports all of it.
 
-**Two IRS texts disagree here.** Form 8958 says “Generally, income from separate property is the separate income” of the owner ([Form 8958, page 3](https://www.irs.gov/pub/irs-pdf/f8958.pdf#page=3 "irs-8958-form-2025::sec::community-or-separate-income::b01")). Publication 555 names Texas as an exception. We follow Publication 555, because it is the specific text and state law governs. In the example, the general sentence would tax the owner on $20,000 and not on $10,000.
+**Two IRS texts disagree here.** Form 8958 says “Generally, income from separate property is the separate income” of the owner ([Form 8958, page 3](https://www.irs.gov/pub/irs-pdf/f8958.pdf#page=3 "irs-8958-form-2025::sec::community-or-separate-income::b01")). Publication 555 names Texas as an exception. We follow Publication 555, because it is the specific text, state law governs, and section 3.102 agrees with it. In the example, the general sentence would tax the owner on $20,000 and not on $10,000.
 
 **Read.** Six things can change the answer, so each one is a question to ask:
 
 - **An agreement.** Spouses can agree that income from separate property stays separate (section 4.103), or divide community property and its future income (section 4.102). It must be “in writing and signed by both parties” ([Family Code, chapter 4](https://tcss.legis.texas.gov/resources/FA/htm/FA.4.htm), section 4.104).
 - **A gift between spouses.** It is presumed to include “all the income and property” that it later produces ([Family Code, chapter 3](https://tcss.legis.texas.gov/resources/FA/htm/FA.3.htm), section 3.005).
-- **Minerals.** A royalty on production from separate land “remains separate property”, because it pays for the land's own oil and gas ([Norris v. Vaughan](https://law.justia.com/cases/texas/supreme-court/1953/a-3977-0.html), Texas Supreme Court, 1953). Rent paid to delay drilling is community income, and a lease bonus is separate ([Bennett v. Scofield](https://law.justia.com/cases/federal/appellate-courts/F2/170/887/1567739/), a federal estate tax case, 1948). We read short extracts of both cases. Publication 555 does not mention minerals, so a program that follows it alone gives half of such a royalty to the wrong spouse.
+- **Minerals.** A royalty on production from separate land “remains separate property”, because it pays for the land's own oil and gas ([Norris v. Vaughan](https://law.justia.com/cases/texas/supreme-court/1953/a-3977-0.html), Texas Supreme Court, 1953). Rent paid to delay drilling is community income, and a lease bonus is separate ([Bennett v. Scofield](https://law.justia.com/cases/federal/appellate-courts/F2/170/887/1567739/), a federal estate tax case, 1948). We read short extracts of both cases, not the whole decisions. Publication 555 does not mention minerals, and neither do the sections of the Family Code quoted here, so a program that follows only these texts gives half of such a royalty to the wrong spouse.
 - **Shares granted before the wedding.** Texas counts part of them as separate property, by the time from the grant to the marriage ([Family Code, chapter 3](https://tcss.legis.texas.gov/resources/FA/htm/FA.3.htm), section 3.007). How that changes the wages on separate returns is **not checked**.
 - **Living apart all year.** If the spouses passed none of their pay to each other, federal law taxes each one on their own pay, business and separate property ([IRC §66(a)](https://uscode.house.gov/download/releasepoints/us/pl/119/73/xml_usc26@119-73.zip "usc-26-2025::sec::s66::a"), [IRC §879(a)](https://uscode.house.gov/download/releasepoints/us/pl/119/73/xml_usc26@119-73.zip "usc-26-2025::sec::s879::a")). The Texas rule on separate property then does not count.
 - **An informal marriage.** Texas recognises a couple who agreed to be married, lived together in Texas and “represented to others that they were married” ([Family Code, chapter 2](https://tcss.legis.texas.gov/resources/FA/htm/FA.2.htm), section 2.401). The IRS follows the state ([Publication 501, page 6](https://www.irs.gov/pub/irs-pdf/p501.pdf#page=6 "irs-pub-501-2025::sec::marital-status::b04")).
@@ -153,7 +157,7 @@ That includes crypto and large gifts. In the other 9 someone may expect a differ
 
 Each spouse attaches Form 8958 and reports “half of all community income” plus their own separate income ([Form 8958, page 3](https://www.irs.gov/pub/irs-pdf/f8958.pdf#page=3 "irs-8958-form-2025::sec::community-or-separate-income::b01")). Tax withheld on shared pay is split in the same way.
 
-**Today:** `engine/src/federal/8958/lines.ts` knows the Texas rule and halves income from separate property, royalties included. An item marked `separate` stays with its owner, so a production royalty on separate land already comes out right if Cade picks that mark. The made-up taxpayer `careane`, a wife in El Paso, already files Form 8958 under the Texas rule. Her royalty from inherited land is marked `separate_property`, so it is split. If it is a production royalty, it should be marked `separate`. Nothing asks whether there is community income at all. Pull request #1219 adds the question, and can finish a return where only pay is shared. When the spouse's half of interest, dividends, rent, a business or a pension has to move to the filer's return, that line still stops.
+**Today:** `engine/src/federal/8958/lines.ts` knows the Texas rule and halves income from separate property, royalties included. An item marked `separate` stays with its owner, so a production royalty on separate land already comes out right if Cade picks that mark. The made-up taxpayer `careane`, a wife in El Paso, already files Form 8958 under the Texas rule. Her royalty from inherited land and her husband's from land he owned before the marriage are both marked `separate_property`, so both are split. If they are production royalties, both should be marked `separate`. Nothing asks whether there is community income at all. Pull request #1219 adds the question, and can finish a return where only pay is shared. When the spouse's half of interest, dividends, rent, a business or a pension has to move to the filer's return, that line still stops.
 
 ### A move between California and Texas
 
@@ -167,7 +171,7 @@ Shares that vested in Texas are partly California wages if the person worked in 
 
 The filing test looks at income from everywhere, but only for a person who had some California income ([Form 540NR booklet, page 4](https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf#page=4 "ca-540nr-booklet-2025::sec::do-i-have-to-file::b01")). If the income is community income, “Both spouses will have California source income” ([Form 540NR booklet, page 4](https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf#page=4 "ca-540nr-booklet-2025::sec::filing-status::b01")). So a Texas couple with a joint federal return must then also file jointly in California, unless one of them was on active military duty in 2025.
 
-**Today:** the engine sees California income in the state boxes of a W-2, a W-2G or a Form 1099-INT, MISC, K, NEC or R, in a stated California amount, and in a business that divides its income between states. It does not see a California rental, a K-1 or a sale of land. It takes the California share of the wages as a stated amount, and does not work it out from the days.
+**Today:** the engine sees California income in the state boxes of a W-2, a W-2G or a Form 1099-INT, MISC, K, NEC or R, in a stated California amount, and in a business that divides its income between states. It does not see a California rental, a K-1 or a sale of land. It takes the California share of the wages as a stated amount, and does not work it out from the days. Issue #1235 now covers all of this, and the move above.
 
 ### Oil, gas and mineral royalties
 
@@ -200,18 +204,24 @@ Schedule F, and Schedule SE for the person who runs it. Texas can value farm lan
 
 ## Where the rules are written
 
-**Read.** The federal library already holds what issue #1227 asks for on the federal side: Publication 555, Form 8958, and the Schedule A instructions with the sales tax tables. The table lists the Texas sources, and the few others that the library lacks.
+**Read.** The federal library already holds what issue #1227 asks for on the federal side: Publication 555, Form 8958, and the Schedule A instructions with the sales tax tables. The table lists the Texas sources, and the few others that the library lacks. What goes into the library follows the table.
 
 |Source|Publisher|Format and date|Can a program fetch it?|
 |---|---|---|---|
-|Family Code, Tax Code, constitution|Texas Legislature|One web page for each chapter, changed in place. [A download page](https://statutes.capitol.texas.gov/download/) offers each code as a zip.|Yes|
+|Constitution, Family Code, Tax Code|Texas Legislature|One web page for each chapter, changed in place. [A download page](https://statutes.capitol.texas.gov/download/) offers each code as a zip.|Yes|
 |Bills that changed them in 2025, such as [Senate Bill 4](https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00004F.htm)|Texas Legislature|Web pages, dated|Yes|
 |[Franchise tax rates](https://comptroller.texas.gov/taxes/franchise/), [Franchise tax overview](https://comptroller.texas.gov/taxes/publications/98-806.php), [Sales tax page](https://comptroller.texas.gov/taxes/sales/)|Texas Comptroller|Web pages, no date|Some. The site refused our script and answered another reader.|
 |Local sales tax rates: one [rate file](https://comptroller.texas.gov/taxes/file-pay/edi/sales-tax-rates.php) for each quarter of 2025|Texas Comptroller|Text files, dated by quarter|Not tried|
 |Comptroller's rules, Administrative Code Title 34|Texas Secretary of State|Web application|No. The page loads empty for a program.|
-|[Norris v. Vaughan](https://law.justia.com/cases/texas/supreme-court/1953/a-3977-0.html), [Bennett v. Scofield](https://law.justia.com/cases/federal/appellate-courts/F2/170/887/1567739/)|The courts. Read on Justia, a private copy.|Web pages|Yes. We found no official copy.|
+|[Norris v. Vaughan](https://law.justia.com/cases/texas/supreme-court/1953/a-3977-0.html), [Bennett v. Scofield](https://law.justia.com/cases/federal/appellate-courts/F2/170/887/1567739/)|The courts. Read on Justia, a private copy.|Web pages|Only in part. Justia refused our browser, and another reader returned short extracts. We found no official copy.|
 |Disaster notices [TX-2025-03](https://www.irs.gov/newsroom/irs-announces-tax-relief-for-taxpayers-impacted-by-severe-storms-and-flooding-in-texas-various-deadlines-postponed-to-nov-3), [TX-2025-04](https://www.irs.gov/newsroom/irs-announces-tax-relief-for-taxpayers-impacted-by-severe-storms-straight-line-winds-and-flooding-in-texas-various-deadlines-postponed-to-feb-2-2026)|IRS|Web pages, dated, updated in place|Yes|
 |United States Code, title 4, [4 U.S.C. §114](https://www.govinfo.gov/content/pkg/USCODE-2025-title4/html/USCODE-2025-title4-chap4-sec114.htm)|Government Publishing Office|Web page, 2025 edition|Yes|
+
+**What goes into the library** (decided in issue #1227):
+
+- **In:** the constitution, [Article XVI](https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm), section 15, and the Family Code, chapters [2](https://tcss.legis.texas.gov/resources/FA/htm/FA.2.htm), [3](https://tcss.legis.texas.gov/resources/FA/htm/FA.3.htm) and [4](https://tcss.legis.texas.gov/resources/FA/htm/FA.4.htm). They make one law file for Texas, pinned by sha256 as California's is. Whose income it is on separate returns is the one place where the engine applies Texas law, and `engine/src/federal/8958/lines.ts` does so today with only Publication 555 behind it.
+- **Out:** the Tax Code, the Comptroller's rules and the Comptroller's web pages. They stay as links on this page.
+- **Court decisions are in no library, for any state.** A rule that rests on a case gets a `DECISION` comment and a row in the form's `DECISIONS.md`. They name the case, link it, quote it, and say that the library cannot check it. Someone reads the whole decision first.
 
 **Read.** What the publishers say about reuse:
 
@@ -219,36 +229,40 @@ Schedule F, and Schedule SE for the person who runs it. Texas can value farm lan
 - **The Legislature:** the text is “made available as a public service” ([link policy](https://capitol.texas.gov/Resources/linkpolicy.aspx)). We found no copyright notice and no licence.
 - **The federal texts** have no copyright ([17 U.S.C. §105](https://www.govinfo.gov/content/pkg/USCODE-2024-title17/html/USCODE-2024-title17-chap1-sec105.htm)).
 
-**Inferred.** Most of these pages change in place, so a sha256 pins only a saved copy. The dated bills and the rate files are the exceptions. The library pull request has to keep the copy it cites.
+**Inferred.** The Legislature's pages of the constitution and the codes change in place, so a sha256 pins only a saved copy. The library pull request has to keep the copy it cites.
 
 **Not checked:**
 
 - Title 34, and California Family Code section 770, whose site refused us. The California side of the comparison rests on Publication 555.
-- The Comptroller's quotes and the two court cases came through a reader that returns short extracts. Compare them with the pages before they go into the library.
+- The whole text of the two court cases. Justia refused our browser, and the reader that opens it returns short extracts. The quotes from the Comptroller and from Article XVI came through the same reader.
 - Later Texas cases on minerals. We did not search for all of them.
 - Whether an LLC above the revenue limit that owes less than $1,000 may skip the franchise tax report. The tax is $0 either way.
 
 ## What the next state can reuse
 
-**Inferred.**
+**Inferred.** Issue #1227 keeps the work to Texas for now, so Florida, Nevada and Washington wait. These notes are for later.
 
-- **For any state with no income tax** (Florida, Nevada, Washington): point 1, the limit in point 3 with that state's own table row, the 25 forms that are the same, and pull requests 1 to 6 below.
+- **For any state with no income tax** (Florida, Nevada, Washington): point 1, the limit in point 3 with that state's own table row, the 25 forms that are the same, and pull requests 0 to 6 below.
 - **For Nevada and Washington:** they have community property, but income from separate property stays separate there, as in California ([Publication 555, page 6](https://www.irs.gov/pub/irs-pdf/p555.pdf#page=6 "irs-pub-555-2025::sec::in-idaho-louisiana-texas-and-wisconsin-in::b15")).
 - **Only Texas:** the split of income from separate property, the mineral cases, franchise tax and the disaster dates.
 - **Not checked:** Washington taxes some capital gains, so it needs its own look at point 1.
 
 ## What to build, in order
 
+The rows are in the order to build. The numbers 1 to 9 stay as they were, because issue #1227 refers to them, so they do not run in sequence.
+
 |#|Pull request|Waits for|
 |---|---|---|
-|1|The engine: a nonresident with no California income gets no California form and no California question. It uses the residency decision, not the address, and also notices a California rental, K-1 or sale.|nothing|
-|2|Cade: ask where the person lived before anything about California, and accept a full-year Texan.|nothing, but easier after 1|
-|3|The app: no California amounts or labels when no California form files.|nothing|
+|0|The split by state, as issue #1227 describes it: one folder and one Cade skill for each state, a state profile that federal code reads through one registry, and tests that fail when federal code, Cade's main instructions or a screen names a state. It can take more than one pull request.|nothing|
+|1|The engine: a nonresident with no California income gets no California form and no California question. It uses the residency decision, not the address. California income of a nonresident is issue #1235.|0|
+|2|Cade: ask where the person lived before anything about California, and accept a full-year Texan. His scope names California and Texas only.|0, and easier after 1|
+|3|The app: no California amounts or labels when no California form files.|0|
 |4|A made-up tier 1 couple in Austin with a joint return: two W-2s, RSUs, a home and large gifts.|1 and 2, for the whole intake in the app|
 |5|Cade asks about sales tax when property tax leaves room under the limit. A stated amount is enough.|2|
 |6|The sales tax table and the vehicle part, with the local rate as a stated answer.|5|
-|7|Community income beyond pay on separate returns, one kind at a time: royalties, interest and dividends, rent, a business. With it, a made-up couple with unequal pay.|#1219|
-|8|The disaster dates in Form 2210, by county.|nothing|
-|9|The Texas library: a Texas row in `canon/src/jurisdiction.ts` and in Cade's copy, a reader for the Legislature's pages, and the documents above. No other step waits for it.|nothing|
+|9|The Texas library: the one law file above, with a Texas row in `canon/src/jurisdiction.ts` and in Cade's copy, and a reader for the Legislature's pages. The Texas rule on income from separate property then quotes it. The rule is in `engine/src/federal/8958/lines.ts` today, and in the Texas profile after 0.|nothing. 1 to 5 do not wait for it.|
+|10|A production royalty from separate land stays with its owner: the `DECISION` comment and the `DECISIONS.md` row for [Norris v. Vaughan](https://law.justia.com/cases/texas/supreme-court/1953/a-3977-0.html). If the two royalties in `careane`, hers and her husband's, are production royalties, both change to `separate` with it.|reading the whole decision|
+|7|Community income beyond pay on separate returns, one kind at a time: royalties, interest and dividends, rent, a business. With it, a made-up couple with unequal pay.|#1219, 9, and 10 for royalties|
+|8|The disaster dates in Form 2210, by county. We suggest that the two IRS notices go into the federal library with it.|nothing|
 
-**Supported after 1 to 5:** a full-year Texan with a joint or single return, itemized or not. **Named gaps after that:** shared income other than pay on separate returns, disaster dates, the California share of RSUs worked out from days, depletion as a computed amount, working interests, and every franchise tax report.
+**Supported after 0 to 5:** a full-year Texan with a joint or single return, itemized or not. **Named gaps after that:** shared income other than pay on separate returns, disaster dates, income in two states (issue #1235), depletion as a computed amount, working interests, and every franchise tax report.
