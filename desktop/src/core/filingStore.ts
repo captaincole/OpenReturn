@@ -12,6 +12,7 @@ import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel } from "../kernel/types";
 import { loadSettings, saveSettings, type DesktopSettings } from "./desktopSettings";
+import { emptyReturn } from "./emptyReturn";
 import {
   actionOf,
   decisionOf,
@@ -173,19 +174,28 @@ export class FilingStore {
   }
 
   /*
-   * The work in progress stops, the files go, then every row in one transaction. The files go
-   * first so that a failure can be tried again: with the rows gone, nothing would name them.
+   * The database and the folder of files cannot change as one. The rows go first, all or none,
+   * and an empty return stays in the list until its files are gone too: a delete that stops
+   * halfway can be seen, and a second one finishes it.
    */
   async deleteFiling(filingId: string): Promise<void> {
     const ownerId = await this.owner(filingId).catch(() => null);
+    if (!ownerId) return;
+    const empty = await emptyReturn(this.kernel.db, filingId, ownerId);
+    const desktopRows = DESKTOP_TABLES_OF_A_RETURN.map((table) => ({
+      sql: `DELETE FROM ${table} WHERE filing_id = ?`,
+      args: [filingId],
+    }));
     stopWork(filingId);
     try {
-      await deleteFilingBlobs(filingId);
+      await deleteFilingCascade(filingId, [...desktopRows, ...empty]);
+      await deleteFilingBlobs(filingId).catch((err: unknown) => {
+        throw new Error(
+          `Its answers and conversations are deleted, but not all of its files. Press “Delete this return” again to finish. (${err instanceof Error ? err.message : String(err)})`,
+        );
+      });
       await deleteFilingCascade(filingId, [
-        ...DESKTOP_TABLES_OF_A_RETURN.map((table) => ({
-          sql: `DELETE FROM ${table} WHERE filing_id = ?`,
-          args: [filingId],
-        })),
+        ...desktopRows,
         { sql: `DELETE FROM users WHERE id = ?`, args: [ownerId] },
       ]);
     } catch (err) {
