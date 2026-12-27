@@ -1,60 +1,35 @@
-import { useEffect, useRef, useState } from "react";
-import { saveDocumentAs } from "../core/documentExport";
-import type { FilingRecord, FilingStore, RequestedActionRecord } from "../core/filingStore";
-import type { ModelConfig } from "../core/llm";
-import type { PlanItem } from "../core/memory";
-import type { EngineEvaluationSummary } from "../engine/engineClient";
-import type { DesktopKernel } from "../kernel/types";
+import { useEffect, useRef } from "react";
+import type { FilingRecord } from "../core/filingStore";
+import type { AppModel } from "../core/state/appModel";
+import { chatScreen } from "../viewModels/chatScreen";
 import { ChatMessage } from "./chat/ChatMessage";
 import { Composer } from "./chat/Composer";
 import { ConversationStart } from "./chat/ConversationStart";
 import { FileDropArea } from "./chat/FileDropArea";
 import { NoModelNotice } from "./chat/NoModelNotice";
-import { useCadeConversation, type AttachedFile } from "./chat/useCadeConversation";
 import { DeductionReplies } from "./DeductionReplies";
 import { DeductionsStrip } from "./DeductionsStrip";
 import { UploadCards } from "./UploadCards";
+import { useViewModel } from "./useViewModel";
 
 export function ChatWorkspace(props: {
-  kernel: DesktopKernel;
-  store: FilingStore;
+  model: AppModel;
   filing: FilingRecord;
   conversation: "return" | "deductions";
-  summary: EngineEvaluationSummary | null;
-  requestedActions: RequestedActionRecord[];
-  cadeModel: ModelConfig;
-  judgeModel: ModelConfig;
-  /** False when the chosen provider has no key or address yet. */
-  modelReady: boolean;
   onOpenSettings: () => void;
   onOpenReturn: () => void;
-  onPlanChanged: (plan: PlanItem[]) => void;
-  onStateMutated: () => Promise<EngineEvaluationSummary | null>;
 }) {
-  const { kernel, store, filing, conversation, summary, modelReady, onStateMutated } = props;
-  const { messages, busy, send } = useCadeConversation(props);
-  const [input, setInput] = useState("");
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const { model, filing, conversation } = props;
+  const [screen, actions] = useViewModel(() => chatScreen(model, filing, conversation));
+  const { messages, busy, modelReady, deductions } = screen;
   const bottomRef = useRef<HTMLDivElement>(null);
-  const deductions = conversation === "deductions" && summary ? summary.deductions : null;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, busy]);
 
-  /* `card`: the file came through an upload card, not through the composer. */
-  async function sendMessage(overrideText?: string, card?: Required<AttachedFile>) {
-    const text = (overrideText ?? input).trim();
-    if ((!text && !pendingFile) || busy) return;
-    if (!card) {
-      setInput("");
-      setPendingFile(null);
-    }
-    await send(text, card ?? (pendingFile && { file: pendingFile }));
-  }
-
   return (
-    <FileDropArea onFile={setPendingFile}>
+    <FileDropArea onFile={actions.attach}>
       {deductions && <DeductionsStrip deductions={deductions} />}
       {!modelReady && <NoModelNotice onOpenSettings={props.onOpenSettings} />}
 
@@ -65,7 +40,7 @@ export function ChatWorkspace(props: {
             <ConversationStart
               conversation={conversation}
               filingTitle={filing.title}
-              onSend={(prompt) => void sendMessage(prompt)}
+              onSend={actions.say}
             />
           )}
           {messages.map((message) => (
@@ -73,7 +48,7 @@ export function ChatWorkspace(props: {
               key={message.id}
               message={message}
               busy={busy}
-              onOpenDocument={(id) => void saveDocumentAs(kernel, id)}
+              onOpenDocument={actions.saveDocument}
             />
           ))}
           <div ref={bottomRef} />
@@ -84,36 +59,29 @@ export function ChatWorkspace(props: {
       <div className="border-t px-8 py-4" style={{ background: "var(--bg-toolbar)" }}>
         <div className="mx-auto max-w-[740px]">
           <UploadCards
-            actions={props.requestedActions}
-            conversation={conversation}
+            cards={screen.uploadCards}
             busy={busy}
             canRead={modelReady}
-            onUpload={(action, file) =>
-              void sendMessage(`Uploaded ${action.documentType ?? action.title} — ${file.name}`, {
-                file,
-                action,
-              })
-            }
-            onSkip={(action) =>
-              void store.setRequestedActionStatus(action.id, "skipped").then(onStateMutated)
-            }
+            onUpload={actions.upload}
+            onSkip={actions.skip}
           />
-          {deductions && modelReady && !busy && messages.length > 0 && (
+          {deductions && screen.canTapAnswer && (
             <DeductionReplies
               next={deductions.next}
-              onSend={(text) => void sendMessage(text)}
+              onSend={actions.say}
+              onAnswers={actions.answerLifeQuestions}
               onOpenReturn={props.onOpenReturn}
             />
           )}
           <Composer
             conversation={conversation}
-            input={input}
-            onInput={setInput}
-            pendingFile={pendingFile}
-            onAttach={setPendingFile}
-            onRemoveFile={() => setPendingFile(null)}
+            input={screen.input}
+            onInput={actions.write}
+            pendingFile={screen.pendingFile}
+            onAttach={actions.attach}
+            onRemoveFile={() => actions.attach(null)}
             busy={busy}
-            onSend={() => void sendMessage()}
+            onSend={actions.submit}
           />
         </div>
       </div>

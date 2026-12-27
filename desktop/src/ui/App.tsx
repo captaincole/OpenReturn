@@ -29,7 +29,7 @@ function StartupError(props: { message: string }) {
 
 export function App() {
   const services = useAppServices();
-  const { kernel, store } = services;
+  const { kernel, store, model } = services;
   const nav = useNavigation();
   const { section, setSection } = nav;
   const settingsState = useSettings(store);
@@ -39,11 +39,11 @@ export function App() {
   const { activeFiling, demoMode, shelfProfile } = returns;
   const startup = useStartup(services, settingsState.showLoadedSettings, returns.showLoadedReturns);
   const { startupError, corpusStatus } = startup;
-  const models = useModels(kernel, settings);
+  const models = useModels(model, settings, settingsLoaded);
 
   const [shelfVersion, setShelfVersion] = useState(0);
   const returnCards = useReturnCards(services, section, returns.filings, shelfVersion);
-  const openReturn = useOpenReturn(services, activeFiling);
+  const openReturn = useOpenReturn(model, activeFiling);
   const shelfSummary = useShelfSummary(services.shelf, shelfProfile, activeFiling, shelfVersion);
 
   const canonModel =
@@ -53,10 +53,8 @@ export function App() {
     judgeModel: canonModel,
     settings,
     filing: activeFiling,
-    decisions: openReturn.decisions,
-    refresh: openReturn.refreshActive,
   });
-  const actions = returnActions({ store, returns, section, setSection });
+  const actions = returnActions({ model, returns, section, setSection });
 
   if (startupError) {
     return <StartupError message={startupError} />;
