@@ -18,11 +18,11 @@ export function AskView(props: {
 }) {
   const { store, canonReady, threadId, onThread, onOpenLaw } = props;
   const thread = useAskThread(store, threadId, onThread);
-  const { threads, turns, busy, error, startNew } = thread;
+  const { threads, turns, busy, busyHere, error, startNew } = thread;
   const [question, setQuestion] = useState("");
 
   const activeThread = threads.find((candidate) => candidate.id === threadId);
-  const showStart = !threadId && !busy;
+  const showStart = !threadId && !busyHere;
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -58,7 +58,7 @@ export function AskView(props: {
             <EarlierQuestions threads={threads} onOpen={onThread} />
           )}
 
-          {activeThread && turns.length === 0 && !busy && (
+          {activeThread && turns.length === 0 && !busyHere && (
             <div className="text-[17px] font-semibold">{activeThread.title}</div>
           )}
 
@@ -66,7 +66,7 @@ export function AskView(props: {
             <AskAnswer key={turn.id} turn={turn} onOpenLaw={onOpenLaw} />
           ))}
 
-          {busy && (
+          {busyHere && (
             <QuestionProgress asked={thread.asked} steps={thread.steps} elapsed={thread.elapsed} />
           )}
         </div>

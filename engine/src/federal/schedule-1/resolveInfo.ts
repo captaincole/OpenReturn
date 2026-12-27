@@ -26,6 +26,7 @@ import {
   withDeclinedWorkOpportunityBusinesses,
   withDeclinedWorkOpportunityFarms,
 } from "../5884/declined.js";
+import { missingShareholderPremiums } from "../7206/plans.js";
 import { form8621Totals } from "../8621/totals.js";
 import { figuredForm8814, form8814Totals } from "../8814/totals.js";
 import { form8853OtherIncomeReaches } from "../8853/otherIncome.js";
@@ -102,6 +103,7 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
   const scheduleSE = resolveScheduleSEInfo(inputs).mustFile?.["schedule-se"]?.value === true;
   // Schedule E line 41 reaches the 1040 only through Schedule 1 line 5.
   const scheduleE = resolveScheduleEInfo(inputs).mustFile?.["schedule-e"]?.value === true;
+  const healthPlans = getSelfEmployedHealthPlanFacts(inputs.facts);
   const answers = schedule1Answers(inputs);
   const stated = [
     answers.alimonyReceived,
@@ -181,8 +183,8 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
       // A self-employed health plan's deduction goes on line 17 (irs-7206-inst-2025::sec::general-instructions::b03).
       {
         rule: "fallback: a self-employed health insurance plan (line 17)",
-        value: getSelfEmployedHealthPlanFacts(inputs.facts).length > 0,
-        triggeredByFactKeys: getSelfEmployedHealthPlanFacts(inputs.facts).map((plan) => plan.key),
+        value: healthPlans.length > 0,
+        triggeredByFactKeys: healthPlans.map((plan) => plan.key),
       },
       // Form 2555 line 45 goes on line 8d and line 50 on line 24j (line-8d::b01, line-24j::b01).
       {
@@ -207,6 +209,7 @@ export function resolveSchedule1Info(inputs: ResolverInputs): Schedule1FilingInf
         ...studentLoan.missing,
         ...canceledDebt.missing,
         ...remaining.missing,
+        ...healthPlans.filter(missingShareholderPremiums).map((plan) => plan.key),
         ...(line8lOpen ? [OTHER_INCOME_KEYS.personalPropertyRental] : []),
       ],
     },
