@@ -1,17 +1,19 @@
 /* What a person does with a whole return: make, open, rename or delete it, or switch user. */
-import { newReturnTitle, type FilingRecord, type FilingStore } from "../../core/filingStore";
+import { newReturnTitle, type FilingRecord } from "../../core/filingStore";
+import type { AppModel } from "../../core/state/appModel";
 import { RETURN_SECTIONS, type NavSection } from "./sections";
 import type { Returns } from "./useReturns";
 
 export type ReturnActions = ReturnType<typeof returnActions>;
 
 export function returnActions(args: {
-  store: FilingStore;
+  model: AppModel;
   returns: Returns;
   section: NavSection;
   setSection: (section: NavSection) => void;
 }) {
-  const { store, returns, section, setSection } = args;
+  const { model, returns, section, setSection } = args;
+  const { store } = model;
   const { filings, setFilings, profileFilings, activeFiling, setActiveFilingId, setDemoMode } =
     returns;
 
@@ -38,7 +40,7 @@ export function returnActions(args: {
   async function deleteFiling(filing: FilingRecord) {
     const isOpen = filing.id === activeFiling?.id;
     try {
-      await store.deleteFiling(filing.id);
+      await model.deleteReturn(filing);
       if (isOpen) setActiveFilingId(profileFilings.find((one) => one.id !== filing.id)?.id ?? null);
     } finally {
       /* A delete that stops halfway leaves the return, empty: no screen keeps its old answers. */

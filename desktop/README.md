@@ -36,6 +36,18 @@ Your returns are in the system's folder for the app's data, on a Mac `~/Library/
 
 So a change to a tool, a prompt, a judge or a form arrives with no work here. The screens (`src/ui/`), `src/engine/engine.worker.ts` and `src/core/filingStore.ts` are the app's own.
 
+## How a screen is built
+
+The app follows MVVM: Model, view model, view. State goes down to the screen, and actions go up.
+
+| Layer | Folder | Its job |
+| --- | --- | --- |
+| Model | `src/core/`, `src/engine/`, `src/kernel/` | keeps what is saved, and runs the work that takes time |
+| View model | `src/viewModels/` | what one screen shows, and what a person can do on it |
+| View | `src/ui/` | draws it |
+
+Work belongs to the Model, not to the screen where it began: you can leave a screen while Cade answers or a form is filled, and the result is there when you come back. Forms & PDFs, Talk to Cade and Deductions are built this way; the other screens follow. [AGENTS.md](../AGENTS.md) has the rules, and lint checks them.
+
 ## Screens
 
 | Screen | What it shows |
