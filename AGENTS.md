@@ -122,7 +122,10 @@ The app follows MVVM (Model–View–ViewModel) with a one-way data flow: state 
 - **A request to the engine carries its return.** The worker remembers none.
 - **State is a `StateCell`, or `derived` from others** (`core/state/readable.ts`), and a new value replaces the old one. `ui/useViewModel.ts` is the only file that connects it to React.
 - **Test a view model in Node** (`desktop/tests/<screen>Screen.test.ts`, with `tests/support/appModel.ts`). One with slow work has this test: begin the work, open something else, end the work, and look where the result is. A window test is for what needs a real window.
-- **Lint checks the layers** for the screens in `DESKTOP_VIEWS_WITH_A_VIEW_MODEL` (`eslint.config.mjs`). The other screens still hold their own state in hooks: give a screen a view model when you change how it works, and add it to the list. A new screen starts with one.
+- **Lint checks the layers** for every file of `ui/` (`eslint.config.mjs`). A view may name the types of the Model, and not its functions: a pure function that a view needs is given out by a view model file (`viewModels/dollars.ts`).
+- **`createApp.ts` puts the layers together,** once for the life of the window. `core/state/startup.ts` starts the app.
+- **A key that a person types stays in its field** and is handed over once, for the kernel's key store. No state of a view model or of the Model holds it.
+- **What the library gives is kept under its own name** (`core/state/loaded.ts`): a document, a section, a search. The app never writes it.
 
 ## Running it
 

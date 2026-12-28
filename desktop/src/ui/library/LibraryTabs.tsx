@@ -1,17 +1,16 @@
-import type { CorpusLibrary, CorpusStatus } from "../../kernel/types";
-
-export type LibraryTab = CorpusLibrary | "graph";
+import type { CorpusLibrary } from "../../kernel/types";
+import type { LibraryTab } from "../../viewModels/libraryScreen";
 
 export function LibraryTabs(props: {
-  status: CorpusStatus | null;
+  counts: Record<CorpusLibrary, number>;
   open: LibraryTab;
   onOpen: (tab: LibraryTab) => void;
 }) {
-  const { status, open } = props;
+  const { counts, open } = props;
   const tabs: [LibraryTab, string][] = [
-    ["corpus", `IRS and FTB (${status?.corpusDocCount ?? 0})`],
-    ["law:federal", `Federal law (${status?.federalLawDocCount ?? 0})`],
-    ["law:CA", `California law (${status?.caLawDocCount ?? 0})`],
+    ["corpus", `IRS and FTB (${counts.corpus})`],
+    ["law:federal", `Federal law (${counts["law:federal"]})`],
+    ["law:CA", `California law (${counts["law:CA"]})`],
     ["graph", "Form graph"],
   ];
   return (

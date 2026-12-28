@@ -2,7 +2,6 @@
  * Last year's return as four charts and two short paragraphs (core/taxPicture.ts).
  */
 import type { ReactNode } from "react";
-import { formatCompactDollars, formatPlusMinusDollars, formatWholeDollars } from "../core/dollars";
 import type {
   ChartTone,
   IncomeSegment,
@@ -10,6 +9,11 @@ import type {
   TaxPictureData,
   TaxRateBar,
 } from "../core/taxPicture";
+import {
+  formatCompactDollars,
+  formatPlusMinusDollars,
+  formatWholeDollars,
+} from "../viewModels/dollars";
 
 const TONE: Record<ChartTone, string> = {
   accent: "var(--accent)",

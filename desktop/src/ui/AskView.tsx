@@ -56,7 +56,12 @@ export function AskView(props: {
           )}
 
           {turns.map((turn) => (
-            <AskAnswer key={turn.id} turn={turn} onOpenLaw={props.onOpenLaw} />
+            <AskAnswer
+              key={turn.id}
+              turn={turn}
+              onOpenLaw={props.onOpenLaw}
+              chartOf={state.chartOf}
+            />
           ))}
 
           {running && <QuestionProgress running={running} />}

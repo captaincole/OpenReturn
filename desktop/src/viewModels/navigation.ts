@@ -46,6 +46,9 @@ export function createNavigation() {
     openEval,
     selectedForm: new StateCell("form-1040"),
     selectedDecision: new StateCell<string | null>(null),
+    /** The person wants the panel on the right; only some screens have one. */
+    inspectorOpen: new StateCell(true),
+    quickJumpOpen: new StateCell(false),
     law,
 
     /** Shows a screen as it is. */

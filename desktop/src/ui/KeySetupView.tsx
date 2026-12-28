@@ -5,39 +5,11 @@
  * this WebView: the Rust side adds it to each model request.
  */
 import { useState, type ReactNode } from "react";
-import type { DesktopSettings } from "../core/filingStore";
-import type { DesktopKernel, ProviderId } from "../kernel/types";
+import type { AppModel } from "../core/state/appModel";
+import type { ProviderId } from "../kernel/types";
+import { setupScreen, type SetupChoice } from "../viewModels/setupScreen";
 import { DevPresetButtons } from "./ModelSettings";
-
-const CHOICES: Array<{
-  id: ProviderId;
-  label: string;
-  model: string;
-  judgeModel: string;
-  hint: string;
-}> = [
-  {
-    id: "anthropic",
-    label: "Anthropic",
-    model: "claude-haiku-5-5",
-    judgeModel: "claude-haiku-5-5",
-    hint: "An API key from console.anthropic.com (starts with sk-ant-).",
-  },
-  {
-    id: "openai",
-    label: "OpenAI",
-    model: "gpt-4.1",
-    judgeModel: "gpt-4.1-mini",
-    hint: "An API key from platform.openai.com (starts with sk-).",
-  },
-  {
-    id: "ollama",
-    label: "Ollama",
-    model: "qwen4",
-    judgeModel: "qwen4",
-    hint: "A model on your own computer or network. No key is needed.",
-  },
-];
+import { useViewModel } from "./useViewModel";
 
 function SetupCard(props: { children: ReactNode }) {
   return (
@@ -63,10 +35,14 @@ function SetupCard(props: { children: ReactNode }) {
   );
 }
 
-function ProviderPicker(props: { picked: ProviderId; onPick: (id: ProviderId) => void }) {
+function ProviderPicker(props: {
+  choices: SetupChoice[];
+  picked: ProviderId;
+  onPick: (id: ProviderId) => void;
+}) {
   return (
     <div className="inline-flex rounded-lg border p-1 text-[14px]">
-      {CHOICES.map((choice) => (
+      {props.choices.map((choice) => (
         <button
           key={choice.id}
           type="button"
@@ -126,67 +102,22 @@ function SetupButtons(props: { saving: boolean; onSave: () => void; onSkip: () =
   );
 }
 
-export function KeySetupView(props: {
-  kernel: DesktopKernel;
-  settings: DesktopSettings;
-  onDone: (next: DesktopSettings) => Promise<void>;
-}) {
-  const { kernel, settings, onDone } = props;
-  const [provider, setProvider] = useState<ProviderId>(
-    settings.provider === "google" ? "anthropic" : settings.provider,
-  );
-  const choice = CHOICES.find((choice) => choice.id === provider) ?? CHOICES[0];
+export function KeySetupView({ model }: { model: AppModel }) {
+  const [state, actions] = useViewModel(() => setupScreen(model));
+  const { picked, problem } = state;
+  /* The typed key stays here until the person continues, and is handed over once. */
   const [apiKey, setApiKey] = useState("");
-  const [model, setModel] = useState(choice.model);
-  const [ollamaUrl, setOllamaUrl] = useState(settings.ollamaUrl);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  function pick(id: ProviderId) {
-    setProvider(id);
-    setModel(CHOICES.find((choice) => choice.id === id)?.model ?? "");
-    setError(null);
-  }
-
-  async function save() {
-    setError(null);
-    if (provider !== "ollama" && !apiKey.trim()) {
-      setError("Enter the API key.");
-      return;
-    }
-    if (!model.trim()) {
-      setError("Enter the model name.");
-      return;
-    }
-    setSaving(true);
-    try {
-      if (provider !== "ollama") await kernel.keychain.setKey(provider, apiKey.trim());
-      await onDone({
-        ...settings,
-        provider,
-        model: model.trim(),
-        judgeProvider: provider,
-        judgeModel: provider === "ollama" ? model.trim() : choice.judgeModel,
-        ollamaUrl: ollamaUrl.trim(),
-        setupDone: true,
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setSaving(false);
-    }
-  }
 
   return (
     <SetupCard>
-      <DevPresetButtons onPick={(apply) => void onDone({ ...apply(settings), setupDone: true })} />
+      <DevPresetButtons presets={state.presets} onPick={actions.pickPreset} />
 
-      <ProviderPicker picked={provider} onPick={pick} />
+      <ProviderPicker choices={state.choices} picked={picked.id} onPick={actions.pick} />
       <p className="text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
-        {choice.hint}
+        {picked.hint}
       </p>
 
-      {provider === "ollama" ? (
+      {!picked.needsKey ? (
         <div className="space-y-1.5">
           <label className="text-[13.5px] font-medium" htmlFor="ollama-url">
             Ollama address
@@ -194,8 +125,8 @@ export function KeySetupView(props: {
           <input
             id="ollama-url"
             className="desktop-input w-full"
-            value={ollamaUrl}
-            onChange={(event) => setOllamaUrl(event.target.value)}
+            value={state.ollamaUrl}
+            onChange={(event) => actions.writeAddress(event.target.value)}
             placeholder="http://127.0.0.1:11434/v1"
           />
         </div>
@@ -215,18 +146,18 @@ export function KeySetupView(props: {
         </div>
       )}
 
-      <ModelNameField value={model} onChange={setModel} />
+      <ModelNameField value={state.model} onChange={actions.writeModel} />
 
-      {error && (
+      {problem && (
         <div className="text-[13.5px]" style={{ color: "var(--danger-fg)" }}>
-          {error}
+          {problem}
         </div>
       )}
 
       <SetupButtons
-        saving={saving}
-        onSave={() => void save()}
-        onSkip={() => void onDone({ ...settings, setupDone: true })}
+        saving={state.saving}
+        onSave={() => actions.finish(apiKey)}
+        onSkip={actions.skip}
       />
     </SetupCard>
   );

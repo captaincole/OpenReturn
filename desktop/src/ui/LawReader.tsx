@@ -2,16 +2,10 @@
  * The law, one page at a time: a level of the table of contents, or a whole section with
  * each line indented by its level. A cited subdivision is marked and scrolled to.
  */
-import { useEffect, useRef, useState } from "react";
-import {
-  openLawContents,
-  openLawSection,
-  type LawPlace,
-  type LawSectionView,
-  type LawSource,
-  type LawToc,
-} from "../canonHost/lawReader";
-import { lawLines, lawParts, type LawPart } from "../core/lawLines";
+import { useEffect, useRef } from "react";
+import type { LawPlace, LawSource, LawToc } from "../canonHost/lawReader";
+import type { LawPart } from "../core/lawLines";
+import type { LawReaderState, LawSection } from "../viewModels/lawPage";
 
 const SOURCE_TITLE: Record<LawSource, string> = {
   statute: "Internal Revenue Code",
@@ -25,14 +19,7 @@ const CONFORMITY_NOTE =
 const INDENT_REM = 1.5;
 const MUTED = { color: "var(--text-tertiary)" };
 
-type Page = { kind: "contents"; data: LawToc } | { kind: "section"; data: LawSectionView };
 type Go = (place: LawPlace) => void;
-
-async function load(place: LawPlace): Promise<Page> {
-  return place.kind === "contents"
-    ? { kind: "contents", data: await openLawContents(place.source, place.node) }
-    : { kind: "section", data: await openLawSection(place.citation) };
-}
 
 function Crumbs(props: {
   source: LawSource;
@@ -129,74 +116,50 @@ function Part(props: { part: LawPart }) {
   );
 }
 
-function Section(props: { view: LawSectionView; onGo: Go }) {
-  const { view, onGo } = props;
+function Section(props: { section: LawSection; onGo: Go }) {
+  const { section, onGo } = props;
   const target = useRef<HTMLDivElement>(null);
-  const versionAt = new Map(view.versions.map((version) => [version.firstBlockId, version]));
 
-  useEffect(() => target.current?.scrollIntoView({ block: "center" }), [view]);
+  useEffect(() => target.current?.scrollIntoView({ block: "center" }), [section]);
 
   return (
     <>
-      <Crumbs source={view.source} levels={view.section.breadcrumbs} onGo={onGo} />
-      <h1 className="mt-2 text-[21px] leading-snug font-semibold">{view.section.citation}</h1>
+      <Crumbs source={section.source} levels={section.levels} onGo={onGo} />
+      <h1 className="mt-2 text-[21px] leading-snug font-semibold">{section.citation}</h1>
       <div className="mt-0.5 text-[16px]" style={{ color: "var(--text-secondary)" }}>
-        {view.section.heading}
+        {section.heading}
       </div>
-      <Release {...view.release} />
-      {view.source === "california" && (
+      <Release {...section.release} />
+      {section.source === "california" && (
         <div className="mt-1 text-[12.5px]" style={MUTED}>
           {CONFORMITY_NOTE}
         </div>
       )}
       <article className="mt-5 text-[15px] leading-[1.7]">
-        {view.blocks.map((block) => {
-          const version = versionAt.get(block.blockId);
-          const cited = block.blockId === view.targetBlockId;
-          return (
-            <div key={block.blockId}>
-              {version && <h2 className="mt-6 text-[16px] font-semibold">{version.heading}</h2>}
-              <div
-                ref={cited ? target : undefined}
-                title={block.citation}
-                aria-current={cited ? "location" : undefined}
-                className="space-y-2 rounded-lg px-3 py-1.5"
-                style={cited ? { background: "var(--bg-active)" } : undefined}
-              >
-                {lawParts(lawLines(block.path, block.text)).map((part, index) => (
-                  <Part key={index} part={part} />
-                ))}
-              </div>
+        {section.blocks.map(({ blockId, citation, versionHeading, cited, parts }) => (
+          <div key={blockId}>
+            {versionHeading && <h2 className="mt-6 text-[16px] font-semibold">{versionHeading}</h2>}
+            <div
+              ref={cited ? target : undefined}
+              title={citation}
+              aria-current={cited ? "location" : undefined}
+              className="space-y-2 rounded-lg px-3 py-1.5"
+              style={cited ? { background: "var(--bg-active)" } : undefined}
+            >
+              {parts.map((part, index) => (
+                <Part key={index} part={part} />
+              ))}
             </div>
-          );
-        })}
+          </div>
+        ))}
       </article>
     </>
   );
 }
 
-export function LawReader(props: {
-  place: LawPlace;
-  backLabel: string;
-  onGo: Go;
-  onBack: () => void;
-}) {
-  const { place, backLabel, onGo, onBack } = props;
-  const [page, setPage] = useState<Page | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setPage(null);
-    setError(null);
-    load(place)
-      .then((loaded) => active && setPage(loaded))
-      .catch((err) => active && setError(err instanceof Error ? err.message : String(err)));
-    return () => {
-      active = false;
-    };
-  }, [place]);
-
+export function LawReader(props: { law: LawReaderState; onGo: Go; onBack: () => void }) {
+  const { onGo, onBack } = props;
+  const { backLabel, contents, section, problem } = props.law;
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <div className="border-b px-8 py-2.5">
@@ -210,13 +173,13 @@ export function LawReader(props: {
       </div>
       <div className="flex-1 overflow-y-auto px-8 py-5">
         <div className="mx-auto max-w-[760px]">
-          {error && (
+          {problem && (
             <div className="text-[14px]" style={{ color: "var(--danger-fg)" }}>
-              {error}
+              {problem}
             </div>
           )}
-          {page?.kind === "contents" && <Contents contents={page.data} onGo={onGo} />}
-          {page?.kind === "section" && <Section view={page.data} onGo={onGo} />}
+          {contents && <Contents contents={contents} onGo={onGo} />}
+          {section && <Section section={section} onGo={onGo} />}
         </div>
       </div>
     </div>
