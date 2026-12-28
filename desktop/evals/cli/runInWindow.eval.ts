@@ -5,7 +5,7 @@
 import { $, browser } from "@wdio/globals";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { invoke, openApp, openScreen } from "../../e2e/support/app.ts";
+import { invoke, openApp, openScreen } from "../../tests/e2e/support/app.ts";
 import type { IngestDetail } from "../ingest/reading.ts";
 import { publishReport, type IngestResult } from "../ingest/report.ts";
 import { EVAL_REASONING, type EvalModel } from "../lib/models.ts";

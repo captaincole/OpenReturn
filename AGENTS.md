@@ -38,8 +38,9 @@ desktop/                         # THE APP: one native window (Tauri v2), instal
 ├── cadeBundle.ts                # bundles cade/src and canon/src for the page; swaps the Node modules
 ├── src/                         # core/ (turn loop, store, core/state/), viewModels/, ui/, canonHost/ + cadeHost/ (the swapped modules), shims/, engine/ (the worker)
 ├── src-tauri/                   # the Rust kernel: app.db, queries on the library files, key store, model proxy
-├── tests/                       # Vitest over real SQLite; no model
-└── e2e/                         # WebdriverIO: drives the real window (specs/, no model; intake/, a whole intake with a real model)
+└── tests/
+    ├── unit/                    # Vitest over real SQLite; no window, no model. Its folders are those of src/, plus devTools/ and support/
+    └── e2e/                     # WebdriverIO: drives the real window (specs/, no model; intake/, a whole intake with a real model; pictures/)
 canon/                           # @openreturn/canon — CANON, the tax attorney.
 ├── src/db/                        corpus.db schema, store, files, hybrid search (corpusSearch.ts)
 ├── src/refdocs/                   reference-corpus ingest pipeline (parse, contextualize, embed)
@@ -98,7 +99,7 @@ The agent uses the engine only through `@openreturn/engine`'s exports. The deskt
 `desktop/` is a Rust kernel (Tauri v2) and a React page. `desktop/README.md` says how to run and test it, and lists its screens. It is not a second implementation. The page runs Cade's tools, skills, prompts, database code and workflows, and Canon's search, judges and workflows, from their own folders.
 
 - **What arrives by itself:** a change in `cade/src`, `canon/src` or `engine/`. **What does not:** a change of the lines that a screen reads (`desktop/src/ui/`, `engine.worker.ts`, `filingStore.ts`).
-- **Shared code runs in a WebView.** It has no Node: `cadeBundle.ts` stubs `node:fs`, `node:path`, `node:url` and `@libsql/client` for the shared folders. A new Node import in code the page reaches needs a stand-in there. `src/shims/nodeGlobals.ts` gives it `Buffer` and an empty `process.env`: every setting takes its default. The unit tests run in Node and cannot see a missing global; `e2e/specs/cadeTools.e2e.ts` runs Cade's tools in the real page.
+- **Shared code runs in a WebView.** It has no Node: `cadeBundle.ts` stubs `node:fs`, `node:path`, `node:url` and `@libsql/client` for the shared folders. A new Node import in code the page reaches needs a stand-in there. `src/shims/nodeGlobals.ts` gives it `Buffer` and an empty `process.env`: every setting takes its default. The unit tests run in Node and cannot see a missing global; `tests/e2e/specs/cadeTools.e2e.ts` runs Cade's tools in the real page.
 - **The page makes no network call of its own.** The kernel sends model and Ollama requests and adds the API key, so the key never reaches the page. A key goes only to its own provider's address (`check_key_address` in `src-tauri/src/llm_proxy.rs`), and no request follows a redirect. An `AbortSignal` given to a model request reaches the kernel, which drops the connection (`llm_cancel_request`).
 - **Canon's SQL runs as written.** `corpus_query` opens a library file read-only and adds libSQL's `vector32` and `vector_distance_cos`. Another libSQL-only function in Canon's SQL needs a row in `add_vector_functions` (`src-tauri/src/corpus.rs`).
 - **Closing the app stops its work.** At startup `core/interruptedRuns.ts` puts a review that was cut off back in line and marks an open question as interrupted.
@@ -121,7 +122,7 @@ The app follows MVVM (Model–View–ViewModel) with a one-way data flow: state 
 - **Which returns there are, and which one is open, is `core/state/returnList.ts`.** Where the person is (the screen, the open form, the selected decision) is `viewModels/navigation.ts`; it lives as long as the window, and a view model gets it when a screen leads to another.
 - **A request to the engine carries its return.** The worker remembers none.
 - **State is a `StateCell`, or `derived` from others** (`core/state/readable.ts`), and a new value replaces the old one. `ui/useViewModel.ts` is the only file that connects it to React.
-- **Test a view model in Node** (`desktop/tests/<screen>Screen.test.ts`, with `tests/support/appModel.ts`). One with slow work has this test: begin the work, open something else, end the work, and look where the result is. A window test is for what needs a real window.
+- **Test a view model in Node** (`desktop/tests/unit/viewModels/<screen>Screen.test.ts`, with `tests/unit/support/appModel.ts`). One with slow work has this test: begin the work, open something else, end the work, and look where the result is. A window test is for what needs a real window.
 - **Lint checks the layers** for every file of `ui/` (`eslint.config.mjs`). A view may name the types of the Model, and not its functions: a pure function that a view needs is given out by a view model file (`viewModels/dollars.ts`).
 - **`createApp.ts` puts the layers together,** once for the life of the window. `core/state/startup.ts` starts the app.
 - **A key that a person types stays in its field** and is handed over once, for the kernel's key store. No state of a view model or of the Model holds it.
@@ -203,15 +204,15 @@ We're building agent + UI together. When changes touch both, expect to:
 
 After a change to a screen, a tool, or anything the page runs, drive the real window. Tests in Node cannot see an error that only a WebView has.
 
-- `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
+- `npm --prefix desktop run e2e` runs the window tests. Add a spec in `desktop/tests/e2e/specs/` for a new flow. It saves screenshots in `desktop/.scratch/e2e/`: read them.
 - **A flow with a model uses the one sandbox that Andrew starts with a key,** from the worktree `.claude/worktrees/sandbox`. Its branch, `sandbox`, stays on this computer and holds `main` plus the pull requests under test. To test a pull request: reset that branch to `origin/main`, merge the pull request into it, run `npm ci` if a lockfile changed, then `npm run sandbox:restart` in that folder. Run `npm --prefix desktop run e2e:intake`, or your own spec, from there. Say so before you change what the window runs: a page reload stops its work, and a restart empties its data. Never read the key.
 - **Never stop the sandbox.** The key is in the command that Andrew started, so a stop asks for it again and `sandbox:restart` does not. To run a second copy, start `desktop/src-tauri/target/debug/openreturn-desktop` with another `TAURI_WEBDRIVER_PORT` and its own `OPENRETURN_DESKTOP_DATA_DIR`.
 - **A covered or minimized window gets no frames, and its timers run about 3 times a second** (macOS). Work in the page must wait for neither: a person starts Cade and goes to another app. Drawing goes through `drawEvenCovered` (`desktop/src/core/coveredWindow.ts`): no screen runs an animation loop of its own. Forms go through `engine/src/render/pdfIo.ts`, in a worker also when Cade makes them (`cade/src/fillForms.ts`, `setFormFiller`), so the window does not freeze.
-- A window behind others pauses its color transitions. `screenshot()` in `desktop/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
+- A window behind others pauses its color transitions. `screenshot()` in `desktop/tests/e2e/support/app.ts` turns them off first; use it, or a picture can show the wrong item highlighted.
 
 ### The pictures of the guides come from a command
 
-Each `static/screenshots/desktop-*.png` is taken by `npm --prefix desktop run pictures` (`desktop/e2e/pictures.conf.ts` lists them). After a change to a screen that a guide shows, run it, read each picture, and commit them with the change. Never edit a picture by hand, and never show a real person's data. A new picture for a guide is one line in that list and one `screenshot()` in a test.
+Each `static/screenshots/desktop-*.png` is taken by `npm --prefix desktop run pictures` (`desktop/tests/e2e/pictures.conf.ts` lists them). After a change to a screen that a guide shows, run it, read each picture, and commit them with the change. Never edit a picture by hand, and never show a real person's data. A new picture for a guide is one line in that list and one `screenshot()` in a test.
 
 ### Claude verifies a whole intake with `npm --prefix desktop run e2e:intake`
 

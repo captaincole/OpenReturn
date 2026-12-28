@@ -4,7 +4,12 @@
  */
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { answers, desktopDir, sandboxPort, sandboxStatusUrl } from "../../e2e/support/paths.ts";
+import {
+  answers,
+  desktopDir,
+  sandboxPort,
+  sandboxStatusUrl,
+} from "../../tests/e2e/support/paths.ts";
 import { OPTIONS_VARIABLE, optionsFromArgs } from "./options.ts";
 
 const now = () => new Date().toISOString().replaceAll(":", "-").replaceAll(".", "-");

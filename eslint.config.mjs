@@ -193,7 +193,6 @@ export default [
       "canon/tests/**",
       "cade/tests/**",
       "desktop/tests/**",
-      "desktop/e2e/**",
       "**/*.test.ts",
     ],
     rules: {
