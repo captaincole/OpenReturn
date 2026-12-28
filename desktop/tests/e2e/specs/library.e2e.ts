@@ -21,11 +21,13 @@ describe("the Reference Library", () => {
     if (status.corpusDocCount === 0) return this.skip();
 
     await openScreen("Reference Library");
-    await $("button*=IRS and FTB").click();
+    await $("button=Forms and publications").click();
     const search = $("input[placeholder*='find a document']");
     await search.waitForDisplayed();
+    await $("h2*=forms").waitForDisplayed();
+    await screenshot("library-forms");
     await search.setValue("Form 540 2EZ");
-    await expect($("button*=Form 540 2EZ")).toBeDisplayed();
+    await expect($('button[aria-label*="Form 540 2EZ"]')).toBeDisplayed();
     await screenshot("library-filtered");
     await search.clearValue();
   });
@@ -39,9 +41,9 @@ describe("the Reference Library", () => {
     if (!row?.found) return this.skip();
 
     await openScreen("Reference Library");
-    await $("button*=IRS and FTB").click();
+    await $("button=Forms and publications").click();
     await $("input[placeholder*='find a document']").setValue("Form 8889");
-    await $("button*=Instructions for Form 8889").click();
+    await $('button[aria-label*="Instructions for Form 8889"]').click();
     await $("button*=Figure: Line 3 Limitation Chart").click();
     const picture = $("main").$("img");
     await picture.waitForDisplayed();
@@ -55,7 +57,9 @@ describe("the Reference Library", () => {
     if (status.federalLawDocCount === 0) return this.skip();
 
     await openScreen("Reference Library");
-    await $("button*=Federal law").click();
+    await $("button=The law").click();
+    await expect($("main")).toHaveText(expect.stringMatching(/Internal Revenue Code[^]*sections/));
+    await screenshot("library-law");
     await $("input[placeholder*='469(g)']").setValue("469(g)(1)(A)");
     await browser.keys("Enter");
     const cited = $('[aria-current="location"]');
@@ -76,7 +80,8 @@ describe("the Reference Library", () => {
     if (status.caLawDocCount === 0) return this.skip();
 
     await openScreen("Reference Library");
-    await $("button*=California law").click();
+    await $("button=The law").click();
+    await $("main").$("button=California").click();
     await $("input[placeholder*='17041(a)']").setValue("17041(a)");
     await browser.keys("Enter");
     await $("h1*=Cal. Rev. & Tax. Code § 17041").waitForExist();
@@ -121,7 +126,7 @@ describe("the Reference Library", () => {
       await $("button*=26 U.S.C. § 469(g)(1)").click();
       await $('[aria-current="location"]').waitForDisplayed();
       await openScreen("Reference Library");
-      await $("button*=Federal law").waitForDisplayed();
+      await $("button=The law").waitForDisplayed();
       await openScreen("Ask the Tax Code");
       await $("button*=All questions").click();
     } finally {

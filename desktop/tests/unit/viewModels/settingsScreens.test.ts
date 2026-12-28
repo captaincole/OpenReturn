@@ -231,6 +231,6 @@ describe("Quick Jump", () => {
     expect(nav.quickJumpOpen.get()).toBe(false);
     actions.openDocuments();
     expect(nav.section.get()).toBe("library");
-    expect(nav.libraryTab.get()).toBe("corpus");
+    expect(nav.libraryTab.get()).toBe("forms");
   });
 });

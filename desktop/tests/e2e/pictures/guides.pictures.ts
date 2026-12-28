@@ -59,7 +59,7 @@ describe("the pictures of the guides", () => {
     const status = await invoke<{ corpusDocCount: number }>("corpus_status");
     if (status.corpusDocCount === 0) return this.skip();
     await openScreen("Reference Library");
-    await $("button*=IRS and FTB").click();
+    await $("button=Forms and publications").click();
     await $("input[placeholder*='find a document']").waitForDisplayed();
     await screenshot("docs-library");
   });

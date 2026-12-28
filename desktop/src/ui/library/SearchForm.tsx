@@ -1,21 +1,29 @@
 /* The tabs of the library, and the search in the open one. */
 import type { FormEvent, ReactNode } from "react";
-import type { CorpusLibrary } from "../../kernel/types";
 import type {
   JurisdictionFilter,
   LibraryScreenActions,
   LibraryScreenState,
 } from "../../viewModels/libraryScreen";
+import { Choice } from "../Choice";
 
-const SECTION_EXAMPLE = { "law:federal": "469(g) or 1.469-5T", "law:CA": "17041(a)" };
+const BOTH = ["all", "Federal and California"] as const;
+const ONE = [
+  ["federal", "Federal"],
+  ["CA", "California"],
+] as const;
+const JURISDICTIONS: Record<"forms" | "law", readonly (readonly [JurisdictionFilter, string])[]> = {
+  forms: [BOTH, ...ONE],
+  law: ONE,
+};
 
 export function SearchForm(props: {
   tabs: ReactNode;
-  library: CorpusLibrary;
+  tab: "forms" | "law";
   state: LibraryScreenState;
   actions: LibraryScreenActions;
 }) {
-  const { library, state, actions } = props;
+  const { tab, state, actions } = props;
   const { query, filter, searching } = state;
 
   function submit(event: FormEvent) {
@@ -27,17 +35,7 @@ export function SearchForm(props: {
     <form onSubmit={submit} className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {props.tabs}
-        {library === "corpus" && (
-          <select
-            value={filter}
-            onChange={(event) => actions.filterBy(event.target.value as JurisdictionFilter)}
-            className="desktop-input"
-          >
-            <option value="all">Federal and California</option>
-            <option value="federal">Federal (IRS)</option>
-            <option value="CA">California (FTB)</option>
-          </select>
-        )}
+        <Choice options={JURISDICTIONS[tab]} value={filter} onPick={actions.filterBy} />
       </div>
 
       <div className="flex gap-2.5">
@@ -45,9 +43,9 @@ export function SearchForm(props: {
           value={query}
           onChange={(event) => actions.write(event.target.value)}
           placeholder={
-            library === "corpus"
+            tab === "forms"
               ? "Type to find a document by title. Press Enter to search the text."
-              : `Type a section, such as ${SECTION_EXAMPLE[library]}, or words to search for.`
+              : `Type a section, such as ${filter === "CA" ? "17041(a)" : "469(g) or 1.469-5T"}, or words to search for.`
           }
           className="desktop-input min-w-0 flex-1"
         />
