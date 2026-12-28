@@ -157,7 +157,9 @@ module IRC_199A_QBI {
 
   datatype TradeOrBusiness = TradeOrBusiness(
     isSpecifiedService: bool,
-    // Business QBI (after regulation-layer deductions & netting; before § 199A(d)(3) SSTB phase-in)
+    // Business QBI: at or below the threshold with no patron, before prior-year loss carryforward;
+    // above the threshold or with a patron, an upstream input after loss netting (26 CFR § 1.199A-1(d)(2)(iii));
+    // in both cases, before § 199A(d)(3) SSTB applicable-percentage phase-in.
     qbi: Dollars,
     // W-2 wages properly allocable to QBI under § 199A(b)(4) (before § 199A(d)(3) SSTB phase-in)
     w2Wages: Dollars,
@@ -176,6 +178,8 @@ module IRC_199A_QBI {
     netCapitalGain: Dollars,
     // Each qualified (or specified service) trade or business carried on by the taxpayer
     businesses: seq<TradeOrBusiness>,
+    // Total current-year qualified business income across all qualified trades or businesses before loss netting
+    qbiBeforeNetting: Dollars,
     // Prior-year QBI loss carryforward treated as a loss from a qualified trade or business (§ 199A(c)(2), >= 0)
     priorQbiLossCarryforward: Dollars,
     // Aggregate qualified REIT dividends and qualified PTP income (upstream input; non-negative net or negative)
@@ -354,7 +358,10 @@ module IRC_199A_QBI {
   }
 
   // § 199A(b)(1)(A): sum of deductible amounts for all qualified trades or businesses.
-  // At or below the threshold with no patron reductions, § 199A(c)(2) prior carryforward reduces total QBI directly.
+  // At or below the threshold with no patron, § 199A(c)(2) prior carryforward reduces total QBI directly.
+  // Above the threshold or with a patron, each business's QBI is an upstream input after loss netting
+  // (26 CFR § 1.199A-1(d)(2)(iii) spreading belongs to the regulation checker), so this branch does not
+  // apply priorQbiLossCarryforward again.
   function Clause_199A_b_1_A_QbiComponent(f: Facts, p: Policy): Dollars {
     var taxableIncome := Clause_199A_e_1_TaxableIncome(f);
     var counted := CountedBusinesses(f.businesses, taxableIncome, f.filingStatus, p);
@@ -369,10 +376,9 @@ module IRC_199A_QBI {
   }
 
   // § 199A(c)(2): net negative QBI across qualified trades or businesses (including prior carryforward) carries forward.
-  function Clause_199A_c_2_LossCarryforward(f: Facts, p: Policy): Dollars {
-    var taxableIncome := Clause_199A_e_1_TaxableIncome(f);
-    var counted := CountedBusinesses(f.businesses, taxableIncome, f.filingStatus, p);
-    Pos(-(SumBusinessQbi(counted) - f.priorQbiLossCarryforward))
+  // Computed from f.qbiBeforeNetting (pre-netting total) so netted per-business inputs do not count the carried loss twice.
+  function Clause_199A_c_2_LossCarryforward(f: Facts): Dollars {
+    Pos(f.priorQbiLossCarryforward - f.qbiBeforeNetting)
   }
 
   // § 199A(b)(1)(B): 20 percent of qualified REIT dividends and qualified PTP income.
@@ -413,7 +419,7 @@ module IRC_199A_QBI {
     var limit := Clause_199A_a_2_IncomeLimit(f);
     var ded := Clause_199A_a_Deduction(combined, limit);
     var coop := Clause_199A_g_2_CooperativeDeduction(f, ded);
-    var carry := Clause_199A_c_2_LossCarryforward(f, p);
+    var carry := Clause_199A_c_2_LossCarryforward(f);
     r.qbiComponent == qbiComp &&
     r.reitPtpComponent == reitComp &&
     r.combinedAmount == combined &&
@@ -437,7 +443,7 @@ module IRC_199A_QBI {
     var limit := Clause_199A_a_2_IncomeLimit(f);
     var ded := Clause_199A_a_Deduction(combined, limit);
     var coop := Clause_199A_g_2_CooperativeDeduction(f, ded);
-    var carry := Clause_199A_c_2_LossCarryforward(f, p);
+    var carry := Clause_199A_c_2_LossCarryforward(f);
 
     CheckAmount("199A(b)(1)(A)", "QBI component must match sum of qualified business amounts", qbiComp, r.qbiComponent)
       + CheckAmount("199A(b)(1)(B)", "REIT/PTP component must equal 20% of qualified REIT/PTP income", reitComp, r.reitPtpComponent)
@@ -577,7 +583,7 @@ module IRC_199A_QBI {
 
   // Theorem 4: Above threshold + range, a specified service business is completely excluded.
   lemma ServiceBusinessExcludedAboveRange(f: Facts, p: Policy, b: TradeOrBusiness, r: ReturnSnapshot)
-    requires FactsValid(f) && f.businesses == [b] && b.isSpecifiedService
+    requires FactsValid(f) && f.businesses == [b] && b.isSpecifiedService && f.qbiBeforeNetting == 0
     requires Clause_199A_e_1_TaxableIncome(f) >= Clause_199A_e_2_Threshold(f.filingStatus) + Clause_199A_d_3_Range(f.filingStatus, p)
     requires ReturnObeys_IRC_199A(f, p, r)
     ensures r.qbiComponent == 0

@@ -11,9 +11,11 @@
  *     inputs from the engine's Forms 8995 / 8995-A / Schedules A, C, D after
  *     regulation-only rules (26 CFR § 1.199A-3(b)(1)(vi) business deductions,
  *     § 1.199A-3(b)(1)(iv)(A) suspended loss ordering, § 1.199A-4 aggregation,
- *     and § 1.199A-1(d)(2)(iii) pro-rata loss netting). For specified service
- *     businesses inside the phase-in range, pre-applicable-percentage inputs from
- *     Schedule A lines 2–4 are passed so this module checks § 199A(d)(3) itself.
+ *     and § 1.199A-1(d)(2)(iii) pro-rata loss netting, including spreading any
+ *     prior-year QBI loss carryforward across businesses above the threshold or
+ *     with a patron). For specified service businesses inside the phase-in range,
+ *     pre-applicable-percentage inputs from Schedule A lines 2–4 are passed so
+ *     this module checks § 199A(d)(3) itself.
  *   - Net capital gain is an input from IRC § 1222 / § 1(h) (line 12 / line 34).
  *   - Taxable income before the § 199A deduction is an input from Form 1040.
  *   - Qualified REIT dividends and PTP net income (after § 1.199A-1(d)(3) carryforward
@@ -106,6 +108,7 @@ interface QbiInput {
   taxableIncomeBeforeQbi: number;
   netCapitalGain: number;
   businesses: BusinessInput[];
+  qbiBeforeNetting?: number;
   priorQbiLossCarryforward?: number;
   reitAndPtpIncome?: number;
   cooperativePassedThrough?: number;
@@ -137,11 +140,14 @@ function makeFacts(input: QbiInput) {
       ),
     ),
   );
+  const qbiBeforeNetting =
+    input.qbiBeforeNetting ?? input.businesses.reduce((sum, biz) => sum + biz.qbi, 0);
   return qbiMod.Facts.create_Facts(
     statusFn(),
     bn(input.taxableIncomeBeforeQbi),
     bn(input.netCapitalGain),
     businesses,
+    bn(qbiBeforeNetting),
     bn(input.priorQbiLossCarryforward ?? 0),
     bn(input.reitAndPtpIncome ?? 0),
     bn(input.cooperativePassedThrough ?? 0),
@@ -283,11 +289,13 @@ function readForm8995(
     const amount = fieldRaw(result, form, `0.line.1${row}_c`);
     if (typeof amount === "number") businesses.push({ qbi: amount });
   }
+  const qbiBeforeNetting = businesses.reduce((sum, biz) => sum + biz.qbi, 0);
   const input: QbiInput = {
     filingStatus,
     taxableIncomeBeforeQbi: fieldNum(result, form, "0.line.11"),
     netCapitalGain: fieldNum(result, form, "0.line.12"),
     businesses,
+    qbiBeforeNetting,
     priorQbiLossCarryforward: Math.abs(fieldNum(result, form, "0.line.3")),
     reitAndPtpIncome: fieldNum(result, form, "0.line.8"),
     cooperativePassedThrough: 0,
@@ -358,10 +366,6 @@ function readForm8995A(
       qbi = fieldNum(result, schA, `0.line.2_qualified_business_income_col_${sCol}`);
       w2Wages = fieldNum(result, schA, `0.line.3_allocable_w2_wages_col_${sCol}`);
       ubia = fieldNum(result, schA, `0.line.4_allocable_ubia_col_${sCol}`);
-    } else if (hasSchC && carryOut > 0) {
-      qbi = fieldNum(result, schC, `0.line.1_col_a_qbi_${column}`, copy);
-      w2Wages = fieldNum(result, form, `0.line.4_${column}`, copy);
-      ubia = fieldNum(result, form, `0.line.7_${column}`, copy);
     } else {
       qbi = fieldNum(result, form, `0.line.2_${column}`, copy);
       w2Wages = fieldNum(result, form, `0.line.4_${column}`, copy);
@@ -386,16 +390,30 @@ function readForm8995A(
     });
   }
 
-  const priorLoss =
-    hasSchC && carryOut > 0
-      ? Math.abs(fieldNum(result, schC, "0.line.2_prior_year_carryforward"))
-      : 0;
+  let qbiBeforeNetting = 0;
+  if (hasSchC) {
+    const schCCopies = getFormSpec(schC).copies?.count(result.filingInfo) ?? 1;
+    for (let copy = 0; copy < schCCopies; copy++) {
+      for (const column of COLUMNS) {
+        qbiBeforeNetting += fieldNum(result, schC, `0.line.1_col_a_qbi_${column}`, copy);
+      }
+    }
+  } else {
+    for (const { copy, column } of columns) {
+      qbiBeforeNetting += fieldNum(result, form, `0.line.2_${column}`, copy);
+    }
+  }
+
+  const priorLoss = hasSchC
+    ? Math.abs(fieldNum(result, schC, "0.line.2_prior_year_carryforward"))
+    : 0;
 
   const input: QbiInput = {
     filingStatus,
     taxableIncomeBeforeQbi: fieldNum(result, form, "1.line.33"),
     netCapitalGain: fieldNum(result, form, "1.line.34"),
     businesses,
+    qbiBeforeNetting,
     priorQbiLossCarryforward: priorLoss,
     reitAndPtpIncome: fieldNum(result, form, "1.line.30"),
     cooperativePassedThrough: fieldNum(result, form, "1.line.38"),
@@ -583,6 +601,7 @@ async function main(): Promise<void> {
         taxableIncomeBeforeQbi: 260_000,
         netCapitalGain: 0,
         businesses: [{ isSpecifiedService: true, qbi: 150_000, w2Wages: 100_000 }],
+        qbiBeforeNetting: 0,
       },
       snap: {
         qbiComponent: 0,
