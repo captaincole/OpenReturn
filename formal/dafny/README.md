@@ -43,6 +43,8 @@ formal/dafny/
 │   ├── savedReturns.ts         # Fingerprint-cached OpenReturn engine evaluation shared across sweeps
 │   ├── sweepHelpers.ts         # Catalog-validated engine field readers + fail-closed SweepTracker
 │   ├── excludedIncome.ts       # §§ 931/933 territory excluded-income helper for MAGI sweeps
+│   ├── buildDuvet.mjs          # Duvet-style traceability generator: desktop/src/data/statute-coverage.json + HTML workbench
+│   ├── duvetHtml.mjs           # Self-contained offline HTML template for buildDuvet.mjs
 │   ├── buildPackets.mjs        # Corpus/law blind-packet generator (core Federal waves)
 │   └── buildTier1Packets.mjs   # Corpus/law blind-packet generator (Tier-1+ IRS & California)
 ├── irs/                        # Federal (IRC / IRS) statutes
@@ -93,6 +95,12 @@ node formal/dafny/scripts/listConflicts.mjs --statute=irc-164
 # Run live OpenReturn engine sweeps + injected-bug negative tests
 npm --prefix formal run dafny:sweep:irs
 npx tsx formal/dafny/irs/irc-164/sweep.ts             # single statute sweep standalone
+
+# Generate or check the Duvet-style statute coverage JSON (desktop LawReader) + offline HTML workbench
+npm --prefix formal run dafny:duvet
+npm --prefix formal run dafny:duvet:check
+# Point at another worktree's formal/dafny folder to preview unmerged modules:
+node formal/dafny/scripts/buildDuvet.mjs --dafny-root=/path/to/formal/dafny --html=/tmp/duvet-report.html --json=/tmp/statute-coverage.json
 ```
 
 Requires Dafny 4.11 (`brew install dafny` on macOS, or set `DAFNY_BIN`) and Node.js with built-in `node:sqlite`.

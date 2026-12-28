@@ -5,6 +5,7 @@ import type { AppModel } from "../core/state/appModel";
 import type { DocumentOf } from "../core/state/library";
 import { NOT_LOADED, type Loaded } from "../core/state/loaded";
 import { derived, following, StateCell, type Readable } from "../core/state/readable";
+import { verifiedSectionsFor, type SectionCoverageSummary } from "../core/statuteCoverage";
 import type {
   CorpusLibrary,
   Jurisdiction,
@@ -44,6 +45,8 @@ export interface LibraryScreenState {
   /** The books of the law, and how many sections each has. */
   books: LibraryDocument[];
   sectionCounts: Readonly<Record<string, number>> | null;
+  /** Formally verified statutes in the active law jurisdiction. */
+  verifiedSections: SectionCoverageSummary[];
   /** The passages that the last search found; null when the list of documents shows. */
   hits: LibraryHit[] | null;
   searching: boolean;
@@ -167,6 +170,9 @@ function searchOf({ library }: AppModel, choices: Readable<Choices>) {
   return following(asked, (search) => (search ? library.search(search) : NOTHING));
 }
 
+const activeFilter = (tab: LibraryTab, filter: JurisdictionFilter): JurisdictionFilter =>
+  tab === "law" && filter === "all" ? "federal" : filter;
+
 export function libraryScreen(
   model: AppModel,
   nav: Navigation,
@@ -174,16 +180,17 @@ export function libraryScreen(
   const made = new StateCell(FIRST_CHOICES);
   const choices = derived([nav.libraryTab, made], choicesOn);
   const choose = (change: Partial<Choices>) => made.set({ ...choices.get(), ...change });
-  const documents = following(
-    derived([choices], ({ library }) => library),
-    (library) => model.library.documents(library),
-  );
+  const libraryOf = derived([choices], ({ library }) => library);
+  const documents = following(libraryOf, (library) => model.library.documents(library));
   const list = derived([documents, choices], ({ value }, chosen) => listed(value ?? [], chosen));
-  const sectionCounts = following(
-    derived([choices], ({ library }) => library),
-    (library) => (library === "corpus" ? NOTHING : model.library.sectionCounts(library)),
+  const sectionCounts = following(libraryOf, (library) =>
+    library === "corpus" ? NOTHING : model.library.sectionCounts(library),
   );
   const chartOf = chartsOf(model);
+  const coverage = model.library.statuteCoverage();
+  const verifiedSections = derived([nav.libraryTab, choices, coverage], (tab, chosen, loaded) =>
+    verifiedSectionsFor(loaded.value, activeFilter(tab, chosen.filter) === "CA" ? "CA" : "federal"),
+  );
 
   const state = derived(
     [
@@ -195,15 +202,17 @@ export function libraryScreen(
       lawPageState(model, nav),
       list,
       sectionCounts,
+      verifiedSections,
     ],
-    (tab, chosen, { problem }, open, found, law, shown, counted): LibraryScreenState => ({
+    (tab, chosen, { problem }, open, found, law, shown, counted, verified): LibraryScreenState => ({
       ...shown,
       tab,
       law,
       open,
       query: chosen.query,
-      filter: tab === "law" && chosen.filter === "all" ? "federal" : chosen.filter,
+      filter: activeFilter(tab, chosen.filter),
       sectionCounts: counted.value,
+      verifiedSections: verified,
       hits: found.value,
       searching: chosen.searched !== null && !found.value && !found.problem,
       problem: found.problem ?? problem,

@@ -17,6 +17,7 @@ import type {
   LibrarySection,
 } from "../../kernel/types";
 import { loadFormGraph, type ScreenGraph } from "../formGraph";
+import { loadStatuteCoverage, type StatuteCoverageData } from "../statuteCoverage";
 import { loadedByKey, type Loaded } from "./loaded";
 import type { Readable } from "./readable";
 
@@ -61,6 +62,7 @@ export interface Library {
   /** The chart that a passage transcribes, as printed; empty for any other passage. */
   chart(blockId: string): Readable<Loaded<Blob>>;
   formGraph(): Readable<Loaded<ScreenGraph>>;
+  statuteCoverage(): Readable<Loaded<StatuteCoverageData>>;
 }
 
 async function lawPageAt(place: LawPlace): Promise<LawPage> {
@@ -77,6 +79,7 @@ function loadedBy<Key, T>(load: (key: Key) => Promise<T>) {
 
 export function libraryOf({ corpus }: DesktopKernel): Library {
   const graph = loadedByKey(loadFormGraph);
+  const coverage = loadedByKey(loadStatuteCoverage);
   return {
     documents: loadedBy((library: CorpusLibrary) => corpus.listDocuments(library)),
     sections: loadedBy(({ library, docId }: DocumentOf) =>
@@ -100,5 +103,6 @@ export function libraryOf({ corpus }: DesktopKernel): Library {
     lawPage: loadedBy(lawPageAt),
     chart: loadedByKey(figureImage) as Library["chart"],
     formGraph: () => graph("graph"),
+    statuteCoverage: () => coverage("statute-coverage"),
   };
 }

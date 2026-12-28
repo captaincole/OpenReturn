@@ -1,0 +1,264 @@
+/*
+ * Unit tests for the Duvet-style statute coverage model, inline StatuteNumber
+ * highlighting, generated coverage JSON, and Desktop LawReader view-model join.
+ */
+import { describe, expect, it, vi } from "vitest";
+import type { AppModel } from "../../../src/core/state/appModel";
+import type { LawPage } from "../../../src/core/state/library";
+import type { Loaded } from "../../../src/core/state/loaded";
+import { StateCell } from "../../../src/core/state/readable";
+import {
+  highlightQuotedNumbers,
+  sectionIdOfBlock,
+  verifiedSectionsByNumber,
+  verifiedSectionsFor,
+  type NumberQuoteRef,
+  type StatuteCoverageData,
+} from "../../../src/core/statuteCoverage";
+import generatedCoverage from "../../../src/data/statute-coverage.json";
+import { lawPageState } from "../../../src/viewModels/lawPage";
+import { createNavigation } from "../../../src/viewModels/navigation";
+
+const SAMPLE_NUMBERS: NumberQuoteRef[] = [
+  {
+    name: "CREDIT_h2",
+    value: 2200,
+    printed: "$2,200",
+    moduleName: "IRC_024_ChildTaxCredit",
+    file: "formal/dafny/irs/irc-024/IRC_024_ChildTaxCredit.dfy",
+    line: 42,
+  },
+  {
+    name: "PARTIAL_TRAP",
+    value: 220,
+    printed: "$2,20",
+    moduleName: "IRC_024_ChildTaxCredit",
+    file: "formal/dafny/irs/irc-024/IRC_024_ChildTaxCredit.dfy",
+    line: 43,
+  },
+  {
+    name: "THRESHOLD_MFJ",
+    value: 400000,
+    printed: "$400,000",
+    moduleName: "IRC_024_ChildTaxCredit",
+    file: "formal/dafny/irs/irc-024/IRC_024_ChildTaxCredit.dfy",
+    line: 48,
+  },
+];
+
+describe("statuteCoverage helpers", () => {
+  it("extracts the section prefix from federal, CFR, and California block ids", () => {
+    expect(sectionIdOfBlock("usc-26-2025::sec::s55::d-1")).toBe("usc-26-2025::sec::s55");
+    expect(sectionIdOfBlock("cfr-26-2025::sec::s1.36b-2::b-6")).toBe("cfr-26-2025::sec::s1.36b-2");
+    expect(sectionIdOfBlock("ca-rtc-2025::sec::s17041::a")).toBe("ca-rtc-2025::sec::s17041");
+  });
+
+  it("highlights exact StatuteNumber quotes without matching truncated prefixes", () => {
+    const text = "Substituting $2,200 for $1,000, phasing out above $400,000.";
+    const segments = highlightQuotedNumbers(text, SAMPLE_NUMBERS);
+    const highlighted = segments.filter((segment) => segment.number);
+    expect(highlighted.map((segment) => [segment.text, segment.number?.name])).toEqual([
+      ["$2,200", "CREDIT_h2"],
+      ["$400,000", "THRESHOLD_MFJ"],
+    ]);
+    expect(segments.map((segment) => segment.text).join("")).toBe(text);
+  });
+
+  it("returns a single plain segment when no numbers apply", () => {
+    expect(highlightQuotedNumbers("Plain text", [])).toEqual([{ text: "Plain text" }]);
+  });
+
+  it("loads the committed statute-coverage.json for IRC 24, 164, and 199A with zero uncovered blocks", () => {
+    const data = generatedCoverage as StatuteCoverageData;
+    expect(data.totals.modules).toBe(3);
+    expect(data.totals.sections).toBe(3);
+    expect(data.totals.uncoveredBlocks).toBe(0);
+
+    const federal = verifiedSectionsFor(data, "federal");
+    expect(federal.map((section) => section.citation)).toEqual(["24", "164", "199A"]);
+    expect(verifiedSectionsFor(data, "CA")).toEqual([]);
+
+    const byNumber = verifiedSectionsByNumber(data, "statute");
+    expect(Object.keys(byNumber).sort()).toEqual(["164", "199A", "24"]);
+    expect(byNumber["199A"].shortLabel).toBe("IRC § 199A");
+  });
+});
+
+describe("lawPageState statute coverage join", () => {
+  const coverageData: StatuteCoverageData = {
+    version: 1,
+    generatedFrom: { scope: "irs", corpusVersion: "corpus-v24", lawVersion: "law-v3" },
+    totals: {
+      modules: 1,
+      convertedModules: 1,
+      sections: 1,
+      blocks: 2,
+      citedBlocks: 1,
+      outOfScopeBlocks: 1,
+      uncoveredBlocks: 0,
+      numbers: 1,
+      conflicts: 0,
+    },
+    modules: [
+      {
+        moduleName: "IRC_024_ChildTaxCredit",
+        jurisdiction: "federal",
+        file: "formal/dafny/irs/irc-024/IRC_024_ChildTaxCredit.dfy",
+        converted: true,
+        coveredSections: ["usc-26-2025::sec::s24"],
+        citedBlockCount: 1,
+        outOfScopeBlockCount: 1,
+        numberCount: 1,
+        conflictCount: 0,
+      },
+    ],
+    sections: {
+      "usc-26-2025::sec::s24": {
+        sectionId: "usc-26-2025::sec::s24",
+        shortLabel: "IRC § 24",
+        citation: "24",
+        title: "§ 24. Child tax credit",
+        jurisdiction: "federal",
+        modules: ["IRC_024_ChildTaxCredit"],
+        convertedModules: ["IRC_024_ChildTaxCredit"],
+        totalBlocks: 2,
+        citedBlocks: 1,
+        outOfScopeBlocks: 1,
+        uncoveredBlocks: 0,
+        numberCount: 1,
+        conflictCount: 0,
+      },
+    },
+    blocks: {
+      "usc-26-2025::sec::s24::h-2": {
+        status: "cited",
+        clauses: [
+          {
+            moduleName: "IRC_024_ChildTaxCredit",
+            file: "formal/dafny/irs/irc-024/IRC_024_ChildTaxCredit.dfy",
+            line: 100,
+            name: "Clause_24_h_2_CreditAmount",
+            code: "function Clause_24_h_2_CreditAmount(): Dollars { 2200 }",
+          },
+        ],
+        numbers: [SAMPLE_NUMBERS[0]],
+        conflicts: [],
+        outOfScope: [],
+      },
+      "usc-26-2025::sec::s24::k-1": {
+        status: "out_of_scope",
+        clauses: [],
+        numbers: [],
+        conflicts: [],
+        outOfScope: [
+          {
+            moduleName: "IRC_024_ChildTaxCredit",
+            file: "formal/dafny/irs/irc-024/IRC_024_ChildTaxCredit.dfy",
+            reason: "Mirror-code territory payment mechanics handled outside Form 1040.",
+          },
+        ],
+      },
+    },
+  };
+
+  it("attaches section and per-block coverage onto the open LawSection", () => {
+    const pageCell = new StateCell<Loaded<LawPage>>({
+      value: {
+        kind: "section",
+        section: {
+          source: "statute",
+          targetBlockId: "usc-26-2025::sec::s24::h-2",
+          section: {
+            number: "24",
+            citation: "26 U.S.C. § 24",
+            heading: "Child tax credit",
+            breadcrumbs: [],
+          },
+          release: { title: "Internal Revenue Code", published: "2025" },
+          versions: [],
+          blocks: [
+            {
+              blockId: "usc-26-2025::sec::s24::h-2",
+              citation: "§ 24(h)(2)",
+              path: ["h", "2"],
+              text: "(2) Substituting $2,200 for $1,000.",
+            },
+            {
+              blockId: "usc-26-2025::sec::s24::k-1",
+              citation: "§ 24(k)(1)",
+              path: ["k", "1"],
+              text: "(1) Special rules for possessions.",
+            },
+          ],
+        },
+      },
+      problem: null,
+    });
+
+    const coverageCell = new StateCell<Loaded<StatuteCoverageData>>({
+      value: coverageData,
+      problem: null,
+    });
+    const fakeModel = {
+      library: {
+        lawPage: () => pageCell,
+        statuteCoverage: () => coverageCell,
+      },
+    } as unknown as AppModel;
+
+    const nav = createNavigation();
+    nav.openLaw("library", "24(h)(2)");
+    const reader = lawPageState(fakeModel, nav);
+    const seen = vi.fn();
+    reader.subscribe(seen);
+
+    const current = reader.get();
+    expect(current?.section?.coverage?.citedBlocks).toBe(1);
+    expect(current?.section?.blocks[0].coverage?.status).toBe("cited");
+    expect(current?.section?.blocks[0].coverage?.numbers[0].value).toBe(2200);
+    expect(current?.section?.blocks[1].coverage?.status).toBe("out_of_scope");
+    expect(current?.section?.blocks[1].coverage?.outOfScope[0].reason).toContain("Mirror-code");
+  });
+
+  it("indexes verified sections by number when viewing a law book table of contents", () => {
+    const pageCell = new StateCell<Loaded<LawPage>>({
+      value: {
+        kind: "contents",
+        contents: {
+          source: "statute",
+          docId: "usc-26-2025",
+          node: null,
+          ancestors: [],
+          children: [
+            {
+              kind: "section",
+              number: "24",
+              citation: "26 U.S.C. § 24",
+              heading: "Child tax credit",
+              version: 1,
+            },
+          ],
+          release: { title: "Internal Revenue Code", published: "2025" },
+        },
+      },
+      problem: null,
+    });
+    const coverageCell = new StateCell<Loaded<StatuteCoverageData>>({
+      value: coverageData,
+      problem: null,
+    });
+    const fakeModel = {
+      library: {
+        lawPage: () => pageCell,
+        statuteCoverage: () => coverageCell,
+      },
+    } as unknown as AppModel;
+
+    const nav = createNavigation();
+    nav.goToLaw({ kind: "contents", source: "statute" });
+    const reader = lawPageState(fakeModel, nav);
+    reader.subscribe(() => {});
+
+    expect(reader.get()?.verifiedSections["24"]?.shortLabel).toBe("IRC § 24");
+  });
+});

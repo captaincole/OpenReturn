@@ -9,6 +9,7 @@ import { DocumentReader } from "./library/DocumentReader";
 import { LibraryFrame } from "./library/LibraryFrame";
 import { JurisdictionSwitch, SearchForm } from "./library/SearchForm";
 import { SearchHits } from "./library/SearchHits";
+import { VerifiedStatuteList } from "./library/VerifiedStatuteList";
 import { useViewModel } from "./useViewModel";
 
 const TABS = [
@@ -52,7 +53,14 @@ export function LibraryView({ model, nav }: { model: AppModel; nav: Navigation }
       ) : tab === "forms" ? (
         <FormList rows={state.rows} onOpen={actions.openDocument} />
       ) : (
-        <LawList books={state.books} sections={state.sectionCounts} onOpen={actions.openDocument} />
+        <div className="space-y-6">
+          <LawList
+            books={state.books}
+            sections={state.sectionCounts}
+            onOpen={actions.openDocument}
+          />
+          <VerifiedStatuteList sections={state.verifiedSections} onOpen={actions.openLaw} />
+        </div>
       )}
     </LibraryFrame>
   );
