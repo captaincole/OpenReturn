@@ -7,16 +7,6 @@ import tsPlugin from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 import reactHooks from "eslint-plugin-react-hooks";
 
-/* The desktop screens that have a view model. A screen that gets one joins the list. */
-const DESKTOP_VIEWS_WITH_A_VIEW_MODEL = [
-  "desktop/src/ui/{ChatWorkspace,FormsView,DeductionReplies,DeductionsStrip,UploadCards}.tsx",
-  "desktop/src/ui/{DocumentsView,AskView,AskAnswer,AnalyzeView}.tsx",
-  "desktop/src/ui/{HomeView,Sidebar,SidebarFooter,ReturnButtons,OverviewView,LedgerView,InspectorPane}.tsx",
-  "desktop/src/ui/{LibraryView,LawReader,LawCitation,ChartPicture,EvalsView}.tsx",
-  "desktop/src/ui/{chat,forms,documents,ask,analyze,overview,ledger,inspector}/**/*.{ts,tsx}",
-  "desktop/src/ui/{library,formGraph,evals}/**/*.{ts,tsx}",
-];
-
 export default [
   {
     ignores: [
@@ -88,7 +78,7 @@ export default [
    * the types of the state it shows.
    */
   {
-    files: DESKTOP_VIEWS_WITH_A_VIEW_MODEL,
+    files: ["desktop/src/ui/**/*.{ts,tsx}"],
     plugins: { "@typescript-eslint": tsPlugin },
     rules: {
       "@typescript-eslint/no-restricted-imports": [

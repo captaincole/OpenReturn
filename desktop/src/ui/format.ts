@@ -42,5 +42,3 @@ export function verdictMeta(verdict: string | null): {
       return { label: "Not Reviewed", bg: "var(--bg-subtle)", fg: "var(--text-secondary)" };
   }
 }
-
-export { modelErrorText } from "../core/modelErrorText";

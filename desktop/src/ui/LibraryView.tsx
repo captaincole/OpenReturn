@@ -1,5 +1,4 @@
 import type { AppModel } from "../core/state/appModel";
-import type { CorpusStatus } from "../kernel/types";
 import { libraryScreen } from "../viewModels/libraryScreen";
 import type { Navigation } from "../viewModels/navigation";
 import { FormGraphView } from "./formGraph/FormGraphView";
@@ -11,15 +10,10 @@ import { SearchForm } from "./library/SearchForm";
 import { SearchHits } from "./library/SearchHits";
 import { useViewModel } from "./useViewModel";
 
-export function LibraryView(props: {
-  model: AppModel;
-  nav: Navigation;
-  corpusStatus: CorpusStatus | null;
-}) {
-  const { model, nav, corpusStatus } = props;
+export function LibraryView({ model, nav }: { model: AppModel; nav: Navigation }) {
   const [state, actions] = useViewModel(() => libraryScreen(model, nav));
   const { tab, law, open, hits, problem } = state;
-  const tabs = <LibraryTabs status={corpusStatus} open={tab} onOpen={actions.openTab} />;
+  const tabs = <LibraryTabs counts={state.counts} open={tab} onOpen={actions.openTab} />;
 
   if (law) return <LawReader law={law} onGo={actions.goToLaw} onBack={actions.backFromLaw} />;
   if (tab === "graph") return <FormGraphView model={model} tabs={tabs} />;
