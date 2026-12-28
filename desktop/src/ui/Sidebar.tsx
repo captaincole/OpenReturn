@@ -5,7 +5,10 @@
  */
 import { useState } from "react";
 import type { FilingRecord } from "../core/filingStore";
-import type { NavSection } from "./App";
+import type { AppModel } from "../core/state/appModel";
+import type { Navigation } from "../viewModels/navigation";
+import type { NavSection } from "../viewModels/sections";
+import { sidebar, type SidebarActions, type SidebarState } from "../viewModels/sidebar";
 import {
   IconAnalyze,
   IconAsk,
@@ -20,53 +23,47 @@ import {
 } from "./Icons";
 import { ReturnButtons } from "./ReturnButtons";
 import { SidebarFooter } from "./SidebarFooter";
+import { useViewModel } from "./useViewModel";
 
 type Icon = (props: { className?: string }) => React.JSX.Element;
-type NavEntry = readonly [NavSection, string, Icon, string];
+type NavEntry = readonly [NavSection, string, Icon];
 
 export const APP_NAV: NavEntry[] = [
-  ["home", "Home", IconOverview, "⌘1"],
-  ["documents", "Documents", IconDocuments, "⌘9"],
-  ["analyze", "Analyze a Return", IconAnalyze, "⌘0"],
-  ["ask", "Ask the Tax Code", IconAsk, "⌘7"],
-  ["library", "Reference Library", IconLibrary, "⌘8"],
+  ["home", "Home", IconOverview],
+  ["documents", "Documents", IconDocuments],
+  ["analyze", "Analyze a Return", IconAnalyze],
+  ["ask", "Ask the Tax Code", IconAsk],
+  ["library", "Reference Library", IconLibrary],
   /* The documents of the evals are in the repository, so a build has none. */
-  ...(import.meta.env.DEV ? ([["evals", "Evals", IconEvals, ""]] satisfies NavEntry[]) : []),
+  ...(import.meta.env.DEV ? ([["evals", "Evals", IconEvals]] satisfies NavEntry[]) : []),
 ];
 
 export const RETURN_NAV: NavEntry[] = [
-  ["overview", "Summary", IconOverview, "⌘2"],
-  ["chat", "Talk to Cade", IconChat, "⌘3"],
-  ["deductions", "Deductions", IconScale, "⌘4"],
-  ["forms", "Forms & PDFs", IconForms, "⌘5"],
-  ["ledger", "Ledger", IconLedger, "⌘6"],
+  ["overview", "Summary", IconOverview],
+  ["chat", "Talk to Cade", IconChat],
+  ["deductions", "Deductions", IconScale],
+  ["forms", "Forms & PDFs", IconForms],
+  ["ledger", "Ledger", IconLedger],
 ];
 
 function NavButton(props: {
   entry: NavEntry;
   active: boolean;
   nested?: boolean;
-  /** The keys reach the open return only, so another return's screens show none. */
-  hideShortcut?: boolean;
   onClick: () => void;
 }) {
-  const [, label, Icon, shortcut] = props.entry;
+  const [, label, Icon] = props.entry;
   return (
     <button
       onClick={props.onClick}
-      className={`mb-0.5 flex w-full items-center justify-between rounded-lg py-2 pr-2.5 text-[14px] font-medium transition-colors hover:bg-[var(--bg-hover)] ${props.nested ? "pl-7" : "pl-2.5"}`}
+      className={`mb-0.5 flex w-full items-center gap-2.5 rounded-lg py-2 pr-2.5 text-[14px] font-medium transition-colors hover:bg-[var(--bg-hover)] ${props.nested ? "pl-7" : "pl-2.5"}`}
       style={{
         background: props.active ? "var(--bg-active)" : undefined,
         color: props.active ? "var(--accent-fg)" : "var(--text-primary)",
       }}
     >
-      <span className="flex items-center gap-2.5">
-        <Icon className="h-[17px] w-[17px] opacity-85" />
-        <span>{label}</span>
-      </span>
-      <span className="font-mono text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-        {props.hideShortcut ? null : shortcut}
-      </span>
+      <Icon className="h-[17px] w-[17px] opacity-85" />
+      <span>{label}</span>
     </button>
   );
 }
@@ -124,7 +121,6 @@ function ReturnEntry(props: {
             key={entry[0]}
             entry={entry}
             nested
-            hideShortcut={!section}
             active={section === entry[0]}
             onClick={() => props.onNavigate(entry[0])}
           />
@@ -140,22 +136,11 @@ function toggled(ids: ReadonlySet<string>, id: string): Set<string> {
 }
 
 /** Every return of the user in view, each with its own screens under it. */
-function ReturnList(props: {
-  section: NavSection;
-  filings: FilingRecord[];
-  activeFiling: FilingRecord | null;
-  demoMode: boolean;
-  onNavigate: (section: NavSection) => void;
-  onSelectFiling: (filingId: string) => void;
-  onCreateBlank: () => void;
-  onRenameFiling: (filing: FilingRecord, title: string) => Promise<void>;
-  onDeleteFiling: (filing: FilingRecord) => Promise<void>;
-}) {
-  const { section, filings, activeFiling, demoMode, onNavigate } = props;
+function ReturnList({ state, actions }: { state: SidebarState; actions: SidebarActions }) {
+  const { section, returns, openId, demoMode } = state;
   /* A return that opens shows its screens. After that only its own arrow hides them. */
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const [lastOpenId, setLastOpenId] = useState<string | null>(null);
-  const openId = activeFiling?.id ?? null;
   if (openId !== lastOpenId) {
     setLastOpenId(openId);
     if (openId) setExpanded(new Set(expanded).add(openId));
@@ -169,33 +154,30 @@ function ReturnList(props: {
       >
         Returns
       </div>
-      {filings.map((filing) => (
+      {returns.map((filing) => (
         <ReturnEntry
           key={filing.id}
           filing={filing}
-          section={filing.id === activeFiling?.id ? section : null}
+          section={filing.id === openId ? section : null}
           expanded={expanded.has(filing.id)}
           onToggle={() => setExpanded((prev) => toggled(prev, filing.id))}
           onOpen={() => {
             setExpanded((prev) => new Set(prev).add(filing.id));
-            props.onSelectFiling(filing.id);
+            actions.openReturn(filing.id);
           }}
-          onNavigate={(next) => {
-            props.onSelectFiling(filing.id);
-            onNavigate(next);
-          }}
-          onRename={(title) => props.onRenameFiling(filing, title)}
-          onDelete={() => props.onDeleteFiling(filing)}
+          onNavigate={(next) => actions.openReturn(filing.id, next)}
+          onRename={(title) => actions.renameReturn(filing, title)}
+          onDelete={() => actions.deleteReturn(filing)}
         />
       ))}
-      {filings.length === 0 && (
+      {returns.length === 0 && (
         <div className="px-2.5 py-2 text-[13px]" style={{ color: "var(--text-tertiary)" }}>
           No return yet.
         </div>
       )}
       {!demoMode && (
         <button
-          onClick={props.onCreateBlank}
+          onClick={actions.createReturn}
           className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13.5px] font-medium hover:bg-[var(--bg-hover)]"
           style={{ color: "var(--text-secondary)" }}
         >
@@ -208,21 +190,13 @@ function ReturnList(props: {
 }
 
 export function Sidebar(props: {
-  section: NavSection;
-  filings: FilingRecord[];
-  activeFiling: FilingRecord | null;
-  demoMode: boolean;
-  userName: string;
-  onSwitchUser: (toDemo: boolean) => void;
+  model: AppModel;
+  nav: Navigation;
   resolvedTheme: "light" | "dark";
-  onNavigate: (section: NavSection) => void;
-  onSelectFiling: (filingId: string) => void;
-  onCreateBlank: () => void;
-  onRenameFiling: (filing: FilingRecord, title: string) => Promise<void>;
-  onDeleteFiling: (filing: FilingRecord) => Promise<void>;
   onToggleTheme: () => void;
 }) {
-  const { section, activeFiling, demoMode, onNavigate } = props;
+  const [state, actions] = useViewModel(() => sidebar(props.model, props.nav));
+  const { section } = state;
 
   return (
     <aside
@@ -237,38 +211,28 @@ export function Sidebar(props: {
         <span className="text-[15px] font-semibold tracking-tight">OpenReturn</span>
       </div>
 
-      <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-2">
+      <nav className="no-scrollbar flex-1 space-y-4 overflow-y-auto px-2.5 py-2">
         <div>
           {APP_NAV.map((entry) => (
             <NavButton
               key={entry[0]}
               entry={entry}
               active={section === entry[0]}
-              onClick={() => onNavigate(entry[0])}
+              onClick={() => actions.goTo(entry[0])}
             />
           ))}
         </div>
 
-        <ReturnList
-          section={section}
-          filings={props.filings}
-          activeFiling={activeFiling}
-          demoMode={demoMode}
-          onNavigate={onNavigate}
-          onSelectFiling={props.onSelectFiling}
-          onCreateBlank={props.onCreateBlank}
-          onRenameFiling={props.onRenameFiling}
-          onDeleteFiling={props.onDeleteFiling}
-        />
+        <ReturnList state={state} actions={actions} />
       </nav>
 
       <SidebarFooter
         section={section}
-        demoMode={demoMode}
-        userName={props.userName}
-        onSwitchUser={props.onSwitchUser}
+        demoMode={state.demoMode}
+        userName={state.userName}
+        onSwitchUser={actions.switchUser}
         resolvedTheme={props.resolvedTheme}
-        onNavigate={onNavigate}
+        onNavigate={actions.goTo}
         onToggleTheme={props.onToggleTheme}
       />
     </aside>

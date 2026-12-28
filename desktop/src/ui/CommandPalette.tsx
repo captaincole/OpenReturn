@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { searchLibrary, type LibraryHit } from "../canonHost/librarySearch";
 import type { EngineEvaluationSummary } from "../engine/engineClient";
-import type { NavSection } from "./App";
+import type { NavSection } from "../viewModels/sections";
 
 const NAV_COMMANDS: Array<{ id: NavSection; label: string; shortcut: string }> = [
   { id: "home", label: "Home: your returns", shortcut: "⌘1" },
@@ -141,12 +141,18 @@ export function CommandPalette(props: {
       setCorpusHits([]);
       return;
     }
+    let active = true;
     const timer = setTimeout(() => {
       void searchLibrary({ query: query.trim(), limit: 5, mode: "fts" })
-        .then(setCorpusHits)
-        .catch(() => setCorpusHits([]));
+        .catch((): LibraryHit[] => [])
+        .then((hits) => {
+          if (active) setCorpusHits(hits);
+        });
     }, 150);
-    return () => clearTimeout(timer);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [open, query]);
 
   if (!open) return null;

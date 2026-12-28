@@ -83,20 +83,27 @@ describe("the answer buttons of the deductions", () => {
   });
 
   it("starts with no answer picked in another return", async () => {
-    const returns = () => rows("SELECT id FROM filings");
+    const returns = () =>
+      rows(
+        `SELECT f.id, u.display_name AS title
+           FROM filings f JOIN users u ON u.id = 'local-' || f.id ORDER BY f.rowid`,
+      );
     const before = new Set((await returns()).map((row) => String(row.id)));
     await switchUser("You");
     for (const _ of ["one", "two"]) await $("button*=New 2025 return").click();
     await browser.waitUntil(async () => (await returns()).length === before.size + 2);
     /* The buttons show in a conversation that has begun. */
-    const added = (await returns()).map((row) => String(row.id)).filter((id) => !before.has(id));
-    for (const id of added) await cadeAsksIn(id);
+    const added = (await returns()).filter((row) => !before.has(String(row.id)));
+    for (const { id } of added) await cadeAsksIn(String(id));
     await $("nav").$("button*=Deductions").click();
     await $("button=Pick your answers").waitForDisplayed();
     await $(`li*=${HOME_QUESTION}`).$("button=Yes").click();
     await $("button=Send 1 answer").waitForDisplayed();
-    await $("nav").$("button=2025 Return").click();
+    /* By its own name: a sandbox that stays open holds other returns too. */
+    await $("nav")
+      .$(`button=${String(added[0].title)}`)
+      .click();
     await $("button=Pick your answers").waitForDisplayed();
-    for (const id of added) await callStore("deleteFiling", id);
+    for (const { id } of added) await callStore("deleteFiling", String(id));
   });
 });

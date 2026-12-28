@@ -4,14 +4,15 @@
  * one local user owns their SQLite app.db on their own machine.
  */
 
-import { deleteFilingBlobs } from "../../../cade/src/mastra/db/blobStore";
-import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/mastra/db/filings";
-import { createDocument } from "../../../cade/src/mastra/db/userDocuments";
-import { allowWork, stopWork } from "../../../cade/src/mastra/returnWork";
+import { deleteFilingBlobs } from "../../../cade/src/db/blobStore";
+import { createOwnerFiling, deleteFilingCascade } from "../../../cade/src/db/filings";
+import { createDocument } from "../../../cade/src/db/userDocuments";
+import { allowWork, stopWork } from "../../../cade/src/returnWork";
 import type { TaxFactRow } from "../../../engine/src/facts/rows";
 import { alexScenario } from "../../../engine/tests/scenarios/alex/index";
 import type { DesktopKernel } from "../kernel/types";
 import { loadSettings, saveSettings, type DesktopSettings } from "./desktopSettings";
+import { emptyReturn } from "./emptyReturn";
 import {
   actionOf,
   decisionOf,
@@ -125,8 +126,8 @@ export class FilingStore {
     taxYear: number,
     title: string,
     whose: keyof typeof DOMAIN_OF = "you",
+    id: string = crypto.randomUUID(),
   ): Promise<FilingRecord> {
-    const id = crypto.randomUUID();
     const ownerId = `local-${id}`;
     await this.kernel.db.execute(`INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`, [
       ownerId,
@@ -173,19 +174,28 @@ export class FilingStore {
   }
 
   /*
-   * The work in progress stops, the files go, then every row in one transaction. The files go
-   * first so that a failure can be tried again: with the rows gone, nothing would name them.
+   * The database and the folder of files cannot change as one. The rows go first, all or none,
+   * and an empty return stays in the list until its files are gone too: a delete that stops
+   * halfway can be seen, and a second one finishes it.
    */
   async deleteFiling(filingId: string): Promise<void> {
     const ownerId = await this.owner(filingId).catch(() => null);
+    if (!ownerId) return;
+    const empty = await emptyReturn(this.kernel.db, filingId, ownerId);
+    const desktopRows = DESKTOP_TABLES_OF_A_RETURN.map((table) => ({
+      sql: `DELETE FROM ${table} WHERE filing_id = ?`,
+      args: [filingId],
+    }));
     stopWork(filingId);
     try {
-      await deleteFilingBlobs(filingId);
+      await deleteFilingCascade(filingId, [...desktopRows, ...empty]);
+      await deleteFilingBlobs(filingId).catch((err: unknown) => {
+        throw new Error(
+          `Its answers and conversations are deleted, but not all of its files. Press “Delete this return” again to finish. (${err instanceof Error ? err.message : String(err)})`,
+        );
+      });
       await deleteFilingCascade(filingId, [
-        ...DESKTOP_TABLES_OF_A_RETURN.map((table) => ({
-          sql: `DELETE FROM ${table} WHERE filing_id = ?`,
-          args: [filingId],
-        })),
+        ...desktopRows,
         { sql: `DELETE FROM users WHERE id = ?`, args: [ownerId] },
       ]);
     } catch (err) {
@@ -196,8 +206,8 @@ export class FilingStore {
   }
 
   /** Seeds the real Alex Morales 2025 golden scenario into app.db for immediate desktop exploration. */
-  async seedAlexDemoFiling(): Promise<FilingRecord> {
-    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, "demo");
+  async seedAlexDemoFiling(id?: string): Promise<FilingRecord> {
+    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, "demo", id);
     for (const fact of alexScenario.facts) {
       await this.recordFact(filing.id, filing.taxYear, {
         category: fact.category,
