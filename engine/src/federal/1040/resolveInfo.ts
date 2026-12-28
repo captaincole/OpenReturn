@@ -8,6 +8,7 @@ import {
   isMiscIncomeFactKey,
   isSocialSecurityFactKey,
   isTradeFactKey,
+  isW2FactKey,
   SPOUSE_KEYS,
   type MiscIncomeFactValue,
   type SocialSecurityFactValue,
@@ -109,11 +110,32 @@ function capitalGainDistributionsNoScheduleD(
     : undefined;
 }
 
+/*
+ * DECISION (2026-12-28, 1040-5): a Form W-2 puts Form 1040 on the return, below the filing limit
+ * too. "THEN file a return if your gross income was at least" $15,750 (single, under 65;
+ * irs-1040-inst-2025::sec::chart-a-for-most-people::b01), but "Even if you don't have to file, you
+ * should file a federal income tax return to get money back" when "You had federal income tax
+ * withheld" (irs-pub-17-2025::sec::who-should-file::b01). The app prepares the return, and Cade
+ * tells the person when the IRS does not require it. A recorded decision still wins. With no W-2
+ * and no decision the form waits for the decision.
+ */
+function mustFileForm1040(inputs: ResolverInputs) {
+  const w2Keys = factsInCategory(inputs, "wages")
+    .map((row) => row.key)
+    .filter(isW2FactKey);
+  const w2Files = {
+    rule: "a Form W-2 is recorded, so the return has Form 1040",
+    value: true,
+    triggeredByFactKeys: w2Keys,
+  };
+  return resolveMustFile(inputs.decisionByKey, {
+    explicitKey: "decisions.scope.must_file_federal",
+    ...(w2Keys.length > 0 ? { fallbacks: [w2Files] } : {}),
+  });
+}
+
 export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
   const { decisionByKey, factByKey } = inputs;
-  const resolution = resolveMustFile(decisionByKey, {
-    explicitKey: "decisions.scope.must_file_federal",
-  });
   const filingStatus = filingStatusOf(inputs);
   const itemizeDecision = decisionByKey.get("decisions.itemize_vs_standard");
   const useItemizedDeductions =
@@ -139,7 +161,7 @@ export function resolve1040Info(inputs: ResolverInputs): Form1040FilingInfo {
   const retirement = resolveRetirementSlots(inputs);
   return {
     pub590aWorksheets: needsPub590AWorksheets(inputs),
-    mustFile: { "form-1040": resolution },
+    mustFile: { "form-1040": mustFileForm1040(inputs) },
     missingInputs: {
       "form-1040": missingInputs({
         "decisions.scope.filing_status": filingStatus,
