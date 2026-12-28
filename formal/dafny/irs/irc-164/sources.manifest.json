@@ -2,18 +2,14 @@
   "moduleName": "IrsSourceIds",
   "lawDb": "federal.db",
   "lawDocId": "usc-26-2025",
-  "statuteSections": [
-    "s164"
-  ],
+  "statuteSections": ["s164"],
   "cfrSections": [],
   "corpusSections": [],
   "corpusBlocks": [
-    "irs-1040sa-face-2025::sec::face-page-1::b01",
     "irs-1040sa-face-2025::sec::face-page-1::b02",
     "irs-1040sa-inst-2025::sec::interest-you-paid::b02",
     "irs-1040sa-inst-2025::sec::interest-you-paid::b03",
     "irs-1040sa-inst-2025::sec::interest-you-paid::b04",
-    "irs-1040sa-inst-2025::sec::line-5::b01",
     "irs-1040sa-inst-2025::sec::line-5e::b01",
     "irs-1040sa-inst-2025::sec::what-s-new::b01"
   ]

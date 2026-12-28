@@ -173,17 +173,17 @@ jobs:
         if: steps.dafny-cache.outputs.cache-hit != 'true'
         run: |
           curl -sSL -o /tmp/dafny.zip https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-ubuntu-22.04.zip
+          echo "a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179  /tmp/dafny.zip" | sha256sum -c -
           unzip -q /tmp/dafny.zip -d /tmp/dafny-extract
-          mv /tmp/dafny-extract/dafny ~/dafny-4.11.0
+          mv /tmp/dafny-extract/dafny "$HOME/dafny-4.11.0"
           rm -rf /tmp/dafny.zip /tmp/dafny-extract
       - run: npm ci
       - run: npm --prefix formal ci
       # Z3 verification, static wiring, coverage, conflict evidence, and live engine sweeps.
       # (`dafny:source-ids:check` and `dafny:numbers` read local Canon SQLite DBs and run locally.)
       - name: Verify Dafny modules and run engine sweeps
-        env:
-          DAFNY_BIN: ${{ runner.home }}/dafny-4.11.0/dafny
         run: |
+          export DAFNY_BIN="$HOME/dafny-4.11.0/dafny"
           npm --prefix formal run dafny:verify
           npm --prefix formal run dafny:coverage
           npm --prefix formal run dafny:evidence

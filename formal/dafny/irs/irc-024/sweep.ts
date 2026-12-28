@@ -19,7 +19,11 @@
  *       taxBeforeCredits: Form 1040 line 18 (§ 26(a); IRC_001j_RateSchedule and IRC_055_AMT check parts).
  *       otherCredits: Schedule 3 lines 1 to 6m. IRC_025A_Education and other modules check some of them.
  *       earned: Form 1040 line 1z less a partner's community wages, the engine's Earned Income
- *       Worksheet lines 2a to 2c with Schedule SE line 15, and Schedule 1 line 15 (§ 32(c)(2)).
+ *       Worksheet lines 2a to 2c (from Schedule 8812's resolver `info.schedule8812EarnedIncome`,
+ *       with Schedule SE line 15), and Schedule 1 line 15. § 24(d)(1)(B)(i) takes earned income
+ *       from § 32(c)(2), so it is treated as an input from another section and NOT checked here.
+ *       dependents (list of claimed dependents & status): taken from the engine's § 152 resolver
+ *       as an input from another section and NOT checked here.
  *       payrollTaxes: Form 8959 lines 7, 13, 17 and 22, Schedule 2 lines 5, 6 and 13, Schedule 1
  *       line 15, Schedule 3 line 11, and which railroad amounts of W-2 box 14 count.
  *       earnedIncomeCredit: Form 1040 line 27a (§ 32).

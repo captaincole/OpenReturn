@@ -4,7 +4,7 @@
  * Source manifest: formal/dafny/irs/irc-164/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       1 section IDs, 36 block IDs
+ * Constants:       1 section IDs, 34 block IDs
  */
 
 module IrsSourceIds {
@@ -12,12 +12,10 @@ module IrsSourceIds {
   const SEC_USC_s164: string := "usc-26-2025::sec::s164"
 
   // Verbatim block identifiers
-  const CORPUS_irs_1040sa_face_2025__face_page_1__b01: string := "irs-1040sa-face-2025::sec::face-page-1::b01"
   const CORPUS_irs_1040sa_face_2025__face_page_1__b02: string := "irs-1040sa-face-2025::sec::face-page-1::b02"
   const CORPUS_irs_1040sa_inst_2025__interest_you_paid__b02: string := "irs-1040sa-inst-2025::sec::interest-you-paid::b02"
   const CORPUS_irs_1040sa_inst_2025__interest_you_paid__b03: string := "irs-1040sa-inst-2025::sec::interest-you-paid::b03"
   const CORPUS_irs_1040sa_inst_2025__interest_you_paid__b04: string := "irs-1040sa-inst-2025::sec::interest-you-paid::b04"
-  const CORPUS_irs_1040sa_inst_2025__line_5__b01: string := "irs-1040sa-inst-2025::sec::line-5::b01"
   const CORPUS_irs_1040sa_inst_2025__line_5e__b01: string := "irs-1040sa-inst-2025::sec::line-5e::b01"
   const CORPUS_irs_1040sa_inst_2025__what_s_new__b01: string := "irs-1040sa-inst-2025::sec::what-s-new::b01"
   const USC_s164__a: string := "usc-26-2025::sec::s164::a"

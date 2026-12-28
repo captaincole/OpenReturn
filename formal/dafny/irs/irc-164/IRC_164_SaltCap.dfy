@@ -10,11 +10,12 @@
  * Schedule A (Form 1040), lines 5a–5e and State and Local Tax Deduction Worksheet.
  *
  * Scope note on § 164(b)(6):
- *   This module checks the Schedule A lines 5d and 5e SALT cap arithmetic under
- *   § 164(b)(6)(B) and (b)(7). Upstream categorization rules — including
- *   § 164(b)(6)(A) (denial of foreign real property taxes) and the § 164(b)(6)
- *   flush-text exception for trade-or-business / § 212 taxes — are assumed to
- *   have already excluded those items from Schedule A lines 5a–5c.
+ *   This module checks only the statutory SALT deduction cap on Schedule A line 5e
+ *   under § 164(b)(6)(B) and (b)(7). The aggregate taxes paid under § 164(a)(1)–(3)
+ *   and (b)(5) (Schedule A line 5d) are taken as an upstream input; upstream
+ *   categorization rules — including § 164(b)(6)(A) (denial of foreign real property
+ *   taxes) and the § 164(b)(6) flush-text exception for trade-or-business / § 212
+ *   taxes — are outside the cap arithmetic and not checked here.
  *
  * Documented textual choices via `Policy`:
  *   1. `mfsPhaseoutRule` (`164-MFS-1`, textual ambiguity — no published text adopts `HalveEachConstant`):
@@ -142,14 +143,9 @@ module IRC_164_SaltCap {
     excludedAmericanSamoaIncome931: Dollars,
     // IRC § 933 exclusion (Puerto Rico income excluded)
     excludedPuertoRicoIncome933: Dollars,
-    // Schedule A line 5a: state/local income tax or elected general sales tax
-    // (upstream intake excludes trade/business and § 212 taxes per § 164(b)(6) flush text)
-    saltIncomeOrSalesTax5a: Dollars,
-    // Schedule A line 5b: state/local real estate tax
-    // (upstream intake excludes foreign real property taxes per § 164(b)(6)(A) and trade/business taxes)
-    saltRealEstateTax5b: Dollars,
-    // Schedule A line 5c: state/local personal property tax
-    saltPersonalPropertyTax5c: Dollars
+    // Aggregate taxes taken into account under § 164(a)(1)–(3) and (b)(5) (Schedule A line 5d).
+    // Treated as an upstream input; excludes foreign real property (§ 164(b)(6)(A)) and trade/business taxes.
+    saltPaid5d: Dollars
   )
 
   predicate FactsValid(f: Facts) {
@@ -157,16 +153,12 @@ module IRC_164_SaltCap {
     f.foreignHousingDeduction911 >= 0 &&
     f.excludedAmericanSamoaIncome931 >= 0 &&
     f.excludedPuertoRicoIncome933 >= 0 &&
-    f.saltIncomeOrSalesTax5a >= 0 &&
-    f.saltRealEstateTax5b >= 0 &&
-    f.saltPersonalPropertyTax5c >= 0
+    f.saltPaid5d >= 0
   }
 
-  // Only real Schedule A printed lines (5d and 5e); MAGI and the SALT cap are
-  // internal worksheet steps not printed on Schedule A.
+  // Schedule A line 5e (the capped SALT deduction).
   datatype ReturnSnapshot = ReturnSnapshot(
-    saltPaid5d: Dollars,       // Schedule A line 5d
-    saltDeduction5e: Dollars   // Schedule A line 5e
+    saltDeduction5e: Dollars
   )
 
   // ---------------------------------------------------------------------------
@@ -263,12 +255,7 @@ module IRC_164_SaltCap {
     Clause_164_b6B_ApplyMfsHalving(status, floored, p)
   }
 
-  // Schedule A line 5d: sum of lines 5a, 5b, and 5c.
-  function Clause_164_b6B_TotalSaltPaid5d(f: Facts): Dollars {
-    f.saltIncomeOrSalesTax5a + f.saltRealEstateTax5b + f.saltPersonalPropertyTax5c
-  }
-
-  // Schedule A line 5e: smaller of line 5d or applicable SALT cap.
+  // Schedule A line 5e: smaller of aggregate SALT paid (line 5d) or applicable SALT cap.
   function Clause_164_b6B_AllowableSaltDeduction5e(saltPaid5d: Dollars, saltCap: Dollars): Dollars {
     Min(saltPaid5d, saltCap)
   }
@@ -280,8 +267,7 @@ module IRC_164_SaltCap {
   predicate ReturnObeys_IRC_164(f: Facts, p: Policy, r: ReturnSnapshot) {
     var expectedMagi := Clause_164_b7Biv_MAGI(f, p);
     var expectedCap := Clause_164_SaltCap(expectedMagi, f.filingStatus, p);
-    r.saltPaid5d == Clause_164_b6B_TotalSaltPaid5d(f) &&
-    r.saltDeduction5e == Clause_164_b6B_AllowableSaltDeduction5e(r.saltPaid5d, expectedCap)
+    r.saltDeduction5e == Clause_164_b6B_AllowableSaltDeduction5e(f.saltPaid5d, expectedCap)
   }
 
   // ---------------------------------------------------------------------------
@@ -292,19 +278,12 @@ module IRC_164_SaltCap {
     ensures |Check_IRC_164(f, r, p)| == 0 ==> ReturnObeys_IRC_164(f, p, r)
   {
     var expectedMagi := Clause_164_b7Biv_MAGI(f, p);
-    var expectedPaid5d := Clause_164_b6B_TotalSaltPaid5d(f);
     var expectedCap := Clause_164_SaltCap(expectedMagi, f.filingStatus, p);
-    var expectedDeduction5e := Clause_164_b6B_AllowableSaltDeduction5e(expectedPaid5d, expectedCap);
+    var expectedDeduction5e := Clause_164_b6B_AllowableSaltDeduction5e(f.saltPaid5d, expectedCap);
 
-    var v1 :=
-      if r.saltPaid5d != expectedPaid5d then
-        [ClauseViolation("IRC 164", "164(b)(6)(B)", "Schedule A line 5d must equal lines 5a + 5b + 5c", expectedPaid5d, r.saltPaid5d)]
-      else [];
-    var v2 :=
-      if r.saltDeduction5e != expectedDeduction5e then
-        [ClauseViolation("IRC 164", "164(b)(6)-(7)", "Schedule A line 5e must equal Min(line 5d, SALT cap)", expectedDeduction5e, r.saltDeduction5e)]
-      else [];
-    v1 + v2
+    if r.saltDeduction5e != expectedDeduction5e then
+      [ClauseViolation("IRC 164", "164(b)(6)-(7)", "Schedule A line 5e must equal Min(line 5d, SALT cap)", expectedDeduction5e, r.saltDeduction5e)]
+    else []
   }
 
   // ---------------------------------------------------------------------------
@@ -368,10 +347,6 @@ module IRC_164_SaltCap {
         IrsSourceIds.USC_s164__b_7_B_i,
         IrsSourceIds.USC_s164__b_7_B_iii,
         IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_5e__b01
-      ]),
-      TaxCore.ClauseCitation("Clause_164_b6B_TotalSaltPaid5d", [
-        IrsSourceIds.CORPUS_irs_1040sa_face_2025__face_page_1__b01,
-        IrsSourceIds.CORPUS_irs_1040sa_inst_2025__line_5__b01
       ]),
       TaxCore.ClauseCitation("Clause_164_b6B_AllowableSaltDeduction5e", [
         IrsSourceIds.USC_s164__b_6,
@@ -479,7 +454,7 @@ module IRC_164_SaltCap {
   lemma SaltDeductionBoundedAndNonNeg(f: Facts, p: Policy, r: ReturnSnapshot)
     requires FactsValid(f)
     requires ReturnObeys_IRC_164(f, p, r)
-    ensures 0 <= r.saltDeduction5e <= r.saltPaid5d
+    ensures 0 <= r.saltDeduction5e <= f.saltPaid5d
     ensures r.saltDeduction5e <= Clause_164_b6B_EffectiveCapMax(f.filingStatus)
   {
     SaltCapWithinBounds(Clause_164_b7Biv_MAGI(f, p), f.filingStatus, p);

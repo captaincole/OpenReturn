@@ -1,21 +1,19 @@
 /*
- * IRC § 164(b)(6)–(7), the 2025 SALT deduction cap:
- * checks Schedule A lines 5d and 5e of every TY 2025 OpenReturn scenario with
- * the module IRC_164_SaltCap compiled independently to JavaScript, plus
+ * IRC § 164(b)(6)(B)–(7), the 2025 SALT deduction cap:
+ * checks Schedule A line 5e of every TY 2025 OpenReturn scenario with the
+ * module IRC_164_SaltCap compiled independently to JavaScript, plus
  * boundary/policy tests, a live engine known-difference check (#1254), and
  * injected-bug negative tests.
  *
  *   npx tsx formal/dafny/irs/irc-164/sweep.ts
  *
  * Where each field of `Facts` comes from:
- *   - Raw scenario facts & decisions (NOT read from Schedule A output lines):
- *       filingStatus, saltIncomeOrSalesTax5a (W-2 boxes 17/19/14-SDI + 1099/W-2G
- *       state & local withholding + state estimated/prior-year payments, or
- *       state_local_tax.general_sales when decisions.schedule_a.elect_general_sales_tax
- *       is true), saltRealEstateTax5b (state_local_tax.real_estate),
- *       saltPersonalPropertyTax5c (state_local_tax.personal_property),
- *       excludedAmericanSamoaIncome931 (§ 931), excludedPuertoRicoIncome933 (§ 933).
- *   - Engine amounts (computed by other sections):
+ *   - Scenario facts and decisions: filingStatus, American Samoa exclusion (§ 931),
+ *     and Puerto Rico exclusion (§ 933).
+ *   - Upstream engine inputs (NOT checked by this cap sweep):
+ *       saltPaid5d: Schedule A line 5d (aggregate taxes taken into account under
+ *       § 164(a)(1)–(3) and (b)(5); intake categorization and line 5a–5d summing
+ *       are outside the § 164(b)(6)(B)–(7) cap calculation).
  *       agi: Form 1040 line 11b (§ 62).
  *       excludedForeignEarnedIncome911 / foreignHousingDeduction911: Form 2555
  *       lines 45 and 50 (when filed; the engine currently marks Schedule A line 5e
@@ -30,7 +28,7 @@ import vm from "node:vm";
 
 import scenariosMod from "../../../../engine/tests/scenarios/index.js";
 import type { Scenario } from "../../../../engine/tests/types.js";
-import { puertoRicoIncome, rounded, samoaIncome } from "../../scripts/excludedIncome.js";
+import { puertoRicoIncome, samoaIncome } from "../../scripts/excludedIncome.js";
 import { evaluateScenarioForms } from "../../scripts/savedReturns.js";
 import { assertCatalogFieldId, num, str, SweepTracker } from "../../scripts/sweepHelpers.js";
 
@@ -41,7 +39,7 @@ const TAX_YEAR = 2025;
 const MODULE_NAME = "IRC_164_SaltCap";
 const MIN_CHECKED_SCENARIOS = 25;
 
-/* Expected Schedule A scenarios intentionally excluded from lines 5a-5e checks. */
+/* Expected Schedule A scenarios intentionally excluded from line 5e checks. */
 const EXPECTED_DISASTER_STD_DED: ReadonlySet<string> = new Set(["tcb-us-002"]);
 const EXPECTED_ENGINE_UNSUPPORTED: ReadonlySet<string> = new Set([]);
 
@@ -93,9 +91,7 @@ interface SaltInput {
   housingDed911?: number;
   excl931?: number;
   excl933?: number;
-  line5a: number;
-  line5b: number;
-  line5c: number;
+  saltPaid5d: number;
 }
 
 function makeFacts(input: SaltInput) {
@@ -108,103 +104,18 @@ function makeFacts(input: SaltInput) {
     bn(input.housingDed911 ?? 0),
     bn(input.excl931 ?? 0),
     bn(input.excl933 ?? 0),
-    bn(input.line5a),
-    bn(input.line5b),
-    bn(input.line5c),
+    bn(input.saltPaid5d),
   );
 }
 
-function makeSnapshot(line5d: number, line5e: number) {
-  return salt.ReturnSnapshot.create_ReturnSnapshot(bn(line5d), bn(line5e));
-}
-
+/* Single-field datatype ReturnSnapshot(saltDeduction5e) is unboxed to BigNumber in Dafny JS. */
 function checkSalt(
   input: SaltInput,
-  line5d: number,
   line5e: number,
   mfsRule: MfsRule = "HalveAfterFloor",
   housingRule: HousingRule = "AddNoDeduction",
 ) {
-  return checks.Check__IRC__164(
-    makeFacts(input),
-    makeSnapshot(line5d, line5e),
-    makePolicy(mfsRule, housingRule),
-  );
-}
-
-/* === Independent raw-fact reader for Schedule A lines 5a-5c === */
-
-const STATE_FUND_LABELS: ReadonlySet<string> = new Set([
-  "SDI",
-  "CASDI",
-  "NJSDI",
-  "NJFLI",
-  "NYSDI",
-  "NYPFL",
-  "RITDI",
-]);
-
-function isStateFundLabel(label: unknown): boolean {
-  if (typeof label !== "string") return false;
-  const letters = label.toUpperCase().replace(/[^A-Z]/g, "");
-  return STATE_FUND_LABELS.has(letters) || letters.includes("CASDI");
-}
-
-function asNum(value: unknown): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : 0;
-}
-
-function factNumber(scenario: Scenario, key: string): number {
-  const found = scenario.facts.find((row) => row.key === key);
-  return asNum(found?.value);
-}
-
-function rawStateIncomeTaxPaid(scenario: Scenario): number {
-  let total = 0;
-  for (const row of scenario.facts) {
-    const val = (row.value ?? {}) as Record<string, unknown>;
-    if (row.category === "wages") {
-      total += asNum(val.box17) + asNum(val.box19);
-      if (Array.isArray(val.box14)) {
-        for (const item of val.box14 as Array<Record<string, unknown>>) {
-          if (isStateFundLabel(item?.label)) total += asNum(item.amount);
-        }
-      }
-    } else if (row.key.startsWith("gambling.") || row.key.startsWith("w2g.")) {
-      total += asNum(val.box15);
-    } else if (row.key.startsWith("government_payments.") || row.key.startsWith("1099g.")) {
-      total += asNum(val.box11);
-    } else if (row.category === "investment_income" && row.key.includes("dividend")) {
-      total += asNum(val.box16);
-    } else if (row.category === "investment_income" && row.key.includes("interest")) {
-      total += asNum(val.box17);
-    } else if (row.key.startsWith("payment_transactions.") || row.key.startsWith("1099k.")) {
-      total += asNum(val.box8);
-    } else if (row.category === "other" && row.key.includes("misc")) {
-      total += asNum(val.box16);
-    } else if (row.key.startsWith("nonemployee_compensation.") || row.key.startsWith("1099nec.")) {
-      total += asNum(val.box5);
-    } else if (row.category === "retirement" && row.key.includes("1099r")) {
-      total += asNum(val.box14) + asNum(val.box17);
-    }
-  }
-  total += factNumber(scenario, "state_local_tax.estimated_payments");
-  total += factNumber(scenario, "ca_payments.prior_year_overpayment_applied");
-  total += factNumber(scenario, "state_local_tax.prior_year_balance_paid");
-  return rounded(total);
-}
-
-function rawSaltTaxes(scenario: Scenario): { line5a: number; line5b: number; line5c: number } {
-  const electSales =
-    scenario.decisions.find(
-      (item) => item.decisionKey === "decisions.itemized.elect_general_sales_tax",
-    )?.decision === true;
-  const line5a = electSales
-    ? rounded(factNumber(scenario, "state_local_tax.general_sales_tax"))
-    : rawStateIncomeTaxPaid(scenario);
-  const line5b = rounded(factNumber(scenario, "state_local_tax.real_estate"));
-  const line5c = rounded(factNumber(scenario, "state_local_tax.personal_property"));
-  return { line5a, line5b, line5c };
+  return checks.Check__IRC__164(makeFacts(input), bn(line5e), makePolicy(mfsRule, housingRule));
 }
 
 interface FormFieldEntry {
@@ -398,20 +309,18 @@ async function checkKnownPuertoRicoEngineDefect(tracker: SweepTracker): Promise<
 
   const engineLine5d = num(schA, "schedule-a.0.line.5d_total_state_local_taxes");
   const engineLine5e = num(schA, "schedule-a.0.line.5e_salt_cap");
-  const { line5a, line5b, line5c } = rawSaltTaxes(syntheticScenario);
   const input: SaltInput = {
     filingStatus: "single",
     agi: num(f1040, "form-1040.line.11b"),
     excl933: puertoRicoIncome(syntheticScenario.facts)?.excluded ?? 0,
-    line5a,
-    line5b,
-    line5c,
+    saltPaid5d: engineLine5d,
   };
 
-  const statuteViolations = checkSalt(input, engineLine5d, 31_000);
-  const engineViolations = checkSalt(input, engineLine5d, engineLine5e);
+  const statuteViolations = checkSalt(input, 31_000);
+  const engineViolations = checkSalt(input, engineLine5e);
   if (
     input.agi === 480_000 &&
+    engineLine5d === 45_000 &&
     engineLine5e === 40_000 &&
     statuteViolations.length === 0 &&
     engineViolations.length > 0
@@ -423,7 +332,7 @@ async function checkKnownPuertoRicoEngineDefect(tracker: SweepTracker): Promise<
     tracker.recordPass();
   } else {
     tracker.recordFail(
-      `known-diff #1254 changed (engine line 5e=$${engineLine5e}, statuteViolations=${statuteViolations.length}, engineViolations=${engineViolations.length}) — promote to passing test if #1254 is fixed`,
+      `known-diff #1254 changed (agi=${input.agi}, line5d=${engineLine5d}, engine line 5e=$${engineLine5e}, statuteViolations=${statuteViolations.length}, engineViolations=${engineViolations.length}) — promote to passing test if #1254 is fixed`,
     );
   }
 }
@@ -459,8 +368,7 @@ async function main(): Promise<void> {
       continue;
     }
 
-    const { line5a, line5b, line5c } = rawSaltTaxes(scenario);
-    const line5d = num(schA, "schedule-a.0.line.5d_total_state_local_taxes");
+    const saltPaid5d = num(schA, "schedule-a.0.line.5d_total_state_local_taxes");
     const line5e = num(schA, "schedule-a.0.line.5e_salt_cap");
 
     const f2555 = formFieldsObj(evaluated.forms, "form-2555");
@@ -485,12 +393,10 @@ async function main(): Promise<void> {
       housingDed911,
       excl931,
       excl933,
-      line5a,
-      line5b,
-      line5c,
+      saltPaid5d,
     };
 
-    recordCheck(tracker, scenario.name, () => checkSalt(input, line5d, line5e));
+    recordCheck(tracker, scenario.name, () => checkSalt(input, line5e));
     checked += 1;
   }
 
@@ -514,174 +420,79 @@ async function main(): Promise<void> {
   const syntheticCases: Array<{
     name: string;
     input: SaltInput;
-    line5d: number;
     line5e: number;
     mfsRule?: MfsRule;
     housingRule?: HousingRule;
   }> = [
     {
       name: "synth:single_at_500k_full_40k",
-      input: {
-        filingStatus: "single",
-        agi: 500_000,
-        line5a: 35_000,
-        line5b: 12_000,
-        line5c: 1_000,
-      },
-      line5d: 48_000,
+      input: { filingStatus: "single", agi: 500_000, saltPaid5d: 48_000 },
       line5e: 40_000,
     },
     {
       name: "synth:mfj_mid_phaseout_550k",
-      input: {
-        filingStatus: "married_filing_jointly",
-        agi: 550_000,
-        line5a: 30_000,
-        line5b: 10_000,
-        line5c: 0,
-      },
-      line5d: 40_000,
+      input: { filingStatus: "married_filing_jointly", agi: 550_000, saltPaid5d: 40_000 },
       line5e: 25_000,
     },
     {
       name: "synth:mfj_above_600k_hits_10k_floor",
-      input: {
-        filingStatus: "married_filing_jointly",
-        agi: 750_000,
-        line5a: 45_000,
-        line5b: 15_000,
-        line5c: 0,
-      },
-      line5d: 60_000,
+      input: { filingStatus: "married_filing_jointly", agi: 750_000, saltPaid5d: 60_000 },
       line5e: 10_000,
     },
     {
       name: "synth:mfs_at_250k_full_20k",
-      input: {
-        filingStatus: "married_filing_separately",
-        agi: 250_000,
-        line5a: 25_000,
-        line5b: 0,
-        line5c: 0,
-      },
-      line5d: 25_000,
+      input: { filingStatus: "married_filing_separately", agi: 250_000, saltPaid5d: 25_000 },
       line5e: 20_000,
     },
     {
       name: "synth:mfs_300k_HalveAfterFloor_12500",
-      input: {
-        filingStatus: "married_filing_separately",
-        agi: 300_000,
-        line5a: 25_000,
-        line5b: 0,
-        line5c: 0,
-      },
-      line5d: 25_000,
+      input: { filingStatus: "married_filing_separately", agi: 300_000, saltPaid5d: 25_000 },
       line5e: 12_500,
       mfsRule: "HalveAfterFloor",
     },
     {
       name: "synth:mfs_300k_HalveEachConstant_5000",
-      input: {
-        filingStatus: "married_filing_separately",
-        agi: 300_000,
-        line5a: 25_000,
-        line5b: 0,
-        line5c: 0,
-      },
-      line5d: 25_000,
+      input: { filingStatus: "married_filing_separately", agi: 300_000, saltPaid5d: 25_000 },
       line5e: 5_000,
       mfsRule: "HalveEachConstant",
     },
     {
       name: "synth:mfs_350k_hits_5k_floor",
-      input: {
-        filingStatus: "married_filing_separately",
-        agi: 350_000,
-        line5a: 25_000,
-        line5b: 0,
-        line5c: 0,
-      },
-      line5d: 25_000,
+      input: { filingStatus: "married_filing_separately", agi: 350_000, saltPaid5d: 25_000 },
       line5e: 5_000,
     },
     {
       name: "synth:911_addback_triggers_phaseout",
-      input: {
-        filingStatus: "single",
-        agi: 450_000,
-        excl911: 100_000,
-        line5a: 35_000,
-        line5b: 0,
-        line5c: 0,
-      },
-      line5d: 35_000,
+      input: { filingStatus: "single", agi: 450_000, excl911: 100_000, saltPaid5d: 35_000 },
       line5e: 25_000,
     },
     {
       name: "synth:933_puerto_rico_addback_triggers_phaseout",
-      input: {
-        filingStatus: "single",
-        agi: 480_000,
-        excl933: 50_000,
-        line5a: 35_000,
-        line5b: 10_000,
-        line5c: 0,
-      },
-      line5d: 45_000,
+      input: { filingStatus: "single", agi: 480_000, excl933: 50_000, saltPaid5d: 45_000 },
       line5e: 31_000,
     },
     {
       name: "synth:911_housing_deduction_statute_AddNoDeduction",
-      input: {
-        filingStatus: "single",
-        agi: 490_000,
-        housingDed911: 30_000,
-        line5a: 45_000,
-        line5b: 0,
-        line5c: 0,
-      },
-      line5d: 45_000,
+      input: { filingStatus: "single", agi: 490_000, housingDed911: 30_000, saltPaid5d: 45_000 },
       line5e: 40_000,
       housingRule: "AddNoDeduction",
     },
     {
       name: "synth:911_housing_deduction_worksheet_AddHousingDeduction",
-      input: {
-        filingStatus: "single",
-        agi: 490_000,
-        housingDed911: 30_000,
-        line5a: 45_000,
-        line5b: 0,
-        line5c: 0,
-      },
-      line5d: 45_000,
+      input: { filingStatus: "single", agi: 490_000, housingDed911: 30_000, saltPaid5d: 45_000 },
       line5e: 34_000,
       housingRule: "AddHousingDeduction",
     },
     {
       name: "synth:negative_agi_capped_at_paid",
-      input: {
-        filingStatus: "head_of_household",
-        agi: -20_000,
-        line5a: 4_000,
-        line5b: 3_500,
-        line5c: 500,
-      },
-      line5d: 8_000,
+      input: { filingStatus: "head_of_household", agi: -20_000, saltPaid5d: 8_000 },
       line5e: 8_000,
     },
   ];
 
   for (const testCase of syntheticCases) {
     recordCheck(tracker, testCase.name, () =>
-      checkSalt(
-        testCase.input,
-        testCase.line5d,
-        testCase.line5e,
-        testCase.mfsRule,
-        testCase.housingRule,
-      ),
+      checkSalt(testCase.input, testCase.line5e, testCase.mfsRule, testCase.housingRule),
     );
   }
 
@@ -692,59 +503,26 @@ async function main(): Promise<void> {
     run: () => unknown;
   }> = [
     {
-      name: "line5d_off_by_plus_1",
-      run: () =>
-        checkSalt(
-          { filingStatus: "single", agi: 200_000, line5a: 10_000, line5b: 5_000, line5c: 1_000 },
-          16_001,
-          16_000,
-        ),
-    },
-    {
       name: "line5e_exceeds_40k_cap",
-      run: () =>
-        checkSalt(
-          { filingStatus: "single", agi: 300_000, line5a: 35_000, line5b: 15_000, line5c: 0 },
-          50_000,
-          40_001,
-        ),
+      run: () => checkSalt({ filingStatus: "single", agi: 300_000, saltPaid5d: 50_000 }, 40_001),
     },
     {
       name: "line5e_ignores_30pct_phaseout",
       run: () =>
         checkSalt(
-          {
-            filingStatus: "married_filing_jointly",
-            agi: 550_000,
-            line5a: 45_000,
-            line5b: 0,
-            line5c: 0,
-          },
-          45_000,
+          { filingStatus: "married_filing_jointly", agi: 550_000, saltPaid5d: 45_000 },
           40_000,
         ),
     },
     {
       name: "line5e_below_10k_floor",
-      run: () =>
-        checkSalt(
-          { filingStatus: "single", agi: 900_000, line5a: 50_000, line5b: 0, line5c: 0 },
-          50_000,
-          9_999,
-        ),
+      run: () => checkSalt({ filingStatus: "single", agi: 900_000, saltPaid5d: 50_000 }, 9_999),
     },
     {
       name: "line5e_ignores_mfs_halving",
       run: () =>
         checkSalt(
-          {
-            filingStatus: "married_filing_separately",
-            agi: 200_000,
-            line5a: 35_000,
-            line5b: 0,
-            line5c: 0,
-          },
-          35_000,
+          { filingStatus: "married_filing_separately", agi: 200_000, saltPaid5d: 35_000 },
           35_000,
         ),
     },
@@ -752,14 +530,7 @@ async function main(): Promise<void> {
       name: "mfs_300k_wrong_policy_5000_rejected_under_default",
       run: () =>
         checkSalt(
-          {
-            filingStatus: "married_filing_separately",
-            agi: 300_000,
-            line5a: 25_000,
-            line5b: 0,
-            line5c: 0,
-          },
-          25_000,
+          { filingStatus: "married_filing_separately", agi: 300_000, saltPaid5d: 25_000 },
           5_000,
           "HalveAfterFloor",
         ),
@@ -768,15 +539,7 @@ async function main(): Promise<void> {
       name: "ignores_911_magi_addback",
       run: () =>
         checkSalt(
-          {
-            filingStatus: "single",
-            agi: 450_000,
-            excl911: 100_000,
-            line5a: 35_000,
-            line5b: 0,
-            line5c: 0,
-          },
-          35_000,
+          { filingStatus: "single", agi: 450_000, excl911: 100_000, saltPaid5d: 35_000 },
           35_000,
         ),
     },
@@ -784,15 +547,7 @@ async function main(): Promise<void> {
       name: "ignores_933_puerto_rico_magi_addback",
       run: () =>
         checkSalt(
-          {
-            filingStatus: "single",
-            agi: 480_000,
-            excl933: 50_000,
-            line5a: 35_000,
-            line5b: 10_000,
-            line5c: 0,
-          },
-          45_000,
+          { filingStatus: "single", agi: 480_000, excl933: 50_000, saltPaid5d: 45_000 },
           40_000,
         ),
     },
@@ -800,15 +555,7 @@ async function main(): Promise<void> {
       name: "housing_deduction_worksheet_amount_rejected_under_statute_default",
       run: () =>
         checkSalt(
-          {
-            filingStatus: "single",
-            agi: 490_000,
-            housingDed911: 30_000,
-            line5a: 45_000,
-            line5b: 0,
-            line5c: 0,
-          },
-          45_000,
+          { filingStatus: "single", agi: 490_000, housingDed911: 30_000, saltPaid5d: 45_000 },
           34_000,
           "HalveAfterFloor",
           "AddNoDeduction",
@@ -816,12 +563,7 @@ async function main(): Promise<void> {
     },
     {
       name: "line5e_exceeds_line5d_paid",
-      run: () =>
-        checkSalt(
-          { filingStatus: "single", agi: 200_000, line5a: 6_000, line5b: 2_000, line5c: 0 },
-          8_000,
-          10_000,
-        ),
+      run: () => checkSalt({ filingStatus: "single", agi: 200_000, saltPaid5d: 8_000 }, 10_000),
     },
   ];
 

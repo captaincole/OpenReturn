@@ -4,28 +4,16 @@
  * Source manifest: formal/dafny/irs/irc-024/sources.manifest.json
  * Corpus release:  corpus-v24 (sha256: 625265de048c1fbb983279f547318dbabd71b6ab5522b812e115a5e1af73fcd8)
  * Law release:     law-v3 / law-federal.db (sha256: 83b408ed32138c9148011a2f4a302f57bb4581b71030a5a150151087eafecd02)
- * Constants:       5 section IDs, 137 block IDs
+ * Constants:       3 section IDs, 127 block IDs
  */
 
 module IrsSourceIds {
   // Covered section identifiers
-  const SEC_CFR_s1_151_1: string := "cfr-26-2025::sec::s1.151-1"
-  const SEC_CFR_s1_24_1: string := "cfr-26-2025::sec::s1.24-1"
   const SEC_USC_s152: string := "usc-26-2025::sec::s152"
   const SEC_USC_s24: string := "usc-26-2025::sec::s24"
   const SEC_USC_s26: string := "usc-26-2025::sec::s26"
 
   // Verbatim block identifiers
-  const CFR_s1_151_1__a: string := "cfr-26-2025::sec::s1.151-1::a"
-  const CFR_s1_151_1__b: string := "cfr-26-2025::sec::s1.151-1::b"
-  const CFR_s1_151_1__c_1: string := "cfr-26-2025::sec::s1.151-1::c-1"
-  const CFR_s1_151_1__c_2: string := "cfr-26-2025::sec::s1.151-1::c-2"
-  const CFR_s1_151_1__d_1: string := "cfr-26-2025::sec::s1.151-1::d-1"
-  const CFR_s1_151_1__d_2: string := "cfr-26-2025::sec::s1.151-1::d-2"
-  const CFR_s1_151_1__d_3: string := "cfr-26-2025::sec::s1.151-1::d-3"
-  const CFR_s1_151_1__d_4: string := "cfr-26-2025::sec::s1.151-1::d-4"
-  const CFR_s1_24_1__a: string := "cfr-26-2025::sec::s1.24-1::a"
-  const CFR_s1_24_1__b: string := "cfr-26-2025::sec::s1.24-1::b"
   const CORPUS_irs_1040s8_face_2025__face_part_i__b01: string := "irs-1040s8-face-2025::sec::face-part-i::b01"
   const CORPUS_irs_1040s8_face_2025__face_part_i__b02: string := "irs-1040s8-face-2025::sec::face-part-i::b02"
   const CORPUS_irs_1040s8_face_2025__face_part_i__b03: string := "irs-1040s8-face-2025::sec::face-part-i::b03"

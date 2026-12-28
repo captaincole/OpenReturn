@@ -2,15 +2,8 @@
   "moduleName": "IrsSourceIds",
   "lawDb": "federal.db",
   "lawDocId": "usc-26-2025",
-  "statuteSections": [
-    "s152",
-    "s24",
-    "s26"
-  ],
-  "cfrSections": [
-    "s1.151-1",
-    "s1.24-1"
-  ],
+  "statuteSections": ["s152", "s24", "s26"],
+  "cfrSections": [],
   "corpusSections": [],
   "corpusBlocks": [
     "irs-1040s8-face-2025::sec::face-part-i::b01",
