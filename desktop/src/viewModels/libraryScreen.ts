@@ -33,6 +33,8 @@ export interface OpenDocument {
 
 export interface LibraryScreenState {
   tab: LibraryTab;
+  /** How many documents each library has. */
+  counts: Record<CorpusLibrary, number>;
   /** The page of the law that is open, above everything else. */
   law: LawReaderState | null;
   open: OpenDocument | null;
@@ -169,9 +171,15 @@ export function libraryScreen(
       openDocument(model, choices),
       searchOf(model, choices),
       lawPageState(model, nav),
+      model.appSettings.libraries,
     ],
-    (chosen, { value, problem }, open, found, law): LibraryScreenState => ({
+    (chosen, { value, problem }, open, found, law, status): LibraryScreenState => ({
       tab: chosen.tab,
+      counts: {
+        corpus: status?.corpusDocCount ?? 0,
+        "law:federal": status?.federalLawDocCount ?? 0,
+        "law:CA": status?.caLawDocCount ?? 0,
+      },
       law,
       open,
       query: chosen.query,

@@ -1,5 +1,5 @@
+import type { OwnServer } from "../../viewModels/modelSettings";
 import { HINT, LABEL } from "./styles";
-import type { OwnServer } from "./useServerTest";
 
 /** The address of a server the user runs or rents, with a test of the connection. */
 export function AddressField(props: {

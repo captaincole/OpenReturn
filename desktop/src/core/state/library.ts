@@ -23,6 +23,7 @@ import type { Readable } from "./readable";
 const MAX_SECTIONS = 400;
 const MAX_BLOCKS = 120;
 const MAX_HITS = 18;
+const MAX_QUICK_HITS = 5;
 
 export interface DocumentOf {
   library: CorpusLibrary;
@@ -51,6 +52,8 @@ export interface Library {
   /** The publisher's own PDF; empty for a document that is a web page. */
   pdf(document: DocumentOf): Readable<Loaded<Uint8Array>>;
   search(search: LibrarySearch): Readable<Loaded<LibraryHit[]>>;
+  /** Passages for each key press: a search of the words only, which asks no model. */
+  quickSearch(words: string): Readable<Loaded<LibraryHit[]>>;
   lawPage(place: LawPlace): Readable<Loaded<LawPage>>;
   /** The chart that a passage transcribes, as printed; empty for any other passage. */
   chart(blockId: string): Readable<Loaded<Blob>>;
@@ -84,6 +87,9 @@ export function libraryOf({ corpus }: DesktopKernel): Library {
       return source.format === "pdf" ? source.bytes : null;
     }) as Library["pdf"],
     search: loadedBy((search: LibrarySearch) => searchLibrary({ ...search, limit: MAX_HITS })),
+    quickSearch: loadedByKey((query) =>
+      searchLibrary({ query, limit: MAX_QUICK_HITS, mode: "fts" }),
+    ),
     lawPage: loadedBy(lawPageAt),
     chart: loadedByKey(figureImage) as Library["chart"],
     formGraph: () => graph("graph"),
