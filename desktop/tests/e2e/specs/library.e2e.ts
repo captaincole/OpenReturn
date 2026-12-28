@@ -16,6 +16,22 @@ import {
 describe("the Reference Library", () => {
   before(openApp);
 
+  it("keeps the tabs in one place when the open tab changes", async () => {
+    await openScreen("Reference Library");
+    const places: Record<string, string> = {};
+    for (const tab of ["Form graph", "Forms and publications", "The law"]) {
+      await $(`button=${tab}`).click();
+      await expect($(`button=${tab}`)).toHaveAttribute("aria-pressed", "true");
+      const { x, y } = await $("button=Form graph").getLocation();
+      places[tab] = `${x}, ${y}`;
+    }
+    expect(places).toEqual({
+      "Form graph": places["Form graph"],
+      "Forms and publications": places["Form graph"],
+      "The law": places["Form graph"],
+    });
+  });
+
   it("lists the documents and filters them by title", async function () {
     const status = await invoke<{ corpusDocCount: number }>("corpus_status");
     if (status.corpusDocCount === 0) return this.skip();
