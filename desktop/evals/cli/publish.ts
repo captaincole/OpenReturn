@@ -1,4 +1,7 @@
-/* Puts a run in the results that the project commits. A newer run of the same model replaces it. */
+/*
+ * Puts a run in the results that the project commits. A newer run of the same model and
+ * scope replaces it.
+ */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { desktopDir } from "../../tests/e2e/support/paths.ts";
@@ -21,7 +24,9 @@ export function publishRun(run: EvalRun, rows: EvalRow[]): string {
     rows: rows.map(withoutDetail),
   };
   const all = JSON.parse(readFileSync(FILE, "utf8")) as PublishedRun[];
-  const others = all.filter((one) => one.evalId !== evalId || one.model !== model);
+  const others = all.filter(
+    (one) => one.evalId !== evalId || one.model !== model || one.scope !== scope,
+  );
   writeFileSync(FILE, `${JSON.stringify([...others, next], null, 2)}\n`);
   return FILE;
 }

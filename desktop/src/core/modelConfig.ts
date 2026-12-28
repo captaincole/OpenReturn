@@ -72,6 +72,23 @@ export function judgeModelOf(settings: DesktopSettings): ModelConfig {
 /** "anthropic/claude-haiku-5-5" */
 export const modelName = ({ provider, model }: ModelConfig) => `${provider}/${model}`;
 
+const isNumber = (word: string) => word !== "" && Number.isFinite(Number(word));
+
+/* "4-5" in a name is a version: "4.5". */
+const joinVersion = (words: string[]) =>
+  words.reduce(
+    (name, word, index) =>
+      `${name}${index > 0 && isNumber(word) && isNumber(words[index - 1]) ? "." : " "}${word}`,
+  );
+
+/** A model as a person says it: "Claude Haiku 5.5", "Qwen4 35b-a3b-128k". */
+export function modelTitle(name: string): string {
+  const [model, size = ""] = name.slice(name.indexOf("/") + 1).split(":");
+  const title = joinVersion(model.split("-")).trim();
+  const words = title.split(" ").map((word) => word.charAt(0).toUpperCase() + word.slice(1));
+  return [...words, size].join(" ").trim();
+}
+
 /**
  * The models that can answer now: those of Cade and of Canon first, then the ones that a key
  * of this computer opens. A server of the person's own is there when Cade or Canon uses it.

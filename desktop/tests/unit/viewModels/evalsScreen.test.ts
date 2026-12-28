@@ -68,8 +68,34 @@ describe("the Evals screen", () => {
     stored.push(ownRun("older", "2001-01-01T00:00:00Z"), ownRun("newer", "2099-01-01T00:00:00Z"));
     const { state } = open();
     const ids = () => state.get().evals[0].runs.map((run) => run.id);
-    const published = expect.stringContaining("published");
-    await vi.waitFor(() => expect(ids()).toEqual(["newer", published, "older"]));
+    await vi.waitFor(() => expect(ids().at(0)).toBe("newer"));
+    expect(ids().at(-1)).toBe("older");
+    expect(ids()[1]).toContain("published");
+  });
+
+  it("has one result for each model, its last one, and the best model first", async () => {
+    const row = { id: "a", name: "W-2 · a", share: 0.5, seconds: 1, wrong: [], detail: null };
+    const read = { rows: [row, { ...row, name: "W-2 · a · time 2" }], total: 2 };
+    stored.push(
+      { ...ownRun("old", "2098-01-01T00:00:00Z"), ...read },
+      { ...ownRun("last", "2099-01-01T00:00:00Z"), ...read },
+      { ...ownRun("nothing read", "2099-02-01T00:00:00Z"), status: "failed" },
+    );
+    const { state, actions } = open();
+    const models = () => state.get().evals[0].models;
+    await vi.waitFor(() => expect(models().map(({ run }) => run.id)).toContain("last"));
+    expect(new Set(models().map(({ run }) => run.model)).size).toBe(models().length);
+    expect(models().find(({ run }) => run.id === "last")).toMatchObject({
+      mean: 0.5,
+      documents: "1 document, 2 times each",
+    });
+    expect(models()[0].title).toBe("Claude Haiku 5.5");
+    const means = models().map(({ mean }) => mean ?? -1);
+    expect(means).toEqual([...means].sort((left, right) => right - left));
+
+    /* A card opens its own run, not the newest one. */
+    actions.open("ingest", "last");
+    expect(state.get().shown?.id).toBe("last");
   });
 
   it("starts a run with the connected model that the person chose", async () => {
