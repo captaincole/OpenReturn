@@ -27,6 +27,17 @@ export function confirmUnchanged(
   return runTool(filing, tool, { year: filing.taxYear, fields: [field] });
 }
 
+/** The same for a file that the person chose on a screen. */
+export async function attachFile(
+  store: FilingStore,
+  filing: FilingRecord,
+  attachmentKey: string,
+  file: File,
+): Promise<void> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  await attachToReturn(store, filing, attachmentKey, { name: file.name, type: file.type, bytes });
+}
+
 /** Stores a file and records it as one of the return's required attachments. */
 export async function attachToReturn(
   store: FilingStore,

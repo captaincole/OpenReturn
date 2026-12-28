@@ -59,3 +59,13 @@ export function savedState<T>(args: {
   });
   return { state: cell, refresh: rereading.now };
 }
+
+/** One saved state for each key, made when it is first asked for. */
+export function savedByKey<T>(make: (key: string) => Saved<T>): (key: string) => Saved<T> {
+  const made = new Map<string, Saved<T>>();
+  return (key) => {
+    const saved = made.get(key) ?? make(key);
+    made.set(key, saved);
+    return saved;
+  };
+}

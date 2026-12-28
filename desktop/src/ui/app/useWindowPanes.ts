@@ -1,6 +1,6 @@
 /* The inspector and Quick Jump, open or closed, and the keyboard shortcuts of the window. */
 import { useEffect, useState } from "react";
-import { SHORTCUT_SECTIONS, type NavSection } from "./sections";
+import { SHORTCUT_SECTIONS, type NavSection } from "../../viewModels/sections";
 
 export type WindowPanes = ReturnType<typeof useWindowPanes>;
 

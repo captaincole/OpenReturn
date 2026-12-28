@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { lawSourceOf } from "../canonHost/lawReader";
+import { lawSourceOf, type LawPlace } from "../canonHost/lawReader";
 import type {
   CorpusLibrary,
   CorpusStatus,
@@ -7,6 +7,7 @@ import type {
   Jurisdiction,
   LibraryDocument,
 } from "../kernel/types";
+import type { LawPosition } from "../viewModels/navigation";
 import { FormGraphView } from "./formGraph/FormGraphView";
 import { LawReader } from "./LawReader";
 import { DocumentList } from "./library/DocumentList";
@@ -17,7 +18,6 @@ import { SearchHits } from "./library/SearchHits";
 import { useLibraryDocuments } from "./library/useLibraryDocuments";
 import { useLibrarySearch } from "./library/useLibrarySearch";
 import { useOpenDocument } from "./library/useOpenDocument";
-import type { LawTrail } from "./useLawTrail";
 
 const PUBLISHER_OF: Record<Jurisdiction, string> = { federal: "IRS", CA: "FTB" };
 
@@ -34,7 +34,7 @@ function documentsShown(docs: LibraryDocument[], filter: JurisdictionFilter, que
 export function LibraryView(props: {
   kernel: DesktopKernel;
   corpusStatus: CorpusStatus | null;
-  law: LawTrail;
+  law: LawPosition & { go: (place: LawPlace) => void; back: () => void };
 }) {
   const { kernel, corpusStatus, law } = props;
   const [library, setLibrary] = useState<CorpusLibrary>("corpus");

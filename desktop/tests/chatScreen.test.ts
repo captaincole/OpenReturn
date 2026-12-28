@@ -2,8 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { tokenFor } from "../../cade/src/db/idVault";
 import type { FilingRecord } from "../src/core/filingStore";
+import { ThreadMemoryStore } from "../src/core/memory";
 import { followReadHere } from "../src/core/readHere";
 import { chatScreen } from "../src/viewModels/chatScreen";
+import { inspector } from "../src/viewModels/inspector";
+import { createNavigation } from "../src/viewModels/navigation";
 import { openTestApp, type TestApp } from "./support/appModel";
 
 let app: TestApp;
@@ -161,5 +164,26 @@ describe("with documents read on this computer", () => {
     expect(said().at(-1)).toBe("It is [NAME-1].");
     const elsewhere = open("return", other);
     await vi.waitFor(() => expect(elsewhere.state.get().show("[NAME-1]")).toBe("Aspen"));
+  });
+
+  it("shows the values in Cade's plan too, on the panel on the right", async () => {
+    const { model } = app;
+    await tokenFor({ userId: filing.ownerId, filingId: filing.id }, "NAME", "Willow");
+    await model.returnList.load();
+    model.returnList.open(filing.id);
+    const memory = new ThreadMemoryStore(model.kernel.db);
+    const threadId = `${filing.id}::return`;
+    await memory.ensureTables();
+    await memory.ensureThread(threadId, filing.id, "return");
+    await memory.setWorkingMemory(threadId, {
+      plan: [{ id: "1", title: "Ask [NAME-1]", status: "todo", note: "for [NAME-1]" }],
+    });
+    const panel = inspector(model, createNavigation());
+    panel.state.subscribe(() => {});
+    await vi.waitFor(() =>
+      expect(panel.state.get()).toMatchObject({
+        plan: [{ title: "Ask Willow", note: "for Willow" }],
+      }),
+    );
   });
 });

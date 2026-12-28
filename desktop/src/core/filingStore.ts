@@ -130,8 +130,8 @@ export class FilingStore {
     taxYear: number,
     title: string,
     whose: keyof typeof DOMAIN_OF = "you",
+    id: string = crypto.randomUUID(),
   ): Promise<FilingRecord> {
-    const id = crypto.randomUUID();
     const ownerId = `local-${id}`;
     await this.kernel.db.execute(`INSERT INTO users (id, email, display_name) VALUES (?, ?, ?)`, [
       ownerId,
@@ -210,8 +210,8 @@ export class FilingStore {
   }
 
   /** Seeds the real Alex Morales 2025 golden scenario into app.db for immediate desktop exploration. */
-  async seedAlexDemoFiling(): Promise<FilingRecord> {
-    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, "demo");
+  async seedAlexDemoFiling(id?: string): Promise<FilingRecord> {
+    const filing = await this.createFiling(2025, `${DEMO_RETURN_TITLE} 2025 Return`, "demo", id);
     for (const fact of alexScenario.facts) {
       await this.recordFact(filing.id, filing.taxYear, {
         category: fact.category,

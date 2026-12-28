@@ -137,8 +137,13 @@ export function SettingsView(props: {
 
   async function persistSettings(next: DesktopSettings) {
     setDraft(next);
-    await onSaveSettings(next);
-    setStatusMsg("Preferences saved to local app.db.");
+    try {
+      await onSaveSettings(next);
+      setStatusMsg("Preferences saved to local app.db.");
+    } catch {
+      /* Silence would hide that document reading is off again at the next start. */
+      setStatusMsg("This change could not be saved. It ends when you close the app.");
+    }
   }
 
   async function exportBackup() {

@@ -1,6 +1,6 @@
 import type { FilingRecord } from "../../core/filingStore";
 import type { EngineEvaluationSummary } from "../../engine/engineClient";
-import type { NavSection } from "../App";
+import type { NavSection } from "../../viewModels/sections";
 import { formatMoney } from "../format";
 
 function PriorYearCard(props: {

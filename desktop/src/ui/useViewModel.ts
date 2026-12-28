@@ -5,7 +5,8 @@ import type { ViewModel } from "../viewModels/viewModel";
 
 /** The value now. The component is drawn again when it changes. */
 export function useReadable<T>(readable: Readable<T>): T {
-  return useSyncExternalStore(readable.subscribe, readable.get);
+  /* The third is for a test that draws without a window. */
+  return useSyncExternalStore(readable.subscribe, readable.get, readable.get);
 }
 
 /**
