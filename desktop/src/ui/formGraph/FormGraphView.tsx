@@ -11,6 +11,7 @@ import {
   type GraphState,
 } from "../../viewModels/formGraphScreen";
 import { Choice } from "../Choice";
+import { LibraryFrame } from "../library/LibraryFrame";
 import { useViewModel } from "../useViewModel";
 import { Drawing } from "./Drawing";
 import { FormPage } from "./FormPage";
@@ -77,15 +78,13 @@ const FORM_CHOICES = [
 function Graph(props: {
   graph: GraphState;
   actions: FormGraphScreenActions;
-  tabs: ReactNode;
   onOpenForm: (id: string) => void;
 }) {
   const { graph, actions } = props;
   const { part } = graph;
   const { ref, width } = useWidth();
   return (
-    <div className="mx-auto max-w-[1240px] space-y-5">
-      {props.tabs}
+    <div className="space-y-5">
       <Totals totals={graph.totals} />
       <div className="flex flex-wrap items-center gap-3">
         <Choice
@@ -135,28 +134,20 @@ export function FormGraphView({ model, tabs }: { model: AppModel; tabs: ReactNod
           onOpenForm={actions.openForm}
         />
       )}
-      <div
-        ref={scroller}
-        className="h-full overflow-y-auto px-8 py-6"
-        style={{ display: isOpen ? "none" : undefined }}
-      >
+      <LibraryFrame tabs={tabs} scroller={scroller} hidden={isOpen}>
         {graph ? (
           <Graph
             graph={graph}
             actions={actions}
-            tabs={tabs}
             onOpenForm={(formId) => {
               place.current = scroller.current?.scrollTop ?? 0;
               actions.openForm(formId);
             }}
           />
         ) : (
-          <div className="mx-auto max-w-[1240px] space-y-5">
-            {tabs}
-            {problem && <div style={{ color: "var(--danger-fg)" }}>{problem}</div>}
-          </div>
+          problem && <div style={{ color: "var(--danger-fg)" }}>{problem}</div>
         )}
-      </div>
+      </LibraryFrame>
     </>
   );
 }
