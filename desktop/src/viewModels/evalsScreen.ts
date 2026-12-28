@@ -5,17 +5,31 @@
 import { PUBLISHED_RUNS } from "../../evals/published";
 import { deleteRun, EVALS, latestRun, listRuns, startRun, stopRun } from "../../evals/runs";
 import type { EvalDefinition, EvalRun, EvalScope } from "../../evals/types";
-import { modelName } from "../core/modelConfig";
+import { documentsOf, scoreOf } from "../../evals/types";
+import { modelName, modelTitle } from "../core/modelConfig";
 import type { AppModel } from "../core/state/appModel";
 import { derived, StateCell } from "../core/state/readable";
 import { savedState } from "../core/state/rereading";
 import type { Navigation } from "./navigation";
 import type { ViewModel } from "./viewModel";
 
+/** The last result of one model in one eval. */
+export interface ModelResult {
+  run: EvalRun;
+  /** "Claude Haiku 5.5" */
+  title: string;
+  /** "61 documents, 5 times each" */
+  documents: string;
+  /** The share of the values that are right; null while nothing is read. */
+  mean: number | null;
+}
+
 export interface EvalSummary {
   definition: EvalDefinition;
   /** The newest first. */
   runs: EvalRun[];
+  /** One for each model that has a result, the best first. */
+  models: ModelResult[];
 }
 
 export interface EvalsScreenState {
@@ -31,7 +45,7 @@ export interface EvalsScreenState {
 }
 
 export interface EvalsScreenActions {
-  open(evalId: string): void;
+  open(evalId: string, runId?: string): void;
   close(): void;
   useModel(name: string): void;
   start(scope: EvalScope): void;
@@ -55,6 +69,21 @@ function runsOf(evalId: string, stored: RunsByEval, latest: EvalRun | null): Eva
   const runs = [...(stored[evalId] ?? []), ...published].sort(newestFirst);
   const isNewer = latest?.evalId === evalId && (latest.status === "running" || latest.total === 0);
   return isNewer ? [latest, ...runs.filter((run) => run.id !== latest.id)] : runs;
+}
+
+/* The last run of each model that read something, or that runs now. */
+function resultsByModel(runs: EvalRun[]): ModelResult[] {
+  const last = new Map<string, EvalRun>();
+  for (const run of runs)
+    if (!last.has(run.model) && (run.status === "running" || run.rows.length > 0))
+      last.set(run.model, run);
+  const results = [...last.values()].map((run) => ({
+    run,
+    title: modelTitle(run.model),
+    documents: documentsOf(run),
+    mean: scoreOf(run.rows).mean,
+  }));
+  return results.sort((left, right) => (right.mean ?? -1) - (left.mean ?? -1));
 }
 
 /* What is stored of every run, by eval. */
@@ -92,10 +121,10 @@ export function evalsScreen(
   const state = derived(
     [stored, latestRun, nav.openEval, picked, appSettings.connectedModels, next.model],
     (saved, latest, openId, pickedId, models, chosen): EvalsScreenState => {
-      const evals = EVALS.map((definition) => ({
-        definition,
-        runs: runsOf(definition.id, saved, latest),
-      }));
+      const evals = EVALS.map((definition) => {
+        const runs = runsOf(definition.id, saved, latest);
+        return { definition, runs, models: resultsByModel(runs) };
+      });
       const open = evals.find(({ definition }) => definition.id === openId) ?? null;
       return {
         evals,
@@ -107,15 +136,15 @@ export function evalsScreen(
       };
     },
   );
-  const show = (evalId: string | null) => {
-    picked.set(null);
+  const show = (evalId: string | null, runId: string | null = null) => {
+    picked.set(runId);
     nav.openEval.set(evalId);
   };
 
   return {
     state,
     actions: {
-      open: show,
+      open: (evalId, runId) => show(evalId, runId),
       close: () => show(null),
       start(scope) {
         const chosen = next.model.get();

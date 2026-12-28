@@ -53,12 +53,23 @@ export interface EvalRun {
   error: string | null;
   /** The project committed this result: it did not run on this computer. */
   published?: boolean;
+  /** What a person should know before they compare this run with another. */
+  note?: string;
 }
 
 /** Fetches a document that evalFiles.ts serves; null when it is not on this computer. */
 export async function evalFile(path: string): Promise<Uint8Array | null> {
   const response = await fetch(`/eval-files/${path.split("/").map(encodeURIComponent).join("/")}`);
   return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+}
+
+/** How many documents a run read, and how often each: "61 documents, 5 times each". */
+export function documentsOf({ rows, total }: Pick<EvalRun, "rows" | "total">): string {
+  const documents = new Set(rows.map((row) => row.name.split(" · time ")[0])).size;
+  const times = documents > 0 ? Math.round(rows.length / documents) : 1;
+  const read = rows.length < total ? `${rows.length} of ${total}` : `${documents}`;
+  const noun = read === "1" ? "document" : "documents";
+  return `${read} ${noun}${times > 1 ? `, ${times} times each` : ""}`;
 }
 
 /** The mean of what was read, the count of perfect ones, and of those with nothing recorded. */

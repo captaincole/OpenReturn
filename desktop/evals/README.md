@@ -13,7 +13,7 @@ An eval measures how well a model reads documents, through the desktop app's own
 
 ![The Evals tab after a run of 23 documents](../../static/screenshots/desktop-evals.png)
 
-Open **Evals** in the sidebar. Each eval shows its latest result with its date: yours, or the last one that the project committed. Open an eval to see each document and each wrong value next to the right one. To run it yourself, choose one of the models that you connected in Settings and press Start. The run goes on while you use another screen.
+Open **Evals** in the sidebar. Each eval has a card for every model with a result, the best first. A card shows the model's last score with its date: yours, or one that the project committed. Open a card to see each document and each wrong value next to the right one. To run it yourself, choose one of the models that you connected in Settings and press Start. The run goes on while you use another screen.
 
 The tab is there in a development run only (`npm run desktop`, `npm run sandbox`), because the documents are in the repository. The returns that a run makes are hidden and deleted.
 
@@ -44,7 +44,7 @@ Two of the filed returns are published by the State of California as scans. They
 | File | What it does |
 | --- | --- |
 | `runs.ts`, `types.ts` | The list of the evals, a run, and the runs that are kept: in `evals.db`, next to the database of the returns and never in its backup |
-| `published/` | The last results that the project committed, one for each eval and model. A person reads a result before it is committed |
+| `published/` | The last results that the project committed, one for each eval, model and scope. A person reads a result before it is committed |
 | `ingest/definition.ts`, `prior-year/definition.ts` | One eval: its words on the screen, its documents, and how it reads one |
 | `ingest/readDocument.ts` | A hidden return, one turn of Cade, the facts he wrote |
 | `ingest/cases.ts`, `prior-year/cases.ts` | The documents, and the values they hold |

@@ -16,14 +16,12 @@ export function duration(ms: number): string {
   return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
 
-export const dateOf = (run: EvalRun) =>
-  new Date(run.startedAt).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+const DAY = { month: "short", day: "numeric", year: "numeric" } as const;
+const TIME = { hour: "numeric", minute: "2-digit" } as const;
+
+/** The day of a run, and the time for a run of this computer: it can have several in a day. */
+export const dateOf = ({ startedAt, published }: EvalRun) =>
+  new Date(startedAt).toLocaleString("en-US", published ? DAY : { ...DAY, ...TIME });
 
 export const STATUS_WORDS: Record<EvalRun["status"], string> = {
   running: "Running",

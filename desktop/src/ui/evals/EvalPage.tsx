@@ -192,6 +192,11 @@ export function EvalPage(props: {
             {STATUS_WORDS[shown.status]} · {dateOf(shown)} · {shown.model}
             {shown.durationMs > 0 && ` · ${duration(shown.durationMs)}`} · {madeBy(shown)}
           </h2>
+          {shown.note && (
+            <p className="mb-3 text-[13.5px]" style={SECONDARY}>
+              {shown.note}
+            </p>
+          )}
           <RunResult run={shown} onStop={actions.stop} />
         </section>
       )}

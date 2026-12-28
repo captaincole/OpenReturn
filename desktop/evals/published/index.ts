@@ -12,12 +12,13 @@ export interface PublishedRun {
   scope: EvalScope;
   startedAt: string;
   durationMs: number;
+  note?: string;
   rows: Omit<EvalRow, "detail">[];
 }
 
 const runOf = (run: PublishedRun): EvalRun => ({
   ...run,
-  id: `published ${run.evalId} ${run.model}`,
+  id: `published ${run.evalId} ${run.model} ${run.scope}`,
   status: "completed",
   total: run.rows.length,
   rows: run.rows.map((row) => ({ ...row, detail: null })),
