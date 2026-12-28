@@ -2,11 +2,8 @@ import type { EngineEvaluationSummary } from "../../engine/engineClient";
 import type { NavSection } from "../../viewModels/sections";
 
 /** Readings on the document shelf that this return has not taken. */
-export function DocumentsToUse(props: {
-  documentsToUse: number;
-  onNavigate: (section: NavSection) => void;
-}) {
-  const { documentsToUse, onNavigate } = props;
+export function DocumentsToUse(props: { documentsToUse: number; onAdd: () => void }) {
+  const { documentsToUse, onAdd } = props;
   return (
     <div
       className="mb-4 flex items-center justify-between gap-4 rounded-xl border p-4"
@@ -16,11 +13,8 @@ export function DocumentsToUse(props: {
         Your documents hold {documentsToUse} {documentsToUse === 1 ? "reading" : "readings"} for
         this tax year that this return has not used.
       </div>
-      <button
-        onClick={() => onNavigate("documents")}
-        className="desktop-btn desktop-btn-primary shrink-0"
-      >
-        Review and add them
+      <button onClick={onAdd} className="desktop-btn desktop-btn-primary shrink-0">
+        Ask Cade to add {documentsToUse === 1 ? "it" : "them"}
       </button>
     </div>
   );

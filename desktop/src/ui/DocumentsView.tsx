@@ -14,7 +14,7 @@ import {
   ModelNeeded,
   NotAnalyzed,
   Notice,
-  ReturnOfferLine,
+  ReturnOffers,
   WorkProgress,
 } from "./documents/ShelfBanners";
 import { useViewModel } from "./useViewModel";
@@ -45,21 +45,14 @@ export function DocumentsView(props: {
           <NotAnalyzed count={state.notAnalyzed} onAnalyze={actions.analyzeRest} />
         )}
 
-        {state.offers.map((offer) => (
-          <ReturnOfferLine
-            key={offer.filing.id}
-            offer={offer}
-            disabled={work !== null}
-            onTake={() => actions.takeInto(offer.filing.id)}
-          />
-        ))}
-
         <DocumentList
           groups={state.groups}
           canAnalyze={state.canAnalyze}
           onAnalyze={actions.analyze}
           onRemove={actions.remove}
         />
+
+        <ReturnOffers offers={state.offers} disabled={work !== null} onTake={actions.takeInto} />
       </div>
     </DropArea>
   );

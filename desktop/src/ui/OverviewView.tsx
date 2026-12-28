@@ -21,7 +21,7 @@ export function OverviewView(props: { model: AppModel; nav: Navigation; filing: 
 
       <div className="mx-auto max-w-[900px] p-6">
         {documentsToUse > 0 && (
-          <DocumentsToUse documentsToUse={documentsToUse} onNavigate={actions.show} />
+          <DocumentsToUse documentsToUse={documentsToUse} onAdd={actions.addDocuments} />
         )}
         <NextStep
           summary={summary}

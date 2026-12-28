@@ -95,8 +95,11 @@ describe("the answer buttons of the deductions", () => {
     /* The buttons show in a conversation that has begun. */
     const added = (await returns()).filter((row) => !before.has(String(row.id)));
     for (const { id } of added) await cadeAsksIn(String(id));
-    await $("nav").$("button*=Deductions").click();
-    await $("button=Pick your answers").waitForDisplayed();
+    /* A new return opens on its own screen, and that can come after the first click. */
+    await browser.waitUntil(async () => {
+      await $("nav").$("button*=Deductions").click();
+      return $("button=Pick your answers").isDisplayed();
+    });
     await $(`li*=${HOME_QUESTION}`).$("button=Yes").click();
     await $("button=Send 1 answer").waitForDisplayed();
     /* By its own name: a sandbox that stays open holds other returns too. */
