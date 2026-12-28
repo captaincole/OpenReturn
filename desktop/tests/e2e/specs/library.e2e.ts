@@ -21,6 +21,7 @@ describe("the Reference Library", () => {
     if (status.corpusDocCount === 0) return this.skip();
 
     await openScreen("Reference Library");
+    await $("button*=IRS and FTB").click();
     const search = $("input[placeholder*='find a document']");
     await search.waitForDisplayed();
     await search.setValue("Form 540 2EZ");
@@ -38,6 +39,7 @@ describe("the Reference Library", () => {
     if (!row?.found) return this.skip();
 
     await openScreen("Reference Library");
+    await $("button*=IRS and FTB").click();
     await $("input[placeholder*='find a document']").setValue("Form 8889");
     await $("button*=Instructions for Form 8889").click();
     await $("button*=Figure: Line 3 Limitation Chart").click();
@@ -115,7 +117,7 @@ describe("the Reference Library", () => {
       await $("button*=Back to the question").click();
       await $("button*=26 U.S.C. § 469(g)(1)").waitForDisplayed();
       await screenshot("ask-with-law-quote");
-      /* The tab in the sidebar leads to the documents, not to the section left open. */
+      /* The sidebar leads to the start of the library, not to the section left open. */
       await $("button*=26 U.S.C. § 469(g)(1)").click();
       await $('[aria-current="location"]').waitForDisplayed();
       await openScreen("Reference Library");

@@ -8,7 +8,6 @@ describe("the form graph", () => {
   before(async () => {
     await openApp();
     await openScreen("Reference Library");
-    await $("main").$("button=Form graph").click();
     await card("Form 1040").waitForExist();
   });
 

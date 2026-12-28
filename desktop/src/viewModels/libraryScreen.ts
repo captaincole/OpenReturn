@@ -14,10 +14,9 @@ import type {
 } from "../kernel/types";
 import { chartsOf, type ChartOf } from "./charts";
 import { lawPageState, type LawReaderState } from "./lawPage";
-import type { Navigation } from "./navigation";
+import type { LibraryTab, Navigation } from "./navigation";
 import type { ViewModel } from "./viewModel";
 
-export type LibraryTab = CorpusLibrary | "graph";
 export type JurisdictionFilter = "all" | Jurisdiction;
 
 export interface OpenDocument {
@@ -67,7 +66,6 @@ export interface LibraryScreenActions {
 }
 
 interface Choices {
-  tab: LibraryTab;
   /** The library whose documents the list shows, also behind the graph. */
   library: CorpusLibrary;
   query: string;
@@ -81,7 +79,6 @@ interface Choices {
 }
 
 const FIRST_CHOICES: Choices = {
-  tab: "corpus",
   library: "corpus",
   query: "",
   filter: "all",
@@ -90,6 +87,14 @@ const FIRST_CHOICES: Choices = {
   sectionId: null,
   pdfOpen: false,
 };
+
+const CLOSED = { document: null, sectionId: null, pdfOpen: false };
+
+/* What was open or searched in one library does not show in another. */
+function choicesOn(tab: LibraryTab, chosen: Choices): Choices {
+  if (tab === "graph" || tab === chosen.library) return chosen;
+  return { ...chosen, library: tab, ...CLOSED, searched: null };
+}
 
 const PUBLISHER_OF: Record<Jurisdiction, string> = { federal: "IRS", CA: "FTB" };
 const NOTHING: Readable<Loaded<never>> = new StateCell<Loaded<never>>(NOT_LOADED);
@@ -156,8 +161,9 @@ export function libraryScreen(
   model: AppModel,
   nav: Navigation,
 ): ViewModel<LibraryScreenState, LibraryScreenActions> {
-  const choices = new StateCell(FIRST_CHOICES);
-  const choose = (change: Partial<Choices>) => choices.update((now) => ({ ...now, ...change }));
+  const made = new StateCell(FIRST_CHOICES);
+  const choices = derived([nav.libraryTab, made], choicesOn);
+  const choose = (change: Partial<Choices>) => made.set({ ...choices.get(), ...change });
   const documents = following(
     derived([choices], ({ library }) => library),
     (library) => model.library.documents(library),
@@ -166,6 +172,7 @@ export function libraryScreen(
 
   const state = derived(
     [
+      nav.libraryTab,
       choices,
       documents,
       openDocument(model, choices),
@@ -173,8 +180,8 @@ export function libraryScreen(
       lawPageState(model, nav),
       model.appSettings.libraries,
     ],
-    (chosen, { value, problem }, open, found, law, status): LibraryScreenState => ({
-      tab: chosen.tab,
+    (tab, chosen, { value, problem }, open, found, law, status): LibraryScreenState => ({
+      tab,
       counts: {
         corpus: status?.corpusDocCount ?? 0,
         "law:federal": status?.federalLawDocCount ?? 0,
@@ -200,12 +207,11 @@ function libraryActions(
   choices: Readable<Choices>,
   choose: (change: Partial<Choices>) => void,
 ): LibraryScreenActions {
-  const closed = { document: null, sectionId: null, pdfOpen: false };
   return {
     openTab(tab) {
-      if (tab === "graph") return choose({ tab });
-      const sameLibrary = tab === choices.get().library;
-      choose({ tab, library: tab, ...(sameLibrary ? {} : { ...closed, searched: null }) });
+      /* Keeps the library of the tab that closes, so its document is there behind the graph. */
+      choose({});
+      nav.libraryTab.set(tab);
     },
     write: (query) => choose({ query, searched: null }),
     filterBy: (filter) => choose({ filter }),
@@ -218,10 +224,10 @@ function libraryActions(
     },
     closeSearch: () => choose({ searched: null }),
     openDocument(document) {
-      if (choices.get().library === "corpus") choose({ ...closed, document });
+      if (choices.get().library === "corpus") choose({ ...CLOSED, document });
       else nav.goToLaw({ kind: "contents", source: lawSourceOf(document) });
     },
-    closeDocument: () => choose(closed),
+    closeDocument: () => choose(CLOSED),
     openSection: (sectionId) => choose({ sectionId }),
     togglePdf: () => choose({ pdfOpen: !choices.get().pdfOpen }),
     openLaw: (citation) => nav.goToLaw({ kind: "section", citation }),

@@ -71,6 +71,7 @@ beforeEach(async () => {
 async function open() {
   const { state, actions } = libraryScreen(app.model, nav);
   state.subscribe(() => {});
+  actions.openTab("corpus");
   await vi.waitFor(() => expect(state.get().total).toBe(2));
   return { state, actions };
 }
@@ -86,6 +87,14 @@ const section = (sectionId: string) => ({ sectionId, heading: sectionId });
 const text = (words: string) => [{ blockId: words, text: words }];
 
 describe("the Reference Library", () => {
+  it("opens on the form graph, also after the person was on another tab", async () => {
+    expect(libraryScreen(app.model, nav).state.get().tab).toBe("graph");
+    const { state } = await open();
+    expect(state.get().tab).toBe("corpus");
+    nav.goTo("library");
+    expect(state.get().tab).toBe("graph");
+  });
+
   it("lists the documents whose title has what is typed", async () => {
     const { state, actions } = await open();
     actions.write("booklet");
