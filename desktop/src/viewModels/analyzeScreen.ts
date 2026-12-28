@@ -3,6 +3,7 @@ import type { ShelfDocument, ShelfProfile } from "../core/documentShelf";
 import { filedReturnIn } from "../core/filedReturn";
 import { lastYearPicture, type TaxPictureData } from "../core/lastYearPicture";
 import { modelErrorText } from "../core/modelErrorText";
+import { PUBLISHED_RETURNS, type PublishedReturn } from "../core/publishedReturns";
 import { studyStateOf, type StudyMessage, type StudyState } from "../core/returnStudy";
 import { connectedModel, type AppModel } from "../core/state/appModel";
 import { derived, following, StateCell, type Readable } from "../core/state/readable";
@@ -34,6 +35,8 @@ export interface OpenStudy extends StudiedReturn {
 export interface AnalyzeScreenState {
   open: OpenStudy | null;
   returns: StudiedReturn[];
+  /** The returns of public figures that a person can start with. */
+  published: readonly PublishedReturn[];
   /** The work that goes on now, in words. */
   working: string | null;
   notice: string | null;
@@ -45,6 +48,7 @@ export interface AnalyzeScreenState {
 export interface AnalyzeScreenActions {
   pick(): void;
   add(file: File): void;
+  addPublished(published: PublishedReturn): void;
   open(documentId: string): void;
   close(): void;
   readAgain(): void;
@@ -134,6 +138,7 @@ function shownWith({ shelves, studies, connection }: AppModel, choice: Readable<
     (shown, study, drawn, said, work, { ready }): AnalyzeScreenState => ({
       open: study && openStudy(study, drawn, said, work, ready),
       returns: shown.map((one) => studiedReturn(one, work)),
+      published: PUBLISHED_RETURNS,
       working: workingWords(work),
       notice: work.notice,
       modelReady: ready,
@@ -164,6 +169,8 @@ export function analyzeScreen(
     actions: {
       pick: () => choice.set({ ticket: studies.pick(connectedModel(connection)) }),
       add: (file) => choice.set({ ticket: studies.add(file, connectedModel(connection)) }),
+      addPublished: (published) =>
+        choice.set({ ticket: studies.addPublished(published, connectedModel(connection)) }),
       open: (documentId) => choice.set({ documentId }),
       close: () => choice.set(null),
       readAgain() {
