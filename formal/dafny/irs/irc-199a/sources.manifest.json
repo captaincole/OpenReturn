@@ -1,0 +1,41 @@
+{
+  "moduleName": "IrsSourceIds",
+  "lawDb": "federal.db",
+  "lawDocId": "usc-26-2025",
+  "statuteSections": [
+    "s199a"
+  ],
+  "cfrSections": [
+    "s1.199a-1",
+    "s1.199a-2",
+    "s1.199a-3",
+    "s1.199a-4",
+    "s1.199a-7"
+  ],
+  "corpusSections": [],
+  "corpusBlocks": [
+    "irs-8995-face-2025::sec::face-page-1::b01",
+    "irs-8995-face-2025::sec::face-page-1::b02",
+    "irs-8995-face-2025::sec::face-page-1::b03",
+    "irs-8995a-face-2025::sec::face-header::b01",
+    "irs-8995a-face-2025::sec::face-part-ii::b01",
+    "irs-8995a-face-2025::sec::face-part-iii::b01",
+    "irs-8995a-face-2025::sec::face-part-iv::b01",
+    "irs-8995a-face-2025::sec::face-part-iv::b02",
+    "irs-8995a-inst-2025::sec::determining-your-qbi-deduction::b19",
+    "irs-8995a-inst-2025::sec::line-15::b01",
+    "irs-8995a-inst-2025::sec::line-2::b01",
+    "irs-8995a-inst-2025::sec::line-34::b01",
+    "irs-8995a-inst-2025::sec::line-4-2::b01",
+    "irs-8995a-inst-2025::sec::line-4-3::b01",
+    "irs-8995a-inst-2025::sec::schedule-c-form-8995-a-loss-netting-and::b01",
+    "irs-8995a-inst-2025::sec::specific-instructions::b01",
+    "irs-8995a-scha-face-2025::sec::face-part-i::b01",
+    "irs-8995a-scha-face-2025::sec::face-part-i::b02",
+    "irs-8995a-scha-face-2025::sec::face-part-ii::b01",
+    "irs-8995a-schb-face-2025::sec::face-page-1::b02",
+    "irs-8995a-schc-face-2025::sec::face-page-1::b01",
+    "irs-8995a-schc-face-2025::sec::face-page-1::b02",
+    "irs-8995a-schd-face-2025::sec::face-page-1::b01"
+  ]
+}

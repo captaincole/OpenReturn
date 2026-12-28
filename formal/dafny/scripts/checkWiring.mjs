@@ -28,6 +28,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { listStatutes, parseScopeAndStatute } from "./statutes.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dafnyRoot = resolve(__dirname, "..");
@@ -37,6 +38,7 @@ const SKIP_FILES = new Set([
   "CaChecker.dfy",
   "IrsSourceIds.dfy",
   "CaSourceIds.dfy",
+  "SourceIds.dfy",
 ]);
 
 const RAW_BLOCK_ID_RE =
@@ -892,7 +894,11 @@ export function analyzeModuleFile(filePath) {
   return { file: rel, modules: moduleSummaries, violations, noEffect };
 }
 
-export function listJurisdictionModuleFiles(scope) {
+export function listJurisdictionModuleFiles(scope, statuteFilter = null) {
+  const registered = listStatutes(scope, statuteFilter, dafnyRoot);
+  if (registered.length > 0) return registered.map((entry) => entry.dfyFile).sort();
+  if (statuteFilter) return [];
+
   const scopes = scope === "all" ? ["irs", "ca"] : [scope];
   const files = [];
   for (const jurisdiction of scopes) {
@@ -907,9 +913,9 @@ export function listJurisdictionModuleFiles(scope) {
   return files.sort();
 }
 
-export function getReachableClausesByModule(scope) {
+export function getReachableClausesByModule(scope, statuteFilter = null) {
   const map = new Map(); // moduleName -> Set<clauseName>
-  for (const file of listJurisdictionModuleFiles(scope)) {
+  for (const file of listJurisdictionModuleFiles(scope, statuteFilter)) {
     const { modules } = analyzeModuleFile(file);
     for (const mod of modules) {
       map.set(mod.moduleName, mod.reachableClauses);
@@ -919,13 +925,9 @@ export function getReachableClausesByModule(scope) {
 }
 
 function main() {
-  const scopeArg = process.argv.find((arg) => arg.startsWith("--scope="))?.split("=")[1] ?? "all";
-  if (!["all", "irs", "ca"].includes(scopeArg)) {
-    console.error(`Unknown --scope=${scopeArg} (expected all, irs, or ca)`);
-    process.exit(1);
-  }
+  const { scope: scopeArg, statute: statuteArg } = parseScopeAndStatute(process.argv);
 
-  const files = listJurisdictionModuleFiles(scopeArg);
+  const files = listJurisdictionModuleFiles(scopeArg, statuteArg);
   if (files.length === 0) {
     console.log(
       `Wiring check PASSED (0 jurisdiction module files for scope=${scopeArg}; infra-only branch)`,
