@@ -24,7 +24,7 @@ import {
   sandboxPort,
   sandboxStatusUrl,
   waitUntilAnswers,
-} from "../e2e/support/paths.ts";
+} from "../tests/e2e/support/paths.ts";
 import { sandboxControl, type SandboxState } from "./sandboxControl.ts";
 
 const control = sandboxControl(sandboxControlDir);
